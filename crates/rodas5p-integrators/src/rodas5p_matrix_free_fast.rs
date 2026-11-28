@@ -1383,6 +1383,7 @@ pub struct Rodas5pMfFastWorkspace {
     gmres_into: bool,
     /// Shared per-step Krylov basis (research task X2).
     shared_basis: Option<SharedBasis>,
+    current_w_projection: Option<(usize, f64)>,
     /// Scratch storage for unscaled stage RHS in shared basis solves.
     shared_rhs: Vec<f64>,
     /// Explicit numerical proposal for J^2 approximately a J + b I.
@@ -1554,6 +1555,7 @@ impl Clone for Rodas5pMfFastWorkspace {
             cached_epoch: self.cached_epoch,
             gmres_into: self.gmres_into,
             shared_basis: self.shared_basis.clone(),
+            current_w_projection: self.current_w_projection,
             shared_rhs: self.shared_rhs.clone(),
             directional_quadratic: self.directional_quadratic,
             directional_quadratic_workspace: self.directional_quadratic_workspace.clone(),
@@ -1657,6 +1659,7 @@ impl Rodas5pMfFastWorkspace {
             cached_epoch: None,
             gmres_into: false,
             shared_basis: None,
+            current_w_projection: None,
             shared_rhs: Vec::new(),
             directional_quadratic: None,
             directional_quadratic_workspace: DirectionalQuadraticWorkspace::default(),
@@ -2189,6 +2192,17 @@ impl Rodas5pMfFastWorkspace {
                 None
             }
         };
+        Ok(())
+    }
+
+    /// Research opt-in: rank-limited current-W projection; None disables it.
+    pub fn set_current_w_projection(&mut self, config: Option<(usize, f64)>) -> CoreResult<()> {
+        if let Some((rank, eta)) = config {
+            if rank == 0 || rank >= self.s || !(eta > 0.0 && eta < 1.0) {
+                return Err(CoreError::InvalidInput("invalid current-W projection rank or gain".into()));
+            }
+        }
+        self.current_w_projection = config;
         Ok(())
     }
 
