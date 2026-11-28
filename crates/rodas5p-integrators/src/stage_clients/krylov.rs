@@ -72,11 +72,12 @@ pub use step_tied::StepTiedTolerance;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use rodas5p_core::{
-    ApplyCategory, CoreError, CoreResult, LinearOperator, WorkCounters, apply_counted,
-    rodas5p_coefficients, safe_l2,
+    ApplyCategory, CoreError, CoreResult, LinearOperator, Preconditioner, WorkCounters,
+    apply_counted, rodas5p_coefficients, safe_l2,
 };
 use rodas5p_krylov::shared_basis::{SharedBasis, SharedBasisConfig};
 
+use crate::mol::{LineTridiagonalPreconditioner, MolOperator};
 use crate::problem::JvpOperator;
 use crate::{OdeProblem, StageLinearSystem};
 
@@ -292,6 +293,10 @@ pub struct KrylovStats {
     /// Solves whose threshold was the bound of a [`StepTiedTolerance`]
     /// (larger than the protected one); zero without the policy.
     pub policy_bound_solves: u64,
+    /// Attempted CSC value evaluations for the source-owned line preconditioner.
+    pub line_value_evaluations: u64,
+    /// Attempted line factorizations, including rejected attempts.
+    pub line_factorizations: u64,
 }
 
 /// A reader of a client's [`KrylovStats`] that outlives the client's move
@@ -350,6 +355,7 @@ struct StageOperator<'a> {
     jacobian: &'a JvpOperator,
     inv: f64,
     inv_diag: Option<&'a [f64]>,
+    line: Option<&'a LineTridiagonalPreconditioner>,
 }
 
 impl StageOperator<'_> {
@@ -503,18 +509,28 @@ fn gmres_solve(
             let (previous, rest) = work.basis.split_at_mut((j + 1) * n);
             let vj = &previous[j * n..];
             let w = &mut rest[..n];
-            match op.inv_diag {
-                Some(inv_diag) => {
-                    for ((p, v), d) in work.pv.iter_mut().zip(vj).zip(inv_diag) {
-                        *p = v * d;
+            if let Some(line) = op.line {
+                // Charge the column and PC entry before the fallible application.
+                counters.linear_iterations += 1;
+                tally.krylov_vectors += 1;
+                counters.preconditioner_apps += 1;
+                counters.preconditioner_vectors += 1;
+                line.apply(vj, &mut work.pv)?;
+                op.apply_w(&work.pv, w, counters)?;
+            } else {
+                match op.inv_diag {
+                    Some(inv_diag) => {
+                        for ((p, v), d) in work.pv.iter_mut().zip(vj).zip(inv_diag) {
+                            *p = v * d;
+                        }
+                        counters.preconditioner_apps += 1;
+                        counters.preconditioner_vectors += 1;
+                        op.apply_w(&work.pv, w, counters)?;
                     }
-                    counters.preconditioner_apps += 1;
-                    counters.preconditioner_vectors += 1;
-                    op.apply_w(&work.pv, w, counters)?;
+                    None => op.apply_w(vj, w, counters)?,
                 }
-                None => op.apply_w(vj, w, counters)?,
+                tally.krylov_vectors += 1;
             }
-            tally.krylov_vectors += 1;
             // Two-pass modified Gram-Schmidt, as the protected kernel.
             work.hess[..=j].fill(0.0);
             for _pass in 0..2 {
@@ -586,7 +602,12 @@ fn gmres_solve(
                 *c += yk * v;
             }
         }
-        if let Some(inv_diag) = op.inv_diag {
+        if let Some(line) = op.line {
+            counters.preconditioner_apps += 1;
+            counters.preconditioner_vectors += 1;
+            line.apply(&work.work, &mut work.pv)?;
+            work.work.copy_from_slice(&work.pv);
+        } else if let Some(inv_diag) = op.inv_diag {
             for (c, d) in work.work.iter_mut().zip(inv_diag) {
                 *c *= d;
             }
@@ -598,7 +619,9 @@ fn gmres_solve(
         }
         total += columns;
         tally.passes += 1;
-        counters.linear_iterations += columns as u64;
+        if op.line.is_none() {
+            counters.linear_iterations += columns as u64;
+        }
     }
     if options.recompute_final {
         tally.residual_jvps += 1;
@@ -730,6 +753,12 @@ fn shared_solve(
     Ok(false)
 }
 
+struct MolLineState {
+    op: Arc<dyn MolOperator>,
+    pc: LineTridiagonalPreconditioner,
+    values: Vec<f64>,
+}
+
 /// A JVP-only stage client: per-stage GMRES or one shared basis per
 /// attempt. See the module documentation.
 pub struct KrylovStageClient {
@@ -739,6 +768,7 @@ pub struct KrylovStageClient {
     gmres: GmresWork,
     shared: Option<SharedState>,
     diagonal: Option<JacobianDiagonalFn>,
+    line: Option<MolLineState>,
     /// `diag(J)` at the linearized state (Jacobi only).
     diag_j: Vec<f64>,
     /// `1 / diag(W)` of the current attempt (Jacobi only).
@@ -768,14 +798,23 @@ impl KrylovStageClient {
         Self::build(n, rule, options, None, preconditioner)
     }
 
-    /// Per-stage line-preconditioned GMRES research route.
+    /// Per-stage right line-preconditioned GMRES research route.
+    /// The supplied MOL source provides the approximate Jacobian values;
+    /// the actual stage operator and residual always come from the driver's problem.
+    /// The source must maintain its declared structure. Values are refreshed on
+    /// linearization; the factors are refreshed at every attempt's shift.
     pub fn per_stage_line(
-        op: Arc<dyn crate::mol::MolOperator>,
-        _axis: usize,
+        op: Arc<dyn MolOperator>,
+        axis: usize,
         rule: StageStoppingRule,
         options: PerStageGmresOptions,
     ) -> CoreResult<Self> {
-        Self::per_stage(op.dimension(), rule, options, KrylovPreconditioner::None)
+        let pc = LineTridiagonalPreconditioner::new(op.structure(), axis)?;
+        let values = vec![0.0; op.structure().pattern().nnz()];
+        let mut client =
+            Self::per_stage(op.dimension(), rule, options, KrylovPreconditioner::None)?;
+        client.line = Some(MolLineState { op, pc, values });
+        Ok(client)
     }
 
     /// The shared-basis client of order `n`; `fallback` configures the
@@ -847,6 +886,7 @@ impl KrylovStageClient {
             gmres,
             shared,
             diagonal,
+            line: None,
             diag_j: vec![0.0; jacobi_len],
             inv_diag: vec![0.0; jacobi_len],
             jacobian: None,
@@ -958,6 +998,7 @@ impl KrylovStageClient {
             jacobian,
             inv: self.inv,
             inv_diag: self.diagonal.as_ref().map(|_| self.inv_diag.as_slice()),
+            line: self.line.as_ref().map(|l| &l.pc),
         };
         let b_norm = safe_l2(b);
         let mut tau = self.rule.threshold(self.inv, b_norm)?;
@@ -1035,6 +1076,13 @@ impl StageLinearSystem for KrylovStageClient {
         // The returned handle is dropped at once: the stored operator stays
         // uniquely owned, so the next linearization updates it in place.
         drop(problem.linearize_matrix_free_into(t, y, &mut self.jacobian)?);
+        if let Some(line) = self.line.as_mut() {
+            line.pc.validate_structure(line.op.structure())?;
+            self.stats.line_value_evaluations += 1;
+            let outcome = line.op.jacobian_values_into(t, y, &mut line.values);
+            self.publish();
+            outcome?;
+        }
         if let Some(diagonal) = &self.diagonal {
             diagonal(t, y, &mut self.diag_j)?;
             if !self.diag_j.iter().all(|value| value.is_finite()) {
@@ -1056,9 +1104,9 @@ impl StageLinearSystem for KrylovStageClient {
     }
 
     /// Stores the shift, forms `1/diag(W)` under Jacobi and resets the
-    /// shared basis (unless it is kept across a rejection). Charges
-    /// nothing: there is no factorization.
-    fn factor(&mut self, inv_h_gamma: f64, _counters: &mut WorkCounters) -> CoreResult<()> {
+    /// shared basis (unless it is kept across a rejection). A line client
+    /// factors its cached CSC values once and charges the factorization.
+    fn factor(&mut self, inv_h_gamma: f64, counters: &mut WorkCounters) -> CoreResult<()> {
         self.factored = false;
         if !(inv_h_gamma.is_finite() && inv_h_gamma > 0.0) {
             return Err(CoreError::InvalidInput(
@@ -1069,6 +1117,13 @@ impl StageLinearSystem for KrylovStageClient {
             return Err(CoreError::LinearSolve(
                 "the Krylov stage client has no linearization".into(),
             ));
+        }
+        if let Some(line) = self.line.as_mut() {
+            self.stats.line_factorizations += 1;
+            counters.direct_factorizations += 1;
+            let outcome = line.pc.update_from_values(&line.values, inv_h_gamma);
+            self.publish();
+            outcome?;
         }
         if self.diagonal.is_some() {
             for (inverse, dj) in self.inv_diag.iter_mut().zip(&self.diag_j) {

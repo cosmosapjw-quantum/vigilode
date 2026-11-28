@@ -117,17 +117,24 @@ impl LineTridiagonalPreconditioner {
         shift: f64,
     ) -> CoreResult<()> {
         self.ready = false;
-        check_len(self.n, op.dimension(), "line preconditioner operator")?;
-        // Equal n and nnz do not imply the same coordinate-to-CSC mapping.
-        // Reuse is allowed for new coefficients on the same pattern and line layout.
-        let structure = op.structure();
+        self.validate_structure(op.structure())?;
+        op.jacobian_values_into(t, u, &mut self.values)?;
+        self.factor(shift)
+    }
+
+    /// Check the complete CSC mapping before caching values from a source.
+    pub(crate) fn validate_structure(&self, structure: &OperatorStructure) -> CoreResult<()> {
+        check_len(
+            self.n,
+            structure.dimension(),
+            "line preconditioner operator",
+        )?;
         if structure.pattern() != &self.pattern || !structure.lines().contains(&self.layout) {
             return Err(invalid(
                 "line preconditioner operator pattern or layout changed",
             ));
         }
-        op.jacobian_values_into(t, u, &mut self.values)?;
-        self.factor(shift)
+        Ok(())
     }
 
     /// Factors `M` from Jacobian values given on the operator's pattern. No allocation.
