@@ -35,6 +35,10 @@
 //! after a rejected attempt from the same state. There is no inner forcing:
 //! the protected driver's WRMS forcing and refinement passes are not ported.
 
+#[path = "current_w_projection.rs"]
+mod current_w_projection;
+use current_w_projection::CurrentWProjection;
+
 use std::sync::{Arc, Mutex};
 
 use faer::c64;
@@ -1383,7 +1387,7 @@ pub struct Rodas5pMfFastWorkspace {
     gmres_into: bool,
     /// Shared per-step Krylov basis (research task X2).
     shared_basis: Option<SharedBasis>,
-    current_w_projection: Option<(usize, f64)>,
+    current_w_projection: Option<CurrentWProjection>,
     /// Scratch storage for unscaled stage RHS in shared basis solves.
     shared_rhs: Vec<f64>,
     /// Explicit numerical proposal for J^2 approximately a J + b I.
@@ -1555,7 +1559,7 @@ impl Clone for Rodas5pMfFastWorkspace {
             cached_epoch: self.cached_epoch,
             gmres_into: self.gmres_into,
             shared_basis: self.shared_basis.clone(),
-            current_w_projection: self.current_w_projection,
+            current_w_projection: self.current_w_projection.clone(),
             shared_rhs: self.shared_rhs.clone(),
             directional_quadratic: self.directional_quadratic,
             directional_quadratic_workspace: self.directional_quadratic_workspace.clone(),
@@ -2199,11 +2203,21 @@ impl Rodas5pMfFastWorkspace {
     pub fn set_current_w_projection(&mut self, config: Option<(usize, f64)>) -> CoreResult<()> {
         if let Some((rank, eta)) = config {
             if rank == 0 || rank >= self.s || !(eta > 0.0 && eta < 1.0) {
-                return Err(CoreError::InvalidInput("invalid current-W projection rank or gain".into()));
+                return Err(CoreError::InvalidInput(
+                    "invalid current-W projection rank or gain".into(),
+                ));
             }
         }
-        self.current_w_projection = config;
+        self.current_w_projection =
+            config.map(|(rank, eta)| CurrentWProjection::new(self.n, rank, eta));
         Ok(())
+    }
+
+    /// Retained heap bytes of the opt-in projection workspace (not peak memory).
+    pub fn current_w_projection_bytes(&self) -> usize {
+        self.current_w_projection
+            .as_ref()
+            .map_or(0, CurrentWProjection::bytes)
     }
 
     /// Accessor for the active shared Krylov basis, if configured.
@@ -2948,6 +2962,21 @@ impl Rodas5pMfFastWorkspace {
     ) -> CoreResult<f64> {
         let (n, s, gamma) = (self.n, self.s, self.gamma);
         validate_strict(problem, &self.config)?;
+        if let Some(projection) = self.current_w_projection.as_mut() {
+            if !self.gmres_into
+                || self.config.method != LinearMethod::Gmres
+                || self.config.preconditioner != PreconditionerKind::None
+                || self.config.x0_strategy != InitialGuess::Zero
+                || self.stage_solve_policy != MfStageSolvePolicy::ColumnTested
+                || self.stage_target.policy != StageTargetPolicy::Legacy
+                || self.shared_basis.is_some()
+                || self.directional_quadratic.is_some()
+            {
+                return Err(CoreError::InvalidInput("current-W projection requires zero-start P1, Legacy target, no other proposal or preconditioner".into()));
+            }
+            // No pair crosses an attempt (including rejected retries or changes of h).
+            projection.reset();
+        }
         if self.directional_quadratic.is_some() {
             self.validate_directional_quadratic_configuration()?;
         }
@@ -3234,6 +3263,15 @@ impl Rodas5pMfFastWorkspace {
                         }
                     }
                 };
+                let x0 = if let Some(projection) = self.current_w_projection.as_mut() {
+                    if projection.propose(&shifted, &self.stage_rhs, counters)? {
+                        Some(projection.candidate())
+                    } else {
+                        x0
+                    }
+                } else {
+                    x0
+                };
                 let proposal_report = if let Some(proposal) = self.directional_quadratic {
                     try_directional_quadratic(
                         &shifted,
@@ -3359,6 +3397,11 @@ impl Rodas5pMfFastWorkspace {
                         cycles: report.cycles,
                         failed_confirmations,
                     });
+                }
+                if i + 1 < s {
+                    if let Some(projection) = self.current_w_projection.as_mut() {
+                        projection.insert(&shifted, stage, counters)?;
+                    }
                 }
                 continue;
             }
