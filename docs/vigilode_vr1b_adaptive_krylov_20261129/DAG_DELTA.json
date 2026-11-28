@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "authority_base": "eb36f6f593343daee29ae53874274649a5689593",
+  "node": "VR0",
+  "status": "OPEN",
+  "completed_slice": "VR1B_EXISTING_POLICY_BASELINE_DIAGNOSTIC",
+  "next": "VR2A_SAME_TABLEAU_INTERNAL_MUTATION",
+  "production": "HOLD",
+  "original_G0_thresholds_unchanged": true,
+  "nodes": [
+    {
+      "id": "VR0A",
+      "status": "SCOPED_VERIFIED",
+      "depends_on": []
+    },
+    {
+      "id": "VR0B",
+      "status": "SCOPED_RECOVERY_AND_REFINEMENT_VERIFIED_ORIGINAL_QUALIFICATION_FAIL",
+      "depends_on": [
+        "VR0A"
+      ]
+    },
+    {
+      "id": "VR1",
+      "status": "A_B_SCOPED_BASELINE_VERIFIED_DIAGNOSTIC_ONLY",
+      "depends_on": [
+        "VR0B"
+      ]
+    },
+    {
+      "id": "VR2",
+      "status": "READY_DIAGNOSTIC_ONLY",
+      "depends_on": [
+        "VR1"
+      ]
+    },
+    {
+      "id": "VR3",
+      "status": "NOT_RUN",
+      "depends_on": [
+        "VR1"
+      ]
+    },
+    {
+      "id": "VR4",
+      "status": "NOT_RUN",
+      "depends_on": [
+        "VR2",
+        "VR3"
+      ]
+    },
+    {
+      "id": "VR5",
+      "status": "NOT_RUN",
+      "depends_on": [
+        "VR4"
+      ]
+    },
+    {
+      "id": "VR6",
+      "status": "NOT_RUN",
+      "depends_on": [
+        "VR5"
+      ]
+    }
+  ],
+  "known_blocker": "historical L-0204 ledger hash mismatch",
+  "rust_source_changed": false,
+  "historical_qualification": "FAIL_3_PRESERVED",
+  "known_blockers": [
+    "original V11 C1/C2/C7 finite-ladder FAIL",
+    "L-0204 live checker current binding mismatch; two original blob hashes authenticated",
+    "remaining unreviewed branch-side assets excluded from diagnostic candidate"
+  ],
+  "execution_commit": "c2fc7e2d029dfcc1b26dad2edb4899b7e8bff866"
+}
