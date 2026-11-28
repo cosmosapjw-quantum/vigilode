@@ -147,10 +147,14 @@ def main():
   o=audit(a,g0,w,wh)
   # independent merge of all unary color variants yields ordinary exact-J weights
   def erase(t):return (0,tuple(sorted(erase(c) for c in t[1])))
+  @lru_cache(None)
+  def symmetry(t):
+   from collections import Counter
+   return math.prod(symmetry(c) for c in t[1])*math.prod(math.factorial(m) for m in Counter(t[1]).values())
   V=tw(a,g0);m={}
   for t in trees:
-   k=erase(t);m[k]=m.get(k,F(0))+dot(w,V[t])
-  merge=max(abs(v-target(k)) for k,v in m.items())
+   k=erase(t);m[k]=m.get(k,F(0))+F(symmetry(k),symmetry(t))*dot(w,V[t])
+  merge=max(abs(v-target(k)) for k,v in m.items());assert merge<F(1,10**25)
   old.append({'id':id,'ordinary_merged_max':float(merge),'W_main_max':o['main_max'],'W_fat_max':o['main_fat_max'],'W_embedded_le4_max':o['embedded_le4_max'],'W_by_order':o['main_max_by_order']})
  jets=[jet(A,L,b,bh,g0,T) for g0,T in [(F(0),[[F(2),F(-1)],[F(3),F(4)]]),(F(1,4),[[F(2),F(-1)],[F(3),F(4)]]),(F(2,7),[[F(-3),F(5)],[F(1),F(0)]])]]
  out={'exact':exact,'f64':f64,'raw_transform_exact':True,'independent_jet':jets,'scalar_stability':st,'dyadic_scalar':dyadic,'historical':old,'tree_counts':[len(plane(i)) for i in range(1,6)]}
