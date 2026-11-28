@@ -1,0 +1,57 @@
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1032:19
+     |
+ 788 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1032 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+   Compiling rodas5p-integrators v0.2.0 (/home/cosmosapjw/worktrees/vigilode-vr0-mission-reset-20261129/crates/rodas5p-integrators)
+    Finished `release` profile [optimized] target(s) in 19.68s
+     Running tests/auto_line_stage_contracts.rs (/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/release/deps/auto_line_stage_contracts-9b768ea3674efbcc)
+
+running 4 tests
+test nonlinear_refresh_refactors_even_at_same_shift ... ok
+test direct_exact_line_and_shift_identity ... ok
+test wrong_preconditioner_source_cannot_authorize_direct_return ... ok
+test chooses_stiff_second_axis ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mol_line_preconditioner_contracts.rs (/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/release/deps/mol_line_preconditioner_contracts-14eaef45ddd93dc8)
+
+running 2 tests
+test line_preconditioner_refuses_missing_axes_and_unfactored_use ... ok
+V11_QUAL {"data":{"gmres":{"restart":40,"rtol":1e-10},"pass":true,"rows":[{"case":"1D-Periodic","n":64,"pass":true,"preconditioned_iterations":1,"rule":"iterations <= 2","true_relative_residual":7.649741600035305e-16},{"case":"1D-NeumannZero","n":64,"pass":true,"preconditioned_iterations":1,"rule":"iterations <= 2","true_relative_residual":7.781296857153614e-16},{"case":"1D-DirichletZero","n":64,"pass":true,"preconditioned_iterations":1,"rule":"iterations <= 2","true_relative_residual":5.892300483986704e-16},{"case":"2D-anisotropic-64x64-D(1,0.01)-PN-lines-x","n":4096,"pass":true,"preconditioned_iterations":40,"ratio":0.25,"rule":"ratio <= 0.5","true_relative_residual_preconditioned":1.4020631493131275e-15,"true_relative_residual_unpreconditioned":2.0978236518838187e-11,"unpreconditioned_iterations":160},{"case":"sphere-32x64-longitude-lines","n":2048,"pass":true,"preconditioned_iterations":40,"ratio":0.09090909090909091,"rule":"ratio <= 0.5","true_relative_residual_preconditioned":1.959858377489668e-15,"true_relative_residual_unpreconditioned":4.720109100872828e-11,"unpreconditioned_iterations":440}],"shift":100.0},"test":"p_line_preconditioner"}
+test p_line_preconditioner_inverts_1d_and_cuts_iterations_in_2d_and_on_the_sphere ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/mol_line_stage_client_contracts.rs (/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/release/deps/mol_line_stage_client_contracts-7c80a63bde94a6b1)
+
+running 2 tests
+test absent_axis_is_refused ... ok
+test one_dimensional_line_is_exact_preconditioner ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/stage_clients_krylov_contracts.rs (/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/release/deps/stage_clients_krylov_contracts-af1ee5f60e32b50c)
+
+running 10 tests
+test merged_hook_solution_meets_the_protected_threshold ... ignored, fails by design: the merged hook's stopping test is not the protected driver's
+test an_exhausted_budget_and_a_missing_setup_are_typed_errors ... ok
+test family_jvps_and_diagonals_are_the_derivative_of_the_right_hand_side ... ok
+test the_merged_hook_accepts_residuals_far_above_the_protected_threshold ... ok
+test single_solves_meet_the_rule_and_the_shared_basis_is_reused ... ok
+test the_audit_reports_solves_that_miss_the_threshold ... ok
+test the_shipped_cadence_client_reproduces_the_protected_driver ... ok
+test every_jvp_is_accounted_for ... ok
+test every_arm_reproduces_itself_bit_for_bit ... ok
+test the_audit_checks_every_solve_and_leaves_the_run_unchanged ... ok
+
+test result: ok. 9 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.74s
+

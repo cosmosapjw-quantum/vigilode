@@ -1,0 +1,183 @@
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1032:19
+     |
+ 788 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1032 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+warning: associated functions `new` and `with_pool` are never used
+   --> crates/vigilode/src/spatial/adjoint.rs:963:12
+    |
+962 | impl SpatialBoundaryDual {
+    | ------------------------ associated functions in this implementation
+963 |     pub fn new(g: &DiffusionGrid) -> CoreResult<Self> {
+    |            ^^^
+...
+966 |     pub(super) fn with_pool(g: &DiffusionGrid, slots: usize) -> CoreRes...
+    |                   ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: missing documentation for a struct
+   --> crates/vigilode/src/spatial/primal_replay.rs:545:1
+    |
+545 | pub struct SpatialLocalReplayPolicy {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: the lint level is defined here
+   --> crates/vigilode/src/lib.rs:185:9
+    |
+185 | #![warn(missing_docs)]
+    |         ^^^^^^^^^^^^
+
+warning: missing documentation for a struct
+   --> crates/vigilode/src/spatial/primal_replay.rs:556:1
+    |
+556 | pub struct SpatialLocalReplayWork {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1018:5
+     |
+1018 |     pub merges: usize,
+     |     ^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1021:5
+     |
+1021 |     pub model_refusals: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1024:5
+     |
+1024 |     pub model_cells: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1025:5
+     |
+1025 |     pub model_budget: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1026:5
+     |
+1026 |     pub model_coeff: [f64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1027:5
+     |
+1027 |     pub model_cost: [f64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1028:5
+     |
+1028 |     pub model_counts: [u64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1029:5
+     |
+1029 |     pub model_error_upper: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1030:5
+     |
+1030 |     pub model_work_upper: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1035:5
+     |
+1035 |     pub boundary_built: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1036:5
+     |
+1036 |     pub boundary_evicted: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `vigilode` (lib) generated 14 warnings
+   Compiling vigilode v0.2.0 (/home/cosmosapjw/worktrees/vigilode-vr0-mission-reset-20261129/crates/vigilode)
+warning: unused imports: `CoreResult` and `rodas5p_coefficients`
+ --> crates/vigilode/examples/vr2c_cache_parity.rs:2:20
+  |
+2 | use rodas5p_core::{CoreResult, WorkCounters, rodas5p_coefficients};
+  |                    ^^^^^^^^^^                ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `hint::black_box`
+  --> crates/vigilode/examples/vr2c_cache_parity.rs:15:5
+   |
+15 |     hint::black_box,
+   |     ^^^^^^^^^^^^^^^
+
+warning: unused import: `StageLinearSystem`
+  --> crates/vigilode/examples/vr2c_cache_parity.rs:10:5
+   |
+10 |     StageLinearSystem, integrate_rodas5p_fast_client_observed_with_atol,
+   |     ^^^^^^^^^^^^^^^^^
+
+warning: static `CALLBACK_ALLOC` is never used
+  --> crates/vigilode/examples/vr2c_cache_parity.rs:32:8
+   |
+32 | static CALLBACK_ALLOC: AtomicU64 = AtomicU64::new(0);
+   |        ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `measure` is never used
+  --> crates/vigilode/examples/vr2c_cache_parity.rs:58:4
+   |
+58 | fn measure<T>(f: impl FnOnce() -> T) -> (T, Value) {
+   |    ^^^^^^^
+
+warning: function `call` is never used
+  --> crates/vigilode/examples/vr2c_cache_parity.rs:70:4
+   |
+70 | fn call<T>(f: impl FnOnce() -> T) -> T {
+   |    ^^^^
+
+warning: function `work` is never used
+   --> crates/vigilode/examples/vr2c_cache_parity.rs:125:4
+    |
+125 | fn work(p: &OdeProblem, _a: &str, ls: bool) -> Rodas5pMfFastWorkspace {
+    |    ^^^^
+
+warning: function `normdiff` is never used
+   --> crates/vigilode/examples/vr2c_cache_parity.rs:145:4
+    |
+145 | fn normdiff(y: &[f64], r: &[f64]) -> f64 {
+    |    ^^^^^^^^
+
+warning: function `state` is never used
+   --> crates/vigilode/examples/vr2c_cache_parity.rs:152:4
+    |
+152 | fn state(r: &Rodas5pMfFastResult) -> &[f64] {
+    |    ^^^^^
+
+warning: function `from_p1` is never used
+   --> crates/vigilode/examples/vr2c_cache_parity.rs:193:4
+    |
+193 | fn from_p1(r: Rodas5pMfFastResult, w: &Rodas5pMfFastWorkspace, c: &Valu...
+    |    ^^^^^^^
+
+warning: function `audit_p1` is never used
+   --> crates/vigilode/examples/vr2c_cache_parity.rs:237:4
+    |
+237 | fn audit_p1(
+    |    ^^^^^^^^
+
+warning: `vigilode` (example "vr2c_cache_parity") generated 11 warnings (run `cargo fix --example "vr2c_cache_parity" -p vigilode` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 29.77s
