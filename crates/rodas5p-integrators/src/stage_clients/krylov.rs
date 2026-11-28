@@ -297,6 +297,17 @@ pub struct KrylovStats {
     pub line_value_evaluations: u64,
     /// Attempted line factorizations, including rejected attempts.
     pub line_factorizations: u64,
+    pub line_axis_attempts: [u64; 3],
+    pub line_last_axis: Option<usize>,
+    pub line_selections: u64,
+    pub line_row_entries: u64,
+    pub line_value_comparisons: u64,
+    pub line_factor_requests: u64,
+    pub line_factor_reuses: u64,
+    pub line_direct_attempts: u64,
+    pub line_direct_accepts: u64,
+    pub line_direct_refusals: u64,
+
 }
 
 /// A reader of a client's [`KrylovStats`] that outlives the client's move
@@ -759,6 +770,10 @@ struct MolLineState {
     values: Vec<f64>,
 }
 
+/// Research-only rule for selecting the line axis.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LineAxisPolicy { MinBound, CostAware }
+
 /// A JVP-only stage client: per-stage GMRES or one shared basis per
 /// attempt. See the module documentation.
 pub struct KrylovStageClient {
@@ -815,6 +830,15 @@ impl KrylovStageClient {
             Self::per_stage(op.dimension(), rule, options, KrylovPreconditioner::None)?;
         client.line = Some(MolLineState { op, pc, values });
         Ok(client)
+    }
+
+    /// Research opt-in for source-aware line selection.
+    pub fn per_stage_line_auto(
+        op: Arc<dyn MolOperator>, rule: StageStoppingRule,
+        options: PerStageGmresOptions, _policy: LineAxisPolicy,
+        _direct: bool, _reuse: bool,
+    ) -> CoreResult<Self> {
+        Self::per_stage_line(op,0,rule,options)
     }
 
     /// The shared-basis client of order `n`; `fallback` configures the
