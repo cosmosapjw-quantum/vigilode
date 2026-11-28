@@ -768,6 +768,16 @@ impl KrylovStageClient {
         Self::build(n, rule, options, None, preconditioner)
     }
 
+    /// Per-stage line-preconditioned GMRES research route.
+    pub fn per_stage_line(
+        op: Arc<dyn crate::mol::MolOperator>,
+        _axis: usize,
+        rule: StageStoppingRule,
+        options: PerStageGmresOptions,
+    ) -> CoreResult<Self> {
+        Self::per_stage(op.dimension(), rule, options, KrylovPreconditioner::None)
+    }
+
     /// The shared-basis client of order `n`; `fallback` configures the
     /// per-stage GMRES of the solves the kernel does not finish.
     pub fn shared_basis(
