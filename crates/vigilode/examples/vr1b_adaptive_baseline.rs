@@ -1,5 +1,5 @@
 //! VR1-B: existing policy comparison; diagnostic only.
-use rodas5p_core::{CoreResult, LinearOperator, WorkCounters};
+use rodas5p_core::WorkCounters;
 use rodas5p_integrators::{
     AdaptiveStepConfig, GcrodrRecyclePolicy, KrylovWorkspaceOptions, MfStageSolvePolicy,
     OdeProblem, OutputSchedule, Rodas5pMfFastResult, Rodas5pMfFastWorkspace, RoutingOptions,
@@ -157,7 +157,7 @@ fn problem(c: &Value) -> OdeProblem {
     };
     let rhs = action.clone();
     OdeProblem::new(
-        id.into(),
+        id,
         n,
         Arc::new(move |_, y, o| {
             call(|| rhs(y, o));
@@ -300,7 +300,6 @@ fn main() {
         let p = problem(c);
         let y = floats(c, "y0");
         let dir = floats(c, "direction");
-        let rf = floats(c, "reference");
         let tf = c["tf"].as_f64().unwrap();
         let span = (0., tf);
         let out = OutputSchedule::new(vec![0., tf]).unwrap();
