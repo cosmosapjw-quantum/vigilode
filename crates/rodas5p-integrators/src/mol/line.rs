@@ -102,6 +102,11 @@ impl LineTridiagonalPreconditioner {
         })
     }
 
+    /// For a CSC entry, does this exact tridiagonal/cyclic factor retain it?
+    pub(crate) fn retains_entry(&self, row: usize, pos: usize) -> bool {
+        self.diag_pos[row] == pos || self.prev_pos[row] == pos || self.next_pos[row] == pos
+    }
+
     /// The lines this preconditioner inverts.
     pub fn layout(&self) -> LineLayout {
         self.layout

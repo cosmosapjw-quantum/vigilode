@@ -86,3 +86,69 @@ fn direct_exact_line_and_shift_identity() {
     c.factor(201., &mut w).unwrap();
     assert_eq!(w.direct_factorizations, 2);
 }
+#[test]
+fn nonlinear_refresh_refactors_even_at_same_shift() {
+    use rodas5p_integrators::mol::AllenCahn;
+    let o: Arc<dyn MolOperator> = Arc::new(
+        AllenCahn::new(
+            CartesianGrid::new(&[32], &[1.], &[Boundary::NeumannZero]).unwrap(),
+            0.1,
+        )
+        .unwrap(),
+    );
+    let p = mol::ode_problem(o.clone()).unwrap();
+    let mut c = client(o.clone(), true, true);
+    let mut w = WorkCounters::default();
+    let n = o.dimension();
+    c.linearize(&p, 0., &vec![0.2; n], &mut w).unwrap();
+    c.factor(200., &mut w).unwrap();
+    c.linearize(&p, 0., &vec![0.7; n], &mut w).unwrap();
+    c.factor(200., &mut w).unwrap();
+    assert_eq!(w.direct_factorizations, 2);
+    assert_eq!(c.stats().line_factor_reuses, 0);
+    let rhs: Vec<_> = (0..n).map(|i| (i as f64 * 0.31).cos()).collect();
+    let mut x = rhs.clone();
+    c.solve_in_place(&mut x, &mut w).unwrap();
+    let mut r = vec![0.; n];
+    o.jvp_into(0., &vec![0.7; n], &x, &mut r).unwrap();
+    for i in 0..n {
+        r[i] = rhs[i] - (200. * x[i] - r[i]);
+    }
+    assert!(
+        safe_l2(&r)
+            <= StageStoppingRule::protected_production()
+                .unwrap()
+                .threshold(200., safe_l2(&rhs))
+                .unwrap()
+    );
+}
+#[test]
+fn wrong_preconditioner_source_cannot_authorize_direct_return() {
+    let declared = source(&[32], &[0.1]);
+    let actual = source(&[32], &[0.12]);
+    let p = mol::ode_problem(actual.clone()).unwrap();
+    let mut c = client(declared, true, true);
+    let n = actual.dimension();
+    let y = vec![0.; n];
+    let mut w = WorkCounters::default();
+    let rhs: Vec<_> = (0..n).map(|i| (i as f64 * 0.31).cos()).collect();
+    let mut x = rhs.clone();
+    c.linearize(&p, 0., &y, &mut w).unwrap();
+    c.factor(200., &mut w).unwrap();
+    c.solve_in_place(&mut x, &mut w).unwrap();
+    assert_eq!(c.stats().line_direct_refusals, 1);
+    assert_eq!(c.stats().line_direct_accepts, 0);
+    assert!(w.linear_iterations > 0);
+    let mut r = vec![0.; n];
+    actual.jvp_into(0., &y, &x, &mut r).unwrap();
+    for i in 0..n {
+        r[i] = rhs[i] - (200. * x[i] - r[i]);
+    }
+    assert!(
+        safe_l2(&r)
+            <= StageStoppingRule::protected_production()
+                .unwrap()
+                .threshold(200., safe_l2(&rhs))
+                .unwrap()
+    );
+}
