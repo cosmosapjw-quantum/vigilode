@@ -1,0 +1,69 @@
+{
+  "base": "b237cba818039924f709d3e8aadda9e073c24727",
+  "evidence": "post-execution checkpoint; no pre-registration claim",
+  "rust_tests": {
+    "new": {
+      "pass": 8,
+      "fail": 0
+    },
+    "existing_spatial": {
+      "pass": 7,
+      "fail": 0
+    },
+    "historical_mol": {
+      "pass": 15,
+      "fail": 3
+    },
+    "total": {
+      "pass": 30,
+      "fail": 3
+    }
+  },
+  "exit_codes": {
+    "mol_green": 101,
+    "facade": 0,
+    "mol_initial": 101,
+    "spatial_oracle": 0,
+    "missing_api": 101,
+    "helmholtz_oracle": 0,
+    "recovery_red": 101
+  },
+  "source_and_evidence_sha256": {
+    "crates/rodas5p-integrators/src/mol/advection.rs": "08208198292e0d4ef23f6b53b82ecbbe562d0c9a33d6febaef5550f20fd3468b",
+    "crates/rodas5p-integrators/src/mol/cartesian.rs": "587f43b4dd92d58c800adb81fc7b42a5a9aa29429acdcd975a28013a17a27530",
+    "crates/rodas5p-integrators/src/mol/line.rs": "7f1388649fe2203e7e5c439a9ece86222130e85081d3b05a8eaacb4be3a78cab",
+    "crates/rodas5p-integrators/src/mol/mod.rs": "371e5db00b8fbf652de535805183603071c5511a99a40f17ad8018f55f045cc2",
+    "crates/rodas5p-integrators/src/mol/reaction.rs": "b774d810696e501afb5d1bc3ddeb7ec38c5e3eccd857910cb6b9b5d2eaf8a9d5",
+    "crates/rodas5p-integrators/src/mol/sphere.rs": "9bd218be23463fa82ac4443ad3051f59e837fc24c953da721b723969252fe669",
+    "crates/rodas5p-integrators/tests/mol_cartesian_contracts.rs": "b81b9e220a61ca95144d5928d6193343af50258ef35f386a04cf81d5f748bb6b",
+    "crates/rodas5p-integrators/tests/mol_line_preconditioner_contracts.rs": "1149794eb01eeb8d74f98760190c0510bce5c74bb84a16f056cdb030c46dbf14",
+    "crates/rodas5p-integrators/tests/mol_reaction_contracts.rs": "1111ac7ed48e42fbf1d1421bb32f868de6e7306d764e7fee01bf4119f3500908",
+    "crates/rodas5p-integrators/tests/mol_sphere_contracts.rs": "2d4ab294463ec54cc8d030224013f397f6cb4c51d6ffc0a3902b73555fae7b01",
+    "crates/rodas5p-integrators/tests/mol_transport_contracts.rs": "99ec24a259b0caa7cb117444645056cd5122a6c0c411fe2b4cb74fe8486f0e5b",
+    "crates/rodas5p-integrators/tests/vr0b_mol_recovery.rs": "641f9de41ba04c1308317df01ceab45087e5cbf760f0bcf5c3c12b52ad992539",
+    "crates/vigilode/src/spatial.rs": "7241b761fe0a1ce08eea38f5123d411e7391fc828c4be89847a119b5cdb9c363",
+    "crates/vigilode/src/work_model.rs": "5a1d76fd49000d57e82a2e9c23793de686ee484b25694de153e8ef1fe0dcf9f9",
+    "crates/vigilode/tests/vr0b_semantic_recovery.rs": "9ac2c202b5a94f896cea5df3209de1d02f90703f5876d04b2f26d4f8eafcb8f5",
+    "docs/vigilode_vr0b_semantic_recovery_20261129/DAG_DELTA.json": "6d8bce044f21b12796fa21808184420020f896d43beae2943d8b7c1f3ad35c30",
+    "docs/vigilode_vr0b_semantic_recovery_20261129/HELMHOLTZ_SPECTRAL_ORACLE.json": "19cb6009d27412968bf6d242d96353664ec85fad92512b6b99334c4454766f62",
+    "docs/vigilode_vr0b_semantic_recovery_20261129/REPORT_KO.md": "0e947346ddef2a77cfd784ac1b9eb06c3cf550cde18f275797d14bac25fc3dda",
+    "docs/vigilode_vr0b_semantic_recovery_20261129/SPATIAL_TRUNCATION_ORACLE.json": "ad30ca640eeb0f18c4ed37e30353a4545f0efe7e1ef618ec29fa5d952b9a113c",
+    "docs/vigilode_vr0b_semantic_recovery_20261129/facade.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "docs/vigilode_vr0b_semantic_recovery_20261129/facade.log": "a20d6d14d7a21184d18b8c9aef272a126be5140739545a0837629ef28df40c4c",
+    "docs/vigilode_vr0b_semantic_recovery_20261129/helmholtz_oracle.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "docs/vigilode_vr0b_semantic_recovery_20261129/helmholtz_oracle.log": "19cb6009d27412968bf6d242d96353664ec85fad92512b6b99334c4454766f62",
+    "docs/vigilode_vr0b_semantic_recovery_20261129/helmholtz_spectral_oracle.py": "4d47855e3af5c5253828f1ec25912efafb2d7824068522b7a62e2e44e09653ad",
+    "docs/vigilode_vr0b_semantic_recovery_20261129/missing_api.exit": "39b8dc3fc8b44765c8e6f1adee04c5b465e555ab791cc42d0d9e810d5b64297c",
+    "docs/vigilode_vr0b_semantic_recovery_20261129/missing_api.log": "35c497739126377e56c4b9513cb5f2d12eccd393bc7efbc02ba14980ee384b03",
+    "docs/vigilode_vr0b_semantic_recovery_20261129/mol_green.exit": "39b8dc3fc8b44765c8e6f1adee04c5b465e555ab791cc42d0d9e810d5b64297c",
+    "docs/vigilode_vr0b_semantic_recovery_20261129/mol_green.log": "9c981a607da7f43c9321e4f8d1d9e30dc0c61fee8d3335efe167e6a4d4ee1ace",
+    "docs/vigilode_vr0b_semantic_recovery_20261129/mol_initial.exit": "39b8dc3fc8b44765c8e6f1adee04c5b465e555ab791cc42d0d9e810d5b64297c",
+    "docs/vigilode_vr0b_semantic_recovery_20261129/mol_initial.log": "e1ee93e2b7f4f25bba4fda08a8367d0d71dcd5f32458091190e367c9fa7d0d8b",
+    "docs/vigilode_vr0b_semantic_recovery_20261129/recovery_red.exit": "39b8dc3fc8b44765c8e6f1adee04c5b465e555ab791cc42d0d9e810d5b64297c",
+    "docs/vigilode_vr0b_semantic_recovery_20261129/recovery_red.log": "53d8fe8fe8d113c89d7d6e3d3c4b1c783750f59b5f5301c267ec7469dc31c3a4",
+    "docs/vigilode_vr0b_semantic_recovery_20261129/spatial_oracle.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "docs/vigilode_vr0b_semantic_recovery_20261129/spatial_oracle.log": "2bec985431a3c4c9e0670b8eb93383e9078c167a0ad0687f1d5d1078c42aab21",
+    "docs/vigilode_vr0b_semantic_recovery_20261129/spatial_truncation_oracle.py": "bf8968c59d540960eb7efaac05057633e102a680769fb08bdc0da72f0c224dc7"
+  },
+  "whitespace_check": "source/doc check excludes verbatim raw .log output; raw logs preserved byte-for-byte"
+}

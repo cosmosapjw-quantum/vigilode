@@ -296,3 +296,30 @@ pub use primal_replay::{
     SpatialPrimalPair, SpatialPrimalReplayPlan, SpatialPrimalReplayPolicy, SpatialPrimalReplayWork,
     SpatialPrimalReplayWorkspace, SpatialReplayCachePlan,
 };
+
+// Recovered source-owned MOL family. Keep specialized DiffusionGrid and separable
+// backends unchanged; the caller explicitly selects this adapter.
+pub use rodas5p_integrators::mol;
+
+/// Bind an autonomous method-of-lines operator to the public exact-JVP route.
+/// All recovered concrete MOL operators are autonomous; callers implementing
+/// their own time-dependent `MolOperator` must use a time-aware `Problem` instead.
+/// This adapter does not select a line preconditioner or assemble a Jacobian.
+pub fn autonomous_mol_problem(op: Arc<dyn mol::MolOperator>) -> Problem {
+    use rodas5p_core::CoreError;
+    fn callback(e: CoreError) -> CallbackError {
+        match e {
+            CoreError::NonFinite(message) => CallbackError::Recoverable(message),
+            other => CallbackError::Fatal(other.to_string()),
+        }
+    }
+    let n = op.dimension();
+    let rhs = op.clone();
+    Problem::new(n, move |t, y, out| {
+        rhs.apply_into(t, y, out).map_err(callback)
+    })
+    .jacobian(Jacobian::jvp(move |t, y, v, out| {
+        op.jvp_into(t, y, v, out).map_err(callback)
+    }))
+    .autonomous()
+}

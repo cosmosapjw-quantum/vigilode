@@ -1,0 +1,46 @@
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1032:19
+     |
+ 788 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1032 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+   Compiling rodas5p-integrators v0.2.0 (/home/cosmosapjw/worktrees/vigilode-vr0-mission-reset-20261129/crates/rodas5p-integrators)
+    Finished `release` profile [optimized] target(s) in 16.10s
+     Running tests/vr0b_mol_recovery.rs (/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/release/deps/vr0b_mol_recovery-f98d84e36a2c203a)
+
+running 4 tests
+test prepared_operator_and_line_calls_allocate_nothing ... VR0B_ALLOC mol-laplacian-1d-16 calls=80 allocations=0
+VR0B_ALLOC mol-laplacian-2d-8x7 calls=80 allocations=0
+VR0B_ALLOC mol-laplacian-3d-4x5x6 calls=80 allocations=0
+VR0B_ALLOC mol-sphere-laplacian-8x12 calls=80 allocations=0
+VR0B_ALLOC mol-brusselator-2d-6x5 calls=80 allocations=0
+VR0B_ALLOC mol-upwind-advection-1d-8 calls=80 allocations=0
+ok
+test recovered_mol_consumes_existing_native_telemetry ... VR0B_TELEMETRY attempts=3 records=24 jvp=50 endpoint_error=5.158e-11
+VR0B_REMAP defect=0.000e0 reconstruction_change=0.000e0
+ok
+test refuses_different_pattern_even_when_dimension_and_nnz_match ... 
+thread 'refuses_different_pattern_even_when_dimension_and_nnz_match' (3725337) panicked at crates/rodas5p-integrators/tests/vr0b_mol_recovery.rs:40:5:
+same-sized but different CSC accepted
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test weighted_symmetry_diagnostic_refuses_overflow ... 
+thread 'weighted_symmetry_diagnostic_refuses_overflow' (3725338) panicked at crates/rodas5p-integrators/tests/vr0b_mol_recovery.rs:51:5:
+overflow must not be certified
+FAILED
+
+failures:
+
+failures:
+    refuses_different_pattern_even_when_dimension_and_nnz_match
+    weighted_symmetry_diagnostic_refuses_overflow
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p rodas5p-integrators --test vr0b_mol_recovery`

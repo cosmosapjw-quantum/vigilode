@@ -1,0 +1,45 @@
+   Compiling num-traits v0.2.19
+   Compiling rodas5p-integrators v0.2.0 (/home/cosmosapjw/worktrees/vigilode-vr0-mission-reset-20261129/crates/rodas5p-integrators)
+    Checking num-complex v0.4.6
+    Checking pulp v0.22.3
+    Checking nano-gemm-c32 v0.2.1
+    Checking nano-gemm-c64 v0.2.1
+    Checking gemm-common v0.19.0
+    Checking qd v0.8.0
+    Checking faer-traits v0.24.0
+    Checking gemm-f64 v0.19.0
+    Checking gemm-c32 v0.19.0
+    Checking gemm-f32 v0.19.0
+    Checking gemm-c64 v0.19.0
+    Checking gemm v0.19.0
+    Checking nano-gemm v0.2.2
+    Checking faer v0.24.4
+    Checking rodas5p-core v0.2.0 (/home/cosmosapjw/worktrees/vigilode-vr0-mission-reset-20261129/crates/rodas5p-core)
+    Checking rodas5p-krylov v0.2.0 (/home/cosmosapjw/worktrees/vigilode-vr0-mission-reset-20261129/crates/rodas5p-krylov)
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1032:19
+     |
+ 788 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1032 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+error[E0432]: unresolved imports `rodas5p_integrators::mol::Boundary`, `rodas5p_integrators::mol::CartesianGrid`, `rodas5p_integrators::mol::CartesianLaplacian`, `rodas5p_integrators::mol::MolOperator`, `rodas5p_integrators::mol::SpatialOrder`, `rodas5p_integrators::mol::certify_weighted_self_adjoint`
+  --> crates/rodas5p-integrators/tests/mol_cartesian_contracts.rs:18:5
+   |
+18 |     Boundary, CartesianGrid, CartesianLaplacian, MolOperator, SpatialOrder,
+   |     ^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^^^^^^ no `SpatialOrder` in `mol`
+   |     |         |              |                   |
+   |     |         |              |                   no `MolOperator` in `mol`
+   |     |         |              no `CartesianLaplacian` in `mol`
+   |     |         no `CartesianGrid` in `mol`
+   |     no `Boundary` in `mol`
+19 |     certify_weighted_self_adjoint,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no `certify_weighted_self_adjoint` in `mol`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `rodas5p-integrators` (test "mol_cartesian_contracts") due to 1 previous error

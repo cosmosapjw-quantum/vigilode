@@ -201,3 +201,26 @@ pub fn integer_work_v2(
 
     integer_work_v2_from_counters(&counters, dimension, rhs_cost)
 }
+
+/// Historical V27 diagnostic: number of located DOPRI5 attempts whose callback
+/// count (six per FSAL attempt) and modeled arithmetic (52n per attempt) each
+/// cover one fresh nonautonomous dense-FD RODAS5P attempt.
+/// The historical proxy is  n+11 callbacks and
+/// (2n^3 + 54n^2 + 384n)/3 operations. Not a measured wall-time bound,
+/// not applicable to banded, JVP-only, FFT or reused-factor routes; not used
+/// for default routing. Returns None on zero dimension or unrepresentable cost.
+pub fn dense_fd_break_even_length(dimension: usize) -> Option<usize> {
+    if dimension == 0 {
+        return None;
+    }
+    let n = dimension as u128;
+    let callbacks = n.checked_add(11)?.div_ceil(6);
+    // Horner form with checked arithmetic; historical 2*n*n could overflow.
+    let operations = n
+        .checked_mul(2)?
+        .checked_add(54)?
+        .checked_mul(n)?
+        .checked_add(384)?
+        .div_ceil(156);
+    usize::try_from(callbacks.max(operations)).ok()
+}
