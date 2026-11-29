@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "authority_base": "e3c908c268cf6aa5c5b6767802f8ecfd149291a4",
+  "node": "VR0",
+  "status": "OPEN",
+  "completed_slice": "VR3C_EXACT_13_STAGE_W5_4_ALGEBRAIC_TABLES",
+  "next": "VR3D_IMMUTABLE_NATIVE_3_LANE_COMMON_W_RESEARCH",
+  "production": "HOLD",
+  "original_G0_thresholds_unchanged": true,
+  "nodes": [
+    {
+      "id": "VR0A",
+      "status": "SCOPED_VERIFIED",
+      "depends_on": []
+    },
+    {
+      "id": "VR0B",
+      "status": "SCOPED_RECOVERY_AND_REFINEMENT_VERIFIED_ORIGINAL_QUALIFICATION_FAIL",
+      "depends_on": [
+        "VR0A"
+      ]
+    },
+    {
+      "id": "VR1",
+      "status": "A_B_SCOPED_BASELINE_VERIFIED_DIAGNOSTIC_ONLY",
+      "depends_on": [
+        "VR0B"
+      ]
+    },
+    {
+      "id": "VR2",
+      "status": "A_NEGATIVE_B_C_SCOPED_DIAGNOSTIC_COMPLETE_GENERAL_SHARED_SHIFT_OPEN",
+      "depends_on": [
+        "VR1"
+      ]
+    },
+    {
+      "id": "VR3",
+      "status": "C_EXACT_13_STAGE_DEPTH5_TABLES_RADAU_PRIMARY_D_READY",
+      "depends_on": [
+        "VR1"
+      ]
+    },
+    {
+      "id": "VR4",
+      "status": "NOT_RUN",
+      "depends_on": [
+        "VR2",
+        "VR3"
+      ]
+    },
+    {
+      "id": "VR5",
+      "status": "NOT_RUN",
+      "depends_on": [
+        "VR4"
+      ]
+    },
+    {
+      "id": "VR6",
+      "status": "NOT_RUN",
+      "depends_on": [
+        "VR5"
+      ]
+    }
+  ],
+  "known_blocker": "historical L-0204 ledger hash mismatch",
+  "rust_source_changed": false,
+  "historical_qualification": "FAIL_3_PRESERVED",
+  "known_blockers": [
+    "original V11 C1/C2/C7 finite-ladder FAIL",
+    "L-0204 live checker current binding mismatch; two original blob hashes authenticated",
+    "remaining unreviewed branch-side assets excluded from diagnostic candidate",
+    "VR2A all four projection mutations failed finite admission; source byte pins and start telemetry/route identity unresolved; opt-in only",
+    "VR2C exact shift cache no hit in adaptive main; general shared-shift approximation unimplemented; structured line path explicitly assembles CSC values",
+    "VR3A existing Exp/Peer routes not competitive with P1 across scoped targets; nonzero step allocations; Peer attempt cap and dense starter; depth5 nonlinear W tableau unresolved",
+    "VR3B 58-stage witness not economical; compact depth6 full order root not exactly certified (numerical rank 51/59), embedded scalar grid stability fail; no runtime integration",
+    "VR3C exact 13-stage tables ready research only; scalar T=.8J stiff limit fails for fixed gamma depth5; compact 10 exact root unresolved; rounded embedded tiny near-origin stability violation; native adaptive driver and G0 untested"
+  ],
+  "execution_commit": "d99978c017e7241ee628df5e6c35e8ae88c366d5",
+  "supplement_execution_commit": "726d0d541bf145970d4e915714f897bb5574bcd0",
+  "table_commit": "1853a293b6cb44dd8f817c940636054ddd678e3a",
+  "native_commit": "50a558767ba1043f8eaa84b68175e163ede5846a"
+}
