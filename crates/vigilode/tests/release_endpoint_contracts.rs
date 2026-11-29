@@ -140,3 +140,83 @@ fn authorized_adaptive_fatal_does_not_retry_other_method() {
     assert_eq!(calls.load(Ordering::Relaxed), 1);
     assert!(s.stats.accounting_complete);
 }
+
+#[test]
+fn persistent_fatal_and_malformed_preserve_prefix_and_charge_every_callback() {
+    use vigilode::{CallbackError, SwitchingDriverStats, SwitchingMethod};
+    for malformed in [false, true] {
+        for stop in [0.0, 0.03, 0.37] {
+            let n = 12;
+            let calls = Arc::new(AtomicUsize::new(0));
+            let c = calls.clone();
+            let p = Problem::new(n, move |t, _, z| {
+                c.fetch_add(1, Ordering::Relaxed);
+                if t >= stop {
+                    if malformed {
+                        z[0] = 1.;
+                        return Ok(());
+                    }
+                    return Err(CallbackError::Fatal("test fatal".into()));
+                }
+                z.fill(1.);
+                Ok(())
+            })
+            .jacobian(Jacobian::banded(0, 0, |_, _, _| {
+                panic!("derivative after fatal")
+            }))
+            .autonomous();
+            let r = ReleaseEndpoint::solve(
+                &p,
+                (0., 1.),
+                &[0.; 12],
+                &opts(),
+                EndpointPolicy {
+                    derivatives: DerivativeFallback::ProvidedOnly,
+                    replay_safe_callbacks: true,
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            let EndpointOutcome::Adaptive(s) = r else {
+                panic!("expected persistent explicit")
+            };
+            assert!(!s.success);
+            assert!(s.stats.accounting_complete);
+            assert_eq!(s.stats.rhs_calls, calls.load(Ordering::Relaxed) as u64);
+            assert_eq!(
+                s.stats.rhs_calls,
+                s.stats.segments.iter().map(|x| x.rhs_calls).sum::<u64>()
+            );
+            assert_eq!(
+                s.stats.attempts,
+                s.stats.accepted_steps + s.stats.rejected_steps
+            );
+            assert_eq!(s.stats.jacobian_builds, 0);
+            assert_eq!(s.stats.switches, 0);
+            assert!(s.final_time <= stop);
+            if stop > 0. {
+                assert!(s.final_time > 0.);
+            }
+            assert!(
+                s.final_state
+                    .iter()
+                    .all(|v| (*v - s.final_time).abs() < 1e-13)
+            );
+            assert!(
+                s.stats
+                    .segments
+                    .iter()
+                    .all(|x| x.method == SwitchingMethod::Dopri5)
+            );
+            let last = s.stats.segments.last().unwrap();
+            assert!(!last.success);
+            assert!(last.committed);
+            let SwitchingDriverStats::Dopri5(d) = &last.driver else {
+                panic!("wrong driver")
+            };
+            assert_eq!(d.callback_work.attempted, d.counters.rhs_calls);
+            assert_eq!(d.callback_work.fatal_errors, u64::from(!malformed));
+            assert_eq!(d.callback_work.malformed_outputs, u64::from(malformed));
+        }
+    }
+}
