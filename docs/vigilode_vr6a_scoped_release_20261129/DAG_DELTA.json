@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "authority_base": "9325724e67aabbdee5cfd33cc9af2a2f933de696",
+  "node": "VR0",
+  "status": "OPEN",
+  "completed_slice": "VR6A_SCOPED_SOURCE_RC_BUILD_VERIFIED_QUALIFICATION_PARTIAL",
+  "next": "VR6B_SCOPED_RELEASE_REVIEW_AND_FINAL_QUALIFICATION",
+  "production": "HOLD",
+  "original_G0_thresholds_unchanged": true,
+  "nodes": [
+    {
+      "id": "VR0A",
+      "status": "SCOPED_VERIFIED",
+      "depends_on": []
+    },
+    {
+      "id": "VR0B",
+      "status": "SCOPED_RECOVERY_AND_REFINEMENT_VERIFIED_ORIGINAL_QUALIFICATION_FAIL",
+      "depends_on": [
+        "VR0A"
+      ]
+    },
+    {
+      "id": "VR1",
+      "status": "A_B_SCOPED_BASELINE_VERIFIED_DIAGNOSTIC_ONLY",
+      "depends_on": [
+        "VR0B"
+      ]
+    },
+    {
+      "id": "VR2",
+      "status": "A_NEGATIVE_B_C_SCOPED_DIAGNOSTIC_COMPLETE_GENERAL_SHARED_SHIFT_OPEN",
+      "depends_on": [
+        "VR1"
+      ]
+    },
+    {
+      "id": "VR3",
+      "status": "E_EXACT_PEER_BANKS_VERIFIED_RAW_BATCH_RESULTS_NEGATIVE_FULL_PAYOFF_BOUNDED_CLOSED",
+      "depends_on": [
+        "VR1"
+      ]
+    },
+    {
+      "id": "VR4",
+      "status": "C_SCOPED_ENDPOINT_CERTIFIED_ECONOMY_VERIFIED_CONTINUOUS_LIMIT_BOUNDED_CLOSED",
+      "depends_on": [
+        "VR2",
+        "VR3"
+      ]
+    },
+    {
+      "id": "VR5",
+      "status": "C_SCOPED_INTEGRATION_VERIFIED_RELEASE_QUALIFICATION_READY",
+      "depends_on": [
+        "VR4"
+      ]
+    },
+    {
+      "id": "VR6",
+      "status": "A_SCOPED_SOURCE_RC_BUILD_VERIFIED_GENERIC_P1_ACCURACY_BLOCKED_B_REVIEW_READY",
+      "depends_on": [
+        "VR5"
+      ]
+    }
+  ],
+  "known_blocker": "historical L-0204 ledger hash mismatch",
+  "rust_source_changed": true,
+  "historical_qualification": "FAIL_3_PRESERVED",
+  "known_blockers": [
+    "original V11 C1/C2/C7 finite-ladder FAIL",
+    "L-0204 live checker current binding mismatch; two original blob hashes authenticated",
+    "remaining unreviewed branch-side assets excluded from diagnostic candidate",
+    "VR2A all four projection mutations failed finite admission; source byte pins and start telemetry/route identity unresolved; opt-in only",
+    "VR2C exact shift cache no hit in adaptive main; general shared-shift approximation unimplemented; structured line path explicitly assembles CSC values",
+    "VR3A existing Exp/Peer routes not competitive with P1 across scoped targets; nonzero step allocations; Peer attempt cap and dense starter; depth5 nonlinear W tableau unresolved",
+    "VR3B 58-stage witness not economical; compact depth6 full order root not exactly certified (numerical rank 51/59), embedded scalar grid stability fail; no runtime integration",
+    "VR3C exact 13-stage tables ready research only; scalar T=.8J stiff limit fails for fixed gamma depth5; compact 10 exact root unresolved; rounded embedded tiny near-origin stability violation; native adaptive driver and G0 untested",
+    "VR3D all exact-table native candidates fail P1 work/time and target coverage, oscillator cap, occasional parallel allocator activity; no production route; exact D6LL estimator improves some steps only",
+    "VR3E peer mutations exact order5/zero-stability/stiff-limit only; no full A-stability proof; 1603 anchor residual violations despite raw pass; matched payoff negative; isolated projection allocating, below 1.15 median; adaptive peer not qualified",
+    "VR4A goal-only semidiscrete linear scope; no full-state or nonlinear goal qualification; general local goal full certificate costly; no production routing; timing diagnostic_only",
+    "VR4B certified state/goal centered retry24/24, continuous22/24; expensive cert, numerical FFT far faster; no state-triggered local suffix or general nonlinear certification; no default promotion",
+    "VR4C endpoint+goal same-contract screening positive within per-stage research client; stress continuous coverage not full, suffix extra retries, no G0 or nonlinear extension",
+    "mid adversarial external grid101 wins0/21, strict original reference 2/14 and supplementary 7/14; no external same-output endpoint comparison",
+    "VR5A ADAPT Robertson fine matched tail6.071x slower than direct; BAND not admitted to SWITCH; new examples not public API; no new independent residual/allocator audit or generic derivative-free stiff qualification",
+    "VR5B final fatal startup callback test fails accounting_complete; native error gap, no retry and no accepted progress; broad JVP and FFT/AD/AQ not fully integrated; Lawson nonlinear three strict targets missed; external same-output endpoint and full release qualification open",
+    "VR5C supersedes VR5B persistent fatal accounting failure and missing endpoint comparator; original G0/grid101 negative results retained. Native error receipt gap, JVP8 excluded (malformed columns and interrupted accounting), generic P1 route not covered by current MOL matrix, full release qualification and blind timing open.",
+    "VR6A repaired representable span and low-rank zero-span. Generic P1 failure/budget tested; new accuracy campaign blocked before execution; exclude from scoped support. Registry package lacks version requirements; verified local workspace source package only. Full required release suite and owner acceptance open."
+  ],
+  "execution_commit": "a92c926d9a01828b9104b95f56980830611bb0ca",
+  "supplement_execution_commit": "78a6c8495373a3bcd8adb160b74cf1fbba9d9d67",
+  "table_commit": "d365b7a3d8eea84d8cc35dbbf93bebc48c9266b9",
+  "native_commit": "50a558767ba1043f8eaa84b68175e163ede5846a",
+  "math_execution_commit": "d44224fc2d379417954ea0fd693ef3ca106f5135",
+  "external_execution_commit": "22979be10fb531175e4471b2d9157b5aaea83c16",
+  "allocator_execution_commit": "8221421de8a1657c8857f092a3c164351be882c3",
+  "package_source_commit": "08f8b6b882a32f8d00001f8999441205d6f340c5"
+}
