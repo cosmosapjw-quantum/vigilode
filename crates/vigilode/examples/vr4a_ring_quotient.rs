@@ -191,44 +191,57 @@ impl RingPlan {
         if g.dimension() != nt * np {
             return Err(err("ring dimension"));
         }
-        let aux = DiffusionGrid::sphere(nt, 1, 1.2, 0.09).map_err(|e| err(&e.to_string()))?;
-        let mut rate_error = 0_f64;
-        for i in 0..nt {
-            let mut full = [0.; 2];
-            let mut other = [0.; 2];
+        let aux = DiffusionGrid::sphere(nt, 2, 1.2, 0.09).map_err(|e| err(&e.to_string()))?;
+        // Check the represented edge identities, not just the aggregated row sums:
+        // both meridional edges keep longitude; the two azimuth rates are the
+        // same at every longitude in a ring. Then averaging commutes exactly.
+        fn rates(g: &DiffusionGrid, nt: usize, np: usize, i: usize) -> CoreResult<[f64; 2]> {
+            let mut result = [0.; 2];
+            let mut az = 0.;
             for x in 0..np {
-                let mut this = [0.; 2];
-                for (j, r) in g.represented_row(i * np + x).unwrap() {
-                    let dst = j / np;
-                    if dst == i {
-                        continue;
+                let at = i * np + x;
+                let e = g
+                    .represented_row(at)
+                    .ok_or_else(|| err("missing ring source row"))?;
+                let west = i * np + (x + np - 1) % np;
+                let east = i * np + (x + 1) % np;
+                if e[0].0 != west || e[1].0 != east || e[0].1.to_bits() != e[1].1.to_bits() {
+                    return Err(err("azimuth symmetry mismatch"));
+                }
+                if x == 0 {
+                    az = e[0].1;
+                } else if e[0].1.to_bits() != az.to_bits() {
+                    return Err(err("azimuth rate mismatch"));
+                }
+                let expected = [
+                    if i == 0 { at } else { (i - 1) * np + x },
+                    if i + 1 == nt { at } else { (i + 1) * np + x },
+                ];
+                let mut current = [0.; 2];
+                for k in 0..2 {
+                    let (j, r) = e[k + 2];
+                    if j != expected[k] || (j == at && r != 0.) {
+                        return Err(err("meridional identity mismatch"));
                     }
-                    if dst + 1 == i {
-                        this[0] += r;
-                    } else if dst == i + 1 {
-                        this[1] += r;
-                    } else {
-                        return Err(err("non-nearest ring edge"));
+                    current[k] = r;
+                }
+                for &(j, r) in &e[4..] {
+                    if j != at || r != 0. {
+                        return Err(err("unexpected edge"));
                     }
                 }
                 if x == 0 {
-                    full = this;
-                } else if this.map(f64::to_bits) != full.map(f64::to_bits) {
-                    return Err(err("not longitude invariant source"));
+                    result = current;
+                } else if current.map(f64::to_bits) != result.map(f64::to_bits) {
+                    return Err(err("meridional rate mismatch"));
                 }
             }
-            for (j, r) in aux.represented_row(i).unwrap() {
-                if j == i {
-                    continue;
-                }
-                if j + 1 == i {
-                    other[0] += r;
-                } else if j == i + 1 {
-                    other[1] += r;
-                } else {
-                    return Err(err("aux ring edge"));
-                }
-            }
+            Ok(result)
+        }
+        let mut rate_error = 0_f64;
+        for i in 0..nt {
+            let full = rates(g, nt, np, i)?;
+            let other = rates(&aux, nt, 2, i)?;
             let mut diff = 0.;
             for k in 0..2 {
                 diff = add_up(diff, Iv::point(full[k])?.sub(Iv::point(other[k])?)?.mag())?;
@@ -240,10 +253,10 @@ impl RingPlan {
             np,
             rate_error,
             ws: SpatialAdjointBatchWorkspace::new(&aux, K)?,
-            goal: vec![0.; nt],
-            grad: vec![Z; nt],
-            initial: vec![0.; K * nt],
-            zeros: vec![0.; K * nt],
+            goal: vec![0.; 2 * nt],
+            grad: vec![Z; 2 * nt],
+            initial: vec![0.; K * 2 * nt],
+            zeros: vec![0.; K * 2 * nt],
             receipts: vec![Default::default(); K],
             shifts: [0.; K],
             input_error: [0.; K],
@@ -275,12 +288,13 @@ impl RingPlan {
             if r.iter().any(|x| x.to_bits() != r[0].to_bits()) {
                 return Err(err("goal not bitwise ring constant"));
             }
-            let v = Iv::point(r[0])?.scale(self.np as f64)?;
+            let v = Iv::point(r[0])?.scale(self.np as f64 / 2.)?;
             let (m, e) = midpoint_bound(v)?;
-            self.goal[i] = m;
-            goal_err = add_up(goal_err, e)?;
-            goal_norm = add_up(goal_norm, m.abs())?;
-            sumc = sumc.add(v)?;
+            self.goal[2 * i] = m;
+            self.goal[2 * i + 1] = m;
+            goal_err = add_up(goal_err, mul_up(2., e)?)?;
+            goal_norm = add_up(goal_norm, mul_up(2., m.abs())?)?;
+            sumc = sumc.add(v.scale(2.)?)?;
         }
         for (ic, v) in u.chunks_exact(n).enumerate() {
             let lo = v.iter().copied().fold(f64::INFINITY, f64::min);
@@ -297,7 +311,8 @@ impl RingPlan {
                 }
                 let avg = sum.div(Iv::point(self.np as f64)?)?;
                 let (m, e) = midpoint_bound(avg)?;
-                self.initial[ic * self.nt + j] = m;
+                self.initial[2 * (ic * self.nt + j)] = m;
+                self.initial[2 * (ic * self.nt + j) + 1] = m;
                 self.input_error[ic] = self.input_error[ic].max(e);
                 self.input_norm[ic] = self.input_norm[ic].max(avg.mag());
                 self.represented_norm[ic] = self.represented_norm[ic].max(m.abs());
@@ -305,8 +320,8 @@ impl RingPlan {
         }
         let w = self.ws.certify_batch_into(
             &self.goal,
-            &self.initial[..k * self.nt],
-            &self.zeros[..k * self.nt],
+            &self.initial[..k * 2 * self.nt],
+            &self.zeros[..k * 2 * self.nt],
             T,
             SpatialAdjointRoute::PoissonWideDecay,
             SpatialBatchPlan::SharedCenteredIntersect,
@@ -348,7 +363,7 @@ fn main() {
     let setup = s.elapsed().as_nanos() as u64;
     println!(
         "VR4R_SETUP {}",
-        json!({"setup_ns":setup,"rate_error":q.rate_error,"reduced_dimension":ny,"original_dimension":n})
+        json!({"setup_ns":setup,"rate_error":q.rate_error,"reduced_dimension":2*ny,"quotient_dimension":ny,"original_dimension":n})
     );
     for (j, c) in i.goals.iter().enumerate() {
         for k in [1, 8] {
