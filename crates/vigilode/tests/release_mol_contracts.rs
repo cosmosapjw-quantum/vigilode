@@ -56,7 +56,10 @@ fn source_routes_are_actual_native_solves() {
             )
             .unwrap(),
         );
-        let y = vec![0.4; n];
+        // Nonconstant data exercises actual line solves rather than zero-RHS early acceptance.
+        let y: Vec<_> = (0..n)
+            .map(|i| 0.4 + 0.1 * (i as f64 * 0.37).sin())
+            .collect();
         let r =
             ReleaseEndpoint::solve_mol(MolEndpointSource::Cartesian(op), (0., 0.1), &y, &opts())
                 .unwrap();

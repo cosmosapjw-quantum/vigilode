@@ -1,7 +1,13 @@
 //! Source-bound endpoint routes, separate from opaque callback routing.
-use crate::spatial::mol::{self, CartesianLaplacian, MolOperator, SphereLaplacian};
+use crate::release_endpoint::EndpointOutcome;
+use crate::spatial::mol::{self, Boundary, CartesianLaplacian, MolOperator, SphereLaplacian};
+use crate::spatial::{DiffusionGrid, SeparableStages, autonomous_mol_problem};
 use crate::{Atol, Options, Solution, SolveError};
-use rodas5p_integrators::stage_clients::krylov::KrylovStats;
+use rodas5p_integrators::integrate_rodas5p_fast_client_observed_with_atol;
+use rodas5p_integrators::stage_clients::krylov::{
+    KrylovPreconditioner, KrylovStageClient, KrylovStats, LineAxisPolicy, PerStageGmresOptions,
+    StageStoppingRule,
+};
 use rodas5p_integrators::{
     AdaptiveStepConfig, DriverPartial, GcrodrRecyclePolicy, KrylovWorkspaceOptions,
     MfStageSolvePolicy, OutputSchedule, Rodas5pFastResult, Rodas5pMfFastResult,
@@ -117,12 +123,132 @@ impl crate::release_endpoint::ReleaseEndpoint {
         y: &[f64],
         o: &Options,
     ) -> Result<MolEndpointOutcome, SolveError> {
-        let op: Arc<dyn MolOperator> = match source {
-            MolEndpointSource::Cartesian(x) => x,
-            MolEndpointSource::Sphere(x) => x,
-            MolEndpointSource::Autonomous(x) => x,
+        // Only concrete native diffusion sources may supply the spectral model.
+        // A generic declaration cannot activate Fourier by claiming linearity.
+        let (op, spectral): (Arc<dyn MolOperator>, Option<SeparableStages>) = match source {
+            MolEndpointSource::Cartesian(x) => {
+                let g = x.grid();
+                let s = if g.dims() >= 2 && g.boundaries().iter().all(|b| *b == Boundary::Periodic)
+                {
+                    let grid = match g.dims() {
+                        2 => DiffusionGrid::periodic_box::<2>(
+                            g.cells().try_into().unwrap(),
+                            g.lengths().try_into().unwrap(),
+                            x.diffusivity().try_into().unwrap(),
+                        )?,
+                        3 => DiffusionGrid::periodic_box::<3>(
+                            g.cells().try_into().unwrap(),
+                            g.lengths().try_into().unwrap(),
+                            x.diffusivity().try_into().unwrap(),
+                        )?,
+                        _ => unreachable!("checked native grid dimension"),
+                    };
+                    Some(grid.separable_stages(0.)?)
+                } else {
+                    None
+                };
+                (x, s)
+            }
+            MolEndpointSource::Sphere(x) => {
+                let g = x.grid();
+                let s =
+                    DiffusionGrid::sphere(g.rings(), g.longitudes(), g.radius(), x.diffusivity())?
+                        .separable_stages(0.)?;
+                (x, Some(s))
+            }
+            MolEndpointSource::Autonomous(x) => (x, None),
         };
-        // RED: the source-aware portfolio has not yet been admitted.
-        p1(op, span, y, o)
+        let facade = autonomous_mol_problem(op.clone());
+        let config = crate::explicit::validate(&facade, span, y, o)
+            .map_err(|e| SolveError::InvalidInput(e.to_string()))?;
+        let n = op.dimension();
+        let structure = op.structure();
+        let lines = structure.lines();
+        let (l, u) = structure.bandwidth();
+        if structure.species() == 1
+            && lines.len() == 1
+            && !lines[0].periodic
+            && n >= 2
+            && l <= 1
+            && u <= 1
+        {
+            let EndpointOutcome::Implicit(solution) =
+                Self::solve_autonomous_narrow_mol(op, span, y, o)?
+            else {
+                unreachable!("native band result")
+            };
+            return Ok(MolEndpointOutcome::Facade {
+                route: MolEndpointRoute::Band,
+                solution,
+            });
+        }
+        if let Some(stages) = spectral {
+            let solution = crate::VigilODE::solve_separable(&facade, span, y, o, &stages)?;
+            return Ok(MolEndpointOutcome::Facade {
+                route: MolEndpointRoute::Fourier,
+                solution,
+            });
+        }
+        if structure.species() != 1 || lines.is_empty() || lines.len() > 3 {
+            return p1(op, span, y, o);
+        }
+        let rule = StageStoppingRule::protected_production().map_err(driver)?;
+        let mut linear = PerStageGmresOptions::baseline();
+        linear.recompute_final = true;
+        let (route, client) = match lines.len() {
+            1 => (
+                MolEndpointRoute::LineDirect,
+                KrylovStageClient::per_stage_line_auto(
+                    op.clone(),
+                    rule,
+                    linear,
+                    LineAxisPolicy::CostAware,
+                    true,
+                    false,
+                ),
+            ),
+            2 => (
+                MolEndpointRoute::LineMinBound,
+                KrylovStageClient::per_stage_line_auto(
+                    op.clone(),
+                    rule,
+                    linear,
+                    LineAxisPolicy::MinBound,
+                    false,
+                    false,
+                ),
+            ),
+            _ => (
+                MolEndpointRoute::Unpreconditioned,
+                KrylovStageClient::per_stage(n, rule, linear, KrylovPreconditioner::None),
+            ),
+        };
+        let client = client.map_err(driver)?;
+        let handle = client.stats_handle();
+        let problem = mol::ode_problem(op).map_err(driver)?;
+        let atols = config.atol.unwrap_or_else(|| vec![config.adaptive.atol; n]);
+        let schedule = OutputSchedule::new(if span.0 == span.1 {
+            vec![span.0]
+        } else {
+            vec![span.0, span.1]
+        })
+        .map_err(driver)?;
+        let (integration, partial, _) = integrate_rodas5p_fast_client_observed_with_atol(
+            &problem,
+            Box::new(client),
+            span,
+            y,
+            &config.adaptive,
+            &schedule,
+            &atols,
+        )
+        .map_err(driver)?;
+        // Never restart the trajectory on an error or a numerical stop.
+        Ok(MolEndpointOutcome::Client {
+            route,
+            integration,
+            partial,
+            stages: handle.snapshot(),
+        })
     }
 }
