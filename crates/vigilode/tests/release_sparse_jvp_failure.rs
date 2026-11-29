@@ -10,7 +10,7 @@ use vigilode::{
 };
 
 fn run(fail: u64, recover: bool, malformed: bool) {
-    let n = 9;
+    let n = 9usize;
     let c = Arc::new(AtomicU64::new(0));
     let r = Arc::new(AtomicU64::new(0));
     let j = c.clone();
