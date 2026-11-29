@@ -18,6 +18,10 @@ mod gauss {
 mod d6 {
     include!("../../../../docs/vigilode_vr3d_static_common_w_20261129/D6_STATIC.rs");
 }
+#[allow(dead_code)]
+mod d6ll {
+    include!("../../../../docs/vigilode_vr3d_static_common_w_20261129/D6LL_STATIC.rs");
+}
 #[derive(Clone, Copy)]
 pub struct Table {
     pub stages: usize,
@@ -48,6 +52,7 @@ pub fn table(name: &str) -> Table {
         "RADAU" => get!(radau, 5),
         "GAUSS" => get!(gauss, 5),
         "D6" => get!(d6, 6),
+        "D6LL" => get!(d6ll, 6),
         _ => panic!("unknown table"),
     }
 }
