@@ -1196,12 +1196,9 @@ impl Rodas5p {
         let mut counters: WorkCounters = driver_counters;
         counters.rhs_calls += fd.rhs_calls;
         counters.rhs_evaluations += fd.rhs_calls;
-        if let Jacobian::SparseJvp { pattern, .. } = &problem.jacobian
-            && !run.matrix_free
-        {
-            let (_, num_colors) = crate::coloring::column_coloring(pattern);
-            counters.jvp_vectors += (num_colors as u64) * counters.jacobian_builds;
-        }
+        // A failed color build need not evaluate every color. Charge actual
+        // user entries, not a nominal color count times attempted builds.
+        counters.jvp_vectors += guard.compressed_jvp_vectors();
 
         let status = match (guard.fatal(), guard.ceiling_hit()) {
             (Some(fatal), _) => Status::Failed(FailureReason::CallbackFailed {
@@ -1651,6 +1648,7 @@ fn build(
                         let (ref mut compressed, ref mut values) = *ws;
                         for (seed, comp_out) in seeds_arc.iter().zip(compressed.iter_mut()) {
                             guard.vector_call(Callback::Jvp, t, y, comp_out, |buf| {
+                                guard.record_compressed_jvp();
                                 user(t, y, seed, buf)
                             })?;
                         }

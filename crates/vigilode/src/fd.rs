@@ -33,6 +33,7 @@ pub(crate) struct Guard {
     short_circuited_rhs_calls: AtomicU64,
     fd_builds: AtomicU64,
     fd_rhs_calls: AtomicU64,
+    compressed_jvp_vectors: AtomicU64,
     charged_units: AtomicU64,
     /// Work ceiling in callback units; `NO_CEILING` until armed.
     ceiling: AtomicU64,
@@ -52,6 +53,7 @@ impl Default for Guard {
             short_circuited_rhs_calls: AtomicU64::new(0),
             fd_builds: AtomicU64::new(0),
             fd_rhs_calls: AtomicU64::new(0),
+            compressed_jvp_vectors: AtomicU64::new(0),
             charged_units: AtomicU64::new(0),
             ceiling: AtomicU64::new(NO_CEILING),
             ceiling_hit: AtomicBool::new(false),
@@ -206,6 +208,15 @@ impl Guard {
             short_circuited_calls: self.short_circuited_calls.load(Ordering::Relaxed),
             short_circuited_rhs_calls: self.short_circuited_rhs_calls.load(Ordering::Relaxed),
         }
+    }
+
+    /// Actual entries into a compressed-color JVP callback, including failures.
+    pub(crate) fn record_compressed_jvp(&self) {
+        self.compressed_jvp_vectors.fetch_add(1, Ordering::Relaxed);
+    }
+
+    pub(crate) fn compressed_jvp_vectors(&self) -> u64 {
+        self.compressed_jvp_vectors.load(Ordering::Relaxed)
     }
 
     pub(crate) fn fd_work(&self) -> FiniteDifferenceWork {
