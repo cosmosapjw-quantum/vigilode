@@ -26,7 +26,7 @@ rows=[]
 with np.errstate(over='ignore',invalid='ignore'):
  for c in refs:
   f,jac=model(c);y0=np.array(c['y0']);ref=np.array(c['reference']);tf=c['tf'];dim=len(y0)
-  assert np.max(abs(f(y0)-c['rhs0']))<=1e-11*max(1,np.max(abs(c['rhs0'])))
+  assert np.max(abs(f(y0)-c['rhs0']))<=1e-11*max(1,np.max(np.abs(c['rhs0'])))
   for mode in ['exact','theta08','noncommuting']+(['zero'] if c['id']=='coupled' else []):
    for steps in [10,20,40,80,160]:
     h=tf/steps;y=y0.copy();completed=0;peak=0.;mr=0.;me=0.;start=time.monotonic();reason=None
