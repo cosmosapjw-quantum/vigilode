@@ -201,6 +201,7 @@ pub mod graph_schur;
 pub mod hermite_splice;
 pub mod hybrid_automaton;
 mod lawson;
+pub mod low_rank_endpoint;
 pub mod margin;
 mod options;
 mod oscillatory_chart;
