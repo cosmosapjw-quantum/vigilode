@@ -1,0 +1,373 @@
+{
+  "regression": {
+    "rodas5p-core": {
+      "binaries": 6,
+      "passed": 14,
+      "failed": 0,
+      "ignored": 0
+    },
+    "rodas5p-integrators": {
+      "binaries": 18,
+      "passed": 71,
+      "failed": 3,
+      "ignored": 1
+    },
+    "rodas5p-krylov": {
+      "binaries": 4,
+      "passed": 14,
+      "failed": 0,
+      "ignored": 0
+    },
+    "vigilode": {
+      "binaries": 33,
+      "passed": 216,
+      "failed": 0,
+      "ignored": 3
+    }
+  },
+  "total": {
+    "binaries": 61,
+    "passed": 315,
+    "failed": 3,
+    "ignored": 4
+  },
+  "historical_spatial_failures": {
+    "c1_cartesian_helmholtz_convergence": {
+      "min_order": 1.7849483342823311,
+      "threshold": 1.9,
+      "failed_rows": [
+        {
+          "boundaries": [
+            "P",
+            "P",
+            "P"
+          ],
+          "case": "3D",
+          "diffusivity": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "errors": [
+            0.08491466995120063,
+            0.02464107987947439,
+            0.0063042856034745435
+          ],
+          "lengths": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "levels": [
+            {
+              "cells": [
+                8,
+                8,
+                8
+              ],
+              "cg_iterations": 18,
+              "cg_true_relative_residual": 3.581350426138732e-15,
+              "error": 0.08491466995120063,
+              "m": 8
+            },
+            {
+              "cells": [
+                16,
+                16,
+                16
+              ],
+              "cg_iterations": 62,
+              "cg_true_relative_residual": 4.866983888183965e-14,
+              "error": 0.02464107987947439,
+              "m": 16
+            },
+            {
+              "cells": [
+                32,
+                32,
+                32
+              ],
+              "cg_iterations": 119,
+              "cg_true_relative_residual": 9.281812518720536e-14,
+              "error": 0.0063042856034745435,
+              "m": 32
+            }
+          ],
+          "orders": [
+            1.7849483342823311,
+            1.966660682702479
+          ],
+          "pass": false
+        },
+        {
+          "boundaries": [
+            "P",
+            "N",
+            "D"
+          ],
+          "case": "3D-anisotropic-box",
+          "diffusivity": [
+            1.0,
+            0.5,
+            0.1
+          ],
+          "errors": [
+            0.07138517379846869,
+            0.019594121708386994,
+            0.004911796369436344
+          ],
+          "lengths": [
+            1.0,
+            2.0,
+            0.5
+          ],
+          "levels": [
+            {
+              "cells": [
+                8,
+                8,
+                4
+              ],
+              "cg_iterations": 66,
+              "cg_true_relative_residual": 8.026152971172633e-14,
+              "error": 0.07138517379846869,
+              "m": 8
+            },
+            {
+              "cells": [
+                16,
+                16,
+                8
+              ],
+              "cg_iterations": 132,
+              "cg_true_relative_residual": 7.904872561178744e-14,
+              "error": 0.019594121708386994,
+              "m": 16
+            },
+            {
+              "cells": [
+                32,
+                32,
+                16
+              ],
+              "cg_iterations": 260,
+              "cg_true_relative_residual": 1.0204004900544331e-13,
+              "error": 0.004911796369436344,
+              "m": 32
+            }
+          ],
+          "orders": [
+            1.8652035610118043,
+            1.9960982500810764
+          ],
+          "pass": false
+        }
+      ],
+      "original_contract_status": "FAIL"
+    },
+    "c7_reaction_truncation": {
+      "min_order": 1.3328077123911466,
+      "threshold": 1.9,
+      "failed_rows": [
+        {
+          "dims": 2,
+          "errors": [
+            0.0035305840150737285,
+            0.001026347720279098,
+            0.0002661603563955272,
+            6.717718087004709e-05
+          ],
+          "ladder": [
+            16,
+            32,
+            64,
+            128
+          ],
+          "model": "GrayScott",
+          "orders": [
+            1.7823872581296236,
+            1.9471519816920244,
+            1.9862525447318273
+          ],
+          "pass": false
+        },
+        {
+          "dims": 2,
+          "errors": [
+            0.04515956490931592,
+            0.012308570797242105,
+            0.003143958688418125,
+            0.000790218368863725
+          ],
+          "ladder": [
+            16,
+            32,
+            64,
+            128
+          ],
+          "model": "SineGordon",
+          "orders": [
+            1.8753683326791295,
+            1.9690090879889655,
+            1.9922589730261528
+          ],
+          "pass": false
+        },
+        {
+          "dims": 3,
+          "errors": [
+            0.007049286277273069,
+            0.002798530523437742,
+            0.000812100971097
+          ],
+          "ladder": [
+            8,
+            16,
+            32
+          ],
+          "model": "GrayScott",
+          "orders": [
+            1.3328077123911466,
+            1.78493846468603
+          ],
+          "pass": false
+        }
+      ],
+      "original_contract_status": "FAIL"
+    },
+    "c2_sphere_convergence": {
+      "min_order": 1.489466984922203,
+      "threshold": 1.9,
+      "failed_rows": [
+        {
+          "band_errors": [
+            0.004981417993698896,
+            0.0013788358979946545,
+            0.00033935049412576584,
+            8.674576394023771e-05
+          ],
+          "band_orders": [
+            1.853105708600597,
+            2.022602745937844,
+            1.9679109004914979
+          ],
+          "band_pass": false,
+          "degree": 1.0,
+          "mode": "Y10",
+          "pole_ring_errors": [
+            0.006413148855795341,
+            0.0016056069643844656,
+            0.00040154685030719653,
+            0.00010039578399730339
+          ],
+          "pole_ring_orders": [
+            1.9979141144290902,
+            1.999478551071057,
+            1.9998696371087368
+          ],
+          "weighted_l2_errors": [
+            0.006413148855794229,
+            0.0016056069643815307,
+            0.00040154685032089363,
+            0.00010039578385860218
+          ],
+          "weighted_l2_orders": [
+            1.9979141144314774,
+            1.9994785510192083,
+            1.9998696391510953
+          ]
+        },
+        {
+          "band_errors": [
+            0.00931098151284266,
+            0.003316051176148312,
+            0.0007882774451967774,
+            0.00021176663110833996
+          ],
+          "band_orders": [
+            1.489466984922203,
+            2.0726908711789314,
+            1.8962282194515996
+          ],
+          "band_pass": false,
+          "degree": 2.0,
+          "mode": "Y20",
+          "pole_ring_errors": [
+            0.020755031003759146,
+            0.005212715478886882,
+            0.0013046826642711575,
+            0.0003262647539298694
+          ],
+          "pole_ring_orders": [
+            1.9933540652061226,
+            1.998336171494404,
+            1.9995838972293316
+          ],
+          "weighted_l2_errors": [
+            0.019479071508102623,
+            0.0048939937604759315,
+            0.001225017033114637,
+            0.00030634924069504005
+          ],
+          "weighted_l2_orders": [
+            1.9928407441853586,
+            1.9982104529141662,
+            1.9995526285357108
+          ]
+        }
+      ],
+      "original_contract_status": "FAIL"
+    }
+  },
+  "parity": {
+    "VR5B_COLOR": {
+      "records": 72,
+      "bit_equal": 72
+    },
+    "VR5B_FALLBACK_PROBE": {
+      "records": 1,
+      "bit_equal": 1
+    },
+    "VR5B_LAWSON": {
+      "records": 162,
+      "bit_equal": 162
+    },
+    "VR5B_LPROBE": {
+      "records": 6,
+      "bit_equal": 6
+    }
+  },
+  "exact_time_aware_errors": {
+    "1": [
+      2.5438621809037443e-07,
+      1.0639698566627942e-08,
+      8.494982495221848e-11
+    ],
+    "100": [
+      6.091239006245086e-10,
+      1.4372970001674812e-10,
+      3.2894711260444964e-12
+    ],
+    "1000": [
+      6.407459083711958e-10,
+      4.5558450024671404e-11,
+      1.7047463701097554e-13
+    ]
+  },
+  "package_tests": {
+    "binaries": 6,
+    "passed": 19,
+    "failed": 0,
+    "ignored": 0
+  },
+  "package": {
+    "source_commit": "2f29808fcdf22b73e3fc14911d71008ee677812e",
+    "archive": "vigilode-0.2.0-scoped-source-rc2.tar.gz",
+    "bytes": 2720789,
+    "sha256": "3ec7c76ac91db5198d79ce676242542e9151f2da571984339c67db2292f96a4c"
+  },
+  "package_members": 375,
+  "production": "HOLD",
+  "original_G0": "NOT_REQUALIFIED",
+  "scoped_source_rc": "BUILD_AND_SELECTED_CONTRACTS_VERIFIED_OWNER_SCOPE_ACCEPTANCE_REQUIRED"
+}

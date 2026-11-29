@@ -17,3 +17,6 @@ Opaque generic JVP, FD, JVP8, generic/custom MOL or P1, dense trajectory/events/
     cargo run --locked --offline --profile measurement -p vigilode --example scoped_endpoint_quickstart
     cargo test --locked --offline --profile measurement -p vigilode --test scoped_release_qualification --test release_endpoint_contracts --test release_mol_contracts --test low_rank_endpoint_contracts --test release_sparse_jvp_failure --test release_time_aware
 Or use the existing tools/cargo-offline.sh --vendor-dir PATH with --frozen, after authenticating the vendor against the Cargo.lock. The package is a limited source workspace, not the whole historical repository. Its listed tests are the extracted-package contract, not full production CI.
+
+## Final review addendum (after tested RC2 export)
+The original finite-ladder spatial qualification C1/C2/C7 remains FAIL. The candidate concerns temporal integration of declared semi-discrete sources, not universal second-order continuum spatial accuracy. See the mandatory companion [RELEASE_REVIEW.md](RELEASE_REVIEW.md). The unchanged tested RC2 archive predates this addendum and must be accompanied by that review before any scoped distribution. Owner scope acceptance pending.
