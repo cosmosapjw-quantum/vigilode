@@ -1,0 +1,237 @@
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1032:19
+     |
+ 788 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1032 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+warning: associated functions `new` and `with_pool` are never used
+   --> crates/vigilode/src/spatial/adjoint.rs:963:12
+    |
+962 | impl SpatialBoundaryDual {
+    | ------------------------ associated functions in this implementation
+963 |     pub fn new(g: &DiffusionGrid) -> CoreResult<Self> {
+    |            ^^^
+...
+966 |     pub(super) fn with_pool(g: &DiffusionGrid, slots: usize) -> CoreRes...
+    |                   ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: missing documentation for a struct
+   --> crates/vigilode/src/spatial/primal_replay.rs:545:1
+    |
+545 | pub struct SpatialLocalReplayPolicy {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: the lint level is defined here
+   --> crates/vigilode/src/lib.rs:185:9
+    |
+185 | #![warn(missing_docs)]
+    |         ^^^^^^^^^^^^
+
+warning: missing documentation for a struct
+   --> crates/vigilode/src/spatial/primal_replay.rs:556:1
+    |
+556 | pub struct SpatialLocalReplayWork {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1018:5
+     |
+1018 |     pub merges: usize,
+     |     ^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1021:5
+     |
+1021 |     pub model_refusals: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1024:5
+     |
+1024 |     pub model_cells: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1025:5
+     |
+1025 |     pub model_budget: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1026:5
+     |
+1026 |     pub model_coeff: [f64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1027:5
+     |
+1027 |     pub model_cost: [f64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1028:5
+     |
+1028 |     pub model_counts: [u64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1029:5
+     |
+1029 |     pub model_error_upper: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1030:5
+     |
+1030 |     pub model_work_upper: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1035:5
+     |
+1035 |     pub boundary_built: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1036:5
+     |
+1036 |     pub boundary_evicted: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `vigilode` (lib) generated 14 warnings
+   Compiling vigilode v0.2.0 (/home/cosmosapjw/worktrees/vigilode-vr0-mission-reset-20261129/crates/vigilode)
+warning: unused import: `rodas5p_integrators::MfStageSolvePolicy`
+ --> crates/vigilode/examples/vr4b_joint_retry.rs:8:5
+  |
+8 | use rodas5p_integrators::MfStageSolvePolicy;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `SpatialAdjointBatchWorkspace`, `SpatialAdjointRoute`, and `SpatialBatchPlan`
+  --> crates/vigilode/examples/vr4b_joint_retry.rs:18:20
+   |
+18 |     DiffusionGrid, SpatialAdjointBatchWorkspace, SpatialAdjointRoute, Sp...
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^
+19 |     SpatialBatchPlan, SpatialRows,
+   |     ^^^^^^^^^^^^^^^^
+
+warning: unused imports: `Atol`, `Options`, `Tier`, and `VigilODE`
+  --> crates/vigilode/examples/vr4b_joint_retry.rs:21:16
+   |
+21 | use vigilode::{Atol, Options, Tier, VigilODE};
+   |                ^^^^  ^^^^^^^  ^^^^  ^^^^^^^^
+
+warning: unused variable: `n`
+   --> crates/vigilode/examples/vr4b_joint_retry.rs:336:9
+    |
+336 |     let n = u.len();
+    |         ^
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+help: you might have meant to pattern match on the similarly named constant `K`
+    |
+336 -     let n = u.len();
+336 +     let K = u.len();
+    |
+help: if this is intentional, prefix it with an underscore
+    |
+336 |     let _n = u.len();
+    |         +
+
+warning: fields `basis`, `direction`, and `rhs` are never read
+  --> crates/vigilode/examples/vr4b_joint_retry.rs:85:5
+   |
+84 | struct Input {
+   |        ----- fields in this struct
+85 |     basis: [Vec<f64>; 3],
+   |     ^^^^^
+...
+88 |     direction: Vec<f64>,
+   |     ^^^^^^^^^
+89 |     rhs: Vec<f64>,
+   |     ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `ModalTransport` is never constructed
+   --> crates/vigilode/examples/vr4b_joint_retry.rs:245:8
+    |
+245 | struct ModalTransport {
+    |        ^^^^^^^^^^^^^^
+
+warning: associated items `new` and `project` are never used
+   --> crates/vigilode/examples/vr4b_joint_retry.rs:250:8
+    |
+249 | impl ModalTransport {
+    | ------------------- associated items in this implementation
+250 |     fn new(g: &DiffusionGrid, q: &[Vec<f64>; 3]) -> CoreResult<Self> {
+    |        ^^^
+...
+261 |     fn project(
+    |        ^^^^^^^
+
+warning: function `moments` is never used
+  --> crates/vigilode/examples/vr4b_support/defect.rs:15:8
+   |
+15 | pub fn moments(r: &[Iv; 5], j: usize) -> CoreResult<Iv> {
+   |        ^^^^^^^
+
+warning: constant `Z` is never used
+ --> crates/vigilode/examples/vr4a_support/modal.rs:3:11
+  |
+3 | pub const Z: Iv = Iv { lo: 0., hi: 0. };
+  |           ^
+
+warning: struct `ModeEvidence` is never constructed
+  --> crates/vigilode/examples/vr4a_support/modal.rs:14:12
+   |
+14 | pub struct ModeEvidence {
+   |            ^^^^^^^^^^^^
+
+warning: struct `ModePlan` is never constructed
+  --> crates/vigilode/examples/vr4a_support/modal.rs:19:12
+   |
+19 | pub struct ModePlan {
+   |            ^^^^^^^^
+
+warning: function `invalid` is never used
+  --> crates/vigilode/examples/vr4a_support/modal.rs:27:4
+   |
+27 | fn invalid(s: &str) -> CoreError {
+   |    ^^^^^^^
+
+warning: function `dot` is never used
+  --> crates/vigilode/examples/vr4a_support/modal.rs:30:4
+   |
+30 | fn dot(a: &[f64], b: &[f64]) -> f64 {
+   |    ^^^
+
+warning: function `fit` is never used
+  --> crates/vigilode/examples/vr4a_support/modal.rs:33:4
+   |
+33 | fn fit(mut a: [[f64; 3]; 3], mut b: [f64; 3]) -> CoreResult<[f64; 3]> {
+   |    ^^^
+
+warning: associated items `new` and `solve` are never used
+   --> crates/vigilode/examples/vr4a_support/modal.rs:66:12
+    |
+ 65 | impl ModePlan {
+    | ------------- associated items in this implementation
+ 66 |     pub fn new(g: &DiffusionGrid, basis: &[Vec<f64>; 3], t: f64) -> Cor...
+    |            ^^^
+...
+142 |     pub fn solve(&mut self, c: &[f64], initial: &[f64], out: &mut [Iv])...
+    |            ^^^^^
+
+warning: `vigilode` (example "vr4b_joint_retry") generated 15 warnings (run `cargo fix --example "vr4b_joint_retry" -p vigilode` to apply 4 suggestions)
+    Finished `release` profile [optimized] target(s) in 16.37s
