@@ -207,6 +207,7 @@ mod oscillatory_chart;
 pub mod prelude;
 mod problem;
 mod production;
+pub mod release_endpoint;
 mod records;
 pub mod registry;
 mod selection;
