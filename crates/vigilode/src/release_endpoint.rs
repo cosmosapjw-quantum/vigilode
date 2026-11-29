@@ -39,6 +39,12 @@ pub enum EndpointOutcome {
     /// Declared block flow plus residual.
     Lawson(LawsonSolution),
 }
+// Endpoint span validation is shared by the opt-in release frontends.
+// Finite endpoints alone do not imply a representable interval length.
+pub(crate) fn valid_span(span: (f64, f64)) -> bool {
+    span.0.is_finite() && span.1.is_finite() && span.1 >= span.0 && (span.1 - span.0).is_finite()
+}
+
 /// Release endpoint candidate, separate from the ordinary facade.
 pub struct ReleaseEndpoint;
 impl ReleaseEndpoint {
@@ -50,6 +56,11 @@ impl ReleaseEndpoint {
         o: &Options,
         policy: EndpointPolicy,
     ) -> Result<EndpointOutcome, SolveError> {
+        if !valid_span(span) {
+            return Err(SolveError::InvalidInput(
+                "finite representable forward span required".into(),
+            ));
+        }
         crate::explicit::validate(p, span, y, o)
             .map_err(|e| SolveError::InvalidInput(e.to_string()))?;
         let bad = |s: &str| SolveError::InvalidInput(s.into());
@@ -125,6 +136,11 @@ impl ReleaseEndpoint {
         y: &[f64],
         o: &Options,
     ) -> Result<EndpointOutcome, crate::ExplicitSolveError> {
+        if !valid_span(span) {
+            return Err(crate::ExplicitSolveError::InvalidInput(
+                "finite representable forward span required".into(),
+            ));
+        }
         LawsonDopri5::solve(flow, residual, span, y, o).map(EndpointOutcome::Lawson)
     }
 
@@ -137,6 +153,11 @@ impl ReleaseEndpoint {
         y: &[f64],
         o: &Options,
     ) -> Result<EndpointOutcome, SolveError> {
+        if !valid_span(span) {
+            return Err(SolveError::InvalidInput(
+                "finite representable forward span required".into(),
+            ));
+        }
         let n = source.dimension();
         let (l, u) = source.structure().bandwidth();
         if n < 2 || source.structure().species() != 1 || l > 1 || u > 1 || o.dense_output {

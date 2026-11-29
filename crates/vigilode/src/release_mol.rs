@@ -123,6 +123,11 @@ impl crate::release_endpoint::ReleaseEndpoint {
         y: &[f64],
         o: &Options,
     ) -> Result<MolEndpointOutcome, SolveError> {
+        if !crate::release_endpoint::valid_span(span) {
+            return Err(SolveError::InvalidInput(
+                "finite representable forward span required".into(),
+            ));
+        }
         // Only concrete native diffusion sources may supply the spectral model.
         // A generic declaration cannot activate Fourier by claiming linearity.
         let (op, spectral): (Arc<dyn MolOperator>, Option<SeparableStages>) = match source {

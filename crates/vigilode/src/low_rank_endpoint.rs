@@ -175,8 +175,23 @@ impl LowRankLinearSource {
         cfg: &AdaptiveStepConfig,
         atol: &[f64],
     ) -> CoreResult<LowRankOutcome> {
+        if !crate::release_endpoint::valid_span(span)
+            || y.len() != self.dimension()
+            || y.iter().any(|x| !x.is_finite())
+            || atol.len() != y.len()
+            || atol.iter().any(|x| !x.is_finite() || *x < 0.)
+        {
+            return Err(invalid(
+                "finite representable forward span and matching finite state/atol required",
+            ));
+        }
+        cfg.validate()?;
         let (p, cl, h) = self.bind()?;
-        let grid = OutputSchedule::new(vec![span.0, span.1])?;
+        let grid = OutputSchedule::new(if span.0 == span.1 {
+            vec![span.0]
+        } else {
+            vec![span.0, span.1]
+        })?;
         let (integration, partial, _) = integrate_rodas5p_fast_client_observed_with_atol(
             &p,
             Box::new(cl),
