@@ -209,6 +209,7 @@ pub mod prelude;
 mod problem;
 mod production;
 pub mod release_endpoint;
+pub mod release_mol;
 mod records;
 pub mod registry;
 mod selection;
