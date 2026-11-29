@@ -147,6 +147,16 @@ impl Guard {
                 weighted[m] = add_up(weighted[m], mul_up(w.hi, bmag[j])?)?;
             }
         }
+        if allowance.is_some_and(|a| weighted[0] <= a) {
+            return Ok(StepBound {
+                raw: weighted[0],
+                moments: [weighted[0]; 3],
+                best: weighted[0],
+                order: 0,
+                weighted,
+                evaluated: 0,
+            });
+        }
         self.acc.fill(Z);
         let q = mul_up(h.hi, self.norm)?;
         let mut qpow = 1.;
@@ -182,6 +192,16 @@ impl Guard {
                 .div(Iv::point(fact(j + 1))?)?
                 .hi;
             bounds[j] = add_up(mag, rem)?;
+            if allowance.is_some_and(|a| bounds[j] <= a) {
+                return Ok(StepBound {
+                    raw: weighted[0],
+                    moments: bounds,
+                    best: bounds[j],
+                    order: j + 1,
+                    weighted,
+                    evaluated: j + 1,
+                });
+            }
         }
         let mut best = weighted[0];
         let mut order = 0;
