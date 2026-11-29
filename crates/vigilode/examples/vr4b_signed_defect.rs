@@ -487,7 +487,7 @@ fn main() {
                             };
                             match r {
                                 Ok(s) => {
-                                    work.accumulate(s.stats.counters);
+                                    work.accumulate(s.stats.counters.into());
                                     if s.is_success() && s.t.last() == Some(&span.1) {
                                         y.copy_from_slice(s.final_state().unwrap());
                                         hist.extend_from_slice(&y);
