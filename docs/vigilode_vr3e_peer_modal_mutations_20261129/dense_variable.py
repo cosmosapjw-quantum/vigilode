@@ -42,6 +42,6 @@ for c in cases:
       peak=max(peak,float(np.max(abs(Y))));F=np.array([f(t+ci*h,y)for ci,y in zip(cs,Y)]);t+=h;completed+=1
      ok=completed==N-2 and abs(t-tf)<=64*np.finfo(float).eps*max(1,tf)
     except Exception as e:ok=False;stop=str(e)
-    row={'case':c['id'],'table':name,'N':N,'grid':kind,'success':ok,'completed':completed,'final_time':t,'error':float(np.max(abs(Y[-1]-ref)/(1+abs(ref))))if ok else None,'max_raw_residual':max_raw,'peak_state':peak,'starter_rhs':a.nfev,'starter_jac':a.njev,'starter_lu':a.nlu,'stop':stop}
+    row={'case':c['id'],'table':name,'N':N,'grid':kind,'success':bool(ok),'completed':completed,'final_time':t,'error':float(np.max(abs(Y[-1]-ref)/(1+abs(ref))))if ok else None,'max_raw_residual':max_raw,'peak_state':peak,'starter_rhs':a.nfev,'starter_jac':a.njev,'starter_lu':a.nlu,'stop':stop}
     rows.append(row);print(row,flush=True)
 (P/'DENSE_VARIABLE.json').write_text(json.dumps({'rows':rows,'scope':'actual Radau start, exact J dense research, fixed ratio bank only'},indent=2,allow_nan=False)+'\n')
