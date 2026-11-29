@@ -431,3 +431,113 @@ fn invalid_mol_source_shape_and_options_never_enter_callbacks() {
     assert_eq!(c.load(Ordering::Relaxed), 0);
     assert_eq!(j.load(Ordering::Relaxed), 0);
 }
+
+#[test]
+fn low_rank_zero_span_and_reject_overflow() {
+    use rodas5p_integrators::AdaptiveStepConfig;
+    use vigilode::low_rank_endpoint::LowRankLinearSource;
+    let n = 4;
+    let s = Arc::new(
+        LowRankLinearSource::new(
+            n,
+            0,
+            0,
+            vec![0., -3., 1., 1., -3., 1., 1., -3., 1., 1., -3., 0.],
+            vec![],
+            vec![],
+            vec![],
+            vec![],
+            vec![],
+        )
+        .unwrap(),
+    );
+    let y = [1., 2., 3., 4.];
+    let a = [1e-10; 4];
+    let c = AdaptiveStepConfig {
+        rtol: 1e-7,
+        atol: 1e-10,
+        ..Default::default()
+    };
+    let r = s
+        .solve((2., 2.), &y, &c, &a)
+        .expect("zero span must return unchanged endpoint");
+    assert!(r.integration.observed.success);
+    assert_eq!(r.integration.attempts, 0);
+    assert_eq!(
+        r.integration.observed.y.last().map(Vec::as_slice),
+        Some(&y[..])
+    );
+    assert_eq!(r.integration.observed.counters.rhs_calls, 0);
+    assert!(r.partial.is_none());
+    assert!(s.solve((-f64::MAX, f64::MAX), &y, &c, &a).is_err());
+    assert!(s.solve((0., 1.), &[f64::NAN; 4], &c, &a).is_err());
+    let r = s
+        .solve(
+            (0., 3.),
+            &y,
+            &AdaptiveStepConfig {
+                max_attempts: 1,
+                ..c
+            },
+            &a,
+        )
+        .unwrap();
+    assert!(!r.integration.observed.success);
+    assert_eq!(r.integration.attempts, 1);
+    assert!(r.partial.is_some());
+}
+#[test]
+fn mol_and_lawson_refuse_overflow_before_callbacks() {
+    use vigilode::{DampedRotationBlock, DampedRotationFlow};
+    let (_, s, _) = source(0);
+    let n = s.dimension();
+    let c = Arc::new(AtomicUsize::new(0));
+    let j = Arc::new(AtomicUsize::new(0));
+    let make = || {
+        Arc::new(FatalSource {
+            inner: s.clone(),
+            rhs: c.clone(),
+            jac: j.clone(),
+            stop: 0.,
+        })
+    };
+    let span = (-f64::MAX, f64::MAX);
+    assert!(
+        ReleaseEndpoint::solve_mol(
+            MolEndpointSource::Autonomous(make()),
+            span,
+            &vec![1.; n],
+            &opts()
+        )
+        .is_err()
+    );
+    assert!(
+        ReleaseEndpoint::solve_autonomous_narrow_mol(make(), span, &vec![1.; n], &opts()).is_err()
+    );
+    let c1 = c.clone();
+    let p = Problem::new(2, move |_, _, z| {
+        c1.fetch_add(1, Ordering::Relaxed);
+        z.fill(0.);
+        Ok(())
+    });
+    let flow = DampedRotationFlow::repeated(
+        DampedRotationBlock {
+            damping: 0.2,
+            frequency: 10.,
+        },
+        1,
+    )
+    .unwrap();
+    assert!(ReleaseEndpoint::solve_lawson(&flow, &p, span, &[1., 0.], &opts()).is_err());
+    assert_eq!(c.load(Ordering::Relaxed), 0);
+    assert_eq!(j.load(Ordering::Relaxed), 0);
+    let EndpointOutcome::Lawson(r) =
+        ReleaseEndpoint::solve_lawson(&flow, &p, (2., 2.), &[1., 0.], &opts()).unwrap()
+    else {
+        panic!()
+    };
+    assert!(r.integration.success);
+    assert_eq!(r.integration.final_state, [1., 0.]);
+    assert_eq!(r.integration.stats.attempts, 0);
+    assert_eq!(c.load(Ordering::Relaxed), 0);
+}
