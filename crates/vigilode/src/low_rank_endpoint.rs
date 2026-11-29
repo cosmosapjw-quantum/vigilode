@@ -330,8 +330,42 @@ impl StageLinearSystem for LowRankStageClient {
             return Err(invalid("invalid low-rank factor context"));
         }
         self.shift = z;
-        // RED: before the source-bound direct client is enabled, all stages use the fallback.
-        self.fallback_factor(c)?;
+        let (n, m, r) = self.source.shape();
+        for i in 0..n {
+            self.a[3 * i + 1] = z - self.source.a[3 * i + 1];
+        }
+        for i in 0..m {
+            self.d[i * m + i] = z - self.source.d[i * m + i];
+        }
+        self.telemetry.factor_attempts += 1;
+        c.direct_factorizations += 1;
+        match self.pc.refactor(
+            n,
+            m,
+            r,
+            &self.a,
+            &self.b,
+            &self.c,
+            &self.d,
+            &self.u,
+            &self.source.v,
+        ) {
+            Ok(()) => {
+                self.telemetry.factor_successes += 1;
+                // Composite setup solves one phase system per Schur-border column.
+                // Exposed separately through factor_successes and source shape.
+                self.direct = true;
+                self.publish();
+            }
+            Err(e) if numerical(&e) => {
+                self.telemetry.factor_refusals += 1;
+                self.fallback_factor(c)?;
+            }
+            Err(e) => {
+                self.publish();
+                return Err(e);
+            }
+        }
         self.factored = true;
         Ok(())
     }
