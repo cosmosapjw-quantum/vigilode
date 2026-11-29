@@ -1,7 +1,7 @@
 //! Opt-in, bounded endpoint-only release portfolio. Existing defaults are unchanged.
 use crate::spatial::mol::MolOperator;
 use crate::{
-    Atol, DampedRotationFlow, DerivativeFallback, Dopri5, ExplicitSolution, Jacobian, LawsonDopri5,
+    DampedRotationFlow, DerivativeFallback, Dopri5, ExplicitSolution, Jacobian, LawsonDopri5,
     LawsonSolution, MfStageSolvePolicy, Options, Problem, ProblemRegime, Rodas5p, Solution,
     SolveError, SwitchingConfig, SwitchingSolution, SwitchingSolver, VigilODE,
 };
@@ -47,9 +47,136 @@ impl ReleaseEndpoint {
         o: &Options,
         policy: EndpointPolicy,
     ) -> Result<EndpointOutcome, SolveError> {
-        let _ = policy;
-        Dopri5::solve(p, span, y, o)
-            .map(EndpointOutcome::Explicit)
+        crate::explicit::validate(p, span, y, o)
+            .map_err(|e| SolveError::InvalidInput(e.to_string()))?;
+        let bad = |s: &str| SolveError::InvalidInput(s.into());
+        if policy.max_dense_dimension == 0 {
+            return Err(bad("positive dense cap required"));
+        }
+        if policy.regime == ProblemRegime::Nonstiff
+            || policy.derivatives == DerivativeFallback::Forbidden
+        {
+            if policy.regime == ProblemRegime::Stiff {
+                return Err(bad("stiff route requires derivative authorization"));
+            }
+            return Dopri5::solve(p, span, y, o)
+                .map(EndpointOutcome::Explicit)
+                .map_err(|e| SolveError::Driver(e.to_string()));
+        }
+        let n = p.dimension();
+        // Only explicit permission to finite-difference and small n.
+        if matches!(p.jacobian_provider(), Jacobian::FiniteDifference)
+            && !(policy.derivatives == DerivativeFallback::AllowFiniteDifference
+                && n <= 8
+                && n <= policy.max_dense_dimension)
+        {
+            if policy.regime == ProblemRegime::Stiff {
+                return Err(bad("no admitted derivative provider"));
+            }
+            return Dopri5::solve(p, span, y, o)
+                .map(EndpointOutcome::Explicit)
+                .map_err(|e| SolveError::Driver(e.to_string()));
+        }
+        if !p.is_autonomous()
+            && p.time_derivative_fn().is_none()
+            && policy.derivatives != DerivativeFallback::AllowFiniteDifference
+        {
+            return Err(bad(
+                "implicit route requires autonomy or supplied time derivative",
+            ));
+        }
+        let caps = Rodas5p::capabilities(p, o).map_err(SolveError::Unsupported)?;
+        if (matches!(caps.route, crate::FacadeRoute::DenseFast)
+            || matches!(p.jacobian_provider(), Jacobian::Dense(_)))
+            && n > policy.max_dense_dimension
+        {
+            return Err(bad("dense cap exceeded"));
+        }
+        // Compressed JVP with band is the native existing coloring path. No inferred sparsity.
+        if matches!(caps.route, crate::FacadeRoute::MatrixFree) {
+            return VigilODE::solve_matrix_free(p, span, y, o, MfStageSolvePolicy::ColumnTested)
+                .map(EndpointOutcome::Implicit);
+        }
+        if policy.regime == ProblemRegime::Stiff
+            || n <= 8
+            || matches!(p.jacobian_provider(), Jacobian::SparseJvp { .. })
+        {
+            return Rodas5p::solve(p, span, y, o).map(EndpointOutcome::Implicit);
+        }
+        let config = SwitchingConfig {
+            max_dense_dimension: policy.max_dense_dimension,
+            ..SwitchingConfig::route_registry(policy.derivatives)
+        };
+        SwitchingSolver::solve(p, span, y, o, &config)
+            .map(EndpointOutcome::Adaptive)
             .map_err(|e| SolveError::InvalidInput(e.to_string()))
+    }
+
+    /// Source-declared damped-rotation split; residual is N, never the full RHS.
+    /// This route never uses a derivative provider or infers a carrier.
+    pub fn solve_lawson(
+        flow: &DampedRotationFlow,
+        residual: &Problem,
+        span: (f64, f64),
+        y: &[f64],
+        o: &Options,
+    ) -> Result<EndpointOutcome, SolveError> {
+        LawsonDopri5::solve(flow, residual, span, y, o)
+            .map(EndpointOutcome::Lawson)
+            .map_err(|e| SolveError::Driver(e.to_string()))
+    }
+
+    /// Source-owned autonomous scalar narrow-band MOL. The caller supplies the actual
+    /// source, not an independently declared approximation to an opaque problem.
+    /// Uses analytic coefficient evaluation, not finite differences or JVP.
+    pub fn solve_narrow_mol(
+        source: Arc<dyn MolOperator>,
+        span: (f64, f64),
+        y: &[f64],
+        o: &Options,
+    ) -> Result<EndpointOutcome, SolveError> {
+        let n = source.dimension();
+        let (l, u) = source.structure().bandwidth();
+        if n < 2 || source.structure().species() != 1 || l > 1 || u > 1 || o.dense_output {
+            return Err(SolveError::InvalidInput(
+                "scalar narrow-band endpoint source required".into(),
+            ));
+        }
+        let rhs = source.clone();
+        let values = std::sync::Mutex::new(vec![0.; source.structure().pattern().nnz()]);
+        fn cb(e: rodas5p_core::CoreError) -> crate::CallbackError {
+            match e {
+                rodas5p_core::CoreError::NonFinite(s) => crate::CallbackError::Recoverable(s),
+                _ => crate::CallbackError::Fatal(e.to_string()),
+            }
+        }
+        let p = Problem::new(n, move |t, y, out| rhs.apply_into(t, y, out).map_err(cb))
+            .jacobian(Jacobian::banded(l, u, move |t, y, out| {
+                let mut vals = values
+                    .lock()
+                    .map_err(|_| crate::CallbackError::Fatal("band scratch poisoned".into()))?;
+                source.jacobian_values_into(t, y, &mut vals).map_err(cb)?;
+                let pattern = source.structure().pattern();
+                let width = l + u + 1;
+                if out.len() != n * width {
+                    return Err(crate::CallbackError::Fatal("band buffer shape".into()));
+                }
+                out.fill(0.);
+                for j in 0..n {
+                    for k in pattern.col_ptr()[j]..pattern.col_ptr()[j + 1] {
+                        let i = pattern.row_idx()[k];
+                        let slot = j as isize + l as isize - i as isize;
+                        if slot < 0 || slot as usize >= width {
+                            return Err(crate::CallbackError::Fatal(
+                                "outside declared band".into(),
+                            ));
+                        }
+                        out[i * width + slot as usize] += vals[k];
+                    }
+                }
+                Ok(())
+            }))
+            .autonomous();
+        Rodas5p::solve(&p, span, y, o).map(EndpointOutcome::Implicit)
     }
 }
