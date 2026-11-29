@@ -374,19 +374,19 @@ fn main() {
                             }
                             println!(
                                 "VR4R_RUN {}",
-                                json!({"goal":["mass","mode","mix","local"][j],"k":k,"budget":budget,"rep":rep,"ok":true,"ns":ns,"intervals":v,"mid_bound":m,"receipt":rr,"parity":parity})
+                                json!({"goal":(["mass","mode","mix","local"][j]),"k":k,"budget":budget,"rep":rep,"ok":true,"ns":ns,"intervals":v,"mid_bound":m,"receipt":rr,"parity":parity})
                             );
                         }
                         Err(e) => println!(
                             "VR4R_RUN {}",
-                            json!({"goal":["mass","mode","mix","local"][j],"k":k,"budget":budget,"rep":rep,"ok":false,"ns":ns,"error":e.to_string()})
+                            json!({"goal":(["mass","mode","mix","local"][j]),"k":k,"budget":budget,"rep":rep,"ok":false,"ns":ns,"error":e.to_string()})
                         ),
                     }
                 }
                 let (r, a) = measure(|| q.run(c, u, &mut out, budget));
                 println!(
                     "VR4R_ALLOC {}",
-                    json!({"goal":["mass","mode","mix","local"][j],"k":k,"budget":budget,"ok":r.is_ok(),"allocation":a})
+                    json!({"goal":(["mass","mode","mix","local"][j]),"k":k,"budget":budget,"ok":r.is_ok(),"allocation":a})
                 );
             }
         }
