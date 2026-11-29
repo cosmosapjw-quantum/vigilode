@@ -324,11 +324,12 @@ impl Dopri5 {
             },
             adaptive: config.adaptive.clone(),
         };
-        let value = driver(&mut session);
-        if let Some(err) = failure.into_inner() {
-            return Err(driver_error(CoreError::InvalidInput(err.message)));
-        }
-        Ok(value)
+        // The no-retain driver consumes the native terminal checkpoint and
+        // callback diagnostics through snapshot/stats_between. A callback
+        // failure is a completed (failed) batch, not failure to create the
+        // session or acquire its record. Do not rethrow it after the driver
+        // has committed its accepted prefix and charged the batch.
+        Ok(driver(&mut session))
     }
 
     /// Run a driver with a persistent, scoped explicit session.
