@@ -15,6 +15,8 @@ pub struct EndpointPolicy {
     pub regime: ProblemRegime,
     /// Dense dimension resource cap.
     pub max_dense_dimension: usize,
+    /// Explicit declaration that repeated callbacks are fixed and effect-free.
+    pub replay_safe_callbacks: bool,
 }
 impl Default for EndpointPolicy {
     fn default() -> Self {
@@ -22,6 +24,7 @@ impl Default for EndpointPolicy {
             derivatives: DerivativeFallback::Forbidden,
             regime: ProblemRegime::Unknown,
             max_dense_dimension: 64,
+            replay_safe_callbacks: false,
         }
     }
 }
@@ -99,6 +102,7 @@ impl ReleaseEndpoint {
         }
         if policy.regime == ProblemRegime::Stiff
             || n <= 8
+            || !policy.replay_safe_callbacks
             || matches!(p.jacobian_provider(), Jacobian::SparseJvp { .. })
         {
             return Rodas5p::solve(p, span, y, o).map(EndpointOutcome::Implicit);
@@ -120,16 +124,14 @@ impl ReleaseEndpoint {
         span: (f64, f64),
         y: &[f64],
         o: &Options,
-    ) -> Result<EndpointOutcome, SolveError> {
-        LawsonDopri5::solve(flow, residual, span, y, o)
-            .map(EndpointOutcome::Lawson)
-            .map_err(|e| SolveError::Driver(e.to_string()))
+    ) -> Result<EndpointOutcome, crate::ExplicitSolveError> {
+        LawsonDopri5::solve(flow, residual, span, y, o).map(EndpointOutcome::Lawson)
     }
 
     /// Source-owned autonomous scalar narrow-band MOL. The caller supplies the actual
     /// source, not an independently declared approximation to an opaque problem.
     /// Uses analytic coefficient evaluation, not finite differences or JVP.
-    pub fn solve_narrow_mol(
+    pub fn solve_autonomous_narrow_mol(
         source: Arc<dyn MolOperator>,
         span: (f64, f64),
         y: &[f64],

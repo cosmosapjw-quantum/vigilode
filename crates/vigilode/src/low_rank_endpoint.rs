@@ -202,6 +202,8 @@ pub struct LowRankTelemetry {
     pub factor_successes: u64,
     /// Numerical factor refusals.
     pub factor_refusals: u64,
+    /// Phase diagonal-dominance screen refusals before the numeric factor call.
+    pub screen_refusals: u64,
     /// Actual direct output solve attempts.
     pub direct_attempts: u64,
     /// Actual recomputed original-system residuals.
@@ -246,6 +248,7 @@ pub struct LowRankStageClient {
     c: Vec<f64>,
     d: Vec<f64>,
     u: Vec<f64>,
+    off_upper: Vec<f64>,
     candidate: Vec<f64>,
     jx: Vec<f64>,
     fallback: KrylovStageClient,
@@ -269,6 +272,18 @@ impl LowRankStageClient {
         let mut opt = PerStageGmresOptions::baseline();
         opt.recompute_final = true;
         Ok(Self {
+            off_upper: (0..n)
+                .map(|i| {
+                    let mut a = 0.;
+                    if i > 0 {
+                        a = (a + source.a[3 * i].abs()).next_up();
+                    }
+                    if i + 1 < n {
+                        a = (a + source.a[3 * i + 2].abs()).next_up();
+                    }
+                    a
+                })
+                .collect(),
             a: source.a.iter().map(|x| -x).collect(),
             b: source.b.iter().map(|x| -x).collect(),
             c: source.c.iter().map(|x| -x).collect(),
@@ -336,6 +351,14 @@ impl StageLinearSystem for LowRankStageClient {
         }
         for i in 0..m {
             self.d[i * m + i] = z - self.source.d[i * m + i];
+        }
+        if (0..n)
+            .any(|i| !self.off_upper[i].is_finite() || self.a[3 * i + 1].abs() <= self.off_upper[i])
+        {
+            self.telemetry.screen_refusals += 1;
+            self.fallback_factor(c)?;
+            self.factored = true;
+            return Ok(());
         }
         self.telemetry.factor_attempts += 1;
         c.direct_factorizations += 1;

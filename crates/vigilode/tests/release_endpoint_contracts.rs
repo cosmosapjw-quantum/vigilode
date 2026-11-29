@@ -63,3 +63,80 @@ fn forbidden_derivatives_never_enter_provider() {
     assert!(s.success);
     assert_eq!(s.stats.counters.jvp_calls, 0);
 }
+
+#[test]
+fn no_replay_permission_uses_direct_and_dense_cap_refuses_before_callback() {
+    let n = 12;
+    let p = Problem::new(n, |_, y, z| {
+        for (i, v) in y.iter().enumerate() {
+            z[i] = -10. * v;
+        }
+        Ok(())
+    })
+    .jacobian(Jacobian::banded(0, 0, |_, _, z| {
+        z.fill(-10.);
+        Ok(())
+    }))
+    .autonomous();
+    let policy = EndpointPolicy {
+        derivatives: DerivativeFallback::ProvidedOnly,
+        ..Default::default()
+    };
+    let r = ReleaseEndpoint::solve(&p, (0., 1.), &vec![1.; n], &opts(), policy).unwrap();
+    let EndpointOutcome::Implicit(s) = r else {
+        panic!("replay not authorized")
+    };
+    assert!(s.is_success());
+    let p = Problem::new(n, |_, _, _| panic!("dense cap entered RHS"))
+        .jacobian(Jacobian::dense(|_, _, _| {
+            panic!("dense cap entered derivative")
+        }))
+        .autonomous();
+    assert!(
+        ReleaseEndpoint::solve(
+            &p,
+            (0., 1.),
+            &vec![1.; n],
+            &opts(),
+            EndpointPolicy {
+                max_dense_dimension: 8,
+                ..policy
+            }
+        )
+        .is_err()
+    );
+}
+#[test]
+fn authorized_adaptive_fatal_does_not_retry_other_method() {
+    use vigilode::CallbackError;
+    let n = 12;
+    let calls = Arc::new(AtomicUsize::new(0));
+    let c = calls.clone();
+    let p = Problem::new(n, move |_, _, _| {
+        c.fetch_add(1, Ordering::Relaxed);
+        Err(CallbackError::Fatal("stop".into()))
+    })
+    .jacobian(Jacobian::banded(0, 0, |_, _, _| {
+        panic!("fatal stop invoked derivative")
+    }))
+    .autonomous();
+    let r = ReleaseEndpoint::solve(
+        &p,
+        (0., 1.),
+        &vec![1.; n],
+        &opts(),
+        EndpointPolicy {
+            derivatives: DerivativeFallback::ProvidedOnly,
+            replay_safe_callbacks: true,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let EndpointOutcome::Adaptive(s) = r else {
+        panic!("adaptive route")
+    };
+    assert!(!s.success);
+    assert_eq!(s.final_time, 0.);
+    assert_eq!(calls.load(Ordering::Relaxed), 1);
+    assert!(s.stats.accounting_complete);
+}

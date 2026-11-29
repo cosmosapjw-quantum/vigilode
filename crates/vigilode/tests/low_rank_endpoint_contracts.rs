@@ -72,7 +72,9 @@ fn source_identity_and_same_w_numeric_fallback() {
     for i in 0..4 {
         assert!((rhs[i] - j[i] - original[i]).abs() < 1e-9);
     }
-    assert_eq!(h.snapshot().factor_refusals, 1);
+    assert_eq!(h.snapshot().screen_refusals, 1);
+    assert_eq!(h.snapshot().factor_attempts, 0);
+    assert_eq!(h.snapshot().factor_refusals, 0);
     assert_eq!(h.snapshot().fallback_solves, 1);
     assert!(w.jvp_calls > 0);
     // New shift restores the admitted direct path; a refused factor is not retained.
