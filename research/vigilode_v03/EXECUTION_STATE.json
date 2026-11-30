@@ -8,13 +8,15 @@
   "canonical_branch": "research/v0.3-frg-plan-20261130",
   "execution_base_commit": "6e4d94d1d5d004fb4707bcf715997e7305cf3a3b",
   "node_execution": "RECORDED",
-  "next_node": "V03-N03",
+  "next_node": "V03-N04",
   "ready_nodes": [
-    "V03-N03",
+    "V03-N04",
+    "V03-N05",
+    "V03-N06",
     "V03-N12"
   ],
   "readiness_semantics": "Dependency and artifact availability only; consumer scientific admission is separate. Node completion claims are read from actual closeout evidence.",
-  "promotion_requirement": "Satisfied for N02 closure: exact and current-source runtime evidence, one independent R6/C9 review, and payload publication/readback are recorded. N03 scientific admission remains leaf- and domain-specific.",
+  "promotion_requirement": "Satisfied for scoped N03 closure: fixed-source runtime, independent exact/R6/C9, actual red-to-green repair and payload remote readback. Downstream admission remains output/domain/leaf-specific.",
   "nodes": [
     {
       "id": "V03-N01",
@@ -85,28 +87,51 @@
     },
     {
       "id": "V03-N03",
+      "execution_state": "completed",
+      "outcome": "qualified_limited",
+      "record": "research/vigilode_v03/N03/NODE_CLOSEOUT.json",
+      "outputs": {
+        "stage_radii": {
+          "owner": "V03-N03",
+          "availability": "available",
+          "path": "research/vigilode_v03/N03/STAGE_RADII.json",
+          "evidence_status": "derived and implementation-verified for declared analytic scope; consumer admission required",
+          "sha256": "55afa098fe776fa66635df07c4504468ba82321b16696ccca513ee249ef23de7"
+        },
+        "output_contamination": {
+          "owner": "V03-N03",
+          "availability": "available",
+          "path": "research/vigilode_v03/N03/OUTPUT_CONTAMINATION.json",
+          "evidence_status": "derived and implementation-verified for declared analytic scope; consumer admission required",
+          "sha256": "844b62e105f20b3d9e63e6ab8bf696119880b18fbd84708d6dae785a7d175461"
+        },
+        "work_receipt": {
+          "owner": "V03-N03",
+          "availability": "available",
+          "path": "research/vigilode_v03/N03/WORK_RECEIPT.json",
+          "evidence_status": "derived and implementation-verified for declared analytic scope; consumer admission required",
+          "sha256": "c51fb9057c7db25a7bffd36c717817572dc775dbd08836fdce7421cfa0ff1383"
+        }
+      },
+      "closeout_status": "closed_scoped"
+    },
+    {
+      "id": "V03-N04",
       "execution_state": "ready",
       "outcome": null,
       "record": null,
       "outputs": {}
     },
     {
-      "id": "V03-N04",
-      "execution_state": "planned",
-      "outcome": null,
-      "record": null,
-      "outputs": {}
-    },
-    {
       "id": "V03-N05",
-      "execution_state": "planned",
+      "execution_state": "ready",
       "outcome": null,
       "record": null,
       "outputs": {}
     },
     {
       "id": "V03-N06",
-      "execution_state": "planned",
+      "execution_state": "ready",
       "outcome": null,
       "record": null,
       "outputs": {}
@@ -168,6 +193,6 @@
       "outputs": {}
     }
   ],
-  "updated_at_utc": "2026-11-30T08:08:32.049707+00:00",
-  "last_completed_payload_commit": "f95b3cdf99d8cfdba134f09c20902377f1e7a4ad"
+  "updated_at_utc": "2026-11-30T09:47:32.704962+00:00",
+  "last_completed_payload_commit": "68b0aa0481c821e130b553a4f84af00bafae00a6"
 }

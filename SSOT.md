@@ -4,7 +4,7 @@
 
 **Canonical branch:** `research/v0.3-frg-plan-20261130`.
 
-**현재 실행:** V03-N02 `completed / qualified_limited`. 다음 실행은 **V03-N03**다. [N02 연구 결과](research/vigilode_v03/N02/REPORT_KO.md), [실행 상태](research/vigilode_v03/EXECUTION_STATE.json), [게시 근거](research/vigilode_v03/N02/PUBLICATION_RECEIPT.json)를 따른다. N12는 의존성상 ready이며 이번에 실행하지 않았다. N03의 인증 출력은 필요한 residual·inverse-gain·derivative/tube leaf의 개별 수용 조건을 충족해야 한다.
+**현재 실행:** V03-N03 `completed / qualified_limited`. 다음 실행은 **V03-N04**다. [N03 연구 결과](research/vigilode_v03/N03/REPORT_KO.md), [실행 상태](research/vigilode_v03/EXECUTION_STATE.json), [게시 근거](research/vigilode_v03/N03/PUBLICATION_RECEIPT.json)를 따른다. N04·N05·N06·N12가 의존성상 ready이며 이번에는 N03만 실행했다. N03의 출력은 선언한 analytic class·target·norm·tube·arithmetic 범위의 exact same-row stage contamination이다. N04는 실제 endpoint WRMS scale, 필요한 직접 출력 조립 오차, 모든 선택 predicate와 history/rejected work의 개별 수용 조건을 확인한다.
 
 **시작 문서:** [차기 버전 계획 안내](docs/ssot/vigilode-v0.3-frg-20261130/README.md).
 
