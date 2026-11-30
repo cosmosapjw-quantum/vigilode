@@ -1,0 +1,31 @@
+{
+ "schema": "vigilode.uc20261201.node-result.v1",
+ "node": "UC-P2",
+ "verdict": "FAIL",
+ "verdict_detail": "acceptance A3 fails at rtol 1e-6 (wall 0.862 of P2, bound 0.7); no kill criterion fires",
+ "preregistered": true,
+ "preregistration_commit": "9f61412c",
+ "gate_binary_commit": "5636b908",
+ "gate_binary_sha256": "e58038954976de7afbad9334dc8cebb5744ba9a4fa94c3a1c29d7dd10da316ad",
+ "final_code_commit": "58708021",
+ "branch": "research/uc-p2-mf-preconditioner-20261201",
+ "pushed": false,
+ "toolchain": "rustc 1.94.1 (pinned), profile measurement",
+ "host": {"cpu": "AMD Ryzen 9 5900X", "timing": "diagnostic; process pinned to one core; load before the 3D runs 1.86 and 1.78, during m=48/96 2D runs 3 to 6 (not gated)"},
+ "gate": {
+  "A1": {"holds": true},
+  "A2": {"holds": true, "jvp_per_accepted_over_shipped": {"1e-4": 0.0523, "1e-6": 0.1188}, "bound": 0.2},
+  "A3": {"holds": false, "wall_over_p2_3d_m24": {"1e-4": 0.585, "1e-6": 0.862}, "bound": 0.7},
+  "K1": {"fires": false, "columns_m96_over_m48": {"1e-4": 1.048, "1e-6": 1.054}},
+  "K2": {"fires": false, "reduction": {"1e-4": 19.12, "1e-6": 8.41}}
+ },
+ "results": ["results/UC_P2_2D_m48.jsonl", "results/UC_P2_2D_m96.jsonl", "results/UC_P2_2D_m160.jsonl", "results/UC_P2_3D_m16.jsonl", "results/UC_P2_3D_m24.jsonl", "results/UC_P2_SUMMARY.json"],
+ "tests": {
+  "vigilode_full_no_fail_fast": {"passed": 704, "failed": 0, "ignored": 7},
+  "rodas5p_integrators_selected_binaries": {"binaries": 34, "passed": 112, "failed": 0, "ignored": 24},
+  "new": {"uc_mf_preconditioner_slot_contracts": 7, "uc_mf_preconditioner_contracts": 7},
+  "all_features": ["uc_mf_preconditioner_contracts 7", "uc_sparse_route_contracts 7", "default_path_golden 11"]
+ },
+ "mutations": {"applied": 14, "detected": 13, "equivalent": 1},
+ "validator": "python3 tools/validate_vigilode_v03_plan.py: exit 0"
+}

@@ -299,3 +299,13 @@ ratio to the sparse arm.
   (`m = 24`), 7 to 9 (48), 8 to 9 (96) for `h` from 1e-3 to 0.05; periodic 7 to 17, 9 to 24, 13 to 31; none
   9 to 45, 15 to 87, 28 to 168. It chose the primary arm. It says nothing about 3D or about time.
 - UC-P1 ran the sparse arms of this problem on this host.
+
+---
+
+# Outcome: node UC-P2 (appended after the run; the addendum above is unchanged)
+
+Protocol committed in `9f61412c`; gate binary of `5636b908`; record in `nodes/UC-P2/`.
+A1 holds (no rejected step in any of ten cases). A2 holds (0.052 and 0.119 of the shipped policy's
+products). A3 fails at rtol 1e-6: median wall time 0.862 of P2 (bound 0.7), and 0.585 at 1e-4. K1
+(1.05) and K2 (8.4 to 19.1) do not fire. Verdict **FAIL** without a kill: no constant was changed, the
+preconditioner line is not closed, UC-N4 is not opened, and the owner is asked.
