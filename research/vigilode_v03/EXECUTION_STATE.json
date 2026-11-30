@@ -8,14 +8,13 @@
   "canonical_branch": "research/v0.3-frg-plan-20261130",
   "execution_base_commit": "6e4d94d1d5d004fb4707bcf715997e7305cf3a3b",
   "node_execution": "RECORDED",
-  "next_node": "V03-N09",
+  "next_node": "V03-N10",
   "ready_nodes": [
-    "V03-N09",
     "V03-N10",
     "V03-N12"
   ],
   "readiness_semantics": "Dependency and artifact availability only; consumer scientific admission is separate. Node completion claims are read from actual closeout evidence.",
-  "promotion_requirement": "Satisfied for scoped N08 closure: original exact fixture, independent actual native runtime oracle, fixed-source tests and remote readback. Scalar only, reference-specific; adaptive/nonidentity/general vector ODE not admitted. Downstream admission remains scope-specific.",
+  "promotion_requirement": "Satisfied for scoped N09 closure: exact handoff fixture, actual native stored-quartic whole-cell analytic/Bernstein oracle, existing observer regression, fixed-source tests and remote readback. Conformal metric/fixed chart only. N08 remains primary; N09 wider in same trajectory pilot. Downstream admission remains scope-specific.",
   "nodes": [
     {
       "id": "V03-N01",
@@ -266,10 +265,33 @@
     },
     {
       "id": "V03-N09",
-      "execution_state": "ready",
-      "outcome": null,
-      "record": null,
-      "outputs": {}
+      "execution_state": "completed",
+      "outcome": "qualified_limited",
+      "record": "research/vigilode_v03/N09/NODE_CLOSEOUT.json",
+      "outputs": {
+        "continuous_tube": {
+          "owner": "V03-N09",
+          "availability": "available",
+          "path": "research/vigilode_v03/N09/CONTINUOUS_TUBE.json",
+          "evidence_status": "implementation-verified within sealed scalar/2x2 analytic fixed-chart whole-slab cases; scope in closeout",
+          "sha256": "18f68001f6c53db92dac0695436d17153318796437bd638523cdc35fc5c35ad0"
+        },
+        "continuous_goal_enclosure": {
+          "owner": "V03-N09",
+          "availability": "available",
+          "path": "research/vigilode_v03/N09/CONTINUOUS_GOAL_ENCLOSURE.json",
+          "evidence_status": "implementation-verified within sealed scalar/2x2 analytic fixed-chart whole-slab cases; scope in closeout",
+          "sha256": "cf582d4583d3d1691d23924de29850562e7cf285090bf18e318fa5b8bfbff98e"
+        },
+        "path_semantics": {
+          "owner": "V03-N09",
+          "availability": "available",
+          "path": "research/vigilode_v03/N09/PATH_SEMANTICS.json",
+          "evidence_status": "implementation-verified within sealed scalar/2x2 analytic fixed-chart whole-slab cases; scope in closeout",
+          "sha256": "7cbf794877fd51d20912bd70af8d327846f10bc5916ae8550abd053bc6895597"
+        }
+      },
+      "closeout_status": "closed_scoped"
     },
     {
       "id": "V03-N10",
@@ -307,6 +329,6 @@
       "outputs": {}
     }
   ],
-  "updated_at_utc": "2026-11-30T11:56:32.604472+00:00",
-  "last_completed_payload_commit": "52fc2231d4729dcac7012aed5993f5a4f23d1fdb"
+  "updated_at_utc": "2026-11-30T12:16:17.764905+00:00",
+  "last_completed_payload_commit": "a3a20abd6e0105a8b8252853d975b573cd5f2cc0"
 }

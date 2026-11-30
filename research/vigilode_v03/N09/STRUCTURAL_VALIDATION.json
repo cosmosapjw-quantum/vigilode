@@ -1,0 +1,130 @@
+{
+  "nodes": 14,
+  "theory_steps": 140,
+  "coding_steps": 140,
+  "ports": 47,
+  "edges": 34,
+  "topological_order": [
+    "V03-N01",
+    "V03-N02",
+    "V03-N03",
+    "V03-N04",
+    "V03-N05",
+    "V03-N06",
+    "V03-N07",
+    "V03-N08",
+    "V03-N09",
+    "V03-N10",
+    "V03-N11",
+    "V03-N12",
+    "V03-N13",
+    "V03-N14"
+  ],
+  "negative_probes": [
+    {
+      "case": "cycle",
+      "rejected": true,
+      "reason": "cycle detected"
+    },
+    {
+      "case": "missing_port",
+      "rejected": true,
+      "reason": "required input references absent/wrong-owner port"
+    },
+    {
+      "case": "missing_R10",
+      "rejected": true,
+      "reason": "V03-N06: exactly ten ordered R steps required"
+    },
+    {
+      "case": "historical_failure_to_PASS",
+      "rejected": true,
+      "reason": "historical spatial failure relabelled"
+    }
+  ],
+  "execution_overlay": {
+    "present": true,
+    "path": "research/vigilode_v03/EXECUTION_STATE.json",
+    "node_execution": "RECORDED",
+    "next_node": "V03-N10",
+    "ready_nodes": [
+      "V03-N10",
+      "V03-N12"
+    ],
+    "closeout_claims": [
+      {
+        "node": "V03-N01",
+        "record": "research/vigilode_v03/N01/NODE_CLOSEOUT.json",
+        "execution_state": "completed",
+        "outcome": "qualified_limited",
+        "interpretation": "Claim read from node closeout; not established by this structural check."
+      },
+      {
+        "node": "V03-N02",
+        "record": "research/vigilode_v03/N02/NODE_CLOSEOUT.json",
+        "execution_state": "completed",
+        "outcome": "qualified_limited",
+        "interpretation": "Claim read from node closeout; not established by this structural check."
+      },
+      {
+        "node": "V03-N03",
+        "record": "research/vigilode_v03/N03/NODE_CLOSEOUT.json",
+        "execution_state": "completed",
+        "outcome": "qualified_limited",
+        "interpretation": "Claim read from node closeout; not established by this structural check."
+      },
+      {
+        "node": "V03-N04",
+        "record": "research/vigilode_v03/N04/NODE_CLOSEOUT.json",
+        "execution_state": "completed",
+        "outcome": "qualified_limited",
+        "interpretation": "Claim read from node closeout; not established by this structural check."
+      },
+      {
+        "node": "V03-N05",
+        "record": "research/vigilode_v03/N05/NODE_CLOSEOUT.json",
+        "execution_state": "completed",
+        "outcome": "qualified_limited",
+        "interpretation": "Claim read from node closeout; not established by this structural check."
+      },
+      {
+        "node": "V03-N06",
+        "record": "research/vigilode_v03/N06/NODE_CLOSEOUT.json",
+        "execution_state": "completed",
+        "outcome": "qualified_limited",
+        "interpretation": "Claim read from node closeout; not established by this structural check."
+      },
+      {
+        "node": "V03-N07",
+        "record": "research/vigilode_v03/N07/NODE_CLOSEOUT.json",
+        "execution_state": "completed",
+        "outcome": "qualified_limited",
+        "interpretation": "Claim read from node closeout; not established by this structural check."
+      },
+      {
+        "node": "V03-N08",
+        "record": "research/vigilode_v03/N08/NODE_CLOSEOUT.json",
+        "execution_state": "completed",
+        "outcome": "qualified_limited",
+        "interpretation": "Claim read from node closeout; not established by this structural check."
+      },
+      {
+        "node": "V03-N09",
+        "record": "research/vigilode_v03/N09/NODE_CLOSEOUT.json",
+        "execution_state": "completed",
+        "outcome": "qualified_limited",
+        "interpretation": "Claim read from node closeout; not established by this structural check."
+      }
+    ],
+    "admission_scope": "Dependency and artifact availability only; consumers must check each scientific admission condition."
+  },
+  "input_manifest_items": 54,
+  "source_check_mode": "planning_payload_only",
+  "generated_views": "current",
+  "topology_sha256": "80401a8f14aeab4a757a26e84b68c96663b404b6aee6072e59ab34abb3fa2731",
+  "manifest_files": 111,
+  "status": "PASS",
+  "scope": "Frozen-plan structure/input identity and execution-reference consistency only; node scientific claims are read from their closeouts, not established by this validator.",
+  "rust_solver_tests_this_task": "NOT_RUN_BY_THIS_VALIDATOR",
+  "new_node_execution": "RECORDED"
+}
