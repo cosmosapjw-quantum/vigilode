@@ -26,6 +26,8 @@ pub use peer::{
     PEER_STARTER_MAX_HALVINGS, PeerFailure, PeerOde, PeerPhase, PeerSolution, PeerSolveError,
     PeerSolveOptions, PeerStarterRecord,
 };
+/// Relaxation of the lagged-LU RODAS5P adapter ([`MethodParams::lagged_relaxation`]).
+pub use rodas5p_integrators::LaggedRelaxation;
 
 /// User knowledge of the requested integration regime.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]

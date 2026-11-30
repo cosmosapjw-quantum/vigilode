@@ -16,7 +16,7 @@
 
 use std::fmt;
 
-use rodas5p_integrators::{Dopri5StopReason, ppsw1};
+use rodas5p_integrators::{Dopri5StopReason, LaggedRelaxation, ppsw1};
 use serde::Serialize;
 
 use super::adapters::{MethodObservedRun, ObservedDriver, run_observed};
@@ -27,11 +27,13 @@ use super::{
     RegistryRefusal, SelectionRefusal, caps, variant,
 };
 use crate::{
-    Atol, DampedRotationFlow, DerivativeFallback, Dopri5, DriverWork, ExplicitCallbackFailure,
-    ExplicitSolution, ExplicitSolveError, ExplicitUnsupported, FacadeRoute, FailureReason,
-    InteriorError, Jacobian, LawsonDopri5, LawsonSolution, Options, Problem, Rodas5p, Solution,
-    SolveError, Status, Unsupported, WorkRecord,
+    Atol, BandedStagePolicy, DampedRotationFlow, DerivativeFallback, Dopri5, DriverWork,
+    ExplicitCallbackFailure, ExplicitSolution, ExplicitSolveError, ExplicitUnsupported,
+    FacadeRoute, FailureReason, InteriorError, Jacobian, LawsonDopri5, LawsonSolution,
+    MfStageSolvePolicy, Options, Problem, Rodas5p, Solution, SolveError, StagePolicy, Status,
+    Unsupported, VigilODE, WorkRecord,
     selection_evidence::{CostComparison, CostEvidence, compare_qualified_costs},
+    spatial::SeparableStages,
 };
 
 /// Version of the catalog entries that node V03 added to the registry.
@@ -550,6 +552,12 @@ impl MethodAutoPolicy<'static> {
 
 /// Method-specific declarations and parameters. The default suits every method except
 /// the Lawson adapter, which needs its declared flow.
+///
+/// `stages`, `separable` and `lagged_relaxation` make the stage linear algebra that was
+/// reachable only through `VigilODE::solve_stages`, `VigilODE::solve_separable` and the
+/// integrator crate reachable through the registry (research run
+/// `research/unified_combination_referee_20261201`, node UC-C4). Their defaults leave
+/// every adapter the direct call that [`MethodEntry::direct_call`] names, bit for bit.
 #[derive(Clone, Debug, Default)]
 pub struct MethodParams {
     /// Options of the PPSW1 adapter. `None`: `rtol`, the scalar `atol` and the attempt
@@ -558,6 +566,68 @@ pub struct MethodParams {
     /// Declared linear part of the Lawson split `y' = A y + N(t, y)`. With it, the
     /// problem's right-hand side must evaluate `N`, not the full right-hand side.
     pub lawson_flow: Option<DampedRotationFlow>,
+    /// Stage linear algebra of the RODAS5P adapter: the adapter then is
+    /// `VigilODE::solve_stages(problem, span, y0, options, stages)`. Anything but
+    /// [`StagePolicy::Shipped`] is a request for the method `rodas5p` and needs
+    /// [`MethodChoice::Explicit`]; a request outside the policy's route is refused by
+    /// [`MethodRegistry::route_with`] with the facade's own [`Unsupported`] reason.
+    pub stages: StagePolicy,
+    /// Separable (Fourier) stage solver of the RODAS5P adapter for a declared grid: the
+    /// adapter then is `VigilODE::solve_separable(problem, span, y0, options, stages)`.
+    /// The same rules as for `stages`, and the two cannot be combined.
+    pub separable: Option<SeparableStages>,
+    /// Relaxation of the Richardson iteration of the lagged-LU RODAS5P adapter
+    /// ([`METHOD_ID_RODAS5P_LAGGED`]). Anything but [`LaggedRelaxation::Unit`] runs
+    /// `rodas5p_integrators::integrate_rodas5p_lagged_relaxed_observed`.
+    pub lagged_relaxation: LaggedRelaxation,
+}
+
+impl MethodParams {
+    /// The RODAS5P adapter is asked for something other than `Rodas5p::solve`.
+    fn rodas5p_stage_request(&self) -> bool {
+        self.separable.is_some() || self.stages != StagePolicy::Shipped
+    }
+
+    /// The stage linear algebra asked for is not the protected drivers': the route is
+    /// outside the method's production qualification.
+    fn candidate_stage_solver(&self) -> bool {
+        self.separable.is_some()
+            || match self.stages {
+                StagePolicy::Shipped => false,
+                StagePolicy::MatrixFree(policy) => policy != MfStageSolvePolicy::Shipped,
+                StagePolicy::Banded(policy) => policy != BandedStagePolicy::Shipped,
+            }
+    }
+}
+
+/// The refusal of a RODAS5P stage request that the declared facts already decide: the
+/// condition of `VigilODE::solve_matrix_free`, and the declared part of the conditions of
+/// the banded and the separable stage clients. The facade checks what is left (the lowered
+/// plan, a JVP for the verified separable mode) when the plan runs, before any callback.
+fn rodas5p_stage_refusal(
+    params: &MethodParams,
+    queried: FacadeRoute,
+    facts: &MethodFacts,
+) -> Option<Unsupported> {
+    if let Some(stages) = &params.separable {
+        let outside = params.stages != StagePolicy::Shipped
+            || facts.mass
+            || facts.dense_output
+            || facts.declared_band
+            || stages.dimension() != facts.dimension;
+        return outside.then_some(Unsupported::SeparableStagesRequireMatrixFreeRoute);
+    }
+    match params.stages {
+        StagePolicy::Shipped => None,
+        StagePolicy::MatrixFree(_) => (queried != FacadeRoute::MatrixFree
+            || facts.declared_band
+            || facts.dense_output
+            || facts.vector_atol)
+            .then_some(Unsupported::MatrixFreePolicyRequiresJvpRoute),
+        StagePolicy::Banded(policy) => (policy.is_candidate()
+            && (queried != FacadeRoute::BandedFast || !(1..=2).contains(&policy.workers())))
+        .then_some(Unsupported::BandedPolicyRequiresBandedRoute),
+    }
 }
 
 // ------------------------------------------------------------------------- route plans
@@ -605,7 +675,9 @@ pub enum MethodRefusalReason {
     MissingDeclaration,
     /// The declared regime is stiff and the method is not one for stiff problems.
     RegimeMismatch,
-    /// The method is reached by an explicit choice only ([`MethodEntry::auto_rankable`]).
+    /// The method is reached by an explicit choice only ([`MethodEntry::auto_rankable`]),
+    /// or the request carries a stage declaration of [`MethodParams`] that only
+    /// [`MethodChoice::Explicit`] accepts.
     ExplicitChoiceOnly,
 }
 
@@ -875,7 +947,24 @@ fn admit(
             variant_route(descriptor, descriptor.variants[0].label)
         }
         AdapterKind::Rodas5p => match Rodas5p::capabilities(problem, options) {
-            Ok(capabilities) => rodas5p_route(capabilities.route, facts),
+            Ok(capabilities) => {
+                let mut route = rodas5p_route(capabilities.route, facts);
+                if params.rodas5p_stage_request() {
+                    // a ranking never selects a stage declaration on the caller's behalf
+                    if allowed.is_some() {
+                        reasons.push(Reason::ExplicitChoiceOnly);
+                    }
+                    if let Some(unsupported) =
+                        rodas5p_stage_refusal(params, capabilities.route, facts)
+                    {
+                        reasons.push(Reason::Implicit(unsupported));
+                    }
+                    if params.candidate_stage_solver() {
+                        route.qualification = MethodQualification::ImplementedUnqualified;
+                    }
+                }
+                route
+            }
             Err(unsupported) => {
                 reasons.push(Reason::Implicit(unsupported));
                 return Err(reasons);
@@ -1190,6 +1279,14 @@ impl MethodRegistry {
         };
         match *choice {
             MethodChoice::General(policy) => {
+                // The general surface is today's default decision; it knows no stage
+                // declaration, so it does not run one.
+                if params.rodas5p_stage_request() {
+                    return Err(MethodRouteRefusal::Method {
+                        method_id: "rodas5p",
+                        reasons: vec![MethodRefusalReason::ExplicitChoiceOnly],
+                    });
+                }
                 let selection = GeneralOde::select(problem, options, &policy)
                     .map_err(MethodRouteRefusal::General)?;
                 let route = match (selection.method, selection.implicit_route) {
@@ -1720,7 +1817,13 @@ fn execute(
     let observed = |driver| run_observed(driver, problem, span, y0, options);
     Ok(match kind {
         AdapterKind::Dopri5 => MethodResult::Explicit(Dopri5::solve(problem, span, y0, options)?),
-        AdapterKind::Rodas5p => MethodResult::Rodas5p(Rodas5p::solve(problem, span, y0, options)?),
+        AdapterKind::Rodas5p => MethodResult::Rodas5p(match &params.separable {
+            Some(stages) => VigilODE::solve_separable(problem, span, y0, options, stages)?,
+            None if params.stages == StagePolicy::Shipped => {
+                Rodas5p::solve(problem, span, y0, options)?
+            }
+            None => VigilODE::solve_stages(problem, span, y0, options, params.stages)?,
+        }),
         AdapterKind::Lawson => {
             let flow = params
                 .lawson_flow
@@ -1735,7 +1838,9 @@ fn execute(
         AdapterKind::Bdf => MethodResult::Observed(observed(ObservedDriver::Bdf)?),
         AdapterKind::Radau => MethodResult::Observed(observed(ObservedDriver::Radau)?),
         AdapterKind::Pexprb => MethodResult::Observed(observed(ObservedDriver::Pexprb)?),
-        AdapterKind::Lagged => MethodResult::Observed(observed(ObservedDriver::Lagged)?),
+        AdapterKind::Lagged => {
+            MethodResult::Observed(observed(ObservedDriver::Lagged(params.lagged_relaxation))?)
+        }
         AdapterKind::PeerMatrixFree => {
             return Err(MethodSolveError::NoAdapter(route.method_id));
         }

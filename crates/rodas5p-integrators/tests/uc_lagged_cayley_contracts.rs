@@ -328,3 +328,58 @@ fn transport_run_solves_the_rodas5p_stage_equations() {
         }
     }
 }
+
+/// Node UC-C3 as a regression test: with two extra transport terms the lagged driver meets
+/// the three criteria of B1's kill gate on its two gate cases, and the registered driver
+/// still fails the first one (counts are deterministic).
+#[test]
+fn transport_meets_the_count_criteria_of_the_b1_gate_on_its_gate_cases() {
+    for case in [hires_case(), brusselator_case()] {
+        let adaptive = config(&case, 1.0e-6);
+        let output = schedule(case.span, 1);
+        let reference = integrate_rodas5p_fast_observed(
+            &case.problem,
+            case.span,
+            &case.y0,
+            &config(&case, 1.0e-11),
+            &output,
+        )
+        .expect("reference run");
+        let reference_end = reference.observed.y.last().expect("end point");
+        let fast =
+            integrate_rodas5p_fast_observed(&case.problem, case.span, &case.y0, &adaptive, &output)
+                .expect("fast run");
+        let (_, fast_error) = endpoint_errors(
+            fast.observed.y.last().expect("end point"),
+            reference_end,
+            &adaptive,
+        );
+        let per_step = |run: &Rodas5pLaggedResult| {
+            run.fast.observed.counters.direct_factorizations as f64 / run.fast.accepted_steps as f64
+        };
+        let transport = run_relaxed(
+            &case,
+            1.0e-6,
+            LaggedRelaxation::CayleyTransport { terms: 2 },
+        );
+        let (_, error) = endpoint_errors(
+            transport.fast.observed.y.last().expect("end point"),
+            reference_end,
+            &adaptive,
+        );
+        assert!(
+            per_step(&transport) <= 0.4,
+            "{}: {} factorizations per accepted step",
+            case.id,
+            per_step(&transport)
+        );
+        assert!(transport.fast.accepted_steps as f64 <= 1.05 * fast.accepted_steps as f64);
+        assert!(
+            error <= 1.5 * fast_error,
+            "{}: end-point error {error} against fast {fast_error}",
+            case.id
+        );
+        let unit = run_relaxed(&case, 1.0e-6, LaggedRelaxation::Unit);
+        assert!(per_step(&unit) > 0.4, "{}: {}", case.id, per_step(&unit));
+    }
+}

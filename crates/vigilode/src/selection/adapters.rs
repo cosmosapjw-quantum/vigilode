@@ -1,6 +1,7 @@
 //! Shared lowering and execution of the integrator-crate methods that the facade could not
 //! reach before node V03: variable-step BDF1/2, Radau IIA, the exponential Rosenbrock method
-//! PEXPRB54s4 and lagged-LU RODAS5P.
+//! PEXPRB54s4 and lagged-LU RODAS5P (with the opt-in relaxations of its Richardson iteration,
+//! `MethodParams::lagged_relaxation`).
 //!
 //! One lowering serves all four: the facade's own `build` (the one `Rodas5p::solve` runs,
 //! through `crate::solve::lowered_driver_problem`), applied to a copy of the problem whose
@@ -17,10 +18,11 @@ use std::sync::{
 
 use rodas5p_core::{CoreError, WorkCounters};
 use rodas5p_integrators::{
-    AdaptiveStepConfig, BdfConfig, FusedPhiKrylovConfig, ObservedIntegrationResult, OutputSchedule,
-    ParallelExecution, RadauConfig, Rodas5pLaggedOptions, integrate_bdf_adaptive_observed,
+    AdaptiveStepConfig, BdfConfig, FusedPhiKrylovConfig, LaggedRelaxation,
+    ObservedIntegrationResult, OutputSchedule, ParallelExecution, RadauConfig,
+    Rodas5pLaggedOptions, integrate_bdf_adaptive_observed,
     integrate_pexprb54s4_fused_adaptive_observed, integrate_radau_adaptive_observed,
-    integrate_rodas5p_lagged_observed,
+    integrate_rodas5p_lagged_observed, integrate_rodas5p_lagged_relaxed_observed,
 };
 use serde::Serialize;
 
@@ -36,7 +38,9 @@ pub(super) enum ObservedDriver {
     Bdf,
     Radau,
     Pexprb,
-    Lagged,
+    /// The lagged-LU RODAS5P driver with the relaxation of its Richardson iteration;
+    /// `Unit` is the registered driver.
+    Lagged(LaggedRelaxation),
 }
 
 impl ObservedDriver {
@@ -46,7 +50,15 @@ impl ObservedDriver {
             Self::Bdf => "rodas5p_integrators::integrate_bdf_adaptive_observed",
             Self::Radau => "rodas5p_integrators::integrate_radau_adaptive_observed",
             Self::Pexprb => "rodas5p_integrators::integrate_pexprb54s4_fused_adaptive_observed",
-            Self::Lagged => "rodas5p_integrators::integrate_rodas5p_lagged_observed",
+            Self::Lagged(LaggedRelaxation::Unit) => {
+                "rodas5p_integrators::integrate_rodas5p_lagged_observed"
+            }
+            Self::Lagged(LaggedRelaxation::Cayley) => {
+                "rodas5p_integrators::integrate_rodas5p_lagged_relaxed_observed(Cayley)"
+            }
+            Self::Lagged(LaggedRelaxation::CayleyTransport { .. }) => {
+                "rodas5p_integrators::integrate_rodas5p_lagged_relaxed_observed(CayleyTransport)"
+            }
         }
     }
 }
@@ -251,13 +263,23 @@ pub(super) fn run_observed(
             &ParallelExecution::sequential(),
         )
         .map(|run| (run.observed, run.diagnostics.attempts)),
-        ObservedDriver::Lagged => integrate_rodas5p_lagged_observed(
+        ObservedDriver::Lagged(LaggedRelaxation::Unit) => integrate_rodas5p_lagged_observed(
             &ode,
             span,
             y0,
             &adaptive,
             &schedule,
             Rodas5pLaggedOptions::default(),
+        )
+        .map(|run| (run.fast.observed, run.fast.attempts)),
+        ObservedDriver::Lagged(relaxation) => integrate_rodas5p_lagged_relaxed_observed(
+            &ode,
+            span,
+            y0,
+            &adaptive,
+            &schedule,
+            Rodas5pLaggedOptions::default(),
+            relaxation,
         )
         .map(|run| (run.fast.observed, run.fast.attempts)),
     };

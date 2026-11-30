@@ -238,6 +238,12 @@ impl VigilODE {
     /// route, work and typed stop. Use [`crate::MethodParams::default`] for ordinary
     /// ODEs. A Lawson split requires its declared flow and residual RHS.
     ///
+    /// With [`crate::MethodChoice::Explicit`], [`crate::MethodParams`] also selects the
+    /// stage linear algebra of RODAS5P ([`StagePolicy`], or the separable stage solver of
+    /// a declared grid) and the relaxation of the lagged-LU RODAS5P method, so this one
+    /// call reaches what [`VigilODE::solve_stages`], [`VigilODE::solve_separable`] and the
+    /// integrator crate's lagged entry points reach. Their defaults change nothing.
+    ///
     /// The optional portfolio fallback retries an admitted method from the initial
     /// state after a numerical stop, so the callback must support replay. Each method
     /// receives the configured per-run step budget. Inspect [`crate::MethodSolution::attempts`]
