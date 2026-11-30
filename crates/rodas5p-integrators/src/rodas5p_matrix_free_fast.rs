@@ -3125,6 +3125,20 @@ impl Rodas5pMfFastWorkspace {
         if self.directional_quadratic.is_some() {
             self.validate_directional_quadratic_configuration()?;
         }
+        if self.stage_preconditioner.is_some()
+            && (!self.gmres_into
+                || !self.stage_solve_policy.is_adaptive()
+                || self.stage_target.policy != StageTargetPolicy::Legacy
+                || self.shared_basis.is_some()
+                || self.directional_quadratic.is_some()
+                || self.current_w_projection.is_some())
+        {
+            return Err(CoreError::InvalidInput(
+                "a stage preconditioner needs GMRES into, a column-tested stage-solve policy, \
+                 the Legacy stage target and no other proposal"
+                    .into(),
+            ));
+        }
         if problem.dimension != n {
             return Err(CoreError::Dimension(
                 "matrix-free workspace/problem dimensions differ".into(),
@@ -3221,17 +3235,6 @@ impl Rodas5pMfFastWorkspace {
         // Node UC-P2: `None` by default, and then nothing here runs.
         let preconditioner_shift = 1.0 / hg;
         if let Some(preconditioner) = self.stage_preconditioner.as_mut() {
-            if adaptive_first_cycle.is_none()
-                || self.shared_basis.is_some()
-                || self.directional_quadratic.is_some()
-                || self.current_w_projection.is_some()
-            {
-                return Err(CoreError::InvalidInput(
-                    "a stage preconditioner needs a column-tested stage-solve policy and no \
-                     other proposal"
-                        .into(),
-                ));
-            }
             self.preconditioner_work.preparations += 1;
             preconditioner.prepare(preconditioner_shift)?;
         }
