@@ -6,7 +6,10 @@
 //! differ in how the stage systems `W x = b` are solved:
 //!
 //!   sparse-direct    protected fast driver with `SparseLuStageClient`
-//!                    (Jacobian from one JVP per colour group, sparse LU)
+//!                    (Jacobian from one JVP per colour group, sparse LU on the
+//!                    library's own choice of numeric path)
+//!   sparse-direct-supernodal
+//!                    the same client on the supernodal path (node UC-C6)
 //!   banded           `integrate_rodas5p_fast_banded_observed`, band `m^(d-1)`
 //!                    (skipped when the band storage would exceed 2^27 entries
 //!                    or the environment variable `UC_SKIP_BANDED` is set)
@@ -17,7 +20,8 @@
 //! Reference: the sparse-direct arm at rtol 1e-10; the end-point error is the
 //! largest component error in units of `atol + rtol |y_ref|`. One JSON line per
 //! (rtol, arm). Counts are deterministic; wall time is one run, diagnostic only.
-//! Usage: `uc_grid_routes <2|3> <points per axis> [rtol ...]`.
+//! Usage: `uc_grid_routes <2|3> <points per axis> [rtol ...]`. With the
+//! environment variable `UC_ONLY_SPARSE` set, only the two sparse arms run.
 
 #[path = "../../rodas5p-integrators/tests/uc_grid_problems/mod.rs"]
 mod uc_grid_problems;
@@ -25,8 +29,8 @@ mod uc_grid_problems;
 use std::sync::Arc;
 use std::time::Instant;
 
-use rodas5p_integrators::stage_clients::SparseLuStageClient;
 use rodas5p_integrators::stage_clients::assembly::SparsityPattern;
+use rodas5p_integrators::stage_clients::{SparseLuPath, SparseLuStageClient};
 use rodas5p_integrators::{
     AdaptiveStepConfig, BandedJacobian, OutputSchedule, integrate_rodas5p_fast_banded_observed,
     integrate_rodas5p_fast_client_observed_with_atol,
@@ -59,13 +63,17 @@ fn error_units(y: &[f64], reference: &[f64], rtol: f64) -> f64 {
 }
 
 /// One sparse-direct run: the end state, the counters and the wall time.
-fn sparse_direct(grid: &Arc<GridOperator>, rtol: f64) -> (Vec<f64>, Value, f64) {
+fn sparse_direct(
+    grid: &Arc<GridOperator>,
+    rtol: f64,
+    path: SparseLuPath,
+) -> (Vec<f64>, Value, f64) {
     let problem = ode_problem(grid).expect("a problem");
     let pattern = SparsityPattern::from_rows(grid.n, &grid.pattern_rows()).expect("a pattern");
     let config = adaptive(rtol);
     let output = OutputSchedule::new(vec![SPAN.0, SPAN.1]).expect("a schedule");
     let start = Instant::now();
-    let client = SparseLuStageClient::new(&pattern).expect("a client");
+    let client = SparseLuStageClient::with_path(&pattern, path).expect("a client");
     let colours = client.colours();
     let (run, _, _) = integrate_rodas5p_fast_client_observed_with_atol(
         &problem,
@@ -84,7 +92,7 @@ fn sparse_direct(grid: &Arc<GridOperator>, rtol: f64) -> (Vec<f64>, Value, f64) 
         "rejected": run.rejected_steps, "rhs_calls": c.rhs_calls, "jvp_calls": c.jvp_calls,
         "jacobian_builds": c.jacobian_builds, "factorizations": c.direct_factorizations,
         "direct_solves": c.direct_solve_calls, "linear_iterations": c.linear_iterations,
-        "colours": colours, "driver": run.driver,
+        "colours": colours, "driver": run.driver, "lu_path": format!("{path:?}"),
     });
     (
         run.observed.y.last().expect("end point").clone(),
@@ -116,7 +124,7 @@ fn main() {
     };
     let grid = GridOperator::new(dim, points, 0.3, 4.0);
     let y0 = grid.initial_state();
-    let (reference, _, reference_ms) = sparse_direct(&grid, 1.0e-10);
+    let (reference, _, reference_ms) = sparse_direct(&grid, 1.0e-10, SparseLuPath::LibraryDefault);
     let emit = |rtol: f64, arm: &str, record: Value, end: Option<&[f64]>, wall: f64| {
         let mut row = record;
         row["arm"] = json!(arm);
@@ -142,8 +150,13 @@ fn main() {
     .autonomous();
 
     for rtol in rtols {
-        let (end, record, wall) = sparse_direct(&grid, rtol);
+        let (end, record, wall) = sparse_direct(&grid, rtol, SparseLuPath::LibraryDefault);
         emit(rtol, "sparse-direct", record, Some(&end), wall);
+        let (end, record, wall) = sparse_direct(&grid, rtol, SparseLuPath::Supernodal);
+        emit(rtol, "sparse-direct-supernodal", record, Some(&end), wall);
+        if std::env::var_os("UC_ONLY_SPARSE").is_some() {
+            continue;
+        }
 
         let half = grid.half_bandwidth();
         let skip_banded = std::env::var_os("UC_SKIP_BANDED").is_some();

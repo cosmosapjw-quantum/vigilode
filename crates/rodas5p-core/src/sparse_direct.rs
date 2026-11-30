@@ -1,4 +1,5 @@
 use faer::dyn_stack::{MemBuffer, MemStack};
+use faer::sparse::linalg::SupernodalThreshold;
 use faer::sparse::linalg::lu::{
     LuRef, LuSymbolicParams, NumericLu, SymbolicLu, factorize_symbolic_lu,
 };
@@ -7,9 +8,32 @@ use faer::{Conj, MatMut, Par};
 
 use crate::{CoreError, CoreResult, WorkCounters};
 
+/// Numeric path of the sparse LU, fixed by the symbolic analysis.
+///
+/// The library selects the supernodal path only when its estimate of the
+/// flops per stored entry of the factors exceeds a fixed constant. On the
+/// stage matrix of a diffusion operator on a box grid the estimate stays
+/// below that constant up to several thousand unknowns in two dimensions,
+/// and there the supernodal path is the faster one for a factorization
+/// followed by a few solves (research run
+/// `research/unified_combination_referee_20261201`, finding K2b). The two
+/// paths return the same solution up to rounding, not bit for bit.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SparseLuPath {
+    /// The library's own selection from the pattern. This is what
+    /// [`SparseDirectSolver::try_new_symbolic`] uses.
+    #[default]
+    LibraryDefault,
+    /// Column-by-column factorization, whatever the pattern.
+    Simplicial,
+    /// Factorization by dense blocks of columns, whatever the pattern.
+    Supernodal,
+}
+
 /// Sparse direct LU solver wrapping `faer::sparse::linalg::lu` with reuse of
 /// the symbolic factorization and numeric refactorization.
 pub struct SparseDirectSolver {
+    path: SparseLuPath,
     dimension: usize,
     nnz_a: usize,
     col_ptr: Vec<usize>,
@@ -30,6 +54,18 @@ impl SparseDirectSolver {
         dimension: usize,
         col_ptr: &[usize],
         row_idx: &[usize],
+    ) -> CoreResult<Self> {
+        Self::try_new_symbolic_with_path(dimension, col_ptr, row_idx, SparseLuPath::LibraryDefault)
+    }
+
+    /// As [`Self::try_new_symbolic`], with the numeric path of the LU stated
+    /// by the caller. [`SparseLuPath::LibraryDefault`] is that constructor,
+    /// bit for bit.
+    pub fn try_new_symbolic_with_path(
+        dimension: usize,
+        col_ptr: &[usize],
+        row_idx: &[usize],
+        path: SparseLuPath,
     ) -> CoreResult<Self> {
         if dimension == 0 || col_ptr.len() != dimension.saturating_add(1) {
             return Err(CoreError::Dimension(format!(
@@ -60,7 +96,18 @@ impl SparseDirectSolver {
         let sym_mat =
             SymbolicSparseColMatRef::new_checked(dimension, dimension, col_ptr, None, row_idx);
 
-        let symbolic = factorize_symbolic_lu(sym_mat, LuSymbolicParams::default())
+        let params = match path {
+            SparseLuPath::LibraryDefault => LuSymbolicParams::default(),
+            SparseLuPath::Simplicial => LuSymbolicParams {
+                supernodal_flop_ratio_threshold: SupernodalThreshold::FORCE_SIMPLICIAL,
+                ..LuSymbolicParams::default()
+            },
+            SparseLuPath::Supernodal => LuSymbolicParams {
+                supernodal_flop_ratio_threshold: SupernodalThreshold::FORCE_SUPERNODAL,
+                ..LuSymbolicParams::default()
+            },
+        };
+        let symbolic = factorize_symbolic_lu(sym_mat, params)
             .map_err(|e| CoreError::LinearSolve(format!("Symbolic LU failed: {e:?}")))?;
 
         let par = Par::Seq;
@@ -71,6 +118,7 @@ impl SparseDirectSolver {
         let solve_scratch = MemBuffer::new(solve_scratch_req);
 
         Ok(Self {
+            path,
             dimension,
             nnz_a: row_idx.len(),
             col_ptr: col_ptr.to_vec(),
@@ -84,6 +132,11 @@ impl SparseDirectSolver {
             solves: 0,
             solve_operations: 0,
         })
+    }
+
+    /// The numeric path requested at construction.
+    pub fn path(&self) -> SparseLuPath {
+        self.path
     }
 
     /// Dimension of the square system.

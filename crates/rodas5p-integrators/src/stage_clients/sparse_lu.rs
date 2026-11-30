@@ -17,7 +17,10 @@
 //! * **Factorization.** [`SparseDirectSolver`] (faer's sparse LU with
 //!   partial pivoting). The symbolic analysis is done once, in
 //!   [`SparseLuStageClient::new`]; every `factor` is a numeric
-//!   refactorization on the same pattern.
+//!   refactorization on the same pattern. [`SparseLuStageClient::with_path`]
+//!   states the numeric path of that LU ([`SparseLuPath`]); on grid operators
+//!   below about ten thousand unknowns the library's own selection is the
+//!   slower one (finding K2b of the same run).
 //! * **A violated pattern fails closed where it can be seen.** A row that no
 //!   column of a group declares must come back exactly zero from that
 //!   group's product; otherwise the run ends with
@@ -36,6 +39,7 @@
 //!
 //! Nothing here is selected by default.
 
+pub use rodas5p_core::SparseLuPath;
 use rodas5p_core::{CoreError, CoreResult, SparseDirectSolver, WorkCounters};
 
 use super::assembly::{SparsityPattern, colour_columns};
@@ -74,7 +78,16 @@ pub struct SparseLuStageClient {
 impl SparseLuStageClient {
     /// A client for Jacobians inside `pattern`. Runs the colouring and the
     /// symbolic analysis of the LU; refuses an order that the solver refuses.
+    /// The numeric path of the LU is the library's own selection.
     pub fn new(pattern: &SparsityPattern) -> CoreResult<Self> {
+        Self::with_path(pattern, SparseLuPath::LibraryDefault)
+    }
+
+    /// As [`Self::new`], with the numeric path of the LU stated by the
+    /// caller. [`SparseLuPath::LibraryDefault`] is [`Self::new`], bit for bit.
+    /// Another path takes the same steps and charges the same counters; the
+    /// states agree up to the rounding of the elimination.
+    pub fn with_path(pattern: &SparsityPattern, path: SparseLuPath) -> CoreResult<Self> {
         let n = pattern.n();
         let mut columns: Vec<Vec<(usize, bool)>> = vec![Vec::new(); n];
         for i in 0..n {
@@ -108,7 +121,7 @@ impl SparseLuStageClient {
         for (j, &g) in colour.iter().enumerate() {
             groups[g].push(j);
         }
-        let solver = SparseDirectSolver::try_new_symbolic(n, &col_ptr, &row_idx)?;
+        let solver = SparseDirectSolver::try_new_symbolic_with_path(n, &col_ptr, &row_idx, path)?;
         Ok(Self {
             n,
             jacobian: vec![0.0; stored],
@@ -124,6 +137,11 @@ impl SparseLuStageClient {
             solver,
             factored: false,
         })
+    }
+
+    /// The numeric path of the LU requested at construction.
+    pub fn lu_path(&self) -> SparseLuPath {
+        self.solver.path()
     }
 
     /// JVP products per linearization: the number of colour groups.

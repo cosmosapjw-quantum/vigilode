@@ -8,7 +8,10 @@
 //!   dense driver on the same problem, in two and in three dimensions;
 //! - the counters are the client's documented ones;
 //! - a pattern that the JVP contradicts, a problem without a JVP and another
-//!   order are refused.
+//!   order are refused;
+//! - the numeric path of the LU (node UC-C6) changes the rounding of the
+//!   elimination and nothing else: steps and counters are those of the
+//!   library's own selection, which is `SparseLuStageClient::new` bit for bit.
 
 mod uc_grid_problems;
 
@@ -16,7 +19,7 @@ use std::sync::Arc;
 
 use rodas5p_core::{CoreError, DenseMatrix, WorkCounters};
 use rodas5p_integrators::stage_clients::assembly::SparsityPattern;
-use rodas5p_integrators::stage_clients::{SPARSE_LU_CLIENT_ID, SparseLuStageClient};
+use rodas5p_integrators::stage_clients::{SPARSE_LU_CLIENT_ID, SparseLuPath, SparseLuStageClient};
 use rodas5p_integrators::{
     AdaptiveStepConfig, OdeProblem, OutputSchedule, StageLinearSystem,
     integrate_rodas5p_fast_client_observed_with_atol, integrate_rodas5p_fast_observed,
@@ -215,4 +218,69 @@ fn a_problem_without_a_jvp_and_another_order_are_refused() {
         Err(CoreError::LinearSolve(_))
     ));
     assert!(SPARSE_LU_CLIENT_ID.contains("sparse-lu"));
+}
+
+#[test]
+fn the_lu_path_changes_the_rounding_and_nothing_else() {
+    for (dim, points) in [(2, 12), (3, 6)] {
+        let grid = GridOperator::new(dim, points, 0.3, 4.0);
+        let problem = ode_problem(&grid).expect("a problem");
+        let y0 = grid.initial_state();
+        let span = (0.0, 0.5);
+        let rtol = 1.0e-6;
+        let config = adaptive(rtol, 1.0e-3 * rtol);
+        let output = OutputSchedule::new(vec![span.0, span.1]).expect("a schedule");
+        let run = |client: SparseLuStageClient| {
+            let (run, partial, _client) = integrate_rodas5p_fast_client_observed_with_atol(
+                &problem,
+                Box::new(client),
+                span,
+                &y0,
+                &config,
+                &output,
+                &vec![config.atol; grid.n],
+            )
+            .expect("client run");
+            assert!(run.observed.success && partial.is_none());
+            run
+        };
+        let reference = run(SparseLuStageClient::new(&pattern(&grid)).expect("a client"));
+        let end = |r: &rodas5p_integrators::Rodas5pFastResult| {
+            r.observed.y.last().expect("end point").clone()
+        };
+        for path in [
+            SparseLuPath::LibraryDefault,
+            SparseLuPath::Simplicial,
+            SparseLuPath::Supernodal,
+        ] {
+            let label = format!("{dim}D m = {points}, {path:?}");
+            let client = SparseLuStageClient::with_path(&pattern(&grid), path).expect("a client");
+            assert_eq!(client.lu_path(), path, "{label}");
+            let other = run(client);
+            assert_eq!(other.accepted_steps, reference.accepted_steps, "{label}");
+            assert_eq!(other.rejected_steps, reference.rejected_steps, "{label}");
+            assert_eq!(other.attempts, reference.attempts, "{label}");
+            assert_eq!(
+                other.observed.counters, reference.observed.counters,
+                "{label}"
+            );
+            let (a, b) = (end(&other), end(&reference));
+            if path == SparseLuPath::LibraryDefault {
+                let bits = |v: &[f64]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+                assert_eq!(bits(&a), bits(&b), "{label}");
+            }
+            let worst = a
+                .iter()
+                .zip(&b)
+                .map(|(p, q)| (p - q).abs() / (config.atol + rtol * q.abs()))
+                .fold(0.0_f64, f64::max);
+            assert!(worst <= 1.0e-6, "{label}: {worst} tolerance units apart");
+        }
+        assert_eq!(
+            SparseLuStageClient::new(&pattern(&grid))
+                .expect("a client")
+                .lu_path(),
+            SparseLuPath::LibraryDefault
+        );
+    }
 }
