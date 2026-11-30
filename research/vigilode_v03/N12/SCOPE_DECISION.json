@@ -1,0 +1,31 @@
+{
+  "node": "V03-N12",
+  "status": "HISTORICAL_FAILURE_RETAINED",
+  "original_test_result": {
+    "C1": "FAIL",
+    "C2": "FAIL",
+    "C7": "FAIL"
+  },
+  "source_correction": false,
+  "new_continuum_capability": false,
+  "semi_discrete_scope": "prior scoped support retained, not expanded",
+  "cause": {
+    "C1": "independent spectral static inverse reproduces historical coarse-grid errors; CG not dominant in failing rows",
+    "C2": "exact zonal fixed-band/sampled norm decomposition reproduces low sampled observed order",
+    "C7": "diffusion numerator underresolved on coarse grid; denominator variation partly masks low order; reaction cancellation verified"
+  },
+  "evidence": [
+    "ORIGINAL_FAILURES.json",
+    "SPATIAL_DIAGNOSTICS.json",
+    "ERROR_SEPARATION.md",
+    "WOLFRAM_EXACT.json"
+  ],
+  "limits": [
+    "Independent static diagnostic, no original Rust retest because relevant operator/test/facade/toolchain identity unchanged. Historical failure rows and 315/3/4 preserved; no new solver qualification.",
+    "Longdouble/float64 and 65-digit harmonic calculations are numerical checks, not outward proof of all arithmetic; historical CG computed residual is diagnostic scale. No proof of unique leading higher-order coefficient for all coarse maxima.",
+    "Fixed continuous band and fixed denominator are separately labelled diagnostics; original grid/mask/norm/threshold unchanged. One extra grid level per family only; no temporal comparisons.",
+    "No demonstrated implementation defect requiring a stencil change; no general boundary/polar/continuum certification. Original C1/C2/C7 FAIL, production HOLD and prior semi-discrete scope retained.",
+    "Initial auxiliary C1 ratio check failed; original script/stdout/stderr preserved. Six levels exceed 1e-5 diagnostic; exact actual ratio retained, original acceptance unchanged. Native independent reviewer absent; direct review and independent numerical/CAS checks. Initial combined connector request timed out; separate results usable.",
+    "N11 frozen candidate none; N13 receives baseline-retained decision; no N13 execution or automatic additional optimization."
+  ]
+}

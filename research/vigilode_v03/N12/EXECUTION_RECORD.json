@@ -1,0 +1,115 @@
+{
+  "node": "V03-N12",
+  "theory_steps": [
+    {
+      "id": "R1",
+      "performed": "Original failures and norm/BC",
+      "evidence": "ORIGINAL_FAILURES.json"
+    },
+    {
+      "id": "R2",
+      "performed": "Authenticated raw log and source reuse",
+      "evidence": "IMPACT_MAP.json"
+    },
+    {
+      "id": "R3",
+      "performed": "Static inverse and truncation separation",
+      "evidence": "ERROR_SEPARATION.md"
+    },
+    {
+      "id": "R4",
+      "performed": "Bounded independent spectral/mask/normalization controls",
+      "evidence": "spatial_diagnostic_runner.py"
+    },
+    {
+      "id": "R5",
+      "performed": "Eigenvalue and zonal residual identities",
+      "evidence": "ERROR_SEPARATION.md"
+    },
+    {
+      "id": "R6",
+      "performed": "Direct review and Wolfram independent calculation",
+      "evidence": "REVIEW.md"
+    },
+    {
+      "id": "R7",
+      "performed": "All original errors and order reproduction",
+      "evidence": "SPATIAL_DIAGNOSTICS.json"
+    },
+    {
+      "id": "R8",
+      "performed": "Original failure retained",
+      "evidence": "SCOPE_DECISION.json"
+    },
+    {
+      "id": "R9",
+      "performed": "Support scope and G0 distinction",
+      "evidence": "G0_STATUS.json"
+    },
+    {
+      "id": "R10",
+      "performed": "Scoped node closure",
+      "evidence": "NODE_CLOSEOUT.json"
+    }
+  ],
+  "coding_steps": [
+    {
+      "id": "C1",
+      "performed": "Source/test identities and raw evidence",
+      "evidence": "ORIGINAL_FAILURES.json"
+    },
+    {
+      "id": "C2",
+      "performed": "Dependency impact",
+      "evidence": "IMPACT_MAP.json"
+    },
+    {
+      "id": "C3",
+      "performed": "Independent numerical implementation",
+      "evidence": "spatial_diagnostic_runner.py"
+    },
+    {
+      "id": "C4",
+      "performed": "Bounded run",
+      "evidence": "attempt02/EXECUTION.json"
+    },
+    {
+      "id": "C5",
+      "performed": "Independent diagnostic instead of unjustified correction",
+      "evidence": "spatial_diagnostic_runner.py"
+    },
+    {
+      "id": "C6",
+      "performed": "Reuse unchanged original tests",
+      "evidence": "ORIGINAL_RETEST_RESULTS.json"
+    },
+    {
+      "id": "C7",
+      "performed": "Actual errors and orders",
+      "evidence": "SPATIAL_DIAGNOSTICS.json"
+    },
+    {
+      "id": "C8",
+      "performed": "Precision/residual diagnostic; no production regression needed",
+      "evidence": "SPATIAL_DIAGNOSTICS.json"
+    },
+    {
+      "id": "C9",
+      "performed": "Direct review; native reviewer unavailable",
+      "evidence": "REVIEW.md"
+    },
+    {
+      "id": "C10",
+      "performed": "Closeout",
+      "evidence": "NODE_CLOSEOUT.json"
+    }
+  ],
+  "limits": [
+    "Independent static diagnostic, no original Rust retest because relevant operator/test/facade/toolchain identity unchanged. Historical failure rows and 315/3/4 preserved; no new solver qualification.",
+    "Longdouble/float64 and 65-digit harmonic calculations are numerical checks, not outward proof of all arithmetic; historical CG computed residual is diagnostic scale. No proof of unique leading higher-order coefficient for all coarse maxima.",
+    "Fixed continuous band and fixed denominator are separately labelled diagnostics; original grid/mask/norm/threshold unchanged. One extra grid level per family only; no temporal comparisons.",
+    "No demonstrated implementation defect requiring a stencil change; no general boundary/polar/continuum certification. Original C1/C2/C7 FAIL, production HOLD and prior semi-discrete scope retained.",
+    "Initial auxiliary C1 ratio check failed; original script/stdout/stderr preserved. Six levels exceed 1e-5 diagnostic; exact actual ratio retained, original acceptance unchanged. Native independent reviewer absent; direct review and independent numerical/CAS checks. Initial combined connector request timed out; separate results usable.",
+    "N11 frozen candidate none; N13 receives baseline-retained decision; no N13 execution or automatic additional optimization."
+  ]
+}

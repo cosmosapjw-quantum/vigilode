@@ -1,0 +1,77 @@
+{
+  "node": "V03-N12",
+  "diagnostic_status": "PASS",
+  "scientific_disposition": "qualified_limited",
+  "original_spatial_gate": "FAIL",
+  "diagnostic_checks": 1338,
+  "acceptance": [
+    {
+      "id": "N12-A1",
+      "status": "PASS_SCOPED",
+      "scope": "All three original failure families and 7 failed rows, raw log identity and original threshold 1.9 retained.",
+      "evidence": [
+        "ORIGINAL_FAILURES.json",
+        "IMPACT_MAP.json",
+        "SPATIAL_DIAGNOSTICS.json",
+        "SCOPE_DECISION.json",
+        "G0_STATUS.json"
+      ]
+    },
+    {
+      "id": "N12-A2",
+      "status": "PASS_SCOPED",
+      "scope": "Relevant source identities unchanged across historical, RC2 and current; original execution evidence reused, no unnecessary suite rerun.",
+      "evidence": [
+        "ORIGINAL_FAILURES.json",
+        "IMPACT_MAP.json",
+        "SPATIAL_DIAGNOSTICS.json",
+        "SCOPE_DECISION.json",
+        "G0_STATUS.json"
+      ]
+    },
+    {
+      "id": "N12-A3",
+      "status": "NOT_APPLICABLE_NO_FIX",
+      "scope": "No correction or original PASS claimed; static reference and roundoff diagnostics recorded; original failures remain.",
+      "evidence": [
+        "ORIGINAL_FAILURES.json",
+        "IMPACT_MAP.json",
+        "SPATIAL_DIAGNOSTICS.json",
+        "SCOPE_DECISION.json",
+        "G0_STATUS.json"
+      ]
+    },
+    {
+      "id": "N12-A4",
+      "status": "PASS_SCOPED",
+      "scope": "Retained failures, separated causes and limits, continuum extension excluded.",
+      "evidence": [
+        "ORIGINAL_FAILURES.json",
+        "IMPACT_MAP.json",
+        "SPATIAL_DIAGNOSTICS.json",
+        "SCOPE_DECISION.json",
+        "G0_STATUS.json"
+      ]
+    },
+    {
+      "id": "N12-A5",
+      "status": "PASS_SCOPED",
+      "scope": "Original G0 targets preserved independently, NOT_REQUALIFIED and HOLD.",
+      "evidence": [
+        "ORIGINAL_FAILURES.json",
+        "IMPACT_MAP.json",
+        "SPATIAL_DIAGNOSTICS.json",
+        "SCOPE_DECISION.json",
+        "G0_STATUS.json"
+      ]
+    }
+  ],
+  "limits": [
+    "Independent static diagnostic, no original Rust retest because relevant operator/test/facade/toolchain identity unchanged. Historical failure rows and 315/3/4 preserved; no new solver qualification.",
+    "Longdouble/float64 and 65-digit harmonic calculations are numerical checks, not outward proof of all arithmetic; historical CG computed residual is diagnostic scale. No proof of unique leading higher-order coefficient for all coarse maxima.",
+    "Fixed continuous band and fixed denominator are separately labelled diagnostics; original grid/mask/norm/threshold unchanged. One extra grid level per family only; no temporal comparisons.",
+    "No demonstrated implementation defect requiring a stencil change; no general boundary/polar/continuum certification. Original C1/C2/C7 FAIL, production HOLD and prior semi-discrete scope retained.",
+    "Initial auxiliary C1 ratio check failed; original script/stdout/stderr preserved. Six levels exceed 1e-5 diagnostic; exact actual ratio retained, original acceptance unchanged. Native independent reviewer absent; direct review and independent numerical/CAS checks. Initial combined connector request timed out; separate results usable.",
+    "N11 frozen candidate none; N13 receives baseline-retained decision; no N13 execution or automatic additional optimization."
+  ]
+}
