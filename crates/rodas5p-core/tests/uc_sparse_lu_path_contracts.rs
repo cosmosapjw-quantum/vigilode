@@ -127,7 +127,10 @@ fn solve_on(
 
 #[test]
 fn library_default_is_the_existing_constructor_bit_for_bit() {
-    for (dim, m) in [(2, 12), (2, 40), (3, 5), (3, 11)] {
+    // in each dimension one order below and one above the order at which the
+    // library's selection changes path (K2b: between 6400 and 9216 unknowns
+    // in 2D, between 512 and 1000 in 3D)
+    for (dim, m) in [(2, 12), (2, 100), (3, 5), (3, 11)] {
         let (col_ptr, row_idx, values) = stage_matrix(dim, m, 3.0);
         let (old, old_counters) = solve_on(None, &col_ptr, &row_idx, &values);
         let (new, new_counters) = solve_on(
