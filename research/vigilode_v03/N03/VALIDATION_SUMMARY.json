@@ -1,0 +1,127 @@
+{
+  "node": "V03-N03",
+  "schema_version": "1.0.0",
+  "outcome": "qualified_limited",
+  "recorded_at_utc": "2026-11-30T09:43:47.032710+00:00",
+  "base_commit": "231bfbb9d2c2ad00dc3ea7d53c30b568db4aab81",
+  "acceptance": [
+    {
+      "id": "N03-A1",
+      "status": "PASS_SCOPED",
+      "scope": "Declared affine L!=J/noncommuting cases, independent full block solve, actual native b/btilde/dense rows.",
+      "evidence": [
+        "THEORY.md",
+        "ACTUAL_TABLEAU.json",
+        "EXACT_RESULTS.json",
+        "EXACT_RUN.json",
+        "independent_review/RUN.json",
+        "implementation_evidence/attempt03_final/EXECUTION.json"
+      ]
+    },
+    {
+      "id": "N03-A2",
+      "status": "PASS_SCOPED",
+      "scope": "Original rational nonlinear handoff a1=1/360 and exact stage/main/embedded inequalities; binary64 counterpart separately verified in Rust.",
+      "evidence": [
+        "EXACT_RESULTS.json",
+        "WOLFRAM_EXACT.json",
+        "independent_review/RESULT.json",
+        "implementation_evidence/attempt03_final/frg_stage_enclosure.stdout"
+      ]
+    },
+    {
+      "id": "N03-A3",
+      "status": "PASS_SCOPED_AFTER_REPAIR",
+      "scope": "Missing tube, row factors/redifferencing, NaN/overflow, theta domain and current-context failures. Post-adjustment infinity defect actually reproduced then repaired.",
+      "evidence": [
+        "implementation_evidence/attempt02_red/EXECUTION.json",
+        "implementation_evidence/attempt03_final/EXECUTION.json",
+        "REVIEW.md"
+      ]
+    }
+  ],
+  "checks": {
+    "exact": {
+      "assertions": 190,
+      "case_count": 8,
+      "exit_code": 0,
+      "seconds": 0.13505131495185196,
+      "inputs_unchanged": true,
+      "record": "EXACT_RUN.json"
+    },
+    "independent_exact": {
+      "assertions": 27,
+      "exit_code": 0,
+      "seconds": 0.3819082250120118,
+      "record": "independent_review/RUN.json"
+    },
+    "wolfram": {
+      "tool_is_error": false,
+      "record": "WOLFRAM_EXACT.json",
+      "scope": "Exact symbolic values only; no host resource claim."
+    },
+    "authoritative_rust": {
+      "passed": 14,
+      "failed": 0,
+      "ignored": 0,
+      "filtered_out": 0,
+      "exit_code": 0,
+      "inputs_unchanged": true,
+      "build_seconds": 51.25807460397482,
+      "suite_seconds": 0.02061037498060614,
+      "executable_sha256": "a668a8dea86dc5d1a948fb5bbfa1284cac0e1546eb708f242564c6434d7b0658",
+      "record": "implementation_evidence/attempt03_final/EXECUTION.json"
+    },
+    "n02_regression": {
+      "passed": 14,
+      "exit_code": 0,
+      "record": "implementation_evidence/attempt01/EXECUTION.json",
+      "reused": true,
+      "identity_basis": {
+        "execution_record": "../attempt01/EXECUTION.json",
+        "execution_sha256": "db5da23fa93fb8549ce3d477fabf5744f88d8736869e78ee18a9f29c0c6b23f2",
+        "relevant_input_unchanged": {
+          "crates/rodas5p-integrators/src/frg_attempt.rs": true,
+          "crates/rodas5p-integrators/src/lib.rs": true,
+          "crates/rodas5p-integrators/tests/frg_attempt_contract.rs": true,
+          "research/vigilode_v03/N02/EXACT_RESULTS.json": true,
+          "Cargo.lock": true
+        },
+        "baseline_test_exit_code": 0,
+        "basis": "Only the independent N03 finite-result wrappers and its new regression changed after attempt01; no N02/core code change."
+      }
+    },
+    "independent_review": {
+      "R6": "PROVED_AS_WRITTEN_CONDITIONAL",
+      "C9": "ACCEPTED_FINITE_ANALYTIC_SCOPE",
+      "finding": "N03-R1 CLOSED",
+      "record": "REVIEW.md"
+    }
+  },
+  "limits": [
+    "Only declared autonomous affine or scalar quadratic analytic input; no arbitrary native callback equality proof.",
+    "Exact represented binary64 input and Exact assembly uncertainty; uncertain target assembly is rejected.",
+    "Matched frozen weighted-infinity state/equation metrics; other norm transport is unavailable.",
+    "Buffers n<=8,s<=8; runtime dimensions 1,2 and stages 2,3,8. Capacity alone does not supply an inverse-gain leaf.",
+    "Existing current N02 inverse_gain_inf required, or scalar actual-target outward reciprocal excluding zero.",
+    "Output is exact same-row C(k-khat) contamination; separate rounded endpoint/dense assembly defects are not included.",
+    "No LTE, exact-flow/global error, WRMS/adaptive equivalence, convergence order, speedup or G0 requalification.",
+    "Large but valid bounds remain available with their width; practical guard usefulness is not implied.",
+    "Numerical h-axis fixes D,L and varies implied M=D+h*gamma*L; not fixed-IVP step refinement.",
+    "Fixed 14-node topology, original attachment, RC2 release, old spatial failures and historical ledgers are preserved."
+  ],
+  "initial_run": "implementation_evidence/attempt01/EXECUTION.json",
+  "actual_red": {
+    "record": "implementation_evidence/attempt02_red/EXECUTION.json",
+    "exit_code": 101,
+    "observed": "Ok OutputContamination bound=inf",
+    "classification": "implementation arithmetic boundary defect",
+    "disposition": "preserved, local repair, final regression passes"
+  },
+  "work": "WORK_RECEIPT.json",
+  "ports": {
+    "stage_radii": "STAGE_RADII.json",
+    "output_contamination": "OUTPUT_CONTAMINATION.json",
+    "work_receipt": "WORK_RECEIPT.json"
+  }
+}

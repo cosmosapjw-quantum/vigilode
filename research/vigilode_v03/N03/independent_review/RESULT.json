@@ -1,0 +1,255 @@
+{
+  "node": "V03-N03",
+  "status": "passed",
+  "assertions": 27,
+  "arithmetic": "exact rational SymPy",
+  "sympy": "1.14.0",
+  "fixtures": 2,
+  "max_state_dimension": 2,
+  "max_block_dimension": 6,
+  "max_stage_count": 3,
+  "affine": {
+    "D": "Matrix([[9/4, 5/24], [-1/16, 11/8]])",
+    "kappa_equation_to_state_inf": "2056/1193",
+    "exact_stages": "Matrix([[-9964/375795], [-4268/41755], [-57789068/1344970305], [-37108448/448323435], [-765602663698/24068243607975], [-33356104774/320909914773]])",
+    "stage_radii": [
+      "337441/7515900",
+      "19531477519/268994061000",
+      "10532972482156151/132375339843862500"
+    ],
+    "output_rows": "explicit synthetic rows in this script, not native RODAS rows",
+    "outputs": {
+      "main": {
+        "delta": "Matrix([[-14998444659931/231055138636560], [-20284057234733/211800543750180]])",
+        "actual_norm": "14998444659931/462110277273120",
+        "bound": "13730739664079519/198563009765793750"
+      },
+      "embedded_difference": {
+        "delta": "Matrix([[1530830299541/154036759091040], [390738277403/28240072500024]])",
+        "actual_norm": "1530830299541/308073518182080",
+        "bound": "35699590195180301/529501359375450000"
+      },
+      "synthetic_dense_basis_0": {
+        "delta": "Matrix([[-154871/3006360], [-17257/250530]])",
+        "actual_norm": "154871/6012720",
+        "bound": "337441/7515900"
+      },
+      "synthetic_dense_basis_1": {
+        "delta": "Matrix([[37986555127/1925459488638], [339469870682/17650045312515]])",
+        "actual_norm": "37986555127/3850918977276",
+        "bound": "40289313425450077/264750679687725000"
+      },
+      "synthetic_dense_basis_2": {
+        "delta": "Matrix([[-550428157577/27506564123400], [-10948810827671/353000906250300]])",
+        "actual_norm": "10948810827671/1059002718750900",
+        "bound": "343887725378672291/5295013593754500000"
+      }
+    }
+  },
+  "nonlinear": {
+    "exact_stages": [
+      "1/36",
+      "529/20736",
+      "580576997/19349176320"
+    ],
+    "residuals": [
+      "1/180",
+      "-4577/806400",
+      "27829/1411200"
+    ],
+    "triangle_radii": [
+      "1/360",
+      "51413/14515200",
+      "10554700407289/948109639680000"
+    ],
+    "direct_radii": [
+      "1/360",
+      "44441/14515200",
+      "9573389313841/948109639680000"
+    ],
+    "outputs": {
+      "main": {
+        "exact": "367103311/4063327027200",
+        "direct_bound": "23818287259441/5688657838080000",
+        "triangle_bound": "26621197892089/5688657838080000"
+      },
+      "embedded_difference": {
+        "exact": "12801860431/2708884684800",
+        "direct_bound": "18012657230641/3792438558720000",
+        "triangle_bound": "19904768093689/3792438558720000"
+      },
+      "synthetic_dense_basis_0": {
+        "exact": "1/360",
+        "direct_bound": "1/360",
+        "triangle_bound": "1/360"
+      },
+      "synthetic_dense_basis_1": {
+        "exact": "8848230991/677221171200",
+        "direct_bound": "12476204328241/948109639680000",
+        "triangle_bound": "13912915306489/948109639680000"
+      },
+      "synthetic_dense_basis_2": {
+        "exact": "9638700271/1693052928000",
+        "direct_bound": "13582346937841/2370274099200000",
+        "triangle_bound": "14848282959289/2370274099200000"
+      }
+    }
+  },
+  "records": [
+    {
+      "name": "affine_independently_assembled_residual",
+      "status": "passed"
+    },
+    {
+      "name": "affine_full_block_error_identity",
+      "status": "passed"
+    },
+    {
+      "name": "affine_distinct_frozen_operator",
+      "status": "passed",
+      "J_minus_L": "Matrix([[3, 1], [-3/2, 3]])"
+    },
+    {
+      "name": "affine_J_L_noncommute",
+      "status": "passed",
+      "commutator": "Matrix([[2, -1], [-3/2, -2]])"
+    },
+    {
+      "name": "affine_coupling_blocks_noncommute",
+      "status": "passed"
+    },
+    {
+      "name": "affine_D_coupling_noncommute",
+      "status": "passed"
+    },
+    {
+      "name": "affine_stage_0",
+      "status": "passed",
+      "actual": "154871/6012720",
+      "bound": "337441/7515900",
+      "argument_radius": "0"
+    },
+    {
+      "name": "affine_stage_1",
+      "status": "passed",
+      "actual": "96216791/2689940610",
+      "bound": "19531477519/268994061000",
+      "argument_radius": "337441/15031800"
+    },
+    {
+      "name": "affine_stage_2",
+      "status": "passed",
+      "actual": "1513675847797/52950135937545",
+      "bound": "10532972482156151/132375339843862500",
+      "argument_radius": "12784992107/201745545750"
+    },
+    {
+      "name": "affine_output_main",
+      "status": "passed",
+      "actual": "14998444659931/462110277273120",
+      "bound": "13730739664079519/198563009765793750"
+    },
+    {
+      "name": "affine_output_embedded_difference",
+      "status": "passed",
+      "actual": "1530830299541/308073518182080",
+      "bound": "35699590195180301/529501359375450000"
+    },
+    {
+      "name": "affine_output_synthetic_dense_basis_0",
+      "status": "passed",
+      "actual": "154871/6012720",
+      "bound": "337441/7515900"
+    },
+    {
+      "name": "affine_output_synthetic_dense_basis_1",
+      "status": "passed",
+      "actual": "37986555127/3850918977276",
+      "bound": "40289313425450077/264750679687725000"
+    },
+    {
+      "name": "affine_output_synthetic_dense_basis_2",
+      "status": "passed",
+      "actual": "10948810827671/1059002718750900",
+      "bound": "343887725378672291/5295013593754500000"
+    },
+    {
+      "name": "affine_order_mutant_is_discriminated",
+      "status": "passed"
+    },
+    {
+      "name": "nonlinear_stage_0",
+      "status": "passed",
+      "actual": "1/360",
+      "direct_bound": "1/360",
+      "triangle_bound": "1/360"
+    },
+    {
+      "name": "nonlinear_stage_1",
+      "status": "passed",
+      "actual": "2221/725760",
+      "direct_bound": "44441/14515200",
+      "triangle_bound": "51413/14515200"
+    },
+    {
+      "name": "nonlinear_stage_2",
+      "status": "passed",
+      "actual": "967967353/96745881600",
+      "direct_bound": "9573389313841/948109639680000",
+      "triangle_bound": "10554700407289/948109639680000"
+    },
+    {
+      "name": "handoff_first_radius_exact",
+      "status": "passed",
+      "a1": "1/360"
+    },
+    {
+      "name": "extra_h_would_underbound_first_stage",
+      "status": "passed"
+    },
+    {
+      "name": "nonlinear_output_main",
+      "status": "passed",
+      "exact": "367103311/4063327027200",
+      "direct_bound": "23818287259441/5688657838080000",
+      "triangle_bound": "26621197892089/5688657838080000"
+    },
+    {
+      "name": "nonlinear_output_embedded_difference",
+      "status": "passed",
+      "exact": "12801860431/2708884684800",
+      "direct_bound": "18012657230641/3792438558720000",
+      "triangle_bound": "19904768093689/3792438558720000"
+    },
+    {
+      "name": "nonlinear_output_synthetic_dense_basis_0",
+      "status": "passed",
+      "exact": "1/360",
+      "direct_bound": "1/360",
+      "triangle_bound": "1/360"
+    },
+    {
+      "name": "nonlinear_output_synthetic_dense_basis_1",
+      "status": "passed",
+      "exact": "8848230991/677221171200",
+      "direct_bound": "12476204328241/948109639680000",
+      "triangle_bound": "13912915306489/948109639680000"
+    },
+    {
+      "name": "nonlinear_output_synthetic_dense_basis_2",
+      "status": "passed",
+      "exact": "9638700271/1693052928000",
+      "direct_bound": "13582346937841/2370274099200000",
+      "triangle_bound": "14848282959289/2370274099200000"
+    },
+    {
+      "name": "handoff_main_exact_reference",
+      "status": "passed"
+    },
+    {
+      "name": "already_differenced_row_mutant_is_discriminated",
+      "status": "passed"
+    }
+  ],
+  "limits": "Finite exact examples and an order mutant. Native row/runtime evidence is reviewed separately; no generic theorem or solver-performance claim."
+}

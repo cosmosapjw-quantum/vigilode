@@ -1,0 +1,31 @@
+{
+  "node": "V03-N03",
+  "role": "single independent R6/C9 review; no recursive delegation",
+  "base_commit": "231bfbb9d2c2ad00dc3ea7d53c30b568db4aab81",
+  "scope": "One exact SymPy run, independent 2x3 affine block solve and reconstructed scalar polynomial handoff. No runtime-suite reruns.",
+  "resources": {
+    "max_state_dimension": 2,
+    "max_block_dimension": 6,
+    "max_stages": 3,
+    "max_fixtures": 2,
+    "timeout_seconds": 30,
+    "max_cpu_seconds": 30,
+    "memory_mib": 512,
+    "threads": 1,
+    "randomness": "none"
+  },
+  "fixtures": [
+    "affine L != J, noncommuting 6x6 block operator, unequal frozen scales, h=1/4",
+    "nonlinear handoff f(y)=y^2, h=1/2, three stages"
+  ],
+  "allowed_writes": [
+    "research/vigilode_v03/N03/independent_review/**",
+    "research/vigilode_v03/N03/REVIEW.md"
+  ],
+  "expected": "all exact assertions complete; otherwise preserve failure. Finite examples do not prove the general theorem or runtime correctness.",
+  "skill_context_used": [
+    "physmath-research-loop 1.3.0: SKILL.md, POLICY_INTEGRATION.md, THEORY_LOOP.md R6, CODING_LOOP.md C9, SUBAGENT_MODE.md",
+    "mathbox:proof-audit 4.0.0: SKILL.md, obligation-checklists.md general logic and computation-dependent sections"
+  ],
+  "command": "python3 research/vigilode_v03/N03/independent_review/run_bounded.py"
+}

@@ -1,0 +1,51 @@
+{
+  "node": "V03-N03",
+  "scope": "Bounded convention and residual-propagation source check; direct V1 proof retained as derived.",
+  "search_budget": {
+    "Exa": 1,
+    "SciSpace": 1,
+    "Parallel": 1
+  },
+  "sources": [
+    {
+      "title": "Construction of Rosenbrock–Wanner method Rodas5P and numerical benchmarks within the Julia Differential Equations package",
+      "author": "Gerd Steinebach",
+      "year": 2023,
+      "doi": "10.1007/s10543-023-00967-x",
+      "url": "https://link.springer.com/article/10.1007/s10543-023-00967-x",
+      "locations": [
+        "1.2–1.3",
+        "3.1–3.6"
+      ],
+      "use": "K state increments, distinct main/embedded and dense readouts; dense parameter domain.",
+      "limit": "Does not certify the project's nonlinear tube theorem or frozen-L!=J fixture.",
+      "read_status": "Primary full text read by source agent and root."
+    },
+    {
+      "title": "Construction of high-order multirate Rosenbrock methods for stiff ODEs",
+      "author": "Valeriu Savcenco",
+      "year": 2007,
+      "url": "https://ir.cwi.nl/pub/12286/12286D.pdf",
+      "locations": [
+        "2.2–2.8",
+        "5.3–5.13"
+      ],
+      "use": "Linear nonautonomous internal residual propagation; dense convention includes an external theta.",
+      "limit": "Linear special case; normalized residual differs from N02 RHS-minus-LHS; not a nonlinear tube proof.",
+      "read_status": "Primary full text read by source agent; primary PDF opened by root."
+    }
+  ],
+  "derivation_authority": "Preserved FRG_HANDOFF/work/global_defects.md Proposition S plus N03 direct induction, independent R6 and exact computations.",
+  "not_adopted": [
+    {
+      "source": "Ketcheson–Lóczi–Parsani arXiv:1309.1317",
+      "reason": "Explicit Runge–Kutta internal stability; not substituted for Rosenbrock nonlinear enclosure."
+    },
+    {
+      "source": "Ostermann 1990 Continuous extensions of Rosenbrock-type methods",
+      "reason": "Found by SciSpace, original theorem not read in this bounded check."
+    }
+  ],
+  "nonautonomous_note": "The derivative is f_y(t_i,z), distinct from frozen start operator L. Selected implemented analytic fixtures are autonomous.",
+  "native_dense_note": "Repository uses theta*b+theta*(1-theta)*(d0+theta*(d1+theta*d2)); exact source coefficient mapping governs sign/factors."
+}

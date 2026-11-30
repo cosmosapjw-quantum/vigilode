@@ -1,0 +1,89 @@
+{
+  "node": "V03-N03",
+  "execution_state": "completed",
+  "outcome": "qualified_limited",
+  "base_commit": "231bfbb9d2c2ad00dc3ea7d53c30b568db4aab81",
+  "research_findings_ready": true,
+  "acceptance": [
+    {
+      "id": "N03-A1",
+      "status": "PASS_SCOPED",
+      "scope": "Declared affine L!=J/noncommuting cases, independent full block solve, actual native b/btilde/dense rows.",
+      "evidence": [
+        "THEORY.md",
+        "ACTUAL_TABLEAU.json",
+        "EXACT_RESULTS.json",
+        "EXACT_RUN.json",
+        "independent_review/RUN.json",
+        "implementation_evidence/attempt03_final/EXECUTION.json"
+      ]
+    },
+    {
+      "id": "N03-A2",
+      "status": "PASS_SCOPED",
+      "scope": "Original rational nonlinear handoff a1=1/360 and exact stage/main/embedded inequalities; binary64 counterpart separately verified in Rust.",
+      "evidence": [
+        "EXACT_RESULTS.json",
+        "WOLFRAM_EXACT.json",
+        "independent_review/RESULT.json",
+        "implementation_evidence/attempt03_final/frg_stage_enclosure.stdout"
+      ]
+    },
+    {
+      "id": "N03-A3",
+      "status": "PASS_SCOPED_AFTER_REPAIR",
+      "scope": "Missing tube, row factors/redifferencing, NaN/overflow, theta domain and current-context failures. Post-adjustment infinity defect actually reproduced then repaired.",
+      "evidence": [
+        "implementation_evidence/attempt02_red/EXECUTION.json",
+        "implementation_evidence/attempt03_final/EXECUTION.json",
+        "REVIEW.md"
+      ]
+    }
+  ],
+  "output_ports": {
+    "stage_radii": "STAGE_RADII.json",
+    "output_contamination": "OUTPUT_CONTAMINATION.json",
+    "work_receipt": "WORK_RECEIPT.json"
+  },
+  "evidence": {
+    "exact_assertions": 190,
+    "exact_cases": 8,
+    "independent_exact_assertions": 27,
+    "fresh_n03_rust_tests_passed": 14,
+    "n02_regression_tests_passed": 14,
+    "n02_regression_reused_by_identity": true,
+    "review": "REVIEW.md",
+    "runtime_record": "implementation_evidence/attempt03_final/EXECUTION.json",
+    "material_finding": "N03-R1 CLOSED; red evidence retained"
+  },
+  "implementation": {
+    "new_lower_level_opt_in_API": true,
+    "generic_native_callback_bridge": false,
+    "native_sequential_changed": false,
+    "controller_changed": false,
+    "core_arithmetic_changed": false,
+    "existing_file_diff": "five readonly AttemptContext getters and module export"
+  },
+  "limits": [
+    "Only declared autonomous affine or scalar quadratic analytic input; no arbitrary native callback equality proof.",
+    "Exact represented binary64 input and Exact assembly uncertainty; uncertain target assembly is rejected.",
+    "Matched frozen weighted-infinity state/equation metrics; other norm transport is unavailable.",
+    "Buffers n<=8,s<=8; runtime dimensions 1,2 and stages 2,3,8. Capacity alone does not supply an inverse-gain leaf.",
+    "Existing current N02 inverse_gain_inf required, or scalar actual-target outward reciprocal excluding zero.",
+    "Output is exact same-row C(k-khat) contamination; separate rounded endpoint/dense assembly defects are not included.",
+    "No LTE, exact-flow/global error, WRMS/adaptive equivalence, convergence order, speedup or G0 requalification.",
+    "Large but valid bounds remain available with their width; practical guard usefulness is not implied.",
+    "Numerical h-axis fixes D,L and varies implied M=D+h*gamma*L; not fixed-IVP step refinement.",
+    "Fixed 14-node topology, original attachment, RC2 release, old spatial failures and historical ledgers are preserved."
+  ],
+  "next_node": "V03-N04",
+  "next_node_executed": false,
+  "next_contract": "../../../docs/ssot/vigilode-v0.3-frg-20261130/nodes/V03-N04.md",
+  "next_admission": "Dependency ready only; actual WRMS scale, rounded output arithmetic, selected predicates/history and rejected work need their N04 contracts.",
+  "publication": {
+    "status": "PENDING_PAYLOAD_COMMIT_AND_READBACK",
+    "record": "PUBLICATION_RECEIPT.json"
+  },
+  "rollback": "Revert only N03 research commits and restore previous N02 SSOT routing, preserving negative evidence and backup; no release or legacy-ledger migration.",
+  "closed_at_utc": "2026-11-30T09:43:47.032710+00:00"
+}

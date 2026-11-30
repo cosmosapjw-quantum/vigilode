@@ -1,0 +1,56 @@
+{
+  "node": "V03-N03",
+  "assertion_tested": "Export actual loaded binary64 coefficients; data extraction only, not an enclosure test.",
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-v03-n03-20261130",
+  "base_commit": "231bfbb9d2c2ad00dc3ea7d53c30b568db4aab81",
+  "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+  "build_argv": [
+    "rustc",
+    "--edition=2024",
+    "research/vigilode_v03/N03/export_tableau.rs",
+    "-L",
+    "dependency=/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps",
+    "--extern",
+    "rodas5p_core=/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/librodas5p_core-7422373ec703b30a.rlib",
+    "-o",
+    "/tmp/vigilode-n03-export-tableau"
+  ],
+  "build_exit_code": 0,
+  "build_seconds": 0.5420655430061743,
+  "build_timeout_seconds": 60,
+  "run_argv": [
+    "/tmp/vigilode-n03-export-tableau"
+  ],
+  "run_exit_code": 0,
+  "run_seconds": 0.07755678496323526,
+  "run_limits": {
+    "address_space_mib": 512,
+    "cpu_seconds": 30,
+    "timeout_seconds": 30,
+    "threads": 1
+  },
+  "input_sha256_before": {
+    "research/vigilode_v03/N03/export_tableau.rs": "5281a52b5077f2dc9498c866a96b9d0dc1d39838be237a4da278cee2d23ecf4c",
+    "crates/rodas5p-core/src/coefficients.rs": "fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73",
+    "fixtures/rodas5p_coefficients_snapshot.json": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6",
+    "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/librodas5p_core-7422373ec703b30a.rlib": "a99590312b04a4de66ec7c151d6150b719cfd6777d682948e77e4f69c2f2a11b",
+    "Cargo.lock": "9aae832df381d97b2f6775f97037c346ab1acc6dd0245e34eb43a6fdab4985df",
+    "rust-toolchain.toml": "f53198ae4fdecfd87da36fe431c771b54c51e975d01c0e99f653bc14d5d48211"
+  },
+  "input_sha256_after": {
+    "research/vigilode_v03/N03/export_tableau.rs": "5281a52b5077f2dc9498c866a96b9d0dc1d39838be237a4da278cee2d23ecf4c",
+    "crates/rodas5p-core/src/coefficients.rs": "fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73",
+    "fixtures/rodas5p_coefficients_snapshot.json": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6",
+    "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/librodas5p_core-7422373ec703b30a.rlib": "a99590312b04a4de66ec7c151d6150b719cfd6777d682948e77e4f69c2f2a11b",
+    "Cargo.lock": "9aae832df381d97b2f6775f97037c346ab1acc6dd0245e34eb43a6fdab4985df",
+    "rust-toolchain.toml": "f53198ae4fdecfd87da36fe431c771b54c51e975d01c0e99f653bc14d5d48211"
+  },
+  "inputs_unchanged": true,
+  "executable_sha256": "00aa97ffb40e56cb097dbc76a02701cfa9d7df36ce9f03727903e7c611ac5e2c",
+  "output_sha256": "5471cbe41ed681b79cb254e7a6480dc580878348d0425ba40c8c8b5deff36a7c",
+  "output": "ACTUAL_TABLEAU.json",
+  "started_at_utc": "2026-11-30T09:15:25.938438+00:00",
+  "finished_at_utc": "2026-11-30T09:15:26.568329+00:00",
+  "status": "EXPORTED",
+  "reuse": "Unchanged core rlib identified from N02 authoritative Cargo build output; actual source snapshot and library bytes pinned here."
+}

@@ -1,0 +1,337 @@
+{
+  "node": "V03-N03",
+  "status": "implementation_verified_qualified_limited",
+  "final_execution": "attempt03_final/EXECUTION.json",
+  "final_execution_sha256": "a3e1d68cbf83e72702234e6ae6ec507c1b50dcbd4abfefcb1917ff6515549c36",
+  "final_code_inputs": {
+    "crates/rodas5p-integrators/src/frg_stage_enclosure.rs": "4384b59bbc6d84ca1d96fdc9dfc6562490334f17e329648e7efa364db77573d3",
+    "crates/rodas5p-integrators/tests/frg_stage_enclosure.rs": "e28b97bc6a4684583e8d26e3a810b20a9d889d9b20f3c9d45b4ed4bd6157a554",
+    "crates/rodas5p-integrators/src/frg_attempt.rs": "157cc6633ab22a9bd6ec9767b41d812fae62e924b4895ee028606fe12e3bd1ba",
+    "crates/rodas5p-integrators/src/lib.rs": "f8f1e5a88a77943340a029bf02d77359ed489c57499acbb9e7cb9e13f17d1e58",
+    "research/vigilode_v03/N03/EXACT_RESULTS.json": "3688e01ea9918d67c651d71c41fa4ab720a35ee8f3085626c99814ad4d4d8333",
+    "research/vigilode_v03/N03/ACTUAL_TABLEAU.json": "5471cbe41ed681b79cb254e7a6480dc580878348d0425ba40c8c8b5deff36a7c",
+    "research/vigilode_v03/N02/EXACT_RESULTS.json": "2713f6adbfa538cc46c4ec5c3ce85e6eb10ceb748f3dcf0e8844e2e691270c44",
+    "crates/rodas5p-integrators/tests/frg_attempt_contract.rs": "494e7d9bdb59c3675df314c59bd176c2b03a4881d4d8a34b5f36327c4b6ac5bb",
+    "Cargo.lock": "9aae832df381d97b2f6775f97037c346ab1acc6dd0245e34eb43a6fdab4985df",
+    "research/vigilode_v03/N03/implementation_evidence/run_review_repair.py": "c5f1dfcc8424010c7d7adab7b003ff9109e326ca280301953d439f81f7ce385c",
+    "research/vigilode_v03/N03/implementation_evidence/RUN_CONTRACT.json": "2a30521048cde95ec748d240d66ed3a1895718e29e5caa9826b80b49a65ef730",
+    "crates/rodas5p-core/src/directed.rs": "668d88f03ebfccdfde54867a5ab544691d796edb8f9f267d7cc5ad3a0fa1a4ef",
+    "crates/rodas5p-core/src/residual_gain.rs": "1b4174e868126df1500bf637b368fe80e76bed93fe1f6d9749d6d371827538b7"
+  },
+  "stage_capacity": 8,
+  "dimension_capacity": 8,
+  "tested_dimensions": [
+    1,
+    2
+  ],
+  "tested_stage_counts": [
+    2,
+    3,
+    8
+  ],
+  "science_oracle_cases": 8,
+  "native_science_cases": 7,
+  "registered_native_tests": 14,
+  "final_test_result": {
+    "passed": 14,
+    "failed": 0,
+    "ignored": 0,
+    "filtered_out": 0
+  },
+  "initial_n02_regression_result": {
+    "passed": 14,
+    "failed": 0,
+    "reused_by_relevant_input_identity": true
+  },
+  "runtime_seconds": 0.02061037498060614,
+  "build_seconds": 51.25807460397482,
+  "allocation_test": {
+    "status": "actually_executed_PASS",
+    "stage_enclosure_allocations": 0,
+    "three_readout_allocations": 0,
+    "scope": "represented dense 2x2 affine, 8 stages, after setup"
+  },
+  "gain_route_scope": [
+    "Existing verified N02 inverse_gain_inf; represented dense 2x2 exercised",
+    "New scalar actual-target reciprocal after current witness verification, matched norm and nonzero D interval",
+    "Other routes without inverse_gain_inf fail MissingInverseGain"
+  ],
+  "work_counter_scope": "Actual logical operation counters; nonnegative_bound_operations counts selected checked scalar add/multiply, not total arithmetic; witness_verification_flops is provider-defined",
+  "affine_cases": [
+    {
+      "eta0": 0.2548828125,
+      "gain": 0.7157894736842106,
+      "h": 0.5,
+      "id": "affine_h_half",
+      "main_bound_direct": 20.352458789299348,
+      "main_bound_triangle": 96.06473834224036,
+      "main_error": 0.13933282215412485,
+      "stage_radii_direct": [
+        0.18244243421052636,
+        0.34755511944408235,
+        0.2840858207545101,
+        2.5241616228780637,
+        3.3401063805014837,
+        4.279000685429748,
+        15.108756556379253,
+        31.732219782514022
+      ],
+      "stage_radii_triangle": [
+        0.18244243421052636,
+        0.5966481701498287,
+        0.638133598200166,
+        10.683817032721455,
+        7.436116892750717,
+        21.954407372709557,
+        74.32137068843969,
+        182.14349518313364
+      ],
+      "work": {
+        "beta_blocks": 28,
+        "derivative_interval_evaluations": 8,
+        "l_applications": 7,
+        "nonnegative_bound_operations": 248,
+        "rhs_interval_evaluations": 8,
+        "scalar_inverse_setups": 0,
+        "target_witness_calls": 8,
+        "witness_verification_flops": 128
+      }
+    },
+    {
+      "eta0": 0.1298828125,
+      "gain": 0.7157894736842106,
+      "h": 0.25,
+      "id": "affine_h_quarter",
+      "main_bound_direct": 3.6787783044759057,
+      "main_bound_triangle": 10.798543955348475,
+      "main_error": 0.07924998140209565,
+      "stage_radii_direct": [
+        0.09296875000000002,
+        0.13655243331440692,
+        0.12089093118048969,
+        0.6297426986233993,
+        0.7376390140140918,
+        0.9346056662959661,
+        2.1161626802745745,
+        3.6002111625190243
+      ],
+      "stage_radii_triangle": [
+        0.09296875000000002,
+        0.20001867037161813,
+        0.19340503449315208,
+        1.8463041554111868,
+        1.0990681215729017,
+        3.3541410968686485,
+        6.818996123162356,
+        12.31361785290935
+      ],
+      "work": {
+        "beta_blocks": 28,
+        "derivative_interval_evaluations": 8,
+        "l_applications": 7,
+        "nonnegative_bound_operations": 248,
+        "rhs_interval_evaluations": 8,
+        "scalar_inverse_setups": 0,
+        "target_witness_calls": 8,
+        "witness_verification_flops": 128
+      }
+    },
+    {
+      "eta0": 0.0673828125,
+      "gain": 0.7157894736842106,
+      "h": 0.125,
+      "id": "affine_h_eighth",
+      "main_bound_direct": 1.1167609740014952,
+      "main_bound_triangle": 2.2278322052177746,
+      "main_error": 0.041095882906202925,
+      "stage_radii_direct": [
+        0.04823190789473685,
+        0.06527616990092881,
+        0.07036631404693677,
+        0.21621565980239207,
+        0.23905875988158667,
+        0.3075755736379436,
+        0.49714793634331733,
+        0.6974142825807901
+      ],
+      "stage_radii_triangle": [
+        0.04823190789473685,
+        0.08173921635561895,
+        0.08722307164043469,
+        0.4632241575246583,
+        0.27916530375253673,
+        0.7771857302764489,
+        1.0693990190680613,
+        1.4838353302456009
+      ],
+      "work": {
+        "beta_blocks": 28,
+        "derivative_interval_evaluations": 8,
+        "l_applications": 7,
+        "nonnegative_bound_operations": 248,
+        "rhs_interval_evaluations": 8,
+        "scalar_inverse_setups": 0,
+        "target_witness_calls": 8,
+        "witness_verification_flops": 128
+      }
+    },
+    {
+      "eta0": 0.12890625,
+      "gain": 1.0,
+      "h": 0.25,
+      "id": "conditioning_q_one",
+      "main_bound_direct": 7.945100285258175,
+      "main_bound_triangle": 29.01394184787425,
+      "main_error": 0.1105135293481303,
+      "stage_radii_direct": [
+        0.12890625,
+        0.21166817536818813,
+        0.18006304185196845,
+        1.1997077776373395,
+        1.4758344409575332,
+        1.871819515406769,
+        5.194737193542482,
+        9.77532203982418
+      ],
+      "stage_radii_triangle": [
+        0.12890625,
+        0.334608519643001,
+        0.33413953852346673,
+        4.179823170119256,
+        2.6175907497123827,
+        7.985851975651982,
+        20.530658639881935,
+        42.72500662798541
+      ],
+      "work": {
+        "beta_blocks": 28,
+        "derivative_interval_evaluations": 8,
+        "l_applications": 7,
+        "nonnegative_bound_operations": 248,
+        "rhs_interval_evaluations": 8,
+        "scalar_inverse_setups": 0,
+        "target_witness_calls": 8,
+        "witness_verification_flops": 128
+      }
+    },
+    {
+      "eta0": 0.12890625,
+      "gain": 16.0,
+      "h": 0.25,
+      "id": "conditioning_q_sixteenth",
+      "main_bound_direct": 456521.7831593165,
+      "main_bound_triangle": 20734221.736147653,
+      "main_error": 4.99534420802058,
+      "stage_radii_direct": [
+        2.0625,
+        23.05714588986106,
+        37.18975301155294,
+        1840.7146133152148,
+        8277.38387856774,
+        12018.952009023636,
+        280508.6591504981,
+        1773455.7477115565
+      ],
+      "stage_radii_triangle": [
+        2.0625,
+        54.52987402421316,
+        263.0208568637263,
+        30576.101186587566,
+        116706.78958106048,
+        257505.43129463328,
+        7027930.824000974,
+        88930990.82552129
+      ],
+      "work": {
+        "beta_blocks": 28,
+        "derivative_interval_evaluations": 8,
+        "l_applications": 7,
+        "nonnegative_bound_operations": 248,
+        "rhs_interval_evaluations": 8,
+        "scalar_inverse_setups": 0,
+        "target_witness_calls": 8,
+        "witness_verification_flops": 128
+      }
+    },
+    {
+      "eta0": 0.1297607421875,
+      "gain": 0.7157894736842106,
+      "h": 0.25,
+      "id": "candidate_perturbation",
+      "main_bound_direct": 3.695905911925505,
+      "main_bound_triangle": 10.822667797607558,
+      "main_error": 0.07924998140209565,
+      "stage_radii_direct": [
+        0.09288137335526318,
+        0.13609195977999644,
+        0.12190718609762731,
+        0.6324898783390407,
+        0.7410730011998629,
+        0.9385079331380047,
+        2.126180483153332,
+        3.617688425058306
+      ],
+      "stage_radii_triangle": [
+        0.09288137335526318,
+        0.19949854811816894,
+        0.1943073306477263,
+        1.8505353705079357,
+        1.1025068494714183,
+        3.360146714071876,
+        6.833595786125576,
+        12.341720728943974
+      ],
+      "work": {
+        "beta_blocks": 28,
+        "derivative_interval_evaluations": 8,
+        "l_applications": 7,
+        "nonnegative_bound_operations": 248,
+        "rhs_interval_evaluations": 8,
+        "scalar_inverse_setups": 0,
+        "target_witness_calls": 8,
+        "witness_verification_flops": 128
+      }
+    }
+  ],
+  "polynomial_binary64": {
+    "embedded_bound_direct": 0.004749624008864778,
+    "main_bound_direct": 0.004186978358937488,
+    "stage_radii_direct": [
+      0.002777777777777775,
+      0.0030616870590829074,
+      0.01009734413951552
+    ],
+    "stage_radii_triangle": [
+      0.002777777777777775,
+      0.003542011133156981,
+      0.011132362720045096
+    ],
+    "work": {
+      "beta_blocks": 3,
+      "derivative_interval_evaluations": 3,
+      "l_applications": 2,
+      "nonnegative_bound_operations": 21,
+      "rhs_interval_evaluations": 3,
+      "scalar_inverse_setups": 3,
+      "target_witness_calls": 3,
+      "witness_verification_flops": 12
+    }
+  },
+  "repair": {
+    "finding": "N03-R1",
+    "actual_red_record": "attempt02_red/EXECUTION.json",
+    "final_green_record": "attempt03_final/EXECUTION.json",
+    "core_modified": false
+  },
+  "nonclaims": [
+    "arbitrary callback certification",
+    "all dimensions certified",
+    "rounded endpoint/dense assembly bound",
+    "endpoint-dependent WRMS",
+    "global error",
+    "speedup",
+    "G0 requalification"
+  ],
+  "next_pointer": "V03-N04",
+  "stop_at": "V03-N03"
+}

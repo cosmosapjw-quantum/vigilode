@@ -1,0 +1,101 @@
+{
+  "node": "V03-N03",
+  "schema_version": "1.0.0",
+  "base_commit": "231bfbb9d2c2ad00dc3ea7d53c30b568db4aab81",
+  "availability": "available",
+  "evidence_status": "derived and implementation-verified within the declared analytic scope",
+  "consumer_admission": "Read the domain/target/norm/arithmetic restrictions; availability is not generic solver certification.",
+  "implementation": "crates/rodas5p-integrators/src/frg_stage_enclosure.rs",
+  "validation": "VALIDATION_SUMMARY.json",
+  "port": "output_contamination",
+  "quantity": "Norm of exact same-row C(k-khat); same start, target and represented tableau.",
+  "rows": {
+    "main": "actual tableau.b",
+    "embedded": "actual tableau.btilde, already the difference row",
+    "dense": "theta*b+theta*(1-theta)*(dense_d[0]+theta*(dense_d[1]+theta*dense_d[2]))"
+  },
+  "formula": "B_C=sum_i sup_{theta in declared domain}|C_i(theta)|*a_i; outward arithmetic; no extra h",
+  "dense_domain": "Explicit finite closed Theta subset [0,1]; covers(requested) rejects requests outside retained domain.",
+  "api": [
+    "StageEnclosure::main",
+    "StageEnclosure::embedded",
+    "StageEnclosure::dense",
+    "OutputContamination::covers"
+  ],
+  "retained_binding": [
+    "analytic problem",
+    "candidates",
+    "attempt context",
+    "output kind",
+    "coefficient intervals",
+    "dense theta domain"
+  ],
+  "actual_affine_main_results": [
+    {
+      "id": "affine_h_half",
+      "main_error_oracle": 0.13933282215412485,
+      "bound_direct": 20.352458789299348,
+      "bound_triangle": 96.06473834224036
+    },
+    {
+      "id": "affine_h_quarter",
+      "main_error_oracle": 0.07924998140209565,
+      "bound_direct": 3.6787783044759057,
+      "bound_triangle": 10.798543955348475
+    },
+    {
+      "id": "affine_h_eighth",
+      "main_error_oracle": 0.041095882906202925,
+      "bound_direct": 1.1167609740014952,
+      "bound_triangle": 2.2278322052177746
+    },
+    {
+      "id": "conditioning_q_one",
+      "main_error_oracle": 0.1105135293481303,
+      "bound_direct": 7.945100285258175,
+      "bound_triangle": 29.01394184787425
+    },
+    {
+      "id": "conditioning_q_sixteenth",
+      "main_error_oracle": 4.99534420802058,
+      "bound_direct": 456521.7831593165,
+      "bound_triangle": 20734221.736147653
+    },
+    {
+      "id": "candidate_perturbation",
+      "main_error_oracle": 0.07924998140209565,
+      "bound_direct": 3.695905911925505,
+      "bound_triangle": 10.822667797607558
+    }
+  ],
+  "actual_polynomial_binary64": {
+    "embedded_bound_direct": 0.004749624008864778,
+    "main_bound_direct": 0.004186978358937488
+  },
+  "all_exact_readout_results": "EXACT_RESULTS.json: actual native b,btilde,dense polynomial point checks; original scalar fixture uses its declared synthetic rows.",
+  "whole_dense_domain_basis": "Interval polynomial enclosure plus derived readout inequality; point tests alone are not the uniform proof.",
+  "n04_admission": [
+    "Translate compatible frozen norm to actual WRMS scale.",
+    "Include and uniquely own any direct rounded output assembly discrepancy needed for the actual endpoint.",
+    "Preserve main/embedded distinction; no main-LTE inference.",
+    "Threshold overlap remains unresolved; N04 not executed."
+  ],
+  "limits": [
+    "Only declared autonomous affine or scalar quadratic analytic input; no arbitrary native callback equality proof.",
+    "Exact represented binary64 input and Exact assembly uncertainty; uncertain target assembly is rejected.",
+    "Matched frozen weighted-infinity state/equation metrics; other norm transport is unavailable.",
+    "Buffers n<=8,s<=8; runtime dimensions 1,2 and stages 2,3,8. Capacity alone does not supply an inverse-gain leaf.",
+    "Existing current N02 inverse_gain_inf required, or scalar actual-target outward reciprocal excluding zero.",
+    "Output is exact same-row C(k-khat) contamination; separate rounded endpoint/dense assembly defects are not included.",
+    "No LTE, exact-flow/global error, WRMS/adaptive equivalence, convergence order, speedup or G0 requalification.",
+    "Large but valid bounds remain available with their width; practical guard usefulness is not implied.",
+    "Numerical h-axis fixes D,L and varies implied M=D+h*gamma*L; not fixed-IVP step refinement.",
+    "Fixed 14-node topology, original attachment, RC2 release, old spatial failures and historical ledgers are preserved."
+  ],
+  "evidence": [
+    "THEORY.md",
+    "EXACT_RESULTS.json",
+    "implementation_evidence/attempt03_final/frg_stage_enclosure.stdout",
+    "REVIEW.md"
+  ]
+}

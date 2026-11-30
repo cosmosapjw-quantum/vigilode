@@ -1,0 +1,100 @@
+{
+  "node": "V03-N03",
+  "schema_version": "1.0.0",
+  "base_commit": "231bfbb9d2c2ad00dc3ea7d53c30b568db4aab81",
+  "availability": "available",
+  "evidence_status": "derived and implementation-verified within the declared analytic scope",
+  "consumer_admission": "Read the domain/target/norm/arithmetic restrictions; availability is not generic solver certification.",
+  "implementation": "crates/rodas5p-integrators/src/frg_stage_enclosure.rs",
+  "validation": "VALIDATION_SUMMARY.json",
+  "port": "work_receipt",
+  "counter_type": "Actual logical calls and selected scalar operations; not total CPU FLOPs.",
+  "per_8stage_affine_direct_pass": {
+    "beta_blocks": 28,
+    "derivative_interval_evaluations": 8,
+    "l_applications": 7,
+    "nonnegative_bound_operations": 248,
+    "rhs_interval_evaluations": 8,
+    "scalar_inverse_setups": 0,
+    "target_witness_calls": 8,
+    "witness_verification_flops": 128
+  },
+  "per_3stage_polynomial_direct_pass": {
+    "beta_blocks": 3,
+    "derivative_interval_evaluations": 3,
+    "l_applications": 2,
+    "nonnegative_bound_operations": 21,
+    "rhs_interval_evaluations": 3,
+    "scalar_inverse_setups": 3,
+    "target_witness_calls": 3,
+    "witness_verification_flops": 12
+  },
+  "per_readout_source_counts": {
+    "main": {
+      "nonnegative_bound_operations": 16,
+      "dense_coefficient_interval_operations": 0
+    },
+    "embedded": {
+      "nonnegative_bound_operations": 16,
+      "dense_coefficient_interval_operations": 0
+    },
+    "dense": {
+      "nonnegative_bound_operations": 16,
+      "dense_coefficient_interval_operations": 72
+    }
+  },
+  "counter_limitations": [
+    "nonnegative_bound_operations counts selected upward scalar add/mul wrappers; not all interval ops, divisions, CPU instructions or wall time.",
+    "witness_verification_flops is the existing provider-defined counter.",
+    "Readout operation fields are for successful returns; an early output error does not expose a partial readout work receipt.",
+    "Construction/fixture setup and allocation measurement setup are outside the measured hot path."
+  ],
+  "failure_work": {
+    "case": "quadratic missing tube",
+    "stage_index_zero_based": 0,
+    "actual": {
+      "derivative_interval_evaluations": 1,
+      "rhs_interval_evaluations": 0,
+      "target_witness_calls": 0,
+      "l_applications": 2
+    },
+    "basis": "missing_tube_reports_first_stage_and_actual_partial_work"
+  },
+  "allocations": {
+    "status": "actually_executed_PASS",
+    "stage_enclosure_allocations": 0,
+    "three_readout_allocations": 0,
+    "scope": "represented dense 2x2 affine, 8 stages, after setup"
+  },
+  "runtime": {
+    "final_n03_suite_seconds": 0.02061037498060614,
+    "final_build_seconds": 51.25807460397482,
+    "limits": {
+      "threads": 1,
+      "address_space_mib": 512,
+      "cpu_seconds": 300,
+      "suite_timeout_seconds": 30,
+      "max_dimension": 8,
+      "tested_dimensions": [
+        1,
+        2
+      ],
+      "max_stage_count": 16,
+      "implemented_stage_capacity": 8,
+      "registered_n03_test_functions": 14,
+      "exact_oracle_cases": 8,
+      "dense_parameter_intervals": 4
+    },
+    "build_limits": {
+      "jobs": 2,
+      "timeout_seconds": 600,
+      "excluded_from_numerical_pilot": true
+    },
+    "meaning": "Resource-limited test suite, not an integration speedup benchmark."
+  },
+  "evidence": [
+    "implementation_evidence/attempt03_final/frg_stage_enclosure.stdout",
+    "implementation_evidence/attempt03_final/EXECUTION.json",
+    "implementation_evidence/IMPLEMENTATION_NOTES.md"
+  ]
+}

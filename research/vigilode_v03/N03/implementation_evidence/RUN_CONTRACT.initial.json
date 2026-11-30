@@ -1,0 +1,54 @@
+{
+  "node": "V03-N03",
+  "base_commit": "231bfbb9d2c2ad00dc3ea7d53c30b568db4aab81",
+  "scope": "Finite analytic stage enclosure; same-row exact output contamination; N03 only",
+  "source_files": [
+    "src/frg_stage_enclosure.rs",
+    "tests/frg_stage_enclosure.rs",
+    "src/frg_attempt.rs readonly getters",
+    "src/lib.rs module export"
+  ],
+  "numeric_cases": [
+    "affine_h_half",
+    "affine_h_quarter",
+    "affine_h_eighth",
+    "conditioning_q_one",
+    "conditioning_q_sixteenth",
+    "candidate_perturbation",
+    "nonlinear_original_q (exact reference only)",
+    "nonlinear_binary64"
+  ],
+  "test_families": 13,
+  "runtime": {
+    "threads": 1,
+    "address_space_mib": 512,
+    "cpu_seconds": 300,
+    "suite_timeout_seconds": 30,
+    "max_dimension": 8,
+    "max_stage_count": 16,
+    "implemented_stage_capacity": 8,
+    "max_fixtures": 16,
+    "max_dense_parameter_intervals": 4
+  },
+  "build": {
+    "jobs": 2,
+    "timeout_seconds": 600,
+    "separate_from_numerical_pilot": true
+  },
+  "source_ownership": "Only N03 module/test, lib export and approved five readonly N02 getters; old records and baseline protected",
+  "status_semantics": "Only sealed represented analytic classes can issue stage enclosure. Point callback/uncertain target/norm/domain/provider failures are specific. N02 original GainEvidence retained. Scalar reciprocal is a new explicitly named analytic leaf.",
+  "validation": "Independent Fraction full-block and polynomial oracle; upward converted expected error/bounds; no parsing large result fractions through f64",
+  "nonclaims": [
+    "arbitrary callback certification",
+    "global error or main local truncation error",
+    "rounded endpoint/dense assembly certification",
+    "general two-space gain transport",
+    "speedup",
+    "G0 requalification"
+  ],
+  "red_signal": "Negative original formula/readout fixtures and independent exact mutant evidence discriminate omitted coupling, extra h and wrong btilde. No separate preimplementation Rust red suite is claimed.",
+  "skill_context_used": [
+    "physmath-research-loop 1.3.0 SKILL, CODING_LOOP, inherited POLICY_INTEGRATION",
+    "keystone implementation SKILL; shared red.md locator unavailable, no instruction or scientific threshold modified"
+  ]
+}

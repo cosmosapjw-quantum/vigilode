@@ -1,0 +1,254 @@
+{
+  "node": "V03-N03",
+  "schema_version": "1.0.0",
+  "base_commit": "231bfbb9d2c2ad00dc3ea7d53c30b568db4aab81",
+  "availability": "available",
+  "evidence_status": "derived and implementation-verified within the declared analytic scope",
+  "consumer_admission": "Read the domain/target/norm/arithmetic restrictions; availability is not generic solver certification.",
+  "implementation": "crates/rodas5p-integrators/src/frg_stage_enclosure.rs",
+  "validation": "VALIDATION_SUMMARY.json",
+  "port": "stage_radii",
+  "formula": {
+    "R_i": "sum_{j<i} abs(alpha_ij)*a_j",
+    "Q_i": "exact represented Yhat_i interval inflated by state scales*R_i",
+    "beta_ij": "upper bound of sup_{z in Q_i} ||h*(alpha_ij*f_y(t_i,z)+Gamma_ij*L)||_{X->E}",
+    "a_i": "outward kappa_i*(eta_i+sum_{j<i} beta_ij*a_j)"
+  },
+  "sequence": "Prior stage radii -> current argument/tube -> whole-tube derivative -> current residual/gain -> current radius.",
+  "residual": "Current N02 original residual interval plus analytic RHS interval minus the recorded point RHS; RHS minus LHS.",
+  "api": {
+    "constructors": [
+      "AnalyticProblem::affine",
+      "AnalyticProblem::quadratic"
+    ],
+    "entry": "AnalyticProblem::enclose(current,candidates,witness,BetaMode)",
+    "success": "StageEnclosure borrowing the analytic problem, context and candidates; original GainEvidence retained",
+    "failure": "EnclosureFailure{stage: Option<zero-based index>,reason,work}"
+  },
+  "beta_modes": [
+    "DirectBlock",
+    "Triangle"
+  ],
+  "gain_origins": [
+    "ExistingWitness",
+    "ScalarTargetInverse"
+  ],
+  "capacity": {
+    "state": 8,
+    "stages": 8,
+    "tested_states": [
+      1,
+      2
+    ],
+    "tested_stages": [
+      2,
+      3,
+      8
+    ]
+  },
+  "gain_scope": [
+    "Existing verified N02 inverse_gain_inf; represented dense 2x2 exercised",
+    "New scalar actual-target reciprocal after current witness verification, matched norm and nonzero D interval",
+    "Other routes without inverse_gain_inf fail MissingInverseGain"
+  ],
+  "limits": [
+    "Only declared autonomous affine or scalar quadratic analytic input; no arbitrary native callback equality proof.",
+    "Exact represented binary64 input and Exact assembly uncertainty; uncertain target assembly is rejected.",
+    "Matched frozen weighted-infinity state/equation metrics; other norm transport is unavailable.",
+    "Buffers n<=8,s<=8; runtime dimensions 1,2 and stages 2,3,8. Capacity alone does not supply an inverse-gain leaf.",
+    "Existing current N02 inverse_gain_inf required, or scalar actual-target outward reciprocal excluding zero.",
+    "Output is exact same-row C(k-khat) contamination; separate rounded endpoint/dense assembly defects are not included.",
+    "No LTE, exact-flow/global error, WRMS/adaptive equivalence, convergence order, speedup or G0 requalification.",
+    "Large but valid bounds remain available with their width; practical guard usefulness is not implied.",
+    "Numerical h-axis fixes D,L and varies implied M=D+h*gamma*L; not fixed-IVP step refinement.",
+    "Fixed 14-node topology, original attachment, RC2 release, old spatial failures and historical ledgers are preserved."
+  ],
+  "actual_affine_cases": [
+    {
+      "id": "affine_h_half",
+      "h": 0.5,
+      "kappa": 0.7157894736842106,
+      "eta_0": 0.2548828125,
+      "a_direct": [
+        0.18244243421052636,
+        0.34755511944408235,
+        0.2840858207545101,
+        2.5241616228780637,
+        3.3401063805014837,
+        4.279000685429748,
+        15.108756556379253,
+        31.732219782514022
+      ],
+      "a_triangle": [
+        0.18244243421052636,
+        0.5966481701498287,
+        0.638133598200166,
+        10.683817032721455,
+        7.436116892750717,
+        21.954407372709557,
+        74.32137068843969,
+        182.14349518313364
+      ]
+    },
+    {
+      "id": "affine_h_quarter",
+      "h": 0.25,
+      "kappa": 0.7157894736842106,
+      "eta_0": 0.1298828125,
+      "a_direct": [
+        0.09296875000000002,
+        0.13655243331440692,
+        0.12089093118048969,
+        0.6297426986233993,
+        0.7376390140140918,
+        0.9346056662959661,
+        2.1161626802745745,
+        3.6002111625190243
+      ],
+      "a_triangle": [
+        0.09296875000000002,
+        0.20001867037161813,
+        0.19340503449315208,
+        1.8463041554111868,
+        1.0990681215729017,
+        3.3541410968686485,
+        6.818996123162356,
+        12.31361785290935
+      ]
+    },
+    {
+      "id": "affine_h_eighth",
+      "h": 0.125,
+      "kappa": 0.7157894736842106,
+      "eta_0": 0.0673828125,
+      "a_direct": [
+        0.04823190789473685,
+        0.06527616990092881,
+        0.07036631404693677,
+        0.21621565980239207,
+        0.23905875988158667,
+        0.3075755736379436,
+        0.49714793634331733,
+        0.6974142825807901
+      ],
+      "a_triangle": [
+        0.04823190789473685,
+        0.08173921635561895,
+        0.08722307164043469,
+        0.4632241575246583,
+        0.27916530375253673,
+        0.7771857302764489,
+        1.0693990190680613,
+        1.4838353302456009
+      ]
+    },
+    {
+      "id": "conditioning_q_one",
+      "h": 0.25,
+      "kappa": 1.0,
+      "eta_0": 0.12890625,
+      "a_direct": [
+        0.12890625,
+        0.21166817536818813,
+        0.18006304185196845,
+        1.1997077776373395,
+        1.4758344409575332,
+        1.871819515406769,
+        5.194737193542482,
+        9.77532203982418
+      ],
+      "a_triangle": [
+        0.12890625,
+        0.334608519643001,
+        0.33413953852346673,
+        4.179823170119256,
+        2.6175907497123827,
+        7.985851975651982,
+        20.530658639881935,
+        42.72500662798541
+      ]
+    },
+    {
+      "id": "conditioning_q_sixteenth",
+      "h": 0.25,
+      "kappa": 16.0,
+      "eta_0": 0.12890625,
+      "a_direct": [
+        2.0625,
+        23.05714588986106,
+        37.18975301155294,
+        1840.7146133152148,
+        8277.38387856774,
+        12018.952009023636,
+        280508.6591504981,
+        1773455.7477115565
+      ],
+      "a_triangle": [
+        2.0625,
+        54.52987402421316,
+        263.0208568637263,
+        30576.101186587566,
+        116706.78958106048,
+        257505.43129463328,
+        7027930.824000974,
+        88930990.82552129
+      ]
+    },
+    {
+      "id": "candidate_perturbation",
+      "h": 0.25,
+      "kappa": 0.7157894736842106,
+      "eta_0": 0.1297607421875,
+      "a_direct": [
+        0.09288137335526318,
+        0.13609195977999644,
+        0.12190718609762731,
+        0.6324898783390407,
+        0.7410730011998629,
+        0.9385079331380047,
+        2.126180483153332,
+        3.617688425058306
+      ],
+      "a_triangle": [
+        0.09288137335526318,
+        0.19949854811816894,
+        0.1943073306477263,
+        1.8505353705079357,
+        1.1025068494714183,
+        3.360146714071876,
+        6.833595786125576,
+        12.341720728943974
+      ]
+    }
+  ],
+  "actual_polynomial_binary64": {
+    "a_direct": [
+      0.002777777777777775,
+      0.0030616870590829074,
+      0.01009734413951552
+    ],
+    "a_triangle": [
+      0.002777777777777775,
+      0.003542011133156981,
+      0.011132362720045096
+    ]
+  },
+  "original_rational_fixture": "EXACT_RESULTS.json case nonlinear_original_q; a1 exactly 1/360. Not the same input as binary64.",
+  "negative_cases": [
+    "MissingTube at stage 0 with partial work",
+    "TubeOutsideDomain at stage 1",
+    "StaleEpoch",
+    "NormTransportUnavailable",
+    "ArithmeticUnverified",
+    "UncertainTarget",
+    "TargetCouplingMismatch",
+    "NonfiniteInput",
+    "ArithmeticOverflow"
+  ],
+  "evidence": [
+    "THEORY.md",
+    "EXACT_RESULTS.json",
+    "implementation_evidence/attempt03_final/EXECUTION.json",
+    "REVIEW.md"
+  ]
+}

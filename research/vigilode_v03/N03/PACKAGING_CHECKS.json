@@ -1,0 +1,35 @@
+{
+  "node": "V03-N03",
+  "checked_at_utc": "2026-11-30T09:44:26.639514+00:00",
+  "checks": {
+    "all": {
+      "argv": [
+        "git",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "exit_code": 2,
+      "stdout": "research/vigilode_v03/N03/implementation_evidence/attempt01/frg_attempt_contract.stdout:23: new blank line at EOF.\nresearch/vigilode_v03/N03/implementation_evidence/attempt01/frg_stage_enclosure.stdout:27: new blank line at EOF.\nresearch/vigilode_v03/N03/implementation_evidence/attempt02_red/frg_stage_enclosure.stdout:11: new blank line at EOF.\nresearch/vigilode_v03/N03/implementation_evidence/attempt03_final/frg_stage_enclosure.stdout:28: new blank line at EOF.\n",
+      "stderr": ""
+    },
+    "sources": {
+      "argv": [
+        "git",
+        "diff",
+        "--cached",
+        "--check",
+        "--",
+        "crates/rodas5p-integrators/src/frg_stage_enclosure.rs",
+        "crates/rodas5p-integrators/tests/frg_stage_enclosure.rs",
+        "crates/rodas5p-integrators/src/frg_attempt.rs",
+        "crates/rodas5p-integrators/src/lib.rs"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  "disposition": "Preserve raw stdout terminal blank lines byte-for-byte. Source whitespace check passed. No policy or scientific threshold changed.",
+  "meaning": "Packaging/whitespace only, not scientific verification."
+}

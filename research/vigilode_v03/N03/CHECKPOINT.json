@@ -1,0 +1,38 @@
+{
+  "node": "V03-N03",
+  "base_commit": "231bfbb9d2c2ad00dc3ea7d53c30b568db4aab81",
+  "status": "completed_scoped_pending_publication",
+  "objective": "Sequential stage enclosure and distinct actual main/embedded/dense contamination; execute only N03.",
+  "resources": {
+    "threads": 1,
+    "memory_mib": 512,
+    "per_fixture_timeout_seconds": 30,
+    "total_pilot_cpu_seconds": 300,
+    "max_dimension": 8,
+    "max_stage_count": 16,
+    "max_fixtures": 16,
+    "step_sizes": [
+      0.5,
+      0.25,
+      0.125
+    ],
+    "max_dense_parameter_intervals": 4,
+    "randomness": "none",
+    "build_budget": "separate bounded 600 seconds and two jobs"
+  },
+  "protected": [
+    "N01/N02 evidence",
+    "frozen N01..N14 graph and planning views",
+    "original attachment",
+    "RC2",
+    "original spatial failures and G0 thresholds",
+    "legacy ledger"
+  ],
+  "next_action": "Commit/push payload, verify remote bytes, finalize SSOT next N04, preserve backup and clean only task worktree.",
+  "started_at_utc": "2026-11-30T09:09:45.376191+00:00",
+  "outcome": "qualified_limited",
+  "completed_at_utc": "2026-11-30T09:43:47.032710+00:00",
+  "resume_node": "V03-N04",
+  "scientific_evidence": "VALIDATION_SUMMARY.json",
+  "review": "REVIEW.md"
+}

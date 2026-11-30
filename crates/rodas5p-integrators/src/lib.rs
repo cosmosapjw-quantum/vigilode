@@ -134,6 +134,7 @@ mod scientific_corpus_v2;
 mod scientific_validity_v2_gate;
 mod sequential;
 pub mod frg_attempt;
+pub mod frg_stage_enclosure;
 #[expect(clippy::neg_cmp_op_on_partial_ord, clippy::needless_range_loop)]
 #[cfg_attr(test, expect(clippy::items_after_test_module))]
 pub mod source_owned_graph_schur;

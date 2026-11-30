@@ -212,6 +212,22 @@ impl<'a> AttemptContext<'a> {
             arithmetic,
         })
     }
+    /// Read-only data for downstream stage enclosure.
+    pub fn tableau(&self) -> &Rodas5pCoefficients {
+        self.tableau
+    }
+    pub fn t(&self) -> f64 {
+        self.t
+    }
+    pub fn h(&self) -> f64 {
+        self.h
+    }
+    pub fn y0(&self) -> &[f64] {
+        self.y0
+    }
+    pub fn arithmetic(&self) -> ArithmeticSemantics {
+        self.arithmetic
+    }
     pub fn identity(&self) -> AttemptIdentity {
         self.identity
     }
