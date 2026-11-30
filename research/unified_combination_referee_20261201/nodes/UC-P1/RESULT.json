@@ -1,0 +1,146 @@
+{
+ "schema": "vigilode.uc20261201.node-result.v1",
+ "node": "UC-P1",
+ "verdict": "PASS",
+ "preregistered": false,
+ "branch": "research/uc-p1-sparse-direct-facade-20261201",
+ "parent": "6f83cc632713ba1525a20a00b71d0c204b41ef0e",
+ "code_commit": "81b4c2df",
+ "toolchain": "rustc 1.94.1 (pinned)",
+ "profile": "measurement",
+ "host": {
+  "cpu": "AMD Ryzen 9 5900X, 24 hardware threads",
+  "idle": false,
+  "load_1min": [
+   17.85,
+   22.85
+  ],
+  "timing": "diagnostic"
+ },
+ "acceptance": [
+  {
+   "criterion": "registry run equals the direct client run bit for bit",
+   "result": "PASS",
+   "evidence": "uc_sparse_route_contracts (2D, 3D, general time-dependent pattern; three LU paths; scalar and vector atol)"
+  },
+  {
+   "criterion": "default_path_golden, unified_frontend_contracts, registry_contracts unchanged",
+   "result": "PASS",
+   "evidence": "11, 31, 5 passed before and after; files untouched"
+  },
+  {
+   "criterion": "a refusal enters no callback",
+   "result": "PASS",
+   "evidence": "counted, 17 cases x 3 paths x 3 entries plus malformed input"
+  },
+  {
+   "criterion": "uc_grid_routes sparse arm through solve_method, identical counters",
+   "result": "PASS",
+   "evidence": "results/UC_P1_GRID_REGISTRY.jsonl: 24 pairs, 0 mismatches"
+  },
+  {
+   "criterion": "record names the LU path; supernodal counters of UC_C6 at 2D m=48, 80",
+   "result": "PASS",
+   "evidence": "contract test; 48 recorded rows compared, 0 mismatches"
+  }
+ ],
+ "tests": {
+  "vigilode full, --no-fail-fast": {
+   "passed": 697,
+   "failed": 0,
+   "ignored": 7
+  },
+  "vigilode required six binaries": {
+   "passed": 96,
+   "failed": 0,
+   "ignored": 0
+  },
+  "vigilode uc_sparse_route_contracts": {
+   "passed": 7,
+   "failed": 0,
+   "ignored": 0
+  },
+  "rodas5p-core uc_sparse_lu_path_contracts": {
+   "passed": 4,
+   "failed": 0
+  },
+  "rodas5p-integrators uc_sparse_lu_client_contracts": {
+   "passed": 5,
+   "failed": 0
+  },
+  "mutations": {
+   "applied": 10,
+   "detected": 10
+  }
+ },
+ "lint": {
+  "clippy -D warnings": "exit 101 on the two crates with the pinned toolchain, from parent code",
+  "diagnostics_in_lines_of_this_node": 0,
+  "note": "src/solve.rs carries one diagnostic, on a parent line (items after a test module)",
+  "rustfmt": "every written or changed file passes; cargo fmt -p vigilode --check differs in src/lib.rs (parent, untouched)"
+ },
+ "feature_builds": [
+  "--no-default-features",
+  "--features polynomial-events",
+  "--all-features"
+ ],
+ "validator": "tools/validate_vigilode_v03_plan.py: PASS before and after",
+ "measurement_od7": {
+  "kernel_matrices": 86,
+  "end_to_end_cases": 62,
+  "end_to_end_runs": 558,
+  "end_to_end_wall_regret": {
+   "library (40)": [
+    3.55,
+    1.258
+   ],
+   "always supernodal": [
+    2.27,
+    1.214
+   ],
+   "always simplicial": [
+    8.86,
+    1.694
+   ],
+   "threshold 10": [
+    1.08,
+    1.004
+   ],
+   "threshold 8": [
+    1.06,
+    1.002
+   ]
+  },
+  "regret_format": "[maximum, geometric mean]",
+  "proposal": "supernodal when the library's flops-per-entry estimate exceeds 10; not applied (OD-7)",
+  "caveat": "threshold chosen on the same data; one host, not idle"
+ },
+ "owner_decisions_open": [
+  "OD-4",
+  "OD-7"
+ ],
+ "deviations": [
+  "rule 9: other processes were not stopped; user-mode instruction counts recorded next to wall time",
+  "files outside the node's list: capabilities.rs, solution.rs, examples uc_grid_routes.rs, uc_sparse_path_families.rs, uc_sparse_families/mod.rs",
+  "optional step (coloured finite-difference Jacobian without a JVP) not done"
+ ],
+ "commands": [
+  "cargo test --locked -p vigilode --profile measurement --no-fail-fast",
+  "cargo test --locked -p vigilode --profile measurement --test uc_sparse_route_contracts",
+  "UC_ONLY_SPARSE=1 UC_REGISTRY_ARMS=1 uc_grid_routes <2|3> <points> 1e-4 1e-6",
+  "python3 -I scripts/measure.py <examples dir> results",
+  "python3 -I scripts/summarize.py results"
+ ],
+ "binaries_sha256": {
+  "uc_sparse_lu_paths": "fd5fc7372e5a01a2fe7dbb95b4993b63e3774d263c7413b83b84f828fe83f700",
+  "uc_sparse_path_families": "5a3cd04c3df011504662f4ce9878ef1406a687b2ef7e30b0c3baa57f20aa61ff"
+ },
+ "artifacts_sha256": {
+  "results/UC_P1_GRID_REGISTRY.jsonl": "2d5cd2b9dc3df3a40aca4fdd6d7ff0b9d194a97b0de8acbf9b686d3f03309993",
+  "results/UC_P1_LU_END_TO_END.jsonl": "4f76d51d642766dfb915f0e92082a311c5e8b283f3caca80a5dae87b55f2f995",
+  "results/UC_P1_LU_KERNEL.jsonl": "097b655eb86eb45f1146cc847cda8250303b11e3b998e0b9b31dba8a5112f42c",
+  "results/UC_P1_SUMMARY.json": "6b278bf7f4d43e9c164f64f4d392b13d0a6a93b2e139d73f7e1a88281a3de38c",
+  "scripts/measure.py": "bf5a303510299c0d969e35117974dcd6762080818c55a590efb9e6a48f16bdbb",
+  "scripts/summarize.py": "778dd28fb3b92fc973addd9c2c7e1c3b4d554b8399b2f08e82f8af86a2b72447"
+ }
+}
