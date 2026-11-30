@@ -6,6 +6,7 @@ mod coefficients;
 pub mod complex_shift_jet;
 pub mod damped_moments;
 pub mod directed;
+pub mod frg_connection;
 mod error;
 mod hash;
 pub mod invariant_module;

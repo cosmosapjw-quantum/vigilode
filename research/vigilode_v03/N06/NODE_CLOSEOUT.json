@@ -1,0 +1,73 @@
+{
+  "node": "V03-N06",
+  "execution_state": "completed",
+  "outcome": "qualified_limited",
+  "base_commit": "437eefc63509e1239be619ada969f3f65b9aaab6",
+  "research_findings_ready": true,
+  "acceptance": [
+    {
+      "id": "N06-A1",
+      "status": "PASS_SCOPED",
+      "scope": "Exact symbolic source/target pencil and direct computed-vector/readout identity, represented 3->2 cases with distinct P/U and norms, signed interval.",
+      "evidence": [
+        "EXACT_RESULTS.json",
+        "WOLFRAM_EXACT.json",
+        "attempt02/frg_connection.stdout"
+      ]
+    },
+    {
+      "id": "N06-A2",
+      "status": "PASS_SCOPED",
+      "scope": "Actual existing invariant-module candidate refused by full residual; image vs quotient, off-image, wrong sign and missing full input discriminated. Coupled source sign inspected only.",
+      "evidence": [
+        "EXACT_RESULTS.json",
+        "attempt02/frg_connection.stdout"
+      ]
+    },
+    {
+      "id": "N06-A3",
+      "status": "PASS_SCOPED",
+      "scope": "Actual pole, stale iterate/epoch, wrong declared spaces/output units, non-dyadic assembly identity refusal. Actual shift certificate, not full DAE or live arbitrary callback.",
+      "evidence": [
+        "attempt02/frg_connection.stdout",
+        "REVIEW.md"
+      ]
+    }
+  ],
+  "output_ports": {
+    "connection_defects": "CONNECTION_DEFECTS.json",
+    "physical_readout_enclosure": "PHYSICAL_READOUT_ENCLOSURE.json",
+    "transport_status": "TRANSPORT_STATUS.json"
+  },
+  "evidence": {
+    "exact_assertions": 65,
+    "n06_rust_passed": 5,
+    "invariant_regression_passed": 15,
+    "runtime_record": "attempt02/EXECUTION.json",
+    "review": "REVIEW.md"
+  },
+  "implementation": {
+    "opt_in_module": true,
+    "native_solver_changed": false,
+    "existing_invariant_module_fixture": true,
+    "live_n02_n03_adapter": false
+  },
+  "limits": [
+    "Fixed exact represented pencil, explicit distinct state/equation/output labels and metrics, same declared stamp/domain/shift. Labels are caller premises, not proof of physical equivalence or model callback identity.",
+    "Pencil uses actual LinearTargetId, exact assembly only, present epoch, verified actual-shift nonsingularity by Neumann test. Represented targets require exact singleton assembly; shifted identity mass admits non-dyadic interval. No general DAE/index/flow guarantee or uniform family inverse bound.",
+    "Exact same-iterate residual recomputation requires full RHS and operator; projected-only values cannot certify. LHS-minus-RHS point claim sign adapter only checks consistency, never substitutes claimed residual.",
+    "Common computed readout gap is not exact-solution error; separate residual correction bounds. Direct and signed interval, norm-only decomposition all retained. No arbitrary callback or live N02 AttemptContext/N03 stage integration; direct fixture route.",
+    "Identity-mass projection uses explicit same numeric P=U and V lift; actual existing invariant_module evaluate exercised; coupled raw-U path source-inspected only.",
+    "Capacity 8, actual 3->2,2->1 and scalar target binding; four positive connections. Materialized operator defects for downstream N07. Existing core inverse and directed operations reused; same-metric 2x2 witness is distinct. Logical work only; no total runtime or allocation/economy benchmark.",
+    "Native subagent unavailable; same-context review, separate exact SymPy and Wolfram checks. No independent model review or separate red-before-green build. Initial and final executed logs preserved.",
+    "Main/RC2/frozen plan/G0/historical failures preserved; no N07 execution."
+  ],
+  "next_node": "V03-N07",
+  "next_node_executed": false,
+  "next_contract": "../../../docs/ssot/vigilode-v0.3-frg-20261130/nodes/V03-N07.md",
+  "publication": {
+    "status": "PENDING",
+    "record": "PUBLICATION_RECEIPT.json"
+  },
+  "closed_at_utc": "2026-11-30T11:01:53.805604+00:00"
+}
