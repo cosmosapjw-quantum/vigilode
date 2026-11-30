@@ -95,6 +95,8 @@ result; changing a default route, the ledger, the frozen v0.3 graph or the root 
 | UC-N3-local | `UC_N3_LOCAL_n300.jsonl`, `UC_N3_LOCAL_n600.jsonl` | measured, preregistered | full Jacobian, wall time |
 | K1 | `UC_K1_KERNEL_RATES.jsonl` | measured | rates of elimination, solve and product |
 | K2 | `UC_K2_SPARSE_RATES_2D.jsonl`, `UC_K2_SPARSE_RATES_3D.jsonl` | measured | sparse LU against its solve |
+| K2b | `UC_K2_SPARSE_RATES_SMALL.jsonl`, `UC_K2B_LU_PATHS_2D.jsonl`, `UC_K2B_LU_PATHS_3D.jsonl`, `UC_REGIME_THRESHOLDS.json` | measured; the last file is a model evaluated on measured ratios | the two numeric paths of the sparse LU, the library's selection between them, and what the regime inequality gives on each (Addendum A) |
+| UC-C6 | `UC_C6_SPARSE_PATHS.jsonl`, `UC_C6_SUMMARY.json` | measured | the sparse client on the library's selection and on the supernodal path (Addendum A) |
 | UC-C5 | `UC_C5_ROUTES_2D.jsonl`, `UC_C5_ROUTES_3D.jsonl` | measured | stage linear algebra routes on a grid |
 | E3 | `E3_RESULTS.json`, `E3_SUMMARY.json` | emulated | factor-reuse policies, eight problems, matched error |
 | E4 | `E4_HELD_STEP.json` | emulated | W5 tables, frozen Jacobian, held step |
@@ -116,6 +118,7 @@ result; changing a default route, the ledger, the frozen v0.3 graph or the root 
 | A6 | "The W5 tables of VR3 remove the need for a fresh Jacobian." | Supported for the order (5 with an arbitrary matrix, emulated). Not supported for efficiency on stiff nonlinear problems: with an exact Jacobian the RADAU table needs 2.8 times the steps of RODAS5P on HIRES and 6 times on Robertson at error 1e-6 (E3). | E3, E4 |
 | A7 | "The matrix-free route is the route for problems on grids." | Refuted for a non-separable problem in two dimensions: the sparse direct route added in this run is 3 times faster than the best matrix-free policy at 2304 unknowns and the shipped policy rejects steps at 9216. | UC-C5 |
 | A8 | The step-ratio scaling of T1 is new. | Refuted: it is the scaling of DASSL, VODE, CVODE and ARKODE (S4). What T1 adds is in section 6.4. | S4 |
+| A10 | "No measured configuration reaches a threshold of the regime inequality" (section 9.1 as first committed), and the verdict on A5 above. | Wrong as stated. With the counts of rtol 1e-8 the Cayley arm's threshold is 38 to 46 (177 with Robertson's counts), not 53. The sparse ratio is 38 to 88 in 2D between 576 and 6400 unknowns on the library's selection of the LU path, and 36 to 55 in 3D from 20^3. The model puts the Cayley arm at 0.64 to 1.41 on the first band and at 0.81 to 1.64 in 3D. Neither changes a decision: on the first band the supernodal path costs 0.30 to 0.74 of the library's selection (measured), and in 3D the matrix-free policy P2 costs 0.18 to 0.65 of the sparse route (measured). | K2b, UC-C6, `UC_REGIME_THRESHOLDS.json`, Addendum A |
 | A9 | "The sparse direct client is the fastest route on grids in two and three dimensions." (written in a draft of this run before the 3D runs finished) | Half refuted. True in 2D at every size measured. In 3D the matrix-free policy P2 is 1.5 to 5.5 times faster from 12^3 to 24^3. | UC-C5 |
 
 ---
@@ -287,7 +290,9 @@ P; their protocol is in `PREREGISTRATION.md`.
 | UC-C3 (P) | H2 | the same gate, two transport terms | any criterion fails | **Passes**: 0.300 and 0.193; step ratios 0.995 and 1.012; error ratios 0.96 and 0.93. One term: 0.325 and 0.232. At rtol 1e-8: 0.108 and 0.085. |
 | UC-N3-local (P) | H3 | a counting arm below 0.9 of the protected driver's wall time at n = 600, both tolerances | no arm below 1.0 at either tolerance | **Refuted**: 1.71 to 2.81 at rtol 1e-6, 1.83 to 2.62 at 1e-8, with 0.04 to 0.10 factorizations per accepted step for two terms. |
 | K1 | H3 | n/a | n/a | Time ratio of elimination to solve 20, 39, 85, 198 at n = 100, 300, 600, 1200 for the reference kernels (operation count: 33, 100, 200, 400). Eight partial sums: 1.3 to 1.8 times faster solve and product. The library's elimination (faer) is faster again: 34 at n = 600 inside the driver. |
-| K2 | H3 | n/a | n/a | Sparse LU against its solve: 16 to 20 on 2D grids of 10^4 to 9 x 10^4 unknowns, 24, 32, 49, 47 on 3D grids of 12^3 to 32^3. A product costs 1 to 13 percent of a solve. |
+| K2 | H3 | n/a | n/a | Sparse LU against its solve: 16 to 20 on 2D grids of 10^4 to 9 x 10^4 unknowns, 24, 32, 49, 47 on 3D grids of 12^3 to 32^3. A product costs 1 to 13 percent of a solve. **Correction:** the 2D file also holds 69 at 2500 unknowns; this row left it out. See K2b. |
+| K2b | H3 | n/a | n/a | faer takes its simplicial path up to 6400 unknowns in 2D and at 512 in 3D, its supernodal path from 9216 and from 1000. Ratio on the library's selection: 38 to 88 (2D, 576 to 6400), 77 to 91 (3D, 512). Ratio on the supernodal path: 12 to 21 (2D, 576 to 90000), 21 to 55 (3D, 512 to 13824). One factorization and eight solves cost 1.5 to 2.9 times more on the simplicial path at the sizes where the library selects it. |
+| UC-C6 | n/a | n/a | n/a | Sparse client on the supernodal path against the library's selection, end to end, two runs: 1.35 to 1.49 times faster at 576 unknowns, 2.10 to 2.16 at 2304, 2.27 to 2.92 at 4096, 2.45 to 3.30 at 6400 (2D); 2.37 to 5.19 at 512 (3D). Same steps, counters and end-point error. Where the library already selects the supernodal path the arms differ by 0.81 to 1.15. |
 | E3 | H1, H4 | n/a | n/a | Emulated counters of 15 arms on 8 problems at matched error; see section 3. |
 | E4 | H4 | at most 0.25 factorizations and 18 solves per step, step ratio at most 1.5 on parabolic and dense problems | step ratio above 1.5 | Holds on the Brusselator at the error ceilings 1e-6 and 1e-8 (0.06 to 0.23 factorizations per step; step ratio 0.56 to 1.24); at 1e-4 the step ratio is 1.5 to 2.2. **Fails** on the dense relaxation problem (step ratio 4 to 9) and on Robertson and HIRES. |
 | E5 | H6 | rank of the deviation above 1e-2 small against n | full rank | **Ruled out**: after two transport terms the deviation has a median norm of 0.0015 to 0.12 at ages 5 to 20, and its median rank above 1e-2 is 13 to 44 of 100 on the Brusselator and 0 to 40 of 300 on the dense problem, with a 90th percentile of 282. Without transport it has full rank. On Robertson and OREGO its norm is far above 1. |
@@ -323,7 +328,7 @@ Separate dimensions, no aggregate score.
 |---|---|---|---|---|---|---|
 | H1 relaxed stale factor | proved, measured | holds for dissipative J | none (S4) | done | none | **HOLD** as a kernel; **REJECT** as an accelerator on dense storage |
 | H2 transported factor | proved, measured | as H1 | low: a series with a bound around a known scaling | done | multiplies solves | **REJECT** as an accelerator on dense storage; kernel kept, opt-in |
-| H3 count implies cost | measured | refuted on this host | n/a | done | n/a | **REJECT**. The one regime left open by the kernel ratios, a sparse factor in 3D, is dominated by the matrix-free policy P2 (UC-C5), so no test is left that could change the verdict while that policy converges |
+| H3 count implies cost | measured | refuted on this host | n/a | done | n/a | **REJECT**. The one regime left open by the kernel ratios, a sparse factor in 3D, is dominated by the matrix-free policy P2 (UC-C5), so no test is left that could change the verdict while that policy converges. Addendum A corrects the basis: the inequality is reached in two more places, both on the slower path of the sparse LU, and the path is the remedy there |
 | H4 frozen W5 keeps the step count | emulated | only on mildly stiff parabolic problems | tables are VR3's | native node needed | order reduction | **HOLD**, scoped to parabolic problems, with a refusal elsewhere |
 | H5 W-method with a stale-step factor | proved (6.7), emulated | as H4 | low: a remark on W-methods | native node UC-W1 | stability for large step ratios (bounded at 3) | **PROMOTE to a preregistered native node** (not to a route) |
 | H6 low-rank remainder | emulated | refuted | n/a | done | n/a | **REJECT** |
@@ -344,6 +349,12 @@ threshold is 50 to 53 (Cayley), 69 (one transport term) and 96 (two) when a prod
 172 when a product costs a solve. Measured ratios `F/S` on this host: 34 (full matrix, n = 600, inside
 the driver), 16 to 20 (sparse, 2D), 24 to 49 (sparse, 3D up to 32^3). No measured configuration reaches
 a threshold.
+
+**Correction (Addendum A).** The last two sentences are wrong as written. The thresholds quoted are
+those of single cases (the full-matrix problem and HIRES at rtol 1e-6); over all lagged runs they
+spread from 38 to 177 for the Cayley arm. The 2D ratio of 16 to 20 holds on the supernodal path of the
+sparse LU only; on the path the library selects below about 10^4 unknowns it is 38 to 88. The
+inequality is reached there, and at the top of the 3D range, by the Cayley and the unrelaxed arm.
 
 **9.2 What reuse does pay.** A W-method spends `stages` solves per attempt and nothing else, so with a
 stored factor the inequality reads `F/S > (stages - 8) / (1 - phi)`: 5.6 to 7.1 for 13 stages and 8.9 to
@@ -409,3 +420,101 @@ lists them with the older ones.
 
 **Next smallest actions.** `NEXT_PLAN.json`: UC-P1 (sparse route in the facade), UC-P2 (preconditioner
 slot), UC-W1 (native W5-D6 with a preregistered cost gate).
+
+---
+
+## Addendum A. Finding K2b and node UC-C6 (written after the closeout)
+
+**What was wrong in this record.** Section 9.1 said that no measured configuration reaches a threshold
+of the regime inequality and quoted 16 to 20 for the sparse factor in two dimensions.
+`UC_K2_SPARSE_RATES_2D.jsonl` already held 69 at 2500 unknowns. The text left that row out, and the
+row is not noise. Section 9.1 also quoted the thresholds of single cases as if they were the range.
+
+**Cause of the row.** `SparseDirectSolver` passes the library's default symbolic parameters. faer
+0.24.4 then takes its supernodal numeric path only when its estimate of flops per stored entry of the
+factors exceeds a constant (`factorize_symbolic_lu`: `flops / nnz > 40`) and its simplicial path
+otherwise. For the stage matrix of the grid problem the estimate crosses the constant between 6400 and
+9216 unknowns in two dimensions and between 512 and 1000 in three.
+
+**Measured (K2b).** Two runs; best of 3 factorizations and of 7 solves; `F/S` is one numeric
+factorization over one solve.
+
+| Grid | library's selection | `F/S` on it | `F/S`, simplicial forced | `F/S`, supernodal forced |
+|---|---|---:|---:|---:|
+| 2D, 576 to 6400 unknowns | simplicial | 38 to 88 | 37 to 82 | 13 to 20 |
+| 2D, 9216 to 90000 | supernodal | 11 to 20 | 96 to 171 | 12 to 21 |
+| 3D, 512 | simplicial | 77 to 91 | 54 to 102 | 21 to 25 |
+| 3D, 1000 to 32768 | supernodal | 24 to 49 | 137 to 591 (to 13824) | 26 to 55 (to 13824) |
+
+One factorization and eight solves cost 1.5 to 1.9 times more on the simplicial path at 576 and 900
+unknowns, 2.0 to 2.5 times from 1600 to 3600 and 2.8 to 2.9 times at 4900 and 6400 (2D), and 2.6 to
+3.6 times at 512 (3D). The supernodal path was the faster one at every size measured. With the
+library's selection one factorization at 6400 unknowns takes longer than one at 10000 (26 to 29 ms
+against 11 to 12 ms).
+
+**Node UC-C6.** `SparseLuPath { LibraryDefault, Simplicial, Supernodal }`,
+`SparseDirectSolver::try_new_symbolic_with_path` and `SparseLuStageClient::with_path`. The existing
+constructors delegate with `LibraryDefault` and are unchanged bit for bit (tested). End to end on the
+problem of UC-C5 (`UC_C6_SPARSE_PATHS.jsonl`; two runs, one timing per arm):
+
+| Grid | unknowns | library's selection / supernodal, wall time |
+|---|---:|---:|
+| 2D, 24^2 | 576 | 1.35 to 1.49 |
+| 2D, 48^2 | 2304 | 2.10 to 2.16 |
+| 2D, 64^2 | 4096 | 2.27 to 2.92 |
+| 2D, 80^2 | 6400 | 2.45 to 3.30 |
+| 2D, 96^2 and 160^2 (control: same path) | 9216, 25600 | 0.87 to 1.15 |
+| 3D, 8^3 | 512 | 2.37 to 5.19 |
+| 3D, 12^3 and 16^3 (control: same path) | 1728, 4096 | 0.81 to 1.03 |
+
+Accepted and rejected steps, every counter and the end-point error are the same in both arms at
+every size. The controls give the noise of the host: about 20 percent. With the library's selection
+the run at 6400 unknowns takes longer than the run at 9216 (1.54 to 1.55 s against 0.82 to 0.94 s at
+rtol 1e-6).
+
+**Thresholds, restated** (`UC_REGIME_THRESHOLDS.json`, from every lagged run of this record; product
+free):
+
+| Arm | rtol 1e-4 | rtol 1e-6 | rtol 1e-8 |
+|---|---:|---:|---:|
+| unrelaxed (registered) | 93 to 199 | 58 to 175 | 41 to 139 |
+| Cayley | 51 to 168 | 48 to 121 | 38 to 177 |
+| one transport term | 82 to 94 | 69 to 90 | 66 to 82 |
+| two transport terms | 116 to 150 | 96 to 134 | 96 to 128 |
+
+The upper ends of the Cayley row are Robertson's counts; without them the Cayley arm has 48 to 53 at
+rtol 1e-6 and 38 to 46 at 1e-8.
+
+**What the inequality gives on the measured ratios.** Predicted cost per attempt relative to the
+fresh-factor method, over the cases and over the measured ranges of `F/S` and `M/S`. The counts come
+from problems that are not grid problems, so every entry is a prediction conditional on the counts
+transferring; no lagged sparse driver exists.
+
+| Regime | `F/S` | unrelaxed | Cayley | one term | two terms |
+|---|---:|---:|---:|---:|---:|
+| full matrix, n = 600 (measured wall ratio, not the model) | 34 | 1.71 to 1.82 | 1.84 to 2.13 | 2.15 to 2.36 | 2.62 to 2.81 |
+| 2D sparse, supernodal path, any size | 12 to 21 | 1.22 to 2.32 | 1.41 to 2.41 | 2.12 to 4.26 | 2.87 to 6.19 |
+| 2D sparse, library's selection, 576 to 6400 | 38 to 88 | 0.71 to 1.36 | 0.64 to 1.41 | 0.82 to 1.88 | 1.10 to 2.69 |
+| 3D sparse, supernodal path, 512 to 13824 | 21 to 55 | 0.86 to 1.68 | 0.81 to 1.64 | 1.17 to 2.77 | 1.57 to 4.05 |
+
+So the inequality is reached in two places. On the 2D band of the library's selection the model puts
+the Cayley arm as low as 0.64 (HIRES counts at rtol 1e-8, upper end of the band) and one transport
+term as low as 0.82. In 3D on the supernodal path it puts the Cayley arm as low as 0.81 at the top of
+the measured range of `F/S`.
+
+**Why no decision changes.** On the 2D band the supernodal path costs 0.30 to 0.48 of the library's
+selection from 2304 to 6400 unknowns and 0.67 to 0.74 at 576 (measured, UC-C6), and after the change of
+path the model gives every lagged arm at least 1.22. In 3D the matrix-free policy P2 costs 0.18 to 0.65
+of the fresh sparse route from 12^3 to 24^3 (measured, UC-C5), which no predicted value of a lagged arm
+approaches. The decision on H3 and the default of owner decision OD-5 stand. Their basis is now: a
+lagged arm reaches its threshold only where a cheaper remedy is already measured.
+
+**Consequence for the route table of UC-C5.** The sparse column at 576 and 2304 unknowns in two
+dimensions was measured on the simplicial path. On the supernodal path the client is 1.35 to 2.16 times
+faster there, so the lead of the sparse route in two dimensions is larger than that table shows at
+those two sizes. The rows from 9216 unknowns in 2D and all 3D rows were already on the supernodal path.
+The order of the routes changes in neither dimension.
+
+**Not established.** Whether the supernodal path is also the faster one on patterns that are not
+grids (kinetics, a narrow band, a random pattern). The client's default therefore stays the library's
+selection; fixing a rule for the default is a step of UC-P1 and owner decision OD-7.

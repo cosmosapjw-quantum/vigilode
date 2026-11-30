@@ -1,0 +1,1469 @@
+{
+ "schema": "vigilode.uc20261201.c6-summary.v1",
+ "wall_time": "best of 3 (factorization) and of 7 (solve) at kernel level; one run per arm end to end; two runs of each; diagnostic",
+ "library_selection_rule": "faer 0.24.4, factorize_symbolic_lu: supernodal if (estimated flops)/(estimated stored entries) > 40 * threshold, threshold 1.0 by default",
+ "largest_order_on_the_simplicial_path": {
+  "2D": 6400,
+  "3D": 512
+ },
+ "smallest_order_on_the_supernodal_path": {
+  "2D": 9216,
+  "3D": 1000
+ },
+ "kernel": [
+  {
+   "dimension": 2,
+   "points_per_axis": 24,
+   "n": 576,
+   "library_selects": [
+    "simplicial"
+   ],
+   "simplicial": {
+    "factor_ms": [
+     0.876,
+     0.698
+    ],
+    "solve_ms": [
+     0.0238,
+     0.0149
+    ],
+    "factor_over_solve": [
+     36.7,
+     46.9
+    ],
+    "stage_block_ms": [
+     1.067,
+     0.817
+    ]
+   },
+   "supernodal": {
+    "factor_ms": [
+     0.417,
+     0.353
+    ],
+    "solve_ms": [
+     0.0309,
+     0.0238
+    ],
+    "factor_over_solve": [
+     13.5,
+     14.8
+    ],
+    "stage_block_ms": [
+     0.664,
+     0.544
+    ]
+   },
+   "stage_block_simplicial_over_supernodal": [
+    1.61,
+    1.5
+   ]
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 30,
+   "n": 900,
+   "library_selects": [
+    "simplicial"
+   ],
+   "simplicial": {
+    "factor_ms": [
+     1.876,
+     1.291
+    ],
+    "solve_ms": [
+     0.0417,
+     0.0264
+    ],
+    "factor_over_solve": [
+     45.0,
+     48.9
+    ],
+    "stage_block_ms": [
+     2.21,
+     1.502
+    ]
+   },
+   "supernodal": {
+    "factor_ms": [
+     0.803,
+     0.613
+    ],
+    "solve_ms": [
+     0.0432,
+     0.0396
+    ],
+    "factor_over_solve": [
+     18.6,
+     15.5
+    ],
+    "stage_block_ms": [
+     1.149,
+     0.929
+    ]
+   },
+   "stage_block_simplicial_over_supernodal": [
+    1.92,
+    1.62
+   ]
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 40,
+   "n": 1600,
+   "library_selects": [
+    "simplicial"
+   ],
+   "simplicial": {
+    "factor_ms": [
+     3.442,
+     3.21
+    ],
+    "solve_ms": [
+     0.0518,
+     0.0516
+    ],
+    "factor_over_solve": [
+     66.4,
+     62.2
+    ],
+    "stage_block_ms": [
+     3.856,
+     3.623
+    ]
+   },
+   "supernodal": {
+    "factor_ms": [
+     1.305,
+     1.245
+    ],
+    "solve_ms": [
+     0.0755,
+     0.0754
+    ],
+    "factor_over_solve": [
+     17.3,
+     16.5
+    ],
+    "stage_block_ms": [
+     1.909,
+     1.848
+    ]
+   },
+   "stage_block_simplicial_over_supernodal": [
+    2.02,
+    1.96
+   ]
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 48,
+   "n": 2304,
+   "library_selects": [
+    "simplicial"
+   ],
+   "simplicial": {
+    "factor_ms": [
+     5.72,
+     5.642
+    ],
+    "solve_ms": [
+     0.0883,
+     0.088
+    ],
+    "factor_over_solve": [
+     64.8,
+     64.1
+    ],
+    "stage_block_ms": [
+     6.427,
+     6.346
+    ]
+   },
+   "supernodal": {
+    "factor_ms": [
+     2.006,
+     1.899
+    ],
+    "solve_ms": [
+     0.1091,
+     0.1107
+    ],
+    "factor_over_solve": [
+     18.4,
+     17.2
+    ],
+    "stage_block_ms": [
+     2.879,
+     2.784
+    ]
+   },
+   "stage_block_simplicial_over_supernodal": [
+    2.23,
+    2.28
+   ]
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 50,
+   "n": 2500,
+   "library_selects": [
+    "simplicial"
+   ],
+   "simplicial": {
+    "factor_ms": [
+     6.434,
+     6.873
+    ],
+    "solve_ms": [
+     0.1,
+     0.0991
+    ],
+    "factor_over_solve": [
+     64.3,
+     69.3
+    ],
+    "stage_block_ms": [
+     7.234,
+     7.666
+    ]
+   },
+   "supernodal": {
+    "factor_ms": [
+     2.233,
+     2.23
+    ],
+    "solve_ms": [
+     0.1224,
+     0.1232
+    ],
+    "factor_over_solve": [
+     18.2,
+     18.1
+    ],
+    "stage_block_ms": [
+     3.213,
+     3.215
+    ]
+   },
+   "stage_block_simplicial_over_supernodal": [
+    2.25,
+    2.38
+   ]
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 60,
+   "n": 3600,
+   "library_selects": [
+    "simplicial"
+   ],
+   "simplicial": {
+    "factor_ms": [
+     10.701,
+     10.554
+    ],
+    "solve_ms": [
+     0.1573,
+     0.1613
+    ],
+    "factor_over_solve": [
+     68.0,
+     65.4
+    ],
+    "stage_block_ms": [
+     11.959,
+     11.845
+    ]
+   },
+   "supernodal": {
+    "factor_ms": [
+     3.592,
+     3.234
+    ],
+    "solve_ms": [
+     0.2007,
+     0.1913
+    ],
+    "factor_over_solve": [
+     17.9,
+     16.9
+    ],
+    "stage_block_ms": [
+     5.197,
+     4.765
+    ]
+   },
+   "stage_block_simplicial_over_supernodal": [
+    2.3,
+    2.49
+   ]
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 70,
+   "n": 4900,
+   "library_selects": [
+    "simplicial"
+   ],
+   "simplicial": {
+    "factor_ms": [
+     19.229,
+     18.906
+    ],
+    "solve_ms": [
+     0.2347,
+     0.2326
+    ],
+    "factor_over_solve": [
+     81.9,
+     81.3
+    ],
+    "stage_block_ms": [
+     21.106,
+     20.766
+    ]
+   },
+   "supernodal": {
+    "factor_ms": [
+     4.921,
+     4.942
+    ],
+    "solve_ms": [
+     0.2954,
+     0.2978
+    ],
+    "factor_over_solve": [
+     16.7,
+     16.6
+    ],
+    "stage_block_ms": [
+     7.284,
+     7.325
+    ]
+   },
+   "stage_block_simplicial_over_supernodal": [
+    2.9,
+    2.84
+   ]
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 80,
+   "n": 6400,
+   "library_selects": [
+    "simplicial"
+   ],
+   "simplicial": {
+    "factor_ms": [
+     25.587,
+     26.936
+    ],
+    "solve_ms": [
+     0.3242,
+     0.49
+    ],
+    "factor_over_solve": [
+     78.9,
+     55.0
+    ],
+    "stage_block_ms": [
+     28.18,
+     30.856
+    ]
+   },
+   "supernodal": {
+    "factor_ms": [
+     6.652,
+     7.76
+    ],
+    "solve_ms": [
+     0.3937,
+     0.3969
+    ],
+    "factor_over_solve": [
+     16.9,
+     19.6
+    ],
+    "stage_block_ms": [
+     9.802,
+     10.935
+    ]
+   },
+   "stage_block_simplicial_over_supernodal": [
+    2.88,
+    2.82
+   ]
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 96,
+   "n": 9216,
+   "library_selects": [
+    "supernodal"
+   ],
+   "simplicial": {
+    "factor_ms": [
+     53.639,
+     58.104
+    ],
+    "solve_ms": [
+     0.5234,
+     0.6051
+    ],
+    "factor_over_solve": [
+     102.5,
+     96.0
+    ],
+    "stage_block_ms": [
+     57.826,
+     62.945
+    ]
+   },
+   "supernodal": {
+    "factor_ms": [
+     10.853,
+     11.292
+    ],
+    "solve_ms": [
+     0.6829,
+     0.6609
+    ],
+    "factor_over_solve": [
+     15.9,
+     17.1
+    ],
+    "stage_block_ms": [
+     16.316,
+     16.579
+    ]
+   },
+   "stage_block_simplicial_over_supernodal": [
+    3.54,
+    3.8
+   ]
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 100,
+   "n": 10000,
+   "library_selects": [
+    "supernodal"
+   ],
+   "simplicial": {
+    "factor_ms": [
+     63.226,
+     56.283
+    ],
+    "solve_ms": [
+     0.5735,
+     0.5653
+    ],
+    "factor_over_solve": [
+     110.2,
+     99.6
+    ],
+    "stage_block_ms": [
+     67.814,
+     60.805
+    ]
+   },
+   "supernodal": {
+    "factor_ms": [
+     11.118,
+     12.766
+    ],
+    "solve_ms": [
+     0.671,
+     0.6529
+    ],
+    "factor_over_solve": [
+     16.6,
+     19.6
+    ],
+    "stage_block_ms": [
+     16.486,
+     17.989
+    ]
+   },
+   "stage_block_simplicial_over_supernodal": [
+    4.11,
+    3.38
+   ]
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 120,
+   "n": 14400,
+   "library_selects": [
+    "supernodal"
+   ],
+   "simplicial": {
+    "factor_ms": [
+     100.336,
+     95.467
+    ],
+    "solve_ms": [
+     0.8779,
+     0.8762
+    ],
+    "factor_over_solve": [
+     114.3,
+     109.0
+    ],
+    "stage_block_ms": [
+     107.359,
+     102.476
+    ]
+   },
+   "supernodal": {
+    "factor_ms": [
+     17.098,
+     18.129
+    ],
+    "solve_ms": [
+     0.9765,
+     1.0118
+    ],
+    "factor_over_solve": [
+     17.5,
+     17.9
+    ],
+    "stage_block_ms": [
+     24.911,
+     26.223
+    ]
+   },
+   "stage_block_simplicial_over_supernodal": [
+    4.31,
+    3.91
+   ]
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 150,
+   "n": 22500,
+   "library_selects": [
+    "supernodal"
+   ],
+   "simplicial": {
+    "factor_ms": [
+     205.342,
+     219.996
+    ],
+    "solve_ms": [
+     1.5522,
+     1.5255
+    ],
+    "factor_over_solve": [
+     132.3,
+     144.2
+    ],
+    "stage_block_ms": [
+     217.76,
+     232.2
+    ]
+   },
+   "supernodal": {
+    "factor_ms": [
+     31.275,
+     30.159
+    ],
+    "solve_ms": [
+     1.6939,
+     1.8082
+    ],
+    "factor_over_solve": [
+     18.5,
+     16.7
+    ],
+    "stage_block_ms": [
+     44.826,
+     44.625
+    ]
+   },
+   "stage_block_simplicial_over_supernodal": [
+    4.86,
+    5.2
+   ]
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 160,
+   "n": 25600,
+   "library_selects": [
+    "supernodal"
+   ],
+   "simplicial": {
+    "factor_ms": [
+     271.868,
+     281.058
+    ],
+    "solve_ms": [
+     1.9043,
+     1.8652
+    ],
+    "factor_over_solve": [
+     142.8,
+     150.7
+    ],
+    "stage_block_ms": [
+     287.102,
+     295.979
+    ]
+   },
+   "supernodal": {
+    "factor_ms": [
+     36.215,
+     37.164
+    ],
+    "solve_ms": [
+     1.9464,
+     1.9565
+    ],
+    "factor_over_solve": [
+     18.6,
+     19.0
+    ],
+    "stage_block_ms": [
+     51.786,
+     52.816
+    ]
+   },
+   "stage_block_simplicial_over_supernodal": [
+    5.54,
+    5.6
+   ]
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 200,
+   "n": 40000,
+   "library_selects": [
+    "supernodal"
+   ],
+   "simplicial": {
+    "factor_ms": [
+     533.212,
+     548.406
+    ],
+    "solve_ms": [
+     3.1518,
+     3.2137
+    ],
+    "factor_over_solve": [
+     169.2,
+     170.6
+    ],
+    "stage_block_ms": [
+     558.427,
+     574.116
+    ]
+   },
+   "supernodal": {
+    "factor_ms": [
+     65.005,
+     65.386
+    ],
+    "solve_ms": [
+     3.136,
+     3.3011
+    ],
+    "factor_over_solve": [
+     20.7,
+     19.8
+    ],
+    "stage_block_ms": [
+     90.092,
+     91.795
+    ]
+   },
+   "stage_block_simplicial_over_supernodal": [
+    6.2,
+    6.25
+   ]
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 300,
+   "n": 90000,
+   "library_selects": [
+    "supernodal"
+   ],
+   "simplicial": {
+    "factor_ms": [
+     2013.771,
+     1908.505
+    ],
+    "solve_ms": [
+     16.0476,
+     15.9642
+    ],
+    "factor_over_solve": [
+     125.5,
+     119.5
+    ],
+    "stage_block_ms": [
+     2142.152,
+     2036.219
+    ]
+   },
+   "supernodal": {
+    "factor_ms": [
+     209.876,
+     181.584
+    ],
+    "solve_ms": [
+     15.7891,
+     15.7578
+    ],
+    "factor_over_solve": [
+     13.3,
+     11.5
+    ],
+    "stage_block_ms": [
+     336.188,
+     307.646
+    ]
+   },
+   "stage_block_simplicial_over_supernodal": [
+    6.37,
+    6.62
+   ]
+  },
+  {
+   "dimension": 3,
+   "points_per_axis": 8,
+   "n": 512,
+   "library_selects": [
+    "simplicial"
+   ],
+   "simplicial": {
+    "factor_ms": [
+     2.971,
+     2.855
+    ],
+    "solve_ms": [
+     0.0291,
+     0.0526
+    ],
+    "factor_over_solve": [
+     102.0,
+     54.2
+    ],
+    "stage_block_ms": [
+     3.205,
+     3.276
+    ]
+   },
+   "supernodal": {
+    "factor_ms": [
+     0.677,
+     0.914
+    ],
+    "solve_ms": [
+     0.0273,
+     0.0428
+    ],
+    "factor_over_solve": [
+     24.8,
+     21.4
+    ],
+    "stage_block_ms": [
+     0.895,
+     1.257
+    ]
+   },
+   "stage_block_simplicial_over_supernodal": [
+    3.58,
+    2.61
+   ]
+  },
+  {
+   "dimension": 3,
+   "points_per_axis": 10,
+   "n": 1000,
+   "library_selects": [
+    "supernodal"
+   ],
+   "simplicial": {
+    "factor_ms": [
+     14.829,
+     13.375
+    ],
+    "solve_ms": [
+     0.1083,
+     0.0961
+    ],
+    "factor_over_solve": [
+     136.9,
+     139.2
+    ],
+    "stage_block_ms": [
+     15.696,
+     14.144
+    ]
+   },
+   "supernodal": {
+    "factor_ms": [
+     2.219,
+     1.924
+    ],
+    "solve_ms": [
+     0.0684,
+     0.0682
+    ],
+    "factor_over_solve": [
+     32.4,
+     28.2
+    ],
+    "stage_block_ms": [
+     2.766,
+     2.47
+    ]
+   },
+   "stage_block_simplicial_over_supernodal": [
+    5.67,
+    5.73
+   ]
+  },
+  {
+   "dimension": 3,
+   "points_per_axis": 12,
+   "n": 1728,
+   "library_selects": [
+    "supernodal"
+   ],
+   "simplicial": {
+    "factor_ms": [
+     42.57,
+     42.138
+    ],
+    "solve_ms": [
+     0.2229,
+     0.2256
+    ],
+    "factor_over_solve": [
+     191.0,
+     186.8
+    ],
+    "stage_block_ms": [
+     44.353,
+     43.943
+    ]
+   },
+   "supernodal": {
+    "factor_ms": [
+     5.818,
+     5.783
+    ],
+    "solve_ms": [
+     0.2258,
+     0.181
+    ],
+    "factor_over_solve": [
+     25.8,
+     32.0
+    ],
+    "stage_block_ms": [
+     7.624,
+     7.231
+    ]
+   },
+   "stage_block_simplicial_over_supernodal": [
+    5.82,
+    6.08
+   ]
+  },
+  {
+   "dimension": 3,
+   "points_per_axis": 14,
+   "n": 2744,
+   "library_selects": [
+    "supernodal"
+   ],
+   "simplicial": {
+    "factor_ms": [
+     162.906,
+     161.865
+    ],
+    "solve_ms": [
+     0.6737,
+     0.5385
+    ],
+    "factor_over_solve": [
+     241.8,
+     300.6
+    ],
+    "stage_block_ms": [
+     168.295,
+     166.174
+    ]
+   },
+   "supernodal": {
+    "factor_ms": [
+     11.243,
+     10.687
+    ],
+    "solve_ms": [
+     0.4089,
+     0.3814
+    ],
+    "factor_over_solve": [
+     27.5,
+     28.0
+    ],
+    "stage_block_ms": [
+     14.514,
+     13.737
+    ]
+   },
+   "stage_block_simplicial_over_supernodal": [
+    11.6,
+    12.1
+   ]
+  },
+  {
+   "dimension": 3,
+   "points_per_axis": 16,
+   "n": 4096,
+   "library_selects": [
+    "supernodal"
+   ],
+   "simplicial": {
+    "factor_ms": [
+     358.786,
+     349.2
+    ],
+    "solve_ms": [
+     1.0103,
+     0.9935
+    ],
+    "factor_over_solve": [
+     355.1,
+     351.5
+    ],
+    "stage_block_ms": [
+     366.868,
+     357.148
+    ]
+   },
+   "supernodal": {
+    "factor_ms": [
+     21.753,
+     24.674
+    ],
+    "solve_ms": [
+     0.6672,
+     0.6891
+    ],
+    "factor_over_solve": [
+     32.6,
+     35.8
+    ],
+    "stage_block_ms": [
+     27.091,
+     30.187
+    ]
+   },
+   "stage_block_simplicial_over_supernodal": [
+    13.54,
+    11.83
+   ]
+  },
+  {
+   "dimension": 3,
+   "points_per_axis": 20,
+   "n": 8000,
+   "library_selects": [
+    "supernodal"
+   ],
+   "simplicial": {
+    "factor_ms": [
+     1836.052,
+     1858.185
+    ],
+    "solve_ms": [
+     3.1094,
+     5.6246
+    ],
+    "factor_over_solve": [
+     590.5,
+     330.4
+    ],
+    "stage_block_ms": [
+     1860.928,
+     1903.181
+    ]
+   },
+   "supernodal": {
+    "factor_ms": [
+     110.634,
+     129.012
+    ],
+    "solve_ms": [
+     2.0156,
+     2.431
+    ],
+    "factor_over_solve": [
+     54.9,
+     53.1
+    ],
+    "stage_block_ms": [
+     126.759,
+     148.46
+    ]
+   },
+   "stage_block_simplicial_over_supernodal": [
+    14.68,
+    12.82
+   ]
+  },
+  {
+   "dimension": 3,
+   "points_per_axis": 24,
+   "n": 13824,
+   "library_selects": [
+    "supernodal"
+   ],
+   "simplicial": {
+    "factor_ms": [
+     6098.056,
+     5799.069
+    ],
+    "solve_ms": [
+     12.9281,
+     13.0237
+    ],
+    "factor_over_solve": [
+     471.7,
+     445.3
+    ],
+    "stage_block_ms": [
+     6201.481,
+     5903.259
+    ]
+   },
+   "supernodal": {
+    "factor_ms": [
+     241.634,
+     240.257
+    ],
+    "solve_ms": [
+     6.708,
+     5.0449
+    ],
+    "factor_over_solve": [
+     36.0,
+     47.6
+    ],
+    "stage_block_ms": [
+     295.298,
+     280.616
+    ]
+   },
+   "stage_block_simplicial_over_supernodal": [
+    21.0,
+    21.04
+   ]
+  }
+ ],
+ "end_to_end": [
+  {
+   "dimension": 2,
+   "points_per_axis": 24,
+   "n": 576,
+   "rtol": 1e-06,
+   "accepted": 35,
+   "rejected": 0,
+   "wall_ms_library_selection": [
+    35.9,
+    34.9
+   ],
+   "wall_ms_supernodal": [
+    25.3,
+    23.5
+   ],
+   "library_selection_over_supernodal": [
+    1.42,
+    1.49
+   ],
+   "same_steps_and_counters": true,
+   "same_error_to_1e-6_relative": true
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 24,
+   "n": 576,
+   "rtol": 0.0001,
+   "accepted": 19,
+   "rejected": 0,
+   "wall_ms_library_selection": [
+    19.1,
+    19.2
+   ],
+   "wall_ms_supernodal": [
+    14.1,
+    13.2
+   ],
+   "library_selection_over_supernodal": [
+    1.35,
+    1.46
+   ],
+   "same_steps_and_counters": true,
+   "same_error_to_1e-6_relative": true
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 48,
+   "n": 2304,
+   "rtol": 1e-06,
+   "accepted": 41,
+   "rejected": 0,
+   "wall_ms_library_selection": [
+    303.2,
+    300.1
+   ],
+   "wall_ms_supernodal": [
+    140.5,
+    138.8
+   ],
+   "library_selection_over_supernodal": [
+    2.16,
+    2.16
+   ],
+   "same_steps_and_counters": true,
+   "same_error_to_1e-6_relative": true
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 48,
+   "n": 2304,
+   "rtol": 0.0001,
+   "accepted": 21,
+   "rejected": 0,
+   "wall_ms_library_selection": [
+    155.5,
+    154.4
+   ],
+   "wall_ms_supernodal": [
+    74.0,
+    73.4
+   ],
+   "library_selection_over_supernodal": [
+    2.1,
+    2.1
+   ],
+   "same_steps_and_counters": true,
+   "same_error_to_1e-6_relative": true
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 64,
+   "n": 4096,
+   "rtol": 1e-06,
+   "accepted": 43,
+   "rejected": 0,
+   "wall_ms_library_selection": [
+    894.8,
+    817.5
+   ],
+   "wall_ms_supernodal": [
+    311.3,
+    313.6
+   ],
+   "library_selection_over_supernodal": [
+    2.87,
+    2.61
+   ],
+   "same_steps_and_counters": true,
+   "same_error_to_1e-6_relative": true
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 64,
+   "n": 4096,
+   "rtol": 0.0001,
+   "accepted": 22,
+   "rejected": 0,
+   "wall_ms_library_selection": [
+    450.1,
+    405.1
+   ],
+   "wall_ms_supernodal": [
+    154.2,
+    178.8
+   ],
+   "library_selection_over_supernodal": [
+    2.92,
+    2.27
+   ],
+   "same_steps_and_counters": true,
+   "same_error_to_1e-6_relative": true
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 80,
+   "n": 6400,
+   "rtol": 1e-06,
+   "accepted": 45,
+   "rejected": 0,
+   "wall_ms_library_selection": [
+    1552.9,
+    1540.9
+   ],
+   "wall_ms_supernodal": [
+    524.6,
+    530.7
+   ],
+   "library_selection_over_supernodal": [
+    2.96,
+    2.9
+   ],
+   "same_steps_and_counters": true,
+   "same_error_to_1e-6_relative": true
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 80,
+   "n": 6400,
+   "rtol": 0.0001,
+   "accepted": 23,
+   "rejected": 0,
+   "wall_ms_library_selection": [
+    889.8,
+    807.8
+   ],
+   "wall_ms_supernodal": [
+    269.9,
+    329.5
+   ],
+   "library_selection_over_supernodal": [
+    3.3,
+    2.45
+   ],
+   "same_steps_and_counters": true,
+   "same_error_to_1e-6_relative": true
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 96,
+   "n": 9216,
+   "rtol": 1e-06,
+   "accepted": 46,
+   "rejected": 0,
+   "wall_ms_library_selection": [
+    823.8,
+    944.0
+   ],
+   "wall_ms_supernodal": [
+    818.7,
+    902.1
+   ],
+   "library_selection_over_supernodal": [
+    1.01,
+    1.05
+   ],
+   "same_steps_and_counters": true,
+   "same_error_to_1e-6_relative": true
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 96,
+   "n": 9216,
+   "rtol": 0.0001,
+   "accepted": 23,
+   "rejected": 0,
+   "wall_ms_library_selection": [
+    483.5,
+    512.1
+   ],
+   "wall_ms_supernodal": [
+    422.0,
+    588.2
+   ],
+   "library_selection_over_supernodal": [
+    1.15,
+    0.87
+   ],
+   "same_steps_and_counters": true,
+   "same_error_to_1e-6_relative": true
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 160,
+   "n": 25600,
+   "rtol": 1e-06,
+   "accepted": 50,
+   "rejected": 0,
+   "wall_ms_library_selection": [
+    3477.4,
+    3284.7
+   ],
+   "wall_ms_supernodal": [
+    3231.6,
+    3435.6
+   ],
+   "library_selection_over_supernodal": [
+    1.08,
+    0.96
+   ],
+   "same_steps_and_counters": true,
+   "same_error_to_1e-6_relative": true
+  },
+  {
+   "dimension": 2,
+   "points_per_axis": 160,
+   "n": 25600,
+   "rtol": 0.0001,
+   "accepted": 25,
+   "rejected": 0,
+   "wall_ms_library_selection": [
+    1741.2,
+    1704.8
+   ],
+   "wall_ms_supernodal": [
+    1722.0,
+    1795.1
+   ],
+   "library_selection_over_supernodal": [
+    1.01,
+    0.95
+   ],
+   "same_steps_and_counters": true,
+   "same_error_to_1e-6_relative": true
+  },
+  {
+   "dimension": 3,
+   "points_per_axis": 8,
+   "n": 512,
+   "rtol": 1e-06,
+   "accepted": 30,
+   "rejected": 0,
+   "wall_ms_library_selection": [
+    184.3,
+    146.6
+   ],
+   "wall_ms_supernodal": [
+    35.5,
+    51.9
+   ],
+   "library_selection_over_supernodal": [
+    5.19,
+    2.82
+   ],
+   "same_steps_and_counters": true,
+   "same_error_to_1e-6_relative": true
+  },
+  {
+   "dimension": 3,
+   "points_per_axis": 8,
+   "n": 512,
+   "rtol": 0.0001,
+   "accepted": 17,
+   "rejected": 0,
+   "wall_ms_library_selection": [
+    59.8,
+    64.9
+   ],
+   "wall_ms_supernodal": [
+    18.5,
+    27.3
+   ],
+   "library_selection_over_supernodal": [
+    3.24,
+    2.37
+   ],
+   "same_steps_and_counters": true,
+   "same_error_to_1e-6_relative": true
+  },
+  {
+   "dimension": 3,
+   "points_per_axis": 12,
+   "n": 1728,
+   "rtol": 1e-06,
+   "accepted": 34,
+   "rejected": 0,
+   "wall_ms_library_selection": [
+    249.6,
+    239.2
+   ],
+   "wall_ms_supernodal": [
+    265.1,
+    239.5
+   ],
+   "library_selection_over_supernodal": [
+    0.94,
+    1.0
+   ],
+   "same_steps_and_counters": true,
+   "same_error_to_1e-6_relative": true
+  },
+  {
+   "dimension": 3,
+   "points_per_axis": 12,
+   "n": 1728,
+   "rtol": 0.0001,
+   "accepted": 18,
+   "rejected": 0,
+   "wall_ms_library_selection": [
+    128.2,
+    133.8
+   ],
+   "wall_ms_supernodal": [
+    129.2,
+    165.6
+   ],
+   "library_selection_over_supernodal": [
+    0.99,
+    0.81
+   ],
+   "same_steps_and_counters": true,
+   "same_error_to_1e-6_relative": true
+  },
+  {
+   "dimension": 3,
+   "points_per_axis": 16,
+   "n": 4096,
+   "rtol": 1e-06,
+   "accepted": 36,
+   "rejected": 0,
+   "wall_ms_library_selection": [
+    1105.0,
+    1110.7
+   ],
+   "wall_ms_supernodal": [
+    1186.3,
+    1167.2
+   ],
+   "library_selection_over_supernodal": [
+    0.93,
+    0.95
+   ],
+   "same_steps_and_counters": true,
+   "same_error_to_1e-6_relative": true
+  },
+  {
+   "dimension": 3,
+   "points_per_axis": 16,
+   "n": 4096,
+   "rtol": 0.0001,
+   "accepted": 19,
+   "rejected": 0,
+   "wall_ms_library_selection": [
+    598.4,
+    602.0
+   ],
+   "wall_ms_supernodal": [
+    582.7,
+    709.2
+   ],
+   "library_selection_over_supernodal": [
+    1.03,
+    0.85
+   ],
+   "same_steps_and_counters": true,
+   "same_error_to_1e-6_relative": true
+  }
+ ]
+}

@@ -90,6 +90,32 @@
    "node": "E7",
    "verdict": "EMULATED_HOLDS_ON_PARABOLIC",
    "basis": "results/E7_STALE_SCALED_W.json"
+  },
+  {
+   "node": "UC-C6",
+   "verdict": "HOLDS",
+   "basis": "5 new contract tests; results/UC_C6_SUMMARY.json; results/UC_K2B_LU_PATHS_2D.jsonl, results/UC_K2B_LU_PATHS_3D.jsonl",
+   "numbers": {
+    "library_selection_over_supernodal_wall": {
+     "2D_576": "1.35 to 1.49",
+     "2D_2304": "2.10 to 2.16",
+     "2D_4096": "2.27 to 2.92",
+     "2D_6400": "2.45 to 3.30",
+     "3D_512": "2.37 to 5.19",
+     "controls_same_path": "0.81 to 1.15"
+    },
+    "factor_over_solve": {
+     "2D_library_selection_576_to_6400": "38 to 88",
+     "2D_supernodal_576_to_90000": "12 to 21",
+     "3D_supernodal_512_to_13824": "21 to 55"
+    }
+   }
+  },
+  {
+   "node": "K2b",
+   "verdict": "CORRECTS_THE_RECORD",
+   "basis": "results/UC_REGIME_THRESHOLDS.json; THEORY.md Addendum A",
+   "statement": "'No measured configuration reaches a threshold of the regime inequality' is withdrawn. The inequality is reached by the Cayley and the unrelaxed arm on the simplicial path of the sparse LU in 2D (predicted 0.64 to 1.41 and 0.71 to 1.36) and at the top of the F/S range in 3D (0.81 to 1.64 and 0.86 to 1.68). In both places a cheaper remedy is measured. No decision changes."
   }
  ],
  "tests_run": {
@@ -133,6 +159,18 @@
   {
    "mutation": "stage policy and relaxation ignored by the adapters; separable refusal dropped",
    "detected_by": "5 of 8 tests of uc_registry_method_params"
+  },
+  {
+   "mutation": "the two forced LU paths swapped in the core mapping",
+   "detected_by": "1 of 4 tests of uc_sparse_lu_path_contracts"
+  },
+  {
+   "mutation": "the existing sparse constructor delegating with the supernodal path",
+   "detected_by": "1 of 4 tests of uc_sparse_lu_path_contracts"
+  },
+  {
+   "mutation": "the sparse client ignoring the stated path",
+   "detected_by": "1 of 5 tests of uc_sparse_lu_client_contracts"
   }
  ],
  "lint": {
@@ -143,7 +181,15 @@
    "rodas5p-integrators (lib)": 67,
    "vigilode (lib)": 28
   },
-  "note": "-D warnings fails on the parent under the stable toolchain; the pinned toolchain could not be installed, so the repository's lint command was not reproduced"
+  "note": "-D warnings fails on the parent under the stable toolchain; the pinned toolchain could not be installed, so the repository's lint command was not reproduced",
+  "after_node_UC-C6": {
+   "diagnostics_in_the_23_changed_files": 0,
+   "warnings_in_files_of_the_parent": {
+    "rodas5p-core (lib)": 8,
+    "rodas5p-integrators (lib)": 67,
+    "vigilode (lib)": 28
+   }
+  }
  },
  "format": {
   "command": "rustfmt --edition 2024 --check <file> on each of the 20 changed Rust files (stable)",
@@ -152,7 +198,16 @@
    "crates/rodas5p-core/src/lib.rs",
    "crates/rodas5p-integrators/src/lib.rs"
   ],
-  "note": "the differences in the two crate roots are in lines of the parent (order of the frg_* module declarations, one re-export list); no line added by this run is reported. cargo fmt --check reports differences in files of the parent under the stable toolchain"
+  "note": "the differences in the two crate roots are in lines of the parent (order of the frg_* module declarations, one re-export list); no line added by this run is reported. cargo fmt --check reports differences in files of the parent under the stable toolchain",
+  "after_node_UC-C6": {
+   "pass": 21,
+   "of": 23,
+   "differences": [
+    "crates/rodas5p-core/src/lib.rs",
+    "crates/rodas5p-integrators/src/lib.rs"
+   ],
+   "note": "differences in lines of the parent only"
+  }
  },
  "not_run": [
   "full vigilode suite",
@@ -161,7 +216,9 @@
   "integrator test files other than the listed ones",
   "independent review of the diff and of the decisions",
   "external solvers (CVODE, RADAU5, OrdinaryDiffEq) natively",
-  "GPU hypothesis H9"
+  "GPU hypothesis H9",
+  "a lagged driver over a sparse factor (the regime predictions of Addendum A are a model evaluated on measured kernel ratios)",
+  "the two LU paths on patterns that are not grids"
  ],
  "deviations": [
   "stable toolchain instead of the pinned one",
@@ -175,7 +232,8 @@
   "E6",
   "prediction A4 (dense break-even)",
   "prediction A5 (sparse 3D break-even)",
-  "draft claim A9 (sparse client leads in 3D)"
+  "draft claim A9 (sparse client leads in 3D)",
+  "claim A10 (no configuration reaches a threshold): withdrawn"
  ],
  "artifacts": {
   "results/E1_RESULTS.json": {
@@ -230,9 +288,25 @@
    "bytes": 23553,
    "sha256": "40d53b28401d468067277b781edef308a0d02a18c75157308916f80aef8f264a"
   },
+  "results/UC_C6_SPARSE_PATHS.jsonl": {
+   "bytes": 32931,
+   "sha256": "d917b85979c15a7834942f26b1da69c6d792fdbaf4ceb019340ab2300e4c97fd"
+  },
+  "results/UC_C6_SUMMARY.json": {
+   "bytes": 21857,
+   "sha256": "f3237eec0e0b530dc419b19f6af51267c7f1d844f64520c1d8d7cef1cf0e2aa3"
+  },
   "results/UC_K1_KERNEL_RATES.jsonl": {
    "bytes": 2008,
    "sha256": "7c546f7c4840567ffbc31df7ca2f4e9aa19440eef7c90f17da7dcf317c2a3fd6"
+  },
+  "results/UC_K2B_LU_PATHS_2D.jsonl": {
+   "bytes": 27815,
+   "sha256": "2c949746a11443c08572adc8d7ef3706864bbb6203a58505028c65c1de8f472a"
+  },
+  "results/UC_K2B_LU_PATHS_3D.jsonl": {
+   "bytes": 12890,
+   "sha256": "4939f565ffc9809e57e13730fc7078e921b717738f70d7727728caf0e763e1ad"
   },
   "results/UC_K2_SPARSE_RATES_2D.jsonl": {
    "bytes": 1080,
@@ -242,6 +316,10 @@
    "bytes": 1105,
    "sha256": "0c80937a6e9735791117c51214b93724ea1df9d6562ee5ab46416923b09c5019"
   },
+  "results/UC_K2_SPARSE_RATES_SMALL.jsonl": {
+   "bytes": 10209,
+   "sha256": "d32b5880fc5d7362d2ebbd1a4af85af7ed727d7879cf20ad81255077ef4c1952"
+  },
   "results/UC_N3_LOCAL_n300.jsonl": {
    "bytes": 5079,
    "sha256": "73df810928214ffa4d2e573a8bc3b68aa3d60ba701f413f9090df6270c20c464"
@@ -249,16 +327,81 @@
   "results/UC_N3_LOCAL_n600.jsonl": {
    "bytes": 5059,
    "sha256": "5c6caaa2a12676b49127132a21fd108bbe7fbc01d84e1a6432d0d6e324d63ccc"
+  },
+  "results/UC_REGIME_THRESHOLDS.json": {
+   "bytes": 25261,
+   "sha256": "21b8a6dfd511130b2294573151be321082d2c5eb12df2a297e37fcfbf50baf07"
   }
  },
  "corrections": [
   "The addendum for UC-N3-local in PREREGISTRATION.md and the messages of commits f93e14ad and 0d15e69a quote wall-time ratios of the lagged arms as '8 to 11', '3.6 to 9' and '1.7 to 11'. The result files give: transport arms 7.8 to 14.3 on the two gate cases at rtol 1e-6 (the 14.3 is one slow median for one term on Brusselator n = 100), 7.6 to 8.9 on Brusselator n = 400, and 1.7 to 14.3 over every lagged arm and case. A correction note is appended to PREREGISTRATION.md; no gate depends on these numbers.",
-  "CODING.md, stage 9, said that lint with -D warnings was run. It was not: clippy ran without -D warnings. The sentence is replaced by the exact command and counts; the same counts are in the lint block of this file."
+  "CODING.md, stage 9, said that lint with -D warnings was run. It was not: clippy ran without -D warnings. The sentence is replaced by the exact command and counts; the same counts are in the lint block of this file.",
+  "THEORY.md section 9.1 and the outcome paragraph of PREREGISTRATION.md said that no measured configuration reaches a threshold of the regime inequality, quoting 16 to 20 for the sparse factor in 2D. The committed file results/UC_K2_SPARSE_RATES_2D.jsonl held 69 at 2500 unknowns, which the text left out, and the thresholds quoted were those of single cases. Corrected in THEORY.md (Addendum A, claim A10), REPORT_KO.md (section 8) and an appended note in PREREGISTRATION.md; the numbers are in results/UC_REGIME_THRESHOLDS.json.",
+  "CODING.md said 841 inserted lines in src/ before node UC-C6; git diff --numstat gives 820."
  ],
  "code_delta": {
   "against": "f16a45f7",
-  "files_under_crates": 20,
-  "insertions": 3737,
-  "deletions": 21
- }
+  "files_under_crates": 23,
+  "insertions": 4363,
+  "deletions": 23,
+  "insertions_in_src": 893,
+  "deletions_in_src": 23,
+  "before_node_UC-C6": {
+   "files_under_crates": 20,
+   "insertions": 3737,
+   "deletions": 21,
+   "insertions_in_src": 820
+  }
+ },
+ "commits_code_and_records": [
+  "883b587d test(sparse): pin the default-path identity on both sides of the library's switch in 2D",
+  "37952519 feat(sparse): caller-stated numeric path of the sparse LU (node UC-C6)",
+  "a4fe5b05 research(uc): state the lint and format checks that were actually run",
+  "134bdf39 research(uc): correct quoted wall-time ranges; tighten two statements of the theory record",
+  "0d15e69a research(uc): referee report, theory and coding records, capability matrix, follow-up plan",
+  "40a5fa0c test(uc): drop redundant integer casts in the lagged contract tests",
+  "b874634d feat(stage-clients): sparse direct stage client (node V11 was reserved); kernel-rate diagnostics",
+  "aabe9878 feat(registry): reach stage policies, separable stages and lagged relaxations through MethodParams",
+  "f93e14ad research(uc): record UC-C3 native counts (PASS on the B1 count gate); preregister dense cost diagnostic",
+  "3ff26cec research(uc): record UC-C2 native counts (FAIL on the B1 gate); preregister UC-C3 transport arm",
+  "9327781a research(uc): preregister Cayley relaxation of the lagged-LU driver; add transport kernel"
+ ],
+ "tests_run_final_code": {
+  "note": "all binaries below were run on the final code of the branch (after node UC-C6)",
+  "rodas5p-core": {
+   "uc_sparse_lu_path_contracts": "4 passed",
+   "sparse_direct_contract": "2 passed",
+   "production_audit_sparse": "3 passed",
+   "resolvent_transport_contracts": "8 passed"
+  },
+  "rodas5p-integrators": {
+   "uc_lagged_cayley_contracts": "9 passed",
+   "uc_sparse_lu_client_contracts": "5 passed",
+   "b1_lagged_contracts": "5 passed, 1 ignored",
+   "b1b_gmres_contracts": "8 passed, 1 ignored",
+   "b1c_staleness_contracts": "6 passed, 1 ignored",
+   "b1d_resolvent_contracts": "4 passed, 1 ignored"
+  },
+  "vigilode": {
+   "uc_registry_method_params": "8 passed",
+   "unified_frontend_contracts": "31 passed",
+   "registry_contracts": "5 passed",
+   "portfolio": "5 passed",
+   "banded_stage_policy": "3 passed",
+   "matrix_free_portfolio": "2 passed",
+   "spatial_separable": "11 passed, 3 ignored",
+   "default_path_golden": "11 passed",
+   "unified_router_contracts": "36 passed",
+   "unified_production_solver_contracts": "6 passed",
+   "unified_method_capabilities": "6 passed",
+   "unified_method_sessions": "6 passed"
+  },
+  "totals": {
+   "vigilode": "130 passed, 0 failed, 3 ignored, 12 binaries",
+   "rodas5p-integrators": "37 passed, 0 failed, 4 ignored, 6 binaries",
+   "rodas5p-core": "17 passed, 0 failed, 4 binaries"
+  },
+  "plan_validator": "python3 tools/validate_vigilode_v03_plan.py: PASS"
+ },
+ "commits_note": "the commit that adds this file version is not in the list; see git log of the branch"
 }

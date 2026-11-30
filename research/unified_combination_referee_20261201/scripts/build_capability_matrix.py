@@ -62,7 +62,7 @@ UNITS = [
  dict(id="L5", name="Sparse direct LU", pattern=r"sparse_direct|stage_clients/sparse_lu",
       reach="crate-only", families=["rodas5p"],
       evidence="Kernel used by tests only; the stage client was a one-line stub.",
-      this_run="Stage client implemented (coloured JVP assembly, one symbolic analysis). Agrees with the dense driver step for step. Fastest route of UC-C5 in 2D at every size; in 3D second to the matrix-free policy P2. Not yet in the facade."),
+      this_run="Stage client implemented (coloured JVP assembly, one symbolic analysis). Agrees with the dense driver step for step. Fastest route of UC-C5 in 2D at every size; in 3D second to the matrix-free policy P2. Not yet in the facade. UC-C6: the numeric path of the LU can be stated; below about 10^4 unknowns in 2D the library selects the simplicial path, and the supernodal path is 1.35 to 3.3 times faster end to end there."),
  dict(id="L6", name="Structured and Schur stage solvers (graph Schur, bordered, low rank, collective)", pattern=r"graph_schur|structured|bordered|low_rank|collective_direct|schur",
       reach="facade-opt-in", families=["rodas5p"],
       evidence="Own front doors (structured, graph_schur, low_rank_endpoint).", this_run="Not run. Not reachable through the registry (plan node UC-P3)."),
@@ -116,7 +116,7 @@ UNITS = [
 # pairs: (unit a, unit b, status, note); status: tried-positive | tried-negative | never | ruled-out
 PAIRS = [
  ("I6", "L1", "tried-negative", "Stored dense factor as preconditioner of exact stage solves: count gate passes with transport, cost negative (UC-C3, UC-N3-local)."),
- ("I6", "L5", "ruled-out", "Stored sparse factor: predicted cost ratio 0.9 to 1.1 against the fresh sparse route (K2, E6), and in 3D the fresh sparse route is itself 1.5 to 5.5 times slower than the matrix-free policy P2 (UC-C5)."),
+ ("I6", "L5", "ruled-out", "Stored sparse factor: on the supernodal path the regime inequality gives every lagged arm at least 1.22 in 2D and the Cayley arm 0.81 to 1.64 in 3D (UC_REGIME_THRESHOLDS.json; a prediction), and in 3D the fresh sparse route is itself 1.5 to 5.5 times slower than the matrix-free policy P2 (UC-C5). On the simplicial path in 2D the inequality is reached (Cayley 0.64 to 1.41); stating the supernodal path is the measured remedy there (UC-C6)."),
  ("I6", "L7", "ruled-out", "Shared Krylov space over a stale factor: the remainder has full rank above the stage tolerance (E5)."),
  ("I6", "L3", "tried-negative", "GMRES with the stored factor (b1b) is invariant under the scalar relaxation; the transport as its preconditioner was not run."),
  ("I7", "C4", "never", "W5 table, frozen Jacobian, held step: emulated in E4 and E7; needs a native controller with a dead band."),

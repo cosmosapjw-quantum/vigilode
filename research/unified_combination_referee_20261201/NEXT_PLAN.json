@@ -49,7 +49,8 @@
    "id": "OD-5",
    "question": "Close the lagged-factor line as an accelerator now? (UC-N4 stays in the plan only as a conditional node.)",
    "default": "close now",
-   "blocks": []
+   "blocks": [],
+   "note": "Basis restated after the closeout (THEORY.md, Addendum A): the regime inequality is reached by the Cayley and the unrelaxed arm on the simplicial path of the sparse LU in 2D and at the top of the F/S range in 3D; in both places a cheaper remedy is measured (the supernodal path; the matrix-free policy P2)."
   },
   {
    "id": "OD-6",
@@ -58,6 +59,12 @@
    "blocks": [
     "UC-K1"
    ]
+  },
+  {
+   "id": "OD-7",
+   "question": "Default numeric path of the sparse route's LU: the library's selection, or the supernodal path? Measured only on grid stage matrices, where the supernodal path is faster at every size (576 to 90000 unknowns in 2D, 512 to 13824 in 3D).",
+   "default": "library's selection until UC-P1 has timed patterns that are not grids; the facade option states the path",
+   "blocks": []
   }
  ],
  "nodes": [
@@ -73,27 +80,30 @@
     "H8",
     "H10"
    ],
-   "why": "UC-C5: on a non-separable grid in 2D the sparse stage client is the fastest of four routes at every size measured (2.4 to 36 times the banded driver, 1.9 to 87 times the better matrix-free policy from 2304 unknowns). In 3D it is second to the matrix-free policy P2 and the robust route where GMRES fails. It exists in the integrator crate only.",
+   "why": "UC-C5: on a non-separable grid in 2D the sparse stage client is the fastest of four routes at every size measured (2.4 to 36 times the banded driver, 1.9 to 87 times the better matrix-free policy from 2304 unknowns). In 3D it is second to the matrix-free policy P2 and the robust route where GMRES fails. It exists in the integrator crate only. Addendum (UC-C6): below about 10^4 unknowns in 2D the library's selection of the LU path is the slower one; the client can state the path (SparseLuStageClient::with_path), which is 1.35 to 3.3 times faster end to end from 576 to 6400 unknowns.",
    "files": [
     "crates/vigilode/src/unified/mod.rs",
     "crates/vigilode/src/solve.rs",
     "crates/vigilode/src/selection/frontend.rs",
     "crates/vigilode/src/records.rs",
     "crates/vigilode/src/error.rs",
-    "crates/vigilode/tests/uc_sparse_route_contracts.rs"
+    "crates/vigilode/tests/uc_sparse_route_contracts.rs",
+    "crates/rodas5p-core/examples/uc_sparse_lu_paths.rs"
    ],
    "steps": [
     "Add StagePolicy::SparseDirect and VigilODE::solve_sparse. Admit Jacobian::SparseJvp with a general pattern, identity mass, end-point output, scalar or vector atol; refuse everything else with a new Unsupported::SparsePolicyRequiresSparsePattern before any callback.",
     "Lower the facade pattern to rodas5p_integrators::stage_clients::assembly::SparsityPattern and run integrate_rodas5p_fast_client_observed_with_atol with SparseLuStageClient.",
     "Record DriverWork::SparseClient { client, colours, stored_entries } and map it in executed_facade_route.",
     "Route-time refusal in rodas5p_stage_refusal; the planned route is ImplementedUnqualified.",
-    "Optional second Jacobian source: coloured finite differences of the right-hand side through the engine of stage_clients/assembly, for a declared pattern without a JVP."
+    "Optional second Jacobian source: coloured finite differences of the right-hand side through the engine of stage_clients/assembly, for a declared pattern without a JVP.",
+    "State the numeric path of the sparse LU through the facade option and record it in DriverWork::SparseClient. Before registering the route, time both paths (rodas5p-core/examples/uc_sparse_lu_paths.rs and one end-to-end run each) on the pattern families the facade admits: 2D and 3D box grids, the latitude-longitude pattern of the sphere, a 1D reaction-diffusion band, a kinetics pattern (HIRES, OREGO sized up by replication), a random sparse pattern. Fix the rule for the default from those numbers (owner decision OD-7)."
    ],
    "acceptance": [
     "Registry run equals the direct client run bit for bit (states, counters).",
     "default_path_golden, unified_frontend_contracts and registry_contracts unchanged.",
     "A refusal enters no callback (counted).",
-    "examples/uc_grid_routes reproduced through VigilODE::solve_method with identical counters for the sparse arm."
+    "examples/uc_grid_routes reproduced through VigilODE::solve_method with identical counters for the sparse arm.",
+    "The route's record names the LU path. On the UC-C5 problem at 2D m = 48 and m = 80 a registry run on the supernodal path has the counters of results/UC_C6_SPARSE_PATHS.jsonl."
    ],
    "kill": null,
    "preregister": false
@@ -256,9 +266,9 @@
     "H1",
     "H3"
    ],
-   "why": "K2 and E6 predict a cost ratio of 0.9 to 1.1 against the fresh sparse route, and in 3D that route is already 1.5 to 5.5 times slower than the matrix-free policy P2 (UC-C5). The test is worth running only for problems on which GMRES fails and UC-P2 does not repair it.",
+   "why": "The regime inequality on the measured ratios (results/UC_REGIME_THRESHOLDS.json) puts the Cayley arm at 0.81 to 1.64 of the fresh sparse route in 3D on the supernodal path, below 1 only at the top of the measured range of F/S and with the counts of tight tolerances; the transport arms stay above 1.17. In 3D that route is itself 1.5 to 5.5 times slower than the matrix-free policy P2 (UC-C5). The test is worth running only for problems on which GMRES fails and UC-P2 does not repair it. In 2D the inequality is reached only on the simplicial path, where stating the supernodal path is the remedy (UC-C6).",
    "steps": [
-    "Lagged driver over the sparse client (stored sparse factor, product by the assembled sparse Jacobian).",
+    "Lagged driver over the sparse client on the supernodal path (stored sparse factor, product by the assembled sparse Jacobian); arms: unrelaxed and Cayley.",
     "UC-C5 problem in 3D at m = 24 and m = 32, rtol 1e-6 and 1e-8, three timed runs."
    ],
    "acceptance": [
@@ -501,6 +511,20 @@
     "research/unified_combination_referee_20261201/results/UC_C5_ROUTES_2D.jsonl",
     "research/unified_combination_referee_20261201/results/UC_C5_ROUTES_3D.jsonl",
     "research/unified_combination_referee_20261201/results/UC_C5_SUMMARY.json"
+   ]
+  },
+  {
+   "id": "UC-C6",
+   "what": "SparseLuPath: caller-stated numeric path of the sparse LU in SparseDirectSolver and SparseLuStageClient; kernel and end-to-end measurements; correction of the regime statement",
+   "evidence": [
+    "crates/rodas5p-core/tests/uc_sparse_lu_path_contracts.rs",
+    "crates/rodas5p-integrators/tests/uc_sparse_lu_client_contracts.rs",
+    "research/unified_combination_referee_20261201/results/UC_K2_SPARSE_RATES_SMALL.jsonl",
+    "research/unified_combination_referee_20261201/results/UC_K2B_LU_PATHS_2D.jsonl",
+    "research/unified_combination_referee_20261201/results/UC_K2B_LU_PATHS_3D.jsonl",
+    "research/unified_combination_referee_20261201/results/UC_C6_SPARSE_PATHS.jsonl",
+    "research/unified_combination_referee_20261201/results/UC_C6_SUMMARY.json",
+    "research/unified_combination_referee_20261201/results/UC_REGIME_THRESHOLDS.json"
    ]
   }
  ]

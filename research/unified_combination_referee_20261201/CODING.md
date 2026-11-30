@@ -40,8 +40,10 @@ SciPy for the emulations. `CARGO_TARGET_DIR` outside the repository.
 | UC-C4 | `vigilode/src/selection/{frontend,adapters}.rs`, `selection.rs`, `unified/mod.rs` | Three fields in `MethodParams` (`stages`, `separable`, `lagged_relaxation`), a pure `rodas5p_stage_refusal`, route qualification `ImplementedUnqualified` for a candidate stage solver, `ExplicitChoiceOnly` under the general surface and the ranking. No catalog entry changes. | New variant labels in the catalog: would change the catalog version; left to an owner decision. |
 | UC-C5 | `stage_clients/sparse_lu.rs` (was one line) | `SparseLuStageClient` over `assembly::SparsityPattern`: Jacobian from one JVP per colour group, `SparseDirectSolver` with one symbolic analysis, uncovered rows checked for an exact zero. | A sparse back end inside `AssemblyStageClient`: that client builds the Jacobian by finite differences and owns threading; the sparse client needs neither. |
 
-Code delta against the parent: 20 files under `crates/`, 3737 insertions, 21 deletions, of which 841
-inserted lines in `src/` and the rest in tests and examples.
+Code delta against the parent: 20 files under `crates/`, 3737 insertions, 21 deletions, of which 820
+inserted lines in `src/` (`git diff --numstat`; an earlier text of this record said 841) and the rest in
+tests and examples. With node UC-C6 (below): 23 files, 4363 insertions, 23 deletions, 893 inserted
+lines in `src/`.
 
 ## Stage 6. Unit and contract validation
 
@@ -53,6 +55,7 @@ inserted lines in `src/` and the rest in tests and examples.
 | `vigilode` `uc_registry_method_params` | 8 passed | defaults are the shipped adapters; every stage policy, the separable solver and the relaxations through the registry equal their direct entry bit for bit; refusals with the direct entry's reason and no callback; general surface and ranking refuse a stage declaration |
 | regression, `vigilode` | 122 passed, 0 failed, 3 ignored in 11 binaries | `unified_frontend_contracts` 31, `registry_contracts` 5, `portfolio` 5, `banded_stage_policy` 3, `matrix_free_portfolio` 2, `spatial_separable` 11, `default_path_golden` 11, `unified_router_contracts` 36, `unified_production_solver_contracts` 6, `unified_method_capabilities` 6, `unified_method_sessions` 6 |
 | regression, `rodas5p-integrators` | 23 passed, 0 failed, 4 ignored | `b1_lagged_contracts` 5, `b1b_gmres_contracts` 8, `b1c_staleness_contracts` 6, `b1d_resolvent_contracts` 4 |
+| after node UC-C6, all of the above again | `vigilode` 130 passed, 0 failed, 3 ignored in 12 binaries; `rodas5p-integrators` 37 passed, 4 ignored in 6 binaries; `rodas5p-core` 17 passed in 4 binaries | the final code of the branch; `uc_sparse_lu_client_contracts` has 5 tests and `uc_sparse_lu_path_contracts` 4 |
 
 Not run: the full `vigilode` suite (10 to 20 minutes with the pinned profile), the workspace suite,
 `--all-features`, and the 317 integrator test files other than the ones listed.
@@ -68,6 +71,9 @@ Native executables, output under `results/`:
 | `examples/uc_kernel_rates` | `UC_K1_KERNEL_RATES.jsonl` | elimination, solve and product rates |
 | `examples/uc_sparse_factor_rates` | `UC_K2_SPARSE_RATES_2D.jsonl`, `UC_K2_SPARSE_RATES_3D.jsonl` | sparse LU against its solve |
 | `vigilode` `examples/uc_grid_routes` | `UC_C5_ROUTES_2D.jsonl`, `UC_C5_ROUTES_3D.jsonl` | four stage linear algebra routes on one problem |
+| `examples/uc_sparse_factor_rates` at small sizes | `UC_K2_SPARSE_RATES_SMALL.jsonl` | the ratio on the library's selection of the LU path, two runs (node UC-C6) |
+| `rodas5p-core` `examples/uc_sparse_lu_paths` | `UC_K2B_LU_PATHS_2D.jsonl`, `UC_K2B_LU_PATHS_3D.jsonl` | each numeric path of the sparse LU forced, and the library's selection (node UC-C6) |
+| `vigilode` `examples/uc_grid_routes` with `UC_ONLY_SPARSE` | `UC_C6_SPARSE_PATHS.jsonl`, `UC_C6_SUMMARY.json` | the sparse client on the two paths, end to end (node UC-C6) |
 
 Counts are deterministic and were reproduced by the contract tests where a test asserts them. Wall
 times are single runs or medians of three, on a shared two-core host.
@@ -105,8 +111,59 @@ times are single runs or medians of three, on a shared two-core host.
 - Format: 18 of the 20 files pass `rustfmt --edition 2024 --check`. The two crate roots (`lib.rs` of
   `rodas5p-core` and of `rodas5p-integrators`) report differences only in lines of the parent (order
   of the `frg_*` module declarations and one re-export list), none in a line added by this run.
+- After node UC-C6 the same two checks were repeated on the 23 changed files: no lint diagnostic in
+  any of them (the library targets still carry 8, 67 and 28 warnings in files of the parent), and 21 of
+  23 pass the format check, with the same two crate roots differing in lines of the parent only.
 
 ## Stage 10. Reproducibility closeout
 
 Commands, commits, file list, verdicts and open items: `RUN.json`. Decision for every code node: keep
 on the research branch, opt-in, unqualified; no merge into the default branch and no release.
+
+---
+
+## Node UC-C6: numeric path of the sparse LU (added after the closeout above)
+
+The ten stages for one more code node. It came out of an audit of this record's own numbers: the
+committed 2D file of K2 held a factorization-to-solve ratio of 69 at 2500 unknowns that the text had
+left out (`THEORY.md`, Addendum A).
+
+1. **Contract.** No existing entry point changes a bit. The path of the LU is stated by the caller
+   through new entry points; the existing ones keep the library's selection.
+2. **Baseline.** `sparse_direct_contract` (2) and `production_audit_sparse` (3) of `rodas5p-core` and
+   `uc_sparse_lu_client_contracts` (4) pass before the change.
+3. **Localization.** `SparseDirectSolver::try_new_symbolic` passes `LuSymbolicParams::default()`.
+   faer 0.24.4 selects the supernodal path when `flops / nnz > 40` in `factorize_symbolic_lu`.
+   `SparseDirectSolver` is used in `src/` by the sparse stage client only.
+4. **Design.** `enum SparseLuPath { LibraryDefault, Simplicial, Supernodal }`;
+   `SparseDirectSolver::try_new_symbolic_with_path` and `path()`;
+   `SparseLuStageClient::with_path` and `lu_path()`. `try_new_symbolic` and `new` delegate with
+   `LibraryDefault`, which passes the default parameters unchanged. Rejected: changing the default of
+   the client to the supernodal path. It is the faster path on every grid measured, but nothing was
+   measured on other patterns, and the recorded runs of UC-C5 would no longer be reproduced by `new`.
+5. **Patch.** `rodas5p-core/src/sparse_direct.rs` (+54, -1), `rodas5p-core/src/lib.rs` (one export),
+   `stage_clients/sparse_lu.rs` (+20, -2), `stage_clients/mod.rs` (one export); example
+   `rodas5p-core/examples/uc_sparse_lu_paths.rs`; one more arm and the variable `UC_ONLY_SPARSE` in
+   `vigilode/examples/uc_grid_routes.rs`.
+6. **Contract validation.** `rodas5p-core` `uc_sparse_lu_path_contracts`: 4 passed (the default path
+   is the existing constructor bit for bit in 2D and 3D on both sides of the library's switch; at 144
+   unknowns the library's selection equals the simplicial path bit for bit and the supernodal path is
+   another elimination with the same solution to 1e-12; both forced paths factor, solve and
+   refactorize on one symbolic analysis; validation and the refusal of a solve without a factorization
+   do not depend on the path). `uc_sparse_lu_client_contracts`: 5 passed, one of them new (a run on
+   any path takes the steps and charges the counters of the library's selection; the states agree to
+   1e-6 tolerance units; `LibraryDefault` equals `new` bit for bit). `sparse_direct_contract` 2 and
+   `production_audit_sparse` 3 pass unchanged; `resolvent_transport_contracts` 8 and
+   `uc_lagged_cayley_contracts` 9 pass after the change.
+7. **Numerical validation.** `UC_K2B_LU_PATHS_*.jsonl` (kernel level, two runs) and
+   `UC_C6_SPARSE_PATHS.jsonl` (end to end, two runs), summarized by `scripts/c6_summarize.py` in
+   `UC_C6_SUMMARY.json`. Solve errors of both paths against a known solution: at most 7.1e-14.
+8. **Scientific validation.** The path changes the order of the elimination, not the method: steps,
+   rejections, counters and end-point error are equal in every pair of runs.
+9. **Review.** Mutation checks, each applied, run and reverted: the two forced paths swapped in the
+   core mapping (1 of 4 core tests fails); the existing constructor delegating with the supernodal
+   path (1 of 4 fails); the client ignoring the stated path (1 of 5 client tests fails). Not done:
+   independent review. The control sizes, where both arms run the same path, bound the timing noise
+   at about 20 percent.
+10. **Closeout.** Opt-in; the client's default is unchanged. Open: the rule for a default path
+    (UC-P1, owner decision OD-7), which needs patterns that are not grids.

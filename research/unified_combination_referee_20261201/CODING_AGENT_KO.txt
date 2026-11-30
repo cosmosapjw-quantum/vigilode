@@ -9,7 +9,8 @@
 - 먼저 읽을 것(이 순서):
   1. CLAUDE.md, AGENTS.md (저장소 규칙. 이 프롬프트와 충돌하면 저장소 규칙이 우선)
   2. research/unified_combination_referee_20261201/NEXT_PLAN.json  (노드, 의존성, 수용/중단 기준)
-  3. 같은 폴더의 REPORT_KO.md (심사 결과), THEORY.md (정리 T1, 비용 부등식, 6.7절), CODING.md
+  3. 같은 폴더의 REPORT_KO.md (심사 결과; 8절은 closeout 이후의 정정), THEORY.md (정리 T1, 비용 부등식,
+     6.7절, Addendum A), CODING.md
   4. 같은 폴더의 PREREGISTRATION.md (사전등록 양식의 실제 예 3건)
   5. CAPABILITY_MATRIX.json, NEGATIVE_RECYCLE.json (무엇이 이미 시도되었고 무엇이 닫혔는지)
 - root의 SSOT.md / SSOT.json은 닫힌 v0.3 계획을 가리킨다. 건드리지 않는다. 이 계획을 SSOT로 올릴지는
@@ -33,7 +34,9 @@
    부록을 추가하고 커밋한다. 부록에는 arm, 사례, 상수, gate, 결정 규칙, "이미 본 것"을 적는다.
    결과를 본 뒤에는 상수를 바꾸지 않는다. 실패는 숫자와 함께 음성 결과로 기록한다.
 5. gate는 비용을 잰다. 횟수(인수분해 수 등)는 함께 보고하되 횟수만으로 노드를 닫거나 올리지 않는다.
-   이번 실행의 실측: 이 급의 호스트에서 인수분해 1회 = solve 약 17–50회(희소 2D/3D), 34회(dense n=600).
+   이번 실행의 실측: 이 급의 호스트에서 인수분해 1회 = solve 12–21회(희소 2D, supernodal 경로),
+   21–55회(희소 3D, supernodal 경로), 34회(dense n=600). 희소 LU 라이브러리(faer)가 simplicial 경로를
+   고르는 2D 6400 미지수 이하에서는 38–88회다. 그 구간의 처방은 lagging이 아니라 경로 지정이다(UC-C6).
 6. scripts/rowlab.py 모사는 계획을 열고 닫는 데만 쓴다. 라이브러리 결과로 인용하지 않는다.
 7. crates/*/src 스타일: unsafe 금지, #[allow( 금지, todo!/unimplemented!/dbg! 금지, unwrap() 금지
    (expect("이유")), println!/eprintln! 금지, Instant/SystemTime/rand 금지. test를 지우거나 약화하지 않는다.
@@ -52,18 +55,26 @@
 - 근거: results/UC_C5_SUMMARY.json — 2D에서는 모든 크기에서 희소 직접이 가장 빠르다(banded의 2.4–36배,
   matrix-free의 1.9–87배). 3D에서는 matrix-free P2가 1.5–5.5배 더 빠르므로 3D의 기본 후보는 P2다.
 - 이미 있는 것: rodas5p_integrators::stage_clients::SparseLuStageClient
-  (crates/rodas5p-integrators/src/stage_clients/sparse_lu.rs, 계약 test 4개),
+  (crates/rodas5p-integrators/src/stage_clients/sparse_lu.rs, 계약 test 5개),
   예제 crates/vigilode/examples/uc_grid_routes.rs, test 문제 tests/uc_grid_problems/mod.rs.
+  LU 수치 경로 지정: SparseLuStageClient::with_path(pattern, SparseLuPath::{LibraryDefault, Simplicial,
+  Supernodal}); new()는 LibraryDefault와 비트 단위로 같다. 진단 예제
+  crates/rodas5p-core/examples/uc_sparse_lu_paths.rs.
 - 할 일: StagePolicy::SparseDirect 와 VigilODE::solve_sparse 추가. Jacobian::SparseJvp(일반 pattern),
   identity mass, 끝점 출력만 허용하고 나머지는 새 Unsupported::SparsePolicyRequiresSparsePattern으로 콜백
   전에 거절. facade pattern을 assembly::SparsityPattern으로 내리고
   integrate_rodas5p_fast_client_observed_with_atol 에 SparseLuStageClient를 넘긴다.
   DriverWork::SparseClient { client, colours, stored_entries } 기록, executed_facade_route에 매핑,
   selection/frontend.rs의 rodas5p_stage_refusal에 route 시점 거절 추가.
+  LU 경로는 facade 옵션으로 받아 기록에 남긴다. 기본값 규칙은 경로 등록 전에 측정으로 정한다: 2D/3D 상자
+  격자, 구면 위경도 pattern, 1D 반응-확산 band, kinetics pattern, 무작위 희소 pattern에서 두 경로를
+  커널 수준과 전체 실행으로 잰다. 격자에서는 supernodal이 모든 크기에서 빨랐다(UC-C6). 격자 밖은 재지
+  않았다. 규칙을 정하는 것은 소유자 결정 OD-7이므로 측정 결과와 제안을 적고 묻는다.
 - 본보기: 이번 실행의 UC-C4 커밋(aabe9878)과 crates/vigilode/tests/uc_registry_method_params.rs.
 - 수용: 레지스트리 실행 = 직접 client 실행(비트 단위). default_path_golden, unified_frontend_contracts,
   registry_contracts 무변경 통과. 거절 시 콜백 0회. uc_grid_routes의 희소 arm을 solve_method로 재현했을
-  때 카운터 동일.
+  때 카운터 동일. 기록에 LU 경로가 적힌다. 2D m=48, 80에서 supernodal 경로의 레지스트리 실행이
+  results/UC_C6_SPARSE_PATHS.jsonl의 카운터와 같다.
 
 ### UC-P2  matrix-free 경로의 전처리기 자리 + 분리 가능 연산자 전처리 (코드+실험, 사전등록)
 - 근거: UC_C5_SUMMARY.json — 2D에서 두 matrix-free 정책은 9216 미지수부터 스텝을 거절한다. 3D에서는
@@ -97,6 +108,10 @@
     --test default_path_golden --test unified_frontend_contracts --test registry_contracts \
     --test portfolio --test unified_router_contracts --test uc_registry_method_params
   cargo clippy --locked -p <crate> --all-targets --profile measurement --no-deps -- -D warnings
+    (stable toolchain에서는 부모 커밋의 파일에 경고가 8/67/28개(core/integrators/vigilode lib) 있어
+     -D warnings가 실패한다. 그때는 -D warnings 없이 돌리고, 네가 쓰거나 고친 파일에 진단이 0개인지
+     파일별로 세어 적는다. crate root(lib.rs)의 rustfmt 차이는 부모 줄에서 나므로 네가 추가한 줄이
+     diff에 없는지만 확인한다.)
   python3 tools/validate_vigilode_v03_plan.py        # PASS 유지
 - 새 test는 변이 검사를 한 번 한다: 핵심 한 줄을 일부러 틀리게 바꿔 test가 실패하는지 보고 되돌린다.
 - 실행하지 않은 검증을 통과했다고 쓰지 않는다. 실행한 binary와 통과/실패/ignored 수를 그대로 적는다.
@@ -108,7 +123,7 @@ research/unified_combination_referee_20261201/nodes/<노드 id>/ 아래에:
 커밋 메시지는 무엇을 왜 바꿨는지와 test 결과를 적는다. 커밋 후 push하고 원격 커밋을 확인한다.
 
 ## 6. 멈추고 소유자에게 물을 때
-- NEXT_PLAN.json의 owner_decisions(OD-1 … OD-6)에 걸리는 일.
+- NEXT_PLAN.json의 owner_decisions(OD-1 … OD-7)에 걸리는 일.
 - 기본 경로나 보호 드라이버의 비트를 바꿔야만 진행되는 일.
 - gate가 실패했는데 상수를 바꾸면 통과할 것 같을 때: 바꾸지 말고 음성으로 기록한 뒤 묻는다.
 - 금지 경로를 수정해야 할 때.
@@ -116,5 +131,6 @@ research/unified_combination_referee_20261201/nodes/<노드 id>/ 아래에:
 ## 7. 하지 말 것
 - 계획에 없는 새 연구 주제를 열지 않는다. 떠오른 가설은 NOTES.md에 한 줄로 적고 넘어간다.
 - lagged 인수분해 노선을 다시 열지 않는다. dense 저장은 UC-N3-local에서 반증되었고, 3D 희소는
-  matrix-free P2가 이미 1.5–5.5배 빠르다. UC-N4는 UC-P2가 중단 기준에 걸린 경우에만 연다.
+  matrix-free P2가 이미 1.5–5.5배 빠르다. 2D 희소에서 비용 부등식이 성립하는 구간은 simplicial 경로
+  때문이고 처방은 경로 지정이다(THEORY.md Addendum A). UC-N4는 UC-P2가 중단 기준에 걸린 경우에만 연다.
 - stage 사이 공유 Krylov 공간(E5에서 배제)과 비용 인지 refresh 규칙(E6에서 배제)을 다시 시도하지 않는다.

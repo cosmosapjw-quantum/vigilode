@@ -202,3 +202,16 @@ as "8 to 11 times" on the two gate cases and "3.6 to 9 times" on Brusselator n =
 slow median, one transport term, Brusselator n = 100) and 7.6 to 8.9 on Brusselator n = 400. Over
 every lagged arm and every measured case the range is 1.7 to 14.3. These numbers are diagnostics; no
 gate, prediction or decision rule of this file depends on them.
+
+**Correction (appended, second).** The outcome paragraph above says that neither the kernel
+measurement nor the route comparison supports the cost claim in the sparse regime. That is too
+strong. The committed 2D kernel file held a ratio of 69 at 2500 unknowns, which the summary left out.
+On the numeric path that the sparse LU library selects below about 10^4 unknowns in two dimensions the
+ratio is 38 to 88, and the regime inequality is reached there by the Cayley arm and the unrelaxed arm,
+and at the top of the measured range in three dimensions (36 to 55) by the same two arms. The model
+then gives a cost ratio as low as 0.64 and 0.81 (`results/UC_REGIME_THRESHOLDS.json`; counts from
+problems that are not grid problems). In both places a cheaper remedy is measured: the supernodal path
+of the LU in two dimensions (node UC-C6, 0.30 to 0.74 of the library's selection) and the matrix-free
+policy P2 in three (0.18 to 0.65 of the sparse route). No lagged sparse driver was run; the decision
+rule of UC-N3-local concerned the full matrix only and its outcome (refuted at n = 600) is unchanged.
+See `THEORY.md`, Addendum A.
