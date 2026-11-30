@@ -29,11 +29,11 @@ use vigilode::coloring::SparsityPattern;
 use vigilode::spatial::DiffusionGrid;
 use vigilode::{
     Atol, CallbackError, CapabilitySet, DerivativeFallback, Direction, DriverWork, FacadeRoute,
-    FailureReason, GeneralOdePolicy, InteriorError, Jacobian, MethodAutoPolicy, MethodChoice,
-    MethodFallback, MethodParams, MethodQualification, MethodRefusalReason, MethodRegistry,
-    MethodResult, MethodRouteRefusal, Options, Problem, ProblemRegime, Rodas5p, Solution,
-    SolveError, SparseLuPath, SparseLuPathRecord, StagePolicy, Status, Tier, Unsupported, VigilODE,
-    WorkRecord,
+    FailureReason, GeneralOdePolicy, InteriorError, Jacobian, METHOD_CATALOG_VERSION,
+    MethodAutoPolicy, MethodChoice, MethodFallback, MethodParams, MethodQualification,
+    MethodRefusalReason, MethodRegistry, MethodResult, MethodRouteRefusal, Options, Problem,
+    ProblemRegime, Rodas5p, Solution, SolveError, SparseLuPath, SparseLuPathRecord, StagePolicy,
+    Status, Tier, Unsupported, VigilODE, WorkRecord,
 };
 
 type Calls = Arc<AtomicUsize>;
@@ -126,7 +126,8 @@ fn registry_run(
         MethodQualification::ImplementedUnqualified,
         "{label}"
     );
-    assert_eq!(plan.route.facade_route, Some(FacadeRoute::MatrixFree));
+    assert_eq!(plan.route.facade_route, Some(FacadeRoute::SparseDirect));
+    assert_eq!(plan.route.id(), "rodas5p/sparse-direct", "{label}");
     assert!(plan.route.needs.provided_jvp, "{label}");
     assert!(!plan.route.needs.dense_matrix, "{label}");
     assert!(!plan.route.needs.explicit_jacobian, "{label}");
@@ -622,6 +623,14 @@ fn defaults_the_general_surface_and_the_ranking_never_run_the_client() {
         0,
         "routing entered a callback"
     );
+    // the capability query never answers the opt-in route
+    for problem in [&problem, &grid_problem(&GridOperator::new(2, 6, 0.3, 4.0))] {
+        let queried = Rodas5p::capabilities(problem, &options)
+            .expect("a route")
+            .route;
+        assert_ne!(queried, FacadeRoute::SparseDirect);
+    }
+    assert_eq!(METHOD_CATALOG_VERSION, "uc-2026-12-01");
     // the default call on a declared pattern is the driver it was
     let run = Rodas5p::solve(&problem, (0.0, 0.5), &ring_y0(), &options).expect("a run");
     assert!(matches!(

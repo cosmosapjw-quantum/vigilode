@@ -3367,8 +3367,8 @@ fn catalog_extends_the_registry_and_states_what_is_unavailable() {
         (stages.count(), stages.order())
     );
     // the RODAS5P entry carries the six driver families as exact route variants, the banded
-    // and the sequential one included (the U06 descriptor has neither); no other entry
-    // needs them
+    // and the sequential one included (the U06 descriptor has neither), and the opt-in
+    // sparse direct stage route; no other entry needs them
     for entry in &catalog {
         let labels: Vec<&str> = entry.route_variants.iter().map(|v| v.label).collect();
         if entry.descriptor.method_id == "rodas5p" {
@@ -3380,14 +3380,24 @@ fn catalog_extends_the_registry_and_states_what_is_unavailable() {
                     "matrix-free",
                     "fast-dense",
                     "fast-banded-dense",
-                    "sequential-dense"
+                    "sequential-dense",
+                    "sparse-direct"
                 ]
             );
             assert!(
                 entry
                     .route_variants
                     .iter()
+                    .filter(|v| v.label != "sparse-direct")
                     .all(|v| v.dense_matrix != v.label.contains("banded") || v.matrix_free)
+            );
+            // the sparse direct route stores a sparse matrix: neither dense nor matrix-free,
+            // and endpoint output with identity mass only
+            let sparse = entry.route_variants[6];
+            assert_eq!(sparse.facade_route, FacadeRoute::SparseDirect);
+            assert!(!sparse.dense_matrix && !sparse.matrix_free);
+            assert!(
+                !sparse.supports_mass && !sparse.supports_events && !sparse.supports_dense_output
             );
         } else {
             assert!(labels.is_empty(), "{}", entry.descriptor.method_id);

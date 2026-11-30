@@ -1,0 +1,16 @@
+{
+ "schema": "vigilode.uc20261201.node-result.v1",
+ "node": "OD-4",
+ "scope": "sparse-direct route variant only; lagged relaxations not added",
+ "owner_approval": {"date": "2026-12-01", "text": "sparse-direct variant 추가와 카탈로그 버전 올리기를 승인"},
+ "verdict": "PASS",
+ "catalog_version": {"before": "v03-2026-11-17", "after": "uc-2026-12-01"},
+ "toolchain": "1.94.1 (pinned), profile measurement",
+ "tests": {
+  "vigilode_full_no_fail_fast": {"passed": 697, "failed": 0, "ignored": 7},
+  "all_features": {"default_path_golden": 11, "registry_contracts": 5, "uc_sparse_route_contracts": 7, "unified_frontend_contracts": 31, "failed": 0}
+ },
+ "mutations": {"applied": 4, "detected": 4},
+ "lint": "clippy without -D warnings: no diagnostic in the four changed files",
+ "validator": "python3 tools/validate_vigilode_v03_plan.py"
+}

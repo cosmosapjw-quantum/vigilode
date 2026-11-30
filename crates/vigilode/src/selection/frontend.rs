@@ -36,8 +36,9 @@ use crate::{
     spatial::SeparableStages,
 };
 
-/// Version of the catalog entries that node V03 added to the registry.
-pub const METHOD_CATALOG_VERSION: &str = "v03-2026-11-17";
+/// Version of the catalog: the entries that node V03 added to the registry, and since
+/// `uc-2026-12-01` (before: `v03-2026-11-17`) the RODAS5P route variant `sparse-direct`.
+pub const METHOD_CATALOG_VERSION: &str = "uc-2026-12-01";
 
 /// Method id of the exponential Rosenbrock adapter.
 pub const METHOD_ID_PEXPRB: &str = "pexprb54s4-fused";
@@ -164,8 +165,8 @@ enum AdapterKind {
 }
 
 /// One exact route variant of a method: a driver family, what it stores and what it
-/// supports. The catalog entry of RODAS5P carries the six driver families of the facade;
-/// its U06 descriptor has three permission variants and neither a banded nor a sequential
+/// supports. The catalog entry of RODAS5P carries the six driver families of the facade and
+/// the opt-in sparse direct stage route; its U06 descriptor has three permission variants and neither a banded nor a sequential
 /// one (audit finding COD-03).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct MethodRouteVariant {
@@ -801,30 +802,35 @@ fn executed_facade_route(driver_work: &DriverWork) -> FacadeRoute {
         DriverWork::Dense { .. } => FacadeRoute::DenseFast,
         // A banded stage client runs the banded fast route's driver family.
         DriverWork::Banded { .. } | DriverWork::BandedClient { .. } => FacadeRoute::BandedFast,
-        // The separable and the sparse stage client read the problem through its JVP.
-        DriverWork::MatrixFree { .. }
-        | DriverWork::SeparableClient { .. }
-        | DriverWork::SparseClient { .. } => FacadeRoute::MatrixFree,
+        // The separable stage client reads the problem through its JVP.
+        DriverWork::MatrixFree { .. } | DriverWork::SeparableClient { .. } => {
+            FacadeRoute::MatrixFree
+        }
+        DriverWork::SparseClient { .. } => FacadeRoute::SparseDirect,
         DriverWork::FastDense { banded: false, .. } => FacadeRoute::FastDense,
         DriverWork::FastDense { banded: true, .. } => FacadeRoute::FastBandedDense,
         DriverWork::SequentialDense { .. } => FacadeRoute::SequentialDense,
     }
 }
 
-/// The driver families of the RODAS5P facade, in the order of [`FacadeRoute`].
-const RODAS5P_FACADE_ROUTES: [FacadeRoute; 6] = [
+/// The route variants of the RODAS5P facade, in the order of [`FacadeRoute`]: the six driver
+/// families that the capability query answers, and the opt-in sparse direct route.
+const RODAS5P_FACADE_ROUTES: [FacadeRoute; 7] = [
     FacadeRoute::DenseFast,
     FacadeRoute::BandedFast,
     FacadeRoute::MatrixFree,
     FacadeRoute::FastDense,
     FacadeRoute::FastBandedDense,
     FacadeRoute::SequentialDense,
+    FacadeRoute::SparseDirect,
 ];
 
 /// The route variant of a RODAS5P facade route: the rows of the catalog entry. What a
 /// route supports restates `Rodas5p::capabilities`: a mass matrix runs the sequential
 /// driver, the continuous extension the two fast dense drivers or the sequential one,
-/// events need the continuous extension, and the matrix-free route has none of the three.
+/// events need the continuous extension, and the matrix-free route has none of the three. The
+/// sparse direct route has none of them either, and it stores a sparse matrix: it is neither
+/// dense nor matrix-free.
 fn rodas5p_route_variant(route: FacadeRoute) -> MethodRouteVariant {
     // (label, dense storage, matrix-free, mass, events, dense output)
     let (label, dense_matrix, matrix_free, mass, events, dense_output) = match route {
@@ -834,6 +840,7 @@ fn rodas5p_route_variant(route: FacadeRoute) -> MethodRouteVariant {
         FacadeRoute::FastDense => ("fast-dense", true, false, false, true, true),
         FacadeRoute::FastBandedDense => ("fast-banded-dense", false, false, false, true, true),
         FacadeRoute::SequentialDense => ("sequential-dense", true, false, true, true, true),
+        FacadeRoute::SparseDirect => ("sparse-direct", false, false, false, false, false),
     };
     MethodRouteVariant {
         label,
@@ -967,11 +974,9 @@ fn admit(
         }
         AdapterKind::Rodas5p => match Rodas5p::capabilities(problem, options) {
             Ok(capabilities) => {
-                // The sparse client lowers the problem as a JVP problem whatever the default
-                // lowering of its pattern is. The catalog has no variant of its own for it
-                // (owner decision OD-4); the run record names the client.
+                // The sparse client runs whatever the default lowering of the pattern is.
                 let mut route = if params.sparse_direct() {
-                    rodas5p_route_on(FacadeRoute::MatrixFree, facts)
+                    rodas5p_route_on(FacadeRoute::SparseDirect, facts)
                 } else {
                     rodas5p_route(capabilities.route, facts)
                 };

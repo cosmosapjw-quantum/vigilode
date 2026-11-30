@@ -21,6 +21,10 @@ pub enum FacadeRoute {
     FastBandedDense,
     /// Constant mass matrix or shift-h/2 interior control.
     SequentialDense,
+    /// The protected fast driver with a sparse direct stage client on a declared sparsity
+    /// pattern. Opt-in: no capability query answers it, and only an explicit
+    /// [`crate::StagePolicy::SparseDirect`] request runs it.
+    SparseDirect,
 }
 
 /// How output accuracy is controlled on the selected route.
