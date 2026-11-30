@@ -1,0 +1,229 @@
+{
+  "status": "passed",
+  "arithmetic": "exact SymPy rationals and symbolic expressions",
+  "software": {
+    "python": "3.12.14",
+    "sympy": "1.14.0"
+  },
+  "assertions": 31,
+  "records": [
+    {
+      "name": "nonlinear_observation_connection",
+      "assertion": "exact equality",
+      "left": "y**2/(-h*lambda + 1)**2 - y**2/(-2*h*lambda + 1)",
+      "right": "-h**2*lambda**2*y**2/((-2*h*lambda + 1)*(-h*lambda + 1)**2)",
+      "passed": true
+    },
+    {
+      "name": "nonlinear_observation_counterexample",
+      "assertion": "exact equality",
+      "left": "-1/12",
+      "right": "-1/12",
+      "passed": true
+    },
+    {
+      "name": "nonlinear_observation_flow_derivation",
+      "assertion": "exact equality",
+      "left": "2*lambda*y**2",
+      "right": "2*lambda*y**2",
+      "passed": true
+    },
+    {
+      "name": "nonlinear_chart_reuler",
+      "assertion": "exact equality",
+      "left": "-2*h*y/(-h/y + 1) - y**2 + (h + y)**2",
+      "right": "-h**2*(h + y)/(-h + y)",
+      "passed": true
+    },
+    {
+      "name": "nonlinear_chart_counterexample",
+      "assertion": "exact equality",
+      "left": "-5/48",
+      "right": "-5/48",
+      "passed": true
+    },
+    {
+      "name": "chart_jacobian_curvature",
+      "assertion": "exact equality",
+      "left": "1/y",
+      "right": "1/y",
+      "passed": true
+    },
+    {
+      "name": "jet_exact_remainder_1",
+      "assertion": "exact equality",
+      "left": "-h - 1 + 1/(1 - h)",
+      "right": "h**2/(1 - h)",
+      "passed": true
+    },
+    {
+      "name": "jet_exact_remainder_2",
+      "assertion": "exact equality",
+      "left": "-h**2 - h - 1 + 1/(1 - h)",
+      "right": "h**3/(1 - h)",
+      "passed": true
+    },
+    {
+      "name": "jet_exact_remainder_3",
+      "assertion": "exact equality",
+      "left": "-h**3 - h**2 - h - 1 + 1/(1 - h)",
+      "right": "h**4/(1 - h)",
+      "passed": true
+    },
+    {
+      "name": "jet_exact_remainder_4",
+      "assertion": "exact equality",
+      "left": "-h**4 - h**3 - h**2 - h - 1 + 1/(1 - h)",
+      "right": "h**5/(1 - h)",
+      "passed": true
+    },
+    {
+      "name": "jet_exact_remainder_5",
+      "assertion": "exact equality",
+      "left": "-h**5 - h**4 - h**3 - h**2 - h - 1 + 1/(1 - h)",
+      "right": "h**6/(1 - h)",
+      "passed": true
+    },
+    {
+      "name": "jet_exact_remainder_6",
+      "assertion": "exact equality",
+      "left": "-h**6 - h**5 - h**4 - h**3 - h**2 - h - 1 + 1/(1 - h)",
+      "right": "h**7/(1 - h)",
+      "passed": true
+    },
+    {
+      "name": "nonlinear_error_differential_identity",
+      "assertion": "exact equality",
+      "left": "t/(1 - t)**2 + 1/(1 - t)",
+      "right": "t**2/(1 - t)**2 + 2*t/(1 - t) + 1",
+      "passed": true
+    },
+    {
+      "name": "continuous_dual_product_rule",
+      "assertion": "exact equality",
+      "left": "t/(1 - t)**2 + 1/(1 - t)",
+      "right": "t**2/(1 - t)**2 + 2*t/(1 - t) + 1",
+      "passed": true
+    },
+    {
+      "name": "continuous_goal_exact",
+      "assertion": "exact equality",
+      "left": "1/3",
+      "right": "1/3",
+      "passed": true
+    },
+    {
+      "name": "continuous_goal_center",
+      "assertion": "exact equality",
+      "left": "1/4",
+      "right": "1/4",
+      "passed": true
+    },
+    {
+      "name": "continuous_goal_remainder",
+      "assertion": "exact equality",
+      "left": "1/12",
+      "right": "1/12",
+      "passed": true
+    },
+    {
+      "name": "jump_sign",
+      "assertion": "exact equality",
+      "left": "-a",
+      "right": "-a",
+      "passed": true
+    },
+    {
+      "name": "moving_metric_log_norm",
+      "assertion": "exact equality",
+      "left": "(-2*lambda*exp(2*nu*t) + 2*nu*exp(2*nu*t))*exp(-2*nu*t)/2",
+      "right": "-lambda + nu",
+      "passed": true
+    },
+    {
+      "name": "metric_jump_factor_squared",
+      "assertion": "exact equality",
+      "left": "4",
+      "right": "4",
+      "passed": true
+    },
+    {
+      "name": "saltation_vs_explicit_flow",
+      "assertion": "exact equality",
+      "left": "b/a",
+      "right": "1 + (-a + b)/a",
+      "passed": true
+    },
+    {
+      "name": "saltation_same_field",
+      "assertion": "exact equality",
+      "left": "1",
+      "right": "1",
+      "passed": true
+    },
+    {
+      "name": "saltation_two_speed",
+      "assertion": "exact equality",
+      "left": "2",
+      "right": "2",
+      "passed": true
+    },
+    {
+      "name": "nonnormal_resolvent_fixed_determinant",
+      "assertion": "exact equality",
+      "left": "4",
+      "right": "4",
+      "passed": true
+    },
+    {
+      "name": "nonnormal_resolvent_offdiagonal",
+      "assertion": "exact equality",
+      "left": "K/4",
+      "right": "K/4",
+      "passed": true
+    },
+    {
+      "name": "mass_pencil_distinct_maps_0",
+      "assertion": "exact equality",
+      "left": "0",
+      "right": "0",
+      "passed": true
+    },
+    {
+      "name": "mass_pencil_distinct_maps_1",
+      "assertion": "exact equality",
+      "left": "0",
+      "right": "0",
+      "passed": true
+    },
+    {
+      "name": "mass_pencil_rhs_sign",
+      "assertion": "exact equality",
+      "left": "20867/13110",
+      "right": "20867/13110",
+      "passed": true
+    },
+    {
+      "name": "denominator_margin_1/4",
+      "assertion": "exact equality",
+      "left": "1",
+      "right": "1",
+      "passed": true
+    },
+    {
+      "name": "denominator_margin_1/2",
+      "assertion": "exact equality",
+      "left": "1",
+      "right": "1",
+      "passed": true
+    },
+    {
+      "name": "denominator_margin_3/4",
+      "assertion": "exact equality",
+      "left": "1",
+      "right": "1",
+      "passed": true
+    }
+  ],
+  "scope": "specified finite examples and symbolic identities; no floating experiment or solver implementation validation"
+}

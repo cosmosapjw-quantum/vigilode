@@ -1,0 +1,14 @@
+{
+  "code": "mm={{2,0},{0,3}}; ll={{-1,2},{0,-2}}; mb={{5}}; lb={{-3}}; pp={{1,2}}; uu={{2,1}}; zz=1/7; dd=mm-zz ll; db=mb-zz lb; ed=uu.dd-db.pp; bb={2,3}; bc={7}; rr={1/11,-1/13}; rb={2/17}; xx=Inverse[dd].(bb-rr); xb=Inverse[db].(bc-rb); mass=FullSimplify[pp.xx-xb-Inverse[db].(uu.bb-bc-ed.xx-uu.rr+rb)]; guard=FullSimplify[(ee+rho)/(1-kappa)-ee==(rho+kappa ee)/(1-kappa),Assumptions->{ee>=0,rho>=0,0<=kappa<1}]; <|\"computed_mass_connection_residual\"->mass,\"guard_upper_deviation_identity\"->guard,\"scope\"->\"Finite exact mass fixture and scalar bound identity only; no Rust implementation validation\"|>",
+  "actual_response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Out[1]= <|\"computed_mass_connection_residual\" -> {0}, \"guard_upper_deviation_identity\" -> True, \"scope\" -> \"Finite exact mass fixture and scalar bound identity only; no Rust implementation validation\"|>"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "scope": "Finite exact symbolic planning check; no solver runtime validation"
+}

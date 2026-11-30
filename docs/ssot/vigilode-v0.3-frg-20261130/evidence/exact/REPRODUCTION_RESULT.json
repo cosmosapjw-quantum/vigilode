@@ -1,0 +1,40 @@
+{
+  "scope": "finite exact fixtures only; no Rust run",
+  "runs": [
+    {
+      "source": "VIGILODE_FRG_exact_checks.py",
+      "source_sha256": "da1d0e15e2ba25e74a14694072354bdbece4179bdaf6c995064d6c9e0d02db20",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "VIGILODE_FRG_exact_checks.py",
+        "root_result.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "source": "work/global_defects_exact.py",
+      "source_sha256": "4f655f01c1f91ab5cb5ed04006969453e0f6008062c139466114d7e02c9d3222",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "global_defects_exact.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "source": "work/algebra_connection_checks.py",
+      "source_sha256": "e5dac5c891678515268b3ff6471aaadc59998c7938ee078bbcdce35523dd4493",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "algebra_connection_checks.py"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "assertions": [
+    31,
+    22,
+    114
+  ],
+  "all_pass": true,
+  "python": "3.12.14"
+}

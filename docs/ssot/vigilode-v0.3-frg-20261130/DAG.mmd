@@ -1,0 +1,49 @@
+flowchart TD
+  N01["N01 source·표현 접합"]
+  N02["N02 attempt·witness"]
+  N03["N03 stage·readout"]
+  N04["N04 실제 guard"]
+  N05["N05 signed dual"]
+  N06["N06 P/U 연결"]
+  N07["N07 finite closure"]
+  N08["N08 discrete goal"]
+  N09["N09 whole-slab goal"]
+  N10["N10 비선형·event"]
+  N11["N11 inner forcing"]
+  N12["N12 공간 수렴"]
+  N13["N13 비용·자격"]
+  N14["N14 패키지·종료"]
+  N01 --> N02
+  N02 --> N03
+  N03 --> N04
+  N03 --> N05
+  N02 --> N06
+  N03 --> N06
+  N06 --> N07
+  N03 --> N08
+  N05 --> N08
+  N06 --> N08
+  N04 -.-> N08
+  N03 --> N09
+  N06 --> N09
+  N04 -.-> N09
+  N06 --> N10
+  N04 -.-> N10
+  N03 --> N11
+  N04 --> N11
+  N05 -.-> N11
+  N07 -.-> N11
+  N08 -.-> N11
+  N09 -.-> N11
+  N10 -.-> N11
+  N01 --> N12
+  N11 --> N13
+  N12 -.-> N13
+  N13 --> N14
+  N05 -.-> N14
+  N06 -.-> N14
+  N07 -.-> N14
+  N08 -.-> N14
+  N09 -.-> N14
+  N10 -.-> N14
+  N12 -.-> N14

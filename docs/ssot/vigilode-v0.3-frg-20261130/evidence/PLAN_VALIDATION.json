@@ -1,0 +1,54 @@
+{
+  "nodes": 14,
+  "theory_steps": 140,
+  "coding_steps": 140,
+  "ports": 47,
+  "edges": 34,
+  "topological_order": [
+    "V03-N01",
+    "V03-N02",
+    "V03-N03",
+    "V03-N04",
+    "V03-N05",
+    "V03-N06",
+    "V03-N07",
+    "V03-N08",
+    "V03-N09",
+    "V03-N10",
+    "V03-N11",
+    "V03-N12",
+    "V03-N13",
+    "V03-N14"
+  ],
+  "negative_probes": [
+    {
+      "case": "cycle",
+      "rejected": true,
+      "reason": "cycle detected"
+    },
+    {
+      "case": "missing_port",
+      "rejected": true,
+      "reason": "required input references absent/wrong-owner port"
+    },
+    {
+      "case": "missing_R10",
+      "rejected": true,
+      "reason": "V03-N06: exactly ten ordered R steps required"
+    },
+    {
+      "case": "historical_failure_to_PASS",
+      "rejected": true,
+      "reason": "historical spatial failure relabelled"
+    }
+  ],
+  "input_manifest_items": 54,
+  "source_check_mode": "planning_payload_only",
+  "generated_views": "current",
+  "topology_sha256": "80401a8f14aeab4a757a26e84b68c96663b404b6aee6072e59ab34abb3fa2731",
+  "manifest_files": 111,
+  "status": "PASS",
+  "scope": "Structural and input-identity validation only; not mathematical theorem, Rust solver, convergence or performance qualification.",
+  "rust_solver_tests_this_task": "NOT_RUN",
+  "new_node_execution": "NOT_STARTED"
+}

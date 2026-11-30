@@ -1,0 +1,95 @@
+{
+  "date": "2026-11-30",
+  "python": "3.12.14",
+  "sympy": "1.14.0",
+  "status": "All listed exact assertions passed in the recorded runs.",
+  "total_assertions": 167,
+  "assertion_count_scope": "Includes matrix-entry assertions; not a count of independent theorems or solver experiments.",
+  "runs": [
+    {
+      "script": "work/global_defects_exact.py",
+      "script_sha256": "4f655f01c1f91ab5cb5ed04006969453e0f6008062c139466114d7e02c9d3222",
+      "result": "work/global_defects_run/result.json",
+      "result_sha256": "5056ea25f08a2403b62160bdbda7d38929f66a058c0a184afba6572042f9e616",
+      "assertions": 22,
+      "observed_result": "passed",
+      "arithmetic": "exact rational/symbolic",
+      "result_scope": "The specified finite fixtures and identities only.",
+      "manifest": "work/global_defects_run/manifest.json",
+      "manifest_sha256": "38de4135d944fc9a42d94ee1307303915be2277f2719f0b805a0c3e3a523c189",
+      "observed_exit_code": 0,
+      "execution_kind": "Mathbox v2 actual completed run",
+      "command": [
+        "python3",
+        "work/global_defects_exact.py"
+      ],
+      "manifest_validated": true
+    },
+    {
+      "script": "work/algebra_connection_checks.py",
+      "script_sha256": "e5dac5c891678515268b3ff6471aaadc59998c7938ee078bbcdce35523dd4493",
+      "result": "work/algebra_connection_checks.json",
+      "result_sha256": "4db5316a7b1f6880130763a2a59145c19772db09239ea643e67defcdbb9ec7fb",
+      "assertions": 114,
+      "observed_result": "PASS",
+      "arithmetic": "exact rational/symbolic",
+      "result_scope": "The specified finite fixtures and identities only.",
+      "execution_kind": "Native exec_command actually run by constructor; stdout not separately captured",
+      "command": [
+        "python3",
+        "vigilode_frg_theory_20261130/work/algebra_connection_checks.py"
+      ],
+      "cwd": "/workspace/scratch/30a85e420d50",
+      "observed_exit_code": 0,
+      "execution_reference": "Live constructor exec_command output chunk ceed0a; confirmed in closing message, no rerun",
+      "manifest": null
+    },
+    {
+      "script": "VIGILODE_FRG_exact_checks.py",
+      "script_sha256": "da1d0e15e2ba25e74a14694072354bdbece4179bdaf6c995064d6c9e0d02db20",
+      "result": "evidence/root_exact_run/result.json",
+      "result_sha256": "a5e802ed300a735a46f1cebfb4beb1bb30798e75590104e985e1d8fe6e949130",
+      "assertions": 31,
+      "observed_result": "passed",
+      "arithmetic": "exact rational/symbolic",
+      "result_scope": "The specified finite fixtures and identities only.",
+      "manifest": "evidence/root_exact_run/manifest.json",
+      "manifest_sha256": "1af3c540b9ee2c44ba489d8dac49104981df0a87a7f3a4e9efadf6c4883d0851",
+      "observed_exit_code": 0,
+      "execution_kind": "Mathbox v2 actual completed run",
+      "command": [
+        "python3",
+        "VIGILODE_FRG_exact_checks.py",
+        "evidence/root_exact_run/result.json"
+      ],
+      "manifest_validated": true
+    }
+  ],
+  "wolfram": {
+    "scope": "Independent CAS evaluation of specified identities and scalar examples",
+    "initial_input": "evidence/wolfram/verification_initial.wl",
+    "initial_response": "evidence/wolfram/initial_response.json",
+    "initial_diagnostic": "Free Global symbol T warning, with expected symbolic results; retained without suppression.",
+    "final_input": "evidence/wolfram/verification_final.wl",
+    "final_response": "evidence/wolfram/final_response.json",
+    "final_results": {
+      "observation_identity_zero": "0",
+      "observation_case": "-1/12",
+      "chart_identity_zero": "0",
+      "chart_case": "-5/48",
+      "continuous_goal": "1/3",
+      "saltation": "b/a"
+    },
+    "counted_in_167": false
+  },
+  "proof_review": {
+    "file": "work/proof_review.md",
+    "fresh_context_reviews": 1,
+    "original_verdict": "correct only after a stated restriction",
+    "accepted_restriction": "h > 0 for the stated forward-step norm bounds",
+    "resolution": "evidence/REVIEW_RESOLUTION.md"
+  },
+  "production_solver_implementation_verified": false,
+  "floating_point_experiments_performed": false,
+  "performance_improvement_claimed": false
+}

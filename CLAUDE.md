@@ -2,7 +2,11 @@
 
 Rust workspace of ODE integrators (`crates/rodas5p-*`) and the facade crate `crates/vigilode`.
 
-## Current work: switcher v2 remediation
+## Active next-version research routing (2026-11-30)
+
+For the user-designated VigilODE v0.3 program, start at `SSOT.md` / `SSOT.json` and the selected V03 node. `AGENTS.md` and `docs/ssot/vigilode-v0.3-frg-20261130/COMMON_CONTRACTS.md` define this finite successor plan. The switcher-v2 section below is historical task-family guidance and applies when those legacy tasks are selected; do not treat its G0-next output as the next V03 node. Its state/ledger and actual host access controls are unchanged.
+
+## Historical task family: switcher v2 remediation
 - Tasks: `docs/agent/switcher_v2_remediation/TASKS.json`. Design: `DESIGN.md` in the same folder.
 - Start every session with `python3 tools/agent_gate.py status` and `python3 tools/agent_gate.py next`,
   then read only the DESIGN.md section that `next` names. One task per session.

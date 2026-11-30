@@ -1,0 +1,126 @@
+{
+  "schema_version": 2,
+  "claim_id": "VIGILODE_FRG_CONNECTION_RECONSTRUCTION",
+  "repository": {
+    "commit": "unavailable",
+    "dirty": true
+  },
+  "command": [
+    "python3",
+    "VIGILODE_FRG_exact_checks.py",
+    "evidence/root_exact_run/result.json"
+  ],
+  "environment": {
+    "software": [
+      {
+        "name": "runner-python",
+        "version": "3.12.14"
+      },
+      {
+        "name": "Python",
+        "version": "3.12.14"
+      },
+      {
+        "name": "SymPy",
+        "version": "1.14.0"
+      }
+    ],
+    "hardware": "Linux-6.18.57-x86_64-with-glibc2.41"
+  },
+  "mathematics": {
+    "assertion_tested": "Exact nonlinear quotient and coordinate commutators, six geometric-series remainders, continuous nonlinear dual correction signs, reconstruction jump sign, moving metric rate, saltation explicit-flow sensitivity, nonnormal resolvent example, rectangular mass-pencil identity with distinct state/equation maps.",
+    "coefficient_domain": "Q and exact symbolic rational/exponential expressions over characteristic zero",
+    "conventions": "target minus computed; residual target_rhs minus operator applied to computed state; continuous residual f(U)-Udot; finite-dimensional real ODE",
+    "inputs": [
+      "Exact formulas and explicitly declared matrices in VIGILODE_FRG_exact_checks.py"
+    ],
+    "bounds": {
+      "geometric_series_degree": [
+        1,
+        6
+      ],
+      "denominator_margins": [
+        "1/4",
+        "1/2",
+        "3/4"
+      ]
+    },
+    "non_claims": [
+      "General theorem proof is in the report, not inferred from assertion count",
+      "No Rust execution, floating-point run, adaptive solver experiment or cost measurement"
+    ]
+  },
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  },
+  "run": {
+    "started_at": "2026-11-30T04:17:49.066297+00:00",
+    "runtime_seconds": 0.923541,
+    "exit_status": 0,
+    "status": "completed",
+    "timeout_seconds": 45.0,
+    "max_output_bytes": 1048576,
+    "resource_limits": {
+      "memory_bytes": 1073741824,
+      "cpu_seconds": 35,
+      "max_cores": 1,
+      "max_threads": 1
+    },
+    "missing_results": [],
+    "invalid_results": []
+  },
+  "execution_artifacts": [
+    "VIGILODE_FRG_exact_checks.py"
+  ],
+  "input_artifacts": [
+    {
+      "path": "VIGILODE_FRG_exact_checks.py",
+      "sha256": "da1d0e15e2ba25e74a14694072354bdbece4179bdaf6c995064d6c9e0d02db20",
+      "sha256_after": "da1d0e15e2ba25e74a14694072354bdbece4179bdaf6c995064d6c9e0d02db20"
+    }
+  ],
+  "output_directory": "evidence/root_exact_run",
+  "declared_results": [
+    "evidence/root_exact_run/result.json"
+  ],
+  "outputs": [
+    {
+      "path": "evidence/root_exact_run/stdout.txt",
+      "sha256": "06fbae3db7d50421eb0e356a20d2e8ccaf7a7808e55919e3ca446ae742663f95",
+      "kind": "log"
+    },
+    {
+      "path": "evidence/root_exact_run/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "log"
+    },
+    {
+      "path": "evidence/root_exact_run/result.json",
+      "sha256": "a5e802ed300a735a46f1cebfb4beb1bb30798e75590104e985e1d8fe6e949130",
+      "kind": "result"
+    }
+  ],
+  "checks": [
+    {
+      "check": "input hashes unchanged",
+      "passed": true
+    },
+    {
+      "check": "process exited successfully within enforced limits",
+      "passed": true
+    },
+    {
+      "check": "declared result files are present and regular",
+      "passed": true
+    }
+  ],
+  "result": "Run completed; mathematical assertion requires interpretation and review.",
+  "residual_risks": [
+    "Command success does not establish the mathematical interpretation.",
+    "Only listed input artifacts are pinned; external dependencies need recorded versions.",
+    "The thread cap uses conventional environment variables; a child program may ignore them.",
+    "The POSIX CPU-time limit is per process, not an aggregate descendant budget."
+  ]
+}

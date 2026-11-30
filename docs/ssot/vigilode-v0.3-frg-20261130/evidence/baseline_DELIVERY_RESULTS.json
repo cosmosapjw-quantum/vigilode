@@ -1,0 +1,345 @@
+{
+  "authority": "21552ae2fc7af8af24a66b524e7862ebebdeb3f6",
+  "execution": "7155c81fce05a30df5652c1c86e7dc6f4073f525",
+  "envelope": {
+    "archive": "vigilode-0.2.0-scoped-rc2-offline.tar.gz",
+    "bytes": 15014543,
+    "files": 4710,
+    "sha256": "402734a46f4a323ac5e1d9a66f3321bd54e20319e52127f4f9cafa4a796ea751",
+    "source_sha256": "3ec7c76ac91db5198d79ce676242542e9151f2da571984339c67db2292f96a4c",
+    "vendor_packages": 125,
+    "vendor_payload_files": 4574
+  },
+  "verification": {
+    "envelope_files": 4709,
+    "publication_status": "OWNER_APPROVAL_PENDING",
+    "source_extracted": true,
+    "source_files": 375,
+    "source_sha256": "3ec7c76ac91db5198d79ce676242542e9151f2da571984339c67db2292f96a4c",
+    "vendor_packages": 125,
+    "vendor_payload_files": 4574
+  },
+  "reproduction": "byte-identical",
+  "negative_checks": [
+    {
+      "case": "missing mandatory review",
+      "rejected": true,
+      "diagnostic": "unexpected or missing envelope files"
+    },
+    {
+      "case": "altered mandatory review",
+      "rejected": true,
+      "diagnostic": "envelope mismatch: docs/RELEASE_REVIEW.md"
+    },
+    {
+      "case": "altered vendored dependency",
+      "rejected": true,
+      "diagnostic": "envelope mismatch: vendor/anstream-1.0.0/Cargo.toml"
+    }
+  ],
+  "fresh_target_quickstart": "PASS",
+  "fresh_target_package_tests": {
+    "binaries": 6,
+    "passed": 19,
+    "failed": 0,
+    "ignored": 0
+  },
+  "historical_regression_unchanged": {
+    "binaries": 61,
+    "passed": 315,
+    "failed": 3,
+    "ignored": 4
+  },
+  "historical_spatial_failures": {
+    "c1_cartesian_helmholtz_convergence": {
+      "min_order": 1.7849483342823311,
+      "threshold": 1.9,
+      "failed_rows": [
+        {
+          "boundaries": [
+            "P",
+            "P",
+            "P"
+          ],
+          "case": "3D",
+          "diffusivity": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "errors": [
+            0.08491466995120063,
+            0.02464107987947439,
+            0.0063042856034745435
+          ],
+          "lengths": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "levels": [
+            {
+              "cells": [
+                8,
+                8,
+                8
+              ],
+              "cg_iterations": 18,
+              "cg_true_relative_residual": 3.581350426138732e-15,
+              "error": 0.08491466995120063,
+              "m": 8
+            },
+            {
+              "cells": [
+                16,
+                16,
+                16
+              ],
+              "cg_iterations": 62,
+              "cg_true_relative_residual": 4.866983888183965e-14,
+              "error": 0.02464107987947439,
+              "m": 16
+            },
+            {
+              "cells": [
+                32,
+                32,
+                32
+              ],
+              "cg_iterations": 119,
+              "cg_true_relative_residual": 9.281812518720536e-14,
+              "error": 0.0063042856034745435,
+              "m": 32
+            }
+          ],
+          "orders": [
+            1.7849483342823311,
+            1.966660682702479
+          ],
+          "pass": false
+        },
+        {
+          "boundaries": [
+            "P",
+            "N",
+            "D"
+          ],
+          "case": "3D-anisotropic-box",
+          "diffusivity": [
+            1.0,
+            0.5,
+            0.1
+          ],
+          "errors": [
+            0.07138517379846869,
+            0.019594121708386994,
+            0.004911796369436344
+          ],
+          "lengths": [
+            1.0,
+            2.0,
+            0.5
+          ],
+          "levels": [
+            {
+              "cells": [
+                8,
+                8,
+                4
+              ],
+              "cg_iterations": 66,
+              "cg_true_relative_residual": 8.026152971172633e-14,
+              "error": 0.07138517379846869,
+              "m": 8
+            },
+            {
+              "cells": [
+                16,
+                16,
+                8
+              ],
+              "cg_iterations": 132,
+              "cg_true_relative_residual": 7.904872561178744e-14,
+              "error": 0.019594121708386994,
+              "m": 16
+            },
+            {
+              "cells": [
+                32,
+                32,
+                16
+              ],
+              "cg_iterations": 260,
+              "cg_true_relative_residual": 1.0204004900544331e-13,
+              "error": 0.004911796369436344,
+              "m": 32
+            }
+          ],
+          "orders": [
+            1.8652035610118043,
+            1.9960982500810764
+          ],
+          "pass": false
+        }
+      ],
+      "original_contract_status": "FAIL"
+    },
+    "c7_reaction_truncation": {
+      "min_order": 1.3328077123911466,
+      "threshold": 1.9,
+      "failed_rows": [
+        {
+          "dims": 2,
+          "errors": [
+            0.0035305840150737285,
+            0.001026347720279098,
+            0.0002661603563955272,
+            6.717718087004709e-05
+          ],
+          "ladder": [
+            16,
+            32,
+            64,
+            128
+          ],
+          "model": "GrayScott",
+          "orders": [
+            1.7823872581296236,
+            1.9471519816920244,
+            1.9862525447318273
+          ],
+          "pass": false
+        },
+        {
+          "dims": 2,
+          "errors": [
+            0.04515956490931592,
+            0.012308570797242105,
+            0.003143958688418125,
+            0.000790218368863725
+          ],
+          "ladder": [
+            16,
+            32,
+            64,
+            128
+          ],
+          "model": "SineGordon",
+          "orders": [
+            1.8753683326791295,
+            1.9690090879889655,
+            1.9922589730261528
+          ],
+          "pass": false
+        },
+        {
+          "dims": 3,
+          "errors": [
+            0.007049286277273069,
+            0.002798530523437742,
+            0.000812100971097
+          ],
+          "ladder": [
+            8,
+            16,
+            32
+          ],
+          "model": "GrayScott",
+          "orders": [
+            1.3328077123911466,
+            1.78493846468603
+          ],
+          "pass": false
+        }
+      ],
+      "original_contract_status": "FAIL"
+    },
+    "c2_sphere_convergence": {
+      "min_order": 1.489466984922203,
+      "threshold": 1.9,
+      "failed_rows": [
+        {
+          "band_errors": [
+            0.004981417993698896,
+            0.0013788358979946545,
+            0.00033935049412576584,
+            8.674576394023771e-05
+          ],
+          "band_orders": [
+            1.853105708600597,
+            2.022602745937844,
+            1.9679109004914979
+          ],
+          "band_pass": false,
+          "degree": 1.0,
+          "mode": "Y10",
+          "pole_ring_errors": [
+            0.006413148855795341,
+            0.0016056069643844656,
+            0.00040154685030719653,
+            0.00010039578399730339
+          ],
+          "pole_ring_orders": [
+            1.9979141144290902,
+            1.999478551071057,
+            1.9998696371087368
+          ],
+          "weighted_l2_errors": [
+            0.006413148855794229,
+            0.0016056069643815307,
+            0.00040154685032089363,
+            0.00010039578385860218
+          ],
+          "weighted_l2_orders": [
+            1.9979141144314774,
+            1.9994785510192083,
+            1.9998696391510953
+          ]
+        },
+        {
+          "band_errors": [
+            0.00931098151284266,
+            0.003316051176148312,
+            0.0007882774451967774,
+            0.00021176663110833996
+          ],
+          "band_orders": [
+            1.489466984922203,
+            2.0726908711789314,
+            1.8962282194515996
+          ],
+          "band_pass": false,
+          "degree": 2.0,
+          "mode": "Y20",
+          "pole_ring_errors": [
+            0.020755031003759146,
+            0.005212715478886882,
+            0.0013046826642711575,
+            0.0003262647539298694
+          ],
+          "pole_ring_orders": [
+            1.9933540652061226,
+            1.998336171494404,
+            1.9995838972293316
+          ],
+          "weighted_l2_errors": [
+            0.019479071508102623,
+            0.0048939937604759315,
+            0.001225017033114637,
+            0.00030634924069504005
+          ],
+          "weighted_l2_orders": [
+            1.9928407441853586,
+            1.9982104529141662,
+            1.9995526285357108
+          ]
+        }
+      ],
+      "original_contract_status": "FAIL"
+    }
+  },
+  "production": "HOLD",
+  "publication": "OWNER_APPROVAL_PENDING",
+  "original_G0": "NOT_REQUALIFIED",
+  "scope": "distribution-only; no new scientific accuracy or timing claim"
+}

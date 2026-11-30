@@ -1,0 +1,262 @@
+{
+  "document": "VigilODE FRG semantic handoff contracts",
+  "version": "1.0.0",
+  "date": "2026-11-30",
+  "scope": "One VigilODE-only theory cycle R1-R10; semantic specification for future implementation, not an implemented Rust API or a proof-assistant certificate.",
+  "reference": {
+    "repository": "cosmosapjw-quantum/vigilode",
+    "research_ref": "research/switcher-v2-20261103",
+    "commit": "933922495045796c99c530b0f1f1efd8fec83ed0",
+    "main_commit": "8d0c79184e09efb5bdadc24a6315c60a71a44264",
+    "document": "VIGILODE_FRG_THEORY_HANDOFF_20261130.md"
+  },
+  "conventions": {
+    "forward_step": "h > 0",
+    "stage_coordinates": "Actual K stages already have state units; no additional h in output assembly.",
+    "stage_residual": "r_i = target_rhs_i(khat_<i) - D khat_i",
+    "stage_error": "d_i = k_i - khat_i",
+    "pencil": "D = M - h gamma L",
+    "continuous_residual": "r = F(t,U) - dU/dt",
+    "continuous_jump": "j = U^- - U^+",
+    "state_connection": "P: V -> Vbar",
+    "equation_connection": "U: E -> Ebar",
+    "pencil_connection_defect": "E_D = U D - Dbar P",
+    "root_fixture_notation": "The root script uses E_D_check = Dbar P - U D = -E_D, and correspondingly reversed signs. Algebra note and main document use E_D.",
+    "physical_units": "Fix component reference scales. D maps state units to equation units; continuous residual has state/time units.",
+    "mass_scope": "Regular stage pencils may have singular M. ODE flow/global certificates require an ODE vector field or an additional problem-specific DAE theory."
+  },
+  "evidence_states": [
+    {
+      "state": "verified",
+      "meaning": "The specific leaf inequality or identity has valid evidence on its declared domain, with its target and arithmetic semantics."
+    },
+    {
+      "state": "estimated",
+      "meaning": "A diagnostic or sampled estimate; cannot by itself support a certified enclosure."
+    },
+    {
+      "state": "unavailable",
+      "meaning": "No admissible witness is available for the requested target/domain."
+    }
+  ],
+  "contracts": [
+    {
+      "id": "attempt_context",
+      "theorem": "V1-V3",
+      "required": [
+        "Pinned source/model/operator identities",
+        "Target equation and current epoch",
+        "t, y, h > 0, M, L, gamma, tableau identity",
+        "Actual main, already-differenced embedded, and dense readout rows",
+        "State/equation norms, units and frozen metric identity",
+        "Callback domain, target-vs-used evaluation discrepancies"
+      ],
+      "outputs": [
+        "One immutable target context for all residual and gain pairings"
+      ],
+      "invalid_when": [
+        "Stale operator/model/epoch",
+        "Residual evaluated against a different target without a discrepancy term",
+        "An extra h factor is inserted in K-stage readouts"
+      ]
+    },
+    {
+      "id": "stage_enclosure",
+      "theorem": "V1; equations (4)-(8)",
+      "required": [
+        "True target residual enclosures eta_i",
+        "Inverse-gain bound kappa for the declared D and norms",
+        "Earlier radii a_j",
+        "Derivative bounds beta_ij over Q_i, not only at the computed point",
+        "Callback validity on a neighborhood of each Q_i"
+      ],
+      "construction": [
+        "R_i = sum_(j<i) |alpha_ij| a_j",
+        "Q_i = closed_ball(Yhat_i,R_i)",
+        "a_i = kappa (eta_i + sum_(j<i) beta_ij a_j)"
+      ],
+      "outputs": [
+        "All stage radii a_i",
+        "Output contamination B_C = sum_i ||C_i|| a_i"
+      ],
+      "failure_result": "Return the specific missing or incompatible witness; an estimated diagnostic may still be reported as estimated."
+    },
+    {
+      "id": "signed_output",
+      "theorem": "V2; equations (9)-(14)",
+      "required": [
+        "Actual output row C and output covector ell",
+        "Computed Jacobian or its error bound",
+        "Hessian enclosure H_i on Q_i",
+        "Any approximate stage adjoint psi",
+        "Adjoint residual s_st = C*ell - Bhat*psi",
+        "Stage radii and pairing-evaluation enclosures"
+      ],
+      "construction": [
+        "Signed center = sum_i psi_i* r_i",
+        "Nonlinear remainder radius zeta_i = h H_i R_i^2/2, plus h epsilon_Ji R_i for an approximate Jacobian",
+        "Radius includes sum_i ||psi_i|| zeta_i + ||s_st_i|| a_i and pairing evaluation errors"
+      ],
+      "outputs": [
+        "Signed output center and radius",
+        "Distinct main, embedded and dense output certificates"
+      ],
+      "failure_result": "Use the valid forward enclosure if no useful dual is available; do not drop dual or nonlinear remainders."
+    },
+    {
+      "id": "adaptive_guard",
+      "theorem": "Equation (16), equations (49)-(50)",
+      "required": [
+        "Main endpoint enclosure",
+        "Embedded vector enclosure",
+        "Actual endpoint-dependent WRMS scale formula",
+        "Strictly positive baseline scales or explicit zero-scale semantics",
+        "All selected driver guards, priorities, clipping and exceptional branches",
+        "Full relevant history, current h/t, target epoch and cached state"
+      ],
+      "construction": [
+        "For positive scales, bound rho = ||e_star-ehat||_Shat and kappa_s = max |s_star-shat|/shat < 1",
+        "B_guard = (rho + kappa_s epsilon_hat)/(1-kappa_s)",
+        "Declare a strict-side error guard only if its whole interval lies on that side; boundary cases use the actual predicate",
+        "Certify the full action only after every selected predicate has an admissible truth value"
+      ],
+      "outputs": [
+        "Established selected branch or unresolved threshold overlap",
+        "Trace validity domain and retained state"
+      ],
+      "invalid_when": [
+        "Embedded contamination is treated as main truncation error",
+        "Only physical (t,y) is retained after a rejected attempt",
+        "Matching action labels are used to infer matching step sizes"
+      ]
+    },
+    {
+      "id": "typed_connection",
+      "theorem": "V5; equations (32)-(36)",
+      "required": [
+        "Source and target state spaces and equation spaces",
+        "State map P and equation map U",
+        "D, Dbar with declared inverse-gain witnesses",
+        "E_M = U M - Mbar P and E_L = U L - Lbar P",
+        "Computed vectors, actual equation residuals, RHS discrepancy",
+        "Physical readouts C,Cbar"
+      ],
+      "construction": [
+        "E_D = E_M - z E_L",
+        "P uhat - ubarhat = Dbar^-1 (U b - bbar - E_D uhat - U rho + rhobar)",
+        "Readout difference = Cbar(P uhat - ubarhat) + (C-Cbar P) uhat"
+      ],
+      "outputs": [
+        "Representation transition error in a common physical readout"
+      ],
+      "invalid_when": [
+        "P is silently substituted for U in a general mass equation",
+        "Projected residual is mistaken for original-space residual",
+        "Image invariance BV=VH is treated as a global quotient WB=HW",
+        "Input outside the represented image is discarded without a defect"
+      ]
+    },
+    {
+      "id": "discrete_global_goal",
+      "theorem": "V3; equations (17)-(25)",
+      "required": [
+        "Chosen reference F_n: exact ODE flow, exact-stage method, or full algorithmic transition",
+        "Fixed common grid or an admitted full-state trace",
+        "Initial error enclosure",
+        "Tube bounds E_n",
+        "Tangent maps B_n, derivative errors and Hessian bounds",
+        "Terminal goal derivative and remainder",
+        "Approximate global adjoint plus dual and terminal residuals",
+        "Flow-minus-method defects tau_n for an ODE reference",
+        "Step output defects, without duplicate ports"
+      ],
+      "outputs": [
+        "Global goal signed center, radius and stated reference semantics"
+      ],
+      "invalid_when": [
+        "ODE error is claimed with method-comparison defects only",
+        "State-dependent L/M/h or controller derivatives are omitted without an error bound",
+        "A full nonlinear claim is made from a linearized center alone"
+      ]
+    },
+    {
+      "id": "continuous_global_goal",
+      "theorem": "V4; equations (26)-(31)",
+      "required": [
+        "Piecewise C1 dense reconstruction U on the whole interval",
+        "Full-slab target residual enclosure",
+        "All reconstruction jumps with the declared sign",
+        "State-tube regularity and Hessian bounds",
+        "Error tube from a valid growth bound, including moving metric Hdot and metric jumps",
+        "Any piecewise C1 continuous dual with dual and terminal residuals",
+        "Integration/pairing enclosures",
+        "First-exit or invariant-set argument establishing the proposed tube"
+      ],
+      "outputs": [
+        "Goal center psi(0)*e(0) + integral psi*r + sum psi*j",
+        "Radius for nonlinear, dual, terminal and evaluation errors"
+      ],
+      "invalid_when": [
+        "Time samples alone are substituted for state-tube coverage",
+        "Existing 2x2 full-slab provider is extrapolated to arbitrary dimension without a new witness",
+        "Stage errors already present in U are added again"
+      ]
+    },
+    {
+      "id": "algebraic_reduction",
+      "theorem": "V6; equations (37)-(44)",
+      "required": [
+        "Commutative Noetherian coefficient ring",
+        "Common localization and a finite alphabet of endomorphisms preserving it",
+        "Or a fixed finite operator family B_a and initial readout C",
+        "Unit resolvent denominators or appropriate field parameters",
+        "Guard/history and state-dependent shift factorization through the proposed quotient"
+      ],
+      "outputs": [
+        "Finite stabilization of relation ideals or B-word observation modules",
+        "All-shift resolvent descent under the stated hypotheses"
+      ],
+      "scope_limits": [
+        "Finite relation depth does not imply finite generation of the observation algebra",
+        "Formal epsilon-adic precision is distinct from IEEE arithmetic and analytic remainder control",
+        "Algebraic denominator invertibility does not bound an analytic inverse gain",
+        "Minimality and torsion statements about the full B-word module do not transfer to an arbitrary restricted shift language"
+      ]
+    },
+    {
+      "id": "nonlinear_or_event_adapter",
+      "theorem": "Equations (45)-(51)",
+      "required": [
+        "Explicit q and exact-flow relation Dq f = fbar q",
+        "Finite-step connection defect or local error bounds",
+        "Curvature term in the transformed Jacobian",
+        "For physical events: isolated same event, nonzero transverse denominator, finite event count and remainder bounds"
+      ],
+      "outputs": [
+        "Controlled nonlinear coordinate/observation connection",
+        "Conditional saltation and adjoint transition for physical events"
+      ],
+      "scope_limits": [
+        "An exact dynamical quotient need not commute with the same numerical tableau",
+        "Physical event saltation is not automatically a derivative rule for algorithmic accept/reject switching"
+      ]
+    }
+  ],
+  "first_integration": {
+    "consumer": "crates/rodas5p-integrators/src/integrate.rs::sequential_matrix_free_adaptive_inner",
+    "producer": "sequential_matrix_free_step_with_inner_forcing_and_residual_accounting",
+    "order": [
+      "Forward stage enclosure",
+      "Separate main/embedded/dense contamination",
+      "Actual WRMS guard interval",
+      "Optional signed adjoint refinement",
+      "One complete global-goal path"
+    ],
+    "existing_witness_limitations": [
+      "Inspected dense residual-gain provider is small-dimensional (n <= 8).",
+      "Inspected validated whole-slab provider is 2x2 and requires caller-supplied state-tube-valid bounds.",
+      "The existing inner-tolerance expression is a per-stage residual heuristic, not a global goal guarantee."
+    ],
+    "implementation_status": "Not implemented or runtime-validated in this theory cycle."
+  }
+}

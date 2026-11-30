@@ -1,0 +1,119 @@
+{
+  "schema_version": 2,
+  "claim_id": "VFRG_STAGE_GLOBAL_GOAL",
+  "repository": {
+    "commit": "unavailable",
+    "dirty": true
+  },
+  "command": [
+    "python3",
+    "work/global_defects_exact.py"
+  ],
+  "environment": {
+    "software": [
+      {
+        "name": "runner-python",
+        "version": "3.12.14"
+      },
+      {
+        "name": "Python",
+        "version": "3.12.14"
+      },
+      {
+        "name": "SymPy",
+        "version": "1.14.0"
+      }
+    ],
+    "hardware": "Linux-6.18.57-x86_64-with-glibc2.41"
+  },
+  "mathematics": {
+    "assertion_tested": "Exact nonlinear stage tube, linearized residual and inexact adjoint identities in a three-stage scalar rational fixture; nonlinear three-step goal telescope and estimator/LTE separation",
+    "coefficient_domain": "Q and exact symbolic polynomials",
+    "conventions": "target minus computed; stage r=rhs(khat_previous)-D*khat; K-stage coordinates",
+    "inputs": [
+      "All fixture values are literals in global_defects_exact.py; two output rows, three stages, three time steps"
+    ],
+    "bounds": {
+      "stages": 3,
+      "output_rows": 2,
+      "time_steps": 3
+    },
+    "non_claims": [
+      "No general theorem is proved by this run",
+      "No production solver or floating point experiment is executed"
+    ]
+  },
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  },
+  "run": {
+    "started_at": "2026-11-30T04:13:57.068735+00:00",
+    "runtime_seconds": 0.619019,
+    "exit_status": 0,
+    "status": "completed",
+    "timeout_seconds": 30.0,
+    "max_output_bytes": 1048576,
+    "resource_limits": {
+      "memory_bytes": 1073741824,
+      "cpu_seconds": 20,
+      "max_cores": 1,
+      "max_threads": 1
+    },
+    "missing_results": [],
+    "invalid_results": []
+  },
+  "execution_artifacts": [
+    "work/global_defects_exact.py"
+  ],
+  "input_artifacts": [
+    {
+      "path": "work/global_defects_exact.py",
+      "sha256": "4f655f01c1f91ab5cb5ed04006969453e0f6008062c139466114d7e02c9d3222",
+      "sha256_after": "4f655f01c1f91ab5cb5ed04006969453e0f6008062c139466114d7e02c9d3222"
+    }
+  ],
+  "output_directory": "work/global_defects_run",
+  "declared_results": [
+    "work/global_defects_run/result.json"
+  ],
+  "outputs": [
+    {
+      "path": "work/global_defects_run/stdout.txt",
+      "sha256": "a8f38afe8e6b2cc4972fd180e0a7d7527dcfe6e176605484551ce669365322ff",
+      "kind": "log"
+    },
+    {
+      "path": "work/global_defects_run/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "log"
+    },
+    {
+      "path": "work/global_defects_run/result.json",
+      "sha256": "5056ea25f08a2403b62160bdbda7d38929f66a058c0a184afba6572042f9e616",
+      "kind": "result"
+    }
+  ],
+  "checks": [
+    {
+      "check": "input hashes unchanged",
+      "passed": true
+    },
+    {
+      "check": "process exited successfully within enforced limits",
+      "passed": true
+    },
+    {
+      "check": "declared result files are present and regular",
+      "passed": true
+    }
+  ],
+  "result": "Run completed; mathematical assertion requires interpretation and review.",
+  "residual_risks": [
+    "Command success does not establish the mathematical interpretation.",
+    "Only listed input artifacts are pinned; external dependencies need recorded versions.",
+    "The thread cap uses conventional environment variables; a child program may ignore them.",
+    "The POSIX CPU-time limit is per process, not an aggregate descendant budget."
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "claim_id": "VFRG_STAGE_GLOBAL_GOAL",
+  "mathematics": {
+    "assertion_tested": "Exact nonlinear stage tube, linearized residual and inexact adjoint identities in a three-stage scalar rational fixture; nonlinear three-step goal telescope and estimator/LTE separation",
+    "coefficient_domain": "Q and exact symbolic polynomials",
+    "conventions": "target minus computed; stage r=rhs(khat_previous)-D*khat; K-stage coordinates",
+    "inputs": ["All fixture values are literals in global_defects_exact.py; two output rows, three stages, three time steps"],
+    "bounds": {"stages": 3, "output_rows": 2, "time_steps": 3},
+    "non_claims": ["No general theorem is proved by this run", "No production solver or floating point experiment is executed"]
+  },
+  "execution_artifacts": ["work/global_defects_exact.py"],
+  "software": [{"name": "Python", "version": "3.12.14"}, {"name": "SymPy", "version": "1.14.0"}],
+  "randomness": {"used": false, "generator": "", "seed": null}
+}
