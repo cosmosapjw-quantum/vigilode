@@ -139,7 +139,7 @@ fn cayley_run_keeps_the_accounting_identities_and_its_driver_id() {
         let c = &run.fast.observed.counters;
         let w = &run.work;
         // Every factorization is a charged refresh with a recorded reason.
-        assert_eq!(c.direct_factorizations as u64, w.preconditioner_refreshes);
+        assert_eq!(c.direct_factorizations, w.preconditioner_refreshes);
         assert_eq!(
             w.preconditioner_refreshes,
             w.initial_refreshes + w.forced_refreshes + w.contraction_refreshes + w.budget_refreshes
@@ -152,7 +152,7 @@ fn cayley_run_keeps_the_accounting_identities_and_its_driver_id() {
         // One product `W x` per Richardson iteration; no GMRES work.
         assert_eq!(w.operator_applications, w.richardson_iterations);
         assert_eq!(w.gmres_iterations, 0);
-        assert_eq!(c.direct_solve_calls as u64, w.preconditioner_applications);
+        assert_eq!(c.direct_solve_calls, w.preconditioner_applications);
         assert!(
             w.lagged_stage_solves > 0,
             "{}: no lagged stage ran",
@@ -266,8 +266,8 @@ fn transport_run_charges_every_stored_factor_application() {
             );
             let c = &run.fast.observed.counters;
             let w = &run.work;
-            assert_eq!(c.direct_solve_calls as u64, w.preconditioner_applications);
-            assert_eq!(c.direct_factorizations as u64, w.preconditioner_refreshes);
+            assert_eq!(c.direct_solve_calls, w.preconditioner_applications);
+            assert_eq!(c.direct_factorizations, w.preconditioner_refreshes);
             assert_eq!(w.operator_applications, w.richardson_iterations);
             assert_eq!(
                 w.exact_stage_solves + w.lagged_stage_solves + w.refreshed_stage_solves,
