@@ -31,7 +31,7 @@ struct Diagonal {
 }
 
 impl Diagonal {
-    fn new(d: Vec<f64>) -> (Box<dyn StagePreconditioner>, Arc<AtomicU64>) {
+    fn boxed(d: Vec<f64>) -> (Box<dyn StagePreconditioner>, Arc<AtomicU64>) {
         Self::with_floor(d, 0.0)
     }
 
@@ -202,7 +202,7 @@ fn the_exact_preconditioner_solves_every_stage_in_one_column_and_is_counted() {
         false,
     )
     .expect("a run");
-    let (exact, prepared) = Diagonal::new(lambda.clone());
+    let (exact, prepared) = Diagonal::boxed(lambda.clone());
     let found = run(&problem, &y0, 1e-6, P2, exact).expect("a run");
     let c = &found.result.observed.counters;
     assert!(found.result.observed.success);
@@ -261,7 +261,7 @@ fn a_poor_preconditioner_costs_columns_and_no_accuracy() {
     let wrong: Vec<f64> = (0..grid.n)
         .map(|i| -2000.0 * ((i * 37 % 101) as f64 / 101.0))
         .collect();
-    let found = run(&problem, &y0, 1e-5, P2, Diagonal::new(wrong).0).expect("a run");
+    let found = run(&problem, &y0, 1e-5, P2, Diagonal::boxed(wrong).0).expect("a run");
     assert!(found.result.observed.success);
     assert_eq!(found.result.accepted_steps, plain.accepted_steps);
     assert_eq!(found.result.rejected_steps, plain.rejected_steps);
@@ -282,7 +282,7 @@ fn every_stage_meets_the_true_residual_threshold() {
     work.set_gmres_into(true);
     work.set_stage_solve_policy(P2).expect("a policy");
     let wrong: Vec<f64> = (0..grid.n).map(|i| -(i as f64)).collect();
-    work.set_stage_preconditioner(Some(Diagonal::new(wrong).0))
+    work.set_stage_preconditioner(Some(Diagonal::boxed(wrong).0))
         .expect("a preconditioner");
     let (h, gamma) = (1e-3, 0.211_937_563_194_290_14);
     let mut counters = WorkCounters::default();
@@ -338,9 +338,9 @@ fn a_clone_has_its_own_preconditioner_state() {
     first.set_gmres_into(true);
     first.set_stage_solve_policy(P2).expect("a policy");
     first
-        .set_stage_preconditioner(Some(Diagonal::new(diagonal).0))
+        .set_stage_preconditioner(Some(Diagonal::boxed(diagonal).0))
         .expect("a preconditioner");
-    let mut attempt = |work: &mut Rodas5pMfFastWorkspace, h: f64| {
+    let attempt = |work: &mut Rodas5pMfFastWorkspace, h: f64| {
         let mut c = WorkCounters::default();
         work.attempt(&problem, 0.0, &y0, h, true, None, 1e-8, 1e-5, &mut c)
             .expect("an attempt");
@@ -382,15 +382,15 @@ fn requests_outside_the_scope_are_refused_before_any_callback() {
         None,
     )
     .expect("a problem");
-    let diagonal = || Diagonal::new(vec![-1.0; 3]).0;
+    let diagonal = || Diagonal::boxed(vec![-1.0; 3]).0;
     // the shipped policy, another dimension
     let shipped = MfStageSolvePolicy::Shipped;
     assert!(run(&problem, &[1.0; 3], 1e-4, shipped, diagonal()).is_err());
-    let larger = Diagonal::new(vec![-1.0; 4]).0;
+    let larger = Diagonal::boxed(vec![-1.0; 4]).0;
     assert!(run(&problem, &[1.0; 3], 1e-4, P2, larger).is_err());
     let mut work = Rodas5pMfFastWorkspace::new(&problem, &linear()).expect("a workspace");
     assert!(
-        work.set_stage_preconditioner(Some(Diagonal::new(vec![-1.0; 2]).0))
+        work.set_stage_preconditioner(Some(Diagonal::boxed(vec![-1.0; 2]).0))
             .is_err()
     );
     // an attempt without GMRES-into, under the shipped policy, or with a staged target

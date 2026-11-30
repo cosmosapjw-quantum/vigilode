@@ -122,7 +122,7 @@ impl SeparablePreconditioner {
     /// [`rodas5p_integrators::Rodas5pMfFastWorkspace::set_stage_preconditioner`].
     pub fn operator(&self) -> Box<dyn StagePreconditioner> {
         let kernel = match &self.declaration {
-            Declaration::Declared(stages) => Kernel::Declared(stages.declared_kernel()),
+            Declaration::Declared(stages) => Kernel::Declared(Box::new(stages.declared_kernel())),
             Declaration::Dirichlet(b) => Kernel::Dirichlet(Box::new(SineKernel::new(*b))),
         };
         Box::new(Operator {
@@ -135,7 +135,7 @@ impl SeparablePreconditioner {
 }
 
 enum Kernel {
-    Declared(DeclaredKernel),
+    Declared(Box<DeclaredKernel>),
     Dirichlet(Box<SineKernel>),
 }
 

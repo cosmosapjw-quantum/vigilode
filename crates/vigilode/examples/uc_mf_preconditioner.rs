@@ -12,6 +12,8 @@
 //! One JSON line per (rtol, arm) with the median wall time of `runs` runs,
 //! all arms interleaved. Reference: the sparse client at rtol 1e-10.
 //! Usage: `uc_mf_preconditioner <2|3> <points per axis> <runs> [rtol ...]`.
+//! With the environment variable `UC_ONLY_ARM` set to an arm's name, only that
+//! arm runs (added after the gate runs, for profiles).
 
 #[path = "../../rodas5p-integrators/tests/uc_grid_problems/mod.rs"]
 mod uc_grid_problems;
@@ -167,10 +169,14 @@ fn main() {
             }
             _ => VigilODE::solve_matrix_free_preconditioned(&jvp, SPAN, &y0, &opts, P2, &periodic),
         };
+        let only = std::env::var("UC_ONLY_ARM").ok();
         let mut walls = vec![Vec::new(); arms.len()];
         let mut rows: Vec<Option<Value>> = vec![None; arms.len()];
         for _ in 0..runs {
             for (slot, arm) in arms.iter().enumerate() {
+                if only.as_deref().is_some_and(|name| name != *arm) {
+                    continue;
+                }
                 let start = Instant::now();
                 let outcome = run(arm);
                 walls[slot].push(start.elapsed().as_secs_f64() * 1e3);
@@ -194,8 +200,8 @@ fn main() {
             }
         }
         for ((arm, row), wall) in arms.iter().zip(rows).zip(&mut walls) {
+            let Some(mut row) = row else { continue };
             wall.sort_by(f64::total_cmp);
-            let mut row = row.expect("at least one run");
             row["arm"] = json!(arm);
             row["dimension"] = json!(dim);
             row["points_per_axis"] = json!(points);
