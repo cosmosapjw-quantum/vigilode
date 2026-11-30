@@ -8,15 +8,14 @@
   "canonical_branch": "research/v0.3-frg-plan-20261130",
   "execution_base_commit": "6e4d94d1d5d004fb4707bcf715997e7305cf3a3b",
   "node_execution": "RECORDED",
-  "next_node": "V03-N04",
+  "next_node": "V03-N05",
   "ready_nodes": [
-    "V03-N04",
     "V03-N05",
     "V03-N06",
     "V03-N12"
   ],
   "readiness_semantics": "Dependency and artifact availability only; consumer scientific admission is separate. Node completion claims are read from actual closeout evidence.",
-  "promotion_requirement": "Satisfied for scoped N03 closure: fixed-source runtime, independent exact/R6/C9, actual red-to-green repair and payload remote readback. Downstream admission remains output/domain/leaf-specific.",
+  "promotion_requirement": "Satisfied for scoped N04 closure: fixed-source runtime, exact Fraction/Wolfram cross-check and payload remote readback. Native independent model review unavailable; serial review and analytic checks only. Downstream admission remains output/domain/leaf-specific.",
   "nodes": [
     {
       "id": "V03-N01",
@@ -117,10 +116,33 @@
     },
     {
       "id": "V03-N04",
-      "execution_state": "ready",
-      "outcome": null,
-      "record": null,
-      "outputs": {}
+      "execution_state": "completed",
+      "outcome": "qualified_limited",
+      "record": "research/vigilode_v03/N04/NODE_CLOSEOUT.json",
+      "outputs": {
+        "wrms_guard_interval": {
+          "owner": "V03-N04",
+          "availability": "available",
+          "path": "research/vigilode_v03/N04/WRMS_GUARD_INTERVAL.json",
+          "evidence_status": "implementation-verified within fixed analytic and protected-driver fixtures; scope in closeout",
+          "sha256": "4737abf564db4fe50f4233ef8f445a394f10dad4cc8708f4a169639dd131bcd2"
+        },
+        "selected_branch": {
+          "owner": "V03-N04",
+          "availability": "available",
+          "path": "research/vigilode_v03/N04/SELECTED_BRANCH.json",
+          "evidence_status": "implementation-verified within fixed analytic and protected-driver fixtures; scope in closeout",
+          "sha256": "eb6501852d7a8889b07414d2435b10c757792e6f70dbb314994864629d5c2b6d"
+        },
+        "attempt_trace_receipt": {
+          "owner": "V03-N04",
+          "availability": "available",
+          "path": "research/vigilode_v03/N04/ATTEMPT_TRACE_RECEIPT.json",
+          "evidence_status": "implementation-verified within fixed analytic and protected-driver fixtures; scope in closeout",
+          "sha256": "2eb53ef63a530ececee4e3d5f10b0a41b5ce4f3a89dfa7caf7a8aeac73b64f61"
+        }
+      },
+      "closeout_status": "closed_scoped"
     },
     {
       "id": "V03-N05",
@@ -193,6 +215,6 @@
       "outputs": {}
     }
   ],
-  "updated_at_utc": "2026-11-30T09:47:32.704962+00:00",
-  "last_completed_payload_commit": "68b0aa0481c821e130b553a4f84af00bafae00a6"
+  "updated_at_utc": "2026-11-30T10:16:35.086181+00:00",
+  "last_completed_payload_commit": "e229277da29d267f1bda742c5ea506adbed8039d"
 }
