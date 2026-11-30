@@ -8,14 +8,13 @@
   "canonical_branch": "research/v0.3-frg-plan-20261130",
   "execution_base_commit": "6e4d94d1d5d004fb4707bcf715997e7305cf3a3b",
   "node_execution": "RECORDED",
-  "next_node": "V03-N05",
+  "next_node": "V03-N06",
   "ready_nodes": [
-    "V03-N05",
     "V03-N06",
     "V03-N12"
   ],
   "readiness_semantics": "Dependency and artifact availability only; consumer scientific admission is separate. Node completion claims are read from actual closeout evidence.",
-  "promotion_requirement": "Satisfied for scoped N04 closure: fixed-source runtime, exact Fraction/Wolfram cross-check and payload remote readback. Native independent model review unavailable; serial review and analytic checks only. Downstream admission remains output/domain/leaf-specific.",
+  "promotion_requirement": "Satisfied for scoped N05 closure: fixed-source runtime, exact Fraction/Wolfram checks, and payload readback. A4 limited to same fixed candidate; independent model review unavailable. Downstream admission remains scope-specific.",
   "nodes": [
     {
       "id": "V03-N01",
@@ -146,10 +145,33 @@
     },
     {
       "id": "V03-N05",
-      "execution_state": "ready",
-      "outcome": null,
-      "record": null,
-      "outputs": {}
+      "execution_state": "completed",
+      "outcome": "qualified_limited",
+      "record": "research/vigilode_v03/N05/NODE_CLOSEOUT.json",
+      "outputs": {
+        "signed_output_enclosure": {
+          "owner": "V03-N05",
+          "availability": "available",
+          "path": "research/vigilode_v03/N05/SIGNED_OUTPUT_ENCLOSURE.json",
+          "evidence_status": "implementation-verified within fixed analytic and same-candidate work fixtures; scope in closeout",
+          "sha256": "01d1dfecc877f136ea153270ea31a4b7987106e6ac385bd55c484bcc38495123"
+        },
+        "residual_budget_candidate": {
+          "owner": "V03-N05",
+          "availability": "available",
+          "path": "research/vigilode_v03/N05/RESIDUAL_BUDGET_CANDIDATE.json",
+          "evidence_status": "implementation-verified within fixed analytic and same-candidate work fixtures; scope in closeout",
+          "sha256": "a76f0ffd15989cc5be126afed31cc0253137abe9d6916ed6759ea18633a9b497"
+        },
+        "policy_choice": {
+          "owner": "V03-N05",
+          "availability": "available",
+          "path": "research/vigilode_v03/N05/POLICY_CHOICE.json",
+          "evidence_status": "implementation-verified within fixed analytic and same-candidate work fixtures; scope in closeout",
+          "sha256": "6faff908139bdbdd2e14723e1f8de07045c6afa721c4e79264d4f4b20bbd8e5e"
+        }
+      },
+      "closeout_status": "closed_scoped"
     },
     {
       "id": "V03-N06",
@@ -215,6 +237,6 @@
       "outputs": {}
     }
   ],
-  "updated_at_utc": "2026-11-30T10:16:35.086181+00:00",
-  "last_completed_payload_commit": "e229277da29d267f1bda742c5ea506adbed8039d"
+  "updated_at_utc": "2026-11-30T10:36:30.144013+00:00",
+  "last_completed_payload_commit": "abd304510662266f6ffb9ec61d95b22a08efda4f"
 }

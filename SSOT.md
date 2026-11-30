@@ -4,7 +4,7 @@
 
 **Canonical branch:** `research/v0.3-frg-plan-20261130`.
 
-**현재 실행:** V03-N04 `completed / qualified_limited`. 다음 실행은 **V03-N05**다. [N04 연구 결과](research/vigilode_v03/N04/REPORT_KO.md), [실행 상태](research/vigilode_v03/EXECUTION_STATE.json), [게시 근거](research/vigilode_v03/N04/PUBLICATION_RECEIPT.json)를 따른다. N05·N06·N12가 의존성상 ready이며 이번에는 N04만 실행했다. N04는 선언된 analytic model과 protected sequential driver의 실제 WRMS/선택 action 및 bounded attempt trace를 검증했다. 일반 callback, future grid, 전역오차 및 성능 보장은 아니다. N05는 signed stage adjoint, nonlinear remainder, dual residual 및 잔차 예산을 검증한다.
+**현재 실행:** V03-N05 `completed / qualified_limited`. 다음 실행은 **V03-N06**이다. [N05 연구 결과](research/vigilode_v03/N05/REPORT_KO.md), [실행 상태](research/vigilode_v03/EXECUTION_STATE.json), [게시 근거](research/vigilode_v03/N05/PUBLICATION_RECEIPT.json)를 따른다. N06·N12가 의존성상 ready이며 이번에는 N05만 실행했다. N05는 선언된 N03 analytic model과 actual main/embedded scalar goal의 signed enclosure 및 재검사 가능한 residual budget을 검증했다. 실제 native 동일 candidate 비용만 비교했으며 production forcing·global error·speedup 보장은 아니다. N06은 typed P/U mass connection과 common physical output을 검증한다.
 
 **시작 문서:** [차기 버전 계획 안내](docs/ssot/vigilode-v0.3-frg-20261130/README.md).
 
