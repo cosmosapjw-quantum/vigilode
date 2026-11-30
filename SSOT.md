@@ -4,7 +4,7 @@
 
 **Canonical branch:** `research/v0.3-frg-plan-20261130`.
 
-**현재 실행:** V03-N13 completed / qualified_limited. 다음 실행은 **V03-N14**이다. [N13 연구 결과](research/vigilode_v03/N13/REPORT_KO.md), [실행 상태](research/vigilode_v03/EXECUTION_STATE.json), [게시 근거](research/vigilode_v03/N13/PUBLICATION_RECEIPT.json)를 따른다. 독립 RC2/current native control 168개, endpoint/recorded trace/work 84/84 일치. 초기 shared-target current 84개 무효 후 isolated build로 대체. 36개 baseline control matched, 36개 최적화 candidate unmatched, frozen candidate 없음. Complete allocation NOT_MET 및 original spatial FAIL/G0 HOLD 유지. N14만 ready; release 게시 권한 별도, 아직 미실행.
+**현재 실행:** V03-N14 completed / qualified_limited. 고정 14개 노드를 모두 종료했다. **다음 자동 노드는 없다(next_node=null, ready_nodes=[]).** [N14 결과](research/vigilode_v03/N14/REPORT_KO.md), [종료 결정](research/vigilode_v03/N14/DAG_CLOSEOUT.json), [지원표](research/vigilode_v03/N14/SUPPORT_MATRIX.json), [실행 상태](research/vigilode_v03/EXECUTION_STATE.json)를 따른다. 동일 bytes archive 2개, 3개 integrity negative fixtures 거절, fresh-target offline quickstart 및18binaries108tests 성공. 17개 capability의 범위별 근거를 합류했다. **NO_SOLVER_RELEASE / SCIENTIFIC_HOLD**, production HOLD, G0 NOT_REQUALIFIED. N11 full allocation NOT_MET, 원 spatial FAIL, N13 optimized36cases unmatched 유지. 연구 archive 보존은 새 solver release가 아니다. EXECUTION_STATE의 ACTIVE 값은 기존 validator 호환값이며 실제 DAG 종료는 dag_status와 terminal nodes/empty next pointers가 명시한다.
 
 **시작 문서:** [차기 버전 계획 안내](docs/ssot/vigilode-v0.3-frg-20261130/README.md).
 

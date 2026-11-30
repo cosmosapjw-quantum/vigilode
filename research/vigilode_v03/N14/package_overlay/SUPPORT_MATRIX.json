@@ -1,0 +1,778 @@
+{
+  "schema_version": "1.0.0",
+  "node": "V03-N14",
+  "envelope_id": "vigilode-frg-research-20261130-n14",
+  "distribution_version": "0.3.0-frg-research.20261130.n14",
+  "cargo_library_version": "0.2.0",
+  "source_commit": "461e71d18e6d2e0a51d9bba13219b5857b4ff6a4",
+  "source_tree": "df53c74bf380fc9cccc8d4855a4b830af6bc65d8",
+  "scientific_release_ready": false,
+  "solver_release_decision": "NO_SOLVER_RELEASE",
+  "scientific_disposition": "SCIENTIFIC_HOLD",
+  "production": "HOLD",
+  "G0": "NOT_REQUALIFIED",
+  "frozen_solver_candidate": null,
+  "production_activation": false,
+  "status": "RESEARCH_ENVELOPE_BASELINE_RETAINED",
+  "path_semantics": "source/... is archive-relative; repository_path in identity map is relative to the frozen source repository. Sibling N14 scope documents are supplied as envelope companions.",
+  "source_snapshot_state": "Archived SSOT/EXECUTION_STATE reflect N13-completed source snapshot. External final N14 DAG_CLOSEOUT and EXECUTION_STATE govern current closure; historical source pointers are not rewritten.",
+  "producer_port_count": 43,
+  "producer_port_identity_check": "43/43 match current source EXECUTION_STATE SHA256",
+  "capabilities": [
+    {
+      "id": "RC2_ENDPOINT",
+      "producer": "RC2",
+      "title": "Inherited scoped endpoint baseline",
+      "evidence_status": "HISTORICAL_SCOPED_IMPLEMENTATION_EVIDENCE",
+      "witness_status": "Native solver status and actual final time; no generic global certificate",
+      "reference_semantics": "Native endpoint of the declared numerical solve; local tolerance is not a global error bound",
+      "domain": {
+        "time": "finite forward representable interval",
+        "state": "finite initial state",
+        "mass": "identity",
+        "tolerances": "positive scalar rtol/atol",
+        "routes": [
+          "RHS-only explicit by default",
+          "explicitly permitted supplied analytic dense/band",
+          "declared exact banded sparse JVP with correct source sparsity"
+        ],
+        "time_dependence": "autonomous primary scope; documented scalar supplied partial_t fixture only"
+      },
+      "required_ports": [],
+      "evidence_paths": [
+        "source/docs/vigilode_vr6b_final_scoped_review_20261129/USER_CONTRACT.md",
+        "source/docs/vigilode_vr6b_final_scoped_review_20261129/RELEASE_REVIEW.md",
+        "source/docs/vigilode_vr6b_final_scoped_review_20261129/QUALIFICATION_RESULTS.json"
+      ],
+      "source_paths": [
+        "source/crates/vigilode/src/release_endpoint.rs"
+      ],
+      "consumers": [
+        "N14 snapshot users"
+      ],
+      "limitations": [
+        "Inspect actual success/final time and partial-result status.",
+        "Generic opaque JVP/FD/JVP8, arbitrary callback errors, events/dense/DAE and general production are excluded.",
+        "Broader public research APIs remain in source but are outside this support contract."
+      ],
+      "production_activation": false,
+      "current_package_test_evidence": "External N14 OFFLINE_AND_REPRODUCTION_RESULTS.json; not a prerequisite-evidence refresh or general certification."
+    },
+    {
+      "id": "RC2_SEMIDISCRETE_MOL",
+      "producer": "RC2",
+      "title": "Inherited declared semidiscrete MOL",
+      "evidence_status": "HISTORICAL_SCOPED_IMPLEMENTATION_EVIDENCE",
+      "witness_status": "Declared native source and historical selected contract evidence",
+      "reference_semantics": "Temporal integration of the declared semidiscrete equations",
+      "domain": {
+        "sources": [
+          "tested native Cartesian/Sphere diffusion",
+          "source-owned scalar Allen-Cahn"
+        ],
+        "geometry": "previously tested declared line/band/separable geometries",
+        "inference": "no arbitrary physical-source or separability inference"
+      },
+      "required_ports": [],
+      "evidence_paths": [
+        "source/docs/vigilode_vr6b_final_scoped_review_20261129/USER_CONTRACT.md",
+        "source/docs/vigilode_vr6b_final_scoped_review_20261129/RELEASE_REVIEW.md",
+        "source/docs/vigilode_vr6b_final_scoped_review_20261129/QUALIFICATION_RESULTS.json",
+        "source/research/vigilode_v03/N12/SCOPE_DECISION.json",
+        "source/research/vigilode_v03/N12/G0_STATUS.json"
+      ],
+      "source_paths": [
+        "source/crates/vigilode/src/release_mol.rs"
+      ],
+      "consumers": [
+        "N14 snapshot users"
+      ],
+      "limitations": [
+        "Original C1/C2/C7 finite-ladder spatial failures remain FAIL.",
+        "No universal second-order spatial accuracy, continuum/global PDE error guarantee or newly admitted generic/custom MOL/P1."
+      ],
+      "production_activation": false,
+      "current_package_test_evidence": "External N14 OFFLINE_AND_REPRODUCTION_RESULTS.json; not a prerequisite-evidence refresh or general certification."
+    },
+    {
+      "id": "RC2_DECLARED_LOW_RANK_LAWSON",
+      "producer": "RC2",
+      "title": "Inherited declared low-rank and Lawson source routes",
+      "evidence_status": "HISTORICAL_SCOPED_IMPLEMENTATION_EVIDENCE",
+      "witness_status": "Source-owned declaration plus historical native contracts",
+      "reference_semantics": "Endpoint for source-owned declared constant linear structure or local-error-controlled Lawson source",
+      "domain": {
+        "low_rank": "constant tridiagonal phase; rank and border <=8; original-residual admission and same-W fallback",
+        "lawson": "known constant damped-rotation carrier with declared residual N"
+      },
+      "required_ports": [],
+      "evidence_paths": [
+        "source/docs/vigilode_vr6b_final_scoped_review_20261129/USER_CONTRACT.md",
+        "source/docs/vigilode_vr6b_final_scoped_review_20261129/RELEASE_REVIEW.md",
+        "source/docs/vigilode_vr6b_final_scoped_review_20261129/QUALIFICATION_RESULTS.json"
+      ],
+      "source_paths": [],
+      "consumers": [
+        "N14 snapshot users"
+      ],
+      "limitations": [
+        "No generic structural inference.",
+        "Lawson is not stiffness-uniform or globally certified; previous three tight-goal misses are retained.",
+        "No new performance promise."
+      ],
+      "production_activation": false,
+      "current_package_test_evidence": "External N14 OFFLINE_AND_REPRODUCTION_RESULTS.json; not a prerequisite-evidence refresh or general certification."
+    },
+    {
+      "id": "N01_REPRESENTATION_WORK",
+      "producer": "V03-N01",
+      "title": "Representation and callback-work bridge",
+      "evidence_status": "DERIVED_AND_FINITE_IMPLEMENTATION_CHECKED",
+      "witness_status": "Source-inspected bridge and finite exact/floating fixtures",
+      "reference_semantics": "Same target/stages/tableau/domain representation identities",
+      "domain": {
+        "fixed_objects": [
+          "target",
+          "stages",
+          "tableau",
+          "domain"
+        ],
+        "raw_U_native": "identity mass only"
+      },
+      "required_ports": [
+        "V03-N01:source_bridge",
+        "V03-N01:representation_bridge",
+        "V03-N01:callback_work_contract",
+        "V03-N01:minimal_integration_scope"
+      ],
+      "evidence_paths": [
+        "source/research/vigilode_v03/N01/NODE_CLOSEOUT.json"
+      ],
+      "source_paths": [],
+      "consumers": [
+        "V03-N02",
+        "N14 support interpretation"
+      ],
+      "limitations": [
+        "No universal native per-attempt receipt reconstruction.",
+        "Finite floating characterization is not enclosure or order proof."
+      ],
+      "production_activation": false,
+      "current_package_test_evidence": "External N14 OFFLINE_AND_REPRODUCTION_RESULTS.json; not a prerequisite-evidence refresh or general certification."
+    },
+    {
+      "id": "N02_ATTEMPT_RESIDUAL",
+      "producer": "V03-N02",
+      "title": "Current attempt target residual and witness",
+      "evidence_status": "IMPLEMENTATION_VERIFIED_FINITE_CONTRACT",
+      "witness_status": "Original current-input GainEvidence retains Verified/Estimated/Unavailable; generic native target is NativeTargetUnbound",
+      "reference_semantics": "D=M-h*gamma*L; residual=RHS-LHS at actual current input",
+      "domain": {
+        "binding": [
+          "target",
+          "epoch",
+          "operator",
+          "metric",
+          "tableau",
+          "domain",
+          "arithmetic",
+          "assembly"
+        ],
+        "gain": "nonsingular actual shifted D; no inverse needed for subtraction alone"
+      },
+      "required_ports": [
+        "V03-N02:attempt_context",
+        "V03-N02:target_stage_residual",
+        "V03-N02:witness_status"
+      ],
+      "evidence_paths": [
+        "source/research/vigilode_v03/N02/NODE_CLOSEOUT.json"
+      ],
+      "source_paths": [
+        "source/crates/rodas5p-integrators/src/frg_attempt.rs"
+      ],
+      "consumers": [
+        "V03-N03",
+        "V03-N06"
+      ],
+      "limitations": [
+        "Point callback arithmetic is ArithmeticUnverified.",
+        "Distinct equation/state metrics require valid inverse-gain transport.",
+        "Caller registration/local defect tokens do not prove global deduplication.",
+        "No general derivative/tube provider, DAE flow, order or speedup."
+      ],
+      "production_activation": false,
+      "current_package_test_evidence": "External N14 OFFLINE_AND_REPRODUCTION_RESULTS.json; not a prerequisite-evidence refresh or general certification."
+    },
+    {
+      "id": "N03_STAGE_READOUT",
+      "producer": "V03-N03",
+      "title": "Local stage and same-row output contamination",
+      "evidence_status": "DERIVED_AND_IMPLEMENTATION_VERIFIED_SCOPED",
+      "witness_status": "Original verified N02 infinity gain or actual scalar outward reciprocal excluding zero",
+      "reference_semantics": "Same-start ExactStageMethod; exact C(k-khat), not exact ODE flow",
+      "domain": {
+        "model": [
+          "declared autonomous affine",
+          "scalar quadratic"
+        ],
+        "input": "exact represented binary64 with Exact target assembly",
+        "norm": "matched frozen weighted-infinity state/equation metrics",
+        "capacity": {
+          "states": 8,
+          "stages": 8
+        },
+        "original_runtime_states": [
+          1,
+          2
+        ],
+        "original_runtime_stages": [
+          2,
+          3,
+          8
+        ],
+        "outputs": [
+          "main b",
+          "embedded btilde already difference",
+          "dense theta subset [0,1]"
+        ]
+      },
+      "required_ports": [
+        "V03-N03:stage_radii",
+        "V03-N03:output_contamination",
+        "V03-N03:work_receipt"
+      ],
+      "evidence_paths": [
+        "source/research/vigilode_v03/N03/NODE_CLOSEOUT.json"
+      ],
+      "source_paths": [
+        "source/crates/rodas5p-integrators/src/frg_stage_enclosure.rs"
+      ],
+      "consumers": [
+        "V03-N04",
+        "V03-N05",
+        "V03-N08",
+        "V03-N11"
+      ],
+      "limitations": [
+        "Capacity n<=8 does not supply an inverse-gain leaf.",
+        "Rounded direct endpoint/dense assembly, LTE and global error are separate.",
+        "Whole-tube derivative is required; point derivative is insufficient.",
+        "No extra h in output contamination; btilde is not redifferenced.",
+        "Original h-axis changes implied M with D,L fixed, so it is not fixed-IVP order evidence."
+      ],
+      "production_activation": false,
+      "current_package_test_evidence": "External N14 OFFLINE_AND_REPRODUCTION_RESULTS.json; not a prerequisite-evidence refresh or general certification."
+    },
+    {
+      "id": "N04_WRMS_TRACE",
+      "producer": "V03-N04",
+      "title": "Selected actual endpoint guard and bounded trace",
+      "evidence_status": "IMPLEMENTATION_VERIFIED_SCOPED",
+      "witness_status": "Borrowed StageEnclosure and identical recorded StepResult/report; overlap remains unresolved",
+      "reference_semantics": "Rounded exact-stage endpoint replay interval and selected protected-driver predicates",
+      "domain": {
+        "driver": "protected sequential matrix-free RODAS5P",
+        "premise": "same fixed attempt and declared N03 analytic model",
+        "trace_capacity": {
+          "states": 8,
+          "attempts": 32
+        },
+        "scales": "positive-scale theorem plus separate exact-zero/nonzero cases"
+      },
+      "required_ports": [
+        "V03-N04:wrms_guard_interval",
+        "V03-N04:selected_branch",
+        "V03-N04:attempt_trace_receipt"
+      ],
+      "evidence_paths": [
+        "source/research/vigilode_v03/N04/NODE_CLOSEOUT.json"
+      ],
+      "source_paths": [
+        "source/crates/rodas5p-integrators/src/frg_guard.rs"
+      ],
+      "consumers": [
+        "V03-N11",
+        "decision input to global-route consumers"
+      ],
+      "limitations": [
+        "kappa_s>=1 or overlapping decision interval does not certify a branch.",
+        "Branch label does not prove complete factor path, next h, future grid or full trajectory equivalence.",
+        "External epoch value/side-effect equality is not proved.",
+        "Trace clones can allocate; logical-work equality is not zero heap or elapsed-time parity."
+      ],
+      "production_activation": false,
+      "current_package_test_evidence": "External N14 OFFLINE_AND_REPRODUCTION_RESULTS.json; not a prerequisite-evidence refresh or general certification."
+    },
+    {
+      "id": "N05_SIGNED_LOCAL",
+      "producer": "V03-N05",
+      "title": "Signed local main/embedded output and budget",
+      "evidence_status": "DERIVED_AND_IMPLEMENTATION_VERIFIED_SCOPED",
+      "witness_status": "Actual approximate-dual residual, Hessian/Jacobian uncertainty and pairing interval; no exact-dual assumption",
+      "reference_semantics": "Fixed-attempt same-row scalar goal difference",
+      "domain": {
+        "model": "same sealed affine/scalar-quadratic N03 class",
+        "actual_states": [
+          1,
+          2
+        ],
+        "actual_stages": [
+          3,
+          8
+        ],
+        "goals": "main/embedded scalar goals; up to two per budget"
+      },
+      "required_ports": [
+        "V03-N05:signed_output_enclosure",
+        "V03-N05:residual_budget_candidate",
+        "V03-N05:policy_choice"
+      ],
+      "evidence_paths": [
+        "source/research/vigilode_v03/N05/NODE_CLOSEOUT.json"
+      ],
+      "source_paths": [
+        "source/crates/rodas5p-integrators/src/frg_stage_dual.rs"
+      ],
+      "consumers": [
+        "V03-N08",
+        "optional V03-N11 route"
+      ],
+      "limitations": [
+        "Dense signed output, rounded output assembly, LTE/global adjoint are outside scope.",
+        "Same-candidate budget comparison does not demonstrate two independently optimized runs.",
+        "External/failed dual generation cost is not fully reported."
+      ],
+      "production_activation": false,
+      "current_package_test_evidence": "External N14 OFFLINE_AND_REPRODUCTION_RESULTS.json; not a prerequisite-evidence refresh or general certification."
+    },
+    {
+      "id": "N06_FIXED_CONNECTION",
+      "producer": "V03-N06",
+      "title": "Typed fixed mass-pencil connection",
+      "evidence_status": "DERIVED_AND_IMPLEMENTATION_VERIFIED_SCOPED",
+      "witness_status": "Outward fixed-shift full-input residual and norm-transport bound",
+      "reference_semantics": "Distinct P:V->Vbar and U:E->Ebar; common physical output and full residual correction",
+      "domain": {
+        "pencil": "fixed exact represented or admissible identity shifted target",
+        "binding": "same iterate, stamp, epoch, shift, spaces, units and domain",
+        "gain": "actual-shift Neumann q<1; kappa=norm(R)/(1-q)",
+        "capacity": 8,
+        "actual_dimensions": [
+          "3->2",
+          "2->1",
+          "scalar target binding"
+        ]
+      },
+      "required_ports": [
+        "V03-N06:connection_defects",
+        "V03-N06:physical_readout_enclosure",
+        "V03-N06:transport_status"
+      ],
+      "evidence_paths": [
+        "source/research/vigilode_v03/N06/NODE_CLOSEOUT.json"
+      ],
+      "source_paths": [
+        "source/crates/rodas5p-core/src/frg_connection.rs"
+      ],
+      "consumers": [
+        "V03-N07",
+        "V03-N14 decision"
+      ],
+      "limitations": [
+        "Computed readout gap is distinct from exact-solution error.",
+        "Projected-only residual or claimed sign-converted residual cannot replace full recomputation.",
+        "No live generic N02/N03 adapter, arbitrary callback identity, DAE index/flow or uniform all-shift inverse margin."
+      ],
+      "production_activation": false,
+      "current_package_test_evidence": "External N14 OFFLINE_AND_REPRODUCTION_RESULTS.json; not a prerequisite-evidence refresh or general certification."
+    },
+    {
+      "id": "N07_OBSERVATION_CLOSURE",
+      "producer": "V03-N07",
+      "title": "Fixed-family observation closure and shifted action",
+      "evidence_status": "DERIVED_AND_IMPLEMENTATION_VERIFIED_SCOPED",
+      "witness_status": "Legacy polynomial estimate remains ConditionalF64; separate outward original-space residual/gain bounds current readouts",
+      "reference_semantics": "Declared linear observations under externally specified words and admissible source shifts",
+      "domain": {
+        "family": "fixed finite exact rational construction; immutable represented runtime matrices",
+        "capacity": {
+          "states": 8,
+          "modes": 3,
+          "rows": 8
+        },
+        "actual_states": [
+          2,
+          3,
+          4
+        ],
+        "admission": "retained rows, input columns/IDs, annihilators, current source shift, full original residual"
+      },
+      "required_ports": [
+        "V03-N07:closure_record",
+        "V03-N07:all_shift_action",
+        "V03-N07:reduction_decision"
+      ],
+      "evidence_paths": [
+        "source/research/vigilode_v03/N07/NODE_CLOSEOUT.json"
+      ],
+      "source_paths": [
+        "source/crates/rodas5p-integrators/src/frg_observation.rs"
+      ],
+      "consumers": [
+        "V03-N11 decision",
+        "V03-N14 decision"
+      ],
+      "limitations": [
+        "Adaptive=true is explicitly refused as GuardUnproved.",
+        "No arbitrary state/time-dependent family, floating-rank proof, automatic full-state lift or DAE reduction.",
+        "Selected product-count reduction excludes full standalone break-even timing."
+      ],
+      "production_activation": false,
+      "current_package_test_evidence": "External N14 OFFLINE_AND_REPRODUCTION_RESULTS.json; not a prerequisite-evidence refresh or general certification."
+    },
+    {
+      "id": "N08_DISCRETE_GLOBAL_GOAL",
+      "producer": "V03-N08",
+      "title": "Scalar fixed-grid discrete global goal",
+      "evidence_status": "DERIVED_AND_IMPLEMENTATION_VERIFIED_SCOPED",
+      "witness_status": "Sealed local defect producers, reference tangent, actual dual/terminal residual, tube/remainder and output-assembly leaves",
+      "reference_semantics": "DeclaredDiscreteMap / ExactStageMethod / ExactOde are distinct reference choices",
+      "domain": {
+        "runtime_states": 1,
+        "max_steps": 63,
+        "max_checkpoints": 64,
+        "models": [
+          "sealed quadratic discrete map",
+          "fixed-grid homogeneous affine RODAS5P identity mass",
+          "analytic scalar decay flow"
+        ],
+        "ODE_leaf": "0<=-a*h<=1 with independent exponential brackets",
+        "connection": "identity only",
+        "native_grid": "positive, exactly accumulated common grid; no forced acceptance/fallback"
+      },
+      "required_ports": [
+        "V03-N08:reference_semantics",
+        "V03-N08:global_goal_enclosure",
+        "V03-N08:defect_ownership"
+      ],
+      "evidence_paths": [
+        "source/research/vigilode_v03/N08/NODE_CLOSEOUT.json"
+      ],
+      "source_paths": [
+        "source/crates/rodas5p-integrators/src/frg_discrete_goal.rs"
+      ],
+      "consumers": [
+        "V03-N13 historical goal checks",
+        "V03-N14 decision"
+      ],
+      "limitations": [
+        "AdmittedFullState is UnresolvedTrace.",
+        "Unbound variable operator is MissingOperatorDerivative; nonidentity connection is MissingConnection.",
+        "ExactOde requires tau=flow-exact-stage map; embedded estimator is not tau.",
+        "N03 forward or N05 signed stage leaf is owned once; no arbitrary vector/nonlinear ODE certificate."
+      ],
+      "production_activation": false,
+      "current_package_test_evidence": "External N14 OFFLINE_AND_REPRODUCTION_RESULTS.json; not a prerequisite-evidence refresh or general certification."
+    },
+    {
+      "id": "N09_CONTINUOUS_GOAL",
+      "producer": "V03-N09",
+      "title": "Continuous reconstruction alternative",
+      "evidence_status": "DERIVED_AND_IMPLEMENTATION_VERIFIED_SCOPED",
+      "witness_status": "Whole-cell Bernstein/analytic bounds, conformal metric observer, actual dual/jump/pairing/evaluation terms",
+      "reference_semantics": "Exact continuous ODE in same physical chart, actual stored quartic or declared polynomial U",
+      "domain": {
+        "model": "sealed f(x)=A*x+b+(a*x0^2,0), scalar embedding or two-dimensional analytic class",
+        "native_model": "scalar homogeneous decay",
+        "metric": "H=scale^2*exp(2*rate*t)*I",
+        "limits": {
+          "slabs": 32,
+          "subdivision_depth": 8,
+          "boxes": 256,
+          "goals": 1
+        },
+        "proof_domain": "whole time-cell and preselected candidate state tube; strict first exit"
+      },
+      "required_ports": [
+        "V03-N09:continuous_tube",
+        "V03-N09:continuous_goal_enclosure",
+        "V03-N09:path_semantics"
+      ],
+      "evidence_paths": [
+        "source/research/vigilode_v03/N09/NODE_CLOSEOUT.json"
+      ],
+      "source_paths": [
+        "source/crates/rodas5p-integrators/src/frg_reconstruction_goal.rs"
+      ],
+      "consumers": [
+        "V03-N13 historical goal checks",
+        "V03-N14 decision"
+      ],
+      "limitations": [
+        "No arbitrary SPD metric, nonidentity transition, DAE, arbitrary callback or adaptive trace.",
+        "Residual f(U)-Udot includes stage and dense coefficient effects; N03/N05/N08 bounds must not be added.",
+        "Jump convention Uminus-Uplus; metric jump separate.",
+        "N08 remains primary; recorded native pilot N09 width is much larger, not a wall-time benchmark."
+      ],
+      "production_activation": false,
+      "current_package_test_evidence": "External N14 OFFLINE_AND_REPRODUCTION_RESULTS.json; not a prerequisite-evidence refresh or general certification."
+    },
+    {
+      "id": "N10_COORDINATE_PROTOTYPE",
+      "producer": "V03-N10",
+      "title": "Sealed nonlinear coordinate prototype",
+      "evidence_status": "DERIVED_AND_IMPLEMENTATION_VERIFIED_SCOPED",
+      "witness_status": "Sealed curvature and separately owned exact-method/rounded-vector/evaluation defects",
+      "reference_semantics": "Exact-J one-stage Rosenbrock-Euler map and independent analytic flow",
+      "domain": {
+        "chart": "positive scalar q=y^2",
+        "models": [
+          "decay lambda<=0",
+          "translation"
+        ],
+        "initial": "exact same-start represented square",
+        "flow_witness": "decay exponential argument magnitude<=16"
+      },
+      "required_ports": [
+        "V03-N10:coordinate_defect",
+        "V03-N10:prototype_scope"
+      ],
+      "evidence_paths": [
+        "source/research/vigilode_v03/N10/NODE_CLOSEOUT.json"
+      ],
+      "source_paths": [
+        "source/crates/rodas5p-integrators/src/frg_adapters.rs"
+      ],
+      "consumers": [
+        "V03-N14 decision"
+      ],
+      "limitations": [
+        "Not a production RODAS5P map or arbitrary nonlinear coordinate covariance.",
+        "Inexact start, domain exit, singular/nonpositive shift and stale stamp refused.",
+        "No adaptive-grid/controller equivalence."
+      ],
+      "production_activation": false,
+      "current_package_test_evidence": "External N14 OFFLINE_AND_REPRODUCTION_RESULTS.json; not a prerequisite-evidence refresh or general certification."
+    },
+    {
+      "id": "N10_EVENT_EXAMPLE",
+      "producer": "V03-N10",
+      "title": "Isolated affine physical-event example",
+      "evidence_status": "DERIVED_AND_IMPLEMENTATION_VERIFIED_SCOPED",
+      "witness_status": "Finite producer checks same-event endpoints and proves exact affine zero remainder; derivative receipt alone cannot mint finite status",
+      "reference_semantics": "DerivativeOnly versus separate ExactAffineSameEventNeighborhood finite producer",
+      "domain": {
+        "event": "scalar x=0, identity reset, positive constant pre/post velocities a,b",
+        "neighborhood": "entire closed initial neighborhood has exactly one isolated crossing with 0<tau<T and a>=positive margin",
+        "derivative": "b/a"
+      },
+      "required_ports": [
+        "V03-N10:event_derivative",
+        "V03-N10:prototype_scope"
+      ],
+      "evidence_paths": [
+        "source/research/vigilode_v03/N10/NODE_CLOSEOUT.json"
+      ],
+      "source_paths": [
+        "source/crates/rodas5p-integrators/src/frg_adapters.rs"
+      ],
+      "consumers": [
+        "V03-N14 decision"
+      ],
+      "limitations": [
+        "Algorithmic guard is not physical event.",
+        "No general nonlinear reset, grazing, multiple-event or DAE event engine.",
+        "No promotion from first-order data to generic finite error."
+      ],
+      "production_activation": false,
+      "current_package_test_evidence": "External N14 OFFLINE_AND_REPRODUCTION_RESULTS.json; not a prerequisite-evidence refresh or general certification."
+    },
+    {
+      "id": "N11_BUDGET_PILOT",
+      "producer": "V03-N11",
+      "title": "Bounded optional inner-budget pilot",
+      "evidence_status": "IMPLEMENTATION_VERIFIED_SCOPED_NOT_PROMOTED",
+      "witness_status": "Explicit N11 shifted_infinity_gain_upper / enclose_with_shifted_gain, current target and original Verified correction",
+      "reference_semantics": "P01-P12 immutable source callbacks with local budget and same-candidate guard recheck",
+      "domain": {
+        "pilot_states": [
+          1,
+          2,
+          4,
+          8
+        ],
+        "mass": "identity",
+        "tableau": "fixed",
+        "loop": "bounded custom adaptive loop with existing controller",
+        "budget": "chosen local main/embedded fractions; not global goal/LTE optimum",
+        "residual_target": "unit infinity cap converted conservatively to absolute L2 GMRES target with rtol=0; cap<64*eps*rhs_l2 refused"
+      },
+      "required_ports": [
+        "V03-N11:budget_policy",
+        "V03-N11:optimized_attempt_kernel",
+        "V03-N11:allocation_contract",
+        "V03-N11:candidate_selection"
+      ],
+      "evidence_paths": [
+        "source/research/vigilode_v03/N11/NODE_CLOSEOUT.json"
+      ],
+      "source_paths": [
+        "source/crates/rodas5p-integrators/src/frg_inner_budget.rs",
+        "source/crates/rodas5p-core/src/residual_gain.rs",
+        "source/crates/rodas5p-integrators/src/frg_stage_enclosure.rs"
+      ],
+      "consumers": [
+        "V03-N13",
+        "V03-N14"
+      ],
+      "limitations": [
+        "Vector nonlinear model leaf missing; optional fallback remains explicit.",
+        "Signed route admission count0 in actual pilot; no default signed optimization.",
+        "Complete zero allocation NOT_MET, full production facade/worker/partial-prefix recovery not implemented.",
+        "108 completed configurations; no frozen candidate or same-error speedup qualification."
+      ],
+      "production_activation": false,
+      "current_package_test_evidence": "External N14 OFFLINE_AND_REPRODUCTION_RESULTS.json; not a prerequisite-evidence refresh or general certification."
+    },
+    {
+      "id": "N12_SPATIAL_DIAGNOSTIC",
+      "producer": "V03-N12",
+      "title": "Original spatial failure retention and static diagnosis",
+      "evidence_status": "NUMERICALLY_CHECKED_DIAGNOSIS_ORIGINAL_FAIL_RETAINED",
+      "witness_status": "Original raw evidence reused by source identity plus independent static numerical diagnostics",
+      "reference_semantics": "Historical finite-ladder spatial operator/Helmholtz/reference errors",
+      "domain": {
+        "C1": "static Cartesian Helmholtz inverse",
+        "C2": "sphere sampled band/operator convergence",
+        "C7": "reaction RHS truncation with cancelling reaction contribution",
+        "criterion": "every original adjacent order>=1.9"
+      },
+      "required_ports": [
+        "V03-N12:spatial_failure_ledger",
+        "V03-N12:error_separation",
+        "V03-N12:continuum_scope_decision",
+        "V03-N12:g0_status"
+      ],
+      "evidence_paths": [
+        "source/research/vigilode_v03/N12/NODE_CLOSEOUT.json"
+      ],
+      "source_paths": [],
+      "consumers": [
+        "V03-N13",
+        "V03-N14"
+      ],
+      "limitations": [
+        "These original tests do not run a time integrator.",
+        "Refined grids/fixed norm diagnostics do not replace the original criterion or turn FAIL into PASS.",
+        "Not outward arithmetic proof of all computations; no newly established stencil defect requiring source change.",
+        "No new continuum capability."
+      ],
+      "production_activation": false,
+      "current_package_test_evidence": "External N14 OFFLINE_AND_REPRODUCTION_RESULTS.json; not a prerequisite-evidence refresh or general certification."
+    },
+    {
+      "id": "N13_NATIVE_CONTROL",
+      "producer": "V03-N13",
+      "title": "Source-bound native baseline control parity",
+      "evidence_status": "IMPLEMENTATION_VERIFIED_SCOPED_BASELINE_CONTROL",
+      "witness_status": "Independent source-specific build manifests plus exact-rational represented endpoint reference",
+      "reference_semantics": "Actual endpoint and recorded attempt trace/work for RC2 versus current baseline",
+      "domain": {
+        "problems": 12,
+        "tolerance_grid": [
+          0.001,
+          0.0001,
+          1e-05,
+          1e-06,
+          1e-07,
+          1e-08,
+          1e-09
+        ],
+        "arms": 2,
+        "valid_runs": 168,
+        "actual_runs_including_invalid": 252,
+        "valid_pairs": 84,
+        "mass": "identity",
+        "JVP": "analytic",
+        "loop": "bounded custom native control harness"
+      },
+      "required_ports": [
+        "V03-N13:matched_accuracy_results",
+        "V03-N13:work_allocation_results",
+        "V03-N13:performance_decision",
+        "V03-N13:qualified_support_matrix"
+      ],
+      "evidence_paths": [
+        "source/research/vigilode_v03/N13/NODE_CLOSEOUT.json",
+        "source/research/vigilode_v03/N13/EVIDENCE_DISPOSITION.json",
+        "source/research/vigilode_v03/N13/CACHE_INCIDENT.md"
+      ],
+      "source_paths": [],
+      "consumers": [
+        "V03-N14"
+      ],
+      "limitations": [
+        "Initial shared-target current84 invalid; only repaired current84 and valid RC2 reuse are admitted.",
+        "84/84 endpoint bits/recorded trace/exported work parity is not full internal-stage or production facade equivalence.",
+        "36 matched baseline controls; optimized matched0/unmatched36, speedup and CI null.",
+        "12 historical goal bracket checks are reused evidence, not new global certificates."
+      ],
+      "production_activation": false,
+      "current_package_test_evidence": "External N14 OFFLINE_AND_REPRODUCTION_RESULTS.json; not a prerequisite-evidence refresh or general certification."
+    }
+  ],
+  "global_nonclaims": [
+    "general production qualification",
+    "global G0 pass",
+    "new continuum qualification",
+    "full zero-allocation attempt/worker",
+    "same-error speedup",
+    "arbitrary callback/global adaptive certificate"
+  ],
+  "original_G0": {
+    "node": "V03-N12",
+    "status": "NOT_REQUALIFIED",
+    "production": "HOLD",
+    "targets": {
+      "median_depth_max": 8,
+      "median_depth_preferred": "<8",
+      "p95_depth_target": 6,
+      "fallback_fraction_max": 0.1,
+      "temporal_order_min": 4.8,
+      "speedup_min": 1.15,
+      "accepted_step_ratio_max": 1.2,
+      "spatial_adjacent_order_min": 1.9,
+      "status": "NOT_REQUALIFIED"
+    },
+    "historical_min_orders": {
+      "C1": 1.7849483342823311,
+      "C2": 1.489466984922203,
+      "C7": 1.3328077123911466
+    },
+    "spatial_gate": "FAIL",
+    "temporal_order": "NOT_REQUALIFIED_THIS_NODE",
+    "speedup": "NOT_REQUALIFIED_THIS_NODE",
+    "allocation": "N11 full attempt NOT_MET",
+    "frozen_performance_candidate": null,
+    "note": "No G0 claim from independent spatial diagnostics or finer grid."
+  },
+  "baseline": {
+    "rc2_tag": "v0.2.0-scoped-rc2",
+    "rc2_commit": "efcad405a62f8cdd6b4ca8afb84e2f3ea296cf76",
+    "rc2_offline_asset_sha256": "402734a46f4a323ac5e1d9a66f3321bd54e20319e52127f4f9cafa4a796ea751",
+    "historical_source_archive_sha256": "3ec7c76ac91db5198d79ce676242542e9151f2da571984339c67db2292f96a4c",
+    "original_handoff_zip_sha256": "83dc2eb0062317e2e2b298c3c794da53007c4698e3bca65b8ef35cecada4e54e",
+    "identity_note": "Offline asset, historical source archive and handoff ZIP are different byte objects. Baseline identities are recorded/reused; this scope-authoring pass does not claim a new asset download."
+  },
+  "package_verification": {
+    "declared_test_binaries": 18,
+    "declared_test_functions": 108,
+    "quickstart": "scoped_endpoint_quickstart",
+    "evidence_location": "External current N14 record: research/vigilode_v03/N14/OFFLINE_AND_REPRODUCTION_RESULTS.json",
+    "evidence_binding": "The external record must name this distribution, source commit/tree, actual archive SHA256 and observed environment/results.",
+    "scope": "Fresh offline package execution is recorded outside the immutable envelope after construction. No execution PASS is asserted by this document.",
+    "no_inference": "Passing selected package tests does not turn scientific HOLD, original spatial FAIL or full-allocation NOT_MET into PASS.",
+    "inventory_location": "TEST_INVENTORY.json at envelope root"
+  }
+}

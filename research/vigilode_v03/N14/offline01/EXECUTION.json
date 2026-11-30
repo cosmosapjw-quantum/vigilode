@@ -1,0 +1,1192 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/verify_candidate.py",
+        "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14",
+        "--expected-manifest-sha256",
+        "6882f47cc00db9221143b2363fb4bcbae473f03d6dede5ae8ee660c7c193f7bf"
+      ],
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14",
+      "elapsed_seconds": 6.841378232929856,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "verify_before",
+      "stderr": {
+        "bytes": 0,
+        "path": "raw/verify_before.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 586,
+        "path": "raw/verify_before.stdout",
+        "sha256": "70fb349b5aff9d8321e91a0f04d5ffb5859664fdfe77747a5e27ac3cc2840add"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "bash",
+        "-x",
+        "tools/cargo-offline.sh",
+        "--vendor-dir",
+        "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/vendor",
+        "build",
+        "--frozen",
+        "--profile",
+        "measurement",
+        "-j",
+        "2",
+        "-p",
+        "vigilode",
+        "--example",
+        "scoped_endpoint_quickstart",
+        "--message-format=json"
+      ],
+      "cargo_home_creation": "mktemp -d in checked cargo-offline.sh; only generated config before cargo",
+      "cargo_home_from_actual_shell_trace": [
+        "/home/cosmosapjw/worktrees/vigilode-v03-n14-20261130/research/vigilode_v03/N14/offline01/cargo_tmp/vigilode-cargo-offline.xyKS1T"
+      ],
+      "cargo_home_removed_after": true,
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 180.83923015999608,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "compile_quickstart",
+      "stderr": {
+        "bytes": 5973,
+        "path": "raw/compile_quickstart.stderr",
+        "sha256": "a2665bfff6778390262edb4daa81e67ecdbc554c75271292d9b92d69b3802b7e"
+      },
+      "stdout": {
+        "bytes": 129182,
+        "path": "raw/compile_quickstart.stdout",
+        "sha256": "d97fffe6a8275360311ec259adf3c0e83eb7c2fc137ea72e106076ace76cd802"
+      },
+      "timeout_seconds": 1200
+    },
+    {
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-v03-n14-isolated-20261130/measurement/examples/scoped_endpoint_quickstart"
+      ],
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 0.004037160077132285,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "quickstart",
+      "stderr": {
+        "bytes": 0,
+        "path": "raw/quickstart.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 30,
+        "path": "raw/quickstart.stdout",
+        "sha256": "f5ad50bc9260ac93c08571795d426105e2bcef4ba905ae9e377d990cd076264e"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "bash",
+        "-x",
+        "tools/cargo-offline.sh",
+        "--vendor-dir",
+        "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/vendor",
+        "test",
+        "--frozen",
+        "--profile",
+        "measurement",
+        "-j",
+        "2",
+        "-p",
+        "vigilode",
+        "--test",
+        "scoped_release_qualification",
+        "--test",
+        "release_endpoint_contracts",
+        "--test",
+        "release_mol_contracts",
+        "--test",
+        "low_rank_endpoint_contracts",
+        "--test",
+        "release_sparse_jvp_failure",
+        "--test",
+        "release_time_aware",
+        "--test",
+        "frg_representation_bridge",
+        "--no-run",
+        "--message-format=json"
+      ],
+      "cargo_home_creation": "mktemp -d in checked cargo-offline.sh; only generated config before cargo",
+      "cargo_home_from_actual_shell_trace": [
+        "/home/cosmosapjw/worktrees/vigilode-v03-n14-20261130/research/vigilode_v03/N14/offline01/cargo_tmp/vigilode-cargo-offline.dWMU1y"
+      ],
+      "cargo_home_removed_after": true,
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 178.89379352494143,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "compile_vigilode",
+      "stderr": {
+        "bytes": 5611,
+        "path": "raw/compile_vigilode.stderr",
+        "sha256": "29586ec727ceff844e085b8c106a77385af1c38f598e54d8b16f9afc2bd127aa"
+      },
+      "stdout": {
+        "bytes": 135468,
+        "path": "raw/compile_vigilode.stdout",
+        "sha256": "c727ed8ba2e5e61ed69354c4d70f6b0a9c123f31f193a6257f2e8c9a1e9b7693"
+      },
+      "timeout_seconds": 1200
+    },
+    {
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-v03-n14-isolated-20261130/measurement/deps/scoped_release_qualification-f109b9c11dc19013",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 0.008867141092196107,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "test_scoped_release_qualification",
+      "stderr": {
+        "bytes": 0,
+        "path": "raw/test_scoped_release_qualification.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 518,
+        "path": "raw/test_scoped_release_qualification.stdout",
+        "sha256": "376c37bdd0ed620136d10ece792d8d69361d5e29860c0a184ea2d0e742d0c38b"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-v03-n14-isolated-20261130/measurement/deps/release_endpoint_contracts-0b7442e0a000a03f",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 0.004163649980910122,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "test_release_endpoint_contracts",
+      "stderr": {
+        "bytes": 0,
+        "path": "raw/test_release_endpoint_contracts.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 454,
+        "path": "raw/test_release_endpoint_contracts.stdout",
+        "sha256": "23dd8ee17a32260434057bfab734bc8f543275e058875ef1f7a1e7e6095b47c4"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-v03-n14-isolated-20261130/measurement/deps/release_mol_contracts-b82a5a67373df0f1",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 0.008255185093730688,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "test_release_mol_contracts",
+      "stderr": {
+        "bytes": 0,
+        "path": "raw/test_release_mol_contracts.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 163,
+        "path": "raw/test_release_mol_contracts.stdout",
+        "sha256": "5525355e4d0b35825fc9d20198ca6419d2fbe971b16adca3a0377743a3d4aa19"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-v03-n14-isolated-20261130/measurement/deps/low_rank_endpoint_contracts-a4087d49904af7cd",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 0.005873824004083872,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "test_low_rank_endpoint_contracts",
+      "stderr": {
+        "bytes": 0,
+        "path": "raw/test_low_rank_endpoint_contracts.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 225,
+        "path": "raw/test_low_rank_endpoint_contracts.stdout",
+        "sha256": "32f39cecc77a1a3165905df91f741ef2249b5d78fd21c8ca9be099fd8eced69a"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-v03-n14-isolated-20261130/measurement/deps/release_sparse_jvp_failure-5907076dcf7ce1f4",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 0.0042972000082954764,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "test_release_sparse_jvp_failure",
+      "stderr": {
+        "bytes": 0,
+        "path": "raw/test_release_sparse_jvp_failure.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 278,
+        "path": "raw/test_release_sparse_jvp_failure.stdout",
+        "sha256": "44f1721a182dc650b9beadb5fe09a1449b05db9d7ed4edafe000a859cd8ed287"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-v03-n14-isolated-20261130/measurement/deps/release_time_aware-c58fe3cd1ba01209",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 0.004586271941661835,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "test_release_time_aware",
+      "stderr": {
+        "bytes": 0,
+        "path": "raw/test_release_time_aware.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 467,
+        "path": "raw/test_release_time_aware.stdout",
+        "sha256": "6354259cf482f9ab5ebc662537fd67dc3271566ce748028786765edd2bd4fa7b"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-v03-n14-isolated-20261130/measurement/deps/frg_representation_bridge-d995f3b73e84ecac",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 0.0049401550786569715,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "test_frg_representation_bridge",
+      "stderr": {
+        "bytes": 0,
+        "path": "raw/test_frg_representation_bridge.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 579,
+        "path": "raw/test_frg_representation_bridge.stdout",
+        "sha256": "08b527386d7dc4dc31e325341e63e82a2f9b21abfdf9c38965e54f2086a63b51"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "bash",
+        "-x",
+        "tools/cargo-offline.sh",
+        "--vendor-dir",
+        "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/vendor",
+        "test",
+        "--frozen",
+        "--profile",
+        "measurement",
+        "-j",
+        "2",
+        "-p",
+        "rodas5p-core",
+        "--test",
+        "frg_connection",
+        "--test",
+        "frg_shifted_gain_transport",
+        "--no-run",
+        "--message-format=json"
+      ],
+      "cargo_home_creation": "mktemp -d in checked cargo-offline.sh; only generated config before cargo",
+      "cargo_home_from_actual_shell_trace": [
+        "/home/cosmosapjw/worktrees/vigilode-v03-n14-20261130/research/vigilode_v03/N14/offline01/cargo_tmp/vigilode-cargo-offline.gGab04"
+      ],
+      "cargo_home_removed_after": true,
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 74.54038842907175,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "compile_rodas5p-core",
+      "stderr": {
+        "bytes": 3594,
+        "path": "raw/compile_rodas5p-core.stderr",
+        "sha256": "0cc35dbda200edff2c18ebc35c755d201df872c9122ba54b810a532ad77f86b3"
+      },
+      "stdout": {
+        "bytes": 87385,
+        "path": "raw/compile_rodas5p-core.stdout",
+        "sha256": "e10b6690e75021f3a6e6c41ba7f6a6b195198f02808590ef5384a9f5c5d4fe6d"
+      },
+      "timeout_seconds": 1200
+    },
+    {
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-v03-n14-isolated-20261130/measurement/deps/frg_connection-8fb07eaab7aaecfa",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 0.004398791003040969,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "test_frg_connection",
+      "stderr": {
+        "bytes": 0,
+        "path": "raw/test_frg_connection.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 3021,
+        "path": "raw/test_frg_connection.stdout",
+        "sha256": "b56a900817f9a85f329fd0ee0a9ad3a1ec33a376b851e80b67c08d26c9fd8574"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-v03-n14-isolated-20261130/measurement/deps/frg_shifted_gain_transport-991ebcdfb4249764",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 0.004342396976426244,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "test_frg_shifted_gain_transport",
+      "stderr": {
+        "bytes": 0,
+        "path": "raw/test_frg_shifted_gain_transport.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 193,
+        "path": "raw/test_frg_shifted_gain_transport.stdout",
+        "sha256": "1490381b23b15b0c7e8dbd7555da2ae20e0cd2c7c90b9332d4b5d204b4697bb5"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "bash",
+        "-x",
+        "tools/cargo-offline.sh",
+        "--vendor-dir",
+        "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/vendor",
+        "test",
+        "--frozen",
+        "--profile",
+        "measurement",
+        "-j",
+        "2",
+        "-p",
+        "rodas5p-integrators",
+        "--test",
+        "frg_adapter_examples",
+        "--test",
+        "frg_attempt_contract",
+        "--test",
+        "frg_discrete_goal",
+        "--test",
+        "frg_guard_contract",
+        "--test",
+        "frg_inner_budget",
+        "--test",
+        "frg_observation_closure",
+        "--test",
+        "frg_reconstruction_goal",
+        "--test",
+        "frg_stage_dual",
+        "--test",
+        "frg_stage_enclosure",
+        "--no-run",
+        "--message-format=json"
+      ],
+      "cargo_home_creation": "mktemp -d in checked cargo-offline.sh; only generated config before cargo",
+      "cargo_home_from_actual_shell_trace": [
+        "/home/cosmosapjw/worktrees/vigilode-v03-n14-20261130/research/vigilode_v03/N14/offline01/cargo_tmp/vigilode-cargo-offline.dMROux"
+      ],
+      "cargo_home_removed_after": true,
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 80.68597469397355,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "compile_rodas5p-integrators",
+      "stderr": {
+        "bytes": 3514,
+        "path": "raw/compile_rodas5p-integrators.stderr",
+        "sha256": "da96ee7acc01c54bd014f3036a9454bd1a9bdc6e7617b055f104190598be3dce"
+      },
+      "stdout": {
+        "bytes": 113560,
+        "path": "raw/compile_rodas5p-integrators.stdout",
+        "sha256": "9bb72752f5f158e5d1a8eb5b7543a185277854065ad666fc30e582bc6abc4324"
+      },
+      "timeout_seconds": 1200
+    },
+    {
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-v03-n14-isolated-20261130/measurement/deps/frg_adapter_examples-0d1eca164da79f6e",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 0.008789435029029846,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "test_frg_adapter_examples",
+      "stderr": {
+        "bytes": 0,
+        "path": "raw/test_frg_adapter_examples.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 15312,
+        "path": "raw/test_frg_adapter_examples.stdout",
+        "sha256": "92b8735a0c94faeff7167b0329d4f2a1408c2035af3315506169a606c48d1cf0"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-v03-n14-isolated-20261130/measurement/deps/frg_attempt_contract-e0ab1f62091d5a35",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 0.005944160977378488,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "test_frg_attempt_contract",
+      "stderr": {
+        "bytes": 0,
+        "path": "raw/test_frg_attempt_contract.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 3760,
+        "path": "raw/test_frg_attempt_contract.stdout",
+        "sha256": "1ebcdf0cbc11f5fa7f714e52b660f603c8e6f00f6fe0d8f1b4c43929295eca30"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-v03-n14-isolated-20261130/measurement/deps/frg_discrete_goal-29283c63c7c41b44",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 0.01683472900185734,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "test_frg_discrete_goal",
+      "stderr": {
+        "bytes": 0,
+        "path": "raw/test_frg_discrete_goal.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 55812,
+        "path": "raw/test_frg_discrete_goal.stdout",
+        "sha256": "27c1da8e2c921e194ad1f32a05e28eb6f3b28cf98a420b9cae7e00762a5b4e9c"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-v03-n14-isolated-20261130/measurement/deps/frg_guard_contract-4b6b70846009fab9",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 0.010579088004305959,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "test_frg_guard_contract",
+      "stderr": {
+        "bytes": 0,
+        "path": "raw/test_frg_guard_contract.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 5770,
+        "path": "raw/test_frg_guard_contract.stdout",
+        "sha256": "dd225ecea54cbcac7df627b35be8c930f0aa40e3d996d59af1b73f2f46cc3fbb"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-v03-n14-isolated-20261130/measurement/deps/frg_inner_budget-14f3469e79892359",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 0.91824358003214,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "test_frg_inner_budget",
+      "stderr": {
+        "bytes": 0,
+        "path": "raw/test_frg_inner_budget.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1049243,
+        "path": "raw/test_frg_inner_budget.stdout",
+        "sha256": "b91cb5f10afbe980b21e25b9933636fcaed006bcba022bcf308a03dd19cc7e64"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-v03-n14-isolated-20261130/measurement/deps/frg_observation_closure-2a4d3128cbb9384d",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 0.009233296965248883,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "test_frg_observation_closure",
+      "stderr": {
+        "bytes": 0,
+        "path": "raw/test_frg_observation_closure.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 3879,
+        "path": "raw/test_frg_observation_closure.stdout",
+        "sha256": "56b06b7da78c1a5f8ab76a1393dfc5eb10fad0f759bb3ae6a2a843e881765d91"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-v03-n14-isolated-20261130/measurement/deps/frg_reconstruction_goal-54a670d78bb4e8e4",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 0.020413719932548702,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "test_frg_reconstruction_goal",
+      "stderr": {
+        "bytes": 0,
+        "path": "raw/test_frg_reconstruction_goal.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 73247,
+        "path": "raw/test_frg_reconstruction_goal.stdout",
+        "sha256": "eb8af0f5a1eaa81e951aac79ffe1aa2f9f422ef0a82a032c41465366862efab3"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-v03-n14-isolated-20261130/measurement/deps/frg_stage_dual-8908fc86a7995de8",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 0.03325012791901827,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "test_frg_stage_dual",
+      "stderr": {
+        "bytes": 0,
+        "path": "raw/test_frg_stage_dual.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 12408,
+        "path": "raw/test_frg_stage_dual.stdout",
+        "sha256": "f55fa5684da13fb45ed54f9fc77385e3f921855c1ed47660bc2e7ed3ef8a428c"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-v03-n14-isolated-20261130/measurement/deps/frg_stage_enclosure-857319e74aa4d998",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+      "elapsed_seconds": 0.03454083704855293,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "test_frg_stage_enclosure",
+      "stderr": {
+        "bytes": 0,
+        "path": "raw/test_frg_stage_enclosure.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 6887,
+        "path": "raw/test_frg_stage_enclosure.stdout",
+        "sha256": "809d12c087c46e6b8ac5c458e00b442e9f61459e089775e980d77e86a9665efb"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/verify_candidate.py",
+        "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14",
+        "--expected-manifest-sha256",
+        "6882f47cc00db9221143b2363fb4bcbae473f03d6dede5ae8ee660c7c193f7bf"
+      ],
+      "cargo_tmp_empty_after": true,
+      "cargo_tmp_empty_before": true,
+      "cwd": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14",
+      "elapsed_seconds": 8.487834839033894,
+      "execution_status": "completed",
+      "exit_code": 0,
+      "label": "verify_after",
+      "stderr": {
+        "bytes": 0,
+        "path": "raw/verify_after.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 586,
+        "path": "raw/verify_after.stdout",
+        "sha256": "70fb349b5aff9d8321e91a0f04d5ffb5859664fdfe77747a5e27ac3cc2840add"
+      },
+      "timeout_seconds": 120
+    }
+  ],
+  "elapsed_seconds": 534.7097156100208,
+  "envelope": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14",
+  "expected_manifest_sha256": "6882f47cc00db9221143b2363fb4bcbae473f03d6dede5ae8ee660c7c193f7bf",
+  "final_envelope_verification_exit_code": 0,
+  "finished_utc": "2026-11-30T14:47:03.905974+00:00",
+  "finite_assertion": "Declared eighteen binaries and quickstart passed from this source/vendor in one fresh-target episode; 108 pilot rows completed; no solver promotion",
+  "finite_limits": {
+    "compile_seconds_per_command": 1200,
+    "declared_tests": 108,
+    "fresh_target_episodes": 1,
+    "inventory_binaries": 18,
+    "jobs": 2,
+    "test_seconds_per_binary": 120
+  },
+  "full_workspace_suite": "NOT_RUN; original spatial failures preserved",
+  "inputs_unchanged": true,
+  "node": "V03-N14",
+  "performance_claim": "NONE: timings include build/test diagnostics and are not paired same-error benchmarks",
+  "pilot_checks": {
+    "completed_at_final_time": 108,
+    "coverage_exact": true,
+    "passed": true,
+    "rows": 108,
+    "semantic_scope": "existing bounded adaptive pilot only; no new speedup, G0, or all-state certificate",
+    "unique_registered_cases": 108
+  },
+  "platform": {
+    "machine": "x86_64",
+    "python": "3.12.3",
+    "release": "7.0.0-43-generic",
+    "system": "Linux"
+  },
+  "quickstart": {
+    "binary_sha256": "2a5f8b3704d96610f09983cb600414878b64bfda7b21a2e099ab57f0a7e4b72b",
+    "exit_code": 0,
+    "success_marker": true
+  },
+  "removed_environment_variable_names": [],
+  "schema": "vigilode-n14-offline-execution-v1",
+  "software": {
+    "cargo": "cargo 1.94.1 (29ea6fb6a 2026-03-24)",
+    "linker": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+    "python": "Python 3.12.3",
+    "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)\nbinary: rustc\ncommit-hash: e408947bfd200af42db322daf0fadfe7e26d3bd1\ncommit-date: 2026-03-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.94.1\nLLVM version: 21.1.8"
+  },
+  "source": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source",
+  "started_utc": "2026-11-30T14:38:09.196179+00:00",
+  "status": "completed",
+  "target": "/home/cosmosapjw/.cargo-targets/vigilode-v03-n14-isolated-20261130",
+  "target_absent_before": true,
+  "tests": [
+    {
+      "assertion_passed": true,
+      "binary_sha256": "d624f65f562003940ef55d36faf5eff6202f57c9e554d546b1d6fae39beb5e46",
+      "classification": "inherited_scoped_package",
+      "crate": "vigilode",
+      "declared_tests": 7,
+      "exit_code": 0,
+      "failed": 0,
+      "filtered_out": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 518,
+        "path": "raw/test_scoped_release_qualification.stdout",
+        "sha256": "376c37bdd0ed620136d10ece792d8d69361d5e29860c0a184ea2d0e742d0c38b"
+      },
+      "measured": 0,
+      "passed": 7,
+      "result": "ok",
+      "source_path": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/vigilode/tests/scoped_release_qualification.rs",
+      "source_sha256": "eb3ff70ed497bfdabaf11f79849001955169789a0f83639ebb40476e1012edb2",
+      "target": "scoped_release_qualification"
+    },
+    {
+      "assertion_passed": true,
+      "binary_sha256": "4f296f5972c6a4285439d930dd7697830d3db6f1d9f7d3f00ebb801268a19b7b",
+      "classification": "inherited_scoped_package",
+      "crate": "vigilode",
+      "declared_tests": 5,
+      "exit_code": 0,
+      "failed": 0,
+      "filtered_out": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 454,
+        "path": "raw/test_release_endpoint_contracts.stdout",
+        "sha256": "23dd8ee17a32260434057bfab734bc8f543275e058875ef1f7a1e7e6095b47c4"
+      },
+      "measured": 0,
+      "passed": 5,
+      "result": "ok",
+      "source_path": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/vigilode/tests/release_endpoint_contracts.rs",
+      "source_sha256": "dabba3645edfda5cfb44f128840bf251d06144f7e899150298ae3efdfa9978e0",
+      "target": "release_endpoint_contracts"
+    },
+    {
+      "assertion_passed": true,
+      "binary_sha256": "77d64a52245ac9287f115ce0a749da44ac461a11492baf92ed9f1e86de062237",
+      "classification": "inherited_scoped_package",
+      "crate": "vigilode",
+      "declared_tests": 1,
+      "exit_code": 0,
+      "failed": 0,
+      "filtered_out": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 163,
+        "path": "raw/test_release_mol_contracts.stdout",
+        "sha256": "5525355e4d0b35825fc9d20198ca6419d2fbe971b16adca3a0377743a3d4aa19"
+      },
+      "measured": 0,
+      "passed": 1,
+      "result": "ok",
+      "source_path": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/vigilode/tests/release_mol_contracts.rs",
+      "source_sha256": "6f73c256eb4f09bf8b08305887bfdddb6781f13312032d32ad9a8f3a15f01093",
+      "target": "release_mol_contracts"
+    },
+    {
+      "assertion_passed": true,
+      "binary_sha256": "7cccc4a560d6735c8d3ce6a5ded277961c2c5b13f70a719c8ff0b1fdce4a1c6f",
+      "classification": "inherited_scoped_package",
+      "crate": "vigilode",
+      "declared_tests": 2,
+      "exit_code": 0,
+      "failed": 0,
+      "filtered_out": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 225,
+        "path": "raw/test_low_rank_endpoint_contracts.stdout",
+        "sha256": "32f39cecc77a1a3165905df91f741ef2249b5d78fd21c8ca9be099fd8eced69a"
+      },
+      "measured": 0,
+      "passed": 2,
+      "result": "ok",
+      "source_path": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/vigilode/tests/low_rank_endpoint_contracts.rs",
+      "source_sha256": "2f907000cb162c16578331c185bb825e48366df8a027e32dca18ac1a6779b2e2",
+      "target": "low_rank_endpoint_contracts"
+    },
+    {
+      "assertion_passed": true,
+      "binary_sha256": "6c313e7f863f57003b7e8fe2865875c6543e8580f2041c2e3061b09aa386cd50",
+      "classification": "inherited_scoped_package",
+      "crate": "vigilode",
+      "declared_tests": 3,
+      "exit_code": 0,
+      "failed": 0,
+      "filtered_out": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 278,
+        "path": "raw/test_release_sparse_jvp_failure.stdout",
+        "sha256": "44f1721a182dc650b9beadb5fe09a1449b05db9d7ed4edafe000a859cd8ed287"
+      },
+      "measured": 0,
+      "passed": 3,
+      "result": "ok",
+      "source_path": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/vigilode/tests/release_sparse_jvp_failure.rs",
+      "source_sha256": "8a8ecad157eb2d605b8bd0ff09fb06e59746a0a686b01b2e120706dc769c9e63",
+      "target": "release_sparse_jvp_failure"
+    },
+    {
+      "assertion_passed": true,
+      "binary_sha256": "bc856fa1af964c5a397986d1cc1aa58f78e3aac49770274a46b2f3dfae0c566f",
+      "classification": "inherited_scoped_package",
+      "crate": "vigilode",
+      "declared_tests": 1,
+      "exit_code": 0,
+      "failed": 0,
+      "filtered_out": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 467,
+        "path": "raw/test_release_time_aware.stdout",
+        "sha256": "6354259cf482f9ab5ebc662537fd67dc3271566ce748028786765edd2bd4fa7b"
+      },
+      "measured": 0,
+      "passed": 1,
+      "result": "ok",
+      "source_path": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/vigilode/tests/release_time_aware.rs",
+      "source_sha256": "4a2ac011317e5b60bb1d2852de5671ff7cdaf002b5cbe35e03350ab5afbf1cf5",
+      "target": "release_time_aware"
+    },
+    {
+      "assertion_passed": true,
+      "binary_sha256": "2e67f617e16f1d77ee693ccb63bc46058a95791310fa4b7ad8e215a92fdb6bee",
+      "classification": "new_scoped_FRG",
+      "crate": "vigilode",
+      "declared_tests": 3,
+      "exit_code": 0,
+      "failed": 0,
+      "filtered_out": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 579,
+        "path": "raw/test_frg_representation_bridge.stdout",
+        "sha256": "08b527386d7dc4dc31e325341e63e82a2f9b21abfdf9c38965e54f2086a63b51"
+      },
+      "measured": 0,
+      "passed": 3,
+      "result": "ok",
+      "source_path": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/vigilode/tests/frg_representation_bridge.rs",
+      "source_sha256": "deb8106e863b07f5b0df3baadaf1fbf4cb4a326e4d9526959182e9d42a4e43ed",
+      "target": "frg_representation_bridge"
+    },
+    {
+      "assertion_passed": true,
+      "binary_sha256": "f0e928abdbf92ad3d18f8a0cd08936cb7ca3df021be1525d5a30c6a884b6428d",
+      "classification": "new_scoped_FRG",
+      "crate": "rodas5p-core",
+      "declared_tests": 5,
+      "exit_code": 0,
+      "failed": 0,
+      "filtered_out": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 3021,
+        "path": "raw/test_frg_connection.stdout",
+        "sha256": "b56a900817f9a85f329fd0ee0a9ad3a1ec33a376b851e80b67c08d26c9fd8574"
+      },
+      "measured": 0,
+      "passed": 5,
+      "result": "ok",
+      "source_path": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/rodas5p-core/tests/frg_connection.rs",
+      "source_sha256": "5900ee88251752b5e0d02059e99fe785ed2a5f8fc789d789ea081bb0ab9978d1",
+      "target": "frg_connection"
+    },
+    {
+      "assertion_passed": true,
+      "binary_sha256": "996cb6c7ea90b1978585d246110ef6e1e099499c5e8436803794492dc7f0192f",
+      "classification": "new_scoped_FRG",
+      "crate": "rodas5p-core",
+      "declared_tests": 1,
+      "exit_code": 0,
+      "failed": 0,
+      "filtered_out": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 193,
+        "path": "raw/test_frg_shifted_gain_transport.stdout",
+        "sha256": "1490381b23b15b0c7e8dbd7555da2ae20e0cd2c7c90b9332d4b5d204b4697bb5"
+      },
+      "measured": 0,
+      "passed": 1,
+      "result": "ok",
+      "source_path": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/rodas5p-core/tests/frg_shifted_gain_transport.rs",
+      "source_sha256": "9c6aaeb49d47f5e2436f4d5d242b7f0a0dee588f75bbeaf360e792c215620e1d",
+      "target": "frg_shifted_gain_transport"
+    },
+    {
+      "assertion_passed": true,
+      "binary_sha256": "67b3ac21f00cdf1fe04431cb1a630d5e5f9c904d1f7598a39783a8cfdbd86dfe",
+      "classification": "new_scoped_FRG",
+      "crate": "rodas5p-integrators",
+      "declared_tests": 5,
+      "exit_code": 0,
+      "failed": 0,
+      "filtered_out": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 15312,
+        "path": "raw/test_frg_adapter_examples.stdout",
+        "sha256": "92b8735a0c94faeff7167b0329d4f2a1408c2035af3315506169a606c48d1cf0"
+      },
+      "measured": 0,
+      "passed": 5,
+      "result": "ok",
+      "source_path": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/rodas5p-integrators/tests/frg_adapter_examples.rs",
+      "source_sha256": "625590932ae5ba0d59da2515fda7e92b7109075e279757437856a981fcaf326b",
+      "target": "frg_adapter_examples"
+    },
+    {
+      "assertion_passed": true,
+      "binary_sha256": "88a00d9afa472183b2b9c65f6d0c36e7c5099c417e3232ed343fd2ece7a32221",
+      "classification": "new_scoped_FRG",
+      "crate": "rodas5p-integrators",
+      "declared_tests": 14,
+      "exit_code": 0,
+      "failed": 0,
+      "filtered_out": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 3760,
+        "path": "raw/test_frg_attempt_contract.stdout",
+        "sha256": "1ebcdf0cbc11f5fa7f714e52b660f603c8e6f00f6fe0d8f1b4c43929295eca30"
+      },
+      "measured": 0,
+      "passed": 14,
+      "result": "ok",
+      "source_path": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/rodas5p-integrators/tests/frg_attempt_contract.rs",
+      "source_sha256": "494e7d9bdb59c3675df314c59bd176c2b03a4881d4d8a34b5f36327c4b6ac5bb",
+      "target": "frg_attempt_contract"
+    },
+    {
+      "assertion_passed": true,
+      "binary_sha256": "e152ae5bb70ca81bd72c93e96363c23dbe3eb4f90d6ca07e5257433903d6b2c5",
+      "classification": "new_scoped_FRG",
+      "crate": "rodas5p-integrators",
+      "declared_tests": 6,
+      "exit_code": 0,
+      "failed": 0,
+      "filtered_out": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 55812,
+        "path": "raw/test_frg_discrete_goal.stdout",
+        "sha256": "27c1da8e2c921e194ad1f32a05e28eb6f3b28cf98a420b9cae7e00762a5b4e9c"
+      },
+      "measured": 0,
+      "passed": 6,
+      "result": "ok",
+      "source_path": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/rodas5p-integrators/tests/frg_discrete_goal.rs",
+      "source_sha256": "f62ea9a1e45e1d41391e14cfeaed614c6b5e4a96026bf8dd5746cf89edc197d2",
+      "target": "frg_discrete_goal"
+    },
+    {
+      "assertion_passed": true,
+      "binary_sha256": "33d01b98f46dde10d3431d52e43102875604703bb6c948143cf64734bbc767ea",
+      "classification": "new_scoped_FRG",
+      "crate": "rodas5p-integrators",
+      "declared_tests": 14,
+      "exit_code": 0,
+      "failed": 0,
+      "filtered_out": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 5770,
+        "path": "raw/test_frg_guard_contract.stdout",
+        "sha256": "dd225ecea54cbcac7df627b35be8c930f0aa40e3d996d59af1b73f2f46cc3fbb"
+      },
+      "measured": 0,
+      "passed": 14,
+      "result": "ok",
+      "source_path": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/rodas5p-integrators/tests/frg_guard_contract.rs",
+      "source_sha256": "13a5afff57eac060907c2e452b4967eec661399cb957ea1d09dc49b86431c724",
+      "target": "frg_guard_contract"
+    },
+    {
+      "assertion_passed": true,
+      "binary_sha256": "54f7146e81a80cc6f02d3e238c575430a6e09a90435b4ecf7db569dcd3ba48f1",
+      "classification": "new_scoped_FRG",
+      "crate": "rodas5p-integrators",
+      "declared_tests": 5,
+      "exit_code": 0,
+      "failed": 0,
+      "filtered_out": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 1049243,
+        "path": "raw/test_frg_inner_budget.stdout",
+        "sha256": "b91cb5f10afbe980b21e25b9933636fcaed006bcba022bcf308a03dd19cc7e64"
+      },
+      "measured": 0,
+      "passed": 5,
+      "result": "ok",
+      "source_path": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/rodas5p-integrators/tests/frg_inner_budget.rs",
+      "source_sha256": "5e2c10f0e99275048954b9cbdb55d0940bab26777999f7769a328c24edcdb3cb",
+      "target": "frg_inner_budget"
+    },
+    {
+      "assertion_passed": true,
+      "binary_sha256": "083979e013ebdc01889d5c5ebae781a429740413ef4be929c0fe174966b85ced",
+      "classification": "new_scoped_FRG",
+      "crate": "rodas5p-integrators",
+      "declared_tests": 6,
+      "exit_code": 0,
+      "failed": 0,
+      "filtered_out": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 3879,
+        "path": "raw/test_frg_observation_closure.stdout",
+        "sha256": "56b06b7da78c1a5f8ab76a1393dfc5eb10fad0f759bb3ae6a2a843e881765d91"
+      },
+      "measured": 0,
+      "passed": 6,
+      "result": "ok",
+      "source_path": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/rodas5p-integrators/tests/frg_observation_closure.rs",
+      "source_sha256": "66f8c50a4ae14690e463ed1183eacc9c2fbbfb96f40e945f6bfdb153518940bc",
+      "target": "frg_observation_closure"
+    },
+    {
+      "assertion_passed": true,
+      "binary_sha256": "6a0e430020c6cf8da149a83b2a7c4b8137d6245a060531681da1ce3254538665",
+      "classification": "new_scoped_FRG",
+      "crate": "rodas5p-integrators",
+      "declared_tests": 6,
+      "exit_code": 0,
+      "failed": 0,
+      "filtered_out": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 73247,
+        "path": "raw/test_frg_reconstruction_goal.stdout",
+        "sha256": "eb8af0f5a1eaa81e951aac79ffe1aa2f9f422ef0a82a032c41465366862efab3"
+      },
+      "measured": 0,
+      "passed": 6,
+      "result": "ok",
+      "source_path": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/rodas5p-integrators/tests/frg_reconstruction_goal.rs",
+      "source_sha256": "99902b3a61ed74cd498e29739cb84b7162fdb0c03bac9d666a851014ef342898",
+      "target": "frg_reconstruction_goal"
+    },
+    {
+      "assertion_passed": true,
+      "binary_sha256": "9a0228369afa739b502b7102b4a7b765bf5d09e7cfbe66094fb936aceb132fa7",
+      "classification": "new_scoped_FRG",
+      "crate": "rodas5p-integrators",
+      "declared_tests": 10,
+      "exit_code": 0,
+      "failed": 0,
+      "filtered_out": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 12408,
+        "path": "raw/test_frg_stage_dual.stdout",
+        "sha256": "f55fa5684da13fb45ed54f9fc77385e3f921855c1ed47660bc2e7ed3ef8a428c"
+      },
+      "measured": 0,
+      "passed": 10,
+      "result": "ok",
+      "source_path": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/rodas5p-integrators/tests/frg_stage_dual.rs",
+      "source_sha256": "f0e0f7b1776564b4f89b394656e1c15aa495884c97be872dc6e8ceba0bebdceb",
+      "target": "frg_stage_dual"
+    },
+    {
+      "assertion_passed": true,
+      "binary_sha256": "1140d57fb7736f4ae8a04ab3c0c87b4621258a2e0bd575f65ac6d75cfadbb827",
+      "classification": "new_scoped_FRG",
+      "crate": "rodas5p-integrators",
+      "declared_tests": 14,
+      "exit_code": 0,
+      "failed": 0,
+      "filtered_out": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 6887,
+        "path": "raw/test_frg_stage_enclosure.stdout",
+        "sha256": "809d12c087c46e6b8ac5c458e00b442e9f61459e089775e980d77e86a9665efb"
+      },
+      "measured": 0,
+      "passed": 14,
+      "result": "ok",
+      "source_path": "/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/rodas5p-integrators/tests/frg_stage_enclosure.rs",
+      "source_sha256": "e28b97bc6a4684583e8d26e3a810b20a9d889d9b20f3c9d45b4ed4bd6157a554",
+      "target": "frg_stage_enclosure"
+    }
+  ],
+  "totals": {
+    "binaries": 18,
+    "failed": 0,
+    "filtered_out": 0,
+    "ignored": 0,
+    "measured": 0,
+    "passed": 108
+  }
+}

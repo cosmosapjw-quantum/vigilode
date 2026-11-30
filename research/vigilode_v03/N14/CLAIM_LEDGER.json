@@ -1,0 +1,171 @@
+{
+  "schema_version": "1.0.0",
+  "node": "V03-N14",
+  "envelope_id": "vigilode-frg-research-20261130-n14",
+  "distribution_version": "0.3.0-frg-research.20261130.n14",
+  "cargo_library_version": "0.2.0",
+  "source_commit": "461e71d18e6d2e0a51d9bba13219b5857b4ff6a4",
+  "source_tree": "df53c74bf380fc9cccc8d4855a4b830af6bc65d8",
+  "scientific_release_ready": false,
+  "solver_release_decision": "NO_SOLVER_RELEASE",
+  "scientific_disposition": "SCIENTIFIC_HOLD",
+  "production": "HOLD",
+  "G0": "NOT_REQUALIFIED",
+  "frozen_solver_candidate": null,
+  "production_activation": false,
+  "claims": [
+    {
+      "id": "C01_SOURCE_BOUND_DOMAIN",
+      "claim": "Support statements consume actual producer ports and preserve their restrictions.",
+      "status": "SOURCE_INSPECTED_AND_IDENTITY_CHECKED",
+      "finite_assertion_or_domain": "43 predecessor output ports; 13 completed/qualified_limited closeouts.",
+      "evidence": [
+        "source/research/vigilode_v03/EXECUTION_STATE.json"
+      ],
+      "limits": "Port availability/completion/identity is not blanket capability verification."
+    },
+    {
+      "id": "C02_TRUE_RESIDUAL",
+      "claim": "Current target residual uses RHS-LHS at D=M-h*gamma*L.",
+      "status": "DERIVED_AND_IMPLEMENTATION_VERIFIED_SCOPED",
+      "finite_assertion_or_domain": "N02 current-input witness contract and admitted target/arithmetic.",
+      "evidence": [
+        "source/research/vigilode_v03/N02/TARGET_STAGE_RESIDUAL.json",
+        "source/research/vigilode_v03/N02/WITNESS_STATUS.json"
+      ],
+      "limits": "Point discrepancy and unbound native callbacks remain unverified."
+    },
+    {
+      "id": "C03_LOCAL_OUTPUT",
+      "claim": "Local stage radii enclose exact same-row main/embedded/dense contamination in declared analytic domain.",
+      "status": "DERIVED_AND_IMPLEMENTATION_VERIFIED_SCOPED",
+      "finite_assertion_or_domain": "N03 weighted-infinity, exact represented affine/scalar quadratic; distinct N11 shifted-gain extension.",
+      "evidence": [
+        "source/research/vigilode_v03/N03/STAGE_RADII.json",
+        "source/research/vigilode_v03/N03/OUTPUT_CONTAMINATION.json",
+        "source/research/vigilode_v03/N11/OPTIMIZED_ATTEMPT_KERNEL.json"
+      ],
+      "limits": "No LTE/global flow or arbitrary callback certification; buffer capacity is not witnessed support."
+    },
+    {
+      "id": "C04_REFERENCE_SEPARATION",
+      "claim": "Discrete method, exact ODE and continuous reconstruction retain separate reference and defect ownership.",
+      "status": "DERIVED_AND_IMPLEMENTATION_VERIFIED_SCOPED",
+      "finite_assertion_or_domain": "N08 scalar fixed-grid references and N09 sealed whole-slab analytic alternative.",
+      "evidence": [
+        "source/research/vigilode_v03/N08/REFERENCE_SEMANTICS.json",
+        "source/research/vigilode_v03/N08/DEFECT_OWNERSHIP.json",
+        "source/research/vigilode_v03/N09/PATH_SEMANTICS.json"
+      ],
+      "limits": "N09 residual already owns stage/readout effects; no N03/N05/N08 addition; no adaptive generalization."
+    },
+    {
+      "id": "C05_CONTROL_EVENT",
+      "claim": "Selected numerical guards and isolated physical-event derivatives have distinct contracts.",
+      "status": "IMPLEMENTATION_VERIFIED_SCOPED",
+      "finite_assertion_or_domain": "N04 protected driver plus N10 sealed scalar same-event example.",
+      "evidence": [
+        "source/research/vigilode_v03/N04/SELECTED_BRANCH.json",
+        "source/research/vigilode_v03/N10/EVENT_DERIVATIVE.json"
+      ],
+      "limits": "Branch does not prove future-grid equivalence; derivative-only is not a generic finite-error certificate."
+    },
+    {
+      "id": "C06_RAW_ZERO",
+      "claim": "Warm raw scalar success/reject kernel used zero measured allocations.",
+      "status": "NUMERICALLY_MEASURED_SCOPED",
+      "finite_assertion_or_domain": "100 raw_success and 100 raw_reject calls in one test thread, retained warmed workspace.",
+      "evidence": [
+        "source/research/vigilode_v03/N11/ALLOCATION_RESULTS.json"
+      ],
+      "limits": "Excludes complete target/witness/certification; teardown outside measured interval; no all-worker claim."
+    },
+    {
+      "id": "C07_FULL_ALLOCATION",
+      "claim": "Complete certified success/reject zero-allocation target was not met.",
+      "status": "NOT_MET",
+      "finite_assertion_or_domain": "Each 100-call path measured 1000 allocations, 1000 deallocations, 0 reallocations and 57600 allocated bytes; error/fallback paths allocate too.",
+      "evidence": [
+        "source/research/vigilode_v03/N11/ALLOCATION_RESULTS.json"
+      ],
+      "limits": "The raw zero result does not supersede this failure."
+    },
+    {
+      "id": "C08_COST_SELECTION",
+      "claim": "Existing baseline was retained; no optimized candidate was frozen.",
+      "status": "IMPLEMENTATION_VERIFIED_DECISION",
+      "finite_assertion_or_domain": "N11 108 completed configurations; JVP reductions coexist with added proof work and diagnostic timing cost.",
+      "evidence": [
+        "source/research/vigilode_v03/N11/POLICY_DECISION.json"
+      ],
+      "limits": "Single diagnostic timings include logging/tracing and are not paired matched-error confidence intervals."
+    },
+    {
+      "id": "C09_BASELINE_PARITY",
+      "claim": "Source-specific valid controls agree in endpoint bits, recorded attempt trace and exported work.",
+      "status": "IMPLEMENTATION_VERIFIED_SCOPED",
+      "finite_assertion_or_domain": "168 valid runs =12 problems*7 tolerances*2 baseline sources, 84 pairs; initial current84 invalidated and replaced, 252 physical runs total.",
+      "evidence": [
+        "source/research/vigilode_v03/N13/MATCHED_ERRORS.json",
+        "source/research/vigilode_v03/N13/EVIDENCE_DISPOSITION.json",
+        "source/research/vigilode_v03/N13/CACHE_INCIDENT.md"
+      ],
+      "limits": "Not full internal-stage/production-facade equivalence or new global certificate. Initial analysis01 is superseded."
+    },
+    {
+      "id": "C10_SAME_ERROR_PERFORMANCE",
+      "claim": "Optimized same-error performance is unavailable because no frozen candidate exists.",
+      "status": "UNAVAILABLE_NO_CANDIDATE",
+      "finite_assertion_or_domain": "36 required optimized cases unmatched; candidate matched0, timings0, speedup=null, CI=null; 36 baseline control matches.",
+      "evidence": [
+        "source/research/vigilode_v03/N13/PERFORMANCE_DECISION.json"
+      ],
+      "limits": "Baseline accepted-step ratio1 does not qualify an optimized candidate; no tolerance-sweep order claim."
+    },
+    {
+      "id": "C11_SPATIAL_FAILURE",
+      "claim": "Original C1/C2/C7 finite-ladder spatial failures remain.",
+      "status": "FAIL_RETAINED",
+      "finite_assertion_or_domain": "Minima 1.7849483342823311, 1.489466984922203, 1.3328077123911466 versus every-adjacent >=1.9.",
+      "evidence": [
+        "source/research/vigilode_v03/N12/ORIGINAL_FAILURES.json",
+        "source/research/vigilode_v03/N12/SCOPE_DECISION.json",
+        "source/research/vigilode_v03/N12/G0_STATUS.json"
+      ],
+      "limits": "Static diagnostics explain finite-grid effects without passing original gates or qualifying continuum PDE scope."
+    },
+    {
+      "id": "C12_G0",
+      "claim": "Original G0 is not requalified and production remains HOLD.",
+      "status": "UNRESOLVED_NOT_REQUALIFIED",
+      "finite_assertion_or_domain": "All original targets preserved separately.",
+      "evidence": [
+        "source/research/vigilode_v03/N12/G0_STATUS.json",
+        "source/research/vigilode_v03/N13/PERFORMANCE_DECISION.json"
+      ],
+      "limits": "No inference from stage count to depth or adaptive tolerance sweep to temporal order."
+    },
+    {
+      "id": "C13_REPRODUCIBILITY",
+      "claim": "Envelope reconstruction, integrity and offline selected-test outcomes are separate package claims.",
+      "status": "REQUIRES_EXTERNAL_EXECUTION_RECORD",
+      "finite_assertion_or_domain": "Declared 2 archive builds, 1 fresh offline verification episode, 3 negative fixtures, 18 test binaries/108 tests plus quickstart.",
+      "evidence": [
+        "source/docs/ssot/vigilode-v0.3-frg-20261130/nodes/V03-N14.md"
+      ],
+      "limits": "This frozen pre-execution document makes no PASS claim; external actual archive-bound N14 result reports observed outcomes."
+    }
+  ],
+  "historical_evidence_policy": "Historical producer evidence reused with identity/domain checks; not relabelled as N14 numerical reruns.",
+  "package_verification": {
+    "declared_test_binaries": 18,
+    "declared_test_functions": 108,
+    "quickstart": "scoped_endpoint_quickstart",
+    "evidence_location": "External current N14 record: research/vigilode_v03/N14/OFFLINE_AND_REPRODUCTION_RESULTS.json",
+    "evidence_binding": "The external record must name this distribution, source commit/tree, actual archive SHA256 and observed environment/results.",
+    "scope": "Fresh offline package execution is recorded outside the immutable envelope after construction. No execution PASS is asserted by this document.",
+    "no_inference": "Passing selected package tests does not turn scientific HOLD, original spatial FAIL or full-allocation NOT_MET into PASS.",
+    "inventory_location": "TEST_INVENTORY.json at envelope root"
+  },
+  "publication_status": "Research preservation allowed; solver release not authorized and scientifically on HOLD."
+}

@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0.0",
+  "node": "V03-N14",
+  "envelope_id": "vigilode-frg-research-20261130-n14",
+  "distribution_version": "0.3.0-frg-research.20261130.n14",
+  "cargo_library_version": "0.2.0",
+  "source_commit": "461e71d18e6d2e0a51d9bba13219b5857b4ff6a4",
+  "source_tree": "df53c74bf380fc9cccc8d4855a4b830af6bc65d8",
+  "scientific_release_ready": false,
+  "solver_release_decision": "NO_SOLVER_RELEASE",
+  "scientific_disposition": "SCIENTIFIC_HOLD",
+  "production": "HOLD",
+  "G0": "NOT_REQUALIFIED",
+  "frozen_solver_candidate": null,
+  "production_activation": false,
+  "authoring_role": "n14_scope native child; production scope consolidation, not final independent package review",
+  "skills_applied": [
+    "physmath-research-loop1.3.0",
+    "mathbox computation-audit4.0.0"
+  ],
+  "inspection_mode": "read-only source/evidence inspection followed by authorized writing of exactly six N14 scope documents",
+  "checks": [
+    {
+      "id": "R6-IDENTITY",
+      "finding": "43 of 43 predecessor port hashes match source EXECUTION_STATE; all 13 predecessor closeouts are completed/qualified_limited.",
+      "check": "Python SHA256 over referenced bytes and JSON status inspection",
+      "result": "IDENTITY_MATCH_NOT_SCIENTIFIC_PASS"
+    },
+    {
+      "id": "R6-N03-DIMENSION",
+      "finding": "Default enclose uses allow_shifted_gain=false; explicit N11 enclose_with_shifted_gain uses true. Both require matched metrics/current context and original verified correction before gain; capacity8 alone not admission.",
+      "source": "source/crates/rodas5p-integrators/src/frg_stage_enclosure.rs",
+      "result": "SOURCE_INSPECTED"
+    },
+    {
+      "id": "R6-N08-REFERENCE",
+      "finding": "Native goal accepts ExactStageMethod/ExactOde only; n=1 runtime and <=63 steps. AdmittedFullState, unbound variable operator and nonidentity connection explicitly refuse. ExactOde uses flow tangent and nonzero tau.",
+      "source": "source/crates/rodas5p-integrators/src/frg_discrete_goal.rs",
+      "result": "SOURCE_INSPECTED"
+    },
+    {
+      "id": "R6-N07-ADAPTIVE",
+      "finding": "prepare(adaptive=true) returns GuardUnproved; row closure does not prove adaptive control factorization.",
+      "source": "source/crates/rodas5p-integrators/src/frg_observation.rs",
+      "result": "SOURCE_INSPECTED"
+    },
+    {
+      "id": "R6-N10-FINITE",
+      "finding": "FiniteEvent has a separate finite_transport producer, same-event endpoint comparison and exact affine zero remainder; DerivativeOnly receipt has no generic finite promotion.",
+      "source": "source/crates/rodas5p-integrators/src/frg_adapters.rs",
+      "result": "SOURCE_INSPECTED"
+    },
+    {
+      "id": "R6-N11-SOURCE-FLOOR",
+      "finding": "Pilot source callbacks are immutable registered indices1..12; absolute_target refuses cap below64*eps*rhs_l2. Vector nonlinear leaf and complete production facade are unsupported.",
+      "source": "source/crates/rodas5p-integrators/src/frg_inner_budget.rs",
+      "result": "SOURCE_INSPECTED"
+    },
+    {
+      "id": "R6-OWNERSHIP",
+      "finding": "N09 f(U)-Udot and jumps own stage/dense effects; adding N03/N05/N08 would double-count.",
+      "source": "source/research/vigilode_v03/N09/PATH_SEMANTICS.json",
+      "result": "PRODUCER_CONTRACT_INSPECTED"
+    },
+    {
+      "id": "R6-ALLOCATION",
+      "finding": "Raw success/reject0 allocation does not cover complete certified paths, which allocate1000 times per100 calls.",
+      "source": "source/research/vigilode_v03/N11/ALLOCATION_RESULTS.json",
+      "result": "REUSED_MEASURED_FAILURE"
+    },
+    {
+      "id": "R6-FAILURE",
+      "finding": "Original C1/C2/C7 are static spatial tests, remain FAIL and exclude continuum promotion. G0 NOT_REQUALIFIED retained.",
+      "source": "source/research/vigilode_v03/N12/G0_STATUS.json",
+      "result": "REUSED_ORIGINAL_FAILURE"
+    },
+    {
+      "id": "R6-CACHE",
+      "finding": "N13 initial current84 shared-target runs are invalid; valid matrix uses repaired isolated current and valid RC2; analysis01 not admission evidence.",
+      "source": "source/research/vigilode_v03/N13/EVIDENCE_DISPOSITION.json",
+      "result": "PROVENANCE_DISPOSITION_INSPECTED"
+    },
+    {
+      "id": "R6-HISTORICAL-MARKER",
+      "finding": "Old RC2 source review/USER_CONTRACT contain then-current unpublished/owner-pending markers; these are historical text and do not revoke later preserved RC2 publication.",
+      "source": "source/docs/vigilode_vr6b_final_scoped_review_20261129/USER_CONTRACT.md",
+      "result": "DOCUMENT_CONTEXT_DISAMBIGUATED"
+    },
+    {
+      "id": "R6-ENVIRONMENT",
+      "finding": "Rust1.94.1 Linux x86_64 historical evidence does not establish other-platform support; actual package environment/results are external. Toolchain is not bundled.",
+      "result": "LIMIT_RETAINED"
+    }
+  ],
+  "new_numerical_experiments": 0,
+  "new_test_runs": 0,
+  "archives_built_by_this_author": 0,
+  "independent_final_review": false,
+  "remaining_package_obligation": {
+    "declared_test_binaries": 18,
+    "declared_test_functions": 108,
+    "quickstart": "scoped_endpoint_quickstart",
+    "evidence_location": "External current N14 record: research/vigilode_v03/N14/OFFLINE_AND_REPRODUCTION_RESULTS.json",
+    "evidence_binding": "The external record must name this distribution, source commit/tree, actual archive SHA256 and observed environment/results.",
+    "scope": "Fresh offline package execution is recorded outside the immutable envelope after construction. No execution PASS is asserted by this document.",
+    "no_inference": "Passing selected package tests does not turn scientific HOLD, original spatial FAIL or full-allocation NOT_MET into PASS.",
+    "inventory_location": "TEST_INVENTORY.json at envelope root"
+  }
+}

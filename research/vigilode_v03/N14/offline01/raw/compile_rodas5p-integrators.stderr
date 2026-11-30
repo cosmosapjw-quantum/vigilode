@@ -1,0 +1,43 @@
++ set -euo pipefail
++++ dirname -- tools/cargo-offline.sh
+++ cd -- tools
+++ pwd -P
++ SCRIPT_DIR=/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/tools
+++ cd -- /home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/tools/..
+++ pwd -P
++ REPO_ROOT=/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source
++ VALIDATOR=/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/tools/validate-cargo-vendor.py
++ VENDOR_DIR=
++ (( 30 ))
++ case "$1" in
++ (( 30 < 2 ))
++ VENDOR_DIR=/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/vendor
++ shift 2
++ (( 28 ))
++ case "$1" in
++ break
++ [[ -z /home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/vendor ]]
++ (( 28 == 0 ))
++ [[ ! -d /home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/vendor ]]
+++ cd -- /home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/vendor
+++ pwd -P
++ VENDOR_DIR=/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/vendor
++ python3 /home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/tools/validate-cargo-vendor.py /home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/vendor
+++ python3 - /home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/vendor
++ VENDOR_TOML_LITERAL='"/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/vendor"'
++ command -v cargo
+++ command -v cargo
++ CARGO_BIN=/home/cosmosapjw/.cargo/bin/cargo
+++ mktemp -d /home/cosmosapjw/worktrees/vigilode-v03-n14-20261130/research/vigilode_v03/N14/offline01/cargo_tmp/vigilode-cargo-offline.XXXXXX
++ TMP_CARGO_HOME=/home/cosmosapjw/worktrees/vigilode-v03-n14-20261130/research/vigilode_v03/N14/offline01/cargo_tmp/vigilode-cargo-offline.dMROux
++ trap cleanup EXIT INT TERM
++ mkdir -p /home/cosmosapjw/worktrees/vigilode-v03-n14-20261130/research/vigilode_v03/N14/offline01/cargo_tmp/vigilode-cargo-offline.dMROux
++ cat
++ cd -- /home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source
++ CARGO_HOME=/home/cosmosapjw/worktrees/vigilode-v03-n14-20261130/research/vigilode_v03/N14/offline01/cargo_tmp/vigilode-cargo-offline.dMROux
++ /home/cosmosapjw/.cargo/bin/cargo test --frozen --profile measurement -j 2 -p rodas5p-integrators --test frg_adapter_examples --test frg_attempt_contract --test frg_discrete_goal --test frg_guard_contract --test frg_inner_budget --test frg_observation_closure --test frg_reconstruction_goal --test frg_stage_dual --test frg_stage_enclosure --no-run --message-format=json
+   Compiling rodas5p-integrators v0.2.0 (/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/rodas5p-integrators)
+   Compiling rodas5p-krylov v0.2.0 (/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/rodas5p-krylov)
+    Finished `measurement` profile [optimized] target(s) in 1m 20s
++ cleanup
++ rm -rf -- /home/cosmosapjw/worktrees/vigilode-v03-n14-20261130/research/vigilode_v03/N14/offline01/cargo_tmp/vigilode-cargo-offline.dMROux

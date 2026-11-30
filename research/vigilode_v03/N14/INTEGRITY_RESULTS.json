@@ -1,0 +1,70 @@
+{
+  "expected_manifest_sha256": "6882f47cc00db9221143b2363fb4bcbae473f03d6dede5ae8ee660c7c193f7bf",
+  "negative_count": 3,
+  "negative_fixtures": [
+    {
+      "action": "delete",
+      "actual_diagnostic": "INTEGRITY_REJECTED: missing mandatory review, contract, source, fixture or test",
+      "case": "missing_review",
+      "exit_code": 1,
+      "expected_diagnostic": "missing mandatory",
+      "mutated_sha256": null,
+      "original_sha256": "c16dfe34cf7af53ecbc021f323187a5d8dcb38d4580369b4270fce255eb3433c",
+      "path": "RELEASE_REVIEW.md",
+      "rejected": true
+    },
+    {
+      "action": "append",
+      "actual_diagnostic": "INTEGRITY_REJECTED: manifest SHA256 mismatch",
+      "case": "manifest_mutation",
+      "exit_code": 1,
+      "expected_diagnostic": "manifest SHA256 mismatch",
+      "mutated_sha256": "40d76e7d10ebbbfc97af65e8fe4b591941944bfeae07ec4a40a45d567aea3485",
+      "original_sha256": "6882f47cc00db9221143b2363fb4bcbae473f03d6dede5ae8ee660c7c193f7bf",
+      "path": "ENVELOPE_MANIFEST.json",
+      "rejected": true
+    },
+    {
+      "action": "flip",
+      "actual_diagnostic": "INTEGRITY_REJECTED: file SHA256 mismatch: vendor/anstream-1.0.0/Cargo.toml",
+      "case": "vendor_payload_mutation",
+      "exit_code": 1,
+      "expected_diagnostic": "file SHA256 mismatch",
+      "mutated_sha256": "019a2d536b481cb0ac85ae29b08eda0d44148e41d5580ac1a39faa58c29630f0",
+      "original_sha256": "43f306d58209afac8fd535b305716d668fa334e2c27195c1dc6e46eab88bccfc",
+      "path": "vendor/anstream-1.0.0/Cargo.toml",
+      "rejected": true
+    }
+  ],
+  "node": "V03-N14",
+  "outer_archive_sha256": "6f14056071aa901c36d68f65ffb5212f9647bc6b1fd893c2a0cd9ed600529320",
+  "positive": {
+    "envelope_file_count": 7394,
+    "envelope_id": "vigilode-frg-research-20261130-n14",
+    "manifest_sha256": "6882f47cc00db9221143b2363fb4bcbae473f03d6dede5ae8ee660c7c193f7bf",
+    "publication_state": "UNPUBLISHED_RESEARCH_CANDIDATE",
+    "scope": "Byte identity, mandatory documents and dependencies; not scientific qualification",
+    "source_commit": "461e71d18e6d2e0a51d9bba13219b5857b4ff6a4",
+    "source_file_count": 2683,
+    "source_tree": "df53c74bf380fc9cccc8d4855a4b830af6bc65d8",
+    "status": "INTEGRITY_VERIFIED",
+    "vendor_package_count": 125,
+    "vendor_payload_file_count": 4574
+  },
+  "rejected_count": 3,
+  "restored_verification": {
+    "envelope_file_count": 7394,
+    "envelope_id": "vigilode-frg-research-20261130-n14",
+    "manifest_sha256": "6882f47cc00db9221143b2363fb4bcbae473f03d6dede5ae8ee660c7c193f7bf",
+    "publication_state": "UNPUBLISHED_RESEARCH_CANDIDATE",
+    "scope": "Byte identity, mandatory documents and dependencies; not scientific qualification",
+    "source_commit": "461e71d18e6d2e0a51d9bba13219b5857b4ff6a4",
+    "source_file_count": 2683,
+    "source_tree": "df53c74bf380fc9cccc8d4855a4b830af6bc65d8",
+    "status": "INTEGRITY_VERIFIED",
+    "vendor_package_count": 125,
+    "vendor_payload_file_count": 4574
+  },
+  "scope": "targeted missing-review, manifest and vendor payload mutations only",
+  "status": "PASS_SCOPED_INTEGRITY"
+}

@@ -1,0 +1,47 @@
+{
+  "G0": "NOT_REQUALIFIED",
+  "automatic_next_version": false,
+  "baseline": "v0.2.0-scoped-rc2 retained unchanged",
+  "decision": "NO_SOLVER_RELEASE",
+  "frozen_optimized_candidate": null,
+  "next_node": null,
+  "node": "V03-N14",
+  "output": "RELEASE_MANIFEST.json",
+  "package_reproduction": "PASS_DECLARED_RESEARCH_PACKAGE",
+  "production": "HOLD",
+  "reasons": [
+    {
+      "evidence": "research/vigilode_v03/N13/PERFORMANCE_DECISION.json",
+      "fact": "0 optimized matches;36 unmatched; speedup/CI null",
+      "id": "no_performance_candidate"
+    },
+    {
+      "evidence": "research/vigilode_v03/N11/ALLOCATION_RESULTS.json",
+      "fact": "raw scalar zero does not cover complete certified/error/fallback paths",
+      "id": "complete_allocation_not_met"
+    },
+    {
+      "evidence": "research/vigilode_v03/N12/SCOPE_DECISION.json",
+      "fact": "C1/C2/C7 original gates still FAIL",
+      "id": "original_spatial_failures"
+    },
+    {
+      "evidence": "SUPPORT_MATRIX.json",
+      "fact": "Local/global reference and provider scopes remain limited; no default activation",
+      "id": "restricted_providers_and_composition"
+    },
+    {
+      "evidence": "AGENTS.md and fixed N14 contract",
+      "fact": "Whole research node permits research artifacts, not solver release/main/crates.io/retag",
+      "id": "publication_boundary"
+    }
+  ],
+  "release_workflow_if_later_selected": "Reassess scope/scientific evidence before any separately authorized draft/assets/readback/prerelease; current research package is not a ready optimized solver release",
+  "research_branch_publication": "AUTHORIZED_PENDING_REMOTE_READBACK",
+  "research_distribution": "REPRODUCIBLE_RESEARCH_CANDIDATE",
+  "scientific_disposition": "SCIENTIFIC_HOLD",
+  "scientific_release_ready": false,
+  "solver_publication": "NOT_RUN",
+  "solver_publication_authorized": false,
+  "support": "SUPPORT_MATRIX.json"
+}

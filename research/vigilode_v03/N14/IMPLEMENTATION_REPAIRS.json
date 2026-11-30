@@ -1,0 +1,39 @@
+{
+  "node": "V03-N14",
+  "status": "pre_archive_source_corrections",
+  "runtime_attempts_at_correction": 0,
+  "archive_builds_at_correction": 0,
+  "repairs": [
+    {
+      "object": "package_candidate.py source include closure",
+      "observed_defect": "Author read-only preflight treated relocated historical .rs evidence as live compiler source; relative includes no longer had their original location",
+      "classification": "packaging implementation",
+      "correction": "Compute literal include closure only for actual crates/** source; preserve historical evidence bytes",
+      "validation": "author read-only preflight 2683 files, 90 edges; no Cargo or archive yet",
+      "raw_initial_preflight_log": "not saved as a file by author; observation retained in native agent report"
+    },
+    {
+      "object": "run_offline.py (also applied to qualify_package.py command runner)",
+      "observed_defect": "Independent reviewer source inspection found timeout could kill bash only while cargo/rustc descendants survived",
+      "severity": "P2",
+      "classification": "runtime resource-bound implementation",
+      "correction": "Dedicated start_new_session process group; SIGKILL group on timeout and wait; raw logs retained",
+      "validation": "source/AST inspection; actual timeout branch not fault-injected",
+      "preserved_original": "preflight/run_offline.before_process_group_fix.py.txt"
+    },
+    {
+      "object": "qualify_package.py external manifest copy",
+      "observed_defect": "Re-serializing with JSON default ensure_ascii could change manifest bytes if a future selected path contains Unicode",
+      "classification": "identity-preservation code review",
+      "correction": "Copy exact manifest bytes instead of re-encoding JSON",
+      "validation": "actual manifest hash assertion during selected package run"
+    },
+    {
+      "object": "EXECUTION_STATE last_completed_payload_commit/updated_at_utc",
+      "observed_defect": "Independent final review found N13 metadata retained in prepared N14 execution overlay",
+      "classification": "closeout metadata implementation",
+      "correction": "Set pending payload null and current preparation timestamp; final payload hash will be set after actual research push/readback",
+      "scope": "No source/archive/runtime rerun needed"
+    }
+  ]
+}

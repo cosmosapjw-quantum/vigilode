@@ -1,0 +1,104 @@
++ set -euo pipefail
++++ dirname -- tools/cargo-offline.sh
+++ cd -- tools
+++ pwd -P
++ SCRIPT_DIR=/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/tools
+++ cd -- /home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/tools/..
+++ pwd -P
++ REPO_ROOT=/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source
++ VALIDATOR=/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/tools/validate-cargo-vendor.py
++ VENDOR_DIR=
++ (( 26 ))
++ case "$1" in
++ (( 26 < 2 ))
++ VENDOR_DIR=/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/vendor
++ shift 2
++ (( 24 ))
++ case "$1" in
++ break
++ [[ -z /home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/vendor ]]
++ (( 24 == 0 ))
++ [[ ! -d /home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/vendor ]]
+++ cd -- /home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/vendor
+++ pwd -P
++ VENDOR_DIR=/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/vendor
++ python3 /home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/tools/validate-cargo-vendor.py /home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/vendor
+++ python3 - /home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/vendor
++ VENDOR_TOML_LITERAL='"/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/vendor"'
++ command -v cargo
+++ command -v cargo
++ CARGO_BIN=/home/cosmosapjw/.cargo/bin/cargo
+++ mktemp -d /home/cosmosapjw/worktrees/vigilode-v03-n14-20261130/research/vigilode_v03/N14/offline01/cargo_tmp/vigilode-cargo-offline.XXXXXX
++ TMP_CARGO_HOME=/home/cosmosapjw/worktrees/vigilode-v03-n14-20261130/research/vigilode_v03/N14/offline01/cargo_tmp/vigilode-cargo-offline.dWMU1y
++ trap cleanup EXIT INT TERM
++ mkdir -p /home/cosmosapjw/worktrees/vigilode-v03-n14-20261130/research/vigilode_v03/N14/offline01/cargo_tmp/vigilode-cargo-offline.dWMU1y
++ cat
++ cd -- /home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source
++ CARGO_HOME=/home/cosmosapjw/worktrees/vigilode-v03-n14-20261130/research/vigilode_v03/N14/offline01/cargo_tmp/vigilode-cargo-offline.dWMU1y
++ /home/cosmosapjw/.cargo/bin/cargo test --frozen --profile measurement -j 2 -p vigilode --test scoped_release_qualification --test release_endpoint_contracts --test release_mol_contracts --test low_rank_endpoint_contracts --test release_sparse_jvp_failure --test release_time_aware --test frg_representation_bridge --no-run --message-format=json
+   Compiling num-traits v0.2.19
+   Compiling bytemuck v1.25.2
+   Compiling bitflags v2.13.1
+   Compiling raw-cpuid v11.6.0
+   Compiling num-complex v0.4.6
+   Compiling cfg-if v1.0.4
+   Compiling libm v0.2.16
+   Compiling pulp-wasm-simd-flag v0.1.1
+   Compiling reborrow v0.5.5
+   Compiling pulp v0.22.3
+   Compiling dyn-stack v0.13.2
+   Compiling once_cell v1.21.4
+   Compiling nano-gemm-core v0.2.1
+   Compiling typenum v1.20.1
+   Compiling generic-array v0.14.7
+   Compiling libc v0.2.189
+   Compiling num_cpus v1.17.0
+   Compiling gemm-common v0.19.0
+   Compiling qd v0.8.0
+   Compiling gemm-c64 v0.19.0
+   Compiling gemm-c32 v0.19.0
+   Compiling gemm-f32 v0.19.0
+   Compiling gemm-f64 v0.19.0
+   Compiling nano-gemm-f32 v0.2.1
+   Compiling nano-gemm-f64 v0.2.1
+   Compiling nano-gemm-c32 v0.2.1
+   Compiling nano-gemm-c64 v0.2.1
+   Compiling equator v0.2.2
+   Compiling serde_core v1.0.229
+   Compiling crossbeam-utils v0.8.22
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling generativity v1.2.1
+   Compiling faer-traits v0.24.0
+   Compiling equator v0.6.0
+   Compiling digest v0.10.7
+   Compiling crossbeam-epoch v0.9.20
+   Compiling private-gemm-x86 v0.1.20
+   Compiling nano-gemm v0.2.2
+   Compiling gemm v0.19.0
+   Compiling zmij v1.0.23
+   Compiling cpufeatures v0.2.17
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.18
+   Compiling serde_json v1.0.151
+   Compiling sha2 v0.10.9
+   Compiling thiserror v2.0.19
+   Compiling serde v1.0.229
+   Compiling faer v0.24.4
+   Compiling crossbeam-deque v0.8.7
+   Compiling num-integer v0.1.47
+   Compiling hex v0.4.3
+   Compiling rayon-core v1.13.0
+   Compiling strength_reduce v0.2.4
+   Compiling either v1.17.0
+   Compiling rayon v1.12.0
+   Compiling transpose v0.2.3
+   Compiling primal-check v0.3.4
+   Compiling rustfft v6.4.1
+   Compiling rodas5p-core v0.2.0 (/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/rodas5p-core)
+   Compiling rodas5p-krylov v0.2.0 (/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/rodas5p-krylov)
+   Compiling rodas5p-integrators v0.2.0 (/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/rodas5p-integrators)
+   Compiling vigilode v0.2.0 (/home/cosmosapjw/vigilode-preserved/20261130-v03-n14/extract/vigilode-frg-research-20261130-n14/source/crates/vigilode)
+    Finished `measurement` profile [optimized] target(s) in 2m 58s
++ cleanup
++ rm -rf -- /home/cosmosapjw/worktrees/vigilode-v03-n14-20261130/research/vigilode_v03/N14/offline01/cargo_tmp/vigilode-cargo-offline.dWMU1y
