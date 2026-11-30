@@ -1,0 +1,143 @@
+{
+  "node": "V03-N11",
+  "base": "39c4f3d55cd04a32baa162c17dd2f74b18c08ae9",
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-v03-n11-20261130",
+  "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+  "cargo": "cargo 1.94.1 (29ea6fb6a 2026-03-24)",
+  "started": "2026-11-30T13:06:23.801202+00:00",
+  "inputs_before": {
+    "Cargo.lock": "9aae832df381d97b2f6775f97037c346ab1acc6dd0245e34eb43a6fdab4985df",
+    "rust-toolchain.toml": "f53198ae4fdecfd87da36fe431c771b54c51e975d01c0e99f653bc14d5d48211",
+    "crates/rodas5p-core/src/directed.rs": "668d88f03ebfccdfde54867a5ab544691d796edb8f9f267d7cc5ad3a0fa1a4ef",
+    "crates/rodas5p-core/src/residual_gain.rs": "2a02abd19bdd33327785d1a10e0997764f2079f8f83dd6d8acd0ef1da1f07778",
+    "crates/rodas5p-core/src/operator.rs": "c12caa45c07023a3a72d2cdc3a4a8e606306b6685dc655e48ce3bf457f17f2e4",
+    "crates/rodas5p-krylov/src/gmres_into.rs": "85d048d1dd59a908d263ddf6cb5cb73e3ed74ea23a85b2542ddc9c73e797ce34",
+    "crates/rodas5p-krylov/src/small.rs": "cf7f8bce54e84ca5c76782910756d9e3664d3d6e305968cad15b8ccf368646e8",
+    "crates/rodas5p-integrators/src/lib.rs": "7704e73c4cf97df7b5de862ea7496ed73e1d016ac3ee15ab8b556a2741e8f708",
+    "crates/rodas5p-integrators/src/frg_inner_budget.rs": "4a6972644521c7fb996170811bb0a90d1e9bf5ee1c4345fe5f13a1b9cc243c3e",
+    "crates/rodas5p-integrators/src/frg_attempt.rs": "157cc6633ab22a9bd6ec9767b41d812fae62e924b4895ee028606fe12e3bd1ba",
+    "crates/rodas5p-integrators/src/frg_stage_enclosure.rs": "4893a664c53d995c4ae562c332438ec8cc4848a8bac1eae4a215f1a46c2ea8af",
+    "crates/rodas5p-integrators/src/frg_stage_dual.rs": "35583a82af3889a69ac1bd0a0377caf5d1b3b0f5341bb0656a61d2b4e6338d3a",
+    "crates/rodas5p-integrators/src/frg_guard.rs": "f2776dabc2d94420aa779fc47b62ae04b88d476be20398db0cceac60c7c5d57f",
+    "crates/rodas5p-integrators/src/sequential.rs": "3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf",
+    "crates/rodas5p-integrators/src/problem.rs": "339fc0387ea9540d8e34598153c4cd5473e5bff74332d0cd28e60d93adec23a5",
+    "crates/rodas5p-integrators/src/g4_s5b0_inner_tolerance.rs": "cc9eaf7b2e45f8349117c626c297b677086c21420266536095a2e8e948d3f82d",
+    "crates/rodas5p-integrators/tests/frg_inner_budget.rs": "5e2c10f0e99275048954b9cbdb55d0940bab26777999f7769a328c24edcdb3cb",
+    "crates/rodas5p-integrators/tests/frg_stage_enclosure.rs": "e28b97bc6a4684583e8d26e3a810b20a9d889d9b20f3c9d45b4ed4bd6157a554",
+    "crates/rodas5p-integrators/tests/frg_guard_contract.rs": "13a5afff57eac060907c2e452b4967eec661399cb957ea1d09dc49b86431c724",
+    "crates/rodas5p-integrators/tests/frg_stage_dual.rs": "f0e0f7b1776564b4f89b394656e1c15aa495884c97be872dc6e8ceba0bebdceb",
+    "research/vigilode_v03/N11/run_budget_final.py": "3c88fd418bf0c37fd8291252e4a62230c95d8dca8d80594ebdde8320cff0e839",
+    "research/vigilode_v03/N11/PILOT_MATRIX.json": "1ff26f773792ec31d4d767554753e1b0e2679f49b42551032e26ad319ee520b4"
+  },
+  "build_argv": [
+    "bash",
+    "tools/cargo-offline.sh",
+    "--vendor-dir",
+    "/home/cosmosapjw/vigilode-preserved/20261129-vr6c-scoped-delivery/extract/vigilode-scoped-rc2-offline/vendor",
+    "test",
+    "--frozen",
+    "-p",
+    "rodas5p-integrators",
+    "--profile",
+    "measurement",
+    "-j",
+    "2",
+    "--test",
+    "frg_inner_budget",
+    "--test",
+    "frg_stage_enclosure",
+    "--test",
+    "frg_guard_contract",
+    "--test",
+    "frg_stage_dual",
+    "--no-run",
+    "--message-format=json"
+  ],
+  "limits": {
+    "build_timeout": 600,
+    "build_jobs": 2,
+    "test_threads": 1,
+    "address_space_mib": 512,
+    "suite_timeout_seconds": 120,
+    "cpu_seconds_per_suite": 180,
+    "max_dimension": 8,
+    "max_pilot_configurations": 108,
+    "max_attempts_per_case": 100000,
+    "allocation_probes_per_path": 100
+  },
+  "build_exit": 0,
+  "build_seconds": 83.56408390798606,
+  "tests": [
+    {
+      "name": "frg_inner_budget",
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/frg_inner_budget-14f3469e79892359",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "seconds": 0.8722547879442573,
+      "binary_sha256": "b9e128af1116a3e9d5ae7d2c02647a9f6fd81e5125b1690e509cf4c5f2f4946a"
+    },
+    {
+      "name": "frg_stage_enclosure",
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/frg_stage_enclosure-857319e74aa4d998",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "seconds": 0.061827493947930634,
+      "binary_sha256": "b6a16e5ff2e88bff5031f2f4c2a5867fc87f4945dbab105bc5952e8d8b19c9e8"
+    },
+    {
+      "name": "frg_guard_contract",
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/frg_guard_contract-4b6b70846009fab9",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "seconds": 0.011030360008589923,
+      "binary_sha256": "15b05bbce598c9e6cee8ae4cbbd05cf27f333d7fd633a66f8ecf29282eb1f1d4"
+    },
+    {
+      "name": "frg_stage_dual",
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/frg_stage_dual-8908fc86a7995de8",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "seconds": 0.03445174894295633,
+      "binary_sha256": "fee6683032b2af7560831f5d55536caeef28a7377f36d81f5a24938c87e74402"
+    }
+  ],
+  "inputs_after": {
+    "Cargo.lock": "9aae832df381d97b2f6775f97037c346ab1acc6dd0245e34eb43a6fdab4985df",
+    "rust-toolchain.toml": "f53198ae4fdecfd87da36fe431c771b54c51e975d01c0e99f653bc14d5d48211",
+    "crates/rodas5p-core/src/directed.rs": "668d88f03ebfccdfde54867a5ab544691d796edb8f9f267d7cc5ad3a0fa1a4ef",
+    "crates/rodas5p-core/src/residual_gain.rs": "2a02abd19bdd33327785d1a10e0997764f2079f8f83dd6d8acd0ef1da1f07778",
+    "crates/rodas5p-core/src/operator.rs": "c12caa45c07023a3a72d2cdc3a4a8e606306b6685dc655e48ce3bf457f17f2e4",
+    "crates/rodas5p-krylov/src/gmres_into.rs": "85d048d1dd59a908d263ddf6cb5cb73e3ed74ea23a85b2542ddc9c73e797ce34",
+    "crates/rodas5p-krylov/src/small.rs": "cf7f8bce54e84ca5c76782910756d9e3664d3d6e305968cad15b8ccf368646e8",
+    "crates/rodas5p-integrators/src/lib.rs": "7704e73c4cf97df7b5de862ea7496ed73e1d016ac3ee15ab8b556a2741e8f708",
+    "crates/rodas5p-integrators/src/frg_inner_budget.rs": "4a6972644521c7fb996170811bb0a90d1e9bf5ee1c4345fe5f13a1b9cc243c3e",
+    "crates/rodas5p-integrators/src/frg_attempt.rs": "157cc6633ab22a9bd6ec9767b41d812fae62e924b4895ee028606fe12e3bd1ba",
+    "crates/rodas5p-integrators/src/frg_stage_enclosure.rs": "4893a664c53d995c4ae562c332438ec8cc4848a8bac1eae4a215f1a46c2ea8af",
+    "crates/rodas5p-integrators/src/frg_stage_dual.rs": "35583a82af3889a69ac1bd0a0377caf5d1b3b0f5341bb0656a61d2b4e6338d3a",
+    "crates/rodas5p-integrators/src/frg_guard.rs": "f2776dabc2d94420aa779fc47b62ae04b88d476be20398db0cceac60c7c5d57f",
+    "crates/rodas5p-integrators/src/sequential.rs": "3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf",
+    "crates/rodas5p-integrators/src/problem.rs": "339fc0387ea9540d8e34598153c4cd5473e5bff74332d0cd28e60d93adec23a5",
+    "crates/rodas5p-integrators/src/g4_s5b0_inner_tolerance.rs": "cc9eaf7b2e45f8349117c626c297b677086c21420266536095a2e8e948d3f82d",
+    "crates/rodas5p-integrators/tests/frg_inner_budget.rs": "5e2c10f0e99275048954b9cbdb55d0940bab26777999f7769a328c24edcdb3cb",
+    "crates/rodas5p-integrators/tests/frg_stage_enclosure.rs": "e28b97bc6a4684583e8d26e3a810b20a9d889d9b20f3c9d45b4ed4bd6157a554",
+    "crates/rodas5p-integrators/tests/frg_guard_contract.rs": "13a5afff57eac060907c2e452b4967eec661399cb957ea1d09dc49b86431c724",
+    "crates/rodas5p-integrators/tests/frg_stage_dual.rs": "f0e0f7b1776564b4f89b394656e1c15aa495884c97be872dc6e8ceba0bebdceb",
+    "research/vigilode_v03/N11/run_budget_final.py": "3c88fd418bf0c37fd8291252e4a62230c95d8dca8d80594ebdde8320cff0e839",
+    "research/vigilode_v03/N11/PILOT_MATRIX.json": "1ff26f773792ec31d4d767554753e1b0e2679f49b42551032e26ad319ee520b4"
+  },
+  "inputs_unchanged": true,
+  "status": "PASS",
+  "finished": "2026-11-30T13:07:48.380758+00:00"
+}

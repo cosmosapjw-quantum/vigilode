@@ -1,0 +1,72 @@
+{
+  "status": "PASS",
+  "assertions": 12,
+  "checks": [
+    "alternating exact bounds e^-1",
+    "forward/backward budget identity",
+    "uniform half-cap feasible",
+    "changed gains can invalidate old cap",
+    "L2 transport simple case",
+    "WRMS 1 may have infinity residual 2",
+    "weighted 2x2 induced infinity gain",
+    "diagonal shifted block infinity gain",
+    "positive fixed-budget check",
+    "sqrt2 bracket",
+    "KKT cost improvement over feasible uniform-budget control",
+    "two-stage control exact"
+  ],
+  "triangular": {
+    "weights": [
+      "89/20",
+      "19/5",
+      "9/2"
+    ],
+    "readout": "299/640",
+    "uniform_cap": "1/408"
+  },
+  "KKT": {
+    "problem": "min 1/x+4/y, x+2y<=1, x,y>0",
+    "x": "1/(1+2 sqrt(2))",
+    "y": "sqrt(2)/(1+2 sqrt(2))",
+    "optimum": "9+4 sqrt(2)",
+    "x_interval": [
+      0.2612038749637414,
+      0.2612038749637415
+    ],
+    "y_interval": [
+      0.36939806251812923,
+      0.3693980625181293
+    ],
+    "cost_interval": [
+      14.65685424949238,
+      14.656854249492381
+    ],
+    "control_cost": 18,
+    "runtime_optimizer": "not adopted; uniform proposal only"
+  },
+  "exponential": {
+    "rule": "alternating Taylor order 40/41 at 1, exact rational outward dyadic 256-bit repeated squaring",
+    "e_minus_one": [
+      0.3678794411714423,
+      0.36787944117144233
+    ],
+    "exponents": {
+      "1": [
+        0.3678794411714423,
+        0.36787944117144233
+      ],
+      "10": [
+        4.539992976248485e-05,
+        4.5399929762484854e-05
+      ],
+      "100": [
+        3.7200759760208356e-44,
+        3.720075976020836e-44
+      ],
+      "1000": [
+        0.0,
+        8.636168555094445e-78
+      ]
+    }
+  }
+}

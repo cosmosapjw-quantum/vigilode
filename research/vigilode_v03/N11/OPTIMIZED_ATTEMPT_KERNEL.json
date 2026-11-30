@@ -1,0 +1,17 @@
+{
+  "node": "V03-N11",
+  "status": "bounded_opt_in_implementation",
+  "source": "crates/rodas5p-integrators/src/frg_inner_budget.rs",
+  "consumer": "BudgetWorkspace::attempt/raw_attempt; sealed Pilot, preallocated stages and report, existing GMRES-into and ReuseConfirmed",
+  "default_production_changed": false,
+  "full_facade_implemented": false,
+  "shifted_norm_transport": "crates/rodas5p-core/src/residual_gain.rs; explicit enclose_with_shifted_gain",
+  "allocation_contract": "ALLOCATION_RESULTS.json",
+  "complete_zero_allocation": false,
+  "limits": [
+    "Bounded sealed source pilot n=1,2,4,8, identity mass, fixed tableau, custom adaptive loop with existing controller. No production facade/worker, generic callbacks, DAE, or arbitrary epoch/metric validation; no full partial-prefix/retry recovery claim.",
+    "Fixed local main/embedded budgets are conservative chosen parameters, not fitted KKT optimum or global LTE/goal proof. Unit infinity to L2 absolute target, strict floor refusal; actual candidate recheck and N04 guard. Optional signed scalar route not admitted in this pilot.",
+    "Core shifted norm transport is additive exact-target-only, existing default stage enclosure and correction receipt status retained. No unsupported vector nonlinear admission. Predictor and actual bound built on same immutable model, target per attempt; no cross-attempt witness reuse.",
+    "Complete zero allocation NOT MET; raw scalar warm success/reject only, full target/witness/certification and native errors/fallback allocate; LS growth exists. Setup measurement and selected calls only, no general capacity/alias/teardown or production all-worker proof."
+  ]
+}

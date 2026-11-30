@@ -1,0 +1,16 @@
+{
+  "node": "V03-N11",
+  "status": "implementation_verified_scoped",
+  "formula": "a_i<=kappa_i(eta_i+sum beta_ij a_j); w_i^q=kappa_i(c_i^q+sum beta_ji w_j^q); sum w eta<=B_q",
+  "fixed_gain_KKT": "eta_i=(p_i A_i/sum_q lambda_q w_i^q)^(1/(p_i+1)), interior positive active costs/weights; floors/caps and zero gain separate",
+  "runtime": "uniform half-cap proposal, chosen local budgets, unit infinity absolute L2 cap with floor refusal, same-candidate recompute and guard; max one scalar signed refinement",
+  "KKT_optimizer_adopted": false,
+  "admitted_receipts": 794,
+  "proof": "EXACT_RESULTS.json",
+  "runtime_evidence": "RUNTIME_ORACLE.json",
+  "limits": [
+    "Bounded sealed source pilot n=1,2,4,8, identity mass, fixed tableau, custom adaptive loop with existing controller. No production facade/worker, generic callbacks, DAE, or arbitrary epoch/metric validation; no full partial-prefix/retry recovery claim.",
+    "Fixed local main/embedded budgets are conservative chosen parameters, not fitted KKT optimum or global LTE/goal proof. Unit infinity to L2 absolute target, strict floor refusal; actual candidate recheck and N04 guard. Optional signed scalar route not admitted in this pilot.",
+    "Core shifted norm transport is additive exact-target-only, existing default stage enclosure and correction receipt status retained. No unsupported vector nonlinear admission. Predictor and actual bound built on same immutable model, target per attempt; no cross-attempt witness reuse."
+  ]
+}

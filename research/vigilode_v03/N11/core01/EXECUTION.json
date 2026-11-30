@@ -1,0 +1,87 @@
+{
+  "node": "V03-N11",
+  "base": "39c4f3d55cd04a32baa162c17dd2f74b18c08ae9",
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-v03-n11-20261130",
+  "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+  "cargo": "cargo 1.94.1 (29ea6fb6a 2026-03-24)",
+  "started": "2026-11-30T13:05:41.043901+00:00",
+  "inputs_before": {
+    "Cargo.lock": "9aae832df381d97b2f6775f97037c346ab1acc6dd0245e34eb43a6fdab4985df",
+    "rust-toolchain.toml": "f53198ae4fdecfd87da36fe431c771b54c51e975d01c0e99f653bc14d5d48211",
+    "crates/rodas5p-core/src/directed.rs": "668d88f03ebfccdfde54867a5ab544691d796edb8f9f267d7cc5ad3a0fa1a4ef",
+    "crates/rodas5p-core/src/residual_gain.rs": "2a02abd19bdd33327785d1a10e0997764f2079f8f83dd6d8acd0ef1da1f07778",
+    "crates/rodas5p-core/tests/frg_shifted_gain_transport.rs": "9c6aaeb49d47f5e2436f4d5d242b7f0a0dee588f75bbeaf360e792c215620e1d",
+    "crates/rodas5p-core/tests/residual_gain_contract.rs": "791584ac86fc2ad7b64634d3f21c34b2992403679bbe1dc2cc04c6239e99c44f",
+    "research/vigilode_v03/N11/run_core_gain.py": "495419073649ea3b5cb114223f5901a77a24ecabdd688abe73016d272cf3a7d1"
+  },
+  "build_argv": [
+    "bash",
+    "tools/cargo-offline.sh",
+    "--vendor-dir",
+    "/home/cosmosapjw/vigilode-preserved/20261129-vr6c-scoped-delivery/extract/vigilode-scoped-rc2-offline/vendor",
+    "test",
+    "--frozen",
+    "-p",
+    "rodas5p-core",
+    "--profile",
+    "measurement",
+    "-j",
+    "2",
+    "--test",
+    "frg_shifted_gain_transport",
+    "--test",
+    "residual_gain_contract",
+    "--no-run",
+    "--message-format=json"
+  ],
+  "limits": {
+    "build_timeout": 600,
+    "build_jobs": 2,
+    "test_threads": 1,
+    "address_space_mib": 512,
+    "suite_timeout_seconds": 120,
+    "cpu_seconds_per_suite": 180,
+    "max_dimension": 8,
+    "max_pilot_configurations": 108,
+    "max_attempts_per_case": 100000,
+    "allocation_probes_per_path": 100
+  },
+  "build_exit": 0,
+  "build_seconds": 42.36297893896699,
+  "tests": [
+    {
+      "name": "frg_shifted_gain_transport",
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/frg_shifted_gain_transport-991ebcdfb4249764",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "seconds": 0.016057504108175635,
+      "binary_sha256": "31a65314e8cf32699854e4fdc233b266eab010b56488d38e60fd7a9dd78c39c1"
+    },
+    {
+      "name": "residual_gain_contract",
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/residual_gain_contract-98568db2ffef9f76",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "seconds": 0.01947723305784166,
+      "binary_sha256": "65483f097194208dedd41eae7c4518922f077598785d9905e46aa2038a0c7949"
+    }
+  ],
+  "inputs_after": {
+    "Cargo.lock": "9aae832df381d97b2f6775f97037c346ab1acc6dd0245e34eb43a6fdab4985df",
+    "rust-toolchain.toml": "f53198ae4fdecfd87da36fe431c771b54c51e975d01c0e99f653bc14d5d48211",
+    "crates/rodas5p-core/src/directed.rs": "668d88f03ebfccdfde54867a5ab544691d796edb8f9f267d7cc5ad3a0fa1a4ef",
+    "crates/rodas5p-core/src/residual_gain.rs": "2a02abd19bdd33327785d1a10e0997764f2079f8f83dd6d8acd0ef1da1f07778",
+    "crates/rodas5p-core/tests/frg_shifted_gain_transport.rs": "9c6aaeb49d47f5e2436f4d5d242b7f0a0dee588f75bbeaf360e792c215620e1d",
+    "crates/rodas5p-core/tests/residual_gain_contract.rs": "791584ac86fc2ad7b64634d3f21c34b2992403679bbe1dc2cc04c6239e99c44f",
+    "research/vigilode_v03/N11/run_core_gain.py": "495419073649ea3b5cb114223f5901a77a24ecabdd688abe73016d272cf3a7d1"
+  },
+  "inputs_unchanged": true,
+  "status": "PASS",
+  "finished": "2026-11-30T13:06:23.466236+00:00"
+}

@@ -50,6 +50,8 @@ pub struct EnclosureWork {
     pub beta_blocks: u64,
     pub nonnegative_bound_operations: u64,
     pub witness_verification_flops: u64,
+    pub shifted_gain_calls: u64,
+    pub shifted_gain_operations: u64,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -72,6 +74,7 @@ pub enum GainOrigin {
     ExistingWitness,
     /// Scalar reciprocal derived outward from the bound target interval.
     ScalarTargetInverse,
+    ShiftedNormTransport,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -309,6 +312,26 @@ impl<'a, 'b> AnalyticProblem<'a, 'b> {
         witness: &ResidualGainWitness,
         mode: BetaMode,
     ) -> Result<StageEnclosure<'p, 'a, 'b>, EnclosureFailure> {
+        self.enclose_impl(current, candidates, witness, mode, false)
+    }
+    /// Explicit N11 route; existing default N03 semantics unchanged.
+    pub fn enclose_with_shifted_gain<'p>(
+        &'p self,
+        current: &AttemptContext<'_>,
+        candidates: &'p [StageVector],
+        witness: &ResidualGainWitness,
+        mode: BetaMode,
+    ) -> Result<StageEnclosure<'p, 'a, 'b>, EnclosureFailure> {
+        self.enclose_impl(current, candidates, witness, mode, true)
+    }
+    fn enclose_impl<'p>(
+        &'p self,
+        current: &AttemptContext<'_>,
+        candidates: &'p [StageVector],
+        witness: &ResidualGainWitness,
+        mode: BetaMode,
+        allow_shifted_gain: bool,
+    ) -> Result<StageEnclosure<'p, 'a, 'b>, EnclosureFailure> {
         let mut work = EnclosureWork::default();
         let context = self.context;
         context
@@ -366,6 +389,7 @@ impl<'a, 'b> AnalyticProblem<'a, 'b> {
                 }
             }
         }
+        let mut transported_gain = None;
         let scales = context.state_metric().scales();
         let tableau = context.tableau();
         for i in 0..s {
@@ -440,6 +464,24 @@ impl<'a, 'b> AnalyticProblem<'a, 'b> {
                             finite_nonnegative(div_up(1.0, d.mig()))?,
                             GainOrigin::ScalarTargetInverse,
                         )
+                    }
+                    Err(_) if allow_shifted_gain => {
+                        // Context/target/metric and correction checked above.
+                        // Compute once for this immutable target, not a per-stage
+                        // inferred bound from correction/residual division.
+                        let g = if let Some(g) = transported_gain {
+                            g
+                        } else {
+                            work.shifted_gain_calls += 1;
+                            let (g, ops) = witness
+                                .shifted_infinity_gain_upper()
+                                .map_err(|_| FailureReason::MissingInverseGain)?;
+                            work.shifted_gain_operations += ops;
+                            let g = finite_nonnegative(Ok(g))?;
+                            transported_gain = Some(g);
+                            g
+                        };
+                        (g, GainOrigin::ShiftedNormTransport)
                     }
                     Err(_) => return Err(FailureReason::MissingInverseGain),
                 };

@@ -760,6 +760,99 @@ impl ResidualGainWitness {
         self.setup_flops
     }
 
+    /// N11 opt-in norm transport of an already constructed exact shifted
+    /// witness. Does not promote the historic correction receipt or alter
+    /// the default gain semantics. The input/output metric is the bound
+    /// target metric, S=diag(scales). Returns directed arithmetic work.
+    pub fn shifted_infinity_gain_upper(&self) -> Result<(f64, u64), WitnessRejection> {
+        use WitnessRejection as E;
+        crate::directed::check_binary64_environment().map_err(|_| E::ArithmeticOverflow)?;
+        if self.target.assembly_uncertainty() != AssemblyUncertainty::Exact {
+            return Err(E::TargetMismatch);
+        }
+        let (j, h, gamma) = match self.target.operator_kind() {
+            OperatorKind::Shifted { jacobian, h, gamma } => (jacobian, *h, *gamma),
+            _ => return Err(E::TargetMismatch),
+        };
+        let a = Interval::point(h)
+            .and_then(|v| v.mul(Interval::point(gamma)?))
+            .map_err(|_| E::ArithmeticOverflow)?;
+        let s = self.target.metric().scales();
+        let mut work = 1u64;
+        let mut gain = 0.0_f64;
+        let bound = |v: f64| {
+            if v.is_finite() && v >= 0. {
+                Ok(v)
+            } else {
+                Err(E::ArithmeticOverflow)
+            }
+        };
+        let rows = |inv: [[Interval; 2]; 2], start: usize, w: &mut u64| -> Result<f64, E> {
+            let mut max = 0.0_f64;
+            for i in 0..2 {
+                let mut row = 0.;
+                for k in 0..2 {
+                    let n =
+                        mul_up(inv[i][k].mag(), s[start + k]).map_err(|_| E::ArithmeticOverflow)?;
+                    let t = div_up(n, s[start + i]).map_err(|_| E::ArithmeticOverflow)?;
+                    row = bound(add_up(row, t).map_err(|_| E::ArithmeticOverflow)?)?;
+                    *w += 3;
+                }
+                max = max.max(row);
+            }
+            Ok(max)
+        };
+        match self.target.declared_structure() {
+            DeclaredStructure::Dense => {
+                if let Some(inv) = self.inverse_2x2 {
+                    gain = rows(inv, 0, &mut work)?;
+                } else if let Some(l) = &self.lognorm_precomputed {
+                    // ||A^-1||_inf <= sqrt(n)||A^-1||_2, where
+                    // A=S^-1(I-h gamma J)S. Existing lognorm is scaled
+                    // Euclidean, and its denominator is a positive lower bound.
+                    if l.denom_down <= 0. {
+                        return Err(E::NonpositiveDenominator);
+                    }
+                    gain = bound(
+                        div_up(
+                            sqrt_up(s.len() as f64).map_err(|_| E::ArithmeticOverflow)?,
+                            l.denom_down,
+                        )
+                        .map_err(|_| E::ArithmeticOverflow)?,
+                    )?;
+                    work += 2;
+                } else {
+                    return Err(E::RouteNotImplemented);
+                }
+            }
+            DeclaredStructure::IsolatedBlocks(ranges) => {
+                for (k, &(lo, hi)) in ranges.iter().enumerate() {
+                    let b = if hi - lo == 1 {
+                        let d = Interval::point(1.)
+                            .and_then(|v| v.sub(a.mul(Interval::point(j[lo][lo])?)?))
+                            .map_err(|_| E::ArithmeticOverflow)?;
+                        work += 3;
+                        if d.contains_zero() {
+                            return Err(E::DeterminantContainsZero);
+                        }
+                        bound(div_up(1., d.mig()).map_err(|_| E::ArithmeticOverflow)?)?
+                    } else {
+                        rows(
+                            self.blocks_inverse_2x2[k].ok_or(E::RouteNotImplemented)?,
+                            lo,
+                            &mut work,
+                        )?
+                    };
+                    gain = gain.max(b);
+                }
+            }
+        }
+        if gain <= 0. {
+            return Err(E::ArithmeticOverflow);
+        }
+        Ok((bound(gain)?, work))
+    }
+
     pub fn determinant_2x2(&self) -> Option<Interval> {
         self.determinant_2x2
     }
