@@ -4,7 +4,7 @@
 
 **Canonical branch:** `research/v0.3-frg-plan-20261130`.
 
-**현재 실행:** V03-N10 `completed / qualified_limited`. 다음 실행은 **V03-N11**이다. [N10 연구 결과](research/vigilode_v03/N10/REPORT_KO.md), [실행 상태](research/vigilode_v03/EXECUTION_STATE.json), [게시 근거](research/vigilode_v03/N10/PUBLICATION_RECEIPT.json)를 따른다. N11·N12가 의존성상 ready이며 이번에는 N10만 실행했다. N10은 positive scalar nonlinear chart의 exact-flow/numerical defect와 curvature, isolated single crossing의 saltation/dual 및 명시적 affine remainder를 검증했다. 일반 production nonlinear coordinate/event/reset, DAE 및 adaptive covariance 미지원. N11은 실제 stage/guard 기반 inner forcing 및 warm attempt kernel/계산경제를 검증한다.
+**현재 실행:** V03-N11 completed / qualified_limited. 다음 실행은 **V03-N12**이다. [N11 연구 결과](research/vigilode_v03/N11/REPORT_KO.md), [실행 상태](research/vigilode_v03/EXECUTION_STATE.json), [게시 근거](research/vigilode_v03/N11/PUBLICATION_RECEIPT.json)를 따른다. N11의 108 pilot 완료, same-candidate budget 및 raw warm scalar kernel 성과를 보존한다. Complete zero-allocation 미충족, diagnostic elapsed 악화로 baseline retained, frozen candidate 없음. N12만 ready이며 original C1/C2/C7 공간 실패 및 기준을 보존하고 원인/영향을 분리한다. N13/N14 미실행.
 
 **시작 문서:** [차기 버전 계획 안내](docs/ssot/vigilode-v0.3-frg-20261130/README.md).
 

@@ -8,13 +8,12 @@
   "canonical_branch": "research/v0.3-frg-plan-20261130",
   "execution_base_commit": "6e4d94d1d5d004fb4707bcf715997e7305cf3a3b",
   "node_execution": "RECORDED",
-  "next_node": "V03-N11",
+  "next_node": "V03-N12",
   "ready_nodes": [
-    "V03-N11",
     "V03-N12"
   ],
   "readiness_semantics": "Dependency and artifact availability only; consumer scientific admission is separate. Node completion claims are read from actual closeout evidence.",
-  "promotion_requirement": "Satisfied for scoped N10 closure: exact coordinate/event fixtures, represented runtime and independent oracle, primary red-green and existing regressions, remote readback. Sealed scalar prototype only; no production coordinate/event activation. N11 consumes scope decisions and separately checks N03/N04 actual target/guard admission.",
+  "promotion_requirement": "N11 closed scoped: 108 pilots, exact endpoint and admitted receipt audit, full allocation not met, baseline retained and no frozen performance candidate. N12 original spatial criteria and dependency-aware evidence only; N13 baseline-retained decision unless independently authorized.",
   "nodes": [
     {
       "id": "V03-N01",
@@ -325,10 +324,40 @@
     },
     {
       "id": "V03-N11",
-      "execution_state": "ready",
-      "outcome": null,
-      "record": null,
-      "outputs": {}
+      "execution_state": "completed",
+      "outcome": "qualified_limited",
+      "record": "research/vigilode_v03/N11/NODE_CLOSEOUT.json",
+      "outputs": {
+        "budget_policy": {
+          "owner": "V03-N11",
+          "availability": "available",
+          "path": "research/vigilode_v03/N11/BUDGET_POLICY.json",
+          "evidence_status": "implementation-verified scoped same-candidate local budget; no global guarantee",
+          "sha256": "aae2c0bb00524fefa81d7941bfe391e7bea0a5240adf3b72224de1dbe91a1fc1"
+        },
+        "optimized_attempt_kernel": {
+          "owner": "V03-N11",
+          "availability": "available",
+          "path": "research/vigilode_v03/N11/OPTIMIZED_ATTEMPT_KERNEL.json",
+          "evidence_status": "bounded opt-in research kernel; no production activation",
+          "sha256": "cf88d270577fe8a20ab9292345d5aa2e62747a1a640213b757d87655c0d75867"
+        },
+        "allocation_contract": {
+          "owner": "V03-N11",
+          "availability": "available",
+          "path": "research/vigilode_v03/N11/ALLOCATION_RESULTS.json",
+          "evidence_status": "measured negative complete zero-allocation disposition; raw warm scalar only",
+          "sha256": "f1e954d0af4843370fb56c5a73c19845696c779af279224deeb4c67f22fca1ff"
+        },
+        "candidate_selection": {
+          "owner": "V03-N11",
+          "availability": "available",
+          "path": "research/vigilode_v03/N11/POLICY_DECISION.json",
+          "evidence_status": "baseline retained; frozen candidate none; no G0 qualification",
+          "sha256": "aa571aa05c8dfd6065690b324bffc6e5197d7e5fcc44ce6480787af5bbeba771"
+        }
+      },
+      "closeout_status": "closed_scoped"
     },
     {
       "id": "V03-N12",
@@ -352,6 +381,6 @@
       "outputs": {}
     }
   ],
-  "updated_at_utc": "2026-11-30T12:40:35.967889+00:00",
-  "last_completed_payload_commit": "9e00c528403743b493d41ab05c816c16e85ced30"
+  "updated_at_utc": "2026-11-30T13:17:26.014662+00:00",
+  "last_completed_payload_commit": "fff4522148cc2c2c52dac7df6cc122cdb43884e2"
 }
