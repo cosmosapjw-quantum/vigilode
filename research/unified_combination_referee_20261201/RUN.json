@@ -136,11 +136,23 @@
   }
  ],
  "lint": {
-  "command": "cargo clippy --locked --profile measurement --no-deps on the three library targets and the new tests and examples",
-  "result": "no diagnostic in a file written or changed by this run after the last commit; diagnostics of the stable toolchain in files of the parent were not touched"
+  "command": "cargo clippy --locked --profile measurement --no-deps (clippy 0.1.97, stable) on the library targets of rodas5p-core, rodas5p-integrators and vigilode and on the tests and examples of this run; -D warnings not passed",
+  "diagnostics_in_the_20_files_of_this_run": 0,
+  "warnings_in_files_of_the_parent": {
+   "rodas5p-core (lib)": 8,
+   "rodas5p-integrators (lib)": 67,
+   "vigilode (lib)": 28
+  },
+  "note": "-D warnings fails on the parent under the stable toolchain; the pinned toolchain could not be installed, so the repository's lint command was not reproduced"
  },
  "format": {
-  "result": "18 files of this run pass rustfmt --edition 2024 --check; cargo fmt --check reports differences in 7 files of the parent under the stable toolchain"
+  "command": "rustfmt --edition 2024 --check <file> on each of the 20 changed Rust files (stable)",
+  "pass": 18,
+  "differences": [
+   "crates/rodas5p-core/src/lib.rs",
+   "crates/rodas5p-integrators/src/lib.rs"
+  ],
+  "note": "the differences in the two crate roots are in lines of the parent (order of the frg_* module declarations, one re-export list); no line added by this run is reported. cargo fmt --check reports differences in files of the parent under the stable toolchain"
  },
  "not_run": [
   "full vigilode suite",
@@ -240,6 +252,13 @@
   }
  },
  "corrections": [
-  "The addendum for UC-N3-local in PREREGISTRATION.md and the messages of commits f93e14ad and 0d15e69a quote wall-time ratios of the lagged arms as '8 to 11', '3.6 to 9' and '1.7 to 11'. The result files give: transport arms 7.8 to 14.3 on the two gate cases at rtol 1e-6 (the 14.3 is one slow median for one term on Brusselator n = 100), 7.6 to 8.9 on Brusselator n = 400, and 1.7 to 14.3 over every lagged arm and case. A correction note is appended to PREREGISTRATION.md; no gate depends on these numbers."
- ]
+  "The addendum for UC-N3-local in PREREGISTRATION.md and the messages of commits f93e14ad and 0d15e69a quote wall-time ratios of the lagged arms as '8 to 11', '3.6 to 9' and '1.7 to 11'. The result files give: transport arms 7.8 to 14.3 on the two gate cases at rtol 1e-6 (the 14.3 is one slow median for one term on Brusselator n = 100), 7.6 to 8.9 on Brusselator n = 400, and 1.7 to 14.3 over every lagged arm and case. A correction note is appended to PREREGISTRATION.md; no gate depends on these numbers.",
+  "CODING.md, stage 9, said that lint with -D warnings was run. It was not: clippy ran without -D warnings. The sentence is replaced by the exact command and counts; the same counts are in the lint block of this file."
+ ],
+ "code_delta": {
+  "against": "f16a45f7",
+  "files_under_crates": 20,
+  "insertions": 3737,
+  "deletions": 21
+ }
 }

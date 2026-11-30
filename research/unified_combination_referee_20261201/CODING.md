@@ -95,8 +95,16 @@ times are single runs or medians of three, on a shared two-core host.
 - One expectation of a new test was wrong and was corrected against the code, not the reverse: a JVP
   problem with dense output is refused by the capability query itself, so the registry returns that
   reason; the test now requires the registry's reason to equal the direct entry's.
-- **Not done:** review by a reviewer who did not write the code. Lint with `-D warnings` was run on
-  the stable toolchain and its outcome is in `RUN.json`.
+- **Not done:** review by a reviewer who did not write the code.
+- Lint: `cargo clippy --locked --profile measurement --no-deps` (clippy 0.1.97, stable toolchain) on
+  the three library targets and on the tests and examples of this run, without `-D warnings`. No
+  diagnostic lies in any of the 20 files written or changed by this run. The library targets carry
+  8, 67 and 28 warnings (`rodas5p-core`, `rodas5p-integrators`, `vigilode`) in files of the parent, so
+  `-D warnings` fails on the parent under this toolchain. The lint was not run with the pinned
+  toolchain, which cannot be installed here.
+- Format: 18 of the 20 files pass `rustfmt --edition 2024 --check`. The two crate roots (`lib.rs` of
+  `rodas5p-core` and of `rodas5p-integrators`) report differences only in lines of the parent (order
+  of the `frg_*` module declarations and one re-export list), none in a line added by this run.
 
 ## Stage 10. Reproducibility closeout
 
