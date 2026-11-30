@@ -108,3 +108,75 @@ gate, executable, host). New arms: `LaggedRelaxation::CayleyTransport { terms: 2
   (`rodas5p/jf-lagged-transport2` in `scripts/e3_frozen_factor.py`): 45 refreshes in 201 accepted steps
   on HIRES at rtol `1e-6` (0.224). It differs from the native driver (age cap, directional differences,
   stopping weights); it is a prediction.
+
+---
+
+# Preregistration addendum: node UC-N3-local, dense cost diagnostic
+
+Date: 2026-12-01 (Asia/Seoul). Committed after the native UC-C3 run and before any native run of
+`examples/uc_dense_cost_model.rs`.
+
+## Result of UC-C3 that this node starts from (already seen)
+
+`results/UC_C3_NATIVE.jsonl`. At rtol `1e-6` the transport arms pass the three criteria of B1's gate on
+both gate cases: factorizations per accepted step 0.325 (one extra term) and 0.300 (two) on HIRES, 0.232
+and 0.193 on Brusselator n = 100; accepted-step ratios 0.995 to 1.012; end-point error ratios 0.75 to
+0.98. UC-C3 is recorded as PASS of the count gate for both arms.
+
+The same file shows that the count gate is not a cost statement. Wall time (median of three, diagnostic)
+of the transport arms is 8 to 11 times the fast driver's on the two gate cases and 3.6 to 9 times on
+Brusselator n = 400, where the fast driver's elimination skips the zeros outside the band. Per attempt
+on HIRES at rtol `1e-6` the arms use: Cayley 32.5 stored-factor solves, 24.0 products by the fresh
+Jacobian, 0.51 factorizations; one extra term 68.6, 26.9, 0.316; two extra terms 102.8, 27.1, 0.292.
+The fast driver uses 8 solves and one factorization.
+
+## Question
+
+With `S` the cost of one pair of triangular solves, a product by a full Jacobian costing about `S`, and
+`F` the cost of one LU, the counts above give the break-even ratios `F/S` of 99 (Cayley), 128 (one
+term) and 172 (two terms). For a full matrix `F/S` is about `n/3`: dense sizes near 300, 380 and 520.
+Is there a dense size at which a lagged arm is faster than the fast driver on this host?
+
+## What is fixed
+
+- Problem: `y' = -D y + 5 tanh(G y) + 1`, `D = logspace(0, 5, n)`, `G` full with entries of variance
+  `1/n` from SplitMix64 seed 7, `y(0) = linspace(-1, 1, n)`, `t` in `[0, 5]`, `atol = 1e-3 rtol`. The
+  Jacobian is analytic and full.
+- Sizes `n = 300` (three timed runs, median) and `n = 600` (one timed run). Tolerances `1e-6` and
+  `1e-8`. Reference: the fast driver at rtol `1e-10`.
+- Arms: fast; lagged unit, Cayley, one extra term, two extra terms. Driver options and B1 constants as
+  in the two nodes above.
+- Executable: `cargo run --locked -p rodas5p-integrators --profile measurement --example
+  uc_dense_cost_model -- <n> <runs>`; nothing else runs on the two cores of the host during the timed
+  runs. Toolchain stable 1.97.0.
+
+## Prediction (from the counts on HIRES; the iteration profile of this problem is not known)
+
+At `n = 300` no lagged arm is more than 10 percent faster than the fast driver. At `n = 600` at least
+one lagged arm is faster than the fast driver.
+
+## Decision rule
+
+An arm counts at a size and tolerance when its accepted steps are at most 1.05 times the fast driver's
+and its end-point error at most 1.5 times the fast driver's (the two criteria of B1 that are not the
+count proxy).
+
+- Supported (diagnostic): at `n = 600` some counting arm has a wall ratio below 0.9 at both tolerances.
+- Refuted at this size: at `n = 600` no counting arm has a wall ratio below 1.0 at either tolerance.
+  Recorded as a negative result; the cost claim for full matrices is then withdrawn up to `n = 600`, and
+  the only regime left for it is sparse direct factorization in two and three dimensions, which this
+  run does not test.
+- Anything else: ambiguous, reported with the numbers.
+
+## Scope
+
+One synthetic problem, one host with two cores, timing without authority (repository rule for this
+host). The plan node UC-N3 on the owner host stays the authority for any cost claim; this node only
+decides whether that node is worth opening for full matrices.
+
+## What was already seen (not blind)
+
+- The UC-C2 and UC-C3 native files.
+- `results/E3_RESULTS.json` (Python emulation) contains counters for a 300-dimensional instance of this
+  family with a different random stream; the file had finished but had not been opened when this
+  addendum was written.
