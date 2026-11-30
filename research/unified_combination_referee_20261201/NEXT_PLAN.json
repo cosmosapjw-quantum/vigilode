@@ -334,7 +334,7 @@
    "host": "local",
    "depends_on": [],
    "hypotheses": [],
-   "why": "K1: a row sum with eight partial sums is 1.5 to 1.8 times faster than a single running sum in the stored-factor solve and in the dense product. It changes bits, so it cannot enter a protected driver.",
+   "why": "K1: a row sum with eight partial sums is 1.5 to 1.8 times faster than a single running sum in the stored-factor solve and in the dense product at n = 300 to 1200 (1.15 to 1.26 times at n = 100). It changes bits, so it cannot enter a protected driver.",
    "steps": [
     "DenseMatrix::matvec_lanes_into and a lanes form of the stored-factor solve, used only by drivers named in OD-6.",
     "Contract: agreement with the present kernels to a stated rounding bound; exact on integer data."

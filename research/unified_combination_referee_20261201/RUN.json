@@ -364,7 +364,8 @@
   "CODING.md, stage 9, said that lint with -D warnings was run. It was not: clippy ran without -D warnings. The sentence is replaced by the exact command and counts; the same counts are in the lint block of this file.",
   "THEORY.md section 9.1 and the outcome paragraph of PREREGISTRATION.md said that no measured configuration reaches a threshold of the regime inequality, quoting 16 to 20 for the sparse factor in 2D. The committed file results/UC_K2_SPARSE_RATES_2D.jsonl held 69 at 2500 unknowns, which the text left out, and the thresholds quoted were those of single cases. Corrected in THEORY.md (Addendum A, claim A10), REPORT_KO.md (section 8) and an appended note in PREREGISTRATION.md; the numbers are in results/UC_REGIME_THRESHOLDS.json.",
   "CODING.md said 841 inserted lines in src/ before node UC-C6; git diff --numstat gives 820.",
-  "The summaries of the emulations E3, E4 and E7 compared arms at an error ceiling (cheapest run of the decade grid of tolerances with error at most the ceiling), and the record quoted those ratios as ratios at matched error. scripts/matched_error.py interpolates the counters in the end-point error (results/MATCHED_ERROR_SUMMARY.json). Restated in THEORY.md (Addendum B and rows A1, A2, A6, E7), REPORT_KO.md (items 3 and 4 of section 0, F1, section 8), NEXT_PLAN.json (UC-W1), NEGATIVE_RECYCLE.json (R09), CAPABILITY_MATRIX.json and CODING_AGENT_KO.txt. Direction of every conclusion unchanged; the margin of the W5 candidate is smaller (D6 with a stale-step factor: 0.60 to 0.72 of RODAS5P's steps at error 1e-6 instead of 0.44 to 0.81)."
+  "The summaries of the emulations E3, E4 and E7 compared arms at an error ceiling (cheapest run of the decade grid of tolerances with error at most the ceiling), and the record quoted those ratios as ratios at matched error. scripts/matched_error.py interpolates the counters in the end-point error (results/MATCHED_ERROR_SUMMARY.json). Restated in THEORY.md (Addendum B and rows A1, A2, A6, E7), REPORT_KO.md (items 3 and 4 of section 0, F1, section 8), NEXT_PLAN.json (UC-W1), NEGATIVE_RECYCLE.json (R09), CAPABILITY_MATRIX.json and CODING_AGENT_KO.txt. Direction of every conclusion unchanged; the margin of the W5 candidate is smaller (D6 with a stale-step factor: 0.60 to 0.72 of RODAS5P's steps at error 1e-6 instead of 0.44 to 0.81).",
+  "REPORT_KO.md said 16 of the 24 capability pairs were never tried; CAPABILITY_MATRIX.json has 15. The speed-up of the eight-partial-sum kernels was quoted as 1.5 to 1.8 in the report and the plan and as 1.3 to 1.8 in THEORY.md; results/UC_K1_KERNEL_RATES.jsonl gives 1.5 to 1.8 at n = 300 to 1200 and 1.15 to 1.26 at n = 100. All three records now say so."
  ],
  "code_delta": {
   "against": "f16a45f7",
@@ -381,6 +382,8 @@
   }
  },
  "commits_code_and_records": [
+  "74ffbfca research(uc): agent prompt: point to Addendum B, state the size from which the 2D ratios hold, fix two line breaks",
+  "dd6d86a2 research(uc): restate the emulation ratios at interpolated error; record what shifts",
   "9d415203 research(uc): correct the regime statement of the record; record K2b and node UC-C6",
   "883b587d test(sparse): pin the default-path identity on both sides of the library's switch in 2D",
   "37952519 feat(sparse): caller-stated numeric path of the sparse LU (node UC-C6)",

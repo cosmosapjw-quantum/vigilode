@@ -84,14 +84,14 @@ evolution, `Dopri5Ensemble`, 공간 adjoint, `SwitchingSolver`는 여전히 별�
 고립, 138개가 라이브러리 내부 전용이다. 예: `leja_action.rs` 4313줄, `polynomial_action.rs` 3477줄,
 `packet_window.rs` 2151줄, `transactional_q1_q2.rs` 2001줄, `gcrodr.rs` 1310줄. 여러 모듈이 머리말에서
 "research only, no integrator calls this"라고 스스로 밝힌다. `sparse_direct.rs`는 test에서만 쓰였고 sparse
-stage client는 "Reserved" 한 줄이었다. 28개 능력 단위 사이의 조합 24쌍을 검토한 결과 16쌍은 한 번도 시도된 적이 없다
+stage client는 "Reserved" 한 줄이었다. 28개 능력 단위 사이의 조합 24쌍을 검토한 결과 15쌍은 한 번도 시도된 적이 없다
 (`CAPABILITY_MATRIX.json`).
 
 **M3. W5 노선(VR3)의 평가 체제가 맞지 않았다.** W-방법의 이점은 "낡은 행렬과 낡은 인수를 써도 차수가
 유지된다"는 것인데, 평가는 정확한 JVP를 쓰는 matrix-free 체제에서만 이루어졌다(중앙값 0.18–0.43배).
 표는 `docs/` 아래 오프라인 구성물로만 존재하고 crate에 드라이버가 없다.
 
-**M4. O(n²) 커널.** 저장 인수 solve와 dense 곱이 행마다 단일 누적합이다. 8개 부분합 형태는 1.5–1.8배
+**M4. O(n²) 커널.** 저장 인수 solve와 dense 곱이 행마다 단일 누적합이다. 8개 부분합 형태는 n = 300–1200에서 1.5–1.8배(n = 100에서는 1.15–1.26배)
 빠르다(측정, 참고 커널). 반복 기반 stage solver 전부에 불리하게 작용하므로, 과거 반복 계열 음성 결과의
 시간 수치 일부는 이 비대칭의 영향을 받았을 수 있다(추론; 재측정 전에는 주장하지 않는다).
 
