@@ -1,0 +1,47 @@
+{
+  "node": "V03-N02",
+  "output_port": "target_stage_residual",
+  "availability": "available",
+  "evidence_status": "mixed, route-specific; no blanket Verified flag",
+  "convention": "r=rhs-D*khat; D=M-h*gamma*L; K has state units",
+  "outputs": [
+    {
+      "route": "explicit represented/shifted current-pair existing witness",
+      "status": "Verified only when existing GainEvidence::Verified is returned and full context/domain/arithmetic checks pass",
+      "value": "existing residual_intervals and correction bounds retained intact",
+      "scope": "represented binary64 input problem with declared assembly uncertainty; not unbound physical callback"
+    },
+    {
+      "route": "target_residual_from_point_defects",
+      "status": "Estimated",
+      "value": "point residual and five point discrepancy arrays",
+      "missing_leaf": "PointDefectEnclosure"
+    },
+    {
+      "route": "native opt-in observer",
+      "status": "Unavailable for certified full target residual",
+      "value": "actual RHS/candidate/iteration-scale/report observation with work",
+      "missing_leaves": [
+        "NativeTargetUnbound",
+        "NativeResidualVectorUnavailable"
+      ]
+    }
+  ],
+  "identity": "rT=rU+h*df+h*h*g_i*dft+h*sum(j<i,Gamma_ij*dL*k_j)+h*gamma*dL*k_i-dM*k_i",
+  "defect_ports": [
+    "Model",
+    "TimeDerivative",
+    "PriorOperator",
+    "DiagonalOperator",
+    "Mass"
+  ],
+  "ownership": "One injection through a registered caller-owned DefectOwner; caller maintains one owner per run/attempt/stage/target. No global duplicate-prevention registry.",
+  "sign_adapter": "canonicalize_residual_into explicitly negates LHS-minus-RHS; it does not claim a coordinate lift or h*gamma normalization.",
+  "evidence": [
+    "EXACT_RESULTS.json",
+    "EXACT_RUN.json",
+    "WOLFRAM_EXACT.json",
+    "implementation_evidence/attempt02/EXECUTION.json",
+    "THEORY.md"
+  ]
+}

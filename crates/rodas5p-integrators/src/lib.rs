@@ -133,6 +133,7 @@ mod scientific_corpus_v2;
 #[cfg(feature = "research-gates")]
 mod scientific_validity_v2_gate;
 mod sequential;
+pub mod frg_attempt;
 #[expect(clippy::neg_cmp_op_on_partial_ord, clippy::needless_range_loop)]
 #[cfg_attr(test, expect(clippy::items_after_test_module))]
 pub mod source_owned_graph_schur;
@@ -607,6 +608,7 @@ pub use sequential::{
     StepResult, build_step_context, build_step_context_matrix_free, finish_step,
     sequential_matrix_free_step, sequential_matrix_free_step_with_inner_forcing,
     sequential_matrix_free_step_with_inner_forcing_and_residual_accounting,
+    sequential_matrix_free_step_with_inner_forcing_and_frg_observer,
     sequential_matrix_free_step_with_residual_accounting, sequential_stages,
     sequential_stages_with_inner_forcing, sequential_step,
     sequential_step_with_residual_accounting,

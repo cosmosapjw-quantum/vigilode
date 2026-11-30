@@ -1,0 +1,63 @@
+{
+  "node": "V03-N02",
+  "scope": "R2 source convention support only; identity and finite checks are direct derivations",
+  "search_agents": [
+    "/root/recover_context"
+  ],
+  "plugins_used": [
+    "Exa",
+    "SciSpace",
+    "Parallel"
+  ],
+  "bounded_child_search_queries": 3,
+  "root_primary_readback": [
+    "Parallel PDF extract",
+    "Search official LAPACK primary sources"
+  ],
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/JuliaCon/proceedings-papers/jcon.00171/jcon.00171/10.21105.jcon.00171.pdf",
+      "author": "Gerd Steinebach",
+      "title": "Rosenbrock methods within OrdinaryDiffEq.jl",
+      "locator": "Equations (1), (4), (5)",
+      "supports": [
+        "general mass K-stage formula",
+        "h^2 time-derivative term",
+        "K readout has no extra h"
+      ],
+      "limitations": [
+        "index-one DAE assumptions in source",
+        "review pending; no published-status inference",
+        "does not prove this project identity/implementation"
+      ]
+    },
+    {
+      "url": "https://www.netlib.org/lapack/lawnspdf/lawn165.pdf",
+      "title": "Error Bounds from Extra Precise Iterative Refinement",
+      "date": "2005-02-08",
+      "locators": [
+        "Section 2",
+        "Section 2.2",
+        "Section 7"
+      ],
+      "supports": [
+        "computed residual arithmetic error",
+        "scaled norms",
+        "bounds depend on numerical assumptions"
+      ],
+      "limitations": [
+        "LHS-minus-RHS sign requires translation",
+        "practical error estimates are not automatically rigorous witness"
+      ]
+    },
+    {
+      "url": "https://netlib.org/lapack/lug/node81.html",
+      "supports": [
+        "RHS-minus-LHS residual",
+        "backward vs forward error",
+        "FERR norm estimation"
+      ],
+      "type": "official documentation"
+    }
+  ]
+}

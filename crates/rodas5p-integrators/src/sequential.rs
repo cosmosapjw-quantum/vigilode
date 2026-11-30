@@ -396,6 +396,7 @@ fn sequential_stages_impl(
         None,
         accounting,
         factor_capture,
+        None,
         counters,
     )
 }
@@ -409,6 +410,7 @@ fn sequential_stages_refined(
     refinement: Option<&InnerForcingRefinement<'_>>,
     mut accounting: StageSolveAccounting<'_>,
     factor_capture: Option<&mut Option<LuFactorization>>,
+    mut frg: Option<&mut crate::frg_attempt::NativeAttemptObserver<'_, '_>>,
     counters: &mut WorkCounters,
 ) -> CoreResult<InnerForcedStageSolveData> {
     config.validate().map_err(CoreError::InvalidInput)?;
@@ -643,6 +645,16 @@ fn sequential_stages_refined(
                 }
             }
         };
+        if let Some(observer) = frg.as_deref_mut() {
+            observer.observe(
+                i,
+                refinement.map_or(0, |r| r.pass),
+                &rhs,
+                &report.x,
+                report.residual_norm,
+                residual_scale,
+            );
+        }
         if let Some(log) = accounting.solve_log.as_deref_mut() {
             log.push(StageSolveLogEntry::new(
                 report.residual_norm,
@@ -766,6 +778,7 @@ fn inner_forced_stages_with_error_refinement(
     outer_atol: f64,
     outer_rtol: f64,
     mut accounting: StageSolveAccounting<'_>,
+    mut frg: Option<&mut crate::frg_attempt::NativeAttemptObserver<'_, '_>>,
     counters: &mut WorkCounters,
 ) -> CoreResult<InnerForcedStageSolveData> {
     let tolerances = Some((outer_atol, outer_rtol));
@@ -783,6 +796,7 @@ fn inner_forced_stages_with_error_refinement(
         None,
         accounting.reborrow(),
         None,
+        frg.as_deref_mut(),
         counters,
     )?;
     let mut resolution = InnerForcingResolution::Underresolved;
@@ -813,6 +827,7 @@ fn inner_forced_stages_with_error_refinement(
             }),
             accounting.reborrow(),
             None,
+            frg.as_deref_mut(),
             counters,
         )?;
     }
@@ -1167,11 +1182,82 @@ pub fn sequential_matrix_free_step_with_inner_forcing_and_residual_accounting(
     y: &[f64],
     h: f64,
     config: &LinearSolverConfig,
+    recycle: Option<&mut KrylovState>,
+    atol: f64,
+    rtol: f64,
+    force_accept: bool,
+    accounting: StageSolveAccounting<'_>,
+    counters: &mut WorkCounters,
+) -> CoreResult<InnerForcedStepResult> {
+    sequential_matrix_free_inner_observed_impl(
+        problem,
+        t,
+        y,
+        h,
+        config,
+        recycle,
+        atol,
+        rtol,
+        force_accept,
+        accounting,
+        None,
+        counters,
+    )
+}
+
+/// Additive N02 observer: copies live stage inputs, preserves all numerical
+/// decisions and exposes actual attempt work through caller-owned storage.
+#[allow(clippy::too_many_arguments)]
+pub fn sequential_matrix_free_step_with_inner_forcing_and_frg_observer(
+    problem: &OdeProblem,
+    t: f64,
+    y: &[f64],
+    h: f64,
+    config: &LinearSolverConfig,
+    recycle: Option<&mut KrylovState>,
+    atol: f64,
+    rtol: f64,
+    force_accept: bool,
+    accounting: StageSolveAccounting<'_>,
+    observer: &mut crate::frg_attempt::NativeAttemptObserver<'_, '_>,
+    counters: &mut WorkCounters,
+) -> CoreResult<InnerForcedStepResult> {
+    let before = *counters;
+    let result = sequential_matrix_free_inner_observed_impl(
+        problem,
+        t,
+        y,
+        h,
+        config,
+        recycle,
+        atol,
+        rtol,
+        force_accept,
+        accounting,
+        Some(observer),
+        counters,
+    );
+    observer.finish(
+        counters.delta(before),
+        result.is_ok(),
+        result.as_ref().is_ok_and(|r| r.step.accepted),
+    );
+    result
+}
+
+#[allow(clippy::too_many_arguments)]
+fn sequential_matrix_free_inner_observed_impl(
+    problem: &OdeProblem,
+    t: f64,
+    y: &[f64],
+    h: f64,
+    config: &LinearSolverConfig,
     mut recycle: Option<&mut KrylovState>,
     atol: f64,
     rtol: f64,
     force_accept: bool,
     accounting: StageSolveAccounting<'_>,
+    mut frg: Option<&mut crate::frg_attempt::NativeAttemptObserver<'_, '_>>,
     counters: &mut WorkCounters,
 ) -> CoreResult<InnerForcedStepResult> {
     config.validate().map_err(CoreError::InvalidInput)?;
@@ -1193,6 +1279,9 @@ pub fn sequential_matrix_free_step_with_inner_forcing_and_residual_accounting(
     let snapshot = recycle.as_deref().cloned();
     let result = (|| {
         let context = build_step_context_matrix_free(problem, t, y, h, counters)?;
+        if let Some(observer) = frg.as_deref_mut() {
+            observer.begin(&context);
+        }
         let data = inner_forced_stages_with_error_refinement(
             &context,
             config,
@@ -1200,6 +1289,7 @@ pub fn sequential_matrix_free_step_with_inner_forcing_and_residual_accounting(
             atol,
             rtol,
             accounting,
+            frg.as_deref_mut(),
             counters,
         )?;
         let mut step = finish_step(

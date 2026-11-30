@@ -1,0 +1,39 @@
+{
+  "node": "V03-N02",
+  "output_port": "attempt_context",
+  "availability": "available",
+  "evidence_status": "implementation-verified within finite contract fixtures",
+  "implementation": "crates/rodas5p-integrators/src/frg_attempt.rs::AttemptContext",
+  "fields": [
+    "source/run/attempt/model/mass/state_space/equation_space/callback_domain/epoch",
+    "borrowed complete LinearTargetId",
+    "borrowed actual raw tableau with effective sequential consumption",
+    "t/h/y0",
+    "separate state/equation frozen metrics",
+    "arithmetic semantics"
+  ],
+  "authority": "Private context fields; identity declares provenance, not a proof of generic callback equality.",
+  "checked_reuse": [
+    "complete operator target including assembly and structure",
+    "epoch",
+    "state/time/step",
+    "tableau",
+    "spaces/domain",
+    "current rhs/candidate borrowed in StageWitness"
+  ],
+  "effective_stage_coefficients": "Gamma_seq(i,j)=stored Gamma(i,j) for j<i; scalar gamma for i=j; zero for j>i; stored gamma_rows supplies time derivative coefficient.",
+  "limits": {
+    "max_dimension": 8,
+    "tested_dimensions": [
+      1,
+      2
+    ],
+    "gamma_raw_roundoff_leakage": "recorded not overwritten",
+    "public_frg_endpoint": "N11; not implemented here"
+  },
+  "evidence": [
+    "implementation_evidence/attempt02/EXECUTION.json",
+    "REVIEW.md",
+    "THEORY.md"
+  ]
+}

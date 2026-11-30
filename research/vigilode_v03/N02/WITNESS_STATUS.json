@@ -1,0 +1,60 @@
+{
+  "node": "V03-N02",
+  "output_port": "witness_status",
+  "availability": "available",
+  "evidence_status": "implementation-verified finite status/admission handling",
+  "reuse": "Existing ResidualGainWitness::certify recomputes for current RHS/candidate after complete target equality; original GainEvidence retained.",
+  "matrix": [
+    {
+      "input": "matched complete target, represented binary64 data, admissible current-pair provider",
+      "correction": "original Verified/Estimated/Unavailable",
+      "inverse_gain": "original infinity-norm gain only when equation metric equals witness state metric"
+    },
+    {
+      "input": "point callback arithmetic",
+      "correction": "ArithmeticUnverified",
+      "inverse_gain": "Unavailable"
+    },
+    {
+      "input": "distinct state/equation metrics",
+      "correction": "original state-metric correction may remain Verified",
+      "inverse_gain": "NormTransportUnavailable"
+    },
+    {
+      "input": "generic native JVP without target equivalence proof",
+      "correction": "NativeTargetUnbound",
+      "inverse_gain": "Unavailable"
+    },
+    {
+      "input": "negative/nonfinite user bound or overflow",
+      "correction": "NegativeBound/NonfiniteBound",
+      "inverse_gain": "not clamped"
+    },
+    {
+      "input": "stale epoch or changed operator/metric/tableau/domain",
+      "correction": "specific ContextError",
+      "inverse_gain": "reuse rejected"
+    },
+    {
+      "input": "changed assembly uncertainty/declared structure",
+      "correction": "AssemblyMismatch/StructureMismatch",
+      "inverse_gain": "reuse rejected"
+    },
+    {
+      "input": "D singular at actual shift",
+      "correction": "existing provider rejection",
+      "inverse_gain": "Unavailable"
+    }
+  ],
+  "downstream": "N03 must check each required leaf and norm/domain; node completion does not imply certified generic stage enclosure.",
+  "limits": [
+    "No generic derivative/tube/inverse-gain provider.",
+    "No general DAE flow, order, speedup or G0 requalification.",
+    "Existing legacy core callers are unchanged; complete-authority check is local to N02."
+  ],
+  "evidence": [
+    "implementation_evidence/attempt02/EXECUTION.json",
+    "REVIEW.md",
+    "THEORY.md"
+  ]
+}

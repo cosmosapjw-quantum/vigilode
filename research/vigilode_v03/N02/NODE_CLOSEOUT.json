@@ -1,0 +1,90 @@
+{
+  "node": "V03-N02",
+  "execution_state": "completed",
+  "outcome": "qualified_limited",
+  "base_commit": "35650deae0fa6bcfcfec65e3931214e5dcbb5e98",
+  "research_findings_ready": true,
+  "acceptance": [
+    {
+      "id": "N02-A1",
+      "status": "PASS_SCOPED",
+      "scope": "Fixed-attempt target-minus-used identity, including diagonal operator and negative mass defects; no full-step/global propagation claim.",
+      "evidence": [
+        "THEORY.md",
+        "EXACT_RESULTS.json",
+        "EXACT_RUN.json",
+        "WOLFRAM_EXACT.json",
+        "independent_review/RUN.json",
+        "implementation_evidence/attempt02/EXECUTION.json"
+      ]
+    },
+    {
+      "id": "N02-A2",
+      "status": "PASS_SCOPED",
+      "scope": "Specific negative contract errors, original current-input GainEvidence consumed with complete target and borrowed context; generic native target remains Unavailable.",
+      "evidence": [
+        "implementation_evidence/attempt02/EXECUTION.json",
+        "implementation_evidence/attempt02/test.stdout",
+        "WITNESS_STATUS.json",
+        "REVIEW.md"
+      ]
+    },
+    {
+      "id": "N02-A3",
+      "status": "PASS_SCOPED",
+      "scope": "Shifted identity mass versus represented general-mass semantics; exact singular-M/invertible-D example; D must be nonsingular at the actual shift.",
+      "evidence": [
+        "THEORY.md",
+        "EXACT_RESULTS.json",
+        "implementation_evidence/attempt02/EXECUTION.json",
+        "REVIEW.md"
+      ]
+    }
+  ],
+  "output_ports": {
+    "attempt_context": "ATTEMPT_CONTEXT.json",
+    "target_stage_residual": "TARGET_STAGE_RESIDUAL.json",
+    "witness_status": "WITNESS_STATUS.json"
+  },
+  "evidence": {
+    "exact_assertions": 20,
+    "exact_fixture_families": 5,
+    "fresh_n02_rust_tests_passed": 14,
+    "existing_public_facade_regression_tests_passed": 3,
+    "independent_R6": "DERIVED_AND_EXACT_CHECKED",
+    "independent_C9": "COMPLETE_NO_OPEN_BLOCKERS_SCOPED",
+    "review": "REVIEW.md",
+    "runtime_record": "implementation_evidence/attempt02/EXECUTION.json",
+    "regression_record": "evidence/public_regression/EXECUTION.json",
+    "prior_invalid_run_preserved": "implementation_evidence/attempt01/EXECUTION.json"
+  },
+  "implementation": {
+    "new_lower_level_opt_in_API": true,
+    "adaptive_public_frg_endpoint_added": false,
+    "legacy_core_comparator_changed": false,
+    "native_sequential_source_changed": true,
+    "numerical_stage_algorithm_changed": false,
+    "baseline_behavior": "Matched state/stages/error/work in the finite observer fixture and existing public-facade regression; not universal equivalence."
+  },
+  "limits": [
+    "Direct residual subtraction needs no inverse; correction/gain requires nonsingular D at the actual h*gamma shift.",
+    "Existing Verified represented-target evidence is retained only under its original arithmetic/assembly/domain contract.",
+    "Point discrepancy translation is Estimated; rigorous PointDefectEnclosure is unavailable.",
+    "Generic native observations have no callback-to-target equivalence proof or full residual vector enclosure.",
+    "Distinct state/equation norm inverse gain is unavailable without valid norm transport.",
+    "DefectOwner prevents reuse of one registered local token; caller registration is a premise, not global deduplication.",
+    "No generic derivative/tube/inverse-gain provider, general DAE flow, full-step/global error, speedup, or G0 requalification.",
+    "The 14-node plan, old evidence, original spatial failures and released RC2 scope are preserved."
+  ],
+  "next_node": "V03-N03",
+  "next_node_executed": false,
+  "next_contract": "../../../docs/ssot/vigilode-v0.3-frg-20261130/nodes/V03-N03.md",
+  "next_admission": "Dependency ready only. Certified N03 outputs require each selected-domain residual, inverse-gain and derivative/tube leaf to meet its own contract.",
+  "publication": {
+    "status": "PENDING_PAYLOAD_COMMIT_AND_REMOTE_READBACK",
+    "record": "PUBLICATION_RECEIPT.json",
+    "completion_record_receipt": "Final delivery receipt is stored outside the commit, in the delivery archive, to avoid self-reference."
+  },
+  "rollback": "Revert N02 commits on the research branch, restore SSOT next_node to N02, retain exact/failed/review evidence and preserved backup. No data or release migration.",
+  "closed_at_utc": "2026-11-30T07:56:55.572918+00:00"
+}

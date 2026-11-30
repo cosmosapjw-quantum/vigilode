@@ -1,0 +1,84 @@
+{
+  "node": "V03-N02",
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-v03-n02-20261130",
+  "base_commit": "35650deae0fa6bcfcfec65e3931214e5dcbb5e98",
+  "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+  "cargo": "cargo 1.94.1 (29ea6fb6a 2026-03-24)",
+  "input_sha256_before": {
+    "crates/rodas5p-integrators/src/frg_attempt.rs": "5e1de8c5533e5ec7cfbbc48f4d21526586be87edf4abb2611098c9a3edaf6883",
+    "crates/rodas5p-integrators/src/sequential.rs": "3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf",
+    "crates/rodas5p-integrators/src/lib.rs": "e8492f3dd2edce1281c6284360033851f8b447ed2a300cd3ace275f96b0d294c",
+    "crates/rodas5p-integrators/tests/frg_attempt_contract.rs": "494e7d9bdb59c3675df314c59bd176c2b03a4881d4d8a34b5f36327c4b6ac5bb",
+    "research/vigilode_v03/N02/EXACT_RESULTS.json": "2713f6adbfa538cc46c4ec5c3ce85e6eb10ceb748f3dcf0e8844e2e691270c44",
+    "Cargo.lock": "9aae832df381d97b2f6775f97037c346ab1acc6dd0245e34eb43a6fdab4985df"
+  },
+  "started_at_utc": "2026-11-30T07:46:15.759142+00:00",
+  "runtime_limits": {
+    "threads": 1,
+    "max_dimension": 8,
+    "max_fixture_families": 16,
+    "registered_rust_test_functions": 14,
+    "canonical_numerical_operators": [
+      "target_2x2",
+      "used_2x2",
+      "singular_2x2",
+      "native_shifted_scalar"
+    ],
+    "max_operator_contexts": 4,
+    "cpu_seconds": 300,
+    "address_space_mib": 512,
+    "suite_timeout_seconds": 30
+  },
+  "build_limits": {
+    "timeout_seconds": 600,
+    "jobs": 2,
+    "excluded_from_numerical_pilot": true
+  },
+  "build": {
+    "argv": [
+      "bash",
+      "tools/cargo-offline.sh",
+      "--vendor-dir",
+      "/home/cosmosapjw/vigilode-preserved/20261129-vr6c-scoped-delivery/extract/vigilode-scoped-rc2-offline/vendor",
+      "test",
+      "--frozen",
+      "-p",
+      "rodas5p-integrators",
+      "--profile",
+      "measurement",
+      "-j",
+      "2",
+      "--test",
+      "frg_attempt_contract",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "exit_code": 0,
+    "seconds": 69.87084394099656,
+    "stdout": "build.stdout",
+    "stderr": "build.stderr"
+  },
+  "test": {
+    "argv": [
+      "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/frg_attempt_contract-e0ab1f62091d5a35",
+      "--test-threads=1",
+      "--nocapture"
+    ],
+    "exit_code": 0,
+    "seconds": 0.004863766022026539,
+    "stdout": "test.stdout",
+    "stderr": "test.stderr",
+    "executable_sha256": "70cb0859b04822ef3c5bad1beda58a72ca92f4e421fa61a94e5becec6063c0ca"
+  },
+  "input_sha256_after": {
+    "crates/rodas5p-integrators/src/frg_attempt.rs": "5e1de8c5533e5ec7cfbbc48f4d21526586be87edf4abb2611098c9a3edaf6883",
+    "crates/rodas5p-integrators/src/sequential.rs": "3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf",
+    "crates/rodas5p-integrators/src/lib.rs": "e8492f3dd2edce1281c6284360033851f8b447ed2a300cd3ace275f96b0d294c",
+    "crates/rodas5p-integrators/tests/frg_attempt_contract.rs": "494e7d9bdb59c3675df314c59bd176c2b03a4881d4d8a34b5f36327c4b6ac5bb",
+    "research/vigilode_v03/N02/EXACT_RESULTS.json": "2713f6adbfa538cc46c4ec5c3ce85e6eb10ceb748f3dcf0e8844e2e691270c44",
+    "Cargo.lock": "9aae832df381d97b2f6775f97037c346ab1acc6dd0245e34eb43a6fdab4985df"
+  },
+  "inputs_unchanged": true,
+  "finished_at_utc": "2026-11-30T07:47:25.642912+00:00",
+  "status": "PASS"
+}
