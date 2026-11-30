@@ -8,13 +8,13 @@
   "canonical_branch": "research/v0.3-frg-plan-20261130",
   "execution_base_commit": "6e4d94d1d5d004fb4707bcf715997e7305cf3a3b",
   "node_execution": "RECORDED",
-  "next_node": "V03-N10",
+  "next_node": "V03-N11",
   "ready_nodes": [
-    "V03-N10",
+    "V03-N11",
     "V03-N12"
   ],
   "readiness_semantics": "Dependency and artifact availability only; consumer scientific admission is separate. Node completion claims are read from actual closeout evidence.",
-  "promotion_requirement": "Satisfied for scoped N09 closure: exact handoff fixture, actual native stored-quartic whole-cell analytic/Bernstein oracle, existing observer regression, fixed-source tests and remote readback. Conformal metric/fixed chart only. N08 remains primary; N09 wider in same trajectory pilot. Downstream admission remains scope-specific.",
+  "promotion_requirement": "Satisfied for scoped N10 closure: exact coordinate/event fixtures, represented runtime and independent oracle, primary red-green and existing regressions, remote readback. Sealed scalar prototype only; no production coordinate/event activation. N11 consumes scope decisions and separately checks N03/N04 actual target/guard admission.",
   "nodes": [
     {
       "id": "V03-N01",
@@ -295,14 +295,37 @@
     },
     {
       "id": "V03-N10",
-      "execution_state": "ready",
-      "outcome": null,
-      "record": null,
-      "outputs": {}
+      "execution_state": "completed",
+      "outcome": "qualified_limited",
+      "record": "research/vigilode_v03/N10/NODE_CLOSEOUT.json",
+      "outputs": {
+        "coordinate_defect": {
+          "owner": "V03-N10",
+          "availability": "available",
+          "path": "research/vigilode_v03/N10/COORDINATE_DEFECT.json",
+          "evidence_status": "implementation-verified only for sealed scalar prototype; scope in closeout",
+          "sha256": "eb1df1070d96c059fdb81bed36f93973d18daf39530c8824e4c16b5cfe45da26"
+        },
+        "event_derivative": {
+          "owner": "V03-N10",
+          "availability": "available",
+          "path": "research/vigilode_v03/N10/EVENT_DERIVATIVE.json",
+          "evidence_status": "implementation-verified only for sealed scalar prototype; scope in closeout",
+          "sha256": "81619ad7c9658fdf8d8ce687baeb555cd0d2319b86c3fff53fe2822289102b0f"
+        },
+        "prototype_scope": {
+          "owner": "V03-N10",
+          "availability": "available",
+          "path": "research/vigilode_v03/N10/PROTOTYPE_SCOPE.json",
+          "evidence_status": "implementation-verified only for sealed scalar prototype; scope in closeout",
+          "sha256": "a2f60ca8246db6cee15f2e729e5889c9a05ed222410ef77ea1c4886aa6c76b27"
+        }
+      },
+      "closeout_status": "closed_scoped"
     },
     {
       "id": "V03-N11",
-      "execution_state": "planned",
+      "execution_state": "ready",
       "outcome": null,
       "record": null,
       "outputs": {}
@@ -329,6 +352,6 @@
       "outputs": {}
     }
   ],
-  "updated_at_utc": "2026-11-30T12:16:17.764905+00:00",
-  "last_completed_payload_commit": "a3a20abd6e0105a8b8252853d975b573cd5f2cc0"
+  "updated_at_utc": "2026-11-30T12:40:35.967889+00:00",
+  "last_completed_payload_commit": "9e00c528403743b493d41ab05c816c16e85ced30"
 }

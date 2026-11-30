@@ -4,7 +4,7 @@
 
 **Canonical branch:** `research/v0.3-frg-plan-20261130`.
 
-**현재 실행:** V03-N09 `completed / qualified_limited`. 다음 실행은 **V03-N10**이다. [N09 연구 결과](research/vigilode_v03/N09/REPORT_KO.md), [실행 상태](research/vigilode_v03/EXECUTION_STATE.json), [게시 근거](research/vigilode_v03/N09/PUBLICATION_RECEIPT.json)를 따른다. N10·N12가 의존성상 ready이며 이번에는 N09만 실행했다. N09는 actual stored scalar quartic와 sealed 2x2 analytic model의 whole-slab continuous residual·moving conformal metric·first-exit·dual goal을 검증했다. 동일 native trajectory에서 N08보다 enclosure가 크게 넓으므로 N08 주경로 유지. 일반 SPD·nonidentity·adaptive·DAE 및 production speedup 미검증. N10은 nonlinear q 및 physical event의 제한적 opt-in adapter를 검증한다.
+**현재 실행:** V03-N10 `completed / qualified_limited`. 다음 실행은 **V03-N11**이다. [N10 연구 결과](research/vigilode_v03/N10/REPORT_KO.md), [실행 상태](research/vigilode_v03/EXECUTION_STATE.json), [게시 근거](research/vigilode_v03/N10/PUBLICATION_RECEIPT.json)를 따른다. N11·N12가 의존성상 ready이며 이번에는 N10만 실행했다. N10은 positive scalar nonlinear chart의 exact-flow/numerical defect와 curvature, isolated single crossing의 saltation/dual 및 명시적 affine remainder를 검증했다. 일반 production nonlinear coordinate/event/reset, DAE 및 adaptive covariance 미지원. N11은 실제 stage/guard 기반 inner forcing 및 warm attempt kernel/계산경제를 검증한다.
 
 **시작 문서:** [차기 버전 계획 안내](docs/ssot/vigilode-v0.3-frg-20261130/README.md).
 
