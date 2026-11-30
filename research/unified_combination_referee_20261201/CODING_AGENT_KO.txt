@@ -10,7 +10,7 @@
   1. CLAUDE.md, AGENTS.md (저장소 규칙. 이 프롬프트와 충돌하면 저장소 규칙이 우선)
   2. research/unified_combination_referee_20261201/NEXT_PLAN.json  (노드, 의존성, 수용/중단 기준)
   3. 같은 폴더의 REPORT_KO.md (심사 결과; 8절은 closeout 이후의 정정), THEORY.md (정리 T1, 비용 부등식,
-     6.7절, Addendum A), CODING.md
+     6.7절, Addendum A와 B), CODING.md
   4. 같은 폴더의 PREREGISTRATION.md (사전등록 양식의 실제 예 3건)
   5. CAPABILITY_MATRIX.json, NEGATIVE_RECYCLE.json (무엇이 이미 시도되었고 무엇이 닫혔는지)
 - root의 SSOT.md / SSOT.json은 닫힌 v0.3 계획을 가리킨다. 건드리지 않는다. 이 계획을 SSOT로 올릴지는
@@ -48,12 +48,14 @@
 
 ## 3. 실행 순서와 노드
 순서: UC-P1 → UC-P2 → UC-W1 → UC-W2 → UC-S1 → UC-P3 → UC-B1 → UC-N5 → UC-N6 → UC-K1 → UC-X1 → UC-G1
-→ UC-G2 → UC-H1 → UC-N4(UC-P2가 중단 기준에 걸린 경우에만). 각 노드의 files / steps / acceptance / kill은 NEXT_PLAN.json이 원천이다.
+→ UC-G2 → UC-H1 → UC-N4(UC-P2가 중단 기준에 걸린 경우에만).
+각 노드의 files / steps / acceptance / kill은 NEXT_PLAN.json이 원천이다.
 앞의 세 노드만 요약한다.
 
 ### UC-P1  희소 직접 경로를 facade와 레지스트리에 연결 — 2D의 경로 (코드, 사전등록 불필요)
-- 근거: results/UC_C5_SUMMARY.json — 2D에서는 모든 크기에서 희소 직접이 가장 빠르다(banded의 2.4–36배,
-  matrix-free의 1.9–87배). 3D에서는 matrix-free P2가 1.5–5.5배 더 빠르므로 3D의 기본 후보는 P2다.
+- 근거: results/UC_C5_SUMMARY.json — 2D에서는 모든 크기에서 희소 직접이 가장 빠르다(2304 미지수부터
+  banded의 2.4–36배, 더 나은 matrix-free 정책의 1.9–87배). 3D에서는 matrix-free P2가 1.5–5.5배 더
+  빠르므로 3D의 기본 후보는 P2다.
 - 이미 있는 것: rodas5p_integrators::stage_clients::SparseLuStageClient
   (crates/rodas5p-integrators/src/stage_clients/sparse_lu.rs, 계약 test 5개),
   예제 crates/vigilode/examples/uc_grid_routes.rs, test 문제 tests/uc_grid_problems/mod.rs.
@@ -104,8 +106,7 @@
   이하. 3D 수치는 보고하되 PASS 조건은 아니다.
 - 중단: 2D 두 크기 모두 희소 RODAS5P 대비 wall 비 1.0 이상이거나 격자 문제에서 스텝 비 1.5 초과.
 - 주의: 이 방법은 stiff 비선형 반응(Robertson, HIRES)과 dense 완화 문제에서 스텝이 3.4–54배로 늘어난다
-  (모사, 오차 1e-6 보간 기준). 그런 문제에서
-  선택되지 않도록 거절/fallback을 먼저 만든 뒤 gate를 돌린다.
+  (모사, 오차 1e-6 보간 기준). 그런 문제에서 선택되지 않도록 거절/fallback을 먼저 만든 뒤 gate를 돌린다.
 
 ## 4. 노드마다 반드시 실행할 검증
   RUSTUP_TOOLCHAIN=<pinned 또는 stable> cargo test --locked -p <crate> --profile measurement --test <새 test>
