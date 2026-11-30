@@ -33,7 +33,7 @@ use crate::{
     MfStageSolvePolicy, Options, Problem, Rodas5p, Solution, SolveError, StagePolicy, Status,
     Unsupported, VigilODE, WorkRecord,
     selection_evidence::{CostComparison, CostEvidence, compare_qualified_costs},
-    spatial::SeparableStages,
+    spatial::{SeparablePreconditioner, SeparableStages},
 };
 
 /// Version of the catalog: the entries that node V03 added to the registry, and since
@@ -577,6 +577,11 @@ pub struct MethodParams {
     /// adapter then is `VigilODE::solve_separable(problem, span, y0, options, stages)`.
     /// The same rules as for `stages`, and the two cannot be combined.
     pub separable: Option<SeparableStages>,
+    /// Right preconditioner of the matrix-free stage solves of the RODAS5P adapter. With it
+    /// the adapter is `VigilODE::solve_matrix_free_preconditioned` under the policy of
+    /// `stages`, which must be a column-tested [`StagePolicy::MatrixFree`]; the same rules
+    /// as for `stages`, and it cannot be combined with `separable`.
+    pub preconditioner: Option<SeparablePreconditioner>,
     /// Relaxation of the Richardson iteration of the lagged-LU RODAS5P adapter
     /// ([`METHOD_ID_RODAS5P_LAGGED`]). Anything but [`LaggedRelaxation::Unit`] runs
     /// `rodas5p_integrators::integrate_rodas5p_lagged_relaxed_observed`.
@@ -586,13 +591,16 @@ pub struct MethodParams {
 impl MethodParams {
     /// The RODAS5P adapter is asked for something other than `Rodas5p::solve`.
     fn rodas5p_stage_request(&self) -> bool {
-        self.separable.is_some() || self.stages != StagePolicy::Shipped
+        self.separable.is_some()
+            || self.preconditioner.is_some()
+            || self.stages != StagePolicy::Shipped
     }
 
     /// The stage linear algebra asked for is not the protected drivers': the route is
     /// outside the method's production qualification.
     fn candidate_stage_solver(&self) -> bool {
         self.separable.is_some()
+            || self.preconditioner.is_some()
             || match self.stages {
                 StagePolicy::Shipped => false,
                 StagePolicy::MatrixFree(policy) => policy != MfStageSolvePolicy::Shipped,
@@ -618,11 +626,24 @@ fn rodas5p_stage_refusal(
 ) -> Option<Unsupported> {
     if let Some(stages) = &params.separable {
         let outside = params.stages != StagePolicy::Shipped
+            || params.preconditioner.is_some()
             || facts.mass
             || facts.dense_output
             || facts.declared_band
             || stages.dimension() != facts.dimension;
         return outside.then_some(Unsupported::SeparableStagesRequireMatrixFreeRoute);
+    }
+    if let Some(preconditioner) = &params.preconditioner {
+        // the condition of `VigilODE::solve_matrix_free_preconditioned`
+        let column_tested =
+            matches!(params.stages, StagePolicy::MatrixFree(policy) if policy.is_adaptive());
+        let outside = !column_tested
+            || queried != FacadeRoute::MatrixFree
+            || facts.declared_band
+            || facts.dense_output
+            || facts.vector_atol
+            || preconditioner.dimension() != facts.dimension;
+        return outside.then_some(Unsupported::StagePreconditionerRequiresMatrixFreeRoute);
     }
     match params.stages {
         StagePolicy::Shipped => None,
@@ -803,9 +824,9 @@ fn executed_facade_route(driver_work: &DriverWork) -> FacadeRoute {
         // A banded stage client runs the banded fast route's driver family.
         DriverWork::Banded { .. } | DriverWork::BandedClient { .. } => FacadeRoute::BandedFast,
         // The separable stage client reads the problem through its JVP.
-        DriverWork::MatrixFree { .. } | DriverWork::SeparableClient { .. } => {
-            FacadeRoute::MatrixFree
-        }
+        DriverWork::MatrixFree { .. }
+        | DriverWork::PreconditionedMatrixFree { .. }
+        | DriverWork::SeparableClient { .. } => FacadeRoute::MatrixFree,
         DriverWork::SparseClient { .. } => FacadeRoute::SparseDirect,
         DriverWork::FastDense { banded: false, .. } => FacadeRoute::FastDense,
         DriverWork::FastDense { banded: true, .. } => FacadeRoute::FastBandedDense,
@@ -1850,6 +1871,24 @@ fn execute(
         AdapterKind::Dopri5 => MethodResult::Explicit(Dopri5::solve(problem, span, y0, options)?),
         AdapterKind::Rodas5p => MethodResult::Rodas5p(match &params.separable {
             Some(stages) => VigilODE::solve_separable(problem, span, y0, options, stages)?,
+            None if params.preconditioner.is_some() => {
+                let (Some(preconditioner), StagePolicy::MatrixFree(policy)) =
+                    (&params.preconditioner, params.stages)
+                else {
+                    return Err(SolveError::Unsupported(
+                        Unsupported::StagePreconditionerRequiresMatrixFreeRoute,
+                    )
+                    .into());
+                };
+                VigilODE::solve_matrix_free_preconditioned(
+                    problem,
+                    span,
+                    y0,
+                    options,
+                    policy,
+                    preconditioner,
+                )?
+            }
             None if params.stages == StagePolicy::Shipped => {
                 Rodas5p::solve(problem, span, y0, options)?
             }

@@ -215,3 +215,87 @@ of the LU in two dimensions (node UC-C6, 0.30 to 0.74 of the library's selection
 policy P2 in three (0.18 to 0.65 of the sparse route). No lagged sparse driver was run; the decision
 rule of UC-N3-local concerned the full matrix only and its outcome (refuted at n = 600) is unchanged.
 See `THEORY.md`, Addendum A.
+
+---
+
+# Preregistration addendum: node UC-P2, right-preconditioned matrix-free stage solves
+
+Date: 2026-12-01 (Asia/Seoul). Committed together with the code of the slot and of the operators and
+before any native run of a preconditioned stage solve, unit tests included: at this commit the code has
+been compiled and nothing that uses the new entry points has been executed. The owner approved running
+the node after this commit (2026-12-01: "사전등록 커밋 이후 다음 노드 연속 실행 승인").
+
+## Question
+
+Does a right preconditioner that is the exact separable solver of the declared constant-coefficient part
+remove the grid dependence of the matrix-free route, so that (a) it rejects no step the sparse route does
+not reject, (b) its Jacobian products fall by the planned factor in 2D, and (c) it is faster than the
+policy P2 without a preconditioner in 3D?
+
+## A correction of the plan's premise, made before the run
+
+The plan names `SeparableStages::as_preconditioner`. The separable solver of the facade is the one of a
+*periodic* box (or of a sphere). The UC-C5 problem has homogeneous *Dirichlet* walls, so the periodic
+solver is not an exact solver of its constant-coefficient part. Two arms are therefore implemented:
+
+- **primary**: `SeparablePreconditioner::dirichlet_box`, sine transforms on every axis but the last and
+  one Thomas solve per mode on the last axis: the exact solver the plan's reason asks for;
+- **secondary, descriptive**: `SeparableStages::as_preconditioner` of the periodic box, as the plan's
+  step names it. It decides nothing.
+
+The gate below is the plan's gate and is applied to the primary arm only.
+
+## What is fixed
+
+- Problem: UC-C5 (`tests/uc_grid_problems`, `D = 0.3`, `rho = 4`, span `[0, 0.5]`, `h0 = 1e-6`,
+  `atol = 1e-3 rtol`). Sizes 2D `m = 48, 96, 160`; 3D `m = 16, 24`. Tolerances `1e-4` and `1e-6`. The plan
+  names no tolerance, so every criterion must hold at **both**.
+- Declared coefficient: `D` times the arithmetic mean of `a` over the cells. Declared rate:
+  `rho (1 - 2 mean(y0))`. Neither is tuned or updated during a run.
+- Stage solves: the router's linear configuration (GMRES, rtol `1e-10`, atol `1e-14`, restart 40, budget
+  200, zero start) and the policy P2 (`ColumnTestedDoubling`), for both preconditioned arms and for the
+  arm without a preconditioner. Stage acceptance is the true residual with the problem's own JVP.
+- Arms: sparse client on the supernodal path; shipped matrix-free; P2; P2 with the Dirichlet
+  preconditioner; P2 with the periodic preconditioner.
+- Executable: `cargo run --locked -p vigilode --profile measurement --example uc_mf_preconditioner --
+  <dim> <m> <runs>`, pinned toolchain 1.94.1, one process pinned to one core with `taskset`. `runs` is 1
+  in 2D and 5 in 3D (arms interleaved, median). Counts are deterministic and the example asserts it.
+- Host: 24 threads, without timing authority; wall time is diagnostic. A 3D timing run counts only when
+  the one-minute load average before it is below 2; otherwise it is repeated.
+
+## Gate (primary arm)
+
+Acceptance, each at both tolerances:
+
+- **A1**, all five sizes: rejected steps at most the sparse arm's, and no linear-solve failure.
+- **A2**, 2D `m = 96`: JVP calls per accepted step at most 1/5 of the shipped matrix-free arm's.
+- **A3**, 3D `m = 24`: median wall time at most 0.7 of the P2 arm's without a preconditioner.
+
+Kill, at either tolerance:
+
+- **K1**: Arnoldi columns per completed stage solve at 2D `m = 96` above 1.5 times those at `m = 48`.
+- **K2**: JVP calls per accepted step of the shipped arm at 2D `m = 96` below 3 times the primary arm's.
+
+Reported, not gated: end-point error in tolerance units, accepted steps, wall time of every arm, and the
+ratio to the sparse arm.
+
+## Decision rule
+
+- A1, A2, A3 hold and neither K1 nor K2 fires: **PASS**. The route stays opt-in (`MethodChoice::Explicit`)
+  and `ImplementedUnqualified`.
+- K1 or K2 fires: **FAIL**, the preconditioner line is closed as negative, and UC-N4 becomes open
+  (conditional node of the plan).
+- No kill, but A1, A2 or A3 fails: **FAIL** with the numbers; the line is not closed; the owner is asked.
+- No constant of this section changes after a run. A defect in the code found by the contract tests may
+  be fixed before the gate runs; it is listed in the node's NOTES.
+
+## What was already seen (not blind)
+
+- `results/UC_C5_SUMMARY.json`: the counts and times of the sparse, banded, shipped and P2 arms on this
+  problem at these sizes (other host for the times). The shipped and the P2 arms reject steps in 2D from
+  9216 unknowns.
+- A NumPy emulation of one stage system at `t = 0` (`nodes/UC-P2/scripts/emulation_2d.py`,
+  `nodes/UC-P2/EMULATION_2D.txt`; GMRES to `1e-10`): iterations with the Dirichlet preconditioner 5 to 8
+  (`m = 24`), 7 to 9 (48), 8 to 9 (96) for `h` from 1e-3 to 0.05; periodic 7 to 17, 9 to 24, 13 to 31; none
+  9 to 45, 15 to 87, 28 to 168. It chose the primary arm. It says nothing about 3D or about time.
+- UC-P1 ran the sparse arms of this problem on this host.

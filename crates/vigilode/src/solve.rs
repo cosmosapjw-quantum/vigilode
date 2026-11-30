@@ -9,9 +9,10 @@ use rodas5p_core::{CoreError, CoreResult, DenseMatrix, LinearSolverConfig, WorkC
 use rodas5p_integrators::{
     AdaptiveDenseSegmentRun, AdaptiveFailureKind, AdaptiveStepConfig, BandedJacobian, BandedKernel,
     DenseErrorControl, DriverPartial, DriverStopReason, FastInteriorControl, IntegrationMethod,
-    InteriorSampling, JacobianIntoFn, ObservedIntegrationResult, OdeProblem, OutputSamplingPlan,
-    OutputSchedule, RODAS5P_SEQUENTIAL_DENSE_DRIVER_ID, RoutedDriver, RoutedRun, RoutingError,
-    RoutingOptions, StructureDeclaration, integrate_adaptive_dense_observed_with_partial,
+    InteriorSampling, JacobianIntoFn, MfPreconditionedOptions, ObservedIntegrationResult,
+    OdeProblem, OutputSamplingPlan, OutputSchedule, RODAS5P_SEQUENTIAL_DENSE_DRIVER_ID,
+    RoutedDriver, RoutedRun, RoutingError, RoutingOptions, StructureDeclaration,
+    integrate_adaptive_dense_observed_with_partial,
     integrate_adaptive_dense_observed_with_segments, integrate_rodas5p_fast_banded_dense_observed,
     integrate_rodas5p_fast_banded_dense_observed_with_atol,
     integrate_rodas5p_fast_banded_dense_observed_with_atol_and_kernel,
@@ -21,6 +22,7 @@ use rodas5p_integrators::{
     integrate_rodas5p_fast_banded_observed_with_kernel,
     integrate_rodas5p_fast_client_observed_with_atol, integrate_rodas5p_fast_dense_observed,
     integrate_rodas5p_fast_dense_observed_with_atol, integrate_rodas5p_fast_observed_with_atol,
+    integrate_rodas5p_mf_fast_observed_preconditioned,
     integrate_rodas5p_routed_observed_with_options,
     stage_clients::{
         BANDED_TWO_WAY_CLIENT_ID, BandedTightStageLu, BandedTwoWayStageLu, SPARSE_LU_CLIENT_ID,
@@ -40,7 +42,10 @@ use crate::{
         FiniteDifferenceWork, JacobianRecord, KrylovStartRecord, RouteRecord, STATS_SCHEMA,
         Solution, Stats, Status, StopRecord,
     },
-    spatial::{SEPARABLE_STAGE_CLIENT_ID, SeparableMode, SeparableReport, SeparableStages},
+    spatial::{
+        SEPARABLE_STAGE_CLIENT_ID, SeparableMode, SeparablePreconditioner, SeparableReport,
+        SeparableStages,
+    },
 };
 
 type CoreRhs = Arc<dyn Fn(f64, &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync>;
@@ -75,6 +80,18 @@ const ENTRY_BANDED_CLIENT: &str = "integrate_rodas5p_fast_client_observed_with_a
 const ENTRY_SEPARABLE_CLIENT: &str = ENTRY_BANDED_CLIENT;
 /// The same client driver, with the sparse LU stage client (UC-P1).
 const ENTRY_SPARSE_CLIENT: &str = ENTRY_BANDED_CLIENT;
+/// Opt-in stage linear algebra that is neither a policy of the routed drivers nor the
+/// separable client.
+#[derive(Clone, Copy)]
+enum OptInStages<'a> {
+    /// The sparse direct stage client (UC-P1).
+    SparseDirect(SparseLuPath),
+    /// A right preconditioner of the matrix-free stage solves (UC-P2).
+    Preconditioned(&'a SeparablePreconditioner),
+}
+
+/// The matrix-free driver with a right preconditioner of its stage solves (UC-P2).
+const ENTRY_MF_PRECONDITIONED: &str = "integrate_rodas5p_mf_fast_observed_preconditioned";
 /// Identifier of the same-bits banded stage client (loop L1 node V21).
 const BANDED_TIGHT_CLIENT_ID: &str = "rodas5p-fast-client-banded-tight-v21";
 /// Dense output under a mass matrix or `InteriorError::Enforce`.
@@ -437,6 +454,36 @@ impl Rodas5p {
         )
     }
 
+    /// The matrix-free driver with a right preconditioner of its stage solves (UC-P2). The
+    /// caller has checked the route.
+    pub(crate) fn solve_mf_preconditioned(
+        problem: &Problem,
+        t_span: (f64, f64),
+        y0: &[f64],
+        opts: &Options,
+        policy: crate::MfStageSolvePolicy,
+        preconditioner: &SeparablePreconditioner,
+    ) -> Result<Solution, SolveError> {
+        Self::solve_with_clients_and_events(
+            problem,
+            t_span,
+            y0,
+            opts,
+            &[],
+            None,
+            policy,
+            BandedStagePolicy::Shipped,
+            None,
+            Some(OptInStages::Preconditioned(preconditioner)),
+            None,
+            #[cfg(feature = "polynomial-events")]
+            None,
+            #[cfg(feature = "polynomial-events")]
+            None,
+            None,
+        )
+    }
+
     #[cfg(feature = "polynomial-events")]
     pub(crate) fn solve_dense_controlled(
         problem: &Problem,
@@ -508,7 +555,7 @@ impl Rodas5p {
             crate::MfStageSolvePolicy::Shipped,
             BandedStagePolicy::Shipped,
             None,
-            Some(path),
+            Some(OptInStages::SparseDirect(path)),
             None,
             #[cfg(feature = "polynomial-events")]
             None,
@@ -529,7 +576,7 @@ impl Rodas5p {
         stage_policy: crate::MfStageSolvePolicy,
         banded_policy: BandedStagePolicy,
         separable: Option<&SeparableStages>,
-        sparse: Option<SparseLuPath>,
+        opt_in: Option<OptInStages<'_>>,
         event_policy: Option<crate::EventTransactionPolicy>,
         #[cfg(feature = "polynomial-events")] mut poly: Option<
             &mut crate::polynomial_events::PolyTransaction<'_>,
@@ -538,6 +585,11 @@ impl Rodas5p {
         mut native_dense_client: Option<Box<dyn rodas5p_integrators::StageLinearSystem>>,
     ) -> Result<Solution, SolveError> {
         let atol = validate(problem, t_span, y0, opts)?;
+        let (sparse, preconditioner) = match opt_in {
+            Some(OptInStages::SparseDirect(path)) => (Some(path), None),
+            Some(OptInStages::Preconditioned(preconditioner)) => (None, Some(preconditioner)),
+            None => (None, None),
+        };
         // The sparse stage client replaces the stage linear algebra on a declared pattern
         // only. No callback has run yet.
         if sparse.is_some()
@@ -820,6 +872,47 @@ impl Rodas5p {
                         stored_entries,
                     },
                     partial,
+                    segments: None,
+                }
+            }
+            _ if preconditioner.is_some() => {
+                let preconditioner = preconditioner.expect("the guard of this arm");
+                let run = integrate_rodas5p_mf_fast_observed_preconditioned(
+                    &ode,
+                    t_span,
+                    y0,
+                    &adaptive,
+                    &schedule,
+                    MfPreconditionedOptions {
+                        linear: RoutingOptions::default().matrix_free,
+                        policy: stage_policy,
+                        preconditioner: preconditioner.operator(),
+                    },
+                )
+                .map_err(|e| driver_error(e, &guard))?;
+                let fast = run.result;
+                Run {
+                    route: RouteRecord {
+                        entry_point: ENTRY_MF_PRECONDITIONED,
+                        driver_id: fast.driver,
+                        routing: None,
+                    },
+                    observed: fast.observed,
+                    attempts: fast.attempts,
+                    accepted_steps: fast.accepted_steps,
+                    rejected_steps: fast.rejected_steps,
+                    matrix_free: true,
+                    driver_work: DriverWork::PreconditionedMatrixFree {
+                        state_reuses: fast.state_reuses,
+                        preconditioner: run.preconditioner,
+                        policy: stage_policy,
+                        preparations: run.work.preparations,
+                        applications: run.work.applications,
+                        stage_solves: run.stage_solves.completed_solves,
+                        columns: run.stage_solves.columns,
+                        longest_cycle: run.stage_solves.longest_cycle,
+                    },
+                    partial: fast.partial,
                     segments: None,
                 }
             }

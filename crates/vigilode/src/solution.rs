@@ -350,6 +350,27 @@ pub enum DriverWork {
         /// Stored entries of the stage matrix: the pattern and the diagonal.
         stored_entries: usize,
     },
+    /// The matrix-free U-form driver with a right preconditioner of its stage solves
+    /// ([`crate::VigilODE::solve_matrix_free_preconditioned`]).
+    PreconditionedMatrixFree {
+        /// Attempts that reused `f(t, y)`, `f_t` and the JVP operator of a
+        /// rejected attempt from the same state.
+        state_reuses: usize,
+        /// Identifier of the preconditioner ([`crate::spatial::SeparablePreconditioner::id`]).
+        preconditioner: &'static str,
+        /// The stage-solve policy that ran.
+        policy: crate::MfStageSolvePolicy,
+        /// Preparations of the preconditioner (one per attempt).
+        preparations: u64,
+        /// Applications of the preconditioner.
+        applications: u64,
+        /// Stage solves that returned a stage.
+        stage_solves: u64,
+        /// Arnoldi columns of those solves.
+        columns: u64,
+        /// Columns of the longest restart cycle.
+        longest_cycle: u64,
+    },
     /// The matrix-free U-form driver (`Rodas5pMfFastResult`).
     MatrixFree {
         /// Attempts that reused `f(t, y)`, `f_t` and the JVP operator of a

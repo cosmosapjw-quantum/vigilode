@@ -178,8 +178,11 @@ pub use rodas5p_fast_dense::{
 
 // Loop L1 node V24 (owner decision OD-L1-11): policy of the matrix-free stage solve.
 pub use rodas5p_matrix_free_fast::{
-    MfStageSolvePolicy, MfStageSolveRecord, MfStageSolveStatistics,
-    RODAS5P_MF_FAST_ADAPTIVE_DRIVER_ID, integrate_rodas5p_mf_fast_observed_with_stage_solve_policy,
+    MfPreconditionedOptions, MfStageSolvePolicy, MfStageSolveRecord, MfStageSolveStatistics,
+    RODAS5P_MF_FAST_ADAPTIVE_DRIVER_ID, RODAS5P_MF_FAST_PRECONDITIONED_DRIVER_ID,
+    Rodas5pMfPreconditionedResult, StagePreconditioner, StagePreconditionerWork,
+    integrate_rodas5p_mf_fast_observed_preconditioned,
+    integrate_rodas5p_mf_fast_observed_with_stage_solve_policy,
 };
 
 #[cfg(feature = "audit2-bateman-authority")]

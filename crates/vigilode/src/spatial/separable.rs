@@ -363,6 +363,15 @@ impl SeparableStages {
             .crossings(z, self.linear_rate)
     }
 
+    /// The kernel of the declared operator, for the preconditioner of
+    /// [`Self::as_preconditioner`].
+    pub(super) fn declared_kernel(&self) -> DeclaredKernel {
+        DeclaredKernel {
+            kernel: Kernel::new(&self.grid, self.box_transform, self.periodic_upwind_rate),
+            linear_rate: self.linear_rate,
+        }
+    }
+
     /// The stage client for the protected client driver; `report` collects its work and
     /// records the box transform of the kernel the client runs.
     pub(crate) fn client(&self, report: Arc<Mutex<SeparableReport>>) -> Box<dyn StageLinearSystem> {
@@ -498,6 +507,23 @@ impl Kernel {
             Self::Sphere(k) => k.solve(b),
             Self::Box(k) => k.solve(b),
         }
+    }
+}
+
+/// `(z I - L - c I)^-1` of a declared operator, for a preconditioner (node UC-P2). The
+/// inertia certificate of the preparation applies.
+pub(super) struct DeclaredKernel {
+    kernel: Kernel,
+    linear_rate: f64,
+}
+
+impl DeclaredKernel {
+    pub(super) fn prepare(&mut self, z: f64) -> CoreResult<()> {
+        self.kernel.prepare(z, self.linear_rate)
+    }
+
+    pub(super) fn solve(&mut self, b: &mut [f64]) {
+        self.kernel.solve(b);
     }
 }
 

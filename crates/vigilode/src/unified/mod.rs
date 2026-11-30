@@ -145,6 +145,45 @@ impl VigilODE {
         crate::Rodas5p::solve_with_stage_policy(problem, span, y0, options, &[], None, policy)
     }
 
+    /// [`VigilODE::solve_matrix_free`] under a column-tested `policy` with a right
+    /// preconditioner of the GMRES stage solves (plan VIGILODE-UC-20261201, node UC-P2).
+    ///
+    /// The preconditioner declares a constant-coefficient operator near the problem's
+    /// Jacobian ([`crate::spatial::SeparablePreconditioner`]). It changes the iterations and
+    /// nothing else: every stage meets the same tolerance on the true residual of the
+    /// problem's own JVP. A shift at or below an eigenvalue of the declared operator rejects
+    /// the attempt as a linear-solve failure.
+    ///
+    /// The scope is that of `solve_matrix_free`; the shipped policy, another dimension and
+    /// every request outside the scope are refused before any callback with
+    /// [`crate::Unsupported::StagePreconditionerRequiresMatrixFreeRoute`], or with the
+    /// capability query's own reason where the query refuses it. `stats.driver_work` is
+    /// [`crate::DriverWork::PreconditionedMatrixFree`] and `stats.tier_executed` is the
+    /// performance tier. Nothing selects this by default.
+    pub fn solve_matrix_free_preconditioned(
+        problem: &Problem,
+        span: (f64, f64),
+        y0: &[f64],
+        options: &crate::Options,
+        policy: MfStageSolvePolicy,
+        preconditioner: &crate::spatial::SeparablePreconditioner,
+    ) -> Result<crate::Solution, SolveError> {
+        let caps =
+            crate::Rodas5p::capabilities(problem, options).map_err(SolveError::Unsupported)?;
+        if caps.route != crate::FacadeRoute::MatrixFree
+            || problem.band.is_some()
+            || options.dense_output
+            || matches!(&options.atol, crate::Atol::Vector(_))
+            || !policy.is_adaptive()
+            || preconditioner.dimension() != problem.dimension
+        {
+            return Err(SolveError::Unsupported(
+                crate::Unsupported::StagePreconditionerRequiresMatrixFreeRoute,
+            ));
+        }
+        crate::Rodas5p::solve_mf_preconditioned(problem, span, y0, options, policy, preconditioner)
+    }
+
     /// One entry for every explicitly selected stage linear algebra of the RODAS5P fast
     /// drivers ([`StagePolicy`]): `Shipped` is [`crate::Rodas5p::solve`], `MatrixFree` is
     /// [`VigilODE::solve_matrix_free`], `Banded` is [`VigilODE::solve_banded`] and

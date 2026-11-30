@@ -26,6 +26,10 @@ pub struct GridOperator {
     /// Sum of the face coefficients of a cell, walls included.
     total: Vec<f64>,
     pub rho: f64,
+    /// The diffusion factor `D`.
+    pub diffusion: f64,
+    /// Arithmetic mean of the coefficient `a` over the cells.
+    pub mean_coefficient: f64,
 }
 
 fn coefficient(x: f64, y: f64, z: f64) -> f64 {
@@ -48,6 +52,7 @@ impl GridOperator {
         };
         let index = |i: usize, j: usize, k: usize| i + m * (j + m * k);
         let n = m * m * mz;
+        let mut coefficient_sum = 0.0;
         let (mut neighbours, mut faces, mut total) = (
             Vec::with_capacity(n),
             Vec::with_capacity(n),
@@ -57,6 +62,7 @@ impl GridOperator {
             for j in 0..m {
                 for i in 0..m {
                     let here = at(i, j, k);
+                    coefficient_sum += here;
                     let scale = diffusion / (h * h);
                     let mut nb = [usize::MAX; 6];
                     let mut fc = [0.0; 6];
@@ -97,6 +103,8 @@ impl GridOperator {
             faces,
             total,
             rho,
+            diffusion,
+            mean_coefficient: coefficient_sum / n as f64,
         })
     }
 

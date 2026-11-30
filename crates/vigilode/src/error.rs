@@ -56,6 +56,12 @@ pub enum Unsupported {
          identity mass, endpoint output, the shipped stage policies, and a JVP in Verified mode"
     )]
     SeparableStagesRequireMatrixFreeRoute,
+    /// A stage preconditioner needs the matrix-free route with a column-tested policy.
+    #[error(
+        "a stage preconditioner requires a problem of its dimension on the matrix-free route \
+         (unbanded JVPs, identity mass, scalar atol, endpoint output) and a column-tested policy"
+    )]
+    StagePreconditionerRequiresMatrixFreeRoute,
     /// The sparse direct stage client needs a declared sparsity pattern throughout.
     #[error(
         "sparse direct stage policy requires a sparse-JVP Jacobian with its declared pattern, \

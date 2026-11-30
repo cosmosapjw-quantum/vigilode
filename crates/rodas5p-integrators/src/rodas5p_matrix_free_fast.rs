@@ -83,6 +83,10 @@ pub const RODAS5P_MF_FAST_DRIVER_ID: &str = "rodas5p-mf-fast-transformed-v1";
 /// [`MfStageSolvePolicy::driver_id`]. The shipped policy keeps
 /// [`RODAS5P_MF_FAST_DRIVER_ID`].
 pub const RODAS5P_MF_FAST_ADAPTIVE_DRIVER_ID: &str = "rodas5p-mf-fast-transformed-v2";
+/// Identifier of the U-form driver with a caller-supplied right
+/// preconditioner of the stage solves (node UC-P2).
+pub const RODAS5P_MF_FAST_PRECONDITIONED_DRIVER_ID: &str =
+    "rodas5p-mf-fast-right-preconditioned-v1";
 
 /// The policy of the restart cycle of the GMRES-into stage solves (loop L1
 /// node V24, owner decision OD-L1-11). The stage threshold, the Krylov
@@ -1070,6 +1074,100 @@ impl LinearOperator for DiagonalScaledOperator<'_> {
     }
 }
 
+/// A caller-supplied approximate inverse of the stage matrix, used as a right
+/// preconditioner of the GMRES stage solves
+/// ([`Rodas5pMfFastWorkspace::set_stage_preconditioner`]; plan
+/// VIGILODE-UC-20261201, node UC-P2).
+///
+/// With `z = 1 / (h gamma)` the stage matrix is `z I - J`. An implementation
+/// stands for `z I - J_0` with a declared `J_0` near `J`. A poor `J_0` costs
+/// iterations, never accuracy: every stage is accepted on the true residual
+/// of the problem's own JVP.
+pub trait StagePreconditioner: Send {
+    /// Number of unknowns.
+    fn dimension(&self) -> usize;
+    /// Stable identifier for run records.
+    fn id(&self) -> &'static str;
+    /// Prepare `(z I - J_0)^-1` for `shift = z`. The driver calls it once per
+    /// attempt, before the first stage. A `LinearSolve` error rejects the
+    /// attempt and shrinks the step.
+    fn prepare(&mut self, shift: f64) -> CoreResult<()>;
+    /// `x <- (z I - J_0)^-1 x` with the last prepared shift. The map must be
+    /// linear and the same for every call after one `prepare`.
+    fn apply(&mut self, x: &mut [f64]) -> CoreResult<()>;
+    /// A copy with its own buffers, for a clone of the workspace.
+    fn fork(&self) -> Box<dyn StagePreconditioner>;
+}
+
+/// Work of the stage preconditioner in one integration (node UC-P2).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct StagePreconditionerWork {
+    /// Calls of [`StagePreconditioner::prepare`] (one per attempt).
+    pub preparations: u64,
+    /// Calls of [`StagePreconditioner::apply`], also charged to
+    /// `WorkCounters::preconditioner_apps`.
+    pub applications: u64,
+}
+
+/// `v -> W (P^-1 v)` with `W = I - h gamma J` and `P = I - h gamma J_0`, so
+/// `P^-1 v = z (z I - J_0)^-1 v`. One application is one application of `W`
+/// (charged by `W` itself) and one of the preconditioner.
+struct RightPreconditionedOperator<'a> {
+    inner: &'a dyn LinearOperator,
+    shift: f64,
+    state: Mutex<RightPreconditionedState<'a>>,
+}
+
+struct RightPreconditionedState<'a> {
+    preconditioner: &'a mut dyn StagePreconditioner,
+    scratch: &'a mut Vec<f64>,
+    applications: u64,
+}
+
+impl RightPreconditionedState<'_> {
+    /// `x <- P^-1 x`.
+    fn apply_in_place(&mut self, shift: f64, x: &mut [f64]) -> CoreResult<()> {
+        self.applications += 1;
+        self.preconditioner.apply(x)?;
+        for value in x.iter_mut() {
+            *value *= shift;
+        }
+        Ok(())
+    }
+}
+
+impl LinearOperator for RightPreconditionedOperator<'_> {
+    fn dimension(&self) -> usize {
+        self.inner.dimension()
+    }
+
+    fn apply(&self, x: &[f64], y: &mut [f64]) -> CoreResult<()> {
+        let mut state = self.state.lock().map_err(|_| {
+            CoreError::InvalidInput("preconditioned operator state poisoned".into())
+        })?;
+        let mut scratch = std::mem::take(state.scratch);
+        scratch.clear();
+        scratch.extend_from_slice(x);
+        let outcome = state
+            .apply_in_place(self.shift, &mut scratch)
+            .and_then(|()| self.inner.apply(&scratch, y));
+        *state.scratch = scratch;
+        outcome
+    }
+
+    fn application_work(&self) -> OperatorApplicationWork {
+        self.inner.application_work()
+    }
+
+    fn exact_identity(&self) -> Option<rodas5p_core::ExactOperatorIdentity> {
+        None
+    }
+
+    fn token(&self) -> u64 {
+        self.inner.token() ^ 0x9c0d_1710_0000_0000
+    }
+}
+
 /// Explicit driver option for Krylov workspace reuse and LGMRES-into
 /// (research node `research/sp02_krylov_workspace_caller_20261011`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
@@ -1477,6 +1575,11 @@ pub struct Rodas5pMfFastWorkspace {
     /// Research record (loop L1 node V24): one [`MfStageSolveRecord`] per
     /// returned iterate of a GMRES-into stage solve, when switched on.
     stage_solve_records: Option<Vec<MfStageSolveRecord>>,
+    /// Right preconditioner of the GMRES-into stage solves (node UC-P2).
+    /// `None` by default: every stage solve then runs as before.
+    stage_preconditioner: Option<Box<dyn StagePreconditioner>>,
+    preconditioner_work: StagePreconditionerWork,
+    preconditioner_scratch: Vec<f64>,
 }
 
 /// One successful Krylov stage solve's report, as recorded by
@@ -1610,6 +1713,9 @@ impl Clone for Rodas5pMfFastWorkspace {
             stage_solve_policy: self.stage_solve_policy,
             stage_solve_policy_statistics: self.stage_solve_policy_statistics,
             stage_solve_records: self.stage_solve_records.clone(),
+            stage_preconditioner: self.stage_preconditioner.as_ref().map(|p| p.fork()),
+            preconditioner_work: self.preconditioner_work,
+            preconditioner_scratch: Vec::new(),
         }
     }
 }
@@ -1711,6 +1817,9 @@ impl Rodas5pMfFastWorkspace {
             stage_solve_policy: MfStageSolvePolicy::Shipped,
             stage_solve_policy_statistics: MfStageSolveStatistics::default(),
             stage_solve_records: None,
+            stage_preconditioner: None,
+            preconditioner_work: StagePreconditionerWork::default(),
+            preconditioner_scratch: Vec::new(),
         })
     }
 
@@ -1730,6 +1839,38 @@ impl Rodas5pMfFastWorkspace {
 
     pub fn stage_solve_policy(&self) -> MfStageSolvePolicy {
         self.stage_solve_policy
+    }
+
+    /// Set the right preconditioner of the GMRES stage solves (node UC-P2;
+    /// `None` by default, and then nothing changes). It needs GMRES; an
+    /// attempt with it also needs [`Self::set_gmres_into`] on, zero starts,
+    /// the `Legacy` stage target, a column-tested
+    /// [`Self::set_stage_solve_policy`] and no other proposal.
+    pub fn set_stage_preconditioner(
+        &mut self,
+        preconditioner: Option<Box<dyn StagePreconditioner>>,
+    ) -> CoreResult<()> {
+        if let Some(p) = preconditioner.as_ref() {
+            if p.dimension() != self.n {
+                return Err(CoreError::Dimension(
+                    "stage preconditioner dimension differs from the problem's".into(),
+                ));
+            }
+            if self.config.method != LinearMethod::Gmres
+                || self.config.x0_strategy != InitialGuess::Zero
+            {
+                return Err(CoreError::InvalidInput(
+                    "a stage preconditioner needs GMRES with zero starts".into(),
+                ));
+            }
+        }
+        self.stage_preconditioner = preconditioner;
+        Ok(())
+    }
+
+    /// Work of the stage preconditioner in the last integration.
+    pub fn stage_preconditioner_work(&self) -> StagePreconditionerWork {
+        self.preconditioner_work
     }
 
     /// Counts of the GMRES-into stage solves of the last integration (loop
@@ -2455,6 +2596,7 @@ impl Rodas5pMfFastWorkspace {
         }
         self.start_telemetry = KrylovStartTelemetry::default();
         self.stage_solve_policy_statistics = MfStageSolveStatistics::default();
+        self.preconditioner_work = StagePreconditionerWork::default();
         if let Some(records) = self.stage_solve_records.as_mut() {
             records.clear();
         }
@@ -2638,7 +2780,10 @@ impl Rodas5pMfFastWorkspace {
             accepted_steps,
             rejected_steps,
             state_reuses: reuses,
-            driver: self.stage_solve_policy.driver_id(),
+            driver: match self.stage_preconditioner {
+                None => self.stage_solve_policy.driver_id(),
+                Some(_) => RODAS5P_MF_FAST_PRECONDITIONED_DRIVER_ID,
+            },
             gcrodr_policy: self.gcrodr_policy.id(),
             krylov_workspace: self.krylov_workspace.id(),
             start_policy: self.start_policy.id(),
@@ -3073,6 +3218,23 @@ impl Rodas5pMfFastWorkspace {
                     .into(),
             ));
         }
+        // Node UC-P2: `None` by default, and then nothing here runs.
+        let preconditioner_shift = 1.0 / hg;
+        if let Some(preconditioner) = self.stage_preconditioner.as_mut() {
+            if adaptive_first_cycle.is_none()
+                || self.shared_basis.is_some()
+                || self.directional_quadratic.is_some()
+                || self.current_w_projection.is_some()
+            {
+                return Err(CoreError::InvalidInput(
+                    "a stage preconditioner needs a column-tested stage-solve policy and no \
+                     other proposal"
+                        .into(),
+                ));
+            }
+            self.preconditioner_work.preparations += 1;
+            preconditioner.prepare(preconditioner_shift)?;
+        }
         if staged {
             self.attempt_charge = 0.0;
             self.attempt_fallback_stages = 0;
@@ -3296,17 +3458,57 @@ impl Rodas5pMfFastWorkspace {
                     report
                 } else if let Some(first_cycle) = adaptive_first_cycle {
                     let bytes_before = self.staged.retained_bytes();
-                    let solved = self.staged.solve_column_tested_into(
-                        &shifted,
-                        &self.stage_rhs,
-                        x0,
-                        &gmres_config,
-                        first_cycle,
-                        self.residual_accounting,
-                        stage,
-                        counters,
-                        None,
-                    )?;
+                    let solved = match self.stage_preconditioner.as_mut() {
+                        None => self.staged.solve_column_tested_into(
+                            &shifted,
+                            &self.stage_rhs,
+                            x0,
+                            &gmres_config,
+                            first_cycle,
+                            self.residual_accounting,
+                            stage,
+                            counters,
+                            None,
+                        )?,
+                        Some(preconditioner) => {
+                            // Node UC-P2: GMRES on `W P^-1` gives `v`, the stage is
+                            // `P^-1 v`. The kernel's residual `b - W (P^-1 v)` is the
+                            // true residual of the stage returned.
+                            let operator = RightPreconditionedOperator {
+                                inner: &shifted,
+                                shift: preconditioner_shift,
+                                state: Mutex::new(RightPreconditionedState {
+                                    preconditioner: preconditioner.as_mut(),
+                                    scratch: &mut self.preconditioner_scratch,
+                                    applications: 0,
+                                }),
+                            };
+                            let outcome = self.staged.solve_column_tested_into(
+                                &operator,
+                                &self.stage_rhs,
+                                None,
+                                &gmres_config,
+                                first_cycle,
+                                self.residual_accounting,
+                                stage,
+                                counters,
+                                None,
+                            );
+                            let mut state = operator
+                                .state
+                                .into_inner()
+                                .unwrap_or_else(std::sync::PoisonError::into_inner);
+                            let outcome = outcome.and_then(|solved| {
+                                state.apply_in_place(preconditioner_shift, stage)?;
+                                Ok(solved)
+                            });
+                            let applications = state.applications;
+                            self.preconditioner_work.applications += applications;
+                            counters.preconditioner_apps += applications;
+                            counters.preconditioner_vectors += applications;
+                            outcome?
+                        }
+                    };
                     adaptive_detail = Some((
                         solved.right_norm,
                         solved.threshold,
@@ -3717,6 +3919,74 @@ pub fn integrate_rodas5p_mf_fast_observed_with_stage_solve_policy(
         &mut |_, _, _, _, _| {},
     )
     .map(|(result, ..)| result)
+}
+
+/// [`integrate_rodas5p_mf_fast_observed_with_stage_solve_policy`] with a
+/// caller-supplied right preconditioner of the stage solves (plan
+/// VIGILODE-UC-20261201, node UC-P2). `policy` must be one of the
+/// column-tested policies. The stages, the stage tolerance, the controller
+/// and the output rules are those of the same policy without a
+/// preconditioner.
+pub fn integrate_rodas5p_mf_fast_observed_preconditioned(
+    problem: &OdeProblem,
+    t_span: (f64, f64),
+    y0: &[f64],
+    adaptive: &AdaptiveStepConfig,
+    output: &OutputSchedule,
+    options: MfPreconditionedOptions,
+) -> CoreResult<Rodas5pMfPreconditionedResult> {
+    let MfPreconditionedOptions {
+        linear,
+        policy,
+        preconditioner,
+    } = options;
+    if !policy.is_adaptive() {
+        return Err(CoreError::InvalidInput(
+            "a stage preconditioner needs a column-tested stage-solve policy".into(),
+        ));
+    }
+    let preconditioner_id = preconditioner.id();
+    let mut work = Rodas5pMfFastWorkspace::new(problem, &linear)?;
+    work.set_gmres_into(true);
+    work.set_stage_solve_policy(policy)?;
+    work.set_stage_preconditioner(Some(preconditioner))?;
+    let (result, ..) = work.integrate_observed_with_observer(
+        problem,
+        t_span,
+        y0,
+        adaptive,
+        output,
+        &mut |_, _, _, _, _| {},
+    )?;
+    Ok(Rodas5pMfPreconditionedResult {
+        result,
+        preconditioner: preconditioner_id,
+        work: work.stage_preconditioner_work(),
+        stage_solves: work.stage_solve_policy_statistics(),
+    })
+}
+
+/// The stage linear algebra of [`integrate_rodas5p_mf_fast_observed_preconditioned`].
+pub struct MfPreconditionedOptions {
+    /// GMRES with zero starts and no configured preconditioner kind.
+    pub linear: LinearSolverConfig,
+    /// A column-tested policy.
+    pub policy: MfStageSolvePolicy,
+    /// The right preconditioner.
+    pub preconditioner: Box<dyn StagePreconditioner>,
+}
+
+/// A run of [`integrate_rodas5p_mf_fast_observed_preconditioned`].
+#[derive(Clone, Debug)]
+pub struct Rodas5pMfPreconditionedResult {
+    /// The driver's own result.
+    pub result: Rodas5pMfFastResult,
+    /// [`StagePreconditioner::id`] of the run.
+    pub preconditioner: &'static str,
+    /// Work of the preconditioner.
+    pub work: StagePreconditionerWork,
+    /// Counts of the stage solves.
+    pub stage_solves: MfStageSolveStatistics,
 }
 
 /// Called after every attempt with the attempt's `t`, `y` and step, its
