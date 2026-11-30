@@ -4,7 +4,7 @@
 
 **Canonical branch:** `research/v0.3-frg-plan-20261130`.
 
-**현재 실행:** V03-N11 completed / qualified_limited. 다음 실행은 **V03-N12**이다. [N11 연구 결과](research/vigilode_v03/N11/REPORT_KO.md), [실행 상태](research/vigilode_v03/EXECUTION_STATE.json), [게시 근거](research/vigilode_v03/N11/PUBLICATION_RECEIPT.json)를 따른다. N11의 108 pilot 완료, same-candidate budget 및 raw warm scalar kernel 성과를 보존한다. Complete zero-allocation 미충족, diagnostic elapsed 악화로 baseline retained, frozen candidate 없음. N12만 ready이며 original C1/C2/C7 공간 실패 및 기준을 보존하고 원인/영향을 분리한다. N13/N14 미실행.
+**현재 실행:** V03-N12 completed / qualified_limited. 다음 실행은 **V03-N13**이다. [N12 연구 결과](research/vigilode_v03/N12/REPORT_KO.md), [실행 상태](research/vigilode_v03/EXECUTION_STATE.json), [게시 근거](research/vigilode_v03/N12/PUBLICATION_RECEIPT.json)를 따른다. 원래 C1/C2/C7의 공간 FAIL을 보존하고 독립 정적 진단으로 coarse-grid, band sampling, diffusion/normalization 원인을 분리했다. Production source와 original threshold 변경 없음. N13만 ready; N11 baseline retained 및 frozen candidate 없음, G0 NOT_REQUALIFIED/HOLD. N13/N14는 아직 실행하지 않았다.
 
 **시작 문서:** [차기 버전 계획 안내](docs/ssot/vigilode-v0.3-frg-20261130/README.md).
 

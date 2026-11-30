@@ -8,12 +8,12 @@
   "canonical_branch": "research/v0.3-frg-plan-20261130",
   "execution_base_commit": "6e4d94d1d5d004fb4707bcf715997e7305cf3a3b",
   "node_execution": "RECORDED",
-  "next_node": "V03-N12",
+  "next_node": "V03-N13",
   "ready_nodes": [
-    "V03-N12"
+    "V03-N13"
   ],
   "readiness_semantics": "Dependency and artifact availability only; consumer scientific admission is separate. Node completion claims are read from actual closeout evidence.",
-  "promotion_requirement": "N11 closed scoped: 108 pilots, exact endpoint and admitted receipt audit, full allocation not met, baseline retained and no frozen performance candidate. N12 original spatial criteria and dependency-aware evidence only; N13 baseline-retained decision unless independently authorized.",
+  "promotion_requirement": "N12 closed scoped: original 3 spatial failure families and 7 failed rows retained; independent static spectral, fixed-band and diffusion/normalization diagnostics completed. No source change, no original threshold or G0 change. N13 consumes N11 explicit baseline-retained/no frozen candidate and N12 retained spatial FAIL; no automatic optimization or performance claim.",
   "nodes": [
     {
       "id": "V03-N01",
@@ -361,14 +361,44 @@
     },
     {
       "id": "V03-N12",
-      "execution_state": "ready",
-      "outcome": null,
-      "record": null,
-      "outputs": {}
+      "execution_state": "completed",
+      "outcome": "qualified_limited",
+      "record": "research/vigilode_v03/N12/NODE_CLOSEOUT.json",
+      "outputs": {
+        "spatial_failure_ledger": {
+          "owner": "V03-N12",
+          "availability": "available",
+          "path": "research/vigilode_v03/N12/ORIGINAL_FAILURES.json",
+          "evidence_status": "authenticated historical original FAIL retained",
+          "sha256": "e5d848ae1319d369c37bb04b3c27beb75355d47cb16dd480cb62d04a2dc8eb99"
+        },
+        "error_separation": {
+          "owner": "V03-N12",
+          "availability": "available",
+          "path": "research/vigilode_v03/N12/ERROR_SEPARATION.md",
+          "evidence_status": "derived and independently numerically checked on original static fixtures",
+          "sha256": "3d6d52638abc1712f246b16ed129c553bb527c511a6e865684e25e1fb8bf2f3f"
+        },
+        "continuum_scope_decision": {
+          "owner": "V03-N12",
+          "availability": "available",
+          "path": "research/vigilode_v03/N12/SCOPE_DECISION.json",
+          "evidence_status": "retained failure; no continuum capability extension",
+          "sha256": "25ebd102b3a6725898cf2a010d943d7b3b4309be0b93c9b3f71f9d79cef8c86f"
+        },
+        "g0_status": {
+          "owner": "V03-N12",
+          "availability": "available",
+          "path": "research/vigilode_v03/N12/G0_STATUS.json",
+          "evidence_status": "original spatial FAIL, G0 NOT_REQUALIFIED",
+          "sha256": "7d0468608d8609f86e7d29807b4e3e01b8a61189e8b666542878a7f5faccb1cb"
+        }
+      },
+      "closeout_status": "closed_scoped"
     },
     {
       "id": "V03-N13",
-      "execution_state": "planned",
+      "execution_state": "ready",
       "outcome": null,
       "record": null,
       "outputs": {}
@@ -381,6 +411,6 @@
       "outputs": {}
     }
   ],
-  "updated_at_utc": "2026-11-30T13:17:26.014662+00:00",
-  "last_completed_payload_commit": "fff4522148cc2c2c52dac7df6cc122cdb43884e2"
+  "updated_at_utc": "2026-11-30T13:45:15.402810+00:00",
+  "last_completed_payload_commit": "63e627a237a58c0eacdac5a26483303068a99e63"
 }
