@@ -1,0 +1,150 @@
+{
+  "schema_version": "1.0.0",
+  "status": "ACTIVE",
+  "plan_id": "VIGILODE-V03-FRG-20261130",
+  "plan_version": "1.0.0",
+  "plan_graph": "docs/ssot/vigilode-v0.3-frg-20261130/DAG.json",
+  "plan_graph_sha256": "cff708f1a444666b079bef29a661d09006cfec77f58817797432773132ad910a",
+  "canonical_branch": "research/v0.3-frg-plan-20261130",
+  "execution_base_commit": "6e4d94d1d5d004fb4707bcf715997e7305cf3a3b",
+  "node_execution": "RECORDED",
+  "next_node": "V03-N02",
+  "ready_nodes": [
+    "V03-N02",
+    "V03-N12"
+  ],
+  "readiness_semantics": "Dependency and artifact availability only; consumer scientific admission is separate. Node completion claims are read from actual closeout evidence.",
+  "promotion_requirement": "Satisfied: actual N01 runtime verification, independent R6/C9 review and source-payload publication/readback receipt are recorded.",
+  "nodes": [
+    {
+      "id": "V03-N01",
+      "execution_state": "completed",
+      "outcome": "qualified_limited",
+      "record": "research/vigilode_v03/N01/NODE_CLOSEOUT.json",
+      "outputs": {
+        "source_bridge": {
+          "owner": "V03-N01",
+          "availability": "available",
+          "path": "research/vigilode_v03/N01/SOURCE_BRIDGE.json",
+          "evidence_status": "source-inspected",
+          "sha256": "f47467e1794c7486fcc790113b3cb4a7faf5d55dd22ff505fec87921c6a6416f"
+        },
+        "representation_bridge": {
+          "owner": "V03-N01",
+          "availability": "available",
+          "path": "research/vigilode_v03/N01/REPRESENTATION_BRIDGE.md",
+          "evidence_status": "derived; scoped fixtures must be read from closeout",
+          "sha256": "6a531f88eea1b4722b434d6925d8db54f64ac0b99eca30c5967f91460d72e81c"
+        },
+        "callback_work_contract": {
+          "owner": "V03-N01",
+          "availability": "available",
+          "path": "research/vigilode_v03/N01/CALLBACK_WORK_CONTRACT.json",
+          "evidence_status": "source-inspected; fixture-bound scope must be read from closeout",
+          "sha256": "feba3310e9956dc0952b89557219c9a713fa1b0d9fd52bdbe306ff1791d2427f"
+        },
+        "minimal_integration_scope": {
+          "owner": "V03-N01",
+          "availability": "available",
+          "path": "research/vigilode_v03/N01/SEMANTIC_SCOPE.json",
+          "evidence_status": "scoped research admission; not solver certification",
+          "sha256": "2c72f695d828f9607b9912d176170e4cc0da1f1864864ae9305126dd6aec9b26"
+        }
+      },
+      "closeout_status": "closed_scoped"
+    },
+    {
+      "id": "V03-N02",
+      "execution_state": "ready",
+      "outcome": null,
+      "record": null,
+      "outputs": {}
+    },
+    {
+      "id": "V03-N03",
+      "execution_state": "planned",
+      "outcome": null,
+      "record": null,
+      "outputs": {}
+    },
+    {
+      "id": "V03-N04",
+      "execution_state": "planned",
+      "outcome": null,
+      "record": null,
+      "outputs": {}
+    },
+    {
+      "id": "V03-N05",
+      "execution_state": "planned",
+      "outcome": null,
+      "record": null,
+      "outputs": {}
+    },
+    {
+      "id": "V03-N06",
+      "execution_state": "planned",
+      "outcome": null,
+      "record": null,
+      "outputs": {}
+    },
+    {
+      "id": "V03-N07",
+      "execution_state": "planned",
+      "outcome": null,
+      "record": null,
+      "outputs": {}
+    },
+    {
+      "id": "V03-N08",
+      "execution_state": "planned",
+      "outcome": null,
+      "record": null,
+      "outputs": {}
+    },
+    {
+      "id": "V03-N09",
+      "execution_state": "planned",
+      "outcome": null,
+      "record": null,
+      "outputs": {}
+    },
+    {
+      "id": "V03-N10",
+      "execution_state": "planned",
+      "outcome": null,
+      "record": null,
+      "outputs": {}
+    },
+    {
+      "id": "V03-N11",
+      "execution_state": "planned",
+      "outcome": null,
+      "record": null,
+      "outputs": {}
+    },
+    {
+      "id": "V03-N12",
+      "execution_state": "ready",
+      "outcome": null,
+      "record": null,
+      "outputs": {}
+    },
+    {
+      "id": "V03-N13",
+      "execution_state": "planned",
+      "outcome": null,
+      "record": null,
+      "outputs": {}
+    },
+    {
+      "id": "V03-N14",
+      "execution_state": "planned",
+      "outcome": null,
+      "record": null,
+      "outputs": {}
+    }
+  ],
+  "updated_at_utc": "2026-11-30T07:17:35.324442+00:00",
+  "last_completed_payload_commit": "57b090c81aa3cf96eac90cbd27d82b0c51d1c987"
+}
