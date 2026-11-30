@@ -2,8 +2,9 @@
 //! driver (research run `research/unified_combination_referee_20261201`,
 //! node UC-C2; protocol in its `PREREGISTRATION.md`).
 //!
-//! Arms: the fast driver, the registered lagged driver (`omega = 1`) and the
-//! lagged driver with `LaggedRelaxation::Cayley`. Cases: the two of the B1
+//! Arms: the fast driver, the registered lagged driver (`omega = 1`), the
+//! lagged driver with `LaggedRelaxation::Cayley` (node UC-C2) and with
+//! `LaggedRelaxation::CayleyTransport` of one and two extra terms (node UC-C3). Cases: the two of the B1
 //! node (HIRES; Brusselator 1D with 50 cells, n = 100) and two more
 //! (Robertson; Brusselator 1D with 200 cells, n = 400, dense storage).
 //! Reference: the fast driver at rtol 1e-11, as in the B1 node. One JSON line
@@ -123,6 +124,14 @@ fn main() {
             for (arm, relaxation) in [
                 ("lagged-unit", LaggedRelaxation::Unit),
                 ("lagged-cayley", LaggedRelaxation::Cayley),
+                (
+                    "lagged-transport1",
+                    LaggedRelaxation::CayleyTransport { terms: 1 },
+                ),
+                (
+                    "lagged-transport2",
+                    LaggedRelaxation::CayleyTransport { terms: 2 },
+                ),
             ] {
                 let (run, wall) = lagged(case, rtol, relaxation);
                 let (abs, tol) = endpoint_errors(

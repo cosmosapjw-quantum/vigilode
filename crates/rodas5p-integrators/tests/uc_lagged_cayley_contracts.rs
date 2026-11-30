@@ -21,8 +21,10 @@ use b1_problems::{
 use rodas5p_core::CoreError;
 use rodas5p_integrators::{
     LaggedRelaxation, RODAS5P_LAGGED_DRIVER_ID, RODAS5P_LAGGED_RICHARDSON_CAYLEY_DRIVER_ID,
-    Rodas5pLaggedOptions, StageSolver, StalenessRule, integrate_rodas5p_fast_observed,
-    integrate_rodas5p_lagged_observed, integrate_rodas5p_lagged_relaxed_observed,
+    RODAS5P_LAGGED_RICHARDSON_TRANSPORT_DRIVER_ID, RODAS5P_LAGGED_TRANSPORT_MAX_TERMS,
+    Rodas5pLaggedOptions, Rodas5pLaggedResult, StageSolver, StalenessRule,
+    integrate_rodas5p_fast_observed, integrate_rodas5p_lagged_observed,
+    integrate_rodas5p_lagged_relaxed_observed,
 };
 
 #[test]
@@ -111,7 +113,7 @@ fn cayley_relaxation_is_refused_outside_plain_richardson() {
     }
 }
 
-fn run_cayley(case: &Case, rtol: f64) -> rodas5p_integrators::Rodas5pLaggedResult {
+fn run_relaxed(case: &Case, rtol: f64, relaxation: LaggedRelaxation) -> Rodas5pLaggedResult {
     integrate_rodas5p_lagged_relaxed_observed(
         &case.problem,
         case.span,
@@ -119,9 +121,13 @@ fn run_cayley(case: &Case, rtol: f64) -> rodas5p_integrators::Rodas5pLaggedResul
         &config(case, rtol),
         &schedule(case.span, 1),
         Rodas5pLaggedOptions::default(),
-        LaggedRelaxation::Cayley,
+        relaxation,
     )
-    .expect("Cayley-relaxation run")
+    .expect("relaxed lagged run")
+}
+
+fn run_cayley(case: &Case, rtol: f64) -> Rodas5pLaggedResult {
+    run_relaxed(case, rtol, LaggedRelaxation::Cayley)
 }
 
 #[test]
@@ -194,5 +200,131 @@ fn cayley_run_solves_the_rodas5p_stage_equations() {
         );
         let ratio = cayley.fast.accepted_steps as f64 / fast.accepted_steps as f64;
         assert!(ratio <= 1.05, "{}: accepted-step ratio {ratio}", case.id);
+    }
+}
+
+#[test]
+fn transport_with_no_extra_term_is_the_cayley_relaxation_bit_for_bit() {
+    let case = hires_case();
+    let cayley = run_cayley(&case, 1.0e-6);
+    let zero = run_relaxed(
+        &case,
+        1.0e-6,
+        LaggedRelaxation::CayleyTransport { terms: 0 },
+    );
+    assert_eq!(zero.fast.driver, RODAS5P_LAGGED_RICHARDSON_CAYLEY_DRIVER_ID);
+    assert_eq!(zero.fast.observed.counters, cayley.fast.observed.counters);
+    assert_eq!(zero.work, cayley.work);
+    for (a, b) in zero.fast.observed.y.iter().zip(&cayley.fast.observed.y) {
+        for (x, y) in a.iter().zip(b) {
+            assert_eq!(x.to_bits(), y.to_bits());
+        }
+    }
+}
+
+#[test]
+fn transport_term_count_is_bounded_and_keeps_the_refusals() {
+    let case = hires_case();
+    let adaptive = config(&case, 1.0e-6);
+    let output = schedule(case.span, 1);
+    let too_many = integrate_rodas5p_lagged_relaxed_observed(
+        &case.problem,
+        case.span,
+        &case.y0,
+        &adaptive,
+        &output,
+        Rodas5pLaggedOptions::default(),
+        LaggedRelaxation::CayleyTransport {
+            terms: RODAS5P_LAGGED_TRANSPORT_MAX_TERMS + 1,
+        },
+    );
+    assert!(matches!(too_many, Err(CoreError::InvalidInput(_))));
+    let gmres = integrate_rodas5p_lagged_relaxed_observed(
+        &case.problem,
+        case.span,
+        &case.y0,
+        &adaptive,
+        &output,
+        Rodas5pLaggedOptions {
+            stage_solver: StageSolver::Gmres,
+            ..Rodas5pLaggedOptions::default()
+        },
+        LaggedRelaxation::CayleyTransport { terms: 2 },
+    );
+    assert!(matches!(gmres, Err(CoreError::InvalidInput(_))));
+}
+
+#[test]
+fn transport_run_charges_every_stored_factor_application() {
+    for case in [robertson_case(), hires_case(), brusselator_case()] {
+        for terms in [1_u8, 2, RODAS5P_LAGGED_TRANSPORT_MAX_TERMS] {
+            let run = run_relaxed(&case, 1.0e-6, LaggedRelaxation::CayleyTransport { terms });
+            assert!(run.fast.observed.success, "{} terms {terms}", case.id);
+            assert_eq!(
+                run.fast.driver,
+                RODAS5P_LAGGED_RICHARDSON_TRANSPORT_DRIVER_ID
+            );
+            let c = &run.fast.observed.counters;
+            let w = &run.work;
+            assert_eq!(c.direct_solve_calls as u64, w.preconditioner_applications);
+            assert_eq!(c.direct_factorizations as u64, w.preconditioner_refreshes);
+            assert_eq!(w.operator_applications, w.richardson_iterations);
+            assert_eq!(
+                w.exact_stage_solves + w.lagged_stage_solves + w.refreshed_stage_solves,
+                8 * run.fast.attempts as u64
+            );
+            // A transported application costs more than one stored-factor solve, so
+            // there are more of them than preconditioner uses (one per direct stage,
+            // one start and one per iteration on a lagged stage).
+            let uses = w.exact_stage_solves
+                + w.refreshed_stage_solves
+                + (w.lagged_stage_solves + w.refreshed_stage_solves)
+                + w.richardson_iterations;
+            assert!(w.preconditioner_applications > uses);
+        }
+    }
+}
+
+#[test]
+fn transport_run_solves_the_rodas5p_stage_equations() {
+    for case in [hires_case(), brusselator_case()] {
+        let adaptive = config(&case, 1.0e-6);
+        let output = schedule(case.span, 1);
+        let reference = integrate_rodas5p_fast_observed(
+            &case.problem,
+            case.span,
+            &case.y0,
+            &config(&case, 1.0e-11),
+            &output,
+        )
+        .expect("reference run");
+        let reference_end = reference.observed.y.last().expect("end point");
+        let fast =
+            integrate_rodas5p_fast_observed(&case.problem, case.span, &case.y0, &adaptive, &output)
+                .expect("fast run");
+        let (_, fast_error) = endpoint_errors(
+            fast.observed.y.last().expect("end point"),
+            reference_end,
+            &adaptive,
+        );
+        for terms in [1_u8, 2] {
+            let run = run_relaxed(&case, 1.0e-6, LaggedRelaxation::CayleyTransport { terms });
+            let (_, error) = endpoint_errors(
+                run.fast.observed.y.last().expect("end point"),
+                reference_end,
+                &adaptive,
+            );
+            assert!(
+                error <= 1.5 * fast_error.max(1.0),
+                "{} terms {terms}: end-point error {error} against fast {fast_error}",
+                case.id
+            );
+            let ratio = run.fast.accepted_steps as f64 / fast.accepted_steps as f64;
+            assert!(
+                ratio <= 1.05,
+                "{} terms {terms}: step ratio {ratio}",
+                case.id
+            );
+        }
     }
 }

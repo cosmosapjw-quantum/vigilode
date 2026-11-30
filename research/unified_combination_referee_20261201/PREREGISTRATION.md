@@ -62,3 +62,49 @@ Counts on four visible cases on one host. No statement about wall time, about pr
 factorization dominates, or about production qualification follows from this node. The gate is a count
 proxy chosen by B1; the audit of this run records that it does not measure cost (`REPORT_KO.md`,
 finding on B1).
+
+---
+
+# Preregistration addendum: node UC-C3, transported preconditioner
+
+Date: 2026-12-01 (Asia/Seoul). Committed after the native UC-C2 run and before any native run of
+`LaggedRelaxation::CayleyTransport`.
+
+## Result of UC-C2 that this node starts from (already seen)
+
+`results/UC_C2_NATIVE.jsonl`, gate cases at rtol `1e-6`: factorizations per accepted step are 0.654
+(unit) and 0.525 (Cayley) on HIRES, 0.854 and 0.561 on Brusselator n = 100. Both arms FAIL criterion 1
+of the gate on both cases. The Cayley arm removes the unit arm's failure of criterion 3 on HIRES (error
+ratio 1.59 to 1.13). In both arms most refreshes are budget refreshes (a stage needing a seventh
+iteration): 126 of 134 and 99 of 107 on HIRES. UC-C2 is a negative result under the B1 gate and is
+recorded as such; nothing below changes it.
+
+## Question
+
+Theory T1 gives the transported solve `omega sum_{k<=m} (-kappa C)^k P^{-1} v`, equal to
+`(I/(h gamma) - J_P)^{-1} v` up to the relative error `|kappa|^(m+1)`, with no product by a Jacobian.
+Used as the Richardson preconditioner it leaves only the Jacobian drift `J_0 - J_P` in the iteration
+matrix (T2). Do the budget refreshes then disappear to the extent that the same gate passes?
+
+## What is fixed
+
+Everything of the UC-C2 preregistration above (driver options, B1 constants, protocol, gate cases, kill
+gate, executable, host). New arms: `LaggedRelaxation::CayleyTransport { terms: 2 }` (primary) and
+`{ terms: 1 }` (secondary, descriptive). The term counts are not tuned after the run.
+
+## Decision rule
+
+- The primary arm passes the three criteria on both gate cases: recorded as PASS of B1's gate for this
+  arm. The arm stays opt-in and unqualified. The count gate is a proxy: a stored-factor application is
+  charged `terms + 1` times, so the cost statement is the one of T3 (`THEORY.md`), tested by the plan
+  node UC-N3 on the owner host, not by this node.
+- The primary arm fails a criterion on a gate case: recorded as a negative result with the counts.
+- No default route changes in either outcome.
+
+## What was already seen (not blind)
+
+- The UC-C2 native counts above.
+- The Python emulation of a Jacobian-free variant with two transport terms
+  (`rodas5p/jf-lagged-transport2` in `scripts/e3_frozen_factor.py`): 45 refreshes in 201 accepted steps
+  on HIRES at rtol `1e-6` (0.224). It differs from the native driver (age cap, directional differences,
+  stopping weights); it is a prediction.

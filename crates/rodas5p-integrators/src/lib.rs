@@ -569,6 +569,7 @@ pub use rodas5p_lagged::{
 };
 pub use rodas5p_lagged::{
     LaggedRelaxation, RODAS5P_LAGGED_RICHARDSON_CAYLEY_DRIVER_ID,
+    RODAS5P_LAGGED_RICHARDSON_TRANSPORT_DRIVER_ID, RODAS5P_LAGGED_TRANSPORT_MAX_TERMS,
     integrate_rodas5p_lagged_relaxed_observed,
 };
 pub use rodas5p_matrix_free_fast::{

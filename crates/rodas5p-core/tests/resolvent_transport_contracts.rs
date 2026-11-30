@@ -128,7 +128,12 @@ fn parameters_follow_the_formulas() {
     assert!(same.is_identity());
     assert_eq!(same.omega(), 1.0);
 
-    for (a, b) in [(0.0, 1.0), (1.0, -1.0), (f64::NAN, 1.0), (1.0, f64::INFINITY)] {
+    for (a, b) in [
+        (0.0, 1.0),
+        (1.0, -1.0),
+        (f64::NAN, 1.0),
+        (1.0, f64::INFINITY),
+    ] {
         assert!(matches!(
             CayleyTransport::new(a, b),
             Err(CoreError::InvalidInput(_))
@@ -167,7 +172,9 @@ fn transport_reproduces_the_direct_solve_within_the_bound() {
                 for m in 0..=8 {
                     let mut x = b.clone();
                     let applications = transport
-                        .apply(m, &mut x, &mut term, &mut work, |v| stored.solve_in_place(v))
+                        .apply(m, &mut x, &mut term, &mut work, |v| {
+                            stored.solve_in_place(v)
+                        })
                         .expect("transported solve");
                     assert_eq!(applications, m + 1);
                     let bound = transport.contraction().powi(m as i32 + 1);
@@ -195,7 +202,9 @@ fn equal_shifts_are_one_application_of_the_stored_factor() {
     let mut x = b.clone();
     let (mut term, mut work) = (vec![0.0; n], vec![0.0; n]);
     let applications = transport
-        .apply(5, &mut x, &mut term, &mut work, |v| stored.solve_in_place(v))
+        .apply(5, &mut x, &mut term, &mut work, |v| {
+            stored.solve_in_place(v)
+        })
         .expect("transported solve");
     assert_eq!(applications, 1);
     assert_eq!(x, expected);

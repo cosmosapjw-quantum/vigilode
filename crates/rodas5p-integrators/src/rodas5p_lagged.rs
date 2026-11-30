@@ -173,6 +173,11 @@ pub const RODAS5P_LAGGED_RICHARDSON_DIAGONAL_DRIVER_ID: &str =
 /// (research run `research/unified_combination_referee_20261201`, node UC-C2).
 pub const RODAS5P_LAGGED_RICHARDSON_CAYLEY_DRIVER_ID: &str = "rodas5p-lagged-richardson-cayley-v1";
 
+/// Identifier of the Richardson arm with [`LaggedRelaxation::CayleyTransport`]
+/// (the same run, node UC-C3).
+pub const RODAS5P_LAGGED_RICHARDSON_TRANSPORT_DRIVER_ID: &str =
+    "rodas5p-lagged-richardson-cayley-transport-v1";
+
 /// The staleness bound above which `P` is refreshed before an attempt's
 /// stage solves (T2's production `q_max`; preregistered, never tuned).
 pub const RODAS5P_LAGGED_STALENESS_Q_MAX: f64 = 0.5;
@@ -271,7 +276,23 @@ pub enum LaggedRelaxation {
     /// within the factor `1 +- q` for the relaxed iteration matrix. A stage
     /// solved directly (`P = W`) is unchanged.
     Cayley,
+    /// `Cayley` with a transported preconditioner: every application of the
+    /// stored factor is replaced by `terms + 1` of them,
+    /// `M^{-1} v = omega sum_{k=0}^{terms} (-kappa C)^k P^{-1} v`
+    /// ([`rodas5p_core::resolvent_transport::CayleyTransport::apply`]), which
+    /// is `(I/(h gamma) - J_P)^{-1} v` up to the relative error
+    /// `|kappa|^(terms + 1)`. The step-ratio part of the iteration matrix
+    /// drops to that power; the Jacobian drift `J_0 - J_P` is left to the
+    /// Richardson iteration. No product by a Jacobian is added. `terms` is at
+    /// most [`RODAS5P_LAGGED_TRANSPORT_MAX_TERMS`]; `terms = 0` is `Cayley`.
+    CayleyTransport {
+        /// Extra terms of the transport series per preconditioner application.
+        terms: u8,
+    },
 }
+
+/// The largest `terms` of [`LaggedRelaxation::CayleyTransport`].
+pub const RODAS5P_LAGGED_TRANSPORT_MAX_TERMS: u8 = 8;
 
 /// Opt-in variants of [`integrate_rodas5p_lagged_observed`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -651,9 +672,53 @@ struct Lagged {
     /// formed, so the unrelaxed arithmetic is untouched).
     relaxation: LaggedRelaxation,
     omega: f64,
+    /// [`LaggedRelaxation::CayleyTransport`]: the attempt's transport (`None`
+    /// when the stored step is the attempt's) and its scratch (empty for the
+    /// other relaxations).
+    transport: Option<rodas5p_core::resolvent_transport::CayleyTransport>,
+    transport_terms: usize,
+    transport_rhs: Vec<f64>,
+    transport_term: Vec<f64>,
+    transport_work: Vec<f64>,
 }
 
 impl Lagged {
+    /// Apply the attempt's preconditioner to `ws.stage_rhs` in place: the
+    /// stored LU (`Unit`), `omega` times it (`Cayley`) or the transported
+    /// solve (`CayleyTransport`). Every application of the stored LU is one
+    /// `direct_solve_calls` and one [`LaggedWork::preconditioner_applications`].
+    fn precondition(&mut self, ws: &mut Workspace, counters: &mut WorkCounters) -> CoreResult<()> {
+        if let Some(transport) = self.transport
+            && self.transport_terms > 0
+        {
+            counters.linear_solves += 1;
+            self.transport_rhs.copy_from_slice(&ws.stage_rhs);
+            let work = &mut self.work;
+            let stored: &Workspace = ws;
+            transport.apply(
+                self.transport_terms,
+                &mut self.transport_rhs,
+                &mut self.transport_term,
+                &mut self.transport_work,
+                |v| {
+                    counters.direct_solve_calls += 1;
+                    work.preconditioner_applications += 1;
+                    stored.solve_dense_into(v)
+                },
+            )?;
+            ws.stage_rhs.copy_from_slice(&self.transport_rhs);
+            return Ok(());
+        }
+        self.work.preconditioner_applications += 1;
+        ws.solve(counters)?;
+        if self.omega != 1.0 {
+            for z in ws.stage_rhs.iter_mut() {
+                *z *= self.omega;
+            }
+        }
+        Ok(())
+    }
+
     fn refresh(
         &mut self,
         ws: &mut Workspace,
@@ -961,13 +1026,7 @@ impl Lagged {
                 *r = c - w;
             }
             self.work.richardson_iterations += 1;
-            self.work.preconditioner_applications += 1;
-            ws.solve(counters)?;
-            if self.omega != 1.0 {
-                for z in ws.stage_rhs.iter_mut() {
-                    *z *= self.omega;
-                }
-            }
+            self.precondition(ws, counters)?;
             let norm = self.wrms(&ws.stage_rhs);
             for (x, z) in self.x.iter_mut().zip(&ws.stage_rhs) {
                 *x += z;
@@ -1102,11 +1161,17 @@ impl Lagged {
         // The relaxation of this attempt's lagged stages. A refresh inside
         // the attempt makes every later stage direct, so a stale value is
         // never read after it.
-        self.omega = if self.relaxation == LaggedRelaxation::Cayley && self.p_h != h {
-            rodas5p_core::resolvent_transport::CayleyTransport::from_steps(h, self.p_h, ws.gamma)?
-                .omega()
+        (self.omega, self.transport) = if self.relaxation == LaggedRelaxation::Unit || self.p_h == h
+        {
+            (1.0, None)
         } else {
-            1.0
+            let transport = rodas5p_core::resolvent_transport::CayleyTransport::from_steps(
+                h, self.p_h, ws.gamma,
+            )?;
+            match self.relaxation {
+                LaggedRelaxation::CayleyTransport { .. } => (transport.omega(), Some(transport)),
+                _ => (transport.omega(), None),
+            }
         };
         for i in 0..s {
             if i == 0 {
@@ -1147,14 +1212,8 @@ impl Lagged {
                 self.work.exact_stage_solves += 1;
             } else {
                 self.rhs.copy_from_slice(&ws.stage_rhs);
-                self.work.preconditioner_applications += 1;
-                ws.solve(counters)?;
+                self.precondition(ws, counters)?;
                 self.x.copy_from_slice(&ws.stage_rhs);
-                if self.omega != 1.0 {
-                    for x in self.x.iter_mut() {
-                        *x *= self.omega;
-                    }
-                }
                 let iterated = match self.options.stage_solver {
                     StageSolver::Richardson => self.iterate(ws, problem, t, y, h, i, counters)?,
                     StageSolver::Gmres => self.iterate_gmres(ws, problem, t, y, h, i, counters)?,
@@ -1359,12 +1418,14 @@ pub fn integrate_rodas5p_lagged_observed(
 
 /// [`integrate_rodas5p_lagged_observed`] with an explicit
 /// [`LaggedRelaxation`] of the Richardson iteration. `Unit` is that driver
-/// bit for bit. `Cayley` is defined for [`StageSolver::Richardson`] with
-/// [`StalenessRule::Off`] only (GMRES is invariant under a scalar multiple of
-/// its preconditioner, and the bounds of the staleness rules are those of the
-/// unrelaxed iteration matrix); every other combination is refused with
-/// [`CoreError::InvalidInput`] before any callback. The driver identifier of
-/// a `Cayley` run is [`RODAS5P_LAGGED_RICHARDSON_CAYLEY_DRIVER_ID`].
+/// bit for bit. `Cayley` and `CayleyTransport` are defined for
+/// [`StageSolver::Richardson`] with [`StalenessRule::Off`] only (GMRES is
+/// invariant under a scalar multiple of its preconditioner, and the bounds of
+/// the staleness rules are those of the unrelaxed iteration matrix); every
+/// other combination is refused with [`CoreError::InvalidInput`] before any
+/// callback. The driver identifier of a `Cayley` run is
+/// [`RODAS5P_LAGGED_RICHARDSON_CAYLEY_DRIVER_ID`], of a `CayleyTransport` run
+/// with at least one extra term [`RODAS5P_LAGGED_RICHARDSON_TRANSPORT_DRIVER_ID`].
 pub fn integrate_rodas5p_lagged_relaxed_observed(
     problem: &OdeProblem,
     t_span: (f64, f64),
@@ -1375,7 +1436,7 @@ pub fn integrate_rodas5p_lagged_relaxed_observed(
     relaxation: LaggedRelaxation,
 ) -> CoreResult<Rodas5pLaggedResult> {
     adaptive.validate()?;
-    if relaxation == LaggedRelaxation::Cayley
+    if relaxation != LaggedRelaxation::Unit
         && (options.stage_solver != StageSolver::Richardson
             || options.staleness != StalenessRule::Off)
     {
@@ -1385,6 +1446,18 @@ pub fn integrate_rodas5p_lagged_relaxed_observed(
                 .into(),
         ));
     }
+    let transport_terms = match relaxation {
+        LaggedRelaxation::CayleyTransport { terms } => {
+            if terms > RODAS5P_LAGGED_TRANSPORT_MAX_TERMS {
+                return Err(CoreError::InvalidInput(format!(
+                    "the RODAS5P lagged transport takes at most \
+                     {RODAS5P_LAGGED_TRANSPORT_MAX_TERMS} extra terms, got {terms}"
+                )));
+            }
+            usize::from(terms)
+        }
+        LaggedRelaxation::Unit | LaggedRelaxation::Cayley => 0,
+    };
     let (mut t, tf) = t_span;
     if tf < t || y0.len() != problem.dimension {
         return Err(CoreError::InvalidInput(
@@ -1432,6 +1505,11 @@ pub fn integrate_rodas5p_lagged_relaxed_observed(
         staleness: StalenessWork::default(),
         relaxation,
         omega: 1.0,
+        transport: None,
+        transport_terms,
+        transport_rhs: vec![0.0; if transport_terms > 0 { n } else { 0 }],
+        transport_term: vec![0.0; if transport_terms > 0 { n } else { 0 }],
+        transport_work: vec![0.0; if transport_terms > 0 { n } else { 0 }],
     };
     let mut y = y0.to_vec();
     let mut h = adaptive.initial_step.min(crate::output::step_to(t, tf)?);
@@ -1541,8 +1619,11 @@ pub fn integrate_rodas5p_lagged_relaxed_observed(
             jacobian_reuses: reuses,
             lu: ws.lu_kind,
             driver: match (options.stage_solver, options.staleness) {
+                (StageSolver::Richardson, StalenessRule::Off) if transport_terms > 0 => {
+                    RODAS5P_LAGGED_RICHARDSON_TRANSPORT_DRIVER_ID
+                }
                 (StageSolver::Richardson, StalenessRule::Off)
-                    if relaxation == LaggedRelaxation::Cayley =>
+                    if relaxation != LaggedRelaxation::Unit =>
                 {
                     RODAS5P_LAGGED_RICHARDSON_CAYLEY_DRIVER_ID
                 }
