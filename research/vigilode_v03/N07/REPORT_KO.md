@@ -1,0 +1,15 @@
+# V03-N07 연구 결과
+
+판정: completed / qualified_limited. Fixed finite family over Q, common observation closure, all-shift polynomial identity, exact represented relation admission and actual-shift/full-residual validation. 일반 adaptive/DAE/비선형 solver reduction은 미수행.
+
+정확 RREF와 독립 word-span 계산: handoff 3x3 two noncommuting modes C=e1 closure ranks 1->2->2, full residual rows 3->3; 기존 exchange two cells, rates (2,1),(1,2), cell totals 2->2 and Bbar=0, full residual rows 4->4; existing repeated Jordan blocks first coordinate 1->2->2, full residual rows 4->4. SymPy 476 assertions across six cases, Wolfram exact cross-check. All-shift intertwining Q(I-zB)^-1=(I-zBbar)^-1 Q, with actual source domain; inverse polynomial (I-zB)P_B=d_B I. Input columns retain identity. DVR rank equality is not module equality; no restricted-controller minimality claim.
+
+Runtime: new opt-in frg_observation module. Exact singleton interval relation admission QV=I, C=CVQ, QB=Bbar Q and both monic annihilators. Immutable family object identity; changed epoch/object rejected. Both denominator margins, actual full/reduced N06 gain and outward full original residual; old polynomial estimate remains ConditionalF64 in its own coordinate space. Adaptive factorization unproved -> refusal. The caller's output unchanged on failure. Original residual not omitted; no general arbitrary callback proof.
+
+Handoff: two selected shifted modes on rhs in retained lift image reproduce first readout 0.5333333333333333, second-step full residual upper 1.1102230246251565e-16. Hidden RHS case refused by full residual; full route accepted. Hidden source pole and near-pole refused even when reduced regular. B_K K=2^20, det=4 but actual gain 262144.5 vs reduced 0.5. Small gain limit correctly rejects.
+
+Exchange: both existing provider modes, z=.25 and rhs=(.75,.25,.25,.75), reduced candidate refused despite totals conserved. Full accepted, original residual 5.551115123125783e-17, error bound 6.344131569286612e-17; existing specialized full direct/polynomial results agree; keep native full route.
+
+Jordan: same fixed z=.25, four identical-per-block RHS, equal full residual tol 1e-12 and full error budget 1e-11. Both routes meet budget; compare direct solution. Full 8 operator actions / 128 dense matvec terms; reduced 8 / 32, restriction 32, lift 32; both full residual 64 and physical readout 16. Total selected terms full 208 vs reduced 176 (15.38% fewer), not total FLOPs. Joint setup relation matrix terms 400 including 32 injection port terms, inverse setups 2 (4+2 columns), gain matrix-product terms 64+8, polynomial setups 2. No standalone baseline setup time or actual wall-time crossover measured; no mandatory activation or G0 speedup claim. Keep candidate opt-in for repeated RHS in valid lift image; fallback full.
+
+Native subagent unavailable. Direct source review and separate exact CAS. Final Rust run and manifests referenced in VALIDATION_SUMMARY.json. Initial accounting label corrected; preserve both runs. Fixed DAG/main/RC2/G0 preserved. Next N08 global discrete goal, not dependent on promoting N07 reduction to a production solver.

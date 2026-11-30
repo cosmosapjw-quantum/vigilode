@@ -1,0 +1,84 @@
+{
+  "node": "V03-N07",
+  "base_commit": "40209d5435f75fdd9719f544424c432ef1da2125",
+  "availability": "available",
+  "evidence_status": "derived and implementation-verified for declared finite family and tested represented shifts; downstream admission required",
+  "limits": [
+    "Fixed finite family over Q for exact closure, immutable represented binary64 dense runtime n<=8, modes<=3 and rows<=8; tested dimensions 2,3,4. No arbitrary state/time-dependent operator or DAE reduction.",
+    "Exact RREF setup is a separate Python constructor for declared fixtures; Rust verifies supplied represented Q,V,Bbar, retained rows and annihilators by singleton intervals, not general exact rational construction in Rust or floating rank inference. No DVR module equality from rank.",
+    "Closure preserves declared linear observations under externally specified words at admissible source shifts. Adaptive guard factorization unproved and refused. Input columns/IDs preserved independently; no automatic full-state lift or permission to omit residual components.",
+    "Legacy polynomial estimate remains ConditionalF64, with explicit full/reduced coordinates. Separate outward actual-shift gain and full original residual check bound the current represented solution and readouts. No arbitrary callback claim or uniform numerical margin over all shifts.",
+    "All-in cost scope is selected logical dense product terms, not CPU FLOPs or runtime speedup. Joint setup includes both full and reduced plans; no standalone full-only setup timing or actual break-even. No automatic production activation or G0 requalification.",
+    "Native subagent unavailable; direct code review with separate SymPy and Wolfram computations. No independent model review or separate red-before-green build. Initial work counter label corrected and both runs retained.",
+    "No next-node execution; frozen DAG, historical failures, main and RC2 preserved."
+  ],
+  "validation": "VALIDATION_SUMMARY.json",
+  "port": "all_shift_action",
+  "api": "Family::new, Closure::bind, Closure::prepare, Prepared::apply_full/apply_reduced, ClosureWorkspace",
+  "formula": "(I-zB)P_B(z)=d_B(z)I; Q(I-zB)^-1=(I-zBbar)^-1 Q on admitted source domain",
+  "numerical_admission": "outward source/reduced denominator margin and N06 actual shifted inverse gain; conditional legacy polynomial, full original outward residual and readout correction, output unchanged on refusal",
+  "handoff": {
+    "rank": 2,
+    "word_output": 0.5333333333333333,
+    "last_step_full_residual_upper": 1.1102230246251565e-16,
+    "work": {
+      "relation_matrix_terms": 490,
+      "setup_attempts": 1,
+      "shift_setups": 2,
+      "full_gain_work": {
+        "pencil_entries": 18,
+        "inverse_setups": 2,
+        "inverse_columns": 6,
+        "matrix_product_terms": 54,
+        "matvec_terms": 0,
+        "norm_terms": 36,
+        "full_residual_products": 0,
+        "projection_checks": 0
+      },
+      "reduced_gain_work": {
+        "pencil_entries": 8,
+        "inverse_setups": 2,
+        "inverse_columns": 4,
+        "matrix_product_terms": 16,
+        "matvec_terms": 0,
+        "norm_terms": 16,
+        "full_residual_products": 0,
+        "projection_checks": 0
+      },
+      "polynomial_setups": 4,
+      "applications": 4,
+      "refused": 1,
+      "restriction_terms": 18,
+      "lift_terms": 18,
+      "full_operator_actions": 3,
+      "full_matvec_terms": 27,
+      "reduced_operator_actions": 6,
+      "reduced_matvec_terms": 24,
+      "full_residual_terms": 36,
+      "physical_readout_terms": 9,
+      "port_terms": 18
+    },
+    "hidden_rhs_refused": true,
+    "full_fallback_accepted": true
+  },
+  "nonnormal": {
+    "K": 1048576,
+    "det": "4",
+    "inverse": [
+      [
+        "1/2",
+        "262144"
+      ],
+      [
+        "0",
+        "1/2"
+      ]
+    ],
+    "gain_inf": "524289/2"
+  },
+  "evidence": [
+    "THEORY.md",
+    "attempt02/frg_observation_closure.stdout",
+    "WOLFRAM_EXACT.json"
+  ]
+}

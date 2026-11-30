@@ -1,0 +1,116 @@
+{
+  "node": "V03-N07",
+  "base": "40209d5435f75fdd9719f544424c432ef1da2125",
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-v03-n07-20261130",
+  "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+  "cargo": "cargo 1.94.1 (29ea6fb6a 2026-03-24)",
+  "started": "2026-11-30T11:28:33.834389+00:00",
+  "inputs_before": {
+    "Cargo.lock": "9aae832df381d97b2f6775f97037c346ab1acc6dd0245e34eb43a6fdab4985df",
+    "rust-toolchain.toml": "f53198ae4fdecfd87da36fe431c771b54c51e975d01c0e99f653bc14d5d48211",
+    "crates/rodas5p-core/src/directed.rs": "668d88f03ebfccdfde54867a5ab544691d796edb8f9f267d7cc5ad3a0fa1a4ef",
+    "crates/rodas5p-core/src/matrix.rs": "e742ff677fa3780777e2a001bf4bd3db207366ba7901a8f812cb7fb232c0fc21",
+    "crates/rodas5p-core/src/frg_connection.rs": "6c4a42f607f81b215f01cdcc0f4f13fdd15438fa7c835ae440db361d73c57df9",
+    "crates/rodas5p-core/src/invariant_module.rs": "c1f493466bfb10ee17be2134110de5fad68b438f09acd58160c562ba7bc8faa0",
+    "crates/rodas5p-integrators/src/lib.rs": "92ecdf5af6775c9399215b4df98ffb604e004b17823aa0b5a969ac4c03870b31",
+    "crates/rodas5p-integrators/src/frg_observation.rs": "9afb7de72308330fb30f8e8f27a280451a9a0e7e42a8ddf086abb4dd0ad9512e",
+    "crates/rodas5p-integrators/src/polynomial_resolvent.rs": "a6155b4bddd83ab9cd9a225891528d6bcb8831e7585d672e02e9691da8f3c444",
+    "crates/rodas5p-integrators/src/conditioned_polynomial.rs": "8496bab86d803e7163a4fbdff5dcdd6976785ce83a9c5ca8275562f55b5c20ef",
+    "crates/rodas5p-integrators/tests/frg_observation_closure.rs": "27054301bed0382069f69cd064de65816043c42f416dfe09f1cffc3eef5d32fc",
+    "crates/rodas5p-integrators/tests/frontier_polynomial_provider.rs": "4b5ee42ba2d687fdffca34103732d85a2b639a4184a6234e67b0f7c2af2cfafa",
+    "crates/rodas5p-integrators/tests/conditioned_polynomial_contracts.rs": "ae062bf0403d12226637f8b92cf4da9ff0c344ec4307412166ba54571fff1bd4",
+    "research/vigilode_v03/N07/EXACT_RESULTS.json": "a27cd8b4c99c512b5005d6957c9fe6666687a19545e7cfeb9289b0e165c2cc24",
+    "research/vigilode_v03/N07/run_observation.py": "ec149e60e3bfb6cc6981cf0ed6246356f4c93995aeb01ab3de8167de5f2a84a3"
+  },
+  "build_argv": [
+    "bash",
+    "tools/cargo-offline.sh",
+    "--vendor-dir",
+    "/home/cosmosapjw/vigilode-preserved/20261129-vr6c-scoped-delivery/extract/vigilode-scoped-rc2-offline/vendor",
+    "test",
+    "--frozen",
+    "-p",
+    "rodas5p-integrators",
+    "--profile",
+    "measurement",
+    "-j",
+    "2",
+    "--test",
+    "frg_observation_closure",
+    "--test",
+    "frontier_polynomial_provider",
+    "--test",
+    "conditioned_polynomial_contracts",
+    "--no-run",
+    "--message-format=json"
+  ],
+  "limits": {
+    "build_timeout": 600,
+    "build_jobs": 2,
+    "test_threads": 1,
+    "address_space_mib": 512,
+    "suite_timeout_seconds": 30,
+    "cpu_seconds_per_suite": 80,
+    "max_dimension": 8,
+    "max_attempts_per_trace": 32,
+    "max_fixtures": 12,
+    "max_connections": 4
+  },
+  "build_exit": 0,
+  "build_seconds": 61.370988452923484,
+  "tests": [
+    {
+      "name": "frg_observation_closure",
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/frg_observation_closure-2a4d3128cbb9384d",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "seconds": 0.004299790016375482,
+      "binary_sha256": "7f4c4728808e7c4b477c0cdf013dc279c2eb0b25679e5795f0997b7d6e223cb7"
+    },
+    {
+      "name": "frontier_polynomial_provider",
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/frontier_polynomial_provider-996a23b2d0a55ea4",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "seconds": 0.002997339004650712,
+      "binary_sha256": "9f79ecbcb33119ed58acfcb80bee8b829917b9b106398df33b51cff8fda7e673"
+    },
+    {
+      "name": "conditioned_polynomial_contracts",
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/conditioned_polynomial_contracts-a3fafefa738d7bef",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "seconds": 0.0030969339422881603,
+      "binary_sha256": "8f8a31f145b2c5d401f3bc95cae2064487a9f94416e5a9bf952fdd68972216d8"
+    }
+  ],
+  "inputs_after": {
+    "Cargo.lock": "9aae832df381d97b2f6775f97037c346ab1acc6dd0245e34eb43a6fdab4985df",
+    "rust-toolchain.toml": "f53198ae4fdecfd87da36fe431c771b54c51e975d01c0e99f653bc14d5d48211",
+    "crates/rodas5p-core/src/directed.rs": "668d88f03ebfccdfde54867a5ab544691d796edb8f9f267d7cc5ad3a0fa1a4ef",
+    "crates/rodas5p-core/src/matrix.rs": "e742ff677fa3780777e2a001bf4bd3db207366ba7901a8f812cb7fb232c0fc21",
+    "crates/rodas5p-core/src/frg_connection.rs": "6c4a42f607f81b215f01cdcc0f4f13fdd15438fa7c835ae440db361d73c57df9",
+    "crates/rodas5p-core/src/invariant_module.rs": "c1f493466bfb10ee17be2134110de5fad68b438f09acd58160c562ba7bc8faa0",
+    "crates/rodas5p-integrators/src/lib.rs": "92ecdf5af6775c9399215b4df98ffb604e004b17823aa0b5a969ac4c03870b31",
+    "crates/rodas5p-integrators/src/frg_observation.rs": "9afb7de72308330fb30f8e8f27a280451a9a0e7e42a8ddf086abb4dd0ad9512e",
+    "crates/rodas5p-integrators/src/polynomial_resolvent.rs": "a6155b4bddd83ab9cd9a225891528d6bcb8831e7585d672e02e9691da8f3c444",
+    "crates/rodas5p-integrators/src/conditioned_polynomial.rs": "8496bab86d803e7163a4fbdff5dcdd6976785ce83a9c5ca8275562f55b5c20ef",
+    "crates/rodas5p-integrators/tests/frg_observation_closure.rs": "27054301bed0382069f69cd064de65816043c42f416dfe09f1cffc3eef5d32fc",
+    "crates/rodas5p-integrators/tests/frontier_polynomial_provider.rs": "4b5ee42ba2d687fdffca34103732d85a2b639a4184a6234e67b0f7c2af2cfafa",
+    "crates/rodas5p-integrators/tests/conditioned_polynomial_contracts.rs": "ae062bf0403d12226637f8b92cf4da9ff0c344ec4307412166ba54571fff1bd4",
+    "research/vigilode_v03/N07/EXACT_RESULTS.json": "a27cd8b4c99c512b5005d6957c9fe6666687a19545e7cfeb9289b0e165c2cc24",
+    "research/vigilode_v03/N07/run_observation.py": "ec149e60e3bfb6cc6981cf0ed6246356f4c93995aeb01ab3de8167de5f2a84a3"
+  },
+  "inputs_unchanged": true,
+  "status": "PASS",
+  "finished": "2026-11-30T11:29:35.224468+00:00"
+}

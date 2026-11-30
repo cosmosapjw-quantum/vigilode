@@ -1,0 +1,117 @@
+{
+  "node": "V03-N07",
+  "base_commit": "40209d5435f75fdd9719f544424c432ef1da2125",
+  "theory_steps": [
+    {
+      "id": "R1",
+      "performed": "fixed family and required rows/ports",
+      "evidence": "CLOSURE_RECORD.json"
+    },
+    {
+      "id": "R2",
+      "performed": "Cayley-Hamilton polynomial and switched observability correspondence",
+      "evidence": "LITERATURE_CHECK.md"
+    },
+    {
+      "id": "R3",
+      "performed": "field closure and conditioning distinction",
+      "evidence": "THEORY.md"
+    },
+    {
+      "id": "R4",
+      "performed": "exact versus represented admission",
+      "evidence": "THEORY.md"
+    },
+    {
+      "id": "R5",
+      "performed": "polynomial resolvent and quotient identities",
+      "evidence": "THEORY.md"
+    },
+    {
+      "id": "R6",
+      "performed": "independent word-span and symbolic CAS checks; no native model reviewer",
+      "evidence": "EXACT_RESULTS.json"
+    },
+    {
+      "id": "R7",
+      "performed": "nonnormal determinant/gain discriminator",
+      "evidence": "EXACT_RESULTS.json"
+    },
+    {
+      "id": "R8",
+      "performed": "family-specific proper/full rank policy",
+      "evidence": "REDUCTION_DECISION.json"
+    },
+    {
+      "id": "R9",
+      "performed": "immutable family and explicit gain/domain checks",
+      "evidence": "ALL_SHIFT_ACTION.json"
+    },
+    {
+      "id": "R10",
+      "performed": "limited closure and next N08",
+      "evidence": "NODE_CLOSEOUT.json"
+    }
+  ],
+  "coding_steps": [
+    {
+      "id": "C1",
+      "performed": "read pinned existing polynomial/invariant modules",
+      "evidence": "SOURCE_IDENTITIES.json"
+    },
+    {
+      "id": "C2",
+      "performed": "actual kernel and N06 original residual/gain mapping",
+      "evidence": "THEORY.md"
+    },
+    {
+      "id": "C3",
+      "performed": "setup and prepared shift reuse",
+      "evidence": "crates/rodas5p-integrators/src/frg_observation.rs"
+    },
+    {
+      "id": "C4",
+      "performed": "exact constructor and fixed runtime tests",
+      "evidence": "CHECKPOINT.json"
+    },
+    {
+      "id": "C5",
+      "performed": "opt-in fixed-family implementation",
+      "evidence": "crates/rodas5p-integrators/src/frg_observation.rs"
+    },
+    {
+      "id": "C6",
+      "performed": "negative contracts actually executed",
+      "evidence": "attempt02/EXECUTION.json"
+    },
+    {
+      "id": "C7",
+      "performed": "direct solution, native provider and full residual comparison",
+      "evidence": "attempt02/frg_observation_closure.stdout"
+    },
+    {
+      "id": "C8",
+      "performed": "same budget RHS and logical work; no timing crossover",
+      "evidence": "REDUCTION_DECISION.json"
+    },
+    {
+      "id": "C9",
+      "performed": "same-context review, counter repair, exact CAS; native reviewer unavailable",
+      "evidence": "REVIEW.md"
+    },
+    {
+      "id": "C10",
+      "performed": "scoped closeout and next N08",
+      "evidence": "NODE_CLOSEOUT.json"
+    }
+  ],
+  "limitations": [
+    "Fixed finite family over Q for exact closure, immutable represented binary64 dense runtime n<=8, modes<=3 and rows<=8; tested dimensions 2,3,4. No arbitrary state/time-dependent operator or DAE reduction.",
+    "Exact RREF setup is a separate Python constructor for declared fixtures; Rust verifies supplied represented Q,V,Bbar, retained rows and annihilators by singleton intervals, not general exact rational construction in Rust or floating rank inference. No DVR module equality from rank.",
+    "Closure preserves declared linear observations under externally specified words at admissible source shifts. Adaptive guard factorization unproved and refused. Input columns/IDs preserved independently; no automatic full-state lift or permission to omit residual components.",
+    "Legacy polynomial estimate remains ConditionalF64, with explicit full/reduced coordinates. Separate outward actual-shift gain and full original residual check bound the current represented solution and readouts. No arbitrary callback claim or uniform numerical margin over all shifts.",
+    "All-in cost scope is selected logical dense product terms, not CPU FLOPs or runtime speedup. Joint setup includes both full and reduced plans; no standalone full-only setup timing or actual break-even. No automatic production activation or G0 requalification.",
+    "Native subagent unavailable; direct code review with separate SymPy and Wolfram computations. No independent model review or separate red-before-green build. Initial work counter label corrected and both runs retained.",
+    "No next-node execution; frozen DAG, historical failures, main and RC2 preserved."
+  ]
+}

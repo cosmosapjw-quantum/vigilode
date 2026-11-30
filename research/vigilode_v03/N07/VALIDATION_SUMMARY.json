@@ -1,0 +1,119 @@
+{
+  "node": "V03-N07",
+  "outcome": "qualified_limited",
+  "base_commit": "40209d5435f75fdd9719f544424c432ef1da2125",
+  "acceptance": [
+    {
+      "id": "N07-A1",
+      "status": "PASS_SCOPED",
+      "scope": "Exact symbolic two-mode noncommuting 3x3 all-shift relation and ordered two-resolvent word, Wolfram and SymPy.",
+      "evidence": [
+        "EXACT_RESULTS.json",
+        "WOLFRAM_EXACT.json",
+        "THEORY.md"
+      ]
+    },
+    {
+      "id": "N07-A2",
+      "status": "PASS_SCOPED",
+      "scope": "Six exact cases for handoff, existing exchange and repeated Jordan families, complete declared row closure with one-step invariance; proper and full residual row cases.",
+      "evidence": [
+        "EXACT_RESULTS.json",
+        "attempt02/frg_observation_closure.stdout"
+      ]
+    },
+    {
+      "id": "N07-A3",
+      "status": "PASS_SCOPED",
+      "scope": "Hidden source pole/near-pole, actual full nonnormal gain, missing retained row and input ID, changed family, off-image RHS refusal, adaptive guard refusal.",
+      "evidence": [
+        "attempt02/frg_observation_closure.stdout",
+        "EXACT_RESULTS.json"
+      ]
+    },
+    {
+      "id": "N07-A4",
+      "status": "PASS_SCOPED",
+      "scope": "Legacy estimate remains conditional with explicit coordinate space; independent outward full residual/gain and output interval; no promotion to generic solver certificate.",
+      "evidence": [
+        "attempt02/frg_observation_closure.stdout",
+        "REVIEW.md"
+      ]
+    }
+  ],
+  "checks": {
+    "exact": {
+      "assertions": 476,
+      "cases": 6,
+      "exit": 0,
+      "record": "EXACT_RUN.json"
+    },
+    "wolfram": {
+      "record": "WOLFRAM_EXACT.json"
+    },
+    "final_rust": {
+      "passed": 6,
+      "frontier_polynomial_regression_passed": 8,
+      "conditioned_polynomial_regression_passed": 18,
+      "build_seconds": 45.417464724043384,
+      "tests": [
+        {
+          "name": "frg_observation_closure",
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/frg_observation_closure-2a4d3128cbb9384d",
+            "--test-threads=1",
+            "--nocapture"
+          ],
+          "exit": 0,
+          "seconds": 0.004320067004300654,
+          "binary_sha256": "3d153c01a32a17ca9991ef72e50188c917651f3a7b9365e66007649b39d1e5d9"
+        },
+        {
+          "name": "frontier_polynomial_provider",
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/frontier_polynomial_provider-996a23b2d0a55ea4",
+            "--test-threads=1",
+            "--nocapture"
+          ],
+          "exit": 0,
+          "seconds": 0.002889040973968804,
+          "binary_sha256": "783fe9a2e967df9dd880b803028be91f40f756a4559cf5b628767ec3f532d691"
+        },
+        {
+          "name": "conditioned_polynomial_contracts",
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/conditioned_polynomial_contracts-a3fafefa738d7bef",
+            "--test-threads=1",
+            "--nocapture"
+          ],
+          "exit": 0,
+          "seconds": 0.003565140999853611,
+          "binary_sha256": "a7558a76800e8e38ca690536ce3684a5a232111417ac91b08c1daea4efc323df"
+        }
+      ],
+      "inputs_unchanged": true,
+      "record": "attempt02/EXECUTION.json"
+    },
+    "review": {
+      "native_subagent": "NOT_RUN_UNAVAILABLE",
+      "kind": "same_context_review_and_separate_exact_CAS",
+      "record": "REVIEW.md"
+    }
+  },
+  "prior_run": "attempt01/EXECUTION.json",
+  "limitations": [
+    "Fixed finite family over Q for exact closure, immutable represented binary64 dense runtime n<=8, modes<=3 and rows<=8; tested dimensions 2,3,4. No arbitrary state/time-dependent operator or DAE reduction.",
+    "Exact RREF setup is a separate Python constructor for declared fixtures; Rust verifies supplied represented Q,V,Bbar, retained rows and annihilators by singleton intervals, not general exact rational construction in Rust or floating rank inference. No DVR module equality from rank.",
+    "Closure preserves declared linear observations under externally specified words at admissible source shifts. Adaptive guard factorization unproved and refused. Input columns/IDs preserved independently; no automatic full-state lift or permission to omit residual components.",
+    "Legacy polynomial estimate remains ConditionalF64, with explicit full/reduced coordinates. Separate outward actual-shift gain and full original residual check bound the current represented solution and readouts. No arbitrary callback claim or uniform numerical margin over all shifts.",
+    "All-in cost scope is selected logical dense product terms, not CPU FLOPs or runtime speedup. Joint setup includes both full and reduced plans; no standalone full-only setup timing or actual break-even. No automatic production activation or G0 requalification.",
+    "Native subagent unavailable; direct code review with separate SymPy and Wolfram computations. No independent model review or separate red-before-green build. Initial work counter label corrected and both runs retained.",
+    "No next-node execution; frozen DAG, historical failures, main and RC2 preserved."
+  ],
+  "ports": {
+    "closure_record": "CLOSURE_RECORD.json",
+    "all_shift_action": "ALL_SHIFT_ACTION.json",
+    "reduction_decision": "REDUCTION_DECISION.json"
+  },
+  "recorded_at_utc": "2026-11-30T11:35:32.587226+00:00"
+}

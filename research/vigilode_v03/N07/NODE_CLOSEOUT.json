@@ -1,0 +1,82 @@
+{
+  "node": "V03-N07",
+  "execution_state": "completed",
+  "outcome": "qualified_limited",
+  "base_commit": "40209d5435f75fdd9719f544424c432ef1da2125",
+  "research_findings_ready": true,
+  "acceptance": [
+    {
+      "id": "N07-A1",
+      "status": "PASS_SCOPED",
+      "scope": "Exact symbolic two-mode noncommuting 3x3 all-shift relation and ordered two-resolvent word, Wolfram and SymPy.",
+      "evidence": [
+        "EXACT_RESULTS.json",
+        "WOLFRAM_EXACT.json",
+        "THEORY.md"
+      ]
+    },
+    {
+      "id": "N07-A2",
+      "status": "PASS_SCOPED",
+      "scope": "Six exact cases for handoff, existing exchange and repeated Jordan families, complete declared row closure with one-step invariance; proper and full residual row cases.",
+      "evidence": [
+        "EXACT_RESULTS.json",
+        "attempt02/frg_observation_closure.stdout"
+      ]
+    },
+    {
+      "id": "N07-A3",
+      "status": "PASS_SCOPED",
+      "scope": "Hidden source pole/near-pole, actual full nonnormal gain, missing retained row and input ID, changed family, off-image RHS refusal, adaptive guard refusal.",
+      "evidence": [
+        "attempt02/frg_observation_closure.stdout",
+        "EXACT_RESULTS.json"
+      ]
+    },
+    {
+      "id": "N07-A4",
+      "status": "PASS_SCOPED",
+      "scope": "Legacy estimate remains conditional with explicit coordinate space; independent outward full residual/gain and output interval; no promotion to generic solver certificate.",
+      "evidence": [
+        "attempt02/frg_observation_closure.stdout",
+        "REVIEW.md"
+      ]
+    }
+  ],
+  "output_ports": {
+    "closure_record": "CLOSURE_RECORD.json",
+    "all_shift_action": "ALL_SHIFT_ACTION.json",
+    "reduction_decision": "REDUCTION_DECISION.json"
+  },
+  "evidence": {
+    "exact_assertions": 476,
+    "n07_rust_passed": 6,
+    "polynomial_regression_passed": 26,
+    "runtime_record": "attempt02/EXECUTION.json",
+    "review": "REVIEW.md"
+  },
+  "implementation": {
+    "opt_in_module": true,
+    "native_solver_changed": false,
+    "existing_polynomial_kernel_reused": true,
+    "adaptive_quotient_admitted": false,
+    "production_speedup_claim": false
+  },
+  "limits": [
+    "Fixed finite family over Q for exact closure, immutable represented binary64 dense runtime n<=8, modes<=3 and rows<=8; tested dimensions 2,3,4. No arbitrary state/time-dependent operator or DAE reduction.",
+    "Exact RREF setup is a separate Python constructor for declared fixtures; Rust verifies supplied represented Q,V,Bbar, retained rows and annihilators by singleton intervals, not general exact rational construction in Rust or floating rank inference. No DVR module equality from rank.",
+    "Closure preserves declared linear observations under externally specified words at admissible source shifts. Adaptive guard factorization unproved and refused. Input columns/IDs preserved independently; no automatic full-state lift or permission to omit residual components.",
+    "Legacy polynomial estimate remains ConditionalF64, with explicit full/reduced coordinates. Separate outward actual-shift gain and full original residual check bound the current represented solution and readouts. No arbitrary callback claim or uniform numerical margin over all shifts.",
+    "All-in cost scope is selected logical dense product terms, not CPU FLOPs or runtime speedup. Joint setup includes both full and reduced plans; no standalone full-only setup timing or actual break-even. No automatic production activation or G0 requalification.",
+    "Native subagent unavailable; direct code review with separate SymPy and Wolfram computations. No independent model review or separate red-before-green build. Initial work counter label corrected and both runs retained.",
+    "No next-node execution; frozen DAG, historical failures, main and RC2 preserved."
+  ],
+  "next_node": "V03-N08",
+  "next_node_executed": false,
+  "next_contract": "../../../docs/ssot/vigilode-v0.3-frg-20261130/nodes/V03-N08.md",
+  "publication": {
+    "status": "PENDING",
+    "record": "PUBLICATION_RECEIPT.json"
+  },
+  "closed_at_utc": "2026-11-30T11:35:32.587226+00:00"
+}

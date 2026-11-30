@@ -1,0 +1,518 @@
+{
+  "node": "V03-N07",
+  "base_commit": "40209d5435f75fdd9719f544424c432ef1da2125",
+  "availability": "available",
+  "evidence_status": "derived and implementation-verified for declared finite family and tested represented shifts; downstream admission required",
+  "limits": [
+    "Fixed finite family over Q for exact closure, immutable represented binary64 dense runtime n<=8, modes<=3 and rows<=8; tested dimensions 2,3,4. No arbitrary state/time-dependent operator or DAE reduction.",
+    "Exact RREF setup is a separate Python constructor for declared fixtures; Rust verifies supplied represented Q,V,Bbar, retained rows and annihilators by singleton intervals, not general exact rational construction in Rust or floating rank inference. No DVR module equality from rank.",
+    "Closure preserves declared linear observations under externally specified words at admissible source shifts. Adaptive guard factorization unproved and refused. Input columns/IDs preserved independently; no automatic full-state lift or permission to omit residual components.",
+    "Legacy polynomial estimate remains ConditionalF64, with explicit full/reduced coordinates. Separate outward actual-shift gain and full original residual check bound the current represented solution and readouts. No arbitrary callback claim or uniform numerical margin over all shifts.",
+    "All-in cost scope is selected logical dense product terms, not CPU FLOPs or runtime speedup. Joint setup includes both full and reduced plans; no standalone full-only setup timing or actual break-even. No automatic production activation or G0 requalification.",
+    "Native subagent unavailable; direct code review with separate SymPy and Wolfram computations. No independent model review or separate red-before-green build. Initial work counter label corrected and both runs retained.",
+    "No next-node execution; frozen DAG, historical failures, main and RC2 preserved."
+  ],
+  "validation": "VALIDATION_SUMMARY.json",
+  "port": "closure_record",
+  "field": "Q",
+  "method": "exact RREF row span closure and independent word-span rank (length <=3), final one-step invariance",
+  "cases": [
+    {
+      "id": "handoff",
+      "rank": 2,
+      "dimension": 3,
+      "ranks": [
+        1,
+        2,
+        2
+      ],
+      "Q": [
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "1",
+          "0"
+        ]
+      ],
+      "Bbar": [
+        [
+          [
+            "-1",
+            "1"
+          ],
+          [
+            "0",
+            "-2"
+          ]
+        ],
+        [
+          [
+            "-1",
+            "0"
+          ],
+          [
+            "1",
+            "-1"
+          ]
+        ]
+      ],
+      "denominators": [
+        "(z + 1)*(2*z + 1)*(3*z + 1)",
+        "(z + 1)**2*(4*z + 1)"
+      ],
+      "reduced_denominators": [
+        "(z + 1)*(2*z + 1)",
+        "(z + 1)**2"
+      ],
+      "ports": [
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "1",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "handoff_full_residual",
+      "rank": 3,
+      "dimension": 3,
+      "ranks": [
+        3,
+        3
+      ],
+      "Q": [
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "1"
+        ]
+      ],
+      "Bbar": [
+        [
+          [
+            "-1",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "-2",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "-3"
+          ]
+        ],
+        [
+          [
+            "-1",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "-1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "-4"
+          ]
+        ]
+      ],
+      "denominators": [
+        "(z + 1)*(2*z + 1)*(3*z + 1)",
+        "(z + 1)**2*(4*z + 1)"
+      ],
+      "reduced_denominators": [
+        "(z + 1)*(2*z + 1)*(3*z + 1)",
+        "(z + 1)**2*(4*z + 1)"
+      ],
+      "ports": [
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "exchange_totals",
+      "rank": 2,
+      "dimension": 4,
+      "ranks": [
+        2,
+        2
+      ],
+      "Q": [
+        [
+          "1",
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "1",
+          "1"
+        ]
+      ],
+      "Bbar": [
+        [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ]
+      ],
+      "denominators": [
+        "(3*z + 1)**2",
+        "(3*z + 1)**2"
+      ],
+      "reduced_denominators": [
+        "1",
+        "1"
+      ],
+      "ports": [
+        [
+          "1",
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "1",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "exchange_full_residual",
+      "rank": 4,
+      "dimension": 4,
+      "ranks": [
+        4,
+        4
+      ],
+      "Q": [
+        [
+          "1",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "1"
+        ]
+      ],
+      "Bbar": [
+        [
+          [
+            "-2",
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "2",
+            "-1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "-2",
+            "1"
+          ],
+          [
+            "0",
+            "0",
+            "2",
+            "-1"
+          ]
+        ],
+        [
+          [
+            "-1",
+            "2",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "-2",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "-1",
+            "2"
+          ],
+          [
+            "0",
+            "0",
+            "1",
+            "-2"
+          ]
+        ]
+      ],
+      "denominators": [
+        "(3*z + 1)**2",
+        "(3*z + 1)**2"
+      ],
+      "reduced_denominators": [
+        "(3*z + 1)**2",
+        "(3*z + 1)**2"
+      ],
+      "ports": [
+        [
+          "1",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "actual_jordan",
+      "rank": 2,
+      "dimension": 4,
+      "ranks": [
+        1,
+        2,
+        2
+      ],
+      "Q": [
+        [
+          "1",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "1",
+          "0",
+          "0"
+        ]
+      ],
+      "Bbar": [
+        [
+          [
+            "-2",
+            "1"
+          ],
+          [
+            "0",
+            "-2"
+          ]
+        ]
+      ],
+      "denominators": [
+        "(2*z + 1)**4"
+      ],
+      "reduced_denominators": [
+        "(2*z + 1)**2"
+      ],
+      "ports": [
+        [
+          "1",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "1",
+          "0",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "actual_jordan_full_residual",
+      "rank": 4,
+      "dimension": 4,
+      "ranks": [
+        4,
+        4
+      ],
+      "Q": [
+        [
+          "1",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "1"
+        ]
+      ],
+      "Bbar": [
+        [
+          [
+            "-2",
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "-2",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "-2",
+            "1"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "-2"
+          ]
+        ]
+      ],
+      "denominators": [
+        "(2*z + 1)**4"
+      ],
+      "reduced_denominators": [
+        "(2*z + 1)**4"
+      ],
+      "ports": [
+        [
+          "1",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "1"
+        ]
+      ]
+    }
+  ],
+  "evidence": [
+    "EXACT_RESULTS.json",
+    "closure_exact.py",
+    "WOLFRAM_EXACT.json"
+  ]
+}
