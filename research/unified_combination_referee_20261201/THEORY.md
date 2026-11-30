@@ -109,8 +109,8 @@ result; changing a default route, the ledger, the frozen v0.3 graph or the root 
 | # | Claim found in the repository or made in this run | Verdict | Basis |
 |---|---|---|---|
 | A1 | "RODAS5P needs fewer steps than BDF on stiff problems." | Supported at matched end-point error on the emulated set: 4.8 times fewer than BDF on Robertson and 3.3 times on HIRES at error 1e-6 (E3). Emulated, SciPy's BDF. | `E3_SUMMARY.json` |
-| A2 | "The eight sequential stages are what makes it slow." | Not supported as stated. At matched error RODAS5P and BDF need about the same number of factorizations (102 against 92 on Robertson, 208 against 147 on HIRES at 1e-6) and RODAS5P needs 6 to 10 times more Jacobians. The eight solves are small next to the factorization for the direct routes. | E3 |
-| A3 | B1's gate "at most 0.4 factorizations per accepted step" measures the benefit of lagging. | Refuted as a cost statement. Arms that pass the gate are 1.7 to 2.8 times slower in wall time on a full matrix of order 600 and 4 to 11 times slower on the gate cases. | UC-C3, UC-N3-local |
+| A2 | "The eight sequential stages are what makes it slow." | Not supported as stated. At matched error RODAS5P and BDF need about the same number of factorizations (102 against 92 on Robertson, 208 against 147 on HIRES at 1e-6) and RODAS5P needs 6 to 10 times more Jacobians. On the direct routes the eight solves cost less than the factorization from a few hundred unknowns upward (K1, UC-N3-local). | E3 |
+| A3 | B1's gate "at most 0.4 factorizations per accepted step" measures the benefit of lagging. | Refuted as a cost statement. The arms that pass the gate are 2.2 to 2.8 times slower in wall time on a full matrix of order 600 and 8 to 14 times slower on the gate cases; every lagged arm is at least 1.7 times slower on every measured case. | UC-C3, UC-N3-local |
 | A4 | "A factorization costs about `n/3` solves, so lagging pays for dense `n` above a few hundred." (made in this run before measuring) | Refuted on this host. The ratio of times is 34 at `n = 600` where the operation count gives 200: elimination is blocked, a solve streams the whole factor. | UC-N3-local, K1 |
 | A5 | "Sparse direct factorization in three dimensions is the regime where reuse pays." (made in this run before measuring) | Not supported up to 32^3 on this host: the ratio is 47 to 49, against a break-even of 53 to 96. | K2 |
 | A6 | "The W5 tables of VR3 remove the need for a fresh Jacobian." | Supported for the order (5 with an arbitrary matrix, emulated). Not supported for efficiency on stiff nonlinear problems: with an exact Jacobian the RADAU table needs 2.8 times the steps of RODAS5P on HIRES and 6 times on Robertson at error 1e-6 (E3). | E3, E4 |
@@ -200,8 +200,10 @@ for every pair of positive steps and every such `J`, however stiff.
 commute, so `C y = (z_p I + J) x` with `y = (z_p I - J) x`, and `||C y|| <= ||y||`. ∎
 
 Without the relaxation, `I - P^{-1} W(z) = -(z - z_p) P^{-1}`, whose norm reaches `|h_p/h - 1|` on the
-components with `|lambda| << z_p`. It is at least 1 as soon as the step is halved. This is the regime in
-which B1 spent its iteration budget.
+components with `|lambda| << z_p`: about twice the relaxed value for a small change of step, and at
+least 1 as soon as the step is halved. Measured on HIRES at rtol 1e-6: 126 of the 134 refreshes of the
+registered arm are spent because a stage needs a seventh iteration; the relaxation removes 27 of
+them and two transport terms 66 (`results/UC_C3_NATIVE.jsonl`).
 
 ### 6.3 Series and truncation
 

@@ -195,3 +195,10 @@ The remaining regime named in the decision rule of UC-N3-local, sparse direct fa
 three dimensions, was then measured at kernel level (`results/UC_K2_SPARSE_RATES_2D.jsonl`,
 `results/UC_K2_SPARSE_RATES_3D.jsonl`) and by a route comparison (`results/UC_C5_SUMMARY.json`). Neither
 supports the cost claim; see `THEORY.md`, sections 7 and 9.1.
+
+**Correction (appended).** The addendum for UC-N3-local quotes wall-time ratios of the transport arms
+as "8 to 11 times" on the two gate cases and "3.6 to 9 times" on Brusselator n = 400. Computed from
+`results/UC_C3_NATIVE.jsonl` they are 7.8 to 14.3 on the gate cases at rtol `1e-6` (the 14.3 is one
+slow median, one transport term, Brusselator n = 100) and 7.6 to 8.9 on Brusselator n = 400. Over
+every lagged arm and every measured case the range is 1.7 to 14.3. These numbers are diagnostics; no
+gate, prediction or decision rule of this file depends on them.

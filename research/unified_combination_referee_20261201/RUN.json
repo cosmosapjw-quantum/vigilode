@@ -49,7 +49,7 @@
     "hires": 0.3,
     "brusselator_n100": 0.193,
     "limit": 0.4,
-    "wall_ratio_to_protected_driver": "4 to 11 on the gate cases"
+    "wall_ratio_to_protected_driver": "7.8 to 14.3 on the gate cases (transport arms, rtol 1e-6)"
    }
   },
   {
@@ -238,5 +238,8 @@
    "bytes": 5059,
    "sha256": "5c6caaa2a12676b49127132a21fd108bbe7fbc01d84e1a6432d0d6e324d63ccc"
   }
- }
+ },
+ "corrections": [
+  "The addendum for UC-N3-local in PREREGISTRATION.md and the messages of commits f93e14ad and 0d15e69a quote wall-time ratios of the lagged arms as '8 to 11', '3.6 to 9' and '1.7 to 11'. The result files give: transport arms 7.8 to 14.3 on the two gate cases at rtol 1e-6 (the 14.3 is one slow median for one term on Brusselator n = 100), 7.6 to 8.9 on Brusselator n = 400, and 1.7 to 14.3 over every lagged arm and case. A correction note is appended to PREREGISTRATION.md; no gate depends on these numbers."
+ ]
 }

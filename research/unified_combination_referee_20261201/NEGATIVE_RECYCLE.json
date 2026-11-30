@@ -12,7 +12,7 @@
    "diagnosis": "The unrelaxed iteration has the factor |1 - h_p/h| on the nonstiff part and stops contracting when the step is halved (THEORY.md 6.2). Most refreshes are budget refreshes.",
    "modification": "Relaxation omega = 2h/(h + h_p) and a truncated transport series in the stored factor (theorem T1).",
    "status": "done in this run",
-   "outcome": "Count gate: Cayley alone fails (0.525, 0.561); with two transport terms it passes (0.300, 0.193). Cost: 1.7 to 11 times slower than the protected driver on every measured case. Closed as an accelerator: dense storage is refuted, and the sparse 3D regime is dominated by the matrix-free policy P2 (UC-C5).",
+   "outcome": "Count gate: Cayley alone fails (0.525, 0.561); with two transport terms it passes (0.300, 0.193). Cost: every lagged arm is 1.7 to 14 times slower than the protected driver on every measured case; the arms that pass the gate are 8 to 14 times slower on the gate cases. Closed as an accelerator: dense storage is refuted, and the sparse 3D regime is dominated by the matrix-free policy P2 (UC-C5).",
    "evidence": [
     "results/UC_C2_NATIVE.jsonl",
     "results/UC_C3_NATIVE.jsonl",

@@ -16,7 +16,7 @@ bit-for-bit 계약)은 강하다. 그러나 "타 solver 대비 구별되는 장�
 
 1. **지연 인수분해(lagged LU) 노선은 횟수로는 성공, 비용으로는 실패다.** 정리 T1(증명·수치검증 완료)을
    적용한 transport arm은 B1의 kill gate를 처음으로 통과했다(HIRES 0.300, Brusselator 0.193 인수분해/승인
-   스텝, 한도 0.4). 그러나 같은 arm이 측정한 모든 사례에서 보호 드라이버보다 1.7–11배 느리다. 원인은
+   스텝, 한도 0.4). 그러나 같은 arm이 측정한 모든 사례에서 보호 드라이버보다 2.2–14배 느리다. 원인은
    gate가 비용이 아닌 횟수를 세기 때문이다. 가속기로서는 기각을 권고한다. 마지막으로
    남았던 체제(3D 희소 인수)는 matrix-free P2가 이미 지배한다.
 2. **희소 직접 stage client는 2D 비분리 문제에서 가장 빠른 경로이고, 3D에서는 아니다.** 예약만 되어 있던
@@ -54,8 +54,8 @@ bit-for-bit 계약)은 강하다. 그러나 "타 solver 대비 구별되는 장�
 스텝 수 우위가 인수분해 수 우위로 이어지지 않는다.
 
 **F2. gate가 비용이 아닌 대리 지표를 잰다.** B1/B1c의 gate "승인 스텝당 인수분해 0.4 이하"(L-0141)는
-횟수다. 이번 실행에서 그 gate를 통과한 arm이 full Jacobian n = 600에서 1.71–2.81배, gate 사례에서
-4–11배 느렸다(`UC_N3_LOCAL_n600.jsonl`, `UC_C3_NATIVE.jsonl`). 이 호스트에서 인수분해 1회의 시간은 solve
+횟수다. 이번 실행에서 그 gate를 통과한 transport arm이 full Jacobian n = 600에서 2.15–2.81배, gate 사례에서
+8–14배 느렸다(`UC_N3_LOCAL_n600.jsonl`, `UC_C3_NATIVE.jsonl`). 이 호스트에서 인수분해 1회의 시간은 solve
 34회분으로, 연산 수 모델(n/3 = 200)의 6분의 1이다. 소거는 blocked(faer)이고 solve와 행렬-벡터 곱은 인수
 전체를 한 번씩 훑는 단일 합이기 때문이다(`UC_K1_KERNEL_RATES.jsonl`). L-0316의 gate는 보호 방법이 허용오차
 2% 변화만으로 자기 자신에게 실패한다. INVALID 7행은 실행 산출물이 아닌 literal table이었다.
@@ -109,7 +109,7 @@ stage client는 "Reserved" 한 줄이었다. 28개 능력 단위 사이의 조�
 |---|---|---|
 | UC-C1 | `rodas5p_core::resolvent_transport::CayleyTransport` | 계약 test 8개 통과, 240개 행렬 사례 검증 |
 | UC-C2 | lagged 드라이버 Cayley 완화 (사전등록) | count gate **FAIL** (0.525, 0.561) — 음성으로 기록 |
-| UC-C3 | transport 전처리기 (사전등록) | count gate **PASS** (0.300, 0.193); 시간은 4–11배 느림 |
+| UC-C3 | transport 전처리기 (사전등록) | count gate **PASS** (0.300, 0.193); gate 사례에서 시간은 8–14배 느림 |
 | UC-N3-local | full Jacobian 비용 진단 (사전등록) | n = 600에서 **반증** (1.71–2.81배 느림) |
 | UC-C4 | `MethodParams` 확장 | 신규 8 + 회귀 122 통과, 기본 경로 불변 |
 | UC-C5 | `SparseLuStageClient` | 계약 test 4개 통과; 2D 최속, 3D는 matrix-free P2에 뒤짐 |

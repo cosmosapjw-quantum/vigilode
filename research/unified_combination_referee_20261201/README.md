@@ -26,7 +26,7 @@ Verdicts in one place:
 |---|---|---|
 | UC-C1 transport kernel (theorem T1) | proof and contract tests | holds |
 | UC-C2 Cayley relaxation of the lagged driver | preregistered count gate | FAIL (0.525, 0.561 against 0.4) |
-| UC-C3 transported preconditioner | preregistered count gate | PASS (0.300, 0.193); wall time 4 to 11 times the protected driver |
+| UC-C3 transported preconditioner | preregistered count gate | PASS (0.300, 0.193); wall time 8 to 14 times the protected driver on the gate cases |
 | UC-N3-local dense cost diagnostic | preregistered | REFUTED at n = 600 (1.71 to 2.81) |
 | UC-C4 registry parameters | contract tests | holds; no default changed |
 | UC-C5 sparse direct stage client | contract tests and route comparison | fastest route in 2D; second to the matrix-free policy P2 in 3D |

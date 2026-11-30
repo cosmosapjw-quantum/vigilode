@@ -179,7 +179,7 @@
     "FAIL": 1
    },
    "evidence_before_this_run": "B1c failed its count gate (L-0141).",
-   "this_run": "Cayley relaxation fails the count gate (0.525, 0.561); transported preconditioner passes it (0.300, 0.193 with two terms). Wall time 1.7 to 11 times the protected driver on every measured case. Reachable through MethodParams::lagged_relaxation.",
+   "this_run": "Cayley relaxation fails the count gate (0.525, 0.561); transported preconditioner passes it (0.300, 0.193 with two terms). Wall time of every lagged arm 1.7 to 14 times the protected driver on every measured case. Reachable through MethodParams::lagged_relaxation.",
    "largest_modules": [
     "crates/rodas5p-integrators/src/rodas5p_lagged.rs"
    ]
@@ -278,7 +278,7 @@
     "FAIL": 8,
     "PASS": 15
    },
-   "evidence_before_this_run": "Shipped route; P1 and P2 opt-in (6 to 14 times fewer JVPs than shipped on their development set).",
+   "evidence_before_this_run": "Shipped route; the column-tested policies P1 and P2 are opt-in. The mid-adversarial report of 2026-11-29 gives P1 a factor 6 to 14 over the shipped policy.",
    "this_run": "Reachable through MethodParams::stages. UC-C5: in 2D both policies reject steps from 9216 unknowns and are 8 to 100 times slower than the sparse client; in 3D the policy P2 is the fastest route of the four (1.5 to 5.5 times faster than the sparse client from 12^3 to 24^3).",
    "largest_modules": [
     "crates/rodas5p-integrators/src/stage_clients/krylov.rs",
