@@ -169,6 +169,10 @@ pub const RODAS5P_LAGGED_GMRES_DIAGONAL_DRIVER_ID: &str = "rodas5p-lagged-gmres-
 pub const RODAS5P_LAGGED_RICHARDSON_DIAGONAL_DRIVER_ID: &str =
     "rodas5p-lagged-richardson-diagonal-v1";
 
+/// Identifier of the Richardson arm with [`LaggedRelaxation::Cayley`]
+/// (research run `research/unified_combination_referee_20261201`, node UC-C2).
+pub const RODAS5P_LAGGED_RICHARDSON_CAYLEY_DRIVER_ID: &str = "rodas5p-lagged-richardson-cayley-v1";
+
 /// The staleness bound above which `P` is refreshed before an attempt's
 /// stage solves (T2's production `q_max`; preregistered, never tuned).
 pub const RODAS5P_LAGGED_STALENESS_Q_MAX: f64 = 0.5;
@@ -240,6 +244,33 @@ pub enum StalenessRule {
     /// bound is outward: LU/monitor arithmetic and generic stage targets
     /// remain diagnostic, so this does not promote a production certificate.
     Diagonal,
+}
+
+/// Relaxation of the lagged Richardson iteration
+/// ([`integrate_rodas5p_lagged_relaxed_observed`]; research run
+/// `research/unified_combination_referee_20261201`, node UC-C2).
+///
+/// With `P = I/(h_P gamma) - J_P` stored and `W = I/(h gamma) - J_0` wanted,
+/// `I - omega P^{-1} W = -kappa C + omega P^{-1} (J_0 - J_P)` for
+/// `omega = 2 h / (h + h_P)`, `kappa = (h_P - h) / (h_P + h)` and the Cayley
+/// transform `C = (I/(h_P gamma) - J_P)^{-1} (I/(h_P gamma) + J_P)`
+/// ([`rodas5p_core::resolvent_transport`]). `C` is a contraction when `J_P`
+/// is dissipative in a Hilbert norm, so the step-ratio part of the
+/// iteration matrix is `|h - h_P| / (h + h_P) < 1` for every pair of steps.
+/// The unrelaxed iteration has `|1 - h_P / h|` there, which is 1 or more
+/// once the step is halved.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+pub enum LaggedRelaxation {
+    /// `x <- x + P^{-1} (c - W x)` from `x = P^{-1} c`: the wave-1 driver
+    /// bit for bit.
+    #[default]
+    Unit,
+    /// `x <- x + omega P^{-1} (c - W x)` from `x = omega P^{-1} c`, with
+    /// `omega = 2 h / (h + h_P)` fixed per attempt. The stage stops on
+    /// `WRMS(omega P^{-1} r) <= rho_i`, the same estimate of the stage error
+    /// within the factor `1 +- q` for the relaxed iteration matrix. A stage
+    /// solved directly (`P = W`) is unchanged.
+    Cayley,
 }
 
 /// Opt-in variants of [`integrate_rodas5p_lagged_observed`].
@@ -615,6 +646,11 @@ struct Lagged {
     abs_r: DenseMatrix,
     stop_scale: f64,
     staleness: StalenessWork,
+    /// [`LaggedRelaxation`], and the attempt's factor `omega` (exactly 1.0
+    /// with [`LaggedRelaxation::Unit`] or `h = h_P`; no product is then
+    /// formed, so the unrelaxed arithmetic is untouched).
+    relaxation: LaggedRelaxation,
+    omega: f64,
 }
 
 impl Lagged {
@@ -927,6 +963,11 @@ impl Lagged {
             self.work.richardson_iterations += 1;
             self.work.preconditioner_applications += 1;
             ws.solve(counters)?;
+            if self.omega != 1.0 {
+                for z in ws.stage_rhs.iter_mut() {
+                    *z *= self.omega;
+                }
+            }
             let norm = self.wrms(&ws.stage_rhs);
             for (x, z) in self.x.iter_mut().zip(&ws.stage_rhs) {
                 *x += z;
@@ -1058,6 +1099,15 @@ impl Lagged {
             }
         }
         let mut exact = self.p_generation == self.generation && self.p_h == h;
+        // The relaxation of this attempt's lagged stages. A refresh inside
+        // the attempt makes every later stage direct, so a stale value is
+        // never read after it.
+        self.omega = if self.relaxation == LaggedRelaxation::Cayley && self.p_h != h {
+            rodas5p_core::resolvent_transport::CayleyTransport::from_steps(h, self.p_h, ws.gamma)?
+                .omega()
+        } else {
+            1.0
+        };
         for i in 0..s {
             if i == 0 {
                 ws.stage_rhs.copy_from_slice(&ws.f0);
@@ -1100,6 +1150,11 @@ impl Lagged {
                 self.work.preconditioner_applications += 1;
                 ws.solve(counters)?;
                 self.x.copy_from_slice(&ws.stage_rhs);
+                if self.omega != 1.0 {
+                    for x in self.x.iter_mut() {
+                        *x *= self.omega;
+                    }
+                }
                 let iterated = match self.options.stage_solver {
                     StageSolver::Richardson => self.iterate(ws, problem, t, y, h, i, counters)?,
                     StageSolver::Gmres => self.iterate_gmres(ws, problem, t, y, h, i, counters)?,
@@ -1291,7 +1346,45 @@ pub fn integrate_rodas5p_lagged_observed(
     output: &OutputSchedule,
     options: Rodas5pLaggedOptions,
 ) -> CoreResult<Rodas5pLaggedResult> {
+    integrate_rodas5p_lagged_relaxed_observed(
+        problem,
+        t_span,
+        y0,
+        adaptive,
+        output,
+        options,
+        LaggedRelaxation::Unit,
+    )
+}
+
+/// [`integrate_rodas5p_lagged_observed`] with an explicit
+/// [`LaggedRelaxation`] of the Richardson iteration. `Unit` is that driver
+/// bit for bit. `Cayley` is defined for [`StageSolver::Richardson`] with
+/// [`StalenessRule::Off`] only (GMRES is invariant under a scalar multiple of
+/// its preconditioner, and the bounds of the staleness rules are those of the
+/// unrelaxed iteration matrix); every other combination is refused with
+/// [`CoreError::InvalidInput`] before any callback. The driver identifier of
+/// a `Cayley` run is [`RODAS5P_LAGGED_RICHARDSON_CAYLEY_DRIVER_ID`].
+pub fn integrate_rodas5p_lagged_relaxed_observed(
+    problem: &OdeProblem,
+    t_span: (f64, f64),
+    y0: &[f64],
+    adaptive: &AdaptiveStepConfig,
+    output: &OutputSchedule,
+    options: Rodas5pLaggedOptions,
+    relaxation: LaggedRelaxation,
+) -> CoreResult<Rodas5pLaggedResult> {
     adaptive.validate()?;
+    if relaxation == LaggedRelaxation::Cayley
+        && (options.stage_solver != StageSolver::Richardson
+            || options.staleness != StalenessRule::Off)
+    {
+        return Err(CoreError::InvalidInput(
+            "the Cayley relaxation of the RODAS5P lagged driver is defined for the Richardson \
+             stage solver without a staleness rule"
+                .into(),
+        ));
+    }
     let (mut t, tf) = t_span;
     if tf < t || y0.len() != problem.dimension {
         return Err(CoreError::InvalidInput(
@@ -1337,6 +1430,8 @@ pub fn integrate_rodas5p_lagged_observed(
         },
         stop_scale: 1.0,
         staleness: StalenessWork::default(),
+        relaxation,
+        omega: 1.0,
     };
     let mut y = y0.to_vec();
     let mut h = adaptive.initial_step.min(crate::output::step_to(t, tf)?);
@@ -1446,6 +1541,11 @@ pub fn integrate_rodas5p_lagged_observed(
             jacobian_reuses: reuses,
             lu: ws.lu_kind,
             driver: match (options.stage_solver, options.staleness) {
+                (StageSolver::Richardson, StalenessRule::Off)
+                    if relaxation == LaggedRelaxation::Cayley =>
+                {
+                    RODAS5P_LAGGED_RICHARDSON_CAYLEY_DRIVER_ID
+                }
                 (StageSolver::Richardson, StalenessRule::Off) => RODAS5P_LAGGED_DRIVER_ID,
                 (StageSolver::Gmres, StalenessRule::Off) => RODAS5P_LAGGED_GMRES_DRIVER_ID,
                 (StageSolver::Richardson, StalenessRule::Bounded) => {

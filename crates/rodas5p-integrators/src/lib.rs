@@ -567,6 +567,10 @@ pub use rodas5p_lagged::{
     integrate_rodas5p_lagged_observed, rodas5p_diagonal_staleness_bound,
     rodas5p_lagged_stage_targets, rodas5p_resolvent_staleness_bound, rodas5p_staleness_bound,
 };
+pub use rodas5p_lagged::{
+    LaggedRelaxation, RODAS5P_LAGGED_RICHARDSON_CAYLEY_DRIVER_ID,
+    integrate_rodas5p_lagged_relaxed_observed,
+};
 pub use rodas5p_matrix_free_fast::{
     AttemptCharge, AttemptLgmresSnapshot, AttemptResidualOutcome, AttemptResidualRecord,
     AttemptWorkTotals, COUPLED_TARGET_ERROR_REFERENCE, COUPLED_TARGET_INITIAL_ERROR,
