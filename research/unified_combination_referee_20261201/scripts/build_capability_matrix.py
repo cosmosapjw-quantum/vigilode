@@ -147,7 +147,7 @@ SHORTLIST = [
  dict(rank=2, pair=["L3", "L4"], title="Separable operator as a preconditioner of the matrix-free route",
       why="In 3D the matrix-free policy P2 is already the fastest route; in 2D both policies reject steps from 9216 unknowns. A preconditioner is what keeps the 3D lead as the grid grows; the operator and its exact solver exist.", plan="UC-P2"),
  dict(rank=3, pair=["I7", "L5"], title="W5 table with a frozen sparse factor and a held step",
-      why="Emulated on the Brusselator (E7): 0.44 to 0.91 of the steps of RODAS5P, 0.1 to 0.3 factorizations per step, 8 to 15 Jacobians per run, no extra solve when the step changes. Fails on stiff nonlinear problems; the route must be refused there. Target: 2D.", plan="UC-W1"),
+      why="Emulated on the Brusselator (E7, interpolated at matched error): the D6 table needs 0.60 to 0.72 of the steps of RODAS5P at error 1e-6 and 0.74 to 1.05 at 1e-8, 0.08 to 0.28 factorizations per step, 8 to 16 Jacobians per run, no extra solve when the step changes. Fails on stiff nonlinear problems; the route must be refused there. Target: 2D.", plan="UC-W1"),
  dict(rank=4, pair=["I7", "L4"], title="W method with the separable operator as its matrix",
       why="No Jacobian, no factorization: one transform per stage. Order holds for any matrix; accuracy depends on how much of the stiffness the operator carries.", plan="UC-W2"),
  dict(rank=5, pair=["I5", "L8"], title="PEXPRB with an allocation-free action at large n",

@@ -150,7 +150,7 @@
     "H4",
     "H5"
    ],
-   "why": "E7 (emulated): on the 1D Brusselator the D6 table with a frozen matrix and a stale-step factor needs 0.44 to 0.81 of the steps of RODAS5P at matched error 1e-6, 0.11 to 0.29 factorizations per accepted step and 8 to 12 Jacobians in total, with exactly 16 solves per attempt. It fails on stiff nonlinear kinetics (5 to 80 times the steps).",
+   "why": "E7 (emulated; counters interpolated at matched error, results/MATCHED_ERROR_SUMMARY.json): on the 1D Brusselator the D6 table with a frozen matrix and a stale-step factor needs 0.60 to 0.72 of the steps of RODAS5P at error 1e-6 and 0.74 to 1.05 at 1e-8, with 0.08 to 0.28 factorizations per accepted step, 8 to 16 Jacobians per run (RODAS5P: 84 and 203) and exactly 16 solves per attempt. With the measured kernel ratio of the sparse factor on the supernodal path (F/S 12 to 21) the predicted cost in factorizations and solves is 0.40 to 0.70 of RODAS5P at 1e-6 and 0.45 to 0.92 at 1e-8. It fails on stiff nonlinear kinetics and on the dense relaxation problem (3.4 to 54 times the steps at 1e-6). An earlier text of this plan quoted 0.44 to 0.81 and 5 to 80; those were ratios at an error ceiling.",
    "files": [
     "crates/rodas5p-integrators/src/w5_frozen.rs (new)",
     "crates/rodas5p-integrators/tests/uc_w5_frozen_contracts.rs (new)",
@@ -160,12 +160,13 @@
     "U-form driver over StageLinearSystem with a stored factor: a stage solve is one stored solve times h/h_p (THEORY.md 6.7); refactor when |h - h_p|/(h + h_p) > 0.5, when the matrix is refreshed (age 50 or a rejection) and never otherwise.",
     "Order test with an exact, a zero and a random matrix (expect 5).",
     "Step-ratio monitor: if accepted steps over a window exceed 3 times the estimate of RODAS5P from the embedded error constants, stop with a typed reason so that MethodFallback can run RODAS5P.",
-    "Gate at rtol 1e-6 on the UC-C5 problem against the fastest existing RODAS5P route at each size: the sparse client in 2D (m = 96, 160), the matrix-free policy P2 in 3D (m = 20, 24)."
+    "Gate at rtol 1e-6 on the UC-C5 problem against the fastest existing RODAS5P route at each size: the sparse client in 2D (m = 96, 160), the matrix-free policy P2 in 3D (m = 20, 24). Every sparse arm, baseline and candidate, runs on the supernodal path of the LU (UC-C6)."
    ],
    "acceptance": [
     "Wall time at most 0.8 of the fastest existing RODAS5P route at matched end-point error on both 2D sizes.",
     "Accepted steps at most 1.3 times RODAS5P's.",
-    "3D sizes reported; a 3D win is not required for PASS."
+    "3D sizes reported; a 3D win is not required for PASS.",
+    "The comparison is at matched end-point error by interpolation between two tolerances of each arm, not at an error ceiling."
    ],
    "kill": "Wall ratio at or above 1.0 against the sparse RODAS5P route at m = 96 and m = 160 in 2D, or a step ratio above 1.5 on the grid problem.",
    "preregister": true

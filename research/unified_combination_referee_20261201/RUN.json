@@ -116,6 +116,28 @@
    "verdict": "CORRECTS_THE_RECORD",
    "basis": "results/UC_REGIME_THRESHOLDS.json; THEORY.md Addendum A",
    "statement": "'No measured configuration reaches a threshold of the regime inequality' is withdrawn. The inequality is reached by the Cayley and the unrelaxed arm on the simplicial path of the sparse LU in 2D (predicted 0.64 to 1.41 and 0.71 to 1.36) and at the top of the F/S range in 3D (0.81 to 1.64 and 0.86 to 1.68). In both places a cheaper remedy is measured. No decision changes."
+  },
+  {
+   "node": "E3/E4/E7 restated",
+   "verdict": "EMULATED_RESTATED",
+   "basis": "results/MATCHED_ERROR_SUMMARY.json",
+   "numbers": {
+    "rodas5p_vs_bdf_at_1e-6": {
+     "bdf_steps_over_rodas5p": "2.9 to 7.0",
+     "bdf_factorizations_over_rodas5p": "0.54 to 1.19",
+     "rodas5p_jacobians_over_bdf": "3.9 to 67"
+    },
+    "w5_radau13_exact_jacobian_steps_over_rodas5p": {
+     "stiff_nonlinear_1e-6": "1.8 to 4.2",
+     "stiff_nonlinear_1e-8": "4.4 to 23",
+     "brusselator": "0.66 to 0.68"
+    },
+    "w5_d6_stale_step_factor_steps_over_rodas5p_brusselator": {
+     "1e-6": "0.60 to 0.72",
+     "1e-8": "0.74 to 1.05",
+     "factorizations_per_accepted_step": "0.08 to 0.28"
+    }
+   }
   }
  ],
  "tests_run": {
@@ -264,6 +286,10 @@
    "bytes": 120003,
    "sha256": "f3c9e7a1fa73fbb02822fda4b55390eb15aa0fd529ea8d252225b487c501a4db"
   },
+  "results/MATCHED_ERROR_SUMMARY.json": {
+   "bytes": 51268,
+   "sha256": "771ea2235eaa99f129cc7bb71c34b3c1275ac2dfe2b1f823b35bd49dbc790f38"
+  },
   "results/MODULE_INVENTORY.json": {
    "bytes": 156888,
    "sha256": "dff86e866c2ba8c09e34fd1807dde04b3ca114241a95eac37bf32dcf893bc04d"
@@ -337,7 +363,8 @@
   "The addendum for UC-N3-local in PREREGISTRATION.md and the messages of commits f93e14ad and 0d15e69a quote wall-time ratios of the lagged arms as '8 to 11', '3.6 to 9' and '1.7 to 11'. The result files give: transport arms 7.8 to 14.3 on the two gate cases at rtol 1e-6 (the 14.3 is one slow median for one term on Brusselator n = 100), 7.6 to 8.9 on Brusselator n = 400, and 1.7 to 14.3 over every lagged arm and case. A correction note is appended to PREREGISTRATION.md; no gate depends on these numbers.",
   "CODING.md, stage 9, said that lint with -D warnings was run. It was not: clippy ran without -D warnings. The sentence is replaced by the exact command and counts; the same counts are in the lint block of this file.",
   "THEORY.md section 9.1 and the outcome paragraph of PREREGISTRATION.md said that no measured configuration reaches a threshold of the regime inequality, quoting 16 to 20 for the sparse factor in 2D. The committed file results/UC_K2_SPARSE_RATES_2D.jsonl held 69 at 2500 unknowns, which the text left out, and the thresholds quoted were those of single cases. Corrected in THEORY.md (Addendum A, claim A10), REPORT_KO.md (section 8) and an appended note in PREREGISTRATION.md; the numbers are in results/UC_REGIME_THRESHOLDS.json.",
-  "CODING.md said 841 inserted lines in src/ before node UC-C6; git diff --numstat gives 820."
+  "CODING.md said 841 inserted lines in src/ before node UC-C6; git diff --numstat gives 820.",
+  "The summaries of the emulations E3, E4 and E7 compared arms at an error ceiling (cheapest run of the decade grid of tolerances with error at most the ceiling), and the record quoted those ratios as ratios at matched error. scripts/matched_error.py interpolates the counters in the end-point error (results/MATCHED_ERROR_SUMMARY.json). Restated in THEORY.md (Addendum B and rows A1, A2, A6, E7), REPORT_KO.md (items 3 and 4 of section 0, F1, section 8), NEXT_PLAN.json (UC-W1), NEGATIVE_RECYCLE.json (R09), CAPABILITY_MATRIX.json and CODING_AGENT_KO.txt. Direction of every conclusion unchanged; the margin of the W5 candidate is smaller (D6 with a stale-step factor: 0.60 to 0.72 of RODAS5P's steps at error 1e-6 instead of 0.44 to 0.81)."
  ],
  "code_delta": {
   "against": "f16a45f7",
@@ -354,6 +381,7 @@
   }
  },
  "commits_code_and_records": [
+  "9d415203 research(uc): correct the regime statement of the record; record K2b and node UC-C6",
   "883b587d test(sparse): pin the default-path identity on both sides of the library's switch in 2D",
   "37952519 feat(sparse): caller-stated numeric path of the sparse LU (node UC-C6)",
   "a4fe5b05 research(uc): state the lint and format checks that were actually run",

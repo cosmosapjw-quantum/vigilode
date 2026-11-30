@@ -31,7 +31,7 @@ Verdicts in one place:
 | UC-C4 registry parameters | contract tests | holds; no default changed |
 | UC-C5 sparse direct stage client | contract tests and route comparison | fastest route in 2D; second to the matrix-free policy P2 in 3D |
 | UC-C6 numeric path of the sparse LU (added after the closeout) | contract tests, kernel and end-to-end measurements | the supernodal path is 1.35 to 3.3 times faster end to end where the library selects the simplicial one (2D, 576 to 6400 unknowns); default unchanged |
-| Correction of the record | `THEORY.md` Addendum A, `REPORT_KO.md` section 8 | "no configuration reaches a threshold" is withdrawn; the decisions stand on a restated basis |
+| Correction of the record | `THEORY.md` Addenda A and B, `REPORT_KO.md` section 8 | "no configuration reaches a threshold" is withdrawn; emulation ratios are restated at interpolated error (`results/MATCHED_ERROR_SUMMARY.json`); the decisions stand on a restated basis |
 | E3 to E7 | emulations | W5 tables: order reduction on stiff nonlinear problems; a stale-step factor works for W-methods on the parabolic problem; low-rank remainder and cost-aware refresh ruled out |
 
 Reproduce a native result (stable toolchain shown; use the pinned one where it installs):
@@ -48,5 +48,6 @@ Reproduce a native result (stable toolchain shown; use the pinned one where it i
     cargo run   --locked -p rodas5p-core        --profile measurement --example uc_sparse_lu_paths -- 2 48 80 96
     UC_ONLY_SPARSE=1 cargo run --locked -p vigilode --profile measurement --example uc_grid_routes -- 2 80 1e-4 1e-6
     python3 -I scripts/c6_summarize.py results && python3 -I scripts/regime_thresholds.py results
+    python3 -I scripts/matched_error.py results
 
 Emulations need Python 3 with NumPy and SciPy: `python3 scripts/e7_stale_scaled_w.py out.json`.

@@ -123,7 +123,7 @@
    "diagnosis": "A W method was run where it cannot pay: with exact JVPs and no stored factor. Its advantage is that the stored matrix and factor may be stale.",
    "modification": "Run it with a frozen factor (sparse or separable) and a held step; refuse it on problems where its step count explodes.",
    "status": "emulated",
-   "outcome": "Order reduction on stiff nonlinear problems is real (2.8 to 22 times the steps of RODAS5P with an exact Jacobian); on the Brusselator the tables are competitive.",
+   "outcome": "Order reduction on stiff nonlinear problems is real (2.8 to 22 times the steps of RODAS5P with an exact Jacobian); on the Brusselator the tables are competitive. Restated at matched error by interpolation (results/MATCHED_ERROR_SUMMARY.json): with an exact Jacobian the RADAU table needs 1.8 to 4.2 times the steps of RODAS5P at error 1e-6 and 4.4 to 23 at 1e-8 on Robertson, HIRES and OREGO; with a stale-step factor the D6 table needs 0.60 to 0.72 of RODAS5P's steps on the Brusselator at 1e-6 and 0.74 to 1.05 at 1e-8. The figures before this sentence are ratios at an error ceiling.",
    "evidence": [
     "results/E3_SUMMARY.json",
     "results/E4_HELD_STEP.json",

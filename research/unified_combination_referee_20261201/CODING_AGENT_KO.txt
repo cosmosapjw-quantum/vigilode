@@ -88,18 +88,23 @@
 
 ### UC-W1  W5-D6 동결 Jacobian + 지난 스텝 인수 드라이버 (코드+실험, 사전등록)
 - 근거: THEORY.md 6.7절(W-방법에서 지난 스텝의 인수는 행렬 cT에 대한 정확한 stage solve다.
-  c = h_p/h, 저장 solve에 h/h_p를 곱하면 된다)와 모사 E7(results/E7_STALE_SCALED_W.json).
+  c = h_p/h, 저장 solve에 h/h_p를 곱하면 된다)와 모사 E7(results/E7_STALE_SCALED_W.json,
+  results/MATCHED_ERROR_SUMMARY.json). Brusselator에서 D6 표의 스텝은 RODAS5P의 0.60–0.72배(오차 1e-6),
+  0.74–1.05배(1e-8), 스텝당 인수분해 0.08–0.28회. 인수분해+solve만 센 예상 비용은 0.40–0.70(1e-6).
 - 표: docs/vigilode_vr3d_static_common_w_20261129/D6_TABLE.json (읽기 전용). U-form 변환은
   scripts/rowlab.py의 w5_d6()와 check_u_form()을 따른다.
 - 할 일: StageLinearSystem 위의 U-form 드라이버. 행렬 갱신은 거절 시 또는 승인 50스텝마다.
   |h - h_p|/(h + h_p) > 0.5 이거나 행렬을 갱신했을 때만 재인수분해. 차수 test(정확/영/무작위 행렬에서 5).
   스텝 비 감시: 일정 구간의 승인 스텝이 RODAS5P 추정치의 3배를 넘으면 typed 이유로 멈춰
   MethodFallback이 RODAS5P를 돌리게 한다.
+- 비교는 오차 상한이 아니라 두 허용오차 사이의 보간으로 맞춘 동일 끝점 오차에서 한다. 희소 arm은
+  기준선과 후보 모두 supernodal 경로를 쓴다.
 - gate(사전등록): UC-C5 문제, rtol 1e-6, 각 크기에서 가장 빠른 기존 RODAS5P 경로 대비(2D m=96,160은
   희소 client, 3D m=20,24는 matrix-free P2) 동일 끝점 오차에서 2D wall time 0.8 이하, 승인 스텝 1.3배
   이하. 3D 수치는 보고하되 PASS 조건은 아니다.
 - 중단: 2D 두 크기 모두 희소 RODAS5P 대비 wall 비 1.0 이상이거나 격자 문제에서 스텝 비 1.5 초과.
-- 주의: 이 방법은 stiff 비선형 반응(Robertson, HIRES)에서 스텝이 5–80배로 늘어난다(모사). 그런 문제에서
+- 주의: 이 방법은 stiff 비선형 반응(Robertson, HIRES)과 dense 완화 문제에서 스텝이 3.4–54배로 늘어난다
+  (모사, 오차 1e-6 보간 기준). 그런 문제에서
   선택되지 않도록 거절/fallback을 먼저 만든 뒤 gate를 돌린다.
 
 ## 4. 노드마다 반드시 실행할 검증

@@ -110,12 +110,12 @@ result; changing a default route, the ledger, the frozen v0.3 graph or the root 
 
 | # | Claim found in the repository or made in this run | Verdict | Basis |
 |---|---|---|---|
-| A1 | "RODAS5P needs fewer steps than BDF on stiff problems." | Supported at matched end-point error on the emulated set: 4.8 times fewer than BDF on Robertson and 3.3 times on HIRES at error 1e-6 (E3). Emulated, SciPy's BDF. | `E3_SUMMARY.json` |
-| A2 | "The eight sequential stages are what makes it slow." | Not supported as stated. At matched error RODAS5P and BDF need about the same number of factorizations (102 against 92 on Robertson, 208 against 147 on HIRES at 1e-6) and RODAS5P needs 6 to 10 times more Jacobians. On the direct routes the eight solves cost less than the factorization from a few hundred unknowns upward (K1, UC-N3-local). | E3 |
+| A1 | "RODAS5P needs fewer steps than BDF on stiff problems." | Supported at matched end-point error on the emulated set: 4.8 times fewer than BDF on Robertson and 3.3 times on HIRES at error 1e-6 (E3). Emulated, SciPy's BDF. These two numbers are ratios at an error ceiling; interpolated in the error they are 5.7 and 2.9 (Addendum B). | `E3_SUMMARY.json`, `MATCHED_ERROR_SUMMARY.json` |
+| A2 | "The eight sequential stages are what makes it slow." | Not supported as stated. At matched error RODAS5P and BDF need about the same number of factorizations (102 against 92 on Robertson, 208 against 147 on HIRES at 1e-6) and RODAS5P needs 6 to 10 times more Jacobians. Interpolated in the error (Addendum B): 83 against 90 and 175 against 117 factorizations; 8.1 and 5.1 times more Jacobians. On the direct routes the eight solves cost less than the factorization from a few hundred unknowns upward (K1, UC-N3-local). | E3 |
 | A3 | B1's gate "at most 0.4 factorizations per accepted step" measures the benefit of lagging. | Refuted as a cost statement. The arms that pass the gate are 2.2 to 2.8 times slower in wall time on a full matrix of order 600 and 8 to 14 times slower on the gate cases; every lagged arm is at least 1.7 times slower on every measured case. | UC-C3, UC-N3-local |
 | A4 | "A factorization costs about `n/3` solves, so lagging pays for dense `n` above a few hundred." (made in this run before measuring) | Refuted on this host. The ratio of times is 34 at `n = 600` where the operation count gives 200: elimination is blocked, a solve streams the whole factor. | UC-N3-local, K1 |
 | A5 | "Sparse direct factorization in three dimensions is the regime where reuse pays." (made in this run before measuring) | Not supported up to 32^3 on this host: the ratio is 47 to 49, against a break-even of 53 to 96. | K2 |
-| A6 | "The W5 tables of VR3 remove the need for a fresh Jacobian." | Supported for the order (5 with an arbitrary matrix, emulated). Not supported for efficiency on stiff nonlinear problems: with an exact Jacobian the RADAU table needs 2.8 times the steps of RODAS5P on HIRES and 6 times on Robertson at error 1e-6 (E3). | E3, E4 |
+| A6 | "The W5 tables of VR3 remove the need for a fresh Jacobian." | Supported for the order (5 with an arbitrary matrix, emulated). Not supported for efficiency on stiff nonlinear problems: with an exact Jacobian the RADAU table needs 2.8 times the steps of RODAS5P on HIRES and 6 times on Robertson at error 1e-6 (E3). Interpolated in the error (Addendum B): 1.8 and 4.2 at 1e-6, 4.4 and 23 at 1e-8; the growth with the accuracy is the mark of the lost order. | E3, E4 |
 | A7 | "The matrix-free route is the route for problems on grids." | Refuted for a non-separable problem in two dimensions: the sparse direct route added in this run is 3 times faster than the best matrix-free policy at 2304 unknowns and the shipped policy rejects steps at 9216. | UC-C5 |
 | A8 | The step-ratio scaling of T1 is new. | Refuted: it is the scaling of DASSL, VODE, CVODE and ARKODE (S4). What T1 adds is in section 6.4. | S4 |
 | A10 | "No measured configuration reaches a threshold of the regime inequality" (section 9.1 as first committed), and the verdict on A5 above. | Wrong as stated. With the counts of rtol 1e-8 the Cayley arm's threshold is 38 to 46 (177 with Robertson's counts), not 53. The sparse ratio is 38 to 88 in 2D between 576 and 6400 unknowns on the library's selection of the LU path, and 36 to 55 in 3D from 20^3. The model puts the Cayley arm at 0.64 to 1.41 on the first band and at 0.81 to 1.64 in 3D. Neither changes a decision: on the first band the supernodal path costs 0.30 to 0.74 of the library's selection (measured), and in 3D the matrix-free policy P2 costs 0.18 to 0.65 of the sparse route (measured). | K2b, UC-C6, `UC_REGIME_THRESHOLDS.json`, Addendum A |
@@ -297,7 +297,7 @@ P; their protocol is in `PREREGISTRATION.md`.
 | E4 | H4 | at most 0.25 factorizations and 18 solves per step, step ratio at most 1.5 on parabolic and dense problems | step ratio above 1.5 | Holds on the Brusselator at the error ceilings 1e-6 and 1e-8 (0.06 to 0.23 factorizations per step; step ratio 0.56 to 1.24); at 1e-4 the step ratio is 1.5 to 2.2. **Fails** on the dense relaxation problem (step ratio 4 to 9) and on Robertson and HIRES. |
 | E5 | H6 | rank of the deviation above 1e-2 small against n | full rank | **Ruled out**: after two transport terms the deviation has a median norm of 0.0015 to 0.12 at ages 5 to 20, and its median rank above 1e-2 is 13 to 44 of 100 on the Brusselator and 0 to 40 of 300 on the dense problem, with a 90th percentile of 282. Without transport it has full rank. On Robertson and OREGO its norm is far above 1. |
 | E6 | H7 | a predicted cost ratio below 1 for a rule between "every step" and B1's | none | **None** on the dense and the 2D sparse kernel ratios (1.12 to 2.0). On the 3D sparse ratio B1's own rule is the best: 0.89 to 1.01. |
-| E7 | H5 | step ratio at most 1.5 on the Brusselator at error 1e-6, exactly `stages` solves per attempt | above 1.5 or unstable | **Holds**: step ratio 0.44 to 0.91, 13 or 16 solves per attempt, 0.10 to 0.29 factorizations per accepted step, 8 to 15 Jacobians per run against 116. Predicted failure on dense relaxation, HIRES, Robertson confirmed (5 to 80). RODAS5P with the same factor mode needs 3 to 19 times the steps, as a method of W-order 2 must. |
+| E7 | H5 | step ratio at most 1.5 on the Brusselator at error 1e-6, exactly `stages` solves per attempt | above 1.5 or unstable | **Holds**: step ratio 0.44 to 0.91, 13 or 16 solves per attempt, 0.10 to 0.29 factorizations per accepted step, 8 to 15 Jacobians per run against 116. Predicted failure on dense relaxation, HIRES, Robertson confirmed (5 to 80). These are ratios at an error ceiling. Interpolated in the error (Addendum B) the verdict is the same and the margin smaller: D6 0.60 to 0.72 at 1e-6 and 0.74 to 1.05 at 1e-8, RADAU-13 0.76 to 1.06 and 0.82 to 1.20; failures 3.4 to 54 at 1e-6. RODAS5P with the same factor mode needs 3 to 19 times the steps, as a method of W-order 2 must. |
 | UC-C5 | H8 | faster than the banded and the matrix-free route at some size | slower at every size | **Holds in two dimensions, fails in three.** 2D: fastest of the four routes at every size; from 2304 unknowns 2.4 to 36 times faster than the banded driver and 1.9 to 87 times faster than the better matrix-free policy, which rejects steps from 9216 unknowns. 3D: 13 to 33 times faster than the banded driver, but the matrix-free policy P2 is 1.5 to 5.5 times faster than the sparse client at every size, and the shipped policy passes it at 24^3. Table below. |
 | UC-C4 | H10 | bit identity with the direct entries, defaults unchanged | any changed bit of a default | **Holds**: 8 new and 122 regression tests. |
 
@@ -518,3 +518,59 @@ The order of the routes changes in neither dimension.
 **Not established.** Whether the supernodal path is also the faster one on patterns that are not
 grids (kinetics, a narrow band, a random pattern). The client's default therefore stays the library's
 selection; fixing a rule for the default is a step of UC-P1 and owner decision OD-7.
+
+---
+
+## Addendum B. Emulation ratios at matched error by interpolation (written after the closeout)
+
+**What was imprecise.** The summaries of E3, E4 and E7 compare arms at an *error ceiling*: for each arm
+the cheapest run of the decade grid of tolerances whose end-point error is at most the ceiling
+(`scripts/e3_analyze.py` states the rule). Two qualifying runs can differ by up to a decade in error,
+which is a factor of about 1.6 in steps for a method of order 5, and the rule favours the arm that
+happens to land closer to the ceiling. This record quoted those ratios as ratios "at matched error".
+
+**Restated.** `scripts/matched_error.py` interpolates every counter log-log in the end-point error
+between the two runs that bracket the target (`results/MATCHED_ERROR_SUMMARY.json`). Emulation;
+SciPy's BDF; predictions for planning.
+
+RODAS5P against BDF at error 1e-6 (BDF does not reach 1e-8 on the grid of tolerances):
+
+| Problem | BDF steps / RODAS5P steps | BDF factorizations / RODAS5P | RODAS5P Jacobians / BDF |
+|---|---:|---:|---:|
+| Robertson | 5.7 | 1.09 | 8.1 |
+| HIRES | 2.9 | 0.67 | 5.1 |
+| OREGO | 4.7 | 0.97 | 3.9 |
+| Brusselator, n = 100 and 400 | 3.2 | 0.54 | 42 |
+| dense relaxation, n = 300 | 7.0 | 1.19 | 67 |
+
+The audit of the motivating statement (A1, A2) stands and is sharper: RODAS5P needs 2.9 to 7.0 times
+fewer steps than BDF, BDF needs 0.54 to 1.19 times RODAS5P's factorizations, and RODAS5P evaluates 3.9
+to 67 times more Jacobians.
+
+W5 tables against RODAS5P, accepted steps:
+
+| Arm | Problem | error 1e-6 | error 1e-8 |
+|---|---|---:|---:|
+| RADAU-13, exact Jacobian (E3) | Robertson, HIRES, OREGO | 4.2, 1.8, 3.5 | 23, 4.4, 4.6 |
+| RADAU-13, exact Jacobian (E3) | Brusselator | 0.66 to 0.67 | 0.67 to 0.68 |
+| D6, held step, refactor or transport (E4) | Brusselator | 0.90 to 0.91 | 0.70 to 0.87 |
+| D6, stale-step factor (E7) | Brusselator | 0.60 to 0.72 | 0.74 to 1.05 |
+| RADAU-13, stale-step factor (E7) | Brusselator | 0.76 to 1.06 | 0.82 to 1.20 |
+| D6 and RADAU-13, stale-step factor (E7) | dense relaxation, HIRES, Robertson | 3.4 to 54 | 5.8 to 39 |
+
+For the D6 table with a stale-step factor on the Brusselator the other counters are 0.15 to 0.28
+factorizations per accepted step and 8 to 12 Jacobians per run against 84 at error 1e-6, and 0.08 to
+0.12 and 14 to 16 against 202 to 204 at 1e-8, with 16 solves per attempt.
+
+**What changes.** The ranges quoted before (0.44 to 0.81 or 0.91 for the stale-step W-method; 2.8 to
+22 for the exact-Jacobian RADAU table; 5 to 80 for the failures) were ceiling ratios and overstate
+the margin of the W5 candidate. Hypothesis H5 keeps its decision (a preregistered native node,
+UC-W1): at 1e-6 the D6 table needs fewer steps than RODAS5P, at 1e-8 about as many, with a tenth to
+a quarter of the factorizations and a tenth of the Jacobians. Combined with the measured kernel ratio of the
+sparse factor on the supernodal path (`F/S` 12 to 21; Addendum A), 16 solves and 0.08 to 0.28
+factorizations per attempt cost 0.61 to 0.97 of RODAS5P's `F + 8 S`. Times the step ratio this gives a
+predicted cost of 0.40 to 0.70 at error 1e-6 and 0.45 to 0.92 at 1e-8, counting factorizations and
+solves only: the right-hand sides (16 against 8 per attempt) count against the W-method and the
+Jacobian assembly (every step for RODAS5P) for it, and neither is in the figure. At error 1e-6 the
+predicted range lies below the 0.8 of the gate of UC-W1; at 1e-8 it straddles it. The margin is
+smaller than the first numbers suggested.
