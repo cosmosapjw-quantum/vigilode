@@ -8,16 +8,15 @@
   "canonical_branch": "research/v0.3-frg-plan-20261130",
   "execution_base_commit": "6e4d94d1d5d004fb4707bcf715997e7305cf3a3b",
   "node_execution": "RECORDED",
-  "next_node": "V03-N07",
+  "next_node": "V03-N08",
   "ready_nodes": [
-    "V03-N07",
     "V03-N08",
     "V03-N09",
     "V03-N10",
     "V03-N12"
   ],
   "readiness_semantics": "Dependency and artifact availability only; consumer scientific admission is separate. Node completion claims are read from actual closeout evidence.",
-  "promotion_requirement": "Satisfied for scoped N06 closure: fixed-source runtime, exact SymPy/Wolfram checks, payload readback. Direct residual route only; live stage transport and independent model review unavailable. Downstream admission remains scope-specific.",
+  "promotion_requirement": "Satisfied for scoped N07 closure: exact SymPy/Wolfram, fixed-source runtime tests and payload readback. Proper quotient does not imply full-state or adaptive admission; production speedup and standalone setup crossover unmeasured. Downstream admission remains scope-specific.",
   "nodes": [
     {
       "id": "V03-N01",
@@ -208,10 +207,33 @@
     },
     {
       "id": "V03-N07",
-      "execution_state": "ready",
-      "outcome": null,
-      "record": null,
-      "outputs": {}
+      "execution_state": "completed",
+      "outcome": "qualified_limited",
+      "record": "research/vigilode_v03/N07/NODE_CLOSEOUT.json",
+      "outputs": {
+        "closure_record": {
+          "owner": "V03-N07",
+          "availability": "available",
+          "path": "research/vigilode_v03/N07/CLOSURE_RECORD.json",
+          "evidence_status": "implementation-verified in declared fixed-family exact and represented shifted fixtures; scope in closeout",
+          "sha256": "16a24dce7e2f20ce1124ee087802f06578d969968285907f4c89d0f46470b338"
+        },
+        "all_shift_action": {
+          "owner": "V03-N07",
+          "availability": "available",
+          "path": "research/vigilode_v03/N07/ALL_SHIFT_ACTION.json",
+          "evidence_status": "implementation-verified in declared fixed-family exact and represented shifted fixtures; scope in closeout",
+          "sha256": "5f79506bf4b1be389378703d64c71fb141b88e594c2ad3dcd279eddf8a674c77"
+        },
+        "reduction_decision": {
+          "owner": "V03-N07",
+          "availability": "available",
+          "path": "research/vigilode_v03/N07/REDUCTION_DECISION.json",
+          "evidence_status": "implementation-verified in declared fixed-family exact and represented shifted fixtures; scope in closeout",
+          "sha256": "0ef4fa86fb911ab226ce81b41246b7c63a6a872dc14da8085ea97c5da15c5012"
+        }
+      },
+      "closeout_status": "closed_scoped"
     },
     {
       "id": "V03-N08",
@@ -263,6 +285,6 @@
       "outputs": {}
     }
   ],
-  "updated_at_utc": "2026-11-30T11:03:50.497955+00:00",
-  "last_completed_payload_commit": "af569bb5589ce88e5e28df5004255afd73b4ad37"
+  "updated_at_utc": "2026-11-30T11:36:46.974100+00:00",
+  "last_completed_payload_commit": "9f65904a8bfc905e8f21a8a315bad5200b62f707"
 }

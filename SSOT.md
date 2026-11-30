@@ -4,7 +4,7 @@
 
 **Canonical branch:** `research/v0.3-frg-plan-20261130`.
 
-**현재 실행:** V03-N06 `completed / qualified_limited`. 다음 실행은 **V03-N07**이다. [N06 연구 결과](research/vigilode_v03/N06/REPORT_KO.md), [실행 상태](research/vigilode_v03/EXECUTION_STATE.json), [게시 근거](research/vigilode_v03/N06/PUBLICATION_RECEIPT.json)를 따른다. N07·N08·N09·N10·N12가 의존성상 ready이며 이번에는 N06만 실행했다. N06은 fixed represented pencil의 typed P/U, 실제 shift inverse gain, signed physical readout 및 existing invariant-module full-space residual fixture를 검증했다. 일반 DAE·callback·live stage transport 및 speedup 보장은 아니다. N07은 finite-family all-shift observation closure를 검증한다.
+**현재 실행:** V03-N07 `completed / qualified_limited`. 다음 실행은 **V03-N08**이다. [N07 연구 결과](research/vigilode_v03/N07/REPORT_KO.md), [실행 상태](research/vigilode_v03/EXECUTION_STATE.json), [게시 근거](research/vigilode_v03/N07/PUBLICATION_RECEIPT.json)를 따른다. N08·N09·N10·N12가 의존성상 ready이며 이번에는 N07만 실행했다. N07은 exact finite-family row closure와 기존 polynomial kernel의 actual-shift 및 full-space residual 검증을 연결했다. 일반 adaptive quotient 및 production speedup을 보장하지 않는다. N08은 discrete global goal 주경로를 검증한다.
 
 **시작 문서:** [차기 버전 계획 안내](docs/ssot/vigilode-v0.3-frg-20261130/README.md).
 
