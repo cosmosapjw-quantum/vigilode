@@ -136,6 +136,7 @@ mod sequential;
 pub mod frg_attempt;
 pub mod frg_stage_enclosure;
 pub mod frg_guard;
+pub mod frg_reconstruction_goal;
 pub mod frg_discrete_goal;
 pub mod frg_observation;
 pub mod frg_stage_dual;

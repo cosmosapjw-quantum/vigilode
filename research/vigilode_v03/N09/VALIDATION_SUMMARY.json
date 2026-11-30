@@ -1,0 +1,109 @@
+{
+  "node": "V03-N09",
+  "outcome": "qualified_limited",
+  "base_commit": "8557d395609d11efafc5c659c25ff356082913fe",
+  "acceptance": [
+    {
+      "id": "N09-A1",
+      "status": "PASS_SCOPED",
+      "scope": "Attached nonlinear exact 1/3 vs 1/4+1/12, exact service and Fraction; two actual subdivision depths with full remainder.",
+      "evidence": [
+        "EXACT_RESULTS.json",
+        "WOLFRAM_EXACT.json",
+        "RUNTIME_ORACLE.json"
+      ]
+    },
+    {
+      "id": "N09-A2",
+      "status": "PASS_SCOPED",
+      "scope": "Pure reconstruction jump sign, exponential conformal metric Hdot and factor2 with actual existing 2x2 observer, nonnormal 2x2 analytic example.",
+      "evidence": [
+        "attempt02/frg_reconstruction_goal.stdout",
+        "RUNTIME_ORACLE.json",
+        "observer_regression/EXECUTION.json"
+      ]
+    },
+    {
+      "id": "N09-A3",
+      "status": "PASS_SCOPED",
+      "scope": "Sample-only, invalid metric, missing jump/metric transition, insufficient cap/domain and duplicate stage path refused. Actual metric consistency enforced by sealed path, not arbitrary user SPD/Hdot pairs.",
+      "evidence": [
+        "attempt02/frg_reconstruction_goal.stdout",
+        "REVIEW.md"
+      ]
+    },
+    {
+      "id": "N09-A4",
+      "status": "PASS_SCOPED",
+      "scope": "Actual native scalar quartic from four accepted RODAS5P steps, actual coefficient and whole-cell Bernstein/analytic oracle at depths0/3. N08 superior width, no generic production certificate.",
+      "evidence": [
+        "RUNTIME_ORACLE.json",
+        "RUNTIME_ORACLE_RUN.json",
+        "CROSS_PATH_COMPARISON.json"
+      ]
+    }
+  ],
+  "checks": {
+    "exact": {
+      "assertions": 5,
+      "exit": 0,
+      "record": "EXACT_RUN.json"
+    },
+    "wolfram": {
+      "record": "WOLFRAM_EXACT.json"
+    },
+    "runtime_oracle": {
+      "assertions": 1492,
+      "cases": 7,
+      "exit": 0,
+      "record": "RUNTIME_ORACLE_RUN.json"
+    },
+    "final_rust": {
+      "passed": 6,
+      "dense_regression_passed": 15,
+      "observer_regression_passed": 11,
+      "records": [
+        "attempt02/EXECUTION.json",
+        "observer_regression/EXECUTION.json"
+      ],
+      "inputs_unchanged": true
+    },
+    "review": {
+      "native_subagent": "NOT_RUN_UNAVAILABLE",
+      "kind": "same_context_source_review_and_separate_exact_oracle",
+      "record": "REVIEW.md"
+    }
+  },
+  "prior_failure": "attempt01 E0277 in test JSON export; only test source changed",
+  "comparison": {
+    "same_native_stage_state_grid_wrms_work": true,
+    "n08_source": "research/vigilode_v03/N08/attempt02/frg_discrete_goal.stdout",
+    "n08_source_sha256": "0267da783144f241b4ff163b7ae095c51c89d8e428161b4abd1088c867734dea",
+    "n08_reference": "ExactOde",
+    "mathematical_goal": "y^2+2y",
+    "stored_goal_n08": 0.8710941674024694,
+    "stored_goal_n09": 0.8710941674024693,
+    "note": "Stored goal differs one ULP due evaluation ordering; each terminal evaluation separately enclosed. Radius comparison, not same-error wall-time benchmark.",
+    "n08_radius": 1.6982727489417953e-14,
+    "n09_depth0_radius": 1.8910926945056912e-05,
+    "n09_depth3_radius": 5.292467857921406e-07,
+    "subdivision_radius_ratio": 35.73177476506036,
+    "n09_depth3_over_n08_radius": 31163827.254598394,
+    "decision": "N08 remains primary; N09 optional analytic alternative, no automatic production activation"
+  },
+  "limitations": [
+    "Sealed polynomial f(x)=Ax+b+(a x_0^2,0), scalar invariant embedding or two dimensional analytic class; actual native scalar homogeneous decay only. Fixed physical chart and conformal metric H=scale^2 exp(2 rate t) I; no general SPD/nonidentity physical transition, DAE, arbitrary callback or adaptive trace.",
+    "Continuous piecewise affine dual and actual stored quartic polynomial, full time-cell and independently preselected candidate state tube enclosures. Strict first exit only. Native exact represented grid, no fallback/forced acceptance, 32 slabs/depth<=8/256 boxes, one goal; test positive cases seven. No arbitrary external interval-provider authority.",
+    "Use actual rounded dense coefficients from existing immutable quartic, full true residual, actual jumps and independent pairing interval. Stage/embedded/LTE/N08 error not added to N09. Identity physical connection only, not live nonidentity N06 typed adapter.",
+    "Existing 2x2 observer supplies whole-slab mu; conformal identity tightens it, endpoint jump factor evaluated separately; cumulative homogeneous observer factor is not used as inhomogeneous error. Exact antiderivative of polynomial residual times affine dual; rectangle upper remainder integrals.",
+    "Independent exact Fraction Bernstein checks of full cells and analytic reference tubes; finite actual cases only. No variable precision sweep, broad conditioning or runtime/heap benchmark. Selected logical counts, not total CPU FLOPs. N09 less economical by width in native pilot. Error path failure partial work not returned in success receipt.",
+    "Initial build test serialization E0277 repaired, only test source changed; no numerical tolerance relaxation. Ancillary source grep path failure retained in review. Native subagent unavailable; same-context review and separate rational/CAS computations, no independent model review or preimplementation red-green cycle.",
+    "Frozen DAG, main/RC2, original G0 and historical spatial failures preserved; no N10 execution."
+  ],
+  "ports": {
+    "continuous_tube": "CONTINUOUS_TUBE.json",
+    "continuous_goal_enclosure": "CONTINUOUS_GOAL_ENCLOSURE.json",
+    "path_semantics": "PATH_SEMANTICS.json"
+  },
+  "recorded_at_utc": "2026-11-30T12:15:03.762633+00:00"
+}

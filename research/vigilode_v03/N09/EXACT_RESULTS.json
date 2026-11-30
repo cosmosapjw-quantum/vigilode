@@ -1,0 +1,23 @@
+{
+  "assertions": 5,
+  "checks": [
+    "nonlinear_exact",
+    "jump_sign",
+    "moving_mu",
+    "metric_jump",
+    "nonlinear_omission"
+  ],
+  "nonlinear": {
+    "goal": "1/3",
+    "center": "1/4",
+    "correction": "1/12"
+  },
+  "jump": "-1/8",
+  "moving_metric": {
+    "mu": "1/2",
+    "factor": 2,
+    "terminal_euclidean": "exp(-1/8)/8",
+    "terminal_weighted": "exp(1/8)/4"
+  },
+  "scope": "exact analytic fixture identities only"
+}
