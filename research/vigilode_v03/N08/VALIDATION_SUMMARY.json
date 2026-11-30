@@ -1,0 +1,127 @@
+{
+  "node": "V03-N08",
+  "outcome": "qualified_limited",
+  "base_commit": "a07e988f009ee4a010699a629d76be18086096d1",
+  "acceptance": [
+    {
+      "id": "N08-A1",
+      "status": "PASS_SCOPED",
+      "scope": "Original rational nonlinear three-map exact forward/backward telescope and inexact dual verified, separate represented map fixture.",
+      "evidence": [
+        "EXACT_RESULTS.json",
+        "WOLFRAM_EXACT.json"
+      ]
+    },
+    {
+      "id": "N08-A2",
+      "status": "PASS_SCOPED",
+      "scope": "Represented quadratic terminal goal with actual tangent perturbation, global/terminal dual residual and Taylor terms; exact runtime oracle verifies containment.",
+      "evidence": [
+        "RUNTIME_ORACLE.json",
+        "attempt02/frg_discrete_goal.stdout"
+      ]
+    },
+    {
+      "id": "N08-A3",
+      "status": "PASS_SCOPED",
+      "scope": "Missing tau, wrong reference, stale tangent, duplicate owner, missing state-dependent operator derivative, missing nonidentity connection, unresolved adaptive trace and tube failure. Unbound operator class refused, no actual variable-mass derivative producer.",
+      "evidence": [
+        "attempt02/frg_discrete_goal.stdout",
+        "REVIEW.md"
+      ]
+    },
+    {
+      "id": "N08-A4",
+      "status": "PASS_SCOPED",
+      "scope": "Actual fixed-grid native scalar affine exact-stage and separate analytic decay ODE; independent rational full-block/alternating series oracle covers every local and terminal leaf in five native cases. Not general nonlinear/vector or adaptive.",
+      "evidence": [
+        "RUNTIME_ORACLE.json",
+        "RUNTIME_ORACLE_RUN.json",
+        "attempt02/EXECUTION.json"
+      ]
+    }
+  ],
+  "checks": {
+    "exact": {
+      "assertions": 23,
+      "exit": 0,
+      "record": "EXACT_RUN.json"
+    },
+    "runtime_oracle": {
+      "assertions": 340,
+      "native_cases": 5,
+      "represented_map_cases": 2,
+      "exit": 0,
+      "record": "RUNTIME_ORACLE_RUN.json"
+    },
+    "wolfram": {
+      "record": "WOLFRAM_EXACT.json"
+    },
+    "final_rust": {
+      "passed": 6,
+      "n03_regression_passed": 14,
+      "n05_regression_passed": 10,
+      "build_seconds": 0.9583169668912888,
+      "tests": [
+        {
+          "name": "frg_discrete_goal",
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/frg_discrete_goal-29283c63c7c41b44",
+            "--test-threads=1",
+            "--nocapture"
+          ],
+          "exit": 0,
+          "seconds": 0.006502407020889223,
+          "binary_sha256": "9f17e3c14ea64641697d1c22b79ff068b6be96eb2cb8d3a9b6908f07562f4336"
+        },
+        {
+          "name": "frg_stage_enclosure",
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/frg_stage_enclosure-857319e74aa4d998",
+            "--test-threads=1",
+            "--nocapture"
+          ],
+          "exit": 0,
+          "seconds": 0.015319808037020266,
+          "binary_sha256": "8629679781e867c1fdeb48e9e4de42c5bd1ba967ce555602f72c9c440a6a027c"
+        },
+        {
+          "name": "frg_stage_dual",
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/frg_stage_dual-8908fc86a7995de8",
+            "--test-threads=1",
+            "--nocapture"
+          ],
+          "exit": 0,
+          "seconds": 0.01099312596488744,
+          "binary_sha256": "69f82cb8e324fb5e480860c9c5c0569a957280c2c168bf2041d1eb0606ddaeb4"
+        }
+      ],
+      "inputs_unchanged": true,
+      "record": "attempt02/EXECUTION.json"
+    },
+    "review": {
+      "native_subagent": "NOT_RUN_UNAVAILABLE",
+      "kind": "same_context_source_review_and_separate_exact_CAS",
+      "record": "REVIEW.md"
+    }
+  },
+  "prior_run": "attempt01/EXECUTION.json",
+  "prior_failure": "test-only arbitrary tau size threshold; sign exclusion and independent exact oracle replace it, only test source changed",
+  "same_native_candidate_bits_and_work": true,
+  "limitations": [
+    "Sealed scalar maps only: declared quadratic discrete fixture, actual fixed-grid homogeneous affine RODAS5P identity-mass reference, and analytic scalar decay flow. Runtime dimension 1; <=63 steps and 64 checkpoints. No arbitrary vector/nonlinear ODE or DAE certificate.",
+    "Reference labels are distinct; exact ODE uses independent alternating exponential brackets for 0<=-a*h<=1. Nonzero LTE is not embedded estimator. Reference tangent is derivative of selected map. Exact rational original fixture distinct from represented binary64.",
+    "Native calls use positive exactly accumulating fixed grid, no forced acceptance/fallback/certificate. N03 actual local stage enclosure or N05 signed main scalar readout, once; direct output assembly and terminal evaluation separate. Identity connection zero; nonidentity live N06 transport unavailable. Adaptive/full-state trace refused, N04 branch labels not grid proof. Unbound state-dependent operator derivative refused.",
+    "Forward radii constructed from exact derivative interval and Hessian bound; actual dual residuals, terminal remainder and evaluation interval retained. Caller-supplied arbitrary intervals cannot mint this result. Tangent proposal context checked for declared quadratic maps; local IDs not global authentication.",
+    "Five native fixture results and two represented quadratic fixture results independently checked by exact full-block rational solve and alternating rational series. No general solver theorem, broad conditioning/goal-scale sweep, elapsed-time/allocations or optimized primal tolerance benchmark. Selected work counters only; failed partial-work receipt not returned on error.",
+    "Initial test failure due to arbitrary tau magnitude lower bound; replaced by sign exclusion, not production tolerance change. Both actual runs preserved, final inputs fixed. No independent model reviewer or preimplementation red-green cycle; native subagent unavailable. Same-context source review and independent Fraction/Wolfram checks.",
+    "Existing main, RC2, frozen graph, historical spatial failures and G0 preserved; no N09 execution."
+  ],
+  "ports": {
+    "reference_semantics": "REFERENCE_SEMANTICS.json",
+    "global_goal_enclosure": "GLOBAL_GOAL_ENCLOSURE.json",
+    "defect_ownership": "DEFECT_OWNERSHIP.json"
+  },
+  "recorded_at_utc": "2026-11-30T11:54:42.967392+00:00"
+}

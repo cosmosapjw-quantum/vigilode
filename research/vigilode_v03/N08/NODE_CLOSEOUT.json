@@ -1,0 +1,85 @@
+{
+  "node": "V03-N08",
+  "execution_state": "completed",
+  "outcome": "qualified_limited",
+  "base_commit": "a07e988f009ee4a010699a629d76be18086096d1",
+  "research_findings_ready": true,
+  "acceptance": [
+    {
+      "id": "N08-A1",
+      "status": "PASS_SCOPED",
+      "scope": "Original rational nonlinear three-map exact forward/backward telescope and inexact dual verified, separate represented map fixture.",
+      "evidence": [
+        "EXACT_RESULTS.json",
+        "WOLFRAM_EXACT.json"
+      ]
+    },
+    {
+      "id": "N08-A2",
+      "status": "PASS_SCOPED",
+      "scope": "Represented quadratic terminal goal with actual tangent perturbation, global/terminal dual residual and Taylor terms; exact runtime oracle verifies containment.",
+      "evidence": [
+        "RUNTIME_ORACLE.json",
+        "attempt02/frg_discrete_goal.stdout"
+      ]
+    },
+    {
+      "id": "N08-A3",
+      "status": "PASS_SCOPED",
+      "scope": "Missing tau, wrong reference, stale tangent, duplicate owner, missing state-dependent operator derivative, missing nonidentity connection, unresolved adaptive trace and tube failure. Unbound operator class refused, no actual variable-mass derivative producer.",
+      "evidence": [
+        "attempt02/frg_discrete_goal.stdout",
+        "REVIEW.md"
+      ]
+    },
+    {
+      "id": "N08-A4",
+      "status": "PASS_SCOPED",
+      "scope": "Actual fixed-grid native scalar affine exact-stage and separate analytic decay ODE; independent rational full-block/alternating series oracle covers every local and terminal leaf in five native cases. Not general nonlinear/vector or adaptive.",
+      "evidence": [
+        "RUNTIME_ORACLE.json",
+        "RUNTIME_ORACLE_RUN.json",
+        "attempt02/EXECUTION.json"
+      ]
+    }
+  ],
+  "output_ports": {
+    "reference_semantics": "REFERENCE_SEMANTICS.json",
+    "global_goal_enclosure": "GLOBAL_GOAL_ENCLOSURE.json",
+    "defect_ownership": "DEFECT_OWNERSHIP.json"
+  },
+  "evidence": {
+    "exact_assertions": 23,
+    "runtime_oracle_assertions": 340,
+    "n08_rust_passed": 6,
+    "n03_regression_passed": 14,
+    "n05_regression_passed": 10,
+    "runtime_record": "attempt02/EXECUTION.json",
+    "review": "REVIEW.md"
+  },
+  "implementation": {
+    "opt_in_module": true,
+    "native_solver_changed": false,
+    "actual_fixed_grid_native": true,
+    "exact_ode_decay_only": true,
+    "nonidentity_connection": false,
+    "adaptive_trace": false
+  },
+  "limits": [
+    "Sealed scalar maps only: declared quadratic discrete fixture, actual fixed-grid homogeneous affine RODAS5P identity-mass reference, and analytic scalar decay flow. Runtime dimension 1; <=63 steps and 64 checkpoints. No arbitrary vector/nonlinear ODE or DAE certificate.",
+    "Reference labels are distinct; exact ODE uses independent alternating exponential brackets for 0<=-a*h<=1. Nonzero LTE is not embedded estimator. Reference tangent is derivative of selected map. Exact rational original fixture distinct from represented binary64.",
+    "Native calls use positive exactly accumulating fixed grid, no forced acceptance/fallback/certificate. N03 actual local stage enclosure or N05 signed main scalar readout, once; direct output assembly and terminal evaluation separate. Identity connection zero; nonidentity live N06 transport unavailable. Adaptive/full-state trace refused, N04 branch labels not grid proof. Unbound state-dependent operator derivative refused.",
+    "Forward radii constructed from exact derivative interval and Hessian bound; actual dual residuals, terminal remainder and evaluation interval retained. Caller-supplied arbitrary intervals cannot mint this result. Tangent proposal context checked for declared quadratic maps; local IDs not global authentication.",
+    "Five native fixture results and two represented quadratic fixture results independently checked by exact full-block rational solve and alternating rational series. No general solver theorem, broad conditioning/goal-scale sweep, elapsed-time/allocations or optimized primal tolerance benchmark. Selected work counters only; failed partial-work receipt not returned on error.",
+    "Initial test failure due to arbitrary tau magnitude lower bound; replaced by sign exclusion, not production tolerance change. Both actual runs preserved, final inputs fixed. No independent model reviewer or preimplementation red-green cycle; native subagent unavailable. Same-context source review and independent Fraction/Wolfram checks.",
+    "Existing main, RC2, frozen graph, historical spatial failures and G0 preserved; no N09 execution."
+  ],
+  "next_node": "V03-N09",
+  "next_node_executed": false,
+  "next_contract": "../../../docs/ssot/vigilode-v0.3-frg-20261130/nodes/V03-N09.md",
+  "publication": {
+    "status": "PENDING",
+    "record": "PUBLICATION_RECEIPT.json"
+  },
+  "closed_at_utc": "2026-11-30T11:54:42.967392+00:00"
+}

@@ -1,0 +1,1124 @@
+{
+  "node": "V03-N08",
+  "base_commit": "a07e988f009ee4a010699a629d76be18086096d1",
+  "availability": "available",
+  "evidence_status": "derived and implementation-verified within declared scalar reference and fixed-grid native pilot; downstream admission required",
+  "limits": [
+    "Sealed scalar maps only: declared quadratic discrete fixture, actual fixed-grid homogeneous affine RODAS5P identity-mass reference, and analytic scalar decay flow. Runtime dimension 1; <=63 steps and 64 checkpoints. No arbitrary vector/nonlinear ODE or DAE certificate.",
+    "Reference labels are distinct; exact ODE uses independent alternating exponential brackets for 0<=-a*h<=1. Nonzero LTE is not embedded estimator. Reference tangent is derivative of selected map. Exact rational original fixture distinct from represented binary64.",
+    "Native calls use positive exactly accumulating fixed grid, no forced acceptance/fallback/certificate. N03 actual local stage enclosure or N05 signed main scalar readout, once; direct output assembly and terminal evaluation separate. Identity connection zero; nonidentity live N06 transport unavailable. Adaptive/full-state trace refused, N04 branch labels not grid proof. Unbound state-dependent operator derivative refused.",
+    "Forward radii constructed from exact derivative interval and Hessian bound; actual dual residuals, terminal remainder and evaluation interval retained. Caller-supplied arbitrary intervals cannot mint this result. Tangent proposal context checked for declared quadratic maps; local IDs not global authentication.",
+    "Five native fixture results and two represented quadratic fixture results independently checked by exact full-block rational solve and alternating rational series. No general solver theorem, broad conditioning/goal-scale sweep, elapsed-time/allocations or optimized primal tolerance benchmark. Selected work counters only; failed partial-work receipt not returned on error.",
+    "Initial test failure due to arbitrary tau magnitude lower bound; replaced by sign exclusion, not production tolerance change. Both actual runs preserved, final inputs fixed. No independent model reviewer or preimplementation red-green cycle; native subagent unavailable. Same-context source review and independent Fraction/Wolfram checks.",
+    "Existing main, RC2, frozen graph, historical spatial failures and G0 preserved; no N09 execution."
+  ],
+  "validation": "VALIDATION_SUMMARY.json",
+  "port": "global_goal_enclosure",
+  "formula": "p0*e0+sum p_(i+1)*d_i+sum p_(i+1)*R_i+sum s_i*e_i+s_T*e_N+R_J; terminal evaluation added once for stored goal",
+  "local_error": "d=tau+eta; eta=stage+assembly+identity connection; declared map uses direct defect",
+  "rational": {
+    "goal": "-17484445815651096047609957/309237645312000000000000000",
+    "center": "-5981635743794399825117317/96636764160000000000000000",
+    "remainder": "2761314274151638987942429/515396075520000000000000000",
+    "perturbed_center": "-6658518114718994224942434317/96733400924160000000000000000",
+    "perturbed_remainder": "6342212842723390626930371429/515911471595520000000000000000"
+  },
+  "native": [
+    {
+      "reference": "ExactStageMethod",
+      "local_mode": "Signed",
+      "n": 8,
+      "h": 0.0625,
+      "initial_reference": 1.0001,
+      "initial_computed": 1.0,
+      "method_multiplier_exact": "6477186536391760682398333182438949591377493048271419222666648775248202911887294465052950275399666784709181720615211722210178812893847622615/7339613903907182266901035656433285923016904465789724813697919787511927519214511995635653898959558052810023391424676564159914904524939067392",
+      "method_multiplier_f64": 0.8824969025882525,
+      "goal_exact_or_bracket": [
+        0.00010064429823880649,
+        0.00010064429823880649
+      ],
+      "ideal_goal_exact_or_bracket": [
+        0.00010064429823873134,
+        0.00010064429823873134
+      ],
+      "actual_stage_defects": [
+        4.209628568781535e-18,
+        -6.865400354335392e-18,
+        2.381315788016805e-18,
+        -1.6149401723666993e-17,
+        -4.042711547562295e-17,
+        -9.187555462872053e-18,
+        -1.2887207803966656e-17,
+        -1.543714855555221e-17
+      ],
+      "actual_method_local_defects": [
+        2.5876444235273527e-17,
+        -1.7758428729504183e-17,
+        4.0300256494024525e-17,
+        -2.1322464302569066e-17,
+        2.859816746267471e-17,
+        1.505419278598835e-17,
+        -2.233920202433076e-17,
+        1.0683938259923825e-18
+      ],
+      "max_tau_abs_upper": 0.0,
+      "computed_terminal": 0.3678794411836385,
+      "global_bound": [
+        0.00010064159152873959,
+        0.00010064429824377432
+      ],
+      "radius": 1.3533575173547594e-09,
+      "forward_bound": 0.00010064429824377644,
+      "terminal_state_radius": 3.678794412014649e-05,
+      "work": {
+        "endpoint_assembly_terms": 64,
+        "exp_series_terms": 0,
+        "global_backward_steps": 8,
+        "global_dual_residual_terms": 8,
+        "global_forward_steps": 8,
+        "global_pairing_terms": 34,
+        "local_dual_budget_edges": 224,
+        "local_dual_norm_terms": 128,
+        "local_dual_pairing_terms": 64,
+        "local_dual_products": 224,
+        "local_dual_residual_products": 288,
+        "local_dual_setups": 8,
+        "local_dual_solves": 64,
+        "method_multiplier_stages": 8,
+        "native": {
+          "accepted_steps": 8,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 128,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 128,
+          "ft_calls": 8,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 472,
+          "jvp_vectors": 472,
+          "linear_iterations": 56,
+          "linear_matvec_vectors": 360,
+          "linear_matvecs": 232,
+          "linear_solve_failures": 0,
+          "linear_solves": 128,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 112,
+          "orthogonalization_vector_updates": 168,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 112,
+          "preconditioner_vectors": 112,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 120,
+          "rhs_evaluations": 120
+        },
+        "native_steps": 8,
+        "stage_beta_blocks": 224,
+        "stage_bound_ops": 1248,
+        "stage_derivative_intervals": 64,
+        "stage_readout_ops": 0,
+        "stage_rhs_intervals": 64,
+        "stage_target_witnesses": 64,
+        "stage_witness_flops": 384
+      }
+    },
+    {
+      "reference": "ExactStageMethod",
+      "local_mode": "Forward",
+      "n": 4,
+      "h": 0.125,
+      "initial_reference": 1.0,
+      "initial_computed": 1.0,
+      "method_multiplier_exact": "40477898263619785788987142778219361461674646362828677319799001451502241285140841361139738237177405724492551814088859236957677677/51974650161052646120957881435440325195096581524477012295898423092653408399028421389798565961657007588383973074534400000000000000",
+      "method_multiplier_f64": 0.7788007834240703,
+      "goal_exact_or_bracket": [
+        -3.5456639379761813e-16,
+        -3.5456639379761813e-16
+      ],
+      "ideal_goal_exact_or_bracket": [
+        -3.103574829635981e-16,
+        -3.103574829635981e-16
+      ],
+      "actual_stage_defects": [
+        -4.703706781805901e-17,
+        -3.679883669105393e-17,
+        -1.8053174352020023e-17,
+        9.659101283303665e-18
+      ],
+      "actual_method_local_defects": [
+        -7.648774841076802e-17,
+        -9.464854426801932e-17,
+        -1.660768531792873e-17,
+        -6.973173649037106e-18
+      ],
+      "max_tau_abs_upper": 0.0,
+      "computed_terminal": 0.367879441837792,
+      "global_bound": [
+        -7.656576292218586e-15,
+        7.0995875906426206e-15
+      ],
+      "radius": 7.378081941430603e-15,
+      "forward_bound": 7.656576292218582e-15,
+      "terminal_state_radius": 2.75812098601992e-15,
+      "work": {
+        "endpoint_assembly_terms": 32,
+        "exp_series_terms": 0,
+        "global_backward_steps": 4,
+        "global_dual_residual_terms": 4,
+        "global_forward_steps": 4,
+        "global_pairing_terms": 18,
+        "local_dual_budget_edges": 0,
+        "local_dual_norm_terms": 0,
+        "local_dual_pairing_terms": 0,
+        "local_dual_products": 0,
+        "local_dual_residual_products": 0,
+        "local_dual_setups": 0,
+        "local_dual_solves": 0,
+        "method_multiplier_stages": 8,
+        "native": {
+          "accepted_steps": 4,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 64,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 64,
+          "ft_calls": 4,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 236,
+          "jvp_vectors": 236,
+          "linear_iterations": 28,
+          "linear_matvec_vectors": 180,
+          "linear_matvecs": 116,
+          "linear_solve_failures": 0,
+          "linear_solves": 64,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 56,
+          "orthogonalization_vector_updates": 84,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 56,
+          "preconditioner_vectors": 56,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 60,
+          "rhs_evaluations": 60
+        },
+        "native_steps": 4,
+        "stage_beta_blocks": 112,
+        "stage_bound_ops": 624,
+        "stage_derivative_intervals": 32,
+        "stage_readout_ops": 64,
+        "stage_rhs_intervals": 32,
+        "stage_target_witnesses": 32,
+        "stage_witness_flops": 192
+      }
+    },
+    {
+      "reference": "ExactStageMethod",
+      "local_mode": "Signed",
+      "n": 4,
+      "h": 0.125,
+      "initial_reference": 1.0,
+      "initial_computed": 1.0,
+      "method_multiplier_exact": "40477898263619785788987142778219361461674646362828677319799001451502241285140841361139738237177405724492551814088859236957677677/51974650161052646120957881435440325195096581524477012295898423092653408399028421389798565961657007588383973074534400000000000000",
+      "method_multiplier_f64": 0.7788007834240703,
+      "goal_exact_or_bracket": [
+        -3.5456639379761813e-16,
+        -3.5456639379761813e-16
+      ],
+      "ideal_goal_exact_or_bracket": [
+        -3.103574829635981e-16,
+        -3.103574829635981e-16
+      ],
+      "actual_stage_defects": [
+        -4.703706781805901e-17,
+        -3.679883669105393e-17,
+        -1.8053174352020023e-17,
+        9.659101283303665e-18
+      ],
+      "actual_method_local_defects": [
+        -7.648774841076802e-17,
+        -9.464854426801932e-17,
+        -1.660768531792873e-17,
+        -6.973173649037106e-18
+      ],
+      "max_tau_abs_upper": 0.0,
+      "computed_terminal": 0.367879441837792,
+      "global_bound": [
+        -4.927512792253369e-15,
+        3.785980121710019e-15
+      ],
+      "radius": 4.356746456981694e-15,
+      "forward_bound": 4.956061972350414e-15,
+      "terminal_state_radius": 1.7710039063743882e-15,
+      "work": {
+        "endpoint_assembly_terms": 32,
+        "exp_series_terms": 0,
+        "global_backward_steps": 4,
+        "global_dual_residual_terms": 4,
+        "global_forward_steps": 4,
+        "global_pairing_terms": 18,
+        "local_dual_budget_edges": 112,
+        "local_dual_norm_terms": 64,
+        "local_dual_pairing_terms": 32,
+        "local_dual_products": 112,
+        "local_dual_residual_products": 144,
+        "local_dual_setups": 4,
+        "local_dual_solves": 32,
+        "method_multiplier_stages": 8,
+        "native": {
+          "accepted_steps": 4,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 64,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 64,
+          "ft_calls": 4,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 236,
+          "jvp_vectors": 236,
+          "linear_iterations": 28,
+          "linear_matvec_vectors": 180,
+          "linear_matvecs": 116,
+          "linear_solve_failures": 0,
+          "linear_solves": 64,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 56,
+          "orthogonalization_vector_updates": 84,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 56,
+          "preconditioner_vectors": 56,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 60,
+          "rhs_evaluations": 60
+        },
+        "native_steps": 4,
+        "stage_beta_blocks": 112,
+        "stage_bound_ops": 624,
+        "stage_derivative_intervals": 32,
+        "stage_readout_ops": 0,
+        "stage_rhs_intervals": 32,
+        "stage_target_witnesses": 32,
+        "stage_witness_flops": 192
+      }
+    },
+    {
+      "reference": "ExactOde",
+      "local_mode": "Signed",
+      "n": 4,
+      "h": 0.125,
+      "initial_reference": 1.0,
+      "initial_computed": 1.0,
+      "method_multiplier_exact": "40477898263619785788987142778219361461674646362828677319799001451502241285140841361139738237177405724492551814088859236957677677/51974650161052646120957881435440325195096581524477012295898423092653408399028421389798565961657007588383973074534400000000000000",
+      "method_multiplier_f64": 0.7788007834240703,
+      "goal_exact_or_bracket": [
+        -1.8229720308611133e-09,
+        -1.8229720308611133e-09
+      ],
+      "ideal_goal_exact_or_bracket": [
+        -1.8229719866522025e-09,
+        -1.8229719866522025e-09
+      ],
+      "actual_stage_defects": [
+        -4.703706781805901e-17,
+        -3.679883669105393e-17,
+        -1.8053174352020023e-17,
+        9.659101283303665e-18
+      ],
+      "actual_method_local_defects": [
+        -7.648774841076802e-17,
+        -9.464854426801932e-17,
+        -1.660768531792873e-17,
+        -6.973173649037106e-18
+      ],
+      "max_tau_abs_upper": 3.526654971630735e-10,
+      "computed_terminal": 0.367879441837792,
+      "global_bound": [
+        -1.8229884249413273e-09,
+        -1.8229544594863484e-09
+      ],
+      "radius": 1.6982727489417953e-14,
+      "forward_bound": 1.8229884249413265e-09,
+      "terminal_state_radius": 6.663556223294605e-10,
+      "work": {
+        "endpoint_assembly_terms": 32,
+        "exp_series_terms": 19,
+        "global_backward_steps": 4,
+        "global_dual_residual_terms": 4,
+        "global_forward_steps": 4,
+        "global_pairing_terms": 18,
+        "local_dual_budget_edges": 112,
+        "local_dual_norm_terms": 64,
+        "local_dual_pairing_terms": 32,
+        "local_dual_products": 112,
+        "local_dual_residual_products": 144,
+        "local_dual_setups": 4,
+        "local_dual_solves": 32,
+        "method_multiplier_stages": 8,
+        "native": {
+          "accepted_steps": 4,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 64,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 64,
+          "ft_calls": 4,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 236,
+          "jvp_vectors": 236,
+          "linear_iterations": 28,
+          "linear_matvec_vectors": 180,
+          "linear_matvecs": 116,
+          "linear_solve_failures": 0,
+          "linear_solves": 64,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 56,
+          "orthogonalization_vector_updates": 84,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 56,
+          "preconditioner_vectors": 56,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 60,
+          "rhs_evaluations": 60
+        },
+        "native_steps": 4,
+        "stage_beta_blocks": 112,
+        "stage_bound_ops": 624,
+        "stage_derivative_intervals": 32,
+        "stage_readout_ops": 0,
+        "stage_rhs_intervals": 32,
+        "stage_target_witnesses": 32,
+        "stage_witness_flops": 192
+      }
+    },
+    {
+      "reference": "ExactOde",
+      "local_mode": "Signed",
+      "n": 8,
+      "h": 0.0625,
+      "initial_reference": 1.0,
+      "initial_computed": 1.0,
+      "method_multiplier_exact": "6477186536391760682398333182438949591377493048271419222666648775248202911887294465052950275399666784709181720615211722210178812893847622615/7339613903907182266901035656433285923016904465789724813697919787511927519214511995635653898959558052810023391424676564159914904524939067392",
+      "method_multiplier_f64": 0.8824969025882525,
+      "goal_exact_or_bracket": [
+        -3.3365789884986336e-11,
+        -3.3365789884986336e-11
+      ],
+      "ideal_goal_exact_or_bracket": [
+        -3.336586503158076e-11,
+        -3.336586503158076e-11
+      ],
+      "actual_stage_defects": [
+        4.209628568781535e-18,
+        -6.865400354335392e-18,
+        2.381315788016805e-18,
+        -1.6149401723666993e-17,
+        -4.042711547562295e-17,
+        -9.187555462872053e-18,
+        -1.2887207803966656e-17,
+        -1.543714855555221e-17
+      ],
+      "actual_method_local_defects": [
+        2.5876444235273527e-17,
+        -1.7758428729504183e-17,
+        4.0300256494024525e-17,
+        -2.1322464302569066e-17,
+        2.859816746267471e-17,
+        1.505419278598835e-17,
+        -2.233920202433076e-17,
+        1.0683938259923825e-18
+      ],
+      "max_tau_abs_upper": 3.6571527648286685e-12,
+      "computed_terminal": 0.3678794411836385,
+      "global_bound": [
+        -3.3383658913951513e-11,
+        -3.3346942369021045e-11
+      ],
+      "radius": 1.8358272465230576e-14,
+      "forward_bound": 3.338388095855639e-11,
+      "terminal_state_radius": 1.2202705117387889e-11,
+      "work": {
+        "endpoint_assembly_terms": 64,
+        "exp_series_terms": 19,
+        "global_backward_steps": 8,
+        "global_dual_residual_terms": 8,
+        "global_forward_steps": 8,
+        "global_pairing_terms": 34,
+        "local_dual_budget_edges": 224,
+        "local_dual_norm_terms": 128,
+        "local_dual_pairing_terms": 64,
+        "local_dual_products": 224,
+        "local_dual_residual_products": 288,
+        "local_dual_setups": 8,
+        "local_dual_solves": 64,
+        "method_multiplier_stages": 8,
+        "native": {
+          "accepted_steps": 8,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 128,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 128,
+          "ft_calls": 8,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 472,
+          "jvp_vectors": 472,
+          "linear_iterations": 56,
+          "linear_matvec_vectors": 360,
+          "linear_matvecs": 232,
+          "linear_solve_failures": 0,
+          "linear_solves": 128,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 112,
+          "orthogonalization_vector_updates": 168,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 112,
+          "preconditioner_vectors": 112,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 120,
+          "rhs_evaluations": 120
+        },
+        "native_steps": 8,
+        "stage_beta_blocks": 224,
+        "stage_bound_ops": 1248,
+        "stage_derivative_intervals": 64,
+        "stage_readout_ops": 0,
+        "stage_rhs_intervals": 64,
+        "stage_target_witnesses": 64,
+        "stage_witness_flops": 384
+      }
+    }
+  ],
+  "maps": [
+    {
+      "dual_perturbation": 0.0,
+      "numbers": {
+        "center": -0.06189813779247307,
+        "computed_goal": 0.24314992885540387,
+        "dual": [
+          1.4798443397117726,
+          1.315417190854909,
+          1.5714291976365269,
+          2.229932670602773
+        ],
+        "forward_bound": 0.13760628912847894,
+        "global_dual_radius": 4.148808033233033e-17,
+        "ideal": [
+          -0.07413240080133444,
+          -0.049663874783611624
+        ],
+        "initial": [
+          -0.04999999999999999,
+          -0.04999999999999999
+        ],
+        "interval": [
+          -0.07413240080133453,
+          -0.049663874783611624
+        ],
+        "map_remainder": 0.008623514901038526,
+        "pairing": [
+          -0.06189813779247321,
+          -0.06189813779247293
+        ],
+        "pairing_radius": 1.3877787807814457e-16,
+        "radius": 0.012234263008861443,
+        "reference": "DeclaredDiscreteMap",
+        "state_radii": [
+          0.04999999999999999,
+          0.066875,
+          0.06997070312500007,
+          0.060089500811894826
+        ],
+        "steps": [
+          {
+            "after_radius": 0.066875,
+            "at": 0.25,
+            "before_radius": 0.04999999999999999,
+            "dual_residual": [
+              0.0,
+              2.220446049250313e-16
+            ],
+            "epsilon": 0.0,
+            "half_hessian": 0.25,
+            "next": 0.255625,
+            "ports": [
+              {
+                "id": {
+                  "kind": "DeclaredMap",
+                  "step": 0
+                },
+                "interval": [
+                  0.010000000000000009,
+                  0.010000000000000009
+                ]
+              },
+              {
+                "id": {
+                  "kind": "Connection",
+                  "step": 0
+                },
+                "interval": [
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "proposal": 1.125,
+            "remainder_radius": 0.0006249999999999998,
+            "tangent": [
+              1.125,
+              1.125
+            ]
+          },
+          {
+            "after_radius": 0.06997070312500007,
+            "at": 0.255625,
+            "before_radius": 0.066875,
+            "dual_residual": [
+              0.0,
+              2.220446049250313e-16
+            ],
+            "epsilon": 1.1102230246251565e-16,
+            "half_hessian": 0.3333333333333333,
+            "next": 0.204698046875,
+            "ports": [
+              {
+                "id": {
+                  "kind": "DeclaredMap",
+                  "step": 1
+                },
+                "interval": [
+                  -0.012500000000000067,
+                  -0.012500000000000011
+                ]
+              },
+              {
+                "id": {
+                  "kind": "Connection",
+                  "step": 1
+                },
+                "interval": [
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "proposal": 0.8370833333333332,
+            "remainder_radius": 0.001490755208333341,
+            "tangent": [
+              0.8370833333333332,
+              0.8370833333333333
+            ]
+          },
+          {
+            "after_radius": 0.060089500811894826,
+            "at": 0.204698046875,
+            "before_radius": 0.06997070312500007,
+            "dual_residual": [
+              -2.220446049250313e-16,
+              0.0
+            ],
+            "epsilon": 1.1102230246251565e-16,
+            "half_hessian": 0.5,
+            "next": 0.11496633530138652,
+            "ports": [
+              {
+                "id": {
+                  "kind": "DeclaredMap",
+                  "step": 2
+                },
+                "interval": [
+                  0.008333333333333331,
+                  0.00833333333333336
+                ]
+              },
+              {
+                "id": {
+                  "kind": "Connection",
+                  "step": 2
+                },
+                "interval": [
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "proposal": 0.7046980468749999,
+            "remainder_radius": 0.0024479496479034558,
+            "tangent": [
+              0.7046980468749999,
+              0.704698046875
+            ]
+          }
+        ],
+        "terminal": 0.11496633530138652,
+        "terminal_dual_radius": 2.668509893583907e-17,
+        "terminal_evaluation": [
+          -8.326672684688674e-17,
+          0.0
+        ],
+        "terminal_remainder": 0.003610748107822709,
+        "work": {
+          "endpoint_assembly_terms": 0,
+          "exp_series_terms": 0,
+          "global_backward_steps": 3,
+          "global_dual_residual_terms": 3,
+          "global_forward_steps": 3,
+          "global_pairing_terms": 8,
+          "local_dual_budget_edges": 0,
+          "local_dual_norm_terms": 0,
+          "local_dual_pairing_terms": 0,
+          "local_dual_products": 0,
+          "local_dual_residual_products": 0,
+          "local_dual_setups": 0,
+          "local_dual_solves": 0,
+          "method_multiplier_stages": 0,
+          "native": {
+            "accepted_steps": 0,
+            "block_linear_iterations": 0,
+            "block_linear_solves": 0,
+            "block_matvecs": 0,
+            "block_preconditioner_apps": 0,
+            "diagnostic_matvecs": 0,
+            "direct_factorizations": 0,
+            "direct_solve_calls": 0,
+            "fallback_steps": 0,
+            "fast_accepts": 0,
+            "fast_attempts": 0,
+            "forced_stage_solves": 0,
+            "ft_calls": 0,
+            "harmonic_ritz_solves": 0,
+            "jacobian_builds": 0,
+            "jvp_calls": 0,
+            "jvp_vectors": 0,
+            "linear_iterations": 0,
+            "linear_matvecs": 0,
+            "linear_solve_failures": 0,
+            "linear_solves": 0,
+            "local_error_failures": 0,
+            "mass_matvecs": 0,
+            "nonfinite_step_failures": 0,
+            "nonlinear_failures": 0,
+            "nonlinear_iterations": 0,
+            "nonlinear_jacobian_evaluations": 0,
+            "nonlinear_residual_evaluations": 0,
+            "nonlinear_solve_failures": 0,
+            "nonlinear_solves": 0,
+            "orthogonalization_inner_products": 0,
+            "orthogonalization_vector_updates": 0,
+            "phi_actions": 0,
+            "phi_dense_oracle_calls": 0,
+            "phi_krylov_vectors": 0,
+            "phi_projected_exponentials": 0,
+            "phi_restarts": 0,
+            "preconditioner_apps": 0,
+            "recycle_cross_operator_refreshes": 0,
+            "recycle_dropped_vectors": 0,
+            "recycle_projection_calls": 0,
+            "recycle_refresh_matvecs": 0,
+            "recycle_same_operator_uses": 0,
+            "recycle_updates": 0,
+            "recycle_vectors_selected": 0,
+            "rejected_steps": 0,
+            "rhs_batch_calls": 0,
+            "rhs_calls": 0,
+            "rhs_evaluations": 0
+          },
+          "native_steps": 0,
+          "stage_beta_blocks": 0,
+          "stage_bound_ops": 0,
+          "stage_derivative_intervals": 0,
+          "stage_readout_ops": 0,
+          "stage_rhs_intervals": 0,
+          "stage_target_witnesses": 0,
+          "stage_witness_flops": 0
+        }
+      },
+      "tangent_shift": 0.0
+    },
+    {
+      "dual_perturbation": 1.0,
+      "numbers": {
+        "center": -0.1049308967637156,
+        "computed_goal": 0.24314992885540387,
+        "dual": [
+          2.315932181740062,
+          1.696685139331444,
+          1.9270938583849504,
+          2.1585040991742015
+        ],
+        "forward_bound": 0.13760628912847894,
+        "global_dual_radius": 0.02980499899028981,
+        "ideal": [
+          -0.19744850236360112,
+          -0.012413291163829998
+        ],
+        "initial": [
+          -0.04999999999999999,
+          -0.04999999999999999
+        ],
+        "interval": [
+          -0.1974485023636012,
+          -0.012413291163829998
+        ],
+        "map_remainder": 0.05480975130092328,
+        "pairing": [
+          -0.10493089676371575,
+          -0.10493089676371545
+        ],
+        "pairing_radius": 1.5265566588595902e-16,
+        "radius": 0.0925176055998856,
+        "reference": "DeclaredDiscreteMap",
+        "state_radii": [
+          0.04999999999999999,
+          0.066875,
+          0.06997070312500007,
+          0.060089500811894826
+        ],
+        "steps": [
+          {
+            "after_radius": 0.066875,
+            "at": 0.25,
+            "before_radius": 0.04999999999999999,
+            "dual_residual": [
+              -0.19507575757575735,
+              -0.1950757575757569
+            ],
+            "epsilon": 0.125,
+            "half_hessian": 0.25,
+            "next": 0.255625,
+            "ports": [
+              {
+                "id": {
+                  "kind": "DeclaredMap",
+                  "step": 0
+                },
+                "interval": [
+                  0.010000000000000009,
+                  0.010000000000000009
+                ]
+              },
+              {
+                "id": {
+                  "kind": "Connection",
+                  "step": 0
+                },
+                "interval": [
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "proposal": 1.25,
+            "remainder_radius": 0.006874999999999999,
+            "tangent": [
+              1.125,
+              1.125
+            ]
+          },
+          {
+            "after_radius": 0.06997070312500007,
+            "at": 0.255625,
+            "before_radius": 0.066875,
+            "dual_residual": [
+              0.15733974358974345,
+              0.15733974358974367
+            ],
+            "epsilon": 0.125,
+            "half_hessian": 0.3333333333333333,
+            "next": 0.204698046875,
+            "ports": [
+              {
+                "id": {
+                  "kind": "DeclaredMap",
+                  "step": 1
+                },
+                "interval": [
+                  -0.012500000000000067,
+                  -0.012500000000000011
+                ]
+              },
+              {
+                "id": {
+                  "kind": "Connection",
+                  "step": 1
+                },
+                "interval": [
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "proposal": 0.9620833333333332,
+            "remainder_radius": 0.009850130208333335,
+            "tangent": [
+              0.8370833333333332,
+              0.8370833333333333
+            ]
+          },
+          {
+            "after_radius": 0.060089500811894826,
+            "at": 0.204698046875,
+            "before_radius": 0.06997070312500007,
+            "dual_residual": [
+              -0.13618722312843445,
+              -0.13618722312843423
+            ],
+            "epsilon": 0.125,
+            "half_hessian": 0.5,
+            "next": 0.11496633530138652,
+            "ports": [
+              {
+                "id": {
+                  "kind": "DeclaredMap",
+                  "step": 2
+                },
+                "interval": [
+                  0.008333333333333331,
+                  0.00833333333333336
+                ]
+              },
+              {
+                "id": {
+                  "kind": "Connection",
+                  "step": 2
+                },
+                "interval": [
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "proposal": 0.8296980468749999,
+            "remainder_radius": 0.011194287538528459,
+            "tangent": [
+              0.7046980468749999,
+              0.704698046875
+            ]
+          }
+        ],
+        "terminal": 0.11496633530138652,
+        "terminal_dual_radius": 0.004292107200849642,
+        "terminal_evaluation": [
+          -8.326672684688674e-17,
+          0.0
+        ],
+        "terminal_remainder": 0.003610748107822709,
+        "work": {
+          "endpoint_assembly_terms": 0,
+          "exp_series_terms": 0,
+          "global_backward_steps": 3,
+          "global_dual_residual_terms": 3,
+          "global_forward_steps": 3,
+          "global_pairing_terms": 8,
+          "local_dual_budget_edges": 0,
+          "local_dual_norm_terms": 0,
+          "local_dual_pairing_terms": 0,
+          "local_dual_products": 0,
+          "local_dual_residual_products": 0,
+          "local_dual_setups": 0,
+          "local_dual_solves": 0,
+          "method_multiplier_stages": 0,
+          "native": {
+            "accepted_steps": 0,
+            "block_linear_iterations": 0,
+            "block_linear_solves": 0,
+            "block_matvecs": 0,
+            "block_preconditioner_apps": 0,
+            "diagnostic_matvecs": 0,
+            "direct_factorizations": 0,
+            "direct_solve_calls": 0,
+            "fallback_steps": 0,
+            "fast_accepts": 0,
+            "fast_attempts": 0,
+            "forced_stage_solves": 0,
+            "ft_calls": 0,
+            "harmonic_ritz_solves": 0,
+            "jacobian_builds": 0,
+            "jvp_calls": 0,
+            "jvp_vectors": 0,
+            "linear_iterations": 0,
+            "linear_matvecs": 0,
+            "linear_solve_failures": 0,
+            "linear_solves": 0,
+            "local_error_failures": 0,
+            "mass_matvecs": 0,
+            "nonfinite_step_failures": 0,
+            "nonlinear_failures": 0,
+            "nonlinear_iterations": 0,
+            "nonlinear_jacobian_evaluations": 0,
+            "nonlinear_residual_evaluations": 0,
+            "nonlinear_solve_failures": 0,
+            "nonlinear_solves": 0,
+            "orthogonalization_inner_products": 0,
+            "orthogonalization_vector_updates": 0,
+            "phi_actions": 0,
+            "phi_dense_oracle_calls": 0,
+            "phi_krylov_vectors": 0,
+            "phi_projected_exponentials": 0,
+            "phi_restarts": 0,
+            "preconditioner_apps": 0,
+            "recycle_cross_operator_refreshes": 0,
+            "recycle_dropped_vectors": 0,
+            "recycle_projection_calls": 0,
+            "recycle_refresh_matvecs": 0,
+            "recycle_same_operator_uses": 0,
+            "recycle_updates": 0,
+            "recycle_vectors_selected": 0,
+            "rejected_steps": 0,
+            "rhs_batch_calls": 0,
+            "rhs_calls": 0,
+            "rhs_evaluations": 0
+          },
+          "native_steps": 0,
+          "stage_beta_blocks": 0,
+          "stage_bound_ops": 0,
+          "stage_derivative_intervals": 0,
+          "stage_readout_ops": 0,
+          "stage_rhs_intervals": 0,
+          "stage_target_witnesses": 0,
+          "stage_witness_flops": 0
+        }
+      },
+      "tangent_shift": 0.125
+    }
+  ],
+  "evidence": [
+    "EXACT_RESULTS.json",
+    "WOLFRAM_EXACT.json",
+    "RUNTIME_ORACLE.json",
+    "attempt02/frg_discrete_goal.stdout"
+  ]
+}
