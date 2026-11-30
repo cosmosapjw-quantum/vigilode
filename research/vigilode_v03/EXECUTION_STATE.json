@@ -8,12 +8,12 @@
   "canonical_branch": "research/v0.3-frg-plan-20261130",
   "execution_base_commit": "6e4d94d1d5d004fb4707bcf715997e7305cf3a3b",
   "node_execution": "RECORDED",
-  "next_node": "V03-N13",
+  "next_node": "V03-N14",
   "ready_nodes": [
-    "V03-N13"
+    "V03-N14"
   ],
   "readiness_semantics": "Dependency and artifact availability only; consumer scientific admission is separate. Node completion claims are read from actual closeout evidence.",
-  "promotion_requirement": "N12 closed scoped: original 3 spatial failure families and 7 failed rows retained; independent static spectral, fixed-band and diffusion/normalization diagnostics completed. No source change, no original threshold or G0 change. N13 consumes N11 explicit baseline-retained/no frozen candidate and N12 retained spatial FAIL; no automatic optimization or performance claim.",
+  "promotion_requirement": "N13 closed scoped: 168 valid source-bound baseline calibration controls, 84 bit/trace/work parity, 36 baseline matched controls but all 36 optimized cases unmatched, no frozen candidate. Initial 84 current cache-reuse executions invalid and replaced. N11 full allocation failure and N12 spatial FAIL retained. N14 consumes scoped support matrix; no release publication authority, no automatic next version.",
   "nodes": [
     {
       "id": "V03-N01",
@@ -398,19 +398,49 @@
     },
     {
       "id": "V03-N13",
-      "execution_state": "ready",
-      "outcome": null,
-      "record": null,
-      "outputs": {}
+      "execution_state": "completed",
+      "outcome": "qualified_limited",
+      "record": "research/vigilode_v03/N13/NODE_CLOSEOUT.json",
+      "outputs": {
+        "matched_accuracy_results": {
+          "owner": "V03-N13",
+          "availability": "available",
+          "path": "research/vigilode_v03/N13/MATCHED_ERRORS.json",
+          "evidence_status": "168 valid independent source-bound controls; 36 control matches; 36 optimized unmatched",
+          "sha256": "60216ce02eaf0cdbc39889cdbe62ce7feaeda00dbc0b47b09c807751d587a234"
+        },
+        "work_allocation_results": {
+          "owner": "V03-N13",
+          "availability": "available",
+          "path": "research/vigilode_v03/N13/WORK_AND_ALLOCATIONS.json",
+          "evidence_status": "actual control work parity and N11 negative complete allocation evidence retained",
+          "sha256": "d5a27e270547a72496437149ab55219c412b01e49492afd850b7139bcbef1fbb"
+        },
+        "performance_decision": {
+          "owner": "V03-N13",
+          "availability": "available",
+          "path": "research/vigilode_v03/N13/PERFORMANCE_DECISION.json",
+          "evidence_status": "baseline retained; no frozen candidate, timing, CI, or promotion",
+          "sha256": "cdb6d351bca55ce30990a50dfcca40f2bd12a779cac7dde83e091951340ef298"
+        },
+        "qualified_support_matrix": {
+          "owner": "V03-N13",
+          "availability": "available",
+          "path": "research/vigilode_v03/N13/SUPPORT_MATRIX.json",
+          "evidence_status": "scoped research evidence and explicit unavailable capabilities; no release permission",
+          "sha256": "e19a02fb7dd7a623520e6d5d65431c7de513efa8f3fdc8ae8535e0703dc22011"
+        }
+      },
+      "closeout_status": "closed_scoped"
     },
     {
       "id": "V03-N14",
-      "execution_state": "planned",
+      "execution_state": "ready",
       "outcome": null,
       "record": null,
       "outputs": {}
     }
   ],
-  "updated_at_utc": "2026-11-30T13:45:15.402810+00:00",
-  "last_completed_payload_commit": "63e627a237a58c0eacdac5a26483303068a99e63"
+  "updated_at_utc": "2026-11-30T14:11:09.797998+00:00",
+  "last_completed_payload_commit": "b07d0fabe05260fb23e5236e88e999aff162c2ce"
 }

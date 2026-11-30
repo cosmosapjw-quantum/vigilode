@@ -4,7 +4,7 @@
 
 **Canonical branch:** `research/v0.3-frg-plan-20261130`.
 
-**현재 실행:** V03-N12 completed / qualified_limited. 다음 실행은 **V03-N13**이다. [N12 연구 결과](research/vigilode_v03/N12/REPORT_KO.md), [실행 상태](research/vigilode_v03/EXECUTION_STATE.json), [게시 근거](research/vigilode_v03/N12/PUBLICATION_RECEIPT.json)를 따른다. 원래 C1/C2/C7의 공간 FAIL을 보존하고 독립 정적 진단으로 coarse-grid, band sampling, diffusion/normalization 원인을 분리했다. Production source와 original threshold 변경 없음. N13만 ready; N11 baseline retained 및 frozen candidate 없음, G0 NOT_REQUALIFIED/HOLD. N13/N14는 아직 실행하지 않았다.
+**현재 실행:** V03-N13 completed / qualified_limited. 다음 실행은 **V03-N14**이다. [N13 연구 결과](research/vigilode_v03/N13/REPORT_KO.md), [실행 상태](research/vigilode_v03/EXECUTION_STATE.json), [게시 근거](research/vigilode_v03/N13/PUBLICATION_RECEIPT.json)를 따른다. 독립 RC2/current native control 168개, endpoint/recorded trace/work 84/84 일치. 초기 shared-target current 84개 무효 후 isolated build로 대체. 36개 baseline control matched, 36개 최적화 candidate unmatched, frozen candidate 없음. Complete allocation NOT_MET 및 original spatial FAIL/G0 HOLD 유지. N14만 ready; release 게시 권한 별도, 아직 미실행.
 
 **시작 문서:** [차기 버전 계획 안내](docs/ssot/vigilode-v0.3-frg-20261130/README.md).
 
