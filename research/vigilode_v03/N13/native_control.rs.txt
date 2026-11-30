@@ -1,0 +1,272 @@
+//! N13 baseline control only: identical harness on RC2 and current native path.
+use rodas5p_core::{
+    CoreError, CoreResult, LinearMethod, LinearSolverConfig, PreconditionerKind, WorkCounters,
+};
+use rodas5p_integrators::{
+    AdaptiveControllerState, AdaptiveStepConfig, OdeProblem, StepResult,
+    rodas_next_step_after_attempt, sequential_matrix_free_step_with_inner_forcing,
+};
+use serde_json::json;
+use std::sync::Arc;
+const N: usize = 8;
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Fault {
+    None,
+    Retryable,
+    Fatal,
+}
+#[derive(Clone, Copy, Debug)]
+struct Model {
+    n: usize,
+    a: [[f64; N]; N],
+    b: [f64; N],
+    initial: [f64; N],
+    quadratic: bool,
+}
+impl Model {
+    fn rhs(&self, y: &[f64], out: &mut [f64]) {
+        for i in 0..self.n {
+            let mut s = 0.;
+            for j in 0..self.n {
+                s += self.a[i][j] * y[j];
+            }
+            out[i] = s + self.b[i];
+            if self.quadratic {
+                out[i] += y[i] * y[i];
+            }
+        }
+    }
+    fn jac(&self, y: &[f64]) -> [[f64; N]; N] {
+        let mut a = self.a;
+        if self.quadratic {
+            for i in 0..self.n {
+                a[i][i] += 2. * y[i];
+            }
+        }
+        a
+    }
+    fn jvp(&self, y: &[f64], v: &[f64], out: &mut [f64]) {
+        let a = self.jac(y);
+        for i in 0..self.n {
+            let mut s = 0.;
+            for j in 0..self.n {
+                s += a[i][j] * v[j];
+            }
+            out[i] = s;
+        }
+    }
+}
+/// Registered source is immutable, including the actual callback closures.
+/// Arbitrary user callbacks cannot produce a Certified receipt via this pilot.
+pub struct Pilot {
+    index: usize,
+    model: Model,
+    problem: OdeProblem,
+    fault: Fault,
+}
+impl Pilot {
+    pub fn new(index: usize) -> CoreResult<Self> {
+        Self::with_fault(index, Fault::None)
+    }
+    pub fn with_fault(index: usize, fault: Fault) -> CoreResult<Self> {
+        if !(1..=12).contains(&index) {
+            return Err(CoreError::InvalidInput("pilot id".into()));
+        }
+        let (n, k) = match index {
+            1 | 9 => (1, 0.),
+            2 | 10 => (2, 0.),
+            3 | 11 => (4, 0.),
+            4 | 12 => (8, 0.),
+            5 => (2, 4.),
+            6 => (2, 16.),
+            7 => (4, 4.),
+            8 => (8, 2.),
+            _ => unreachable!(),
+        };
+        let mut m = Model {
+            n,
+            a: [[0.; N]; N],
+            b: [0.; N],
+            initial: [0.; N],
+            quadratic: index >= 9,
+        };
+        if (5..=8).contains(&index) {
+            for i in 0..n {
+                m.a[i][i] = -1.;
+                if i + 1 < n {
+                    m.a[i][i + 1] = k;
+                }
+            }
+            m.initial[n - 1] = 1.;
+        } else {
+            for i in 0..n {
+                let l = [1., 10., 100., 1000.][i % 4];
+                m.a[i][i] = -l;
+                if m.quadratic {
+                    m.initial[i] = 1. / (4. * (i + 1) as f64);
+                } else {
+                    m.b[i] = l / ((i + 2) as f64);
+                    m.initial[i] = 1. / ((i + 1) as f64);
+                }
+            }
+        }
+        let rhs = Arc::new(move |_t: f64, y: &[f64], out: &mut [f64]| {
+            match fault {
+                Fault::None => {}
+                Fault::Retryable => {
+                    return Err(CoreError::LinearSolve("N11 injected retryable RHS".into()));
+                }
+                Fault::Fatal => {
+                    return Err(CoreError::FatalCallback("N11 injected fatal RHS".into()));
+                }
+            }
+            m.rhs(y, out);
+            Ok(())
+        });
+        let jvp = Arc::new(move |_t: f64, y: &[f64], v: &[f64], out: &mut [f64]| {
+            m.jvp(y, v, out);
+            Ok(())
+        });
+        let problem = OdeProblem::new(
+            format!("FRG-P{index:02}"),
+            n,
+            rhs,
+            None,
+            None,
+            Some(jvp),
+            None,
+            true,
+            None,
+            None,
+        )?;
+        Ok(Self {
+            index,
+            model: m,
+            problem,
+            fault,
+        })
+    }
+    pub fn dimension(&self) -> usize {
+        self.model.n
+    }
+    pub fn initial(&self) -> &[f64] {
+        &self.model.initial[..self.model.n]
+    }
+    pub fn matrix(&self) -> &[[f64; N]; N] {
+        &self.model.a
+    }
+    pub fn offset(&self) -> &[f64] {
+        &self.model.b[..self.model.n]
+    }
+    pub fn index(&self) -> usize {
+        self.index
+    }
+    pub fn baseline(
+        &self,
+        t: f64,
+        y: &[f64],
+        h: f64,
+        tol: f64,
+        w: &mut WorkCounters,
+    ) -> CoreResult<StepResult> {
+        Ok(sequential_matrix_free_step_with_inner_forcing(
+            &self.problem,
+            t,
+            y,
+            h,
+            &linear(self.model.n),
+            None,
+            tol * 1e-3,
+            tol,
+            false,
+            w,
+        )?
+        .step)
+    }
+}
+fn linear(n: usize) -> LinearSolverConfig {
+    LinearSolverConfig {
+        method: LinearMethod::Gmres,
+        restart: n,
+        maxiter: (2 * n).max(8),
+        preconditioner: PreconditionerKind::None,
+        ..Default::default()
+    }
+}
+
+#[test]
+fn one_registered_native_control() {
+    let id: usize = std::env::var("N13_ID").unwrap().parse().unwrap();
+    let tol: f64 = std::env::var("N13_TOL").unwrap().parse().unwrap();
+    assert!([1e-3, 1e-4, 1e-5, 1e-6, 1e-7, 1e-8, 1e-9].contains(&tol));
+    let p = Pilot::new(id).unwrap();
+    let cfg = AdaptiveStepConfig {
+        atol: tol * 1e-3,
+        rtol: tol,
+        initial_step: 0.001,
+        ..Default::default()
+    };
+    let mut controller = AdaptiveControllerState::default();
+    let mut y = p.initial().to_vec();
+    let mut t = 0.;
+    let mut h = cfg.initial_step;
+    let mut w = WorkCounters::default();
+    let mut attempts = 0u64;
+    let mut accepted = 0u64;
+    let mut rejected = 0u64;
+    let mut outcome = "completed";
+    let mut failure = None::<String>;
+    let mut trace = Vec::new();
+    while t < 1. && attempts < 100000 {
+        let requested = h;
+        let trial = h.min(1. - t);
+        if trial <= 0. || t + trial == t {
+            outcome = "clock_failure";
+            break;
+        }
+        attempts += 1;
+        let r = match p.baseline(t, &y, trial, tol, &mut w) {
+            Ok(r) => r,
+            Err(e) => {
+                outcome = "base_failure";
+                failure = Some(e.to_string());
+                break;
+            }
+        };
+        let ok = r.accepted && r.error_norm <= 1. && r.y_new.iter().all(|x| x.is_finite());
+        trace.push(json!({"t_bits":t.to_bits(),"h_bits":trial.to_bits(),"error_bits":r.error_norm.to_bits(),"accepted":ok,"endpoint_bits":r.y_new.iter().map(|x|x.to_bits()).collect::<Vec<_>>(),"fallback":r.used_fallback}));
+        if ok {
+            y.copy_from_slice(&r.y_new);
+            t = if trial == 1. - t { 1. } else { t + trial };
+            accepted += 1;
+        } else {
+            rejected += 1;
+        }
+        if t == 1. {
+            break;
+        }
+        h = match rodas_next_step_after_attempt(
+            &mut controller,
+            &cfg,
+            requested,
+            trial,
+            r.error_norm,
+            ok,
+            trial < requested,
+        ) {
+            Ok(v) => v,
+            Err(e) => {
+                outcome = "controller_failure";
+                failure = Some(e.to_string());
+                break;
+            }
+        };
+    }
+    if t < 1. && outcome == "completed" {
+        outcome = "attempt_limit";
+    }
+    println!(
+        "N13_CONTROL {}",
+        json!({"id":id,"tol":tol,"dimension":p.dimension(),"initial":p.initial(),"matrix":p.matrix(),"offset":p.offset(),"t":t,"endpoint":y,"endpoint_bits":y.iter().map(|x|x.to_bits()).collect::<Vec<_>>(),"outcome":outcome,"failure":failure,"attempts":attempts,"committed":accepted,"rejected":rejected,"work":w,"trace":trace})
+    );
+}

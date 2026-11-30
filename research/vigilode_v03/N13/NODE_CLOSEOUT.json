@@ -1,0 +1,141 @@
+{
+  "node": "V03-N13",
+  "execution_state": "completed",
+  "outcome": "qualified_limited",
+  "base_commit": "18c83adb67017b98a6e0ab4559f8f4baad287181",
+  "acceptance": [
+    {
+      "id": "N13-A1",
+      "status": "PASS_SCOPED_BASELINE_CONTROL",
+      "scope": "Two actual source-specific builds, identical harness/config and observed native parity. No optimized arm.",
+      "evidence": [
+        "MATCHED_ERRORS.json",
+        "HARNESS_TEST_RESULTS.json",
+        "WORK_AND_ALLOCATIONS.json",
+        "PERFORMANCE_DECISION.json",
+        "SUPPORT_MATRIX.json"
+      ]
+    },
+    {
+      "id": "N13-A2",
+      "status": "PASS_SCOPED_CONTROL_ONLY",
+      "scope": "36 baseline control matches under exact interval target/ratio; candidate 36 unmatched.",
+      "evidence": [
+        "MATCHED_ERRORS.json",
+        "HARNESS_TEST_RESULTS.json",
+        "WORK_AND_ALLOCATIONS.json",
+        "PERFORMANCE_DECISION.json",
+        "SUPPORT_MATRIX.json"
+      ]
+    },
+    {
+      "id": "N13-A3",
+      "status": "PASS_SCOPED",
+      "scope": "All 36 optimized denominator rows and 168 valid controls reported, invalid initial current retained.",
+      "evidence": [
+        "MATCHED_ERRORS.json",
+        "HARNESS_TEST_RESULTS.json",
+        "WORK_AND_ALLOCATIONS.json",
+        "PERFORMANCE_DECISION.json",
+        "SUPPORT_MATRIX.json"
+      ]
+    },
+    {
+      "id": "N13-A4",
+      "status": "NOT_MET_RETAINED",
+      "scope": "N11 complete attempt failure; no selected candidate or new allocator rerun.",
+      "evidence": [
+        "MATCHED_ERRORS.json",
+        "HARNESS_TEST_RESULTS.json",
+        "WORK_AND_ALLOCATIONS.json",
+        "PERFORMANCE_DECISION.json",
+        "SUPPORT_MATRIX.json"
+      ]
+    },
+    {
+      "id": "N13-A5",
+      "status": "NOT_RUN_NO_CANDIDATE",
+      "scope": "No 30-pair/CI or speedup claim.",
+      "evidence": [
+        "MATCHED_ERRORS.json",
+        "HARNESS_TEST_RESULTS.json",
+        "WORK_AND_ALLOCATIONS.json",
+        "PERFORMANCE_DECISION.json",
+        "SUPPORT_MATRIX.json"
+      ]
+    },
+    {
+      "id": "N13-A6",
+      "status": "PASS_SCOPED_PRESERVATION",
+      "scope": "G0 original targets and spatial FAIL; no requalification.",
+      "evidence": [
+        "MATCHED_ERRORS.json",
+        "HARNESS_TEST_RESULTS.json",
+        "WORK_AND_ALLOCATIONS.json",
+        "PERFORMANCE_DECISION.json",
+        "SUPPORT_MATRIX.json"
+      ]
+    },
+    {
+      "id": "N13-A7",
+      "status": "LIMITED_HISTORICAL",
+      "scope": "12 historical goal bracket containment checks, new analytic endpoint errors, no new global certificate.",
+      "evidence": [
+        "MATCHED_ERRORS.json",
+        "HARNESS_TEST_RESULTS.json",
+        "WORK_AND_ALLOCATIONS.json",
+        "PERFORMANCE_DECISION.json",
+        "SUPPORT_MATRIX.json"
+      ]
+    },
+    {
+      "id": "N13-A8",
+      "status": "NOT_RUN_OPTIONAL",
+      "scope": "No external comparison or ranking; prior adapters identified.",
+      "evidence": [
+        "MATCHED_ERRORS.json",
+        "HARNESS_TEST_RESULTS.json",
+        "WORK_AND_ALLOCATIONS.json",
+        "PERFORMANCE_DECISION.json",
+        "SUPPORT_MATRIX.json"
+      ]
+    }
+  ],
+  "output_ports": {
+    "matched_accuracy_results": "MATCHED_ERRORS.json",
+    "work_allocation_results": "WORK_AND_ALLOCATIONS.json",
+    "performance_decision": "PERFORMANCE_DECISION.json",
+    "qualified_support_matrix": "SUPPORT_MATRIX.json"
+  },
+  "evidence": {
+    "valid_control_runs": 168,
+    "invalid_current_runs": 84,
+    "actual_executions": 252,
+    "control_matches": 36,
+    "candidate_unmatched": 36,
+    "checks": 24522,
+    "runtime": "raw_repair/RUN_MANIFEST.json",
+    "review": "INDEPENDENT_REVIEW.md"
+  },
+  "implementation": {
+    "production_source_changed": false,
+    "frozen_candidate": null,
+    "performance_promoted": false,
+    "full_allocation_met": false,
+    "global_G0_requalified": false
+  },
+  "limits": [
+    "No frozen optimized candidate; 36 optimized rows unmatched, no paired timing/CI/bootstrap or new allocation run. Baseline controls matched only, not speedup.",
+    "Initial shared-target cache invalidated current 84. Valid RC2 84 reused; current independently rebuilt and replaced 84. 168 admissible records; 252 actual executions, explicit productive environment repair exceeding original physical run count. Initial analysis01 not used.",
+    "Actual native control harness only, 12 registered sources, identity mass, analytic JVP, 7 fixed tolerances, custom adaptive loop; endpoint/recorded trace/work parity not all stage bits or production facade, no new global certificate.",
+    "Analytic exact rational represented reference; internal width not binary64 display width. Historical N08/N09 goal bracket check not a fresh oracle rerun; no adaptive method order inference.",
+    "N11 complete zero allocation NOT_MET, raw scalar only. G0 spatial FAIL/HOLD; depth/order/speedup not requalified. External CVODE/RADAU5 optional not run. No new production source or test auto-discovery mutation.",
+    "Native subagent unavailable; direct review plus independent arithmetic. No independent model review. N14 not executed, no release publication."
+  ],
+  "next_node": "V03-N14",
+  "next_node_executed": false,
+  "publication": {
+    "status": "PENDING"
+  },
+  "closed_at_utc": "2026-11-30T14:09:31.774898+00:00"
+}
