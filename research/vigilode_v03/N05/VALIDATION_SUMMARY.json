@@ -1,0 +1,118 @@
+{
+  "node": "V03-N05",
+  "outcome": "qualified_limited",
+  "base_commit": "0b8aa6843bdbf7d398facbd49730b936aaa068a7",
+  "acceptance": [
+    {
+      "id": "N05-A1",
+      "status": "PASS_SCOPED",
+      "scope": "Full rational block-transpose oracle, actual 8-stage affine rows and perturbed dual intervals.",
+      "evidence": [
+        "EXACT_RESULTS.json",
+        "attempt02/frg_stage_dual.stdout"
+      ]
+    },
+    {
+      "id": "N05-A2",
+      "status": "PASS_SCOPED",
+      "scope": "Original rational center/correction and separate binary64 nonlinear case, nonzero eps_J and dual perturbation.",
+      "evidence": [
+        "EXACT_RESULTS.json",
+        "WOLFRAM_EXACT.json",
+        "attempt02/frg_stage_dual.stdout"
+      ]
+    },
+    {
+      "id": "N05-A3",
+      "status": "PASS_SCOPED",
+      "scope": "Omission discriminators for H/eps_J/dual residual, pairing uncertainty and exact rounding example; missing tube, stale, nonfinite, forward fallback.",
+      "evidence": [
+        "EXACT_RESULTS.json",
+        "attempt02/frg_stage_dual.stdout",
+        "REVIEW.md"
+      ]
+    },
+    {
+      "id": "N05-A4",
+      "status": "LIMITED_FIXED_CANDIDATE",
+      "scope": "Native work and extra transpose/setup/allocations at same goal/budget on identical candidate; changed inner tolerance/primal iteration savings not benchmarked.",
+      "evidence": [
+        "POLICY_CHOICE.json",
+        "attempt02/frg_stage_dual.stdout"
+      ]
+    }
+  ],
+  "checks": {
+    "exact": {
+      "assertions": 85,
+      "cases": 4,
+      "exit": 0,
+      "record": "EXACT_RUN.json"
+    },
+    "final_rust": {
+      "passed": 10,
+      "n03_regression_passed": 14,
+      "n04_regression_passed": 14,
+      "build_seconds": 51.014437390025705,
+      "tests": [
+        {
+          "name": "frg_stage_dual",
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/frg_stage_dual-8908fc86a7995de8",
+            "--test-threads=1",
+            "--nocapture"
+          ],
+          "exit": 0,
+          "seconds": 0.01188222598284483,
+          "binary_sha256": "3751fc2a9367e0cb7a00a8244bc3f41b5c0893306a2f9326e660836e68d6a4ef"
+        },
+        {
+          "name": "frg_stage_enclosure",
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/frg_stage_enclosure-857319e74aa4d998",
+            "--test-threads=1",
+            "--nocapture"
+          ],
+          "exit": 0,
+          "seconds": 0.01599151303526014,
+          "binary_sha256": "5f369ce80d411d6fe604b37958e5da707da00724be724f98c5275dd934fff994"
+        },
+        {
+          "name": "frg_guard_contract",
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/frg_guard_contract-4b6b70846009fab9",
+            "--test-threads=1",
+            "--nocapture"
+          ],
+          "exit": 0,
+          "seconds": 0.006420443998649716,
+          "binary_sha256": "7eda4c9b16a6b92b17ceacac09ab87a2689cdde2c55b52a7741c8f1ce5443f4b"
+        }
+      ],
+      "inputs_unchanged": true,
+      "record": "attempt02/EXECUTION.json"
+    },
+    "review": {
+      "native_subagent": "NOT_RUN_UNAVAILABLE",
+      "record": "REVIEW.md",
+      "kind": "same_context_source_review_and_separate_exact_oracle"
+    }
+  },
+  "prior_run": "attempt01/EXECUTION.json",
+  "limitations": [
+    "Fixed attempt, declared autonomous affine or scalar quadratic, exact represented data and matched N03 frozen infinity norms. Actual n=1,2 s=3,8; capacity n,s<=8. No arbitrary callback/Hessian certification or production activation.",
+    "Main/embedded scalar goals only; same-row readout difference. Dense signed, rounded output assembly, LTE/global error outside scope. Up to two goals per budget.",
+    "Japp represented midpoint plus diagonal shift; actual dual residual, Taylor remainder, pairing interval. Approximate backward dense LU, no exact dual claim.",
+    "SignedReadout binds actual N03 and goal; external supplied dual cost unknown. Recheck same model/context with recomputed tube and weights.",
+    "Nonnegative residual majorants lose signed cancellation; uniform half-cap not optimal. Native inner forcing unchanged.",
+    "One identical native candidate meets same 1e-10 goal in both modes, not two independently optimized runs. Logical work and allocation measured, not total CPU FLOPs/wall-time/speedup. Failed-dual partial work and external dual generation not recorded.",
+    "Native subagent unavailable; same-context review and separate Fraction/Wolfram checks. No independent model review or separate red-to-green build; Wolfram warning retained.",
+    "RC2/main/frozen graph/original G0/historical failures preserved; no next-node execution."
+  ],
+  "ports": {
+    "signed_output_enclosure": "SIGNED_OUTPUT_ENCLOSURE.json",
+    "residual_budget_candidate": "RESIDUAL_BUDGET_CANDIDATE.json",
+    "policy_choice": "POLICY_CHOICE.json"
+  },
+  "recorded_at_utc": "2026-11-30T10:35:17.598104+00:00"
+}

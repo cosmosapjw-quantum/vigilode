@@ -1,0 +1,151 @@
+{
+  "node": "V03-N05",
+  "base_commit": "0b8aa6843bdbf7d398facbd49730b936aaa068a7",
+  "availability": "available",
+  "evidence_status": "derived and implementation-verified within declared finite analytic scope; downstream admission required",
+  "limits": [
+    "Fixed attempt, declared autonomous affine or scalar quadratic, exact represented data and matched N03 frozen infinity norms. Actual n=1,2 s=3,8; capacity n,s<=8. No arbitrary callback/Hessian certification or production activation.",
+    "Main/embedded scalar goals only; same-row readout difference. Dense signed, rounded output assembly, LTE/global error outside scope. Up to two goals per budget.",
+    "Japp represented midpoint plus diagonal shift; actual dual residual, Taylor remainder, pairing interval. Approximate backward dense LU, no exact dual claim.",
+    "SignedReadout binds actual N03 and goal; external supplied dual cost unknown. Recheck same model/context with recomputed tube and weights.",
+    "Nonnegative residual majorants lose signed cancellation; uniform half-cap not optimal. Native inner forcing unchanged.",
+    "One identical native candidate meets same 1e-10 goal in both modes, not two independently optimized runs. Logical work and allocation measured, not total CPU FLOPs/wall-time/speedup. Failed-dual partial work and external dual generation not recorded.",
+    "Native subagent unavailable; same-context review and separate Fraction/Wolfram checks. No independent model review or separate red-to-green build; Wolfram warning retained.",
+    "RC2/main/frozen graph/original G0/historical failures preserved; no next-node execution."
+  ],
+  "validation": "VALIDATION_SUMMARY.json",
+  "port": "signed_output_enclosure",
+  "api": "DualSystem::new(StageEnclosure,current,diagonal_shift).solve(Goal) or evaluate(Goal,psi) -> SignedReadout borrowing N03 and retaining Goal",
+  "identity": "g^T d=psi^T r+psi^T nu+s^T d; s=g-Bhat^T psi",
+  "radius": "sum(p_i*zeta_i+q_i*a_i)+pairing_radius",
+  "zeta": "h*(eps_J*R+H*R^2/2)",
+  "norm": "weighted L1 dual to frozen weighted infinity",
+  "cases": [
+    {
+      "class": "CONDITIONING",
+      "row": "Main",
+      "forward": 684782.6747389748,
+      "signed": 5.39404962336531,
+      "radius": 1.1513787408836481e-10
+    },
+    {
+      "class": "CONDITIONING",
+      "row": "Embedded",
+      "forward": 745998.9384628201,
+      "signed": 5.117018131261185,
+      "radius": 9.00085069577201e-11
+    },
+    {
+      "class": "AFFINE",
+      "row": "Main",
+      "shift": 0.0,
+      "forward": 5.518167456713859,
+      "signed": 0.08471101701280753,
+      "center": -0.08471101701280503,
+      "radius": 2.495485914017407e-15,
+      "perturbed_radius": 0.43412885396510964
+    },
+    {
+      "class": "AFFINE",
+      "row": "Embedded",
+      "shift": 0.0,
+      "forward": 2.906576561902246,
+      "signed": 0.008323581399217347,
+      "center": 0.008323581399216146,
+      "radius": 1.2000688796865581e-15,
+      "perturbed_radius": 0.43412885396510903
+    },
+    {
+      "class": "AFFINE",
+      "row": "Main",
+      "shift": 0.125,
+      "forward": 5.518167456713859,
+      "signed": 0.16466645596007334,
+      "center": -0.08570752155136035,
+      "radius": 0.07895893440871299,
+      "perturbed_radius": 0.5131372506676481
+    },
+    {
+      "class": "AFFINE",
+      "row": "Embedded",
+      "shift": 0.125,
+      "forward": 2.906576561902246,
+      "signed": 0.04670076148635997,
+      "center": 0.008931775875572739,
+      "radius": 0.037768985610787224,
+      "perturbed_radius": 0.4727471736609748
+    },
+    {
+      "class": "QUADRATIC",
+      "row": "Main",
+      "shift": 0.0,
+      "center": 8.965624814096949e-05,
+      "radius": 6.89490068166672e-07,
+      "nonlinear": 6.894900681571061e-07,
+      "dual": 1.3331536708295784e-19,
+      "pairing": 9.432558900623889e-18,
+      "forward": 0.004186978358937488,
+      "signed": 9.034573820913617e-05,
+      "majorant": 0.0038881305398226914,
+      "perturbed_radius": 0.00048733758598566577
+    },
+    {
+      "class": "QUADRATIC",
+      "row": "Embedded",
+      "shift": 0.0,
+      "center": 0.004725568201576543,
+      "radius": 7.895682089970593e-07,
+      "nonlinear": 7.895682089865708e-07,
+      "dual": 8.005384572649098e-20,
+      "pairing": 1.0408340855860843e-17,
+      "forward": 0.004749624008864778,
+      "signed": 0.0047263577697855405,
+      "majorant": 0.00472635776978554,
+      "perturbed_radius": 0.00048746780494439803
+    },
+    {
+      "class": "QUADRATIC",
+      "row": "Main",
+      "shift": 0.125,
+      "center": 0.00010339830818836804,
+      "radius": 4.533665304215264e-05,
+      "nonlinear": 4.533665304214303e-05,
+      "dual": 7.287901355881398e-20,
+      "pairing": 9.540979117872439e-18,
+      "forward": 0.004186978358937488,
+      "signed": 0.0001487349612305207,
+      "majorant": 0.003966227551920355,
+      "perturbed_radius": 0.0005377797697252402
+    },
+    {
+      "class": "QUADRATIC",
+      "row": "Embedded",
+      "shift": 0.125,
+      "center": 0.004681077124980974,
+      "radius": 4.5283156539391055e-05,
+      "nonlinear": 4.528315653938052e-05,
+      "dual": 1.2352829725703048e-19,
+      "pairing": 1.0408340855860843e-17,
+      "forward": 0.004749624008864778,
+      "signed": 0.004726360281520366,
+      "majorant": 0.004726360281520365,
+      "perturbed_radius": 0.0005404690876514913
+    }
+  ],
+  "original_rational": {
+    "actual": "367103311/4063327027200",
+    "center": "6558947/73156608000",
+    "nonlinear_correction": "98022917/142216445952000",
+    "perturbed_center": "83877469/146313216000",
+    "perturbed_dual_correction": "-73371667657/151697542348800",
+    "perturbed_nonlinear_correction": "1690471127/2275463135232000",
+    "actual_lo": 9.034549976967209e-05,
+    "actual_hi": 9.03454997696721e-05
+  },
+  "evidence": [
+    "THEORY.md",
+    "EXACT_RESULTS.json",
+    "WOLFRAM_EXACT.json",
+    "attempt02/frg_stage_dual.stdout"
+  ]
+}

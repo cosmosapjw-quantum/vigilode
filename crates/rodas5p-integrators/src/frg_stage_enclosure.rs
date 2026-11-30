@@ -571,6 +571,37 @@ impl<'p, 'a, 'b> StageEnclosure<'p, 'a, 'b> {
     pub fn context(&self) -> &AttemptContext<'b> {
         self.problem.context
     }
+    // N05 consumes the sealed model, never caller-authored Hessian evidence.
+    pub(crate) fn dual_model(&self) -> &AnalyticProblem<'a, 'b> {
+        self.problem
+    }
+
+    pub(crate) fn dual_linearization(
+        &self,
+        i: usize,
+    ) -> Result<([[Interval; MAX_DIMENSION]; MAX_DIMENSION], f64), FailureReason> {
+        if i >= self.stages {
+            return Err(FailureReason::DimensionMismatch);
+        }
+        // The exact represented center is itself an interval. The existing
+        // tube proof provides the domain; derivative at the center is not a tube witness.
+        let j = self.problem.derivative(&self.arguments[i])?;
+        let hessian = match self.problem.field {
+            Field::Affine { .. } => 0.0,
+            Field::Quadratic { a, .. } => {
+                let sx = self.context().state_metric().scales()[0];
+                let se = self.context().equation_metric().scales()[0];
+                let h = scale(scale(scale(point(a.abs())?, 2.0)?, sx)?, sx)?;
+                arithmetic(h.div(point(se)?))?.hi
+            }
+        };
+        Ok((j, hessian))
+    }
+
+    pub(crate) fn dual_frozen_l(&self) -> &[[f64; MAX_DIMENSION]; MAX_DIMENSION] {
+        &self.problem.frozen_l
+    }
+
     pub fn mode(&self) -> BetaMode {
         self.mode
     }

@@ -1,0 +1,9 @@
+# N05 focused R6/C9 source and evidence review
+
+Disposition: qualified limited. Same-context source review, not an independent model review (no native subagent tool). Separate Fraction full block transpose solve and Wolfram cross-check supply arithmetic verification.
+
+- B_ij is negative below diagonal; actual represented/shifted D retained. Backward solve uses B_ji^T, residual recomputed outward. Frozen L separate from Japp. K units and actual b/btilde retained; no extra h.
+- N03 residual intervals consumed unchanged. Sealed derivative at exact argument interval and Hessian define eps_J and H. Full tube already verified by N03. Scalar H=2|a| S_X^2/S_E, covector norm weighted L1. Pairing itself interval arithmetic; its uncertainty counted once. Taylor and dual residual radii separate.
+- Nonnegative budget majorant covers pairing by |psi| eta and intentionally loses cancellation. New signed result borrows immutable N03 enclosure and retains goal. BudgetCandidate checks actual model identity/context and recomputes weights for supplied same-model enclosure. Native forcing unchanged.
+- Final tests include nonzero Japp shift, perturbed dual, missing tube, stale epoch, NaN, omission discriminators. Actual native candidate comparison records primal logical work and additional dual work and allocations at same goal/budget. Initial 9 tests passed; final 10 and N03/N04 regressions 14 each. No separate intentionally failing build; omission assertions are actual discriminators, not fabricated red-before-green.
+- Fixed storage n,s<=8, runtime n=1,2 s=3,8. Supplied dual evaluation zero alloc after setup in fixture; generated dual allocates. No wall-time benefit, full integration economy, failed-dual partial-work receipt or external supplied-dual generation cost. Existing Laguerre/transform bounds have distinct semantics. No global adjoint activation or generic model certification.

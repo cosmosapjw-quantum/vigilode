@@ -1,0 +1,85 @@
+{
+  "node": "V03-N05",
+  "base_commit": "0b8aa6843bdbf7d398facbd49730b936aaa068a7",
+  "availability": "available",
+  "evidence_status": "derived and implementation-verified within declared finite analytic scope; downstream admission required",
+  "limits": [
+    "Fixed attempt, declared autonomous affine or scalar quadratic, exact represented data and matched N03 frozen infinity norms. Actual n=1,2 s=3,8; capacity n,s<=8. No arbitrary callback/Hessian certification or production activation.",
+    "Main/embedded scalar goals only; same-row readout difference. Dense signed, rounded output assembly, LTE/global error outside scope. Up to two goals per budget.",
+    "Japp represented midpoint plus diagonal shift; actual dual residual, Taylor remainder, pairing interval. Approximate backward dense LU, no exact dual claim.",
+    "SignedReadout binds actual N03 and goal; external supplied dual cost unknown. Recheck same model/context with recomputed tube and weights.",
+    "Nonnegative residual majorants lose signed cancellation; uniform half-cap not optimal. Native inner forcing unchanged.",
+    "One identical native candidate meets same 1e-10 goal in both modes, not two independently optimized runs. Logical work and allocation measured, not total CPU FLOPs/wall-time/speedup. Failed-dual partial work and external dual generation not recorded.",
+    "Native subagent unavailable; same-context review and separate Fraction/Wolfram checks. No independent model review or separate red-to-green build; Wolfram warning retained.",
+    "RC2/main/frozen graph/original G0/historical failures preserved; no next-node execution."
+  ],
+  "validation": "VALIDATION_SUMMARY.json",
+  "port": "residual_budget_candidate",
+  "api": "BudgetCandidate::propose(enclosure, goals, mode).recheck(current_enclosure)",
+  "formula": "c_j=q_j+sum_{i>j} p_i h(eps_i+H_i R_i/2)|alpha_ij|; w_i=kappa_i(c_i+sum_{j>i} beta_ji w_j); omega_i=p_i+w_i",
+  "allocation": "uniform half of minimum downward budget/sum(weights), not optimal; actual eta and targets checked under recomputed weights on same-model enclosure",
+  "goal_budgets": [
+    0.001,
+    0.001
+  ],
+  "actual_budget_cases": [
+    {
+      "mode": "Forward",
+      "targets": [
+        0.0009364305015061993,
+        0.0009364305015061993,
+        0.0009364305015061993
+      ],
+      "original_actual_majorants": [
+        0.004186978358937487,
+        0.004749624008864777
+      ],
+      "original_target_majorants": [
+        0.0005,
+        0.0004970337048014503
+      ],
+      "improved_actual_majorants": [
+        1.065685309722165e-17,
+        1.0642572273640016e-17
+      ],
+      "improved_target_majorants": [
+        0.0004996157141976317,
+        0.0004966198508377427
+      ],
+      "original_admitted": false,
+      "improved_admitted": true
+    },
+    {
+      "mode": "Signed { diagonal_shift: 0.0 }",
+      "targets": [
+        0.0009493652560466362,
+        0.0009493652560466362,
+        0.0009493652560466362
+      ],
+      "original_actual_majorants": [
+        0.0038881305398226914,
+        0.00472635776978554
+      ],
+      "original_target_majorants": [
+        0.0004558384291156546,
+        0.0005
+      ],
+      "improved_actual_majorants": [
+        1.0286156510292535e-17,
+        1.0569410070705908e-17
+      ],
+      "improved_target_majorants": [
+        0.00045579887270942007,
+        0.0004999699031993391
+      ],
+      "original_admitted": false,
+      "improved_admitted": true
+    }
+  ],
+  "separate_signed_majorant_main": 0.0038881305398226914,
+  "signed_interval_main_magnitude": 9.034573820913617e-05,
+  "evidence": [
+    "THEORY.md",
+    "attempt02/frg_stage_dual.stdout"
+  ]
+}
