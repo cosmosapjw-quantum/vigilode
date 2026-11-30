@@ -1,0 +1,61 @@
+//! Bounded N10 prototype. Initial behavioral-test scaffold.
+use rodas5p_core::{
+    directed::Interval,
+    frg_connection::{Space, Stamp},
+};
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Failure {
+    Unsupported,
+    WrongCategory,
+    StaleContext,
+    SpaceMismatch,
+    Domain,
+    Nonfinite,
+    Arithmetic,
+    MissingCurvature,
+    Shift,
+    Transversality,
+    SameEvent,
+    MissingRemainder,
+}
+#[derive(Clone, Copy, Debug)]
+pub enum Field {
+    Decay { lambda: f64 },
+    Translation,
+}
+#[derive(Clone, Copy, Debug)]
+pub struct SquareChart {
+    source: Space,
+    target: Space,
+    domain: Interval,
+    stamp: Stamp,
+}
+#[derive(Clone, Copy, Debug)]
+pub struct CoordinateResult {
+    pub defect: Interval,
+}
+impl SquareChart {
+    pub fn new(
+        source: Space,
+        target: Space,
+        domain: Interval,
+        stamp: Stamp,
+    ) -> Result<Self, Failure> {
+        Ok(Self {
+            source,
+            target,
+            domain,
+            stamp,
+        })
+    }
+    pub fn compare(
+        &self,
+        _now: Stamp,
+        _field: Field,
+        _y: f64,
+        _h: f64,
+        _curvature: bool,
+    ) -> Result<CoordinateResult, Failure> {
+        Err(Failure::Unsupported)
+    }
+}

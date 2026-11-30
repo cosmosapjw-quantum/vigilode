@@ -1,0 +1,43 @@
+use rodas5p_core::{
+    directed::Interval,
+    frg_connection::{Space, Stamp},
+    residual_gain::FrozenMetric,
+};
+use rodas5p_integrators::frg_adapters::*;
+fn space(id: u64) -> Space {
+    Space {
+        id,
+        units: id,
+        metric: FrozenMetric::new(&[1.]).unwrap(),
+    }
+}
+fn stamp() -> Stamp {
+    Stamp {
+        run: 1,
+        attempt: 2,
+        stage: 0,
+        iterate: 0,
+        epoch: 7,
+    }
+}
+fn chart() -> SquareChart {
+    SquareChart::new(
+        space(1),
+        space(2),
+        Interval::new(0.125, 4.).unwrap(),
+        stamp(),
+    )
+    .unwrap()
+}
+#[test]
+fn nonlinear_flow_descent_does_not_imply_numerical_descent() {
+    let c = chart();
+    let d = c
+        .compare(stamp(), Field::Decay { lambda: -1. }, 1., 1., true)
+        .unwrap();
+    assert!(d.defect.contains(-1. / 12.));
+    let d = c
+        .compare(stamp(), Field::Translation, 1., 0.25, true)
+        .unwrap();
+    assert!(d.defect.contains(-5. / 48.));
+}

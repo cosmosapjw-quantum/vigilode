@@ -1,0 +1,86 @@
+{
+  "node": "V03-N10",
+  "base": "c5c186e773748b1f54f359d5c797aaf751b4a98c",
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-v03-n10-20261130",
+  "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+  "cargo": "cargo 1.94.1 (29ea6fb6a 2026-03-24)",
+  "started": "2026-11-30T12:30:13.049458+00:00",
+  "inputs_before": {
+    "Cargo.lock": "9aae832df381d97b2f6775f97037c346ab1acc6dd0245e34eb43a6fdab4985df",
+    "rust-toolchain.toml": "f53198ae4fdecfd87da36fe431c771b54c51e975d01c0e99f653bc14d5d48211",
+    "crates/rodas5p-core/src/directed.rs": "668d88f03ebfccdfde54867a5ab544691d796edb8f9f267d7cc5ad3a0fa1a4ef",
+    "crates/rodas5p-core/src/frg_connection.rs": "6c4a42f607f81b215f01cdcc0f4f13fdd15438fa7c835ae440db361d73c57df9",
+    "crates/rodas5p-core/src/residual_gain.rs": "1b4174e868126df1500bf637b368fe80e76bed93fe1f6d9749d6d371827538b7",
+    "crates/rodas5p-integrators/src/lib.rs": "8c9f395773fa5b95683bab0b60737791bee1721fdeb1fecb8915a266c1f384af",
+    "crates/rodas5p-integrators/src/frg_adapters.rs": "6f082ddaf8721579890e1e573a7f636425fa46fbee748910cb0e0430b1899b40",
+    "crates/rodas5p-integrators/src/affine_event_certificate.rs": "b739551458d8e1fe47a8b6b962b87319edfe243a71e62d01190e6e659d5e45fb",
+    "crates/rodas5p-integrators/src/retro_physical_event.rs": "9c0cce1dd73693aa7e5cc20f3369856b5010dcb1ab0e1768fdd15d6fa4ecb63d",
+    "crates/vigilode-coupled/src/switching.rs": "195355a811654e7690bcb0cbcaad849902cb31c8ebe1bd9b7ff5d5bda9401a69",
+    "crates/rodas5p-integrators/tests/frg_adapter_examples.rs": "373cab6fd1008c139d6ba526bfe9b1984de001a55d125e0b2da198380ad9e610",
+    "research/vigilode_v03/N10/run_adapters.py": "a90715ad24150caa62849d1cfc66e61a37fa54eb5d8677aff6d345b7d140ccda"
+  },
+  "build_argv": [
+    "bash",
+    "tools/cargo-offline.sh",
+    "--vendor-dir",
+    "/home/cosmosapjw/vigilode-preserved/20261129-vr6c-scoped-delivery/extract/vigilode-scoped-rc2-offline/vendor",
+    "test",
+    "--frozen",
+    "-p",
+    "rodas5p-integrators",
+    "--profile",
+    "measurement",
+    "-j",
+    "2",
+    "--test",
+    "frg_adapter_examples",
+    "--no-run",
+    "--message-format=json"
+  ],
+  "limits": {
+    "build_timeout": 600,
+    "build_jobs": 2,
+    "test_threads": 1,
+    "address_space_mib": 512,
+    "suite_timeout_seconds": 30,
+    "cpu_seconds_per_suite": 80,
+    "max_dimension": 2,
+    "max_coordinate_examples": 2,
+    "max_event_examples": 1,
+    "max_event_count": 1,
+    "max_step_sizes": 4,
+    "max_fixtures": 8
+  },
+  "build_exit": 0,
+  "build_seconds": 48.72839965391904,
+  "tests": [
+    {
+      "name": "frg_adapter_examples",
+      "argv": [
+        "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/frg_adapter_examples-0d1eca164da79f6e",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "seconds": 0.002824191004037857,
+      "binary_sha256": "9cc5ce28dbbc4d185dbc1ed808123d069416b8add017468c8f0347889ecc15f1"
+    }
+  ],
+  "inputs_after": {
+    "Cargo.lock": "9aae832df381d97b2f6775f97037c346ab1acc6dd0245e34eb43a6fdab4985df",
+    "rust-toolchain.toml": "f53198ae4fdecfd87da36fe431c771b54c51e975d01c0e99f653bc14d5d48211",
+    "crates/rodas5p-core/src/directed.rs": "668d88f03ebfccdfde54867a5ab544691d796edb8f9f267d7cc5ad3a0fa1a4ef",
+    "crates/rodas5p-core/src/frg_connection.rs": "6c4a42f607f81b215f01cdcc0f4f13fdd15438fa7c835ae440db361d73c57df9",
+    "crates/rodas5p-core/src/residual_gain.rs": "1b4174e868126df1500bf637b368fe80e76bed93fe1f6d9749d6d371827538b7",
+    "crates/rodas5p-integrators/src/lib.rs": "8c9f395773fa5b95683bab0b60737791bee1721fdeb1fecb8915a266c1f384af",
+    "crates/rodas5p-integrators/src/frg_adapters.rs": "6f082ddaf8721579890e1e573a7f636425fa46fbee748910cb0e0430b1899b40",
+    "crates/rodas5p-integrators/src/affine_event_certificate.rs": "b739551458d8e1fe47a8b6b962b87319edfe243a71e62d01190e6e659d5e45fb",
+    "crates/rodas5p-integrators/src/retro_physical_event.rs": "9c0cce1dd73693aa7e5cc20f3369856b5010dcb1ab0e1768fdd15d6fa4ecb63d",
+    "crates/vigilode-coupled/src/switching.rs": "195355a811654e7690bcb0cbcaad849902cb31c8ebe1bd9b7ff5d5bda9401a69",
+    "crates/rodas5p-integrators/tests/frg_adapter_examples.rs": "373cab6fd1008c139d6ba526bfe9b1984de001a55d125e0b2da198380ad9e610",
+    "research/vigilode_v03/N10/run_adapters.py": "a90715ad24150caa62849d1cfc66e61a37fa54eb5d8677aff6d345b7d140ccda"
+  },
+  "inputs_unchanged": true,
+  "status": "PASS",
+  "finished": "2026-11-30T12:31:01.783696+00:00"
+}

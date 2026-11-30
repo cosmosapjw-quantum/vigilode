@@ -1,0 +1,88 @@
+{
+  "node": "V03-N10",
+  "execution_state": "completed",
+  "outcome": "qualified_limited",
+  "base_commit": "c5c186e773748b1f54f359d5c797aaf751b4a98c",
+  "research_findings_ready": true,
+  "acceptance": [
+    {
+      "id": "N10-A1",
+      "status": "PASS_SCOPED",
+      "scope": "Exact nonzero -1/12 and -5/48, curvature terms and independent analytic flow, actual scalar one-stage maps and rounding split.",
+      "evidence": [
+        "EXACT_RESULTS.json",
+        "WOLFRAM_EXACT.json",
+        "RUNTIME_ORACLE.json",
+        "red01/EXECUTION.json",
+        "green01/EXECUTION.json"
+      ]
+    },
+    {
+      "id": "N10-A2",
+      "status": "PASS_SCOPED",
+      "scope": "Actual sealed one-crossing derivative b/a and identity control, timing and dual transport, independent exact endpoint differences.",
+      "evidence": [
+        "EVENT_DERIVATIVE.json",
+        "RUNTIME_ORACLE.json"
+      ]
+    },
+    {
+      "id": "N10-A3",
+      "status": "PASS_SCOPED",
+      "scope": "Domain, missing curvature, singular shift, inexact same start, grazing/insufficient margin, wrong category and same-event failures tested.",
+      "evidence": [
+        "final01/frg_adapter_examples.stdout",
+        "REVIEW.md"
+      ]
+    },
+    {
+      "id": "N10-A4",
+      "status": "PASS_SCOPED",
+      "scope": "Serialize-only derivative receipt cannot certify finite error; separate finite affine proof explicitly retains same-event domain and exact zero remainder, no generic promotion.",
+      "evidence": [
+        "EVENT_DERIVATIVE.json",
+        "RUNTIME_ORACLE.json",
+        "final01/frg_adapter_examples.stdout"
+      ]
+    }
+  ],
+  "output_ports": {
+    "coordinate_defect": "COORDINATE_DEFECT.json",
+    "event_derivative": "EVENT_DERIVATIVE.json",
+    "prototype_scope": "PROTOTYPE_SCOPE.json"
+  },
+  "evidence": {
+    "exact_assertions": 51,
+    "runtime_oracle_assertions": 272,
+    "n10_rust_passed": 5,
+    "affine_event_regression_passed": 13,
+    "chart_regression_passed": 3,
+    "runtime_record": "final01/EXECUTION.json",
+    "review": "REVIEW.md"
+  },
+  "implementation": {
+    "opt_in_module": true,
+    "native_solver_changed": false,
+    "nonlinear_coordinate_production": false,
+    "physical_event_engine_changed": false,
+    "finite_affine_same_event_only": true,
+    "default_activation": false
+  },
+  "limits": [
+    "Sealed positive scalar square chart q=y², decay lambda<=0 and translation only; exact-J Rosenbrock-Euler one-stage prototype, not a production RODAS5P map or arbitrary nonlinear coordinate covariance. Source/target chart labels are declared, not external callback proof.",
+    "Exact same-start represented square required; inexact start, positive-branch/domain exit, singular/nonpositive shift and stale stamp refused. Analytic flow witness decay exp argument magnitude<=16. Raw target-state readout and exact method/rounded vector/evaluation defects separated. No adaptive grid or controller equivalence.",
+    "Physical event scope: scalar positive constant pre/post velocities, x=0, identity reset, exactly one isolated crossing, entire closed initial neighborhood with 0<tau<T and a>=margin>0. Algorithmic transition category cannot mint event evidence. General nonlinear reset, multiple events, generic DAE/grazing or event detection unsupported.",
+    "DerivativeOnly receipt explicitly not finite-error certified. Separate finite producer checks current same-event inputs and proves zero remainder by exact affine endpoint; finite proof only for this sealed example, not arbitrary first-order data. Serialize-only, no generic promotion or production reset engine.",
+    "Four step sizes per two coordinate families; one physical event family with four transversal rates plus identity control. Five new Rust test groups; independent exact arithmetic checks, not broad convergence or conditioning study. Selected logical work counters, no wall-time/heap/same-error acceleration claim.",
+    "Actual primary red/green observed on unchanged focused coordinate test; remaining tests after implementation, not a complete preimplementation test-first history. Exact oracle first weak discriminator strengthened and rerun; initial evidence preserved. Native subagent unavailable; direct review plus separate exact oracle/CAS, no independent model review.",
+    "Combined connector lookup timeout recovered with individual primary-source calls and Wolfram exact evaluation; Wolfram symbolic warnings retained. No novelty claim. Existing main/RC2/frozen graph/G0/historical spatial failures preserved; no N11 execution."
+  ],
+  "next_node": "V03-N11",
+  "next_node_executed": false,
+  "next_contract": "../../../docs/ssot/vigilode-v0.3-frg-20261130/nodes/V03-N11.md",
+  "publication": {
+    "status": "PENDING",
+    "record": "PUBLICATION_RECEIPT.json"
+  },
+  "closed_at_utc": "2026-11-30T12:38:35.758132+00:00"
+}

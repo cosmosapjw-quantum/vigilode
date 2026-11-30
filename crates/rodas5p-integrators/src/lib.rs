@@ -134,6 +134,7 @@ mod scientific_corpus_v2;
 mod scientific_validity_v2_gate;
 mod sequential;
 pub mod frg_attempt;
+pub mod frg_adapters;
 pub mod frg_stage_enclosure;
 pub mod frg_guard;
 pub mod frg_reconstruction_goal;

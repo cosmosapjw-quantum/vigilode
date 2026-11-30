@@ -1,0 +1,135 @@
+{
+  "node": "V03-N10",
+  "outcome": "qualified_limited",
+  "base_commit": "c5c186e773748b1f54f359d5c797aaf751b4a98c",
+  "acceptance": [
+    {
+      "id": "N10-A1",
+      "status": "PASS_SCOPED",
+      "scope": "Exact nonzero -1/12 and -5/48, curvature terms and independent analytic flow, actual scalar one-stage maps and rounding split.",
+      "evidence": [
+        "EXACT_RESULTS.json",
+        "WOLFRAM_EXACT.json",
+        "RUNTIME_ORACLE.json",
+        "red01/EXECUTION.json",
+        "green01/EXECUTION.json"
+      ]
+    },
+    {
+      "id": "N10-A2",
+      "status": "PASS_SCOPED",
+      "scope": "Actual sealed one-crossing derivative b/a and identity control, timing and dual transport, independent exact endpoint differences.",
+      "evidence": [
+        "EVENT_DERIVATIVE.json",
+        "RUNTIME_ORACLE.json"
+      ]
+    },
+    {
+      "id": "N10-A3",
+      "status": "PASS_SCOPED",
+      "scope": "Domain, missing curvature, singular shift, inexact same start, grazing/insufficient margin, wrong category and same-event failures tested.",
+      "evidence": [
+        "final01/frg_adapter_examples.stdout",
+        "REVIEW.md"
+      ]
+    },
+    {
+      "id": "N10-A4",
+      "status": "PASS_SCOPED",
+      "scope": "Serialize-only derivative receipt cannot certify finite error; separate finite affine proof explicitly retains same-event domain and exact zero remainder, no generic promotion.",
+      "evidence": [
+        "EVENT_DERIVATIVE.json",
+        "RUNTIME_ORACLE.json",
+        "final01/frg_adapter_examples.stdout"
+      ]
+    }
+  ],
+  "checks": {
+    "exact": {
+      "assertions": 51,
+      "exit": 0,
+      "record": "EXACT_RUN.json",
+      "prior": "exact_attempt01/EXACT_RUN.json"
+    },
+    "runtime_oracle": {
+      "assertions": 272,
+      "coordinate_cases": 8,
+      "event_parameter_cases": 5,
+      "exit": 0,
+      "record": "RUNTIME_ORACLE_RUN.json"
+    },
+    "wolfram": {
+      "record": "WOLFRAM_EXACT.json"
+    },
+    "final_rust": {
+      "passed": 5,
+      "affine_event_regression_passed": 13,
+      "chart_regression_passed": 3,
+      "build_seconds": 46.423738842015155,
+      "tests": [
+        {
+          "name": "frg_adapter_examples",
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/frg_adapter_examples-0d1eca164da79f6e",
+            "--test-threads=1",
+            "--nocapture"
+          ],
+          "exit": 0,
+          "seconds": 0.0033012490021064878,
+          "binary_sha256": "820c9efdee188ed87b400cabc797e1af663ab71bf8bda6a607708b369d309d3e"
+        },
+        {
+          "name": "affine_event_certificate_contracts",
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/affine_event_certificate_contracts-0011da2e5135f35f",
+            "--test-threads=1",
+            "--nocapture"
+          ],
+          "exit": 0,
+          "seconds": 0.0035069240257143974,
+          "binary_sha256": "7ce85e3e1292a93e6ec136936290126de69444be8ad0be74ab264faf5052a02a"
+        },
+        {
+          "name": "int04_stage_chart_contracts",
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/int04_stage_chart_contracts-0da2af72c57e6180",
+            "--test-threads=1",
+            "--nocapture"
+          ],
+          "exit": 0,
+          "seconds": 0.006629477022215724,
+          "binary_sha256": "9549834920bc49f9cd0b6d1fe4b852cf558f61bab53a6b4f2a761b0250b92a66"
+        }
+      ],
+      "inputs_unchanged": true,
+      "record": "final01/EXECUTION.json"
+    },
+    "red_green": {
+      "red": "red01/EXECUTION.json",
+      "green": "green01/EXECUTION.json",
+      "same_focused_test_and_command": true,
+      "red_reason": "Unsupported unimplemented behavior",
+      "scope": "first coordinate contract only"
+    },
+    "review": {
+      "native_subagent": "NOT_RUN_UNAVAILABLE",
+      "kind": "same_context_source_review_and_separate_exact_oracle",
+      "record": "REVIEW.md"
+    }
+  },
+  "limitations": [
+    "Sealed positive scalar square chart q=y², decay lambda<=0 and translation only; exact-J Rosenbrock-Euler one-stage prototype, not a production RODAS5P map or arbitrary nonlinear coordinate covariance. Source/target chart labels are declared, not external callback proof.",
+    "Exact same-start represented square required; inexact start, positive-branch/domain exit, singular/nonpositive shift and stale stamp refused. Analytic flow witness decay exp argument magnitude<=16. Raw target-state readout and exact method/rounded vector/evaluation defects separated. No adaptive grid or controller equivalence.",
+    "Physical event scope: scalar positive constant pre/post velocities, x=0, identity reset, exactly one isolated crossing, entire closed initial neighborhood with 0<tau<T and a>=margin>0. Algorithmic transition category cannot mint event evidence. General nonlinear reset, multiple events, generic DAE/grazing or event detection unsupported.",
+    "DerivativeOnly receipt explicitly not finite-error certified. Separate finite producer checks current same-event inputs and proves zero remainder by exact affine endpoint; finite proof only for this sealed example, not arbitrary first-order data. Serialize-only, no generic promotion or production reset engine.",
+    "Four step sizes per two coordinate families; one physical event family with four transversal rates plus identity control. Five new Rust test groups; independent exact arithmetic checks, not broad convergence or conditioning study. Selected logical work counters, no wall-time/heap/same-error acceleration claim.",
+    "Actual primary red/green observed on unchanged focused coordinate test; remaining tests after implementation, not a complete preimplementation test-first history. Exact oracle first weak discriminator strengthened and rerun; initial evidence preserved. Native subagent unavailable; direct review plus separate exact oracle/CAS, no independent model review.",
+    "Combined connector lookup timeout recovered with individual primary-source calls and Wolfram exact evaluation; Wolfram symbolic warnings retained. No novelty claim. Existing main/RC2/frozen graph/G0/historical spatial failures preserved; no N11 execution."
+  ],
+  "ports": {
+    "coordinate_defect": "COORDINATE_DEFECT.json",
+    "event_derivative": "EVENT_DERIVATIVE.json",
+    "prototype_scope": "PROTOTYPE_SCOPE.json"
+  },
+  "recorded_at_utc": "2026-11-30T12:38:35.758132+00:00"
+}
