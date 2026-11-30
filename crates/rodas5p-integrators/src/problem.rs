@@ -383,6 +383,10 @@ impl OdeProblem {
     }
 
     /// The current model epoch, if the client supplied one.
+    pub(crate) fn frg_has_model_epoch(&self) -> bool {
+        self.model_epoch.is_some()
+    }
+
     pub fn model_epoch(&self) -> Option<u64> {
         self.model_epoch.as_ref().map(|epoch| epoch())
     }

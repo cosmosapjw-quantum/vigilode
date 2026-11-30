@@ -817,6 +817,7 @@ pub fn integrate_sequential_matrix_free_adaptive_observed(
         output,
         ResidualAccounting::DEFAULT,
         None,
+        None,
     )
 }
 
@@ -855,6 +856,7 @@ pub fn integrate_sequential_matrix_free_adaptive_observed_with_residual_accounti
         output,
         accounting,
         Some(&mut solve_log),
+        None,
     )?;
     Ok(SequentialAccountingResult {
         result,
@@ -864,7 +866,7 @@ pub fn integrate_sequential_matrix_free_adaptive_observed_with_residual_accounti
 }
 
 #[allow(clippy::too_many_arguments)]
-fn sequential_matrix_free_adaptive_inner(
+pub(crate) fn sequential_matrix_free_adaptive_inner(
     problem: &OdeProblem,
     t_span: (f64, f64),
     y0: &[f64],
@@ -873,6 +875,7 @@ fn sequential_matrix_free_adaptive_inner(
     output: &OutputSchedule,
     accounting: ResidualAccounting,
     mut solve_log: Option<&mut Vec<StageSolveLogEntry>>,
+    mut trace: Option<&mut crate::frg_guard::AttemptTrace>,
 ) -> CoreResult<AdaptiveObservedIntegrationResult> {
     adaptive.validate()?;
     let (mut t, tf) = t_span;
@@ -892,6 +895,7 @@ fn sequential_matrix_free_adaptive_inner(
     let mut internal_steps = 0_usize;
 
     while t < tf && diagnostics.attempts < adaptive.max_attempts {
+        let proposed_before_clip = h;
         let Some(next_h) =
             crate::output::adaptive_end_step(t, h, tf, adaptive.step_cap(), &controller)?
         else {
@@ -914,6 +918,34 @@ fn sequential_matrix_free_adaptive_inner(
                 ));
             }
         };
+        macro_rules! trace_state {
+            ($h:expr) => {
+                crate::frg_guard::TraceState {
+                    t,
+                    y: y.clone(),
+                    h: $h,
+                    controller: controller.clone(),
+                    recycle: recycle.clone(),
+                    output_cursor: collector.frg_output_cursor(),
+                    output_clipped: collector.output_clipped_steps(),
+                    work: counters,
+                    internal_steps,
+                    attempts: diagnostics.attempts,
+                }
+            };
+        }
+        let trace_index = trace
+            .as_deref_mut()
+            .and_then(|tr| tr.begin(|| trace_state!(proposed_before_clip), h, trial_h, clipped));
+        macro_rules! trace_finish {
+            ($terminal:expr) => {
+                if let Some(tr) = trace.as_deref_mut() {
+                    if trace_index.is_some() {
+                        tr.finish(trace_index, trace_state!(h), $terminal);
+                    }
+                }
+            };
+        }
         let recycle_snapshot = recycle.clone();
         let trial = sequential_matrix_free_step_with_inner_forcing_and_residual_accounting(
             problem,
@@ -936,6 +968,9 @@ fn sequential_matrix_free_adaptive_inner(
             Ok(report) => report,
             Err(error) if adaptive_failure_kind(&error).is_some() => {
                 let failure = adaptive_failure_kind(&error).expect("guarded adaptive failure");
+                if let Some(tr) = trace.as_deref_mut() {
+                    tr.report(trace_index, None, Some(false), Some(failure));
+                }
                 recycle = recycle_snapshot;
                 counters.rejected_steps += 1;
                 record_work_failure(&mut counters, failure);
@@ -958,6 +993,7 @@ fn sequential_matrix_free_adaptive_inner(
                 ) {
                     Ok(next) => next,
                     Err(error) => {
+                        trace_finish!(true);
                         return Ok(protected_adaptive_failure(
                             collector,
                             counters,
@@ -967,9 +1003,11 @@ fn sequential_matrix_free_adaptive_inner(
                         ));
                     }
                 };
+                trace_finish!(false);
                 continue;
             }
             Err(error) => {
+                trace_finish!(true);
                 return Ok(protected_adaptive_failure(
                     collector,
                     counters,
@@ -980,10 +1018,12 @@ fn sequential_matrix_free_adaptive_inner(
             }
         };
         let error = report.error_norm;
-        let accepted =
-            report.accepted && error <= 1.0 && report.y_new.iter().all(|value| value.is_finite());
+        let accepted = crate::frg_guard::actual_accepts(report.accepted, error, &report.y_new);
         crate::adaptive::reconcile_outer_rejection(&mut counters, report.accepted, accepted);
         let failure = (!accepted).then_some(adaptive_rejection_kind(error, &report.y_new));
+        if let Some(tr) = trace.as_deref_mut() {
+            tr.report(trace_index, Some(&report), Some(accepted), failure);
+        }
         diagnostics.record_with_failure(
             trial_h,
             error,
@@ -1000,6 +1040,7 @@ fn sequential_matrix_free_adaptive_inner(
             y = report.y_new;
             internal_steps += 1;
             if let Err(error) = collector.accept(t, &y, clipped) {
+                trace_finish!(true);
                 return Ok(protected_adaptive_failure(
                     collector,
                     counters,
@@ -1019,6 +1060,7 @@ fn sequential_matrix_free_adaptive_inner(
             ) {
                 Ok(next) => next,
                 Err(error) => {
+                    trace_finish!(true);
                     return Ok(protected_adaptive_failure(
                         collector,
                         counters,
@@ -1041,6 +1083,7 @@ fn sequential_matrix_free_adaptive_inner(
             ) {
                 Ok(next) => next,
                 Err(error) => {
+                    trace_finish!(true);
                     return Ok(protected_adaptive_failure(
                         collector,
                         counters,
@@ -1051,6 +1094,7 @@ fn sequential_matrix_free_adaptive_inner(
                 }
             };
         }
+        trace_finish!(false);
     }
 
     let success = t >= tf;

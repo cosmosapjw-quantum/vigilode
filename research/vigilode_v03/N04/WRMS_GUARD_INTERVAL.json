@@ -1,0 +1,62 @@
+{
+  "node": "V03-N04",
+  "base_commit": "3fe4876cdffffba77314f3bbbcd73a7b148c0f86",
+  "availability": "available",
+  "evidence_status": "derived and implementation-verified within selected finite protected-driver scope; conditional on N03 model and context admission",
+  "validation": "VALIDATION_SUMMARY.json",
+  "limits": [
+    "Guard applies to the selected protected sequential matrix-free observed RODAS5P driver, same fixed attempt and declared N03 analytic model. It does not certify arbitrary native callbacks, other routes, or future solver success.",
+    "Exact same-row reference and binary64 replay over independently enclosed rounded exact-stage values are separate intervals. Guard verdict refers to the latter. The exact reference interval is also returned; endpoint arithmetic is not assumed exact.",
+    "Positive-scale theorem uses exact ratios about represented observed scales; outward bounds include scale construction and candidate readout discrepancy. A kappa_s >= 1 or decision overlap is unresolved; zero scales use separate exact-zero/nonzero constraints.",
+    "All selected endpoint and explicit clipping/rejection control predicates are checked, but a branch label does not establish all internal factor clamp paths or equality of next h, grid or global trajectory.",
+    "BoundGuard is a borrowed typed result from StageEnclosure and StepResult; evaluate_boxes is conditional diagnostic only. selected_action requires the identical recorded report, not a same-valued copy. Actual callback/model correspondence remains a declared premise.",
+    "Trace is opt-in, single use, <=8 states and <=32 attempts; explicit omitted count and terminal status. Before/after controller and recycle states are in-memory values. Durable evidence is source, runtime assertions and summary logs, not a full serialized replay checkpoint.",
+    "No extra model epoch callback is invoked: presence is retained, value is unobserved; full future-state equivalence when external epoch/side effects matter is not proved.",
+    "Counter equality measures native solver logical work, not trace heap/time cost; trace clones before/after state and report, so it is not a zero-allocation or speedup claim.",
+    "Native subagent unavailable in this turn; direct proof, separate Fraction and Wolfram checks, same-context source review only. No fabricated independent model review.",
+    "No fixed-IVP order or performance campaign, LTE/global flow bound, release or G0 requalification; no further node executed."
+  ],
+  "port": "wrms_guard_interval",
+  "scale": "s_i=atol_i+rtol*max(abs(y0_i),abs(y1_i)); same y0; state and error dimensions match",
+  "positive_formula": "B=(rho+kappa_s*epsilon_hat)/(1-kappa_s); hat_s_i>0 and kappa_s<1",
+  "rho": "max_i upper(abs(e_i-e_hat_i)/hat_s_i), valid RMS upper bound",
+  "kappa_s": "max_i upper(abs(s_i-hat_s_i)/hat_s_i); actual stored scale used as represented center",
+  "reference": "direct outward interval of exact same-row stage output and exact scale/WRMS; N03 candidate readout interval and main/embedded bounds",
+  "ieee_replay": "each exact stage enclosed by candidate plus/minus state scale*stage radius; monotone binary64 readout, scale, abs/div/square/sum/sqrt endpoints, overflow fail closed except actual norm infinity semantics",
+  "zero_scale": "0/0 contributes zero; nonzero/0 or NaN/0 rejected by actual norm; uncertain exact-zero constraint yields conservative interval",
+  "actual_example": {
+    "observed": 0.00012433548389724247,
+    "exact_reference": [
+      0.000124335483435936,
+      0.00012433548437241283
+    ],
+    "ieee_replay": [
+      0.00012433548344666494,
+      0.00012433548435475197
+    ],
+    "kappa_s": 2.166238106864145e-16,
+    "rho": 4.751703313779824e-13,
+    "guard_radius": 4.75170358312009e-13,
+    "verdict": "PreservedAccept"
+  },
+  "scalar_exact_discriminator": {
+    "s_hat": "1",
+    "s": "3/4",
+    "eps_hat": "9/10",
+    "eps": "6/5",
+    "kappa": "1/4",
+    "rho": "0",
+    "B_guard": "3/10"
+  },
+  "vector_exact_corner_oracle": {
+    "center_squared": "68/225",
+    "min_squared": "3529/22050",
+    "max_squared": "6409/11250",
+    "corner_count": 16
+  },
+  "evidence": [
+    "THEORY.md",
+    "EXACT_RESULTS.json",
+    "attempt02/frg_guard_contract.stdout"
+  ]
+}

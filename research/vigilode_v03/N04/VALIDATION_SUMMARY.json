@@ -1,0 +1,109 @@
+{
+  "node": "V03-N04",
+  "schema_version": "1.0.0",
+  "outcome": "qualified_limited",
+  "base_commit": "3fe4876cdffffba77314f3bbbcd73a7b148c0f86",
+  "recorded_at_utc": "2026-11-30T10:13:23.680961+00:00",
+  "acceptance": [
+    {
+      "id": "N04-A1",
+      "status": "PASS_SCOPED",
+      "scope": "Positive scale exact counterexample/vector corner check; actual binary64 endpoint guard, strict/tie/overlap; N03 bound consumed with actual candidate/readout identity.",
+      "evidence": [
+        "THEORY.md",
+        "EXACT_RESULTS.json",
+        "WOLFRAM_EXACT.json",
+        "attempt02/frg_guard_contract.stdout"
+      ]
+    },
+    {
+      "id": "N04-A2",
+      "status": "PASS_SCOPED",
+      "scope": "Actual zero scale, nonfinite and report flags, selected clip/reject priority and explicit action threshold; all other routes and full internal factor-path equivalence excluded.",
+      "evidence": [
+        "attempt02/frg_guard_contract.stdout",
+        "REVIEW.md"
+      ]
+    },
+    {
+      "id": "N04-A3",
+      "status": "PASS_SCOPED",
+      "scope": "Actual protected driver 31 attempts, 2 rejected; state/cache/cursor restoration, actual history/next h replay and charged work; terminal/recoverable and cap/epoch presence tested. Full external epoch/grid equivalence not established.",
+      "evidence": [
+        "ATTEMPT_TRACE_RECEIPT.json",
+        "attempt02/frg_guard_contract.stdout"
+      ]
+    }
+  ],
+  "checks": {
+    "exact": {
+      "assertions": 22,
+      "exit": 0,
+      "record": "EXACT_RUN.json"
+    },
+    "wolfram": {
+      "scope": "exact rational discriminator",
+      "record": "WOLFRAM_EXACT.json"
+    },
+    "final_rust": {
+      "passed": 14,
+      "failed": 0,
+      "record": "attempt02/EXECUTION.json",
+      "build_seconds": 45.83997243898921,
+      "tests": [
+        {
+          "name": "frg_guard_contract",
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/frg_guard_contract-4b6b70846009fab9",
+            "--test-threads=1",
+            "--nocapture"
+          ],
+          "exit": 0,
+          "seconds": 0.005644798977300525,
+          "binary_sha256": "037207fceb39a9fefc21b78751f1fbaeab6f1d098591dba07735198cb3509ac5"
+        },
+        {
+          "name": "frg_stage_enclosure",
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain/measurement/deps/frg_stage_enclosure-857319e74aa4d998",
+            "--test-threads=1",
+            "--nocapture"
+          ],
+          "exit": 0,
+          "seconds": 0.015459524933248758,
+          "binary_sha256": "c02d0bc05345ccd0e89d1ac118c815514f300225bb86fd7b14f5ed6cccb70b57"
+        }
+      ],
+      "inputs_unchanged": true
+    },
+    "n03_regression": {
+      "passed": 14,
+      "failed": 0,
+      "record": "attempt02/frg_stage_enclosure.stdout"
+    },
+    "review": {
+      "native_subagent": "NOT_RUN_UNAVAILABLE",
+      "status": "same-context scoped source review; separate exact oracle and CAS cross-check",
+      "record": "REVIEW.md"
+    }
+  },
+  "initial_run": "attempt01/EXECUTION.json",
+  "refinement": "separated conditional box diagnostic from typed BoundGuard; bound trace report by object identity; added selected clipping and trace binding tests. No fabricated red/green failure.",
+  "limits": [
+    "Guard applies to the selected protected sequential matrix-free observed RODAS5P driver, same fixed attempt and declared N03 analytic model. It does not certify arbitrary native callbacks, other routes, or future solver success.",
+    "Exact same-row reference and binary64 replay over independently enclosed rounded exact-stage values are separate intervals. Guard verdict refers to the latter. The exact reference interval is also returned; endpoint arithmetic is not assumed exact.",
+    "Positive-scale theorem uses exact ratios about represented observed scales; outward bounds include scale construction and candidate readout discrepancy. A kappa_s >= 1 or decision overlap is unresolved; zero scales use separate exact-zero/nonzero constraints.",
+    "All selected endpoint and explicit clipping/rejection control predicates are checked, but a branch label does not establish all internal factor clamp paths or equality of next h, grid or global trajectory.",
+    "BoundGuard is a borrowed typed result from StageEnclosure and StepResult; evaluate_boxes is conditional diagnostic only. selected_action requires the identical recorded report, not a same-valued copy. Actual callback/model correspondence remains a declared premise.",
+    "Trace is opt-in, single use, <=8 states and <=32 attempts; explicit omitted count and terminal status. Before/after controller and recycle states are in-memory values. Durable evidence is source, runtime assertions and summary logs, not a full serialized replay checkpoint.",
+    "No extra model epoch callback is invoked: presence is retained, value is unobserved; full future-state equivalence when external epoch/side effects matter is not proved.",
+    "Counter equality measures native solver logical work, not trace heap/time cost; trace clones before/after state and report, so it is not a zero-allocation or speedup claim.",
+    "Native subagent unavailable in this turn; direct proof, separate Fraction and Wolfram checks, same-context source review only. No fabricated independent model review.",
+    "No fixed-IVP order or performance campaign, LTE/global flow bound, release or G0 requalification; no further node executed."
+  ],
+  "ports": {
+    "wrms_guard_interval": "WRMS_GUARD_INTERVAL.json",
+    "selected_branch": "SELECTED_BRANCH.json",
+    "attempt_trace_receipt": "ATTEMPT_TRACE_RECEIPT.json"
+  }
+}

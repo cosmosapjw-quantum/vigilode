@@ -786,6 +786,9 @@ pub(crate) struct DenseOutputPreparationWork {
 }
 
 impl OutputCollector {
+    pub(crate) fn frg_output_cursor(&self) -> usize {
+        self.next_index
+    }
     pub(crate) fn output_clipped_steps(&self) -> usize {
         self.clipped_steps
     }

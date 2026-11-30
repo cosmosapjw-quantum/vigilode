@@ -1,0 +1,79 @@
+{
+  "node": "V03-N04",
+  "execution_state": "completed",
+  "outcome": "qualified_limited",
+  "base_commit": "3fe4876cdffffba77314f3bbbcd73a7b148c0f86",
+  "research_findings_ready": true,
+  "acceptance": [
+    {
+      "id": "N04-A1",
+      "status": "PASS_SCOPED",
+      "scope": "Positive scale exact counterexample/vector corner check; actual binary64 endpoint guard, strict/tie/overlap; N03 bound consumed with actual candidate/readout identity.",
+      "evidence": [
+        "THEORY.md",
+        "EXACT_RESULTS.json",
+        "WOLFRAM_EXACT.json",
+        "attempt02/frg_guard_contract.stdout"
+      ]
+    },
+    {
+      "id": "N04-A2",
+      "status": "PASS_SCOPED",
+      "scope": "Actual zero scale, nonfinite and report flags, selected clip/reject priority and explicit action threshold; all other routes and full internal factor-path equivalence excluded.",
+      "evidence": [
+        "attempt02/frg_guard_contract.stdout",
+        "REVIEW.md"
+      ]
+    },
+    {
+      "id": "N04-A3",
+      "status": "PASS_SCOPED",
+      "scope": "Actual protected driver 31 attempts, 2 rejected; state/cache/cursor restoration, actual history/next h replay and charged work; terminal/recoverable and cap/epoch presence tested. Full external epoch/grid equivalence not established.",
+      "evidence": [
+        "ATTEMPT_TRACE_RECEIPT.json",
+        "attempt02/frg_guard_contract.stdout"
+      ]
+    }
+  ],
+  "output_ports": {
+    "wrms_guard_interval": "WRMS_GUARD_INTERVAL.json",
+    "selected_branch": "SELECTED_BRANCH.json",
+    "attempt_trace_receipt": "ATTEMPT_TRACE_RECEIPT.json"
+  },
+  "evidence": {
+    "exact_assertions": 22,
+    "n04_rust_passed": 14,
+    "n03_regression_passed": 14,
+    "runtime_record": "attempt02/EXECUTION.json",
+    "review": "REVIEW.md"
+  },
+  "implementation": {
+    "opt_in_trace": true,
+    "ordinary_numerical_policy_changed": false,
+    "actual_conjunction_factored": true,
+    "core_norms_unchanged": true,
+    "core_controller_unchanged": true,
+    "native_callback_certification": false
+  },
+  "limits": [
+    "Guard applies to the selected protected sequential matrix-free observed RODAS5P driver, same fixed attempt and declared N03 analytic model. It does not certify arbitrary native callbacks, other routes, or future solver success.",
+    "Exact same-row reference and binary64 replay over independently enclosed rounded exact-stage values are separate intervals. Guard verdict refers to the latter. The exact reference interval is also returned; endpoint arithmetic is not assumed exact.",
+    "Positive-scale theorem uses exact ratios about represented observed scales; outward bounds include scale construction and candidate readout discrepancy. A kappa_s >= 1 or decision overlap is unresolved; zero scales use separate exact-zero/nonzero constraints.",
+    "All selected endpoint and explicit clipping/rejection control predicates are checked, but a branch label does not establish all internal factor clamp paths or equality of next h, grid or global trajectory.",
+    "BoundGuard is a borrowed typed result from StageEnclosure and StepResult; evaluate_boxes is conditional diagnostic only. selected_action requires the identical recorded report, not a same-valued copy. Actual callback/model correspondence remains a declared premise.",
+    "Trace is opt-in, single use, <=8 states and <=32 attempts; explicit omitted count and terminal status. Before/after controller and recycle states are in-memory values. Durable evidence is source, runtime assertions and summary logs, not a full serialized replay checkpoint.",
+    "No extra model epoch callback is invoked: presence is retained, value is unobserved; full future-state equivalence when external epoch/side effects matter is not proved.",
+    "Counter equality measures native solver logical work, not trace heap/time cost; trace clones before/after state and report, so it is not a zero-allocation or speedup claim.",
+    "Native subagent unavailable in this turn; direct proof, separate Fraction and Wolfram checks, same-context source review only. No fabricated independent model review.",
+    "No fixed-IVP order or performance campaign, LTE/global flow bound, release or G0 requalification; no further node executed."
+  ],
+  "next_node": "V03-N05",
+  "next_node_executed": false,
+  "next_contract": "../../../docs/ssot/vigilode-v0.3-frg-20261130/nodes/V03-N05.md",
+  "next_admission": "N05 uses N03 stage radii, true residual and actual rows. Need valid derivative/Hessian, dual residual and pairing error. N04 retained guard/trace is later decision input to N08, not global trace proof.",
+  "publication": {
+    "status": "PENDING",
+    "record": "PUBLICATION_RECEIPT.json"
+  },
+  "closed_at_utc": "2026-11-30T10:13:23.680961+00:00"
+}
