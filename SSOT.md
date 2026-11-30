@@ -4,7 +4,7 @@
 
 **Canonical branch:** `research/v0.3-frg-plan-20261130`.
 
-**현재 실행:** V03-N05 `completed / qualified_limited`. 다음 실행은 **V03-N06**이다. [N05 연구 결과](research/vigilode_v03/N05/REPORT_KO.md), [실행 상태](research/vigilode_v03/EXECUTION_STATE.json), [게시 근거](research/vigilode_v03/N05/PUBLICATION_RECEIPT.json)를 따른다. N06·N12가 의존성상 ready이며 이번에는 N05만 실행했다. N05는 선언된 N03 analytic model과 actual main/embedded scalar goal의 signed enclosure 및 재검사 가능한 residual budget을 검증했다. 실제 native 동일 candidate 비용만 비교했으며 production forcing·global error·speedup 보장은 아니다. N06은 typed P/U mass connection과 common physical output을 검증한다.
+**현재 실행:** V03-N06 `completed / qualified_limited`. 다음 실행은 **V03-N07**이다. [N06 연구 결과](research/vigilode_v03/N06/REPORT_KO.md), [실행 상태](research/vigilode_v03/EXECUTION_STATE.json), [게시 근거](research/vigilode_v03/N06/PUBLICATION_RECEIPT.json)를 따른다. N07·N08·N09·N10·N12가 의존성상 ready이며 이번에는 N06만 실행했다. N06은 fixed represented pencil의 typed P/U, 실제 shift inverse gain, signed physical readout 및 existing invariant-module full-space residual fixture를 검증했다. 일반 DAE·callback·live stage transport 및 speedup 보장은 아니다. N07은 finite-family all-shift observation closure를 검증한다.
 
 **시작 문서:** [차기 버전 계획 안내](docs/ssot/vigilode-v0.3-frg-20261130/README.md).
 

@@ -8,13 +8,16 @@
   "canonical_branch": "research/v0.3-frg-plan-20261130",
   "execution_base_commit": "6e4d94d1d5d004fb4707bcf715997e7305cf3a3b",
   "node_execution": "RECORDED",
-  "next_node": "V03-N06",
+  "next_node": "V03-N07",
   "ready_nodes": [
-    "V03-N06",
+    "V03-N07",
+    "V03-N08",
+    "V03-N09",
+    "V03-N10",
     "V03-N12"
   ],
   "readiness_semantics": "Dependency and artifact availability only; consumer scientific admission is separate. Node completion claims are read from actual closeout evidence.",
-  "promotion_requirement": "Satisfied for scoped N05 closure: fixed-source runtime, exact Fraction/Wolfram checks, and payload readback. A4 limited to same fixed candidate; independent model review unavailable. Downstream admission remains scope-specific.",
+  "promotion_requirement": "Satisfied for scoped N06 closure: fixed-source runtime, exact SymPy/Wolfram checks, payload readback. Direct residual route only; live stage transport and independent model review unavailable. Downstream admission remains scope-specific.",
   "nodes": [
     {
       "id": "V03-N01",
@@ -175,35 +178,58 @@
     },
     {
       "id": "V03-N06",
+      "execution_state": "completed",
+      "outcome": "qualified_limited",
+      "record": "research/vigilode_v03/N06/NODE_CLOSEOUT.json",
+      "outputs": {
+        "connection_defects": {
+          "owner": "V03-N06",
+          "availability": "available",
+          "path": "research/vigilode_v03/N06/CONNECTION_DEFECTS.json",
+          "evidence_status": "implementation-verified in fixed represented direct residual and actual projection fixtures; scope in closeout",
+          "sha256": "cfe799bcd3174dca59c5e9d28862f7725b5a8b530330a5c8877e5628e5a9461c"
+        },
+        "physical_readout_enclosure": {
+          "owner": "V03-N06",
+          "availability": "available",
+          "path": "research/vigilode_v03/N06/PHYSICAL_READOUT_ENCLOSURE.json",
+          "evidence_status": "implementation-verified in fixed represented direct residual and actual projection fixtures; scope in closeout",
+          "sha256": "50b9c8c22490b735a05f7991fcfb56aa16a69de3726878bbd918c328d462fd8e"
+        },
+        "transport_status": {
+          "owner": "V03-N06",
+          "availability": "available",
+          "path": "research/vigilode_v03/N06/TRANSPORT_STATUS.json",
+          "evidence_status": "implementation-verified in fixed represented direct residual and actual projection fixtures; scope in closeout",
+          "sha256": "35d55b167ef22183a75f881d57d47c45fdcadab72daddf1c0eb42f08d319a64f"
+        }
+      },
+      "closeout_status": "closed_scoped"
+    },
+    {
+      "id": "V03-N07",
       "execution_state": "ready",
       "outcome": null,
       "record": null,
       "outputs": {}
     },
     {
-      "id": "V03-N07",
-      "execution_state": "planned",
-      "outcome": null,
-      "record": null,
-      "outputs": {}
-    },
-    {
       "id": "V03-N08",
-      "execution_state": "planned",
+      "execution_state": "ready",
       "outcome": null,
       "record": null,
       "outputs": {}
     },
     {
       "id": "V03-N09",
-      "execution_state": "planned",
+      "execution_state": "ready",
       "outcome": null,
       "record": null,
       "outputs": {}
     },
     {
       "id": "V03-N10",
-      "execution_state": "planned",
+      "execution_state": "ready",
       "outcome": null,
       "record": null,
       "outputs": {}
@@ -237,6 +263,6 @@
       "outputs": {}
     }
   ],
-  "updated_at_utc": "2026-11-30T10:36:30.144013+00:00",
-  "last_completed_payload_commit": "abd304510662266f6ffb9ec61d95b22a08efda4f"
+  "updated_at_utc": "2026-11-30T11:03:50.497955+00:00",
+  "last_completed_payload_commit": "af569bb5589ce88e5e28df5004255afd73b4ad37"
 }
