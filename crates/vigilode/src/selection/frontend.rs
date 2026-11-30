@@ -596,7 +596,13 @@ impl MethodParams {
                 StagePolicy::Shipped => false,
                 StagePolicy::MatrixFree(policy) => policy != MfStageSolvePolicy::Shipped,
                 StagePolicy::Banded(policy) => policy != BandedStagePolicy::Shipped,
+                StagePolicy::SparseDirect(_) => true,
             }
+    }
+
+    /// The RODAS5P adapter runs the sparse direct stage client.
+    fn sparse_direct(&self) -> bool {
+        self.separable.is_none() && matches!(self.stages, StagePolicy::SparseDirect(_))
     }
 }
 
@@ -627,6 +633,14 @@ fn rodas5p_stage_refusal(
         StagePolicy::Banded(policy) => (policy.is_candidate()
             && (queried != FacadeRoute::BandedFast || !(1..=2).contains(&policy.workers())))
         .then_some(Unsupported::BandedPolicyRequiresBandedRoute),
+        // the condition of `VigilODE::solve_sparse`
+        StagePolicy::SparseDirect(_) => (!matches!(
+            facts.jacobian,
+            JacobianForm::SparseJvpBanded | JacobianForm::SparseJvpGeneral
+        ) || facts.mass
+            || facts.declared_band
+            || facts.dense_output)
+            .then_some(Unsupported::SparsePolicyRequiresSparsePattern),
     }
 }
 
@@ -787,9 +801,10 @@ fn executed_facade_route(driver_work: &DriverWork) -> FacadeRoute {
         DriverWork::Dense { .. } => FacadeRoute::DenseFast,
         // A banded stage client runs the banded fast route's driver family.
         DriverWork::Banded { .. } | DriverWork::BandedClient { .. } => FacadeRoute::BandedFast,
-        DriverWork::MatrixFree { .. } | DriverWork::SeparableClient { .. } => {
-            FacadeRoute::MatrixFree
-        }
+        // The separable and the sparse stage client read the problem through its JVP.
+        DriverWork::MatrixFree { .. }
+        | DriverWork::SeparableClient { .. }
+        | DriverWork::SparseClient { .. } => FacadeRoute::MatrixFree,
         DriverWork::FastDense { banded: false, .. } => FacadeRoute::FastDense,
         DriverWork::FastDense { banded: true, .. } => FacadeRoute::FastBandedDense,
         DriverWork::SequentialDense { .. } => FacadeRoute::SequentialDense,
@@ -867,7 +882,11 @@ fn rodas5p_executed_route(queried: FacadeRoute, facts: &MethodFacts) -> FacadeRo
 /// The plan of a RODAS5P request whose capability query answered `queried`: the route
 /// that runs, with what it needs.
 fn rodas5p_route(queried: FacadeRoute, facts: &MethodFacts) -> MethodRoute {
-    let route = rodas5p_executed_route(queried, facts);
+    rodas5p_route_on(rodas5p_executed_route(queried, facts), facts)
+}
+
+/// The plan of a RODAS5P request that runs on `route`.
+fn rodas5p_route_on(route: FacadeRoute, facts: &MethodFacts) -> MethodRoute {
     MethodRoute {
         method_id: "rodas5p",
         variant: rodas5p_variant(route),
@@ -948,7 +967,14 @@ fn admit(
         }
         AdapterKind::Rodas5p => match Rodas5p::capabilities(problem, options) {
             Ok(capabilities) => {
-                let mut route = rodas5p_route(capabilities.route, facts);
+                // The sparse client lowers the problem as a JVP problem whatever the default
+                // lowering of its pattern is. The catalog has no variant of its own for it
+                // (owner decision OD-4); the run record names the client.
+                let mut route = if params.sparse_direct() {
+                    rodas5p_route_on(FacadeRoute::MatrixFree, facts)
+                } else {
+                    rodas5p_route(capabilities.route, facts)
+                };
                 if params.rodas5p_stage_request() {
                     // a ranking never selects a stage declaration on the caller's behalf
                     if allowed.is_some() {

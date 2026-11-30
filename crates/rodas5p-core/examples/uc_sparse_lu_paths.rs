@@ -12,8 +12,16 @@
 //! under the default and under each forced path. The matrix is the one of
 //! `rodas5p-integrators/examples/uc_sparse_factor_rates.rs`.
 //!
-//! Usage: `uc_sparse_lu_paths <dimension 2|3> <points per axis> ...`.
-//! One JSON line per grid and path. Wall time, diagnostic only.
+//! Usage: `uc_sparse_lu_paths <dimension 2|3> <points per axis> ...`, or
+//! `uc_sparse_lu_paths <family> <size> ...` for a pattern that is not a box
+//! grid (`uc_sparse_families`; plan VIGILODE-UC-20261201, node UC-P1). The
+//! stage matrix of a family is `I/(h gamma) - J` at its initial state for
+//! steps `h = 1e-4` and `1e-2` of its span.
+//! One JSON line per matrix and path. Wall time, diagnostic only.
+//! `flops_per_entry` is the library's estimate that decides its selection
+//! (supernodal above 40), read off by bisection of the selection threshold.
+
+mod uc_sparse_families;
 
 use std::hint::black_box;
 use std::time::Instant;
@@ -23,7 +31,8 @@ use faer::sparse::linalg::SupernodalThreshold;
 use faer::sparse::linalg::lu::{LuRef, LuSymbolicParams, NumericLu, factorize_symbolic_lu};
 use faer::sparse::{SparseColMatRef, SymbolicSparseColMatRef};
 use faer::{Conj, MatMut, Par};
-use serde_json::json;
+use serde_json::{Value, json};
+use uc_sparse_families::Family;
 
 /// Coefficient field: smooth, not a product of functions of one coordinate.
 fn coefficient(x: f64, y: f64, z: f64) -> f64 {
@@ -120,14 +129,42 @@ fn product(col_ptr: &[usize], row_idx: &[usize], values: &[f64], x: &[f64], y: &
     }
 }
 
+/// Best of `repeats` samples of one `run`. A run below 0.2 ms is repeated
+/// inside the sample until the sample lasts about that long.
 fn best_ms(repeats: usize, mut run: impl FnMut()) -> f64 {
-    let mut best = f64::INFINITY;
-    for _ in 0..repeats {
+    let mut sample = |inner: usize| {
         let start = Instant::now();
-        run();
-        best = best.min(start.elapsed().as_secs_f64() * 1e3);
+        for _ in 0..inner {
+            run();
+        }
+        start.elapsed().as_secs_f64() * 1e3 / inner as f64
+    };
+    let first = sample(1);
+    let inner = (0.2 / first.max(1.0e-6)).ceil().clamp(1.0, 10_000.0) as usize;
+    (0..repeats).fold(f64::INFINITY, |best, _| best.min(sample(inner)))
+}
+
+/// Flops per stored entry in the library's own estimate: its selection is
+/// supernodal while the threshold is below `flops_per_entry / 40`.
+fn flops_per_entry(pattern: SymbolicSparseColMatRef<'_, usize>) -> f64 {
+    let supernodal = |threshold: f64| {
+        let params = LuSymbolicParams {
+            supernodal_flop_ratio_threshold: SupernodalThreshold(threshold),
+            ..Default::default()
+        };
+        let symbolic = factorize_symbolic_lu(pattern, params).expect("symbolic LU");
+        path_of(&format!("{symbolic:?}")) == "supernodal"
+    };
+    let (mut low, mut high) = (1.0e-4_f64, 1.0e3_f64);
+    for _ in 0..16 {
+        let middle = (low * high).sqrt();
+        if supernodal(middle) {
+            low = middle;
+        } else {
+            high = middle;
+        }
     }
-    best
+    40.0 * (low * high).sqrt()
 }
 
 /// Path named by the `Debug` form of the symbolic structure (the library has
@@ -141,78 +178,107 @@ fn path_of(debug: &str) -> &'static str {
     }
 }
 
-fn main() {
-    let args: Vec<usize> = std::env::args()
-        .skip(1)
-        .map(|s| s.parse().expect("integer argument"))
-        .collect();
-    let (dim, sizes) = args
-        .split_first()
-        .filter(|(d, s)| (**d == 2 || **d == 3) && !s.is_empty())
-        .expect("usage: uc_sparse_lu_paths <2|3> <points per axis> ...");
+/// One line per path for the matrix `W` in CSC form; `label` is merged in.
+fn measure(label: &Value, (col_ptr, row_idx, values): (Vec<usize>, Vec<usize>, Vec<f64>)) {
     let requests = [
         ("default", SupernodalThreshold::AUTO),
         ("simplicial", SupernodalThreshold::FORCE_SIMPLICIAL),
         ("supernodal", SupernodalThreshold::FORCE_SUPERNODAL),
     ];
-    for &m in sizes {
-        let (col_ptr, row_idx, values) = stage_matrix(*dim, m, 1.0);
-        let n = col_ptr.len() - 1;
-        let x: Vec<f64> = (0..n)
-            .map(|i| ((i * 37 % 101) as f64 - 50.0) / 50.0)
-            .collect();
-        let mut b = vec![0.0; n];
-        product(&col_ptr, &row_idx, &values, &x, &mut b);
-        for (request, threshold) in requests {
-            let pattern = SymbolicSparseColMatRef::new_checked(n, n, &col_ptr, None, &row_idx);
-            let params = LuSymbolicParams {
-                supernodal_flop_ratio_threshold: threshold,
-                ..Default::default()
-            };
-            let start = Instant::now();
-            let symbolic = factorize_symbolic_lu(pattern, params).expect("symbolic LU");
-            let symbolic_ms = start.elapsed().as_secs_f64() * 1e3;
-            let path = path_of(&format!("{symbolic:?}"));
-            let par = Par::Seq;
-            let mut numeric_scratch = MemBuffer::new(
-                symbolic.factorize_numeric_lu_scratch::<f64>(par, Default::default()),
-            );
-            let mut solve_scratch = MemBuffer::new(symbolic.solve_in_place_scratch::<f64>(1, par));
-            let mut numeric = NumericLu::<usize, f64>::new();
-            let matrix = SparseColMatRef::<'_, usize, f64>::new(pattern, &values);
-            let factor_ms = best_ms(3, || {
-                symbolic
-                    .factorize_numeric_lu(
-                        &mut numeric,
-                        black_box(matrix),
-                        par,
-                        MemStack::new(&mut numeric_scratch),
-                        Default::default(),
-                    )
-                    .expect("numeric LU");
-            });
-            let mut solved = b.clone();
-            let solve_ms = best_ms(7, || {
-                solved.copy_from_slice(&b);
-                let lu = LuRef::new_unchecked(&symbolic, &numeric);
-                let rhs = MatMut::from_column_major_slice_mut(black_box(&mut solved), n, 1);
-                lu.solve_in_place_with_conj(Conj::No, rhs, par, MemStack::new(&mut solve_scratch));
-            });
-            let error = solved
-                .iter()
-                .zip(&x)
-                .fold(0.0_f64, |e, (p, q)| e.max((p - q).abs()));
-            println!(
-                "{}",
-                json!({
-                    "dimension": dim, "points_per_axis": m, "n": n, "nnz": row_idx.len(),
-                    "request": request, "path": path,
-                    "symbolic_ms": symbolic_ms, "factor_ms": factor_ms, "solve_ms": solve_ms,
-                    "F_over_S": factor_ms / solve_ms,
-                    "stage_block_ms": factor_ms + 8.0 * solve_ms,
-                    "solve_error_max_abs": error,
-                })
-            );
+    let n = col_ptr.len() - 1;
+    let x: Vec<f64> = (0..n)
+        .map(|i| ((i * 37 % 101) as f64 - 50.0) / 50.0)
+        .collect();
+    let mut b = vec![0.0; n];
+    product(&col_ptr, &row_idx, &values, &x, &mut b);
+    let pattern = SymbolicSparseColMatRef::new_checked(n, n, &col_ptr, None, &row_idx);
+    let estimate = flops_per_entry(pattern);
+    for (request, threshold) in requests {
+        let params = LuSymbolicParams {
+            supernodal_flop_ratio_threshold: threshold,
+            ..Default::default()
+        };
+        let start = Instant::now();
+        let symbolic = factorize_symbolic_lu(pattern, params).expect("symbolic LU");
+        let symbolic_ms = start.elapsed().as_secs_f64() * 1e3;
+        let path = path_of(&format!("{symbolic:?}"));
+        let par = Par::Seq;
+        let mut numeric_scratch =
+            MemBuffer::new(symbolic.factorize_numeric_lu_scratch::<f64>(par, Default::default()));
+        let mut solve_scratch = MemBuffer::new(symbolic.solve_in_place_scratch::<f64>(1, par));
+        let mut numeric = NumericLu::<usize, f64>::new();
+        let matrix = SparseColMatRef::<'_, usize, f64>::new(pattern, &values);
+        let factor_ms = best_ms(3, || {
+            symbolic
+                .factorize_numeric_lu(
+                    &mut numeric,
+                    black_box(matrix),
+                    par,
+                    MemStack::new(&mut numeric_scratch),
+                    Default::default(),
+                )
+                .expect("numeric LU");
+        });
+        let mut solved = b.clone();
+        let solve_ms = best_ms(7, || {
+            solved.copy_from_slice(&b);
+            let lu = LuRef::new_unchecked(&symbolic, &numeric);
+            let rhs = MatMut::from_column_major_slice_mut(black_box(&mut solved), n, 1);
+            lu.solve_in_place_with_conj(Conj::No, rhs, par, MemStack::new(&mut solve_scratch));
+        });
+        let error = solved
+            .iter()
+            .zip(&x)
+            .fold(0.0_f64, |e, (p, q)| e.max((p - q).abs()));
+        let mut line = label.clone();
+        for (key, value) in [
+            ("n", json!(n)),
+            ("nnz", json!(row_idx.len())),
+            ("request", json!(request)),
+            ("path", json!(path)),
+            ("flops_per_entry", json!(estimate)),
+            ("symbolic_ms", json!(symbolic_ms)),
+            ("factor_ms", json!(factor_ms)),
+            ("solve_ms", json!(solve_ms)),
+            ("F_over_S", json!(factor_ms / solve_ms)),
+            ("stage_block_ms", json!(factor_ms + 8.0 * solve_ms)),
+            ("solve_error_max_abs", json!(error)),
+        ] {
+            line[key] = value;
+        }
+        println!("{line}");
+    }
+}
+
+fn main() {
+    let usage = "usage: uc_sparse_lu_paths <2|3|family> <size> ...";
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let (kind, sizes) = args
+        .split_first()
+        .filter(|(_, s)| !s.is_empty())
+        .expect(usage);
+    for size in sizes {
+        let size: usize = size.parse().expect(usage);
+        match kind.as_str() {
+            "2" | "3" => {
+                let dim: usize = kind.parse().expect(usage);
+                measure(
+                    &json!({"dimension": dim, "points_per_axis": size}),
+                    stage_matrix(dim, size, 1.0),
+                );
+            }
+            name => {
+                let family = Family::new(name, size).expect(usage);
+                for step in [1.0e-4, 1.0e-2] {
+                    let h = step * (family.span.1 - family.span.0);
+                    // gamma of RODAS5P
+                    let shift = 1.0 / (h * 0.211_937_563_194_290_14);
+                    measure(
+                        &json!({"family": name, "size": size, "h": h}),
+                        family.stage_matrix(&family.y0, shift),
+                    );
+                }
+            }
         }
     }
 }

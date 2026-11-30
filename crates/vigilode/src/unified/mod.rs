@@ -66,6 +66,7 @@ pub use fallback::{EXPLICIT_TRIAL_ATTEMPT_LIMIT, FallbackEngine};
 pub use legs::{CallbackStop, UnifiedLeg, UnifiedStop};
 pub use options::{PerformanceProfile, SolverStrategy, VigilodeOptions};
 pub use rodas5p_integrators::MfStageSolvePolicy;
+pub use rodas5p_integrators::stage_clients::SparseLuPath;
 pub use router::VigilodeRouter;
 pub use solution::{RouteTransitionRecord, VigilodeSolution};
 pub use workspace::VigilodeWorkspace;
@@ -90,6 +91,9 @@ pub enum StagePolicy {
     MatrixFree(MfStageSolvePolicy),
     /// A stage client of the banded fast route ([`VigilODE::solve_banded`]).
     Banded(crate::BandedStagePolicy),
+    /// The sparse LU stage client on the declared pattern ([`VigilODE::solve_sparse`]),
+    /// with the numeric path of the LU stated by the caller.
+    SparseDirect(SparseLuPath),
 }
 
 /// Failure to select or start a method through [`VigilODE::solve_method`].
@@ -143,11 +147,12 @@ impl VigilODE {
 
     /// One entry for every explicitly selected stage linear algebra of the RODAS5P fast
     /// drivers ([`StagePolicy`]): `Shipped` is [`crate::Rodas5p::solve`], `MatrixFree` is
-    /// [`VigilODE::solve_matrix_free`] and `Banded` is [`VigilODE::solve_banded`]. The
-    /// eight stages, the tableau, the controller and the output rules are the protected
-    /// driver's in every policy; a policy changes only how each stage's linear system
-    /// `W u = r` is solved, and a request outside the policy's route is refused with a
-    /// typed [`crate::Unsupported`] before any callback.
+    /// [`VigilODE::solve_matrix_free`], `Banded` is [`VigilODE::solve_banded`] and
+    /// `SparseDirect` is [`VigilODE::solve_sparse`]. The eight stages, the tableau, the
+    /// controller and the output rules are the protected driver's in every policy; a
+    /// policy changes only how each stage's linear system `W u = r` is solved, and a
+    /// request outside the policy's route is refused with a typed [`crate::Unsupported`]
+    /// before any callback.
     pub fn solve_stages(
         problem: &Problem,
         span: (f64, f64),
@@ -159,7 +164,39 @@ impl VigilODE {
             StagePolicy::Shipped => crate::Rodas5p::solve(problem, span, y0, options),
             StagePolicy::MatrixFree(p) => Self::solve_matrix_free(problem, span, y0, options, p),
             StagePolicy::Banded(p) => Self::solve_banded(problem, span, y0, options, p),
+            StagePolicy::SparseDirect(p) => Self::solve_sparse(problem, span, y0, options, p),
         }
+    }
+
+    /// Solve on the protected client driver with a sparse LU of the stage matrix on the
+    /// declared pattern ([`rodas5p_integrators::stage_clients::SparseLuStageClient`]; plan
+    /// VIGILODE-UC-20261201, node UC-P1): the direct route for a Jacobian that is neither
+    /// narrow-banded nor separable, such as a variable-coefficient operator on a grid.
+    ///
+    /// The problem must supply [`crate::Jacobian::SparseJvp`]. The Jacobian is read from
+    /// one JVP per colour group of the pattern's columns, whatever the default lowering of
+    /// the pattern is: a banded pattern is admitted and is not assembled into a band. The
+    /// scope is identity mass and endpoint output with a scalar or a vector tolerance.
+    /// Every other request is refused before any callback with
+    /// [`crate::Unsupported::SparsePolicyRequiresSparsePattern`], or with the capability
+    /// query's own reason where the query refuses it. A product that contradicts the
+    /// pattern in a row that no column of its group declares ends the run with
+    /// [`SolveError::Driver`].
+    ///
+    /// `path` is the numeric path of the sparse LU. The paths solve the same systems by
+    /// different eliminations, so the states agree to rounding; which path is faster
+    /// depends on the pattern. `stats.driver_work` is [`crate::DriverWork::SparseClient`]
+    /// with the client, the path, the colours and the stored entries, and
+    /// `stats.tier_executed` is the performance tier. Nothing selects this by default.
+    pub fn solve_sparse(
+        problem: &Problem,
+        span: (f64, f64),
+        y0: &[f64],
+        options: &crate::Options,
+        path: SparseLuPath,
+    ) -> Result<crate::Solution, SolveError> {
+        crate::Rodas5p::capabilities(problem, options).map_err(SolveError::Unsupported)?;
+        crate::Rodas5p::solve_sparse_direct(problem, span, y0, options, path)
     }
 
     /// Solve on the banded fast RODAS5P route with an explicitly selected stage linear
@@ -241,7 +278,8 @@ impl VigilODE {
     /// With [`crate::MethodChoice::Explicit`], [`crate::MethodParams`] also selects the
     /// stage linear algebra of RODAS5P ([`StagePolicy`], or the separable stage solver of
     /// a declared grid) and the relaxation of the lagged-LU RODAS5P method, so this one
-    /// call reaches what [`VigilODE::solve_stages`], [`VigilODE::solve_separable`] and the
+    /// call reaches what [`VigilODE::solve_stages`] ([`VigilODE::solve_sparse`] among its
+    /// policies), [`VigilODE::solve_separable`] and the
     /// integrator crate's lagged entry points reach. Their defaults change nothing.
     ///
     /// The optional portfolio fallback retries an admitted method from the initial

@@ -316,6 +316,31 @@ impl PartialEq<LuRecord> for rodas5p_integrators::Rodas5pFastLu {
     }
 }
 
+/// Recorded numeric path of the sparse LU: the path the caller stated. With
+/// `LibraryDefault` the library chose between the other two from the pattern.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[non_exhaustive]
+#[serde(rename_all = "kebab-case")]
+pub enum SparseLuPathRecord {
+    /// The library's own selection from the pattern.
+    LibraryDefault,
+    /// The column-by-column factorization.
+    Simplicial,
+    /// The factorization by dense blocks of columns.
+    Supernodal,
+}
+
+impl From<rodas5p_integrators::stage_clients::SparseLuPath> for SparseLuPathRecord {
+    fn from(source: rodas5p_integrators::stage_clients::SparseLuPath) -> Self {
+        use rodas5p_integrators::stage_clients::SparseLuPath as Path;
+        match source {
+            Path::LibraryDefault => Self::LibraryDefault,
+            Path::Simplicial => Self::Simplicial,
+            Path::Supernodal => Self::Supernodal,
+        }
+    }
+}
+
 /// Recorded dense error control.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[non_exhaustive]

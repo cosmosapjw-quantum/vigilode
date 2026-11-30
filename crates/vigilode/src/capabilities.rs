@@ -140,6 +140,21 @@ pub(crate) fn primary_unsupported(problem: &Problem, opts: &Options) -> Option<U
     None
 }
 
+/// Whether a request that the capability query supports lies outside the sparse direct
+/// stage route: a declared pattern with its JVP, identity mass, no second structure
+/// declaration and endpoint output. Every declared pattern is inside, a banded one
+/// included (the pattern of a grid is one); the tolerance may be a scalar or a vector.
+pub(crate) fn sparse_direct_unsupported(
+    problem: &Problem,
+    options: &Options,
+) -> Option<Unsupported> {
+    (!matches!(problem.jacobian, Jacobian::SparseJvp { .. })
+        || problem.mass.is_some()
+        || problem.band.is_some()
+        || options.dense_output)
+        .then_some(Unsupported::SparsePolicyRequiresSparsePattern)
+}
+
 pub(crate) fn final_unsupported(problem: &Problem) -> Option<Unsupported> {
     (matches!(problem.jacobian, Jacobian::Jvp(_)) && problem.band.is_some())
         .then_some(Unsupported::BandDeclarationOnJvpProblem)

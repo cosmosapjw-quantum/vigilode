@@ -56,6 +56,12 @@ pub enum Unsupported {
          identity mass, endpoint output, the shipped stage policies, and a JVP in Verified mode"
     )]
     SeparableStagesRequireMatrixFreeRoute,
+    /// The sparse direct stage client needs a declared sparsity pattern throughout.
+    #[error(
+        "sparse direct stage policy requires a sparse-JVP Jacobian with its declared pattern, \
+         identity mass, no declared band and endpoint output"
+    )]
+    SparsePolicyRequiresSparsePattern,
     /// A mass matrix or dense output on a JVP-only problem.
     #[error(
         "a mass matrix or dense output on a JVP-only problem: the stage matrix \

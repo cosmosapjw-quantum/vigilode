@@ -23,7 +23,9 @@ use rodas5p_integrators::{
     integrate_rodas5p_fast_dense_observed_with_atol, integrate_rodas5p_fast_observed_with_atol,
     integrate_rodas5p_routed_observed_with_options,
     stage_clients::{
-        BANDED_TWO_WAY_CLIENT_ID, BandedTightStageLu, BandedTwoWayStageLu, TwoWayExecution,
+        BANDED_TWO_WAY_CLIENT_ID, BandedTightStageLu, BandedTwoWayStageLu, SPARSE_LU_CLIENT_ID,
+        SparseLuPath, SparseLuStageClient, TwoWayExecution,
+        assembly::SparsityPattern as ClientPattern,
     },
 };
 
@@ -71,6 +73,8 @@ const ENTRY_FAST_BANDED_DENSE_ATOL_KERNEL: &str =
 const ENTRY_BANDED_CLIENT: &str = "integrate_rodas5p_fast_client_observed_with_atol";
 /// The same client driver, with the separable stage client (SL-N5).
 const ENTRY_SEPARABLE_CLIENT: &str = ENTRY_BANDED_CLIENT;
+/// The same client driver, with the sparse LU stage client (UC-P1).
+const ENTRY_SPARSE_CLIENT: &str = ENTRY_BANDED_CLIENT;
 /// Identifier of the same-bits banded stage client (loop L1 node V21).
 const BANDED_TIGHT_CLIENT_ID: &str = "rodas5p-fast-client-banded-tight-v21";
 /// Dense output under a mass matrix or `InteriorError::Enforce`.
@@ -424,6 +428,7 @@ impl Rodas5p {
             banded_policy,
             separable,
             None,
+            None,
             #[cfg(feature = "polynomial-events")]
             None,
             #[cfg(feature = "polynomial-events")]
@@ -449,6 +454,7 @@ impl Rodas5p {
             None,
             crate::MfStageSolvePolicy::Shipped,
             BandedStagePolicy::Shipped,
+            None,
             None,
             None,
             None,
@@ -478,7 +484,37 @@ impl Rodas5p {
             None,
             None,
             None,
+            None,
             Some(client),
+        )
+    }
+
+    /// The sparse direct stage client on the declared pattern (UC-P1). Refused before any
+    /// callback outside the route ([`crate::capabilities::sparse_direct_unsupported`]).
+    pub(crate) fn solve_sparse_direct(
+        problem: &Problem,
+        t_span: (f64, f64),
+        y0: &[f64],
+        opts: &Options,
+        path: SparseLuPath,
+    ) -> Result<Solution, SolveError> {
+        Self::solve_with_clients_and_events(
+            problem,
+            t_span,
+            y0,
+            opts,
+            &[],
+            None,
+            crate::MfStageSolvePolicy::Shipped,
+            BandedStagePolicy::Shipped,
+            None,
+            Some(path),
+            None,
+            #[cfg(feature = "polynomial-events")]
+            None,
+            #[cfg(feature = "polynomial-events")]
+            None,
+            None,
         )
     }
 
@@ -493,6 +529,7 @@ impl Rodas5p {
         stage_policy: crate::MfStageSolvePolicy,
         banded_policy: BandedStagePolicy,
         separable: Option<&SeparableStages>,
+        sparse: Option<SparseLuPath>,
         event_policy: Option<crate::EventTransactionPolicy>,
         #[cfg(feature = "polynomial-events")] mut poly: Option<
             &mut crate::polynomial_events::PolyTransaction<'_>,
@@ -501,6 +538,17 @@ impl Rodas5p {
         mut native_dense_client: Option<Box<dyn rodas5p_integrators::StageLinearSystem>>,
     ) -> Result<Solution, SolveError> {
         let atol = validate(problem, t_span, y0, opts)?;
+        // The sparse stage client replaces the stage linear algebra on a declared pattern
+        // only. No callback has run yet.
+        if sparse.is_some()
+            && let Some(reason) = crate::capabilities::sparse_direct_unsupported(problem, opts)
+        {
+            return Err(SolveError::Unsupported(reason));
+        }
+        let sparse = match &problem.jacobian {
+            Jacobian::SparseJvp { pattern, jvp } => sparse.map(|path| (path, pattern, jvp)),
+            _ => None,
+        };
         let mut adaptive = AdaptiveStepConfig {
             rtol: opts.rtol,
             atol: atol.adaptive_atol(),
@@ -557,7 +605,14 @@ impl Rodas5p {
 
         let guard = Arc::new(Guard::default());
         let sequential = sequential_route(problem, opts);
-        let (ode, plan, jacobian_record) = build(problem, &guard, sequential)?;
+        // The sparse client reads the Jacobian through the JVP, so the problem is lowered
+        // as a JVP problem; the default lowering may assemble a band.
+        let lowered = sparse.map(|(_, _, jvp)| Problem {
+            jacobian: Jacobian::Jvp(jvp.clone()),
+            ..problem.clone()
+        });
+        let (ode, plan, jacobian_record) =
+            build(lowered.as_ref().unwrap_or(problem), &guard, sequential)?;
         // Dense output without a mass matrix (and not `Enforce`) runs the
         // fast drivers with a continuous extension, the banded twin for a
         // band Jacobian or a finite-difference band. `validate` refused a
@@ -716,6 +771,53 @@ impl Rodas5p {
                         jacobian_reuses: fast.jacobian_reuses,
                         client: SEPARABLE_STAGE_CLIENT_ID,
                         report,
+                    },
+                    partial,
+                    segments: None,
+                }
+            }
+            _ if sparse.is_some() => {
+                let (path, pattern, _) = sparse.expect("the guard checked the sparse request");
+                let n = problem.dimension;
+                let rows: Vec<Vec<usize>> = (0..n).map(|i| pattern.row(i).to_vec()).collect();
+                let pattern = ClientPattern::from_rows(n, &rows)
+                    .map_err(|e| SolveError::InvalidInput(e.to_string()))?;
+                let client = SparseLuStageClient::with_path(&pattern, path)
+                    .map_err(|e| driver_error(e, &guard))?;
+                let (colours, stored_entries) = (client.colours(), client.stored_entries());
+                let lu_path = client.lu_path().into();
+                // The client driver takes a vector; equal entries give the scalar's run.
+                let component_atol = match &atol {
+                    AtolSpec::Scalar(value) => vec![*value; n],
+                    AtolSpec::Vector(values) => values.to_vec(),
+                };
+                let (fast, partial, _client) = integrate_rodas5p_fast_client_observed_with_atol(
+                    &ode,
+                    Box::new(client),
+                    t_span,
+                    y0,
+                    &adaptive,
+                    &schedule,
+                    &component_atol,
+                )
+                .map_err(|e| driver_error(e, &guard))?;
+                Run {
+                    route: RouteRecord {
+                        entry_point: ENTRY_SPARSE_CLIENT,
+                        driver_id: fast.driver,
+                        routing: None,
+                    },
+                    observed: fast.observed,
+                    attempts: fast.attempts,
+                    accepted_steps: fast.accepted_steps,
+                    rejected_steps: fast.rejected_steps,
+                    matrix_free: false,
+                    driver_work: DriverWork::SparseClient {
+                        jacobian_reuses: fast.jacobian_reuses,
+                        client: SPARSE_LU_CLIENT_ID,
+                        lu_path,
+                        colours,
+                        stored_entries,
                     },
                     partial,
                     segments: None,
@@ -1276,6 +1378,7 @@ impl Rodas5p {
             tier_executed: if stage_policy.is_adaptive()
                 || banded_policy.is_candidate()
                 || separable.is_some()
+                || sparse.is_some()
             {
                 Tier::Performance
             } else {
@@ -1829,6 +1932,7 @@ impl Rodas5p {
             crate::MfStageSolvePolicy::Shipped,
             BandedStagePolicy::Shipped,
             None,
+            None,
             Some(policy),
             #[cfg(feature = "polynomial-events")]
             None,
@@ -1860,6 +1964,7 @@ impl Rodas5p {
             None,
             crate::MfStageSolvePolicy::Shipped,
             BandedStagePolicy::Shipped,
+            None,
             None,
             None,
             Some(&mut tx),

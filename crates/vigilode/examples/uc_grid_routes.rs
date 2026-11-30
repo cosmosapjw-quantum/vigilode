@@ -22,6 +22,10 @@
 //! (rtol, arm). Counts are deterministic; wall time is one run, diagnostic only.
 //! Usage: `uc_grid_routes <2|3> <points per axis> [rtol ...]`. With the
 //! environment variable `UC_ONLY_SPARSE` set, only the two sparse arms run.
+//! With `UC_REGISTRY_ARMS` set, each sparse arm is followed by the same run
+//! through the registry (`VigilODE::solve_method` with
+//! `StagePolicy::SparseDirect`; arm name with the suffix `-registry`; plan
+//! VIGILODE-UC-20261201, node UC-P1).
 
 #[path = "../../rodas5p-integrators/tests/uc_grid_problems/mod.rs"]
 mod uc_grid_problems;
@@ -38,8 +42,8 @@ use rodas5p_integrators::{
 use serde_json::{Value, json};
 use uc_grid_problems::{GridOperator, ode_problem};
 use vigilode::{
-    Atol, CallbackError, Jacobian, MfStageSolvePolicy, Options, Problem, Rodas5p, Solution,
-    VigilODE,
+    Atol, CallbackError, DriverWork, Jacobian, MethodChoice, MethodParams, MethodResult,
+    MfStageSolvePolicy, Options, Problem, Rodas5p, Solution, StagePolicy, VigilODE,
 };
 
 const SPAN: (f64, f64) = (0.0, 0.5);
@@ -112,6 +116,59 @@ fn facade_record(solution: &Solution) -> Value {
     })
 }
 
+/// The sparse-direct run through the registry, in the form of [`sparse_direct`].
+fn sparse_registry(
+    grid: &Arc<GridOperator>,
+    rtol: f64,
+    path: SparseLuPath,
+) -> (Vec<f64>, Value, f64) {
+    let pattern = vigilode::coloring::SparsityPattern::from_rows(grid.n, &grid.pattern_rows())
+        .expect("a pattern");
+    let (rhs_grid, jvp_grid) = (Arc::clone(grid), Arc::clone(grid));
+    let problem = Problem::new(grid.n, move |_t, u, du| {
+        rhs_grid.rhs(u, du);
+        Ok::<(), CallbackError>(())
+    })
+    .jacobian(Jacobian::sparse_jvp(pattern, move |_t, u, v, out| {
+        jvp_grid.jvp(u, v, out);
+        Ok(())
+    }))
+    .autonomous();
+    let options = Options {
+        rtol,
+        atol: Atol::Scalar(ATOL_SCALE * rtol),
+        h0: 1.0e-6,
+        ..Options::default()
+    };
+    let params = MethodParams {
+        stages: StagePolicy::SparseDirect(path),
+        ..MethodParams::default()
+    };
+    let y0 = grid.initial_state();
+    let start = Instant::now();
+    let choice = MethodChoice::Explicit("rodas5p");
+    let solution = VigilODE::solve_method(&problem, SPAN, &y0, &options, choice, &params)
+        .expect("registry run");
+    let wall = start.elapsed().as_secs_f64() * 1e3;
+    let MethodResult::Rodas5p(solution) = solution.into_result() else {
+        panic!("a RODAS5P record")
+    };
+    let mut record = facade_record(&solution);
+    let DriverWork::SparseClient {
+        colours, lu_path, ..
+    } = solution.stats.driver_work
+    else {
+        panic!("a sparse client record")
+    };
+    record["colours"] = json!(colours);
+    record["lu_path"] = json!(format!("{lu_path:?}"));
+    (
+        solution.final_state().expect("end point").to_vec(),
+        record,
+        wall,
+    )
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let usage = "usage: uc_grid_routes <2|3> <points per axis> [rtol ...]";
@@ -150,10 +207,17 @@ fn main() {
     .autonomous();
 
     for rtol in rtols {
-        let (end, record, wall) = sparse_direct(&grid, rtol, SparseLuPath::LibraryDefault);
-        emit(rtol, "sparse-direct", record, Some(&end), wall);
-        let (end, record, wall) = sparse_direct(&grid, rtol, SparseLuPath::Supernodal);
-        emit(rtol, "sparse-direct-supernodal", record, Some(&end), wall);
+        for (path, arm) in [
+            (SparseLuPath::LibraryDefault, "sparse-direct"),
+            (SparseLuPath::Supernodal, "sparse-direct-supernodal"),
+        ] {
+            let (end, record, wall) = sparse_direct(&grid, rtol, path);
+            emit(rtol, arm, record, Some(&end), wall);
+            if std::env::var_os("UC_REGISTRY_ARMS").is_some() {
+                let (end, record, wall) = sparse_registry(&grid, rtol, path);
+                emit(rtol, &format!("{arm}-registry"), record, Some(&end), wall);
+            }
+        }
         if std::env::var_os("UC_ONLY_SPARSE").is_some() {
             continue;
         }

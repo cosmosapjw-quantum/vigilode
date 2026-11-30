@@ -334,6 +334,22 @@ pub enum DriverWork {
         /// Preparations, solves, refusals, corrections and certificates of the client.
         report: crate::spatial::SeparableReport,
     },
+    /// The protected client driver with the sparse LU stage solver on a declared pattern
+    /// (`integrate_rodas5p_fast_client_observed_with_atol`), selected through
+    /// [`crate::VigilODE::solve_sparse`] (plan VIGILODE-UC-20261201, node UC-P1).
+    SparseClient {
+        /// Attempts that reused the Jacobian of a rejected attempt.
+        jacobian_reuses: usize,
+        /// Identifier of the stage client
+        /// ([`rodas5p_integrators::stage_clients::SPARSE_LU_CLIENT_ID`]).
+        client: &'static str,
+        /// The numeric path of the sparse LU that the caller stated.
+        lu_path: crate::SparseLuPathRecord,
+        /// JVP products per Jacobian: the colour groups of the pattern's columns.
+        colours: usize,
+        /// Stored entries of the stage matrix: the pattern and the diagonal.
+        stored_entries: usize,
+    },
     /// The matrix-free U-form driver (`Rodas5pMfFastResult`).
     MatrixFree {
         /// Attempts that reused `f(t, y)`, `f_t` and the JVP operator of a
