@@ -4,7 +4,7 @@
 
 **Canonical branch:** `research/v0.3-frg-plan-20261130`.
 
-**현재 실행:** V03-N01 `completed / qualified_limited`. 다음 실행은 **V03-N02**다. [N01 연구 결과](research/vigilode_v03/N01/REPORT_KO.md), [실행 상태](research/vigilode_v03/EXECUTION_STATE.json), [게시 근거](research/vigilode_v03/N01/PUBLICATION_RECEIPT.json)를 따른다. N12는 의존성상 ready이며 이번에 실행하지 않았다.
+**현재 실행:** V03-N02 `completed / qualified_limited`. 다음 실행은 **V03-N03**다. [N02 연구 결과](research/vigilode_v03/N02/REPORT_KO.md), [실행 상태](research/vigilode_v03/EXECUTION_STATE.json), [게시 근거](research/vigilode_v03/N02/PUBLICATION_RECEIPT.json)를 따른다. N12는 의존성상 ready이며 이번에 실행하지 않았다. N03의 인증 출력은 필요한 residual·inverse-gain·derivative/tube leaf의 개별 수용 조건을 충족해야 한다.
 
 **시작 문서:** [차기 버전 계획 안내](docs/ssot/vigilode-v0.3-frg-20261130/README.md).
 
