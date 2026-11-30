@@ -10,11 +10,14 @@
 |---|---|
 | 과학 목표·유도·범위 | [연구계획서](docs/ssot/vigilode-v0.3-frg-20261130/RESEARCH_PLAN_KO.md) |
 | 노드 계약·이론/코딩 각10단계 | [전체 개발계획서](docs/ssot/vigilode-v0.3-frg-20261130/DEVELOPMENT_PLAN_KO.md) |
-| 고정14개 node·dependencies·상태 | [DAG.json](docs/ssot/vigilode-v0.3-frg-20261130/DAG.json) |
+| 고정14개 node·dependencies·최초 계획 상태 | [DAG.json](docs/ssot/vigilode-v0.3-frg-20261130/DAG.json) |
+| 현재 실행 상태·다음 node | [SSOT.json](SSOT.json)의 `execution_state`와 `next_node` |
 | 공통 의미·비증식·종료 | [COMMON_CONTRACTS.md](docs/ssot/vigilode-v0.3-frg-20261130/COMMON_CONTRACTS.md) |
 | 첨부 이론의 실제 채택 | [ADOPTION_MATRIX.md](docs/ssot/vigilode-v0.3-frg-20261130/ADOPTION_MATRIX.md) |
 
-현재 상태는 **계획 지정 완료 / 연구노드 실행 미시작**이다. 첫 노드는 **V03-N01**이다. 사용자가 지정한 기존 노드 또는 R/C 단계의 범위만 수행한다.
+최초 계획의 진입점은 **V03-N01**이다. 현재 진행 상태는 `SSOT.json`이 지정하는 `research/vigilode_v03/EXECUTION_STATE.json`에서 읽는다. 이 실행 기록이 아직 없을 때만 `NOT_STARTED`와 N01 진입점을 사용한다. 실행 기록은 고정 DAG 위에 노드별 완료 판정·근거 위치·사용 가능한 출력 포트와 다음 ready node를 연결하며, DAG와 280개 계획 스케치는 원래 상태를 유지한다. 사용자가 지정한 기존 노드 또는 R/C 단계의 범위만 수행한다.
+
+실행 기록의 `completed`는 해당 노드의 범위 내 종료이며 모든 capability의 인증을 뜻하지 않는다. 실제 주장과 제한은 각 노드의 `NODE_CLOSEOUT.json` 및 연결된 근거에서 읽는다. 구조 검증기는 파일·포트·의존성의 일관성을 확인하며 solver 정확도·수렴성·성능 판정을 대신하지 않는다.
 
 새 SSOT가 대체하는 것은 차기 버전 연구·개발의 우선순위와 계약이다. Root의 과거 `DAG.json`, switcher-v2 task files, `research/LEDGER.jsonl`, 기존 보고서와 실패 기록은 역사적 근거로 보존한다. Legacy task를 실제 수행할 때 그 task 규약은 유지된다.
 

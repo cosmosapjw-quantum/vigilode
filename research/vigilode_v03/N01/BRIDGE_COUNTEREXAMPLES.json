@@ -1,0 +1,349 @@
+{
+  "node": "V03-N01",
+  "base_commit": "6e4d94d1d5d004fb4707bcf715997e7305cf3a3b",
+  "scope": "Local counterexamples to the named substitutions/overclaims; not strong no-go theorems about FRG or future implementations.",
+  "evidence": {
+    "exact": {
+      "path": "EXACT_BRIDGE_RESULTS.json",
+      "sha256": "ee563d88cf4b1a28ac7de0f8f8c84837bf653d7d33cf2a9fe9092c08f52bee62",
+      "assertions": 70,
+      "families": [
+        "BR01",
+        "BR02",
+        "BR04",
+        "BR05",
+        "BR06",
+        "BR07",
+        "BR08"
+      ]
+    },
+    "runtime": {
+      "path": "evidence/attempt02_api_repair/RUNTIME_VALIDATION.json",
+      "sha256": "0d8980874cf8552e489e7acdb3f7e26bcfb91bf08bcf0c3ea1df96930e825d5f",
+      "tests_passed": 7,
+      "scope": "Three new characterization tests and four selected existing callback tests; not full regression."
+    },
+    "fixture_spec": {
+      "path": "BRIDGE_FIXTURE_SPEC.json",
+      "sha256": "cfdf43ce228b5f75842dd1b3b0c91df191f2df15b968a660db864e4146a5c088"
+    }
+  },
+  "counterexamples": [
+    {
+      "id": "N01-CE01",
+      "rejected_claim": "The raw/K coordinate transformation needs an extra h.",
+      "evidence_status": "derived_and_exact_checked",
+      "counterexample": "Synthetic noncommuting-mass affine BR01 at h=1/8 and1/3; U=Gamma*K.",
+      "actual_result": "U differs from h*Gamma*K at both declared h values.",
+      "exact_result_references": [
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR01",
+          "assertion": "extra h stage negative h=1/8"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR01",
+          "assertion": "extra h stage negative h=1/3"
+        }
+      ],
+      "additional_evidence": []
+    },
+    {
+      "id": "N01-CE02",
+      "rejected_claim": "The C coupling in a generalized raw-U mass equation may omit M.",
+      "evidence_status": "derived_and_exact_checked",
+      "counterexample": "G=M/(h*gamma)-L and raw RHS contains (M/h)*sum C_ij U_j; M=[[2,1],[0,3]], L=[[-1,2],[1,-2]].",
+      "actual_result": "Independent raw recursion with omitted M differs from the correct recursion for both h. Current native raw-U general mass remains unsupported.",
+      "exact_result_references": [
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR01",
+          "assertion": "missing mass negative h=1/8"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR01",
+          "assertion": "missing mass negative h=1/3"
+        }
+      ],
+      "additional_evidence": []
+    },
+    {
+      "id": "N01-CE03",
+      "rejected_claim": "Raw-G and raw-D residuals can use the same scalar conversion or opposite sign.",
+      "evidence_status": "derived_and_exact_checked",
+      "counterexample": "At each of three perturbed stages rK=h*r_U_G=r_U_D/gamma; gamma=1/2,h=1/3.",
+      "actual_result": "Wrong raw scaling h*gamma, wrong scaled scaling h, and the flipped residual sign each give a nonzero discrepancy at every tested stage.",
+      "exact_result_references": [
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR04",
+          "assertion": "wrong raw scaling at stage 0"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR04",
+          "assertion": "wrong scaled scaling at stage 0"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR04",
+          "assertion": "wrong residual sign at stage 0"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR04",
+          "assertion": "wrong raw scaling at stage 1"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR04",
+          "assertion": "wrong scaled scaling at stage 1"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR04",
+          "assertion": "wrong residual sign at stage 1"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR04",
+          "assertion": "wrong raw scaling at stage 2"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR04",
+          "assertion": "wrong scaled scaling at stage 2"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR04",
+          "assertion": "wrong residual sign at stage 2"
+        }
+      ],
+      "additional_evidence": []
+    },
+    {
+      "id": "N01-CE04",
+      "rejected_claim": "btilde is a full embedded solution-weight row and should be subtracted again from b.",
+      "evidence_status": "derived_and_exact_checked",
+      "counterexample": "The actual coefficient snapshot gives btilde=Gamma_last and stored error Ustage_last.",
+      "actual_result": "Treating bK-btilde as the difference row changes the nonzero finite test output.",
+      "exact_result_references": [
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR02",
+          "assertion": "embedded row is not full embedded solution weights"
+        }
+      ],
+      "additional_evidence": []
+    },
+    {
+      "id": "N01-CE05",
+      "rejected_claim": "Main or embedded state readout needs an additional factor h.",
+      "evidence_status": "derived_and_exact_checked",
+      "counterexample": "Actual snapshot and nonzero finite stage array, h in {1/64,1/8,1/3}.",
+      "actual_result": "All six extra-h readout negative checks are nonzero.",
+      "exact_result_references": [
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR02",
+          "assertion": "extra h main negative h=1/64"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR02",
+          "assertion": "extra h embedded negative h=1/64"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR02",
+          "assertion": "extra h main negative h=1/8"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR02",
+          "assertion": "extra h embedded negative h=1/8"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR02",
+          "assertion": "extra h main negative h=1/3"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR02",
+          "assertion": "extra h embedded negative h=1/3"
+        }
+      ],
+      "additional_evidence": []
+    },
+    {
+      "id": "N01-CE06",
+      "rejected_claim": "Equation map Ueq can be replaced by state map P in one transported term without changing the connection.",
+      "evidence_status": "derived_and_exact_checked",
+      "counterexample": "BR05 has P=[1,1],Ueq=[2,1],D=[[9/4,-1/4],[0,7/2]],Dbar=23/4; rho=(1/5,27/10).",
+      "actual_result": "Correct state difference=-16/105; readout difference=1/105; replacing only Ueq*rho by P*rho changes the result by4/115. Consistently redefining every port for another equation map is a different valid identity.",
+      "exact_result_references": [
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR05",
+          "assertion": "typed connection exact -16/105"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR05",
+          "assertion": "physical readout includes readout defect"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR05",
+          "assertion": "inconsistent equation map negative"
+        }
+      ],
+      "additional_evidence": []
+    },
+    {
+      "id": "N01-CE07",
+      "rejected_claim": "Zero projected residual certifies zero full physical residual.",
+      "evidence_status": "derived_and_exact_checked",
+      "counterexample": "W=diag(2,3),Q=e1,b=(2,3),x=Q*z; projected LHS-RHS pi=2*z-2.",
+      "actual_result": "At z=0, pi=-2 and Q^T*r=2; at z=1, pi=0 while full r=(0,3).",
+      "exact_result_references": [
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR06",
+          "assertion": "projected sign z=0"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR06",
+          "assertion": "projected sign z=1"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR06",
+          "assertion": "zero projected leaves off-image residual"
+        }
+      ],
+      "additional_evidence": []
+    },
+    {
+      "id": "N01-CE08",
+      "rejected_claim": "One of delta f, delta M, diagonal-inclusive delta L or delta f_t may be dropped from the target-used residual.",
+      "evidence_status": "derived_and_exact_checked",
+      "counterexample": "r_target-r_used=h*deltaf-deltaM*K_i+h*deltaL*sum_(j<=i)Gamma_ij*K_j+h^2*d_i*deltaft.",
+      "actual_result": "The identity holds and each one-term omission changes the result at each of three stages; all four terms are explicitly nonzero in this fixture.",
+      "exact_result_references": [
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR07",
+          "assertion": "omitting defect 0 at stage 0"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR07",
+          "assertion": "omitting defect 1 at stage 0"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR07",
+          "assertion": "omitting defect 2 at stage 0"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR07",
+          "assertion": "omitting defect 3 at stage 0"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR07",
+          "assertion": "omitting defect 0 at stage 1"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR07",
+          "assertion": "omitting defect 1 at stage 1"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR07",
+          "assertion": "omitting defect 2 at stage 1"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR07",
+          "assertion": "omitting defect 3 at stage 1"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR07",
+          "assertion": "omitting defect 0 at stage 2"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR07",
+          "assertion": "omitting defect 1 at stage 2"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR07",
+          "assertion": "omitting defect 2 at stage 2"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR07",
+          "assertion": "omitting defect 3 at stage 2"
+        }
+      ],
+      "additional_evidence": []
+    },
+    {
+      "id": "N01-CE09",
+      "rejected_claim": "The implemented dense expression is always cubic or its physical derivative needs no inverse interval.",
+      "evidence_status": "derived_and_exact_checked",
+      "counterexample": "Y(theta)=(1-theta)*y0+theta*(y1+(1-theta)*(q0+theta*q1+theta^2*q2)), Delta=5/16.",
+      "actual_result": "The finite actual-tableau polynomial has a nonzero quartic coefficient. Omitting division by Delta changes the derivative at theta=1/3.",
+      "exact_result_references": [
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR08",
+          "assertion": "nonzero quartic coefficient"
+        },
+        {
+          "file": "EXACT_BRIDGE_RESULTS.json",
+          "family": "BR08",
+          "assertion": "missing inverse interval negative"
+        }
+      ],
+      "additional_evidence": []
+    },
+    {
+      "id": "N01-CE10",
+      "rejected_claim": "Stage/readout equivalence implies identical native callback/work traces.",
+      "evidence_status": "source_inspected_and_implementation_verified",
+      "counterexample": "Native affine BR03 at h=1/8 and1/3; sequential setup rhs->ft->jacobian versus raw setup jacobian->rhs->ft.",
+      "actual_result": "Both cases report K_rhs=8,U_rhs=8 but K_Jmv=15,U_Jmv=0; the Rust test asserts differing call order and Jacobian matrix-vector work while endpoint/readout comparisons pass.",
+      "exact_result_references": [],
+      "additional_evidence": [
+        "crates/vigilode/tests/frg_representation_bridge.rs::native_affine_coordinates_readouts_and_work_are_typed",
+        "evidence/attempt02_api_repair/bridge.stdout",
+        "RUNTIME_VALIDATION.json"
+      ]
+    },
+    {
+      "id": "N01-CE11",
+      "rejected_claim": "Deriving the generalized mass transformation enables mass on the current raw-U driver.",
+      "evidence_status": "source_inspected_and_implementation_verified",
+      "counterexample": "A nonidentity mass matrix [[2,1],[0,3]] is attached to the BR03 native problem.",
+      "actual_result": "The native characterization asserts rodas5p_fast_step returns Err for the mass problem at both h values; the algebra remains useful as an oracle without adding driver support.",
+      "exact_result_references": [],
+      "additional_evidence": [
+        "crates/vigilode/tests/frg_representation_bridge.rs::native_affine_coordinates_readouts_and_work_are_typed",
+        "evidence/attempt02_api_repair/bridge.stdout",
+        "RUNTIME_VALIDATION.json"
+      ]
+    }
+  ]
+}

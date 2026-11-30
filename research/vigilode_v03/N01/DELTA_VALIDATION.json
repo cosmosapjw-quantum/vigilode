@@ -1,0 +1,56 @@
+{
+  "node": "V03-N01",
+  "runtime_source_mutations": [],
+  "new_verification_code": [
+    "crates/vigilode/tests/frg_representation_bridge.rs",
+    "research/vigilode_v03/N01/exact_bridge_checks.py",
+    "research/vigilode_v03/N01/run_focused_validation.py"
+  ],
+  "control_plane_delta": "Separate frozen planning contracts from live execution overlay; validator accepts and checks actual node progress.",
+  "focused_runtime": {
+    "status": "PASS",
+    "tests_passed": 7,
+    "tests_failed": 0,
+    "inputs_unchanged": true,
+    "started_at_utc": "2026-11-30T06:57:30.035889+00:00",
+    "finished_at_utc": "2026-11-30T06:57:33.136231+00:00",
+    "record": "RUNTIME_VALIDATION.json"
+  },
+  "historical_qualification": {
+    "status": "REUSED_WITH_ORIGINAL_SCOPE",
+    "evidence": "../../../docs/ssot/vigilode-v0.3-frg-20261130/evidence/BASELINE_AUDIT.json",
+    "new_full_suite_run": false,
+    "new_performance_run": false,
+    "new_spatial_or_temporal_convergence_run": false
+  },
+  "preserved": {
+    "general_production": "HOLD",
+    "original_G0": "NOT_REQUALIFIED",
+    "spatial": [
+      {
+        "id": "C1",
+        "minimum_adjacent_order": 1.7849483342823311,
+        "threshold": 1.9,
+        "status": "FAIL_PRESERVED"
+      },
+      {
+        "id": "C2",
+        "minimum_adjacent_order": 1.489466984922203,
+        "threshold": 1.9,
+        "status": "FAIL_PRESERVED"
+      },
+      {
+        "id": "C7",
+        "minimum_adjacent_order": 1.3328077123911466,
+        "threshold": 1.9,
+        "status": "FAIL_PRESERVED"
+      }
+    ],
+    "g0_targets_unchanged": true,
+    "release_tag_and_asset_mutations": false
+  },
+  "remaining_validation": [
+    "Actual repository structural validation",
+    "Remote publication/readback and completion-state promotion"
+  ]
+}

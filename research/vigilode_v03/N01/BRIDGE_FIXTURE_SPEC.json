@@ -1,0 +1,223 @@
+{
+  "node": "V03-N01",
+  "status": "specified_for_parent_execution",
+  "base_commit": "6e4d94d1d5d004fb4707bcf715997e7305cf3a3b",
+  "fixture_limit": 8,
+  "assertion_tested": "Representation, readout, residual-normalization and target-defect identities for the finite specified fixtures, with exact arithmetic or declared f64 comparison semantics.",
+  "nonclaims": [
+    "No universal convergence or performance conclusion",
+    "No current raw-U support for general mass matrices",
+    "No complete callback/adaptive trace equivalence",
+    "No f64 enclosure from approximate equality"
+  ],
+  "synthetic_tableau": {
+    "gamma": "1/2",
+    "A": [
+      [
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "2/3",
+        "0",
+        "0"
+      ],
+      [
+        "1/4",
+        "3/4",
+        "0"
+      ]
+    ],
+    "C": [
+      [
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "1/3",
+        "0",
+        "0"
+      ],
+      [
+        "-1/4",
+        "2/5",
+        "0"
+      ]
+    ],
+    "c": [
+      "0",
+      "2/3",
+      "1"
+    ],
+    "b_raw": [
+      "1/5",
+      "2/5",
+      "3/5"
+    ],
+    "H": [
+      [
+        "1/2",
+        "-1/3",
+        "1/4"
+      ],
+      [
+        "1/5",
+        "1/6",
+        "-1/7"
+      ],
+      [
+        "-1/8",
+        "1/9",
+        "1/10"
+      ]
+    ],
+    "expected_Gamma": [
+      [
+        "1/2",
+        "0",
+        "0"
+      ],
+      [
+        "1/12",
+        "1/2",
+        "0"
+      ],
+      [
+        "-11/240",
+        "1/10",
+        "1/2"
+      ]
+    ],
+    "expected_gamma_rows": [
+      "1/2",
+      "7/12",
+      "133/240"
+    ]
+  },
+  "affine_problem": {
+    "dimension": 2,
+    "M": [
+      [
+        "2",
+        "1"
+      ],
+      [
+        "0",
+        "3"
+      ]
+    ],
+    "L": [
+      [
+        "-1",
+        "2"
+      ],
+      [
+        "1",
+        "-2"
+      ]
+    ],
+    "q": [
+      "2/7",
+      "-1/5"
+    ],
+    "time_slope": [
+      "3/8",
+      "2/9"
+    ],
+    "y0": [
+      "1/3",
+      "-2/5"
+    ],
+    "t0": "1/7",
+    "h": [
+      "1/8",
+      "1/3"
+    ],
+    "rhs": "f(t,y)=Ly+q+t*time_slope",
+    "ft": "time_slope"
+  },
+  "fixtures": [
+    {
+      "id": "BR01",
+      "name": "rational_mass_affine_stage_bridge",
+      "domain": "synthetic three-stage tableau; dimension2; two listed h values",
+      "positive": "Exact independent K and raw-G U recursions obey U=Gamma*K; M and L do not commute; all three ft scalings agree.",
+      "negative": "Drop M from raw C coupling or insert h in U=Gamma*K; at least one stage/readout must differ."
+    },
+    {
+      "id": "BR02",
+      "name": "actual_tableau_readout_identity",
+      "domain": "eight-stage pinned coefficient snapshot; finite chosen stage array; h in {1/64,1/8,1/3}",
+      "positive": "Main bK*K=b_raw*U, embedded btilde*K=U_last and dense_D*K=H*U with the declared exact/tableau arithmetic semantics.",
+      "negative": "Extra h in any state readout and treating btilde as a full embedded weight are detected; avoid zero-output accidental agreement."
+    },
+    {
+      "id": "BR03",
+      "name": "actual_native_affine_characterization",
+      "domain": "same nonautonomous affine identity-mass problem; fixed single accepted attempt in native sequential and native raw-U paths",
+      "positive": "Actual endpoint, embedded quantity if accessible, and interior dense samples agree within declared summed-term/state-scale f64 criteria.",
+      "negative": "No claim of identical callback trace or bits; capture any native initial-step/control mismatch instead of comparing different attempts."
+    },
+    {
+      "id": "BR04",
+      "name": "inexact_stage_residual_normalizations",
+      "domain": "BR01 with nonzero rational perturbation of all three candidate stages",
+      "positive": "At the same candidate U=Gamma*K, rK=h*rU_G=rU_D/gamma with preceding candidate stages used in each RHS.",
+      "negative": "Using h*gamma for the raw-G bridge, using h for the raw-D bridge, or flipping only one sign must fail."
+    },
+    {
+      "id": "BR05",
+      "name": "mass_state_equation_connection",
+      "domain": "M=diag(2,3), L=[[-1,1],[0,-2]],z=1/4,P=[1,1],Ueq=[2,1],Mbar=5,Lbar=-3; values in derivation section6",
+      "positive": "Computed connection difference=-16/105 and physical readout difference=1/105.",
+      "negative": "Replacing only Ueq*rho by P*rho gives a wrong addition4/115; consistently redefining all ports with another map is a different identity, not a counterexample."
+    },
+    {
+      "id": "BR06",
+      "name": "projected_sign_and_off_image",
+      "domain": "W=diag(2,3),Q=e1,b=(2,3),x=Q*z,z in {0,1}",
+      "positive": "Projected LHS-RHS pi=2z-2 equals negative projected physical residual; full residual=(2-2z,3).",
+      "negative": "At z=1 pi=0 but full residual nonzero, so projected convergence cannot certify full residual."
+    },
+    {
+      "id": "BR07",
+      "name": "target_used_defect_decomposition",
+      "domain": "synthetic tableau with fixed nonzero candidate stages and rational nonzero deltaM,deltaL,deltaf,deltaft",
+      "positive": "r_target-r_used=h*deltaf-deltaM*K_i+h*deltaL*sum_{j<=i}Gamma_ij*K_j+h^2*d_i*deltaft componentwise.",
+      "negative": "Omitting each nonzero defect term separately is detected; time/state/tableau changes require additional ports."
+    },
+    {
+      "id": "BR08",
+      "name": "dense_value_and_physical_derivative",
+      "domain": "same transformed stage array; theta in {0,1/3,1/2,1}; actual endpoint interval Delta",
+      "positive": "Raw-H and K-D representations yield the same quartic state curve and physical derivative divided once by Delta; endpoints reproduce y0,y1.",
+      "negative": "Extra h in state polynomial or absent inverse Delta in physical derivative is detected; f64 normalized theta must use the actual represented interval."
+    }
+  ],
+  "existing_reusable_characterization": {
+    "source": "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs",
+    "test": "stage_rows_match_sequential_stages",
+    "scope": "Robertson one-step raw U versus Gamma K and dense samples with documented sum-of-terms/state-magnitude comparison",
+    "execution_this_child": "NOT_RUN"
+  },
+  "actual_normalizations": {
+    "sequential_K": "D=M-h*gamma*L; rK=RHS-D*K",
+    "dense_banded_client_raw_U": "G=I/(h*gamma)-L; rK=h*rU_G under the bridge",
+    "matrix_free_raw_U": "D=I-h*gamma*L; rK=rU_D/gamma under the bridge",
+    "projected_root": "LHS-RHS; normalization and lift/projection must be bound before physical residual transport"
+  },
+  "child_spot_checks": {
+    "status": "PASS",
+    "python": "3.12.14",
+    "sympy": "1.14.0",
+    "exit_code": 0,
+    "scope": "Only expected synthetic Gamma/row sums and listed V5 connection/readout/wrong-map fractions; not all8 families",
+    "results": {
+      "connection": "-16/105",
+      "readout": "1/105",
+      "inconsistent_map_error": "4/115"
+    }
+  }
+}

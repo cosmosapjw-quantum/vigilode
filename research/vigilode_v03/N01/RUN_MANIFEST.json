@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0.0",
+  "node": "V03-N01",
+  "recorded_at_utc": "2026-11-30T07:10:57.170672+00:00",
+  "base_commit": "6e4d94d1d5d004fb4707bcf715997e7305cf3a3b",
+  "base_tree": "3cec59e09a8364fc4eb23569c3b3e103bab66202",
+  "canonical_branch": "research/v0.3-frg-plan-20261130",
+  "contract_sha256": "cadd4580630ba12de3f6a7497a8813fe20520a29cbcd4ab2aa58ef3d87ba0941",
+  "production_runtime_sources_changed": false,
+  "new_scientific_capabilities_enabled": false,
+  "exact_execution": {
+    "command": "python n01_payload/research/vigilode_v03/N01/exact_bridge_checks.py --snapshot n01_work/source/fixtures/rodas5p_coefficients_snapshot.json --output n01_payload/research/vigilode_v03/N01/EXACT_BRIDGE_RESULTS.json",
+    "record": "EXACT_BRIDGE_RESULTS.json",
+    "exit_code_observed": 0,
+    "assertions": 70,
+    "python": "3.12.14",
+    "sympy": "1.14.0",
+    "fixture_families_exact": [
+      "BR01",
+      "BR02",
+      "BR04",
+      "BR05",
+      "BR06",
+      "BR07",
+      "BR08"
+    ],
+    "script_sha256": "f201fb508f16561636ba8c7acf96abe03b0418d2f0086bb53a24d3374d2f730f",
+    "result_sha256": "ee563d88cf4b1a28ac7de0f8f8c84837bf653d7d33cf2a9fe9092c08f52bee62",
+    "execution_location": "local workspace with bound remote coefficient snapshot; native Rust separately executed on canonical worktree",
+    "reproduce_command": "python research/vigilode_v03/N01/exact_bridge_checks.py --snapshot fixtures/rodas5p_coefficients_snapshot.json --output research/vigilode_v03/N01/EXACT_BRIDGE_RESULTS.json"
+  },
+  "native_execution": {
+    "record": "RUNTIME_VALIDATION.json",
+    "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+    "cargo": "cargo 1.94.1 (29ea6fb6a 2026-03-24)",
+    "finished_at_utc": "2026-11-30T06:57:33.136231+00:00",
+    "commands": 5,
+    "test_functions_passed": 7,
+    "test_functions_failed": 0,
+    "inputs_unchanged": true,
+    "first_compile_failure": "evidence/attempt01_compile/RUNTIME_VALIDATION.json",
+    "repair": "Test closures use actual in-place callback API; no tolerance or scientific acceptance criterion changed."
+  },
+  "independent_review": {
+    "R6": "R6_REVIEW.md",
+    "C9": "C9_REVIEW.md",
+    "status": "COMPLETE_NO_BLOCKERS",
+    "closed_findings": [
+      "R6-REF-01 relative callback paths",
+      "C9-F01 record-relative parent depth",
+      "C9-F02 Jacobian-matvec counter name"
+    ]
+  },
+  "new_files": [
+    "crates/vigilode/tests/frg_representation_bridge.rs",
+    "research/vigilode_v03/N01/"
+  ],
+  "routing_changes": [
+    "SSOT.json",
+    "SSOT.md",
+    "README.md",
+    "docs/ssot/vigilode-v0.3-frg-20261130/README.md",
+    "tools/validate_vigilode_v03_plan.py",
+    "docs/ssot/vigilode-v0.3-frg-20261130/PLAN_MANIFEST.json"
+  ],
+  "finite_scope": {
+    "representation_families": 8,
+    "callback_failure_modes": 6,
+    "runtime_sources": 28,
+    "repaired_source_cap": 30,
+    "fresh_full_regression_suites": 0,
+    "benchmarks": 0,
+    "new_convergence_ladders": 0,
+    "independent_review_passes": "One fresh-context review split between R6 and C9; no recursive review."
+  },
+  "ci_awareness": {
+    "observed_workflow_files": 31,
+    "branch_push_trigger_matches": 0,
+    "observation": "Read actual workflow on.push branch filters on the remote worktree using YAML BaseLoader. No manual workflow dispatch requested. Remote runs checked after publication.",
+    "ci_pass_claimed": false
+  },
+  "publication": {
+    "status": "pending",
+    "authorized_target": "Existing canonical research branch and N01 records/SSOT pointer only",
+    "record": "PUBLICATION_RECEIPT.json",
+    "merge_or_release_requested_in_this_node": false
+  },
+  "next_upcoming_task": "Actual repository structural validation; node payload commit/push/readback; C10 receipt and execution overlay promotion."
+}

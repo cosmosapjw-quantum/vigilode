@@ -1,0 +1,1084 @@
+{
+  "node": "V03-N01",
+  "status": "source_inspected_and_identity_verified",
+  "commits": {
+    "theory": "933922495045796c99c530b0f1f1efd8fec83ed0",
+    "rc2": "efcad405a62f8cdd6b4ca8afb84e2f3ea296cf76",
+    "current_execution_base": "6e4d94d1d5d004fb4707bcf715997e7305cf3a3b"
+  },
+  "current_base_tree": "3cec59e09a8364fc4eb23569c3b3e103bab66202",
+  "source_inventory_items": 37,
+  "runtime_source_files": 28,
+  "core13_same_bytes": 13,
+  "relations": {
+    "same_bytes": 17,
+    "source_unavailable": 5,
+    "changed": 12,
+    "not_retrieved_for_this_additional_path": 3
+  },
+  "semantic_identity_rule": "Byte identity admits reuse of file-bound evidence only. It does not establish equivalence of the whole facade, callback trace, controller or work accounting.",
+  "source_envelope_repair": {
+    "initial_max": 20,
+    "initial_used": 19,
+    "direct_callees_added": 9,
+    "repaired_max": 30,
+    "actual_runtime_files": 28,
+    "reason": "Eight observed facade/raw-U/dense/problem callees plus facade switching.rs are needed to close the actual integration chain; N01 resource contract permits same-node input repair."
+  },
+  "actual_call_chains": [
+    {
+      "chain": [
+        "release_endpoint.rs:ReleaseEndpoint::solve",
+        "solve.rs:Rodas5p/facade routing",
+        "rodas5p_fast.rs / rodas5p_fast_dense.rs / rodas5p_matrix_free_fast.rs / sequential.rs"
+      ],
+      "obligation": "Route permission, mass support, native stage normalization and partial result are route-specific.",
+      "evidence": [
+        "REPRESENTATION_BRIDGE.md",
+        "CALLBACK_MAPPING.md"
+      ]
+    },
+    {
+      "chain": [
+        "problem.rs:public callback builder",
+        "fd.rs:guard callbacks",
+        "rodas5p-integrators/src/problem.rs:native evaluators",
+        "solution.rs:public Stats"
+      ],
+      "obligation": "Native attempt counts, actual user entry, callback error aggregation and private guard costs are distinct.",
+      "evidence": [
+        "CALLBACK_WORK_CONTRACT.json",
+        "CALLBACK_ACCOUNTING_RESULTS.json"
+      ]
+    },
+    {
+      "chain": [
+        "vigilode/src/switching.rs:probe/replay",
+        "native route receipts",
+        "SwitchingStats"
+      ],
+      "obligation": "Discarded-probe work, disposition order, prescreen work and accounting_complete=false survive aggregation.",
+      "evidence": [
+        "CALLBACK_MAPPING.md"
+      ]
+    },
+    {
+      "chain": [
+        "vigilode-coupled/src/residual_first.rs:projected root",
+        "FRG full-space target residual consumer (proposed)"
+      ],
+      "obligation": "Negate projected LHS-RHS; retain lift/off-image defect and normalization. Proposed adapter is not implemented.",
+      "evidence": [
+        "TARGET_DEFECT_MAP.md",
+        "BRIDGE_COUNTEREXAMPLES.json"
+      ]
+    }
+  ],
+  "reused_baseline": {
+    "audit": "../../../docs/ssot/vigilode-v0.3-frg-20261130/evidence/BASELINE_AUDIT.json",
+    "release": "v0.2.0-scoped-rc2",
+    "offline_sha256": "402734a46f4a323ac5e1d9a66f3321bd54e20319e52127f4f9cafa4a796ea751",
+    "attachment_sha256": "83dc2eb0062317e2e2b298c3c794da53007c4698e3bca65b8ef35cecada4e54e",
+    "attachment_exact_assertions": 167,
+    "attachment_reexecution_this_node": false,
+    "interpretation": "Inherited recorded evidence; fresh N01 checks are separately recorded."
+  },
+  "files": [
+    {
+      "path": "crates/rodas5p-core/src/residual_gain.rs",
+      "bytes": 69757,
+      "sha256": "1b4174e868126df1500bf637b368fe80e76bed93fe1f6d9749d6d371827538b7",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "437762568130f7f15b31845296e82408d7bfe076",
+          "sha256": "1b4174e868126df1500bf637b368fe80e76bed93fe1f6d9749d6d371827538b7"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "437762568130f7f15b31845296e82408d7bfe076",
+          "sha256": "1b4174e868126df1500bf637b368fe80e76bed93fe1f6d9749d6d371827538b7"
+        },
+        "current": {
+          "exists": true,
+          "blob": "437762568130f7f15b31845296e82408d7bfe076",
+          "sha256": "1b4174e868126df1500bf637b368fe80e76bed93fe1f6d9749d6d371827538b7"
+        }
+      },
+      "identity_evidence": "SOURCE_SNAPSHOT.json",
+      "core13_reuse": true,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "same_bytes"
+    },
+    {
+      "path": "crates/rodas5p-core/src/norms.rs",
+      "bytes": 6023,
+      "sha256": "d9855786d8ab94e1def28e3525fa40e5a44914a3ecf5f1d318e41421f8cfd604",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "1e8b3c844d7ccbc7bbde221fa7379ee1d79a4aa5",
+          "sha256": "d9855786d8ab94e1def28e3525fa40e5a44914a3ecf5f1d318e41421f8cfd604"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "1e8b3c844d7ccbc7bbde221fa7379ee1d79a4aa5",
+          "sha256": "d9855786d8ab94e1def28e3525fa40e5a44914a3ecf5f1d318e41421f8cfd604"
+        },
+        "current": {
+          "exists": true,
+          "blob": "1e8b3c844d7ccbc7bbde221fa7379ee1d79a4aa5",
+          "sha256": "d9855786d8ab94e1def28e3525fa40e5a44914a3ecf5f1d318e41421f8cfd604"
+        }
+      },
+      "identity_evidence": "SOURCE_SNAPSHOT.json",
+      "core13_reuse": true,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "same_bytes"
+    },
+    {
+      "path": "crates/rodas5p-core/src/invariant_module.rs",
+      "bytes": 15542,
+      "sha256": "c1f493466bfb10ee17be2134110de5fad68b438f09acd58160c562ba7bc8faa0",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "a6ee97ce01b5ceac06d8dc79c3b9be5fadafd589",
+          "sha256": "c1f493466bfb10ee17be2134110de5fad68b438f09acd58160c562ba7bc8faa0"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "a6ee97ce01b5ceac06d8dc79c3b9be5fadafd589",
+          "sha256": "c1f493466bfb10ee17be2134110de5fad68b438f09acd58160c562ba7bc8faa0"
+        },
+        "current": {
+          "exists": true,
+          "blob": "a6ee97ce01b5ceac06d8dc79c3b9be5fadafd589",
+          "sha256": "c1f493466bfb10ee17be2134110de5fad68b438f09acd58160c562ba7bc8faa0"
+        }
+      },
+      "identity_evidence": "SOURCE_SNAPSHOT.json",
+      "core13_reuse": true,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "same_bytes"
+    },
+    {
+      "path": "crates/rodas5p-core/src/nonnormal_observers.rs",
+      "bytes": 50063,
+      "sha256": "a136230d9ed1c780aed119480e16146600094dc4ff7ce00b07c4e3574b10cca2",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "b513ef3b5bb9ce5310286379feea43af26b82fdd",
+          "sha256": "a136230d9ed1c780aed119480e16146600094dc4ff7ce00b07c4e3574b10cca2"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "b513ef3b5bb9ce5310286379feea43af26b82fdd",
+          "sha256": "a136230d9ed1c780aed119480e16146600094dc4ff7ce00b07c4e3574b10cca2"
+        },
+        "current": {
+          "exists": true,
+          "blob": "b513ef3b5bb9ce5310286379feea43af26b82fdd",
+          "sha256": "a136230d9ed1c780aed119480e16146600094dc4ff7ce00b07c4e3574b10cca2"
+        }
+      },
+      "identity_evidence": "SOURCE_SNAPSHOT.json",
+      "core13_reuse": true,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "same_bytes"
+    },
+    {
+      "path": "crates/rodas5p-core/src/laguerre_adjoint.rs",
+      "bytes": 16836,
+      "sha256": "8e69efe8e96829e8963bf68ec98c76e3a87b4a24e55496e83a73d323fbd89f5b",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "f534cdf1e2c7d60f0d2c59d575fa29e97d3067fa",
+          "sha256": "8e69efe8e96829e8963bf68ec98c76e3a87b4a24e55496e83a73d323fbd89f5b"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "f534cdf1e2c7d60f0d2c59d575fa29e97d3067fa",
+          "sha256": "8e69efe8e96829e8963bf68ec98c76e3a87b4a24e55496e83a73d323fbd89f5b"
+        },
+        "current": {
+          "exists": true,
+          "blob": "f534cdf1e2c7d60f0d2c59d575fa29e97d3067fa",
+          "sha256": "8e69efe8e96829e8963bf68ec98c76e3a87b4a24e55496e83a73d323fbd89f5b"
+        }
+      },
+      "identity_evidence": "SOURCE_SNAPSHOT.json",
+      "core13_reuse": true,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "same_bytes"
+    },
+    {
+      "path": "crates/rodas5p-core/src/transform_bound.rs",
+      "bytes": 20060,
+      "sha256": "27704c516c9fc6c8c9d43be4a43652307f8a29123fe47d03ad971253c4064b99",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "351f60bb58a99f9ddaa52d024c7a7281505febf6",
+          "sha256": "27704c516c9fc6c8c9d43be4a43652307f8a29123fe47d03ad971253c4064b99"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "351f60bb58a99f9ddaa52d024c7a7281505febf6",
+          "sha256": "27704c516c9fc6c8c9d43be4a43652307f8a29123fe47d03ad971253c4064b99"
+        },
+        "current": {
+          "exists": true,
+          "blob": "351f60bb58a99f9ddaa52d024c7a7281505febf6",
+          "sha256": "27704c516c9fc6c8c9d43be4a43652307f8a29123fe47d03ad971253c4064b99"
+        }
+      },
+      "identity_evidence": "SOURCE_SNAPSHOT.json",
+      "core13_reuse": true,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "same_bytes"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/integrate.rs",
+      "bytes": 43091,
+      "sha256": "8016764fa7e0f8c4dd8322b07ab49bb6dba5dc4f9f632a2d99ac6a09fd328253",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "02282136fb16376406a92de360596a36a965d6ce",
+          "sha256": "8016764fa7e0f8c4dd8322b07ab49bb6dba5dc4f9f632a2d99ac6a09fd328253"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "02282136fb16376406a92de360596a36a965d6ce",
+          "sha256": "8016764fa7e0f8c4dd8322b07ab49bb6dba5dc4f9f632a2d99ac6a09fd328253"
+        },
+        "current": {
+          "exists": true,
+          "blob": "02282136fb16376406a92de360596a36a965d6ce",
+          "sha256": "8016764fa7e0f8c4dd8322b07ab49bb6dba5dc4f9f632a2d99ac6a09fd328253"
+        }
+      },
+      "identity_evidence": "SOURCE_SNAPSHOT.json",
+      "core13_reuse": true,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "same_bytes"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/sequential.rs",
+      "bytes": 41716,
+      "sha256": "98044965711c2e09e9a6d6b80f09372e48e6a8439f88aa40a52bff2c2100a5e9",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "1e5e94d7b02e6846bc425036981cb2169a7c0efb",
+          "sha256": "98044965711c2e09e9a6d6b80f09372e48e6a8439f88aa40a52bff2c2100a5e9"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "1e5e94d7b02e6846bc425036981cb2169a7c0efb",
+          "sha256": "98044965711c2e09e9a6d6b80f09372e48e6a8439f88aa40a52bff2c2100a5e9"
+        },
+        "current": {
+          "exists": true,
+          "blob": "1e5e94d7b02e6846bc425036981cb2169a7c0efb",
+          "sha256": "98044965711c2e09e9a6d6b80f09372e48e6a8439f88aa40a52bff2c2100a5e9"
+        }
+      },
+      "identity_evidence": "SOURCE_SNAPSHOT.json",
+      "core13_reuse": true,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "same_bytes"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/adaptive.rs",
+      "bytes": 53002,
+      "sha256": "ce14696acdc134a45a250b5e4c83806c20914502e71940d044513f4a430eb9e4",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "f94721da75de6cf6d2bae9171cb33a9f4328077d",
+          "sha256": "ce14696acdc134a45a250b5e4c83806c20914502e71940d044513f4a430eb9e4"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "f94721da75de6cf6d2bae9171cb33a9f4328077d",
+          "sha256": "ce14696acdc134a45a250b5e4c83806c20914502e71940d044513f4a430eb9e4"
+        },
+        "current": {
+          "exists": true,
+          "blob": "f94721da75de6cf6d2bae9171cb33a9f4328077d",
+          "sha256": "ce14696acdc134a45a250b5e4c83806c20914502e71940d044513f4a430eb9e4"
+        }
+      },
+      "identity_evidence": "SOURCE_SNAPSHOT.json",
+      "core13_reuse": true,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "same_bytes"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/g4_s5b0_inner_tolerance.rs",
+      "bytes": 11268,
+      "sha256": "cc9eaf7b2e45f8349117c626c297b677086c21420266536095a2e8e948d3f82d",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "297905e37d425a26d40a479cfeae6514df717a92",
+          "sha256": "cc9eaf7b2e45f8349117c626c297b677086c21420266536095a2e8e948d3f82d"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "297905e37d425a26d40a479cfeae6514df717a92",
+          "sha256": "cc9eaf7b2e45f8349117c626c297b677086c21420266536095a2e8e948d3f82d"
+        },
+        "current": {
+          "exists": true,
+          "blob": "297905e37d425a26d40a479cfeae6514df717a92",
+          "sha256": "cc9eaf7b2e45f8349117c626c297b677086c21420266536095a2e8e948d3f82d"
+        }
+      },
+      "identity_evidence": "SOURCE_SNAPSHOT.json",
+      "core13_reuse": true,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "same_bytes"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/polynomial_resolvent.rs",
+      "bytes": 36950,
+      "sha256": "a6155b4bddd83ab9cd9a225891528d6bcb8831e7585d672e02e9691da8f3c444",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "b711a7f0a74c406e01b45930877dc9e98e3db52a",
+          "sha256": "a6155b4bddd83ab9cd9a225891528d6bcb8831e7585d672e02e9691da8f3c444"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "b711a7f0a74c406e01b45930877dc9e98e3db52a",
+          "sha256": "a6155b4bddd83ab9cd9a225891528d6bcb8831e7585d672e02e9691da8f3c444"
+        },
+        "current": {
+          "exists": true,
+          "blob": "b711a7f0a74c406e01b45930877dc9e98e3db52a",
+          "sha256": "a6155b4bddd83ab9cd9a225891528d6bcb8831e7585d672e02e9691da8f3c444"
+        }
+      },
+      "identity_evidence": "SOURCE_SNAPSHOT.json",
+      "core13_reuse": true,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "same_bytes"
+    },
+    {
+      "path": "crates/vigilode-coupled/src/residual_first.rs",
+      "bytes": 7327,
+      "sha256": "cb6012a98bbb5d98cb89bf9707e843d03e61216dad9d923c15a82e6dc7cf3c81",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "95818cdc77b9baff8f301eb7f251c1a2149c52cb",
+          "sha256": "cb6012a98bbb5d98cb89bf9707e843d03e61216dad9d923c15a82e6dc7cf3c81"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "95818cdc77b9baff8f301eb7f251c1a2149c52cb",
+          "sha256": "cb6012a98bbb5d98cb89bf9707e843d03e61216dad9d923c15a82e6dc7cf3c81"
+        },
+        "current": {
+          "exists": true,
+          "blob": "95818cdc77b9baff8f301eb7f251c1a2149c52cb",
+          "sha256": "cb6012a98bbb5d98cb89bf9707e843d03e61216dad9d923c15a82e6dc7cf3c81"
+        }
+      },
+      "identity_evidence": "SOURCE_SNAPSHOT.json",
+      "core13_reuse": true,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "same_bytes"
+    },
+    {
+      "path": "crates/vigilode-coupled/src/switching.rs",
+      "bytes": 52728,
+      "sha256": "195355a811654e7690bcb0cbcaad849902cb31c8ebe1bd9b7ff5d5bda9401a69",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "5215a4fbbb52ed88e23e0346789430ed0a0d665b",
+          "sha256": "195355a811654e7690bcb0cbcaad849902cb31c8ebe1bd9b7ff5d5bda9401a69"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "5215a4fbbb52ed88e23e0346789430ed0a0d665b",
+          "sha256": "195355a811654e7690bcb0cbcaad849902cb31c8ebe1bd9b7ff5d5bda9401a69"
+        },
+        "current": {
+          "exists": true,
+          "blob": "5215a4fbbb52ed88e23e0346789430ed0a0d665b",
+          "sha256": "195355a811654e7690bcb0cbcaad849902cb31c8ebe1bd9b7ff5d5bda9401a69"
+        }
+      },
+      "identity_evidence": "SOURCE_SNAPSHOT.json",
+      "core13_reuse": true,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "same_bytes"
+    },
+    {
+      "path": "crates/vigilode/src/release_endpoint.rs",
+      "bytes": 8860,
+      "sha256": "a4b2018988267dd0c49a1d192e4e76f77fadfcbc0662ed7cece80f92d5cc9677",
+      "revisions": {
+        "theory": {
+          "exists": false,
+          "blob": null,
+          "sha256": null
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "38dc9b504d86de0e494744f6b97ce2db00ecd84d",
+          "sha256": "a4b2018988267dd0c49a1d192e4e76f77fadfcbc0662ed7cece80f92d5cc9677"
+        },
+        "current": {
+          "exists": true,
+          "blob": "38dc9b504d86de0e494744f6b97ce2db00ecd84d",
+          "sha256": "a4b2018988267dd0c49a1d192e4e76f77fadfcbc0662ed7cece80f92d5cc9677"
+        }
+      },
+      "identity_evidence": "SOURCE_SNAPSHOT.json",
+      "core13_reuse": false,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "source_unavailable"
+    },
+    {
+      "path": "crates/vigilode/src/release_mol.rs",
+      "bytes": 9689,
+      "sha256": "f1524996c8ce994c3bea549026db33c1a062162ff1dc399528b2a57e925babb7",
+      "revisions": {
+        "theory": {
+          "exists": false,
+          "blob": null,
+          "sha256": null
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "1d44cf33222b38e5a50c4185f396b148fe2e62ad",
+          "sha256": "f1524996c8ce994c3bea549026db33c1a062162ff1dc399528b2a57e925babb7"
+        },
+        "current": {
+          "exists": true,
+          "blob": "1d44cf33222b38e5a50c4185f396b148fe2e62ad",
+          "sha256": "f1524996c8ce994c3bea549026db33c1a062162ff1dc399528b2a57e925babb7"
+        }
+      },
+      "identity_evidence": "SOURCE_SNAPSHOT.json",
+      "core13_reuse": false,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "source_unavailable"
+    },
+    {
+      "path": "crates/vigilode/src/lib.rs",
+      "bytes": 13595,
+      "sha256": "0fee65def967b6b12038cc8df302c5b9a4d96eb93f1ca37665b7eb78b60c8989",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "355258e433d654b956280804bd255af11981198f",
+          "sha256": "9f43cd750d2643a9e5e4e09550f779bb923db69561ee85b4d02955272a43fa51"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "ce164000f018110f815c0cc09b8a474be930a657",
+          "sha256": "0fee65def967b6b12038cc8df302c5b9a4d96eb93f1ca37665b7eb78b60c8989"
+        },
+        "current": {
+          "exists": true,
+          "blob": "ce164000f018110f815c0cc09b8a474be930a657",
+          "sha256": "0fee65def967b6b12038cc8df302c5b9a4d96eb93f1ca37665b7eb78b60c8989"
+        }
+      },
+      "identity_evidence": "SOURCE_SNAPSHOT.json",
+      "core13_reuse": false,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "changed"
+    },
+    {
+      "path": "crates/vigilode/src/options.rs",
+      "bytes": 6675,
+      "sha256": "7aaee1320ef76034191072a6e0250657c4e45619e8ee93a68947656015addf0a",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "7216990fa404059c2c7ee2a06a06a21a5b0d8625",
+          "sha256": "b0355bd34c7038ff18fd37e15315835b8bc6fb4b01e7e0a59308e1f779269b1e"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "8aebcfed7efe84544457ef4f659b0471401583ac",
+          "sha256": "7aaee1320ef76034191072a6e0250657c4e45619e8ee93a68947656015addf0a"
+        },
+        "current": {
+          "exists": true,
+          "blob": "8aebcfed7efe84544457ef4f659b0471401583ac",
+          "sha256": "7aaee1320ef76034191072a6e0250657c4e45619e8ee93a68947656015addf0a"
+        }
+      },
+      "identity_evidence": "SOURCE_SNAPSHOT.json",
+      "core13_reuse": false,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "changed"
+    },
+    {
+      "path": "crates/vigilode/src/problem.rs",
+      "bytes": 14838,
+      "sha256": "fb84a0d4066aa75dbe317412d727506e681ca1f44040aa8c2be6aaf579ac15d4",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "44407fa2d36e3a143ed8bb3d75db2bfe96be147a",
+          "sha256": "2db8bc85361db9188b739d132a3d9863bf70ad82d4bfbb0cd3b81b4a99c6cff9"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "14b78383882a0ced3d7712c3e5fb5b62759d4ea8",
+          "sha256": "fb84a0d4066aa75dbe317412d727506e681ca1f44040aa8c2be6aaf579ac15d4"
+        },
+        "current": {
+          "exists": true,
+          "blob": "14b78383882a0ced3d7712c3e5fb5b62759d4ea8",
+          "sha256": "fb84a0d4066aa75dbe317412d727506e681ca1f44040aa8c2be6aaf579ac15d4"
+        }
+      },
+      "identity_evidence": "SOURCE_SNAPSHOT.json",
+      "core13_reuse": false,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "changed"
+    },
+    {
+      "path": "crates/rodas5p-core/src/coefficients.rs",
+      "bytes": 9134,
+      "sha256": "fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "c309a3b9d902f8a3865fbedaaf7fad45e5448ea5",
+          "sha256": "fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "c309a3b9d902f8a3865fbedaaf7fad45e5448ea5",
+          "sha256": "fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73"
+        },
+        "current": {
+          "exists": true,
+          "blob": "c309a3b9d902f8a3865fbedaaf7fad45e5448ea5",
+          "sha256": "fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73"
+        }
+      },
+      "identity_evidence": "SOURCE_SNAPSHOT.json",
+      "core13_reuse": false,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "same_bytes"
+    },
+    {
+      "path": "crates/vigilode/src/solve.rs",
+      "bytes": 78985,
+      "sha256": "00e559ad0d0c624d4b3d0ae8e76d0efec5700e3c00d51c5bcb3bb0bfa9bfc207",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "e95dc1c523ad824f921369ba004afc5d75ab8ee8",
+          "sha256": "f736566632dfbed4b0f5e7a8d9d160b8dea704db07d91dcd2d0349db1eaffa5e"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "73c93e7518b9f1ed27be93acbb7930a929b57f26",
+          "sha256": "00e559ad0d0c624d4b3d0ae8e76d0efec5700e3c00d51c5bcb3bb0bfa9bfc207"
+        },
+        "current": {
+          "exists": true,
+          "blob": "73c93e7518b9f1ed27be93acbb7930a929b57f26",
+          "sha256": "00e559ad0d0c624d4b3d0ae8e76d0efec5700e3c00d51c5bcb3bb0bfa9bfc207"
+        }
+      },
+      "identity_evidence": "SOURCE_CLOSURE.json",
+      "core13_reuse": false,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "changed"
+    },
+    {
+      "path": "crates/vigilode/src/solution.rs",
+      "bytes": 35545,
+      "sha256": "ae6d7d49209379db516a02131602dcbc1b6ec8e2eb2c8326edf850c2c47d99f8",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "bcfd39dab5e9b4674966152a5f23a61e28530844",
+          "sha256": "d8fa06e237af93b741f9610b9bb705646aa027219a0057494828b01de6172a23"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "917f578b6cdbaeb9ea52aeb7e42e846f29438d2e",
+          "sha256": "ae6d7d49209379db516a02131602dcbc1b6ec8e2eb2c8326edf850c2c47d99f8"
+        },
+        "current": {
+          "exists": true,
+          "blob": "917f578b6cdbaeb9ea52aeb7e42e846f29438d2e",
+          "sha256": "ae6d7d49209379db516a02131602dcbc1b6ec8e2eb2c8326edf850c2c47d99f8"
+        }
+      },
+      "identity_evidence": "SOURCE_CLOSURE.json",
+      "core13_reuse": false,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "changed"
+    },
+    {
+      "path": "crates/vigilode/src/fd.rs",
+      "bytes": 38010,
+      "sha256": "49c4e1b5cc2e45727945f8c05474206ec86a004332d0f3721fcff073eda1fbb6",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "1b35d49d3320be68df17904786965fd1b6c0e6a1",
+          "sha256": "ca78856da95a5ad10a27c432f527119ade89f46ee7f5668089a8c82f43c1bfab"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "1ea6372478a7a7ea8df88bbc2b98979d32249dad",
+          "sha256": "49c4e1b5cc2e45727945f8c05474206ec86a004332d0f3721fcff073eda1fbb6"
+        },
+        "current": {
+          "exists": true,
+          "blob": "1ea6372478a7a7ea8df88bbc2b98979d32249dad",
+          "sha256": "49c4e1b5cc2e45727945f8c05474206ec86a004332d0f3721fcff073eda1fbb6"
+        }
+      },
+      "identity_evidence": "SOURCE_CLOSURE.json",
+      "core13_reuse": false,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "changed"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/rodas5p_fast.rs",
+      "bytes": 137922,
+      "sha256": "d71178d3e8dccdcc66bfe5015f095d1e705531bccb8cb2566989a946abef80f4",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "785d29e83817a53f65e5a8d3237a98760f6817e3",
+          "sha256": "e45d90951b55fc83e33d8764b10e787d39ddf069b7d8e5b308b7301e78b0860a"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "8f62e3555339dbb18360ea5e437f8f04d03e65ca",
+          "sha256": "d71178d3e8dccdcc66bfe5015f095d1e705531bccb8cb2566989a946abef80f4"
+        },
+        "current": {
+          "exists": true,
+          "blob": "8f62e3555339dbb18360ea5e437f8f04d03e65ca",
+          "sha256": "d71178d3e8dccdcc66bfe5015f095d1e705531bccb8cb2566989a946abef80f4"
+        }
+      },
+      "identity_evidence": "SOURCE_CLOSURE.json",
+      "core13_reuse": false,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "changed"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+      "bytes": 166912,
+      "sha256": "c764ee6fc730fdfaa9ebe544b532fb26f215f1c661e0647635e457af456a3a25",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "a3896e3a751cf921f83ac1e5f5e6a20bb64f7676",
+          "sha256": "a6d138f0da89b4506e2d7bae28621c241c5c0653c3020aad6f2a125d5e891139"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "dd33ad7f6132c02b9f2864930a16d0b7ea1bbb3e",
+          "sha256": "c764ee6fc730fdfaa9ebe544b532fb26f215f1c661e0647635e457af456a3a25"
+        },
+        "current": {
+          "exists": true,
+          "blob": "dd33ad7f6132c02b9f2864930a16d0b7ea1bbb3e",
+          "sha256": "c764ee6fc730fdfaa9ebe544b532fb26f215f1c661e0647635e457af456a3a25"
+        }
+      },
+      "identity_evidence": "SOURCE_CLOSURE.json",
+      "core13_reuse": false,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "changed"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs",
+      "bytes": 50931,
+      "sha256": "8f1ae5099b77bd45e9f0db50028752102751827e46c050ecf8383a503453593a",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "34a5c7d847151d82767c2ca92194b8f583503984",
+          "sha256": "d08d7b7022178e26d7cd505d014e7ea7c31ce1c82d57aba75b7eb704473df557"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "9d561f736791926bcef5b70ef95c71b07f5210af",
+          "sha256": "8f1ae5099b77bd45e9f0db50028752102751827e46c050ecf8383a503453593a"
+        },
+        "current": {
+          "exists": true,
+          "blob": "9d561f736791926bcef5b70ef95c71b07f5210af",
+          "sha256": "8f1ae5099b77bd45e9f0db50028752102751827e46c050ecf8383a503453593a"
+        }
+      },
+      "identity_evidence": "SOURCE_CLOSURE.json",
+      "core13_reuse": false,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "changed"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/dense_output_v2.rs",
+      "bytes": 137185,
+      "sha256": "db1d93b98516e5ecc2668ae7a5c1c1687b971eeccf40040f11117fefa4e5fa56",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "78f213589bfc9c51d8581665b22b2ea6d010696e",
+          "sha256": "304dc90264bc146ddda671db92c8eb5dfc5566c3deb8be8edd59533f9de85278"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "6d1e0baa92231b037b41f46bc521ee17aaa7b1cc",
+          "sha256": "db1d93b98516e5ecc2668ae7a5c1c1687b971eeccf40040f11117fefa4e5fa56"
+        },
+        "current": {
+          "exists": true,
+          "blob": "6d1e0baa92231b037b41f46bc521ee17aaa7b1cc",
+          "sha256": "db1d93b98516e5ecc2668ae7a5c1c1687b971eeccf40040f11117fefa4e5fa56"
+        }
+      },
+      "identity_evidence": "SOURCE_CLOSURE.json",
+      "core13_reuse": false,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "changed"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/problem.rs",
+      "bytes": 46330,
+      "sha256": "095b50eaf7471908bbad78f851170d304287806e1d25e6a075fb0f7597d0d660",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "eebdd1e077d5887ebc7b6b5b12b5215ef3c4e797",
+          "sha256": "095b50eaf7471908bbad78f851170d304287806e1d25e6a075fb0f7597d0d660"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "eebdd1e077d5887ebc7b6b5b12b5215ef3c4e797",
+          "sha256": "095b50eaf7471908bbad78f851170d304287806e1d25e6a075fb0f7597d0d660"
+        },
+        "current": {
+          "exists": true,
+          "blob": "eebdd1e077d5887ebc7b6b5b12b5215ef3c4e797",
+          "sha256": "095b50eaf7471908bbad78f851170d304287806e1d25e6a075fb0f7597d0d660"
+        }
+      },
+      "identity_evidence": "SOURCE_CLOSURE.json",
+      "core13_reuse": false,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "same_bytes"
+    },
+    {
+      "path": "fixtures/rodas5p_coefficients_snapshot.json",
+      "bytes": 4430,
+      "sha256": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "bc55da4d43549ffbcee3cb25e31be05658507742",
+          "sha256": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "bc55da4d43549ffbcee3cb25e31be05658507742",
+          "sha256": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6"
+        },
+        "current": {
+          "exists": true,
+          "blob": "bc55da4d43549ffbcee3cb25e31be05658507742",
+          "sha256": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6"
+        }
+      },
+      "identity_evidence": "SOURCE_CLOSURE.json",
+      "core13_reuse": false,
+      "role": "supporting_source_or_fixture",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "same_bytes"
+    },
+    {
+      "path": "crates/vigilode/Cargo.toml",
+      "bytes": 860,
+      "sha256": "7b4e3acd9c7d56a8c18d07db48a564d1615806f3bc0c3e7371cd74d4ed6199b6",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "04790f033a2d8b9ddab7dc6a6597f92708da5331",
+          "sha256": "d965c1ae6969e109a6b70d0dc79c3b551d5a28856ed22b5dba18dea913c33b67"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "0d85a0cc0098015ff4d7151369c3e47deb13d8b1",
+          "sha256": "7b4e3acd9c7d56a8c18d07db48a564d1615806f3bc0c3e7371cd74d4ed6199b6"
+        },
+        "current": {
+          "exists": true,
+          "blob": "0d85a0cc0098015ff4d7151369c3e47deb13d8b1",
+          "sha256": "7b4e3acd9c7d56a8c18d07db48a564d1615806f3bc0c3e7371cd74d4ed6199b6"
+        }
+      },
+      "identity_evidence": "SOURCE_CLOSURE.json",
+      "core13_reuse": false,
+      "role": "supporting_source_or_fixture",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "changed"
+    },
+    {
+      "path": "Cargo.toml",
+      "bytes": 1420,
+      "sha256": "bbcd32a01fd079d831a43e8cfde0fe10fd9dab5c8eb844beb0c70f64eaaca96b",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "de0d9dd6cee214bc0f9e9b510c850f3090f6a37b",
+          "sha256": "d852e8796bdc78d953889ea0d6f3b91334cf41d9509cea35436ea724150fb141"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "c1b1a442cb287e181cdb459b64500c64652a448b",
+          "sha256": "bbcd32a01fd079d831a43e8cfde0fe10fd9dab5c8eb844beb0c70f64eaaca96b"
+        },
+        "current": {
+          "exists": true,
+          "blob": "c1b1a442cb287e181cdb459b64500c64652a448b",
+          "sha256": "bbcd32a01fd079d831a43e8cfde0fe10fd9dab5c8eb844beb0c70f64eaaca96b"
+        }
+      },
+      "identity_evidence": "SOURCE_CLOSURE.json",
+      "core13_reuse": false,
+      "role": "supporting_source_or_fixture",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "changed"
+    },
+    {
+      "path": "tools/cargo-offline.sh",
+      "bytes": 2043,
+      "sha256": "a083b033189fda32cc2a18c98f326f59a9ac342024b3cbeee4701abea6c53be1",
+      "revisions": {
+        "theory": {
+          "exists": true,
+          "blob": "d5072502edee2236937e050fa42a45e9911946de",
+          "sha256": "a083b033189fda32cc2a18c98f326f59a9ac342024b3cbeee4701abea6c53be1"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "d5072502edee2236937e050fa42a45e9911946de",
+          "sha256": "a083b033189fda32cc2a18c98f326f59a9ac342024b3cbeee4701abea6c53be1"
+        },
+        "current": {
+          "exists": true,
+          "blob": "d5072502edee2236937e050fa42a45e9911946de",
+          "sha256": "a083b033189fda32cc2a18c98f326f59a9ac342024b3cbeee4701abea6c53be1"
+        }
+      },
+      "identity_evidence": "SOURCE_CLOSURE.json",
+      "core13_reuse": false,
+      "role": "supporting_source_or_fixture",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "same_bytes"
+    },
+    {
+      "path": "crates/vigilode/tests/release_endpoint_contracts.rs",
+      "bytes": 7018,
+      "sha256": "dabba3645edfda5cfb44f128840bf251d06144f7e899150298ae3efdfa9978e0",
+      "revisions": {
+        "theory": {
+          "exists": false,
+          "blob": null,
+          "sha256": null
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "c376e18078ea7addff91dff9d47e197b6ac930dd",
+          "sha256": "dabba3645edfda5cfb44f128840bf251d06144f7e899150298ae3efdfa9978e0"
+        },
+        "current": {
+          "exists": true,
+          "blob": "c376e18078ea7addff91dff9d47e197b6ac930dd",
+          "sha256": "dabba3645edfda5cfb44f128840bf251d06144f7e899150298ae3efdfa9978e0"
+        }
+      },
+      "identity_evidence": "SOURCE_CLOSURE.json",
+      "core13_reuse": false,
+      "role": "supporting_source_or_fixture",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "source_unavailable"
+    },
+    {
+      "path": "crates/vigilode/tests/release_time_aware.rs",
+      "bytes": 2034,
+      "sha256": "4a2ac011317e5b60bb1d2852de5671ff7cdaf002b5cbe35e03350ab5afbf1cf5",
+      "revisions": {
+        "theory": {
+          "exists": false,
+          "blob": null,
+          "sha256": null
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "02e2af16b2e6e4c7011a761a804973caa02f7f4a",
+          "sha256": "4a2ac011317e5b60bb1d2852de5671ff7cdaf002b5cbe35e03350ab5afbf1cf5"
+        },
+        "current": {
+          "exists": true,
+          "blob": "02e2af16b2e6e4c7011a761a804973caa02f7f4a",
+          "sha256": "4a2ac011317e5b60bb1d2852de5671ff7cdaf002b5cbe35e03350ab5afbf1cf5"
+        }
+      },
+      "identity_evidence": "SOURCE_CLOSURE.json",
+      "core13_reuse": false,
+      "role": "supporting_source_or_fixture",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "source_unavailable"
+    },
+    {
+      "path": "crates/vigilode/tests/release_sparse_jvp_failure.rs",
+      "bytes": 3541,
+      "sha256": "8a8ecad157eb2d605b8bd0ff09fb06e59746a0a686b01b2e120706dc769c9e63",
+      "revisions": {
+        "theory": {
+          "exists": false,
+          "blob": null,
+          "sha256": null
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "32281e0a3e3552486de77f5867934f8bdd360ed9",
+          "sha256": "8a8ecad157eb2d605b8bd0ff09fb06e59746a0a686b01b2e120706dc769c9e63"
+        },
+        "current": {
+          "exists": true,
+          "blob": "32281e0a3e3552486de77f5867934f8bdd360ed9",
+          "sha256": "8a8ecad157eb2d605b8bd0ff09fb06e59746a0a686b01b2e120706dc769c9e63"
+        }
+      },
+      "identity_evidence": "SOURCE_CLOSURE.json",
+      "core13_reuse": false,
+      "role": "supporting_source_or_fixture",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "source_unavailable"
+    },
+    {
+      "path": "crates/vigilode/tests/frontier_fatal_session_contracts.rs",
+      "sha256": "d8ca9c09589ba6862f74e2cb4d979f5c14cabffd96d871458be5f53471a15ec1",
+      "blob": "d6d4cdc1df23634fbdb86d41f06e71ff25c4d171",
+      "rc2_byte_identical": true,
+      "identity_evidence": "CALLBACK_SOURCE_MANIFEST.json",
+      "core13_reuse": false,
+      "role": "supporting_source_or_fixture",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "not_retrieved_for_this_additional_path",
+      "revisions": {
+        "current": {
+          "exists": true,
+          "blob": "d6d4cdc1df23634fbdb86d41f06e71ff25c4d171",
+          "sha256": "d8ca9c09589ba6862f74e2cb4d979f5c14cabffd96d871458be5f53471a15ec1"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "d6d4cdc1df23634fbdb86d41f06e71ff25c4d171",
+          "sha256": "d8ca9c09589ba6862f74e2cb4d979f5c14cabffd96d871458be5f53471a15ec1"
+        },
+        "theory": {
+          "status": "not_retrieved"
+        }
+      }
+    },
+    {
+      "path": "crates/vigilode/tests/production_rhs_contracts.rs",
+      "sha256": "0cb0f0807278a52c4b7cde895d18f4b860f623c0f07bbbdf033a704d95e503fa",
+      "blob": "abac8733e82c66e6b0dc44868eba56eece7e2977",
+      "rc2_byte_identical": true,
+      "identity_evidence": "CALLBACK_SOURCE_MANIFEST.json",
+      "core13_reuse": false,
+      "role": "supporting_source_or_fixture",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "not_retrieved_for_this_additional_path",
+      "revisions": {
+        "current": {
+          "exists": true,
+          "blob": "abac8733e82c66e6b0dc44868eba56eece7e2977",
+          "sha256": "0cb0f0807278a52c4b7cde895d18f4b860f623c0f07bbbdf033a704d95e503fa"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "abac8733e82c66e6b0dc44868eba56eece7e2977",
+          "sha256": "0cb0f0807278a52c4b7cde895d18f4b860f623c0f07bbbdf033a704d95e503fa"
+        },
+        "theory": {
+          "status": "not_retrieved"
+        }
+      }
+    },
+    {
+      "path": "crates/vigilode/src/switching.rs",
+      "sha256": "5296d6272e9fd018eaa834d2e6656041e837063286e8cdfb3e62a0ef88f42f7d",
+      "blob": "1db70211ccac93087e281fd869b0f6aeffdcb592",
+      "rc2_byte_identical": true,
+      "identity_evidence": "CALLBACK_SOURCE_MANIFEST.json",
+      "core13_reuse": false,
+      "role": "runtime_source",
+      "rc2_current_relation": "same_bytes",
+      "theory_current_relation": "not_retrieved_for_this_additional_path",
+      "revisions": {
+        "current": {
+          "exists": true,
+          "blob": "1db70211ccac93087e281fd869b0f6aeffdcb592",
+          "sha256": "5296d6272e9fd018eaa834d2e6656041e837063286e8cdfb3e62a0ef88f42f7d"
+        },
+        "rc2": {
+          "exists": true,
+          "blob": "1db70211ccac93087e281fd869b0f6aeffdcb592",
+          "sha256": "5296d6272e9fd018eaa834d2e6656041e837063286e8cdfb3e62a0ef88f42f7d"
+        },
+        "theory": {
+          "status": "not_retrieved"
+        }
+      }
+    }
+  ]
+}

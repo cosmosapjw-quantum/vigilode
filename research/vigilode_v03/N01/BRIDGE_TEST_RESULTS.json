@@ -1,0 +1,68 @@
+{
+  "node": "V03-N01",
+  "status": "PASS_SCOPED",
+  "exact": {
+    "record": "EXACT_BRIDGE_RESULTS.json",
+    "assertions": 70,
+    "families": [
+      "BR01",
+      "BR02",
+      "BR04",
+      "BR05",
+      "BR06",
+      "BR07",
+      "BR08"
+    ],
+    "arithmetic": "SymPy Rational; supplied decimal strings are exact-decimal models, not original exact method coefficients",
+    "limits": "Finite listed rational fixtures and exact decimal interpretation of pinned coefficients; not a universal floating enclosure."
+  },
+  "native": {
+    "record": "RUNTIME_VALIDATION.json",
+    "stdout": "evidence/attempt02_api_repair/bridge.stdout",
+    "family": "BR03",
+    "rust_test_functions_for_representation": 2,
+    "criterion": "1e-12 times explicit summed-term scale for coefficient/error sums; 1e-12 times max(1,state scale) for physical states.",
+    "observed": [
+      {
+        "h": 0.125,
+        "K_rhs_calls": 8,
+        "U_rhs_calls": 8,
+        "K_jacobian_matvecs": 15,
+        "U_jacobian_matvecs": 0,
+        "raw_embedded_norm": 2.768441416281031e-07
+      },
+      {
+        "h": 0.3333333333333333,
+        "K_rhs_calls": 8,
+        "U_rhs_calls": 8,
+        "K_jacobian_matvecs": 15,
+        "U_jacobian_matvecs": 0,
+        "raw_embedded_norm": 2.8143727971131517e-05
+      }
+    ],
+    "assertions": [
+      "main endpoint equality",
+      "signed K embedded difference versus exact oracle",
+      "native raw error norm versus exact embedded oracle",
+      "three interior dense samples for each h",
+      "setup order f0,ft,J versus J,f0,ft",
+      "K work exceeds raw-U Jmv work",
+      "actual raw-U rejects nonidentity mass",
+      "extra h and wrong embedded row are detected"
+    ],
+    "limits": [
+      "Finite affine identity-mass problem",
+      "No raw-U general mass support",
+      "No equality of complete adaptive traces, per-bit outputs or route work",
+      "No convergence or speed benchmark"
+    ]
+  },
+  "first_compile_attempt": {
+    "status": "FAILED_BEFORE_TEST_EXECUTION",
+    "class": "implementation",
+    "record": "evidence/attempt01_compile/RUNTIME_VALIDATION.json",
+    "cause": "Test RHS and partial_t closures used a two-argument value-return API; native OdeProblem expects (t,y,out)->CoreResult<()>.",
+    "repair": "Changed only new test closures to fill supplied output buffers; production sources unchanged.",
+    "subsequent_focused_run": "PASS: 7 test functions; first failure retained."
+  }
+}

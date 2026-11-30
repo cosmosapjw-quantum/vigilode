@@ -1,0 +1,150 @@
+{
+  "node": "V03-N01",
+  "base_commit": "6e4d94d1d5d004fb4707bcf715997e7305cf3a3b",
+  "skill_context_used": [
+    "PhysMath Research Loop 1.3.0 selected-stage packet R2/R9/C2/C7",
+    "n01_work/POLICY_INTEGRATION.md",
+    "V03-N01.md",
+    "COMMON_CONTRACTS.md"
+  ],
+  "status": "source_inspected_with_scoped_runtime_characterization",
+  "fresh_runtime_tests": {
+    "record": "CALLBACK_ACCOUNTING_RESULTS.json",
+    "status": "PASS_SCOPED",
+    "warning": "Only the explicit fixture coverage in that record is freshly implementation-verified."
+  },
+  "source_mutations": false,
+  "full_mapping": "CALLBACK_MAPPING.md",
+  "extra_captured_sources_manifest": "CALLBACK_SOURCE_MANIFEST.json",
+  "observed_direct_callees": [
+    "crates/vigilode/src/solve.rs",
+    "crates/vigilode/src/solution.rs",
+    "crates/vigilode/src/fd.rs",
+    "crates/rodas5p-integrators/src/problem.rs",
+    "crates/vigilode/src/switching.rs"
+  ],
+  "counter_semantics": {
+    "rhs_calls": "Attempted native/FD RHS operation after shape validation; guard refusal can precede user entry.",
+    "rhs_evaluations": "Scalar-vector work; batched routes precharge all scheduled rows, not necessarily actual completed entries.",
+    "jacobian_builds": "Attempted explicit/in-place/column-reconstructed matrix build, charged before callback.",
+    "jvp_calls": "Native JVP operations; compressed-color callback extras are not added here.",
+    "jvp_vectors": "Native vector JVP work plus actual compressed-color user entries, including interrupted/failing entries.",
+    "ft_calls": "Partial-time evaluations including autonomous zero-return and finite-difference fallback, not universal user-entry count.",
+    "callbacks": "Aggregate Recoverable/Fatal/short-circuit counts; no per-kind successful-entry receipt.",
+    "guard_charged_units": "Private trial cost, 1 for RHS/JVP/ft and n for matrix callback; charge on Ok/Recoverable, not explicit Fatal branch.",
+    "switching_accepted_steps": "All internally accepted work including discarded probes; not only committed physical steps.",
+    "switching_segments_order": "Disposition order; can differ from callback/driver execution chronology."
+  },
+  "corrections_required_in_contract": [
+    "Separate typed operation counts, actual callback entries and private work-ceiling units.",
+    "Do not infer per-attempt/per-kind work partition from aggregate Stats alone.",
+    "Preserve differing malformed vector and nonfinite Jacobian failure classification.",
+    "Distinguish facade switching.rs from coupled switching.rs.",
+    "Preserve accounting_complete=false or absent receipt when native driver Err has no partial record."
+  ],
+  "scenarios": [
+    {
+      "id": "CB01",
+      "mode": "recoverable_rhs_then_recovery",
+      "dimension": 1,
+      "injection": "One selected RHS entry returns Recoverable; subsequent finite affine RHS succeeds.",
+      "assertions": [
+        "recoverable_errors=1",
+        "rejected_steps>=1",
+        "attempts=accepted_steps+rejected_steps",
+        "actual RHS atomic entries match admitted native counter relation",
+        "accepted physical prefix is unchanged across rejected attempt"
+      ],
+      "historical_refs": [
+        "frontier_fatal_session_contracts::terminal_callbacks_stop_once_and_preserve_prefix_on_supported_routes (recoverable->fatal subcases)"
+      ]
+    },
+    {
+      "id": "CB02",
+      "mode": "fatal_rhs_after_prefix",
+      "dimension": 1,
+      "injection": "Fatal on a chosen late RHS entry after at least one accepted step.",
+      "assertions": [
+        "CallbackFailed(Rhs)",
+        "fatal_errors=1",
+        "no user entries after fatal",
+        "StopReason::FatalCallback",
+        "last accepted prefix retained and terminal attempt charged"
+      ],
+      "historical_refs": [
+        "frontier_fatal_session_contracts::terminal_callbacks_stop_once_and_preserve_prefix_on_supported_routes",
+        "release_endpoint_contracts::persistent_fatal_and_malformed_preserve_prefix_and_charge_every_callback"
+      ]
+    },
+    {
+      "id": "CB03",
+      "mode": "fatal_dense_or_band_jacobian",
+      "dimension": 1,
+      "injection": "Selected explicit Jacobian build returns Fatal.",
+      "assertions": [
+        "CallbackFailed(Jacobian)",
+        "attempted jacobian_build visible",
+        "last accepted prefix retained",
+        "no alternate-method retry after fatal"
+      ],
+      "historical_refs": [
+        "frontier_fatal_session_contracts::terminal_callbacks_stop_once_and_preserve_prefix_on_supported_routes"
+      ]
+    },
+    {
+      "id": "CB04",
+      "mode": "interrupted_compressed_jvp",
+      "dimension": 9,
+      "injection": "Tridiagonal sparsity; Recoverable at actual JVP entry2, Fatal at entry5.",
+      "assertions": [
+        "jvp user entries=5",
+        "jvp_vectors=5",
+        "recoverable_errors=1",
+        "fatal_errors=1",
+        "no sixth entry",
+        "never substitute colors*builds"
+      ],
+      "historical_refs": [
+        "release_sparse_jvp_failure::recoverable_color_then_fatal_is_charged"
+      ]
+    },
+    {
+      "id": "CB05",
+      "mode": "fatal_supplied_time_derivative",
+      "dimension": 1,
+      "injection": "Supplied nonautonomous partial_t returns Fatal at selected entry; separate autonomous-zero control.",
+      "assertions": [
+        "CallbackFailed(TimeDerivative)",
+        "nonautonomous ft entries agree with ft_calls in the admitted path",
+        "autonomous ft_calls can be positive while user ft entries=0"
+      ],
+      "historical_refs": [
+        "frontier_fatal_session_contracts::terminal_callbacks_stop_once_and_preserve_prefix_on_supported_routes",
+        "release_time_aware::declared_time_derivative_and_exact_nonautonomous_solution",
+        "production_rhs_contracts::incomplete_time_derivative_is_terminal"
+      ]
+    },
+    {
+      "id": "CB06",
+      "mode": "malformed_vector_output",
+      "dimension": 2,
+      "injection": "RHS returns Ok while leaving component1 unwritten after finite previous buffer; sparse Jacobian-write positive control.",
+      "assertions": [
+        "vector underwrite becomes typed Fatal",
+        "no repeated user entry",
+        "stale buffer does not hide malformed result",
+        "zero-filled sparse Jacobian writes remain admitted"
+      ],
+      "historical_refs": [
+        "production_rhs_contracts::incomplete_rhs_stops_once_on_dense_and_finite_difference_routes",
+        "production_rhs_contracts::sparse_jacobian_writes_remain_supported"
+      ]
+    }
+  ],
+  "historical_evidence": [
+    "docs/ssot/vigilode-v0.3-frg-20261130/evidence/baseline_TEST_INVENTORY.txt",
+    "docs/ssot/vigilode-v0.3-frg-20261130/evidence/baseline_QUALIFICATION_RESULTS.json"
+  ],
+  "next_consumer": "N02: carry provider/route/epoch/attempt identity and missing-receipt status; keep observational instrumentation from modifying native control/reuse state.",
+  "constructor_capture_status": "source_inspected"
+}

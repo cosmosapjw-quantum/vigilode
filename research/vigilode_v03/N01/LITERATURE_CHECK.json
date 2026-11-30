@@ -1,0 +1,50 @@
+{
+  "node": "V03-N01",
+  "scope": "R2 finite primary-source corroboration; actual source equations remain authoritative for this bridge.",
+  "tools": [
+    {
+      "tool": "exa",
+      "performed": true,
+      "raw_response_sha256": "4d798092b2e92b55d9dd43f652cc4df4768006710164f607758afc8a98e4a530",
+      "use": "Bounded primary-source discovery/cross-check only; not mathematical or implementation proof."
+    },
+    {
+      "tool": "parallel",
+      "performed": true,
+      "raw_response_sha256": "e826d4917925af855db37dfc784255d1f95948d4c14e3a854c95091b046d9ebe",
+      "use": "Bounded primary-source discovery/cross-check only; not mathematical or implementation proof."
+    },
+    {
+      "tool": "scispace",
+      "performed": true,
+      "raw_response_sha256": "cfa58eb816df322c70be590c51a5dd9bd612256590e061002faf323a35139de8",
+      "use": "Bounded primary-source discovery/cross-check only; not mathematical or implementation proof."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Construction of Rosenbrock-Wanner method Rodas5P and numerical benchmarks within the Julia Differential Equations package",
+      "author": "G. Steinebach",
+      "year": 2023,
+      "doi": "10.1007/s10543-023-00967-x",
+      "url": "https://link.springer.com/article/10.1007/s10543-023-00967-x",
+      "role": "Primary method paper; supports method context, not new VigilODE order qualification."
+    },
+    {
+      "title": "SciML upstream readout-row fix",
+      "commit": "d1330a41c955c7e4cf39fa216f9395fbdf8711bc",
+      "url": "https://github.com/SciML/OrdinaryDiffEq.jl/commit/d1330a41c955c7e4cf39fa216f9395fbdf8711bc",
+      "date": "2026-03-19",
+      "readback": "evidence/UPSTREAM_READOUT_FIX.json",
+      "finding": "Raw main row includes final three unit entries; embedded difference selects last stage. Current pinned VigilODE snapshot already has the correct form; no upstream update was applied."
+    }
+  ],
+  "wolfram_crosscheck": {
+    "first": "evidence/wolfram_exact.json",
+    "first_status": "unevaluated empty-Sum matrix product; incomplete",
+    "repair": "explicit zero vector for first-stage empty coupling",
+    "second": "evidence/wolfram_repair.json",
+    "second_status": "exact residual/readout identities returned zero and True",
+    "primary_reproduction": "exact_bridge_checks.py and EXACT_BRIDGE_RESULTS.json"
+  }
+}

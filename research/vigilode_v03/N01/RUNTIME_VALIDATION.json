@@ -1,0 +1,232 @@
+{
+  "node": "V03-N01",
+  "started_at_utc": "2026-11-30T06:57:30.035889+00:00",
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-vr0-mission-reset-20261129",
+  "base_commit": "6e4d94d1d5d004fb4707bcf715997e7305cf3a3b",
+  "dirty_state_before": "?? crates/vigilode/tests/frg_representation_bridge.rs\n?? research/vigilode_v03/\n",
+  "input_sha256_before": {
+    "crates/vigilode/tests/frg_representation_bridge.rs": "deb8106e863b07f5b0df3baadaf1fbf4cb4a326e4d9526959182e9d42a4e43ed",
+    "research/vigilode_v03/N01/EXACT_BRIDGE_RESULTS.json": "ee563d88cf4b1a28ac7de0f8f8c84837bf653d7d33cf2a9fe9092c08f52bee62",
+    "fixtures/rodas5p_coefficients_snapshot.json": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6",
+    "Cargo.lock": "9aae832df381d97b2f6775f97037c346ab1acc6dd0245e34eb43a6fdab4985df",
+    "rust-toolchain.toml": "f53198ae4fdecfd87da36fe431c771b54c51e975d01c0e99f653bc14d5d48211",
+    "research/vigilode_v03/N01/run_focused_validation.py": "5db3280e1ea4e67abbc42e81f499e6f157b82ce822e99ae7660c3cab40f178cf",
+    "tools/cargo-offline.sh": "a083b033189fda32cc2a18c98f326f59a9ac342024b3cbeee4701abea6c53be1",
+    "crates/vigilode/tests/frontier_fatal_session_contracts.rs": "d8ca9c09589ba6862f74e2cb4d979f5c14cabffd96d871458be5f53471a15ec1",
+    "crates/vigilode/tests/release_sparse_jvp_failure.rs": "8a8ecad157eb2d605b8bd0ff09fb06e59746a0a686b01b2e120706dc769c9e63",
+    "crates/vigilode/tests/production_rhs_contracts.rs": "0cb0f0807278a52c4b7cde895d18f4b860f623c0f07bbbdf033a704d95e503fa"
+  },
+  "vendor_dir": "/home/cosmosapjw/vigilode-preserved/20261129-vr6c-scoped-delivery/extract/vigilode-scoped-rc2-offline/vendor",
+  "target_dir": "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain",
+  "profile": "measurement",
+  "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+  "cargo": "cargo 1.94.1 (29ea6fb6a 2026-03-24)",
+  "commands": [
+    {
+      "label": "bridge",
+      "argv": [
+        "bash",
+        "tools/cargo-offline.sh",
+        "--vendor-dir",
+        "/home/cosmosapjw/vigilode-preserved/20261129-vr6c-scoped-delivery/extract/vigilode-scoped-rc2-offline/vendor",
+        "test",
+        "--frozen",
+        "-p",
+        "vigilode",
+        "--profile",
+        "measurement",
+        "-j",
+        "2",
+        "--test",
+        "frg_representation_bridge",
+        "--",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "status": "completed",
+      "seconds": 1.0284378250362352,
+      "stdout": "evidence/attempt02_api_repair/bridge.stdout",
+      "stderr": "evidence/attempt02_api_repair/bridge.stderr",
+      "stdout_sha256": "7dda3c8f003c116aac5b956b174e6543484d810add75bfbe6ef45f34a9cc5fc4",
+      "stderr_sha256": "49d41fa41e04d73afaef88e8e211459915b270394e28bc10adfa7e2a381c64de",
+      "test_summaries": [
+        {
+          "passed": 3,
+          "failed": 0,
+          "ignored": 0,
+          "filtered": 0
+        }
+      ]
+    },
+    {
+      "label": "fatal_prefix",
+      "argv": [
+        "bash",
+        "tools/cargo-offline.sh",
+        "--vendor-dir",
+        "/home/cosmosapjw/vigilode-preserved/20261129-vr6c-scoped-delivery/extract/vigilode-scoped-rc2-offline/vendor",
+        "test",
+        "--frozen",
+        "-p",
+        "vigilode",
+        "--profile",
+        "measurement",
+        "-j",
+        "2",
+        "--test",
+        "frontier_fatal_session_contracts",
+        "terminal_callbacks_stop_once_and_preserve_prefix_on_supported_routes",
+        "--",
+        "--exact",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "status": "completed",
+      "seconds": 0.629526874050498,
+      "stdout": "evidence/attempt02_api_repair/fatal_prefix.stdout",
+      "stderr": "evidence/attempt02_api_repair/fatal_prefix.stderr",
+      "stdout_sha256": "079f2a44208ae566f7f9960df10a9041cb6c6ab8a8b09062e9d0eba2f5dbab74",
+      "stderr_sha256": "d8396d475f0423f20d5ba467d796745a43b512f7f38108fa59ca4f973cd76afb",
+      "test_summaries": [
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0,
+          "filtered": 2
+        }
+      ]
+    },
+    {
+      "label": "compressed_jvp",
+      "argv": [
+        "bash",
+        "tools/cargo-offline.sh",
+        "--vendor-dir",
+        "/home/cosmosapjw/vigilode-preserved/20261129-vr6c-scoped-delivery/extract/vigilode-scoped-rc2-offline/vendor",
+        "test",
+        "--frozen",
+        "-p",
+        "vigilode",
+        "--profile",
+        "measurement",
+        "-j",
+        "2",
+        "--test",
+        "release_sparse_jvp_failure",
+        "recoverable_color_then_fatal_is_charged",
+        "--",
+        "--exact",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "status": "completed",
+      "seconds": 0.5409064790001139,
+      "stdout": "evidence/attempt02_api_repair/compressed_jvp.stdout",
+      "stderr": "evidence/attempt02_api_repair/compressed_jvp.stderr",
+      "stdout_sha256": "a8973be1008683637f5d83db72b2e489f80e9ed4969ffb9304cb72913e2b4b32",
+      "stderr_sha256": "42f5140ba0b0e048fdb168e3aa7f0dd01620c49b32d08e39848a363799e179f9",
+      "test_summaries": [
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0,
+          "filtered": 2
+        }
+      ]
+    },
+    {
+      "label": "malformed_rhs",
+      "argv": [
+        "bash",
+        "tools/cargo-offline.sh",
+        "--vendor-dir",
+        "/home/cosmosapjw/vigilode-preserved/20261129-vr6c-scoped-delivery/extract/vigilode-scoped-rc2-offline/vendor",
+        "test",
+        "--frozen",
+        "-p",
+        "vigilode",
+        "--profile",
+        "measurement",
+        "-j",
+        "2",
+        "--test",
+        "production_rhs_contracts",
+        "incomplete_rhs_stops_once_on_dense_and_finite_difference_routes",
+        "--",
+        "--exact",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "status": "completed",
+      "seconds": 0.5640423279255629,
+      "stdout": "evidence/attempt02_api_repair/malformed_rhs.stdout",
+      "stderr": "evidence/attempt02_api_repair/malformed_rhs.stderr",
+      "stdout_sha256": "baab1152bf06ab00036accf62648e65c5d0859fe04750e262c10ba3d94aa6c14",
+      "stderr_sha256": "409a83a3b46bbb39632c6a4fd915756d4a34e51ecb4b0998beb9042c1d919f1f",
+      "test_summaries": [
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0,
+          "filtered": 2
+        }
+      ]
+    },
+    {
+      "label": "sparse_jacobian",
+      "argv": [
+        "bash",
+        "tools/cargo-offline.sh",
+        "--vendor-dir",
+        "/home/cosmosapjw/vigilode-preserved/20261129-vr6c-scoped-delivery/extract/vigilode-scoped-rc2-offline/vendor",
+        "test",
+        "--frozen",
+        "-p",
+        "vigilode",
+        "--profile",
+        "measurement",
+        "-j",
+        "2",
+        "--test",
+        "production_rhs_contracts",
+        "sparse_jacobian_writes_remain_supported",
+        "--",
+        "--exact",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "status": "completed",
+      "seconds": 0.22221563896164298,
+      "stdout": "evidence/attempt02_api_repair/sparse_jacobian.stdout",
+      "stderr": "evidence/attempt02_api_repair/sparse_jacobian.stderr",
+      "stdout_sha256": "f8c70cf57e36261610a23ea8c2d435f18b671c99360d9a02f2f3fea94fe21b74",
+      "stderr_sha256": "a13f8097ab88f84d2db18372c85463049654d07f5bf506d7f246a5f27ab98e65",
+      "test_summaries": [
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0,
+          "filtered": 2
+        }
+      ]
+    }
+  ],
+  "scope": "N01 finite representation and six callback modes; no convergence, benchmark or complete regression campaign.",
+  "input_sha256_after": {
+    "crates/vigilode/tests/frg_representation_bridge.rs": "deb8106e863b07f5b0df3baadaf1fbf4cb4a326e4d9526959182e9d42a4e43ed",
+    "research/vigilode_v03/N01/EXACT_BRIDGE_RESULTS.json": "ee563d88cf4b1a28ac7de0f8f8c84837bf653d7d33cf2a9fe9092c08f52bee62",
+    "fixtures/rodas5p_coefficients_snapshot.json": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6",
+    "Cargo.lock": "9aae832df381d97b2f6775f97037c346ab1acc6dd0245e34eb43a6fdab4985df",
+    "rust-toolchain.toml": "f53198ae4fdecfd87da36fe431c771b54c51e975d01c0e99f653bc14d5d48211",
+    "research/vigilode_v03/N01/run_focused_validation.py": "5db3280e1ea4e67abbc42e81f499e6f157b82ce822e99ae7660c3cab40f178cf",
+    "tools/cargo-offline.sh": "a083b033189fda32cc2a18c98f326f59a9ac342024b3cbeee4701abea6c53be1",
+    "crates/vigilode/tests/frontier_fatal_session_contracts.rs": "d8ca9c09589ba6862f74e2cb4d979f5c14cabffd96d871458be5f53471a15ec1",
+    "crates/vigilode/tests/release_sparse_jvp_failure.rs": "8a8ecad157eb2d605b8bd0ff09fb06e59746a0a686b01b2e120706dc769c9e63",
+    "crates/vigilode/tests/production_rhs_contracts.rs": "0cb0f0807278a52c4b7cde895d18f4b860f623c0f07bbbdf033a704d95e503fa"
+  },
+  "inputs_unchanged": true,
+  "tests_passed": 7,
+  "tests_failed": 0,
+  "status": "PASS",
+  "finished_at_utc": "2026-11-30T06:57:33.136231+00:00"
+}

@@ -1,6 +1,6 @@
 # VigilODE
 
-> **2026-11-30 — Active next-version plan:** [VigilODE v0.3 FRG SSOT](SSOT.md) now defines the finite 14-node research/development program, detailed node contracts, and theory/coding ten-stage sketches. Canonical planning branch: `research/v0.3-frg-plan-20261130`. Nodes have not yet been executed. The published [v0.2.0-scoped-rc2](https://github.com/cosmosapjw-quantum/vigilode/releases/tag/v0.2.0-scoped-rc2) remains the scoped endpoint baseline; original spatial failures and general production HOLD are preserved. Historical notices below retain their original dates and scopes.
+> **2026-11-30 — Active next-version plan:** [VigilODE v0.3 FRG SSOT](SSOT.md) defines the finite 14-node research/development program, detailed node contracts, and theory/coding ten-stage sketches. Canonical planning branch: `research/v0.3-frg-plan-20261130`. The frozen DAG retains its original planning snapshot; [SSOT.json](SSOT.json) identifies the current execution record and next ready node. Scientific claims and limitations are recorded in each executed node's closeout. The published [v0.2.0-scoped-rc2](https://github.com/cosmosapjw-quantum/vigilode/releases/tag/v0.2.0-scoped-rc2) remains the scoped endpoint baseline; original spatial failures and general production HOLD are preserved. Historical notices below retain their original dates and scopes.
 
 > **Research Status & Production Solver Qualification Notice (2026-11-06 / 2026-11-07):**
 > VigilODE is undergoing formal production-solver qualification review (**Status: `HOLD_NOT_RELEASE_QUALIFIED`**).

@@ -1,0 +1,37 @@
+{
+  "node": "V03-N01",
+  "base_commit": "6e4d94d1d5d004fb4707bcf715997e7305cf3a3b",
+  "base_tree": "3cec59e09a8364fc4eb23569c3b3e103bab66202",
+  "selected_scope": "Existing N01 complete R1-R10 and C1-C10 only",
+  "runtime_changes_planned": false,
+  "implementation": "Test-only characterization and exact verification code; no production representation adapter required at N01 boundary.",
+  "theory_checkpoint": {
+    "R1_R10": "completed_with_finite_evidence",
+    "statement": "Conditional same-attempt stage/readout/residual equivalence; driver traces/work remain route-native.",
+    "exact_assertions": 70,
+    "fresh_R6_review": "R6_REVIEW.md",
+    "correction": "R6-REF-01 evidence paths corrected without mathematical changes"
+  },
+  "finite_envelope": {
+    "representation_families": 8,
+    "callback_failure_modes": 6,
+    "initial_source_max": 20,
+    "actual_runtime_source_closure": 28,
+    "repaired_runtime_source_max": 30,
+    "source_cap_reason": "Eight implementation files and one facade switcher are observed direct callees missing from initial19; same N01 repair explicitly permitted by its resource contract.",
+    "benchmarks": 0,
+    "full_regression_suites": 0,
+    "cargo_jobs": 2,
+    "focused_cargo_commands": 5,
+    "each_command_timeout_seconds": 600
+  },
+  "fixed_commands": [
+    "frg_representation_bridge (three new characterizations)",
+    "frontier_fatal_session_contracts::terminal_callbacks_stop_once_and_preserve_prefix_on_supported_routes",
+    "release_sparse_jvp_failure::recoverable_color_then_fatal_is_charged",
+    "production_rhs_contracts::incomplete_rhs_stops_once_on_dense_and_finite_difference_routes",
+    "production_rhs_contracts::sparse_jacobian_writes_remain_supported"
+  ],
+  "ruling": "Existing numerical behavior is unchanged; use characterization and explicit negative fixtures rather than modifying production code to create a test failure.",
+  "next_action": "C6/C7 execute five focused Cargo commands on pinned offline vendor with measurement profile; record actual exits and outputs."
+}

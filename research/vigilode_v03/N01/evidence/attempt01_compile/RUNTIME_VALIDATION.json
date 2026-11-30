@@ -1,0 +1,63 @@
+{
+  "node": "V03-N01",
+  "started_at_utc": "2026-11-30T06:50:32.320570+00:00",
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-vr0-mission-reset-20261129",
+  "base_commit": "6e4d94d1d5d004fb4707bcf715997e7305cf3a3b",
+  "dirty_state_before": "?? crates/vigilode/tests/frg_representation_bridge.rs\n?? research/vigilode_v03/\n",
+  "input_sha256_before": {
+    "crates/vigilode/tests/frg_representation_bridge.rs": "4882191368ea4342be35cf97d0a3b2c410135338ded4108634a196e010da9a4f",
+    "research/vigilode_v03/N01/EXACT_BRIDGE_RESULTS.json": "ee563d88cf4b1a28ac7de0f8f8c84837bf653d7d33cf2a9fe9092c08f52bee62",
+    "fixtures/rodas5p_coefficients_snapshot.json": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6",
+    "Cargo.lock": "9aae832df381d97b2f6775f97037c346ab1acc6dd0245e34eb43a6fdab4985df",
+    "rust-toolchain.toml": "f53198ae4fdecfd87da36fe431c771b54c51e975d01c0e99f653bc14d5d48211"
+  },
+  "vendor_dir": "/home/cosmosapjw/vigilode-preserved/20261129-vr6c-scoped-delivery/extract/vigilode-scoped-rc2-offline/vendor",
+  "target_dir": "/home/cosmosapjw/.cargo-targets/vigilode-stage-lattice-20261124/kschain",
+  "profile": "measurement",
+  "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+  "cargo": "cargo 1.94.1 (29ea6fb6a 2026-03-24)",
+  "commands": [
+    {
+      "label": "bridge",
+      "argv": [
+        "bash",
+        "tools/cargo-offline.sh",
+        "--vendor-dir",
+        "/home/cosmosapjw/vigilode-preserved/20261129-vr6c-scoped-delivery/extract/vigilode-scoped-rc2-offline/vendor",
+        "test",
+        "--frozen",
+        "-p",
+        "vigilode",
+        "--profile",
+        "measurement",
+        "-j",
+        "2",
+        "--test",
+        "frg_representation_bridge",
+        "--",
+        "--nocapture"
+      ],
+      "exit_code": 101,
+      "status": "failed",
+      "seconds": 110.5256844079122,
+      "stdout": "evidence/bridge.stdout",
+      "stderr": "evidence/bridge.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "bab354b64c40a17eeae7f969bc20690c2ea2dd3f9c32bf6417862cde57ad6af4",
+      "test_summaries": []
+    }
+  ],
+  "scope": "N01 finite representation and six callback modes; no convergence, benchmark or complete regression campaign.",
+  "input_sha256_after": {
+    "crates/vigilode/tests/frg_representation_bridge.rs": "4882191368ea4342be35cf97d0a3b2c410135338ded4108634a196e010da9a4f",
+    "research/vigilode_v03/N01/EXACT_BRIDGE_RESULTS.json": "ee563d88cf4b1a28ac7de0f8f8c84837bf653d7d33cf2a9fe9092c08f52bee62",
+    "fixtures/rodas5p_coefficients_snapshot.json": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6",
+    "Cargo.lock": "9aae832df381d97b2f6775f97037c346ab1acc6dd0245e34eb43a6fdab4985df",
+    "rust-toolchain.toml": "f53198ae4fdecfd87da36fe431c771b54c51e975d01c0e99f653bc14d5d48211"
+  },
+  "inputs_unchanged": true,
+  "tests_passed": 0,
+  "tests_failed": 0,
+  "status": "INCOMPLETE_OR_FAILED",
+  "finished_at_utc": "2026-11-30T06:52:22.956139+00:00"
+}

@@ -1,0 +1,81 @@
+{
+  "node": "V03-N01",
+  "execution_state": "research_complete_publication_pending",
+  "outcome": null,
+  "proposed_scoped_outcome": "qualified_limited",
+  "base_commit": "6e4d94d1d5d004fb4707bcf715997e7305cf3a3b",
+  "research_findings_ready": true,
+  "acceptance": [
+    {
+      "id": "N01-A1",
+      "status": "PASS_SCOPED",
+      "evidence": [
+        "SOURCE_BRIDGE.json"
+      ]
+    },
+    {
+      "id": "N01-A2",
+      "status": "PASS_SCOPED",
+      "evidence": [
+        "REPRESENTATION_BRIDGE.md",
+        "BRIDGE_TEST_RESULTS.json"
+      ]
+    },
+    {
+      "id": "N01-A3",
+      "status": "PASS_SCOPED",
+      "evidence": [
+        "TARGET_DEFECT_MAP.md",
+        "BRIDGE_COUNTEREXAMPLES.json"
+      ]
+    },
+    {
+      "id": "N01-A4",
+      "status": "PASS_SCOPED",
+      "evidence": [
+        "CALLBACK_WORK_CONTRACT.json",
+        "CALLBACK_ACCOUNTING_RESULTS.json"
+      ]
+    },
+    {
+      "id": "N01-A5",
+      "status": "PASS_SCOPED",
+      "evidence": [
+        "SEMANTIC_SCOPE.json",
+        "DELTA_VALIDATION.json"
+      ]
+    }
+  ],
+  "output_ports": {
+    "source_bridge": "SOURCE_BRIDGE.json",
+    "representation_bridge": "REPRESENTATION_BRIDGE.md",
+    "callback_work_contract": "CALLBACK_WORK_CONTRACT.json",
+    "minimal_integration_scope": "SEMANTIC_SCOPE.json"
+  },
+  "evidence": {
+    "exact_assertions": 70,
+    "registered_representation_families": 8,
+    "fresh_rust_test_functions_passed": 7,
+    "runtime_record": "RUNTIME_VALIDATION.json",
+    "R6_review": "R6_REVIEW.md",
+    "C9_review": "C9_REVIEW.md",
+    "C9_status": "COMPLETE_NO_BLOCKERS"
+  },
+  "public_runtime_API_added": false,
+  "production_runtime_algorithm_changed": false,
+  "limits": [
+    "Exact identities conditional on same target/stages/tableau/domain.",
+    "Finite f64 characterization is not rigorous enclosure or order proof.",
+    "Raw-U native routes retain identity-mass-only scope.",
+    "Driver traces/work may differ; no universal per-attempt receipt reconstruction.",
+    "Existing spatial failures and production HOLD remain."
+  ],
+  "next_node": "V03-N02",
+  "next_node_executed": false,
+  "next_contract": "../../../docs/ssot/vigilode-v0.3-frg-20261130/nodes/V03-N02.md",
+  "publication": {
+    "status": "pending",
+    "record": "PUBLICATION_RECEIPT.json"
+  },
+  "rollback": "Revert the N01 commit(s) on the research branch; restore SSOT pointer to N01 and retain archived evidence. No runtime data or release asset migration exists."
+}

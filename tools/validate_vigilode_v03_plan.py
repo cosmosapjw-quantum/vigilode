@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the frozen plan's structure and input identity, not solver correctness."""
+"""Validate frozen-plan identity and optional execution references, not solver correctness."""
 from pathlib import Path
 import argparse
 import copy
@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REL = Path('docs/ssot/vigilode-v0.3-frg-20261130')
 P = ROOT / REL
 IDS = [f'V03-N{i:02d}' for i in range(1, 15)]
+EXECUTION_REL = Path('research/vigilode_v03/EXECUTION_STATE.json')
 BASE = 'efcad405a62f8cdd6b4ca8afb84e2f3ea296cf76'
 ZIP_SHA = '83dc2eb0062317e2e2b298c3c794da53007c4698e3bca65b8ef35cecada4e54e'
 OFFLINE_SHA = '402734a46f4a323ac5e1d9a66f3321bd54e20319e52127f4f9cafa4a796ea751'
@@ -157,6 +158,114 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def execution_checks(dag, pointer, root=ROOT):
+    """Read recorded progress without rewriting or scientifically certifying the plan."""
+    declared = pointer.get('execution_state', EXECUTION_REL.as_posix())
+    require(declared == EXECUTION_REL.as_posix(), 'wrong execution-state pointer')
+    path = root / EXECUTION_REL
+    if not path.exists():
+        require(pointer['node_execution'] == 'NOT_STARTED' and pointer['next_node'] == IDS[0],
+                'execution record absent but SSOT claims progress')
+        return {'present': False, 'node_execution': 'NOT_STARTED', 'next_node': IDS[0],
+                'ready_nodes': [IDS[0]], 'closeout_claims': []}
+
+    require(pointer.get('execution_state') == EXECUTION_REL.as_posix(),
+            'installed execution record is not declared by SSOT')
+    state = json.loads(path.read_text())
+    require(state['schema_version'] == '1.0.0' and state['status'] == 'ACTIVE',
+            'execution record is not an active supported schema')
+    require(state['plan_id'] == dag['plan_id'] and state['plan_version'] == dag['plan_version'],
+            'execution record belongs to another plan')
+    require(state['plan_graph'] == (REL/'DAG.json').as_posix() and
+            state['plan_graph_sha256'] == sha(root/REL/'DAG.json'),
+            'execution record does not bind the frozen graph bytes')
+    require(state['canonical_branch'] == pointer['canonical_branch'],
+            'execution branch differs from SSOT')
+    require(pointer['node_execution'] == state['node_execution'] == 'RECORDED',
+            'SSOT execution status disagrees with installed record')
+    require([n['id'] for n in state['nodes']] == IDS,
+            'execution overlay must contain exactly the frozen 14 node IDs')
+    nodes = {n['id']: n for n in state['nodes']}
+    planned = {n['id']: n for n in dag['nodes']}
+    terminal = {'completed', 'blocked'}
+    states = {'planned', 'ready', 'running'} | terminal
+    outcomes = {'achieved', 'qualified_limited', 'refuted_within_scope',
+                'inconclusive', 'not_selected'}
+    claims = []
+
+    def artifact_file(relative, owner):
+        require(isinstance(relative, str) and bool(relative), 'missing execution artifact path')
+        subtree = root/'research/vigilode_v03'/owner.replace('V03-', '')
+        target = root/relative
+        require(not Path(relative).is_absolute() and
+                target.resolve().is_relative_to(subtree.resolve()),
+                f'{owner}: artifact path escapes its node record')
+        require(target.is_file(), f'{owner}: execution artifact absent: {relative}')
+        return target
+
+    for node_id, row in nodes.items():
+        require(row['execution_state'] in states, f'{node_id}: unknown execution state')
+        is_terminal = row['execution_state'] in terminal
+        if row['execution_state'] == 'completed':
+            require(row['outcome'] in outcomes, f'{node_id}: completed node lacks disposition')
+        else:
+            require(row.get('outcome') is None, f'{node_id}: unfinished node claims an outcome')
+        ports = row.get('outputs', {})
+        require(isinstance(ports, dict), f'{node_id}: outputs must be a named-port object')
+        expected = {p['port'] for p in planned[node_id]['outputs']}
+        require(set(ports) <= expected, f'{node_id}: unknown output port')
+        if row['execution_state'] == 'completed':
+            require(set(ports) == expected, f'{node_id}: completed node omits an output disposition')
+        for name, port in ports.items():
+            require(port['owner'] == node_id, f'{node_id}/{name}: wrong port owner')
+            require(port['availability'] in {'available', 'unavailable'},
+                    f'{node_id}/{name}: unknown port availability')
+            require(bool(port['evidence_status']), f'{node_id}/{name}: missing evidence classification')
+            artifact = artifact_file(port['path'], node_id)
+            if 'sha256' in port:
+                require(sha(artifact) == port['sha256'], f'{node_id}/{name}: artifact hash mismatch')
+        if is_terminal:
+            record_path = artifact_file(row['record'], node_id)
+            require(record_path.suffix == '.json', f'{node_id}: closeout must be a JSON record')
+            record = json.loads(record_path.read_text())
+            require(record.get('node_id', record.get('node')) == node_id,
+                    f'{node_id}: closeout record belongs to another node')
+            require(record['execution_state'] == row['execution_state'] and
+                    record.get('outcome') == row.get('outcome'),
+                    f'{node_id}: closeout and overlay disposition disagree')
+            claims.append({'node': node_id, 'record': row['record'],
+                           'execution_state': record['execution_state'],
+                           'outcome': record.get('outcome'),
+                           'interpretation': 'Claim read from node closeout; not established by this structural check.'})
+        elif row.get('record') is not None:
+            artifact_file(row['record'], node_id)
+
+    for node_id, row in nodes.items():
+        if row['execution_state'] not in {'ready', 'running', 'completed'}:
+            continue
+        for required in planned[node_id]['required_inputs']:
+            producer = nodes[required['node']]
+            require(producer['execution_state'] == 'completed',
+                    f'{node_id}: required producer {required["node"]} is not completed')
+            port = producer.get('outputs', {}).get(required['port'])
+            require(port is not None and port['availability'] == 'available',
+                    f'{node_id}: required port {required["port"]} is unavailable')
+        for predecessor in planned[node_id]['decision_dependencies']:
+            require(nodes[predecessor]['execution_state'] in terminal,
+                    f'{node_id}: decision dependency {predecessor} is not terminal')
+
+    ready = [n['id'] for n in state['nodes'] if n['execution_state'] == 'ready']
+    require(state['ready_nodes'] == ready, 'ready-node list disagrees with node records')
+    require(pointer['next_node'] == state['next_node'], 'SSOT next node disagrees with execution record')
+    if state['next_node'] is None:
+        require(not ready, 'ready node exists but next-node pointer is empty')
+    else:
+        require(state['next_node'] in ready, 'next node is not ready')
+    return {'present': True, 'path': EXECUTION_REL.as_posix(), 'node_execution': 'RECORDED',
+            'next_node': state['next_node'], 'ready_nodes': ready, 'closeout_claims': claims,
+            'admission_scope': 'Dependency and artifact availability only; consumers must check each scientific admission condition.'}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--require-repo', action='store_true', help='also inspect actual original source files')
@@ -170,8 +279,7 @@ def main():
     require(pointer['canonical_branch'] == dag['canonical_branch'], 'canonical branch disagreement')
     require(pointer['plan_id'] == dag['plan_id'] and pointer['plan_version'] == dag['plan_version'],
             'plan identity disagreement')
-    require(pointer['next_node'] == IDS[0] and pointer['node_execution'] == 'NOT_STARTED',
-            'wrong current planning state')
+    result['execution_overlay'] = execution_checks(dag, pointer)
     for f in ['SSOT.md','AGENTS.md','CLAUDE.md','README.md']:
         require('SSOT' in (ROOT/f).read_text(), f'{f}: active discovery pointer absent')
     archive = P/'inputs/FRG_HANDOFF.zip'
@@ -235,8 +343,9 @@ def main():
                 continue
             dest = dest.split('#')[0]
             require((doc.parent/dest).resolve().exists(), f'broken local link in {doc.name}: {dest}')
-    result.update(status='PASS',scope='Structural and input-identity validation only; not mathematical theorem, Rust solver, convergence or performance qualification.',
-                  rust_solver_tests_this_task='NOT_RUN',new_node_execution='NOT_STARTED')
+    result.update(status='PASS',scope='Frozen-plan structure/input identity and execution-reference consistency only; node scientific claims are read from their closeouts, not established by this validator.',
+                  rust_solver_tests_this_task='NOT_RUN_BY_THIS_VALIDATOR',
+                  new_node_execution=result['execution_overlay']['node_execution'])
     text = json.dumps(result,ensure_ascii=False,indent=2)+'\n'
     if args.output:
         args.output.parent.mkdir(parents=True,exist_ok=True)

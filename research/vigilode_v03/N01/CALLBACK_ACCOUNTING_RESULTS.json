@@ -1,0 +1,68 @@
+{
+  "node": "V03-N01",
+  "status": "PASS_SCOPED",
+  "run_record": "RUNTIME_VALIDATION.json",
+  "registered_modes": 6,
+  "fresh_commands": 5,
+  "fresh_test_functions": 7,
+  "new_test_functions": 3,
+  "reused_test_functions": 4,
+  "modes": [
+    {
+      "id": "CB01",
+      "evidence_status": "implementation-verified_for_stated_fixture",
+      "command_label": "bridge",
+      "test": "recoverable_rhs_preserves_attempt_work_and_then_completes",
+      "observed_scope": "One recoverable RHS entry, then success; 44 real RHS entries, 6 attempts, 5 accepted, 1 rejected; output times strictly increase. No per-attempt trajectory oracle is claimed by this new test.",
+      "stdout": "evidence/attempt02_api_repair/bridge.stdout"
+    },
+    {
+      "id": "CB02",
+      "evidence_status": "implementation-verified_for_stated_fixture",
+      "command_label": "fatal_prefix",
+      "test": "terminal_callbacks_stop_once_and_preserve_prefix_on_supported_routes",
+      "observed_scope": "Late/early fatal RHS and recoverable-then-fatal; no later callback entry; bitwise accepted-time prefix and state prefix compared to truncated control.",
+      "stdout": "evidence/attempt02_api_repair/fatal_prefix.stdout"
+    },
+    {
+      "id": "CB03",
+      "evidence_status": "implementation-verified_for_stated_fixture",
+      "command_label": "fatal_prefix",
+      "test": "terminal_callbacks_stop_once_and_preserve_prefix_on_supported_routes",
+      "observed_scope": "Dense/band derivative fatal paths and preserved prefix covered by selected existing finite route test.",
+      "stdout": "evidence/attempt02_api_repair/fatal_prefix.stdout"
+    },
+    {
+      "id": "CB04",
+      "evidence_status": "implementation-verified_for_stated_fixture",
+      "command_label": "compressed_jvp",
+      "test": "recoverable_color_then_fatal_is_charged",
+      "observed_scope": "n=9; entry2 Recoverable then entry5 Fatal; actual entered JVP count and jvp_vectors both 5; no colors-times-build substitution.",
+      "stdout": "evidence/attempt02_api_repair/compressed_jvp.stdout"
+    },
+    {
+      "id": "CB05",
+      "evidence_status": "implementation-verified_for_stated_fixture",
+      "command_label": "fatal_prefix",
+      "test": "terminal_callbacks_stop_once_and_preserve_prefix_on_supported_routes",
+      "observed_scope": "Supplied time derivative failures and autonomous user ft entry=0 are checked; native ft_calls may still count autonomous zero-return.",
+      "stdout": "evidence/attempt02_api_repair/fatal_prefix.stdout"
+    },
+    {
+      "id": "CB06",
+      "evidence_status": "implementation-verified_for_stated_fixture",
+      "command_label": "malformed_rhs",
+      "test": "incomplete_rhs_stops_once_on_dense_and_finite_difference_routes",
+      "observed_scope": "Fresh scope is incomplete RHS on dense/FD plus sparse-Jacobian positive control; malformed JVP/ft paths remain source-inspected/inherited, not newly executed.",
+      "stdout": "evidence/attempt02_api_repair/malformed_rhs.stdout"
+    }
+  ],
+  "CB06_positive_control": "production_rhs_contracts::sparse_jacobian_writes_remain_supported",
+  "source_only_semantics": [
+    "batch scheduled-vector count on interruption",
+    "private guard cost versus public operation count",
+    "switching disposition order and discarded-probe accepted work",
+    "cache reuse and matrix-free Krylov rollback details"
+  ],
+  "unavailable": "Existing aggregate Stats cannot reconstruct per-kind successful callback entries/exits or every attempt cost; missing receipt remains Unavailable."
+}

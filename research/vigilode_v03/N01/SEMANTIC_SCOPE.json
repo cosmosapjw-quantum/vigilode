@@ -1,0 +1,178 @@
+{
+  "node": "V03-N01",
+  "output_port": "minimal_integration_scope",
+  "base_commit": "6e4d94d1d5d004fb4707bcf715997e7305cf3a3b",
+  "next_existing_node": "V03-N02",
+  "topology_change": false,
+  "scientific_disposition": "The source-bound representation/readout and residual-sign bridge is derived, corroborated by finite exact fixtures, and characterized in the declared native f64 cases. This port supplies N02 inputs; it does not enable an FRG runtime capability.",
+  "implemented_this_node": [
+    {
+      "path": "crates/vigilode/tests/frg_representation_bridge.rs",
+      "kind": "characterization_tests",
+      "tests": [
+        "actual_tableau_preserves_main_embedded_and_dense_rows",
+        "native_affine_coordinates_readouts_and_work_are_typed",
+        "recoverable_rhs_preserves_attempt_work_and_then_completes"
+      ],
+      "runtime_evidence": "evidence/attempt02_api_repair/RUNTIME_VALIDATION.json"
+    },
+    {
+      "path": "research/vigilode_v03/N01/exact_bridge_checks.py",
+      "kind": "bounded_exact_oracle_and_negative_checks",
+      "evidence": "EXACT_BRIDGE_RESULTS.json"
+    },
+    {
+      "path": "research/vigilode_v03/N01/run_focused_validation.py",
+      "kind": "bounded_validation_runner",
+      "evidence": "RUNTIME_VALIDATION.json"
+    }
+  ],
+  "production_frg_runtime_implemented": false,
+  "production_solver_source_changes_by_this_node": false,
+  "first_consumer": {
+    "node": "V03-N02",
+    "integration_mode": "additive opt-in, initially observational; no unrequested solver or derivative-policy change",
+    "seam": "crates/rodas5p-integrators/src/sequential.rs::sequential_matrix_free_step_with_inner_forcing_and_residual_accounting",
+    "downstream_readouts": [
+      "sequential.rs::finish_step",
+      "integrate.rs adaptive inner driver"
+    ],
+    "reason": "The attached FRG V1/V2 equations and returned K-stage data share the bound target and stage/readout conventions. Keep existing forcing and driver receipts until a separately implemented witness path is admitted.",
+    "proposed_paths": [
+      "crates/rodas5p-integrators/src/frg_attempt.rs",
+      "crates/rodas5p-integrators/tests/frg_attempt_contract.rs"
+    ],
+    "proposed_interfaces": [
+      "bind_attempt(target_id,epoch,tableau_id,norm_id,h,callback_domain) -> AttemptContext | ContextError",
+      "borrowed target residual view with explicit coordinate, normalization, sign and arithmetic evidence",
+      "used_to_target_defect_ports with one owner per term"
+    ],
+    "implementation_status": "PROPOSED_NOT_IMPLEMENTED"
+  },
+  "required_attempt_schema": [
+    {
+      "field": "source_identity",
+      "semantics": "Exact commit and relevant source/tableau identities; identity is provenance, not a mathematical inequality."
+    },
+    {
+      "field": "coordinates",
+      "semantics": "K or RawU; retain actual effective coefficient/roundoff convention."
+    },
+    {
+      "field": "operator_normalization",
+      "semantics": "M-h*gamma*L versus M/(h*gamma)-L; include h, gamma and mass domain."
+    },
+    {
+      "field": "residual_sign",
+      "semantics": "RHS_MINUS_LHS or explicit projected LHS_MINUS_RHS with admitted sign/lift/normalization conversion."
+    },
+    {
+      "field": "stage_identity",
+      "semantics": "Run/attempt/refinement/stage index, stage candidate, preceding candidate dependencies, t/y/h and abscissa."
+    },
+    {
+      "field": "tableau_identity",
+      "semantics": "Pinned supplied literal bytes and effective f64 rows; readout row type main/embedded/dense/derivative."
+    },
+    {
+      "field": "model_operator_epoch",
+      "semantics": "Model/callback binding, immutable or declared epoch, target-versus-used operator/model; stale identity causes rejection/unavailable."
+    },
+    {
+      "field": "state_and_equation_metrics",
+      "semantics": "Separate spaces, component units/reference scales, metric identity/domain, transport and zero-scale policy."
+    },
+    {
+      "field": "residual_witness",
+      "semantics": "Actual target residual or enclosure, assembly/evaluation uncertainty, domain, provider, sign/normalization and computation work."
+    },
+    {
+      "field": "gain_witness",
+      "semantics": "Reuse existing GainEvidence and its bound LinearTargetId, metric/epoch/assembly semantics; do not recreate Verified from labels."
+    },
+    {
+      "field": "target_used_defects",
+      "semantics": "delta f, delta f_t, delta L including diagonal, delta M; extra state/tableau/time discrepancies when needed; unique ownership."
+    },
+    {
+      "field": "observed_work",
+      "semantics": "Native route receipt with entered/completed/failed/rejected work as actually observable; preserve aggregates, accepted prefix and failure status."
+    },
+    {
+      "field": "unavailable_information",
+      "semantics": "Explicit reason and missing fields where per-kind/per-attempt receipt, full-space residual, domain or inequality witness is not exposed; never infer nominal stages*colors."
+    }
+  ],
+  "existing_witness_reuse": {
+    "types": [
+      "rodas5p_core::residual_gain::GainEvidence",
+      "LinearTargetId",
+      "FrozenMetric",
+      "ResidualGainWitness"
+    ],
+    "existing_variants": [
+      "Verified",
+      "Estimated",
+      "Unavailable"
+    ],
+    "shifted_target_domain": "LinearTargetId::shifted binds I-h*gamma*J. General M needs LinearTargetId::represented with admitted assembly uncertainty, or an explicit justified normalization including residual/norm transport.",
+    "dense_dimension_scope": "Existing admitted small dense witness path at n<=8; no forced explicit matrix on strict matrix-free callbacks.",
+    "required_output": "Preserve native evidence object and target/domain conditions; no trust promotion."
+  },
+  "evidence_classes": [
+    {
+      "class": "derived",
+      "scope": "Fixed-attempt coordinate and residual equations under explicit assumptions."
+    },
+    {
+      "class": "exact_checked",
+      "scope": "70 registered checks in7 families over rational synthetic inputs and exact-decimal models of the supplied snapshot."
+    },
+    {
+      "class": "numerically_checked_and_implementation_verified",
+      "scope": "Native f64 BR03/readout and six callback-mode characterization coverage in7 passing tests; numerical comparisons use the fixed1e-12 scale-aware criterion."
+    },
+    {
+      "class": "rigorous_enclosure",
+      "scope": "Not supplied by N01. Exact fixture equality and approximate native equality do not certify generic residual/gain or whole-flow bounds."
+    }
+  ],
+  "preserved_limitations": [
+    "Full callback/driver/work-trace equality is false in the tested native cases and is not a bridge contract.",
+    "General-mass raw-U equations and P/Ueq connection are derived/exact fixture results; existing raw-U drivers retain their identity-mass domain.",
+    "Generic callback derivative/inverse-gain/full-slab witnesses and richer receipts remain unavailable unless explicitly supplied and bound.",
+    "No DAE flow theorem, spatial convergence fix, temporal order requalification, performance improvement or expanded RC2 support follows from N01.",
+    "Original C1/C2/C7 failures, G0 targets, general production HOLD, protected RC2 tag/asset and historical ledger remain unchanged."
+  ],
+  "next_node_admission": [
+    "Read N01 representation_bridge and callback_work_contract ports with the actual source/evidence scope.",
+    "Implement only N02 proposed context/residual binding and its fixed fixture contract; keep borrowed/fixed-size hot-path design and existing fallback.",
+    "Fail closed on mismatched target/sign/epoch/metric/tableau or unavailable mandatory witness; keep actual attempted work."
+  ],
+  "evidence": {
+    "exact": {
+      "path": "EXACT_BRIDGE_RESULTS.json",
+      "sha256": "ee563d88cf4b1a28ac7de0f8f8c84837bf653d7d33cf2a9fe9092c08f52bee62",
+      "assertions": 70,
+      "families": [
+        "BR01",
+        "BR02",
+        "BR04",
+        "BR05",
+        "BR06",
+        "BR07",
+        "BR08"
+      ]
+    },
+    "runtime": {
+      "path": "evidence/attempt02_api_repair/RUNTIME_VALIDATION.json",
+      "sha256": "0d8980874cf8552e489e7acdb3f7e26bcfb91bf08bcf0c3ea1df96930e825d5f",
+      "tests_passed": 7,
+      "scope": "Three new characterization tests and four selected existing callback tests; not full regression."
+    },
+    "fixture_spec": {
+      "path": "BRIDGE_FIXTURE_SPEC.json",
+      "sha256": "cfdf43ce228b5f75842dd1b3b0c91df191f2df15b968a660db864e4146a5c088"
+    }
+  }
+}
