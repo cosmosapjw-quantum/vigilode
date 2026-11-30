@@ -1,0 +1,1074 @@
+{
+ "schema": "vigilode.uc20261201.capability-matrix.v1",
+ "basis": "aggregates from results/MODULE_INVENTORY.json (static, name level); text fields are audit statements of this run",
+ "reach_legend": {
+  "default": "on a default route",
+  "facade-opt-in": "own facade entry point",
+  "registry": "MethodRegistry catalog entry",
+  "crate-only": "integrator, core or krylov crate only",
+  "isolated": "no consumer outside its tests",
+  "stub": "placeholder",
+  "docs-only": "tables and offline scripts under docs/, no crate module"
+ },
+ "inventory_commit": "f16a45f7 (modules added by this run are not in the aggregates)",
+ "units": [
+  {
+   "id": "I1",
+   "name": "RODAS5P protected drivers",
+   "reach_today": "default",
+   "solver_families": [
+    "rodas5p"
+   ],
+   "module_pattern": "rodas5p_fast\\.rs|rodas5p_fast_dense|rodas5p_matrix_free_fast|dense_output_v2|rodas5p_fast_small\\.rs",
+   "modules": 5,
+   "lines": 14028,
+   "reach_counts": {
+    "library": 2,
+    "facade": 3
+   },
+   "exercise_counts": {
+    "tested": 5
+   },
+   "ledger_verdicts_on_modules": {
+    "PASS": 51,
+    "FAIL": 13
+   },
+   "evidence_before_this_run": "Production. Default path golden tests; scoped rc2; direct routes within 1 to 2 times the best external solver in the mid-adversarial benchmark of 2026-11-29.",
+   "this_run": "Unchanged. E3 (emulated): at matched error it needs 3 to 5 times fewer steps than BDF, about as many factorizations and 6 to 10 times more Jacobians.",
+   "largest_modules": [
+    "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+    "crates/rodas5p-integrators/src/rodas5p_fast.rs",
+    "crates/rodas5p-integrators/src/dense_output_v2.rs",
+    "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs",
+    "crates/rodas5p-integrators/src/rodas5p_fast_small.rs"
+   ]
+  },
+  {
+   "id": "I2",
+   "name": "DOPRI5 and the DOPRI5/RODAS5P switcher",
+   "reach_today": "default",
+   "solver_families": [
+    "dopri5",
+    "switching"
+   ],
+   "module_pattern": "dopri5|explicit|switch|hysteresis",
+   "modules": 7,
+   "lines": 8184,
+   "reach_counts": {
+    "facade": 7
+   },
+   "exercise_counts": {
+    "tested": 7
+   },
+   "ledger_verdicts_on_modules": {
+    "INCONCLUSIVE": 3,
+    "PASS": 38,
+    "FAIL": 6
+   },
+   "evidence_before_this_run": "Production for the explicit method; switcher adopted lineage of loop L1.",
+   "this_run": "Unchanged.",
+   "largest_modules": [
+    "crates/vigilode/src/switching.rs",
+    "crates/rodas5p-integrators/src/dopri5.rs",
+    "crates/vigilode-coupled/src/switching.rs",
+    "crates/rodas5p-integrators/src/dopri5_stiffness.rs",
+    "crates/vigilode/src/explicit.rs"
+   ]
+  },
+  {
+   "id": "I3",
+   "name": "Peer two-step W methods (PPSW1, PTSW2B)",
+   "reach_today": "registry",
+   "solver_families": [
+    "peer"
+   ],
+   "module_pattern": "ppsw1|ptsw2b|peer",
+   "modules": 4,
+   "lines": 3493,
+   "reach_counts": {
+    "facade": 3,
+    "isolated": 1
+   },
+   "exercise_counts": {
+    "tested": 4
+   },
+   "ledger_verdicts_on_modules": {},
+   "evidence_before_this_run": "PPSW1 scoped calibration; step ratio against RODAS5P about 11 on its development cases; VR3-E mutations negative. PTSW2B is an order-2 control method, isolated.",
+   "this_run": "Not run. Section 6.7 of THEORY.md applies to this family without change: a stale-step factor is an exact W-stage solve.",
+   "largest_modules": [
+    "crates/rodas5p-integrators/src/ppsw1.rs",
+    "crates/rodas5p-integrators/src/ptsw2b.rs",
+    "crates/vigilode/src/selection/peer.rs",
+    "crates/rodas5p-integrators/src/ppsw1_linear_backend.rs"
+   ]
+  },
+  {
+   "id": "I4",
+   "name": "BDF1/2 and Radau IIA(3) reference implementations",
+   "reach_today": "registry",
+   "solver_families": [
+    "bdf",
+    "radau"
+   ],
+   "module_pattern": "(^|/)bdf|radau",
+   "modules": 2,
+   "lines": 2062,
+   "reach_counts": {
+    "facade": 2
+   },
+   "exercise_counts": {
+    "tested": 2
+   },
+   "ledger_verdicts_on_modules": {},
+   "evidence_before_this_run": "Reference implementations only; bit-for-bit adapters.",
+   "this_run": "Unchanged.",
+   "largest_modules": [
+    "crates/rodas5p-integrators/src/bdf.rs",
+    "crates/rodas5p-integrators/src/radau.rs"
+   ]
+  },
+  {
+   "id": "I5",
+   "name": "Exponential integrators (PEXPRB54s4, phi actions, Lawson)",
+   "reach_today": "registry",
+   "solver_families": [
+    "exponential",
+    "lawson"
+   ],
+   "module_pattern": "exponential|pexprb|lawson|taylor_phi|phi",
+   "modules": 6,
+   "lines": 6537,
+   "reach_counts": {
+    "library": 2,
+    "facade": 4
+   },
+   "exercise_counts": {
+    "tested": 6
+   },
+   "ledger_verdicts_on_modules": {
+    "PASS": 5,
+    "FAIL": 3
+   },
+   "evidence_before_this_run": "PEXPRB: 0.136 of the accepted steps and 7 times fewer JVPs than the matrix-free policy P1, slower in time (893 to 2463 allocations per step at n 32 to 128).",
+   "this_run": "Not run. Recycle proposal in NEGATIVE_RECYCLE.json (allocation-free phi kernel, large n).",
+   "largest_modules": [
+    "crates/rodas5p-integrators/src/exponential.rs",
+    "crates/rodas5p-core/src/taylor_phi_total.rs",
+    "crates/rodas5p-integrators/src/g2_exponential_gate.rs",
+    "crates/rodas5p-integrators/src/adaptive_exponential.rs",
+    "crates/rodas5p-core/src/taylor_phi.rs"
+   ]
+  },
+  {
+   "id": "I6",
+   "name": "Lagged-LU RODAS5P (B1 family) with relaxations",
+   "reach_today": "registry",
+   "solver_families": [
+    "rodas5p"
+   ],
+   "module_pattern": "rodas5p_lagged|resolvent_transport",
+   "modules": 1,
+   "lines": 1474,
+   "reach_counts": {
+    "facade": 1
+   },
+   "exercise_counts": {
+    "tested": 1
+   },
+   "ledger_verdicts_on_modules": {
+    "FAIL": 1
+   },
+   "evidence_before_this_run": "B1c failed its count gate (L-0141).",
+   "this_run": "Cayley relaxation fails the count gate (0.525, 0.561); transported preconditioner passes it (0.300, 0.193 with two terms). Wall time 1.7 to 11 times the protected driver on every measured case. Reachable through MethodParams::lagged_relaxation.",
+   "largest_modules": [
+    "crates/rodas5p-integrators/src/rodas5p_lagged.rs"
+   ]
+  },
+  {
+   "id": "I7",
+   "name": "Frozen W5 tables of VR3 (RADAU-13, GAUSS-13, D6-16, 58-stage witness)",
+   "reach_today": "docs-only",
+   "solver_families": [
+    "w-method"
+   ],
+   "module_pattern": "vr3|w5_|wmethod|level_tableau",
+   "modules": 0,
+   "lines": 0,
+   "reach_counts": {},
+   "exercise_counts": {},
+   "ledger_verdicts_on_modules": {},
+   "evidence_before_this_run": "Offline constructions and coefficient tables under docs/vigilode_vr3b, vr3c, vr3d; no module in any crate. The VR3-D report evaluates them in the matrix-free exact-JVP regime (median speedup against P1 0.18 to 0.43).",
+   "this_run": "Emulated: order 5 for any matrix confirmed; stiff order reduction on Robertson, HIRES, OREGO; competitive in steps on the 1D Brusselator. Frozen-Jacobian arms in E3, E4, E7.",
+   "largest_modules": []
+  },
+  {
+   "id": "L1",
+   "name": "Dense LU kernels (in place, column extents, faer)",
+   "reach_today": "default",
+   "solver_families": [
+    "rodas5p",
+    "bdf",
+    "radau"
+   ],
+   "module_pattern": "lu_research|stage_clients/dense_lu\\.rs|matrix\\.rs|linear_solve",
+   "modules": 2,
+   "lines": 749,
+   "reach_counts": {
+    "facade": 2
+   },
+   "exercise_counts": {
+    "tested": 2
+   },
+   "ledger_verdicts_on_modules": {
+    "FAIL": 1
+   },
+   "evidence_before_this_run": "Protected.",
+   "this_run": "K1: elimination is blocked; the stored-factor solve and the dense product are single running sums (about one sixth of the elimination's rate per operation).",
+   "largest_modules": [
+    "crates/rodas5p-core/src/matrix.rs",
+    "crates/rodas5p-integrators/src/stage_clients/dense_lu.rs"
+   ]
+  },
+  {
+   "id": "L2",
+   "name": "Banded kernels and banded stage clients (tight, two-way)",
+   "reach_today": "facade-opt-in",
+   "solver_families": [
+    "rodas5p"
+   ],
+   "module_pattern": "banded",
+   "modules": 3,
+   "lines": 1331,
+   "reach_counts": {
+    "library": 1,
+    "facade": 2
+   },
+   "exercise_counts": {
+    "tested": 3
+   },
+   "ledger_verdicts_on_modules": {
+    "PASS": 1
+   },
+   "evidence_before_this_run": "Tight is bit-identical to the protected kernel; two-way agrees to rounding.",
+   "this_run": "Reachable through MethodParams::stages. UC-C5: 2.4 to 36 times slower than the sparse client on 2D grids with bandwidth 48 to 160, 13 to 33 times slower in 3D.",
+   "largest_modules": [
+    "crates/rodas5p-integrators/src/stage_clients/banded_two_way.rs",
+    "crates/rodas5p-integrators/src/stage_clients/banded_tight.rs",
+    "crates/rodas5p-integrators/src/banded_exact_tests.rs"
+   ]
+  },
+  {
+   "id": "L3",
+   "name": "Matrix-free GMRES stage solves and the column-tested policies",
+   "reach_today": "default",
+   "solver_families": [
+    "rodas5p"
+   ],
+   "module_pattern": "stage_clients/krylov|gmres|lgmres|arnoldi",
+   "modules": 10,
+   "lines": 7862,
+   "reach_counts": {
+    "facade": 4,
+    "library": 6
+   },
+   "exercise_counts": {
+    "tested": 10
+   },
+   "ledger_verdicts_on_modules": {
+    "FAIL": 8,
+    "PASS": 15
+   },
+   "evidence_before_this_run": "Shipped route; P1 and P2 opt-in (6 to 14 times fewer JVPs than shipped on their development set).",
+   "this_run": "Reachable through MethodParams::stages. UC-C5: in 2D both policies reject steps from 9216 unknowns and are 8 to 100 times slower than the sparse client; in 3D the policy P2 is the fastest route of the four (1.5 to 5.5 times faster than the sparse client from 12^3 to 24^3).",
+   "largest_modules": [
+    "crates/rodas5p-integrators/src/stage_clients/krylov.rs",
+    "crates/rodas5p-krylov/src/gmres_staged.rs",
+    "crates/rodas5p-krylov/src/gmres.rs",
+    "crates/rodas5p-krylov/src/gmres_into.rs",
+    "crates/rodas5p-krylov/src/gmres_givens.rs"
+   ]
+  },
+  {
+   "id": "L4",
+   "name": "Separable (Fourier) stage solver on the sphere and the box",
+   "reach_today": "facade-opt-in",
+   "solver_families": [
+    "rodas5p"
+   ],
+   "module_pattern": "separable|fourier|longitude",
+   "modules": 5,
+   "lines": 3198,
+   "reach_counts": {
+    "library": 2,
+    "facade": 3
+   },
+   "exercise_counts": {
+    "tested": 4,
+    "indirect-only": 1
+   },
+   "ledger_verdicts_on_modules": {
+    "FAIL": 5,
+    "PASS": 2
+   },
+   "evidence_before_this_run": "Exact stage solves for a declared constant-coefficient operator; run of 2026-11-24.",
+   "this_run": "Reachable through MethodParams::separable.",
+   "largest_modules": [
+    "crates/vigilode/src/spatial/separable.rs",
+    "crates/rodas5p-integrators/src/fourier_path_certificate.rs",
+    "crates/rodas5p-integrators/src/fourier_path_candidate/warp.rs",
+    "crates/rodas5p-integrators/src/fourier_path_candidate.rs",
+    "crates/vigilode/src/spatial/longitude.rs"
+   ]
+  },
+  {
+   "id": "L5",
+   "name": "Sparse direct LU",
+   "reach_today": "crate-only",
+   "solver_families": [
+    "rodas5p"
+   ],
+   "module_pattern": "sparse_direct|stage_clients/sparse_lu",
+   "modules": 2,
+   "lines": 223,
+   "reach_counts": {
+    "facade": 1,
+    "isolated": 1
+   },
+   "exercise_counts": {
+    "tested": 1,
+    "none": 1
+   },
+   "ledger_verdicts_on_modules": {
+    "PASS": 1
+   },
+   "evidence_before_this_run": "Kernel used by tests only; the stage client was a one-line stub.",
+   "this_run": "Stage client implemented (coloured JVP assembly, one symbolic analysis). Agrees with the dense driver step for step. Fastest route of UC-C5 in 2D at every size; in 3D second to the matrix-free policy P2. Not yet in the facade.",
+   "largest_modules": [
+    "crates/rodas5p-core/src/sparse_direct.rs",
+    "crates/rodas5p-integrators/src/stage_clients/sparse_lu.rs"
+   ]
+  },
+  {
+   "id": "L6",
+   "name": "Structured and Schur stage solvers (graph Schur, bordered, low rank, collective)",
+   "reach_today": "facade-opt-in",
+   "solver_families": [
+    "rodas5p"
+   ],
+   "module_pattern": "graph_schur|structured|bordered|low_rank|collective_direct|schur",
+   "modules": 9,
+   "lines": 2752,
+   "reach_counts": {
+    "library": 2,
+    "facade": 7
+   },
+   "exercise_counts": {
+    "tested": 8,
+    "indirect-only": 1
+   },
+   "ledger_verdicts_on_modules": {
+    "PASS": 8,
+    "INCONCLUSIVE": 1,
+    "FAIL": 1
+   },
+   "evidence_before_this_run": "Own front doors (structured, graph_schur, low_rank_endpoint).",
+   "this_run": "Not run. Not reachable through the registry (plan node UC-P3).",
+   "largest_modules": [
+    "crates/rodas5p-integrators/src/source_owned_graph_schur.rs",
+    "crates/rodas5p-integrators/src/collective_direct.rs",
+    "crates/vigilode/src/low_rank_endpoint.rs",
+    "crates/rodas5p-core/src/bordered.rs",
+    "crates/rodas5p-core/src/low_rank_bordered.rs"
+   ]
+  },
+  {
+   "id": "L7",
+   "name": "Krylov recycling and shifted families (GCRO-DR, block GMRES, shared-shift jet and policy, secant preconditioner)",
+   "reach_today": "crate-only",
+   "solver_families": [
+    "rodas5p"
+   ],
+   "module_pattern": "gcrodr|block_gmres|shared_shift|secant_preconditioner|recycl",
+   "modules": 5,
+   "lines": 4055,
+   "reach_counts": {
+    "library": 4,
+    "isolated": 1
+   },
+   "exercise_counts": {
+    "tested": 5
+   },
+   "ledger_verdicts_on_modules": {
+    "PASS": 8,
+    "FAIL": 5
+   },
+   "evidence_before_this_run": "GCRO-DR negative (L-0046 to L-0058), shared basis negative (L-0315), secant preconditioner without a driver.",
+   "this_run": "E5: with a stale factor as preconditioner the remainder is not of low rank; a shared space does not remove it.",
+   "largest_modules": [
+    "crates/rodas5p-krylov/src/gcrodr.rs",
+    "crates/rodas5p-krylov/src/secant_preconditioner.rs",
+    "crates/rodas5p-core/src/shared_shift_policy.rs",
+    "crates/rodas5p-krylov/src/block_gmres.rs",
+    "crates/rodas5p-core/src/shared_shift_jet.rs"
+   ]
+  },
+  {
+   "id": "L8",
+   "name": "Polynomial, Leja and Chebyshev actions and resolvents",
+   "reach_today": "crate-only",
+   "solver_families": [
+    "exponential"
+   ],
+   "module_pattern": "leja_action|polynomial_action|polynomial_resolvent|chebyshev|laguerre",
+   "modules": 5,
+   "lines": 10095,
+   "reach_counts": {
+    "library": 4,
+    "facade": 1
+   },
+   "exercise_counts": {
+    "tested": 5
+   },
+   "ledger_verdicts_on_modules": {
+    "PASS": 22,
+    "FAIL": 5
+   },
+   "evidence_before_this_run": "Research only by their own headers; no integrator calls them.",
+   "this_run": "Not run.",
+   "largest_modules": [
+    "crates/rodas5p-core/src/leja_action.rs",
+    "crates/rodas5p-core/src/polynomial_action.rs",
+    "crates/rodas5p-integrators/src/polynomial_resolvent.rs",
+    "crates/rodas5p-core/src/polynomial_action/router.rs",
+    "crates/rodas5p-core/src/laguerre_adjoint.rs"
+   ]
+  },
+  {
+   "id": "L9",
+   "name": "Stage client kit (coloured and threaded assembly, speculative Jacobian, threaded reuse, timing)",
+   "reach_today": "crate-only",
+   "solver_families": [
+    "rodas5p"
+   ],
+   "module_pattern": "stage_clients/(assembly|speculative|dense_lu_reuse|timed)",
+   "modules": 8,
+   "lines": 4092,
+   "reach_counts": {
+    "library": 3,
+    "facade": 3,
+    "isolated": 2
+   },
+   "exercise_counts": {
+    "tested": 7,
+    "indirect-only": 1
+   },
+   "ledger_verdicts_on_modules": {
+    "FAIL": 3,
+    "PASS": 4,
+    "INCONCLUSIVE": 1
+   },
+   "evidence_before_this_run": "Parallel finite-difference Jacobian pays only when the right-hand side dominates (L-0331); speculative Jacobian failed an ill-posed gate (L-0316).",
+   "this_run": "The sparse client reuses the pattern and the colouring of the assembly client.",
+   "largest_modules": [
+    "crates/rodas5p-integrators/src/stage_clients/assembly/engine.rs",
+    "crates/rodas5p-integrators/src/stage_clients/assembly.rs",
+    "crates/rodas5p-integrators/src/stage_clients/speculative.rs",
+    "crates/rodas5p-integrators/src/stage_clients/dense_lu_reuse.rs",
+    "crates/rodas5p-integrators/src/stage_clients/assembly/multi.rs"
+   ]
+  },
+  {
+   "id": "C1",
+   "name": "FRG observation, guard and goal layer (v0.3 N01 to N14)",
+   "reach_today": "crate-only",
+   "solver_families": [
+    "rodas5p"
+   ],
+   "module_pattern": "frg_",
+   "modules": 10,
+   "lines": 7711,
+   "reach_counts": {
+    "library": 5,
+    "facade": 4,
+    "isolated": 1
+   },
+   "exercise_counts": {
+    "tested": 10
+   },
+   "ledger_verdicts_on_modules": {},
+   "evidence_before_this_run": "18 integration binaries, 108 tests in the N14 package; closed with NO_SOLVER_RELEASE.",
+   "this_run": "Audited, not run.",
+   "largest_modules": [
+    "crates/rodas5p-integrators/src/frg_inner_budget.rs",
+    "crates/rodas5p-integrators/src/frg_stage_enclosure.rs",
+    "crates/rodas5p-integrators/src/frg_reconstruction_goal.rs",
+    "crates/rodas5p-integrators/src/frg_guard.rs",
+    "crates/rodas5p-core/src/frg_connection.rs"
+   ]
+  },
+  {
+   "id": "C2",
+   "name": "Certificates and enclosures",
+   "reach_today": "crate-only",
+   "solver_families": [
+    "rodas5p"
+   ],
+   "module_pattern": "certif|enclosure|outward|interval|nonnormal_certificate|trace_certificate",
+   "modules": 11,
+   "lines": 8506,
+   "reach_counts": {
+    "library": 5,
+    "facade": 3,
+    "isolated": 3
+   },
+   "exercise_counts": {
+    "tested": 11
+   },
+   "ledger_verdicts_on_modules": {
+    "PASS": 9,
+    "FAIL": 11
+   },
+   "evidence_before_this_run": "Mixed ledger record; several certificates are diagnostics by their own headers.",
+   "this_run": "Not run.",
+   "largest_modules": [
+    "crates/rodas5p-integrators/src/outward_certificate.rs",
+    "crates/rodas5p-integrators/src/fourier_path_certificate.rs",
+    "crates/rodas5p-integrators/src/audit2_stage_certificate_research.rs",
+    "crates/rodas5p-core/src/nonnormal_certificate.rs",
+    "crates/rodas5p-integrators/src/frg_stage_enclosure.rs"
+   ]
+  },
+  {
+   "id": "C3",
+   "name": "Causal and transactional control, error budgets",
+   "reach_today": "crate-only",
+   "solver_families": [
+    "rodas5p"
+   ],
+   "module_pattern": "causal|transaction|budget",
+   "modules": 14,
+   "lines": 9842,
+   "reach_counts": {
+    "facade": 9,
+    "isolated": 1,
+    "library": 4
+   },
+   "exercise_counts": {
+    "tested": 14
+   },
+   "ledger_verdicts_on_modules": {
+    "PASS": 17,
+    "FAIL": 6,
+    "INCONCLUSIVE": 1
+   },
+   "evidence_before_this_run": "Research controllers; the native solver is unchanged by them.",
+   "this_run": "Not run.",
+   "largest_modules": [
+    "crates/rodas5p-integrators/src/transactional_q1_q2.rs",
+    "crates/rodas5p-integrators/src/audit2_reusable_transaction_research.rs",
+    "crates/rodas5p-integrators/src/frg_inner_budget.rs",
+    "crates/rodas5p-integrators/src/transaction.rs",
+    "crates/rodas5p-integrators/src/global_budget.rs"
+   ]
+  },
+  {
+   "id": "C4",
+   "name": "Step-size and stage-target controllers",
+   "reach_today": "facade-opt-in",
+   "solver_families": [
+    "rodas5p"
+   ],
+   "module_pattern": "controller|stage_target|path_controller",
+   "modules": 5,
+   "lines": 2352,
+   "reach_counts": {
+    "library": 4,
+    "facade": 1
+   },
+   "exercise_counts": {
+    "tested": 5
+   },
+   "ledger_verdicts_on_modules": {
+    "PASS": 4,
+    "FAIL": 1
+   },
+   "evidence_before_this_run": "PredictiveCapped and CoupledGuarded negative (L-0090 to L-0098).",
+   "this_run": "E4: a step dead band [0.9, 1.6) is what makes a frozen factor useful for a W method; no native controller has one.",
+   "largest_modules": [
+    "crates/rodas5p-integrators/src/path_controller.rs",
+    "crates/rodas5p-integrators/src/stage_target_policy.rs",
+    "crates/rodas5p-integrators/src/raw_stage_target.rs",
+    "crates/rodas5p-integrators/src/stage_target.rs",
+    "crates/rodas5p-integrators/src/controller_telemetry.rs"
+   ]
+  },
+  {
+   "id": "C5",
+   "name": "Events, dense output, polynomial events",
+   "reach_today": "default",
+   "solver_families": [
+    "rodas5p"
+   ],
+   "module_pattern": "event|dense_output|interpol",
+   "modules": 7,
+   "lines": 7344,
+   "reach_counts": {
+    "facade": 6,
+    "library": 1
+   },
+   "exercise_counts": {
+    "tested": 7
+   },
+   "ledger_verdicts_on_modules": {
+    "PASS": 2
+   },
+   "evidence_before_this_run": "Protected fast dense drivers.",
+   "this_run": "Unchanged.",
+   "largest_modules": [
+    "crates/rodas5p-integrators/src/dense_output_v2.rs",
+    "crates/rodas5p-integrators/src/retro_event_poly.rs",
+    "crates/rodas5p-integrators/src/retro_physical_event.rs",
+    "crates/vigilode/src/events.rs",
+    "crates/rodas5p-integrators/src/affine_event_certificate.rs"
+   ]
+  },
+  {
+   "id": "C6",
+   "name": "Adjoints and dual weights",
+   "reach_today": "facade-opt-in",
+   "solver_families": [
+    "rodas5p"
+   ],
+   "module_pattern": "adjoint|dual",
+   "modules": 14,
+   "lines": 8110,
+   "reach_counts": {
+    "library": 3,
+    "facade": 11
+   },
+   "exercise_counts": {
+    "tested": 12,
+    "indirect-only": 2
+   },
+   "ledger_verdicts_on_modules": {
+    "PASS": 46,
+    "FAIL": 7,
+    "INCONCLUSIVE": 3
+   },
+   "evidence_before_this_run": "M2 and spatial adjoint contracts.",
+   "this_run": "Not run.",
+   "largest_modules": [
+    "crates/rodas5p-core/src/residual_gain.rs",
+    "crates/vigilode/src/spatial/adjoint.rs",
+    "crates/vigilode/src/spatial/shifted_adjoint.rs",
+    "crates/vigilode/src/dae_evolution/retained/slabs/nonlinear_adjoint/secant.rs",
+    "crates/rodas5p-integrators/src/frg_stage_dual.rs"
+   ]
+  },
+  {
+   "id": "S1",
+   "name": "Method of lines on Cartesian grids and the sphere",
+   "reach_today": "facade-opt-in",
+   "solver_families": [
+    "rodas5p",
+    "dopri5"
+   ],
+   "module_pattern": "(^|/)mol/|spatial|sphere|cartesian|gray_scott",
+   "modules": 18,
+   "lines": 9946,
+   "reach_counts": {
+    "library": 3,
+    "isolated": 3,
+    "facade": 12
+   },
+   "exercise_counts": {
+    "tested": 17,
+    "indirect-only": 1
+   },
+   "ledger_verdicts_on_modules": {
+    "PASS": 43,
+    "FAIL": 8,
+    "INCONCLUSIVE": 3
+   },
+   "evidence_before_this_run": "Original spatial gates C1, C2, C7 failed (1.785, 1.489, 1.333 against 1.9) and are preserved.",
+   "this_run": "UC-C5 adds a non-separable test problem and measures four stage linear algebra routes on it: the sparse client leads in 2D, the matrix-free policy P2 in 3D.",
+   "largest_modules": [
+    "crates/vigilode/src/spatial/primal_replay.rs",
+    "crates/vigilode/src/spatial/adjoint.rs",
+    "crates/vigilode/src/spatial/separable.rs",
+    "crates/vigilode/src/spatial/shifted_adjoint.rs",
+    "crates/rodas5p-integrators/src/mol/reaction.rs"
+   ]
+  },
+  {
+   "id": "S2",
+   "name": "Oscillatory structure (packets, collective models, damped moments)",
+   "reach_today": "crate-only",
+   "solver_families": [
+    "lawson",
+    "rodas5p"
+   ],
+   "module_pattern": "packet|collective_model|damped|oscillat|modal",
+   "modules": 13,
+   "lines": 9876,
+   "reach_counts": {
+    "library": 5,
+    "isolated": 1,
+    "facade": 7
+   },
+   "exercise_counts": {
+    "tested": 13
+   },
+   "ledger_verdicts_on_modules": {
+    "PASS": 18
+   },
+   "evidence_before_this_run": "Declared-model research kernels.",
+   "this_run": "Not run.",
+   "largest_modules": [
+    "crates/rodas5p-integrators/src/packet_window.rs",
+    "crates/rodas5p-integrators/src/packet_trajectory.rs",
+    "crates/rodas5p-integrators/src/packet_curve.rs",
+    "crates/rodas5p-core/src/damped_moments.rs",
+    "crates/rodas5p-integrators/src/packet_verified_trajectory.rs"
+   ]
+  },
+  {
+   "id": "S3",
+   "name": "Homotopy and continuation",
+   "reach_today": "crate-only",
+   "solver_families": [
+    "rodas5p"
+   ],
+   "module_pattern": "homotopy|continuation|fixed_point|quadratic_branch",
+   "modules": 9,
+   "lines": 8249,
+   "reach_counts": {
+    "facade": 5,
+    "library": 3,
+    "isolated": 1
+   },
+   "exercise_counts": {
+    "tested": 9
+   },
+   "ledger_verdicts_on_modules": {
+    "INCONCLUSIVE": 3,
+    "FAIL": 3,
+    "PASS": 2
+   },
+   "evidence_before_this_run": "Negative rows L-0008, L-0017.",
+   "this_run": "Not run.",
+   "largest_modules": [
+    "crates/vigilode-coupled/src/rhs_homotopy.rs",
+    "crates/rodas5p-integrators/src/homotopy.rs",
+    "crates/rodas5p-integrators/src/homotopy_experiments.rs",
+    "crates/rodas5p-integrators/src/homotopy_order_policy.rs",
+    "crates/rodas5p-integrators/src/nonlinear_homotopy.rs"
+   ]
+  },
+  {
+   "id": "S4",
+   "name": "Stage and ensemble parallelism",
+   "reach_today": "crate-only",
+   "solver_families": [
+    "rodas5p",
+    "dopri5"
+   ],
+   "module_pattern": "stage_batch|small_batch|ensemble|parallel",
+   "modules": 4,
+   "lines": 1662,
+   "reach_counts": {
+    "facade": 2,
+    "library": 2
+   },
+   "exercise_counts": {
+    "tested": 4
+   },
+   "ledger_verdicts_on_modules": {
+    "PASS": 6,
+    "INCONCLUSIVE": 2,
+    "FAIL": 2
+   },
+   "evidence_before_this_run": "Lane batch 0.93 (L-0089); Schwarz stage chain negative (L-0304).",
+   "this_run": "Not run.",
+   "largest_modules": [
+    "crates/rodas5p-integrators/src/stage_batch.rs",
+    "crates/rodas5p-integrators/src/rodas5p_fast_small_batch.rs",
+    "crates/rodas5p-integrators/src/parallel.rs",
+    "crates/vigilode/src/explicit_ensemble.rs"
+   ]
+  },
+  {
+   "id": "S5",
+   "name": "Retro dictionary, WARP pencils, invariant module, chart transport",
+   "reach_today": "crate-only",
+   "solver_families": [
+    "rodas5p"
+   ],
+   "module_pattern": "retro|warp|invariant_module|chart",
+   "modules": 28,
+   "lines": 23752,
+   "reach_counts": {
+    "isolated": 4,
+    "facade": 20,
+    "library": 4
+   },
+   "exercise_counts": {
+    "tested": 23,
+    "none": 1,
+    "indirect-only": 4
+   },
+   "ledger_verdicts_on_modules": {
+    "PASS": 22,
+    "FAIL": 2,
+    "INCONCLUSIVE": 1
+   },
+   "evidence_before_this_run": "Research only by their own headers.",
+   "this_run": "Not run.",
+   "largest_modules": [
+    "crates/rodas5p-integrators/src/retro_dae_evolution.rs",
+    "crates/rodas5p-integrators/src/retro_dae_init.rs",
+    "crates/rodas5p-integrators/src/retro_event_poly.rs",
+    "crates/rodas5p-integrators/src/retro_foundation.rs",
+    "crates/rodas5p-integrators/src/retro_hybrid_reset.rs"
+   ]
+  },
+  {
+   "id": "S6",
+   "name": "Registry, router and selection evidence",
+   "reach_today": "default",
+   "solver_families": [
+    "all"
+   ],
+   "module_pattern": "selection|registry|router|unified|work_model|analyzer",
+   "modules": 19,
+   "lines": 10960,
+   "reach_counts": {
+    "facade": 17,
+    "library": 2
+   },
+   "exercise_counts": {
+    "tested": 17,
+    "indirect-only": 1,
+    "none": 1
+   },
+   "ledger_verdicts_on_modules": {
+    "PASS": 31,
+    "FAIL": 4,
+    "INCONCLUSIVE": 1
+   },
+   "evidence_before_this_run": "Nine catalog entries; typed plans and refusals; opt-in ranking with fallback.",
+   "this_run": "MethodParams gains stages, separable and lagged_relaxation; no default changed.",
+   "largest_modules": [
+    "crates/vigilode/src/selection/frontend.rs",
+    "crates/vigilode/src/registry.rs",
+    "crates/rodas5p-integrators/src/unified_gates.rs",
+    "crates/rodas5p-integrators/src/unified_screen.rs",
+    "crates/rodas5p-core/src/polynomial_action/router.rs"
+   ]
+  }
+ ],
+ "pairs": [
+  {
+   "a": "I6",
+   "b": "L1",
+   "status": "tried-negative",
+   "note": "Stored dense factor as preconditioner of exact stage solves: count gate passes with transport, cost negative (UC-C3, UC-N3-local)."
+  },
+  {
+   "a": "I6",
+   "b": "L5",
+   "status": "ruled-out",
+   "note": "Stored sparse factor: predicted cost ratio 0.9 to 1.1 against the fresh sparse route (K2, E6), and in 3D the fresh sparse route is itself 1.5 to 5.5 times slower than the matrix-free policy P2 (UC-C5)."
+  },
+  {
+   "a": "I6",
+   "b": "L7",
+   "status": "ruled-out",
+   "note": "Shared Krylov space over a stale factor: the remainder has full rank above the stage tolerance (E5)."
+  },
+  {
+   "a": "I6",
+   "b": "L3",
+   "status": "tried-negative",
+   "note": "GMRES with the stored factor (b1b) is invariant under the scalar relaxation; the transport as its preconditioner was not run."
+  },
+  {
+   "a": "I7",
+   "b": "C4",
+   "status": "never",
+   "note": "W5 table, frozen Jacobian, held step: emulated in E4 and E7; needs a native controller with a dead band."
+  },
+  {
+   "a": "I7",
+   "b": "L5",
+   "status": "never",
+   "note": "The same on a sparse factor in 2D and 3D: the candidate with the best emulated profile for parabolic problems (plan node UC-W1)."
+  },
+  {
+   "a": "I7",
+   "b": "L4",
+   "status": "never",
+   "note": "A W method with the separable operator as its matrix needs no Jacobian at all for a reaction-diffusion problem (plan node UC-W2)."
+  },
+  {
+   "a": "I3",
+   "b": "L5",
+   "status": "never",
+   "note": "Peer W method on a sparse factor: the stale-step argument of section 6.7 applies; PPSW1 has a dense backend only."
+  },
+  {
+   "a": "I3",
+   "b": "L4",
+   "status": "never",
+   "note": "Peer W method with the separable operator as its matrix."
+  },
+  {
+   "a": "I1",
+   "b": "L5",
+   "status": "tried-positive",
+   "note": "RODAS5P with the sparse stage client: fastest route in 2D (UC-C5)."
+  },
+  {
+   "a": "I1",
+   "b": "L4",
+   "status": "tried-positive",
+   "note": "RODAS5P with the separable stage solver (run of 2026-11-24)."
+  },
+  {
+   "a": "I1",
+   "b": "L6",
+   "status": "tried-positive",
+   "note": "RODAS5P with structured stage solvers through their own front doors."
+  },
+  {
+   "a": "L5",
+   "b": "L9",
+   "status": "never",
+   "note": "Coloured finite differences instead of a JVP for the sparse client (the assembly client has the code; plan node UC-P1)."
+  },
+  {
+   "a": "L5",
+   "b": "C5",
+   "status": "never",
+   "note": "Sparse route with dense output and events (the client driver returns end points only)."
+  },
+  {
+   "a": "L3",
+   "b": "L5",
+   "status": "never",
+   "note": "Sparse factor of an old state as preconditioner of the matrix-free route (incomplete or exact). The matrix-free route has no preconditioner slot in the facade."
+  },
+  {
+   "a": "L3",
+   "b": "L4",
+   "status": "never",
+   "note": "Separable operator as preconditioner of GMRES for a variable-coefficient problem: the standard remedy for the failure seen in UC-C5."
+  },
+  {
+   "a": "I5",
+   "b": "L5",
+   "status": "never",
+   "note": "Exponential Rosenbrock with a rational (shift-invert) Krylov space on the sparse factor."
+  },
+  {
+   "a": "I5",
+   "b": "L8",
+   "status": "never",
+   "note": "PEXPRB with the Leja action instead of the fused Krylov kernel (allocation-free by construction)."
+  },
+  {
+   "a": "C1",
+   "b": "I6",
+   "status": "never",
+   "note": "FRG guard as the stopping rule of the lagged iteration instead of the fixed stage targets."
+  },
+  {
+   "a": "C4",
+   "b": "I1",
+   "status": "tried-negative",
+   "note": "PredictiveCapped and CoupledGuarded on the protected method (L-0090 to L-0098)."
+  },
+  {
+   "a": "S4",
+   "b": "L5",
+   "status": "never",
+   "note": "Factor once, solve the eight stage right-hand sides of a level tableau as one block (the sparse solver takes one vector today)."
+  },
+  {
+   "a": "S1",
+   "b": "L5",
+   "status": "tried-positive",
+   "note": "Non-separable grid problem on the sparse route: leads in 2D, not in 3D (UC-C5)."
+  },
+  {
+   "a": "S1",
+   "b": "L6",
+   "status": "never",
+   "note": "Graph Schur ordering on a 3D grid against faer's default ordering."
+  },
+  {
+   "a": "L7",
+   "b": "L4",
+   "status": "never",
+   "note": "Invariant-module chart or shared-shift jet around the separable operator."
+  }
+ ],
+ "pair_counts": {
+  "tried-negative": 3,
+  "ruled-out": 2,
+  "never": 15,
+  "tried-positive": 4
+ },
+ "shortlist": [
+  {
+   "rank": 1,
+   "pair": [
+    "I1",
+    "L5"
+   ],
+   "title": "Sparse direct route in the facade and the registry",
+   "why": "Measured: fastest stage linear algebra on a non-separable grid in 2D at every size (2.4 to 36 times the banded driver, 1.9 to 87 times the better matrix-free policy); the method is unchanged, only the elimination differs.",
+   "plan": "UC-P1"
+  },
+  {
+   "rank": 2,
+   "pair": [
+    "L3",
+    "L4"
+   ],
+   "title": "Separable operator as a preconditioner of the matrix-free route",
+   "why": "In 3D the matrix-free policy P2 is already the fastest route; in 2D both policies reject steps from 9216 unknowns. A preconditioner is what keeps the 3D lead as the grid grows; the operator and its exact solver exist.",
+   "plan": "UC-P2"
+  },
+  {
+   "rank": 3,
+   "pair": [
+    "I7",
+    "L5"
+   ],
+   "title": "W5 table with a frozen sparse factor and a held step",
+   "why": "Emulated on the Brusselator (E7): 0.44 to 0.91 of the steps of RODAS5P, 0.1 to 0.3 factorizations per step, 8 to 15 Jacobians per run, no extra solve when the step changes. Fails on stiff nonlinear problems; the route must be refused there. Target: 2D.",
+   "plan": "UC-W1"
+  },
+  {
+   "rank": 4,
+   "pair": [
+    "I7",
+    "L4"
+   ],
+   "title": "W method with the separable operator as its matrix",
+   "why": "No Jacobian, no factorization: one transform per stage. Order holds for any matrix; accuracy depends on how much of the stiffness the operator carries.",
+   "plan": "UC-W2"
+  },
+  {
+   "rank": 5,
+   "pair": [
+    "I5",
+    "L8"
+   ],
+   "title": "PEXPRB with an allocation-free action at large n",
+   "why": "The step and JVP counts are the best in the repository; the time is lost in allocation.",
+   "plan": "UC-X1"
+  }
+ ]
+}

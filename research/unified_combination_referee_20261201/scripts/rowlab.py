@@ -126,7 +126,7 @@ class Work:
 @dataclass
 class Policy:
     kind: str = "fresh"            # fresh | frozen | lagged | lagged-jf
-    factor: str = "refactor"       # refactor | transport        (frozen)
+    factor: str = "refactor"       # refactor | transport | scaled (frozen)
     relaxation: str = "cayley"     # unit | cayley              (lagged)
     max_age: int = 50              # accepted steps before a proactive refresh (frozen, lagged)
     kappa_max: float = 0.5         # refactor when |kappa| exceeds this (transport, lagged)
@@ -204,6 +204,16 @@ class Stepper:
                 self._factor(z, self.T)
                 return lambda rhs, stage: self._back(rhs), 1
             kappa = (z - self.z_p) / (z + self.z_p)
+            if p.factor == "scaled":
+                # A W-method admits any matrix in place of the Jacobian. The stored factor of
+                # z_p I - T is 1/c times the factor of z I - c T with c = z / z_p = h_p / h, so one
+                # stored solve times z_p / z is the stage solve of the W-method with the matrix c T:
+                # no factorization and no extra solve. The step ratio is bounded as for transport.
+                if abs(kappa) > p.kappa_max:
+                    self._factor(z, self.T)
+                    return lambda rhs, stage: self._back(rhs), 1
+                s = self.z_p / z
+                return lambda rhs, stage: s * self._back(rhs), 1
             if abs(kappa) > p.kappa_max:
                 self._factor(z, self.T)
                 return lambda rhs, stage: self._back(rhs), 1

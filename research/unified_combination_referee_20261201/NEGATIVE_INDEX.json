@@ -1,0 +1,657 @@
+{
+ "schema": "vigilode.uc20261201.negative-index.v1",
+ "source": "research/LEDGER.jsonl (read only; the ledger is not changed by this run)",
+ "rows_total": 262,
+ "by_verdict": {
+  "INCONCLUSIVE": 15,
+  "PASS": 170,
+  "FAIL": 70,
+  "INVALID": 7
+ },
+ "non_pass": [
+  {
+   "id": "L-0001",
+   "date": "2026-08-19",
+   "verdict": "INCONCLUSIVE",
+   "profile": "enforced-budget-holdout-320",
+   "claim": "v3.5 recorded PASS_ENFORCED_PREFIX_BUDGET_FRESH_DISCRIMINATING_HOLDOUT on the N=320 fresh holdout (29 events, 13 recommendations, 0 unsafe recommendations, 0 budget breaches, 1 exhaustion), but its run source head is absent from this repository's object database and no producing command is recorded in-tree, so this row cannot reproduce the result and records it as INCONCLUSIVE."
+  },
+  {
+   "id": "L-0004",
+   "date": "2026-08-29",
+   "verdict": "FAIL",
+   "profile": "canonical scientific-corpus-v2.1 calibration (54 cases), clean-bound release binary",
+   "claim": "The canonical v2 RODAS5P calibration executed 54/54 cases with 0 execution failures and every row output-policy-dominated (clipped/dense discrepancy over dense error above the frozen 0.1 limit), so the pass-only freeze was withheld, the Oregonator holdout stayed unopened and no v2 claim was admitted; the cited output is the committed compact extraction of the 260,879,060-byte campaign file, which "
+  },
+  {
+   "id": "L-0005",
+   "date": "2026-09-30",
+   "verdict": "INCONCLUSIVE",
+   "profile": "external adversarial re-audit R2 of source 7708ef90554fc3986478d4602de6a01c7266b14f; package integrity and consistency check only",
+   "claim": "The imported R2 re-audit package of source 7708ef9 records 7 findings (1 P1, 6 P2), 11 prior-finding closures, a 14-node development DAG, a partial native suite (632 pass, 23 bounded timeouts, 3 ignored not run) and verdict REWORK; the recorded command checks only package integrity and internal consistency (PASS_PACKAGE_CONTRACTS over 648 files on 2026-09-30), the findings were not re-executed for"
+  },
+  {
+   "id": "L-0006",
+   "date": "2026-10-01",
+   "verdict": "INCONCLUSIVE",
+   "profile": "external exploratory R3 audit of source cc2cd041737e7ff543624d1b59893a3b4397369f; package integrity check only; native opt0 codegen-units1 all-features bounded campaign",
+   "claim": "Exploratory R3 review records 7 original closures, 1 acknowledged P1 residual and 3 additional P2 counterexamples, bounded polynomial/homotopy/MC research and a 21-node development DAG. Native suite: 625 pass, 26 timeout unresolved, 28 budget not run, 3 ignored; changed contracts 37 pass. The command checks package integrity only, not fresh science. Protocol text was not committed before execution"
+  },
+  {
+   "id": "L-0007",
+   "date": "2026-10-01",
+   "verdict": "FAIL",
+   "profile": "preregistered R3 STAT-DEV-04 coverage study: 48 simulated designs (sessions 6/12, cases 1/5, none/MCAR/MNAR missingness, speedup 1/1.15/1.3), 2000 replications, 10000 resamples each, release build, 4 threads",
+   "claim": "The preregistered coverage gate failed: all 18 primary single-case designs covered the corpus estimand only 0.789-0.926 (threshold 0.9374), one also promoting at 0.045 (limit 0.034), while all 18 primary five-case designs covered 0.9925-1.0 with promotion at most 0.0005, so single-case paired timing decisions are not authoritative and no speed claim follows."
+  },
+  {
+   "id": "L-0008",
+   "date": "2026-10-01",
+   "verdict": "FAIL",
+   "profile": "preregistered R3 HOM-06 matched-accuracy campaign: 5 quadratic-family ODEs, certified transactional q1/q2 at 1/2/4/8 threads vs sequential JF-GMRES RODAS5P, 6 session processes, authoritative paired protocol, non-authoritative 4-vCPU cloud host",
+   "claim": "The preregistered HOM-06 gate failed (SPEEDUP_UNPROVEN): all lanes met the shared accuracy gate with zero per-step admission mismatches, but every certified transactional arm was Blocked against the sequential baseline (speedup point 0.17 at 1 thread, 0.04-0.07 at 2-8 threads) while spending about 5x the RHS evaluations; no speed claim follows."
+  },
+  {
+   "id": "L-0010",
+   "date": "2026-10-01",
+   "verdict": "FAIL",
+   "profile": "preregistered corrected R3 STAT-DEV-04 coverage study v2: same 48 designs as L-0007 with separate data/bootstrap seeds keyed by scenario id and strict thresholds 0.93745/0.03399, 2000 replications, 10000 resamples",
+   "claim": "The corrected coverage study reproduced the L-0007 failure: all 18 primary single-case designs covered 0.7825-0.9255 (threshold 0.93745), while all 18 primary five-case designs covered 0.9935-1.0 with promotion at most 0.0015, so the shared-stream defect did not cause the failure and single-case paired timing decisions remain not authoritative."
+  },
+  {
+   "id": "L-0011",
+   "date": "2026-10-01",
+   "verdict": "FAIL",
+   "profile": "R4 source-informed preregistered adversarial fixtures, source1c54194, Rust1.94.1 offline debug one build worker; registered lane inputs staged in sibling r4/ next to vigilode/; exact Fraction/Decimal140 oracle; no timing campaign. All command exits recorded separately.",
+   "claim": "R4 invariant gate FAIL:144 native rows support9 scoped findings(8P2,1P3) in reference time geometry, research transform/stage APIs and timing authority/session validation. Original R3 witnesses mostly close. Four transform false-bound cases, two corrupt-witness and two generic-stage failures are retained.735 native tests:671PASS,4ignored,20timeout,40NOT_RUN; not a complete-suite PASS. No default-s"
+  },
+  {
+   "id": "L-0014",
+   "date": "2026-10-01",
+   "verdict": "FAIL",
+   "profile": "preregistered R4 POLY-DEV-05 continuous Laguerre scale L*(m)=min(16,2(m+1)-h rho) against the fixed grid on the same 24 points",
+   "claim": "The continuous Laguerre scale never reduced the degree (0 of 22 comparable points, gate requires a quarter) although it kept accuracy and lowered the majorant up to 27x at equal degree; the candidate is rejected and the fixed grid with the scale cap 16 stays."
+  },
+  {
+   "id": "L-0017",
+   "date": "2026-10-01",
+   "verdict": "FAIL",
+   "profile": "preregistered R4 HOM-DEV-07 serial/full doubling/blocked certificate cost on diagonal quadratic models n in {1,2,4,8,16} and certified lane rates",
+   "claim": "Full and blocked doubling certificates were bit-identical for n=1,2,4 but neither closed its radius in six attempts at n=8 and 16, so the gate fails; the serial certificate was cheapest at every n (425-26000 operations) and SPEEDUP_UNPROVEN is retained with the idealized budget 7.38 vs 8 solves at n=16, P=8."
+  },
+  {
+   "id": "L-0021",
+   "date": "2026-10-01",
+   "verdict": "FAIL",
+   "profile": "preregistered R4 POLY-DEV-05 continuous Laguerre scale L*(m)=min(16,2(m+1)-h rho) against the fixed grid on the same 24 points",
+   "claim": "Provenance correction of L-0014: inputs hashed at execution commit d700572 with the preregistration before its results; the continuous Laguerre scale never reduced the degree (0 of 22 comparable points, gate requires a quarter) although it kept accuracy and lowered the majorant up to 27x at equal degree (diag24-narrow, h=0.1, budget 1e-6); the candidate is rejected and the fixed grid with the scal"
+  },
+  {
+   "id": "L-0024",
+   "date": "2026-10-01",
+   "verdict": "FAIL",
+   "profile": "preregistered R4 HOM-DEV-07 serial/full doubling/blocked certificate cost on diagonal quadratic models n in {1,2,4,8,16} and certified lane rates",
+   "claim": "Provenance correction of L-0017: inputs hashed at execution commit 95cb66e with the preregistration before its results; full and blocked doubling certificates were bit-identical for n=1,2,4 but neither closed its radius in six attempts at n=8 and 16, so the gate fails; the serial certificate was cheapest at every n (425-26000 operations) and SPEEDUP_UNPROVEN is retained with the idealized budget 7"
+  },
+  {
+   "id": "L-0030",
+   "date": "2026-10-02",
+   "verdict": "FAIL",
+   "profile": "preregistered descriptive profile: callgrind instruction attribution (one integration as 2-rep minus 1-rep) of RODAS5P and Hairer RODAS on HIRES, van der Pol and Brusselator n=400 at rtol 1e-6, perf cpu-clock cross-check",
+   "claim": "Gate FAIL: RODAS5P instructions attributed to named categories fell short of 90% (other 41-57%) because the preregistered mapping missed glibc, which has line tables here, and faer gemm kernels without them; profiled runs matched the benchmark and callgrind was deterministic. Instructions per attempted step: RODAS5P 115k, 79.5k and 36.4M against Hairer RODAS 9.2k, 2.9k and 8.8M (12.6x, 27x, 4.1x)."
+  },
+  {
+   "id": "L-0031",
+   "date": "2026-10-02",
+   "verdict": "INCONCLUSIVE",
+   "profile": "post-hoc, not preregistered: corrected category mapping and caller attribution of hot callees from the kept callgrind profiles of L-0030",
+   "claim": "Exploratory: on HIRES and van der Pol 37-52% of RODAS5P instructions are inside malloc/free (per-stage Vec allocations, step copies) and 12-17% in faer small-matrix solves; on Brusselator n=400 faer factorization takes 43%, dense matrix-vector products 27% (diagnostic residual after each direct solve and Jacobian products for gamma terms, not vectorized) and matrix construction 14%; perf wall samp"
+  },
+  {
+   "id": "L-0033",
+   "date": "2026-10-02",
+   "verdict": "FAIL",
+   "profile": "preregistered evaluation of the RODAS5P fast driver v2 (banded LU extents, in-place Jacobian): exact reproduction of v1 (L-0032), callgrind instructions per attempt against v1, native arms rerun; wall seconds diagnostic",
+   "claim": "FAIL: v2 reproduces v1 exactly at all 35 points and cuts instructions per attempt to 0.397x on Brusselator n=400 (gate 0.6), but not on the small problems (HIRES 1.011x, van der Pol 0.973x; gate 0.95). Diagnostically, on both Brusselator sizes every native arm took 1.03-4.0x v2 wall time at matched error; on the small problems Hairer RADAU5/RODAS stay 0.41-1.9x of it."
+  },
+  {
+   "id": "L-0038",
+   "date": "2026-10-02",
+   "verdict": "FAIL",
+   "profile": "preregistered test of the JVP-only raw-stage (U form) matrix-free driver (thread-transfer DAG P1-MF-WORKSPACE) against the sequential matrix-free step: RHS-assembly JVPs, strictness, one-step agreement, adaptive accuracy, rollback/output semantics, allocations per attempt; GMRES, LGMRES, GCRO-DR without preconditioner on six problems",
+   "claim": "FAIL: RHS-assembly JVPs drop 7 -> 0 per attempt everywhere, the driver is strictly matrix-free and its rollback/output semantics hold, and adaptive accuracy matches the sequential MF step (within 3x) on 17 of 18 runs; but GCRO-DR on the Brusselator completes for neither driver, 22 of 36 one-step comparisons miss the preregistered tolerances (Krylov noise against near-zero error norms, a divergent "
+  },
+  {
+   "id": "L-0046",
+   "date": "2026-10-03",
+   "verdict": "FAIL",
+   "profile": "preregistered GCRO-DR failure attribution (remaining-only DAG R-NEXT-03): 40 trajectory attempts and 2 one-step states of the 1-D Brusselator (n = 100), 6 held-out convection-diffusion sequences; cold GMRES, cold GCRO-DR, recycled GCRO-DR, recycled with stagnation reset; per-cycle traces",
+   "claim": "FAIL (item 3): recycled GCRO-DR fails on 21 of 336 frozen Brusselator solves (13 trajectory, 8 one-step), cold GMRES and cold GCRO-DR on none; every failure is recycle-induced with residual gap and C-V orthogonality loss (7 also non-finite least squares); the stagnation reset gives 0 failures at no held-out cost. No false convergence, but the preregistered accounting rule rejects 7 aborted solves "
+  },
+  {
+   "id": "L-0049",
+   "date": "2026-10-03",
+   "verdict": "FAIL",
+   "profile": "preregistered residual-to-output budget for the raw-U and K drivers (remaining-only DAG R-NEXT-01): the 36 L-0038 one-step comparisons, exact steps and residuals in 60-digit mpmath, inverse-operator and interval-Jacobian bounds",
+   "claim": "FAIL (item 3): the budgets enclose every completed case (33 of 36; 3 GCRO-DR solver failures) and explain all 20 completed L-0038 item-3 failures (largest share 0.16); but at Robertson h = 1e-2, where both drivers and the exact step give err about 1e6 and the drivers deviate by 4.5e-11, the budget is 2e122 (stage states 1e117, box Jacobian 6e67), so the reject decision is unresolved by the budget."
+  },
+  {
+   "id": "L-0050",
+   "date": "2026-10-03",
+   "verdict": "FAIL",
+   "profile": "preregistered counter-only net-cost assessment of q=2 certificates on actual transactional candidates (remaining-only DAG R-NEXT-06): R4 diagonal quadratic family n = 1..16, serial vs action-first seeded-radius certificates, margins in sequential-solve units",
+   "claim": "FAIL (item 3): the test charged the action-first arm without the certificate's finishing work (68n operations), which its own check caught. Otherwise all 39 attempts were q=2 with depth 7; both arms close and accept every candidate with equal bounds; total margins are negative for n = 1-8 with either arm (abstain); at n = 16 action-first is +0.65 solve units over 15 attempts after correcting post "
+  },
+  {
+   "id": "L-0051",
+   "date": "2026-10-03",
+   "verdict": "FAIL",
+   "profile": "preregistered uniform perturbation stability of RVJ5 and RODAS5P step maps (remaining-only DAG R-NEXT-08): linear two-mode non-normal R(hA) norms, semilinear two-mode one-step error and step-map Jacobian deviation over K = 1e2..1e12 at h = 1/16, 100-digit mpmath",
+   "claim": "FAIL (item 1): RODAS5P with binary64 coefficients has |R(iy)| = 1 + 1.3e-19 near the origin, above the 1e-30 tolerance; matrix norms are <= 0.11 vs 2.41. Semilinear: RVJ5's error grows from 1.1e-3 to 1.3e17 and its Jacobian deviation from 1.1 to 1.3e20 as K goes 1e2 to 1e12 (about K^2), a negative result; RODAS5P's fall from 1.1e-4 to 3.9e-11 and 0.11 to 5.6e-10 (labelled not uniform only by the t"
+  },
+  {
+   "id": "L-0052",
+   "date": "2026-10-03",
+   "verdict": "FAIL",
+   "profile": "preregistered GCRO-DR reuse check (integrated DAG INT-01): L-0046 frozen Brusselator sets and a fresh convection-diffusion-reaction family, controls cold GMRES, cold GCRO-DR, recycled, reset, recycled with a 1e-8 check of the carried pair",
+   "claim": "FAIL (item 3): the reuse check removes 19 of the 21 recycled-GCRO-DR failures of L-0046 (all 13 trajectory failures); 2 one-step solves still diverge from a carried pair with defect 2.2e-9, under the 1e-8 tolerance, because the defect is amplified relative to the projected residual. Defaults unchanged, accounting complete (aborted cycles traced), no false convergence; the fresh family has no failu"
+  },
+  {
+   "id": "L-0053",
+   "date": "2026-10-03",
+   "verdict": "FAIL",
+   "profile": "preregistered structural diagonal certificate pipeline (integrated DAG INT-02, external review N3/TF-04/TF-05): dense native-certificate arm vs prepared structured arm on the R4 diagonal quadratic family n = 1..64, adaptive transactional runs to t = 0.5, counter-only",
+   "claim": "FAIL (item 2, dense-arm threshold): the structured arm gives bitwise the dense bounds and identical trajectories on all 87 candidates (n = 1..64), stores 2n instead of 2n^2 slots, builds problem and witness once per attempt instead of twice, and its certificate operations grow with slope 1.00 (27,200 vs 349,760 at n = 64); the gate also required the dense arm's slope >= 1.8 and it is 1.76 over n ="
+  },
+  {
+   "id": "L-0055",
+   "date": "2026-10-03",
+   "verdict": "FAIL",
+   "profile": "preregistered static stage-coordinate candidate adapter (integrated DAG INT-04, external review M1/TF-06/TF-07): Newton on R(Psi(Z)) for a polynomial triangular and a scaling chart on the R4 diagonal family (n = 1, 4, 16) and a 2x2 non-diagonal problem at h = 0.05 and 0.5; original sequential-target certificate on the restored stages and on approximate-W predictors",
+   "claim": "FAIL (items 1, 4, 5): triangular-chart Newton fails to converge on 3 of 8 cases (typed statuses; their certificates report 3.5e5-5e5 WRMS or none), 6 of 13 converged runs certify above a 1e-8 WRMS threshold set below binary64 residual level, one approximate-W bound is 1.2e-14 below the distance to the binary64 reference root (reference rounding not allowed for), and the test checked accounting onl"
+  },
+  {
+   "id": "L-0057",
+   "date": "2026-10-03",
+   "verdict": "FAIL",
+   "profile": "preregistered GCRO-DR start projection (review DAG REV-01): first Arnoldi vector orthogonalized against the recycle images, alone and with the INT-01 reuse check, on the L-0046 Brusselator-50 sets, a fresh calibrated Brusselator-80 set and the INT-01 CDR family",
+   "claim": "FAIL (item 2): the start projection alone leaves 56 recycle-induced failures (more than recycled GCRO-DR on both one-step sets), and max |C^T V| stays 0.71-0.999 in its failing solves, so orthogonality to the recycle images is lost during Arnoldi, not at its start; with the reuse check (EF) 4 failures remain, all on the fresh Brusselator-80 trajectory set. Defaults unchanged, accounting complete, "
+  },
+  {
+   "id": "L-0058",
+   "date": "2026-10-03",
+   "verdict": "FAIL",
+   "profile": "preregistered GCRO-DR recycle reorthogonalization (review DAG REV-01b, hypothesis H2): second Arnoldi projection pass against the recycle images, alone and with the start projection or the reuse check, on a fresh calibrated Brusselator-120 set (primary), the Brusselator-50/80 sets and the INT-01 CDR family",
+   "claim": "FAIL (H2 refuted): with the start projection and a second projection pass, max |C^T V| still reaches 0.9999 on the fresh Brusselator-120 set (2.6e-14 on a healthy system), and FG has 28 recycle-induced failures there against plain recycling's 12; no false convergence, full accounting, no harm on CDR. Three repairs (L-0052, L-0057, this) fail on fresh sets; recycled GCRO-DR stays opt-in and is not "
+  },
+  {
+   "id": "L-0060",
+   "date": "2026-10-03",
+   "verdict": "FAIL",
+   "profile": "preregistered certified stepping, Osborne metric and directed exponential for nonnormal exp actions (review DAG REV-02): VIG-A02, stiff central convection-diffusion, fresh random nonnormal and Jordan families, identity and Osborne metrics, checked against 50-digit mpmath",
+   "claim": "FAIL (item 3): all 18 stepped bounds enclose the 50-digit error, the directed exponential encloses all 251 grid points, and Osborne balancing certifies VIG-A02 k = 46 at 2.2e-15 relative without a hand-chosen metric; stiff convection-diffusion gets absolute bounds of 9e-14 to 7e-13 (single step: useless), but three of six solutions decay below that (2e-7 to 1e-91) because Gershgorin cannot see the"
+  },
+  {
+   "id": "L-0064",
+   "date": "2026-10-04",
+   "verdict": "FAIL",
+   "profile": "preregistered local exact probes (60-digit mpmath) of three directed compositions, base and repaired, plus changed-consumer reruns into the node (RVJ DAG node SAFE-ENCLOSURE)",
+   "claim": "FAIL (G1): repaired C2 under-covers once (x=-707.01) because directed::exp_interval returns [0,2^-1020] for all x<-707, false on (-707.0234,-707); fixed in a follow-up node. Base local counterexamples: chart decay 2/20200 (<=4.7e-16 rel), stepped time direction 676/20000, midpoint radius 2660/20000 (<=0.5 ulp). Repaired C1/C3 zero violations; chart and REV-02 reruns enclose 50-digit truth; publish"
+  },
+  {
+   "id": "L-0069",
+   "date": "2026-10-04",
+   "verdict": "FAIL",
+   "profile": "preregistered counting-allocator sweep of shared_shift_jet (72 configurations n 4..128, r 1/4, degree 0/8/24, m 1/17/65) against its explicit scalar-slot bound; budget refusals",
+   "claim": "FAIL (G2 as registered): budget refusals made 2 allocator events of <=72 bytes (the error message string and its growth), above the registered limit of one; nothing problem-sized is allocated before refusal. G1 PASS: non-LU peak within explicit slots + 64 B per allocation in 72/72; the slot bound alone is exceeded (1.0-2.0x) in 22 small-n configurations by struct/Vec headers. P_lu/(8n^2) about 3 f"
+  },
+  {
+   "id": "L-0072",
+   "date": "2026-10-04",
+   "verdict": "FAIL",
+   "profile": "preregistered native port of the Loop 10 Fourier-Volterra client and its original-target certificate; 6 driver runs to T=1/2, 30-digit reference, archived exact-certificate parity, negative controls",
+   "claim": "FAIL (G2, G3 as registered; G1 PASS): all committed states and interior points enclose the reference (worst 0.18); the archived exact certificate accepts every native path with native/source error 1.000006 to 1.0112 (limit 1.01 exceeded in forty_tight); the cyclic-alias control was committed because its wrapped harmonics were below tolerance (bound 6.2e-13 encloses actual 2.8e-14). Other controls "
+  },
+  {
+   "id": "L-0073",
+   "date": "2026-10-04",
+   "verdict": "FAIL",
+   "profile": "preregistered native radix-2 FFT predictor for the PP05 Fourier client; omega 40 and 1e4 runs, direct-product comparison on every call, under-padded alias control",
+   "claim": "FAIL (G3 as registered): FFT right side equals the direct product within 5.3e-16 relative on all 48 calls; FFT-built runs enclose the reference (worst 0.108); the under-padded grid is refused without override, but with override its aliasing error is 3.6e-12 relative and the accurate candidates were correctly committed, so the expected rejection did not occur. No bound below actual error."
+  },
+  {
+   "id": "L-0075",
+   "date": "2026-10-04",
+   "verdict": "FAIL",
+   "profile": "preregistered verified log-norm (interval Cholesky) propagation of the stepped exp certificate on the 18 REV-02 families, identity and power-of-two Osborne metrics, 50-digit checks",
+   "claim": "FAIL (G3): all 36 certificates enclose; verified mu -9.86 replaces Gershgorin 0 on F2, giving 3/6 F2 cases within 1e-8 relative (Pe 10 both, Pe 50 tau 0.01) but not Pe 50 tau 0.1 or Pe 200, whose solutions decay at the convective rate (~e^-218); power-of-two Osborne cannot symmetrize them. G1's 50-digit check flagged three 2x2 rows by <3e-48 where mu equals lambda exactly (post-hoc exact check)."
+  },
+  {
+   "id": "L-0076",
+   "date": "2026-10-04",
+   "verdict": "FAIL",
+   "profile": "preregistered follow-up of PP12: tridiagonal chain-symmetrizer metric for the verified log-norm stepped certificate; 18 REV-02 families plus 12 new holdout cases; 50/100-digit checks",
+   "claim": "FAIL (G3 16/18): all 90 certificates enclose and every mu_up >= lambda_max; all six REV-02 stiff F2 cases now within 1e-8 relative (worst 3.0e-11, chain metric gives mu=-2/h^2), 10/12 holdout cases too; the two failures have exact solutions 6.2e-373 and 5.0e-414, below the binary64 range, so no binary64 result can meet a relative criterion (holdout design defect). REV-02/PP12 FAILs stand."
+  },
+  {
+   "id": "L-0077",
+   "date": "2026-10-04",
+   "verdict": "FAIL",
+   "profile": "preregistered Laguerre bound decomposition and certified finite-degree envelope (RVJ DAG node PP09); Python only, mpmath 1.3.0, 60 digits, mpmath.iv; source commit a561e6f592c3ff38270dfed336f4c1c3942eb519; 67.6 s with 4 workers (implemented by a delegated agent in a separate worktree as a561e6f, cherry-picked)",
+   "claim": "G1 fails: the published R-NEXT-04 cases.json has no component fields, so the six h rho >= 20 cases (h rho 48, L' = 16) cannot be decomposed. G2 holds: certified max |L_n| on [0, 16], n <= 128, max 710.47 (n = 5), within 1.01 of attained values, no violation at 10,000 points per n. e^{L'/2}/max E_n = 4.196, so recomputed totals stay >= 2.3e6 (>= 3.2e3 even with E_n = 1) against budgets 1e-6. Supple"
+  },
+  {
+   "id": "L-0079",
+   "date": "2026-10-04",
+   "verdict": "FAIL",
+   "profile": "preregistered bounded comparator: certified native Fourier client (direct, FFT) vs RODAS5P (tol 1e-8, 1e-10) on the same leaf model, omega 1/40/1e4, correctness and counted work only; independent review of the report",
+   "claim": "FAIL (G3): certified client bounds enclose actual errors at omega 1, 40, 1e4 (G1); RODAS5P closest tolerance named (G2) but no matched error reached at omega 40 and 1e4 (best 1.6x and 193x the client bound). The independent reviewer failed the drafted report for a misleading matched-error statement and an untested work-scaling claim; corrections appended, draft kept. No speed claim."
+  },
+  {
+   "id": "L-0082",
+   "date": "2026-10-05",
+   "verdict": "FAIL",
+   "profile": "preregistered opt-in column-extent LU for the dense-storage fast RODAS5P driver (speed research node SPD02): 35-point identity export, 2,000-matrix bitwise LU contract, allocation contract, callgrind Ir per attempt (2-rep minus 1-rep, determinism repeat) on a line-tables release binary, valgrind 3.22; the contract test's comparison order was corrected before its recorded run (test defect, disclosed)",
+   "claim": "FAIL (items 4, 5): the column-extent LU is bitwise identical to v2 on all 35 identity points and 2,000 contract matrices, allocates one extra buffer per integration and none per step, and cuts instructions per attempt to 0.517x at n = 400 (3.90M -> 2.02M) and 0.773x at n = 100; but it costs 1.036-1.062x at n <= 8 (gate <= 1.03) and the unchanged legacy path compiled 1.024x its base at n = 400 (gat"
+  },
+  {
+   "id": "L-0084",
+   "date": "2026-10-07",
+   "verdict": "FAIL",
+   "profile": "preregistered opt-in stage-indexed warm start (InitialGuess::PreviousStep, PreviousStepScaled) in the matrix-free U-form fast RODAS5P driver (speed research node SPD07): base export on the unmodified solver source, 7 SAFE-RECYCLE problems x 2 tolerances, GMRES solve_into (gated) and GCRO-DR cold (reported), counted Krylov work",
+   "claim": "FAIL: starting stage i of the matrix-free U-form driver's GMRES-into solves from stage i of the last accepted step gives 0.963-1.001x the linear matvecs of the default start on the two Brusselators (gate <= 0.85) and 1.03-1.05x on Robertson and van der Pol; base reproduced bitwise on 14 cases. Reported: the default Previous start costs 1.02-1.57x the matvecs of a zero start in all 14 cases. Counte"
+  },
+  {
+   "id": "L-0089",
+   "date": "2026-10-07",
+   "verdict": "FAIL",
+   "profile": "preregistered lane-batched (B = 4, 8) small-n RODAS5P ensemble research driver (speed research node SPD08): 64-member van der Pol ensemble, per-member bitwise dumps, failure-masking contract, callgrind Ir per trajectory (2-minus-1 repetitions, determinism repeat; 64-minus-32 cross-check) on a line-tables release binary, base export on the unmodified source, valgrind 3.22",
+   "claim": "FAIL (kill): integrating 4 or 8 van der Pol members on lanes with each member's exact scalar arithmetic is bitwise identical for all 64 members and masks injected failures per lane, but gives 0.937x / 0.924x Ir per trajectory of the scalar arm (gate <= 0.80, kill > 0.90). The scalar arm drifted +8.6% from the base export (legacy item fails); against the base, batch8 is 1.005x. Counted instructions"
+  },
+  {
+   "id": "L-0090",
+   "date": "2026-10-08",
+   "verdict": "FAIL",
+   "profile": "preregistered opt-in stage-target policies of the matrix-free U-form RODAS5P driver (ALG01): staged GMRES with in-cycle projected exit, WRMS-coupled per-unit-step targets, nu-guard and production fallback; SPD07 cells, tight HIRES/Robertson, VIG/E-05 stress cells, fixed-step ladders; dense-driver twins; base export on the unmodified source; release build, RAYON_NUM_THREADS=1",
+   "claim": "FAIL (items 2, 3): the CoupledGuarded stage target reproduces the pilot's work cut (JVP per accepted step vs Legacy: Bruss-50 0.31/0.26, inner products 0.11/0.07; Bruss-160 0.45/0.51; HIRES, Robertson, vdP 0.68-0.75) with error <= 1.5x the dense twin on 29 of 31 cells, but vig1b-k20 is 37.1x/4.4x the twin (the nu-guard repairs vigb-k20, not the single block), and at the registered 200-column budge"
+  },
+  {
+   "id": "L-0091",
+   "date": "2026-10-08",
+   "verdict": "FAIL",
+   "profile": "preregistered opt-in predictive step-size controllers (ALG02): dense fast RODAS5P driver on van der Pol mu=1000, HIRES, Robertson, Brusselator-50 ladders (17/29 rtols) x 3 initial-step seeds, arms I, I725, PRED, PREDcap; matrix-free Brusselator-50/160 reported; base export on the unmodified source; release build, RAYON_NUM_THREADS=1",
+   "claim": "FAIL (items 3, 5): PredictiveCapped cuts van der Pol attempts at matched accuracy to 0.68-0.84x of the integral controller (5/5 E) and its rejections from 28.5% to 7.0%, with Integral bitwise unchanged (276/276), but Robertson's cheapest-run ratio reaches 1.160 at E = 3.16e-9 (gate 1.10; frontier 1.025) and van der Pol at rtol 5.62e-7 exceeds the calibration bound (err/rtol 2.55-2.57 vs 2.05-2.28)"
+  },
+  {
+   "id": "L-0092",
+   "date": "2026-10-08",
+   "verdict": "FAIL",
+   "profile": "preregistered stage budget 2000 with stagnation guard and production fallback on the CoupledGuarded target (ALG03): Brusselator-160/300 at loose rtol, Robertson to 4e10, stiff-oscillatory omega=1e4, E-05 s=10, SPD07 identity cells; base export on the unmodified source; release build, RAYON_NUM_THREADS=1",
+   "claim": "FAIL (item 4): budget 2000 with the stagnation guard and production fallback is bitwise neutral on 14/14 SPD07 cells, completes every stress cell including Robertson to 4e10 (the guard without fallback livelocks there), has 0 linear failures on Brusselator-160/300 and uses 0.655x B0's and 0.418x Rbig's JVPs on Brusselator-300 1e-4, but Robertson to 4e10 at rtol 1e-5 ends at 3.32x the dense twin's "
+  },
+  {
+   "id": "L-0093",
+   "date": "2026-10-08",
+   "verdict": "FAIL",
+   "profile": "preregistered opt-in stage-target policies of the matrix-free U-form RODAS5P driver (ALG01): staged GMRES with in-cycle projected exit, WRMS-coupled per-unit-step targets, nu-guard and production fallback; SPD07 cells, tight HIRES/Robertson, VIG/E-05 stress cells, fixed-step ladders; dense-driver twins; base export on the unmodified source; release build, RAYON_NUM_THREADS=1",
+   "claim": "Correction of L-0090 (same run, same outputs; verdict unchanged FAIL, items 2 and 3): the CoupledGuarded stage target cuts JVP per accepted step vs Legacy on the Brusselators (Bruss-50 0.31/0.26 vs ProjL2 0.47/0.30; Bruss-160 0.45/0.51 vs ProjL2 0.73/0.62), but its small-n passes (HIRES, Robertson, vdP 0.68-0.75) come from the staged solver omitting the diagnostic residual (ProjL2 equal or better)"
+  },
+  {
+   "id": "L-0094",
+   "date": "2026-10-10",
+   "verdict": "FAIL",
+   "profile": "preregistered second test of the coupled stage target (ALG04): CoupledGuarded2 (small-system exhaustion) against Legacy, DupFix, ProjL2, L2Coupled, CoupledGuarded on the ALG01 cells, ladders at budget 20000; base = ALG01 BASE.json; release build, RAYON_NUM_THREADS=1",
+   "claim": "FAIL (item 2 only): CoupledGuarded2 keeps error <= 1.5x the dense twin on 30 of 31 cells (vig1b-k20 at 1e-4 now 1.00x, was 37.1x) but vig1b-k20 at 1e-8 is 4.18x (Legacy 1.73x). Its own work gain over ProjL2 on the Brusselators is gm 0.738 (0.61-0.87); ladders at budget 20000 are 0.997-1.001x LU; small n within 0.91-1.006x DupFix, which alone explains most small-n savings (0.63-0.89x Legacy). Count"
+  },
+  {
+   "id": "L-0095",
+   "date": "2026-10-10",
+   "verdict": "FAIL",
+   "profile": "preregistered second test of predictive step-size control (ALG05): PredictiveCapped2 on the dense fast driver, van der Pol, HIRES, Robertson, Brusselator-50 ladders x fresh seeds {3e-6, 3e-5, 3e-3}, frontier-only scoring, ladder-level calibration fit; base export at the registration source; release build",
+   "claim": "FAIL (item 5, single-cell bound only): on fresh seeds PredictiveCapped2 gives van der Pol frontier ratios 0.685-0.834 (5/5 E), worst 1.015/1.033/0.969 on HIRES/Robertson/Brusselator-50, rejections 28.3% -> 6.8%, calibration fit ratios <= 1.56 (bound 2.0), but one van der Pol cell has err/rtol 65.17 where the integral controller has 65.04 (absolute bound 10 was mis-specified). PREDcap2 equals PREDc"
+  },
+  {
+   "id": "L-0098",
+   "date": "2026-10-10",
+   "verdict": "FAIL",
+   "profile": "preregistered second test of predictive step-size control (ALG05): PredictiveCapped2 on the dense fast driver, van der Pol, HIRES, Robertson, Brusselator-50 ladders x fresh seeds {3e-6, 3e-5, 3e-3}, frontier-only scoring, ladder-level calibration fit; base export at the registration source; release build",
+   "claim": "Correction of L-0095 (same run and outputs; verdict FAIL, item 5 single-cell bound): on fresh seeds PredictiveCapped2 gives van der Pol frontier ratios 0.685-0.834 (5/5 E), worst 1.015/1.033/0.969 on HIRES/Robertson/Brusselator-50, rejections 28.3% -> 6.8%, calibration fit ratios <= 1.56 (bound 2.0); one van der Pol cell has err/rtol 65.17 where the reference arm I has 65.04 (I's ALG02 maximum, 14"
+  },
+  {
+   "id": "L-0101",
+   "date": "2026-10-10",
+   "verdict": "FAIL",
+   "profile": "preregistered SP03 opt-in router by declared, validated structure (Banded/Dense/Unstructured) with charged k=2 band verification at (t0,y0); Brusselator-1D n=100,320,400,1000 and robertson/hires/vdp at 1e-6/1e-8, undeclared Bruss-160, 10 malformed declarations; arms routed/dense/dense-colext64/banded/MF Legacy; callgrind 2-minus-1 Ir; AS03 validator first.",
+   "claim": "FAIL on gate item 5 only: routed/banded Ir 1.0738 (1e-6) and 1.0347 (1e-8) at n=1000 exceed 1.02, because band verification on JVP-less problems builds the dense Jacobian (one-time O(n^2): memset + 2 dense products). Items 1-4 hold: 10/10 malformed declarations rejected before any step; bitwise parity in 15/15 cells; routed/min(dense,colext64) 0.487 at n=400; slope 1.057/1.031. No default, sparse "
+  },
+  {
+   "id": "L-0106",
+   "date": "2026-10-17",
+   "verdict": "FAIL",
+   "profile": "preregistered SP04: KrylovStartPolicy (Configured, ExplicitZero) and RecycleScope (Carried, CurrentW) separated with opt-in KrylovStartTelemetry; 6 expensive-JVP n=256 cells (E-normal, E-nonnormal, E-nonnormal-strong x 1e-6, 1e-8) x 11 arms (8 comparators bound to BASE.json + R-Z, R-Zw, L-Z); callgrind 2-minus-1 Ir on 1e-6 cells; AS03 validator first.",
+   "claim": "FAIL on gate items 4-6 (matching preregistered prediction): Items 1-3 PASS (48/48 comparator rows match BASE.json bitwise; ExplicitZero separation and CurrentW contracts hold). R-Z beats S* in C only on E-normal 1e-8 (0.722x Lg-P), while C(R-Z)/C(S*) is 1.008x on E-normal 1e-6 and 1.740-2.159x on E-nonnormal/E-nonnormal-strong (with linear failures at 1e-6); callgrind Ir(R-Z)/Ir(S*) is 1.019x, 3.0"
+  },
+  {
+   "id": "L-0110",
+   "date": "2026-10-17",
+   "verdict": "FAIL",
+   "profile": "release",
+   "claim": "PY03 single-backend polynomial router passes Gate items 1-4 (100% 50/70-digit certification, bitwise parity with joint_phi_action and Chebyshev-only arm, exact RouteCost/WorkCounters accounting with charged failed ForceLaguerreFirst preflights, and single recurrence execution vs PP08 dual execution), and fails Gate item 5 ('niche empty', |N| = 0 < 6 grid cases where Laguerre has strictly fewer vec"
+  },
+  {
+   "id": "L-0112",
+   "date": "2026-10-17",
+   "verdict": "FAIL",
+   "profile": "release",
+   "claim": "PY05 Stage 0 decision FEASIBLE (T1-T5 proved in docs/reviews/20261011_py05/LEJA_TOTAL_BOUND.md with 0 oracle violations across exact-rational checks and 60 fresh 50-digit mpmath fixtures); Stage 1 passes Gate 1 (0 enclosure violations on all 40 cells) and Gate 2 (no false authority), and fails Gate 3 on niche h*rho >= 40 where leja-cert complete cost exceeds cheb-cert (median ratio inf > 0.95), ke"
+  },
+  {
+   "id": "L-0114",
+   "date": "2026-10-17",
+   "verdict": "INCONCLUSIVE",
+   "profile": "preregistered windowed homotopy parallel native pilot (RVJ DAG node HT02): Branch A execution on HT01 ABSTAIN outcome, no solver run executed, runs=0, wall_time_speedup=null, verdict INCONCLUSIVE",
+   "claim": "INCONCLUSIVE: HT01 decided ABSTAIN; Branch A executed; nothing built or run; no evidence about homotopy parallelism."
+  },
+  {
+   "id": "L-0138",
+   "date": "2026-10-21",
+   "verdict": "INCONCLUSIVE",
+   "profile": "ledger-correction",
+   "claim": "Hashes re-bound after post-run edits: L-0124 recorded cf2d4748 and 6d78d278 for CONTINUATION_DAG.json and CONTINUATION_FINDINGS.json, but the files changed later (DAG last changed at 178e18ab, FINDINGS at c513f478); this row records the current bytes and re-establishes no PASS."
+  },
+  {
+   "id": "L-0139",
+   "date": "2026-10-21",
+   "verdict": "INCONCLUSIVE",
+   "profile": "e1-bench corpus v1 (4 problems x 13 arms x rtol {1e-4,1e-6,1e-8}), 2 warm-ups + 21 in-process repetitions, shared 2-core host, timing_authority diagnostic_only; RUSTUP_TOOLCHAIN=stable (rustc 1.97.0), gfortran 13.3.0, SUNDIALS 6.4.1, diffsol 0.16.1",
+   "claim": "On a loaded shared 2-core host (diagnostic timing, no speed claim), the first matched-error work-precision run of protected VigilODE against external codes (102 rows, one DVODE failure kept, references undisputed) gives comparator/VigilODE time ratios at 80 of 375 bracketed levels of RADAU5 0.57-1.01 (dense problems), banded RADAU5/RODAS 0.48-0.89 and DVODE 0.40-0.59 (Brusselator), RODAS 0.72-2.80"
+  },
+  {
+   "id": "L-0140",
+   "date": "2026-10-21",
+   "verdict": "INCONCLUSIVE",
+   "profile": "e1-bench corpus v1 report step only (the measurement run is L-0139); regenerates REPORT.md bit for bit from results_v1.json at HEAD; RUSTUP_TOOLCHAIN=stable (rustc 1.97.0)",
+   "claim": "Correction of the commit binding of L-0139: this row rebinds the report step to 94c5b0a, where report.rs and REPORT.md have the digests recorded here, and adds no measurement; the claim, the ratios and the INCONCLUSIVE verdict of L-0139 stand (diagnostic timing on a loaded shared 2-core host, no speed claim)."
+  },
+  {
+   "id": "L-0141",
+   "date": "2026-10-21",
+   "verdict": "FAIL",
+   "profile": "release test profile, -j 1, shared 2-core host; counters deterministic (debug run printed identical counters), wall_ms_diagnostic fields diagnostic only and not reproducible; RUSTUP_TOOLCHAIN=stable (rustc 1.97.0)",
+   "claim": "B1c-staleness kill gate (Gmres + Bounded, rtol 1e-6, reference fast at 1e-11) FAILS: HIRES factorizations per accepted step 0.588 > 0.4 (steps 1.000x, error 1.004x; 75 of 210 checks unbounded, 119 staleness refreshes), while Brusselator n = 100 passes (0.244, 1.000x, 0.998x); B1 family closed until a new mechanism, no routing change."
+  },
+  {
+   "id": "L-0142",
+   "date": "2026-10-21",
+   "verdict": "INCONCLUSIVE",
+   "profile": "optimized vigilode-bench build at 33e60cf, rustc 1.94.1 (pinned), Ryzen 9 5900X pinned to one core (taskset -c 2), OPENBLAS_NUM_THREADS=1, SUNDIALS 6.4.1, gfortran 13.3.0; timing_authority diagnostic_only; host 1-min load about 23 of 24 CPUs from systemd-udevd/modprobe during the run",
+   "claim": "E1b-dense re-ran the E1 corpus with every arm stepping freely (132 rows, 0 protocol violations, 0 output-clipped steps in all 30 VigilODE dense rows on rodas5p-fast-dense-v1 and rodas5p-fast-banded-dense-v1), with VigilODE dense global error_own above 1 tolerance unit in 20 of 30 rows (up to 9.0 on Brusselator n=100) and WFilteredEnforce within 2 units in 9 of 15 interior-control entries, supersed"
+  },
+  {
+   "id": "L-0148",
+   "date": "2026-10-22",
+   "verdict": "FAIL",
+   "profile": "Rust1.94.1 locked offline measurement profile (runner) + release (contract tests); Python3.12; local workstation; timing diagnostic_only",
+   "claim": "FAIL: C6 S2 (gamma=1e6) reference-uncertainty criterion u_ref/min_err=0.335>0.25; all other gates pass: C1 transport bitwise=oracle; C4 G4->G5 orders 0.827-0.970 rising; C5 slopes>=4.98 (neg 1.99); C3 drift<=4.7e-11; C7, VG-1/VG-3 cargo 14/14. Post-verdict: Radau accurate ~4e-13, u_ref measured RODAS5P floor ~1e-11 at gamma=1e6."
+  },
+  {
+   "id": "L-0156",
+   "date": "2026-10-22",
+   "verdict": "INCONCLUSIVE",
+   "profile": "Rust1.94.1 locked offline, test profile, 2 build jobs and debug info disabled; Python3.12; C99 cc13.3; cloud host; no NCP run; scope document not prospectively committed",
+   "claim": "Exploratory regression checks pass (19 Rust, 3 Python, 10 finite C99 cases and 5 negative controls); ledger verdict remains INCONCLUSIVE for confirmatory qualification because the scope was not committed before testing, and no new speed or unrestricted production claim is admitted."
+  },
+  {
+   "id": "L-0157",
+   "date": "2026-10-22",
+   "verdict": "INCONCLUSIVE",
+   "profile": "Imported published C99/Decimal research; original bytes retained; no prospectively committed registration in source branch; not an ODE trajectory experiment",
+   "claim": "Imported affine 30-to-33 norm evidence is preserved byte-for-byte and separately replayed once; standalone kernel checks do not establish step-acceptance equivalence or production ODE accuracy, and prospective confirmation remains outstanding."
+  },
+  {
+   "id": "L-0158",
+   "date": "2026-10-23",
+   "verdict": "FAIL",
+   "profile": "Rust 1.94.1; locked offline; CARGO_BUILD_JOBS=2; CARGO_PROFILE_DEV_DEBUG=0; CARGO_PROFILE_TEST_DEBUG=0; local sandbox; no NCP",
+   "claim": "A failed fallback JVP was omitted from total attempted work (44 coupled tests passed before one failure; output facade 3 passed); preserve the actual implementation failure and its original logs."
+  },
+  {
+   "id": "L-0161",
+   "date": "2026-10-23",
+   "verdict": "INCONCLUSIVE",
+   "profile": "Rust1.94.1; locked offline; two build jobs; dev/test debug=0; local sandbox; no NCP",
+   "claim": "Public explicit test build stopped before test execution with an rlib-format linker error in the shared generated cache; no numerical assertion failed. Preserve the environment failure."
+  },
+  {
+   "id": "L-0173",
+   "date": "2026-10-27",
+   "verdict": "INCONCLUSIVE",
+   "profile": "Retrospective published-evidence index; Rust1.94.1 locked/offline measurement profile, jobs2 and serialized native execution per original receipts; individual historical binaries remain authoritative for their observations; wall-time timing_authority=diagnostic_only; no prospective PASS claim",
+   "claim": "Retrospective index of the published three-lane results: 168 structural stage bounds and all 24 cubic/36 adapter arms met their recorded checks, but missing pre-run committed registration and unopened holdout preclude prospective PASS; adapter adverse losses and every failed/noisy result remain, corrections are 3/1/3, and wall-time ratios are diagnostic only."
+  },
+  {
+   "id": "L-0179",
+   "date": "2026-10-28",
+   "verdict": "FAIL",
+   "profile": "scoped_local_native_validation_diagnostic_timing_only",
+   "claim": "Scoped native and manufactured checks passed, but the Q-NEGATIVE cost gate and authority check failed and broad production remains HOLD."
+  },
+  {
+   "id": "L-0182",
+   "date": "2026-10-28",
+   "verdict": "FAIL",
+   "profile": "metadata_only_partial_clone_known_object_authority",
+   "claim": "Research-node/ledger check passed. Cached-object authority check failed with178 distinct unallowlisted missing objects and919 failure citations after a lazy-fetch timeout; this partial-clone count is not comparable to prior fuller-checkout missing49. Three new-node citations are external BASS commit/blob intake. No checker/allowlist repair or production promotion."
+  },
+  {
+   "id": "L-0184",
+   "date": "2026-10-28",
+   "verdict": "FAIL",
+   "profile": "metadata_only_full_checkout",
+   "claim": "Scoped PR97-base node/append-only ledger PASS180rows. Main-base global node check FAIL40diagnostics across22inherited nodes, zero current-node defects. Full authority FAIL56missing; one new-node citation repeats existing external BASS source. Checker/allowlist unchanged. Production HOLD; native scientific results remain separately scoped."
+  },
+  {
+   "id": "L-0185",
+   "date": "2026-10-28",
+   "verdict": "FAIL",
+   "profile": "strict_coupled_clippy_postpublication",
+   "claim": "FAIL26inherited library lint diagnostics. Every diagnostic source line maps unchanged toPR97. Test/example lint cannot be marked complete after library failure. No solver source/checker changes or new correction episode; existing scoped numerical results remain valid. Production HOLD; Q-LINT coupled scope OPEN."
+  },
+  {
+   "id": "L-0186",
+   "date": "2026-10-29",
+   "verdict": "FAIL",
+   "profile": "local_cumulative_validation_diagnostic_only",
+   "claim": "F6 manufactured whole-path scoped pass; 8 bounded suites exit 0 with ignored tests; Q-API breaking change and full authority fail preserved. Scientific source identities differ; broad production HOLD."
+  },
+  {
+   "id": "L-0192",
+   "date": "2026-10-30",
+   "verdict": "INCONCLUSIVE",
+   "profile": "Rust1.94.1 C5 source-bound derivative-free single RK-stage interface mirror, post-execution chronology; native workspace NOT_RUN",
+   "claim": "Post-execution documented scoped C5. PR91 RhsOnlyMap re-used with source-owned PR115 state/rates/clock/epoch, outward original full scalar implicit RK-stage residual & p-error dual gate. Rust mirror10PASS, strict clippy/fmt PASS, 256 binary64 rows 1280 exact Fraction checks PASS. Initial syntax/Clippy failures retained. Source code/tests Git blob verified. Native full workspace, eight-stage RODAS5"
+  },
+  {
+   "id": "L-0300",
+   "date": "2026-11-16",
+   "verdict": "FAIL",
+   "profile": "LOOP_L1_BASELINE",
+   "claim": "Loop L1 baseline at 074a5699 on toolchain 1.94.1 in release mode is not green with default test threads: facade, core and krylov give 789 passed, 2 failed and 21 ignored, where both failures are sp02_workspace_charge assertions on a process-global live-byte counter that pass in 3 of 3 runs with one test thread, and the peer integrator suites give 218 passed and 0 failed."
+  },
+  {
+   "id": "L-0301",
+   "date": "2026-11-16",
+   "verdict": "FAIL",
+   "profile": "LOOP_L1_AUDIT_RGATE",
+   "claim": "The release gate of loop L1 is not met on commit 2dc9a2c5: the audit merged 30 findings (1 critical, 19 major, 10 minor), 9 of 9 independently verified findings were confirmed, and the per-axis judgement is NOT_MET on 6 axes and PARTIAL on 2."
+  },
+  {
+   "id": "L-0304",
+   "date": "2026-11-16",
+   "verdict": "FAIL",
+   "profile": "LOOP_L1_SCHWARZ_SCREEN",
+   "claim": "The Schwarz stage-chain screen does not meet its frozen criteria in general: of 60 configurations with the predictor 17 pass, 31 fail and 12 are killed, and every pass is a Gray-Scott case with a diffusion length of about one cell while no heat or Brusselator configuration passes."
+  },
+  {
+   "id": "L-0306",
+   "date": "2026-11-16",
+   "verdict": "FAIL",
+   "profile": "LOOP_L1_TRIAL_MERGE",
+   "claim": "The trial merge of the switcher lineage does not meet the frozen adoption rule on toolchain 1.94.1: check and clippy pass, the tests give 1210 passed and 2 failed where both failures are source-pinning sentinels, and the strict golden comparison fails through 600 added serde keys with 0 changed values."
+  },
+  {
+   "id": "L-0207",
+   "date": "2026-11-03",
+   "verdict": "INVALID",
+   "profile": "VIGILODE_SWITCHER_V2_E1_INVALIDATION",
+   "claim": "L-0206 is invalid: its measured Ir values are literals in eval_work_model.py, six of which and the admission threshold (< 200 to <= 300) changed in d164d116 after the preregistered run; rerunning the preregistered aafc2e0b inputs gives FAIL (max relative error 0.5015, transition-39 gate failed)."
+  },
+  {
+   "id": "L-0209",
+   "date": "2026-11-04",
+   "verdict": "FAIL",
+   "profile": "K1_SHARED_KRYLOV_BASIS",
+   "claim": "Preregistered node K1 (shared per-step Krylov basis X1/X2 vs per-stage GMRES and preconditioned GMRES across 12 cells on 1D/2D heat and Brusselator): SharedBasis cuts JVP vectors by 6.22x-6.29x with 0 uncharged JVPs, but per-stage dense Householder QR projection makes Ir per solve higher than preconditioned per-stage GMRES (ratio 0.343-0.446 < 1.0); verdict FAIL, retained strictly opt-in."
+  },
+  {
+   "id": "L-0210",
+   "date": "2026-11-04",
+   "verdict": "FAIL",
+   "profile": "VIGILODE_SWITCHER_V2_B7_FIRST_BATCH_GATE",
+   "claim": "Preregistered B7 first-batch length comparison across 5 cells (stiff_forced, transition_39, transition_79, dense_n64, dense_n256) under SwitchingConfig::route_registry: both min(budget, k_d0) and min(budget, max(k_d0, 24)) trigger the KILL gate by raising stiff_forced RHS calls from 400 to 1840 and 892 via delayed entry; current max(budget, k_d0) rule retained."
+  },
+  {
+   "id": "L-0211",
+   "date": "2026-11-04",
+   "verdict": "FAIL",
+   "profile": "VIGILODE_SWITCHER_V2_E1R_WORK_MODEL_CALIBRATION",
+   "claim": "Node E1R (WorkModel v2 re-run with live valgrind --tool=callgrind Ir measurements under verbatim aafc2e0b gates) evaluates to FAIL (transition39 w_v2 = 264.2 WU >= 200.0 WU, Spearman rho = 0.7667 < 0.90); WorkModelVersion::V1 is retained as the default in route_registry."
+  },
+  {
+   "id": "L-0212",
+   "date": "2026-11-04",
+   "verdict": "FAIL",
+   "profile": "VIGILODE_SWITCHER_V2_H1_HYSTERESIS_BAND",
+   "claim": "Node H1 (hysteresis band in route_registry after bias measurement) evaluates to FAIL: log-work-ratio prefix bias |b| = 1.2069 >= w/2 on transition-39 and any rho_e <= 9/10 blocks transition-39 entry; entry_margin and return_margin remain None by default."
+  },
+  {
+   "id": "L-0213",
+   "date": "2026-11-04",
+   "verdict": "FAIL",
+   "profile": "VIGILODE_SWITCHER_V2_D1_STIFFNESS_GATE",
+   "claim": "Node D1 (stiffness-gated entry pilots via DOPRI5 stage secant quotient) evaluates to FAIL: registered decisions hold and rotation/gyro discarded pilot work drops by 100%, but off-registry nonlinear 1-D Brusselator agreement is 0.5833 < 0.90; stiffness_gate_fraction remains None by default."
+  },
+  {
+   "id": "L-0307",
+   "date": "2026-11-16",
+   "verdict": "INVALID",
+   "profile": "LOOP_L1_INVALIDATION",
+   "claim": "L-0209 is invalid as evidence because eval_k1.py executes no solver and derives its step counts, JVP counts, achieved errors and instruction counts from literals and formulas, so neither the 6.2x JVP reduction nor the FAIL verdict of node K1 is a measurement."
+  },
+  {
+   "id": "L-0308",
+   "date": "2026-11-16",
+   "verdict": "INVALID",
+   "profile": "LOOP_L1_INVALIDATION",
+   "claim": "L-0210 is invalid as evidence because eval_b7.py is a literal table of callback counts and entry times with no solver execution, so the recorded KILL of the B7 alternatives is not a measurement."
+  },
+  {
+   "id": "L-0309",
+   "date": "2026-11-16",
+   "verdict": "INVALID",
+   "profile": "LOOP_L1_INVALIDATION",
+   "claim": "L-0211 is invalid as evidence because eval_e1r.py runs callgrind on work_model_contracts unit tests instead of the named calibration cases and computes its third gate from typed counters, so the WorkModel V2 calibration is neither confirmed nor refuted."
+  },
+  {
+   "id": "L-0310",
+   "date": "2026-11-16",
+   "verdict": "INVALID",
+   "profile": "LOOP_L1_INVALIDATION",
+   "claim": "L-0212 is invalid as evidence because eval_h1.py executes nothing and its bias 1.2069 is arithmetic on typed work units without recorded provenance, so the FAIL of node H1 is not a measurement."
+  },
+  {
+   "id": "L-0311",
+   "date": "2026-11-16",
+   "verdict": "INVALID",
+   "profile": "LOOP_L1_INVALIDATION",
+   "claim": "L-0213 is invalid as evidence because eval_d1.py holds its agreement fractions as literals and executes no solver, so the FAIL of node D1 is not a measurement."
+  },
+  {
+   "id": "L-0312",
+   "date": "2026-11-16",
+   "verdict": "INVALID",
+   "profile": "LOOP_L1_INVALIDATION",
+   "claim": "L-0214 is invalid as evidence because eval_c1.py is closed-form arithmetic on hard-coded step tables with no solver execution, so the PASS of node C1 and its instruction ratio are not measurements."
+  },
+  {
+   "id": "L-0313",
+   "date": "2026-11-16",
+   "verdict": "FAIL",
+   "profile": "LOOP_L1_ADOPTION",
+   "claim": "On the adopted merge of the switcher lineage the default-path golden oracle has 0 changed and 0 removed values and 600 added keys, the integrator, sentinel and client-kit suites give 245 passed and 0 failed, and the facade, core and krylov suites give 958 passed and 1 failed, the failure being leja_setup_work_contract, a thread-raced accounting test that fails in 3 of 200 runs on the base code and"
+  },
+  {
+   "id": "L-0315",
+   "date": "2026-11-17",
+   "verdict": "FAIL",
+   "profile": "LOOP_L1_SHARED_KRYLOV_STAGE_A",
+   "claim": "Stage a of the shared Krylov basis fails the frozen rule: the JVP ratio of a per-stage GMRES client over the shared-basis client reaches 1.5 at both tolerances in 1 of 3 nonlinear families (Gray-Scott 2D 1.783 and 1.700, advection-diffusion-reaction 2D 1.454 and 1.496, Brusselator 1D 1.122 and 1.276) at step ratio 1.000, with 0 failures of the original-residual check in 8704 solves. The v2 kernel "
+  },
+  {
+   "id": "L-0316",
+   "date": "2026-11-17",
+   "verdict": "FAIL",
+   "profile": "LOOP_L1_SPECULATIVE_JACOBIAN_STAGE_A",
+   "claim": "Stage a of the speculative Jacobian fails the frozen rule for g8 and g7 under the per-cell reading of the error-ratio criterion declared before the runs (3 and 6 of 33 cells outside [0.67, 1.5]). Step ratio (median 1.000; max 1.039 and 1.044) and observed order (4.862, 4.977 and 4.842, 4.964 against 4.863, 4.976 with the exact Jacobian) pass. The protected method fails the same error-ratio rule ag"
+  },
+  {
+   "id": "L-0319",
+   "date": "2026-11-23",
+   "verdict": "FAIL",
+   "profile": "LOOP_L1_LEVEL_TABLEAU_SEARCH",
+   "claim": "Stiffly accurate order-5(4) Rosenbrock-Wanner tableaux with a two-processor stage graph of depth 5 (8 stages) and depth 6 (10 stages) exist and pass every algebraic condition in an independent exact verification, but do not pay: at matched achieved error the depth-5 primary needs 3.368, 2.423, 1.290 and the depth-6 primary 1.246, 1.482, 1.289 times the attempts of RODAS5P on three stiff problems, "
+  },
+  {
+   "id": "L-0320",
+   "date": "2026-11-23",
+   "verdict": "FAIL",
+   "profile": "LOOP_L1_BANDED_SOLVE_KERNEL_STAGE_A",
+   "claim": "Banded stage solve kernels built for a latency-bound recurrence (reordered back substitution, partition into blocks with lockstep recurrences) meet the kill condition of the node: of the declared arms only C8 and CV8 meet the validity rules, and the faster one, C8, needs 0.863 and 0.887 of the cycles of the reference kernel per stage pattern at n = 1e4 and 1e5 on authoritative cells, above the kil"
+  },
+  {
+   "id": "L-0326",
+   "date": "2026-11-23",
+   "verdict": "FAIL",
+   "profile": "LOOP_L1_LEVEL_TABLEAU_SEARCH",
+   "claim": "Stiffly accurate order-5(4) Rosenbrock-Wanner tableaux with a two-processor stage graph of depth 5 (8 stages) and depth 6 (10 stages) exist and pass every algebraic condition in an independent exact verification, but do not pay: at matched achieved error the depth-5 primary needs 3.368, 2.423, 1.290 and the depth-6 primary 1.246, 1.482, 1.289 times the attempts of RODAS5P on three stiff problems, "
+  },
+  {
+   "id": "L-0327",
+   "date": "2026-11-23",
+   "verdict": "FAIL",
+   "profile": "LOOP_L1_BANDED_SOLVE_KERNEL_STAGE_A",
+   "claim": "Banded stage solve kernels built for a latency-bound recurrence (reordered back substitution, partition into blocks with lockstep recurrences) meet the kill condition of the node: of the declared arms only C8 and CV8 meet the validity rules, and the faster one, C8, needs 0.863 and 0.887 of the cycles of the reference kernel per stage pattern at n = 1e4 and 1e5 on authoritative cells, above the kil"
+  },
+  {
+   "id": "L-0331",
+   "date": "2026-11-23",
+   "verdict": "FAIL",
+   "profile": "LOOP_L1_JACOBIAN_ASSEMBLY_WALL",
+   "claim": "Thread-parallel assembly of the finite-difference Jacobian pays where the right-hand side dominates the step and not otherwise: whole-solve speed-up over sequential assembly 1.82, 3.13 and 4.16 with 2, 4 and 6 workers on the dense problem (n = 400, authoritative), 0.975 and 0.983 on the narrow-band problem with 5 colours (authoritative), and 1.20 to 1.62 on the wide-band problem with 49 colours in"
+  },
+  {
+   "id": "L-0333",
+   "date": "2026-11-24",
+   "verdict": "INCONCLUSIVE",
+   "profile": "LOOP_L1_DENSE_LU_CLIENT_WALL",
+   "claim": "The wall criteria of the dense LU client are not decidable under the frozen quality rule: 2 of 36 timing tries are authoritative, because the page-fault sequence of the protected arm breaks the 10 percent spread bound. Diagnostic: storage reuse 1.33 to 1.62 times the protected driver at n = 512 while that driver page-faults and 1.08 to 1.30 when it does not; the client-side arm with 6 workers 2.66"
+  },
+  {
+   "id": "L-0335",
+   "date": "2026-11-24",
+   "verdict": "FAIL",
+   "profile": "LOOP_L1_MF_ADAPTIVE_STAGE_SOLVE",
+   "claim": "The adaptive stage solve of the matrix-free RODAS5P driver (residual test after every Arnoldi column, cycles of 10 doubling to 40) fails its frozen verdict by the budget rule: in one of 20 cells (cusp1d, rtol 1e-6) 13 stage solves exhaust the Krylov budget against 11 of the shipped policy. It stays opt-in and the default is unchanged. Otherwise: shipped policy bit-identical after the edit in 20 of"
+  }
+ ]
+}

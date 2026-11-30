@@ -1,0 +1,242 @@
+{
+ "schema": "vigilode.uc20261201.run.v1",
+ "run_id": "unified_combination_referee_20261201",
+ "date": "2026-12-01 (Asia/Seoul)",
+ "parent": {
+  "branch": "research/v0.3-frg-plan-20261130",
+  "commit": "f16a45f7"
+ },
+ "branch": "research/unified-combination-referee-20261201",
+ "commits_before_the_documentation_commit": [
+  "40a5fa0c test(uc): drop redundant integer casts in the lagged contract tests",
+  "b874634d feat(stage-clients): sparse direct stage client (node V11 was reserved); kernel-rate diagnostics",
+  "aabe9878 feat(registry): reach stage policies, separable stages and lagged relaxations through MethodParams",
+  "f93e14ad research(uc): record UC-C3 native counts (PASS on the B1 count gate); preregister dense cost diagnostic",
+  "3ff26cec research(uc): record UC-C2 native counts (FAIL on the B1 gate); preregister UC-C3 transport arm",
+  "9327781a research(uc): preregister Cayley relaxation of the lagged-LU driver; add transport kernel"
+ ],
+ "environment": {
+  "os": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+  "cores": 2,
+  "memory_gb": 7,
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+  "toolchain_note": "rust-toolchain.toml pins 1.94.1, which cannot be downloaded on this host; RUSTUP_TOOLCHAIN=stable was used for every cargo command",
+  "cargo_profile": "measurement",
+  "python": "3.13.18",
+  "timing_authority": "none (diagnostic only)"
+ },
+ "verdicts": [
+  {
+   "node": "UC-C1",
+   "verdict": "HOLDS",
+   "basis": "proof in THEORY.md 6; results/E1_RESULTS.json; 8 contract tests"
+  },
+  {
+   "node": "UC-C2",
+   "verdict": "FAIL",
+   "gate": "B1 count gate, preregistered in 9327781a",
+   "numbers": {
+    "hires": 0.525,
+    "brusselator_n100": 0.561,
+    "limit": 0.4
+   }
+  },
+  {
+   "node": "UC-C3",
+   "verdict": "PASS_COUNT_GATE_COST_NEGATIVE",
+   "gate": "B1 count gate, preregistered in 3ff26cec",
+   "numbers": {
+    "hires": 0.3,
+    "brusselator_n100": 0.193,
+    "limit": 0.4,
+    "wall_ratio_to_protected_driver": "4 to 11 on the gate cases"
+   }
+  },
+  {
+   "node": "UC-N3-local",
+   "verdict": "REFUTED",
+   "gate": "wall ratio below 1.0 at n = 600, preregistered in f93e14ad",
+   "numbers": {
+    "rtol_1e-6": "1.71 to 2.81",
+    "rtol_1e-8": "1.83 to 2.62"
+   }
+  },
+  {
+   "node": "UC-C4",
+   "verdict": "HOLDS",
+   "basis": "8 new contract tests, 122 regression tests, no default changed"
+  },
+  {
+   "node": "UC-C5",
+   "verdict": "HOLDS_IN_2D_NOT_IN_3D",
+   "basis": "4 contract tests; results/UC_C5_SUMMARY.json"
+  },
+  {
+   "node": "E4",
+   "verdict": "EMULATED_PARTIAL",
+   "basis": "results/E4_HELD_STEP.json"
+  },
+  {
+   "node": "E5",
+   "verdict": "EMULATED_RULED_OUT",
+   "basis": "results/E5_DRIFT_RANK.json"
+  },
+  {
+   "node": "E6",
+   "verdict": "EMULATED_RULED_OUT",
+   "basis": "results/E6_REFRESH_POLICY.json"
+  },
+  {
+   "node": "E7",
+   "verdict": "EMULATED_HOLDS_ON_PARABOLIC",
+   "basis": "results/E7_STALE_SCALED_W.json"
+  }
+ ],
+ "tests_run": {
+  "rodas5p-core": {
+   "resolvent_transport_contracts": "8 passed"
+  },
+  "rodas5p-integrators": {
+   "uc_lagged_cayley_contracts": "9 passed",
+   "uc_sparse_lu_client_contracts": "4 passed",
+   "b1_lagged_contracts": "5 passed, 1 ignored",
+   "b1b_gmres_contracts": "8 passed, 1 ignored",
+   "b1c_staleness_contracts": "6 passed, 1 ignored",
+   "b1d_resolvent_contracts": "4 passed, 1 ignored"
+  },
+  "vigilode": {
+   "uc_registry_method_params": "8 passed",
+   "unified_frontend_contracts": "31 passed",
+   "registry_contracts": "5 passed",
+   "portfolio": "5 passed",
+   "banded_stage_policy": "3 passed",
+   "matrix_free_portfolio": "2 passed",
+   "spatial_separable": "11 passed, 3 ignored",
+   "default_path_golden": "11 passed",
+   "unified_router_contracts": "36 passed",
+   "unified_production_solver_contracts": "6 passed",
+   "unified_method_capabilities": "6 passed",
+   "unified_method_sessions": "6 passed"
+  },
+  "failed": 0,
+  "plan_validator": "python3 tools/validate_vigilode_v03_plan.py: PASS"
+ },
+ "mutation_checks": [
+  {
+   "mutation": "omega with the two shifts swapped",
+   "detected_by": "4 of 8 tests of resolvent_transport_contracts"
+  },
+  {
+   "mutation": "transport terms ignored in the lagged driver",
+   "detected_by": "2 of 9 tests of uc_lagged_cayley_contracts"
+  },
+  {
+   "mutation": "stage policy and relaxation ignored by the adapters; separable refusal dropped",
+   "detected_by": "5 of 8 tests of uc_registry_method_params"
+  }
+ ],
+ "lint": {
+  "command": "cargo clippy --locked --profile measurement --no-deps on the three library targets and the new tests and examples",
+  "result": "no diagnostic in a file written or changed by this run after the last commit; diagnostics of the stable toolchain in files of the parent were not touched"
+ },
+ "format": {
+  "result": "18 files of this run pass rustfmt --edition 2024 --check; cargo fmt --check reports differences in 7 files of the parent under the stable toolchain"
+ },
+ "not_run": [
+  "full vigilode suite",
+  "workspace suite",
+  "--all-features",
+  "integrator test files other than the listed ones",
+  "independent review of the diff and of the decisions",
+  "external solvers (CVODE, RADAU5, OrdinaryDiffEq) natively",
+  "GPU hypothesis H9"
+ ],
+ "deviations": [
+  "stable toolchain instead of the pinned one",
+  "the root SSOT files and research/LEDGER.jsonl are unchanged; see owner decisions OD-1 and OD-2 in NEXT_PLAN.json",
+  "web sources were consulted for the literature of THEORY.md section 2.1"
+ ],
+ "negative_results_recorded": [
+  "UC-C2",
+  "UC-N3-local",
+  "E5",
+  "E6",
+  "prediction A4 (dense break-even)",
+  "prediction A5 (sparse 3D break-even)",
+  "draft claim A9 (sparse client leads in 3D)"
+ ],
+ "artifacts": {
+  "results/E1_RESULTS.json": {
+   "bytes": 4351,
+   "sha256": "6fcdb9682266f600f3336caad3caf407a2fa7058b36d36a986824389108242b0"
+  },
+  "results/E3_RESULTS.json": {
+   "bytes": 305280,
+   "sha256": "28c4904002be91bc43a2d448e0053b131dd50d03347cfc63277f8c056a3fad81"
+  },
+  "results/E3_SUMMARY.json": {
+   "bytes": 86275,
+   "sha256": "0c001249f07e87ec63fd2e7410b94c09902145d8289dfed257c7399a43d4cb05"
+  },
+  "results/E4_HELD_STEP.json": {
+   "bytes": 149927,
+   "sha256": "185c2a9d8909330ceecaa7f1e459918aa8d7ec0c078ae0bf6bc03646f78680be"
+  },
+  "results/E5_DRIFT_RANK.json": {
+   "bytes": 9386,
+   "sha256": "a0b3451a1810320f4e89b8ab9cac0cbf3dc76e45f15c7b031c224efff4ecf4e9"
+  },
+  "results/E6_REFRESH_POLICY.json": {
+   "bytes": 18172,
+   "sha256": "5664b8cf1586f227021341f59bf1acf2fc82721f995a37ff7b6d20eb15b19caa"
+  },
+  "results/E7_STALE_SCALED_W.json": {
+   "bytes": 120003,
+   "sha256": "f3c9e7a1fa73fbb02822fda4b55390eb15aa0fd529ea8d252225b487c501a4db"
+  },
+  "results/MODULE_INVENTORY.json": {
+   "bytes": 156888,
+   "sha256": "dff86e866c2ba8c09e34fd1807dde04b3ca114241a95eac37bf32dcf893bc04d"
+  },
+  "results/UC_C2_NATIVE.jsonl": {
+   "bytes": 18193,
+   "sha256": "8d07fb2c2bfdc97585c3bf4daa251602d767cc8c62694ed5eed927aa378adc8d"
+  },
+  "results/UC_C3_NATIVE.jsonl": {
+   "bytes": 31891,
+   "sha256": "034e7202666c1c26973d126b7db9c7b50c542246e2226f68789ee4884b6f6247"
+  },
+  "results/UC_C5_ROUTES_2D.jsonl": {
+   "bytes": 11781,
+   "sha256": "6a159ea053c9cf64d62d5e136a4de74e17ed59d45c4df5942231d7aa65030ce1"
+  },
+  "results/UC_C5_ROUTES_3D.jsonl": {
+   "bytes": 11080,
+   "sha256": "0cc1e4037d404df55e490376c833815555f89b51dc628ed779c517c295b48018"
+  },
+  "results/UC_C5_SUMMARY.json": {
+   "bytes": 23553,
+   "sha256": "40d53b28401d468067277b781edef308a0d02a18c75157308916f80aef8f264a"
+  },
+  "results/UC_K1_KERNEL_RATES.jsonl": {
+   "bytes": 2008,
+   "sha256": "7c546f7c4840567ffbc31df7ca2f4e9aa19440eef7c90f17da7dcf317c2a3fd6"
+  },
+  "results/UC_K2_SPARSE_RATES_2D.jsonl": {
+   "bytes": 1080,
+   "sha256": "ad3ab6a23b2ec7c39e21e9f402fbf0c16a08cb655050a2b6b89d256429ebe317"
+  },
+  "results/UC_K2_SPARSE_RATES_3D.jsonl": {
+   "bytes": 1105,
+   "sha256": "0c80937a6e9735791117c51214b93724ea1df9d6562ee5ab46416923b09c5019"
+  },
+  "results/UC_N3_LOCAL_n300.jsonl": {
+   "bytes": 5079,
+   "sha256": "73df810928214ffa4d2e573a8bc3b68aa3d60ba701f413f9090df6270c20c464"
+  },
+  "results/UC_N3_LOCAL_n600.jsonl": {
+   "bytes": 5059,
+   "sha256": "5c6caaa2a12676b49127132a21fd108bbe7fbc01d84e1a6432d0d6e324d63ccc"
+  }
+ }
+}

@@ -1,0 +1,8059 @@
+{
+ "schema": "vigilode.uc20261201.module-inventory.v2-slim",
+ "method": "static name-level relation; see module docstring",
+ "threads": {
+  "algebraic_singular_geometry": "polynomial|sturm|cofactor|pencil|discriminant|resolvent|invariant_module|cayley|schur|quotient|laguerre|leja|chebyshev|bernstein|root|low_rank|bordered",
+  "causal": "causal|transaction|budget",
+  "certification": "certif|enclosure|outward|directed|interval|verified|bound|frg_|defect|adjoint|goal",
+  "classical_integrators": "bdf|radau|sabr|dopri|explicit|lagged|sequential|rodas5p_fast",
+  "derivative_free": "(^|/)fd\\.rs|coloring|rhs_homotopy|certified_fastfirst|inverse_be|nonlinear_be|value_map|secant",
+  "dynamical_systems": "stiffness|lognorm|nonnormal|majorant|chart|switch|hysteresis|margin|oscillat|modal|packet|collective|damped|controller",
+  "exponential": "exponential|phi|lawson|expm|pexprb",
+  "homotopy_algebraic_topology": "graph|cycle|conservat|remap|dictionary|green|warp|crt|involution|fourier|separable|longitude|spatial|mol|sphere",
+  "jacobian_free_krylov": "krylov|gmres|gcrodr|lgmres|arnoldi|matrix_free|recycl|shared_shift|shifted|preconditioner",
+  "newton_free_homotopy": "homotopy|continuation|fixed_point|picard|path_controller|quadratic_branch|actual_k",
+  "stage_parallel": "parallel|stage_batch|stage_clients|peer|ppsw|ptsw|ensemble|small_batch|two_way|speculative|coupled_step",
+  "symbolic_dynamics": "symbolic|hybrid_automaton|route|registry|router|event|guard|reset|selection|work_model|trace|analyzer|automatic"
+ },
+ "summary": {
+  "by_crate": {
+   "rodas5p-cli": {
+    "exercise": {
+     "indirect-only": 2,
+     "none": 1,
+     "tested": 4
+    },
+    "lines": 11930,
+    "modules": 7,
+    "reach": {
+     "isolated": 2,
+     "library": 5
+    }
+   },
+   "rodas5p-core": {
+    "exercise": {
+     "none": 2,
+     "tested": 37
+    },
+    "lines": 28008,
+    "modules": 39,
+    "reach": {
+     "facade": 19,
+     "isolated": 6,
+     "library": 14
+    }
+   },
+   "rodas5p-fair-ab": {
+    "exercise": {
+     "indirect-only": 2,
+     "none": 1,
+     "tested": 20
+    },
+    "lines": 13459,
+    "modules": 23,
+    "reach": {
+     "facade": 3,
+     "isolated": 5,
+     "library": 15
+    }
+   },
+   "rodas5p-integrators": {
+    "exercise": {
+     "indirect-only": 5,
+     "none": 2,
+     "tested": 156
+    },
+    "lines": 138740,
+    "modules": 163,
+    "reach": {
+     "facade": 84,
+     "isolated": 15,
+     "library": 64
+    }
+   },
+   "rodas5p-krylov": {
+    "exercise": {
+     "none": 1,
+     "tested": 17
+    },
+    "lines": 10267,
+    "modules": 18,
+    "reach": {
+     "facade": 4,
+     "isolated": 1,
+     "library": 13
+    }
+   },
+   "vigilode": {
+    "exercise": {
+     "indirect-only": 1,
+     "none": 3,
+     "tested": 64
+    },
+    "lines": 43713,
+    "modules": 68,
+    "reach": {
+     "facade": 68
+    }
+   },
+   "vigilode-bench": {
+    "exercise": {
+     "example-or-bench-only": 1,
+     "indirect-only": 2,
+     "none": 2,
+     "tested": 14
+    },
+    "lines": 6834,
+    "modules": 19,
+    "reach": {
+     "isolated": 2,
+     "library": 17
+    }
+   },
+   "vigilode-coupled": {
+    "exercise": {
+     "indirect-only": 1,
+     "tested": 17
+    },
+    "lines": 12290,
+    "modules": 18,
+    "reach": {
+     "facade": 4,
+     "isolated": 6,
+     "library": 8
+    }
+   },
+   "vigilode-hybrid": {
+    "exercise": {
+     "none": 1,
+     "tested": 5
+    },
+    "lines": 1467,
+    "modules": 6,
+    "reach": {
+     "facade": 2,
+     "isolated": 2,
+     "library": 2
+    }
+   }
+  },
+  "exercise": {
+   "example-or-bench-only": 1,
+   "indirect-only": 13,
+   "none": 13,
+   "tested": 334
+  },
+  "ledger_rows": 262,
+  "lines": 266708,
+  "math_modules": 196,
+  "math_never_combined": 0,
+  "math_pairs_co_named": 5081,
+  "math_pairs_total": 19110,
+  "modules": 361,
+  "modules_without_ledger_row": 199,
+  "reach": {
+   "facade": 184,
+   "isolated": 39,
+   "library": 138
+  }
+ },
+ "modules": [
+  {
+   "path": "crates/rodas5p-cli/src/bin/allocation_audit.rs",
+   "crate": "rodas5p-cli",
+   "lines": 609,
+   "reach": "isolated",
+   "exercise": "none",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 0,
+    "tests": 0
+   },
+   "public_items": 0,
+   "ledger": [
+    "L-0116:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-cli/src/main.rs",
+   "crate": "rodas5p-cli",
+   "lines": 3753,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 0,
+    "tests": 0
+   },
+   "public_items": 0,
+   "ledger": [
+    "L-0007:FAIL",
+    "L-0008:FAIL",
+    "L-0009:PASS",
+    "L-0010:FAIL",
+    "L-0018:PASS",
+    "L-0025:PASS",
+    "L-0041:PASS",
+    "L-0089:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-cli/src/r3_campaigns.rs",
+   "crate": "rodas5p-cli",
+   "lines": 812,
+   "reach": "library",
+   "exercise": "indirect-only",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 0
+   },
+   "public_items": 9,
+   "ledger": [
+    "L-0008:FAIL",
+    "L-0009:PASS",
+    "L-0010:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-cli/src/r4_studies.rs",
+   "crate": "rodas5p-cli",
+   "lines": 596,
+   "reach": "library",
+   "exercise": "indirect-only",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 0
+   },
+   "public_items": 4,
+   "ledger": [
+    "L-0013:PASS",
+    "L-0014:FAIL",
+    "L-0015:PASS",
+    "L-0016:PASS",
+    "L-0017:FAIL",
+    "L-0020:PASS",
+    "L-0021:FAIL",
+    "L-0022:PASS",
+    "L-0023:PASS",
+    "L-0024:FAIL",
+    "L-0027:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-cli/src/stiff_benchmark.rs",
+   "crate": "rodas5p-cli",
+   "lines": 2574,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 4,
+    "tests": 23
+   },
+   "public_items": 52,
+   "ledger": [
+    "L-0028:PASS",
+    "L-0029:PASS",
+    "L-0030:FAIL",
+    "L-0032:PASS",
+    "L-0033:FAIL",
+    "L-0041:PASS",
+    "L-0081:PASS",
+    "L-0082:FAIL",
+    "L-0083:PASS",
+    "L-0085:PASS",
+    "L-0086:PASS",
+    "L-0089:FAIL",
+    "L-0091:FAIL",
+    "L-0095:FAIL",
+    "L-0098:FAIL",
+    "L-0101:FAIL",
+    "L-0103:PASS",
+    "L-0116:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-cli/src/triage.rs",
+   "crate": "rodas5p-cli",
+   "lines": 1933,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 0,
+    "src": 4,
+    "tests": 6
+   },
+   "public_items": 14,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-cli/src/triage_arms.rs",
+   "crate": "rodas5p-cli",
+   "lines": 1653,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 3
+   },
+   "public_items": 9,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-core/src/binary_scaling.rs",
+   "crate": "rodas5p-core",
+   "lines": 161,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 7,
+    "tests": 3
+   },
+   "public_items": 5,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-core/src/bordered.rs",
+   "crate": "rodas5p-core",
+   "lines": 329,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "algebraic_singular_geometry"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 4
+   },
+   "public_items": 7,
+   "ledger": [
+    "L-0150:PASS",
+    "L-0154:PASS",
+    "L-0155:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/coefficients.rs",
+   "crate": "rodas5p-core",
+   "lines": 261,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 14,
+    "facade_src": 2,
+    "src": 32,
+    "tests": 55
+   },
+   "public_items": 8,
+   "ledger": [
+    "L-0015:PASS",
+    "L-0022:PASS",
+    "L-0042:PASS",
+    "L-0051:FAIL",
+    "L-0181:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/complex_shift_jet.rs",
+   "crate": "rodas5p-core",
+   "lines": 711,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 2,
+    "src": 9,
+    "tests": 6
+   },
+   "public_items": 30,
+   "ledger": [
+    "L-0070:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/damped_moments.rs",
+   "crate": "rodas5p-core",
+   "lines": 876,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 8,
+    "tests": 13
+   },
+   "public_items": 28,
+   "ledger": [
+    "L-0120:PASS",
+    "L-0124:PASS",
+    "L-0127:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/directed.rs",
+   "crate": "rodas5p-core",
+   "lines": 591,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 20,
+    "facade_src": 15,
+    "src": 107,
+    "tests": 49
+   },
+   "public_items": 35,
+   "ledger": [
+    "L-0035:PASS",
+    "L-0060:FAIL",
+    "L-0064:FAIL",
+    "L-0065:PASS",
+    "L-0070:PASS",
+    "L-0078:PASS",
+    "L-0107:PASS",
+    "L-0111:PASS",
+    "L-0131:PASS",
+    "L-0136:PASS",
+    "L-0180:PASS",
+    "L-0196:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/error.rs",
+   "crate": "rodas5p-core",
+   "lines": 23,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 54,
+    "facade_src": 32,
+    "src": 245,
+    "tests": 188
+   },
+   "public_items": 2,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-core/src/frg_connection.rs",
+   "crate": "rodas5p-core",
+   "lines": 752,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 8,
+    "tests": 2
+   },
+   "public_items": 32,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-core/src/hash.rs",
+   "crate": "rodas5p-core",
+   "lines": 17,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 7,
+    "facade_src": 1,
+    "src": 36,
+    "tests": 10
+   },
+   "public_items": 3,
+   "ledger": [
+    "L-0105:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/invariant_module.rs",
+   "crate": "rodas5p-core",
+   "lines": 442,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "algebraic_singular_geometry"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 2
+   },
+   "public_items": 15,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-core/src/laguerre_adjoint.rs",
+   "crate": "rodas5p-core",
+   "lines": 479,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "algebraic_singular_geometry",
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 5,
+    "tests": 8
+   },
+   "public_items": 17,
+   "ledger": [
+    "L-0039:PASS",
+    "L-0042:PASS",
+    "L-0047:PASS",
+    "L-0071:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/leja_action.rs",
+   "crate": "rodas5p-core",
+   "lines": 4313,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "algebraic_singular_geometry"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 0,
+    "src": 7,
+    "tests": 14
+   },
+   "public_items": 18,
+   "ledger": [
+    "L-0080:PASS",
+    "L-0124:PASS",
+    "L-0125:PASS",
+    "L-0127:PASS",
+    "L-0132:PASS",
+    "L-0136:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/leja_setup_work.rs",
+   "crate": "rodas5p-core",
+   "lines": 791,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "algebraic_singular_geometry"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 2,
+    "src": 7,
+    "tests": 11
+   },
+   "public_items": 57,
+   "ledger": [
+    "L-0136:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/lib.rs",
+   "crate": "rodas5p-core",
+   "lines": 126,
+   "reach": "isolated",
+   "exercise": "none",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 0,
+    "tests": 0
+   },
+   "public_items": 0,
+   "ledger": [
+    "L-0070:PASS",
+    "L-0107:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/low_rank_bordered.rs",
+   "crate": "rodas5p-core",
+   "lines": 249,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "algebraic_singular_geometry"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 1,
+    "src": 2,
+    "tests": 3
+   },
+   "public_items": 9,
+   "ledger": [
+    "L-0156:INCONCLUSIVE"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/matrix.rs",
+   "crate": "rodas5p-core",
+   "lines": 483,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 35,
+    "facade_src": 11,
+    "src": 121,
+    "tests": 218
+   },
+   "public_items": 35,
+   "ledger": [
+    "L-0030:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/matrix_functions.rs",
+   "crate": "rodas5p-core",
+   "lines": 473,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 6,
+    "tests": 11
+   },
+   "public_items": 8,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-core/src/n01_affine_owner.rs",
+   "crate": "rodas5p-core",
+   "lines": 464,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 0
+   },
+   "public_items": 9,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-core/src/n01_mass_action_owner.rs",
+   "crate": "rodas5p-core",
+   "lines": 674,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 4,
+    "tests": 4
+   },
+   "public_items": 13,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-core/src/n01_source_owner.rs",
+   "crate": "rodas5p-core",
+   "lines": 452,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 0
+   },
+   "public_items": 7,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-core/src/nonnormal_certificate.rs",
+   "crate": "rodas5p-core",
+   "lines": 886,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems",
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 0,
+    "src": 5,
+    "tests": 9
+   },
+   "public_items": 20,
+   "ledger": [
+    "L-0056:PASS",
+    "L-0060:FAIL",
+    "L-0064:FAIL",
+    "L-0075:FAIL",
+    "L-0076:FAIL",
+    "L-0078:PASS",
+    "L-0107:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/nonnormal_observers.rs",
+   "crate": "rodas5p-core",
+   "lines": 1356,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 5,
+    "tests": 2
+   },
+   "public_items": 65,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-core/src/norms.rs",
+   "crate": "rodas5p-core",
+   "lines": 157,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 6,
+    "facade_src": 1,
+    "src": 73,
+    "tests": 61
+   },
+   "public_items": 5,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-core/src/operator.rs",
+   "crate": "rodas5p-core",
+   "lines": 841,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 6,
+    "facade_src": 2,
+    "src": 51,
+    "tests": 91
+   },
+   "public_items": 29,
+   "ledger": [
+    "L-0015:PASS",
+    "L-0022:PASS",
+    "L-0030:FAIL",
+    "L-0044:PASS",
+    "L-0045:PASS",
+    "L-0059:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/polynomial_action.rs",
+   "crate": "rodas5p-core",
+   "lines": 3477,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "algebraic_singular_geometry"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 0,
+    "src": 6,
+    "tests": 11
+   },
+   "public_items": 11,
+   "ledger": [
+    "L-0008:FAIL",
+    "L-0009:PASS",
+    "L-0010:FAIL",
+    "L-0013:PASS",
+    "L-0014:FAIL",
+    "L-0015:PASS",
+    "L-0020:PASS",
+    "L-0021:FAIL",
+    "L-0022:PASS",
+    "L-0039:PASS",
+    "L-0042:PASS",
+    "L-0047:PASS",
+    "L-0064:FAIL",
+    "L-0071:PASS",
+    "L-0080:PASS",
+    "L-0136:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/polynomial_action/router.rs",
+   "crate": "rodas5p-core",
+   "lines": 890,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "algebraic_singular_geometry",
+    "symbolic_dynamics"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 16,
+    "facade_src": 16,
+    "src": 46,
+    "tests": 106
+   },
+   "public_items": 42,
+   "ledger": [
+    "L-0071:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/polynomial_router.rs",
+   "crate": "rodas5p-core",
+   "lines": 464,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "algebraic_singular_geometry",
+    "symbolic_dynamics"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 5,
+    "facade_src": 4,
+    "src": 14,
+    "tests": 16
+   },
+   "public_items": 23,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-core/src/residual_gain.rs",
+   "crate": "rodas5p-core",
+   "lines": 2017,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 9,
+    "facade_src": 2,
+    "src": 48,
+    "tests": 43
+   },
+   "public_items": 52,
+   "ledger": [
+    "L-0107:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/retro_dictionary.rs",
+   "crate": "rodas5p-core",
+   "lines": 840,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "retro-dictionary",
+   "threads": [
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 5,
+    "facade_src": 1,
+    "src": 13,
+    "tests": 12
+   },
+   "public_items": 32,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-core/src/retro_dictionary_sources.rs",
+   "crate": "rodas5p-core",
+   "lines": 12,
+   "reach": "isolated",
+   "exercise": "none",
+   "feature_gate": null,
+   "threads": [
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 0,
+    "tests": 0
+   },
+   "public_items": 0,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-core/src/shared_shift_jet.rs",
+   "crate": "rodas5p-core",
+   "lines": 424,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "jacobian_free_krylov"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 1,
+    "src": 6,
+    "tests": 7
+   },
+   "public_items": 19,
+   "ledger": [
+    "L-0063:PASS",
+    "L-0067:PASS",
+    "L-0068:PASS",
+    "L-0069:FAIL",
+    "L-0070:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/shared_shift_policy.rs",
+   "crate": "rodas5p-core",
+   "lines": 840,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "jacobian_free_krylov"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 1,
+    "src": 2,
+    "tests": 2
+   },
+   "public_items": 17,
+   "ledger": [
+    "L-0067:PASS",
+    "L-0068:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/solver_types.rs",
+   "crate": "rodas5p-core",
+   "lines": 108,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 20,
+    "facade_src": 2,
+    "src": 46,
+    "tests": 92
+   },
+   "public_items": 7,
+   "ledger": [
+    "L-0084:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/sparse_direct.rs",
+   "crate": "rodas5p-core",
+   "lines": 222,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 5,
+    "facade_src": 1,
+    "src": 12,
+    "tests": 17
+   },
+   "public_items": 10,
+   "ledger": [
+    "L-0117:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/taylor_phi.rs",
+   "crate": "rodas5p-core",
+   "lines": 298,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "exponential"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 4
+   },
+   "public_items": 13,
+   "ledger": [
+    "L-0078:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/taylor_phi_total.rs",
+   "crate": "rodas5p-core",
+   "lines": 1048,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "exponential"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 4,
+    "facade_src": 1,
+    "src": 29,
+    "tests": 24
+   },
+   "public_items": 55,
+   "ledger": [
+    "L-0078:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-core/src/transform_bound.rs",
+   "crate": "rodas5p-core",
+   "lines": 560,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 14,
+    "facade_src": 4,
+    "src": 48,
+    "tests": 31
+   },
+   "public_items": 19,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-core/src/warp_cubic.rs",
+   "crate": "rodas5p-core",
+   "lines": 426,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 1,
+    "src": 6,
+    "tests": 6
+   },
+   "public_items": 26,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-core/src/work.rs",
+   "crate": "rodas5p-core",
+   "lines": 475,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 48,
+    "facade_src": 17,
+    "src": 133,
+    "tests": 239
+   },
+   "public_items": 9,
+   "ledger": [
+    "L-0066:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/adapters.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 389,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 1,
+   "ledger": [
+    "L-0317:PASS",
+    "L-0324:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/adaptive_global_error.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 1446,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 1
+   },
+   "public_items": 11,
+   "ledger": [
+    "L-0127:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/budget.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 124,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "causal"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 4,
+    "src": 13,
+    "tests": 26
+   },
+   "public_items": 8,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/contracts.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 260,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 7,
+    "tests": 1
+   },
+   "public_items": 20,
+   "ledger": [
+    "L-0003:PASS",
+    "L-0006:INCONCLUSIVE",
+    "L-0045:PASS",
+    "L-0106:FAIL",
+    "L-0117:PASS",
+    "L-0146:PASS",
+    "L-0159:PASS",
+    "L-0163:PASS",
+    "L-0167:PASS",
+    "L-0170:PASS",
+    "L-0171:PASS",
+    "L-0183:PASS",
+    "L-0329:PASS",
+    "L-0350:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/error.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 17,
+   "reach": "library",
+   "exercise": "indirect-only",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 21,
+    "tests": 0
+   },
+   "public_items": 2,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/external_comparators.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 778,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 1
+   },
+   "public_items": 20,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/global_error.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 2169,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 33,
+    "facade_src": 11,
+    "src": 80,
+    "tests": 91
+   },
+   "public_items": 54,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/lib.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 169,
+   "reach": "isolated",
+   "exercise": "none",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 0,
+    "tests": 0
+   },
+   "public_items": 0,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/numerical_reference.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 1778,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 0,
+    "src": 6,
+    "tests": 5
+   },
+   "public_items": 48,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/output_accuracy.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 109,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 1
+   },
+   "public_items": 6,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/output_admissibility.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 327,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 2
+   },
+   "public_items": 13,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/packet_benchmark.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 264,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 1
+   },
+   "public_items": 8,
+   "ledger": [
+    "L-0122:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/paired_receipt.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 651,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 5,
+    "tests": 3
+   },
+   "public_items": 18,
+   "ledger": [
+    "L-0008:FAIL",
+    "L-0009:PASS",
+    "L-0010:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/paired_timing.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 1155,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 10,
+    "tests": 14
+   },
+   "public_items": 48,
+   "ledger": [
+    "L-0007:FAIL",
+    "L-0008:FAIL",
+    "L-0009:PASS",
+    "L-0010:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/runner.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 245,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 1
+   },
+   "public_items": 10,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/scenarios.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 244,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 4,
+    "tests": 1
+   },
+   "public_items": 9,
+   "ledger": [
+    "L-0018:PASS",
+    "L-0025:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/scientific_validity_v2_campaign.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 1311,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 2
+   },
+   "public_items": 28,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/session.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 112,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 1
+   },
+   "public_items": 9,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/session_median.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 447,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 32,
+    "facade_src": 0,
+    "src": 15,
+    "tests": 67
+   },
+   "public_items": 11,
+   "ledger": [
+    "L-0018:PASS",
+    "L-0025:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/session_median_study.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 373,
+   "reach": "library",
+   "exercise": "indirect-only",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 0
+   },
+   "public_items": 11,
+   "ledger": [
+    "L-0018:PASS",
+    "L-0025:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/timing_authority.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 308,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 5,
+    "src": 21,
+    "tests": 17
+   },
+   "public_items": 20,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/timing_design.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 486,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 19,
+   "ledger": [
+    "L-0007:FAIL",
+    "L-0010:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-fair-ab/src/two_arm_campaign_v3.rs",
+   "crate": "rodas5p-fair-ab",
+   "lines": 297,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 1
+   },
+   "public_items": 10,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/a1_two_arm_receipt.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 400,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 7,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/actual_k_homotopy.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 483,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "newton_free_homotopy"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 24,
+    "facade_src": 8,
+    "src": 94,
+    "tests": 129
+   },
+   "public_items": 20,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/adaptive.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1411,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 55,
+    "facade_src": 15,
+    "src": 56,
+    "tests": 133
+   },
+   "public_items": 18,
+   "ledger": [
+    "L-0038:FAIL",
+    "L-0081:PASS",
+    "L-0091:FAIL",
+    "L-0095:FAIL",
+    "L-0098:FAIL",
+    "L-0102:PASS",
+    "L-0103:PASS",
+    "L-0121:PASS",
+    "L-0335:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/adaptive_exponential.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 392,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "exponential"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 3,
+    "facade_src": 3,
+    "src": 7,
+    "tests": 7
+   },
+   "public_items": 7,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/adaptive_output.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 352,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 0
+   },
+   "public_items": 1,
+   "ledger": [
+    "L-0158:FAIL",
+    "L-0159:PASS",
+    "L-0167:PASS",
+    "L-0168:PASS",
+    "L-0169:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/affine_error.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 251,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 3,
+    "src": 11,
+    "tests": 5
+   },
+   "public_items": 9,
+   "ledger": [
+    "L-0167:PASS",
+    "L-0168:PASS",
+    "L-0169:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/affine_event_certificate.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 684,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "symbolic_dynamics",
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 4,
+    "facade_src": 6,
+    "src": 46,
+    "tests": 18
+   },
+   "public_items": 53,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/affine_transport.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 208,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 6,
+    "tests": 1
+   },
+   "public_items": 14,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/audit2_bateman_real_client_research.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1314,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": "audit2-bateman-authority",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 5,
+    "facade_src": 0,
+    "src": 4,
+    "tests": 10
+   },
+   "public_items": 29,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/audit2_matrix_free_research.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1000,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": "audit2-research",
+   "threads": [
+    "jacobian_free_krylov"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 2
+   },
+   "public_items": 20,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/audit2_research.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1814,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "audit2-research",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 3,
+    "facade_src": 11,
+    "src": 31,
+    "tests": 25
+   },
+   "public_items": 27,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/audit2_reusable_transaction_research.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1336,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "audit2-research",
+   "threads": [
+    "causal"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 1,
+    "src": 7,
+    "tests": 4
+   },
+   "public_items": 31,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/audit2_stage_certificate_research.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 968,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": "audit2-stage-certificate",
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 0,
+    "src": 5,
+    "tests": 9
+   },
+   "public_items": 24,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/banded_exact_tests.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 217,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 0
+   },
+   "public_items": 0,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/bdf.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1094,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "classical_integrators"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 2,
+    "src": 11,
+    "tests": 10
+   },
+   "public_items": 32,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/block.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 748,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 9,
+    "facade_src": 2,
+    "src": 67,
+    "tests": 41
+   },
+   "public_items": 26,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/bound_collective.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 284,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems",
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 3
+   },
+   "public_items": 5,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/bound_pr101.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 867,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 3,
+    "src": 11,
+    "tests": 31
+   },
+   "public_items": 21,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/candidates.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 372,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 8,
+    "facade_src": 2,
+    "src": 57,
+    "tests": 49
+   },
+   "public_items": 19,
+   "ledger": [
+    "L-0012:PASS",
+    "L-0053:FAIL",
+    "L-0073:FAIL",
+    "L-0116:PASS",
+    "L-0195:PASS",
+    "L-0196:PASS",
+    "L-0197:PASS",
+    "L-0202:PASS",
+    "L-0204:PASS",
+    "L-0339:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/causal_majorant.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 621,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "causal",
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 2,
+    "src": 17,
+    "tests": 40
+   },
+   "public_items": 19,
+   "ledger": [
+    "L-0035:PASS",
+    "L-0036:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/certification.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 398,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 2
+   },
+   "public_items": 6,
+   "ledger": [
+    "L-0105:PASS",
+    "L-0110:FAIL",
+    "L-0194:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/certified_budget.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 255,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "causal",
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 1
+   },
+   "public_items": 6,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/chart_transport.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 490,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": "audit2-research",
+   "threads": [
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 3
+   },
+   "public_items": 13,
+   "ledger": [
+    "L-0048:PASS",
+    "L-0063:PASS",
+    "L-0064:FAIL",
+    "L-0113:PASS",
+    "L-0114:INCONCLUSIVE"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/client_stage.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 67,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 12,
+    "facade_src": 5,
+    "src": 17,
+    "tests": 26
+   },
+   "public_items": 1,
+   "ledger": [
+    "L-0150:PASS",
+    "L-0152:PASS",
+    "L-0154:PASS",
+    "L-0155:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/collective_direct.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 555,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 3
+   },
+   "public_items": 10,
+   "ledger": [
+    "L-0124:PASS",
+    "L-0125:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/collective_model.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 515,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 12,
+    "facade_src": 0,
+    "src": 16,
+    "tests": 33
+   },
+   "public_items": 25,
+   "ledger": [
+    "L-0118:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/collective_rodas5p.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 368,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 1,
+    "src": 13,
+    "tests": 7
+   },
+   "public_items": 12,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/common_w_gate.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 915,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 5,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/comparator_fidelity.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 135,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 10,
+    "tests": 5
+   },
+   "public_items": 6,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/conditioned_polynomial.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1633,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "algebraic_singular_geometry"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 6,
+    "facade_src": 1,
+    "src": 16,
+    "tests": 8
+   },
+   "public_items": 54,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/conservative_remap.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 449,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 1,
+    "src": 2,
+    "tests": 2
+   },
+   "public_items": 6,
+   "ledger": [
+    "L-0152:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/controller_telemetry.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 182,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 4
+   },
+   "public_items": 5,
+   "ledger": [
+    "L-0102:PASS",
+    "L-0103:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/current_w_projection.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 135,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 6,
+    "facade_src": 0,
+    "src": 29,
+    "tests": 40
+   },
+   "public_items": 7,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/damped_packet.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 641,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 21,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/dense_output_v2.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 3620,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 0,
+    "src": 11,
+    "tests": 9
+   },
+   "public_items": 22,
+   "ledger": [
+    "L-0127:PASS",
+    "L-0134:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/directional_quadratic.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 251,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 7,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/dopri5.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1554,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "classical_integrators"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 7,
+    "facade_src": 9,
+    "src": 13,
+    "tests": 17
+   },
+   "public_items": 43,
+   "ledger": [
+    "L-0161:INCONCLUSIVE",
+    "L-0162:PASS",
+    "L-0163:PASS",
+    "L-0164:PASS",
+    "L-0165:PASS",
+    "L-0166:PASS",
+    "L-0167:PASS",
+    "L-0168:PASS",
+    "L-0169:PASS",
+    "L-0213:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/dopri5_dense.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 323,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "classical_integrators"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 9,
+    "facade_src": 6,
+    "src": 26,
+    "tests": 37
+   },
+   "public_items": 7,
+   "ledger": [
+    "L-0167:PASS",
+    "L-0168:PASS",
+    "L-0169:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/dopri5_stiffness.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 605,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems",
+    "classical_integrators"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 1,
+    "src": 3,
+    "tests": 1
+   },
+   "public_items": 14,
+   "ledger": [
+    "L-0213:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/exact_band_cache.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 97,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 0
+   },
+   "public_items": 5,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/exponential.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 3849,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "exponential"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 4,
+    "facade_src": 3,
+    "src": 13,
+    "tests": 28
+   },
+   "public_items": 61,
+   "ledger": [
+    "L-0008:FAIL",
+    "L-0009:PASS",
+    "L-0010:FAIL",
+    "L-0040:PASS",
+    "L-0056:PASS",
+    "L-0060:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/fixed_point_continuation.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 556,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "newton_free_homotopy"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 1,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 21,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/fourier_path_candidate.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 318,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 5
+   },
+   "public_items": 5,
+   "ledger": [
+    "L-0073:FAIL",
+    "L-0074:PASS",
+    "L-0079:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/fourier_path_candidate/warp.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 346,
+   "reach": "library",
+   "exercise": "indirect-only",
+   "feature_gate": null,
+   "threads": [
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 0
+   },
+   "public_items": 7,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/fourier_path_certificate.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1137,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "homotopy_algebraic_topology",
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 3,
+    "facade_src": 4,
+    "src": 27,
+    "tests": 31
+   },
+   "public_items": 41,
+   "ledger": [
+    "L-0072:FAIL",
+    "L-0073:FAIL",
+    "L-0074:PASS",
+    "L-0079:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/frg_adapters.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 660,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 4,
+    "src": 61,
+    "tests": 19
+   },
+   "public_items": 40,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/frg_attempt.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 751,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 10,
+    "facade_src": 5,
+    "src": 101,
+    "tests": 69
+   },
+   "public_items": 53,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/frg_discrete_goal.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 751,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 3
+   },
+   "public_items": 19,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/frg_guard.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 779,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "symbolic_dynamics",
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 72,
+    "facade_src": 18,
+    "src": 116,
+    "tests": 207
+   },
+   "public_items": 29,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/frg_inner_budget.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 962,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "causal",
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 8,
+    "facade_src": 2,
+    "src": 20,
+    "tests": 15
+   },
+   "public_items": 20,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/frg_observation.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 681,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 18
+   },
+   "public_items": 18,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/frg_reconstruction_goal.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 849,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 3
+   },
+   "public_items": 20,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/frg_stage_dual.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 652,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 3,
+    "facade_src": 0,
+    "src": 11,
+    "tests": 17
+   },
+   "public_items": 24,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/frg_stage_enclosure.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 874,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 0,
+    "src": 28,
+    "tests": 16
+   },
+   "public_items": 50,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/g1_transactional_gate.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 449,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [
+    "causal"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 1
+   },
+   "public_items": 7,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/g2_exponential_gate.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 678,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [
+    "exponential"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 13,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/g3_fused_adaptive_gate.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 887,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 4,
+    "tests": 2
+   },
+   "public_items": 16,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/g4_prefix_kernel_gate.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 673,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 6,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/g4_s5b0_inner_tolerance.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 307,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 0,
+    "src": 15,
+    "tests": 27
+   },
+   "public_items": 30,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/g4_s5b0_regime_atlas.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 6067,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 9,
+    "tests": 10
+   },
+   "public_items": 38,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/g4_s5b0_trace_authority.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 167,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [
+    "symbolic_dynamics"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 2
+   },
+   "public_items": 2,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/g4_s5b3_attempt_geometry.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1116,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 2
+   },
+   "public_items": 12,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/generic_verified.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 473,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 21,
+    "facade_src": 3,
+    "src": 23,
+    "tests": 34
+   },
+   "public_items": 20,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/global_budget.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 815,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "causal"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 8,
+    "facade_src": 2,
+    "src": 20,
+    "tests": 6
+   },
+   "public_items": 39,
+   "ledger": [
+    "L-0347:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/gray_scott.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 319,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 6
+   },
+   "public_items": 6,
+   "ledger": [
+    "L-0124:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/gray_scott_verified.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 219,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 2
+   },
+   "public_items": 7,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/homotopy.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1842,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "newton_free_homotopy"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 10,
+    "facade_src": 3,
+    "src": 31,
+    "tests": 28
+   },
+   "public_items": 58,
+   "ledger": [
+    "L-0006:INCONCLUSIVE",
+    "L-0011:FAIL",
+    "L-0012:PASS",
+    "L-0017:FAIL",
+    "L-0024:FAIL",
+    "L-0114:INCONCLUSIVE",
+    "L-0173:INCONCLUSIVE",
+    "L-0175:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/homotopy_experiments.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 878,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "newton_free_homotopy"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 1
+   },
+   "public_items": 10,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/homotopy_order_policy.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 868,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "newton_free_homotopy"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 9,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/homotopy_policy.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 260,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "newton_free_homotopy"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 5,
+    "src": 14,
+    "tests": 16
+   },
+   "public_items": 12,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/integrate.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1331,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 3,
+    "facade_src": 1,
+    "src": 13,
+    "tests": 32
+   },
+   "public_items": 15,
+   "ledger": [
+    "L-0008:FAIL",
+    "L-0009:PASS",
+    "L-0010:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/lib.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 744,
+   "reach": "isolated",
+   "exercise": "none",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 0,
+    "tests": 0
+   },
+   "public_items": 0,
+   "ledger": [
+    "L-0081:PASS",
+    "L-0082:FAIL",
+    "L-0083:PASS",
+    "L-0085:PASS",
+    "L-0086:PASS",
+    "L-0127:PASS",
+    "L-0134:PASS",
+    "L-0135:PASS",
+    "L-0161:INCONCLUSIVE",
+    "L-0162:PASS",
+    "L-0163:PASS",
+    "L-0164:PASS",
+    "L-0167:PASS",
+    "L-0168:PASS",
+    "L-0169:PASS",
+    "L-0339:PASS",
+    "L-0340:PASS",
+    "L-0341:PASS",
+    "L-0345:PASS",
+    "L-0346:PASS",
+    "L-0349:PASS",
+    "L-0350:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/mol/advection.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 151,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 2
+   },
+   "public_items": 4,
+   "ledger": [
+    "L-0315:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/mol/cartesian.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 477,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 10,
+    "facade_src": 3,
+    "src": 15,
+    "tests": 16
+   },
+   "public_items": 31,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/mol/line.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 308,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 14,
+    "facade_src": 1,
+    "src": 6,
+    "tests": 76
+   },
+   "public_items": 7,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/mol/mod.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 538,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 25,
+    "facade_src": 26,
+    "src": 81,
+    "tests": 78
+   },
+   "public_items": 33,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/mol/reaction.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 604,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 9,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 7
+   },
+   "public_items": 7,
+   "ledger": [
+    "L-0315:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/mol/sphere.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 328,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 18,
+    "facade_src": 1,
+    "src": 5,
+    "tests": 11
+   },
+   "public_items": 15,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/n01_frozen_source_bundle.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 196,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 1
+   },
+   "public_items": 8,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/n01_mass_action_client.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 174,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 1
+   },
+   "public_items": 2,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/native_gates.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 215,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 3,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/nonlinear.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 370,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 5,
+    "tests": 2
+   },
+   "public_items": 9,
+   "ledger": [
+    "L-0099:PASS",
+    "L-0162:PASS",
+    "L-0176:PASS",
+    "L-0213:FAIL",
+    "L-0315:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/nonlinear_homotopy.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 748,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "newton_free_homotopy"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 1
+   },
+   "public_items": 17,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/output.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1800,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 2,
+    "src": 15,
+    "tests": 11
+   },
+   "public_items": 10,
+   "ledger": [
+    "L-0081:PASS",
+    "L-0135:PASS",
+    "L-0205:PASS",
+    "L-0208:PASS",
+    "L-0340:PASS",
+    "L-0341:PASS",
+    "L-0343:PASS",
+    "L-0346:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/outward_certificate.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1959,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 3,
+    "facade_src": 1,
+    "src": 12,
+    "tests": 18
+   },
+   "public_items": 48,
+   "ledger": [
+    "L-0017:FAIL",
+    "L-0024:FAIL",
+    "L-0034:PASS",
+    "L-0035:PASS",
+    "L-0036:PASS",
+    "L-0053:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/packet_curve.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1091,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 0,
+    "src": 9,
+    "tests": 8
+   },
+   "public_items": 18,
+   "ledger": [
+    "L-0135:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/packet_curve_output.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 645,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 3,
+    "facade_src": 5,
+    "src": 42,
+    "tests": 42
+   },
+   "public_items": 20,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/packet_trajectory.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1938,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 2,
+    "src": 13,
+    "tests": 8
+   },
+   "public_items": 39,
+   "ledger": [
+    "L-0121:PASS",
+    "L-0124:PASS",
+    "L-0127:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/packet_verified_trajectory.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 736,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems",
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 18,
+    "facade_src": 5,
+    "src": 22,
+    "tests": 48
+   },
+   "public_items": 27,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/packet_window.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 2151,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 3,
+    "facade_src": 0,
+    "src": 7,
+    "tests": 11
+   },
+   "public_items": 0,
+   "ledger": [
+    "L-0119:PASS",
+    "L-0124:PASS",
+    "L-0127:PASS",
+    "L-0131:PASS",
+    "L-0135:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/packet_work.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 269,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 26,
+    "facade_src": 8,
+    "src": 59,
+    "tests": 117
+   },
+   "public_items": 9,
+   "ledger": [
+    "L-0119:PASS",
+    "L-0124:PASS",
+    "L-0127:PASS",
+    "L-0131:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/parallel.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 130,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "stage_parallel"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 25,
+    "facade_src": 8,
+    "src": 49,
+    "tests": 60
+   },
+   "public_items": 8,
+   "ledger": [
+    "L-0063:PASS",
+    "L-0192:INCONCLUSIVE",
+    "L-0331:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/path_controller.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 763,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "newton_free_homotopy",
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 9,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/physical_error_budget.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 574,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "causal"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 7,
+    "facade_src": 0,
+    "src": 12,
+    "tests": 10
+   },
+   "public_items": 32,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/policy_redesign_v25.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 179,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 15,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/polynomial_resolvent.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 936,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "algebraic_singular_geometry"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 5,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 5
+   },
+   "public_items": 32,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/ppsw1.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1317,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "stage_parallel"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 81,
+    "facade_src": 24,
+    "src": 135,
+    "tests": 269
+   },
+   "public_items": 56,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/ppsw1_linear_backend.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 406,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "stage_parallel"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 4,
+    "facade_src": 2,
+    "src": 5,
+    "tests": 16
+   },
+   "public_items": 7,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/pr101_verified.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 563,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 3,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 4
+   },
+   "public_items": 18,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/problem.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1242,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 55,
+    "facade_src": 10,
+    "src": 92,
+    "tests": 188
+   },
+   "public_items": 59,
+   "ledger": [
+    "L-0032:PASS",
+    "L-0033:FAIL",
+    "L-0044:PASS",
+    "L-0101:FAIL",
+    "L-0124:PASS",
+    "L-0148:FAIL",
+    "L-0149:PASS",
+    "L-0151:PASS",
+    "L-0154:PASS",
+    "L-0155:PASS",
+    "L-0187:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/problems.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 824,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 0,
+    "src": 22,
+    "tests": 71
+   },
+   "public_items": 10,
+   "ledger": [
+    "L-0028:PASS",
+    "L-0029:PASS",
+    "L-0032:PASS",
+    "L-0033:FAIL",
+    "L-0081:PASS",
+    "L-0082:FAIL",
+    "L-0083:PASS",
+    "L-0085:PASS",
+    "L-0086:PASS",
+    "L-0087:PASS",
+    "L-0101:FAIL",
+    "L-0139:INCONCLUSIVE",
+    "L-0314:PASS",
+    "L-0319:FAIL",
+    "L-0326:FAIL",
+    "L-0330:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/ptsw2b.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1013,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "stage_parallel"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 1
+   },
+   "public_items": 10,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/quadratic_branch.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 176,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "newton_free_homotopy"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 3,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/quotient_flow.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1196,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "algebraic_singular_geometry"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 4,
+    "facade_src": 3,
+    "src": 6,
+    "tests": 12
+   },
+   "public_items": 22,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/radau.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 968,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "classical_integrators"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 3,
+    "facade_src": 2,
+    "src": 12,
+    "tests": 11
+   },
+   "public_items": 20,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/raw_stage_target.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 399,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 5
+   },
+   "public_items": 17,
+   "ledger": [
+    "L-0037:PASS",
+    "L-0038:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/retro_causal.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 543,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "causal"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 10,
+    "tests": 2
+   },
+   "public_items": 25,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/retro_dae_evolution.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 7268,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "polynomial-events",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 4,
+    "src": 10,
+    "tests": 25
+   },
+   "public_items": 120,
+   "ledger": [
+    "L-0338:PASS",
+    "L-0339:PASS",
+    "L-0340:PASS",
+    "L-0341:PASS",
+    "L-0342:PASS",
+    "L-0343:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/retro_dae_evolution/clock_dense.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 245,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "polynomial-events",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 12,
+    "facade_src": 2,
+    "src": 7,
+    "tests": 8
+   },
+   "public_items": 9,
+   "ledger": [
+    "L-0343:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/retro_dae_evolution/clock_tube.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 654,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "polynomial-events",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 2,
+    "src": 8,
+    "tests": 5
+   },
+   "public_items": 8,
+   "ledger": [
+    "L-0338:PASS",
+    "L-0339:PASS",
+    "L-0341:PASS",
+    "L-0342:PASS",
+    "L-0343:PASS",
+    "L-0344:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/retro_dae_evolution/polynomial_clock.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 317,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "polynomial-events",
+   "threads": [
+    "algebraic_singular_geometry"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 3,
+    "facade_src": 2,
+    "src": 25,
+    "tests": 6
+   },
+   "public_items": 8,
+   "ledger": [
+    "L-0341:PASS",
+    "L-0342:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/retro_dae_evolution/scalar_adjoint_jet.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 120,
+   "reach": "facade",
+   "exercise": "indirect-only",
+   "feature_gate": "polynomial-events",
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 1,
+    "src": 2,
+    "tests": 0
+   },
+   "public_items": 4,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/retro_dae_evolution/schur_adjoint.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 185,
+   "reach": "facade",
+   "exercise": "indirect-only",
+   "feature_gate": "polynomial-events",
+   "threads": [
+    "algebraic_singular_geometry",
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 1,
+    "src": 2,
+    "tests": 0
+   },
+   "public_items": 4,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/retro_dae_evolution/secant_goal.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 283,
+   "reach": "facade",
+   "exercise": "indirect-only",
+   "feature_gate": "polynomial-events",
+   "threads": [
+    "derivative_free",
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 1,
+    "src": 3,
+    "tests": 0
+   },
+   "public_items": 7,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/retro_dae_evolution/terminal_adjoint.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 148,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "polynomial-events",
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 2,
+    "src": 3,
+    "tests": 1
+   },
+   "public_items": 6,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/retro_dae_evolution/triangular_goal.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 374,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "polynomial-events",
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 8,
+    "facade_src": 5,
+    "src": 19,
+    "tests": 14
+   },
+   "public_items": 11,
+   "ledger": [
+    "L-0339:PASS",
+    "L-0340:PASS",
+    "L-0341:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/retro_dae_init.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 3110,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "polynomial-events",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 11,
+    "facade_src": 12,
+    "src": 58,
+    "tests": 84
+   },
+   "public_items": 65,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/retro_event_poly.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1083,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "polynomial-events",
+   "threads": [
+    "symbolic_dynamics"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 9,
+    "facade_src": 2,
+    "src": 30,
+    "tests": 41
+   },
+   "public_items": 24,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/retro_foundation.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1018,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "retro-dictionary",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 4,
+    "facade_src": 1,
+    "src": 5,
+    "tests": 3
+   },
+   "public_items": 25,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/retro_green.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 834,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 1,
+    "src": 9,
+    "tests": 9
+   },
+   "public_items": 32,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/retro_hybrid_reset.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 993,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "polynomial-events",
+   "threads": [
+    "symbolic_dynamics"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 1,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 17,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/retro_nonlinear.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 894,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 11,
+    "tests": 7
+   },
+   "public_items": 36,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/retro_physical_event.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 846,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "polynomial-events",
+   "threads": [
+    "symbolic_dynamics"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 1,
+    "src": 4,
+    "tests": 1
+   },
+   "public_items": 18,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/retro_portfolio.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 854,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 3,
+    "facade_src": 6,
+    "src": 29,
+    "tests": 19
+   },
+   "public_items": 18,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/retro_temporal.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 776,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 4,
+    "facade_src": 1,
+    "src": 13,
+    "tests": 32
+   },
+   "public_items": 16,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/rhs_telemetry.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1149,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 21,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/rodas5p_fast.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 3805,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "classical_integrators"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 12,
+    "facade_src": 9,
+    "src": 29,
+    "tests": 49
+   },
+   "public_items": 33,
+   "ledger": [
+    "L-0032:PASS",
+    "L-0033:FAIL",
+    "L-0041:PASS",
+    "L-0054:PASS",
+    "L-0081:PASS",
+    "L-0082:FAIL",
+    "L-0083:PASS",
+    "L-0085:PASS",
+    "L-0086:PASS",
+    "L-0102:PASS",
+    "L-0103:PASS",
+    "L-0123:PASS",
+    "L-0148:FAIL",
+    "L-0149:PASS",
+    "L-0150:PASS",
+    "L-0151:PASS",
+    "L-0152:PASS",
+    "L-0153:PASS",
+    "L-0154:PASS",
+    "L-0155:PASS",
+    "L-0187:PASS",
+    "L-0205:PASS",
+    "L-0208:PASS",
+    "L-0339:PASS",
+    "L-0340:PASS",
+    "L-0341:PASS",
+    "L-0344:PASS",
+    "L-0345:PASS",
+    "L-0346:PASS",
+    "L-0350:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1396,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "classical_integrators"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 5,
+    "facade_src": 8,
+    "src": 23,
+    "tests": 15
+   },
+   "public_items": 47,
+   "ledger": [
+    "L-0345:PASS",
+    "L-0346:PASS",
+    "L-0348:PASS",
+    "L-0349:PASS",
+    "L-0350:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/rodas5p_fast_small.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 994,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "classical_integrators"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 0,
+    "src": 7,
+    "tests": 6
+   },
+   "public_items": 15,
+   "ledger": [
+    "L-0041:PASS",
+    "L-0081:PASS",
+    "L-0085:PASS",
+    "L-0089:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/rodas5p_fast_small_batch.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 609,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "stage_parallel",
+    "classical_integrators"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 3
+   },
+   "public_items": 4,
+   "ledger": [
+    "L-0089:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/rodas5p_lagged.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1474,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "classical_integrators"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 2,
+    "src": 3,
+    "tests": 9
+   },
+   "public_items": 24,
+   "ledger": [
+    "L-0141:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 4213,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "jacobian_free_krylov"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 31,
+    "facade_src": 6,
+    "src": 16,
+    "tests": 45
+   },
+   "public_items": 88,
+   "ledger": [
+    "L-0038:FAIL",
+    "L-0044:PASS",
+    "L-0045:PASS",
+    "L-0066:PASS",
+    "L-0084:FAIL",
+    "L-0087:PASS",
+    "L-0090:FAIL",
+    "L-0092:FAIL",
+    "L-0093:FAIL",
+    "L-0094:FAIL",
+    "L-0096:PASS",
+    "L-0097:PASS",
+    "L-0104:PASS",
+    "L-0105:PASS",
+    "L-0106:FAIL",
+    "L-0187:PASS",
+    "L-0199:PASS",
+    "L-0201:PASS",
+    "L-0202:PASS",
+    "L-0203:PASS",
+    "L-0204:PASS",
+    "L-0209:FAIL",
+    "L-0335:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/routing.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 720,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 68,
+    "facade_src": 13,
+    "src": 74,
+    "tests": 189
+   },
+   "public_items": 23,
+   "ledger": [
+    "L-0101:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/sabr.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 409,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "classical_integrators"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 0,
+    "src": 10,
+    "tests": 4
+   },
+   "public_items": 7,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/scientific_corpus_v2.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1426,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 3,
+    "facade_src": 1,
+    "src": 9,
+    "tests": 15
+   },
+   "public_items": 21,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/scientific_validity_v2_gate.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 664,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 4,
+    "tests": 4
+   },
+   "public_items": 19,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/sequential.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1366,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "classical_integrators"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 16,
+    "facade_src": 4,
+    "src": 41,
+    "tests": 88
+   },
+   "public_items": 27,
+   "ledger": [
+    "L-0008:FAIL",
+    "L-0030:FAIL",
+    "L-0032:PASS",
+    "L-0038:FAIL",
+    "L-0040:PASS",
+    "L-0045:PASS",
+    "L-0055:FAIL",
+    "L-0084:FAIL",
+    "L-0317:PASS",
+    "L-0320:FAIL",
+    "L-0324:PASS",
+    "L-0327:FAIL",
+    "L-0330:PASS",
+    "L-0331:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/source_owned_graph_schur.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 772,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "algebraic_singular_geometry",
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 1,
+    "src": 2,
+    "tests": 2
+   },
+   "public_items": 6,
+   "ledger": [
+    "L-0204:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/source_owned_graph_schur/path_scan.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 93,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "algebraic_singular_geometry",
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 1,
+    "src": 2,
+    "tests": 2
+   },
+   "public_items": 3,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/stage_batch.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 850,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "stage_parallel"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 5,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/stage_chart_candidate.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 329,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 6
+   },
+   "public_items": 6,
+   "ledger": [
+    "L-0055:FAIL",
+    "L-0063:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/stage_clients/assembly.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 860,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "stage_parallel"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 4,
+    "tests": 7
+   },
+   "public_items": 1,
+   "ledger": [
+    "L-0038:FAIL",
+    "L-0214:PASS",
+    "L-0330:PASS",
+    "L-0331:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/stage_clients/assembly/engine.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1214,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "stage_parallel"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 3,
+    "facade_src": 2,
+    "src": 15,
+    "tests": 3
+   },
+   "public_items": 4,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/stage_clients/assembly/multi.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 343,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "stage_parallel"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 6,
+    "facade_src": 6,
+    "src": 30,
+    "tests": 47
+   },
+   "public_items": 17,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/stage_clients/assembly/pattern.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 191,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "stage_parallel"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 3
+   },
+   "public_items": 13,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/stage_clients/banded_tight.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 364,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "stage_parallel"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 1,
+    "src": 4,
+    "tests": 4
+   },
+   "public_items": 3,
+   "ledger": [
+    "L-0323:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/stage_clients/banded_two_way.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 750,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "stage_parallel"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 1,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 6,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/stage_clients/dense_lu.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 266,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "stage_parallel"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 1,
+    "src": 4,
+    "tests": 14
+   },
+   "public_items": 9,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/stage_clients/dense_lu_reuse.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 412,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "stage_parallel"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 1,
+    "src": 2,
+    "tests": 2
+   },
+   "public_items": 5,
+   "ledger": [
+    "L-0332:PASS",
+    "L-0333:INCONCLUSIVE"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/stage_clients/dense_lu_reuse/threaded.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 318,
+   "reach": "library",
+   "exercise": "indirect-only",
+   "feature_gate": null,
+   "threads": [
+    "stage_parallel"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 0
+   },
+   "public_items": 7,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/stage_clients/krylov.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1629,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "jacobian_free_krylov",
+    "stage_parallel"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 10,
+    "facade_src": 2,
+    "src": 7,
+    "tests": 16
+   },
+   "public_items": 35,
+   "ledger": [
+    "L-0315:FAIL",
+    "L-0318:PASS",
+    "L-0325:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/stage_clients/krylov/step_tied.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 99,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "jacobian_free_krylov",
+    "stage_parallel"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 2
+   },
+   "public_items": 9,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/stage_clients/mod.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 21,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "stage_parallel"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 6,
+    "facade_src": 1,
+    "src": 2,
+    "tests": 27
+   },
+   "public_items": 0,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/stage_clients/sparse_lu.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 1,
+   "reach": "isolated",
+   "exercise": "none",
+   "feature_gate": null,
+   "threads": [
+    "stage_parallel"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 0
+   },
+   "public_items": 0,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/stage_clients/speculative.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 557,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "stage_parallel"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 4
+   },
+   "public_items": 4,
+   "ledger": [
+    "L-0105:PASS",
+    "L-0316:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/stage_clients/timed.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 197,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "stage_parallel"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 5
+   },
+   "public_items": 12,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/stage_target.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 257,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 6,
+    "tests": 10
+   },
+   "public_items": 12,
+   "ledger": [
+    "L-0034:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/stage_target_policy.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 751,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 1,
+    "src": 4,
+    "tests": 1
+   },
+   "public_items": 23,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/transaction.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 928,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "causal"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 13,
+    "facade_src": 8,
+    "src": 52,
+    "tests": 44
+   },
+   "public_items": 53,
+   "ledger": [
+    "L-0003:PASS",
+    "L-0121:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/transactional_q1_q2.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 2001,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "causal"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 3,
+    "facade_src": 0,
+    "src": 10,
+    "tests": 14
+   },
+   "public_items": 42,
+   "ledger": [
+    "L-0008:FAIL",
+    "L-0009:PASS",
+    "L-0010:FAIL",
+    "L-0017:FAIL",
+    "L-0024:FAIL",
+    "L-0034:PASS",
+    "L-0050:FAIL",
+    "L-0053:FAIL",
+    "L-0113:PASS",
+    "L-0114:INCONCLUSIVE",
+    "L-0200:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/unified_gates.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 964,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 6,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/unified_screen.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 955,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 1
+   },
+   "public_items": 11,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-integrators/src/v38d_performance_tournament.rs",
+   "crate": "rodas5p-integrators",
+   "lines": 202,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 7,
+    "facade_src": 1,
+    "src": 35,
+    "tests": 26
+   },
+   "public_items": 24,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-krylov/src/accounting.rs",
+   "crate": "rodas5p-krylov",
+   "lines": 92,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 4,
+    "facade_src": 0,
+    "src": 10,
+    "tests": 10
+   },
+   "public_items": 5,
+   "ledger": [
+    "L-0046:FAIL",
+    "L-0052:FAIL",
+    "L-0055:FAIL",
+    "L-0057:FAIL",
+    "L-0058:FAIL",
+    "L-0059:PASS",
+    "L-0100:PASS",
+    "L-0110:FAIL",
+    "L-0111:PASS",
+    "L-0134:PASS",
+    "L-0159:PASS",
+    "L-0162:PASS",
+    "L-0313:FAIL",
+    "L-0346:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-krylov/src/block_gmres.rs",
+   "crate": "rodas5p-krylov",
+   "lines": 635,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "jacobian_free_krylov"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 3
+   },
+   "public_items": 5,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-krylov/src/common.rs",
+   "crate": "rodas5p-krylov",
+   "lines": 120,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 11,
+    "tests": 26
+   },
+   "public_items": 8,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-krylov/src/gcrodr.rs",
+   "crate": "rodas5p-krylov",
+   "lines": 1310,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "jacobian_free_krylov"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 5,
+    "tests": 25
+   },
+   "public_items": 18,
+   "ledger": [
+    "L-0046:FAIL",
+    "L-0052:FAIL",
+    "L-0057:FAIL",
+    "L-0058:FAIL",
+    "L-0059:PASS",
+    "L-0066:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-krylov/src/gmres.rs",
+   "crate": "rodas5p-krylov",
+   "lines": 931,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "jacobian_free_krylov"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 5,
+    "facade_src": 1,
+    "src": 24,
+    "tests": 47
+   },
+   "public_items": 20,
+   "ledger": [
+    "L-0088:PASS",
+    "L-0100:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-krylov/src/gmres_givens.rs",
+   "crate": "rodas5p-krylov",
+   "lines": 757,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "jacobian_free_krylov"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 6
+   },
+   "public_items": 17,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-krylov/src/gmres_into.rs",
+   "crate": "rodas5p-krylov",
+   "lines": 927,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "jacobian_free_krylov"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 1,
+    "src": 11,
+    "tests": 24
+   },
+   "public_items": 10,
+   "ledger": [
+    "L-0045:PASS",
+    "L-0087:PASS",
+    "L-0094:FAIL",
+    "L-0096:PASS",
+    "L-0097:PASS",
+    "L-0100:PASS",
+    "L-0106:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-krylov/src/gmres_into_triggered.rs",
+   "crate": "rodas5p-krylov",
+   "lines": 323,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "jacobian_free_krylov"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 1,
+    "src": 2,
+    "tests": 3
+   },
+   "public_items": 1,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-krylov/src/gmres_staged.rs",
+   "crate": "rodas5p-krylov",
+   "lines": 1626,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "jacobian_free_krylov"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 3,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 8
+   },
+   "public_items": 26,
+   "ledger": [
+    "L-0090:FAIL",
+    "L-0092:FAIL",
+    "L-0093:FAIL",
+    "L-0094:FAIL",
+    "L-0096:PASS",
+    "L-0097:PASS",
+    "L-0105:PASS",
+    "L-0335:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-krylov/src/kernels.rs",
+   "crate": "rodas5p-krylov",
+   "lines": 202,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 11,
+    "tests": 0
+   },
+   "public_items": 8,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-krylov/src/lgmres.rs",
+   "crate": "rodas5p-krylov",
+   "lines": 289,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "jacobian_free_krylov"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 6,
+    "tests": 12
+   },
+   "public_items": 6,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-krylov/src/lgmres_into.rs",
+   "crate": "rodas5p-krylov",
+   "lines": 646,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "jacobian_free_krylov"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 7
+   },
+   "public_items": 19,
+   "ledger": [
+    "L-0061:PASS",
+    "L-0088:PASS",
+    "L-0104:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-krylov/src/lib.rs",
+   "crate": "rodas5p-krylov",
+   "lines": 76,
+   "reach": "isolated",
+   "exercise": "none",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 0,
+    "tests": 0
+   },
+   "public_items": 0,
+   "ledger": [
+    "L-0087:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-krylov/src/secant_preconditioner.rs",
+   "crate": "rodas5p-krylov",
+   "lines": 846,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "jacobian_free_krylov",
+    "derivative_free"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 1
+   },
+   "public_items": 10,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-krylov/src/shared_basis.rs",
+   "crate": "rodas5p-krylov",
+   "lines": 392,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 4
+   },
+   "public_items": 9,
+   "ledger": [
+    "L-0209:FAIL",
+    "L-0315:FAIL"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-krylov/src/small.rs",
+   "crate": "rodas5p-krylov",
+   "lines": 511,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 12,
+    "tests": 9
+   },
+   "public_items": 10,
+   "ledger": [
+    "L-0038:FAIL",
+    "L-0087:PASS",
+    "L-0088:PASS",
+    "L-0104:PASS"
+   ]
+  },
+  {
+   "path": "crates/rodas5p-krylov/src/stage_interval_certificate.rs",
+   "crate": "rodas5p-krylov",
+   "lines": 292,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 2
+   },
+   "public_items": 16,
+   "ledger": []
+  },
+  {
+   "path": "crates/rodas5p-krylov/src/workspace.rs",
+   "crate": "rodas5p-krylov",
+   "lines": 292,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 2,
+    "src": 17,
+    "tests": 47
+   },
+   "public_items": 19,
+   "ledger": [
+    "L-0087:PASS",
+    "L-0104:PASS",
+    "L-0124:PASS",
+    "L-0125:PASS",
+    "L-0127:PASS",
+    "L-0147:PASS",
+    "L-0160:PASS",
+    "L-0165:PASS",
+    "L-0166:PASS",
+    "L-0167:PASS",
+    "L-0169:PASS",
+    "L-0172:PASS",
+    "L-0192:INCONCLUSIVE",
+    "L-0313:FAIL"
+   ]
+  },
+  {
+   "path": "crates/vigilode-bench/src/alloc.rs",
+   "crate": "vigilode-bench",
+   "lines": 87,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 10,
+    "facade_src": 0,
+    "src": 4,
+    "tests": 64
+   },
+   "public_items": 11,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-bench/src/arms.rs",
+   "crate": "vigilode-bench",
+   "lines": 1077,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 7
+   },
+   "public_items": 22,
+   "ledger": [
+    "L-0139:INCONCLUSIVE",
+    "L-0142:INCONCLUSIVE"
+   ]
+  },
+  {
+   "path": "crates/vigilode-bench/src/corpus.rs",
+   "crate": "vigilode-bench",
+   "lines": 256,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 3
+   },
+   "public_items": 12,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-bench/src/ffi.rs",
+   "crate": "vigilode-bench",
+   "lines": 294,
+   "reach": "library",
+   "exercise": "example-or-bench-only",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 4,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 0
+   },
+   "public_items": 8,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-bench/src/harness.rs",
+   "crate": "vigilode-bench",
+   "lines": 760,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 1
+   },
+   "public_items": 14,
+   "ledger": [
+    "L-0139:INCONCLUSIVE"
+   ]
+  },
+  {
+   "path": "crates/vigilode-bench/src/lib.rs",
+   "crate": "vigilode-bench",
+   "lines": 18,
+   "reach": "isolated",
+   "exercise": "none",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 0,
+    "tests": 0
+   },
+   "public_items": 0,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-bench/src/main.rs",
+   "crate": "vigilode-bench",
+   "lines": 297,
+   "reach": "isolated",
+   "exercise": "none",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 0,
+    "tests": 0
+   },
+   "public_items": 0,
+   "ledger": [
+    "L-0139:INCONCLUSIVE"
+   ]
+  },
+  {
+   "path": "crates/vigilode-bench/src/metrics.rs",
+   "crate": "vigilode-bench",
+   "lines": 251,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 6,
+    "facade_src": 0,
+    "src": 15,
+    "tests": 10
+   },
+   "public_items": 4,
+   "ledger": [
+    "L-0139:INCONCLUSIVE"
+   ]
+  },
+  {
+   "path": "crates/vigilode-bench/src/model.rs",
+   "crate": "vigilode-bench",
+   "lines": 878,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 4,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 2
+   },
+   "public_items": 18,
+   "ledger": [
+    "L-0139:INCONCLUSIVE"
+   ]
+  },
+  {
+   "path": "crates/vigilode-bench/src/pde_models/allen_cahn.rs",
+   "crate": "vigilode-bench",
+   "lines": 217,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 8,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-bench/src/pde_models/burgers.rs",
+   "crate": "vigilode-bench",
+   "lines": 270,
+   "reach": "library",
+   "exercise": "indirect-only",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 0
+   },
+   "public_items": 7,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-bench/src/pde_models/gray_scott.rs",
+   "crate": "vigilode-bench",
+   "lines": 246,
+   "reach": "library",
+   "exercise": "indirect-only",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 0
+   },
+   "public_items": 7,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-bench/src/pde_models/mod.rs",
+   "crate": "vigilode-bench",
+   "lines": 13,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 4,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 0,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-bench/src/pde_models/sine_gordon.rs",
+   "crate": "vigilode-bench",
+   "lines": 258,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 9,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-bench/src/pde_models/spherical.rs",
+   "crate": "vigilode-bench",
+   "lines": 204,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 8,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-bench/src/reference_policy.rs",
+   "crate": "vigilode-bench",
+   "lines": 178,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 1
+   },
+   "public_items": 1,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-bench/src/report.rs",
+   "crate": "vigilode-bench",
+   "lines": 518,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 4,
+   "ledger": [
+    "L-0139:INCONCLUSIVE",
+    "L-0140:INCONCLUSIVE",
+    "L-0142:INCONCLUSIVE"
+   ]
+  },
+  {
+   "path": "crates/vigilode-bench/src/source_identity.rs",
+   "crate": "vigilode-bench",
+   "lines": 511,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 0
+   },
+   "public_items": 10,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-bench/src/spatial_grid.rs",
+   "crate": "vigilode-bench",
+   "lines": 501,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 4,
+    "facade_src": 0,
+    "src": 10,
+    "tests": 4
+   },
+   "public_items": 29,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-coupled/src/adaptive.rs",
+   "crate": "vigilode-coupled",
+   "lines": 486,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 4,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 4
+   },
+   "public_items": 7,
+   "ledger": [
+    "L-0038:FAIL",
+    "L-0121:PASS",
+    "L-0158:FAIL",
+    "L-0159:PASS",
+    "L-0160:PASS",
+    "L-0335:FAIL"
+   ]
+  },
+  {
+   "path": "crates/vigilode-coupled/src/algebra.rs",
+   "crate": "vigilode-coupled",
+   "lines": 369,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 5,
+    "tests": 0
+   },
+   "public_items": 15,
+   "ledger": [
+    "L-0158:FAIL",
+    "L-0159:PASS",
+    "L-0160:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode-coupled/src/causal.rs",
+   "crate": "vigilode-coupled",
+   "lines": 417,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "causal"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 1,
+    "src": 12,
+    "tests": 10
+   },
+   "public_items": 3,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-coupled/src/certified_fastfirst.rs",
+   "crate": "vigilode-coupled",
+   "lines": 494,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "derivative_free",
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 1
+   },
+   "public_items": 12,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-coupled/src/coupled_inverse_be.rs",
+   "crate": "vigilode-coupled",
+   "lines": 620,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "derivative_free"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 1,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 12,
+   "ledger": [
+    "L-0198:PASS",
+    "L-0199:PASS",
+    "L-0201:PASS",
+    "L-0202:PASS",
+    "L-0203:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode-coupled/src/cyclic_closure.rs",
+   "crate": "vigilode-coupled",
+   "lines": 1087,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 0
+   },
+   "public_items": 34,
+   "ledger": [
+    "L-0180:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode-coupled/src/fallback.rs",
+   "crate": "vigilode-coupled",
+   "lines": 165,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 3
+   },
+   "public_items": 4,
+   "ledger": [
+    "L-0092:FAIL",
+    "L-0158:FAIL",
+    "L-0159:PASS",
+    "L-0160:PASS",
+    "L-0200:PASS",
+    "L-0204:PASS",
+    "L-0347:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode-coupled/src/lib.rs",
+   "crate": "vigilode-coupled",
+   "lines": 367,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 7,
+    "facade_src": 0,
+    "src": 12,
+    "tests": 16
+   },
+   "public_items": 18,
+   "ledger": [
+    "L-0158:FAIL",
+    "L-0159:PASS",
+    "L-0160:PASS",
+    "L-0180:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode-coupled/src/n01_derivative_free.rs",
+   "crate": "vigilode-coupled",
+   "lines": 288,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": "research-gates",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 3
+   },
+   "public_items": 6,
+   "ledger": [
+    "L-0192:INCONCLUSIVE"
+   ]
+  },
+  {
+   "path": "crates/vigilode-coupled/src/nonlinear_be.rs",
+   "crate": "vigilode-coupled",
+   "lines": 448,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "derivative_free"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 1
+   },
+   "public_items": 11,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-coupled/src/raw_step.rs",
+   "crate": "vigilode-coupled",
+   "lines": 669,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 4,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 5
+   },
+   "public_items": 12,
+   "ledger": [
+    "L-0158:FAIL",
+    "L-0159:PASS",
+    "L-0160:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode-coupled/src/residual_first.rs",
+   "crate": "vigilode-coupled",
+   "lines": 208,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 1
+   },
+   "public_items": 1,
+   "ledger": [
+    "L-0158:FAIL",
+    "L-0159:PASS",
+    "L-0160:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode-coupled/src/rhs_homotopy.rs",
+   "crate": "vigilode-coupled",
+   "lines": 2438,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "derivative_free",
+    "newton_free_homotopy"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 7,
+    "facade_src": 1,
+    "src": 14,
+    "tests": 20
+   },
+   "public_items": 65,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-coupled/src/solver.rs",
+   "crate": "vigilode-coupled",
+   "lines": 618,
+   "reach": "library",
+   "exercise": "indirect-only",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 3,
+    "tests": 0
+   },
+   "public_items": 2,
+   "ledger": [
+    "L-0158:FAIL",
+    "L-0159:PASS",
+    "L-0160:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode-coupled/src/structural_mean_field.rs",
+   "crate": "vigilode-coupled",
+   "lines": 1011,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 4,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 2
+   },
+   "public_items": 23,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-coupled/src/switching.rs",
+   "crate": "vigilode-coupled",
+   "lines": 1217,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 23,
+    "facade_src": 11,
+    "src": 26,
+    "tests": 68
+   },
+   "public_items": 15,
+   "ledger": [
+    "L-0170:PASS",
+    "L-0171:PASS",
+    "L-0183:PASS",
+    "L-0205:PASS",
+    "L-0208:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode-coupled/src/trace_certificate.rs",
+   "crate": "vigilode-coupled",
+   "lines": 559,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "symbolic_dynamics",
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 1
+   },
+   "public_items": 5,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-coupled/src/trace_quotient.rs",
+   "crate": "vigilode-coupled",
+   "lines": 829,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "algebraic_singular_geometry",
+    "symbolic_dynamics"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 15,
+   "ledger": [
+    "L-0180:PASS",
+    "L-0183:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode-hybrid/src/bounds.rs",
+   "crate": "vigilode-hybrid",
+   "lines": 476,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 0,
+    "src": 11,
+    "tests": 11
+   },
+   "public_items": 28,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-hybrid/src/kernel.rs",
+   "crate": "vigilode-hybrid",
+   "lines": 18,
+   "reach": "library",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 2,
+    "tests": 2
+   },
+   "public_items": 2,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-hybrid/src/lib.rs",
+   "crate": "vigilode-hybrid",
+   "lines": 9,
+   "reach": "isolated",
+   "exercise": "none",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 0,
+    "tests": 0
+   },
+   "public_items": 0,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-hybrid/src/model.rs",
+   "crate": "vigilode-hybrid",
+   "lines": 462,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 10,
+    "facade_src": 4,
+    "src": 23,
+    "tests": 31
+   },
+   "public_items": 23,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-hybrid/src/native.rs",
+   "crate": "vigilode-hybrid",
+   "lines": 214,
+   "reach": "isolated",
+   "exercise": "tested",
+   "feature_gate": "native",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 0,
+    "src": 1,
+    "tests": 1
+   },
+   "public_items": 2,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode-hybrid/src/trajectory.rs",
+   "crate": "vigilode-hybrid",
+   "lines": 288,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 1,
+    "src": 7,
+    "tests": 6
+   },
+   "public_items": 6,
+   "ledger": [
+    "L-0041:PASS",
+    "L-0046:FAIL",
+    "L-0052:FAIL",
+    "L-0057:FAIL",
+    "L-0089:FAIL",
+    "L-0105:PASS",
+    "L-0133:PASS",
+    "L-0134:PASS",
+    "L-0153:PASS",
+    "L-0159:PASS",
+    "L-0166:PASS",
+    "L-0180:PASS",
+    "L-0187:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/adaptive_modal.rs",
+   "crate": "vigilode",
+   "lines": 326,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 1,
+    "src": 1,
+    "tests": 0
+   },
+   "public_items": 6,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/affine_events.rs",
+   "crate": "vigilode",
+   "lines": 117,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "symbolic_dynamics"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 1,
+    "src": 1,
+    "tests": 1
+   },
+   "public_items": 2,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/automatic.rs",
+   "crate": "vigilode",
+   "lines": 211,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "symbolic_dynamics"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 1,
+    "src": 1,
+    "tests": 4
+   },
+   "public_items": 5,
+   "ledger": [
+    "L-0044:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/capabilities.rs",
+   "crate": "vigilode",
+   "lines": 146,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 7,
+    "src": 7,
+    "tests": 4
+   },
+   "public_items": 6,
+   "ledger": [
+    "L-0317:PASS",
+    "L-0324:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/causal_budget.rs",
+   "crate": "vigilode",
+   "lines": 270,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "causal"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 2,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 7,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/cofactor_chart.rs",
+   "crate": "vigilode",
+   "lines": 123,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "algebraic_singular_geometry",
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 3,
+    "facade_src": 1,
+    "src": 3,
+    "tests": 3
+   },
+   "public_items": 5,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/coloring.rs",
+   "crate": "vigilode",
+   "lines": 235,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "derivative_free"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 6,
+    "src": 6,
+    "tests": 4
+   },
+   "public_items": 11,
+   "ledger": [
+    "L-0214:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/dae_evolution.rs",
+   "crate": "vigilode",
+   "lines": 7493,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "polynomial-events",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 4,
+    "facade_src": 24,
+    "src": 35,
+    "tests": 55
+   },
+   "public_items": 167,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/dae_evolution/adjoint.rs",
+   "crate": "vigilode",
+   "lines": 348,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "polynomial-events",
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 7,
+    "src": 10,
+    "tests": 4
+   },
+   "public_items": 14,
+   "ledger": [
+    "L-0336:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/dae_evolution/native_stage.rs",
+   "crate": "vigilode",
+   "lines": 530,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "polynomial-events",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 3,
+    "src": 3,
+    "tests": 1
+   },
+   "public_items": 14,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/dae_evolution/retained.rs",
+   "crate": "vigilode",
+   "lines": 797,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "polynomial-events",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 129,
+    "facade_src": 16,
+    "src": 176,
+    "tests": 418
+   },
+   "public_items": 44,
+   "ledger": [
+    "L-0011:FAIL",
+    "L-0017:FAIL",
+    "L-0024:FAIL",
+    "L-0107:PASS",
+    "L-0128:PASS",
+    "L-0188:PASS",
+    "L-0189:PASS",
+    "L-0190:PASS",
+    "L-0192:INCONCLUSIVE",
+    "L-0209:FAIL",
+    "L-0210:FAIL",
+    "L-0211:FAIL"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/dae_evolution/retained/slabs.rs",
+   "crate": "vigilode",
+   "lines": 978,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "polynomial-events",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 5,
+    "src": 7,
+    "tests": 3
+   },
+   "public_items": 33,
+   "ledger": [
+    "L-0338:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/dae_evolution/retained/slabs/goal_budget.rs",
+   "crate": "vigilode",
+   "lines": 547,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "polynomial-events",
+   "threads": [
+    "causal",
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 1,
+    "src": 1,
+    "tests": 1
+   },
+   "public_items": 8,
+   "ledger": [
+    "L-0336:PASS",
+    "L-0337:PASS",
+    "L-0338:PASS",
+    "L-0339:PASS",
+    "L-0341:PASS",
+    "L-0342:PASS",
+    "L-0343:PASS",
+    "L-0344:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/dae_evolution/retained/slabs/nonlinear_adjoint.rs",
+   "crate": "vigilode",
+   "lines": 461,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "polynomial-events",
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 3,
+    "src": 3,
+    "tests": 2
+   },
+   "public_items": 9,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/dae_evolution/retained/slabs/nonlinear_adjoint/scalar.rs",
+   "crate": "vigilode",
+   "lines": 197,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "polynomial-events",
+   "threads": [
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 1,
+    "src": 1,
+    "tests": 1
+   },
+   "public_items": 1,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/dae_evolution/retained/slabs/nonlinear_adjoint/secant.rs",
+   "crate": "vigilode",
+   "lines": 697,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "polynomial-events",
+   "threads": [
+    "derivative_free",
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 2,
+    "src": 4,
+    "tests": 1
+   },
+   "public_items": 15,
+   "ledger": [
+    "L-0336:PASS",
+    "L-0337:PASS",
+    "L-0338:PASS",
+    "L-0339:PASS",
+    "L-0340:PASS",
+    "L-0341:PASS",
+    "L-0342:PASS",
+    "L-0343:PASS",
+    "L-0344:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/error.rs",
+   "crate": "vigilode",
+   "lines": 137,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 19,
+    "facade_src": 26,
+    "src": 34,
+    "tests": 52
+   },
+   "public_items": 2,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/events.rs",
+   "crate": "vigilode",
+   "lines": 697,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "symbolic_dynamics"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 5,
+    "src": 5,
+    "tests": 18
+   },
+   "public_items": 5,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/execution_policy.rs",
+   "crate": "vigilode",
+   "lines": 715,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 1,
+    "src": 2,
+    "tests": 4
+   },
+   "public_items": 26,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/explicit.rs",
+   "crate": "vigilode",
+   "lines": 532,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "classical_integrators"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 23,
+    "facade_src": 16,
+    "src": 17,
+    "tests": 32
+   },
+   "public_items": 17,
+   "ledger": [
+    "L-0069:FAIL",
+    "L-0100:PASS",
+    "L-0146:PASS",
+    "L-0161:INCONCLUSIVE",
+    "L-0162:PASS",
+    "L-0163:PASS",
+    "L-0164:PASS",
+    "L-0165:PASS",
+    "L-0166:PASS",
+    "L-0167:PASS",
+    "L-0168:PASS",
+    "L-0169:PASS",
+    "L-0172:PASS",
+    "L-0202:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/explicit_ensemble.rs",
+   "crate": "vigilode",
+   "lines": 73,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "stage_parallel",
+    "classical_integrators"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 1,
+    "src": 1,
+    "tests": 1
+   },
+   "public_items": 5,
+   "ledger": [
+    "L-0161:INCONCLUSIVE",
+    "L-0162:PASS",
+    "L-0163:PASS",
+    "L-0164:PASS",
+    "L-0165:PASS",
+    "L-0166:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/fd.rs",
+   "crate": "vigilode",
+   "lines": 1054,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "derivative_free"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 2,
+    "src": 2,
+    "tests": 1
+   },
+   "public_items": 4,
+   "ledger": [
+    "L-0170:PASS",
+    "L-0171:PASS",
+    "L-0187:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/graph_schur.rs",
+   "crate": "vigilode",
+   "lines": 66,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "structured",
+   "threads": [
+    "algebraic_singular_geometry",
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 1,
+    "src": 1,
+    "tests": 1
+   },
+   "public_items": 2,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/hermite_splice.rs",
+   "crate": "vigilode",
+   "lines": 390,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 2,
+    "src": 3,
+    "tests": 1
+   },
+   "public_items": 12,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/hybrid_automaton.rs",
+   "crate": "vigilode",
+   "lines": 674,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "symbolic_dynamics"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 4,
+    "src": 17,
+    "tests": 10
+   },
+   "public_items": 48,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/lawson.rs",
+   "crate": "vigilode",
+   "lines": 272,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "exponential"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 3,
+    "src": 3,
+    "tests": 3
+   },
+   "public_items": 7,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/lib.rs",
+   "crate": "vigilode",
+   "lines": 293,
+   "reach": "facade",
+   "exercise": "none",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 0,
+    "tests": 0
+   },
+   "public_items": 0,
+   "ledger": [
+    "L-0161:INCONCLUSIVE",
+    "L-0162:PASS",
+    "L-0163:PASS",
+    "L-0164:PASS",
+    "L-0167:PASS",
+    "L-0168:PASS",
+    "L-0169:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/low_rank_endpoint.rs",
+   "crate": "vigilode",
+   "lines": 462,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "algebraic_singular_geometry"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 1,
+    "src": 1,
+    "tests": 2
+   },
+   "public_items": 12,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/margin.rs",
+   "crate": "vigilode",
+   "lines": 125,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 1,
+    "src": 1,
+    "tests": 1
+   },
+   "public_items": 7,
+   "ledger": [
+    "L-0212:FAIL"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/modal_rodas5p.rs",
+   "crate": "vigilode",
+   "lines": 225,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 2,
+    "src": 2,
+    "tests": 0
+   },
+   "public_items": 4,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/options.rs",
+   "crate": "vigilode",
+   "lines": 138,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 10,
+    "src": 11,
+    "tests": 40
+   },
+   "public_items": 4,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/oscillatory_chart.rs",
+   "crate": "vigilode",
+   "lines": 199,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 11,
+    "facade_src": 1,
+    "src": 10,
+    "tests": 12
+   },
+   "public_items": 10,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/polynomial_events.rs",
+   "crate": "vigilode",
+   "lines": 297,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "polynomial-events",
+   "threads": [
+    "algebraic_singular_geometry",
+    "symbolic_dynamics"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 4,
+    "src": 5,
+    "tests": 33
+   },
+   "public_items": 12,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/prelude.rs",
+   "crate": "vigilode",
+   "lines": 22,
+   "reach": "facade",
+   "exercise": "none",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 0,
+    "tests": 0
+   },
+   "public_items": 0,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/problem.rs",
+   "crate": "vigilode",
+   "lines": 379,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 55,
+    "facade_src": 36,
+    "src": 67,
+    "tests": 103
+   },
+   "public_items": 28,
+   "ledger": [
+    "L-0214:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/production.rs",
+   "crate": "vigilode",
+   "lines": 357,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 48,
+    "facade_src": 21,
+    "src": 83,
+    "tests": 99
+   },
+   "public_items": 20,
+   "ledger": [
+    "L-0006:INCONCLUSIVE",
+    "L-0009:PASS",
+    "L-0011:FAIL",
+    "L-0012:PASS",
+    "L-0092:FAIL",
+    "L-0123:PASS",
+    "L-0127:PASS",
+    "L-0130:PASS",
+    "L-0137:PASS",
+    "L-0146:PASS",
+    "L-0147:PASS",
+    "L-0156:INCONCLUSIVE",
+    "L-0157:INCONCLUSIVE",
+    "L-0159:PASS",
+    "L-0160:PASS",
+    "L-0163:PASS",
+    "L-0167:PASS",
+    "L-0169:PASS",
+    "L-0176:PASS",
+    "L-0179:FAIL",
+    "L-0180:PASS",
+    "L-0181:PASS",
+    "L-0182:FAIL",
+    "L-0186:FAIL",
+    "L-0187:PASS",
+    "L-0190:PASS",
+    "L-0191:PASS",
+    "L-0193:PASS",
+    "L-0195:PASS",
+    "L-0196:PASS",
+    "L-0197:PASS",
+    "L-0198:PASS",
+    "L-0199:PASS",
+    "L-0200:PASS",
+    "L-0201:PASS",
+    "L-0203:PASS",
+    "L-0204:PASS",
+    "L-0306:FAIL",
+    "L-0336:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/records.rs",
+   "crate": "vigilode",
+   "lines": 1357,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 5,
+    "src": 5,
+    "tests": 6
+   },
+   "public_items": 22,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/registry.rs",
+   "crate": "vigilode",
+   "lines": 1291,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "symbolic_dynamics"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 3,
+    "facade_src": 1,
+    "src": 1,
+    "tests": 7
+   },
+   "public_items": 18,
+   "ledger": [
+    "L-0047:PASS",
+    "L-0213:FAIL",
+    "L-0317:PASS",
+    "L-0324:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/release_endpoint.rs",
+   "crate": "vigilode",
+   "lines": 205,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 5,
+    "facade_src": 3,
+    "src": 3,
+    "tests": 6
+   },
+   "public_items": 7,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/release_mol.rs",
+   "crate": "vigilode",
+   "lines": 259,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 2,
+    "facade_src": 1,
+    "src": 1,
+    "tests": 2
+   },
+   "public_items": 5,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/selection.rs",
+   "crate": "vigilode",
+   "lines": 806,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "symbolic_dynamics"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 7,
+    "facade_src": 10,
+    "src": 15,
+    "tests": 15
+   },
+   "public_items": 32,
+   "ledger": [
+    "L-0198:PASS",
+    "L-0317:PASS",
+    "L-0324:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/selection/adapters.rs",
+   "crate": "vigilode",
+   "lines": 348,
+   "reach": "facade",
+   "exercise": "indirect-only",
+   "feature_gate": null,
+   "threads": [
+    "symbolic_dynamics"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 2,
+    "src": 3,
+    "tests": 0
+   },
+   "public_items": 5,
+   "ledger": [
+    "L-0317:PASS",
+    "L-0324:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/selection/frontend.rs",
+   "crate": "vigilode",
+   "lines": 1790,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "symbolic_dynamics"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 3,
+    "src": 3,
+    "tests": 1
+   },
+   "public_items": 10,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/selection/peer.rs",
+   "crate": "vigilode",
+   "lines": 757,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "stage_parallel",
+    "symbolic_dynamics"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 2,
+    "src": 2,
+    "tests": 2
+   },
+   "public_items": 5,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/selection_evidence.rs",
+   "crate": "vigilode",
+   "lines": 189,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "symbolic_dynamics"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 4,
+    "facade_src": 5,
+    "src": 5,
+    "tests": 7
+   },
+   "public_items": 9,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/session.rs",
+   "crate": "vigilode",
+   "lines": 493,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 5,
+    "facade_src": 11,
+    "src": 12,
+    "tests": 8
+   },
+   "public_items": 14,
+   "ledger": [
+    "L-0170:PASS",
+    "L-0171:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/solution.rs",
+   "crate": "vigilode",
+   "lines": 892,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 4,
+    "facade_src": 25,
+    "src": 37,
+    "tests": 30
+   },
+   "public_items": 15,
+   "ledger": [
+    "L-0043:PASS",
+    "L-0045:PASS",
+    "L-0048:PASS",
+    "L-0170:PASS",
+    "L-0171:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/solve.rs",
+   "crate": "vigilode",
+   "lines": 1874,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 24,
+    "facade_src": 19,
+    "src": 22,
+    "tests": 50
+   },
+   "public_items": 16,
+   "ledger": [
+    "L-0170:PASS",
+    "L-0171:PASS",
+    "L-0187:PASS",
+    "L-0214:PASS",
+    "L-0334:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/spatial.rs",
+   "crate": "vigilode",
+   "lines": 325,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 16,
+    "facade_src": 7,
+    "src": 8,
+    "tests": 7
+   },
+   "public_items": 9,
+   "ledger": [
+    "L-0342:PASS",
+    "L-0343:PASS",
+    "L-0344:PASS",
+    "L-0345:PASS",
+    "L-0346:PASS",
+    "L-0349:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/spatial/adjoint.rs",
+   "crate": "vigilode",
+   "lines": 1347,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "homotopy_algebraic_topology",
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 11,
+    "facade_src": 4,
+    "src": 4,
+    "tests": 1
+   },
+   "public_items": 28,
+   "ledger": [
+    "L-0342:PASS",
+    "L-0343:PASS",
+    "L-0345:PASS",
+    "L-0346:PASS",
+    "L-0347:PASS",
+    "L-0348:PASS",
+    "L-0349:PASS",
+    "L-0350:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/spatial/longitude.rs",
+   "crate": "vigilode",
+   "lines": 185,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 2,
+    "src": 2,
+    "tests": 2
+   },
+   "public_items": 4,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/spatial/portfolio.rs",
+   "crate": "vigilode",
+   "lines": 208,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 1,
+    "src": 1,
+    "tests": 1
+   },
+   "public_items": 3,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/spatial/primal_replay.rs",
+   "crate": "vigilode",
+   "lines": 1727,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 8,
+    "facade_src": 2,
+    "src": 8,
+    "tests": 3
+   },
+   "public_items": 34,
+   "ledger": [
+    "L-0344:PASS",
+    "L-0345:PASS",
+    "L-0346:PASS",
+    "L-0347:PASS",
+    "L-0348:PASS",
+    "L-0349:PASS",
+    "L-0350:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/spatial/separable.rs",
+   "crate": "vigilode",
+   "lines": 1212,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "homotopy_algebraic_topology"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 8,
+    "facade_src": 8,
+    "src": 9,
+    "tests": 9
+   },
+   "public_items": 20,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/spatial/shifted_adjoint.rs",
+   "crate": "vigilode",
+   "lines": 748,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "jacobian_free_krylov",
+    "homotopy_algebraic_topology",
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 2,
+    "src": 3,
+    "tests": 1
+   },
+   "public_items": 16,
+   "ledger": [
+    "L-0339:PASS",
+    "L-0340:PASS",
+    "L-0341:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/spatial/shifted_adjoint/residual.rs",
+   "crate": "vigilode",
+   "lines": 503,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "jacobian_free_krylov",
+    "homotopy_algebraic_topology",
+    "certification"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 1,
+    "src": 1,
+    "tests": 1
+   },
+   "public_items": 6,
+   "ledger": [
+    "L-0006:INCONCLUSIVE",
+    "L-0031:INCONCLUSIVE",
+    "L-0036:PASS",
+    "L-0043:PASS",
+    "L-0045:PASS",
+    "L-0046:FAIL",
+    "L-0052:FAIL",
+    "L-0055:FAIL",
+    "L-0088:PASS",
+    "L-0093:FAIL",
+    "L-0100:PASS",
+    "L-0117:PASS",
+    "L-0133:PASS",
+    "L-0147:PASS",
+    "L-0190:PASS",
+    "L-0192:INCONCLUSIVE",
+    "L-0194:PASS",
+    "L-0195:PASS",
+    "L-0201:PASS",
+    "L-0204:PASS",
+    "L-0315:FAIL",
+    "L-0318:PASS",
+    "L-0325:PASS",
+    "L-0335:FAIL",
+    "L-0336:PASS",
+    "L-0337:PASS",
+    "L-0346:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/split_forcing.rs",
+   "crate": "vigilode",
+   "lines": 187,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 1,
+    "src": 1,
+    "tests": 3
+   },
+   "public_items": 6,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/structured.rs",
+   "crate": "vigilode",
+   "lines": 41,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": "structured",
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 0,
+    "src": 0,
+    "tests": 1
+   },
+   "public_items": 2,
+   "ledger": [
+    "L-0053:FAIL",
+    "L-0336:PASS",
+    "L-0340:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/switching.rs",
+   "crate": "vigilode",
+   "lines": 3880,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "dynamical_systems"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 20,
+    "facade_src": 11,
+    "src": 11,
+    "tests": 32
+   },
+   "public_items": 24,
+   "ledger": [
+    "L-0170:PASS",
+    "L-0171:PASS",
+    "L-0205:PASS",
+    "L-0206:PASS",
+    "L-0208:PASS",
+    "L-0210:FAIL",
+    "L-0212:FAIL",
+    "L-0213:FAIL"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/unified/analyzer.rs",
+   "crate": "vigilode",
+   "lines": 517,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "symbolic_dynamics"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 6,
+    "src": 6,
+    "tests": 1
+   },
+   "public_items": 7,
+   "ledger": [
+    "L-0188:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/unified/fallback.rs",
+   "crate": "vigilode",
+   "lines": 50,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 4,
+    "src": 4,
+    "tests": 1
+   },
+   "public_items": 5,
+   "ledger": [
+    "L-0092:FAIL",
+    "L-0158:FAIL",
+    "L-0159:PASS",
+    "L-0160:PASS",
+    "L-0200:PASS",
+    "L-0204:PASS",
+    "L-0347:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/unified/legs.rs",
+   "crate": "vigilode",
+   "lines": 513,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 4,
+    "src": 4,
+    "tests": 1
+   },
+   "public_items": 9,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/unified/mod.rs",
+   "crate": "vigilode",
+   "lines": 297,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 11,
+    "facade_src": 7,
+    "src": 7,
+    "tests": 11
+   },
+   "public_items": 10,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/unified/options.rs",
+   "crate": "vigilode",
+   "lines": 241,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 38,
+    "facade_src": 30,
+    "src": 62,
+    "tests": 103
+   },
+   "public_items": 20,
+   "ledger": []
+  },
+  {
+   "path": "crates/vigilode/src/unified/router.rs",
+   "crate": "vigilode",
+   "lines": 363,
+   "reach": "facade",
+   "exercise": "none",
+   "feature_gate": null,
+   "threads": [
+    "symbolic_dynamics"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 1,
+    "src": 1,
+    "tests": 0
+   },
+   "public_items": 2,
+   "ledger": [
+    "L-0329:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/unified/solution.rs",
+   "crate": "vigilode",
+   "lines": 178,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 1,
+    "facade_src": 3,
+    "src": 3,
+    "tests": 3
+   },
+   "public_items": 12,
+   "ledger": [
+    "L-0043:PASS",
+    "L-0045:PASS",
+    "L-0048:PASS"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/unified/workspace.rs",
+   "crate": "vigilode",
+   "lines": 121,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 3,
+    "src": 3,
+    "tests": 2
+   },
+   "public_items": 7,
+   "ledger": [
+    "L-0087:PASS",
+    "L-0124:PASS",
+    "L-0125:PASS",
+    "L-0127:PASS",
+    "L-0147:PASS",
+    "L-0160:PASS",
+    "L-0165:PASS",
+    "L-0166:PASS",
+    "L-0167:PASS",
+    "L-0169:PASS",
+    "L-0172:PASS",
+    "L-0192:INCONCLUSIVE",
+    "L-0313:FAIL"
+   ]
+  },
+  {
+   "path": "crates/vigilode/src/work_model.rs",
+   "crate": "vigilode",
+   "lines": 226,
+   "reach": "facade",
+   "exercise": "tested",
+   "feature_gate": null,
+   "threads": [
+    "symbolic_dynamics"
+   ],
+   "consumers": {
+    "benches": 0,
+    "examples": 0,
+    "facade_src": 2,
+    "src": 2,
+    "tests": 4
+   },
+   "public_items": 13,
+   "ledger": [
+    "L-0206:PASS"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,507 @@
+{
+ "schema": "vigilode.uc20261201.next-plan.v1",
+ "plan_id": "VIGILODE-UC-20261201",
+ "status": "PROPOSED_NOT_SSOT",
+ "base": {
+  "branch": "research/unified-combination-referee-20261201",
+  "parent": "research/v0.3-frg-plan-20261130@f16a45f7"
+ },
+ "relation_to_ssot": "The root SSOT (VIGILODE-V03-FRG-20261130) is closed with next_node = null and is not changed by this plan. Making this plan the SSOT is owner decision OD-1.",
+ "global_rules": [
+  "No default route changes. Every new capability is opt-in and reached through MethodRegistry with MethodChoice::Explicit until an owner decision qualifies it.",
+  "A node whose result decides a gate commits its preregistration (arms, cases, constants, gate, decision rule, what was already seen) before the native executable is run with the candidate.",
+  "A gate states cost. A count may be reported next to it; a count alone never closes or promotes a node.",
+  "Emulations (scripts/rowlab.py) may open or close a hypothesis for planning. They are never cited as a library result.",
+  "Negative results are recorded with their numbers and are never rewritten. research/LEDGER.jsonl is appended only through its script.",
+  "Forbidden paths stay untouched: Cargo.lock, Cargo.toml files, rust-toolchain.toml, .cargo, .github, CLAUDE.md, .claude, tools/agent_gate.py, golden files, fixtures.",
+  "Timing on a host without authority is labelled diagnostic and is given together with the kernel counts that explain it."
+ ],
+ "owner_decisions": [
+  {
+   "id": "OD-1",
+   "question": "Make this plan the active SSOT (a new SSOT revision), or keep it as a side plan under research/?",
+   "default": "side plan",
+   "blocks": []
+  },
+  {
+   "id": "OD-2",
+   "question": "Append ledger rows for UC-C2 (FAIL on the count gate), UC-C3 (PASS on the count gate, cost negative), UC-N3-local (refuted) and UC-C5 (measured) through the ledger script?",
+   "default": "not appended by this run",
+   "blocks": []
+  },
+  {
+   "id": "OD-3",
+   "question": "May a route that did not exist when the original spatial gates C1, C2, C7 were fixed (the sparse client) be entered into them? The recorded failures stay either way.",
+   "default": "no",
+   "blocks": [
+    "UC-B1"
+   ]
+  },
+  {
+   "id": "OD-4",
+   "question": "Add catalog entries or variants for the sparse route and the lagged relaxations and bump METHOD_CATALOG_VERSION?",
+   "default": "after UC-P1",
+   "blocks": [
+    "UC-P1"
+   ]
+  },
+  {
+   "id": "OD-5",
+   "question": "Close the lagged-factor line as an accelerator now? (UC-N4 stays in the plan only as a conditional node.)",
+   "default": "close now",
+   "blocks": []
+  },
+  {
+   "id": "OD-6",
+   "question": "Allow a second form of the O(n^2) kernels (eight partial sums) in drivers that are not protected? Bits of those drivers change.",
+   "default": "no",
+   "blocks": [
+    "UC-K1"
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "id": "UC-P1",
+   "title": "Sparse direct route in the facade and the registry (the route for two dimensions)",
+   "kind": "code",
+   "priority": 1,
+   "effort": "M",
+   "host": "local",
+   "depends_on": [],
+   "hypotheses": [
+    "H8",
+    "H10"
+   ],
+   "why": "UC-C5: on a non-separable grid in 2D the sparse stage client is the fastest of four routes at every size measured (2.4 to 36 times the banded driver, 1.9 to 87 times the better matrix-free policy from 2304 unknowns). In 3D it is second to the matrix-free policy P2 and the robust route where GMRES fails. It exists in the integrator crate only.",
+   "files": [
+    "crates/vigilode/src/unified/mod.rs",
+    "crates/vigilode/src/solve.rs",
+    "crates/vigilode/src/selection/frontend.rs",
+    "crates/vigilode/src/records.rs",
+    "crates/vigilode/src/error.rs",
+    "crates/vigilode/tests/uc_sparse_route_contracts.rs"
+   ],
+   "steps": [
+    "Add StagePolicy::SparseDirect and VigilODE::solve_sparse. Admit Jacobian::SparseJvp with a general pattern, identity mass, end-point output, scalar or vector atol; refuse everything else with a new Unsupported::SparsePolicyRequiresSparsePattern before any callback.",
+    "Lower the facade pattern to rodas5p_integrators::stage_clients::assembly::SparsityPattern and run integrate_rodas5p_fast_client_observed_with_atol with SparseLuStageClient.",
+    "Record DriverWork::SparseClient { client, colours, stored_entries } and map it in executed_facade_route.",
+    "Route-time refusal in rodas5p_stage_refusal; the planned route is ImplementedUnqualified.",
+    "Optional second Jacobian source: coloured finite differences of the right-hand side through the engine of stage_clients/assembly, for a declared pattern without a JVP."
+   ],
+   "acceptance": [
+    "Registry run equals the direct client run bit for bit (states, counters).",
+    "default_path_golden, unified_frontend_contracts and registry_contracts unchanged.",
+    "A refusal enters no callback (counted).",
+    "examples/uc_grid_routes reproduced through VigilODE::solve_method with identical counters for the sparse arm."
+   ],
+   "kill": null,
+   "preregister": false
+  },
+  {
+   "id": "UC-P2",
+   "title": "Preconditioner slot on the matrix-free route; the separable operator as preconditioner",
+   "kind": "code+experiment",
+   "priority": 2,
+   "effort": "M",
+   "host": "local",
+   "depends_on": [],
+   "hypotheses": [],
+   "why": "UC-C5: in 3D the matrix-free policy P2 is the fastest route (1.5 to 5.5 times the sparse client from 12^3 to 24^3), with an iteration count that grows with the grid. In 2D both matrix-free policies reject steps from 9216 unknowns. The route has no preconditioner slot; the separable solver is an exact solver of the constant-coefficient part.",
+   "files": [
+    "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+    "crates/vigilode/src/spatial/separable.rs",
+    "crates/vigilode/src/unified/mod.rs"
+   ],
+   "steps": [
+    "Right-preconditioned GMRES in the stage solve with a caller-supplied operator that takes the shift 1/(h gamma).",
+    "SeparableStages::as_preconditioner for a declared mean coefficient and rate.",
+    "Measure on the UC-C5 problem in 2D (m = 48, 96, 160) and 3D (m = 16, 24)."
+   ],
+   "acceptance": [
+    "No rejected step that the sparse route does not also reject.",
+    "JVPs per accepted step at most one fifth of the shipped policy at m = 96 in 2D.",
+    "In 3D at m = 24: wall time at most 0.7 of the policy P2 without a preconditioner."
+   ],
+   "kill": "GMRES iterations per stage grow by more than 1.5 from m = 48 to m = 96, or the JVP reduction is below 3.",
+   "preregister": true
+  },
+  {
+   "id": "UC-W1",
+   "title": "Native W-method driver: D6 table, frozen Jacobian, stale-step factor, on the dense and the sparse factor",
+   "kind": "code+experiment",
+   "priority": 3,
+   "effort": "L",
+   "host": "local, then owner",
+   "depends_on": [
+    "UC-P1"
+   ],
+   "hypotheses": [
+    "H4",
+    "H5"
+   ],
+   "why": "E7 (emulated): on the 1D Brusselator the D6 table with a frozen matrix and a stale-step factor needs 0.44 to 0.81 of the steps of RODAS5P at matched error 1e-6, 0.11 to 0.29 factorizations per accepted step and 8 to 12 Jacobians in total, with exactly 16 solves per attempt. It fails on stiff nonlinear kinetics (5 to 80 times the steps).",
+   "files": [
+    "crates/rodas5p-integrators/src/w5_frozen.rs (new)",
+    "crates/rodas5p-integrators/tests/uc_w5_frozen_contracts.rs (new)",
+    "docs/vigilode_vr3d_static_common_w_20261129/D6_TABLE.json (read only)"
+   ],
+   "steps": [
+    "U-form driver over StageLinearSystem with a stored factor: a stage solve is one stored solve times h/h_p (THEORY.md 6.7); refactor when |h - h_p|/(h + h_p) > 0.5, when the matrix is refreshed (age 50 or a rejection) and never otherwise.",
+    "Order test with an exact, a zero and a random matrix (expect 5).",
+    "Step-ratio monitor: if accepted steps over a window exceed 3 times the estimate of RODAS5P from the embedded error constants, stop with a typed reason so that MethodFallback can run RODAS5P.",
+    "Gate at rtol 1e-6 on the UC-C5 problem against the fastest existing RODAS5P route at each size: the sparse client in 2D (m = 96, 160), the matrix-free policy P2 in 3D (m = 20, 24)."
+   ],
+   "acceptance": [
+    "Wall time at most 0.8 of the fastest existing RODAS5P route at matched end-point error on both 2D sizes.",
+    "Accepted steps at most 1.3 times RODAS5P's.",
+    "3D sizes reported; a 3D win is not required for PASS."
+   ],
+   "kill": "Wall ratio at or above 1.0 against the sparse RODAS5P route at m = 96 and m = 160 in 2D, or a step ratio above 1.5 on the grid problem.",
+   "preregister": true
+  },
+  {
+   "id": "UC-W2",
+   "title": "W-method with the separable operator as its matrix (no Jacobian, no factorization)",
+   "kind": "experiment",
+   "priority": 4,
+   "effort": "M",
+   "host": "local",
+   "depends_on": [
+    "UC-W1"
+   ],
+   "hypotheses": [
+    "H5"
+   ],
+   "why": "For a W-method any matrix is admissible. The constant-coefficient part of a reaction-diffusion operator has an exact transform solver whatever the shift.",
+   "steps": [
+    "Emulate first in scripts/rowlab.py: T = mean-coefficient Laplacian plus mean reaction rate on the UC-C5 problem.",
+    "If the step ratio against RODAS5P is below 1.5 at coefficient contrast 3, build it on the driver of UC-W1 with SeparableStages as the stage solver."
+   ],
+   "acceptance": [
+    "Step ratio at most 1.5 at contrast 3 (emulation).",
+    "Native wall time below the sparse RODAS5P route in 3D at m = 24."
+   ],
+   "kill": "Emulated step ratio above 2 at contrast 3.",
+   "preregister": true
+  },
+  {
+   "id": "UC-S1",
+   "title": "Sphere: sparse pattern of the latitude-longitude operator with variable coefficients",
+   "kind": "code+experiment",
+   "priority": 5,
+   "effort": "M",
+   "host": "local",
+   "depends_on": [
+    "UC-P1"
+   ],
+   "hypotheses": [
+    "H8"
+   ],
+   "why": "The separable solver covers constant coefficients on the sphere. A variable diffusivity or an advecting wind is not separable; the sparse route and UC-P2 are the two ways to reach it.",
+   "files": [
+    "crates/vigilode/src/spatial/ (pattern provider for DiffusionGrid::sphere)",
+    "crates/vigilode/tests/uc_sphere_sparse_contracts.rs (new)"
+   ],
+   "steps": [
+    "Pattern provider (periodic in longitude, polar rows as the grid defines them).",
+    "Contract: for constant coefficients the sparse route and the separable route agree to rounding, and both conserve the area mass of a pure diffusion.",
+    "Variable-coefficient case: sparse route against the matrix-free route and against UC-P2."
+   ],
+   "acceptance": [
+    "Agreement with the separable route within 1e-3 tolerance units on the constant-coefficient case.",
+    "Mass drift at round-off."
+   ],
+   "kill": null,
+   "preregister": false
+  },
+  {
+   "id": "UC-P3",
+   "title": "Registry adapters for the remaining front doors",
+   "kind": "code",
+   "priority": 6,
+   "effort": "L",
+   "host": "local",
+   "depends_on": [
+    "UC-P1"
+   ],
+   "hypotheses": [
+    "H10"
+   ],
+   "why": "After this run the registry reaches nine methods and every RODAS5P stage policy. These entry points are still separate: release_endpoint, release_mol::solve_mol, structured and graph_schur, low_rank_endpoint, adaptive_modal::solve_modal, the DAE evolution, Dopri5Ensemble, the spatial adjoint functions, SwitchingSolver.",
+   "steps": [
+    "One adapter per entry point: AdapterKind, the MethodParams declaration it needs, the route-time refusal, the direct call it must equal bit for bit.",
+    "A table in the module documentation: entry point, method id, declaration, refusal.",
+    "SolutionView covers the new native results (times, states, work, typed stop)."
+   ],
+   "acceptance": [
+    "One bit-for-bit contract test per adapter.",
+    "Every refusal precedes every callback."
+   ],
+   "kill": null,
+   "preregister": false
+  },
+  {
+   "id": "UC-N4",
+   "title": "Lagged sparse factor (only if UC-P2 is killed)",
+   "kind": "experiment",
+   "priority": 15,
+   "effort": "S",
+   "host": "owner",
+   "depends_on": [
+    "UC-P1",
+    "UC-P2"
+   ],
+   "hypotheses": [
+    "H1",
+    "H3"
+   ],
+   "why": "K2 and E6 predict a cost ratio of 0.9 to 1.1 against the fresh sparse route, and in 3D that route is already 1.5 to 5.5 times slower than the matrix-free policy P2 (UC-C5). The test is worth running only for problems on which GMRES fails and UC-P2 does not repair it.",
+   "steps": [
+    "Lagged driver over the sparse client (stored sparse factor, product by the assembled sparse Jacobian).",
+    "UC-C5 problem in 3D at m = 24 and m = 32, rtol 1e-6 and 1e-8, three timed runs."
+   ],
+   "acceptance": [
+    "Wall ratio below 0.9 at both sizes and both tolerances."
+   ],
+   "kill": "Any ratio at or above 0.9: record and close the lagged line (OD-5).",
+   "preregister": true
+  },
+  {
+   "id": "UC-N5",
+   "title": "Block solve of the stages of one level",
+   "kind": "experiment",
+   "priority": 8,
+   "effort": "M",
+   "host": "local",
+   "depends_on": [
+    "UC-W1"
+   ],
+   "hypotheses": [],
+   "why": "A solve is memory bound (K1, K2): solving the right-hand sides of one level in one pass over the factor costs less than one pass each. The D6 table has widths 1, 3, 3, 3, 3, 3.",
+   "steps": [
+    "Multi-vector solve in SparseDirectSolver (faer takes a matrix of right-hand sides).",
+    "Measure one pass with three vectors against three passes."
+   ],
+   "acceptance": [
+    "Time of a three-vector solve at most 0.6 of three single solves at 24^3."
+   ],
+   "kill": "Ratio above 0.8.",
+   "preregister": true
+  },
+  {
+   "id": "UC-N6",
+   "title": "Peer W method on a sparse factor with a held step",
+   "kind": "experiment",
+   "priority": 9,
+   "effort": "L",
+   "host": "local",
+   "depends_on": [
+    "UC-W1",
+    "UC-N5"
+   ],
+   "hypotheses": [
+    "H5"
+   ],
+   "why": "The stale-step argument holds for peer W methods and their stages are independent, so the block solve of UC-N5 applies to every stage of a step.",
+   "steps": [
+    "Sparse backend for ppsw1::Session.",
+    "Gate as UC-W1."
+   ],
+   "acceptance": [
+    "As UC-W1."
+   ],
+   "kill": "As UC-W1.",
+   "preregister": true
+  },
+  {
+   "id": "UC-K1",
+   "title": "Second form of the dense O(n^2) kernels",
+   "kind": "code+experiment",
+   "priority": 10,
+   "effort": "S",
+   "host": "local",
+   "depends_on": [],
+   "hypotheses": [],
+   "why": "K1: a row sum with eight partial sums is 1.5 to 1.8 times faster than a single running sum in the stored-factor solve and in the dense product. It changes bits, so it cannot enter a protected driver.",
+   "steps": [
+    "DenseMatrix::matvec_lanes_into and a lanes form of the stored-factor solve, used only by drivers named in OD-6.",
+    "Contract: agreement with the present kernels to a stated rounding bound; exact on integer data."
+   ],
+   "acceptance": [
+    "In-driver gain of at least 1.3 on the dense relaxation problem at n = 600."
+   ],
+   "kill": "Gain below 1.3.",
+   "preregister": true
+  },
+  {
+   "id": "UC-X1",
+   "title": "PEXPRB54s4 without allocation, at sizes where a JVP dominates",
+   "kind": "code+experiment",
+   "priority": 11,
+   "effort": "M",
+   "host": "local",
+   "depends_on": [],
+   "hypotheses": [],
+   "why": "Best step and JVP counts in the repository, lost in 893 to 2463 allocations per step.",
+   "steps": [
+    "Workspace owned by the driver for the fused phi-Krylov kernel.",
+    "Rerun its qualification at n = 4096 and 32768 on the UC-C5 problem."
+   ],
+   "acceptance": [
+    "Zero allocations per step after the first.",
+    "Wall time below the matrix-free policy P2 at both sizes."
+   ],
+   "kill": "Slower than P2 at both sizes with zero allocations.",
+   "preregister": true
+  },
+  {
+   "id": "UC-G1",
+   "title": "Recalibrate the gate of L-0316 and rerun the unchanged candidate",
+   "kind": "experiment",
+   "priority": 12,
+   "effort": "S",
+   "host": "local",
+   "depends_on": [],
+   "hypotheses": [],
+   "why": "The protected method fails the gate against itself after a 2 percent change of tolerance.",
+   "steps": [
+    "Band from the protected method under tolerance perturbations of plus and minus 2 percent on the gate cases; commit it; rerun."
+   ],
+   "acceptance": [
+    "The protected method passes its own gate under the perturbation."
+   ],
+   "kill": null,
+   "preregister": true
+  },
+  {
+   "id": "UC-G2",
+   "title": "Ledger rows carry their producing command and artifact hash",
+   "kind": "process",
+   "priority": 13,
+   "effort": "S",
+   "host": "local",
+   "depends_on": [],
+   "hypotheses": [],
+   "why": "Seven INVALID rows were literal tables.",
+   "steps": [
+    "Check in the ledger script; owner decision on enforcement for old rows (none proposed)."
+   ],
+   "acceptance": [
+    "A row with a numerical claim and no artifact is refused by the script."
+   ],
+   "kill": null,
+   "preregister": false
+  },
+  {
+   "id": "UC-B1",
+   "title": "A benchmark set that can show a difference from other solver families",
+   "kind": "experiment",
+   "priority": 7,
+   "effort": "L",
+   "host": "owner",
+   "depends_on": [
+    "UC-P1"
+   ],
+   "hypotheses": [],
+   "why": "The present evidence says: competitive within a factor 1 to 2 on direct routes, not distinguished. A claim of distinction needs problems chosen before the runs and external baselines on the same host.",
+   "steps": [
+    "Fix the set before any run: non-separable reaction-diffusion in 2D and 3D (UC-C5), the same on the sphere (UC-S1), a stiff problem with frequent events, an index-1 DAE, tight tolerances 1e-8 to 1e-10.",
+    "Baselines on the owner host: CVODE (dense, band, KLU), RADAU5, OrdinaryDiffEq Rodas5P and FBDF with sparse factorizations.",
+    "Report work-precision by wall time and by counts; state the kernel each solver used."
+   ],
+   "acceptance": [
+    "A written statement of where VigilODE is faster, where it is slower and where it has a capability the others lack, each with its file."
+   ],
+   "kill": null,
+   "preregister": true
+  },
+  {
+   "id": "UC-H1",
+   "title": "Explicit inverses on a GPU: is a factorization worth thousands of products there?",
+   "kind": "experiment",
+   "priority": 14,
+   "effort": "M",
+   "host": "owner (GPU)",
+   "depends_on": [],
+   "hypotheses": [
+    "H9"
+   ],
+   "why": "Untested. On a GPU a product is parallel and a triangular solve is not; with a stored inverse the transport series is a chain of products.",
+   "steps": [
+    "Time inversion, product and triangular solve at n = 1000 to 4000 in double precision.",
+    "If the ratio of inversion to product exceeds 300, rerun the lagged arms of UC-C3 with a stored inverse."
+   ],
+   "acceptance": [
+    "Ratio above 300."
+   ],
+   "kill": "Ratio below 150.",
+   "preregister": true
+  }
+ ],
+ "order": [
+  "UC-P1",
+  "UC-P2",
+  "UC-W1",
+  "UC-W2",
+  "UC-S1",
+  "UC-P3",
+  "UC-B1",
+  "UC-N5",
+  "UC-N6",
+  "UC-K1",
+  "UC-X1",
+  "UC-G1",
+  "UC-G2",
+  "UC-H1",
+  "UC-N4"
+ ],
+ "done_in_this_run": [
+  {
+   "id": "UC-C1",
+   "what": "rodas5p_core::resolvent_transport::CayleyTransport and its contracts",
+   "evidence": [
+    "crates/rodas5p-core/tests/resolvent_transport_contracts.rs",
+    "research/unified_combination_referee_20261201/results/E1_RESULTS.json"
+   ]
+  },
+  {
+   "id": "UC-C2",
+   "what": "LaggedRelaxation::Cayley; preregistered; FAIL on B1's count gate",
+   "evidence": [
+    "research/unified_combination_referee_20261201/results/UC_C2_NATIVE.jsonl"
+   ]
+  },
+  {
+   "id": "UC-C3",
+   "what": "LaggedRelaxation::CayleyTransport; preregistered; PASS on B1's count gate; cost negative",
+   "evidence": [
+    "research/unified_combination_referee_20261201/results/UC_C3_NATIVE.jsonl"
+   ]
+  },
+  {
+   "id": "UC-N3-local",
+   "what": "dense cost diagnostic; preregistered; refuted at n = 600",
+   "evidence": [
+    "research/unified_combination_referee_20261201/results/UC_N3_LOCAL_n600.jsonl"
+   ]
+  },
+  {
+   "id": "UC-C4",
+   "what": "MethodParams::{stages, separable, lagged_relaxation}",
+   "evidence": [
+    "crates/vigilode/tests/uc_registry_method_params.rs"
+   ]
+  },
+  {
+   "id": "UC-C5",
+   "what": "SparseLuStageClient and the route comparison",
+   "evidence": [
+    "crates/rodas5p-integrators/tests/uc_sparse_lu_client_contracts.rs",
+    "research/unified_combination_referee_20261201/results/UC_C5_ROUTES_2D.jsonl",
+    "research/unified_combination_referee_20261201/results/UC_C5_ROUTES_3D.jsonl",
+    "research/unified_combination_referee_20261201/results/UC_C5_SUMMARY.json"
+   ]
+  }
+ ]
+}

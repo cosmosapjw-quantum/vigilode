@@ -180,3 +180,18 @@ decides whether that node is worth opening for full matrices.
 - `results/E3_RESULTS.json` (Python emulation) contains counters for a 300-dimensional instance of this
   family with a different random stream; the file had finished but had not been opened when this
   addendum was written.
+
+---
+
+# Outcomes (appended after the runs; the protocols above are unchanged)
+
+| Node | Protocol committed in | Native file | Outcome under the decision rule |
+|---|---|---|---|
+| UC-C2 | `9327781a` | `results/UC_C2_NATIVE.jsonl` | Fails criterion 1 on both gate cases (0.525, 0.561). Negative result; no constant changed. |
+| UC-C3 | `3ff26cec` | `results/UC_C3_NATIVE.jsonl` | Primary arm (two terms) passes the three criteria on both gate cases (0.300, 0.193; step ratios 0.995, 1.012; error ratios 0.96, 0.93). Recorded as PASS of the count gate; the arm stays opt-in and unqualified. |
+| UC-N3-local | `f93e14ad` | `results/UC_N3_LOCAL_n300.jsonl`, `results/UC_N3_LOCAL_n600.jsonl` | Refuted at `n = 600`: every counting arm has a wall ratio between 1.71 and 2.81. The prediction for `n = 300` held (ratios 1.76 to 2.69, no arm faster); the prediction for `n = 600` did not. The cost claim for full matrices is withdrawn up to `n = 600`. |
+
+The remaining regime named in the decision rule of UC-N3-local, sparse direct factorization in two and
+three dimensions, was then measured at kernel level (`results/UC_K2_SPARSE_RATES_2D.jsonl`,
+`results/UC_K2_SPARSE_RATES_3D.jsonl`) and by a route comparison (`results/UC_C5_SUMMARY.json`). Neither
+supports the cost claim; see `THEORY.md`, sections 7 and 9.1.

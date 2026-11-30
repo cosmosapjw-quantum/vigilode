@@ -1,0 +1,213 @@
+{
+ "schema": "vigilode.uc20261201.negative-recycle.v1",
+ "rule": "A negative result is never rewritten. Each entry proposes a changed experiment and says what was already done about it in this run.",
+ "items": [
+  {
+   "id": "R01",
+   "source": [
+    "L-0141",
+    "docs/plan/nodes/b1-lagged.md"
+   ],
+   "negative": "Lagged LU as a Richardson preconditioner of the exact RODAS5P stage equations fails B1's gate: 0.654 factorizations per accepted step on HIRES against 0.4.",
+   "diagnosis": "The unrelaxed iteration has the factor |1 - h_p/h| on the nonstiff part and stops contracting when the step is halved (THEORY.md 6.2). Most refreshes are budget refreshes.",
+   "modification": "Relaxation omega = 2h/(h + h_p) and a truncated transport series in the stored factor (theorem T1).",
+   "status": "done in this run",
+   "outcome": "Count gate: Cayley alone fails (0.525, 0.561); with two transport terms it passes (0.300, 0.193). Cost: 1.7 to 11 times slower than the protected driver on every measured case. Closed as an accelerator: dense storage is refuted, and the sparse 3D regime is dominated by the matrix-free policy P2 (UC-C5).",
+   "evidence": [
+    "results/UC_C2_NATIVE.jsonl",
+    "results/UC_C3_NATIVE.jsonl",
+    "results/UC_N3_LOCAL_n600.jsonl",
+    "results/UC_C5_SUMMARY.json"
+   ]
+  },
+  {
+   "id": "R02",
+   "source": [
+    "L-0316"
+   ],
+   "negative": "Speculative next-step Jacobian fails an error-ratio gate.",
+   "diagnosis": "The protected method fails the same rule against itself after a 2 percent change of the tolerance: the gate is narrower than the noise of the quantity it bounds.",
+   "modification": "Calibrate the band from the protected method under tolerance perturbations of plus and minus 2 percent on the gate cases, fix it before the rerun, then rerun the unchanged candidate.",
+   "status": "planned",
+   "plan": "UC-G1"
+  },
+  {
+   "id": "R03",
+   "source": [
+    "L-0319",
+    "L-0326"
+   ],
+   "negative": "Level tableaux of depth 5 and 6 need 1.25 to 3.4 times the attempts.",
+   "diagnosis": "Fewer sequential levels were bought with more attempts; the comparison did not include a kernel that solves the stages of one level together.",
+   "modification": "Solve the right-hand sides of one level as one block against one sparse factor (one pass over the factor instead of one per stage). Only worth a test where a solve is memory bound (K1, K2).",
+   "status": "planned",
+   "plan": "UC-N5"
+  },
+  {
+   "id": "R04",
+   "source": [
+    "L-0315"
+   ],
+   "negative": "A Krylov basis shared by the stages needs 1.12 to 1.78 times the JVPs.",
+   "diagnosis": "Without a preconditioner the basis has to carry the whole stiff spectrum.",
+   "modification": "Share the basis over a stale factor, where only the Jacobian drift is left.",
+   "status": "ruled out by emulation",
+   "outcome": "E5: after transport the remainder has a small norm (0.0015 to 0.12) and full rank above the stage tolerance. A shared space has nothing of low dimension to capture.",
+   "evidence": [
+    "results/E5_DRIFT_RANK.json"
+   ]
+  },
+  {
+   "id": "R05",
+   "source": [
+    "L-0046",
+    "L-0052",
+    "L-0057",
+    "L-0058"
+   ],
+   "negative": "GCRO-DR recycling does not pay on the matrix-free route.",
+   "diagnosis": "Same as R04: the recycled space competes with the unpreconditioned spectrum.",
+   "modification": "Recycle over the separable operator used as a preconditioner of a variable-coefficient problem; the preconditioned operator is the identity plus a perturbation whose size is the coefficient contrast.",
+   "status": "planned, after UC-P2",
+   "plan": "UC-P2"
+  },
+  {
+   "id": "R06",
+   "source": [
+    "L-0331"
+   ],
+   "negative": "A threaded finite-difference Jacobian pays only when the right-hand side dominates.",
+   "diagnosis": "n + 1 right-hand sides per build for a dense Jacobian.",
+   "modification": "On a declared sparse pattern the build costs colours + 1 right-hand sides (7 in 2D, 9 to 13 in 3D for the test problem): use the coloured assembly as the Jacobian source of the sparse client for problems without a JVP.",
+   "status": "planned",
+   "plan": "UC-P1"
+  },
+  {
+   "id": "R07",
+   "source": [
+    "L-0320",
+    "L-0327"
+   ],
+   "negative": "Banded latency kernels.",
+   "diagnosis": "The band of a grid in two dimensions is as wide as the grid.",
+   "modification": "Superseded by the sparse client for grids in 2D: measured 2.4 to 36 times faster than the banded driver from 2304 to 25600 unknowns; 13 to 33 times in 3D.",
+   "status": "done in this run",
+   "evidence": [
+    "results/UC_C5_SUMMARY.json"
+   ]
+  },
+  {
+   "id": "R08",
+   "source": [
+    "L-0090",
+    "L-0092",
+    "L-0093",
+    "L-0094"
+   ],
+   "negative": "PredictiveCapped controller and CoupledGuarded stage target.",
+   "diagnosis": "They change how far a step goes; no stored quantity profits from the change.",
+   "modification": "A dead band on the step ratio (keep h while the proposal is inside [0.9, 1.6)): the one controller change with an identified payoff, because a frozen factor stays exact while h is held.",
+   "status": "emulated",
+   "outcome": "E4 on the 1D Brusselator: 0.11 to 0.23 factorizations per accepted step for the D6 table at 0.56 to 0.97 of the steps of RODAS5P at matched error 1e-6 to 1e-8.",
+   "evidence": [
+    "results/E4_HELD_STEP.json"
+   ],
+   "plan": "UC-W1"
+  },
+  {
+   "id": "R09",
+   "source": [
+    "docs/vigilode_vr3d_static_common_w_20261129"
+   ],
+   "negative": "W5 tables: median speedup 0.18 to 0.43 against the matrix-free policy P1, accepted-step ratio 1.56 to 1.79.",
+   "diagnosis": "A W method was run where it cannot pay: with exact JVPs and no stored factor. Its advantage is that the stored matrix and factor may be stale.",
+   "modification": "Run it with a frozen factor (sparse or separable) and a held step; refuse it on problems where its step count explodes.",
+   "status": "emulated",
+   "outcome": "Order reduction on stiff nonlinear problems is real (2.8 to 22 times the steps of RODAS5P with an exact Jacobian); on the Brusselator the tables are competitive.",
+   "evidence": [
+    "results/E3_SUMMARY.json",
+    "results/E4_HELD_STEP.json",
+    "results/E7_STALE_SCALED_W.json"
+   ],
+   "plan": "UC-W1"
+  },
+  {
+   "id": "R10",
+   "source": [
+    "docs/vigilode_vr3e_peer_modal_mutations_20261129",
+    "PPSW1 step ratio"
+   ],
+   "negative": "Peer methods: step ratio about 11 against RODAS5P, mutations negative.",
+   "diagnosis": "Order 4 against order 5 at the tested tolerances, and a dense backend only.",
+   "modification": "For a W-type peer method a stale-step factor is exact (THEORY.md 6.7) and the stages of a step are independent: on a sparse factor in 3D this is the family that can use more than one core for the solves.",
+   "status": "planned",
+   "plan": "UC-N6"
+  },
+  {
+   "id": "R11",
+   "source": [
+    "PEXPRB54s4 qualification notes"
+   ],
+   "negative": "PEXPRB54s4: 0.136 of the accepted steps and 7 times fewer JVPs than P1, slower in time.",
+   "diagnosis": "893 to 2463 allocations per step at n 32 to 128: the kernel, not the method.",
+   "modification": "An allocation-free phi kernel (workspace owned by the driver) and sizes where a JVP costs more than the bookkeeping.",
+   "status": "planned",
+   "plan": "UC-X1"
+  },
+  {
+   "id": "R12",
+   "source": [
+    "L-0207",
+    "L-0307",
+    "L-0308",
+    "L-0309",
+    "L-0310",
+    "L-0311",
+    "L-0312"
+   ],
+   "negative": "INVALID rows: results that were literal tables, not outputs of a run.",
+   "diagnosis": "Nothing forced a result row to carry the command and the hash of the file that produced it.",
+   "modification": "A check in the ledger script: a row with a numerical claim names a producing command and an artifact whose hash is recorded. Process change, owner decision.",
+   "status": "proposed",
+   "plan": "UC-G2"
+  },
+  {
+   "id": "R13",
+   "source": [
+    "original spatial gates C1, C2, C7"
+   ],
+   "negative": "Measured 1.785, 1.489 and 1.333 against the threshold 1.9; preserved.",
+   "diagnosis": "Not re-examined in this run.",
+   "modification": "None proposed for the gates. Whether a route that did not exist when they were fixed (the sparse client) may be entered into them is an owner decision; the failures stay recorded either way.",
+   "status": "owner decision",
+   "plan": "OD-3"
+  },
+  {
+   "id": "R14",
+   "source": [
+    "this run, UC-N3-local"
+   ],
+   "negative": "No lagged arm is faster than the protected driver on a full matrix of order 600 (wall ratio 1.71 to 2.81).",
+   "diagnosis": "One factorization costs 34 solves in time where the operation count gives 200: blocked elimination against a solve that streams the factor (K1).",
+   "modification": "None on dense storage. The hypothesis that explicit inverses on a GPU reverse the ratio is recorded as untested (THEORY.md H9).",
+   "status": "recorded",
+   "evidence": [
+    "results/UC_N3_LOCAL_n600.jsonl",
+    "results/UC_K1_KERNEL_RATES.jsonl"
+   ]
+  },
+  {
+   "id": "R15",
+   "source": [
+    "this run, E6"
+   ],
+   "negative": "No refresh rule between 'every step' and B1's rule has a predicted cost ratio below 1 on dense or 2D sparse kernels.",
+   "diagnosis": "One step of staleness already costs two to three iterations per stage.",
+   "modification": "None.",
+   "status": "recorded",
+   "evidence": [
+    "results/E6_REFRESH_POLICY.json"
+   ]
+  }
+ ]
+}
