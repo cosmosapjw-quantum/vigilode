@@ -1,0 +1,141 @@
+diff --git a/crates/rodas5p-integrators/src/frg_inner_budget.rs b/crates/rodas5p-integrators/src/frg_inner_budget.rs
+index c64732e4..e8348137 100644
+--- a/crates/rodas5p-integrators/src/frg_inner_budget.rs
++++ b/crates/rodas5p-integrators/src/frg_inner_budget.rs
+@@ -26,6 +26,38 @@ use rodas5p_krylov::{
+ use std::sync::Arc;
+ const N: usize = 8;
+ const S: usize = 8;
++
++// Temporary R2-N01 measurement only. Removed from final solver source.
++#[doc(hidden)]
++pub mod r2_profile {
++    use std::{cell::Cell, time::Instant};
++    const P: usize = 10;
++    thread_local! {
++        static ACTIVE: Cell<bool> = const { Cell::new(false) };
++        static PHASE: Cell<usize> = const { Cell::new(0) };
++        static TIMER: Cell<Option<Instant>> = const { Cell::new(None) };
++        static NS: Cell<[u128; P]> = const { Cell::new([0; P]) };
++    }
++    pub fn start(timing: bool) {
++        PHASE.set(0); NS.set([0; P]); TIMER.set(if timing {Some(Instant::now())} else {None});
++        ACTIVE.set(true);
++    }
++    pub fn phase() -> usize { PHASE.get() }
++    #[inline]
++    pub(super) fn mark(next: usize) {
++        if !ACTIVE.get() {return;}
++        if let Some(t) = TIMER.get() {
++            let now = Instant::now();
++            let mut ns = NS.get(); ns[PHASE.get()] += now.duration_since(t).as_nanos();
++            NS.set(ns); TIMER.set(Some(now));
++        }
++        PHASE.set(next);
++    }
++    pub fn finish() -> [u128; P] {
++        mark(0); ACTIVE.set(false); TIMER.set(None); NS.get()
++    }
++}
++
+ #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+ pub enum Reason {
+     Capacity,
+@@ -565,12 +597,14 @@ impl BudgetWorkspace {
+         }
+         match mode {
+             FrgMode::Off => {
++                r2_profile::mark(9);
+                 bw.native_attempts += 1;
+                 return Ok(receipt(&p.baseline(t, y, h, tol, w)?, Status::Native));
+             }
+             FrgMode::Observational {
+                 replay_permission: false,
+             } => {
++                r2_profile::mark(9);
+                 bw.native_attempts += 1;
+                 return Ok(receipt(
+                     &p.baseline(t, y, h, tol, w)?,
+@@ -580,6 +614,7 @@ impl BudgetWorkspace {
+             FrgMode::Observational {
+                 replay_permission: true,
+             } => {
++                r2_profile::mark(9);
+                 bw.native_attempts += 1;
+                 let step = p.baseline(t, y, h, tol, w)?;
+                 // No callback replay: immutable analytic witness only.
+@@ -594,7 +629,8 @@ impl BudgetWorkspace {
+                 // Fault injection is not a sealed mathematical provider; let the actual
+                 // protected callback fail once, never replay a fatal callback.
+                 if p.fault != Fault::None {
+-                    bw.native_attempts += 1;
++                    r2_profile::mark(9);
++                bw.native_attempts += 1;
+                     return Ok(receipt(
+                         &p.baseline(t, y, h, tol, w)?,
+                         Status::Unavailable(Reason::MissingModel),
+@@ -616,7 +652,8 @@ impl BudgetWorkspace {
+                     Ok(r) => Ok(r),
+                     Err(e) => {
+                         bw.fallback_attempts += 1;
+-                        bw.native_attempts += 1;
++                        r2_profile::mark(9);
++                bw.native_attempts += 1;
+                         Ok(receipt(&p.baseline(t, y, h, tol, w)?, Status::Fallback(e)))
+                     }
+                 }
+@@ -638,6 +675,7 @@ impl BudgetWorkspace {
+         if p.model.quadratic && self.n > 1 {
+             return Err(Reason::MissingModel);
+         }
++        r2_profile::mark(1);
+         check_binary64_environment().map_err(|_| Reason::Arithmetic)?;
+         // Setup is per actual shift/iterate; never reuse old gain. Borrow
+         // immutable coefficient tableau separately from mutable workspace.
+@@ -669,9 +707,11 @@ impl BudgetWorkspace {
+             .map_err(|_| Reason::Witness)?;
+         let problem = analytic(p, &ctx, &dense, j[0][0])?;
+         let zero = [[0.; N]; S];
++        r2_profile::mark(2);
+         let pred = enclose(&problem, &ctx, &zero, &witness, bw)?;
+         // Full-state forward weights are equal to unit covector forward weights
+         // in the unit infinity metric. Signed weights allowed only in scalar case.
++        r2_profile::mark(3);
+         let budgets = budgets(h, tol)?;
+         let mut ell = [0.; N];
+         ell[0] = 1.;
+@@ -704,6 +744,7 @@ impl BudgetWorkspace {
+         }
+         bw.candidate_attempts += 1;
+         let result = (|| {
++            r2_profile::mark(4);
+             Self::kernel(
+                 &self.c,
+                 self.n,
+@@ -720,8 +761,10 @@ impl BudgetWorkspace {
+                 bw,
+             )
+             .map_err(KernelFailure::reason)?;
++            r2_profile::mark(5);
+             let actual = stage_array(&self.report, n);
+             let e = enclose(&problem, &ctx, &actual, &witness, bw)?;
++            r2_profile::mark(6);
+             let check = plan.recheck(&e).map_err(|_| Reason::Budget)?;
+             for q in check.work {
+                 bw.dual(q);
+@@ -729,6 +772,7 @@ impl BudgetWorkspace {
+             if !check.admitted {
+                 return Err(Reason::Budget);
+             }
++            r2_profile::mark(7);
+             bw.guard_checks += 1;
+             let g = frg_guard::certify(&e, &ctx, &self.report, tol * 1e-3, tol)
+                 .map_err(|_| Reason::Guard)?;
+@@ -738,6 +782,7 @@ impl BudgetWorkspace {
+             ) {
+                 return Err(Reason::Guard);
+             }
++            r2_profile::mark(8);
+             let main = e.main(&ctx).map_err(|_| Reason::Witness)?.bound();
+             let embedded = e.embedded(&ctx).map_err(|_| Reason::Witness)?.bound();
+             // For signed scalar budgets, actual nonnegative majorant passed; guard

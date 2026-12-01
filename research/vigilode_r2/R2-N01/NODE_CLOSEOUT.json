@@ -1,0 +1,42 @@
+{
+  "node": "R2-N01",
+  "execution_state": "completed",
+  "outcome": "qualified_limited",
+  "profile_source": "f16a45f740748ffd144b0cf9f09c59061ab94c86",
+  "development_base": "c93e9b863adca9732666251532f4cf5325d68fc7",
+  "output_ports": {
+    "profile_evidence": "PROFILE_ANALYSIS.json",
+    "opportunity_weights": "MATHHARNESS_WEIGHTS.json",
+    "next_mutation_contract": "NEXT_MUTATION_CONTRACT.json"
+  },
+  "stage_ledger": "research/vigilode_r2/R2-N01/WEIGHT_EVENTS.jsonl",
+  "evidence": {
+    "cells": 74,
+    "attempts": 6216,
+    "receipt_checks": 5920,
+    "rust_passed": 1,
+    "actual_profile": "attempt01/EXECUTION.json"
+  },
+  "acceptance": {
+    "registered_population": "PASS",
+    "receipt_work_parity": "PASS_SCOPED",
+    "allocator_calibration": "PASS",
+    "timer": "DIAGNOSTIC_ONLY_ONE_EXCLUSION",
+    "production_source_restored": "PASS",
+    "latest_base_profile": "NOT_RUN_BRIDGE_REQUIRED",
+    "candidate_performance": "NOT_RUN"
+  },
+  "limits": [
+    "Historical f16 profile, c93 development base only",
+    "calling-thread allocation and diagnostic timing, no all-worker claim",
+    "one high overhead cell excluded for q; raw kept",
+    "no native independent reviewer",
+    "no production code change; no beta performance observation",
+    "UC-S1/P3 scoped historical PASS/PARTIAL, not requalified"
+  ],
+  "next_node": "R2-N02",
+  "next_node_executed": false,
+  "publication": {
+    "status": "PENDING"
+  }
+}

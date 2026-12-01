@@ -1,0 +1,359 @@
+{
+  "schema": "vigilode.r2.mathharness-policy.v1",
+  "source": "authenticated original MathHarness 3.1.0 ProposalBandit/UCT, project-local opportunity overlay",
+  "archive_sha256": "937ddfd13e860162e6bf454d0b3178c64d34a59de5c0d1df98dc513020f678ee",
+  "phase_order": [
+    "outer/preflight",
+    "target_witness_context",
+    "predictor_enclosure",
+    "budget_plan",
+    "numerical_kernel",
+    "actual_enclosure",
+    "budget_recheck",
+    "guard",
+    "receipt_cleanup",
+    "native_or_fallback"
+  ],
+  "evidence_id": "0b3c3b20e17f5bbea1a447c23a1a6fa1eb808850b390bc8e56b63637abb17a78",
+  "opportunity": {
+    "certified": {
+      "family_cell_counts": {
+        "affine_diagonal": 10,
+        "nonnormal_affine": 8,
+        "quadratic": 2
+      },
+      "observed": {
+        "outer/preflight": 0.0010069486516297288,
+        "target_witness_context": 0.5196443264198392,
+        "predictor_enclosure": 0.16567279151494116,
+        "budget_plan": 0.010336529646999035,
+        "numerical_kernel": 0.079471367521121,
+        "actual_enclosure": 0.17551272051955769,
+        "budget_recheck": 0.01156288705626348,
+        "guard": 0.029285267862403555,
+        "receipt_cleanup": 0.007507160807245175,
+        "native_or_fallback": 0.0
+      },
+      "before": {
+        "outer/preflight": 0.1,
+        "target_witness_context": 0.1,
+        "predictor_enclosure": 0.1,
+        "budget_plan": 0.1,
+        "numerical_kernel": 0.1,
+        "actual_enclosure": 0.1,
+        "budget_recheck": 0.1,
+        "guard": 0.1,
+        "receipt_cleanup": 0.1,
+        "native_or_fallback": 0.1
+      },
+      "after": {
+        "outer/preflight": 0.05050347432581487,
+        "target_witness_context": 0.30982216320991957,
+        "predictor_enclosure": 0.13283639575747058,
+        "budget_plan": 0.05516826482349952,
+        "numerical_kernel": 0.0897356837605605,
+        "actual_enclosure": 0.13775636025977883,
+        "budget_recheck": 0.05578144352813175,
+        "guard": 0.06464263393120179,
+        "receipt_cleanup": 0.05375358040362259,
+        "native_or_fallback": 0.05
+      },
+      "rho": 0.5
+    },
+    "fallback": {
+      "family_cell_counts": {
+        "affine_diagonal": 6,
+        "nonnormal_affine": 8,
+        "quadratic": 14
+      },
+      "observed": {
+        "outer/preflight": 0.0005310614386609513,
+        "target_witness_context": 0.01790111598867328,
+        "predictor_enclosure": 0.1780535406620414,
+        "budget_plan": 0.004171134357150904,
+        "numerical_kernel": 0.0018185159368677975,
+        "actual_enclosure": 0.0,
+        "budget_recheck": 0.0,
+        "guard": 0.0,
+        "receipt_cleanup": 0.0,
+        "native_or_fallback": 0.7975246316166057
+      },
+      "before": {
+        "outer/preflight": 0.1,
+        "target_witness_context": 0.1,
+        "predictor_enclosure": 0.1,
+        "budget_plan": 0.1,
+        "numerical_kernel": 0.1,
+        "actual_enclosure": 0.1,
+        "budget_recheck": 0.1,
+        "guard": 0.1,
+        "receipt_cleanup": 0.1,
+        "native_or_fallback": 0.1
+      },
+      "after": {
+        "outer/preflight": 0.05026553071933048,
+        "target_witness_context": 0.05895055799433664,
+        "predictor_enclosure": 0.1390267703310207,
+        "budget_plan": 0.05208556717857545,
+        "numerical_kernel": 0.0509092579684339,
+        "actual_enclosure": 0.05,
+        "budget_recheck": 0.05,
+        "guard": 0.05,
+        "receipt_cleanup": 0.05,
+        "native_or_fallback": 0.44876231580830284
+      },
+      "rho": 0.5
+    },
+    "fault": {
+      "family_cell_counts": {
+        "affine_diagonal": 2
+      },
+      "observed": {
+        "outer/preflight": 0.0311578397038971,
+        "target_witness_context": 0.0,
+        "predictor_enclosure": 0.0,
+        "budget_plan": 0.0,
+        "numerical_kernel": 0.0,
+        "actual_enclosure": 0.0,
+        "budget_recheck": 0.0,
+        "guard": 0.0,
+        "receipt_cleanup": 0.0,
+        "native_or_fallback": 0.9688421602961029
+      },
+      "before": {
+        "outer/preflight": 0.1,
+        "target_witness_context": 0.1,
+        "predictor_enclosure": 0.1,
+        "budget_plan": 0.1,
+        "numerical_kernel": 0.1,
+        "actual_enclosure": 0.1,
+        "budget_recheck": 0.1,
+        "guard": 0.1,
+        "receipt_cleanup": 0.1,
+        "native_or_fallback": 0.1
+      },
+      "after": {
+        "outer/preflight": 0.06557891985194855,
+        "target_witness_context": 0.05,
+        "predictor_enclosure": 0.05,
+        "budget_plan": 0.05,
+        "numerical_kernel": 0.05,
+        "actual_enclosure": 0.05,
+        "budget_recheck": 0.05,
+        "guard": 0.05,
+        "receipt_cleanup": 0.05,
+        "native_or_fallback": 0.5344210801480515
+      },
+      "rho": 0.5
+    },
+    "native": {
+      "family_cell_counts": {
+        "affine_diagonal": 8,
+        "nonnormal_affine": 8,
+        "quadratic": 8
+      },
+      "observed": {
+        "outer/preflight": 0.0007943629469476912,
+        "target_witness_context": 0.0,
+        "predictor_enclosure": 0.0,
+        "budget_plan": 0.0,
+        "numerical_kernel": 0.0,
+        "actual_enclosure": 0.0,
+        "budget_recheck": 0.0,
+        "guard": 0.0,
+        "receipt_cleanup": 0.0,
+        "native_or_fallback": 0.9992056370530523
+      },
+      "before": {
+        "outer/preflight": 0.1,
+        "target_witness_context": 0.1,
+        "predictor_enclosure": 0.1,
+        "budget_plan": 0.1,
+        "numerical_kernel": 0.1,
+        "actual_enclosure": 0.1,
+        "budget_recheck": 0.1,
+        "guard": 0.1,
+        "receipt_cleanup": 0.1,
+        "native_or_fallback": 0.1
+      },
+      "after": {
+        "outer/preflight": 0.05039718147347385,
+        "target_witness_context": 0.05,
+        "predictor_enclosure": 0.05,
+        "budget_plan": 0.05,
+        "numerical_kernel": 0.05,
+        "actual_enclosure": 0.05,
+        "budget_recheck": 0.05,
+        "guard": 0.05,
+        "receipt_cleanup": 0.05,
+        "native_or_fallback": 0.5496028185265261
+      },
+      "rho": 0.5
+    }
+  },
+  "proposal_beta": {
+    "owned_workspace": {
+      "a": 1.0,
+      "b": 1.0,
+      "mean": 0.5,
+      "qualified_trials": 0
+    },
+    "structured_current_target": {
+      "a": 1.0,
+      "b": 1.0,
+      "mean": 0.5,
+      "qualified_trials": 0
+    },
+    "cheap_screen_suffix": {
+      "a": 1.0,
+      "b": 1.0,
+      "mean": 0.5,
+      "qualified_trials": 0
+    },
+    "low_depth_W_peer": {
+      "a": 1.0,
+      "b": 1.0,
+      "mean": 0.5,
+      "qualified_trials": 0
+    },
+    "MOL_structured": {
+      "a": 1.0,
+      "b": 1.0,
+      "mean": 0.5,
+      "qualified_trials": 0
+    },
+    "spatial_stencil": {
+      "a": 1.0,
+      "b": 1.0,
+      "mean": 0.5,
+      "qualified_trials": 0
+    }
+  },
+  "proposal_beta_updates": 0,
+  "coverage_search": {
+    "seed": 20261201,
+    "unique": 6,
+    "proposals": 9,
+    "trace": [
+      {
+        "proposal": [
+          "guard",
+          "caller_owned_scale"
+        ],
+        "coverage_reward": 1
+      },
+      {
+        "proposal": [
+          "proof",
+          "shared_predictor_actual_affine_gain"
+        ],
+        "coverage_reward": 1
+      },
+      {
+        "proposal": [
+          "fallback",
+          "native_workspace_boundary"
+        ],
+        "coverage_reward": 1
+      },
+      {
+        "proposal": [
+          "owned_workspace",
+          "witness_buffer"
+        ],
+        "coverage_reward": 1
+      },
+      {
+        "proposal": [
+          "fallback",
+          "native_workspace_boundary"
+        ],
+        "coverage_reward": 0
+      },
+      {
+        "proposal": [
+          "proof",
+          "shared_predictor_actual_affine_gain"
+        ],
+        "coverage_reward": 0
+      },
+      {
+        "proposal": [
+          "owned_workspace",
+          "fixed_capacity_target"
+        ],
+        "coverage_reward": 1
+      },
+      {
+        "proposal": [
+          "guard",
+          "caller_owned_scale"
+        ],
+        "coverage_reward": 0
+      },
+      {
+        "proposal": [
+          "owned_workspace",
+          "reuse_flat_rows"
+        ],
+        "coverage_reward": 1
+      }
+    ],
+    "ranking": [
+      {
+        "mutation": [
+          "owned_workspace",
+          "fixed_capacity_target"
+        ],
+        "opportunity_score": 0.30982216320991957,
+        "state": "proposal_only"
+      },
+      {
+        "mutation": [
+          "owned_workspace",
+          "reuse_flat_rows"
+        ],
+        "opportunity_score": 0.30982216320991957,
+        "state": "proposal_only"
+      },
+      {
+        "mutation": [
+          "owned_workspace",
+          "witness_buffer"
+        ],
+        "opportunity_score": 0.30982216320991957,
+        "state": "proposal_only"
+      },
+      {
+        "mutation": [
+          "proof",
+          "shared_predictor_actual_affine_gain"
+        ],
+        "opportunity_score": 0.13775636025977883,
+        "state": "proposal_only"
+      },
+      {
+        "mutation": [
+          "guard",
+          "caller_owned_scale"
+        ],
+        "opportunity_score": 0.06464263393120179,
+        "state": "proposal_only"
+      },
+      {
+        "mutation": [
+          "fallback",
+          "native_workspace_boundary"
+        ],
+        "opportunity_score": 0.05,
+        "state": "proposal_only"
+      }
+    ],
+    "scope": "design-only coverage reward; not solver fitness or proof credit"
+  },
+  "decisions": {
+    "N02": "target/witness/context ownership first; also caller-owned guard scale. At most two strategies under exact current-target semantics.",
+    "N03": "predictor/actual enclosure cost requires algorithmic shared proof work or conservative screen; target allocation fix alone unlikely sufficient.",
+    "fallback": "native/fallback allocation dominates in separate fallback population; no assumption that native work has certified status."
+  }
+}

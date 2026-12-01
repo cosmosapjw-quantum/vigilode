@@ -1,0 +1,10 @@
+{
+ "claim":"Identify complete-attempt allocation and wall-time concentration; not a speedup comparison or proof of causation from timing.",
+ "base":"f16a45f740748ffd144b0cf9f09c59061ab94c86",
+ "population":"12 existing registered Pilot models, h=0.01/rtol=1e-4 and h=1/rtol=1e-8, Off/Certified forward/optional signed; t=0 initial state. Explicit retryable/fatal controls separately.",
+ "phases":["outer/preflight","target_witness_context","predictor_enclosure","budget_plan","numerical_kernel","actual_enclosure","budget_recheck","guard","receipt_cleanup","native_or_fallback"],
+ "replicates":{"warmups":3,"allocation":20,"timing":30,"disabled_control":30},
+ "method":"Temporary instrumentation of actual frg_inner_budget source with exclusive monotone phase transitions. Separate allocator and timing runs; thread-local phase, scalar fixed arrays, no logging in measured call. Same source with timing disabled control; compare serialized receipts, work and budget work exactly. Count return/error drop. Deallocation phase is execution location, not allocation ownership. Timing includes phase instrumentation, not uninstrumented benchmark; report overhead control and do not interpret tiny durations below noise.",
+ "limits":{"cells":72,"fault_cells":2,"build_jobs":4,"build_timeout_s":600,"test_timeout_s":180,"test_threads":1,"cpu_seconds":180,"memory_mib":1024,"max_repair_builds":1},
+ "nonclaims":"No production mutation, no algorithm promotion, no holdout use, no new global certificate, no G0 claim. Preserve input hashes and patch then restore original file."
+}
