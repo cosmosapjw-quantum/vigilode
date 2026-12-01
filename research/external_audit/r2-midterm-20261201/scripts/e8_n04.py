@@ -37,6 +37,37 @@ def count_roots(P, lo, hi): return int(P.count_roots(lo, hi))
 lo, hi = sp.Rational(1, 10 ** 6), sp.Rational(67, 200)
 out['L_U_roots_in_(1e-6,67/200]'] = [count_roots(Lp, lo, hi), count_roots(Up, lo, hi)]
 out['L_U_at_1_3'] = [str(Lp.eval(sp.Rational(1, 3))), str(Up.eval(sp.Rational(1, 3)))]
+# --- 2b. the rest of the proof: the low interval including its left end, and the high interval (added after the review noted they were not evaluated here)
+out['L_U_roots_in_[0,67/200]'] = [int(Lp.count_roots(0, sp.Rational(67, 200))), int(Up.count_roots(0, sp.Rational(67, 200)))]
+out['L_U_at_0'] = [str(Lp.eval(0)), str(Up.eval(0))]
+def Delta_poly(u):
+    """H_u(g) = g^10 * Delta_g(u/g), Delta_g(x) = (1 + g^2 x^2)^6 - P5(ix) P5(-ix), P5 = sum_{k<=5} p_k(g) z^k (exact-J main numerator with L condition)."""
+    X = sp.symbols('X'); pc = [p(k, g) for k in range(6)]
+    Re = pc[0] - pc[2] * X ** 2 + pc[4] * X ** 4; Im = X * (pc[1] - pc[3] * X ** 2 + pc[5] * X ** 4)
+    D = (1 + g ** 2 * X ** 2) ** 6 - Re ** 2 - Im ** 2
+    return sp.Poly(sp.expand(sp.cancel(g ** 10 * D.subs(X, u / g))), g)
+H12, H1 = Delta_poly(sp.Rational(1, 2)), Delta_poly(sp.Integer(1))
+out['high_interval'] = {'H_1/2 degree': H12.degree(), 'H_1/2 roots in [21/25,1]': int(H12.count_roots(sp.Rational(21, 25), 1)), 'H_1/2(1)': str(H12.eval(1)), 'H_1 degree': H1.degree(), 'H_1 roots in [1,9/2]': int(H1.count_roots(1, sp.Rational(9, 2))), 'H_1(1)': str(H1.eval(1)), 'H_1/2(21/25) sign': str(sp.sign(H12.eval(sp.Rational(21, 25)))), 'H_1(9/2) sign': str(sp.sign(H1.eval(sp.Rational(9, 2))))}
+# --- 2c. scalar imaginary-axis condition away from theta = 1 (g = 8/25): the window [43/50,2] concerns the stiff limit only
+def imag_axis_sup(gv, thv, n=40000):
+    """max over y of |R_theta(iy)| on a logarithmic grid (floating point, descriptive)"""
+    import numpy as np
+    a_ = float(thv * gv); beta = float(-p(6, gv) / m(5, gv)); pk = [float(p(k, thv * gv)) for k in range(6 + 1)]; m5 = float(m(5, thv * gv)); ys = np.logspace(-4, 4, n); z = 1j * ys
+    num = sum(pk[k] * z ** k for k in range(7)) + beta * m5 * z ** 6; return float(np.max(np.abs(num / (1 - a_ * z) ** 6)))
+out['imag_axis_max_abs_R_g_8/25'] = {str(t): imag_axis_sup(sp.Rational(8, 25), t) for t in (sp.Rational(1), sp.Rational(5, 4), sp.Rational(3, 2), sp.Rational(2), sp.Rational(3))}
+# --- 2d. the same condition in exact arithmetic: E_theta(Y) = (1 + a^2 Y)^6 - |N_theta(i sqrt Y)|^2, a = theta g; |R| <= 1 on the axis iff E >= 0 for all Y >= 0
+Yv = sp.symbols('Y'); g825 = sp.Rational(8, 25)
+def axis_E(tv):
+    a_ = tv * g825; c_ = [sp.expand(p(k, a_)) for k in range(7)]; c6 = c_[6] + (-p(6, g825) / m(5, g825)) * m(5, a_)
+    Re = c_[0] - c_[2] * Yv + c_[4] * Yv ** 2 - c6 * Yv ** 3; Im = c_[1] - c_[3] * Yv + c_[5] * Yv ** 2
+    return sp.Poly(sp.expand((1 + a_ ** 2 * Yv) ** 6 - Re ** 2 - Yv * Im ** 2), Yv)
+cf = axis_E(th).all_coeffs()[::-1]; y3 = sp.Poly(cf[3], th)
+def axis_check(tv):
+    pe = axis_E(tv); lo_ = pe.all_coeffs()[::-1]; k = next(i for i, v in enumerate(lo_) if v != 0)
+    q = sp.Poly(sum(lo_[i] * Yv ** (i - k) for i in range(k, len(lo_))), Yv)
+    return {"lowest power of Y": k, "sign of lowest coefficient": str(sp.sign(lo_[k])), "positive roots (Sturm)": int(q.count_roots(0, sp.oo)), "condition holds on the whole axis": bool(q.count_roots(0, sp.oo) == 0 and lo_[k] > 0 and q.LC() > 0)}
+out['imag_axis_exact_g_8/25'] = {"coefficients Y^0..Y^2 vanish for every theta": bool(all(sp.simplify(v) == 0 for v in cf[:3])), "isolating intervals of the theta roots of the Y^3 coefficient (width <= 1e-5)": [[str(iv[0][0]), str(iv[0][1])] for iv in y3.intervals(eps=sp.Rational(1, 10 ** 5))],
+  "theta_checks": {str(t): axis_check(t) for t in (sp.Rational(43, 50), sp.Integer(1), sp.Rational(5, 4), sp.Rational(7, 5), sp.Rational(147, 100), sp.Rational(148, 100), sp.Rational(3, 2), sp.Integer(2), sp.Integer(3))}}
 # p6 <= 0 set: intervals between consecutive roots
 out['p6_sign_samples'] = {str(v): str(sp.sign(P6.eval(v))) for v in (sp.Rational(1, 100), sp.Rational(1, 12), sp.Rational(1, 5), sp.Rational(33, 100), sp.Rational(5, 10), sp.Rational(84, 100), sp.Rational(1, 1))}
 # --- 3. stale-step interval decomposition over theta in [1/3, 3] for a few g values (exact): F(theta) = N(theta)^2 - D(theta)^2 <= 0

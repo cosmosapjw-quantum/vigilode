@@ -1,0 +1,65 @@
+{
+ "what": "source review of R2 sparse/spatial/facade code by independent reviewers (Wave A). Two of three finished; the test-quality reviewer was stopped by the user's stop order before returning a result.",
+ "reviewers": [
+  {
+   "label": "find:robustness",
+   "result": {
+    "findings": [
+     {
+      "severity": "minor",
+      "kind": "design",
+      "title": "Invalid colour plan in solve_sparse_coloured is reported as SolveError::Driver, not as a pre-run input refusal",
+      "location": "crates/vigilode/src/solve.rs:852-856",
+      "argument": "solve_sparse_coloured documents that the seed plan is checked against the pattern before any model callback. The check runs in SparseLuStageClient::with_colouring. Its errors (wrong length, a colour >= n, an invalid colouring, a noncompact plan, all CoreError::InvalidInput in sparse_lu.rs:114-132) go through `.map_err(|e| driver_error(e, &guard))`. That wraps them as SolveError::Driver. Elsewhere in the same function the pattern error uses SolveError::InvalidInput, and capability refusals use Unsupported. A caller who matches on the error class to separate 'nothing ran, fix your input' from 'a run started and the driver failed' will treat a bad colours slice as a driver failure. The message is also built from the guard's fatal-callback state, which is meaningless here. This is not a silent success and no wrong numbers are produced. The error class is only misleading. Separately, the client constructor does `*colour.iter().max().expect(\"nonempty pattern\")`. This is safe only if validate() rejects n == 0 earlier, and I did not confirm that. The new public entry point has no test that I looked at for an empty colours slice.",
+      "reproduction": "Call VigilODE::solve_sparse_coloured with a valid SparseJvp problem and colours = &[] or a vector containing a value >= n. The result is Err(SolveError::Driver(\"invalid compressed JVP colour plan...\")) and not InvalidInput. A test should assert the variant and that the callback counter is zero.",
+      "confidence": "medium"
+     }
+    ],
+    "areas_read": [
+     "crates/vigilode/src/unified/mod.rs (solve_matrix_free, solve_matrix_free_preconditioned, solve_stages, solve_sparse, solve_sparse_coloured, solve_banded, solve_separable, solve_method)",
+     "crates/vigilode/src/release_endpoint.rs (whole file)",
+     "crates/vigilode/src/solve.rs 535-1010 (solve_sparse_direct*, solve_with_clients_and_events, sparse and preconditioned arms, driver_error)",
+     "crates/vigilode/src/capabilities.rs sparse_direct_unsupported",
+     "crates/rodas5p-integrators/src/stage_clients/sparse_lu.rs with_colouring",
+     "crates/vigilode/src/selection/frontend.rs (rodas5p_stage_refusal, admit for ReleaseEndpoint and Switching, endpoint_route, execute)"
+    ]
+   }
+  },
+  {
+   "label": "find:numerics",
+   "result": {
+    "findings": [
+     {
+      "severity": "minor",
+      "kind": "defect",
+      "title": "Banded SparseJvp route assembles the Jacobian from compressed JVPs with no pattern-violation check",
+      "location": "crates/vigilode/src/solve.rs:1842-1883",
+      "argument": "When the declared pattern is_banded(), the facade builds a band Jacobian from one JVP per colour (recover_values) and writes only the declared entries. It never checks that rows not declared by a group's columns come back zero. SparseLuStageClient::linearize does this check and fails closed. An undeclared entry (a true dependence outside the pattern) is silently dropped in this route. The Jacobian is then wrong, and the run goes on with a wrong W. The same declaration gives an error on the sparse-direct route and a silent wrong result on the banded route. Nothing in the quoted code or in the sparse_jvp doc comment says that this route is unchecked.",
+      "reproduction": "Declare a tridiagonal pattern for an operator that has an extra coupling (i, i+3). Use Jacobian::sparse_jvp with a linear JVP. Solve with the default route and with solve_sparse. The sparse-direct route returns InvalidInput. The banded route returns without error and uses a Jacobian that lacks the coupling. Compare the step counts or the error against a reference.",
+      "confidence": "medium",
+      "quote": "recover_values(&pattern_arc, &colors_arc, compressed, values);"
+     },
+     {
+      "severity": "minor",
+      "kind": "design",
+      "title": "Pattern-violation detection in the sparse LU client misses undeclared entries in covered rows, and its covered[] scratch is not reset on the error path",
+      "location": "crates/rodas5p-integrators/src/stage_clients/sparse_lu.rs:262-275",
+      "argument": "The check `covered[i] != g && product[i] != 0.0` can only see a violation in a row that no declared column of the group covers. The module doc admits this. The check is cheap and complete for undeclared diagonals only when no other column of the group declares that row. The default greedy colouring puts many columns in each group, so most violations in grid operators fall in covered rows and pass. The result is a silently wrong Jacobian despite the documentation's 'fails closed where it can be seen' wording. Separately, `self.covered.fill(usize::MAX)` is reached only on success. After an early error return, stale group labels stay in covered[]. This is harmless today because the same pattern regenerates the same labels. It is fragile if the colour plan changes.",
+      "reproduction": "Use a 1-D pattern with the tridiagonal declaration and a JVP that also couples (i, i+3). The colours are j mod 3, so column i+3 shares a group with column i. The undeclared product lands in row i, which column i covers, so it is not detected. A test comparing the Jacobian against dense finite differences would show the missing entry.",
+      "confidence": "medium",
+      "quote": "if let Some(row) = (0..self.n).find(|&i| self.covered[i] != g && self.product[i] != 0.0)"
+     }
+    ],
+    "areas_read": [
+     "crates/rodas5p-core/src/sparse_direct.rs",
+     "crates/rodas5p-integrators/src/stage_clients/sparse_lu.rs",
+     "crates/rodas5p-integrators/src/stage_clients/assembly/pattern.rs (assembly/ is unchanged since RC2 per git diff; engine.rs only grepped)",
+     "crates/vigilode/src/coloring.rs",
+     "crates/vigilode/src/spatial.rs (row_columns, sparsity_pattern, sphere_sparse_coloring; coloring checked by script for even widths 4..58 and 1..8 rings, no conflicts found)",
+     "crates/vigilode/src/solve.rs (sparse-direct arm, SparseJvp lowering)",
+     "crates/rodas5p-integrators/src/rodas5p_fast.rs (factor, attempt, linearize ordering, failure handling of fresh_state)"
+    ]
+   }
+  }
+ ]
+}

@@ -1,7 +1,8 @@
 """E6: recompute N02/N03/N05 timing decisions from the raw stdout with an independent implementation (own parser, own bootstrap).
 Exploratory counterfactual: each node's frozen rule with ONLY the allocation clause removed."""
 import json, hashlib, sys, numpy as np
-R = "/home/cosmosapjw/worktrees/vigilode-r2-economy-20261201/research/vigilode_r2"
+import os as _os; AUDIT_ROOT = _os.environ.get("AUDIT_REPO_ROOT") or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../../.."))
+R = AUDIT_ROOT + "/research/vigilode_r2"
 SEED = 20261201; B = 10000
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 def rows(f, tag):

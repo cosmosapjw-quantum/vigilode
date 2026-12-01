@@ -1,0 +1,43 @@
+{
+ "total_library_lines": 218264,
+ "not_reached_lines": 97080,
+ "share_not_reached": 0.4448,
+ "split": {
+  "research features not compiled by default or by the probes (research-gates, audit2-*)": {
+   "lines": 21064,
+   "modules": 29,
+   "share_of_all_lines": 0.0965
+  },
+  "crate roots (lib.rs declarations)": {
+   "lines": 1628,
+   "modules": 5,
+   "share_of_all_lines": 0.0075
+  },
+  "public facade modules that are not solve entry points": {
+   "lines": 1903,
+   "modules": 5,
+   "share_of_all_lines": 0.0087
+  },
+  "modules exported only by the retro_research feature": {
+   "lines": 5811,
+   "modules": 9,
+   "share_of_all_lines": 0.0266
+  },
+  "test-only source file": {
+   "lines": 218,
+   "modules": 1,
+   "share_of_all_lines": 0.001
+  },
+  "compiled, no solve-type entry point links them": {
+   "lines": 66456,
+   "modules": 101,
+   "share_of_all_lines": 0.3045
+  }
+ },
+ "solve_type_entry_points_listed": {
+  "default": 3,
+  "with opt-in": 54,
+  "with cargo features": 75
+ },
+ "note": "the project put the research gate modules behind a feature in commit 67b71bd2 (2026-11-24); they are counted here as not compiled"
+}

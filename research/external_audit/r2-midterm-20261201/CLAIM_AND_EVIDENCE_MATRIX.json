@@ -1,5 +1,5 @@
 {
- "schema": "vigilode.external-audit.claim-matrix.v1",
+ "schema": "vigilode.external-audit.claim-matrix.v2",
  "base": "6dc321626720806ff659edc54bd583ee52dae460",
  "rc2": "efcad405a62f8cdd6b4ca8afb84e2f3ea296cf76",
  "generated_by": "scripts/build_matrix.py",
@@ -16,11 +16,11 @@
  "claims": [
   {
    "id": "C1",
-   "claim": "원조 G0(2026-08-11)의 단일 질문은 '같은 external global error 기준으로 protected matrix-free RODAS5P보다 더 빠른 범용 solver인가'이고, 조건 8개에 할당·공간 차수는 없다. 현재 이력의 조상 commit이 아니다.",
+   "claim": "원조 G0(2026-08-11)의 단일 질문은 RODAS5P의 step 경제성을 지키면서 8-stage 순차 경로를 batching으로 줄이고 explicit Jacobian과 빠른 경로의 Newton 없이 '같은 external global error 기준으로 protected matrix-free RODAS5P보다 더 빠른' 범용 solver인가이다. 조건 8개에 할당·공간 차수는 없다. 소유자 기록 OD-14(2026-11-11)는 explicit Jacobian 0·Newton 0을 빠른 경로의 우선 목표로 둔다.",
    "evidence_state": [
     "established"
    ],
-   "scope": "목적 문서 기준. 10-17 이후의 목적 치환은 별도 claim(C2)",
+   "scope": "목적 문서 기준. 목적의 중심을 '계산경제'로 요약하는 것은 감사의 해석이다. sparse direct는 Jacobian을 조립하므로 이 질문의 답이 아니다",
    "sources": [
     {
      "commit": "8985ad6299ef34ca155b693302e801f69112b8ec",
@@ -45,47 +45,101 @@
     },
     {
      "commit": "6dc321626720806ff659edc54bd583ee52dae460",
+     "path": "docs/agent/unified_local_agent_20261109/OWNER_DECISIONS_20261110.json",
+     "lines": "89-93",
+     "quote": "G0 targets (zero explicit J / Newton in fast lane) take priority",
+     "blob_sha256": "72d57541e7b5df12d1147bd6831b15b7c44a5c514ea8df17c9c9655a8e9b4129"
+    },
+    {
+     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
      "path": "docs/ssot/vigilode-r2-20261201/DAG.json",
      "lines": "307-317",
      "quote": "spatial_adjacent_order_min\": 1.9",
      "blob_sha256": "5ee93494ec96fe8d08367c3b525a613284f1471106367db048e2e556225a450e",
      "note": "나중에 추가된 조건"
+    },
+    {
+     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
+     "path": "docs/ssot/vigilode-r2-20261201/RESEARCH_PLAN_KO.md",
+     "lines": "5",
+     "quote": "paired speedup lower 95% bound >=1.15",
+     "blob_sha256": "4c766a9d523d23cb93143d503eca0348c118414b5e17623b2e9299a0ccd50b3b",
+     "note": "원조의 median에서 lower 95%로 강화"
     }
    ],
    "formulas": [
-    "candidate 후보 조건: median same-error wall speedup over protected JF RODAS5P >= 1.15, accepted steps <= 1.2x, observed global order >= 4.8, fallback <= 0.10, median depth <= 8"
+    "원조 조건: median same-error wall speedup over protected JF RODAS5P >= 1.15, accepted steps <= 1.2x, observed global order >= 4.8, fallback <= 0.10, median depth <= 8 (P95 target 6), explicit Jacobian 0, fast-path Newton 0"
    ],
    "tests": [],
    "runs": [
     {
      "file": "evidence/loc/LOC.json",
-     "sha256": "ec666ee564f4c5c54fb2d35ce5cb25a7efd4ec4924d056ee4e36a62c83f2c4da",
+     "sha256": "58a19bbfe040a82aa84626406d2601c88a7a2a2ae679fbb28ec7c20f6583b61c",
      "values": {
-      "snapshots/base_r2/rust_src": 271377
+      "snapshots||base_r2||rust_src": 271377
      },
-     "note": "이후 증가"
+     "note": "이후 코드 증가"
     }
    ],
    "limits": [
-    "이 commit은 pre-import 이력이며 archive 브랜치에서만 읽을 수 있다(현재 이력의 조상 아님)"
+    "8985ad62는 현재 이력의 조상이 아니다(archive 브랜치에서만 읽음)",
+    "scope lock은 한 연구 branch의 agent 작성 문서이고 OD-L1-4·OD-14가 뒤에 권위를 부여했다"
    ],
-   "independent_check": "git show 원문, git merge-base --is-ancestor로 조상 여부 확인"
+   "independent_check": "git show 원문, git merge-base --is-ancestor"
   },
   {
    "id": "C2",
-   "claim": "zero allocation은 10-17의 git 밖 로컬 AGENTS.md에서 승격 하드 게이트가 됐고, RC2 계약에는 없으며, R2-N02·N06에서 자격 조건과 탈락 사유로 쓰였다. 책임자가 요청했다는 추적 기록은 찾지 못했다.",
+   "claim": "zero allocation은 한 연산자의 PROMOTE(08-08)와 작은 문제의 실측 동기(10-02)에서 노드 조건(10-05 SPD02, V15)을 거쳐 10-17의 git 밖 로컬 AGENTS.md에서 전 노드 하드 게이트로 일반화됐고, RC2 계약에는 없으며, R2에서는 좁은 릴리스 요건과 N02 승격 조건, N06의 통과 조건('complete alloc zero')으로 쓰였다. 저장소가 추적하는 AGENTS.md(6e4d94d1)에는 할당 규칙이 없다. 10-17 파일이 R2 gate를 낳았다는 연결과 '누가 지시했는가'는 확인되지 않았다.",
    "evidence_state": [
     "established",
+    "conjectural",
     "unresolved"
    ],
-   "scope": "규칙의 출처 사슬은 established, '누가 지시했는가'는 unresolved",
+   "scope": "각 단계의 문서는 established, 10-17과 R2 사이의 인과는 conjectural, 지시 주체는 unresolved",
    "sources": [
     {
+     "commit": "83d4405b9e43a7c1f7499f50d0a858be20faa72a",
+     "path": "research/00_READ_FIRST_KO.md",
+     "lines": "8",
+     "quote": "allocation-free shifted operator와 reusable Krylov workspace: **PROMOTE**",
+     "blob_sha256": "550a17bfbc00c89e4317f9a028b24a877cafbc259b25b14a667cbefc1680a05a"
+    },
+    {
+     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
+     "path": "research/spd02_lu_column_extents_20261005/PREREGISTRATION.md",
+     "lines": "88",
+     "quote": "Zero allocations per step under the new policy",
+     "blob_sha256": "b0d62380c32b52489e2b6c077cf7eedc745b806479aeb6045e82e75da0fc948f"
+    },
+    {
+     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
+     "path": "research/stiff_rodas5p_profile_20261002/PREREGISTRATION.md",
+     "lines": "165",
+     "quote": "37% (HIRES) and 52% (van der Pol)",
+     "blob_sha256": "65e7e8ec39a37a4b3c703cd8b689e17560350d50eda7acd1008064f0f6e71944",
+     "note": "작은 문제의 실측 동기; n=400 Brusselator는 POSTHOC.json의 allocator inclusive 0.047"
+    },
+    {
+     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
+     "path": "docs/agent/production_solver_program_20261112/TASK_CONTRACTS.json",
+     "lines": "792-793",
+     "quote": "Zero allocations per step.",
+     "blob_sha256": "2aa19403e72cadbe410dd9fde98e962e97feb0e65fd1d8826ee62a86c90840c3"
+    },
+    {
      "local_untracked_file": "/home/cosmosapjw/vigilode/AGENTS.md",
-     "lines": "40-42",
+     "lines": "41",
      "quote": "승격 하드 게이트는 결정론적 `WorkCounters`와 `hot_loop_allocations == 0`을 기준으로 삼는다",
      "file_sha256": "de166fcc5af50745fdf44a4df9b163f3f6c91e33fd29602a44e064a1059b51be",
      "note": "git에 없는 로컬 파일; .git/info/exclude로 제외"
+    },
+    {
+     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
+     "path": "AGENTS.md",
+     "lines": "5",
+     "quote": "No automatic node additions, audit subgraphs, or new version cycles",
+     "blob_sha256": "089f9a0fb28425104c29a615044aa0eb040b9c83e9978b3af6d0015e5d641425",
+     "note": "추적되는 다른 AGENTS.md(6e4d94d1)에는 할당 문구가 없다"
     },
     {
      "commit": "6dc321626720806ff659edc54bd583ee52dae460",
@@ -128,6 +182,14 @@
      "lines": "5",
      "quote": "REJECT_RELEASE_MANDATORY_WARM_ALLOCATION",
      "blob_sha256": "5f8c3c0749f0fd2a9ffe1a19194d9e94a9b60aaf1bec1794b67ad29169b1b425"
+    },
+    {
+     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
+     "path": "docs/REAUDIT_R3_CLOSURE_20261001.md",
+     "lines": "59-64",
+     "quote": "every timing decision on this branch",
+     "blob_sha256": "bc69b6d175ff0bd16065d92bf3396def7fc9514cd99017e6eaaf2dbeeb63e250",
+     "note": "시간 통계 보류(09-30/10-01)가 10-17 규칙보다 앞선다"
     }
    ],
    "formulas": [],
@@ -137,32 +199,57 @@
      "file": "evidence/e5/E5L_lowload.json",
      "sha256": "a43019c4205ead72b2e428b5c5024904edec94939db7e60b9f8a2e77f5fdd4e6",
      "values": {
-      "rows/0/ratio_median": 1.054744645045134,
-      "rows/1/ratio_median": 1.015781282939218
+      "rows||0||ratio_median": 1.054744645045134,
+      "rows||1||ratio_median": 1.015781282939218
      },
      "note": "64x128, 96x192 전체 호출 CPU 비 system/arena"
     }
    ],
    "limits": [
-    "RC2 배포본의 USER_CONTRACT·RELEASE_REVIEW·RELEASE_NOTES·INSTALL에 alloc 문자열 0건(이 감사에서 다시 검색); REPORT_KO에 1건"
+    "RC2 배포본의 USER_CONTRACT·RELEASE_REVIEW·RELEASE_NOTES·INSTALL에 alloc 문자열 0건(이 감사에서 다시 검색); REPORT_KO에 과거 측정 1건",
+    "책임자의 요청 기록은 찾지 못했다"
    ],
    "independent_check": "AGENTS.md sha256은 SOURCE_IDENTITY.json의 값과 같다"
   },
   {
    "id": "C3",
-   "claim": "R2-N06의 '0/70 qualified'는 solver 성능 결과가 아니라 규칙의 구성 결과다: 66행은 후보 없음, 비교군 오차비는 잠금 전에 이미 알려져 [0.8,1.25]와 충돌, 120초 cap은 알려진 비용보다 짧음, reference 한계는 도달 불가, 종결 코드는 qualification=False 고정.",
+   "claim": "R2-N06의 '0/70 qualified'는 solver 성능 결과가 아니라 규칙의 구성 결과다: 66행은 후보가 정의되지 않았고, N06 PROTOCOL은 행당 nominal tolerance 하나로 고정했는데 비교군(JVP만 준 RC2·P1)이 훨씬 더 정확하다는 자료가 이미 있었으며, 120초 cap은 네 행 중 세 행에서 알려진 비용보다 짧고, 상수 방향 JVP의 reference 한계는 도달 불가이며, RC2의 지원 경로(선언 pattern)는 비교군에 없었다. 종결 스크립트는 측정 뒤에 쓰인 기록이고 사전등록된 것은 노드 계약의 'complete alloc zero'다. N06의 unmatched 분류는 유지된다.",
    "evidence_state": [
     "established",
     "numerically checked"
    ],
-   "scope": "N06의 unmatched 분류는 유지",
+   "scope": "N06의 match 0/4는 할당 조항을 빼도 그대로다. 비교군의 자원 검열과 reference 미확정을 성능 실패로 읽지 않는다",
    "sources": [
     {
      "commit": "6dc321626720806ff659edc54bd583ee52dae460",
+     "path": "research/vigilode_r2/R2-N06/PROTOCOL.json",
+     "lines": "9",
+     "quote": "One nominal rtol per locked sphere row (target)",
+     "blob_sha256": "f9e71a24e93d6a5d1d8c6e4e4e7887fa16ee36d554f4ed327e97f006a6d82e67",
+     "note": "46a1e69a 12-01 19:53; 잠금은 팔당 tolerance 7개를 허용"
+    },
+    {
+     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
      "path": "research/vigilode_r2/R2-N06/closeout.py",
-     "lines": "25-27",
-     "quote": "qualification=False",
+     "lines": "1",
+     "quote": "Terminal disposition only after actual campaign and independent audit finish",
+     "blob_sha256": "8a29ae940c18ba1ec7bf2b154b35128021515174afb9257c07aaf983bbbcc692",
+     "note": "첫 commit ee28c074 20:13:18, 측정 뒤 작성"
+    },
+    {
+     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
+     "path": "research/vigilode_r2/R2-N06/closeout.py",
+     "lines": "14-17",
+     "quote": "assert not e['reference_summary']",
      "blob_sha256": "8a29ae940c18ba1ec7bf2b154b35128021515174afb9257c07aaf983bbbcc692"
+    },
+    {
+     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
+     "path": "docs/ssot/vigilode-r2-20261201/nodes/R2-N06.md",
+     "lines": "9",
+     "quote": "complete alloc zero",
+     "blob_sha256": "bab6f243a9bf4d2c3c6b2d0af2981d4104dbc3adf2d2e220bebbcca873d0d909",
+     "note": "사전등록된 통과 조건"
     },
     {
      "commit": "6dc321626720806ff659edc54bd583ee52dae460",
@@ -175,8 +262,9 @@
      "commit": "6dc321626720806ff659edc54bd583ee52dae460",
      "path": "docs/ssot/vigilode-r2-20261201/VALIDATION_LOCK.json",
      "lines": "753-765",
-     "quote": "capability parity only and no speedup claim for that row",
-     "blob_sha256": "619aeaba896b50b452fe4305b0aad849fc6fafb2ca33ff2cfb10daf1fd3a4ee9"
+     "quote": "Existing RC2 support may not regress",
+     "blob_sha256": "619aeaba896b50b452fe4305b0aad849fc6fafb2ca33ff2cfb10daf1fd3a4ee9",
+     "note": "release_scope_rule: 지원 회귀 금지, capability 절은 동등 baseline이 없을 때만"
     },
     {
      "commit": "6dc321626720806ff659edc54bd583ee52dae460",
@@ -184,11 +272,18 @@
      "lines": "1-8",
      "quote": "168420.82532099998",
      "blob_sha256": "200790d7783d407b53ef8bba946881e109df6b4c43f2cfb1eeda366a1cf84f36",
-     "note": "matrix-free 64x128@1e-4의 wall_ms 168,420; 같은 파일의 error_tol_units에서 sparse/matrix-free 오차비 20,219(1e-4)·1,390(1e-6)"
+     "note": "matrix-free 64x128@1e-4 wall_ms 168,420; error_tol_units 비 20,219(1e-4)·1,390(1e-6) — 기준해가 rtol 1e-10 자기참조라 크기 규모만 사용"
+    },
+    {
+     "local_untracked_file": "/home/cosmosapjw/vigilode-preserved/20261129-vr6c-prerelease-publication/RELEASE_NOTES.md",
+     "lines": "18-20",
+     "quote": "opaque JVP/FD",
+     "file_sha256": "358607b8f5e1523ba8c45396da87d669291c8099927848da0edfaa3bc5c429b0",
+     "note": "RC2 게시본 노트: 선언 sparse-JVP 색칠은 지원, opaque JVP는 범위 밖"
     }
    ],
    "formulas": [
-    "오차비 = E_sparse / E_matrix-free (tolerance 단위): 0.00795/3.93e-7 = 20,219 (1e-4), 0.03207/2.308e-5 = 1,390 (1e-6)"
+    "reference 검사: 성분별 backward error |A||v| eps 대비 0.6~1.3 eps, 상수 방향 JVP의 상대 바닥 2.3e-10(64x128), 1.16e-9(96x192)"
    ],
    "tests": [],
    "runs": [
@@ -196,9 +291,9 @@
      "file": "evidence/e1/E1.json",
      "sha256": "f75b93a81f2a876c89b178f3588558b7def91e7462fd57c08d768e9e14e43d66",
      "values": {
-      "64x128/jvp_checks/0/native_vs_matrix_rel": 7.512183511608988e-11,
-      "96x192/rhs_check/native_vs_matrix_rel": 8.791265970152015e-10,
-      "96x192/jvp_checks/0/attainable_floor_eps_absAabsv_over_den": 1.1627758786460022e-09
+      "64x128||jvp_checks||0||native_vs_matrix_rel": 7.512183511608988e-11,
+      "96x192||rhs_check||native_vs_matrix_rel": 8.791265970152015e-10,
+      "96x192||jvp_checks||0||attainable_floor_eps_absAabsv_over_den": 1.1627758786460022e-09
      }
     },
     {
@@ -207,24 +302,33 @@
      "note": "세 규칙 A/B/C와 달성 오차"
     },
     {
+     "file": "evidence/e0/E0.json",
+     "sha256": "5511fa7f1466facf556142b4a920d243fb7f790ec6a61390bc92173876bf4562",
+     "values": {
+      "soft_equals_hard||returncode": -9,
+      "soft_below_hard||returncode": -24
+     }
+    },
+    {
      "file": "evidence/e0b/SUMMARY.json",
      "sha256": "7c86f80db85015f6b629395829fd026900fac34039df76b37a77f8bac0e98a1d",
-     "note": "RLIMIT_CPU 재현은 PREREGISTRATION E0"
+     "note": "저장 endpoint·counter와 bitwise 재실행"
     }
    ],
    "limits": [
-    "'만족 불가능'은 두 알려진 값에서의 계산이며 다른 격자에서는 별도로 봐야 한다"
+    "N06은 스스로 0/70을 성능 결과라고 주장하지 않았다",
+    "cap이 알려진 비용보다 짧은 것은 네 행 중 세 행(64x128@1e-6은 85초로 알려져 완료)"
    ],
-   "independent_check": "E1은 mpmath 50자리 정확값 대조, E2/E3는 두 독립 적분"
+   "independent_check": "E1은 mpmath 50자리 정확값 대조, E2/E3은 두 독립 적분"
   },
   {
    "id": "C4",
-   "claim": "opt-in sparse direct 경로는 독립 reference 기준 네 행 모두 목표 오차를 만족하고, 같은 달성 오차에서 기본 banded 경로보다 CPU 7.1~8.3배(64x128), 12.9~14.1배(96x192), RC2식 matrix-free 팔보다 140배 싸다. 부하 2.8~6.9에서 측정했고 종점이 bit까지 재현된다.",
+   "claim": "opt-in sparse direct 경로는 독립 reference 기준 네 행 모두 목표 오차를 만족하고, 같은 달성 오차(비 1.000000)에서 RC2 지원 경로(선언 pattern → banded LU, RC2 배포 소스 빌드)의 CPU 1/6.9~1/13.2(부하 6.1~7.8, 네 행), 명령 수 1/7.7~1/14.0이다. HEAD banded 기본은 sparse의 CPU 7.1~8.3배(64x128), 12.9~14.1배(96x192)이고 종점은 같은 binary에서 bit까지 재현된다. RC2 비교는 감사 실험이며 N06의 matched 재분류가 아니다.",
    "evidence_state": [
     "numerically checked",
     "implementation-verified"
    ],
-   "scope": "2D 구면, 문제 하나(확산+로지스틱), 격자 둘, 한 호스트. 3D에서는 프로젝트 기록상 P2가 더 빠르다. matrix-free 140배는 단일 실행",
+   "scope": "2D 구면, 문제 하나(확산+로지스틱), 격자 둘, 한 호스트, measurement profile(LTO 없음). 3D에서는 프로젝트 기록상 matrix-free P2가 더 빠르다. matrix-free 140배(ColumnTested)는 단일 실행이다. sparse direct는 원조 JF 레인 밖이다",
    "sources": [
     {
      "commit": "6dc321626720806ff659edc54bd583ee52dae460",
@@ -238,7 +342,8 @@
      "path": "crates/vigilode/src/coloring.rs",
      "lines": "66-73",
      "quote": "lower.saturating_add(upper) < self.n - 1",
-     "blob_sha256": "8452aeb953a2debcdcdbfe085d6dc2f809d833657086a304eede6b0cbd58b89b"
+     "blob_sha256": "8452aeb953a2debcdcdbfe085d6dc2f809d833657086a304eede6b0cbd58b89b",
+     "note": "RC2와 HEAD에서 같은 파일"
     },
     {
      "commit": "6dc321626720806ff659edc54bd583ee52dae460",
@@ -251,13 +356,21 @@
      "commit": "6dc321626720806ff659edc54bd583ee52dae460",
      "path": "research/unified_combination_referee_20261201/REPORT_KO.md",
      "lines": "24-29",
-     "quote": "3D에서는 banded보다 13–33배 빠르지만",
+     "quote": "matrix-free P2 정책이 희소 직접 경로보다 1.5–5.5배",
      "blob_sha256": "4df866c543bd24dd77443e317362f573d55ac8c5db869c54b5fd678f736f67ed"
+    },
+    {
+     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
+     "path": "docs/ssot/vigilode-r2-20261201/nodes/R2-N06.md",
+     "lines": "9",
+     "quote": "ratio [.8,1.25]",
+     "blob_sha256": "bab6f243a9bf4d2c3c6b2d0af2981d4104dbc3adf2d2e220bebbcca873d0d909",
+     "note": "N06의 공식 match 조건(이 실험은 그 절차를 따르지 않음)"
     }
    ],
    "formulas": [
     "E = max_i |y_i - yref_i| / (0.001 + |yref_i|)",
-    "같은 달성 오차의 비용 = log-log 보간 (겹치는 오차 구간만), 라운드별 비의 중앙값"
+    "같은 달성 오차의 비용 = log-log 보간(겹치는 오차 구간만), 라운드별 비의 중앙값"
    ],
    "tests": [
     "uc_sphere_sparse_contracts 4, uc_sparse_route_contracts 7, default_path_golden 11 (evidence/e9/tests_vigilode.txt)"
@@ -267,14 +380,43 @@
      "file": "evidence/e4/E4L_analysis.json",
      "sha256": "2ba4f32ebee1fa56fb57ae1bbeca2f8d90d9f71924717bd81aeccd22b14b73eb",
      "values": {
-      "matched_error/64x128/E=1e-07/banded_over_sparse_cpu/median": 8.266234842261982,
-      "matched_error/96x192/E=3e-08/banded_over_sparse_cpu/median": 14.123990043594851,
-      "matched_error/96x192/E=1e-06/banded_over_sparse_cpu/median": 12.893067078923995,
-      "matched_error/64x128/E=1e-09/banded_over_sparse_cpu/median": 7.129247439208207,
-      "matrix_free_64x128/equal_achieved_error/mf_over_sparse_cpu": 139.88239977926554,
-      "bitwise/identical_to_first_campaign": 43,
+      "matched_error||64x128||E=1e-07||banded_over_sparse_cpu||median": 8.266234842261982,
+      "matched_error||96x192||E=3e-08||banded_over_sparse_cpu||median": 14.123990043594851,
+      "matched_error||96x192||E=1e-06||banded_over_sparse_cpu||median": 12.893067078923995,
+      "matched_error||64x128||E=1e-09||banded_over_sparse_cpu||median": 7.129247439208207,
+      "matrix_free_64x128||equal_achieved_error||mf_over_sparse_cpu": 139.88239977926554,
+      "bitwise||identical_to_first_campaign": 43,
       "rows_eligible": 223
      }
+    },
+    {
+     "file": "evidence/k1_rc2/RC2_DECLARED_PATTERN.json",
+     "sha256": "6f9627796d349f4e776b0c2260933c3f3414970d10df9d283c047fc2dd20b309",
+     "values": {
+      "rows||0||achieved_error_ratio_rc2_over_sparse": 1.0000000007191234,
+      "rows||0||instructions_ratio_rc2_over_sparse": 7.737677322492941,
+      "rows||3||instructions_ratio_rc2_over_sparse": 13.981360377198229
+     },
+     "note": "RC2 소스 빌드, 오차와 명령 수"
+    },
+    {
+     "file": "evidence/k1_rc2/RC2_DECLARED_PATTERN_lowload.json",
+     "sha256": "38563f80581a7711003b45e6c0434ab1bc7ee51fbc508f9aed5d77850993d896",
+     "values": {
+      "summary||0||rc2_over_head_sparse_cpu||median": 6.852840625206454,
+      "summary||1||rc2_over_head_sparse_cpu||median": 7.216314627262948,
+      "summary||2||rc2_over_head_sparse_cpu||median": 13.16401892563506,
+      "summary||3||rc2_over_head_sparse_cpu||median": 13.108907617740968
+     },
+     "note": "부하 8 이하 36/36행"
+    },
+    {
+     "file": "evidence/e4/E4_analysis.json",
+     "sha256": "b6d75367197e51c8b8211ca85f310c40904146b9f04a757050e1a35728e72640",
+     "values": {
+      "matched_error||64x128||E=1e-06||banded_over_sparse_cpu_s": 6.926826930872469
+     },
+     "note": "1차 측정(부하 36~57, 시간 결론 없음)"
     },
     {
      "file": "evidence/e3/E3.json",
@@ -288,18 +430,20 @@
     }
    ],
    "limits": [
-    "배수는 비교군을 무엇으로 하느냐에 달렸다: 같은 문제의 다른 호스트(클라우드)에서는 p2-separable이 sparse보다 8~18% 빨랐다(단일 실행)"
+    "배수는 비교군에 달렸다: 클라우드 호스트의 UC-S1에서는 64x128에서 sparse가 1.10~1.36배, 96x192에서 p2-separable 시간이 7.5~17.7% 짧았다(단일 실행)",
+    "RC2 banded는 HEAD banded보다 명령 수가 4.7~6.4% 적다(원인 미확정)",
+    "같은 binary의 bitwise 일치는 결정성의 확인이지 독립 재현이 아니다"
    ],
-   "independent_check": "harness/src/bin/sphere_wp.rs, scripts/e4l_lowload.py, scripts/e4l_analysis.py"
+   "independent_check": "harness/src/bin/sphere_wp.rs, scripts/e4l_lowload.py, scripts/e4l_analysis.py, scripts/rc2_declared_pattern/"
   },
   {
    "id": "C5",
-   "claim": "sparse direct의 할당 비용은 전체 호출 CPU의 1.6%(96x192)~5.5%(64x128), 명령 수 약 1%로 사전등록 기준(10%) 미만이다. 'sparse_lu.rs:38 모든 할당은 new에서' 문장은 사실이 아니다.",
+   "claim": "sparse direct의 할당 비용은 낮은 부하에서 전체 호출 CPU의 5.5% [3.0, 9.4](64x128), 1.6% [-1.3, 9.2](96x192), 명령 수 약 1%로 사전등록 기준(10%) 미만이다(비물질적). 첫 측정(부하 62~108)의 15.5%/7.1%, 26.6%/15.9%는 부하 규칙으로 제외했다. 'sparse_lu.rs:38 모든 할당은 new에서' 문장은 사실이 아니다.",
    "evidence_state": [
     "numerically checked",
     "established"
    ],
-   "scope": "numeric refactorize와 전체 solve_sparse 호출. faer 0.24.4",
+   "scope": "numeric refactorize와 전체 solve_sparse 호출. faer 0.24.4. arena 대조군은 해제하지 않아 실제 재사용 이득을 과소평가한다",
    "sources": [
     {
      "commit": "6dc321626720806ff659edc54bd583ee52dae460",
@@ -318,13 +462,13 @@
      "file": "evidence/e5/E5L_lowload.json",
      "sha256": "a43019c4205ead72b2e428b5c5024904edec94939db7e60b9f8a2e77f5fdd4e6",
      "values": {
-      "rows/0/ratio_median": 1.054744645045134,
-      "rows/0/ratio_iqr": [
+      "rows||0||ratio_median": 1.054744645045134,
+      "rows||0||ratio_iqr": [
        1.0403931450946466,
        1.094256077444983
       ],
-      "rows/1/ratio_median": 1.015781282939218,
-      "rows/1/ratio_iqr": [
+      "rows||1||ratio_median": 1.015781282939218,
+      "rows||1||ratio_iqr": [
        0.9922029115889552,
        1.092212801385615
       ]
@@ -336,23 +480,29 @@
      "note": "factor당 할당 2,866/6,475회, 전체 호출 64,948/146,412회, peak 17.9/50.2 MB"
     },
     {
+     "file": "evidence/e5/E5b_interleaved.json",
+     "sha256": "95faf3fe051dffd211f9ac1b3c8d427d47f4c265040cff3639b0560ec90574cc",
+     "note": "1차(부하 62~108)의 교대 실행"
+    },
+    {
      "file": "evidence/e5/E5c_setup_hot.jsonl",
      "sha256": "5db353a1782763ae3ee763bdf5d95f04d7ad17bf2edd35001275ef0aacabe1f0",
      "note": "setup/hot 분리"
     }
    ],
    "limits": [
-    "두 알고리즘(system/arena)의 차이는 할당기 구현 차이를 포함한다"
+    "명령 수에는 kernel page-fault 비용이 빠진다",
+    "라운드 하나에서는 10~13%(전체 호출)까지, factor만 1.35배까지 올랐다"
    ],
    "independent_check": "harness/src/bin/alloc_cost.rs, scripts/e5l_lowload.py"
   },
   {
    "id": "C6",
-   "claim": "N02는 UPHELD(시간 이득 없음, 이상 상한 1.0656<1.15), N03은 UPHELD(전체 native 우위 근거 없음; affine 문제 4개에서는 이전 인증 경로 대비 4.17배). 문제 단위로 묶으면 N03 native/B는 [0.72,1.65].",
+   "claim": "N02는 UPHELD(시간 이득 없음; N01 이상 상한 1.0656은 이전 인증 경로 대비이고 native 대비는 약 0.40이라 1.15는 닿지 않는다; 할당 9,320→0은 시간으로 이어지지 않음). N03은 전체 native 비교에서 UPHELD(문제 단위 [0.72,1.65])이고, 등록된 affine 범위 P1..P8에서는 이전 인증 경로 대비 4.17 [3.38, 9.69] 빠르지만 비affine에서는 효과 없다(1.006 [0.988, 1.025]).",
    "evidence_state": [
     "numerically checked"
    ],
-   "scope": "n<=8 인공 문제, 측정 문제 6개(affine 4개)",
+   "scope": "n<=8 인공 문제, 측정 문제 6개(affine 4개). native 대비 비교는 이 범위에서만",
    "sources": [
     {
      "commit": "6dc321626720806ff659edc54bd583ee52dae460",
@@ -367,10 +517,18 @@
      "lines": "1-40",
      "quote": "candidate_admission",
      "blob_sha256": "5f050aebfa0af32119b32f848ba7c5b155a1f99cf3de58b6395a5cd18f300dbe"
+    },
+    {
+     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
+     "path": "docs/ssot/vigilode-r2-20261201/nodes/R2-N02.md",
+     "lines": "5-11",
+     "quote": "Fixed capacity n<=8",
+     "blob_sha256": "49af7a7722eaa26c04da5c9683e99c9146f8ea6f611a0191f5eb83aa81631e38"
     }
    ],
    "formulas": [
-    "speedup = native time / candidate time; 중앙값과 95% 구간(행 단위·문제 단위 bootstrap)"
+    "speedup = native time / candidate time; 중앙값과 95% 구간(행 단위·문제 단위 bootstrap)",
+    "단계 제거 이상 상한 = 1/(1-시간 비중)"
    ],
    "tests": [],
    "runs": [
@@ -407,6 +565,10 @@
       "N02 native/reuse||cluster_bootstrap_95": [
        0.20335649229167135,
        0.7562806459635064
+      ],
+      "N03 N02-route/B affine rows||cluster_bootstrap_95": [
+       3.379914240645455,
+       9.687516397028848
       ]
      },
      "note": "문제 단위 구간과 leave-one-out"
@@ -418,18 +580,19 @@
     }
    ],
    "limits": [
-    "문제 수가 적어 사후는 넓다"
+    "문제 수가 적어 사후는 넓다",
+    "fallback 0.39(전체), 0.176(affine 29/165)"
    ],
    "independent_check": "scripts/e6_recompute.py, scripts/e6b_cluster.py (원자료 sha256은 E6.json inputs)"
   },
   {
    "id": "C7",
-   "claim": "N04 정리는 정확하고 범위가 한정된다. 공통 shift·6-sweep·마지막 두 sweep 혼합·theta=4/5에 대한 것이며, g=8/25에서는 theta=4/5에서 |R|>1이고 theta in [43/50,2]에서 |R|<=1임을 정확 증명했다. 일반 저깊이 불가능이 아니다.",
+   "claim": "N04 정리는 정확하고 범위가 한정된다. 공통 shift·6-sweep·마지막 두 sweep 혼합·theta=4/5에 대한 것이고, N04의 8개 표 중 3개와 추가한 g=8/25에서 theta=4/5의 |R(-inf)|>1이다. g=8/25에서 theta in [43/50,2]이면 |R(-inf)|<=1임을 정확 증명했지만 이것은 z→-inf의 필요조건뿐이다. 허수축에서는 theta=1.47까지 성립하고 1.48부터 깨진다(정확 계산, Y^3 계수의 근 1.47896). 일반 저깊이 불가능이 아니다.",
    "evidence_state": [
     "derived",
     "numerically checked"
    ],
-   "scope": "scalar stiff 한계의 필요조건뿐; 차수·nonnormal·비선형·비용 주장 없음",
+   "scope": "scalar 필요조건뿐; 차수·nonnormal·비선형·비용 주장 없음",
    "sources": [
     {
      "commit": "6dc321626720806ff659edc54bd583ee52dae460",
@@ -440,14 +603,43 @@
     }
    ],
    "formulas": [
-    "R_theta(-inf) = [p6(theta g) + beta m5(theta g)]/(theta g)^6, beta = -p6(g)/m5(g); p6, m5는 THEORY.md 정의"
+    "R_theta(-inf) = [p6(theta g) + beta m5(theta g)]/(theta g)^6, beta = -p6(g)/m5(g); p6, m5는 THEORY.md 정의",
+    "E_theta(Y) = (1+theta^2 g^2 Y)^6 - |N_theta(i sqrt Y)|^2 >= 0 (허수축 조건)"
    ],
    "tests": [],
    "runs": [
     {
      "file": "evidence/e8/E8_N04.json",
-     "sha256": "d248444434e449fdf6d218536e8334fb3c449118166e2e7ae8b805e849287969",
-     "note": "p6·m5 gcd 1, Sturm, theta 구간"
+     "sha256": "0d624353eb6d1bfda9894b3cf991565589b964c7de202f19b7efb33a03d2483e",
+     "values": {
+      "L_U_roots_in_[0,67/200]": [
+       0,
+       0
+      ],
+      "high_interval": {
+       "H_1/2 degree": 10,
+       "H_1/2 roots in [21/25,1]": 0,
+       "H_1/2(1)": "-222821/14745600",
+       "H_1 degree": 10,
+       "H_1 roots in [1,9/2]": 0,
+       "H_1(1)": "-8353/7200",
+       "H_1/2(21/25) sign": "-1",
+       "H_1(9/2) sign": "-1"
+      },
+      "imag_axis_exact_g_8/25||theta_checks||147/100": {
+       "lowest power of Y": 3,
+       "sign of lowest coefficient": "1",
+       "positive roots (Sturm)": 0,
+       "condition holds on the whole axis": true
+      },
+      "imag_axis_exact_g_8/25||theta_checks||37/25": {
+       "lowest power of Y": 3,
+       "sign of lowest coefficient": "-1",
+       "positive roots (Sturm)": 1,
+       "condition holds on the whole axis": false
+      }
+     },
+     "note": "p6·m5 gcd 1, Sturm 저·고 구간, theta 구간, 허수축 정확 계산"
     },
     {
      "file": "evidence/e8/E8E_mathharness.json",
@@ -461,18 +653,19 @@
     }
    ],
    "limits": [
-    "원장 strict 검증 ok, claim 10개"
+    "원장 strict 검증 ok, claim 10개(이 감사 8개)",
+    "stage 비용만의 이상 속도비는 8/(6r)이고 1.15를 넘으려면 r<=1.159인데 UC-W1 실측은 1.45~1.97"
    ],
-   "independent_check": "scripts/e8_n04.py, scripts/e8d_majorant.py, MathHarness MCP prove(C09996136ab, C9c6fd1ff9f, Cddad7c35d6-215a0e, C6c413f0237)"
+   "independent_check": "scripts/e8_n04.py, scripts/e8d_majorant.py, MathHarness MCP prove(C09996136ab, C9c6fd1ff9f, Cddad7c35d6-215a0e, C6c413f0237): 정확 증명 4건(N04 3, Cayley 1)"
   },
   {
    "id": "C8",
-   "claim": "N05의 six-color 탈락은 선택 코드가 'setup 제외' 문구를 구현하지 않은 절차 오류다. hot 할당은 두 팔이 같고 속도 효과는 없다(문제 단위 [0.995,1.051]).",
+   "claim": "N05의 six-color 탈락은 peak 조항 하나 때문이며, 선택 코드가 사전등록 문구 'except setup explicitly accounted'를 구현하지 않은 절차 오류(six 대 old 결정에 한정)다. 속도 효과는 확인되지 않았다(저장 [0.860,1.077], 감사 재계산 중앙값 1.023, 문제 단위 [0.995,1.051], 격자 2개). 별도로 sparse-old 대 P2-separable 1.848 [1.793,1.946]은 R2에서 유일하게 match된 속도 결과다.",
    "evidence_state": [
     "established",
     "numerically checked"
    ],
-   "scope": "격자 2개, 5회 반복",
+   "scope": "격자 2개(16x32, 32x64), 5회 반복. hot 할당은 이 격자에서 148/691회로 두 팔이 같다",
    "sources": [
     {
      "commit": "6dc321626720806ff659edc54bd583ee52dae460",
@@ -484,8 +677,8 @@
     {
      "commit": "6dc321626720806ff659edc54bd583ee52dae460",
      "path": "research/vigilode_r2/R2-N05/PROTOCOL.json",
-     "lines": "1-60",
-     "quote": "no work/alloc regression except setup explicitly accounted",
+     "lines": "10",
+     "quote": "except setup explicitly accounted",
      "blob_sha256": "fd53307042047e0d6edd646cfb656a0eaa71ae4ca8d24bf303a17ff0563d90b3"
     }
    ],
@@ -497,12 +690,21 @@
     {
      "file": "evidence/e5/E5c_setup_hot.jsonl",
      "sha256": "5db353a1782763ae3ee763bdf5d95f04d7ad17bf2edd35001275ef0aacabe1f0",
-     "note": "factor당 hot 할당 2866/6475로 두 팔 동일"
+     "note": "64x128·96x192의 hot 할당 2866/6475(두 팔 동일), setup 분리"
+    },
+    {
+     "file": "evidence/e6/E6.json",
+     "sha256": "91dc5db102ddab8a3a2b945a579b4f504664484b8a1b7c9d1c14fe7f65f33a26",
+     "values": {
+      "N05||results||old/six||lo95": 0.8694297337299894,
+      "N05||results||p2/old||median": 1.847578172151381
+     },
+     "note": "행 단위"
     },
     {
      "file": "evidence/e6/E6B_cluster.json",
      "sha256": "7661eb2ac2cf2979523e9bcc79818346a45caaa3f70b6d9cac82316cdb6df74a",
-     "note": "N05 old/six"
+     "note": "N05 old/six 문제 단위"
     },
     {
      "file": "evidence/e9/pattern_check.jsonl",
@@ -511,18 +713,19 @@
     }
    ],
    "limits": [
-    "old/six 문제 단위 구간은 격자 2개에서 계산돼 신뢰할 수 없다"
+    "old/six 문제 단위 구간은 격자 2개에서 계산돼 신뢰할 수 없다",
+    "peak 증가가 색 벡터라는 설명은 감사의 추론이다(4,016·15,792 byte 일치)"
    ],
    "independent_check": "scripts/e6_recompute.py"
   },
   {
    "id": "C9",
-   "claim": "MathHarness UCT 32회 중 실행 후보를 바꾼 호출은 0회, Beta 시행 4건은 모두 실패, 할당 조항이 결정한 실패는 0건이다. 왜곡은 시간과 할당 byte를 절반 섞는 q에서 일어났다(1위 단계의 이상 상한 1.0246, N01 기록 상한 1.0656).",
+   "claim": "R2의 MathHarness 기록에서 UCT 32회 중 실행 후보를 바꾼 호출은 0회이고 Beta 시행 4건은 모두 실패했으며, 할당 조항이 결정한 실패는 0건이다. q는 시간과 할당 byte를 절반 섞어 target_witness_context를 관측 벡터 1위(0.520; 시간 순위 5위, 이상 상한 1.0246)로 올렸지만 q가 노드를 골랐다는 근거는 없다(DAG 순서 고정; N03 뒤 q는 actual 0.369로 이동). R2 밖의 VR3-E는 같은 도구로 서로 다른 계수 조합 256개를 평가했다.",
    "evidence_state": [
     "established",
     "derived"
    ],
-   "scope": "R2-N01~N06의 이벤트와 정책 문서",
+   "scope": "R2-N01~N06의 이벤트와 정책 문서. 다른 시기는 인용 한 건만",
    "sources": [
     {
      "commit": "6dc321626720806ff659edc54bd583ee52dae460",
@@ -530,6 +733,14 @@
      "lines": "4-9",
      "quote": "equal-weight mean of time and byte shares",
      "blob_sha256": "c8cd95f280492d31b460d10b767c7b977a266336b40a6b079c1b43a3e180b240"
+    },
+    {
+     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
+     "path": "docs/vigilode_vr3e_peer_modal_mutations_20261129/SEARCH.json",
+     "lines": "4",
+     "quote": "\"unique\": 256",
+     "blob_sha256": "09dcddd6509523e90d213be96a362ff1f64a1742e76b5c26246f82871226644a",
+     "note": "R2 밖의 대조 사례"
     }
    ],
    "formulas": [
@@ -539,7 +750,7 @@
    "runs": [
     {
      "file": "evidence/e7/E7.json",
-     "sha256": "7bcfabfde962b4b35bbc6c406e0f7709d0b6afcfc727d6bd1202ead809c9395c",
+     "sha256": "0616d193d1bffee6b08c9fceef1fbe8cb73ea3f4a4d1af2b64626609a629edf2",
      "values": {
       "event_count": 120,
       "beta_failure_total": 4.0,
@@ -552,21 +763,31 @@
      "values": {
       "opportunity_rank_of_top_recorded_q_by_time": 5
      }
+    },
+    {
+     "file": "evidence/e7/E7C_proposed_weights.json",
+     "sha256": "d4d7ed3a29048bfc71488debc36547d95c0c876c007e78b927748d28cc7a6bc8",
+     "values": {
+      "opportunity_certified||0||proposed_q_time_only": 0.3804,
+      "opportunity_certified||4||recorded_observed_vector_N01": 0.5196
+     },
+     "note": "시간만의 제안 q와 기록값"
     }
    ],
    "limits": [
-    "pick 호출 부재는 저장된 스크립트 검색 결과"
+    "pick 호출 부재는 R2 폴더와 R2 SSOT 검색 결과이며, 예전 M2 스크립트 58개는 .pick(rng를 호출한다",
+    "사전은 사후 계산 전에 정했으나 입력 중앙값을 본 뒤다"
    ],
-   "independent_check": "scripts/e7_mathharness.py, scripts/e7b_alternative.py"
+   "independent_check": "scripts/e7_mathharness.py, scripts/e7b_alternative.py, scripts/e7c_proposed_weights.py"
   },
   {
    "id": "C10",
-   "claim": "R2 HEAD에서 vigilode 전체 test는 717 통과·0 실패·7 ignored(고정 toolchain)이고, 라이브러리 src 218,264줄 중 45%는 어느 facade 진입점에서도 도달하지 않는다. R2-N02·N03 코드의 소비자는 test뿐이다.",
+   "claim": "R2 HEAD에서 vigilode 전체 test는 717 통과·0 실패·7 ignored(고정 toolchain, measurement profile)이고, 라이브러리 src 218,264줄 중 열거한 solve 계열 진입점에서 링크되지 않는 줄은 44.5%다. 그중 9.7%p는 기본 빌드에서 컴파일되지 않는 연구 feature, 4.4%p는 선언·solve가 아닌 공개 API·feature/test 전용이라, 컴파일되지만 어떤 solve 계열 진입점도 쓰지 않는 부분은 30.4%(66,456줄)다. R2-N02·N03 코드(frg_inner_budget)의 소비자는 test뿐이다.",
    "evidence_state": [
     "implementation-verified",
     "numerically checked"
    ],
-   "scope": "기본 feature, measurement profile. 도달성은 링크 상한",
+   "scope": "기본 feature, measurement profile. 도달성은 상한도 하한도 아니다(목록 밖 공개 API와 타입만의 사용은 보이지 않음)",
    "sources": [
     {
      "commit": "6dc321626720806ff659edc54bd583ee52dae460",
@@ -574,13 +795,6 @@
      "lines": "1-4",
      "quote": "research-only",
      "blob_sha256": "813b530dce4a6ab63f8c2b8d392234b18d0e709d5d97e01db554cb0eb15aa67c"
-    },
-    {
-     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
-     "path": "crates/vigilode/src/lib.rs",
-     "lines": "140-160",
-     "quote": "the facade's public enums",
-     "blob_sha256": "0fee65def967b6b12038cc8df302c5b9a4d96eb93f1ca37665b7eb78b60c8989"
     }
    ],
    "formulas": [],
@@ -602,9 +816,17 @@
      "file": "evidence/s/REACHABILITY.json",
      "sha256": "31384ac642c2095ddba3f65deaa76dd16bc04ba236dbf7c7e81ab60d78281c69",
      "values": {
-      "all/not-reached/share": 0.4448,
-      "all/total_lines": 218264,
-      "all/default/share": 0.314
+      "all||not-reached||share": 0.4448,
+      "all||total_lines": 218264,
+      "all||default||share": 0.314
+     }
+    },
+    {
+     "file": "evidence/s/REACHABILITY_SPLIT.json",
+     "sha256": "8d42698c1b311a62884609448732961a802c9d3a45d21f2831514ae6b08cd539",
+     "values": {
+      "not_reached_lines": 97080,
+      "split||compiled, no solve-type entry point links them||lines": 66456
      }
     },
     {
@@ -624,18 +846,18 @@
    ],
    "limits": [
     "feature 전용 test와 다른 crate의 전체 test는 포함하지 않는다",
-    "사용자가 직접 만드는 공개 연산자는 미도달로 센다"
+    "미도달 85,721줄의 소비자 집계는 이름 기준 근사다"
    ],
-   "independent_check": "scripts/s_reachability.py, scripts/s_consumers.py, harness/src/bin/reach_*.rs"
+   "independent_check": "scripts/s_reachability.py, scripts/s_consumers.py, scripts/s_split.py, harness/src/bin/reach_*.rs"
   },
   {
    "id": "C11",
-   "claim": "실제 결함: D1 sparse pattern 기본이 비싼 banded LU, D2 JVP만 주는 matrix-free 기본의 선형 실패(204/415, 78초), D3 선언 밖 결합의 조용한 성공(오차 0.7~5.9 tolerance 단위), D4 할당 문서 문장 오류, D5 API 소스 호환 파괴(버전 0.2.0 동일).",
+   "claim": "찾은 문제. 결함: D3 선언 밖 결합·틀린 JVP를 조용히 통과(0.73~4.73, 틀린 부호 0.74~5.89 tolerance 단위, 스텝 1.1~52배; 전제 위반), D4 sparse_lu.rs:38 문장 오류, D5 공개 API 소스 호환 파괴와 같은 버전 0.2.0, D6·D7 사소. 성능·기본값: D1 lower+upper<n-1인 pattern의 기본이 banded LU라 sparse의 CPU 7~14배, D2 전처리 없는 matrix-free의 선형 실패(기본 Shipped 64x128@1e-6 CPU 94초, 205 수락/198 거절; ColumnTested 78~81초, 211/204). 새로운 오답-성공 버그는 찾지 못했다.",
    "evidence_state": [
     "numerically checked",
     "implementation-verified"
    ],
-   "scope": "새로운 오답-성공 버그는 찾지 못함",
+   "scope": "D1·D2는 사전등록 정의의 결함(오답·panic·hang·문서와 다른 동작)이 아니라 성능·기본값 문제다",
    "sources": [
     {
      "commit": "6dc321626720806ff659edc54bd583ee52dae460",
@@ -646,9 +868,31 @@
     },
     {
      "commit": "6dc321626720806ff659edc54bd583ee52dae460",
+     "path": "crates/vigilode/src/unified/mod.rs",
+     "lines": "240-245",
+     "quote": "The caller declares true structural sparsity",
+     "blob_sha256": "cc379b4dbd46d71990e666d43a46f68c8cfcfa5779b17a2dbb4d771c3d46c581"
+    },
+    {
+     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
+     "path": "crates/vigilode/src/unified/mod.rs",
+     "lines": "150-156",
+     "quote": "A shift at or below an eigenvalue of the declared operator rejects",
+     "blob_sha256": "cc379b4dbd46d71990e666d43a46f68c8cfcfa5779b17a2dbb4d771c3d46c581"
+    },
+    {
+     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
+     "path": "crates/vigilode/src/spatial/preconditioner.rs",
+     "lines": "14",
+     "quote": "a poor declaration costs iterations and no accuracy",
+     "blob_sha256": "d36912557099a9a5cbaf7bc27f4030335c8cdf0ede165d4ac2ff43636fdbac68",
+     "note": "진입점 문서와 다른 모듈 머리말(D7)"
+    },
+    {
+     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
      "path": "crates/vigilode/src/lib.rs",
      "lines": "140-160",
-     "quote": "#[non_exhaustive]",
+     "quote": "the facade's public enums",
      "blob_sha256": "0fee65def967b6b12038cc8df302c5b9a4d96eb93f1ca37665b7eb78b60c8989"
     },
     {
@@ -657,6 +901,13 @@
      "lines": "24-31",
      "quote": "cannot be seen by this check",
      "blob_sha256": "180bdef58ab90a9c69973d45c0f2c51e3b522133db920177f5799614eed79a8d"
+    },
+    {
+     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
+     "path": "crates/vigilode/src/coloring.rs",
+     "lines": "66-73",
+     "quote": "lower.saturating_add(upper) < self.n - 1",
+     "blob_sha256": "8452aeb953a2debcdcdbfe085d6dc2f809d833657086a304eede6b0cbd58b89b"
     }
    ],
    "formulas": [
@@ -674,6 +925,13 @@
        "rejected": 0,
        "error_in_tolerance_units": 1.5537659256134817,
        "success": true
+      },
+      {
+       "case": "tridiagonal operator, JVP with the wrong sign",
+       "accepted": 687,
+       "rejected": 0,
+       "error_in_tolerance_units": 5.894535974175205,
+       "success": true
       }
      ]
     },
@@ -689,25 +947,65 @@
      "file": "evidence/e4/E4L_analysis.json",
      "sha256": "2ba4f32ebee1fa56fb57ae1bbeca2f8d90d9f71924717bd81aeccd22b14b73eb",
      "values": {
-      "matrix_free_64x128/rejected": 204,
-      "matrix_free_64x128/lin_fail": 204,
-      "matrix_free_64x128/cpu_s": 77.797935996
+      "matrix_free_64x128||rejected": 204,
+      "matrix_free_64x128||lin_fail": 204,
+      "matrix_free_64x128||cpu_s": 77.797935996
      }
+    },
+    {
+     "file": "evidence/e4/MF_DEFAULT.jsonl",
+     "sha256": "c341a5cefaadcd2e2dd2a75de55d3059efc608c9d8ab069ccfafec49001f1aac",
+     "values": [
+      {
+       "requested_policy": "default",
+       "rtol": 1e-06,
+       "cpu_s": [
+        94.23783911800001
+       ],
+       "accepted": 205,
+       "rejected": 198,
+       "lin_fail": 198,
+       "E": 2.1314058764702354e-11
+      },
+      {
+       "requested_policy": "column",
+       "rtol": 1e-06,
+       "cpu_s": [
+        80.596909122
+       ],
+       "accepted": 211,
+       "rejected": 204,
+       "lin_fail": 204,
+       "E": 2.7595548346124576e-11
+      },
+      {
+       "requested_policy": "default",
+       "rtol": 0.0001,
+       "cpu_s": [
+        172.018117049
+       ],
+       "accepted": 325,
+       "rejected": 319,
+       "lin_fail": 319,
+       "E": 3.455561487565236e-11
+      }
+     ]
     }
    ],
    "limits": [
-    "D3은 사용자 선언 오류이며 RC2 경로도 같다. RC2 USER_CONTRACT는 original sparsity must be correct라고 적고, R2 facade 문서는 감지되는 종류만 적는다"
+    "D3은 사용자 선언 오류이며 RC2 경로도 같다. RC2 USER_CONTRACT는 original sparsity must be correct라고 적고, R2 facade의 solve_sparse 문서는 감지되는 종류만 적는다",
+    "D5 원인 commit은 UC-C4 aabe9878, UC-P3 c93e9b86(R2 DAG 이전)"
    ],
-   "independent_check": "harness/src/bin/probe_accuracy.rs, pattern_check.rs, scripts/api_break/main.rs"
+   "independent_check": "harness/src/bin/probe_accuracy.rs, pattern_check.rs, mf_default.rs, scripts/api_break/main.rs"
   },
   {
    "id": "C12",
-   "claim": "과거 대표 주장 5개 중 4개(N11 2.79/2.70, UC-W1, mid-adversarial 0.016/0.048, N12 공간 최소 차수)는 재현됐다. 외부 solver 우위는 이 감사의 CVODE+KLU 맥락 비교 하나뿐이고 주장하지 않는다. 원조 G0는 미확정이다.",
+   "claim": "과거 대표 주장 5개 중 4개(N11 2.79/2.70, UC-W1, mid-adversarial 0.0163/0.0476, N12 공간 최소 차수)는 재현됐고 모두 부정적·한계 결과다. mid-adversarial 값은 external/P1 시간비(P1이 61배·21배 느림)이고 같은 오차 비교가 아니다. 외부 solver 우위는 주장하지 않는다. 원조 G0는 미확정이고, 공식 같은 오차 자격은 0/70이다.",
    "evidence_state": [
     "numerically checked",
     "unresolved"
    ],
-   "scope": "VR3D는 읽기만 했다",
+   "scope": "VR3-D는 읽기만 했다. 재현은 저장 원자료와 보간의 재계산이다",
    "sources": [
     {
      "commit": "6dc321626720806ff659edc54bd583ee52dae460",
@@ -722,6 +1020,13 @@
      "lines": "1-6",
      "quote": "NO_SOLVER_RELEASE",
      "blob_sha256": "aa617a0c62b9f55b55ef669bf629f036621a952b8b2118bc2d1e8ae689075819"
+    },
+    {
+     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
+     "path": "docs/ssot/vigilode-r2-20261201/nodes/R2-N07.md",
+     "lines": "5",
+     "quote": "do not publish a solver; preserve research snapshot and RC2",
+     "blob_sha256": "e5e8e72848e981b04d77ff277cb7fe4eb66794400869479eae9e8751b68d3de4"
     }
    ],
    "formulas": [],
@@ -730,17 +1035,21 @@
    ],
    "runs": [
     {
-     "file": "evidence/e12/E12.json",
-     "sha256": "0006ee6eab7a0d6e7ffc85cf10dbd6315de46cab3048a62b4800d0cc9499d259",
+     "file": "evidence/e12/E12C_recompute.json",
+     "sha256": "90fc547f78e0e6d76695ae5e47c73fb2bb337357c5cbbea90b669135f5a72d20",
+     "values": {
+      "V03-N11||sum_elapsed_ratio_policy1_over_0": 2.7883301522590775,
+      "UC-W1||sizes||3D_24||tightest_bracket(used by the gate)||wall_ratio": 5.8991236460489205
+     },
      "note": "N11·UC-W1·mid-adversarial"
     },
     {
      "file": "evidence/e12/E12B_spatial_orders.json",
      "sha256": "f194a9a63e0bef03fcb2cde2f4b43e47b2e8fbd77945f083f3d7bd6879279ee9",
      "values": {
-      "min_orders/C1": 1.7849483342823311,
-      "min_orders/C2": 1.489466984922203,
-      "min_orders/C7": 1.3328077123911466,
+      "min_orders||C1": 1.7849483342823311,
+      "min_orders||C2": 1.489466984922203,
+      "min_orders||C7": 1.3328077123911466,
       "reproduced_bitwise": true
      }
     },
@@ -753,18 +1062,27 @@
      "file": "evidence/e4/E4L_analysis.json",
      "sha256": "2ba4f32ebee1fa56fb57ae1bbeca2f8d90d9f71924717bd81aeccd22b14b73eb",
      "values": {
-      "matched_error/64x128/E=1e-07/cvode_klu_over_sparse_cpu/median": 2.430800249139239,
-      "matched_error/96x192/E=1e-07/cvode_klu_over_sparse_cpu/median": 3.5615190097266467
+      "matched_error||64x128||E=1e-07||cvode_klu_over_sparse_cpu||median": 2.430800249139239,
+      "matched_error||96x192||E=1e-07||cvode_klu_over_sparse_cpu||median": 3.5615190097266467
      }
     }
    ],
    "limits": [
-    "CVODE는 KLU(비 supernodal), 튜닝 없음, 문제 하나"
+    "CVODE는 KLU(비 supernodal), 튜닝 없음, 문제 하나, CVODE만 -march=native",
+    "N11 설정별 중앙값은 3.29/3.20"
    ],
-   "independent_check": "scripts/e12_* 는 감사 세션에서 실행한 계산; E12B는 test 재실행 로그"
+   "independent_check": "scripts/e12_recompute.py; E12B는 test 재실행 로그"
   }
  ],
  "node_verdicts": [
+  {
+   "node": "R2-N01",
+   "past": "qualified_limited",
+   "audit": "UPHELD (측정 유효성 범위)",
+   "claims": [
+    "C9"
+   ]
+  },
   {
    "node": "R2-N02",
    "past": "VALID_NEGATIVE_TRAINING",
@@ -776,7 +1094,7 @@
   {
    "node": "R2-N03",
    "past": "VALID_NEGATIVE (A,B)",
-   "audit": "UPHELD (전체), 구조 범위 유지",
+   "audit": "UPHELD (전체 native 비교); 등록 affine 범위는 유지",
    "claims": [
     "C6"
    ]
@@ -792,7 +1110,7 @@
   {
    "node": "R2-N05",
    "past": "sparse-old 선택, six-color 탈락",
-   "audit": "PROCEDURE_ERROR + effect UNRESOLVED(실익 없음)",
+   "audit": "PROCEDURE_ERROR(six 대 old 결정만) + effect UNRESOLVED(약 2%)",
    "claims": [
     "C8"
    ]
@@ -810,56 +1128,205 @@
  ],
  "release_verdicts": [
   {
-   "scope": "RC2 published scope",
-   "verdict": "keep published (NOT_APPLICABLE for re-judgement; integrity, build, quickstart, 19 tests reproduced)"
+   "scope": "K0 RC2 published scope",
+   "literal": "INCONCLUSIVE (condition 2 not re-tested)",
+   "recommendation": "keep published; integrity, build, quickstart, 19 tests reproduced",
+   "claims": [
+    "C4",
+    "C10"
+   ]
   },
   {
-   "scope": "R2 sparse direct opt-in",
-   "verdict": "CONDITIONAL (BLOCKED_BY_ACTUAL_DEFECT under the literal preregistered rule until doc items are fixed)"
+   "scope": "K1 R2 sparse direct opt-in (2D sphere)",
+   "literal": "BLOCKED_BY_ACTUAL_DEFECT (D3 counted as a wrong result, D4)",
+   "recommendation": "CONDITIONAL (documentation and version only)",
+   "claims": [
+    "C4",
+    "C5",
+    "C11"
+   ]
   },
   {
-   "scope": "grid sparsity pattern provider",
-   "verdict": "READY_SCOPED"
+   "scope": "K2 grid sparsity pattern provider",
+   "literal": "READY_SCOPED",
+   "recommendation": "READY_SCOPED",
+   "claims": [
+    "C11"
+   ]
   },
   {
-   "scope": "six-colour assembly",
-   "verdict": "EXPERIMENTAL_ONLY"
+   "scope": "K3 six-colour assembly",
+   "literal": "EXPERIMENTAL_ONLY",
+   "recommendation": "EXPERIMENTAL_ONLY (no measured speed effect)",
+   "claims": [
+    "C8"
+   ]
   },
   {
-   "scope": "p2-separable preconditioner",
-   "verdict": "CONDITIONAL"
+   "scope": "K4 p2-separable preconditioner (sphere)",
+   "literal": "CONDITIONAL (module header differs from the entry documentation)",
+   "recommendation": "CONDITIONAL",
+   "claims": [
+    "C4",
+    "C11"
+   ]
   },
   {
-   "scope": "registry adapters UC-P3",
-   "verdict": "EXPERIMENTAL_ONLY"
+   "scope": "K5 registry adapters UC-P3",
+   "literal": "EXPERIMENTAL_ONLY",
+   "recommendation": "EXPERIMENTAL_ONLY",
+   "claims": []
   },
   {
-   "scope": "matrix-free default on stiff grids (JVP only)",
-   "verdict": "EXPERIMENTAL_ONLY"
+   "scope": "K6 lagged and Cayley relaxation",
+   "literal": "EXPERIMENTAL_ONLY",
+   "recommendation": "EXPERIMENTAL_ONLY",
+   "claims": []
   },
   {
-   "scope": "FRG, R2-N02/N03 code, W5 frozen, low-depth tables",
-   "verdict": "NOT_APPLICABLE for release (research assets)"
+   "scope": "K7 W5 frozen driver, K8 FRG and R2-N02/N03 code, K12 low-depth tables",
+   "literal": "NOT_APPLICABLE",
+   "recommendation": "NOT_APPLICABLE (research assets)",
+   "claims": [
+    "C6",
+    "C7",
+    "C10"
+   ]
   },
   {
-   "scope": "continuum spatial order claims",
-   "verdict": "INCONCLUSIVE (claim not allowed)"
+   "scope": "K9 declared pattern default route (banded LU)",
+   "literal": "BLOCKED_BY_ACTUAL_DEFECT (D3 counted as a wrong result; same code and results as RC2)",
+   "recommendation": "CONDITIONAL (default choice is the owner's decision)",
+   "claims": [
+    "C4",
+    "C11"
+   ]
   },
   {
-   "scope": "external superiority claims",
-   "verdict": "INCONCLUSIVE (claim not allowed)"
+   "scope": "K10 matrix-free default on stiff grids (JVP only)",
+   "literal": "CONDITIONAL",
+   "recommendation": "EXPERIMENTAL_ONLY (stiff grids)",
+   "claims": [
+    "C11"
+   ]
+  },
+  {
+   "scope": "K11 continuum spatial order claims",
+   "literal": "INCONCLUSIVE",
+   "recommendation": "claim not allowed",
+   "claims": [
+    "C12"
+   ]
+  },
+  {
+   "scope": "K13 external superiority claims",
+   "literal": "INCONCLUSIVE",
+   "recommendation": "claim not allowed",
+   "claims": [
+    "C12"
+   ]
+  },
+  {
+   "scope": "K14 other facade APIs (events, dense output, DAE, adjoint, Peer)",
+   "literal": "INCONCLUSIVE",
+   "recommendation": "INCONCLUSIVE (not checked by this audit)",
+   "claims": [
+    "C10"
+   ]
+  },
+  {
+   "scope": "K15 R2 as a drop-in replacement of RC2",
+   "literal": "INCONCLUSIVE",
+   "recommendation": "do not call it a replacement (regression not measured, API break)",
+   "claims": [
+    "C11"
+   ]
   },
   {
    "scope": "R2 intermediate experimental release",
-   "verdict": "CONDITIONAL"
+   "literal": "-",
+   "recommendation": "CONDITIONAL (4 technical conditions, plus the owner's decision on R2-N07)",
+   "claims": [
+    "C3",
+    "C4",
+    "C11"
+   ]
   },
   {
    "scope": "stable release",
-   "verdict": "INCONCLUSIVE"
+   "literal": "INCONCLUSIVE",
+   "recommendation": "INCONCLUSIVE",
+   "claims": [
+    "C12"
+   ]
   },
   {
    "scope": "original long-term goal G0",
-   "verdict": "not achieved (unresolved)"
+   "literal": "not achieved (unresolved)",
+   "recommendation": "not achieved (unresolved)",
+   "claims": [
+    "C1",
+    "C12"
+   ]
   }
- ]
+ ],
+ "owner_decisions_needed": [
+  {
+   "decision": "R2-N07: 그대로 실행해 NO_RELEASE로 닫을지, 문구를 바꿀지, DAG 밖에서 범위 한정으로 승인할지",
+   "sources": [
+    {
+     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
+     "path": "docs/ssot/vigilode-r2-20261201/nodes/R2-N07.md",
+     "lines": "5",
+     "quote": "If N06 has no eligible economic candidate, do not publish a solver",
+     "blob_sha256": "e5e8e72848e981b04d77ff277cb7fe4eb66794400869479eae9e8751b68d3de4"
+    },
+    {
+     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
+     "path": "research/vigilode_r2/R2-N06/SUPPORT_SCOPE.json",
+     "lines": "13",
+     "quote": "NO_RELEASE decision and preserve research snapshot/RC2",
+     "blob_sha256": "5f8c3c0749f0fd2a9ffe1a19194d9e94a9b60aaf1bec1794b67ad29169b1b425"
+    }
+   ]
+  },
+  {
+   "decision": "좁은 릴리스 요건에서 complete allocation을 목표로 바꾸고 성능 주장일 때만 matched performance를 요구할지",
+   "sources": [
+    {
+     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
+     "path": "docs/ssot/vigilode-r2-20261201/RESEARCH_PLAN_KO.md",
+     "lines": "5",
+     "quote": "a narrower successor release requires concrete positive matched performance",
+     "blob_sha256": "4c766a9d523d23cb93143d503eca0348c118414b5e17623b2e9299a0ccd50b3b"
+    }
+   ]
+  },
+  {
+   "decision": "다음 배포의 버전(0.3.x 계획)과 기본 선택 규칙",
+   "sources": [
+    {
+     "commit": "6dc321626720806ff659edc54bd583ee52dae460",
+     "path": "docs/ssot/vigilode-r2-20261201/RESEARCH_PLAN_KO.md",
+     "lines": "2",
+     "quote": "proposed scoped 0.3.x distribution",
+     "blob_sha256": "4c766a9d523d23cb93143d503eca0348c118414b5e17623b2e9299a0ccd50b3b"
+    }
+   ]
+  }
+ ],
+ "review": {
+  "wave_a": {
+   "file": "evidence/review/WAVE_A.json",
+   "sha256": "caf1c0a780e5340543bd4e61e4ba76ee44f1dad6de0b55b0dce909ad6984a9c9"
+  },
+  "wave_b": {
+   "file": "evidence/review/WAVE_B.json",
+   "sha256": "a06cc55d6d5f0f81a3eab7f948278efca000416c77697a3ff46933ae2c796f9f"
+  },
+  "responses": {
+   "file": "evidence/review/RESPONSES.md",
+   "sha256": "f7995baa56f900d97fa1cce9526629642693e25047e7a5b2864fc58d76a80fca"
+  }
+ }
 }

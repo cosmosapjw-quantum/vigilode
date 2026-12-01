@@ -5,7 +5,7 @@ Usage: e6b_cluster.py <out json>"""
 import json, sys, numpy as np
 sys.argv_out = sys.argv[1]
 src = open(__file__.replace("e6b_cluster", "e6_recompute")).read().split("out = {")[0]
-ns = {}; exec(src, ns); R, rows, ratios = ns["R"], ns["rows"], ns["ratios"]
+ns = {"__file__": __file__.replace("e6b_cluster", "e6_recompute")}; exec(src, ns); R, rows, ratios = ns["R"], ns["rows"], ns["ratios"]
 SEED, B = 20261201, 10000
 def analyse(tr, a, b, keep=lambda r: True, key=lambda r: r["id"]):
     sel = [(r, m) for r, m in zip(tr, ratios(tr, a, b)) if keep(r)]

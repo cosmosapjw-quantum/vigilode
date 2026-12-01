@@ -3,7 +3,8 @@ Offline; reads stored node results and the audit's E6/E6B/E7 files only. POLICY_
 Usage: e7b_alternative.py <evidence dir> <out json>"""
 import json, math, sys, numpy as np
 from statistics import NormalDist
-EV, OUT = sys.argv[1:3]; R = "/home/cosmosapjw/worktrees/vigilode-r2-economy-20261201/research/vigilode_r2"
+import os as _os; AUDIT_ROOT = _os.environ.get("AUDIT_REPO_ROOT") or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../../.."))
+EV, OUT = sys.argv[1:3]; R = AUDIT_ROOT + "/research/vigilode_r2"
 E6B = json.load(open(f"{EV}/e6/E6B_cluster.json")); E7 = json.load(open(f"{EV}/e7/E7.json"))
 abl = json.load(open(f"{R}/R2-N03/ABLATION.json")); n05 = json.load(open(f"{R}/R2-N05/TRAINING_RESULTS.json"))
 out = {"prior": "log speedup ~ Normal(0, 0.5^2): centred on no change, about a factor 1.6 either way; chosen before the numbers below were computed, not tuned"}

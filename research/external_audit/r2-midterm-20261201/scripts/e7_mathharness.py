@@ -1,6 +1,7 @@
 """E7: offline recomputation of the R2 MathHarness bookkeeping. Reads stored events only; does not write or modify any weight file."""
 import json, sys, collections, hashlib, glob
-R = "/home/cosmosapjw/worktrees/vigilode-r2-economy-20261201/research/vigilode_r2"
+import os as _os; AUDIT_ROOT = _os.environ.get("AUDIT_REPO_ROOT") or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../../.."))
+R = AUDIT_ROOT + "/research/vigilode_r2"
 out = {"inputs": {}}
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 ev = []
@@ -31,7 +32,7 @@ rows = {k: {"time_share": round(t[k] / tt, 4) if tt else 0, "byte_share": round(
 rec = json.load(open(f"{R}/R2-N01/MATHHARNESS_WEIGHTS.json"))["opportunity"]["certified"]["observed"]
 for k in rows: rows[k]["recorded_observed_q"] = round(rec[k], 4); rows[k]["time_only_rank"] = None
 rank = sorted(rows, key=lambda k: -rows[k]["time_share"]); recrank = sorted(rows, key=lambda k: -rows[k]["recorded_observed_q"])
-out["opportunity_certified"] = {"phases": rows, "top3_by_time": rank[:3], "top3_by_recorded_q": recrank[:3], "ideal_speedup_if_top_recorded_phase_removed": json.load(open(f"{R}/R2-N01/FINDINGS.json"))["ideal_speedup_if_target_guard_removed"]}
+out["opportunity_certified"] = {"phases": rows, "top3_by_time": rank[:3], "top3_by_recorded_q": recrank[:3], "n01_recorded_ideal_speedup_if_target_and_guard_removed": json.load(open(f"{R}/R2-N01/FINDINGS.json"))["ideal_speedup_if_target_guard_removed"]}
 # (4) measured vectors of the R2 trials (descriptive, no scalar score)
 abl = json.load(open(f"{R}/R2-N03/ABLATION.json")); 
 out["measured_vectors"] = {

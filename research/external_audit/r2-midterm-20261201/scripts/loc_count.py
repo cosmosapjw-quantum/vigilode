@@ -38,6 +38,7 @@ def added(a, b, pred):
     return t
 src = lambda p: p.startswith("crates/") and "/src/" in p and p.endswith(".rs")
 res["rc2_to_base_src_added"] = added("efcad405", "6dc32162", src)
+res["rc2_to_base_src_added_facade_and_sparse"] = added("efcad405", "6dc32162", lambda p: src(p) and (p.startswith("crates/vigilode/src/") or p.endswith("/stage_clients/sparse_lu.rs") or p.endswith("/sparse_direct.rs")))
 res["rc2_to_base_src_added_frg_modules"] = added("efcad405", "6dc32162", lambda p: src(p) and "/frg_" in p)
 res["r2_branch_src_added_since_uc_base"] = added("c93e9b86", "6dc32162", src)
 json.dump(res, open(OUT, "w"), indent=1); print(json.dumps(res, indent=1))

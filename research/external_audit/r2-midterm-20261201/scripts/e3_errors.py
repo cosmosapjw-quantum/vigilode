@@ -1,7 +1,8 @@
 """E2/E3: reference quality and achieved errors of the endpoints stored by N06 (campaign01) against independently integrated references.
 Usage: e3_errors.py <scratch_e2_dir> <out_dir>. No classification of N06 is changed."""
 import json, os, sys, hashlib, numpy as np
-D, OUT = sys.argv[1], sys.argv[2]; R2 = "/home/cosmosapjw/worktrees/vigilode-r2-economy-20261201/research/vigilode_r2/R2-N06/campaign01/"
+import os as _os; AUDIT_ROOT = _os.environ.get("AUDIT_REPO_ROOT") or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../../.."))
+D, OUT = sys.argv[1], sys.argv[2]; R2 = AUDIT_ROOT + "/research/vigilode_r2/R2-N06/campaign01/"
 def w(a, b): return float(np.max(np.abs(a - b) / (.001 + np.abs(b))))
 res = {"reference": {}, "achieved_error": {}}
 refs = {}

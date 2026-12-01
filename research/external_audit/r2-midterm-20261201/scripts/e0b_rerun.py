@@ -1,7 +1,8 @@
 """E0b: rerun the recorded N06 binaries once each and compare bitwise with the stored records; recompute ledgers.
 Usage: e0b_rerun.py <outdir> [--rc2]. Runs on one core; no writes outside <outdir>."""
 import hashlib, json, os, subprocess as S, sys, time
-R2 = "/home/cosmosapjw/worktrees/vigilode-r2-economy-20261201/research/vigilode_r2/R2-N06"
+import os as _os; AUDIT_ROOT = _os.environ.get("AUDIT_REPO_ROOT") or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../../.."))
+R2 = AUDIT_ROOT + "/research/vigilode_r2/R2-N06"
 out = sys.argv[1]; os.makedirs(out, exist_ok=True)
 EX = {"candidate": "/home/cosmosapjw/.cargo-targets/vigilode-r2-n06-current-20261201/measurement/examples/r2_n06_sphere",
       "RC2": "/home/cosmosapjw/.cargo-targets/vigilode-r2-n06-rc2-20261201/measurement/examples/r2_n06_sphere"}

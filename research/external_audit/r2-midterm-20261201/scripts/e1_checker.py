@@ -2,8 +2,9 @@
 import json, sys, numpy as np, mpmath as mp, math
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from sphere_model import *
+import os as _os; AUDIT_ROOT = _os.environ.get("AUDIT_REPO_ROOT") or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../../.."))
 mp.mp.dps = 50
-R2 = "/home/cosmosapjw/worktrees/vigilode-r2-economy-20261201/research/vigilode_r2/R2-N06/campaign01"
+R2 = AUDIT_ROOT + "/research/vigilode_r2/R2-N06/campaign01"
 out = {}
 for nt, np_ in ((64, 128), (96, 192)):
     s = json.load(open(f"{R2}/source_candidate_{nt}.stdout")); M = faces(nt, np_)

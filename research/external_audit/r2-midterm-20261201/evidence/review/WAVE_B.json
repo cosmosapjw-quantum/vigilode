@@ -1,0 +1,646 @@
+{
+ "what": "independent review of the 12 audit claims (three claim groups, two lenses each) and a completeness check (Wave B, 7 reviewers). The audit's responses are in RESPONSES.md.",
+ "reviewers": [
+  {
+   "label": "numerics:purpose",
+   "result": {
+    "reviews": [
+     {
+      "claim_id": "C4",
+      "verdict": "stands_with_correction",
+      "severity": "minor",
+      "finding": "I recomputed the numbers from E4L_rows.json and they match: banded/sparse CPU 7.13-8.27 (64x128) and 12.89-14.12 (96x192), matrix-free 139.9x, 223/223 rows eligible, 43/43 endpoints identical. The direction cannot be refuted. Four corrections. (1) Repetitions are uneven: sparse uses the median of 3 in-process runs over 5 rounds, banded and CVODE use one run over 3 rounds, matrix-free uses 1. Report section 2 says '5 rounds' for all. Using only the first sparse run gives 6.5-8.2 and 12.4-14.4, so the lower edge 7.1 depends on this choice. (2) The binaries use profile 'measurement' (no LTO, 16 codegen units), while release uses fat LTO and 1 unit. C4 limits do not say so. (3) 43/43 bitwise means the same binary rerun on the same host. It shows determinism, not independent reproduction of accuracy or timing. (4) The original question was about a Jacobian-free method, and GATE row 11 puts sparse direct outside that lane. The JF-lane number (p2-separable against matrix-free) was measured but is not reported: p2-separable takes 0.632 s at E=8.25e-11 and matrix-free takes 77.8 s at E=2.76e-11. The errors do not overlap, so this is only indicative, about 100x.",
+      "evidence": "scripts/e4l_lowload.py:45-50 (reps 3/3/1, rnd<3 for banded and CVODE). E4L_rows.json recomputation with the first cpu_s only: 64x128 6.534/8.151/6.548/7.020/6.788, 96x192 12.893/13.306/14.439/12.439/13.135. Cargo.toml:39-41 vs 51-54. E4L_analysis.json table 64_p2sep rtol 1e-9 and 64_mf. GATE_AND_OBJECTIVE_RECLASSIFICATION.md row 11.",
+      "suggested_fix": "Write 'about 6.5-8.3x and 12.4-14.4x' or state the 3:1 repetition asymmetry. Add the no-LTO profile to limits. Call 43/43 'deterministic rerun of the same binary'. In section 2 write 5/5/3/3/1 rounds. Add one line on p2-separable vs matrix-free as the answer closest to the original JF question, marked non-overlapping."
+     },
+     {
+      "claim_id": "C5",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "Recomputed medians (1.0547, 1.0158) and instruction ratios (1.0097, 1.0082) match, and 'immaterial' is not refuted. Three problems. (1) The first campaign crossed the preregistered 10% threshold: E5b interleaved gave 15.5% at 64x128 and 7.1% at 96x192, and E5 gave 26.6% and 15.9%. Excluding these for load is legitimate, but change-log item 12 requires both campaigns to be written when they differ. No report file states these values. (2) '1.6%-5.5%' is given without an interval. My bootstrap of the 8 round ratios gives [1.030, 1.094] at 64x128 and [0.987, 1.092] at 96x192. At 96x192 4 of 8 rounds are below 1, so 1.6% is not distinguishable from 0 or from about 9%. The factor-only rows (3.1%, 4.4%) are omitted. The published ratio_iqr upper value is the 7th of 8 order statistics; true quartiles are [1.038, 1.076] and [0.991, 1.089]. (3) The full-call arena counterfactual never frees, so it streams through about 97 and 272 MB of new memory per call (cache and TLB pressure). That can understate the gain of true workspace reuse. The stated limit mentions only 'allocator implementation difference', not this bias direction.",
+      "evidence": "evidence/e5/E5b_interleaved.json cpu_ratio_system_over_arena_median 1.1547 (64) and 1.0707 (96). E5_alloc.json 0.39522/0.31228=1.266 and 0.98693/0.85138=1.159, requested bytes 96,761,812 and 271,904,546. E5L_lowload.json rounds. scripts/e5l_lowload.py:26 (q[len//4], q[3*len//4]). harness/src/lib.rs dealloc() returns without freeing when in_arena. PREREGISTRATION.md change log item 12. grep for E5b in AUDIT_REPORT.md hits only line 220 (no value).",
+      "suggested_fix": "State '5.5% [3.0, 9.4] at 64x128; 1.6% [-1.3, 9.2] at 96x192 (not resolved from 0); factor-only 3.1% and 4.4%; high-load first campaign 15.5%/7.1% (E5b) and 26.6%/15.9% (E5), not used because of load'. Add the arena bias direction to limits. Keep 'below 10% at the median', and lean on the instruction count while noting that instructions:u excludes kernel and cache cost."
+     },
+     {
+      "claim_id": "C6",
+      "verdict": "stands_with_correction",
+      "severity": "minor",
+      "finding": "All quoted numbers match the evidence (N02 0.376 [0.203, 0.756]; N03 1.082 [0.721, 1.648]; affine 1.208 [1.017, 1.706]; 4.17; 100/256; 29/165). The UPHELD verdicts are correct. Three corrections. (1) '1.0656 < 1.15' compares different baselines: 1.0656 is the bound for removing target and guard work inside certified cells (relative to the previous certified route), while 1.15 is against native. The conclusion still holds a fortiori: 0.376 x 1.0656 = 0.40. (2) 'Improvement of the certified route is certain, 3.39x' over-generalises. The non-affine rows give 1.006 [0.988, 1.025], and the 12-row problem-level interval is [1.009, 7.01]. Only the affine part is firm, 4.17 [3.38, 9.69], and that interval is not shown. By protocol P9..P12 stay on the N02 route, so 3.39 mixes untreated rows. (3) 'The class can be defined from the stored matrix' is not supported by the audit's own check: E6 marks upper_bidiagonal_linear_part true for all six problems including P9 and P10. The code selects by id<=8. The valid basis is the frozen protocol, which registers P1..P8. Also missing: all 29 affine fallbacks come from P3 alone (29/82); P1, P6 and P8 have 0/83.",
+      "evidence": "R2-N01/FINDINGS.json median_target_guard_share_valid 0.06157 -> 1.0656. E6.json N02/B nonaffine_rows_only 1.0058 [0.9877, 1.0246] and structure for ids 9 and 10. E6B_cluster.json 'N03 N02-route/B all' and 'affine rows'. scripts/e6b_cluster.py `aff = lambda r: r[\"id\"] <= 8`. research/vigilode_r2/R2-N03/PROTOCOL.json:1 ('P9..P12 N02 unchanged'). ABLATION.json recomputed fallback/attempts for B: P1 0/16, P3 29/82, P6 0/21, P8 0/46, P9 1/21, P10 70/70.",
+      "suggested_fix": "Write 'N01 bound 1.0656 is relative to the certified route; against native at most 0.40'. Replace 'certain' by 'affine: 4.17x [3.38, 9.69]; non-affine: 1.01x, no change'. Replace 'stored matrix' by 'the class registered in PROTOCOL.json (P1..P8)' in the report and in the E7B scope text. Report that the 0.176 fallback is P3 only."
+     },
+     {
+      "claim_id": "C12",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "The arithmetic reproduces (N11 2.7883/2.6981; 0.0163 and 0.0476; spatial minima), but the claim misleads in four ways. (1) The mid-adversarial 0.0163/0.0476 values have the same defect the audit condemns in N06, and no caveat is given. The fastest external arm has a median error 13,916x (6 targets) or 131x (21 targets) larger than P1, and only 0/6 and 2/21 pairs fall in [0.8, 1.25]. P1 at 4.2e-12 is compared with external arms at 1e-6..1e-10. (2) The same file shows VigilODE direct arms are much closer: external/best-VigilODE median is 0.61 (6) and 0.63 (21), i.e. about 1.6x slower, with 1/21 wins. This agrees with UC REPORT_KO 'within 1-2x' and is omitted. (3) 'External evidence is only this audit's CVODE+KLU comparison' is untrue as written. A 27-entry external comparison exists and is itself one of the four claims (the 6 original cells are a subset of the 21). RELEASE_READINESS section 5 shows only the favourable CVODE 2.2-3.6x and leaves out the recorded losses (0/6, 1/21). (4) The matrix cites E12.json, which is stale: it lists N12 as NOT_RECOMPUTED and UC-W1 as from the summary. The real recomputation file E12C_recompute.json is not cited. Also, all the reproduced past claims are negative or limiting; no positive performance claim (e.g. 3D banded 13-33x, UC-P2) was reproduced, so '4 of 5' says little about the positive record.",
+      "evidence": "docs/vigilode_mid_adversarial_20261129/MID_SUMMARY.json recomputed (task grid101): external/P1 error ratio medians 13916 and 130.8; in-band 0/6 and 2/21; external/best vigilode time 0.613 (wins 0/6) and 0.628 (wins 1/21); 6 of 6 original cells repeated in the 21. research/unified_combination_referee_20261201/REPORT_KO.md section 1 (direct path within 1-2x of the best external). evidence/e12/E12.json N12 status READ_ONLY. CLAIM_AND_EVIDENCE_MATRIX.json:705,733. grep 0.0163 finds nothing in RELEASE_READINESS_DECISION.md.",
+      "suggested_fix": "Keep 'arithmetic reproduced'. Add: 'not equal-achieved-error (P1 far over-accurate), not evidence of a 20-60x deficit at equal error; best VigilODE direct arms are about 1.6x slower than the fastest external arm, 1/21 wins'. Say 'the only external comparison run by this audit'. Put the recorded external results next to the CVODE context in RELEASE section 5. Cite E12C and mark E12.json superseded. State that the reproduced claims are negative or limiting ones."
+     }
+    ],
+    "other_findings": [
+     {
+      "document": "RELEASE_READINESS_DECISION.md",
+      "finding": "The written rule is applied inconsistently. K1 and K9 both have condition 3 = partial for the same defect (silent acceptance of undeclared coupling, which GATE section 2 item 2 says affects both routes). K1 is marked BLOCKED_BY_ACTUAL_DEFECT 'by the letter' while K9 is marked CONDITIONAL 'by the letter'. CONDITIONAL requires conditions 1-3 to be met, so K9 fails that rule too. This makes the default banded route look better than the opt-in route for an identical limit.",
+      "evidence": "PREREGISTRATION.md section 6 ('CONDITIONAL = 1-3 met + ...'). RELEASE_READINESS_DECISION.md rows K1 and K9. GATE_AND_OBJECTIVE_RECLASSIFICATION.md section 2 item 2 ('both routes end in success').",
+      "severity": "major"
+     },
+     {
+      "document": "AUDIT_REPORT.md section 3.3 (11-29 row)",
+      "finding": "The direction is reversed in the wording: 'P1 time ratio against the external envelope 0.0163' reads as P1 taking 1.6% of the external time. The recorded quantity is external/P1, so P1 is about 61x and 21x slower. A research lead can read the opposite meaning, though '(0/6)' hints at it.",
+      "evidence": "AUDIT_REPORT.md:58. docs/vigilode_mid_adversarial_20261129/REPORT_KO.md 'fastest measured external envelope/P1 0.0163007'. E12C key median_fastest_external_over_P1.",
+      "severity": "major"
+     },
+     {
+      "document": "AUDIT_REPORT.md section 8",
+      "finding": "'The instruction-count and CPU ratios differ by 2~27%' does not match the file. Over all medians in E4L_analysis, |1 - cpu/instr| runs from 0.8% (64x128 banded E=1e-7) to 27.0% (96x192 CVODE E=1e-6). As |instr/cpu - 1| the top is 37%. Without CVODE it is 0.8% to 16.2%.",
+      "evidence": "evidence/e4/E4L_analysis.json: 8.266 vs 8.336; 3.256 vs 4.461; 7.129 vs 8.506.",
+      "severity": "minor"
+     },
+     {
+      "document": "AUDIT_REPORT.md section 1 and section 12",
+      "finding": "The summary does not answer the original question in its own lane. The original gate is Jacobian-free, and the audit itself calls sparse direct a different lane, yet all headline gains (7-14x, 140x) are sparse direct. The p2-separable route is the JF-lane candidate in E4L (no rejections, peak memory about 1/3 of sparse) and appears only as slower than sparse. Priorities 2-5 then centre on sparse. This under-reports evidence relevant to the owner's question.",
+      "evidence": "GATE row 11. E4L_analysis.json table 64_p2sep (36 accepted, 0 rejected, 0.632 s at 8.25e-11) vs 64_mf (77.8 s, 204 rejected, 2.76e-11). RELEASE_READINESS_DECISION.md K4.",
+      "severity": "minor"
+     },
+     {
+      "document": "RELEASE_READINESS_DECISION.md section 5",
+      "finding": "The CVODE context 2.2-2.6x and 3.1-3.6x is given without round ranges. At 64x128 E=3e-8 the rounds span 1.42-2.69, and at E=1e-7 1.91-2.51. These cross the preregistered '2x' limit for time conclusions, so by the audit's own rule the 64x128 values support no time conclusion at those errors. The 'not used for verdicts' label helps, but the range should be shown as it is for banded.",
+      "evidence": "evidence/e4/E4L_analysis.json matched_error 64x128 E=3e-08 and 1e-07 cvode_klu_over_sparse_cpu range. PREREGISTRATION.md section 5 E4 rule.",
+      "severity": "minor"
+     }
+    ]
+   }
+  },
+  {
+   "label": "numerics:evidence",
+   "result": {
+    "reviews": [
+     {
+      "claim_id": "C4",
+      "verdict": "stands_with_correction",
+      "severity": "minor",
+      "finding": "I could not refute it. My own interpolation of E4L_rows.json gives the same ratios. The mf arm is the stored N06/RC2 endpoint. Wall/CPU is 0.996-1.009, so no worker-thread CPU is hidden. Corrections: (a) The cloud limit is mis-scoped. '8~18%' applies to 96x192 only and mixes conventions: 8% is a speed ratio, 18% a time reduction. On the same host at 64x128 sparse was FASTER by 1.10x and 1.36x. The matrix limit omits the grid. (b) The report's 'p2-separable/sparse > 1 in every round' holds only for E4L. The first campaign gave 0.98 (96x192, E=1e-9), and the cloud 96x192 runs gave 0.82 and 0.93. AUDIT_REPORT section 7.5 mentions neither; only the release document mentions the cloud. (c) Same-error interpolation adds little for banded vs sparse: the E values are equal at each rtol, so this is a same-step linear-algebra ratio. (d) The 140x rests on one mf run; by sparse round it ranges 127-151.",
+      "evidence": "Recomputed: 64x128 E=1e-7 8.266 [6.92,8.72], E=1e-9 7.129; 96x192 E=3e-8 14.124 [11.66,14.50]; mf/sparse 139.88, rounds 126.7/150.5/136.1/141.6/139.9. bitwise 43/43, 223/223 eligible, load 2.83-6.86. E=2.7595548346124576e-11 for mf in E4L equals RC2 in e3/E3.json. Cloud raw (UC-S1/results/cloud): 96x192 sparse 969.36/1357.71 ms vs p2sep 797.54/1255.90 ms (time -17.7%/-7.5%; speed ratio 1.215/1.081); 64x128 sparse 283.06/339.07 vs p2sep 310.44/460.63. UC-S1/NOTES.md:79-80. E4_analysis.json 96x192 E=1e-9 p2sep_over_sparse_cpu 0.983.",
+      "suggested_fix": "Limit: 'cloud, single runs: 96x192 p2-separable used 7.5-17.7% less time; 64x128 sparse was 1.10-1.36x faster'. Put this in AUDIT_REPORT section 7.5. State that sparse and banded take identical steps. Give the mf range 127-151 over sparse rounds."
+     },
+     {
+      "claim_id": "C5",
+      "verdict": "stands_with_correction",
+      "severity": "minor",
+      "finding": "Allocation counts, medians and the ~1% instruction ratio are correct. The sparse_lu.rs sentence is false (2,866/6,475 allocations per repeat factorization). 'Below 10%' holds for both low-load medians. Corrections: (a) It is only a median result. The 96x192 effect cannot be told from zero, one of 8 rounds at each size exceeds 10%, and the 96x192 factor-only rows have 2 of 8 rounds above 10% (max 1.35). None of this is in the summary. (b) The control biases the cost downward. The arena is a 1 GiB pre-touched bump pool that never reuses memory within a call, so 97/272 MB requested per call stream through cold cache lines. That measures malloc/free call cost, not the gain from buffer reuse. (c) 'instructions:u' excludes kernel page-fault work, and the system arm has about 13.6k/31.5k more faults per process. (d) The first-campaign full-call value at 64x128 was 1.155, above the 10% rule, and no document reports it.",
+      "evidence": "E5L: 64 full median 1.0547, rounds 0.986-1.102, my bootstrap 95% [1.030,1.094]; 96 full 1.0158, rounds 0.927-1.130, bootstrap [0.987,1.092]; 96 factor 1.0442, rounds 1.013-1.352, q75 1.209. Page faults, round 0: 281096 vs 267467, 306364 vs 274891. E5_alloc.json: instr 2176.0/2155.2=1.0097, 5664.1/5617.9=1.0082; requested bytes 96,761,812/271,904,546. harness/src/lib.rs bump() never frees. E5b_interleaved.json: 64 full 1.1547 (load 100), 96 full 1.0707 (load 72).",
+      "suggested_fix": "Write '5.5% [3.0, 9.4] at 64x128; 1.6% [-1.3, 9.2] at 96x192, not distinguishable from 0; single rounds up to 10-13%'. Add limits: the arena control gives call cost only, not the benefit of reuse, and the instruction count is user-mode. Report E5b 1.155/1.071 as excluded by the load rule."
+     },
+     {
+      "claim_id": "C6",
+      "verdict": "stands_with_correction",
+      "severity": "minor",
+      "finding": "All N02/N03 medians and fallback counts reproduce from raw stdout, and both UPHELD verdicts stand. Correction 1: '이상 상한 1.0656 < 1.15' mixes baselines. 1.0656 is the bound relative to the certified route (N01 per-receipt profile, median share of 19 cells), while the 1.15 rule is against NATIVE. Native/legacy is 0.376, so this bound gives about 0.40 vs native. N01 itself says it is 'not an integration performance prediction'. 'Impossible' is right, but for the wrong stated reason. Correction 2: the variants apply only to P1..P8 by protocol, so 'all 12' mixes 4 rows where B never runs. 71 of the 100 fallbacks are P9/P10, and all 29 affine fallbacks come from P3 (29/82 = 35% there, 0 elsewhere).",
+      "evidence": "Own recompute from r2_workspace_pilot/r2_affine_pilot.stdout: native/reuse 0.37560; N02/B 3.3915 all, 4.1659 affine. ABLATION.json B fallbacks: P3 4/15+25/67, P9 1/21, P10 70/70, P1/P6/P8 0. R2-N01/FINDINGS.json median_target_guard_share_valid 0.0616 gives 1.0656; R2-N01/REPORT_KO.md:10; R2-N02/audit_results.py:176 applies 1.15 to ci[0] (native). E6.json native/legacy 0.37586; x1.0656 = 0.4005. R2-N03/PROTOCOL.json scope 'P9..P12 N02 unchanged'.",
+      "suggested_fix": "Replace by 'bound 1.0656 is relative to the certified route; with native/legacy = 0.376 the native-relative bound is about 0.40, so 1.15 was out of reach'. Fix the same wording in AUDIT_REPORT:133 and GATE rows 29 and 65. Add that the affine fallback is concentrated in P3."
+     },
+     {
+      "claim_id": "C12",
+      "verdict": "stands_with_correction",
+      "severity": "minor",
+      "finding": "The four reproductions hold numerically. Corrections: (a) The C12 runs list E12.json, which still says N12 'NOT_RECOMPUTED / READ_ONLY' and UC-W1 'from summary'. The raw recompute E12C_recompute.json is not cited. (b) The mid-adversarial value is re-derived from the project's MID_SUMMARY.json, not from raw rows as the e12_recompute.py docstring says. (c) AUDIT_REPORT:58 'P1 시간비 0.0163' under '외부 최적 포락선 대비' reads as P1 being 61x FASTER. The number is external/P1. (d) The same file's counter-evidence is missing: VigilODE's direct arms are only 1.59-1.65x slower than the fastest external at the median, with one win (0.54x). So 'CVODE+KLU is the only external advantage' is not literally true unless restricted to this audit's own runs. (e) The N11 2.79/2.70 are ratios of sums. Per-config medians are 3.29/3.20, range 0.91-7.1, and one config is 24% of the baseline sum. Only the sum ratio appears in the report.",
+      "evidence": "E12.json 'V03-N12 ... NOT_RECOMPUTED'. MID_SUMMARY.json grid101 fine: brusselator-1d-n100 ceiling 1e-9, vigilode-banded-dense 7.15 ms vs rodas-band 13.23 ms = 0.540. Median (best vigilode *-dense arm / fastest external): original 1.648 (0/6 wins), fine 1.593 (1/21). N11 recomputed 2.78833/2.69811; medians 3.2947/3.2004; per-config range 0.913-7.107 (policy 1); config (id 12, tol 1e-8) = 23.8% of policy-0 time. E12B: 7 failing rows, 5 coarsest-only, minima match G0_STATUS.json. CVODE 2.431/3.562 match E4L.",
+      "suggested_fix": "Cite E12C in the matrix and mark E12.json superseded. Word it as 'external/P1 time 0.0163/0.0476 (P1 61x/21x slower)'. Add 'the same summary: direct arms 1.6x slower at the median, 1/21 win'. Say 'the only external advantage measured by this audit'. Add the N11 median-per-config."
+     }
+    ],
+    "other_findings": [
+     {
+      "document": "AUDIT_REPORT.md:134; scripts/e7b_alternative.py:20; E7B_alternative.json",
+      "finding": "'구조 class는 저장된 행렬로 사전에 정의할 수 있다' / 'class readable from the stored matrix before any run' is refuted by the audit's own evidence. The stored-matrix test marks all six problems, including the non-affine P9 and P10, as upper bidiagonal. P1 and P9 have the same stored linear matrix and differ only in offset/initial value; no nonlinear data is stored. The split actually used is 'id <= 8'. The legitimate a-priori source is the N03 protocol.",
+      "evidence": "E6.json N03.structure: upper_bidiagonal_linear_part true for ids 1,3,6,8,9,10. r2_affine_pilot.stdout: P1 matrix[0][0]=-1, offset 0.5; P9 matrix[0][0]=-1, offset 0. scripts/e6_recompute.py and e6b_cluster.py select r['id'] <= 8. R2-N03/PROTOCOL.json scope 'immutable Pilot affine P1..P8 only'.",
+      "severity": "major"
+     },
+     {
+      "document": "AUDIT_REPORT.md (sections 1, 7.5, 13); PREREGISTRATION.md:114",
+      "finding": "Change-log item 12 says that if the second campaign differs from the first, both are written. The two differ materially, but no prose document gives the first-campaign ratios; they exist only in JSON. Excluding them by the load rule is fine, but omitting them breaks the audit's own rule. It also hides how load-sensitive the headline CPU ratios are, while the instruction ratios are stable.",
+      "evidence": "E4_analysis vs E4L_analysis CPU: 96x192 banded/sparse 8.51/9.14/9.62/9.28 (E=1e-6/1e-7/1e-8/1e-9) vs 12.89/13.55/13.98/13.64; 64x128 banded/sparse 5.98-6.93 vs 7.13-8.27; mf/sparse 95.5 vs 139.9; p2sep/sparse at 96x192 0.98-1.22 vs 1.41-1.73. E5b 1.155 vs E5L 1.055. Instruction ratios nearly equal (e.g. 14.56 vs 14.57; mf 123.08 both). grep '1차' finds no ratio in any .md.",
+      "severity": "major"
+     },
+     {
+      "document": "AUDIT_REPORT.md:134 and MATHHARNESS_AUDIT.md:81",
+      "finding": "'N02 경로 대비 3.39배로 인증 경로의 개선은 확실하다' is too strong for the 12-row figure. The audit's own problem-level interval nearly touches 1, its posterior includes values below 1, and E7B lists time as 'uncertain'. P9/P10, where B is not applied, show no gain. The statement is supported only for the affine problems.",
+      "evidence": "E6B N02-route/B all [1.009, 7.015]; E7B posterior 1.85 [0.93, 3.69], P(>1)=0.96, uncertain=['time']. E6 non-affine rows 1.006 [0.988, 1.025]; affine rows cluster [3.38, 9.69]. e7b_alternative.py rel() returns 'dominates' even when time is 'uncertain'.",
+      "severity": "minor"
+     },
+     {
+      "document": "AUDIT_REPORT.md section 8 (E4L 명령 수 비와 CPU 비의 차이 2~27%)",
+      "finding": "The lower end is wrong. The smallest difference between instruction and CPU ratio over the listed arms and errors is 0.84%, so the range is about 1-27%.",
+      "evidence": "64x128 E=1e-7 banded: CPU 8.266 vs instructions 8.336 (0.84%). Next smallest 2.07% (96x192 E=1e-9 cvode_klu), largest 27.0% (96x192 E=1e-6 cvode_klu).",
+      "severity": "minor"
+     },
+     {
+      "document": "RELEASE_READINESS_DECISION.md section 5",
+      "finding": "The cloud note says p2-separable was 8~18% faster at 96x192, but it omits the same host's 64x128 result in the opposite direction and the 2.3x slowdown of sparse on that host. 8% is a speed ratio and 18% a time reduction.",
+      "evidence": "UC-S1/NOTES.md:77-80; raw cloud jsonl: p2sep/sparse time 0.823, 0.925 (96x192) and 1.097, 1.359 (64x128).",
+      "severity": "minor"
+     }
+    ]
+   }
+  },
+  {
+   "label": "math_code:evidence",
+   "result": {
+    "reviews": [
+     {
+      "claim_id": "C7",
+      "verdict": "stands_with_correction",
+      "severity": "minor",
+      "finding": "I could not refute the mathematics. My own exact computation gives the same two polynomials, R_{4/5}(-inf) = -1.44239 for g=8/25, and no root of D-N or D+N on [43/50,2]. Both halves of the N04 theorem also check out. Three corrections are needed. (a) The limit 'necessary condition only' omits a concrete counter-fact: inside the proved window the scalar imaginary-axis condition fails for theta above about 1.479. The y^3 coefficient of the defect is negative at theta=3/2 and theta=2, with |R(iy)| up to 1.00016 at theta=2. So [43/50,2] is not a window in which the scalar A-stability obstruction vanishes, yet section 12 item 6 uses it as the basis for a refresh experiment. (b) e8_n04.py rechecked only the low interval (L,U on (1e-6,67/200]). It never evaluates the high-interval part (H_1/2, H_1) nor the endpoint at 0, so 'N04 theorem: re-derived, Sturm agrees' covers about half the proof. The omitted half is in fact correct. (c) '4개 표 모두 R(-inf) < -1' is mislabelled: g=8/25 is not one of the eight N04 tables, so only three of the four values are tables. MathHarness proved polynomial inequalities. The step from R_theta to those polynomials was done outside the ledger.",
+      "evidence": "Computed with sympy: the y^3 coefficient of |D|^2-|N|^2 at g=8/25 has roots theta = 0.2191, 0.3721, 0.6778, 1.4790, 5.0646; E(1.5)<0 on y in (0,0.0326), E(2)<0 on (0,0.716). H_1/2 has 0 roots on [21/25,1] and value -222821/14745600 at 1; H_1 has 0 roots on [1,9/2] and value -8353/7200; L,U have 0 roots on [0,67/200]. scripts/e8_n04.py section 2 contains only Lp, Up. The R2-N04/PROPOSALS.json registry is {1/4,3/10,5/16,1/3,7/20,3/8,2/5,3/5}. AUDIT_REPORT.md:135.",
+      "suggested_fix": "Add to C7 limits and to sections 4.3 and 12.6: 'the scalar imaginary-axis condition already fails for theta > 1.479'. Either add the H_1/2, H_1 and [0,67/200] counts to e8_n04.py, or state that only the low interval was rechecked. Replace '4개 표' with '4 g values (3 of the 8 N04 tables plus 8/25)'."
+     },
+     {
+      "claim_id": "C9",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "The counts stand: 32 UCT calls (9+0+12+8+2+1), 4 Beta failures, no allocation-decided failure on recomputation, no pick call in the R2 scripts, and 1.0246 and 1.0656 as recorded. The causal sentence is not supported. q is a genuinely skewed ranking, but no evidence shows it changed any decision. The fixed topology already put N02 (workspace) after N01, the DAG and the N01 q were committed together, and the audit itself says no execution path reads POLICY_STATE except asserts. GATE section 3.3 ('기회 가중치가 ... N02를 먼저 고르게 했다') and MATHHARNESS section 4.1 ('목적으로 치환된 계산 경로가 여기다') therefore present a conjecture as fact. Two numbers are also misdescribed. First, 0.52 is the observed share vector v; the stored q after the update was 0.3098. Second, counter-evidence is omitted: after N02 the same 50/50 rule ranked actual_enclosure first (0.369), predictor second (0.204) and target_witness_context at 0.068, so the ranking corrected itself once the allocations were removed. N03 then worked on the proof seams.",
+      "evidence": "R2-N01/MATHHARNESS_WEIGHTS.json certified.observed 0.51964 versus after 0.30982; R2-N01/REPORT_KO.md:16 'q certified target 0.309822'. research/vigilode_r2/POLICY_STATE.json opportunity.certified: actual_enclosure 0.36893, predictor 0.20392, target_witness_context 0.06841. Commit 2c29a118 'freeze second-release R2 DAG and execute N01 cost profile' holds both the DAG and the weights; TOPOLOGY_LOCK.json lists seven fixed nodes. MATHHARNESS_AUDIT.md section 3, last paragraph.",
+      "suggested_fix": "Reword to 'the q ranking was skewed by the byte share (observed v 0.52, stored q 0.31); whether it caused the choice of N02 is unresolved, because the node order was fixed in the DAG and no code reads q'. Mark GATE section 3.3 as conjectural and add the post-N02 q values."
+     },
+     {
+      "claim_id": "C10",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "The test claim stands as stored: 717/0/7 in 123 binaries plus doc tests; per-binary rows sum to 716 and the second doc line explains the difference; the 118 selected tests also sum correctly. 'frg_inner_budget is used only by tests' stands. The literal sentence '45% is not reached from ANY facade entry point' is refuted, and so is 'the reachable share is an upper bound'. The probe lists selected solve calls, not the public API. (a) vigilode::execution_policy, hybrid_automaton, split_forcing, cofactor_chart and oscillatory_chart are pub mod or pub use facade API, yet are counted 'not reached' (1,903 lines). (b) With the features the third probe enables (polynomial-events implies retro-dictionary), lib.rs exports vigilode::retro_research. Its modules shared_shift_policy, warp_cubic, complex_shift_jet, shared_shift_jet, fourier_path_candidate (with ::warp), fourier_path_certificate, retro_nonlinear and retro_temporal (5,811 lines) are counted 'not reached'. (c) The five crate root lib.rs files (1,628 lines of declarations and docs) and the test-only file banded_exact_tests.rs (218 lines) are counted as unreached library code. Removing only these gives 87,520/218,264 = 40.1%. (d) Type-only use is invisible to nm; the report's own table shows 24.1% of the core, krylov and integrators subset is named by reached modules. The direction of the finding survives. The number and the bound statement do not.",
+      "evidence": "crates/vigilode/src/lib.rs:195,202,221 (pub mod) and 231,243 (pub use); lib.rs:274-284 retro_research re-exports; crates/vigilode/Cargo.toml features 'polynomial-events = [\"retro-dictionary\", ...]'. harness/src/bin/reach_facade.rs and reach_features.rs contain no call into these modules. crates/rodas5p-integrators/src/rodas5p_fast.rs:3305-3306 (#[path] mod banded_exact_tests). REACHABILITY.json module rows: 1903+5811+1628+218 = 9,560 of 97,080 unreached lines.",
+      "suggested_fix": "Say 'not linked by the 50-odd solve-type entry points listed in the probe'. Drop '어느 진입점에서도' and 'upper bound'. Give roughly 40-45% as an estimate with the known miscounts, or probe the listed public modules. Use the same wording in sections 1.7, 4.1 and 12.8. Section 12.8 proposes cleaning up code on this number."
+     },
+     {
+      "claim_id": "C11",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "D2, D4, D5, D6 and D7 match their evidence. D4 is confirmed at 22,928/8 = 2,866 and 51,800/8 = 6,475 warm numeric factors. D1 and D3 need correction. D1: 'the default for a declared sparse pattern is banded LU' is over-general. The default is banded only if lower+upper < n-1; otherwise it is unpreconditioned matrix-free GMRES, and the audit's own probe shows this for the 2D periodic box. So the 7-14x figure applies to the sphere grids; for wrap-around 2D patterns the default is the D2 route, a case the report does not name. 'No cost model' is correct. D3: the claim gives '선언 밖 결합 ... 오차 0.7~5.9', but undeclared coupling gives 0.726-4.73; 5.89 is the wrong-sign JVP, a different fault. The range starts below 1, so some of these runs met the tolerance. The limit 'R2 facade docs list only the detected kind' is false. The next method's facade doc states the caller's duty, and the integrators module doc states that the aliased case cannot be seen. D5: the break is real, but MethodParams is an input struct outside the quoted promise, and is Default, so `..Default::default()` literals still compile. Only MethodOutputGrid contradicts the Stability text. 24 of the 92 enums are in feature-gated dae_evolution. D2 rests on one grid, one tolerance and one run; the 12x24 sphere without a preconditioner recorded 0 linear failures.",
+      "evidence": "crates/vigilode/src/solve.rs:127-133 and 1843; problem.rs:56-57 '(or routed to matrix-free GMRES when non-banded)'; evidence/e9/probe_accuracy.jsonl '2D periodic box heat' default driver 'rodas5p-mf-fast-transformed-v1'. The same file: undeclared rows 0.726, 1.554, 4.732, 4.169; wrong-sign rows 1.931, 0.739, 5.895. unified/mod.rs:242 'The caller declares true structural sparsity and a deterministic exact linear JVP'; sparse_lu.rs:24-31. lib.rs Stability section names 'public enums and its output structs'; selection/frontend.rs:678 derives Default for MethodParams. pattern_check.jsonl '(no preconditioner)' lin_fail 0.",
+      "suggested_fix": "D1: 'banded LU when lower+upper < n-1 (e.g. sphere), otherwise unpreconditioned matrix-free (e.g. periodic 2D box)'. D3: give 0.73-4.73 for undeclared coupling and 0.74-5.89 separately for the wrong-sign JVP. Docs: 'solve_sparse does not state it; solve_sparse_coloured does (mod.rs:242)'. D5: attribute the broken promise to MethodOutputGrid only, and call MethodParams a source break outside the promise. D2: label it single grid, single tolerance, single run."
+     }
+    ],
+    "other_findings": [
+     {
+      "document": "GATE_AND_OBJECTIVE_RECLASSIFICATION.md section 3 item 3",
+      "finding": "It states as fact that the opportunity weight made the project choose N02 first. No stored decision reads q, and the node order is fixed in the DAG. This contradicts the audit's own statement that nothing but asserts reads the policy state.",
+      "evidence": "MATHHARNESS_AUDIT.md section 3, last paragraph; docs/ssot/vigilode-r2-20261201/TOPOLOGY_LOCK.json; N02 scope in DAG.json gives the allocation seam (20 certified cells) as its reason, not q.",
+      "severity": "major"
+     },
+     {
+      "document": "MATHHARNESS_AUDIT.md section 1 (class transfer row) and section 4 item 2; AUDIT_REPORT.md section 5 item 5",
+      "finding": "It answers '그렇다' to 'was one implementation's failure transferred to the whole method class'. The bookkeeping arm is a class, but the N05 report explicitly refuses this inference, and the posterior changed no selection (N06 still froze sparse-old from that class). This counter-evidence is missing.",
+      "evidence": "research/vigilode_r2/R2-N05/REPORT_KO.md:23 'This does not establish all structured MOL routes are inferior'; R2-N06/FIXED_SELECTION.json selected uc_sphere_sparse_old.",
+      "severity": "minor"
+     },
+     {
+      "document": "MATHHARNESS_AUDIT.md section 3",
+      "finding": "'ProposalBandit.pick을 호출하는 저장된 스크립트는 없다' is true only for research/vigilode_r2. The earlier VR scripts in the same repository do call it. State the scope in the sentence.",
+      "evidence": "docs/vigilode_vr2b_mol_line_stage_20261129/mathharness_select.py:29, docs/vigilode_vr3d_static_common_w_20261129/mathharness_select.py:27, docs/vigilode_vr1b_adaptive_krylov_20261129/mathharness_select.py:28.",
+      "severity": "minor"
+     },
+     {
+      "document": "evidence/e7/E7.json",
+      "finding": "The field ideal_speedup_if_top_recorded_phase_removed = 1.0656 is mislabelled. The value is N01's bound for removing target and guard together, and the top phase alone gives 1.0246. The prose is right, but a reader of the JSON gets the wrong figure. Also time_only_rank is null for all phases.",
+      "evidence": "scripts/e7_mathharness.py reads FINDINGS.json key ideal_speedup_if_target_guard_removed; E7B_alternative.json target_witness_context amdahl_bound_if_removed 1.0246.",
+      "severity": "minor"
+     },
+     {
+      "document": "RELEASE_READINESS_DECISION.md K9, section 3 item 3 and section 4; AUDIT_REPORT.md sections 1.6, 11 and 12 item 2",
+      "finding": "The release text repeats the over-general default-route statement and the '감지되는 종류만' documentation statement. Condition 3 should say the sentence at mod.rs:242 is missing from solve_sparse, not missing from the facade. The default-selection proposal should include wrap-around patterns, whose default is unpreconditioned matrix-free.",
+      "evidence": "crates/vigilode/src/unified/mod.rs:218-229 versus 241-245; crates/vigilode/src/solve.rs:127-133; probe_accuracy.jsonl periodic box rows.",
+      "severity": "minor"
+     },
+     {
+      "document": "AUDIT_REPORT.md section 12 item 8",
+      "finding": "The cleanup recommendation rests on the 44.5% figure alone. At least 9,560 of the counted lines are public facade API, modules exported by the retro_research feature module, crate roots, or a test file. Some could be removed or moved by mistake if the list is used directly.",
+      "evidence": "REACHABILITY.json rows with class not-reached for vigilode::execution_policy, hybrid_automaton, split_forcing, rodas5p_core::shared_shift_policy, warp_cubic, complex_shift_jet, shared_shift_jet, rodas5p_integrators::retro_nonlinear, retro_temporal, fourier_path_*; crates/vigilode/src/lib.rs:274-284.",
+      "severity": "major"
+     }
+    ]
+   }
+  },
+  {
+   "label": "math_code:purpose",
+   "result": {
+    "reviews": [
+     {
+      "claim_id": "C7",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "The polynomial facts hold; I re-derived them. Three problems. (1) The claim text and AUDIT_REPORT 4.3 write |R|<=1 for theta in [43/50,2] without '(-inf)'. Taken literally this is false: at g=8/25, theta=2, z=0.7186i, |R|=1.00016; theta=3 gives 1.00040. I found no violation on the negative real axis. 'This obstacle does not apply to growth-limited refresh' is therefore shown only for the z=-inf condition, and exact-J A-stability does not carry over to every theta in the window. (2) The audit's E8 does not check the high-g half of the theorem (g in [21/25,9/2], H_1/2 and H_1 Sturm counts). 'Re-derived, Sturm, exact agreement' overstates what E8 covers. I ran those counts and they agree. (3) The report recommends one N04 refresh experiment on this theta window but omits the economic counter-evidence in the same THEORY.md. The stage-only ideal speedup is 8/(6r), and 1.15 needs r<=1.159. UC-W1 measured r=1.45-1.97, and 1.3 for the loose bracket. That gives at most 0.92 (1.03 loose), so the proposal cannot reach 1.15 at measured step ratios.",
+      "evidence": "My numpy evaluation of R_theta(z), g=8/25, beta=-p6/m5, on 20001-point log grids on both axes. My sympy Sturm counts: H_1/2 and H_1 have 0 roots, with values -222821/14745600 and -8353/7200. scripts/e8_n04.py contains only L/U on (1e-6,67/200] and no H_u. research/vigilode_r2/R2-N04/THEORY.md 'Conditional depth/economy'. research/unified_combination_referee_20261201/nodes/UC-W1/RESULT.json step_ratio and robustness_posthoc.",
+      "suggested_fix": "Write |R_theta(-inf)| everywhere. State that for theta!=1 the finite-z condition slightly fails on the imaginary axis (1.00016 at theta=2). Add the H_u Sturm counts to E8, or say the high interval rests on the project's own Sturm/Wolfram result. Add the 8/(6r) bound and the UC-W1 r values next to the refresh-experiment recommendation."
+     },
+     {
+      "claim_id": "C9",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "The counts stand: 0 candidate-changing UCT calls, 4 Beta failures, 0 decided by allocation. The causal part does not. The audit says the distortion happened in q and that q 'made N02 be chosen first' (GATE section 3.3; MATHHARNESS section 4.1). No document or script shows q choosing N02. The frozen DAG fixes N01->N02->N03 with N02 titled 'Complete-path workspace and ownership' and scoped to the 'largest allocation site'. NEXT_MUTATION_CONTRACT.json does not cite q. The audit itself says no execution path reads the weights. The allocation goal was written into the node contract; q only mirrors it. Also omitted: after N02 the project's q corrected itself (actual .297, predictor .274, target .209), and N03 targeted enclosure and solve. Number label: 0.52 is the single-observation vector; the recorded q is 0.3098. 'The prior was fixed before seeing the numbers' (section 5) misleads, because E7b is marked 'after results' and the medians had already been seen.",
+      "evidence": "docs/ssot/vigilode-r2-20261201/DAG.json R2-N02 (dependencies, title, scope). docs/ssot/.../nodes/R2-N02.md 'Scientific scope'. research/vigilode_r2/R2-N01/NEXT_MUTATION_CONTRACT.json. R2-N01/MATHHARNESS_WEIGHTS.json:27 (0.5196) versus :51 (0.3098). R2-N02/REPORT_KO.md:18. PREREGISTRATION.md section 2 item 4 and change record 15 ('결과 후'). scripts/e7b_alternative.py:8 says only 'before the numbers below were computed'.",
+      "suggested_fix": "Say: 'q ranked the allocation-heavy stage first, consistent with the allocation-driven node contract; no evidence shows that q selected N02'. Use 0.3098 for recorded q (0.52 = observation). Add the post-N02 q values. Reword the prior sentence: 'fixed before the posterior was computed, after the input medians were known'."
+     },
+     {
+      "claim_id": "C10",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "The 717/0/7 test result and the 'consumers are tests only' statement for frg_inner_budget match the evidence. The 45% is misleading. At least 22,912 of the 97,080 unreached lines (24%) belong to modules under cargo features that are off and that the probes did not enable. These are research-gates (14,491), audit2-* (6,862) and some polynomial-events submodules (1,559). The first two groups, 21,353 lines (22%), are not compiled into any of the three probe binaries or into the default library. Without them the unreached compiled share is 75,727/218,264 = 34.7%. The project already did this separation in commit 67b71bd2 (2026-11-24, 'put the research-gate modules behind a research-gates feature'). The report never mentions it and recommends (section 12 item 8) doing what the 10-21 plan promised, as if nothing had been done. lib.rs, prelude and other declaration-only files with no functions are also counted as unreached. 'N02/N03 code' is wider than frg_inner_budget: those nodes also changed residual_gain, nonnormal_certificate, norms, frg_guard and frg_stage_enclosure, and norms is on normal routes, so 'tests only' needs that limit.",
+      "evidence": "crates/rodas5p-integrators/src/lib.rs:3-157 (#[cfg(feature = research-gates/audit2-*)]). crates/rodas5p-integrators/Cargo.toml:15-17 ('off in the production build'). git 67b71bd2. harness/Cargo.toml features all=[structured, polynomial-events]. My join of REACHABILITY.json with the lib.rs cfg gates: research-gates 14,491, audit2-research 4,644, bateman-authority 1,315, stage-certificate 903. Declaration-only modules total 1,025 lines. git diff --stat 8c0ce7ad 1988a03d -- crates.",
+      "suggested_fix": "Split 'not reached' into 'not compiled by default (research feature)', about 21.4k lines, and 'compiled but unreached', about 75.7k lines (34.7%). Credit 67b71bd2 and restate section 12 item 8 as 'extend the existing gating'. Say 'frg_inner_budget consumers' rather than 'R2-N02/N03 code'."
+     },
+     {
+      "claim_id": "C11",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "D2 is refuted as described. The 204/415, 78 s run is not the default JVP route. The arm calls the opt-in VigilODE::solve_matrix_free(..., ColumnTested). The default Rodas5p::solve uses MfStageSolvePolicy::Shipped, and the facade doc says column-tested policies 'opt into the performance tier'. I found no stored measurement of the shipped default on this problem. D3: the claim gives 0.7-5.9 tolerance units for undeclared coupling, but 5.89 comes from the wrong-sign JVP; undeclared coupling tops out at 4.73. The 0.726 cases are below tolerance, so they are correct successes. The sparse and default rows are numerically the same for undeclared coupling. 'R2 facade docs list only detected kinds' is also too strong: solve_sparse_coloured says the caller declares true structural sparsity and an exact JVP, and sparse_lu.rs states the undetected case. D5: the compile break is real. The plan already proposes 0.3.x with the version decided at the final node (N07, not run), so an unbumped development branch is not itself a defect. The two breaks came from UC commits aabe9878 and c93e9b86, not R2 nodes. D1 and D2 are performance issues and do not fit the preregistered 'actual defect' definition (wrong result, panic, hang, or behaviour contradicting docs).",
+      "evidence": "harness/src/bin/sphere_wp.rs:28. crates/vigilode/src/unified/mod.rs:121-122. crates/vigilode/src/solve.rs:371,502,566. rodas5p_matrix_free_fast.rs:112-119 (#[default] Shipped). evidence/e9/probe_accuracy.jsonl (4.732, 4.169, 1.554, 0.726; wrong sign 5.894). unified/mod.rs:239-243. sparse_lu.rs:28-31. docs/ssot/vigilode-r2-20261201/RESEARCH_PLAN_KO.md line 2 ('proposed scoped 0.3.x distribution, exact version decided at final node'). git log -S'CommittedWindows' and -G'lagged_relaxation' efcad405..6dc32162. PREREGISTRATION.md section 6.",
+      "suggested_fix": "Rename D2/K10 to 'opt-in ColumnTested matrix-free arm' and mark the shipped default as not measured. Split D3 into undeclared coupling (0.73-4.73) and wrong-sign JVP (0.74-5.89). Quote the existing coloured-plan precondition and say it is missing from solve_sparse and Jacobian::SparseJvp. For D5 cite the planned 0.3.x and attribute the breaks to UC. Put D1/D2 under 'performance and default choice', not 'actual defect'."
+     }
+    ],
+    "other_findings": [
+     {
+      "document": "RELEASE_READINESS_DECISION.md",
+      "finding": "K10 and the section 4 defect row repeat the wrong attribution ('JVP-only matrix-free default route'). K10 condition 4 is marked as failed, although the rule compares against the existing RC2 path and the report says RC2 uses the same kind of path as its baseline. K9 (same situation) is marked 'baseline'. EXPERIMENTAL_ONLY is defined as 'independent evidence missing', which does not match the stated reason (slow but over-accurate). A release lead would believe the shipped default was tested and failed.",
+      "evidence": "RELEASE_READINESS_DECISION.md K9/K10 rows and section 4; harness/src/bin/sphere_wp.rs:28; PREREGISTRATION.md section 6 items 2-4; crates/vigilode/src/release_endpoint.rs:168 (ColumnTested is the RC2 release-endpoint policy, not Rodas5p::solve)",
+      "severity": "major"
+     },
+     {
+      "document": "AUDIT_REPORT.md",
+      "finding": "Section 12 item 5 and summary item 6 call for changing the JVP-only default route on the basis of D2, but the shipped default was never run on this problem. Run Rodas5p::solve with Jacobian::Jvp once, or present the item as applying to the opt-in or release-endpoint ColumnTested policy.",
+      "evidence": "harness/src/bin/sphere_wp.rs:26-29 (four arms: sparse, banded, mf=ColumnTested, p2sep; none is Rodas5p::solve with a bare JVP)",
+      "severity": "major"
+     },
+     {
+      "document": "RELEASE_READINESS_DECISION.md",
+      "finding": "The 'rule as written' column is not applied consistently. K1 is BLOCKED_BY_ACTUAL_DEFECT because one doc sentence is wrong. K4 also has a wrong doc sentence that the audit itself lists as D7 ('a poor declaration costs iterations and no accuracy', while probes show 27 and 21 rejected steps), yet its literal result is CONDITIONAL with condition 3 met. By the same rule K4 is also BLOCKED.",
+      "evidence": "crates/vigilode/src/spatial/preconditioner.rs:13-14; evidence/e9/pattern_check.jsonl rows 'linear rate +200' (rejected 27 and 21); PREREGISTRATION.md section 6 (BLOCKED = behaviour different from the docs)",
+      "severity": "minor"
+     },
+     {
+      "document": "GATE_AND_OBJECTIVE_RECLASSIFICATION.md",
+      "finding": "Row 24 says R2 added the MethodOutputGrid variant and the MethodParams fields. They came from UC nodes before the R2 DAG started. MethodParams is an input struct with Default, and the Stability section promises non_exhaustive only for enums and output structs. The broken promise is therefore the enum; the struct-literal break is a compatibility issue, not a contradiction of that text. Of the 92 enums without the attribute, 24 are in the feature-gated dae_evolution modules.",
+      "evidence": "git commits c93e9b86 (UC-P3) and aabe9878 (UC-C4) precede 2c29a118; crates/vigilode/src/selection/frontend.rs:678-679 (derive Default); crates/vigilode/src/lib.rs Stability section; my enum scan: 144 total, 92 without, 24 under dae_evolution",
+      "severity": "minor"
+     },
+     {
+      "document": "MATHHARNESS_AUDIT.md",
+      "finding": "The number of exact N04 proofs differs between documents. AUDIT_REPORT section 9 says two N04 inequalities plus Cayley. The section 13 table says four exact proofs. The evidence file lists three N04 claims plus Cayley.",
+      "evidence": "evidence/e8/E8E_mathharness.json claims (C09996136ab, C9c6fd1ff9f, Cddad7c35d6-215a0e, C6c413f0237); AUDIT_REPORT.md section 9 and section 13 E8 row",
+      "severity": "minor"
+     }
+    ]
+   }
+  },
+  {
+   "label": "history:evidence",
+   "result": {
+    "reviews": [
+     {
+      "claim_id": "C1",
+      "verdict": "stands_with_correction",
+      "severity": "minor",
+      "finding": "The core facts are right: the quoted question, eight gates, no allocation or spatial-order gate, and a commit that is not an ancestor of the base. But the claim and AUDIT_REPORT 1.1 and 3.1 shorten the question. The original sentence also requires 'no explicit Jacobian assembly and no fast-path Newton' and cutting the 8-stage sequential path, and 'explicit Jacobian builds 0' is gate number 1. So 'the purpose is compute economy, the rest is means' is an interpretation, not established. Summary item 2 then presents sparse direct (Jacobian assembled from JVPs, then LU) right after the G0 question without saying it fails that gate. Only GATE row 11 says so, and RELEASE line 88 (G0 not reached) lists only speed, depth and order.",
+      "evidence": "git 8985ad62:research/generic_vectorized_jf_v1/00_SCOPE_LOCK_KO.md lines 12-15 (full question), 19-26 (8 gates, line 19 = explicit Jacobian 0); merge-base --is-ancestor 8985ad62 6dc32162 returns 1; the commit is contained only in two archive/* remote branches.",
+      "suggested_fix": "Quote the question in full. Mark 'economy is the purpose' as interpretation. In AUDIT_REPORT 1.1-1.2 and RELEASE line 88, state that sparse direct is outside the JF lane and does not meet G0 'explicit Jacobian builds 0'."
+     },
+     {
+      "claim_id": "C2",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "Confirmed: AGENTS.md quotes and lines, the sha, the 10-17 date, zero 'alloc' hits in the four RC2 documents, and the R2 and N06 quotes. I found no tracked zero-allocation gate at the last commit before 10-17. Three corrections. (1) The linked statement that the 10-17 file demoted wall time is misattributed. STATISTICAL_AUTHORITY_HOLD was already tracked on 2026-09-30/10-01, after preregistered timing-coverage studies FAILED. The AGENTS.md line itself cites that hold (R2-STAT-01, R4-STAT-DEV-01) and covers only single-process wall time. No audit document mentions the hold or those failures. (2) 'Cause of rejection in R2-N02' is wrong: N02 closed certified warm allocation as PASS_SCOPED and was rejected on speed. (3) The zero-allocation gate also appears in a tracked plan that carries the owner's byline and commit name. It is co-authored by Claude, so it is not proof of an instruction, but the audit labels it 'agent' and does not disclose this.",
+      "evidence": "docs/REAUDIT_R3_CLOSURE_20261001.md:60-62,104 (file first added 2026-09-30); commit 96639dbf9 (2026-10-01) 'wall seconds are diagnostics, no speed claim'; /home/cosmosapjw/vigilode/AGENTS.md:41; R2-N02/NODE_CLOSEOUT.json acceptance: complete_certified_warm_allocation PASS_SCOPED_20_CELLS, performance VALID_NEGATIVE_TRAINING; PRODUCTION_PLAN_20261020.md:3 (byline), :19, :102 'zero heap allocation per step after setup', commit e0a2f9f53 (owner-named author, Claude co-author).",
+      "suggested_fix": "Attribute wall-time demotion to the 09-30/10-01 hold (with its failed coverage studies) and only zero allocation to the 10-17 file. Quote 'single-process wall time'. Change the claim to 'N02 promotion condition, N06 condition and stated rejection reason'. Disclose the owner byline and Claude co-authorship of the plan; keep 'who instructed' unresolved."
+     },
+     {
+      "claim_id": "C3",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "The core holds: 66 NO_FROZEN_CANDIDATE rows, 4 unmatched, 6 references refused, caps hit. But 'closeout fixed qualification=False' is not a cause of 0/70. closeout.py was written AFTER the measurement and hard-asserts the observed outcome (6 reference refusals, timed_invocations==0, allocation>0), so its matched-and-timed branch is dead code. The frozen runner campaign.py has no such rule; it times matched rows. What was preregistered is the allocation criterion itself. The 'unused capability path' is also not a cause: the lock applies it only 'if no equivalent baseline exists', but RC2 and P1 both returned on 64x128@1e-6. Scope fixes: the 120 s cap was below known cost for 3 of 4 rows (64x128@1e-6 was known at 85 s local / 113 s cloud and finished). The unattainable limit is the JVP one (RHS passes at 64x128). 20,219 and 1,390 are over-precise: the UC reference (sparse rtol 1e-10) itself has error 1.28e-11, versus comparator errors 3.93e-11 and 2.31e-11. With that uncertainty they are about 15,000-30,000 and 900-3,100. The conclusion survives: my check shows even the tolerance grid 1e-3..1e-9 gives no match (sparse E at 1e-9 is 3.10x RC2's 1e-6 error, at 1e-10 0.46x).",
+      "evidence": "R2-N06/closeout.py:11-17,25,55; original worktree mtimes RESULTS.json 20:07:07, closeout.py 20:12:50; campaign.py frozen in 5caefed7 (19:57), closeout first in ee28c074 (20:13); node R2-N06.md:9 'complete alloc zero'; VALIDATION_LOCK.json:753; RESULTS.json cal_RC2/P1_64_1e-06 RETURNED 82.29/83.79 s; UC_S1_64x128.jsonl (local, cloud); E4L_rows: sparse 64x128 E=8.55e-11 (1e-9), 1.279e-11 (1e-10); E3 RC2 E=2.76e-11; E1.json and REFERENCE_REFUSAL_DIAGNOSTICS.json numbers re-read and consistent.",
+      "suggested_fix": "Remove 'qualification=False' and 'unused capability path' from the causes of 0/70. Say the closeout hard-codes an already observed outcome and lists allocation as the reason. Write '3 of 4 rows' for the cap, 'JVP limit, matrix form' for the reference, and 'of order 1e3 and 1e4' for the ratios. Attribute the one-tolerance choice to N06 PROTOCOL (46a1e69a, 19:53). Keep N06 unmatched."
+     },
+     {
+      "claim_id": "C8",
+      "verdict": "stands_with_correction",
+      "severity": "minor",
+      "finding": "Not refuted. no_regress is the only failed condition, and it uses a whole-call probe including setup, against protocol line 10. The peak increase is exactly the caller-owned colour vector: 512*8-80=4016 and 2048*8-592=15792 bytes, matching the stored peaks; requested bytes go down for six colours. Corrections: the 2866/6475 hot counts are for 64x128 and 96x192, not the N05 grids (148 and 691). 'No speed effect' is too strong: all four row medians exceed 1 (1.009-1.056) and only two grids exist, so write 'not resolved, about 2%'. [0.87,1.08] is the audit's own bootstrap; N05 stored [0.8599,1.0772]. PROCEDURE_ERROR applies only to the six-versus-old sub-decision; old beats P2 4/4 regardless. One alternative reading is not discussed: N05 never recorded a setup/hot split, so the 'explicitly accounted' exception could not be invoked from its data.",
+      "evidence": "reference_audit.py:122-125; R2-N05/PROTOCOL.json:10; TRAINING_RESULTS.json peaks 932744/936760 and 4055917/4071709, summary 0_1 lower95 0.85986; E5c: next_8_factors 1184/8=148, 5528/8=691, 22928/8=2866, 51800/8=6475; E6.json lo95 0.8694; E6B row medians.",
+      "suggested_fix": "Cite 148/691 for N05 grids, give the stored interval beside the recomputed one, replace 'no effect' by 'unresolved about 2%', limit PROCEDURE_ERROR to the six-colour sub-decision, and mention the missing setup/hot split."
+     }
+    ],
+    "other_findings": [
+     {
+      "document": "GATE_AND_OBJECTIVE_RECLASSIFICATION.md row 14 (also AUDIT_REPORT.md 1.3 and 5.2)",
+      "finding": "'The verdict was in the code before the measurement' and 'the qualification design fixed the outcome first' are untrue as stated for closeout.py. The script is post-hoc and can only run on the observed outcome. The preregistered item is the allocation criterion in the node contract. This misleads the lead into thinking the runner was rigged.",
+      "evidence": "closeout.py:12-17 asserts 6 counterexamples, 6 refusals, timed_invocations==0; mtime 20:12:50 versus RESULTS.json 20:07:07 in the original worktree; campaign.py (5caefed7) has no allocation-based qualification.",
+      "severity": "major"
+     },
+     {
+      "document": "GATE_AND_OBJECTIVE_RECLASSIFICATION.md section 3 item 1 and row 15; AUDIT_REPORT.md 1.1, 3.4, 5.1",
+      "finding": "'After 10-17 the direct measure of the original question was not a decision metric until late R2' is false. Matched-error wall time was a tracked gate throughout, and N02/N03 were rejected on paired wall speed, as the audit's own row 2 says. Wall-time demotion also predates 10-17.",
+      "evidence": "PRODUCTION_PLAN_20261020.md:20 (G-B: matched-accuracy wall time within 1.5x); v0.3 VALIDATION_PROTOCOL.md:89 (30 paired reps, lower95>=1.15); GATE row 20 (UC-P2 A3 wall<=0.7); REAUDIT_R3_CLOSURE_20261001.md:62 for the earlier hold.",
+      "severity": "major"
+     },
+     {
+      "document": "GATE_AND_OBJECTIVE_RECLASSIFICATION.md row 13 and section 4 item (ii)",
+      "finding": "The lock's capability-parity exception is presented as available for sparse direct. Its condition, 'no equivalent baseline exists', is not met: RC2 and P1 solved the same problem, and the audit itself uses the RC2 banded path as a same-problem baseline. Evaluating sparse as a feature extension is an owner decision, not an unused clause of the lock.",
+      "evidence": "VALIDATION_LOCK.json:753; RESULTS.json cal_RC2_64_1e-06 RETURNED 82.29 s; AUDIT_REPORT.md section 7 items 5-6.",
+      "severity": "major"
+     },
+     {
+      "document": "GATE_AND_OBJECTIVE_RECLASSIFICATION.md row 1",
+      "finding": "The R2 plan line is quoted only as 'separate target'. The same line also makes complete allocation part of the requirement for a narrower successor release, so the quote understates the plan.",
+      "evidence": "docs/ssot/vigilode-r2-20261201/RESEARCH_PLAN_KO.md:5 'a narrower successor release requires ... scoped accuracy/work/complete allocation'.",
+      "severity": "minor"
+     },
+     {
+      "document": "MATHHARNESS_AUDIT.md section 2 table",
+      "finding": "The column is headed 'lower 95 (vs native)' but the N05 row is old/six, i.e. against greedy sparse. The value 0.869 also differs from the stored 0.8599 without a note. The conclusion (below 1.15) is unchanged.",
+      "evidence": "R2-N05/TRAINING_RESULTS.json summary 0_1 lower95 0.8598587; E6.json lo95 0.8694297.",
+      "severity": "minor"
+     },
+     {
+      "document": "SOURCE_IDENTITY.json lines 150-153",
+      "finding": "'not in git history' needs precision: the path AGENTS.md exists in git history (5 blobs in other commits). None has this sha and none contains 'alloc', so the substance holds, but a reader can refute the literal sentence.",
+      "evidence": "git log --all -- AGENTS.md: 6e4d94d1d, c224e0d10, 178da2d8d, 29e780569, bc338180c; none hashes to de166fcc.",
+      "severity": "minor"
+     }
+    ]
+   }
+  },
+  {
+   "label": "history:purpose",
+   "result": {
+    "reviews": [
+     {
+      "claim_id": "C1",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "The core facts hold: the single question, eight conditions, no allocation or spatial-order condition, and the commit is not an ancestor. The reading is too narrow in four ways. (1) AUDIT_REPORT 3.1 quotes the question with an ellipsis exactly where the source says '8-stage sequential critical path를 batching/vectorization으로 줄이고', then concludes that computational economy was THE purpose and formal conditions were means. Stage batching, no explicit Jacobian and no Newton are part of the question itself. (2) An owner record is omitted. OD-14 in the same file the audit cites for OD-1 says the G0 targets (zero explicit J / Newton in the fast lane) 'take priority'. GATE row 11 attributes this gate to 'agent' only. (3) The sparse direct result headlined as success builds Jacobians (N06 candidate: jacobian_builds 10), so it fails the first original gate. It is also compared in the headline with banded LU, not with the original comparator (protected matrix-free). The comparison with that comparator (140x) is one unrepeated run. (4) The document is one branch's scope lock ('이 branch의 중심 연구 질문'), agent-authored. The audit calls it 'original purpose' while discounting AGENTS.md for having no owner record. The later owner ratification (OD-L1-4, OD-14) is what gives G0 authority and belongs in C1.",
+      "evidence": "git 8985ad62:research/generic_vectorized_jf_v1/00_SCOPE_LOCK_KO.md lines 1-26; git merge-base --is-ancestor exit 1; docs/agent/unified_local_agent_20261109/OWNER_DECISIONS_20261110.json:89-92 (OD-14; no mention in any audit .md by grep); OWNER_DECISIONS_20261116.json OD-L1-4; R2-N06/QUALIFICATION.json uc_sphere:1 candidate counters jacobian_builds=10",
+      "suggested_fix": "Quote the question without the ellipsis. Say the purpose was same-error speed under step economy, stage batching and JF constraints. Add OD-14 to GATE section 0 and row 11. State in summary item 2 that sparse direct does not answer the original JF question and that 7-14x is against banded LU. Mark the original lock as agent-authored for one branch, later ratified by the owner."
+     },
+     {
+      "claim_id": "C2",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "The AGENTS.md quotes, sha256 and mtime are right, the four RC2 documents contain no 'alloc', and the R2-N02/N06 uses are right. The chain to R2 is not established. (1) A different, git-tracked AGENTS.md (commit 6e4d94d1, 2026-11-30, 'requested by the user') is in the R2 tree and contains no allocation rule. The audit never mentions it. The VG-1 file is untracked and sits only in the main worktree. No file in docs/ssot, vigilode_v03 or vigilode_r2 cites VG-1, so 'this file caused the R2 gates' is conjecture. (2) Zero-allocation gates predate 10-17: SPD02 gate item 6 (10-05) and the G2 allocator-sweep FAIL (10-04, 84ffbf811). Only PREREGISTRATION section 4 mentions the first; C2 and GATE row 1 omit both. (3) After 10-17, the owner-approved L1 programme carries 'Zero allocations per step' as an acceptance check (V15), together with a wall-time check. That is not an owner request, but it belongs beside 'no owner record found'. (4) The companion claim that wall time was not a verdict metric 'until late R2' is contradicted: G0_SPEED median speedup 1.15 (11-12 matrix), V15 'Wall time at most 1.05x', the U11 G0 speed verdict, UC-P2 wall <= 0.7. AGENTS.md:41 restates STATISTICAL_AUTHORITY_HOLD for single-process timing, which dates from the 09-30 and 10-01 re-audits; GATE row 15 hides that reason. I could not search chat transcripts (permission denied), so the owner question stays unresolved.",
+      "evidence": "git show 6dc32162:AGENTS.md (no 'alloc'); git grep VG-1 6dc32162 -- docs/ssot research/vigilode_r2 research/vigilode_v03: 0 hits; research/spd02_lu_column_extents_20261005/PREREGISTRATION.md:88; docs/agent/production_solver_program_20261112/TASK_CONTRACTS.json:792-793; PRODUCTION_GATE_MATRIX.json G0_SPEED; research/production_loop_20261116/PLAN_KO.md:25; git 1ba914dc2 FINDINGS.json:221 (R2-STAT-01); docs/REAUDIT_R3_CLOSURE_20261001.md:62,104",
+      "suggested_fix": "Reword: 'the earliest project-wide rule found is the local 10-17 file; node-level gates existed from 10-05; whether it caused the V03/R2 gates is unresolved, because the tracked AGENTS.md has no such rule.' Cite the tracked AGENTS.md and the V15 contract. Replace GATE section 3 item 1 with the measured history (wall gates existed but were often NOT_RUN or HOLD) and give the statistical reason."
+     },
+     {
+      "claim_id": "C3",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "Two of the five listed causes are wrong as written. (a) closeout.py did not fix the verdict in advance. Its mtime is 20:12:50, after the campaign (20:07:07), diagnosis and audit (20:08:28). It was first committed together with RESULTS.json in ee28c074; campaign.py and reference_worker.py were pinned earlier in 5caefed7. It asserts the observed outcome (6 refused references, timed_invocations==0, alloc>0), so its 'matched and timed' branch is unreachable and it would abort if allocation passed. GATE row 14 'the verdict was in code before the measurement' and AUDIT 5.2 'even if N06 passed allocation it could not qualify' are refuted. The preregistered rule is R2-N06.md:9 'complete alloc zero'. (b) [0.8,1.25] did not conflict at the lock. The lock allows 7 tolerances per arm, and the audit's own E4L sparse errors at 1e-9/1e-10 are 8.55e-11/1.28e-11, bracketing RC2's 2.76e-11. The conflict came from the single nominal rtol in N06 PROTOCOL.json, frozen at 19:53 (46a1e69a). Other points: the 168 s and 1,390/20,219 data were committed at 13:03 (ce1993d4), not 16:07. Both ratio denominators (3.9e-11, 2.3e-11 absolute) are below the 1e-10 the audit itself calls meaningless; only 1,163 is independently checked. The 120 s cap exceeds the recorded 85 s for 64x128@1e-6, and that run returned. The capability path applies only 'if no equivalent baseline exists'; the audit's own banded RC2 path is an equivalent baseline. N06 never claimed 0/70 as a performance result, and its plan disclosed 'matrix-free heavily overaccurate ... no matched speed claim'. P1 is the original G0 comparator. 'Unmatched' stands.",
+      "evidence": "ls mtimes in vigilode-r2-economy worktree R2-N06; git log closeout.py and campaign01/RESULTS.json both ee28c074 20:13:18; closeout.py:1,12-17,23-27; VALIDATION_LOCK.json:753-765 (max_grid_values_per_arm_case 7); R2-N06/PROTOCOL.json 'calibration'; E4L_analysis.json table 64_sparse, matrix_free_64x128; git show ce1993d4 UC_S1_64x128.jsonl (8 rows, unchanged by 8379cf25); R2-N06/REPORT_KO.md; RESEARCH_PLAN_KO.md:20",
+      "suggested_fix": "Remove 'qualification=False fixed' from C3, summary item 3, 5.2, GATE row 14 and section 3 item 2, and from follow-up 7. Replace it with the preregistered 'complete alloc zero' rule. Move the ratio conflict from the lock to the 19:53 single-tolerance PROTOCOL. Date the data ce1993d4 13:03. Report 1,163 as the checked ratio and mark 20,219 proxy-limited. Limit the cap point to three of four rows. Drop the capability-path argument or state its 'no equivalent baseline' condition. Say N06 itself classed the rows as inconclusive."
+     },
+     {
+      "claim_id": "C8",
+      "verdict": "stands_with_correction",
+      "severity": "minor",
+      "finding": "The rule mismatch is real: the code compares whole-call bytes including setup and drop, while the protocol exempts setup 'explicitly accounted'. The numeric factor allocates the same in both arms on the N05 training grids too. Corrections: (1) 2866/6475 belong to 64x128/96x192, which N05 was forbidden to run; on N05 grids the per-factor counts are 148 and 691. (2) Only the peak clause failed. Requested bytes fell in all four rows (-27,962, -27,962, -114,234, -114,234) while peak rose +4,016/+15,792; the audit omits this, which strengthens its case. (3) 'Caller-owned colour vector' as the cause of the peak is inferred: E5c builds the plan inside the setup window and shows six-colour setup peak equal or lower on the N05 grids (277,384 vs 277,464; 1,123,864 vs 1,124,456). (4) 'Speed effect none' is too strong. The frozen interval is [0.860,1.077] (GATE prints [0.87,1.08], the audit's re-bootstrap, without saying so), and [0.995,1.051] comes from two grids: 'no effect shown'. (5) 'Procedure error' is one reading. Setup was never separately accounted in N05, so the exemption's condition was arguably unmet and the audit's own prereg calls the original rule undecidable from stored data. (6) Missing counter-evidence: under the same frozen rule sparse-old passed matched 4/4 vs p2-separable at 1.848 [1.793,1.946], R2's only matched speed result passing the 1.15 rule. It is absent from AUDIT_REPORT section 6.",
+      "evidence": "R2-N05/reference_audit.py:120-125; R2-N05/PROTOCOL.json 'matching'; R2-N05/TRAINING_RESULTS.json summary 0_1, 2_0 and allocations (differences computed); evidence/e5/E5c_setup_hot.jsonl (16x32, 32x64 rows); evidence/e6/E6.json N05 old/six lo95 0.8694; E6B_cluster.json",
+      "suggested_fix": "Use 148/691 for N05. Say only the peak clause failed and that requested bytes dropped. Mark the colour-vector cause as inferred. Write 'no speed effect shown (2 grids)'. Give the frozen interval [0.860,1.077]. Add the N05 2_0 result to the N05 row."
+     }
+    ],
+    "other_findings": [
+     {
+      "document": "RELEASE_READINESS_DECISION.md",
+      "finding": "The column '규칙 그대로' is not the literal rule for all rows. K1 is BLOCKED because undeclared coupling passes silently and a doc sentence is wrong. K9 (banded) has the same silent pass, per GATE section 2 item 2 ('두 경로 모두 성공'), and condition 3 is marked △, yet it is CONDITIONAL, which requires 1-3 met. K4 also has documentation that differs from behaviour (D7, 27 rejected steps) but is literally CONDITIONAL. K10 has measured failure of condition 4, not 'lack of independent evidence', so EXPERIMENTAL_ONLY is not what the rule says.",
+      "evidence": "PREREGISTRATION.md section 6 category rules; RELEASE_READINESS_DECISION.md section 2 rows K1, K4, K9, K10; GATE_AND_OBJECTIVE_RECLASSIFICATION.md section 2 item 2; AUDIT_REPORT D3, D7",
+      "severity": "major"
+     },
+     {
+      "document": "AUDIT_REPORT.md",
+      "finding": "Section 5.3 criticises the N06 comparators as weak without saying that P1 (protected matrix-free RODAS5P) is exactly the comparator the original question names and R2-N06.md mandates. The fair criticism is narrower: the RC2 arm duplicates P1 bit for bit and omits RC2's declared-pattern route.",
+      "evidence": "00_SCOPE_LOCK_KO.md lines 12-15; R2-N06.md 'Compare RC2 and protected P1'; R2-N06/REPORT_KO.md 'RC2와 P1은 bitwise endpoint/work 동일'",
+      "severity": "minor"
+     },
+     {
+      "document": "GATE_AND_OBJECTIVE_RECLASSIFICATION.md",
+      "finding": "Row 2 and section 0 say the R2 DAG changed the speed gate to 'lower 95%'. R2 DAG.json has only speedup_min 1.15 and no 'lower' text; the bound is in RESEARCH_PLAN_KO.md:5 and R2-N06.md. The V03 DAG g0_targets is also plain speedup_min 1.15.",
+      "evidence": "grep -c lower docs/ssot/vigilode-r2-20261201/DAG.json = 0; DAG.json:307-317; V03 DAG.json g0_targets; RESEARCH_PLAN_KO.md:5",
+      "severity": "minor"
+     },
+     {
+      "document": "GATE_AND_OBJECTIVE_RECLASSIFICATION.md",
+      "finding": "The R2 plan is quoted only as 'separate target' for allocation. The same paragraph makes 'scoped accuracy/work/complete allocation' part of a narrower successor release. The full sentence should be shown, because it can be read as a release condition or as allocation accounting.",
+      "evidence": "docs/ssot/vigilode-r2-20261201/RESEARCH_PLAN_KO.md:5 'a narrower successor release requires concrete positive matched performance, preserved existing support, scoped accuracy/work/complete allocation'",
+      "severity": "minor"
+     }
+    ]
+   }
+  },
+  {
+   "label": "completeness",
+   "result": {
+    "reviews": [
+     {
+      "claim_id": "SECTION 3.6 (R2-N07 contract and execution state)",
+      "verdict": "refuted",
+      "severity": "major",
+      "finding": "Not delivered. The commission names R2-N07 'contract and current execution status'. The string N07 does not occur in any audit .md or .json file. N07 is not executed but 'ready', and the N06 closeout has already written its answer ('NO_RELEASE decision ...'). The N07 contract itself says no solver is published if N06 has no eligible economic candidate. That rule is what actually blocks an intermediate release, and it has no row in the gate table. The CONDITIONAL release advice is never reconciled with it.",
+      "evidence": "grep N07 in audit *.md/*.json: 0 hits. research/vigilode_r2/EXECUTION_STATE.json:165-173 (N07 execution_state 'ready', outcome null); R2_SSOT.json next_node R2-N07; research/vigilode_r2/R2-N06/SUPPORT_SCOPE.json next_node R2-N07 and next_action 'NO_RELEASE decision ...'; docs/ssot/vigilode-r2-20261201/nodes/R2-N07.md 'If N06 has no eligible economic candidate, do not publish a solver'",
+      "suggested_fix": "Add an N07 paragraph to AUDIT_REPORT and RELEASE_READINESS: contract, state, pre-written outcome. Add a gate row. Give the owner explicit options: run N07 as written (NO_RELEASE), amend its rule, or keep it unexecuted and decide a scoped release outside the DAG."
+     },
+     {
+      "claim_id": "SECTION 6.0 (all major gates): narrower-release rule missing",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "The gate table omits two rules that bear directly on the commissioned question. (1) The R2 plan requires of a narrower successor release 'concrete positive matched performance ... scoped accuracy/work/complete allocation'. (2) The lock's release_scope_rule also says 'Existing RC2 support may not regress'. Row 13 quotes only the capability-parity half; row 22 attributes the HOLD to G0 plus spatial order. The performance and allocation condition on narrow releases is therefore never reclassified, and the no-regression condition is never tested.",
+      "evidence": "docs/ssot/vigilode-r2-20261201/RESEARCH_PLAN_KO.md:5; VALIDATION_LOCK.json:753; GATE_AND_OBJECTIVE_RECLASSIFICATION.md rows 13 and 22; grep 'narrower' in the audit .md files: 0 hits",
+      "suggested_fix": "Add a row for the narrower-release rule (it mandates both matched speedup and complete allocation) with category, corrected reading and impact. State that RC2 support-scope performance regression was not measured."
+     },
+     {
+      "claim_id": "SECTION 6.0 (gate coverage was narrowed)",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "The commission asks for all major gates. PREREGISTRATION section 7 narrowed this to gates affecting N02-N06 plus the G0 chain. The table contains some extra V03 and UC rows, but nothing systematic on the VR gates, most V03 N01-N12 acceptance rules, switcher/U11 holdout gates or RC2 admission rules. AUDIT_REPORT section 14 does not list the narrowing as not done.",
+      "evidence": "PREREGISTRATION.md section 7, third bullet; GATE table rows 1-24; AUDIT_REPORT.md:235 has no such entry",
+      "suggested_fix": "Disclose the narrowing in AUDIT_REPORT sections 2 and 14 and name the omitted gate families."
+     },
+     {
+      "claim_id": "SECTION 2 (trace the origin of a goal turned mandatory) / C2 / GATE row 1",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "The origin of the allocation gate is told incompletely, and the audit's own counter-evidence was dropped. C2, GATE row 1 and section 3.4 start the history at the 10-17 local AGENTS.md. PREREGISTRATION.md:48 already records a node-level zero-allocation pass criterion from 2026-10-05; it is pass/fail criterion 6 of SPD02. On 08-08 the first imported snapshot already listed 'allocation-free shifted operator' as PROMOTE. AGENTS.md generalised an existing practice.",
+      "evidence": "research/spd02_lu_column_extents_20261005/PREREGISTRATION.md:88 'Zero allocations per step under the new policy', followed by 'Otherwise **FAIL**' (file first committed b077fdad0, 2026-10-05); 83d4405b9:research/00_READ_FIRST_KO.md:8; audit PREREGISTRATION.md:48; neither appears in GATE row 1, C2 or AUDIT_REPORT:64",
+      "suggested_fix": "Add the 08-08 and 10-05 steps to GATE row 1, C2 and section 3.4. Write that 10-17 generalised and hardened an existing node-level criterion."
+     },
+     {
+      "claim_id": "SECTION 3.2 (AGENTS.md): tracked file not examined, causal link asserted",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "There are two different AGENTS.md files; the report discusses only the untracked one in /home/cosmosapjw/vigilode. The R2 worktree has a tracked AGENTS.md (2026-11-30, 'This routing was requested by the user') that contains no allocation or diagnostic_only rule and orders 'Preserve ... original G0 thresholds' and no automatic node additions. It was the instruction file in the R2 checkout. The chain 'untracked VG-1 -> R2-N02/N06 mandatory' is therefore an inference without a link. The 'requested by the user' routing is also relevant to section 3.6, because it is an owner-attributed source for the finite-graph policy that the tables mark as 'agent'.",
+      "evidence": "git show 6dc32162:AGENTS.md (commit 6e4d94d1d); sha256 089f9a0f... in worktrees/vigilode-r2-economy-20261201 versus de166fcc... in /home/cosmosapjw/vigilode; GATE rows 1 and 18",
+      "suggested_fix": "Describe both files. Label the VG-1 -> R2 link 'conjectural' unless an R2 document cites VG-1; the documented R2 source is PRODUCTION_PLAN/V03-N11/RESEARCH_PLAN. Correct the 'agent' label in row 18 to 'agent text, user-requested routing'."
+     },
+     {
+      "claim_id": "SECTION 8 (MathHarness use before R2) / C9",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "The audit looks only at R2-N01..N06. The commission asks whether MathHarness explored real internal mutations and for its original policy, implementation and actual update history. Before R2 it was used heavily. VR3-E drove 256 unique evaluations (228 UCT, 4 mutation, 12 crossover, 12 base) and then 578 attempts to select coefficient tables M1 and SC1, which were executed natively; bandit.pick chose the proposal arm there. The sentence 'no stored script calls ProposalBandit.pick' is false without an explicit R2 limit: 58 stored Python files call .pick(rng). A lead reading the 'UCT influenced nothing' answer gets a project-wide conclusion from R2 only.",
+      "evidence": "MATHHARNESS_AUDIT.md:50; git grep -l '.pick(rng' 6dc32162 -- '*.py' = 58 files, 0 under research/vigilode_r2 and research/vigilode_v03; docs/vigilode_vr3e_peer_modal_mutations_20261129/search.py:62 and REPORT_KO.md:11-12; MATHHARNESS_POLICY.md line 2 'Earlier VR0-VR5 scripts use UCT/ProposalBandit/MapElites'",
+      "suggested_fix": "Limit the sentence and C9 explicitly to R2. Add a short section on VR/M2 use: VR3-E is a real coefficient search with a native negative result. State that the VR/M2 uses were not audited."
+     },
+     {
+      "claim_id": "SECTION 5 (over-generalised earlier no-go results)",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "Only R2-N04 was checked. The V16 depth-4 no-go, VR3A-E depth/W5/Peer results, U11 holdout and the M2 guard results were not checked for stated assumptions versus later use, although R2-N04 uses VR3/V16 as exclusions ('without repeating VR3/V16 blind search'). Section 4.3 says no over-generalisation is made, but only for N04. VR3D is read-only, and VR3A/B/C/E do not occur in the deliverables.",
+      "evidence": "docs/ssot/vigilode-r2-20261201/nodes/R2-N04.md:5; docs/vigilode_vr3a..vr3e_*/REPORT_KO.md; grep in audit files: V16 appears in two table cells of section 3, VR3 only as 'VR3D'",
+      "suggested_fix": "Check the stated assumptions of V16, VR3C and VR3E in one paragraph, or list them in section 14 as unexamined."
+     },
+     {
+      "claim_id": "SECTION 3.4 / 4 (VR, V03-FRG and UC series)",
+      "verdict": "stands_with_correction",
+      "severity": "minor",
+      "finding": "The VR series (about 19 preserved nodes VR0..VR6) is compressed to one epoch row, '11-29 mission reset, RC2'. The row does not separate positive and negative results of VR1-VR5. V03 N01-N14 is also one row, and UC is spread over the gate table.",
+      "evidence": "AUDIT_REPORT.md:58-60; ls ~/vigilode-preserved shows 20261129-vr0b, vr1a, vr1b, vr2a-c, vr3a-e, vr4a-c, vr5a-c, vr6a-c",
+      "suggested_fix": "Split the 11-29 row into VR sub-lines (aim, implementation, valid result, negative result)."
+     },
+     {
+      "claim_id": "SECTION 4 (epoch table evidence)",
+      "verdict": "cannot_judge",
+      "severity": "major",
+      "finding": "Section 3.3 states that its numbers were confirmed in git text or reproduced by this audit, but most carry no commit or path and have no claim in the matrix: G3 median 1.52, G1 0.226/0.123, depth 16/16, G3 11/12, T4 0.525, 1.44 versus 220 allocations, 94 defects, 12 of 14 references disputed, 900 withheld rows. The reader cannot check them. The E12 evidence covers only 11-29 (mid-adversarial) and 11-30 (N11).",
+      "evidence": "AUDIT_REPORT.md:47-60; matrix C1, C2 and C12 sources and the evidence files E12/E12B/E12C contain none of these values",
+      "suggested_fix": "Add commit and path to each row, or a source list, and mark unsourced values 'from project documents, not re-checked'."
+     },
+     {
+      "claim_id": "SECTION 5 (trace: definition -> justification -> implementation -> call path -> verification -> benefit)",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "The six-step chain is collapsed. Definition and justification share one column of a few words, and that cell is empty for the banded/separable/matrix-free/modal row. Independent check is only 'source confirmed' for stage coupling, Peer/collocation, shifted/low-rank and adjoint; source paths are mostly absent. None of these rows has a matrix claim (only C7 and C10 touch audit B). Correctness and applied value are judged separately only for N04, N03 and Cayley.",
+      "evidence": "AUDIT_REPORT.md:95-110, row 109 empty second cell; CLAIM_AND_EVIDENCE_MATRIX.json C1-C12",
+      "suggested_fix": "Add path:line per row and an evidence state per row ('read only, not verified'). Say plainly which families have no audit judgement on mathematical correctness."
+     },
+     {
+      "claim_id": "SECTION 8/10 (literature review by physmath-research-loop)",
+      "verdict": "refuted",
+      "severity": "major",
+      "finding": "The deliverables claim an R2 literature step at 'search-summary level' but contain no query, title, identifier or finding: no DOI, arXiv id or URL anywhere, and no claim uses the state 'literature-supported'. Section 14 says only that full texts were not read, which implies that a search record exists.",
+      "evidence": "grep -rnE 'http|doi' over audit *.md/*.json: 0 hits; matrix evidence_state lists never use literature-supported; MATHHARNESS_AUDIT.md:98; AUDIT_REPORT.md:26 and :235",
+      "suggested_fix": "Either store the search record and the statements it supported, or state 'literature check not performed' in section 14 and delete the claim."
+     },
+     {
+      "claim_id": "SECTION 10 (native subagent reviews)",
+      "verdict": "cannot_judge",
+      "severity": "minor",
+      "finding": "The report says two independent source reviewers found no critical or major defect, and that a plan review was held. No reviewer output, scope or prompt is stored, so the statement cannot be checked. WAVE_B.json is cited but absent (marked as pending).",
+      "evidence": "AUDIT_REPORT.md:24 and :195 (Wave A named only in PREREGISTRATION.md:107); evidence/ has no review directory at commit 811c5d75",
+      "suggested_fix": "Store Wave A scope and findings beside WAVE_B.json, or downgrade the sentence to 'two reviews, output not preserved'."
+     },
+     {
+      "claim_id": "SECTION 7 / E5 (allocation cost): first-campaign result not shown",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "PREREGISTRATION item 12 promises that when the second campaign differs, both are reported. The first campaign gave system/arena full-call CPU ratios of 1.266 (64x128) and 1.159 (96x192) in E5, and 1.155 and 1.071 in E5b. E5 is above the 10% threshold on both grids and E5b on one. The report and C5 give only 1.055/1.016. The low-load spread is also omitted: round ratios run 0.986-1.102 and 0.927-1.130, so 1.6% is indistinguishable from zero. The immaterial verdict is defensible on instruction counts (about 1%) and because high-load CPU was excluded in advance, but the disclosure is missing.",
+      "evidence": "evidence/e5/E5_alloc.json: 0.39522/0.31228 = 1.266, 0.98693/0.85138 = 1.159; E5b_interleaved.json medians 1.1547/1.0707 at load 72-100; E5L_lowload.json ratio_min_max; PREREGISTRATION.md:114; AUDIT_REPORT.md section 1 item 5",
+      "suggested_fix": "Show both campaigns with their loads, quote ranges next to 5.5%/1.6%, and say the decision rests on instruction counts plus the low-load medians."
+     },
+     {
+      "claim_id": "SECTION 9 (regression against RC2 and RC2-supported route)",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "The draft says RC2-scope performance was not measured (section 10 row 5), and the 7-14x figure calls HEAD's banded arm the 'RC2 default'. The audit has since run the RC2 source with the declared pattern (item 21), but the report, matrix and REPRODUCE do not contain it. All four rows complete, errors equal the sparse endpoints within 2e-8 relative, and RC2 uses 7.7-14.0x the instructions of sparse. All rows ran at load 11.4-14.4, so CPU conclusions are barred by its own rule. RC2 also used 5-7% fewer instructions than HEAD's banded arm (ratios 0.936, 0.936, 0.952, 0.953). This is not discussed; the harnesses differ, so it may be an artefact or a regression.",
+      "evidence": "evidence/k1_rc2/RC2_DECLARED_PATTERN.json rows 1-4; PREREGISTRATION.md:123; AUDIT_REPORT.md sections 7.6 and 10 row 5; git diff efcad405 6dc32162: solve.rs +221/-6, coloring.rs unchanged",
+      "suggested_fix": "Integrate item 21 with instruction ratios only, keep N06 unmatched, and explain or flag as unresolved the 5-7% difference. State that this is four rows of one problem, not RC2 support-scope regression testing."
+     },
+     {
+      "claim_id": "SECTION 9 (category per function and release scope)",
+      "verdict": "stands_with_correction",
+      "severity": "major",
+      "finding": "The preregistered rule is applied inconsistently. K1 is BLOCKED literally because of condition 3 (silent undeclared coupling) and a document sentence. K9 carries the same condition-3 partial mark, yet its 'rule as written' column is CONDITIONAL, which requires 1-3 fully met. C11's limit says the RC2 path has the same defect. K0 is NOT_APPLICABLE although condition 2 was not re-tested.",
+      "evidence": "RELEASE_READINESS_DECISION.md rows K1 and K9; PREREGISTRATION.md:83; matrix C11 limits",
+      "suggested_fix": "Give K9 the same literal result as K1 or state why not. Treat the undeclared-coupling limit uniformly across K1, K9 and K0."
+     },
+     {
+      "claim_id": "SECTION 9 (function coverage)",
+      "verdict": "stands_with_correction",
+      "severity": "minor",
+      "finding": "The commission asks for a category for each function and scope. No row covers events/polynomial-events, DAE, adjoint/goal APIs, vigilode-coupled, Peer/BDF/Radau registry methods, low-rank bordered, switcher replay, 1D line/Fourier MOL. Release verdicts in the matrix omit K6 and K9 and carry no claim ids.",
+      "evidence": "RELEASE_READINESS_DECISION.md K0-K13; matrix release_verdicts has no 'claims' field and no banded-default or lagged entry",
+      "suggested_fix": "Add one row 'other facade APIs, not examined: INCONCLUSIVE', complete the matrix verdicts and link claims."
+     },
+     {
+      "claim_id": "SECTION 9.2 / 7 (tests shown as clean)",
+      "verdict": "stands_with_correction",
+      "severity": "minor",
+      "finding": "'717 passed, 0 failed' covers only the vigilode crate. The audit itself ran three rodas5p-integrators tests that fail on this branch (C1, C2, C7 spatial order). They are called 'expected' in E12b and REPRODUCE, but the defect list and section 10 row 2 do not say the branch contains red tests.",
+      "evidence": "REPRODUCE.md:54; CLAIM_AND_EVIDENCE_MATRIX.json C12 tests; AUDIT_REPORT.md sections 10 and 11 (D1-D7)",
+      "suggested_fix": "Say in sections 10 and 11: three known failing tests in rodas5p-integrators, workspace tests not run in full."
+     },
+     {
+      "claim_id": "SECTION 8 (alternative weights)",
+      "verdict": "stands_with_correction",
+      "severity": "minor",
+      "finding": "The commission asks for alternative weights with reasons. The audit gives effect-size posteriors and a Pareto relation per comparison, and a time-only q ranking in E7B, but no alternative weight table (corrected q for all phases and routes, or arm priors by implementation x scope x tolerance). The policy's choices rho=1/2, equal family weighting and the separate fallback-route q are not evaluated.",
+      "evidence": "evidence/e7/E7B_alternative.json opportunity_by_time; MATHHARNESS_POLICY.md 'Distinct weights' items 1-3",
+      "suggested_fix": "Publish the proposed q' vector per route and arm definition, or state that only the direction was recomputed."
+     },
+     {
+      "claim_id": "SECTION 6 (R2-N06: separate the eight aspects; R2-N01 verdict)",
+      "verdict": "stands_with_correction",
+      "severity": "minor",
+      "finding": "The eight distinctions requested for N06 are answered but scattered over sections 1, 6, 7 and the release file, and there is no table separating historical verdict, resource-inconclusive comparators, reference status and corrected audit verdict per row. R2-N01 is in scope (N01-N06 actual results) but has no node verdict; its phase times were only read.",
+      "evidence": "AUDIT_REPORT.md section 6 table starts at N02; matrix node_verdicts lists N02-N06; REPRODUCE.md:92 (N01 phase time read only)",
+      "suggested_fix": "Add one 4-row N06 table with those columns and a short N01 entry (profiling validity, overhead, its q result)."
+     },
+     {
+      "claim_id": "SECTION 11 (matrix and evidence links)",
+      "verdict": "stands_with_correction",
+      "severity": "minor",
+      "finding": "C12 cites E12.json for N11/UC-W1/mid-adversarial. That file marks N12 orders READ_ONLY / NOT_RECOMPUTED (superseded by E12B), and takes UC-W1 and mid values from summary files. E12C, which holds the reproducible recomputation, is not cited. E12C's header says 'stored raw rows', but its mid-adversarial part reads MID_SUMMARY.json. C3 and REPRODUCE still describe E0 as text only although evidence/e0/E0.json and scripts/e0_rlimit.py exist (untracked). Commit 811c5d75 is missing from the prereg list in the report header.",
+      "evidence": "evidence/e12/E12.json entries 'V03-N12' and 'mid-adversarial'; scripts/e12_recompute.py:32; AUDIT_REPORT.md:5; git status shows evidence/e0, scripts/e0_rlimit.py untracked",
+      "suggested_fix": "Cite E12C in C12, mark E12.json as superseded, say the mid-adversarial ratio is recomputed from the project's summary, fix C3/REPRODUCE E0 and the commit list."
+     },
+     {
+      "claim_id": "SECTION 11 (gate change recommendations)",
+      "verdict": "stands_with_correction",
+      "severity": "minor",
+      "finding": "Each change should state original policy, problem, corrected reading and expected impact. Rows 6, 8, 9, 11, 20 and 23 give a phrase without impact. No list says which live documents must change, although the VG-1 file in the primary checkout and the RESEARCH_PLAN/N07 texts stay in force for agents.",
+      "evidence": "GATE table last column of those rows; AUDIT_REPORT section 12 item 7",
+      "suggested_fix": "Add a 'documents to amend' list: local AGENTS.md lines 9, 41, 56-57; R2 RESEARCH_PLAN line 5; N06/N07 node files; MATHHARNESS_POLICY item 2."
+     },
+     {
+      "claim_id": "SECTIONS 4, 6 (N02-N05), 7 (benchmark method), 8 (reward questions): remaining bullets",
+      "verdict": "stands",
+      "severity": "none",
+      "finding": "I found an answer for the remaining bullets: original purpose and role of each component, N02/N03/N04/N05 re-verdicts, allocation-removed counterfactual, reference cancellation diagnosis, RC2/P1 work and endpoint comparison, timeout treatment, statistics and representativeness, reward questions. I could not refute these from the files I read. N06 is not relabelled as matched in any document.",
+      "evidence": "AUDIT_REPORT.md sections 3-9; GATE section 4; E3.json A_N06_match false where evaluable; matrix node_verdicts R2-N06",
+      "suggested_fix": "None."
+     }
+    ],
+    "other_findings": [
+     {
+      "document": "AUDIT_REPORT.md sections 11-12",
+      "finding": "Questions the research lead would still have to ask: (1) What should happen to R2-N07: run as NO_RELEASE, amend, or leave? (2) Which instruction files stay in force and which lines need editing? (3) Is an intermediate release even permitted under the plan's 'concrete positive matched performance' rule, and who waives it? (4) Does HEAD regress RC2-supported cases in time or memory (only four declared-pattern rows exist)? (5) What owner text exists for the finite-graph and no-new-node policy? (6) Is the 7-14x gain stable beyond the 2D sphere, and what does a default change cost? (7) What did VR/M2 MathHarness searches produce for their cost? (8) Which of the 44.5% unreached lines does the owner want to keep, and what is the maintenance cost? (9) What effort and calendar time does each next step need?",
+      "evidence": "None of these is answered in AUDIT_REPORT section 12 or RELEASE_READINESS section 3; N07 absent; section 12 has no cost estimates; the RC2 evidence is four rows of one problem family",
+      "severity": "major"
+     },
+     {
+      "document": "AUDIT_REPORT.md section 12",
+      "finding": "The priorities cite the audit's defects and gates but do not state effort, acceptance criterion or stop rule. Item 3 mentions a cap of 1.5x recorded cost and item 6 a close condition; the rest have none. The lead cannot compare options.",
+      "evidence": "AUDIT_REPORT.md:201-209",
+      "severity": "minor"
+     },
+     {
+      "document": "AUDIT_REPORT.md section 3.6 and GATE row 18",
+      "finding": "The policy effect is judged from R2/UC text only. The tracked AGENTS.md, requested by the user, contains the same constraints ('No automatic node additions', 'Productive repairs stay inside the same node'). The critique should separate owner-requested constraints from agent-added ones.",
+      "evidence": "git show 6dc32162:AGENTS.md; GATE row 18 'agent'",
+      "severity": "major"
+     },
+     {
+      "document": "REPRODUCE.md section 1",
+      "finding": "Binary hashes of the six audit harness programs are given as 8-hex prefixes, and several timing command lines use '...' placeholders (E5/E5b, E9 test list). The commission asks for input identity and exact commands.",
+      "evidence": "REPRODUCE.md:28 and the E5 and E9 rows of section 2",
+      "severity": "minor"
+     }
+    ]
+   }
+  }
+ ]
+}

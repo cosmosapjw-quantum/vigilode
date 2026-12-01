@@ -1,0 +1,15 @@
+# Build of the RC2 declared-pattern experiment. RC2SRC is the source tree extracted from the published RC2 package
+# (verify_delivery.py --extract-source build-input -> build-input/vigilode-scoped). The compiler flags equal those of the
+# audit harness profile "measurement" (no LTO, codegen-units 16).
+[package]
+name = "rc2-declared-pattern"
+version = "0.0.0"
+edition = "2024"
+[workspace]
+[dependencies]
+vigilode = { path = "RC2SRC/crates/vigilode" }
+[profile.release]
+opt-level = 3
+lto = false
+codegen-units = 16
+panic = "abort"

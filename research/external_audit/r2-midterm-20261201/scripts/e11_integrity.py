@@ -1,6 +1,7 @@
 """E11: compare each node manifest entry with the blob at the node's payload commit, and list files under the node changed after its closeout commit."""
 import hashlib, json, os, subprocess as S, sys
-R = "/home/cosmosapjw/worktrees/vigilode-r2-economy-20261201"
+import os as _os; AUDIT_ROOT = _os.environ.get("AUDIT_REPO_ROOT") or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../../.."))
+R = AUDIT_ROOT
 def g(*a): return S.run(["git", "-C", R, *a], capture_output=True)
 PAY = {"R2-N01": "2c29a11884964e5228bf93b16b440459155224aa", "R2-N02": "3e5034efc018f7917c18a5ce871c6ee998af53af", "R2-N03": "f0644dd095493939bf60bb9b06cedf52e13374c9",
        "R2-N04": "f91b1ebf1de82ba906bc7d8e086e2e0a96deee47", "R2-N05": "3884208f95ac67012aceaed35fc063677811ac15", "R2-N06": "ee28c074eb60469eb1aba22362b5f1833e84510a"}
