@@ -44,3 +44,8 @@
 UC-W1은 UC-P1만 필요로 하므로 이 판정과 독립이다.
 push하지 않았다: 프로젝트 설정이 `git push *`를 거부한다. 로컬 브랜치 `research/uc-od4-sparse-direct-variant-20261201`,
 `research/uc-p2-mf-preconditioner-20261201`에만 있다.
+
+## 소유자 결정 (2026-12-01, 판정 뒤에 추가)
+물음 "(a) 2D용 opt-in으로 두기, (b) 사인 변환 커널을 줄여 새 사전등록, (c) 닫기"에 대한 답: **a**.
+판정 FAIL과 숫자는 그대로다. 경로는 지금처럼 `MethodChoice::Explicit` opt-in, `ImplementedUnqualified`로
+둔다. 사인 커널 개선은 계획에 올리지 않고, UC-N4는 열지 않는다.
