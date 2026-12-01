@@ -1,0 +1,14 @@
+{
+ "node":"R2-N04",
+ "base":"1988a03d987b6aa0d873ea80979d166b8466c4be",
+ "named_failure":"UC-W1 permits stale factor at theta=h_p/h=4/5, yet ideal D6 exact-J L-stability does not imply stable stiff limit there. Earlier D6LL repairs embedded stiff limit at exact J but not the main stale-step obstruction. Exact-J-only low-depth paths have historical negative cost/step evidence.",
+ "mutation_family":"Gauss three-node six-sweep fixed linear-preconditioned Picard W5(4); same strict six levels [1,3,3,3,3,3]. Positive common shift g, main w K6+beta w(K6-K5), beta selected for exact-J scalar stiff limit zero; embedded adds eta=1/2 times w(K5-K4)+kappa w(K6-K5), kappa selected for embedded exact-J stiff limit zero. No new sweeps, no stale-step policy change.",
+ "admission":"Classical W5/4 exact tree identities; ideal exact-J scalar A/L-stability of main and embedded; must solve named stale-step issue at theta=4/5 at least in scalar stiff limit, a necessary (not sufficient) condition. Represented binary64 tree defects and scalar defect separately checked. If family disproved at ideal main level, no native candidate or new search. This does not impose a new global G0 gate.",
+ "full_table_registry":["1/4","3/10","5/16","1/3","7/20","3/8","2/5","3/5"],
+ "control":"1/3 D6LL (historical, exact reproduction); seven changed-shift proposals; UCT orders at most eight full table constructions. No unchanged native rerun.",
+ "resource_deviation":"Before this freeze, 11 inexpensive exact scalar parameter scouts (10 changed g, 1 control), not full table proposals, were evaluated: 1/4,3/10,5/16,1/3,7/20,3/8,2/5,5/12,9/20,1/2,3/5. If a scalar-only scout counts as an algebraic proposal, the original eight-proposal cap was exceeded; disclose and stop additional candidate searches. Full table constructions limited to eight total, chosen from scouts; no new parameter samples as candidates.",
+ "proof":"Symbolic polynomial reduction plus separately implemented exact Fraction polynomial Sturm chains, rational intervals, signs and actual original scalar recurrence. Strong conclusion restricted to this explicit family and robustness target; not general W/Peer impossibility.",
+ "if_admitted":"Existing fixed-h ladder N=10,20,40,80 on stiff, osc, coupled fixtures; actual native one candidate at T1/T3, <=12 training rows, not N06; if no admissible candidate mark C2/C5/C7/C8 native work NOT_RUN_MATH_GATE.",
+ "limits":{"full_table_proposals":8,"native_candidates":1,"repair":1,"python_wall_s":120,"python_cpu_s":120,"python_memory_mib":1024,"threads":1},
+ "mathharness":"Actual authenticated UCT coverage only; record infeasible family with exact evidence. No q/Beta change absent new measured actual solver data. Every R/C slot records actual disposition, not invented native execution."
+}

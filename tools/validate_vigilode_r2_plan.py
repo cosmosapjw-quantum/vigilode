@@ -150,6 +150,26 @@ if s['nodes'][2]['execution_state']=='completed':
   for k,h in ex['outputs'].items():assert sha(N/sub/k)==h
  for x in read(N/'SOURCE_IDENTITIES.json')['actual_uninstrumented_sources']:
   assert sha(ROOT/x['path'])==x['sha256']
+if s['nodes'][3]['execution_state']=='completed':
+ N=R/'R2-N04';u=read(N/'MATHHARNESS_UPDATE.json')
+ assert state==read(N/'POLICY_BEFORE.json')==u['state']
+ assert u['initial_state_sha256']==u['final_state_sha256']==digest(state)
+ assert u['updates']==[] and u['opportunity_updates']==u['proposal_beta_updates']==0
+ events=[json.loads(l) for l in (N/'WEIGHT_EVENTS.jsonl').read_text().splitlines()]
+ assert [e['stage'] for e in events]==[f'{k}{i}' for k in ('R','C') for i in range(1,11)]
+ for e in events:
+  assert sha(ROOT/e['evidence'])==e['evidence_sha256']
+  assert e['before_state_sha256']==e['after_state_sha256']==digest(state)
+  assert e['disposition']=='NO_NEW_WEIGHT_EVIDENCE' and not e['observations']
+ event_count+=len(events)
+ assert read(N/'LOW_DEPTH_DECISION.json')['native_candidates']==0
+ assert read(N/'LOW_DEPTH_DECISION.json')['frozen_candidate'] is None
+ ex=read(N/'exact01/EXECUTION.json');assert ex['status']=='PASS_EXECUTION' and ex['inputs_unchanged']
+ for k,h in ex['outputs'].items():assert sha(ROOT/k)==h
+ for x in read(N/'INPUT_LOCK.json')['files']:
+  assert historical_sha(ex['base_commit'],x['path'])==x['sha256']
+ for x in read(N/'TABLE_RESULTS.json')['rows']:assert sha(ROOT/x['artifact'])==x['sha256']
+ assert read(N/'TABLE_RESULTS.json')['count']==8 and read(N/'AUDIT_RESULTS.json')['assertions']==151
 assert state==read(R/'POLICY_STATE.json')
 result={'status':'PASS','scope':'Frozen R2 topology, validation denominator, source/evidence identities and completed-node exact weight replay only; not scientific requalification','nodes':7,'edges':9,'theory_steps':70,'coding_steps':70,'planned_validation_rows':70,'diagnostic_rows':21,'N01_cells':74,'weight_events':event_count,'actual_weight_observations':observation_count,'beta_updates':beta_count,'next_node':s['next_node'],'source':g['source'],'profile_source':g['profile_evidence_source']}
 print(json.dumps(result,indent=2))
