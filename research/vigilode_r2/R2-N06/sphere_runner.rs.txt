@@ -1,0 +1,69 @@
+#[path = "../tests/uc_sphere_problems/mod.rs"]
+mod uc_sphere_problems;
+use uc_sphere_problems::{field,Variable};
+use vigilode::{Atol,Options,Problem,Jacobian,CallbackError,VigilODE,MfStageSolvePolicy};
+use vigilode::spatial::DiffusionGrid;
+use serde_json::json;
+use std::{alloc::{GlobalAlloc,Layout,System},sync::{Arc,atomic::{AtomicBool,AtomicU64,AtomicI64,Ordering}},time::Instant};
+struct Count;
+static TRACK:AtomicBool=AtomicBool::new(false);
+static ALLOC:AtomicU64=AtomicU64::new(0);static REALLOC:AtomicU64=AtomicU64::new(0);static DEALLOC:AtomicU64=AtomicU64::new(0);static BYTES:AtomicU64=AtomicU64::new(0);static LIVE:AtomicI64=AtomicI64::new(0);static PEAK:AtomicI64=AtomicI64::new(0);
+fn add(n:usize){let v=LIVE.fetch_add(n as i64,Ordering::Relaxed)+n as i64;PEAK.fetch_max(v,Ordering::Relaxed);}
+unsafe impl GlobalAlloc for Count{
+ unsafe fn alloc(&self,l:Layout)->*mut u8{let p=unsafe{System.alloc(l)};if TRACK.load(Ordering::Relaxed)&&!p.is_null(){ALLOC.fetch_add(1,Ordering::Relaxed);BYTES.fetch_add(l.size()as u64,Ordering::Relaxed);add(l.size());}p}
+ unsafe fn alloc_zeroed(&self,l:Layout)->*mut u8{let p=unsafe{System.alloc_zeroed(l)};if TRACK.load(Ordering::Relaxed)&&!p.is_null(){ALLOC.fetch_add(1,Ordering::Relaxed);BYTES.fetch_add(l.size()as u64,Ordering::Relaxed);add(l.size());}p}
+ unsafe fn realloc(&self,p:*mut u8,l:Layout,n:usize)->*mut u8{let p=unsafe{System.realloc(p,l,n)};if TRACK.load(Ordering::Relaxed)&&!p.is_null(){REALLOC.fetch_add(1,Ordering::Relaxed);BYTES.fetch_add(n as u64,Ordering::Relaxed);LIVE.fetch_sub(l.size()as i64,Ordering::Relaxed);add(n);}p}
+ unsafe fn dealloc(&self,p:*mut u8,l:Layout){if TRACK.load(Ordering::Relaxed){DEALLOC.fetch_add(1,Ordering::Relaxed);LIVE.fetch_sub(l.size()as i64,Ordering::Relaxed);}unsafe{System.dealloc(p,l)}}
+}
+#[global_allocator]static A:Count=Count;
+fn begin(){for s in [&ALLOC,&REALLOC,&DEALLOC,&BYTES]{s.store(0,Ordering::Relaxed);}LIVE.store(0,Ordering::Relaxed);PEAK.store(0,Ordering::Relaxed);TRACK.store(true,Ordering::SeqCst);}
+fn end()->serde_json::Value{TRACK.store(false,Ordering::SeqCst);json!({"alloc":ALLOC.load(Ordering::Relaxed),"realloc":REALLOC.load(Ordering::Relaxed),"dealloc":DEALLOC.load(Ordering::Relaxed),"requested_bytes":BYTES.load(Ordering::Relaxed),"live_delta_bytes":LIVE.load(Ordering::Relaxed),"peak_live_delta_bytes":PEAK.load(Ordering::Relaxed)})}
+const SPAN:(f64,f64)=(0.,0.2);
+fn counted(p:Problem,rc:Arc<AtomicU64>,jc:Arc<AtomicU64>)->Problem{
+ let f=p.rhs_fn().clone();
+ let jac=match p.jacobian_provider(){
+  Jacobian::Jvp(j)=>{let j=j.clone();Jacobian::jvp(move|t,y,v,o|{jc.fetch_add(1,Ordering::Relaxed);j(t,y,v,o)})},
+  Jacobian::SparseJvp{pattern,jvp}=>{let j=jvp.clone();Jacobian::sparse_jvp(pattern.clone(),move|t,y,v,o|{jc.fetch_add(1,Ordering::Relaxed);j(t,y,v,o)})},
+  _=>panic!("source provider"),
+ };
+ Problem::new(p.dimension(),move|t,y,o|{rc.fetch_add(1,Ordering::Relaxed);f(t,y,o)}).jacobian(jac).autonomous()
+}
+fn run(arm:&str,grid:&DiffusionGrid,op:&Variable,y:&[f64],tol:f64,rc:Arc<AtomicU64>,jc:Arc<AtomicU64>)->Result<vigilode::Solution,vigilode::SolveError>{
+ let opts=Options{rtol:tol,atol:Atol::Scalar(tol*1e-3),h0:1e-6,max_steps:100000,..Default::default()};
+ /* ARM_DISPATCH */
+}
+fn main(){
+ let a:Vec<_>=std::env::args().collect();assert!(a.len()==6);
+ let nt:usize=a[1].parse().unwrap();let np:usize=a[2].parse().unwrap();assert!((nt,np)==(64,128)||(nt,np)==(96,192));
+ let tol:f64=a[3].parse().unwrap();assert!(tol==1e-4||tol==1e-6);
+ let arm=a[4].as_str();let mode=a[5].as_str();
+ let grid=DiffusionGrid::sphere(nt,np,1.,1.).unwrap();let op=Variable::new(&grid,nt,np,0.,1.5);let y=field(&grid,np);let n=y.len();
+ if mode=="source"{
+  let p=op.problem(None);let Jacobian::Jvp(j)=p.jacobian_provider()else{panic!("jvp")};
+  let mut rhs=vec![0.;n];(p.rhs_fn())(0.,&y,&mut rhs).unwrap();
+  let mut dirs=Vec::new();let mut jvps=Vec::new();
+  for k in 0..4{
+   let v=(0..n).map(|i|match k{0=>1.,1=>((i%17)as f64-8.)/16.,2=>if i%np==0{1.}else{0.},_=>if i<np||i>=n-np{1.}else{0.}}).collect::<Vec<_>>();
+   let mut out=vec![0.;n];j(0.,&y,&v,&mut out).unwrap();dirs.push(v);jvps.push(out);
+  }
+  println!("{}",json!({"mode":mode,"nt":nt,"np":np,"y0":y,"area":(0..n).map(|i|grid.cell_measure(i).unwrap()).collect::<Vec<_>>(),"rhs":rhs,"directions":dirs,"jvps":jvps}));
+  return;
+ }
+ if mode=="factor"{
+  /* FACTOR_DIAGNOSTIC */
+  return;
+ }
+ assert!(mode=="alloc"||mode=="solve");
+ let rc=Arc::new(AtomicU64::new(0));let jc=Arc::new(AtomicU64::new(0));
+ if mode=="alloc"{begin();}
+ let start=Instant::now();let sol=run(arm,&grid,&op,&y,tol,rc.clone(),jc.clone());
+ let ns=start.elapsed().as_nanos();
+ let allocation=if mode=="alloc"{Some(end())}else{None};
+ // Allocation records here cover route construction through returned result;
+ // result drop outside tracking, so positive live_delta is expected.
+ let rec=match sol{
+  Ok(s)=>{let c=&s.stats.counters;json!({"success":s.is_success(),"status":s.status,"t":s.t,"endpoint":s.final_state(),"accepted":s.stats.accepted_steps,"rejected":s.stats.rejected_steps,"attempts":s.stats.attempts,"counters":c,"driver_work":s.stats.driver_work,"route":s.stats.route,"stop":s.stats.stop,"callback_rhs":rc.load(Ordering::Relaxed),"callback_jvp":jc.load(Ordering::Relaxed)})},
+  Err(e)=>json!({"success":false,"error":e.to_string(),"callback_rhs":rc.load(Ordering::Relaxed),"callback_jvp":jc.load(Ordering::Relaxed)}),
+ };
+ println!("{}",json!({"arm":arm,"mode":mode,"nt":nt,"np":np,"rtol":tol,"wall_ns":ns,"allocation":allocation,"result":rec}));
+}

@@ -1,0 +1,19 @@
+  use rodas5p_integrators::{OdeProblem,StageLinearSystem,stage_clients::{SparseLuStageClient,SparseLuPath,assembly::SparsityPattern}};
+  use rodas5p_core::{WorkCounters,load_rodas5p_coefficients};
+  let p=op.problem(None);
+  let f=p.rhs_fn().clone();
+  let Jacobian::Jvp(j)=p.jacobian_provider()else{panic!("jvp")};let j=j.clone();
+  let ode=OdeProblem::new("r2-n06-actual-sphere-factor",n,
+    Arc::new(move|t,y,o|f(t,y,o).map_err(|e|rodas5p_core::CoreError::InvalidInput(e.to_string()))),
+    None,None,Some(Arc::new(move|t,y,v,o|j(t,y,v,o).map_err(|e|rodas5p_core::CoreError::InvalidInput(e.to_string())))),None,true,None,None).unwrap();
+  let pat=grid.sparsity_pattern().unwrap();let rows=(0..n).map(|i|pat.row(i).to_vec()).collect::<Vec<_>>();
+  let mut client=SparseLuStageClient::with_path(&SparsityPattern::from_rows(n,&rows).unwrap(),SparseLuPath::FlopThreshold).unwrap();
+  let gamma=load_rodas5p_coefficients().unwrap().gamma;let mut w=WorkCounters::default();let mut b=vec![1.;n];
+  client.linearize(&ode,0.,&y,&mut w).unwrap();client.factor(1./(gamma*1e-6),&mut w).unwrap();client.solve_in_place(&mut b,&mut w).unwrap();
+  let mut records=Vec::new();
+  for h in [1e-6,0.01,1e-6]{
+   let mut w=WorkCounters::default();begin();let ok=client.factor(1./(gamma*h),&mut w);let alloc=end();ok.unwrap();
+   b.fill(1.);client.solve_in_place(&mut b,&mut w).unwrap();
+   records.push(json!({"h":h,"allocation":alloc,"counters":w,"finite":b.iter().all(|x|x.is_finite())}));
+  }
+  println!("{}",json!({"mode":"factor","nt":nt,"np":np,"gamma":gamma,"records":records,"scope":"actual warm sparse client numeric factor only, subset of required native attempt; not whole-loop timing"}));
