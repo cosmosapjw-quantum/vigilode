@@ -52,6 +52,11 @@ pub struct EnclosureWork {
     pub witness_verification_flops: u64,
     pub shifted_gain_calls: u64,
     pub shifted_gain_operations: u64,
+    #[serde(skip_serializing_if = "zero_count")]
+    pub prepared_interval_operations: u64,
+}
+fn zero_count(x: &u64) -> bool {
+    *x == 0
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -75,6 +80,8 @@ pub enum GainOrigin {
     /// Scalar reciprocal derived outward from the bound target interval.
     ScalarTargetInverse,
     ShiftedNormTransport,
+    /// Exact current upper-bidiagonal comparison bound, not VerifiedCorrection.
+    PreparedBidiagonal,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -573,6 +580,339 @@ impl<'a, 'b> AnalyticProblem<'a, 'b> {
                 upper_mul(h, sum, work)
             }
         }
+    }
+}
+
+// R2-N03: fixed affine current-target proof, exact-real represented entries.
+// No old candidate, witness, or zero-stage surrogate is accepted as evidence.
+#[derive(Debug)]
+pub struct AffinePrepared<'p, 'a, 'b> {
+    problem: &'p AnalyticProblem<'a, 'b>,
+    hj_diag: [Interval; MAX_DIMENSION],
+    hj_upper: [Interval; MAX_DIMENSION],
+    d_diag: [Interval; MAX_DIMENSION],
+    d_upper: [Interval; MAX_DIMENSION],
+    base: [Interval; MAX_DIMENSION],
+    mix: [[Interval; MAX_STAGES]; MAX_STAGES],
+    beta: [[f64; MAX_STAGES]; MAX_STAGES],
+    gains: [f64; MAX_STAGES],
+}
+fn checked_interval(r: Result<Interval, CoreError>) -> Result<Interval, FailureReason> {
+    let v = arithmetic(r)?;
+    if v.lo.is_finite() && v.hi.is_finite() && v.lo <= v.hi {
+        Ok(v)
+    } else {
+        Err(FailureReason::ArithmeticOverflow)
+    }
+}
+fn pa(a: Interval, b: Interval, w: &mut EnclosureWork) -> Result<Interval, FailureReason> {
+    w.prepared_interval_operations += 1;
+    checked_interval(a.add(b))
+}
+fn ps(a: Interval, b: Interval, w: &mut EnclosureWork) -> Result<Interval, FailureReason> {
+    w.prepared_interval_operations += 1;
+    checked_interval(a.sub(b))
+}
+fn pm(a: Interval, b: Interval, w: &mut EnclosureWork) -> Result<Interval, FailureReason> {
+    w.prepared_interval_operations += 1;
+    checked_interval(a.mul(b))
+}
+fn midpoint(x: Interval, ops: &mut u64) -> f64 {
+    *ops += 3;
+    0.5 * x.lo + 0.5 * x.hi
+}
+fn nonzero(x: Interval) -> bool {
+    x.lo != 0. || x.hi != 0.
+}
+impl<'p, 'a, 'b> AffinePrepared<'p, 'a, 'b> {
+    pub fn new(
+        problem: &'p AnalyticProblem<'a, 'b>,
+        current: &AttemptContext<'_>,
+        work: &mut EnclosureWork,
+    ) -> Result<Self, FailureReason> {
+        let ctx = problem.context;
+        ctx.validate_current(current)
+            .map_err(FailureReason::Context)?;
+        check_binary64_environment().map_err(|_| FailureReason::ArithmeticEnvironment)?;
+        problem.check_binding()?;
+        if ctx.state_metric() != ctx.equation_metric() {
+            return Err(FailureReason::NormTransportUnavailable);
+        }
+        let Field::Affine {
+            jacobian: j,
+            offset: c,
+        } = problem.field
+        else {
+            return Err(FailureReason::TargetCouplingMismatch);
+        };
+        let OperatorKind::Shifted {
+            jacobian: stored, ..
+        } = ctx.target().operator_kind()
+        else {
+            return Err(FailureReason::TargetCouplingMismatch);
+        };
+        // Exact structural gate: no approximate sparsity, no L!=J, no other mass.
+        let n = ctx.dimension();
+        let s = ctx.tableau().stages();
+        if !matches!(
+            ctx.target().declared_structure(),
+            rodas5p_core::residual_gain::DeclaredStructure::Dense
+        ) {
+            return Err(FailureReason::TargetCouplingMismatch);
+        }
+        for i in 0..n {
+            for k in 0..n {
+                if j[i][k].to_bits() != stored[i][k].to_bits()
+                    || (k != i && k != i + 1 && j[i][k] != 0.)
+                {
+                    return Err(FailureReason::TargetCouplingMismatch);
+                }
+            }
+        }
+        let mut p = Self {
+            problem,
+            hj_diag: [ZERO; MAX_DIMENSION],
+            hj_upper: [ZERO; MAX_DIMENSION],
+            d_diag: [ZERO; MAX_DIMENSION],
+            d_upper: [ZERO; MAX_DIMENSION],
+            base: [ZERO; MAX_DIMENSION],
+            mix: [[ZERO; MAX_STAGES]; MAX_STAGES],
+            beta: [[0.; MAX_STAGES]; MAX_STAGES],
+            gains: [0.; MAX_STAGES],
+        };
+        let h = point(ctx.h())?;
+        let gamma = point(ctx.tableau().gamma)?;
+        let scales = ctx.state_metric().scales();
+        let mut norm = 0.0_f64;
+        for i in 0..n {
+            p.hj_diag[i] = pm(h, point(j[i][i])?, work)?;
+            p.d_diag[i] = ps(point(1.)?, pm(gamma, p.hj_diag[i], work)?, work)?;
+            if p.d_diag[i].contains_zero() {
+                return Err(FailureReason::MissingInverseGain);
+            }
+            let mut base = pa(
+                point(c[i])?,
+                pm(point(j[i][i])?, point(ctx.y0()[i])?, work)?,
+                work,
+            )?;
+            let mut row = p.hj_diag[i].mag();
+            if i + 1 < n && j[i][i + 1] != 0. {
+                p.hj_upper[i] = pm(h, point(j[i][i + 1])?, work)?;
+                p.d_upper[i] = -pm(gamma, p.hj_upper[i], work)?;
+                base = pa(
+                    base,
+                    pm(point(j[i][i + 1])?, point(ctx.y0()[i + 1])?, work)?,
+                    work,
+                )?;
+                let z = upper_mul(p.hj_upper[i].mag(), scales[i + 1], work)?;
+                row = upper_add(row, finite_nonnegative(div_up(z, scales[i]))?, work)?;
+            }
+            p.base[i] = pm(h, base, work)?;
+            norm = norm.max(row);
+        }
+        // |D^{-1}|s comparison recurrence for upper bidiagonal D.
+        let mut v = 0.;
+        let mut gain = 0.0_f64;
+        for i in (0..n).rev() {
+            let term = upper_mul(p.d_upper[i].mag(), v, work)?;
+            let top = upper_add(scales[i], term, work)?;
+            work.nonnegative_bound_operations += 2;
+            v = finite_nonnegative(div_up(top, p.d_diag[i].mig()))?;
+            gain = gain.max(finite_nonnegative(div_up(v, scales[i]))?);
+        }
+        p.gains[..s].fill(gain);
+        work.derivative_interval_evaluations += 1; // one constant affine derivative
+        work.shifted_gain_calls += 1;
+        for i in 0..s {
+            for k in 0..i {
+                p.mix[i][k] = pa(
+                    point(ctx.tableau().alpha[(i, k)])?,
+                    point(ctx.tableau().gamma_matrix[(i, k)])?,
+                    work,
+                )?;
+                work.beta_blocks += 1;
+                p.beta[i][k] = upper_mul(p.mix[i][k].mag(), norm, work)?;
+            }
+        }
+        Ok(p)
+    }
+    pub fn context(&self) -> &AttemptContext<'b> {
+        self.problem.context
+    }
+    pub fn gains(&self) -> &[f64] {
+        &self.gains[..self.context().tableau().stages()]
+    }
+    pub fn beta(&self, i: usize) -> Option<&[f64]> {
+        (i < self.gains().len()).then(|| &self.beta[i][..i])
+    }
+    /// Direct point proposal; independent interval residual is always required.
+    /// Previous increments are read, never silently taken from a stale stage.
+    pub fn solve_point(
+        &self,
+        i: usize,
+        previous: &[Vec<f64>],
+        out: &mut [f64],
+        ops: &mut u64,
+    ) -> Result<(), FailureReason> {
+        let n = self.context().dimension();
+        if i >= self.gains().len()
+            || previous.len() != i
+            || out.len() != n
+            || previous
+                .iter()
+                .any(|r| r.len() != n || r.iter().any(|x| !x.is_finite()))
+        {
+            return Err(FailureReason::DimensionMismatch);
+        }
+        let mut q = [0.; MAX_DIMENSION];
+        for k in 0..i {
+            if nonzero(self.mix[i][k]) {
+                let a = midpoint(self.mix[i][k], ops);
+                for r in 0..n {
+                    q[r] += a * previous[k][r];
+                    *ops += 2;
+                }
+            }
+        }
+        for r in (0..n).rev() {
+            let mut b = midpoint(self.base[r], ops) + midpoint(self.hj_diag[r], ops) * q[r];
+            *ops += 2;
+            if r + 1 < n && nonzero(self.hj_upper[r]) {
+                b += midpoint(self.hj_upper[r], ops) * q[r + 1];
+                *ops += 2;
+                b -= midpoint(self.d_upper[r], ops) * out[r + 1];
+                *ops += 2;
+            }
+            let d = midpoint(self.d_diag[r], ops);
+            out[r] = b / d;
+            *ops += 1;
+            if !out[r].is_finite() {
+                return Err(FailureReason::ArithmeticOverflow);
+            }
+        }
+        Ok(())
+    }
+    pub(crate) fn matches_enclosure(&self, e: &StageEnclosure<'_, '_, '_>) -> bool {
+        std::ptr::eq(self.problem, e.problem)
+            && e.gain_origins()
+                .iter()
+                .all(|x| *x == GainOrigin::PreparedBidiagonal)
+            && e.gains() == self.gains()
+            && (0..e.stages).all(|i| e.beta(i) == self.beta(i))
+    }
+    /// Actual true residual for the fused affine block equation. The old
+    /// witness_rhs field records the lower RHS endpoint for diagnostics only;
+    /// original_evidence is deliberately None. GainOrigin identifies the new
+    /// direct proof, not an invented core VerifiedCorrection.
+    pub fn enclose<'k>(
+        &'k self,
+        current: &AttemptContext<'_>,
+        candidates: &'k [StageVector],
+        work: &mut EnclosureWork,
+    ) -> Result<StageEnclosure<'k, 'a, 'b>, FailureReason> {
+        let ctx = self.context();
+        ctx.validate_current(current)
+            .map_err(FailureReason::Context)?;
+        check_binary64_environment().map_err(|_| FailureReason::ArithmeticEnvironment)?;
+        let n = ctx.dimension();
+        let s = self.gains().len();
+        if candidates.len() != s
+            || candidates
+                .iter()
+                .any(|r| r[..n].iter().any(|x| !x.is_finite()))
+        {
+            return Err(FailureReason::DimensionMismatch);
+        }
+        let mut out = StageEnclosure {
+            problem: self.problem,
+            candidates,
+            mode: BetaMode::DirectBlock,
+            stages: s,
+            arguments: [[ZERO; MAX_DIMENSION]; MAX_STAGES],
+            tubes: [[ZERO; MAX_DIMENSION]; MAX_STAGES],
+            rhs: [[ZERO; MAX_DIMENSION]; MAX_STAGES],
+            witness_rhs: [[0.; MAX_DIMENSION]; MAX_STAGES],
+            residuals: [[ZERO; MAX_DIMENSION]; MAX_STAGES],
+            residual_norms: [0.; MAX_STAGES],
+            argument_radii: [0.; MAX_STAGES],
+            radii: [0.; MAX_STAGES],
+            beta: self.beta,
+            gains: self.gains,
+            gain_origins: [GainOrigin::PreparedBidiagonal; MAX_STAGES],
+            original_evidence: std::array::from_fn(|_| None),
+            work: EnclosureWork::default(),
+        };
+        let scales = ctx.state_metric().scales();
+        let tableau = ctx.tableau();
+        for i in 0..s {
+            let mut q = [ZERO; MAX_DIMENSION];
+            let mut rad = 0.;
+            for k in 0..i {
+                rad = upper_add(
+                    rad,
+                    upper_mul(tableau.alpha[(i, k)].abs(), out.radii[k], work)?,
+                    work,
+                )?;
+                if nonzero(self.mix[i][k]) {
+                    for r in 0..n {
+                        q[r] = pa(
+                            q[r],
+                            pm(self.mix[i][k], point(candidates[k][r])?, work)?,
+                            work,
+                        )?;
+                    }
+                }
+            }
+            out.argument_radii[i] = rad;
+            work.rhs_interval_evaluations += 1;
+            for r in 0..n {
+                let mut a = point(ctx.y0()[r])?;
+                for k in 0..i {
+                    if tableau.alpha[(i, k)] != 0. {
+                        a = pa(
+                            a,
+                            pm(
+                                point(tableau.alpha[(i, k)])?,
+                                point(candidates[k][r])?,
+                                work,
+                            )?,
+                            work,
+                        )?;
+                    }
+                }
+                out.arguments[i][r] = a;
+                let u = upper_mul(rad, scales[r], work)?;
+                out.tubes[i][r] = pa(a, Interval { lo: -u, hi: u }, work)?;
+                let mut rhs = pa(self.base[r], pm(self.hj_diag[r], q[r], work)?, work)?;
+                if r + 1 < n && nonzero(self.hj_upper[r]) {
+                    rhs = pa(rhs, pm(self.hj_upper[r], q[r + 1], work)?, work)?;
+                }
+                out.rhs[i][r] = rhs;
+                out.witness_rhs[i][r] = rhs.lo;
+                let mut z = ps(
+                    rhs,
+                    pm(self.d_diag[r], point(candidates[i][r])?, work)?,
+                    work,
+                )?;
+                if r + 1 < n && nonzero(self.d_upper[r]) {
+                    z = ps(
+                        z,
+                        pm(self.d_upper[r], point(candidates[i][r + 1])?, work)?,
+                        work,
+                    )?;
+                }
+                out.residuals[i][r] = z;
+                out.residual_norms[i] =
+                    out.residual_norms[i].max(finite_nonnegative(div_up(z.mag(), scales[r]))?);
+            }
+            let mut total = out.residual_norms[i];
+            for k in 0..i {
+                total = upper_add(total, upper_mul(self.beta[i][k], out.radii[k], work)?, work)?;
+            }
+            out.radii[i] = upper_mul(self.gains[i], total, work)?;
+        }
+        out.work = *work;
+        Ok(out)
     }
 }
 

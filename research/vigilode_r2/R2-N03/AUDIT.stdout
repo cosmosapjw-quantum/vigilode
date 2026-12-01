@@ -1,0 +1,185 @@
+{
+  "checks": 13730,
+  "pilot_admissions": 1648,
+  "old_parity": 120,
+  "groups": {
+    "0": {
+      "attempts": 2124,
+      "certified": 802,
+      "fallback": 1322,
+      "accepted": 2096,
+      "rejected": 28
+    },
+    "1": {
+      "attempts": 2124,
+      "certified": 846,
+      "fallback": 1278,
+      "accepted": 2096,
+      "rejected": 28
+    }
+  },
+  "training": {
+    "0": {
+      "0": {
+        "matched": 12,
+        "total": 12,
+        "median": 0.8698497085382888,
+        "lower_95": 0.8318001627796388,
+        "upper_95": 1.0728455683328468,
+        "matched_only_median": 0.8698497085382888,
+        "all_case_ci_is_qualified": true,
+        "scope": "all-case diagnostic if any unmatched; not held-out qualification"
+      },
+      "1": {
+        "matched": 12,
+        "total": 12,
+        "median": 2.452738822848506,
+        "lower_95": 1.0071458788547176,
+        "upper_95": 3.790914651940857,
+        "matched_only_median": 2.452738822848506,
+        "all_case_ci_is_qualified": true,
+        "scope": "all-case diagnostic if any unmatched; not held-out qualification"
+      },
+      "fallback_fraction": 0.44921875,
+      "max_accepted_ratio": 1.0,
+      "decision": "VALID_NEGATIVE_TRAINING"
+    },
+    "1": {
+      "0": {
+        "matched": 12,
+        "total": 12,
+        "median": 1.0824255705868011,
+        "lower_95": 0.9420057956316092,
+        "upper_95": 1.436505417131402,
+        "matched_only_median": 1.0824255705868011,
+        "all_case_ci_is_qualified": true,
+        "scope": "all-case diagnostic if any unmatched; not held-out qualification"
+      },
+      "1": {
+        "matched": 12,
+        "total": 12,
+        "median": 3.3914808852916307,
+        "lower_95": 1.0119330249239964,
+        "upper_95": 4.320560554926608,
+        "matched_only_median": 3.3914808852916307,
+        "all_case_ci_is_qualified": true,
+        "scope": "all-case diagnostic if any unmatched; not held-out qualification"
+      },
+      "fallback_fraction": 0.390625,
+      "max_accepted_ratio": 1.0,
+      "decision": "VALID_NEGATIVE_TRAINING"
+    }
+  },
+  "profile": {
+    "0": {
+      "certified": {
+        "cells": 20,
+        "requests_total": 0.0,
+        "bytes_total": 0.0,
+        "valid_timing_cells": 20,
+        "median_preparation_plus_actual_share": 0.38166669037849865
+      },
+      "fallback": {
+        "cells": 28,
+        "requests_total": 409720.0,
+        "bytes_total": 40788640.0,
+        "valid_timing_cells": 28,
+        "median_preparation_plus_actual_share": 0.0311158683896815
+      },
+      "fault": {
+        "cells": 2,
+        "requests_total": 1000.0,
+        "bytes_total": 170480.0,
+        "valid_timing_cells": 2,
+        "median_preparation_plus_actual_share": 0.0
+      },
+      "native": {
+        "cells": 24,
+        "requests_total": 360000.0,
+        "bytes_total": 32300480.0,
+        "valid_timing_cells": 24,
+        "median_preparation_plus_actual_share": 0.0
+      }
+    },
+    "1": {
+      "certified": {
+        "cells": 20,
+        "requests_total": 0.0,
+        "bytes_total": 0.0,
+        "valid_timing_cells": 20,
+        "median_preparation_plus_actual_share": 0.5560878822142684
+      },
+      "fallback": {
+        "cells": 28,
+        "requests_total": 409720.0,
+        "bytes_total": 40788640.0,
+        "valid_timing_cells": 28,
+        "median_preparation_plus_actual_share": 0.20858833281821393
+      },
+      "fault": {
+        "cells": 2,
+        "requests_total": 1000.0,
+        "bytes_total": 170480.0,
+        "valid_timing_cells": 2,
+        "median_preparation_plus_actual_share": 0.0
+      },
+      "native": {
+        "cells": 24,
+        "requests_total": 360000.0,
+        "bytes_total": 32300480.0,
+        "valid_timing_cells": 24,
+        "median_preparation_plus_actual_share": 0.0
+      }
+    }
+  },
+  "weights_certified": {
+    "outer/preflight": 0.00507060230790618,
+    "target_witness_context": 0.06841113196601037,
+    "predictor_enclosure": 0.20392359329505524,
+    "budget_plan": 0.03601383795428967,
+    "numerical_kernel": 0.11108205618237305,
+    "actual_enclosure": 0.3689336530410884,
+    "budget_recheck": 0.027935611003003118,
+    "guard": 0.14835368925406722,
+    "receipt_cleanup": 0.027150824996206767,
+    "native_or_fallback": 0.003125
+  },
+  "beta": {
+    "owned_workspace": {
+      "a": 1.0,
+      "b": 2.0,
+      "mean": 0.3333333333333333,
+      "qualified_trials": 1
+    },
+    "structured_current_target": {
+      "a": 1.0,
+      "b": 2.0,
+      "mean": 0.3333333333333333,
+      "qualified_trials": 1
+    },
+    "cheap_screen_suffix": {
+      "a": 1.0,
+      "b": 2.0,
+      "mean": 0.3333333333333333,
+      "qualified_trials": 1
+    },
+    "low_depth_W_peer": {
+      "a": 1.0,
+      "b": 1.0,
+      "mean": 0.5,
+      "qualified_trials": 0
+    },
+    "MOL_structured": {
+      "a": 1.0,
+      "b": 1.0,
+      "mean": 0.5,
+      "qualified_trials": 0
+    },
+    "spatial_stencil": {
+      "a": 1.0,
+      "b": 1.0,
+      "mean": 0.5,
+      "qualified_trials": 0
+    }
+  }
+}

@@ -3,7 +3,7 @@
 //! residual enclosure. This is not a continuous adjoint or an LTE certificate.
 use crate::frg_attempt::AttemptContext;
 use crate::frg_stage_enclosure::{
-    MAX_DIMENSION as N, MAX_STAGES as S, StageEnclosure, StageVector,
+    AffinePrepared, MAX_DIMENSION as N, MAX_STAGES as S, StageEnclosure, StageVector,
 };
 use rodas5p_core::{
     CoreResult, DenseMatrix, LuFactorization, LuSolveWorkspace,
@@ -256,18 +256,27 @@ pub fn forward_bound(
 // For a_i = k_i(eta_i+sum_j beta_ij a_j), c^T a <= w^T eta.
 // w_i=k_i(c_i+sum_{j>i} beta_ji w_j).
 fn propagate(e: &StageEnclosure<'_, '_, '_>, c: [f64; S], work: &mut DualWork) -> G<[f64; S]> {
-    let s = e.stage_radii().len();
+    propagate_from(e.gains(), |j, i| e.beta(j).map(|r| r[i]), c, work)
+}
+fn propagate_from(
+    gains: &[f64],
+    beta: impl Fn(usize, usize) -> Option<f64>,
+    c: [f64; S],
+    work: &mut DualWork,
+) -> G<[f64; S]> {
+    let s = gains.len();
     let mut w = [0.; S];
     for i in (0..s).rev() {
         let mut v = c[i];
         for j in i + 1..s {
             work.budget_edges += 1;
-            v = up(v, times(e.beta(j).ok_or(DualError::MissingLeaf)?[i], w[j])?)?;
+            v = up(v, times(beta(j, i).ok_or(DualError::MissingLeaf)?, w[j])?)?;
         }
-        w[i] = times(e.gains()[i], v)?;
+        w[i] = times(gains[i], v)?;
     }
     Ok(w)
 }
+
 fn weighted_sum(w: &[f64], eta: &[f64]) -> G<f64> {
     if w.len() != eta.len() {
         return Err(DualError::Shape);
@@ -647,6 +656,98 @@ impl<'g, 'p, 'a, 'b> BudgetCandidate<'g, 'p, 'a, 'b> {
             budgets_met: budgets,
             admitted: met && budgets,
             work,
+        })
+    }
+}
+
+/// Forward budget bound to one immutable prepared affine problem. The
+/// backward weights are candidate-independent; actual residuals and both
+/// majorants are still checked. No signed or nonlinear extension.
+pub struct PreparedBudget<'g, 'p, 'a, 'b> {
+    source: &'g AffinePrepared<'p, 'a, 'b>,
+    goals: [Goal; 2],
+    weights: [[f64; S]; 2],
+    targets: [f64; S],
+    pub planning_work: [DualWork; 2],
+}
+impl<'g, 'p, 'a, 'b> PreparedBudget<'g, 'p, 'a, 'b> {
+    pub fn propose(source: &'g AffinePrepared<'p, 'a, 'b>, goals: [Goal; 2]) -> G<Self> {
+        ar(check_binary64_environment())?;
+        let ctx = source.context();
+        let s = source.gains().len();
+        let mut cap = f64::MAX;
+        let mut weights = [[0.; S]; 2];
+        let mut planning_work = [DualWork::default(); 2];
+        for (i, g) in goals.iter().enumerate() {
+            g.check(ctx.dimension())?;
+            let mut gn = 0.;
+            for j in 0..ctx.dimension() {
+                gn = up(
+                    gn,
+                    times(g.covector[j].abs(), ctx.state_metric().scales()[j])?,
+                )?;
+            }
+            let mut c = [0.; S];
+            for (j, &v) in g.row(ctx).iter().enumerate() {
+                c[j] = times(v.abs(), gn)?;
+            }
+            weights[i] = propagate_from(
+                source.gains(),
+                |j, k| source.beta(j).map(|r| r[k]),
+                c,
+                &mut planning_work[i],
+            )?;
+            let sum = weights[i][..s].iter().try_fold(0., |t, &v| up(t, v))?;
+            if sum > 0. {
+                cap = cap.min(finite(ar(div_down(g.tolerance, sum))?)?.max(0.));
+            }
+        }
+        if cap == f64::MAX {
+            cap = 0.;
+        }
+        let mut targets = [0.; S];
+        targets[..s].fill(finite(ar(div_down(cap, 2.))?)?.max(0.));
+        Ok(Self {
+            source,
+            goals,
+            weights,
+            targets,
+            planning_work,
+        })
+    }
+    pub fn targets(&self) -> &[f64] {
+        &self.targets[..self.source.gains().len()]
+    }
+    pub fn recheck(&self, e: &StageEnclosure<'_, '_, '_>) -> G<BudgetCheck> {
+        ar(check_binary64_environment())?;
+        self.source
+            .context()
+            .validate_current(e.context())
+            .map_err(|_| DualError::Context)?;
+        if !self.source.matches_enclosure(e) {
+            return Err(DualError::Context);
+        }
+        let s = self.source.gains().len();
+        let mut actual = [0.; 2];
+        let mut target = [0.; 2];
+        let mut budgets = true;
+        for i in 0..2 {
+            actual[i] = weighted_sum(&self.weights[i][..s], e.residual_norms())?;
+            target[i] = weighted_sum(&self.weights[i][..s], self.targets())?;
+            budgets &= actual[i] <= self.goals[i].tolerance && target[i] <= self.goals[i].tolerance;
+        }
+        let met = e
+            .residual_norms()
+            .iter()
+            .zip(self.targets())
+            .all(|(&x, &t)| x <= t);
+        Ok(BudgetCheck {
+            actual_majorants: actual,
+            target_majorants: target,
+            targets_met: met,
+            budgets_met: budgets,
+            admitted: met && budgets,
+            work: [DualWork::default(); 2],
         })
     }
 }

@@ -4,8 +4,10 @@ use crate::{
     OdeProblem, StepResult,
     frg_attempt::{ArithmeticSemantics, AttemptContext, AttemptIdentity},
     frg_guard::{self, Verdict},
-    frg_stage_dual::{BudgetCandidate, BudgetMode, DualWork, Goal, Row},
-    frg_stage_enclosure::{AnalyticProblem, BetaMode, EnclosureWork, StageVector},
+    frg_stage_dual::{BudgetCandidate, BudgetMode, DualWork, Goal, PreparedBudget, Row},
+    frg_stage_enclosure::{
+        AffinePrepared, AnalyticProblem, BetaMode, EnclosureWork, FailureReason, StageVector,
+    },
     problem::JvpOperator,
     sequential_matrix_free_step_with_inner_forcing,
 };
@@ -16,7 +18,7 @@ use rodas5p_core::{
     load_rodas5p_coefficients,
     residual_gain::{
         AssemblyUncertainty, DeclaredStructure, FrozenMetric, LinearTargetId, ResidualGainWitness,
-        ShiftedWitnessWorkspace,
+        ShiftedTargetWorkspace, ShiftedWitnessWorkspace,
     },
     safe_l2, step_error_wrms,
 };
@@ -271,6 +273,17 @@ pub struct BudgetWork {
     pub shifted_gain_operations: u64,
     pub discarded_candidates: u64,
     pub ls_workspace_growth: u64,
+    #[serde(skip_serializing_if = "zero_count")]
+    pub prepared_plans: u64,
+    #[serde(skip_serializing_if = "zero_count")]
+    pub prepared_interval_ops: u64,
+    #[serde(skip_serializing_if = "zero_count")]
+    pub prepared_point_ops: u64,
+    #[serde(skip_serializing_if = "zero_count")]
+    pub prepared_budget_checks: u64,
+}
+fn zero_count(x: &u64) -> bool {
+    *x == 0
 }
 impl BudgetWork {
     fn enclosure(&mut self, w: EnclosureWork) {
@@ -283,6 +296,15 @@ impl BudgetWork {
         self.shifted_gain_operations += w.shifted_gain_operations;
         self.beta_blocks += w.beta_blocks;
         self.bound_ops += w.nonnegative_bound_operations;
+        self.prepared_interval_ops += w.prepared_interval_operations;
+    }
+    fn prepared_setup(&mut self, w: EnclosureWork) {
+        self.interval_rhs += w.rhs_interval_evaluations;
+        self.interval_derivative += w.derivative_interval_evaluations;
+        self.shifted_gain_calls += w.shifted_gain_calls;
+        self.beta_blocks += w.beta_blocks;
+        self.bound_ops += w.nonnegative_bound_operations;
+        self.prepared_interval_ops += w.prepared_interval_operations;
     }
     fn dual(&mut self, w: DualWork) {
         self.dual_setups += w.factorization_setups;
@@ -365,6 +387,11 @@ struct ReusableTargets {
     diagonal: ShiftedWitnessWorkspace,
     matrix: DenseMatrix,
 }
+struct PreparedTargets {
+    target: ShiftedTargetWorkspace,
+    matrix: DenseMatrix,
+    direct: bool,
+}
 pub struct BudgetWorkspace {
     n: usize,
     c: Rodas5pCoefficients,
@@ -372,8 +399,21 @@ pub struct BudgetWorkspace {
     jvp: Option<Arc<JvpOperator>>,
     report: StepResult,
     reuse: Option<ReusableTargets>,
+    prepared: Option<PreparedTargets>,
 }
 impl BudgetWorkspace {
+    /// R2-N03 opt-in. Direct=false keeps existing GMRES; direct=true uses
+    /// exact structured target with a point back-substitution proposal.
+    pub fn new_affine_economy(n: usize, direct: bool) -> CoreResult<Self> {
+        let mut w = Self::new_reusing(n)?;
+        w.prepared = Some(PreparedTargets {
+            target: ShiftedTargetWorkspace::new(n)
+                .map_err(|_| CoreError::InvalidInput("affine target setup".into()))?,
+            matrix: DenseMatrix::zeros(n, n),
+            direct,
+        });
+        Ok(w)
+    }
     /// R2-N02 opt-in, fixed dimension. Preallocate both structural slots so
     /// the same workspace may switch between admitted models of equal dimension.
     pub fn new_reusing(n: usize) -> CoreResult<Self> {
@@ -421,6 +461,7 @@ impl BudgetWorkspace {
             jvp: None,
             report,
             reuse: None,
+            prepared: None,
         })
     }
     pub fn retained_krylov_bytes(&self) -> usize {
@@ -648,6 +689,161 @@ impl BudgetWorkspace {
             }
         }
     }
+    fn prepared_candidate(
+        &mut self,
+        p: &Pilot,
+        t: f64,
+        y: &[f64],
+        h: f64,
+        tol: f64,
+        attempt: u64,
+        w: &mut WorkCounters,
+        bw: &mut BudgetWork,
+    ) -> Result<AttemptReceipt, Reason> {
+        check_binary64_environment().map_err(|_| Reason::Arithmetic)?;
+        let c = &self.c;
+        let n = self.n;
+        let j = p.model.jac(y);
+        let metric = FrozenMetric::new(&[1.; N][..n]).map_err(|_| Reason::Witness)?;
+        let storage = self.prepared.as_mut().ok_or(Reason::MissingModel)?;
+        let direct = storage.direct;
+        bw.target_setups += 1;
+        let target = storage
+            .target
+            .refresh(&j[..n], h, c.gamma, metric, None)
+            .map_err(witness_reason)?;
+        for i in 0..n {
+            storage.matrix.as_mut_slice()[i * n..(i + 1) * n].copy_from_slice(&j[i][..n]);
+        }
+        let ctx = bind(p, c, target, &metric, t, y, h, attempt)?;
+        let problem = analytic(p, &ctx, &storage.matrix, j[0][0])?;
+        let mut sw = EnclosureWork::default();
+        bw.prepared_plans += 1;
+        let prep = AffinePrepared::new(&problem, &ctx, &mut sw);
+        bw.prepared_setup(sw);
+        let prep = prep.map_err(prepared_reason)?;
+        let budgets = budgets(h, tol)?;
+        let mut ell = [0.; N];
+        ell[0] = 1.;
+        let goals = [
+            Goal {
+                row: Row::Main,
+                covector: ell,
+                tolerance: budgets[0],
+            },
+            Goal {
+                row: Row::Embedded,
+                covector: ell,
+                tolerance: budgets[1],
+            },
+        ];
+        bw.plans += 1;
+        let plan = PreparedBudget::propose(&prep, goals).map_err(|_| Reason::Budget)?;
+        for q in plan.planning_work {
+            bw.dual(q);
+        }
+        let mut caps = [0.; S];
+        caps.copy_from_slice(plan.targets());
+        if caps.iter().any(|x| !x.is_finite() || *x <= 0.) {
+            return Err(Reason::Budget);
+        }
+        bw.candidate_attempts += 1;
+        let result = (|| {
+            if direct {
+                let before = *w;
+                for i in 0..S {
+                    let (prev, rest) = self.report.stages.split_at_mut(i);
+                    w.linear_solves += 1;
+                    w.direct_solve_calls += 1;
+                    prep.solve_point(i, prev, &mut rest[0], &mut bw.prepared_point_ops)
+                        .map_err(prepared_reason)?;
+                }
+                self.report.t_old = t;
+                self.report.t_new = t + h;
+                self.report.h = h;
+                self.report.y_old.copy_from_slice(y);
+                row(&c.b, &self.report.stages, &mut self.report.y_new);
+                for q in 0..n {
+                    self.report.y_new[q] = y[q] + self.report.y_new[q];
+                }
+                row(
+                    &c.btilde,
+                    &self.report.stages,
+                    &mut self.report.error_vector,
+                );
+                let mut scale = [0.; N];
+                for q in 0..n {
+                    scale[q] = tol * 1e-3 + tol * y[q].abs().max(self.report.y_new[q].abs());
+                }
+                self.report.error_norm = step_error_wrms(&self.report.error_vector, &scale[..n])
+                    .map_err(|_| Reason::Guard)?;
+                self.report.accepted = self.report.error_norm.is_finite()
+                    && self.report.error_norm <= 1.
+                    && self.report.y_new.iter().all(|v| v.is_finite());
+                self.report.counters = w.delta(before);
+            } else {
+                Self::kernel(
+                    c,
+                    n,
+                    &mut self.gm,
+                    &mut self.jvp,
+                    &mut self.report,
+                    p,
+                    t,
+                    y,
+                    h,
+                    tol,
+                    &caps,
+                    w,
+                    bw,
+                )
+                .map_err(KernelFailure::reason)?;
+            }
+            let actual = stage_array(&self.report, n);
+            let mut ew = EnclosureWork::default();
+            let enclosed = prep.enclose(&ctx, &actual, &mut ew);
+            bw.enclosure(ew);
+            let e = enclosed.map_err(prepared_reason)?;
+            bw.prepared_budget_checks += 1;
+            let check = plan.recheck(&e).map_err(|_| Reason::Budget)?;
+            if !check.admitted {
+                return Err(Reason::Budget);
+            }
+            bw.guard_checks += 1;
+            let g = frg_guard::certify_reusing_scale(&e, &ctx, &self.report, tol * 1e-3, tol)
+                .map_err(|_| Reason::Guard)?;
+            if !matches!(
+                g.verdict,
+                Verdict::PreservedAccept | Verdict::PreservedReject
+            ) {
+                return Err(Reason::Guard);
+            }
+            let mut r = receipt(&self.report, Status::CertifiedForward);
+            r.caps = caps;
+            r.residuals.copy_from_slice(e.residual_norms());
+            r.main_bound = Some(e.main(&ctx).map_err(|_| Reason::Witness)?.bound());
+            r.embedded_bound = Some(e.embedded(&ctx).map_err(|_| Reason::Witness)?.bound());
+            r.guard = Some(if self.report.accepted {
+                "PreservedAccept"
+            } else {
+                "PreservedReject"
+            });
+            r.budget = budgets;
+            r.actual_majorants = Some(check.actual_majorants);
+            r.cap_majorants = Some(check.target_majorants);
+            if self.report.accepted {
+                w.accepted_steps += 1;
+            } else {
+                w.rejected_steps += 1;
+            }
+            Ok(r)
+        })();
+        if result.is_err() {
+            bw.discarded_candidates += 1;
+        }
+        result
+    }
+
     fn certified_candidate(
         &mut self,
         p: &Pilot,
@@ -660,6 +856,9 @@ impl BudgetWorkspace {
         w: &mut WorkCounters,
         bw: &mut BudgetWork,
     ) -> Result<AttemptReceipt, Reason> {
+        if !p.model.quadratic && !signed && self.prepared.is_some() {
+            return self.prepared_candidate(p, t, y, h, tol, attempt, w, bw);
+        }
         if p.model.quadratic && self.n > 1 {
             return Err(Reason::MissingModel);
         }
@@ -831,6 +1030,18 @@ impl BudgetWorkspace {
         result
     }
 }
+fn prepared_reason(e: FailureReason) -> Reason {
+    match e {
+        FailureReason::Context(_) => Reason::Context,
+        FailureReason::NormTransportUnavailable => Reason::NormTransport,
+        FailureReason::MissingInverseGain => Reason::MissingInverseGain,
+        FailureReason::TargetCouplingMismatch | FailureReason::UncertainTarget => {
+            Reason::MissingModel
+        }
+        _ => Reason::Arithmetic,
+    }
+}
+
 fn budgets(h: f64, tol: f64) -> Result<[f64; 2], Reason> {
     let a = mul_down(mul_down(tol, h).map_err(|_| Reason::Arithmetic)?, 0.05)
         .map_err(|_| Reason::Arithmetic)?;

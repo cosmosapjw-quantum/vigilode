@@ -1,0 +1,211 @@
+{
+  "registry": [
+    {
+      "key": [
+        "prepared_gmres",
+        1,
+        0
+      ],
+      "feasibility": "ELIGIBLE"
+    },
+    {
+      "key": [
+        "prepared_gmres",
+        1,
+        1
+      ],
+      "feasibility": "DEFER_CORRECTION_NO_EVIDENCE"
+    },
+    {
+      "key": [
+        "prepared_gmres",
+        1,
+        2
+      ],
+      "feasibility": "DEFER_CORRECTION_NO_EVIDENCE"
+    },
+    {
+      "key": [
+        "prepared_gmres",
+        2,
+        0
+      ],
+      "feasibility": "REJECT_STALE"
+    },
+    {
+      "key": [
+        "prepared_gmres",
+        4,
+        0
+      ],
+      "feasibility": "REJECT_STALE"
+    },
+    {
+      "key": [
+        "prepared_direct",
+        1,
+        0
+      ],
+      "feasibility": "ELIGIBLE"
+    },
+    {
+      "key": [
+        "prepared_direct",
+        1,
+        1
+      ],
+      "feasibility": "DEFER_CORRECTION_NO_EVIDENCE"
+    },
+    {
+      "key": [
+        "prepared_direct",
+        1,
+        2
+      ],
+      "feasibility": "DEFER_CORRECTION_NO_EVIDENCE"
+    },
+    {
+      "key": [
+        "prepared_direct",
+        2,
+        0
+      ],
+      "feasibility": "REJECT_STALE"
+    },
+    {
+      "key": [
+        "prepared_direct",
+        4,
+        0
+      ],
+      "feasibility": "REJECT_STALE"
+    }
+  ],
+  "actual_uct_calls": 12,
+  "unique": 8,
+  "trace": [
+    {
+      "proposal": [
+        "prepared_gmres",
+        1,
+        0
+      ],
+      "coverage_reward": 1,
+      "feasibility": "ELIGIBLE"
+    },
+    {
+      "proposal": [
+        "prepared_direct",
+        1,
+        0
+      ],
+      "coverage_reward": 1,
+      "feasibility": "ELIGIBLE"
+    },
+    {
+      "proposal": [
+        "prepared_gmres",
+        4,
+        0
+      ],
+      "coverage_reward": 1,
+      "feasibility": "REJECT_STALE"
+    },
+    {
+      "proposal": [
+        "prepared_direct",
+        4,
+        0
+      ],
+      "coverage_reward": 1,
+      "feasibility": "REJECT_STALE"
+    },
+    {
+      "proposal": [
+        "prepared_gmres",
+        2,
+        0
+      ],
+      "coverage_reward": 1,
+      "feasibility": "REJECT_STALE"
+    },
+    {
+      "proposal": [
+        "prepared_direct",
+        2,
+        0
+      ],
+      "coverage_reward": 1,
+      "feasibility": "REJECT_STALE"
+    },
+    {
+      "proposal": [
+        "prepared_direct",
+        4,
+        0
+      ],
+      "coverage_reward": 0,
+      "feasibility": "REJECT_STALE"
+    },
+    {
+      "proposal": [
+        "prepared_gmres",
+        4,
+        0
+      ],
+      "coverage_reward": 0,
+      "feasibility": "REJECT_STALE"
+    },
+    {
+      "proposal": [
+        "prepared_gmres",
+        1,
+        2
+      ],
+      "coverage_reward": 1,
+      "feasibility": "DEFER_CORRECTION_NO_EVIDENCE"
+    },
+    {
+      "proposal": [
+        "prepared_direct",
+        1,
+        2
+      ],
+      "coverage_reward": 1,
+      "feasibility": "DEFER_CORRECTION_NO_EVIDENCE"
+    },
+    {
+      "proposal": [
+        "prepared_gmres",
+        2,
+        0
+      ],
+      "coverage_reward": 0,
+      "feasibility": "REJECT_STALE"
+    },
+    {
+      "proposal": [
+        "prepared_direct",
+        2,
+        0
+      ],
+      "coverage_reward": 0,
+      "feasibility": "REJECT_STALE"
+    }
+  ],
+  "selected": [
+    [
+      "prepared_gmres",
+      1,
+      0
+    ],
+    [
+      "prepared_direct",
+      1,
+      0
+    ]
+  ],
+  "why": "mandatory same-proof ablation; no cross-shift factor, no speculative correction search; exact represented structural admission first",
+  "archive_sha256": "937ddfd13e860162e6bf454d0b3178c64d34a59de5c0d1df98dc513020f678ee",
+  "reward_scope": "coverage only; no performance posterior update"
+}

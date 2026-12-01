@@ -1,0 +1,17 @@
+use rodas5p_core::WorkCounters;
+use rodas5p_integrators::frg_inner_budget::*;
+
+#[test]
+fn affine_no_zero_predictor_and_direct_current_solve() {
+    let p = Pilot::new(1).unwrap();
+    let mut ws = BudgetWorkspace::new_affine_economy(1, true).unwrap();
+    let mut w = WorkCounters::default();
+    let mut b = BudgetWork::default();
+    let r = ws.attempt(&p,0.,p.initial(),0.01,1e-4,FrgMode::Certified{signed:false},1,&mut w,&mut b).unwrap();
+    assert_eq!(r.status,Status::CertifiedForward);
+    println!("R3_RED {}",serde_json::json!({"enclosures":b.enclosures,"direct_solves":w.direct_solve_calls,"witness_calls":b.witness_calls}));
+    assert_eq!(b.enclosures,1,"one actual enclosure, no zero predictor");
+    assert_eq!(w.direct_solve_calls,8,"actual current triangular solve per stage");
+    assert_eq!(b.witness_calls,0,"direct residual bound provenance, no fictitious witness");
+    assert!(r.residuals.iter().zip(r.caps).all(|(&x,y)|x<=y));
+}

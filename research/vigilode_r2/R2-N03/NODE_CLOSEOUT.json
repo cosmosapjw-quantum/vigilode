@@ -1,0 +1,46 @@
+{
+  "node": "R2-N03",
+  "execution_state": "completed",
+  "outcome": "qualified_limited",
+  "base_commit": "3de3c2f5ad67d87bd985844e1409bc24de3a3788",
+  "output_ports": {
+    "algorithm_candidate": "ALGORITHM_CANDIDATE.json",
+    "ablation": "ABLATION.json",
+    "updated_weights": "MATHHARNESS_UPDATE.json"
+  },
+  "stage_ledger": "research/vigilode_r2/R2-N03/WEIGHT_EVENTS.jsonl",
+  "evidence": {
+    "profile_cells": 148,
+    "certified_zero_cells_each": 20,
+    "adaptive_runs": 216,
+    "admitted_receipts": 1648,
+    "training_pairs_each": 12,
+    "timed_calls": 1440,
+    "exact_fixtures": 12,
+    "exact_stages": 96,
+    "audit_assertions": 13730,
+    "final_rust_passed": 60,
+    "final_rust_ignored": 1
+  },
+  "acceptance": {
+    "exact_current_affine_proof": "PASS_SCOPED",
+    "actual_residual_guard": "PASS_SCOPED",
+    "complete_certified_warm_zero": "PASS_SCOPED",
+    "same_error_training": "BOTH_12_MATCHED",
+    "performance": "BOTH_VALID_NEGATIVE_TRAINING",
+    "production_promotion": "NOT_MET"
+  },
+  "limits": [
+    "exact affine bidiagonal shifted identity same metric; sealed P1..P8 only",
+    "no fake VerifiedCorrection, no arbitrary callback or global/LTE claim",
+    "calling-thread warm certified allocation only; fallback/fault/setup nonzero",
+    "single-host training, no N06 validation or G0",
+    "native independent reviewer unavailable",
+    "full workspace/release profile not run"
+  ],
+  "next_node": "R2-N04",
+  "next_node_executed": false,
+  "publication": {
+    "status": "PENDING"
+  }
+}

@@ -109,6 +109,46 @@ if s['nodes'][1]['execution_state']=='completed':
   ex=read(N/sub/'EXECUTION.json')
   for k,h in ex['outputs'].items():assert sha(N/sub/k)==h
  for x in read(N/'SOURCE_IDENTITIES.json')['actual_uninstrumented_sources']:
+  assert historical_sha('3de3c2f5ad67d87bd985844e1409bc24de3a3788',x['path'])==x['sha256']
+if s['nodes'][2]['execution_state']=='completed':
+ N=R/'R2-N03';u=read(N/'MATHHARNESS_UPDATE.json')
+ assert state==read(N/'POLICY_BEFORE.json') and digest(state)==u['initial_state_sha256']
+ events=[json.loads(l) for l in (N/'WEIGHT_EVENTS.jsonl').read_text().splitlines()]
+ assert [e['stage'] for e in events]==[f'{k}{i}' for k in ('R','C') for i in range(1,11)]
+ assert [x for e in events for x in e['observations']]==u['updates']
+ assert len(u['updates'])==4
+ for e in events:
+  assert e['before_state_sha256']==digest(state) and sha(ROOT/e['evidence'])==e['evidence_sha256']
+  for x in e['observations']:
+   assert x['stage']==e['stage'] and x['before_state_sha256']==digest(state)
+   assert x['observation_id'] not in state['consumed_observations']
+   if x['kind']=='opportunity':
+    assert e['disposition']=='OBSERVED'
+    for k,vv in x['changes'].items():
+     assert state['opportunity'][k]==vv['before']
+     assert abs(sum(vv['observed'].values())-1)<1e-12 and abs(sum(vv['after'].values())-1)<1e-12
+     assert all(math.isclose(vv['after'][j],(1-vv['rho'])*vv['before'][j]+vv['rho']*vv['observed'][j],rel_tol=1e-12,abs_tol=1e-12) for j in vv['after'])
+     state['opportunity'][k]=vv['after']
+    observation_count+=1
+   else:
+    assert x['kind']=='beta' and e['disposition']=='NEGATIVE' and x['success'] is False
+    assert read(N/'ABLATION.json')['variants'][str(x['variant'])]['decision']=='VALID_NEGATIVE_TRAINING'
+    b=x['before'];a=x['after']
+    assert state['proposal_beta'][x['arm']]==b
+    assert a['a']==b['a'] and a['b']==b['b']+1 and a['qualified_trials']==b['qualified_trials']+1
+    assert math.isclose(a['mean'],a['a']/(a['a']+a['b']))
+    state['proposal_beta'][x['arm']]=a
+    beta_count+=1
+   state['consumed_observations'].append(x['observation_id'])
+   assert x['after_state_sha256']==digest(state)
+  if not e['observations']:assert e['disposition']=='NO_NEW_WEIGHT_EVIDENCE'
+  assert e['after_state_sha256']==digest(state)
+ assert digest(state)==u['final_state_sha256']
+ event_count+=len(events)
+ for sub in ('red01','green01','profile01','final01','core01'):
+  ex=read(N/sub/'EXECUTION.json');assert ex['status']=='PASS_EXECUTION' and ex['inputs_unchanged']
+  for k,h in ex['outputs'].items():assert sha(N/sub/k)==h
+ for x in read(N/'SOURCE_IDENTITIES.json')['actual_uninstrumented_sources']:
   assert sha(ROOT/x['path'])==x['sha256']
 assert state==read(R/'POLICY_STATE.json')
 result={'status':'PASS','scope':'Frozen R2 topology, validation denominator, source/evidence identities and completed-node exact weight replay only; not scientific requalification','nodes':7,'edges':9,'theory_steps':70,'coding_steps':70,'planned_validation_rows':70,'diagnostic_rows':21,'N01_cells':74,'weight_events':event_count,'actual_weight_observations':observation_count,'beta_updates':beta_count,'next_node':s['next_node'],'source':g['source'],'profile_source':g['profile_evidence_source']}

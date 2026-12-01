@@ -1237,6 +1237,82 @@ impl ShiftedWitnessWorkspace {
     }
 }
 
+/// R2-N03 target-only exact shifted storage. No inverse or gain is implied.
+/// Like ShiftedWitnessWorkspace, exclusively refresh or refuse; owned old
+/// tokens prevent mutating their descriptor. No arbitrary proof injection.
+#[derive(Debug)]
+pub struct ShiftedTargetWorkspace {
+    target: LinearTargetId,
+}
+impl ShiftedTargetWorkspace {
+    pub fn new(n: usize) -> Result<Self, WitnessRejection> {
+        if n == 0 || n > 8 {
+            return Err(WitnessRejection::TargetMismatch);
+        }
+        let metric = FrozenMetric::new(&[1.; 8][..n])?;
+        Ok(Self {
+            target: LinearTargetId::shifted(
+                &vec![vec![0.; n]; n],
+                0.,
+                1.,
+                metric,
+                None,
+                AssemblyUncertainty::Exact,
+                DeclaredStructure::Dense,
+            )?,
+        })
+    }
+    pub fn refresh(
+        &mut self,
+        j: &[[f64; 8]],
+        h: f64,
+        gamma: f64,
+        metric: FrozenMetric,
+        epoch: Option<u64>,
+    ) -> Result<&LinearTargetId, WitnessRejection> {
+        use WitnessRejection as E;
+        let n = self.target.dim();
+        if j.len() != n || metric.len() != n {
+            return Err(E::TargetMismatch);
+        }
+        if !h.is_finite()
+            || !gamma.is_finite()
+            || j.iter().any(|r| r[..n].iter().any(|x| !x.is_finite()))
+        {
+            return Err(E::NonfiniteMatrix);
+        }
+        if h < 0. || gamma < 0. {
+            return Err(E::NegativeShift);
+        }
+        let d = Arc::get_mut(&mut self.target.operator).ok_or(E::TargetMismatch)?;
+        let mut flat = [0.; 66];
+        for i in 0..n {
+            flat[i * n..(i + 1) * n].copy_from_slice(&j[i][..n]);
+        }
+        flat[n * n] = h;
+        flat[n * n + 1] = gamma;
+        let digest = sha256_f64_slice_bytes(&flat[..n * n + 2]);
+        if let OperatorKind::Shifted {
+            jacobian,
+            h: th,
+            gamma: tg,
+        } = &mut d.operator_kind
+        {
+            for i in 0..n {
+                jacobian[i].copy_from_slice(&j[i][..n]);
+            }
+            *th = h;
+            *tg = gamma;
+        } else {
+            unreachable!("target workspace shifted constructor")
+        }
+        d.operator_digest = digest;
+        d.model_epoch = epoch;
+        self.target.metric = metric;
+        Ok(&self.target)
+    }
+}
+
 fn setup_shifted_2x2(
     jacobian: &[impl std::ops::Index<usize, Output = f64>],
     h: f64,
