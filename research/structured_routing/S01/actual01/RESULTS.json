@@ -1,0 +1,4066 @@
+{
+  "status": "BOUNDED_EXECUTION_COMPLETE",
+  "population": 8,
+  "matched_timed": 8,
+  "rows": [
+    {
+      "shape": [
+        32,
+        32
+      ],
+      "n": 1024,
+      "contrast": 1,
+      "status": "MATCHED_DIAGNOSTIC",
+      "features": {
+        "shape": [
+          32,
+          32
+        ],
+        "contrast": 1,
+        "n": 1024,
+        "nnz": 4992,
+        "nu": 131.18,
+        "mu": 26.236000000000004,
+        "terms": 130,
+        "poisson_tail_analytic": 5.10725697501876e-46,
+        "truncation_abs_bound_ideal": 5.759637354260179e-46,
+        "reference_disagreement_proxy": 6.828878774472785e-15,
+        "dst_reference_disagreement": 5.6525051157693336e-15,
+        "action_backward_scaled": [
+          4.953627371520742e-17,
+          0.0,
+          1.1575892243316975e-16
+        ],
+        "superlu_factor_slots": 23016,
+        "superlu_fill_ratio": 4.610576923076923,
+        "separator_storage_proxy": 10250,
+        "separator_factor_work_proxy": 128500,
+        "spectrum_bounds": [
+          1.0,
+          1.0
+        ]
+      },
+      "prefix": {
+        "sparse": {
+          "kind": "prefix",
+          "shape": [
+            32,
+            32
+          ],
+          "contrast": 1,
+          "arm": "prefix-sparse",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "32x32",
+            "1",
+            "prefix-sparse",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.01396992290392518,
+          "cpu_s": 0.012267999999999998,
+          "stdout_sha256": "0d5f2ad003fbdeee7d318b53a3c3b46e1ad31074842928eae26ca723086d3f55",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 9
+        },
+        "p2": {
+          "kind": "prefix",
+          "shape": [
+            32,
+            32
+          ],
+          "contrast": 1,
+          "arm": "prefix-p2",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "32x32",
+            "1",
+            "prefix-p2",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.009337477968074381,
+          "cpu_s": 0.008331999999999996,
+          "stdout_sha256": "0d345ba9fdc12d257eca844328ecb68a9e88091b7e6175f5bea8b79dc892fa5a",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 9
+        },
+        "pc": {
+          "kind": "prefix",
+          "shape": [
+            32,
+            32
+          ],
+          "contrast": 1,
+          "arm": "prefix-pc",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "32x32",
+            "1",
+            "prefix-pc",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.008101857965812087,
+          "cpu_s": 0.007102999999999998,
+          "stdout_sha256": "c327ef9f65117ce969003e40030f64901671d82666bcdb6642f16009f325d43d",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 9
+        }
+      },
+      "prefix_choice": "pc",
+      "prefix_total_cpu": 0.02770299999999999,
+      "calibration": [
+        {
+          "arm": "sparse",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 2.9060381094397632e-08,
+          "CPU_s": 0.019162999999999996,
+          "success": true,
+          "accepted": 17,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 2.8901511015964787e-08,
+          "CPU_s": 0.021171999999999993,
+          "success": true,
+          "accepted": 17,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 2.9060382609182952e-08,
+          "CPU_s": 0.010022,
+          "success": true,
+          "accepted": 17,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.2153937405551286e-08,
+          "CPU_s": 0.024245999999999997,
+          "success": true,
+          "accepted": 23,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.2154741464333179e-08,
+          "CPU_s": 0.024900999999999993,
+          "success": true,
+          "accepted": 23,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.2153941264592405e-08,
+          "CPU_s": 0.013118000000000012,
+          "success": true,
+          "accepted": 23,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 2.960652212435374e-09,
+          "CPU_s": 0.032799999999999975,
+          "success": true,
+          "accepted": 32,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 2.955512107486677e-09,
+          "CPU_s": 0.03007599999999999,
+          "success": true,
+          "accepted": 32,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 2.9606537284872426e-09,
+          "CPU_s": 0.016600000000000018,
+          "success": true,
+          "accepted": 32,
+          "rejected": 0
+        }
+      ],
+      "matched_rtols": {
+        "sparse": 1e-05,
+        "p2": 1e-05,
+        "pc": 1e-05
+      },
+      "matched_ratio": 1.0054974734168578,
+      "matched_errors": {
+        "sparse": 2.9060381094397632e-08,
+        "p2": 2.8901511015964787e-08,
+        "pc": 2.9060382609182952e-08
+      },
+      "repeat_CPU_s": {
+        "sparse": [
+          0.019547999999999982,
+          0.019805000000000073,
+          0.020245
+        ],
+        "p2": [
+          0.021656,
+          0.021376999999999986,
+          0.021570999999999937
+        ],
+        "pc": [
+          0.011052000000000013,
+          0.010693999999999954,
+          0.01041499999999998
+        ]
+      },
+      "repeat_wall_s": {
+        "sparse": [
+          0.020797968027181923,
+          0.02119044808205217,
+          0.021314361947588623
+        ],
+        "p2": [
+          0.02272863802500069,
+          0.022534252027980983,
+          0.02321038697846234
+        ],
+        "pc": [
+          0.01244040799792856,
+          0.011774532031267881,
+          0.012059740955010056
+        ]
+      },
+      "repeat_native_wall_s": {
+        "sparse": [
+          0.016352495,
+          0.01659369,
+          0.017275295
+        ],
+        "p2": [
+          0.01848176,
+          0.018351665,
+          0.018019459
+        ],
+        "pc": [
+          0.007969348,
+          0.007477942,
+          0.00706383
+        ]
+      },
+      "repeat_parity": true,
+      "CPU_median_s": {
+        "sparse": 0.019805000000000073,
+        "p2": 0.021570999999999937,
+        "pc": 0.010693999999999954
+      },
+      "native_wall_median_s": {
+        "sparse": 0.01659369,
+        "p2": 0.018351665,
+        "pc": 0.007477942
+      },
+      "work": {
+        "sparse": {
+          "accepted_steps": 17,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 0,
+          "direct_factorizations": 17,
+          "direct_solve_calls": 136,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 17,
+          "jvp_calls": 119,
+          "jvp_vectors": 119,
+          "linear_iterations": 0,
+          "linear_matvecs": 0,
+          "linear_solve_failures": 0,
+          "linear_solves": 136,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 0,
+          "orthogonalization_vector_updates": 0,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 136,
+          "rhs_evaluations": 136
+        },
+        "p2": {
+          "accepted_steps": 17,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 136,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 1405,
+          "jvp_vectors": 1405,
+          "linear_iterations": 1090,
+          "linear_matvec_vectors": 1405,
+          "linear_matvecs": 1269,
+          "linear_solve_failures": 0,
+          "linear_solves": 136,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 9898,
+          "orthogonalization_vector_updates": 10077,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 136,
+          "rhs_evaluations": 136
+        },
+        "pc": {
+          "accepted_steps": 17,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 136,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 398,
+          "jvp_vectors": 398,
+          "linear_iterations": 131,
+          "linear_matvec_vectors": 398,
+          "linear_matvecs": 262,
+          "linear_solve_failures": 0,
+          "linear_solves": 136,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 262,
+          "orthogonalization_vector_updates": 393,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 534,
+          "preconditioner_vectors": 534,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 136,
+          "rhs_evaluations": 136
+        }
+      },
+      "steps": {
+        "sparse": {
+          "accepted": 17,
+          "rejected": 0,
+          "attempts": 17
+        },
+        "p2": {
+          "accepted": 17,
+          "rejected": 0,
+          "attempts": 17
+        },
+        "pc": {
+          "accepted": 17,
+          "rejected": 0,
+          "attempts": 17
+        }
+      },
+      "best_measured": "pc",
+      "rules": {
+        "always_sparse": {
+          "arm": "sparse",
+          "uncharged_regret": 1.851973069010675,
+          "charged_regret": 1.851973069010675
+        },
+        "always_p2": {
+          "arm": "p2",
+          "uncharged_regret": 2.017112399476345,
+          "charged_regret": 2.017112399476345
+        },
+        "always_pc": {
+          "arm": "pc",
+          "uncharged_regret": 1.0,
+          "charged_regret": 1.0
+        },
+        "dimension": {
+          "arm": "sparse",
+          "uncharged_regret": 1.851973069010675,
+          "charged_regret": 1.851973069010675
+        },
+        "thin": {
+          "arm": "sparse",
+          "uncharged_regret": 1.851973069010675,
+          "charged_regret": 1.851973069010675
+        },
+        "prefix": {
+          "arm": "pc",
+          "uncharged_regret": 1.0,
+          "charged_regret": 3.5905180475032834
+        }
+      }
+    },
+    {
+      "shape": [
+        32,
+        32
+      ],
+      "n": 1024,
+      "contrast": 7,
+      "status": "MATCHED_DIAGNOSTIC",
+      "features": {
+        "shape": [
+          32,
+          32
+        ],
+        "contrast": 7,
+        "n": 1024,
+        "nnz": 4992,
+        "nu": 229.19,
+        "mu": 45.838,
+        "terms": 169,
+        "poisson_tail_analytic": 5.282755199121431e-43,
+        "truncation_abs_bound_ideal": 5.957553012722686e-43,
+        "reference_disagreement_proxy": 7.0594053052750665e-15,
+        "dst_reference_disagreement": null,
+        "action_backward_scaled": [
+          5.760790241063168e-17,
+          6.207239763781779e-17,
+          6.620573775044246e-17
+        ],
+        "superlu_factor_slots": 23016,
+        "superlu_fill_ratio": 4.610576923076923,
+        "separator_storage_proxy": 10250,
+        "separator_factor_work_proxy": 128500,
+        "spectrum_bounds": [
+          0.25,
+          1.75
+        ]
+      },
+      "prefix": {
+        "sparse": {
+          "kind": "prefix",
+          "shape": [
+            32,
+            32
+          ],
+          "contrast": 7,
+          "arm": "prefix-sparse",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "32x32",
+            "7",
+            "prefix-sparse",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.016223483020439744,
+          "cpu_s": 0.01446299999999999,
+          "stdout_sha256": "46c7382741f70a6e57d0b19e8b9a55793e97842f8f5495e17b051b7272967377",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 11
+        },
+        "p2": {
+          "kind": "prefix",
+          "shape": [
+            32,
+            32
+          ],
+          "contrast": 7,
+          "arm": "prefix-p2",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "32x32",
+            "7",
+            "prefix-p2",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.01240021304693073,
+          "cpu_s": 0.011213000000000028,
+          "stdout_sha256": "693adfefe9f76aa9d9aed57d95e77a6e27af2612afedbb593b5e205e2d8acd92",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 11
+        },
+        "pc": {
+          "kind": "prefix",
+          "shape": [
+            32,
+            32
+          ],
+          "contrast": 7,
+          "arm": "prefix-pc",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "32x32",
+            "7",
+            "prefix-pc",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.01664925506338477,
+          "cpu_s": 0.014840000000000034,
+          "stdout_sha256": "d27cbaf98db27105045d3caf9150e62933c54427bcbbcc3f7ba7ef8d8ea92f36",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 11
+        }
+      },
+      "prefix_choice": "p2",
+      "prefix_total_cpu": 0.04051600000000005,
+      "calibration": [
+        {
+          "arm": "sparse",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 5.074914610017203e-08,
+          "CPU_s": 0.020878999999999995,
+          "success": true,
+          "accepted": 18,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 5.0673870006555995e-08,
+          "CPU_s": 0.025628999999999957,
+          "success": true,
+          "accepted": 18,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 5.075977243031501e-08,
+          "CPU_s": 0.03595199999999997,
+          "success": true,
+          "accepted": 18,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.844596684043872e-08,
+          "CPU_s": 0.026560000000000014,
+          "success": true,
+          "accepted": 24,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.840944658632643e-08,
+          "CPU_s": 0.029293000000000013,
+          "success": true,
+          "accepted": 24,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.844796085259359e-08,
+          "CPU_s": 0.044266000000000014,
+          "success": true,
+          "accepted": 24,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 3.5498334589711396e-09,
+          "CPU_s": 0.04042099999999994,
+          "success": true,
+          "accepted": 34,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 3.5384735945874533e-09,
+          "CPU_s": 0.03548200000000007,
+          "success": true,
+          "accepted": 34,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 3.546430223693668e-09,
+          "CPU_s": 0.05360999999999998,
+          "success": true,
+          "accepted": 34,
+          "rejected": 0
+        }
+      ],
+      "matched_rtols": {
+        "sparse": 1e-05,
+        "p2": 1e-05,
+        "pc": 1e-05
+      },
+      "matched_ratio": 1.001695480422703,
+      "matched_errors": {
+        "sparse": 5.074914610017203e-08,
+        "p2": 5.0673870006555995e-08,
+        "pc": 5.075977243031501e-08
+      },
+      "repeat_CPU_s": {
+        "sparse": [
+          0.02078599999999997,
+          0.020731999999999973,
+          0.020670999999999995
+        ],
+        "p2": [
+          0.024972000000000022,
+          0.025721999999999995,
+          0.0249940000000001
+        ],
+        "pc": [
+          0.03461499999999998,
+          0.03511300000000003,
+          0.035036999999999985
+        ]
+      },
+      "repeat_wall_s": {
+        "sparse": [
+          0.022941470029763877,
+          0.022573716938495636,
+          0.022533450042828918
+        ],
+        "p2": [
+          0.026697752997279167,
+          0.02812188898678869,
+          0.026254717959091067
+        ],
+        "pc": [
+          0.036460582981817424,
+          0.03657144098542631,
+          0.03630520892329514
+        ]
+      },
+      "repeat_native_wall_s": {
+        "sparse": [
+          0.017038289,
+          0.017058406,
+          0.017011197
+        ],
+        "p2": [
+          0.021458944,
+          0.02162615,
+          0.02146181
+        ],
+        "pc": [
+          0.031030733,
+          0.031162212,
+          0.031625835
+        ]
+      },
+      "repeat_parity": true,
+      "CPU_median_s": {
+        "sparse": 0.020731999999999973,
+        "p2": 0.0249940000000001,
+        "pc": 0.035036999999999985
+      },
+      "native_wall_median_s": {
+        "sparse": 0.017038289,
+        "p2": 0.02146181,
+        "pc": 0.031162212
+      },
+      "work": {
+        "sparse": {
+          "accepted_steps": 18,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 0,
+          "direct_factorizations": 18,
+          "direct_solve_calls": 144,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 18,
+          "jvp_calls": 126,
+          "jvp_vectors": 126,
+          "linear_iterations": 0,
+          "linear_matvecs": 0,
+          "linear_solve_failures": 0,
+          "linear_solves": 144,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 0,
+          "orthogonalization_vector_updates": 0,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 144,
+          "rhs_evaluations": 144
+        },
+        "p2": {
+          "accepted_steps": 18,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 144,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 1663,
+          "jvp_vectors": 1663,
+          "linear_iterations": 1315,
+          "linear_matvec_vectors": 1663,
+          "linear_matvecs": 1519,
+          "linear_solve_failures": 0,
+          "linear_solves": 144,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 11982,
+          "orthogonalization_vector_updates": 12186,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 144,
+          "rhs_evaluations": 144
+        },
+        "pc": {
+          "accepted_steps": 18,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 144,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 1666,
+          "jvp_vectors": 1666,
+          "linear_iterations": 1325,
+          "linear_matvec_vectors": 1666,
+          "linear_matvecs": 1522,
+          "linear_solve_failures": 0,
+          "linear_solves": 144,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 12028,
+          "orthogonalization_vector_updates": 12225,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 1810,
+          "preconditioner_vectors": 1810,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 144,
+          "rhs_evaluations": 144
+        }
+      },
+      "steps": {
+        "sparse": {
+          "accepted": 18,
+          "rejected": 0,
+          "attempts": 18
+        },
+        "p2": {
+          "accepted": 18,
+          "rejected": 0,
+          "attempts": 18
+        },
+        "pc": {
+          "accepted": 18,
+          "rejected": 0,
+          "attempts": 18
+        }
+      },
+      "best_measured": "sparse",
+      "rules": {
+        "always_sparse": {
+          "arm": "sparse",
+          "uncharged_regret": 1.0,
+          "charged_regret": 1.0
+        },
+        "always_p2": {
+          "arm": "p2",
+          "uncharged_regret": 1.2055759212811177,
+          "charged_regret": 1.2055759212811177
+        },
+        "always_pc": {
+          "arm": "pc",
+          "uncharged_regret": 1.6899961412309488,
+          "charged_regret": 1.6899961412309488
+        },
+        "dimension": {
+          "arm": "sparse",
+          "uncharged_regret": 1.0,
+          "charged_regret": 1.0
+        },
+        "thin": {
+          "arm": "sparse",
+          "uncharged_regret": 1.0,
+          "charged_regret": 1.0
+        },
+        "prefix": {
+          "arm": "p2",
+          "uncharged_regret": 1.2055759212811177,
+          "charged_regret": 3.1598495080069573
+        }
+      }
+    },
+    {
+      "shape": [
+        64,
+        64
+      ],
+      "n": 4096,
+      "contrast": 1,
+      "status": "MATCHED_DIAGNOSTIC",
+      "features": {
+        "shape": [
+          64,
+          64
+        ],
+        "contrast": 1,
+        "n": 4096,
+        "nnz": 20224,
+        "nu": 507.5,
+        "mu": 101.5,
+        "terms": 264,
+        "poisson_tail_analytic": 9.472219849556334e-40,
+        "truncation_abs_bound_ideal": 1.0698077727909351e-39,
+        "reference_disagreement_proxy": 1.3032331787313934e-14,
+        "dst_reference_disagreement": 7.631045395089037e-15,
+        "action_backward_scaled": [
+          1.0198132609068819e-16,
+          8.404645469808972e-17,
+          1.2806177158165702e-16
+        ],
+        "superlu_factor_slots": 126532,
+        "superlu_fill_ratio": 6.256526898734177,
+        "separator_storage_proxy": 44394,
+        "separator_factor_work_proxy": 788980,
+        "spectrum_bounds": [
+          1.0,
+          1.0
+        ]
+      },
+      "prefix": {
+        "sparse": {
+          "kind": "prefix",
+          "shape": [
+            64,
+            64
+          ],
+          "contrast": 1,
+          "arm": "prefix-sparse",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "64x64",
+            "1",
+            "prefix-sparse",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.07412474404554814,
+          "cpu_s": 0.07143800000000011,
+          "stdout_sha256": "16cf5f226294fdab1de14c8480728974223262878e0b1402f10a3d2f8ef4b8fe",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 14
+        },
+        "p2": {
+          "kind": "prefix",
+          "shape": [
+            64,
+            64
+          ],
+          "contrast": 1,
+          "arm": "prefix-p2",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "64x64",
+            "1",
+            "prefix-p2",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.052639530040323734,
+          "cpu_s": 0.05068700000000001,
+          "stdout_sha256": "000ef140bed98ba07bda0dbd950950593df515fb0110f649917f77ddf6133085",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 14
+        },
+        "pc": {
+          "kind": "prefix",
+          "shape": [
+            64,
+            64
+          ],
+          "contrast": 1,
+          "arm": "prefix-pc",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "64x64",
+            "1",
+            "prefix-pc",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.03439020796213299,
+          "cpu_s": 0.032422000000000006,
+          "stdout_sha256": "a7dd670e055d635b78d5ddb19c2d1a57c6e46609c11f90a6c08ef4b3d1ac4b13",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 14
+        }
+      },
+      "prefix_choice": "pc",
+      "prefix_total_cpu": 0.15454700000000013,
+      "calibration": [
+        {
+          "arm": "sparse",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 2.6519551899218393e-08,
+          "CPU_s": 0.10247500000000007,
+          "success": true,
+          "accepted": 21,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 2.675497185577369e-08,
+          "CPU_s": 0.14201400000000014,
+          "success": true,
+          "accepted": 21,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 2.651955455461306e-08,
+          "CPU_s": 0.04781899999999992,
+          "success": true,
+          "accepted": 21,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.0958659702378488e-08,
+          "CPU_s": 0.14233099999999996,
+          "success": true,
+          "accepted": 29,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.1051035600402553e-08,
+          "CPU_s": 0.21598200000000012,
+          "success": true,
+          "accepted": 29,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.0958662790218183e-08,
+          "CPU_s": 0.06343300000000016,
+          "success": true,
+          "accepted": 29,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 2.0968787678285045e-09,
+          "CPU_s": 0.22280799999999973,
+          "success": true,
+          "accepted": 41,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 2.0610109963270596e-09,
+          "CPU_s": 0.17423700000000017,
+          "success": true,
+          "accepted": 41,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 2.0968798418597026e-09,
+          "CPU_s": 0.10328599999999966,
+          "success": true,
+          "accepted": 41,
+          "rejected": 0
+        }
+      ],
+      "matched_rtols": {
+        "sparse": 1e-05,
+        "p2": 1e-05,
+        "pc": 1e-05
+      },
+      "matched_ratio": 1.0088782094741797,
+      "matched_errors": {
+        "sparse": 2.6519551899218393e-08,
+        "p2": 2.675497185577369e-08,
+        "pc": 2.651955455461306e-08
+      },
+      "repeat_CPU_s": {
+        "sparse": [
+          0.10120300000000035,
+          0.10181899999999977,
+          0.10100599999999993
+        ],
+        "p2": [
+          0.12654299999999993,
+          0.12437100000000012,
+          0.12779200000000013
+        ],
+        "pc": [
+          0.04627100000000009,
+          0.048293999999999976,
+          0.046821000000000335
+        ]
+      },
+      "repeat_wall_s": {
+        "sparse": [
+          0.10313081997446716,
+          0.10377380298450589,
+          0.10302877798676491
+        ],
+        "p2": [
+          0.12846658506896347,
+          0.12629733397625387,
+          0.12972301396075636
+        ],
+        "pc": [
+          0.04817552294116467,
+          0.0502454360248521,
+          0.048795482027344406
+        ]
+      },
+      "repeat_native_wall_s": {
+        "sparse": [
+          0.096836942,
+          0.097378403,
+          0.097044293
+        ],
+        "p2": [
+          0.122569565,
+          0.120076855,
+          0.122504652
+        ],
+        "pc": [
+          0.042472529,
+          0.042948156,
+          0.042803813
+        ]
+      },
+      "repeat_parity": true,
+      "CPU_median_s": {
+        "sparse": 0.10120300000000035,
+        "p2": 0.12654299999999993,
+        "pc": 0.046821000000000335
+      },
+      "native_wall_median_s": {
+        "sparse": 0.097044293,
+        "p2": 0.122504652,
+        "pc": 0.042803813
+      },
+      "work": {
+        "sparse": {
+          "accepted_steps": 21,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 0,
+          "direct_factorizations": 21,
+          "direct_solve_calls": 168,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 21,
+          "jvp_calls": 147,
+          "jvp_vectors": 147,
+          "linear_iterations": 0,
+          "linear_matvecs": 0,
+          "linear_solve_failures": 0,
+          "linear_solves": 168,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 0,
+          "orthogonalization_vector_updates": 0,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 168,
+          "rhs_evaluations": 168
+        },
+        "p2": {
+          "accepted_steps": 21,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 168,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 2231,
+          "jvp_vectors": 2231,
+          "linear_iterations": 1810,
+          "linear_matvec_vectors": 2231,
+          "linear_matvecs": 2063,
+          "linear_solve_failures": 0,
+          "linear_solves": 168,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 17496,
+          "orthogonalization_vector_updates": 17749,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 168,
+          "rhs_evaluations": 168
+        },
+        "pc": {
+          "accepted_steps": 21,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 168,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 498,
+          "jvp_vectors": 498,
+          "linear_iterations": 165,
+          "linear_matvec_vectors": 498,
+          "linear_matvecs": 330,
+          "linear_solve_failures": 0,
+          "linear_solves": 168,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 330,
+          "orthogonalization_vector_updates": 495,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 666,
+          "preconditioner_vectors": 666,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 168,
+          "rhs_evaluations": 168
+        }
+      },
+      "steps": {
+        "sparse": {
+          "accepted": 21,
+          "rejected": 0,
+          "attempts": 21
+        },
+        "p2": {
+          "accepted": 21,
+          "rejected": 0,
+          "attempts": 21
+        },
+        "pc": {
+          "accepted": 21,
+          "rejected": 0,
+          "attempts": 21
+        }
+      },
+      "best_measured": "pc",
+      "rules": {
+        "always_sparse": {
+          "arm": "sparse",
+          "uncharged_regret": 2.1614873667798555,
+          "charged_regret": 2.1614873667798555
+        },
+        "always_p2": {
+          "arm": "p2",
+          "uncharged_regret": 2.702697507528652,
+          "charged_regret": 2.702697507528652
+        },
+        "always_pc": {
+          "arm": "pc",
+          "uncharged_regret": 1.0,
+          "charged_regret": 1.0
+        },
+        "dimension": {
+          "arm": "sparse",
+          "uncharged_regret": 2.1614873667798555,
+          "charged_regret": 2.1614873667798555
+        },
+        "thin": {
+          "arm": "sparse",
+          "uncharged_regret": 2.1614873667798555,
+          "charged_regret": 2.1614873667798555
+        },
+        "prefix": {
+          "arm": "pc",
+          "uncharged_regret": 1.0,
+          "charged_regret": 4.300805194250422
+        }
+      }
+    },
+    {
+      "shape": [
+        64,
+        64
+      ],
+      "n": 4096,
+      "contrast": 7,
+      "status": "MATCHED_DIAGNOSTIC",
+      "features": {
+        "shape": [
+          64,
+          64
+        ],
+        "contrast": 7,
+        "n": 4096,
+        "nnz": 20224,
+        "nu": 887.75,
+        "mu": 177.55,
+        "terms": 379,
+        "poisson_tail_analytic": 4.752249647847724e-38,
+        "truncation_abs_bound_ideal": 5.367267327255508e-38,
+        "reference_disagreement_proxy": 3.0297100339307736e-14,
+        "dst_reference_disagreement": null,
+        "action_backward_scaled": [
+          1.3170791964091074e-16,
+          9.607338399009806e-17,
+          1.8298955812098672e-16
+        ],
+        "superlu_factor_slots": 126532,
+        "superlu_fill_ratio": 6.256526898734177,
+        "separator_storage_proxy": 44394,
+        "separator_factor_work_proxy": 788980,
+        "spectrum_bounds": [
+          0.25,
+          1.75
+        ]
+      },
+      "prefix": {
+        "sparse": {
+          "kind": "prefix",
+          "shape": [
+            64,
+            64
+          ],
+          "contrast": 7,
+          "arm": "prefix-sparse",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "64x64",
+            "7",
+            "prefix-sparse",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.08470661798492074,
+          "cpu_s": 0.0826369999999998,
+          "stdout_sha256": "9965eeec0ca95df44e03eb9a8ae0f32b7fd7e823c63dbd267a205bce11f639f1",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 16
+        },
+        "p2": {
+          "kind": "prefix",
+          "shape": [
+            64,
+            64
+          ],
+          "contrast": 7,
+          "arm": "prefix-p2",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "64x64",
+            "7",
+            "prefix-p2",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.06600475299637765,
+          "cpu_s": 0.06394199999999989,
+          "stdout_sha256": "42496408afab2bb891411c115079887bba0cffb714bd820095d2b4bd55d11c7f",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 16
+        },
+        "pc": {
+          "kind": "prefix",
+          "shape": [
+            64,
+            64
+          ],
+          "contrast": 7,
+          "arm": "prefix-pc",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "64x64",
+            "7",
+            "prefix-pc",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.10355118196457624,
+          "cpu_s": 0.10146300000000014,
+          "stdout_sha256": "3693f08487a60b340b65cd67a2d2f5b25dc555b94712c4e39726c6ea5f44d8fd",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 16
+        }
+      },
+      "prefix_choice": "p2",
+      "prefix_total_cpu": 0.24804199999999982,
+      "calibration": [
+        {
+          "arm": "sparse",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 4.0055589843574574e-08,
+          "CPU_s": 0.10532600000000009,
+          "success": true,
+          "accepted": 22,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 4.022945810381052e-08,
+          "CPU_s": 0.15720099999999976,
+          "success": true,
+          "accepted": 22,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 4.005764914244143e-08,
+          "CPU_s": 0.23113099999999986,
+          "success": true,
+          "accepted": 22,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 2.215395731182515e-08,
+          "CPU_s": 0.1466530000000002,
+          "success": true,
+          "accepted": 30,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 2.176174204275435e-08,
+          "CPU_s": 0.19264700000000018,
+          "success": true,
+          "accepted": 30,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 2.215376153703088e-08,
+          "CPU_s": 0.30029799999999984,
+          "success": true,
+          "accepted": 30,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 3.989511239169073e-09,
+          "CPU_s": 0.19510399999999983,
+          "success": true,
+          "accepted": 43,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 4.619310315763485e-09,
+          "CPU_s": 0.2062000000000006,
+          "success": true,
+          "accepted": 43,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 3.9899774466779805e-09,
+          "CPU_s": 0.3656389999999997,
+          "success": true,
+          "accepted": 43,
+          "rejected": 0
+        }
+      ],
+      "matched_rtols": {
+        "sparse": 1e-05,
+        "p2": 1e-05,
+        "pc": 1e-05
+      },
+      "matched_ratio": 1.0043421901080878,
+      "matched_errors": {
+        "sparse": 4.0055589843574574e-08,
+        "p2": 4.022945810381052e-08,
+        "pc": 4.005764914244143e-08
+      },
+      "repeat_CPU_s": {
+        "sparse": [
+          0.10587199999999974,
+          0.10449099999999972,
+          0.11935400000000085
+        ],
+        "p2": [
+          0.16316099999999956,
+          0.16999100000000011,
+          0.15847699999999987
+        ],
+        "pc": [
+          0.23424699999999982,
+          0.23115499999999978,
+          0.24308400000000047
+        ]
+      },
+      "repeat_wall_s": {
+        "sparse": [
+          0.10783880809322,
+          0.1064360630698502,
+          0.1219277250347659
+        ],
+        "p2": [
+          0.16819140291772783,
+          0.1735477929469198,
+          0.16053485497832298
+        ],
+        "pc": [
+          0.23628246993757784,
+          0.233103605103679,
+          0.24530167691409588
+        ]
+      },
+      "repeat_native_wall_s": {
+        "sparse": [
+          0.101004471,
+          0.100270156,
+          0.114038579
+        ],
+        "p2": [
+          0.158034941,
+          0.165012228,
+          0.153677805
+        ],
+        "pc": [
+          0.229562318,
+          0.226921708,
+          0.238311295
+        ]
+      },
+      "repeat_parity": true,
+      "CPU_median_s": {
+        "sparse": 0.10587199999999974,
+        "p2": 0.16316099999999956,
+        "pc": 0.23424699999999982
+      },
+      "native_wall_median_s": {
+        "sparse": 0.101004471,
+        "p2": 0.158034941,
+        "pc": 0.229562318
+      },
+      "work": {
+        "sparse": {
+          "accepted_steps": 22,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 0,
+          "direct_factorizations": 22,
+          "direct_solve_calls": 176,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 22,
+          "jvp_calls": 154,
+          "jvp_vectors": 154,
+          "linear_iterations": 0,
+          "linear_matvecs": 0,
+          "linear_solve_failures": 0,
+          "linear_solves": 176,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 0,
+          "orthogonalization_vector_updates": 0,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 176,
+          "rhs_evaluations": 176
+        },
+        "p2": {
+          "accepted_steps": 22,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 176,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 2683,
+          "jvp_vectors": 2683,
+          "linear_iterations": 2226,
+          "linear_matvec_vectors": 2683,
+          "linear_matvecs": 2507,
+          "linear_solve_failures": 0,
+          "linear_solves": 176,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 23882,
+          "orthogonalization_vector_updates": 24163,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 176,
+          "rhs_evaluations": 176
+        },
+        "pc": {
+          "accepted_steps": 22,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 176,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 2517,
+          "jvp_vectors": 2517,
+          "linear_iterations": 2070,
+          "linear_matvec_vectors": 2517,
+          "linear_matvecs": 2341,
+          "linear_solve_failures": 0,
+          "linear_solves": 176,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 19932,
+          "orthogonalization_vector_updates": 20203,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 2693,
+          "preconditioner_vectors": 2693,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 176,
+          "rhs_evaluations": 176
+        }
+      },
+      "steps": {
+        "sparse": {
+          "accepted": 22,
+          "rejected": 0,
+          "attempts": 22
+        },
+        "p2": {
+          "accepted": 22,
+          "rejected": 0,
+          "attempts": 22
+        },
+        "pc": {
+          "accepted": 22,
+          "rejected": 0,
+          "attempts": 22
+        }
+      },
+      "best_measured": "sparse",
+      "rules": {
+        "always_sparse": {
+          "arm": "sparse",
+          "uncharged_regret": 1.0,
+          "charged_regret": 1.0
+        },
+        "always_p2": {
+          "arm": "p2",
+          "uncharged_regret": 1.5411156868671598,
+          "charged_regret": 1.5411156868671598
+        },
+        "always_pc": {
+          "arm": "pc",
+          "uncharged_regret": 2.2125491159135597,
+          "charged_regret": 2.2125491159135597
+        },
+        "dimension": {
+          "arm": "sparse",
+          "uncharged_regret": 1.0,
+          "charged_regret": 1.0
+        },
+        "thin": {
+          "arm": "sparse",
+          "uncharged_regret": 1.0,
+          "charged_regret": 1.0
+        },
+        "prefix": {
+          "arm": "p2",
+          "uncharged_regret": 1.5411156868671598,
+          "charged_regret": 3.883963654223972
+        }
+      }
+    },
+    {
+      "shape": [
+        16,
+        16,
+        16
+      ],
+      "n": 4096,
+      "contrast": 1,
+      "status": "MATCHED_DIAGNOSTIC",
+      "features": {
+        "shape": [
+          16,
+          16,
+          16
+        ],
+        "contrast": 1,
+        "n": 4096,
+        "nnz": 27136,
+        "nu": 52.52,
+        "mu": 10.504000000000001,
+        "terms": 93,
+        "poisson_tail_analytic": 5.554330015115978e-53,
+        "truncation_abs_bound_ideal": 6.205614328615054e-53,
+        "reference_disagreement_proxy": 2.4640087091706416e-15,
+        "dst_reference_disagreement": 2.4640087091706416e-15,
+        "action_backward_scaled": [
+          6.2990037706292e-17,
+          6.796850351636696e-17,
+          1.4030042541942717e-16
+        ],
+        "superlu_factor_slots": 610720,
+        "superlu_fill_ratio": 22.505896226415093,
+        "separator_storage_proxy": 163630,
+        "separator_factor_work_proxy": 22752850,
+        "spectrum_bounds": [
+          1.0,
+          1.0
+        ]
+      },
+      "prefix": {
+        "sparse": {
+          "kind": "prefix",
+          "shape": [
+            16,
+            16,
+            16
+          ],
+          "contrast": 1,
+          "arm": "prefix-sparse",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "16x16x16",
+            "1",
+            "prefix-sparse",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.21479952009394765,
+          "cpu_s": 0.2127340000000001,
+          "stdout_sha256": "09eb0deb604db2e1d6c08ef3b1c460fda4780bda27046ecb4251c5299534c0f7",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 8
+        },
+        "p2": {
+          "kind": "prefix",
+          "shape": [
+            16,
+            16,
+            16
+          ],
+          "contrast": 1,
+          "arm": "prefix-p2",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "16x16x16",
+            "1",
+            "prefix-p2",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.02644922398030758,
+          "cpu_s": 0.024258999999999975,
+          "stdout_sha256": "5d3883d1c7b117d55a8d8b836654acde83f60fbee22c854d20384c0ef532b4ee",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 8
+        },
+        "pc": {
+          "kind": "prefix",
+          "shape": [
+            16,
+            16,
+            16
+          ],
+          "contrast": 1,
+          "arm": "prefix-pc",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "16x16x16",
+            "1",
+            "prefix-pc",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.04813326406292617,
+          "cpu_s": 0.045302999999999594,
+          "stdout_sha256": "59756a8ef7ed29af33b75cd9b43db6574091a71020249e2b12f10370155ff29e",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 8
+        }
+      },
+      "prefix_choice": "p2",
+      "prefix_total_cpu": 0.28229599999999966,
+      "calibration": [
+        {
+          "arm": "sparse",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 1.2912269342379749e-07,
+          "CPU_s": 0.40673500000000046,
+          "success": true,
+          "accepted": 15,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 1.291357209827305e-07,
+          "CPU_s": 0.06753999999999977,
+          "success": true,
+          "accepted": 15,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 1.2912269847262387e-07,
+          "CPU_s": 0.05591900000000072,
+          "success": true,
+          "accepted": 15,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 4.8361041714597105e-08,
+          "CPU_s": 0.48953600000000025,
+          "success": true,
+          "accepted": 19,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 4.8372343007651644e-08,
+          "CPU_s": 0.07962799999999992,
+          "success": true,
+          "accepted": 19,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 4.836104416688422e-08,
+          "CPU_s": 0.0989919999999993,
+          "success": true,
+          "accepted": 19,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 6.072287216829101e-09,
+          "CPU_s": 0.8464500000000003,
+          "success": true,
+          "accepted": 26,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 6.1032167574059024e-09,
+          "CPU_s": 0.09951800000000066,
+          "success": true,
+          "accepted": 26,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 6.0722911108204446e-09,
+          "CPU_s": 0.13461499999999993,
+          "success": true,
+          "accepted": 26,
+          "rejected": 0
+        }
+      ],
+      "matched_rtols": {
+        "sparse": 1e-05,
+        "p2": 1e-05,
+        "pc": 1e-05
+      },
+      "matched_ratio": 1.0001009310358508,
+      "matched_errors": {
+        "sparse": 1.2912269342379749e-07,
+        "p2": 1.291357209827305e-07,
+        "pc": 1.2912269847262387e-07
+      },
+      "repeat_CPU_s": {
+        "sparse": [
+          0.43291099999999827,
+          0.42343300000000006,
+          0.37827500000000003
+        ],
+        "p2": [
+          0.06333099999999903,
+          0.06570400000000098,
+          0.0739609999999995
+        ],
+        "pc": [
+          0.05360000000000065,
+          0.059287999999999785,
+          0.053495000000000625
+        ]
+      },
+      "repeat_wall_s": {
+        "sparse": [
+          0.4349972000345588,
+          0.425527372979559,
+          0.3802779680117965
+        ],
+        "p2": [
+          0.06550005101598799,
+          0.0677590420236811,
+          0.07615242793690413
+        ],
+        "pc": [
+          0.055600013001821935,
+          0.061647756956517696,
+          0.055567181087099016
+        ]
+      },
+      "repeat_native_wall_s": {
+        "sparse": [
+          0.425401156,
+          0.418176702,
+          0.373429053
+        ],
+        "p2": [
+          0.059169544,
+          0.061247232,
+          0.068865507
+        ],
+        "pc": [
+          0.049263374,
+          0.054188401,
+          0.049259688
+        ]
+      },
+      "repeat_parity": true,
+      "CPU_median_s": {
+        "sparse": 0.42343300000000006,
+        "p2": 0.06570400000000098,
+        "pc": 0.05360000000000065
+      },
+      "native_wall_median_s": {
+        "sparse": 0.418176702,
+        "p2": 0.061247232,
+        "pc": 0.049263374
+      },
+      "work": {
+        "sparse": {
+          "accepted_steps": 15,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 0,
+          "direct_factorizations": 15,
+          "direct_solve_calls": 120,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 15,
+          "jvp_calls": 180,
+          "jvp_vectors": 180,
+          "linear_iterations": 0,
+          "linear_matvecs": 0,
+          "linear_solve_failures": 0,
+          "linear_solves": 120,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 0,
+          "orthogonalization_vector_updates": 0,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 120,
+          "rhs_evaluations": 120
+        },
+        "p2": {
+          "accepted_steps": 15,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 120,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 1049,
+          "jvp_vectors": 1049,
+          "linear_iterations": 802,
+          "linear_matvec_vectors": 1049,
+          "linear_matvecs": 929,
+          "linear_solve_failures": 0,
+          "linear_solves": 120,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 7178,
+          "orthogonalization_vector_updates": 7305,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 120,
+          "rhs_evaluations": 120
+        },
+        "pc": {
+          "accepted_steps": 15,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 120,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 348,
+          "jvp_vectors": 348,
+          "linear_iterations": 114,
+          "linear_matvec_vectors": 348,
+          "linear_matvecs": 228,
+          "linear_solve_failures": 0,
+          "linear_solves": 120,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 228,
+          "orthogonalization_vector_updates": 342,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 468,
+          "preconditioner_vectors": 468,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 120,
+          "rhs_evaluations": 120
+        }
+      },
+      "steps": {
+        "sparse": {
+          "accepted": 15,
+          "rejected": 0,
+          "attempts": 15
+        },
+        "p2": {
+          "accepted": 15,
+          "rejected": 0,
+          "attempts": 15
+        },
+        "pc": {
+          "accepted": 15,
+          "rejected": 0,
+          "attempts": 15
+        }
+      },
+      "best_measured": "pc",
+      "rules": {
+        "always_sparse": {
+          "arm": "sparse",
+          "uncharged_regret": 7.89986940298498,
+          "charged_regret": 7.89986940298498
+        },
+        "always_p2": {
+          "arm": "p2",
+          "uncharged_regret": 1.2258208955223917,
+          "charged_regret": 1.2258208955223917
+        },
+        "always_pc": {
+          "arm": "pc",
+          "uncharged_regret": 1.0,
+          "charged_regret": 1.0
+        },
+        "dimension": {
+          "arm": "p2",
+          "uncharged_regret": 1.2258208955223917,
+          "charged_regret": 1.2258208955223917
+        },
+        "thin": {
+          "arm": "p2",
+          "uncharged_regret": 1.2258208955223917,
+          "charged_regret": 1.2258208955223917
+        },
+        "prefix": {
+          "arm": "p2",
+          "uncharged_regret": 1.2258208955223917,
+          "charged_regret": 6.492537313432769
+        }
+      }
+    },
+    {
+      "shape": [
+        16,
+        16,
+        16
+      ],
+      "n": 4096,
+      "contrast": 7,
+      "status": "MATCHED_DIAGNOSTIC",
+      "features": {
+        "shape": [
+          16,
+          16,
+          16
+        ],
+        "contrast": 7,
+        "n": 4096,
+        "nnz": 27136,
+        "nu": 91.535,
+        "mu": 18.307,
+        "terms": 113,
+        "poisson_tail_analytic": 6.346361038880002e-49,
+        "truncation_abs_bound_ideal": 7.090516568201379e-49,
+        "reference_disagreement_proxy": 2.9626514045623134e-15,
+        "dst_reference_disagreement": null,
+        "action_backward_scaled": [
+          7.925197248568163e-17,
+          4.864865091198581e-17,
+          1.6068328367750938e-16
+        ],
+        "superlu_factor_slots": 610720,
+        "superlu_fill_ratio": 22.505896226415093,
+        "separator_storage_proxy": 163630,
+        "separator_factor_work_proxy": 22752850,
+        "spectrum_bounds": [
+          0.25,
+          1.75
+        ]
+      },
+      "prefix": {
+        "sparse": {
+          "kind": "prefix",
+          "shape": [
+            16,
+            16,
+            16
+          ],
+          "contrast": 7,
+          "arm": "prefix-sparse",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "16x16x16",
+            "7",
+            "prefix-sparse",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.2366041769273579,
+          "cpu_s": 0.23090299999999997,
+          "stdout_sha256": "24e4b422f8f2813c9f67b1e035bf3f0f7d8f791305d46438dec6edd032e290c6",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 8
+        },
+        "p2": {
+          "kind": "prefix",
+          "shape": [
+            16,
+            16,
+            16
+          ],
+          "contrast": 7,
+          "arm": "prefix-p2",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "16x16x16",
+            "7",
+            "prefix-p2",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.03126410394906998,
+          "cpu_s": 0.027434999999999654,
+          "stdout_sha256": "88381583e45f6eb90adcd3efe4b75be63b43797e527fdad5915d23a94befe03f",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 8
+        },
+        "pc": {
+          "kind": "prefix",
+          "shape": [
+            16,
+            16,
+            16
+          ],
+          "contrast": 7,
+          "arm": "prefix-pc",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "16x16x16",
+            "7",
+            "prefix-pc",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.0590882709948346,
+          "cpu_s": 0.05656300000000036,
+          "stdout_sha256": "e05a6e0ea97bcd8511a1457c3e017f980d5db9315bcd5e697c7dc850a60ddded",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 8
+        }
+      },
+      "prefix_choice": "p2",
+      "prefix_total_cpu": 0.314901,
+      "calibration": [
+        {
+          "arm": "sparse",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 7.113662063969657e-08,
+          "CPU_s": 0.4492140000000002,
+          "success": true,
+          "accepted": 16,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 7.129376349270177e-08,
+          "CPU_s": 0.0799610000000005,
+          "success": true,
+          "accepted": 16,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 7.113756631483999e-08,
+          "CPU_s": 0.17816299999999974,
+          "success": true,
+          "accepted": 16,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 2.731861879344414e-08,
+          "CPU_s": 0.5271669999999993,
+          "success": true,
+          "accepted": 21,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 2.7323483073494138e-08,
+          "CPU_s": 0.08843600000000107,
+          "success": true,
+          "accepted": 21,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 2.731984648066633e-08,
+          "CPU_s": 0.3133440000000005,
+          "success": true,
+          "accepted": 21,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 5.659782483459465e-09,
+          "CPU_s": 0.9438919999999983,
+          "success": true,
+          "accepted": 29,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 5.645154764600681e-09,
+          "CPU_s": 0.15231299999999948,
+          "success": true,
+          "accepted": 29,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 5.660764178297533e-09,
+          "CPU_s": 0.39663700000000135,
+          "success": true,
+          "accepted": 29,
+          "rejected": 0
+        }
+      ],
+      "matched_rtols": {
+        "sparse": 1e-05,
+        "p2": 1e-05,
+        "pc": 1e-05
+      },
+      "matched_ratio": 1.0022091123171113,
+      "matched_errors": {
+        "sparse": 7.113662063969657e-08,
+        "p2": 7.129376349270177e-08,
+        "pc": 7.113756631483999e-08
+      },
+      "repeat_CPU_s": {
+        "sparse": [
+          0.4459909999999996,
+          0.4178650000000005,
+          0.4338509999999982
+        ],
+        "p2": [
+          0.08367199999999919,
+          0.07867699999999966,
+          0.07960699999999854
+        ],
+        "pc": [
+          0.1834830000000014,
+          0.18981600000000087,
+          0.2147610000000012
+        ]
+      },
+      "repeat_wall_s": {
+        "sparse": [
+          0.44818479905370623,
+          0.4200019659474492,
+          0.4364201050484553
+        ],
+        "p2": [
+          0.08591999602504075,
+          0.0810678870184347,
+          0.08162149100098759
+        ],
+        "pc": [
+          0.1859052759828046,
+          0.19281707901973277,
+          0.21830888895783573
+        ]
+      },
+      "repeat_native_wall_s": {
+        "sparse": [
+          0.438191234,
+          0.412419147,
+          0.426708852
+        ],
+        "p2": [
+          0.078074833,
+          0.073599604,
+          0.073805733
+        ],
+        "pc": [
+          0.177828556,
+          0.18297474,
+          0.209422992
+        ]
+      },
+      "repeat_parity": true,
+      "CPU_median_s": {
+        "sparse": 0.4338509999999982,
+        "p2": 0.07960699999999854,
+        "pc": 0.18981600000000087
+      },
+      "native_wall_median_s": {
+        "sparse": 0.426708852,
+        "p2": 0.073805733,
+        "pc": 0.18297474
+      },
+      "work": {
+        "sparse": {
+          "accepted_steps": 16,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 0,
+          "direct_factorizations": 16,
+          "direct_solve_calls": 128,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 16,
+          "jvp_calls": 192,
+          "jvp_vectors": 192,
+          "linear_iterations": 0,
+          "linear_matvecs": 0,
+          "linear_solve_failures": 0,
+          "linear_solves": 128,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 0,
+          "orthogonalization_vector_updates": 0,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 128,
+          "rhs_evaluations": 128
+        },
+        "p2": {
+          "accepted_steps": 16,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 128,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 1243,
+          "jvp_vectors": 1243,
+          "linear_iterations": 958,
+          "linear_matvec_vectors": 1243,
+          "linear_matvecs": 1115,
+          "linear_solve_failures": 0,
+          "linear_solves": 128,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 8694,
+          "orthogonalization_vector_updates": 8851,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 128,
+          "rhs_evaluations": 128
+        },
+        "pc": {
+          "accepted_steps": 16,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 128,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 1249,
+          "jvp_vectors": 1249,
+          "linear_iterations": 963,
+          "linear_matvec_vectors": 1249,
+          "linear_matvecs": 1121,
+          "linear_solve_failures": 0,
+          "linear_solves": 128,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 8610,
+          "orthogonalization_vector_updates": 8768,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 1377,
+          "preconditioner_vectors": 1377,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 128,
+          "rhs_evaluations": 128
+        }
+      },
+      "steps": {
+        "sparse": {
+          "accepted": 16,
+          "rejected": 0,
+          "attempts": 16
+        },
+        "p2": {
+          "accepted": 16,
+          "rejected": 0,
+          "attempts": 16
+        },
+        "pc": {
+          "accepted": 16,
+          "rejected": 0,
+          "attempts": 16
+        }
+      },
+      "best_measured": "p2",
+      "rules": {
+        "always_sparse": {
+          "arm": "sparse",
+          "uncharged_regret": 5.449910183777886,
+          "charged_regret": 5.449910183777886
+        },
+        "always_p2": {
+          "arm": "p2",
+          "uncharged_regret": 1.0,
+          "charged_regret": 1.0
+        },
+        "always_pc": {
+          "arm": "pc",
+          "uncharged_regret": 2.3844134309797425,
+          "charged_regret": 2.3844134309797425
+        },
+        "dimension": {
+          "arm": "p2",
+          "uncharged_regret": 1.0,
+          "charged_regret": 1.0
+        },
+        "thin": {
+          "arm": "p2",
+          "uncharged_regret": 1.0,
+          "charged_regret": 1.0
+        },
+        "prefix": {
+          "arm": "p2",
+          "uncharged_regret": 1.0,
+          "charged_regret": 4.95569485095539
+        }
+      }
+    },
+    {
+      "shape": [
+        64,
+        16,
+        4
+      ],
+      "n": 4096,
+      "contrast": 1,
+      "status": "MATCHED_DIAGNOSTIC",
+      "features": {
+        "shape": [
+          64,
+          16,
+          4
+        ],
+        "contrast": 1,
+        "n": 4096,
+        "nnz": 25984,
+        "nu": 272.84000000000003,
+        "mu": 54.56800000000001,
+        "terms": 186,
+        "poisson_tail_analytic": 1.050169774022485e-42,
+        "truncation_abs_bound_ideal": 1.1307419142564639e-42,
+        "reference_disagreement_proxy": 8.369574853821484e-15,
+        "dst_reference_disagreement": 3.898919004927891e-15,
+        "action_backward_scaled": [
+          2.5250211123814803e-16,
+          1.0426541483694931e-16,
+          1.0908482180185047e-16
+        ],
+        "superlu_factor_slots": 256814,
+        "superlu_fill_ratio": 9.883543719211822,
+        "separator_storage_proxy": 74934,
+        "separator_factor_work_proxy": 2563282,
+        "spectrum_bounds": [
+          1.0,
+          1.0
+        ]
+      },
+      "prefix": {
+        "sparse": {
+          "kind": "prefix",
+          "shape": [
+            64,
+            16,
+            4
+          ],
+          "contrast": 1,
+          "arm": "prefix-sparse",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "64x16x4",
+            "1",
+            "prefix-sparse",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.17013753298670053,
+          "cpu_s": 0.16783700000000223,
+          "stdout_sha256": "4f8fdb96c2df78b487c4d1fc60e52088178c987693c78fd53cfc0906537c501d",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 12
+        },
+        "p2": {
+          "kind": "prefix",
+          "shape": [
+            64,
+            16,
+            4
+          ],
+          "contrast": 1,
+          "arm": "prefix-p2",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "64x16x4",
+            "1",
+            "prefix-p2",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.045617258991114795,
+          "cpu_s": 0.0434440000000027,
+          "stdout_sha256": "f68d37f9084f1364c7708548869fdbeec13cd4f83456365e546e582706f263bd",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 12
+        },
+        "pc": {
+          "kind": "prefix",
+          "shape": [
+            64,
+            16,
+            4
+          ],
+          "contrast": 1,
+          "arm": "prefix-pc",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "64x16x4",
+            "1",
+            "prefix-pc",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.04895759792998433,
+          "cpu_s": 0.04666399999999804,
+          "stdout_sha256": "3651b18c44c6c250b2577c430df34f7e8849dd83ace2882660c1ae44978cad38",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 12
+        }
+      },
+      "prefix_choice": "p2",
+      "prefix_total_cpu": 0.257945000000003,
+      "calibration": [
+        {
+          "arm": "sparse",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 5.757405272830018e-08,
+          "CPU_s": 0.15847300000000297,
+          "success": true,
+          "accepted": 19,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 5.759339466793741e-08,
+          "CPU_s": 0.10606599999999977,
+          "success": true,
+          "accepted": 19,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 5.757405573001426e-08,
+          "CPU_s": 0.0686979999999977,
+          "success": true,
+          "accepted": 19,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.4165013542475547e-08,
+          "CPU_s": 0.2092730000000005,
+          "success": true,
+          "accepted": 26,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.417373348834453e-08,
+          "CPU_s": 0.1302949999999996,
+          "success": true,
+          "accepted": 26,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.4165018716941813e-08,
+          "CPU_s": 0.08820800000000073,
+          "success": true,
+          "accepted": 26,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 3.875057452862276e-09,
+          "CPU_s": 0.33087,
+          "success": true,
+          "accepted": 36,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 3.868449902418515e-09,
+          "CPU_s": 0.17413799999999946,
+          "success": true,
+          "accepted": 36,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 3.875060786488606e-09,
+          "CPU_s": 0.11729999999999996,
+          "success": true,
+          "accepted": 36,
+          "rejected": 0
+        }
+      ],
+      "matched_rtols": {
+        "sparse": 1e-05,
+        "p2": 1e-05,
+        "pc": 1e-05
+      },
+      "matched_ratio": 1.0003362396893,
+      "matched_errors": {
+        "sparse": 5.757405272830018e-08,
+        "p2": 5.759339466793741e-08,
+        "pc": 5.757405573001426e-08
+      },
+      "repeat_CPU_s": {
+        "sparse": [
+          0.15211899999999856,
+          0.15209400000000217,
+          0.15204799999999974
+        ],
+        "p2": [
+          0.11343300000000212,
+          0.11559300000000139,
+          0.1075390000000005
+        ],
+        "pc": [
+          0.07098200000000121,
+          0.0642289999999992,
+          0.06468999999999858
+        ]
+      },
+      "repeat_wall_s": {
+        "sparse": [
+          0.154104991001077,
+          0.15476688998751342,
+          0.15403749502729625
+        ],
+        "p2": [
+          0.11544991005212069,
+          0.11764924798626453,
+          0.1095613770885393
+        ],
+        "pc": [
+          0.07309214794076979,
+          0.06625441403593868,
+          0.06676897406578064
+        ]
+      },
+      "repeat_native_wall_s": {
+        "sparse": [
+          0.14749118,
+          0.146446079,
+          0.14700859
+        ],
+        "p2": [
+          0.107425039,
+          0.110619453,
+          0.101865685
+        ],
+        "pc": [
+          0.065678478,
+          0.059322443,
+          0.05999955
+        ]
+      },
+      "repeat_parity": true,
+      "CPU_median_s": {
+        "sparse": 0.15209400000000217,
+        "p2": 0.11343300000000212,
+        "pc": 0.06468999999999858
+      },
+      "native_wall_median_s": {
+        "sparse": 0.14700859,
+        "p2": 0.107425039,
+        "pc": 0.05999955
+      },
+      "work": {
+        "sparse": {
+          "accepted_steps": 19,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 0,
+          "direct_factorizations": 19,
+          "direct_solve_calls": 152,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 19,
+          "jvp_calls": 209,
+          "jvp_vectors": 209,
+          "linear_iterations": 0,
+          "linear_matvecs": 0,
+          "linear_solve_failures": 0,
+          "linear_solves": 152,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 0,
+          "orthogonalization_vector_updates": 0,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 152,
+          "rhs_evaluations": 152
+        },
+        "p2": {
+          "accepted_steps": 19,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 152,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 1798,
+          "jvp_vectors": 1798,
+          "linear_iterations": 1432,
+          "linear_matvec_vectors": 1798,
+          "linear_matvecs": 1646,
+          "linear_solve_failures": 0,
+          "linear_solves": 152,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 13236,
+          "orthogonalization_vector_updates": 13450,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 152,
+          "rhs_evaluations": 152
+        },
+        "pc": {
+          "accepted_steps": 19,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 152,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 448,
+          "jvp_vectors": 448,
+          "linear_iterations": 148,
+          "linear_matvec_vectors": 448,
+          "linear_matvecs": 296,
+          "linear_solve_failures": 0,
+          "linear_solves": 152,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 296,
+          "orthogonalization_vector_updates": 444,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 600,
+          "preconditioner_vectors": 600,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 152,
+          "rhs_evaluations": 152
+        }
+      },
+      "steps": {
+        "sparse": {
+          "accepted": 19,
+          "rejected": 0,
+          "attempts": 19
+        },
+        "p2": {
+          "accepted": 19,
+          "rejected": 0,
+          "attempts": 19
+        },
+        "pc": {
+          "accepted": 19,
+          "rejected": 0,
+          "attempts": 19
+        }
+      },
+      "best_measured": "pc",
+      "rules": {
+        "always_sparse": {
+          "arm": "sparse",
+          "uncharged_regret": 2.3511207296337227,
+          "charged_regret": 2.3511207296337227
+        },
+        "always_p2": {
+          "arm": "p2",
+          "uncharged_regret": 1.7534858556191777,
+          "charged_regret": 1.7534858556191777
+        },
+        "always_pc": {
+          "arm": "pc",
+          "uncharged_regret": 1.0,
+          "charged_regret": 1.0
+        },
+        "dimension": {
+          "arm": "p2",
+          "uncharged_regret": 1.7534858556191777,
+          "charged_regret": 1.7534858556191777
+        },
+        "thin": {
+          "arm": "sparse",
+          "uncharged_regret": 2.3511207296337227,
+          "charged_regret": 2.3511207296337227
+        },
+        "prefix": {
+          "arm": "p2",
+          "uncharged_regret": 1.7534858556191777,
+          "charged_regret": 5.7408873087032495
+        }
+      }
+    },
+    {
+      "shape": [
+        64,
+        16,
+        4
+      ],
+      "n": 4096,
+      "contrast": 7,
+      "status": "MATCHED_DIAGNOSTIC",
+      "features": {
+        "shape": [
+          64,
+          16,
+          4
+        ],
+        "contrast": 7,
+        "n": 4096,
+        "nnz": 25984,
+        "nu": 477.095,
+        "mu": 95.41900000000001,
+        "terms": 255,
+        "poisson_tail_analytic": 2.781577789997646e-40,
+        "truncation_abs_bound_ideal": 2.9949886891791844e-40,
+        "reference_disagreement_proxy": 7.0421989928350944e-15,
+        "dst_reference_disagreement": null,
+        "action_backward_scaled": [
+          1.4502119295107547e-16,
+          5.990715958043077e-17,
+          2.496190204963737e-16
+        ],
+        "superlu_factor_slots": 256814,
+        "superlu_fill_ratio": 9.883543719211822,
+        "separator_storage_proxy": 74934,
+        "separator_factor_work_proxy": 2563282,
+        "spectrum_bounds": [
+          0.25,
+          1.75
+        ]
+      },
+      "prefix": {
+        "sparse": {
+          "kind": "prefix",
+          "shape": [
+            64,
+            16,
+            4
+          ],
+          "contrast": 7,
+          "arm": "prefix-sparse",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "64x16x4",
+            "7",
+            "prefix-sparse",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.11115579295437783,
+          "cpu_s": 0.10910699999999895,
+          "stdout_sha256": "15d653af65eac575a6d2b055ad0928d9956108cf411fdc42873610aa17fdd524",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 13
+        },
+        "p2": {
+          "kind": "prefix",
+          "shape": [
+            64,
+            16,
+            4
+          ],
+          "contrast": 7,
+          "arm": "prefix-p2",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "64x16x4",
+            "7",
+            "prefix-p2",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.05347370298113674,
+          "cpu_s": 0.051478999999999164,
+          "stdout_sha256": "af9e305278b5a19bb04ff356539dac37c6b06754a45ed8bb62721c6deca3453a",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 13
+        },
+        "pc": {
+          "kind": "prefix",
+          "shape": [
+            64,
+            16,
+            4
+          ],
+          "contrast": 7,
+          "arm": "prefix-pc",
+          "tol": 1e-06,
+          "rep": 0,
+          "argv": [
+            "/home/cosmosapjw/.cargo-targets/vigilode-structured-routing-s01-20261202/measurement/examples/structured_routing_s01",
+            "64x16x4",
+            "7",
+            "prefix-pc",
+            "1e-06"
+          ],
+          "cpu_affinity": 0,
+          "exit": 0,
+          "status": "RETURNED",
+          "wall_s": 0.11573826498351991,
+          "cpu_s": 0.11253200000000141,
+          "stdout_sha256": "6cb4ba291c0c46ee0053818e90f712ce945ba0e2c03b8775391830e61b97ef0c",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "success": true,
+          "accepted": 13
+        }
+      },
+      "prefix_choice": "p2",
+      "prefix_total_cpu": 0.27311799999999953,
+      "calibration": [
+        {
+          "arm": "sparse",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 3.6524338022709336e-08,
+          "CPU_s": 0.15991099999999658,
+          "success": true,
+          "accepted": 20,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 3.6527391832822854e-08,
+          "CPU_s": 0.12960000000000194,
+          "success": true,
+          "accepted": 20,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 3.652365857361549e-08,
+          "CPU_s": 0.2802559999999983,
+          "success": true,
+          "accepted": 20,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.832983196367726e-08,
+          "CPU_s": 0.2114820000000004,
+          "success": true,
+          "accepted": 27,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.8623059277637772e-08,
+          "CPU_s": 0.14708600000000183,
+          "success": true,
+          "accepted": 27,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.833246841089522e-08,
+          "CPU_s": 0.3503160000000005,
+          "success": true,
+          "accepted": 27,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 3.0234191796127326e-09,
+          "CPU_s": 0.31169400000000014,
+          "success": true,
+          "accepted": 39,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 3.0611343373225603e-09,
+          "CPU_s": 0.18341200000000102,
+          "success": true,
+          "accepted": 39,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-07,
+          "status": "RETURNED",
+          "E": 3.0230363843724754e-09,
+          "CPU_s": 0.4491729999999987,
+          "success": true,
+          "accepted": 39,
+          "rejected": 0
+        }
+      ],
+      "matched_rtols": {
+        "sparse": 1e-05,
+        "p2": 1e-05,
+        "pc": 1e-05
+      },
+      "matched_ratio": 1.000102600464308,
+      "matched_errors": {
+        "sparse": 3.6524338022709336e-08,
+        "p2": 3.6527391832822854e-08,
+        "pc": 3.652365857361549e-08
+      },
+      "repeat_CPU_s": {
+        "sparse": [
+          0.15919200000000067,
+          0.16105700000000045,
+          0.16848699999999894
+        ],
+        "p2": [
+          0.12715400000000043,
+          0.127363000000001,
+          0.12844299999999986
+        ],
+        "pc": [
+          0.27189499999999733,
+          0.2716600000000018,
+          0.27609100000000164
+        ]
+      },
+      "repeat_wall_s": {
+        "sparse": [
+          0.16121573105920106,
+          0.16310021397657692,
+          0.17050452495459467
+        ],
+        "p2": [
+          0.1291655539534986,
+          0.12934852903708816,
+          0.13040757505223155
+        ],
+        "pc": [
+          0.2738866109866649,
+          0.2736761639826,
+          0.27811225899495184
+        ]
+      },
+      "repeat_native_wall_s": {
+        "sparse": [
+          0.152600265,
+          0.156392034,
+          0.163344213
+        ],
+        "p2": [
+          0.122546963,
+          0.122899358,
+          0.124114118
+        ],
+        "pc": [
+          0.267471584,
+          0.267217043,
+          0.271036246
+        ]
+      },
+      "repeat_parity": true,
+      "CPU_median_s": {
+        "sparse": 0.16105700000000045,
+        "p2": 0.127363000000001,
+        "pc": 0.27189499999999733
+      },
+      "native_wall_median_s": {
+        "sparse": 0.156392034,
+        "p2": 0.122899358,
+        "pc": 0.267471584
+      },
+      "work": {
+        "sparse": {
+          "accepted_steps": 20,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 0,
+          "direct_factorizations": 20,
+          "direct_solve_calls": 160,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 20,
+          "jvp_calls": 220,
+          "jvp_vectors": 220,
+          "linear_iterations": 0,
+          "linear_matvecs": 0,
+          "linear_solve_failures": 0,
+          "linear_solves": 160,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 0,
+          "orthogonalization_vector_updates": 0,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 160,
+          "rhs_evaluations": 160
+        },
+        "p2": {
+          "accepted_steps": 20,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 160,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 2132,
+          "jvp_vectors": 2132,
+          "linear_iterations": 1734,
+          "linear_matvec_vectors": 2132,
+          "linear_matvecs": 1972,
+          "linear_solve_failures": 0,
+          "linear_solves": 160,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 16926,
+          "orthogonalization_vector_updates": 17164,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 160,
+          "rhs_evaluations": 160
+        },
+        "pc": {
+          "accepted_steps": 20,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 160,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 2115,
+          "jvp_vectors": 2115,
+          "linear_iterations": 1723,
+          "linear_matvec_vectors": 2115,
+          "linear_matvecs": 1955,
+          "linear_solve_failures": 0,
+          "linear_solves": 160,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 16354,
+          "orthogonalization_vector_updates": 16586,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 2275,
+          "preconditioner_vectors": 2275,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 160,
+          "rhs_evaluations": 160
+        }
+      },
+      "steps": {
+        "sparse": {
+          "accepted": 20,
+          "rejected": 0,
+          "attempts": 20
+        },
+        "p2": {
+          "accepted": 20,
+          "rejected": 0,
+          "attempts": 20
+        },
+        "pc": {
+          "accepted": 20,
+          "rejected": 0,
+          "attempts": 20
+        }
+      },
+      "best_measured": "p2",
+      "rules": {
+        "always_sparse": {
+          "arm": "sparse",
+          "uncharged_regret": 1.2645509292337584,
+          "charged_regret": 1.2645509292337584
+        },
+        "always_p2": {
+          "arm": "p2",
+          "uncharged_regret": 1.0,
+          "charged_regret": 1.0
+        },
+        "always_pc": {
+          "arm": "pc",
+          "uncharged_regret": 2.1348036713958938,
+          "charged_regret": 2.1348036713958938
+        },
+        "dimension": {
+          "arm": "p2",
+          "uncharged_regret": 1.0,
+          "charged_regret": 1.0
+        },
+        "thin": {
+          "arm": "sparse",
+          "uncharged_regret": 1.2645509292337584,
+          "charged_regret": 1.2645509292337584
+        },
+        "prefix": {
+          "arm": "p2",
+          "uncharged_regret": 1.0,
+          "charged_regret": 3.1444061462119874
+        }
+      }
+    }
+  ],
+  "rule_regret": {
+    "always_sparse": {
+      "cases": 8,
+      "median": 2.0067302178952655,
+      "max": 7.89986940298498,
+      "mean": 2.87236396017761
+    },
+    "always_p2": {
+      "cases": 8,
+      "median": 1.3834682911947758,
+      "max": 2.702697507528652,
+      "mean": 1.5557260332868554
+    },
+    "always_pc": {
+      "cases": 8,
+      "median": 1.3449980706154743,
+      "max": 2.3844134309797425,
+      "mean": 1.552720294940018
+    },
+    "dimension": {
+      "cases": 8,
+      "median": 1.112910447761196,
+      "max": 2.1614873667798555,
+      "mean": 1.3740958983665126
+    },
+    "thin": {
+      "cases": 8,
+      "median": 1.245185912378075,
+      "max": 2.3511207296337227,
+      "mean": 1.4818691237725505
+    },
+    "prefix": {
+      "cases": 8,
+      "median": 4.092384424237197,
+      "max": 6.492537313432769,
+      "mean": 4.408582752911004
+    }
+  },
+  "calls": 176,
+  "calls_by_kind": {
+    "calibration": 72,
+    "prefix": 24,
+    "source": 8,
+    "timed": 72
+  },
+  "elapsed_s": 25.903625403996557,
+  "cpu_affinity": 0,
+  "load_after": [
+    3.65869140625,
+    3.83056640625,
+    5.759765625
+  ],
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "scipy": "1.17.0",
+  "numpy": "2.4.2",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)\nbinary: rustc\ncommit-hash: e408947bfd200af42db322daf0fadfe7e26d3bd1\ncommit-date: 2026-03-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.94.1\nLLVM version: 21.1.8\n",
+  "binary_sha256": "d26654ff15528743d695a259701e8340c621d4b9edef36e962b48c83fc5bd8f0",
+  "build_stdout_sha256": "406d7f256ebeb259adcdab15cebb751141c2db34587344bb4093059e2a116b5f",
+  "build_stderr_sha256": "9264a0ccdd301ff6b2a71ce0c8a1b80e958ce58e49d561a0492069bc7e637dc8",
+  "inputs": {
+    "Cargo.toml": "65889b8242d0880ba51a16c66f0451ad47af7f384af32c6682bf09d4df1d4d2f",
+    "Cargo.lock": "18b3de16eacf3db19aa6a1d9390710a22ec9e6cfe400e405d522467e850db329",
+    "rust-toolchain.toml": "f53198ae4fdecfd87da36fe431c771b54c51e975d01c0e99f653bc14d5d48211",
+    "crates/vigilode/examples/structured_routing_s01.rs": "22042be375a730333bb9d529fb3175d875711a1df3081753d567bca2516719ed",
+    "research/structured_routing/S01/PROTOCOL.json": "c608b529b65c817ebd86419233db4c0d9bcc9171930339df1c9178ed79e86ac8",
+    "research/structured_routing/S01/campaign.py": "452861bdf25b11c8392bd28027a662a9e099dbe592453d5d52b3641a824dd02e"
+  },
+  "raw_sha256": "41485b7b513dae4e5ad082365ed72933e20b7a78818b2b2d18a1187693ed60bd",
+  "raw_record_count": 184,
+  "scope": "exploratory CPU-inclusive complete-process measurements, not qualification. No predictor promoted from this cohort."
+}
