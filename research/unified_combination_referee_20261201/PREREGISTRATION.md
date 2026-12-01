@@ -388,3 +388,47 @@ accepted-step ratio 1.666, 1.973 (2D) and 1.452, 1.694 (3D), bound 1.3. **K1 fir
 at or above 1.0) and **K2 fires** (three of four step ratios above 1.5). Verdict **FAIL, killed**: the line
 of a native D6 W-method with a frozen matrix and a stale-step factor is closed as negative. No constant was
 changed.
+
+---
+
+# Preregistration addendum: node UC-W2, emulation step only
+
+Written and committed before the candidate is emulated. Owner decision of 2026-12-01 ("추천대로 진행"): only
+the emulation step of UC-W2 runs; the native step needs a new owner decision. UC-N5 and UC-N6 are on hold.
+
+## Question
+
+Does the D6 W-method with the separable matrix `T = mean(a) D Laplacian + rho (1 - 2 mean(y_n))` need at
+most 1.5 times the accepted steps of RODAS5P at matched end-point error, at coefficient contrast 3?
+
+## What is fixed
+
+- Script `nodes/UC-W2/scripts/e8_separable_w.py`, evaluation `summarize.py`. Problem UC-C5 with the
+  coefficient rescaled affinely to max/min = K. (The plan says contrast 3; UC-C5's own coefficient reaches
+  only 1.28 at 2D `m = 24`, so it is a separate, descriptive case.) The walls are Dirichlet and the transform is
+  the exact Dirichlet solver.
+- The rate of `T` is taken at every attempt: the transform takes any shift at no cost.
+- Gate cases: K = 3 at 2D `m = 48` and 3D `m = 16`. Descriptive: K = 1.5, 2, 5 and the unscaled coefficient at
+  the same sizes. Ladder `10^-4 ... 10^-8` in half decades; error, target (RODAS5P at rtol 1e-6), bracketing
+  rule (tightest pair) and interpolation as in UC-W1; reference RODAS5P at 1e-10. At most 3000 attempts.
+- Gate arm `d6-mean`: D6 with the two-sweep estimate of the native UC-W1 driver. Descriptive arms: `d6-max`
+  (Laplacian level `max(a)`), `d6-mean-table-estimate`, `radau13-mean`. They cannot rescue the gate arm.
+
+## Gate
+
+- Accept (plan): step ratio at most 1.5 at both gate cases.
+- Kill (plan): step ratio above 2 at either; a gate case without a bracketing pair of completed runs counts as
+  above 2.
+- Neither: the owner is asked. Accept opens nothing by itself: the native step is a new decision.
+
+## What was already seen (not blind)
+
+UC-W1's native result (killed). The RODAS5P arm of this script on the unscaled 2D `m = 24` case (19 and 35
+steps at 1e-4 and 1e-6, the native counts). A residual check of the transform at tiny sizes. From the VR3
+record: with `T = theta J` the stiff limit of D6 is `-1.42` at `theta = 0.8` and `0.67` at 1.2; with a mean level at
+K = 3 the local `theta` runs from about 0.67 to 2.
+
+Note, added before this addendum was committed: the first attempt to commit it failed (wrong working
+directory) and the emulation was started in the same command. It was stopped, its partial output was moved
+out of the repository unread, and it was started again after the commit. Nothing in the addendum was changed
+in between.
