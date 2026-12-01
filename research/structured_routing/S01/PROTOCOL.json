@@ -1,0 +1,16 @@
+{
+ "unit":"S01","status":"standalone exploratory research, not R2-N08 or a new full DAG",
+ "base":"63012de3c23fa190d3e5c3c4b1797bac2c614ee0","closed_r2":"d9748b44256e0dcec771be988e2e56c15b333c0c","audit":"3f274dca11fa2766595ce6e15fe2fd120d7c7fc1",
+ "objective":"Discriminate dimension-only backend choice and charged short-prefix measurement on same-n controlled Dirichlet diffusion with contrast; no new production code.",
+ "shapes":[[32,32],[64,64],[16,16,16],[64,16,4]],"contrasts":[1,7],"D":0.03,"rho_decay":0.5,"T":0.2,"prefix_T":0.01,"h0":0.000001,"atol_ratio":0.001,
+ "coefficients":"a=1 for K1; a=1/4 or 7/4 for K7, xor of half-axis indicators; arithmetic mean 1; face mean, wall a_cell; spacing h_a=1/(m_a+1). Homogeneous Dirichlet.",
+ "initial":"0.1 + product sin(pi (i+1)/(m+1)) + 0.03*(-1)^sum_i",
+ "arms":["sparse FlopThreshold","P2 ColumnTestedDoubling","P2-dirichlet with same mean D and -rho"],
+ "calibration_rtols":[0.00001,0.000001,0.0000001],"error_target":0.000001,
+ "reference":"independent face CSC, actual native y0, independent expm_multiply and uniformization truncated with analytic Poisson tail; empirical numerical proxy not rigorous floating enclosure. Source action checks backward-scaled; compare native probe at initial state and alternating/pattern directions.",
+ "matching":"At most 27 triples per case (3 per arm). Require each error+proxy<=target, min lower>0, maximum upper/minimum lower<=1.25. Select maximal minimum error (closest from below), then minimum ratio, then lexicographic tol tuple. If no triple, report unmatched and retain all calibration, no three-arm ranking. No target or grid change.",
+ "timing":"Three repeated full-process runs per matched triple, rotated order, one physical CPU affinity, CPU user+system via getrusage child delta includes model construction, setup and JSON, wall reported separately. Native solve elapsed excludes common model and JSON. No CI or release claim. Calibration and paired output endpoint/work parity checked.",
+ "predictors":"dimension-only: sparse in 2D, unpreconditioned P2 in 3D. Thin graph heuristic: sparse if min shape<=4 or 2D, P2 otherwise. Charge one short-prefix run of each arm, same fixed rtol=1e-6, select lowest full-process CPU among successful prefixes. Full solve restarts, charge all prefix costs. Report regret vs best measured matched full route; no posthoc refitting or deployable rule. Compare with static route medians; record failures, no hard zero-heap condition.",
+ "limits":{"build_wall_s":240,"native_per_call_s":12,"campaign_wall_s":240,"memory_mib":2048,"threads":1,"build_jobs":2},
+ "nonclaims":"Not original Jacobian-free G0 (sparse assembles), not general nonlinear/sphere/3D routing proof, no release or default change, no MathHarness synthetic search reward. New model independent of UC-C5 historical references."
+}
