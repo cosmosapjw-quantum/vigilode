@@ -1,0 +1,96 @@
+# 사전등록 — VigilODE R2 중간 종결버전 독립 감사 (감사 실험)
+
+작성 2026-12-01 (KST). 이 문서는 실험 실행 전에 commit한다. 이후 변경은 파일 끝 "변경 기록"에만 추가한다.
+감사 base: commit `6dc321626720806ff659edc54bd583ee52dae460`, tree `6dad86c299f709001599d771d0bf43c0cc224dc5`. RC2: `efcad405a62f8cdd6b4ca8afb84e2f3ea296cf76`.
+기계 정체성: `SOURCE_IDENTITY.json` (원격·worktree·binary sha256·보존 manifest). 사용자 승인: 2026-12-01 계획 승인.
+
+## 1. 성격과 금지 사항
+
+- 이 실험은 R2-N06 등의 사후 수정이 아니다. N06의 raw evidence, 분류(unmatched, NO_ELIGIBLE), 가중치 파일은 바꾸지 않는다.
+- 근거 상태: established / derived / numerically checked / implementation-verified / literature-supported / conjectural / unresolved / blocked.
+- 도구·자원 문제는 수학적 실패로 적지 않는다. 시간이 다 된 계산은 미확정으로 남긴다. 재실행은 하지 않는다(명시된 반복 제외).
+- 핵심 주장은 원자료·소스·독립 계산에서 다시 낸다. 요약 보고서 인용은 근거가 아니다.
+- 소유자 지시로 부를 수 있는 것은 원문 인용이 있는 것뿐이다. 없으면 "확인 불가"로 적는다.
+
+## 2. 실행 전 이미 본 값 (사전 관측, 맹검 아님)
+
+1. 64x128 rtol 1e-6에서 candidate와 RC2 endpoint 차이는 가중 최대 3.2e-8 (원자료에서 계산).
+2. UC-S1 `UC_S1_64x128.jsonl`: "error_tol_units" 기준 sparse 0.00795 @1e-4, 0.0321 @1e-6; matrix-free 3.9e-7 @1e-4, 2.3e-5 @1e-6 (기준해가 sparse rtol 1e-10 자기참조라 1e-10 미만은 의미 없음). 이 값에서 예상되는 candidate 오차: 약 7.95e-7(64,1e-4), 3.2e-8(64,1e-6). RC2·P1의 오차는 candidate보다 작을 것으로 예상된다(약 1e-11~1e-10).
+3. N04: g=8/25에서 θ 전체에 대한 스캔을 봤다. `|R_θ(-∞)|>1` 구간이 [1/3, 0.498), (0.542, 0.852)에 있고 θ≥0.852에서는 ≤1이었다(수치 스캔). 사전등록 대상에서 이 값은 제외하고 정확 계산으로만 보고한다.
+4. N05 six/greedy 중앙값 1.0233 [0.860, 1.077], sparse-old/P2 1.8476 [1.793, 1.946], N03 B/native case별 중앙값, N02 native/reuse 0.376, 동결 manifest 불일치 위치, N02의 Amdahl 값 1.0656.
+5. `RLIMIT_CPU` soft=hard 예비 재현은 -9(SIGKILL).
+6. 커널·프로세스 상태: 호스트 부하 17~27 (2026-12-01 20:45~21:30). 시간 실험은 부하를 기록하고 8을 넘으면 시간 결론을 쓰지 않는다.
+
+## 3. 계획 승인 후 받은 독립 반박 검토 (Plan agent, 읽기 전용)과 처리
+
+| 지적 | 처리 |
+|---|---|
+| E3/E4가 RC2·P1(서로 bitwise 동일)만 비교하면 허수아비 비교가 됨. p2-separable 팔과 기본 경로가 빠짐 | 수용. E4를 공개 API harness(sparse, p2-separable, 기본 `Rodas5p::solve`(패턴 선언 시 banded LU), matrix-free)로 다시 설계. RC2/P1 장시간 재실행은 삭제 |
+| 달성 오차를 모르고 시간비를 말하면 안 됨. N06 규칙은 예측 가능하게 unmatched | 수용. 시간비는 오차 구간이 겹치는 구간에서만, work-precision 곡선으로 탐색적 보고. N06 규칙·Pareto·목표달성 세 규칙을 전부 네 행에 보고(뒤의 둘은 사후) |
+| E8(b)는 스캔 뒤 고른 창. E8(c)는 방법 탐색 | (b)를 `[1/3, 3]` 전체 θ에서 `|R|≤1` 구간의 정확 분해로 바꾸고 판정을 붙이지 않음. (c) 삭제 |
+| 0절 사실의 오류 | 표 4에 정정 |
+| 판정 규칙이 없음 | 5·6절에 추가 |
+| E5는 10배 규칙으로 판단 불가 | 10%(전체 `solve_sparse` CPU 시간 또는 명령 수) 규칙과 peak 메모리 기준으로 변경, 전체 호출을 측정 |
+| 부하·cap 문제 | 부하 8 초과면 시간 결론 금지. RC2 96x192 실행 삭제. 총 6시간, 축소 순서 명시 |
+| 작업 원장·bitwise 재현이 빠짐, E1 규칙이 공허 | E0b(원장·bitwise)와 E1의 실제 double 대 mpmath 오차, RHS 한계, 정규화 backward error 추가. E1은 확증용이 아니라 진단용(confirmatory)으로 표시 |
+| E2 사양 부족 | atol=1e-3·rtol, mxstep, TSTOP, 수용 `d ≤ target/100`, 바닥값 별도 보고. 시간적분만 독립이며 공간 이산화(면 계수·y0·면적)는 native와 같은 식 |
+| E6/E7 갈림길 | 노드당 대안 1개(allocation 조항 삭제)만, 탐색적으로 표시. N05 원문 규칙은 저장 자료로는 계산 불가하므로 "사후 측정 필요"로 처리. MathHarness는 재현 + 대안 1개 + 측정값 서술표 |
+| push 규칙 | 계획 7절에서 명시적으로 승인받음(한 브랜치 한정). 거부되면 시도하지 않음 |
+| 유한성 | 최종 주장은 최대 12개, 두 관점 검토 1회. 반박은 path:line 또는 수치를 대는 것만 유효 |
+
+확인 결과 반박 중 1건은 틀렸다: RC2 릴리스 노트(`~/vigilode-preserved/20261129-vr6c-prerelease-publication/RELEASE_NOTES.md:20`)에 "Generic P1/custom MOL, opaque JVP/FD ... remain outside this scoped qualification" 문구가 있다.
+
+## 4. 0절(계획 정찰 사실) 정정
+
+- 13행: facade는 lagged를 registry adapter로 호출한다(`V/selection/adapters.rs:266-284`). FRG·W5는 facade에서 참조하지 않지만 `integrate.rs:1021`이 `frg_guard::actual_accepts`를 부른다(식은 RC2와 동일). RC2→R2 diff는 V03-FRG와 UC를 포함하므로 "R2 단독" 소스 증가는 별도로 센다.
+- 10행: P3의 값과 P6의 정확값을 포함한다. affine 8행의 pooled fallback은 29/165 = 17.6%로 gate 0.1을 넘는다.
+- 6행: 96x192의 1434~2200초는 클라우드 호스트(2코어, rustc 1.97)이며 다른 팔이다. 64x128의 168초는 로컬 rtol 1e-4 matrix-free다.
+- 4행: "required for promotion"은 R2-N02 계약(2c29a118)에 있다. 노드별 zero-allocation gate는 2026-10-05 `spd02_lu_column_extents_20261005/PREREGISTRATION.md`까지 거슬러 올라간다. 10-17 AGENTS.md는 git에 없는 로컬 파일이고 시각은 파일 mtime이다.
+- 5행: 96x192에서는 RHS 검사도 8.79e-10 > 5e-10으로 실패했다.
+- 11행: θ 창은 [0.852, 3]까지 이어진다. 정확 계산은 E8에서 보고한다.
+
+## 5. 실험
+
+공통: 고정 core(`taskset`), wall·CPU·메모리 cap, 명령·binary sha256·stdout hash 기록. 시간 실험은 wall과 CPU time을 함께 적고 부하(1분)와 함께 짝지어 반복한다. 무작위 시드 20261201.
+
+- **E0b 작업 원장과 재현성.** N06 candidate binary(sha256 9fd3483b…)를 4행 각 1회 다시 실행해 endpoint·counter가 기록과 bitwise 같은지 비교. 저장된 JSON에서 attempts = accepted + rejected, callback 대 native counter, factor·solve·JVP 관계를 재계산. RC2 binary는 64x128@1e-6 1회(약 82초) 같은지 확인. 불일치는 그대로 보고.
+- **E0 (서술, 1줄).** -9의 기제: `RLIMIT_CPU`가 soft=hard=120초였고 wall 120.005~120.009초, 같은 조건의 예비 재현 -9. OOM 여부는 확인 가능한 로그가 있을 때만 적는다.
+- **E1 (진단).** 행렬 대 face-flux 대 확장정밀도. 실제 double 오차를 mpmath(50자리) 정확값 대비로 재고 성분별 `|A||x|` 척도 backward error와 정규화 비율, RHS 한계(5e-10)와 JVP 한계(5e-12) 각각을 보고. 양성 대조: 계수 1e-9 상대 변조가 flux 검사에서 잡히는가.
+- **E2 (reference).** 같은 이산 모형을 SciPy Radau(rtol 1e-10,1e-11,1e-12)와 C CVODE BDF+KLU(rtol 1e-10,1e-11,1e-12,1e-13; atol=1e-3·rtol, mxstep 1e6, tstop 0.2)로 독립 적분(면 계수·y0·면적은 공유, 시간적분만 독립). 64x128, 96x192. 수용: 두 방법 최종 해 차이 d ≤ target/100 (target 1e-4와 1e-6 각각). 각 방법의 자기수렴과 반올림 바닥을 따로 보고. cap run당 3600초.
+- **E3 (달성 오차).** N06 저장 endpoint 4+1행과 E4 endpoint의 오차를 E2 reference로 계산(가중 max-norm `|y-y_ref|/(.001+|y_ref|)`). 세 규칙을 모두 보고: (A) N06 match 규칙, (B) Pareto(더 정확하거나 빠르면서 다른 하나가 나쁘지 않음), (C) 목표 달성. (B),(C)는 사후 규칙으로 표시. N06 분류는 바꾸지 않는다.
+- **E4 (공개 API 작업-정밀도).** 감사 전용 harness(독립 package, path dependency, 소스 무수정)로 64x128과 96x192에서 sparse(FlopThreshold), p2-separable(matrix-free + separable 전처리), 기본 `Rodas5p::solve`(sparse pattern 선언), matrix-free ColumnTested(64x128 @1e-6 1회)를 rtol 1e-3..1e-8에서 실행. 빠른 팔은 5회, endpoint 저장. 짝지은 시간은 중앙값과 범위, 시간 결론은 부하 ≤ 8이고 2배 초과 차이일 때만. 같은 달성 오차의 비교는 work-precision 로그 보간(겹치는 구간만), 탐색적으로 표시.
+- **E5 (allocation).** (a) `SparseDirectSolver` 기반 `refactorize` 반복과 (b) 전체 `solve_sparse` 호출에서 System allocator와 arena allocator를 교대로 측정(CPU time, 명령 수 `perf stat`이 되면 추가). 판정: 전체 호출 CPU 시간 또는 명령 수의 10% 이상이면 allocation은 "물질적 비용", 미만이면 "비물질적". peak 메모리는 기록값을 4096 MiB cap과 비교한다. (c) N05 greedy 대 six-color에서 setup 이후(hot) 할당 차이를 분리 측정해 "except setup explicitly accounted" 문구를 실제로 판정 가능한지 보고.
+- **E6 (재계산).** N02·N03·N05의 중앙값·paired bootstrap을 raw에서 독립 구현으로 재현. 노드당 대안은 allocation 조항 삭제 1개만(탐색적). N03은 사전에 정의 가능한 구조 class(affine upper-bidiagonal, N03 문서의 sealed P1..P8)별 결과를 "사전 정의 가능성"과 함께 보고하되 승격 규칙으로 쓰지 않는다.
+- **E7 (MathHarness).** 120 이벤트로 posterior 재현, allocation 조항 삭제 대안 1개, 실제 측정값 벡터(시간비, 오차, peak, fallback, 범위)의 서술표. 원 가중치 파일은 수정하지 않는다.
+- **E8 (N04).** (a) 안정함수식을 sweep 점화식에서 재유도, p6·m5·gcd·Sturm 근 개수·부호를 Fraction/SymPy와 MathHarness `check sturm`으로 대조. (b) g ∈ {1/4, 3/10, 8/25, 1/3}에서 θ∈[1/3,3]의 `{|R_θ(-∞)|≤1}` 구간을 정확 다항식 Sturm으로 분해해 보고. 판정을 붙이지 않는다. (c) 없음. (d) N03의 bidiagonal 상계 `max_i v_i/s_i`(v 점화식)의 재유도와 무작위·정확 반례 탐색.
+- **E9 (사용성).** `--profile measurement -j4`로 선택한 test binary(sparse_direct, sparse_lu client/path, uc_sparse_route, uc_sphere_sparse, r2_sphere_coloring, uc_p3 adapters, release_endpoint, registry_contracts, unified_frontend, default_path_golden) 실행, 사용자형 smoke(상수계수 구면, 2D 상자, 작은 문제)와 실패 입력(잘못된 pattern, NaN, 차원 오류, 음수 구간, tol 0, 0 차원) probe. 기본 경로가 sparse pattern에서 어떤 driver로 가는지 기록. 문서 주장 "모든 할당은 new에서"를 실측과 대조. RC2 배포본은 sha256과 `verify_delivery.py` 무결성만.
+- **E11 (동결 증거).** manifest sha256을 payload commit blob과 대조, closeout 이후 수정 검색.
+- **E12 (과거 대표 주장 5개).** 오프라인 재계산: V03-N11 시간비, N12 최소 공간 차수, UC-W1 step·wall 비, mid-adversarial external/P1 비, VR3D 중앙값. 저장 원자료가 없으면 "확인 불가".
+
+한도: 총 6시간, 부하 높으면 시간 실험을 뒤로 미룬다. 축소 순서(뒤부터 삭제): E12 → E9의 추가 probe → E4의 넓은 tolerance 점 → E2의 가장 빡빡한 tolerance.
+
+## 6. 판정 규칙
+
+**노드 재판정(N02~N06).** 과거 판정을 그대로 기록하고 감사 판정을 따로 적는다: UPHELD / UPHELD_NARROWER_SCOPE / PROCEDURE_ERROR(규칙과 구현 불일치) / UNRESOLVED / RESTORED(해당 사유로 탈락시킨 것을 되돌림). 규칙: allocation 조항만 삭제한 반사실을 탐색적으로 적용해, 다른 동결 조항이 여전히 실패하면 결과를 UPHELD로 둔다.
+
+**릴리스 범주.** 각 기능·범위를 아래 조건표로 분류한다.
+1. 공개 API 존재, 감사 실행에서 선택 test 통과
+2. 독립 reference(또는 해석해)로 달성 오차 ≤ 목표(시험 행 전부)
+3. 잘못된 입력에서 typed 오류(내 probe에서 panic·hang·조용한 오류 없음)
+4. 같은 입력에 대한 기존 RC2 경로보다 비용이 2배 넘게 나쁘지 않음(또는 RC2 경로 부재)
+5. 한계가 문서화됨
+6. 재현 명령 존재
+READY_SCOPED = 1–6 전부 / CONDITIONAL = 1–3 충족 + 4–6 중 하나 이상이 알고리즘 변경 없이 고칠 수 있게 부족 / EXPERIMENTAL_ONLY = 1 충족, 2–4 중 독립 근거 부족 / INCONCLUSIVE = 근거 부족 / BLOCKED_BY_ACTUAL_DEFECT = 내 실행에서 재현된 잘못된 결과·panic·hang·문서와 다른 동작 / NOT_APPLICABLE.
+어떤 결과도 "모든 장기 목표 달성"을 조건으로 걸지 않는다.
+
+**주장 확정.** 최종 주장 최대 12개. 주장마다 관점이 다른 독립 검토 2개를 1회만 수행한다. path:line 또는 수치가 있는 반박만 받아들인다.
+
+## 7. 계획 대비 변경
+
+- 축소: E8(c), E10 독립 실험(E2의 CVODE 실행 시간은 맥락으로만 보고), RC2 96x192 실행, P4 시간 실험 재실행. 추가: E0b, E4 재설계, E5(c).
+- Workflow 규모: Wave A는 3 agent, Wave B는 주장 검토 1회(최대 6 agent)로 줄인다.
+- gate 표의 개수 목표(25개)는 없앤다. N02~N06 판정에 영향을 준 gate와 원조 G0 chain만 적는다.
+
+## 변경 기록
+
+(없음)
