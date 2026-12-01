@@ -120,3 +120,4 @@ READY_SCOPED = 1–6 전부 / CONDITIONAL = 1–3 충족 + 4–6 중 하나 이�
 18. **추가 probe(실행 뒤 기록).** `pattern_check`: 격자 pattern 제공자의 완전성(야코비안의 0이 아닌 항이 모두 선언되는가), 6색 계획의 유효성, 잘못된 색 계획의 오류 종류, 전처리기 선언이 나쁠 때의 정확도와 비용, 전처리기 차원 오류. 2차 실행 중에 정했고 결과를 본 뒤 고치지 않았다.
 19. **소스 호환 확인(실행 뒤 기록).** RC2 사용자 코드(`MethodParams` 구조체 리터럴, `MethodOutputGrid` 전수 match)가 RC2 소스와 R2 소스에서 compile되는지 `cargo check`로 비교한다(`scripts/api_break/`).
 20. **공간 차수(실행 뒤 기록).** 기록된 C1·C2·C7 최소 차수를 해당 test 3개로 다시 실행해 값을 대조한다. 실패가 예상되는 test이며 소스는 고치지 않는다.
+21. **RC2 선언 pattern 경로(실행 전에 추가).** N06의 RC2 비교군은 JVP만 준 문제였다. RC2가 지원 범위로 선언한 경로(좁은 pattern을 선언한 sparse JVP → 기본 banded LU)를 **RC2 배포 소스 빌드**로 같은 네 행(64x128, 96x192 × rtol 1e-4, 1e-6)에 대해 한 번 실행한다(`scripts/rc2_declared_pattern/`). 질문: 완료하는가, 달성 오차는 얼마인가, sparse direct(R2 HEAD)와 달성 오차가 같은가, 명령 수 비는 얼마인가. 판정 규칙: 완료·오차·명령 수는 부하와 무관하게 보고하고, CPU·wall 시간은 1분 부하 8 이하인 행만 결론에 쓴다. 팔 반복 3회. 이것은 별도의 감사 실험이며 N06의 unmatched 분류를 바꾸지 않는다. 결과를 보고 규칙을 바꾸지 않는다.
