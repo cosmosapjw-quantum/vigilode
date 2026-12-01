@@ -1,0 +1,254 @@
+{
+ "inputs": {
+  "N01": "e7b7b0d59a75825d6ae1ccddd1e26b3bdd8133d1d55dd5f32ac8af7fc30f9577",
+  "N02": "14e96ffb5d9e05be08e6584d1229e0d7564915b42e0a67903f4aca071b8d52ce",
+  "N03": "b92d0789670957c6d2d3ccee8d7e7795c33d96ec43ead0f60de6c0eb7872c51b",
+  "N04": "38a8a8e48273cf3696ea8bbb691f18615f566b455b1c1f98555e7ecfbe7776ad",
+  "N05": "054f10279c8c7489cc61284fb32f8d8282832ec244be033fff90a1c87fed8a94",
+  "N06": "a95b74f8af4d9b4f1cea4247f5859c7a3827dafc0e9346cb29010df6815d4ae0"
+ },
+ "event_count": 120,
+ "dispositions": {
+  "NO_NEW_WEIGHT_EVIDENCE": 112,
+  "OBSERVED": 4,
+  "NEGATIVE": 3,
+  "CENSORED": 1
+ },
+ "posterior_final": {
+  "owned_workspace": {
+   "a": 1.0,
+   "b": 2.0,
+   "trials": 1,
+   "mean": 0.3333
+  },
+  "structured_current_target": {
+   "a": 1.0,
+   "b": 2.0,
+   "trials": 1,
+   "mean": 0.3333
+  },
+  "cheap_screen_suffix": {
+   "a": 1.0,
+   "b": 2.0,
+   "trials": 1,
+   "mean": 0.3333
+  },
+  "low_depth_W_peer": {
+   "a": 1.0,
+   "b": 1.0,
+   "trials": 0,
+   "mean": 0.5
+  },
+  "MOL_structured": {
+   "a": 1.0,
+   "b": 2.0,
+   "trials": 1,
+   "mean": 0.3333
+  },
+  "spatial_stencil": {
+   "a": 1.0,
+   "b": 1.0,
+   "trials": 0,
+   "mean": 0.5
+  }
+ },
+ "posterior_initial": {
+  "owned_workspace": {
+   "a": 1.0,
+   "b": 1.0
+  },
+  "structured_current_target": {
+   "a": 1.0,
+   "b": 1.0
+  },
+  "cheap_screen_suffix": {
+   "a": 1.0,
+   "b": 1.0
+  },
+  "low_depth_W_peer": {
+   "a": 1.0,
+   "b": 1.0
+  },
+  "MOL_structured": {
+   "a": 1.0,
+   "b": 1.0
+  },
+  "spatial_stencil": {
+   "a": 1.0,
+   "b": 1.0
+  }
+ },
+ "beta_success_total": 0.0,
+ "beta_failure_total": 4.0,
+ "arms_with_any_trial": 4,
+ "negative_events": [
+  {
+   "node": "R2-N02",
+   "reason": "Valid negative same-error trial, not release qualification",
+   "arm": "owned_workspace"
+  },
+  {
+   "node": "R2-N03",
+   "reason": "two actual valid negative matched trials",
+   "arm": null
+  },
+  {
+   "node": "R2-N05",
+   "reason": "One negative paired refinement trial; existing sparse provisional selection",
+   "arm": null
+  }
+ ],
+ "counterfactual_no_allocation_clause": [
+  {
+   "trial": "N02 owned_workspace",
+   "lower95_vs_native": 0.23655850644428986,
+   "required": 1.15,
+   "still_failure": true
+  },
+  {
+   "trial": "N03 A cheap_screen_suffix",
+   "lower95_vs_native": 0.8318001627796388,
+   "required": 1.15,
+   "still_failure": true
+  },
+  {
+   "trial": "N03 B structured_current_target",
+   "lower95_vs_native": 0.9412968658184845,
+   "required": 1.15,
+   "still_failure": true
+  },
+  {
+   "trial": "N05 MOL_structured (six vs old)",
+   "lower95_six_vs_old": 0.8694297337299894,
+   "required": 1.15,
+   "still_failure": true
+  }
+ ],
+ "allocation_clause_decided_any_beta_trial": false,
+ "opportunity_certified": {
+  "phases": {
+   "outer/preflight": {
+    "time_share": 0.0016,
+    "byte_share": 0.0,
+    "recorded_observed_q": 0.001,
+    "time_only_rank": null
+   },
+   "target_witness_context": {
+    "time_share": 0.024,
+    "byte_share": 0.9874,
+    "recorded_observed_q": 0.5196,
+    "time_only_rank": null
+   },
+   "predictor_enclosure": {
+    "time_share": 0.3553,
+    "byte_share": 0.0,
+    "recorded_observed_q": 0.1657,
+    "time_only_rank": null
+   },
+   "budget_plan": {
+    "time_share": 0.0158,
+    "byte_share": 0.0,
+    "recorded_observed_q": 0.0103,
+    "time_only_rank": null
+   },
+   "numerical_kernel": {
+    "time_share": 0.149,
+    "byte_share": 0.0,
+    "recorded_observed_q": 0.0795,
+    "time_only_rank": null
+   },
+   "actual_enclosure": {
+    "time_share": 0.3804,
+    "byte_share": 0.0,
+    "recorded_observed_q": 0.1755,
+    "time_only_rank": null
+   },
+   "budget_recheck": {
+    "time_share": 0.0201,
+    "byte_share": 0.0,
+    "recorded_observed_q": 0.0116,
+    "time_only_rank": null
+   },
+   "guard": {
+    "time_share": 0.0415,
+    "byte_share": 0.0126,
+    "recorded_observed_q": 0.0293,
+    "time_only_rank": null
+   },
+   "receipt_cleanup": {
+    "time_share": 0.0123,
+    "byte_share": 0.0,
+    "recorded_observed_q": 0.0075,
+    "time_only_rank": null
+   },
+   "native_or_fallback": {
+    "time_share": 0.0,
+    "byte_share": 0.0,
+    "recorded_observed_q": 0.0,
+    "time_only_rank": null
+   }
+  },
+  "top3_by_time": [
+   "actual_enclosure",
+   "predictor_enclosure",
+   "numerical_kernel"
+  ],
+  "top3_by_recorded_q": [
+   "target_witness_context",
+   "actual_enclosure",
+   "predictor_enclosure"
+  ],
+  "ideal_speedup_if_top_recorded_phase_removed": 1.0656042386337834
+ },
+ "measured_vectors": {
+  "N02_reuse_vs_native": {
+   "time_ratio_native_over_reuse": [
+    0.3755995278484928,
+    0.23655850644428986,
+    0.5106470504519516
+   ],
+   "alloc_requests_warm_certified": "9320 -> 0 (400 calls)",
+   "achieved_error_match": "12/12",
+   "scope": "n<=8 certified path"
+  },
+  "N03_B_vs_native": {
+   "time_ratio": [
+    1.0824255705868011,
+    0.9412968658184845,
+    1.4276610784861448
+   ],
+   "affine_rows_only": [
+    1.20768482953087,
+    1.026617730822817,
+    1.6882358239727238
+   ],
+   "fallback_B_pooled": [
+    100,
+    256
+   ],
+   "peak_note": "warm certified 0 alloc, 20 cells",
+   "scope": "affine P1..P8 only"
+  },
+  "N05_old_vs_six": {
+   "time_ratio": [
+    1.0233147500067958,
+    0.8694297337299894,
+    1.0772008626961151
+   ],
+   "jvp_ratio": 0.75,
+   "peak_live_delta": [
+    4016,
+    4016,
+    15792,
+    15792
+   ]
+  },
+  "N05_sparse_vs_P2sep": {
+   "time_ratio_p2_over_sparse": [
+    1.847578172151381,
+    1.7925724157171192,
+    1.9459827076220653
+   ]
+  }
+ }
+}

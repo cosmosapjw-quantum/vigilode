@@ -1,0 +1,3263 @@
+{
+ "binaries": {
+  "reach_default": "f6ccac5c7b1424c8503d890e952f1a0172d3d03e08be4fb9e6d69966feebbe1d",
+  "reach_facade": "30a3e71f6df0bc44dcaefdc1f41d2eb2d3d4409fdcfeedf73290cb654fa0d6a3",
+  "reach_features": "f678075fbe3e543ca7bec757208a6a8ce8b7265b062a1c594d7e46c2c7fe75d5"
+ },
+ "note": "module lines exclude a trailing #[cfg(test)] module; a partly used module counts with all its lines, so the reachable share is an upper bound",
+ "by_crate": {
+  "rodas5p_core": {
+   "default": {
+    "modules": 12,
+    "lines": 3791,
+    "share": 0.1401
+   },
+   "opt-in": {
+    "modules": 3,
+    "lines": 4040,
+    "share": 0.1493
+   },
+   "feature": {
+    "modules": 2,
+    "lines": 1718,
+    "share": 0.0635
+   },
+   "not-reached": {
+    "modules": 23,
+    "lines": 17510,
+    "share": 0.6471
+   },
+   "total_lines": 27059
+  },
+  "rodas5p_krylov": {
+   "default": {
+    "modules": 14,
+    "lines": 8131,
+    "share": 0.8702
+   },
+   "opt-in": {
+    "modules": 1,
+    "lines": 324,
+    "share": 0.0347
+   },
+   "feature": {
+    "modules": 0,
+    "lines": 0,
+    "share": 0.0
+   },
+   "not-reached": {
+    "modules": 3,
+    "lines": 889,
+    "share": 0.0951
+   },
+   "total_lines": 9344
+  },
+  "rodas5p_integrators": {
+   "default": {
+    "modules": 37,
+    "lines": 35579,
+    "share": 0.2767
+   },
+   "opt-in": {
+    "modules": 9,
+    "lines": 5741,
+    "share": 0.0446
+   },
+   "feature": {
+    "modules": 19,
+    "lines": 18992,
+    "share": 0.1477
+   },
+   "not-reached": {
+    "modules": 99,
+    "lines": 68288,
+    "share": 0.531
+   },
+   "total_lines": 128600
+  },
+  "vigilode": {
+   "default": {
+    "modules": 34,
+    "lines": 21042,
+    "share": 0.4916
+   },
+   "opt-in": {
+    "modules": 14,
+    "lines": 6624,
+    "share": 0.1548
+   },
+   "feature": {
+    "modules": 12,
+    "lines": 12537,
+    "share": 0.2929
+   },
+   "not-reached": {
+    "modules": 9,
+    "lines": 2597,
+    "share": 0.0607
+   },
+   "total_lines": 42800
+  },
+  "vigilode_coupled": {
+   "default": {
+    "modules": 0,
+    "lines": 0,
+    "share": 0.0
+   },
+   "opt-in": {
+    "modules": 0,
+    "lines": 0,
+    "share": 0.0
+   },
+   "feature": {
+    "modules": 2,
+    "lines": 2665,
+    "share": 0.2548
+   },
+   "not-reached": {
+    "modules": 16,
+    "lines": 7796,
+    "share": 0.7452
+   },
+   "total_lines": 10461
+  }
+ },
+ "all": {
+  "default": {
+   "modules": 97,
+   "lines": 68543,
+   "share": 0.314
+  },
+  "opt-in": {
+   "modules": 27,
+   "lines": 16729,
+   "share": 0.0766
+  },
+  "feature": {
+   "modules": 35,
+   "lines": 35912,
+   "share": 0.1645
+  },
+  "not-reached": {
+   "modules": 150,
+   "lines": 97080,
+   "share": 0.4448
+  },
+  "total_lines": 218264
+ },
+ "frg_modules": {
+  "default": {
+   "modules": 1,
+   "lines": 752,
+   "share": 0.0886
+  },
+  "opt-in": {
+   "modules": 0,
+   "lines": 0,
+   "share": 0.0
+  },
+  "feature": {
+   "modules": 0,
+   "lines": 0,
+   "share": 0.0
+  },
+  "not-reached": {
+   "modules": 9,
+   "lines": 7734,
+   "share": 0.9114
+  },
+  "total_lines": 8486
+ },
+ "modules": [
+  {
+   "module": "rodas5p_core",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/lib.rs",
+   "lines": 128,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::binary_scaling",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/binary_scaling.rs",
+   "lines": 162,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::bordered",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/bordered.rs",
+   "lines": 330,
+   "symbols_default": 0,
+   "symbols_facade": 11,
+   "symbols_features": 11,
+   "class": "opt-in"
+  },
+  {
+   "module": "rodas5p_core::coefficients",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/coefficients.rs",
+   "lines": 217,
+   "symbols_default": 34,
+   "symbols_facade": 34,
+   "symbols_features": 34,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_core::complex_shift_jet",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/complex_shift_jet.rs",
+   "lines": 712,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::damped_moments",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/damped_moments.rs",
+   "lines": 877,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 7,
+   "class": "feature"
+  },
+  {
+   "module": "rodas5p_core::directed",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/directed.rs",
+   "lines": 559,
+   "symbols_default": 19,
+   "symbols_facade": 26,
+   "symbols_features": 32,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_core::error",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/error.rs",
+   "lines": 24,
+   "symbols_default": 3,
+   "symbols_facade": 3,
+   "symbols_features": 3,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_core::frg_connection",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/frg_connection.rs",
+   "lines": 753,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::hash",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/hash.rs",
+   "lines": 18,
+   "symbols_default": 3,
+   "symbols_facade": 3,
+   "symbols_features": 3,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_core::invariant_module",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/invariant_module.rs",
+   "lines": 443,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::laguerre_adjoint",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/laguerre_adjoint.rs",
+   "lines": 427,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::leja_action",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/leja_action.rs",
+   "lines": 3462,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::leja_setup_work",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/leja_setup_work.rs",
+   "lines": 662,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::low_rank_bordered",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/low_rank_bordered.rs",
+   "lines": 250,
+   "symbols_default": 0,
+   "symbols_facade": 12,
+   "symbols_features": 12,
+   "class": "opt-in"
+  },
+  {
+   "module": "rodas5p_core::matrix",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/matrix.rs",
+   "lines": 484,
+   "symbols_default": 47,
+   "symbols_facade": 49,
+   "symbols_features": 54,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_core::matrix_functions",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/matrix_functions.rs",
+   "lines": 474,
+   "symbols_default": 11,
+   "symbols_facade": 11,
+   "symbols_features": 11,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_core::n01_affine_owner",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/n01_affine_owner.rs",
+   "lines": 321,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::n01_mass_action_owner",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/n01_mass_action_owner.rs",
+   "lines": 675,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::n01_source_owner",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/n01_source_owner.rs",
+   "lines": 245,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::nonnormal_certificate",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/nonnormal_certificate.rs",
+   "lines": 949,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::nonnormal_observers",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/nonnormal_observers.rs",
+   "lines": 1357,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::norms",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/norms.rs",
+   "lines": 163,
+   "symbols_default": 9,
+   "symbols_facade": 9,
+   "symbols_features": 9,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_core::operator",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/operator.rs",
+   "lines": 740,
+   "symbols_default": 72,
+   "symbols_facade": 72,
+   "symbols_features": 72,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_core::polynomial_action",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/polynomial_action.rs",
+   "lines": 3460,
+   "symbols_default": 0,
+   "symbols_facade": 5,
+   "symbols_features": 6,
+   "class": "opt-in"
+  },
+  {
+   "module": "rodas5p_core::polynomial_action::router",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/polynomial_action/router.rs",
+   "lines": 891,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::polynomial_router",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/polynomial_router.rs",
+   "lines": 465,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::residual_gain",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/residual_gain.rs",
+   "lines": 2260,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::resolvent_transport",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/resolvent_transport.rs",
+   "lines": 227,
+   "symbols_default": 6,
+   "symbols_facade": 6,
+   "symbols_features": 6,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_core::retro_dictionary",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/retro_dictionary.rs",
+   "lines": 841,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 56,
+   "class": "feature"
+  },
+  {
+   "module": "rodas5p_core::retro_dictionary_sources",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/retro_dictionary_sources.rs",
+   "lines": 13,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::shared_shift_jet",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/shared_shift_jet.rs",
+   "lines": 425,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::shared_shift_policy",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/shared_shift_policy.rs",
+   "lines": 841,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::solver_types",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/solver_types.rs",
+   "lines": 109,
+   "symbols_default": 12,
+   "symbols_facade": 12,
+   "symbols_features": 12,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_core::sparse_direct",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/sparse_direct.rs",
+   "lines": 300,
+   "symbols_default": 8,
+   "symbols_facade": 8,
+   "symbols_features": 8,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_core::taylor_phi",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/taylor_phi.rs",
+   "lines": 299,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::taylor_phi_total",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/taylor_phi_total.rs",
+   "lines": 1032,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::transform_bound",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/transform_bound.rs",
+   "lines": 561,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::warp_cubic",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/warp_cubic.rs",
+   "lines": 427,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_core::work",
+   "crate": "rodas5p_core",
+   "path": "crates/rodas5p-core/src/work.rs",
+   "lines": 476,
+   "symbols_default": 5,
+   "symbols_facade": 5,
+   "symbols_features": 5,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/lib.rs",
+   "lines": 761,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::a1_two_arm_receipt",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/a1_two_arm_receipt.rs",
+   "lines": 401,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::actual_k_homotopy",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/actual_k_homotopy.rs",
+   "lines": 484,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::adaptive",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/adaptive.rs",
+   "lines": 1084,
+   "symbols_default": 32,
+   "symbols_facade": 32,
+   "symbols_features": 32,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::adaptive_exponential",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/adaptive_exponential.rs",
+   "lines": 393,
+   "symbols_default": 8,
+   "symbols_facade": 8,
+   "symbols_features": 8,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::adaptive_output",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/adaptive_output.rs",
+   "lines": 353,
+   "symbols_default": 5,
+   "symbols_facade": 5,
+   "symbols_features": 5,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::affine_error",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/affine_error.rs",
+   "lines": 252,
+   "symbols_default": 9,
+   "symbols_facade": 9,
+   "symbols_features": 9,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::affine_event_certificate",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/affine_event_certificate.rs",
+   "lines": 685,
+   "symbols_default": 0,
+   "symbols_facade": 36,
+   "symbols_features": 38,
+   "class": "opt-in"
+  },
+  {
+   "module": "rodas5p_integrators::affine_transport",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/affine_transport.rs",
+   "lines": 209,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::audit2_bateman_real_client_research",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/audit2_bateman_real_client_research.rs",
+   "lines": 1315,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::audit2_matrix_free_research",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/audit2_matrix_free_research.rs",
+   "lines": 1001,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::audit2_research",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/audit2_research.rs",
+   "lines": 1815,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::audit2_reusable_transaction_research",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/audit2_reusable_transaction_research.rs",
+   "lines": 1337,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::audit2_stage_certificate_research",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/audit2_stage_certificate_research.rs",
+   "lines": 903,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::banded_exact_tests",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/banded_exact_tests.rs",
+   "lines": 218,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::bdf",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/bdf.rs",
+   "lines": 1095,
+   "symbols_default": 36,
+   "symbols_facade": 36,
+   "symbols_features": 36,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::block",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/block.rs",
+   "lines": 749,
+   "symbols_default": 52,
+   "symbols_facade": 52,
+   "symbols_features": 52,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::bound_collective",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/bound_collective.rs",
+   "lines": 285,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::bound_pr101",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/bound_pr101.rs",
+   "lines": 841,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::candidates",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/candidates.rs",
+   "lines": 373,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::causal_majorant",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/causal_majorant.rs",
+   "lines": 622,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::certification",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/certification.rs",
+   "lines": 399,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::certified_budget",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/certified_budget.rs",
+   "lines": 256,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::chart_transport",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/chart_transport.rs",
+   "lines": 491,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::client_stage",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/client_stage.rs",
+   "lines": 68,
+   "symbols_default": 1,
+   "symbols_facade": 1,
+   "symbols_features": 1,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::collective_direct",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/collective_direct.rs",
+   "lines": 556,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::collective_model",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/collective_model.rs",
+   "lines": 516,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::collective_rodas5p",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/collective_rodas5p.rs",
+   "lines": 369,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::common_w_gate",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/common_w_gate.rs",
+   "lines": 874,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::comparator_fidelity",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/comparator_fidelity.rs",
+   "lines": 92,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::conditioned_polynomial",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/conditioned_polynomial.rs",
+   "lines": 1332,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 2,
+   "class": "feature"
+  },
+  {
+   "module": "rodas5p_integrators::conservative_remap",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/conservative_remap.rs",
+   "lines": 237,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::controller_telemetry",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/controller_telemetry.rs",
+   "lines": 129,
+   "symbols_default": 2,
+   "symbols_facade": 2,
+   "symbols_features": 2,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::current_w_projection",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/current_w_projection.rs",
+   "lines": 136,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::damped_packet",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/damped_packet.rs",
+   "lines": 642,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::dense_output_v2",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/dense_output_v2.rs",
+   "lines": 989,
+   "symbols_default": 34,
+   "symbols_facade": 34,
+   "symbols_features": 35,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::directional_quadratic",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/directional_quadratic.rs",
+   "lines": 252,
+   "symbols_default": 11,
+   "symbols_facade": 11,
+   "symbols_features": 11,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::dopri5",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/dopri5.rs",
+   "lines": 1531,
+   "symbols_default": 41,
+   "symbols_facade": 41,
+   "symbols_features": 41,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::dopri5_dense",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/dopri5_dense.rs",
+   "lines": 295,
+   "symbols_default": 10,
+   "symbols_facade": 10,
+   "symbols_features": 10,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::dopri5_stiffness",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/dopri5_stiffness.rs",
+   "lines": 472,
+   "symbols_default": 2,
+   "symbols_facade": 2,
+   "symbols_features": 2,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::exact_band_cache",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/exact_band_cache.rs",
+   "lines": 41,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::exponential",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/exponential.rs",
+   "lines": 3748,
+   "symbols_default": 74,
+   "symbols_facade": 74,
+   "symbols_features": 74,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::fixed_point_continuation",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/fixed_point_continuation.rs",
+   "lines": 557,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::fourier_path_candidate",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/fourier_path_candidate.rs",
+   "lines": 288,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::fourier_path_candidate::warp",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/fourier_path_candidate/warp.rs",
+   "lines": 347,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::fourier_path_certificate",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/fourier_path_certificate.rs",
+   "lines": 1099,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::frg_adapters",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/frg_adapters.rs",
+   "lines": 661,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::frg_attempt",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/frg_attempt.rs",
+   "lines": 752,
+   "symbols_default": 5,
+   "symbols_facade": 5,
+   "symbols_features": 5,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::frg_discrete_goal",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/frg_discrete_goal.rs",
+   "lines": 752,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::frg_guard",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/frg_guard.rs",
+   "lines": 837,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::frg_inner_budget",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/frg_inner_budget.rs",
+   "lines": 1230,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::frg_observation",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/frg_observation.rs",
+   "lines": 682,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::frg_reconstruction_goal",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/frg_reconstruction_goal.rs",
+   "lines": 850,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::frg_stage_dual",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/frg_stage_dual.rs",
+   "lines": 754,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::frg_stage_enclosure",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/frg_stage_enclosure.rs",
+   "lines": 1215,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::g1_transactional_gate",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/g1_transactional_gate.rs",
+   "lines": 450,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::g2_exponential_gate",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/g2_exponential_gate.rs",
+   "lines": 679,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::g3_fused_adaptive_gate",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/g3_fused_adaptive_gate.rs",
+   "lines": 888,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::g4_prefix_kernel_gate",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/g4_prefix_kernel_gate.rs",
+   "lines": 674,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::g4_s5b0_inner_tolerance",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/g4_s5b0_inner_tolerance.rs",
+   "lines": 308,
+   "symbols_default": 1,
+   "symbols_facade": 1,
+   "symbols_features": 1,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::g4_s5b0_regime_atlas",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/g4_s5b0_regime_atlas.rs",
+   "lines": 1415,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::g4_s5b0_trace_authority",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/g4_s5b0_trace_authority.rs",
+   "lines": 168,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::g4_s5b3_attempt_geometry",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/g4_s5b3_attempt_geometry.rs",
+   "lines": 1117,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::generic_verified",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/generic_verified.rs",
+   "lines": 474,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::global_budget",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/global_budget.rs",
+   "lines": 816,
+   "symbols_default": 0,
+   "symbols_facade": 8,
+   "symbols_features": 8,
+   "class": "opt-in"
+  },
+  {
+   "module": "rodas5p_integrators::gray_scott",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/gray_scott.rs",
+   "lines": 320,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::gray_scott_verified",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/gray_scott_verified.rs",
+   "lines": 220,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::homotopy",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/homotopy.rs",
+   "lines": 1843,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::homotopy_experiments",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/homotopy_experiments.rs",
+   "lines": 879,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::homotopy_order_policy",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/homotopy_order_policy.rs",
+   "lines": 869,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::homotopy_policy",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/homotopy_policy.rs",
+   "lines": 261,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::integrate",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/integrate.rs",
+   "lines": 1332,
+   "symbols_default": 1,
+   "symbols_facade": 1,
+   "symbols_features": 1,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::mol",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/mol/mod.rs",
+   "lines": 539,
+   "symbols_default": 0,
+   "symbols_facade": 22,
+   "symbols_features": 22,
+   "class": "opt-in"
+  },
+  {
+   "module": "rodas5p_integrators::mol::advection",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/mol/advection.rs",
+   "lines": 152,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::mol::cartesian",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/mol/cartesian.rs",
+   "lines": 478,
+   "symbols_default": 0,
+   "symbols_facade": 20,
+   "symbols_features": 20,
+   "class": "opt-in"
+  },
+  {
+   "module": "rodas5p_integrators::mol::line",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/mol/line.rs",
+   "lines": 309,
+   "symbols_default": 0,
+   "symbols_facade": 10,
+   "symbols_features": 10,
+   "class": "opt-in"
+  },
+  {
+   "module": "rodas5p_integrators::mol::reaction",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/mol/reaction.rs",
+   "lines": 605,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::mol::sphere",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/mol/sphere.rs",
+   "lines": 329,
+   "symbols_default": 0,
+   "symbols_facade": 12,
+   "symbols_features": 12,
+   "class": "opt-in"
+  },
+  {
+   "module": "rodas5p_integrators::n01_frozen_source_bundle",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/n01_frozen_source_bundle.rs",
+   "lines": 197,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::n01_mass_action_client",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/n01_mass_action_client.rs",
+   "lines": 94,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::native_gates",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/native_gates.rs",
+   "lines": 216,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::nonlinear",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/nonlinear.rs",
+   "lines": 371,
+   "symbols_default": 12,
+   "symbols_facade": 12,
+   "symbols_features": 12,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::nonlinear_homotopy",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/nonlinear_homotopy.rs",
+   "lines": 713,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::output",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/output.rs",
+   "lines": 1452,
+   "symbols_default": 52,
+   "symbols_facade": 57,
+   "symbols_features": 57,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::outward_certificate",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/outward_certificate.rs",
+   "lines": 1960,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::packet_curve",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/packet_curve.rs",
+   "lines": 1069,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::packet_curve_output",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/packet_curve_output.rs",
+   "lines": 646,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::packet_trajectory",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/packet_trajectory.rs",
+   "lines": 1678,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::packet_verified_trajectory",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/packet_verified_trajectory.rs",
+   "lines": 737,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::packet_window",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/packet_window.rs",
+   "lines": 2105,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::packet_work",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/packet_work.rs",
+   "lines": 270,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::parallel",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/parallel.rs",
+   "lines": 131,
+   "symbols_default": 6,
+   "symbols_facade": 6,
+   "symbols_features": 6,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::path_controller",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/path_controller.rs",
+   "lines": 764,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::physical_error_budget",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/physical_error_budget.rs",
+   "lines": 575,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::policy_redesign_v25",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/policy_redesign_v25.rs",
+   "lines": 180,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::polynomial_resolvent",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/polynomial_resolvent.rs",
+   "lines": 937,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::ppsw1",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/ppsw1.rs",
+   "lines": 1257,
+   "symbols_default": 79,
+   "symbols_facade": 79,
+   "symbols_features": 79,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::ppsw1_linear_backend",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/ppsw1_linear_backend.rs",
+   "lines": 407,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::pr101_verified",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/pr101_verified.rs",
+   "lines": 529,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::problem",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/problem.rs",
+   "lines": 1116,
+   "symbols_default": 53,
+   "symbols_facade": 53,
+   "symbols_features": 54,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::problems",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/problems.rs",
+   "lines": 825,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::ptsw2b",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/ptsw2b.rs",
+   "lines": 869,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::quadratic_branch",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/quadratic_branch.rs",
+   "lines": 177,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::quotient_flow",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/quotient_flow.rs",
+   "lines": 1197,
+   "symbols_default": 41,
+   "symbols_facade": 41,
+   "symbols_features": 41,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::radau",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/radau.rs",
+   "lines": 884,
+   "symbols_default": 24,
+   "symbols_facade": 24,
+   "symbols_features": 24,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::raw_stage_target",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/raw_stage_target.rs",
+   "lines": 370,
+   "symbols_default": 1,
+   "symbols_facade": 1,
+   "symbols_features": 1,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::retro_causal",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/retro_causal.rs",
+   "lines": 544,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 2,
+   "class": "feature"
+  },
+  {
+   "module": "rodas5p_integrators::retro_dae_evolution",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/retro_dae_evolution.rs",
+   "lines": 6835,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 291,
+   "class": "feature"
+  },
+  {
+   "module": "rodas5p_integrators::retro_dae_evolution::clock_dense",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/retro_dae_evolution/clock_dense.rs",
+   "lines": 246,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::retro_dae_evolution::clock_tube",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/retro_dae_evolution/clock_tube.rs",
+   "lines": 655,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 22,
+   "class": "feature"
+  },
+  {
+   "module": "rodas5p_integrators::retro_dae_evolution::polynomial_clock",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/retro_dae_evolution/polynomial_clock.rs",
+   "lines": 226,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 12,
+   "class": "feature"
+  },
+  {
+   "module": "rodas5p_integrators::retro_dae_evolution::scalar_adjoint_jet",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/retro_dae_evolution/scalar_adjoint_jet.rs",
+   "lines": 121,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::retro_dae_evolution::schur_adjoint",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/retro_dae_evolution/schur_adjoint.rs",
+   "lines": 186,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 1,
+   "class": "feature"
+  },
+  {
+   "module": "rodas5p_integrators::retro_dae_evolution::secant_goal",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/retro_dae_evolution/secant_goal.rs",
+   "lines": 284,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 7,
+   "class": "feature"
+  },
+  {
+   "module": "rodas5p_integrators::retro_dae_evolution::terminal_adjoint",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/retro_dae_evolution/terminal_adjoint.rs",
+   "lines": 149,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 8,
+   "class": "feature"
+  },
+  {
+   "module": "rodas5p_integrators::retro_dae_evolution::triangular_goal",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/retro_dae_evolution/triangular_goal.rs",
+   "lines": 375,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 11,
+   "class": "feature"
+  },
+  {
+   "module": "rodas5p_integrators::retro_dae_init",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/retro_dae_init.rs",
+   "lines": 3111,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 158,
+   "class": "feature"
+  },
+  {
+   "module": "rodas5p_integrators::retro_event_poly",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/retro_event_poly.rs",
+   "lines": 970,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 82,
+   "class": "feature"
+  },
+  {
+   "module": "rodas5p_integrators::retro_foundation",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/retro_foundation.rs",
+   "lines": 1019,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 50,
+   "class": "feature"
+  },
+  {
+   "module": "rodas5p_integrators::retro_green",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/retro_green.rs",
+   "lines": 835,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 10,
+   "class": "feature"
+  },
+  {
+   "module": "rodas5p_integrators::retro_hybrid_reset",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/retro_hybrid_reset.rs",
+   "lines": 994,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::retro_nonlinear",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/retro_nonlinear.rs",
+   "lines": 895,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::retro_physical_event",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/retro_physical_event.rs",
+   "lines": 847,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 3,
+   "class": "feature"
+  },
+  {
+   "module": "rodas5p_integrators::retro_portfolio",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/retro_portfolio.rs",
+   "lines": 855,
+   "symbols_default": 0,
+   "symbols_facade": 12,
+   "symbols_features": 16,
+   "class": "opt-in"
+  },
+  {
+   "module": "rodas5p_integrators::retro_temporal",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/retro_temporal.rs",
+   "lines": 777,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::rhs_telemetry",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/rhs_telemetry.rs",
+   "lines": 1150,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::rodas5p_fast",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/rodas5p_fast.rs",
+   "lines": 3216,
+   "symbols_default": 88,
+   "symbols_facade": 93,
+   "symbols_features": 99,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::rodas5p_fast_dense",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs",
+   "lines": 1317,
+   "symbols_default": 34,
+   "symbols_facade": 67,
+   "symbols_features": 68,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::rodas5p_fast_small",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/rodas5p_fast_small.rs",
+   "lines": 922,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::rodas5p_fast_small_batch",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/rodas5p_fast_small_batch.rs",
+   "lines": 610,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::rodas5p_lagged",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/rodas5p_lagged.rs",
+   "lines": 1656,
+   "symbols_default": 51,
+   "symbols_facade": 51,
+   "symbols_features": 51,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::rodas5p_matrix_free_fast",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+   "lines": 4269,
+   "symbols_default": 112,
+   "symbols_facade": 114,
+   "symbols_features": 114,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::routing",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/routing.rs",
+   "lines": 543,
+   "symbols_default": 11,
+   "symbols_facade": 11,
+   "symbols_features": 11,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::sabr",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/sabr.rs",
+   "lines": 410,
+   "symbols_default": 28,
+   "symbols_facade": 28,
+   "symbols_features": 28,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::scientific_corpus_v2",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/scientific_corpus_v2.rs",
+   "lines": 1427,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::scientific_validity_v2_gate",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/scientific_validity_v2_gate.rs",
+   "lines": 665,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::sequential",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/sequential.rs",
+   "lines": 1331,
+   "symbols_default": 28,
+   "symbols_facade": 28,
+   "symbols_features": 28,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::source_owned_graph_schur",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/source_owned_graph_schur.rs",
+   "lines": 554,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 29,
+   "class": "feature"
+  },
+  {
+   "module": "rodas5p_integrators::source_owned_graph_schur::path_scan",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/source_owned_graph_schur/path_scan.rs",
+   "lines": 71,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 6,
+   "class": "feature"
+  },
+  {
+   "module": "rodas5p_integrators::stage_batch",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/stage_batch.rs",
+   "lines": 851,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::stage_chart_candidate",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/stage_chart_candidate.rs",
+   "lines": 330,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::stage_clients",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/stage_clients/mod.rs",
+   "lines": 23,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::stage_clients::assembly",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/stage_clients/assembly.rs",
+   "lines": 861,
+   "symbols_default": 1,
+   "symbols_facade": 1,
+   "symbols_features": 1,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::stage_clients::assembly::engine",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/stage_clients/assembly/engine.rs",
+   "lines": 1215,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::stage_clients::assembly::multi",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/stage_clients/assembly/multi.rs",
+   "lines": 344,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::stage_clients::assembly::pattern",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/stage_clients/assembly/pattern.rs",
+   "lines": 192,
+   "symbols_default": 11,
+   "symbols_facade": 11,
+   "symbols_features": 11,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::stage_clients::banded_tight",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/stage_clients/banded_tight.rs",
+   "lines": 365,
+   "symbols_default": 13,
+   "symbols_facade": 13,
+   "symbols_features": 13,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::stage_clients::banded_two_way",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/stage_clients/banded_two_way.rs",
+   "lines": 518,
+   "symbols_default": 21,
+   "symbols_facade": 21,
+   "symbols_features": 21,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::stage_clients::dense_lu",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/stage_clients/dense_lu.rs",
+   "lines": 267,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 9,
+   "class": "feature"
+  },
+  {
+   "module": "rodas5p_integrators::stage_clients::dense_lu_reuse",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/stage_clients/dense_lu_reuse.rs",
+   "lines": 413,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 12,
+   "class": "feature"
+  },
+  {
+   "module": "rodas5p_integrators::stage_clients::dense_lu_reuse::threaded",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/stage_clients/dense_lu_reuse/threaded.rs",
+   "lines": 319,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 17,
+   "class": "feature"
+  },
+  {
+   "module": "rodas5p_integrators::stage_clients::krylov",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/stage_clients/krylov.rs",
+   "lines": 1630,
+   "symbols_default": 0,
+   "symbols_facade": 41,
+   "symbols_features": 41,
+   "class": "opt-in"
+  },
+  {
+   "module": "rodas5p_integrators::stage_clients::krylov::step_tied",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/stage_clients/krylov/step_tied.rs",
+   "lines": 100,
+   "symbols_default": 0,
+   "symbols_facade": 2,
+   "symbols_features": 2,
+   "class": "opt-in"
+  },
+  {
+   "module": "rodas5p_integrators::stage_clients::sparse_lu",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/stage_clients/sparse_lu.rs",
+   "lines": 321,
+   "symbols_default": 13,
+   "symbols_facade": 13,
+   "symbols_features": 13,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_integrators::stage_clients::speculative",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/stage_clients/speculative.rs",
+   "lines": 558,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::stage_clients::timed",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/stage_clients/timed.rs",
+   "lines": 198,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::stage_target",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/stage_target.rs",
+   "lines": 258,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::stage_target_policy",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/stage_target_policy.rs",
+   "lines": 530,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::transaction",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/transaction.rs",
+   "lines": 902,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::transactional_q1_q2",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/transactional_q1_q2.rs",
+   "lines": 1942,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::unified_gates",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/unified_gates.rs",
+   "lines": 834,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::unified_screen",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/unified_screen.rs",
+   "lines": 956,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::v38d_performance_tournament",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/v38d_performance_tournament.rs",
+   "lines": 203,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_integrators::w5_frozen",
+   "crate": "rodas5p_integrators",
+   "path": "crates/rodas5p-integrators/src/w5_frozen.rs",
+   "lines": 929,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_krylov",
+   "crate": "rodas5p_krylov",
+   "path": "crates/rodas5p-krylov/src/lib.rs",
+   "lines": 77,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_krylov::accounting",
+   "crate": "rodas5p_krylov",
+   "path": "crates/rodas5p-krylov/src/accounting.rs",
+   "lines": 93,
+   "symbols_default": 3,
+   "symbols_facade": 3,
+   "symbols_features": 3,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_krylov::block_gmres",
+   "crate": "rodas5p_krylov",
+   "path": "crates/rodas5p-krylov/src/block_gmres.rs",
+   "lines": 636,
+   "symbols_default": 15,
+   "symbols_facade": 15,
+   "symbols_features": 15,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_krylov::common",
+   "crate": "rodas5p_krylov",
+   "path": "crates/rodas5p-krylov/src/common.rs",
+   "lines": 121,
+   "symbols_default": 10,
+   "symbols_facade": 10,
+   "symbols_features": 10,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_krylov::gcrodr",
+   "crate": "rodas5p_krylov",
+   "path": "crates/rodas5p-krylov/src/gcrodr.rs",
+   "lines": 1311,
+   "symbols_default": 33,
+   "symbols_facade": 33,
+   "symbols_features": 33,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_krylov::gmres",
+   "crate": "rodas5p_krylov",
+   "path": "crates/rodas5p-krylov/src/gmres.rs",
+   "lines": 932,
+   "symbols_default": 11,
+   "symbols_facade": 11,
+   "symbols_features": 11,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_krylov::gmres_givens",
+   "crate": "rodas5p_krylov",
+   "path": "crates/rodas5p-krylov/src/gmres_givens.rs",
+   "lines": 608,
+   "symbols_default": 2,
+   "symbols_facade": 2,
+   "symbols_features": 2,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_krylov::gmres_into",
+   "crate": "rodas5p_krylov",
+   "path": "crates/rodas5p-krylov/src/gmres_into.rs",
+   "lines": 928,
+   "symbols_default": 16,
+   "symbols_facade": 20,
+   "symbols_features": 20,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_krylov::gmres_into_triggered",
+   "crate": "rodas5p_krylov",
+   "path": "crates/rodas5p-krylov/src/gmres_into_triggered.rs",
+   "lines": 324,
+   "symbols_default": 0,
+   "symbols_facade": 9,
+   "symbols_features": 9,
+   "class": "opt-in"
+  },
+  {
+   "module": "rodas5p_krylov::gmres_staged",
+   "crate": "rodas5p_krylov",
+   "path": "crates/rodas5p-krylov/src/gmres_staged.rs",
+   "lines": 1327,
+   "symbols_default": 30,
+   "symbols_facade": 30,
+   "symbols_features": 30,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_krylov::kernels",
+   "crate": "rodas5p_krylov",
+   "path": "crates/rodas5p-krylov/src/kernels.rs",
+   "lines": 162,
+   "symbols_default": 11,
+   "symbols_facade": 11,
+   "symbols_features": 11,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_krylov::lgmres",
+   "crate": "rodas5p_krylov",
+   "path": "crates/rodas5p-krylov/src/lgmres.rs",
+   "lines": 290,
+   "symbols_default": 8,
+   "symbols_facade": 8,
+   "symbols_features": 8,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_krylov::lgmres_into",
+   "crate": "rodas5p_krylov",
+   "path": "crates/rodas5p-krylov/src/lgmres_into.rs",
+   "lines": 647,
+   "symbols_default": 16,
+   "symbols_facade": 16,
+   "symbols_features": 16,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_krylov::secant_preconditioner",
+   "crate": "rodas5p_krylov",
+   "path": "crates/rodas5p-krylov/src/secant_preconditioner.rs",
+   "lines": 519,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_krylov::shared_basis",
+   "crate": "rodas5p_krylov",
+   "path": "crates/rodas5p-krylov/src/shared_basis.rs",
+   "lines": 393,
+   "symbols_default": 2,
+   "symbols_facade": 4,
+   "symbols_features": 4,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_krylov::small",
+   "crate": "rodas5p_krylov",
+   "path": "crates/rodas5p-krylov/src/small.rs",
+   "lines": 442,
+   "symbols_default": 10,
+   "symbols_facade": 10,
+   "symbols_features": 10,
+   "class": "default"
+  },
+  {
+   "module": "rodas5p_krylov::stage_interval_certificate",
+   "crate": "rodas5p_krylov",
+   "path": "crates/rodas5p-krylov/src/stage_interval_certificate.rs",
+   "lines": 293,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "rodas5p_krylov::workspace",
+   "crate": "rodas5p_krylov",
+   "path": "crates/rodas5p-krylov/src/workspace.rs",
+   "lines": 241,
+   "symbols_default": 17,
+   "symbols_facade": 19,
+   "symbols_features": 19,
+   "class": "default"
+  },
+  {
+   "module": "vigilode",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/lib.rs",
+   "lines": 294,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode::adaptive_modal",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/adaptive_modal.rs",
+   "lines": 234,
+   "symbols_default": 0,
+   "symbols_facade": 6,
+   "symbols_features": 6,
+   "class": "opt-in"
+  },
+  {
+   "module": "vigilode::affine_events",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/affine_events.rs",
+   "lines": 118,
+   "symbols_default": 0,
+   "symbols_facade": 2,
+   "symbols_features": 2,
+   "class": "opt-in"
+  },
+  {
+   "module": "vigilode::automatic",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/automatic.rs",
+   "lines": 212,
+   "symbols_default": 0,
+   "symbols_facade": 9,
+   "symbols_features": 9,
+   "class": "opt-in"
+  },
+  {
+   "module": "vigilode::capabilities",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/capabilities.rs",
+   "lines": 166,
+   "symbols_default": 6,
+   "symbols_facade": 6,
+   "symbols_features": 6,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::causal_budget",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/causal_budget.rs",
+   "lines": 271,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 6,
+   "class": "feature"
+  },
+  {
+   "module": "vigilode::cofactor_chart",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/cofactor_chart.rs",
+   "lines": 124,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode::coloring",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/coloring.rs",
+   "lines": 138,
+   "symbols_default": 10,
+   "symbols_facade": 12,
+   "symbols_features": 12,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::dae_evolution",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/dae_evolution.rs",
+   "lines": 7494,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 222,
+   "class": "feature"
+  },
+  {
+   "module": "vigilode::dae_evolution::adjoint",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/dae_evolution/adjoint.rs",
+   "lines": 349,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 9,
+   "class": "feature"
+  },
+  {
+   "module": "vigilode::dae_evolution::native_stage",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/dae_evolution/native_stage.rs",
+   "lines": 531,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 25,
+   "class": "feature"
+  },
+  {
+   "module": "vigilode::dae_evolution::retained",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/dae_evolution/retained.rs",
+   "lines": 798,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 34,
+   "class": "feature"
+  },
+  {
+   "module": "vigilode::dae_evolution::retained::slabs",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/dae_evolution/retained/slabs.rs",
+   "lines": 979,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 41,
+   "class": "feature"
+  },
+  {
+   "module": "vigilode::dae_evolution::retained::slabs::goal_budget",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/dae_evolution/retained/slabs/goal_budget.rs",
+   "lines": 548,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 9,
+   "class": "feature"
+  },
+  {
+   "module": "vigilode::dae_evolution::retained::slabs::nonlinear_adjoint",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/dae_evolution/retained/slabs/nonlinear_adjoint.rs",
+   "lines": 462,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 10,
+   "class": "feature"
+  },
+  {
+   "module": "vigilode::dae_evolution::retained::slabs::nonlinear_adjoint::scalar",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/dae_evolution/retained/slabs/nonlinear_adjoint/scalar.rs",
+   "lines": 198,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode::dae_evolution::retained::slabs::nonlinear_adjoint::secant",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/dae_evolution/retained/slabs/nonlinear_adjoint/secant.rs",
+   "lines": 698,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 19,
+   "class": "feature"
+  },
+  {
+   "module": "vigilode::error",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/error.rs",
+   "lines": 150,
+   "symbols_default": 4,
+   "symbols_facade": 6,
+   "symbols_features": 6,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::events",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/events.rs",
+   "lines": 349,
+   "symbols_default": 25,
+   "symbols_facade": 25,
+   "symbols_features": 25,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::execution_policy",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/execution_policy.rs",
+   "lines": 716,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode::explicit",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/explicit.rs",
+   "lines": 533,
+   "symbols_default": 15,
+   "symbols_facade": 19,
+   "symbols_features": 19,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::explicit_ensemble",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/explicit_ensemble.rs",
+   "lines": 74,
+   "symbols_default": 0,
+   "symbols_facade": 2,
+   "symbols_features": 2,
+   "class": "opt-in"
+  },
+  {
+   "module": "vigilode::fd",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/fd.rs",
+   "lines": 673,
+   "symbols_default": 34,
+   "symbols_facade": 34,
+   "symbols_features": 34,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::graph_schur",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/graph_schur.rs",
+   "lines": 67,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 2,
+   "class": "feature"
+  },
+  {
+   "module": "vigilode::hermite_splice",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/hermite_splice.rs",
+   "lines": 249,
+   "symbols_default": 2,
+   "symbols_facade": 2,
+   "symbols_features": 2,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::hybrid_automaton",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/hybrid_automaton.rs",
+   "lines": 675,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode::lawson",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/lawson.rs",
+   "lines": 273,
+   "symbols_default": 5,
+   "symbols_facade": 6,
+   "symbols_features": 6,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::low_rank_endpoint",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/low_rank_endpoint.rs",
+   "lines": 463,
+   "symbols_default": 0,
+   "symbols_facade": 26,
+   "symbols_features": 26,
+   "class": "opt-in"
+  },
+  {
+   "module": "vigilode::margin",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/margin.rs",
+   "lines": 53,
+   "symbols_default": 7,
+   "symbols_facade": 7,
+   "symbols_features": 7,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::modal_rodas5p",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/modal_rodas5p.rs",
+   "lines": 181,
+   "symbols_default": 0,
+   "symbols_facade": 7,
+   "symbols_features": 7,
+   "class": "opt-in"
+  },
+  {
+   "module": "vigilode::options",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/options.rs",
+   "lines": 139,
+   "symbols_default": 6,
+   "symbols_facade": 6,
+   "symbols_features": 6,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::oscillatory_chart",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/oscillatory_chart.rs",
+   "lines": 200,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode::polynomial_events",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/polynomial_events.rs",
+   "lines": 298,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 12,
+   "class": "feature"
+  },
+  {
+   "module": "vigilode::prelude",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/prelude.rs",
+   "lines": 23,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode::problem",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/problem.rs",
+   "lines": 380,
+   "symbols_default": 9,
+   "symbols_facade": 15,
+   "symbols_features": 16,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::production",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/production.rs",
+   "lines": 358,
+   "symbols_default": 0,
+   "symbols_facade": 5,
+   "symbols_features": 5,
+   "class": "opt-in"
+  },
+  {
+   "module": "vigilode::records",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/records.rs",
+   "lines": 1387,
+   "symbols_default": 49,
+   "symbols_facade": 49,
+   "symbols_features": 49,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::registry",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/registry.rs",
+   "lines": 1056,
+   "symbols_default": 21,
+   "symbols_facade": 21,
+   "symbols_features": 21,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::release_endpoint",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/release_endpoint.rs",
+   "lines": 256,
+   "symbols_default": 11,
+   "symbols_facade": 17,
+   "symbols_features": 17,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::release_mol",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/release_mol.rs",
+   "lines": 260,
+   "symbols_default": 0,
+   "symbols_facade": 5,
+   "symbols_features": 5,
+   "class": "opt-in"
+  },
+  {
+   "module": "vigilode::selection",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/selection.rs",
+   "lines": 809,
+   "symbols_default": 14,
+   "symbols_facade": 18,
+   "symbols_features": 18,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::selection::adapters",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/selection/adapters.rs",
+   "lines": 371,
+   "symbols_default": 12,
+   "symbols_facade": 12,
+   "symbols_features": 12,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::selection::frontend",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/selection/frontend.rs",
+   "lines": 2319,
+   "symbols_default": 82,
+   "symbols_facade": 82,
+   "symbols_features": 82,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::selection::peer",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/selection/peer.rs",
+   "lines": 758,
+   "symbols_default": 30,
+   "symbols_facade": 30,
+   "symbols_features": 30,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::selection_evidence",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/selection_evidence.rs",
+   "lines": 190,
+   "symbols_default": 7,
+   "symbols_facade": 7,
+   "symbols_features": 7,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::session",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/session.rs",
+   "lines": 494,
+   "symbols_default": 15,
+   "symbols_facade": 15,
+   "symbols_features": 15,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::solution",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/solution.rs",
+   "lines": 794,
+   "symbols_default": 27,
+   "symbols_facade": 27,
+   "symbols_features": 31,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::solve",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/solve.rs",
+   "lines": 1963,
+   "symbols_default": 32,
+   "symbols_facade": 33,
+   "symbols_features": 36,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::spatial",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/spatial.rs",
+   "lines": 415,
+   "symbols_default": 1,
+   "symbols_facade": 18,
+   "symbols_features": 18,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::spatial::adjoint",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/spatial/adjoint.rs",
+   "lines": 1348,
+   "symbols_default": 0,
+   "symbols_facade": 52,
+   "symbols_features": 52,
+   "class": "opt-in"
+  },
+  {
+   "module": "vigilode::spatial::longitude",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/spatial/longitude.rs",
+   "lines": 186,
+   "symbols_default": 0,
+   "symbols_facade": 12,
+   "symbols_features": 12,
+   "class": "opt-in"
+  },
+  {
+   "module": "vigilode::spatial::portfolio",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/spatial/portfolio.rs",
+   "lines": 209,
+   "symbols_default": 0,
+   "symbols_facade": 8,
+   "symbols_features": 8,
+   "class": "opt-in"
+  },
+  {
+   "module": "vigilode::spatial::preconditioner",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/spatial/preconditioner.rs",
+   "lines": 384,
+   "symbols_default": 20,
+   "symbols_facade": 20,
+   "symbols_features": 20,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::spatial::primal_replay",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/spatial/primal_replay.rs",
+   "lines": 1728,
+   "symbols_default": 0,
+   "symbols_facade": 31,
+   "symbols_features": 31,
+   "class": "opt-in"
+  },
+  {
+   "module": "vigilode::spatial::separable",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/spatial/separable.rs",
+   "lines": 1239,
+   "symbols_default": 44,
+   "symbols_facade": 56,
+   "symbols_features": 56,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::spatial::shifted_adjoint",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/spatial/shifted_adjoint.rs",
+   "lines": 749,
+   "symbols_default": 0,
+   "symbols_facade": 33,
+   "symbols_features": 33,
+   "class": "opt-in"
+  },
+  {
+   "module": "vigilode::spatial::shifted_adjoint::residual",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/spatial/shifted_adjoint/residual.rs",
+   "lines": 504,
+   "symbols_default": 0,
+   "symbols_facade": 20,
+   "symbols_features": 20,
+   "class": "opt-in"
+  },
+  {
+   "module": "vigilode::split_forcing",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/split_forcing.rs",
+   "lines": 188,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode::structured",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/structured.rs",
+   "lines": 42,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 2,
+   "class": "feature"
+  },
+  {
+   "module": "vigilode::switching",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/switching.rs",
+   "lines": 3084,
+   "symbols_default": 70,
+   "symbols_facade": 70,
+   "symbols_features": 70,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::unified",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/unified/mod.rs",
+   "lines": 405,
+   "symbols_default": 10,
+   "symbols_facade": 15,
+   "symbols_features": 15,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::unified::analyzer",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/unified/analyzer.rs",
+   "lines": 518,
+   "symbols_default": 12,
+   "symbols_facade": 12,
+   "symbols_features": 12,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::unified::fallback",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/unified/fallback.rs",
+   "lines": 51,
+   "symbols_default": 3,
+   "symbols_facade": 3,
+   "symbols_features": 3,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::unified::legs",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/unified/legs.rs",
+   "lines": 491,
+   "symbols_default": 18,
+   "symbols_facade": 18,
+   "symbols_features": 18,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::unified::options",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/unified/options.rs",
+   "lines": 242,
+   "symbols_default": 4,
+   "symbols_facade": 4,
+   "symbols_features": 4,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::unified::router",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/unified/router.rs",
+   "lines": 364,
+   "symbols_default": 11,
+   "symbols_facade": 11,
+   "symbols_features": 11,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::unified::solution",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/unified/solution.rs",
+   "lines": 179,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode::unified::workspace",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/unified/workspace.rs",
+   "lines": 122,
+   "symbols_default": 3,
+   "symbols_facade": 3,
+   "symbols_features": 3,
+   "class": "default"
+  },
+  {
+   "module": "vigilode::work_model",
+   "crate": "vigilode",
+   "path": "crates/vigilode/src/work_model.rs",
+   "lines": 227,
+   "symbols_default": 7,
+   "symbols_facade": 7,
+   "symbols_features": 7,
+   "class": "default"
+  },
+  {
+   "module": "vigilode_coupled",
+   "crate": "vigilode_coupled",
+   "path": "crates/vigilode-coupled/src/lib.rs",
+   "lines": 368,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode_coupled::adaptive",
+   "crate": "vigilode_coupled",
+   "path": "crates/vigilode-coupled/src/adaptive.rs",
+   "lines": 487,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode_coupled::algebra",
+   "crate": "vigilode_coupled",
+   "path": "crates/vigilode-coupled/src/algebra.rs",
+   "lines": 267,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode_coupled::causal",
+   "crate": "vigilode_coupled",
+   "path": "crates/vigilode-coupled/src/causal.rs",
+   "lines": 394,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode_coupled::certified_fastfirst",
+   "crate": "vigilode_coupled",
+   "path": "crates/vigilode-coupled/src/certified_fastfirst.rs",
+   "lines": 495,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode_coupled::coupled_inverse_be",
+   "crate": "vigilode_coupled",
+   "path": "crates/vigilode-coupled/src/coupled_inverse_be.rs",
+   "lines": 621,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 23,
+   "class": "feature"
+  },
+  {
+   "module": "vigilode_coupled::cyclic_closure",
+   "crate": "vigilode_coupled",
+   "path": "crates/vigilode-coupled/src/cyclic_closure.rs",
+   "lines": 957,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode_coupled::fallback",
+   "crate": "vigilode_coupled",
+   "path": "crates/vigilode-coupled/src/fallback.rs",
+   "lines": 166,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode_coupled::n01_derivative_free",
+   "crate": "vigilode_coupled",
+   "path": "crates/vigilode-coupled/src/n01_derivative_free.rs",
+   "lines": 289,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode_coupled::nonlinear_be",
+   "crate": "vigilode_coupled",
+   "path": "crates/vigilode-coupled/src/nonlinear_be.rs",
+   "lines": 449,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode_coupled::raw_step",
+   "crate": "vigilode_coupled",
+   "path": "crates/vigilode-coupled/src/raw_step.rs",
+   "lines": 670,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode_coupled::residual_first",
+   "crate": "vigilode_coupled",
+   "path": "crates/vigilode-coupled/src/residual_first.rs",
+   "lines": 209,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode_coupled::rhs_homotopy",
+   "crate": "vigilode_coupled",
+   "path": "crates/vigilode-coupled/src/rhs_homotopy.rs",
+   "lines": 2044,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 31,
+   "class": "feature"
+  },
+  {
+   "module": "vigilode_coupled::solver",
+   "crate": "vigilode_coupled",
+   "path": "crates/vigilode-coupled/src/solver.rs",
+   "lines": 619,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode_coupled::structural_mean_field",
+   "crate": "vigilode_coupled",
+   "path": "crates/vigilode-coupled/src/structural_mean_field.rs",
+   "lines": 1012,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode_coupled::switching",
+   "crate": "vigilode_coupled",
+   "path": "crates/vigilode-coupled/src/switching.rs",
+   "lines": 499,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode_coupled::trace_certificate",
+   "crate": "vigilode_coupled",
+   "path": "crates/vigilode-coupled/src/trace_certificate.rs",
+   "lines": 482,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  },
+  {
+   "module": "vigilode_coupled::trace_quotient",
+   "crate": "vigilode_coupled",
+   "path": "crates/vigilode-coupled/src/trace_quotient.rs",
+   "lines": 433,
+   "symbols_default": 0,
+   "symbols_facade": 0,
+   "symbols_features": 0,
+   "class": "not-reached"
+  }
+ ]
+}

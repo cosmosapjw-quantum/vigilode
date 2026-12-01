@@ -1,0 +1,1439 @@
+[
+ {
+  "schema": "mhg-claim/1.0",
+  "claim_id": "C78f8ad1886",
+  "statement": "x^2 + y^2 >= 2*x*y",
+  "scope": {
+   "domain": {
+    "y": "real",
+    "x": "real"
+   },
+   "formal_statement": "V1_CLAIM: -x*y + 1/2*x^2 + 1/2*y^2 >= 0 |  | x:real;y:real",
+   "harness_status": "PROVED_EXACT_CERTIFICATE",
+   "verification": {
+    "verification_status": "machine-checked",
+    "harness_status": "PROVED_EXACT_CERTIFICATE",
+    "checker": "mathharness_general.kernel_v1",
+    "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967",
+    "certificate_kind": "kernel_v1",
+    "trust_base": [
+     "PROVED_EXACT_CERTIFICATE"
+    ],
+    "statement_binding": "MATCH",
+    "statement_binding_rule": "the ledger reconstructs the proposition from the certificate and requires it to equal the claim's formal_statement",
+    "translator": null,
+    "axioms": []
+   },
+   "review_record": null,
+   "artifact_roles": {
+    "source": "source",
+    "evidence-0000": "certificate-evidence"
+   },
+   "artifact_payloads": {
+    "source": {
+     "by": "mathharness-3 pipeline",
+     "tactic": "sos"
+    },
+    "evidence-0000": {
+     "trust_base": [
+      "PROVED_EXACT_CERTIFICATE"
+     ],
+     "checker": "mathharness_general.kernel_v1",
+     "checker_result": "CERTIFICATE_ACCEPTED",
+     "artifact_sha256": "0e138211fcc124043132d1b4625abada698a4e3cb3ce01573e5c652c470f930a",
+     "artifact": {
+      "kind": "kernel_v1",
+      "spec": {
+       "statement": {
+        "text": "x^2 + y^2 >= 2*x*y",
+        "hyps": [],
+        "domain": {
+         "y": "real",
+         "x": "real"
+        }
+       },
+       "certificate": {
+        "type": "sos",
+        "squares": [
+         {
+          "coef": "1",
+          "expr": "(1)*x + (-1)*y"
+         }
+        ],
+        "products": []
+       }
+      },
+      "checker_result": {
+       "valid": true,
+       "type": "sos",
+       "status": "PROVED",
+       "cited": [],
+       "unproved_citations": [],
+       "caveats": [],
+       "notes": [],
+       "errors": []
+      },
+      "proposition": "V1_CLAIM: -x*y + 1/2*x^2 + 1/2*y^2 >= 0 |  | x:real;y:real",
+      "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967"
+     },
+     "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967",
+     "accepted_at_utc": "2026-11-23T09:08:12Z"
+    }
+   },
+   "semantics": "for all variables in the domains satisfying the hypotheses, where both sides are defined"
+  },
+  "assumptions": [],
+  "evidence_labels": [
+   "derived"
+  ],
+  "review_status": "unreviewed",
+  "freshness_status": "current",
+  "decision": "promote_for_specified_use",
+  "dependencies": [],
+  "artifacts": [
+   {
+    "artifact_id": "source",
+    "uri": "urn:sha256:fcfd748ca1ad659a24de59ea5b38384311712779d5bf9c5cddb74ee73714a4f0",
+    "media_type": "application/json",
+    "bytes": 46,
+    "sha256": "fcfd748ca1ad659a24de59ea5b38384311712779d5bf9c5cddb74ee73714a4f0",
+    "identity_type": "content",
+    "canonicalizer": "json:sort_keys,separators=(',',':'),utf-8",
+    "comparison": "sha256 of canonical bytes"
+   },
+   {
+    "artifact_id": "evidence-0000",
+    "uri": "urn:sha256:ead11a5123c607cb218ad422740685d8afde641ddbd21156ddc2333adf5f0cfb",
+    "media_type": "application/json",
+    "bytes": 856,
+    "sha256": "ead11a5123c607cb218ad422740685d8afde641ddbd21156ddc2333adf5f0cfb",
+    "identity_type": "content",
+    "canonicalizer": "json:sort_keys,separators=(',',':'),utf-8",
+    "comparison": "sha256 of canonical bytes"
+   }
+  ],
+  "non_claims": [
+   "Valid only for the stated domain/hypotheses and where both sides are defined.",
+   "Exactness is relative to the pinned in-house checker code.",
+   "Machine-checked is not independent human review."
+  ],
+  "revision": "1",
+  "reason_for_revision": null
+ },
+ {
+  "schema": "mhg-claim/1.0",
+  "claim_id": "C78f8ad1886-c2f429",
+  "statement": "x^2 + y^2 >= 2*x*y",
+  "scope": {
+   "domain": {
+    "x": "real",
+    "y": "real"
+   },
+   "formal_statement": "V1_CLAIM: -x*y + 1/2*x^2 + 1/2*y^2 >= 0 |  | x:real;y:real",
+   "harness_status": "PROVED_EXACT_CERTIFICATE",
+   "verification": {
+    "verification_status": "machine-checked",
+    "harness_status": "PROVED_EXACT_CERTIFICATE",
+    "checker": "mathharness_general.kernel_v1",
+    "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967",
+    "certificate_kind": "kernel_v1",
+    "trust_base": [
+     "PROVED_EXACT_CERTIFICATE"
+    ],
+    "statement_binding": "MATCH",
+    "statement_binding_rule": "the ledger reconstructs the proposition from the certificate and requires it to equal the claim's formal_statement",
+    "translator": null,
+    "axioms": []
+   },
+   "review_record": null,
+   "artifact_roles": {
+    "source": "source",
+    "evidence-0000": "certificate-evidence"
+   },
+   "artifact_payloads": {
+    "source": {
+     "by": "mathharness-3 pipeline",
+     "tactic": "lemma_reuse"
+    },
+    "evidence-0000": {
+     "trust_base": [
+      "PROVED_EXACT_CERTIFICATE"
+     ],
+     "checker": "mathharness_general.kernel_v1",
+     "checker_result": "CERTIFICATE_ACCEPTED",
+     "artifact_sha256": "667856b9f666642147d78f9868ac0739289d246150da05a269da9c4caa372f80",
+     "artifact": {
+      "kind": "kernel_v1",
+      "spec": {
+       "statement": {
+        "text": "x^2 + y^2 >= 2*x*y",
+        "hyps": [],
+        "domain": {
+         "x": "real",
+         "y": "real"
+        }
+       },
+       "certificate": {
+        "type": "instance",
+        "lemma": "C78f8ad1886",
+        "subst": {
+         "x": "x",
+         "y": "y"
+        }
+       }
+      },
+      "checker_result": {
+       "valid": true,
+       "type": "instance",
+       "status": "PROVED",
+       "cited": [
+        "C78f8ad1886"
+       ],
+       "unproved_citations": [],
+       "caveats": [],
+       "notes": [],
+       "errors": []
+      },
+      "proposition": "V1_CLAIM: -x*y + 1/2*x^2 + 1/2*y^2 >= 0 |  | x:real;y:real",
+      "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967"
+     },
+     "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967",
+     "accepted_at_utc": "2026-11-23T09:08:26Z"
+    }
+   },
+   "semantics": "for all variables in the domains satisfying the hypotheses, where both sides are defined"
+  },
+  "assumptions": [],
+  "evidence_labels": [
+   "derived"
+  ],
+  "review_status": "unreviewed",
+  "freshness_status": "current",
+  "decision": "promote_for_specified_use",
+  "dependencies": [
+   "C78f8ad1886"
+  ],
+  "artifacts": [
+   {
+    "artifact_id": "source",
+    "uri": "urn:sha256:cdbf243fe8169e0798726faa22a4b792c7d5a126a6ae681a4b45d1b6995bd1fd",
+    "media_type": "application/json",
+    "bytes": 54,
+    "sha256": "cdbf243fe8169e0798726faa22a4b792c7d5a126a6ae681a4b45d1b6995bd1fd",
+    "identity_type": "content",
+    "canonicalizer": "json:sort_keys,separators=(',',':'),utf-8",
+    "comparison": "sha256 of canonical bytes"
+   },
+   {
+    "artifact_id": "evidence-0000",
+    "uri": "urn:sha256:be66d396b08e635cf05afb73dff09babdf9c827d8fb3ea1481673bd44923a9bd",
+    "media_type": "application/json",
+    "bytes": 864,
+    "sha256": "be66d396b08e635cf05afb73dff09babdf9c827d8fb3ea1481673bd44923a9bd",
+    "identity_type": "content",
+    "canonicalizer": "json:sort_keys,separators=(',',':'),utf-8",
+    "comparison": "sha256 of canonical bytes"
+   }
+  ],
+  "non_claims": [
+   "Valid only for the stated domain/hypotheses and where both sides are defined.",
+   "Exactness is relative to the pinned in-house checker code.",
+   "Machine-checked is not independent human review."
+  ],
+  "revision": "1",
+  "reason_for_revision": null
+ },
+ {
+  "schema": "mhg-claim/1.0",
+  "claim_id": "C09996136ab",
+  "statement": "2282960191488*(4/5)^6 - 20526672543744*(4/5)^5 + 76760130048000*(4/5)^4 - 101858257600000*(4/5)^3 + 56897591875000*(4/5)^2 - 13528152734375*(4/5) + 1113880859375 < 0",
+  "scope": {
+   "domain": {},
+   "formal_statement": "V1_CLAIM: 1 > 0 |  | ",
+   "harness_status": "PROVED_EXACT_CERTIFICATE",
+   "verification": {
+    "verification_status": "machine-checked",
+    "harness_status": "PROVED_EXACT_CERTIFICATE",
+    "checker": "mathharness_general.kernel_v1",
+    "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967",
+    "certificate_kind": "kernel_v1",
+    "trust_base": [
+     "PROVED_EXACT_CERTIFICATE"
+    ],
+    "statement_binding": "MATCH",
+    "statement_binding_rule": "the ledger reconstructs the proposition from the certificate and requires it to equal the claim's formal_statement",
+    "translator": null,
+    "axioms": []
+   },
+   "review_record": null,
+   "artifact_roles": {
+    "source": "source",
+    "evidence-0000": "certificate-evidence"
+   },
+   "artifact_payloads": {
+    "source": {
+     "by": "mathharness-3 pipeline",
+     "tactic": "exhaustive"
+    },
+    "evidence-0000": {
+     "trust_base": [
+      "PROVED_EXACT_CERTIFICATE"
+     ],
+     "checker": "mathharness_general.kernel_v1",
+     "checker_result": "CERTIFICATE_ACCEPTED",
+     "artifact_sha256": "bfae0008f74aa4612df7d5155392d85ad9de3c7233ffe6410cf9ed84ba8a6777",
+     "artifact": {
+      "kind": "kernel_v1",
+      "spec": {
+       "statement": {
+        "text": "2282960191488*(4/5)^6 - 20526672543744*(4/5)^5 + 76760130048000*(4/5)^4 - 101858257600000*(4/5)^3 + 56897591875000*(4/5)^2 - 13528152734375*(4/5) + 1113880859375 < 0",
+        "hyps": [],
+        "domain": {}
+       },
+       "certificate": {
+        "type": "exhaustive"
+       }
+      },
+      "checker_result": {
+       "valid": true,
+       "type": "exhaustive",
+       "status": "PROVED",
+       "cited": [],
+       "unproved_citations": [],
+       "caveats": [],
+       "notes": [
+        "checked 1 points exactly"
+       ],
+       "errors": []
+      },
+      "proposition": "V1_CLAIM: 1 > 0 |  | ",
+      "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967"
+     },
+     "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967",
+     "accepted_at_utc": "2026-12-01T15:38:09Z"
+    }
+   },
+   "semantics": "for all variables in the domains satisfying the hypotheses, where both sides are defined"
+  },
+  "assumptions": [],
+  "evidence_labels": [
+   "derived"
+  ],
+  "review_status": "unreviewed",
+  "freshness_status": "current",
+  "decision": "promote_for_specified_use",
+  "dependencies": [],
+  "artifacts": [
+   {
+    "artifact_id": "source",
+    "uri": "urn:sha256:a82813b4977e6346c48593c90a47fb5131ba74c44796db5d9d836e1ea75e0308",
+    "media_type": "application/json",
+    "bytes": 53,
+    "sha256": "a82813b4977e6346c48593c90a47fb5131ba74c44796db5d9d836e1ea75e0308",
+    "identity_type": "content",
+    "canonicalizer": "json:sort_keys,separators=(',',':'),utf-8",
+    "comparison": "sha256 of canonical bytes"
+   },
+   {
+    "artifact_id": "evidence-0000",
+    "uri": "urn:sha256:96de9a77133799fabbd16934e9391e918a859c9500966ab663971bbbac8172be",
+    "media_type": "application/json",
+    "bytes": 922,
+    "sha256": "96de9a77133799fabbd16934e9391e918a859c9500966ab663971bbbac8172be",
+    "identity_type": "content",
+    "canonicalizer": "json:sort_keys,separators=(',',':'),utf-8",
+    "comparison": "sha256 of canonical bytes"
+   }
+  ],
+  "non_claims": [
+   "Valid only for the stated domain/hypotheses and where both sides are defined.",
+   "Exactness is relative to the pinned in-house checker code.",
+   "Machine-checked is not independent human review."
+  ],
+  "revision": "1",
+  "reason_for_revision": null
+ },
+ {
+  "schema": "mhg-claim/1.0",
+  "claim_id": "C9c6fd1ff9f",
+  "statement": "20526672543744*t^5 - 76760130048000*t^4 + 101858257600000*t^3 - 56897591875000*t^2 + 13528152734375*t - 1113880859375 >= 0",
+  "scope": {
+   "domain": {
+    "t": "real[43/50,2]"
+   },
+   "formal_statement": "V1_CLAIM: t^5 - 6246755375/1670464888*t^4 + 198941909375/40091157312*t^3 - 7112198984375/2565834067968*t^2 + 13528152734375/20526672543744*t - 1113880859375/20526672543744 >= 0 |  | t:real[43/50,2]",
+   "harness_status": "PROVED_EXACT_CERTIFICATE",
+   "verification": {
+    "verification_status": "machine-checked",
+    "harness_status": "PROVED_EXACT_CERTIFICATE",
+    "checker": "mathharness_general.kernel_v1",
+    "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967",
+    "certificate_kind": "kernel_v1",
+    "trust_base": [
+     "PROVED_EXACT_CERTIFICATE"
+    ],
+    "statement_binding": "MATCH",
+    "statement_binding_rule": "the ledger reconstructs the proposition from the certificate and requires it to equal the claim's formal_statement",
+    "translator": null,
+    "axioms": []
+   },
+   "review_record": null,
+   "artifact_roles": {
+    "source": "source",
+    "evidence-0000": "certificate-evidence"
+   },
+   "artifact_payloads": {
+    "source": {
+     "by": "mathharness-3 pipeline",
+     "tactic": "sos"
+    },
+    "evidence-0000": {
+     "trust_base": [
+      "PROVED_EXACT_CERTIFICATE"
+     ],
+     "checker": "mathharness_general.kernel_v1",
+     "checker_result": "CERTIFICATE_ACCEPTED",
+     "artifact_sha256": "bff2e195c765084ee0604e23b0e47f4818314918579cc48b14dc2e3fb70a48e8",
+     "artifact": {
+      "kind": "kernel_v1",
+      "spec": {
+       "statement": {
+        "text": "20526672543744*t^5 - 76760130048000*t^4 + 101858257600000*t^3 - 56897591875000*t^2 + 13528152734375*t - 1113880859375 >= 0",
+        "hyps": [],
+        "domain": {
+         "t": "real[43/50,2]"
+        }
+       },
+       "certificate": {
+        "type": "sos",
+        "squares": [
+         {
+          "coef": "1127592322266895833281/166806250",
+          "expr": "(1)*1 + (-269356112763573987025/269275778451796019888)*t + (-24835387709815135542965/54124431468810999997488)*t^2 + (8386546150001996854675/18041477156270333332496)*t^3"
+         },
+         {
+          "coef": "772310888060220921292376316247715038600843/431202075065999038487449920000",
+          "expr": "(1)*t + (-16124700555211935066208948424206370748295/110330126865745845898910902321102148371549)*t^2 + (-204172299316174371079534036696806147871015/330990380597237537696732706963306445114647)*t^3"
+         },
+         {
+          "coef": "203920310147423726735979300055506559807588453482494583980517323/33820842967994175264023008427521539589459572769200",
+          "expr": "(1)*t^2 + (-2/3)*t^3"
+         }
+        ],
+        "products": [
+         {
+          "coef": "19660344638411542843/13344500",
+          "square": "(1)*1 + (8549789463791673500/19660344638411542843)*t + (-9866765885408932500/19660344638411542843)*t^2",
+          "facts": [
+           {
+            "domain": "t",
+            "side": "min"
+           }
+          ]
+         },
+         {
+          "coef": "87829766063452921534130564960993/19660344638411542843",
+          "square": "(1)*t + (-61268721873416220432764976620516/87829766063452921534130564960993)*t^2",
+          "facts": [
+           {
+            "domain": "t",
+            "side": "min"
+           }
+          ]
+         },
+         {
+          "coef": "2528764595404045906846339344664608923453170/87829766063452921534130564960993",
+          "square": "(1)*t^2",
+          "facts": [
+           {
+            "domain": "t",
+            "side": "min"
+           }
+          ]
+         },
+         {
+          "coef": "30729033917901/8",
+          "square": "(1)*1 + (-12166705059820/10243011305967)*t + (5710691692876/10243011305967)*t^2",
+          "facts": [
+           {
+            "domain": "t",
+            "side": "min"
+           },
+           {
+            "domain": "t",
+            "side": "max"
+           }
+          ]
+         },
+         {
+          "coef": "22021869848831140503883968/3414337101989",
+          "square": "(1)*t + (-3/4)*t^2",
+          "facts": [
+           {
+            "domain": "t",
+            "side": "min"
+           },
+           {
+            "domain": "t",
+            "side": "max"
+           }
+          ]
+         }
+        ]
+       }
+      },
+      "checker_result": {
+       "valid": true,
+       "type": "sos",
+       "status": "PROVED",
+       "cited": [],
+       "unproved_citations": [],
+       "caveats": [],
+       "notes": [],
+       "errors": []
+      },
+      "proposition": "V1_CLAIM: t^5 - 6246755375/1670464888*t^4 + 198941909375/40091157312*t^3 - 7112198984375/2565834067968*t^2 + 13528152734375/20526672543744*t - 1113880859375/20526672543744 >= 0 |  | t:real[43/50,2]",
+      "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967"
+     },
+     "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967",
+     "accepted_at_utc": "2026-12-01T15:38:10Z"
+    }
+   },
+   "semantics": "for all variables in the domains satisfying the hypotheses, where both sides are defined"
+  },
+  "assumptions": [],
+  "evidence_labels": [
+   "derived"
+  ],
+  "review_status": "unreviewed",
+  "freshness_status": "current",
+  "decision": "promote_for_specified_use",
+  "dependencies": [],
+  "artifacts": [
+   {
+    "artifact_id": "source",
+    "uri": "urn:sha256:fcfd748ca1ad659a24de59ea5b38384311712779d5bf9c5cddb74ee73714a4f0",
+    "media_type": "application/json",
+    "bytes": 46,
+    "sha256": "fcfd748ca1ad659a24de59ea5b38384311712779d5bf9c5cddb74ee73714a4f0",
+    "identity_type": "content",
+    "canonicalizer": "json:sort_keys,separators=(',',':'),utf-8",
+    "comparison": "sha256 of canonical bytes"
+   },
+   {
+    "artifact_id": "evidence-0000",
+    "uri": "urn:sha256:14eccd588300975f5984059e7cd8e41affbf2e9a4bb4d5f861217e1b6258b7bf",
+    "media_type": "application/json",
+    "bytes": 2592,
+    "sha256": "14eccd588300975f5984059e7cd8e41affbf2e9a4bb4d5f861217e1b6258b7bf",
+    "identity_type": "content",
+    "canonicalizer": "json:sort_keys,separators=(',',':'),utf-8",
+    "comparison": "sha256 of canonical bytes"
+   }
+  ],
+  "non_claims": [
+   "Valid only for the stated domain/hypotheses and where both sides are defined.",
+   "Exactness is relative to the pinned in-house checker code.",
+   "Machine-checked is not independent human review."
+  ],
+  "revision": "1",
+  "reason_for_revision": null
+ },
+ {
+  "schema": "mhg-claim/1.0",
+  "claim_id": "Cddad7c35d6",
+  "statement": "2282960191488*t^6 - 20526672543744*t^5 + 76760130048000*t^4 - 101858257600000*t^3 + 56897591875000*t^2 - 13528152734375*t + 1113880859375 >= 0",
+  "scope": {
+   "domain": {
+    "t": "real[43/50,2]"
+   },
+   "formal_statement": "V1_CLAIM: t^6 - 208808111/23223472*t^5 + 6246755375/185787776*t^4 - 198941909375/4458906624*t^3 + 7112198984375/285370023936*t^2 - 13528152734375/2282960191488*t + 1113880859375/2282960191488 >= 0 |  | t:real[43/50,2]",
+   "harness_status": "TESTED",
+   "verification": {
+    "verification_status": "not-verified",
+    "harness_status": "TESTED"
+   },
+   "review_record": null,
+   "artifact_roles": {
+    "source": "source",
+    "evidence-0000": "status-evidence"
+   },
+   "artifact_payloads": {
+    "source": {
+     "by": "mathharness-3"
+    },
+    "evidence-0000": {
+     "T1": "pass",
+     "T2": "survived",
+     "mcts_nodes": 1
+    }
+   },
+   "semantics": "for all variables in the domains satisfying the hypotheses, where both sides are defined"
+  },
+  "assumptions": [],
+  "evidence_labels": [
+   "numerically-checked",
+   "conjectural"
+  ],
+  "review_status": "unreviewed",
+  "freshness_status": "current",
+  "decision": "continue",
+  "dependencies": [],
+  "artifacts": [
+   {
+    "artifact_id": "source",
+    "uri": "urn:sha256:ab4ef590b4543802b229f78906af6af71a44c62a732e5c631014199af91a4912",
+    "media_type": "application/json",
+    "bytes": 22,
+    "sha256": "ab4ef590b4543802b229f78906af6af71a44c62a732e5c631014199af91a4912",
+    "identity_type": "content",
+    "canonicalizer": "json:sort_keys,separators=(',',':'),utf-8",
+    "comparison": "sha256 of canonical bytes"
+   },
+   {
+    "artifact_id": "evidence-0000",
+    "uri": "urn:sha256:5e6bd210231a89513396ceb48c6d6afea7cc37e69d8e8b5cb71f2a07c53646a9",
+    "media_type": "application/json",
+    "bytes": 44,
+    "sha256": "5e6bd210231a89513396ceb48c6d6afea7cc37e69d8e8b5cb71f2a07c53646a9",
+    "identity_type": "content",
+    "canonicalizer": "json:sort_keys,separators=(',',':'),utf-8",
+    "comparison": "sha256 of canonical bytes"
+   }
+  ],
+  "non_claims": [
+   "Survived randomized and adversarial falsification on a finite sampling box; not a proof."
+  ],
+  "revision": "1",
+  "reason_for_revision": null
+ },
+ {
+  "schema": "mhg-claim/1.0",
+  "claim_id": "C6c413f0237",
+  "statement": "1 - (2*p/(z+p))*(z-l)/(p-l) == -((z-p)/(z+p))*(2*p/(p-l) - 1)",
+  "scope": {
+   "domain": {
+    "z": "pos",
+    "p": "pos",
+    "l": "real"
+   },
+   "formal_statement": "V1_CLAIM: (0)/(-l*p - l*z + p*z + p^2) == 0 | -l > 0 |  | l:real | l:real;p:pos;z:pos | def:div:l - p;div:p + z",
+   "harness_status": "PROVED_EXACT_CERTIFICATE",
+   "verification": {
+    "verification_status": "machine-checked",
+    "harness_status": "PROVED_EXACT_CERTIFICATE",
+    "checker": "mathharness_general.kernel_v1",
+    "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967",
+    "certificate_kind": "kernel_v1",
+    "trust_base": [
+     "PROVED_EXACT_CERTIFICATE"
+    ],
+    "statement_binding": "MATCH",
+    "statement_binding_rule": "the ledger reconstructs the proposition from the certificate and requires it to equal the claim's formal_statement",
+    "translator": null,
+    "axioms": []
+   },
+   "review_record": null,
+   "artifact_roles": {
+    "source": "source",
+    "evidence-0000": "certificate-evidence"
+   },
+   "artifact_payloads": {
+    "source": {
+     "by": "mathharness-3 pipeline",
+     "tactic": "identity"
+    },
+    "evidence-0000": {
+     "trust_base": [
+      "PROVED_EXACT_CERTIFICATE"
+     ],
+     "checker": "mathharness_general.kernel_v1",
+     "checker_result": "CERTIFICATE_ACCEPTED",
+     "artifact_sha256": "d2f091b13d790dc012ba181da403c06103147b6b52aea65b1fd7d286d674c666",
+     "artifact": {
+      "kind": "kernel_v1",
+      "spec": {
+       "statement": {
+        "text": "1 - (2*p/(z+p))*(z-l)/(p-l) == -((z-p)/(z+p))*(2*p/(p-l) - 1)",
+        "hyps": [
+         "l < 0"
+        ],
+        "domain": {
+         "z": "pos",
+         "p": "pos",
+         "l": "real"
+        }
+       },
+       "certificate": {
+        "type": "identity"
+       }
+      },
+      "checker_result": {
+       "valid": true,
+       "type": "identity",
+       "status": "PROVED",
+       "cited": [],
+       "unproved_citations": [],
+       "caveats": [
+        "identity: identity of rational functions; valid where denominators are nonzero"
+       ],
+       "notes": [],
+       "errors": []
+      },
+      "proposition": "V1_CLAIM: (0)/(-l*p - l*z + p*z + p^2) == 0 | -l > 0 |  | l:real | l:real;p:pos;z:pos | def:div:l - p;div:p + z",
+      "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967"
+     },
+     "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967",
+     "accepted_at_utc": "2026-12-01T15:38:30Z"
+    }
+   },
+   "semantics": "for all variables in the domains satisfying the hypotheses, where both sides are defined"
+  },
+  "assumptions": [
+   "l < 0"
+  ],
+  "evidence_labels": [
+   "derived"
+  ],
+  "review_status": "unreviewed",
+  "freshness_status": "current",
+  "decision": "promote_for_specified_use",
+  "dependencies": [],
+  "artifacts": [
+   {
+    "artifact_id": "source",
+    "uri": "urn:sha256:b93a53cfa2a3d4e8bfc3bebb14fb5bd07e9477850d0ea5d505d6713f8ee97e02",
+    "media_type": "application/json",
+    "bytes": 51,
+    "sha256": "b93a53cfa2a3d4e8bfc3bebb14fb5bd07e9477850d0ea5d505d6713f8ee97e02",
+    "identity_type": "content",
+    "canonicalizer": "json:sort_keys,separators=(',',':'),utf-8",
+    "comparison": "sha256 of canonical bytes"
+   },
+   {
+    "artifact_id": "evidence-0000",
+    "uri": "urn:sha256:a453e573aef5f143f46269f828125cbd24d5e1d3f171f0590742a6084ea0da11",
+    "media_type": "application/json",
+    "bytes": 995,
+    "sha256": "a453e573aef5f143f46269f828125cbd24d5e1d3f171f0590742a6084ea0da11",
+    "identity_type": "content",
+    "canonicalizer": "json:sort_keys,separators=(',',':'),utf-8",
+    "comparison": "sha256 of canonical bytes"
+   }
+  ],
+  "non_claims": [
+   "Valid only for the stated domain/hypotheses and where both sides are defined.",
+   "Exactness is relative to the pinned in-house checker code.",
+   "Machine-checked is not independent human review."
+  ],
+  "revision": "1",
+  "reason_for_revision": null
+ },
+ {
+  "schema": "mhg-claim/1.0",
+  "claim_id": "C3460dae245",
+  "statement": "2282960191488*t^6 - 20526672543744*t^5 + 76760130048000*t^4 - 101858257600000*t^3 + 56897591875000*t^2 - 13528152734375*t + 1113880859375 >= 0",
+  "scope": {
+   "domain": {
+    "t": "real[43/50,1]"
+   },
+   "formal_statement": "V1_CLAIM: t^6 - 208808111/23223472*t^5 + 6246755375/185787776*t^4 - 198941909375/4458906624*t^3 + 7112198984375/285370023936*t^2 - 13528152734375/2282960191488*t + 1113880859375/2282960191488 >= 0 |  | t:real[43/50,1]",
+   "harness_status": "PROVED_EXACT_CERTIFICATE",
+   "verification": {
+    "verification_status": "machine-checked",
+    "harness_status": "PROVED_EXACT_CERTIFICATE",
+    "checker": "mathharness_general.kernel_v1",
+    "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967",
+    "certificate_kind": "kernel_v1",
+    "trust_base": [
+     "PROVED_EXACT_CERTIFICATE"
+    ],
+    "statement_binding": "MATCH",
+    "statement_binding_rule": "the ledger reconstructs the proposition from the certificate and requires it to equal the claim's formal_statement",
+    "translator": null,
+    "axioms": []
+   },
+   "review_record": null,
+   "artifact_roles": {
+    "source": "source",
+    "evidence-0000": "certificate-evidence"
+   },
+   "artifact_payloads": {
+    "source": {
+     "by": "mathharness-3 pipeline",
+     "tactic": "sos_deep"
+    },
+    "evidence-0000": {
+     "trust_base": [
+      "PROVED_EXACT_CERTIFICATE"
+     ],
+     "checker": "mathharness_general.kernel_v1",
+     "checker_result": "CERTIFICATE_ACCEPTED",
+     "artifact_sha256": "30d30a70b2b11ac9c164562d97bd0ca824dde8225013da4fee29b4f89f0a9cc4",
+     "artifact": {
+      "kind": "kernel_v1",
+      "spec": {
+       "statement": {
+        "text": "2282960191488*t^6 - 20526672543744*t^5 + 76760130048000*t^4 - 101858257600000*t^3 + 56897591875000*t^2 - 13528152734375*t + 1113880859375 >= 0",
+        "hyps": [],
+        "domain": {
+         "t": "real[43/50,1]"
+        }
+       },
+       "certificate": {
+        "type": "sos",
+        "squares": [
+         {
+          "coef": "457142729871372/25",
+          "expr": "(1)*1 + (-123434901706147/114285682467843)*t + (65182715211683/304761819914248)*t^2 + (-288251650071479/457142729871372)*t^3 + (645042185128651/1828570919485488)*t^4"
+         },
+         {
+          "coef": "26250068016377998681351934264/2857142061696075",
+          "expr": "(1)*t + (-51919466236954915530134293947/52500136032755997362703868528)*t^2 + (106046271110554812414901781/13125034008188999340675967132)*t^3 + (-604843882250062063710471922/3281258502047249835168991783)*t^4"
+         },
+         {
+          "coef": "802367988813509057108208535860769845450251/105000272065511994725407737056",
+          "expr": "(1)*t^2 + (-898036154349558082875140958184735549919168/802367988813509057108208535860769845450251)*t^3 + (-1048409963331941729335026692319484569313359/20059199720337726427705213396519246136256275)*t^4"
+         },
+         {
+          "coef": "26176641752730249337201764978941840780753504280183640153/3209471955254036228432834143443079381801004",
+          "expr": "(1)*t^3 + (-3077047752232126211360617596031137565756409427081411863303/2617664175273024933720176497894184078075350428018364015300)*t^4"
+         },
+         {
+          "coef": "2344068355886193497850073942479151280952987184830492348433342482662739/65441604381825623343004412447354601951883760700459100382500",
+          "expr": "(1)*t^4"
+         }
+        ],
+        "products": [
+         {
+          "coef": "19967242250558",
+          "square": "(1)*1 + (3246527550711/9983621125279)*t + (-5171812575116/9983621125279)*t^2 + (4026788043306/9983621125279)*t^3",
+          "facts": [
+           {
+            "domain": "t",
+            "side": "min"
+           },
+           {
+            "domain": "t",
+            "side": "max"
+           }
+          ]
+         },
+         {
+          "coef": "18627871643428133771364384/9983621125279",
+          "square": "(1)*t + (259972150570349349399215/18627871643428133771364384)*t^2 + (-869737817113890911660429/6209290547809377923788128)*t^3",
+          "facts": [
+           {
+            "domain": "t",
+            "side": "min"
+           },
+           {
+            "domain": "t",
+            "side": "max"
+           }
+          ]
+         },
+         {
+          "coef": "92034389695770373848559101304071252833/18627871643428133771364384",
+          "square": "(1)*t^2 + (72546086766431678709875659170246956919/92034389695770373848559101304071252833)*t^3",
+          "facts": [
+           {
+            "domain": "t",
+            "side": "min"
+           },
+           {
+            "domain": "t",
+            "side": "max"
+           }
+          ]
+         },
+         {
+          "coef": "695730966420161217489015632285706324370412004897550/92034389695770373848559101304071252833",
+          "square": "(1)*t^3",
+          "facts": [
+           {
+            "domain": "t",
+            "side": "min"
+           },
+           {
+            "domain": "t",
+            "side": "max"
+           }
+          ]
+         }
+        ]
+       }
+      },
+      "checker_result": {
+       "valid": true,
+       "type": "sos",
+       "status": "PROVED",
+       "cited": [],
+       "unproved_citations": [],
+       "caveats": [],
+       "notes": [],
+       "errors": []
+      },
+      "proposition": "V1_CLAIM: t^6 - 208808111/23223472*t^5 + 6246755375/185787776*t^4 - 198941909375/4458906624*t^3 + 7112198984375/285370023936*t^2 - 13528152734375/2282960191488*t + 1113880859375/2282960191488 >= 0 |  | t:real[43/50,1]",
+      "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967"
+     },
+     "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967",
+     "accepted_at_utc": "2026-12-01T15:38:41Z"
+    }
+   },
+   "semantics": "for all variables in the domains satisfying the hypotheses, where both sides are defined"
+  },
+  "assumptions": [],
+  "evidence_labels": [
+   "derived"
+  ],
+  "review_status": "unreviewed",
+  "freshness_status": "current",
+  "decision": "promote_for_specified_use",
+  "dependencies": [],
+  "artifacts": [
+   {
+    "artifact_id": "source",
+    "uri": "urn:sha256:c28ce9d4d2909cc18bf6edf184b6d953503d31ec4ec84ea652e2cef3438dafcf",
+    "media_type": "application/json",
+    "bytes": 51,
+    "sha256": "c28ce9d4d2909cc18bf6edf184b6d953503d31ec4ec84ea652e2cef3438dafcf",
+    "identity_type": "content",
+    "canonicalizer": "json:sort_keys,separators=(',',':'),utf-8",
+    "comparison": "sha256 of canonical bytes"
+   },
+   {
+    "artifact_id": "evidence-0000",
+    "uri": "urn:sha256:bd114c51ee603566ea7d6c41eab69e8dd09396ec48d23cedd733c30cf0006a23",
+    "media_type": "application/json",
+    "bytes": 3194,
+    "sha256": "bd114c51ee603566ea7d6c41eab69e8dd09396ec48d23cedd733c30cf0006a23",
+    "identity_type": "content",
+    "canonicalizer": "json:sort_keys,separators=(',',':'),utf-8",
+    "comparison": "sha256 of canonical bytes"
+   }
+  ],
+  "non_claims": [
+   "Valid only for the stated domain/hypotheses and where both sides are defined.",
+   "Exactness is relative to the pinned in-house checker code.",
+   "Machine-checked is not independent human review."
+  ],
+  "revision": "1",
+  "reason_for_revision": null
+ },
+ {
+  "schema": "mhg-claim/1.0",
+  "claim_id": "Cb174f57a3c",
+  "statement": "2282960191488*t^6 - 20526672543744*t^5 + 76760130048000*t^4 - 101858257600000*t^3 + 56897591875000*t^2 - 13528152734375*t + 1113880859375 >= 0",
+  "scope": {
+   "domain": {
+    "t": "real[1,3/2]"
+   },
+   "formal_statement": "V1_CLAIM: t^6 - 208808111/23223472*t^5 + 6246755375/185787776*t^4 - 198941909375/4458906624*t^3 + 7112198984375/285370023936*t^2 - 13528152734375/2282960191488*t + 1113880859375/2282960191488 >= 0 |  | t:real[1,3/2]",
+   "harness_status": "PROVED_EXACT_CERTIFICATE",
+   "verification": {
+    "verification_status": "machine-checked",
+    "harness_status": "PROVED_EXACT_CERTIFICATE",
+    "checker": "mathharness_general.kernel_v1",
+    "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967",
+    "certificate_kind": "kernel_v1",
+    "trust_base": [
+     "PROVED_EXACT_CERTIFICATE"
+    ],
+    "statement_binding": "MATCH",
+    "statement_binding_rule": "the ledger reconstructs the proposition from the certificate and requires it to equal the claim's formal_statement",
+    "translator": null,
+    "axioms": []
+   },
+   "review_record": null,
+   "artifact_roles": {
+    "source": "source",
+    "evidence-0000": "certificate-evidence"
+   },
+   "artifact_payloads": {
+    "source": {
+     "by": "mathharness-3 pipeline",
+     "tactic": "sos_deep"
+    },
+    "evidence-0000": {
+     "trust_base": [
+      "PROVED_EXACT_CERTIFICATE"
+     ],
+     "checker": "mathharness_general.kernel_v1",
+     "checker_result": "CERTIFICATE_ACCEPTED",
+     "artifact_sha256": "d8c93384f0aa9f964663ef2bb7f2d6885b864eeea9693b34f655a6e1debb01fc",
+     "artifact": {
+      "kind": "kernel_v1",
+      "spec": {
+       "statement": {
+        "text": "2282960191488*t^6 - 20526672543744*t^5 + 76760130048000*t^4 - 101858257600000*t^3 + 56897591875000*t^2 - 13528152734375*t + 1113880859375 >= 0",
+        "hyps": [],
+        "domain": {
+         "t": "real[1,3/2]"
+        }
+       },
+       "certificate": {
+        "type": "sos",
+        "squares": [
+         {
+          "coef": "8234727262692",
+          "expr": "(1)*1 + (-13514436893291/16469454525384)*t + (-337755229531/5489818175128)*t^2 + (8730844273/5489818175128)*t^3"
+         },
+         {
+          "coef": "223048695892254439386533399/32938909050768",
+          "expr": "(1)*t + (-249403200902947083237290331/223048695892254439386533399)*t^2 + (44248626275387236219378593/223048695892254439386533399)*t^3"
+         },
+         {
+          "coef": "486494415045649578744425705449732805120/223048695892254439386533399",
+          "expr": "(1)*t^2 + (-788500952704734868260986348088149219679/972988830091299157488851410899465610240)*t^3"
+         },
+         {
+          "coef": "1136518701713167917033772567565865571138935081086361/1945977660182598314977702821798931220480",
+          "expr": "(1)*t^3"
+         }
+        ],
+        "products": [
+         {
+          "coef": "9168787015069",
+          "square": "(1)*1 + (-1098629957063/9168787015069)*t + (-4251116241786/9168787015069)*t^2",
+          "facts": [
+           {
+            "domain": "t",
+            "side": "min"
+           }
+          ]
+         },
+         {
+          "coef": "39221805957881632008737736/9168787015069",
+          "square": "(1)*t + (14790223201980406170050251/39221805957881632008737736)*t^2",
+          "facts": [
+           {
+            "domain": "t",
+            "side": "min"
+           }
+          ]
+         },
+         {
+          "coef": "41912636451040972554431297089999099835/39221805957881632008737736",
+          "square": "(1)*t^2",
+          "facts": [
+           {
+            "domain": "t",
+            "side": "min"
+           }
+          ]
+         },
+         {
+          "coef": "1365293741168",
+          "square": "(1)*1 + (-3338156343037/1365293741168)*t + (71986705591/48760490756)*t^2",
+          "facts": [
+           {
+            "domain": "t",
+            "side": "max"
+           }
+          ]
+         },
+         {
+          "coef": "17050651795635171899211799/1365293741168",
+          "square": "(1)*t + (-18098479513749345979558220/17050651795635171899211799)*t^2",
+          "facts": [
+           {
+            "domain": "t",
+            "side": "max"
+           }
+          ]
+         },
+         {
+          "coef": "10012849084278502127018563014387662148/17050651795635171899211799",
+          "square": "(1)*t^2",
+          "facts": [
+           {
+            "domain": "t",
+            "side": "max"
+           }
+          ]
+         }
+        ]
+       }
+      },
+      "checker_result": {
+       "valid": true,
+       "type": "sos",
+       "status": "PROVED",
+       "cited": [],
+       "unproved_citations": [],
+       "caveats": [],
+       "notes": [],
+       "errors": []
+      },
+      "proposition": "V1_CLAIM: t^6 - 208808111/23223472*t^5 + 6246755375/185787776*t^4 - 198941909375/4458906624*t^3 + 7112198984375/285370023936*t^2 - 13528152734375/2282960191488*t + 1113880859375/2282960191488 >= 0 |  | t:real[1,3/2]",
+      "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967"
+     },
+     "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967",
+     "accepted_at_utc": "2026-12-01T15:38:41Z"
+    }
+   },
+   "semantics": "for all variables in the domains satisfying the hypotheses, where both sides are defined"
+  },
+  "assumptions": [],
+  "evidence_labels": [
+   "derived"
+  ],
+  "review_status": "unreviewed",
+  "freshness_status": "current",
+  "decision": "promote_for_specified_use",
+  "dependencies": [],
+  "artifacts": [
+   {
+    "artifact_id": "source",
+    "uri": "urn:sha256:c28ce9d4d2909cc18bf6edf184b6d953503d31ec4ec84ea652e2cef3438dafcf",
+    "media_type": "application/json",
+    "bytes": 51,
+    "sha256": "c28ce9d4d2909cc18bf6edf184b6d953503d31ec4ec84ea652e2cef3438dafcf",
+    "identity_type": "content",
+    "canonicalizer": "json:sort_keys,separators=(',',':'),utf-8",
+    "comparison": "sha256 of canonical bytes"
+   },
+   {
+    "artifact_id": "evidence-0000",
+    "uri": "urn:sha256:b823b84d810c2730385665df96b29742d88bb67d830c043db43c4e27718ba361",
+    "media_type": "application/json",
+    "bytes": 2651,
+    "sha256": "b823b84d810c2730385665df96b29742d88bb67d830c043db43c4e27718ba361",
+    "identity_type": "content",
+    "canonicalizer": "json:sort_keys,separators=(',',':'),utf-8",
+    "comparison": "sha256 of canonical bytes"
+   }
+  ],
+  "non_claims": [
+   "Valid only for the stated domain/hypotheses and where both sides are defined.",
+   "Exactness is relative to the pinned in-house checker code.",
+   "Machine-checked is not independent human review."
+  ],
+  "revision": "1",
+  "reason_for_revision": null
+ },
+ {
+  "schema": "mhg-claim/1.0",
+  "claim_id": "Cd54ec4fbc6",
+  "statement": "2282960191488*t^6 - 20526672543744*t^5 + 76760130048000*t^4 - 101858257600000*t^3 + 56897591875000*t^2 - 13528152734375*t + 1113880859375 >= 0",
+  "scope": {
+   "domain": {
+    "t": "real[3/2,2]"
+   },
+   "formal_statement": "V1_CLAIM: t^6 - 208808111/23223472*t^5 + 6246755375/185787776*t^4 - 198941909375/4458906624*t^3 + 7112198984375/285370023936*t^2 - 13528152734375/2282960191488*t + 1113880859375/2282960191488 >= 0 |  | t:real[3/2,2]",
+   "harness_status": "PROVED_EXACT_CERTIFICATE",
+   "verification": {
+    "verification_status": "machine-checked",
+    "harness_status": "PROVED_EXACT_CERTIFICATE",
+    "checker": "mathharness_general.kernel_v1",
+    "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967",
+    "certificate_kind": "kernel_v1",
+    "trust_base": [
+     "PROVED_EXACT_CERTIFICATE"
+    ],
+    "statement_binding": "MATCH",
+    "statement_binding_rule": "the ledger reconstructs the proposition from the certificate and requires it to equal the claim's formal_statement",
+    "translator": null,
+    "axioms": []
+   },
+   "review_record": null,
+   "artifact_roles": {
+    "source": "source",
+    "evidence-0000": "certificate-evidence"
+   },
+   "artifact_payloads": {
+    "source": {
+     "by": "mathharness-3 pipeline",
+     "tactic": "sos_deep"
+    },
+    "evidence-0000": {
+     "trust_base": [
+      "PROVED_EXACT_CERTIFICATE"
+     ],
+     "checker": "mathharness_general.kernel_v1",
+     "checker_result": "CERTIFICATE_ACCEPTED",
+     "artifact_sha256": "5c592e0d4f2916e0710e164d1a55a45cb97dd3788c0450cec0a8c3ff9d3867d5",
+     "artifact": {
+      "kind": "kernel_v1",
+      "spec": {
+       "statement": {
+        "text": "2282960191488*t^6 - 20526672543744*t^5 + 76760130048000*t^4 - 101858257600000*t^3 + 56897591875000*t^2 - 13528152734375*t + 1113880859375 >= 0",
+        "hyps": [],
+        "domain": {
+         "t": "real[3/2,2]"
+        }
+       },
+       "certificate": {
+        "type": "sos",
+        "squares": [
+         {
+          "coef": "9678375667563",
+          "expr": "(1)*1 + (-13409646967913/19356751335126)*t + (2585806675891/12904500890084)*t^2 + (-16236388648/189772071913)*t^3"
+         },
+         {
+          "coef": "199849383271403496044922611/38713502670252",
+          "expr": "(1)*t + (-389987521538308269196436175/399698766542806992089845222)*t^2 + (61933842208067281752163140/199849383271403496044922611)*t^3"
+         },
+         {
+          "coef": "3483880765028916745268259597518560313585/799397533085613984179690444",
+          "expr": "(1)*t^2 + (-1323097867015999864452881664758507352436/3483880765028916745268259597518560313585)*t^3"
+         },
+         {
+          "coef": "3789611729210795482400860661480234520214709940972016/3483880765028916745268259597518560313585",
+          "expr": "(1)*t^3"
+         }
+        ],
+        "products": [
+         {
+          "coef": "8346181725164",
+          "square": "(1)*1 + (9210470241/8346181725164)*t + (-345834913026/2086545431291)*t^2",
+          "facts": [
+           {
+            "domain": "t",
+            "side": "min"
+           }
+          ]
+         },
+         {
+          "coef": "38836548685878289664425275/8346181725164",
+          "square": "(1)*t + (7584895893724441389025196/38836548685878289664425275)*t^2",
+          "facts": [
+           {
+            "domain": "t",
+            "side": "min"
+           }
+          ]
+         },
+         {
+          "coef": "46907753353923174133660721614604167606/38836548685878289664425275",
+          "square": "(1)*t^2",
+          "facts": [
+           {
+            "domain": "t",
+            "side": "min"
+           }
+          ]
+         },
+         {
+          "coef": "1977388889779",
+          "square": "(1)*1 + (-1614916797781/1977388889779)*t + (755294460583/1977388889779)*t^2",
+          "facts": [
+           {
+            "domain": "t",
+            "side": "max"
+           }
+          ]
+         },
+         {
+          "coef": "36714539341283478171388897/1977388889779",
+          "square": "(1)*t + (-31016416848564500919300308/36714539341283478171388897)*t^2",
+          "facts": [
+           {
+            "domain": "t",
+            "side": "max"
+           }
+          ]
+         },
+         {
+          "coef": "67469830428447846098279776577031278970/36714539341283478171388897",
+          "square": "(1)*t^2",
+          "facts": [
+           {
+            "domain": "t",
+            "side": "max"
+           }
+          ]
+         }
+        ]
+       }
+      },
+      "checker_result": {
+       "valid": true,
+       "type": "sos",
+       "status": "PROVED",
+       "cited": [],
+       "unproved_citations": [],
+       "caveats": [],
+       "notes": [],
+       "errors": []
+      },
+      "proposition": "V1_CLAIM: t^6 - 208808111/23223472*t^5 + 6246755375/185787776*t^4 - 198941909375/4458906624*t^3 + 7112198984375/285370023936*t^2 - 13528152734375/2282960191488*t + 1113880859375/2282960191488 >= 0 |  | t:real[3/2,2]",
+      "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967"
+     },
+     "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967",
+     "accepted_at_utc": "2026-12-01T15:38:42Z"
+    }
+   },
+   "semantics": "for all variables in the domains satisfying the hypotheses, where both sides are defined"
+  },
+  "assumptions": [],
+  "evidence_labels": [
+   "derived"
+  ],
+  "review_status": "unreviewed",
+  "freshness_status": "current",
+  "decision": "promote_for_specified_use",
+  "dependencies": [],
+  "artifacts": [
+   {
+    "artifact_id": "source",
+    "uri": "urn:sha256:c28ce9d4d2909cc18bf6edf184b6d953503d31ec4ec84ea652e2cef3438dafcf",
+    "media_type": "application/json",
+    "bytes": 51,
+    "sha256": "c28ce9d4d2909cc18bf6edf184b6d953503d31ec4ec84ea652e2cef3438dafcf",
+    "identity_type": "content",
+    "canonicalizer": "json:sort_keys,separators=(',',':'),utf-8",
+    "comparison": "sha256 of canonical bytes"
+   },
+   {
+    "artifact_id": "evidence-0000",
+    "uri": "urn:sha256:d1d05ba0d78f55ecbfc33c5967f5457bdc284a6858ba4b1df83631bb2fe98aa8",
+    "media_type": "application/json",
+    "bytes": 2653,
+    "sha256": "d1d05ba0d78f55ecbfc33c5967f5457bdc284a6858ba4b1df83631bb2fe98aa8",
+    "identity_type": "content",
+    "canonicalizer": "json:sort_keys,separators=(',',':'),utf-8",
+    "comparison": "sha256 of canonical bytes"
+   }
+  ],
+  "non_claims": [
+   "Valid only for the stated domain/hypotheses and where both sides are defined.",
+   "Exactness is relative to the pinned in-house checker code.",
+   "Machine-checked is not independent human review."
+  ],
+  "revision": "1",
+  "reason_for_revision": null
+ },
+ {
+  "schema": "mhg-claim/1.0",
+  "claim_id": "Cddad7c35d6-215a0e",
+  "statement": "2282960191488*t^6 - 20526672543744*t^5 + 76760130048000*t^4 - 101858257600000*t^3 + 56897591875000*t^2 - 13528152734375*t + 1113880859375 >= 0",
+  "scope": {
+   "domain": {
+    "t": "real[43/50,2]"
+   },
+   "formal_statement": "V1_CLAIM: t^6 - 208808111/23223472*t^5 + 6246755375/185787776*t^4 - 198941909375/4458906624*t^3 + 7112198984375/285370023936*t^2 - 13528152734375/2282960191488*t + 1113880859375/2282960191488 >= 0 |  | t:real[43/50,2]",
+   "harness_status": "PROVED_EXACT_CERTIFICATE",
+   "verification": {
+    "verification_status": "machine-checked",
+    "harness_status": "PROVED_EXACT_CERTIFICATE",
+    "checker": "mathharness_general.kernel_v1",
+    "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967",
+    "certificate_kind": "kernel_v1",
+    "trust_base": [
+     "PROVED_EXACT_CERTIFICATE"
+    ],
+    "statement_binding": "MATCH",
+    "statement_binding_rule": "the ledger reconstructs the proposition from the certificate and requires it to equal the claim's formal_statement",
+    "translator": null,
+    "axioms": []
+   },
+   "review_record": null,
+   "artifact_roles": {
+    "source": "source",
+    "evidence-0000": "certificate-evidence"
+   },
+   "artifact_payloads": {
+    "source": {
+     "by": "llm-decomposition"
+    },
+    "evidence-0000": {
+     "trust_base": [
+      "PROVED_EXACT_CERTIFICATE"
+     ],
+     "checker": "mathharness_general.kernel_v1",
+     "checker_result": "CERTIFICATE_ACCEPTED",
+     "artifact_sha256": "47245fb81536d8ea6372465250b0698ef50738f19c58b5a5d40b221f1b376927",
+     "artifact": {
+      "kind": "kernel_v1",
+      "spec": {
+       "statement": {
+        "text": "2282960191488*t^6 - 20526672543744*t^5 + 76760130048000*t^4 - 101858257600000*t^3 + 56897591875000*t^2 - 13528152734375*t + 1113880859375 >= 0",
+        "hyps": [],
+        "domain": {
+         "t": "real[43/50,2]"
+        }
+       },
+       "certificate": {
+        "type": "split",
+        "var": "t",
+        "pieces": [
+         {
+          "lemma": "C3460dae245"
+         },
+         {
+          "lemma": "Cb174f57a3c"
+         },
+         {
+          "lemma": "Cd54ec4fbc6"
+         }
+        ]
+       }
+      },
+      "checker_result": {
+       "valid": true,
+       "type": "split",
+       "status": "PROVED",
+       "cited": [
+        "C3460dae245",
+        "Cb174f57a3c",
+        "Cd54ec4fbc6"
+       ],
+       "unproved_citations": [],
+       "caveats": [],
+       "notes": [],
+       "errors": []
+      },
+      "proposition": "V1_CLAIM: t^6 - 208808111/23223472*t^5 + 6246755375/185787776*t^4 - 198941909375/4458906624*t^3 + 7112198984375/285370023936*t^2 - 13528152734375/2282960191488*t + 1113880859375/2282960191488 >= 0 |  | t:real[43/50,2]",
+      "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967"
+     },
+     "checker_code_sha256": "b4a4337155ba19d6f96076d118c86c0610ddab2cfafc5d69df1da04c3ee0f967",
+     "accepted_at_utc": "2026-12-01T15:38:50Z"
+    }
+   },
+   "semantics": "for all variables in the domains satisfying the hypotheses, where both sides are defined"
+  },
+  "assumptions": [],
+  "evidence_labels": [
+   "derived"
+  ],
+  "review_status": "unreviewed",
+  "freshness_status": "current",
+  "decision": "promote_for_specified_use",
+  "dependencies": [
+   "C3460dae245",
+   "Cb174f57a3c",
+   "Cd54ec4fbc6"
+  ],
+  "artifacts": [
+   {
+    "artifact_id": "source",
+    "uri": "urn:sha256:88096928e5bf437afba11840601bd8c8d086ef92a8e423d0a607490e06c3a2c2",
+    "media_type": "application/json",
+    "bytes": 26,
+    "sha256": "88096928e5bf437afba11840601bd8c8d086ef92a8e423d0a607490e06c3a2c2",
+    "identity_type": "content",
+    "canonicalizer": "json:sort_keys,separators=(',',':'),utf-8",
+    "comparison": "sha256 of canonical bytes"
+   },
+   {
+    "artifact_id": "evidence-0000",
+    "uri": "urn:sha256:f09a22fad5bf3d2cd9173b051adb1764a0750b96ce99909c233d3819dd4abfbd",
+    "media_type": "application/json",
+    "bytes": 1212,
+    "sha256": "f09a22fad5bf3d2cd9173b051adb1764a0750b96ce99909c233d3819dd4abfbd",
+    "identity_type": "content",
+    "canonicalizer": "json:sort_keys,separators=(',',':'),utf-8",
+    "comparison": "sha256 of canonical bytes"
+   }
+  ],
+  "non_claims": [
+   "Valid only for the stated domain/hypotheses and where both sides are defined.",
+   "Exactness is relative to the pinned in-house checker code.",
+   "Machine-checked is not independent human review."
+  ],
+  "revision": "1",
+  "reason_for_revision": null
+ }
+]

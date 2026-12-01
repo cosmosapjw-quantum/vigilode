@@ -1,0 +1,332 @@
+{
+ "prior": "log speedup ~ Normal(0, 0.5^2): centred on no change, about a factor 1.6 either way; chosen before the numbers below were computed, not tuned",
+ "opportunity_by_time": [
+  {
+   "phase": "actual_enclosure",
+   "time_share": 0.3804,
+   "amdahl_bound_if_removed": 1.6139,
+   "can_reach_1.15": true,
+   "recorded_q": 0.1755
+  },
+  {
+   "phase": "predictor_enclosure",
+   "time_share": 0.3553,
+   "amdahl_bound_if_removed": 1.5511,
+   "can_reach_1.15": true,
+   "recorded_q": 0.1657
+  },
+  {
+   "phase": "numerical_kernel",
+   "time_share": 0.149,
+   "amdahl_bound_if_removed": 1.1751,
+   "can_reach_1.15": true,
+   "recorded_q": 0.0795
+  },
+  {
+   "phase": "guard",
+   "time_share": 0.0415,
+   "amdahl_bound_if_removed": 1.0433,
+   "can_reach_1.15": false,
+   "recorded_q": 0.0293
+  },
+  {
+   "phase": "target_witness_context",
+   "time_share": 0.024,
+   "amdahl_bound_if_removed": 1.0246,
+   "can_reach_1.15": false,
+   "recorded_q": 0.5196
+  },
+  {
+   "phase": "budget_recheck",
+   "time_share": 0.0201,
+   "amdahl_bound_if_removed": 1.0205,
+   "can_reach_1.15": false,
+   "recorded_q": 0.0116
+  },
+  {
+   "phase": "budget_plan",
+   "time_share": 0.0158,
+   "amdahl_bound_if_removed": 1.0161,
+   "can_reach_1.15": false,
+   "recorded_q": 0.0103
+  },
+  {
+   "phase": "receipt_cleanup",
+   "time_share": 0.0123,
+   "amdahl_bound_if_removed": 1.0125,
+   "can_reach_1.15": false,
+   "recorded_q": 0.0075
+  },
+  {
+   "phase": "outer/preflight",
+   "time_share": 0.0016,
+   "amdahl_bound_if_removed": 1.0016,
+   "can_reach_1.15": false,
+   "recorded_q": 0.001
+  },
+  {
+   "phase": "native_or_fallback",
+   "time_share": 0.0,
+   "amdahl_bound_if_removed": 1.0,
+   "can_reach_1.15": false,
+   "recorded_q": 0.0
+  }
+ ],
+ "opportunity_rank_of_top_recorded_q_by_time": 5,
+ "effect_size_posteriors": [
+  {
+   "implementation": "N02 workspace reuse vs its own predecessor (legacy certified)",
+   "scope": "certified route, n<=8",
+   "problems": 6,
+   "rows": 12,
+   "measured_median": 1.0018539883574293,
+   "cluster_95": [
+    0.9961114287152267,
+    1.007743241285215
+   ],
+   "posterior_median_speedup": 1.0018539232501105,
+   "posterior_95": [
+    0.9960552193926271,
+    1.0076863852424562
+   ],
+   "P(speedup>1)": 0.7341463194895439,
+   "P(speedup>=1.15)": 0.0
+  },
+  {
+   "implementation": "N02 workspace reuse vs native",
+   "scope": "same",
+   "problems": 6,
+   "rows": 12,
+   "measured_median": 0.3755995278484928,
+   "cluster_95": [
+    0.20335649229167135,
+    0.7562806459635064
+   ],
+   "posterior_median_speedup": 0.5087711697300853,
+   "posterior_95": [
+    0.29484082447321625,
+    0.8779249061285727
+   ],
+   "P(speedup>1)": 0.007596647554778624,
+   "P(speedup>=1.15)": 0.0016956275695234613
+  },
+  {
+   "implementation": "N03 B prepared direct vs native",
+   "scope": "12 rows, 6 problems",
+   "problems": 6,
+   "rows": 12,
+   "measured_median": 1.0824255705868011,
+   "cluster_95": [
+    0.7214219670156269,
+    1.6481503968726061
+   ],
+   "posterior_median_speedup": 1.0695672873704278,
+   "posterior_95": [
+    0.7309514216937566,
+    1.5650481663502682
+   ],
+   "P(speedup>1)": 0.6354361895146466,
+   "P(speedup>=1.15)": 0.3544489420522209
+  },
+  {
+   "implementation": "N03 B prepared direct vs native, affine problems",
+   "scope": "8 rows, 4 problems (class readable from the stored matrix before any run)",
+   "problems": 4,
+   "rows": 8,
+   "measured_median": 1.20768482953087,
+   "cluster_95": [
+    1.016698666975986,
+    1.706334438617354
+   ],
+   "posterior_median_speedup": 1.192908278093213,
+   "posterior_95": [
+    0.9287494128346142,
+    1.5322003333494638
+   ],
+   "P(speedup>1)": 0.9163935843464973,
+   "P(speedup>=1.15)": 0.6128829681861574
+  },
+  {
+   "implementation": "N03 B prepared direct vs N02 route",
+   "scope": "12 rows, 6 problems",
+   "problems": 6,
+   "rows": 12,
+   "measured_median": 3.3914808852916307,
+   "cluster_95": [
+    1.009008774107077,
+    7.014935060940961
+   ],
+   "posterior_median_speedup": 1.8536870820103246,
+   "posterior_95": [
+    0.9304702408593128,
+    3.692923907849622
+   ],
+   "P(speedup>1)": 0.9603761551604032,
+   "P(speedup>=1.15)": 0.9127088529105645
+  },
+  {
+   "implementation": "N05 six-colour vs greedy",
+   "scope": "2 grids",
+   "problems": 2,
+   "rows": 4,
+   "measured_median": 1.0233147500067958,
+   "cluster_95": [
+    0.9948057780374889,
+    1.05088263044889
+   ],
+   "posterior_median_speedup": 1.0232963019031736,
+   "posterior_95": [
+    0.9956297998608058,
+    1.0517315990693585
+   ],
+   "P(speedup>1)": 0.9502007647754129,
+   "P(speedup>=1.15)": 0.0
+  },
+  {
+   "implementation": "N05 sparse direct vs P2-separable",
+   "scope": "2 grids",
+   "problems": 2,
+   "rows": 4,
+   "measured_median": 1.847578172151381,
+   "cluster_95": [
+    1.814272819076507,
+    1.904139724788855
+   ],
+   "posterior_median_speedup": 1.8468886385547851,
+   "posterior_95": [
+    1.8027919057371138,
+    1.8920639882882553
+   ],
+   "P(speedup>1)": 1.0,
+   "P(speedup>=1.15)": 1.0
+  }
+ ],
+ "cost_vectors_candidate_over_reference_(smaller_is_better)": {
+  "N02 reuse vs legacy certified": {
+   "vector": {
+    "time": 0.9981494425545293,
+    "warm_alloc_requests(9320->0)": 0.0,
+    "error": 1.0
+   },
+   "time_speedup_cluster_95": [
+    0.9961114287152267,
+    1.007743241285215
+   ],
+   "better": [
+    "warm_alloc_requests(9320->0)"
+   ],
+   "worse": [],
+   "uncertain": [],
+   "relation": "dominates"
+  },
+  "N03 B vs N02 route": {
+   "vector": {
+    "time": 0.29485644584843673,
+    "full_call_alloc_count": 0.8733599728212512,
+    "full_call_alloc_bytes": 0.8692418148789886,
+    "fallback_share": 0.8695652173913043,
+    "error": 1.0
+   },
+   "time_speedup_cluster_95": [
+    1.009008774107077,
+    7.014935060940961
+   ],
+   "better": [
+    "full_call_alloc_count",
+    "full_call_alloc_bytes",
+    "fallback_share"
+   ],
+   "worse": [],
+   "uncertain": [
+    "time"
+   ],
+   "relation": "dominates"
+  },
+  "N03 B vs native": {
+   "vector": {
+    "time": 0.9238510500614682,
+    "full_call_alloc_count": 0.3357986141348295,
+    "full_call_alloc_bytes": 0.23064278048076303,
+    "error": 1.0
+   },
+   "time_speedup_cluster_95": [
+    0.7214219670156269,
+    1.6481503968726061
+   ],
+   "better": [
+    "full_call_alloc_count",
+    "full_call_alloc_bytes"
+   ],
+   "worse": [
+    "fallback share 100/256 against 0"
+   ],
+   "uncertain": [
+    "time"
+   ],
+   "relation": "trade-off"
+  },
+  "N05 six-colour vs greedy": {
+   "vector": {
+    "time": 0.9772164429305441,
+    "jvp": 0.75,
+    "peak_bytes": 1.0040995733034133,
+    "requested_bytes": 0.9915092539547741,
+    "alloc_count": 0.9995242936935537,
+    "error": 1.0
+   },
+   "time_speedup_cluster_95": [
+    0.9948057780374889,
+    1.05088263044889
+   ],
+   "better": [
+    "jvp"
+   ],
+   "worse": [],
+   "uncertain": [
+    "time"
+   ],
+   "relation": "dominates"
+  },
+  "N05 sparse direct vs P2-separable": {
+   "vector": {
+    "time": 0.5412490876288969,
+    "peak_bytes": 2.8549789308210682,
+    "requested_bytes": 9.664171451090889,
+    "alloc_count": 74.26996774193549,
+    "error": 1.0000014262943453
+   },
+   "time_speedup_cluster_95": [
+    1.814272819076507,
+    1.904139724788855
+   ],
+   "better": [
+    "time"
+   ],
+   "worse": [
+    "peak_bytes",
+    "requested_bytes",
+    "alloc_count"
+   ],
+   "uncertain": [],
+   "relation": "trade-off"
+  }
+ },
+ "pooled_fallback_(native,N02,A,B)": [
+  [
+   0,
+   256
+  ],
+  [
+   115,
+   256
+  ],
+  [
+   115,
+   256
+  ],
+  [
+   100,
+   256
+  ]
+ ]
+}

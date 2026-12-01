@@ -1,0 +1,54 @@
+{
+ "harness": "MathHarness General 3.2.2 (MCP server), exact kernel; strict ledger verification returned ok for all 10 recorded claims (8 from this audit, 2 earlier test inequalities)",
+ "derivation": "N04 six-sweep family with g = 8/25 and beta = -p6(g)/m5(g): the stiff limit at stale ratio theta is R_theta(-inf) = N(theta)/D(theta) with integer polynomials N, D after clearing the common denominator, D = 1141480095744*theta^6 > 0 for theta > 0. D-N and D+N are the two polynomials below.",
+ "claims": [
+  {
+   "id": "C09996136ab",
+   "statement": "D+N at theta=4/5 is negative, i.e. R_{4/5}(-inf) < -1 for g=8/25",
+   "formal": "2282960191488*(4/5)^6 - 20526672543744*(4/5)^5 + 76760130048000*(4/5)^4 - 101858257600000*(4/5)^3 + 56897591875000*(4/5)^2 - 13528152734375*(4/5) + 1113880859375 < 0",
+   "status": "PROVED_EXACT_CERTIFICATE",
+   "proof": "exhaustive"
+  },
+  {
+   "id": "C9c6fd1ff9f",
+   "statement": "D-N >= 0 on theta in [43/50, 2] (R <= 1)",
+   "formal": "20526672543744*t^5 - 76760130048000*t^4 + 101858257600000*t^3 - 56897591875000*t^2 + 13528152734375*t - 1113880859375 >= 0",
+   "domain": {
+    "t": "real[43/50,2]"
+   },
+   "status": "PROVED_EXACT_CERTIFICATE",
+   "proof": "sos"
+  },
+  {
+   "id": "Cddad7c35d6-215a0e",
+   "statement": "D+N >= 0 on theta in [43/50, 2] (R >= -1); split at 1 and 3/2",
+   "formal": "2282960191488*t^6 - 20526672543744*t^5 + 76760130048000*t^4 - 101858257600000*t^3 + 56897591875000*t^2 - 13528152734375*t + 1113880859375 >= 0",
+   "domain": {
+    "t": "real[43/50,2]"
+   },
+   "status": "PROVED_EXACT_CERTIFICATE",
+   "proof": "split of C3460dae245, Cb174f57a3c, Cd54ec4fbc6 (sos_deep each); the first automatic attempt on the whole interval stayed OPEN"
+  },
+  {
+   "id": "C6c413f0237",
+   "statement": "Cayley transport identity of crates/rodas5p-core/src/resolvent_transport.rs header, scalar form",
+   "formal": "1 - (2*p/(z+p))*(z-l)/(p-l) == -((z-p)/(z+p))*(2*p/(p-l) - 1)",
+   "domain": {
+    "z": "pos",
+    "p": "pos",
+    "l": "real"
+   },
+   "hyps": [
+    "l < 0"
+   ],
+   "defined_where": [
+    "p - l != 0",
+    "z + p != 0"
+   ],
+   "status": "PROVED_EXACT_CERTIFICATE",
+   "proof": "identity"
+  }
+ ],
+ "independent_check": "Sturm count of D+N on (43/50, 2): 0 real roots (check kind sturm, CERTIFIED); value at theta=1 is 1141480095744 > 0",
+ "not_claimed": "No statement about order, nonnormal or nonlinear stability, cost, or other g. The scalar stiff limit is necessary, not sufficient."
+}

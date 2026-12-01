@@ -1,0 +1,205 @@
+{
+ "reference": {
+  "64x128": {
+   "cvode_tolerances_vs_tightest_cvode": {
+    "1e-9": 3.80277975762536e-09,
+    "1e-10": 4.99278077851265e-10,
+    "1e-11": 4.847878443707047e-11,
+    "1e-12": 4.377581392145005e-12
+   },
+   "radau_tightest": "1e-12",
+   "radau_vs_cvode1e-13_weighted": 1.691408181159713e-12,
+   "cross_method_disagreement_d": 1.691408181159713e-12
+  },
+  "96x192": {
+   "cvode_tolerances_vs_tightest_cvode": {
+    "1e-9": 3.0122853432124114e-09,
+    "1e-10": 3.7742408361789703e-10,
+    "1e-11": 5.669005045335659e-11,
+    "1e-12": 1.030511832338514e-11
+   },
+   "radau_tightest": "1e-12",
+   "radau_vs_cvode1e-13_weighted": 1.0180920653928527e-12,
+   "cross_method_disagreement_d": 1.0180920653928527e-12
+  }
+ },
+ "achieved_error": {
+  "candidate_64_1e-04": {
+   "returned": true,
+   "E": 7.950482027408484e-07,
+   "band": [
+    7.950465113326673e-07,
+    7.950498941490296e-07
+   ],
+   "target": 0.0001,
+   "meets_target": true,
+   "wall_s_recorded": 0.169823407,
+   "accepted": 10,
+   "rejected": 0
+  },
+  "RC2_64_1e-04": {
+   "returned": false
+  },
+  "P1_64_1e-04": {
+   "returned": false
+  },
+  "candidate_64_1e-06": {
+   "returned": true,
+   "E": 3.208391432649358e-08,
+   "band": [
+    3.208222291831242e-08,
+    3.208560573467474e-08
+   ],
+   "target": 1e-06,
+   "meets_target": true,
+   "wall_s_recorded": 0.211553567,
+   "accepted": 15,
+   "rejected": 0
+  },
+  "RC2_64_1e-06": {
+   "returned": true,
+   "E": 2.7595548346124576e-11,
+   "band": [
+    2.5904140164964863e-11,
+    2.928695652728429e-11
+   ],
+   "target": 1e-06,
+   "meets_target": true,
+   "wall_s_recorded": 82.237264444,
+   "accepted": 211,
+   "rejected": 204
+  },
+  "P1_64_1e-06": {
+   "returned": true,
+   "E": 2.7595548346124576e-11,
+   "band": [
+    2.5904140164964863e-11,
+    2.928695652728429e-11
+   ],
+   "target": 1e-06,
+   "meets_target": true,
+   "wall_s_recorded": 83.776272076,
+   "accepted": 211,
+   "rejected": 204
+  },
+  "candidate_96_1e-04": {
+   "returned": true,
+   "E": 7.02652732215471e-07,
+   "band": [
+    7.026517141234056e-07,
+    7.026537503075364e-07
+   ],
+   "target": 0.0001,
+   "meets_target": true,
+   "wall_s_recorded": 0.417557649,
+   "accepted": 10,
+   "rejected": 0
+  },
+  "RC2_96_1e-04": {
+   "returned": false
+  },
+  "P1_96_1e-04": {
+   "returned": false
+  },
+  "candidate_96_1e-06": {
+   "returned": true,
+   "E": 2.818122163336669e-08,
+   "band": [
+    2.8180203541301295e-08,
+    2.8182239725432084e-08
+   ],
+   "target": 1e-06,
+   "meets_target": true,
+   "wall_s_recorded": 0.744261857,
+   "accepted": 15,
+   "rejected": 0
+  },
+  "RC2_96_1e-06": {
+   "returned": false
+  },
+  "P1_96_1e-06": {
+   "returned": false
+  }
+ },
+ "comparisons": {
+  "candidate_vs_RC2_64_1e-04": {
+   "comparator_returned": false,
+   "A": "UNMATCHED (comparator unavailable)",
+   "B": "not evaluable",
+   "C": "candidate meets target"
+  },
+  "candidate_vs_P1_64_1e-04": {
+   "comparator_returned": false,
+   "A": "UNMATCHED (comparator unavailable)",
+   "B": "not evaluable",
+   "C": "candidate meets target"
+  },
+  "candidate_vs_RC2_64_1e-06": {
+   "comparator_returned": true,
+   "E_candidate": 3.208391432649358e-08,
+   "E_comparator": 2.7595548346124576e-11,
+   "error_ratio_band": [
+    1095.444072122141,
+    1238.628479090391
+   ],
+   "A_N06_match": false,
+   "B_pareto": {
+    "candidate_more_accurate": false,
+    "comparator_more_accurate": true,
+    "candidate_faster_recorded": true,
+    "verdict": "comparator more accurate and candidate faster (trade-off)"
+   },
+   "C_target_attainment": {
+    "candidate_meets": true,
+    "comparator_meets": true,
+    "recorded_wall_ratio_not_a_matched_error_speedup": 388.7302190655098
+   }
+  },
+  "candidate_vs_P1_64_1e-06": {
+   "comparator_returned": true,
+   "E_candidate": 3.208391432649358e-08,
+   "E_comparator": 2.7595548346124576e-11,
+   "error_ratio_band": [
+    1095.444072122141,
+    1238.628479090391
+   ],
+   "A_N06_match": false,
+   "B_pareto": {
+    "candidate_more_accurate": false,
+    "comparator_more_accurate": true,
+    "candidate_faster_recorded": true,
+    "verdict": "comparator more accurate and candidate faster (trade-off)"
+   },
+   "C_target_attainment": {
+    "candidate_meets": true,
+    "comparator_meets": true,
+    "recorded_wall_ratio_not_a_matched_error_speedup": 396.00500839581684
+   }
+  },
+  "candidate_vs_RC2_96_1e-04": {
+   "comparator_returned": false,
+   "A": "UNMATCHED (comparator unavailable)",
+   "B": "not evaluable",
+   "C": "candidate meets target"
+  },
+  "candidate_vs_P1_96_1e-04": {
+   "comparator_returned": false,
+   "A": "UNMATCHED (comparator unavailable)",
+   "B": "not evaluable",
+   "C": "candidate meets target"
+  },
+  "candidate_vs_RC2_96_1e-06": {
+   "comparator_returned": false,
+   "A": "UNMATCHED (comparator unavailable)",
+   "B": "not evaluable",
+   "C": "candidate meets target"
+  },
+  "candidate_vs_P1_96_1e-06": {
+   "comparator_returned": false,
+   "A": "UNMATCHED (comparator unavailable)",
+   "B": "not evaluable",
+   "C": "candidate meets target"
+  }
+ },
+ "rules": "A = N06 frozen rule (unchanged). B, C are post-hoc audit descriptions and do not change N06 classification."
+}

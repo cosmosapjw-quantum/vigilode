@@ -1,0 +1,24 @@
+{"accepted": 27, "finite": true, "id": "ok_heat", "is_success": true, "outcome": "ok", "rejected": 0, "status": {"status": "success"}, "stop": null, "t_end": 0.1, "exit": 0}
+{"id": "vs_dense", "max_diff_vs_dense_route": 1.1102230246251565e-15, "outcome": "ok", "exit": 0}
+{"accepted": 137, "finite": true, "id": "pattern_missing", "is_success": true, "outcome": "ok", "rejected": 0, "status": {"status": "success"}, "stop": null, "t_end": 0.1, "exit": 0}
+{"id": "pattern_unsorted", "outcome": "typed_error", "exit": 0}
+{"error": "invalid input: the sparsity pattern dimension 51 differs from the problem dimension 50", "id": "pattern_wrong_n", "outcome": "typed_error", "exit": 0}
+{"error": "invalid input: y0 has length 49, the problem dimension is 50", "id": "y0_short", "outcome": "typed_error", "exit": 0}
+{"error": "invalid input: y0 contains NaN/Inf", "id": "y0_nan", "outcome": "typed_error", "exit": 0}
+{"accepted": 0, "finite": true, "id": "jvp_nan", "is_success": false, "outcome": "ok", "rejected": 1, "status": {"callback": "jvp", "kind": "callback-failed", "message": "Jvp callback returned Ok with unwritten or nonfinite output", "status": "failed", "t": 0.0}, "stop": {"last_failure": "non-finite", "reason": "fatal-callback", "t": 0.0}, "t_end": 0.0, "exit": 0}
+{"accepted": 19, "finite": true, "id": "rhs_fatal", "is_success": false, "outcome": "ok", "rejected": 1, "status": {"callback": "rhs", "kind": "callback-failed", "message": "probe", "status": "failed", "t": 0.02160216075211313}, "stop": {"last_failure": "non-finite", "reason": "fatal-callback", "t": 0.018752302794247146}, "t_end": 0.018752302794247146, "exit": 0}
+{"accepted": 28, "finite": true, "id": "rhs_recoverable_then_ok", "is_success": true, "outcome": "ok", "rejected": 1, "status": {"status": "success"}, "stop": null, "t_end": 0.1, "exit": 0}
+{"error": "invalid input: invalid numerical input: adaptive atol and rtol cannot both be zero", "id": "rtol_zero", "outcome": "typed_error", "exit": 0}
+{"error": "invalid input: rtol must be finite and nonnegative", "id": "rtol_nan", "outcome": "typed_error", "exit": 0}
+{"error": "invalid input: the span (1e-1, 0e0) must be finite with t1 >= t0", "id": "span_reverse", "outcome": "typed_error", "exit": 0}
+{"accepted": 0, "finite": true, "id": "span_zero", "is_success": true, "outcome": "ok", "rejected": 0, "status": {"status": "success"}, "stop": null, "t_end": 0.1, "exit": 0}
+{"error": "invalid input: the span (0e0, inf) must be finite with t1 >= t0", "id": "span_inf", "outcome": "typed_error", "exit": 0}
+{"accepted": 25, "finite": true, "id": "n1", "is_success": true, "outcome": "ok", "rejected": 0, "status": {"status": "success"}, "stop": null, "t_end": 0.1, "exit": 0}
+{"error": "invalid input: h0 must be finite and positive", "id": "h0_zero", "outcome": "typed_error", "exit": 0}
+{"error": "invalid input: h0 must be finite and positive", "id": "h0_negative", "outcome": "typed_error", "exit": 0}
+{"error": "invalid input: max_steps must be positive", "id": "max_steps_zero", "outcome": "typed_error", "exit": 0}
+{"accepted": 776, "finite": true, "id": "wrong_sign_jacobian", "is_success": true, "outcome": "ok", "rejected": 0, "status": {"status": "success"}, "stop": null, "t_end": 0.1, "exit": 0}
+{"accepted": 0, "finite": true, "id": "jvp_error_typed", "is_success": false, "outcome": "ok", "rejected": 1, "status": {"callback": "jvp", "kind": "callback-failed", "message": "jvp", "status": "failed", "t": 0.0}, "stop": {"last_failure": "non-finite", "reason": "fatal-callback", "t": 0.0}, "t_end": 0.0, "exit": 0}
+{"error": "invalid input: invalid numerical input: adaptive atol must be finite and nonnegative", "id": "atol_negative", "outcome": "typed_error", "exit": 0}
+{"accepted":2391,"id":"undeclared_sparse","is_success":true,"outcome":"ok","rejected":75,"route":"rodas5p-fast-client-v1","weighted_error_in_tolerance_units":4.16944294428378}
+{"accepted":2391,"id":"undeclared_default","is_success":true,"outcome":"ok","rejected":75,"route":"rodas5p-fast-banded-v1","weighted_error_in_tolerance_units":4.169442945221218}

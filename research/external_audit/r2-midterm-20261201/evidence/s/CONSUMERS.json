@@ -1,0 +1,3057 @@
+{
+ "scope": "modules of rodas5p-core, rodas5p-krylov and rodas5p-integrators in class not-reached of REACHABILITY.json (feature-only modules are a separate class)",
+ "total_unreached_lines": 85721,
+ "by_consumer": {
+  "named by a reached module (types or cold arms)": {
+   "modules": 28,
+   "lines": 20677,
+   "share_of_unreached": 0.2412
+  },
+  "examples only": {
+   "modules": 17,
+   "lines": 14859,
+   "share_of_unreached": 0.1733
+  },
+  "only other unreached modules": {
+   "modules": 29,
+   "lines": 17970,
+   "share_of_unreached": 0.2096
+  },
+  "no reference found": {
+   "modules": 5,
+   "lines": 1144,
+   "share_of_unreached": 0.0133
+  },
+  "tests only": {
+   "modules": 16,
+   "lines": 9120,
+   "share_of_unreached": 0.1064
+  },
+  "research binaries (cli, fair-ab, bench, hybrid)": {
+   "modules": 27,
+   "lines": 21951,
+   "share_of_unreached": 0.2561
+  }
+ },
+ "modules": [
+  {
+   "module": "rodas5p_core::leja_action",
+   "lines": 3462,
+   "consumer_class": "examples only",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 7,
+    "examples": 1,
+    "src_reached": 0,
+    "research_binaries": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-core/src/polynomial_router.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-core/tests/leja_total_holdout.rs",
+     "crates/rodas5p-core/tests/leja_total_contract.rs",
+     "crates/rodas5p-core/tests/leja_setup_work_contract.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-core/examples/py05_leja_profile.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": []
+   },
+   "unique_public_names": 45
+  },
+  {
+   "module": "rodas5p_core::residual_gain",
+   "lines": 2260,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_not_reached": 6,
+    "tests": 10,
+    "src_reached": 1,
+    "examples": 2
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-core/src/frg_connection.rs",
+     "crates/rodas5p-integrators/src/frg_observation.rs",
+     "crates/rodas5p-integrators/src/frg_inner_budget.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-core/tests/frg_shifted_gain_transport.rs",
+     "crates/rodas5p-core/tests/residual_gain_contract.rs",
+     "crates/rodas5p-core/tests/frg_connection.rs"
+    ],
+    "src_reached": [
+     "crates/rodas5p-integrators/src/frg_attempt.rs"
+    ],
+    "examples": [
+     "crates/vigilode/examples/vr3b_frozen_table_audit.rs",
+     "crates/vigilode/examples/vr3c_collocation_table_audit.rs"
+    ]
+   },
+   "unique_public_names": 21
+  },
+  {
+   "module": "rodas5p_integrators::packet_window",
+   "lines": 2105,
+   "consumer_class": "examples only",
+   "counts": {
+    "src_not_reached": 6,
+    "tests": 12,
+    "examples": 3,
+    "src_reached": 0,
+    "research_binaries": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/nonlinear_homotopy.rs",
+     "crates/rodas5p-integrators/src/damped_packet.rs",
+     "crates/rodas5p-integrators/src/packet_verified_trajectory.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/production_audit_packet_verified.rs",
+     "crates/rodas5p-integrators/tests/all_dag_a01_packet.rs",
+     "crates/rodas5p-integrators/tests/production_audit_damped_packet.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-integrators/examples/damped_packet_run.rs",
+     "crates/rodas5p-integrators/examples/packet_verified_run.rs",
+     "crates/rodas5p-integrators/examples/packet_adaptive_run.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": []
+   },
+   "unique_public_names": 12
+  },
+  {
+   "module": "rodas5p_integrators::outward_certificate",
+   "lines": 1960,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "src_not_reached": 4,
+    "tests": 11,
+    "research_binaries": 2,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/actual_k_homotopy.rs",
+     "crates/rodas5p-integrators/src/transactional_q1_q2.rs",
+     "crates/rodas5p-integrators/src/stage_chart_candidate.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/thread_transfer_radius_policy.rs",
+     "crates/rodas5p-integrators/tests/outward_certificate_contracts.rs",
+     "crates/rodas5p-integrators/tests/int04_stage_chart.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/r3_campaigns.rs",
+     "crates/rodas5p-cli/src/r4_studies.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 26
+  },
+  {
+   "module": "rodas5p_integrators::transactional_q1_q2",
+   "lines": 1942,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_not_reached": 2,
+    "src_reached": 2,
+    "tests": 10,
+    "examples": 1,
+    "research_binaries": 4
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/g3_fused_adaptive_gate.rs",
+     "crates/rodas5p-integrators/src/g1_transactional_gate.rs"
+    ],
+    "src_reached": [
+     "crates/rodas5p-integrators/src/dense_output_v2.rs",
+     "crates/rodas5p-integrators/src/integrate.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/transactional_q1_q2_adaptive.rs",
+     "crates/rodas5p-integrators/tests/dense_output_v2_contracts.rs",
+     "crates/rodas5p-integrators/tests/thread_transfer_mf_workspace.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-integrators/examples/vigilode_r7_native_comparison.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/r3_campaigns.rs",
+     "crates/rodas5p-cli/src/triage_arms.rs",
+     "crates/rodas5p-cli/src/r4_studies.rs"
+    ]
+   },
+   "unique_public_names": 21
+  },
+  {
+   "module": "rodas5p_integrators::homotopy",
+   "lines": 1843,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_not_reached": 8,
+    "src_reached": 2,
+    "tests": 11,
+    "research_binaries": 3
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/transactional_q1_q2.rs",
+     "crates/rodas5p-integrators/src/unified_screen.rs",
+     "crates/rodas5p-integrators/src/candidates.rs"
+    ],
+    "src_reached": [
+     "crates/rodas5p-integrators/src/dense_output_v2.rs",
+     "crates/rodas5p-integrators/src/integrate.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/dense_output_v2_contracts.rs",
+     "crates/rodas5p-integrators/tests/homotopy_policy_contracts.rs",
+     "crates/rodas5p-integrators/tests/linearized_certificate_contracts.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/triage_arms.rs",
+     "crates/rodas5p-cli/src/main.rs",
+     "crates/rodas5p-fair-ab/src/adaptive_global_error.rs"
+    ]
+   },
+   "unique_public_names": 33
+  },
+  {
+   "module": "rodas5p_integrators::audit2_research",
+   "lines": 1815,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 2,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/audit2_matrix_free_research.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/audit2_structured_correction_contracts.rs",
+     "crates/rodas5p-integrators/tests/audit2_matrix_free_common_w_contracts.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 25
+  },
+  {
+   "module": "rodas5p_integrators::packet_trajectory",
+   "lines": 1678,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "tests": 4,
+    "research_binaries": 1,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/packet_trajectory_contracts.rs",
+     "crates/rodas5p-integrators/tests/production_audit_packet.rs",
+     "crates/rodas5p-integrators/tests/production_audit_verified_trajectory.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-fair-ab/src/packet_benchmark.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 19
+  },
+  {
+   "module": "rodas5p_integrators::scientific_corpus_v2",
+   "lines": 1427,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 11,
+    "research_binaries": 5,
+    "examples": 3,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/scientific_validity_v2_gate.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/scientific_corpus_v2_1_calibration_oracle.rs",
+     "crates/rodas5p-integrators/tests/scientific_corpus_v2_spectral_contracts.rs",
+     "crates/rodas5p-integrators/tests/scientific_validity_v2_gates.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/main.rs",
+     "crates/rodas5p-cli/src/triage.rs",
+     "crates/rodas5p-fair-ab/src/two_arm_campaign_v3.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-fair-ab/examples/semilinear_fixed_h_order.rs",
+     "crates/rodas5p-fair-ab/examples/two_arm_v3_calibration96.rs",
+     "crates/rodas5p-fair-ab/examples/semilinear_f033_ablation.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 9
+  },
+  {
+   "module": "rodas5p_integrators::g4_s5b0_regime_atlas",
+   "lines": 1415,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "src_not_reached": 2,
+    "tests": 9,
+    "research_binaries": 1,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/g4_s5b0_trace_authority.rs",
+     "crates/rodas5p-integrators/src/a1_two_arm_receipt.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/v37_continuation_transaction_contracts.rs",
+     "crates/rodas5p-integrators/tests/enforced_prefix_budget_runner_contracts.rs",
+     "crates/rodas5p-integrators/tests/constants_provenance_contracts.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/main.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 52
+  },
+  {
+   "module": "rodas5p_core::nonnormal_observers",
+   "lines": 1357,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "tests": 2,
+    "src_not_reached": 2,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-core/tests/nonnormal_observers_contracts.rs",
+     "crates/vigilode/tests/holdout_and_global_order_contracts.rs"
+    ],
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/frg_adapters.rs",
+     "crates/rodas5p-integrators/src/frg_reconstruction_goal.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 38
+  },
+  {
+   "module": "rodas5p_integrators::audit2_reusable_transaction_research",
+   "lines": 1337,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 3,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/audit2_bateman_real_client_research.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/audit0930_reuse_certificate_contracts.rs",
+     "crates/rodas5p-integrators/tests/audit2_reusable_preconditioner_transaction_contracts.rs",
+     "crates/rodas5p-integrators/tests/audit2_real_client_authority_contracts.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 27
+  },
+  {
+   "module": "rodas5p_integrators::audit2_bateman_real_client_research",
+   "lines": 1315,
+   "consumer_class": "examples only",
+   "counts": {
+    "tests": 1,
+    "examples": 1,
+    "src_reached": 0,
+    "research_binaries": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/audit2_real_client_authority_contracts.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-integrators/examples/audit2_bateman_local_six_case.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": []
+   },
+   "unique_public_names": 25
+  },
+  {
+   "module": "rodas5p_integrators::frg_inner_budget",
+   "lines": 1230,
+   "consumer_class": "tests only",
+   "counts": {
+    "tests": 5,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0,
+    "src_not_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/r2_workspace_contracts.rs",
+     "crates/rodas5p-integrators/tests/r2_affine_contracts.rs",
+     "crates/rodas5p-integrators/tests/r2_affine_pilot.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": [],
+    "src_not_reached": []
+   },
+   "unique_public_names": 5
+  },
+  {
+   "module": "rodas5p_integrators::frg_stage_enclosure",
+   "lines": 1215,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 4,
+    "tests": 4,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/frg_guard.rs",
+     "crates/rodas5p-integrators/src/frg_inner_budget.rs",
+     "crates/rodas5p-integrators/src/frg_discrete_goal.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/frg_guard_contract.rs",
+     "crates/rodas5p-integrators/tests/r2_affine_contracts.rs",
+     "crates/rodas5p-integrators/tests/frg_stage_dual.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 13
+  },
+  {
+   "module": "rodas5p_integrators::stage_clients::assembly::engine",
+   "lines": 1215,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_reached": 1
+   },
+   "examples_of_reference": {
+    "src_reached": [
+     "crates/rodas5p-integrators/src/stage_clients/assembly.rs"
+    ]
+   },
+   "unique_public_names": 0
+  },
+  {
+   "module": "rodas5p_integrators::rhs_telemetry",
+   "lines": 1150,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "tests": 1,
+    "research_binaries": 1,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/rhs_telemetry_contracts.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/main.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 18
+  },
+  {
+   "module": "rodas5p_integrators::g4_s5b3_attempt_geometry",
+   "lines": 1117,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "tests": 2,
+    "research_binaries": 1,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/p1_00_tolerance_scaled_attempt_geometry_contracts.rs",
+     "crates/rodas5p-integrators/tests/g4_s5b3_attempt_geometry_contracts.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/main.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 11
+  },
+  {
+   "module": "rodas5p_integrators::fourier_path_certificate",
+   "lines": 1099,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_not_reached": 3,
+    "src_reached": 1,
+    "tests": 5
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/fourier_path_candidate.rs",
+     "crates/rodas5p-integrators/src/retro_temporal.rs",
+     "crates/rodas5p-integrators/src/fourier_path_candidate/warp.rs"
+    ],
+    "src_reached": [
+     "crates/rodas5p-integrators/src/retro_portfolio.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/warp_pp06_contracts.rs",
+     "crates/rodas5p-integrators/tests/pp05_fourier_client.rs",
+     "crates/rodas5p-integrators/tests/pp06_fourier_fft.rs"
+    ]
+   },
+   "unique_public_names": 10
+  },
+  {
+   "module": "rodas5p_integrators::packet_curve",
+   "lines": 1069,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 6,
+    "tests": 7,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/packet_window.rs",
+     "crates/rodas5p-integrators/src/nonlinear_homotopy.rs",
+     "crates/rodas5p-integrators/src/damped_packet.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/all_dag_a01_packet.rs",
+     "crates/rodas5p-integrators/tests/production_audit_packet_curve_output.rs",
+     "crates/rodas5p-integrators/tests/production_audit_packet_curve.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 7
+  },
+  {
+   "module": "rodas5p_core::taylor_phi_total",
+   "lines": 1032,
+   "consumer_class": "tests only",
+   "counts": {
+    "tests": 3,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0,
+    "src_not_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-core/tests/fused_normalization_contract.rs",
+     "crates/rodas5p-core/tests/pp11_taylor_fused_total_contracts.rs",
+     "crates/rodas5p-core/tests/pp11_taylor_fused_total_study.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": [],
+    "src_not_reached": []
+   },
+   "unique_public_names": 15
+  },
+  {
+   "module": "rodas5p_integrators::audit2_matrix_free_research",
+   "lines": 1001,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 2,
+    "tests": 2,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/audit2_bateman_real_client_research.rs",
+     "crates/rodas5p-integrators/src/audit2_reusable_transaction_research.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/audit2_reusable_preconditioner_transaction_contracts.rs",
+     "crates/rodas5p-integrators/tests/audit2_matrix_free_common_w_contracts.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 16
+  },
+  {
+   "module": "rodas5p_integrators::retro_hybrid_reset",
+   "lines": 994,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 1,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/vigilode/src/polynomial_events.rs"
+    ],
+    "tests": [
+     "crates/vigilode/tests/hybrid_reset_contracts.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 11
+  },
+  {
+   "module": "rodas5p_integrators::unified_screen",
+   "lines": 956,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 1,
+    "research_binaries": 1,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/unified_gates.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/unified_candidate_contracts.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/main.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 8
+  },
+  {
+   "module": "rodas5p_core::nonnormal_certificate",
+   "lines": 949,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 2,
+    "tests": 9,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-core/src/taylor_phi_total.rs",
+     "crates/rodas5p-core/src/residual_gain.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-core/tests/rev02_nonnormal_contracts.rs",
+     "crates/rodas5p-core/tests/pp11_taylor_fused_total_contracts.rs",
+     "crates/rodas5p-core/tests/safe_enclosure_probes.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 15
+  },
+  {
+   "module": "rodas5p_integrators::polynomial_resolvent",
+   "lines": 937,
+   "consumer_class": "examples only",
+   "counts": {
+    "src_not_reached": 2,
+    "tests": 5,
+    "examples": 5,
+    "src_reached": 0,
+    "research_binaries": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/frg_observation.rs",
+     "crates/rodas5p-integrators/src/conditioned_polynomial.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/frontier_polynomial_provider.rs",
+     "crates/rodas5p-integrators/tests/frg_observation_closure.rs",
+     "crates/rodas5p-integrators/tests/polynomial_refinement_contracts.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-integrators/examples/frontier_polynomial_provider.rs",
+     "crates/rodas5p-integrators/examples/frontier_polynomial.rs",
+     "crates/rodas5p-integrators/examples/algebraic_refinement_bench.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": []
+   },
+   "unique_public_names": 26
+  },
+  {
+   "module": "rodas5p_integrators::w5_frozen",
+   "lines": 929,
+   "consumer_class": "examples only",
+   "counts": {
+    "tests": 1,
+    "examples": 1,
+    "src_reached": 0,
+    "research_binaries": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/uc_w5_frozen_contracts.rs"
+    ],
+    "examples": [
+     "crates/vigilode/examples/uc_w5_frozen.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": []
+   },
+   "unique_public_names": 12
+  },
+  {
+   "module": "rodas5p_integrators::rodas5p_fast_small",
+   "lines": 922,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_reached": 1,
+    "src_not_reached": 1,
+    "tests": 5,
+    "examples": 1,
+    "research_binaries": 2
+   },
+   "examples_of_reference": {
+    "src_reached": [
+     "crates/rodas5p-integrators/src/rodas5p_fast.rs"
+    ],
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/rodas5p_fast_small_batch.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/a1_zero_tolerance_scale.rs",
+     "crates/rodas5p-integrators/tests/spd06_small_static_stages.rs",
+     "crates/rodas5p-integrators/tests/dp02_attempted_callback_counters.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-integrators/examples/component_benchmark_native.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/stiff_benchmark.rs",
+     "crates/rodas5p-cli/src/triage_arms.rs"
+    ]
+   },
+   "unique_public_names": 9
+  },
+  {
+   "module": "rodas5p_integrators::audit2_stage_certificate_research",
+   "lines": 903,
+   "consumer_class": "tests only",
+   "counts": {
+    "tests": 1,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0,
+    "src_not_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/audit2_stage_certificate_contracts.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": [],
+    "src_not_reached": []
+   },
+   "unique_public_names": 23
+  },
+  {
+   "module": "rodas5p_integrators::transaction",
+   "lines": 902,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_reached": 3,
+    "tests": 12,
+    "src_not_reached": 1,
+    "research_binaries": 2
+   },
+   "examples_of_reference": {
+    "src_reached": [
+     "crates/rodas5p-krylov/src/gmres_staged.rs",
+     "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+     "crates/rodas5p-integrators/src/exponential.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-krylov/tests/staged_solve_telemetry.rs",
+     "crates/rodas5p-integrators/tests/residual_acceptance_contract.rs",
+     "crates/rodas5p-integrators/tests/rnext03_posthoc_invariant.rs"
+    ],
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/g4_s5b0_regime_atlas.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-fair-ab/src/contracts.rs",
+     "crates/rodas5p-fair-ab/src/adapters.rs"
+    ]
+   },
+   "unique_public_names": 20
+  },
+  {
+   "module": "rodas5p_integrators::retro_nonlinear",
+   "lines": 895,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_reached": 1,
+    "tests": 1
+   },
+   "examples_of_reference": {
+    "src_reached": [
+     "crates/rodas5p-integrators/src/retro_portfolio.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/retro_nonlinear_contracts.rs"
+    ]
+   },
+   "unique_public_names": 2
+  },
+  {
+   "module": "rodas5p_core::polynomial_action::router",
+   "lines": 891,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_reached": 1,
+    "src_not_reached": 1,
+    "tests": 4
+   },
+   "examples_of_reference": {
+    "src_reached": [
+     "crates/rodas5p-core/src/polynomial_action.rs"
+    ],
+    "src_not_reached": [
+     "crates/rodas5p-core/src/polynomial_router.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-core/tests/pp08_laguerre_router_contracts.rs",
+     "crates/rodas5p-core/tests/leja_total_holdout.rs",
+     "crates/rodas5p-core/tests/polynomial_single_backend_router.rs"
+    ]
+   },
+   "unique_public_names": 12
+  },
+  {
+   "module": "rodas5p_integrators::g3_fused_adaptive_gate",
+   "lines": 888,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 2,
+    "research_binaries": 1,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/g4_s5b3_attempt_geometry.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/g3_fused_adaptive_gate_contracts.rs",
+     "crates/rodas5p-integrators/tests/r3_phi_transform_authority_contracts.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/main.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 12
+  },
+  {
+   "module": "rodas5p_integrators::homotopy_experiments",
+   "lines": 879,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 1,
+    "research_binaries": 1,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/homotopy_order_policy.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/homotopy_policy_contracts.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/main.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 9
+  },
+  {
+   "module": "rodas5p_integrators::common_w_gate",
+   "lines": 874,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "tests": 1,
+    "research_binaries": 1,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/common_w_gate_contracts.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/main.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 5
+  },
+  {
+   "module": "rodas5p_integrators::homotopy_order_policy",
+   "lines": 869,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "tests": 1,
+    "research_binaries": 1,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/homotopy_policy_contracts.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/main.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 9
+  },
+  {
+   "module": "rodas5p_integrators::ptsw2b",
+   "lines": 869,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 2,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/homotopy.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/ptsw2b_contracts.rs",
+     "crates/rodas5p-integrators/tests/ppsw1_6b_contracts.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 5
+  },
+  {
+   "module": "rodas5p_integrators::stage_batch",
+   "lines": 851,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "tests": 1,
+    "research_binaries": 1,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/stage_batch_contracts.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/main.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 5
+  },
+  {
+   "module": "rodas5p_integrators::frg_reconstruction_goal",
+   "lines": 850,
+   "consumer_class": "tests only",
+   "counts": {
+    "tests": 3,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0,
+    "src_not_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/frg_reconstruction_goal.rs",
+     "crates/rodas5p-integrators/tests/stage_clients_dense_identity.rs",
+     "crates/rodas5p-integrators/tests/stage_clients_speculative_contracts.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": [],
+    "src_not_reached": []
+   },
+   "unique_public_names": 7
+  },
+  {
+   "module": "rodas5p_core::shared_shift_policy",
+   "lines": 841,
+   "consumer_class": "tests only",
+   "counts": {
+    "tests": 2,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0,
+    "src_not_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-core/tests/pp03_rhs_compression.rs",
+     "crates/rodas5p-core/tests/pp04_shared_shift_policy.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": [],
+    "src_not_reached": []
+   },
+   "unique_public_names": 14
+  },
+  {
+   "module": "rodas5p_integrators::bound_pr101",
+   "lines": 841,
+   "consumer_class": "tests only",
+   "counts": {
+    "tests": 1,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0,
+    "src_not_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/production_audit_pr101_provider.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": [],
+    "src_not_reached": []
+   },
+   "unique_public_names": 9
+  },
+  {
+   "module": "rodas5p_integrators::frg_guard",
+   "lines": 837,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_not_reached": 2,
+    "src_reached": 2,
+    "tests": 1
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/g4_s5b0_regime_atlas.rs",
+     "crates/rodas5p-integrators/src/frg_inner_budget.rs"
+    ],
+    "src_reached": [
+     "crates/rodas5p-integrators/src/g4_s5b0_inner_tolerance.rs",
+     "crates/rodas5p-integrators/src/integrate.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/frg_guard_contract.rs"
+    ]
+   },
+   "unique_public_names": 13
+  },
+  {
+   "module": "rodas5p_integrators::unified_gates",
+   "lines": 834,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "tests": 1,
+    "research_binaries": 1,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/unified_candidate_contracts.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/main.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 6
+  },
+  {
+   "module": "rodas5p_integrators::problems",
+   "lines": 825,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_not_reached": 13,
+    "src_reached": 1,
+    "tests": 80,
+    "examples": 2,
+    "research_binaries": 6
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/g3_fused_adaptive_gate.rs",
+     "crates/rodas5p-integrators/src/g4_s5b0_regime_atlas.rs",
+     "crates/rodas5p-integrators/src/unified_screen.rs"
+    ],
+    "src_reached": [
+     "crates/rodas5p-integrators/src/radau.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/stage_clients_assembly_identity.rs",
+     "crates/rodas5p-integrators/tests/stage_clients_krylov_alloc.rs",
+     "crates/rodas5p-integrators/tests/adaptive_bdf_contracts.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-integrators/examples/verified_residual_compare.rs",
+     "crates/rodas5p-integrators/examples/sp04_zero_start_profile.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/stiff_benchmark.rs",
+     "crates/rodas5p-cli/src/r3_campaigns.rs",
+     "crates/rodas5p-cli/src/triage.rs"
+    ]
+   },
+   "unique_public_names": 9
+  },
+  {
+   "module": "rodas5p_integrators::retro_temporal",
+   "lines": 777,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_reached": 1,
+    "tests": 2
+   },
+   "examples_of_reference": {
+    "src_reached": [
+     "crates/rodas5p-integrators/src/retro_portfolio.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/retro_portfolio_contracts.rs",
+     "crates/rodas5p-integrators/tests/retro_temporal_contracts.rs"
+    ]
+   },
+   "unique_public_names": 2
+  },
+  {
+   "module": "rodas5p_integrators::path_controller",
+   "lines": 764,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "tests": 1,
+    "research_binaries": 1,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/homotopy_path_controller_contracts.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/main.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 8
+  },
+  {
+   "module": "rodas5p_integrators::frg_stage_dual",
+   "lines": 754,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 2,
+    "tests": 2,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/frg_inner_budget.rs",
+     "crates/rodas5p-integrators/src/frg_discrete_goal.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/r2_affine_contracts.rs",
+     "crates/rodas5p-integrators/tests/frg_stage_dual.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 11
+  },
+  {
+   "module": "rodas5p_core::frg_connection",
+   "lines": 753,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "tests": 2,
+    "src_reached": 1,
+    "src_not_reached": 3,
+    "research_binaries": 1
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-core/tests/frg_connection.rs",
+     "crates/rodas5p-integrators/tests/frg_adapter_examples.rs"
+    ],
+    "src_reached": [
+     "crates/rodas5p-krylov/src/lgmres_into.rs"
+    ],
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/frg_observation.rs",
+     "crates/rodas5p-integrators/src/frg_adapters.rs",
+     "crates/rodas5p-integrators/src/frg_discrete_goal.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/bin/allocation_audit.rs"
+    ]
+   },
+   "unique_public_names": 10
+  },
+  {
+   "module": "rodas5p_integrators::frg_discrete_goal",
+   "lines": 752,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "src_not_reached": 2,
+    "tests": 7,
+    "research_binaries": 3,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/unified_gates.rs",
+     "crates/rodas5p-integrators/src/frg_stage_enclosure.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/fixed_point_continuation_contracts.rs",
+     "crates/rodas5p-integrators/tests/q2_diagnostic_replacement_contracts.rs",
+     "crates/rodas5p-integrators/tests/frg_discrete_goal.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/main.rs",
+     "crates/rodas5p-fair-ab/src/paired_timing.rs",
+     "crates/vigilode-bench/src/harness.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 12
+  },
+  {
+   "module": "rodas5p_integrators::packet_verified_trajectory",
+   "lines": 737,
+   "consumer_class": "examples only",
+   "counts": {
+    "src_not_reached": 4,
+    "tests": 3,
+    "examples": 3,
+    "src_reached": 0,
+    "research_binaries": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/packet_window.rs",
+     "crates/rodas5p-integrators/src/nonlinear_homotopy.rs",
+     "crates/rodas5p-integrators/src/damped_packet.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/production_audit_packet_verified.rs",
+     "crates/rodas5p-integrators/tests/production_audit_damped_packet.rs",
+     "crates/rodas5p-integrators/tests/production_audit_packet_adaptive.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-integrators/examples/damped_packet_run.rs",
+     "crates/rodas5p-integrators/examples/packet_verified_run.rs",
+     "crates/rodas5p-integrators/examples/packet_adaptive_run.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": []
+   },
+   "unique_public_names": 11
+  },
+  {
+   "module": "rodas5p_integrators::nonlinear_homotopy",
+   "lines": 713,
+   "consumer_class": "examples only",
+   "counts": {
+    "tests": 1,
+    "examples": 1,
+    "src_reached": 0,
+    "research_binaries": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/nonlinear_homotopy_contracts.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-integrators/examples/nonlinear_homotopy_run.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": []
+   },
+   "unique_public_names": 7
+  },
+  {
+   "module": "rodas5p_core::complex_shift_jet",
+   "lines": 712,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "tests": 4,
+    "src_not_reached": 3,
+    "src_reached": 1
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-core/tests/pp16_complex_shift_study.rs",
+     "crates/rodas5p-core/tests/pp16_complex_shift_contracts.rs",
+     "crates/rodas5p-integrators/tests/audit2_stage_certificate_contracts.rs"
+    ],
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/gray_scott_verified.rs",
+     "crates/rodas5p-integrators/src/audit2_stage_certificate_research.rs",
+     "crates/rodas5p-integrators/src/generic_verified.rs"
+    ],
+    "src_reached": [
+     "crates/rodas5p-integrators/src/dense_output_v2.rs"
+    ]
+   },
+   "unique_public_names": 16
+  },
+  {
+   "module": "rodas5p_integrators::frg_observation",
+   "lines": 682,
+   "consumer_class": "tests only",
+   "counts": {
+    "tests": 1,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0,
+    "src_not_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/frg_observation_closure.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": [],
+    "src_not_reached": []
+   },
+   "unique_public_names": 5
+  },
+  {
+   "module": "rodas5p_integrators::g2_exponential_gate",
+   "lines": 679,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "tests": 1,
+    "research_binaries": 1,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/g2_exponential_gate_contracts.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/main.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 13
+  },
+  {
+   "module": "rodas5p_core::n01_mass_action_owner",
+   "lines": 675,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 3,
+    "tests": 4,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/n01_mass_action_client.rs",
+     "crates/rodas5p-integrators/src/n01_frozen_source_bundle.rs",
+     "crates/vigilode-coupled/src/n01_derivative_free.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/n01_frozen_source_bundle_contract.rs",
+     "crates/vigilode-coupled/tests/n01_df_value_stage_contract.rs",
+     "crates/vigilode-coupled/tests/n01_df_c8_work_precision.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 9
+  },
+  {
+   "module": "rodas5p_integrators::g4_prefix_kernel_gate",
+   "lines": 674,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "tests": 1,
+    "research_binaries": 1,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/g4_prefix_kernel_gate_contracts.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/main.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 5
+  },
+  {
+   "module": "rodas5p_integrators::scientific_validity_v2_gate",
+   "lines": 665,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "tests": 4,
+    "research_binaries": 3,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/scientific_validity_v2_gates.rs",
+     "crates/rodas5p-cli/tests/scientific_validity_v2_cli_contracts.rs",
+     "crates/rodas5p-fair-ab/tests/two_arm_v3_campaign_contracts.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/main.rs",
+     "crates/rodas5p-fair-ab/src/two_arm_campaign_v3.rs",
+     "crates/rodas5p-fair-ab/src/scientific_validity_v2_campaign.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 18
+  },
+  {
+   "module": "rodas5p_core::leja_setup_work",
+   "lines": 662,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 2,
+    "tests": 3,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-core/src/polynomial_router.rs",
+     "crates/rodas5p-core/src/leja_action.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-core/tests/leja_total_contract.rs",
+     "crates/rodas5p-core/tests/leja_setup_work_contract.rs",
+     "crates/rodas5p-core/tests/production_audit_leja_arithmetic_oracle.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 42
+  },
+  {
+   "module": "rodas5p_integrators::frg_adapters",
+   "lines": 661,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 1,
+    "src_reached": 1
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/retro_hybrid_reset.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/frg_adapter_examples.rs"
+    ],
+    "src_reached": [
+     "crates/vigilode/src/events.rs"
+    ]
+   },
+   "unique_public_names": 12
+  },
+  {
+   "module": "rodas5p_integrators::packet_curve_output",
+   "lines": 646,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 6,
+    "tests": 6,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/packet_window.rs",
+     "crates/rodas5p-integrators/src/nonlinear_homotopy.rs",
+     "crates/rodas5p-integrators/src/damped_packet.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/all_dag_a01_packet.rs",
+     "crates/rodas5p-integrators/tests/production_audit_packet_curve_output.rs",
+     "crates/rodas5p-integrators/tests/production_audit_packet_unequal_reference.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 10
+  },
+  {
+   "module": "rodas5p_integrators::damped_packet",
+   "lines": 642,
+   "consumer_class": "examples only",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 1,
+    "examples": 1,
+    "src_reached": 0,
+    "research_binaries": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/nonlinear_homotopy.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/production_audit_damped_packet.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-integrators/examples/damped_packet_run.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": []
+   },
+   "unique_public_names": 8
+  },
+  {
+   "module": "rodas5p_integrators::causal_majorant",
+   "lines": 622,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 4,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/outward_certificate.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/thread_transfer_radius_policy.rs",
+     "crates/rodas5p-integrators/tests/thread_transfer_path_action.rs",
+     "crates/rodas5p-integrators/tests/native_reaudit_radius_contracts.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 14
+  },
+  {
+   "module": "rodas5p_integrators::rodas5p_fast_small_batch",
+   "lines": 610,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "tests": 3,
+    "research_binaries": 2,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/a1_zero_tolerance_scale.rs",
+     "crates/rodas5p-integrators/tests/dp02_attempted_callback_counters.rs",
+     "crates/rodas5p-integrators/tests/spd08_small_ensemble_lanes.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/stiff_benchmark.rs",
+     "crates/rodas5p-cli/src/triage_arms.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 4
+  },
+  {
+   "module": "rodas5p_integrators::mol::reaction",
+   "lines": 605,
+   "consumer_class": "examples only",
+   "counts": {
+    "tests": 6,
+    "examples": 9,
+    "src_reached": 0,
+    "research_binaries": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/auto_line_stage_contracts.rs",
+     "crates/rodas5p-integrators/tests/vr0b_mol_recovery.rs",
+     "crates/rodas5p-integrators/tests/vr0b_refinement_contract.rs"
+    ],
+    "examples": [
+     "crates/vigilode/examples/vr5c_mol.rs",
+     "crates/vigilode/examples/vr2c_cache_parity.rs",
+     "crates/vigilode/examples/vr5a_mol_switch.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": []
+   },
+   "unique_public_names": 4
+  },
+  {
+   "module": "rodas5p_integrators::physical_error_budget",
+   "lines": 575,
+   "consumer_class": "examples only",
+   "counts": {
+    "tests": 1,
+    "examples": 5,
+    "src_reached": 0,
+    "research_binaries": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/frontier_physical_budget.rs"
+    ],
+    "examples": [
+     "crates/vigilode/examples/vr4c_screen_suffix.rs",
+     "crates/vigilode/examples/vr4b_signed_defect.rs",
+     "crates/vigilode/examples/vr4c_suffix_stress.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": []
+   },
+   "unique_public_names": 20
+  },
+  {
+   "module": "rodas5p_core::transform_bound",
+   "lines": 561,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_reached": 1,
+    "tests": 3
+   },
+   "examples_of_reference": {
+    "src_reached": [
+     "crates/rodas5p-core/src/polynomial_action.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-core/tests/r4_polynomial_contracts.rs",
+     "crates/rodas5p-core/tests/r4_transform_bound_contracts.rs",
+     "crates/rodas5p-core/tests/transform_bound_contracts.rs"
+    ]
+   },
+   "unique_public_names": 6
+  },
+  {
+   "module": "rodas5p_integrators::stage_clients::speculative",
+   "lines": 558,
+   "consumer_class": "tests only",
+   "counts": {
+    "tests": 4,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0,
+    "src_not_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/stage_clients_speculative_measure.rs",
+     "crates/rodas5p-integrators/tests/stage_clients_speculative_problems.rs",
+     "crates/rodas5p-integrators/tests/stage_clients_speculative_alloc.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": [],
+    "src_not_reached": []
+   },
+   "unique_public_names": 10
+  },
+  {
+   "module": "rodas5p_integrators::fixed_point_continuation",
+   "lines": 557,
+   "consumer_class": "examples only",
+   "counts": {
+    "tests": 1,
+    "examples": 2,
+    "src_not_reached": 1,
+    "src_reached": 0,
+    "research_binaries": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/fixed_point_continuation_contracts.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-integrators/examples/conditional_continuation_sweep.rs",
+     "crates/rodas5p-integrators/examples/fixed_point_continuation_bench.rs"
+    ],
+    "src_not_reached": [
+     "crates/vigilode/src/structured.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": []
+   },
+   "unique_public_names": 11
+  },
+  {
+   "module": "rodas5p_integrators::collective_direct",
+   "lines": 556,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 3,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/collective_rodas5p.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/collective_rodas5p_contracts.rs",
+     "crates/rodas5p-integrators/tests/production_audit_collective_direct.rs",
+     "crates/rodas5p-integrators/tests/all_dag_a06_direct.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 4
+  },
+  {
+   "module": "rodas5p_integrators::stage_target_policy",
+   "lines": 530,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_not_reached": 2,
+    "src_reached": 1,
+    "tests": 1,
+    "examples": 1
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/certified_budget.rs",
+     "crates/vigilode/src/causal_budget.rs"
+    ],
+    "src_reached": [
+     "crates/rodas5p-integrators/src/rodas5p_lagged.rs"
+    ],
+    "tests": [
+     "crates/vigilode/tests/causal_budget_contracts.rs"
+    ],
+    "examples": [
+     "crates/vigilode/examples/causal_budget_pilot.rs"
+    ]
+   },
+   "unique_public_names": 15
+  },
+  {
+   "module": "rodas5p_integrators::pr101_verified",
+   "lines": 529,
+   "consumer_class": "examples only",
+   "counts": {
+    "src_not_reached": 2,
+    "tests": 4,
+    "examples": 2,
+    "src_reached": 0,
+    "research_binaries": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/bound_pr101.rs",
+     "crates/rodas5p-integrators/src/generic_verified.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/production_audit_pr101_cloud.rs",
+     "crates/rodas5p-integrators/tests/global_budget_contracts.rs",
+     "crates/rodas5p-integrators/tests/independent_pr101_review.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-integrators/examples/verified_residual_compare.rs",
+     "crates/rodas5p-integrators/examples/pr101_verified_run.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": []
+   },
+   "unique_public_names": 6
+  },
+  {
+   "module": "rodas5p_krylov::secant_preconditioner",
+   "lines": 519,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_reached": 2,
+    "tests": 1
+   },
+   "examples_of_reference": {
+    "src_reached": [
+     "crates/rodas5p-krylov/src/gmres.rs",
+     "crates/rodas5p-krylov/src/gmres_into.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-krylov/tests/secant_preconditioner_contracts.rs"
+    ]
+   },
+   "unique_public_names": 6
+  },
+  {
+   "module": "rodas5p_integrators::collective_model",
+   "lines": 516,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "src_not_reached": 10,
+    "tests": 28,
+    "examples": 7,
+    "research_binaries": 1,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/packet_window.rs",
+     "crates/rodas5p-integrators/src/collective_rodas5p.rs",
+     "crates/rodas5p-integrators/src/actual_k_homotopy.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/production_audit_packet_verified.rs",
+     "crates/rodas5p-integrators/tests/global_budget_contracts.rs",
+     "crates/rodas5p-integrators/tests/production_audit_bound_collective.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-integrators/examples/nonlinear_homotopy_run.rs",
+     "crates/rodas5p-integrators/examples/actual_k_homotopy_run.rs",
+     "crates/rodas5p-integrators/examples/damped_packet_run.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-fair-ab/src/packet_benchmark.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 7
+  },
+  {
+   "module": "rodas5p_integrators::chart_transport",
+   "lines": 491,
+   "consumer_class": "tests only",
+   "counts": {
+    "tests": 3,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0,
+    "src_not_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/native_reaudit_chart_transport.rs",
+     "crates/rodas5p-integrators/tests/rnext05_chart_provider.rs",
+     "crates/rodas5p-integrators/tests/rvj_integration_boundaries.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": [],
+    "src_not_reached": []
+   },
+   "unique_public_names": 10
+  },
+  {
+   "module": "rodas5p_integrators::actual_k_homotopy",
+   "lines": 484,
+   "consumer_class": "examples only",
+   "counts": {
+    "tests": 1,
+    "examples": 1,
+    "src_reached": 0,
+    "research_binaries": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/actual_k_homotopy_contracts.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-integrators/examples/actual_k_homotopy_run.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": []
+   },
+   "unique_public_names": 8
+  },
+  {
+   "module": "rodas5p_integrators::generic_verified",
+   "lines": 474,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_not_reached": 1,
+    "src_reached": 1,
+    "tests": 3,
+    "examples": 2
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/gray_scott_verified.rs"
+    ],
+    "src_reached": [
+     "crates/rodas5p-integrators/src/global_budget.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/global_budget_contracts.rs",
+     "crates/rodas5p-integrators/tests/all_dag_a05_verified.rs",
+     "crates/rodas5p-integrators/tests/all_dag_a11_verified.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-integrators/examples/gray_scott_verified_run.rs",
+     "crates/rodas5p-integrators/examples/verified_residual_compare.rs"
+    ]
+   },
+   "unique_public_names": 9
+  },
+  {
+   "module": "rodas5p_core::polynomial_router",
+   "lines": 465,
+   "consumer_class": "tests only",
+   "counts": {
+    "tests": 1,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0,
+    "src_not_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-core/tests/guarded_polynomial_router.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": [],
+    "src_not_reached": []
+   },
+   "unique_public_names": 10
+  },
+  {
+   "module": "rodas5p_integrators::g1_transactional_gate",
+   "lines": 450,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 1,
+    "research_binaries": 1,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/g3_fused_adaptive_gate.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/g1_transactional_gate.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/main.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 6
+  },
+  {
+   "module": "rodas5p_core::invariant_module",
+   "lines": 443,
+   "consumer_class": "examples only",
+   "counts": {
+    "tests": 2,
+    "examples": 1,
+    "src_reached": 0,
+    "research_binaries": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-core/tests/invariant_module_contracts.rs",
+     "crates/rodas5p-core/tests/frg_connection.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-core/examples/invariant_module_bench.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": []
+   },
+   "unique_public_names": 8
+  },
+  {
+   "module": "rodas5p_core::laguerre_adjoint",
+   "lines": 427,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_reached": 1,
+    "src_not_reached": 2,
+    "tests": 8
+   },
+   "examples_of_reference": {
+    "src_reached": [
+     "crates/rodas5p-core/src/polynomial_action.rs"
+    ],
+    "src_not_reached": [
+     "crates/rodas5p-core/src/polynomial_router.rs",
+     "crates/rodas5p-core/src/polynomial_action/router.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-core/tests/pp08_laguerre_router_contracts.rs",
+     "crates/rodas5p-core/tests/polynomial_single_backend_router.rs",
+     "crates/rodas5p-core/tests/thread_transfer_laguerre_cache.rs"
+    ]
+   },
+   "unique_public_names": 12
+  },
+  {
+   "module": "rodas5p_core::warp_cubic",
+   "lines": 427,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "tests": 1,
+    "src_reached": 1
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-core/tests/warp_cubic_contracts.rs"
+    ],
+    "src_reached": [
+     "crates/rodas5p-integrators/src/retro_portfolio.rs"
+    ]
+   },
+   "unique_public_names": 8
+  },
+  {
+   "module": "rodas5p_core::shared_shift_jet",
+   "lines": 425,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "src_not_reached": 4,
+    "tests": 7,
+    "examples": 2,
+    "research_binaries": 2,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-core/src/complex_shift_jet.rs",
+     "crates/rodas5p-core/src/invariant_module.rs",
+     "crates/rodas5p-core/src/warp_cubic.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-core/tests/warp_cubic_contracts.rs",
+     "crates/rodas5p-core/tests/invariant_module_contracts.rs",
+     "crates/rodas5p-core/tests/pp03_rhs_compression.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-core/examples/shared_shift_jet_study.rs",
+     "crates/rodas5p-core/examples/invariant_module_bench.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-fair-ab/src/contracts.rs",
+     "crates/rodas5p-fair-ab/src/adapters.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 7
+  },
+  {
+   "module": "rodas5p_integrators::ppsw1_linear_backend",
+   "lines": 407,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_reached": 1,
+    "tests": 1,
+    "examples": 2
+   },
+   "examples_of_reference": {
+    "src_reached": [
+     "crates/rodas5p-integrators/src/ppsw1.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/ppsw1_linear_backend_contracts.rs"
+    ],
+    "examples": [
+     "crates/vigilode/examples/vr3a_causal_depth.rs",
+     "crates/vigilode/examples/vr3a_step_alloc.rs"
+    ]
+   },
+   "unique_public_names": 7
+  },
+  {
+   "module": "rodas5p_integrators::a1_two_arm_receipt",
+   "lines": 401,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "tests": 1,
+    "research_binaries": 1,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/a1_two_arm_receipt_contracts.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/main.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 7
+  },
+  {
+   "module": "rodas5p_integrators::certification",
+   "lines": 399,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 2,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/unified_screen.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/linearized_certificate_contracts.rs",
+     "crates/rodas5p-integrators/tests/unified_candidate_contracts.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 5
+  },
+  {
+   "module": "rodas5p_integrators::candidates",
+   "lines": 373,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "src_not_reached": 3,
+    "tests": 4,
+    "research_binaries": 2,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/unified_screen.rs",
+     "crates/rodas5p-integrators/src/unified_gates.rs",
+     "crates/rodas5p-integrators/src/native_gates.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/unified_candidate_contracts.rs",
+     "crates/rodas5p-integrators/tests/native_candidate_contracts.rs",
+     "crates/rodas5p-integrators/tests/ptsw2b_contracts.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/main.rs",
+     "crates/rodas5p-fair-ab/src/adaptive_global_error.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 11
+  },
+  {
+   "module": "rodas5p_integrators::collective_rodas5p",
+   "lines": 369,
+   "consumer_class": "examples only",
+   "counts": {
+    "tests": 4,
+    "examples": 2,
+    "src_reached": 0,
+    "research_binaries": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/collective_rodas5p_contracts.rs",
+     "crates/rodas5p-integrators/tests/collective_rodas5p_allocation_contract.rs",
+     "crates/rodas5p-integrators/tests/all_dag_a06_direct.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-integrators/examples/collective_structured_compare.rs",
+     "crates/vigilode/examples/m1_hardware_runner.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": []
+   },
+   "unique_public_names": 6
+  },
+  {
+   "module": "rodas5p_integrators::fourier_path_candidate::warp",
+   "lines": 347,
+   "consumer_class": "no reference found",
+   "counts": {
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0,
+    "src_not_reached": 0,
+    "tests": 0
+   },
+   "examples_of_reference": {
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": [],
+    "src_not_reached": [],
+    "tests": []
+   },
+   "unique_public_names": 1
+  },
+  {
+   "module": "rodas5p_integrators::stage_clients::assembly::multi",
+   "lines": 344,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_reached": 1,
+    "src_not_reached": 1,
+    "tests": 2
+   },
+   "examples_of_reference": {
+    "src_reached": [
+     "crates/rodas5p-integrators/src/stage_clients/assembly.rs"
+    ],
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/stage_clients/assembly/engine.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/stage_clients_assembly_check_corpus.rs",
+     "crates/rodas5p-integrators/tests/stage_clients_assembly_check_mc.rs"
+    ]
+   },
+   "unique_public_names": 4
+  },
+  {
+   "module": "rodas5p_integrators::stage_chart_candidate",
+   "lines": 330,
+   "consumer_class": "tests only",
+   "counts": {
+    "tests": 3,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0,
+    "src_not_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/int04_stage_chart.rs",
+     "crates/rodas5p-integrators/tests/int04_stage_chart_contracts.rs",
+     "crates/rodas5p-integrators/tests/rvj_integration_boundaries.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": [],
+    "src_not_reached": []
+   },
+   "unique_public_names": 4
+  },
+  {
+   "module": "rodas5p_core::n01_affine_owner",
+   "lines": 321,
+   "consumer_class": "no reference found",
+   "counts": {
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0,
+    "src_not_reached": 0,
+    "tests": 0
+   },
+   "examples_of_reference": {
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": [],
+    "src_not_reached": [],
+    "tests": []
+   },
+   "unique_public_names": 5
+  },
+  {
+   "module": "rodas5p_integrators::gray_scott",
+   "lines": 320,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 5,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/gray_scott_verified.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/a11_gray_scott_log_norm.rs",
+     "crates/rodas5p-integrators/tests/stage_clients_krylov_problems.rs",
+     "crates/rodas5p-integrators/tests/all_dag_a11_verified.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 4
+  },
+  {
+   "module": "rodas5p_core::taylor_phi",
+   "lines": 299,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 4,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-core/src/taylor_phi_total.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-core/tests/fused_normalization_contract.rs",
+     "crates/rodas5p-core/tests/pp11_taylor_fused_total_contracts.rs",
+     "crates/rodas5p-core/tests/r4_taylor_phi_contracts.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 11
+  },
+  {
+   "module": "rodas5p_krylov::stage_interval_certificate",
+   "lines": 293,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 2,
+    "tests": 2,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-core/src/n01_mass_action_owner.rs",
+     "crates/rodas5p-core/src/n01_affine_owner.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-krylov/tests/n03_n02_guard_integration.rs",
+     "crates/rodas5p-krylov/tests/n03_stage_interval_contracts.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 5
+  },
+  {
+   "module": "rodas5p_integrators::fourier_path_candidate",
+   "lines": 288,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 3,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/retro_temporal.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/warp_pp06_contracts.rs",
+     "crates/rodas5p-integrators/tests/pp06_fourier_fft.rs",
+     "crates/rodas5p-integrators/tests/pp15_fourier_comparator.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 1
+  },
+  {
+   "module": "rodas5p_integrators::bound_collective",
+   "lines": 285,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 3,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/generic_verified.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/global_budget_contracts.rs",
+     "crates/rodas5p-integrators/tests/production_audit_bound_collective.rs",
+     "crates/rodas5p-integrators/tests/all_dag_a05_verified.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 2
+  },
+  {
+   "module": "rodas5p_integrators::packet_work",
+   "lines": 270,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "src_not_reached": 7,
+    "tests": 14,
+    "examples": 2,
+    "research_binaries": 1,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/packet_window.rs",
+     "crates/rodas5p-integrators/src/nonlinear_homotopy.rs",
+     "crates/rodas5p-integrators/src/damped_packet.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/production_audit_packet_verified.rs",
+     "crates/rodas5p-integrators/tests/all_dag_a01_packet.rs",
+     "crates/rodas5p-integrators/tests/packet_trajectory_contracts.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-integrators/examples/packet_verified_run.rs",
+     "crates/rodas5p-integrators/examples/packet_adaptive_run.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-fair-ab/src/packet_benchmark.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 2
+  },
+  {
+   "module": "rodas5p_integrators::homotopy_policy",
+   "lines": 261,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 3,
+    "tests": 4,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/certified_budget.rs",
+     "crates/rodas5p-integrators/src/homotopy_order_policy.rs",
+     "crates/rodas5p-integrators/src/homotopy.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/homotopy_policy_contracts.rs",
+     "crates/rodas5p-integrators/tests/r3_certified_budget_contracts.rs",
+     "crates/rodas5p-integrators/tests/audit0930_validation_contracts.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 3
+  },
+  {
+   "module": "rodas5p_integrators::stage_target",
+   "lines": 258,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "src_not_reached": 3,
+    "tests": 8,
+    "research_binaries": 1,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/transactional_q1_q2.rs",
+     "crates/rodas5p-integrators/src/stage_chart_candidate.rs",
+     "crates/rodas5p-integrators/src/outward_certificate.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/outward_certificate_contracts.rs",
+     "crates/rodas5p-integrators/tests/int04_stage_chart.rs",
+     "crates/rodas5p-integrators/tests/int04_stage_chart_contracts.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/r4_studies.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 9
+  },
+  {
+   "module": "rodas5p_integrators::certified_budget",
+   "lines": 256,
+   "consumer_class": "tests only",
+   "counts": {
+    "tests": 1,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0,
+    "src_not_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/r3_certified_budget_contracts.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": [],
+    "src_not_reached": []
+   },
+   "unique_public_names": 4
+  },
+  {
+   "module": "rodas5p_integrators::retro_dae_evolution::clock_dense",
+   "lines": 246,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 2,
+    "tests": 1,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/retro_dae_evolution.rs",
+     "crates/vigilode/src/dae_evolution/retained/slabs/nonlinear_adjoint/secant.rs"
+    ],
+    "tests": [
+     "crates/vigilode/tests/dae_secant_goal_contracts.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 2
+  },
+  {
+   "module": "rodas5p_core::n01_source_owner",
+   "lines": 245,
+   "consumer_class": "no reference found",
+   "counts": {
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0,
+    "src_not_reached": 0,
+    "tests": 0
+   },
+   "examples_of_reference": {
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": [],
+    "src_not_reached": [],
+    "tests": []
+   },
+   "unique_public_names": 5
+  },
+  {
+   "module": "rodas5p_integrators::conservative_remap",
+   "lines": 237,
+   "consumer_class": "examples only",
+   "counts": {
+    "tests": 2,
+    "examples": 2,
+    "src_reached": 0,
+    "research_binaries": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/lrs_photon_remap_contracts.rs",
+     "crates/rodas5p-integrators/tests/vr0b_mol_recovery.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-integrators/examples/lrs_photon_remap_run.rs",
+     "crates/rodas5p-integrators/examples/lrs_photon_fv_support/remesh.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": []
+   },
+   "unique_public_names": 3
+  },
+  {
+   "module": "rodas5p_integrators::gray_scott_verified",
+   "lines": 220,
+   "consumer_class": "examples only",
+   "counts": {
+    "tests": 2,
+    "examples": 1,
+    "src_reached": 0,
+    "research_binaries": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/global_budget_contracts.rs",
+     "crates/rodas5p-integrators/tests/all_dag_a11_verified.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-integrators/examples/gray_scott_verified_run.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": []
+   },
+   "unique_public_names": 2
+  },
+  {
+   "module": "rodas5p_integrators::banded_exact_tests",
+   "lines": 218,
+   "consumer_class": "no reference found",
+   "counts": {
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0,
+    "src_not_reached": 0,
+    "tests": 0
+   },
+   "examples_of_reference": {
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": [],
+    "src_not_reached": [],
+    "tests": []
+   },
+   "unique_public_names": 0
+  },
+  {
+   "module": "rodas5p_integrators::native_gates",
+   "lines": 216,
+   "consumer_class": "research binaries (cli, fair-ab, bench, hybrid)",
+   "counts": {
+    "tests": 1,
+    "research_binaries": 1,
+    "src_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/native_candidate_contracts.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/main.rs"
+    ],
+    "src_reached": []
+   },
+   "unique_public_names": 3
+  },
+  {
+   "module": "rodas5p_integrators::affine_transport",
+   "lines": 209,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 1,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/nonlinear_homotopy.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/affine_transport_contract.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 4
+  },
+  {
+   "module": "rodas5p_integrators::v38d_performance_tournament",
+   "lines": 203,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 2,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/g4_prefix_kernel_gate.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/v38d_performance_probe_contracts.rs",
+     "crates/rodas5p-integrators/tests/g4_prefix_kernel_gate_contracts.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 13
+  },
+  {
+   "module": "rodas5p_integrators::stage_clients::timed",
+   "lines": 198,
+   "consumer_class": "tests only",
+   "counts": {
+    "tests": 5,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0,
+    "src_not_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/stage_clients_alloc.rs",
+     "crates/rodas5p-integrators/tests/stage_clients_assembly_problems.rs",
+     "crates/rodas5p-integrators/tests/stage_clients_assembly_check_measure.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": [],
+    "src_not_reached": []
+   },
+   "unique_public_names": 3
+  },
+  {
+   "module": "rodas5p_integrators::n01_frozen_source_bundle",
+   "lines": 197,
+   "consumer_class": "tests only",
+   "counts": {
+    "tests": 1,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0,
+    "src_not_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/n01_frozen_source_bundle_contract.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": [],
+    "src_not_reached": []
+   },
+   "unique_public_names": 3
+  },
+  {
+   "module": "rodas5p_integrators::policy_redesign_v25",
+   "lines": 180,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 1,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/g4_s5b0_regime_atlas.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/policy_redesign_v25_contracts.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 8
+  },
+  {
+   "module": "rodas5p_integrators::quadratic_branch",
+   "lines": 177,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 1,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/retro_dae_evolution/scalar_adjoint_jet.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/quadratic_branch_contracts.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 3
+  },
+  {
+   "module": "rodas5p_integrators::g4_s5b0_trace_authority",
+   "lines": 168,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 1,
+    "tests": 2,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/a1_two_arm_receipt.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/a1_committed_trace_regression.rs",
+     "crates/rodas5p-integrators/tests/a1_two_arm_receipt_contracts.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 2
+  },
+  {
+   "module": "rodas5p_core::binary_scaling",
+   "lines": 162,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_reached": 2,
+    "tests": 3
+   },
+   "examples_of_reference": {
+    "src_reached": [
+     "crates/rodas5p-core/src/matrix_functions.rs",
+     "crates/rodas5p-integrators/src/exponential.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-core/tests/r4_transform_bound_contracts.rs",
+     "crates/rodas5p-core/tests/transform_bound_contracts.rs",
+     "crates/rodas5p-integrators/tests/r2_phi_range_contracts.rs"
+    ]
+   },
+   "unique_public_names": 1
+  },
+  {
+   "module": "rodas5p_integrators::mol::advection",
+   "lines": 152,
+   "consumer_class": "tests only",
+   "counts": {
+    "tests": 2,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0,
+    "src_not_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/mol_transport_contracts.rs",
+     "crates/rodas5p-integrators/tests/vr0b_mol_recovery.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": [],
+    "src_not_reached": []
+   },
+   "unique_public_names": 1
+  },
+  {
+   "module": "rodas5p_integrators::current_w_projection",
+   "lines": 136,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_reached": 1
+   },
+   "examples_of_reference": {
+    "src_reached": [
+     "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs"
+    ]
+   },
+   "unique_public_names": 0
+  },
+  {
+   "module": "rodas5p_integrators::retro_dae_evolution::scalar_adjoint_jet",
+   "lines": 121,
+   "consumer_class": "only other unreached modules",
+   "counts": {
+    "src_not_reached": 2,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/retro_dae_evolution.rs",
+     "crates/vigilode/src/dae_evolution/retained/slabs/nonlinear_adjoint/scalar.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": []
+   },
+   "unique_public_names": 4
+  },
+  {
+   "module": "rodas5p_integrators::n01_mass_action_client",
+   "lines": 94,
+   "consumer_class": "tests only",
+   "counts": {
+    "tests": 1,
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0,
+    "src_not_reached": 0
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/vigilode-coupled/tests/n01_df_c8_work_precision.rs"
+    ],
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": [],
+    "src_not_reached": []
+   },
+   "unique_public_names": 2
+  },
+  {
+   "module": "rodas5p_integrators::comparator_fidelity",
+   "lines": 92,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_not_reached": 3,
+    "src_reached": 2,
+    "tests": 5,
+    "research_binaries": 3
+   },
+   "examples_of_reference": {
+    "src_not_reached": [
+     "crates/rodas5p-integrators/src/g3_fused_adaptive_gate.rs",
+     "crates/rodas5p-integrators/src/candidates.rs",
+     "crates/rodas5p-integrators/src/unified_gates.rs"
+    ],
+    "src_reached": [
+     "crates/rodas5p-integrators/src/bdf.rs",
+     "crates/rodas5p-integrators/src/radau.rs"
+    ],
+    "tests": [
+     "crates/rodas5p-integrators/tests/r3_phi_transform_authority_contracts.rs",
+     "crates/rodas5p-integrators/tests/comparator_tier_a_contracts.rs",
+     "crates/rodas5p-fair-ab/tests/r2_work_coverage_consumer_contracts.rs"
+    ],
+    "research_binaries": [
+     "crates/rodas5p-cli/src/main.rs",
+     "crates/rodas5p-fair-ab/src/global_error.rs",
+     "crates/rodas5p-fair-ab/src/adaptive_global_error.rs"
+    ]
+   },
+   "unique_public_names": 5
+  },
+  {
+   "module": "rodas5p_integrators::exact_band_cache",
+   "lines": 41,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "src_reached": 1
+   },
+   "examples_of_reference": {
+    "src_reached": [
+     "crates/rodas5p-integrators/src/rodas5p_fast.rs"
+    ]
+   },
+   "unique_public_names": 0
+  },
+  {
+   "module": "rodas5p_integrators::stage_clients",
+   "lines": 23,
+   "consumer_class": "named by a reached module (types or cold arms)",
+   "counts": {
+    "tests": 32,
+    "examples": 12,
+    "src_reached": 4,
+    "src_not_reached": 1
+   },
+   "examples_of_reference": {
+    "tests": [
+     "crates/rodas5p-integrators/tests/stage_clients_assembly_identity.rs",
+     "crates/rodas5p-integrators/tests/stage_clients_krylov_alloc.rs",
+     "crates/rodas5p-integrators/tests/uc_w5_frozen_contracts.rs"
+    ],
+    "examples": [
+     "crates/rodas5p-integrators/examples/r5_cubic_stages.rs",
+     "crates/vigilode/examples/vr4c_screen_suffix.rs",
+     "crates/vigilode/examples/vr5c_mol.rs"
+    ],
+    "src_reached": [
+     "crates/vigilode/src/low_rank_endpoint.rs",
+     "crates/vigilode/src/solve.rs",
+     "crates/vigilode/src/records.rs"
+    ],
+    "src_not_reached": [
+     "crates/vigilode/src/dae_evolution/native_stage.rs"
+    ]
+   },
+   "unique_public_names": 0
+  },
+  {
+   "module": "rodas5p_core::retro_dictionary_sources",
+   "lines": 13,
+   "consumer_class": "no reference found",
+   "counts": {
+    "src_reached": 0,
+    "research_binaries": 0,
+    "examples": 0,
+    "src_not_reached": 0,
+    "tests": 0
+   },
+   "examples_of_reference": {
+    "src_reached": [],
+    "research_binaries": [],
+    "examples": [],
+    "src_not_reached": [],
+    "tests": []
+   },
+   "unique_public_names": 0
+  }
+ ]
+}

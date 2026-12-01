@@ -1,0 +1,17 @@
+{
+ "program": "scripts/api_break/main.rs (struct literal MethodParams{peer,lawson_flow}; exhaustive match on MethodOutputGrid)",
+ "rc2_source": "source archive inside the published RC2 package (sha256 3ec7c76a...)",
+ "r2_source": "base commit 6dc32162",
+ "both_crate_versions": "0.2.0",
+ "cargo_check_rc2_exit": 0,
+ "cargo_check_r2_exit": 101,
+ "rc2_errors": [],
+ "r2_errors": [
+  "error[E0063]: missing fields `endpoint`, `lagged_relaxation`, `preconditioner` and 3 other fields in initializer of `MethodParams`",
+  "error[E0004]: non-exhaustive patterns: `MethodOutputGrid::CommittedWindows` not covered",
+  "error: could not compile `api-break` (bin \"api-break\") due to 2 previous errors"
+ ],
+ "facade_public_enums": 144,
+ "facade_public_enums_without_non_exhaustive": 92,
+ "documented_promise": "crates/vigilode/src/lib.rs, section Stability: 'the facade's public enums and its output structs are #[non_exhaustive]'"
+}

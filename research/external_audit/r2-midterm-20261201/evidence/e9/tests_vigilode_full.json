@@ -1,0 +1,1007 @@
+{
+ "command": "cargo test --offline --locked -p vigilode --profile measurement -j 4 --no-fail-fast (RUST_TEST_THREADS=4, nice 12)",
+ "toolchain": "rustc 1.94.1 (e408947bf 2026-03-25)",
+ "exit": 0,
+ "binaries_with_results": 123,
+ "passed": 717,
+ "failed": 0,
+ "ignored": 7,
+ "ignored_tests": [
+  "holdout, frozen selection evaluated on held-out cases",
+  "training, explicit finite measured candidate campaign",
+  "measure_box_transform_one_arm, timing measurement; one arm per process, see KS_N7_ARM/KS_N7_GRID/KS_N7_SOLVES",
+  "measure_separable_against_preconditioned_gmres_stage_solves, timing diagnostic; run with --ignored --nocapture",
+  "measure_separable_against_the_shipped_matrix_free_route, timing diagnostic; run with --ignored --nocapture",
+  "measure_upwind_work_precision, diagnostic paired endpoint timing, run pinned, one test thread",
+  "split_forcing_trial_wall_time, wall-time experiment; run --release --ignored --nocapture"
+ ],
+ "binaries": [
+  {
+   "binary": "src/lib.rs",
+   "result": "ok",
+   "passed": 64,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/adaptive_entry_contracts.rs",
+   "result": "ok",
+   "passed": 10,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.02
+  },
+  {
+   "binary": "tests/automatic_adapter_contracts.rs",
+   "result": "ok",
+   "passed": 4,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/automatic_availability_contracts.rs",
+   "result": "ok",
+   "passed": 10,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/banded_kernel_route_contracts.rs",
+   "result": "ok",
+   "passed": 4,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.18
+  },
+  {
+   "binary": "tests/banded_stage_policy.rs",
+   "result": "ok",
+   "passed": 3,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.04
+  },
+  {
+   "binary": "tests/capabilities_contracts.rs",
+   "result": "ok",
+   "passed": 1,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/causal_budget_contracts.rs",
+   "result": "ok",
+   "passed": 8,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/certified_affine_events.rs",
+   "result": "ok",
+   "passed": 2,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/cofactor_chart_contracts.rs",
+   "result": "ok",
+   "passed": 4,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/comparator_dominance_contracts.rs",
+   "result": "ok",
+   "passed": 3,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_admissible_validation_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_async_conservation_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_conservation_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_conserved_chain_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_epoch_restart_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_event_stop_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_evolution_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_failure_accounting_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_general_guard_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_independent_validation_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_init_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_interval_scratch_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_mode_chain_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_multi_guard_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.01
+  },
+  {
+   "binary": "tests/dae_nonlinear_reset_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_pending_guard_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_phase_atlas_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_phase_cycle_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_polynomial_scratch_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_projection_workspace_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_reduced_callback_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_reduced_callback_portfolio.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_reset_accounting_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_resource_baseline_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_scalar_affine_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_secant_goal_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_source_into_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_stiff_validation_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/dae_vector_reset_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/default_path_golden.rs",
+   "result": "ok",
+   "passed": 11,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 1.08
+  },
+  {
+   "binary": "tests/entry_checkpoint_seed_contracts.rs",
+   "result": "ok",
+   "passed": 5,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/event_transaction_contracts.rs",
+   "result": "ok",
+   "passed": 8,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/event_transaction_portfolio.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 2,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/events_contracts.rs",
+   "result": "ok",
+   "passed": 15,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/evidence_switch_contracts.rs",
+   "result": "ok",
+   "passed": 7,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/execution_identity_drift.rs",
+   "result": "ok",
+   "passed": 6,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/execution_policy_contracts.rs",
+   "result": "ok",
+   "passed": 9,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/explicit_contracts.rs",
+   "result": "ok",
+   "passed": 8,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/explicit_ensemble_contracts.rs",
+   "result": "ok",
+   "passed": 4,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/explicit_hardening_contracts.rs",
+   "result": "ok",
+   "passed": 5,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/facade_contracts.rs",
+   "result": "ok",
+   "passed": 20,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/fd_allocation_contracts.rs",
+   "result": "ok",
+   "passed": 15,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/fd_chebyshev_contracts.rs",
+   "result": "ok",
+   "passed": 3,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/frg_representation_bridge.rs",
+   "result": "ok",
+   "passed": 3,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/frontier_affine_facade.rs",
+   "result": "ok",
+   "passed": 3,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/frontier_fatal_session_contracts.rs",
+   "result": "ok",
+   "passed": 3,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/frontier_switch_contracts.rs",
+   "result": "ok",
+   "passed": 6,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/geometry_mol_contracts.rs",
+   "result": "ok",
+   "passed": 5,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.29
+  },
+  {
+   "binary": "tests/graph_schur_frontend.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/hermite_splice_contracts.rs",
+   "result": "ok",
+   "passed": 7,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/holdout_and_global_order_contracts.rs",
+   "result": "ok",
+   "passed": 6,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/hybrid_automaton_contracts.rs",
+   "result": "ok",
+   "passed": 9,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/hybrid_reset_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/lawson_contracts.rs",
+   "result": "ok",
+   "passed": 6,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/local_bottleneck_models.rs",
+   "result": "ok",
+   "passed": 9,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/longitude_preconditioner.rs",
+   "result": "ok",
+   "passed": 3,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/low_rank_endpoint_contracts.rs",
+   "result": "ok",
+   "passed": 2,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/matrix_free_portfolio.rs",
+   "result": "ok",
+   "passed": 2,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/oscillatory_chart_contracts.rs",
+   "result": "ok",
+   "passed": 10,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/p0_api_contracts.rs",
+   "result": "ok",
+   "passed": 9,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/p0_contracts.rs",
+   "result": "ok",
+   "passed": 24,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.01
+  },
+  {
+   "binary": "tests/physical_event_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/polynomial_event_contracts.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/polynomial_event_portfolio.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/portfolio.rs",
+   "result": "ok",
+   "passed": 5,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.07
+  },
+  {
+   "binary": "tests/production_contracts.rs",
+   "result": "ok",
+   "passed": 7,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/production_hotloop_allocation_contracts.rs",
+   "result": "ok",
+   "passed": 5,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/production_rhs_contracts.rs",
+   "result": "ok",
+   "passed": 3,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/production_selection_contracts.rs",
+   "result": "ok",
+   "passed": 6,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/production_session_contracts.rs",
+   "result": "ok",
+   "passed": 9,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/production_setup_contracts.rs",
+   "result": "ok",
+   "passed": 5,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/r2_sphere_coloring.rs",
+   "result": "ok",
+   "passed": 3,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.43
+  },
+  {
+   "binary": "tests/r2_sphere_crossover.rs",
+   "result": "ok",
+   "passed": 1,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 1.86
+  },
+  {
+   "binary": "tests/records_contracts.rs",
+   "result": "ok",
+   "passed": 3,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/registry_contracts.rs",
+   "result": "ok",
+   "passed": 5,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.46
+  },
+  {
+   "binary": "tests/release_endpoint_contracts.rs",
+   "result": "ok",
+   "passed": 5,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.33
+  },
+  {
+   "binary": "tests/release_mol_contracts.rs",
+   "result": "ok",
+   "passed": 1,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/release_sparse_jvp_failure.rs",
+   "result": "ok",
+   "passed": 3,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.29
+  },
+  {
+   "binary": "tests/release_time_aware.rs",
+   "result": "ok",
+   "passed": 1,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/retro_preflight_combinations.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/return_sentinel_contracts.rs",
+   "result": "ok",
+   "passed": 7,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/scoped_release_qualification.rs",
+   "result": "ok",
+   "passed": 7,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/selection_evidence_contracts.rs",
+   "result": "ok",
+   "passed": 6,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/sparse_jvp_contracts.rs",
+   "result": "ok",
+   "passed": 3,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.2
+  },
+  {
+   "binary": "tests/spatial_adjoint_contracts.rs",
+   "result": "ok",
+   "passed": 57,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 129.97
+  },
+  {
+   "binary": "tests/spatial_diffusion.rs",
+   "result": "ok",
+   "passed": 7,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.05
+  },
+  {
+   "binary": "tests/spatial_portfolio.rs",
+   "result": "ok",
+   "passed": 3,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/spatial_separable.rs",
+   "result": "ok",
+   "passed": 11,
+   "failed": 0,
+   "ignored": 3,
+   "seconds": 1.4
+  },
+  {
+   "binary": "tests/spatial_upwind.rs",
+   "result": "ok",
+   "passed": 4,
+   "failed": 0,
+   "ignored": 1,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/split_forcing_contracts.rs",
+   "result": "ok",
+   "passed": 6,
+   "failed": 0,
+   "ignored": 1,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/split_forcing_nonfinite_recovery.rs",
+   "result": "ok",
+   "passed": 3,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/strict_return_work_contracts.rs",
+   "result": "ok",
+   "passed": 4,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.01
+  },
+  {
+   "binary": "tests/structured_frontend.rs",
+   "result": "ok",
+   "passed": 0,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/switcher_v2_admission_contracts.rs",
+   "result": "ok",
+   "passed": 6,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/switching_contracts.rs",
+   "result": "ok",
+   "passed": 19,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/switching_economy_contracts.rs",
+   "result": "ok",
+   "passed": 13,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/switching_integration_contracts.rs",
+   "result": "ok",
+   "passed": 6,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/switching_persistent_explicit.rs",
+   "result": "ok",
+   "passed": 6,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/switching_v2_remediation_contracts.rs",
+   "result": "ok",
+   "passed": 17,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/uc_mf_preconditioner_contracts.rs",
+   "result": "ok",
+   "passed": 7,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.1
+  },
+  {
+   "binary": "tests/uc_p3_front_door_adapters.rs",
+   "result": "ok",
+   "passed": 5,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.01
+  },
+  {
+   "binary": "tests/uc_registry_method_params.rs",
+   "result": "ok",
+   "passed": 8,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.01
+  },
+  {
+   "binary": "tests/uc_sparse_route_contracts.rs",
+   "result": "ok",
+   "passed": 7,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.65
+  },
+  {
+   "binary": "tests/uc_sphere_sparse_contracts.rs",
+   "result": "ok",
+   "passed": 4,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.42
+  },
+  {
+   "binary": "tests/unified_frontend_contracts.rs",
+   "result": "ok",
+   "passed": 31,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.57
+  },
+  {
+   "binary": "tests/unified_method_capabilities.rs",
+   "result": "ok",
+   "passed": 6,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/unified_method_sessions.rs",
+   "result": "ok",
+   "passed": 6,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.02
+  },
+  {
+   "binary": "tests/unified_production_solver_contracts.rs",
+   "result": "ok",
+   "passed": 6,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.01
+  },
+  {
+   "binary": "tests/unified_router_contracts.rs",
+   "result": "ok",
+   "passed": 36,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.19
+  },
+  {
+   "binary": "tests/vr0b_semantic_recovery.rs",
+   "result": "ok",
+   "passed": 4,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "tests/work_model_contracts.rs",
+   "result": "ok",
+   "passed": 9,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  },
+  {
+   "binary": "doc-tests vigilode",
+   "result": "ok",
+   "passed": 4,
+   "failed": 0,
+   "ignored": 0,
+   "seconds": 0.0
+  }
+ ],
+ "scope": "default features only: feature-gated tests (structured, polynomial-events, retro-dictionary) and the other crates' suites are not part of this run",
+ "result_lines": 124,
+ "note": "totals are the sum over all result lines of the log (the documentation tests print two result lines); the per-binary list holds the first result line of each binary"
+}
