@@ -208,6 +208,58 @@ if s['nodes'][4]['execution_state']=='completed':
  for x in sp['identities']:assert sha(ROOT/x['path'])==x['sha256']
  assert read(N/'AUDIT_RESULTS.json')['assertions']==7831 and read(N/'COLOR_EXACT.json')['checks']==50070
  assert read(N/'STRUCTURED_CANDIDATE.json')['training_sha256']==sha(N/'TRAINING_RESULTS.json')
+if s['nodes'][5]['execution_state']=='completed':
+ N=R/'R2-N06';u=read(N/'MATHHARNESS_UPDATE.json');q=read(N/'QUALIFICATION.json')
+ assert state==read(N/'POLICY_BEFORE.json')==u['state']
+ assert u['initial_state_sha256']==u['final_state_sha256']==digest(state)
+ assert u['updates']==[] and u['opportunity_updates']==u['proposal_beta_updates']==0
+ assert u['disposition']=='CENSORED_INCOMPLETE_FROZEN_COHORT'
+ events=[json.loads(l) for l in (N/'WEIGHT_EVENTS.jsonl').read_text().splitlines()]
+ assert [e['stage'] for e in events]==[f'{k}{i}' for k in ('R','C') for i in range(1,11)]
+ for e in events:
+  assert sha(ROOT/e['evidence'])==e['evidence_sha256']
+  assert e['before_state_sha256']==e['after_state_sha256']==digest(state)
+  assert e['disposition']==('CENSORED' if e['stage']=='C8' else 'NO_NEW_WEIGHT_EVIDENCE') and not e['observations']
+  if e['stage']=='C7':assert e['execution_status']=='NOT_RUN_NO_MATCHED_ROWS'
+ event_count+=len(events)
+ f=read(N/'FROZEN_SCOPE.json');lock=read(N/'INPUT_LOCK.json')
+ assert sha(N/'FROZEN_SCOPE.json')==lock['scope_sha256']==q['frozen_scope_sha256']
+ assert sha(N/'PROTOCOL.json')==lock['protocol_sha256']==q['protocol_sha256']==f['protocol_sha256']
+ assert f['validation_lock_sha256']==sha(P/'VALIDATION_LOCK.json')
+ assert q['denominator']==70 and q['qualified_rows']==0 and len(q['qualification_rows'])==70 and len(q['diagnostic_rows'])==21
+ assert q['disposition_counts']=={'NO_FROZEN_CANDIDATE':66,'UNMATCHED_OR_INCOMPLETE_COMPARISON':4}
+ rows={x['id']:x for x in q['qualification_rows']+q['diagnostic_rows']}
+ assert len(rows)==91
+ for x in f['rows']:
+  y=rows[x['id']];assert y['cohort']==x['cohort'] and y['locked']==x['locked']
+  if x['cohort']!='uc_sphere':assert y==x
+  else:assert y['allocation_gate']=='FAIL_WARM_FACTOR_COUNTEREXAMPLE' and not y['qualification']
+ assert sum(x['cohort']=='uc_sphere' for x in f['rows'])==4
+ assert q['status']=='NO_ELIGIBLE_RELEASE_CANDIDATE' and q['g0']['allocation']=='FAIL_ACTUAL_WARM_FACTOR'
+ e=read(N/'campaign01/RESULTS.json');assert q['campaign_sha256']==sha(N/'campaign01/RESULTS.json')
+ assert e['status']=='CAMPAIGN_FINISHED' and e['calibration_invocations']==12 and e['total_invocations']==28 and len(e['records'])==28
+ assert e['timed_invocations']==e['warmup_invocations']==0 and not e['reference_summary']
+ assert all(x['matched']==x['timed_complete']==0 and x['denominator']==4 for x in e['summary'].values())
+ for x in e['records']:
+  assert sha(N/'campaign01'/x['stdout'])==x['stdout_sha256'] and sha(N/'campaign01'/x['stderr'])==x['stderr_sha256']
+ assert sum(x['kind']=='reference' and x['exit']==1 for x in e['records'])==6
+ d=read(N/'REFERENCE_REFUSAL_DIAGNOSTICS.json')
+ assert d['status']=='ORIGINAL_REFUSAL_RETAINED' and d['no_new_integration'] and len(d['rows'])==2
+ assert q['reference_diagnostics_sha256']==sha(N/'REFERENCE_REFUSAL_DIAGNOSTICS.json')
+ for x in d['rows']:assert sha(N/'campaign01'/f"source_candidate_{x['nt']}.stdout")==x['source_sha256']
+ a=read(N/'INDEPENDENT_AUDIT.json');assert a['status']=='PASS_SCOPED_AUDIT' and a['assertions']==2678 and a['native_tests']=={'rc2':5,'current':71}
+ assert len(a['warm_factor_counterexamples'])==6 and all(x['allocation']['alloc']>0 for x in a['warm_factor_counterexamples'])
+ for role in ('rc2','current'):
+  sub=N/f'build_{role}';b=read(sub/'EXECUTION.json')
+  assert b['status']=='PASS_EXECUTION' and b['inputs_unchanged'] and len(b['fresh_native_artifacts'])==4
+  assert all(x['fresh'] is False for x in b['fresh_native_artifacts'])
+  for k,h in b['outputs'].items():assert sha(sub/k)==h
+  assert sha(N/'ARM_SOURCES'/f'{role}_sphere_runner.rs.txt')==a['builds'][role]['source_sha256']
+  assert sha(N/'ARM_SOURCES'/f'{role}_uc_sphere_problems.rs.txt')==a['builds'][role]['fixture_sha256']
+  assert b['binary_sha256']==a['builds'][role]['binary_sha256']
+ for x in lock['files']:assert historical_sha(lock['base'],x['path'])==x['sha256']
+ aa=read(N/'RC2_ARCHIVE_CHECK.json');assert len(aa['checked_files'])==11 and all(x['byte_equal'] for x in aa['checked_files'])
+ assert read(N/'SUPPORT_SCOPE.json')['qualified_new_scopes']==[]
 assert state==read(R/'POLICY_STATE.json')
 result={'status':'PASS','scope':'Frozen R2 topology, validation denominator, source/evidence identities and completed-node exact weight replay only; not scientific requalification','nodes':7,'edges':9,'theory_steps':70,'coding_steps':70,'planned_validation_rows':70,'diagnostic_rows':21,'N01_cells':74,'weight_events':event_count,'actual_weight_observations':observation_count,'beta_updates':beta_count,'next_node':s['next_node'],'source':g['source'],'profile_source':g['profile_evidence_source']}
 print(json.dumps(result,indent=2))

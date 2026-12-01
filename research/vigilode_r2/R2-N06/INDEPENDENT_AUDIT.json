@@ -1,0 +1,245 @@
+{
+  "status": "PASS_SCOPED_AUDIT",
+  "assertions": 2678,
+  "checks": {
+    "actual campaign returned": 1,
+    "protocol frozen": 1,
+    "scope frozen": 1,
+    "original lock": 1,
+    "full denominator": 1,
+    "predeclared cohort": 1,
+    "historical input identity": 26,
+    "fresh build completion": 2,
+    "actual executable": 2,
+    "build log identity": 22,
+    "build source identity": 2445,
+    "all four native artifacts fresh in both builds": 4,
+    "actual test exit": 7,
+    "actual test result": 7,
+    "archived exact arm source": 4,
+    "76 tests": 1,
+    "identical model source bytes": 1,
+    "distinct arm executables": 1,
+    "RC2 package source byte equality": 11,
+    "unique process ledger": 1,
+    "raw process log identity": 28,
+    "returned process exit": 16,
+    "run binary identity": 22,
+    "actual bounded timeout": 2,
+    "complete nominal calibration population": 1,
+    "actual source probes equal": 2,
+    "complete endpoint": 6,
+    "attempt ledger": 6,
+    "callback counters": 6,
+    "actual factor/solve per attempt": 4,
+    "allocation run matches calibration": 4,
+    "complete call nonzero alloc": 4,
+    "missing endpoints/reference not matched": 8,
+    "warm factor diagnostic complete": 2,
+    "actual factor success": 6,
+    "warm factor allocation counterexample": 6,
+    "both grids all shift probes": 1,
+    "unchanged original spatial source": 14
+  },
+  "native_tests": {
+    "rc2": 5,
+    "current": 71
+  },
+  "builds": {
+    "rc2": {
+      "commit": "efcad405a62f8cdd6b4ca8afb84e2f3ea296cf76",
+      "tree": "bad0dc0fc896be3af03f768551cde2fb10bc993e",
+      "binary_sha256": "ccc3c66f59b3f950b77188412446db684e16d8f7ba7dcda067f1668fefd19c00",
+      "inputs": 1195,
+      "source_sha256": "0dcdb2c01fe9b9f6fbefee03891621f4ffd430d7d7a214bebd0294761b4f9fca",
+      "fixture_sha256": "20c08308c5cefc906b32a9341b427787d82a9265274738b155a2c0a1de9aa9e9"
+    },
+    "current": {
+      "commit": "aeddc93602e3c3000bf3b1c57e542a669ffb59a4",
+      "tree": "17f91cbc4d8722ddf93bdcedc79fab6439de9b13",
+      "binary_sha256": "9fd3483b7d66b9fdabf33ccfcca1e6581e61ab15ec330e7ba565b6474c7bc52d",
+      "inputs": 1250,
+      "source_sha256": "f8ea34ea02b8c988c9ad00c085a6c6c51ca91b6be2127fbbabd13c096e18ae45",
+      "fixture_sha256": "20c08308c5cefc906b32a9341b427787d82a9265274738b155a2c0a1de9aa9e9"
+    }
+  },
+  "calibration_cases": 12,
+  "process_statuses": {
+    "RETURNED": 16,
+    "TIMEOUT": 2,
+    "PROCESS_FAILURE": 10
+  },
+  "independent_exact_empirical_match": [
+    {
+      "nt": 64,
+      "np": 128,
+      "target": 0.0001,
+      "exact_empirical_bands": {},
+      "comparisons": {
+        "RC2": {
+          "status": "UNMATCHED_COMPARATOR_OR_CANDIDATE_FAILURE",
+          "matched": false,
+          "reason": {
+            "candidate": null,
+            "baseline": "TIMEOUT"
+          }
+        },
+        "P1": {
+          "status": "UNMATCHED_COMPARATOR_OR_CANDIDATE_FAILURE",
+          "matched": false,
+          "reason": {
+            "candidate": null,
+            "baseline": "TIMEOUT"
+          }
+        }
+      }
+    },
+    {
+      "nt": 64,
+      "np": 128,
+      "target": 1e-06,
+      "exact_empirical_bands": {},
+      "comparisons": {
+        "RC2": {
+          "status": "UNMATCHED_REFERENCE_UNAVAILABLE",
+          "matched": false,
+          "reason": "one or more of three bounded reference runs unavailable"
+        },
+        "P1": {
+          "status": "UNMATCHED_REFERENCE_UNAVAILABLE",
+          "matched": false,
+          "reason": "one or more of three bounded reference runs unavailable"
+        }
+      }
+    },
+    {
+      "nt": 96,
+      "np": 192,
+      "target": 0.0001,
+      "exact_empirical_bands": {},
+      "comparisons": {
+        "RC2": {
+          "status": "UNMATCHED_COMPARATOR_OR_CANDIDATE_FAILURE",
+          "matched": false,
+          "reason": {
+            "candidate": null,
+            "baseline": "PROCESS_FAILURE"
+          }
+        },
+        "P1": {
+          "status": "UNMATCHED_COMPARATOR_OR_CANDIDATE_FAILURE",
+          "matched": false,
+          "reason": {
+            "candidate": null,
+            "baseline": "PROCESS_FAILURE"
+          }
+        }
+      }
+    },
+    {
+      "nt": 96,
+      "np": 192,
+      "target": 1e-06,
+      "exact_empirical_bands": {},
+      "comparisons": {
+        "RC2": {
+          "status": "UNMATCHED_COMPARATOR_OR_CANDIDATE_FAILURE",
+          "matched": false,
+          "reason": {
+            "candidate": null,
+            "baseline": "PROCESS_FAILURE"
+          }
+        },
+        "P1": {
+          "status": "UNMATCHED_COMPARATOR_OR_CANDIDATE_FAILURE",
+          "matched": false,
+          "reason": {
+            "candidate": null,
+            "baseline": "PROCESS_FAILURE"
+          }
+        }
+      }
+    }
+  ],
+  "warm_factor_counterexamples": [
+    {
+      "nt": 64,
+      "np": 128,
+      "h": 1e-06,
+      "allocation": {
+        "alloc": 2866,
+        "dealloc": 2866,
+        "live_delta_bytes": 0,
+        "peak_live_delta_bytes": 4093809,
+        "realloc": 0,
+        "requested_bytes": 4625754
+      }
+    },
+    {
+      "nt": 64,
+      "np": 128,
+      "h": 0.01,
+      "allocation": {
+        "alloc": 2866,
+        "dealloc": 2866,
+        "live_delta_bytes": 0,
+        "peak_live_delta_bytes": 4093809,
+        "realloc": 0,
+        "requested_bytes": 4625754
+      }
+    },
+    {
+      "nt": 64,
+      "np": 128,
+      "h": 1e-06,
+      "allocation": {
+        "alloc": 2866,
+        "dealloc": 2866,
+        "live_delta_bytes": 0,
+        "peak_live_delta_bytes": 4093809,
+        "realloc": 0,
+        "requested_bytes": 4625754
+      }
+    },
+    {
+      "nt": 96,
+      "np": 192,
+      "h": 1e-06,
+      "allocation": {
+        "alloc": 6475,
+        "dealloc": 6475,
+        "live_delta_bytes": 0,
+        "peak_live_delta_bytes": 11511226,
+        "realloc": 0,
+        "requested_bytes": 13013652
+      }
+    },
+    {
+      "nt": 96,
+      "np": 192,
+      "h": 0.01,
+      "allocation": {
+        "alloc": 6475,
+        "dealloc": 6475,
+        "live_delta_bytes": 0,
+        "peak_live_delta_bytes": 11511226,
+        "realloc": 0,
+        "requested_bytes": 13013652
+      }
+    },
+    {
+      "nt": 96,
+      "np": 192,
+      "h": 1e-06,
+      "allocation": {
+        "alloc": 6475,
+        "dealloc": 6475,
+        "live_delta_bytes": 0,
+        "peak_live_delta_bytes": 11511226,
+        "realloc": 0,
+        "requested_bytes": 13013652
+      }
+    }
+  ],
+  "scope": "Audit of represented endpoint arithmetic, raw identity and actual execution; not a rigorous global reference certificate or all-worker allocation PASS."
+}

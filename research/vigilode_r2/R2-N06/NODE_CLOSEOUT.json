@@ -1,0 +1,52 @@
+{
+  "node": "R2-N06",
+  "execution_state": "completed",
+  "outcome": "qualified_limited",
+  "base_commit": "aeddc93602e3c3000bf3b1c57e542a669ffb59a4",
+  "output_ports": {
+    "qualification": "QUALIFICATION.json",
+    "support_scope": "SUPPORT_SCOPE.json",
+    "updated_weights": "MATHHARNESS_UPDATE.json"
+  },
+  "stage_ledger": "research/vigilode_r2/R2-N06/WEIGHT_EVENTS.jsonl",
+  "evidence": {
+    "qualification_denominator": 70,
+    "diagnostic_rows": 21,
+    "actual_calibration_calls": 12,
+    "actual_invocations": 28,
+    "actual_timed_calls": 0,
+    "reference_attempts": 6,
+    "reference_integrations": 0,
+    "reference_diagnostics_sha256": "1fad269a20718992ba19ad939039bfc0613f0941e9cc80d3af0c4bbc4849b714",
+    "native_tests": {
+      "rc2": 5,
+      "current": 71
+    },
+    "warm_factor_counterexamples": 6,
+    "independent_audit_assertions": 2678
+  },
+  "acceptance": {
+    "candidate_scope_frozen": "PASS",
+    "fresh_source_builds": "PASS_SCOPED",
+    "uc_p3_contracts": "PASS_SCOPED",
+    "complete_allocation": "FAIL",
+    "same_error_qualification": "NOT_MET",
+    "original_spatial": "FAIL_RETAINED",
+    "new_release_candidate": "NONE",
+    "production": "HOLD"
+  },
+  "limits": [
+    "only entire locked UC sphere cohort selected; other 66 no frozen candidate, 21 fine rows diagnostic",
+    "nominal per row, no tolerance search or validation tuning",
+    "timeout/process kill or nonmatched error is not speedup evidence",
+    "reference source-check refusal in all six calls before integration; original cancellation-sensitive gate retained",
+    "actual allocation through return excludes destruction; warm factor counterexample sufficient to reject zero heap",
+    "no independent native reviewer, direct and independent arithmetic audit",
+    "measurement profile, no complete workspace/release profile or new fixed-h order ladder"
+  ],
+  "next_node": "R2-N07",
+  "next_node_executed": false,
+  "publication": {
+    "status": "PENDING"
+  }
+}
