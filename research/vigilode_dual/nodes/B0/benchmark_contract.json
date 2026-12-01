@@ -1,0 +1,96 @@
+{
+  "schema": "VIGILODE-DUAL-B0-benchmark-contract-v1",
+  "node": "B0",
+  "wrapper_source": "crates/vigilode/examples/dual_b0_baseline.rs",
+  "wrapper_commit": "04913af393d779648340d63dc0909ca01ea03539",
+  "binary_sha256": "356465f9f3965db178359ff24089e470e09b7dee67f69925650e6b8542d3957a",
+  "error_metric": {
+    "formula": "E = max_{t_i, k} |u_k(t_i) - u_ref,k(t_i)| / (a_k + |u_ref,k(t_i)|)",
+    "new_dimensionless_a_k": 0.001,
+    "s04_historical_a_k": 1.0,
+    "n13_historical_metric": "max_k |u_k(T) - u_ref,k(T)| (plus signed first-component error)",
+    "reference_proxy_gate": "max(d_A, d_B) <= eps / 100",
+    "matched_error_gate": "E_A + d_A <= eps, E_B + d_B <= eps, min(E_A - d_A, E_B - d_B) > 0, max(E_A + d_A, E_B + d_B) / min(E_A - d_A, E_B - d_B) <= 1.25",
+    "selection_rule": "Timing-blind robust match via mathharness_vigilode.evidence.match_curves: largest min(E-d), then smallest ratio, then lexical tolerance tuple. Report best-under-ceiling separately.",
+    "backward_scaled_action_check": "||A_rust v - A_py v||_inf / max(1, ||A_py v||_inf) <= 1e-14 on all frozen generators."
+  },
+  "timing_and_host_protocol": {
+    "host_cpu": "AMD Ryzen 9 5900X 12-Core Processor",
+    "logical_cores": 24,
+    "pinning": "taskset -c 0 (disjoint single-core sets or serialized timing windows for parallel Track A || Track G waves)",
+    "threads": 1,
+    "rayon_num_threads": 1,
+    "compiler_profile": "measurement (opt-level=3, lto=false, codegen-units=16, panic=abort)",
+    "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+    "warmups": 3,
+    "pilot_paired_blocks": 5,
+    "final_paired_blocks": 15,
+    "block_rotation": "Cyclic arm order rotation (b + offset) % k per block",
+    "regimes_separated": [
+      "warm (in-process reused binary, allocation gate OFF)",
+      "cold (fresh subprocess invocation per arm)"
+    ],
+    "primary_clocks": {
+      "track_g_primary": "wall (CLOCK_MONOTONIC / std::time::Instant)",
+      "track_a_primary": "wall and process CPU (CLOCK_PROCESS_CPUTIME_ID) both recorded; paired log(t_base/t_cand)"
+    },
+    "cost_inclusion": "Setup, pattern colouring/symbolic LU, preconditioner construction, probes, solver, rejected attempts, speculative work, fallback, and requested output assembly all included in timed window."
+  },
+  "work_ledger_and_counter_semantics": {
+    "required_fields": [
+      "rhs_calls",
+      "jvp_calls",
+      "actual_rhs_calls",
+      "actual_jvp_calls",
+      "jacobian_builds",
+      "direct_factorizations",
+      "direct_solve_calls",
+      "linear_iterations",
+      "preconditioner_apps",
+      "linear_solve_failures",
+      "accepted_steps",
+      "rejected_steps",
+      "newton_iterations",
+      "allocation_count",
+      "requested_bytes",
+      "peak_bytes",
+      "depth_median",
+      "depth_p95",
+      "fallback_fraction"
+    ],
+    "documented_native_counter_quirks": [
+      {
+        "arm": "rc2_banded (Rodas5p::solve lowering SparseJvp to banded LU)",
+        "quirk": "WorkCounters::jvp_calls reports 0 because facade lowers the coloured JVP closure into a BandedJacobian callback charged under jacobian_builds. External callback instrumentation (actual_jvp_calls) captures the true Curtis-Powell-Reid colour probes (e.g., 7*16=112 on E2, 12*12=144 on E3, 12*21=252 on R3).",
+        "downstream_rule": "Track A cost models (A1-A4) MUST charge actual_jvp_calls = colours * factorizations for banded SparseJvp assembly."
+      },
+      {
+        "arm": "protected_jf (MfStageSolvePolicy::Shipped via gmres_into)",
+        "quirk": "gmres_into increments WorkCounters::preconditioner_apps once per identity preconditioner pass even when PreconditionerKind::None (e.g., 5043 on E2), whereas gmres_staged (ColumnTestedDoubling / p2) reports preconditioner_apps == 0 when unpreconditioned.",
+        "downstream_rule": "Downstream A1/G1 must inspect whether an actual preconditioner operator is attached before interpreting preconditioner_apps as transform work."
+      },
+      {
+        "arm": "sequential_mf_ref (integrate_sequential_matrix_free_adaptive_observed)",
+        "quirk": "Step counts are serialized in AdaptiveRunDiagnostics as accepted_macro_steps and rejected_macro_steps rather than top-level accepted_steps/rejected_steps.",
+        "downstream_rule": "Wrappers reading sequential_mf_ref must read diagnostics.accepted_macro_steps and diagnostics.rejected_macro_steps."
+      }
+    ]
+  },
+  "resource_ceilings_and_censoring": {
+    "max_nominal_tolerances_per_arm_case": 7,
+    "per_call_timeout_s": {
+      "n_le_256": 30,
+      "n_le_4096": 120,
+      "n_gt_4096": 900
+    },
+    "reference_cap_s": 900,
+    "max_reference_runs_per_case": 3,
+    "combined_ram_cap_bytes": 8724502528,
+    "censoring_rule": "Timeout, OOM, unsupported, typed_failure, reference_unavailable, and unmatched rows are preserved in denominator with typed status and zero performance reward; never converted into speedup or hidden failure penalty."
+  },
+  "parallel_ownership_contract": {
+    "track_a_branch_pattern": "research/vigilode-dual-a{1..4}-20261202",
+    "track_g_branch_pattern": "research/vigilode-dual-g{1..4}-20261202",
+    "isolation": "Disjoint git worktrees, disjoint CARGO_TARGET_DIRs, disjoint per-node observations.jsonl and output dirs research/vigilode_dual/nodes/{ID}/; coordinator alone edits research/vigilode_dual/EXECUTION_STATE.json via tools/vigilode_dual.py record."
+  }
+}

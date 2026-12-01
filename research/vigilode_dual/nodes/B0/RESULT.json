@@ -1,0 +1,163 @@
+{
+  "node": "B0",
+  "outcome": "COMPLETED_POSITIVE_SCOPED",
+  "consumed_nodes": {},
+  "scope": "Shared baseline pilots (S04 E2/W2/E3/R3 and analytic P1/P3/P8/P9), consumed-math asset map, work-precision contract, and frozen corpus/reference definitions. Zero new solver candidates executed; zero holdout solves executed.",
+  "claim_status": "baseline_and_contract_frozen_only; zero_new_solver_candidates; original_G0_not_requalified",
+  "reason": "All B0 R1-R10 and C1-C10 contracts completed with verified source locks, Wolfram and upstream MathHarness General 3.1.0 exact checks, 4/4 wrapper & reference validation tests, matched-error baseline pilots across Track A and Track G comparators, 171 verified MathHarness observations, and bounded independent review with 1 coherent repair pass.",
+  "actual_commands": [
+    "git worktree add -b research/vigilode-dual-b0-20261202 /home/cosmosapjw/worktrees/vigilode-dual-b0-20261202 17dc68123cc06864f543aeacaa732ce6ecccd565",
+    "CARGO_TARGET_DIR=/tmp/vigilode-dual-b0-target-20261202 bash tools/cargo-offline.sh --vendor-dir $VENDOR test --frozen -p rodas5p-integrators --profile measurement -j2 --test s04_defect_contracts -- --test-threads=1",
+    "PYTHONPATH=$PWD/tools/mathharness_vigilode PYTHONDONTWRITEBYTECODE=1 python3 -m mathharness_vigilode screen fixtures/rodas5p_coefficients_snapshot.json --mode exact-J --archive /home/cosmosapjw/Dropbox/mathharness-general-3.1.0.zip --source /tmp/vigilode-mh310-fresh-b0",
+    "PYTHONPATH=$PWD/tools/mathharness_vigilode PYTHONDONTWRITEBYTECODE=1 python3 -m mathharness_vigilode screen fixtures/rodas5p_coefficients_snapshot.json --mode W --archive /home/cosmosapjw/Dropbox/mathharness-general-3.1.0.zip --source /tmp/vigilode-mh310-fresh-b0",
+    "CARGO_TARGET_DIR=/tmp/vigilode-dual-b0-target-20261202 bash tools/cargo-offline.sh --vendor-dir $VENDOR build --frozen -p vigilode --profile measurement -j2 --example dual_b0_baseline --message-format=json",
+    "taskset -c 0 /tmp/vigilode-dual-b0-target-20261202/measurement/examples/dual_b0_baseline self-test-negative",
+    "B0_REPO_ROOT=$PWD B0_BINARY=/tmp/vigilode-dual-b0-target-20261202/measurement/examples/dual_b0_baseline python3 -m unittest discover -s research/vigilode_dual/nodes/B0 -p test_b0_wrapper.py -v",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/B0/run_b0.py",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/B0/build_b0_artifacts.py"
+  ],
+  "resource_limits": {
+    "node_wall_cap_hours": 4,
+    "observed_pilot_wall_seconds": 54.738944,
+    "max_native_new_candidates": 0,
+    "max_theory_recipes": 0,
+    "threads": 1,
+    "pinned_cpu": 0,
+    "enforced_ram_cap_bytes": 8724502528,
+    "per_call_timeout_n_le_256_s": 30,
+    "per_call_timeout_n_le_4096_s": 120,
+    "pilot_warmups": 3,
+    "pilot_blocks": 5
+  },
+  "next_action": "Await explicit owner instruction before launching parallel wave A1 || G1 from B0 evidence commit; do not auto-execute.",
+  "stages": {
+    "R1": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/B0/asset_map.json",
+      "reason": "Recovered original 2026-08-11 G0 lock, midterm audit, S01-S04, U-form equations, Track A assembly permission vs Track G fast-lane separation."
+    },
+    "R2": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/B0/asset_map.json",
+      "reason": "Authenticated 27/27 SOURCE_LOCK files, 154 upstream MathHarness General 3.1.0 files, and mapped all 6 math module families with current consumers and prior ablations."
+    },
+    "R3": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/B0/benchmark_contract.json",
+      "reason": "Specified executable common error metric (a_k=0.001), proxy gate d<=eps/100, timing-blind match_curves (ratio<=1.25), separate best-under-ceiling, warm/cold wall & CPU clocks, and causal depth definitions."
+    },
+    "R4": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/B0/frozen_corpus.json",
+      "reason": "Locked discriminating training partition (S01-S04 historical + B0 E2/W2/E3/R3 + FRG P1/P3/P8/P9 + UC 16x32/32x64) with zero holdout outcomes used."
+    },
+    "R5": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/B0/raw/wolfram_exact_checks.json",
+      "reason": "Derived and symbolically verified in Wolfram Language: A = -M^{-1} B^T G B - rho I symmetry/conservation, P1/P3/P8/P9 exact closed-form solutions, and reentrant_tracking exact Jv and partial_t f."
+    },
+    "R6": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/B0/raw/c6_c7_verification.json",
+      "reason": "Verified backward-scaled operator action <= 1e-14 across Dirichlet/Periodic/Sphere and all 7 Track G families, DiffusionGrid::sphere exact match, and RHS-only vs JVP permission separation."
+    },
+    "R7": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/B0/raw/c6_c7_verification.json",
+      "reason": "Verified archived S04 RAW.jsonl.gz references (<1e-10 vs fresh expm_multiply/DOP853/Radau), audited VR1A/VR5A/R2/N13 archives, and documented original G0 availability and NOT_REQUALIFIED status."
+    },
+    "R8": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/B0/benchmark_contract.json",
+      "reason": "Froze admissible comparison scopes, baseline functions, output schedules, host limits, and separation of 70+21 historical rows from new 8+12 prospective holdouts."
+    },
+    "R9": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/B0/benchmark_contract.json",
+      "reason": "Specified shared JSON benchmark contract, work ledger fields, setup/fallback charging, and documented native counter quirks (rc2_banded assembly JVPs, Shipped identity pc_apps, sequential_mf_ref diagnostics)."
+    },
+    "R10": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/B0/frozen_corpus.json",
+      "reason": "Closed theory scope with frozen_corpus.json, deterministic seed 20261202, corpus_models.py SHA-256, and explicit list of unresolved/isolated references."
+    },
+    "C1": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/B0/raw/c1_preflight.json",
+      "reason": "Completed isolated worktree, fresh Cargo target, Rust 1.94.1 offline vendor verification, host CPU/RAM capture, and s04_defect_contracts preflight (3/3 pass) with zero solver mutation."
+    },
+    "C2": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/B0/asset_map.json",
+      "reason": "Traced actual source callable seams for protected_jf, sequential_mf_ref, p2, rc2_banded (coloring.rs:67-73), sparse_lu, pc/pc_reuse, s04_dc1, separable, and rhs_only_fd."
+    },
+    "C3": {
+      "status": "DONE",
+      "evidence": "crates/vigilode/examples/dual_b0_baseline.rs",
+      "reason": "Implemented and committed read-only benchmark wrapper (commit 04913af393d779648340d63dc0909ca01ea03539) exporting endpoints/uniform11 trajectories, counters, sparse fill, phase timers, allocations, peak RSS, and typed statuses."
+    },
+    "C4": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/B0/frozen_corpus.json",
+      "reason": "Froze separate training/reference/holdout partitions and disjoint per-track worktree/target/ledger handoff contracts."
+    },
+    "C5": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/B0/raw/c5_pilot_runs.json",
+      "reason": "Executed B0 S04 pilots (E2/W2/E3/R3 x 7 arms x 6 tols + 5 warm/cold paired blocks) and analytic pilots (P1/P3/P8/P9 x 4 arms x 7 tols x 2 schedules + warm blocks) under pinned single-core caps; zero new candidates run."
+    },
+    "C6": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/B0/test_b0_wrapper.py",
+      "reason": "Passed 6/6 self-test-negative controls (wrong sparse pattern Driver error, corrupted JVP FD detection, RHS-only pre-callback refusal with 0 callbacks, zero-JVP FD solve, nonfinite guard, exact uniform11 clock) and 4/4 unittest checks."
+    },
+    "C7": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/B0/raw/c6_c7_verification.json",
+      "reason": "Validated independent physical references (expm_multiply/DOP853/Radau & 50-digit Decimal analytic) with proxy <= 5.24e-13 and retained disputed/unqualified historical references explicitly unresolved."
+    },
+    "C8": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/B0/baseline_bundle.json",
+      "reason": "Extracted low-overhead phase timings and MathHarness Amdahl opportunity shares alongside separate WorkCounters and allocation/peak-RSS metrics across S04 and analytic pilots."
+    },
+    "C9": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/B0/baseline_bundle.json",
+      "reason": "Bounded independent review completed by native research subagent (f158e4ba-600a-4be6-8dca-64f7a841f2f5): Independent native research subagent caught 3 MAJOR defects (analytic rhs_only_fd mismatched baseline tolerance timing, sequential_mf_ref/rc2_banded ledger work counters, and protected_jf endpoint bit-identity check inside allocation/timing window) plus 3 MINOR items. All 3 MAJOR and 2 code MINOR items were fixed in 1 coherent bounded repair pass, rebuilt from clean Commit 1, re-executed, and verified."
+    },
+    "C10": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/B0/REPORT.md",
+      "reason": "Assembled all 4 verified output ports (baseline_bundle, frozen_corpus, asset_map, benchmark_contract), observations.jsonl (171 rows), REPORT.md, and RESULT.json for branch publication and coordinator recording."
+    }
+  },
+  "ports": {
+    "asset_map": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/B0/asset_map.json",
+      "sha256": "14eed2490724ff4ddc9211e4e29ed5a57ab992adc03acc771d39bccff3fe5841"
+    },
+    "benchmark_contract": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/B0/benchmark_contract.json",
+      "sha256": "ff3c0a4f91a07bf8d6ce3c9efd9aa0592503339eabc6dda80cfddf77d0e6ad86"
+    },
+    "frozen_corpus": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/B0/frozen_corpus.json",
+      "sha256": "ada5f27b151c0e1397195c92d28e9912916ba3f950a3fa485dc95d6e0e103fac"
+    },
+    "baseline_bundle": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/B0/baseline_bundle.json",
+      "sha256": "beb9018cebb7f26dcf36c5aa054e39f5bf186cc3ec69fe154dc7fcee4c8d0c2a"
+    }
+  },
+  "identities": {
+    "base_plan_commit": "17dc68123cc06864f543aeacaa732ce6ecccd565",
+    "wrapper_commit": "04913af393d779648340d63dc0909ca01ea03539",
+    "binary_sha256": "356465f9f3965db178359ff24089e470e09b7dee67f69925650e6b8542d3957a",
+    "observations_ledger_sha256": "8d67c5a67ecacd3f6493b022f51fa1bd9feb6e86beb1156148421532ddc74d56"
+  }
+}

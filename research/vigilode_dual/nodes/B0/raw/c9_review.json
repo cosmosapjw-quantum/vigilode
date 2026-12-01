@@ -1,0 +1,46 @@
+{
+  "reviewer": "native research subagent (B0 Independent Scientific Reviewer)",
+  "conversation_id": "f158e4ba-600a-4be6-8dca-64f7a841f2f5",
+  "initial_verdict": "FAIL_NEEDS_FIX",
+  "status": "PASSED_AFTER_BOUNDED_REPAIR",
+  "repair_episodes": 1,
+  "checklist_passed": [
+    "A. Zero forbidden modifications (only dual_b0_baseline.rs and research/vigilode_dual/nodes/B0/**)",
+    "B. Mathematical & model fidelity (Cartesian Dirichlet/Periodic, Sphere UC-S1, FRG P1/P3/P8/P9, all 7 Track G families; 17/17 source citations exact)",
+    "C. Holdout hygiene (0 solver runs on A-H1..A-H8 or G-H1..G-H12; external holdout-v2 unread; 70+21+6 denominators preserved)",
+    "E. Structural contract (apply_result, validate_state, port SHA-256s, ledger replay)"
+  ],
+  "findings_resolved": [
+    {
+      "id": "MAJOR-1",
+      "title": "Mismatched baseline tolerance in analytic warm speedups for rhs_only_fd on P3 and P9",
+      "resolution": "Updated run_b0.py to group and execute dedicated exact-matched paired warm blocks per baseline_rtol (pair_blocks[arm]), updated build_b0_artifacts.py to assert exact candidate_rtol and baseline_rtol equality before computing any speedup ratio, and re-ran full pilot campaign."
+    },
+    {
+      "id": "MAJOR-2",
+      "title": "sequential_mf_ref accepted_steps==0 and rc2_banded jvp_calls==0 in c5_pilot_runs.json and observations.jsonl",
+      "resolution": "Fixed extract_work_summary in run_b0.py to read diagnostics.accepted_macro_steps/rejected_macro_steps, include actual_rhs_calls and actual_jvp_calls in work, and charge actual colour JVP assembly probes (112/105/144/252) on rc2_banded consistently across c5_pilot_runs.json, observations.jsonl, and baseline_bundle.json."
+    },
+    {
+      "id": "MAJOR-3",
+      "title": "Double-counted allocations and calibration wall/phase time for protected_jf analytic endpoint runs",
+      "resolution": "Moved facade_vs_routed_bit_identical cross-check in dual_b0_baseline.rs outside with_alloc_tracking and after wall_ns/cpu_ns capture, amended unpushed Commit 1, rebuilt measurement binary, and re-ran full pilot campaign."
+    },
+    {
+      "id": "MINOR-1",
+      "title": "Hardcoded observed_pilot_wall_seconds and binary re-probe in build_b0_artifacts.py",
+      "resolution": "Read total_wall_seconds dynamically from run_b0_summary.json and removed redundant binary re-probe."
+    },
+    {
+      "id": "MINOR-2",
+      "title": "Scratch Vec allocations inside GModel test-only fixture methods in dual_b0_baseline.rs",
+      "resolution": "Retained as benign in B0 untimed n=8 fixtures; noted in benchmark_contract/REPORT for downstream G1-G4 harnesses to preallocate scratch buffers."
+    },
+    {
+      "id": "MINOR-3",
+      "title": "RESULT.json top-level reason wording before C9 completion",
+      "resolution": "Updated RESULT.json dynamically to reflect completed C9 review, 1 bounded repair episode, and updated observation count."
+    }
+  ],
+  "summary": "Independent native research subagent caught 3 MAJOR defects (analytic rhs_only_fd mismatched baseline tolerance timing, sequential_mf_ref/rc2_banded ledger work counters, and protected_jf endpoint bit-identity check inside allocation/timing window) plus 3 MINOR items. All 3 MAJOR and 2 code MINOR items were fixed in 1 coherent bounded repair pass, rebuilt from clean Commit 1, re-executed, and verified."
+}
