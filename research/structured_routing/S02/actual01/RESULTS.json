@@ -1,0 +1,4537 @@
+{
+  "status": "BOUNDED_EXECUTION_COMPLETE",
+  "population": 8,
+  "matched_timed": 8,
+  "actual_choices_correct": 8,
+  "rows": [
+    {
+      "id": "A",
+      "shape": [
+        24,
+        40
+      ],
+      "K": 1,
+      "law": "linear",
+      "n": 960,
+      "status": "MATCHED_DIAGNOSTIC",
+      "prediction_process": {
+        "case": "A",
+        "kind": "predict",
+        "arm": "predict",
+        "tol": 1e-06,
+        "rep": 0,
+        "cpu_affinity": 0,
+        "status": "RETURNED",
+        "exit": 0,
+        "cpu_s": 0.003487999999999998,
+        "wall_s": 0.004517173045314848,
+        "maxrss_children_cumulative_kib": 41328,
+        "stdout_sha256": "df5fc0bb901b5f11b4348d00ef1601d2d8a41b1253ee822b6d6352a9584b10f1",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "choice": "pc",
+      "features": {
+        "G": 93390,
+        "alpha": 472.3370754707919,
+        "cost": {
+          "p2": 1.2437870057132179,
+          "pc": 0.806162287772612,
+          "sparse": 1.193616777267173
+        },
+        "d": 0.0,
+        "ell": 1.2001408194392806,
+        "kappa_p2": 1.582617857276307,
+        "kappa_pc": 1.0,
+        "lambda_max_K0": 276.12835800668495,
+        "lambda_min_K0": 0.5916419933150183,
+        "pc_bounds": [
+          1.0,
+          1.0
+        ],
+        "predicted_apps_pc": 38.11393072253917,
+        "predicted_q_p2": 82.3966291892642,
+        "predicted_q_pc": 30.113930722539166,
+        "vbar": 0.0
+      },
+      "predict_selector_ns": 29566,
+      "reference_process": {
+        "case": "A",
+        "kind": "reference",
+        "arm": "reference",
+        "tol": null,
+        "rep": 0,
+        "cpu_affinity": 0,
+        "status": "RETURNED",
+        "exit": 0,
+        "cpu_s": 1.3827809999999998,
+        "wall_s": 1.384776956983842,
+        "maxrss_children_cumulative_kib": 84424,
+        "stdout_sha256": "a780d9f7b5f3827676b311cd526c1bdbb1978b2fadac59d445919e29c0833076",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "reference": {
+        "shape": [
+          24,
+          40
+        ],
+        "K": 1,
+        "law": "linear",
+        "n": 960,
+        "nnz": 4672,
+        "native_action_backward_scaled": [
+          4.6805216339199086e-17,
+          0.0,
+          1.4731808285705252e-16,
+          5.850652042399884e-17,
+          0.0,
+          1.4731808285705252e-16
+        ],
+        "runs": [
+          {
+            "method": "DOP853",
+            "rtol": 1e-11,
+            "seconds": 0.015642858925275505,
+            "nfev": 485,
+            "njev": 0,
+            "nlu": 0
+          },
+          {
+            "method": "DOP853",
+            "rtol": 1e-12,
+            "seconds": 0.018508616951294243,
+            "nfev": 617,
+            "njev": 0,
+            "nlu": 0
+          },
+          {
+            "method": "Radau",
+            "rtol": 1e-11,
+            "seconds": 0.8167590299854055,
+            "nfev": 5257,
+            "njev": 2,
+            "nlu": 40
+          }
+        ],
+        "proxy": 2.41815066824979e-12,
+        "scipy": "1.17.0",
+        "numpy": "2.4.2",
+        "q_minmax": [
+          0.0,
+          0.0
+        ],
+        "scope": "independent numerical reference disagreement, not certified global bound"
+      },
+      "calibration": [
+        {
+          "arm": "sparse",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 3.05756074564358e-07,
+          "CPU_s": 0.017957999999999932,
+          "success": true,
+          "accepted": 16,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 3.054271264345651e-07,
+          "CPU_s": 0.020087000000000146,
+          "success": true,
+          "accepted": 16,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 3.057560729976909e-07,
+          "CPU_s": 0.016511999999999957,
+          "success": true,
+          "accepted": 16,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 3.2293354433134795e-08,
+          "CPU_s": 0.028947999999999988,
+          "success": true,
+          "accepted": 17,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 3.229631294221565e-08,
+          "CPU_s": 0.027804000000000093,
+          "success": true,
+          "accepted": 17,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 3.229335836340259e-08,
+          "CPU_s": 0.017568999999999738,
+          "success": true,
+          "accepted": 17,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 1.8992427367942188e-08,
+          "CPU_s": 0.021130000000000232,
+          "success": true,
+          "accepted": 20,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 1.8988650822131565e-08,
+          "CPU_s": 0.024173000000000028,
+          "success": true,
+          "accepted": 20,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 1.899243024043588e-08,
+          "CPU_s": 0.01806899999999992,
+          "success": true,
+          "accepted": 20,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.1724401034452865e-08,
+          "CPU_s": 0.02356700000000017,
+          "success": true,
+          "accepted": 23,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.1657629943778622e-08,
+          "CPU_s": 0.038440999999999725,
+          "success": true,
+          "accepted": 23,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.1724403515009105e-08,
+          "CPU_s": 0.022164999999999907,
+          "success": true,
+          "accepted": 23,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 5.697364030007622e-09,
+          "CPU_s": 0.039500999999999925,
+          "success": true,
+          "accepted": 27,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 5.702822037071476e-09,
+          "CPU_s": 0.04118200000000016,
+          "success": true,
+          "accepted": 27,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 5.697366380008271e-09,
+          "CPU_s": 0.024628999999999818,
+          "success": true,
+          "accepted": 27,
+          "rejected": 0
+        }
+      ],
+      "matched_rtols": {
+        "sparse": 3e-05,
+        "p2": 3e-05,
+        "pc": 3e-05
+      },
+      "matched_ratio": 1.001092853400777,
+      "matched_errors": {
+        "sparse": 3.05756074564358e-07,
+        "p2": 3.054271264345651e-07,
+        "pc": 3.057560729976909e-07
+      },
+      "steps": {
+        "sparse": {
+          "accepted": 16,
+          "rejected": 0,
+          "attempts": 16
+        },
+        "p2": {
+          "accepted": 16,
+          "rejected": 0,
+          "attempts": 16
+        },
+        "pc": {
+          "accepted": 16,
+          "rejected": 0,
+          "attempts": 16
+        }
+      },
+      "work": {
+        "sparse": {
+          "accepted_steps": 16,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 0,
+          "direct_factorizations": 16,
+          "direct_solve_calls": 128,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 16,
+          "jvp_calls": 112,
+          "jvp_vectors": 112,
+          "linear_iterations": 0,
+          "linear_matvecs": 0,
+          "linear_solve_failures": 0,
+          "linear_solves": 128,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 0,
+          "orthogonalization_vector_updates": 0,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 128,
+          "rhs_evaluations": 128
+        },
+        "p2": {
+          "accepted_steps": 16,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 128,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 1345,
+          "jvp_vectors": 1345,
+          "linear_iterations": 1050,
+          "linear_matvec_vectors": 1345,
+          "linear_matvecs": 1217,
+          "linear_solve_failures": 0,
+          "linear_solves": 128,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 9364,
+          "orthogonalization_vector_updates": 9531,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 128,
+          "rhs_evaluations": 128
+        },
+        "pc": {
+          "accepted_steps": 16,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 128,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 374,
+          "jvp_vectors": 374,
+          "linear_iterations": 123,
+          "linear_matvec_vectors": 374,
+          "linear_matvecs": 246,
+          "linear_solve_failures": 0,
+          "linear_solves": 128,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 246,
+          "orthogonalization_vector_updates": 369,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 502,
+          "preconditioner_vectors": 502,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 128,
+          "rhs_evaluations": 128
+        }
+      },
+      "repeat_CPU_s": {
+        "sparse": [
+          0.01809599999999989,
+          0.018293999999999977,
+          0.02206099999999986
+        ],
+        "p2": [
+          0.02614799999999995,
+          0.02010799999999971,
+          0.020822000000000035
+        ],
+        "pc": [
+          0.011268000000000222,
+          0.01659900000000014,
+          0.010543999999999831
+        ],
+        "auto": [
+          0.010624999999999912,
+          0.011574999999999974,
+          0.010572000000000054
+        ]
+      },
+      "repeat_wall_s": {
+        "sparse": [
+          0.01945185801014304,
+          0.019353801966644824,
+          0.023123275954276323
+        ],
+        "p2": [
+          0.030132118030451238,
+          0.021052955999039114,
+          0.02242945891339332
+        ],
+        "pc": [
+          0.01229536603204906,
+          0.01773843599949032,
+          0.011603342019952834
+        ],
+        "auto": [
+          0.011651264037936926,
+          0.012646441929973662,
+          0.011565960943698883
+        ]
+      },
+      "repeat_native_wall_s": {
+        "sparse": [
+          0.015044673,
+          0.015365702,
+          0.018662139
+        ],
+        "p2": [
+          0.022636021,
+          0.017493071,
+          0.017412106
+        ],
+        "pc": [
+          0.00774009,
+          0.012802799,
+          0.007653936
+        ],
+        "auto": [
+          0.007895095,
+          0.008184524,
+          0.00784561
+        ]
+      },
+      "selector_ns": [
+        30688,
+        24586,
+        19587
+      ],
+      "parity": true,
+      "CPU_median_s": {
+        "sparse": 0.018293999999999977,
+        "p2": 0.020822000000000035,
+        "pc": 0.011268000000000222,
+        "auto": 0.010624999999999912
+      },
+      "native_wall_median_s": {
+        "sparse": 0.015365702,
+        "p2": 0.017493071,
+        "pc": 0.00774009,
+        "auto": 0.007895095
+      },
+      "oracle": "pc",
+      "regret": {
+        "sparse": 1.6235356762512971,
+        "p2": 1.8478878239261292,
+        "pc": 1.0,
+        "auto": 0.9429357472488199,
+        "dimension": 1.6235356762512971,
+        "separability": 1.0,
+        "predicted_route_uncharged": 1.0
+      },
+      "actual_auto_vs_dimension": 1.7217882352941296,
+      "actual_auto_vs_separability": 1.060517647058853,
+      "auto_cost_vs_direct_selected": 0.9429357472488199
+    },
+    {
+      "id": "B",
+      "shape": [
+        24,
+        40
+      ],
+      "K": 2,
+      "law": "logistic",
+      "n": 960,
+      "status": "MATCHED_DIAGNOSTIC",
+      "prediction_process": {
+        "case": "B",
+        "kind": "predict",
+        "arm": "predict",
+        "tol": 1e-06,
+        "rep": 0,
+        "cpu_affinity": 0,
+        "status": "RETURNED",
+        "exit": 0,
+        "cpu_s": 0.0024159999999998905,
+        "wall_s": 0.0033672499703243375,
+        "maxrss_children_cumulative_kib": 84424,
+        "stdout_sha256": "23bf30842b5e9f947033bb8bc26cd793d546d6703b2291a22bb5bf2a0d278fc2",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "choice": "sparse",
+      "features": {
+        "G": 93390,
+        "alpha": 472.4329099644701,
+        "cost": {
+          "p2": 1.3035953758522962,
+          "pc": 1.2795784840894056,
+          "sparse": 1.193616777267173
+        },
+        "d": 2.2565193469585907,
+        "ell": 1.2001408194392806,
+        "kappa_p2": 1.7911450093836285,
+        "kappa_pc": 1.2928680224025153,
+        "lambda_max_K0": 276.12835800668495,
+        "lambda_min_K0": 0.5916419933150183,
+        "pc_bounds": [
+          0.872270004404509,
+          1.127729995595491
+        ],
+        "predicted_apps_pc": 60.49621327658955,
+        "predicted_q_p2": 86.93991774597562,
+        "predicted_q_pc": 52.49621327658954,
+        "vbar": 0.09583449367823264
+      },
+      "predict_selector_ns": 24616,
+      "reference_process": {
+        "case": "B",
+        "kind": "reference",
+        "arm": "reference",
+        "tol": null,
+        "rep": 0,
+        "cpu_affinity": 0,
+        "status": "RETURNED",
+        "exit": 0,
+        "cpu_s": 0.8979700000000002,
+        "wall_s": 0.8990134689956903,
+        "maxrss_children_cumulative_kib": 84424,
+        "stdout_sha256": "276048834033cafd12c29383253b38b44bca4263e177048e979f2ebdd63a2ef8",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "reference": {
+        "shape": [
+          24,
+          40
+        ],
+        "K": 2,
+        "law": "logistic",
+        "n": 960,
+        "nnz": 4672,
+        "native_action_backward_scaled": [
+          1.432645445810318e-16,
+          1.123100753625535e-16,
+          2.1934625018471192e-16,
+          1.342325298513145e-16,
+          1.1255862024919034e-16,
+          2.2001768375347163e-16
+        ],
+        "runs": [
+          {
+            "method": "DOP853",
+            "rtol": 1e-11,
+            "seconds": 0.014865151955746114,
+            "nfev": 509,
+            "njev": 0,
+            "nlu": 0
+          },
+          {
+            "method": "DOP853",
+            "rtol": 1e-12,
+            "seconds": 0.019999727024696767,
+            "nfev": 641,
+            "njev": 0,
+            "nlu": 0
+          },
+          {
+            "method": "Radau",
+            "rtol": 1e-11,
+            "seconds": 0.513899142970331,
+            "nfev": 5299,
+            "njev": 2,
+            "nlu": 44
+          }
+        ],
+        "proxy": 4.686905067358339e-12,
+        "scipy": "1.17.0",
+        "numpy": "2.4.2",
+        "q_minmax": [
+          1.125,
+          1.875
+        ],
+        "scope": "independent numerical reference disagreement, not certified global bound"
+      },
+      "calibration": [
+        {
+          "arm": "sparse",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 1.4881006585072603e-07,
+          "CPU_s": 0.016697999999999935,
+          "success": true,
+          "accepted": 16,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 1.487608987396627e-07,
+          "CPU_s": 0.021793999999999758,
+          "success": true,
+          "accepted": 16,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 1.4881056292891374e-07,
+          "CPU_s": 0.024106000000000127,
+          "success": true,
+          "accepted": 16,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 4.4779456144742135e-08,
+          "CPU_s": 0.018997999999999904,
+          "success": true,
+          "accepted": 18,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 4.477089448180118e-08,
+          "CPU_s": 0.022295999999999816,
+          "success": true,
+          "accepted": 18,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 4.477877688267156e-08,
+          "CPU_s": 0.026287000000000005,
+          "success": true,
+          "accepted": 18,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 2.9410711677128817e-08,
+          "CPU_s": 0.01978600000000036,
+          "success": true,
+          "accepted": 20,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 2.9480662306498173e-08,
+          "CPU_s": 0.024434999999999985,
+          "success": true,
+          "accepted": 20,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 2.9411649600871355e-08,
+          "CPU_s": 0.029049000000000158,
+          "success": true,
+          "accepted": 20,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.691954200024272e-08,
+          "CPU_s": 0.024217999999999407,
+          "success": true,
+          "accepted": 24,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.6881766865766404e-08,
+          "CPU_s": 0.02708000000000005,
+          "success": true,
+          "accepted": 24,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.6919139528291745e-08,
+          "CPU_s": 0.03308599999999984,
+          "success": true,
+          "accepted": 24,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 7.106382696147972e-09,
+          "CPU_s": 0.02619199999999977,
+          "success": true,
+          "accepted": 28,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 7.191707299830007e-09,
+          "CPU_s": 0.028681000000000012,
+          "success": true,
+          "accepted": 28,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 7.105898446297164e-09,
+          "CPU_s": 0.036436000000000246,
+          "success": true,
+          "accepted": 28,
+          "rejected": 0
+        }
+      ],
+      "matched_rtols": {
+        "sparse": 3e-05,
+        "p2": 3e-05,
+        "pc": 3e-05
+      },
+      "matched_ratio": 1.0003968775398193,
+      "matched_errors": {
+        "sparse": 1.4881006585072603e-07,
+        "p2": 1.487608987396627e-07,
+        "pc": 1.4881056292891374e-07
+      },
+      "steps": {
+        "sparse": {
+          "accepted": 16,
+          "rejected": 0,
+          "attempts": 16
+        },
+        "p2": {
+          "accepted": 16,
+          "rejected": 0,
+          "attempts": 16
+        },
+        "pc": {
+          "accepted": 16,
+          "rejected": 0,
+          "attempts": 16
+        }
+      },
+      "work": {
+        "sparse": {
+          "accepted_steps": 16,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 0,
+          "direct_factorizations": 16,
+          "direct_solve_calls": 128,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 16,
+          "jvp_calls": 112,
+          "jvp_vectors": 112,
+          "linear_iterations": 0,
+          "linear_matvecs": 0,
+          "linear_solve_failures": 0,
+          "linear_solves": 128,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 0,
+          "orthogonalization_vector_updates": 0,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 128,
+          "rhs_evaluations": 128
+        },
+        "p2": {
+          "accepted_steps": 16,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 128,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 1490,
+          "jvp_vectors": 1490,
+          "linear_iterations": 1188,
+          "linear_matvec_vectors": 1490,
+          "linear_matvecs": 1362,
+          "linear_solve_failures": 0,
+          "linear_solves": 128,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 11028,
+          "orthogonalization_vector_updates": 11202,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 128,
+          "rhs_evaluations": 128
+        },
+        "pc": {
+          "accepted_steps": 16,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 128,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 1098,
+          "jvp_vectors": 1098,
+          "linear_iterations": 843,
+          "linear_matvec_vectors": 1098,
+          "linear_matvecs": 970,
+          "linear_solve_failures": 0,
+          "linear_solves": 128,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 7356,
+          "orthogonalization_vector_updates": 7483,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 1226,
+          "preconditioner_vectors": 1226,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 128,
+          "rhs_evaluations": 128
+        }
+      },
+      "repeat_CPU_s": {
+        "sparse": [
+          0.016876000000000058,
+          0.01693699999999998,
+          0.017652000000000112
+        ],
+        "p2": [
+          0.021301999999999766,
+          0.021208999999999756,
+          0.020853999999999928
+        ],
+        "pc": [
+          0.024105999999999794,
+          0.02445600000000009,
+          0.02434700000000012
+        ],
+        "auto": [
+          0.01750800000000008,
+          0.01663099999999995,
+          0.01704
+        ]
+      },
+      "repeat_wall_s": {
+        "sparse": [
+          0.017871688003651798,
+          0.017822023946791887,
+          0.018581395968794823
+        ],
+        "p2": [
+          0.022133646067231894,
+          0.022066259989514947,
+          0.021831724094226956
+        ],
+        "pc": [
+          0.024927259073592722,
+          0.025529842008836567,
+          0.02523408189881593
+        ],
+        "auto": [
+          0.0184915839927271,
+          0.01749065495096147,
+          0.018069003941491246
+        ]
+      },
+      "repeat_native_wall_s": {
+        "sparse": [
+          0.014080784,
+          0.014115018,
+          0.014904646
+        ],
+        "p2": [
+          0.018727322,
+          0.018645707,
+          0.018073691
+        ],
+        "pc": [
+          0.021524981,
+          0.021627787,
+          0.021713009
+        ],
+        "auto": [
+          0.014261307,
+          0.013955927,
+          0.01408406
+        ]
+      },
+      "selector_ns": [
+        23745,
+        22202,
+        20710
+      ],
+      "parity": true,
+      "CPU_median_s": {
+        "sparse": 0.01693699999999998,
+        "p2": 0.021208999999999756,
+        "pc": 0.02434700000000012,
+        "auto": 0.01704
+      },
+      "native_wall_median_s": {
+        "sparse": 0.014115018,
+        "p2": 0.018645707,
+        "pc": 0.021627787,
+        "auto": 0.01408406
+      },
+      "oracle": "sparse",
+      "regret": {
+        "sparse": 1.0,
+        "p2": 1.2522288480840633,
+        "pc": 1.4375036901458433,
+        "auto": 1.0060813603353616,
+        "dimension": 1.0,
+        "separability": 1.0,
+        "predicted_route_uncharged": 1.0
+      },
+      "actual_auto_vs_dimension": 0.9939553990610317,
+      "actual_auto_vs_separability": 0.9939553990610317,
+      "auto_cost_vs_direct_selected": 1.0060813603353616
+    },
+    {
+      "id": "C",
+      "shape": [
+        48,
+        48
+      ],
+      "K": 4,
+      "law": "logistic",
+      "n": 2304,
+      "status": "MATCHED_DIAGNOSTIC",
+      "prediction_process": {
+        "case": "C",
+        "kind": "predict",
+        "arm": "predict",
+        "tol": 1e-06,
+        "rep": 0,
+        "cpu_affinity": 0,
+        "status": "RETURNED",
+        "exit": 0,
+        "cpu_s": 0.0029950000000001364,
+        "wall_s": 0.004393888986669481,
+        "maxrss_children_cumulative_kib": 84424,
+        "stdout_sha256": "45053473abd335d109b0d6311f593abbf1c869527bfe0e216fad9da91d089cee",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "choice": "sparse",
+      "features": {
+        "G": 395118,
+        "alpha": 472.40325001448446,
+        "cost": {
+          "p2": 1.5475394767189865,
+          "pc": 2.301765318866426,
+          "sparse": 1.2695151551789012
+        },
+        "d": 2.292473067714308,
+        "ell": 1.3229419688230417,
+        "kappa_p2": 2.9674493194214597,
+        "kappa_pc": 2.00480801512474,
+        "lambda_max_K0": 575.6480265592269,
+        "lambda_min_K0": 0.5919734407730931,
+        "pc_bounds": [
+          0.6655999284922612,
+          1.3344000715077389
+        ],
+        "predicted_apps_pc": 98.7219482712687,
+        "predicted_q_p2": 105.47090996943251,
+        "predicted_q_pc": 90.7219482712687,
+        "vbar": 0.06617454369257285
+      },
+      "predict_selector_ns": 26300,
+      "reference_process": {
+        "case": "C",
+        "kind": "reference",
+        "arm": "reference",
+        "tol": null,
+        "rep": 0,
+        "cpu_affinity": 0,
+        "status": "RETURNED",
+        "exit": 0,
+        "cpu_s": 1.6783979999999996,
+        "wall_s": 1.680090451030992,
+        "maxrss_children_cumulative_kib": 97116,
+        "stdout_sha256": "8a7619c6ca85cfd8e1110b82c54a11d9ab4dac1b6ee886dbeed7217c50268d41",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "reference": {
+        "shape": [
+          48,
+          48
+        ],
+        "K": 4,
+        "law": "logistic",
+        "n": 2304,
+        "nnz": 11328,
+        "native_action_backward_scaled": [
+          5.653844075119762e-17,
+          8.931905387392395e-17,
+          1.3562084975956345e-16,
+          7.066038671076169e-17,
+          8.843843527806251e-17,
+          1.3575353503524519e-16
+        ],
+        "runs": [
+          {
+            "method": "DOP853",
+            "rtol": 1e-11,
+            "seconds": 0.01982322207186371,
+            "nfev": 737,
+            "njev": 0,
+            "nlu": 0
+          },
+          {
+            "method": "DOP853",
+            "rtol": 1e-12,
+            "seconds": 0.022969684097915888,
+            "nfev": 869,
+            "njev": 0,
+            "nlu": 0
+          },
+          {
+            "method": "Radau",
+            "rtol": 1e-11,
+            "seconds": 1.2924467399716377,
+            "nfev": 6517,
+            "njev": 2,
+            "nlu": 54
+          }
+        ],
+        "proxy": 1.9350969110140967e-09,
+        "scipy": "1.17.0",
+        "numpy": "2.4.2",
+        "q_minmax": [
+          1.125,
+          1.875
+        ],
+        "scope": "independent numerical reference disagreement, not certified global bound"
+      },
+      "calibration": [
+        {
+          "arm": "sparse",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 9.297121569659516e-08,
+          "CPU_s": 0.047799000000000536,
+          "success": true,
+          "accepted": 18,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 9.333886086350024e-08,
+          "CPU_s": 0.07697799999999932,
+          "success": true,
+          "accepted": 18,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 9.296983556205529e-08,
+          "CPU_s": 0.09209199999999984,
+          "success": true,
+          "accepted": 18,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 5.0125618578889864e-08,
+          "CPU_s": 0.05546600000000074,
+          "success": true,
+          "accepted": 20,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 5.034815353921605e-08,
+          "CPU_s": 0.07462199999999986,
+          "success": true,
+          "accepted": 20,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 5.012649810403582e-08,
+          "CPU_s": 0.09791299999999958,
+          "success": true,
+          "accepted": 20,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 3.313235471108553e-08,
+          "CPU_s": 0.0640010000000007,
+          "success": true,
+          "accepted": 24,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 3.328389387405389e-08,
+          "CPU_s": 0.08897799999999939,
+          "success": true,
+          "accepted": 24,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 3.31324197903929e-08,
+          "CPU_s": 0.10128799999999999,
+          "success": true,
+          "accepted": 24,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.7398458688018345e-08,
+          "CPU_s": 0.06843699999999958,
+          "success": true,
+          "accepted": 27,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.693071828043221e-08,
+          "CPU_s": 0.08598900000000037,
+          "success": true,
+          "accepted": 27,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.739744693756425e-08,
+          "CPU_s": 0.1163279999999991,
+          "success": true,
+          "accepted": 27,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 9.345622975378802e-09,
+          "CPU_s": 0.08164300000000024,
+          "success": true,
+          "accepted": 33,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 8.998890134250462e-09,
+          "CPU_s": 0.09431300000000037,
+          "success": true,
+          "accepted": 33,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 9.34439031737035e-09,
+          "CPU_s": 0.1323950000000001,
+          "success": true,
+          "accepted": 33,
+          "rejected": 0
+        }
+      ],
+      "matched_rtols": {
+        "sparse": 3e-05,
+        "p2": 3e-05,
+        "pc": 3e-05
+      },
+      "matched_ratio": 1.0465670488682692,
+      "matched_errors": {
+        "sparse": 9.297121569659516e-08,
+        "p2": 9.333886086350024e-08,
+        "pc": 9.296983556205529e-08
+      },
+      "steps": {
+        "sparse": {
+          "accepted": 18,
+          "rejected": 0,
+          "attempts": 18
+        },
+        "p2": {
+          "accepted": 18,
+          "rejected": 0,
+          "attempts": 18
+        },
+        "pc": {
+          "accepted": 18,
+          "rejected": 0,
+          "attempts": 18
+        }
+      },
+      "work": {
+        "sparse": {
+          "accepted_steps": 18,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 0,
+          "direct_factorizations": 18,
+          "direct_solve_calls": 144,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 18,
+          "jvp_calls": 126,
+          "jvp_vectors": 126,
+          "linear_iterations": 0,
+          "linear_matvecs": 0,
+          "linear_solve_failures": 0,
+          "linear_solves": 144,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 0,
+          "orthogonalization_vector_updates": 0,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 144,
+          "rhs_evaluations": 144
+        },
+        "p2": {
+          "accepted_steps": 18,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 144,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 2119,
+          "jvp_vectors": 2119,
+          "linear_iterations": 1752,
+          "linear_matvec_vectors": 2119,
+          "linear_matvecs": 1975,
+          "linear_solve_failures": 0,
+          "linear_solves": 144,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 18690,
+          "orthogonalization_vector_updates": 18913,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 144,
+          "rhs_evaluations": 144
+        },
+        "pc": {
+          "accepted_steps": 18,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 144,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 1714,
+          "jvp_vectors": 1714,
+          "linear_iterations": 1363,
+          "linear_matvec_vectors": 1714,
+          "linear_matvecs": 1570,
+          "linear_solve_failures": 0,
+          "linear_solves": 144,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 12364,
+          "orthogonalization_vector_updates": 12571,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 1858,
+          "preconditioner_vectors": 1858,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 144,
+          "rhs_evaluations": 144
+        }
+      },
+      "repeat_CPU_s": {
+        "sparse": [
+          0.04831399999999941,
+          0.04764899999999944,
+          0.04861600000000016
+        ],
+        "p2": [
+          0.0717520000000007,
+          0.07434100000000043,
+          0.07295899999999955
+        ],
+        "pc": [
+          0.08585399999999976,
+          0.0836579999999989,
+          0.08339100000000033
+        ],
+        "auto": [
+          0.04843100000000011,
+          0.04788699999999979,
+          0.04774300000000048
+        ]
+      },
+      "repeat_wall_s": {
+        "sparse": [
+          0.04940729797817767,
+          0.04874151397962123,
+          0.04972213599830866
+        ],
+        "p2": [
+          0.07287040702067316,
+          0.07547673408407718,
+          0.07407179696019739
+        ],
+        "pc": [
+          0.08710658689960837,
+          0.08501977496780455,
+          0.0844730370445177
+        ],
+        "auto": [
+          0.04955427709501237,
+          0.049019983038306236,
+          0.04887293290812522
+        ]
+      },
+      "repeat_native_wall_s": {
+        "sparse": [
+          0.045117456,
+          0.0443612,
+          0.045402998
+        ],
+        "p2": [
+          0.068505503,
+          0.07125424,
+          0.070056626
+        ],
+        "pc": [
+          0.082560488,
+          0.080381993,
+          0.079946125
+        ],
+        "auto": [
+          0.045156711,
+          0.044032297,
+          0.044575938
+        ]
+      },
+      "selector_ns": [
+        27162,
+        28024,
+        29727
+      ],
+      "parity": true,
+      "CPU_median_s": {
+        "sparse": 0.04831399999999941,
+        "p2": 0.07295899999999955,
+        "pc": 0.0836579999999989,
+        "auto": 0.04788699999999979
+      },
+      "native_wall_median_s": {
+        "sparse": 0.045117456,
+        "p2": 0.070056626,
+        "pc": 0.080381993,
+        "auto": 0.044575938
+      },
+      "oracle": "sparse",
+      "regret": {
+        "sparse": 1.0,
+        "p2": 1.5101005919609314,
+        "pc": 1.7315477915304036,
+        "auto": 0.9911619820342007,
+        "dimension": 1.0,
+        "separability": 1.0,
+        "predicted_route_uncharged": 1.0
+      },
+      "actual_auto_vs_dimension": 1.0089168250255731,
+      "actual_auto_vs_separability": 1.0089168250255731,
+      "auto_cost_vs_direct_selected": 0.9911619820342007
+    },
+    {
+      "id": "D",
+      "shape": [
+        48,
+        48
+      ],
+      "K": 1,
+      "law": "logistic",
+      "n": 2304,
+      "status": "MATCHED_DIAGNOSTIC",
+      "prediction_process": {
+        "case": "D",
+        "kind": "predict",
+        "arm": "predict",
+        "tol": 1e-06,
+        "rep": 0,
+        "cpu_affinity": 0,
+        "status": "RETURNED",
+        "exit": 0,
+        "cpu_s": 0.002879000000000187,
+        "wall_s": 0.004184070974588394,
+        "maxrss_children_cumulative_kib": 97116,
+        "stdout_sha256": "b0beeea6917baa17df4e444ee5373f10c4243baa76f72abc28d3fe57045d3b84",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "choice": "pc",
+      "features": {
+        "G": 395118,
+        "alpha": 472.40325001448446,
+        "cost": {
+          "p2": 1.4097990756703689,
+          "pc": 0.908344520657583,
+          "sparse": 1.2695151551789012
+        },
+        "d": 2.292473067714308,
+        "ell": 1.3229419688230417,
+        "kappa_p2": 2.231437459791019,
+        "kappa_pc": 1.009740640205849,
+        "lambda_max_K0": 575.6480265592269,
+        "lambda_min_K0": 0.5919734407730931,
+        "pc_bounds": [
+          0.9951532849508127,
+          1.0048467150491873
+        ],
+        "predicted_apps_pc": 38.9585941042029,
+        "predicted_q_p2": 95.00758541426063,
+        "predicted_q_pc": 30.95859410420289,
+        "vbar": 0.06617454369257285
+      },
+      "predict_selector_ns": 31970,
+      "reference_process": {
+        "case": "D",
+        "kind": "reference",
+        "arm": "reference",
+        "tol": null,
+        "rep": 0,
+        "cpu_affinity": 0,
+        "status": "RETURNED",
+        "exit": 0,
+        "cpu_s": 1.7896980000000005,
+        "wall_s": 1.7912115590879694,
+        "maxrss_children_cumulative_kib": 97116,
+        "stdout_sha256": "b612a921a869aa3983faacee1e544640dd2801dbf8f49f9420cb0df07be2c22f",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "reference": {
+        "shape": [
+          48,
+          48
+        ],
+        "K": 1,
+        "law": "logistic",
+        "n": 2304,
+        "nnz": 11328,
+        "native_action_backward_scaled": [
+          4.486329078071912e-17,
+          4.907921914104669e-17,
+          1.6241456960452278e-16,
+          5.608024147585802e-17,
+          4.915108543751236e-17,
+          1.6267125567303952e-16
+        ],
+        "runs": [
+          {
+            "method": "DOP853",
+            "rtol": 1e-11,
+            "seconds": 0.017267310991883278,
+            "nfev": 617,
+            "njev": 0,
+            "nlu": 0
+          },
+          {
+            "method": "DOP853",
+            "rtol": 1e-12,
+            "seconds": 0.02034704596735537,
+            "nfev": 749,
+            "njev": 0,
+            "nlu": 0
+          },
+          {
+            "method": "Radau",
+            "rtol": 1e-11,
+            "seconds": 1.4120545269688591,
+            "nfev": 6244,
+            "njev": 2,
+            "nlu": 50
+          }
+        ],
+        "proxy": 1.433760720904206e-11,
+        "scipy": "1.17.0",
+        "numpy": "2.4.2",
+        "q_minmax": [
+          1.125,
+          1.875
+        ],
+        "scope": "independent numerical reference disagreement, not certified global bound"
+      },
+      "calibration": [
+        {
+          "arm": "sparse",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 5.1239789946399113e-08,
+          "CPU_s": 0.04510500000000017,
+          "success": true,
+          "accepted": 17,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 5.1289527632895894e-08,
+          "CPU_s": 0.060074999999998546,
+          "success": true,
+          "accepted": 17,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 5.124013644175732e-08,
+          "CPU_s": 0.03647700000000065,
+          "success": true,
+          "accepted": 17,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 3.852610200539374e-08,
+          "CPU_s": 0.05255200000000071,
+          "success": true,
+          "accepted": 20,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 3.903148211694492e-08,
+          "CPU_s": 0.06503700000000079,
+          "success": true,
+          "accepted": 20,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 3.852584432449692e-08,
+          "CPU_s": 0.041271000000000946,
+          "success": true,
+          "accepted": 20,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 1.7447541374890457e-08,
+          "CPU_s": 0.059962999999998656,
+          "success": true,
+          "accepted": 23,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 1.7381580629357535e-08,
+          "CPU_s": 0.06891100000000205,
+          "success": true,
+          "accepted": 23,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 1.744768882888834e-08,
+          "CPU_s": 0.0456429999999991,
+          "success": true,
+          "accepted": 23,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.1087324653419512e-08,
+          "CPU_s": 0.06362400000000046,
+          "success": true,
+          "accepted": 26,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.1072292495346683e-08,
+          "CPU_s": 0.07349200000000033,
+          "success": true,
+          "accepted": 26,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.1087449422150224e-08,
+          "CPU_s": 0.05075400000000041,
+          "success": true,
+          "accepted": 26,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 4.560139287676064e-09,
+          "CPU_s": 0.07509900000000025,
+          "success": true,
+          "accepted": 31,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 4.593705205323366e-09,
+          "CPU_s": 0.07958200000000126,
+          "success": true,
+          "accepted": 31,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 4.560194530305342e-09,
+          "CPU_s": 0.06114300000000017,
+          "success": true,
+          "accepted": 31,
+          "rejected": 0
+        }
+      ],
+      "matched_rtols": {
+        "sparse": 3e-05,
+        "p2": 3e-05,
+        "pc": 3e-05
+      },
+      "matched_ratio": 1.0015307410151433,
+      "matched_errors": {
+        "sparse": 5.1239789946399113e-08,
+        "p2": 5.1289527632895894e-08,
+        "pc": 5.124013644175732e-08
+      },
+      "steps": {
+        "sparse": {
+          "accepted": 17,
+          "rejected": 0,
+          "attempts": 17
+        },
+        "p2": {
+          "accepted": 17,
+          "rejected": 0,
+          "attempts": 17
+        },
+        "pc": {
+          "accepted": 17,
+          "rejected": 0,
+          "attempts": 17
+        }
+      },
+      "work": {
+        "sparse": {
+          "accepted_steps": 17,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 0,
+          "direct_factorizations": 17,
+          "direct_solve_calls": 136,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 17,
+          "jvp_calls": 119,
+          "jvp_vectors": 119,
+          "linear_iterations": 0,
+          "linear_matvecs": 0,
+          "linear_solve_failures": 0,
+          "linear_solves": 136,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 0,
+          "orthogonalization_vector_updates": 0,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 136,
+          "rhs_evaluations": 136
+        },
+        "p2": {
+          "accepted_steps": 17,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 136,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 1766,
+          "jvp_vectors": 1766,
+          "linear_iterations": 1433,
+          "linear_matvec_vectors": 1766,
+          "linear_matvecs": 1630,
+          "linear_solve_failures": 0,
+          "linear_solves": 136,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 14020,
+          "orthogonalization_vector_updates": 14217,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 136,
+          "rhs_evaluations": 136
+        },
+        "pc": {
+          "accepted_steps": 17,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 136,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 751,
+          "jvp_vectors": 751,
+          "linear_iterations": 482,
+          "linear_matvec_vectors": 751,
+          "linear_matvecs": 615,
+          "linear_solve_failures": 0,
+          "linear_solves": 136,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 2380,
+          "orthogonalization_vector_updates": 2513,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 887,
+          "preconditioner_vectors": 887,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 136,
+          "rhs_evaluations": 136
+        }
+      },
+      "repeat_CPU_s": {
+        "sparse": [
+          0.04437599999999853,
+          0.04593300000000078,
+          0.04609099999999977
+        ],
+        "p2": [
+          0.057499000000000966,
+          0.05818300000000054,
+          0.0589719999999988
+        ],
+        "pc": [
+          0.035241999999998996,
+          0.03646699999999892,
+          0.0368199999999993
+        ],
+        "auto": [
+          0.03540200000000093,
+          0.037325999999999415,
+          0.03640499999999969
+        ]
+      },
+      "repeat_wall_s": {
+        "sparse": [
+          0.045456417952664196,
+          0.04710303293541074,
+          0.047447796911001205
+        ],
+        "p2": [
+          0.05862547107972205,
+          0.05929639399982989,
+          0.06022015807684511
+        ],
+        "pc": [
+          0.03638438100460917,
+          0.037589928950183094,
+          0.0379952680086717
+        ],
+        "auto": [
+          0.036558511084876955,
+          0.03850932407658547,
+          0.03759199404157698
+        ]
+      },
+      "repeat_native_wall_s": {
+        "sparse": [
+          0.0411421,
+          0.042702712,
+          0.042458339
+        ],
+        "p2": [
+          0.054398979,
+          0.054973521,
+          0.055841167
+        ],
+        "pc": [
+          0.03206835,
+          0.033336257,
+          0.033663407
+        ],
+        "auto": [
+          0.032243162,
+          0.033908322,
+          0.033333831
+        ]
+      },
+      "selector_ns": [
+        23695,
+        33453,
+        24456
+      ],
+      "parity": true,
+      "CPU_median_s": {
+        "sparse": 0.04593300000000078,
+        "p2": 0.05818300000000054,
+        "pc": 0.03646699999999892,
+        "auto": 0.03640499999999969
+      },
+      "native_wall_median_s": {
+        "sparse": 0.042458339,
+        "p2": 0.054973521,
+        "pc": 0.033336257,
+        "auto": 0.033333831
+      },
+      "oracle": "pc",
+      "regret": {
+        "sparse": 1.2595771519456533,
+        "p2": 1.59549729892786,
+        "pc": 1.0,
+        "auto": 0.9982998327254989,
+        "dimension": 1.2595771519456533,
+        "separability": 1.0,
+        "predicted_route_uncharged": 1.0
+      },
+      "actual_auto_vs_dimension": 1.2617222908941401,
+      "actual_auto_vs_separability": 1.0017030627660823,
+      "auto_cost_vs_direct_selected": 0.9982998327254989
+    },
+    {
+      "id": "E",
+      "shape": [
+        12,
+        12,
+        12
+      ],
+      "K": 2,
+      "law": "logistic",
+      "n": 1728,
+      "status": "MATCHED_DIAGNOSTIC",
+      "prediction_process": {
+        "case": "E",
+        "kind": "predict",
+        "arm": "predict",
+        "tol": 1e-06,
+        "rep": 0,
+        "cpu_affinity": 0,
+        "status": "RETURNED",
+        "exit": 0,
+        "cpu_s": 0.0029409999999991943,
+        "wall_s": 0.004043854074552655,
+        "maxrss_children_cumulative_kib": 97116,
+        "stdout_sha256": "8ebed6213b008081f110783aa98e116997abb61091fb2c68bcc139dd333b5f8e",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "choice": "p2",
+      "features": {
+        "G": 3992814,
+        "alpha": 472.10688299757464,
+        "cost": {
+          "p2": 1.1017096467563892,
+          "pc": 1.133012425697016,
+          "sparse": 3.4573204558572908
+        },
+        "d": 2.51126390913558,
+        "ell": 1.4101319154423275,
+        "kappa_p2": 1.1794498814729153,
+        "kappa_pc": 1.0895832178316651,
+        "lambda_max_K0": 59.956050086100504,
+        "lambda_min_K0": 0.8839499138994973,
+        "pc_bounds": [
+          0.9571286670627913,
+          1.0428713329372086
+        ],
+        "predicted_apps_pc": 45.58987487518275,
+        "predicted_q_p2": 71.603851562733,
+        "predicted_q_pc": 37.589874875182744,
+        "vbar": -0.23019247321722702
+      },
+      "predict_selector_ns": 27061,
+      "reference_process": {
+        "case": "E",
+        "kind": "reference",
+        "arm": "reference",
+        "tol": null,
+        "rep": 0,
+        "cpu_affinity": 0,
+        "status": "RETURNED",
+        "exit": 0,
+        "cpu_s": 1.4857340000000003,
+        "wall_s": 1.4871890130452812,
+        "maxrss_children_cumulative_kib": 97116,
+        "stdout_sha256": "0c181c666bfa960bf644e7a05dd49ed64c4bdb2d073784fe20352d3d4b7be919",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "reference": {
+        "shape": [
+          12,
+          12,
+          12
+        ],
+        "K": 2,
+        "law": "logistic",
+        "n": 1728,
+        "nnz": 11232,
+        "native_action_backward_scaled": [
+          1.8658505622278846e-16,
+          1.8175639838220729e-16,
+          2.318951838709346e-16,
+          1.457493511323032e-16,
+          1.7783544396125718e-16,
+          2.3335082992843423e-16
+        ],
+        "runs": [
+          {
+            "method": "DOP853",
+            "rtol": 1e-11,
+            "seconds": 0.00796011695638299,
+            "nfev": 305,
+            "njev": 0,
+            "nlu": 0
+          },
+          {
+            "method": "DOP853",
+            "rtol": 1e-12,
+            "seconds": 0.009476875071413815,
+            "nfev": 389,
+            "njev": 0,
+            "nlu": 0
+          },
+          {
+            "method": "Radau",
+            "rtol": 1e-11,
+            "seconds": 1.1401678490219638,
+            "nfev": 3418,
+            "njev": 1,
+            "nlu": 26
+          }
+        ],
+        "proxy": 1.4411202217402916e-12,
+        "scipy": "1.17.0",
+        "numpy": "2.4.2",
+        "q_minmax": [
+          1.125,
+          1.875
+        ],
+        "scope": "independent numerical reference disagreement, not certified global bound"
+      },
+      "calibration": [
+        {
+          "arm": "sparse",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 3.5323315119105007e-07,
+          "CPU_s": 0.0956360000000005,
+          "success": true,
+          "accepted": 13,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 3.5323588329838535e-07,
+          "CPU_s": 0.03592399999999896,
+          "success": true,
+          "accepted": 13,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 3.532353775494019e-07,
+          "CPU_s": 0.06396299999999966,
+          "success": true,
+          "accepted": 13,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 1.481432393363705e-07,
+          "CPU_s": 0.07328500000000182,
+          "success": true,
+          "accepted": 14,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 1.4814379732147776e-07,
+          "CPU_s": 0.025448999999998834,
+          "success": true,
+          "accepted": 14,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 1.4814197895855474e-07,
+          "CPU_s": 0.046638000000000845,
+          "success": true,
+          "accepted": 14,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 9.937892271240885e-08,
+          "CPU_s": 0.08314899999999914,
+          "success": true,
+          "accepted": 16,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 9.937689910010322e-08,
+          "CPU_s": 0.027503000000001276,
+          "success": true,
+          "accepted": 16,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 9.879879192982665e-08,
+          "CPU_s": 0.05131800000000053,
+          "success": true,
+          "accepted": 16,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 4.322377374051632e-08,
+          "CPU_s": 0.08864900000000109,
+          "success": true,
+          "accepted": 17,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 4.322570396435284e-08,
+          "CPU_s": 0.029933000000000543,
+          "success": true,
+          "accepted": 17,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 4.322765793847508e-08,
+          "CPU_s": 0.0546230000000002,
+          "success": true,
+          "accepted": 17,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 1.095763339449885e-08,
+          "CPU_s": 0.09977099999999828,
+          "success": true,
+          "accepted": 20,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 1.0886123190145027e-08,
+          "CPU_s": 0.032512000000000096,
+          "success": true,
+          "accepted": 20,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 1.0957912680265873e-08,
+          "CPU_s": 0.06283599999999834,
+          "success": true,
+          "accepted": 20,
+          "rejected": 0
+        }
+      ],
+      "matched_rtols": {
+        "sparse": 3e-05,
+        "p2": 3e-05,
+        "pc": 3e-05
+      },
+      "matched_ratio": 1.0000158942349135,
+      "matched_errors": {
+        "sparse": 3.5323315119105007e-07,
+        "p2": 3.5323588329838535e-07,
+        "pc": 3.532353775494019e-07
+      },
+      "steps": {
+        "sparse": {
+          "accepted": 13,
+          "rejected": 0,
+          "attempts": 13
+        },
+        "p2": {
+          "accepted": 13,
+          "rejected": 0,
+          "attempts": 13
+        },
+        "pc": {
+          "accepted": 13,
+          "rejected": 0,
+          "attempts": 13
+        }
+      },
+      "work": {
+        "sparse": {
+          "accepted_steps": 13,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 0,
+          "direct_factorizations": 13,
+          "direct_solve_calls": 104,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 13,
+          "jvp_calls": 156,
+          "jvp_vectors": 156,
+          "linear_iterations": 0,
+          "linear_matvecs": 0,
+          "linear_solve_failures": 0,
+          "linear_solves": 104,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 0,
+          "orthogonalization_vector_updates": 0,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 104,
+          "rhs_evaluations": 104
+        },
+        "p2": {
+          "accepted_steps": 13,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 104,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 873,
+          "jvp_vectors": 873,
+          "linear_iterations": 656,
+          "linear_matvec_vectors": 873,
+          "linear_matvecs": 769,
+          "linear_solve_failures": 0,
+          "linear_solves": 104,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 5638,
+          "orthogonalization_vector_updates": 5751,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 104,
+          "rhs_evaluations": 104
+        },
+        "pc": {
+          "accepted_steps": 13,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 104,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 739,
+          "jvp_vectors": 739,
+          "linear_iterations": 535,
+          "linear_matvec_vectors": 739,
+          "linear_matvecs": 635,
+          "linear_solve_failures": 0,
+          "linear_solves": 104,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 3958,
+          "orthogonalization_vector_updates": 4058,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 843,
+          "preconditioner_vectors": 843,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 104,
+          "rhs_evaluations": 104
+        }
+      },
+      "repeat_CPU_s": {
+        "sparse": [
+          0.06979100000000138,
+          0.09063900000000191,
+          0.0685610000000002
+        ],
+        "p2": [
+          0.02402699999999902,
+          0.03488099999999961,
+          0.02430600000000005
+        ],
+        "pc": [
+          0.06406400000000034,
+          0.0643049999999995,
+          0.043068999999998026
+        ],
+        "auto": [
+          0.0351280000000006,
+          0.03546900000000075,
+          0.023997000000000712
+        ]
+      },
+      "repeat_wall_s": {
+        "sparse": [
+          0.07096023904159665,
+          0.09198150306474417,
+          0.06975161493755877
+        ],
+        "p2": [
+          0.025220614043064415,
+          0.03620575089007616,
+          0.02548003604169935
+        ],
+        "pc": [
+          0.06526117294561118,
+          0.06556342705152929,
+          0.044247834011912346
+        ],
+        "auto": [
+          0.03628959006164223,
+          0.036887485068291426,
+          0.025135401054285467
+        ]
+      },
+      "repeat_native_wall_s": {
+        "sparse": [
+          0.066048497,
+          0.086722873,
+          0.064783626
+        ],
+        "p2": [
+          0.02089289,
+          0.030748445,
+          0.021110985
+        ],
+        "pc": [
+          0.06016433,
+          0.060262707,
+          0.039728647
+        ],
+        "auto": [
+          0.031227975,
+          0.030686447,
+          0.020537156
+        ]
+      },
+      "selector_ns": [
+        37782,
+        36389,
+        33053
+      ],
+      "parity": true,
+      "CPU_median_s": {
+        "sparse": 0.06979100000000138,
+        "p2": 0.02430600000000005,
+        "pc": 0.06406400000000034,
+        "auto": 0.0351280000000006
+      },
+      "native_wall_median_s": {
+        "sparse": 0.066048497,
+        "p2": 0.021110985,
+        "pc": 0.06016433,
+        "auto": 0.030686447
+      },
+      "oracle": "p2",
+      "regret": {
+        "sparse": 2.871348638196381,
+        "p2": 1.0,
+        "pc": 2.635727803834453,
+        "auto": 1.4452398584711812,
+        "dimension": 1.0,
+        "separability": 1.0,
+        "predicted_route_uncharged": 1.0
+      },
+      "actual_auto_vs_dimension": 0.6919266681849132,
+      "actual_auto_vs_separability": 0.6919266681849132,
+      "auto_cost_vs_direct_selected": 1.4452398584711812
+    },
+    {
+      "id": "F",
+      "shape": [
+        12,
+        12,
+        12
+      ],
+      "K": 4,
+      "law": "logistic",
+      "n": 1728,
+      "status": "MATCHED_DIAGNOSTIC",
+      "prediction_process": {
+        "case": "F",
+        "kind": "predict",
+        "arm": "predict",
+        "tol": 1e-06,
+        "rep": 0,
+        "cpu_affinity": 0,
+        "status": "RETURNED",
+        "exit": 0,
+        "cpu_s": 0.0032029999999992897,
+        "wall_s": 0.004370946087874472,
+        "maxrss_children_cumulative_kib": 97116,
+        "stdout_sha256": "b2d09aa72e896821bf6879d0a0d4a3136bb46abf0125f121a240c4ad0073c90c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "choice": "p2",
+      "features": {
+        "G": 3992814,
+        "alpha": 472.10688299757464,
+        "cost": {
+          "p2": 1.1156859514191353,
+          "pc": 1.2636082261310235,
+          "sparse": 3.4573204558572908
+        },
+        "d": 2.51126390913558,
+        "ell": 1.4101319154423275,
+        "kappa_p2": 1.2140627714505647,
+        "kappa_pc": 1.1573133058280562,
+        "lambda_max_K0": 59.956050086100504,
+        "lambda_min_K0": 0.8839499138994973,
+        "pc_bounds": [
+          0.9270790638508236,
+          1.0729209361491763
+        ],
+        "predicted_apps_pc": 50.8447565216466,
+        "predicted_q_p2": 72.66554886181852,
+        "predicted_q_pc": 42.844756521646595,
+        "vbar": -0.23019247321722702
+      },
+      "predict_selector_ns": 32682,
+      "reference_process": {
+        "case": "F",
+        "kind": "reference",
+        "arm": "reference",
+        "tol": null,
+        "rep": 0,
+        "cpu_affinity": 0,
+        "status": "RETURNED",
+        "exit": 0,
+        "cpu_s": 1.504451,
+        "wall_s": 1.5068832419347018,
+        "maxrss_children_cumulative_kib": 101040,
+        "stdout_sha256": "e00409cd83b329534e26913e08599a88155acd23067b12556b4e5032146267fa",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "reference": {
+        "shape": [
+          12,
+          12,
+          12
+        ],
+        "K": 4,
+        "law": "logistic",
+        "n": 1728,
+        "nnz": 11232,
+        "native_action_backward_scaled": [
+          8.003188690208735e-17,
+          1.2522542474884784e-16,
+          1.9392443827410597e-16,
+          9.970818126865781e-17,
+          1.0806040182727263e-16,
+          1.9494136875021964e-16
+        ],
+        "runs": [
+          {
+            "method": "DOP853",
+            "rtol": 1e-11,
+            "seconds": 0.008025370072573423,
+            "nfev": 317,
+            "njev": 0,
+            "nlu": 0
+          },
+          {
+            "method": "DOP853",
+            "rtol": 1e-12,
+            "seconds": 0.009963828953914344,
+            "nfev": 413,
+            "njev": 0,
+            "nlu": 0
+          },
+          {
+            "method": "Radau",
+            "rtol": 1e-11,
+            "seconds": 1.1729973549954593,
+            "nfev": 3620,
+            "njev": 2,
+            "nlu": 28
+          }
+        ],
+        "proxy": 3.6131343532743634e-12,
+        "scipy": "1.17.0",
+        "numpy": "2.4.2",
+        "q_minmax": [
+          1.125,
+          1.875
+        ],
+        "scope": "independent numerical reference disagreement, not certified global bound"
+      },
+      "calibration": [
+        {
+          "arm": "sparse",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 1.635315769375e-07,
+          "CPU_s": 0.06782200000000049,
+          "success": true,
+          "accepted": 13,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 1.635332094179522e-07,
+          "CPU_s": 0.02556700000000134,
+          "success": true,
+          "accepted": 13,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 1.6353518156587993e-07,
+          "CPU_s": 0.04744199999999921,
+          "success": true,
+          "accepted": 13,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 1.3741781526391165e-07,
+          "CPU_s": 0.07242699999999902,
+          "success": true,
+          "accepted": 14,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 1.3742078118233763e-07,
+          "CPU_s": 0.026683000000001567,
+          "success": true,
+          "accepted": 14,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 1.374177828111099e-07,
+          "CPU_s": 0.05138499999999868,
+          "success": true,
+          "accepted": 14,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 6.757549930283144e-08,
+          "CPU_s": 0.08226500000000048,
+          "success": true,
+          "accepted": 16,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 6.758828135736793e-08,
+          "CPU_s": 0.028382000000000795,
+          "success": true,
+          "accepted": 16,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 6.757613096148776e-08,
+          "CPU_s": 0.056988000000000705,
+          "success": true,
+          "accepted": 16,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 3.346484720165997e-08,
+          "CPU_s": 0.08982200000000029,
+          "success": true,
+          "accepted": 18,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 3.320901507433438e-08,
+          "CPU_s": 0.03148299999999882,
+          "success": true,
+          "accepted": 18,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 3.3464443549028155e-08,
+          "CPU_s": 0.06333700000000175,
+          "success": true,
+          "accepted": 18,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 1.563768178127028e-08,
+          "CPU_s": 0.10444199999999948,
+          "success": true,
+          "accepted": 21,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 1.563998609747549e-08,
+          "CPU_s": 0.03512500000000074,
+          "success": true,
+          "accepted": 21,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 1.5638026717750513e-08,
+          "CPU_s": 0.0725199999999997,
+          "success": true,
+          "accepted": 21,
+          "rejected": 0
+        }
+      ],
+      "matched_rtols": {
+        "sparse": 3e-05,
+        "p2": 3e-05,
+        "pc": 3e-05
+      },
+      "matched_ratio": 1.000066232690939,
+      "matched_errors": {
+        "sparse": 1.635315769375e-07,
+        "p2": 1.635332094179522e-07,
+        "pc": 1.6353518156587993e-07
+      },
+      "steps": {
+        "sparse": {
+          "accepted": 13,
+          "rejected": 0,
+          "attempts": 13
+        },
+        "p2": {
+          "accepted": 13,
+          "rejected": 0,
+          "attempts": 13
+        },
+        "pc": {
+          "accepted": 13,
+          "rejected": 0,
+          "attempts": 13
+        }
+      },
+      "work": {
+        "sparse": {
+          "accepted_steps": 13,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 0,
+          "direct_factorizations": 13,
+          "direct_solve_calls": 104,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 13,
+          "jvp_calls": 156,
+          "jvp_vectors": 156,
+          "linear_iterations": 0,
+          "linear_matvecs": 0,
+          "linear_solve_failures": 0,
+          "linear_solves": 104,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 0,
+          "orthogonalization_vector_updates": 0,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 104,
+          "rhs_evaluations": 104
+        },
+        "p2": {
+          "accepted_steps": 13,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 104,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 910,
+          "jvp_vectors": 910,
+          "linear_iterations": 690,
+          "linear_matvec_vectors": 910,
+          "linear_matvecs": 806,
+          "linear_solve_failures": 0,
+          "linear_solves": 104,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 6118,
+          "orthogonalization_vector_updates": 6234,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 104,
+          "rhs_evaluations": 104
+        },
+        "pc": {
+          "accepted_steps": 13,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 104,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 839,
+          "jvp_vectors": 839,
+          "linear_iterations": 630,
+          "linear_matvec_vectors": 839,
+          "linear_matvecs": 735,
+          "linear_solve_failures": 0,
+          "linear_solves": 104,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 5422,
+          "orthogonalization_vector_updates": 5527,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 943,
+          "preconditioner_vectors": 943,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 104,
+          "rhs_evaluations": 104
+        }
+      },
+      "repeat_CPU_s": {
+        "sparse": [
+          0.0680089999999991,
+          0.06850099999999903,
+          0.09578699999999851
+        ],
+        "p2": [
+          0.024596000000000506,
+          0.024717000000000988,
+          0.037187000000002524
+        ],
+        "pc": [
+          0.0478550000000002,
+          0.04824700000000037,
+          0.04798000000000191
+        ],
+        "auto": [
+          0.02514100000000008,
+          0.02452100000000046,
+          0.03771600000000053
+        ]
+      },
+      "repeat_wall_s": {
+        "sparse": [
+          0.06919020798522979,
+          0.07009989395737648,
+          0.09696346602868289
+        ],
+        "p2": [
+          0.025756028946489096,
+          0.028038750984705985,
+          0.03836416709236801
+        ],
+        "pc": [
+          0.04904247203376144,
+          0.05868894909508526,
+          0.049172739032655954
+        ],
+        "auto": [
+          0.02642616198863834,
+          0.025701376027427614,
+          0.0393081089714542
+        ]
+      },
+      "repeat_native_wall_s": {
+        "sparse": [
+          0.064804895,
+          0.065150241,
+          0.091507441
+        ],
+        "p2": [
+          0.02146179,
+          0.021550288,
+          0.033310376
+        ],
+        "pc": [
+          0.044544967,
+          0.051173175,
+          0.044666517
+        ],
+        "auto": [
+          0.021781767,
+          0.021469454,
+          0.033317288
+        ]
+      },
+      "selector_ns": [
+        21611,
+        26951,
+        37872
+      ],
+      "parity": true,
+      "CPU_median_s": {
+        "sparse": 0.06850099999999903,
+        "p2": 0.024717000000000988,
+        "pc": 0.04798000000000191,
+        "auto": 0.02514100000000008
+      },
+      "native_wall_median_s": {
+        "sparse": 0.065150241,
+        "p2": 0.021550288,
+        "pc": 0.044666517,
+        "auto": 0.021781767
+      },
+      "oracle": "p2",
+      "regret": {
+        "sparse": 2.771412388234668,
+        "p2": 1.0,
+        "pc": 1.9411740907068007,
+        "auto": 1.017154185378447,
+        "dimension": 1.0,
+        "separability": 1.0,
+        "predicted_route_uncharged": 1.0
+      },
+      "actual_auto_vs_dimension": 0.9831351179348836,
+      "actual_auto_vs_separability": 0.9831351179348836,
+      "auto_cost_vs_direct_selected": 1.017154185378447
+    },
+    {
+      "id": "G",
+      "shape": [
+        32,
+        12,
+        6
+      ],
+      "K": 1,
+      "law": "linear",
+      "n": 2304,
+      "status": "MATCHED_DIAGNOSTIC",
+      "prediction_process": {
+        "case": "G",
+        "kind": "predict",
+        "arm": "predict",
+        "tol": 1e-06,
+        "rep": 0,
+        "cpu_affinity": 0,
+        "status": "RETURNED",
+        "exit": 0,
+        "cpu_s": 0.003949000000000202,
+        "wall_s": 0.005157929030247033,
+        "maxrss_children_cumulative_kib": 101040,
+        "stdout_sha256": "57a6506f078aa6b599c0c5ef1b8dd7f21fd1dc30907dc81cd763802539ec9779",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "choice": "pc",
+      "features": {
+        "G": 1943982,
+        "alpha": 472.3370754707919,
+        "cost": {
+          "p2": 1.1589231424723552,
+          "pc": 0.9775041055585908,
+          "sparse": 1.9570510665957226
+        },
+        "d": 0.0,
+        "ell": 1.455218875955715,
+        "kappa_p2": 1.3277060991598213,
+        "kappa_pc": 1.0,
+        "lambda_max_K0": 155.95833392125863,
+        "lambda_min_K0": 0.8816660787413722,
+        "pc_bounds": [
+          1.0,
+          1.0
+        ],
+        "predicted_apps_pc": 38.11393072253917,
+        "predicted_q_p2": 75.95002283894983,
+        "predicted_q_pc": 30.113930722539166,
+        "vbar": 0.0
+      },
+      "predict_selector_ns": 38323,
+      "reference_process": {
+        "case": "G",
+        "kind": "reference",
+        "arm": "reference",
+        "tol": null,
+        "rep": 0,
+        "cpu_affinity": 0,
+        "status": "RETURNED",
+        "exit": 0,
+        "cpu_s": 1.9605500000000016,
+        "wall_s": 1.9620697409845889,
+        "maxrss_children_cumulative_kib": 103172,
+        "stdout_sha256": "7e203754e2a425b5e5d49468458692a22a8367d27ca749a5754754e28aa5a209",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "reference": {
+        "shape": [
+          32,
+          12,
+          6
+        ],
+        "K": 1,
+        "law": "linear",
+        "n": 2304,
+        "nnz": 14832,
+        "native_action_backward_scaled": [
+          8.509446494555678e-17,
+          9.031940202874033e-17,
+          1.9079294424343775e-16,
+          1.0636808118194597e-16,
+          9.031940202874033e-17,
+          1.9079294424343775e-16
+        ],
+        "runs": [
+          {
+            "method": "DOP853",
+            "rtol": 1e-11,
+            "seconds": 0.011735660955309868,
+            "nfev": 401,
+            "njev": 0,
+            "nlu": 0
+          },
+          {
+            "method": "DOP853",
+            "rtol": 1e-12,
+            "seconds": 0.014588155085220933,
+            "nfev": 521,
+            "njev": 0,
+            "nlu": 0
+          },
+          {
+            "method": "Radau",
+            "rtol": 1e-11,
+            "seconds": 1.5545425190357491,
+            "nfev": 4606,
+            "njev": 2,
+            "nlu": 34
+          }
+        ],
+        "proxy": 2.5572831145026147e-12,
+        "scipy": "1.17.0",
+        "numpy": "2.4.2",
+        "q_minmax": [
+          0.0,
+          0.0
+        ],
+        "scope": "independent numerical reference disagreement, not certified global bound"
+      },
+      "calibration": [
+        {
+          "arm": "sparse",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 3.3234194269355923e-07,
+          "CPU_s": 0.08178999999999736,
+          "success": true,
+          "accepted": 15,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 3.3257078504557795e-07,
+          "CPU_s": 0.03966599999999865,
+          "success": true,
+          "accepted": 15,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 3.3234193669128916e-07,
+          "CPU_s": 0.027022000000002544,
+          "success": true,
+          "accepted": 15,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 4.329739839353091e-08,
+          "CPU_s": 0.08062499999999884,
+          "success": true,
+          "accepted": 16,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 4.329950203989494e-08,
+          "CPU_s": 0.04373500000000008,
+          "success": true,
+          "accepted": 16,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 4.329740005815924e-08,
+          "CPU_s": 0.028125999999997875,
+          "success": true,
+          "accepted": 16,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 3.360344810760761e-08,
+          "CPU_s": 0.09040900000000329,
+          "success": true,
+          "accepted": 18,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 3.36073787700562e-08,
+          "CPU_s": 0.04711499999999624,
+          "success": true,
+          "accepted": 18,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 3.3603453059656466e-08,
+          "CPU_s": 0.03156500000000251,
+          "success": true,
+          "accepted": 18,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.6857715383185324e-08,
+          "CPU_s": 0.10322999999999993,
+          "success": true,
+          "accepted": 21,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.6859558606724007e-08,
+          "CPU_s": 0.0503390000000008,
+          "success": true,
+          "accepted": 21,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.68577200165169e-08,
+          "CPU_s": 0.037936999999997,
+          "success": true,
+          "accepted": 21,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 8.267492969113076e-09,
+          "CPU_s": 0.16817100000000007,
+          "success": true,
+          "accepted": 24,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 8.26925626768224e-09,
+          "CPU_s": 0.055716999999999794,
+          "success": true,
+          "accepted": 24,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 8.267495706990819e-09,
+          "CPU_s": 0.04156899999999997,
+          "success": true,
+          "accepted": 24,
+          "rejected": 0
+        }
+      ],
+      "matched_rtols": {
+        "sparse": 3e-05,
+        "p2": 3e-05,
+        "pc": 3e-05
+      },
+      "matched_ratio": 1.0007039879563309,
+      "matched_errors": {
+        "sparse": 3.3234194269355923e-07,
+        "p2": 3.3257078504557795e-07,
+        "pc": 3.3234193669128916e-07
+      },
+      "steps": {
+        "sparse": {
+          "accepted": 15,
+          "rejected": 0,
+          "attempts": 15
+        },
+        "p2": {
+          "accepted": 15,
+          "rejected": 0,
+          "attempts": 15
+        },
+        "pc": {
+          "accepted": 15,
+          "rejected": 0,
+          "attempts": 15
+        }
+      },
+      "work": {
+        "sparse": {
+          "accepted_steps": 15,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 0,
+          "direct_factorizations": 15,
+          "direct_solve_calls": 120,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 15,
+          "jvp_calls": 180,
+          "jvp_vectors": 180,
+          "linear_iterations": 0,
+          "linear_matvecs": 0,
+          "linear_solve_failures": 0,
+          "linear_solves": 120,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 0,
+          "orthogonalization_vector_updates": 0,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 120,
+          "rhs_evaluations": 120
+        },
+        "p2": {
+          "accepted_steps": 15,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 120,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 1144,
+          "jvp_vectors": 1144,
+          "linear_iterations": 875,
+          "linear_matvec_vectors": 1144,
+          "linear_matvecs": 1024,
+          "linear_solve_failures": 0,
+          "linear_solves": 120,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 7642,
+          "orthogonalization_vector_updates": 7791,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 120,
+          "rhs_evaluations": 120
+        },
+        "pc": {
+          "accepted_steps": 15,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 120,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 350,
+          "jvp_vectors": 350,
+          "linear_iterations": 115,
+          "linear_matvec_vectors": 350,
+          "linear_matvecs": 230,
+          "linear_solve_failures": 0,
+          "linear_solves": 120,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 230,
+          "orthogonalization_vector_updates": 345,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 470,
+          "preconditioner_vectors": 470,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 120,
+          "rhs_evaluations": 120
+        }
+      },
+      "repeat_CPU_s": {
+        "sparse": [
+          0.080241,
+          0.086040000000001,
+          0.08920800000000462
+        ],
+        "p2": [
+          0.04047399999999857,
+          0.04176199999999963,
+          0.04252899999999982
+        ],
+        "pc": [
+          0.027457000000001397,
+          0.02790400000000215,
+          0.029599999999997628
+        ],
+        "auto": [
+          0.028244999999999854,
+          0.028591000000000477,
+          0.031295999999995994
+        ]
+      },
+      "repeat_wall_s": {
+        "sparse": [
+          0.08175906806718558,
+          0.08736296300776303,
+          0.09045894909650087
+        ],
+        "p2": [
+          0.041703372029587626,
+          0.04310323903337121,
+          0.04388738691341132
+        ],
+        "pc": [
+          0.028594095027074218,
+          0.029510893975384533,
+          0.030916581978090107
+        ],
+        "auto": [
+          0.029521064017899334,
+          0.03007977409288287,
+          0.03298539808019996
+        ]
+      },
+      "repeat_native_wall_s": {
+        "sparse": [
+          0.075886103,
+          0.081945582,
+          0.085164941
+        ],
+        "p2": [
+          0.037019163,
+          0.037968124,
+          0.038823818
+        ],
+        "pc": [
+          0.024324131,
+          0.023754149,
+          0.025644768
+        ],
+        "auto": [
+          0.025028587,
+          0.024825121,
+          0.027230937
+        ]
+      },
+      "selector_ns": [
+        28063,
+        23995,
+        24256
+      ],
+      "parity": true,
+      "CPU_median_s": {
+        "sparse": 0.086040000000001,
+        "p2": 0.04176199999999963,
+        "pc": 0.02790400000000215,
+        "auto": 0.028591000000000477
+      },
+      "native_wall_median_s": {
+        "sparse": 0.081945582,
+        "p2": 0.037968124,
+        "pc": 0.024324131,
+        "auto": 0.025028587
+      },
+      "oracle": "pc",
+      "regret": {
+        "sparse": 3.0834288990823673,
+        "p2": 1.4966313073393211,
+        "pc": 1.0,
+        "auto": 1.0246201261467272,
+        "dimension": 1.4966313073393211,
+        "separability": 1.0,
+        "predicted_route_uncharged": 1.0
+      },
+      "actual_auto_vs_dimension": 1.4606694414325814,
+      "actual_auto_vs_separability": 0.975971459550267,
+      "auto_cost_vs_direct_selected": 1.0246201261467272
+    },
+    {
+      "id": "H",
+      "shape": [
+        32,
+        12,
+        6
+      ],
+      "K": 4,
+      "law": "logistic",
+      "n": 2304,
+      "status": "MATCHED_DIAGNOSTIC",
+      "prediction_process": {
+        "case": "H",
+        "kind": "predict",
+        "arm": "predict",
+        "tol": 1e-06,
+        "rep": 0,
+        "cpu_affinity": 0,
+        "status": "RETURNED",
+        "exit": 0,
+        "cpu_s": 0.0029480000000003947,
+        "wall_s": 0.004092055023647845,
+        "maxrss_children_cumulative_kib": 103172,
+        "stdout_sha256": "93e2bad0a52790d35cbb764cdc0e2c4b1fe28d8b664d856b55b8a97beeca4f61",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "choice": "p2",
+      "features": {
+        "G": 1943982,
+        "alpha": 472.123375342789,
+        "cost": {
+          "p2": 1.2307768896280415,
+          "pc": 1.6721102960942538,
+          "sparse": 1.9570510665957226
+        },
+        "d": 2.45141279813252,
+        "ell": 1.455218875955715,
+        "kappa_p2": 1.5405748502844376,
+        "kappa_pc": 1.364535827464891,
+        "lambda_max_K0": 155.95833392125863,
+        "lambda_min_K0": 0.8816660787413722,
+        "pc_bounds": [
+          0.8458319712348262,
+          1.1541680287651737
+        ],
+        "predicted_apps_pc": 65.19736911934729,
+        "predicted_q_p2": 81.40832752857996,
+        "predicted_q_pc": 57.19736911934728,
+        "vbar": -0.2137001280028642
+      },
+      "predict_selector_ns": 23254,
+      "reference_process": {
+        "case": "H",
+        "kind": "reference",
+        "arm": "reference",
+        "tol": null,
+        "rep": 0,
+        "cpu_affinity": 0,
+        "status": "RETURNED",
+        "exit": 0,
+        "cpu_s": 2.117286999999997,
+        "wall_s": 2.119379027048126,
+        "maxrss_children_cumulative_kib": 103172,
+        "stdout_sha256": "521131c06c894c94afb31cc6b7267865046f3d4f06a07f07e9194e5ae38edb21",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "reference": {
+        "shape": [
+          32,
+          12,
+          6
+        ],
+        "K": 4,
+        "law": "logistic",
+        "n": 2304,
+        "nnz": 14832,
+        "native_action_backward_scaled": [
+          5.538998736459797e-17,
+          8.433076322709547e-17,
+          2.378502252805655e-16,
+          6.921455919898331e-17,
+          8.45448893440681e-17,
+          2.3861093043955436e-16
+        ],
+        "runs": [
+          {
+            "method": "DOP853",
+            "rtol": 1e-11,
+            "seconds": 0.01353217102587223,
+            "nfev": 461,
+            "njev": 0,
+            "nlu": 0
+          },
+          {
+            "method": "DOP853",
+            "rtol": 1e-12,
+            "seconds": 0.016849615960381925,
+            "nfev": 581,
+            "njev": 0,
+            "nlu": 0
+          },
+          {
+            "method": "Radau",
+            "rtol": 1e-11,
+            "seconds": 1.7230334039777517,
+            "nfev": 4826,
+            "njev": 2,
+            "nlu": 38
+          }
+        ],
+        "proxy": 8.006154402482807e-12,
+        "scipy": "1.17.0",
+        "numpy": "2.4.2",
+        "q_minmax": [
+          1.125,
+          1.875
+        ],
+        "scope": "independent numerical reference disagreement, not certified global bound"
+      },
+      "calibration": [
+        {
+          "arm": "sparse",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 9.294490609182216e-08,
+          "CPU_s": 0.07570199999999883,
+          "success": true,
+          "accepted": 15,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 9.304597315896668e-08,
+          "CPU_s": 0.044873999999998526,
+          "success": true,
+          "accepted": 15,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-05,
+          "status": "RETURNED",
+          "E": 9.294434154330356e-08,
+          "CPU_s": 0.08033599999999819,
+          "success": true,
+          "accepted": 15,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 6.86315970485288e-08,
+          "CPU_s": 0.08414400000000066,
+          "success": true,
+          "accepted": 17,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 6.861723310495012e-08,
+          "CPU_s": 0.04989000000000132,
+          "success": true,
+          "accepted": 17,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-05,
+          "status": "RETURNED",
+          "E": 6.863127793355014e-08,
+          "CPU_s": 0.0893720000000009,
+          "success": true,
+          "accepted": 17,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 3.008925451785869e-08,
+          "CPU_s": 0.09626200000000029,
+          "success": true,
+          "accepted": 19,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 3.013636624302332e-08,
+          "CPU_s": 0.06185999999999936,
+          "success": true,
+          "accepted": 19,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-06,
+          "status": "RETURNED",
+          "E": 3.008941451162625e-08,
+          "CPU_s": 0.14950999999999848,
+          "success": true,
+          "accepted": 19,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.6951829369405756e-08,
+          "CPU_s": 0.1133159999999993,
+          "success": true,
+          "accepted": 22,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.694833817143957e-08,
+          "CPU_s": 0.05968099999999876,
+          "success": true,
+          "accepted": 22,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 1e-06,
+          "status": "RETURNED",
+          "E": 1.6952449664766544e-08,
+          "CPU_s": 0.11082800000000059,
+          "success": true,
+          "accepted": 22,
+          "rejected": 0
+        },
+        {
+          "arm": "sparse",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 8.081729202281752e-09,
+          "CPU_s": 0.12768000000000024,
+          "success": true,
+          "accepted": 26,
+          "rejected": 0
+        },
+        {
+          "arm": "p2",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 8.061343633257247e-09,
+          "CPU_s": 0.06730699999999712,
+          "success": true,
+          "accepted": 26,
+          "rejected": 0
+        },
+        {
+          "arm": "pc",
+          "rtol": 3e-07,
+          "status": "RETURNED",
+          "E": 8.080713518804592e-09,
+          "CPU_s": 0.12438000000000082,
+          "success": true,
+          "accepted": 26,
+          "rejected": 0
+        }
+      ],
+      "matched_rtols": {
+        "sparse": 3e-05,
+        "p2": 3e-05,
+        "pc": 3e-05
+      },
+      "matched_ratio": 1.0012658549960656,
+      "matched_errors": {
+        "sparse": 9.294490609182216e-08,
+        "p2": 9.304597315896668e-08,
+        "pc": 9.294434154330356e-08
+      },
+      "steps": {
+        "sparse": {
+          "accepted": 15,
+          "rejected": 0,
+          "attempts": 15
+        },
+        "p2": {
+          "accepted": 15,
+          "rejected": 0,
+          "attempts": 15
+        },
+        "pc": {
+          "accepted": 15,
+          "rejected": 0,
+          "attempts": 15
+        }
+      },
+      "work": {
+        "sparse": {
+          "accepted_steps": 15,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 0,
+          "direct_factorizations": 15,
+          "direct_solve_calls": 120,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 15,
+          "jvp_calls": 180,
+          "jvp_vectors": 180,
+          "linear_iterations": 0,
+          "linear_matvecs": 0,
+          "linear_solve_failures": 0,
+          "linear_solves": 120,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 0,
+          "orthogonalization_vector_updates": 0,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 120,
+          "rhs_evaluations": 120
+        },
+        "p2": {
+          "accepted_steps": 15,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 120,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 1320,
+          "jvp_vectors": 1320,
+          "linear_iterations": 1037,
+          "linear_matvec_vectors": 1320,
+          "linear_matvecs": 1200,
+          "linear_solve_failures": 0,
+          "linear_solves": 120,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 9374,
+          "orthogonalization_vector_updates": 9537,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 0,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 120,
+          "rhs_evaluations": 120
+        },
+        "pc": {
+          "accepted_steps": 15,
+          "block_linear_iterations": 0,
+          "block_linear_solves": 0,
+          "block_matvecs": 0,
+          "block_preconditioner_apps": 0,
+          "diagnostic_matvecs": 120,
+          "direct_factorizations": 0,
+          "direct_solve_calls": 0,
+          "fallback_steps": 0,
+          "fast_accepts": 0,
+          "fast_attempts": 0,
+          "forced_stage_solves": 0,
+          "ft_calls": 0,
+          "harmonic_ritz_solves": 0,
+          "jacobian_builds": 0,
+          "jvp_calls": 1189,
+          "jvp_vectors": 1189,
+          "linear_iterations": 916,
+          "linear_matvec_vectors": 1189,
+          "linear_matvecs": 1069,
+          "linear_solve_failures": 0,
+          "linear_solves": 120,
+          "local_error_failures": 0,
+          "mass_matvecs": 0,
+          "nonfinite_step_failures": 0,
+          "nonlinear_failures": 0,
+          "nonlinear_iterations": 0,
+          "nonlinear_jacobian_evaluations": 0,
+          "nonlinear_residual_evaluations": 0,
+          "nonlinear_solve_failures": 0,
+          "nonlinear_solves": 0,
+          "orthogonalization_inner_products": 8180,
+          "orthogonalization_vector_updates": 8333,
+          "phi_actions": 0,
+          "phi_dense_oracle_calls": 0,
+          "phi_krylov_vectors": 0,
+          "phi_projected_exponentials": 0,
+          "phi_restarts": 0,
+          "preconditioner_apps": 1309,
+          "preconditioner_vectors": 1309,
+          "recycle_cross_operator_refreshes": 0,
+          "recycle_dropped_vectors": 0,
+          "recycle_projection_calls": 0,
+          "recycle_refresh_matvecs": 0,
+          "recycle_same_operator_uses": 0,
+          "recycle_updates": 0,
+          "recycle_vectors_selected": 0,
+          "rejected_steps": 0,
+          "rhs_batch_calls": 0,
+          "rhs_calls": 120,
+          "rhs_evaluations": 120
+        }
+      },
+      "repeat_CPU_s": {
+        "sparse": [
+          0.07796699999999923,
+          0.08014200000000238,
+          0.1064880000000008
+        ],
+        "p2": [
+          0.04766199999999765,
+          0.04652000000000278,
+          0.067383999999997
+        ],
+        "pc": [
+          0.08135299999999845,
+          0.08079399999999914,
+          0.11622799999999911
+        ],
+        "auto": [
+          0.047360000000000735,
+          0.04682699999999862,
+          0.0661819999999993
+        ]
+      },
+      "repeat_wall_s": {
+        "sparse": [
+          0.07920353603549302,
+          0.08139482396654785,
+          0.10801235609687865
+        ],
+        "p2": [
+          0.048874399974010885,
+          0.04766508494503796,
+          0.06855670001823455
+        ],
+        "pc": [
+          0.08258794900029898,
+          0.08195121097378433,
+          0.12580789800267667
+        ],
+        "auto": [
+          0.048678888007998466,
+          0.04803710093256086,
+          0.06738139991648495
+        ]
+      },
+      "repeat_native_wall_s": {
+        "sparse": [
+          0.074214649,
+          0.076389355,
+          0.102052185
+        ],
+        "p2": [
+          0.044019005,
+          0.043128817,
+          0.063088644
+        ],
+        "pc": [
+          0.077533477,
+          0.077484884,
+          0.118765032
+        ],
+        "auto": [
+          0.043403488,
+          0.043456549,
+          0.06206942
+        ]
+      },
+      "selector_ns": [
+        29035,
+        27583,
+        36129
+      ],
+      "parity": true,
+      "CPU_median_s": {
+        "sparse": 0.08014200000000238,
+        "p2": 0.04766199999999765,
+        "pc": 0.08135299999999845,
+        "auto": 0.047360000000000735
+      },
+      "native_wall_median_s": {
+        "sparse": 0.076389355,
+        "p2": 0.044019005,
+        "pc": 0.077533477,
+        "auto": 0.043456549
+      },
+      "oracle": "p2",
+      "regret": {
+        "sparse": 1.6814653182830417,
+        "p2": 1.0,
+        "pc": 1.7068734001930777,
+        "auto": 0.9936637153288378,
+        "dimension": 1.0,
+        "separability": 1.0,
+        "predicted_route_uncharged": 1.0
+      },
+      "actual_auto_vs_dimension": 1.006376689189124,
+      "actual_auto_vs_separability": 1.006376689189124,
+      "auto_cost_vs_direct_selected": 0.9936637153288378
+    }
+  ],
+  "regret": {
+    "sparse": {
+      "cases": 8,
+      "median": 1.6525004972671695,
+      "max": 3.0834288990823673,
+      "mean": 1.911346008999176,
+      "geometric_mean": 1.7409024764707937
+    },
+    "p2": {
+      "cases": 8,
+      "median": 1.3744300777116922,
+      "max": 1.8478878239261292,
+      "mean": 1.3377932337797882,
+      "geometric_mean": 1.303683024886226
+    },
+    "pc": {
+      "cases": 8,
+      "median": 1.5721885451694604,
+      "max": 2.635727803834453,
+      "mean": 1.5566033470513223,
+      "geometric_mean": 1.4694378614979233
+    },
+    "auto": {
+      "cases": 8,
+      "median": 1.0021905965304303,
+      "max": 1.4452398584711812,
+      "mean": 1.0523946009586342,
+      "geometric_mean": 1.0434129774863916
+    },
+    "dimension": {
+      "cases": 8,
+      "median": 1.0,
+      "max": 1.6235356762512971,
+      "mean": 1.1724680169420338,
+      "geometric_mean": 1.1500723957252934
+    },
+    "separability": {
+      "cases": 8,
+      "median": 1.0,
+      "max": 1.0,
+      "mean": 1.0,
+      "geometric_mean": 1.0
+    },
+    "predicted_route_uncharged": {
+      "cases": 8,
+      "median": 1.0,
+      "max": 1.0,
+      "mean": 1.0,
+      "geometric_mean": 1.0
+    }
+  },
+  "actual_auto_vs_dimension_median": 1.0076467571073486,
+  "actual_auto_vs_separability_median": 0.997829230913557,
+  "calls": 240,
+  "calls_by_kind": {
+    "predict": 8,
+    "source": 8,
+    "reference": 8,
+    "calibration": 120,
+    "timed": 96
+  },
+  "process_statuses": {
+    "RETURNED": 240
+  },
+  "elapsed_s": 25.673651315039024,
+  "cpu": 0,
+  "load_before": [
+    3.9384765625,
+    2.28076171875,
+    1.29833984375
+  ],
+  "load_after": [
+    3.0771484375,
+    2.20947265625,
+    1.30029296875
+  ],
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "numpy": "2.4.2",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)\nbinary: rustc\ncommit-hash: e408947bfd200af42db322daf0fadfe7e26d3bd1\ncommit-date: 2026-03-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.94.1\nLLVM version: 21.1.8\n",
+  "binary_sha256": "ede71047a2d1beba6936f8bf8485357ed5c2ed943777bab962587070ebac2908",
+  "build_stdout_sha256": "4a58a7d5fe1d7965fe79a2f8d854f449c9c5cae6f3df3487c82912d3dc6ab4f4",
+  "build_stderr_sha256": "4650d50e9555a0026a56381ab010edf7150c1dd23db7b342b51e29fbf4a22acd",
+  "inputs_before_after": {
+    "Cargo.toml": "65889b8242d0880ba51a16c66f0451ad47af7f384af32c6682bf09d4df1d4d2f",
+    "Cargo.lock": "18b3de16eacf3db19aa6a1d9390710a22ec9e6cfe400e405d522467e850db329",
+    "rust-toolchain.toml": "f53198ae4fdecfd87da36fe431c771b54c51e975d01c0e99f653bc14d5d48211",
+    "crates/vigilode/examples/structured_routing_s02.rs": "7de928079f7b7f81995ee399c587f1041e18a23ad646b4ceabb5f9331942cb07",
+    "research/structured_routing/S02/PROTOCOL.json": "2fa67632ce523bef450b20b74fd8227a9ec09c643475e0631bea4393ddb52bc4",
+    "research/structured_routing/S02/POLICY.json": "dec1040f5e85be2702a3154bd23d866526a3a7a2347e52ae05e3a4b71693aefb",
+    "research/structured_routing/S02/TRAINING.json": "28b663d3598234e1aa385a6660d52882b5619d2882e036fc26fa609e4ba2533c",
+    "research/structured_routing/S02/train.py": "7446becb373e6e897fd0a8007ee437678ba10a05c0d532f04e0e69f951220aea",
+    "research/structured_routing/S02/reference.py": "6f192c7e3a037d1d8586f0fb00be69a26f15197f713c48ad773914863cd08218",
+    "research/structured_routing/S02/campaign.py": "e722db52e9390129339f23940dd23b53a1c7512ee7aed52859a8b68ec86998f6"
+  },
+  "raw_sha256": "87207814df3c6b9f436b4b9760d67c87bcc2425f94e5ea039d3ffff0f78d30fe",
+  "scope": "8 frozen held-out cases; actual charged auto timing, empirical same-achieved-error comparison; no default selection or release qualification"
+}
