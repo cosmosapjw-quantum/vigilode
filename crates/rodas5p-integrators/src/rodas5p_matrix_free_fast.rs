@@ -1868,6 +1868,12 @@ impl Rodas5pMfFastWorkspace {
         Ok(())
     }
 
+    /// S04 research scaffold (red test).
+    pub fn set_defect_corrections(&mut self, cap: u8) -> CoreResult<()> {
+        if cap > 2 { return Err(CoreError::InvalidInput("S04 cap".into())); }
+        Ok(())
+    }
+
     /// Work of the stage preconditioner in the last integration.
     pub fn stage_preconditioner_work(&self) -> StagePreconditionerWork {
         self.preconditioner_work
