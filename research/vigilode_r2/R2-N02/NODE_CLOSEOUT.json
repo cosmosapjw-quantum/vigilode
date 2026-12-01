@@ -1,0 +1,46 @@
+{
+  "node": "R2-N02",
+  "execution_state": "completed",
+  "outcome": "qualified_limited",
+  "base_commit": "8c0ce7ad7d94820a74ef3b5cd8eb2555433bbd17",
+  "output_ports": {
+    "workspace_candidate": "WORKSPACE_CANDIDATE.json",
+    "allocation_disposition": "ALLOCATION_DISPOSITION.json",
+    "updated_weights": "MATHHARNESS_UPDATE.json"
+  },
+  "stage_ledger": "research/vigilode_r2/R2-N02/WEIGHT_EVENTS.jsonl",
+  "evidence": {
+    "bridge_cells": 4,
+    "profile_cells": 74,
+    "certified_zero_cells": 20,
+    "adaptive_runs": 108,
+    "admitted_receipts": 794,
+    "training_pairs": 12,
+    "timed_calls": 1080,
+    "audit_assertions": 4127,
+    "final_rust_passed": 61,
+    "final_rust_ignored": 2
+  },
+  "acceptance": {
+    "bridge_parity": "PASS_SCOPED",
+    "complete_certified_warm_allocation": "PASS_SCOPED_20_CELLS",
+    "fallback_and_fault_allocation": "MEASURED_NONZERO",
+    "actual_witness_refresh": "PASS_SCOPED",
+    "adaptive_parity": "PASS_SCOPED_108",
+    "performance": "VALID_NEGATIVE_TRAINING",
+    "production_promotion": "NOT_MET"
+  },
+  "limits": [
+    "sealed dimension<=8 dense/singleton exact target, no arbitrary callback/DAE proof",
+    "calling-thread warm initial attempt allocation; cold setup/fallback/fault and all-worker zero not met",
+    "single-host training, no N06 qualification",
+    "native independent reviewer unavailable",
+    "one initial JS quoting failure before source mutation; no compiler/test repair",
+    "existing generic core helper error-path allocations may differ; full workspace/release not tested"
+  ],
+  "next_node": "R2-N03",
+  "next_node_executed": false,
+  "publication": {
+    "status": "PENDING"
+  }
+}

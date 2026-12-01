@@ -1,0 +1,12 @@
+# Direct review: Caution for opt-in research substrate; Block production promotion
+Native independent reviewer unavailable in current tool inventory. Direct source review plus independently implemented rational reference and paired record audit; not independent model review.
+
+P1 economic admission: complete adaptive reuse is slower than protected native on the fixed matched training subset; no speedup candidate. All 20 warm certified cells meet zero requests, but native fallback/fault/Off and cold setup/LS growth allocate. Do not broaden scope or claim complete production zero allocation. Keep storage mechanism available for N03 only; release qualification remains HOLD.
+
+P2 authority: unique descriptor refresh, old owned receipt pins Arc, exact digest and epoch update, finite/shape/structure checks, same target per actual attempt. Dense Cholesky fixed scratch overwrites prefix before read; 96 current-vs-fresh witness sequence cases and 96 actual changing-model/shift comparisons run. Existing general witness APIs and generic callback limitations not widened. Existing core certify checks on externally supplied targets are not newly strengthened here; FRG same_target supplies complete structure/assembly checks. No general two-by-two block-partition, arbitrary mass or model provider reuse. New API retains exact numerical setup, not factor/gain cache.
+
+P2 scope: 74 initial-state probes and 108 adaptive runs, not all worker/opaque/provider/production facade routes. New error_scale_into shares validation and arithmetic; stack fixed scratch used on opted-in guard. Default public solver routing unchanged, core helper implementations refactored; full workspace suite not run. Old dense lognorm allocation order on invalid input may differ; no claim of allocation parity on every erroneous input. BudgetWorkspace inline size 2640 bytes in current build includes optional storage; setup costs measured separately.
+
+P2 performance: paired times are actual 30 alternating three-arm training blocks, exact interval matching all 12, full adaptive setup/drop, single host, not holdout N06. No reason to infer cross-host speed. q updates separate bridge/candidate diagnostics and one actual negative Beta trial. No repeated rewards.
+
+P3 first attempt to submit code generation had a JS quoting error before execution; corrected without source mutation. No source compile/test repair required. Temporary profiler and scaffold removed; exact instrumented snapshots retained. No new release or tag.

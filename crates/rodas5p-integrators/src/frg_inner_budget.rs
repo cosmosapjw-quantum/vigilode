@@ -16,6 +16,7 @@ use rodas5p_core::{
     load_rodas5p_coefficients,
     residual_gain::{
         AssemblyUncertainty, DeclaredStructure, FrozenMetric, LinearTargetId, ResidualGainWitness,
+        ShiftedWitnessWorkspace,
     },
     safe_l2, step_error_wrms,
 };
@@ -26,6 +27,7 @@ use rodas5p_krylov::{
 use std::sync::Arc;
 const N: usize = 8;
 const S: usize = 8;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
 pub enum Reason {
     Capacity,
@@ -358,14 +360,35 @@ impl KernelFailure {
         }
     }
 }
+struct ReusableTargets {
+    dense: ShiftedWitnessWorkspace,
+    diagonal: ShiftedWitnessWorkspace,
+    matrix: DenseMatrix,
+}
 pub struct BudgetWorkspace {
     n: usize,
     c: Rodas5pCoefficients,
     gm: GmresWorkspace,
     jvp: Option<Arc<JvpOperator>>,
     report: StepResult,
+    reuse: Option<ReusableTargets>,
 }
 impl BudgetWorkspace {
+    /// R2-N02 opt-in, fixed dimension. Preallocate both structural slots so
+    /// the same workspace may switch between admitted models of equal dimension.
+    pub fn new_reusing(n: usize) -> CoreResult<Self> {
+        let mut w = Self::new(n)?;
+        let make = |isolated| {
+            ShiftedWitnessWorkspace::new(n, isolated)
+                .map_err(|_| CoreError::InvalidInput("FRG reusable target setup".into()))
+        };
+        w.reuse = Some(ReusableTargets {
+            dense: make(false)?,
+            diagonal: make(true)?,
+            matrix: DenseMatrix::zeros(n, n),
+        });
+        Ok(w)
+    }
     pub fn new(n: usize) -> CoreResult<Self> {
         if n == 0 || n > N {
             return Err(CoreError::Dimension("FRG capacity".into()));
@@ -397,6 +420,7 @@ impl BudgetWorkspace {
             gm,
             jvp: None,
             report,
+            reuse: None,
         })
     }
     pub fn retained_krylov_bytes(&self) -> usize {
@@ -616,6 +640,7 @@ impl BudgetWorkspace {
                     Ok(r) => Ok(r),
                     Err(e) => {
                         bw.fallback_attempts += 1;
+
                         bw.native_attempts += 1;
                         Ok(receipt(&p.baseline(t, y, h, tol, w)?, Status::Fallback(e)))
                     }
@@ -638,6 +663,7 @@ impl BudgetWorkspace {
         if p.model.quadratic && self.n > 1 {
             return Err(Reason::MissingModel);
         }
+
         check_binary64_environment().map_err(|_| Reason::Arithmetic)?;
         // Setup is per actual shift/iterate; never reuse old gain. Borrow
         // immutable coefficient tableau separately from mutable workspace.
@@ -645,33 +671,55 @@ impl BudgetWorkspace {
         let j = p.model.jac(y);
         let n = self.n;
         let metric = FrozenMetric::new(&[1.; N][..n]).map_err(|_| Reason::Witness)?;
-        let rows = (0..n).map(|i| j[i][..n].to_vec()).collect::<Vec<_>>();
-        let structure = if (5..=8).contains(&p.index) {
-            DeclaredStructure::Dense
-        } else {
-            DeclaredStructure::IsolatedBlocks((0..n).map(|i| (i, i + 1)).collect())
-        };
+        let reuse = self.reuse.is_some();
+        let dense_route = (5..=8).contains(&p.index);
         bw.target_setups += 1;
-        let target = LinearTargetId::shifted(
-            &rows,
-            h,
-            c.gamma,
-            metric,
-            None,
-            AssemblyUncertainty::Exact,
-            structure,
-        )
-        .map_err(|_| Reason::Witness)?;
-        let witness = ResidualGainWitness::new(target.clone()).map_err(witness_reason)?;
-        bw.target_setup_flops += witness.setup_flops();
-        let ctx = bind(p, c, &target, &metric, t, y, h, attempt)?;
-        let dense = DenseMatrix::new(n, n, rows.iter().flatten().copied().collect())
+        let old_witness;
+        let old_dense;
+        let (witness, dense) = if let Some(storage) = self.reuse.as_mut() {
+            let slot = if dense_route {
+                &mut storage.dense
+            } else {
+                &mut storage.diagonal
+            };
+            let witness = slot
+                .refresh(&j[..n], h, c.gamma, metric, None)
+                .map_err(witness_reason)?;
+            for i in 0..n {
+                storage.matrix.as_mut_slice()[i * n..(i + 1) * n].copy_from_slice(&j[i][..n]);
+            }
+            (witness, &storage.matrix)
+        } else {
+            let rows = (0..n).map(|i| j[i][..n].to_vec()).collect::<Vec<_>>();
+            let structure = if dense_route {
+                DeclaredStructure::Dense
+            } else {
+                DeclaredStructure::IsolatedBlocks((0..n).map(|i| (i, i + 1)).collect())
+            };
+            let target = LinearTargetId::shifted(
+                &rows,
+                h,
+                c.gamma,
+                metric,
+                None,
+                AssemblyUncertainty::Exact,
+                structure,
+            )
             .map_err(|_| Reason::Witness)?;
-        let problem = analytic(p, &ctx, &dense, j[0][0])?;
+            old_witness = ResidualGainWitness::new(target).map_err(witness_reason)?;
+            old_dense = DenseMatrix::new(n, n, rows.iter().flatten().copied().collect())
+                .map_err(|_| Reason::Witness)?;
+            (&old_witness, &old_dense)
+        };
+        bw.target_setup_flops += witness.setup_flops();
+        let ctx = bind(p, c, witness.target(), &metric, t, y, h, attempt)?;
+        let problem = analytic(p, &ctx, dense, j[0][0])?;
         let zero = [[0.; N]; S];
-        let pred = enclose(&problem, &ctx, &zero, &witness, bw)?;
+
+        let pred = enclose(&problem, &ctx, &zero, witness, bw)?;
         // Full-state forward weights are equal to unit covector forward weights
         // in the unit infinity metric. Signed weights allowed only in scalar case.
+
         let budgets = budgets(h, tol)?;
         let mut ell = [0.; N];
         ell[0] = 1.;
@@ -720,8 +768,10 @@ impl BudgetWorkspace {
                 bw,
             )
             .map_err(KernelFailure::reason)?;
+
             let actual = stage_array(&self.report, n);
-            let e = enclose(&problem, &ctx, &actual, &witness, bw)?;
+            let e = enclose(&problem, &ctx, &actual, witness, bw)?;
+
             let check = plan.recheck(&e).map_err(|_| Reason::Budget)?;
             for q in check.work {
                 bw.dual(q);
@@ -729,15 +779,21 @@ impl BudgetWorkspace {
             if !check.admitted {
                 return Err(Reason::Budget);
             }
+
             bw.guard_checks += 1;
-            let g = frg_guard::certify(&e, &ctx, &self.report, tol * 1e-3, tol)
-                .map_err(|_| Reason::Guard)?;
+            let g = if reuse {
+                frg_guard::certify_reusing_scale(&e, &ctx, &self.report, tol * 1e-3, tol)
+            } else {
+                frg_guard::certify(&e, &ctx, &self.report, tol * 1e-3, tol)
+            }
+            .map_err(|_| Reason::Guard)?;
             if !matches!(
                 g.verdict,
                 Verdict::PreservedAccept | Verdict::PreservedReject
             ) {
                 return Err(Reason::Guard);
             }
+
             let main = e.main(&ctx).map_err(|_| Reason::Witness)?.bound();
             let embedded = e.embedded(&ctx).map_err(|_| Reason::Witness)?.bound();
             // For signed scalar budgets, actual nonnegative majorant passed; guard

@@ -643,6 +643,15 @@ fn interval_square(x: Interval) -> CoreResult<Interval> {
 fn interval_cholesky_feasible(mu: f64, s: &[Vec<Interval>]) -> CoreResult<bool> {
     let n = s.len();
     let mut l = vec![vec![Interval::point(0.0)?; n]; n];
+    interval_cholesky_feasible_into(mu, s, &mut l)
+}
+#[allow(clippy::needless_range_loop, clippy::neg_cmp_op_on_partial_ord)]
+fn interval_cholesky_feasible_into<S, L>(mu: f64, s: &[S], l: &mut [L]) -> CoreResult<bool>
+where
+    S: std::ops::Index<usize, Output = Interval>,
+    L: std::ops::IndexMut<usize, Output = Interval>,
+{
+    let n = s.len();
     for k in 0..n {
         let mut d = Interval::point(mu)?.sub(s[k][k])?;
         for j in 0..k {
@@ -668,8 +677,12 @@ fn interval_cholesky_feasible(mu: f64, s: &[Vec<Interval>]) -> CoreResult<bool> 
 /// estimate only, used to start the verified search.
 #[allow(clippy::needless_range_loop, clippy::neg_cmp_op_on_partial_ord)]
 fn jacobi_max_eigenvalue(m: &[Vec<f64>]) -> f64 {
-    let n = m.len();
     let mut a = m.to_vec();
+    jacobi_max_eigenvalue_inplace(&mut a)
+}
+#[allow(clippy::needless_range_loop, clippy::neg_cmp_op_on_partial_ord)]
+fn jacobi_max_eigenvalue_inplace<R: std::ops::IndexMut<usize, Output = f64>>(a: &mut [R]) -> f64 {
+    let n = a.len();
     for _ in 0..100 {
         let off: f64 = (0..n)
             .flat_map(|i| (0..n).filter(move |j| *j != i).map(move |j| (i, j)))
@@ -741,6 +754,55 @@ pub fn symmetric_part_upper(b: &[Vec<Interval>]) -> CoreResult<(f64, &'static st
                 break;
             }
             if interval_cholesky_feasible(mu, &s)? {
+                return Ok((mu, "interval-cholesky"));
+            }
+            offset *= 10.0;
+        }
+    }
+    Ok((gershgorin, "gershgorin"))
+}
+
+/// Fixed-capacity equivalent of the same search for the admitted small shifted target.
+#[allow(clippy::needless_range_loop, clippy::neg_cmp_op_on_partial_ord)]
+pub(crate) fn symmetric_part_upper_fixed(b: &[[Interval; 8]]) -> CoreResult<(f64, &'static str)> {
+    let n = b.len();
+    if n == 0 || n > 8 {
+        return Err(invalid("fixed symmetric part dimension"));
+    }
+    let half = Interval::point(0.5)?;
+    let mut storage = [[Interval::point(0.0)?; 8]; 8];
+    let s = &mut storage[..n];
+    for i in 0..n {
+        for j in 0..n {
+            s[i][j] = b[i][j].add(b[j][i])?.mul(half)?;
+        }
+    }
+    let mut gershgorin = f64::NEG_INFINITY;
+    for i in 0..n {
+        let mut row = s[i][i].hi;
+        for j in 0..n {
+            if j != i {
+                row = add_up(row, s[i][j].mag())?;
+            }
+        }
+        gershgorin = gershgorin.max(row);
+    }
+    let mut mid = [[0.; 8]; 8];
+    for i in 0..n {
+        for j in 0..n {
+            mid[i][j] = 0.5 * s[i][j].lo + 0.5 * s[i][j].hi;
+        }
+    }
+    let estimate = jacobi_max_eigenvalue_inplace(&mut mid[..n]);
+    let mut l = [[Interval::point(0.0)?; 8]; 8];
+    if estimate.is_finite() {
+        let mut offset = 1e-12 * (1.0 + estimate.abs());
+        for _ in 0..40 {
+            let mu = estimate + offset;
+            if mu >= gershgorin {
+                break;
+            }
+            if interval_cholesky_feasible_into(mu, s, &mut l[..n])? {
                 return Ok((mu, "interval-cholesky"));
             }
             offset *= 10.0;

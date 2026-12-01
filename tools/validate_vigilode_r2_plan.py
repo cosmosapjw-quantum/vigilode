@@ -3,7 +3,7 @@
 Does not establish scientific performance, correctness or release authorization.
 """
 from pathlib import Path
-import hashlib,json,math,sys
+import hashlib,json,math,sys,subprocess
 ROOT=Path(__file__).resolve().parents[1]; P=ROOT/'docs/ssot/vigilode-r2-20261201'; R=ROOT/'research/vigilode_r2'
 def read(p):return json.loads(Path(p).read_text())
 def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
@@ -54,7 +54,6 @@ for e in events:
   state['opportunity']={k:x['after'] for k,x in w['opportunity'].items()};state['consumed_observations'].append(e['observation_id'])
  else:assert e['applied_delta'] is None and e['observation_id'] is None
  assert e['after_state_sha256']==digest(state)
-assert state==read(R/'POLICY_STATE.json')
 assert all(x['a']==x['b']==1 and x['qualified_trials']==0 for x in state['proposal_beta'].values())
 assert len(state['consumed_observations'])==1
 a=read(N/'PROFILE_ANALYSIS.json');r=read(N/'attempt01/EXECUTION.json')
@@ -64,6 +63,53 @@ for k,h in r['outputs'].items():assert sha(N/'attempt01'/k)==h
 ad=read(N/'UC_SOURCE_ADMISSION.json')
 assert ad['development_base']==p['development_base']==g['source']
 for x in ad['source_results'].values():assert sha(ROOT/x['path'])==x['sha256']
-for x in ad['unchanged_profile_direct_sources']:assert sha(ROOT/x['path'])==x['sha256']
-result={'status':'PASS','scope':'Frozen R2 topology, validation denominator, source/evidence identities and N01 exact weight replay only; not scientific requalification','nodes':7,'edges':9,'theory_steps':70,'coding_steps':70,'planned_validation_rows':70,'diagnostic_rows':21,'N01_cells':74,'weight_events':len(events),'actual_weight_observations':1,'beta_updates':0,'next_node':s['next_node'],'source':g['source'],'profile_source':g['profile_evidence_source']}
+def historical_sha(commit,path):
+ return hashlib.sha256(subprocess.check_output(['git','show',f'{commit}:{path}'],cwd=ROOT)).hexdigest()
+for x in ad['unchanged_profile_direct_sources']:
+ assert historical_sha(ad['development_base'],x['path'])==x['sha256']
+ assert historical_sha(ad['profile_commit'],x['path'])==x['sha256']
+event_count=len(events); observation_count=1; beta_count=0
+if s['nodes'][1]['execution_state']=='completed':
+ N=R/'R2-N02';u=read(N/'MATHHARNESS_UPDATE.json')
+ assert state==read(N/'POLICY_BEFORE.json') and digest(state)==u['initial_state_sha256']
+ events=[json.loads(l) for l in (N/'WEIGHT_EVENTS.jsonl').read_text().splitlines()]
+ assert [e['stage'] for e in events]==[f'{k}{i}' for k in ('R','C') for i in range(1,11)]
+ updates={x['stage']:x for x in u['updates']}
+ assert len(updates)==len(u['updates'])==3
+ for e in events:
+  assert e['before_state_sha256']==digest(state) and sha(ROOT/e['evidence'])==e['evidence_sha256']
+  if e['stage'] in updates:
+   x=updates[e['stage']]
+   assert x['before_state_sha256']==digest(state)
+   assert e['observation_id']==x['observation_id'] and x['observation_id'] not in state['consumed_observations']
+   if x['kind']=='opportunity':
+    assert e['disposition']=='OBSERVED' and e['applied_delta']==x['changes']
+    for k,vv in x['changes'].items():
+     assert state['opportunity'][k]==vv['before']
+     assert abs(sum(vv['observed'].values())-1)<1e-12 and abs(sum(vv['after'].values())-1)<1e-12
+     assert all(math.isclose(vv['after'][j],(1-vv['rho'])*vv['before'][j]+vv['rho']*vv['observed'][j],rel_tol=1e-12,abs_tol=1e-12) for j in vv['after'])
+     state['opportunity'][k]=vv['after']
+    observation_count+=1
+   else:
+    assert x['kind']=='beta' and e['disposition']=='NEGATIVE' and x['success'] is False
+    assert e['applied_delta']=={j:x[j] for j in ('arm','before','after','success')}
+    b=x['before'];a=x['after']
+    assert state['proposal_beta'][x['arm']]==b
+    assert a['a']==b['a'] and a['b']==b['b']+1 and a['qualified_trials']==b['qualified_trials']+1
+    assert math.isclose(a['mean'],a['a']/(a['a']+a['b']))
+    state['proposal_beta'][x['arm']]=a
+    beta_count+=1
+   state['consumed_observations'].append(x['observation_id'])
+   assert x['after_state_sha256']==digest(state)
+  else:assert e['applied_delta'] is None and e['observation_id'] is None
+  assert e['after_state_sha256']==digest(state)
+ assert digest(state)==u['final_state_sha256']
+ event_count+=len(events)
+ for sub in ('bridge01','green01','final01','core01'):
+  ex=read(N/sub/'EXECUTION.json')
+  for k,h in ex['outputs'].items():assert sha(N/sub/k)==h
+ for x in read(N/'SOURCE_IDENTITIES.json')['actual_uninstrumented_sources']:
+  assert sha(ROOT/x['path'])==x['sha256']
+assert state==read(R/'POLICY_STATE.json')
+result={'status':'PASS','scope':'Frozen R2 topology, validation denominator, source/evidence identities and completed-node exact weight replay only; not scientific requalification','nodes':7,'edges':9,'theory_steps':70,'coding_steps':70,'planned_validation_rows':70,'diagnostic_rows':21,'N01_cells':74,'weight_events':event_count,'actual_weight_observations':observation_count,'beta_updates':beta_count,'next_node':s['next_node'],'source':g['source'],'profile_source':g['profile_evidence_source']}
 print(json.dumps(result,indent=2))

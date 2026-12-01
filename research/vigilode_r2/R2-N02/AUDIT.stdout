@@ -1,0 +1,51 @@
+{
+  "assertions": 4127,
+  "performance": {
+    "status": "VALID_NEGATIVE_TRAINING",
+    "matched_native": 12,
+    "matched_legacy": 12,
+    "native_speedup": {
+      "median_case_speedup": 0.3755995278484928,
+      "lower_95": 0.23655850644428986,
+      "upper_95": 0.5106470504519516,
+      "case_min": 0.17485443480505153,
+      "case_max": 1.0102867229281136
+    },
+    "legacy_speedup": {
+      "median_case_speedup": 1.0018539883574293,
+      "lower_95": 0.9949666618858227,
+      "upper_95": 1.0092643222555218,
+      "case_min": 0.9930528746885516,
+      "case_max": 1.01930860022228
+    },
+    "resamples": 10000,
+    "seed": 20261201,
+    "numpy": "2.4.2",
+    "timed_calls": 1080,
+    "warmup_calls": 108,
+    "allocation_calls": 36,
+    "scope": "single-host fixed training population, complete adaptive calls incl setup/drop; no N06 validation or G0 claim",
+    "candidate_production_promoted": false,
+    "workspace_reuse_retained_for_N03": true
+  },
+  "certified_priorities": {
+    "outer/preflight": 0.013183835219683278,
+    "target_witness_context": 0.20918685063835143,
+    "predictor_enclosure": 0.2744192408666726,
+    "budget_plan": 0.023479310388990246,
+    "numerical_kernel": 0.08203987784792136,
+    "actual_enclosure": 0.29660236115649036,
+    "budget_recheck": 0.02536025953252748,
+    "guard": 0.043958073548209894,
+    "receipt_cleanup": 0.019270190801153445,
+    "native_or_fallback": 0.0125
+  },
+  "beta": {
+    "a": 1.0,
+    "b": 2.0,
+    "mean": 0.3333333333333333,
+    "qualified_trials": 1
+  },
+  "max_endpoint_error_over_rtol": 0.03596379313696694,
+  "reference_width": 1.3375441355492487e-55
+}

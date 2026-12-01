@@ -1,0 +1,91 @@
+
+use rodas5p_core::WorkCounters;
+use rodas5p_integrators::frg_inner_budget::*;
+use std::{alloc::{GlobalAlloc, Layout, System}, cell::Cell, time::Instant};
+use serde_json::json;
+const P:usize=10;
+type Counts=[[u64;4];P];
+thread_local!{
+ static TRACK:Cell<bool>=const{Cell::new(false)};
+ static COUNTS:Cell<Counts>=const{Cell::new([[0;4];P])};
+}
+struct A;
+fn charge(k:usize,n:usize){
+ if TRACK.get(){
+  let mut c=COUNTS.get(); let p=r2_profile::phase();
+  c[p][k]+=1; if k==0||k==1{c[p][3]+=n as u64;} COUNTS.set(c);
+ }
+}
+unsafe impl GlobalAlloc for A{
+ unsafe fn alloc(&self,l:Layout)->*mut u8{charge(0,l.size());unsafe{System.alloc(l)}}
+ unsafe fn alloc_zeroed(&self,l:Layout)->*mut u8{charge(0,l.size());unsafe{System.alloc_zeroed(l)}}
+ unsafe fn realloc(&self,p:*mut u8,l:Layout,n:usize)->*mut u8{charge(1,n);unsafe{System.realloc(p,l,n)}}
+ unsafe fn dealloc(&self,p:*mut u8,l:Layout){charge(2,0);unsafe{System.dealloc(p,l)}}
+}
+#[global_allocator] static ALLOC:A=A;
+fn once(ws:&mut BudgetWorkspace,p:&Pilot,h:f64,tol:f64,mode:FrgMode,stamp:u64,kind:u8)->(serde_json::Value,Counts,[u128;P],u128){
+ let mut w=WorkCounters::default();let mut bw=BudgetWork::default();
+ let alloc=kind==1; let timed=kind==2; let enabled=kind!=0;
+ if enabled{r2_profile::start(timed);}
+ COUNTS.set([[0;4];P]);TRACK.set(alloc);
+ let now=Instant::now();
+ let r=ws.attempt(p,0.,p.initial(),h,tol,mode,stamp,&mut w,&mut bw);
+ // Receipt is Copy; retain the result in fixed stack data and drop any owned error
+ // within measured boundary, with error text captured only in the nonmeasured check.
+ let (ok,errkind)=match &r {Ok(v)=>(Some(*v),""),Err(e)=>(None,match e{rodas5p_core::CoreError::FatalCallback(_)=>"fatal",rodas5p_core::CoreError::LinearSolve(_)=>"linear",_=>"other"})};
+ drop(r);
+ let elapsed=now.elapsed().as_nanos();
+ TRACK.set(false); let counts=COUNTS.get();
+ let ns=if enabled{r2_profile::finish()}else{[0;P]};
+ let output=json!({"receipt":ok,"error_kind":errkind,"work":w,"budget_work":bw});
+ (output,counts,ns,elapsed)
+}
+fn run_cell(id:usize, h:f64, tol:f64,policy:u8,fault:Fault){
+ let p=Pilot::with_fault(id,fault).unwrap();
+ let mode=match policy{0=>FrgMode::Off,1=>FrgMode::Certified{signed:false},_=>FrgMode::Certified{signed:true}};
+ let mut ws=BudgetWorkspace::new_reusing(p.dimension()).unwrap();
+ let mut legacy=BudgetWorkspace::new(p.dimension()).unwrap();
+ for _ in 0..3{let _=once(&mut ws,&p,h,tol,mode,1,0);}
+ for _ in 0..3{let _=once(&mut legacy,&p,h,tol,mode,1,0);}
+ let expected=once(&mut legacy,&p,h,tol,mode,7,0).0;
+ assert_eq!(once(&mut ws,&p,h,tol,mode,7,0).0,expected,"legacy reuse parity {id}");
+ let mut counts=[[0u64;4];P];let mut times=Vec::with_capacity(30);let mut control=Vec::with_capacity(30);
+ for _ in 0..20{
+  let (v,c,_,_)=once(&mut ws,&p,h,tol,mode,7,1);
+  assert_eq!(v,expected,"profile allocation changed receipt/work {id}");
+  for j in 0..P{for k in 0..4{counts[j][k]+=c[j][k];}}
+ }
+ for rep in 0..30{
+  let order=if rep%2==0{[2,0]}else{[0,2]};
+  for kind in order{
+   let (v,_,ns,elapsed)=once(&mut ws,&p,h,tol,mode,7,kind);
+   assert_eq!(v,expected,"profile timing changed receipt/work {id}");
+   if kind==2{times.push((ns,elapsed));}else{control.push(elapsed);}
+  }
+ }
+ if matches!(expected["receipt"]["status"].as_str(),Some("CertifiedForward"|"CertifiedSigned")){
+  assert!(counts.iter().all(|x|*x==[0;4]),"complete warm certified allocation {id}: {counts:?}");
+ }
+ println!("R2_PROFILE {}",json!({"id":id,"h":h,"tol":tol,"policy":policy,"fault":format!("{fault:?}"),"sample":expected,"alloc_reps":20,"counts":counts,"timing_reps":30,"timing":times,"disabled_elapsed_ns":control,"retained_krylov_bytes":ws.retained_krylov_bytes()}));
+}
+#[test]fn measured_complete_attempt_phases(){
+ // Positive control and phase accounting without solver calls.
+ r2_profile::start(false);COUNTS.set([[0;4];P]);TRACK.set(true);
+ let v=vec![42u8;123];std::hint::black_box(&v);drop(v);
+ TRACK.set(false);let _=r2_profile::finish();let c=COUNTS.get();assert!(c[0][0]>=1&&c[0][2]>=1&&c[0][3]>=123);
+ println!("R2_CAL {}",json!(c));
+ for id in 1..=12{for (h,tol) in [(0.01,1e-4),(1.,1e-8)]{for policy in 0..3{run_cell(id,h,tol,policy,Fault::None);}}}
+ for f in [Fault::Retryable,Fault::Fatal]{run_cell(1,0.01,1e-4,2,f);}
+
+}
+
+#[test]fn complete_reused_certified_attempt_has_no_heap_requests(){
+ let p=Pilot::new(1).unwrap();let mut ws=BudgetWorkspace::new_reusing(1).unwrap();
+ let mode=FrgMode::Certified{signed:false};
+ for _ in 0..3{let _=once(&mut ws,&p,0.01,1e-4,mode,1,0);}
+ let (v,c,_,_)=once(&mut ws,&p,0.01,1e-4,mode,7,1);
+ assert_eq!(v["receipt"]["status"],"CertifiedForward");
+ let total:[u64;4]=std::array::from_fn(|k|c.iter().map(|row|row[k]).sum());
+ println!("R2_RED_COUNT {}",json!(total));
+ assert_eq!(total,[0;4],"complete certified warm allocation contract");
+}

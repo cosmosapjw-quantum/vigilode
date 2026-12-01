@@ -87,7 +87,7 @@ pub use nonnormal_observers::{
     ObserverWorkCounters, QrSackerSellObserver, ResolventAnalysis,
     ResolventNumericalAbscissaObserver,
 };
-pub use norms::{error_scale, safe_l2, scaled_error_component, step_error_wrms, wrms};
+pub use norms::{error_scale, error_scale_into, safe_l2, scaled_error_component, step_error_wrms, wrms};
 pub use operator::{
     ApplyCategory, ClosureOperator, DenseOperator, DirectPreconditioner, ExactDenseMatrixIdentity,
     ExactOperatorIdentity, ExactPreconditionerIdentity, IdentityPreconditioner,

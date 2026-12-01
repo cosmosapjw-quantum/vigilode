@@ -12,7 +12,7 @@ use rodas5p_core::{
         Interval, add_down, add_up, check_binary64_environment, div_down, div_up, mul_down, mul_up,
         sqrt_down, sqrt_up,
     },
-    error_scale, step_error_wrms,
+    error_scale, error_scale_into, step_error_wrms,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -208,6 +208,33 @@ pub fn evaluate_boxes(
     machine_y: &[Interval],
     machine_e: &[Interval],
 ) -> G<GuardResult> {
+    evaluate_boxes_impl(
+        y0,
+        observed_y,
+        observed_e,
+        report_accepted,
+        atol,
+        rtol,
+        exact_y,
+        exact_e,
+        machine_y,
+        machine_e,
+        false,
+    )
+}
+fn evaluate_boxes_impl(
+    y0: &[f64],
+    observed_y: &[f64],
+    observed_e: &[f64],
+    report_accepted: bool,
+    atol: &[f64],
+    rtol: f64,
+    exact_y: &[Interval],
+    exact_e: &[Interval],
+    machine_y: &[Interval],
+    machine_e: &[Interval],
+    reuse_scale: bool,
+) -> G<GuardResult> {
     ar(check_binary64_environment())?;
     let n = y0.len();
     if n == 0
@@ -237,8 +264,17 @@ pub fn evaluate_boxes(
     {
         return Err(GuardError::InvalidInput);
     }
-    let sh = error_scale(y0, observed_y, atol, rtol).map_err(|_| GuardError::InvalidInput)?;
-    let eh = ar(step_error_wrms(observed_e, &sh))?;
+    let mut stack = [0.; 8];
+    let owned;
+    let sh: &[f64] = if reuse_scale {
+        error_scale_into(y0, observed_y, atol, rtol, &mut stack[..n])
+            .map_err(|_| GuardError::InvalidInput)?;
+        &stack[..n]
+    } else {
+        owned = error_scale(y0, observed_y, atol, rtol).map_err(|_| GuardError::InvalidInput)?;
+        &owned
+    };
+    let eh = ar(step_error_wrms(observed_e, sh))?;
     let action = actual_accepts(report_accepted, eh, observed_y);
     let mut rs = [Interval { lo: 0., hi: 0. }; 8];
     let mut ms = rs;
@@ -361,6 +397,26 @@ pub fn certify<'g, 'p, 'a, 'b>(
     atol: f64,
     rtol: f64,
 ) -> G<BoundGuard<'g, 'p, 'a, 'b>> {
+    certify_impl(enclosure, current, report, atol, rtol, false)
+}
+/// Same N04 proof with fixed-capacity scale scratch.
+pub fn certify_reusing_scale<'g, 'p, 'a, 'b>(
+    enclosure: &'g StageEnclosure<'p, 'a, 'b>,
+    current: &AttemptContext<'_>,
+    report: &'g StepResult,
+    atol: f64,
+    rtol: f64,
+) -> G<BoundGuard<'g, 'p, 'a, 'b>> {
+    certify_impl(enclosure, current, report, atol, rtol, true)
+}
+fn certify_impl<'g, 'p, 'a, 'b>(
+    enclosure: &'g StageEnclosure<'p, 'a, 'b>,
+    current: &AttemptContext<'_>,
+    report: &'g StepResult,
+    atol: f64,
+    rtol: f64,
+    reuse_scale: bool,
+) -> G<BoundGuard<'g, 'p, 'a, 'b>> {
     ar(check_binary64_environment())?;
     if atol == 0. && rtol == 0. {
         return Err(GuardError::InvalidInput);
@@ -436,7 +492,7 @@ pub fn certify<'g, 'p, 'a, 'b>(
             }
         }
     }
-    let out = evaluate_boxes(
+    let out = evaluate_boxes_impl(
         ctx.y0(),
         &report.y_new,
         &report.error_vector,
@@ -447,6 +503,7 @@ pub fn certify<'g, 'p, 'a, 'b>(
         &ee[..n],
         &my[..n],
         &me[..n],
+        reuse_scale,
     )?;
     if out.observed_error.to_bits() != report.error_norm.to_bits() {
         return Err(GuardError::ReportMismatch);

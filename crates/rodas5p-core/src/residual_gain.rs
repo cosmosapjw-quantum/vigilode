@@ -24,7 +24,7 @@ use crate::{
     CoreError, CoreResult, DenseMatrix, LuFactorization,
     directed::{Interval, add_up, div_up, mul_down, mul_up, sqrt_down, sqrt_up, sub_down},
     hash::sha256_f64_slice_bytes,
-    nonnormal_certificate::symmetric_part_upper,
+    nonnormal_certificate::{symmetric_part_upper, symmetric_part_upper_fixed},
 };
 
 /// Reasons why a witness refuses to certify an enclosure.
@@ -1099,8 +1099,146 @@ fn setup_represented_2x2(
     Ok((inv, det, gain, flops))
 }
 
+/// R2-N02 exact shifted-target storage. Fixed dimension, dense or singleton
+/// isolated blocks. Reuses allocation, not numerical inverse/gain. The only
+/// witness accessor is a successful exclusive refresh; no Deserialize/Clone.
+/// Old owned authority tokens pin their allocation and force refusal.
+#[derive(Debug)]
+pub struct ShiftedWitnessWorkspace {
+    witness: ResidualGainWitness,
+    isolated: bool,
+}
+impl ShiftedWitnessWorkspace {
+    pub fn new(n: usize, isolated: bool) -> Result<Self, WitnessRejection> {
+        if n == 0 || n > 8 {
+            return Err(WitnessRejection::TargetMismatch);
+        }
+        let metric = FrozenMetric::new(&[1.; 8][..n])?;
+        let j = vec![vec![0.; n]; n];
+        let structure = if isolated {
+            DeclaredStructure::IsolatedBlocks((0..n).map(|i| (i, i + 1)).collect())
+        } else {
+            DeclaredStructure::Dense
+        };
+        let target = LinearTargetId::shifted(
+            &j,
+            0.,
+            1.,
+            metric,
+            None,
+            AssemblyUncertainty::Exact,
+            structure,
+        )?;
+        Ok(Self {
+            witness: ResidualGainWitness::new(target)?,
+            isolated,
+        })
+    }
+    /// Rebuild every numerical witness field from current represented entries.
+    /// On failure no new authority is returned; previous descriptor unchanged.
+    pub fn refresh(
+        &mut self,
+        j: &[[f64; 8]],
+        h: f64,
+        gamma: f64,
+        metric: FrozenMetric,
+        epoch: Option<u64>,
+    ) -> Result<&ResidualGainWitness, WitnessRejection> {
+        use WitnessRejection as E;
+        crate::directed::check_binary64_environment().map_err(|_| E::ArithmeticOverflow)?;
+        let n = self.witness.target.dim();
+        if j.len() != n || metric.len() != n {
+            return Err(E::TargetMismatch);
+        }
+        if !h.is_finite()
+            || !gamma.is_finite()
+            || j.iter().any(|r| r[..n].iter().any(|x| !x.is_finite()))
+        {
+            return Err(E::NonfiniteMatrix);
+        }
+        if h < 0. || gamma < 0. {
+            return Err(E::NegativeShift);
+        }
+        if self.isolated && (0..n).any(|i| (0..n).any(|k| k != i && j[i][k] != 0.)) {
+            return Err(E::OffBlockCoupling);
+        }
+        // Never clone-on-write. No mutation before all arithmetic succeeds.
+        let d = Arc::get_mut(&mut self.witness.target.operator).ok_or(E::TargetMismatch)?;
+        let mut inv = None;
+        let mut det = None;
+        let mut flops = 0;
+        let mut tmp = [[Interval { lo: 0., hi: 0. }; 8]; 8];
+        let mut log = None;
+        if !self.isolated {
+            if n == 2 {
+                let (i, t, f) = setup_shifted_2x2(j, h, gamma, AssemblyUncertainty::Exact)?;
+                inv = Some(i);
+                det = Some(t);
+                flops = f;
+            } else {
+                let mut b = [[Interval { lo: 0., hi: 0. }; 8]; 8];
+                let (mu, source, denom, sqrt_n, f) = setup_lognorm_fields(
+                    j,
+                    h,
+                    gamma,
+                    metric.scales(),
+                    AssemblyUncertainty::Exact,
+                    &mut tmp[..n],
+                    &mut b[..n],
+                    symmetric_part_upper_fixed,
+                )?;
+                log = Some((mu, source, denom, sqrt_n));
+                flops = f;
+            }
+        }
+        let mut flat = [0.; 66];
+        for i in 0..n {
+            flat[i * n..(i + 1) * n].copy_from_slice(&j[i][..n]);
+        }
+        flat[n * n] = h;
+        flat[n * n + 1] = gamma;
+        let digest = sha256_f64_slice_bytes(&flat[..n * n + 2]);
+        if let OperatorKind::Shifted {
+            jacobian,
+            h: th,
+            gamma: tg,
+        } = &mut d.operator_kind
+        {
+            for i in 0..n {
+                jacobian[i].copy_from_slice(&j[i][..n]);
+            }
+            *th = h;
+            *tg = gamma;
+        } else {
+            unreachable!("workspace shifted constructor")
+        }
+        d.operator_digest = digest;
+        d.model_epoch = epoch;
+        self.witness.target.metric = metric;
+        self.witness.setup_flops = flops;
+        self.witness.inverse_2x2 = inv;
+        self.witness.determinant_2x2 = det;
+        self.witness.scaled_residual_gain_inf_upper = None;
+        if let Some((mu, source, denom, sqrt_n)) = log {
+            let l = self
+                .witness
+                .lognorm_precomputed
+                .as_mut()
+                .expect("dense workspace lognorm");
+            l.mu_up = mu;
+            l.mu_source = source;
+            l.denom_down = denom;
+            l.sqrt_n_down = sqrt_n;
+            for i in 0..n {
+                l.interval_j[i].copy_from_slice(&tmp[i][..n]);
+            }
+        }
+        Ok(&self.witness)
+    }
+}
+
 fn setup_shifted_2x2(
-    jacobian: &[Vec<f64>],
+    jacobian: &[impl std::ops::Index<usize, Output = f64>],
     h: f64,
     gamma: f64,
     uncertainty: AssemblyUncertainty,
@@ -1262,6 +1400,46 @@ fn setup_lognorm(
     scales: &[f64],
     uncertainty: AssemblyUncertainty,
 ) -> Result<(LognormPrecomputed, u64), WitnessRejection> {
+    let n = jacobian.len();
+    let mut interval_j = vec![vec![Interval { lo: 0., hi: 0. }; n]; n];
+    let mut b = vec![vec![Interval { lo: 0., hi: 0. }; n]; n];
+    let (mu_up, mu_source, denom_down, sqrt_n_down, flops) = setup_lognorm_fields(
+        jacobian,
+        h,
+        gamma,
+        scales,
+        uncertainty,
+        &mut interval_j,
+        &mut b,
+        symmetric_part_upper,
+    )?;
+    Ok((
+        LognormPrecomputed {
+            mu_up,
+            mu_source,
+            denom_down,
+            sqrt_n_down,
+            interval_j,
+        },
+        flops,
+    ))
+}
+
+fn setup_lognorm_fields<J, I, B>(
+    jacobian: &[J],
+    h: f64,
+    gamma: f64,
+    scales: &[f64],
+    uncertainty: AssemblyUncertainty,
+    interval_j: &mut [I],
+    b: &mut [B],
+    upper: impl FnOnce(&[B]) -> CoreResult<(f64, &'static str)>,
+) -> Result<(f64, &'static str, f64, f64, u64), WitnessRejection>
+where
+    J: std::ops::Index<usize, Output = f64>,
+    I: std::ops::IndexMut<usize, Output = Interval>,
+    B: std::ops::IndexMut<usize, Output = Interval>,
+{
     let mut flops = 0u64;
     let n = jacobian.len();
     if !(h.is_finite() && gamma.is_finite()) {
@@ -1284,7 +1462,6 @@ fn setup_lognorm(
         AssemblyUncertainty::Undeclared => return Err(WitnessRejection::TargetMismatch),
     };
 
-    let mut interval_j = vec![vec![Interval { lo: 0.0, hi: 0.0 }; n]; n];
     for i in 0..n {
         for j in 0..n {
             let val = jacobian[i][j];
@@ -1302,7 +1479,6 @@ fn setup_lognorm(
     }
 
     // Form B = D J D^-1 with D = diag(1/s)
-    let mut b = vec![vec![Interval { lo: 0.0, hi: 0.0 }; n]; n];
     for i in 0..n {
         let si_inv = Interval::point(1.0)
             .map_err(|_| WitnessRejection::ArithmeticOverflow)?
@@ -1321,8 +1497,7 @@ fn setup_lognorm(
         }
     }
 
-    let (mu_up, mu_source) =
-        symmetric_part_upper(&b).map_err(|_| WitnessRejection::ArithmeticOverflow)?;
+    let (mu_up, mu_source) = upper(b).map_err(|_| WitnessRejection::ArithmeticOverflow)?;
 
     // Denominator = 1 - a * mu_up outward
     let term = if mu_up >= 0.0 {
@@ -1341,16 +1516,7 @@ fn setup_lognorm(
     let sqrt_n_down = sqrt_down(n as f64).map_err(|_| WitnessRejection::ArithmeticOverflow)?;
     flops += 1;
 
-    Ok((
-        LognormPrecomputed {
-            mu_up,
-            mu_source,
-            denom_down,
-            sqrt_n_down,
-            interval_j,
-        },
-        flops,
-    ))
+    Ok((mu_up, mu_source, denom_down, sqrt_n_down, flops))
 }
 
 fn validate_block_partition(n: usize, ranges: &[(usize, usize)]) -> Result<(), WitnessRejection> {

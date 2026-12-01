@@ -1,0 +1,22 @@
+{
+  "node": "R2-N02",
+  "status": "SCOPED_REUSE_RETAINED_FOR_N03",
+  "mechanism": "exclusive current shifted witness storage and fixed scratch guard",
+  "constructor": "BudgetWorkspace::new_reusing",
+  "source": "crates/rodas5p-integrators/src/frg_inner_budget.rs",
+  "core": "crates/rodas5p-core/src/residual_gain.rs",
+  "scope": "sealed n<=8 dense/singleton blocks, actual h,gamma,J,metric,epoch refreshed; no proof reuse",
+  "warm_certified_zero": true,
+  "native_fallback_zero": false,
+  "performance": "VALID_NEGATIVE_TRAINING",
+  "frozen_performance_candidate": null,
+  "production_activation": false,
+  "next_node": "R2-N03",
+  "next_mechanism": "prove candidate-independent affine beta/gain, construct budget without full zero-predictor enclosure; actual residual/guard retained; compare complete cost against workspace and native; nonlinear candidate-specific proof stays explicit",
+  "evidence": [
+    "ALLOCATION_DISPOSITION.json",
+    "ADAPTIVE_RESULTS.json",
+    "TRAINING_RESULTS.json",
+    "MATHHARNESS_UPDATE.json"
+  ]
+}
