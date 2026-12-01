@@ -156,6 +156,14 @@ mod unified_gates;
 mod unified_screen;
 #[cfg(feature = "research-gates")]
 mod v38d_performance_tournament;
+mod w5_frozen;
+
+// Frozen-matrix W-method driver (plan VIGILODE-UC-20261201, node UC-W1), opt-in.
+pub use w5_frozen::{
+    W5_D6_GAMMA, W5_D6_STAGES, W5_FROZEN_DRIVER_ID, W5_FROZEN_KAPPA_MAX, W5_FROZEN_MAX_AGE,
+    W5_MONITOR_RATIO, W5_MONITOR_WINDOW, W5D6Table, W5FrozenControl, W5FrozenResult, W5FrozenStop, W5FrozenWork,
+    W5StepMonitor, integrate_w5_frozen_observed, w5_d6_table,
+};
 
 // Loop L1 (2026-11-16) opt-in modules.
 pub mod mol;

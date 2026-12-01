@@ -309,3 +309,71 @@ A1 holds (no rejected step in any of ten cases). A2 holds (0.052 and 0.119 of th
 products). A3 fails at rtol 1e-6: median wall time 0.862 of P2 (bound 0.7), and 0.585 at 1e-4. K1
 (1.05) and K2 (8.4 to 19.1) do not fire. Verdict **FAIL** without a kill: no constant was changed, the
 preconditioner line is not closed, UC-N4 is not opened, and the owner is asked.
+
+---
+
+# Preregistration addendum: node UC-W1, native frozen-matrix W-method driver
+
+Written and committed before any run of the gate executable at a gate size. Owner approval to run the
+node: 2026-12-01 ("진행").
+
+## Question
+
+On the UC-C5 problem at the accuracy RODAS5P reaches at rtol 1e-6, is the D6 W-method with a frozen
+matrix and a stale-step factor faster than the fastest existing RODAS5P route, without more than 1.3
+times its accepted steps?
+
+## Interpretations of the plan, made before the run
+
+- **Monitor.** The plan asks for a stop when the accepted steps of a window exceed 3 times "the estimate
+  of RODAS5P from the embedded error constants". The constants alone give a fixed ratio that cannot see
+  the problem, so the estimate is the embedded error of one RODAS5P trial step: at accepted steps 16, 32,
+  64, ..., followed by a window of 16 steps (`w5_frozen.rs`, module documentation). Its work (one
+  linearization, one factorization, eight solves, and the new matrix the W-method keeps) is charged and
+  is inside the timed run of the gate arm.
+- **Estimate.** The contract tests found a defect of the table's embedded difference: it reads the fourth
+  sweep only, and on the 1D Brusselator at rtol 1e-4 an attempt whose fifth sweep exploded (new state of
+  order 1e44) passed with an estimate of 1e-25. The driver controls the step with the larger of the
+  fourth and the fifth sweep's weighted correction. The emulation E7 has no such guard.
+- **Sparse arms.** All on the supernodal path, as the plan says, not on the OD-7 threshold path; at the
+  gate sizes both select the same elimination in 2D and 3D.
+- **Reuse.** `f(y)` of a state is evaluated once, as in the protected driver.
+
+## What is fixed
+
+- Problem, span, `h0`, `atol = 1e-3 rtol`: as in UC-P2. Sizes 2D `m = 96, 160`; 3D `m = 20, 24`.
+- Driver constants: age 50, `kappa_max` 0.5, monitor window 16 and ratio 3. Controller and error scale are
+  the protected driver's.
+- Baseline at a size: `rodas5p-sparse` (supernodal) in 2D, `rodas5p-p2` in 3D. Candidate (gate arm): `w5`
+  with the monitor. `w5-no-monitor` is descriptive.
+- Ladder `10^-4, 10^-4.5, ..., 10^-8` for every arm. Error: largest component of
+  `|y - y_ref| / (1e-3 + |y_ref|)` at the end point; reference `rodas5p-sparse` at rtol 1e-10.
+- Target error of a size: the baseline's error at rtol 1e-6. The candidate is interpolated log-log (accepted
+  steps, wall time, counts) between two adjacent tolerances whose errors bracket the target; of several
+  bracketing pairs the one with the tightest tolerances is used. At the target the baseline is its own
+  rtol 1e-6 run, so its interpolation is that run.
+- Executable `uc_w5_frozen <dim> <m> <runs>`, profile `measurement`, toolchain 1.94.1, pinned to one core;
+  5 runs in 2D, 3 in 3D, arms interleaved, median. A size starts only when the one-minute load is below 2.
+  Host without timing authority: wall times are diagnostic. Evaluation by
+  `nodes/UC-W1/scripts/summarize.py`.
+
+## Gate
+
+- **A0**: the target is bracketed at all four sizes.
+- **A1**: wall ratio (candidate over baseline) at most 0.8 at 2D `m = 96` **and** `m = 160`.
+- **A2**: accepted-step ratio at most 1.3 at all four sizes.
+- **K1**: wall ratio at or above 1.0 at 2D `m = 96` **and** `m = 160`.
+- **K2**: accepted-step ratio above 1.5 at any of the four sizes.
+
+PASS: A0, A1, A2 and neither K1 nor K2. Otherwise FAIL with the numbers; K1 or K2 closes the line as
+negative; without a kill the owner is asked. The wall ratio in 3D is reported and decides nothing. The
+descriptive comparison at the errors 1e-6 and 1e-8 of E7 is reported. No constant changes after a run.
+
+## What was already seen (not blind)
+
+- E7 and Addendum B (emulation on 1D problems), UC-C5, UC-C6 and UC-P2 on this problem (the baseline takes
+  46 and 50 steps at rtol 1e-6 in 2D).
+- The contract tests (smooth problem of order 3, Brusselator n = 100, HIRES, Robertson, grids of 64 and 125
+  unknowns) and one smoke run of the gate executable at 2D `m = 12` (not a gate size): accepted steps at
+  rtol 1e-6 34 (w5), 43 (w5-no-monitor), 29 (RODAS5P); errors 1.6e-7, 2.9e-7, 2.2e-7. No constant was
+  changed after it.
