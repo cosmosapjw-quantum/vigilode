@@ -1,0 +1,26 @@
+{
+  "archive_bytes_equal": true,
+  "archive_sha256": "c58d82feac1370545491e64759c0e6600a98ec5e53c7f57a104ab3501afe2e3d",
+  "manifest_sha256": "7affd0eebb2ef8ed9e9f71ed9a97863fffb7add0a3f373a7d758c850bf3f51da",
+  "negatives": [
+    {
+      "name": "mandatory_missing",
+      "path": "RELEASE_REVIEW.md",
+      "exit": 1,
+      "stderr": "INTEGRITY_REJECTED: missing mandatory review, contract, source, fixture or test\n"
+    },
+    {
+      "name": "manifest_changed",
+      "path": "ENVELOPE_MANIFEST.json",
+      "exit": 1,
+      "stderr": "INTEGRITY_REJECTED: manifest SHA256 mismatch\n"
+    },
+    {
+      "name": "vendor_changed",
+      "path": "vendor/rustfft-6.4.1/Cargo.toml",
+      "exit": 1,
+      "stderr": "INTEGRITY_REJECTED: file size mismatch: vendor/rustfft-6.4.1/Cargo.toml\n"
+    }
+  ],
+  "restored": true
+}

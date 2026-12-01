@@ -260,6 +260,28 @@ if s['nodes'][5]['execution_state']=='completed':
  for x in lock['files']:assert historical_sha(lock['base'],x['path'])==x['sha256']
  aa=read(N/'RC2_ARCHIVE_CHECK.json');assert len(aa['checked_files'])==11 and all(x['byte_equal'] for x in aa['checked_files'])
  assert read(N/'SUPPORT_SCOPE.json')['qualified_new_scopes']==[]
+if s['nodes'][6]['execution_state']=='completed':
+ N=R/'R2-N07';q=read(N/'DAG_CLOSEOUT.json');d=read(N/'RELEASE_DECISION.json')
+ u=read(N/'MATHHARNESS_DISPOSITION.json');c=read(N/'RELEASE_CANDIDATE.json')
+ e=read(N/'PACKAGE_EXECUTION_SUMMARY.json');raw=read(N/'offline01/EXECUTION.json')
+ assert s['next_node'] is None and not s['ready_nodes'] and q['completed_count']==7
+ assert q['new_nodes']==0 and all(x['execution_state']=='completed' for x in s['nodes'])
+ assert p['effective_policy']==s['effective_policy']==str((N/'POLICY_CORRECTION.md').relative_to(ROOT))
+ assert d['publication']=='NOT_AUTHORIZED_NOT_PERFORMED' and d['owner_approval_required']
+ assert d['policy_sha256']==sha(N/'POLICY_CORRECTION.md') and d['candidate_sha256']==sha(N/'RELEASE_CANDIDATE.json')
+ assert not c['allocation_free_required'] and not c['default_routing_changed']
+ assert c['offline_execution_sha256']==sha(N/'PACKAGE_EXECUTION_SUMMARY.json')
+ assert e['actual_execution_sha256']==sha(N/'offline01/EXECUTION.json')
+ assert u['initial_state_sha256']==u['final_state_sha256']==digest(state) and u['historical_events']==event_count==120
+ assert u['new_observation_updates']==u['new_beta_updates']==0 and state==read(N/'POLICY_BEFORE.json')
+ assert raw['profile']=='release' and e['registered_binaries']==31
+ assert e['passed_binaries']==sum(t['status']=='PASS' for t in raw['tests'])
+ assert e['status']==raw['status'] and d['remaining_nonpassing_tests']==e['nonpassing_or_unrun']
+ assert read(N/'BUILD_1.json')['archive_sha256']==read(N/'BUILD_2.json')['archive_sha256']==c['archive_sha256']
+ assert read(N/'INTEGRITY_RESULTS.json')['restored']
+ if d['decision']=='SCOPED_PREVIEW_TESTED_AWAIT_OWNER_APPROVAL':
+  assert e['scope_relevant_passed'] and e['passed_binaries']==31 and not e['nonpassing_or_unrun']
+  assert len(e['sphere_rows'])==4 and raw['status']=='PASS_SCOPED'
 assert state==read(R/'POLICY_STATE.json')
 result={'status':'PASS','scope':'Frozen R2 topology, validation denominator, source/evidence identities and completed-node exact weight replay only; not scientific requalification','nodes':7,'edges':9,'theory_steps':70,'coding_steps':70,'planned_validation_rows':70,'diagnostic_rows':21,'N01_cells':74,'weight_events':event_count,'actual_weight_observations':observation_count,'beta_updates':beta_count,'next_node':s['next_node'],'source':g['source'],'profile_source':g['profile_evidence_source']}
 print(json.dumps(result,indent=2))

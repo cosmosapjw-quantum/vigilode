@@ -1,0 +1,122 @@
+{
+ "note": "offline alternative (audit proposal, weight files unchanged): q = normalised time share only; the Amdahl bound is the ideal speed-up if the phase vanished; arms are implementation \u00d7 scope \u00d7 tolerance, not method classes",
+ "opportunity_certified": [
+  {
+   "phase": "actual_enclosure",
+   "time_share": 0.3804,
+   "proposed_q_time_only": 0.3804,
+   "amdahl_bound_if_removed": 1.6139,
+   "recorded_observed_vector_N01": 0.1755,
+   "recorded_stored_q_after_N01": 0.13775636025977883,
+   "recorded_q_after_N03": 0.3689336530410884
+  },
+  {
+   "phase": "predictor_enclosure",
+   "time_share": 0.3553,
+   "proposed_q_time_only": 0.3553,
+   "amdahl_bound_if_removed": 1.5511,
+   "recorded_observed_vector_N01": 0.1657,
+   "recorded_stored_q_after_N01": 0.13283639575747058,
+   "recorded_q_after_N03": 0.20392359329505524
+  },
+  {
+   "phase": "numerical_kernel",
+   "time_share": 0.149,
+   "proposed_q_time_only": 0.149,
+   "amdahl_bound_if_removed": 1.1751,
+   "recorded_observed_vector_N01": 0.0795,
+   "recorded_stored_q_after_N01": 0.0897356837605605,
+   "recorded_q_after_N03": 0.11108205618237305
+  },
+  {
+   "phase": "guard",
+   "time_share": 0.0415,
+   "proposed_q_time_only": 0.0415,
+   "amdahl_bound_if_removed": 1.0433,
+   "recorded_observed_vector_N01": 0.0293,
+   "recorded_stored_q_after_N01": 0.06464263393120179,
+   "recorded_q_after_N03": 0.14835368925406722
+  },
+  {
+   "phase": "target_witness_context",
+   "time_share": 0.024,
+   "proposed_q_time_only": 0.024,
+   "amdahl_bound_if_removed": 1.0246,
+   "recorded_observed_vector_N01": 0.5196,
+   "recorded_stored_q_after_N01": 0.30982216320991957,
+   "recorded_q_after_N03": 0.06841113196601037
+  },
+  {
+   "phase": "budget_recheck",
+   "time_share": 0.0201,
+   "proposed_q_time_only": 0.0201,
+   "amdahl_bound_if_removed": 1.0205,
+   "recorded_observed_vector_N01": 0.0116,
+   "recorded_stored_q_after_N01": 0.05578144352813175,
+   "recorded_q_after_N03": 0.027935611003003118
+  },
+  {
+   "phase": "budget_plan",
+   "time_share": 0.0158,
+   "proposed_q_time_only": 0.0158,
+   "amdahl_bound_if_removed": 1.0161,
+   "recorded_observed_vector_N01": 0.0103,
+   "recorded_stored_q_after_N01": 0.05516826482349952,
+   "recorded_q_after_N03": 0.03601383795428967
+  },
+  {
+   "phase": "receipt_cleanup",
+   "time_share": 0.0123,
+   "proposed_q_time_only": 0.0123,
+   "amdahl_bound_if_removed": 1.0125,
+   "recorded_observed_vector_N01": 0.0075,
+   "recorded_stored_q_after_N01": 0.05375358040362259,
+   "recorded_q_after_N03": 0.027150824996206767
+  },
+  {
+   "phase": "outer/preflight",
+   "time_share": 0.0016,
+   "proposed_q_time_only": 0.0016,
+   "amdahl_bound_if_removed": 1.0016,
+   "recorded_observed_vector_N01": 0.001,
+   "recorded_stored_q_after_N01": 0.05050347432581487,
+   "recorded_q_after_N03": 0.00507060230790618
+  },
+  {
+   "phase": "native_or_fallback",
+   "time_share": 0.0,
+   "proposed_q_time_only": 0.0,
+   "amdahl_bound_if_removed": 1.0,
+   "recorded_observed_vector_N01": 0.0,
+   "recorded_stored_q_after_N01": 0.05,
+   "recorded_q_after_N03": 0.003125
+  }
+ ],
+ "proposed_arms": [
+  {
+   "arm": "N02 workspace reuse \u00d7 certified route \u00d7 tolerance 1e-4,1e-8",
+   "trials": 1
+  },
+  {
+   "arm": "N03 B prepared direct \u00d7 affine P1..P8 \u00d7 tolerances",
+   "trials": 1
+  },
+  {
+   "arm": "N03 A prepared GMRES \u00d7 affine P1..P8",
+   "trials": 1
+  },
+  {
+   "arm": "N05 six-colour \u00d7 sphere 16x32/32x64",
+   "trials": 1
+  },
+  {
+   "arm": "sparse direct \u00d7 UC-S1 64x128/96x192 \u00d7 work-precision (audit E4L, not a qualification)",
+   "trials": "audit only"
+  }
+ ],
+ "policy_parameters_not_evaluated": [
+  "rho = 1/2",
+  "equal weight per family",
+  "separate fallback-route q"
+ ]
+}
