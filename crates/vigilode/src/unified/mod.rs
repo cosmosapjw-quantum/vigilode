@@ -221,6 +221,13 @@ impl VigilODE {
     /// query's own reason where the query refuses it. A product that contradicts the
     /// pattern in a row that no column of its group declares ends the run with
     /// [`SolveError::Driver`].
+    /// The caller must supply a true structural pattern for all reached states
+    /// and a correct deterministic linear JVP. Undeclared couplings that alias
+    /// a declared column in the same colour, and wrong JVPs, can pass silently.
+    /// A successful stop is conditional on this contract. Compare independently
+    /// computed derivatives on representative states and directions, including
+    /// the seam and boundary, before solving. Such finite probes are diagnostics,
+    /// not proof of correctness for arbitrary callbacks.
     ///
     /// `path` is the numeric path of the sparse LU. The paths solve the same systems by
     /// different eliminations, so the states agree to rounding; which path is faster

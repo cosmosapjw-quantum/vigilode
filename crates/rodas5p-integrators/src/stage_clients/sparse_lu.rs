@@ -35,7 +35,9 @@
 //! the work of a failed call stays charged. The driver charges
 //! `jacobian_builds` and `linear_solves`.
 //!
-//! Allocation: everything is allocated in [`SparseLuStageClient::new`].
+//! The client retains symbolic data and selected work buffers after construction.
+//! Numeric LU refactorization may allocate and free temporary storage even after
+//! warmup. No allocation-free attempt or real-time guarantee is made.
 //!
 //! Nothing here is selected by default.
 

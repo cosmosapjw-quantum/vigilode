@@ -55,6 +55,13 @@ pub enum Jacobian {
     Jvp(JvpFn),
     /// A sparse Jacobian assembled from compressed JVP probes via Curtis–Powell–Reid
     /// column colouring (or routed to matrix-free GMRES when non-banded).
+    /// The pattern must include every actual nonzero of the Jacobian over the
+    /// requested integration domain, including entries that appear at later
+    /// states. The supplied JVP must be the correct deterministic linear action
+    /// of that Jacobian at each callback point. Compressed probes cannot detect
+    /// all omitted entries or incorrect JVPs: collisions can silently corrupt
+    /// the reconstructed matrix and a successful stop is not a certificate of
+    /// the declaration. Validate against an independent derivative before use.
     SparseJvp {
         /// Declared structural sparsity pattern.
         pattern: crate::coloring::SparsityPattern,

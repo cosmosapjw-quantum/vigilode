@@ -11,7 +11,9 @@
 //!   every axis but the last; the last axis is one Thomas solve per mode.
 //!
 //! The declaration is a preconditioner, not a model: a stage is accepted on the true residual
-//! of the problem's own JVP, so a poor declaration costs iterations and no accuracy.
+//! of the problem's own JVP. A poor declaration can increase iterations, cause
+//! rejected attempts or an unsuccessful stop; it does not relax the true residual
+//! check. No independent global accuracy guarantee follows from that check.
 
 use std::f64::consts::PI;
 use std::sync::Arc;

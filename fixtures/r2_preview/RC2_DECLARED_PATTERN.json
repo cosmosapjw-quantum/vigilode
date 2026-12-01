@@ -1,0 +1,194 @@
+{
+ "question": "what does the RC2 source do on N06's four rows when the sparsity pattern is declared (the route RC2 supports for this problem class)",
+ "rc2_source_sha256": "3ec7c76ac91db5198d79ce676242542e9151f2da571984339c67db2292f96a4c (source archive inside the published RC2 package)",
+ "binary_sha256": "3c8b5d0a9b8aea5ee27714b3cbcde843eb507b4b8fdd842e744f9ab46ae8fb1b",
+ "n06_match_rule": "both errors <= target, error ratio in [0.8, 1.25]",
+ "rows": [
+  {
+   "nt": 64,
+   "np": 128,
+   "rtol": 0.0001,
+   "success": true,
+   "accepted": 10,
+   "rejected": 0,
+   "route": "rodas5p-fast-banded-v1-slices",
+   "E": 7.950482033125862e-07,
+   "cpu_s": [
+    1.3368843700000002,
+    1.066988066,
+    0.9159908670000001
+   ],
+   "wall_s": [
+    1.337364832,
+    1.066961072,
+    0.916018457
+   ],
+   "n": 8192,
+   "instructions_u_per_run": 11434367145.666666,
+   "load1_before": 13.10302734375,
+   "load1_after": 12.5341796875,
+   "cpu_s_median": 1.066988066,
+   "head_sparse": {
+    "E": 7.950482027408484e-07,
+    "instructions_median": 1477751871.6666667,
+    "cpu_s_median(low load)": 0.123984887
+   },
+   "head_banded": {
+    "E": 7.950482033125862e-07,
+    "instructions_median": 12214438393.0,
+    "cpu_s_median(low load)": 0.932923186
+   },
+   "achieved_error_ratio_rc2_over_sparse": 1.0000000007191234,
+   "instructions_ratio_rc2_over_sparse": 7.737677322492941,
+   "instructions_ratio_rc2_over_head_banded": 0.9361353160714793
+  },
+  {
+   "nt": 64,
+   "np": 128,
+   "rtol": 1e-06,
+   "success": true,
+   "accepted": 15,
+   "rejected": 0,
+   "route": "rodas5p-fast-banded-v1-slices",
+   "E": 3.2083914470569e-08,
+   "cpu_s": [
+    1.705823832,
+    1.5839057460000001,
+    1.5055885720000002
+   ],
+   "wall_s": [
+    1.710083217,
+    1.585978304,
+    1.515249967
+   ],
+   "n": 8192,
+   "instructions_u_per_run": 17142586990.333334,
+   "load1_before": 12.5341796875,
+   "load1_after": 12.2509765625,
+   "cpu_s_median": 1.5839057460000001,
+   "head_sparse": {
+    "E": 3.208391432649358e-08,
+    "instructions_median": 2179686195.6666665,
+    "cpu_s_median(low load)": 0.18795398800000002
+   },
+   "head_banded": {
+    "E": 3.2083914470569e-08,
+    "instructions_median": 18306228905.0,
+    "cpu_s_median(low load)": 1.427837577
+   },
+   "achieved_error_ratio_rc2_over_sparse": 1.0000000044905812,
+   "instructions_ratio_rc2_over_sparse": 7.864704114020504,
+   "instructions_ratio_rc2_over_head_banded": 0.9364346463323837
+  },
+  {
+   "nt": 96,
+   "np": 192,
+   "rtol": 0.0001,
+   "success": true,
+   "accepted": 10,
+   "rejected": 0,
+   "route": "rodas5p-fast-banded-v1-slices",
+   "E": 7.02652731211237e-07,
+   "cpu_s": [
+    5.841414286,
+    5.661545664,
+    5.77088975
+   ],
+   "wall_s": [
+    5.861605388,
+    5.662605438,
+    5.771158803
+   ],
+   "n": 18432,
+   "instructions_u_per_run": 52831217237.0,
+   "load1_before": 12.2509765625,
+   "load1_after": 11.40087890625,
+   "cpu_s_median": 5.77088975,
+   "head_sparse": {
+    "E": 7.02652732215471e-07,
+    "instructions_median": 3836164937.3333335,
+    "cpu_s_median(low load)": 0.35898249000000004
+   },
+   "head_banded": {
+    "E": 7.02652731211237e-07,
+    "instructions_median": 55467717340.0,
+    "cpu_s_median(low load)": 4.759709066
+   },
+   "achieved_error_ratio_rc2_over_sparse": 0.9999999985707961,
+   "instructions_ratio_rc2_over_sparse": 13.77188366507646,
+   "instructions_ratio_rc2_over_head_banded": 0.9524678456328197
+  },
+  {
+   "nt": 96,
+   "np": 192,
+   "rtol": 1e-06,
+   "success": true,
+   "accepted": 15,
+   "rejected": 0,
+   "route": "rodas5p-fast-banded-v1-slices",
+   "E": 2.8181221200732704e-08,
+   "cpu_s": [
+    7.723583875,
+    8.232288229,
+    8.849000177
+   ],
+   "wall_s": [
+    7.727610629,
+    8.238974276,
+    8.856002755
+   ],
+   "n": 18432,
+   "instructions_u_per_run": 79295366848.66667,
+   "load1_before": 11.40087890625,
+   "load1_after": 14.4072265625,
+   "cpu_s_median": 8.232288229,
+   "head_sparse": {
+    "E": 2.818122163336669e-08,
+    "instructions_median": 5671505827.0,
+    "cpu_s_median(low load)": 0.516940203
+   },
+   "head_banded": {
+    "E": 2.8181221200732704e-08,
+    "instructions_median": 83237212524.0,
+    "cpu_s_median(low load)": 7.374603531000001
+   },
+   "achieved_error_ratio_rc2_over_sparse": 0.9999999846481465,
+   "instructions_ratio_rc2_over_sparse": 13.981360377198229,
+   "instructions_ratio_rc2_over_head_banded": 0.9526432282412537
+  }
+ ],
+ "match_rule_check": [
+  {
+   "nt": 64,
+   "rtol": 0.0001,
+   "target": 0.0001,
+   "both_within_target": true,
+   "ratio": 1.0000000007191234,
+   "ratio_in_[0.8,1.25]": true
+  },
+  {
+   "nt": 64,
+   "rtol": 1e-06,
+   "target": 1e-06,
+   "both_within_target": true,
+   "ratio": 1.0000000044905812,
+   "ratio_in_[0.8,1.25]": true
+  },
+  {
+   "nt": 96,
+   "rtol": 0.0001,
+   "target": 0.0001,
+   "both_within_target": true,
+   "ratio": 0.9999999985707961,
+   "ratio_in_[0.8,1.25]": true
+  },
+  {
+   "nt": 96,
+   "rtol": 1e-06,
+   "target": 1e-06,
+   "both_within_target": true,
+   "ratio": 0.9999999846481465,
+   "ratio_in_[0.8,1.25]": true
+  }
+ ]
+}

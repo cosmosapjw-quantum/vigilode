@@ -143,11 +143,13 @@
 //!
 //! ## Stability
 //!
-//! Decision (wave-3 node p0-api): the facade's public enums and its output
-//! structs are `#[non_exhaustive]`, so a later release can add a variant (a
-//! new [`FailureReason`], [`DriverWork`] or [`Unsupported`] case) or a
-//! recorded field without a breaking change. Matches on these enums outside
-//! the crate need a wildcard arm, and the output structs
+//! This 0.3.0 experimental preview is not source-compatible with all 0.2.0
+//! APIs. Only types actually marked `#[non_exhaustive]` have that Rust
+//! construction/matching restriction. In particular `MethodOutputGrid` gained
+//! variants and `MethodParams` gained fields; use a fallback match arm and
+//! struct update syntax with `Default::default()` when appropriate.
+//! Matches on non-exhaustive enums outside the crate need a wildcard arm.
+//! The following output structs
 //! ([`Stats`], [`Solution`], [`RouteRecord`], [`StopRecord`],
 //! [`CallbackWork`], [`FiniteDifferenceWork`], [`KrylovStartRecord`],
 //! [`EventRecord`]) are read, never built by struct literal. The input
