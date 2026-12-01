@@ -31,7 +31,7 @@ UC-N5, UC-N6은 **보류**(UC-W1이 닫힌 노선). UC-W2의 native 단계는 �
   추가로 가변 계수/바람에서 희소와 matrix-free 3종이 1e-2 tolerance 단위 이내, 빠진 pattern은 `SolveError::Driver`.
 - `vigilode` 전체(`--no-fail-fast`, profile measurement, 1.94.1): 708 통과, 0 실패, 7 ignored (코드 커밋과 같은 파일).
 - 변이 6개 모두 검출(이웃 제거 4종, 주기 처리, 중복 제거). clippy 진단 없음(`-D warnings` 미사용). rustfmt 통과.
-- 측정 3/4 크기: `nodes/UC-S1/results/UC_S1_{16x32,32x64,64x128}.jsonl`. rho = 1.5, 계수 비 약 39, span [0, 0.2],
+- 측정 3/4 크기: `nodes/UC-S1/results/UC_S1_{16x32,32x64,64x128}.jsonl`. rho = 1.5, 계수 a는 식의 범위 0.05–1.95(격자 위 실제 비는 재지 않음), span [0, 0.2],
   h0 1e-6, 한 코어 고정, 시작 시 load 1.87–1.96(끝 1.96–2.95). 시간은 진단용. `RUN_LOG.txt` 참고.
   96x192는 소유자 정지로 중단돼 결과가 없다. binary sha256 effbef46…f4516aac9 (커밋 8d5b2826).
 
