@@ -1,0 +1,251 @@
+{
+  "status": "FROZEN_DESCRIPTORS_AWAIT_B0_SOURCE_BINDING",
+  "training": {
+    "historical": "S01\u2013S04, R2 training only, audit and UC observations; exact source lock; no new holdout observations",
+    "B0_pilots": [
+      "S04 E2 and W2",
+      "S04 E3 and R3",
+      "original analytic P1/P3/P8/P9 at registered training targets",
+      "one each protected sequential and P2; existing exact references may be reused"
+    ]
+  },
+  "A_holdout": {
+    "rows": [
+      {
+        "id": "A-H1",
+        "geometry": "dirichlet",
+        "shape": [
+          36,
+          44
+        ],
+        "contrast": 1.0,
+        "D": 0.025,
+        "q_scale": 0.0,
+        "T": 0.25
+      },
+      {
+        "id": "A-H2",
+        "geometry": "dirichlet",
+        "shape": [
+          36,
+          44
+        ],
+        "contrast": 1.12,
+        "D": 0.04,
+        "q_scale": 2.0,
+        "T": 0.15
+      },
+      {
+        "id": "A-H3",
+        "geometry": "periodic",
+        "shape": [
+          40,
+          48
+        ],
+        "contrast": 2.5,
+        "D": 0.02,
+        "q_scale": 1.0,
+        "T": 0.3
+      },
+      {
+        "id": "A-H4",
+        "geometry": "dirichlet",
+        "shape": [
+          18,
+          14,
+          10
+        ],
+        "contrast": 1.15,
+        "D": 0.025,
+        "q_scale": 4.0,
+        "T": 0.2
+      },
+      {
+        "id": "A-H5",
+        "geometry": "dirichlet",
+        "shape": [
+          64,
+          10,
+          6
+        ],
+        "contrast": 2.0,
+        "D": 0.035,
+        "q_scale": 2.0,
+        "T": 0.15
+      },
+      {
+        "id": "A-H6",
+        "geometry": "periodic",
+        "shape": [
+          20,
+          16,
+          12
+        ],
+        "contrast": 4.0,
+        "D": 0.02,
+        "q_scale": 1.0,
+        "T": 0.2
+      },
+      {
+        "id": "A-H7",
+        "geometry": "sphere",
+        "shape": [
+          48,
+          96
+        ],
+        "contrast": 1.0,
+        "D": 0.03,
+        "q_scale": 0.0,
+        "T": 0.2
+      },
+      {
+        "id": "A-H8",
+        "geometry": "sphere",
+        "shape": [
+          80,
+          160
+        ],
+        "contrast": 2.0,
+        "D": 0.03,
+        "q_scale": 1.0,
+        "T": 0.2
+      }
+    ],
+    "targets": [
+      1e-05,
+      1e-07
+    ],
+    "meaning": "new descriptors selected before any new outcome; semidiscrete",
+    "model": "Cartesian unit box, x-fastest, half-block checkerboard cell a=2/(K+1) or 2K/(K+1), arithmetic face mean; homogeneous Dirichlet or wrap periodic; h=1/(m+1) for Dirichlet, 1/m periodic. f=-K_a*u-.5u+q_i*u(1-u), q_i=q_scale*(1.125 or 1.875) by x-half. Initial .1+product sine(pi*(i+1)/(m+1))+.03*(-1)^sum i for Dirichlet; periodic use .1+.25*product cos(2pi i/m)+.03 alternating. Sphere use actual UC-S1 face stencil and area, radius=1, D declared, contrast field from northern/southern by longitude-half blocks, arithmetic face mean, periodic longitude, zero polar flux; q split by longitude, initial .3+.1 sin(theta)cos(phi)+.03 cos(2theta); B0 verifies actual coefficient and index mapping, no changed model after freeze. If existing API cannot express this, implement research fixture with complete pattern/JVP and independent face action; unsupported retained. Primary outputs t=0,T for the existing supported endpoint routes. Additional 11-point schedule only as distinct supported capability/diagnostic, not a forced primary condition."
+  },
+  "G_holdout": {
+    "rows": [
+      {
+        "id": "G-H1",
+        "family": "linear_diagonal",
+        "n": 32,
+        "rate": 100.0,
+        "omega": 0.0,
+        "coupling": 0.0,
+        "T": 1.0
+      },
+      {
+        "id": "G-H2",
+        "family": "linear_diagonal",
+        "n": 128,
+        "rate": 10000.0,
+        "omega": 0.0,
+        "coupling": 0.0,
+        "T": 0.2
+      },
+      {
+        "id": "G-H3",
+        "family": "damped_rotation",
+        "n": 32,
+        "rate": 1.0,
+        "omega": 30.0,
+        "coupling": 0.0,
+        "T": 1.0
+      },
+      {
+        "id": "G-H4",
+        "family": "damped_rotation",
+        "n": 128,
+        "rate": 3.0,
+        "omega": 250.0,
+        "coupling": 0.0,
+        "T": 0.4
+      },
+      {
+        "id": "G-H5",
+        "family": "nonnormal_chain",
+        "n": 64,
+        "rate": 40.0,
+        "omega": 0.0,
+        "coupling": 35.0,
+        "T": 0.5
+      },
+      {
+        "id": "G-H6",
+        "family": "nonnormal_chain",
+        "n": 128,
+        "rate": 200.0,
+        "omega": 0.0,
+        "coupling": 180.0,
+        "T": 0.2
+      },
+      {
+        "id": "G-H7",
+        "family": "nonlinear_tracking",
+        "n": 64,
+        "rate": 80.0,
+        "omega": 3.0,
+        "coupling": 0.1,
+        "T": 1.0
+      },
+      {
+        "id": "G-H8",
+        "family": "nonlinear_tracking",
+        "n": 128,
+        "rate": 800.0,
+        "omega": 12.0,
+        "coupling": 0.1,
+        "T": 0.4
+      },
+      {
+        "id": "G-H9",
+        "family": "reentrant_tracking",
+        "n": 64,
+        "rate": 100.0,
+        "omega": 8.0,
+        "coupling": 0.1,
+        "T": 1.0
+      },
+      {
+        "id": "G-H10",
+        "family": "reentrant_tracking",
+        "n": 128,
+        "rate": 500.0,
+        "omega": 20.0,
+        "coupling": 0.1,
+        "T": 0.5
+      },
+      {
+        "id": "G-H11",
+        "family": "mixed_blocks",
+        "n": 128,
+        "rate": 200.0,
+        "omega": 80.0,
+        "coupling": 15.0,
+        "T": 0.5
+      },
+      {
+        "id": "G-H12",
+        "family": "nonstiff_control",
+        "n": 32,
+        "rate": 1.0,
+        "omega": 2.0,
+        "coupling": 0.0,
+        "T": 1.0
+      }
+    ],
+    "targets": [
+      0.0001,
+      1e-06,
+      1e-08
+    ],
+    "output": "11 uniform times incl t=0,T; separate endpoint-only diagnostic; same requested schedule and actual output for both arms",
+    "model": "Dimensionless identity-mass ODE. Autonomous linear diagonal L_ii=-rate^(i/(n-1)); damped_rotation/nonstiff L has 2x2 blocks -rate I+omega*(.2+.8*j/(n/2-1))*[[0,-1],[1,0]], j=0..n/2-1. Nonnormal L=-rate I+coupling*S with S_i,i+1=1. Mixed blocks use damped rotation plus coupling*S^2 (zero past boundary). Linear y0_i=sin(.1*(i+1))+.25*cos(.17*(i+1)), exact expm action. Nonlinear_tracking/reentrant_tracking: y*_i=1+.1*sin((1+i%5)*t+.2*(i%7)), L=-diag(rate*(.2+.8*i/(n-1))) plus omega*[[0,-1],[1,0]] on adjacent pairs; reentrant multiply L by 1+9*sin^2(2*pi*t/T). f(t,u)=dy*/dt+L(t)*(u-y*)-coupling*(u-y*)^3 componentwise; primary y0=y*(0)+.02*cos(i), genuinely nonzero nonlinear trajectory, independent tightened DOP853/Radau (or alternative justified reference in B0). Exact manufactured y0=y*(0) is only a separate order-control diagnostic. Jv=L(t)*v-3*coupling*(u-y*)^2*v, analytic partial_t if permitted; RHS-only no explicit derivative. B0 freezes actual generator and permissions, no later parameter changes. No tuning on any new holdout outcomes."
+  },
+  "historical_regression": {
+    "source": "R2 VALIDATION_LOCK.json and actual original G0 archived authority",
+    "counts": {
+      "analytic": 36,
+      "MOL": 24,
+      "general_original": 6,
+      "UC_sphere": 4,
+      "fine_supplement_diagnostic": 21
+    },
+    "policy": "prior results already observed; do not call unseen. A4 owns MOL/general/UC regression, G4 owns analytic plus original generic holdout if authenticated; 70 and 21 historical denominator distinct from new cohorts. Unavailable source/authority retained, never replaced silently. Original G0 claims require original generic reference cohort and protected R-JF; new 36 rows are new evidence, not substitute."
+  }
+}

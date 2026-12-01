@@ -1,0 +1,155 @@
+{
+  "id": "G2",
+  "track": "g0",
+  "title": "Constructive low-depth stage and tableau mutation",
+  "depends_on": [
+    "G1"
+  ],
+  "limits": {
+    "wall_hours": 8,
+    "max_native_new_candidates": 2,
+    "max_theory_recipes": 24
+  },
+  "scope": "Revisit original 8-stage causal depth with genuinely new algebraic candidates; no repeat of killed fixed D6 family. Low-depth methods must be scientifically justified before claiming order.",
+  "code_seams": [
+    "fixtures/rodas5p_coefficients_snapshot.json",
+    "crates/rodas5p-integrators/src/w5_frozen.rs",
+    "crates/rodas5p-integrators/src/exponential.rs",
+    "crates/rodas5p-integrators/src/adaptive_exponential.rs",
+    "crates/vigilode/src/selection/peer.rs",
+    "docs/vigilode_vr3e_peer_modal_mutations_20261129/RESULTS.json",
+    "research/vigilode_r2/R2-N04/"
+  ],
+  "output_ports": [
+    "tableau_candidates",
+    "order_stability_evidence",
+    "causal_graph"
+  ],
+  "termination": "At candidate budget end preserve partial algebraic solutions; no automatically added low-depth search cycle.",
+  "stages": {
+    "R": [
+      {
+        "id": "R1",
+        "contract": "Recover original depth question",
+        "sketch": "Unchanged raw U graph has depth 8. A new method or mathematically justified evaluation reuse is needed, not batched independent trajectories.",
+        "evidence": "Causal dependency vs measured span."
+      },
+      {
+        "id": "R2",
+        "contract": "Read actual prior candidates",
+        "sketch": "R2-N04 D6 restricted negative, VR3b/c/e, UC-W1, pexprb54s4 and Peer conditions; source and assumption match.",
+        "evidence": "Nonrepetition inventory and reusable exact lemmas."
+      },
+      {
+        "id": "R3",
+        "contract": "Define method families",
+        "sketch": "Autonomous Rosenbrock-W, independent approximate W, exact-J, multivalue/Peer and exponential routes distinguished. Common-W depth>=order for explicit W=0 scalar necessary limit only.",
+        "evidence": "Typed family and legal derivative requirements."
+      },
+      {
+        "id": "R4",
+        "contract": "Mutate actual algorithm genes",
+        "sketch": "Graph edge deletion/grouping, gamma and row coefficients, output/embedded weights or stage representation; enumerate at most 24 mathematical recipes, reject exact duplicate/previous killed scope.",
+        "evidence": "Versioned recipes and changed mathematical objects."
+      },
+      {
+        "id": "R5",
+        "contract": "Derive order/stability constraints",
+        "sketch": "For raw autonomous scalar U_i=gamma z(1+sum A_ij U_j)+gamma sum C_ij U_j over 1-gamma w; check b^TU expansion exp(z), w independent for W-method. Derive full colored trees or equivalent order conditions, embedded error and R(z) poles/imag axis for chosen family.",
+        "evidence": "Exact rational/CAS conditions and unresolved equations, not scalar-only proof."
+      },
+      {
+        "id": "R6",
+        "contract": "Verify algebraic candidates",
+        "sketch": "Check rooted trees through p=5, time derivative/nonautonomous if claimed, stiff limit and nonnormal counterexamples, real coefficient conversion; preserve exact source.",
+        "evidence": "Proof status by necessary/sufficient property."
+      },
+      {
+        "id": "R7",
+        "contract": "Execute finite symbolic/numeric search",
+        "sketch": "Use MathHarness actual mutation/selection budget, exact screen and CAS; sample stability only diagnostic. Compare to existing viable 8-stage and pexprb route.",
+        "evidence": "Evaluated candidates and solver-independent failures."
+      },
+      {
+        "id": "R8",
+        "contract": "Choose native candidates",
+        "sketch": "At most two promising mathematically admissible exploratory designs; if no fifth-order method proven, no fifth-order claim. Can test useful sub-order scoped methods as distinct, not G0.",
+        "evidence": "Constructive selected candidates or null."
+      },
+      {
+        "id": "R9",
+        "contract": "Bind computation",
+        "sketch": "Actual batch schedule, method tableau, main/embedded/continuous-output definitions, controller and fallback.",
+        "evidence": "causal_graph and numeric coefficient contract."
+      },
+      {
+        "id": "R10",
+        "contract": "Close theory",
+        "sketch": "Record new assumptions and failed branches exactly; do not generalize restricted no-go.",
+        "evidence": "order_stability_evidence."
+      }
+    ],
+    "C": [
+      {
+        "id": "C1",
+        "contract": "Freeze comparison",
+        "sketch": "Protected R-JF, same native G1 candidate, existing pexprb54s4 when permission allows, published method family.",
+        "evidence": "Baseline/source identity."
+      },
+      {
+        "id": "C2",
+        "contract": "Map mathematical tableau",
+        "sketch": "Use existing raw_stage_target, w5_frozen, Peer and adaptive_exponential interfaces; explicit variant, not mutate released coefficients.",
+        "evidence": "New recipe→code mapping."
+      },
+      {
+        "id": "C3",
+        "contract": "Design actual stage schedule",
+        "sketch": "Topological levels, batch dependencies, mass/time scaling and error estimator; record executed depth including fallback.",
+        "evidence": "Executable schedule."
+      },
+      {
+        "id": "C4",
+        "contract": "Cap native work",
+        "sketch": "At most two implementations, small training order/stiff stability ladders, finite wall caps; no G4.",
+        "evidence": "Pre-run protocol."
+      },
+      {
+        "id": "C5",
+        "contract": "Implement full method consumer",
+        "sketch": "One complete adaptive native driver/opt-in path with correct estimator and fallback; if mathematical candidate absent, test existing low-depth asset only as baseline.",
+        "evidence": "Runnable feature or documented null."
+      },
+      {
+        "id": "C6",
+        "contract": "Test equations",
+        "sketch": "Exact scalar order fixtures, independent nonlinear rooted conditions, correct main vs embedded outputs, step changes and finite failures.",
+        "evidence": "Actual tests."
+      },
+      {
+        "id": "C7",
+        "contract": "Verify actual order",
+        "sketch": "Manufactured nonlinear/time-dependent, oscillatory and nonnormal examples; step-size ladder, report observed range and order.",
+        "evidence": "No inference from unit tests alone."
+      },
+      {
+        "id": "C8",
+        "contract": "Measure causal economy",
+        "sketch": "Actual stage depths, vector counts, accepted/rejected, full matched wall vs protected; charge all fallback.",
+        "evidence": "Training evidence, no G0 certification."
+      },
+      {
+        "id": "C9",
+        "contract": "Review constructive limits",
+        "sketch": "Distinguish new method vs original-stage solution, proof gaps and scope, reject mislabeled order.",
+        "evidence": "One review."
+      },
+      {
+        "id": "C10",
+        "contract": "Publish ports",
+        "sketch": "Freeze chosen tableau/source or null and exact causal graph; G3 can use G1 even when G2 negative.",
+        "evidence": "tableau_candidates, order_stability_evidence, causal_graph."
+      }
+    ]
+  }
+}

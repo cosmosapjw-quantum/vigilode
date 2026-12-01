@@ -1,0 +1,269 @@
+{
+  "id": "VIGILODE-DUAL-v1.0",
+  "frozen": true,
+  "allow_new_nodes": false,
+  "node_count": 10,
+  "edge_count": 10,
+  "stage_count": {
+    "R": 100,
+    "C": 100
+  },
+  "waves": [
+    [
+      "B0"
+    ],
+    [
+      "A1",
+      "G1"
+    ],
+    [
+      "A2",
+      "G2"
+    ],
+    [
+      "A3",
+      "G3"
+    ],
+    [
+      "A4",
+      "G4"
+    ],
+    [
+      "Z1"
+    ]
+  ],
+  "nodes": [
+    {
+      "id": "B0",
+      "track": "shared",
+      "title": "Common work-precision baseline and consumed-math map",
+      "depends_on": [],
+      "limits": {
+        "wall_hours": 4,
+        "max_native_new_candidates": 0,
+        "max_theory_recipes": 0
+      },
+      "output_ports": [
+        "baseline_bundle",
+        "frozen_corpus",
+        "asset_map",
+        "benchmark_contract"
+      ],
+      "contract": "nodes/B0.json"
+    },
+    {
+      "id": "A1",
+      "track": "routing",
+      "title": "Mechanism-aware structural features and falsifiable cost models",
+      "depends_on": [
+        "B0"
+      ],
+      "limits": {
+        "wall_hours": 3,
+        "max_native_new_candidates": 2,
+        "max_theory_recipes": 12
+      },
+      "output_ports": [
+        "feature_contract",
+        "routing_candidates",
+        "training_costs"
+      ],
+      "contract": "nodes/A1.json"
+    },
+    {
+      "id": "A2",
+      "track": "routing",
+      "title": "Structure-conditioned backend economy and bounded reusable probes",
+      "depends_on": [
+        "A1"
+      ],
+      "limits": {
+        "wall_hours": 6,
+        "max_native_new_candidates": 2,
+        "max_theory_recipes": 12
+      },
+      "output_ports": [
+        "backend_candidates",
+        "cost_surface",
+        "native_probe_contract"
+      ],
+      "contract": "nodes/A2.json"
+    },
+    {
+      "id": "A3",
+      "track": "routing",
+      "title": "Explicit causal routing consumer and transaction-safe abstention",
+      "depends_on": [
+        "A2"
+      ],
+      "limits": {
+        "wall_hours": 4,
+        "max_native_new_candidates": 2,
+        "max_theory_recipes": 12
+      },
+      "output_ports": [
+        "router_candidate",
+        "route_contract",
+        "router_regressions"
+      ],
+      "contract": "nodes/A3.json"
+    },
+    {
+      "id": "A4",
+      "track": "routing",
+      "title": "Frozen routing work-precision and support-scope decision",
+      "depends_on": [
+        "A3"
+      ],
+      "limits": {
+        "wall_hours": 8,
+        "max_native_new_candidates": 0,
+        "max_theory_recipes": 0
+      },
+      "output_ports": [
+        "routing_holdout",
+        "support_scope",
+        "routing_verdict"
+      ],
+      "contract": "nodes/A4.json"
+    },
+    {
+      "id": "G1",
+      "track": "g0",
+      "title": "Physical-coordinate Krylov economy and exact separable fast exit",
+      "depends_on": [
+        "B0"
+      ],
+      "limits": {
+        "wall_hours": 6,
+        "max_native_new_candidates": 2,
+        "max_theory_recipes": 12
+      },
+      "output_ports": [
+        "native_kernel_candidates",
+        "stage_economy",
+        "krylov_contract"
+      ],
+      "contract": "nodes/G1.json"
+    },
+    {
+      "id": "G2",
+      "track": "g0",
+      "title": "Constructive low-depth stage and tableau mutation",
+      "depends_on": [
+        "G1"
+      ],
+      "limits": {
+        "wall_hours": 8,
+        "max_native_new_candidates": 2,
+        "max_theory_recipes": 24
+      },
+      "output_ports": [
+        "tableau_candidates",
+        "order_stability_evidence",
+        "causal_graph"
+      ],
+      "contract": "nodes/G2.json"
+    },
+    {
+      "id": "G3",
+      "track": "g0",
+      "title": "Actual mathematical-module consumers and composite fast path",
+      "depends_on": [
+        "G2"
+      ],
+      "limits": {
+        "wall_hours": 6,
+        "max_native_new_candidates": 2,
+        "max_theory_recipes": 12
+      },
+      "output_ports": [
+        "g0_candidate",
+        "consumer_ablations",
+        "integration_contract"
+      ],
+      "contract": "nodes/G3.json"
+    },
+    {
+      "id": "G4",
+      "track": "g0",
+      "title": "Frozen original-mission and generic holdout work-precision",
+      "depends_on": [
+        "G3"
+      ],
+      "limits": {
+        "wall_hours": 8,
+        "max_native_new_candidates": 0,
+        "max_theory_recipes": 0
+      },
+      "output_ports": [
+        "g0_holdout",
+        "original_G0_decision",
+        "generic_support"
+      ],
+      "contract": "nodes/G4.json"
+    },
+    {
+      "id": "Z1",
+      "track": "join",
+      "title": "Evidence integration, scoped support and finite termination",
+      "depends_on": [
+        "A4",
+        "G4"
+      ],
+      "limits": {
+        "wall_hours": 3,
+        "max_native_new_candidates": 0,
+        "max_theory_recipes": 0
+      },
+      "output_ports": [
+        "integrated_decision",
+        "support_matrix",
+        "handoff_bundle"
+      ],
+      "contract": "nodes/Z1.json"
+    }
+  ],
+  "edges": [
+    {
+      "from": "B0",
+      "to": "A1"
+    },
+    {
+      "from": "A1",
+      "to": "A2"
+    },
+    {
+      "from": "A2",
+      "to": "A3"
+    },
+    {
+      "from": "A3",
+      "to": "A4"
+    },
+    {
+      "from": "B0",
+      "to": "G1"
+    },
+    {
+      "from": "G1",
+      "to": "G2"
+    },
+    {
+      "from": "G2",
+      "to": "G3"
+    },
+    {
+      "from": "G3",
+      "to": "G4"
+    },
+    {
+      "from": "A4",
+      "to": "Z1"
+    },
+    {
+      "from": "G4",
+      "to": "Z1"
+    }
+  ]
+}

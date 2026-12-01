@@ -1,0 +1,153 @@
+{
+  "id": "G1",
+  "track": "g0",
+  "title": "Physical-coordinate Krylov economy and exact separable fast exit",
+  "depends_on": [
+    "B0"
+  ],
+  "limits": {
+    "wall_hours": 6,
+    "max_native_new_candidates": 2,
+    "max_theory_recipes": 12
+  },
+  "scope": "Carry S04 exact fast exit forward, test S05 physical-coordinate GMRES accumulation on generic stiff and separable/nonseparable training; preserve JVP-only and original stage thresholds.",
+  "code_seams": [
+    "crates/rodas5p-krylov/src/gmres_staged.rs",
+    "crates/rodas5p-krylov/src/gmres_into.rs",
+    "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+    "crates/rodas5p-integrators/tests/s04_defect_contracts.rs",
+    "crates/rodas5p-integrators/tests/uc_mf_preconditioner_slot_contracts.rs"
+  ],
+  "output_ports": [
+    "native_kernel_candidates",
+    "stage_economy",
+    "krylov_contract"
+  ],
+  "termination": "Do not repeatedly increase defect-correction depth; stop if actual transform/work economy not improved, retain scoped asset.",
+  "stages": {
+    "R": [
+      {
+        "id": "R1",
+        "contract": "Target measured work",
+        "sketch": "S04 reduced Arnoldi columns but sometimes increased inverse and JVP work. Target repeated inverse maps at restart/final recovery, not more stationary steps.",
+        "evidence": "Actual operation anatomy from S04."
+      },
+      {
+        "id": "R2",
+        "contract": "Reuse existing arithmetic",
+        "sketch": "Read ReuseConfirmed and native column-tested GMRES, current-W projection, shared basis; preserve S04 exact fast exit as comparator.",
+        "evidence": "Call trace and shared data structures."
+      },
+      {
+        "id": "R3",
+        "contract": "Bind right coordinate",
+        "sketch": "q_j Arnoldi direction, z_j=P_h^-1 q_j, W_h z_j; physical U and right v correspond for fixed linear P_h^-1.",
+        "evidence": "Explicit scaling/current attempt assumptions."
+      },
+      {
+        "id": "R4",
+        "contract": "Construct alternatives",
+        "sketch": "Store physical Z basis, accumulate physical update directly; alternatively fused batched Z updates or bounded memory reuse. Keep <=2 native variants.",
+        "evidence": "Candidate recipes with actual operations."
+      },
+      {
+        "id": "R5",
+        "contract": "Derive true residual contract",
+        "sketch": "U_new=U_start+Z y, r=b-W_h U_new; exact linear equivalence to P_h^-1(v_start+Qy), floating not bitwise. Savings per restart/final inverse, cost n*m storage/updates.",
+        "evidence": "Proof and cost formula."
+      },
+      {
+        "id": "R6",
+        "contract": "Adversarial mathematical checks",
+        "sketch": "Wrong shift, changing P, zero RHS, nonnormal W, rank breakdown; exact residual always original threshold, no recycled stale images.",
+        "evidence": "Counterexamples and fallback semantics."
+      },
+      {
+        "id": "R7",
+        "contract": "Pilot exact arithmetic",
+        "sketch": "Small rational W,P,b and ill-conditioned fixture; compare both coordinate forms and actual rounded residual.",
+        "evidence": "Independent numeric/algebraic evidence."
+      },
+      {
+        "id": "R8",
+        "contract": "Select bounded proposals",
+        "sketch": "Use MathHarness internal genome: physical accumulation, retained basis size, confirmation accounting. Use actual budgeted choice if distinct alternatives >2.",
+        "evidence": "Frozen candidate(s), no fake UCT reward."
+      },
+      {
+        "id": "R9",
+        "contract": "Specify native seam",
+        "sketch": "Staged GMRES accepts physical image from counted right PC apply; cache Z once, reconstruct U and recheck live W. Keep original kernels as controls.",
+        "evidence": "Exact field and callback contract."
+      },
+      {
+        "id": "R10",
+        "contract": "Close theory",
+        "sketch": "Choose memory cap before data; no assumed zero heap; exact fast path vs nonseparable benefit separated.",
+        "evidence": "krylov_contract."
+      }
+    ],
+    "C": [
+      {
+        "id": "C1",
+        "contract": "Freeze native controls",
+        "sketch": "P2, PC, PC-reuse, S04 DC1/DC2 and proposed kernel(s); equal threshold, same controller.",
+        "evidence": "Pinned comparator build/config."
+      },
+      {
+        "id": "C2",
+        "contract": "Trace actual loops",
+        "sketch": "gmres_staged column/cycle correction, RightPreconditionedOperator state and preconditioner counters; identify current duplicated applies.",
+        "evidence": "Minimal affected path."
+      },
+      {
+        "id": "C3",
+        "contract": "Design storage and restart",
+        "sketch": "Retain Z vectors of actually performed applications; reuse only current prepared shift/operator; charge allocation and fallback.",
+        "evidence": "Workspace lifetime and exact work accounting."
+      },
+      {
+        "id": "C4",
+        "contract": "Budget training",
+        "sketch": "S04 cases plus B0 generic pilot; two candidate implementations max, no G4 holdout.",
+        "evidence": "Frozen finite protocol."
+      },
+      {
+        "id": "C5",
+        "contract": "Implement candidate",
+        "sketch": "Opt-in native workspace/kernel, direct physical accumulation and actual residual, original zero-start/cold fallback.",
+        "evidence": "Real consumer, no new default."
+      },
+      {
+        "id": "C6",
+        "contract": "Test native behavior",
+        "sketch": "Red test on repeated PC count; exact inverse, nonnormal/poor PC, zero RHS, changed h/state/clone, actual callback refusal.",
+        "evidence": "Focused red-green and UC regressions."
+      },
+      {
+        "id": "C7",
+        "contract": "Validate actual stage/trajectory",
+        "sketch": "Independent raw-U residual reconstruction; reference and temporal output check, no relaxed tolerance.",
+        "evidence": "Finite scientific validation."
+      },
+      {
+        "id": "C8",
+        "contract": "Measure actual cost",
+        "sketch": "Paired matched full ODE and stage counts; compare against strongest native arm not only old PC; memory trade-off.",
+        "evidence": "stage_economy with failures."
+      },
+      {
+        "id": "C9",
+        "contract": "Review scope",
+        "sketch": "Confirm no assembly/Newton, exact current operator, no hidden extra transformations, original report semantics.",
+        "evidence": "One risk review."
+      },
+      {
+        "id": "C10",
+        "contract": "Publish ports",
+        "sketch": "Retain meaningful exact fast exit and any scoped kernel; otherwise null; G2 independent of positive result.",
+        "evidence": "native_kernel_candidates, stage_economy, krylov_contract."
+      }
+    ]
+  }
+}

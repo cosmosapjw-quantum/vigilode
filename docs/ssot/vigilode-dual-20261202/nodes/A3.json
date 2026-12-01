@@ -1,0 +1,153 @@
+{
+  "id": "A3",
+  "track": "routing",
+  "title": "Explicit causal routing consumer and transaction-safe abstention",
+  "depends_on": [
+    "A2"
+  ],
+  "limits": {
+    "wall_hours": 4,
+    "max_native_new_candidates": 2,
+    "max_theory_recipes": 12
+  },
+  "scope": "Implement a minimal opt-in public/research routing consumer; only legal supported arms, charge decision and fallback. No published default change.",
+  "code_seams": [
+    "crates/vigilode/src/unified/mod.rs",
+    "crates/vigilode/src/solve.rs",
+    "crates/vigilode/src/selection/frontend.rs",
+    "crates/vigilode/src/spatial.rs",
+    "crates/vigilode/tests/uc_p3_front_door_adapters.rs"
+  ],
+  "output_ports": [
+    "router_candidate",
+    "route_contract",
+    "router_regressions"
+  ],
+  "termination": "If no candidate, freeze existing best explicit route/simple baseline, A4 records no new router rather than manufacturing a positive result.",
+  "stages": {
+    "R": [
+      {
+        "id": "R1",
+        "contract": "Define user-visible semantics",
+        "sketch": "Opt-in policy receives Problem, options, descriptor, output; returns route and reason or supported fallback; caller declaration contract explicit.",
+        "evidence": "Interface decision."
+      },
+      {
+        "id": "R2",
+        "contract": "Inspect existing adapter",
+        "sketch": "UC-P3 release endpoint/switching adapters and unsupported surface; versioned preview migration.",
+        "evidence": "Exact supported entries."
+      },
+      {
+        "id": "R3",
+        "contract": "Causal decision boundary",
+        "sketch": "No reference or future endpoint used for choosing, no silently assembled J in JVP-only declaration; output semantics unchanged.",
+        "evidence": "Permission table and actual feature availability."
+      },
+      {
+        "id": "R4",
+        "contract": "Explore minimal selection",
+        "sketch": "Static feature range, optional one reusable probe from A2; abstain if ambiguous; no complex fit without training value.",
+        "evidence": "One/two native designs."
+      },
+      {
+        "id": "R5",
+        "contract": "Derive switching economics",
+        "sketch": "C_policy=C_feat+C_probe+C_setup+sum C_attempt+C_rollback; same output clock and accepted-state transaction; restart cost explicit.",
+        "evidence": "Cost conservation identity."
+      },
+      {
+        "id": "R6",
+        "contract": "Audit contract",
+        "sketch": "Wrong pattern/JVP is caller violation, finite checks not proof; reject unsupported mass/BC/events; no accepted history overwritten.",
+        "evidence": "Adversarial test cases."
+      },
+      {
+        "id": "R7",
+        "contract": "Check model handoff",
+        "sketch": "Replay A2 training with policy inputs only; verify selector choice and exact fallback disposition.",
+        "evidence": "Actual deterministic selection results."
+      },
+      {
+        "id": "R8",
+        "contract": "Choose smallest viable consumer",
+        "sketch": "Opt-in accepted if semantics and actual economy in scoped training; otherwise retain fixed-route explicit consumer.",
+        "evidence": "Frozen A4 candidate or null."
+      },
+      {
+        "id": "R9",
+        "contract": "Finalize interface sketch",
+        "sketch": "RoutingDecision{arm,reason,feature_cost,permission}; return ordinary Solution and work; preserve typed failures.",
+        "evidence": "Route contract."
+      },
+      {
+        "id": "R10",
+        "contract": "Close theory",
+        "sketch": "Separate endpoint support from dense/events; no claim of global routing.",
+        "evidence": "A4 candidate source/input contract."
+      }
+    ],
+    "C": [
+      {
+        "id": "C1",
+        "contract": "Freeze strongest controls",
+        "sketch": "Fixed simple rule, released supported route, P2/PC-reuse/sparse as applicable; no unfair opaque RC2 comparator.",
+        "evidence": "Baseline list."
+      },
+      {
+        "id": "C2",
+        "contract": "Map public flow",
+        "sketch": "Use existing unified registry/solve adapters, explicit entry, not a duplicate facade.",
+        "evidence": "Files/signatures and affected contracts."
+      },
+      {
+        "id": "C3",
+        "contract": "Implement transaction logic",
+        "sketch": "Validate declarations before callbacks; probe belongs to current attempt; on fallback restart from valid accepted state and charge all.",
+        "evidence": "Minimal algorithm."
+      },
+      {
+        "id": "C4",
+        "contract": "Lock training runs",
+        "sketch": "No A4 rows; scope and exact candidate identity before measurement.",
+        "evidence": "Bounded input list."
+      },
+      {
+        "id": "C5",
+        "contract": "Add actual route consumer",
+        "sketch": "Opt-in builder/method only if justified; otherwise explicit research example; no default routing mutation.",
+        "evidence": "Runnable Rust consumer."
+      },
+      {
+        "id": "C6",
+        "contract": "Test refusal and parity",
+        "sketch": "Missing/invalid pattern, unsupported preconditioner, bad shift, identical output clock, cold/retained fallback.",
+        "evidence": "Focused red-green and affected adapter tests."
+      },
+      {
+        "id": "C7",
+        "contract": "Verify model outputs",
+        "sketch": "Independent reference and stage residual where changed; same accepted/output semantics across backend.",
+        "evidence": "Numerical correctness scoped."
+      },
+      {
+        "id": "C8",
+        "contract": "Compare charged policy",
+        "sketch": "Measure actual policy path, not simulate oracle; compare simple and best fixed; retain failures.",
+        "evidence": "Training report and fixed candidate."
+      },
+      {
+        "id": "C9",
+        "contract": "Review interface",
+        "sketch": "No public stability promise, no wrong JVP detection theorem, no default promotion.",
+        "evidence": "One review and migration notes if relevant."
+      },
+      {
+        "id": "C10",
+        "contract": "Publish ports",
+        "sketch": "Pin candidate build/source/config for A4, no new training after holdout starts.",
+        "evidence": "router_candidate, route_contract, router_regressions."
+      }
+    ]
+  }
+}

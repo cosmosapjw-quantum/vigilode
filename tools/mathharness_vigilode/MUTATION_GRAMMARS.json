@@ -1,0 +1,9 @@
+{
+ "schema":"VigilODE internal recipe seed axes v1",
+ "note":"These are exploration recipes, not implemented features or automatic legality. Worker must bind real code, permissions and exact mathematical constraints.",
+ "G1":{"seed":{"family":"right_preconditioned_native_gmres","parameters":{"coordinate":"right","retain_physical_basis":false,"final_residual":"reuse_confirmed","restart":40,"exact_exit":true}},"axes":{"coordinate":["right","physical"],"retain_physical_basis":[false,true],"restart":[16,24,40],"exact_exit":[false,true]}},
+ "G2":{"operation":"mutate-tableau on exact rational input: single A/C edge or coefficient, output weight, gamma; check autonomous scalar order and actual graph depth; full colored-order/stability construction mandatory before admission"},
+ "G3":{"seed":{"family":"current_W_native","parameters":{"projection_dim":4,"refresh":"current_W","poly_degree":2,"recycle":"within_attempt","combine":"none"}},"axes":{"projection_dim":[2,4,8],"refresh":["current_W","discard"],"poly_degree":[1,2,3,4],"recycle":["none","within_attempt"],"combine":["none","shared_phi"]}},
+ "A1":{"seed":{"family":"cost_abstention","parameters":{"fill_feature":"separator","probe":"none","cost":"phase_measured","margin":0.15}},"axes":{"fill_feature":["separator","actual_symbolic"],"probe":["none","one_reusable_stage"],"margin":[0.05,0.15,0.25]}},
+ "A2":{"seed":{"family":"structured_native","parameters":{"symbolic_reuse":true,"numeric_refresh":"every_shift","separable_exit":"checked","probe":"none"}},"axes":{"symbolic_reuse":[false,true],"numeric_refresh":["every_shift","verified_current"],"separable_exit":["off","checked"],"probe":["none","one_reusable_stage"]}}
+}

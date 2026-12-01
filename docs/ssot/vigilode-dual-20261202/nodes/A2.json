@@ -1,0 +1,154 @@
+{
+  "id": "A2",
+  "track": "routing",
+  "title": "Structure-conditioned backend economy and bounded reusable probes",
+  "depends_on": [
+    "A1"
+  ],
+  "limits": {
+    "wall_hours": 6,
+    "max_native_new_candidates": 2,
+    "max_theory_recipes": 12
+  },
+  "scope": "Test real backend internals on structurally distinct training problems; optimize one/two concrete mechanisms, not extra classifier parameters. A4 untouched.",
+  "code_seams": [
+    "crates/vigilode/src/spatial/separable.rs",
+    "crates/vigilode/src/spatial/longitude.rs",
+    "crates/vigilode/src/spatial/preconditioner.rs",
+    "crates/rodas5p-integrators/src/stage_clients/sparse_lu.rs",
+    "crates/rodas5p-core/src/sparse_direct.rs",
+    "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs"
+  ],
+  "output_ports": [
+    "backend_candidates",
+    "cost_surface",
+    "native_probe_contract"
+  ],
+  "termination": "If no economic benefit, native candidate null and A3 uses tested existing backend plus simple policy; no new node.",
+  "stages": {
+    "R": [
+      {
+        "id": "R1",
+        "contract": "Choose cost mechanism",
+        "sketch": "A1 determines one/two seams: symbolic/numeric factor reuse vs source-aware exact separable fast exit or bounded one-stage probe.",
+        "evidence": "Measured motivation, no blanket zero heap."
+      },
+      {
+        "id": "R2",
+        "contract": "Reuse correct structured algorithms",
+        "sketch": "Read UC-C3/C5/C6 and S04; inspect existing line solver, periodic Fourier/sphere separable, coloring and pattern contract.",
+        "evidence": "Actual source consumer and applicability."
+      },
+      {
+        "id": "R3",
+        "contract": "Bind shift and graph",
+        "sketch": "W=zI-J, numeric factor depends on shift/J; symbolic graph reuse only fixed correct pattern. PC accuracy depends on current W and state.",
+        "evidence": "Exact reuse/invalidation conditions."
+      },
+      {
+        "id": "R4",
+        "contract": "Construct candidate variants",
+        "sketch": "Actual graph-informed sparse path or cached fixed-symbolic assembly; one live stage probe with reusable result vs no probe. Prefer existing modules.",
+        "evidence": "<=12 screened structures, <=2 native candidates."
+      },
+      {
+        "id": "R5",
+        "contract": "Derive cost of reuse",
+        "sketch": "C_saved=repeat setup minus recheck+storage; probe charged even if refusal. Residual r=b-Wx at current shift, no stale numeric authority.",
+        "evidence": "Concrete cost and residual equations."
+      },
+      {
+        "id": "R6",
+        "contract": "Check adverse domains",
+        "sketch": "Pattern alias/incorrect JVP, changing h/epoch, nonseparable reaction, pole/seam, invalid PC shift.",
+        "evidence": "Negative controls with typed distinctions."
+      },
+      {
+        "id": "R7",
+        "contract": "Pilot actual stage economics",
+        "sketch": "Use A1 training and B0 controls, not A holdout; separate prep, apply, assembly, actual action and fallback.",
+        "evidence": "Actual work counters and timings."
+      },
+      {
+        "id": "R8",
+        "contract": "Select only useful mechanisms",
+        "sketch": "Use contextual paired vectors; if no candidate beats strong route keep original; no forced code changes.",
+        "evidence": "Scoped choice or null."
+      },
+      {
+        "id": "R9",
+        "contract": "Specify reusable state",
+        "sketch": "Immutable source/pattern, attempt-local numeric state, stage receipt and actual residual. Define memory cost/invalidations.",
+        "evidence": "native_probe_contract."
+      },
+      {
+        "id": "R10",
+        "contract": "Close theory",
+        "sketch": "Keep mathematical admissibility and measured utility separate.",
+        "evidence": "Computational handoff to C stages."
+      }
+    ],
+    "C": [
+      {
+        "id": "C1",
+        "contract": "Freeze ablation baseline",
+        "sketch": "Old sparse greedy + current path; P2/PC-reuse and S04 exact route as applicable; use identical model.",
+        "evidence": "Exact native arm list."
+      },
+      {
+        "id": "C2",
+        "contract": "Map backend code",
+        "sketch": "Locate symbolic prepare/factor/apply and actual separable inverse; do not duplicate already working modules.",
+        "evidence": "Source seams and affected tests."
+      },
+      {
+        "id": "C3",
+        "contract": "Design reusable probe",
+        "sketch": "At most one charged live stage action, retain valid numerical result only for exact attempt; no three cold prefix solves.",
+        "evidence": "Data and error ownership."
+      },
+      {
+        "id": "C4",
+        "contract": "Set experiment caps",
+        "sketch": "Pilot shapes from S01–04 and existing UC small grids; resource-bound; all declared cases retained.",
+        "evidence": "Locked calibration, caps."
+      },
+      {
+        "id": "C5",
+        "contract": "Implement one/two candidates",
+        "sketch": "Native consumer with actual shift checks, accounting and baseline fallback; no default change.",
+        "evidence": "Runnable path or diagnosed no-candidate."
+      },
+      {
+        "id": "C6",
+        "contract": "Verify native behavior",
+        "sketch": "Focused existing sparse/PC contracts, stale h/epoch and wrong dimension; exact matched source action.",
+        "evidence": "Actual build/tests."
+      },
+      {
+        "id": "C7",
+        "contract": "Check physics",
+        "sketch": "Periodic/Dirichlet/sphere conservation or decay, reference outputs; no false continuum claim.",
+        "evidence": "Independent numerical comparisons."
+      },
+      {
+        "id": "C8",
+        "contract": "Measure full economics",
+        "sketch": "Full adaptive including probes/setup/fallback; compare old/new and strongest feasible arm.",
+        "evidence": "Cost surface and scoped Pareto."
+      },
+      {
+        "id": "C9",
+        "contract": "Review actual use",
+        "sketch": "Confirm optimization called in measured binary; memory/accuracy trade-off documented.",
+        "evidence": "One source+result review."
+      },
+      {
+        "id": "C10",
+        "contract": "Publish ports",
+        "sketch": "Retain winners and useful negative evidence; do not change A4 lock.",
+        "evidence": "backend_candidates, cost_surface, native_probe_contract."
+      }
+    ]
+  }
+}

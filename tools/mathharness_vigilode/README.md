@@ -1,0 +1,118 @@
+# MathHarness-VigilODE 0.1.0
+
+A runnable, project-specific extension for the fixed VIGILODE-DUAL-v1.0
+research program. This is not a new upstream MathHarness General release
+and does not claim to replace its exact proof/certificate authority.
+
+## Why this version
+
+The audit found scope-wide Beta penalties, allocation-heavy opportunity
+weights and UCT calls that never changed native candidate selection. This
+extension retains actual observations by implementation, scope, case,
+target, reference, comparator, output, host, compiler profile and threads.
+Its exact rational screen checks the autonomous scalar raw-U series for
+exact J or an independent scalar W. It calculates actual coefficient-DAG
+levels. It does not certify nonlinear colored-tree order, nonautonomous
+order, A/L stability or actual numerical implementation. The proof kernel
+remains a separate upstream authority. Mutate actual stage coefficients,
+graph edges, gamma, output weights, Krylov recurrence/storage parameters,
+projection dimensions or feature/abstention policy. Native legality and
+order/stability obligations are supplied by the named research node.
+
+## Run directly (Python 3.10+, standard library)
+
+From repository root:
+    export PYTHONPATH="$PWD/tools/mathharness_vigilode"
+    export PYTHONDONTWRITEBYTECODE=1
+    python3 -m mathharness_vigilode --version
+    python3 -m unittest discover -s tools/mathharness_vigilode/tests -v
+    python3 -m mathharness_vigilode screen fixtures/rodas5p_coefficients_snapshot.json --mode exact-J
+    python3 -m mathharness_vigilode mutate-tableau fixtures/rodas5p_coefficients_snapshot.json --limit 12 --mode W
+
+Use exact rational strings/integers for mathematical candidate coefficients.
+The snapshot decimal strings are rounded published coefficients represented
+as exact decimals; nonzero exact defects do not invalidate a correctly
+rounded known method. A zero scalar defect does not prove general order.
+The optional independent upstream scalar arithmetic path:
+    python3 -m mathharness_vigilode screen fixtures/rodas5p_coefficients_snapshot.json --mode exact-J --archive /home/cosmosapjw/Dropbox/mathharness-general-3.1.0.zip --source /home/cosmosapjw/vigilode-preserved/20261125-final-preflight/harness/mathharness-general-3.1.0
+
+The archive and 154 manifest source files are authenticated before actual
+import. General 3.1.0 source belongs to its original local distribution;
+this repository publishes only the new project extension, not a copy of
+the upstream archive. The prior audit's 3.2.2 proofs are historical, not
+claimed to have been rerun here. On another host pass the user's actual
+archive and extracted source, not an assumed path. Prefer a fresh extracted
+source without preexisting bytecode for a new independent proof run.
+
+## Actual execution interface
+
+- mutate SPEC.json --limit N: SPEC contains seed (family and parameters),
+  axes keyed by existing parameter names, optional random_seed. Generates
+  distinct changed internal recipes. MUTATION_GRAMMARS.json provides
+  project-specific seeds for A1/A2/G1/G2/G3; they are not actual new native
+  implementations. Choose at most the node's budget. Do not implement
+  illegal combinations just because generated.
+- screen and mutate-tableau: necessary exact scalar order / graph checks.
+  Full mathematical order/stability and native implementation still needed.
+- match CURVES.json: candidate/baseline rows each {id,status,error,proxy},
+  target. Matching uses exact represented arithmetic, not timing.
+- evaluate RECORD.json: returns matched/censored/failure/refused/unmatched
+  classification and actual paired time vector summaries. No data are
+  written. This classifies submitted evidence; it cannot certify that a
+  human's status or code identity is true.
+- record RECORD.json --ledger PATH --root REPO: verifies referenced evidence
+  bytes, appends distinct observation and evaluation under local lock.
+  One worker owns each ledger. Use an exact actual result source locator
+  in the record context/case and evidence file. No fake trials.
+- choose SPEC.json --ledger PATH --budget N: SPEC contains candidates,
+  contexts (exact training comparison contexts), optional exploration.
+  Each candidate includes recipe, recipe_id (canonical SHA-256), implementation
+  (exact revision/config identity or null for unbuilt), baseline_implementation,
+  legality (eligible/exploratory/refuted/unsupported) and prior {log_gain,
+  uncertainty,basis}. Priors are hypotheses; real contextual training medians
+  replace/shrink them with coverage. This is a heuristic, not Bayesian
+  posterior. Only matching source/recipe/context/comparator training evidence
+  changes selection. New implementation identity prevents stale reward reuse.
+  Selection does not execute a candidate; the worker must use selected recipes
+  as actual C5 trial inputs and return real evidence. When all are mandatory
+  or budget includes every candidate, actual_budgeted_choice=false.
+- pareto CONTEXT.json --ledger PATH: observed matched ranges and available work
+  dimensions, conservative descriptive nondominance, no statistical claim.
+- opportunity PHASE_SECONDS.json: time-only fractions and Amdahl ideal fixed
+  remainder diagnostic; no allocation weight. None means eliminating all
+  recorded time has undefined ratio, not infinite observed speedup.
+
+See RECORD_SCHEMA.json for the complete input and example. A common context is
+repeated in both arms and must be supported by real runner records. The
+extension checks record equality but not the truth of untrusted manual
+metadata. Do not attach evidence from different actual experiments. Native
+work vector keys may be additional finite nonnegative counters or null if
+unknown. Peak/alloc missing are not treated as zero. A failed/unsupported,
+resource-censored, invalid or unmatched trial does not receive performance
+reward; it remains recorded. Only train split matched observations affect
+choice. Historical evidence and holdout do not become new learning updates.
+
+## Coevolution protocol
+
+Each node can update its track's versioned extension only for a concrete
+observed defect or a useful new actual numerical algorithm. New recipe IDs
+bind changed equations/coefficients. New implementation IDs bind exact
+source/binary/compiled settings. Store each node's actual ledger and selection
+receipt, if any, under research/vigilode_dual/nodes/ID/. Derive selection state
+from observations, not 20 empty stage events. Keep a short version change
+note with evidence ID, before/after API/algorithm and focused test; bump
+package version when code/decision semantics change. Retain older Git bytes.
+Do not overwrite proof kernels, historical posterior, frozen held-out
+populations or observation split. Never use a held-out outcome to retune.
+Merge compatible extension changes only at Z1 or an explicitly authorized
+track checkpoint. No auto-addition of DAG nodes.
+
+## Verification status at plan creation
+
+Unit tests are synthetic behavior contracts, not performance data. The actual
+historical S04 replay imports 32 matched comparisons (two correction recipes
+x two baseline arms x eight cases) without new native solves or learning.
+UPSTREAM_EXACT_CHECK.json independently compares exact polynomial coefficients
+and graph depth using authenticated General 3.1.0. No new research node has
+been executed. No evidence yet of performance superiority of this selection
+heuristic. Use actual R/C work to evaluate it; do not manufacture UCT calls.

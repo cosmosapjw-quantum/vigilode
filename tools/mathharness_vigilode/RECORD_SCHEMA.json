@@ -1,0 +1,24 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"VigilODE observation v1",
+ "type":"object",
+ "required":["context","split","recipe_id","implementation","baseline_implementation","source_commit","binary_sha256","evidence_path","evidence_sha256","candidate","baseline","paired_times"],
+ "properties":{
+  "context":{"type":"object","required":["scope","case","target","reference","host","profile","threads","output","baseline_id","metric"],"additionalProperties":false,
+   "properties":{"scope":{"type":"string"},"case":{"type":"string"},"target":{"type":"number","exclusiveMinimum":0},"reference":{"type":"string"},"host":{"type":"string"},"profile":{"type":"string"},"threads":{"type":"integer","minimum":1},"output":{"type":"string"},"baseline_id":{"type":"string"},"metric":{"enum":["wall","cpu"]}}},
+  "split":{"enum":["train","holdout","historical","diagnostic"]},
+  "recipe_id":{"type":"string"},"implementation":{"type":"string"},"baseline_implementation":{"type":"string"},
+  "source_commit":{"type":"string","pattern":"^[0-9a-f]{40}$"},
+  "binary_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+  "evidence_path":{"type":"string"},"evidence_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+  "candidate":{"$ref":"#/$defs/arm"},"baseline":{"$ref":"#/$defs/arm"},
+  "paired_times":{"type":"array","items":{"type":"object","required":["candidate","baseline"],"properties":{"candidate":{"type":"number","exclusiveMinimum":0},"baseline":{"type":"number","exclusiveMinimum":0}}}}
+ },
+ "$defs":{"arm":{"type":"object","required":["status"],"properties":{
+   "status":{"enum":["success","typed_failure","unsupported","timeout","oom","reference_unavailable","not_run","implementation_failure","numerical_failure","permission_denied"]},
+   "output_complete":{"type":"boolean"},"permission_ok":{"type":"boolean"},"semantics_ok":{"type":"boolean"},
+   "error":{"type":["number","null"],"minimum":0},"proxy":{"type":["number","null"],"minimum":0},"comparison_context":{"type":"object"},
+   "work":{"type":"object","additionalProperties":{"type":["number","null"],"minimum":0}}
+ }}},
+ "description":"Schema shape only; runtime semantic validation in evidence.py; source evidence must establish actual values. See HISTORICAL_S04_REPLAY.json for real records."
+}

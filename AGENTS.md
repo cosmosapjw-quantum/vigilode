@@ -1,3 +1,16 @@
+# Active VigilODE dual-track research (2026-12-02 KST)
+
+For subsequent VigilODE research-node requests on this development line, read
+DUAL_SSOT.json, DUAL_SSOT.md and the named node in
+docs/ssot/vigilode-dual-20261202/nodes/. The fixed graph and current execution
+state there are authoritative for this line. The FRG and R2 graphs below are
+historical closed research lines; do not revive or rewrite them. Only the
+selected node or explicitly selected R/C stage(s) may execute. See the new
+parallel integration and MathHarness contracts; no automatic node growth,
+production default change or release without owner approval.
+
+---
+
 # VigilODE next-version research instructions
 
 For VigilODE v0.3 research/development, read `SSOT.json` and `SSOT.md`, then the named node contract in `docs/ssot/vigilode-v0.3-frg-20261130/`. This routing was requested by the user on 2026-11-30 Asia/Seoul. It supersedes older next-task planning pointers for this development line only.
