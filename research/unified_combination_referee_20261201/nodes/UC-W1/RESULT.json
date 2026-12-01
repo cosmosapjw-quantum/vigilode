@@ -1,0 +1,83 @@
+{
+ "schema": "vigilode.uc20261201.node-result.v1",
+ "node": "UC-W1",
+ "verdict": "FAIL",
+ "killed": true,
+ "code_and_preregistration_commit": "359fbc36",
+ "gate_runs": 1,
+ "gate_binary_sha256": "3cf9a7fb45f2c45fe2fd0aafc2d8a1ef4e4fb0656a5d5f69908c5ac1c3028336",
+ "gate": {
+  "wall_ratio": {
+   "2D_96": 1.4498496561423952,
+   "2D_160": 1.74285384844785,
+   "3D_20": 3.8516612488921016,
+   "3D_24": 5.899123646048911
+  },
+  "step_ratio": {
+   "2D_96": 1.6658650742458894,
+   "2D_160": 1.9728638196336032,
+   "3D_20": 1.4519313688964526,
+   "3D_24": 1.694317639658148
+  },
+  "A0_bracketed": true,
+  "A1_wall_2d": false,
+  "A2_steps": false,
+  "K1_wall": true,
+  "K2_steps": true,
+  "verdict": "FAIL",
+  "killed": true
+ },
+ "criteria": {
+  "A0": true,
+  "A1_wall_le_0.8_2D": false,
+  "A2_steps_le_1.3": false,
+  "K1_wall_ge_1.0_both_2D": true,
+  "K2_steps_gt_1.5": true
+ },
+ "robustness_posthoc": {
+  "file": "results/UC_W1_POSTHOC.json",
+  "2D_160_loose_bracket": {
+   "wall": 1.15,
+   "steps": 1.3
+  },
+  "monitor_off_2D_wall": [
+   1.3,
+   1.13
+  ]
+ },
+ "finding": "the embedded difference of the D6 table reads the fourth sweep only; a 1e44 state was accepted on the 1D Brusselator at rtol 1e-4 before the driver also weighed the fifth sweep",
+ "tests": {
+  "uc_w5_frozen_contracts": 14,
+  "integrator_10_binaries": {
+   "passed": 72,
+   "failed": 0,
+   "ignored": 2
+  },
+  "vigilode_full_no_fail_fast": {
+   "passed": 704,
+   "failed": 0,
+   "ignored": 7
+  }
+ },
+ "mutations": {
+  "applied": 24,
+  "detected": 24,
+  "first_pass_detected": 23
+ },
+ "toolchain": "1.94.1 (pinned), profile measurement",
+ "timing": "diagnostic; load at size start 1.78-1.98, at end 2.36-3.30",
+ "blocked_downstream": [
+  "UC-W2",
+  "UC-N5",
+  "UC-N6"
+ ],
+ "not_done": [
+  "independent review",
+  "release profile",
+  "workspace suite",
+  "allocation test",
+  "monitor on dense relaxation n=300",
+  "facade fallback",
+  "hosted CI"
+ ]
+}

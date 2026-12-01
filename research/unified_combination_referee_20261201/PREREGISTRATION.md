@@ -377,3 +377,14 @@ descriptive comparison at the errors 1e-6 and 1e-8 of E7 is reported. No constan
   unknowns) and one smoke run of the gate executable at 2D `m = 12` (not a gate size): accepted steps at
   rtol 1e-6 34 (w5), 43 (w5-no-monitor), 29 (RODAS5P); errors 1.6e-7, 2.9e-7, 2.2e-7. No constant was
   changed after it.
+
+---
+
+# Outcome: node UC-W1 (appended after the run; the addendum above is unchanged)
+
+Protocol and code committed in `359fbc36`; the gate ran that binary once; record in `nodes/UC-W1/`.
+A0 holds. A1 fails: wall ratio 1.450 (2D `m = 96`) and 1.743 (2D `m = 160`), bound 0.8. A2 fails:
+accepted-step ratio 1.666, 1.973 (2D) and 1.452, 1.694 (3D), bound 1.3. **K1 fires** (both 2D wall ratios
+at or above 1.0) and **K2 fires** (three of four step ratios above 1.5). Verdict **FAIL, killed**: the line
+of a native D6 W-method with a frozen matrix and a stale-step factor is closed as negative. No constant was
+changed.
