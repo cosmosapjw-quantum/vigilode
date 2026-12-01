@@ -309,6 +309,34 @@ impl DiffusionGrid {
         SparsityPattern::from_rows(self.dimension, &rows).map_err(SolveError::InvalidInput)
     }
 
+    /// A six-colour plan for exact compressed JVP assembly on an even-longitude
+    /// sphere with at least four longitudes. No change to the stencil or the
+    /// model is implied. Only use it with a true face-neighbour declaration;
+    /// the sparse client independently validates the plan against that pattern.
+    /// Odd/small widths and Cartesian geometries are intentionally unsupported.
+    pub fn sphere_sparse_coloring(&self) -> Option<Vec<usize>> {
+        if !matches!(&*self.geometry, Geometry::Sphere(_)) || self.width < 4 || self.width % 2 != 0
+        {
+            return None;
+        }
+        let p = self.width;
+        // Longitude increments in {1,3}. Choose k=0,1,2 isolated 3 edges
+        // so that p+2k=0 mod 6. Edges 0 and 2 are never adjacent on this cycle.
+        let k = (3 - (p / 2) % 3) % 3;
+        let mut longitude = Vec::with_capacity(p);
+        let mut a = 0;
+        for x in 0..p {
+            longitude.push(a);
+            a = (a + if x % 2 == 0 && x / 2 < k { 3 } else { 1 }) % 6;
+        }
+        debug_assert_eq!(a, 0);
+        Some(
+            (0..self.dimension)
+                .map(|i| (longitude[i % p] + 2 * ((i / p) % 3)) % 6)
+                .collect(),
+        )
+    }
+
     /// Build an autonomous problem for the existing public frontend. Both callbacks use the
     /// same linear map, hence no finite differences, Jacobian assembly or Newton iteration.
     /// To explicitly request the dense finite-difference fallback on a small grid, override

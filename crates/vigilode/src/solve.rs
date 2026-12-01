@@ -85,7 +85,7 @@ const ENTRY_SPARSE_CLIENT: &str = ENTRY_BANDED_CLIENT;
 #[derive(Clone, Copy)]
 enum OptInStages<'a> {
     /// The sparse direct stage client (UC-P1).
-    SparseDirect(SparseLuPath),
+    SparseDirect(SparseLuPath, Option<&'a [usize]>),
     /// A right preconditioner of the matrix-free stage solves (UC-P2).
     Preconditioned(&'a SeparablePreconditioner),
 }
@@ -545,6 +545,17 @@ impl Rodas5p {
         opts: &Options,
         path: SparseLuPath,
     ) -> Result<Solution, SolveError> {
+        Self::solve_sparse_direct_with_colouring(problem, t_span, y0, opts, path, None)
+    }
+
+    pub(crate) fn solve_sparse_direct_with_colouring(
+        problem: &Problem,
+        t_span: (f64, f64),
+        y0: &[f64],
+        opts: &Options,
+        path: SparseLuPath,
+        colours: Option<&[usize]>,
+    ) -> Result<Solution, SolveError> {
         Self::solve_with_clients_and_events(
             problem,
             t_span,
@@ -555,7 +566,7 @@ impl Rodas5p {
             crate::MfStageSolvePolicy::Shipped,
             BandedStagePolicy::Shipped,
             None,
-            Some(OptInStages::SparseDirect(path)),
+            Some(OptInStages::SparseDirect(path, colours)),
             None,
             #[cfg(feature = "polynomial-events")]
             None,
@@ -586,7 +597,7 @@ impl Rodas5p {
     ) -> Result<Solution, SolveError> {
         let atol = validate(problem, t_span, y0, opts)?;
         let (sparse, preconditioner) = match opt_in {
-            Some(OptInStages::SparseDirect(path)) => (Some(path), None),
+            Some(OptInStages::SparseDirect(path, colours)) => (Some((path, colours)), None),
             Some(OptInStages::Preconditioned(preconditioner)) => (None, Some(preconditioner)),
             None => (None, None),
         };
@@ -598,7 +609,9 @@ impl Rodas5p {
             return Err(SolveError::Unsupported(reason));
         }
         let sparse = match &problem.jacobian {
-            Jacobian::SparseJvp { pattern, jvp } => sparse.map(|path| (path, pattern, jvp)),
+            Jacobian::SparseJvp { pattern, jvp } => {
+                sparse.map(|(path, colours)| (path, pattern, jvp, colours))
+            }
             _ => None,
         };
         let mut adaptive = AdaptiveStepConfig {
@@ -659,7 +672,7 @@ impl Rodas5p {
         let sequential = sequential_route(problem, opts);
         // The sparse client reads the Jacobian through the JVP, so the problem is lowered
         // as a JVP problem; the default lowering may assemble a band.
-        let lowered = sparse.map(|(_, _, jvp)| Problem {
+        let lowered = sparse.map(|(_, _, jvp, _)| Problem {
             jacobian: Jacobian::Jvp(jvp.clone()),
             ..problem.clone()
         });
@@ -829,13 +842,17 @@ impl Rodas5p {
                 }
             }
             _ if sparse.is_some() => {
-                let (path, pattern, _) = sparse.expect("the guard checked the sparse request");
+                let (path, pattern, _, explicit) =
+                    sparse.expect("the guard checked the sparse request");
                 let n = problem.dimension;
                 let rows: Vec<Vec<usize>> = (0..n).map(|i| pattern.row(i).to_vec()).collect();
                 let pattern = ClientPattern::from_rows(n, &rows)
                     .map_err(|e| SolveError::InvalidInput(e.to_string()))?;
-                let client = SparseLuStageClient::with_path(&pattern, path)
-                    .map_err(|e| driver_error(e, &guard))?;
+                let client = match explicit {
+                    Some(colours) => SparseLuStageClient::with_colouring(&pattern, path, colours),
+                    None => SparseLuStageClient::with_path(&pattern, path),
+                }
+                .map_err(|e| driver_error(e, &guard))?;
                 let (colours, stored_entries) = (client.colours(), client.stored_entries());
                 let lu_path = client.lu_path().into();
                 // The client driver takes a vector; equal entries give the scalar's run.

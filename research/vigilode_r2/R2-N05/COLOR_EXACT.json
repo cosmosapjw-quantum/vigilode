@@ -1,0 +1,149 @@
+{
+  "status": "PASS_SCOPED_EXACT",
+  "checks": 50070,
+  "finite_widths": 127,
+  "row_classes": 3,
+  "training_sequences": [
+    {
+      "np": 32,
+      "special_edges": [
+        0,
+        2
+      ],
+      "cycle_increment": 36,
+      "colors": [
+        0,
+        3,
+        4,
+        1,
+        2,
+        3,
+        4,
+        5,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "np": 64,
+      "special_edges": [
+        0
+      ],
+      "cycle_increment": 66,
+      "colors": [
+        0,
+        3,
+        4,
+        5,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  ],
+  "proof": "At every interior row the color offsets are 0, +/-2, -previous longitude increment, next longitude increment. Odd increments 1/3 differ from even offsets and not both 3; periodic sum is multiple of six. Pole rows are subsets. No claim minimum chromatic number or odd-width coverage.",
+  "uct": {
+    "calls": 2,
+    "registry": [
+      "sparse_validated_6colour",
+      "p2_separable_true_residual"
+    ],
+    "trace": [
+      {
+        "key": [
+          "p2_separable_true_residual"
+        ],
+        "coverage_reward": 1
+      },
+      {
+        "key": [
+          "sparse_validated_6colour"
+        ],
+        "coverage_reward": 1
+      }
+    ],
+    "unique": 2,
+    "archive_sha256": "937ddfd13e860162e6bf454d0b3178c64d34a59de5c0d1df98dc513020f678ee",
+    "manifest_files": 154,
+    "reward_scope": "coverage only"
+  }
+}

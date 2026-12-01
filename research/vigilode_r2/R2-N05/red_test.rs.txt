@@ -1,0 +1,23 @@
+mod uc_sphere_problems;
+use uc_sphere_problems::{field,Variable};
+use vigilode::{Atol,DriverWork,Options,SparseLuPath,VigilODE};
+use vigilode::spatial::DiffusionGrid;
+#[test]
+fn actual_sphere_six_colour_assembly_preserves_endpoint() {
+ let grid=DiffusionGrid::sphere(16,32,1.,1.).unwrap();
+ let op=Variable::new(&grid,16,32,0.,1.5);
+ let p=op.problem(Some(grid.sparsity_pattern().unwrap()));let y=field(&grid,32);
+ let opts=Options{rtol:1e-6,atol:Atol::Scalar(1e-9),h0:1e-6,..Default::default()};
+ let old=VigilODE::solve_sparse(&p,(0.,0.2),&y,&opts,SparseLuPath::default()).unwrap();
+ let colors=grid.sphere_sparse_coloring().unwrap();
+ let new=VigilODE::solve_sparse_coloured(&p,(0.,0.2),&y,&opts,SparseLuPath::default(),&colors).unwrap();
+ assert!(old.is_success()&&new.is_success());
+ let DriverWork::SparseClient{colours:a,..}=old.stats.driver_work else{panic!("old route")};
+ let DriverWork::SparseClient{colours:b,..}=new.stats.driver_work else{panic!("new route")};
+ println!("R5_RED_GREEN {}",serde_json::json!({"old_colours":a,"new_colours":b,"old_jvp":old.stats.counters.jvp_calls,"new_jvp":new.stats.counters.jvp_calls}));
+ assert_eq!(b,6,"actual client must use six structurally orthogonal groups");
+ assert_eq!(old.stats.accepted_steps,new.stats.accepted_steps);
+ assert_eq!(old.stats.rejected_steps,new.stats.rejected_steps);
+ assert_eq!(old.y,new.y,"compressed exact JVP assembly must reconstruct identical Jacobian");
+ assert_eq!(new.stats.counters.jvp_calls*a as u64,old.stats.counters.jvp_calls*b as u64);
+}

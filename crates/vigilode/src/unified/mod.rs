@@ -238,6 +238,30 @@ impl VigilODE {
         crate::Rodas5p::solve_sparse_direct(problem, span, y0, options, path)
     }
 
+    /// Explicit compressed-JVP seed plan for the same protected sparse
+    /// driver as solve_sparse. The caller declares true structural sparsity
+    /// and a deterministic exact linear JVP; the seed plan is checked against
+    /// that pattern before any model callback. No default route changes.
+    /// See DiffusionGrid::sphere_sparse_coloring for the even-longitude plan.
+    pub fn solve_sparse_coloured(
+        problem: &Problem,
+        span: (f64, f64),
+        y0: &[f64],
+        options: &crate::Options,
+        path: SparseLuPath,
+        colours: &[usize],
+    ) -> Result<crate::Solution, SolveError> {
+        crate::Rodas5p::capabilities(problem, options).map_err(SolveError::Unsupported)?;
+        crate::Rodas5p::solve_sparse_direct_with_colouring(
+            problem,
+            span,
+            y0,
+            options,
+            path,
+            Some(colours),
+        )
+    }
+
     /// Solve on the banded fast RODAS5P route with an explicitly selected stage linear
     /// algebra ([`crate::BandedStagePolicy`]). The stages, the controller, the output and
     /// the rejection rules are those of the protected fast driver in every policy.

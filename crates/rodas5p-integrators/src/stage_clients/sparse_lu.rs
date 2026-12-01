@@ -42,7 +42,7 @@
 pub use rodas5p_core::SparseLuPath;
 use rodas5p_core::{CoreError, CoreResult, SparseDirectSolver, WorkCounters};
 
-use super::assembly::{SparsityPattern, colour_columns};
+use super::assembly::{SparsityPattern, colour_columns, colouring_is_valid};
 use crate::{OdeProblem, StageLinearSystem};
 
 /// Identifier of [`SparseLuStageClient`] for run records.
@@ -88,7 +88,52 @@ impl SparseLuStageClient {
     /// Another path takes the same steps and charges the same counters; the
     /// states agree up to the rounding of the elimination.
     pub fn with_path(pattern: &SparsityPattern, path: SparseLuPath) -> CoreResult<Self> {
+        Self::with_optional_colouring(pattern, path, None)
+    }
+
+    /// Explicit compressed-JVP seed plan. Check length, compact group labels
+    /// and structural orthogonality against the actual declared pattern.
+    /// As with greedy assembly, the caller must provide a true sparsity
+    /// declaration and an exact, deterministic linear JVP. Changing groups
+    /// can change detection of undeclared dependencies; it does not certify
+    /// an invalid sparsity declaration or a nonlinear/stateful JVP.
+    pub fn with_colouring(
+        pattern: &SparsityPattern,
+        path: SparseLuPath,
+        colour: &[usize],
+    ) -> CoreResult<Self> {
+        Self::with_optional_colouring(pattern, path, Some(colour))
+    }
+
+    fn with_optional_colouring(
+        pattern: &SparsityPattern,
+        path: SparseLuPath,
+        provided: Option<&[usize]>,
+    ) -> CoreResult<Self> {
         let n = pattern.n();
+        let explicit_count = if let Some(colour) = provided {
+            if colour.len() != n
+                || colour.iter().any(|&c| c >= n)
+                || !colouring_is_valid(pattern, colour)
+            {
+                return Err(CoreError::InvalidInput(
+                    "invalid compressed JVP colour plan".into(),
+                ));
+            }
+            let count = 1 + *colour.iter().max().expect("nonempty pattern");
+            let mut used = vec![false; count];
+            for &g in colour {
+                used[g] = true;
+            }
+            if used.iter().any(|&u| !u) {
+                return Err(CoreError::InvalidInput(
+                    "noncompact compressed JVP colour plan".into(),
+                ));
+            }
+            Some(count)
+        } else {
+            None
+        };
         let mut columns: Vec<Vec<(usize, bool)>> = vec![Vec::new(); n];
         for i in 0..n {
             for &j in pattern.row(i) {
@@ -116,7 +161,13 @@ impl SparseLuStageClient {
             }
             col_ptr.push(row_idx.len());
         }
-        let (colour, count) = colour_columns(pattern);
+        let generated;
+        let (colour, count) = if let Some(provided) = provided {
+            (provided, explicit_count.expect("validated explicit plan"))
+        } else {
+            generated = colour_columns(pattern);
+            (generated.0.as_slice(), generated.1)
+        };
         let mut groups = vec![Vec::new(); count];
         for (j, &g) in colour.iter().enumerate() {
             groups[g].push(j);
