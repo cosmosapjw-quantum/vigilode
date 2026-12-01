@@ -18,7 +18,7 @@ use std::{f64::consts::PI, sync::Arc};
 
 use rayon::prelude::*;
 
-use crate::{CallbackError, Jacobian, Problem, SolveError};
+use crate::{CallbackError, Jacobian, Problem, SolveError, coloring::SparsityPattern};
 
 /// Execution of independent stencil rows within each RHS or JVP invocation.
 #[derive(Clone, Copy, Debug, Default)]
@@ -251,6 +251,62 @@ impl DiffusionGrid {
             SpatialRows::Parallel => out.par_chunks_mut(width).enumerate().for_each(apply_row),
         }
         Ok(())
+    }
+
+    /// The columns that row `index` of the operator can depend on, strictly increasing: the
+    /// cell and its neighbours across every face of the grid. A direction with two cells
+    /// reaches one neighbour from both sides; on a sphere the longitude is periodic and a
+    /// polar ring has no neighbour beyond its pole. `None` past the last cell.
+    fn row_columns(&self, index: usize) -> Option<Vec<usize>> {
+        if index >= self.dimension {
+            return None;
+        }
+        let width = self.width;
+        let (row, x) = (index / width, index % width);
+        let rows = self.dimension / width;
+        let mut columns = vec![
+            index,
+            row * width + (x + width - 1) % width,
+            row * width + (x + 1) % width,
+        ];
+        match &*self.geometry {
+            Geometry::Cartesian { ny, nz, .. } => {
+                let (y, z) = (row % ny, row / ny);
+                for (yy, zz) in [
+                    ((y + ny - 1) % ny, z),
+                    ((y + 1) % ny, z),
+                    (y, (z + nz - 1) % nz),
+                    (y, (z + 1) % nz),
+                ] {
+                    columns.push((zz * ny + yy) * width + x);
+                }
+            }
+            Geometry::Sphere(_) => {
+                if row > 0 {
+                    columns.push(index - width);
+                }
+                if row + 1 < rows {
+                    columns.push(index + width);
+                }
+            }
+        }
+        columns.sort_unstable();
+        columns.dedup();
+        Some(columns)
+    }
+
+    /// The sparsity pattern of every operator on this grid that couples a cell to itself and
+    /// to its face neighbours: [`DiffusionGrid::apply`] itself, and the same stencil with a
+    /// diffusivity or a wind that varies over the cells, plus any reaction within a cell. It
+    /// depends on the grid only (a zero diffusivity declares the same entries), so it is a
+    /// declaration for [`crate::Jacobian::sparse_jvp`] and the sparse direct route
+    /// ([`crate::VigilODE::solve_sparse`]) where the separable solver of the constant
+    /// coefficients does not apply (plan VIGILODE-UC-20261201, node UC-S1).
+    pub fn sparsity_pattern(&self) -> Result<SparsityPattern, SolveError> {
+        let rows: Vec<Vec<usize>> = (0..self.dimension)
+            .filter_map(|index| self.row_columns(index))
+            .collect();
+        SparsityPattern::from_rows(self.dimension, &rows).map_err(SolveError::InvalidInput)
     }
 
     /// Build an autonomous problem for the existing public frontend. Both callbacks use the
