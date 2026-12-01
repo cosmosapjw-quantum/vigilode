@@ -74,6 +74,15 @@ mod exponential;
 pub mod fixed_point_continuation;
 pub mod fourier_path_candidate;
 pub mod fourier_path_certificate;
+pub mod frg_adapters;
+pub mod frg_attempt;
+pub mod frg_discrete_goal;
+pub mod frg_guard;
+pub mod frg_inner_budget;
+pub mod frg_observation;
+pub mod frg_reconstruction_goal;
+pub mod frg_stage_dual;
+pub mod frg_stage_enclosure;
 #[cfg(feature = "research-gates")]
 mod g1_transactional_gate;
 #[cfg(feature = "research-gates")]
@@ -133,15 +142,6 @@ mod scientific_corpus_v2;
 #[cfg(feature = "research-gates")]
 mod scientific_validity_v2_gate;
 mod sequential;
-pub mod frg_attempt;
-pub mod frg_inner_budget;
-pub mod frg_adapters;
-pub mod frg_stage_enclosure;
-pub mod frg_guard;
-pub mod frg_reconstruction_goal;
-pub mod frg_discrete_goal;
-pub mod frg_observation;
-pub mod frg_stage_dual;
 #[expect(clippy::neg_cmp_op_on_partial_ord, clippy::needless_range_loop)]
 #[cfg_attr(test, expect(clippy::items_after_test_module))]
 pub mod source_owned_graph_schur;
@@ -161,8 +161,8 @@ mod w5_frozen;
 // Frozen-matrix W-method driver (plan VIGILODE-UC-20261201, node UC-W1), opt-in.
 pub use w5_frozen::{
     W5_D6_GAMMA, W5_D6_STAGES, W5_FROZEN_DRIVER_ID, W5_FROZEN_KAPPA_MAX, W5_FROZEN_MAX_AGE,
-    W5_MONITOR_RATIO, W5_MONITOR_WINDOW, W5D6Table, W5FrozenControl, W5FrozenResult, W5FrozenStop, W5FrozenWork,
-    W5StepMonitor, integrate_w5_frozen_observed, w5_d6_table,
+    W5_MONITOR_RATIO, W5_MONITOR_WINDOW, W5D6Table, W5FrozenControl, W5FrozenResult, W5FrozenStop,
+    W5FrozenWork, W5StepMonitor, integrate_w5_frozen_observed, w5_d6_table,
 };
 
 // Loop L1 (2026-11-16) opt-in modules.
@@ -186,10 +186,10 @@ pub use rodas5p_fast_dense::{
 
 // Loop L1 node V24 (owner decision OD-L1-11): policy of the matrix-free stage solve.
 pub use rodas5p_matrix_free_fast::{
-    MfPreconditionedOptions, MfStageSolvePolicy, MfStageSolveRecord, MfStageSolveStatistics,
-    RODAS5P_MF_FAST_ADAPTIVE_DRIVER_ID, RODAS5P_MF_FAST_PRECONDITIONED_DRIVER_ID,
-    Rodas5pMfPreconditionedResult, StagePreconditioner, StagePreconditionerWork,
-    integrate_rodas5p_mf_fast_observed_preconditioned,
+    DefectCorrectionStatistics, MfPreconditionedOptions, MfStageSolvePolicy, MfStageSolveRecord,
+    MfStageSolveStatistics, RODAS5P_MF_FAST_ADAPTIVE_DRIVER_ID,
+    RODAS5P_MF_FAST_PRECONDITIONED_DRIVER_ID, Rodas5pMfPreconditionedResult, StagePreconditioner,
+    StagePreconditionerWork, integrate_rodas5p_mf_fast_observed_preconditioned,
     integrate_rodas5p_mf_fast_observed_with_stage_solve_policy,
 };
 
@@ -631,8 +631,8 @@ pub use sequential::{
     StageInnerForcingReport, StageSolveAccounting, StageSolveData, StepCertificate, StepContext,
     StepResult, build_step_context, build_step_context_matrix_free, finish_step,
     sequential_matrix_free_step, sequential_matrix_free_step_with_inner_forcing,
-    sequential_matrix_free_step_with_inner_forcing_and_residual_accounting,
     sequential_matrix_free_step_with_inner_forcing_and_frg_observer,
+    sequential_matrix_free_step_with_inner_forcing_and_residual_accounting,
     sequential_matrix_free_step_with_residual_accounting, sequential_stages,
     sequential_stages_with_inner_forcing, sequential_step,
     sequential_step_with_residual_accounting,

@@ -1,0 +1,83 @@
+
+#[test]
+fn s04_warm_and_cold_fallbacks_preserve_live_residual_and_account_all_work() {
+    let lambda = [-1.0, -4.0, -11.0, -70.0];
+    let p = decay(&lambda);
+    let y = [1.0, -0.4, 0.2, 0.9];
+    for (diag, warm) in [(vec![0.0; 4], true), (vec![1000.0; 4], false)] {
+        let make = |cap| {
+            let mut ws = Rodas5pMfFastWorkspace::new(&p, &linear()).unwrap();
+            ws.set_gmres_into(true);
+            ws.set_stage_solve_policy(P2).unwrap();
+            ws.set_stage_preconditioner(Some(Diagonal::boxed(diag.clone()).0)).unwrap();
+            ws.set_defect_corrections(cap).unwrap();
+            ws.set_stage_solve_records(true);
+            ws.set_residual_accounting(rodas5p_krylov::ResidualAccounting::ReuseConfirmed);
+            ws
+        };
+        let mut base = make(0);
+        let mut dc = make(2);
+        let (mut c0, mut c1) = (WorkCounters::default(), WorkCounters::default());
+        base.attempt(&p, 0.0, &y, 0.01, true, None, 1e-9, 1e-6, &mut c0).unwrap();
+        dc.attempt(&p, 0.0, &y, 0.01, true, None, 1e-9, 1e-6, &mut c1).unwrap();
+        let stats = dc.defect_correction_statistics();
+        assert_eq!(stats.trials, 8);
+        assert_eq!(stats.admitted, [0; 3]);
+        assert_eq!(stats.applications, 24);
+        assert_eq!(stats.residual_checks, 24);
+        assert_eq!(stats.warm_fallbacks, if warm { 8 } else { 0 });
+        assert_eq!(stats.cold_fallbacks, if warm { 0 } else { 8 });
+        assert_eq!(c1.linear_solves, 8);
+        assert_eq!(c1.preconditioner_apps, dc.stage_preconditioner_work().applications);
+        if !warm {
+            assert_eq!(dc.y_new(), base.y_new());
+            assert_eq!(c1.preconditioner_apps, c0.preconditioner_apps + 24);
+            assert_eq!(c1.jvp_calls, c0.jvp_calls + 24);
+        }
+        for (a,b) in dc.y_new().iter().zip(base.y_new()) { assert!((a-b).abs() < 1e-9); }
+        for r in dc.stage_solve_records().unwrap() { assert!(r.residual_norm <= r.threshold); }
+
+        // Reconstruct every raw-U right hand side from actual returned stages,
+        // independently of the native stage-solver residual report.
+        let cf = rodas5p_core::rodas5p_coefficients().unwrap();
+        let hg = 0.01 * cf.gamma;
+        for i in 0..8 {
+            let mut b = [0.0; 4];
+            let mut r = [0.0; 4];
+            for k in 0..4 {
+                let mut y_stage = y[k];
+                let mut c = 0.0;
+                for j in 0..i {
+                    y_stage += cf.a[(i,j)] * dc.stage(j)[k];
+                    c += cf.gamma * cf.c_matrix[(i,j)] * dc.stage(j)[k];
+                }
+                b[k] = hg * lambda[k] * y_stage + c;
+                let u = dc.stage(i)[k];
+                r[k] = b[k] - (u - hg * lambda[k] * u);
+            }
+            let target = (1e-10 * rodas5p_core::safe_l2(&b)).max(cf.gamma.abs()*1e-14);
+            assert!(rodas5p_core::safe_l2(&r) <= target * 1.001 + 1e-15);
+        }
+        // A changed shift prepares a new PC; compare against a fresh workspace.
+        let mut c2 = WorkCounters::default();
+        dc.attempt(&p, 0.0, &y, 0.004, false, None, 1e-9, 1e-6, &mut c2).unwrap();
+        let mut fresh = make(2);
+        fresh.attempt(&p, 0.0, &y, 0.004, true, None, 1e-9, 1e-6, &mut WorkCounters::default()).unwrap();
+        assert_eq!(dc.y_new(), fresh.y_new());
+    }
+}
+
+#[test]
+fn s04_unsupported_configuration_refuses_before_callbacks() {
+    let p = decay(&[-1., -2.]);
+    let mut ws = Rodas5pMfFastWorkspace::new(&p, &linear()).unwrap();
+    assert!(ws.set_defect_corrections(3).is_err());
+    ws.set_gmres_into(true);
+    ws.set_stage_solve_policy(P2).unwrap();
+    ws.set_defect_corrections(1).unwrap();
+    let mut c=WorkCounters::default();
+    let err=ws.attempt(&p,0.,&[1.,1.],0.01,true,None,1e-9,1e-6,&mut c);
+    assert!(matches!(err, Err(CoreError::InvalidInput(_))));
+    assert_eq!(c.rhs_calls,0);
+    assert_eq!(c.jvp_calls,0);
+}
