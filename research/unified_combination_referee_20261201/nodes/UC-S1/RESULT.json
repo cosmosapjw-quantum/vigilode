@@ -1,0 +1,167 @@
+{
+ "schema": "vigilode.uc20261201.node-result.v1",
+ "node": "UC-S1",
+ "verdict": "PASS",
+ "preregistered": false,
+ "branch": "research/uc-s1-sphere-pattern-20261201",
+ "code_commit": "8d5b2826",
+ "acceptance": [
+  {
+   "criterion": "agreement with the separable route within 1e-3 tolerance units, constant coefficients",
+   "result": "PASS",
+   "evidence": "uc_sphere_sparse_contracts::the_sparse_and_the_separable_route_agree_with_constant_coefficients (3 LU paths x 2 modes x 4 sizes x 3 rtol, same step count)"
+  },
+  {
+   "criterion": "mass drift at round-off",
+   "result": "PASS",
+   "evidence": "drift <= 1e-13 for the sparse and the separable route (pure diffusion), and on the variable-coefficient pure-diffusion case"
+  }
+ ],
+ "tests": {
+  "uc_sphere_sparse_contracts": 4,
+  "vigilode_full_no_fail_fast_local": {
+   "toolchain": "1.94.1",
+   "passed": 708,
+   "failed": 0,
+   "ignored": 7
+  },
+  "vigilode_full_no_fail_fast_cloud": {
+   "toolchain": "1.97.0 stable",
+   "passed": 713,
+   "failed": 0,
+   "ignored": 7,
+   "note": "after node UC-P3; 5 of the tests are UC-P3's"
+  }
+ },
+ "mutations": {
+  "applied": 6,
+  "detected": 6
+ },
+ "measurement": {
+  "timing": "diagnostic; host-specific; do not mix the two hosts",
+  "local": {
+   "host": "24 threads, one core pinned",
+   "toolchain": "1.94.1",
+   "binary_sha256_prefix": "effbef46",
+   "sizes": [
+    "16x32",
+    "32x64",
+    "64x128"
+   ],
+   "runs_per_size": [
+    5,
+    5,
+    3
+   ],
+   "files": [
+    "results/UC_S1_16x32.jsonl",
+    "results/UC_S1_32x64.jsonl",
+    "results/UC_S1_64x128.jsonl"
+   ],
+   "p2_separable_over_sparse_rtol_1e-6": {
+    "16x32": 1.86,
+    "32x64": 1.87,
+    "64x128": 1.82
+   }
+  },
+  "cloud": {
+   "host": "cloud sandbox, 2 cores, Intel Xeon 2.10 GHz",
+   "toolchain": "1.97.0 stable",
+   "binary_sha256": "0b12ee0abc058abd7d3ab5244066adec08ed5d3c5ce0da6cb1adbb96a1fe7c22",
+   "sizes": [
+    "64x128",
+    "96x192"
+   ],
+   "runs_per_size": 1,
+   "files": [
+    "results/cloud/UC_S1_64x128.jsonl",
+    "results/cloud/UC_S1_96x192.jsonl",
+    "results/cloud/RUN_LOG.txt"
+   ],
+   "deviation": "UC-P3 builds and tests ran on the other core 14:03-14:35 during the 96x192 run; the rtol 1e-4 matrix-free and p2 times overlap it",
+   "p2_separable_over_sparse": {
+    "64x128": {
+     "1e-4": 1.1,
+     "1e-6": 1.36
+    },
+    "96x192": {
+     "1e-4": 0.82,
+     "1e-6": 0.93
+    }
+   },
+   "same_counters_as_local_64x128": true,
+   "rows_96x192": {
+    "0.0001 sparse": {
+     "wall_ms_median": 969.4,
+     "accepted": 10,
+     "rejected": 0,
+     "jvp_calls": 70,
+     "error_tol_units": 0.007026404128381594
+    },
+    "0.0001 matrix-free": {
+     "wall_ms_median": 2206224.7,
+     "accepted": 1601,
+     "rejected": 1596,
+     "jvp_calls": 2209969,
+     "error_tol_units": 1.0888575243998493e-07
+    },
+    "0.0001 p2": {
+     "wall_ms_median": 1818926.1,
+     "accepted": 1603,
+     "rejected": 1598,
+     "jvp_calls": 2258846,
+     "error_tol_units": 7.772695602504524e-07
+    },
+    "0.0001 p2-separable": {
+     "wall_ms_median": 797.5,
+     "accepted": 10,
+     "rejected": 0,
+     "jvp_calls": 1246,
+     "error_tol_units": 0.007026402568949681
+    },
+    "1e-06 sparse": {
+     "wall_ms_median": 1357.7,
+     "accepted": 15,
+     "rejected": 0,
+     "jvp_calls": 105,
+     "error_tol_units": 0.028168979389053692
+    },
+    "1e-06 matrix-free": {
+     "wall_ms_median": 1434019.3,
+     "accepted": 1060,
+     "rejected": 1054,
+     "jvp_calls": 1422741,
+     "error_tol_units": 4.1811578618204216e-05
+    },
+    "1e-06 p2": {
+     "wall_ms_median": 2200312.0,
+     "accepted": 2285,
+     "rejected": 2280,
+     "jvp_calls": 2859302,
+     "error_tol_units": 5.622350918153777e-05
+    },
+    "1e-06 p2-separable": {
+     "wall_ms_median": 1255.9,
+     "accepted": 15,
+     "rejected": 0,
+     "jvp_calls": 1845,
+     "error_tol_units": 0.028168579779459798
+    }
+   }
+  }
+ },
+ "findings": [
+  "sparse and p2-separable: no rejection at any size; same steps and end-point error",
+  "matrix-free and p2 reject steps from 32x64 on (linear-solve failures); their rejections grow with size (rtol 1e-4: 22, 319, 1596)",
+  "on the cloud host p2-separable is faster than sparse at 96x192 (0.82, 0.93); locally sparse leads up to 64x128 (p2-separable 1.82-1.87 times slower)"
+ ],
+ "not_done": [
+  "independent review",
+  "release profile",
+  "workspace suite",
+  "hosted CI",
+  "coefficient ratio on the grid",
+  "GMRES iteration distribution",
+  "repeated 96x192 runs and the LU path chosen there"
+ ]
+}
