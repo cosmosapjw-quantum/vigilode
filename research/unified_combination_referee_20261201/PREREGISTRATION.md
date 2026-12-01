@@ -432,3 +432,12 @@ Note, added before this addendum was committed: the first attempt to commit it f
 directory) and the emulation was started in the same command. It was stopped, its partial output was moved
 out of the repository unread, and it was started again after the commit. Nothing in the addendum was changed
 in between.
+
+---
+
+# Outcome: node UC-W2, emulation step (appended after the run; the addendum above is unchanged)
+
+Protocol committed in `e87d2d96`; record in `nodes/UC-W2/`. Step ratio of the gate arm at K = 3: 4.17 (2D
+`m = 48`) and 3.22 (3D `m = 16`); the kill bound is 2. Verdict **FAIL, killed**: the W-method with the separable
+matrix is closed as negative in the plan's form, and the native step is not opened. Emulation only; not a
+library result. No constant was changed.
