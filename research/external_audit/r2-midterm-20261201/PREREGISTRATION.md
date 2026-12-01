@@ -112,3 +112,8 @@ READY_SCOPED = 1–6 전부 / CONDITIONAL = 1–3 충족 + 4–6 중 하나 이�
 10. **E5L.** 같은 창에서 E5b를 8라운드 실행하고 라운드마다 부하를 적는다. 판정 규칙은 본문 E5 그대로(전체 호출 CPU 시간 또는 명령 수의 10%).
 11. **E9 확장.** 본문은 선택한 test binary만 실행하도록 되어 있다. 메모리·부하가 허용되면 `vigilode` crate 전체 test를 한 번 실행한다(`cargo test --offline --locked -p vigilode --profile measurement --no-fail-fast`, nice, 동시 빌드 3). 실패가 있으면 목록을 그대로 적고, 실패 원인을 조사하되 소스는 고치지 않는다.
 12. 1차 결과는 지우거나 덮어쓰지 않는다. 2차 결과가 1차와 다르면 둘 다 적는다.
+13. **E6b(결과 후).** N02·N03·N05의 구간을 문제 단위로 다시 묶은 bootstrap(`e6b_cluster.py`). 작은 표본의 한계를 보이기 위한 서술이고 판정은 바꾸지 않는다.
+14. **S(계획에 있던 정적 추적의 구체화).** facade 진입점 주소를 붙잡은 binary 두 개(`reach_default`, `reach_facade`)를 최적화 없이 만들고 링크에 남은 함수로 모듈 도달 여부를 센다(`s_reachability.py`). 실행하지 않는다. 링크 도달은 실행 시 선택보다 넓은 상한이다.
+15. **E7b(결과 후).** 저장된 자료만으로 대안 보상(로그 속도비, Pareto 벡터)을 다시 계산한다. 가중치 파일은 읽지도 쓰지도 않는다.
+16. **MathHarness.** N04의 g=8/25 정체 한계 부등식(θ=4/5에서 불만족, θ∈[43/50, 2]에서 만족)과 Cayley 전달 항등식을 `prove`로 시도하고 원장 상태만 보고한다. E8 본문의 "판정을 붙이지 않는다"는 그대로다.
+17. **RC2 배포본(계획 E9의 확장).** 공개 archive 사본을 임시 폴더에 풀어 `verify_delivery.py`, offline build, quickstart, 배포 계약 test 6개를 한 번 실행한다. 보존 폴더와 RC2 tag는 건드리지 않는다.
