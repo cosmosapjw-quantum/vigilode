@@ -2457,8 +2457,12 @@ type MalformedInput<'a> = (&'a str, (f64, f64), &'a [f64], &'a Options);
 fn d3_solve_refuses_malformed_input_before_any_callback() {
     let entries = Arc::new(AtomicUsize::new(0));
     let options = tolerances(1e-6, 1e-9);
+    // the declarations of every adapter that needs one (Lawson; and since node UC-P3 the
+    // endpoint and the switching adapter), so that every available method is routed
     let params = MethodParams {
         lawson_flow: Some(lawson_flow(0.1, 3.0)),
+        endpoint: Some(vigilode::release_endpoint::EndpointPolicy::default()),
+        switching: Some(vigilode::SwitchingConfig::default()),
         ..MethodParams::default()
     };
     let mut rows = Vec::new();
@@ -3328,7 +3332,7 @@ fn auto_fallback_is_opt_in_bounded_by_permissions_and_never_silent() {
 fn catalog_extends_the_registry_and_states_what_is_unavailable() {
     let catalog = MethodRegistry::catalog();
     let descriptors = MethodRegistry::descriptors();
-    assert_eq!(catalog.len(), descriptors.len() + 3);
+    assert_eq!(catalog.len(), descriptors.len() + 5);
     for (entry, descriptor) in catalog.iter().zip(&descriptors) {
         assert_eq!(
             &entry.descriptor, descriptor,
@@ -3340,7 +3344,13 @@ fn catalog_extends_the_registry_and_states_what_is_unavailable() {
     assert_eq!(unique.len(), ids.len(), "method ids are unique");
     assert_eq!(
         &ids[descriptors.len()..],
-        &[METHOD_ID_PEXPRB, METHOD_ID_RODAS5P_LAGGED, METHOD_ID_LAWSON]
+        &[
+            METHOD_ID_PEXPRB,
+            METHOD_ID_RODAS5P_LAGGED,
+            METHOD_ID_LAWSON,
+            vigilode::METHOD_ID_RELEASE_ENDPOINT,
+            vigilode::METHOD_ID_SWITCHING
+        ]
     );
     for id in &ids {
         assert_eq!(
@@ -3413,6 +3423,8 @@ fn catalog_extends_the_registry_and_states_what_is_unavailable() {
     let _ = rodas5p_integrators::integrate_pexprb54s4_fused_adaptive_observed;
     let _ = rodas5p_integrators::integrate_rodas5p_lagged_observed;
     let _ = vigilode::LawsonDopri5::solve;
+    let _ = vigilode::release_endpoint::ReleaseEndpoint::solve;
+    let _ = vigilode::SwitchingSolver::solve;
     println!(
         "QUAL {}",
         json!({"test": "method_catalog", "data": serde_json::to_value(&catalog).unwrap()})

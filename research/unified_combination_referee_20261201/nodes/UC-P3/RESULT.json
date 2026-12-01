@@ -1,0 +1,94 @@
+{
+ "schema": "vigilode.uc20261201.node-result.v1",
+ "node": "UC-P3",
+ "verdict": "PARTIAL",
+ "verdict_note": "PASS within the scope the owner set on 2026-12-01 (adapters for the front doors whose input is a Problem; a table for the others)",
+ "preregistered": false,
+ "branch": "research/uc-p3-front-door-adapters-20261201",
+ "parent_branch": "research/uc-s1-sphere-pattern-20261201",
+ "owner_decisions": [
+  "catalog entries and version change approved for UC-P3",
+  "scope: implement the fitting adapters and document the rest"
+ ],
+ "toolchain": "rustc 1.97.0 stable (pinned 1.94.1 not downloadable in the cloud sandbox)",
+ "profile": "measurement",
+ "adapters": [
+  {
+   "method_id": "release-endpoint",
+   "direct_call": "ReleaseEndpoint::solve",
+   "declaration": "MethodParams::endpoint",
+   "variants": [
+    "explicit-dopri5",
+    "rodas5p",
+    "rodas5p-matrix-free-column-tested",
+    "switching-window-adapter"
+   ]
+  },
+  {
+   "method_id": "switching-window-adapter",
+   "direct_call": "SwitchingSolver::solve",
+   "declaration": "MethodParams::switching",
+   "variants": [
+    "rhs-first-windows"
+   ]
+  }
+ ],
+ "not_adapted": [
+  "ReleaseEndpoint::solve_mol / solve_autonomous_narrow_mol",
+  "VigilODE::solve_cubic_decay / solve_coupled_cubic",
+  "VigilODE::solve_graph_cubic",
+  "LowRankLinearSource::solve",
+  "VigilODE::solve_modal (rates input)",
+  "dae_evolution",
+  "Dopri5Ensemble::solve",
+  "solve_spatial_adjoint_shifted"
+ ],
+ "catalog_version": {
+  "before": "uc-2026-12-01",
+  "after": "uc-p3-2026-12-01"
+ },
+ "acceptance": [
+  {
+   "criterion": "one bit-for-bit contract test per adapter",
+   "result": "PASS",
+   "evidence": "uc_p3_front_door_adapters: endpoint 4 branches x 2 rtol; switching 2 configs x 2 stiffness x 2 rtol"
+  },
+  {
+   "criterion": "every refusal precedes every callback",
+   "result": "PASS",
+   "evidence": "14 refusal cases: route refuses, the direct call refuses (same message for policy refusals), 0 callbacks"
+  }
+ ],
+ "tests": {
+  "uc_p3_front_door_adapters": 5,
+  "affected_files": {
+   "unified_frontend_contracts": 31,
+   "uc_sparse_route_contracts": 7,
+   "release_endpoint_contracts": 5,
+   "switching_contracts": 19
+  },
+  "vigilode_full_no_fail_fast": {
+   "binaries": 122,
+   "passed": 713,
+   "failed": 0,
+   "ignored": 7
+  }
+ },
+ "existing_tests_changed": [
+  "unified_frontend_contracts: catalog length +5, id list, export checks, declarations in d3_solve_refuses_malformed_input_before_any_callback",
+  "uc_sparse_route_contracts: catalog version string"
+ ],
+ "mutations": {
+  "applied": 6,
+  "detected": 6
+ },
+ "lint": "clippy without -D warnings: no new diagnostic in the 8 changed files; release_endpoint.rs:33 large_enum_variant on EndpointOutcome (variants unchanged, Debug derive added; not rechecked on the parent)",
+ "format": "rustfmt --edition 2024 --check passes on every changed file",
+ "not_done": [
+  "pinned toolchain",
+  "independent review",
+  "release profile",
+  "workspace suite",
+  "hosted CI"
+ ]
+}

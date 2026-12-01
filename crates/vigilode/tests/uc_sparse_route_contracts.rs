@@ -634,7 +634,8 @@ fn defaults_the_general_surface_and_the_ranking_never_run_the_client() {
             .route;
         assert_ne!(queried, FacadeRoute::SparseDirect);
     }
-    assert_eq!(METHOD_CATALOG_VERSION, "uc-2026-12-01");
+    // OD-4 set the version to `uc-2026-12-01`; node UC-P3 moved it on
+    assert_eq!(METHOD_CATALOG_VERSION, "uc-p3-2026-12-01");
     // the default call on a declared pattern is the driver it was
     let run = Rodas5p::solve(&problem, (0.0, 0.5), &ring_y0(), &options).expect("a run");
     assert!(matches!(

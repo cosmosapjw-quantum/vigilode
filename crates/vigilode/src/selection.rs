@@ -16,11 +16,11 @@ mod peer;
 pub use adapters::{MethodCallbackCounts, MethodObservedRun};
 pub use frontend::{
     JacobianForm, METHOD_CATALOG_VERSION, METHOD_ID_LAWSON, METHOD_ID_PEXPRB,
-    METHOD_ID_RODAS5P_LAGGED, MethodAutoPolicy, MethodAvailability, MethodCandidate, MethodChoice,
-    MethodChoiceKind, MethodCostEvidence, MethodEntry, MethodFacts, MethodFailure, MethodFallback,
-    MethodOutputGrid, MethodParams, MethodRefusalReason, MethodResult, MethodRoute,
-    MethodRoutePlan, MethodRouteRefusal, MethodRouteVariant, MethodSolution, MethodSolveError,
-    MethodWork, SolutionView,
+    METHOD_ID_RELEASE_ENDPOINT, METHOD_ID_RODAS5P_LAGGED, METHOD_ID_SWITCHING, MethodAutoPolicy,
+    MethodAvailability, MethodCandidate, MethodChoice, MethodChoiceKind, MethodCostEvidence,
+    MethodEntry, MethodFacts, MethodFailure, MethodFallback, MethodOutputGrid, MethodParams,
+    MethodRefusalReason, MethodResult, MethodRoute, MethodRoutePlan, MethodRouteRefusal,
+    MethodRouteVariant, MethodSolution, MethodSolveError, MethodWork, SolutionView,
 };
 pub use peer::{
     PEER_STARTER_MAX_HALVINGS, PeerFailure, PeerOde, PeerPhase, PeerSolution, PeerSolveError,

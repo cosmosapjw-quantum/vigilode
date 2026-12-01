@@ -641,6 +641,29 @@ pub struct SwitchingSolution {
     pub stats: SwitchingStats,
 }
 
+/// The full work of a switching solve: the counters of every segment's own driver record
+/// (discarded trials included), and the adapter's totals where they are larger (its
+/// initial screen charges calls outside every segment).
+pub(crate) fn switching_work(solution: &SwitchingSolution) -> rodas5p_core::WorkCounters {
+    let mut total = rodas5p_core::WorkCounters::default();
+    for segment in &solution.stats.segments {
+        match &segment.driver {
+            SwitchingDriverStats::Dopri5(stats) => total.accumulate(stats.counters),
+            SwitchingDriverStats::Rodas5p(stats) => total.accumulate(stats.counters.into()),
+        }
+    }
+    let stats = &solution.stats;
+    total.rhs_calls = total.rhs_calls.max(stats.rhs_calls);
+    total.rhs_evaluations = total.rhs_evaluations.max(stats.rhs_calls);
+    total.jacobian_builds = total.jacobian_builds.max(stats.jacobian_builds);
+    total.jvp_vectors = total.jvp_vectors.max(stats.jvp_vectors);
+    total.ft_calls = total.ft_calls.max(stats.ft_calls);
+    total.linear_solves = total.linear_solves.max(stats.linear_solves);
+    total.accepted_steps = stats.accepted_steps as u64;
+    total.rejected_steps = stats.rejected_steps as u64;
+    total
+}
+
 /// Invalid or unsupported request, always detected before user callbacks.
 #[derive(Debug, thiserror::Error)]
 #[error("invalid switching request: {0}")]
@@ -2890,6 +2913,42 @@ fn validate(
     if !(t0.is_finite() && t1.is_finite() && t1 >= t0 && (t1 - t0).is_finite()) {
         return Err(bad("finite representable forward span required"));
     }
+    validate_declared(p, o, c).map_err(SwitchingError::from)
+}
+
+/// Why [`validate_declared`] refuses a request: what the declared facts of the problem, the
+/// options and the configuration decide, without the span and the initial state.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum DeclaredRefusal {
+    /// A refusal of the adapter, with its message.
+    Request(&'static str),
+    /// The refusal of `Rodas5p::capabilities` for a derivative fallback.
+    Implicit(crate::Unsupported),
+    /// The step controller refused the tolerances or the attempt budget.
+    Controller(String),
+}
+
+impl From<DeclaredRefusal> for SwitchingError {
+    fn from(refusal: DeclaredRefusal) -> Self {
+        match refusal {
+            DeclaredRefusal::Request(message) => SwitchingError(message.into()),
+            DeclaredRefusal::Implicit(unsupported) => SwitchingError(unsupported.to_string()),
+            DeclaredRefusal::Controller(message) => SwitchingError(message),
+        }
+    }
+}
+
+/// The part of the validation of [`SwitchingSolver::solve`] that the declared facts decide
+/// (the method registry checks it when it routes a request). The order of the checks is
+/// the order of the full validation; the dimension of the problem stands for the length of
+/// the initial state, which the full validation has checked first.
+pub(crate) fn validate_declared(
+    p: &Problem,
+    o: &Options,
+    c: &SwitchingConfig,
+) -> Result<(), DeclaredRefusal> {
+    let bad = DeclaredRefusal::Request;
+    let n = p.dimension;
     if p.mass.is_some() || !p.events.is_empty() || o.dense_output {
         return Err(bad("identity mass, no events and endpoint output required"));
     }
@@ -2936,7 +2995,7 @@ fn validate(
     }
     let atol = match &o.atol {
         Atol::Scalar(a) => *a,
-        Atol::Vector(v) if v.len() == y.len() && v.iter().all(|a| a.is_finite() && *a >= 0.0) => {
+        Atol::Vector(v) if v.len() == n && v.iter().all(|a| a.is_finite() && *a >= 0.0) => {
             v.iter().copied().fold(0.0, f64::max)
         }
         _ => return Err(bad("invalid absolute tolerance vector")),
@@ -2949,7 +3008,7 @@ fn validate(
         ..Default::default()
     }
     .validate()
-    .map_err(|e| SwitchingError(e.to_string()))?;
+    .map_err(|e| DeclaredRefusal::Controller(e.to_string()))?;
     if c.fallback != DerivativeFallback::Forbidden {
         if c.fallback == DerivativeFallback::ProvidedOnly
             && matches!(p.jacobian, Jacobian::FiniteDifference)
@@ -2966,12 +3025,12 @@ fn validate(
                 "ProvidedOnly fallback requires autonomy or an explicit time-derivative provider",
             ));
         }
-        let caps = Rodas5p::capabilities(p, o).map_err(|e| SwitchingError(e.to_string()))?;
+        let caps = Rodas5p::capabilities(p, o).map_err(DeclaredRefusal::Implicit)?;
         // A declared band on a dense provider still allocates the user's dense
         // matrix at the route-verification boundary, so it also needs this cap.
         if (matches!(caps.route, crate::FacadeRoute::DenseFast)
             || matches!(p.jacobian, Jacobian::Dense(_)))
-            && y.len() > c.max_dense_dimension
+            && n > c.max_dense_dimension
         {
             return Err(bad("possible dense fallback exceeds max_dense_dimension"));
         }
@@ -2979,12 +3038,12 @@ fn validate(
             return Err(bad("autonomous derivative fallback cannot also have df/dt"));
         }
         if let Some((l, u)) = p.band
-            && (l >= y.len() || u >= y.len())
+            && (l >= n || u >= n)
         {
             return Err(bad("band widths exceed dimension"));
         }
         if let Jacobian::Banded { lower, upper, .. } = p.jacobian
-            && (lower >= y.len() || upper >= y.len() || p.band.is_some_and(|b| b != (lower, upper)))
+            && (lower >= n || upper >= n || p.band.is_some_and(|b| b != (lower, upper)))
         {
             return Err(bad("band provider/declaration mismatch"));
         }

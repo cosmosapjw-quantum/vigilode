@@ -13,6 +13,32 @@
 //! Nothing here is a default. `GeneralOde`, `Rodas5p` and every other frontend keep their
 //! behaviour; [`MethodChoice::General`] returns the decision of `GeneralOde::select`, and
 //! [`MethodChoice::Auto`] runs only when a caller asks for it.
+//!
+//! ## Front doors and their adapters (node UC-P3)
+//!
+//! A front door has an adapter when its input is the registry's input, a [`Problem`] with a
+//! span, an initial state and [`Options`], plus a declaration that [`MethodParams`] can
+//! carry. The adapter is then the direct call bit for bit, and its declared refusals are
+//! found by [`MethodRegistry::route_with`] before any callback.
+//!
+//! | Entry point | Method id | Declaration | Route-time refusal |
+//! |---|---|---|---|
+//! | `ReleaseEndpoint::solve` | [`METHOD_ID_RELEASE_ENDPOINT`] | [`MethodParams::endpoint`] | mass, dense output, events; every refusal of its policy and of `Rodas5p::capabilities` on the branch it takes ([`MethodRefusalReason::Policy`], [`MethodRefusalReason::Implicit`]); the switching configuration of that branch |
+//! | `SwitchingSolver::solve` | [`METHOD_ID_SWITCHING`] | [`MethodParams::switching`] | every check of the adapter's validation that does not read the span or the initial state |
+//!
+//! The other front doors take an input that is not a [`Problem`], so the registry does not
+//! route them; each would need its own declaration type rather than a parameter:
+//!
+//! | Entry point | Input instead of a problem | What an adapter would need |
+//! |---|---|---|
+//! | `ReleaseEndpoint::solve_mol`, `solve_autonomous_narrow_mol` | a declared physical source (`MolEndpointSource`, `MolOperator`) | the source as the declaration, the problem derived from it |
+//! | `VigilODE::solve_cubic_decay`, `solve_coupled_cubic` (structured) | an accuracy plan or a source with its own configuration; no span, no options | a different result contract (no `Options`, no attempt budget) |
+//! | `VigilODE::solve_graph_cubic` | a source owner with a path scan and an integrator-crate controller | the owner as the declaration and a lowering of `Options` to `AdaptiveStepConfig` |
+//! | `LowRankLinearSource::solve` | a source with a vector absolute tolerance and an integrator-crate controller | the same |
+//! | `VigilODE::solve_modal` | declared rates (`ModalInput`); a general problem goes to `Rodas5p::solve`, which the registry already routes | the rates as the declaration |
+//! | the DAE evolution (`dae_evolution::initialize_reduced_problem`) | a DAE source with differential and algebraic states, a branch and an evolution policy and route | a DAE problem type |
+//! | `Dopri5Ensemble::solve` | a batch of independent problems | a batch result; each member is `Dopri5::solve`, which the registry routes |
+//! | `solve_spatial_adjoint_shifted` | a diffusion grid and an integrator-crate controller; the adjoint operator is built from the grid | the grid as the declaration (the adjoint `Problem`s of `spatial::adjoint` are ordinary problems and route already) |
 
 use std::fmt;
 
@@ -32,13 +58,29 @@ use crate::{
     FacadeRoute, FailureReason, InteriorError, Jacobian, LawsonDopri5, LawsonSolution,
     MfStageSolvePolicy, Options, Problem, Rodas5p, Solution, SolveError, StagePolicy, Status,
     Unsupported, VigilODE, WorkRecord,
+    release_endpoint::{
+        EndpointBranch, EndpointOutcome, EndpointPolicy, EndpointRefusal, ReleaseEndpoint,
+        endpoint_branch,
+    },
     selection_evidence::{CostComparison, CostEvidence, compare_qualified_costs},
+    solution::StopRecord,
     spatial::{SeparablePreconditioner, SeparableStages},
+    switching::{
+        DeclaredRefusal, SwitchingConfig, SwitchingDriverStats, SwitchingError, SwitchingMethod,
+        SwitchingSolution, SwitchingSolver, validate_declared,
+    },
 };
 
-/// Version of the catalog: the entries that node V03 added to the registry, and since
-/// `uc-2026-12-01` (before: `v03-2026-11-17`) the RODAS5P route variant `sparse-direct`.
-pub const METHOD_CATALOG_VERSION: &str = "uc-2026-12-01";
+/// Version of the catalog: the entries that node V03 added to the registry; since
+/// `uc-2026-12-01` (before: `v03-2026-11-17`) the RODAS5P route variant `sparse-direct`;
+/// since `uc-p3-2026-12-01` the adapters of `ReleaseEndpoint::solve` and
+/// `SwitchingSolver::solve` (node UC-P3).
+pub const METHOD_CATALOG_VERSION: &str = "uc-p3-2026-12-01";
+
+/// Method id of the adapter of `ReleaseEndpoint::solve` (node UC-P3).
+pub const METHOD_ID_RELEASE_ENDPOINT: &str = "release-endpoint";
+/// Method id of the adapter of `SwitchingSolver::solve` (node UC-P3).
+pub const METHOD_ID_SWITCHING: &str = "switching-window-adapter";
 
 /// Method id of the exponential Rosenbrock adapter.
 pub const METHOD_ID_PEXPRB: &str = "pexprb54s4-fused";
@@ -162,6 +204,8 @@ enum AdapterKind {
     Pexprb,
     Lagged,
     Lawson,
+    ReleaseEndpoint,
+    Switching,
 }
 
 /// One exact route variant of a method: a driver family, what it stores and what it
@@ -221,6 +265,17 @@ pub struct MethodEntry {
 }
 
 const PREFIX_LAST_ACCEPTED: &str = "the outputs reached and the last accepted state";
+/// Variant labels of the `release-endpoint` adapter: the four branches of
+/// `ReleaseEndpoint::solve`.
+const ENDPOINT_EXPLICIT: &str = "explicit-dopri5";
+const ENDPOINT_PROTECTED: &str = "rodas5p";
+const ENDPOINT_MATRIX_FREE: &str = "rodas5p-matrix-free-column-tested";
+const ENDPOINT_SWITCHING: &str = "switching-window-adapter";
+/// Variant label of the `switching-window-adapter` adapter.
+const SWITCHING_WINDOWS: &str = "rhs-first-windows";
+
+const PREFIX_COMMITTED_WINDOWS: &str =
+    "t0, the committed window end points reached and the last committed state";
 const PREFIX_OUTPUT_SAMPLES: &str = "the output samples reached (t0 for the end-point schedule): the driver exposes no last \
      accepted state";
 
@@ -231,7 +286,10 @@ fn entry(
     direct_call: &'static str,
 ) -> MethodEntry {
     use AdapterKind as Kind;
-    let facade_frontend = matches!(kind, Kind::Dopri5 | Kind::Rodas5p | Kind::Lawson);
+    let facade_frontend = matches!(
+        kind,
+        Kind::Dopri5 | Kind::Rodas5p | Kind::Lawson | Kind::ReleaseEndpoint | Kind::Switching
+    );
     MethodEntry {
         descriptor,
         availability: MethodAvailability::Available,
@@ -239,12 +297,13 @@ fn entry(
         declared_band: facade_frontend,
         vector_atol: facade_frontend,
         stiff_capable: !matches!(kind, Kind::Dopri5 | Kind::Lawson),
-        auto_rankable: kind != Kind::Lawson,
+        // a portfolio of its own is reached by an explicit choice only
+        auto_rankable: !matches!(kind, Kind::Lawson | Kind::ReleaseEndpoint | Kind::Switching),
         direct_call,
-        failure_prefix: if matches!(kind, Kind::Bdf | Kind::Radau | Kind::Pexprb | Kind::Lagged) {
-            PREFIX_OUTPUT_SAMPLES
-        } else {
-            PREFIX_LAST_ACCEPTED
+        failure_prefix: match kind {
+            Kind::Bdf | Kind::Radau | Kind::Pexprb | Kind::Lagged => PREFIX_OUTPUT_SAMPLES,
+            Kind::Switching => PREFIX_COMMITTED_WINDOWS,
+            _ => PREFIX_LAST_ACCEPTED,
         },
         route_variants: if kind == Kind::Rodas5p {
             RODAS5P_FACADE_ROUTES.map(rodas5p_route_variant).to_vec()
@@ -397,6 +456,63 @@ impl MethodRegistry {
             AdapterKind::Lawson,
             &[],
             "vigilode::LawsonDopri5::solve(flow, residual_problem, span, y0, options)",
+        ));
+        let all_providers = caps(true, true, true, true, false);
+        let no_feature = (false, false, false);
+        catalog.push(entry(
+            MethodDescriptor {
+                method_id: METHOD_ID_RELEASE_ENDPOINT,
+                version: v,
+                tableau_identity: "endpoint portfolio of ReleaseEndpoint::solve: DOPRI5, \
+                                   protected RODAS5P, column-tested matrix-free RODAS5P or the \
+                                   switching window adapter, chosen by the declared \
+                                   EndpointPolicy (release_endpoint.rs)",
+                stages: 8,
+                order: 5,
+                history_steps: 1,
+                startup: "none",
+                variants: vec![
+                    variant(ENDPOINT_EXPLICIT, none, none, no_feature),
+                    variant(ENDPOINT_PROTECTED, all_providers, none, no_feature),
+                    variant(
+                        ENDPOINT_MATRIX_FREE,
+                        caps(true, false, false, false, false),
+                        none,
+                        no_feature,
+                    ),
+                    variant(ENDPOINT_SWITCHING, all_providers, none, no_feature),
+                ],
+                qualification: MethodQualification::ImplementedUnqualified,
+                access: MethodAccess::ExplicitApiOnly,
+                route: "vigilode::release_endpoint::ReleaseEndpoint::solve",
+                evidence: "vigilode release endpoint contracts; registry contracts of node \
+                           UC-P3; no method qualification",
+            },
+            AdapterKind::ReleaseEndpoint,
+            &all_forms,
+            "vigilode::release_endpoint::ReleaseEndpoint::solve(problem, span, y0, options, \
+             params.endpoint)",
+        ));
+        catalog.push(entry(
+            MethodDescriptor {
+                method_id: METHOD_ID_SWITCHING,
+                version: v,
+                tableau_identity: "RHS-first window adapter between DOPRI5 and protected \
+                                   RODAS5P with charged probes (switching.rs)",
+                stages: 8,
+                order: 5,
+                history_steps: 1,
+                startup: "none",
+                variants: vec![variant(SWITCHING_WINDOWS, all_providers, none, no_feature)],
+                qualification: MethodQualification::ImplementedUnqualified,
+                access: MethodAccess::ExplicitApiOnly,
+                route: "vigilode::SwitchingSolver::solve",
+                evidence: "vigilode switching contracts; registry contracts of node UC-P3; no \
+                           method qualification",
+            },
+            AdapterKind::Switching,
+            &all_forms,
+            "vigilode::SwitchingSolver::solve(problem, span, y0, options, params.switching)",
         ));
         catalog
     }
@@ -586,6 +702,14 @@ pub struct MethodParams {
     /// ([`METHOD_ID_RODAS5P_LAGGED`]). Anything but [`LaggedRelaxation::Unit`] runs
     /// `rodas5p_integrators::integrate_rodas5p_lagged_relaxed_observed`.
     pub lagged_relaxation: LaggedRelaxation,
+    /// Policy of the [`METHOD_ID_RELEASE_ENDPOINT`] adapter, which is
+    /// `ReleaseEndpoint::solve(problem, span, y0, options, policy)`. Required by that
+    /// adapter; no other adapter reads it.
+    pub endpoint: Option<EndpointPolicy>,
+    /// Configuration of the [`METHOD_ID_SWITCHING`] adapter, which is
+    /// `SwitchingSolver::solve(problem, span, y0, options, config)`. Required by that
+    /// adapter; no other adapter reads it.
+    pub switching: Option<SwitchingConfig>,
 }
 
 impl MethodParams {
@@ -709,6 +833,11 @@ pub enum MethodRefusalReason {
     NonAutonomousUnsupported,
     /// A declaration the method needs is missing ([`MethodParams`]).
     MissingDeclaration,
+    /// The declared policy or configuration of [`MethodParams`] refuses the request
+    /// (`release-endpoint`, `switching-window-adapter`): the message of the direct call's
+    /// refusal. A refusal of the step controller's tolerances reads "the step controller
+    /// refuses the tolerances or the attempt budget"; the direct call names the field.
+    Policy(&'static str),
     /// The declared regime is stiff and the method is not one for stiff problems.
     RegimeMismatch,
     /// The method is reached by an explicit choice only ([`MethodEntry::auto_rankable`]),
@@ -1072,6 +1201,53 @@ fn admit(
             }
             route
         }
+        AdapterKind::ReleaseEndpoint => {
+            // the refusals of `explicit::validate` that the declared facts decide; the
+            // direct call checks them before its policy
+            if facts.mass {
+                reasons.push(Reason::Explicit(ExplicitUnsupported::MassMatrix));
+            }
+            if facts.dense_output {
+                reasons.push(Reason::Explicit(ExplicitUnsupported::DenseOutput));
+            }
+            if facts.events {
+                reasons.push(Reason::Explicit(ExplicitUnsupported::Events));
+            }
+            let Some(policy) = &params.endpoint else {
+                reasons.push(Reason::MissingDeclaration);
+                return Err(reasons);
+            };
+            match endpoint_branch(problem, options, policy) {
+                Ok(branch) => {
+                    if let EndpointBranch::Switching(config) = &branch
+                        && let Err(refusal) = validate_declared(problem, options, config)
+                    {
+                        reasons.push(switching_reason(refusal));
+                    }
+                    endpoint_route(descriptor, &branch, problem, options, facts)
+                }
+                Err(EndpointRefusal::Policy(message)) => {
+                    reasons.push(Reason::Policy(message));
+                    return Err(reasons);
+                }
+                Err(EndpointRefusal::Implicit(unsupported)) => {
+                    reasons.push(Reason::Implicit(unsupported));
+                    return Err(reasons);
+                }
+            }
+        }
+        AdapterKind::Switching => {
+            let Some(config) = &params.switching else {
+                return Err(vec![Reason::MissingDeclaration]);
+            };
+            if let Err(refusal) = validate_declared(problem, options, config) {
+                reasons.push(switching_reason(refusal));
+            }
+            MethodRoute {
+                needs: switching_needs(config, problem, options, facts),
+                ..variant_route(descriptor, SWITCHING_WINDOWS)
+            }
+        }
         AdapterKind::PeerMatrixFree => return Err(vec![Reason::AdapterUnavailable]),
     };
     if !permission_checked
@@ -1087,6 +1263,72 @@ fn admit(
         Ok(route)
     } else {
         Err(reasons)
+    }
+}
+
+/// The registry reason of a declared refusal of the switching adapter.
+fn switching_reason(refusal: DeclaredRefusal) -> MethodRefusalReason {
+    match refusal {
+        DeclaredRefusal::Request(message) => MethodRefusalReason::Policy(message),
+        DeclaredRefusal::Implicit(unsupported) => MethodRefusalReason::Implicit(unsupported),
+        DeclaredRefusal::Controller(_) => MethodRefusalReason::Policy(
+            "the step controller refuses the tolerances or the attempt budget",
+        ),
+    }
+}
+
+/// What the switching adapter may use: nothing beyond the right-hand side when its
+/// derivative fallback is forbidden, and otherwise what protected RODAS5P uses for these
+/// facts.
+fn switching_needs(
+    config: &SwitchingConfig,
+    problem: &Problem,
+    options: &Options,
+    facts: &MethodFacts,
+) -> CapabilitySet {
+    if config.fallback == DerivativeFallback::Forbidden {
+        return CapabilitySet::NONE;
+    }
+    match Rodas5p::capabilities(problem, options) {
+        Ok(capabilities) => rodas5p_needs(rodas5p_executed_route(capabilities.route, facts), facts),
+        Err(_) => facts.provider_needs(),
+    }
+}
+
+/// The route of the `release-endpoint` adapter for the branch its policy selects.
+fn endpoint_route(
+    descriptor: &MethodDescriptor,
+    branch: &EndpointBranch,
+    problem: &Problem,
+    options: &Options,
+    facts: &MethodFacts,
+) -> MethodRoute {
+    let base = |label| variant_route(descriptor, label);
+    match branch {
+        EndpointBranch::Explicit => MethodRoute {
+            needs: CapabilitySet::NONE,
+            ..base(ENDPOINT_EXPLICIT)
+        },
+        EndpointBranch::MatrixFree => MethodRoute {
+            facade_route: Some(FacadeRoute::MatrixFree),
+            needs: rodas5p_needs(FacadeRoute::MatrixFree, facts),
+            ..base(ENDPOINT_MATRIX_FREE)
+        },
+        EndpointBranch::Protected => {
+            // the branch is taken only after `Rodas5p::capabilities` admitted the request
+            let route = Rodas5p::capabilities(problem, options)
+                .map(|capabilities| rodas5p_executed_route(capabilities.route, facts))
+                .ok();
+            MethodRoute {
+                facade_route: route,
+                needs: route.map_or_else(|| facts.provider_needs(), |r| rodas5p_needs(r, facts)),
+                ..base(ENDPOINT_PROTECTED)
+            }
+        }
+        EndpointBranch::Switching(config) => MethodRoute {
+            needs: switching_needs(config, problem, options, facts),
+            ..base(ENDPOINT_SWITCHING)
+        },
     }
 }
 
@@ -1431,6 +1673,9 @@ pub enum MethodSolveError {
     /// Malformed input of an integrator-crate adapter, found before any callback.
     #[error("invalid input: {0}")]
     InvalidInput(String),
+    /// Refusal of the switching adapter (`SwitchingSolver::solve`), before any callback.
+    #[error(transparent)]
+    Switching(#[from] SwitchingError),
 }
 
 /// The method-specific result of one attempt, unchanged from its direct call.
@@ -1449,6 +1694,10 @@ pub enum MethodResult {
     Peer(PeerSolution),
     /// Record of an integrator-crate driver (BDF, Radau, PEXPRB, lagged RODAS5P).
     Observed(MethodObservedRun),
+    /// Result of `ReleaseEndpoint::solve`.
+    Endpoint(EndpointOutcome),
+    /// Result of `SwitchingSolver::solve`.
+    Switching(SwitchingSolution),
 }
 
 /// Typed reason of an attempt that did not reach the end time.
@@ -1470,6 +1719,18 @@ pub enum MethodFailure {
     Peer(PeerFailure),
     /// An integrator-crate driver returned an error that no callback caused.
     DriverError(String),
+    /// A stop of the switching window adapter, read from its last batch.
+    Switching {
+        /// The adapter's message.
+        message: String,
+        /// Method of the last batch of the adapter's record, the batch that stopped.
+        method: Option<SwitchingMethod>,
+        /// Decision text of that batch.
+        decision: Option<&'static str>,
+        /// The stop record of that batch's driver when it is RODAS5P; the adapter keeps no
+        /// stop reason of a DOPRI5 batch.
+        driver_stop: Option<StopRecord>,
+    },
 }
 
 impl MethodFailure {
@@ -1495,6 +1756,9 @@ impl MethodFailure {
                 }
             ),
             Self::DriverError(_) => false,
+            // the adapter already chooses between its two methods, and it keeps no record
+            // of whether a callback ended the run
+            Self::Switching { .. } => false,
         }
     }
 }
@@ -1509,6 +1773,7 @@ impl fmt::Display for MethodFailure {
             },
             Self::Peer(reason) => write!(f, "{reason}"),
             Self::DriverError(message) => write!(f, "driver error: {message}"),
+            Self::Switching { message, .. } => write!(f, "switching adapter: {message}"),
         }
     }
 }
@@ -1525,6 +1790,8 @@ pub enum MethodOutputGrid {
     /// The end of every accepted step without `t0` (PPSW1: the starter end point, then
     /// each accepted step).
     AcceptedStepsWithoutInitial,
+    /// `t0` and the end of every committed window (the switching adapter).
+    CommittedWindows,
 }
 
 /// Compact work summary that every method can fill, for totals over attempts.
@@ -1646,37 +1913,82 @@ fn explicit_failure(solution: &ExplicitSolution) -> Option<MethodFailure> {
     })
 }
 
+/// The native result of an attempt with the endpoint portfolio resolved to the driver that
+/// ran.
+#[derive(Clone, Copy)]
+enum Ran<'a> {
+    Rodas5p(&'a Solution),
+    Explicit(&'a ExplicitSolution),
+    Lawson(&'a LawsonSolution),
+    Peer(&'a PeerSolution),
+    Observed(&'a MethodObservedRun),
+    Switching(&'a SwitchingSolution),
+}
+
+fn switching_failure(solution: &SwitchingSolution) -> Option<MethodFailure> {
+    (!solution.success).then(|| {
+        let last = solution.stats.segments.last();
+        MethodFailure::Switching {
+            message: solution.message.clone(),
+            method: last.map(|segment| segment.method),
+            decision: last.map(|segment| segment.decision),
+            driver_stop: last.and_then(|segment| match &segment.driver {
+                SwitchingDriverStats::Rodas5p(record) => record.stop.clone(),
+                SwitchingDriverStats::Dopri5(_) => None,
+            }),
+        }
+    })
+}
+
 impl<'a> SolutionView<'a> {
+    fn ran(&self) -> Ran<'a> {
+        match &self.attempt.result {
+            MethodResult::Rodas5p(s) => Ran::Rodas5p(s),
+            MethodResult::Explicit(s) => Ran::Explicit(s),
+            MethodResult::Lawson(s) => Ran::Lawson(s),
+            MethodResult::Peer(s) => Ran::Peer(s),
+            MethodResult::Observed(s) => Ran::Observed(s),
+            MethodResult::Switching(s) => Ran::Switching(s),
+            MethodResult::Endpoint(outcome) => match outcome {
+                EndpointOutcome::Explicit(s) => Ran::Explicit(s),
+                EndpointOutcome::Implicit(s) => Ran::Rodas5p(s),
+                EndpointOutcome::Adaptive(s) => Ran::Switching(s),
+                EndpointOutcome::Lawson(s) => Ran::Lawson(s),
+            },
+        }
+    }
+
     /// Output times; see [`SolutionView::output_grid`]. After a failure they are the
     /// accepted prefix.
     pub fn times(&self) -> &'a [f64] {
-        match &self.attempt.result {
-            MethodResult::Rodas5p(s) => &s.t,
-            MethodResult::Explicit(s) => &s.t,
-            MethodResult::Lawson(s) => &s.integration.t,
-            MethodResult::Peer(s) => &s.t,
-            MethodResult::Observed(s) => &s.t,
+        match self.ran() {
+            Ran::Rodas5p(s) => &s.t,
+            Ran::Explicit(s) => &s.t,
+            Ran::Lawson(s) => &s.integration.t,
+            Ran::Peer(s) => &s.t,
+            Ran::Observed(s) => &s.t,
+            Ran::Switching(s) => &s.t,
         }
     }
 
     /// States at [`SolutionView::times`].
     pub fn states(&self) -> &'a [Vec<f64>] {
-        match &self.attempt.result {
-            MethodResult::Rodas5p(s) => &s.y,
-            MethodResult::Explicit(s) => &s.y,
-            MethodResult::Lawson(s) => &s.integration.y,
-            MethodResult::Peer(s) => &s.y,
-            MethodResult::Observed(s) => &s.y,
+        match self.ran() {
+            Ran::Rodas5p(s) => &s.y,
+            Ran::Explicit(s) => &s.y,
+            Ran::Lawson(s) => &s.integration.y,
+            Ran::Peer(s) => &s.y,
+            Ran::Observed(s) => &s.y,
+            Ran::Switching(s) => &s.y,
         }
     }
 
     /// What the output times are.
     pub fn output_grid(&self) -> MethodOutputGrid {
-        match &self.attempt.result {
-            MethodResult::Rodas5p(s) if s.stats.options.dense_output => {
-                MethodOutputGrid::AcceptedSteps
-            }
-            MethodResult::Peer(_) => MethodOutputGrid::AcceptedStepsWithoutInitial,
+        match self.ran() {
+            Ran::Rodas5p(s) if s.stats.options.dense_output => MethodOutputGrid::AcceptedSteps,
+            Ran::Peer(_) => MethodOutputGrid::AcceptedStepsWithoutInitial,
+            Ran::Switching(_) => MethodOutputGrid::CommittedWindows,
             _ => MethodOutputGrid::Endpoints,
         }
     }
@@ -1694,72 +2006,73 @@ impl<'a> SolutionView<'a> {
     /// The state at `t` from the method's continuous extension, when the native result
     /// has one (RODAS5P; see `Solution::at`).
     pub fn at(&self, t: f64) -> Option<Vec<f64>> {
-        match &self.attempt.result {
-            MethodResult::Rodas5p(s) => s.at(t),
+        match self.ran() {
+            Ran::Rodas5p(s) => s.at(t),
             _ => None,
         }
     }
 
     /// Whether the attempt reached the end time.
     pub fn is_success(&self) -> bool {
-        match &self.attempt.result {
-            MethodResult::Rodas5p(s) => s.is_success(),
-            MethodResult::Explicit(s) => s.success,
-            MethodResult::Lawson(s) => s.integration.success,
-            MethodResult::Peer(s) => s.success,
-            MethodResult::Observed(s) => s.success,
+        match self.ran() {
+            Ran::Rodas5p(s) => s.is_success(),
+            Ran::Explicit(s) => s.success,
+            Ran::Lawson(s) => s.integration.success,
+            Ran::Peer(s) => s.success,
+            Ran::Observed(s) => s.success,
+            Ran::Switching(s) => s.success,
         }
     }
 
     /// Typed reason of an attempt that did not reach the end time; `None` after a success.
     pub fn failure(&self) -> Option<MethodFailure> {
-        match &self.attempt.result {
-            MethodResult::Rodas5p(s) => match &s.status {
+        match self.ran() {
+            Ran::Rodas5p(s) => match &s.status {
                 Status::Success => None,
                 Status::Failed(reason) => Some(MethodFailure::Driver(reason.clone())),
             },
-            MethodResult::Explicit(s) => explicit_failure(s),
-            MethodResult::Lawson(s) => explicit_failure(&s.integration),
-            MethodResult::Peer(s) => s.reason.clone().map(MethodFailure::Peer),
-            MethodResult::Observed(s) if s.success => None,
-            MethodResult::Observed(s) => Some(match (&s.failure, &s.driver_error) {
+            Ran::Explicit(s) => explicit_failure(s),
+            Ran::Lawson(s) => explicit_failure(&s.integration),
+            Ran::Peer(s) => s.reason.clone().map(MethodFailure::Peer),
+            Ran::Observed(s) if s.success => None,
+            Ran::Observed(s) => Some(match (&s.failure, &s.driver_error) {
                 (Some(reason), _) => MethodFailure::Driver(reason.clone()),
                 (None, Some(message)) => MethodFailure::DriverError(message.clone()),
                 (None, None) => MethodFailure::DriverError(s.message.clone()),
             }),
+            Ran::Switching(s) => switching_failure(s),
         }
     }
 
-    /// The full work record of the attempt (for PPSW1: starter and steps together).
+    /// The full work record of the attempt (for PPSW1: starter and steps together; for the
+    /// switching adapter: every batch's driver record, discarded trials included).
     pub fn work(&self) -> WorkRecord {
-        match &self.attempt.result {
-            MethodResult::Rodas5p(s) => s.stats.counters,
-            MethodResult::Explicit(s) => (&s.stats.counters).into(),
-            MethodResult::Lawson(s) => (&s.integration.stats.counters).into(),
-            MethodResult::Peer(s) => {
+        match self.ran() {
+            Ran::Rodas5p(s) => s.stats.counters,
+            Ran::Explicit(s) => (&s.stats.counters).into(),
+            Ran::Lawson(s) => (&s.integration.stats.counters).into(),
+            Ran::Peer(s) => {
                 let mut counters = s.startup_work;
                 counters.accumulate(s.step_work);
                 (&counters).into()
             }
-            MethodResult::Observed(s) => s.counters,
+            Ran::Observed(s) => s.counters,
+            Ran::Switching(s) => (&crate::switching::switching_work(s)).into(),
         }
     }
 
     /// Accepted steps and rejected attempts as the method reports them.
     pub fn steps(&self) -> (u64, u64) {
-        match &self.attempt.result {
-            MethodResult::Rodas5p(s) => {
-                (s.stats.accepted_steps as u64, s.stats.rejected_steps as u64)
-            }
-            MethodResult::Explicit(s) => {
-                (s.stats.accepted_steps as u64, s.stats.rejected_steps as u64)
-            }
-            MethodResult::Lawson(s) => (
+        match self.ran() {
+            Ran::Rodas5p(s) => (s.stats.accepted_steps as u64, s.stats.rejected_steps as u64),
+            Ran::Explicit(s) => (s.stats.accepted_steps as u64, s.stats.rejected_steps as u64),
+            Ran::Lawson(s) => (
                 s.integration.stats.accepted_steps as u64,
                 s.integration.stats.rejected_steps as u64,
             ),
-            MethodResult::Peer(s) => (s.step_work.accepted_steps, s.step_work.rejected_steps),
-            MethodResult::Observed(s) => (s.accepted_steps, s.rejected_steps),
+            Ran::Peer(s) => (s.step_work.accepted_steps, s.step_work.rejected_steps),
+            Ran::Observed(s) => (s.accepted_steps, s.rejected_steps),
+            Ran::Switching(s) => (s.stats.accepted_steps as u64, s.stats.rejected_steps as u64),
         }
     }
 
@@ -1786,8 +2099,9 @@ impl<'a> SolutionView<'a> {
     }
 
     /// The route that was executed, read from the native result where it records one: the
-    /// driver family of the RODAS5P run record, and the admitted variant of the PPSW1
-    /// result. For the other methods the adapter is the planned route's only driver.
+    /// driver family of the RODAS5P run record, the admitted variant of the PPSW1 result,
+    /// and the branch of the endpoint portfolio that ran. For the other methods the adapter
+    /// is the planned route's only driver.
     pub fn route(&self) -> MethodRoute {
         let planned = self.attempt.route;
         match &self.attempt.result {
@@ -1803,6 +2117,31 @@ impl<'a> SolutionView<'a> {
                 MethodAdmission::Admitted { variant, .. } => MethodRoute { variant, ..planned },
                 MethodAdmission::Refused { .. } => planned,
             },
+            MethodResult::Endpoint(outcome) => match outcome {
+                EndpointOutcome::Explicit(_) => MethodRoute {
+                    variant: ENDPOINT_EXPLICIT,
+                    facade_route: None,
+                    ..planned
+                },
+                EndpointOutcome::Implicit(s) => {
+                    let executed = executed_facade_route(&s.stats.driver_work);
+                    MethodRoute {
+                        variant: if planned.variant == ENDPOINT_MATRIX_FREE {
+                            ENDPOINT_MATRIX_FREE
+                        } else {
+                            ENDPOINT_PROTECTED
+                        },
+                        facade_route: Some(executed),
+                        ..planned
+                    }
+                }
+                EndpointOutcome::Adaptive(_) => MethodRoute {
+                    variant: ENDPOINT_SWITCHING,
+                    facade_route: None,
+                    ..planned
+                },
+                EndpointOutcome::Lawson(_) => planned,
+            },
             _ => planned,
         }
     }
@@ -1814,14 +2153,15 @@ impl<'a> SolutionView<'a> {
 
     /// The driver that ran, as the native result records it (the driver id of the RODAS5P
     /// run record, the method name of the explicit record, the entry point of an
-    /// integrator-crate driver).
+    /// integrator-crate driver, the schema of the switching adapter's record).
     pub fn executed_driver(&self) -> &'a str {
-        match &self.attempt.result {
-            MethodResult::Rodas5p(s) => s.stats.route.driver_id,
-            MethodResult::Explicit(s) => s.stats.method,
-            MethodResult::Lawson(s) => s.integration.stats.method,
-            MethodResult::Peer(_) => ppsw1::METHOD_ID,
-            MethodResult::Observed(s) => s.driver,
+        match self.ran() {
+            Ran::Rodas5p(s) => s.stats.route.driver_id,
+            Ran::Explicit(s) => s.stats.method,
+            Ran::Lawson(s) => s.integration.stats.method,
+            Ran::Peer(_) => ppsw1::METHOD_ID,
+            Ran::Observed(s) => s.driver,
+            Ran::Switching(s) => s.schema,
         }
     }
 
@@ -1910,6 +2250,19 @@ fn execute(
         AdapterKind::Pexprb => MethodResult::Observed(observed(ObservedDriver::Pexprb)?),
         AdapterKind::Lagged => {
             MethodResult::Observed(observed(ObservedDriver::Lagged(params.lagged_relaxation))?)
+        }
+        AdapterKind::ReleaseEndpoint => {
+            let policy = params
+                .endpoint
+                .ok_or(MethodSolveError::MissingDeclaration(route.method_id))?;
+            MethodResult::Endpoint(ReleaseEndpoint::solve(problem, span, y0, options, policy)?)
+        }
+        AdapterKind::Switching => {
+            let config = params
+                .switching
+                .as_ref()
+                .ok_or(MethodSolveError::MissingDeclaration(route.method_id))?;
+            MethodResult::Switching(SwitchingSolver::solve(problem, span, y0, options, config)?)
         }
         AdapterKind::PeerMatrixFree => {
             return Err(MethodSolveError::NoAdapter(route.method_id));

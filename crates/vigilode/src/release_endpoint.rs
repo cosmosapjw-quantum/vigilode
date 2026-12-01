@@ -29,6 +29,7 @@ impl Default for EndpointPolicy {
     }
 }
 /// Native result, preserving the partial solution and actual driver record.
+#[derive(Debug)]
 pub enum EndpointOutcome {
     /// Pure RHS explicit.
     Explicit(ExplicitSolution),
@@ -43,6 +44,102 @@ pub enum EndpointOutcome {
 // Finite endpoints alone do not imply a representable interval length.
 pub(crate) fn valid_span(span: (f64, f64)) -> bool {
     span.0.is_finite() && span.1.is_finite() && span.1 >= span.0 && (span.1 - span.0).is_finite()
+}
+
+/// The driver that [`ReleaseEndpoint::solve`] runs for a request, decided by the declared
+/// facts of the problem and the options and by the policy alone.
+#[derive(Clone, Debug)]
+pub(crate) enum EndpointBranch {
+    /// `Dopri5::solve`.
+    Explicit,
+    /// `VigilODE::solve_matrix_free` with the column-tested policy.
+    MatrixFree,
+    /// `Rodas5p::solve`.
+    Protected,
+    /// `SwitchingSolver::solve` with this configuration.
+    Switching(Box<SwitchingConfig>),
+}
+
+/// Why [`endpoint_branch`] refuses a request.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum EndpointRefusal {
+    /// A refusal of the endpoint policy, with the message of `SolveError::InvalidInput`.
+    Policy(&'static str),
+    /// The refusal of `Rodas5p::capabilities`.
+    Implicit(crate::Unsupported),
+}
+
+impl From<EndpointRefusal> for SolveError {
+    fn from(refusal: EndpointRefusal) -> Self {
+        match refusal {
+            EndpointRefusal::Policy(message) => SolveError::InvalidInput(message.into()),
+            EndpointRefusal::Implicit(unsupported) => SolveError::Unsupported(unsupported),
+        }
+    }
+}
+
+/// The branch of [`ReleaseEndpoint::solve`] after its span and input validation. It reads
+/// declared facts only and never enters user code; the method registry uses it to plan the
+/// `release-endpoint` route.
+pub(crate) fn endpoint_branch(
+    p: &Problem,
+    o: &Options,
+    policy: &EndpointPolicy,
+) -> Result<EndpointBranch, EndpointRefusal> {
+    let bad = EndpointRefusal::Policy;
+    if policy.max_dense_dimension == 0 {
+        return Err(bad("positive dense cap required"));
+    }
+    if policy.regime == ProblemRegime::Nonstiff
+        || policy.derivatives == DerivativeFallback::Forbidden
+    {
+        if policy.regime == ProblemRegime::Stiff {
+            return Err(bad("stiff route requires derivative authorization"));
+        }
+        return Ok(EndpointBranch::Explicit);
+    }
+    let n = p.dimension();
+    // Only explicit permission to finite-difference and small n.
+    if matches!(p.jacobian_provider(), Jacobian::FiniteDifference)
+        && !(policy.derivatives == DerivativeFallback::AllowFiniteDifference
+            && n <= 8
+            && n <= policy.max_dense_dimension)
+    {
+        if policy.regime == ProblemRegime::Stiff {
+            return Err(bad("no admitted derivative provider"));
+        }
+        return Ok(EndpointBranch::Explicit);
+    }
+    if !p.is_autonomous()
+        && p.time_derivative_fn().is_none()
+        && policy.derivatives != DerivativeFallback::AllowFiniteDifference
+    {
+        return Err(bad(
+            "implicit route requires autonomy or supplied time derivative",
+        ));
+    }
+    let caps = Rodas5p::capabilities(p, o).map_err(EndpointRefusal::Implicit)?;
+    if (matches!(caps.route, crate::FacadeRoute::DenseFast)
+        || matches!(p.jacobian_provider(), Jacobian::Dense(_)))
+        && n > policy.max_dense_dimension
+    {
+        return Err(bad("dense cap exceeded"));
+    }
+    // Compressed JVP with band is the native existing coloring path. No inferred sparsity.
+    if matches!(caps.route, crate::FacadeRoute::MatrixFree) {
+        return Ok(EndpointBranch::MatrixFree);
+    }
+    if policy.regime == ProblemRegime::Stiff
+        || n <= 8
+        || !policy.replay_safe_callbacks
+        || matches!(p.jacobian_provider(), Jacobian::SparseJvp { .. })
+    {
+        return Ok(EndpointBranch::Protected);
+    }
+    Ok(EndpointBranch::Switching(Box::new(SwitchingConfig {
+        max_dense_dimension: policy.max_dense_dimension,
+        ..SwitchingConfig::route_registry(policy.derivatives)
+    })))
 }
 
 /// Release endpoint candidate, separate from the ordinary facade.
@@ -63,68 +160,21 @@ impl ReleaseEndpoint {
         }
         crate::explicit::validate(p, span, y, o)
             .map_err(|e| SolveError::InvalidInput(e.to_string()))?;
-        let bad = |s: &str| SolveError::InvalidInput(s.into());
-        if policy.max_dense_dimension == 0 {
-            return Err(bad("positive dense cap required"));
-        }
-        if policy.regime == ProblemRegime::Nonstiff
-            || policy.derivatives == DerivativeFallback::Forbidden
-        {
-            if policy.regime == ProblemRegime::Stiff {
-                return Err(bad("stiff route requires derivative authorization"));
-            }
-            return Dopri5::solve(p, span, y, o)
+        match endpoint_branch(p, o, &policy)? {
+            EndpointBranch::Explicit => Dopri5::solve(p, span, y, o)
                 .map(EndpointOutcome::Explicit)
-                .map_err(|e| SolveError::Driver(e.to_string()));
-        }
-        let n = p.dimension();
-        // Only explicit permission to finite-difference and small n.
-        if matches!(p.jacobian_provider(), Jacobian::FiniteDifference)
-            && !(policy.derivatives == DerivativeFallback::AllowFiniteDifference
-                && n <= 8
-                && n <= policy.max_dense_dimension)
-        {
-            if policy.regime == ProblemRegime::Stiff {
-                return Err(bad("no admitted derivative provider"));
+                .map_err(|e| SolveError::Driver(e.to_string())),
+            EndpointBranch::MatrixFree => {
+                VigilODE::solve_matrix_free(p, span, y, o, MfStageSolvePolicy::ColumnTested)
+                    .map(EndpointOutcome::Implicit)
             }
-            return Dopri5::solve(p, span, y, o)
-                .map(EndpointOutcome::Explicit)
-                .map_err(|e| SolveError::Driver(e.to_string()));
+            EndpointBranch::Protected => {
+                Rodas5p::solve(p, span, y, o).map(EndpointOutcome::Implicit)
+            }
+            EndpointBranch::Switching(config) => SwitchingSolver::solve(p, span, y, o, &config)
+                .map(EndpointOutcome::Adaptive)
+                .map_err(|e| SolveError::InvalidInput(e.to_string())),
         }
-        if !p.is_autonomous()
-            && p.time_derivative_fn().is_none()
-            && policy.derivatives != DerivativeFallback::AllowFiniteDifference
-        {
-            return Err(bad(
-                "implicit route requires autonomy or supplied time derivative",
-            ));
-        }
-        let caps = Rodas5p::capabilities(p, o).map_err(SolveError::Unsupported)?;
-        if (matches!(caps.route, crate::FacadeRoute::DenseFast)
-            || matches!(p.jacobian_provider(), Jacobian::Dense(_)))
-            && n > policy.max_dense_dimension
-        {
-            return Err(bad("dense cap exceeded"));
-        }
-        // Compressed JVP with band is the native existing coloring path. No inferred sparsity.
-        if matches!(caps.route, crate::FacadeRoute::MatrixFree) {
-            return VigilODE::solve_matrix_free(p, span, y, o, MfStageSolvePolicy::ColumnTested)
-                .map(EndpointOutcome::Implicit);
-        }
-        if policy.regime == ProblemRegime::Stiff
-            || n <= 8
-            || !policy.replay_safe_callbacks
-            || matches!(p.jacobian_provider(), Jacobian::SparseJvp { .. })
-        {
-            return Rodas5p::solve(p, span, y, o).map(EndpointOutcome::Implicit);
-        }
-        let config = SwitchingConfig {
-            max_dense_dimension: policy.max_dense_dimension,
-            ..SwitchingConfig::route_registry(policy.derivatives)
-        };
-        SwitchingSolver::solve(p, span, y, o, &config)
-            .map(EndpointOutcome::Adaptive)
-            .map_err(|e| SolveError::InvalidInput(e.to_string()))
     }
 
     /// Source-declared damped-rotation split; residual is N, never the full RHS.

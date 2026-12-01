@@ -3,12 +3,12 @@
 //!
 //! DOPRI5 and RODAS5P legs run through the method registry (`MethodRegistry::route` and
 //! `MethodRegistry::solve`), whose adapters are the direct calls `Dopri5::solve` and
-//! `Rodas5p::solve`. The switching adapter is called directly; the registry does not list
-//! it.
+//! `Rodas5p::solve`. The switching adapter is called directly here, with the router's own
+//! configuration and an observed problem; the registry's `switching-window-adapter` adapter
+//! (node UC-P3) is the same call without the observation.
 
 use std::sync::{Arc, OnceLock};
 
-use rodas5p_core::WorkCounters;
 use rodas5p_integrators::{AdaptiveStepConfig, Dopri5StopReason};
 use serde::Serialize;
 
@@ -20,7 +20,7 @@ use crate::problem::{Jacobian, Problem};
 use crate::solution::{Callback, FailureReason, StopRecord};
 use crate::switching::{
     DerivativeFallback, SwitchingConfig, SwitchingDriverStats, SwitchingError, SwitchingMethod,
-    SwitchingSolution, SwitchingSolver,
+    SwitchingSolution, SwitchingSolver, switching_work,
 };
 use crate::{
     MethodChoice, MethodFailure, MethodRegistry, MethodResult, MethodSolveError, StepFailureKind,
@@ -422,29 +422,6 @@ pub(super) fn switching_config() -> SwitchingConfig {
         fallback: DerivativeFallback::AllowFiniteDifference,
         ..SwitchingConfig::default()
     }
-}
-
-/// The full work of a switching solve: the counters of every segment's own driver record
-/// (discarded trials included), and the adapter's totals where they are larger (its
-/// initial screen charges calls outside every segment).
-fn switching_work(solution: &SwitchingSolution) -> WorkCounters {
-    let mut total = WorkCounters::default();
-    for segment in &solution.stats.segments {
-        match &segment.driver {
-            SwitchingDriverStats::Dopri5(stats) => total.accumulate(stats.counters),
-            SwitchingDriverStats::Rodas5p(stats) => total.accumulate(stats.counters.into()),
-        }
-    }
-    let stats = &solution.stats;
-    total.rhs_calls = total.rhs_calls.max(stats.rhs_calls);
-    total.rhs_evaluations = total.rhs_evaluations.max(stats.rhs_calls);
-    total.jacobian_builds = total.jacobian_builds.max(stats.jacobian_builds);
-    total.jvp_vectors = total.jvp_vectors.max(stats.jvp_vectors);
-    total.ft_calls = total.ft_calls.max(stats.ft_calls);
-    total.linear_solves = total.linear_solves.max(stats.linear_solves);
-    total.accepted_steps = stats.accepted_steps as u64;
-    total.rejected_steps = stats.rejected_steps as u64;
-    total
 }
 
 /// Run the switching adapter as one leg. `Err` is its refusal, made before any callback.
