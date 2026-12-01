@@ -3,20 +3,43 @@
   "dag": "VIGILODE-DUAL-v1.0",
   "status": "READY",
   "ready_nodes": [
-    "B0"
+    "A1",
+    "G1"
   ],
   "next_wave": [
-    "B0"
+    "A1",
+    "G1"
   ],
   "nodes": {
     "B0": {
-      "state": "READY",
-      "outcome": null,
-      "evidence_commit": null,
-      "ports": {}
+      "state": "TERMINAL",
+      "outcome": "COMPLETED_POSITIVE_SCOPED",
+      "evidence_commit": "8d545385c2b9692f5c2547480edc2d8dc862d4a4",
+      "ports": {
+        "asset_map": {
+          "availability": "available",
+          "path": "research/vigilode_dual/nodes/B0/asset_map.json",
+          "sha256": "14eed2490724ff4ddc9211e4e29ed5a57ab992adc03acc771d39bccff3fe5841"
+        },
+        "benchmark_contract": {
+          "availability": "available",
+          "path": "research/vigilode_dual/nodes/B0/benchmark_contract.json",
+          "sha256": "ff3c0a4f91a07bf8d6ce3c9efd9aa0592503339eabc6dda80cfddf77d0e6ad86"
+        },
+        "frozen_corpus": {
+          "availability": "available",
+          "path": "research/vigilode_dual/nodes/B0/frozen_corpus.json",
+          "sha256": "ada5f27b151c0e1397195c92d28e9912916ba3f950a3fa485dc95d6e0e103fac"
+        },
+        "baseline_bundle": {
+          "availability": "available",
+          "path": "research/vigilode_dual/nodes/B0/baseline_bundle.json",
+          "sha256": "beb9018cebb7f26dcf36c5aa054e39f5bf186cc3ec69fe154dc7fcee4c8d0c2a"
+        }
+      }
     },
     "A1": {
-      "state": "PENDING",
+      "state": "READY",
       "outcome": null,
       "evidence_commit": null,
       "ports": {}
@@ -40,7 +63,7 @@
       "ports": {}
     },
     "G1": {
-      "state": "PENDING",
+      "state": "READY",
       "outcome": null,
       "evidence_commit": null,
       "ports": {}
