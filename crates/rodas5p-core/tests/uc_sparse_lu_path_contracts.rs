@@ -6,13 +6,17 @@
 //!   the supernodal path is another elimination with the same solution up to
 //!   rounding;
 //! - both forced paths factor, solve and refactorize on one symbolic analysis;
+//! - the threshold path (owner decision OD-7) is the default value of the type
+//!   and takes the simplicial path below its constant and the supernodal path
+//!   above it; the constructors without a path keep the library's selection;
 //! - validation and the refusal of a solve without a factorization do not
 //!   depend on the path.
 
 use rodas5p_core::{CoreError, SparseDirectSolver, SparseLuPath, WorkCounters};
 
-const PATHS: [SparseLuPath; 3] = [
+const PATHS: [SparseLuPath; 4] = [
     SparseLuPath::LibraryDefault,
+    SparseLuPath::FlopThreshold,
     SparseLuPath::Simplicial,
     SparseLuPath::Supernodal,
 ];
@@ -113,7 +117,7 @@ fn solve_on(
         Some(path) => SparseDirectSolver::try_new_symbolic_with_path(n, col_ptr, row_idx, path),
     }
     .expect("symbolic analysis");
-    assert_eq!(solver.path(), path.unwrap_or_default());
+    assert_eq!(solver.path(), path.unwrap_or(SparseLuPath::LibraryDefault));
     let mut counters = WorkCounters::default();
     solver
         .refactorize(col_ptr, row_idx, values, &mut counters)
@@ -164,6 +168,44 @@ fn at_a_small_order_the_library_selects_the_simplicial_path() {
     let known = known_solution(n);
     assert!(max_error(&supernodal, &known) <= 1.0e-12);
     assert!(max_error(&simplicial, &known) <= 1.0e-12);
+}
+
+#[test]
+fn the_threshold_path_is_the_default_value_and_decides_at_its_own_constant() {
+    assert_eq!(SparseLuPath::default(), SparseLuPath::FlopThreshold);
+    let on = |path, (col_ptr, row_idx, values): &(Vec<usize>, Vec<usize>, Vec<f64>)| {
+        bits(&solve_on(Some(path), col_ptr, row_idx, values).0)
+    };
+    // estimated flops per stored entry: below 10 at 144 unknowns in 2D and at
+    // 27 in 3D, between 10 and the library's 40 at 576 and at 216 (UC-P1)
+    for (dim, m, supernodal) in [(2, 12, false), (3, 3, false), (2, 24, true), (3, 6, true)] {
+        let matrix = stage_matrix(dim, m, 3.0);
+        let label = format!("{dim}D m = {m}");
+        let threshold = on(SparseLuPath::FlopThreshold, &matrix);
+        let (simplicial, dense_blocks) = (
+            on(SparseLuPath::Simplicial, &matrix),
+            on(SparseLuPath::Supernodal, &matrix),
+        );
+        assert_ne!(
+            simplicial, dense_blocks,
+            "{label}: the case separates the paths"
+        );
+        assert_eq!(
+            threshold,
+            if supernodal {
+                dense_blocks
+            } else {
+                simplicial.clone()
+            },
+            "{label}"
+        );
+        // the library's constant is the higher one
+        assert_eq!(
+            on(SparseLuPath::LibraryDefault, &matrix),
+            simplicial,
+            "{label}"
+        );
+    }
 }
 
 #[test]

@@ -8,6 +8,14 @@ use faer::{Conj, MatMut, Par};
 
 use crate::{CoreError, CoreResult, WorkCounters};
 
+/// Estimated flops per stored entry of the factors above which
+/// [`SparseLuPath::FlopThreshold`] selects the supernodal path.
+pub const SPARSE_LU_FLOPS_PER_ENTRY: f64 = 10.0;
+
+/// The library's own constant (faer 0.24, `LU_SUPERNODAL_RATIO_FACTOR`, not
+/// public): its threshold parameter is a multiple of it.
+const LIBRARY_FLOPS_PER_ENTRY: f64 = 40.0;
+
 /// Numeric path of the sparse LU, fixed by the symbolic analysis.
 ///
 /// The library selects the supernodal path only when its estimate of the
@@ -18,12 +26,22 @@ use crate::{CoreError, CoreResult, WorkCounters};
 /// followed by a few solves (research run
 /// `research/unified_combination_referee_20261201`, finding K2b). The two
 /// paths return the same solution up to rounding, not bit for bit.
+///
+/// The default is [`SparseLuPath::FlopThreshold`] (owner decision OD-7 of that
+/// run). The constructors that take no path keep the library's selection.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SparseLuPath {
     /// The library's own selection from the pattern. This is what
     /// [`SparseDirectSolver::try_new_symbolic`] uses.
-    #[default]
     LibraryDefault,
+    /// The library's estimate with a lower constant: supernodal when the
+    /// estimated flops per stored entry of the factors exceed
+    /// [`SPARSE_LU_FLOPS_PER_ENTRY`], simplicial otherwise. Decided by the
+    /// pattern alone. The constant was read off measurements of one
+    /// factorization and eight solves on seven pattern families on one host
+    /// (node UC-P1); it was not validated on other data.
+    #[default]
+    FlopThreshold,
     /// Column-by-column factorization, whatever the pattern.
     Simplicial,
     /// Factorization by dense blocks of columns, whatever the pattern.
@@ -98,6 +116,12 @@ impl SparseDirectSolver {
 
         let params = match path {
             SparseLuPath::LibraryDefault => LuSymbolicParams::default(),
+            SparseLuPath::FlopThreshold => LuSymbolicParams {
+                supernodal_flop_ratio_threshold: SupernodalThreshold(
+                    SPARSE_LU_FLOPS_PER_ENTRY / LIBRARY_FLOPS_PER_ENTRY,
+                ),
+                ..LuSymbolicParams::default()
+            },
             SparseLuPath::Simplicial => LuSymbolicParams {
                 supernodal_flop_ratio_threshold: SupernodalThreshold::FORCE_SIMPLICIAL,
                 ..LuSymbolicParams::default()

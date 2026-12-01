@@ -1,0 +1,16 @@
+{
+ "schema": "vigilode.uc20261201.node-result.v1",
+ "node": "OD-7",
+ "scope": "threshold path of the sparse LU as the default value of SparseLuPath; constructors without a path unchanged",
+ "owner_approval": {"date": "2026-12-01", "text": "제안 승인"},
+ "verdict": "PASS",
+ "constant_flops_per_entry": 10,
+ "toolchain": "1.94.1 (pinned), profile measurement",
+ "tests": {
+  "vigilode_full_no_fail_fast": {"passed": 704, "failed": 0, "ignored": 7},
+  "rodas5p_core": {"uc_sparse_lu_path_contracts": 5, "sparse_direct_contract": 2, "production_audit_sparse": 3, "failed": 0},
+  "rodas5p_integrators": {"uc_sparse_lu_client_contracts": 5, "failed": 0}
+ },
+ "mutations": {"applied": 4, "detected": 4},
+ "not_done": ["timing", "independent review", "release profile", "workspace suite", "hosted CI"]
+}

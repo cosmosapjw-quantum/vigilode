@@ -250,6 +250,7 @@ fn the_lu_path_changes_the_rounding_and_nothing_else() {
         };
         for path in [
             SparseLuPath::LibraryDefault,
+            SparseLuPath::FlopThreshold,
             SparseLuPath::Simplicial,
             SparseLuPath::Supernodal,
         ] {

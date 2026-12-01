@@ -38,10 +38,14 @@ use vigilode::{
 
 type Calls = Arc<AtomicUsize>;
 
-const PATHS: [(SparseLuPath, SparseLuPathRecord); 3] = [
+const PATHS: [(SparseLuPath, SparseLuPathRecord); 4] = [
     (
         SparseLuPath::LibraryDefault,
         SparseLuPathRecord::LibraryDefault,
+    ),
+    (
+        SparseLuPath::FlopThreshold,
+        SparseLuPathRecord::FlopThreshold,
     ),
     (SparseLuPath::Simplicial, SparseLuPathRecord::Simplicial),
     (SparseLuPath::Supernodal, SparseLuPathRecord::Supernodal),
@@ -413,12 +417,12 @@ fn a_registry_run_is_the_direct_client_run_on_a_general_time_dependent_pattern()
 fn the_record_serializes_the_path() {
     let grid = GridOperator::new(2, 6, 0.3, 4.0);
     let (problem, y0) = (grid_problem(&grid), grid.initial_state());
-    for (path, name) in
-        PATHS
-            .map(|(path, _)| path)
-            .into_iter()
-            .zip(["library-default", "simplicial", "supernodal"])
-    {
+    for (path, name) in PATHS.map(|(path, _)| path).into_iter().zip([
+        "library-default",
+        "flop-threshold",
+        "simplicial",
+        "supernodal",
+    ]) {
         let run = VigilODE::solve_sparse(&problem, (0.0, 0.1), &y0, &grid_options(1e-4), path)
             .expect("a run");
         let record = serde_json::to_value(&run.stats.driver_work).expect("a record");
