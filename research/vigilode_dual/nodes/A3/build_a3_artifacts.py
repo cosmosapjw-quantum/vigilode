@@ -318,13 +318,13 @@ def main() -> None:
         "binary_sha256": bin_sha,
         "timing_authority": "diagnostic_only",
         "rust_test_suites": {
-            "a3_router_and_transaction_contracts": {"passed": 7, "failed": 0},
+            "a3_router_and_transaction_contracts": {"passed": 8, "failed": 0},
             "uc_p3_front_door_adapters": {"passed": 5, "failed": 0},
             "unified_frontend_contracts": {"passed": 31, "failed": 0},
             "uc_sparse_route_contracts": {"passed": 7, "failed": 0},
             "a1_feature_and_legality_contracts": {"passed": 7, "failed": 0},
             "a2_backend_and_probe_contracts": {"passed": 7, "failed": 0},
-            "total_passed": 64,
+            "total_passed": 65,
             "total_failed": 0,
         },
         "transaction_stress_audits": stress_list,
@@ -412,7 +412,7 @@ Implemented opt-in causal routing consumer in `crates/vigilode/src/routing_a3.rs
 
 ## 4. Verification, Transaction Stress Audits & Frozen Handoff (`C6`, `C7`, `C9`, `C10`)
 
-- **Rust Test Suites:** `64/64` PASS (`a3_router_and_transaction_contracts` 7/7, `uc_p3_front_door_adapters` 5/5, `unified_frontend_contracts` 31/31, `uc_sparse_route_contracts` 7/7, `a1` 7/7, `a2` 7/7).
+- **Rust Test Suites:** `65/65` PASS (`a3_router_and_transaction_contracts` 8/8, `uc_p3_front_door_adapters` 5/5, `unified_frontend_contracts` 31/31, `uc_sparse_route_contracts` 7/7, `a1` 7/7, `a2` 7/7).
 - **Transaction Stress Audits (`dual_a3_router audit`):** Periodic mid-trajectory reaction (`{per_tx['accepted_steps_primary']}` primary accepted steps, `t_acc={per_tx['t_acc']:.4f}`, `100%` RHS/JVP callback conservation, `rel_l2={per_tx['rel_l2_vs_sparse_ref']:.2e}` vs direct sparse), Sphere mid-trajectory reaction (`{sph_tx['accepted_steps_primary']}` primary accepted steps, `t_acc={sph_tx['t_acc']:.4f}`, `100%` callback conservation), wrong separable declaration recovered cleanly via `SeparableMode::Verified` fallback, plus all permission & `0`-callback refusal checks PASS.
 - **Ledger Replay:** `{len(obs_lines)}` replay-verified training observations (`status_counts={status_counts}`).
 - **Frozen A4 Candidate:** `{frozen_primary}` (companion: `{frozen_companion}`). {selection_reason}
@@ -440,7 +440,7 @@ Implemented opt-in causal routing consumer in `crates/vigilode/src/routing_a3.rs
         ),
         "reason": (
             f"All A3 R1-R10 and C1-C10 contracts executed: 12<=12 recipes with MathHarness budgeted choice "
-            f"(2 selected), 64/64 focused & UC-P3/frontend regression tests PASS, live mid-trajectory accepted-state "
+            f"(2 selected), 65/65 focused & UC-P3/frontend regression tests PASS, live mid-trajectory accepted-state "
             f"transaction fallback with 100% callback conservation, and {len(obs_lines)} replay-verified training observations. "
             f"a3_cand1_static_tx reaches {c1_gm:.2f}x warm geomean vs rc2_banded ({c1s['warm_wall_vs_fixed_simple_rule']['geomean']:.2f}x "
             f"vs fixed_simple_rule, worst regret {c1_wreg:.2f}x) and a3_cand2_stage0probe_tx reaches {c2_gm:.2f}x "
@@ -485,7 +485,7 @@ Implemented opt-in causal routing consumer in `crates/vigilode/src/routing_a3.rs
             "C3": {"status": "DONE", "evidence": "crates/vigilode/src/routing_a3.rs", "reason": "Implemented pre-callback validation, Attempt-1 Stage-0 probe charging, and accepted-state (t_acc, y_acc) transaction fallback."},
             "C4": {"status": "DONE", "evidence": "research/vigilode_dual/nodes/A3/run_a3.py", "reason": "Locked 18 non-holdout training runs, 6-rtol calibration, core-0 rotated interleaved warm & cold blocks; zero A4 rows."},
             "C5": {"status": "DONE", "evidence": "crates/vigilode/src/routing_a3.rs", "reason": "Added executable opt-in Rust consumer and dual_a3_router harness without mutating any published default route."},
-            "C6": {"status": "DONE", "evidence": "crates/vigilode/tests/a3_router_and_transaction_contracts.rs", "reason": "Passed 64/64 focused A3, UC-P3, unified frontend, sparse, A1, and A2 contract tests plus live audit stress suite."},
+            "C6": {"status": "DONE", "evidence": "crates/vigilode/tests/a3_router_and_transaction_contracts.rs", "reason": "Passed 65/65 focused A3, UC-P3, unified frontend, sparse, A1, and A2 contract tests plus live audit stress suite."},
             "C7": {"status": "DONE", "evidence": "research/vigilode_dual/nodes/A3/router_regressions.json", "reason": "Verified <=1e-14 operator parity and independent reference accuracy across all 18 cases plus mid-trajectory fallback parity."},
             "C8": {"status": "DONE", "evidence": "research/vigilode_dual/nodes/A3/observations.jsonl", "reason": "Measured actual charged policy execution (not oracle simulation) vs rc2_banded, fixed_simple_rule, and sparse_lu controls."},
             "C9": {"status": c9_status, "evidence": "research/vigilode_dual/nodes/A3/raw/c9_review.json" if c9_data else "pending", "reason": c9_summary},
