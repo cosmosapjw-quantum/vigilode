@@ -1,0 +1,1218 @@
+{
+  "schema": "vigilode-dual-a4-r-spec-v1",
+  "node": "A4",
+  "track": "routing",
+  "consumed_nodes": {
+    "A3": "c1908a63551eae2890e420ef42c09c1c609b4cd4"
+  },
+  "authentication": {
+    "hashes": {
+      "A3_RESULT": {
+        "path": "research/vigilode_dual/nodes/A3/RESULT.json",
+        "sha256": "4ceb732458a30bf73ac5e59fc86bfdc3faf91f51c49a3c14ba4d2c83e7d3a6e2"
+      },
+      "A3_router_candidate": {
+        "path": "research/vigilode_dual/nodes/A3/router_candidate.json",
+        "sha256": "26eb99e58137901989d8676de4a41212188f44795fedea5cb55b200dec4dd585"
+      },
+      "B0_frozen_corpus": {
+        "path": "research/vigilode_dual/nodes/B0/frozen_corpus.json",
+        "sha256": "ada5f27b151c0e1397195c92d28e9912916ba3f950a3fa485dc95d6e0e103fac"
+      },
+      "B0_benchmark_contract": {
+        "path": "research/vigilode_dual/nodes/B0/benchmark_contract.json",
+        "sha256": "ff3c0a4f91a07bf8d6ce3c9efd9aa0592503339eabc6dda80cfddf77d0e6ad86"
+      },
+      "CORPUS": {
+        "path": "docs/ssot/vigilode-dual-20261202/CORPUS.json",
+        "sha256": "b4721c93516baf544a701e713d6162085e963c480fbe5230185fda2157a7471d"
+      },
+      "DUAL_SSOT": {
+        "path": "DUAL_SSOT.json",
+        "sha256": "4e3f35b4898854d3f8d284170d23d625fae9958c1e90f9be363baa9c1b6ebc20"
+      },
+      "MOL_REFERENCES": {
+        "path": "docs/vigilode_vr5a_release_switcher_20261129/MOL_REFERENCES.json",
+        "sha256": "7ba97b41010a1da667b0c29b1585c6ba4b5330de435d3ab0ad6d2df1b01d5c85"
+      },
+      "R2_vr5a_RESULTS": {
+        "commit": "d9748b44256e0dcec771be988e2e56c15b333c0c",
+        "path": "docs/vigilode_vr5a_release_switcher_20261129/RESULTS.json",
+        "sha256": "000703c6942c3ee6a85d541e7722dfc9dbd9940ef0df3839530bd5c41312b36c"
+      },
+      "R2_VALIDATION_LOCK": {
+        "commit": "d9748b44256e0dcec771be988e2e56c15b333c0c",
+        "path": "docs/ssot/vigilode-r2-20261201/VALIDATION_LOCK.json",
+        "sha256": "619aeaba896b50b452fe4305b0aad849fc6fafb2ca33ff2cfb10daf1fd3a4ee9"
+      }
+    },
+    "locked_candidates": {
+      "primary": {
+        "name": "a3_cand1_static_tx",
+        "recipe_id": "82048ea0b4d93d42eb0221b03c50d1e1f77b8b06036de075233bf455a0b6c4a7",
+        "policy": "CausalRoutePolicy::Cand1StaticTx",
+        "entry_points": [
+          "vigilode::VigilODE::solve_routed_causal",
+          "vigilode::VigilODE::solve_routed_causal_with_workspace"
+        ],
+        "rust_module": "crates/vigilode/src/routing_a3.rs"
+      },
+      "companion": {
+        "name": "a3_cand2_stage0probe_tx",
+        "recipe_id": "469fb8b0ae4c1d90e0d28fba235d9bd20625591b209f54809a6e6a7107053dd1",
+        "policy": "CausalRoutePolicy::Cand2Stage0ProbeTx",
+        "entry_points": [
+          "vigilode::VigilODE::solve_routed_causal",
+          "vigilode::VigilODE::solve_routed_causal_with_workspace"
+        ],
+        "rust_module": "crates/vigilode/src/routing_a3.rs"
+      },
+      "control": {
+        "name": "fixed_simple_rule",
+        "policy": "CausalRoutePolicy::FixedSimpleRule"
+      },
+      "max_native_new_candidates": 0,
+      "max_theory_recipes": 0,
+      "retuned": false
+    }
+  },
+  "sympy_proofs": {
+    "schema": "vigilode-dual-a4-sympy-proofs-v1",
+    "geometric_mean_block_scale_invariance": {
+      "identity": "geomean_b(s_b * t_{a,b}) = geomean_b(s_b) * geomean_b(t_{a,b})",
+      "homogeneity_residual": "0",
+      "arm_ratio_residual": "0",
+      "proved": true
+    },
+    "paired_log_ratio_shift_cancellation": {
+      "identity": "log((s_b * t_base_b) / (s_b * t_cand_b)) = log(t_base_b / t_cand_b)",
+      "residual": "0",
+      "regret_reciprocity_residual": "0",
+      "proved": true
+    },
+    "bootstrap_note": "Seeded paired bootstrap (seed=20261202, 2000 resamples across matched rows) reports 5th/50th/95th percentiles as descriptive small-sample uncertainty, never a universal proof."
+  },
+  "denominators": {
+    "A_holdout_count": 16,
+    "A_holdout_rows": [
+      {
+        "cohort": "A_holdout",
+        "case_id": "A-H1",
+        "geometry": "dirichlet",
+        "shape": [
+          36,
+          44
+        ],
+        "n": 1584,
+        "contrast": 1.0,
+        "D": 0.025,
+        "q_scale": 0.0,
+        "T": 0.25,
+        "target": 1e-05,
+        "a_k": 0.001,
+        "sp_pattern_is_banded": true,
+        "rc2_default_sparse_jvp_route": "rc2_banded (Rodas5p::solve lowers SparseJvp)",
+        "output_scope": "endpoint_[0,T]"
+      },
+      {
+        "cohort": "A_holdout",
+        "case_id": "A-H1",
+        "geometry": "dirichlet",
+        "shape": [
+          36,
+          44
+        ],
+        "n": 1584,
+        "contrast": 1.0,
+        "D": 0.025,
+        "q_scale": 0.0,
+        "T": 0.25,
+        "target": 1e-07,
+        "a_k": 0.001,
+        "sp_pattern_is_banded": true,
+        "rc2_default_sparse_jvp_route": "rc2_banded (Rodas5p::solve lowers SparseJvp)",
+        "output_scope": "endpoint_[0,T]"
+      },
+      {
+        "cohort": "A_holdout",
+        "case_id": "A-H2",
+        "geometry": "dirichlet",
+        "shape": [
+          36,
+          44
+        ],
+        "n": 1584,
+        "contrast": 1.12,
+        "D": 0.04,
+        "q_scale": 2.0,
+        "T": 0.15,
+        "target": 1e-05,
+        "a_k": 0.001,
+        "sp_pattern_is_banded": true,
+        "rc2_default_sparse_jvp_route": "rc2_banded (Rodas5p::solve lowers SparseJvp)",
+        "output_scope": "endpoint_[0,T]"
+      },
+      {
+        "cohort": "A_holdout",
+        "case_id": "A-H2",
+        "geometry": "dirichlet",
+        "shape": [
+          36,
+          44
+        ],
+        "n": 1584,
+        "contrast": 1.12,
+        "D": 0.04,
+        "q_scale": 2.0,
+        "T": 0.15,
+        "target": 1e-07,
+        "a_k": 0.001,
+        "sp_pattern_is_banded": true,
+        "rc2_default_sparse_jvp_route": "rc2_banded (Rodas5p::solve lowers SparseJvp)",
+        "output_scope": "endpoint_[0,T]"
+      },
+      {
+        "cohort": "A_holdout",
+        "case_id": "A-H3",
+        "geometry": "periodic",
+        "shape": [
+          40,
+          48
+        ],
+        "n": 1920,
+        "contrast": 2.5,
+        "D": 0.02,
+        "q_scale": 1.0,
+        "T": 0.3,
+        "target": 1e-05,
+        "a_k": 0.001,
+        "sp_pattern_is_banded": false,
+        "rc2_default_sparse_jvp_route": "protected_jf (periodic wrap makes lower+upper >= n-1 -> is_banded=false)",
+        "output_scope": "endpoint_[0,T]"
+      },
+      {
+        "cohort": "A_holdout",
+        "case_id": "A-H3",
+        "geometry": "periodic",
+        "shape": [
+          40,
+          48
+        ],
+        "n": 1920,
+        "contrast": 2.5,
+        "D": 0.02,
+        "q_scale": 1.0,
+        "T": 0.3,
+        "target": 1e-07,
+        "a_k": 0.001,
+        "sp_pattern_is_banded": false,
+        "rc2_default_sparse_jvp_route": "protected_jf (periodic wrap makes lower+upper >= n-1 -> is_banded=false)",
+        "output_scope": "endpoint_[0,T]"
+      },
+      {
+        "cohort": "A_holdout",
+        "case_id": "A-H4",
+        "geometry": "dirichlet",
+        "shape": [
+          18,
+          14,
+          10
+        ],
+        "n": 2520,
+        "contrast": 1.15,
+        "D": 0.025,
+        "q_scale": 4.0,
+        "T": 0.2,
+        "target": 1e-05,
+        "a_k": 0.001,
+        "sp_pattern_is_banded": true,
+        "rc2_default_sparse_jvp_route": "rc2_banded (Rodas5p::solve lowers SparseJvp)",
+        "output_scope": "endpoint_[0,T]"
+      },
+      {
+        "cohort": "A_holdout",
+        "case_id": "A-H4",
+        "geometry": "dirichlet",
+        "shape": [
+          18,
+          14,
+          10
+        ],
+        "n": 2520,
+        "contrast": 1.15,
+        "D": 0.025,
+        "q_scale": 4.0,
+        "T": 0.2,
+        "target": 1e-07,
+        "a_k": 0.001,
+        "sp_pattern_is_banded": true,
+        "rc2_default_sparse_jvp_route": "rc2_banded (Rodas5p::solve lowers SparseJvp)",
+        "output_scope": "endpoint_[0,T]"
+      },
+      {
+        "cohort": "A_holdout",
+        "case_id": "A-H5",
+        "geometry": "dirichlet",
+        "shape": [
+          64,
+          10,
+          6
+        ],
+        "n": 3840,
+        "contrast": 2.0,
+        "D": 0.035,
+        "q_scale": 2.0,
+        "T": 0.15,
+        "target": 1e-05,
+        "a_k": 0.001,
+        "sp_pattern_is_banded": true,
+        "rc2_default_sparse_jvp_route": "rc2_banded (Rodas5p::solve lowers SparseJvp)",
+        "output_scope": "endpoint_[0,T]"
+      },
+      {
+        "cohort": "A_holdout",
+        "case_id": "A-H5",
+        "geometry": "dirichlet",
+        "shape": [
+          64,
+          10,
+          6
+        ],
+        "n": 3840,
+        "contrast": 2.0,
+        "D": 0.035,
+        "q_scale": 2.0,
+        "T": 0.15,
+        "target": 1e-07,
+        "a_k": 0.001,
+        "sp_pattern_is_banded": true,
+        "rc2_default_sparse_jvp_route": "rc2_banded (Rodas5p::solve lowers SparseJvp)",
+        "output_scope": "endpoint_[0,T]"
+      },
+      {
+        "cohort": "A_holdout",
+        "case_id": "A-H6",
+        "geometry": "periodic",
+        "shape": [
+          20,
+          16,
+          12
+        ],
+        "n": 3840,
+        "contrast": 4.0,
+        "D": 0.02,
+        "q_scale": 1.0,
+        "T": 0.2,
+        "target": 1e-05,
+        "a_k": 0.001,
+        "sp_pattern_is_banded": false,
+        "rc2_default_sparse_jvp_route": "protected_jf (periodic wrap makes lower+upper >= n-1 -> is_banded=false)",
+        "output_scope": "endpoint_[0,T]"
+      },
+      {
+        "cohort": "A_holdout",
+        "case_id": "A-H6",
+        "geometry": "periodic",
+        "shape": [
+          20,
+          16,
+          12
+        ],
+        "n": 3840,
+        "contrast": 4.0,
+        "D": 0.02,
+        "q_scale": 1.0,
+        "T": 0.2,
+        "target": 1e-07,
+        "a_k": 0.001,
+        "sp_pattern_is_banded": false,
+        "rc2_default_sparse_jvp_route": "protected_jf (periodic wrap makes lower+upper >= n-1 -> is_banded=false)",
+        "output_scope": "endpoint_[0,T]"
+      },
+      {
+        "cohort": "A_holdout",
+        "case_id": "A-H7",
+        "geometry": "sphere",
+        "shape": [
+          48,
+          96
+        ],
+        "n": 4608,
+        "contrast": 1.0,
+        "D": 0.03,
+        "q_scale": 0.0,
+        "T": 0.2,
+        "target": 1e-05,
+        "a_k": 0.001,
+        "sp_pattern_is_banded": true,
+        "rc2_default_sparse_jvp_route": "rc2_banded (half-bandwidth = np, Rodas5p::solve lowers SparseJvp)",
+        "output_scope": "endpoint_[0,T]"
+      },
+      {
+        "cohort": "A_holdout",
+        "case_id": "A-H7",
+        "geometry": "sphere",
+        "shape": [
+          48,
+          96
+        ],
+        "n": 4608,
+        "contrast": 1.0,
+        "D": 0.03,
+        "q_scale": 0.0,
+        "T": 0.2,
+        "target": 1e-07,
+        "a_k": 0.001,
+        "sp_pattern_is_banded": true,
+        "rc2_default_sparse_jvp_route": "rc2_banded (half-bandwidth = np, Rodas5p::solve lowers SparseJvp)",
+        "output_scope": "endpoint_[0,T]"
+      },
+      {
+        "cohort": "A_holdout",
+        "case_id": "A-H8",
+        "geometry": "sphere",
+        "shape": [
+          80,
+          160
+        ],
+        "n": 12800,
+        "contrast": 2.0,
+        "D": 0.03,
+        "q_scale": 1.0,
+        "T": 0.2,
+        "target": 1e-05,
+        "a_k": 0.001,
+        "sp_pattern_is_banded": true,
+        "rc2_default_sparse_jvp_route": "rc2_banded (half-bandwidth = np, Rodas5p::solve lowers SparseJvp)",
+        "output_scope": "endpoint_[0,T]"
+      },
+      {
+        "cohort": "A_holdout",
+        "case_id": "A-H8",
+        "geometry": "sphere",
+        "shape": [
+          80,
+          160
+        ],
+        "n": 12800,
+        "contrast": 2.0,
+        "D": 0.03,
+        "q_scale": 1.0,
+        "T": 0.2,
+        "target": 1e-07,
+        "a_k": 0.001,
+        "sp_pattern_is_banded": true,
+        "rc2_default_sparse_jvp_route": "rc2_banded (half-bandwidth = np, Rodas5p::solve lowers SparseJvp)",
+        "output_scope": "endpoint_[0,T]"
+      }
+    ],
+    "historical_qualified_count": 34,
+    "historical_qualified_breakdown": {
+      "MOL": 24,
+      "UC_sphere": 4,
+      "general_original": 6
+    },
+    "historical_mol_rows": [
+      {
+        "cohort": "historical_mol",
+        "case_id": "line_p129",
+        "n": 33,
+        "cells": [
+          33
+        ],
+        "bc": [
+          "P"
+        ],
+        "tf": 0.12,
+        "target": 1e-05,
+        "a_k": 1.0,
+        "reference_proxy": 4.489478120834788e-15,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "line_p129",
+        "n": 33,
+        "cells": [
+          33
+        ],
+        "bc": [
+          "P"
+        ],
+        "tf": 0.12,
+        "target": 1e-07,
+        "a_k": 1.0,
+        "reference_proxy": 4.489478120834788e-15,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "line_p129",
+        "n": 33,
+        "cells": [
+          33
+        ],
+        "bc": [
+          "P"
+        ],
+        "tf": 0.12,
+        "target": 1e-09,
+        "a_k": 1.0,
+        "reference_proxy": 4.489478120834788e-15,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "line_d97",
+        "n": 121,
+        "cells": [
+          121
+        ],
+        "bc": [
+          "D"
+        ],
+        "tf": 0.12,
+        "target": 1e-05,
+        "a_k": 1.0,
+        "reference_proxy": 7.609660922052175e-14,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "line_d97",
+        "n": 121,
+        "cells": [
+          121
+        ],
+        "bc": [
+          "D"
+        ],
+        "tf": 0.12,
+        "target": 1e-07,
+        "a_k": 1.0,
+        "reference_proxy": 7.609660922052175e-14,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "line_d97",
+        "n": 121,
+        "cells": [
+          121
+        ],
+        "bc": [
+          "D"
+        ],
+        "tf": 0.12,
+        "target": 1e-09,
+        "a_k": 1.0,
+        "reference_proxy": 7.609660922052175e-14,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "aspect_x",
+        "n": 425,
+        "cells": [
+          25,
+          17
+        ],
+        "bc": [
+          "P",
+          "N"
+        ],
+        "tf": 0.08,
+        "target": 1e-05,
+        "a_k": 1.0,
+        "reference_proxy": 4.4807023907180235e-15,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "aspect_x",
+        "n": 425,
+        "cells": [
+          25,
+          17
+        ],
+        "bc": [
+          "P",
+          "N"
+        ],
+        "tf": 0.08,
+        "target": 1e-07,
+        "a_k": 1.0,
+        "reference_proxy": 4.4807023907180235e-15,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "aspect_x",
+        "n": 425,
+        "cells": [
+          25,
+          17
+        ],
+        "bc": [
+          "P",
+          "N"
+        ],
+        "tf": 0.08,
+        "target": 1e-09,
+        "a_k": 1.0,
+        "reference_proxy": 4.4807023907180235e-15,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "aspect_y",
+        "n": 405,
+        "cells": [
+          15,
+          27
+        ],
+        "bc": [
+          "N",
+          "P"
+        ],
+        "tf": 0.08,
+        "target": 1e-05,
+        "a_k": 1.0,
+        "reference_proxy": 6.581286896321823e-15,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "aspect_y",
+        "n": 405,
+        "cells": [
+          15,
+          27
+        ],
+        "bc": [
+          "N",
+          "P"
+        ],
+        "tf": 0.08,
+        "target": 1e-07,
+        "a_k": 1.0,
+        "reference_proxy": 6.581286896321823e-15,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "aspect_y",
+        "n": 405,
+        "cells": [
+          15,
+          27
+        ],
+        "bc": [
+          "N",
+          "P"
+        ],
+        "tf": 0.08,
+        "target": 1e-09,
+        "a_k": 1.0,
+        "reference_proxy": 6.581286896321823e-15,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "periodic2",
+        "n": 525,
+        "cells": [
+          25,
+          21
+        ],
+        "bc": [
+          "P",
+          "P"
+        ],
+        "tf": 0.12,
+        "target": 1e-05,
+        "a_k": 1.0,
+        "reference_proxy": 2.0390791797748176e-14,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "periodic2",
+        "n": 525,
+        "cells": [
+          25,
+          21
+        ],
+        "bc": [
+          "P",
+          "P"
+        ],
+        "tf": 0.12,
+        "target": 1e-07,
+        "a_k": 1.0,
+        "reference_proxy": 2.0390791797748176e-14,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "periodic2",
+        "n": 525,
+        "cells": [
+          25,
+          21
+        ],
+        "bc": [
+          "P",
+          "P"
+        ],
+        "tf": 0.12,
+        "target": 1e-09,
+        "a_k": 1.0,
+        "reference_proxy": 2.0390791797748176e-14,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "mixed3",
+        "n": 450,
+        "cells": [
+          10,
+          9,
+          5
+        ],
+        "bc": [
+          "P",
+          "N",
+          "D"
+        ],
+        "tf": 0.12,
+        "target": 1e-05,
+        "a_k": 1.0,
+        "reference_proxy": 1.3401783494772115e-15,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "mixed3",
+        "n": 450,
+        "cells": [
+          10,
+          9,
+          5
+        ],
+        "bc": [
+          "P",
+          "N",
+          "D"
+        ],
+        "tf": 0.12,
+        "target": 1e-07,
+        "a_k": 1.0,
+        "reference_proxy": 1.3401783494772115e-15,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "mixed3",
+        "n": 450,
+        "cells": [
+          10,
+          9,
+          5
+        ],
+        "bc": [
+          "P",
+          "N",
+          "D"
+        ],
+        "tf": 0.12,
+        "target": 1e-09,
+        "a_k": 1.0,
+        "reference_proxy": 1.3401783494772115e-15,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "sphere",
+        "n": 512,
+        "cells": [
+          16,
+          32
+        ],
+        "bc": null,
+        "tf": 0.12,
+        "target": 1e-05,
+        "a_k": 1.0,
+        "reference_proxy": 3.734010578615372e-14,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "sphere",
+        "n": 512,
+        "cells": [
+          16,
+          32
+        ],
+        "bc": null,
+        "tf": 0.12,
+        "target": 1e-07,
+        "a_k": 1.0,
+        "reference_proxy": 3.734010578615372e-14,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "sphere",
+        "n": 512,
+        "cells": [
+          16,
+          32
+        ],
+        "bc": null,
+        "tf": 0.12,
+        "target": 1e-09,
+        "a_k": 1.0,
+        "reference_proxy": 3.734010578615372e-14,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "allen",
+        "n": 93,
+        "cells": [
+          93
+        ],
+        "bc": [
+          "N"
+        ],
+        "tf": 0.25,
+        "target": 1e-05,
+        "a_k": 1.0,
+        "reference_proxy": 9.812165957085722e-16,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "allen",
+        "n": 93,
+        "cells": [
+          93
+        ],
+        "bc": [
+          "N"
+        ],
+        "tf": 0.25,
+        "target": 1e-07,
+        "a_k": 1.0,
+        "reference_proxy": 9.812165957085722e-16,
+        "output_scope": "endpoint_[0,tf]"
+      },
+      {
+        "cohort": "historical_mol",
+        "case_id": "allen",
+        "n": 93,
+        "cells": [
+          93
+        ],
+        "bc": [
+          "N"
+        ],
+        "tf": 0.25,
+        "target": 1e-09,
+        "a_k": 1.0,
+        "reference_proxy": 9.812165957085722e-16,
+        "output_scope": "endpoint_[0,tf]"
+      }
+    ],
+    "historical_uc_sphere_rows": [
+      {
+        "cohort": "historical_uc_sphere",
+        "case_id": "UC-S1-variable-64x128",
+        "nt": 64,
+        "np": 128,
+        "n": 8192,
+        "target": 0.0001,
+        "a_k": 0.001,
+        "span": [
+          0,
+          0.2
+        ],
+        "output_scope": "endpoint_[0,0.2]"
+      },
+      {
+        "cohort": "historical_uc_sphere",
+        "case_id": "UC-S1-variable-64x128",
+        "nt": 64,
+        "np": 128,
+        "n": 8192,
+        "target": 1e-06,
+        "a_k": 0.001,
+        "span": [
+          0,
+          0.2
+        ],
+        "output_scope": "endpoint_[0,0.2]"
+      },
+      {
+        "cohort": "historical_uc_sphere",
+        "case_id": "UC-S1-variable-96x192",
+        "nt": 96,
+        "np": 192,
+        "n": 18432,
+        "target": 0.0001,
+        "a_k": 0.001,
+        "span": [
+          0,
+          0.2
+        ],
+        "output_scope": "endpoint_[0,0.2]"
+      },
+      {
+        "cohort": "historical_uc_sphere",
+        "case_id": "UC-S1-variable-96x192",
+        "nt": 96,
+        "np": 192,
+        "n": 18432,
+        "target": 1e-06,
+        "a_k": 0.001,
+        "span": [
+          0,
+          0.2
+        ],
+        "output_scope": "endpoint_[0,0.2]"
+      }
+    ],
+    "historical_general_original_rows": [
+      {
+        "cohort": "historical_general_original",
+        "case_id": "sphere-photon-2d",
+        "target": 1e-05,
+        "authority": "original",
+        "reference_proxy": 8.20143745029633e-11,
+        "output_scope": "endpoint_source_locked_vr5a"
+      },
+      {
+        "cohort": "historical_general_original",
+        "case_id": "sphere-photon-2d",
+        "target": 1e-07,
+        "authority": "original",
+        "reference_proxy": 8.20143745029633e-11,
+        "output_scope": "endpoint_source_locked_vr5a"
+      },
+      {
+        "cohort": "historical_general_original",
+        "case_id": "sphere-photon-2d",
+        "target": 1e-09,
+        "authority": "original",
+        "reference_proxy": 8.20143745029633e-11,
+        "output_scope": "endpoint_source_locked_vr5a"
+      },
+      {
+        "cohort": "historical_general_original",
+        "case_id": "sphere-photon-3d",
+        "target": 1e-05,
+        "authority": "original",
+        "reference_proxy": 5.281416429498505e-11,
+        "output_scope": "endpoint_source_locked_vr5a"
+      },
+      {
+        "cohort": "historical_general_original",
+        "case_id": "sphere-photon-3d",
+        "target": 1e-07,
+        "authority": "original",
+        "reference_proxy": 5.281416429498505e-11,
+        "output_scope": "endpoint_source_locked_vr5a"
+      },
+      {
+        "cohort": "historical_general_original",
+        "case_id": "sphere-photon-3d",
+        "target": 1e-09,
+        "authority": "original",
+        "reference_proxy": 5.281416429498505e-11,
+        "output_scope": "endpoint_source_locked_vr5a"
+      }
+    ],
+    "separate_diagnostics": {
+      "general_fine_supplement_diagnostic_count": 21,
+      "general_fine_supplement_diagnostic_rows": [
+        {
+          "cohort": "general_fine_supplement_diagnostic",
+          "case_id": "robertson",
+          "target": 1e-05,
+          "authority": "fine_supplement",
+          "reference_proxy": 4.9664693951377084e-11
+        },
+        {
+          "cohort": "general_fine_supplement_diagnostic",
+          "case_id": "robertson",
+          "target": 1e-07,
+          "authority": "fine_supplement",
+          "reference_proxy": 4.9664693951377084e-11
+        },
+        {
+          "cohort": "general_fine_supplement_diagnostic",
+          "case_id": "robertson",
+          "target": 1e-09,
+          "authority": "fine_supplement",
+          "reference_proxy": 4.9664693951377084e-11
+        },
+        {
+          "cohort": "general_fine_supplement_diagnostic",
+          "case_id": "brusselator-1d-n100",
+          "target": 1e-05,
+          "authority": "fine_supplement",
+          "reference_proxy": 6.60925327636198e-11
+        },
+        {
+          "cohort": "general_fine_supplement_diagnostic",
+          "case_id": "brusselator-1d-n100",
+          "target": 1e-07,
+          "authority": "fine_supplement",
+          "reference_proxy": 6.60925327636198e-11
+        },
+        {
+          "cohort": "general_fine_supplement_diagnostic",
+          "case_id": "brusselator-1d-n100",
+          "target": 1e-09,
+          "authority": "fine_supplement",
+          "reference_proxy": 6.60925327636198e-11
+        },
+        {
+          "cohort": "general_fine_supplement_diagnostic",
+          "case_id": "sphere-photon-2d",
+          "target": 1e-05,
+          "authority": "fine_supplement",
+          "reference_proxy": 1.017224343526676e-11
+        },
+        {
+          "cohort": "general_fine_supplement_diagnostic",
+          "case_id": "sphere-photon-2d",
+          "target": 1e-07,
+          "authority": "fine_supplement",
+          "reference_proxy": 1.017224343526676e-11
+        },
+        {
+          "cohort": "general_fine_supplement_diagnostic",
+          "case_id": "sphere-photon-2d",
+          "target": 1e-09,
+          "authority": "fine_supplement",
+          "reference_proxy": 1.017224343526676e-11
+        },
+        {
+          "cohort": "general_fine_supplement_diagnostic",
+          "case_id": "semilinear-advection-diffusion-2d",
+          "target": 1e-05,
+          "authority": "fine_supplement",
+          "reference_proxy": 7.340430682096041e-11
+        },
+        {
+          "cohort": "general_fine_supplement_diagnostic",
+          "case_id": "semilinear-advection-diffusion-2d",
+          "target": 1e-07,
+          "authority": "fine_supplement",
+          "reference_proxy": 7.340430682096041e-11
+        },
+        {
+          "cohort": "general_fine_supplement_diagnostic",
+          "case_id": "semilinear-advection-diffusion-2d",
+          "target": 1e-09,
+          "authority": "fine_supplement",
+          "reference_proxy": 7.340430682096041e-11
+        },
+        {
+          "cohort": "general_fine_supplement_diagnostic",
+          "case_id": "semilinear-advection-diffusion-3d",
+          "target": 1e-05,
+          "authority": "fine_supplement",
+          "reference_proxy": 5.1595614483880906e-11
+        },
+        {
+          "cohort": "general_fine_supplement_diagnostic",
+          "case_id": "semilinear-advection-diffusion-3d",
+          "target": 1e-07,
+          "authority": "fine_supplement",
+          "reference_proxy": 5.1595614483880906e-11
+        },
+        {
+          "cohort": "general_fine_supplement_diagnostic",
+          "case_id": "semilinear-advection-diffusion-3d",
+          "target": 1e-09,
+          "authority": "fine_supplement",
+          "reference_proxy": 5.1595614483880906e-11
+        },
+        {
+          "cohort": "general_fine_supplement_diagnostic",
+          "case_id": "sphere-photon-3d",
+          "target": 1e-05,
+          "authority": "fine_supplement",
+          "reference_proxy": 7.53116199784596e-12
+        },
+        {
+          "cohort": "general_fine_supplement_diagnostic",
+          "case_id": "sphere-photon-3d",
+          "target": 1e-07,
+          "authority": "fine_supplement",
+          "reference_proxy": 7.53116199784596e-12
+        },
+        {
+          "cohort": "general_fine_supplement_diagnostic",
+          "case_id": "sphere-photon-3d",
+          "target": 1e-09,
+          "authority": "fine_supplement",
+          "reference_proxy": 7.53116199784596e-12
+        },
+        {
+          "cohort": "general_fine_supplement_diagnostic",
+          "case_id": "spherical-diffusion-2d",
+          "target": 1e-05,
+          "authority": "fine_supplement",
+          "reference_proxy": 3.4513101456333384e-11
+        },
+        {
+          "cohort": "general_fine_supplement_diagnostic",
+          "case_id": "spherical-diffusion-2d",
+          "target": 1e-07,
+          "authority": "fine_supplement",
+          "reference_proxy": 3.4513101456333384e-11
+        },
+        {
+          "cohort": "general_fine_supplement_diagnostic",
+          "case_id": "spherical-diffusion-2d",
+          "target": 1e-09,
+          "authority": "fine_supplement",
+          "reference_proxy": 3.4513101456333384e-11
+        }
+      ],
+      "vr5a_oregonator_disputed_diagnostic_count": 6,
+      "vr5a_oregonator_disputed_diagnostic_rows": [
+        {
+          "cohort": "vr5a_oregonator_disputed_diagnostic",
+          "case_id": "oregonator",
+          "arm": "ADAPT",
+          "rtol": 1e-10,
+          "ok": true,
+          "error": 5.463503044540726e-12,
+          "authority": "disputed_reference_diagnostic_only"
+        },
+        {
+          "cohort": "vr5a_oregonator_disputed_diagnostic",
+          "case_id": "oregonator",
+          "arm": "DIRECT",
+          "rtol": 1e-10,
+          "ok": true,
+          "error": 1.1781026268720133e-11,
+          "authority": "disputed_reference_diagnostic_only"
+        },
+        {
+          "cohort": "vr5a_oregonator_disputed_diagnostic",
+          "case_id": "oregonator",
+          "arm": "FD",
+          "rtol": 1e-10,
+          "ok": true,
+          "error": 1.1797500940414383e-11,
+          "authority": "disputed_reference_diagnostic_only"
+        },
+        {
+          "cohort": "vr5a_oregonator_disputed_diagnostic",
+          "case_id": "oregonator",
+          "arm": "JVP8",
+          "rtol": 1e-10,
+          "ok": true,
+          "error": 1.1781026268720133e-11,
+          "authority": "disputed_reference_diagnostic_only"
+        },
+        {
+          "cohort": "vr5a_oregonator_disputed_diagnostic",
+          "case_id": "oregonator",
+          "arm": "P1",
+          "rtol": 1e-10,
+          "ok": true,
+          "error": 1.1896259490334853e-09,
+          "authority": "disputed_reference_diagnostic_only"
+        },
+        {
+          "cohort": "vr5a_oregonator_disputed_diagnostic",
+          "case_id": "oregonator",
+          "arm": "PILOT",
+          "rtol": 1e-10,
+          "ok": true,
+          "error": 1.1752867664493672e-11,
+          "authority": "disputed_reference_diagnostic_only"
+        }
+      ],
+      "note": "Track G handles the 36 analytic rows of the R2 70-row denominator separately; Track A owns 24 MOL + 4 UC_sphere + 6 general_original = 34 qualified historical rows plus 21 + 6 separate diagnostics."
+    }
+  },
+  "support_scope_r3": {
+    "schema": "vigilode-dual-a4-r3-scope-spec-v1",
+    "supported_output_scope": "endpoint_[t0,t1]_only",
+    "explicitly_unavailable_and_refused_pre_callback": {
+      "dense_output_true_and_11pt_schedule": {
+        "status": "unavailable_refused_pre_callback",
+        "error_type": "SolveError::Unsupported",
+        "callbacks_entered": 0
+      },
+      "events": {
+        "status": "unavailable_refused_pre_callback",
+        "error_type": "SolveError::Unsupported",
+        "callbacks_entered": 0
+      },
+      "mass_matrix": {
+        "status": "unavailable_refused_pre_callback",
+        "error_type": "SolveError::Unsupported",
+        "callbacks_entered": 0
+      },
+      "separable_mode_trusted": {
+        "status": "unavailable_refused_pre_callback",
+        "error_type": "SolveError::InvalidInput",
+        "callbacks_entered": 0
+      }
+    },
+    "experimental_preview_vs_release_separation": {
+      "entry_points": [
+        "VigilODE::solve_routed_causal",
+        "VigilODE::solve_routed_causal_with_workspace"
+      ],
+      "default_routes_untouched": [
+        "Rodas5p::solve",
+        "VigilODE::solve",
+        "VigilODE::solve_sparse",
+        "VigilODE::solve_method",
+        "MethodRegistry"
+      ],
+      "counts_as_g0": false,
+      "rc2_non_banded_periodic_note": "On periodic 2D/3D patterns (A-H3, A-H6), wrap-around entries make lower+upper >= n-1 (sp_pattern_is_banded=false), so Rodas5p::solve (RC2) falls back to protected_jf (MatrixFree Shipped) rather than banded LU; this pre-existing RC2 non-banded behaviour is preserved explicitly and compared transparently."
+    }
+  },
+  "uncertainty_method_r4": {
+    "calibration_ladder": [
+      0.0001,
+      3e-05,
+      1e-05,
+      1e-06,
+      3e-07,
+      1e-07,
+      1e-08
+    ],
+    "max_nominal_tolerances_per_arm_case": 7,
+    "match_band_ratio_limit": 1.25,
+    "reference_proxy_gate": "max(d_A, d_B) <= target / 100",
+    "warmups": 3,
+    "warm_blocks": 15,
+    "cold_blocks": 5,
+    "bootstrap_seed": 20261202,
+    "bootstrap_resamples": 2000
+  },
+  "comparators_r2": [
+    "rc2_banded",
+    "fixed_simple_rule",
+    "sparse_lu_cold_flop",
+    "sparse_lu_sym_reuse",
+    "p2",
+    "pc_reuse",
+    "s04_dc1",
+    "separable_verified_paired",
+    "longitude_pc_reuse"
+  ]
+}
