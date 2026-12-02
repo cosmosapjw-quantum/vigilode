@@ -80,7 +80,11 @@ impl AdaptiveEarlyFlowTelemetryRequest {
     }
 }
 
-fn phi_error_proxy(reports: &[crate::FusedPhiActionReport], h: f64, scale: &[f64]) -> f64 {
+pub(crate) fn phi_error_proxy(
+    reports: &[crate::FusedPhiActionReport],
+    h: f64,
+    scale: &[f64],
+) -> f64 {
     let estimate = reports
         .iter()
         .filter_map(|report| {

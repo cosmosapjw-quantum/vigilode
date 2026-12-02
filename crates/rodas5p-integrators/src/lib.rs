@@ -165,6 +165,13 @@ pub use low_depth_row::{
     LowDepthRowResult, LowDepthRowTableau, integrate_low_depth_row_mf_observed,
 };
 
+// Causal composite fastlane (Dual-Track G3), opt-in.
+pub mod g3_composite_fastlane;
+pub use g3_composite_fastlane::{
+    G3CompositeConfig, G3CompositeDiagnostics, G3CompositeResult,
+    integrate_g3_composite_fastlane_observed,
+};
+
 // Frozen-matrix W-method driver (plan VIGILODE-UC-20261201, node UC-W1), opt-in.
 pub use w5_frozen::{
     W5_D6_GAMMA, W5_D6_STAGES, W5_FROZEN_DRIVER_ID, W5_FROZEN_KAPPA_MAX, W5_FROZEN_MAX_AGE,
@@ -193,11 +200,11 @@ pub use rodas5p_fast_dense::{
 
 // Loop L1 node V24 (owner decision OD-L1-11): policy of the matrix-free stage solve.
 pub use rodas5p_matrix_free_fast::{
-    DefectCorrectionStatistics, MfPreconditionedOptions, MfStageSolvePolicy, MfStageSolveRecord,
-    MfStageSolveStatistics, PhysicalKrylovConfig, PhysicalKrylovStatistics,
-    RODAS5P_MF_FAST_ADAPTIVE_DRIVER_ID, RODAS5P_MF_FAST_PRECONDITIONED_DRIVER_ID,
-    Rodas5pMfPreconditionedResult, StagePreconditioner, StagePreconditionerWork,
-    integrate_rodas5p_mf_fast_observed_preconditioned,
+    DefectCorrectionStatistics, G3CurrentWConfig, G3CurrentWStats, MfPreconditionedOptions,
+    MfStageSolvePolicy, MfStageSolveRecord, MfStageSolveStatistics, PhysicalKrylovConfig,
+    PhysicalKrylovStatistics, RODAS5P_MF_FAST_ADAPTIVE_DRIVER_ID,
+    RODAS5P_MF_FAST_PRECONDITIONED_DRIVER_ID, Rodas5pMfPreconditionedResult, StagePreconditioner,
+    StagePreconditionerWork, integrate_rodas5p_mf_fast_observed_preconditioned,
     integrate_rodas5p_mf_fast_observed_with_stage_solve_policy,
 };
 

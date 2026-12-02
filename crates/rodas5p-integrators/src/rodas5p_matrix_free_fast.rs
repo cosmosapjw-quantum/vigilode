@@ -37,7 +37,8 @@
 
 #[path = "current_w_projection.rs"]
 mod current_w_projection;
-use current_w_projection::CurrentWProjection;
+use current_w_projection::{CurrentWProjection, G3ProjectionOutcome};
+pub use current_w_projection::{G3CurrentWConfig, G3CurrentWStats};
 
 use std::sync::{Arc, Mutex};
 
@@ -55,13 +56,13 @@ pub use rodas5p_krylov::shared_basis::{SharedBasis, SharedBasisConfig};
 use rodas5p_krylov::{
     GcrodrConfig, GcrodrSolveOptions, GcrodrState, GcrodrWorkspace, GmresCapacity, GmresConfig,
     GmresIntoOptions, GmresIntoReport, GmresWorkspace, HeuristicGain, LgmresConfig,
-    LgmresIntoWorkspace, LgmresState, LgmresWorkspace, PhysicalPreconditioner, ResidualAccounting,
-    StagedAcceptanceReason, StagedGmresConfig, StagedGmresFailure, StagedGmresOutcome,
-    StagedGmresReport, StagedGmresWorkspace, StagedGuardAbort, StagedSolveTelemetry,
-    TargetAttainment, VerifiedBound, copy_system_identity, solve_gcrodr_with_workspace,
-    solve_gcrodr_with_workspace_and_options, solve_gmres_into_with_accounting,
-    solve_gmres_with_workspace_and_accounting, solve_lgmres_into, solve_lgmres_with_workspace,
-    solve_staged_gmres, solve_staged_gmres_observed,
+    LgmresIntoWorkspace, LgmresState, LgmresWorkspace, MAX_SECANT_RANK, PhysicalPreconditioner,
+    ResidualAccounting, SecantPreconditioner, StagedAcceptanceReason, StagedGmresConfig,
+    StagedGmresFailure, StagedGmresOutcome, StagedGmresReport, StagedGmresWorkspace,
+    StagedGuardAbort, StagedSolveTelemetry, TargetAttainment, VerifiedBound, copy_system_identity,
+    solve_gcrodr_with_workspace, solve_gcrodr_with_workspace_and_options,
+    solve_gmres_into_with_accounting, solve_gmres_with_workspace_and_accounting, solve_lgmres_into,
+    solve_lgmres_with_workspace, solve_staged_gmres, solve_staged_gmres_observed,
 };
 use serde::Serialize;
 
@@ -1282,6 +1283,27 @@ impl PhysicalPreconditioner for StagePhysicalPreconditioner<'_> {
     }
 }
 
+struct SecantPhysicalPreconditioner<'a>(&'a SecantPreconditioner);
+
+impl PhysicalPreconditioner for SecantPhysicalPreconditioner<'_> {
+    fn apply_physical(
+        &mut self,
+        q: &[f64],
+        z: &mut [f64],
+        counters: &mut WorkCounters,
+    ) -> CoreResult<()> {
+        self.0.apply(q, z)?;
+        counters.preconditioner_apps += 1;
+        counters.preconditioner_vectors += 1;
+        if !z.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "secant preconditioner inverse action produced NaN/Inf".into(),
+            ));
+        }
+        Ok(())
+    }
+}
+
 /// `v -> W (P^-1 v)` with `W = I - h gamma J` and `P = I - h gamma J_0`, so
 /// `P^-1 v = z (z I - J_0)^-1 v`. One application is one application of `W`
 /// (charged by `W` itself) and one of the preconditioner.
@@ -1760,6 +1782,17 @@ pub struct Rodas5pMfFastWorkspace {
     physical_u0: Vec<f64>,
     physical_r0: Vec<f64>,
     physical_stats: PhysicalKrylovStatistics,
+    /// Opt-in Dual-Track G3 current-W projection and polynomial defect correction.
+    g3_current_w: Option<G3CurrentWConfig>,
+    g3_current_w_stats: G3CurrentWStats,
+    g3_secant_pc: bool,
+    g3_poly_u: Vec<f64>,
+    g3_poly_wu: Vec<f64>,
+    g3_poly_r: Vec<f64>,
+    g3_poly_d: Vec<f64>,
+    g3_secant_s: Vec<f64>,
+    g3_secant_y: Vec<f64>,
+    g3_secant_count: usize,
 }
 
 /// One successful Krylov stage solve's report, as recorded by
@@ -1902,6 +1935,40 @@ impl Clone for Rodas5pMfFastWorkspace {
             physical_u0: Vec::new(),
             physical_r0: Vec::new(),
             physical_stats: PhysicalKrylovStatistics::default(),
+            g3_current_w: self.g3_current_w,
+            g3_current_w_stats: G3CurrentWStats::default(),
+            g3_secant_pc: self.g3_secant_pc,
+            g3_poly_u: if self.g3_current_w.is_some() {
+                vec![0.0; self.n]
+            } else {
+                Vec::new()
+            },
+            g3_poly_wu: if self.g3_current_w.is_some() {
+                vec![0.0; self.n]
+            } else {
+                Vec::new()
+            },
+            g3_poly_r: if self.g3_current_w.is_some() {
+                vec![0.0; self.n]
+            } else {
+                Vec::new()
+            },
+            g3_poly_d: if self.g3_current_w.is_some() {
+                vec![0.0; self.n]
+            } else {
+                Vec::new()
+            },
+            g3_secant_s: if self.g3_secant_pc {
+                vec![0.0; self.n * MAX_SECANT_RANK]
+            } else {
+                Vec::new()
+            },
+            g3_secant_y: if self.g3_secant_pc {
+                vec![0.0; self.n * MAX_SECANT_RANK]
+            } else {
+                Vec::new()
+            },
+            g3_secant_count: 0,
         }
     }
 }
@@ -2012,6 +2079,16 @@ impl Rodas5pMfFastWorkspace {
             physical_u0: Vec::new(),
             physical_r0: Vec::new(),
             physical_stats: PhysicalKrylovStatistics::default(),
+            g3_current_w: None,
+            g3_current_w_stats: G3CurrentWStats::default(),
+            g3_secant_pc: false,
+            g3_poly_u: Vec::new(),
+            g3_poly_wu: Vec::new(),
+            g3_poly_r: Vec::new(),
+            g3_poly_d: Vec::new(),
+            g3_secant_s: Vec::new(),
+            g3_secant_y: Vec::new(),
+            g3_secant_count: 0,
         })
     }
 
@@ -2094,6 +2171,61 @@ impl Rodas5pMfFastWorkspace {
     /// Cumulative statistics of physical-coordinate GMRES stage solves in the last integration.
     pub fn physical_krylov_statistics(&self) -> PhysicalKrylovStatistics {
         self.physical_stats
+    }
+
+    /// Configure opt-in Dual-Track G3 current-W projection and gated polynomial
+    /// defect correction. Pre-allocates all scratch buffers when `Some`.
+    pub fn set_g3_current_w(&mut self, cfg: Option<G3CurrentWConfig>) -> CoreResult<()> {
+        if let Some(c) = cfg {
+            c.validate()?;
+            self.g3_current_w = Some(c);
+            self.current_w_projection =
+                Some(CurrentWProjection::new(self.n, c.projection_dim, 1.0));
+            self.g3_poly_u.resize(self.n, 0.0);
+            self.g3_poly_wu.resize(self.n, 0.0);
+            self.g3_poly_r.resize(self.n, 0.0);
+            self.g3_poly_d.resize(self.n, 0.0);
+            self.physical_u0.resize(self.n, 0.0);
+            self.physical_r0.resize(self.n, 0.0);
+        } else {
+            self.g3_current_w = None;
+            self.current_w_projection = None;
+            self.g3_poly_u.clear();
+            self.g3_poly_wu.clear();
+            self.g3_poly_r.clear();
+            self.g3_poly_d.clear();
+        }
+        Ok(())
+    }
+
+    /// Current Dual-Track G3 current-W configuration, if enabled.
+    pub fn g3_current_w(&self) -> Option<G3CurrentWConfig> {
+        self.g3_current_w
+    }
+
+    /// Cumulative statistics of Dual-Track G3 current-W projection and polynomial
+    /// defect correction in the last integration.
+    pub fn g3_current_w_statistics(&self) -> G3CurrentWStats {
+        self.g3_current_w_stats
+    }
+
+    /// Enable or disable the diagnostic `SecantPreconditioner` ablation on
+    /// unpreconditioned autonomous stages. Off by default.
+    pub fn set_g3_secant_pc(&mut self, on: bool) {
+        self.g3_secant_pc = on;
+        if on {
+            self.g3_secant_s.resize(self.n * MAX_SECANT_RANK, 0.0);
+            self.g3_secant_y.resize(self.n * MAX_SECANT_RANK, 0.0);
+        } else {
+            self.g3_secant_s.clear();
+            self.g3_secant_y.clear();
+        }
+        self.g3_secant_count = 0;
+    }
+
+    /// Whether the diagnostic `SecantPreconditioner` ablation is enabled.
+    pub fn g3_secant_pc(&self) -> bool {
+        self.g3_secant_pc
     }
 
     /// Work of the stage preconditioner in the last integration.
@@ -2577,6 +2709,7 @@ impl Rodas5pMfFastWorkspace {
                 ));
             }
         }
+        self.g3_current_w = None;
         self.current_w_projection =
             config.map(|(rank, eta)| CurrentWProjection::new(self.n, rank, eta));
         Ok(())
@@ -2727,7 +2860,13 @@ impl Rodas5pMfFastWorkspace {
             + self.staged_rhs.capacity()
             + self.staged_z.capacity()
             + self.physical_u0.capacity()
-            + self.physical_r0.capacity())
+            + self.physical_r0.capacity()
+            + self.g3_poly_u.capacity()
+            + self.g3_poly_wu.capacity()
+            + self.g3_poly_r.capacity()
+            + self.g3_poly_d.capacity()
+            + self.g3_secant_s.capacity()
+            + self.g3_secant_y.capacity())
             * std::mem::size_of::<f64>()
             + self.c.capacity() * std::mem::size_of::<f64>()
             + self.gamma_rows.capacity() * std::mem::size_of::<f64>();
@@ -2829,6 +2968,7 @@ impl Rodas5pMfFastWorkspace {
         self.preconditioner_work = StagePreconditionerWork::default();
         self.defect.statistics = DefectCorrectionStatistics::default();
         self.physical_stats = PhysicalKrylovStatistics::default();
+        self.g3_current_w_stats = G3CurrentWStats::default();
         if let Some(records) = self.stage_solve_records.as_mut() {
             records.clear();
         }
@@ -3339,7 +3479,29 @@ impl Rodas5pMfFastWorkspace {
     ) -> CoreResult<f64> {
         let (n, s, gamma) = (self.n, self.s, self.gamma);
         validate_strict(problem, &self.config)?;
-        if let Some(projection) = self.current_w_projection.as_mut() {
+        self.g3_secant_count = 0;
+        if let Some(g3_cfg) = self.g3_current_w {
+            g3_cfg.validate()?;
+            if !self.gmres_into
+                || self.config.method != LinearMethod::Gmres
+                || self.config.preconditioner != PreconditionerKind::None
+                || self.config.x0_strategy != InitialGuess::Zero
+                || !self.stage_solve_policy.is_adaptive()
+                || self.stage_target.policy != StageTargetPolicy::Legacy
+                || self.shared_basis.is_some()
+                || self.directional_quadratic.is_some()
+                || self.defect_corrections != 0
+            {
+                return Err(CoreError::InvalidInput(
+                    "G3 current-W projection requires zero-start adaptive GMRES-into, Legacy target, and no conflicting proposal"
+                        .into(),
+                ));
+            }
+            if let Some(projection) = self.current_w_projection.as_mut() {
+                // No pair crosses an attempt (including rejected retries, shifts, or epoch changes).
+                projection.reset();
+            }
+        } else if let Some(projection) = self.current_w_projection.as_mut() {
             if !self.gmres_into
                 || self.config.method != LinearMethod::Gmres
                 || self.config.preconditioner != PreconditionerKind::None
@@ -3372,7 +3534,7 @@ impl Rodas5pMfFastWorkspace {
                 || self.stage_target.policy != StageTargetPolicy::Legacy
                 || self.shared_basis.is_some()
                 || self.directional_quadratic.is_some()
-                || self.current_w_projection.is_some())
+                || (self.current_w_projection.is_some() && self.g3_current_w.is_none()))
         {
             return Err(CoreError::InvalidInput(
                 "a stage preconditioner needs GMRES into, a column-tested stage-solve policy, \
@@ -3551,6 +3713,26 @@ impl Rodas5pMfFastWorkspace {
                     &mut self.stage_rhs,
                     counters,
                 )?;
+                if self.g3_secant_pc
+                    && problem.autonomous
+                    && self.stage_preconditioner.is_none()
+                    && self.g3_secant_count < MAX_SECANT_RANK
+                {
+                    let off = self.g3_secant_count * n;
+                    let s_col = &mut self.g3_secant_s[off..off + n];
+                    s_col.fill(0.0);
+                    for &(j, aij) in &self.a_nonzero[i] {
+                        let uj = &self.u[j * n..(j + 1) * n];
+                        for (sk, &uk) in s_col.iter_mut().zip(uj) {
+                            *sk += aij * uk;
+                        }
+                    }
+                    let y_col = &mut self.g3_secant_y[off..off + n];
+                    for ((yk, &rhsk), &f0k) in y_col.iter_mut().zip(&self.stage_rhs).zip(&self.f0) {
+                        *yk = rhsk - f0k;
+                    }
+                    self.g3_secant_count += 1;
+                }
             }
             // rhs = h gamma f_i + gamma sum_j C_ij U_j + h^2 gamma gamma_i f_t
             for x in self.stage_rhs.iter_mut() {
@@ -3683,9 +3865,13 @@ impl Rodas5pMfFastWorkspace {
                         }
                     }
                 };
-                let x0 = if let Some(projection) = self.current_w_projection.as_mut() {
-                    if projection.propose(&shifted, &self.stage_rhs, counters)? {
-                        Some(projection.candidate())
+                let x0 = if self.g3_current_w.is_none() {
+                    if let Some(projection) = self.current_w_projection.as_mut() {
+                        if projection.propose(&shifted, &self.stage_rhs, counters)? {
+                            Some(projection.candidate())
+                        } else {
+                            x0
+                        }
                     } else {
                         x0
                     }
@@ -3731,7 +3917,596 @@ impl Rodas5pMfFastWorkspace {
                     report
                 } else if let Some(first_cycle) = adaptive_first_cycle {
                     let bytes_before = self.staged.retained_bytes();
-                    if let Some(phys_cfg) = self.physical_krylov {
+                    if let Some(g3_cfg) = self.g3_current_w {
+                        let matvecs_before = counters.linear_matvecs;
+                        let right_norm = safe_l2(&self.stage_rhs);
+                        if !right_norm.is_finite() {
+                            return Err(CoreError::NonFinite(
+                                "Krylov input contains NaN/Inf".into(),
+                            ));
+                        }
+                        if let Some(preconditioner) = self.stage_preconditioner.as_mut() {
+                            let phys_cfg = self.physical_krylov.unwrap_or(PhysicalKrylovConfig {
+                                exact_exit: true,
+                                restart_cap: None,
+                            });
+                            let eff_restart = phys_cfg
+                                .restart_cap
+                                .map_or(gmres_config.restart, |r| r.min(gmres_config.restart));
+                            let eff_gmres_config = GmresConfig {
+                                restart: eff_restart,
+                                ..gmres_config
+                            };
+                            let eff_first_cycle = self
+                                .stage_solve_policy
+                                .first_cycle_columns(eff_gmres_config.restart)
+                                .expect("validated adaptive");
+                            self.physical_stats.trials += 1;
+                            let threshold = eff_gmres_config
+                                .atol
+                                .max(eff_gmres_config.rtol * right_norm);
+                            if !threshold.is_finite() {
+                                return Err(CoreError::InvalidInput(
+                                    "GMRES residual threshold is not finite".into(),
+                                ));
+                            }
+                            let mut phys_pc = StagePhysicalPreconditioner {
+                                preconditioner: preconditioner.as_mut(),
+                                shift: preconditioner_shift,
+                                work: &mut self.preconditioner_work,
+                                local_apps: 0,
+                            };
+                            let projection = self
+                                .current_w_projection
+                                .as_mut()
+                                .expect("validated g3_current_w projection");
+                            if right_norm == 0.0 {
+                                self.g3_current_w_stats.projection_checks += 1;
+                                self.g3_current_w_stats.projection_skips += 1;
+                                let res = self.staged.solve_column_tested_physical_into(
+                                    &shifted,
+                                    &mut phys_pc,
+                                    &self.stage_rhs,
+                                    None,
+                                    &eff_gmres_config,
+                                    eff_first_cycle,
+                                    self.residual_accounting,
+                                    stage,
+                                    counters,
+                                );
+                                self.physical_stats.pc_applications += phys_pc.local_apps;
+                                let solved = res?;
+                                self.physical_stats.arnoldi_columns += solved.columns;
+                                self.physical_stats.residual_checks += solved.true_residuals;
+                                adaptive_detail = Some((
+                                    solved.right_norm,
+                                    solved.threshold,
+                                    solved.projected_residual,
+                                    solved.failed_confirmations,
+                                ));
+                                let statistics = &mut self.stage_solve_policy_statistics;
+                                statistics.projected_exits += solved.projected_exits;
+                                statistics.failed_confirmations += solved.failed_confirmations;
+                                statistics.bound_exits += solved.bound_exits;
+                                statistics.longest_cycle =
+                                    statistics.longest_cycle.max(solved.longest_cycle);
+                                GmresIntoReport {
+                                    residual_norm: solved.residual_norm,
+                                    relative_residual: solved.residual_norm
+                                        / solved.right_norm.max(f64::MIN_POSITIVE),
+                                    iterations: solved.columns,
+                                    matvecs: counters.linear_matvecs - matvecs_before,
+                                    preconditioner_apps: phys_pc.local_apps,
+                                    cycles: solved.cycles,
+                                    least_squares_solves: solved.cycles,
+                                    workspace_grew: self.staged.retained_bytes() > bytes_before,
+                                    method: "gmres-column-tested-physical",
+                                    initial_residual_norm: solved.initial_residual_norm,
+                                }
+                            } else {
+                                let outcome = projection.project_exact_only_with_guard(
+                                    &shifted,
+                                    &self.stage_rhs,
+                                    threshold,
+                                    counters,
+                                )?;
+                                self.g3_current_w_stats.projection_checks += 1;
+                                let mut direct_exit: Option<GmresIntoReport> = None;
+                                let mut best_norm = right_norm;
+                                match outcome {
+                                    G3ProjectionOutcome::ExactExit { residual_norm } => {
+                                        self.g3_current_w_stats.projection_exact_exits += 1;
+                                        self.physical_stats.exact_exits += 1;
+                                        self.physical_stats.residual_checks += 1;
+                                        counters.linear_solves += 1;
+                                        stage.copy_from_slice(projection.candidate());
+                                        adaptive_detail =
+                                            Some((right_norm, threshold, f64::NAN, 0));
+                                        direct_exit = Some(GmresIntoReport {
+                                            residual_norm,
+                                            relative_residual: residual_norm
+                                                / right_norm.max(f64::MIN_POSITIVE),
+                                            iterations: 0,
+                                            matvecs: counters.linear_matvecs - matvecs_before,
+                                            preconditioner_apps: 0,
+                                            cycles: 0,
+                                            least_squares_solves: 0,
+                                            workspace_grew: false,
+                                            method: "g3-current-w-exact-exit",
+                                            initial_residual_norm: right_norm,
+                                        });
+                                    }
+                                    G3ProjectionOutcome::WarmStart { residual_norm } => {
+                                        self.g3_current_w_stats.projection_warm_starts += 1;
+                                        self.physical_stats.residual_checks += 1;
+                                        self.g3_poly_u.copy_from_slice(projection.candidate());
+                                        self.g3_poly_wu
+                                            .copy_from_slice(projection.operator_output());
+                                        self.g3_poly_r.copy_from_slice(projection.residual());
+                                        best_norm = residual_norm;
+                                    }
+                                    G3ProjectionOutcome::Skipped => {
+                                        self.g3_current_w_stats.projection_skips += 1;
+                                        self.g3_poly_u.fill(0.0);
+                                        self.g3_poly_wu.fill(0.0);
+                                        self.g3_poly_r.copy_from_slice(&self.stage_rhs);
+                                    }
+                                    G3ProjectionOutcome::Rejected => {
+                                        self.g3_current_w_stats.projection_rejected += 1;
+                                        self.physical_stats.residual_checks += 1;
+                                        self.g3_poly_u.fill(0.0);
+                                        self.g3_poly_wu.fill(0.0);
+                                        self.g3_poly_r.copy_from_slice(&self.stage_rhs);
+                                    }
+                                }
+                                if direct_exit.is_none() && phys_cfg.exact_exit {
+                                    phys_pc.apply_physical(
+                                        &self.g3_poly_r,
+                                        &mut self.g3_poly_d,
+                                        counters,
+                                    )?;
+                                    for ((u, x), d) in self
+                                        .physical_u0
+                                        .iter_mut()
+                                        .zip(&self.g3_poly_u)
+                                        .zip(&self.g3_poly_d)
+                                    {
+                                        *u = *x + *d;
+                                    }
+                                    apply_counted(
+                                        &shifted,
+                                        &self.physical_u0,
+                                        &mut self.g3_poly_d,
+                                        counters,
+                                        ApplyCategory::Krylov,
+                                    )?;
+                                    for ((r, b), w) in self
+                                        .physical_r0
+                                        .iter_mut()
+                                        .zip(&self.stage_rhs)
+                                        .zip(&self.g3_poly_d)
+                                    {
+                                        *r = *b - *w;
+                                    }
+                                    self.physical_stats.residual_checks += 1;
+                                    let r0_norm = safe_l2(&self.physical_r0);
+                                    if r0_norm.is_finite() && r0_norm <= threshold {
+                                        self.physical_stats.exact_exits += 1;
+                                        self.physical_stats.pc_applications += phys_pc.local_apps;
+                                        counters.linear_solves += 1;
+                                        stage.copy_from_slice(&self.physical_u0);
+                                        if i + 1 < s
+                                            && projection.insert_known_image(
+                                                stage,
+                                                &self.g3_poly_d,
+                                                counters,
+                                            )
+                                        {
+                                            self.g3_current_w_stats.basis_inserts += 1;
+                                        }
+                                        adaptive_detail =
+                                            Some((right_norm, threshold, f64::NAN, 0));
+                                        direct_exit = Some(GmresIntoReport {
+                                            residual_norm: r0_norm,
+                                            relative_residual: r0_norm
+                                                / right_norm.max(f64::MIN_POSITIVE),
+                                            iterations: 0,
+                                            matvecs: counters.linear_matvecs - matvecs_before,
+                                            preconditioner_apps: phys_pc.local_apps,
+                                            cycles: 0,
+                                            least_squares_solves: 0,
+                                            workspace_grew: false,
+                                            method: "g3-physical-exact-exit",
+                                            initial_residual_norm: right_norm,
+                                        });
+                                    } else if r0_norm.is_finite() && r0_norm < best_norm {
+                                        let prev_norm = best_norm;
+                                        self.g3_poly_u.copy_from_slice(&self.physical_u0);
+                                        self.g3_poly_wu.copy_from_slice(&self.g3_poly_d);
+                                        self.g3_poly_r.copy_from_slice(&self.physical_r0);
+                                        best_norm = r0_norm;
+                                        if g3_cfg.poly_degree >= 2
+                                            && r0_norm <= g3_cfg.contraction_gate * prev_norm
+                                        {
+                                            for _ in 1..g3_cfg.poly_degree {
+                                                let prev_poly_norm = best_norm;
+                                                phys_pc.apply_physical(
+                                                    &self.g3_poly_r,
+                                                    &mut self.g3_poly_d,
+                                                    counters,
+                                                )?;
+                                                for ((u, x), d) in self
+                                                    .physical_u0
+                                                    .iter_mut()
+                                                    .zip(&self.g3_poly_u)
+                                                    .zip(&self.g3_poly_d)
+                                                {
+                                                    *u = *x + *d;
+                                                }
+                                                apply_counted(
+                                                    &shifted,
+                                                    &self.physical_u0,
+                                                    &mut self.g3_poly_d,
+                                                    counters,
+                                                    ApplyCategory::Krylov,
+                                                )?;
+                                                for ((r, b), w) in self
+                                                    .physical_r0
+                                                    .iter_mut()
+                                                    .zip(&self.stage_rhs)
+                                                    .zip(&self.g3_poly_d)
+                                                {
+                                                    *r = *b - *w;
+                                                }
+                                                self.physical_stats.residual_checks += 1;
+                                                self.g3_current_w_stats.poly_steps += 1;
+                                                let r_next_norm = safe_l2(&self.physical_r0);
+                                                if r_next_norm.is_finite()
+                                                    && r_next_norm <= threshold
+                                                {
+                                                    self.g3_current_w_stats.poly_exits += 1;
+                                                    self.physical_stats.exact_exits += 1;
+                                                    self.physical_stats.pc_applications +=
+                                                        phys_pc.local_apps;
+                                                    counters.linear_solves += 1;
+                                                    stage.copy_from_slice(&self.physical_u0);
+                                                    if i + 1 < s
+                                                        && projection.insert_known_image(
+                                                            stage,
+                                                            &self.g3_poly_d,
+                                                            counters,
+                                                        )
+                                                    {
+                                                        self.g3_current_w_stats.basis_inserts += 1;
+                                                    }
+                                                    adaptive_detail =
+                                                        Some((right_norm, threshold, f64::NAN, 0));
+                                                    direct_exit = Some(GmresIntoReport {
+                                                        residual_norm: r_next_norm,
+                                                        relative_residual: r_next_norm
+                                                            / right_norm.max(f64::MIN_POSITIVE),
+                                                        iterations: 0,
+                                                        matvecs: counters.linear_matvecs
+                                                            - matvecs_before,
+                                                        preconditioner_apps: phys_pc.local_apps,
+                                                        cycles: 0,
+                                                        least_squares_solves: 0,
+                                                        workspace_grew: false,
+                                                        method: "g3-poly-exact-exit",
+                                                        initial_residual_norm: right_norm,
+                                                    });
+                                                    break;
+                                                } else if r_next_norm.is_finite()
+                                                    && r_next_norm < best_norm
+                                                {
+                                                    self.g3_poly_u
+                                                        .copy_from_slice(&self.physical_u0);
+                                                    self.g3_poly_wu
+                                                        .copy_from_slice(&self.g3_poly_d);
+                                                    self.g3_poly_r
+                                                        .copy_from_slice(&self.physical_r0);
+                                                    best_norm = r_next_norm;
+                                                    if r_next_norm
+                                                        > g3_cfg.contraction_gate * prev_poly_norm
+                                                    {
+                                                        break;
+                                                    }
+                                                } else {
+                                                    break;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                if let Some(report) = direct_exit {
+                                    report
+                                } else {
+                                    let initial_physical = if best_norm < right_norm {
+                                        self.physical_stats.warm_starts += 1;
+                                        Some((&self.g3_poly_u[..], &self.g3_poly_r[..], best_norm))
+                                    } else {
+                                        self.physical_stats.cold_fallbacks += 1;
+                                        None
+                                    };
+                                    let res = self.staged.solve_column_tested_physical_into(
+                                        &shifted,
+                                        &mut phys_pc,
+                                        &self.stage_rhs,
+                                        initial_physical,
+                                        &eff_gmres_config,
+                                        eff_first_cycle,
+                                        self.residual_accounting,
+                                        stage,
+                                        counters,
+                                    );
+                                    self.physical_stats.pc_applications += phys_pc.local_apps;
+                                    let solved = res?;
+                                    self.physical_stats.arnoldi_columns += solved.columns;
+                                    self.physical_stats.residual_checks += solved.true_residuals;
+                                    if i + 1 < s
+                                        && projection.insert_known_image(
+                                            stage,
+                                            self.staged.last_operator_output(),
+                                            counters,
+                                        )
+                                    {
+                                        self.g3_current_w_stats.basis_inserts += 1;
+                                    }
+                                    adaptive_detail = Some((
+                                        solved.right_norm,
+                                        solved.threshold,
+                                        solved.projected_residual,
+                                        solved.failed_confirmations,
+                                    ));
+                                    let statistics = &mut self.stage_solve_policy_statistics;
+                                    statistics.projected_exits += solved.projected_exits;
+                                    statistics.failed_confirmations += solved.failed_confirmations;
+                                    statistics.bound_exits += solved.bound_exits;
+                                    statistics.longest_cycle =
+                                        statistics.longest_cycle.max(solved.longest_cycle);
+                                    GmresIntoReport {
+                                        residual_norm: solved.residual_norm,
+                                        relative_residual: solved.residual_norm
+                                            / solved.right_norm.max(f64::MIN_POSITIVE),
+                                        iterations: solved.columns,
+                                        matvecs: counters.linear_matvecs - matvecs_before,
+                                        preconditioner_apps: phys_pc.local_apps,
+                                        cycles: solved.cycles,
+                                        least_squares_solves: solved.cycles,
+                                        workspace_grew: self.staged.retained_bytes() > bytes_before,
+                                        method: "gmres-column-tested-physical",
+                                        initial_residual_norm: solved.initial_residual_norm,
+                                    }
+                                }
+                            }
+                        } else {
+                            let threshold = gmres_config.atol.max(gmres_config.rtol * right_norm);
+                            if !threshold.is_finite() {
+                                return Err(CoreError::InvalidInput(
+                                    "GMRES residual threshold is not finite".into(),
+                                ));
+                            }
+                            let projection = self
+                                .current_w_projection
+                                .as_mut()
+                                .expect("validated g3_current_w projection");
+                            let outcome = projection.project_with_guard(
+                                &shifted,
+                                &self.stage_rhs,
+                                threshold,
+                                g3_cfg.min_projection_cosine,
+                                counters,
+                            )?;
+                            self.g3_current_w_stats.projection_checks += 1;
+                            match outcome {
+                                G3ProjectionOutcome::ExactExit { residual_norm } => {
+                                    self.g3_current_w_stats.projection_exact_exits += 1;
+                                    counters.linear_solves += 1;
+                                    stage.copy_from_slice(projection.candidate());
+                                    adaptive_detail = Some((right_norm, threshold, f64::NAN, 0));
+                                    GmresIntoReport {
+                                        residual_norm,
+                                        relative_residual: residual_norm
+                                            / right_norm.max(f64::MIN_POSITIVE),
+                                        iterations: 0,
+                                        matvecs: counters.linear_matvecs - matvecs_before,
+                                        preconditioner_apps: 0,
+                                        cycles: 0,
+                                        least_squares_solves: 0,
+                                        workspace_grew: false,
+                                        method: "g3-current-w-exact-exit",
+                                        initial_residual_norm: right_norm,
+                                    }
+                                }
+                                other => {
+                                    let warm_norm = match other {
+                                        G3ProjectionOutcome::WarmStart { residual_norm } => {
+                                            self.g3_current_w_stats.projection_warm_starts += 1;
+                                            Some(residual_norm)
+                                        }
+                                        G3ProjectionOutcome::Skipped => {
+                                            self.g3_current_w_stats.projection_skips += 1;
+                                            None
+                                        }
+                                        G3ProjectionOutcome::Rejected => {
+                                            self.g3_current_w_stats.projection_rejected += 1;
+                                            None
+                                        }
+                                        G3ProjectionOutcome::ExactExit { .. } => unreachable!(),
+                                    };
+                                    let secant_pc = if self.g3_secant_pc
+                                        && problem.autonomous
+                                        && i >= 2
+                                        && self.g3_secant_count >= 1
+                                    {
+                                        SecantPreconditioner::build_regularized(
+                                            &self.g3_secant_s[..self.g3_secant_count * n],
+                                            &self.g3_secant_y[..self.g3_secant_count * n],
+                                            n,
+                                            self.g3_secant_count,
+                                            hg,
+                                        )
+                                    } else {
+                                        None
+                                    };
+                                    let (solved, pc_apps, method_name) =
+                                        if let Some(secant) = secant_pc.as_ref() {
+                                            let initial_phys = warm_norm.map(|rn| {
+                                                (projection.candidate(), projection.residual(), rn)
+                                            });
+                                            let pc_before = counters.preconditioner_apps;
+                                            let mut spc = SecantPhysicalPreconditioner(secant);
+                                            let solved =
+                                                self.staged.solve_column_tested_physical_into(
+                                                    &shifted,
+                                                    &mut spc,
+                                                    &self.stage_rhs,
+                                                    initial_phys,
+                                                    &gmres_config,
+                                                    first_cycle,
+                                                    self.residual_accounting,
+                                                    stage,
+                                                    counters,
+                                                )?;
+                                            (
+                                                solved,
+                                                counters.preconditioner_apps - pc_before,
+                                                "g3-secant-column-tested",
+                                            )
+                                        } else {
+                                            let initial_verified = warm_norm.map(|rn| {
+                                                (
+                                                    projection.candidate(),
+                                                    projection.operator_output(),
+                                                    projection.residual(),
+                                                    rn,
+                                                )
+                                            });
+                                            let solved =
+                                                self.staged.solve_column_tested_preverified_into(
+                                                    &shifted,
+                                                    &self.stage_rhs,
+                                                    None,
+                                                    initial_verified,
+                                                    &gmres_config,
+                                                    first_cycle,
+                                                    self.residual_accounting,
+                                                    stage,
+                                                    counters,
+                                                    None,
+                                                )?;
+                                            (solved, 0, "g3-current-w-column-tested")
+                                        };
+                                    if i + 1 < s
+                                        && projection.insert_known_image(
+                                            stage,
+                                            self.staged.last_operator_output(),
+                                            counters,
+                                        )
+                                    {
+                                        self.g3_current_w_stats.basis_inserts += 1;
+                                    }
+                                    adaptive_detail = Some((
+                                        solved.right_norm,
+                                        solved.threshold,
+                                        solved.projected_residual,
+                                        solved.failed_confirmations,
+                                    ));
+                                    let statistics = &mut self.stage_solve_policy_statistics;
+                                    statistics.projected_exits += solved.projected_exits;
+                                    statistics.failed_confirmations += solved.failed_confirmations;
+                                    statistics.bound_exits += solved.bound_exits;
+                                    statistics.longest_cycle =
+                                        statistics.longest_cycle.max(solved.longest_cycle);
+                                    GmresIntoReport {
+                                        residual_norm: solved.residual_norm,
+                                        relative_residual: solved.residual_norm
+                                            / solved.right_norm.max(f64::MIN_POSITIVE),
+                                        iterations: solved.columns,
+                                        matvecs: counters.linear_matvecs - matvecs_before,
+                                        preconditioner_apps: pc_apps,
+                                        cycles: solved.cycles,
+                                        least_squares_solves: solved.cycles,
+                                        workspace_grew: self.staged.retained_bytes() > bytes_before,
+                                        method: method_name,
+                                        initial_residual_norm: solved.initial_residual_norm,
+                                    }
+                                }
+                            }
+                        }
+                    } else if self.g3_secant_pc
+                        && self.stage_preconditioner.is_none()
+                        && problem.autonomous
+                        && i >= 2
+                        && self.g3_secant_count >= 1
+                    {
+                        let secant_pc = SecantPreconditioner::build_regularized(
+                            &self.g3_secant_s[..self.g3_secant_count * n],
+                            &self.g3_secant_y[..self.g3_secant_count * n],
+                            n,
+                            self.g3_secant_count,
+                            hg,
+                        );
+                        let (solved, pc_apps, method_name) =
+                            if let Some(secant) = secant_pc.as_ref() {
+                                let pc_before = counters.preconditioner_apps;
+                                let mut spc = SecantPhysicalPreconditioner(secant);
+                                let solved = self.staged.solve_column_tested_physical_into(
+                                    &shifted,
+                                    &mut spc,
+                                    &self.stage_rhs,
+                                    None,
+                                    &gmres_config,
+                                    first_cycle,
+                                    self.residual_accounting,
+                                    stage,
+                                    counters,
+                                )?;
+                                (
+                                    solved,
+                                    counters.preconditioner_apps - pc_before,
+                                    "g3-secant-column-tested",
+                                )
+                            } else {
+                                let solved = self.staged.solve_column_tested_into(
+                                    &shifted,
+                                    &self.stage_rhs,
+                                    x0,
+                                    &gmres_config,
+                                    first_cycle,
+                                    self.residual_accounting,
+                                    stage,
+                                    counters,
+                                    None,
+                                )?;
+                                (solved, 0, "gmres-column-tested")
+                            };
+                        adaptive_detail = Some((
+                            solved.right_norm,
+                            solved.threshold,
+                            solved.projected_residual,
+                            solved.failed_confirmations,
+                        ));
+                        let statistics = &mut self.stage_solve_policy_statistics;
+                        statistics.projected_exits += solved.projected_exits;
+                        statistics.failed_confirmations += solved.failed_confirmations;
+                        statistics.bound_exits += solved.bound_exits;
+                        statistics.longest_cycle =
+                            statistics.longest_cycle.max(solved.longest_cycle);
+                        GmresIntoReport {
+                            residual_norm: solved.residual_norm,
+                            relative_residual: solved.residual_norm
+                                / solved.right_norm.max(f64::MIN_POSITIVE),
+                            iterations: solved.columns,
+                            matvecs: solved.matvecs,
+                            preconditioner_apps: pc_apps,
+                            cycles: solved.cycles,
+                            least_squares_solves: solved.cycles,
+                            workspace_grew: self.staged.retained_bytes() > bytes_before,
+                            method: method_name,
+                            initial_residual_norm: solved.initial_residual_norm,
+                        }
+                    } else if let Some(phys_cfg) = self.physical_krylov {
                         let preconditioner = self
                             .stage_preconditioner
                             .as_mut()
@@ -4009,10 +4784,11 @@ impl Rodas5pMfFastWorkspace {
                         failed_confirmations,
                     });
                 }
-                if i + 1 < s {
-                    if let Some(projection) = self.current_w_projection.as_mut() {
-                        projection.insert(&shifted, stage, counters)?;
-                    }
+                if i + 1 < s
+                    && self.g3_current_w.is_none()
+                    && let Some(projection) = self.current_w_projection.as_mut()
+                {
+                    projection.insert(&shifted, stage, counters)?;
                 }
                 continue;
             }

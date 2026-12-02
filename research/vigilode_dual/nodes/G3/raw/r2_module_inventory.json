@@ -1,0 +1,104 @@
+{
+  "schema": "vigilode-dual-g3-r2-inventory-v1",
+  "consumed_b0_reusable_keys": [
+    "adjoint",
+    "peer",
+    "polynomial_action",
+    "residual_gain",
+    "resolvent_transport",
+    "shared_basis"
+  ],
+  "code_seams_audited": 9,
+  "modules": [
+    {
+      "module": "crates/rodas5p-integrators/src/current_w_projection.rs",
+      "symbol": "CurrentWProjection (extended with G3CurrentWConfig + zero-extra-JVP insert_known_image + Pythagorean skip guard)",
+      "g0_permission_compatible": true,
+      "explicit_jacobian": 0,
+      "newton": 0,
+      "status_in_g3": "ACTIVATED_AND_ABLATED",
+      "assumptions": "Within single step attempt at fixed (t_n, y_n, h, model_epoch), W_h = I/(h gamma) - J(t_n, y_n) is identical across all 8 RODAS5P stages. Orthonormal C_k = W_h V_k gives exact-arithmetic non-expansive minres projection even for arbitrary nonnormal W_h; live W_h x_proj check retains authoritative current residual.",
+      "prior_defect_fixed": "Legacy CurrentWProjection wasted 3 redundant JVPs/stage (extra insert JVP + propose JVP + GMRES initial W x0 JVP) and was ignored when G1 physical_krylov was active. G3 captures W_h u from StagedGmresWorkspace::last_operator_output (0 extra JVPs), skips orthogonal stages via ||C_k^T b||_2 <= eta_skip ||b||_2 (0 JVPs), and hands pre-verified (x0, W x0, r0) directly into StagedGmresWorkspace."
+    },
+    {
+      "module": "crates/rodas5p-integrators/src/adaptive_exponential.rs",
+      "symbol": "integrate_pexprb54s4_fused_adaptive_observed / pexprb54s4_fused_step_charged",
+      "g0_permission_compatible": true,
+      "explicit_jacobian": 0,
+      "newton": 0,
+      "status_in_g3": "ACTIVATED_IN_COMPOSITE_AND_ABLATED",
+      "assumptions": "Autonomous ODEs with exact JVP, order 5(4), critical stage depth d=3 (3 fused Krylov phi actions/step). G2 demonstrated 1.46x warm geomean win vs p2_reuse across 8/8 S04 cases (3.02x fewer executed levels) and 12.59x vs protected_jf on G_TR_ROT_48, but standalone refuses non-autonomous ODEs and incurs high Krylov substep counts on stiff chaotic/dissipative regimes.",
+      "prior_defect_fixed": "Integrated into g3_cand2_composite_fastlane with causal autonomous entry and per-attempt substep/JVP/rejection phase-transition handoff to CurrentW+G1 RODAS5P at committed (t_acc, y_acc), paying every speculative trial and rollback."
+    },
+    {
+      "module": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs (G1 PhysicalKrylovConfig)",
+      "symbol": "PhysicalKrylovConfig + StagedGmresWorkspace::solve_column_tested_physical_into",
+      "g0_permission_compatible": true,
+      "explicit_jacobian": 0,
+      "newton": 0,
+      "status_in_g3": "ACTIVATED_AND_COMPOSED",
+      "assumptions": "Exact JVP + optional declared SeparablePreconditioner P_h. Preserves S04 exact-exit in 1 JVP + 1 PC when W_h = P_h and cuts non-exact PC apps by ~2.5x. Composed in G3 with CurrentW projection and gated degree-2 Neumann defect step.",
+      "prior_defect_fixed": "G3 extends G1 physical path to consume within-attempt CurrentW projection and contraction-gated poly_degree=2 Neumann step before falling back to physical-coordinate Arnoldi."
+    },
+    {
+      "module": "crates/rodas5p-krylov/src/secant_preconditioner.rs",
+      "symbol": "SecantPreconditioner",
+      "g0_permission_compatible": true,
+      "explicit_jacobian": 0,
+      "newton": 0,
+      "status_in_g3": "ABLATED_DIAGNOSTIC_HONEST_CHECK",
+      "assumptions": "Rank <= 6 Broyden/Woodbury preconditioner from stage displacements S_j = Y_j - y_n and differences Y_j = f(Y_j) - f(y_n) with zero extra RHS/JVP calls and capacitance condition safeguard (sigma_min >= 1e-6 sigma_max). Approximation error O(||s_j||^2) + c_j h f_t drift on non-autonomous problems; true W_h residual stays authoritative.",
+      "prior_defect_fixed": "Wired as an explicit ablation arm (g3_ablate_secant_pc) on unpreconditioned training cases to measure genuine benefit vs overhead; reported honestly if no-benefit rather than force-activated."
+    },
+    {
+      "module": "crates/rodas5p-krylov/src/shared_basis.rs",
+      "symbol": "SharedBasis::solve_shifted",
+      "g0_permission_compatible": true,
+      "explicit_jacobian": 0,
+      "newton": 0,
+      "status_in_g3": "SUPERSEDED_BY_CURRENT_W_PROJECTION",
+      "assumptions": "Builds Q and Z = J Q across stages and runs O(n k^2) full dense Householder QR of A = Q/(h gamma) - Z on every iteration using weighted norm h_gamma ||r||_w <= theta; lacks ColumnTestedDoubling and preconditioner support.",
+      "prior_defect_fixed": "Algebraically superseded by O(n k) incremental orthonormal-image CurrentW projection feeding StagedGmresWorkspace."
+    },
+    {
+      "module": "crates/rodas5p-core/src/resolvent_transport.rs",
+      "symbol": "CayleyTransport",
+      "g0_permission_compatible": false,
+      "explicit_jacobian": 1,
+      "newton": 0,
+      "status_in_g3": "EXCLUDED_BY_ASSUMPTION_AND_NEGATIVE_PRIOR",
+      "assumptions": "Requires an already-factored stale resolvent P = W(z_p) (dense/sparse LU) to transport via I - omega P^-1 W(z) = -kappa C. B0 asset_map records 7.8x-14.3x wall slowdown in prior lagged-LU runs; inapplicable in pure JVP-only G0 without stored LU factors.",
+      "prior_defect_fixed": "Retained as opt-in mathematical asset; NOT force-activated."
+    },
+    {
+      "module": "crates/rodas5p-core/src/low_rank_bordered.rs",
+      "symbol": "LowRankBorderedPreconditioner",
+      "g0_permission_compatible": false,
+      "explicit_jacobian": 1,
+      "newton": 0,
+      "status_in_g3": "EXCLUDED_BY_PERMISSION_EXPLICIT_BLOCKS",
+      "assumptions": "Requires explicit packed strictly row-diagonally dominant banded matrix A and explicit dense border blocks B, C, D, U, V.",
+      "prior_defect_fixed": "Outside pure JVP-only G0 permission; NOT force-activated."
+    },
+    {
+      "module": "crates/rodas5p-core/src/invariant_module.rs",
+      "symbol": "InvariantModulePlan",
+      "g0_permission_compatible": false,
+      "explicit_jacobian": 1,
+      "newton": 0,
+      "status_in_g3": "EXCLUDED_BY_PERMISSION_DENSE_MATRIX",
+      "assumptions": "Requires explicit DenseMatrix inputs (B, V, W, H), O(n^2 m) setup, and dense faer LU.",
+      "prior_defect_fixed": "Outside pure JVP-only G0 permission; NOT force-activated."
+    },
+    {
+      "module": "crates/rodas5p-core/src/polynomial_action.rs & residual_gain.rs",
+      "symbol": "SymmetricNonpositiveOperator / ResidualGainWitness / FrozenMetric",
+      "g0_permission_compatible": false,
+      "explicit_jacobian": 1,
+      "newton": 0,
+      "status_in_g3": "EXCLUDED_BY_PERMISSION_DENSE_SYMMETRIC_OR_SMALL_N",
+      "assumptions": "polynomial_action requires dense exactly symmetric nonpositive matrix (rejects nonnormal/JVP-only); residual_gain requires explicit matrix and FrozenMetric capped at n <= 8 (73.6% enclosure overhead and 665/1062 fallbacks in FRG R2-N01).",
+      "prior_defect_fixed": "Outside n >= 48 general JVP-only G0 permission; polynomial preconditioning in G3 uses JVP-only contraction-gated Neumann steps instead."
+    }
+  ]
+}

@@ -392,6 +392,12 @@ impl StagedGmresWorkspace {
         ensure_pool(&mut self.z_basis, columns, n);
     }
 
+    /// Exact confirmed operator output `A x` from the last completed
+    /// `solve_column_tested_into` or `solve_column_tested_physical_into` call.
+    pub fn last_operator_output(&self) -> &[f64] {
+        &self.operator_output
+    }
+
     /// Retained heap bytes of this workspace.
     pub fn retained_bytes(&self) -> usize {
         self.basis.capacity() * std::mem::size_of::<Vec<f64>>()
@@ -1188,6 +1194,7 @@ impl StagedGmresWorkspace {
         let exit = loop {
             let operator_residual = if self.x.iter().all(|value| *value == 0.0) {
                 self.residual.copy_from_slice(rhs);
+                self.operator_output.fill(0.0);
                 false
             } else {
                 true_residual_into(
@@ -1361,6 +1368,256 @@ impl StagedGmresWorkspace {
         })
     }
 
+    /// Column-tested restarted GMRES with an optional pre-verified initial iterate
+    /// `(x0, ax0, r0, r0_norm)` (`Dual-Track G3`).
+    ///
+    /// When `initial_verified` is `Some`, Cycle 0 reuses `x0`, `ax0 = A x0`,
+    /// `r0 = rhs - A x0`, and `r0_norm` directly without recomputing `A x0`.
+    /// When `None`, executes identically to [`Self::solve_column_tested_into`].
+    #[allow(clippy::too_many_arguments, clippy::type_complexity)]
+    pub fn solve_column_tested_preverified_into(
+        &mut self,
+        op: &dyn LinearOperator,
+        rhs: &[f64],
+        x0: Option<&[f64]>,
+        initial_verified: Option<(&[f64], &[f64], &[f64], f64)>,
+        config: &GmresConfig,
+        first_cycle_columns: usize,
+        accounting: ResidualAccounting,
+        output: &mut [f64],
+        counters: &mut WorkCounters,
+        mut monitor: Option<&mut ColumnTestMonitor<'_>>,
+    ) -> CoreResult<ColumnTestedGmresReport> {
+        config.validate()?;
+        if first_cycle_columns == 0 {
+            return Err(CoreError::InvalidInput(
+                "column-tested GMRES needs a positive first cycle length".into(),
+            ));
+        }
+        let n = op.dimension();
+        if rhs.len() != n
+            || x0.is_some_and(|x| x.len() != n)
+            || initial_verified.is_some_and(|(vx0, vax0, vr0, _)| {
+                vx0.len() != n || vax0.len() != n || vr0.len() != n
+            })
+        {
+            return Err(CoreError::Dimension("Krylov system shape mismatch".into()));
+        }
+        if !rhs.iter().all(|v| v.is_finite())
+            || x0.is_some_and(|x| !x.iter().all(|v| v.is_finite()))
+            || initial_verified.is_some_and(|(vx0, vax0, vr0, r0_norm)| {
+                !vx0.iter().all(|v| v.is_finite())
+                    || !vax0.iter().all(|v| v.is_finite())
+                    || !vr0.iter().all(|v| v.is_finite())
+                    || !r0_norm.is_finite()
+            })
+        {
+            return Err(CoreError::NonFinite("Krylov input contains NaN/Inf".into()));
+        }
+        if initial_verified.is_some_and(|(_, _, _, r0_norm)| r0_norm < 0.0) {
+            return Err(CoreError::InvalidInput(
+                "GMRES initial verified residual norm must be nonnegative".into(),
+            ));
+        }
+        if output.len() != n {
+            return Err(CoreError::Dimension(
+                "GMRES output length differs from the system dimension".into(),
+            ));
+        }
+        let before = *counters;
+        let right_norm = safe_l2(rhs);
+        let threshold = residual_threshold("GMRES", config.rtol, config.atol, right_norm)?;
+        let columns = config.restart.min(config.max_arnoldi).min(n.max(1));
+        self.prepare(n, columns);
+        let mut have_preverified = if let Some((vx0, vax0, vr0, r0_norm)) = initial_verified {
+            self.x.copy_from_slice(vx0);
+            self.operator_output.copy_from_slice(vax0);
+            self.residual.copy_from_slice(vr0);
+            Some(r0_norm)
+        } else {
+            match x0 {
+                Some(initial) => self.x.copy_from_slice(initial),
+                None => self.x.fill(0.0),
+            }
+            None
+        };
+
+        let mut bound = first_cycle_columns.min(config.restart);
+        let (mut total, mut cycles) = (0usize, 0u64);
+        let (mut projected_exits, mut failed_confirmations, mut bound_exits) = (0u64, 0u64, 0u64);
+        let (mut true_residuals, mut longest_cycle) = (0u64, 0usize);
+        let mut initial_residual_norm = None;
+        let mut projected_residual = f64::NAN;
+        let mut pending_confirmation = false;
+        let exit = loop {
+            let (operator_residual, residual_norm) = if let Some(r0_norm) = have_preverified.take()
+            {
+                (true, r0_norm)
+            } else if self.x.iter().all(|value| *value == 0.0) {
+                self.residual.copy_from_slice(rhs);
+                self.operator_output.fill(0.0);
+                (false, right_norm)
+            } else {
+                true_residual_into(
+                    op,
+                    rhs,
+                    &self.x,
+                    &mut self.operator_output,
+                    &mut self.residual,
+                    counters,
+                    ApplyCategory::Krylov,
+                )?;
+                true_residuals += 1;
+                (true, safe_l2(&self.residual))
+            };
+            if initial_residual_norm.is_none() {
+                initial_residual_norm = Some(residual_norm);
+            }
+            if residual_norm <= threshold {
+                break LoopExit {
+                    residual_norm,
+                    confirmed: operator_residual && (cycles > 0 || initial_verified.is_some()),
+                };
+            }
+            if pending_confirmation {
+                failed_confirmations += 1;
+            }
+            if total >= config.max_arnoldi {
+                return Err(CoreError::LinearSolve(format!(
+                    "GMRES exhausted {} Arnoldi vectors",
+                    config.max_arnoldi
+                )));
+            }
+            let beta = residual_norm;
+            if !(beta > f64::MIN_POSITIVE && beta.is_finite()) {
+                return Err(CoreError::LinearSolve(
+                    "GMRES preconditioned residual breakdown".into(),
+                ));
+            }
+            let steps = bound.min(config.max_arnoldi - total).min(n.max(1));
+            self.basis[0].copy_from_slice(&self.residual);
+            if normalize(&mut self.basis[0])? == 0.0 {
+                return Err(CoreError::LinearSolve("zero Arnoldi residual".into()));
+            }
+            self.g[..=steps].fill(0.0);
+            self.g[0] = beta;
+            let (mut built, mut used) = (0usize, 0usize);
+            let (mut projected_exit, mut breakdown_exit) = (false, false);
+            for j in 0..steps {
+                let (previous, rest) = self.basis.split_at_mut(j + 1);
+                let w = &mut rest[0];
+                apply_counted(op, &previous[j], w, counters, ApplyCategory::Krylov)?;
+                two_pass_mgs_into(w, previous, &mut self.h_column, counters)?;
+                let h_next = safe_l2(w);
+                let breakdown = arnoldi_happy_breakdown(&self.h_column[..=j], h_next)?;
+                if breakdown {
+                    w.fill(0.0);
+                } else {
+                    for value in w.iter_mut() {
+                        *value /= h_next;
+                    }
+                }
+                built = j + 1;
+                for i in 0..=j {
+                    self.r[r_index(columns, i, j)] = self.h_column[i];
+                }
+                for i in 0..j {
+                    let (a, b) = (
+                        self.r[r_index(columns, i, j)],
+                        self.r[r_index(columns, i + 1, j)],
+                    );
+                    self.r[r_index(columns, i, j)] = self.cs[i] * a + self.sn[i] * b;
+                    self.r[r_index(columns, i + 1, j)] = -self.sn[i] * a + self.cs[i] * b;
+                }
+                let diagonal = self.r[r_index(columns, j, j)];
+                let den = diagonal.hypot(h_next);
+                if den == 0.0 || !den.is_finite() {
+                    break;
+                }
+                self.cs[j] = diagonal / den;
+                self.sn[j] = h_next / den;
+                self.r[r_index(columns, j, j)] = den;
+                self.g[j + 1] = -self.sn[j] * self.g[j];
+                self.g[j] *= self.cs[j];
+                used = j + 1;
+                projected_residual = self.g[j + 1].abs();
+                if let Some(monitor) = monitor.as_deref_mut() {
+                    correction_into(self, columns, used);
+                    self.candidate.copy_from_slice(&self.x);
+                    for (c, d) in self.candidate.iter_mut().zip(&self.correction) {
+                        *c += d;
+                    }
+                    monitor(cycles, used, projected_residual, &self.candidate);
+                }
+                if projected_residual <= threshold {
+                    projected_exit = true;
+                    break;
+                }
+                if breakdown {
+                    breakdown_exit = true;
+                    break;
+                }
+            }
+            total += built;
+            counters.linear_iterations += built as u64;
+            cycles += 1;
+            longest_cycle = longest_cycle.max(built);
+            if used == 0 {
+                return Err(CoreError::LinearSolve(
+                    "GMRES Arnoldi breakdown before the first column".into(),
+                ));
+            }
+            correction_into(self, columns, used);
+            axpy(1.0, &self.correction, &mut self.x, counters)?;
+            if projected_exit {
+                projected_exits += 1;
+            } else if !breakdown_exit && built == steps {
+                bound_exits += 1;
+            }
+            pending_confirmation = projected_exit;
+            bound = bound.saturating_mul(2).min(config.restart);
+        };
+
+        let residual_norm = if reuse_final_residual(accounting, exit, false) {
+            exit.residual_norm
+        } else {
+            true_residual_into(
+                op,
+                rhs,
+                &self.x,
+                &mut self.operator_output,
+                &mut self.residual,
+                counters,
+                ApplyCategory::Diagnostic,
+            )?;
+            safe_l2(&self.residual)
+        };
+        if !residual_norm.is_finite() || residual_norm > threshold {
+            return Err(CoreError::LinearSolve(format!(
+                "GMRES true residual {residual_norm:.3e} exceeds {threshold:.3e}"
+            )));
+        }
+        counters.linear_solves += 1;
+        output.copy_from_slice(&self.x);
+        let delta = counters.delta(before);
+        Ok(ColumnTestedGmresReport {
+            right_norm,
+            threshold,
+            initial_residual_norm: initial_residual_norm.unwrap_or(residual_norm),
+            residual_norm,
+            projected_residual,
+            columns: total as u64,
+            cycles,
+            projected_exits,
+            failed_confirmations,
+            bound_exits,
+            longest_cycle: longest_cycle as u64,
+            true_residuals,
+            matvecs: delta.linear_matvecs,
+            diagnostic_matvecs: delta.diagnostic_matvecs,
+        })
+    }
+
     /// Physical-coordinate right-preconditioned column-tested restarted GMRES
     /// on `W_h u = rhs` (Dual-Track G1).
     ///
@@ -1423,11 +1680,19 @@ impl StagedGmresWorkspace {
                 Some((u0, r0, r0_norm)) => {
                     self.x.copy_from_slice(u0);
                     self.residual.copy_from_slice(r0);
+                    for (ax, (b, r)) in self
+                        .operator_output
+                        .iter_mut()
+                        .zip(rhs.iter().zip(r0.iter()))
+                    {
+                        *ax = *b - *r;
+                    }
                     (true, true, r0_norm)
                 }
                 None => {
                     self.x.fill(0.0);
                     self.residual.copy_from_slice(rhs);
+                    self.operator_output.fill(0.0);
                     (true, false, right_norm)
                 }
             };
