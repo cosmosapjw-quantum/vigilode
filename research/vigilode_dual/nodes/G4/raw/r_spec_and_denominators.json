@@ -1,0 +1,1064 @@
+{
+  "schema": "VIGILODE-DUAL-G4-r_spec_and_denominators-v1",
+  "node": "G4",
+  "track": "g0",
+  "authenticated_input_sha256": {
+    "research/vigilode_dual/nodes/G3/RESULT.json": "d13daf282e8ebf6480fc4425fc6447275626efc84cdaf76a603c020c2e981f9d",
+    "research/vigilode_dual/nodes/G3/g0_candidate.json": "06f328d8e1a198ab1e87edf5a95318abed56f7ebc570f838f4a08371ded98b8b",
+    "research/vigilode_dual/nodes/B0/frozen_corpus.json": "ada5f27b151c0e1397195c92d28e9912916ba3f950a3fa485dc95d6e0e103fac",
+    "research/vigilode_dual/nodes/B0/benchmark_contract.json": "ff3c0a4f91a07bf8d6ce3c9efd9aa0592503339eabc6dda80cfddf77d0e6ad86",
+    "docs/ssot/vigilode-dual-20261202/CORPUS.json": "b4721c93516baf544a701e713d6162085e963c480fbe5230185fda2157a7471d",
+    "DUAL_SSOT.json": "4e3f35b4898854d3f8d284170d23d625fae9958c1e90f9be363baa9c1b6ebc20"
+  },
+  "original_G0_spec": {
+    "source_commit": "8985ad6299ef34ca155b693302e801f69112b8ec",
+    "source_path": "research/generic_vectorized_jf_v1/00_SCOPE_LOCK_KO.md",
+    "blob_sha256": "95e89f702882081e1e7b09a8ae93b42849a4d810bce19b70ece83e830db461dd",
+    "date": "2026-08-11",
+    "baseline_arm": "protected_jf",
+    "criteria": [
+      {
+        "id": "G0-1",
+        "metric": "explicit_jacobian",
+        "op": "==",
+        "threshold": 0,
+        "tier": "mandatory"
+      },
+      {
+        "id": "G0-2",
+        "metric": "newton_iterations",
+        "op": "==",
+        "threshold": 0,
+        "tier": "mandatory"
+      },
+      {
+        "id": "G0-3",
+        "metric": "depth_median",
+        "op": "<=",
+        "threshold": 8,
+        "preferred": "< 8",
+        "tier": "mandatory"
+      },
+      {
+        "id": "G0-4",
+        "metric": "depth_p95",
+        "op": "<=",
+        "threshold": 6,
+        "tier": "target"
+      },
+      {
+        "id": "G0-5",
+        "metric": "fallback_fraction",
+        "op": "<=",
+        "threshold": 0.1,
+        "tier": "mandatory"
+      },
+      {
+        "id": "G0-6",
+        "metric": "observed_global_order",
+        "op": ">=",
+        "threshold": 4.8,
+        "tier": "mandatory"
+      },
+      {
+        "id": "G0-7",
+        "metric": "median_wall_speedup_vs_protected_jf",
+        "op": ">=",
+        "threshold": 1.15,
+        "tier": "mandatory"
+      },
+      {
+        "id": "G0-8",
+        "metric": "accepted_steps_ratio_vs_protected_jf",
+        "op": "<=",
+        "threshold": 1.2,
+        "tier": "mandatory"
+      }
+    ]
+  },
+  "frozen_candidates": {
+    "max_native_new_candidates": 0,
+    "max_theory_recipes": 0,
+    "zero_retuning_verified": true,
+    "primary_candidate": {
+      "id": "g3_cand2_composite_fastlane",
+      "recipe_id": "b8d5271f960d61cbb9591f0a18b9844b3d4891985bb81fef062c4b448820dbfb",
+      "recipe": {
+        "family": "current_W_native",
+        "parameters": {
+          "projection_dim": 8,
+          "refresh": "current_W",
+          "poly_degree": 2,
+          "recycle": "within_attempt",
+          "combine": "shared_phi"
+        }
+      },
+      "rust_entry_point": "rodas5p_integrators::integrate_g3_composite_fastlane_observed"
+    },
+    "companion_single_method": {
+      "id": "g3_cand1_current_w_poly",
+      "recipe_id": "f23f983f77bf79b2105a7fdc32da5b97ee1a1e54027c47f82b9cc533b9935df5",
+      "recipe": {
+        "family": "current_W_native",
+        "parameters": {
+          "projection_dim": 8,
+          "refresh": "current_W",
+          "poly_degree": 2,
+          "recycle": "within_attempt",
+          "combine": "none"
+        }
+      },
+      "rust_entry_point": "Rodas5pMfFastWorkspace::set_g3_current_w"
+    }
+  },
+  "sympy_n13_verification": {
+    "verified_count": 12,
+    "all_ode_residuals_zero": true,
+    "all_ic_residuals_zero": true,
+    "cases": [
+      {
+        "case_id": "P1",
+        "n": 1,
+        "family": "diagonal_linear",
+        "ode_residual_zero": true,
+        "initial_condition_zero": true,
+        "exact_t_expr": [
+          "1/2 + exp(-t)/2"
+        ]
+      },
+      {
+        "case_id": "P2",
+        "n": 2,
+        "family": "diagonal_linear",
+        "ode_residual_zero": true,
+        "initial_condition_zero": true,
+        "exact_t_expr": [
+          "1/2 + exp(-t)/2",
+          "1/3 + exp(-10*t)/6"
+        ]
+      },
+      {
+        "case_id": "P3",
+        "n": 4,
+        "family": "diagonal_linear",
+        "ode_residual_zero": true,
+        "initial_condition_zero": true,
+        "exact_t_expr": [
+          "1/2 + exp(-t)/2",
+          "1/3 + exp(-10*t)/6",
+          "1/4 + exp(-100*t)/12",
+          "1/5 + exp(-1000*t)/20"
+        ]
+      },
+      {
+        "case_id": "P4",
+        "n": 8,
+        "family": "diagonal_linear",
+        "ode_residual_zero": true,
+        "initial_condition_zero": true,
+        "exact_t_expr": [
+          "1/2 + exp(-t)/2",
+          "1/3 + exp(-10*t)/6",
+          "1/4 + exp(-100*t)/12",
+          "1/5 + exp(-1000*t)/20",
+          "1/6 + exp(-t)/30",
+          "1/7 + exp(-10*t)/42",
+          "1/8 + exp(-100*t)/56",
+          "1/9 + exp(-1000*t)/72"
+        ]
+      },
+      {
+        "case_id": "P5",
+        "n": 2,
+        "family": "jordan_nonnormal",
+        "ode_residual_zero": true,
+        "initial_condition_zero": true,
+        "exact_t_expr": [
+          "4*t*exp(-t)",
+          "exp(-t)"
+        ]
+      },
+      {
+        "case_id": "P6",
+        "n": 2,
+        "family": "jordan_nonnormal",
+        "ode_residual_zero": true,
+        "initial_condition_zero": true,
+        "exact_t_expr": [
+          "16*t*exp(-t)",
+          "exp(-t)"
+        ]
+      },
+      {
+        "case_id": "P7",
+        "n": 4,
+        "family": "jordan_nonnormal",
+        "ode_residual_zero": true,
+        "initial_condition_zero": true,
+        "exact_t_expr": [
+          "32*t**3*exp(-t)/3",
+          "8*t**2*exp(-t)",
+          "4*t*exp(-t)",
+          "exp(-t)"
+        ]
+      },
+      {
+        "case_id": "P8",
+        "n": 8,
+        "family": "jordan_nonnormal",
+        "ode_residual_zero": true,
+        "initial_condition_zero": true,
+        "exact_t_expr": [
+          "8*t**7*exp(-t)/315",
+          "4*t**6*exp(-t)/45",
+          "4*t**5*exp(-t)/15",
+          "2*t**4*exp(-t)/3",
+          "4*t**3*exp(-t)/3",
+          "2*t**2*exp(-t)",
+          "2*t*exp(-t)",
+          "exp(-t)"
+        ]
+      },
+      {
+        "case_id": "P9",
+        "n": 1,
+        "family": "riccati_quadratic",
+        "ode_residual_zero": true,
+        "initial_condition_zero": true,
+        "exact_t_expr": [
+          "1/(3*exp(t) + 1)"
+        ]
+      },
+      {
+        "case_id": "P10",
+        "n": 2,
+        "family": "riccati_quadratic",
+        "ode_residual_zero": true,
+        "initial_condition_zero": true,
+        "exact_t_expr": [
+          "1/(3*exp(t) + 1)",
+          "10/(79*exp(10*t) + 1)"
+        ]
+      },
+      {
+        "case_id": "P11",
+        "n": 4,
+        "family": "riccati_quadratic",
+        "ode_residual_zero": true,
+        "initial_condition_zero": true,
+        "exact_t_expr": [
+          "1/(3*exp(t) + 1)",
+          "10/(79*exp(10*t) + 1)",
+          "100/(1199*exp(100*t) + 1)",
+          "1000/(15999*exp(1000*t) + 1)"
+        ]
+      },
+      {
+        "case_id": "P12",
+        "n": 8,
+        "family": "riccati_quadratic",
+        "ode_residual_zero": true,
+        "initial_condition_zero": true,
+        "exact_t_expr": [
+          "1/(3*exp(t) + 1)",
+          "10/(79*exp(10*t) + 1)",
+          "100/(1199*exp(100*t) + 1)",
+          "1000/(15999*exp(1000*t) + 1)",
+          "1/(19*exp(t) + 1)",
+          "10/(239*exp(10*t) + 1)",
+          "100/(2799*exp(100*t) + 1)",
+          "1000/(31999*exp(1000*t) + 1)"
+        ]
+      }
+    ]
+  },
+  "denominators": {
+    "G_holdout": {
+      "count": 36,
+      "cases": 12,
+      "targets": [
+        0.0001,
+        1e-06,
+        1e-08
+      ],
+      "primary_schedule": "uniform11",
+      "rows": [
+        {
+          "case_id": "G-H1",
+          "family": "linear_diagonal",
+          "n": 32,
+          "T": 1.0,
+          "autonomous": true,
+          "target": 0.0001,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H1",
+          "family": "linear_diagonal",
+          "n": 32,
+          "T": 1.0,
+          "autonomous": true,
+          "target": 1e-06,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H1",
+          "family": "linear_diagonal",
+          "n": 32,
+          "T": 1.0,
+          "autonomous": true,
+          "target": 1e-08,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H2",
+          "family": "linear_diagonal",
+          "n": 128,
+          "T": 0.2,
+          "autonomous": true,
+          "target": 0.0001,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H2",
+          "family": "linear_diagonal",
+          "n": 128,
+          "T": 0.2,
+          "autonomous": true,
+          "target": 1e-06,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H2",
+          "family": "linear_diagonal",
+          "n": 128,
+          "T": 0.2,
+          "autonomous": true,
+          "target": 1e-08,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H3",
+          "family": "damped_rotation",
+          "n": 32,
+          "T": 1.0,
+          "autonomous": true,
+          "target": 0.0001,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H3",
+          "family": "damped_rotation",
+          "n": 32,
+          "T": 1.0,
+          "autonomous": true,
+          "target": 1e-06,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H3",
+          "family": "damped_rotation",
+          "n": 32,
+          "T": 1.0,
+          "autonomous": true,
+          "target": 1e-08,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H4",
+          "family": "damped_rotation",
+          "n": 128,
+          "T": 0.4,
+          "autonomous": true,
+          "target": 0.0001,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H4",
+          "family": "damped_rotation",
+          "n": 128,
+          "T": 0.4,
+          "autonomous": true,
+          "target": 1e-06,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H4",
+          "family": "damped_rotation",
+          "n": 128,
+          "T": 0.4,
+          "autonomous": true,
+          "target": 1e-08,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H5",
+          "family": "nonnormal_chain",
+          "n": 64,
+          "T": 0.5,
+          "autonomous": true,
+          "target": 0.0001,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H5",
+          "family": "nonnormal_chain",
+          "n": 64,
+          "T": 0.5,
+          "autonomous": true,
+          "target": 1e-06,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H5",
+          "family": "nonnormal_chain",
+          "n": 64,
+          "T": 0.5,
+          "autonomous": true,
+          "target": 1e-08,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H6",
+          "family": "nonnormal_chain",
+          "n": 128,
+          "T": 0.2,
+          "autonomous": true,
+          "target": 0.0001,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H6",
+          "family": "nonnormal_chain",
+          "n": 128,
+          "T": 0.2,
+          "autonomous": true,
+          "target": 1e-06,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H6",
+          "family": "nonnormal_chain",
+          "n": 128,
+          "T": 0.2,
+          "autonomous": true,
+          "target": 1e-08,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H7",
+          "family": "nonlinear_tracking",
+          "n": 64,
+          "T": 1.0,
+          "autonomous": false,
+          "target": 0.0001,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H7",
+          "family": "nonlinear_tracking",
+          "n": 64,
+          "T": 1.0,
+          "autonomous": false,
+          "target": 1e-06,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H7",
+          "family": "nonlinear_tracking",
+          "n": 64,
+          "T": 1.0,
+          "autonomous": false,
+          "target": 1e-08,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H8",
+          "family": "nonlinear_tracking",
+          "n": 128,
+          "T": 0.4,
+          "autonomous": false,
+          "target": 0.0001,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H8",
+          "family": "nonlinear_tracking",
+          "n": 128,
+          "T": 0.4,
+          "autonomous": false,
+          "target": 1e-06,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H8",
+          "family": "nonlinear_tracking",
+          "n": 128,
+          "T": 0.4,
+          "autonomous": false,
+          "target": 1e-08,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H9",
+          "family": "reentrant_tracking",
+          "n": 64,
+          "T": 1.0,
+          "autonomous": false,
+          "target": 0.0001,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H9",
+          "family": "reentrant_tracking",
+          "n": 64,
+          "T": 1.0,
+          "autonomous": false,
+          "target": 1e-06,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H9",
+          "family": "reentrant_tracking",
+          "n": 64,
+          "T": 1.0,
+          "autonomous": false,
+          "target": 1e-08,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H10",
+          "family": "reentrant_tracking",
+          "n": 128,
+          "T": 0.5,
+          "autonomous": false,
+          "target": 0.0001,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H10",
+          "family": "reentrant_tracking",
+          "n": 128,
+          "T": 0.5,
+          "autonomous": false,
+          "target": 1e-06,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H10",
+          "family": "reentrant_tracking",
+          "n": 128,
+          "T": 0.5,
+          "autonomous": false,
+          "target": 1e-08,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H11",
+          "family": "mixed_blocks",
+          "n": 128,
+          "T": 0.5,
+          "autonomous": true,
+          "target": 0.0001,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H11",
+          "family": "mixed_blocks",
+          "n": 128,
+          "T": 0.5,
+          "autonomous": true,
+          "target": 1e-06,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H11",
+          "family": "mixed_blocks",
+          "n": 128,
+          "T": 0.5,
+          "autonomous": true,
+          "target": 1e-08,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H12",
+          "family": "nonstiff_control",
+          "n": 32,
+          "T": 1.0,
+          "autonomous": true,
+          "target": 0.0001,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H12",
+          "family": "nonstiff_control",
+          "n": 32,
+          "T": 1.0,
+          "autonomous": true,
+          "target": 1e-06,
+          "schedule": "uniform11"
+        },
+        {
+          "case_id": "G-H12",
+          "family": "nonstiff_control",
+          "n": 32,
+          "T": 1.0,
+          "autonomous": true,
+          "target": 1e-08,
+          "schedule": "uniform11"
+        }
+      ],
+      "endpoint_diagnostic_count": 12,
+      "endpoint_diagnostic_rows": [
+        {
+          "case_id": "G-H1",
+          "target": 1e-06,
+          "schedule": "endpoint"
+        },
+        {
+          "case_id": "G-H2",
+          "target": 1e-06,
+          "schedule": "endpoint"
+        },
+        {
+          "case_id": "G-H3",
+          "target": 1e-06,
+          "schedule": "endpoint"
+        },
+        {
+          "case_id": "G-H4",
+          "target": 1e-06,
+          "schedule": "endpoint"
+        },
+        {
+          "case_id": "G-H5",
+          "target": 1e-06,
+          "schedule": "endpoint"
+        },
+        {
+          "case_id": "G-H6",
+          "target": 1e-06,
+          "schedule": "endpoint"
+        },
+        {
+          "case_id": "G-H7",
+          "target": 1e-06,
+          "schedule": "endpoint"
+        },
+        {
+          "case_id": "G-H8",
+          "target": 1e-06,
+          "schedule": "endpoint"
+        },
+        {
+          "case_id": "G-H9",
+          "target": 1e-06,
+          "schedule": "endpoint"
+        },
+        {
+          "case_id": "G-H10",
+          "target": 1e-06,
+          "schedule": "endpoint"
+        },
+        {
+          "case_id": "G-H11",
+          "target": 1e-06,
+          "schedule": "endpoint"
+        },
+        {
+          "case_id": "G-H12",
+          "target": 1e-06,
+          "schedule": "endpoint"
+        }
+      ]
+    },
+    "historical_analytic_regression": {
+      "count": 36,
+      "cases": 12,
+      "targets": [
+        0.0001,
+        1e-06,
+        1e-08
+      ],
+      "rows": [
+        {
+          "case_id": "P1",
+          "target": 0.0001,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P1",
+          "target": 1e-06,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P1",
+          "target": 1e-08,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P2",
+          "target": 0.0001,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P2",
+          "target": 1e-06,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P2",
+          "target": 1e-08,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P3",
+          "target": 0.0001,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P3",
+          "target": 1e-06,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P3",
+          "target": 1e-08,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P4",
+          "target": 0.0001,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P4",
+          "target": 1e-06,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P4",
+          "target": 1e-08,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P5",
+          "target": 0.0001,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P5",
+          "target": 1e-06,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P5",
+          "target": 1e-08,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P6",
+          "target": 0.0001,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P6",
+          "target": 1e-06,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P6",
+          "target": 1e-08,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P7",
+          "target": 0.0001,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P7",
+          "target": 1e-06,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P7",
+          "target": 1e-08,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P8",
+          "target": 0.0001,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P8",
+          "target": 1e-06,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P8",
+          "target": 1e-08,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P9",
+          "target": 0.0001,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P9",
+          "target": 1e-06,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P9",
+          "target": 1e-08,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P10",
+          "target": 0.0001,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P10",
+          "target": 1e-06,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P10",
+          "target": 1e-08,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P11",
+          "target": 0.0001,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P11",
+          "target": 1e-06,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P11",
+          "target": 1e-08,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P12",
+          "target": 0.0001,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P12",
+          "target": 1e-06,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        },
+        {
+          "case_id": "P12",
+          "target": 1e-08,
+          "metrics": [
+            "n13_endpoint_abs_inf",
+            "uniform11_a001"
+          ]
+        }
+      ]
+    },
+    "internal_g3_suite": {
+      "count": 12,
+      "cases": 4,
+      "targets": [
+        0.001,
+        1e-05,
+        1e-07
+      ],
+      "rows": [
+        {
+          "case_id": "IG3_QUADRATIC",
+          "target": 0.001,
+          "schedule": "endpoint",
+          "metric": "endpoint_l2_error"
+        },
+        {
+          "case_id": "IG3_QUADRATIC",
+          "target": 1e-05,
+          "schedule": "endpoint",
+          "metric": "endpoint_l2_error"
+        },
+        {
+          "case_id": "IG3_QUADRATIC",
+          "target": 1e-07,
+          "schedule": "endpoint",
+          "metric": "endpoint_l2_error"
+        },
+        {
+          "case_id": "IG3_COMPLEX_DAHLQUIST",
+          "target": 0.001,
+          "schedule": "endpoint",
+          "metric": "endpoint_l2_error"
+        },
+        {
+          "case_id": "IG3_COMPLEX_DAHLQUIST",
+          "target": 1e-05,
+          "schedule": "endpoint",
+          "metric": "endpoint_l2_error"
+        },
+        {
+          "case_id": "IG3_COMPLEX_DAHLQUIST",
+          "target": 1e-07,
+          "schedule": "endpoint",
+          "metric": "endpoint_l2_error"
+        },
+        {
+          "case_id": "IG3_OSC_PR",
+          "target": 0.001,
+          "schedule": "endpoint",
+          "metric": "endpoint_l2_error"
+        },
+        {
+          "case_id": "IG3_OSC_PR",
+          "target": 1e-05,
+          "schedule": "endpoint",
+          "metric": "endpoint_l2_error"
+        },
+        {
+          "case_id": "IG3_OSC_PR",
+          "target": 1e-07,
+          "schedule": "endpoint",
+          "metric": "endpoint_l2_error"
+        },
+        {
+          "case_id": "IG3_ADV_DIFF",
+          "target": 0.001,
+          "schedule": "endpoint",
+          "metric": "endpoint_l2_error"
+        },
+        {
+          "case_id": "IG3_ADV_DIFF",
+          "target": 1e-05,
+          "schedule": "endpoint",
+          "metric": "endpoint_l2_error"
+        },
+        {
+          "case_id": "IG3_ADV_DIFF",
+          "target": 1e-07,
+          "schedule": "endpoint",
+          "metric": "endpoint_l2_error"
+        }
+      ]
+    },
+    "original_external_generic_holdout": {
+      "status": "ISOLATED_UNREAD_PER_HOLDOUT_HYGIENE",
+      "original_G0_status": "NOT_REQUALIFIED_ORIGINAL_COHORT_ISOLATED",
+      "substitution_allowed": false,
+      "reason": "G4 R10/C9 and HOLDOUT_HYGIENE forbid reading isolated external reference_v2 holdout artifacts; new 36 G_holdout rows are independent new qualification evidence and cannot substitute for the original cohort."
+    }
+  }
+}
