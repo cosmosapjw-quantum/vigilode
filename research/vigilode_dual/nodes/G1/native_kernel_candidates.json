@@ -1,0 +1,107 @@
+{
+  "schema": "VIGILODE-DUAL-G1-native_kernel_candidates-v1",
+  "node": "G1",
+  "track": "g0",
+  "consumed_nodes": {
+    "B0": "8d545385c2b9692f5c2547480edc2d8dc862d4a4"
+  },
+  "source_commit": "b63fd49e2d8c72603e903fc07e2fcb375acfce52",
+  "binary_sha256": "48d087d975e7da0daa075956153ade11ce9c69a30be429ad050f4368b4a52bfd",
+  "search_and_budget_governance": {
+    "max_theory_recipes_limit": 12,
+    "bounded_pool_size": 12,
+    "legal_pool_size": 10,
+    "excluded_recipes": [
+      {
+        "status": "unsupported",
+        "parameters": {
+          "coordinate": "physical",
+          "retain_physical_basis": false
+        },
+        "reason": "Physical-coordinate accumulation without retaining z_j = P_h^{-1} q_j cannot reconstruct U_new = U_start + Z y without re-applying P_h^{-1}."
+      },
+      {
+        "status": "refuted",
+        "parameters": {
+          "coordinate": "right",
+          "retain_physical_basis": true
+        },
+        "reason": "Retaining Z basis while still recovering U via P_h^{-1}(v_start + Q y) pays O(n*m) memory without saving any preconditioner apply."
+      }
+    ],
+    "max_native_new_candidates_limit": 2,
+    "budget_used": 2,
+    "actual_budgeted_choice": true,
+    "choose_receipt_path": "research/vigilode_dual/nodes/G1/raw/choose_receipt.json",
+    "mutations_path": "research/vigilode_dual/nodes/G1/raw/mutations.json"
+  },
+  "controls_frozen": {
+    "protected_jf": "Protected shipped matrix-free GMRES (Rodas5p::solve with JVP, no preconditioner).",
+    "sequential_mf_ref": "Reference sequential matrix-free RODAS5P driver (K-form).",
+    "p2": "Unpreconditioned raw U-form ColumnTestedDoubling GMRES.",
+    "p2_reuse": "Unpreconditioned raw U-form ColumnTestedDoubling GMRES with ReuseConfirmed final residual.",
+    "pc": "Right-preconditioned raw U-form GMRES (classic residual accounting).",
+    "pc_reuse": "Right-preconditioned raw U-form GMRES with ReuseConfirmed final residual.",
+    "s04_dc1": "S04 exact separable fast exit + 1 defect-correction step + right-preconditioned GMRES.",
+    "s04_dc2": "S04 exact separable fast exit + 2 defect-correction steps + right-preconditioned GMRES."
+  },
+  "native_opt_in_candidates": [
+    {
+      "arm_id": "g1_cand1_phys_exit_r40",
+      "recipe_id": "b8fcf0593b777ba36e42df7d5c0494aaeb85d05b4ac41ef52684bee1ab7e05f3",
+      "recipe": {
+        "family": "right_preconditioned_native_gmres",
+        "parameters": {
+          "coordinate": "physical",
+          "retain_physical_basis": true,
+          "final_residual": "reuse_confirmed",
+          "restart": 40,
+          "exact_exit": true
+        }
+      },
+      "prior_score": 0.48,
+      "native_seams": [
+        "crates/rodas5p-krylov/src/gmres_staged.rs (PhysicalPreconditioner, StagedGmresWorkspace::solve_column_tested_physical_into)",
+        "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs (PhysicalKrylovConfig { exact_exit: true, restart_cap: Some(40) }, Rodas5pMfFastWorkspace::set_physical_krylov / physical_krylov / physical_krylov_statistics)"
+      ],
+      "status_for_G2": "CARRY_FORWARD_PRIMARY_DECLARED_PC_KERNEL",
+      "reason": "Beats both pc_reuse (1.15x-2.43x) and s04_dc1 (1.05x-1.40x) on all 8/8 S04 cases while preserving 0-Arnoldi exact fast exit on E2/E3/G_TR_DIAG_48 and flipping 2D weakly nonseparable W2/N2 into wall wins over unpreconditioned p2 (1.19x, 1.35x)."
+    },
+    {
+      "arm_id": "g1_cand2_phys_zero_r40",
+      "recipe_id": "cfda110c71622cbbc777fa442394e34ec5a0a4c0e4415c14e91d2b1d7b764a3b",
+      "recipe": {
+        "family": "right_preconditioned_native_gmres",
+        "parameters": {
+          "coordinate": "physical",
+          "retain_physical_basis": true,
+          "final_residual": "reuse_confirmed",
+          "restart": 40,
+          "exact_exit": false
+        }
+      },
+      "prior_score": 0.40700000000000003,
+      "native_seams": [
+        "crates/rodas5p-krylov/src/gmres_staged.rs (StagedGmresWorkspace::solve_column_tested_physical_into)",
+        "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs (PhysicalKrylovConfig { exact_exit: false, restart_cap: Some(40) }, Rodas5pMfFastWorkspace::set_physical_krylov)"
+      ],
+      "status_for_G2": "RETAIN_ABLATION_CONTROL",
+      "reason": "Isolates physical-coordinate accumulation without exact fast exit (pc_apps == linear_iterations strictly, cutting PC apps by 1+C per stage vs pc_reuse), confirming exact fast exit's decisive role on E2/E3/G_TR_DIAG_48 and modest warm-start advantage on W2/N2/X2/R3."
+    }
+  ],
+  "verification_suites_C6": {
+    "g1_physical_krylov_contracts": "7/7 PASS (crates/rodas5p-integrators/tests/g1_physical_krylov_contracts.rs: repeated PC elimination, exact inverse 0-Arnoldi exit, nonnormal/poor PC live residual fallback, zero RHS, changed h/state/clone shift isolation, callback refusal)",
+    "s04_defect_contracts": "3/3 PASS (crates/rodas5p-integrators/tests/s04_defect_contracts.rs)",
+    "uc_mf_preconditioner_slot_contracts": "7/7 PASS (crates/rodas5p-integrators/tests/uc_mf_preconditioner_slot_contracts.rs)",
+    "gmres_staged_unit_tests": "9/9 PASS (crates/rodas5p-krylov --lib gmres_staged)",
+    "default_unchanged": true
+  },
+  "handoff_to_G2": {
+    "independence_note": "G2 (low-depth stage graph / tableau mutation) proceeds independently on its own mathematical axis; G1 provides the strengthened physical-coordinate declared-PC kernel and preserved S04 exact fast exit alongside unpreconditioned p2/p2_reuse.",
+    "open_limits_for_later_nodes": [
+      "On 3D weakly nonseparable (W3, N3), strong contrast (X2), and strong reaction (R3), unpreconditioned p2 still outperforms separable-PC physical GMRES in wall time because 3D DST transform cost or reaction stiffness dominates.",
+      "On tiny n=48 diagonal-PC generic problems (ROT, NONNORMAL, REENTRANT, MIXED), diagonal PC is nearly free so Z-basis memory write/combination offsets saved diagonal divisions (wall ~0.98x-1.11x vs pc_reuse).",
+      "Original 2026-08-11 G0 mission remains NOT_REQUALIFIED (stage critical depth is still 8 in G1; G2 targets stage-graph depth)."
+    ]
+  }
+}

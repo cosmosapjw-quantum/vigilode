@@ -1,0 +1,17 @@
+{
+  "schema": "VIGILODE-DUAL-G1-c9-review-v1",
+  "node": "G1",
+  "reviewer": "native research subagent (ba4d62dd-98fb-44d8-b329-3f528b8e3b04)",
+  "verdict": "PASS_WITH_MINOR",
+  "blocker_count": 0,
+  "major_count": 0,
+  "minor_count": 5,
+  "minor_resolutions": [
+    "Corrected Rust API symbol names in native_kernel_candidates.json and krylov_contract.json (restart_cap: Some(40), Rodas5pMfFastWorkspace::set_physical_krylov, StagePreconditioner::prepare(shift)).",
+    "Computed analytic p2_reuse speedup ranges (1.03x-1.11x vs p2, 1.71x-2.39x vs protected_jf) and stage7_term_scale (108.4) programmatically in build_g1_artifacts.py.",
+    "Aligned --vendor-dir path in build_g1_artifacts.py and RESULT.json to /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor.",
+    "Documented KrylovWorkspaceBytes::total() exclusion of staged_bytes/driver_scratch_bytes and exact-exit 2*n*8 driver_scratch_bytes in krylov_contract.json.",
+    "Documented defensive public cycle-0 initial_physical guard nuance in krylov_contract.json (zero impact on G1 driver or campaign, which computes live r0 and exits before GMRES)."
+  ],
+  "summary": "Independent C9 review of Node G1 (b63fd49e2d8c, binary 48d087d975e7) returned PASS_WITH_MINOR (0 BLOCKER, 0 MAJOR, 5 MINOR), confirming zero modifications to Cargo.toml/Cargo.lock, SSOT files, or default routes, strict JVP-only execution (jacobian_builds==0, newton==0, forbid(unsafe_code)), exact preconditioner accounting, live current-operator W_h residual confirmation with zero stale Z-basis recycling, 104/104 externally audited stages, and zero G_holdout execution across all 195 replay-verified training observations. All artifact/documentation minor items (exact API signatures, programmatic analytic range & stage7_term_scale, aligned vendor path, and workspace-byte clarity) were applied cleanly before C10 publication without altering measured binary b63fd49e2d8c."
+}

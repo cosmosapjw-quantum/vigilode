@@ -1,0 +1,160 @@
+{
+  "node": "G1",
+  "outcome": "COMPLETED_POSITIVE_SCOPED",
+  "consumed_nodes": {
+    "B0": "8d545385c2b9692f5c2547480edc2d8dc862d4a4"
+  },
+  "scope": "Opt-in physical-coordinate right-preconditioned staged GMRES with lazy Z-basis caching and preserved S04 exact separable fast exit, evaluated on 8 S04 declared-PC cases, 5 generic stiff n=48 cases (uniform11), and 4 analytic B0 pilots (P1/P3/P8/P9). Strict JVP-only (explicit_jacobian==0, newton==0), original stage thresholds preserved, zero G_holdout cases executed, zero production default changes.",
+  "claim_status": "scoped_declared_pc_krylov_economy_win; jvp_only_zero_assembly_zero_newton; original_G0_not_requalified; holdout_untouched",
+  "reason": "All G1 R1-R10 and C1-C10 contracts executed with Wolfram exact rational + ill-conditioned fp64 proofs, MathHarness budgeted choice (2 of 10 legal recipes from 12-recipe pool), 26/26 focused & regression Rust tests, 104/104 externally audited stages, and 195 verified training observations (incl. 4 REFUSED rows). g1_cand1_phys_exit_r40 beats both pc_reuse (1.45x geomean, range 1.15x-2.43x) and s04_dc1 (1.20x geomean) on 8/8 S04 cases, flips 2D weakly nonseparable W2/N2 into wall wins over p2 (1.19x / 1.35x), and preserves 0-Arnoldi exact exit on E2/E3/G_TR_DIAG_48, while honestly bounding regimes where p2 or trivial diagonal PC offsets Z-basis cost.",
+  "actual_commands": [
+    "git worktree add -b research/vigilode-dual-g1-20261202 /home/cosmosapjw/worktrees/vigilode-dual-g1-20261202 8d545385c2b9692f5c2547480edc2d8dc862d4a4",
+    "PYTHONPATH=$PWD/tools/mathharness_vigilode python3 -m mathharness_vigilode mutate ... && choose ... (12-pool, 10 legal -> budget 2)",
+    "CARGO_TARGET_DIR=/tmp/vigilode-dual-g1-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor test --frozen -p rodas5p-krylov --lib gmres_staged",
+    "CARGO_TARGET_DIR=/tmp/vigilode-dual-g1-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor test --frozen -p rodas5p-integrators --test g1_physical_krylov_contracts --test s04_defect_contracts --test uc_mf_preconditioner_slot_contracts",
+    "CARGO_TARGET_DIR=/tmp/vigilode-dual-g1-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor build --frozen -p vigilode --profile measurement --example dual_g1_krylov",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/G1/run_g1.py b63fd49e2d8c72603e903fc07e2fcb375acfce52 48d087d975e7da0daa075956153ade11ce9c69a30be429ad050f4368b4a52bfd",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/G1/build_g1_artifacts.py"
+  ],
+  "resource_limits": {
+    "node_wall_cap_hours": 6,
+    "observed_campaign_wall_seconds": 407.82869266695343,
+    "max_native_new_candidates": 2,
+    "actual_native_new_candidates": 2,
+    "max_theory_recipes": 12,
+    "actual_theory_recipes": 12,
+    "threads": 1,
+    "pinned_cpu": 0,
+    "warmups": 3,
+    "blocks": 5,
+    "pre_committed_restart_cap": 40
+  },
+  "next_action": "Await explicit owner authorization before starting Wave 2 (A2 || G2); G2 consumes G1 native_kernel_candidates, stage_economy, and krylov_contract independently.",
+  "stages": {
+    "R1": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G1/krylov_contract.json",
+      "reason": "Isolated S04 repeated right-preconditioner inverse maps at restart and final recovery (1+C+K in pc_reuse, 4+C+K warm in s04_dc1) rather than adding more stationary defect steps."
+    },
+    "R2": {
+      "status": "DONE",
+      "evidence": "crates/rodas5p-krylov/src/gmres_staged.rs",
+      "reason": "Reused existing ReuseConfirmed accounting, column-tested GMRES workspace, and preserved S04 exact separable fast exit as comparator."
+    },
+    "R3": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G1/krylov_contract.json",
+      "reason": "Bound Arnoldi direction q_j, cached physical image z_j = P_h^{-1} q_j, and current-attempt shift assumptions for fixed linear P_h^{-1}."
+    },
+    "R4": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G1/raw/mutations.json",
+      "reason": "Constructed 12-recipe bounded pool (10 legal, 2 excluded) spanning coordinate form, physical basis retention, restart cap, and exact exit."
+    },
+    "R5": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G1/raw/wolfram_g1_checks.json",
+      "reason": "Proved exact linear equivalence U_start + Z y = P_h^{-1}(v_start + Q y) and exact PC application formulas saving 1+C (vs pc_reuse) and 3+C (vs s04_dc1 warm) at n*m storage cost."
+    },
+    "R6": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G1/raw/wolfram_g1_checks.json",
+      "reason": "Constructed ill-conditioned cond(P)=1e8 binary64 counterexample proving projected residual passes (5.49e-19 <= 1.73e-10) while true residual fails (8.42), enforcing live W_h check and stale-shift isolation."
+    },
+    "R7": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G1/raw/wolfram_g1_checks.json",
+      "reason": "Verified exact rational 3x3 nonnormal W_h + imperfect P_h (diff==0 for k=1,2,3) and binary64 rounded residual divergence independently in Wolfram."
+    },
+    "R8": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G1/raw/choose_receipt.json",
+      "reason": "Executed actual MathHarness budgeted selection (budget=2 from 10 legal recipes, actual_budgeted_choice=true) selecting g1_cand1_phys_exit_r40 and g1_cand2_phys_zero_r40."
+    },
+    "R9": {
+      "status": "DONE",
+      "evidence": "crates/rodas5p-krylov/src/gmres_staged.rs",
+      "reason": "Specified PhysicalPreconditioner trait and StagedGmresWorkspace::solve_column_tested_physical_into caching Z once per counted PC apply and rechecking live W_h."
+    },
+    "R10": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G1/krylov_contract.json",
+      "reason": "Pre-committed restart cap m<=40 with lazy Z allocation, zero assumed zero-heap claim, and separated exact-exit vs nonseparable benefits."
+    },
+    "C1": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G1/native_kernel_candidates.json",
+      "reason": "Frozen native control matrix (protected_jf, sequential_mf_ref, p2, p2_reuse, pc, pc_reuse, s04_dc1, s04_dc2) with equal linear thresholds and step controller."
+    },
+    "C2": {
+      "status": "DONE",
+      "evidence": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+      "reason": "Traced gmres_staged restart/recovery loops and RightPreconditionedOperator to isolate minimal opt-in physical-coordinate seam."
+    },
+    "C3": {
+      "status": "DONE",
+      "evidence": "crates/rodas5p-krylov/src/gmres_staged.rs",
+      "reason": "Implemented lazy Z-basis storage scoped strictly to current prepared shift/stage with full workspace bytes and allocation accounting."
+    },
+    "C4": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G1/run_g1.py",
+      "reason": "Frozen finite training protocol across 8 S04 cases + 5 generic n=48 stiff cases + 4 analytic B0 pilots; zero G_holdout cases."
+    },
+    "C5": {
+      "status": "DONE",
+      "evidence": "crates/vigilode/examples/dual_g1_krylov.rs",
+      "reason": "Implemented opt-in physical-coordinate driver and real consumer example with original zero-start/cold controls untouched."
+    },
+    "C6": {
+      "status": "DONE",
+      "evidence": "crates/rodas5p-integrators/tests/g1_physical_krylov_contracts.rs",
+      "reason": "Passed 7/7 focused G1 tests (PC reduction, exact exit, nonnormal/poor PC fallback, zero RHS, shift/clone isolation, callback refusal) plus 19/19 S04/UC/gmres_staged regressions."
+    },
+    "C7": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G1/raw/c7_stage_residual_audit.json",
+      "reason": "Externally audited 104 stages (13 jobs incl. R3 p2/pc_reuse/s04_dc1 controls): max_drv_over_thr=0.6632<=1.0, max_ext_over_eff_thr=0.5896<=1.005, plus independent trajectory references across all 17 cases."
+    },
+    "C8": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G1/stage_economy.json",
+      "reason": "Measured paired matched-error full-ODE warm/cold timings, stage counters, memory tradeoff, separate best_under_ceiling, and recorded 195 replay-verified observations (incl. 4 typed_failure REFUSED rows)."
+    },
+    "C9": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G1/raw/c9_review.json",
+      "reason": "Independent C9 review of Node G1 (b63fd49e2d8c, binary 48d087d975e7) returned PASS_WITH_MINOR (0 BLOCKER, 0 MAJOR, 5 MINOR), confirming zero modifications to Cargo.toml/Cargo.lock, SSOT files, or default routes, strict JVP-only execution (jacobian_builds==0, newton==0, forbid(unsafe_code)), exact preconditioner accounting, live current-operator W_h residual confirmation with zero stale Z-basis recycling, 104/104 externally audited stages, and zero G_holdout execution across all 195 replay-verified training observations. All artifact/documentation minor items (exact API signatures, programmatic analytic range & stage7_term_scale, aligned vendor path, and workspace-byte clarity) were applied cleanly before C10 publication without altering measured binary b63fd49e2d8c."
+    },
+    "C10": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G1/REPORT.md",
+      "reason": "Assembled verified krylov_contract.json, native_kernel_candidates.json, stage_economy.json, observations.jsonl, REPORT.md, and RESULT.json with zero default changes."
+    }
+  },
+  "ports": {
+    "native_kernel_candidates": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/G1/native_kernel_candidates.json",
+      "sha256": "d17ef2c57e6808f0498aa83ae54b7b2f00c935cf40953e1b2d1f66626451a625"
+    },
+    "stage_economy": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/G1/stage_economy.json",
+      "sha256": "a38fe3caad17aaf0e2fac963821bf4dfad37b47c62d29a0b7ed894ed3650e8a6"
+    },
+    "krylov_contract": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/G1/krylov_contract.json",
+      "sha256": "2bdab357194637e24d6a88773aa02bc3df776e2dbcfd61d9da87c326226bce60"
+    }
+  },
+  "identities": {
+    "base_plan_commit": "17dc68123cc06864f543aeacaa732ce6ecccd565",
+    "b0_commit": "8d545385c2b9692f5c2547480edc2d8dc862d4a4",
+    "source_commit": "b63fd49e2d8c72603e903fc07e2fcb375acfce52",
+    "binary_sha256": "48d087d975e7da0daa075956153ade11ce9c69a30be429ad050f4368b4a52bfd",
+    "report_sha256": "c8b1b5dde88190e639fae0c8a905558292e1bd8770bc204f3133c9623a58e3f8",
+    "observations_sha256": "f4a83de68434091d9793766a3645168e8fedfda5bdceb6b1d64b5ef88498e10b"
+  }
+}

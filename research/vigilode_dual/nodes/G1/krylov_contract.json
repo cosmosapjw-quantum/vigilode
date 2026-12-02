@@ -1,0 +1,499 @@
+{
+  "schema": "VIGILODE-DUAL-G1-krylov_contract-v1",
+  "node": "G1",
+  "track": "g0",
+  "consumed_nodes": {
+    "B0": "8d545385c2b9692f5c2547480edc2d8dc862d4a4"
+  },
+  "source_commit": "b63fd49e2d8c72603e903fc07e2fcb375acfce52",
+  "binary_sha256": "48d087d975e7da0daa075956153ade11ce9c69a30be429ad050f4368b4a52bfd",
+  "mathematical_formulation_R3_R5": {
+    "raw_stage_equation": "(I - h * gamma * J(t, y)) U_i = b_i = h * gamma * f(t + c_i h, y + sum_{j<i} A_ij U_j) + gamma * sum_{j<i} C_ij U_j + h^2 * gamma * gamma_i * f_t",
+    "physical_basis_relation": "q_j = Arnoldi basis vector (||q_j||_2 = 1), z_j = P_h^{-1} q_j cached lazily once per column, w_j = W_h z_j; physical iterate U_new = U_start + Z_m y_m with live residual r = b_i - W_h U_new.",
+    "exact_linear_equivalence": "For fixed linear P_h^{-1}, U_start + Z_m y_m = P_h^{-1}(v_start + Q_m y_m) in exact arithmetic (not bitwise in IEEE-754 binary64 due to summation order).",
+    "exact_separable_fast_exit": "When exact_exit=true: form U_0 = P_h^{-1} b_i (1 PC apply) and live residual r_0 = b_i - W_h U_0 (1 JVP). If ||r_0||_2 <= max(|gamma|*atol_lin, rtol_lin*||b_i||_2), exit with 0 Arnoldi columns; otherwise launch physical-coordinate GMRES starting at U_start = U_0 with initial residual r_0 (reusing U_0 and r_0 with zero extra PC apply).",
+    "threshold_preservation": "Live true residual ||b_i - W_h U_i||_2 is checked strictly against original unscaled threshold max(|gamma|*atol_lin, rtol_lin*||b_i||_2). Projected residual alone NEVER accepts an iterate.",
+    "operation_count_formulas_per_stage": {
+      "pc_old": "2 + Cc + Kc",
+      "pc_reuse": "1 + Cc + Kc",
+      "s04_dc1_warm": "4 + Cc + Kc",
+      "g1_phys_zero": "Kc",
+      "g1_phys_exit_warm": "1 + Kc",
+      "savings_g1_zero_vs_pc_reuse": "1 + Cc",
+      "savings_g1_exit_warm_vs_s04_dc1": "3 + Cc"
+    }
+  },
+  "wolfram_symbolic_and_fp64_checks_R6_R7": {
+    "schema": "VIGILODE-DUAL-G1-wolfram-checks-v1",
+    "session": "w0d3940e533cf3aeb",
+    "exact_rational_checks": [
+      {
+        "k": 1,
+        "exact_rational_diff_zero": true,
+        "true_residual_norm_sq": "3194593/17243200"
+      },
+      {
+        "k": 2,
+        "exact_rational_diff_zero": true,
+        "true_residual_norm_sq": "708964/1262794537"
+      },
+      {
+        "k": 3,
+        "exact_rational_diff_zero": true,
+        "true_residual_norm_sq": "0"
+      }
+    ],
+    "ill_conditioned_fp64": {
+      "cond_P": 100000000.0,
+      "threshold": 1.7320508075688773e-10,
+      "projected_residual_k3": 5.494840254447262e-19,
+      "true_residual_phys_k3": 8.419868409769158,
+      "true_residual_right_k3": 13.30921712168939,
+      "u_phys_vs_u_right_diff": 0.0004929136484861374,
+      "projected_passes_while_true_fails": true
+    },
+    "op_count_formulas": {
+      "pc_old": "2 + Cc + Kc",
+      "pc_reuse": "1 + Cc + Kc",
+      "s04_dc1_warm": "4 + Cc + Kc",
+      "g1_phys_zero": "Kc",
+      "g1_phys_exit_warm": "1 + Kc",
+      "savings_g1_zero_vs_pc_reuse": "1 + Cc",
+      "savings_g1_exit_warm_vs_s04_dc1": "3 + Cc"
+    }
+  },
+  "memory_and_allocation_contract_R10_C3": {
+    "pre_committed_restart_cap": 40,
+    "z_basis_storage_formula_bytes": "n * m * 8 (lazily allocated only when Krylov columns are executed; 0 extra z_basis bytes on exact-exit-only solves, while g1_cand1 allocates 2*n*8 bytes in driver_scratch_bytes for physical_u0 and physical_r0)",
+    "workspace_bytes_reporting_note": "Pre-existing KrylovWorkspaceBytes::total() sums GMRES/LGMRES/GCRO-DR buffers and excludes staged_bytes and driver_scratch_bytes; staged_bytes and driver_scratch_bytes are therefore reported explicitly.",
+    "zero_heap_claim": "NOT_CLAIMED_UNIVERSALLY (nonzero setup/workspace allocations are explicitly measured and reported alongside staged_bytes and driver_scratch_bytes; never treated as rejection criterion per CONSTITUTION.md).",
+    "measured_workspace_samples": {
+      "E2": {
+        "p2": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 8064,
+            "driver_scratch_bytes": 104960,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 411408,
+            "total": 0
+          },
+          "allocation_count": 512,
+          "peak_bytes": 5840896
+        },
+        "pc_reuse": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 8064,
+            "driver_scratch_bytes": 104960,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 411408,
+            "total": 0
+          },
+          "allocation_count": 514,
+          "peak_bytes": 5935104
+        },
+        "s04_dc1": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 8064,
+            "driver_scratch_bytes": 104960,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 0,
+            "total": 0
+          },
+          "allocation_count": 455,
+          "peak_bytes": 5361664
+        },
+        "g1_cand1_phys_exit_r40": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 8064,
+            "driver_scratch_bytes": 121088,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 0,
+            "total": 0
+          },
+          "allocation_count": 455,
+          "peak_bytes": 5292032
+        },
+        "g1_cand2_phys_zero_r40": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 8064,
+            "driver_scratch_bytes": 104960,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 735504,
+            "total": 0
+          },
+          "allocation_count": 558,
+          "peak_bytes": 6270976
+        }
+      },
+      "W2": {
+        "p2": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 8064,
+            "driver_scratch_bytes": 104960,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 411408,
+            "total": 0
+          },
+          "allocation_count": 512,
+          "peak_bytes": 5816320
+        },
+        "pc_reuse": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 8064,
+            "driver_scratch_bytes": 104960,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 411408,
+            "total": 0
+          },
+          "allocation_count": 514,
+          "peak_bytes": 5861376
+        },
+        "s04_dc1": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 8064,
+            "driver_scratch_bytes": 104960,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 411408,
+            "total": 0
+          },
+          "allocation_count": 516,
+          "peak_bytes": 5853184
+        },
+        "g1_cand1_phys_exit_r40": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 8064,
+            "driver_scratch_bytes": 121088,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 735504,
+            "total": 0
+          },
+          "allocation_count": 560,
+          "peak_bytes": 6291456
+        },
+        "g1_cand2_phys_zero_r40": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 8064,
+            "driver_scratch_bytes": 104960,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 735504,
+            "total": 0
+          },
+          "allocation_count": 558,
+          "peak_bytes": 6066176
+        }
+      },
+      "E3": {
+        "p2": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 13440,
+            "driver_scratch_bytes": 174848,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 674832,
+            "total": 0
+          },
+          "allocation_count": 519,
+          "peak_bytes": 6402048
+        },
+        "pc_reuse": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 13440,
+            "driver_scratch_bytes": 174848,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 674832,
+            "total": 0
+          },
+          "allocation_count": 521,
+          "peak_bytes": 6406144
+        },
+        "s04_dc1": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 13440,
+            "driver_scratch_bytes": 174848,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 0,
+            "total": 0
+          },
+          "allocation_count": 462,
+          "peak_bytes": 5685248
+        },
+        "g1_cand1_phys_exit_r40": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 13440,
+            "driver_scratch_bytes": 201728,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 0,
+            "total": 0
+          },
+          "allocation_count": 462,
+          "peak_bytes": 5701632
+        },
+        "g1_cand2_phys_zero_r40": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 13440,
+            "driver_scratch_bytes": 174848,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 1213968,
+            "total": 0
+          },
+          "allocation_count": 565,
+          "peak_bytes": 7069696
+        }
+      },
+      "R3": {
+        "p2": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 13440,
+            "driver_scratch_bytes": 174848,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 674832,
+            "total": 0
+          },
+          "allocation_count": 519,
+          "peak_bytes": 6414336
+        },
+        "pc_reuse": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 13440,
+            "driver_scratch_bytes": 174848,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 674832,
+            "total": 0
+          },
+          "allocation_count": 521,
+          "peak_bytes": 6402048
+        },
+        "s04_dc1": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 13440,
+            "driver_scratch_bytes": 174848,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 674832,
+            "total": 0
+          },
+          "allocation_count": 523,
+          "peak_bytes": 6610944
+        },
+        "g1_cand1_phys_exit_r40": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 13440,
+            "driver_scratch_bytes": 201728,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 1213968,
+            "total": 0
+          },
+          "allocation_count": 567,
+          "peak_bytes": 7102464
+        },
+        "g1_cand2_phys_zero_r40": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 13440,
+            "driver_scratch_bytes": 174848,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 1213968,
+            "total": 0
+          },
+          "allocation_count": 565,
+          "peak_bytes": 7061504
+        }
+      },
+      "G_TR_NONNORMAL_48": {
+        "p2": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 384,
+            "driver_scratch_bytes": 5120,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 35088,
+            "total": 0
+          },
+          "allocation_count": 522,
+          "peak_bytes": 4620288
+        },
+        "pc_reuse": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 384,
+            "driver_scratch_bytes": 5120,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 35088,
+            "total": 0
+          },
+          "allocation_count": 524,
+          "peak_bytes": 4714496
+        },
+        "s04_dc1": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 384,
+            "driver_scratch_bytes": 5120,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 35088,
+            "total": 0
+          },
+          "allocation_count": 526,
+          "peak_bytes": 4845568
+        },
+        "g1_cand1_phys_exit_r40": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 384,
+            "driver_scratch_bytes": 5888,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 51984,
+            "total": 0
+          },
+          "allocation_count": 570,
+          "peak_bytes": 4841472
+        },
+        "g1_cand2_phys_zero_r40": {
+          "workspace_bytes": {
+            "attempt_snapshot_bytes": 0,
+            "cached_state_bytes": 384,
+            "driver_scratch_bytes": 5120,
+            "gcrodr_bytes": 0,
+            "gmres_bytes": 0,
+            "least_squares_bytes": 0,
+            "lgmres_bytes": 0,
+            "lgmres_into_bytes": 0,
+            "staged_bytes": 51984,
+            "total": 0
+          },
+          "allocation_count": 568,
+          "peak_bytes": 4874240
+        }
+      }
+    }
+  },
+  "jvp_only_and_safety_invariants_R6_C6_C9": {
+    "explicit_jacobian_builds": 0,
+    "newton_iterations": 0,
+    "current_attempt_shift_binding": "StagePreconditioner::prepare(shift) with shift = 1.0 / (h * gamma) runs on every attempt (including step-shrunk retries); Z columns are local to a single stage solve and never recycled across shifts, states, or cloned attempts.",
+    "public_cycle0_guard_note": "On direct public calls to solve_column_tested_physical_into with caller-supplied initial_physical=(u0, r0, r0_norm), the caller is responsible for providing a live r0 = b - W_h u0; the G1 driver always computes live r0 and exits via exact_exit_report before entering GMRES whenever r0_norm <= threshold.",
+    "zero_rhs_handling": "||b_i||_2 == 0 returns U_i = 0 with 0 PC apps, 0 JVPs, and 0 Arnoldi columns.",
+    "no_preconditioner_refusal": "Calling physical-preconditioned arms on problems without a declared preconditioner (e.g. analytic P1/P3/P8/P9) fails pre-callback with typed_failure and 0 solver callbacks.",
+    "external_raw_u_stage_audit_summary": {
+      "total_stages_checked": 104,
+      "max_driver_residual_over_threshold": 0.6631657928926886,
+      "max_external_residual_over_threshold_raw": 1.4747062591059747,
+      "max_external_residual_over_effective_threshold": 0.5895664768906127,
+      "roundoff_model": "16 * eps64 * (||h*gamma*f_i||_2 + sum|gamma*C_ij|*||U_j||_2 + |h^2*gamma*gamma_i|*||f_t||_2 + ||U_i||_2 + ||h*gamma*J*U_i||_2)",
+      "all_pass": true
+    }
+  }
+}

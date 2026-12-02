@@ -1,0 +1,39 @@
+{
+  "schema": "VIGILODE-DUAL-G1-wolfram-checks-v1",
+  "session": "w0d3940e533cf3aeb",
+  "exact_rational_checks": [
+    {
+      "k": 1,
+      "exact_rational_diff_zero": true,
+      "true_residual_norm_sq": "3194593/17243200"
+    },
+    {
+      "k": 2,
+      "exact_rational_diff_zero": true,
+      "true_residual_norm_sq": "708964/1262794537"
+    },
+    {
+      "k": 3,
+      "exact_rational_diff_zero": true,
+      "true_residual_norm_sq": "0"
+    }
+  ],
+  "ill_conditioned_fp64": {
+    "cond_P": 100000000.0,
+    "threshold": 1.7320508075688773e-10,
+    "projected_residual_k3": 5.494840254447262e-19,
+    "true_residual_phys_k3": 8.419868409769158,
+    "true_residual_right_k3": 13.30921712168939,
+    "u_phys_vs_u_right_diff": 0.0004929136484861374,
+    "projected_passes_while_true_fails": true
+  },
+  "op_count_formulas": {
+    "pc_old": "2 + Cc + Kc",
+    "pc_reuse": "1 + Cc + Kc",
+    "s04_dc1_warm": "4 + Cc + Kc",
+    "g1_phys_zero": "Kc",
+    "g1_phys_exit_warm": "1 + Kc",
+    "savings_g1_zero_vs_pc_reuse": "1 + Cc",
+    "savings_g1_exit_warm_vs_s04_dc1": "3 + Cc"
+  }
+}
