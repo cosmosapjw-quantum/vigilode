@@ -1,0 +1,110 @@
+{
+  "schema": "vigilode-dual-a3-symbolic-checks-v1",
+  "cost_conservation_identity": {
+    "equation": "C_policy = C_feat + C_probe + C_setup + sum_k C_attempt[k] + C_rollback",
+    "C_policy_tx": "C_acc_0 + C_fallback + C_feat + C_probe + C_rej_0 + C_setup",
+    "C_policy_naive_restart": "C_acc_0 + C_fallback + C_feat + C_probe + C_reintegrate + C_rej_0 + C_setup",
+    "accepted_state_tx_savings": "C_reintegrate",
+    "tx_dominates_t0_restart_when_t_acc_gt_t0": true
+  },
+  "step_budget_conservation": {
+    "remaining_steps": "-a_acc_0 - a_rej_0 + max_steps",
+    "total_at_budget": "max_steps",
+    "exact_budget_bound_verified": true,
+    "fatal_callback_retry_forbidden": true,
+    "max_steps_reached_retry_forbidden": true
+  },
+  "permission_boundary_R3": {
+    "RhsOnlyFd": {
+      "allowed_arms": [
+        "rc2_banded"
+      ],
+      "forbidden_arms": [
+        "sparse_lu_sym_reuse",
+        "sparse_lu_cold_flop",
+        "separable_verified_paired",
+        "p2",
+        "pc_reuse",
+        "s04_dc1",
+        "longitude_pc_reuse"
+      ],
+      "jvp_calls_allowed": false,
+      "jacobian_assembly_allowed": false,
+      "counts_as_g0": false
+    },
+    "JvpMatrixFreeOnly": {
+      "allowed_arms": [
+        "p2",
+        "pc_reuse",
+        "s04_dc1",
+        "separable_verified_paired",
+        "longitude_pc_reuse"
+      ],
+      "forbidden_arms": [
+        "rc2_banded",
+        "sparse_lu_sym_reuse",
+        "sparse_lu_cold_flop"
+      ],
+      "jvp_calls_allowed": true,
+      "jacobian_assembly_allowed": false,
+      "counts_as_g0": false
+    },
+    "DeclaredSparseJvpAssembly": {
+      "allowed_arms": [
+        "rc2_banded",
+        "sparse_lu_sym_reuse",
+        "sparse_lu_cold_flop",
+        "separable_verified_paired",
+        "p2",
+        "pc_reuse",
+        "s04_dc1",
+        "longitude_pc_reuse"
+      ],
+      "forbidden_arms": [],
+      "jvp_calls_allowed": true,
+      "jacobian_assembly_allowed": true,
+      "counts_as_g0": false
+    },
+    "DeclaredBandedAssembly": {
+      "allowed_arms": [
+        "rc2_banded"
+      ],
+      "forbidden_arms": [
+        "sparse_lu_sym_reuse",
+        "separable_verified_paired",
+        "p2",
+        "pc_reuse",
+        "s04_dc1"
+      ],
+      "jvp_calls_allowed": false,
+      "jacobian_assembly_allowed": true,
+      "counts_as_g0": false
+    },
+    "DeclaredDenseAssembly": {
+      "allowed_arms": [
+        "rc2_banded"
+      ],
+      "forbidden_arms": [
+        "sparse_lu_sym_reuse",
+        "separable_verified_paired",
+        "p2",
+        "pc_reuse",
+        "s04_dc1"
+      ],
+      "jvp_calls_allowed": false,
+      "jacobian_assembly_allowed": true,
+      "counts_as_g0": false
+    }
+  },
+  "pre_callback_refusal_rules_R6": [
+    "dimension == 0 or y0.len() != dimension -> SolveError::InvalidInput (0 callbacks)",
+    "non-finite or reversed span (t1 < t0) -> SolveError::InvalidInput (0 callbacks)",
+    "non-positive or non-finite rtol/atol or max_steps == 0 -> SolveError::InvalidInput (0 callbacks)",
+    "problem.mass.is_some() -> SolveError::Unsupported (0 callbacks)",
+    "!problem.events.is_empty() -> SolveError::Unsupported (0 callbacks)",
+    "options.dense_output == true -> SolveError::Unsupported (0 callbacks)",
+    "SeparableStages with SeparableMode::Unchecked -> SolveError::InvalidInput (0 callbacks; Verified live JVP check mandatory)",
+    "descriptor grid/PC/colouring dimension mismatch -> SolveError::InvalidInput (0 callbacks)",
+    "wrong pattern or JVP is caller contract violation; finite probe/stage checks are necessary diagnostics, not a mathematical proof of global exactness"
+  ]
+}

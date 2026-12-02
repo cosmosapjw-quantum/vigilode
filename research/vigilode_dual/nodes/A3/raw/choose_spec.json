@@ -1,0 +1,343 @@
+{
+  "candidates": [
+    {
+      "recipe_id": "82048ea0b4d93d42eb0221b03c50d1e1f77b8b06036de075233bf455a0b6c4a7",
+      "recipe": {
+        "family": "causal_router_consumer",
+        "parameters": {
+          "probe_mode": "none",
+          "abstention_margin": 0.15,
+          "fallback_policy": "accepted_state_tx"
+        }
+      },
+      "implementation": "a3_cand1_static_tx",
+      "baseline_implementation": "fixed_simple_rule",
+      "legality": "eligible",
+      "prior": {
+        "log_gain": 1.8,
+        "uncertainty": 0.12,
+        "basis": "accepted-state transaction fallback preserves committed prefix and charges all rollback work; A1/A2 calibrated margin=0.15 balances sparse vs PC interval overlap; zero runtime probe overhead (A2 static geomean 5.14x vs rc2_banded)"
+      }
+    },
+    {
+      "recipe_id": "3c67b7e5ab28f3056f6c2e0a34cf8e2d5d4b1192020768bece6ce7f3ad386e04",
+      "recipe": {
+        "family": "causal_router_consumer",
+        "parameters": {
+          "probe_mode": "none",
+          "abstention_margin": 0.05,
+          "fallback_policy": "accepted_state_tx"
+        }
+      },
+      "implementation": "a3_recipe_01",
+      "baseline_implementation": "fixed_simple_rule",
+      "legality": "eligible",
+      "prior": {
+        "log_gain": 1.66,
+        "uncertainty": 0.16,
+        "basis": "accepted-state transaction fallback preserves committed prefix and charges all rollback work; tight margin=0.05 risks noisy switching near cost crossover; zero runtime probe overhead (A2 static geomean 5.14x vs rc2_banded)"
+      }
+    },
+    {
+      "recipe_id": "469fb8b0ae4c1d90e0d28fba235d9bd20625591b209f54809a6e6a7107053dd1",
+      "recipe": {
+        "family": "causal_router_consumer",
+        "parameters": {
+          "probe_mode": "one_reusable_stage",
+          "abstention_margin": 0.15,
+          "fallback_policy": "accepted_state_tx"
+        }
+      },
+      "implementation": "a3_cand2_stage0probe_tx",
+      "baseline_implementation": "fixed_simple_rule",
+      "legality": "eligible",
+      "prior": {
+        "log_gain": 1.78,
+        "uncertainty": 0.15,
+        "basis": "accepted-state transaction fallback preserves committed prefix and charges all rollback work; A1/A2 calibrated margin=0.15 balances sparse vs PC interval overlap; reusable Attempt-1 Stage-0 probe protects undeclared reaction R3 (A2 geomean 4.98x vs rc2_banded)"
+      }
+    },
+    {
+      "recipe_id": "579a572933d9c6b31a2a39b46183d72c95ec28ec22265d62c49b75c7dddfc4f7",
+      "recipe": {
+        "family": "causal_router_consumer",
+        "parameters": {
+          "probe_mode": "none",
+          "abstention_margin": 0.15,
+          "fallback_policy": "abstain_only"
+        }
+      },
+      "implementation": "a3_recipe_03",
+      "baseline_implementation": "fixed_simple_rule",
+      "legality": "eligible",
+      "prior": {
+        "log_gain": 1.48,
+        "uncertainty": 0.12,
+        "basis": "abstain-only lacks mid-trajectory failure recovery; A1/A2 calibrated margin=0.15 balances sparse vs PC interval overlap; zero runtime probe overhead (A2 static geomean 5.14x vs rc2_banded)"
+      }
+    },
+    {
+      "recipe_id": "49de500c081848a60b8502103ef6242fcce0148cd3a448468db10c7be2477998",
+      "recipe": {
+        "family": "causal_router_consumer",
+        "parameters": {
+          "probe_mode": "none",
+          "abstention_margin": 0.3,
+          "fallback_policy": "accepted_state_tx"
+        }
+      },
+      "implementation": "a3_recipe_04",
+      "baseline_implementation": "fixed_simple_rule",
+      "legality": "eligible",
+      "prior": {
+        "log_gain": 1.64,
+        "uncertainty": 0.12,
+        "basis": "accepted-state transaction fallback preserves committed prefix and charges all rollback work; wide margin=0.30 over-abstains on moderate-win cases; zero runtime probe overhead (A2 static geomean 5.14x vs rc2_banded)"
+      }
+    },
+    {
+      "recipe_id": "5f1f966b9c9a90e1e071ecdcb3f47d4bb87d957c52ce7f2c8277a1958750d68d",
+      "recipe": {
+        "family": "causal_router_consumer",
+        "parameters": {
+          "probe_mode": "one_reusable_stage",
+          "abstention_margin": 0.3,
+          "fallback_policy": "accepted_state_tx"
+        }
+      },
+      "implementation": "a3_recipe_05",
+      "baseline_implementation": "fixed_simple_rule",
+      "legality": "eligible",
+      "prior": {
+        "log_gain": 1.62,
+        "uncertainty": 0.15,
+        "basis": "accepted-state transaction fallback preserves committed prefix and charges all rollback work; wide margin=0.30 over-abstains on moderate-win cases; reusable Attempt-1 Stage-0 probe protects undeclared reaction R3 (A2 geomean 4.98x vs rc2_banded)"
+      }
+    },
+    {
+      "recipe_id": "ed66bdc0ff4f7ffc9d03cd41dbfa5c633cd6ced2dded443b5259f05dab0d3744",
+      "recipe": {
+        "family": "causal_router_consumer",
+        "parameters": {
+          "probe_mode": "one_reusable_stage",
+          "abstention_margin": 0.15,
+          "fallback_policy": "abstain_only"
+        }
+      },
+      "implementation": "a3_recipe_06",
+      "baseline_implementation": "fixed_simple_rule",
+      "legality": "eligible",
+      "prior": {
+        "log_gain": 1.46,
+        "uncertainty": 0.15,
+        "basis": "abstain-only lacks mid-trajectory failure recovery; A1/A2 calibrated margin=0.15 balances sparse vs PC interval overlap; reusable Attempt-1 Stage-0 probe protects undeclared reaction R3 (A2 geomean 4.98x vs rc2_banded)"
+      }
+    },
+    {
+      "recipe_id": "d81af56e9992eca2d5a6e643219ce4b2c750c07796bcfe7b40e04bb4a4331685",
+      "recipe": {
+        "family": "causal_router_consumer",
+        "parameters": {
+          "probe_mode": "none",
+          "abstention_margin": 0.3,
+          "fallback_policy": "abstain_only"
+        }
+      },
+      "implementation": "a3_recipe_07",
+      "baseline_implementation": "fixed_simple_rule",
+      "legality": "eligible",
+      "prior": {
+        "log_gain": 1.32,
+        "uncertainty": 0.12,
+        "basis": "abstain-only lacks mid-trajectory failure recovery; wide margin=0.30 over-abstains on moderate-win cases; zero runtime probe overhead (A2 static geomean 5.14x vs rc2_banded)"
+      }
+    },
+    {
+      "recipe_id": "2c958e3c84f4459b6b0891bcb94739af1023fa53ed6a392691c426098b75053b",
+      "recipe": {
+        "family": "causal_router_consumer",
+        "parameters": {
+          "probe_mode": "one_reusable_stage",
+          "abstention_margin": 0.05,
+          "fallback_policy": "accepted_state_tx"
+        }
+      },
+      "implementation": "a3_recipe_08",
+      "baseline_implementation": "fixed_simple_rule",
+      "legality": "eligible",
+      "prior": {
+        "log_gain": 1.64,
+        "uncertainty": 0.15,
+        "basis": "accepted-state transaction fallback preserves committed prefix and charges all rollback work; tight margin=0.05 risks noisy switching near cost crossover; reusable Attempt-1 Stage-0 probe protects undeclared reaction R3 (A2 geomean 4.98x vs rc2_banded)"
+      }
+    },
+    {
+      "recipe_id": "4d95cd962529e08f8765849fd40f71e11dbeb9eae87352cca539fda2d3c05309",
+      "recipe": {
+        "family": "causal_router_consumer",
+        "parameters": {
+          "probe_mode": "none",
+          "abstention_margin": 0.05,
+          "fallback_policy": "abstain_only"
+        }
+      },
+      "implementation": "a3_recipe_09",
+      "baseline_implementation": "fixed_simple_rule",
+      "legality": "eligible",
+      "prior": {
+        "log_gain": 1.34,
+        "uncertainty": 0.16,
+        "basis": "abstain-only lacks mid-trajectory failure recovery; tight margin=0.05 risks noisy switching near cost crossover; zero runtime probe overhead (A2 static geomean 5.14x vs rc2_banded)"
+      }
+    },
+    {
+      "recipe_id": "1b99b08764499af3ebaa80f686b1261d3352fbf346258b6211f0e90efcae6fef",
+      "recipe": {
+        "family": "causal_router_consumer",
+        "parameters": {
+          "probe_mode": "one_reusable_stage",
+          "abstention_margin": 0.05,
+          "fallback_policy": "abstain_only"
+        }
+      },
+      "implementation": "a3_recipe_10",
+      "baseline_implementation": "fixed_simple_rule",
+      "legality": "eligible",
+      "prior": {
+        "log_gain": 1.32,
+        "uncertainty": 0.15,
+        "basis": "abstain-only lacks mid-trajectory failure recovery; tight margin=0.05 risks noisy switching near cost crossover; reusable Attempt-1 Stage-0 probe protects undeclared reaction R3 (A2 geomean 4.98x vs rc2_banded)"
+      }
+    },
+    {
+      "recipe_id": "92d1c5b19f3eee1351ee1a2e56a087c1faba193747f375f486c528d25e9fbc3a",
+      "recipe": {
+        "family": "causal_router_consumer",
+        "parameters": {
+          "probe_mode": "one_reusable_stage",
+          "abstention_margin": 0.3,
+          "fallback_policy": "abstain_only"
+        }
+      },
+      "implementation": "a3_recipe_11",
+      "baseline_implementation": "fixed_simple_rule",
+      "legality": "eligible",
+      "prior": {
+        "log_gain": 1.3,
+        "uncertainty": 0.15,
+        "basis": "abstain-only lacks mid-trajectory failure recovery; wide margin=0.30 over-abstains on moderate-win cases; reusable Attempt-1 Stage-0 probe protects undeclared reaction R3 (A2 geomean 4.98x vs rc2_banded)"
+      }
+    }
+  ],
+  "contexts": [
+    {
+      "case": "E2",
+      "geometry": "dirichlet",
+      "target": 1e-06,
+      "regime": "warm"
+    },
+    {
+      "case": "E3",
+      "geometry": "dirichlet",
+      "target": 1e-06,
+      "regime": "warm"
+    },
+    {
+      "case": "W2",
+      "geometry": "dirichlet",
+      "target": 1e-06,
+      "regime": "warm"
+    },
+    {
+      "case": "W3",
+      "geometry": "dirichlet",
+      "target": 1e-06,
+      "regime": "warm"
+    },
+    {
+      "case": "N2",
+      "geometry": "dirichlet",
+      "target": 1e-06,
+      "regime": "warm"
+    },
+    {
+      "case": "N3",
+      "geometry": "dirichlet",
+      "target": 1e-06,
+      "regime": "warm"
+    },
+    {
+      "case": "X2",
+      "geometry": "dirichlet",
+      "target": 1e-06,
+      "regime": "warm"
+    },
+    {
+      "case": "R3",
+      "geometry": "dirichlet",
+      "target": 1e-06,
+      "regime": "warm"
+    },
+    {
+      "case": "S03_A2",
+      "geometry": "dirichlet",
+      "target": 1e-06,
+      "regime": "warm"
+    },
+    {
+      "case": "S03_A4",
+      "geometry": "dirichlet",
+      "target": 1e-06,
+      "regime": "warm"
+    },
+    {
+      "case": "S03_C1",
+      "geometry": "dirichlet",
+      "target": 1e-06,
+      "regime": "warm"
+    },
+    {
+      "case": "S03_D1",
+      "geometry": "dirichlet",
+      "target": 1e-06,
+      "regime": "warm"
+    },
+    {
+      "case": "PER_E2",
+      "geometry": "periodic",
+      "target": 1e-06,
+      "regime": "warm"
+    },
+    {
+      "case": "PER_W2",
+      "geometry": "periodic",
+      "target": 1e-06,
+      "regime": "warm"
+    },
+    {
+      "case": "SPH_16x32_E",
+      "geometry": "sphere",
+      "target": 1e-06,
+      "regime": "warm"
+    },
+    {
+      "case": "SPH_16x32_V",
+      "geometry": "sphere",
+      "target": 1e-06,
+      "regime": "warm"
+    },
+    {
+      "case": "SPH_32x64_E",
+      "geometry": "sphere",
+      "target": 1e-06,
+      "regime": "warm"
+    },
+    {
+      "case": "SPH_32x64_V",
+      "geometry": "sphere",
+      "target": 1e-06,
+      "regime": "warm"
+    }
+  ],
+  "exploration": 0.15
+}
