@@ -333,19 +333,21 @@ def verify_and_compute_references() -> tuple[dict[str, Any], dict[str, Any]]:
                 sec_name = "Radau(1e-12,1e-14)"
                 proxy_a001 = weighted_err(u_pri, u_sec, A_NEW)
         else:
-            sol_pri = scipy.integrate.solve_ivp(m["rhs"], (0.0, T), y0, method="DOP853", rtol=1e-12, atol=1e-14)
-            sol_sec = scipy.integrate.solve_ivp(m["rhs"], (0.0, T), y0, method="Radau", jac=m["jac"], rtol=1e-12, atol=1e-14)
+            sol_pri = scipy.integrate.solve_ivp(m["rhs"], (0.0, T), y0, method="Radau", jac=m["jac"], rtol=1e-11, atol=1e-13)
+            sol_sec = scipy.integrate.solve_ivp(m["rhs"], (0.0, T), y0, method="BDF", jac=m["jac"], rtol=1e-11, atol=1e-13)
             assert sol_pri.success and sol_sec.success
             u_pri, u_sec = sol_pri.y[:, -1], sol_sec.y[:, -1]
-            pri_name, sec_name = "DOP853(1e-12,1e-14)", "Radau(1e-12,1e-14)"
+            pri_name, sec_name = "Radau(1e-11,1e-13)", "BDF(1e-11,1e-13)"
             proxy_a001 = weighted_err(u_pri, u_sec, A_NEW)
             if proxy_a001 > 1e-9:
-                sol_pri = scipy.integrate.solve_ivp(m["rhs"], (0.0, T), y0, method="DOP853", rtol=1e-13, atol=1e-15)
-                assert sol_pri.success
-                u_pri = sol_pri.y[:, -1]
-                pri_name = "DOP853(1e-13,1e-15)"
+                sol_pri = scipy.integrate.solve_ivp(m["rhs"], (0.0, T), y0, method="Radau", jac=m["jac"], rtol=1e-12, atol=1e-14)
+                sol_sec = scipy.integrate.solve_ivp(m["rhs"], (0.0, T), y0, method="BDF", jac=m["jac"], rtol=1e-12, atol=1e-14)
+                assert sol_pri.success and sol_sec.success
+                u_pri, u_sec = sol_pri.y[:, -1], sol_sec.y[:, -1]
+                pri_name, sec_name = "Radau(1e-12,1e-14)", "BDF(1e-12,1e-14)"
                 proxy_a001 = weighted_err(u_pri, u_sec, A_NEW)
         wall_s = time.perf_counter() - t0
+        print(f"[A4]   ref {cid} (n={m['n']}): {pri_name} vs {sec_name}, proxy={proxy_a001:.3e}, {wall_s:.2f}s", flush=True)
         assert proxy_a001 <= 1e-7 / 100.0, f"A4 ref proxy too large on {cid}: {proxy_a001}"
         refs_arrays[cid] = u_pri
         refs_meta[cid] = {
@@ -389,20 +391,21 @@ def verify_and_compute_references() -> tuple[dict[str, Any], dict[str, Any]]:
 
         T = spec["T"]
         t0 = time.perf_counter()
-        sol_pri = scipy.integrate.solve_ivp(m["rhs"], (0.0, T), m["y0"], method="DOP853", rtol=1e-12, atol=1e-14)
-        sol_sec = scipy.integrate.solve_ivp(m["rhs"], (0.0, T), m["y0"], method="Radau", jac=m["jac"], rtol=1e-11, atol=1e-13)
+        sol_pri = scipy.integrate.solve_ivp(m["rhs"], (0.0, T), m["y0"], method="Radau", jac=m["jac"], rtol=1e-11, atol=1e-13)
+        sol_sec = scipy.integrate.solve_ivp(m["rhs"], (0.0, T), m["y0"], method="BDF", jac=m["jac"], rtol=1e-11, atol=1e-13)
         assert sol_pri.success and sol_sec.success
         u_pri, u_sec = sol_pri.y[:, -1], sol_sec.y[:, -1]
-        pri_name, sec_name = "DOP853(1e-12,1e-14)", "Radau(1e-11,1e-13)"
+        pri_name, sec_name = "Radau(1e-11,1e-13)", "BDF(1e-11,1e-13)"
         proxy_a001 = weighted_err(u_pri, u_sec, A_NEW)
         if proxy_a001 > 1e-8:
-            sol_pri = scipy.integrate.solve_ivp(m["rhs"], (0.0, T), m["y0"], method="DOP853", rtol=1e-13, atol=1e-15)
-            sol_sec = scipy.integrate.solve_ivp(m["rhs"], (0.0, T), m["y0"], method="Radau", jac=m["jac"], rtol=1e-12, atol=1e-14)
+            sol_pri = scipy.integrate.solve_ivp(m["rhs"], (0.0, T), m["y0"], method="Radau", jac=m["jac"], rtol=1e-12, atol=1e-14)
+            sol_sec = scipy.integrate.solve_ivp(m["rhs"], (0.0, T), m["y0"], method="BDF", jac=m["jac"], rtol=1e-12, atol=1e-14)
             assert sol_pri.success and sol_sec.success
             u_pri, u_sec = sol_pri.y[:, -1], sol_sec.y[:, -1]
-            pri_name, sec_name = "DOP853(1e-13,1e-15)", "Radau(1e-12,1e-14)"
+            pri_name, sec_name = "Radau(1e-12,1e-14)", "BDF(1e-12,1e-14)"
             proxy_a001 = weighted_err(u_pri, u_sec, A_NEW)
         wall_s = time.perf_counter() - t0
+        print(f"[A4]   ref {cid} (n={m['n']}): {pri_name} vs {sec_name}, proxy={proxy_a001:.3e}, {wall_s:.2f}s", flush=True)
         assert proxy_a001 <= 1e-6 / 100.0, f"UC ref proxy too large on {cid}: {proxy_a001}"
         refs_arrays[cid] = u_pri
         refs_meta[cid] = {
