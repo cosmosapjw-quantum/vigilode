@@ -1,0 +1,30 @@
+{
+  "schema": "VIGILODE-DUAL-A4-c9_review-v1",
+  "node": "A4",
+  "reviewer_role": "A4 Independent Scientific Reviewer (read-only research subagent)",
+  "initial_verdict": "FAIL_ARTIFACT_LAYER_ONLY",
+  "final_verdict": "PASS_AFTER_BOUNDED_ARTIFACT_REPAIR",
+  "disposition": "PASS (0 blockers; 2 artifact-layer majors M1/M2 and 4 minors m1-m4 resolved in single bounded build_a4_artifacts.py repair pass; zero Rust edits, zero retuning, zero campaign rerun)",
+  "summary": "Independent read-only C9 audit verified 0 blockers, zero retuning, zero library edits, <=1e-14 operator parity, Radau-vs-BDF/expm-vs-Radau references, 0-callback refusals, and 590/590 replay-verified observations. Bounded artifact-layer repair resolved M1 (UC_S1_64x128@1e-04 cross-port consistency via pairwise_extra_bench -> 2/4 matched across all ports), M2 (full UC-S1 0.107x/0.104x and A-H8/A-H3 regression disclosures, exact 8 CENSORED / 24 UNMATCHED breakdown, explicit 16-row cold denominator with A-H8@1e-07 NOT_RUN, and suppression of n<4 bootstrap), and minors m1-m4.",
+  "blockers": [],
+  "majors_identified_and_resolved": [
+    {
+      "id": "M1",
+      "issue": "UC_S1_64x128@1e-04 cross-port contradiction (support_scope.json and routing_holdout.json uc_sphere_4_rows[0] ignored pairwise_extra_bench, showing 1/4 matched vs 2/4 in routing_verdict.json, REPORT.md, and observations.jsonl).",
+      "resolution": "build_a4_artifacts.py now resolves MOL and UC-S1 cand1/rc2 matched status, arm, and timings via extract_pair_samples (warm_bench + pairwise_extra_bench), aligning all ports on 2/4 matched UC-S1 rows."
+    },
+    {
+      "id": "M2",
+      "issue": "Honest disclosure gap in routing_verdict.json/REPORT.md/routing_holdout.json: UC-S1 vs fixed_simple_rule (0.107x) and sparse_lu_sym_reuse (0.104x) omitted, variable-sphere longitude_pc_reuse root cause and 8 CENSORED / 24 UNMATCHED breakdown omitted, A-H8@1e-07 silently dropped from cold_rows (15/16), and n=2 UC-S1 bootstrap emitted.",
+      "resolution": "Added explicit known_defects_and_regressions section and REPORT.md disclosures (UC-S1 0.107x/0.104x, A-H8 1.52x-1.54x, A-H3 1.55x, UC_S1_96x192 over-accuracy, 8 CENSORED / 24 UNMATCHED breakdown), preserved explicit 16-row cold denominator with A-H8@1e-07 NOT_RUN, and suppressed bootstrap for n < 4 per VALIDATION.md item 4."
+    }
+  ],
+  "minors_resolved": [
+    "m1: Updated RESULT.json R6 reason to 'expm_multiply vs Radau (linear) and Radau vs BDF (nonlinear stiff PDEs)'.",
+    "m2: Documented benign A_RTOLS_7 7th-point 3e-8 vs 1e-8 r_spec note (<=7 cap met, all matched rtols >= 1e-7).",
+    "m3: Documented flat-row paired bootstrap caveat (not clustered by model family) alongside descriptive disclaimer.",
+    "m4: Documented in-process cache-cleared cold-workspace regime and historical 2-warmup/5-block setup."
+  ],
+  "zero_retuning_confirmed": true,
+  "zero_library_edits_confirmed": true
+}

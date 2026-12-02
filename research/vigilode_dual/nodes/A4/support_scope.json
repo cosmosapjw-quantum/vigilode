@@ -1,0 +1,596 @@
+{
+  "schema": "VIGILODE-DUAL-A4-support_scope-v1",
+  "node": "A4",
+  "track": "routing",
+  "consumed_nodes": {
+    "A3": "c1908a63551eae2890e420ef42c09c1c609b4cd4"
+  },
+  "source_commit": "c9262940ccbb6102a31439628c44b311e5522200",
+  "counts_as_g0": false,
+  "experimental_preview_vs_release_separation": {
+    "opt_in_entry_points": [
+      "vigilode::VigilODE::solve_routed_causal",
+      "vigilode::VigilODE::solve_routed_causal_with_workspace"
+    ],
+    "default_routes_untouched": [
+      "Rodas5p::solve",
+      "VigilODE::solve",
+      "VigilODE::solve_sparse",
+      "VigilODE::solve_method",
+      "MethodRegistry"
+    ],
+    "default_promotion": false,
+    "public_stability_promise": "None (opt-in experimental causal routing preview only; endpoint [t0, t1] scope)."
+  },
+  "zero_callback_refusal_proof": {
+    "all_passed": true,
+    "case": "A-H1",
+    "permission_boundaries": {
+      "jvp_matrix_free_only": {
+        "arm": "s04_dc1",
+        "jacobian_builds": 0,
+        "permission": "jvp_matrix_free_only",
+        "success": true
+      },
+      "rhs_only_fd": {
+        "arm": "rc2_banded",
+        "jvp_calls": 0,
+        "permission": "rhs_only_fd",
+        "success": true
+      }
+    },
+    "schema": "vigilode-dual-a4-scope-audit-v1",
+    "zero_callback_refusals": {
+      "callbacks_entered": 0,
+      "dense_output_11pt_refused": true,
+      "events_refused": true,
+      "mass_refused": true,
+      "separable_trusted_refused": true,
+      "zero_callbacks_on_refusals": true
+    }
+  },
+  "unresolved_rc2_non_banded_periodic_note": "On periodic 2D/3D patterns (A-H3, A-H6), wrap-around entries make lower+upper >= n-1 (sp_pattern_is_banded=false), so Rodas5p::solve (RC2) falls back to protected_jf (MatrixFree Shipped) rather than banded LU; this pre-existing RC2 non-banded behaviour is preserved explicitly and compared transparently.",
+  "per_row_support_matrix": [
+    {
+      "cohort": "A_holdout",
+      "case_id": "A-H1",
+      "target": 1e-05,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "events": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "mass_matrix": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "separable_mode_trusted": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "rc2_sp_pattern_banded": true,
+      "cand1_matched": true,
+      "cand1_arm": "s04_dc1"
+    },
+    {
+      "cohort": "A_holdout",
+      "case_id": "A-H1",
+      "target": 1e-07,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "events": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "mass_matrix": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "separable_mode_trusted": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "rc2_sp_pattern_banded": true,
+      "cand1_matched": true,
+      "cand1_arm": "s04_dc1"
+    },
+    {
+      "cohort": "A_holdout",
+      "case_id": "A-H2",
+      "target": 1e-05,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "events": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "mass_matrix": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "separable_mode_trusted": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "rc2_sp_pattern_banded": true,
+      "cand1_matched": true,
+      "cand1_arm": "sparse_lu_sym_reuse"
+    },
+    {
+      "cohort": "A_holdout",
+      "case_id": "A-H2",
+      "target": 1e-07,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "events": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "mass_matrix": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "separable_mode_trusted": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "rc2_sp_pattern_banded": true,
+      "cand1_matched": true,
+      "cand1_arm": "sparse_lu_sym_reuse"
+    },
+    {
+      "cohort": "A_holdout",
+      "case_id": "A-H3",
+      "target": 1e-05,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "events": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "mass_matrix": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "separable_mode_trusted": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "rc2_sp_pattern_banded": false,
+      "cand1_matched": true,
+      "cand1_arm": "sparse_lu_sym_reuse"
+    },
+    {
+      "cohort": "A_holdout",
+      "case_id": "A-H3",
+      "target": 1e-07,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "events": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "mass_matrix": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "separable_mode_trusted": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "rc2_sp_pattern_banded": false,
+      "cand1_matched": true,
+      "cand1_arm": "sparse_lu_sym_reuse"
+    },
+    {
+      "cohort": "A_holdout",
+      "case_id": "A-H4",
+      "target": 1e-05,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "events": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "mass_matrix": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "separable_mode_trusted": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "rc2_sp_pattern_banded": true,
+      "cand1_matched": true,
+      "cand1_arm": "p2"
+    },
+    {
+      "cohort": "A_holdout",
+      "case_id": "A-H4",
+      "target": 1e-07,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "events": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "mass_matrix": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "separable_mode_trusted": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "rc2_sp_pattern_banded": true,
+      "cand1_matched": true,
+      "cand1_arm": "p2"
+    },
+    {
+      "cohort": "A_holdout",
+      "case_id": "A-H5",
+      "target": 1e-05,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "events": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "mass_matrix": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "separable_mode_trusted": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "rc2_sp_pattern_banded": true,
+      "cand1_matched": true,
+      "cand1_arm": "sparse_lu_sym_reuse"
+    },
+    {
+      "cohort": "A_holdout",
+      "case_id": "A-H5",
+      "target": 1e-07,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "events": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "mass_matrix": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "separable_mode_trusted": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "rc2_sp_pattern_banded": true,
+      "cand1_matched": true,
+      "cand1_arm": "sparse_lu_sym_reuse"
+    },
+    {
+      "cohort": "A_holdout",
+      "case_id": "A-H6",
+      "target": 1e-05,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "events": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "mass_matrix": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "separable_mode_trusted": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "rc2_sp_pattern_banded": false,
+      "cand1_matched": true,
+      "cand1_arm": "p2"
+    },
+    {
+      "cohort": "A_holdout",
+      "case_id": "A-H6",
+      "target": 1e-07,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "events": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "mass_matrix": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "separable_mode_trusted": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "rc2_sp_pattern_banded": false,
+      "cand1_matched": true,
+      "cand1_arm": "p2"
+    },
+    {
+      "cohort": "A_holdout",
+      "case_id": "A-H7",
+      "target": 1e-05,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "events": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "mass_matrix": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "separable_mode_trusted": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "rc2_sp_pattern_banded": true,
+      "cand1_matched": true,
+      "cand1_arm": "separable_verified_paired"
+    },
+    {
+      "cohort": "A_holdout",
+      "case_id": "A-H7",
+      "target": 1e-07,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "events": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "mass_matrix": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "separable_mode_trusted": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "rc2_sp_pattern_banded": true,
+      "cand1_matched": true,
+      "cand1_arm": "separable_verified_paired"
+    },
+    {
+      "cohort": "A_holdout",
+      "case_id": "A-H8",
+      "target": 1e-05,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "events": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "mass_matrix": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "separable_mode_trusted": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "rc2_sp_pattern_banded": true,
+      "cand1_matched": true,
+      "cand1_arm": "longitude_pc_reuse"
+    },
+    {
+      "cohort": "A_holdout",
+      "case_id": "A-H8",
+      "target": 1e-07,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "events": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "mass_matrix": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "separable_mode_trusted": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "rc2_sp_pattern_banded": true,
+      "cand1_matched": true,
+      "cand1_arm": "longitude_pc_reuse"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "line_p129",
+      "target": 1e-05,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "sparse_lu_sym_reuse"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "line_p129",
+      "target": 1e-07,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "sparse_lu_sym_reuse"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "line_p129",
+      "target": 1e-09,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "sparse_lu_sym_reuse"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "line_d97",
+      "target": 1e-05,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "rc2_banded"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "line_d97",
+      "target": 1e-07,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "rc2_banded"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "line_d97",
+      "target": 1e-09,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "rc2_banded"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "aspect_x",
+      "target": 1e-05,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "sparse_lu_sym_reuse"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "aspect_x",
+      "target": 1e-07,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "sparse_lu_sym_reuse"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "aspect_x",
+      "target": 1e-09,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "sparse_lu_sym_reuse"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "aspect_y",
+      "target": 1e-05,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "p2"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "aspect_y",
+      "target": 1e-07,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "p2"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "aspect_y",
+      "target": 1e-09,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "p2"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "periodic2",
+      "target": 1e-05,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "separable_verified_paired"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "periodic2",
+      "target": 1e-07,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "separable_verified_paired"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "periodic2",
+      "target": 1e-09,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "separable_verified_paired"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "mixed3",
+      "target": 1e-05,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "p2"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "mixed3",
+      "target": 1e-07,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "p2"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "mixed3",
+      "target": 1e-09,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "p2"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "sphere",
+      "target": 1e-05,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "separable_verified_paired"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "sphere",
+      "target": 1e-07,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "separable_verified_paired"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "sphere",
+      "target": 1e-09,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "separable_verified_paired"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "allen",
+      "target": 1e-05,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "rc2_banded"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "allen",
+      "target": 1e-07,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "rc2_banded"
+    },
+    {
+      "cohort": "historical_mol",
+      "case_id": "allen",
+      "target": 1e-09,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "rc2_banded"
+    },
+    {
+      "cohort": "historical_uc_sphere",
+      "case_id": "UC_S1_64x128",
+      "target": 0.0001,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "pairwise_extra_bench",
+      "cand1_arm": "longitude_pc_reuse"
+    },
+    {
+      "cohort": "historical_uc_sphere",
+      "case_id": "UC_S1_64x128",
+      "target": 1e-06,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": true,
+      "cand1_match_mode": "anchor_warm_bench",
+      "cand1_arm": "longitude_pc_reuse"
+    },
+    {
+      "cohort": "historical_uc_sphere",
+      "case_id": "UC_S1_96x192",
+      "target": 0.0001,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": false,
+      "cand1_match_mode": "unmatched",
+      "cand1_arm": null
+    },
+    {
+      "cohort": "historical_uc_sphere",
+      "case_id": "UC_S1_96x192",
+      "target": 1e-06,
+      "endpoint_supported": true,
+      "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
+      "cand1_matched": false,
+      "cand1_match_mode": "unmatched",
+      "cand1_arm": null
+    },
+    {
+      "cohort": "historical_general_original",
+      "case_id": "sphere-photon-2d",
+      "target": 1e-05,
+      "endpoint_supported": true,
+      "causal_router_applicable": false,
+      "disposition": "NOT_APPLICABLE_GENERAL_NON_MOL_BASELINE_PRESERVED"
+    },
+    {
+      "cohort": "historical_general_original",
+      "case_id": "sphere-photon-2d",
+      "target": 1e-07,
+      "endpoint_supported": true,
+      "causal_router_applicable": false,
+      "disposition": "NOT_APPLICABLE_GENERAL_NON_MOL_BASELINE_PRESERVED"
+    },
+    {
+      "cohort": "historical_general_original",
+      "case_id": "sphere-photon-2d",
+      "target": 1e-09,
+      "endpoint_supported": true,
+      "causal_router_applicable": false,
+      "disposition": "NOT_APPLICABLE_GENERAL_NON_MOL_BASELINE_PRESERVED"
+    },
+    {
+      "cohort": "historical_general_original",
+      "case_id": "sphere-photon-3d",
+      "target": 1e-05,
+      "endpoint_supported": true,
+      "causal_router_applicable": false,
+      "disposition": "NOT_APPLICABLE_GENERAL_NON_MOL_BASELINE_PRESERVED"
+    },
+    {
+      "cohort": "historical_general_original",
+      "case_id": "sphere-photon-3d",
+      "target": 1e-07,
+      "endpoint_supported": true,
+      "causal_router_applicable": false,
+      "disposition": "NOT_APPLICABLE_GENERAL_NON_MOL_BASELINE_PRESERVED"
+    },
+    {
+      "cohort": "historical_general_original",
+      "case_id": "sphere-photon-3d",
+      "target": 1e-09,
+      "endpoint_supported": true,
+      "causal_router_applicable": false,
+      "disposition": "NOT_APPLICABLE_GENERAL_NON_MOL_BASELINE_PRESERVED"
+    }
+  ],
+  "separate_diagnostics": {
+    "general_fine_supplement_diagnostic_count": 21,
+    "vr5a_oregonator_disputed_diagnostic_count": 6,
+    "policy": "Kept strictly separate from 16 A_holdout and 34 qualified historical rows."
+  }
+}

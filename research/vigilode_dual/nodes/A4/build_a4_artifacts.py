@@ -65,14 +65,26 @@ def summarize_with_bootstrap(vals: list[float], seed: int = BOOTSTRAP_SEED) -> d
     if not vals:
         return None
     n = len(vals)
+    if n < 4:
+        return {
+            "n": n,
+            "geomean": geomean(vals),
+            "median": statistics.median(vals),
+            "min": min(vals),
+            "max": max(vals),
+            "bootstrap_geomean_p05": None,
+            "bootstrap_geomean_p50": None,
+            "bootstrap_geomean_p95": None,
+            "uncertainty_note": (
+                f"Small sample (n={n} < 4): bootstrap suppressed per VALIDATION.md item 4; "
+                "report exact point values and min-max range only."
+            ),
+        }
     rng = random.Random(seed)
     boot_gms: list[float] = []
-    if n >= 2:
-        for _ in range(BOOTSTRAP_RESAMPLES):
-            sample = [vals[rng.randrange(n)] for _ in range(n)]
-            boot_gms.append(geomean(sample))
-    else:
-        boot_gms = [vals[0]]
+    for _ in range(BOOTSTRAP_RESAMPLES):
+        sample = [vals[rng.randrange(n)] for _ in range(n)]
+        boot_gms.append(geomean(sample))
     boot_gms.sort()
     return {
         "n": n,
@@ -84,8 +96,8 @@ def summarize_with_bootstrap(vals: list[float], seed: int = BOOTSTRAP_SEED) -> d
         "bootstrap_geomean_p50": quantile_sorted(boot_gms, 0.50),
         "bootstrap_geomean_p95": quantile_sorted(boot_gms, 0.95),
         "uncertainty_note": (
-            f"Descriptive small-sample paired bootstrap across {n} matched rows "
-            f"(seed={seed}, B={BOOTSTRAP_RESAMPLES}); not a universal proof."
+            f"Descriptive flat-row paired bootstrap across {n} matched rows "
+            f"(not clustered by model family; seed={seed}, B={BOOTSTRAP_RESAMPLES}); not a universal CI."
         ),
     }
 
@@ -252,10 +264,28 @@ def main() -> None:
                     "case_id": cid,
                     "geometry": spec["geom"],
                     "target": target,
+                    "status": "EXECUTED",
+                    "cold_regime": "in_process_cache_cleared_no_symbolic_reuse_0_warmup_5_blocks",
                     "speedups_cold": cold_sp,
                     "cand1_cold_ms": cb_arms.get("a3_cand1_static_tx", {}).get("median_wall_ms"),
                     "cand2_cold_ms": cb_arms.get("a3_cand2_stage0probe_tx", {}).get("median_wall_ms"),
                     "rc2_cold_ms": cb_arms.get("rc2_banded", {}).get("median_wall_ms"),
+                })
+            else:
+                cold_rows.append({
+                    "case_id": cid,
+                    "geometry": spec["geom"],
+                    "target": target,
+                    "status": "NOT_RUN",
+                    "reason": (
+                        "Skipped by predeclared run_a4.py warm-time guard for target=1e-7, n>4608 "
+                        "when max warm median across cold arms >= 2000ms "
+                        f"(rc2_banded warm median={wb_arms.get('rc2_banded', {}).get('median_wall_ms')}ms)."
+                    ),
+                    "speedups_cold": {},
+                    "cand1_cold_ms": None,
+                    "cand2_cold_ms": None,
+                    "rc2_cold_ms": None,
                 })
 
     cands_eval = ("a3_cand1_static_tx", "a3_cand2_stage0probe_tx", "fixed_simple_rule")
@@ -296,13 +326,28 @@ def main() -> None:
                             b_arm["wall_ms_samples"], c_arm["wall_ms_samples"]
                         )
             wb = (tb["warm_bench"] or {}).get("arms", {})
+            c1_pair, rc2_pair = extract_pair_samples(tb, "a3_cand1_static_tx", "rc2_banded", "warm_bench")
+            c1_eff = c1_pair if c1_pair is not None else wb.get("a3_cand1_static_tx")
+            rc2_eff = rc2_pair if rc2_pair is not None else wb.get("rc2_banded")
+            c1_matched = c1_pair is not None and rc2_pair is not None
+            match_mode = (
+                "anchor_warm_bench"
+                if ("a3_cand1_static_tx" in wb and "rc2_banded" in wb)
+                else ("pairwise_extra_bench" if c1_matched else "unmatched")
+            )
+            eff_ms = dict(tb["match_status"])
+            if c1_matched and eff_ms.get("a3_cand1_static_tx") != "MATCHED":
+                eff_ms["a3_cand1_static_tx"] = "MATCHED_PAIRWISE_EXTRA"
             mol_rows_summary.append({
                 "case_id": cid,
                 "target": float(tb["target"]),
-                "match_status": tb["match_status"],
-                "cand1_arm": (wb.get("a3_cand1_static_tx", {}).get("decision") or {}).get("arm"),
-                "cand1_ms": wb.get("a3_cand1_static_tx", {}).get("median_wall_ms"),
-                "rc2_ms": wb.get("rc2_banded", {}).get("median_wall_ms"),
+                "match_status": eff_ms,
+                "cand1_matched_vs_rc2": c1_matched,
+                "cand1_match_mode": match_mode,
+                "cand1_arm": ((c1_eff or {}).get("decision") or {}).get("arm"),
+                "cand1_rtol": (c1_eff or {}).get("rtol"),
+                "cand1_ms": (c1_eff or {}).get("median_wall_ms"),
+                "rc2_ms": (rc2_eff or {}).get("median_wall_ms"),
                 "speedups_warm": sp_map,
                 "regrets": {},
             })
@@ -326,13 +371,29 @@ def main() -> None:
                             b_arm["wall_ms_samples"], c_arm["wall_ms_samples"]
                         )
             wb = (tb["warm_bench"] or {}).get("arms", {})
+            c1_pair, rc2_pair = extract_pair_samples(tb, "a3_cand1_static_tx", "rc2_banded", "warm_bench")
+            c1_eff = c1_pair if c1_pair is not None else wb.get("a3_cand1_static_tx")
+            rc2_eff = rc2_pair if rc2_pair is not None else wb.get("rc2_banded")
+            c1_matched = c1_pair is not None and rc2_pair is not None
+            match_mode = (
+                "anchor_warm_bench"
+                if ("a3_cand1_static_tx" in wb and "rc2_banded" in wb)
+                else ("pairwise_extra_bench" if c1_matched else "unmatched")
+            )
+            eff_ms = dict(tb["match_status"])
+            if c1_matched and eff_ms.get("a3_cand1_static_tx") != "MATCHED":
+                eff_ms["a3_cand1_static_tx"] = "MATCHED_PAIRWISE_EXTRA"
             uc_rows_summary.append({
                 "case_id": cid,
                 "target": float(tb["target"]),
-                "match_status": tb["match_status"],
-                "cand1_arm": (wb.get("a3_cand1_static_tx", {}).get("decision") or {}).get("arm"),
-                "cand1_ms": wb.get("a3_cand1_static_tx", {}).get("median_wall_ms"),
-                "rc2_ms": wb.get("rc2_banded", {}).get("median_wall_ms"),
+                "match_status": eff_ms,
+                "cand1_matched_vs_rc2": c1_matched,
+                "cand1_match_mode": match_mode,
+                "cand1_arm": ((c1_eff or {}).get("decision") or {}).get("arm"),
+                "cand1_rtol": (c1_eff or {}).get("rtol"),
+                "cand1_ms": (c1_eff or {}).get("median_wall_ms"),
+                "rc2_ms": (rc2_eff or {}).get("median_wall_ms"),
+                "best_under_ceiling": tb.get("best_under_ceiling"),
                 "speedups_warm": sp_map,
                 "regrets": {},
             })
@@ -415,7 +476,8 @@ def main() -> None:
             "target": r["target"],
             "endpoint_supported": True,
             "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
-            "cand1_matched": r["match_status"].get("a3_cand1_static_tx") == "MATCHED",
+            "cand1_matched": r["cand1_matched_vs_rc2"],
+            "cand1_match_mode": r["cand1_match_mode"],
             "cand1_arm": r["cand1_arm"],
         })
     for r in uc_rows_summary:
@@ -425,7 +487,8 @@ def main() -> None:
             "target": r["target"],
             "endpoint_supported": True,
             "dense_output_11pt": "UNAVAILABLE_PRE_CALLBACK_REFUSED_0_CALLBACKS",
-            "cand1_matched": r["match_status"].get("a3_cand1_static_tx") == "MATCHED",
+            "cand1_matched": r["cand1_matched_vs_rc2"],
+            "cand1_match_mode": r["cand1_match_mode"],
             "cand1_arm": r["cand1_arm"],
         })
     for r in camp["historical_general_original"]:
@@ -483,7 +546,22 @@ def main() -> None:
     c1_vs_simple = c1_sum["warm_speedups"]["vs_fixed_simple_rule"]
     c1_reg = c1_sum["oracle_regret"]
     mol_c1_vs_rc2 = mol_cohort_summary["a3_cand1_static_tx"]["warm_speedups"]["vs_rc2_banded"]
+    mol_c1_vs_simple = mol_cohort_summary["a3_cand1_static_tx"]["warm_speedups"]["vs_fixed_simple_rule"]
     uc_c1_vs_rc2 = uc_cohort_summary["a3_cand1_static_tx"]["warm_speedups"]["vs_rc2_banded"]
+    uc_c1_vs_simple = uc_cohort_summary["a3_cand1_static_tx"]["warm_speedups"]["vs_fixed_simple_rule"]
+    uc_c1_vs_sparse = uc_cohort_summary["a3_cand1_static_tx"]["warm_speedups"]["vs_sparse_lu_sym_reuse"]
+
+    # Exact breakdown of non-matched / censored ledger rows
+    non_matched_breakdown: dict[str, dict[str, int]] = {"CENSORED": {}, "UNMATCHED": {}}
+    for row in obs_lines:
+        st = row["evaluation"]["status"]
+        if st in non_matched_breakdown:
+            cid_obs = row["record"]["context"]["case"]
+            base_obs = row["record"]["context"]["baseline_id"]
+            k = f"{cid_obs} (vs {base_obs})"
+            non_matched_breakdown[st][k] = non_matched_breakdown[st].get(k, 0) + 1
+    cold_executed_count = sum(1 for r in cold_rows if r["status"] == "EXECUTED")
+    cold_not_run_rows = [f"{r['case_id']}@{r['target']:.0e}" for r in cold_rows if r["status"] != "EXECUTED"]
 
     n_rc2 = c1_vs_rc2["n"] if c1_vs_rc2 else 0
     if n_rc2 < 8 or not scope_audit.get("all_passed"):
@@ -527,6 +605,12 @@ def main() -> None:
             "a3_cand1_vs_sparse_lu_sym_reuse": c1_sum["warm_speedups"]["vs_sparse_lu_sym_reuse"],
             "a3_cand1_oracle_regret": c1_reg,
             "a3_cand1_cold_vs_rc2_banded": cold_summary["a3_cand1_static_tx"]["vs_rc2_banded"],
+            "cold_coverage": {
+                "executed": cold_executed_count,
+                "denominator": len(cold_rows),
+                "not_run_rows": cold_not_run_rows,
+                "regime": "in_process_cache_cleared_no_symbolic_reuse_0_warmup_5_blocks",
+            },
             "a3_cand2_vs_rc2_banded": c2_sum["warm_speedups"]["vs_rc2_banded"],
             "a3_cand2_vs_fixed_simple_rule": c2_sum["warm_speedups"]["vs_fixed_simple_rule"],
             "a3_cand2_oracle_regret": c2_sum["oracle_regret"],
@@ -535,9 +619,46 @@ def main() -> None:
         },
         "historical_summary": {
             "mol_24_cand1_vs_rc2_banded": mol_c1_vs_rc2,
+            "mol_24_cand1_vs_fixed_simple_rule": mol_c1_vs_simple,
             "uc_sphere_4_cand1_vs_rc2_banded": uc_c1_vs_rc2,
+            "uc_sphere_4_cand1_vs_fixed_simple_rule": uc_c1_vs_simple,
+            "uc_sphere_4_cand1_vs_sparse_lu_sym_reuse": uc_c1_vs_sparse,
             "general_original_6": "preserved_source_locked_not_applicable_to_mol_router",
             "separate_diagnostics": "21_fine_supplement + 6_oregonator_disputed retained separately",
+        },
+        "known_defects_and_regressions": {
+            "variable_sphere_longitude_pc_reuse_regression": {
+                "root_cause": (
+                    "Frozen A3 static policy (routing_a3.rs:1397) unconditionally upgrades P2 -> longitude_pc_reuse "
+                    "on large spheres without testing variable-diffusivity/advection Krylov iteration inflation."
+                ),
+                "uc_s1_64x128_impact": (
+                    f"Matched on 2/4 UC-S1 rows (UC_S1_64x128@1e-4, 1e-6): "
+                    f"{uc_c1_vs_rc2['geomean']:.3f}x vs rc2_banded, "
+                    f"{uc_c1_vs_simple['geomean']:.3f}x (~{1.0/uc_c1_vs_simple['geomean']:.2f}x slower) vs fixed_simple_rule, "
+                    f"and {uc_c1_vs_sparse['geomean']:.3f}x (~{1.0/uc_c1_vs_sparse['geomean']:.2f}x slower) vs sparse_lu_sym_reuse."
+                ),
+                "a_h8_impact": (
+                    "On A-H8 (80x160 variable nonlinear sphere), a3_cand1 picks longitude_pc_reuse while the fixed oracle "
+                    "is sparse_lu_sym_reuse, yielding 1.54x/1.52x oracle regret (0.65x-0.69x vs sparse_lu_sym_reuse/fixed_simple_rule), "
+                    "while still 7.35x/7.53x faster than rc2_banded."
+                ),
+                "uc_s1_96x192_unmatched_reason": (
+                    "0/2 matched on UC_S1_96x192: longitude_pc_reuse over-achieved err=1.031e-8 at loosest rtol=1e-3 "
+                    "and exited calibration early under stop_target/3, falling outside the 1.25x match band vs rc2_banded "
+                    "(best_under_ceiling preserved in routing_holdout.json)."
+                ),
+            },
+            "a_h3_periodic_regret": (
+                "Worst holdout oracle regret (1.55x on A-H3@1e-07, 1.34x on A-H3@1e-05): frozen a3_cand1 routes to "
+                "sparse_lu_sym_reuse whereas fixed oracle s04_dc1 wins on mild nonlinear 2D periodic contrast K=2.5."
+            ),
+            "ledger_non_matched_breakdown": non_matched_breakdown,
+            "minor_protocol_notes": {
+                "cold_regime": "In-process cache-cleared 0-warmup 5-block cold-workspace timing (no symbolic reuse across calls); A-H8@1e-07 NOT_RUN under predeclared >=2000ms warm guard.",
+                "bootstrap_clustering": "Flat-row paired bootstrap for n >= 4 (not clustered by model family; descriptive only); suppressed for n < 4 (UC-S1 n=2).",
+                "rtol_ladder_7th_point_note": "A_RTOLS_7 executed 3e-8 as its 7th nominal tolerance (vs 1e-8 listed in r_spec_and_denominators.json); strictly <=7 tolerances and zero numerical impact (all matched rtols >= 1e-7).",
+            },
         },
         "z1_handoff_notes": (
             "Opt-in endpoint-only experimental causal router (solve_routed_causal[_with_workspace]) "
@@ -572,9 +693,14 @@ def main() -> None:
     def fmt_boot(d: dict[str, Any] | None) -> str:
         if not d:
             return "N/A (n=0)"
+        if d["bootstrap_geomean_p05"] is None:
+            return (
+                f"**{d['geomean']:.2f}×** geomean (n={d['n']}, median {d['median']:.2f}×, "
+                f"range {d['min']:.2f}×–{d['max']:.2f}×; bootstrap suppressed for small sample n<4 per VALIDATION.md)"
+            )
         return (
             f"**{d['geomean']:.2f}×** geomean (n={d['n']}, median {d['median']:.2f}×, "
-            f"range {d['min']:.2f}×–{d['max']:.2f}×, bootstrap p05/p50/p95 = "
+            f"range {d['min']:.2f}×–{d['max']:.2f}×, flat-row bootstrap p05/p50/p95 = "
             f"{d['bootstrap_geomean_p05']:.2f}×/{d['bootstrap_geomean_p50']:.2f}×/{d['bootstrap_geomean_p95']:.2f}×)"
         )
 
@@ -586,7 +712,7 @@ def main() -> None:
 - **Outcome:** `{outcome}` (`{verdict_code}`)
 - **Source Commit:** `{src_commit}`
 - **Measurement Binary SHA-256:** `{bin_sha}`
-- **Timing Authority:** `diagnostic_only` (single-core `taskset -c 0`, `RAYON_NUM_THREADS=1`, 3 warmups + 15 rotated interleaved warm blocks; 5 cold blocks)
+- **Timing Authority:** `diagnostic_only` (single-core `taskset -c 0`, `RAYON_NUM_THREADS=1`; `A_holdout`: 3 warmups + 15 rotated interleaved warm blocks & 5 in-process cache-cleared cold-workspace blocks; historical MOL/UC-S1: 2 warmups + 5 rotated warm blocks)
 - **Zero Retuning:** `max_native_new_candidates = 0`, `max_theory_recipes = 0`; zero default route modifications; Track A explicit Jacobian assembly never counts as G0.
 
 ## 1. Frozen Holdout Qualification (`A-H1..A-H8 × [1e-5, 1e-7]`, 16 rows)
@@ -596,7 +722,7 @@ def main() -> None:
 - **`a3_cand1_static_tx` (Warm, vs `sparse_lu_cold_flop`):** {fmt_boot(c1_sum['warm_speedups']['vs_sparse_lu_cold_flop'])}
 - **`a3_cand1_static_tx` (Warm, vs `sparse_lu_sym_reuse`):** {fmt_boot(c1_sum['warm_speedups']['vs_sparse_lu_sym_reuse'])}
 - **`a3_cand1_static_tx` Oracle Regret:** {f"{c1_reg['geomean_slowdown']:.2f}× geomean, worst {c1_reg['worst_slowdown']:.2f}× on `{c1_reg['worst_row']}`" if c1_reg else "N/A"}
-- **`a3_cand1_static_tx` (Cold, vs `rc2_banded`):** {fmt_boot(cold_summary['a3_cand1_static_tx']['vs_rc2_banded'])}
+- **`a3_cand1_static_tx` (Cold, vs `rc2_banded`, `{cold_executed_count}/{len(cold_rows)}` executed; `NOT_RUN`: `{', '.join(cold_not_run_rows) if cold_not_run_rows else 'none'}`):** {fmt_boot(cold_summary['a3_cand1_static_tx']['vs_rc2_banded'])}
 - **`a3_cand2_stage0probe_tx` (Warm, vs `rc2_banded`):** {fmt_boot(c2_sum['warm_speedups']['vs_rc2_banded'])}
 - **`fixed_simple_rule` (Warm, vs `rc2_banded`):** {fmt_boot(fss_sum['warm_speedups']['vs_rc2_banded'])}
 
@@ -606,12 +732,30 @@ def main() -> None:
 
 ## 2. Qualified Historical Regression (34 rows) & Separate Diagnostics (21 + 6)
 
-- **MOL (`24` rows = `8 cases × [1e-5, 1e-7, 1e-9]`):** `a3_cand1_static_tx` vs `rc2_banded`: {fmt_boot(mol_c1_vs_rc2)}
-- **UC-S1 Sphere (`4` rows = `64x128, 96x192 × [1e-4, 1e-6]`):** `a3_cand1_static_tx` vs `rc2_banded`: {fmt_boot(uc_c1_vs_rc2)}
+- **MOL (`24` rows = `8 cases × [1e-5, 1e-7, 1e-9]`):**
+  - `a3_cand1_static_tx` vs `rc2_banded`: {fmt_boot(mol_c1_vs_rc2)}
+  - `a3_cand1_static_tx` vs `fixed_simple_rule`: {fmt_boot(mol_c1_vs_simple)}
+- **UC-S1 Sphere (`4` rows = `64x128, 96x192 × [1e-4, 1e-6]`, `2/4` matched on `UC_S1_64x128`, `0/2` matched on `UC_S1_96x192`):**
+  - `a3_cand1_static_tx` vs `rc2_banded`: {fmt_boot(uc_c1_vs_rc2)}
+  - `a3_cand1_static_tx` vs `fixed_simple_rule`: {fmt_boot(uc_c1_vs_simple)} (**~{1.0 / uc_c1_vs_simple['geomean']:.2f}× slower**)
+  - `a3_cand1_static_tx` vs `sparse_lu_sym_reuse`: {fmt_boot(uc_c1_vs_sparse)} (**~{1.0 / uc_c1_vs_sparse['geomean']:.2f}× slower**)
 - **General Original (`6` rows):** Preserved from source-locked `d9748b44` `RESULTS.json` (`sphere-photon-2d`, `sphere-photon-3d`), non-MOL general baseline unchanged.
 - **Separate Diagnostics (excluded from qualified denominator):** `21` `general_fine_supplement_diagnostic` + `6` `vr5a_oregonator_disputed_diagnostic`.
 
-## 3. Support Scope & C9 Review
+## 3. Known Defects, Regressions & Non-Matched Breakdown
+
+- **Variable-Diffusivity Large-Sphere Defect (`routing_a3.rs:1397`):** Frozen `a3_cand1_static_tx` unconditionally upgrades `P2 -> longitude_pc_reuse` on large spheres. On variable-diffusivity/advection spheres this inflates Krylov work:
+  - On `UC_S1_64x128` (`2/4` matched, including `UC_S1_64x128@1e-04` matched via `pairwise_extra_bench`), `a3_cand1` is `0.79×` vs `rc2_banded` and **`0.107×` (`9.35×` slower) vs `fixed_simple_rule` / `0.104×` (`9.63×` slower) vs `sparse_lu_sym_reuse`**.
+  - On `A-H8` (`80×160` nonlinear variable sphere), `a3_cand1` still beats `rc2_banded` by `7.35×/7.53×`, but suffers `1.54×/1.52×` oracle regret (`0.65×–0.69×` vs `sparse_lu_sym_reuse`/`fixed_simple_rule`).
+  - On `UC_S1_96x192` (`0/2` matched), `longitude_pc_reuse` achieved `err = 1.031e-8` at loosest `rtol = 1e-3` and exited calibration early under `stop_target/3`, falling outside the `1.25×` match band vs `rc2_banded` (`best_under_ceiling` preserved in `routing_holdout.json`).
+- **2D Periodic Mild-Contrast Regret (`A-H3`):** Worst holdout oracle regret (`1.55×` on `A-H3@1e-07`, `1.34×` on `A-H3@1e-05`) occurs where frozen `a3_cand1` picks `sparse_lu_sym_reuse` while fixed oracle `s04_dc1` wins.
+- **Cold Coverage & Regime Semantics:** `15/16` holdout rows executed in-process cache-cleared cold-workspace mode (`a3_ws.clear()` / fresh `PreparedSparseCache::new`, 0 warmups, 5 blocks); `A-H8@1e-07` is explicitly recorded `NOT_RUN` under the predeclared `>= 2000 ms` warm guard on `n > 4608` (`rc2_banded` warm median `2293.987 ms`).
+- **Exact Non-Matched Ledger Breakdown (`590` total = `558 MATCHED`, `24 UNMATCHED`, `8 CENSORED`):**
+  - `8 CENSORED`: `p2` hit the predeclared 45s calibration wall cap on `UC-S1` sphere cases (`{non_matched_breakdown['CENSORED']}`).
+  - `24 UNMATCHED`: `8` `A-H7`/`A-H8` vs `p2` pairs (over-accuracy `~6e-11..9e-11` outside `1.25×` band) + `16` `UC_S1_96x192` candidate pairs (`{non_matched_breakdown['UNMATCHED']}`).
+- **Protocol Notes:** Bootstrap percentiles for `n >= 4` use descriptive flat-row resampling (not clustered by model family; not a formal CI) and are suppressed for `n < 4`. `A_RTOLS_7` executed `3e-8` as its 7th nominal tolerance (vs `1e-8` noted in `r_spec_and_denominators.json`; `<= 7` cap satisfied, zero numerical impact because all matched rtols `>= 1e-7`).
+
+## 4. Support Scope & C9 Review
 
 - **Supported Scope:** Endpoint `[t0, t1]` only via opt-in `VigilODE::solve_routed_causal[_with_workspace]`.
 - **0-Callback Pre-Callback Refusals (`A-H1`):** `dense_output: true` (`11pt` schedule), `events`, `mass`, and `SeparableMode::Trusted` refused with `callbacks_entered = 0`.
@@ -671,7 +815,7 @@ def main() -> None:
             "R3": {"status": "DONE", "evidence": "research/vigilode_dual/nodes/A4/support_scope.json", "reason": "Defined endpoint-only [t0, t1] support matrix and explicit 0-callback refusal of dense_output/events/mass/Trusted."},
             "R4": {"status": "DONE", "evidence": "research/vigilode_dual/nodes/A4/raw/r_spec_and_denominators.json", "reason": "Froze 7-point timing-blind calibration, 1.25x match band, 15 paired warm blocks, 5 cold blocks, and seeded paired bootstrap (seed=20261202, B=2000)."},
             "R5": {"status": "DONE", "evidence": "research/vigilode_dual/nodes/A4/raw/r_spec_and_denominators.json", "reason": "Proved via SymPy block-scale invariance of geometric-mean oracle and exact log-ratio shift cancellation."},
-            "R6": {"status": "DONE", "evidence": "research/vigilode_dual/nodes/A4/raw/c3_references.json", "reason": "Specified independent dual-method reference protocol (expm_multiply / DOP853 vs Radau) and <=1e-14 operator parity."},
+            "R6": {"status": "DONE", "evidence": "research/vigilode_dual/nodes/A4/raw/c3_references.json", "reason": "Specified independent dual-method reference protocol (expm_multiply vs Radau for linear PDEs; Radau vs BDF for nonlinear stiff PDEs) and <=1e-14 operator parity."},
             "R7": {"status": "DONE", "evidence": "crates/vigilode/tests/a4_holdout_and_scope_contracts.rs", "reason": "Locked consistency and deterministic repeat-parity contracts without mutating any recipe."},
             "R8": {"status": "DONE", "evidence": "research/vigilode_dual/nodes/A4/routing_verdict.json", "reason": "Applied pre-registered data-driven verdict rules without post-hoc threshold tuning."},
             "R9": {"status": "DONE", "evidence": "research/vigilode_dual/nodes/A4/raw/c8_a4_campaign.json", "reason": "Bound host, core-0 pinning, single-thread execution, setup, fallback, and zero-alloc audit protocol."},

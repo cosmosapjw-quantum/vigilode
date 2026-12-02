@@ -1,0 +1,226 @@
+{
+  "schema": "VIGILODE-DUAL-A4-routing_verdict-v1",
+  "node": "A4",
+  "track": "routing",
+  "consumed_nodes": {
+    "A3": "c1908a63551eae2890e420ef42c09c1c609b4cd4"
+  },
+  "source_commit": "c9262940ccbb6102a31439628c44b311e5522200",
+  "binary_sha256": "217fb2279d62c98940d209f0cf41be33c2c6d0c32fbafb73ee4d6ae68ee06df9",
+  "timing_authority": "diagnostic_only",
+  "outcome": "COMPLETED_POSITIVE_SCOPED",
+  "verdict_code": "POSITIVE_SCOPED_OPT_IN_ENDPOINT_CAUSAL_ROUTER",
+  "retuned": false,
+  "default_promotion": false,
+  "counts_as_g0": false,
+  "primary_candidate": "a3_cand1_static_tx",
+  "companion_candidate": "a3_cand2_stage0probe_tx",
+  "holdout_summary": {
+    "denominator": 16,
+    "a3_cand1_vs_rc2_banded": {
+      "n": 16,
+      "geomean": 12.859089227351504,
+      "median": 10.854118743461221,
+      "min": 1.4257303974365467,
+      "max": 79.40460475983728,
+      "bootstrap_geomean_p05": 8.010375741938992,
+      "bootstrap_geomean_p50": 12.886914871238915,
+      "bootstrap_geomean_p95": 20.88101998256684,
+      "uncertainty_note": "Descriptive flat-row paired bootstrap across 16 matched rows (not clustered by model family; seed=20261202, B=2000); not a universal CI."
+    },
+    "a3_cand1_vs_fixed_simple_rule": {
+      "n": 16,
+      "geomean": 1.9187846493640472,
+      "median": 1.0446475345168595,
+      "min": 0.6732993012416726,
+      "max": 17.504596304880216,
+      "bootstrap_geomean_p05": 1.3181125467352928,
+      "bootstrap_geomean_p50": 1.9099285520873843,
+      "bootstrap_geomean_p95": 2.9949795508402763,
+      "uncertainty_note": "Descriptive flat-row paired bootstrap across 16 matched rows (not clustered by model family; seed=20261202, B=2000); not a universal CI."
+    },
+    "a3_cand1_vs_sparse_lu_cold_flop": {
+      "n": 16,
+      "geomean": 2.4334988372245308,
+      "median": 2.0688365612939776,
+      "min": 0.670539853063892,
+      "max": 17.23555517382634,
+      "bootstrap_geomean_p05": 1.619030475252848,
+      "bootstrap_geomean_p50": 2.434365942344467,
+      "bootstrap_geomean_p95": 3.825716204095911,
+      "uncertainty_note": "Descriptive flat-row paired bootstrap across 16 matched rows (not clustered by model family; seed=20261202, B=2000); not a universal CI."
+    },
+    "a3_cand1_vs_sparse_lu_sym_reuse": {
+      "n": 16,
+      "geomean": 2.3568882414707386,
+      "median": 2.0106835338081455,
+      "min": 0.6473658710801906,
+      "max": 17.272367885044133,
+      "bootstrap_geomean_p05": 1.5670842559834814,
+      "bootstrap_geomean_p50": 2.358748278348899,
+      "bootstrap_geomean_p95": 3.7105995772635,
+      "uncertainty_note": "Descriptive flat-row paired bootstrap across 16 matched rows (not clustered by model family; seed=20261202, B=2000); not a universal CI."
+    },
+    "a3_cand1_oracle_regret": {
+      "n": 16,
+      "geomean_slowdown": 1.1431072804494466,
+      "median_slowdown": 1.0547447544181603,
+      "worst_row": "A-H3@1e-07",
+      "worst_slowdown": 1.545100867896372
+    },
+    "a3_cand1_cold_vs_rc2_banded": {
+      "n": 15,
+      "geomean": 12.927154389109177,
+      "median": 11.571788106549857,
+      "min": 1.363497097663275,
+      "max": 76.55120679566821,
+      "bootstrap_geomean_p05": 7.715232097627555,
+      "bootstrap_geomean_p50": 13.117879946646541,
+      "bootstrap_geomean_p95": 21.452766272066693,
+      "uncertainty_note": "Descriptive flat-row paired bootstrap across 15 matched rows (not clustered by model family; seed=20261202, B=2000); not a universal CI."
+    },
+    "cold_coverage": {
+      "executed": 15,
+      "denominator": 16,
+      "not_run_rows": [
+        "A-H8@1e-07"
+      ],
+      "regime": "in_process_cache_cleared_no_symbolic_reuse_0_warmup_5_blocks"
+    },
+    "a3_cand2_vs_rc2_banded": {
+      "n": 16,
+      "geomean": 12.272680632400823,
+      "median": 10.826877022254461,
+      "min": 1.415558901696999,
+      "max": 80.13155221662545,
+      "bootstrap_geomean_p05": 7.74853421963448,
+      "bootstrap_geomean_p50": 12.31401729360261,
+      "bootstrap_geomean_p95": 19.848337882520735,
+      "uncertainty_note": "Descriptive flat-row paired bootstrap across 16 matched rows (not clustered by model family; seed=20261202, B=2000); not a universal CI."
+    },
+    "a3_cand2_vs_fixed_simple_rule": {
+      "n": 16,
+      "geomean": 1.8307895082740515,
+      "median": 1.043387778956034,
+      "min": 0.6842074593945422,
+      "max": 17.18249756523182,
+      "bootstrap_geomean_p05": 1.26672611448522,
+      "bootstrap_geomean_p50": 1.8231012231628787,
+      "bootstrap_geomean_p95": 2.895796159951024,
+      "uncertainty_note": "Descriptive flat-row paired bootstrap across 16 matched rows (not clustered by model family; seed=20261202, B=2000); not a universal CI."
+    },
+    "a3_cand2_oracle_regret": {
+      "n": 16,
+      "geomean_slowdown": 1.199216110863144,
+      "median_slowdown": 1.114586345322776,
+      "worst_row": "A-H8@1e-05",
+      "worst_slowdown": 1.5351317082686236
+    },
+    "fixed_simple_rule_vs_rc2_banded": {
+      "n": 16,
+      "geomean": 6.705695718303389,
+      "median": 9.37410123278417,
+      "min": 0.8472766516172525,
+      "max": 76.15457087033869,
+      "bootstrap_geomean_p05": 3.5882770731815428,
+      "bootstrap_geomean_p50": 6.707804087532407,
+      "bootstrap_geomean_p95": 12.61232898573201,
+      "uncertainty_note": "Descriptive flat-row paired bootstrap across 16 matched rows (not clustered by model family; seed=20261202, B=2000); not a universal CI."
+    },
+    "fixed_simple_rule_oracle_regret": {
+      "n": 16,
+      "geomean_slowdown": 2.1951580224730503,
+      "median_slowdown": 1.3003992058460132,
+      "worst_row": "A-H6@1e-07",
+      "worst_slowdown": 17.505476727856916
+    }
+  },
+  "historical_summary": {
+    "mol_24_cand1_vs_rc2_banded": {
+      "n": 24,
+      "geomean": 4.872628158492011,
+      "median": 5.588943732650597,
+      "min": 0.8598041897687035,
+      "max": 68.18816150606887,
+      "bootstrap_geomean_p05": 2.9735617465723703,
+      "bootstrap_geomean_p50": 4.900639299489146,
+      "bootstrap_geomean_p95": 8.084856715508307,
+      "uncertainty_note": "Descriptive flat-row paired bootstrap across 24 matched rows (not clustered by model family; seed=20261202, B=2000); not a universal CI."
+    },
+    "mol_24_cand1_vs_fixed_simple_rule": {
+      "n": 24,
+      "geomean": 1.0218213734475199,
+      "median": 1.0875520392328477,
+      "min": 0.4899059877600158,
+      "max": 1.4682947131235535,
+      "bootstrap_geomean_p05": 0.9366106606836062,
+      "bootstrap_geomean_p50": 1.0244315515263516,
+      "bootstrap_geomean_p95": 1.1084558616885303,
+      "uncertainty_note": "Descriptive flat-row paired bootstrap across 24 matched rows (not clustered by model family; seed=20261202, B=2000); not a universal CI."
+    },
+    "uc_sphere_4_cand1_vs_rc2_banded": {
+      "n": 2,
+      "geomean": 0.7941050242670824,
+      "median": 0.794387644910507,
+      "min": 0.773199421288924,
+      "max": 0.81557586853209,
+      "bootstrap_geomean_p05": null,
+      "bootstrap_geomean_p50": null,
+      "bootstrap_geomean_p95": null,
+      "uncertainty_note": "Small sample (n=2 < 4): bootstrap suppressed per VALIDATION.md item 4; report exact point values and min-max range only."
+    },
+    "uc_sphere_4_cand1_vs_fixed_simple_rule": {
+      "n": 2,
+      "geomean": 0.1069707483617296,
+      "median": 0.10697804398753047,
+      "min": 0.10572868802163192,
+      "max": 0.108227399953429,
+      "bootstrap_geomean_p05": null,
+      "bootstrap_geomean_p50": null,
+      "bootstrap_geomean_p95": null,
+      "uncertainty_note": "Small sample (n=2 < 4): bootstrap suppressed per VALIDATION.md item 4; report exact point values and min-max range only."
+    },
+    "uc_sphere_4_cand1_vs_sparse_lu_sym_reuse": {
+      "n": 2,
+      "geomean": 0.10382105210384357,
+      "median": 0.10385935788910027,
+      "min": 0.10103883290477304,
+      "max": 0.10667988287342749,
+      "bootstrap_geomean_p05": null,
+      "bootstrap_geomean_p50": null,
+      "bootstrap_geomean_p95": null,
+      "uncertainty_note": "Small sample (n=2 < 4): bootstrap suppressed per VALIDATION.md item 4; report exact point values and min-max range only."
+    },
+    "general_original_6": "preserved_source_locked_not_applicable_to_mol_router",
+    "separate_diagnostics": "21_fine_supplement + 6_oregonator_disputed retained separately"
+  },
+  "known_defects_and_regressions": {
+    "variable_sphere_longitude_pc_reuse_regression": {
+      "root_cause": "Frozen A3 static policy (routing_a3.rs:1397) unconditionally upgrades P2 -> longitude_pc_reuse on large spheres without testing variable-diffusivity/advection Krylov iteration inflation.",
+      "uc_s1_64x128_impact": "Matched on 2/4 UC-S1 rows (UC_S1_64x128@1e-4, 1e-6): 0.794x vs rc2_banded, 0.107x (~9.35x slower) vs fixed_simple_rule, and 0.104x (~9.63x slower) vs sparse_lu_sym_reuse.",
+      "a_h8_impact": "On A-H8 (80x160 variable nonlinear sphere), a3_cand1 picks longitude_pc_reuse while the fixed oracle is sparse_lu_sym_reuse, yielding 1.54x/1.52x oracle regret (0.65x-0.69x vs sparse_lu_sym_reuse/fixed_simple_rule), while still 7.35x/7.53x faster than rc2_banded.",
+      "uc_s1_96x192_unmatched_reason": "0/2 matched on UC_S1_96x192: longitude_pc_reuse over-achieved err=1.031e-8 at loosest rtol=1e-3 and exited calibration early under stop_target/3, falling outside the 1.25x match band vs rc2_banded (best_under_ceiling preserved in routing_holdout.json)."
+    },
+    "a_h3_periodic_regret": "Worst holdout oracle regret (1.55x on A-H3@1e-07, 1.34x on A-H3@1e-05): frozen a3_cand1 routes to sparse_lu_sym_reuse whereas fixed oracle s04_dc1 wins on mild nonlinear 2D periodic contrast K=2.5.",
+    "ledger_non_matched_breakdown": {
+      "CENSORED": {
+        "UC_S1_64x128 (vs p2)": 4,
+        "UC_S1_96x192 (vs p2)": 4
+      },
+      "UNMATCHED": {
+        "A-H7 (vs p2)": 4,
+        "A-H8 (vs p2)": 4,
+        "UC_S1_96x192 (vs rc2_banded)": 4,
+        "UC_S1_96x192 (vs fixed_simple_rule)": 4,
+        "UC_S1_96x192 (vs sparse_lu_sym_reuse)": 4,
+        "UC_S1_96x192 (vs pc_reuse)": 4
+      }
+    },
+    "minor_protocol_notes": {
+      "cold_regime": "In-process cache-cleared 0-warmup 5-block cold-workspace timing (no symbolic reuse across calls); A-H8@1e-07 NOT_RUN under predeclared >=2000ms warm guard.",
+      "bootstrap_clustering": "Flat-row paired bootstrap for n >= 4 (not clustered by model family; descriptive only); suppressed for n < 4 (UC-S1 n=2).",
+      "rtol_ladder_7th_point_note": "A_RTOLS_7 executed 3e-8 as its 7th nominal tolerance (vs 1e-8 listed in r_spec_and_denominators.json); strictly <=7 tolerances and zero numerical impact (all matched rtols >= 1e-7)."
+    }
+  },
+  "z1_handoff_notes": "Opt-in endpoint-only experimental causal router (solve_routed_causal[_with_workspace]) evaluated with zero retuning on 16 frozen holdout rows and 34 historical rows; no production default route mutated; Track A explicit Jacobian assembly never counts as G0."
+}

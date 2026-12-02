@@ -1,0 +1,157 @@
+{
+  "node": "A4",
+  "outcome": "COMPLETED_POSITIVE_SCOPED",
+  "consumed_nodes": {
+    "A3": "c1908a63551eae2890e420ef42c09c1c609b4cd4"
+  },
+  "scope": "Frozen Track A3 causal routing consumer (a3_cand1_static_tx primary, a3_cand2_stage0probe_tx companion) evaluated with zero retuning on all 16 A_holdout rows (A-H1..A-H8 x [1e-5, 1e-7]) and 34 qualified historical Track A rows (24 MOL + 4 UC_sphere + 6 general_original), keeping 21+6 diagnostics separate. Endpoint [t0, t1] opt-in only; zero default route changes; Track A assembly never counted as G0.",
+  "claim_status": "positive_scoped_opt_in_endpoint_causal_router; endpoint_only_not_dense_or_events; zero_retuning_a4; no_default_promotion; explicit_jacobian_assembly_track_A_only_not_G0",
+  "reason": "Evaluated frozen A3 candidates across 16 A_holdout rows and 34 qualified historical rows (+ 21 fine_supplement + 6 oregonator_disputed diagnostics separately) with 590 replay-verified observations and 0-callback pre-validation refusals on A-H1.",
+  "actual_commands": [
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/A4/run_a4_theory.py",
+    "CARGO_TARGET_DIR=/tmp/vigilode-dual-a4-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor test --frozen -p vigilode --test a4_holdout_and_scope_contracts",
+    "CARGO_TARGET_DIR=/tmp/vigilode-dual-a4-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor build --frozen -p vigilode --profile measurement --example dual_a4_holdout",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/A4/run_a4.py c9262940ccbb6102a31439628c44b311e5522200 217fb2279d62c98940d209f0cf41be33c2c6d0c32fbafb73ee4d6ae68ee06df9",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/A4/build_a4_artifacts.py"
+  ],
+  "resource_limits": {
+    "node_wall_cap_hours": 8,
+    "observed_campaign_wall_seconds": 1828.3977020600005,
+    "max_native_new_candidates": 0,
+    "actual_native_new_candidates": 0,
+    "max_theory_recipes": 0,
+    "actual_theory_recipes": 0,
+    "threads": 1,
+    "pinned_cpu": 0,
+    "warmups": 3,
+    "blocks": 15,
+    "cold_blocks": 5
+  },
+  "next_action": "Hand off routing_holdout, support_scope, and routing_verdict ports to Z1 for final dual-track synthesis.",
+  "stages": {
+    "R1": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A4/raw/r_spec_and_denominators.json",
+      "reason": "Locked exact A3 candidates (a3_cand1_static_tx, a3_cand2_stage0probe_tx) with zero retuning."
+    },
+    "R2": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A4/raw/r_spec_and_denominators.json",
+      "reason": "Confirmed strong comparators (rc2_banded, fixed_simple_rule, sparse_lu_cold_flop, sparse_lu_sym_reuse, p2, pc_reuse, s04_dc1, separable_verified_paired, longitude_pc_reuse)."
+    },
+    "R3": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A4/support_scope.json",
+      "reason": "Defined endpoint-only [t0, t1] support matrix and explicit 0-callback refusal of dense_output/events/mass/Trusted."
+    },
+    "R4": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A4/raw/r_spec_and_denominators.json",
+      "reason": "Froze 7-point timing-blind calibration, 1.25x match band, 15 paired warm blocks, 5 cold blocks, and seeded paired bootstrap (seed=20261202, B=2000)."
+    },
+    "R5": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A4/raw/r_spec_and_denominators.json",
+      "reason": "Proved via SymPy block-scale invariance of geometric-mean oracle and exact log-ratio shift cancellation."
+    },
+    "R6": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A4/raw/c3_references.json",
+      "reason": "Specified independent dual-method reference protocol (expm_multiply vs Radau for linear PDEs; Radau vs BDF for nonlinear stiff PDEs) and <=1e-14 operator parity."
+    },
+    "R7": {
+      "status": "DONE",
+      "evidence": "crates/vigilode/tests/a4_holdout_and_scope_contracts.rs",
+      "reason": "Locked consistency and deterministic repeat-parity contracts without mutating any recipe."
+    },
+    "R8": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A4/routing_verdict.json",
+      "reason": "Applied pre-registered data-driven verdict rules without post-hoc threshold tuning."
+    },
+    "R9": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A4/raw/c8_a4_campaign.json",
+      "reason": "Bound host, core-0 pinning, single-thread execution, setup, fallback, and zero-alloc audit protocol."
+    },
+    "R10": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A4/raw/r_spec_and_denominators.json",
+      "reason": "Closed A4 theory prior to holdout campaign execution with zero extra nodes."
+    },
+    "C1": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A4/raw/r_spec_and_denominators.json",
+      "reason": "Authenticated SHA-256 of A3, B0, CORPUS.json, and DUAL_SSOT.json locks."
+    },
+    "C2": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A4/routing_holdout.json",
+      "reason": "Mapped all 16 A_holdout rows, 34 qualified historical rows (24 MOL + 4 UC_sphere + 6 general_original), and 21+6 separate diagnostics."
+    },
+    "C3": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A4/raw/c3_references.json",
+      "reason": "Verified <=1e-14 operator parity and computed dual-method references meeting proxy <= target/100."
+    },
+    "C4": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A4/raw/c8_a4_campaign.json",
+      "reason": "Enforced <=7 nominal tolerances, 3 warmups, 15 warm blocks, 5 cold blocks, and per-call timeouts."
+    },
+    "C5": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A4/raw/c8_a4_campaign.json",
+      "reason": "Executed locked native paths via dual_a4_holdout recording all successes, refusals, censoring, and charged work."
+    },
+    "C6": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A4/raw/c6_scope_audit.json",
+      "reason": "Verified 0-callback refusals, permission isolation, and contract test suite parity."
+    },
+    "C7": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A4/raw/c3_references.json",
+      "reason": "Verified Dirichlet symmetry/decay, periodic constant invariance, and sphere area/mass conservation."
+    },
+    "C8": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A4/observations.jsonl",
+      "reason": "Computed matched-error paired ratios, oracle regret, best-under-ceiling, and seeded bootstrap uncertainty."
+    },
+    "C9": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A4/raw/c9_review.json",
+      "reason": "Independent read-only C9 audit verified 0 blockers, zero retuning, zero library edits, <=1e-14 operator parity, Radau-vs-BDF/expm-vs-Radau references, 0-callback refusals, and 590/590 replay-verified observations. Bounded artifact-layer repair resolved M1 (UC_S1_64x128@1e-04 cross-port consistency via pairwise_extra_bench -> 2/4 matched across all ports), M2 (full UC-S1 0.107x/0.104x and A-H8/A-H3 regression disclosures, exact 8 CENSORED / 24 UNMATCHED breakdown, explicit 16-row cold denominator with A-H8@1e-07 NOT_RUN, and suppression of n<4 bootstrap), and minors m1-m4."
+    },
+    "C10": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A4/routing_verdict.json",
+      "reason": "Published routing_holdout.json, support_scope.json, routing_verdict.json, observations.jsonl, REPORT.md, and RESULT.json."
+    }
+  },
+  "ports": {
+    "routing_holdout": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/A4/routing_holdout.json",
+      "sha256": "a7a3b22a1d0f92dc554f1db7a69a39ac07de96b22090e4df6d59fe75af95d64e"
+    },
+    "support_scope": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/A4/support_scope.json",
+      "sha256": "b726d29514b4d981b2bd716afbbbc77e1df8c710164a23823330c7e1f0b242cd"
+    },
+    "routing_verdict": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/A4/routing_verdict.json",
+      "sha256": "91164e694e2bf4b0b25eb1a4427203651137c3ca97ea322f1921273af042c0d7"
+    }
+  },
+  "identities": {
+    "a3_commit": "c1908a63551eae2890e420ef42c09c1c609b4cd4",
+    "source_commit": "c9262940ccbb6102a31439628c44b311e5522200",
+    "binary_sha256": "217fb2279d62c98940d209f0cf41be33c2c6d0c32fbafb73ee4d6ae68ee06df9",
+    "report_sha256": "3faf73ad761c839fa32405a80acd5462c3e966b21e60cb4991df12e37bc18220",
+    "observations_sha256": "5207fe883c0f797c24783c4680104dcc051e44e00d5cae78eb858849fa51906c"
+  }
+}
