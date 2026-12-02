@@ -1,0 +1,26 @@
+{
+  "schema": "VIGILODE-DUAL-G2-c9-review-v1",
+  "node": "G2",
+  "reviewer": "research subagent (4a5e4a71-3716-4738-8f31-1ce066f13e15, read-only independent scientific review)",
+  "initial_verdict": "REPAIR_REQUIRED",
+  "verdict": "PASS",
+  "recommended_outcome": "COMPLETED_NEGATIVE_SCOPED",
+  "audited_initial_source_commit": "086a3377efabd4f4b91af2af6304f600b3841eb4",
+  "repaired_source_commit": "0e79bbd12dbffb2c3cc85edd4f2ab99658d4cd81",
+  "repaired_binary_sha256": "614dac044576881b094a8c59d1428e4307f7abcdd9c3fb64be0eeeb8875bcf49",
+  "frozen_and_holdout_checks": {
+    "frozen_ssot_cargo_fixtures_untouched": true,
+    "released_rodas5p_and_defaults_untouched": true,
+    "G_holdout_executed": 0,
+    "rust_json_tableau_bit_identity_verified": true,
+    "lemma_G2_L1_sympy_verified": true
+  },
+  "repairs_verified": [
+    "BLOCKER-1: Updated G2/RESULT.json to frozen vigilode_dual.py schema (top-level ports with availability='available', identities block, and schema-legal outcome COMPLETED_NEGATIVE_SCOPED).",
+    "MAJOR-1: Fixed pexprb_phi_config maximum_dimension in dual_g2_lowdepth.rs from n.clamp(2, 48) to (n + 6).clamp(12, 48) (minimum_dimension=2) so augmented n+p Krylov systems on small-n P1/P9/P3/P8 are never starved, rebuilt measurement binary (0e79bbd1), and re-ran full quiet single-core campaign.",
+    "MAJOR-2: Aligned G2 outcome to COMPLETED_NEGATIVE_SCOPED and added explicit 'Mechanism & Negative Findings' section in REPORT.md documenting RODAS5P's O(z^7) 6th-order linear stability superconvergence trade-off, genuine G_TR_ROT_48/P1 UNMATCHED causes, and PR3 O(h/|lambda|) intermediate-stiff slopes.",
+    "MAJOR-3: Programmatically computed 5-start s6_d5_11121_pr2_nogo numerical diagnostic (min_res=5.142e-5) while verifying bit-exact preservation of cand1/cand2 tableaus, and cleanly separated exact symbolic Lemma G2-L1 from all 4 numerical multi-start least-squares placement diagnostics.",
+    "MINOR-1..4: Rephrased MathHarness 3.1.0 upstream screen count accurately (4 positive exact-J screens + 2 expected negative-control failures), added + self.gmres.retained_bytes() in LowDepthRowFastWorkspace::workspace_bytes(), removed cache directories, and marked C9 DONE."
+  ],
+  "summary": "Independent read-only C9 audit (4a5e4a71) verified frozen/default/holdout integrity, SymPy validity of Lemma G2-L1 and G2-L2/L3, and bit-exact Rust-vs-JSON tableaus while identifying 1 schema BLOCKER, 3 MAJORs, and 4 MINORs; all items were resolved in a single bounded repair pass (0e79bbd1, 33/33 Rust tests PASS) and re-measured, closing G2 honestly as COMPLETED_NEGATIVE_SCOPED while preserving Lemma G2-L1, both constructive tableaus, the nonlinear R3/P9 niche, and the depth-3 pexprb54s4_fused S04 finding for G3."
+}

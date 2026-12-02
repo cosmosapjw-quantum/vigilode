@@ -1,0 +1,1890 @@
+{
+  "schema": "VIGILODE-DUAL-G2-order_stability_evidence-v1",
+  "node": "G2",
+  "track": "g0",
+  "consumed_nodes": {
+    "G1": "b625257881bf0b82016d16c5a875c84dfe3bc157"
+  },
+  "source_commit": "0e79bbd12dbffb2c3cc85edd4f2ab99658d4cd81",
+  "binary_sha256": "614dac044576881b094a8c59d1428e4307f7abcdd9c3fb64be0eeeb8875bcf49",
+  "method_family_taxonomy_R3": {
+    "exact_j_row": "Requires exact Jacobian action J(t_n, y_n)v and time derivative f_t(t_n, y_n) for non-autonomous problems; governed by 17 rooted-tree B-series conditions through p=5 (8 through p=4). Eliminates arbitrary-W branching trees at W != J.",
+    "arbitrary_w": "Requires independent scalar/tree conditions in both z and w (approximate T != J); W-mode screen proves g2_cand1_row54s6_d5 is NOT a W-method.",
+    "autonomous_exponential_pexprb": "Computes phi_k(h J)v via Krylov subspace (depth 3, 4 stages for pexprb54s4); autonomous only, non-autonomous requires augmentation.",
+    "peer_multivalue": "Prior VR3-E Peer modal mutations killed (108-273/6840 anchor violations, 0.11x-0.33x slowdown); not repeated."
+  },
+  "stability_lemmas_R5_R6_R10": {
+    "lemma_G2_L1_depth4_order5_nogo": {
+      "statement": "No real single-pole Rosenbrock/ROW/W method of causal depth d<=4 (any stage count s) can simultaneously achieve scalar order p=5 and A-stability.",
+      "gamma_polynomial": "120*g**4 - 240*g**3 + 120*g**2 - 20*g + 1",
+      "E_y_nonzero_powers": [
+        6,
+        8
+      ],
+      "roots": [
+        {
+          "root_index": 1,
+          "gamma": 0.09129173346525075,
+          "R_inf": 40.803379104374514,
+          "e6_coeff_y6": 8.624464597339005e-05,
+          "e8_coeff_y8": -8.027548916782265e-06,
+          "a_stable": false,
+          "obstruction": "|R(inf)| > 1 (e8 < 0)"
+        },
+        {
+          "root_index": 2,
+          "gamma": 0.1744841756515235,
+          "R_inf": -3.9309728582610295,
+          "e6_coeff_y6": -0.00021191369319033162,
+          "e8_coeff_y8": -1.2416316558898802e-05,
+          "a_stable": false,
+          "obstruction": "|R(inf)| > 1 (e8 < 0)"
+        },
+        {
+          "root_index": 3,
+          "gamma": 0.3888576711028921,
+          "R_inf": 1.0376986209634254,
+          "e6_coeff_y6": 0.0030754122433695645,
+          "e8_coeff_y8": -4.015972977505039e-05,
+          "a_stable": false,
+          "obstruction": "|R(inf)| > 1 (e8 < 0)"
+        },
+        {
+          "root_index": 4,
+          "gamma": 1.3453664197803337,
+          "R_inf": -0.5767715337435748,
+          "e6_coeff_y6": -0.847394187640597,
+          "e8_coeff_y8": 7.162560603595251,
+          "a_stable": false,
+          "obstruction": "local imaginary-axis instability (e6 < 0)"
+        }
+      ],
+      "all_roots_fail_A_stability": true
+    },
+    "lemma_G2_L2_depth5_order5_L_stable": {
+      "gamma_polynomial": "-120*g**5 + 600*g**4 - 600*g**3 + 200*g**2 - 25*g + 1",
+      "gamma5_80d": "0.27805384113645232493158618511919525224202866388229188426632021640691985451367854",
+      "gamma5_f64": 0.2780538411364523,
+      "main_R_inf": 0.0,
+      "main_E_y_coeffs": {
+        "y^6": 0.0010600964703026453,
+        "y^8": 4.7828844700966844e-05,
+        "y^10": 2.7624154196505884e-06
+      },
+      "main_strictly_positive_all_y_gt_0": true,
+      "embedded_rho_inf": -0.25,
+      "embedded_E_y_coeffs": {
+        "y^6": 0.0013844202432169311,
+        "y^8": 7.250787859662791e-05,
+        "y^10": 2.5897644559224266e-06
+      },
+      "embedded_strictly_positive_all_y_gt_0": true
+    },
+    "lemma_G2_L3_depth4_order4_L_stable": {
+      "gamma_polynomial": "24*g**4 - 96*g**3 + 72*g**2 - 16*g + 1",
+      "gamma4_80d": "0.57281606248213485540800138497676834093151412432988862409012638682350488728317089",
+      "gamma4_f64": 0.5728160624821349,
+      "main_R_inf": 0.0,
+      "main_E_y_coeffs": {
+        "y^6": 0.08468823435161767,
+        "y^8": 0.011591015886487345
+      },
+      "main_strictly_positive_all_y_gt_0": true,
+      "embedded_rho_inf": -0.15,
+      "embedded_E_y_coeffs": {
+        "y^4": 0.03229847410921855,
+        "y^6": 0.07895702519570771,
+        "y^8": 0.01133021802904138
+      },
+      "embedded_strictly_positive_all_y_gt_0": true
+    },
+    "scope_restriction_R10": "Lemma G2-L1 (depth d <= 4 real single-pole order-5 A-stability no-go) applies strictly to real single-pole Rosenbrock/ROW/W methods (R(z) = P(z)/(1 - gamma z)^d, gamma in R). It is NOT generalized to multi-pole rational methods, complex-conjugate poles, exponential integrators (e.g. pexprb54s4 at depth 3), or multivalue/Peer methods."
+  },
+  "embedded_placement_numerical_diagnostics_R6": {
+    "s5_d5_11111_emb_nogo": {
+      "classification": "numerical_multistart_least_squares_nonconvergence_diagnostic",
+      "symbolic_proof": false,
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "extra_constraints": [],
+      "n_starts": 2,
+      "seeds": [
+        7,
+        19
+      ],
+      "min_residual": 0.0016384811897527107,
+      "note": "Multi-start numerical least-squares diagnostic (not an exact symbolic/Groebner no-go proof); all tested starts stalled above machine precision."
+    },
+    "s6_d5_11211_emb_nogo": {
+      "classification": "numerical_multistart_least_squares_nonconvergence_diagnostic",
+      "symbolic_proof": false,
+      "levels": [
+        1,
+        2,
+        3,
+        3,
+        4,
+        5
+      ],
+      "extra_constraints": [],
+      "n_starts": 2,
+      "seeds": [
+        7,
+        19
+      ],
+      "min_residual": 0.00028102021602680743,
+      "note": "Multi-start numerical least-squares diagnostic (not an exact symbolic/Groebner no-go proof); all tested starts stalled above machine precision."
+    },
+    "s4_d4_1111_emb_nogo": {
+      "classification": "numerical_multistart_least_squares_nonconvergence_diagnostic",
+      "symbolic_proof": false,
+      "levels": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "extra_constraints": [],
+      "n_starts": 2,
+      "seeds": [
+        7,
+        19
+      ],
+      "min_residual": 0.00625712058302208,
+      "note": "Multi-start numerical least-squares diagnostic (not an exact symbolic/Groebner no-go proof); all tested starts stalled above machine precision."
+    },
+    "s6_d5_11121_pr2_nogo": {
+      "classification": "numerical_multistart_least_squares_nonconvergence_diagnostic",
+      "symbolic_proof": false,
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        4,
+        5
+      ],
+      "extra_constraints": [
+        "PR_q=2"
+      ],
+      "n_starts": 5,
+      "seeds": [
+        7,
+        11,
+        19,
+        23,
+        31
+      ],
+      "min_residual": 5.141976321083527e-05,
+      "note": "Multi-start numerical least-squares diagnostic (not an exact symbolic/Groebner no-go proof); all tested starts stalled above machine precision."
+    }
+  },
+  "b_series_and_autonomization_verification": {
+    "autonomization_identity": "With gamma_rows[i] = gamma * (1 + sum_{j<i} C_ij gamma_rows[j]) and c_i = sum_{j<i} A_ij gamma_rows[j], every non-autonomous nonlinear rooted-tree condition through order p reduces identically to the autonomous ROW rooted-tree conditions with 0 extra equations.",
+    "g2_cand1_row54s6_d5": {
+      "stages": 6,
+      "critical_depth": 5,
+      "order_main": 5,
+      "order_embedded": 4,
+      "trees_verified": "17 main (p<=5) + 8 embedded (p<=4)",
+      "max_residual_80d": 1.3146178423508995e-82,
+      "max_residual_f64": 4.440892098500626e-16,
+      "pr_stiff_defects_q1_to_q4_f64": [
+        0.0,
+        -0.006735818299986485,
+        -0.02358074627618434,
+        -0.03854534595782244
+      ],
+      "c_nodes_f64": [
+        0.0,
+        0.5356572620774723,
+        0.021308756763894925,
+        0.5878689519561302,
+        0.9757891851617125,
+        0.9588180551769138
+      ],
+      "max_abs_coeff": 2.972163475708673
+    },
+    "g2_cand2_row43s5_d4": {
+      "stages": 5,
+      "critical_depth": 4,
+      "order_main": 4,
+      "order_embedded": 3,
+      "trees_verified": "8 main (p<=4) + 4 embedded (p<=3) + PR stiff order q=1,2,3",
+      "max_residual_80d": 1.7179973454849547e-83,
+      "max_residual_f64": 3.608224830031759e-16,
+      "pr_stiff_defects_q1_to_q4_f64": [
+        0.0,
+        -1.1102230246251565e-16,
+        0.0,
+        0.0023557360842267894
+      ],
+      "c_nodes_f64": [
+        0.0,
+        0.3887006629117455,
+        0.43688055841036116,
+        0.8812602882116041,
+        0.9949672344537077
+      ],
+      "max_abs_coeff": 1.8693449675758427
+    },
+    "g2_exp_row54s7_d5_pr3": {
+      "stages": 7,
+      "critical_depth": 5,
+      "order_main": 5,
+      "order_embedded": 4,
+      "max_residual_80d": 3.217223493417518e-86,
+      "max_residual_f64": 2.220446049250313e-16,
+      "pr_stiff_defects_q1_to_q4_f64": [
+        0.0,
+        0.0,
+        2.220446049250313e-16,
+        -0.054353988732834035
+      ]
+    }
+  },
+  "upstream_mathharness_general_3_1_0_screens_R7": {
+    "rodas5p_exactJ_p5": {
+      "upstream_version": "3.1.0",
+      "upstream_archive_sha256": "937ddfd13e860162e6bf454d0b3178c64d34a59de5c0d1df98dc513020f678ee",
+      "verified_files": 154,
+      "upstream_crosscheck": "MATCH",
+      "kind": "necessary_scalar_order_only",
+      "mode": "exact-J",
+      "order_tested": 5,
+      "max_defect_float": 5.524277592527456e-15,
+      "stage_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "critical_depth_all_stages": 8,
+      "main_depth": 8,
+      "nonlinear_order_proven": false,
+      "stability_proven": false
+    },
+    "g2_cand1_row54s6_d5_exactJ_p5": {
+      "upstream_version": "3.1.0",
+      "upstream_archive_sha256": "937ddfd13e860162e6bf454d0b3178c64d34a59de5c0d1df98dc513020f678ee",
+      "verified_files": 154,
+      "upstream_crosscheck": "MATCH",
+      "kind": "necessary_scalar_order_only",
+      "mode": "exact-J",
+      "order_tested": 5,
+      "max_defect_float": 3.819121542007968e-40,
+      "stage_levels": [
+        1,
+        2,
+        3,
+        4,
+        4,
+        5
+      ],
+      "critical_depth_all_stages": 5,
+      "main_depth": 5,
+      "nonlinear_order_proven": false,
+      "stability_proven": false
+    },
+    "g2_cand1_row54s6_d5_W_p5": {
+      "upstream_version": "3.1.0",
+      "upstream_archive_sha256": "937ddfd13e860162e6bf454d0b3178c64d34a59de5c0d1df98dc513020f678ee",
+      "verified_files": 154,
+      "upstream_crosscheck": "MATCH",
+      "kind": "necessary_scalar_order_only",
+      "mode": "W",
+      "order_tested": 5,
+      "max_defect_float": 0.0863442030841255,
+      "stage_levels": [
+        1,
+        2,
+        3,
+        4,
+        4,
+        5
+      ],
+      "critical_depth_all_stages": 5,
+      "main_depth": 5,
+      "nonlinear_order_proven": false,
+      "stability_proven": false
+    },
+    "g2_cand2_row43s5_d4_exactJ_p4": {
+      "upstream_version": "3.1.0",
+      "upstream_archive_sha256": "937ddfd13e860162e6bf454d0b3178c64d34a59de5c0d1df98dc513020f678ee",
+      "verified_files": 154,
+      "upstream_crosscheck": "MATCH",
+      "kind": "necessary_scalar_order_only",
+      "mode": "exact-J",
+      "order_tested": 4,
+      "max_defect_float": 1.5173203867406172e-40,
+      "stage_levels": [
+        1,
+        2,
+        3,
+        3,
+        4
+      ],
+      "critical_depth_all_stages": 4,
+      "main_depth": 4,
+      "nonlinear_order_proven": false,
+      "stability_proven": false
+    },
+    "g2_cand2_row43s5_d4_exactJ_p5": {
+      "upstream_version": "3.1.0",
+      "upstream_archive_sha256": "937ddfd13e860162e6bf454d0b3178c64d34a59de5c0d1df98dc513020f678ee",
+      "verified_files": 154,
+      "upstream_crosscheck": "MATCH",
+      "kind": "necessary_scalar_order_only",
+      "mode": "exact-J",
+      "order_tested": 5,
+      "max_defect_float": 0.027258986789715115,
+      "stage_levels": [
+        1,
+        2,
+        3,
+        3,
+        4
+      ],
+      "critical_depth_all_stages": 4,
+      "main_depth": 4,
+      "nonlinear_order_proven": false,
+      "stability_proven": false
+    },
+    "g2_exp_row54s7_d5_pr3_exactJ_p5": {
+      "upstream_version": "3.1.0",
+      "upstream_archive_sha256": "937ddfd13e860162e6bf454d0b3178c64d34a59de5c0d1df98dc513020f678ee",
+      "verified_files": 154,
+      "upstream_crosscheck": "MATCH",
+      "kind": "necessary_scalar_order_only",
+      "mode": "exact-J",
+      "order_tested": 5,
+      "max_defect_float": 3.1330716845731783e-40,
+      "stage_levels": [
+        1,
+        2,
+        3,
+        3,
+        4,
+        4,
+        5
+      ],
+      "critical_depth_all_stages": 5,
+      "main_depth": 5,
+      "nonlinear_order_proven": false,
+      "stability_proven": false
+    }
+  },
+  "c7_empirical_order_ladders": {
+    "nonaut_nonlinear_3d": {
+      "n": 3,
+      "autonomous": false,
+      "T": 0.4,
+      "reference": {
+        "method": "analytic_exact",
+        "proxy_a001": 0.0
+      },
+      "arms": {
+        "g2_cand1_row54s6_d5": {
+          "h_values": [
+            0.1,
+            0.05,
+            0.025,
+            0.0125,
+            0.00625
+          ],
+          "errors_l2": [
+            1.2521927296521568e-06,
+            4.212216083963551e-08,
+            1.3677913305362536e-09,
+            4.359228976123473e-11,
+            1.3756560026507432e-12
+          ],
+          "errors_a001": [
+            1.60589887776299e-06,
+            5.3980378672591295e-08,
+            1.751916374305084e-09,
+            5.5816977070643306e-11,
+            1.7612909971685636e-12
+          ],
+          "observed_slopes_l2": [
+            4.894,
+            4.945,
+            4.972,
+            4.986
+          ],
+          "slope_pairs": [
+            {
+              "steps": "4->8",
+              "h_range": [
+                0.1,
+                0.05
+              ],
+              "slope_l2": 4.8937333721230765,
+              "e_prev": 1.2521927296521568e-06,
+              "e_curr": 4.212216083963551e-08
+            },
+            {
+              "steps": "8->16",
+              "h_range": [
+                0.05,
+                0.025
+              ],
+              "slope_l2": 4.944659392192803,
+              "e_prev": 4.212216083963551e-08,
+              "e_curr": 1.3677913305362536e-09
+            },
+            {
+              "steps": "16->32",
+              "h_range": [
+                0.025,
+                0.0125
+              ],
+              "slope_l2": 4.971631354293157,
+              "e_prev": 1.3677913305362536e-09,
+              "e_curr": 4.359228976123473e-11
+            },
+            {
+              "steps": "32->64",
+              "h_range": [
+                0.0125,
+                0.00625
+              ],
+              "slope_l2": 4.985881326680983,
+              "e_prev": 4.359228976123473e-11,
+              "e_curr": 1.3756560026507432e-12
+            }
+          ]
+        },
+        "g2_cand2_row43s5_d4": {
+          "h_values": [
+            0.1,
+            0.05,
+            0.025,
+            0.0125,
+            0.00625
+          ],
+          "errors_l2": [
+            0.00013288391745059608,
+            9.905780613408038e-06,
+            6.826633993737034e-07,
+            4.492773131066563e-08,
+            2.8835990329529974e-09
+          ],
+          "errors_a001": [
+            0.00017278957970716027,
+            1.284597067518081e-05,
+            8.835952096479755e-07,
+            5.8085129572205284e-08,
+            3.725753060373024e-09
+          ],
+          "observed_slopes_l2": [
+            3.746,
+            3.859,
+            3.925,
+            3.962
+          ],
+          "slope_pairs": [
+            {
+              "steps": "4->8",
+              "h_range": [
+                0.1,
+                0.05
+              ],
+              "slope_l2": 3.7457520303364897,
+              "e_prev": 0.00013288391745059608,
+              "e_curr": 9.905780613408038e-06
+            },
+            {
+              "steps": "8->16",
+              "h_range": [
+                0.05,
+                0.025
+              ],
+              "slope_l2": 3.8590243597275395,
+              "e_prev": 9.905780613408038e-06,
+              "e_curr": 6.826633993737034e-07
+            },
+            {
+              "steps": "16->32",
+              "h_range": [
+                0.025,
+                0.0125
+              ],
+              "slope_l2": 3.9254962867560654,
+              "e_prev": 6.826633993737034e-07,
+              "e_curr": 4.492773131066563e-08
+            },
+            {
+              "steps": "32->64",
+              "h_range": [
+                0.0125,
+                0.00625
+              ],
+              "slope_l2": 3.9616637371836676,
+              "e_prev": 4.492773131066563e-08,
+              "e_curr": 2.8835990329529974e-09
+            }
+          ]
+        },
+        "pexprb54s4_fused": {
+          "autonomous": false,
+          "status": "skipped_nonautonomous"
+        },
+        "rodas5p_mf": {
+          "h_values": [
+            0.1,
+            0.05,
+            0.025,
+            0.0125,
+            0.00625
+          ],
+          "errors_l2": [
+            8.224732591241387e-08,
+            2.3842052160478714e-09,
+            7.182709356026624e-11,
+            2.2056595404202734e-12,
+            6.89698744701942e-14
+          ],
+          "errors_a001": [
+            1.068007656805225e-07,
+            3.051693519791417e-09,
+            9.098350865184795e-11,
+            2.7762547951526864e-12,
+            8.694645667612939e-14
+          ],
+          "observed_slopes_l2": [
+            5.108,
+            5.053,
+            5.025,
+            4.999
+          ],
+          "slope_pairs": [
+            {
+              "steps": "4->8",
+              "h_range": [
+                0.1,
+                0.05
+              ],
+              "slope_l2": 5.108388450051825,
+              "e_prev": 8.224732591241387e-08,
+              "e_curr": 2.3842052160478714e-09
+            },
+            {
+              "steps": "8->16",
+              "h_range": [
+                0.05,
+                0.025
+              ],
+              "slope_l2": 5.052836469298942,
+              "e_prev": 2.3842052160478714e-09,
+              "e_curr": 7.182709356026624e-11
+            },
+            {
+              "steps": "16->32",
+              "h_range": [
+                0.025,
+                0.0125
+              ],
+              "slope_l2": 5.025246116161027,
+              "e_prev": 7.182709356026624e-11,
+              "e_curr": 2.2056595404202734e-12
+            },
+            {
+              "steps": "32->64",
+              "h_range": [
+                0.0125,
+                0.00625
+              ],
+              "slope_l2": 4.999099966447103,
+              "e_prev": 2.2056595404202734e-12,
+              "e_curr": 6.89698744701942e-14
+            }
+          ]
+        }
+      }
+    },
+    "G_TR_ROT_48": {
+      "n": 48,
+      "autonomous": true,
+      "T": 0.2,
+      "reference": {
+        "method": "scipy.linalg.expm vs Radau(1e-12,1e-14)",
+        "proxy_a001": 3.585349487047539e-14
+      },
+      "arms": {
+        "g2_cand1_row54s6_d5": {
+          "h_values": [
+            0.05,
+            0.025,
+            0.0125,
+            0.00625,
+            0.003125
+          ],
+          "errors_l2": [
+            0.6481510222006792,
+            0.04651626071248603,
+            0.0019024917416437808,
+            6.41014458980423e-05,
+            2.0456681808974707e-06
+          ],
+          "errors_a001": [
+            1.810631339724821,
+            0.12721893401199091,
+            0.004306596229680356,
+            0.00011745005697580444,
+            3.2138488900559844e-06
+          ],
+          "observed_slopes_l2": [
+            3.801,
+            4.612,
+            4.891,
+            4.97
+          ],
+          "slope_pairs": [
+            {
+              "steps": "4->8",
+              "h_range": [
+                0.05,
+                0.025
+              ],
+              "slope_l2": 3.8005229738006685,
+              "e_prev": 0.6481510222006792,
+              "e_curr": 0.04651626071248603
+            },
+            {
+              "steps": "8->16",
+              "h_range": [
+                0.025,
+                0.0125
+              ],
+              "slope_l2": 4.611773031626229,
+              "e_prev": 0.04651626071248603,
+              "e_curr": 0.0019024917416437808
+            },
+            {
+              "steps": "16->32",
+              "h_range": [
+                0.0125,
+                0.00625
+              ],
+              "slope_l2": 4.891389481829597,
+              "e_prev": 0.0019024917416437808,
+              "e_curr": 6.41014458980423e-05
+            },
+            {
+              "steps": "32->64",
+              "h_range": [
+                0.00625,
+                0.003125
+              ],
+              "slope_l2": 4.969712843452326,
+              "e_prev": 6.41014458980423e-05,
+              "e_curr": 2.0456681808974707e-06
+            }
+          ]
+        },
+        "g2_cand2_row43s5_d4": {
+          "h_values": [
+            0.05,
+            0.025,
+            0.0125,
+            0.00625,
+            0.003125
+          ],
+          "errors_l2": [
+            1.9283480374345392,
+            0.7059455383672618,
+            0.10453551630276599,
+            0.008464407904682164,
+            0.0005673087789054243
+          ],
+          "errors_a001": [
+            2.318266394912394,
+            0.8782840737976805,
+            0.18328969197652195,
+            0.024908053986368844,
+            0.0018823484344735503
+          ],
+          "observed_slopes_l2": [
+            1.45,
+            2.756,
+            3.626,
+            3.899
+          ],
+          "slope_pairs": [
+            {
+              "steps": "4->8",
+              "h_range": [
+                0.05,
+                0.025
+              ],
+              "slope_l2": 1.449736666337061,
+              "e_prev": 1.9283480374345392,
+              "e_curr": 0.7059455383672618
+            },
+            {
+              "steps": "8->16",
+              "h_range": [
+                0.025,
+                0.0125
+              ],
+              "slope_l2": 2.755563701872658,
+              "e_prev": 0.7059455383672618,
+              "e_curr": 0.10453551630276599
+            },
+            {
+              "steps": "16->32",
+              "h_range": [
+                0.0125,
+                0.00625
+              ],
+              "slope_l2": 3.6264402225598795,
+              "e_prev": 0.10453551630276599,
+              "e_curr": 0.008464407904682164
+            },
+            {
+              "steps": "32->64",
+              "h_range": [
+                0.00625,
+                0.003125
+              ],
+              "slope_l2": 3.8992030589338436,
+              "e_prev": 0.008464407904682164,
+              "e_curr": 0.0005673087789054243
+            }
+          ]
+        },
+        "pexprb54s4_fused": {
+          "h_values": [
+            0.05,
+            0.025,
+            0.0125,
+            0.00625,
+            0.003125
+          ],
+          "errors_l2": [
+            3.806958371174475e-12,
+            9.139198108697836e-12,
+            1.9020538884614797e-12,
+            3.364913379363617e-12,
+            1.8373948993895823e-14
+          ],
+          "errors_a001": [
+            2.935176380285475e-11,
+            5.451163256531627e-11,
+            3.5504059793566445e-12,
+            5.7585711219959704e-12,
+            3.021157435786359e-14
+          ],
+          "observed_slopes_l2": [
+            -1.263,
+            2.265,
+            -0.823,
+            7.517
+          ],
+          "slope_pairs": [
+            {
+              "steps": "4->8",
+              "h_range": [
+                0.05,
+                0.025
+              ],
+              "slope_l2": -1.2634287917063045,
+              "e_prev": 3.806958371174475e-12,
+              "e_curr": 9.139198108697836e-12
+            },
+            {
+              "steps": "8->16",
+              "h_range": [
+                0.025,
+                0.0125
+              ],
+              "slope_l2": 2.2645094651106663,
+              "e_prev": 9.139198108697836e-12,
+              "e_curr": 1.9020538884614797e-12
+            },
+            {
+              "steps": "16->32",
+              "h_range": [
+                0.0125,
+                0.00625
+              ],
+              "slope_l2": -0.8230112462016591,
+              "e_prev": 1.9020538884614797e-12,
+              "e_curr": 3.364913379363617e-12
+            },
+            {
+              "steps": "32->64",
+              "h_range": [
+                0.00625,
+                0.003125
+              ],
+              "slope_l2": 7.51676382790925,
+              "e_prev": 3.364913379363617e-12,
+              "e_curr": 1.8373948993895823e-14
+            }
+          ]
+        },
+        "rodas5p_mf": {
+          "h_values": [
+            0.05,
+            0.025,
+            0.0125,
+            0.00625,
+            0.003125
+          ],
+          "errors_l2": [
+            0.08404373070401831,
+            0.0018216950743705352,
+            2.924637050093628e-05,
+            4.574764807131836e-07,
+            7.169810989832151e-09
+          ],
+          "errors_a001": [
+            0.24807272815711143,
+            0.0027346067054115474,
+            5.942657613584814e-05,
+            1.3600525598027012e-06,
+            2.3446852696071282e-08
+          ],
+          "observed_slopes_l2": [
+            5.528,
+            5.961,
+            5.998,
+            5.996
+          ],
+          "slope_pairs": [
+            {
+              "steps": "4->8",
+              "h_range": [
+                0.05,
+                0.025
+              ],
+              "slope_l2": 5.527786806711828,
+              "e_prev": 0.08404373070401831,
+              "e_curr": 0.0018216950743705352
+            },
+            {
+              "steps": "8->16",
+              "h_range": [
+                0.025,
+                0.0125
+              ],
+              "slope_l2": 5.960880086521564,
+              "e_prev": 0.0018216950743705352,
+              "e_curr": 2.924637050093628e-05
+            },
+            {
+              "steps": "16->32",
+              "h_range": [
+                0.0125,
+                0.00625
+              ],
+              "slope_l2": 5.9984162108933,
+              "e_prev": 2.924637050093628e-05,
+              "e_curr": 4.574764807131836e-07
+            },
+            {
+              "steps": "32->64",
+              "h_range": [
+                0.00625,
+                0.003125
+              ],
+              "slope_l2": 5.9956186776182125,
+              "e_prev": 4.574764807131836e-07,
+              "e_curr": 7.169810989832151e-09
+            }
+          ]
+        }
+      }
+    },
+    "G_TR_NONNORMAL_48": {
+      "n": 48,
+      "autonomous": true,
+      "T": 0.2,
+      "reference": {
+        "method": "scipy.linalg.expm vs Radau(1e-12,1e-14)",
+        "proxy_a001": 2.1746488137608527e-15
+      },
+      "arms": {
+        "g2_cand1_row54s6_d5": {
+          "h_values": [
+            0.05,
+            0.025,
+            0.0125,
+            0.00625,
+            0.003125
+          ],
+          "errors_l2": [
+            0.000275000960319775,
+            1.1496170086177787e-05,
+            4.308563819306554e-07,
+            1.4852182323348951e-08,
+            4.880749935941616e-10
+          ],
+          "errors_a001": [
+            0.07891989320032518,
+            0.0033798551389089796,
+            0.000128499274411262,
+            4.501600464595713e-06,
+            1.494978869695033e-07
+          ],
+          "observed_slopes_l2": [
+            4.58,
+            4.738,
+            4.858,
+            4.927
+          ],
+          "slope_pairs": [
+            {
+              "steps": "4->8",
+              "h_range": [
+                0.05,
+                0.025
+              ],
+              "slope_l2": 4.5802114397289335,
+              "e_prev": 0.000275000960319775,
+              "e_curr": 1.1496170086177787e-05
+            },
+            {
+              "steps": "8->16",
+              "h_range": [
+                0.025,
+                0.0125
+              ],
+              "slope_l2": 4.737802448031575,
+              "e_prev": 1.1496170086177787e-05,
+              "e_curr": 4.308563819306554e-07
+            },
+            {
+              "steps": "16->32",
+              "h_range": [
+                0.0125,
+                0.00625
+              ],
+              "slope_l2": 4.85846021767223,
+              "e_prev": 4.308563819306554e-07,
+              "e_curr": 1.4852182323348951e-08
+            },
+            {
+              "steps": "32->64",
+              "h_range": [
+                0.00625,
+                0.003125
+              ],
+              "slope_l2": 4.927428283025875,
+              "e_prev": 1.4852182323348951e-08,
+              "e_curr": 4.880749935941616e-10
+            }
+          ]
+        },
+        "g2_cand2_row43s5_d4": {
+          "h_values": [
+            0.05,
+            0.025,
+            0.0125,
+            0.00625,
+            0.003125
+          ],
+          "errors_l2": [
+            0.004515895853318192,
+            0.00046132133969632207,
+            4.121854428794646e-05,
+            3.1841551355126188e-06,
+            2.2297848112222593e-07
+          ],
+          "errors_a001": [
+            0.8887517309907178,
+            0.08170985037066898,
+            0.00803444031110559,
+            0.0006685075485120009,
+            4.994755099104908e-05
+          ],
+          "observed_slopes_l2": [
+            3.291,
+            3.484,
+            3.694,
+            3.836
+          ],
+          "slope_pairs": [
+            {
+              "steps": "4->8",
+              "h_range": [
+                0.05,
+                0.025
+              ],
+              "slope_l2": 3.2911682797979585,
+              "e_prev": 0.004515895853318192,
+              "e_curr": 0.00046132133969632207
+            },
+            {
+              "steps": "8->16",
+              "h_range": [
+                0.025,
+                0.0125
+              ],
+              "slope_l2": 3.4844065704588094,
+              "e_prev": 0.00046132133969632207,
+              "e_curr": 4.121854428794646e-05
+            },
+            {
+              "steps": "16->32",
+              "h_range": [
+                0.0125,
+                0.00625
+              ],
+              "slope_l2": 3.6943110218475956,
+              "e_prev": 4.121854428794646e-05,
+              "e_curr": 3.1841551355126188e-06
+            },
+            {
+              "steps": "32->64",
+              "h_range": [
+                0.00625,
+                0.003125
+              ],
+              "slope_l2": 3.835934234775672,
+              "e_prev": 3.1841551355126188e-06,
+              "e_curr": 2.2297848112222593e-07
+            }
+          ]
+        },
+        "pexprb54s4_fused": {
+          "h_values": [
+            0.05,
+            0.025,
+            0.0125,
+            0.00625,
+            0.003125
+          ],
+          "errors_l2": [
+            2.4300141749886066e-14,
+            3.523408687611123e-14,
+            1.4101434692088716e-14,
+            1.2244534289106517e-14,
+            3.0355632568453364e-14
+          ],
+          "errors_a001": [
+            2.6615836672254802e-12,
+            7.217053706164038e-12,
+            1.0071302794317632e-12,
+            1.1517800088603081e-12,
+            7.850966620608781e-12
+          ],
+          "observed_slopes_l2": [
+            -0.536,
+            1.321,
+            0.204,
+            -1.31
+          ],
+          "slope_pairs": [
+            {
+              "steps": "4->8",
+              "h_range": [
+                0.05,
+                0.025
+              ],
+              "slope_l2": -0.5360070962610712,
+              "e_prev": 2.4300141749886066e-14,
+              "e_curr": 3.523408687611123e-14
+            },
+            {
+              "steps": "8->16",
+              "h_range": [
+                0.025,
+                0.0125
+              ],
+              "slope_l2": 1.3211298746567406,
+              "e_prev": 3.523408687611123e-14,
+              "e_curr": 1.4101434692088716e-14
+            },
+            {
+              "steps": "16->32",
+              "h_range": [
+                0.0125,
+                0.00625
+              ],
+              "slope_l2": 0.20370404791117427,
+              "e_prev": 1.4101434692088716e-14,
+              "e_curr": 1.2244534289106517e-14
+            },
+            {
+              "steps": "32->64",
+              "h_range": [
+                0.00625,
+                0.003125
+              ],
+              "slope_l2": -1.309826334012312,
+              "e_prev": 1.2244534289106517e-14,
+              "e_curr": 3.0355632568453364e-14
+            }
+          ]
+        },
+        "rodas5p_mf": {
+          "h_values": [
+            0.05,
+            0.025,
+            0.0125,
+            0.00625,
+            0.003125
+          ],
+          "errors_l2": [
+            9.139050304581046e-06,
+            1.5605255135130862e-07,
+            3.309178811299818e-09,
+            6.447858282827273e-11,
+            1.1356586681634717e-12
+          ],
+          "errors_a001": [
+            0.0016672296613571788,
+            3.3771630314640874e-05,
+            9.11206200781533e-07,
+            1.8744164256902103e-08,
+            3.464068466727486e-10
+          ],
+          "observed_slopes_l2": [
+            5.872,
+            5.559,
+            5.682,
+            5.827
+          ],
+          "slope_pairs": [
+            {
+              "steps": "4->8",
+              "h_range": [
+                0.05,
+                0.025
+              ],
+              "slope_l2": 5.871940404050744,
+              "e_prev": 9.139050304581046e-06,
+              "e_curr": 1.5605255135130862e-07
+            },
+            {
+              "steps": "8->16",
+              "h_range": [
+                0.025,
+                0.0125
+              ],
+              "slope_l2": 5.559414884585042,
+              "e_prev": 1.5605255135130862e-07,
+              "e_curr": 3.309178811299818e-09
+            },
+            {
+              "steps": "16->32",
+              "h_range": [
+                0.0125,
+                0.00625
+              ],
+              "slope_l2": 5.681509404192523,
+              "e_prev": 3.309178811299818e-09,
+              "e_curr": 6.447858282827273e-11
+            },
+            {
+              "steps": "32->64",
+              "h_range": [
+                0.00625,
+                0.003125
+              ],
+              "slope_l2": 5.82721884440301,
+              "e_prev": 6.447858282827273e-11,
+              "e_curr": 1.1356586681634717e-12
+            }
+          ]
+        }
+      }
+    },
+    "prothero_robinson_1e4": {
+      "n": 1,
+      "autonomous": false,
+      "T": 0.4,
+      "reference": {
+        "method": "analytic_exact",
+        "proxy_a001": 0.0
+      },
+      "arms": {
+        "g2_cand1_row54s6_d5": {
+          "h_values": [
+            0.1,
+            0.05,
+            0.025,
+            0.0125,
+            0.00625
+          ],
+          "errors_l2": [
+            1.2452858323186433e-05,
+            2.657723829346814e-06,
+            4.690743367619099e-07,
+            2.882648902913232e-08,
+            3.0592770539072944e-08
+          ],
+          "errors_a001": [
+            3.1896191786352235e-05,
+            6.8073744015994884e-06,
+            1.2014659300793733e-06,
+            7.383487378864783e-08,
+            7.835894788694998e-08
+          ],
+          "observed_slopes_l2": [
+            2.228,
+            2.502,
+            4.024,
+            -0.086
+          ],
+          "slope_pairs": [
+            {
+              "steps": "4->8",
+              "h_range": [
+                0.1,
+                0.05
+              ],
+              "slope_l2": 2.228213820745533,
+              "e_prev": 1.2452858323186433e-05,
+              "e_curr": 2.657723829346814e-06
+            },
+            {
+              "steps": "8->16",
+              "h_range": [
+                0.05,
+                0.025
+              ],
+              "slope_l2": 2.5023027206915263,
+              "e_prev": 2.657723829346814e-06,
+              "e_curr": 4.690743367619099e-07
+            },
+            {
+              "steps": "16->32",
+              "h_range": [
+                0.025,
+                0.0125
+              ],
+              "slope_l2": 4.024349535421477,
+              "e_prev": 4.690743367619099e-07,
+              "e_curr": 2.882648902913232e-08
+            },
+            {
+              "steps": "32->64",
+              "h_range": [
+                0.0125,
+                0.00625
+              ],
+              "slope_l2": -0.0857956339438374,
+              "e_prev": 2.882648902913232e-08,
+              "e_curr": 3.0592770539072944e-08
+            }
+          ]
+        },
+        "g2_cand2_row43s5_d4": {
+          "h_values": [
+            0.1,
+            0.05,
+            0.025,
+            0.0125,
+            0.00625
+          ],
+          "errors_l2": [
+            8.993567305881633e-07,
+            5.254849557712049e-07,
+            2.776783522562276e-07,
+            1.387103175098936e-07,
+            6.582922390530044e-08
+          ],
+          "errors_a001": [
+            2.303571920494362e-06,
+            1.3459535550093998e-06,
+            7.112328550299135e-07,
+            3.5528637484002807e-07,
+            1.6861201632083732e-07
+          ],
+          "observed_slopes_l2": [
+            0.775,
+            0.92,
+            1.001,
+            1.075
+          ],
+          "slope_pairs": [
+            {
+              "steps": "4->8",
+              "h_range": [
+                0.1,
+                0.05
+              ],
+              "slope_l2": 0.7752440139043866,
+              "e_prev": 8.993567305881633e-07,
+              "e_curr": 5.254849557712049e-07
+            },
+            {
+              "steps": "8->16",
+              "h_range": [
+                0.05,
+                0.025
+              ],
+              "slope_l2": 0.9202347521829227,
+              "e_prev": 5.254849557712049e-07,
+              "e_curr": 2.776783522562276e-07
+            },
+            {
+              "steps": "16->32",
+              "h_range": [
+                0.025,
+                0.0125
+              ],
+              "slope_l2": 1.0013396075806333,
+              "e_prev": 2.776783522562276e-07,
+              "e_curr": 1.387103175098936e-07
+            },
+            {
+              "steps": "32->64",
+              "h_range": [
+                0.0125,
+                0.00625
+              ],
+              "slope_l2": 1.0752750074765673,
+              "e_prev": 1.387103175098936e-07,
+              "e_curr": 6.582922390530044e-08
+            }
+          ]
+        },
+        "pexprb54s4_fused": {
+          "autonomous": false,
+          "status": "skipped_nonautonomous"
+        },
+        "rodas5p_mf": {
+          "h_values": [
+            0.1,
+            0.05,
+            0.025,
+            0.0125,
+            0.00625
+          ],
+          "errors_l2": [
+            2.1185414533775315e-10,
+            2.688860245569913e-11,
+            3.1054603333302566e-12,
+            3.153588501447757e-13,
+            2.5091040356528538e-14
+          ],
+          "errors_a001": [
+            5.426336889937128e-10,
+            6.887125819114815e-11,
+            7.95418656553588e-12,
+            8.077459892892647e-13,
+            6.426706339706876e-14
+          ],
+          "observed_slopes_l2": [
+            2.978,
+            3.114,
+            3.3,
+            3.652
+          ],
+          "slope_pairs": [
+            {
+              "steps": "4->8",
+              "h_range": [
+                0.1,
+                0.05
+              ],
+              "slope_l2": 2.978004680403741,
+              "e_prev": 2.1185414533775315e-10,
+              "e_curr": 2.688860245569913e-11
+            },
+            {
+              "steps": "8->16",
+              "h_range": [
+                0.05,
+                0.025
+              ],
+              "slope_l2": 3.114115727410773,
+              "e_prev": 2.688860245569913e-11,
+              "e_curr": 3.1054603333302566e-12
+            },
+            {
+              "steps": "16->32",
+              "h_range": [
+                0.025,
+                0.0125
+              ],
+              "slope_l2": 3.299740813778203,
+              "e_prev": 3.1054603333302566e-12,
+              "e_curr": 3.153588501447757e-13
+            },
+            {
+              "steps": "32->64",
+              "h_range": [
+                0.0125,
+                0.00625
+              ],
+              "slope_l2": 3.6517502252265026,
+              "e_prev": 3.153588501447757e-13,
+              "e_curr": 2.5091040356528538e-14
+            }
+          ]
+        }
+      }
+    },
+    "prothero_robinson_1e6": {
+      "n": 1,
+      "autonomous": false,
+      "T": 0.4,
+      "reference": {
+        "method": "analytic_exact",
+        "proxy_a001": 0.0
+      },
+      "arms": {
+        "g2_cand1_row54s6_d5": {
+          "h_values": [
+            0.1,
+            0.05,
+            0.025,
+            0.0125,
+            0.00625
+          ],
+          "errors_l2": [
+            1.3643742490576649e-05,
+            3.3380135165406166e-06,
+            8.241485595639197e-07,
+            2.0401601924513457e-07,
+            5.038114031519214e-08
+          ],
+          "errors_a001": [
+            3.494646898477532e-05,
+            8.549837840102565e-06,
+            2.1109370904310073e-06,
+            5.225574649969876e-07,
+            1.2904398911504686e-07
+          ],
+          "observed_slopes_l2": [
+            2.031,
+            2.018,
+            2.014,
+            2.018
+          ],
+          "slope_pairs": [
+            {
+              "steps": "4->8",
+              "h_range": [
+                0.1,
+                0.05
+              ],
+              "slope_l2": 2.031177729470213,
+              "e_prev": 1.3643742490576649e-05,
+              "e_curr": 3.3380135165406166e-06
+            },
+            {
+              "steps": "8->16",
+              "h_range": [
+                0.05,
+                0.025
+              ],
+              "slope_l2": 2.0180134729608454,
+              "e_prev": 3.3380135165406166e-06,
+              "e_curr": 8.241485595639197e-07
+            },
+            {
+              "steps": "16->32",
+              "h_range": [
+                0.025,
+                0.0125
+              ],
+              "slope_l2": 2.0142219821069327,
+              "e_prev": 8.241485595639197e-07,
+              "e_curr": 2.0401601924513457e-07
+            },
+            {
+              "steps": "32->64",
+              "h_range": [
+                0.0125,
+                0.00625
+              ],
+              "slope_l2": 2.0177267552199503,
+              "e_prev": 2.0401601924513457e-07,
+              "e_curr": 5.038114031519214e-08
+            }
+          ]
+        },
+        "g2_cand2_row43s5_d4": {
+          "h_values": [
+            0.1,
+            0.05,
+            0.025,
+            0.0125,
+            0.00625
+          ],
+          "errors_l2": [
+            1.237703833867343e-08,
+            5.569546657202551e-09,
+            2.891469952359671e-09,
+            1.4897408306957516e-09,
+            7.565853499258424e-10
+          ],
+          "errors_a001": [
+            3.170198988470832e-08,
+            1.4265586560990697e-08,
+            7.406081218575996e-09,
+            3.815755227806425e-09,
+            1.937883720964405e-09
+          ],
+          "observed_slopes_l2": [
+            1.152,
+            0.946,
+            0.957,
+            0.977
+          ],
+          "slope_pairs": [
+            {
+              "steps": "4->8",
+              "h_range": [
+                0.1,
+                0.05
+              ],
+              "slope_l2": 1.1520343312144516,
+              "e_prev": 1.237703833867343e-08,
+              "e_curr": 5.569546657202551e-09
+            },
+            {
+              "steps": "8->16",
+              "h_range": [
+                0.05,
+                0.025
+              ],
+              "slope_l2": 0.9457567917387683,
+              "e_prev": 5.569546657202551e-09,
+              "e_curr": 2.891469952359671e-09
+            },
+            {
+              "steps": "16->32",
+              "h_range": [
+                0.025,
+                0.0125
+              ],
+              "slope_l2": 0.9567417422297334,
+              "e_prev": 2.891469952359671e-09,
+              "e_curr": 1.4897408306957516e-09
+            },
+            {
+              "steps": "32->64",
+              "h_range": [
+                0.0125,
+                0.00625
+              ],
+              "slope_l2": 0.9774866214685463,
+              "e_prev": 1.4897408306957516e-09,
+              "e_curr": 7.565853499258424e-10
+            }
+          ]
+        },
+        "pexprb54s4_fused": {
+          "autonomous": false,
+          "status": "skipped_nonautonomous"
+        },
+        "rodas5p_mf": {
+          "h_values": [
+            0.1,
+            0.05,
+            0.025,
+            0.0125,
+            0.00625
+          ],
+          "errors_l2": [
+            2.2334356586384274e-12,
+            3.0003777240494856e-13,
+            3.8746783559417963e-14,
+            4.884981308350689e-15,
+            6.106226635438361e-16
+          ],
+          "errors_a001": [
+            5.720621744950586e-12,
+            7.685032691618511e-13,
+            9.924427046715486e-14,
+            1.2512171634827547e-14,
+            1.5640214543534433e-15
+          ],
+          "observed_slopes_l2": [
+            2.896,
+            2.953,
+            2.988,
+            3.0
+          ],
+          "slope_pairs": [
+            {
+              "steps": "4->8",
+              "h_range": [
+                0.1,
+                0.05
+              ],
+              "slope_l2": 2.896048652457303,
+              "e_prev": 2.2334356586384274e-12,
+              "e_curr": 3.0003777240494856e-13
+            },
+            {
+              "steps": "8->16",
+              "h_range": [
+                0.05,
+                0.025
+              ],
+              "slope_l2": 2.9529956764123604,
+              "e_prev": 3.0003777240494856e-13,
+              "e_curr": 3.8746783559417963e-14
+            },
+            {
+              "steps": "16->32",
+              "h_range": [
+                0.025,
+                0.0125
+              ],
+              "slope_l2": 2.987651607572355,
+              "e_prev": 3.8746783559417963e-14,
+              "e_curr": 4.884981308350689e-15
+            },
+            {
+              "steps": "32->64",
+              "h_range": [
+                0.0125,
+                0.00625
+              ],
+              "slope_l2": 3.0,
+              "e_prev": 4.884981308350689e-15,
+              "e_curr": 6.106226635438361e-16
+            }
+          ]
+        }
+      }
+    },
+    "G_TR_REENTRANT_48": {
+      "n": 48,
+      "autonomous": false,
+      "T": 0.2,
+      "reference": {
+        "method": "DOP853(1e-13,1e-15) vs Radau(1e-12,1e-14)",
+        "proxy_a001": 6.300598742010537e-14
+      },
+      "arms": {
+        "g2_cand1_row54s6_d5": {
+          "h_values": [
+            0.05,
+            0.025,
+            0.0125,
+            0.00625,
+            0.003125
+          ],
+          "errors_l2": [
+            0.006235246814397433,
+            2.9588799377239436e-05,
+            8.029722891962448e-06,
+            1.3353493144902134e-06,
+            1.3997323378666833e-07
+          ],
+          "errors_a001": [
+            0.002540142894928972,
+            8.789790309287182e-06,
+            2.574524759710588e-06,
+            5.180846975576081e-07,
+            6.150875069631959e-08
+          ],
+          "observed_slopes_l2": [
+            7.719,
+            1.882,
+            2.588,
+            3.254
+          ],
+          "slope_pairs": [
+            {
+              "steps": "4->8",
+              "h_range": [
+                0.05,
+                0.025
+              ],
+              "slope_l2": 7.719251700649387,
+              "e_prev": 0.006235246814397433,
+              "e_curr": 2.9588799377239436e-05
+            },
+            {
+              "steps": "8->16",
+              "h_range": [
+                0.025,
+                0.0125
+              ],
+              "slope_l2": 1.881629051682878,
+              "e_prev": 2.9588799377239436e-05,
+              "e_curr": 8.029722891962448e-06
+            },
+            {
+              "steps": "16->32",
+              "h_range": [
+                0.0125,
+                0.00625
+              ],
+              "slope_l2": 2.588133014403566,
+              "e_prev": 8.029722891962448e-06,
+              "e_curr": 1.3353493144902134e-06
+            },
+            {
+              "steps": "32->64",
+              "h_range": [
+                0.00625,
+                0.003125
+              ],
+              "slope_l2": 3.2539943053467453,
+              "e_prev": 1.3353493144902134e-06,
+              "e_curr": 1.3997323378666833e-07
+            }
+          ]
+        },
+        "g2_cand2_row43s5_d4": {
+          "h_values": [
+            0.05,
+            0.025,
+            0.0125,
+            0.00625,
+            0.003125
+          ],
+          "errors_l2": [
+            0.060877213212494764,
+            0.00046800376684422856,
+            7.090467507069471e-05,
+            1.0885140053430745e-05,
+            1.7053700148298798e-06
+          ],
+          "errors_a001": [
+            0.02081060560534621,
+            0.00012619617402060852,
+            1.9493407791543688e-05,
+            3.11031843480523e-06,
+            5.332839033133684e-07
+          ],
+          "observed_slopes_l2": [
+            7.023,
+            2.723,
+            2.704,
+            2.674
+          ],
+          "slope_pairs": [
+            {
+              "steps": "4->8",
+              "h_range": [
+                0.05,
+                0.025
+              ],
+              "slope_l2": 7.0232383658649375,
+              "e_prev": 0.060877213212494764,
+              "e_curr": 0.00046800376684422856
+            },
+            {
+              "steps": "8->16",
+              "h_range": [
+                0.025,
+                0.0125
+              ],
+              "slope_l2": 2.7225674825239117,
+              "e_prev": 0.00046800376684422856,
+              "e_curr": 7.090467507069471e-05
+            },
+            {
+              "steps": "16->32",
+              "h_range": [
+                0.0125,
+                0.00625
+              ],
+              "slope_l2": 2.703520784055587,
+              "e_prev": 7.090467507069471e-05,
+              "e_curr": 1.0885140053430745e-05
+            },
+            {
+              "steps": "32->64",
+              "h_range": [
+                0.00625,
+                0.003125
+              ],
+              "slope_l2": 2.6742032695930478,
+              "e_prev": 1.0885140053430745e-05,
+              "e_curr": 1.7053700148298798e-06
+            }
+          ]
+        },
+        "pexprb54s4_fused": {
+          "autonomous": false,
+          "status": "skipped_nonautonomous"
+        },
+        "rodas5p_mf": {
+          "h_values": [
+            0.05,
+            0.025,
+            0.0125,
+            0.00625,
+            0.003125
+          ],
+          "errors_l2": [
+            4.294987544948981e+21,
+            1.1271627153321984e-05,
+            1.21966764316505e-06,
+            1.033178965063673e-07,
+            7.456536676503903e-09
+          ],
+          "errors_a001": [
+            3.291778222843988e+21,
+            3.862848500108826e-06,
+            3.4266624555013617e-07,
+            3.0593761798639985e-08,
+            2.788901469893602e-09
+          ],
+          "observed_slopes_l2": [
+            88.3,
+            3.208,
+            3.561,
+            3.792
+          ],
+          "slope_pairs": [
+            {
+              "steps": "4->8",
+              "h_range": [
+                0.05,
+                0.025
+              ],
+              "slope_l2": 88.30008861916714,
+              "e_prev": 4.294987544948981e+21,
+              "e_curr": 1.1271627153321984e-05
+            },
+            {
+              "steps": "8->16",
+              "h_range": [
+                0.025,
+                0.0125
+              ],
+              "slope_l2": 3.2081358204681494,
+              "e_prev": 1.1271627153321984e-05,
+              "e_curr": 1.21966764316505e-06
+            },
+            {
+              "steps": "16->32",
+              "h_range": [
+                0.0125,
+                0.00625
+              ],
+              "slope_l2": 3.561325988486979,
+              "e_prev": 1.21966764316505e-06,
+              "e_curr": 1.033178965063673e-07
+            },
+            {
+              "steps": "32->64",
+              "h_range": [
+                0.00625,
+                0.003125
+              ],
+              "slope_l2": 3.792440665981093,
+              "e_prev": 1.033178965063673e-07,
+              "e_curr": 7.456536676503903e-09
+            }
+          ]
+        }
+      }
+    }
+  }
+}

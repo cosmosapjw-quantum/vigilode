@@ -1,0 +1,160 @@
+{
+  "node": "G2",
+  "outcome": "COMPLETED_NEGATIVE_SCOPED",
+  "consumed_nodes": {
+    "G1": "b625257881bf0b82016d16c5a875c84dfe3bc157"
+  },
+  "scope": "Constructive low-depth exact-J ROW tableau & stage-graph mutations: exact symbolic sharp depth floor Lemma G2-L1 (d<=4 real single-pole order-5 A-stability no-go), 80-digit polished L-stable/A-stable exact-J g2_cand1_row54s6_d5 ([1,1,1,2,1], s=6, d=5, order 5(4)) and scoped sub-order g2_cand2_row43s5_d4 ([1,1,2,1], s=5, d=4, order 4(3)+PR3), authenticated upstream MathHarness General 3.1.0 screening, C7 empirical convergence ladders, and C8 training campaign across 17 non-holdout Track G cases (8 S04 + 5 generic n=48 + 4 analytic). Zero G_holdout cases executed; zero defaults or released RODAS5P coefficients modified.",
+  "claim_status": "scoped_same_krylov_low_depth_row_negative_with_nonlinear_R3_P9_niche_and_autonomous_pexprb_s04_win; exact_j_row_not_arbitrary_W; cand2_scoped_suborder_4_3_not_G0; w5_frozen_direct_lu_not_G0; original_G0_not_requalified; holdout_untouched",
+  "reason": "All G2 R1-R10 and C1-C10 contracts executed: proved exact symbolic real single-pole depth floor d=5 (Lemma G2-L1), derived & 80-digit polished 3 constructive tableaus (budget-selected 2 via MathHarness choose from 20<=24 recipes, preserving g2_exp_row54s7_d5_pr3), matched 6/6 authenticated MathHarness General 3.1.0 upstream cross-checks (4 positive exact-J screens <= 3.82e-40 + 2 expected negative-control failures), passed 33/33 Rust tests, 6-problem C7 empirical order ladders, and 217 replay-verified training observations (status_counts={'MATCHED': 187, 'UNMATCHED': 18, 'REFUSED': 12}). On the same Krylov engine, g2_cand1_row54s6_d5 loses to RODAS5P across diffusion/linear cohorts due to RODAS5P's O(z^7) 6th-order linear stability superconvergence (S04 all-8 warm wall geomean 0.78x vs p2_reuse, 0.72x vs g1_cand1; Generic n=48 0.73x vs p2_reuse, 0.66x vs g1_cand1), winning same-Krylov only on nonlinear R3 and P9, while g2_cand2_row43s5_d4 loses across all matched cohorts (0.33x vs g1_cand1). Existing autonomous depth-3 pexprb54s4_fused beats p2_reuse on 8/8 S04 (1.46x, 3.02x fewer executed levels), informing G3.",
+  "actual_commands": [
+    "git worktree add -b research/vigilode-dual-g2-20261202 /home/cosmosapjw/worktrees/vigilode-dual-g2-20261202 b625257881bf0b82016d16c5a875c84dfe3bc157",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/G2/derive_g2_tableaus.py",
+    "CARGO_TARGET_DIR=/tmp/vigilode-dual-g2-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor test --frozen -p rodas5p-integrators --test g2_low_depth_contracts --test g1_physical_krylov_contracts --test s04_defect_contracts --test uc_w5_frozen_contracts",
+    "CARGO_TARGET_DIR=/tmp/vigilode-dual-g2-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor test --frozen -p rodas5p-integrators --lib exponential",
+    "CARGO_TARGET_DIR=/tmp/vigilode-dual-g2-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor build --frozen -p vigilode --profile measurement --example dual_g2_lowdepth",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/G2/run_g2.py 0e79bbd12dbffb2c3cc85edd4f2ab99658d4cd81 614dac044576881b094a8c59d1428e4307f7abcdd9c3fb64be0eeeb8875bcf49",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/G2/build_g2_artifacts.py"
+  ],
+  "resource_limits": {
+    "node_wall_cap_hours": 8,
+    "observed_campaign_wall_seconds": 124.44542245205957,
+    "max_native_new_candidates": 2,
+    "actual_native_new_candidates": 2,
+    "max_theory_recipes": 24,
+    "actual_theory_recipes": 20,
+    "threads": 1,
+    "pinned_cpu": 0,
+    "warmups": 3,
+    "blocks": 5,
+    "solve_wall_cap_s": 15.0
+  },
+  "next_action": "Await explicit owner authorization before starting Wave 3 (A3 || G3); G3 consumes G2 tableau_candidates, order_stability_evidence, and causal_graph alongside G1 artifacts.",
+  "stages": {
+    "R1": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G2/causal_graph.json",
+      "reason": "Recovered original depth-8 raw-U stage graph bottleneck and distinguished stage critical depth from batched independent trajectories."
+    },
+    "R2": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G2/tableau_candidates.json",
+      "reason": "Inventoried R2-N04 D6, VR3-B/C/E, UC-W1, pexprb54s4, and Peer conditions; avoided repeating any killed search family."
+    },
+    "R3": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G2/order_stability_evidence.json",
+      "reason": "Distinguished exact-J ROW, arbitrary-W, Peer/multivalue, and autonomous exponential families with exact derivative requirements."
+    },
+    "R4": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G2/raw/mutations.json",
+      "reason": "Evaluated 20<=24 versioned recipes (12 mutate-tableau + 8 constructive) modifying stage graph, gamma, A/C/b/b_hat; rejected 17 refuted/duplicate branches."
+    },
+    "R5": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G2/order_stability_evidence.json",
+      "reason": "Derived full 17-tree (p<=5) and 8-tree (p<=4) ROW B-series conditions, autonomization identity, and E(y) stability polynomials."
+    },
+    "R6": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G2/raw/algebraic_g2_proofs.json",
+      "reason": "Proved exact symbolic Lemma G2-L1 (d<=4 no-go) & G2-L2/L3 (strict L-stable main + A-stable embedded), ran 4 numerical multi-start placement diagnostics, and polished 80-digit real realizations."
+    },
+    "R7": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G2/raw/screen_results.json",
+      "reason": "Executed finite search and matched 6/6 authenticated upstream MathHarness General 3.1.0 (154/154 SHA-256) cross-checks (4 positive exact-J screens + 2 negative controls)."
+    },
+    "R8": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G2/raw/choose_receipt.json",
+      "reason": "Used MathHarness choose --budget 2 (3 legal -> 2 selected: g2_cand1_row54s6_d5 & scoped sub-order g2_cand2_row43s5_d4), preserving g2_exp_row54s7_d5_pr3."
+    },
+    "R9": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G2/causal_graph.json",
+      "reason": "Bound exact level-batch schedules, f64 hex tableaus, OutputCollector step-landing, AdaptiveControllerState, and depth accounting."
+    },
+    "R10": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G2/order_stability_evidence.json",
+      "reason": "Closed theory with exact scope limits (Lemma G2-L1 restricted to real single-pole methods; cand1 exact-J ROW not W; cand2 sub-order 4(3))."
+    },
+    "C1": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G2/tableau_candidates.json",
+      "reason": "Froze protected_jf, p2_reuse, g1_cand1_phys_exit_r40, pexprb54s4_fused, and small-autonomous direct-LU w5_frozen comparators."
+    },
+    "C2": {
+      "status": "DONE",
+      "evidence": "crates/rodas5p-integrators/src/low_depth_row.rs",
+      "reason": "Implemented explicit opt-in LowDepthRowFastWorkspace reusing StagedGmresWorkspace, G1 physical Krylov, and StagePreconditioner without touching released RODAS5P."
+    },
+    "C3": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G2/causal_graph.json",
+      "reason": "Implemented topological level-batch execution with live LowDepthRowDepthStats tracking theoretical depth, executed depth, levels, exact exits, and fallbacks."
+    },
+    "C4": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G2/run_g2.py",
+      "reason": "Capped native candidates at 2, enforced 15s per-solve wall cap (timeout->CENSORED), and excluded all G_holdout cases."
+    },
+    "C5": {
+      "status": "DONE",
+      "evidence": "crates/vigilode/examples/dual_g2_lowdepth.rs",
+      "reason": "Implemented complete adaptive opt-in driver + dual_g2_lowdepth harness across all 17 non-holdout Track G training cases."
+    },
+    "C6": {
+      "status": "DONE",
+      "evidence": "crates/rodas5p-integrators/tests/g2_low_depth_contracts.rs",
+      "reason": "Passed 33/33 Rust contract & regression tests (scalar/nonlinear order, embedded pair, zero-alloc fixed step, G1 physical PC exact exit, non-autonomous tracking)."
+    },
+    "C7": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G2/raw/c7_order_ladders.json",
+      "reason": "Verified empirical convergence order ladders across 6 manufactured/oscillatory/nonnormal/Prothero-Robinson/reentrant problems."
+    },
+    "C8": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G2/raw/c8_g2_campaign.json",
+      "reason": "Measured quiet single-core warm/cold causal & matched-error economy across 17 training cases (217 verified ledger observations)."
+    },
+    "C9": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G2/raw/c9_review.json",
+      "reason": "Independent read-only C9 audit (4a5e4a71) verified frozen/default/holdout integrity, SymPy validity of Lemma G2-L1 and G2-L2/L3, and bit-exact Rust-vs-JSON tableaus while identifying 1 schema BLOCKER, 3 MAJORs, and 4 MINORs; all items were resolved in a single bounded repair pass (0e79bbd1, 33/33 Rust tests PASS) and re-measured, closing G2 honestly as COMPLETED_NEGATIVE_SCOPED while preserving Lemma G2-L1, both constructive tableaus, the nonlinear R3/P9 niche, and the depth-3 pexprb54s4_fused S04 finding for G3."
+    },
+    "C10": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G2/tableau_candidates.json",
+      "reason": "Published tableau_candidates, order_stability_evidence, causal_graph, observations.jsonl, REPORT.md, and RESULT.json."
+    }
+  },
+  "ports": {
+    "tableau_candidates": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/G2/tableau_candidates.json",
+      "sha256": "14e40fc5b53c257c16b534b7b689ca2acdb2557bd6a2c1ee2397a2f6cf6607d4"
+    },
+    "order_stability_evidence": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/G2/order_stability_evidence.json",
+      "sha256": "fe7d2d8ab4a4e97d812c12145ffc4827067f15edac0358d2338e831a90bf2417"
+    },
+    "causal_graph": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/G2/causal_graph.json",
+      "sha256": "4162c3474ccbb63453061f01afdd4428b1979752aef4088c1ddb89ab259dc8c7"
+    }
+  },
+  "identities": {
+    "base_plan_commit": "17dc68123cc06864f543aeacaa732ce6ecccd565",
+    "g1_commit": "b625257881bf0b82016d16c5a875c84dfe3bc157",
+    "source_commit": "0e79bbd12dbffb2c3cc85edd4f2ab99658d4cd81",
+    "binary_sha256": "614dac044576881b094a8c59d1428e4307f7abcdd9c3fb64be0eeeb8875bcf49",
+    "report_sha256": "10d1f2ee20394d5173197648904dfe65230d03c956f9a56f878cf01d0f7c94fd",
+    "observations_sha256": "e9da38c5d70d5dd5f99751620a1cabe0856bfa7a7f9c3463fed87a68282da0db"
+  }
+}

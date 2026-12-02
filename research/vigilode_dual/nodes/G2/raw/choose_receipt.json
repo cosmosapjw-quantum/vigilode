@@ -1,0 +1,186 @@
+{
+  "budget": 2,
+  "legal_count": 3,
+  "actual_budgeted_choice": true,
+  "selected": [
+    {
+      "recipe_id": "4be954377a7ab97a56315890866c8016afa269b57a1c8cef089d4c05d38fc272",
+      "recipe": {
+        "family": "exact_j_low_depth_row",
+        "levels": [
+          1,
+          2,
+          3,
+          4,
+          4,
+          5
+        ],
+        "order": [
+          5,
+          4
+        ],
+        "pr_stiff_order": 1,
+        "depth": 5,
+        "stages": 6
+      },
+      "implementation": "g2_cand1_row54s6_d5",
+      "baseline_implementation": "g1_cand1_phys_exit_r40",
+      "score": 0.30100000000000005,
+      "gain": 0.28,
+      "uncertainty": 0.14,
+      "matched_training_contexts": 0,
+      "requested_contexts": 17,
+      "observations": [],
+      "prior": {
+        "log_gain": 0.28,
+        "uncertainty": 0.14,
+        "basis": "Constructive exact-J ROW5(4) at sharp depth floor d=5<8, s=6<8 (25% fewer linear solves, 37.5% shallower critical depth), L-stable main + A-stable embedded, c_i in [0,1]"
+      },
+      "legality": "eligible"
+    },
+    {
+      "recipe_id": "ed630e7e4cacad25e361d95dd908cbc9be5d40f7b89c919351e131cebd608c7d",
+      "recipe": {
+        "family": "exact_j_low_depth_row_scoped_suborder",
+        "levels": [
+          1,
+          2,
+          3,
+          3,
+          4
+        ],
+        "order": [
+          4,
+          3
+        ],
+        "pr_stiff_order": 3,
+        "depth": 4,
+        "stages": 5
+      },
+      "implementation": "g2_cand2_row43s5_d4",
+      "baseline_implementation": "g1_cand1_phys_exit_r40",
+      "score": 0.267,
+      "gain": 0.24,
+      "uncertainty": 0.18,
+      "matched_training_contexts": 0,
+      "requested_contexts": 17,
+      "observations": [],
+      "prior": {
+        "log_gain": 0.24,
+        "uncertainty": 0.18,
+        "basis": "Constructive scoped sub-order exact-J ROW4(3)+PR3 at d=4<8, s=5<8 (37.5% fewer solves, 50% shallower depth, PR stiff order 3); explicitly scoped sub-order per R8, not G0"
+      },
+      "legality": "eligible"
+    }
+  ],
+  "not_selected": [
+    {
+      "recipe_id": "3bc78ba9d31ef68cf41c4e462a30794032cd161e442723ba255b8fab57507d30",
+      "recipe": {
+        "family": "exact_j_low_depth_row",
+        "levels": [
+          1,
+          2,
+          3,
+          3,
+          4,
+          4,
+          5
+        ],
+        "order": [
+          5,
+          4
+        ],
+        "pr_stiff_order": 3,
+        "depth": 5,
+        "stages": 7
+      },
+      "implementation": "g2_exp_row54s7_d5_pr3",
+      "baseline_implementation": "g1_cand1_phys_exit_r40",
+      "score": 0.141,
+      "gain": 0.12,
+      "uncertainty": 0.14,
+      "matched_training_contexts": 0,
+      "requested_contexts": 17,
+      "observations": [],
+      "prior": {
+        "log_gain": 0.12,
+        "uncertainty": 0.14,
+        "basis": "Constructive exact-J ROW5(4)+PR3 at d=5, s=7 (only 12.5% fewer sequential solves than RODAS5P on 1 core; held back by budget=2)"
+      },
+      "legality": "exploratory"
+    }
+  ],
+  "excluded": [
+    {
+      "recipe_id": "ceb4d85239eb3d6eb5cc45c242a4857a9802c5ec6940fd4653944257ad0afe36",
+      "reason": "refuted"
+    },
+    {
+      "recipe_id": "79fb88d57658f9af5f82de0375c2145d2792c83edfb753109f4dca677c9bb259",
+      "reason": "refuted"
+    },
+    {
+      "recipe_id": "d55bcfea61d7d255c5b0bf9b03ebaab0d5de06d741f79b2dc77241d7631bde65",
+      "reason": "refuted"
+    },
+    {
+      "recipe_id": "f41f1145229c2e2ff3b4a7f5813a6e863c6289ba0e420ab503b7ef892eb52c8a",
+      "reason": "refuted"
+    },
+    {
+      "recipe_id": "888ac35e3d67b179fedd81aa29c4528749baa33c6b50f563e4874a452186a2eb",
+      "reason": "refuted"
+    },
+    {
+      "recipe_id": "e8929bd6de290cc4e8f7b665932344821a58519bec5f1c910204afcaa41251ee",
+      "reason": "refuted"
+    },
+    {
+      "recipe_id": "da2e90a86245b14be29e235c829372e03401d50d3a7d9b9dfb9ab7e746769d51",
+      "reason": "refuted"
+    },
+    {
+      "recipe_id": "f67d1a3fd106d226820aa167de6568291754bd8cbfdf13ef58ce0563610d5570",
+      "reason": "refuted"
+    },
+    {
+      "recipe_id": "7a1a1ef220cd541d9a5d9c46ff0ab76acfc012815c8155ad1d3649c694aee35f",
+      "reason": "refuted"
+    },
+    {
+      "recipe_id": "5f6d47bf71c2fde4aa504911f056418536633817e9a8c8971f90f137455f48f8",
+      "reason": "refuted"
+    },
+    {
+      "recipe_id": "9ecf594740b73bcad56b2badeaad2415b1cd8e6b543b779a463bf7331622f6ce",
+      "reason": "refuted"
+    },
+    {
+      "recipe_id": "07a458cef55662a86a01bbb061331b1180208a3b21ad82c55ffa39e94ad48774",
+      "reason": "refuted"
+    },
+    {
+      "recipe_id": "e6ea910841afb1e3fbc5470f85ce7b9e0d2a69c761b827bd70948012ca2acd20",
+      "reason": "refuted"
+    },
+    {
+      "recipe_id": "b028a855185adc7bc698739117aab48f5608c06ecb7b9c6ccc2fc6d16edee960",
+      "reason": "refuted"
+    },
+    {
+      "recipe_id": "f5d51bd3c5380d7535bea1984735c54a3eadf7f0bb1ca1e9403e8d21d2d7bd2b",
+      "reason": "refuted"
+    },
+    {
+      "recipe_id": "5c9ce840adc9f48242442478ecaeacba2a64c3e90dc68b394c1b4e9d47a7e65a",
+      "reason": "refuted"
+    },
+    {
+      "recipe_id": "6948e2e9ef87d0ecc892f9d9274ef7b5a356b463c3477f9026449faf40937732",
+      "reason": "refuted"
+    }
+  ],
+  "learning_scope": "exact contextual train observations only; not holdout/historical or global family posterior",
+  "algorithm": "contextual-budget-v1"
+}
