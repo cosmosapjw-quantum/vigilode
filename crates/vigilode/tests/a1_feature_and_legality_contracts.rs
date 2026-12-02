@@ -88,7 +88,14 @@ impl TestGrid {
             rows.push(row);
             diag.push(-total);
             let amp = if periodic { 0.25 * bump } else { bump };
-            y0.push(0.1 + amp + if parity % 2 == 0 { 0.03 } else { -0.03 });
+            y0.push(
+                0.1 + amp
+                    + if parity.is_multiple_of(2) {
+                        0.03
+                    } else {
+                        -0.03
+                    },
+            );
             q.push(if q_scale == 0.0 {
                 0.0
             } else if coord(i, 0) < shape[0] / 2 {
@@ -344,8 +351,8 @@ fn contract_1_refuses_bad_declarations_and_wrong_pc_dim_pre_callback() {
 }
 
 #[test]
-fn contract_2_zero_norm_initial_rhs_handles_rho_sep_zero_cleanly() {
-    let g = TestGrid::new(vec![8, 10], 1.0, 0.03, 0.0, false);
+fn contract_2_zero_norm_initial_rhs_falls_back_conservatively_without_faking_exact_sep() {
+    let g = TestGrid::new(vec![8, 10], 2.0, 0.03, 1.0, false);
     let pat = g.pattern();
     let pc = g.preconditioner();
     let y0_zero = vec![0.0; g.n];
@@ -359,8 +366,8 @@ fn contract_2_zero_norm_initial_rhs_handles_rho_sep_zero_cleanly() {
         has_jvp: true,
         has_separable_pc: true,
         has_separable_direct: false,
-        declared_contrast: Some(1.0),
-        declared_q_scale: Some(0.0),
+        declared_contrast: Some(2.0),
+        declared_q_scale: Some(1.0),
         representative_h: 0.01,
         t_span_len: 0.2,
     };
@@ -387,7 +394,7 @@ fn contract_2_zero_norm_initial_rhs_handles_rho_sep_zero_cleanly() {
     .expect("zero RHS probe succeeds");
     assert!(feat.probe_executed);
     assert!(feat.probe_zero_rhs);
-    assert_eq!(feat.probe_rho_sep, Some(0.0));
+    assert_eq!(feat.probe_rho_sep, None);
     assert_eq!(feat.probe_rhs_calls, 1);
     assert_eq!(feat.probe_pc_apps, 0);
     assert_eq!(feat.probe_jvp_calls, 0);
@@ -400,6 +407,11 @@ fn contract_2_zero_norm_initial_rhs_handles_rho_sep_zero_cleanly() {
         &decl,
         &feat,
     );
+    assert_ne!(
+        decision.chosen_arm,
+        A1Arm::S04Dc1,
+        "non-separable zero-RHS must never fake exact 1-step DC fast-exit pricing"
+    );
     assert!(
         decision
             .intervals
@@ -407,6 +419,91 @@ fn contract_2_zero_norm_initial_rhs_handles_rho_sep_zero_cleanly() {
             .filter(|iv| iv.legal)
             .all(|iv| iv.low_us.is_finite() && iv.high_us.is_finite())
     );
+}
+
+#[test]
+fn contract_7_illegal_baseline_and_invalid_margin_abstain_safely() {
+    let g = TestGrid::new(vec![8, 10], 1.5, 0.03, 1.0, false);
+    let pat = g.pattern();
+
+    // 7a. RHS-only (!has_jvp) with no pattern: P2 is illegal, so baseline & chosen resolve to Abstain.
+    let decl_rhs_only = A1Declaration {
+        dimension: g.n,
+        identity_mass: true,
+        endpoint_only: true,
+        scalar_atol: true,
+        geometry: A1Geometry::MatrixFreeOnly,
+        pattern: None,
+        has_jvp: false,
+        has_separable_pc: false,
+        has_separable_direct: false,
+        declared_contrast: None,
+        declared_q_scale: None,
+        representative_h: 0.01,
+        t_span_len: 0.2,
+    };
+    let feat_rhs = extract_features(
+        &decl_rhs_only,
+        A1FillFeature::Separator,
+        A1ProbeMode::None,
+        None,
+    )
+    .expect("valid rhs-only decl");
+    let dec_rhs = A1CostModel::default().decide(
+        A1PolicyKind::CostAbstention {
+            fill_feature: A1FillFeature::Separator,
+            probe: A1ProbeMode::None,
+            margin: 0.15,
+        },
+        &decl_rhs_only,
+        &feat_rhs,
+    );
+    assert_eq!(dec_rhs.baseline_arm, A1Arm::Abstain);
+    assert_eq!(dec_rhs.chosen_arm, A1Arm::Abstain);
+    assert!(dec_rhs.abstained);
+
+    // 7b. Dense output (!endpoint_only) with no pattern: P2 is illegal, must abstain cleanly.
+    let decl_dense = A1Declaration {
+        has_jvp: true,
+        endpoint_only: false,
+        ..decl_rhs_only
+    };
+    let dec_dense =
+        A1CostModel::default().decide(A1PolicyKind::SimpleStructural, &decl_dense, &feat_rhs);
+    assert_eq!(dec_dense.baseline_arm, A1Arm::Abstain);
+    assert_eq!(dec_dense.chosen_arm, A1Arm::Abstain);
+
+    // 7c. Negative, >=1.0, or NaN margin must safely abstain to baseline.
+    let decl_pat = A1Declaration {
+        dimension: g.n,
+        identity_mass: true,
+        endpoint_only: true,
+        scalar_atol: true,
+        geometry: A1Geometry::CartesianDirichlet { shape: vec![8, 10] },
+        pattern: Some(&pat),
+        has_jvp: true,
+        has_separable_pc: false,
+        has_separable_direct: false,
+        declared_contrast: Some(1.5),
+        declared_q_scale: Some(1.0),
+        representative_h: 0.01,
+        t_span_len: 0.2,
+    };
+    let feat_pat = extract_features(&decl_pat, A1FillFeature::Separator, A1ProbeMode::None, None)
+        .expect("valid pattern decl");
+    for bad_margin in [-0.5, 1.0, 1.5, f64::NAN, f64::INFINITY] {
+        let dec_bad = A1CostModel::default().decide(
+            A1PolicyKind::CostAbstention {
+                fill_feature: A1FillFeature::Separator,
+                probe: A1ProbeMode::None,
+                margin: bad_margin,
+            },
+            &decl_pat,
+            &feat_pat,
+        );
+        assert!(dec_bad.abstained, "margin {bad_margin} must abstain");
+        assert_eq!(dec_bad.chosen_arm, A1Arm::Rc2Banded);
+    }
 }
 
 #[test]

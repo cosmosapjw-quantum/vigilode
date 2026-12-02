@@ -233,7 +233,14 @@ impl BoxModel {
             rows.push(row);
             diag.push(-total);
             let amp = if periodic { 0.25 * bump } else { bump };
-            y0.push(0.1 + amp + if parity % 2 == 0 { 0.03 } else { -0.03 });
+            y0.push(
+                0.1 + amp
+                    + if parity.is_multiple_of(2) {
+                        0.03
+                    } else {
+                        -0.03
+                    },
+            );
             q.push(if q_scale == 0.0 {
                 0.0
             } else if coord(i, 0) < shape[0] / 2 {
@@ -376,7 +383,7 @@ impl SphereModel {
                 let r = i / np;
                 let x = i % np;
                 let parity = (r >= nt / 2) as usize + (x >= np / 2) as usize;
-                if parity % 2 == 0 {
+                if parity.is_multiple_of(2) {
                     2.0 / (contrast + 1.0)
                 } else {
                     2.0 * contrast / (contrast + 1.0)
@@ -805,7 +812,6 @@ fn run_arm_or_policy(
         {
             let feat_t0 = Instant::now();
             let pat = case.pattern();
-            let pc = case.preconditioner();
             let decl = case.declaration(&pat);
             let (fill_feature, probe_mode) = match policy {
                 A1PolicyKind::SimpleStructural => (A1FillFeature::Separator, A1ProbeMode::None),
@@ -814,6 +820,11 @@ fn run_arm_or_policy(
                     probe,
                     ..
                 } => (fill_feature, probe),
+            };
+            let pc = if probe_mode == A1ProbeMode::OneReusableStage {
+                Some(case.preconditioner())
+            } else {
+                None
             };
             let c_r = case.clone();
             let c_j = case.clone();
@@ -840,7 +851,7 @@ fn run_arm_or_policy(
                     y0: case.y0(),
                     rhs: &rhs_cb,
                     jvp: Some(&jvp_cb),
-                    pc: Some(&pc),
+                    pc: pc.as_ref(),
                 })
             } else {
                 None
@@ -870,7 +881,7 @@ fn run_arm_or_policy(
                 A1Arm::S04Dc1 => "s04_dc1",
                 A1Arm::SeparableDirect => panic!("separable_direct not enabled in A1"),
             };
-            (arm_key, Some(pat), Some(pc))
+            (arm_key, Some(pat), pc)
         } else {
             (arm_or_policy, None, None)
         };

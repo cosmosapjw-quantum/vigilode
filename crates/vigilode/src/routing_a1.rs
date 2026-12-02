@@ -195,7 +195,7 @@ pub struct A1StructuralFeatures {
     pub probe_executed: bool,
     /// True when `||h_rep * gamma * f(t0, y0)||_2 == 0.0`.
     pub probe_zero_rhs: bool,
-    /// Relative stage residual defect `||r0||_2 / ||b0||_2` (`0.0` for zero RHS).
+    /// Relative stage residual defect `||r0||_2 / ||b0||_2` (`None` when unprobed or zero RHS).
     pub probe_rho_sep: Option<f64>,
     /// Probe RHS wall time in nanoseconds.
     pub probe_rhs_ns: Option<u64>,
@@ -535,7 +535,7 @@ pub fn extract_features(
         if norm_b0 == 0.0 {
             feat.probe_executed = true;
             feat.probe_zero_rhs = true;
-            feat.probe_rho_sep = Some(0.0);
+            feat.probe_rho_sep = None;
             feat.probe_pc_ns = Some(0);
             feat.probe_jvp_ns = Some(0);
             feat.probe_total_ns = total_t0.elapsed().as_nanos() as u64;
@@ -882,11 +882,16 @@ impl A1CostModel {
         decl: &A1Declaration<'_>,
         feat: &A1StructuralFeatures,
     ) -> A1Decision {
-        let baseline_arm = self.baseline_arm(decl);
         let intervals = self.evaluate(decl, feat);
         let probe_cost_us = feat.probe_total_ns as f64 * 1e-3;
-
         let is_legal = |arm: A1Arm| intervals.iter().any(|iv| iv.arm == arm && iv.legal);
+
+        let nominal_baseline = self.baseline_arm(decl);
+        let baseline_arm = if is_legal(nominal_baseline) {
+            nominal_baseline
+        } else {
+            A1Arm::Abstain
+        };
 
         match policy {
             A1PolicyKind::SimpleStructural => {
@@ -914,6 +919,16 @@ impl A1CostModel {
                 }
             }
             A1PolicyKind::CostAbstention { margin, .. } => {
+                if !margin.is_finite() || !(0.0..1.0).contains(&margin) {
+                    return A1Decision {
+                        chosen_arm: baseline_arm,
+                        baseline_arm,
+                        abstained: true,
+                        intervals,
+                        margin_used: margin,
+                        probe_cost_us,
+                    };
+                }
                 let baseline_low = intervals
                     .iter()
                     .find(|iv| iv.arm == baseline_arm && iv.legal)
