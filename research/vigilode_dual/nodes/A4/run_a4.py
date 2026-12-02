@@ -568,7 +568,7 @@ def run_campaign(source_commit: str, binary_sha256: str) -> None:
     for spec in A_HOLDOUT_CASES:
         cid = spec["id"]
         n = math.prod(spec["shape"])
-        timeout_s = 120.0 if n <= 4096 else 180.0
+        timeout_s = 30.0 if n <= 4096 else 45.0
         u_ref = refs_arrays[cid]
         proxy = refs_meta[cid]["proxy_a001"]
         print(f"[A4] Calibrating {cid} (n={n}) over 7 tolerances...", flush=True)
@@ -725,7 +725,7 @@ def run_campaign(source_commit: str, binary_sha256: str) -> None:
         calib_mol: dict[str, list[dict[str, Any]]] = {}
         for arm in MOL_ARMS:
             calib_mol[arm] = calibrate_7_timing_blind(
-                cid, arm, MOL_RTOLS_7, 1e-9, np.empty(0), proxy, A_MOL, 120.0, mol_mode=True
+                cid, arm, MOL_RTOLS_7, 1e-9, np.empty(0), proxy, A_MOL, 30.0, mol_mode=True
             )
 
         mol_targets: dict[str, Any] = {}
@@ -827,7 +827,7 @@ def run_campaign(source_commit: str, binary_sha256: str) -> None:
 
         calib_uc: dict[str, list[dict[str, Any]]] = {}
         for arm in UC_ARMS:
-            calib_uc[arm] = calibrate_7_timing_blind(cid, arm, UC_RTOLS_7, 1e-6, u_ref, proxy, A_NEW, 180.0, mol_mode=False)
+            calib_uc[arm] = calibrate_7_timing_blind(cid, arm, UC_RTOLS_7, 1e-6, u_ref, proxy, A_NEW, 45.0, mol_mode=False)
 
         uc_targets: dict[str, Any] = {}
         for target in (1e-4, 1e-6):
