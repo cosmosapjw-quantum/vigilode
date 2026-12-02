@@ -41,8 +41,8 @@
 //!
 //! Nothing here is selected by default.
 
-pub use rodas5p_core::SparseLuPath;
 use rodas5p_core::{CoreError, CoreResult, SparseDirectSolver, WorkCounters};
+pub use rodas5p_core::{SparseLuPath, SparseSymbolicReport};
 
 use super::assembly::{SparsityPattern, colour_columns, colouring_is_valid};
 use crate::{OdeProblem, StageLinearSystem};
@@ -195,6 +195,11 @@ impl SparseLuStageClient {
     /// The numeric path of the LU requested at construction.
     pub fn lu_path(&self) -> SparseLuPath {
         self.solver.path()
+    }
+
+    /// Symbolic analysis report from the underlying sparse LU solver.
+    pub fn symbolic_report(&self) -> SparseSymbolicReport {
+        self.solver.symbolic_report()
     }
 
     /// JVP products per linearization: the number of colour groups.

@@ -63,6 +63,14 @@ impl SparsityPattern {
         }
         (lower, upper)
     }
+    /// Lower bandwidth of this sparsity pattern.
+    pub fn lower_bandwidth(&self) -> usize {
+        self.bandwidth().0
+    }
+    /// Upper bandwidth of this sparsity pattern.
+    pub fn upper_bandwidth(&self) -> usize {
+        self.bandwidth().1
+    }
     /// True when the pattern is strictly banded with total off-diagonal bandwidth `< n - 1`.
     pub fn is_banded(&self) -> bool {
         if self.n <= 2 {

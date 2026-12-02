@@ -6,8 +6,8 @@ mod coefficients;
 pub mod complex_shift_jet;
 pub mod damped_moments;
 pub mod directed;
-pub mod frg_connection;
 mod error;
+pub mod frg_connection;
 mod hash;
 pub mod invariant_module;
 pub mod laguerre_adjoint;
@@ -87,7 +87,9 @@ pub use nonnormal_observers::{
     ObserverWorkCounters, QrSackerSellObserver, ResolventAnalysis,
     ResolventNumericalAbscissaObserver,
 };
-pub use norms::{error_scale, error_scale_into, safe_l2, scaled_error_component, step_error_wrms, wrms};
+pub use norms::{
+    error_scale, error_scale_into, safe_l2, scaled_error_component, step_error_wrms, wrms,
+};
 pub use operator::{
     ApplyCategory, ClosureOperator, DenseOperator, DirectPreconditioner, ExactDenseMatrixIdentity,
     ExactOperatorIdentity, ExactPreconditionerIdentity, IdentityPreconditioner,
@@ -111,7 +113,9 @@ pub use residual_gain::{
 pub use solver_types::{
     InitialGuess, LinearMethod, LinearSolveReport, LinearSolverConfig, PreconditionerKind,
 };
-pub use sparse_direct::{SPARSE_LU_FLOPS_PER_ENTRY, SparseDirectSolver, SparseLuPath};
+pub use sparse_direct::{
+    SPARSE_LU_FLOPS_PER_ENTRY, SparseDirectSolver, SparseLuPath, SparseSymbolicReport,
+};
 pub use taylor_phi_total::{
     FUSED_PHI_RANGE_UNSUPPORTED, NORMALIZED_FUSED_PHI_SCHEMA, NormalizedFusedPhiCertificate,
     NormalizedFusedPhiWork, certify_fused_phi_total_normalized,
