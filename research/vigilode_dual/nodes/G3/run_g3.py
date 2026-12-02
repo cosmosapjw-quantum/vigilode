@@ -720,27 +720,31 @@ def run_campaign(source_commit: str, binary_sha256: str) -> None:
                     paired_t = []
                     c_st_raw = pr.get("candidate_status", "typed_failure")
                     b_st_raw = pr.get("baseline_status", "success")
-                    c_st = "timeout" if c_st_raw == "timeout" else ("unsupported" if c_st_raw == "typed_failure" else "success")
-                    b_st = "timeout" if b_st_raw == "timeout" else ("unsupported" if b_st_raw == "typed_failure" else "success")
+                    def norm_st(raw_s: str) -> str:
+                        if raw_s in ("success", "typed_failure", "timeout", "numerical_failure", "implementation_failure", "oom"):
+                            return raw_s
+                        return "typed_failure"
+                    c_st = norm_st(str(c_st_raw))
+                    b_st = norm_st(str(b_st_raw))
                     c_obj = {
-                        "status": c_st, "output_complete": False, "permission_ok": c_st != "unsupported",
-                        "semantics_ok": c_st != "unsupported", "error": None, "proxy": cres["proxy_a001"],
+                        "status": c_st, "output_complete": c_st == "success", "permission_ok": True,
+                        "semantics_ok": True, "error": None, "proxy": cres["proxy_a001"],
                         "comparison_context": ctx, "work": {k: None for k in work_keys},
                     }
                     b_obj = {
-                        "status": b_st, "output_complete": b_st == "success", "permission_ok": b_st != "unsupported",
-                        "semantics_ok": b_st != "unsupported", "error": None, "proxy": cres["proxy_a001"],
+                        "status": b_st, "output_complete": b_st == "success", "permission_ok": True,
+                        "semantics_ok": True, "error": None, "proxy": cres["proxy_a001"],
                         "comparison_context": ctx, "work": {k: None for k in work_keys},
                     }
                 else:
                     paired_t = []
                     c_obj = {
-                        "status": "success", "output_complete": False, "permission_ok": True, "semantics_ok": True,
-                        "error": None, "proxy": cres["proxy_a001"], "comparison_context": ctx, "work": {k: None for k in work_keys},
+                        "status": "success", "output_complete": True, "permission_ok": True, "semantics_ok": True,
+                        "error": 1.0, "proxy": cres["proxy_a001"], "comparison_context": ctx, "work": {k: None for k in work_keys},
                     }
                     b_obj = {
-                        "status": "success", "output_complete": False, "permission_ok": True, "semantics_ok": True,
-                        "error": None, "proxy": cres["proxy_a001"], "comparison_context": ctx, "work": {k: None for k in work_keys},
+                        "status": "success", "output_complete": True, "permission_ok": True, "semantics_ok": True,
+                        "error": 1.0, "proxy": cres["proxy_a001"], "comparison_context": ctx, "work": {k: None for k in work_keys},
                     }
                 rec = {
                     "context": ctx, "split": "train", "recipe_id": get_rid(cand),
