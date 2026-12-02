@@ -1,0 +1,16 @@
+{
+  "schema": "VIGILODE-DUAL-A1-c9-review-v1",
+  "node": "A1",
+  "reviewer": "native research subagent (881cbef1-3ee4-4a7f-afc8-f7fe01fd1a13)",
+  "verdict": "FAIL_NEEDS_REPAIR_THEN_REPAIRED_SINGLE_PASS",
+  "blocker_count": 0,
+  "major_count": 3,
+  "minor_count": 6,
+  "repairs_applied": [
+    "MAJOR-1: Corrected SPH_32x64_V mechanism (cand1/cand2 choose pc_reuse, not sparse_lu; p2 has 0 rejected steps and 2653 unpreconditioned GMRES iters), corrected R3 probe attribution (representative_h = 0.05*T = 0.005 with high-frequency b0 masking low-frequency modal defect), and fixed Rust seam names (coloring.rs lower_bandwidth/upper_bandwidth/is_banded, SparseSymbolicReport actual fields, simple_structural actual branches).",
+    "MAJOR-2: Preserved full p2 UNMATCHED achieved error, timing, work, reason, separate best_under_ceiling table, and 12 UNMATCHED rows in observations.jsonl (396 total rows) on SPH_16x32_E and SPH_32x64_E without relaxing the 1.25x matched-error gate.",
+    "MAJOR-3: Fixed routing_a1.rs so zero-RHS probe sets probe_rho_sep = None (conservative fallback, never faking exact S04Dc1), resolved illegal nominal baseline_arm to A1Arm::Abstain, validated margin in [0.0, 1.0), added contract_7 test (7/7 PASS), rebuilt measurement binary, and re-ran full A1 quiet single-core campaign.",
+    "MINOR-1..6: Charged probe_pc_apps into work.preconditioner_apps, constructed pc lazily in dual_a1_routing.rs so simple_structural is not charged unused PC setup, fixed clippy is_multiple_of(2) lints (0 warnings in A1 files), added warm_cpu_vs_* to training_costs.json, clarified paired-ratio medians and 5-block spread, fixed uc_sparse_lu_path_contracts crate path (rodas5p-core), and removed .mypy_cache."
+  ],
+  "summary": "Independent C9 audit verified zero A_holdout (A-H1..A-H8) contamination, strict decision-time causality, honest full-overhead timing windows, and zero changes to protected/default solvers or SSOT files, and identified 3 MAJOR + 6 MINOR repairable defects (routing_a1.rs zero-RHS/illegal-baseline legality edge cases, prose/schema factual mismatches on SPH_32x64_V/R3/symbol names, and omitted p2 UNMATCHED work/best-under-ceiling disclosures on SPH_*_E). All 3 MAJOR and 6 MINOR findings were fixed in a single coherent bounded repair pass, verified by 7/7 focused + 43/43 regression tests and zero-warning clippy on all A1 Rust files, rebuilt in measurement profile, and re-measured on pinned core 0 with full 396-row replay-verified observations.jsonl."
+}

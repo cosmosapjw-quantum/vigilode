@@ -1,0 +1,159 @@
+{
+  "node": "A1",
+  "outcome": "COMPLETED_POSITIVE_SCOPED",
+  "consumed_nodes": {
+    "B0": "8d545385c2b9692f5c2547480edc2d8dc862d4a4"
+  },
+  "scope": "Mechanism-aware structural features, optional OneReusableStage separability probe, and interval cost-abstention routing evaluated strictly on 18 non-holdout Track A training cases (8 S04 Dirichlet + 4 S03 Dirichlet + 2 Periodic 2D + 4 Sphere 16x32/32x64). Zero A_holdout cases executed; zero production defaults altered; Track A Jacobian assembly is never counted as G0.",
+  "claim_status": "scoped_training_routing_improvement_conditional_rtol; explicit_jacobian_assembly_track_A_only_not_G0; original_G0_not_requalified; holdout_untouched",
+  "reason": "All A1 R1-R10 and C1-C10 contracts executed with Wolfram symbolic proofs, MathHarness budgeted choice (2 of 10 legal recipes), 7/7 focused legality tests + 43/43 UC/frontend regressions, and 396 verified training observations across 18 cases (incl. preserved p2 UNMATCHED rows). a1_cand2_separator achieves 4.47x geomean warm speedup vs rc2_banded (up to 91.27x on PER_E2), reduces worst-case oracle regret from 6.20x (simple_structural on SPH_32x64_V) to 1.95x (on R3), and runs 3.77x cheaper feature extraction than un-reused symbolic LU (motivating A2 symbolic reuse).",
+  "actual_commands": [
+    "git worktree add -b research/vigilode-dual-a1-20261202 /home/cosmosapjw/worktrees/vigilode-dual-a1-20261202 8d545385c2b9692f5c2547480edc2d8dc862d4a4",
+    "PYTHONPATH=$PWD/tools/mathharness_vigilode python3 -m mathharness_vigilode mutate ... && choose ... (10 legal -> budget 2)",
+    "CARGO_TARGET_DIR=/tmp/vigilode-dual-a1-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor test --frozen -p vigilode --test a1_feature_and_legality_contracts --test uc_sparse_route_contracts --test unified_frontend_contracts",
+    "CARGO_TARGET_DIR=/tmp/vigilode-dual-a1-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor test --frozen -p rodas5p-core --test uc_sparse_lu_path_contracts",
+    "CARGO_TARGET_DIR=/tmp/vigilode-dual-a1-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor build --frozen -p vigilode --profile measurement --example dual_a1_routing",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/A1/run_a1.py 8af62796c95be28a7d2232dbaf1beec7047d195b eca72ff043fa6b1006bfe3c4761591d981c885a1880bc880451f36d89d537ded",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/A1/build_a1_artifacts.py"
+  ],
+  "resource_limits": {
+    "node_wall_cap_hours": 3,
+    "observed_campaign_wall_seconds": 355.5107607099926,
+    "max_native_new_candidates": 2,
+    "actual_native_new_candidates": 2,
+    "max_theory_recipes": 12,
+    "actual_theory_recipes": 9,
+    "threads": 1,
+    "pinned_cpu": 0,
+    "warmups": 3,
+    "blocks": 5
+  },
+  "next_action": "Await explicit owner authorization before starting Wave 2 (A2 || G2); A2 consumes A1 feature_contract, routing_candidates, and training_costs.",
+  "stages": {
+    "R1": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A1/feature_contract.json",
+      "reason": "Stated finite Track A decision domain (mass, geometry, SparsityPattern+JVP permissions, declared PC, output) and 7 admissible arms including abstain."
+    },
+    "R2": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A1/routing_candidates.json",
+      "reason": "Reused B0/S01-S04/UC-S1 structural findings without relabeling as independent holdout evidence."
+    },
+    "R3": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A1/feature_contract.json",
+      "reason": "Explicitly separated structural proxies (separator_width, bw, cpr_colours), actual faer SparseSymbolicReport, shift-dependent probe_rho_sep, and measured phase costs."
+    },
+    "R4": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A1/raw/mutations.json",
+      "reason": "Generated 10 distinct policy recipes (<=12 limit) across fill_feature, probe, and abstention margin alongside simple_structural baseline without resurrecting S03 complex classifier."
+    },
+    "R5": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A1/raw/wolfram_a1_checks.json",
+      "reason": "Derived and Wolfram-verified break-even cost inequalities and interval abstention soundness (interval_abstention_sound=true)."
+    },
+    "R6": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A1/feature_contract.json",
+      "reason": "Demonstrated source-grounded falsifications of simplistic predictors: thin-3D S03_D1 (same n, bw=384 vs sep_w=32), K=1 strong-reaction R3 shift dependence (Wolfram rho_sep=0.267 at h=0.005), and SPH_32x64_V polar stiffness failure on simple_structural."
+    },
+    "R7": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A1/raw/c8_a1_campaign.json",
+      "reason": "Measured actual symbolic fill, separator proxies, probe_rho_sep, and extraction wall/CPU costs across all 18 non-holdout training cases."
+    },
+    "R8": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A1/raw/choose_receipt.json",
+      "reason": "Executed actual MathHarness budgeted selection (budget=2 from 10 legal recipes, actual_budgeted_choice=true) selecting a1_cand1_symbolic and a1_cand2_separator."
+    },
+    "R9": {
+      "status": "DONE",
+      "evidence": "crates/vigilode/src/routing_a1.rs",
+      "reason": "Specified and implemented [L_a, U_a] interval cost computation with strict U_a + C_probe < (1 - 0.15) L_base abstention rule and explicit legality guards."
+    },
+    "R10": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A1/routing_candidates.json",
+      "reason": "Closed model selection with bound training IDs, feature map, and zero look-ahead from A4 holdout or Track G."
+    },
+    "C1": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A1/routing_candidates.json",
+      "reason": "Frozen comparator matrix covering rc2_banded, sparse_lu, p2, pc_reuse, s04_dc1, and simple_structural against both budgeted candidates."
+    },
+    "C2": {
+      "status": "DONE",
+      "evidence": "crates/rodas5p-core/src/sparse_direct.rs",
+      "reason": "Exposed read-only SparseSymbolicReport and SparseLuStageClient::symbolic_report() plus actual callback JVP and probe counters with zero fabricated fill."
+    },
+    "C3": {
+      "status": "DONE",
+      "evidence": "crates/vigilode/src/routing_a1.rs",
+      "reason": "Implemented opt-in A1 feature extractor and OneReusableStage probe with invalid-declaration refusal."
+    },
+    "C4": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A1/run_a1.py",
+      "reason": "Frozen 18-case geometry-grouped training protocol charging full feature extraction and probe overhead; zero holdout cases."
+    },
+    "C5": {
+      "status": "DONE",
+      "evidence": "crates/vigilode/examples/dual_a1_routing.rs",
+      "reason": "Implemented opt-in candidates consumed by dual_a1_routing without modifying Rodas5p::solve, VigilODE::solve, or MethodRegistry defaults."
+    },
+    "C6": {
+      "status": "DONE",
+      "evidence": "crates/vigilode/tests/a1_feature_and_legality_contracts.rs",
+      "reason": "Passed 7/7 legality/zero-RHS/illegal-baseline/margin/abstention-tie tests plus 43/43 UC sparse/frontend/LU regression tests."
+    },
+    "C7": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A1/training_costs.json",
+      "reason": "Verified operator action <= 1e-14 and independent reference proxy <= 1.71e-11 across all 18 cases with matched-error numerical parity across arms."
+    },
+    "C8": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A1/observations.jsonl",
+      "reason": "Measured paired warm/cold wall & CPU timings, extraction overhead, and worst-case oracle regret across 18 cases; recorded 396 replay-verified observations."
+    },
+    "C9": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A1/raw/c9_review.json",
+      "reason": "Independent C9 audit verified zero A_holdout (A-H1..A-H8) contamination, strict decision-time causality, honest full-overhead timing windows, and zero changes to protected/default solvers or SSOT files, and identified 3 MAJOR + 6 MINOR repairable defects (routing_a1.rs zero-RHS/illegal-baseline legality edge cases, prose/schema factual mismatches on SPH_32x64_V/R3/symbol names, and omitted p2 UNMATCHED work/best-under-ceiling disclosures on SPH_*_E). All 3 MAJOR and 6 MINOR findings were fixed in a single coherent bounded repair pass, verified by 7/7 focused + 43/43 regression tests and zero-warning clippy on all A1 Rust files, rebuilt in measurement profile, and re-measured on pinned core 0 with full 396-row replay-verified observations.jsonl."
+    },
+    "C10": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A1/REPORT.md",
+      "reason": "Assembled verified feature_contract.json, routing_candidates.json, training_costs.json, observations.jsonl, REPORT.md, and RESULT.json with zero default changes."
+    }
+  },
+  "ports": {
+    "feature_contract": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/A1/feature_contract.json",
+      "sha256": "089d8be56516360c57b18e9e4b75ac4c7f09c26b64bf6ffc8b1e472b9cc56a52"
+    },
+    "routing_candidates": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/A1/routing_candidates.json",
+      "sha256": "8712c952789184d26365598ded24bbc0b35874cdd43fb6a7773865ae2ce12ae8"
+    },
+    "training_costs": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/A1/training_costs.json",
+      "sha256": "7b83c83c070369d9ed9e3a6cfa8f5b458612bb0580f2605abeaf072bc399269e"
+    }
+  },
+  "identities": {
+    "base_plan_commit": "17dc68123cc06864f543aeacaa732ce6ecccd565",
+    "b0_commit": "8d545385c2b9692f5c2547480edc2d8dc862d4a4",
+    "source_commit": "8af62796c95be28a7d2232dbaf1beec7047d195b",
+    "binary_sha256": "eca72ff043fa6b1006bfe3c4761591d981c885a1880bc880451f36d89d537ded",
+    "report_sha256": "d4a74ce75985fee631946c5236046935f1603a808d5f2d5e6a9e135b6f12f5c1",
+    "observations_sha256": "1df2327993b83415913214b68f2d7a868fadd51b0d3d8086be3fd1878843d525"
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "schema": "VIGILODE-DUAL-A1-routing_candidates-v1",
+  "node": "A1",
+  "track": "routing",
+  "consumed_nodes": {
+    "B0": "8d545385c2b9692f5c2547480edc2d8dc862d4a4"
+  },
+  "source_commit": "8af62796c95be28a7d2232dbaf1beec7047d195b",
+  "binary_sha256": "eca72ff043fa6b1006bfe3c4761591d981c885a1880bc880451f36d89d537ded",
+  "search_and_budget_governance": {
+    "max_theory_recipes_limit": 12,
+    "generated_mutated_recipes": 9,
+    "legal_pool_size": 10,
+    "max_native_new_candidates_limit": 2,
+    "budget_used": 2,
+    "actual_budgeted_choice": true,
+    "choose_receipt_path": "research/vigilode_dual/nodes/A1/raw/choose_receipt.json",
+    "mutations_path": "research/vigilode_dual/nodes/A1/raw/mutations.json"
+  },
+  "baselines_frozen": {
+    "rc2_banded": "Protected released Rodas5p::solve (banded LU when SparsityPattern::is_banded(), else MatrixFree Shipped fallback on periodic wrap).",
+    "sparse_lu": "SparseLuStageClient with CPR-coloured JVP assembly and faer symbolic/numeric LU.",
+    "p2": "Unpreconditioned matrix-free ColumnTestedDoubling GMRES.",
+    "pc_reuse": "Right-preconditioned matrix-free GMRES with ReuseConfirmed final residual.",
+    "s04_dc1": "Preconditioned matrix-free driver with S04 exact separable fast exit + 1 defect correction.",
+    "simple_structural": "Deterministic no-probe structural baseline (routing_a1.rs:892-906: declared exact K=1 & q=0 -> s04_dc1 if legal, else pattern.is_some() & sep_w<=48 -> sparse_lu if legal, else p2 if legal, else legal baseline/abstain)."
+  },
+  "native_opt_in_candidates": [
+    {
+      "arm_id": "a1_cand1_symbolic",
+      "recipe_id": "02c0da6ec46101b6cc82ba4ab7622ab72a93df100f20855df4d11ff8d054620b",
+      "recipe": {
+        "family": "cost_abstention",
+        "parameters": {
+          "fill_feature": "actual_symbolic",
+          "probe": "one_reusable_stage",
+          "cost": "phase_measured",
+          "margin": 0.15
+        }
+      },
+      "prior_score": 0.9165,
+      "native_seam": "crates/vigilode/src/routing_a1.rs (A1PolicyKind::CostAbstention { fill_feature: ActualSymbolic, probe: OneReusableStage, margin: 0.15 })",
+      "supporting_seams": [
+        "crates/rodas5p-core/src/sparse_direct.rs (SparseSymbolicReport)",
+        "crates/rodas5p-integrators/src/stage_clients/sparse_lu.rs (SparseLuStageClient::symbolic_report())",
+        "crates/vigilode/src/coloring.rs (SparsityPattern::lower_bandwidth(), upper_bandwidth())"
+      ],
+      "abstentions_on_18_train": 7,
+      "chosen_arms_by_case": {
+        "E2": "s04_dc1",
+        "E3": "s04_dc1",
+        "W2": "rc2_banded",
+        "W3": "pc_reuse",
+        "N2": "rc2_banded",
+        "N3": "pc_reuse",
+        "X2": "rc2_banded",
+        "R3": "pc_reuse",
+        "S03_A2": "rc2_banded",
+        "S03_A4": "rc2_banded",
+        "S03_C1": "rc2_banded",
+        "S03_D1": "sparse_lu",
+        "PER_E2": "s04_dc1",
+        "PER_W2": "sparse_lu",
+        "SPH_16x32_E": "s04_dc1",
+        "SPH_16x32_V": "rc2_banded",
+        "SPH_32x64_E": "s04_dc1",
+        "SPH_32x64_V": "pc_reuse"
+      },
+      "status_for_A2": "RETAIN_DIAGNOSTIC_UNTIL_SYMBOLIC_REUSE",
+      "reason": "Identical arm decisions to a1_cand2_separator on all 18 training cases, but pays un-reused symbolic LU setup overhead during extraction."
+    },
+    {
+      "arm_id": "a1_cand2_separator",
+      "recipe_id": "d11bda822a7bef1f294a326ff88a851c4e989a777ae98cb3d37bf56b165dbd9c",
+      "recipe": {
+        "family": "cost_abstention",
+        "parameters": {
+          "fill_feature": "separator",
+          "probe": "one_reusable_stage",
+          "cost": "phase_measured",
+          "margin": 0.15
+        }
+      },
+      "prior_score": 0.872,
+      "native_seam": "crates/vigilode/src/routing_a1.rs (A1PolicyKind::CostAbstention { fill_feature: Separator, probe: OneReusableStage, margin: 0.15 })",
+      "supporting_seams": [
+        "crates/vigilode/src/coloring.rs (SparsityPattern::lower_bandwidth(), upper_bandwidth())",
+        "crates/vigilode/examples/dual_a1_routing.rs"
+      ],
+      "abstentions_on_18_train": 7,
+      "chosen_arms_by_case": {
+        "E2": "s04_dc1",
+        "E3": "s04_dc1",
+        "W2": "rc2_banded",
+        "W3": "pc_reuse",
+        "N2": "rc2_banded",
+        "N3": "pc_reuse",
+        "X2": "rc2_banded",
+        "R3": "pc_reuse",
+        "S03_A2": "rc2_banded",
+        "S03_A4": "rc2_banded",
+        "S03_C1": "rc2_banded",
+        "S03_D1": "sparse_lu",
+        "PER_E2": "s04_dc1",
+        "PER_W2": "sparse_lu",
+        "SPH_16x32_E": "s04_dc1",
+        "SPH_16x32_V": "rc2_banded",
+        "SPH_32x64_E": "s04_dc1",
+        "SPH_32x64_V": "pc_reuse"
+      },
+      "status_for_A2": "CARRY_FORWARD_PRIMARY",
+      "reason": "Cheaper feature extraction than un-reused symbolic LU, avoids simple_structural's 6.20x sphere regret (SPH_32x64_V, routing to pc_reuse), and achieves paired median speedups of 42.79x on thin-3D S03_D1 and 11.44x–91.27x on periodic wrap vs rc2_banded."
+    }
+  ],
+  "legality_and_refusal_contracts_C6": {
+    "test_suite": "crates/vigilode/tests/a1_feature_and_legality_contracts.rs (7/7 PASS)",
+    "regression_suites": [
+      "crates/vigilode/tests/uc_sparse_route_contracts.rs (7/7 PASS)",
+      "crates/vigilode/tests/unified_frontend_contracts.rs (31/31 PASS)",
+      "crates/rodas5p-core/tests/uc_sparse_lu_path_contracts.rs (5/5 PASS)"
+    ],
+    "enforced_invariants": [
+      "Missing/invalid pattern or dimension mismatch -> typed SolveError / illegal direct arms, never panic or fake speedup",
+      "Unsupported PC or non-identity mass or dense output -> PC/separable arms marked legal=false; illegal nominal baseline resolves to A1Arm::Abstain",
+      "Zero initial RHS norm ||b0||_2 == 0 -> probe_zero_rhs=true and probe_rho_sep=None (conservative unprobed interval fallback, never faking exact S04Dc1 separability on non-separable systems)",
+      "Cost tie within 15% margin or invalid margin outside [0.0, 1.0) -> deterministic abstention to legal baseline arm",
+      "Default Rodas5p::solve, VigilODE::solve, and MethodRegistry catalog completely unchanged"
+    ]
+  },
+  "conditional_vs_turnkey_disclosure": "Per VALIDATION.md #3, A1 matched-error timing comparisons choose each arm's calibrated rtol independent of timing (identical rtol across all matched arms on all 18 training cases; on SPH_16x32_E and SPH_32x64_E, p2 succeeded under target 1e-6 but was UNMATCHED under the 1.25x ratio gate and is reported separately under best_under_ceiling). This evaluates conditional work-precision routing, not a turnkey automatic tolerance selector.",
+  "handoff_to_A2": {
+    "primary_candidate": "a1_cand2_separator",
+    "key_a2_engineering_targets": [
+      "Expose reusable symbolic factorization (symbolic_reuse: true) in SparseLuStageClient so A2 can amortize symbolic LU setup across extraction and solve.",
+      "Investigate multi-mode / smooth-vector or mid-trajectory probing for R3-like strong-reaction regimes where high-frequency initial b_0 masks the low-frequency l_min modal defect even at h_rep=0.005.",
+      "Do not touch A_holdout (A-H1..A-H8) until locked A4 evaluation."
+    ]
+  }
+}

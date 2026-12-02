@@ -1,0 +1,1201 @@
+{
+  "schema": "VIGILODE-DUAL-A1-feature_contract-v1",
+  "node": "A1",
+  "track": "routing",
+  "consumed_nodes": {
+    "B0": "8d545385c2b9692f5c2547480edc2d8dc862d4a4"
+  },
+  "source_commit": "8af62796c95be28a7d2232dbaf1beec7047d195b",
+  "binary_sha256": "eca72ff043fa6b1006bfe3c4761591d981c885a1880bc880451f36d89d537ded",
+  "decision_domain": {
+    "inputs": [
+      "dimension (n)",
+      "identity_mass (M == I)",
+      "endpoint_only (dense_output == false)",
+      "scalar_atol (Atol::Scalar)",
+      "geometry (CartesianDirichlet | CartesianPeriodic | Sphere | GeneralSparse | MatrixFreeOnly)",
+      "optional SparsityPattern (validated symmetry/bounds/sorted indices)",
+      "permission flags (has_jvp, has_separable_pc, has_separable_direct)",
+      "optional declared diffusion contrast K and reaction scale q_scale",
+      "representative_h and t_span_len"
+    ],
+    "admissible_arms": [
+      "rc2_banded",
+      "sparse_lu",
+      "p2",
+      "pc_reuse",
+      "s04_dc1",
+      "separable_direct",
+      "abstain"
+    ],
+    "explicit_jacobian_permission_boundary": "Track A permits exact CPR-coloured Jacobian assembly under explicitly declared SparsityPattern + JVP (rc2_banded, sparse_lu). Assembly routes are strictly Track A and NEVER counted as G0 Jacobian-free achievements."
+  },
+  "feature_separation_R3": {
+    "structural_and_algebraic_features": [
+      "dimension, nnz, lower_bandwidth, upper_bandwidth (coloring.rs:67-73), is_banded (coloring.rs:75-81: lower+upper < n-1)",
+      "cpr_colours (Curtis-Powell-Reid greedy column coloring via coloring::column_coloring)",
+      "banded_lu_work_proxy = n * bw_lo * (bw_lo + bw_hi + 1)",
+      "separator_width (geometric planar/meridian cut proxy, NOT exact faer fill)",
+      "separator_storage_proxy = n * sep_w, separator_lu_flops_proxy = n * sep_w^2",
+      "actual_symbolic (optional SparseLuStageClient::with_path(FlopThreshold) -> SparseSymbolicReport: dimension, nnz_a, requested_path, selected_supernodal, numeric_scratch_bytes, solve_scratch_bytes, factor_nnz)"
+    ],
+    "mathematical_and_shift_dependent_features": [
+      "probe_rho_sep = ||b_0 - W_{h_rep} P_{h_rep}^{-1} b_0||_2 / ||b_0||_2 via OneReusableStage (1 RHS, 1 PC, 1 JVP); when ||b_0||_2 == 0, probe_zero_rhs=true and probe_rho_sep=None (conservative fallback, never faking exact separability)",
+      "shift_and_mode_dependence_warning: z(h) = (dV * gamma * h)/(1 + gamma * h * l_min) is strictly increasing in h even at K=1 (Wolfram proved), AND even at the same h=0.005 on R3 an initial vector b_0 dominated by high-frequency modes (lambda_k >> l_min) masks the low-frequency l_min modal defect governing later smooth steps"
+    ],
+    "economic_and_phase_features": [
+      "probe_rhs_ns, probe_pc_ns, probe_jvp_ns, probe_total_ns (charged directly to candidate wall time)",
+      "symbolic_setup_ns (charged directly to a1_cand1_symbolic when symbolic LU is not reused across solve)",
+      "phase-calibrated A1CostModel coefficients (rhs_us_per_nnz=6e-4, jvp_us_per_nnz=5.5e-4, pc_us_per_n_log_n=3.2e-3, krylov_vec_us_per_n=1e-2, banded_lu_us_per_proxy=3.2e-4, sparse_lu_us_per_proxy=1.6e-4)"
+    ]
+  },
+  "cost_inequalities_R5_R9": {
+    "sparse_direct_model": "C_sparse = C_sym + N_att * (C_assembly(cpr_colours * C_J) + C_num_factor + 8 * C_tri)",
+    "preconditioned_mf_model": "C_PC = C_setup + N_att * (C_prep + 8 * (N_J * C_J + N_P * C_P + C_orth))",
+    "interval_abstention_rule": "Select non-baseline arm a iff legal(a) and U_a + C_probe < (1 - margin) * L_baseline (0.0 <= margin < 1.0, here 0.15); otherwise abstain to legal baseline (or Abstain if nominal baseline is illegal).",
+    "wolfram_symbolic_checks": {
+      "schema": "VIGILODE-DUAL-A1-wolfram-checks-v1",
+      "session": "wf5cb0f82d5dedae6",
+      "a1_breakeven_Nfac": "(Csetup - Csym + Natt*(8*Corth + Cprep - 8*Ctri + 8*CJ*NJ + 8*CP*NP))/(Cnum + CJ*ncol)",
+      "interval_abstention_sound": true,
+      "z_K1_exact": "(dV*gamma*h)/(1 + gamma*h*lmin)",
+      "dz_dh_K1_exact": "(dV*gamma)/(1 + gamma*h*lmin)^2",
+      "dz_dh_K1_strictly_positive": true,
+      "separability_probe_identity_zero": true,
+      "counterexample_K1_q32_rho_sep": 0.2670182919273841
+    }
+  },
+  "simplistic_predictor_falsifications_R6": {
+    "same_n_different_graph": {
+      "case_id": "S03_D1",
+      "shape": [
+        48,
+        8,
+        4
+      ],
+      "n": 1536,
+      "bw": 384,
+      "separator_width": 32,
+      "rc2_banded_wall_ms": 1265.845733,
+      "sparse_lu_wall_ms": 26.512493,
+      "cand2_paired_speedup_vs_rc2": 42.790425525236316,
+      "explanation": "Dimension alone (n=1536, similar to E3 n=1680) fails to predict that thin-3D ordering gives bw=384 (rc2_banded explodes to 1265.85 ms) while separator_width=32 lets sparse_lu finish in 26.51 ms (cand2 paired median speedup 42.79x)."
+    },
+    "strong_reaction_despite_K1": {
+      "cases": [
+        "R3",
+        "S03_C1"
+      ],
+      "r3_representative_h": 0.005,
+      "r3_probe_rho_sep": 0.020408471113434985,
+      "r3_p2_wall_ms": 27.812418,
+      "r3_pc_reuse_wall_ms": 54.206138,
+      "r3_cand2_chosen": "pc_reuse",
+      "r3_cand2_wall_ms": 54.372062,
+      "wolfram_counterexample_rho_sep_at_h005": 0.2670182919273841,
+      "explanation": "At K=1 with q_scale=32 (R3), dual_a1_routing probes at representative_h = 0.05 * T = 0.005 (the same h=0.005 as Wolfram's modal bound 0.2670), yet measures probe_rho_sep = 2.0408e-02 (~13x smaller) because initial b_0 = h*gamma*f(y_0) is dominated by high-frequency checkerboard modes (lambda_k >> l_min), masking the low-frequency l_min modal defect that governs later smooth steps. Consequently CostAbstention selects pc_reuse (54.37 ms, 5.70x faster than rc2_banded), whereas unpreconditioned p2 (27.81 ms) is 1.95x faster. Proves a single initial-state vector probe cannot detect low-frequency reaction stiffness masked by high-frequency initial modes."
+    },
+    "sphere_polar_stiffness_on_simple_rule": {
+      "case_id": "SPH_32x64_V",
+      "n": 2048,
+      "separator_width": 64,
+      "simple_structural_chosen": "p2",
+      "simple_structural_wall_ms": 155.319757,
+      "simple_structural_linear_iterations": 2653,
+      "simple_structural_rejected_steps": 0,
+      "sparse_lu_wall_ms": 25.056273,
+      "cand2_chosen": "pc_reuse",
+      "cand2_wall_ms": 32.691158,
+      "cand2_linear_iterations": 616,
+      "explanation": "Simple separator cutoff (sep_w=64 > 48) switches SPH_32x64_V to unpreconditioned p2, which takes 0 rejected steps but 2653 unpreconditioned GMRES iterations (2904 JVPs) due to polar mesh stiffness and runs in 155.32 ms (6.20x regret vs oracle sparse_lu 25.06 ms). CostAbstention selects pc_reuse (616 preconditioned linear iters, 32.69 ms, 5.07x faster than simple_structural)."
+    }
+  },
+  "extraction_overhead_summary_us": {
+    "simple_structural": {
+      "min": 76.004,
+      "median": 221.508,
+      "max": 297.983
+    },
+    "a1_cand1_symbolic": {
+      "min": 382.863,
+      "median": 1124.608,
+      "max": 2021.235
+    },
+    "a1_cand2_separator": {
+      "min": 89.469,
+      "median": 298.6935,
+      "max": 366.171
+    },
+    "symbolic_vs_separator_overhead_ratio_median": 3.7650903015967874,
+    "a2_reusable_symbolic_motivation": "a1_cand1_symbolic invokes a standalone SparseLuStageClient::with_path(..., FlopThreshold) during feature extraction without passing the symbolic factorization into the chosen sparse_lu solver, costing 378-1943 us vs 89-344 us for a1_cand2_separator (4-6x overhead) while selecting identical arms across all 18 training cases. A2 should expose native symbolic reuse (symbolic_reuse: true) if actual symbolic fill is consumed."
+  },
+  "per_case_features": [
+    {
+      "case_id": "E2",
+      "group": "dirichlet_2d",
+      "geom": "dirichlet",
+      "shape": [
+        28,
+        36
+      ],
+      "K": 1.0,
+      "q_scale": 0.0,
+      "n": 1008,
+      "nnz": 4912,
+      "is_banded": true,
+      "lower_bandwidth": 28,
+      "upper_bandwidth": 28,
+      "cpr_colours": 7,
+      "banded_lu_work_proxy": 1608768,
+      "separator_width": 28,
+      "separator_storage_proxy": 28224,
+      "separator_lu_flops_proxy": 790272,
+      "faer_symbolic_report": {
+        "dimension": 1008,
+        "factor_nnz": null,
+        "nnz_a": 4912,
+        "numeric_scratch_bytes": 144064,
+        "requested_path": "FlopThreshold",
+        "selected_supernodal": true,
+        "solve_scratch_bytes": 8064
+      },
+      "symbolic_setup_us": 4340.785,
+      "probe_executed": true,
+      "probe_rho_sep": 2.9668920132267287e-16,
+      "probe_total_us": 71.315,
+      "probe_calls": {
+        "rhs": 1,
+        "jvp": 1,
+        "pc": 1
+      },
+      "extract_wall_median_us": {
+        "simple_structural": 222.079,
+        "a1_cand1_symbolic": 1121.607,
+        "a1_cand2_separator": 294.736
+      },
+      "extract_share_of_wall": {
+        "simple_structural": 0.035881726137244024,
+        "a1_cand1_symbolic": 0.1581197569234057,
+        "a1_cand2_separator": 0.04741779921087242
+      },
+      "chosen_arm": {
+        "simple_structural": "s04_dc1",
+        "a1_cand1_symbolic": "s04_dc1",
+        "a1_cand2_separator": "s04_dc1"
+      },
+      "abstained": {
+        "simple_structural": false,
+        "a1_cand1_symbolic": false,
+        "a1_cand2_separator": false
+      }
+    },
+    {
+      "case_id": "E3",
+      "group": "dirichlet_3d",
+      "geom": "dirichlet",
+      "shape": [
+        10,
+        12,
+        14
+      ],
+      "K": 1.0,
+      "q_scale": 0.0,
+      "n": 1680,
+      "nnz": 10904,
+      "is_banded": true,
+      "lower_bandwidth": 120,
+      "upper_bandwidth": 120,
+      "cpr_colours": 12,
+      "banded_lu_work_proxy": 48585600,
+      "separator_width": 120,
+      "separator_storage_proxy": 201600,
+      "separator_lu_flops_proxy": 24192000,
+      "faer_symbolic_report": {
+        "dimension": 1680,
+        "factor_nnz": null,
+        "nnz_a": 10904,
+        "numeric_scratch_bytes": 283200,
+        "requested_path": "FlopThreshold",
+        "selected_supernodal": true,
+        "solve_scratch_bytes": 13440
+      },
+      "symbolic_setup_us": 3486.502,
+      "probe_executed": true,
+      "probe_rho_sep": 6.354062518263453e-16,
+      "probe_total_us": 126.609,
+      "probe_calls": {
+        "rhs": 1,
+        "jvp": 1,
+        "pc": 1
+      },
+      "extract_wall_median_us": {
+        "simple_structural": 259.911,
+        "a1_cand1_symbolic": 1954.49,
+        "a1_cand2_separator": 325.084
+      },
+      "extract_share_of_wall": {
+        "simple_structural": 0.05235917559243039,
+        "a1_cand1_symbolic": 0.29349988654883663,
+        "a1_cand2_separator": 0.06530245907698637
+      },
+      "chosen_arm": {
+        "simple_structural": "s04_dc1",
+        "a1_cand1_symbolic": "s04_dc1",
+        "a1_cand2_separator": "s04_dc1"
+      },
+      "abstained": {
+        "simple_structural": false,
+        "a1_cand1_symbolic": false,
+        "a1_cand2_separator": false
+      }
+    },
+    {
+      "case_id": "W2",
+      "group": "dirichlet_2d",
+      "geom": "dirichlet",
+      "shape": [
+        28,
+        36
+      ],
+      "K": 1.05,
+      "q_scale": 1.0,
+      "n": 1008,
+      "nnz": 4912,
+      "is_banded": true,
+      "lower_bandwidth": 28,
+      "upper_bandwidth": 28,
+      "cpr_colours": 7,
+      "banded_lu_work_proxy": 1608768,
+      "separator_width": 28,
+      "separator_storage_proxy": 28224,
+      "separator_lu_flops_proxy": 790272,
+      "faer_symbolic_report": {
+        "dimension": 1008,
+        "factor_nnz": null,
+        "nnz_a": 4912,
+        "numeric_scratch_bytes": 144064,
+        "requested_path": "FlopThreshold",
+        "selected_supernodal": true,
+        "solve_scratch_bytes": 8064
+      },
+      "symbolic_setup_us": 1330.121,
+      "probe_executed": true,
+      "probe_rho_sep": 0.008456915274753982,
+      "probe_total_us": 72.267,
+      "probe_calls": {
+        "rhs": 1,
+        "jvp": 1,
+        "pc": 1
+      },
+      "extract_wall_median_us": {
+        "simple_structural": 243.129,
+        "a1_cand1_symbolic": 1168.827,
+        "a1_cand2_separator": 323.721
+      },
+      "extract_share_of_wall": {
+        "simple_structural": 0.011091456650966669,
+        "a1_cand1_symbolic": 0.04796850009929595,
+        "a1_cand2_separator": 0.013605162279892358
+      },
+      "chosen_arm": {
+        "simple_structural": "sparse_lu",
+        "a1_cand1_symbolic": "rc2_banded",
+        "a1_cand2_separator": "rc2_banded"
+      },
+      "abstained": {
+        "simple_structural": false,
+        "a1_cand1_symbolic": true,
+        "a1_cand2_separator": true
+      }
+    },
+    {
+      "case_id": "W3",
+      "group": "dirichlet_3d",
+      "geom": "dirichlet",
+      "shape": [
+        10,
+        12,
+        14
+      ],
+      "K": 1.05,
+      "q_scale": 1.0,
+      "n": 1680,
+      "nnz": 10904,
+      "is_banded": true,
+      "lower_bandwidth": 120,
+      "upper_bandwidth": 120,
+      "cpr_colours": 12,
+      "banded_lu_work_proxy": 48585600,
+      "separator_width": 120,
+      "separator_storage_proxy": 201600,
+      "separator_lu_flops_proxy": 24192000,
+      "faer_symbolic_report": {
+        "dimension": 1680,
+        "factor_nnz": null,
+        "nnz_a": 10904,
+        "numeric_scratch_bytes": 283200,
+        "requested_path": "FlopThreshold",
+        "selected_supernodal": true,
+        "solve_scratch_bytes": 13440
+      },
+      "symbolic_setup_us": 3349.284,
+      "probe_executed": true,
+      "probe_rho_sep": 0.0028461737622127404,
+      "probe_total_us": 125.818,
+      "probe_calls": {
+        "rhs": 1,
+        "jvp": 1,
+        "pc": 1
+      },
+      "extract_wall_median_us": {
+        "simple_structural": 278.656,
+        "a1_cand1_symbolic": 2014.102,
+        "a1_cand2_separator": 345.021
+      },
+      "extract_share_of_wall": {
+        "simple_structural": 0.015281702928007757,
+        "a1_cand1_symbolic": 0.08137773364226754,
+        "a1_cand2_separator": 0.015049245330645163
+      },
+      "chosen_arm": {
+        "simple_structural": "p2",
+        "a1_cand1_symbolic": "pc_reuse",
+        "a1_cand2_separator": "pc_reuse"
+      },
+      "abstained": {
+        "simple_structural": false,
+        "a1_cand1_symbolic": false,
+        "a1_cand2_separator": false
+      }
+    },
+    {
+      "case_id": "N2",
+      "group": "dirichlet_2d",
+      "geom": "dirichlet",
+      "shape": [
+        28,
+        36
+      ],
+      "K": 1.0,
+      "q_scale": 1.0,
+      "n": 1008,
+      "nnz": 4912,
+      "is_banded": true,
+      "lower_bandwidth": 28,
+      "upper_bandwidth": 28,
+      "cpr_colours": 7,
+      "banded_lu_work_proxy": 1608768,
+      "separator_width": 28,
+      "separator_storage_proxy": 28224,
+      "separator_lu_flops_proxy": 790272,
+      "faer_symbolic_report": {
+        "dimension": 1008,
+        "factor_nnz": null,
+        "nnz_a": 4912,
+        "numeric_scratch_bytes": 144064,
+        "requested_path": "FlopThreshold",
+        "selected_supernodal": true,
+        "solve_scratch_bytes": 8064
+      },
+      "symbolic_setup_us": 1302.079,
+      "probe_executed": true,
+      "probe_rho_sep": 0.0012304569580556448,
+      "probe_total_us": 89.459,
+      "probe_calls": {
+        "rhs": 1,
+        "jvp": 1,
+        "pc": 1
+      },
+      "extract_wall_median_us": {
+        "simple_structural": 210.467,
+        "a1_cand1_symbolic": 1015.918,
+        "a1_cand2_separator": 208.383
+      },
+      "extract_share_of_wall": {
+        "simple_structural": 0.010372231769238087,
+        "a1_cand1_symbolic": 0.06297240866838061,
+        "a1_cand2_separator": 0.013676345329901805
+      },
+      "chosen_arm": {
+        "simple_structural": "sparse_lu",
+        "a1_cand1_symbolic": "rc2_banded",
+        "a1_cand2_separator": "rc2_banded"
+      },
+      "abstained": {
+        "simple_structural": false,
+        "a1_cand1_symbolic": true,
+        "a1_cand2_separator": true
+      }
+    },
+    {
+      "case_id": "N3",
+      "group": "dirichlet_3d",
+      "geom": "dirichlet",
+      "shape": [
+        10,
+        12,
+        14
+      ],
+      "K": 1.0,
+      "q_scale": 1.0,
+      "n": 1680,
+      "nnz": 10904,
+      "is_banded": true,
+      "lower_bandwidth": 120,
+      "upper_bandwidth": 120,
+      "cpr_colours": 12,
+      "banded_lu_work_proxy": 48585600,
+      "separator_width": 120,
+      "separator_storage_proxy": 201600,
+      "separator_lu_flops_proxy": 24192000,
+      "faer_symbolic_report": {
+        "dimension": 1680,
+        "factor_nnz": null,
+        "nnz_a": 10904,
+        "numeric_scratch_bytes": 283200,
+        "requested_path": "FlopThreshold",
+        "selected_supernodal": true,
+        "solve_scratch_bytes": 13440
+      },
+      "symbolic_setup_us": 2270.867,
+      "probe_executed": true,
+      "probe_rho_sep": 0.0015271329618227684,
+      "probe_total_us": 86.794,
+      "probe_calls": {
+        "rhs": 1,
+        "jvp": 1,
+        "pc": 1
+      },
+      "extract_wall_median_us": {
+        "simple_structural": 297.983,
+        "a1_cand1_symbolic": 2021.235,
+        "a1_cand2_separator": 366.171
+      },
+      "extract_share_of_wall": {
+        "simple_structural": 0.016289208325003773,
+        "a1_cand1_symbolic": 0.08486363315361353,
+        "a1_cand2_separator": 0.016274811330352523
+      },
+      "chosen_arm": {
+        "simple_structural": "p2",
+        "a1_cand1_symbolic": "pc_reuse",
+        "a1_cand2_separator": "pc_reuse"
+      },
+      "abstained": {
+        "simple_structural": false,
+        "a1_cand1_symbolic": false,
+        "a1_cand2_separator": false
+      }
+    },
+    {
+      "case_id": "X2",
+      "group": "dirichlet_2d",
+      "geom": "dirichlet",
+      "shape": [
+        28,
+        36
+      ],
+      "K": 1.5,
+      "q_scale": 1.0,
+      "n": 1008,
+      "nnz": 4912,
+      "is_banded": true,
+      "lower_bandwidth": 28,
+      "upper_bandwidth": 28,
+      "cpr_colours": 7,
+      "banded_lu_work_proxy": 1608768,
+      "separator_width": 28,
+      "separator_storage_proxy": 28224,
+      "separator_lu_flops_proxy": 790272,
+      "faer_symbolic_report": {
+        "dimension": 1008,
+        "factor_nnz": null,
+        "nnz_a": 4912,
+        "numeric_scratch_bytes": 144064,
+        "requested_path": "FlopThreshold",
+        "selected_supernodal": true,
+        "solve_scratch_bytes": 8064
+      },
+      "symbolic_setup_us": 1382.69,
+      "probe_executed": true,
+      "probe_rho_sep": 0.06863994233066485,
+      "probe_total_us": 88.417,
+      "probe_calls": {
+        "rhs": 1,
+        "jvp": 1,
+        "pc": 1
+      },
+      "extract_wall_median_us": {
+        "simple_structural": 220.937,
+        "a1_cand1_symbolic": 1127.609,
+        "a1_cand2_separator": 308.773
+      },
+      "extract_share_of_wall": {
+        "simple_structural": 0.009960854850782169,
+        "a1_cand1_symbolic": 0.0457524155143109,
+        "a1_cand2_separator": 0.013135380697724975
+      },
+      "chosen_arm": {
+        "simple_structural": "sparse_lu",
+        "a1_cand1_symbolic": "rc2_banded",
+        "a1_cand2_separator": "rc2_banded"
+      },
+      "abstained": {
+        "simple_structural": false,
+        "a1_cand1_symbolic": true,
+        "a1_cand2_separator": true
+      }
+    },
+    {
+      "case_id": "R3",
+      "group": "dirichlet_3d",
+      "geom": "dirichlet",
+      "shape": [
+        10,
+        12,
+        14
+      ],
+      "K": 1.0,
+      "q_scale": 32.0,
+      "n": 1680,
+      "nnz": 10904,
+      "is_banded": true,
+      "lower_bandwidth": 120,
+      "upper_bandwidth": 120,
+      "cpr_colours": 12,
+      "banded_lu_work_proxy": 48585600,
+      "separator_width": 120,
+      "separator_storage_proxy": 201600,
+      "separator_lu_flops_proxy": 24192000,
+      "faer_symbolic_report": {
+        "dimension": 1680,
+        "factor_nnz": null,
+        "nnz_a": 10904,
+        "numeric_scratch_bytes": 283200,
+        "requested_path": "FlopThreshold",
+        "selected_supernodal": true,
+        "solve_scratch_bytes": 13440
+      },
+      "symbolic_setup_us": 2945.632,
+      "probe_executed": true,
+      "probe_rho_sep": 0.020408471113434985,
+      "probe_total_us": 113.274,
+      "probe_calls": {
+        "rhs": 1,
+        "jvp": 1,
+        "pc": 1
+      },
+      "extract_wall_median_us": {
+        "simple_structural": 259.77,
+        "a1_cand1_symbolic": 1944.051,
+        "a1_cand2_separator": 332.899
+      },
+      "extract_share_of_wall": {
+        "simple_structural": 0.009203504481363018,
+        "a1_cand1_symbolic": 0.03463289012829261,
+        "a1_cand2_separator": 0.006122611277828676
+      },
+      "chosen_arm": {
+        "simple_structural": "p2",
+        "a1_cand1_symbolic": "pc_reuse",
+        "a1_cand2_separator": "pc_reuse"
+      },
+      "abstained": {
+        "simple_structural": false,
+        "a1_cand1_symbolic": false,
+        "a1_cand2_separator": false
+      }
+    },
+    {
+      "case_id": "S03_A2",
+      "group": "dirichlet_2d",
+      "geom": "dirichlet",
+      "shape": [
+        28,
+        36
+      ],
+      "K": 1.5,
+      "q_scale": 1.0,
+      "n": 1008,
+      "nnz": 4912,
+      "is_banded": true,
+      "lower_bandwidth": 28,
+      "upper_bandwidth": 28,
+      "cpr_colours": 7,
+      "banded_lu_work_proxy": 1608768,
+      "separator_width": 28,
+      "separator_storage_proxy": 28224,
+      "separator_lu_flops_proxy": 790272,
+      "faer_symbolic_report": {
+        "dimension": 1008,
+        "factor_nnz": null,
+        "nnz_a": 4912,
+        "numeric_scratch_bytes": 144064,
+        "requested_path": "FlopThreshold",
+        "selected_supernodal": true,
+        "solve_scratch_bytes": 8064
+      },
+      "symbolic_setup_us": 1405.804,
+      "probe_executed": true,
+      "probe_rho_sep": 0.06863994233066485,
+      "probe_total_us": 68.049,
+      "probe_calls": {
+        "rhs": 1,
+        "jvp": 1,
+        "pc": 1
+      },
+      "extract_wall_median_us": {
+        "simple_structural": 219.605,
+        "a1_cand1_symbolic": 818.305,
+        "a1_cand2_separator": 192.413
+      },
+      "extract_share_of_wall": {
+        "simple_structural": 0.011046711434675583,
+        "a1_cand1_symbolic": 0.038462285076315654,
+        "a1_cand2_separator": 0.01148980861923448
+      },
+      "chosen_arm": {
+        "simple_structural": "sparse_lu",
+        "a1_cand1_symbolic": "rc2_banded",
+        "a1_cand2_separator": "rc2_banded"
+      },
+      "abstained": {
+        "simple_structural": false,
+        "a1_cand1_symbolic": true,
+        "a1_cand2_separator": true
+      }
+    },
+    {
+      "case_id": "S03_A4",
+      "group": "dirichlet_2d",
+      "geom": "dirichlet",
+      "shape": [
+        28,
+        36
+      ],
+      "K": 2.0,
+      "q_scale": 1.0,
+      "n": 1008,
+      "nnz": 4912,
+      "is_banded": true,
+      "lower_bandwidth": 28,
+      "upper_bandwidth": 28,
+      "cpr_colours": 7,
+      "banded_lu_work_proxy": 1608768,
+      "separator_width": 28,
+      "separator_storage_proxy": 28224,
+      "separator_lu_flops_proxy": 790272,
+      "faer_symbolic_report": {
+        "dimension": 1008,
+        "factor_nnz": null,
+        "nnz_a": 4912,
+        "numeric_scratch_bytes": 144064,
+        "requested_path": "FlopThreshold",
+        "selected_supernodal": true,
+        "solve_scratch_bytes": 8064
+      },
+      "symbolic_setup_us": 1036.848,
+      "probe_executed": true,
+      "probe_rho_sep": 0.1144791177204935,
+      "probe_total_us": 69.08,
+      "probe_calls": {
+        "rhs": 1,
+        "jvp": 1,
+        "pc": 1
+      },
+      "extract_wall_median_us": {
+        "simple_structural": 130.587,
+        "a1_cand1_symbolic": 755.356,
+        "a1_cand2_separator": 194.517
+      },
+      "extract_share_of_wall": {
+        "simple_structural": 0.008651430374194387,
+        "a1_cand1_symbolic": 0.04546292792051024,
+        "a1_cand2_separator": 0.012197398487792726
+      },
+      "chosen_arm": {
+        "simple_structural": "sparse_lu",
+        "a1_cand1_symbolic": "rc2_banded",
+        "a1_cand2_separator": "rc2_banded"
+      },
+      "abstained": {
+        "simple_structural": false,
+        "a1_cand1_symbolic": true,
+        "a1_cand2_separator": true
+      }
+    },
+    {
+      "case_id": "S03_C1",
+      "group": "dirichlet_2d",
+      "geom": "dirichlet",
+      "shape": [
+        28,
+        36
+      ],
+      "K": 1.0,
+      "q_scale": 64.0,
+      "n": 1008,
+      "nnz": 4912,
+      "is_banded": true,
+      "lower_bandwidth": 28,
+      "upper_bandwidth": 28,
+      "cpr_colours": 7,
+      "banded_lu_work_proxy": 1608768,
+      "separator_width": 28,
+      "separator_storage_proxy": 28224,
+      "separator_lu_flops_proxy": 790272,
+      "faer_symbolic_report": {
+        "dimension": 1008,
+        "factor_nnz": null,
+        "nnz_a": 4912,
+        "numeric_scratch_bytes": 144064,
+        "requested_path": "FlopThreshold",
+        "selected_supernodal": true,
+        "solve_scratch_bytes": 8064
+      },
+      "symbolic_setup_us": 1256.411,
+      "probe_executed": true,
+      "probe_rho_sep": 0.04691175151652857,
+      "probe_total_us": 59.112,
+      "probe_calls": {
+        "rhs": 1,
+        "jvp": 1,
+        "pc": 1
+      },
+      "extract_wall_median_us": {
+        "simple_structural": 133.222,
+        "a1_cand1_symbolic": 758.132,
+        "a1_cand2_separator": 181.473
+      },
+      "extract_share_of_wall": {
+        "simple_structural": 0.006593566711669072,
+        "a1_cand1_symbolic": 0.034210453047582294,
+        "a1_cand2_separator": 0.008451434673334188
+      },
+      "chosen_arm": {
+        "simple_structural": "sparse_lu",
+        "a1_cand1_symbolic": "rc2_banded",
+        "a1_cand2_separator": "rc2_banded"
+      },
+      "abstained": {
+        "simple_structural": false,
+        "a1_cand1_symbolic": true,
+        "a1_cand2_separator": true
+      }
+    },
+    {
+      "case_id": "S03_D1",
+      "group": "dirichlet_3d_thin",
+      "geom": "dirichlet",
+      "shape": [
+        48,
+        8,
+        4
+      ],
+      "K": 2.0,
+      "q_scale": 1.0,
+      "n": 1536,
+      "nnz": 9536,
+      "is_banded": true,
+      "lower_bandwidth": 384,
+      "upper_bandwidth": 384,
+      "cpr_colours": 12,
+      "banded_lu_work_proxy": 453574656,
+      "separator_width": 32,
+      "separator_storage_proxy": 49152,
+      "separator_lu_flops_proxy": 1572864,
+      "faer_symbolic_report": {
+        "dimension": 1536,
+        "factor_nnz": null,
+        "nnz_a": 9536,
+        "numeric_scratch_bytes": 251904,
+        "requested_path": "FlopThreshold",
+        "selected_supernodal": true,
+        "solve_scratch_bytes": 12288
+      },
+      "symbolic_setup_us": 2476.465,
+      "probe_executed": true,
+      "probe_rho_sep": 0.1250839748623763,
+      "probe_total_us": 109.486,
+      "probe_calls": {
+        "rhs": 1,
+        "jvp": 1,
+        "pc": 1
+      },
+      "extract_wall_median_us": {
+        "simple_structural": 243.209,
+        "a1_cand1_symbolic": 1401.125,
+        "a1_cand2_separator": 302.651
+      },
+      "extract_share_of_wall": {
+        "simple_structural": 0.009258631479484077,
+        "a1_cand1_symbolic": 0.05182554835212233,
+        "a1_cand2_separator": 0.011419048570205148
+      },
+      "chosen_arm": {
+        "simple_structural": "sparse_lu",
+        "a1_cand1_symbolic": "sparse_lu",
+        "a1_cand2_separator": "sparse_lu"
+      },
+      "abstained": {
+        "simple_structural": false,
+        "a1_cand1_symbolic": false,
+        "a1_cand2_separator": false
+      }
+    },
+    {
+      "case_id": "PER_E2",
+      "group": "periodic_2d",
+      "geom": "periodic",
+      "shape": [
+        24,
+        32
+      ],
+      "K": 1.0,
+      "q_scale": 0.0,
+      "n": 768,
+      "nnz": 3840,
+      "is_banded": false,
+      "lower_bandwidth": 744,
+      "upper_bandwidth": 744,
+      "cpr_colours": 8,
+      "banded_lu_work_proxy": 850802688,
+      "separator_width": 48,
+      "separator_storage_proxy": 36864,
+      "separator_lu_flops_proxy": 1769472,
+      "faer_symbolic_report": {
+        "dimension": 768,
+        "factor_nnz": null,
+        "nnz_a": 3840,
+        "numeric_scratch_bytes": 111360,
+        "requested_path": "FlopThreshold",
+        "selected_supernodal": true,
+        "solve_scratch_bytes": 6144
+      },
+      "symbolic_setup_us": 768.751,
+      "probe_executed": true,
+      "probe_rho_sep": 2.8820610070558605e-16,
+      "probe_total_us": 42.029,
+      "probe_calls": {
+        "rhs": 1,
+        "jvp": 1,
+        "pc": 1
+      },
+      "extract_wall_median_us": {
+        "simple_structural": 100.51,
+        "a1_cand1_symbolic": 604.992,
+        "a1_cand2_separator": 116.039
+      },
+      "extract_share_of_wall": {
+        "simple_structural": 0.06567997495914198,
+        "a1_cand1_symbolic": 0.29900068202710317,
+        "a1_cand2_separator": 0.07553393002441008
+      },
+      "chosen_arm": {
+        "simple_structural": "s04_dc1",
+        "a1_cand1_symbolic": "s04_dc1",
+        "a1_cand2_separator": "s04_dc1"
+      },
+      "abstained": {
+        "simple_structural": false,
+        "a1_cand1_symbolic": false,
+        "a1_cand2_separator": false
+      }
+    },
+    {
+      "case_id": "PER_W2",
+      "group": "periodic_2d",
+      "geom": "periodic",
+      "shape": [
+        24,
+        32
+      ],
+      "K": 2.0,
+      "q_scale": 2.0,
+      "n": 768,
+      "nnz": 3840,
+      "is_banded": false,
+      "lower_bandwidth": 744,
+      "upper_bandwidth": 744,
+      "cpr_colours": 8,
+      "banded_lu_work_proxy": 850802688,
+      "separator_width": 48,
+      "separator_storage_proxy": 36864,
+      "separator_lu_flops_proxy": 1769472,
+      "faer_symbolic_report": {
+        "dimension": 768,
+        "factor_nnz": null,
+        "nnz_a": 3840,
+        "numeric_scratch_bytes": 111360,
+        "requested_path": "FlopThreshold",
+        "selected_supernodal": true,
+        "solve_scratch_bytes": 6144
+      },
+      "symbolic_setup_us": 1114.554,
+      "probe_executed": true,
+      "probe_rho_sep": 0.09095351551348387,
+      "probe_total_us": 47.569,
+      "probe_calls": {
+        "rhs": 1,
+        "jvp": 1,
+        "pc": 1
+      },
+      "extract_wall_median_us": {
+        "simple_structural": 111.15,
+        "a1_cand1_symbolic": 632.163,
+        "a1_cand2_separator": 141.598
+      },
+      "extract_share_of_wall": {
+        "simple_structural": 0.006395473282284626,
+        "a1_cand1_symbolic": 0.034703702951414714,
+        "a1_cand2_separator": 0.008154080201579083
+      },
+      "chosen_arm": {
+        "simple_structural": "sparse_lu",
+        "a1_cand1_symbolic": "sparse_lu",
+        "a1_cand2_separator": "sparse_lu"
+      },
+      "abstained": {
+        "simple_structural": false,
+        "a1_cand1_symbolic": false,
+        "a1_cand2_separator": false
+      }
+    },
+    {
+      "case_id": "SPH_16x32_E",
+      "group": "sphere",
+      "geom": "sphere",
+      "shape": [
+        16,
+        32
+      ],
+      "K": 1.0,
+      "q_scale": 0.0,
+      "n": 512,
+      "nnz": 2496,
+      "is_banded": true,
+      "lower_bandwidth": 32,
+      "upper_bandwidth": 32,
+      "cpr_colours": 8,
+      "banded_lu_work_proxy": 1064960,
+      "separator_width": 32,
+      "separator_storage_proxy": 16384,
+      "separator_lu_flops_proxy": 524288,
+      "faer_symbolic_report": {
+        "dimension": 512,
+        "factor_nnz": null,
+        "nnz_a": 2496,
+        "numeric_scratch_bytes": 73216,
+        "requested_path": "FlopThreshold",
+        "selected_supernodal": true,
+        "solve_scratch_bytes": 4096
+      },
+      "symbolic_setup_us": 572.541,
+      "probe_executed": true,
+      "probe_rho_sep": 2.1177445384257039e-16,
+      "probe_total_us": 33.624,
+      "probe_calls": {
+        "rhs": 1,
+        "jvp": 1,
+        "pc": 1
+      },
+      "extract_wall_median_us": {
+        "simple_structural": 76.004,
+        "a1_cand1_symbolic": 382.863,
+        "a1_cand2_separator": 89.469
+      },
+      "extract_share_of_wall": {
+        "simple_structural": 0.08918050945204982,
+        "a1_cand1_symbolic": 0.33169017196015865,
+        "a1_cand2_separator": 0.10414246503907566
+      },
+      "chosen_arm": {
+        "simple_structural": "s04_dc1",
+        "a1_cand1_symbolic": "s04_dc1",
+        "a1_cand2_separator": "s04_dc1"
+      },
+      "abstained": {
+        "simple_structural": false,
+        "a1_cand1_symbolic": false,
+        "a1_cand2_separator": false
+      }
+    },
+    {
+      "case_id": "SPH_16x32_V",
+      "group": "sphere",
+      "geom": "sphere",
+      "shape": [
+        16,
+        32
+      ],
+      "K": 2.0,
+      "q_scale": 1.0,
+      "n": 512,
+      "nnz": 2496,
+      "is_banded": true,
+      "lower_bandwidth": 32,
+      "upper_bandwidth": 32,
+      "cpr_colours": 8,
+      "banded_lu_work_proxy": 1064960,
+      "separator_width": 32,
+      "separator_storage_proxy": 16384,
+      "separator_lu_flops_proxy": 524288,
+      "faer_symbolic_report": {
+        "dimension": 512,
+        "factor_nnz": null,
+        "nnz_a": 2496,
+        "numeric_scratch_bytes": 73216,
+        "requested_path": "FlopThreshold",
+        "selected_supernodal": true,
+        "solve_scratch_bytes": 4096
+      },
+      "symbolic_setup_us": 500.816,
+      "probe_executed": true,
+      "probe_rho_sep": 0.0010523542469745698,
+      "probe_total_us": 33.463,
+      "probe_calls": {
+        "rhs": 1,
+        "jvp": 1,
+        "pc": 1
+      },
+      "extract_wall_median_us": {
+        "simple_structural": 81.033,
+        "a1_cand1_symbolic": 392.111,
+        "a1_cand2_separator": 94.388
+      },
+      "extract_share_of_wall": {
+        "simple_structural": 0.01703942579071742,
+        "a1_cand1_symbolic": 0.06500073188008305,
+        "a1_cand2_separator": 0.01622586525456187
+      },
+      "chosen_arm": {
+        "simple_structural": "sparse_lu",
+        "a1_cand1_symbolic": "rc2_banded",
+        "a1_cand2_separator": "rc2_banded"
+      },
+      "abstained": {
+        "simple_structural": false,
+        "a1_cand1_symbolic": true,
+        "a1_cand2_separator": true
+      }
+    },
+    {
+      "case_id": "SPH_32x64_E",
+      "group": "sphere",
+      "geom": "sphere",
+      "shape": [
+        32,
+        64
+      ],
+      "K": 1.0,
+      "q_scale": 0.0,
+      "n": 2048,
+      "nnz": 10112,
+      "is_banded": true,
+      "lower_bandwidth": 64,
+      "upper_bandwidth": 64,
+      "cpr_colours": 8,
+      "banded_lu_work_proxy": 16908288,
+      "separator_width": 64,
+      "separator_storage_proxy": 131072,
+      "separator_lu_flops_proxy": 8388608,
+      "faer_symbolic_report": {
+        "dimension": 2048,
+        "factor_nnz": null,
+        "nnz_a": 10112,
+        "numeric_scratch_bytes": 294784,
+        "requested_path": "FlopThreshold",
+        "selected_supernodal": true,
+        "solve_scratch_bytes": 16384
+      },
+      "symbolic_setup_us": 1631.661,
+      "probe_executed": true,
+      "probe_rho_sep": 2.8021653763554807e-16,
+      "probe_total_us": 69.521,
+      "probe_calls": {
+        "rhs": 1,
+        "jvp": 1,
+        "pc": 1
+      },
+      "extract_wall_median_us": {
+        "simple_structural": 259.259,
+        "a1_cand1_symbolic": 1304.122,
+        "a1_cand2_separator": 314.433
+      },
+      "extract_share_of_wall": {
+        "simple_structural": 0.07441424318103604,
+        "a1_cand1_symbolic": 0.2841246066146474,
+        "a1_cand2_separator": 0.08957985644796168
+      },
+      "chosen_arm": {
+        "simple_structural": "s04_dc1",
+        "a1_cand1_symbolic": "s04_dc1",
+        "a1_cand2_separator": "s04_dc1"
+      },
+      "abstained": {
+        "simple_structural": false,
+        "a1_cand1_symbolic": false,
+        "a1_cand2_separator": false
+      }
+    },
+    {
+      "case_id": "SPH_32x64_V",
+      "group": "sphere",
+      "geom": "sphere",
+      "shape": [
+        32,
+        64
+      ],
+      "K": 2.0,
+      "q_scale": 1.0,
+      "n": 2048,
+      "nnz": 10112,
+      "is_banded": true,
+      "lower_bandwidth": 64,
+      "upper_bandwidth": 64,
+      "cpr_colours": 8,
+      "banded_lu_work_proxy": 16908288,
+      "separator_width": 64,
+      "separator_storage_proxy": 131072,
+      "separator_lu_flops_proxy": 8388608,
+      "faer_symbolic_report": {
+        "dimension": 2048,
+        "factor_nnz": null,
+        "nnz_a": 10112,
+        "numeric_scratch_bytes": 294784,
+        "requested_path": "FlopThreshold",
+        "selected_supernodal": true,
+        "solve_scratch_bytes": 16384
+      },
+      "symbolic_setup_us": 2352.0,
+      "probe_executed": true,
+      "probe_rho_sep": 0.009846912804122485,
+      "probe_total_us": 96.783,
+      "probe_calls": {
+        "rhs": 1,
+        "jvp": 1,
+        "pc": 1
+      },
+      "extract_wall_median_us": {
+        "simple_structural": 266.734,
+        "a1_cand1_symbolic": 1321.074,
+        "a1_cand2_separator": 341.755
+      },
+      "extract_share_of_wall": {
+        "simple_structural": 0.00171732176995358,
+        "a1_cand1_symbolic": 0.04189754881988257,
+        "a1_cand2_separator": 0.010454049991132157
+      },
+      "chosen_arm": {
+        "simple_structural": "p2",
+        "a1_cand1_symbolic": "pc_reuse",
+        "a1_cand2_separator": "pc_reuse"
+      },
+      "abstained": {
+        "simple_structural": false,
+        "a1_cand1_symbolic": false,
+        "a1_cand2_separator": false
+      }
+    }
+  ]
+}
