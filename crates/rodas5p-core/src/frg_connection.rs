@@ -754,7 +754,6 @@ pub fn audit_projection(
     })
 }
 
-
 /// Outwardly enclosed single-vector pencil defect contraction ratio
 /// `theta = ||D_0^(-1) (D - D_0) v||_2 / ||v||_2` (FRG Part I Sec. XVI.D, Eqs. 256-259).
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]

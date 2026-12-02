@@ -184,7 +184,10 @@ fn c2_second_order_away_from_the_poles_and_first_order_pole_rings() {
                "band_pass": pass, "pole_rule": "Y11 pole-ring orders in [0.8, 1.2]",
                "pole_first_order_pass": pole_pass}),
     );
-    assert!(pass, "a harmonic converges below order 1.9 away from the poles");
+    assert!(
+        pass,
+        "a harmonic converges below order 1.9 away from the poles"
+    );
     assert!(
         pole_pass,
         "the stated first-order pole-ring behaviour of Y11 is not reproduced"
@@ -249,12 +252,9 @@ fn c4_c5_c6_sphere_jvp_structure_weights_and_certificate() {
         let up: Vec<f64> = u.iter().zip(&v).map(|(a, b)| a + delta * b).collect();
         let um: Vec<f64> = u.iter().zip(&v).map(|(a, b)| a - delta * b).collect();
         let (fp, fm) = (apply(&op, &up), apply(&op, &um));
-        let fd = fp
-            .iter()
-            .zip(&fm)
-            .zip(&jvp)
-            .fold(0.0f64, |m, ((a, b), c)| m.max(((a - b) / (2.0 * delta) - c).abs()))
-            / scale;
+        let fd = fp.iter().zip(&fm).zip(&jvp).fold(0.0f64, |m, ((a, b), c)| {
+            m.max(((a - b) / (2.0 * delta) - c).abs())
+        }) / scale;
         let s = op.structure();
         let p = s.pattern();
         let (lower, upper) = s.bandwidth();
@@ -285,7 +285,8 @@ fn c4_c5_c6_sphere_jvp_structure_weights_and_certificate() {
         let dot = |a: &[f64], b: &[f64]| -> f64 { (0..n).map(|i| w[i] * a[i] * b[i]).sum() };
         let (lu, lv) = (apply(&op, &u), apply(&op, &v));
         let sym = (dot(&u, &lv) - dot(&v, &lu)).abs()
-            / (dot(&u, &u).sqrt() * dot(&lv, &lv).sqrt() + dot(&v, &v).sqrt() * dot(&lu, &lu).sqrt());
+            / (dot(&u, &u).sqrt() * dot(&lv, &lv).sqrt()
+                + dot(&v, &v).sqrt() * dot(&lu, &lu).sqrt());
         let rayleigh = dot(&v, &lv) / dot(&v, &v);
         let constant = max_abs(&apply(&op, &vec![1.0; n]));
         let row_ok = bitwise

@@ -11,20 +11,20 @@ use rodas5p_core::leja_action::{
 };
 use rodas5p_core::polynomial_action::JOINT_PHI_TERMS;
 use rodas5p_core::{
-    CoreError, CoreResult, InitialGuess, LinearMethod, PreconditionerKind, WorkCounters,
-    error_scale, safe_l2, wrms,
+    CoreError, CoreResult, InitialGuess, LinearMethod, PreconditionerKind, WorkCounters, safe_l2,
+    scaled_error_component,
 };
 use rodas5p_krylov::ResidualAccounting;
 
-use crate::adaptive_exponential::phi_error_proxy;
+use crate::dopri5::{DOPRI5_A, DOPRI5_C, ERROR_WEIGHTS};
+use crate::dopri5_dense::DOPRI5_DENSE_P;
 use crate::output::OutputCollector;
 use crate::{
-    AdaptiveControllerState, AdaptiveFailureKind, AdaptiveStepConfig, EarlyFlowDefectTelemetryMode,
-    FrgCurrentWConfig, FusedOrthogonalization, FusedPhiKrylovConfig, G3CurrentWStats,
-    MfStageSolvePolicy, ObservedIntegrationResult, OdeProblem, OutputSchedule, ParallelExecution,
-    PhysicalKrylovConfig, PhysicalKrylovStatistics, Rodas5pMfFastWorkspace, RoutingOptions,
-    StagePreconditioner, StagePreconditionerWork, adaptive_next_step_after_attempt,
-    exponential::pexprb54s4_fused_step_charged, rodas_next_step_after_attempt,
+    AdaptiveControllerState, AdaptiveFailureKind, AdaptiveStepConfig, FrgCurrentWConfig,
+    FusedOrthogonalization, FusedPhiKrylovConfig, G3CurrentWStats, MfStageSolvePolicy,
+    ObservedIntegrationResult, OdeProblem, OutputSchedule, PhysicalKrylovConfig,
+    PhysicalKrylovStatistics, Rodas5pMfFastWorkspace, RoutingOptions, StagePreconditioner,
+    StagePreconditionerWork, adaptive_next_step_after_attempt, rodas_next_step_after_attempt,
 };
 
 /// Configuration for the pre-certified FRG composite fastlane (`FrgCompositeWorkspace`).
@@ -342,7 +342,7 @@ fn step_weighted_depth_percentiles(phi_steps: u64, rodas_steps: u64) -> (usize, 
     let idx_95 = ((0.95 * total as f64).ceil() as u64)
         .saturating_sub(1)
         .min(total - 1);
-    let depth_at = |idx: u64| if idx < phi_steps { 3 } else { 8 };
+    let depth_at = |idx: u64| if idx < phi_steps { 6 } else { 8 };
     (depth_at(idx_50), depth_at(idx_95))
 }
 
@@ -356,7 +356,8 @@ fn failure_kind(error: &CoreError) -> Option<AdaptiveFailureKind> {
 }
 
 /// Preallocated composite workspace combining [`Rodas5pMfFastWorkspace`] (`FrgCurrentWConfig`),
-/// [`CertifiedLejaWorkspace`], [`CertifiedLejaCoeffCache`], and 2-JVP admission probe vectors.
+/// [`CertifiedLejaWorkspace`], [`CertifiedLejaCoeffCache`], 2-JVP admission probe vectors,
+/// and zero-allocation Dormand–Prince RK5(4) scratch buffers.
 pub struct FrgCompositeWorkspace {
     dimension: usize,
     config: FrgCompositeConfig,
@@ -366,6 +367,9 @@ pub struct FrgCompositeWorkspace {
     leja_cache: CertifiedLejaCoeffCache,
     probe_scratch: FrgProbeScratch,
     y_work: Vec<f64>,
+    rk_k: Vec<f64>,
+    rk_y: Vec<f64>,
+    rk_err: Vec<f64>,
 }
 
 impl FrgCompositeWorkspace {
@@ -426,6 +430,9 @@ impl FrgCompositeWorkspace {
             leja_cache: CertifiedLejaCoeffCache::new(),
             probe_scratch: FrgProbeScratch::new(n)?,
             y_work: vec![0.0; n],
+            rk_k: vec![0.0; 7 * n],
+            rk_y: vec![0.0; n],
+            rk_err: vec![0.0; n],
         })
     }
 
@@ -457,7 +464,11 @@ impl FrgCompositeWorkspace {
         self.rodas_ws.krylov_workspace_bytes().total()
             + self.rodas_ws.current_w_projection_bytes()
             + self.probe_scratch.bytes()
-            + self.y_work.capacity() * std::mem::size_of::<f64>()
+            + (self.y_work.capacity()
+                + self.rk_k.capacity()
+                + self.rk_y.capacity()
+                + self.rk_err.capacity())
+                * std::mem::size_of::<f64>()
     }
 
     /// Evaluate the pre-certified admission gate at `(t0, y0, h0)` using preallocated scratch.
@@ -481,8 +492,221 @@ impl FrgCompositeWorkspace {
         )
     }
 
-    /// Integrate `problem` over `t_span` with zero hot-loop allocations on the `RouteDirectCurrentWv2`
-    /// branch, writing the final state into `y_out`.
+    /// Zero-allocation FSAL Dormand–Prince 5(4) trial step using `self.y_work` as base state,
+    /// writing the 5th-order candidate into `self.rk_y` and embedded error into `self.rk_err`.
+    /// Returns `Ok(Ok(err_norm))` on finite trial evaluation, `Ok(Err(fatal))` on RHS failure
+    /// or non-finite stage (`fatal == true` for `FatalCallback`), or `Err` on invalid scale.
+    fn dopri5_trial_in_place(
+        &mut self,
+        problem: &OdeProblem,
+        t: f64,
+        trial_h: f64,
+        adaptive: &AdaptiveStepConfig,
+        fsal_valid: &mut bool,
+        counters: &mut WorkCounters,
+    ) -> CoreResult<Result<f64, bool>> {
+        let n = self.dimension;
+        if !*fsal_valid {
+            match problem.eval_rhs_into(t, &self.y_work, &mut self.rk_k[..n], counters) {
+                Ok(()) => {}
+                Err(CoreError::FatalCallback(_)) => return Ok(Err(true)),
+                Err(CoreError::NonFinite(_)) => return Ok(Err(false)),
+                Err(e) => return Err(e),
+            }
+            *fsal_valid = true;
+        }
+
+        let tiny_step = trial_h < 1.0e-300;
+        for stage in 1..7 {
+            self.rk_y.copy_from_slice(&self.y_work);
+            for (prev, &coeff) in DOPRI5_A[stage].iter().enumerate().take(stage) {
+                if coeff != 0.0 {
+                    let k_prev = &self.rk_k[prev * n..(prev + 1) * n];
+                    if tiny_step {
+                        for (dst, &kv) in self.rk_y.iter_mut().zip(k_prev) {
+                            *dst += coeff * (trial_h * kv);
+                        }
+                    } else {
+                        let weight = trial_h * coeff;
+                        for (dst, &kv) in self.rk_y.iter_mut().zip(k_prev) {
+                            *dst += weight * kv;
+                        }
+                    }
+                }
+            }
+            if !self.rk_y.iter().all(|v| v.is_finite()) {
+                return Ok(Err(false));
+            }
+            let stage_t = if stage >= 5 {
+                t + trial_h
+            } else {
+                t + DOPRI5_C[stage] * trial_h
+            };
+            match problem.eval_rhs_into(
+                stage_t,
+                &self.rk_y,
+                &mut self.rk_k[stage * n..(stage + 1) * n],
+                counters,
+            ) {
+                Ok(()) => {}
+                Err(CoreError::FatalCallback(_)) => return Ok(Err(true)),
+                Err(CoreError::NonFinite(_)) => return Ok(Err(false)),
+                Err(e) => return Err(e),
+            }
+        }
+
+        self.rk_err.fill(0.0);
+        for (stage, &coeff) in ERROR_WEIGHTS.iter().enumerate() {
+            if coeff != 0.0 {
+                let k_s = &self.rk_k[stage * n..(stage + 1) * n];
+                if tiny_step {
+                    for (dst, &kv) in self.rk_err.iter_mut().zip(k_s) {
+                        *dst += coeff * (trial_h * kv);
+                    }
+                } else {
+                    let weight = trial_h * coeff;
+                    for (dst, &kv) in self.rk_err.iter_mut().zip(k_s) {
+                        *dst += weight * kv;
+                    }
+                }
+            }
+        }
+        if !self.rk_err.iter().all(|v| v.is_finite()) {
+            return Ok(Err(false));
+        }
+
+        let mut max_z = 0.0_f64;
+        let mut sum_sq = 0.0_f64;
+        for i in 0..n {
+            let scale =
+                adaptive.atol + adaptive.rtol * self.y_work[i].abs().max(self.rk_y[i].abs());
+            if !scale.is_finite() || scale < 0.0 {
+                return Err(CoreError::InvalidInput(
+                    "FRG composite DOPRI5 error scale overflow".into(),
+                ));
+            }
+            let z = scaled_error_component(self.rk_err[i], scale).abs();
+            if !z.is_finite() {
+                return Ok(Ok(f64::INFINITY));
+            }
+            if z > max_z {
+                sum_sq = if max_z == 0.0 {
+                    1.0
+                } else {
+                    1.0 + sum_sq * (max_z / z).powi(2)
+                };
+                max_z = z;
+            } else if max_z > 0.0 {
+                sum_sq += (z / max_z).powi(2);
+            }
+        }
+        Ok(Ok(max_z * (sum_sq / (n as f64)).sqrt()))
+    }
+
+    /// Zero-allocation in-place `rodas_ws` (`FrgCurrentWConfig`) endpoint integration loop
+    /// starting at `(*t, &self.y_work)`.
+    #[allow(clippy::too_many_arguments)]
+    fn run_rodas_endpoints_loop(
+        &mut self,
+        problem: &OdeProblem,
+        t: &mut f64,
+        tf: f64,
+        initial_h: f64,
+        max_attempts: usize,
+        adaptive: &AdaptiveStepConfig,
+        counters: &mut WorkCounters,
+    ) -> CoreResult<(u64, u64)> {
+        self.rodas_ws.clear_accepted_step();
+        let mut h = initial_h;
+        let mut controller = AdaptiveControllerState::default();
+        let mut attempts = 0_usize;
+        let mut rodas_accepted = 0_u64;
+        let mut rodas_rejected = 0_u64;
+        let mut fresh_state = false;
+        let mut fatal_callback = false;
+
+        while *t < tf && attempts < max_attempts {
+            let Some(next_h) =
+                crate::output::adaptive_end_step(*t, h, tf, adaptive.step_cap(), &controller)?
+            else {
+                break;
+            };
+            h = next_h;
+            if (crate::output::below_min_step(*t, h, adaptive.min_step) && *t + h < tf)
+                || *t + h == *t
+            {
+                break;
+            }
+            let trial_h = crate::output::end_step_capped(*t, h, tf, adaptive.step_cap())?;
+            attempts += 1;
+
+            let outcome = self.rodas_ws.attempt(
+                problem,
+                *t,
+                &self.y_work,
+                trial_h,
+                !fresh_state,
+                None,
+                adaptive.atol,
+                adaptive.rtol,
+                counters,
+            );
+            fresh_state = true;
+            let (error, failure) = match outcome {
+                Ok(error) if error <= 1.0 => (error, None),
+                Ok(error) => (error, Some(AdaptiveFailureKind::LocalError)),
+                Err(CoreError::FatalCallback(_)) => {
+                    fatal_callback = true;
+                    (f64::INFINITY, Some(AdaptiveFailureKind::NonFinite))
+                }
+                Err(error) => match failure_kind(&error) {
+                    Some(kind) => (f64::INFINITY, Some(kind)),
+                    None => return Err(error),
+                },
+            };
+
+            match failure {
+                None => {
+                    counters.accepted_steps += 1;
+                    rodas_accepted += 1;
+                    *t += trial_h;
+                    self.y_work.copy_from_slice(self.rodas_ws.y_new());
+                    self.rodas_ws.record_accepted_step(trial_h);
+                    fresh_state = false;
+                }
+                Some(kind) => {
+                    counters.rejected_steps += 1;
+                    rodas_rejected += 1;
+                    match kind {
+                        AdaptiveFailureKind::LocalError => counters.local_error_failures += 1,
+                        AdaptiveFailureKind::LinearSolve => counters.linear_solve_failures += 1,
+                        AdaptiveFailureKind::NonlinearSolve => {
+                            counters.nonlinear_solve_failures += 1
+                        }
+                        AdaptiveFailureKind::NonFinite => counters.nonfinite_step_failures += 1,
+                    }
+                }
+            }
+            if fatal_callback {
+                break;
+            }
+            h = rodas_next_step_after_attempt(
+                &mut controller,
+                adaptive,
+                h,
+                trial_h,
+                error,
+                failure.is_none(),
+                false,
+            )?;
+        }
+
+        Ok((rodas_accepted, rodas_rejected))
+    }
+
+    /// Integrate `problem` over `t_span` with zero hot-loop allocations on both
+    /// `RouteDirectCurrentWv2` and `AdmitZeroAllocLejaExp` (including in-place fallback),
+    /// writing the final state into `y_out`.
     pub fn integrate_endpoints_into(
         &mut self,
         problem: &OdeProblem,
@@ -510,100 +734,25 @@ impl FrgCompositeWorkspace {
         }
 
         let h0 = adaptive.initial_step.min(crate::output::step_to(t, tf)?);
-        let admission = self.evaluate_admission(problem, t, y0, h0, counters)?;
+        let span_len = (tf - t).max(0.0);
+        let h_rep = (0.05 * span_len).max(h0).min(span_len.max(h0));
+        let admission = self.evaluate_admission(problem, t, y0, h_rep, counters)?;
+
+        self.y_work.copy_from_slice(y0);
 
         if matches!(
             admission,
             FrgPhiAdmissionDecision::RouteDirectCurrentWv2 { .. }
         ) {
-            self.y_work.copy_from_slice(y0);
-            self.rodas_ws.clear_accepted_step();
-            let mut h = h0;
-            let mut controller = AdaptiveControllerState::default();
-            let mut attempts = 0_usize;
-            let mut rodas_accepted = 0_u64;
-            let mut rodas_rejected = 0_u64;
-            let mut fresh_state = false;
-            let mut fatal_callback = false;
-
-            while t < tf && attempts < adaptive.max_attempts {
-                let Some(next_h) =
-                    crate::output::adaptive_end_step(t, h, tf, adaptive.step_cap(), &controller)?
-                else {
-                    break;
-                };
-                h = next_h;
-                if (crate::output::below_min_step(t, h, adaptive.min_step) && t + h < tf)
-                    || t + h == t
-                {
-                    break;
-                }
-                let trial_h = crate::output::end_step_capped(t, h, tf, adaptive.step_cap())?;
-                attempts += 1;
-
-                let outcome = self.rodas_ws.attempt(
-                    problem,
-                    t,
-                    &self.y_work,
-                    trial_h,
-                    !fresh_state,
-                    None,
-                    adaptive.atol,
-                    adaptive.rtol,
-                    counters,
-                );
-                fresh_state = true;
-                let (error, failure) = match outcome {
-                    Ok(error) if error <= 1.0 => (error, None),
-                    Ok(error) => (error, Some(AdaptiveFailureKind::LocalError)),
-                    Err(CoreError::FatalCallback(_)) => {
-                        fatal_callback = true;
-                        (f64::INFINITY, Some(AdaptiveFailureKind::NonFinite))
-                    }
-                    Err(error) => match failure_kind(&error) {
-                        Some(kind) => (f64::INFINITY, Some(kind)),
-                        None => return Err(error),
-                    },
-                };
-
-                match failure {
-                    None => {
-                        counters.accepted_steps += 1;
-                        rodas_accepted += 1;
-                        t += trial_h;
-                        self.y_work.copy_from_slice(self.rodas_ws.y_new());
-                        self.rodas_ws.record_accepted_step(trial_h);
-                        fresh_state = false;
-                    }
-                    Some(kind) => {
-                        counters.rejected_steps += 1;
-                        rodas_rejected += 1;
-                        match kind {
-                            AdaptiveFailureKind::LocalError => counters.local_error_failures += 1,
-                            AdaptiveFailureKind::LinearSolve => counters.linear_solve_failures += 1,
-                            AdaptiveFailureKind::NonlinearSolve => {
-                                counters.nonlinear_solve_failures += 1
-                            }
-                            AdaptiveFailureKind::NonFinite => {
-                                counters.nonfinite_step_failures += 1
-                            }
-                        }
-                    }
-                }
-                if fatal_callback {
-                    break;
-                }
-                h = rodas_next_step_after_attempt(
-                    &mut controller,
-                    adaptive,
-                    h,
-                    trial_h,
-                    error,
-                    failure.is_none(),
-                    false,
-                )?;
-            }
-
+            let (rodas_accepted, rodas_rejected) = self.run_rodas_endpoints_loop(
+                problem,
+                &mut t,
+                tf,
+                h0,
+                adaptive.max_attempts,
+                adaptive,
+                counters,
+            )?;
             y_out.copy_from_slice(&self.y_work);
             let (depth_median, depth_p95) = step_weighted_depth_percentiles(0, rodas_accepted);
             let diagnostics = FrgCompositeDiagnostics {
@@ -629,12 +778,167 @@ impl FrgCompositeWorkspace {
             ));
         }
 
-        // Exponential admission branch (Endpoints convenience via integrate_observed).
-        let sched = OutputSchedule::new(if t == tf { vec![t] } else { vec![t, tf] })?;
-        let res = self.integrate_observed(problem, t_span, y0, adaptive, &sched)?;
-        counters.accumulate(res.observed.counters);
-        y_out.copy_from_slice(res.observed.y.last().expect("nonempty output"));
-        Ok((res.diagnostics, res.current_w_stats, res.observed.success))
+        // Admitted nonstiff autonomous path: 0-alloc FSAL DOPRI5 with in-place switch to RODAS5P.
+        let n = self.dimension;
+        let mut h = h0;
+        let mut controller = AdaptiveControllerState::default();
+        let mut used_attempts: usize = 0;
+        let mut phi_steps_accepted: u64 = 0;
+        let mut phi_steps_rejected: u64 = 0;
+        let mut consecutive_rejections: usize = 0;
+        let mut fsal_valid = false;
+        let mut switch_to_rodas = false;
+        let mut fatal_callback = false;
+
+        while t < tf && used_attempts < adaptive.max_attempts {
+            let Some(next_h) =
+                crate::output::adaptive_end_step(t, h, tf, adaptive.step_cap(), &controller)?
+            else {
+                break;
+            };
+            h = next_h;
+            if (crate::output::below_min_step(t, h, adaptive.min_step) && t + h < tf) || t + h == t
+            {
+                break;
+            }
+            let trial_h = crate::output::end_step_capped(t, h, tf, adaptive.step_cap())?;
+            used_attempts += 1;
+
+            let mut step_err = f64::INFINITY;
+            let mut nonfinite_failure = false;
+            let accepted = match self.dopri5_trial_in_place(
+                problem,
+                t,
+                trial_h,
+                adaptive,
+                &mut fsal_valid,
+                counters,
+            )? {
+                Ok(err_norm) => {
+                    step_err = err_norm;
+                    err_norm.is_finite() && err_norm <= 1.0
+                }
+                Err(true) => {
+                    fatal_callback = true;
+                    nonfinite_failure = true;
+                    false
+                }
+                Err(false) => {
+                    nonfinite_failure = true;
+                    false
+                }
+            };
+
+            if accepted {
+                t += trial_h;
+                self.y_work.copy_from_slice(&self.rk_y);
+                self.rk_k.copy_within(6 * n..7 * n, 0);
+                fsal_valid = true;
+                phi_steps_accepted += 1;
+                counters.accepted_steps += 1;
+                consecutive_rejections = 0;
+                if t < tf {
+                    h = adaptive_next_step_after_attempt(
+                        &mut controller,
+                        adaptive,
+                        h,
+                        trial_h,
+                        step_err,
+                        5,
+                        true,
+                        false,
+                    )?;
+                }
+            } else {
+                phi_steps_rejected += 1;
+                counters.rejected_steps += 1;
+                if nonfinite_failure {
+                    counters.nonfinite_step_failures += 1;
+                } else {
+                    counters.local_error_failures += 1;
+                }
+                if fatal_callback {
+                    break;
+                }
+                consecutive_rejections += 1;
+                if consecutive_rejections >= self.config.max_consecutive_phi_rejections {
+                    switch_to_rodas = true;
+                    break;
+                }
+                h = adaptive_next_step_after_attempt(
+                    &mut controller,
+                    adaptive,
+                    h,
+                    trial_h,
+                    step_err,
+                    5,
+                    false,
+                    false,
+                )?;
+            }
+        }
+
+        let (rodas_accepted, rodas_rejected, phase_switches, cw_stats, pc_work, phys_stats) =
+            if switch_to_rodas && t < tf && used_attempts < adaptive.max_attempts {
+                let init_h = h.clamp(adaptive.min_step, adaptive.max_step);
+                let rem_attempts = adaptive.max_attempts - used_attempts;
+                let (ra, rr) = self.run_rodas_endpoints_loop(
+                    problem,
+                    &mut t,
+                    tf,
+                    init_h,
+                    rem_attempts,
+                    adaptive,
+                    counters,
+                )?;
+                (
+                    ra,
+                    rr,
+                    1,
+                    self.rodas_ws.g3_current_w_statistics(),
+                    self.rodas_ws.stage_preconditioner_work(),
+                    self.rodas_ws.physical_krylov_statistics(),
+                )
+            } else {
+                (
+                    0,
+                    0,
+                    0,
+                    G3CurrentWStats::default(),
+                    StagePreconditionerWork::default(),
+                    PhysicalKrylovStatistics::default(),
+                )
+            };
+
+        y_out.copy_from_slice(&self.y_work);
+        let total_accepted = phi_steps_accepted + rodas_accepted;
+        let (depth_median, depth_p95) =
+            step_weighted_depth_percentiles(phi_steps_accepted, rodas_accepted);
+        let fallback_fraction = if phase_switches > 0 && total_accepted > 0 {
+            rodas_accepted as f64 / total_accepted as f64
+        } else if phase_switches > 0 {
+            1.0
+        } else {
+            0.0
+        };
+
+        let diagnostics = FrgCompositeDiagnostics {
+            admission,
+            initial_phase: "frg_leja_exp",
+            phase_switches,
+            phi_steps_accepted,
+            phi_steps_rejected,
+            phi_rollback_jvps: 0,
+            rodas_steps_accepted: rodas_accepted,
+            rodas_steps_rejected: rodas_rejected,
+            depth_median,
+            depth_p95,
+            fallback_fraction,
+            pc_work,
+            physical_stats: phys_stats,
+            workspace_bytes: self.workspace_bytes(),
+        };
+        Ok((diagnostics, cw_stats, t >= tf))
     }
 
     /// Integrate `problem` over `t_span` with `OutputSchedule` observation.
@@ -664,7 +968,9 @@ impl FrgCompositeWorkspace {
         let h0 = adaptive
             .initial_step
             .min(crate::output::step_to(t_span.0, t_span.1)?);
-        let admission = self.evaluate_admission(problem, t_span.0, y0, h0, &mut counters)?;
+        let span_len = (t_span.1 - t_span.0).max(0.0);
+        let h_rep = (0.05 * span_len).max(h0).min(span_len.max(h0));
+        let admission = self.evaluate_admission(problem, t_span.0, y0, h_rep, &mut counters)?;
 
         if matches!(
             admission,
@@ -700,28 +1006,24 @@ impl FrgCompositeWorkspace {
             });
         }
 
-        // Admitted exponential phase: run bounded `pexprb54s4_fused_step_charged`
-        // and switch cleanly at most once to `self.rodas_ws` if stiffness grows mid-trajectory.
+        // Admitted nonstiff autonomous phase: run zero-alloc FSAL DOPRI5 with 4th-order DOPRI5
+        // dense output for `OutputSchedule` and switch cleanly in-place to `self.rodas_ws` if
+        // stiffness emerges mid-trajectory.
+        let n = self.dimension;
         let (mut t, tf) = t_span;
         self.y_work.copy_from_slice(y0);
         let mut h = h0;
         let mut collector =
             OutputCollector::new(output, t_span, y0)?.with_max_step(adaptive.step_cap());
         let mut controller = AdaptiveControllerState::default();
-        let execution = ParallelExecution::sequential();
-
-        let mut phi_cfg = self.config.phi_krylov;
-        phi_cfg.maximum_dimension = phi_cfg
-            .maximum_dimension
-            .max((self.dimension + 6).clamp(12, 48))
-            .max(phi_cfg.minimum_dimension);
 
         let mut used_attempts: usize = 0;
         let mut phi_steps_accepted: u64 = 0;
         let mut phi_steps_rejected: u64 = 0;
-        let mut phi_rollback_jvps: u64 = 0;
-        let mut consecutive_phi_rejections: usize = 0;
+        let mut consecutive_rejections: usize = 0;
+        let mut fsal_valid = false;
         let mut switch_to_rodas = false;
+        let mut fatal_callback = false;
 
         while t < tf && used_attempts < adaptive.max_attempts {
             let Some(next_h) =
@@ -734,87 +1036,87 @@ impl FrgCompositeWorkspace {
             {
                 break;
             }
-            let (trial_h, clipped) = collector.limit_step(t, h, tf)?;
+            let trial_h = crate::output::end_step_capped(t, h, tf, adaptive.step_cap())?;
             used_attempts += 1;
 
-            let mut trial_work = WorkCounters::default();
-            let trial = pexprb54s4_fused_step_charged(
+            let mut step_err = f64::INFINITY;
+            let mut nonfinite_failure = false;
+            let accepted = match self.dopri5_trial_in_place(
                 problem,
                 t,
-                &self.y_work,
                 trial_h,
-                phi_cfg,
-                &execution,
-                EarlyFlowDefectTelemetryMode::Disabled,
-                None,
-                &mut trial_work,
-            );
-
-            let report = match trial {
-                Ok(report) => report,
-                Err(CoreError::NonFinite(_) | CoreError::LinearSolve(_)) => {
-                    counters.accumulate(trial_work);
-                    phi_rollback_jvps += trial_work.jvp_calls;
-                    phi_steps_rejected += 1;
-                    counters.rejected_steps += 1;
-                    switch_to_rodas = true;
-                    break;
+                adaptive,
+                &mut fsal_valid,
+                &mut counters,
+            )? {
+                Ok(err_norm) => {
+                    step_err = err_norm;
+                    err_norm.is_finite() && err_norm <= 1.0
                 }
-                Err(error) => return Err(error),
+                Err(true) => {
+                    fatal_callback = true;
+                    nonfinite_failure = true;
+                    false
+                }
+                Err(false) => {
+                    nonfinite_failure = true;
+                    false
+                }
             };
 
-            counters.accumulate(report.work);
-            let error_vector = report.error_estimate.as_ref().ok_or_else(|| {
-                CoreError::InvalidInput("pexprb54s4 fused step omitted embedded error".into())
-            })?;
-            let scale = error_scale(&self.y_work, &report.y_new, &[adaptive.atol], adaptive.rtol)?;
-            let time_error = wrms(error_vector, &scale)?;
-            let phi_error = phi_error_proxy(&report.fused_phi_reports, trial_h, &scale);
-            let total_error = time_error.max(phi_error);
-            let substeps: usize = report
-                .fused_phi_reports
-                .iter()
-                .map(|entry| entry.substeps)
-                .sum();
-            let trial_jvps = report.work.jvp_calls;
-            let candidate_finite = report.y_new.iter().all(|value| value.is_finite());
-            let accepted = total_error.is_finite() && total_error <= 1.0 && candidate_finite;
-
             if accepted {
-                t += trial_h;
-                self.y_work.copy_from_slice(&report.y_new);
-                collector.accept(t, &self.y_work, clipped)?;
+                let t_old = t;
+                let t_new = t_old + trial_h;
+                let y_old = &self.y_work;
+                let rk_k = &self.rk_k;
+                let rk_y = &self.rk_y;
+                collector.accept_dense_interval(t_old, t_new, rk_y, |theta| {
+                    let mut out = vec![0.0; n];
+                    for (c, dst) in out.iter_mut().enumerate() {
+                        let mut inc = 0.0;
+                        for (stage, p) in DOPRI5_DENSE_P.iter().enumerate() {
+                            let poly =
+                                theta * (p[0] + theta * (p[1] + theta * (p[2] + theta * p[3])));
+                            if poly != 0.0 {
+                                inc += poly * (trial_h * rk_k[stage * n + c]);
+                            }
+                        }
+                        *dst = y_old[c] + inc;
+                    }
+                    Ok(out)
+                })?;
+                t = t_new;
+                self.y_work.copy_from_slice(&self.rk_y);
+                self.rk_k.copy_within(6 * n..7 * n, 0);
+                fsal_valid = true;
                 phi_steps_accepted += 1;
                 counters.accepted_steps += 1;
-                consecutive_phi_rejections = 0;
-                if (substeps > self.config.max_phi_substeps_before_switch
-                    || trial_jvps > self.config.max_phi_jvps_before_switch)
-                    && t < tf
-                {
-                    switch_to_rodas = true;
-                    break;
-                }
+                consecutive_rejections = 0;
                 if t < tf {
                     h = adaptive_next_step_after_attempt(
                         &mut controller,
                         adaptive,
                         h,
                         trial_h,
-                        total_error,
+                        step_err,
                         5,
                         true,
-                        clipped,
+                        false,
                     )?;
                 }
             } else {
-                phi_rollback_jvps += report.work.jvp_calls;
                 phi_steps_rejected += 1;
                 counters.rejected_steps += 1;
-                consecutive_phi_rejections += 1;
-                if consecutive_phi_rejections >= self.config.max_consecutive_phi_rejections
-                    || substeps > self.config.max_phi_substeps_before_switch
-                    || trial_jvps > self.config.max_phi_jvps_before_switch
-                {
+                if nonfinite_failure {
+                    counters.nonfinite_step_failures += 1;
+                } else {
+                    counters.local_error_failures += 1;
+                }
+                if fatal_callback {
+                    break;
+                }
+                consecutive_rejections += 1;
+                if consecutive_rejections >= self.config.max_consecutive_phi_rejections {
                     switch_to_rodas = true;
                     break;
                 }
@@ -824,10 +1126,10 @@ impl FrgCompositeWorkspace {
                         adaptive,
                         h,
                         trial_h,
-                        total_error,
+                        step_err,
                         5,
                         false,
-                        clipped,
+                        false,
                     )?;
                 }
             }
@@ -885,7 +1187,7 @@ impl FrgCompositeWorkspace {
                     phase_switches: 1,
                     phi_steps_accepted,
                     phi_steps_rejected,
-                    phi_rollback_jvps,
+                    phi_rollback_jvps: 0,
                     rodas_steps_accepted: rodas_accepted,
                     rodas_steps_rejected: rodas_rejected,
                     depth_median,
@@ -927,7 +1229,7 @@ impl FrgCompositeWorkspace {
                 phase_switches: 0,
                 phi_steps_accepted,
                 phi_steps_rejected,
-                phi_rollback_jvps,
+                phi_rollback_jvps: 0,
                 rodas_steps_accepted: 0,
                 rodas_steps_rejected: 0,
                 depth_median,

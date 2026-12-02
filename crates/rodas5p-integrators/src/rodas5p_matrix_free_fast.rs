@@ -83,13 +83,13 @@ fn frg_stage_threshold(
     right_norm: f64,
 ) -> f64 {
     let outer_stage_tol = frg_cfg.stage_safety * eta_w * y_scale_l2;
-    let eff_rtol = (0.01 * rtol * eta_w)
-        .max(20.0 * f64::EPSILON)
+    let eff_rtol = (5.0e-4 * rtol * eta_w)
+        .max(16.0 * f64::EPSILON)
         .min(gmres_rtol);
     let eff_atol = linear_atol
         .min(0.1 * outer_stage_tol)
         .max(f64::MIN_POSITIVE);
-    let floor_roundoff = 32.0 * f64::EPSILON * right_norm;
+    let floor_roundoff = 16.0 * f64::EPSILON * right_norm;
     let raw_thresh = eff_atol
         .max(eff_rtol * right_norm)
         .min(outer_stage_tol.max(floor_roundoff));
@@ -2239,7 +2239,7 @@ impl Rodas5pMfFastWorkspace {
             let min_eta = sens.eta.iter().copied().fold(f64::INFINITY, f64::min);
             if min_eta.is_finite() && min_eta > 0.0 {
                 for (w, &eta_i) in frg_eta_weights.iter_mut().zip(&sens.eta) {
-                    *w = (eta_i / min_eta).clamp(1.0, 4.0);
+                    *w = (eta_i / min_eta).clamp(1.0, 2.5);
                 }
             }
         }
@@ -4647,19 +4647,26 @@ impl Rodas5pMfFastWorkspace {
                                     initial_residual_norm: solved.initial_residual_norm,
                                 }
                             } else {
+                                let exact_exit_thresh = if matches!(cw_mode, CurrentWMode::Frg(_))
+                                    && threshold < 1.0e-9 * right_norm
+                                {
+                                    0.5 * threshold
+                                } else {
+                                    threshold
+                                };
                                 let outcome = match cw_mode {
                                     CurrentWMode::G3(_) => projection
                                         .project_exact_only_with_guard(
                                             &shifted,
                                             &self.stage_rhs,
-                                            threshold,
+                                            exact_exit_thresh,
                                             counters,
                                         )?,
                                     CurrentWMode::Frg(_) => projection
                                         .project_physical_with_guard(
                                             &shifted,
                                             &self.stage_rhs,
-                                            threshold,
+                                            exact_exit_thresh,
                                             0.75,
                                             counters,
                                         )?,
@@ -4946,10 +4953,17 @@ impl Rodas5pMfFastWorkspace {
                                 .current_w_projection
                                 .as_mut()
                                 .expect("validated current-W projection");
+                            let exact_exit_thresh = if matches!(cw_mode, CurrentWMode::Frg(_))
+                                && threshold < 1.0e-9 * right_norm
+                            {
+                                0.5 * threshold
+                            } else {
+                                threshold
+                            };
                             let outcome = projection.project_with_guard(
                                 &shifted,
                                 &self.stage_rhs,
-                                threshold,
+                                exact_exit_thresh,
                                 cw_mode.min_projection_cosine(),
                                 counters,
                             )?;

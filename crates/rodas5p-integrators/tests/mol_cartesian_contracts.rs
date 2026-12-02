@@ -117,12 +117,9 @@ fn jvp_checks(op: &dyn MolOperator, u: &[f64], v: &[f64]) -> (bool, f64, f64) {
     let up: Vec<f64> = u.iter().zip(v).map(|(a, b)| a + delta * b).collect();
     let um: Vec<f64> = u.iter().zip(v).map(|(a, b)| a - delta * b).collect();
     let (fp, fm) = (apply(op, &up), apply(op, &um));
-    let fd = fp
-        .iter()
-        .zip(&fm)
-        .zip(&jvp)
-        .fold(0.0f64, |m, ((a, b), c)| m.max(((a - b) / (2.0 * delta) - c).abs()))
-        / scale;
+    let fd = fp.iter().zip(&fm).zip(&jvp).fold(0.0f64, |m, ((a, b), c)| {
+        m.max(((a - b) / (2.0 * delta) - c).abs())
+    }) / scale;
     (bitwise, csc, fd)
 }
 
@@ -344,7 +341,10 @@ fn c1_helmholtz_solution_converges_at_second_order_for_every_boundary() {
         "c1_cartesian_helmholtz_convergence",
         json!({"rows": rows, "min_order": worst, "rule": "every consecutive order >= 1.9", "pass": pass}),
     );
-    assert!(pass, "a Cartesian case converges below order 1.9: min {worst}");
+    assert!(
+        pass,
+        "a Cartesian case converges below order 1.9: min {worst}"
+    );
 }
 
 #[test]
@@ -355,9 +355,27 @@ fn c1_secondary_eigenvectors_are_exact_and_periodic_truncation_is_second_order()
         (vec![48], vec![1.0], vec![1.0], vec![P], vec![3usize]),
         (vec![48], vec![1.0], vec![1.0], vec![N], vec![3]),
         (vec![48], vec![1.0], vec![1.0], vec![D], vec![3]),
-        (vec![24, 20], vec![1.0, 2.0], vec![1.0, 0.3], vec![P, N], vec![2, 1]),
-        (vec![24, 20], vec![1.0, 2.0], vec![1.0, 0.3], vec![D, P], vec![1, 2]),
-        (vec![12, 10, 8], vec![1.0, 2.0, 0.5], vec![1.0, 0.5, 0.1], vec![P, N, D], vec![1, 2, 1]),
+        (
+            vec![24, 20],
+            vec![1.0, 2.0],
+            vec![1.0, 0.3],
+            vec![P, N],
+            vec![2, 1],
+        ),
+        (
+            vec![24, 20],
+            vec![1.0, 2.0],
+            vec![1.0, 0.3],
+            vec![D, P],
+            vec![1, 2],
+        ),
+        (
+            vec![12, 10, 8],
+            vec![1.0, 2.0, 0.5],
+            vec![1.0, 0.5, 0.1],
+            vec![P, N, D],
+            vec![1, 2, 1],
+        ),
     ] {
         let grid = CartesianGrid::new(&cells, &lengths, &bc).unwrap();
         let op = CartesianLaplacian::new(grid.clone(), &diffusivity).unwrap();
@@ -386,8 +404,10 @@ fn c1_secondary_eigenvectors_are_exact_and_periodic_truncation_is_second_order()
             .fold(0.0f64, |m, (a, b)| m.max((a - lambda * b).abs()))
             / (lambda.abs() * max_abs(&v));
         let boundary: Vec<&str> = bc.iter().map(|b| bc_name(*b)).collect();
-        eigen.push(json!({"cells": cells, "boundaries": boundary, "modes": modes,
-                          "lambda_h": lambda, "relative_defect": defect}));
+        eigen.push(
+            json!({"cells": cells, "boundaries": boundary, "modes": modes,
+                          "lambda_h": lambda, "relative_defect": defect}),
+        );
     }
     let mut truncation = Vec::new();
     for (id, ladder, dims) in [
@@ -399,7 +419,8 @@ fn c1_secondary_eigenvectors_are_exact_and_periodic_truncation_is_second_order()
             let cells = vec![m; dims];
             let lengths = vec![1.0; dims];
             let diffusivity = vec![1.0; dims];
-            let grid = CartesianGrid::new(&cells, &lengths, &vec![Boundary::Periodic; dims]).unwrap();
+            let grid =
+                CartesianGrid::new(&cells, &lengths, &vec![Boundary::Periodic; dims]).unwrap();
             let op = CartesianLaplacian::new(grid, &diffusivity).unwrap();
             let (u, lap) = manufactured(op.grid(), &diffusivity);
             let lu = apply(&op, &u);
@@ -410,7 +431,9 @@ fn c1_secondary_eigenvectors_are_exact_and_periodic_truncation_is_second_order()
                     / max_abs(&lap),
             );
         }
-        truncation.push(json!({"case": id, "ladder": ladder, "errors": errors, "orders": orders(&errors)}));
+        truncation.push(
+            json!({"case": id, "ladder": ladder, "errors": errors, "orders": orders(&errors)}),
+        );
     }
     let pass = eigen
         .iter()
@@ -470,9 +493,24 @@ fn c4_c5_c6_jvp_structure_and_certificate() {
         (vec![12, 10], vec![1.0, 2.0], vec![1.0, 0.3], vec![P, P]),
         (vec![12, 10], vec![1.0, 2.0], vec![1.0, 0.3], vec![N, D]),
         (vec![12, 10], vec![1.0, 2.0], vec![1.0, 0.3], vec![D, N]),
-        (vec![6, 5, 4], vec![1.0, 2.0, 0.5], vec![1.0, 0.5, 0.1], vec![P, N, D]),
-        (vec![6, 5, 4], vec![1.0, 1.0, 1.0], vec![1.0, 1.0, 1.0], vec![P, P, P]),
-        (vec![6, 5, 4], vec![1.0, 1.0, 1.0], vec![1.0, 1.0, 1.0], vec![N, N, N]),
+        (
+            vec![6, 5, 4],
+            vec![1.0, 2.0, 0.5],
+            vec![1.0, 0.5, 0.1],
+            vec![P, N, D],
+        ),
+        (
+            vec![6, 5, 4],
+            vec![1.0, 1.0, 1.0],
+            vec![1.0, 1.0, 1.0],
+            vec![P, P, P],
+        ),
+        (
+            vec![6, 5, 4],
+            vec![1.0, 1.0, 1.0],
+            vec![1.0, 1.0, 1.0],
+            vec![N, N, N],
+        ),
     ];
     for (cells, lengths, diffusivity, bc) in configurations {
         let grid = CartesianGrid::new(&cells, &lengths, &bc).unwrap();
@@ -494,7 +532,8 @@ fn c4_c5_c6_jvp_structure_and_certificate() {
         let dot = |a: &[f64], b: &[f64]| -> f64 { (0..n).map(|i| w[i] * a[i] * b[i]).sum() };
         let (lu, lv) = (apply(&op, &u), apply(&op, &v));
         let sym = (dot(&u, &lv) - dot(&v, &lu)).abs()
-            / (dot(&u, &u).sqrt() * dot(&lv, &lv).sqrt() + dot(&v, &v).sqrt() * dot(&lu, &lu).sqrt());
+            / (dot(&u, &u).sqrt() * dot(&lv, &lv).sqrt()
+                + dot(&v, &v).sqrt() * dot(&lu, &lu).sqrt());
         let rayleigh = dot(&v, &lv) / dot(&v, &v);
         let rate_scale: f64 = op.rates().iter().map(|r| 4.0 * r).sum();
         let row_ok = bitwise
@@ -543,5 +582,8 @@ fn constructors_refuse_invalid_input() {
     let mut out = vec![0.0; 15];
     assert!(op.apply_into(0.0, &[0.0; 16], &mut out).is_err());
     let mut values = vec![0.0; 3];
-    assert!(op.jacobian_values_into(0.0, &[0.0; 16], &mut values).is_err());
+    assert!(
+        op.jacobian_values_into(0.0, &[0.0; 16], &mut values)
+            .is_err()
+    );
 }

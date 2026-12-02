@@ -77,7 +77,7 @@ impl Default for FrgCurrentWConfig {
             min_projection_cosine: 0.20,
             max_basis_amplification: 500.0,
             transpose_adaptive_tol: true,
-            stage_safety: 0.005,
+            stage_safety: 5.0e-4,
             poly_degree: 2,
             contraction_gate: 0.5,
         }

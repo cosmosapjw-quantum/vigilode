@@ -640,14 +640,7 @@ impl Rodas5p {
             };
 
         let (fast, ..) = work
-            .integrate_observed_with_observer(
-                &ode,
-                t_span,
-                y0,
-                &adaptive,
-                &schedule,
-                &mut observer,
-            )
+            .integrate_observed_with_observer(&ode, t_span, y0, &adaptive, &schedule, &mut observer)
             .map_err(|e| driver_error(e, &guard))?;
 
         let driver_work = if let Some(pc_id) = preconditioner_id {
@@ -1269,7 +1262,13 @@ impl Rodas5p {
         client: Box<dyn rodas5p_integrators::StageLinearSystem>,
         sparse_meta: Option<(usize, usize, crate::SparseLuPathRecord)>,
         allow_dense: bool,
-    ) -> Result<(Solution, Option<Box<dyn rodas5p_integrators::StageLinearSystem>>), SolveError> {
+    ) -> Result<
+        (
+            Solution,
+            Option<Box<dyn rodas5p_integrators::StageLinearSystem>>,
+        ),
+        SolveError,
+    > {
         let atol = validate_with_jvp_dense(problem, t_span, y0, opts, allow_dense)?;
         if problem.mass.is_some() || problem.band.is_some() || (opts.dense_output && !allow_dense) {
             return Err(SolveError::Unsupported(
@@ -1333,16 +1332,17 @@ impl Rodas5p {
                 None,
             )
         } else {
-            let (fast, partial, returned_client) = integrate_rodas5p_fast_client_observed_with_atol(
-                &ode,
-                client,
-                t_span,
-                y0,
-                &adaptive,
-                &schedule,
-                &component_atol,
-            )
-            .map_err(|e| driver_error(e, &guard))?;
+            let (fast, partial, returned_client) =
+                integrate_rodas5p_fast_client_observed_with_atol(
+                    &ode,
+                    client,
+                    t_span,
+                    y0,
+                    &adaptive,
+                    &schedule,
+                    &component_atol,
+                )
+                .map_err(|e| driver_error(e, &guard))?;
             (
                 ENTRY_SPARSE_CLIENT,
                 fast,

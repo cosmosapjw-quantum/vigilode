@@ -244,14 +244,7 @@ pub use fd::{
 };
 pub use hermite_splice::*;
 pub use hybrid_automaton::*;
-pub use imex_spatial::{
-    ImexSolution, ImexStats, SeparableBlockImexLinear, SeparableImexLinear,
-};
-/// Partitioned IMEX-Rosenbrock (`ARK4(3)6L[2]SA`) problem, linear interface, and workspace.
-pub use rodas5p_integrators::{
-    ImexRosenbrockConfig, ImexRosenbrockWorkspace, ImexSplitProblem, ImexStiffLinear,
-    OutputSchedule,
-};
+pub use imex_spatial::{ImexSolution, ImexStats, SeparableBlockImexLinear, SeparableImexLinear};
 pub use lawson::*;
 pub use options::{Atol, InteriorError, Options, Tier};
 pub use oscillatory_chart::*;
@@ -264,6 +257,11 @@ pub use production::{
 };
 pub use records::*;
 pub use registry::*;
+/// Partitioned IMEX-Rosenbrock (`ARK4(3)6L[2]SA`) problem, linear interface, and workspace.
+pub use rodas5p_integrators::{
+    ImexRosenbrockConfig, ImexRosenbrockWorkspace, ImexSplitProblem, ImexStiffLinear,
+    OutputSchedule,
+};
 pub use selection::*;
 pub use session::{ExplicitSession, SessionAdvance, SessionCheckpoint, SessionEpochs};
 pub use solution::{

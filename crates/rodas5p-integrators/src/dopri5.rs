@@ -79,7 +79,7 @@ pub const DOPRI5_B_EMBEDDED: [f64; 7] = [
     1.0 / 40.0,
 ];
 // Evaluate the difference directly to avoid subtracting two endpoint states.
-const ERROR_WEIGHTS: [f64; 7] = [
+pub(crate) const ERROR_WEIGHTS: [f64; 7] = [
     71.0 / 57600.0,
     0.0,
     -71.0 / 16695.0,

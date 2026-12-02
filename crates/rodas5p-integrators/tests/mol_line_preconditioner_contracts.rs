@@ -143,11 +143,13 @@ fn p_line_preconditioner_inverts_1d_and_cuts_iterations_in_2d_and_on_the_sphere(
         let ratio = with as f64 / without as f64;
         let row_ok = ratio <= 0.5 && residual_with <= 1e-9 && residual_without <= 1e-9;
         ok &= row_ok;
-        rows.push(json!({"case": name, "n": n, "preconditioned_iterations": with,
+        rows.push(
+            json!({"case": name, "n": n, "preconditioned_iterations": with,
                          "unpreconditioned_iterations": without, "ratio": ratio,
                          "true_relative_residual_preconditioned": residual_with,
                          "true_relative_residual_unpreconditioned": residual_without,
-                         "rule": "ratio <= 0.5", "pass": row_ok}));
+                         "rule": "ratio <= 0.5", "pass": row_ok}),
+        );
     }
     qual(
         "p_line_preconditioner",

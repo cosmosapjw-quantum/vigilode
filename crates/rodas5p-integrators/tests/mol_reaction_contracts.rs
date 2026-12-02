@@ -172,7 +172,8 @@ fn c7_reaction_diffusion_right_hand_sides_converge_at_second_order() {
         for &m in &ladder {
             let cells = vec![m; dims];
             let lengths: Vec<f64> = [1.0, 2.0, 0.5][..dims].to_vec();
-            let grid = CartesianGrid::new(&cells, &lengths, &[Boundary::Periodic; 3][..dims]).unwrap();
+            let grid =
+                CartesianGrid::new(&cells, &lengths, &[Boundary::Periodic; 3][..dims]).unwrap();
             let op = build(model, grid.clone());
             assert_eq!(op.structure().order(), SpatialOrder::Second);
             let (y, exact) = manufactured(model, &grid);
@@ -187,14 +188,19 @@ fn c7_reaction_diffusion_right_hand_sides_converge_at_second_order() {
         let o = orders(&errors);
         let ok = o.iter().all(|&x| x >= 1.9);
         pass &= ok;
-        rows.push(json!({"model": format!("{model:?}"), "dims": dims, "ladder": ladder,
-                         "errors": errors, "orders": o, "pass": ok}));
+        rows.push(
+            json!({"model": format!("{model:?}"), "dims": dims, "ladder": ladder,
+                         "errors": errors, "orders": o, "pass": ok}),
+        );
     }
     qual(
         "c7_reaction_truncation",
         json!({"rows": rows, "rule": "every consecutive order >= 1.9", "pass": pass}),
     );
-    assert!(pass, "a reaction-diffusion right-hand side converges below order 1.9");
+    assert!(
+        pass,
+        "a reaction-diffusion right-hand side converges below order 1.9"
+    );
 }
 
 #[test]
@@ -237,12 +243,9 @@ fn c4_c5_c6_reaction_jvp_structure_and_certificate_refusal() {
             let up: Vec<f64> = u.iter().zip(&v).map(|(a, b)| a + delta * b).collect();
             let um: Vec<f64> = u.iter().zip(&v).map(|(a, b)| a - delta * b).collect();
             let (fp, fm) = (apply(op.as_ref(), &up), apply(op.as_ref(), &um));
-            let fd = fp
-                .iter()
-                .zip(&fm)
-                .zip(&jvp)
-                .fold(0.0f64, |m, ((a, b), c)| m.max(((a - b) / (2.0 * delta) - c).abs()))
-                / scale;
+            let fd = fp.iter().zip(&fm).zip(&jvp).fold(0.0f64, |m, ((a, b), c)| {
+                m.max(((a - b) / (2.0 * delta) - c).abs())
+            }) / scale;
             let p = s.pattern();
             let (lower, upper) = s.bandwidth();
             let mut outside = 0.0f64;
@@ -292,7 +295,10 @@ fn c4_c5_c6_reaction_jvp_structure_and_certificate_refusal() {
         }
     }
     qual("c4_c5_c6_reaction", json!({"rows": rows, "pass": ok}));
-    assert!(ok, "a reaction-diffusion JVP, structure or certificate check failed");
+    assert!(
+        ok,
+        "a reaction-diffusion JVP, structure or certificate check failed"
+    );
 }
 
 #[test]

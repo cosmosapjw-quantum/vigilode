@@ -108,12 +108,9 @@ fn jvp_checks(op: &dyn MolOperator, u: &[f64], v: &[f64]) -> (bool, f64, f64) {
     let up: Vec<f64> = u.iter().zip(v).map(|(a, b)| a + delta * b).collect();
     let um: Vec<f64> = u.iter().zip(v).map(|(a, b)| a - delta * b).collect();
     let (fp, fm) = (apply(op, &up), apply(op, &um));
-    let fd = fp
-        .iter()
-        .zip(&fm)
-        .zip(&jvp)
-        .fold(0.0f64, |m, ((a, b), c)| m.max(((a - b) / (2.0 * delta) - c).abs()))
-        / scale;
+    let fd = fp.iter().zip(&fm).zip(&jvp).fold(0.0f64, |m, ((a, b), c)| {
+        m.max(((a - b) / (2.0 * delta) - c).abs())
+    }) / scale;
     (bitwise, csc, fd)
 }
 
@@ -181,7 +178,8 @@ fn c7_transport_operators_converge_at_first_order() {
         for &m in &ladder {
             let cells = vec![m; dims];
             let lengths = vec![1.0; dims];
-            let grid = CartesianGrid::new(&cells, &lengths, &[Boundary::Periodic; 3][..dims]).unwrap();
+            let grid =
+                CartesianGrid::new(&cells, &lengths, &[Boundary::Periodic; 3][..dims]).unwrap();
             let (u, grad, lap) = periodic_field(&grid);
             let (fh, exact): (Vec<f64>, Vec<f64>) = if id.starts_with("advection") {
                 let op = UpwindAdvection::new(grid.clone(), &velocity3[..dims]).unwrap();
@@ -234,7 +232,8 @@ fn c3_periodic_transport_conserves_the_weighted_integral() {
         for &m in &ladder {
             let cells = vec![m; dims];
             let lengths = vec![1.0; dims];
-            let grid = CartesianGrid::new(&cells, &lengths, &[Boundary::Periodic; 3][..dims]).unwrap();
+            let grid =
+                CartesianGrid::new(&cells, &lengths, &[Boundary::Periodic; 3][..dims]).unwrap();
             let op: Box<dyn MolOperator> = if id.starts_with("advection") {
                 Box::new(UpwindAdvection::new(grid.clone(), &velocity3[..dims]).unwrap())
             } else {
@@ -242,7 +241,9 @@ fn c3_periodic_transport_conserves_the_weighted_integral() {
             };
             assert!(op.structure().is_conservative());
             let mut seed = 0x7a11 + m as u64;
-            let random: Vec<f64> = (0..grid.count()).map(|_| 2.0 * lcg(&mut seed) - 1.0).collect();
+            let random: Vec<f64> = (0..grid.count())
+                .map(|_| 2.0 * lcg(&mut seed) - 1.0)
+                .collect();
             let (smooth, _, _) = periodic_field(&grid);
             for (field, u) in [("random", &random), ("smooth", &smooth)] {
                 let (defect, absolute) = conservation(op.as_ref(), u);
@@ -280,7 +281,10 @@ fn c4_c5_c6_transport_jvp_structure_and_certificate_refusal() {
                 "advection",
                 Box::new(UpwindAdvection::new(grid.clone(), &velocity[..dims]).unwrap()),
             ),
-            ("burgers", Box::new(Burgers::new(grid.clone(), 0.02).unwrap())),
+            (
+                "burgers",
+                Box::new(Burgers::new(grid.clone(), 0.02).unwrap()),
+            ),
         ];
         for (name, op) in operators {
             let n = op.dimension();
@@ -298,7 +302,8 @@ fn c4_c5_c6_transport_jvp_structure_and_certificate_refusal() {
             let dot = |a: &[f64], b: &[f64]| -> f64 { (0..n).map(|i| w[i] * a[i] * b[i]).sum() };
             let (lu, lv) = (apply(op.as_ref(), &u), apply(op.as_ref(), &v));
             let sym = (dot(&u, &lv) - dot(&v, &lu)).abs()
-                / (dot(&u, &u).sqrt() * dot(&lv, &lv).sqrt() + dot(&v, &v).sqrt() * dot(&lu, &lu).sqrt());
+                / (dot(&u, &u).sqrt() * dot(&lv, &lv).sqrt()
+                    + dot(&v, &v).sqrt() * dot(&lu, &lu).sqrt());
             let closed = bc.iter().all(|b| *b == P);
             let row_ok = bitwise
                 && csc <= 1e-12
@@ -326,8 +331,12 @@ fn c4_c5_c6_transport_jvp_structure_and_certificate_refusal() {
 
 #[test]
 fn transport_operators_refuse_neumann_boundaries() {
-    let grid = CartesianGrid::new(&[8, 8], &[1.0, 1.0], &[Boundary::Periodic, Boundary::NeumannZero])
-        .unwrap();
+    let grid = CartesianGrid::new(
+        &[8, 8],
+        &[1.0, 1.0],
+        &[Boundary::Periodic, Boundary::NeumannZero],
+    )
+    .unwrap();
     assert!(UpwindAdvection::new(grid.clone(), &[1.0, 1.0]).is_err());
     assert!(Burgers::new(grid, 0.1).is_err());
     let grid = CartesianGrid::new(&[8], &[1.0], &[Boundary::Periodic]).unwrap();

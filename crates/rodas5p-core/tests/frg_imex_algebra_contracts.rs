@@ -44,7 +44,8 @@ fn count_allocs<T>(f: impl FnOnce() -> T) -> (T, usize) {
 
 #[test]
 fn vg1_vg2_ark4_3_6l2sa_certified_order4_l_stable_and_zero_alloc() {
-    let (report_res, allocs) = count_allocs(|| verify_partitioned_imex_order4(&ARK4_3_6L2SA_TABLEAU));
+    let (report_res, allocs) =
+        count_allocs(|| verify_partitioned_imex_order4(&ARK4_3_6L2SA_TABLEAU));
     assert_eq!(allocs, 0, "FRG IMEX order verifier must allocate 0 times");
     let report = report_res.expect("ARK4(3)6L[2]SA must verify cleanly");
     assert!(
@@ -87,8 +88,8 @@ fn vg1_vg2_transpose_stage_budget_monotonic_and_zero_alloc() {
     let mut beta = [[0.0; 6]; 6];
     for i in 1..6 {
         for j in 0..i {
-            beta[i][j] = ARK4_3_6L2SA_TABLEAU.a_imp[i][j].abs()
-                + ARK4_3_6L2SA_TABLEAU.a_exp[i][j].abs();
+            beta[i][j] =
+                ARK4_3_6L2SA_TABLEAU.a_imp[i][j].abs() + ARK4_3_6L2SA_TABLEAU.a_exp[i][j].abs();
         }
     }
     let mut b_err = [0.0; 6];
@@ -109,7 +110,10 @@ fn vg1_vg2_transpose_stage_budget_monotonic_and_zero_alloc() {
             1.0e-2,
         )
     });
-    assert_eq!(allocs, 0, "transpose budget allocator must allocate 0 times");
+    assert_eq!(
+        allocs, 0,
+        "transpose budget allocator must allocate 0 times"
+    );
     let loose = loose_res.expect("valid loose budget");
     let tight = allocate_transpose_stage_tolerances(
         &beta,

@@ -596,9 +596,7 @@ fn build_imex_solution(
 
     let (t, y) = if let Some(ref segs) = dense {
         let times = segs.times().to_vec();
-        let states = (0..=segs.len())
-            .map(|k| segs.state(k).to_vec())
-            .collect();
+        let states = (0..=segs.len()).map(|k| segs.state(k).to_vec()).collect();
         (times, states)
     } else {
         (res.observed.t, res.observed.y)

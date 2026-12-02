@@ -10,9 +10,7 @@
 //! - Lower-triangular stage error sensitivity recursion and Lagrange-optimal per-stage
 //!   linear residual budgets (FRG Part I Thm. XVII.1, Eqs. 266-270; Sec. XVIII.D, Eq. 302).
 
-use crate::directed::{
-    Interval, add_up, check_binary64_environment, div_up, mul_up,
-};
+use crate::directed::{Interval, add_up, check_binary64_environment, div_up, mul_up};
 use crate::{CoreError, CoreResult};
 use serde::Serialize;
 
@@ -182,7 +180,11 @@ impl ImexOrderReport {
             && self.max_tau_i2_err <= tol
             && self.stiff_error_tau2_contamination <= tol
             && self.r_inf_main_lo.abs().max(self.r_inf_main_hi.abs()) <= tol
-            && self.r_inf_embedded_lo.abs().max(self.r_inf_embedded_hi.abs()) < 1.0
+            && self
+                .r_inf_embedded_lo
+                .abs()
+                .max(self.r_inf_embedded_hi.abs())
+                < 1.0
             && self.max_dense_order3_err <= tol
             && self.max_dense_stiff_blowup_coeff <= tol
             && self.dense_r_inf_max_abs <= 1.0 + tol
@@ -227,10 +229,7 @@ fn matvec_iv<const S: usize>(
     Ok(out)
 }
 
-fn hadamard_iv<const S: usize>(
-    a: &[Interval; S],
-    b: &[Interval; S],
-) -> CoreResult<[Interval; S]> {
+fn hadamard_iv<const S: usize>(a: &[Interval; S], b: &[Interval; S]) -> CoreResult<[Interval; S]> {
     let mut out = [ZERO; S];
     for i in 0..S {
         out[i] = a[i].mul(b[i])?;
@@ -543,11 +542,7 @@ pub fn allocate_transpose_stage_tolerances<const S: usize>(
             "total stage budget must be finite and positive".into(),
         ));
     }
-    if !(eta_floor.is_finite()
-        && eta_cap.is_finite()
-        && eta_floor > 0.0
-        && eta_floor <= eta_cap)
-    {
+    if !(eta_floor.is_finite() && eta_cap.is_finite() && eta_floor > 0.0 && eta_floor <= eta_cap) {
         return Err(CoreError::InvalidInput(
             "invalid [eta_floor, eta_cap] bounds".into(),
         ));

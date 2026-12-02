@@ -1433,13 +1433,7 @@ fn decide_route(
 
     if matches!(policy, CausalRoutePolicy::FrgImexPencilTx) {
         return decide_frg_imex_pencil(
-            problem,
-            span,
-            y0,
-            options,
-            descriptor,
-            permission,
-            workspace,
+            problem, span, y0, options, descriptor, permission, workspace,
         );
     }
 
@@ -1707,7 +1701,8 @@ fn decide_frg_imex_pencil(
                 arm,
                 fallback_arm,
                 abstained: false,
-                reason: "frg_imex_pencil_tx: declared exact Dirichlet separable PC -> S04Dc1".into(),
+                reason: "frg_imex_pencil_tx: declared exact Dirichlet separable PC -> S04Dc1"
+                    .into(),
                 feature_cost: FeatureAndSetupCost::default(),
                 permission,
                 pencil_probe: None,
@@ -1717,6 +1712,57 @@ fn decide_frg_imex_pencil(
     }
 
     let duration = (span.1 - span.0).max(options.h0);
+    let rep_h_a1 = (0.05 * duration).max(options.h0).min(duration);
+    let decl = crate::routing_a1::A1Declaration {
+        dimension: n,
+        identity_mass: true,
+        endpoint_only: true,
+        scalar_atol,
+        geometry: geometry.clone(),
+        pattern: pattern_opt,
+        has_jvp: true,
+        has_separable_pc: descriptor.separable_pc.is_some(),
+        has_separable_direct: descriptor.separable_stages.is_some(),
+        declared_contrast: descriptor.declared_contrast,
+        declared_q_scale: descriptor.declared_q_scale,
+        representative_h: rep_h_a1,
+        t_span_len: duration,
+    };
+
+    if let Some(pat) = pattern_opt {
+        workspace.invalidate_if_mismatched(pat, descriptor.sparse_colouring);
+    } else {
+        workspace.clear();
+    }
+    let cache_existed_before = workspace.has_sparse_cache();
+    let mut temp_cache = workspace.sparse_cache.take();
+    let a2_dec = A2CandidatePolicy::cand1_symreuse_sep().decide_cand1(&decl, &mut temp_cache)?;
+
+    // Sync workspace cache (honouring explicit sparse_colouring if freshly built).
+    if let (Some(pat), Some(cache)) = (pattern_opt, temp_cache) {
+        if !cache_existed_before && let Some(colours) = descriptor.sparse_colouring {
+            let rebuilt = PreparedSparseCache::with_colouring(pat, cache.lu_path(), colours)?;
+            workspace.pattern_key = Some((pat.n(), pat.nnz(), pattern_fingerprint_hash(pat)));
+            workspace.cached_pattern = Some(pat.clone());
+            workspace.cached_colouring = Some(colours.to_vec());
+            workspace.sparse_cache = Some(rebuilt);
+        } else {
+            workspace.pattern_key = Some((pat.n(), pat.nnz(), pattern_fingerprint_hash(pat)));
+            workspace.cached_pattern = Some(pat.clone());
+            workspace.cached_colouring = descriptor.sparse_colouring.map(|c| c.to_vec());
+            workspace.sparse_cache = Some(cache);
+        }
+    }
+
+    let base_arm = map_a2_arm(a2_dec.chosen_arm);
+
+    let is_sphere = matches!(geometry, A1Geometry::Sphere { .. });
+    let is_periodic = matches!(geometry, A1Geometry::CartesianPeriodic { .. });
+    let need_lon_probe = is_sphere && descriptor.longitude_pc.is_some() && scalar_atol;
+    let need_sep_probe = descriptor.separable_pc.is_some()
+        && scalar_atol
+        && (is_periodic || permission == RoutePermission::JvpMatrixFreeOnly || need_lon_probe);
+
     let rep_h = (0.25 * duration).max(options.h0).min(duration);
     let gamma = rodas5p_core::rodas5p_coefficients()
         .map(|c| c.gamma)
@@ -1733,7 +1779,7 @@ fn decide_frg_imex_pencil(
     let mut sep_decision = None;
 
     if span.1 > span.0
-        && (descriptor.longitude_pc.is_some() || descriptor.separable_pc.is_some())
+        && (need_lon_probe || need_sep_probe)
         && shift.is_finite()
         && shift > 0.0
         && shift_inv.is_finite()
@@ -1761,7 +1807,7 @@ fn decide_frg_imex_pencil(
             workspace.probe_dv[k] = workspace.probe_v[k] - shift * workspace.probe_jv[k];
         }
 
-        if let Some((grid, _rate)) = descriptor.longitude_pc {
+        if need_lon_probe && let Some((grid, _rate)) = descriptor.longitude_pc {
             let mut lon_pc = grid.longitude_stage_preconditioner(SpatialRows::Serial)?;
             workspace.probe_w.copy_from_slice(&workspace.probe_dv);
             let lon_ok = lon_pc.prepare(shift_inv).is_ok()
@@ -1789,7 +1835,7 @@ fn decide_frg_imex_pencil(
             }
         }
 
-        if let Some(pc) = descriptor.separable_pc {
+        if need_sep_probe && let Some(pc) = descriptor.separable_pc {
             let mut sep_pc = pc.operator();
             workspace.probe_w.copy_from_slice(&workspace.probe_dv);
             let sep_ok = sep_pc.prepare(shift_inv).is_ok()
@@ -1825,8 +1871,6 @@ fn decide_frg_imex_pencil(
 
     let lon_certified = lon_decision == Some(ChamberDecision::CertifiedFast) && scalar_atol;
     let sep_certified = sep_decision == Some(ChamberDecision::CertifiedFast) && scalar_atol;
-    let is_sphere = matches!(geometry, A1Geometry::Sphere { .. });
-    let is_periodic = matches!(geometry, A1Geometry::CartesianPeriodic { .. });
 
     let arm = match permission {
         RoutePermission::DeclaredSparseJvpAssembly => {
@@ -1838,8 +1882,10 @@ fn decide_frg_imex_pencil(
                 }
             } else if is_periodic && sep_certified {
                 A3SelectedArm::S04Dc1
+            } else if base_arm == A3SelectedArm::P2 {
+                A3SelectedArm::P2FrgCurrentW
             } else {
-                A3SelectedArm::SparseLuSymReuse
+                base_arm
             }
         }
         RoutePermission::JvpMatrixFreeOnly => {
@@ -1854,19 +1900,31 @@ fn decide_frg_imex_pencil(
         _ => unreachable!("handled above"),
     };
 
-    let (sym_reused, sym_setup_ns, cache_bytes, graph_edges_inspected) =
-        if arm == A3SelectedArm::SparseLuSymReuse
-            && let Some(pat) = pattern_opt
-        {
-            let (reused, setup_ns, retained) = workspace.ensure_sparse_cache(
-                pat,
-                SparseLuPath::FlopThreshold,
-                descriptor.sparse_colouring,
-            )?;
-            (reused, setup_ns, retained, pat.nnz())
+    if arm == A3SelectedArm::SparseLuSymReuse
+        && let Some(pat) = pattern_opt
+        && !workspace.has_sparse_cache()
+    {
+        workspace.ensure_sparse_cache(
+            pat,
+            SparseLuPath::FlopThreshold,
+            descriptor.sparse_colouring,
+        )?;
+    }
+
+    let (sym_reused, sym_setup_ns, cache_bytes) = if let Some(cache) = workspace.sparse_cache() {
+        if cache_existed_before {
+            (true, 0, cache.retained_bytes())
         } else {
-            (false, 0, 0, 0)
-        };
+            (false, cache.prepare_ns(), cache.retained_bytes())
+        }
+    } else {
+        (false, 0, 0)
+    };
+    let graph_edges_inspected = if !a2_dec.intervals.is_empty() || workspace.has_sparse_cache() {
+        pattern_opt.map_or(0, SparsityPattern::nnz)
+    } else {
+        0
+    };
 
     let pencil_probe = probe_executed.then_some(FrgPencilProbeReport {
         rep_h,

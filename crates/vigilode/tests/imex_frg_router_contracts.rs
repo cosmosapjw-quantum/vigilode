@@ -18,8 +18,9 @@
 //!    - Mild contrast periodic 2D (`K=2.5, q=1.0`, `A-H3` physics) certifies `theta_sep_hi <= 0.48`
 //!      and selects `S04Dc1`.
 //!    - Exact separable (`K=1.0, q=0.0`) selects `SeparableVerifiedPaired`.
-//!    - Strong contrast periodic 3D (`K=4.0, q=1.0`, `A-H6` physics) has `theta_sep_hi > 0.48`
-//!      and selects `SparseLuSymReuse`.
+//!    - Strong contrast periodic 3D (`K=4.5, diff=0.25, q=1.0`) has `theta_sep_hi > 0.48`
+//!      and avoids 3D LU fill via `P2FrgCurrentW` (while 3D Dirichlet selects `P2FrgCurrentW`
+//!      with 0 probe JVPs).
 //!    - `JvpMatrixFreeOnly` with refused preconditioners falls back cleanly to `P2FrgCurrentW`.
 //!    - `options.dense_output == true` works end-to-end across all executed arms.
 //! 4. `legacy_policies_and_shipped_solvers_unchanged`:
@@ -324,16 +325,32 @@ impl BoxModel {
             };
             grid.separable_stages(rate).unwrap().as_preconditioner()
         } else {
-            assert_eq!(self.shape.len(), 2);
-            let hx = 1.0 / (self.shape[0] + 1) as f64;
-            let hy = 1.0 / (self.shape[1] + 1) as f64;
-            SeparablePreconditioner::dirichlet_box::<2>(
-                [self.shape[0], self.shape[1]],
-                [hx, hy],
-                [self.diff, self.diff],
-                rate,
-            )
-            .unwrap()
+            match self.shape.len() {
+                2 => {
+                    let hx = 1.0 / (self.shape[0] + 1) as f64;
+                    let hy = 1.0 / (self.shape[1] + 1) as f64;
+                    SeparablePreconditioner::dirichlet_box::<2>(
+                        [self.shape[0], self.shape[1]],
+                        [hx, hy],
+                        [self.diff, self.diff],
+                        rate,
+                    )
+                    .unwrap()
+                }
+                3 => {
+                    let hx = 1.0 / (self.shape[0] + 1) as f64;
+                    let hy = 1.0 / (self.shape[1] + 1) as f64;
+                    let hz = 1.0 / (self.shape[2] + 1) as f64;
+                    SeparablePreconditioner::dirichlet_box::<3>(
+                        [self.shape[0], self.shape[1], self.shape[2]],
+                        [hx, hy, hz],
+                        [self.diff, self.diff, self.diff],
+                        rate,
+                    )
+                    .unwrap()
+                }
+                d => panic!("unsupported dirichlet dimension {d}"),
+            }
         }
     }
 
@@ -463,7 +480,8 @@ fn check_shifted_residual(lin: &mut dyn ImexStiffLinear, shift: f64, rhs: &[f64]
     let mut lu = vec![0.0; n];
     let mut recon = vec![0.0; n];
     lin.prepare_shifted(0.0, shift, &mut ctr).unwrap();
-    lin.solve_shifted_into(rhs, &mut u, 1.0e-12, &mut ctr).unwrap();
+    lin.solve_shifted_into(rhs, &mut u, 1.0e-12, &mut ctr)
+        .unwrap();
     lin.apply_l(0.0, &u, &mut lu, &mut ctr).unwrap();
     for i in 0..n {
         recon[i] = u[i] - shift * lu[i];
@@ -524,7 +542,9 @@ fn vg1_spatial_imex_separable_zero_alloc_and_order4() {
     let mut op_u = vec![0.0; nb];
     let mut ctr = WorkCounters::default();
     let (_, allocs_box_ops) = count_allocs_on_thread(|| {
-        box_lin.apply_l(0.0, &rhs_box, &mut op_out, &mut ctr).unwrap();
+        box_lin
+            .apply_l(0.0, &rhs_box, &mut op_out, &mut ctr)
+            .unwrap();
         box_lin.prepare_shifted(0.0, 0.031, &mut ctr).unwrap();
         box_lin
             .solve_shifted_into(&rhs_box, &mut op_u, 1.0e-12, &mut ctr)
@@ -538,7 +558,9 @@ fn vg1_spatial_imex_separable_zero_alloc_and_order4() {
     let mut sph_out = vec![0.0; ns];
     let mut sph_u = vec![0.0; ns];
     let (_, allocs_sph_ops) = count_allocs_on_thread(|| {
-        sph_lin.apply_l(0.0, &rhs_sph, &mut sph_out, &mut ctr).unwrap();
+        sph_lin
+            .apply_l(0.0, &rhs_sph, &mut sph_out, &mut ctr)
+            .unwrap();
         sph_lin.prepare_shifted(0.0, 0.037, &mut ctr).unwrap();
         sph_lin
             .solve_shifted_into(&rhs_sph, &mut sph_u, 1.0e-12, &mut ctr)
@@ -552,7 +574,9 @@ fn vg1_spatial_imex_separable_zero_alloc_and_order4() {
     let mut blk_out = vec![0.0; nblk];
     let mut blk_u_buf = vec![0.0; nblk];
     let (_, allocs_blk_ops) = count_allocs_on_thread(|| {
-        blk_lin.apply_l(0.0, &rhs_blk, &mut blk_out, &mut ctr).unwrap();
+        blk_lin
+            .apply_l(0.0, &rhs_blk, &mut blk_out, &mut ctr)
+            .unwrap();
         blk_lin.prepare_shifted(0.0, 0.043, &mut ctr).unwrap();
         blk_lin
             .solve_shifted_into(&rhs_blk, &mut blk_u_buf, 1.0e-12, &mut ctr)
@@ -591,12 +615,14 @@ fn vg1_spatial_imex_separable_zero_alloc_and_order4() {
         }),
     )
     .unwrap()
-    .with_nonlinear_jvp(Arc::new(move |_t: f64, y: &[f64], v: &[f64], out: &mut [f64]| {
-        for i in 0..n {
-            out[i] = q_j[i] * (1.0 - 2.0 * y[i]) * v[i];
-        }
-        Ok(())
-    }));
+    .with_nonlinear_jvp(Arc::new(
+        move |_t: f64, y: &[f64], v: &[f64], out: &mut [f64]| {
+            for i in 0..n {
+                out[i] = q_j[i] * (1.0 - 2.0 * y[i]) * v[i];
+            }
+            Ok(())
+        },
+    ));
 
     let mut conv_lin = SeparableImexLinear::new(&conv_grid, -0.25, SpatialRows::Serial).unwrap();
     let tf = 0.2;
@@ -736,9 +762,15 @@ fn vg1_spatial_imex_separable_zero_alloc_and_order4() {
         dense_output: true,
         ..Options::default()
     };
-    let dense_sol =
-        VigilODE::solve_imex(&imex_prob, &mut conv_lin, (0.0, tf), &y0, &dense_opts, &imex_cfg)
-            .unwrap();
+    let dense_sol = VigilODE::solve_imex(
+        &imex_prob,
+        &mut conv_lin,
+        (0.0, tf),
+        &y0,
+        &dense_opts,
+        &imex_cfg,
+    )
+    .unwrap();
     assert!(dense_sol.is_success());
     assert_eq!(dense_sol.critical_depth, 5);
     let mut dense_max_err = 0.0f64;
@@ -941,7 +973,10 @@ fn d_a2_frg_pencil_selects_s04_dc1_on_mild_periodic_2d_and_supports_dense_output
         .as_ref()
         .expect("mild 2D probe report");
     let theta_sep_mild = mild_probe.theta_sep_hi.expect("theta_sep_hi mild");
-    assert_eq!(mild_probe.sep_decision, Some(ChamberDecision::CertifiedFast));
+    assert_eq!(
+        mild_probe.sep_decision,
+        Some(ChamberDecision::CertifiedFast)
+    );
     assert_eq!(mild_routed.decision.arm, A3SelectedArm::S04Dc1);
 
     let mut err_s04_dense = 0.0f64;
@@ -1017,7 +1052,7 @@ fn d_a2_frg_pencil_selects_s04_dc1_on_mild_periodic_2d_and_supports_dense_output
         "SeparableVerifiedPaired dense_output error too large: {err_sep_dense:e}"
     );
 
-    // 3. Stiff strong-contrast periodic 3D (K=4.5, diff=0.25, q=1.0) -> theta_sep_hi > 0.48 -> SparseLuSymReuse + dense_output!
+    // 3. Stiff strong-contrast periodic 3D (K=4.5, diff=0.25, q=1.0) -> theta_sep_hi > 0.48 -> P2FrgCurrentW (avoids 3D LU fill) + dense_output!
     let strong3d = BoxModel::new(vec![10, 8, 6], 4.5, 0.25, 0.4, 1.0, true);
     let s3_p = strong3d.problem(true, None);
     let s3_pc = strong3d.preconditioner();
@@ -1050,7 +1085,28 @@ fn d_a2_frg_pencil_selects_s04_dc1_on_mild_periodic_2d_and_supports_dense_output
         "expected theta_sep_hi > 0.48 on stiff K=4.5 3D periodic, got {theta_sep_strong}"
     );
     assert_ne!(s3_probe.sep_decision, Some(ChamberDecision::CertifiedFast));
-    assert_eq!(s3_routed.decision.arm, A3SelectedArm::SparseLuSymReuse);
+    assert_eq!(s3_routed.decision.arm, A3SelectedArm::P2FrgCurrentW);
+
+    // 3b. 3D Dirichlet (A-H4 physics, 18x14x10) -> 0 probe JVPs, avoids 3D LU fill via P2FrgCurrentW!
+    let dir3d = BoxModel::new(vec![18, 14, 10], 1.15, 0.025, 0.2, 4.0, false);
+    let d3_p = dir3d.problem(true, None);
+    let d3_pc = dir3d.preconditioner();
+    let d3_desc = CausalRouteDescriptor::new()
+        .with_separable_pc(&d3_pc)
+        .with_geometry_hint(dir3d.geometry());
+    let d3_routed = VigilODE::solve_routed_causal_with_workspace(
+        &d3_p,
+        (0.0, dir3d.duration),
+        &dir3d.y0,
+        &base_opts,
+        CausalRoutePolicy::FrgImexPencilTx,
+        &d3_desc,
+        &mut ws,
+    )
+    .unwrap();
+    assert!(d3_routed.solution.is_success());
+    assert!(!d3_routed.decision.feature_cost.probe_executed);
+    assert_eq!(d3_routed.decision.arm, A3SelectedArm::P2FrgCurrentW);
 
     // 4. JvpMatrixFreeOnly with non-certified separable PC -> P2FrgCurrentW + dense_output!
     let strong2d = BoxModel::new(vec![14, 16], 4.5, 0.25, 0.4, 1.0, true);
@@ -1079,7 +1135,10 @@ fn d_a2_frg_pencil_selects_s04_dc1_on_mild_periodic_2d_and_supports_dense_output
     let mut err_p2_dense = 0.0f64;
     let mf_ref_prob = strong2d.problem(true, None);
     for &t in &[0.05, 0.10, 0.15, strong2d.duration] {
-        let got = mf_routed.solution.at(t).expect("P2FrgCurrentW dense sample");
+        let got = mf_routed
+            .solution
+            .at(t)
+            .expect("P2FrgCurrentW dense sample");
         let want_sol = VigilODE::solve_sparse(
             &mf_ref_prob,
             (0.0, t),

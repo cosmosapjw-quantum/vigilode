@@ -330,8 +330,7 @@ impl ImexStiffLinear for CustomCallbackImexLinear {
     ) -> CoreResult<()> {
         if !t.is_finite() || !shift.is_finite() || shift < 0.0 {
             return Err(CoreError::InvalidInput(
-                "CustomCallbackImexLinear::prepare_shifted requires finite t and shift >= 0"
-                    .into(),
+                "CustomCallbackImexLinear::prepare_shifted requires finite t and shift >= 0".into(),
             ));
         }
         (self.prepare_shifted_fn)(t, shift, counters)
@@ -392,9 +391,7 @@ impl LinearOperator for ShiftedImexOp<'_> {
 
     fn apply(&self, x: &[f64], y: &mut [f64]) -> CoreResult<()> {
         if x.len() != self.dimension || y.len() != self.dimension {
-            return Err(CoreError::Dimension(
-                "ShiftedImexOp shape mismatch".into(),
-            ));
+            return Err(CoreError::Dimension("ShiftedImexOp shape mismatch".into()));
         }
         (self.apply_l)(self.t, x, y)?;
         for (yi, &xi) in y.iter_mut().zip(x) {
@@ -410,9 +407,7 @@ impl LinearOperator for ShiftedImexOp<'_> {
         work: &mut OperatorApplicationWork,
     ) -> CoreResult<()> {
         if x.len() != self.dimension || y.len() != self.dimension {
-            return Err(CoreError::Dimension(
-                "ShiftedImexOp shape mismatch".into(),
-            ));
+            return Err(CoreError::Dimension("ShiftedImexOp shape mismatch".into()));
         }
         work.accumulate(self.application_work());
         self.apply(x, y)
@@ -1024,13 +1019,7 @@ impl ImexStageScratch {
             linear.solve_shifted_into(&self.rhs_u, &mut self.u_stage, tol, counters)?;
 
             if apply_dc {
-                problem.eval_nonlinear_jvp_into(
-                    t,
-                    y,
-                    &self.u_stage,
-                    &mut self.dc_rhs,
-                    counters,
-                )?;
+                problem.eval_nonlinear_jvp_into(t, y, &self.u_stage, &mut self.dc_rhs, counters)?;
                 for v in &mut self.dc_rhs {
                     *v *= shift;
                 }
@@ -1692,8 +1681,12 @@ impl ImexRosenbrockWorkspace {
             self.y_prev.copy_from_slice(&self.y_cur);
             self.y_cur.copy_from_slice(&self.scratch.y_trial);
             counters.accepted_steps += 1;
-            let (scratch, dense_tmp, y_prev, y_cur) =
-                (&self.scratch, &mut self.dense_tmp, &self.y_prev, &self.y_cur);
+            let (scratch, dense_tmp, y_prev, y_cur) = (
+                &self.scratch,
+                &mut self.dense_tmp,
+                &self.y_prev,
+                &self.y_cur,
+            );
             collector.accept_dense_interval(t, t_next, y_cur, |theta| {
                 scratch.eval_dense_into(y_prev, theta, step_h, dense_tmp)?;
                 Ok(dense_tmp.clone())

@@ -382,7 +382,8 @@ fn vg1_zero_alloc_hot_loop_all_imex_backends_and_frg_composite() {
                 for i in 0..n {
                     let prev = (i + n - 1) % n;
                     let next = (i + 1) % n;
-                    out[i] += -0.25 * (v[next] - v[prev]) / (2.0 * dx) + 0.3 * (1.0 - 2.0 * y[i]) * v[i];
+                    out[i] +=
+                        -0.25 * (v[next] - v[prev]) / (2.0 * dx) + 0.3 * (1.0 - 2.0 * y[i]) * v[i];
                 }
                 Ok(())
             },
@@ -486,12 +487,14 @@ fn vg1_zero_alloc_hot_loop_all_imex_backends_and_frg_composite() {
         }),
         None,
         None,
-        Some(Arc::new(move |_t: f64, _y: &[f64], v: &[f64], out: &mut [f64]| {
-            for i in 0..n {
-                out[i] = -2.0 * v[i];
-            }
-            Ok(())
-        })),
+        Some(Arc::new(
+            move |_t: f64, _y: &[f64], v: &[f64], out: &mut [f64]| {
+                for i in 0..n {
+                    out[i] = -2.0 * v[i];
+                }
+                Ok(())
+            },
+        )),
         None,
         true,
         None,
@@ -786,7 +789,15 @@ fn vg3_mass_conservation_rejection_atomicity_and_ros_dc() {
     };
     let u11 = OutputSchedule::new(uniform11(0.5)).unwrap();
     let res_cons = ws
-        .integrate_observed(&prob_cons, &mut lin, (0.0, 0.5), &y0, &adaptive_rej, &u11, &cfg)
+        .integrate_observed(
+            &prob_cons,
+            &mut lin,
+            (0.0, 0.5),
+            &y0,
+            &adaptive_rej,
+            &u11,
+            &cfg,
+        )
         .unwrap();
     assert!(res_cons.observed.success);
     assert!(
@@ -823,7 +834,10 @@ fn vg3_mass_conservation_rejection_atomicity_and_ros_dc() {
             &mut ctr_rej,
         )
         .unwrap();
-    assert!(err_norm > 1.0, "expected rejected error norm > 1.0, got {err_norm}");
+    assert!(
+        err_norm > 1.0,
+        "expected rejected error norm > 1.0, got {err_norm}"
+    );
     for (a, &b_bits) in y_snap.iter().zip(&y_bits) {
         assert_eq!(a.to_bits(), b_bits, "rejected attempt mutated caller state");
     }
@@ -889,13 +903,15 @@ fn vg3_mass_conservation_rejection_atomicity_and_ros_dc() {
         }),
     )
     .unwrap()
-    .with_nonlinear_jvp(Arc::new(|_t: f64, y: &[f64], v: &[f64], out: &mut [f64]| {
-        for i in 0..4 {
-            let next = (i + 1) % 4;
-            out[i] = (-60.0 - 15.0 * y[i] * y[i]) * v[i] + 10.0 * v[next];
-        }
-        Ok(())
-    }));
+    .with_nonlinear_jvp(Arc::new(
+        |_t: f64, y: &[f64], v: &[f64], out: &mut [f64]| {
+            for i in 0..4 {
+                let next = (i + 1) % 4;
+                out[i] = (-60.0 - 15.0 * y[i] * y[i]) * v[i] + 10.0 * v[next];
+            }
+            Ok(())
+        },
+    ));
 
     let mut lin_dc = SparseDirectImexLinear::new(&lp_dc, SparseLuPath::FlopThreshold).unwrap();
     let mut ws_dc = ImexRosenbrockWorkspace::new(n_dc).unwrap();
@@ -942,12 +958,14 @@ fn vg3_mass_conservation_rejection_atomicity_and_ros_dc() {
         }),
     )
     .unwrap()
-    .with_nonlinear_jvp(Arc::new(|_t: f64, _y: &[f64], v: &[f64], out: &mut [f64]| {
-        for i in 0..4 {
-            out[i] = -0.1 * v[i];
-        }
-        Ok(())
-    }));
+    .with_nonlinear_jvp(Arc::new(
+        |_t: f64, _y: &[f64], v: &[f64], out: &mut [f64]| {
+            for i in 0..4 {
+                out[i] = -0.1 * v[i];
+            }
+            Ok(())
+        },
+    ));
     let res_mild_dc = ws_dc
         .integrate_observed(
             &prob_mild_n,
