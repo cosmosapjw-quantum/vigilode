@@ -98,11 +98,11 @@ def main() -> None:
         cb = cdata["cold_bench"]["arms"] if cdata.get("cold_bench") is not None else None
 
         legal_fixed = [
-            (a, float(wb[a]["median_wall_ms"]))
+            (a, geomean([float(x) for x in wb[a]["wall_ms_samples"]]), float(wb[a]["median_wall_ms"]))
             for a in FIXED_ORACLE_ARMS
             if a in wb and wb[a].get("success")
         ]
-        oracle_arm, oracle_ms = min(legal_fixed, key=lambda kv: kv[1])
+        oracle_arm, _oracle_gm_ms, oracle_ms = min(legal_fixed, key=lambda kv: kv[1])
 
         policy_regret: dict[str, Any] = {}
         for cand in ("a3_cand1_static_tx", "a3_cand2_stage0probe_tx", "fixed_simple_rule"):
@@ -122,7 +122,8 @@ def main() -> None:
             if "sparse_lu_sym_reuse" in wb:
                 acc["vs_sparse_sym"].append(paired_median_speedup(wb["sparse_lu_sym_reuse"]["wall_ms_samples"], wc["wall_ms_samples"]))
 
-            reg = float(wc["median_wall_ms"]) / oracle_ms
+            # Block-paired median slowdown vs oracle (consistent with paired_median_speedup; cancels block-level DVFS drift)
+            reg = 1.0 / paired_median_speedup(wb[oracle_arm]["wall_ms_samples"], wc["wall_ms_samples"])
             acc["regrets"][cid] = reg
             policy_regret[cand] = {
                 "chosen_arm": dec.get("arm"),
@@ -130,6 +131,7 @@ def main() -> None:
                 "oracle_fixed_arm": oracle_arm,
                 "oracle_fixed_ms": oracle_ms,
                 "slowdown_vs_oracle": reg,
+                "estimator": "block_paired_median_ratio",
             }
 
             if cb is not None and cand in cb:

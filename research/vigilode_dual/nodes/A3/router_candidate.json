@@ -1,0 +1,530 @@
+{
+  "schema": "VIGILODE-DUAL-A3-router_candidate-v1",
+  "node": "A3",
+  "track": "routing",
+  "consumed_nodes": {
+    "A2": "f7a846a15cfccbff8a343f5a7f14359a36cde6b9"
+  },
+  "source_commit": "efd877c4f1cb649cdc0e5b6fed606733ede110bf",
+  "binary_sha256": "bee6c65d204a6d4ef346e4d03cfd13a1ff19389d93dbe0824a34e1e21820445d",
+  "timing_authority": "diagnostic_only",
+  "frozen_for_A4": {
+    "primary_candidate": "a3_cand1_static_tx",
+    "probed_or_static_companion": "a3_cand2_stage0probe_tx",
+    "entry_points": [
+      "vigilode::VigilODE::solve_routed_causal",
+      "vigilode::VigilODE::solve_routed_causal_with_workspace"
+    ],
+    "rust_module": "crates/vigilode/src/routing_a3.rs",
+    "default_routing_unchanged": true,
+    "selection_reason": "a3_cand1_static_tx achieves 4.79x warm geomean vs rc2_banded (worst oracle regret 1.28x) with zero Stage-0 probe overhead when caller declarations are complete; a3_cand2_stage0probe_tx (4.60x warm geomean, worst regret 1.40x) is frozen as opt-in probed companion when reaction strength is undeclared.",
+    "counts_as_g0": false,
+    "holdout_lock": "No A_holdout (A-H1..A-H8) cases inspected or executed; no further tuning after A4 starts."
+  },
+  "mathharness_budgeted_selection": {
+    "total_recipes_enumerated": 12,
+    "recipe_limit": 12,
+    "legal_count": 12,
+    "budget": 2,
+    "actual_budgeted_choice": true,
+    "selected": [
+      {
+        "recipe_id": "82048ea0b4d93d42eb0221b03c50d1e1f77b8b06036de075233bf455a0b6c4a7",
+        "recipe": {
+          "family": "causal_router_consumer",
+          "parameters": {
+            "probe_mode": "none",
+            "abstention_margin": 0.15,
+            "fallback_policy": "accepted_state_tx"
+          }
+        },
+        "implementation": "a3_cand1_static_tx",
+        "baseline_implementation": "fixed_simple_rule",
+        "score": 1.818,
+        "gain": 1.8,
+        "uncertainty": 0.12,
+        "matched_training_contexts": 0,
+        "requested_contexts": 18,
+        "observations": [],
+        "prior": {
+          "log_gain": 1.8,
+          "uncertainty": 0.12,
+          "basis": "accepted-state transaction fallback preserves committed prefix and charges all rollback work; A1/A2 calibrated margin=0.15 balances sparse vs PC interval overlap; zero runtime probe overhead (A2 static geomean 5.14x vs rc2_banded)"
+        },
+        "legality": "eligible"
+      },
+      {
+        "recipe_id": "469fb8b0ae4c1d90e0d28fba235d9bd20625591b209f54809a6e6a7107053dd1",
+        "recipe": {
+          "family": "causal_router_consumer",
+          "parameters": {
+            "probe_mode": "one_reusable_stage",
+            "abstention_margin": 0.15,
+            "fallback_policy": "accepted_state_tx"
+          }
+        },
+        "implementation": "a3_cand2_stage0probe_tx",
+        "baseline_implementation": "fixed_simple_rule",
+        "score": 1.8025,
+        "gain": 1.78,
+        "uncertainty": 0.15,
+        "matched_training_contexts": 0,
+        "requested_contexts": 18,
+        "observations": [],
+        "prior": {
+          "log_gain": 1.78,
+          "uncertainty": 0.15,
+          "basis": "accepted-state transaction fallback preserves committed prefix and charges all rollback work; A1/A2 calibrated margin=0.15 balances sparse vs PC interval overlap; reusable Attempt-1 Stage-0 probe protects undeclared reaction R3 (A2 geomean 4.98x vs rc2_banded)"
+        },
+        "legality": "eligible"
+      }
+    ]
+  },
+  "candidates_training_summary": {
+    "a3_cand1_static_tx": {
+      "recipe_id": "82048ea0b4d93d42eb0221b03c50d1e1f77b8b06036de075233bf455a0b6c4a7",
+      "policy": "CausalRoutePolicy::Cand1StaticTx",
+      "metrics": {
+        "warm_wall_vs_rc2_banded": {
+          "n": 18,
+          "geomean": 4.793133308254587,
+          "median": 5.003907528945744,
+          "min": 1.0408736124305724,
+          "max": 72.30377535996892
+        },
+        "warm_wall_vs_fixed_simple_rule": {
+          "n": 18,
+          "geomean": 1.4548242031383767,
+          "median": 1.0398559177391333,
+          "min": 0.9876582144601573,
+          "max": 7.9533639441731925
+        },
+        "warm_wall_vs_sparse_lu_cold_flop": {
+          "n": 18,
+          "geomean": 1.982397874619294,
+          "median": 1.0435116010849725,
+          "min": 0.9913528850989414,
+          "max": 8.036850397995845
+        },
+        "warm_wall_vs_sparse_lu_sym_reuse": {
+          "n": 18,
+          "geomean": 1.8845505243407672,
+          "median": 1.0081891167762462,
+          "min": 0.928111889036595,
+          "max": 7.930756774192159
+        },
+        "cold_wall_vs_rc2_banded": {
+          "n": 10,
+          "geomean": 8.752796682940309,
+          "median": 10.337638413860752,
+          "min": 1.0876303751186125,
+          "max": 70.72121439014667
+        },
+        "cold_wall_vs_fixed_simple_rule": {
+          "n": 10,
+          "geomean": 1.6451019785148626,
+          "median": 1.0121396989781628,
+          "min": 0.979661829164341,
+          "max": 8.872663420825088
+        },
+        "cold_wall_vs_sparse_lu_cold_flop": {
+          "n": 10,
+          "geomean": 2.3280095530244918,
+          "median": 1.9006098758933532,
+          "min": 0.974433834942386,
+          "max": 8.731074927165931
+        },
+        "oracle_regret": {
+          "n": 18,
+          "geomean_slowdown": 1.0490474232884799,
+          "median_slowdown": 1.0384578891645186,
+          "worst_case": "PER_W2",
+          "worst_slowdown": 1.2768757921598501,
+          "per_case": {
+            "E2": 1.1005981156467728,
+            "E3": 1.1027903354737594,
+            "W2": 1.077456297901783,
+            "W3": 1.0135521960819394,
+            "N2": 1.048021136237983,
+            "N3": 1.0204060968508168,
+            "X2": 0.9802553545130334,
+            "R3": 1.0104269854417252,
+            "S03_A2": 1.0249468319128379,
+            "S03_A4": 1.0261566408981195,
+            "S03_C1": 1.0037783375742368,
+            "S03_D1": 0.9663353320885453,
+            "PER_E2": 1.0771866053184052,
+            "PER_W2": 1.2768757921598501,
+            "SPH_16x32_E": 1.0623356273218718,
+            "SPH_16x32_V": 1.0355421419860702,
+            "SPH_32x64_E": 1.0490617767371764,
+            "SPH_32x64_V": 1.0413736363429673
+          }
+        },
+        "selected_arms_by_case": {
+          "E2": "s04_dc1",
+          "E3": "s04_dc1",
+          "W2": "sparse_lu_sym_reuse",
+          "W3": "p2",
+          "N2": "sparse_lu_sym_reuse",
+          "N3": "p2",
+          "X2": "sparse_lu_sym_reuse",
+          "R3": "p2",
+          "S03_A2": "sparse_lu_sym_reuse",
+          "S03_A4": "sparse_lu_sym_reuse",
+          "S03_C1": "sparse_lu_sym_reuse",
+          "S03_D1": "sparse_lu_sym_reuse",
+          "PER_E2": "separable_verified_paired",
+          "PER_W2": "sparse_lu_sym_reuse",
+          "SPH_16x32_E": "separable_verified_paired",
+          "SPH_16x32_V": "sparse_lu_sym_reuse",
+          "SPH_32x64_E": "separable_verified_paired",
+          "SPH_32x64_V": "sparse_lu_sym_reuse"
+        },
+        "fallback_triggered_by_case": {
+          "E2": false,
+          "E3": false,
+          "W2": false,
+          "W3": false,
+          "N2": false,
+          "N3": false,
+          "X2": false,
+          "R3": false,
+          "S03_A2": false,
+          "S03_A4": false,
+          "S03_C1": false,
+          "S03_D1": false,
+          "PER_E2": false,
+          "PER_W2": false,
+          "SPH_16x32_E": false,
+          "SPH_16x32_V": false,
+          "SPH_32x64_E": false,
+          "SPH_32x64_V": false
+        }
+      }
+    },
+    "a3_cand2_stage0probe_tx": {
+      "recipe_id": "469fb8b0ae4c1d90e0d28fba235d9bd20625591b209f54809a6e6a7107053dd1",
+      "policy": "CausalRoutePolicy::Cand2Stage0ProbeTx",
+      "metrics": {
+        "warm_wall_vs_rc2_banded": {
+          "n": 18,
+          "geomean": 4.595247801963906,
+          "median": 5.052878512949611,
+          "min": 1.0489391147969138,
+          "max": 72.84697415696189
+        },
+        "warm_wall_vs_fixed_simple_rule": {
+          "n": 18,
+          "geomean": 1.3936222712603257,
+          "median": 1.0305758145058834,
+          "min": 0.7780267910131139,
+          "max": 8.01246831829864
+        },
+        "warm_wall_vs_sparse_lu_cold_flop": {
+          "n": 18,
+          "geomean": 1.909373925963563,
+          "median": 1.070564211340837,
+          "min": 0.754061055205758,
+          "max": 8.018837859098042
+        },
+        "warm_wall_vs_sparse_lu_sym_reuse": {
+          "n": 18,
+          "geomean": 1.813444566021778,
+          "median": 1.0015146015853436,
+          "min": 0.7140107838362686,
+          "max": 8.226989977300747
+        },
+        "cold_wall_vs_rc2_banded": {
+          "n": 10,
+          "geomean": 8.575148214413433,
+          "median": 10.246510058652138,
+          "min": 1.067015058072243,
+          "max": 72.77852242274939
+        },
+        "cold_wall_vs_fixed_simple_rule": {
+          "n": 10,
+          "geomean": 1.6090493670334594,
+          "median": 1.0138249459434152,
+          "min": 0.8143560714479882,
+          "max": 8.903601208045474
+        },
+        "cold_wall_vs_sparse_lu_cold_flop": {
+          "n": 10,
+          "geomean": 2.2742345291183175,
+          "median": 1.8843595810877753,
+          "min": 0.728371607688782,
+          "max": 8.878706361903095
+        },
+        "oracle_regret": {
+          "n": 18,
+          "geomean_slowdown": 1.0930675972298893,
+          "median_slowdown": 1.0445249547918798,
+          "worst_case": "SPH_32x64_V",
+          "worst_slowdown": 1.4005390711708245,
+          "per_case": {
+            "E2": 1.111317889566132,
+            "E3": 1.1092011630260408,
+            "W2": 1.0691715212185922,
+            "W3": 1.2954954547848292,
+            "N2": 1.0354941953457484,
+            "N3": 1.2550916091937947,
+            "X2": 0.99010969599495,
+            "R3": 1.0201157579638886,
+            "S03_A2": 1.0245534544974617,
+            "S03_A4": 1.0239556267403516,
+            "S03_C1": 1.0129753949074636,
+            "S03_D1": 0.9684916618758295,
+            "PER_E2": 1.0794208880935645,
+            "PER_W2": 1.288950633516532,
+            "SPH_16x32_E": 1.047438471261804,
+            "SPH_16x32_V": 1.0117925317490633,
+            "SPH_32x64_E": 1.041611438321956,
+            "SPH_32x64_V": 1.4005390711708245
+          }
+        },
+        "selected_arms_by_case": {
+          "E2": "s04_dc1",
+          "E3": "s04_dc1",
+          "W2": "sparse_lu_sym_reuse",
+          "W3": "pc_reuse",
+          "N2": "sparse_lu_sym_reuse",
+          "N3": "pc_reuse",
+          "X2": "sparse_lu_sym_reuse",
+          "R3": "p2",
+          "S03_A2": "sparse_lu_sym_reuse",
+          "S03_A4": "sparse_lu_sym_reuse",
+          "S03_C1": "sparse_lu_sym_reuse",
+          "S03_D1": "sparse_lu_sym_reuse",
+          "PER_E2": "separable_verified_paired",
+          "PER_W2": "sparse_lu_sym_reuse",
+          "SPH_16x32_E": "separable_verified_paired",
+          "SPH_16x32_V": "sparse_lu_sym_reuse",
+          "SPH_32x64_E": "separable_verified_paired",
+          "SPH_32x64_V": "pc_reuse"
+        },
+        "fallback_triggered_by_case": {
+          "E2": false,
+          "E3": false,
+          "W2": false,
+          "W3": false,
+          "N2": false,
+          "N3": false,
+          "X2": false,
+          "R3": false,
+          "S03_A2": false,
+          "S03_A4": false,
+          "S03_C1": false,
+          "S03_D1": false,
+          "PER_E2": false,
+          "PER_W2": false,
+          "SPH_16x32_E": false,
+          "SPH_16x32_V": false,
+          "SPH_32x64_E": false,
+          "SPH_32x64_V": false
+        }
+      }
+    },
+    "control_fixed_simple_rule": {
+      "policy": "CausalRoutePolicy::FixedSimpleRule",
+      "metrics": {
+        "warm_wall_vs_rc2_banded": {
+          "n": 18,
+          "geomean": 3.300474030950976,
+          "median": 2.9748384655939573,
+          "min": 1.0229351486436333,
+          "max": 71.88434591515558
+        },
+        "warm_wall_vs_fixed_simple_rule": null,
+        "warm_wall_vs_sparse_lu_cold_flop": {
+          "n": 18,
+          "geomean": 1.36150385077332,
+          "median": 0.9914093373352963,
+          "min": 0.953294722579775,
+          "max": 7.8577589587113295
+        },
+        "warm_wall_vs_sparse_lu_sym_reuse": {
+          "n": 18,
+          "geomean": 1.2915171713515083,
+          "median": 0.9510002845663983,
+          "min": 0.8730264711297641,
+          "max": 7.250808009401638
+        },
+        "cold_wall_vs_rc2_banded": {
+          "n": 10,
+          "geomean": 5.408331421383086,
+          "median": 3.136637571308705,
+          "min": 1.0456813482217848,
+          "max": 71.02001676203665
+        },
+        "cold_wall_vs_fixed_simple_rule": null,
+        "cold_wall_vs_sparse_lu_cold_flop": {
+          "n": 10,
+          "geomean": 1.4095312850079982,
+          "median": 0.9731761500873095,
+          "min": 0.824717462746279,
+          "max": 7.673841409226492
+        },
+        "oracle_regret": {
+          "n": 18,
+          "geomean_slowdown": 1.531706881266753,
+          "median_slowdown": 1.0765652875505514,
+          "worst_case": "E3",
+          "worst_slowdown": 8.914526480055097,
+          "per_case": {
+            "E2": 3.599389882226474,
+            "E3": 8.914526480055097,
+            "W2": 1.112377605602613,
+            "W3": 2.6887577574569086,
+            "N2": 1.1454406401972237,
+            "N3": 2.7827288786971547,
+            "X2": 1.0288591274112966,
+            "R3": 3.2023055986723357,
+            "S03_A2": 1.0731384038534586,
+            "S03_A4": 1.0546277997496991,
+            "S03_C1": 1.0484392035101056,
+            "S03_D1": 1.0129185308301625,
+            "PER_E2": 1.0527635582610955,
+            "PER_W2": 1.311062768519601,
+            "SPH_16x32_E": 1.0497710797405568,
+            "SPH_16x32_V": 1.0799921712476444,
+            "SPH_32x64_E": 1.0667040072124443,
+            "SPH_32x64_V": 1.065080661447497
+          }
+        },
+        "selected_arms_by_case": {
+          "E2": "sparse_lu_cold_flop",
+          "E3": "sparse_lu_cold_flop",
+          "W2": "sparse_lu_cold_flop",
+          "W3": "sparse_lu_cold_flop",
+          "N2": "sparse_lu_cold_flop",
+          "N3": "sparse_lu_cold_flop",
+          "X2": "sparse_lu_cold_flop",
+          "R3": "sparse_lu_cold_flop",
+          "S03_A2": "sparse_lu_cold_flop",
+          "S03_A4": "sparse_lu_cold_flop",
+          "S03_C1": "sparse_lu_cold_flop",
+          "S03_D1": "sparse_lu_cold_flop",
+          "PER_E2": "separable_verified_paired",
+          "PER_W2": "sparse_lu_cold_flop",
+          "SPH_16x32_E": "separable_verified_paired",
+          "SPH_16x32_V": "sparse_lu_cold_flop",
+          "SPH_32x64_E": "separable_verified_paired",
+          "SPH_32x64_V": "sparse_lu_cold_flop"
+        },
+        "fallback_triggered_by_case": {
+          "E2": false,
+          "E3": false,
+          "W2": false,
+          "W3": false,
+          "N2": false,
+          "N3": false,
+          "X2": false,
+          "R3": false,
+          "S03_A2": false,
+          "S03_A4": false,
+          "S03_C1": false,
+          "S03_D1": false,
+          "PER_E2": false,
+          "PER_W2": false,
+          "SPH_16x32_E": false,
+          "SPH_16x32_V": false,
+          "SPH_32x64_E": false,
+          "SPH_32x64_V": false
+        }
+      }
+    }
+  },
+  "pareto_receipts": {
+    "R3_vs_rc2": {
+      "scope": "observed ranges only, missing axes preclude dominance, not a statistical proof",
+      "frontier": [
+        {
+          "observation_id": "52ed5e818d5e346df8a247c593d3d768382a00f16c77672a3668cd8ea905afbd",
+          "dominated_by": [],
+          "nondominated_observed": true
+        },
+        {
+          "observation_id": "8c8544dc78c37bc852701c576ed6cf6288066fcde2b497a4ff383010905116e8",
+          "dominated_by": [],
+          "nondominated_observed": true
+        },
+        {
+          "observation_id": "b4c6872ff2414af98d51ab957bd5fe08da4f2d35e900f2b6c7c8e91ea6fe333c",
+          "dominated_by": [],
+          "nondominated_observed": true
+        }
+      ]
+    },
+    "SPH_32x64_E_vs_rc2": {
+      "scope": "observed ranges only, missing axes preclude dominance, not a statistical proof",
+      "frontier": [
+        {
+          "observation_id": "55bbec24fe9d2be956e5dda6f3692d2db9ab5f23064510a8fe8e02acf97909c8",
+          "dominated_by": [],
+          "nondominated_observed": true
+        },
+        {
+          "observation_id": "7355fac8d459f4412f727222c31de46eed38ff3efea2a1a4c06bbf12e5f2ecbd",
+          "dominated_by": [],
+          "nondominated_observed": true
+        },
+        {
+          "observation_id": "4a0df2f41f153c9aade3b778ab8e4cf729c6cafc6791398e1e5a2f7c35d9ea4e",
+          "dominated_by": [],
+          "nondominated_observed": true
+        }
+      ]
+    },
+    "PER_E2_vs_rc2": {
+      "scope": "observed ranges only, missing axes preclude dominance, not a statistical proof",
+      "frontier": [
+        {
+          "observation_id": "75964358d39fbf612f1f2453fab5063e5bb229e8fcd358058928fec72c254191",
+          "dominated_by": [],
+          "nondominated_observed": true
+        },
+        {
+          "observation_id": "745774ad3862dc41743321a10f9861c5482c2b846980cbe24b9db5ef86117564",
+          "dominated_by": [],
+          "nondominated_observed": true
+        },
+        {
+          "observation_id": "1cafab17a7bcb11d7644ebbf196677a4baa7fba52bafc4ad1aaf8beb14db4f78",
+          "dominated_by": [],
+          "nondominated_observed": true
+        }
+      ]
+    },
+    "S03_C1_vs_rc2": {
+      "scope": "observed ranges only, missing axes preclude dominance, not a statistical proof",
+      "frontier": [
+        {
+          "observation_id": "12c9321e5c7c53c15dc9f8a504d439521d99d8ecdcc7b89133590b294dc9a48c",
+          "dominated_by": [],
+          "nondominated_observed": true
+        },
+        {
+          "observation_id": "b55088e97ae6c44c8eda719b10f28d6435e64a030ed87311a853a4d1e5469944",
+          "dominated_by": [],
+          "nondominated_observed": true
+        },
+        {
+          "observation_id": "849f6ddf34b21b5298f220cdb001890750437f971d36069db0e3a9c14b125f83",
+          "dominated_by": [
+            "12c9321e5c7c53c15dc9f8a504d439521d99d8ecdcc7b89133590b294dc9a48c"
+          ],
+          "nondominated_observed": false
+        }
+      ]
+    }
+  },
+  "observations_ledger_summary": {
+    "path": "research/vigilode_dual/nodes/A3/observations.jsonl",
+    "total_rows": 330,
+    "status_counts": {
+      "MATCHED": 326,
+      "UNMATCHED": 4
+    }
+  }
+}

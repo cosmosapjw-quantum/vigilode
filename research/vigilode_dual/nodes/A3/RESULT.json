@@ -1,0 +1,159 @@
+{
+  "node": "A3",
+  "outcome": "COMPLETED_POSITIVE_SCOPED",
+  "consumed_nodes": {
+    "A2": "f7a846a15cfccbff8a343f5a7f14359a36cde6b9"
+  },
+  "scope": "Minimal opt-in public/research causal routing consumer (VigilODE::solve_routed_causal[_with_workspace]) with pre-callback 0-callback validation, strict causal permission boundaries, cost-conserving Stage-0 probe charging, and accepted-state transaction fallback evaluated strictly on 18 non-holdout Track A training cases. Zero A_holdout cases executed; zero production defaults altered; Track A assembly never counted as G0.",
+  "claim_status": "scoped_training_causal_routing_consumer_win_with_verified_transaction_fallback; endpoint_only_not_dense_or_events; no_public_stability_promise; no_default_promotion; explicit_jacobian_assembly_track_A_only_not_G0; holdout_untouched",
+  "reason": "All A3 R1-R10 and C1-C10 contracts executed: 12<=12 recipes with MathHarness budgeted choice (2 selected), 65/65 focused & UC-P3/frontend regression tests PASS, live mid-trajectory accepted-state transaction fallback with 100% callback conservation, and 330 replay-verified training observations. a3_cand1_static_tx reaches 4.79x warm geomean vs rc2_banded (1.45x vs fixed_simple_rule, worst regret 1.28x) and a3_cand2_stage0probe_tx reaches 4.60x (1.39x vs fixed_simple_rule, worst regret 1.40x). Frozen a3_cand1_static_tx for A4.",
+  "actual_commands": [
+    "git worktree add -b research/vigilode-dual-a3-20261202 /home/cosmosapjw/worktrees/vigilode-dual-a3-20261202 f7a846a15cfccbff8a343f5a7f14359a36cde6b9",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/A3/run_a3_theory.py",
+    "CARGO_TARGET_DIR=/tmp/vigilode-dual-a3-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor test --frozen -p vigilode --test a3_router_and_transaction_contracts --test uc_p3_front_door_adapters --test unified_frontend_contracts --test uc_sparse_route_contracts --test a1_feature_and_legality_contracts --test a2_backend_and_probe_contracts",
+    "CARGO_TARGET_DIR=/tmp/vigilode-dual-a3-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor build --frozen -p vigilode --profile measurement --example dual_a3_router",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/A3/run_a3.py efd877c4f1cb649cdc0e5b6fed606733ede110bf bee6c65d204a6d4ef346e4d03cfd13a1ff19389d93dbe0824a34e1e21820445d",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/A3/build_a3_artifacts.py"
+  ],
+  "resource_limits": {
+    "node_wall_cap_hours": 4,
+    "observed_campaign_wall_seconds": 256.13960069592576,
+    "max_native_new_candidates": 2,
+    "actual_native_new_candidates": 2,
+    "max_theory_recipes": 12,
+    "actual_theory_recipes": 12,
+    "threads": 1,
+    "pinned_cpu": 0,
+    "warmups": 3,
+    "blocks": 5,
+    "cold_blocks": 3
+  },
+  "next_action": "Await explicit owner authorization before starting Wave 4 (A4 || G4); A4 evaluates the frozen A3 candidate on A_holdout without retuning.",
+  "stages": {
+    "R1": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A3/route_contract.json",
+      "reason": "Defined opt-in VigilODE::solve_routed_causal[_with_workspace] semantics, descriptor contract, and typed refusals."
+    },
+    "R2": {
+      "status": "DONE",
+      "evidence": "crates/vigilode/tests/uc_p3_front_door_adapters.rs",
+      "reason": "Inspected UC-P3 adapters & unified entry points and verified 5/5 + 31/31 parity with zero facade duplication."
+    },
+    "R3": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A3/raw/symbolic_a3_checks.json",
+      "reason": "Enforced strict causal permission table (RhsOnlyFd 0 JVPs, JvpMatrixFreeOnly 0 Jacobian assembly, no future/reference info)."
+    },
+    "R4": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A3/raw/mutations.json",
+      "reason": "Explored 12<=12 minimal selection/abstention/transaction recipes across probe_mode, abstention_margin, and fallback_policy."
+    },
+    "R5": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A3/raw/symbolic_a3_checks.json",
+      "reason": "Proved switching cost conservation C_policy = C_feat + C_probe + C_setup + sum C_attempt + C_rollback and accepted-state budget bound."
+    },
+    "R6": {
+      "status": "DONE",
+      "evidence": "crates/vigilode/tests/a3_router_and_transaction_contracts.rs",
+      "reason": "Audited adversarial refusals (mass/events/dense_output/Trusted separable/dim mismatch/fatal callback) with 0-callback proof."
+    },
+    "R7": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A3/raw/r7_policy_handoff.json",
+      "reason": "Deterministically replayed all 18 A2 training cases using policy inputs only (0 A_holdout rows)."
+    },
+    "R8": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A3/raw/choose_receipt.json",
+      "reason": "Executed MathHarness choose --budget 2 (12 legal, actual_budgeted_choice=true) and froze smallest viable A4 consumer."
+    },
+    "R9": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A3/route_contract.json",
+      "reason": "Finalized RoutingDecision{arm,reason,feature_cost,permission} returning ordinary Solution + total_charged_work and typed errors."
+    },
+    "R10": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A3/router_candidate.json",
+      "reason": "Closed theory separating endpoint support from dense/events and pinning A4 candidate contract with no global routing claim."
+    },
+    "C1": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A3/router_candidate.json",
+      "reason": "Froze strongest C1 controls: fixed_simple_rule, rc2_banded, sparse_lu_cold_flop, sparse_lu_sym_reuse, and legal structured arms."
+    },
+    "C2": {
+      "status": "DONE",
+      "evidence": "crates/vigilode/src/unified/mod.rs",
+      "reason": "Wired opt-in solve_routed_causal[_with_workspace] directly onto existing VigilODE/Rodas5p adapters with zero default changes."
+    },
+    "C3": {
+      "status": "DONE",
+      "evidence": "crates/vigilode/src/routing_a3.rs",
+      "reason": "Implemented pre-callback validation, Attempt-1 Stage-0 probe charging, and accepted-state (t_acc, y_acc) transaction fallback."
+    },
+    "C4": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A3/run_a3.py",
+      "reason": "Locked 18 non-holdout training runs, 6-rtol calibration, core-0 rotated interleaved warm & cold blocks; zero A4 rows."
+    },
+    "C5": {
+      "status": "DONE",
+      "evidence": "crates/vigilode/src/routing_a3.rs",
+      "reason": "Added executable opt-in Rust consumer and dual_a3_router harness without mutating any published default route."
+    },
+    "C6": {
+      "status": "DONE",
+      "evidence": "crates/vigilode/tests/a3_router_and_transaction_contracts.rs",
+      "reason": "Passed 65/65 focused A3, UC-P3, unified frontend, sparse, A1, and A2 contract tests plus live audit stress suite."
+    },
+    "C7": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A3/router_regressions.json",
+      "reason": "Verified <=1e-14 operator parity and independent reference accuracy across all 18 cases plus mid-trajectory fallback parity."
+    },
+    "C8": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A3/observations.jsonl",
+      "reason": "Measured actual charged policy execution (not oracle simulation) vs rc2_banded, fixed_simple_rule, and sparse_lu controls."
+    },
+    "C9": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A3/raw/c9_review.json",
+      "reason": "Independent read-only C9 review verified freeze/default-route hygiene, zero A_holdout leakage, explicit Track A vs G0 separation, 0-callback refusals, causal permissions, zero-double-count Stage-0 probe accounting, accepted-state transaction fallback with 100% callback conservation, 65/65 tests, and 330-row ledger replay. One artifact-layer MAJOR defect (unpaired-median oracle/regret distortion on SPH_16x32_V under mid-Block 2 DVFS drift) plus a minor SeparableMode::Trusted wording typo were repaired in build_a3_artifacts.py and route_contract.json without modifying Rust code or binary, yielding APPROVED_AFTER_BOUNDED_ARTIFACT_REPAIR."
+    },
+    "C10": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A3/router_candidate.json",
+      "reason": "Published router_candidate.json, route_contract.json, router_regressions.json, observations.jsonl, REPORT.md, and RESULT.json."
+    }
+  },
+  "ports": {
+    "router_candidate": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/A3/router_candidate.json",
+      "sha256": "26eb99e58137901989d8676de4a41212188f44795fedea5cb55b200dec4dd585"
+    },
+    "route_contract": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/A3/route_contract.json",
+      "sha256": "9b526dea584f8b3e313c3b23673b683765e8ec32bf9ff17c731a3d17ed4cb426"
+    },
+    "router_regressions": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/A3/router_regressions.json",
+      "sha256": "557ce8dcf56962d89e5c1ef6e45ac475058c7ebad5e16dbf07aa1878d95bd664"
+    }
+  },
+  "identities": {
+    "base_plan_commit": "17dc68123cc06864f543aeacaa732ce6ecccd565",
+    "a2_commit": "f7a846a15cfccbff8a343f5a7f14359a36cde6b9",
+    "source_commit": "efd877c4f1cb649cdc0e5b6fed606733ede110bf",
+    "binary_sha256": "bee6c65d204a6d4ef346e4d03cfd13a1ff19389d93dbe0824a34e1e21820445d",
+    "report_sha256": "49427d39c0b0685a338eb4f77c619a70258229b178776cbf18d63bc0a80df124",
+    "observations_sha256": "e448869c32790b1c2e5a6afa4a0e42f8f0e1da351dd09bb25352cdf8394f5d6e"
+  }
+}

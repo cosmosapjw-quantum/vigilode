@@ -152,7 +152,7 @@ def symbolic_checks() -> dict:
             "problem.mass.is_some() -> SolveError::Unsupported (0 callbacks)",
             "!problem.events.is_empty() -> SolveError::Unsupported (0 callbacks)",
             "options.dense_output == true -> SolveError::Unsupported (0 callbacks)",
-            "SeparableStages with SeparableMode::Unchecked -> SolveError::InvalidInput (0 callbacks; Verified live JVP check mandatory)",
+            "SeparableStages with SeparableMode::Trusted -> SolveError::InvalidInput (0 callbacks; Verified live JVP check mandatory)",
             "descriptor grid/PC/colouring dimension mismatch -> SolveError::InvalidInput (0 callbacks)",
             "wrong pattern or JVP is caller contract violation; finite probe/stage checks are necessary diagnostics, not a mathematical proof of global exactness",
         ],

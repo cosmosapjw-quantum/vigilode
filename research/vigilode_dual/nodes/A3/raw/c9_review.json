@@ -1,0 +1,31 @@
+{
+  "schema": "VIGILODE-DUAL-A3-c9-review-v1",
+  "node": "A3",
+  "track": "routing",
+  "reviewer_role": "A3 Independent Scientific Reviewer (read-only research subagent f3c5162b-8989-44f3-84f3-1541dd729a68)",
+  "source_commit": "efd877c4f1cb649cdc0e5b6fed606733ede110bf",
+  "binary_sha256": "bee6c65d204a6d4ef346e4d03cfd13a1ff19389d93dbe0824a34e1e21820445d",
+  "initial_disposition": "CHANGES_REQUESTED (artifact-layer estimator repair only; zero Rust code/binary changes required)",
+  "final_disposition": "APPROVED_AFTER_BOUNDED_ARTIFACT_REPAIR",
+  "blockers": [],
+  "majors_found_and_repaired": [
+    {
+      "id": "A3-C9-M1",
+      "location": "research/vigilode_dual/nodes/A3/build_a3_artifacts.py",
+      "finding": "Per-case oracle arm selection and policy regret previously used unpaired medians across the 5 warm blocks rather than block-paired ratios. On SPH_16x32_V, a mid-Block 2 CPU DVFS boost caused unpaired medians to misidentify s04_dc1 (6.117 ms) over sparse_lu_sym_reuse (winner in 4/5 blocks) and report an unphysical 0.77x regret (understating a3_cand1_static_tx geomean regret as 1.03x instead of true block-paired 1.05x).",
+      "repair_applied": "Switched per-case fixed oracle selection in build_a3_artifacts.py to block-scale-invariant geometric-mean wall time across the 5 rotated interleaved blocks and switched policy regret to exact block-paired median ratios (1 / paired_median_speedup), restoring SPH_16x32_V oracle=sparse_lu_sym_reuse and paired regrets (1.04x cand1, 1.01x cand2, 1.08x fixed_simple_rule; overall cand1 geomean regret 1.05x). Re-ran build_a3_artifacts.py on the existing raw/c8_a3_campaign.json without changing Rust code or binary."
+    }
+  ],
+  "minors": [
+    "Fixed SeparableMode::Unchecked -> SeparableMode::Trusted wording in run_a3_theory.py, raw/symbolic_a3_checks.json, and regenerated route_contract.json.",
+    "Deferred non-blocking routing_a3.rs edge notes (Phase 2 Err(Driver) drop in sep_guarded, duplicate cold symbolic build when explicit descriptor.sparse_colouring is supplied, Stage-0 fatal callback Err(Driver) vs Ok(CallbackFailed), unused linear_rate on longitude_pc) post-A3 freeze to preserve source_commit and binary_sha256.",
+    "Regenerated RESULT.json with C9=DONE and excluded untracked .mypy_cache from publication commit."
+  ],
+  "verified_invariants": [
+    "Freeze & default route hygiene: 0 frozen files touched; Rodas5p::solve, VigilODE::solve, VigilODE::solve_sparse, and MethodRegistry unchanged.",
+    "Holdout isolation & track separation: 0 A_holdout cases inspected/executed; counts_as_g0=false explicit across ports.",
+    "Pre-callback 0-callback validation, causal permission boundaries (RhsOnlyFd 0 JVPs, JvpMatrixFreeOnly 0 jacobian_builds), zero-double-count Stage-0 probe charging, and mid-trajectory accepted-state (t_acc, y_acc) transaction fallback with 100% callback conservation verified.",
+    "Exact 65/65 Rust test count, 330 replay-verified training observations (326 MATCHED / 4 UNMATCHED), diagnostic_only timing authority, and actual_budgeted_choice=true verified."
+  ],
+  "summary": "Independent read-only C9 review verified freeze/default-route hygiene, zero A_holdout leakage, explicit Track A vs G0 separation, 0-callback refusals, causal permissions, zero-double-count Stage-0 probe accounting, accepted-state transaction fallback with 100% callback conservation, 65/65 tests, and 330-row ledger replay. One artifact-layer MAJOR defect (unpaired-median oracle/regret distortion on SPH_16x32_V under mid-Block 2 DVFS drift) plus a minor SeparableMode::Trusted wording typo were repaired in build_a3_artifacts.py and route_contract.json without modifying Rust code or binary, yielding APPROVED_AFTER_BOUNDED_ARTIFACT_REPAIR."
+}
