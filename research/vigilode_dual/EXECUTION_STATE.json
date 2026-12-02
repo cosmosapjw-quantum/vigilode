@@ -4,11 +4,11 @@
   "status": "READY",
   "ready_nodes": [
     "A2",
-    "G1"
+    "G2"
   ],
   "next_wave": [
     "A2",
-    "G1"
+    "G2"
   ],
   "nodes": {
     "B0": {
@@ -79,13 +79,29 @@
       "ports": {}
     },
     "G1": {
-      "state": "READY",
-      "outcome": null,
-      "evidence_commit": null,
-      "ports": {}
+      "state": "TERMINAL",
+      "outcome": "COMPLETED_POSITIVE_SCOPED",
+      "evidence_commit": "b625257881bf0b82016d16c5a875c84dfe3bc157",
+      "ports": {
+        "native_kernel_candidates": {
+          "availability": "available",
+          "path": "research/vigilode_dual/nodes/G1/native_kernel_candidates.json",
+          "sha256": "d17ef2c57e6808f0498aa83ae54b7b2f00c935cf40953e1b2d1f66626451a625"
+        },
+        "stage_economy": {
+          "availability": "available",
+          "path": "research/vigilode_dual/nodes/G1/stage_economy.json",
+          "sha256": "a38fe3caad17aaf0e2fac963821bf4dfad37b47c62d29a0b7ed894ed3650e8a6"
+        },
+        "krylov_contract": {
+          "availability": "available",
+          "path": "research/vigilode_dual/nodes/G1/krylov_contract.json",
+          "sha256": "2bdab357194637e24d6a88773aa02bc3df776e2dbcfd61d9da87c326226bce60"
+        }
+      }
     },
     "G2": {
-      "state": "PENDING",
+      "state": "READY",
       "outcome": null,
       "evidence_commit": null,
       "ports": {}
