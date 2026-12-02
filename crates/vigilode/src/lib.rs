@@ -202,6 +202,7 @@ mod fd;
 pub mod graph_schur;
 pub mod hermite_splice;
 pub mod hybrid_automaton;
+pub mod imex_spatial;
 mod lawson;
 pub mod low_rank_endpoint;
 pub mod margin;
@@ -243,6 +244,14 @@ pub use fd::{
 };
 pub use hermite_splice::*;
 pub use hybrid_automaton::*;
+pub use imex_spatial::{
+    ImexSolution, ImexStats, SeparableBlockImexLinear, SeparableImexLinear,
+};
+/// Partitioned IMEX-Rosenbrock (`ARK4(3)6L[2]SA`) problem, linear interface, and workspace.
+pub use rodas5p_integrators::{
+    ImexRosenbrockConfig, ImexRosenbrockWorkspace, ImexSplitProblem, ImexStiffLinear,
+    OutputSchedule,
+};
 pub use lawson::*;
 pub use options::{Atol, InteriorError, Options, Tier};
 pub use oscillatory_chart::*;

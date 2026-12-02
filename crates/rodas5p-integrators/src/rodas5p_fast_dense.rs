@@ -116,7 +116,7 @@ pub struct FastDenseSegments {
 
 impl FastDenseSegments {
     /// The empty extension at `(t0, y0)`, with room for `steps` steps.
-    fn new(t0: f64, y0: &[f64], steps: usize) -> CoreResult<Self> {
+    pub fn new(t0: f64, y0: &[f64], steps: usize) -> CoreResult<Self> {
         let coefficients = rodas5p_coefficients()?;
         let h = &coefficients.dense_h;
         if h.nrows() != 3 || h.ncols() != STAGES || coefficients.stages() != STAGES {
@@ -142,6 +142,33 @@ impl FastDenseSegments {
             stages: Vec::with_capacity(steps * STAGES * n),
             dense_h,
         })
+    }
+
+    /// Push one accepted step's endpoint `(t_new, y_new)` and its `8 * n` U-form stages.
+    pub fn push_step(&mut self, t_new: f64, y_new: &[f64], stages: &[f64]) -> CoreResult<()> {
+        if y_new.len() != self.n || stages.len() != STAGES * self.n {
+            return Err(CoreError::Dimension(
+                "FastDenseSegments::push_step state or stage length mismatch".into(),
+            ));
+        }
+        self.push(t_new, y_new, stages);
+        Ok(())
+    }
+
+    /// Append all accepted segments from a continuation run `other` starting at this run's end.
+    pub fn append_segments(&mut self, other: &Self) -> CoreResult<()> {
+        if other.n != self.n {
+            return Err(CoreError::Dimension(
+                "FastDenseSegments::append_segments dimension mismatch".into(),
+            ));
+        }
+        if other.is_empty() {
+            return Ok(());
+        }
+        self.t.extend_from_slice(&other.t[1..]);
+        self.states.extend_from_slice(&other.states[self.n..]);
+        self.stages.extend_from_slice(&other.stages);
+        Ok(())
     }
 
     fn push(&mut self, t_new: f64, y_new: &[f64], u: &[f64]) {

@@ -840,6 +840,39 @@ impl ImexStageScratch {
         }
     }
 
+    fn eval_dense_coeffs_into(
+        &self,
+        h: f64,
+        d1: &mut [f64],
+        d2: &mut [f64],
+        d3: &mut [f64],
+    ) -> CoreResult<()> {
+        let n = self.dimension;
+        if d1.len() != n || d2.len() != n || d3.len() != n {
+            return Err(CoreError::Dimension(
+                "IMEX dense coefficient buffer mismatch".into(),
+            ));
+        }
+        let tab = &ARK4_3_6L2SA_TABLEAU;
+        d1.fill(0.0);
+        d2.fill(0.0);
+        d3.fill(0.0);
+        for i in 0..6 {
+            let c1 = tab.dense_d1[i];
+            let c2 = tab.dense_d2[i];
+            let c3 = tab.dense_d3[i];
+            let hki_i = &self.h_ki[i];
+            let ke_i = &self.ke[i];
+            for k in 0..n {
+                let stage_k = hki_i[k] + h * ke_i[k];
+                d1[k] += c1 * stage_k;
+                d2[k] += c2 * stage_k;
+                d3[k] += c3 * stage_k;
+            }
+        }
+        Ok(())
+    }
+
     fn eval_dense_into(
         &self,
         y_start: &[f64],
@@ -1070,6 +1103,137 @@ impl ImexStageScratch {
     }
 }
 
+/// Stored `ARK4(3)6L[2]SA` continuous cubic dense segments across accepted steps.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ImexDenseSegments {
+    n: usize,
+    t: Vec<f64>,
+    states: Vec<f64>,
+    d1: Vec<f64>,
+    d2: Vec<f64>,
+    d3: Vec<f64>,
+}
+
+impl ImexDenseSegments {
+    /// Allocate an empty segment store starting at `(t0, y0)`.
+    pub fn new(t0: f64, y0: &[f64], capacity: usize) -> CoreResult<Self> {
+        let n = y0.len();
+        if n == 0 || !t0.is_finite() || !y0.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::InvalidInput(
+                "ImexDenseSegments requires non-empty finite initial state".into(),
+            ));
+        }
+        let mut t = Vec::with_capacity(capacity.max(1) + 1);
+        t.push(t0);
+        let mut states = Vec::with_capacity((capacity.max(1) + 1) * n);
+        states.extend_from_slice(y0);
+        Ok(Self {
+            n,
+            t,
+            states,
+            d1: Vec::with_capacity(capacity.max(1) * n),
+            d2: Vec::with_capacity(capacity.max(1) * n),
+            d3: Vec::with_capacity(capacity.max(1) * n),
+        })
+    }
+
+    /// Number of stored accepted step segments.
+    pub fn len(&self) -> usize {
+        self.t.len().saturating_sub(1)
+    }
+
+    /// True if no accepted step segments are stored.
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    /// State dimension.
+    pub fn dimension(&self) -> usize {
+        self.n
+    }
+
+    /// Accepted step boundary times `t_0 .. t_m`.
+    pub fn times(&self) -> &[f64] {
+        &self.t
+    }
+
+    /// Stored state at boundary `k <= len()`.
+    pub fn state(&self, k: usize) -> &[f64] {
+        &self.states[k * self.n..(k + 1) * self.n]
+    }
+
+    fn push_from_scratch(
+        &mut self,
+        t_new: f64,
+        y_new: &[f64],
+        scratch: &ImexStageScratch,
+        h: f64,
+    ) -> CoreResult<()> {
+        let n = self.n;
+        let offset = self.len() * n;
+        self.d1.resize(offset + n, 0.0);
+        self.d2.resize(offset + n, 0.0);
+        self.d3.resize(offset + n, 0.0);
+        scratch.eval_dense_coeffs_into(
+            h,
+            &mut self.d1[offset..offset + n],
+            &mut self.d2[offset..offset + n],
+            &mut self.d3[offset..offset + n],
+        )?;
+        self.t.push(t_new);
+        self.states.extend_from_slice(y_new);
+        Ok(())
+    }
+
+    /// Evaluate the 3rd-order `ARK4(3)6L[2]SA` continuous extension at `t` into `out`.
+    pub fn evaluate_into(&self, t: f64, out: &mut [f64]) -> CoreResult<()> {
+        if out.len() != self.n {
+            return Err(CoreError::Dimension(
+                "IMEX dense output buffer shape mismatch".into(),
+            ));
+        }
+        let first = self.t[0];
+        let last = self.t[self.t.len() - 1];
+        if !(t.is_finite() && t >= first && t <= last) {
+            return Err(CoreError::InvalidInput(
+                "IMEX dense output queried outside integrated span".into(),
+            ));
+        }
+        if t == first {
+            out.copy_from_slice(self.state(0));
+            return Ok(());
+        }
+        let k = self.t[1..].partition_point(|&end| end < t);
+        let t_old = self.t[k];
+        let t_new = self.t[k + 1];
+        if t == t_new {
+            out.copy_from_slice(self.state(k + 1));
+            return Ok(());
+        }
+        let theta = (t - t_old) / (t_new - t_old);
+        if theta == 0.0 {
+            out.copy_from_slice(self.state(k));
+            return Ok(());
+        }
+        let n = self.n;
+        let y_old = self.state(k);
+        let off = k * n;
+        let d1 = &self.d1[off..off + n];
+        let d2 = &self.d2[off..off + n];
+        let d3 = &self.d3[off..off + n];
+        for c in 0..n {
+            out[c] = y_old[c] + theta * (d1[c] + theta * (d2[c] + theta * d3[c]));
+        }
+        if out.iter().all(|v| v.is_finite()) {
+            Ok(())
+        } else {
+            Err(CoreError::NonFinite(
+                "IMEX dense output evaluation produced NaN/Inf".into(),
+            ))
+        }
+    }
+}
+
 /// Preallocated zero-allocation workspace for `ARK4(3)6L[2]SA` partitioned IMEX integration.
 pub struct ImexRosenbrockWorkspace {
     dimension: usize,
@@ -1164,6 +1328,47 @@ impl ImexRosenbrockWorkspace {
         output: &OutputSchedule,
         config: &ImexRosenbrockConfig,
     ) -> CoreResult<ImexRosenbrockResult> {
+        self.integrate_observed_inner(problem, linear, t_span, y0, adaptive, output, config, None)
+    }
+
+    /// Adaptive integration recording cubic dense-output segments for every accepted step.
+    #[allow(clippy::too_many_arguments)]
+    pub fn integrate_dense_observed(
+        &mut self,
+        problem: &ImexSplitProblem,
+        linear: &mut dyn ImexStiffLinear,
+        t_span: (f64, f64),
+        y0: &[f64],
+        adaptive: &AdaptiveStepConfig,
+        output: &OutputSchedule,
+        config: &ImexRosenbrockConfig,
+    ) -> CoreResult<(ImexRosenbrockResult, ImexDenseSegments)> {
+        let mut segments = ImexDenseSegments::new(t_span.0, y0, 16)?;
+        let res = self.integrate_observed_inner(
+            problem,
+            linear,
+            t_span,
+            y0,
+            adaptive,
+            output,
+            config,
+            Some(&mut segments),
+        )?;
+        Ok((res, segments))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn integrate_observed_inner(
+        &mut self,
+        problem: &ImexSplitProblem,
+        linear: &mut dyn ImexStiffLinear,
+        t_span: (f64, f64),
+        y0: &[f64],
+        adaptive: &AdaptiveStepConfig,
+        output: &OutputSchedule,
+        config: &ImexRosenbrockConfig,
+        mut dense: Option<&mut ImexDenseSegments>,
+    ) -> CoreResult<ImexRosenbrockResult> {
         adaptive.validate()?;
         config.validate()?;
         output.validate_span(t_span.0, t_span.1)?;
@@ -1240,6 +1445,9 @@ impl ImexRosenbrockWorkspace {
                     accepted_steps += 1;
                     t += trial_h;
                     self.y_cur.copy_from_slice(&self.scratch.y_trial);
+                    if let Some(segs) = dense.as_deref_mut() {
+                        segs.push_from_scratch(t, &self.y_cur, &self.scratch, trial_h)?;
+                    }
                     collector.accept(t, &self.y_cur, clipped)?;
                 }
                 Some(kind) => {

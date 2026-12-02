@@ -7,28 +7,39 @@
 //! [`crate::VigilODE::solve`], [`crate::VigilODE::solve_sparse`],
 //! [`crate::VigilODE::solve_method`], or [`crate::MethodRegistry`].
 
+use std::f64::consts::{PI, TAU};
 use std::fmt;
 use std::str::FromStr;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Instant;
 
+use rodas5p_core::frg_connection::{
+    ChamberDecision, ChamberMarginCertificate, estimate_pencil_contraction_from_vectors,
+};
 use rodas5p_core::{SparseLuPath, WorkCounters};
-use rodas5p_integrators::{MfStageSolvePolicy, Stage0ProbeReceipt};
+use rodas5p_integrators::{
+    FrgCurrentWConfig, ImexRosenbrockConfig, ImexRosenbrockWorkspace, ImexSplitProblem,
+    ImexStiffLinear, MfStageSolvePolicy, Stage0ProbeReceipt,
+};
 use rodas5p_krylov::ResidualAccounting;
 use serde::Serialize;
 
 use crate::coloring::{SparsityPattern, coloring_is_valid};
 use crate::events::Direction;
+use crate::imex_spatial::ImexSolution;
 use crate::routing_a1::A1Geometry;
 use crate::routing_a2::{
     A2BackendArm, A2CandidatePolicy, A2ProbeInput, PreparedSparseCache, probe_ode_from_problem,
 };
+use crate::solution::Extension;
 use crate::spatial::{
     DiffusionGrid, SeparableMode, SeparablePreconditioner, SeparableStages, SpatialRows,
 };
 use crate::{
-    Atol, CallbackError, CallbackWork, FailureReason, FiniteDifferenceWork, Jacobian, Options,
-    Problem, Rodas5p, Solution, SolveError, Status, Unsupported, VigilODE, WorkRecord,
+    Atol, CallbackError, CallbackWork, FailureReason, FiniteDifferenceWork, InteriorError,
+    Jacobian, Options, Problem, Rodas5p, Solution, SolveError, Status, Unsupported, VigilODE,
+    WorkRecord,
 };
 
 /// Execution arm selected by the Track A3 causal router.
@@ -51,6 +62,11 @@ pub enum A3SelectedArm {
     PcReuse,
     /// Preconditioned matrix-free driver with bounded defect correction (`cap = 1`).
     S04Dc1,
+    /// Unpreconditioned matrix-free GMRES with FRG CurrentW v2 projection and
+    /// transpose-weighted stage tolerances (`FrgCurrentWConfig`).
+    P2FrgCurrentW,
+    /// Partitioned IMEX-Rosenbrock (`ARK4(3)6L[2]SA`) with separable spatial linear solver.
+    RosImexSeparable,
 }
 
 impl A3SelectedArm {
@@ -65,6 +81,8 @@ impl A3SelectedArm {
             Self::P2 => "p2",
             Self::PcReuse => "pc_reuse",
             Self::S04Dc1 => "s04_dc1",
+            Self::P2FrgCurrentW => "p2_frg_current_w",
+            Self::RosImexSeparable => "ros_imex_separable",
         }
     }
 }
@@ -88,6 +106,8 @@ impl FromStr for A3SelectedArm {
             "p2" => Ok(Self::P2),
             "pc_reuse" => Ok(Self::PcReuse),
             "s04_dc1" => Ok(Self::S04Dc1),
+            "p2_frg_current_w" => Ok(Self::P2FrgCurrentW),
+            "ros_imex_separable" => Ok(Self::RosImexSeparable),
             other => Err(SolveError::InvalidInput(format!(
                 "unknown A3 selected arm `{other}`"
             ))),
@@ -109,6 +129,10 @@ pub enum CausalRoutePolicy {
     /// Deterministic simple structural baseline without separator interval model or
     /// symbolic cache (control baseline for C1/C8).
     FixedSimpleRule,
+    /// FRG Pencil-Defect Causal Router v2: deterministic 1-JVP pencil contraction
+    /// certification (`ChamberMarginCertificate`), `P2FrgCurrentW` fallback, and
+    /// `options.dense_output` support across all executed arms.
+    FrgImexPencilTx,
 }
 
 impl CausalRoutePolicy {
@@ -118,6 +142,7 @@ impl CausalRoutePolicy {
             Self::Cand1StaticTx => "cand1_static_tx",
             Self::Cand2Stage0ProbeTx => "cand2_stage0_probe_tx",
             Self::FixedSimpleRule => "fixed_simple_rule",
+            Self::FrgImexPencilTx => "frg_imex_pencil_tx",
         }
     }
 }
@@ -136,6 +161,7 @@ impl FromStr for CausalRoutePolicy {
             "cand1_static_tx" | "a3_cand1_static_tx" => Ok(Self::Cand1StaticTx),
             "cand2_stage0_probe_tx" | "a3_cand2_stage0probe_tx" => Ok(Self::Cand2Stage0ProbeTx),
             "fixed_simple_rule" => Ok(Self::FixedSimpleRule),
+            "frg_imex_pencil_tx" => Ok(Self::FrgImexPencilTx),
             other => Err(SolveError::InvalidInput(format!(
                 "unknown causal route policy `{other}`"
             ))),
@@ -197,6 +223,22 @@ pub struct FeatureAndSetupCost {
     pub probe_work: WorkRecord,
 }
 
+/// Result of the deterministic 1-JVP FRG pencil-defect contraction probe
+/// (`FRG Part I Eq. 257` & `FRG Part II Eq. 289`).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+pub struct FrgPencilProbeReport {
+    /// Representative step size `rep_h` at which the pencil shift `1 / (rep_h * gamma)` was evaluated.
+    pub rep_h: f64,
+    /// Longitude preconditioner contraction upper bound `||D_lon^{-1} (D - D_lon) v||_2 / ||v||_2`, if evaluated.
+    pub theta_lon_hi: Option<f64>,
+    /// Longitude chamber decision, if evaluated.
+    pub lon_decision: Option<ChamberDecision>,
+    /// Separable preconditioner contraction upper bound `||D_sep^{-1} (D - D_sep) v||_2 / ||v||_2`, if evaluated.
+    pub theta_sep_hi: Option<f64>,
+    /// Separable chamber decision, if evaluated.
+    pub sep_decision: Option<ChamberDecision>,
+}
+
 /// Routing decision and permission record produced before execution.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct RoutingDecision {
@@ -213,6 +255,9 @@ pub struct RoutingDecision {
     pub feature_cost: FeatureAndSetupCost,
     /// Causal derivative/assembly permission enforced for the solve.
     pub permission: RoutePermission,
+    /// FRG pencil-defect contraction probe report when [`CausalRoutePolicy::FrgImexPencilTx`]
+    /// executed the deterministic 1-JVP contraction check.
+    pub pencil_probe: Option<FrgPencilProbeReport>,
 }
 
 /// Per-attempt ledger entry recording one executed arm and its work/status.
@@ -332,12 +377,27 @@ pub struct CausalRouteWorkspace {
     pattern_key: Option<(usize, usize, u64)>,
     cached_pattern: Option<SparsityPattern>,
     cached_colouring: Option<Vec<usize>>,
+    probe_v: Vec<f64>,
+    probe_jv: Vec<f64>,
+    probe_dv: Vec<f64>,
+    probe_w: Vec<f64>,
+    probe_defect: Vec<f64>,
 }
 
 impl CausalRouteWorkspace {
     /// Allocate an empty workspace.
     pub fn new() -> Self {
         Self::default()
+    }
+
+    fn ensure_probe_scratch(&mut self, n: usize) {
+        if self.probe_v.len() != n {
+            self.probe_v.resize(n, 0.0);
+            self.probe_jv.resize(n, 0.0);
+            self.probe_dv.resize(n, 0.0);
+            self.probe_w.resize(n, 0.0);
+            self.probe_defect.resize(n, 0.0);
+        }
     }
 
     /// Drop any cached symbolic sparse LU factorization and pattern key.
@@ -461,7 +521,7 @@ pub fn solve_routed_causal_with_workspace(
     descriptor: &CausalRouteDescriptor<'_>,
     workspace: &mut CausalRouteWorkspace,
 ) -> Result<CausalRoutedSolution, SolveError> {
-    let permission = validate_causal_request(problem, span, y0, options, descriptor)?;
+    let permission = validate_causal_request(problem, span, y0, options, descriptor, policy)?;
 
     if let Jacobian::SparseJvp { pattern, .. } = &problem.jacobian {
         workspace.invalidate_if_mismatched(pattern, descriptor.sparse_colouring);
@@ -850,16 +910,42 @@ fn merge_endpoint_solution(
     let fb_final_t = fallback.t.last().copied().unwrap_or(span.0);
     let fb_final_y = fallback.y.last().cloned().unwrap_or_else(|| y0.to_vec());
 
-    fallback.t = if fb_final_t == span.0 && span.1 == span.0 {
-        vec![span.0]
+    if options.dense_output {
+        let merged_ext = Extension::merge(
+            primary_opt.and_then(|p| p.extension.as_ref()),
+            fallback.extension.as_ref(),
+        );
+        match &merged_ext {
+            Some(Extension::Fast(segs)) => {
+                fallback.t = segs.times().to_vec();
+                fallback.y = (0..=segs.len()).map(|k| segs.state(k).to_vec()).collect();
+            }
+            _ => {
+                fallback.t = if fb_final_t == span.0 && span.1 == span.0 {
+                    vec![span.0]
+                } else {
+                    vec![span.0, fb_final_t]
+                };
+                fallback.y = if fallback.t.len() == 1 {
+                    vec![y0.to_vec()]
+                } else {
+                    vec![y0.to_vec(), fb_final_y]
+                };
+            }
+        }
+        fallback.extension = merged_ext;
     } else {
-        vec![span.0, fb_final_t]
-    };
-    fallback.y = if fallback.t.len() == 1 {
-        vec![y0.to_vec()]
-    } else {
-        vec![y0.to_vec(), fb_final_y]
-    };
+        fallback.t = if fb_final_t == span.0 && span.1 == span.0 {
+            vec![span.0]
+        } else {
+            vec![span.0, fb_final_t]
+        };
+        fallback.y = if fallback.t.len() == 1 {
+            vec![y0.to_vec()]
+        } else {
+            vec![y0.to_vec(), fb_final_y]
+        };
+    }
 
     let (p_attempts, p_accepted, p_rejected, p_internal, p_clipped, p_driver_work, p_cb, p_fd) =
         if let Some(p) = primary_opt {
@@ -952,6 +1038,7 @@ fn validate_causal_request(
     y0: &[f64],
     options: &Options,
     descriptor: &CausalRouteDescriptor<'_>,
+    policy: CausalRoutePolicy,
 ) -> Result<RoutePermission, SolveError> {
     let n = problem.dimension;
     if n == 0 {
@@ -1064,9 +1151,40 @@ fn validate_causal_request(
         )));
     }
 
+    let allow_dense = matches!(policy, CausalRoutePolicy::FrgImexPencilTx);
     // Refuse unsupported combinations (including Vector atol on Jvp) via Rodas5p::capabilities
-    // before any user callback runs.
-    Rodas5p::capabilities(problem, options).map_err(SolveError::Unsupported)?;
+    // before any user callback runs, except `FrgImexPencilTx` permits `options.dense_output == true`.
+    if allow_dense && matches!(problem.jacobian, Jacobian::Jvp(_)) && problem.mass.is_none() {
+        if matches!(options.atol, Atol::Vector(_)) {
+            return Err(SolveError::Unsupported(
+                Unsupported::VectorAtolOnMatrixFreeRoute,
+            ));
+        }
+        if problem.band.is_some() {
+            return Err(SolveError::Unsupported(
+                Unsupported::BandDeclarationOnJvpProblem,
+            ));
+        }
+    } else if allow_dense
+        && matches!(problem.jacobian, Jacobian::SparseJvp { .. })
+        && problem.mass.is_none()
+    {
+        if problem.band.is_some() {
+            return Err(SolveError::Unsupported(
+                Unsupported::SparsePolicyRequiresSparsePattern,
+            ));
+        }
+        if options.dense_output
+            && options.interior_error == InteriorError::Enforce
+            && matches!(options.atol, Atol::Vector(_))
+        {
+            return Err(SolveError::Unsupported(
+                Unsupported::VectorAtolOnSequentialRoute,
+            ));
+        }
+    } else {
+        Rodas5p::capabilities(problem, options).map_err(SolveError::Unsupported)?;
+    }
 
     let is_sparse_jvp = matches!(problem.jacobian, Jacobian::SparseJvp { .. });
     if problem.mass.is_some() {
@@ -1081,7 +1199,7 @@ fn validate_causal_request(
             Unsupported::EventsWithoutDenseOutput,
         ));
     }
-    if options.dense_output {
+    if options.dense_output && !allow_dense {
         return Err(SolveError::Unsupported(if is_sparse_jvp {
             Unsupported::SparsePolicyRequiresSparsePattern
         } else {
@@ -1211,7 +1329,17 @@ fn fallback_arm_for(
         RoutePermission::RhsOnlyFd
         | RoutePermission::DeclaredBandedAssembly
         | RoutePermission::DeclaredDenseAssembly => A3SelectedArm::Rc2Banded,
-        RoutePermission::JvpMatrixFreeOnly => A3SelectedArm::P2,
+        RoutePermission::JvpMatrixFreeOnly => {
+            if matches!(policy, CausalRoutePolicy::FrgImexPencilTx) {
+                if primary_arm == A3SelectedArm::P2FrgCurrentW {
+                    A3SelectedArm::P2
+                } else {
+                    A3SelectedArm::P2FrgCurrentW
+                }
+            } else {
+                A3SelectedArm::P2
+            }
+        }
         RoutePermission::DeclaredSparseJvpAssembly => {
             if matches!(policy, CausalRoutePolicy::FixedSimpleRule) {
                 if matches!(
@@ -1255,6 +1383,7 @@ fn decide_route(
                     ),
                     feature_cost: FeatureAndSetupCost::default(),
                     permission,
+                    pencil_probe: None,
                 },
                 None,
             ));
@@ -1296,9 +1425,22 @@ fn decide_route(
                     ..FeatureAndSetupCost::default()
                 },
                 permission,
+                pencil_probe: None,
             },
             None,
         ));
+    }
+
+    if matches!(policy, CausalRoutePolicy::FrgImexPencilTx) {
+        return decide_frg_imex_pencil(
+            problem,
+            span,
+            y0,
+            options,
+            descriptor,
+            permission,
+            workspace,
+        );
     }
 
     let pattern_opt = match &problem.jacobian {
@@ -1371,7 +1513,9 @@ fn decide_route(
             let p_work = WorkRecord::from(&probe_ctrs);
             (dec, rcpt, p_ns, p_work)
         }
-        CausalRoutePolicy::FixedSimpleRule => unreachable!("handled above"),
+        CausalRoutePolicy::FixedSimpleRule | CausalRoutePolicy::FrgImexPencilTx => {
+            unreachable!("handled above")
+        }
     };
 
     // Sync workspace cache (honouring explicit sparse_colouring if freshly built).
@@ -1447,9 +1591,315 @@ fn decide_route(
             probe_work,
         },
         permission,
+        pencil_probe: None,
     };
 
     Ok((decision, receipt_opt))
+}
+
+fn fill_deterministic_probe_vector(geometry: &A1Geometry, v: &mut [f64]) {
+    let n = v.len();
+    match geometry {
+        A1Geometry::Sphere { nt, np } if *nt > 0 && *np > 0 && nt * np == n => {
+            let dt = PI / (*nt as f64);
+            let dp = TAU / (*np as f64);
+            for i in 0..*nt {
+                let theta = (i as f64 + 0.5) * dt;
+                let alt_i = if i % 2 == 0 { 1.0 } else { -1.0 };
+                let c_theta = (2.0 * theta).cos();
+                for j in 0..*np {
+                    let phi = (j as f64) * dp;
+                    let alt_j = if j % 2 == 0 { 1.0 } else { -1.0 };
+                    // Blend meridional Nyquist + zonal checkerboard + smooth mode so 1 JVP probes
+                    // both omitted meridional diffusion and variable-diffusivity contrast.
+                    v[i * np + j] =
+                        alt_i * (0.85 + 0.35 * alt_j) + 0.25 * (c_theta + 0.5 * phi.cos());
+                }
+            }
+        }
+        A1Geometry::CartesianPeriodic { shape } | A1Geometry::CartesianDirichlet { shape }
+            if !shape.is_empty() && shape.iter().product::<usize>() == n =>
+        {
+            let d = shape.len();
+            let mut strides = [1usize; 8];
+            for a in 1..d.min(8) {
+                strides[a] = strides[a - 1] * shape[a - 1];
+            }
+            for (k, dst) in v.iter_mut().enumerate() {
+                let mut parity = 0usize;
+                let mut smooth = 1.0;
+                for a in 0..d.min(8) {
+                    let coord = (k / strides[a]) % shape[a];
+                    parity += coord;
+                    smooth *= (TAU * (coord as f64) / (shape[a] as f64)).cos();
+                }
+                let alt = if parity.is_multiple_of(2) { 1.0 } else { -1.0 };
+                // Blend Nyquist checkerboard with smooth mode so the pencil probe excites both
+                // stiff diffusion contrast and low-frequency reaction/nonlinearity.
+                *dst = 0.9 * alt + 0.25 * smooth;
+            }
+        }
+        _ => {
+            for (k, dst) in v.iter_mut().enumerate() {
+                let alt = if k % 2 == 0 { 1.0 } else { -1.0 };
+                *dst = 0.85 * alt + 0.25 * (0.37 * (k as f64)).cos();
+            }
+        }
+    }
+    let norm = rodas5p_core::safe_l2(v);
+    if norm > 0.0 && norm.is_finite() {
+        let inv = 1.0 / norm;
+        for dst in v.iter_mut() {
+            *dst *= inv;
+        }
+    } else {
+        let inv = 1.0 / (n as f64).sqrt();
+        v.fill(inv);
+    }
+}
+
+fn decide_frg_imex_pencil(
+    problem: &Problem,
+    span: (f64, f64),
+    y0: &[f64],
+    options: &Options,
+    descriptor: &CausalRouteDescriptor<'_>,
+    permission: RoutePermission,
+    workspace: &mut CausalRouteWorkspace,
+) -> Result<(RoutingDecision, Option<Stage0ProbeReceipt>), SolveError> {
+    let n = problem.dimension;
+    let exact_declared =
+        descriptor.declared_contrast == Some(1.0) && descriptor.declared_q_scale == Some(0.0);
+    let scalar_atol = matches!(options.atol, Atol::Scalar(_));
+    let pattern_opt = match &problem.jacobian {
+        Jacobian::SparseJvp { pattern, .. } => Some(pattern),
+        _ => None,
+    };
+    let geometry = descriptor.geometry_hint.clone().unwrap_or_else(|| {
+        if pattern_opt.is_some() {
+            A1Geometry::GeneralSparse
+        } else {
+            A1Geometry::MatrixFreeOnly
+        }
+    });
+
+    if exact_declared && descriptor.separable_stages.is_some() {
+        let arm = A3SelectedArm::SeparableVerifiedPaired;
+        let fallback_arm = fallback_arm_for(permission, arm, CausalRoutePolicy::FrgImexPencilTx);
+        return Ok((
+            RoutingDecision {
+                arm,
+                fallback_arm,
+                abstained: false,
+                reason: "frg_imex_pencil_tx: declared exact separable (K=1.0, q_scale=0.0) -> SeparableVerifiedPaired".into(),
+                feature_cost: FeatureAndSetupCost::default(),
+                permission,
+                pencil_probe: None,
+            },
+            None,
+        ));
+    }
+    if exact_declared && descriptor.separable_pc.is_some() && scalar_atol {
+        let arm = A3SelectedArm::S04Dc1;
+        let fallback_arm = fallback_arm_for(permission, arm, CausalRoutePolicy::FrgImexPencilTx);
+        return Ok((
+            RoutingDecision {
+                arm,
+                fallback_arm,
+                abstained: false,
+                reason: "frg_imex_pencil_tx: declared exact Dirichlet separable PC -> S04Dc1".into(),
+                feature_cost: FeatureAndSetupCost::default(),
+                permission,
+                pencil_probe: None,
+            },
+            None,
+        ));
+    }
+
+    let duration = (span.1 - span.0).max(options.h0);
+    let rep_h = (0.25 * duration).max(options.h0).min(duration);
+    let gamma = rodas5p_core::rodas5p_coefficients()
+        .map(|c| c.gamma)
+        .unwrap_or(0.25);
+    let shift = rep_h * gamma;
+    let shift_inv = 1.0 / shift;
+
+    let mut probe_executed = false;
+    let mut probe_ns = 0u64;
+    let mut probe_ctrs = WorkCounters::default();
+    let mut theta_lon_hi = None;
+    let mut lon_decision = None;
+    let mut theta_sep_hi = None;
+    let mut sep_decision = None;
+
+    if span.1 > span.0
+        && (descriptor.longitude_pc.is_some() || descriptor.separable_pc.is_some())
+        && shift.is_finite()
+        && shift > 0.0
+        && shift_inv.is_finite()
+    {
+        let jvp_fn = match &problem.jacobian {
+            Jacobian::Jvp(j) | Jacobian::SparseJvp { jvp: j, .. } => j,
+            _ => unreachable!("non-JVP permission returned early"),
+        };
+
+        let t_probe = Instant::now();
+        workspace.ensure_probe_scratch(n);
+        fill_deterministic_probe_vector(&geometry, &mut workspace.probe_v);
+
+        probe_ctrs.jvp_calls += 1;
+        probe_ctrs.jvp_vectors += 1;
+        jvp_fn(span.0, y0, &workspace.probe_v, &mut workspace.probe_jv)
+            .map_err(|e| SolveError::Driver(e.to_string()))?;
+        if !workspace.probe_jv.iter().all(|v| v.is_finite()) {
+            return Err(SolveError::Driver(
+                "FRG pencil probe JVP produced non-finite values".into(),
+            ));
+        }
+
+        for k in 0..n {
+            workspace.probe_dv[k] = workspace.probe_v[k] - shift * workspace.probe_jv[k];
+        }
+
+        if let Some((grid, _rate)) = descriptor.longitude_pc {
+            let mut lon_pc = grid.longitude_stage_preconditioner(SpatialRows::Serial)?;
+            workspace.probe_w.copy_from_slice(&workspace.probe_dv);
+            let lon_ok = lon_pc.prepare(shift_inv).is_ok()
+                && lon_pc.apply(&mut workspace.probe_w).is_ok()
+                && workspace.probe_w.iter().all(|v| v.is_finite());
+            if lon_ok {
+                for k in 0..n {
+                    workspace.probe_w[k] *= shift_inv;
+                    workspace.probe_defect[k] = workspace.probe_w[k] - workspace.probe_v[k];
+                }
+                let th = estimate_pencil_contraction_from_vectors(
+                    &workspace.probe_v,
+                    &workspace.probe_defect,
+                )
+                .map(|r| r.theta_hi)
+                .unwrap_or(f64::INFINITY);
+                let cert = ChamberMarginCertificate::classify(th, 0.35, 0.05)
+                    .map(|c| c.decision)
+                    .unwrap_or(ChamberDecision::RefuseFast);
+                theta_lon_hi = Some(th);
+                lon_decision = Some(cert);
+            } else {
+                theta_lon_hi = Some(f64::INFINITY);
+                lon_decision = Some(ChamberDecision::RefuseFast);
+            }
+        }
+
+        if let Some(pc) = descriptor.separable_pc {
+            let mut sep_pc = pc.operator();
+            workspace.probe_w.copy_from_slice(&workspace.probe_dv);
+            let sep_ok = sep_pc.prepare(shift_inv).is_ok()
+                && sep_pc.apply(&mut workspace.probe_w).is_ok()
+                && workspace.probe_w.iter().all(|v| v.is_finite());
+            if sep_ok {
+                for k in 0..n {
+                    workspace.probe_w[k] *= shift_inv;
+                    workspace.probe_defect[k] = workspace.probe_w[k] - workspace.probe_v[k];
+                }
+                let th = estimate_pencil_contraction_from_vectors(
+                    &workspace.probe_v,
+                    &workspace.probe_defect,
+                )
+                .map(|r| r.theta_hi)
+                .unwrap_or(f64::INFINITY);
+                // Theoretical 1-sweep Neumann / defect-correction contraction chamber theta < 0.5
+                // with outward Lipschitz safety margin 0.04 (safe interior <= 0.48).
+                let cert = ChamberMarginCertificate::classify(th, 0.52, 0.04)
+                    .map(|c| c.decision)
+                    .unwrap_or(ChamberDecision::RefuseFast);
+                theta_sep_hi = Some(th);
+                sep_decision = Some(cert);
+            } else {
+                theta_sep_hi = Some(f64::INFINITY);
+                sep_decision = Some(ChamberDecision::RefuseFast);
+            }
+        }
+
+        probe_ns = u64::try_from(t_probe.elapsed().as_nanos()).unwrap_or(u64::MAX);
+        probe_executed = true;
+    }
+
+    let lon_certified = lon_decision == Some(ChamberDecision::CertifiedFast) && scalar_atol;
+    let sep_certified = sep_decision == Some(ChamberDecision::CertifiedFast) && scalar_atol;
+    let is_sphere = matches!(geometry, A1Geometry::Sphere { .. });
+    let is_periodic = matches!(geometry, A1Geometry::CartesianPeriodic { .. });
+
+    let arm = match permission {
+        RoutePermission::DeclaredSparseJvpAssembly => {
+            if is_sphere {
+                if lon_certified {
+                    A3SelectedArm::LongitudePcReuse
+                } else {
+                    A3SelectedArm::SparseLuSymReuse
+                }
+            } else if is_periodic && sep_certified {
+                A3SelectedArm::S04Dc1
+            } else {
+                A3SelectedArm::SparseLuSymReuse
+            }
+        }
+        RoutePermission::JvpMatrixFreeOnly => {
+            if lon_certified {
+                A3SelectedArm::LongitudePcReuse
+            } else if sep_certified {
+                A3SelectedArm::S04Dc1
+            } else {
+                A3SelectedArm::P2FrgCurrentW
+            }
+        }
+        _ => unreachable!("handled above"),
+    };
+
+    let (sym_reused, sym_setup_ns, cache_bytes, graph_edges_inspected) =
+        if arm == A3SelectedArm::SparseLuSymReuse
+            && let Some(pat) = pattern_opt
+        {
+            let (reused, setup_ns, retained) = workspace.ensure_sparse_cache(
+                pat,
+                SparseLuPath::FlopThreshold,
+                descriptor.sparse_colouring,
+            )?;
+            (reused, setup_ns, retained, pat.nnz())
+        } else {
+            (false, 0, 0, 0)
+        };
+
+    let pencil_probe = probe_executed.then_some(FrgPencilProbeReport {
+        rep_h,
+        theta_lon_hi,
+        lon_decision,
+        theta_sep_hi,
+        sep_decision,
+    });
+    let reason = format!(
+        "frg_imex_pencil_tx selected {arm} (rep_h={rep_h:.3e}, theta_lon_hi={theta_lon_hi:?}, lon_decision={lon_decision:?}, theta_sep_hi={theta_sep_hi:?}, sep_decision={sep_decision:?}, sym_reused={sym_reused})"
+    );
+    let fallback_arm = fallback_arm_for(permission, arm, CausalRoutePolicy::FrgImexPencilTx);
+
+    Ok((
+        RoutingDecision {
+            arm,
+            fallback_arm,
+            abstained: false,
+            reason,
+            feature_cost: FeatureAndSetupCost {
+                graph_edges_inspected,
+                symbolic_prep_reused: sym_reused,
+                symbolic_setup_ns: sym_setup_ns,
+                retained_setup_bytes: cache_bytes,
+                probe_executed,
+                probe_ns,
+                probe_work: WorkRecord::from(&probe_ctrs),
+            },
+            permission,
+            pencil_probe,
+        },
+        None,
+    ))
 }
 
 fn map_a2_arm(arm: A2BackendArm) -> A3SelectedArm {
@@ -1537,68 +1987,181 @@ fn execute_arm(
                 Unsupported::SeparableStagesRequireMatrixFreeRoute,
             ))?;
             let jvp_problem = lower_to_jvp_problem(problem);
-            VigilODE::solve_separable(&jvp_problem, span, y0, options, stages)
+            if options.dense_output {
+                Rodas5p::solve_separable_allow_dense(&jvp_problem, span, y0, options, stages)
+            } else {
+                VigilODE::solve_separable(&jvp_problem, span, y0, options, stages)
+            }
         }
         A3SelectedArm::P2 => {
             let jvp_problem = lower_to_jvp_problem(problem);
-            VigilODE::solve_matrix_free(
+            if options.dense_output {
+                Rodas5p::solve_mf_frg_routed(
+                    &jvp_problem,
+                    span,
+                    y0,
+                    options,
+                    MfStageSolvePolicy::ColumnTestedDoubling,
+                    None,
+                    0,
+                    ResidualAccounting::DEFAULT,
+                    None,
+                    None,
+                )
+            } else {
+                VigilODE::solve_matrix_free(
+                    &jvp_problem,
+                    span,
+                    y0,
+                    options,
+                    MfStageSolvePolicy::ColumnTestedDoubling,
+                )
+            }
+        }
+        A3SelectedArm::P2FrgCurrentW => {
+            let jvp_problem = lower_to_jvp_problem(problem);
+            Rodas5p::solve_mf_frg_routed(
                 &jvp_problem,
                 span,
                 y0,
                 options,
                 MfStageSolvePolicy::ColumnTestedDoubling,
+                None,
+                0,
+                ResidualAccounting::DEFAULT,
+                None,
+                Some(FrgCurrentWConfig::default()),
             )
         }
         A3SelectedArm::PcReuse => {
             let pc = descriptor.separable_pc.ok_or(SolveError::Unsupported(
                 Unsupported::StagePreconditionerRequiresMatrixFreeRoute,
             ))?;
-            Rodas5p::solve_mf_preconditioned_with_probe(
-                problem,
-                span,
-                y0,
-                options,
-                MfStageSolvePolicy::ColumnTestedDoubling,
-                pc.operator(),
-                0,
-                ResidualAccounting::ReuseConfirmed,
-                probe_receipt,
-            )
+            if options.dense_output {
+                Rodas5p::solve_mf_frg_routed(
+                    problem,
+                    span,
+                    y0,
+                    options,
+                    MfStageSolvePolicy::ColumnTestedDoubling,
+                    Some(pc.operator()),
+                    0,
+                    ResidualAccounting::ReuseConfirmed,
+                    probe_receipt,
+                    None,
+                )
+            } else {
+                Rodas5p::solve_mf_preconditioned_with_probe(
+                    problem,
+                    span,
+                    y0,
+                    options,
+                    MfStageSolvePolicy::ColumnTestedDoubling,
+                    pc.operator(),
+                    0,
+                    ResidualAccounting::ReuseConfirmed,
+                    probe_receipt,
+                )
+            }
         }
         A3SelectedArm::S04Dc1 => {
             let pc = descriptor.separable_pc.ok_or(SolveError::Unsupported(
                 Unsupported::StagePreconditionerRequiresMatrixFreeRoute,
             ))?;
-            Rodas5p::solve_mf_preconditioned_with_probe(
-                problem,
-                span,
-                y0,
-                options,
-                MfStageSolvePolicy::ColumnTestedDoubling,
-                pc.operator(),
-                1,
-                ResidualAccounting::ReuseConfirmed,
-                probe_receipt,
-            )
+            if options.dense_output {
+                Rodas5p::solve_mf_frg_routed(
+                    problem,
+                    span,
+                    y0,
+                    options,
+                    MfStageSolvePolicy::ColumnTestedDoubling,
+                    Some(pc.operator()),
+                    1,
+                    ResidualAccounting::ReuseConfirmed,
+                    probe_receipt,
+                    None,
+                )
+            } else {
+                Rodas5p::solve_mf_preconditioned_with_probe(
+                    problem,
+                    span,
+                    y0,
+                    options,
+                    MfStageSolvePolicy::ColumnTestedDoubling,
+                    pc.operator(),
+                    1,
+                    ResidualAccounting::ReuseConfirmed,
+                    probe_receipt,
+                )
+            }
         }
         A3SelectedArm::LongitudePcReuse => {
             let (grid, _) = descriptor.longitude_pc.ok_or(SolveError::Unsupported(
                 Unsupported::StagePreconditionerRequiresMatrixFreeRoute,
             ))?;
             let pc = grid.longitude_stage_preconditioner(SpatialRows::Serial)?;
-            Rodas5p::solve_mf_preconditioned_with_probe(
-                problem,
-                span,
-                y0,
-                options,
-                MfStageSolvePolicy::ColumnTestedDoubling,
-                pc,
-                0,
-                ResidualAccounting::ReuseConfirmed,
-                None,
-            )
+            if options.dense_output {
+                Rodas5p::solve_mf_frg_routed(
+                    problem,
+                    span,
+                    y0,
+                    options,
+                    MfStageSolvePolicy::ColumnTestedDoubling,
+                    Some(pc),
+                    0,
+                    ResidualAccounting::ReuseConfirmed,
+                    None,
+                    None,
+                )
+            } else {
+                Rodas5p::solve_mf_preconditioned_with_probe(
+                    problem,
+                    span,
+                    y0,
+                    options,
+                    MfStageSolvePolicy::ColumnTestedDoubling,
+                    pc,
+                    0,
+                    ResidualAccounting::ReuseConfirmed,
+                    None,
+                )
+            }
         }
+        A3SelectedArm::RosImexSeparable => Err(SolveError::Unsupported(
+            Unsupported::MatrixFreePolicyRequiresJvpRoute,
+        )),
     }
+}
+
+/// Routed IMEX-Rosenbrock (`ARK4(3)6L[2]SA`) solve using a freshly allocated workspace
+/// under [`A3SelectedArm::RosImexSeparable`].
+pub fn solve_routed_imex_causal(
+    problem: &ImexSplitProblem,
+    linear: &mut dyn ImexStiffLinear,
+    span: (f64, f64),
+    y0: &[f64],
+    options: &Options,
+    config: &ImexRosenbrockConfig,
+) -> Result<(A3SelectedArm, ImexSolution), SolveError> {
+    let mut ws = ImexRosenbrockWorkspace::new(problem.dimension)
+        .map_err(|e| SolveError::InvalidInput(e.to_string()))?;
+    solve_routed_imex_causal_with_workspace(problem, linear, span, y0, options, config, &mut ws)
+}
+
+/// Routed IMEX-Rosenbrock (`ARK4(3)6L[2]SA`) solve reusing `workspace`.
+pub fn solve_routed_imex_causal_with_workspace(
+    problem: &ImexSplitProblem,
+    linear: &mut dyn ImexStiffLinear,
+    span: (f64, f64),
+    y0: &[f64],
+    options: &Options,
+    config: &ImexRosenbrockConfig,
+    workspace: &mut ImexRosenbrockWorkspace,
+) -> Result<(A3SelectedArm, ImexSolution), SolveError> {
+    let sol = crate::imex_spatial::solve_imex_with_workspace(
+        problem, linear, span, y0, options, config, workspace,
+    )?;
+    Ok((A3SelectedArm::RosImexSeparable, sol))
 }
 
 #[derive(Default)]

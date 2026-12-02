@@ -285,6 +285,16 @@ impl SeparableStages {
         self.linear_rate
     }
 
+    /// Underlying diffusion grid.
+    pub(crate) fn grid(&self) -> &DiffusionGrid {
+        &self.grid
+    }
+
+    /// Optional periodic upwind rate `velocity / dx`.
+    pub(crate) fn periodic_upwind_rate(&self) -> Option<f64> {
+        self.periodic_upwind_rate
+    }
+
     /// The number of unknowns (cells of the grid).
     pub fn dimension(&self) -> usize {
         self.grid.dimension
@@ -365,7 +375,7 @@ impl SeparableStages {
 
     /// The kernel of the declared operator, for the preconditioner of
     /// [`Self::as_preconditioner`].
-    pub(super) fn declared_kernel(&self) -> DeclaredKernel {
+    pub(crate) fn declared_kernel(&self) -> DeclaredKernel {
         DeclaredKernel {
             kernel: Kernel::new(&self.grid, self.box_transform, self.periodic_upwind_rate),
             linear_rate: self.linear_rate,
@@ -512,17 +522,17 @@ impl Kernel {
 
 /// `(z I - L - c I)^-1` of a declared operator, for a preconditioner (node UC-P2). The
 /// inertia certificate of the preparation applies.
-pub(super) struct DeclaredKernel {
+pub(crate) struct DeclaredKernel {
     kernel: Kernel,
     linear_rate: f64,
 }
 
 impl DeclaredKernel {
-    pub(super) fn prepare(&mut self, z: f64) -> CoreResult<()> {
+    pub(crate) fn prepare(&mut self, z: f64) -> CoreResult<()> {
         self.kernel.prepare(z, self.linear_rate)
     }
 
-    pub(super) fn solve(&mut self, b: &mut [f64]) {
+    pub(crate) fn solve(&mut self, b: &mut [f64]) {
         self.kernel.solve(b);
     }
 }

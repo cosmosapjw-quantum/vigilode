@@ -658,6 +658,27 @@ impl Extension {
             }
         }
     }
+
+    pub(crate) fn merge(first: Option<&Self>, second: Option<&Self>) -> Option<Self> {
+        match (first, second) {
+            (Some(Self::Fast(a)), Some(Self::Fast(b))) if !a.is_empty() => {
+                let mut merged = a.clone();
+                if merged.append_segments(b).is_ok() {
+                    Some(Self::Fast(merged))
+                } else {
+                    Some(Self::Fast(b.clone()))
+                }
+            }
+            (Some(Self::Sequential(a)), Some(Self::Sequential(b))) if !a.is_empty() => {
+                let mut merged = a.clone();
+                merged.extend(b.iter().cloned());
+                Some(Self::Sequential(merged))
+            }
+            (_, Some(b)) => Some(b.clone()),
+            (Some(a), None) => Some(a.clone()),
+            (None, None) => None,
+        }
+    }
 }
 
 impl Solution {

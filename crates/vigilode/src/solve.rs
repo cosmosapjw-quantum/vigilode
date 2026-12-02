@@ -500,10 +500,45 @@ impl Rodas5p {
         residual_accounting: rodas5p_krylov::ResidualAccounting,
         probe_receipt: Option<rodas5p_integrators::Stage0ProbeReceipt>,
     ) -> Result<Solution, SolveError> {
-        let atol = validate(problem, t_span, y0, opts)?;
+        if opts.dense_output {
+            return Err(SolveError::Unsupported(
+                Unsupported::StagePreconditionerRequiresMatrixFreeRoute,
+            ));
+        }
+        Self::solve_mf_frg_routed(
+            problem,
+            t_span,
+            y0,
+            opts,
+            policy,
+            Some(preconditioner),
+            defect_corrections,
+            residual_accounting,
+            probe_receipt,
+            None,
+        )
+    }
+
+    /// Opt-in FRG matrix-free RODAS5P solve supporting optional preconditioning,
+    /// [`rodas5p_integrators::FrgCurrentWConfig`], bounded defect correction,
+    /// [`rodas5p_integrators::Stage0ProbeReceipt`], and `options.dense_output == true`
+    /// (`FastDenseSegments` continuous extension).
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn solve_mf_frg_routed(
+        problem: &Problem,
+        t_span: (f64, f64),
+        y0: &[f64],
+        opts: &Options,
+        policy: crate::MfStageSolvePolicy,
+        preconditioner: Option<Box<dyn rodas5p_integrators::StagePreconditioner>>,
+        defect_corrections: u8,
+        residual_accounting: rodas5p_krylov::ResidualAccounting,
+        probe_receipt: Option<rodas5p_integrators::Stage0ProbeReceipt>,
+        frg_current_w: Option<rodas5p_integrators::FrgCurrentWConfig>,
+    ) -> Result<Solution, SolveError> {
+        let atol = validate_with_jvp_dense(problem, t_span, y0, opts, true)?;
         if problem.mass.is_some()
             || problem.band.is_some()
-            || opts.dense_output
             || !matches!(atol, AtolSpec::Scalar(_))
             || !policy.is_adaptive()
             || !matches!(
@@ -511,14 +546,18 @@ impl Rodas5p {
                 Jacobian::Jvp(_) | Jacobian::SparseJvp { .. }
             )
         {
-            return Err(SolveError::Unsupported(
-                Unsupported::StagePreconditionerRequiresMatrixFreeRoute,
-            ));
+            return Err(SolveError::Unsupported(if preconditioner.is_some() {
+                Unsupported::StagePreconditionerRequiresMatrixFreeRoute
+            } else {
+                Unsupported::MatrixFreePolicyRequiresJvpRoute
+            }));
         }
-        if preconditioner.dimension() != problem.dimension {
+        if let Some(ref pc) = preconditioner
+            && pc.dimension() != problem.dimension
+        {
             return Err(SolveError::InvalidInput(format!(
                 "preconditioner dimension {} does not match problem dimension {}",
-                preconditioner.dimension(),
+                pc.dimension(),
                 problem.dimension
             )));
         }
@@ -549,38 +588,109 @@ impl Rodas5p {
         };
         let (ode, _plan, jacobian_record) =
             build(lowered.as_ref().unwrap_or(problem), &guard, false)?;
-        let res =
-            rodas5p_integrators::integrate_rodas5p_mf_fast_observed_preconditioned_with_probe(
+
+        let linear_cfg = RoutingOptions::default().matrix_free;
+        let mut work = rodas5p_integrators::Rodas5pMfFastWorkspace::new(&ode, &linear_cfg)
+            .map_err(|e| driver_error(e, &guard))?;
+        work.set_gmres_into(true);
+        work.set_stage_solve_policy(policy)
+            .map_err(|e| driver_error(e, &guard))?;
+
+        let preconditioner_id = preconditioner.as_ref().map(|pc| pc.id());
+        if let Some(pc) = preconditioner {
+            work.set_stage_preconditioner(Some(pc))
+                .map_err(|e| driver_error(e, &guard))?;
+            work.set_residual_accounting(residual_accounting);
+            work.set_defect_corrections(defect_corrections)
+                .map_err(|e| driver_error(e, &guard))?;
+            work.set_stage0_probe_receipt(probe_receipt);
+        } else if let Some(frg_cfg) = frg_current_w {
+            work.set_frg_current_w(Some(frg_cfg))
+                .map_err(|e| driver_error(e, &guard))?;
+        }
+
+        let n = problem.dimension;
+        let mut segments = if opts.dense_output {
+            Some(
+                rodas5p_integrators::FastDenseSegments::new(t_span.0, y0, 16)
+                    .map_err(|e| driver_error(e, &guard))?,
+            )
+        } else {
+            None
+        };
+        let mut flat_u = if opts.dense_output {
+            vec![0.0; 8 * n]
+        } else {
+            Vec::new()
+        };
+        let mut observer =
+            |t_old: f64,
+             _y_old: &[f64],
+             trial_h: f64,
+             err_opt: Option<f64>,
+             ws: &rodas5p_integrators::Rodas5pMfFastWorkspace| {
+                if let Some(segs) = segments.as_mut()
+                    && err_opt.is_some_and(|e| e <= 1.0)
+                {
+                    for j in 0..8 {
+                        flat_u[j * n..(j + 1) * n].copy_from_slice(ws.stage(j));
+                    }
+                    let _ = segs.push_step(t_old + trial_h, ws.y_new(), &flat_u);
+                }
+            };
+
+        let (fast, ..) = work
+            .integrate_observed_with_observer(
                 &ode,
                 t_span,
                 y0,
                 &adaptive,
                 &schedule,
-                MfPreconditionedOptions {
-                    linear: RoutingOptions::default().matrix_free,
-                    policy,
-                    preconditioner,
-                },
-                defect_corrections,
-                residual_accounting,
-                probe_receipt,
+                &mut observer,
             )
             .map_err(|e| driver_error(e, &guard))?;
 
-        let fast = res.inner.result;
-        let driver_work = DriverWork::PreconditionedMatrixFree {
-            state_reuses: fast.state_reuses,
-            preconditioner: res.inner.preconditioner,
-            policy,
-            preparations: res.inner.work.preparations,
-            applications: res.inner.work.applications,
-            stage_solves: res.inner.stage_solves.completed_solves,
-            columns: res.inner.stage_solves.columns,
-            longest_cycle: res.inner.stage_solves.longest_cycle,
+        let driver_work = if let Some(pc_id) = preconditioner_id {
+            let pc_work = work.stage_preconditioner_work();
+            let stage_solves = work.stage_solve_policy_statistics();
+            DriverWork::PreconditionedMatrixFree {
+                state_reuses: fast.state_reuses,
+                preconditioner: pc_id,
+                policy,
+                preparations: pc_work.preparations,
+                applications: pc_work.applications,
+                stage_solves: stage_solves.completed_solves,
+                columns: stage_solves.columns,
+                longest_cycle: stage_solves.longest_cycle,
+            }
+        } else {
+            DriverWork::MatrixFree {
+                state_reuses: fast.state_reuses,
+                gcrodr_policy: fast.gcrodr_policy,
+                krylov_workspace: fast.krylov_workspace,
+                start_policy: fast.start_policy,
+                recycle_scope: fast.recycle_scope,
+                start_telemetry: fast.start_telemetry.as_ref().map(|t| KrylovStartRecord {
+                    zero_starts: t.zero_starts,
+                    previous_stage_starts: t.previous_stage_starts,
+                    previous_step_starts: t.previous_step_starts,
+                    solver_carried_starts: t.solver_carried_starts,
+                    cross_system_basis_starts: t.cross_system_basis_starts,
+                }),
+            }
         };
+
+        let entry_point = if preconditioner_id.is_some() {
+            "integrate_rodas5p_mf_fast_observed_preconditioned_with_probe"
+        } else if frg_current_w.is_some() {
+            "integrate_rodas5p_mf_fast_observed_frg_current_w"
+        } else {
+            "integrate_rodas5p_mf_fast_observed_with_stage_solve_policy"
+        };
+
         let run = Run {
             route: RouteRecord {
-                entry_point: "integrate_rodas5p_mf_fast_observed_preconditioned_with_probe",
+                entry_point,
                 driver_id: fast.driver,
                 routing: None,
             },
@@ -591,7 +701,7 @@ impl Rodas5p {
             matrix_free: true,
             driver_work,
             partial: fast.partial,
-            segments: None,
+            segments: segments.map(Extension::Fast),
         };
 
         let fd = guard.fd_work();
@@ -622,13 +732,22 @@ impl Rodas5p {
             reason: (&partial.reason).into(),
             last_failure: partial.last_failure.as_ref().map(Into::into),
         });
-        let (mut t, mut y) = (run.observed.t, run.observed.y);
-        if let Some(partial) = run.partial
-            && t.last().is_none_or(|&last| last < partial.t)
-        {
-            t.push(partial.t);
-            y.push(partial.y);
-        }
+        let (t, y) = match &run.segments {
+            Some(Extension::Fast(segs)) => (
+                segs.times().to_vec(),
+                (0..=segs.len()).map(|k| segs.state(k).to_vec()).collect(),
+            ),
+            _ => {
+                let (mut t, mut y) = (run.observed.t, run.observed.y);
+                if let Some(partial) = run.partial
+                    && t.last().is_none_or(|&last| last < partial.t)
+                {
+                    t.push(partial.t);
+                    y.push(partial.y);
+                }
+                (t, y)
+            }
+        };
         let stats = Stats {
             schema: STATS_SCHEMA,
             options: opts.clone(),
@@ -666,7 +785,7 @@ impl Rodas5p {
             status,
             events: Vec::new(),
             splices: Vec::new(),
-            extension: None,
+            extension: run.segments,
         };
         let (evaluations, terminal) = if guard.fatal().is_some() || guard.ceiling_hit().is_some() {
             (0, None)
@@ -676,6 +795,168 @@ impl Rodas5p {
         solution.stats.event_evaluations = evaluations;
         solution.stats.terminal_event = terminal;
         Ok(solution)
+    }
+
+    /// Separable Fourier stage solve allowing `opts.dense_output == true` (for
+    /// `CausalRoutePolicy::FrgImexPencilTx`). Existing `VigilODE::solve_separable`
+    /// remains unchanged and continues to refuse `dense_output`.
+    pub(crate) fn solve_separable_allow_dense(
+        problem: &Problem,
+        t_span: (f64, f64),
+        y0: &[f64],
+        opts: &Options,
+        stages: &SeparableStages,
+    ) -> Result<Solution, SolveError> {
+        if !opts.dense_output {
+            return crate::VigilODE::solve_separable(problem, t_span, y0, opts, stages);
+        }
+        let atol = validate_with_jvp_dense(problem, t_span, y0, opts, true)?;
+        let needs_jvp = matches!(stages.mode(), SeparableMode::Verified { .. });
+        let has_jvp = matches!(
+            problem.jacobian,
+            Jacobian::Jvp(_) | Jacobian::SparseJvp { .. }
+        );
+        if problem.mass.is_some()
+            || problem.band.is_some()
+            || stages.dimension() != problem.dimension
+            || (needs_jvp && !has_jvp)
+        {
+            return Err(SolveError::Unsupported(
+                Unsupported::SeparableStagesRequireMatrixFreeRoute,
+            ));
+        }
+        let adaptive = AdaptiveStepConfig {
+            rtol: opts.rtol,
+            atol: atol.adaptive_atol(),
+            initial_step: opts.h0,
+            max_attempts: opts.max_steps,
+            ..AdaptiveStepConfig::default()
+        };
+        adaptive
+            .validate()
+            .map_err(|e| SolveError::InvalidInput(e.to_string()))?;
+
+        let guard = Arc::new(Guard::default());
+        let lowered = match &problem.jacobian {
+            Jacobian::SparseJvp { jvp, .. } => Some(Problem {
+                jacobian: Jacobian::Jvp(jvp.clone()),
+                ..problem.clone()
+            }),
+            _ => None,
+        };
+        let (ode, _plan, jacobian_record) =
+            build(lowered.as_ref().unwrap_or(problem), &guard, false)?;
+        let n = problem.dimension;
+        let report = Arc::new(Mutex::new(SeparableReport::default()));
+        let client = stages.client(Arc::clone(&report));
+        let component_atol = match &atol {
+            AtolSpec::Scalar(value) => vec![*value; n],
+            AtolSpec::Vector(values) => values.to_vec(),
+        };
+        let dense_res = rodas5p_integrators::integrate_rodas5p_fast_client_dense_observed(
+            &ode,
+            client,
+            t_span,
+            y0,
+            &adaptive,
+            &component_atol,
+        )
+        .map_err(|e| driver_error(e, &guard))?;
+        let report = *report.lock().unwrap_or_else(PoisonError::into_inner);
+        let fast = dense_res.fast;
+        let run = Run {
+            route: RouteRecord {
+                entry_point: "integrate_rodas5p_fast_client_dense_observed",
+                driver_id: fast.driver,
+                routing: None,
+            },
+            observed: fast.observed,
+            attempts: fast.attempts,
+            accepted_steps: fast.accepted_steps,
+            rejected_steps: fast.rejected_steps,
+            matrix_free: true,
+            driver_work: DriverWork::SeparableClient {
+                jacobian_reuses: fast.jacobian_reuses,
+                client: SEPARABLE_STAGE_CLIENT_ID,
+                report,
+            },
+            partial: dense_res.partial,
+            segments: Some(Extension::Fast(dense_res.segments)),
+        };
+
+        let fd = guard.fd_work();
+        let driver_counters = run.observed.counters;
+        let mut counters: WorkCounters = driver_counters;
+        counters.rhs_calls += fd.rhs_calls;
+        counters.rhs_evaluations += fd.rhs_calls;
+        counters.jvp_vectors += guard.compressed_jvp_vectors();
+        let status = match (guard.fatal(), guard.ceiling_hit()) {
+            (Some(fatal), _) => Status::Failed(FailureReason::CallbackFailed {
+                callback: fatal.callback,
+                t: fatal.t,
+                message: fatal.message,
+            }),
+            (None, Some((ceiling, charged))) => {
+                Status::Failed(FailureReason::WorkCeilingReached { ceiling, charged })
+            }
+            (None, None) if run.observed.success => Status::Success,
+            (None, None) => Status::Failed(failure_reason(
+                run.partial.as_ref(),
+                run.attempts,
+                &adaptive,
+            )),
+        };
+        let stop = run.partial.as_ref().map(|partial| StopRecord {
+            t: partial.t,
+            reason: (&partial.reason).into(),
+            last_failure: partial.last_failure.as_ref().map(Into::into),
+        });
+        let (t, y) = match &run.segments {
+            Some(Extension::Fast(segs)) => (
+                segs.times().to_vec(),
+                (0..=segs.len()).map(|k| segs.state(k).to_vec()).collect(),
+            ),
+            _ => (run.observed.t, run.observed.y),
+        };
+        let stats = Stats {
+            schema: STATS_SCHEMA,
+            options: opts.clone(),
+            matrix_free_linear: None,
+            adaptive: (&adaptive).into(),
+            t_span,
+            y0: y0.to_vec(),
+            dimension: problem.dimension,
+            autonomous: problem.autonomous,
+            time_derivative: problem.time_derivative.is_some(),
+            jacobian: jacobian_record,
+            tier_requested: opts.tier,
+            tier_executed: Tier::Performance,
+            route: run.route,
+            attempts: run.attempts,
+            accepted_steps: run.accepted_steps,
+            rejected_steps: run.rejected_steps,
+            internal_steps: run.observed.internal_steps,
+            output_clipped_steps: run.observed.output_clipped_steps,
+            counters: (&counters).into(),
+            driver_counters: (&driver_counters).into(),
+            driver_work: run.driver_work,
+            finite_difference: fd,
+            callbacks: guard.callback_work(),
+            stop,
+            driver_message: run.observed.message,
+            terminal_event: None,
+            event_evaluations: 0,
+            event_transaction: None,
+        };
+        Ok(Solution {
+            t,
+            y,
+            stats,
+            status,
+            events: Vec::new(),
+            splices: Vec::new(),
+            extension: run.segments,
+        })
     }
 
     #[cfg(feature = "polynomial-events")]
@@ -745,8 +1026,13 @@ impl Rodas5p {
         opts: &Options,
         mut client: SparseLuStageClient,
     ) -> Result<(Solution, SparseLuStageClient), SolveError> {
-        if let Some(reason) = crate::capabilities::sparse_direct_unsupported(problem, opts) {
-            return Err(SolveError::Unsupported(reason));
+        if !matches!(problem.jacobian, Jacobian::SparseJvp { .. })
+            || problem.mass.is_some()
+            || problem.band.is_some()
+        {
+            return Err(SolveError::Unsupported(
+                Unsupported::SparsePolicyRequiresSparsePattern,
+            ));
         }
         if client.dimension() != problem.dimension {
             return Err(SolveError::InvalidInput(format!(
@@ -828,6 +1114,7 @@ impl Rodas5p {
             opts,
             wrapped,
             Some((colours, stored_entries, lu_path)),
+            true,
         )?;
         drop(returned_box);
         let mut returned = slot
@@ -860,7 +1147,9 @@ impl Rodas5p {
         opts: &Options,
         client: Box<dyn rodas5p_integrators::StageLinearSystem>,
     ) -> Result<(Solution, Box<dyn rodas5p_integrators::StageLinearSystem>), SolveError> {
-        Self::solve_stage_client_internal(problem, t_span, y0, opts, client, None)
+        let (sol, ret) =
+            Self::solve_stage_client_internal(problem, t_span, y0, opts, client, None, false)?;
+        Ok((sol, ret.expect("non-dense client returned")))
     }
 
     /// Opt-in solve using a [`rodas5p_integrators::VerifiedCurrentSparseClient`], returning
@@ -948,6 +1237,7 @@ impl Rodas5p {
             opts,
             wrapped,
             Some((colours, stored_entries, lu_path)),
+            false,
         )?;
         drop(returned_box);
         let mut returned = slot
@@ -970,6 +1260,7 @@ impl Rodas5p {
         Ok((sol, returned))
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn solve_stage_client_internal(
         problem: &Problem,
         t_span: (f64, f64),
@@ -977,9 +1268,10 @@ impl Rodas5p {
         opts: &Options,
         client: Box<dyn rodas5p_integrators::StageLinearSystem>,
         sparse_meta: Option<(usize, usize, crate::SparseLuPathRecord)>,
-    ) -> Result<(Solution, Box<dyn rodas5p_integrators::StageLinearSystem>), SolveError> {
-        let atol = validate(problem, t_span, y0, opts)?;
-        if problem.mass.is_some() || problem.band.is_some() || opts.dense_output {
+        allow_dense: bool,
+    ) -> Result<(Solution, Option<Box<dyn rodas5p_integrators::StageLinearSystem>>), SolveError> {
+        let atol = validate_with_jvp_dense(problem, t_span, y0, opts, allow_dense)?;
+        if problem.mass.is_some() || problem.band.is_some() || (opts.dense_output && !allow_dense) {
             return Err(SolveError::Unsupported(
                 Unsupported::SparsePolicyRequiresSparsePattern,
             ));
@@ -1023,16 +1315,42 @@ impl Rodas5p {
             AtolSpec::Scalar(value) => vec![*value; n],
             AtolSpec::Vector(values) => values.to_vec(),
         };
-        let (fast, partial, returned_client) = integrate_rodas5p_fast_client_observed_with_atol(
-            &ode,
-            client,
-            t_span,
-            y0,
-            &adaptive,
-            &schedule,
-            &component_atol,
-        )
-        .map_err(|e| driver_error(e, &guard))?;
+        let (entry_point, fast, partial, segments, returned_client) = if opts.dense_output {
+            let dense_res = rodas5p_integrators::integrate_rodas5p_fast_client_dense_observed(
+                &ode,
+                client,
+                t_span,
+                y0,
+                &adaptive,
+                &component_atol,
+            )
+            .map_err(|e| driver_error(e, &guard))?;
+            (
+                "integrate_rodas5p_fast_client_dense_observed",
+                dense_res.fast,
+                dense_res.partial,
+                Some(Extension::Fast(dense_res.segments)),
+                None,
+            )
+        } else {
+            let (fast, partial, returned_client) = integrate_rodas5p_fast_client_observed_with_atol(
+                &ode,
+                client,
+                t_span,
+                y0,
+                &adaptive,
+                &schedule,
+                &component_atol,
+            )
+            .map_err(|e| driver_error(e, &guard))?;
+            (
+                ENTRY_SPARSE_CLIENT,
+                fast,
+                partial,
+                None,
+                Some(returned_client),
+            )
+        };
 
         let driver_work = match sparse_meta {
             Some((colours, stored_entries, lu_path)) => DriverWork::SparseClient {
@@ -1049,7 +1367,7 @@ impl Rodas5p {
         };
         let run = Run {
             route: RouteRecord {
-                entry_point: ENTRY_SPARSE_CLIENT,
+                entry_point,
                 driver_id: fast.driver,
                 routing: None,
             },
@@ -1060,7 +1378,7 @@ impl Rodas5p {
             matrix_free: false,
             driver_work,
             partial,
-            segments: None,
+            segments,
         };
 
         let fd = guard.fd_work();
@@ -1091,13 +1409,22 @@ impl Rodas5p {
             reason: (&partial.reason).into(),
             last_failure: partial.last_failure.as_ref().map(Into::into),
         });
-        let (mut t, mut y) = (run.observed.t, run.observed.y);
-        if let Some(partial) = run.partial
-            && t.last().is_none_or(|&last| last < partial.t)
-        {
-            t.push(partial.t);
-            y.push(partial.y);
-        }
+        let (t, y) = match &run.segments {
+            Some(Extension::Fast(segs)) => (
+                segs.times().to_vec(),
+                (0..=segs.len()).map(|k| segs.state(k).to_vec()).collect(),
+            ),
+            _ => {
+                let (mut t, mut y) = (run.observed.t, run.observed.y);
+                if let Some(partial) = run.partial
+                    && t.last().is_none_or(|&last| last < partial.t)
+                {
+                    t.push(partial.t);
+                    y.push(partial.y);
+                }
+                (t, y)
+            }
+        };
         let stats = Stats {
             schema: STATS_SCHEMA,
             options: opts.clone(),
@@ -1135,7 +1462,7 @@ impl Rodas5p {
             status,
             events: Vec::new(),
             splices: Vec::new(),
-            extension: None,
+            extension: run.segments,
         };
         let (evaluations, terminal) = if guard.fatal().is_some() || guard.ceiling_hit().is_some() {
             (0, None)
@@ -2198,9 +2525,22 @@ fn driver_error(error: impl Display, guard: &Guard) -> SolveError {
 /// absolute tolerance.
 fn validate(
     problem: &Problem,
+    span: (f64, f64),
+    y0: &[f64],
+    opts: &Options,
+) -> Result<AtolSpec, SolveError> {
+    validate_with_jvp_dense(problem, span, y0, opts, false)
+}
+
+/// Every refusal that does not need the drivers; returns the validated
+/// absolute tolerance. When `allow_jvp_dense` is true, `Jacobian::Jvp(_)`
+/// with `opts.dense_output == true` (and no mass matrix) is permitted.
+fn validate_with_jvp_dense(
+    problem: &Problem,
     (t0, t1): (f64, f64),
     y0: &[f64],
     opts: &Options,
+    allow_jvp_dense: bool,
 ) -> Result<AtolSpec, SolveError> {
     let invalid = |m: String| Err(SolveError::InvalidInput(m));
     let unsupported = |u: Unsupported| Err(SolveError::Unsupported(u));
@@ -2267,7 +2607,27 @@ fn validate(
             return invalid("the mass matrix contains NaN/Inf".into());
         }
     }
-    if let Some(reason) = crate::capabilities::primary_unsupported(problem, opts) {
+    if allow_jvp_dense
+        && matches!(
+            problem.jacobian,
+            Jacobian::Jvp(_) | Jacobian::SparseJvp { .. }
+        )
+        && problem.mass.is_none()
+    {
+        if matches!(opts.atol, Atol::Vector(_))
+            && (matches!(problem.jacobian, Jacobian::Jvp(_))
+                || (opts.dense_output && opts.interior_error == crate::InteriorError::Enforce))
+        {
+            return unsupported(if matches!(problem.jacobian, Jacobian::Jvp(_)) {
+                Unsupported::VectorAtolOnMatrixFreeRoute
+            } else {
+                Unsupported::VectorAtolOnSequentialRoute
+            });
+        }
+        if !problem.events.is_empty() && !opts.dense_output {
+            return unsupported(Unsupported::EventsWithoutDenseOutput);
+        }
+    } else if let Some(reason) = crate::capabilities::primary_unsupported(problem, opts) {
         return unsupported(reason);
     }
     if problem.autonomous && problem.time_derivative.is_some() {

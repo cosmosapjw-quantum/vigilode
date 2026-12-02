@@ -574,7 +574,7 @@ impl OutputSchedule {
     /// R3-TIME-02: `[tf]` for `t0 < tf` passed as both endpoints and
     /// returned the initial state labelled as the final time; endpoints a
     /// few ULP off were accepted and relabelled).
-    pub(crate) fn validate_span(&self, t0: f64, tf: f64) -> CoreResult<()> {
+    pub fn validate_span(&self, t0: f64, tf: f64) -> CoreResult<()> {
         let first = *self.times.first().expect("nonempty schedule");
         let last = *self.times.last().expect("nonempty schedule");
         if first != t0 || last != tf {
@@ -632,7 +632,7 @@ impl OutputSamplingPlan {
         &self.hard_stops
     }
 
-    pub(crate) fn validate_span(&self, t0: f64, tf: f64) -> CoreResult<()> {
+    pub fn validate_span(&self, t0: f64, tf: f64) -> CoreResult<()> {
         self.output.validate_span(t0, tf)?;
         // Exact bounds: the cursor compares stops to represented times
         // exactly, so a stop just before t0 could never be consumed.

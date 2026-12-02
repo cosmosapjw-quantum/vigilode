@@ -358,7 +358,7 @@ pub use preconditioner::{
     DIRICHLET_PRECONDITIONER_ID, SEPARABLE_PRECONDITIONER_ID, SeparablePreconditioner,
 };
 
-mod separable;
+pub(crate) mod separable;
 pub use separable::{
     BoxTransform, SEPARABLE_STAGE_CLIENT_ID, SeparableMode, SeparableReport, SeparableStages,
     SpectralBounds,

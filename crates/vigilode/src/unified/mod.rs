@@ -440,4 +440,52 @@ impl VigilODE {
             problem, span, y0, options, policy, descriptor, workspace,
         )
     }
+
+    /// Solve a partitioned additive/linear-implicit IMEX problem `y' = L(t) y + N(t, y)`
+    /// using the 4th-order L-stable `ARK4(3)6L[2]SA` integrator (`critical_depth = 5`),
+    /// supporting [`crate::SeparableImexLinear`], [`crate::SeparableBlockImexLinear`],
+    /// and dense cubic output interpolation when `options.dense_output == true`.
+    pub fn solve_imex(
+        problem: &crate::ImexSplitProblem,
+        linear: &mut dyn crate::ImexStiffLinear,
+        span: (f64, f64),
+        y0: &[f64],
+        options: &crate::Options,
+        config: &crate::ImexRosenbrockConfig,
+    ) -> Result<crate::ImexSolution, SolveError> {
+        crate::imex_spatial::solve_imex(problem, linear, span, y0, options, config)
+    }
+
+    /// [`VigilODE::solve_imex`] reusing a caller-provided [`crate::ImexRosenbrockWorkspace`].
+    pub fn solve_imex_with_workspace(
+        problem: &crate::ImexSplitProblem,
+        linear: &mut dyn crate::ImexStiffLinear,
+        span: (f64, f64),
+        y0: &[f64],
+        options: &crate::Options,
+        config: &crate::ImexRosenbrockConfig,
+        workspace: &mut crate::ImexRosenbrockWorkspace,
+    ) -> Result<crate::ImexSolution, SolveError> {
+        crate::imex_spatial::solve_imex_with_workspace(
+            problem, linear, span, y0, options, config, workspace,
+        )
+    }
+
+    /// [`VigilODE::solve_imex`] with an explicit [`crate::OutputSchedule`] (such as
+    /// `OutputSchedule::uniform(...)`) and optional dense continuous output.
+    #[allow(clippy::too_many_arguments)]
+    pub fn solve_imex_with_schedule(
+        problem: &crate::ImexSplitProblem,
+        linear: &mut dyn crate::ImexStiffLinear,
+        span: (f64, f64),
+        y0: &[f64],
+        options: &crate::Options,
+        config: &crate::ImexRosenbrockConfig,
+        schedule: &crate::OutputSchedule,
+        workspace: &mut crate::ImexRosenbrockWorkspace,
+    ) -> Result<crate::ImexSolution, SolveError> {
+        crate::imex_spatial::solve_imex_with_schedule(
+            problem, linear, span, y0, options, config, schedule, workspace,
+        )
+    }
 }
