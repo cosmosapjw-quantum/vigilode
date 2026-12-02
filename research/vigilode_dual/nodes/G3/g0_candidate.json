@@ -1,0 +1,103 @@
+{
+  "schema": "VIGILODE-DUAL-G3-g0_candidate-v1",
+  "node": "G3",
+  "track": "g0",
+  "consumed_nodes": {
+    "G2": "d096e3d47bd7f6858fbf6262ad1802505e743474"
+  },
+  "inherited_commits": {
+    "G1": "b625257881bf0b82016d16c5a875c84dfe3bc157",
+    "G2": "d096e3d47bd7f6858fbf6262ad1802505e743474"
+  },
+  "source_commit": "29fa61e0e9f0d8ba126d6d2793441d634acfe94a",
+  "binary_sha256": "bfb4fa7cb3db756e60ae36a2410ae341a03a4ef14c09a1ffecbc585a02054808",
+  "timing_authority": "diagnostic_only",
+  "permission_invariant": {
+    "explicit_jacobian": 0,
+    "newton": 0,
+    "verified_across_all_rows": true
+  },
+  "original_g0_mission_status": "NOT_REQUALIFIED_IN_G3_AWAITING_G4_HOLDOUT_AND_Z1",
+  "holdout_cases_executed": 0,
+  "frozen_g4_candidate": {
+    "id": "g3_cand2_composite_fastlane",
+    "recipe_id": "b8d5271f960d61cbb9591f0a18b9844b3d4891985bb81fef062c4b448820dbfb",
+    "rust_entry_point": "rodas5p_integrators::integrate_g3_composite_fastlane_observed",
+    "companion_single_method_variant": {
+      "id": "g3_cand1_current_w_poly",
+      "recipe_id": "f23f983f77bf79b2105a7fdc32da5b97ee1a1e54027c47f82b9cc533b9935df5"
+    },
+    "scope_statement": "Pure JVP-only (explicit_jacobian=0, newton=0) adaptive fast lane: uses depth-3 pexprb54s4_fused (SharedPhi) on autonomous unpreconditioned ODEs with dimension >= 128 under causal substep/JVP/rejection phase-transition handoff to within-attempt CurrentW RODAS5P, and routes preconditioned/non-autonomous/small-n problems directly to CurrentW + G1 physical-coordinate RODAS5P."
+  },
+  "mathharness_budgeted_selection": {
+    "total_recipes_evaluated": 12,
+    "recipe_limit": 12,
+    "legal_count": 11,
+    "budget": 2,
+    "actual_budgeted_choice": true,
+    "selected": [
+      {
+        "recipe_id": "b8d5271f960d61cbb9591f0a18b9844b3d4891985bb81fef062c4b448820dbfb",
+        "recipe": {
+          "family": "current_W_native",
+          "parameters": {
+            "projection_dim": 8,
+            "refresh": "current_W",
+            "poly_degree": 2,
+            "recycle": "within_attempt",
+            "combine": "shared_phi"
+          }
+        },
+        "implementation": "g3_cand2_composite_fastlane",
+        "baseline_implementation": "p2_reuse",
+        "score": 0.5,
+        "gain": 0.47,
+        "uncertainty": 0.2,
+        "matched_training_contexts": 0,
+        "requested_contexts": 17,
+        "observations": [],
+        "prior": {
+          "log_gain": 0.47,
+          "uncertainty": 0.2,
+          "basis": "within-attempt CurrentW orthonormal-image projection (dim=8, 0-extra-JVP capture); contraction-gated degree-2 Neumann step accelerates weak-defect PC/nonstiff solves; causal composite shared_phi (depth-3 pexprb54s4_fused on autonomous n>=128 unpreconditioned + CurrentW RODAS5P fallback) balances G2 1.46x S04 upside with switch overhead risk"
+        },
+        "legality": "eligible"
+      },
+      {
+        "recipe_id": "f23f983f77bf79b2105a7fdc32da5b97ee1a1e54027c47f82b9cc533b9935df5",
+        "recipe": {
+          "family": "current_W_native",
+          "parameters": {
+            "projection_dim": 8,
+            "refresh": "current_W",
+            "poly_degree": 2,
+            "recycle": "within_attempt",
+            "combine": "none"
+          }
+        },
+        "implementation": "g3_cand1_current_w_poly",
+        "baseline_implementation": "p2_reuse",
+        "score": 0.488,
+        "gain": 0.47,
+        "uncertainty": 0.12,
+        "matched_training_contexts": 0,
+        "requested_contexts": 17,
+        "observations": [],
+        "prior": {
+          "log_gain": 0.47,
+          "uncertainty": 0.12,
+          "basis": "within-attempt CurrentW orthonormal-image projection (dim=8, 0-extra-JVP capture); contraction-gated degree-2 Neumann step accelerates weak-defect PC/nonstiff solves; single-method RODAS5P fast lane with full autonomous + non-autonomous + PC generality and zero phase-switch overhead"
+        },
+        "legality": "eligible"
+      }
+    ]
+  },
+  "training_summary": {
+    "g3_cand1_current_w_poly_vs_p2_all17": 1.1910765361484255,
+    "g3_cand2_composite_fastlane_vs_p2_all17": 1.3584990665799166,
+    "g3_cand1_current_w_poly_vs_p2_s04": 1.1276790482216223,
+    "g3_cand2_composite_fastlane_vs_p2_s04": 1.4963456987851909,
+    "g3_cand1_current_w_poly_vs_protected_all17": 10.596519197916082,
+    "g3_cand2_composite_fastlane_vs_protected_all17": 11.533277087433717
+  }
+}

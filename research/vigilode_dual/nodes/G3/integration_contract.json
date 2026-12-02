@@ -1,0 +1,81 @@
+{
+  "schema": "VIGILODE-DUAL-G3-integration_contract-v1",
+  "node": "G3",
+  "track": "g0",
+  "consumed_nodes": {
+    "G2": "d096e3d47bd7f6858fbf6262ad1802505e743474"
+  },
+  "source_commit": "29fa61e0e9f0d8ba126d6d2793441d634acfe94a",
+  "algebra_and_ownership_R3": {
+    "schema": "vigilode-dual-g3-symbolic-checks-v1",
+    "theorem_G3_L1_current_w_nonnormal_contraction": {
+      "nonnormal_W": [
+        [
+          2,
+          100,
+          0
+        ],
+        [
+          0,
+          3,
+          100
+        ],
+        [
+          0,
+          0,
+          5
+        ]
+      ],
+      "W_V_equals_C_exact": true,
+      "C_T_C_equals_I_exact": true,
+      "pythagoras_residual_identity_exact": true,
+      "pythagorean_skip_cosine": 0.2,
+      "min_residual_ratio_when_skipped": 0.9797958971132712,
+      "zero_extra_jvp_insert_claim": "Since StagedGmresWorkspace computes W_h u during authoritative final residual confirmation and retains it in last_operator_output(), inserting (u, W_h u) costs 0 extra JVPs."
+    },
+    "theorem_G3_L2_neumann_polynomial_contraction": {
+      "M_pc_symbolic": "h_gamma*(-lam + lam0)/(h_gamma*lam0 - 1)",
+      "M_pc_exact_separable_zero": true,
+      "unpreconditioned_stiff_amplification_at_hg_lam_neg100": 100,
+      "preconditioned_weak_defect_contraction_factor": 0.019801980198019802,
+      "contraction_gate_q_max": 0.25,
+      "conclusion": "Neumann poly_degree=2 contracts rapidly when ||M_h|| <= 0.25 (weak-defect preconditioned or nonstiff step) and is causally gated off on stiff unpreconditioned modes to prevent amplification."
+    },
+    "theorem_G3_L3_composite_phase_conservation": {
+      "W_total": "W_phi_acc + W_phi_rej + W_rodas",
+      "uncharged_work_zero": true,
+      "permission_invariant": "explicit_jacobian == 0 and newton == 0 across all phases"
+    }
+  },
+  "adaptive_consumer_contract_R9": {
+    "output_schedules_supported": [
+      "OutputSchedule::Endpoints",
+      "OutputSchedule::Uniform(11)",
+      "arbitrary sorted OutputSchedule"
+    ],
+    "phase_transition_transaction": "Every SharedPhi trial charges WorkCounters unconditionally; accepted steps commit to OutputCollector before switching to CurrentW RODAS5P at (t_acc, y_acc); rejected/failed trials leave (t_acc, y_acc) intact while keeping all rollback JVPs/RHS calls charged.",
+    "current_w_attempt_ownership": "CurrentWProjection resets at the start of every step attempt so (t_n, y_n, h, model_epoch) spans never leak across steps, rejections, or clones.",
+    "authoritative_residual_rule": "Every stage accepted by CurrentW ExactExit, WarmStart, poly_degree>=2 Neumann step, or preverified GMRES passes a live W_h residual check ||b - W_h u||_2 <= max(atol, rtol ||b||_2).",
+    "zero_allocation_hot_loop": "Verified 0 heap allocations in pre-warmed g3_cand1_current_w_poly (both unpreconditioned and preconditioned) via CountingAlloc in g3_consumer_and_fastlane_contracts.rs.",
+    "protected_paths_unchanged": [
+      "Rodas5p::solve",
+      "VigilODE::solve",
+      "MfStageSolvePolicy::Shipped",
+      "ColumnTestedDoubling (g3_current_w=None)",
+      "fixtures/rodas5p_coefficients_snapshot.json"
+    ]
+  },
+  "rust_contract_tests": {
+    "rodas5p_krylov_gmres_staged": "9/9 PASS",
+    "g3_consumer_and_fastlane_contracts": "8/8 PASS",
+    "g1_physical_krylov_contracts": "7/7 PASS",
+    "g2_low_depth_contracts": "5/5 PASS",
+    "s04_defect_contracts": "3/3 PASS",
+    "total": "32/32 PASS"
+  },
+  "g4_evaluation_scope_R10": {
+    "general_unpreconditioned_jvp_only": "Evaluate frozen g0_candidate (g3_cand2_composite_fastlane) + companion g3_cand1_current_w_poly against protected_jf & p2_reuse on untouched G_holdout.",
+    "preconditioned_structured_jvp": "Preserve G1 g1_cand1_phys_exit_r40 alongside G3 preconditioned variant; report honestly where CurrentW projection overhead exceeds fast FFT/DST PC savings.",
+    "original_g0_note": "Original 2026-08-11 G0 remains NOT_REQUALIFIED until G4/Z1 evaluates holdout and original generic cohorts."
+  }
+}

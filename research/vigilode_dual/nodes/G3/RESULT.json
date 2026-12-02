@@ -1,0 +1,161 @@
+{
+  "node": "G3",
+  "outcome": "COMPLETED_POSITIVE_SCOPED",
+  "consumed_nodes": {
+    "G2": "d096e3d47bd7f6858fbf6262ad1802505e743474"
+  },
+  "scope": "Actual JVP-only (explicit_jacobian=0, newton=0) mathematical-module consumers: zero-extra-JVP within-attempt CurrentW orthonormal-image projection + preverified GMRES, contraction-gated Neumann polynomial defect step, causal SharedPhi (pexprb54s4_fused) + CurrentW RODAS5P composite fast lane, and honest SecantPreconditioner ablation across 17 non-holdout Track G training cases. Zero G_holdout executed; zero default or RODAS5P coefficient changes.",
+  "claim_status": "scoped_jvp_only_current_w_and_composite_fastlane_training_evidence; no_benefit_modules_reported_honestly; original_G0_not_requalified; holdout_untouched",
+  "reason": "All G3 R1-R10 and C1-C10 contracts executed with 32/32 Rust tests PASS, 6-problem C7 convergence ladders, and 216 replay-verified JVP-only (explicit_jacobian=0, newton=0) training observations. On unpreconditioned S04, g3_cand1_current_w_poly achieves 1.13\u00d7 vs p2_reuse (1.22\u00d7 JVP reduction) and g3_cand2_composite_fastlane achieves 1.50\u00d7 vs p2_reuse; across all 17 unpreconditioned cases, g3_cand1 achieves 1.19\u00d7 and g3_cand2 achieves 1.36\u00d7 vs p2_reuse (and 11.53\u00d7 vs protected_jf). No-benefit ablations (SecantPreconditioner 0.82\u00d7 vs p2_reuse; CurrentW overhead vs G1 on exact PC S04 0.89\u00d7) are reported honestly. Frozen G4 candidate: g3_cand2_composite_fastlane.",
+  "actual_commands": [
+    "git worktree add -b research/vigilode-dual-g3-20261202 /home/cosmosapjw/worktrees/vigilode-dual-g3-20261202 d096e3d47bd7f6858fbf6262ad1802505e743474",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/G3/run_g3_theory.py",
+    "CARGO_TARGET_DIR=/tmp/vigilode-dual-g3-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor test --frozen -p rodas5p-krylov --lib gmres_staged",
+    "CARGO_TARGET_DIR=/tmp/vigilode-dual-g3-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor test --frozen -p rodas5p-integrators --test g3_consumer_and_fastlane_contracts --test g1_physical_krylov_contracts --test g2_low_depth_contracts --test s04_defect_contracts",
+    "CARGO_TARGET_DIR=/tmp/vigilode-dual-g3-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor build --frozen -p vigilode --profile measurement --example dual_g3_consumer",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/G3/run_g3.py 29fa61e0e9f0d8ba126d6d2793441d634acfe94a bfb4fa7cb3db756e60ae36a2410ae341a03a4ef14c09a1ffecbc585a02054808",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/G3/build_g3_artifacts.py"
+  ],
+  "resource_limits": {
+    "node_wall_cap_hours": 6,
+    "observed_campaign_wall_seconds": 123.5854046579916,
+    "max_native_new_candidates": 2,
+    "actual_native_new_candidates": 2,
+    "max_theory_recipes": 12,
+    "actual_theory_recipes": 12,
+    "threads": 1,
+    "pinned_cpu": 0,
+    "warmups": 3,
+    "blocks": 5,
+    "solve_wall_cap_s": 15.0
+  },
+  "next_action": "Await explicit owner authorization before starting Wave 4 (A4 || G4); G4 evaluates frozen g0_candidate on untouched G_holdout.",
+  "stages": {
+    "R1": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G3/raw/r2_module_inventory.json",
+      "reason": "Selected within-attempt CurrentW orthonormal-image projection and causal SharedPhi composite from B0/G1/G2 actual work."
+    },
+    "R2": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G3/raw/r2_module_inventory.json",
+      "reason": "Audited all 9 G3 code seams honestly, separating JVP-only consumers from explicit-matrix/negative-prior modules."
+    },
+    "R3": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G3/raw/symbolic_g3_checks.json",
+      "reason": "Proved Theorem G3-L1 (nonnormal CurrentW contraction) and bound exact per-attempt (t,y,h,epoch) reset and live residual authority."
+    },
+    "R4": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G3/raw/mutations.json",
+      "reason": "Mutated 12 <= 12 internal G3 grammar recipes across projection_dim, refresh, poly_degree, recycle, and combine."
+    },
+    "R5": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G3/raw/symbolic_g3_checks.json",
+      "reason": "Proved Theorem G3-L2 (preconditioned vs stiff unpreconditioned Neumann contraction) and G3-L3 (composite work conservation)."
+    },
+    "R6": {
+      "status": "DONE",
+      "evidence": "crates/rodas5p-integrators/tests/g3_consumer_and_fastlane_contracts.rs",
+      "reason": "Checked stale epoch/step jumps, nonnormal amplification, zero RHS, non-autonomous routing, and explicit_jacobian==0/newton==0."
+    },
+    "R7": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G3/raw/c8_g3_campaign.json",
+      "reason": "Ran discriminating pilots against protected_jf, p2_reuse, g1_cand1, and pexprb54s4_fused on 17 non-holdout training cases."
+    },
+    "R8": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G3/raw/choose_receipt.json",
+      "reason": "MathHarness choose --budget 2 (actual_budgeted_choice=true) selected 2 native candidates; froze g3_cand2_composite_fastlane for G4."
+    },
+    "R9": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G3/integration_contract.json",
+      "reason": "Bound full adaptive consumer with OutputCollector parity (Endpoints/Uniform11) and 100% charged phase-switch rollback."
+    },
+    "R10": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G3/g0_candidate.json",
+      "reason": "Closed theory separating unpreconditioned general, preconditioned structured, and original G0 qualification boundaries."
+    },
+    "C1": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G3/consumer_ablations.json",
+      "reason": "Locked protected_jf, p2_reuse, g1_cand1_phys_exit_r40, and pexprb54s4_fused with exact JVP-only permissions."
+    },
+    "C2": {
+      "status": "DONE",
+      "evidence": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+      "reason": "Wired real native call sites in StagedGmresWorkspace, CurrentWProjection, Rodas5pMfFastWorkspace, and g3_composite_fastlane."
+    },
+    "C3": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G3/consumer_ablations.json",
+      "reason": "Designed and executed full with/without ablation across projection_dim 2/4/8, poly_degree 1/2, SecantPreconditioner, and SharedPhi."
+    },
+    "C4": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G3/run_g3.py",
+      "reason": "Froze 2 native candidates, 17 non-holdout training cases, 15s cap->CENSORED, and zero G_holdout execution."
+    },
+    "C5": {
+      "status": "DONE",
+      "evidence": "crates/rodas5p-integrators/src/g3_composite_fastlane.rs",
+      "reason": "Implemented runnable adaptive JVP-only CurrentW and composite fastlane consumers + dual_g3_consumer harness."
+    },
+    "C6": {
+      "status": "DONE",
+      "evidence": "crates/rodas5p-integrators/tests/g3_consumer_and_fastlane_contracts.rs",
+      "reason": "Passed 32/32 Rust tests including zero-alloc hot loop, baseline bit-identity, live residual, and forced phase-switch conservation."
+    },
+    "C7": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G3/raw/c7_order_ladders.json",
+      "reason": "Verified empirical convergence ladders on 6 analytic/stiff/oscillatory/nonnormal/PR/reentrant problems and <=1e-14 source parity."
+    },
+    "C8": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G3/observations.jsonl",
+      "reason": "Measured matched-error cost across 17 cases (216 verified rows) and reported no-benefit modules honestly."
+    },
+    "C9": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G3/raw/c9_review.json",
+      "reason": "Independent read-only C9 review of Node G3 (source_commit=29fa61e0e9f0) approved with minor non-blocking notes (APPROVED_WITH_MINOR): freeze/baseline hygiene, zero G_holdout isolation, strict JVP-only permissions (explicit_jacobian=0, newton=0 across 216 replay-verified training observations), live authoritative W_h residual checks, causal composite handoff/work conservation, honest reporting of no-benefit modules, and exact numerical/hash agreement across all G3 ports and reports are verified."
+    },
+    "C10": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G3/g0_candidate.json",
+      "reason": "Published frozen G4 candidate g3_cand2_composite_fastlane, consumer_ablations, and integration_contract with original G0 kept open."
+    }
+  },
+  "ports": {
+    "g0_candidate": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/G3/g0_candidate.json",
+      "sha256": "06f328d8e1a198ab1e87edf5a95318abed56f7ebc570f838f4a08371ded98b8b"
+    },
+    "consumer_ablations": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/G3/consumer_ablations.json",
+      "sha256": "ad4b6f040afd0df0ee4dc13429fd614452a85354df8c62aa0e4268e57c94c863"
+    },
+    "integration_contract": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/G3/integration_contract.json",
+      "sha256": "97e8ce6d3897bd14aa704111a137bff3f1766a6900a85cacc8e30f9c25301f56"
+    }
+  },
+  "identities": {
+    "base_plan_commit": "17dc68123cc06864f543aeacaa732ce6ecccd565",
+    "g1_commit": "b625257881bf0b82016d16c5a875c84dfe3bc157",
+    "g2_commit": "d096e3d47bd7f6858fbf6262ad1802505e743474",
+    "source_commit": "29fa61e0e9f0d8ba126d6d2793441d634acfe94a",
+    "binary_sha256": "bfb4fa7cb3db756e60ae36a2410ae341a03a4ef14c09a1ffecbc585a02054808",
+    "report_sha256": "7b6df192e033b69df8485fcfc6f2a5509881abcb67243bcd11ffff38a3dd4d1c",
+    "observations_sha256": "c5953d47e4a573d789d12daed7c173f7281fd4b2b46640ab5d9e8e75119b1f4b"
+  }
+}

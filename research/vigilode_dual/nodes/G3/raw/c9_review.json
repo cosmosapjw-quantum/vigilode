@@ -1,0 +1,26 @@
+{
+  "schema": "VIGILODE-DUAL-G3-c9-review-v1",
+  "node": "G3",
+  "track": "g0",
+  "reviewer_role": "G3 Independent Scientific Reviewer (read-only research subagent e25a1038-457d-40b9-b758-9efe63857895)",
+  "source_commit": "29fa61e0e9f0d8ba126d6d2793441d634acfe94a",
+  "binary_sha256": "bfb4fa7cb3db756e60ae36a2410ae341a03a4ef14c09a1ffecbc585a02054808",
+  "disposition": "APPROVED_WITH_MINOR",
+  "blockers": [],
+  "majors": [],
+  "minors": [
+    "Latent Clone scratch-buffer omission on preconditioned g3_current_w (rodas5p_matrix_free_fast.rs:1935-1936 vs 4068-4091): unused in G3/G4 (fresh workspaces) and fails loudly with typed CoreError::Dimension if triggered; fix before cloning preconditioned g3_current_w workspaces.",
+    "C7 convergence-floor notes (raw/c7_order_ladders.json): G_TR_PR_4 g3_cand1 slope 0.63 at 32->64 (error_l2=8.35e-13) reflects expected rtol_lin=1e-13 ExactExit linear-tolerance floor on the 10^4-smaller non-stiff component y[0] while stiff y[3] matches p2_reuse to 3 digits (2.51e-14 vs 2.50e-14); pexprb54s4_fused on linear autonomous G_TR_ROT_48/NONNORMAL_48 hits 1e-12..1e-14 Krylov floor immediately at n=4.",
+    "run_g3.py UNPRECOND_ARMS masks internal SecantPhysicalPreconditioner apply counts to 0 on g3_ablate_secant_pc (wall time, JVPs, and honest 0.82x no-benefit disposition unaffected).",
+    "On preconditioned S04, integrate_g3_composite_fastlane_observed retains CurrentW (0.87x vs g1_cand1), transparently separated from direct G1 PC usage in integration_contract.json; all 17 training cases had phase_switches=0 (8/8 S04 stayed in shared_phi, 9/9 Generic48+Analytic entered current_w_rodas5p directly), so dynamic phase switching is verified via the forced-switch contract test until G4 exercises larger non-S04 stiff cases.",
+    "Excluded untracked .mypy_cache/ from publication commits and regenerated RESULT.json with C9=DONE."
+  ],
+  "verified_invariants": [
+    "Freeze & baseline hygiene: 0 frozen files touched; fixtures/rodas5p_coefficients_snapshot.json untouched; Rodas5p::solve, VigilODE::solve, MfStageSolvePolicy::Shipped, and g3_current_w=None bit-identical.",
+    "Holdout isolation & G0 discipline: 0 G_holdout cases inspected/executed; all 216 observations split=train; original 2026-08-11 G0 remains NOT_REQUALIFIED.",
+    "Strict JVP-only permission invariant: explicit_jacobian==0 and newton==0 verified across all 5 Rust consumers and 216/216 replay-verified observations.",
+    "Numerical correctness: unconditional per-attempt CurrentW reset, zero-extra-JVP insert_known_image + solve_column_tested_preverified_into, cancellation-free project_exact_only_with_guard, live authoritative W_h residual check, zero-alloc CountingAlloc hot loop, and exact OutputCollector/work conservation across composite phase transitions verified.",
+    "Evidence & artifact integrity: 216/216 ledger replay PASS (213 MATCHED, 2 UNMATCHED, 1 REFUSED), 0 numerical mismatches (<1e-12) between raw blocks and ports/reports, honest no-benefit module reporting (SecantPreconditioner 0.82x, PC S04 CurrentW+poly 0.89x vs G1), and actual_budgeted_choice=true verified."
+  ],
+  "summary": "Independent read-only C9 review of Node G3 (source_commit=29fa61e0e9f0) approved with minor non-blocking notes (APPROVED_WITH_MINOR): freeze/baseline hygiene, zero G_holdout isolation, strict JVP-only permissions (explicit_jacobian=0, newton=0 across 216 replay-verified training observations), live authoritative W_h residual checks, causal composite handoff/work conservation, honest reporting of no-benefit modules, and exact numerical/hash agreement across all G3 ports and reports are verified."
+}
