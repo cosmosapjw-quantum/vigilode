@@ -2,7 +2,10 @@
 //! No DAE trajectory, arbitrary callback equivalence or automatic projection admission.
 use crate::{
     CoreResult, DenseMatrix,
-    directed::{Interval, add_up, check_binary64_environment, div_up, mul_up, sub_down},
+    directed::{
+        Interval, add_down, add_up, check_binary64_environment, div_down, div_up, mul_down, mul_up,
+        sqrt_down, sqrt_up, sub_down,
+    },
     inverse,
     residual_gain::{AssemblyUncertainty, FrozenMetric, LinearTargetId, OperatorKind},
 };
@@ -749,4 +752,197 @@ pub fn audit_projection(
         lifted_candidate_defect: lift_defect,
         full_residual_norm: norm(&full, &a.chart.equation.metric, w)?,
     })
+}
+
+
+/// Outwardly enclosed single-vector pencil defect contraction ratio
+/// `theta = ||D_0^(-1) (D - D_0) v||_2 / ||v||_2` (FRG Part I Sec. XVI.D, Eqs. 256-259).
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]
+pub struct PencilContractionReport {
+    pub theta_lo: f64,
+    pub theta_hi: f64,
+    pub probe_norm_lo: f64,
+    pub probe_norm_hi: f64,
+    pub defect_norm_lo: f64,
+    pub defect_norm_hi: f64,
+}
+
+/// Outwardly enclosed Euclidean norm bounds `(lo, hi)` for an arbitrary-dimension slice
+/// without heap allocation, scaled by the max magnitude to prevent overflow/underflow.
+fn slice_l2_bounds(x: &[f64]) -> R<(f64, f64)> {
+    if x.is_empty() {
+        return Err(ConnectionError::Shape);
+    }
+    let mut scale = 0.0_f64;
+    for &v in x {
+        if !v.is_finite() {
+            return Err(ConnectionError::Nonfinite);
+        }
+        scale = scale.max(v.abs());
+    }
+    if scale == 0.0 {
+        return Ok((0.0, 0.0));
+    }
+    let mut sum_lo = 0.0_f64;
+    let mut sum_hi = 0.0_f64;
+    for &v in x {
+        let a = v.abs();
+        if a == 0.0 {
+            continue;
+        }
+        let s_lo = ar(div_down(a, scale))?.max(0.0);
+        let s_hi = ar(div_up(a, scale))?;
+        sum_lo = ar(add_down(sum_lo, ar(mul_down(s_lo, s_lo))?.max(0.0)))?.max(0.0);
+        sum_hi = ar(add_up(sum_hi, ar(mul_up(s_hi, s_hi))?))?;
+    }
+    let lo = ar(mul_down(scale, ar(sqrt_down(sum_lo))?))?.max(0.0);
+    let hi = fin(ar(mul_up(scale, ar(sqrt_up(sum_hi))?))?)?;
+    Ok((lo, hi))
+}
+
+/// Compute outward bounds on the operator-pencil defect contraction ratio
+/// `theta_split = ||D_0^(-1)(D - D_0) v||_2 / ||v||_2` from an arbitrary-dimension
+/// probe vector `probe_v` and solved defect vector `solved_defect_u = D_0^(-1)(D - D_0) v`.
+/// Zero heap allocations.
+pub fn estimate_pencil_contraction_from_vectors(
+    probe_v: &[f64],
+    solved_defect_u: &[f64],
+) -> R<PencilContractionReport> {
+    ar(check_binary64_environment())?;
+    if probe_v.is_empty() || probe_v.len() != solved_defect_u.len() {
+        return Err(ConnectionError::Shape);
+    }
+    let (probe_norm_lo, probe_norm_hi) = slice_l2_bounds(probe_v)?;
+    if probe_norm_lo == 0.0 {
+        return Err(ConnectionError::MissingFullInput);
+    }
+    let (defect_norm_lo, defect_norm_hi) = slice_l2_bounds(solved_defect_u)?;
+    let theta_lo = ar(div_down(defect_norm_lo, probe_norm_hi))?.max(0.0);
+    let theta_hi = fin(ar(div_up(defect_norm_hi, probe_norm_lo))?)?;
+    Ok(PencilContractionReport {
+        theta_lo,
+        theta_hi,
+        probe_norm_lo,
+        probe_norm_hi,
+        defect_norm_lo,
+        defect_norm_hi,
+    })
+}
+
+/// Outwardly enclosed range + complement residual norm summary for arbitrary dimension
+/// (FRG Part I Eq. 260 & Sec. XVII.A Eq. 274).
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]
+pub struct SubspaceComplementResidualReport {
+    pub parallel_norm_lo: f64,
+    pub parallel_norm_hi: f64,
+    pub complement_norm_hi: f64,
+    pub rhs_norm_lo: f64,
+    pub rhs_norm_hi: f64,
+}
+
+/// Certify outward norm bounds on `(rhs, W x_par, b - W x_par)` with zero heap allocations.
+pub fn certify_subspace_complement_norms(
+    rhs: &[f64],
+    parallel_wx: &[f64],
+    complement_r: &[f64],
+) -> R<SubspaceComplementResidualReport> {
+    ar(check_binary64_environment())?;
+    if rhs.is_empty() || rhs.len() != parallel_wx.len() || rhs.len() != complement_r.len() {
+        return Err(ConnectionError::Shape);
+    }
+    let (rhs_norm_lo, rhs_norm_hi) = slice_l2_bounds(rhs)?;
+    let (parallel_norm_lo, parallel_norm_hi) = slice_l2_bounds(parallel_wx)?;
+    let (_comp_lo, complement_norm_hi) = slice_l2_bounds(complement_r)?;
+    Ok(SubspaceComplementResidualReport {
+        parallel_norm_lo,
+        parallel_norm_hi,
+        complement_norm_hi,
+        rhs_norm_lo,
+        rhs_norm_hi,
+    })
+}
+
+/// Stratified routing chamber decision with Lipschitz boundary margin (FRG Part II Eq. 289).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ChamberDecision {
+    /// Upper contraction bound lies strictly inside the certified safe interior (`theta_hi <= threshold - margin`).
+    CertifiedFast,
+    /// Upper contraction bound falls in the boundary uncertainty strip `(threshold - margin, threshold]`; abstain to safe arm.
+    BoundaryAbstainToSafe,
+    /// Upper contraction bound violates the fast-arm chamber (`theta_hi > threshold`); refuse fast arm.
+    RefuseFast,
+}
+
+/// Stratified chamber-wall safety margin certificate (FRG Part II Thm. VI.1 & Eq. 289).
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]
+pub struct ChamberMarginCertificate {
+    pub theta_hi: f64,
+    pub threshold: f64,
+    pub lipschitz_margin: f64,
+    pub margin_signed: f64,
+    pub decision: ChamberDecision,
+}
+
+impl ChamberMarginCertificate {
+    /// Classify a pencil contraction upper bound `theta_hi` against `threshold` with safety
+    /// margin `lipschitz_margin >= 0.0`.
+    pub fn classify(theta_hi: f64, threshold: f64, lipschitz_margin: f64) -> R<Self> {
+        ar(check_binary64_environment())?;
+        if !theta_hi.is_finite()
+            || !threshold.is_finite()
+            || !lipschitz_margin.is_finite()
+            || theta_hi < 0.0
+            || threshold <= 0.0
+            || lipschitz_margin < 0.0
+            || lipschitz_margin >= threshold
+        {
+            return Err(ConnectionError::Nonfinite);
+        }
+        let safe_limit = ar(sub_down(threshold, lipschitz_margin))?;
+        let margin_signed = threshold - theta_hi;
+        let decision = if theta_hi <= safe_limit {
+            ChamberDecision::CertifiedFast
+        } else if theta_hi <= threshold {
+            ChamberDecision::BoundaryAbstainToSafe
+        } else {
+            ChamberDecision::RefuseFast
+        };
+        Ok(Self {
+            theta_hi,
+            threshold,
+            lipschitz_margin,
+            margin_signed,
+            decision,
+        })
+    }
+}
+
+/// Guarded mode-junction history witness (FRG Part II Sec. III, Def. III.10) preventing
+/// mode chattering across accepted steps.
+#[derive(Clone, Copy, Debug, Default, PartialEq, serde::Serialize)]
+pub struct GuardedModeWitness {
+    pub t_bits: u64,
+    pub mode_id: u32,
+    pub theta_hi: f64,
+    pub consecutive_accepts: u32,
+}
+
+impl GuardedModeWitness {
+    /// Record an accepted step under `mode_id` at clock `t` and contraction certificate `theta_hi`.
+    pub fn record_accept(&mut self, t: f64, mode_id: u32, theta_hi: f64) {
+        if self.mode_id == mode_id && self.consecutive_accepts > 0 {
+            self.consecutive_accepts = self.consecutive_accepts.saturating_add(1);
+        } else {
+            self.mode_id = mode_id;
+            self.consecutive_accepts = 1;
+        }
+        self.t_bits = t.to_bits();
+        self.theta_hi = theta_hi;
+    }
+
+    /// True if mode switching should be suppressed to prevent hysteresis chattering.
+    pub fn should_hysteresis_hold(&self, min_dwell_accepts: u32) -> bool {
+        self.consecutive_accepts > 0 && self.consecutive_accepts < min_dwell_accepts
+    }
 }

@@ -8,6 +8,7 @@ pub mod damped_moments;
 pub mod directed;
 mod error;
 pub mod frg_connection;
+pub mod frg_imex_algebra;
 mod hash;
 pub mod invariant_module;
 pub mod laguerre_adjoint;
