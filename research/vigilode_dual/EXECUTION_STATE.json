@@ -4,11 +4,11 @@
   "status": "READY",
   "ready_nodes": [
     "A3",
-    "G2"
+    "G3"
   ],
   "next_wave": [
     "A3",
-    "G2"
+    "G3"
   ],
   "nodes": {
     "B0": {
@@ -117,13 +117,29 @@
       }
     },
     "G2": {
-      "state": "READY",
-      "outcome": null,
-      "evidence_commit": null,
-      "ports": {}
+      "state": "TERMINAL",
+      "outcome": "COMPLETED_NEGATIVE_SCOPED",
+      "evidence_commit": "d096e3d47bd7f6858fbf6262ad1802505e743474",
+      "ports": {
+        "tableau_candidates": {
+          "availability": "available",
+          "path": "research/vigilode_dual/nodes/G2/tableau_candidates.json",
+          "sha256": "14e40fc5b53c257c16b534b7b689ca2acdb2557bd6a2c1ee2397a2f6cf6607d4"
+        },
+        "order_stability_evidence": {
+          "availability": "available",
+          "path": "research/vigilode_dual/nodes/G2/order_stability_evidence.json",
+          "sha256": "fe7d2d8ab4a4e97d812c12145ffc4827067f15edac0358d2338e831a90bf2417"
+        },
+        "causal_graph": {
+          "availability": "available",
+          "path": "research/vigilode_dual/nodes/G2/causal_graph.json",
+          "sha256": "4162c3474ccbb63453061f01afdd4428b1979752aef4088c1ddb89ab259dc8c7"
+        }
+      }
     },
     "G3": {
-      "state": "PENDING",
+      "state": "READY",
       "outcome": null,
       "evidence_commit": null,
       "ports": {}
