@@ -408,4 +408,36 @@ impl VigilODE {
         let opts = opts.into();
         VigilodeRouter::solve_with_workspace(problem, span, y0, &opts, ws)
     }
+
+    /// Opt-in Track A3 causal routing consumer with strict pre-callback validation,
+    /// derivative/assembly permissions, and accepted-state transaction fallback.
+    ///
+    /// Does not alter [`VigilODE::solve`], [`VigilODE::solve_sparse`],
+    /// [`VigilODE::solve_method`], or [`crate::Rodas5p::solve`].
+    pub fn solve_routed_causal(
+        problem: &Problem,
+        span: (f64, f64),
+        y0: &[f64],
+        options: &crate::Options,
+        policy: crate::routing_a3::CausalRoutePolicy,
+        descriptor: &crate::routing_a3::CausalRouteDescriptor<'_>,
+    ) -> Result<crate::routing_a3::CausalRoutedSolution, SolveError> {
+        crate::routing_a3::solve_routed_causal(problem, span, y0, options, policy, descriptor)
+    }
+
+    /// [`VigilODE::solve_routed_causal`] reusing a caller-provided
+    /// [`crate::routing_a3::CausalRouteWorkspace`] across solves.
+    pub fn solve_routed_causal_with_workspace(
+        problem: &Problem,
+        span: (f64, f64),
+        y0: &[f64],
+        options: &crate::Options,
+        policy: crate::routing_a3::CausalRoutePolicy,
+        descriptor: &crate::routing_a3::CausalRouteDescriptor<'_>,
+        workspace: &mut crate::routing_a3::CausalRouteWorkspace,
+    ) -> Result<crate::routing_a3::CausalRoutedSolution, SolveError> {
+        crate::routing_a3::solve_routed_causal_with_workspace(
+            problem, span, y0, options, policy, descriptor, workspace,
+        )
+    }
 }

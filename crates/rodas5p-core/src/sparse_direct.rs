@@ -29,7 +29,7 @@ const LIBRARY_FLOPS_PER_ENTRY: f64 = 40.0;
 ///
 /// The default is [`SparseLuPath::FlopThreshold`] (owner decision OD-7 of that
 /// run). The constructors that take no path keep the library's selection.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize)]
 pub enum SparseLuPath {
     /// The library's own selection from the pattern. This is what
     /// [`SparseDirectSolver::try_new_symbolic`] uses.
@@ -48,6 +48,25 @@ pub enum SparseLuPath {
     Supernodal,
 }
 
+/// Summary of the symbolic sparse LU analysis produced by [`SparseDirectSolver`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+pub struct SparseSymbolicReport {
+    /// Dimension of the square system.
+    pub dimension: usize,
+    /// Number of nonzero entries in the original input matrix.
+    pub nnz_a: usize,
+    /// Numeric path requested at construction.
+    pub requested_path: SparseLuPath,
+    /// Whether the symbolic analysis selected the supernodal numeric path.
+    pub selected_supernodal: bool,
+    /// Scratch buffer size in bytes required for numeric refactorization.
+    pub numeric_scratch_bytes: usize,
+    /// Scratch buffer size in bytes required for a single-RHS solve.
+    pub solve_scratch_bytes: usize,
+    /// Factor nonzero count if exposed by the backend (`None` on faer 0.24).
+    pub factor_nnz: Option<usize>,
+}
+
 /// Sparse direct LU solver wrapping `faer::sparse::linalg::lu` with reuse of
 /// the symbolic factorization and numeric refactorization.
 pub struct SparseDirectSolver {
@@ -58,6 +77,7 @@ pub struct SparseDirectSolver {
     row_idx: Vec<usize>,
     numeric_ready: bool,
     symbolic: SymbolicLu<usize>,
+    symbolic_report: SparseSymbolicReport,
     numeric: NumericLu<usize, f64>,
     numeric_scratch: MemBuffer,
     solve_scratch: MemBuffer,
@@ -136,10 +156,33 @@ impl SparseDirectSolver {
 
         let par = Par::Seq;
         let num_scratch_req = symbolic.factorize_numeric_lu_scratch::<f64>(par, Default::default());
+        let simplicial_req =
+            faer::sparse::linalg::lu::simplicial::factorize_simplicial_numeric_lu_scratch::<
+                usize,
+                f64,
+            >(dimension, dimension);
+        let selected_supernodal = match path {
+            SparseLuPath::Simplicial => false,
+            SparseLuPath::Supernodal => true,
+            SparseLuPath::LibraryDefault | SparseLuPath::FlopThreshold => {
+                num_scratch_req.size_bytes() != simplicial_req.size_bytes()
+                    || num_scratch_req.align_bytes() != simplicial_req.align_bytes()
+            }
+        };
         let numeric_scratch = MemBuffer::new(num_scratch_req);
 
         let solve_scratch_req = symbolic.solve_in_place_scratch::<f64>(1, par);
         let solve_scratch = MemBuffer::new(solve_scratch_req);
+
+        let symbolic_report = SparseSymbolicReport {
+            dimension,
+            nnz_a: row_idx.len(),
+            requested_path: path,
+            selected_supernodal,
+            numeric_scratch_bytes: num_scratch_req.size_bytes(),
+            solve_scratch_bytes: solve_scratch_req.size_bytes(),
+            factor_nnz: None,
+        };
 
         Ok(Self {
             path,
@@ -149,6 +192,7 @@ impl SparseDirectSolver {
             row_idx: row_idx.to_vec(),
             numeric_ready: false,
             symbolic,
+            symbolic_report,
             numeric: NumericLu::new(),
             numeric_scratch,
             solve_scratch,
@@ -161,6 +205,11 @@ impl SparseDirectSolver {
     /// The numeric path requested at construction.
     pub fn path(&self) -> SparseLuPath {
         self.path
+    }
+
+    /// Symbolic analysis report captured at construction.
+    pub fn symbolic_report(&self) -> SparseSymbolicReport {
+        self.symbolic_report
     }
 
     /// Dimension of the square system.

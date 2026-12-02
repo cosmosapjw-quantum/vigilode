@@ -4,6 +4,7 @@ use super::{DiffusionGrid, Geometry, SpatialRows, invalid};
 use crate::SolveError;
 use rayon::prelude::*;
 use rodas5p_core::{CoreError, CoreResult, Preconditioner};
+use rodas5p_integrators::StagePreconditioner;
 
 #[derive(Debug)]
 struct RingFactor {
@@ -181,5 +182,94 @@ impl Preconditioner for LongitudeLinePreconditioner {
     }
     fn apply(&self, rhs: &[f64], out: &mut [f64]) -> CoreResult<()> {
         Self::apply(self, rhs, out)
+    }
+}
+
+/// Identifier of [`DiffusionGrid::longitude_stage_preconditioner`].
+pub const LONGITUDE_STAGE_PRECONDITIONER_ID: &str = "vigilode-longitude-line-preconditioner-v1";
+
+struct LongitudeStageAdapter {
+    grid: DiffusionGrid,
+    rows: SpatialRows,
+    line: LongitudeLinePreconditioner,
+    scratch: Vec<f64>,
+    inv_z: f64,
+    prepared: bool,
+}
+
+impl StagePreconditioner for LongitudeStageAdapter {
+    fn dimension(&self) -> usize {
+        self.grid.dimension()
+    }
+
+    fn id(&self) -> &'static str {
+        LONGITUDE_STAGE_PRECONDITIONER_ID
+    }
+
+    fn prepare(&mut self, shift: f64) -> CoreResult<()> {
+        self.prepared = false;
+        self.line.refactor_shifted(&self.grid, shift, false)?;
+        self.inv_z = 1.0 / shift;
+        if !self.inv_z.is_finite() || self.inv_z <= 0.0 {
+            return Err(CoreError::LinearSolve(
+                "longitude stage preconditioner shift underflow/overflow".into(),
+            ));
+        }
+        self.prepared = true;
+        Ok(())
+    }
+
+    fn apply(&mut self, x: &mut [f64]) -> CoreResult<()> {
+        if !self.prepared {
+            return Err(CoreError::InvalidInput(
+                "longitude stage preconditioner applied before preparation".into(),
+            ));
+        }
+        if x.len() != self.grid.dimension() {
+            return Err(CoreError::Dimension(
+                "longitude stage preconditioner/state length mismatch".into(),
+            ));
+        }
+        self.scratch.copy_from_slice(x);
+        self.line.apply(&self.scratch, x)?;
+        for v in x.iter_mut() {
+            *v *= self.inv_z;
+        }
+        Ok(())
+    }
+
+    fn fork(&self) -> Box<dyn StagePreconditioner> {
+        let line = self
+            .grid
+            .longitude_preconditioner(0.0, self.rows)
+            .expect("already validated spherical grid");
+        Box::new(Self {
+            grid: self.grid.clone(),
+            rows: self.rows,
+            line,
+            scratch: vec![0.0; self.grid.dimension()],
+            inv_z: 0.0,
+            prepared: false,
+        })
+    }
+}
+
+impl DiffusionGrid {
+    /// Wrap [`Self::longitude_preconditioner`] as a [`StagePreconditioner`] for
+    /// preconditioned matrix-free RODAS5P stage solves on spherical grids. Refuses
+    /// Cartesian grids before any callback.
+    pub fn longitude_stage_preconditioner(
+        &self,
+        rows: SpatialRows,
+    ) -> Result<Box<dyn StagePreconditioner>, SolveError> {
+        let line = self.longitude_preconditioner(0.0, rows)?;
+        Ok(Box::new(LongitudeStageAdapter {
+            grid: self.clone(),
+            rows,
+            line,
+            scratch: vec![0.0; self.dimension()],
+            inv_z: 0.0,
+            prepared: false,
+        }))
     }
 }
