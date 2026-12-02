@@ -1,8 +1,33 @@
-# MathHarness-VigilODE 0.1.0
+# MathHarness-VigilODE 0.2.0
 
 A runnable, project-specific extension for the fixed VIGILODE-DUAL-v1.0
-research program. This is not a new upstream MathHarness General release
-and does not claim to replace its exact proof/certificate authority.
+and VIGILODE-IMEX-FRG-v1 research programs. This is not a new upstream
+MathHarness General release and does not claim to replace its exact
+proof/certificate authority.
+
+## Changelog
+
+### 0.2.0 — `VIGILODE-IMEX-FRG-v1` extension
+- Added `screen --mode imex-ark` using Python standard-library
+  `fractions.Fraction` exact rational arithmetic (zero third-party
+  dependencies):
+  - Row-sum checks `A_I e - c` and `A_E e - c`
+  - All 14 two-colored partitioned trees through order 4 (`p1`, `p2`,
+    `p3_bush`, `p3_AI`, `p3_AE`, `p4_c3`, `p4_cAIc`, `p4_cAEc`, `p4_AIc2`,
+    `p4_AEc2`, `p4_AIAIc`, `p4_AIAEc`, `p4_AEAIc`, `p4_AEAEc`, covering
+    noncommuting `[J_N, L] != 0`)
+  - Embedded order-3 trees (`hat_p1..hat_p3_AE`)
+  - Implicit stage-order-2 vector `tau_I^(2) = A_I c - c^2 / 2` and FRG
+    Eq. (114) stiff error contamination
+    `lim_{z->-inf} z (b - b_hat)^T (I - z A_I)^(-1) tau_I^(2)`
+  - Exact `R_I(-inf)` and `R_hat_I(-inf)` limits
+  - 3rd-order dense-output conditions (`d1 + d2 + d3 - b`,
+    `D_k^T [e, c, c^2, A_I c, A_E c]`), `w_inf^T D_k` blowup check, and
+    stiffly-bounded `R_I(theta, -inf)` polynomial screening
+- Added `fixtures/ark4_3_6l2sa_imex.json` matching `ARK4_3_6L2SA_TABLEAU`
+  and `VIGILODE-IMEX-FRG-v1` grammars (`ROS-IMEX`, `FrgCurrentW`,
+  `FrgImexPencilTx`) in `MUTATION_GRAMMARS.json`.
+- Focused test suite: `tests/test_imex_frg.py`.
 
 ## Why this version
 
@@ -27,6 +52,7 @@ From repository root:
     python3 -m mathharness_vigilode --version
     python3 -m unittest discover -s tools/mathharness_vigilode/tests -v
     python3 -m mathharness_vigilode screen fixtures/rodas5p_coefficients_snapshot.json --mode exact-J
+    python3 -m mathharness_vigilode screen tools/mathharness_vigilode/fixtures/ark4_3_6l2sa_imex.json --mode imex-ark
     python3 -m mathharness_vigilode mutate-tableau fixtures/rodas5p_coefficients_snapshot.json --limit 12 --mode W
 
 Use exact rational strings/integers for mathematical candidate coefficients.

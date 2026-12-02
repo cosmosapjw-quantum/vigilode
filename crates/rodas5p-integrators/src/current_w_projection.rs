@@ -140,7 +140,7 @@ pub struct G3CurrentWStats {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(super) enum G3ProjectionOutcome {
+pub(crate) enum G3ProjectionOutcome {
     Skipped,
     ExactExit { residual_norm: f64 },
     WarmStart { residual_norm: f64 },
@@ -150,7 +150,7 @@ pub(super) enum G3ProjectionOutcome {
 /// Each active column pair obeys C approximately W V and C^T C approximately I.
 /// The driver resets before every attempt, so W and its callback epoch are fixed.
 #[derive(Clone)]
-pub(super) struct CurrentWProjection {
+pub(crate) struct CurrentWProjection {
     n: usize,
     cap: usize,
     eta: f64,
@@ -163,7 +163,7 @@ pub(super) struct CurrentWProjection {
     alpha: Vec<f64>,
 }
 impl CurrentWProjection {
-    pub(super) fn new(n: usize, cap: usize, eta: f64) -> Self {
+    pub(crate) fn new(n: usize, cap: usize, eta: f64) -> Self {
         let cap = cap.min(n);
         Self {
             n,
@@ -178,7 +178,7 @@ impl CurrentWProjection {
             alpha: vec![0.; cap],
         }
     }
-    pub(super) fn bytes(&self) -> usize {
+    pub(crate) fn bytes(&self) -> usize {
         (self.v.capacity()
             + self.c.capacity()
             + self.x.capacity()
@@ -187,16 +187,16 @@ impl CurrentWProjection {
             + self.alpha.capacity())
             * size_of::<f64>()
     }
-    pub(super) fn reset(&mut self) {
+    pub(crate) fn reset(&mut self) {
         self.k = 0;
     }
-    pub(super) fn candidate(&self) -> &[f64] {
+    pub(crate) fn candidate(&self) -> &[f64] {
         &self.x
     }
-    pub(super) fn operator_output(&self) -> &[f64] {
+    pub(crate) fn operator_output(&self) -> &[f64] {
         &self.wx
     }
-    pub(super) fn residual(&self) -> &[f64] {
+    pub(crate) fn residual(&self) -> &[f64] {
         &self.image
     }
     /// Insert an already-computed `(u, wu = W_h u)` pair into `(V_k, C_k)`
@@ -214,7 +214,7 @@ impl CurrentWProjection {
     /// Insert an already-computed `(u, wu = W_h u)` pair into `(V_k, C_k)`
     /// with a conditioning amplification guard `||V_new||_2 <= max_amp * (||u||_2 / ||C_new||_2)`.
     /// Stops `kappa(W_h)` rounding drift from polluting `V_k` at tight tolerances.
-    pub(super) fn insert_known_image_guarded(
+    pub(crate) fn insert_known_image_guarded(
         &mut self,
         u: &[f64],
         wu: &[f64],
@@ -296,7 +296,7 @@ impl CurrentWProjection {
     }
     /// Project `b` onto `C_k` with a zero-JVP Pythagorean cosine guard before
     /// spending 1 live `ApplyCategory::Krylov` JVP to verify `r = b - W_h x`.
-    pub(super) fn project_with_guard(
+    pub(crate) fn project_with_guard(
         &mut self,
         w: &dyn LinearOperator,
         b: &[f64],

@@ -37,7 +37,7 @@
 
 #[path = "current_w_projection.rs"]
 mod current_w_projection;
-use current_w_projection::{CurrentWProjection, G3ProjectionOutcome};
+pub(crate) use current_w_projection::{CurrentWProjection, G3ProjectionOutcome};
 pub use current_w_projection::{FrgCurrentWConfig, G3CurrentWConfig, G3CurrentWStats};
 
 #[derive(Clone, Copy)]

@@ -172,6 +172,23 @@ pub use g3_composite_fastlane::{
     integrate_g3_composite_fastlane_observed,
 };
 
+// Partitioned IMEX-Rosenbrock ARK4(3)6L[2]SA driver (WS-3), opt-in.
+pub mod imex_rosenbrock;
+pub use imex_rosenbrock::{
+    CustomCallbackImexLinear, IMEX_ARK43_6L2SA_DRIVER_ID, ImexApplyLFn, ImexPrepareShiftedFn,
+    ImexRosenbrockConfig, ImexRosenbrockResult, ImexRosenbrockWorkspace, ImexSolveShiftedFn,
+    ImexSplitProblem, ImexStiffLinear, LinearJvpFn, MatrixFreeKrylovImexLinear,
+    SparseDirectImexLinear,
+};
+
+// Pre-certified FRG composite fastlane (WS-3), opt-in.
+pub mod imex_exponential_fastlane;
+pub use imex_exponential_fastlane::{
+    FrgCompositeConfig, FrgCompositeDiagnostics, FrgCompositeResult, FrgCompositeWorkspace,
+    FrgPhiAdmissionDecision, FrgPhiAdmissionGate, FrgProbeScratch,
+    integrate_frg_composite_fastlane_observed,
+};
+
 // Frozen-matrix W-method driver (plan VIGILODE-UC-20261201, node UC-W1), opt-in.
 pub use w5_frozen::{
     W5_D6_GAMMA, W5_D6_STAGES, W5_FROZEN_DRIVER_ID, W5_FROZEN_KAPPA_MAX, W5_FROZEN_MAX_AGE,

@@ -1,0 +1,1577 @@
+//! Zero-allocation `ROS-IMEX` / `ARK4(3)6L[2]SA` partitioned additive-implicit
+//! Rosenbrock-IMEX driver (`critical_depth = 5`, `gamma = 0.25`, `newton_iterations = 0`).
+//!
+//! Consumes the verified [`ARK4_3_6L2SA_TABLEAU`] from `rodas5p_core::frg_imex_algebra`
+//! with zero heap allocations inside step, stage, and linear solve loops.
+
+use std::sync::Arc;
+
+use serde::Serialize;
+
+use rodas5p_core::frg_connection::estimate_pencil_contraction_from_vectors;
+use rodas5p_core::frg_imex_algebra::ARK4_3_6L2SA_TABLEAU;
+use rodas5p_core::sparse_direct::{SparseDirectSolver, SparseLuPath};
+use rodas5p_core::{
+    CoreError, CoreResult, LinearOperator, OperatorApplicationWork, WorkCounters,
+    next_operator_token, safe_l2, scaled_error_component,
+};
+use rodas5p_krylov::{GmresConfig, ResidualAccounting, StagedGmresWorkspace};
+
+use crate::output::OutputCollector;
+use crate::problem::{JvpFn, NonlinearFn, SparseLinearPart};
+use crate::rodas5p_matrix_free_fast::{CurrentWProjection, G3ProjectionOutcome};
+use crate::{
+    AdaptiveControllerState, AdaptiveFailureKind, AdaptiveStepConfig, ObservedIntegrationResult,
+    OutputSchedule, adaptive_next_step_after_attempt,
+};
+
+/// Driver identifier for the `ARK4(3)6L[2]SA` IMEX-Rosenbrock integrator.
+pub const IMEX_ARK43_6L2SA_DRIVER_ID: &str = "imex-ark43-6l2sa-v1";
+
+/// Zero-allocation stiff linear operator interface for partitioned IMEX integration `y' = L(t) y + N(t, y)`.
+pub trait ImexStiffLinear: Send + Sync {
+    fn dimension(&self) -> usize;
+
+    /// Compute `out = L(t) * y` in-place (zero heap allocs).
+    fn apply_l(
+        &mut self,
+        t: f64,
+        y: &[f64],
+        out: &mut [f64],
+        counters: &mut WorkCounters,
+    ) -> CoreResult<()>;
+
+    /// Prepare shifted operator `D = I - shift * L(t)` (`shift = h * gamma`).
+    fn prepare_shifted(
+        &mut self,
+        t: f64,
+        shift: f64,
+        counters: &mut WorkCounters,
+    ) -> CoreResult<()>;
+
+    /// Solve `(I - shift * L(t)) u = rhs` into `u` in-place (zero heap allocs).
+    fn solve_shifted_into(
+        &mut self,
+        rhs: &[f64],
+        u: &mut [f64],
+        tol: f64,
+        counters: &mut WorkCounters,
+    ) -> CoreResult<()>;
+
+    /// True when `L` is time-independent (`L(t) == L`), enabling exact 0-extra-matvec stage recovery.
+    fn is_time_independent(&self) -> bool {
+        true
+    }
+}
+
+/// Sparse direct CSC LU backend for time-independent linear operators `L`.
+///
+/// Preallocates the shifted CSC pattern `I - shift * L` with guaranteed sorted diagonal
+/// entries and builds the symbolic LU factorization once in [`Self::new`].
+pub struct SparseDirectImexLinear {
+    dimension: usize,
+    col_ptr: Vec<usize>,
+    row_idx: Vec<usize>,
+    diag_one: Vec<f64>,
+    l_values: Vec<f64>,
+    shifted_values: Vec<f64>,
+    solver: SparseDirectSolver,
+    prepared_shift_bits: Option<u64>,
+}
+
+impl SparseDirectImexLinear {
+    /// Construct a preallocated sparse direct IMEX linear backend from `linear_part`.
+    pub fn new(linear_part: &SparseLinearPart, lu_path: SparseLuPath) -> CoreResult<Self> {
+        linear_part.validate()?;
+        if linear_part.nrows != linear_part.ncols {
+            return Err(CoreError::Dimension(
+                "SparseDirectImexLinear requires a square sparse matrix".into(),
+            ));
+        }
+        let n = linear_part.nrows;
+        let est_nnz = linear_part.values.len().saturating_add(n);
+        let mut col_ptr = Vec::with_capacity(n + 1);
+        let mut row_idx = Vec::with_capacity(est_nnz);
+        let mut diag_one = Vec::with_capacity(est_nnz);
+        let mut l_values = Vec::with_capacity(est_nnz);
+        col_ptr.push(0);
+
+        for col in 0..n {
+            let start = linear_part.col_ptr[col];
+            let end = linear_part.col_ptr[col + 1];
+            let mut inserted_diag = false;
+            for k in start..end {
+                let row = linear_part.row_idx[k];
+                let val = linear_part.values[k];
+                if !inserted_diag && row >= col {
+                    if row == col {
+                        row_idx.push(col);
+                        diag_one.push(1.0);
+                        l_values.push(val);
+                        inserted_diag = true;
+                        continue;
+                    } else {
+                        row_idx.push(col);
+                        diag_one.push(1.0);
+                        l_values.push(0.0);
+                        inserted_diag = true;
+                    }
+                }
+                row_idx.push(row);
+                diag_one.push(0.0);
+                l_values.push(val);
+            }
+            if !inserted_diag {
+                row_idx.push(col);
+                diag_one.push(1.0);
+                l_values.push(0.0);
+            }
+            col_ptr.push(row_idx.len());
+        }
+
+        let shifted_values = vec![0.0; row_idx.len()];
+        let solver =
+            SparseDirectSolver::try_new_symbolic_with_path(n, &col_ptr, &row_idx, lu_path)?;
+
+        Ok(Self {
+            dimension: n,
+            col_ptr,
+            row_idx,
+            diag_one,
+            l_values,
+            shifted_values,
+            solver,
+            prepared_shift_bits: None,
+        })
+    }
+
+    pub fn solver(&self) -> &SparseDirectSolver {
+        &self.solver
+    }
+}
+
+impl ImexStiffLinear for SparseDirectImexLinear {
+    fn dimension(&self) -> usize {
+        self.dimension
+    }
+
+    fn apply_l(
+        &mut self,
+        t: f64,
+        y: &[f64],
+        out: &mut [f64],
+        counters: &mut WorkCounters,
+    ) -> CoreResult<()> {
+        if !t.is_finite() {
+            return Err(CoreError::NonFinite("apply_l time must be finite".into()));
+        }
+        if y.len() != self.dimension || out.len() != self.dimension {
+            return Err(CoreError::Dimension(
+                "SparseDirectImexLinear::apply_l shape mismatch".into(),
+            ));
+        }
+        if !y.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "SparseDirectImexLinear::apply_l input contains NaN/Inf".into(),
+            ));
+        }
+        counters.linear_matvecs += 1;
+        counters.linear_matvec_vectors += 1;
+        out.fill(0.0);
+        for (col, &yj) in y.iter().enumerate() {
+            for k in self.col_ptr[col]..self.col_ptr[col + 1] {
+                let row = self.row_idx[k];
+                out[row] += self.l_values[k] * yj;
+            }
+        }
+        if !out.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "SparseDirectImexLinear::apply_l output contains NaN/Inf".into(),
+            ));
+        }
+        Ok(())
+    }
+
+    fn prepare_shifted(
+        &mut self,
+        t: f64,
+        shift: f64,
+        counters: &mut WorkCounters,
+    ) -> CoreResult<()> {
+        if !t.is_finite() || !shift.is_finite() || shift < 0.0 {
+            return Err(CoreError::InvalidInput(
+                "SparseDirectImexLinear::prepare_shifted requires finite t and shift >= 0".into(),
+            ));
+        }
+        let bits = shift.to_bits();
+        if self.prepared_shift_bits == Some(bits) {
+            return Ok(());
+        }
+        self.prepared_shift_bits = None;
+        for ((sv, &d1), &lv) in self
+            .shifted_values
+            .iter_mut()
+            .zip(&self.diag_one)
+            .zip(&self.l_values)
+        {
+            *sv = d1 - shift * lv;
+        }
+        self.solver
+            .refactorize(&self.col_ptr, &self.row_idx, &self.shifted_values, counters)?;
+        self.prepared_shift_bits = Some(bits);
+        Ok(())
+    }
+
+    fn solve_shifted_into(
+        &mut self,
+        rhs: &[f64],
+        u: &mut [f64],
+        tol: f64,
+        counters: &mut WorkCounters,
+    ) -> CoreResult<()> {
+        if self.prepared_shift_bits.is_none() {
+            return Err(CoreError::LinearSolve(
+                "SparseDirectImexLinear::solve_shifted_into called before prepare_shifted".into(),
+            ));
+        }
+        if !(tol.is_finite() && tol >= 0.0) {
+            return Err(CoreError::InvalidInput(
+                "linear solve tolerance must be finite and nonnegative".into(),
+            ));
+        }
+        self.solver.solve(rhs, u, counters)?;
+        counters.linear_solves += 1;
+        Ok(())
+    }
+}
+
+/// Callback closure for `out = L(t) y`.
+pub type ImexApplyLFn =
+    Box<dyn FnMut(f64, &[f64], &mut [f64], &mut WorkCounters) -> CoreResult<()> + Send + Sync>;
+/// Callback closure for preparing `(I - shift * L(t))`.
+pub type ImexPrepareShiftedFn =
+    Box<dyn FnMut(f64, f64, &mut WorkCounters) -> CoreResult<()> + Send + Sync>;
+/// Callback closure for solving `(I - shift * L(t)) u = rhs` into `u`.
+pub type ImexSolveShiftedFn =
+    Box<dyn FnMut(&[f64], &mut [f64], f64, &mut WorkCounters) -> CoreResult<()> + Send + Sync>;
+
+/// Custom zero-allocation callback backend for structured spectral/separable operators
+/// (e.g., `SeparableStages` 2D/3D FFT & sphere FFT+tridiagonal).
+pub struct CustomCallbackImexLinear {
+    dimension: usize,
+    time_independent: bool,
+    apply_l_fn: ImexApplyLFn,
+    prepare_shifted_fn: ImexPrepareShiftedFn,
+    solve_shifted_fn: ImexSolveShiftedFn,
+}
+
+impl CustomCallbackImexLinear {
+    pub fn new(
+        dimension: usize,
+        time_independent: bool,
+        apply_l_fn: ImexApplyLFn,
+        prepare_shifted_fn: ImexPrepareShiftedFn,
+        solve_shifted_fn: ImexSolveShiftedFn,
+    ) -> CoreResult<Self> {
+        if dimension == 0 {
+            return Err(CoreError::Dimension(
+                "CustomCallbackImexLinear dimension must be positive".into(),
+            ));
+        }
+        Ok(Self {
+            dimension,
+            time_independent,
+            apply_l_fn,
+            prepare_shifted_fn,
+            solve_shifted_fn,
+        })
+    }
+}
+
+impl ImexStiffLinear for CustomCallbackImexLinear {
+    fn dimension(&self) -> usize {
+        self.dimension
+    }
+
+    fn apply_l(
+        &mut self,
+        t: f64,
+        y: &[f64],
+        out: &mut [f64],
+        counters: &mut WorkCounters,
+    ) -> CoreResult<()> {
+        if !t.is_finite() {
+            return Err(CoreError::NonFinite("apply_l time must be finite".into()));
+        }
+        if y.len() != self.dimension || out.len() != self.dimension {
+            return Err(CoreError::Dimension(
+                "CustomCallbackImexLinear::apply_l shape mismatch".into(),
+            ));
+        }
+        if !y.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "CustomCallbackImexLinear::apply_l input contains NaN/Inf".into(),
+            ));
+        }
+        (self.apply_l_fn)(t, y, out, counters)?;
+        if !out.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "CustomCallbackImexLinear::apply_l output contains NaN/Inf".into(),
+            ));
+        }
+        Ok(())
+    }
+
+    fn prepare_shifted(
+        &mut self,
+        t: f64,
+        shift: f64,
+        counters: &mut WorkCounters,
+    ) -> CoreResult<()> {
+        if !t.is_finite() || !shift.is_finite() || shift < 0.0 {
+            return Err(CoreError::InvalidInput(
+                "CustomCallbackImexLinear::prepare_shifted requires finite t and shift >= 0"
+                    .into(),
+            ));
+        }
+        (self.prepare_shifted_fn)(t, shift, counters)
+    }
+
+    fn solve_shifted_into(
+        &mut self,
+        rhs: &[f64],
+        u: &mut [f64],
+        tol: f64,
+        counters: &mut WorkCounters,
+    ) -> CoreResult<()> {
+        if rhs.len() != self.dimension || u.len() != self.dimension {
+            return Err(CoreError::Dimension(
+                "CustomCallbackImexLinear::solve_shifted_into shape mismatch".into(),
+            ));
+        }
+        if !(tol.is_finite() && tol >= 0.0) {
+            return Err(CoreError::InvalidInput(
+                "linear solve tolerance must be finite and nonnegative".into(),
+            ));
+        }
+        if !rhs.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "CustomCallbackImexLinear::solve_shifted_into RHS contains NaN/Inf".into(),
+            ));
+        }
+        (self.solve_shifted_fn)(rhs, u, tol, counters)?;
+        if !u.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "CustomCallbackImexLinear::solve_shifted_into output contains NaN/Inf".into(),
+            ));
+        }
+        Ok(())
+    }
+
+    fn is_time_independent(&self) -> bool {
+        self.time_independent
+    }
+}
+
+/// Linear operator JVP callback `out = L(t) v`.
+pub type LinearJvpFn = Arc<dyn Fn(f64, &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync>;
+type LinearJvpRef<'a> = &'a (dyn Fn(f64, &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync);
+
+struct ShiftedImexOp<'a> {
+    dimension: usize,
+    t: f64,
+    shift: f64,
+    apply_l: LinearJvpRef<'a>,
+    token: u64,
+}
+
+impl LinearOperator for ShiftedImexOp<'_> {
+    fn dimension(&self) -> usize {
+        self.dimension
+    }
+
+    fn apply(&self, x: &[f64], y: &mut [f64]) -> CoreResult<()> {
+        if x.len() != self.dimension || y.len() != self.dimension {
+            return Err(CoreError::Dimension(
+                "ShiftedImexOp shape mismatch".into(),
+            ));
+        }
+        (self.apply_l)(self.t, x, y)?;
+        for (yi, &xi) in y.iter_mut().zip(x) {
+            *yi = xi - self.shift * *yi;
+        }
+        Ok(())
+    }
+
+    fn apply_with_work(
+        &self,
+        x: &[f64],
+        y: &mut [f64],
+        work: &mut OperatorApplicationWork,
+    ) -> CoreResult<()> {
+        if x.len() != self.dimension || y.len() != self.dimension {
+            return Err(CoreError::Dimension(
+                "ShiftedImexOp shape mismatch".into(),
+            ));
+        }
+        work.accumulate(self.application_work());
+        self.apply(x, y)
+    }
+
+    fn application_work(&self) -> OperatorApplicationWork {
+        OperatorApplicationWork {
+            jvp_calls: 1,
+            jvp_vectors: 1,
+            ..OperatorApplicationWork::default()
+        }
+    }
+
+    fn token(&self) -> u64 {
+        self.token
+    }
+}
+
+/// Matrix-free Krylov backend for `(I - shift * L(t)) u = rhs` using
+/// `CurrentWProjection` (`cap = 8`) + `StagedGmresWorkspace::solve_column_tested_preverified_into`.
+pub struct MatrixFreeKrylovImexLinear {
+    dimension: usize,
+    time_independent: bool,
+    apply_l_fn: LinearJvpFn,
+    staged: StagedGmresWorkspace,
+    projection: CurrentWProjection,
+    gmres_config: GmresConfig,
+    min_projection_cosine: f64,
+    max_basis_amplification: f64,
+    first_cycle_columns: usize,
+    prepared_t: f64,
+    prepared_shift: f64,
+    prepared_token: u64,
+    prepared_ready: bool,
+}
+
+impl MatrixFreeKrylovImexLinear {
+    pub fn new(
+        dimension: usize,
+        time_independent: bool,
+        apply_l_fn: LinearJvpFn,
+        gmres_config: GmresConfig,
+    ) -> CoreResult<Self> {
+        if dimension == 0 {
+            return Err(CoreError::Dimension(
+                "MatrixFreeKrylovImexLinear dimension must be positive".into(),
+            ));
+        }
+        gmres_config.validate()?;
+        let first_cycle_columns = 10.min(gmres_config.restart).max(1);
+        Ok(Self {
+            dimension,
+            time_independent,
+            apply_l_fn,
+            staged: StagedGmresWorkspace::default(),
+            projection: CurrentWProjection::new(dimension, 8, 1.0),
+            gmres_config,
+            min_projection_cosine: 0.20,
+            max_basis_amplification: 500.0,
+            first_cycle_columns,
+            prepared_t: 0.0,
+            prepared_shift: 0.0,
+            prepared_token: next_operator_token(),
+            prepared_ready: false,
+        })
+    }
+
+    pub fn with_projection_guards(
+        mut self,
+        min_projection_cosine: f64,
+        max_basis_amplification: f64,
+    ) -> CoreResult<Self> {
+        if !min_projection_cosine.is_finite() || !(0.0..=1.0).contains(&min_projection_cosine) {
+            return Err(CoreError::InvalidInput(
+                "min_projection_cosine must lie in [0.0, 1.0]".into(),
+            ));
+        }
+        if !max_basis_amplification.is_finite() || max_basis_amplification < 1.0 {
+            return Err(CoreError::InvalidInput(
+                "max_basis_amplification must be finite and >= 1.0".into(),
+            ));
+        }
+        self.min_projection_cosine = min_projection_cosine;
+        self.max_basis_amplification = max_basis_amplification;
+        Ok(self)
+    }
+}
+
+impl ImexStiffLinear for MatrixFreeKrylovImexLinear {
+    fn dimension(&self) -> usize {
+        self.dimension
+    }
+
+    fn apply_l(
+        &mut self,
+        t: f64,
+        y: &[f64],
+        out: &mut [f64],
+        counters: &mut WorkCounters,
+    ) -> CoreResult<()> {
+        if !t.is_finite() {
+            return Err(CoreError::NonFinite("apply_l time must be finite".into()));
+        }
+        if y.len() != self.dimension || out.len() != self.dimension {
+            return Err(CoreError::Dimension(
+                "MatrixFreeKrylovImexLinear::apply_l shape mismatch".into(),
+            ));
+        }
+        if !y.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "MatrixFreeKrylovImexLinear::apply_l input contains NaN/Inf".into(),
+            ));
+        }
+        counters.jvp_calls += 1;
+        counters.jvp_vectors += 1;
+        counters.linear_matvecs += 1;
+        counters.linear_matvec_vectors += 1;
+        (self.apply_l_fn)(t, y, out)?;
+        if !out.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "MatrixFreeKrylovImexLinear::apply_l output contains NaN/Inf".into(),
+            ));
+        }
+        Ok(())
+    }
+
+    fn prepare_shifted(
+        &mut self,
+        t: f64,
+        shift: f64,
+        _counters: &mut WorkCounters,
+    ) -> CoreResult<()> {
+        if !t.is_finite() || !shift.is_finite() || shift < 0.0 {
+            return Err(CoreError::InvalidInput(
+                "MatrixFreeKrylovImexLinear::prepare_shifted requires finite t and shift >= 0"
+                    .into(),
+            ));
+        }
+        self.projection.reset();
+        self.prepared_t = t;
+        self.prepared_shift = shift;
+        self.prepared_token = next_operator_token();
+        self.prepared_ready = true;
+        Ok(())
+    }
+
+    fn solve_shifted_into(
+        &mut self,
+        rhs: &[f64],
+        u: &mut [f64],
+        tol: f64,
+        counters: &mut WorkCounters,
+    ) -> CoreResult<()> {
+        if !self.prepared_ready {
+            return Err(CoreError::LinearSolve(
+                "MatrixFreeKrylovImexLinear::solve_shifted_into called before prepare_shifted"
+                    .into(),
+            ));
+        }
+        if rhs.len() != self.dimension || u.len() != self.dimension {
+            return Err(CoreError::Dimension(
+                "MatrixFreeKrylovImexLinear::solve_shifted_into shape mismatch".into(),
+            ));
+        }
+        if !(tol.is_finite() && tol >= 0.0) {
+            return Err(CoreError::InvalidInput(
+                "linear solve tolerance must be finite and nonnegative".into(),
+            ));
+        }
+        if !rhs.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "MatrixFreeKrylovImexLinear::solve_shifted_into RHS contains NaN/Inf".into(),
+            ));
+        }
+
+        let op = ShiftedImexOp {
+            dimension: self.dimension,
+            t: self.prepared_t,
+            shift: self.prepared_shift,
+            apply_l: &*self.apply_l_fn,
+            token: self.prepared_token,
+        };
+
+        let outcome = self.projection.project_with_guard(
+            &op,
+            rhs,
+            tol,
+            self.min_projection_cosine,
+            counters,
+        )?;
+        let initial_verified = match outcome {
+            G3ProjectionOutcome::ExactExit { .. } => {
+                counters.linear_solves += 1;
+                u.copy_from_slice(self.projection.candidate());
+                return Ok(());
+            }
+            G3ProjectionOutcome::WarmStart { residual_norm } => Some((
+                self.projection.candidate(),
+                self.projection.operator_output(),
+                self.projection.residual(),
+                residual_norm,
+            )),
+            G3ProjectionOutcome::Skipped | G3ProjectionOutcome::Rejected => None,
+        };
+
+        let stage_cfg = GmresConfig {
+            atol: tol,
+            rtol: 0.0,
+            ..self.gmres_config
+        };
+        let _report = self.staged.solve_column_tested_preverified_into(
+            &op,
+            rhs,
+            None,
+            initial_verified,
+            &stage_cfg,
+            self.first_cycle_columns,
+            ResidualAccounting::ReuseConfirmed,
+            u,
+            counters,
+            None,
+        )?;
+        self.projection.insert_known_image_guarded(
+            u,
+            self.staged.last_operator_output(),
+            self.max_basis_amplification,
+            counters,
+        );
+        Ok(())
+    }
+
+    fn is_time_independent(&self) -> bool {
+        self.time_independent
+    }
+}
+
+/// Partitioned nonlinear callback specification `N(t, y)` for `y' = L(t) y + N(t, y)`.
+#[derive(Clone)]
+pub struct ImexSplitProblem {
+    pub name: String,
+    pub dimension: usize,
+    pub autonomous: bool,
+    pub nonlinear: NonlinearFn,
+    pub nonlinear_jvp: Option<JvpFn>,
+}
+
+impl ImexSplitProblem {
+    pub fn new(
+        name: impl Into<String>,
+        dimension: usize,
+        autonomous: bool,
+        nonlinear: NonlinearFn,
+    ) -> CoreResult<Self> {
+        if dimension == 0 {
+            return Err(CoreError::Dimension(
+                "ImexSplitProblem dimension must be positive".into(),
+            ));
+        }
+        Ok(Self {
+            name: name.into(),
+            dimension,
+            autonomous,
+            nonlinear,
+            nonlinear_jvp: None,
+        })
+    }
+
+    pub fn with_nonlinear_jvp(mut self, jvp: JvpFn) -> Self {
+        self.nonlinear_jvp = Some(jvp);
+        self
+    }
+
+    pub fn eval_nonlinear_into(
+        &self,
+        t: f64,
+        y: &[f64],
+        out: &mut [f64],
+        counters: &mut WorkCounters,
+    ) -> CoreResult<()> {
+        if !t.is_finite() {
+            return Err(CoreError::NonFinite(
+                "IMEX nonlinear time must be finite".into(),
+            ));
+        }
+        if y.len() != self.dimension || out.len() != self.dimension {
+            return Err(CoreError::Dimension(
+                "IMEX nonlinear state shape mismatch".into(),
+            ));
+        }
+        if !y.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "IMEX nonlinear input contains NaN/Inf".into(),
+            ));
+        }
+        counters.rhs_calls += 1;
+        counters.rhs_evaluations += 1;
+        (self.nonlinear)(t, y, out)?;
+        if !out.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "IMEX nonlinear output contains NaN/Inf".into(),
+            ));
+        }
+        Ok(())
+    }
+
+    pub fn eval_nonlinear_jvp_into(
+        &self,
+        t: f64,
+        y: &[f64],
+        v: &[f64],
+        out: &mut [f64],
+        counters: &mut WorkCounters,
+    ) -> CoreResult<()> {
+        let jvp = self.nonlinear_jvp.as_ref().ok_or_else(|| {
+            CoreError::InvalidInput("ImexSplitProblem has no nonlinear JVP".into())
+        })?;
+        if !t.is_finite() {
+            return Err(CoreError::NonFinite(
+                "IMEX nonlinear JVP time must be finite".into(),
+            ));
+        }
+        if y.len() != self.dimension || v.len() != self.dimension || out.len() != self.dimension {
+            return Err(CoreError::Dimension(
+                "IMEX nonlinear JVP shape mismatch".into(),
+            ));
+        }
+        if !y.iter().chain(v.iter()).all(|x| x.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "IMEX nonlinear JVP input contains NaN/Inf".into(),
+            ));
+        }
+        counters.jvp_calls += 1;
+        counters.jvp_vectors += 1;
+        jvp(t, y, v, out)?;
+        if !out.iter().all(|x| x.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "IMEX nonlinear JVP output contains NaN/Inf".into(),
+            ));
+        }
+        Ok(())
+    }
+}
+
+/// Configuration for [`ImexRosenbrockWorkspace`].
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+pub struct ImexRosenbrockConfig {
+    pub linear_rtol_factor: f64,
+    pub enable_ros_defect_sweep: bool,
+}
+
+impl Default for ImexRosenbrockConfig {
+    fn default() -> Self {
+        Self {
+            linear_rtol_factor: 0.005,
+            enable_ros_defect_sweep: false,
+        }
+    }
+}
+
+impl ImexRosenbrockConfig {
+    pub fn validate(&self) -> CoreResult<()> {
+        if !(self.linear_rtol_factor.is_finite()
+            && self.linear_rtol_factor > 0.0
+            && self.linear_rtol_factor < 1.0)
+        {
+            return Err(CoreError::InvalidInput(
+                "ImexRosenbrockConfig linear_rtol_factor must lie in (0, 1)".into(),
+            ));
+        }
+        Ok(())
+    }
+}
+
+/// Result returned by [`ImexRosenbrockWorkspace::integrate_observed`] and
+/// [`ImexRosenbrockWorkspace::integrate_fixed_steps_observed`].
+#[derive(Clone, Debug)]
+pub struct ImexRosenbrockResult {
+    pub observed: ObservedIntegrationResult,
+    pub accepted_steps: usize,
+    pub rejected_steps: usize,
+    pub attempts: usize,
+    pub critical_depth: usize,
+    pub defect_sweeps_applied: u64,
+    pub driver: &'static str,
+}
+
+struct ImexStageScratch {
+    dimension: usize,
+    h_ki: [Vec<f64>; 6],
+    ke: [Vec<f64>; 6],
+    ki_tmp: Vec<f64>,
+    rhs_u: Vec<f64>,
+    u_stage: Vec<f64>,
+    y_stage: Vec<f64>,
+    y_trial: Vec<f64>,
+    err_buf: Vec<f64>,
+    probe_v: Vec<f64>,
+    dc_rhs: Vec<f64>,
+    dc_delta: Vec<f64>,
+    defect_sweeps_applied: u64,
+}
+
+impl ImexStageScratch {
+    fn new(dimension: usize) -> Self {
+        let h_ki = std::array::from_fn(|_| vec![0.0; dimension]);
+        let ke = std::array::from_fn(|_| vec![0.0; dimension]);
+        let mut probe_v = vec![0.0; dimension];
+        for (k, v) in probe_v.iter_mut().enumerate() {
+            *v = (0.37 * (k as f64) + 0.11).cos();
+        }
+        Self {
+            dimension,
+            h_ki,
+            ke,
+            ki_tmp: vec![0.0; dimension],
+            rhs_u: vec![0.0; dimension],
+            u_stage: vec![0.0; dimension],
+            y_stage: vec![0.0; dimension],
+            y_trial: vec![0.0; dimension],
+            err_buf: vec![0.0; dimension],
+            probe_v,
+            dc_rhs: vec![0.0; dimension],
+            dc_delta: vec![0.0; dimension],
+            defect_sweeps_applied: 0,
+        }
+    }
+
+    fn eval_dense_into(
+        &self,
+        y_start: &[f64],
+        theta: f64,
+        h: f64,
+        out: &mut [f64],
+    ) -> CoreResult<()> {
+        let n = self.dimension;
+        if y_start.len() != n || out.len() != n {
+            return Err(CoreError::Dimension(
+                "IMEX dense output state shape mismatch".into(),
+            ));
+        }
+        if !(theta.is_finite() && (0.0..=1.0).contains(&theta) && h.is_finite() && h >= 0.0) {
+            return Err(CoreError::InvalidInput(
+                "IMEX dense output requires finite theta in [0, 1] and h >= 0".into(),
+            ));
+        }
+        let tab = &ARK4_3_6L2SA_TABLEAU;
+        out.copy_from_slice(y_start);
+        for i in 0..6 {
+            let b_star =
+                theta * (tab.dense_d1[i] + theta * (tab.dense_d2[i] + theta * tab.dense_d3[i]));
+            let hki_i = &self.h_ki[i];
+            let ke_i = &self.ke[i];
+            for k in 0..n {
+                out[k] += b_star * (hki_i[k] + h * ke_i[k]);
+            }
+        }
+        if !out.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "IMEX dense output produced NaN/Inf".into(),
+            ));
+        }
+        Ok(())
+    }
+
+    #[allow(clippy::too_many_arguments, clippy::needless_range_loop)]
+    fn attempt(
+        &mut self,
+        problem: &ImexSplitProblem,
+        linear: &mut dyn ImexStiffLinear,
+        t: f64,
+        y: &[f64],
+        h: f64,
+        atol: f64,
+        rtol: f64,
+        config: &ImexRosenbrockConfig,
+        counters: &mut WorkCounters,
+    ) -> CoreResult<f64> {
+        let n = self.dimension;
+        if problem.dimension != n || linear.dimension() != n {
+            return Err(CoreError::Dimension(
+                "ImexRosenbrockWorkspace dimension mismatch with problem or linear backend".into(),
+            ));
+        }
+        if y.len() != n {
+            return Err(CoreError::Dimension(
+                "IMEX attempt input state length mismatch".into(),
+            ));
+        }
+        if !(t.is_finite()
+            && h.is_finite()
+            && h > 0.0
+            && atol.is_finite()
+            && atol >= 0.0
+            && rtol.is_finite()
+            && rtol >= 0.0
+            && (atol > 0.0 || rtol > 0.0))
+        {
+            return Err(CoreError::InvalidInput(
+                "IMEX attempt requires finite t, h > 0, and valid atol/rtol".into(),
+            ));
+        }
+        if !y.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "IMEX attempt input state contains NaN/Inf".into(),
+            ));
+        }
+        config.validate()?;
+
+        let tab = &ARK4_3_6L2SA_TABLEAU;
+        let gamma = tab.gamma;
+        let time_independent = linear.is_time_independent();
+
+        // Stage 0 (explicit): k_{I,0} = L(t) y, k_{E,0} = N(t, y).
+        linear.apply_l(t, y, &mut self.ki_tmp, counters)?;
+        for k in 0..n {
+            self.h_ki[0][k] = h * self.ki_tmp[k];
+        }
+        problem.eval_nonlinear_into(t, y, &mut self.ke[0], counters)?;
+
+        let shift = h * gamma;
+        let tol_factor = (config.linear_rtol_factor * rtol).clamp(1.0e-13, 1.0e-6);
+
+        let apply_dc = if config.enable_ros_defect_sweep && problem.nonlinear_jvp.is_some() {
+            linear.prepare_shifted(t, shift, counters)?;
+            problem.eval_nonlinear_jvp_into(t, y, &self.probe_v, &mut self.dc_rhs, counters)?;
+            for v in &mut self.dc_rhs {
+                *v *= shift;
+            }
+            let probe_tol = tol_factor * safe_l2(&self.dc_rhs).max(atol);
+            linear.solve_shifted_into(&self.dc_rhs, &mut self.dc_delta, probe_tol, counters)?;
+            let report = estimate_pencil_contraction_from_vectors(&self.probe_v, &self.dc_delta)
+                .map_err(|_| {
+                    CoreError::LinearSolve("ROS-IMEX-DC pencil contraction estimate failed".into())
+                })?;
+            report.theta_hi > 0.25
+        } else {
+            false
+        };
+
+        if time_independent && !(config.enable_ros_defect_sweep && problem.nonlinear_jvp.is_some())
+        {
+            linear.prepare_shifted(t, shift, counters)?;
+        }
+
+        let inv_gamma = 1.0 / gamma;
+
+        // Implicit stages i = 1..6 (5 linear solves => critical_depth == 5).
+        for i in 1..6 {
+            let ti = t + tab.c[i] * h;
+            if time_independent {
+                for k in 0..n {
+                    self.rhs_u[k] = gamma * self.h_ki[0][k];
+                }
+            } else {
+                linear.prepare_shifted(ti, shift, counters)?;
+                linear.apply_l(ti, y, &mut self.ki_tmp, counters)?;
+                for k in 0..n {
+                    self.rhs_u[k] = gamma * (h * self.ki_tmp[k]);
+                }
+            }
+
+            for j in 0..i {
+                let a_ij = tab.a_imp[i][j];
+                let ae_ij = tab.a_exp[i][j];
+                if a_ij != 0.0 || ae_ij != 0.0 {
+                    let h_ae_ij = h * ae_ij;
+                    let hki_j = &self.h_ki[j];
+                    let ke_j = &self.ke[j];
+                    for k in 0..n {
+                        self.rhs_u[k] += a_ij * hki_j[k] + h_ae_ij * ke_j[k];
+                    }
+                }
+            }
+
+            let tol = tol_factor * safe_l2(&self.rhs_u).max(atol);
+            linear.solve_shifted_into(&self.rhs_u, &mut self.u_stage, tol, counters)?;
+
+            if apply_dc {
+                problem.eval_nonlinear_jvp_into(
+                    t,
+                    y,
+                    &self.u_stage,
+                    &mut self.dc_rhs,
+                    counters,
+                )?;
+                for v in &mut self.dc_rhs {
+                    *v *= shift;
+                }
+                let dc_tol = tol_factor * safe_l2(&self.dc_rhs).max(atol);
+                linear.solve_shifted_into(&self.dc_rhs, &mut self.dc_delta, dc_tol, counters)?;
+                for k in 0..n {
+                    self.u_stage[k] += self.dc_delta[k];
+                }
+                self.defect_sweeps_applied += 1;
+            }
+
+            for k in 0..n {
+                self.y_stage[k] = y[k] + self.u_stage[k];
+            }
+
+            if time_independent && !apply_dc {
+                // Exact zero-matvec, zero-1/h-cancellation recovery (gamma = 0.25 -> exact * 4.0).
+                for k in 0..n {
+                    self.h_ki[i][k] =
+                        self.h_ki[0][k] + (self.u_stage[k] - self.rhs_u[k]) * inv_gamma;
+                }
+            } else {
+                linear.apply_l(ti, &self.y_stage, &mut self.ki_tmp, counters)?;
+                for k in 0..n {
+                    self.h_ki[i][k] = h * self.ki_tmp[k];
+                }
+            }
+
+            problem.eval_nonlinear_into(ti, &self.y_stage, &mut self.ke[i], counters)?;
+        }
+
+        // Main 4th-order update and 3rd-order embedded error estimate.
+        self.y_trial.copy_from_slice(y);
+        self.err_buf.fill(0.0);
+        for i in 0..6 {
+            let bi = tab.b[i];
+            let diff_i = bi - tab.b_hat[i];
+            let hki_i = &self.h_ki[i];
+            let ke_i = &self.ke[i];
+            for k in 0..n {
+                let incr = hki_i[k] + h * ke_i[k];
+                self.y_trial[k] += bi * incr;
+                self.err_buf[k] += diff_i * incr;
+            }
+        }
+
+        if !self.y_trial.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "IMEX-Rosenbrock step produced NaN/Inf".into(),
+            ));
+        }
+
+        let mut sum = 0.0_f64;
+        for k in 0..n {
+            let scale = atol + rtol * y[k].abs().max(self.y_trial[k].abs());
+            if !(scale.is_finite() && scale >= 0.0) {
+                return Err(CoreError::InvalidInput(
+                    "every output error scale must be finite and nonnegative".into(),
+                ));
+            }
+            let z = scaled_error_component(self.err_buf[k], scale);
+            sum += z * z;
+        }
+        let norm = (sum / n as f64).sqrt();
+        Ok(if norm.is_finite() {
+            norm
+        } else {
+            f64::INFINITY
+        })
+    }
+}
+
+/// Preallocated zero-allocation workspace for `ARK4(3)6L[2]SA` partitioned IMEX integration.
+pub struct ImexRosenbrockWorkspace {
+    dimension: usize,
+    scratch: ImexStageScratch,
+    y_cur: Vec<f64>,
+    y_prev: Vec<f64>,
+    dense_tmp: Vec<f64>,
+}
+
+fn failure_kind(error: &CoreError) -> Option<AdaptiveFailureKind> {
+    match error {
+        CoreError::LinearSolve(_) => Some(AdaptiveFailureKind::LinearSolve),
+        CoreError::NonlinearSolve(_) => Some(AdaptiveFailureKind::NonlinearSolve),
+        CoreError::NonFinite(_) => Some(AdaptiveFailureKind::NonFinite),
+        _ => None,
+    }
+}
+
+impl ImexRosenbrockWorkspace {
+    /// Preallocate all flat stage, residual, and probe buffers for `dimension`.
+    pub fn new(dimension: usize) -> CoreResult<Self> {
+        if dimension == 0 {
+            return Err(CoreError::Dimension(
+                "ImexRosenbrockWorkspace dimension must be positive".into(),
+            ));
+        }
+        Ok(Self {
+            dimension,
+            scratch: ImexStageScratch::new(dimension),
+            y_cur: vec![0.0; dimension],
+            y_prev: vec![0.0; dimension],
+            dense_tmp: vec![0.0; dimension],
+        })
+    }
+
+    pub fn dimension(&self) -> usize {
+        self.dimension
+    }
+
+    /// Candidate state `y_trial` computed by the most recent [`Self::attempt`].
+    pub fn y_new(&self) -> &[f64] {
+        &self.scratch.y_trial
+    }
+
+    /// Cumulative `ROS-IMEX-DC` defect sweeps applied across calls on this workspace.
+    pub fn defect_sweeps_applied(&self) -> u64 {
+        self.scratch.defect_sweeps_applied
+    }
+
+    /// Continuous 3rd-order stiffly-bounded dense output helper evaluated at `theta in [0, 1]`
+    /// using `ARK4_3_6L2SA_TABLEAU.dense_d1/d2/d3`. Zero heap allocations.
+    pub fn eval_dense_into(
+        &self,
+        y_start: &[f64],
+        theta: f64,
+        h: f64,
+        out: &mut [f64],
+    ) -> CoreResult<()> {
+        self.scratch.eval_dense_into(y_start, theta, h, out)
+    }
+
+    /// Execute one increment-form `ARK4(3)6L[2]SA` trial step from `(t, y)` with step size `h`.
+    ///
+    /// Performs zero heap allocations and never mutates `y`. All operator and nonlinear
+    /// work is charged into `counters` even if the step is rejected or returns an error.
+    #[allow(clippy::too_many_arguments)]
+    pub fn attempt(
+        &mut self,
+        problem: &ImexSplitProblem,
+        linear: &mut dyn ImexStiffLinear,
+        t: f64,
+        y: &[f64],
+        h: f64,
+        atol: f64,
+        rtol: f64,
+        config: &ImexRosenbrockConfig,
+        counters: &mut WorkCounters,
+    ) -> CoreResult<f64> {
+        self.scratch
+            .attempt(problem, linear, t, y, h, atol, rtol, config, counters)
+    }
+
+    /// Adaptive integration over `t_span` with `OutputSchedule` observation.
+    #[allow(clippy::too_many_arguments)]
+    pub fn integrate_observed(
+        &mut self,
+        problem: &ImexSplitProblem,
+        linear: &mut dyn ImexStiffLinear,
+        t_span: (f64, f64),
+        y0: &[f64],
+        adaptive: &AdaptiveStepConfig,
+        output: &OutputSchedule,
+        config: &ImexRosenbrockConfig,
+    ) -> CoreResult<ImexRosenbrockResult> {
+        adaptive.validate()?;
+        config.validate()?;
+        output.validate_span(t_span.0, t_span.1)?;
+        let (mut t, tf) = t_span;
+        if tf < t
+            || y0.len() != self.dimension
+            || problem.dimension != self.dimension
+            || linear.dimension() != self.dimension
+        {
+            return Err(CoreError::InvalidInput(
+                "invalid IMEX-Rosenbrock integration input".into(),
+            ));
+        }
+        if !y0.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "IMEX-Rosenbrock initial state contains NaN/Inf".into(),
+            ));
+        }
+
+        self.y_cur.copy_from_slice(y0);
+        let mut h = adaptive.initial_step.min(crate::output::step_to(t, tf)?);
+        let mut controller = AdaptiveControllerState::default();
+        let mut counters = WorkCounters::default();
+        let mut collector =
+            OutputCollector::new(output, t_span, y0)?.with_max_step(adaptive.step_cap());
+        let mut attempts = 0_usize;
+        let mut accepted_steps = 0_usize;
+        let mut rejected_steps = 0_usize;
+        let mut fatal_callback = false;
+        let sweeps_before = self.scratch.defect_sweeps_applied;
+
+        while t < tf && attempts < adaptive.max_attempts {
+            let Some(next_h) =
+                crate::output::adaptive_end_step(t, h, tf, adaptive.step_cap(), &controller)?
+            else {
+                break;
+            };
+            h = next_h;
+            if (crate::output::below_min_step(t, h, adaptive.min_step) && t + h < tf) || t + h == t
+            {
+                break;
+            }
+            let (trial_h, clipped) = collector.limit_step(t, h, tf)?;
+            attempts += 1;
+
+            let outcome = self.scratch.attempt(
+                problem,
+                linear,
+                t,
+                &self.y_cur,
+                trial_h,
+                adaptive.atol,
+                adaptive.rtol,
+                config,
+                &mut counters,
+            );
+
+            let (error, failure) = match outcome {
+                Ok(error) if error <= 1.0 => (error, None),
+                Ok(error) => (error, Some(AdaptiveFailureKind::LocalError)),
+                Err(CoreError::FatalCallback(_)) => {
+                    fatal_callback = true;
+                    (f64::INFINITY, Some(AdaptiveFailureKind::NonFinite))
+                }
+                Err(error) => match failure_kind(&error) {
+                    Some(kind) => (f64::INFINITY, Some(kind)),
+                    None => return Err(error),
+                },
+            };
+
+            match failure {
+                None => {
+                    counters.accepted_steps += 1;
+                    accepted_steps += 1;
+                    t += trial_h;
+                    self.y_cur.copy_from_slice(&self.scratch.y_trial);
+                    collector.accept(t, &self.y_cur, clipped)?;
+                }
+                Some(kind) => {
+                    counters.rejected_steps += 1;
+                    rejected_steps += 1;
+                    match kind {
+                        AdaptiveFailureKind::LocalError => counters.local_error_failures += 1,
+                        AdaptiveFailureKind::LinearSolve => counters.linear_solve_failures += 1,
+                        AdaptiveFailureKind::NonlinearSolve => {
+                            counters.nonlinear_solve_failures += 1
+                        }
+                        AdaptiveFailureKind::NonFinite => counters.nonfinite_step_failures += 1,
+                    }
+                }
+            }
+
+            if fatal_callback {
+                break;
+            }
+            h = adaptive_next_step_after_attempt(
+                &mut controller,
+                adaptive,
+                h,
+                trial_h,
+                error,
+                4,
+                failure.is_none(),
+                clipped,
+            )?;
+        }
+
+        let success = t >= tf;
+        let (times, states, output_clipped_steps) = if success {
+            collector.finish()?
+        } else {
+            collector.finish_partial()
+        };
+
+        Ok(ImexRosenbrockResult {
+            observed: ObservedIntegrationResult {
+                t: times,
+                y: states,
+                success,
+                message: if success {
+                    "success".into()
+                } else if fatal_callback {
+                    "fatal callback; accepted prefix retained".into()
+                } else {
+                    "maximum step count or minimum step reached".into()
+                },
+                counters,
+                internal_steps: accepted_steps,
+                output_clipped_steps,
+            },
+            accepted_steps,
+            rejected_steps,
+            attempts,
+            critical_depth: ARK4_3_6L2SA_TABLEAU.critical_depth,
+            defect_sweeps_applied: self.scratch.defect_sweeps_applied - sweeps_before,
+            driver: IMEX_ARK43_6L2SA_DRIVER_ID,
+        })
+    }
+
+    /// Zero-allocation adaptive endpoint solve writing the final accepted state into `y_out`.
+    /// Returns `(attempts, accepted_steps, rejected_steps, success)`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn integrate_endpoints_into(
+        &mut self,
+        problem: &ImexSplitProblem,
+        linear: &mut dyn ImexStiffLinear,
+        t_span: (f64, f64),
+        y0: &[f64],
+        adaptive: &AdaptiveStepConfig,
+        config: &ImexRosenbrockConfig,
+        y_out: &mut [f64],
+        counters: &mut WorkCounters,
+    ) -> CoreResult<(usize, usize, usize, bool)> {
+        adaptive.validate()?;
+        config.validate()?;
+        let (mut t, tf) = t_span;
+        if tf < t
+            || y0.len() != self.dimension
+            || y_out.len() != self.dimension
+            || problem.dimension != self.dimension
+            || linear.dimension() != self.dimension
+        {
+            return Err(CoreError::InvalidInput(
+                "invalid IMEX-Rosenbrock endpoint integration input".into(),
+            ));
+        }
+        if !y0.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "IMEX-Rosenbrock initial state contains NaN/Inf".into(),
+            ));
+        }
+
+        self.y_cur.copy_from_slice(y0);
+        let mut h = adaptive.initial_step.min(crate::output::step_to(t, tf)?);
+        let mut controller = AdaptiveControllerState::default();
+        let mut attempts = 0_usize;
+        let mut accepted_steps = 0_usize;
+        let mut rejected_steps = 0_usize;
+        let mut fatal_callback = false;
+
+        while t < tf && attempts < adaptive.max_attempts {
+            let Some(next_h) =
+                crate::output::adaptive_end_step(t, h, tf, adaptive.step_cap(), &controller)?
+            else {
+                break;
+            };
+            h = next_h;
+            if (crate::output::below_min_step(t, h, adaptive.min_step) && t + h < tf) || t + h == t
+            {
+                break;
+            }
+            let trial_h = crate::output::end_step_capped(t, h, tf, adaptive.step_cap())?;
+            attempts += 1;
+
+            let outcome = self.scratch.attempt(
+                problem,
+                linear,
+                t,
+                &self.y_cur,
+                trial_h,
+                adaptive.atol,
+                adaptive.rtol,
+                config,
+                counters,
+            );
+
+            let (error, failure) = match outcome {
+                Ok(error) if error <= 1.0 => (error, None),
+                Ok(error) => (error, Some(AdaptiveFailureKind::LocalError)),
+                Err(CoreError::FatalCallback(_)) => {
+                    fatal_callback = true;
+                    (f64::INFINITY, Some(AdaptiveFailureKind::NonFinite))
+                }
+                Err(error) => match failure_kind(&error) {
+                    Some(kind) => (f64::INFINITY, Some(kind)),
+                    None => return Err(error),
+                },
+            };
+
+            match failure {
+                None => {
+                    counters.accepted_steps += 1;
+                    accepted_steps += 1;
+                    t += trial_h;
+                    self.y_cur.copy_from_slice(&self.scratch.y_trial);
+                }
+                Some(kind) => {
+                    counters.rejected_steps += 1;
+                    rejected_steps += 1;
+                    match kind {
+                        AdaptiveFailureKind::LocalError => counters.local_error_failures += 1,
+                        AdaptiveFailureKind::LinearSolve => counters.linear_solve_failures += 1,
+                        AdaptiveFailureKind::NonlinearSolve => {
+                            counters.nonlinear_solve_failures += 1
+                        }
+                        AdaptiveFailureKind::NonFinite => counters.nonfinite_step_failures += 1,
+                    }
+                }
+            }
+
+            if fatal_callback {
+                break;
+            }
+            h = adaptive_next_step_after_attempt(
+                &mut controller,
+                adaptive,
+                h,
+                trial_h,
+                error,
+                4,
+                failure.is_none(),
+                false,
+            )?;
+        }
+
+        y_out.copy_from_slice(&self.y_cur);
+        Ok((attempts, accepted_steps, rejected_steps, t >= tf))
+    }
+
+    /// Fixed-step integration over `t_span` with `n_steps` uniform steps and `OutputSchedule`
+    /// observation (supporting both `Endpoints` and `Uniform` schedules).
+    #[allow(clippy::too_many_arguments)]
+    pub fn integrate_fixed_steps_observed(
+        &mut self,
+        problem: &ImexSplitProblem,
+        linear: &mut dyn ImexStiffLinear,
+        t_span: (f64, f64),
+        y0: &[f64],
+        n_steps: usize,
+        output: &OutputSchedule,
+        config: &ImexRosenbrockConfig,
+    ) -> CoreResult<ImexRosenbrockResult> {
+        config.validate()?;
+        output.validate_span(t_span.0, t_span.1)?;
+        let (t0, tf) = t_span;
+        if n_steps == 0
+            || !t0.is_finite()
+            || !tf.is_finite()
+            || tf <= t0
+            || y0.len() != self.dimension
+            || problem.dimension != self.dimension
+            || linear.dimension() != self.dimension
+        {
+            return Err(CoreError::InvalidInput(
+                "invalid IMEX-Rosenbrock fixed-step integration input".into(),
+            ));
+        }
+        if !y0.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "IMEX-Rosenbrock initial state contains NaN/Inf".into(),
+            ));
+        }
+
+        self.y_cur.copy_from_slice(y0);
+        let mut t = t0;
+        let mut counters = WorkCounters::default();
+        let mut collector = OutputCollector::new(output, t_span, y0)?;
+        let sweeps_before = self.scratch.defect_sweeps_applied;
+
+        for step in 0..n_steps {
+            let t_next = if step + 1 == n_steps {
+                tf
+            } else {
+                t0 + ((step + 1) as f64) * (tf - t0) / (n_steps as f64)
+            };
+            let step_h = crate::output::step_to(t, t_next)?;
+            let _ = self.scratch.attempt(
+                problem,
+                linear,
+                t,
+                &self.y_cur,
+                step_h,
+                1.0e-12,
+                1.0e-12,
+                config,
+                &mut counters,
+            )?;
+            self.y_prev.copy_from_slice(&self.y_cur);
+            self.y_cur.copy_from_slice(&self.scratch.y_trial);
+            counters.accepted_steps += 1;
+            let (scratch, dense_tmp, y_prev, y_cur) =
+                (&self.scratch, &mut self.dense_tmp, &self.y_prev, &self.y_cur);
+            collector.accept_dense_interval(t, t_next, y_cur, |theta| {
+                scratch.eval_dense_into(y_prev, theta, step_h, dense_tmp)?;
+                Ok(dense_tmp.clone())
+            })?;
+            t = t_next;
+        }
+
+        let (times, states, output_clipped_steps) = collector.finish()?;
+        Ok(ImexRosenbrockResult {
+            observed: ObservedIntegrationResult {
+                t: times,
+                y: states,
+                success: true,
+                message: "success".into(),
+                counters,
+                internal_steps: n_steps,
+                output_clipped_steps,
+            },
+            accepted_steps: n_steps,
+            rejected_steps: 0,
+            attempts: n_steps,
+            critical_depth: ARK4_3_6L2SA_TABLEAU.critical_depth,
+            defect_sweeps_applied: self.scratch.defect_sweeps_applied - sweeps_before,
+            driver: IMEX_ARK43_6L2SA_DRIVER_ID,
+        })
+    }
+
+    /// Zero-allocation fixed-step integration writing the final state into `y_out`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn integrate_fixed_steps_endpoints_into(
+        &mut self,
+        problem: &ImexSplitProblem,
+        linear: &mut dyn ImexStiffLinear,
+        t_span: (f64, f64),
+        y0: &[f64],
+        n_steps: usize,
+        config: &ImexRosenbrockConfig,
+        y_out: &mut [f64],
+        counters: &mut WorkCounters,
+    ) -> CoreResult<()> {
+        config.validate()?;
+        let (t0, tf) = t_span;
+        if n_steps == 0
+            || !t0.is_finite()
+            || !tf.is_finite()
+            || tf <= t0
+            || y0.len() != self.dimension
+            || y_out.len() != self.dimension
+            || problem.dimension != self.dimension
+            || linear.dimension() != self.dimension
+        {
+            return Err(CoreError::InvalidInput(
+                "invalid IMEX-Rosenbrock fixed-step endpoint input".into(),
+            ));
+        }
+        if !y0.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "IMEX-Rosenbrock initial state contains NaN/Inf".into(),
+            ));
+        }
+
+        self.y_cur.copy_from_slice(y0);
+        let mut t = t0;
+        for step in 0..n_steps {
+            let t_next = if step + 1 == n_steps {
+                tf
+            } else {
+                t0 + ((step + 1) as f64) * (tf - t0) / (n_steps as f64)
+            };
+            let step_h = crate::output::step_to(t, t_next)?;
+            let _ = self.scratch.attempt(
+                problem,
+                linear,
+                t,
+                &self.y_cur,
+                step_h,
+                1.0e-12,
+                1.0e-12,
+                config,
+                counters,
+            )?;
+            self.y_cur.copy_from_slice(&self.scratch.y_trial);
+            counters.accepted_steps += 1;
+            t = t_next;
+        }
+        y_out.copy_from_slice(&self.y_cur);
+        Ok(())
+    }
+}
