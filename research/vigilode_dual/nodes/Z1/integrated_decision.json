@@ -1,0 +1,440 @@
+{
+  "schema": "VIGILODE-DUAL-Z1-integrated_decision-v1",
+  "node": "Z1",
+  "track": "join",
+  "dag": "VIGILODE-DUAL-v1.0",
+  "outcome": "COMPLETED_POSITIVE_SCOPED",
+  "consumed_nodes": {
+    "A4": "c8ed39374cfd243f8e2176f2f7ab86a63b049b15",
+    "G4": "f71dbeba052ab0be58f6b6881e2dca4a4e524703"
+  },
+  "timing_authority": "diagnostic_only",
+  "max_native_new_candidates": 0,
+  "max_theory_recipes": 0,
+  "next": null,
+  "next_wave": [],
+  "new_nodes_created": 0,
+  "new_cycle_started": false,
+  "official_release_authorized": false,
+  "default_route_changed": false,
+  "crates_io_publish_authorized": false,
+  "auto_pr_created": false,
+  "integration_decision": {
+    "mode": "SEPARATE_PRESERVED_TRACK_REFS_NO_FORCED_MERGE",
+    "track_a_ref": {
+      "branch": "research/vigilode-dual-a4-20261202",
+      "commit": "c8ed39374cfd243f8e2176f2f7ab86a63b049b15"
+    },
+    "track_g_ref": {
+      "branch": "research/vigilode-dual-g4-20261202",
+      "commit": "f71dbeba052ab0be58f6b6881e2dca4a4e524703"
+    },
+    "overlapping_files": [
+      "crates/rodas5p-integrators/src/lib.rs",
+      "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs"
+    ],
+    "overlap_hunk_counts": {
+      "crates/rodas5p-integrators/src/lib.rs": {
+        "track_a_hunks": 3,
+        "track_g_hunks": 2
+      },
+      "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs": {
+        "track_a_hunks": 21,
+        "track_g_hunks": 22
+      }
+    },
+    "merge_tree_conflicts": [
+      "CONFLICT (content): Merge conflict in crates/rodas5p-integrators/src/lib.rs",
+      "CONFLICT (content): Merge conflict in crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs"
+    ],
+    "rationale": "B0..A4 and B0..G4 directly conflict in crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs (Rodas5pMfFastWorkspace::attempt stage-0 dispatch lines 3591-3683) and crates/rodas5p-integrators/src/lib.rs. Per CONSTITUTION.md (no automatic merge of experimental implementations) and Z1.json (max_native_new_candidates=0, no new qualification campaign, no untested combined performance claim), force-merging into an unqualified combined binary is refused. Track A and Track G remain cleanly preserved on separate audited refs with independent gated follow-up recommendations."
+  },
+  "complete_9_node_evidence_map": {
+    "B0": {
+      "branch": "research/vigilode-dual-b0-20261202",
+      "evidence_commit": "8d545385c2b9692f5c2547480edc2d8dc862d4a4",
+      "outcome": "COMPLETED_POSITIVE_SCOPED",
+      "consumed_nodes": {},
+      "claim_status": "baseline_and_contract_frozen_only; zero_new_solver_candidates; original_G0_not_requalified",
+      "ports": {
+        "asset_map": {
+          "path": "research/vigilode_dual/nodes/B0/asset_map.json",
+          "sha256": "14eed2490724ff4ddc9211e4e29ed5a57ab992adc03acc771d39bccff3fe5841",
+          "verified": true
+        },
+        "benchmark_contract": {
+          "path": "research/vigilode_dual/nodes/B0/benchmark_contract.json",
+          "sha256": "ff3c0a4f91a07bf8d6ce3c9efd9aa0592503339eabc6dda80cfddf77d0e6ad86",
+          "verified": true
+        },
+        "frozen_corpus": {
+          "path": "research/vigilode_dual/nodes/B0/frozen_corpus.json",
+          "sha256": "ada5f27b151c0e1397195c92d28e9912916ba3f950a3fa485dc95d6e0e103fac",
+          "verified": true
+        },
+        "baseline_bundle": {
+          "path": "research/vigilode_dual/nodes/B0/baseline_bundle.json",
+          "sha256": "beb9018cebb7f26dcf36c5aa054e39f5bf186cc3ec69fe154dc7fcee4c8d0c2a",
+          "verified": true
+        }
+      }
+    },
+    "A1": {
+      "branch": "research/vigilode-dual-a1-20261202",
+      "evidence_commit": "62e0b86ccf68fd4342b130be652cc2c93205f699",
+      "outcome": "COMPLETED_POSITIVE_SCOPED",
+      "consumed_nodes": {
+        "B0": "8d545385c2b9692f5c2547480edc2d8dc862d4a4"
+      },
+      "claim_status": "scoped_training_routing_improvement_conditional_rtol; explicit_jacobian_assembly_track_A_only_not_G0; original_G0_not_requalified; holdout_untouched",
+      "ports": {
+        "feature_contract": {
+          "path": "research/vigilode_dual/nodes/A1/feature_contract.json",
+          "sha256": "089d8be56516360c57b18e9e4b75ac4c7f09c26b64bf6ffc8b1e472b9cc56a52",
+          "verified": true
+        },
+        "routing_candidates": {
+          "path": "research/vigilode_dual/nodes/A1/routing_candidates.json",
+          "sha256": "8712c952789184d26365598ded24bbc0b35874cdd43fb6a7773865ae2ce12ae8",
+          "verified": true
+        },
+        "training_costs": {
+          "path": "research/vigilode_dual/nodes/A1/training_costs.json",
+          "sha256": "7b83c83c070369d9ed9e3a6cfa8f5b458612bb0580f2605abeaf072bc399269e",
+          "verified": true
+        }
+      }
+    },
+    "A2": {
+      "branch": "research/vigilode-dual-a2-20261202",
+      "evidence_commit": "f7a846a15cfccbff8a343f5a7f14359a36cde6b9",
+      "outcome": "COMPLETED_POSITIVE_SCOPED",
+      "consumed_nodes": {
+        "A1": "62e0b86ccf68fd4342b130be652cc2c93205f699"
+      },
+      "claim_status": "scoped_training_backend_and_probe_economy_win; explicit_jacobian_assembly_track_A_only_not_G0; original_G0_not_requalified; holdout_untouched",
+      "ports": {
+        "backend_candidates": {
+          "path": "research/vigilode_dual/nodes/A2/backend_candidates.json",
+          "sha256": "06500242a8fd14ac6e8d26948698e25db36e8f9485a20982b5398af5023a83e4",
+          "verified": true
+        },
+        "cost_surface": {
+          "path": "research/vigilode_dual/nodes/A2/cost_surface.json",
+          "sha256": "80538782e4d237a5c2d39adad4229fc4d2f6b2cc7c79ab501a9f53fa946b24e0",
+          "verified": true
+        },
+        "native_probe_contract": {
+          "path": "research/vigilode_dual/nodes/A2/native_probe_contract.json",
+          "sha256": "9c51a8ace2f4464f83fa726608ec9e839c5461f3cab0aabe43269fe1900491ae",
+          "verified": true
+        }
+      }
+    },
+    "A3": {
+      "branch": "research/vigilode-dual-a3-20261202",
+      "evidence_commit": "c1908a63551eae2890e420ef42c09c1c609b4cd4",
+      "outcome": "COMPLETED_POSITIVE_SCOPED",
+      "consumed_nodes": {
+        "A2": "f7a846a15cfccbff8a343f5a7f14359a36cde6b9"
+      },
+      "claim_status": "scoped_training_causal_routing_consumer_win_with_verified_transaction_fallback; endpoint_only_not_dense_or_events; no_public_stability_promise; no_default_promotion; explicit_jacobian_assembly_track_A_only_not_G0; holdout_untouched",
+      "ports": {
+        "router_candidate": {
+          "path": "research/vigilode_dual/nodes/A3/router_candidate.json",
+          "sha256": "26eb99e58137901989d8676de4a41212188f44795fedea5cb55b200dec4dd585",
+          "verified": true
+        },
+        "route_contract": {
+          "path": "research/vigilode_dual/nodes/A3/route_contract.json",
+          "sha256": "9b526dea584f8b3e313c3b23673b683765e8ec32bf9ff17c731a3d17ed4cb426",
+          "verified": true
+        },
+        "router_regressions": {
+          "path": "research/vigilode_dual/nodes/A3/router_regressions.json",
+          "sha256": "557ce8dcf56962d89e5c1ef6e45ac475058c7ebad5e16dbf07aa1878d95bd664",
+          "verified": true
+        }
+      }
+    },
+    "A4": {
+      "branch": "research/vigilode-dual-a4-20261202",
+      "evidence_commit": "c8ed39374cfd243f8e2176f2f7ab86a63b049b15",
+      "outcome": "COMPLETED_POSITIVE_SCOPED",
+      "consumed_nodes": {
+        "A3": "c1908a63551eae2890e420ef42c09c1c609b4cd4"
+      },
+      "claim_status": "positive_scoped_opt_in_endpoint_causal_router; endpoint_only_not_dense_or_events; zero_retuning_a4; no_default_promotion; explicit_jacobian_assembly_track_A_only_not_G0",
+      "ports": {
+        "routing_holdout": {
+          "path": "research/vigilode_dual/nodes/A4/routing_holdout.json",
+          "sha256": "a7a3b22a1d0f92dc554f1db7a69a39ac07de96b22090e4df6d59fe75af95d64e",
+          "verified": true
+        },
+        "support_scope": {
+          "path": "research/vigilode_dual/nodes/A4/support_scope.json",
+          "sha256": "b726d29514b4d981b2bd716afbbbc77e1df8c710164a23823330c7e1f0b242cd",
+          "verified": true
+        },
+        "routing_verdict": {
+          "path": "research/vigilode_dual/nodes/A4/routing_verdict.json",
+          "sha256": "91164e694e2bf4b0b25eb1a4427203651137c3ca97ea322f1921273af042c0d7",
+          "verified": true
+        }
+      }
+    },
+    "G1": {
+      "branch": "research/vigilode-dual-g1-20261202",
+      "evidence_commit": "b625257881bf0b82016d16c5a875c84dfe3bc157",
+      "outcome": "COMPLETED_POSITIVE_SCOPED",
+      "consumed_nodes": {
+        "B0": "8d545385c2b9692f5c2547480edc2d8dc862d4a4"
+      },
+      "claim_status": "scoped_declared_pc_krylov_economy_win; jvp_only_zero_assembly_zero_newton; original_G0_not_requalified; holdout_untouched",
+      "ports": {
+        "native_kernel_candidates": {
+          "path": "research/vigilode_dual/nodes/G1/native_kernel_candidates.json",
+          "sha256": "d17ef2c57e6808f0498aa83ae54b7b2f00c935cf40953e1b2d1f66626451a625",
+          "verified": true
+        },
+        "stage_economy": {
+          "path": "research/vigilode_dual/nodes/G1/stage_economy.json",
+          "sha256": "a38fe3caad17aaf0e2fac963821bf4dfad37b47c62d29a0b7ed894ed3650e8a6",
+          "verified": true
+        },
+        "krylov_contract": {
+          "path": "research/vigilode_dual/nodes/G1/krylov_contract.json",
+          "sha256": "2bdab357194637e24d6a88773aa02bc3df776e2dbcfd61d9da87c326226bce60",
+          "verified": true
+        }
+      }
+    },
+    "G2": {
+      "branch": "research/vigilode-dual-g2-20261202",
+      "evidence_commit": "d096e3d47bd7f6858fbf6262ad1802505e743474",
+      "outcome": "COMPLETED_NEGATIVE_SCOPED",
+      "consumed_nodes": {
+        "G1": "b625257881bf0b82016d16c5a875c84dfe3bc157"
+      },
+      "claim_status": "scoped_same_krylov_low_depth_row_negative_with_nonlinear_R3_P9_niche_and_autonomous_pexprb_s04_win; exact_j_row_not_arbitrary_W; cand2_scoped_suborder_4_3_not_G0; w5_frozen_direct_lu_not_G0; original_G0_not_requalified; holdout_untouched",
+      "ports": {
+        "tableau_candidates": {
+          "path": "research/vigilode_dual/nodes/G2/tableau_candidates.json",
+          "sha256": "14e40fc5b53c257c16b534b7b689ca2acdb2557bd6a2c1ee2397a2f6cf6607d4",
+          "verified": true
+        },
+        "order_stability_evidence": {
+          "path": "research/vigilode_dual/nodes/G2/order_stability_evidence.json",
+          "sha256": "fe7d2d8ab4a4e97d812c12145ffc4827067f15edac0358d2338e831a90bf2417",
+          "verified": true
+        },
+        "causal_graph": {
+          "path": "research/vigilode_dual/nodes/G2/causal_graph.json",
+          "sha256": "4162c3474ccbb63453061f01afdd4428b1979752aef4088c1ddb89ab259dc8c7",
+          "verified": true
+        }
+      }
+    },
+    "G3": {
+      "branch": "research/vigilode-dual-g3-20261202",
+      "evidence_commit": "ee4f28b747a28f978d47c102f8ba718cfd798e14",
+      "outcome": "COMPLETED_POSITIVE_SCOPED",
+      "consumed_nodes": {
+        "G2": "d096e3d47bd7f6858fbf6262ad1802505e743474"
+      },
+      "claim_status": "scoped_jvp_only_current_w_and_composite_fastlane_training_evidence; no_benefit_modules_reported_honestly; original_G0_not_requalified; holdout_untouched",
+      "ports": {
+        "g0_candidate": {
+          "path": "research/vigilode_dual/nodes/G3/g0_candidate.json",
+          "sha256": "06f328d8e1a198ab1e87edf5a95318abed56f7ebc570f838f4a08371ded98b8b",
+          "verified": true
+        },
+        "consumer_ablations": {
+          "path": "research/vigilode_dual/nodes/G3/consumer_ablations.json",
+          "sha256": "ad4b6f040afd0df0ee4dc13429fd614452a85354df8c62aa0e4268e57c94c863",
+          "verified": true
+        },
+        "integration_contract": {
+          "path": "research/vigilode_dual/nodes/G3/integration_contract.json",
+          "sha256": "97e8ce6d3897bd14aa704111a137bff3f1766a6900a85cacc8e30f9c25301f56",
+          "verified": true
+        }
+      }
+    },
+    "G4": {
+      "branch": "research/vigilode-dual-g4-20261202",
+      "evidence_commit": "f71dbeba052ab0be58f6b6881e2dca4a4e524703",
+      "outcome": "COMPLETED_POSITIVE_SCOPED",
+      "consumed_nodes": {
+        "G3": "ee4f28b747a28f978d47c102f8ba718cfd798e14"
+      },
+      "claim_status": "frozen_g_holdout_evaluated; original_G0_not_requalified_cohort_isolated; no_release_promotion; timing_diagnostic_only",
+      "ports": {
+        "g0_holdout": {
+          "path": "research/vigilode_dual/nodes/G4/g0_holdout.json",
+          "sha256": "ded7d4d7c701b100719218eb0db9d4e25334f7f6f98a8ee2d4ed8b8f4a24e94f",
+          "verified": true
+        },
+        "original_G0_decision": {
+          "path": "research/vigilode_dual/nodes/G4/original_G0_decision.json",
+          "sha256": "8221555abfe715bc3338762c92774c19f13a49da0f4e1487e6346af764983c97",
+          "verified": true
+        },
+        "generic_support": {
+          "path": "research/vigilode_dual/nodes/G4/generic_support.json",
+          "sha256": "da14fc2615db2d375b96f57fe5a82d60976a765d950adba88dfb1fa9ef9b24b1",
+          "verified": true
+        }
+      }
+    }
+  },
+  "scientific_synthesis_r2": {
+    "track_a_routing_real_gains": {
+      "holdout_16_a3_cand1_vs_rc2_banded_geomean": 12.859089227351504,
+      "holdout_16_a3_cand1_vs_fixed_simple_geomean": 1.9187846493640472,
+      "holdout_16_a3_cand1_vs_sparse_lu_sym_geomean": 2.3568882414707386,
+      "holdout_16_a3_cand1_oracle_regret_geomean": 1.1431072804494466,
+      "holdout_16_a3_cand1_oracle_regret_worst": "1.55x on A-H3@1e-07",
+      "holdout_cold_15of16_vs_rc2_geomean": 12.927154389109177,
+      "historical_mol_24_vs_rc2_geomean": 4.872628158492011,
+      "where_simple_or_fixed_rule_wins": [
+        "UC_S1_64x128 variable-diffusivity sphere (2/4 matched): fixed_simple_rule/sparse_lu_sym_reuse beat a3_cand1 by ~9.35x-9.63x (a3_cand1 = 0.107x vs fixed_simple, 0.104x vs sparse_lu_sym, 0.794x vs rc2) due to frozen routing_a3.rs:1397 P2 -> longitude_pc_reuse upgrade.",
+        "A-H8 (80x160 nonlinear variable sphere): sparse_lu_sym_reuse / fixed_simple_rule beat a3_cand1 by 1.52x-1.54x (while a3_cand1 still beats rc2_banded by 7.35x-7.53x).",
+        "A-H3 (mild nonlinear 2D periodic K=2.5): fixed oracle s04_dc1 beats a3_cand1 (sparse_lu_sym_reuse) by 1.34x-1.55x."
+      ],
+      "counts_as_g0": false
+    },
+    "track_g_jacobian_free_real_gains": {
+      "original_G0_status": "NOT_REQUALIFIED_ORIGINAL_COHORT_ISOLATED",
+      "preferred_candidate_on_g_holdout": "g3_cand1_current_w_poly (companion single-method outperformed frozen primary g3_cand2_composite_fastlane)",
+      "holdout_36_cand1_vs_protected_jf": {
+        "matched": 26,
+        "denominator": 36,
+        "median_speedup": 10.353956012026458,
+        "geomean_speedup": 11.268969357178845
+      },
+      "holdout_36_cand1_vs_p2_reuse": {
+        "matched": 26,
+        "denominator": 36,
+        "median_speedup": 1.2322007219132993,
+        "geomean_speedup": 1.1649979191763007
+      },
+      "holdout_36_cand2_vs_protected_jf": {
+        "matched": 23,
+        "denominator": 36,
+        "median_speedup": 9.166969113445967,
+        "geomean_speedup": 9.393133165760664
+      },
+      "holdout_36_cand2_vs_p2_reuse": {
+        "matched": 23,
+        "denominator": 36,
+        "median_speedup": 1.2189157522672722,
+        "geomean_speedup": 1.018772805701735
+      },
+      "head_to_head_cand2_vs_cand1": {
+        "matched": 27,
+        "median": 1.0012820263877527,
+        "geomean": 0.9152780427394538,
+        "min": 0.46936940368944274
+      },
+      "g2_constructive_negative_preserved": "COMPLETED_NEGATIVE_SCOPED",
+      "open_original_G0_criteria": [
+        "Original 2026-08-11 external generic cohort remains ISOLATED_UNREAD_PER_HOLDOUT_HYGIENE (NOT_REQUALIFIED_ORIGINAL_COHORT_ISOLATED; new 36 rows cannot substitute).",
+        "G0-4 (depth_p95 <= 6 target): MISS \u2014 both cand1 and cand2 have depth_p95 = 8 on G_holdout.",
+        "G0-5 (fallback_fraction <= 0.10): non_shared_phi median = 1.000; cand2 phase-switch fallback max = 0.767 (0.990 in unmatched calibration).",
+        "G0-8 (accepted_steps <= 1.2 * protected_jf): median = 1.00 PASS, but per-row max = 2.31 (exceeds 1.20 on G-H1@1e-8=2.31, G-H5@1e-6=2.24, G-H3@1e-6=1.60).",
+        "Tight-tolerance (~1e-8) CurrentW accuracy floor: cand1 reaches <=1e-8 on 6/12 cases and cand2 on 8/12 cases vs 12/12 for protected_jf and p2_reuse.",
+        "C7 order ladders cover endpoint-only n <= 64 smooth/moderate problems; n >= 128 shared_phi order and severely stiff non-autonomous Rosenbrock order reduction remain unmeasured by C7."
+      ]
+    }
+  },
+  "non_multiplicative_cost_benefit_r5": {
+    "symbolic_identities": {
+      "gm_track_a_only": "S_A_P2**p*S_A_nonP2**(1 - p)",
+      "gm_hypothetical_joint": "S_A_nonP2**(1 - p)*(S_A_P2*S_G_on_P2)**p",
+      "exact_ratio_joint_over_track_a": "S_G_on_P2**p",
+      "exact_ratio_joint_over_naive_multiplicative_product": "S_G_on_P2**p/S_G_global",
+      "verified_ratio_equals_S_G_on_P2_pow_p": true,
+      "verified_at_unit_overlap_equals_1": true
+    },
+    "a_holdout_16_routing_partition": {
+      "total_rows": 16,
+      "chosen_arm_counts": {
+        "longitude_pc_reuse": 2,
+        "p2": 4,
+        "s04_dc1": 2,
+        "separable_verified_paired": 2,
+        "sparse_lu_sym_reuse": 6
+      },
+      "non_p2_zero_overlap_rows": 12,
+      "non_p2_zero_overlap_fraction": 0.75,
+      "p2_preconditioned_rows": 4,
+      "p2_preconditioned_fraction": "1/4",
+      "empirical_g3_preconditioned_ablation_prior": 0.8909049131760535,
+      "conclusion": "Independent Track A (12.86x vs rc2_banded) and Track G (10.35x vs protected_jf; 1.23x vs p2_reuse) speedups are strictly non-multiplicative: 12/16 (75%) of A_holdout rows route to non-P2 backends (s04_dc1, sparse_lu_sym_reuse, separable_verified_paired, longitude_pc_reuse) where unpreconditioned JVP-only Krylov is not executed (0 overlap), and on the remaining 4/16 (25%) P2 rows Track A uses a stage preconditioner whereas G3 measured CurrentW+poly on preconditioned S04 at 0.891x vs G1 direct. Any joint CurrentW+P2 gain is an untested hypothesis, never claimed."
+    }
+  },
+  "correctness_and_risk_boundaries_r6": {
+    "derivative_and_assembly_separation": "Track A permits explicit sparse Jacobian assembly on declared patterns (NEVER counts as G0); Track G enforces explicit_jacobian==0 and newton_iterations==0 on all JVP-only arms, keeping rhs_only_fd (jvp_calls==0) strictly separate.",
+    "zero_callback_pre_validation": "Track A causal router refuses dense_output, events, mass matrices, and SeparableMode::Trusted with callbacks_entered == 0.",
+    "shift_and_epoch_integrity": "Rejected attempts and phase transitions roll back to committed (t_acc, y_acc) while preserving 100% of speculative work counters.",
+    "holdout_hygiene_and_historical_preservation": "Original 2026-08-11 external holdout cohort untouched; R2/FRG/audit/RC2/v0.3.0-exp.1/main immutable; zero holdout feedback into MathHarness (0/1,102 non-train rows marked eligible_learning).",
+    "timing_authority": "All single-process wall timings carry timing_authority = diagnostic_only per AGENTS.md; deterministic WorkCounters and zero hot-loop allocations remain hard invariants."
+  },
+  "reusable_module_disposition_r7": [
+    {
+      "module": "crates/rodas5p-core/src/sparse_direct.rs + crates/rodas5p-integrators/src/stage_clients/sparse_lu.rs",
+      "track": "A (A2/A3/A4)",
+      "disposition": "KEEP_VALIDATED_OPT_IN_TRACK_A",
+      "evidence": "Prepared fixed-symbolic SparseLuStageClient reuse (a2_cand1_symreuse_sep: 5.14x vs rc2_banded on A2 training); selected by a3_cand1_static_tx on 6/16 A_holdout rows (A-H2, A-H3, A-H5) and fixed oracle on A-H8."
+    },
+    {
+      "module": "crates/vigilode/src/routing_a3.rs (VigilODE::solve_routed_causal[_with_workspace])",
+      "track": "A (A3/A4)",
+      "disposition": "KEEP_EXPERIMENTAL_OPT_IN_GATED_ON_SPHERE_FIX",
+      "evidence": "a3_cand1_static_tx achieves 12.86x vs rc2_banded, 1.92x vs fixed_simple_rule, and 1.14x oracle regret on 16/16 A_holdout, plus 4.87x on 24/24 MOL. Requires gating routing_a3.rs:1397 (P2 -> longitude_pc_reuse) on variable-diffusivity large spheres before any preview promotion."
+    },
+    {
+      "module": "crates/vigilode/src/spatial/ (S04 exact separable fast exit + Verified PairedReal)",
+      "track": "Shared (B0/A2/A3/A4/G1)",
+      "disposition": "KEEP_PRESERVED_CORE_STRENGTH",
+      "evidence": "Preserved unchanged in G1 and routed by Track A on A-H1 (s04_dc1: 6.39x-6.44x vs rc2) and A-H7 (separable_verified_paired: 35.04x-35.21x vs rc2); SeparableMode::Trusted strictly refused with 0 callbacks."
+    },
+    {
+      "module": "crates/rodas5p-krylov/src/gmres_staged.rs + PhysicalKrylovConfig (G1)",
+      "track": "G (G1/G3/G4)",
+      "disposition": "KEEP_VALIDATED_FOUNDATION",
+      "evidence": "Physical-coordinate GMRES and exact residual accounting underpin both G3/G4 candidates with 0 explicit Jacobians and 0 Newton iterations."
+    },
+    {
+      "module": "crates/rodas5p-integrators/src/current_w_projection.rs (G3CurrentWConfig \u2014 g3_cand1_current_w_poly)",
+      "track": "G (G3/G4)",
+      "disposition": "KEEP_PREFERRED_EXPERIMENTAL_JVP_CANDIDATE_MODERATE_TOL",
+      "evidence": "G3 ablation: 1.19x vs p2_reuse unpreconditioned (0 extra JVP, 0 hot-loop allocations). G4 holdout: 26/36 matched, 10.35x median (11.27x geomean) vs protected_jf and 1.23x (1.16x geomean) vs p2_reuse; outperforms g3_cand2 on G_holdout. Do NOT activate on preconditioned paths (G3 ablation 0.891x vs G1 direct) and note ~1e-8 reachability floor (6/12 cases)."
+    },
+    {
+      "module": "crates/rodas5p-integrators/src/g3_composite_fastlane.rs + adaptive_exponential.rs (pexprb54s4_fused \u2014 g3_cand2)",
+      "track": "G (G3/G4)",
+      "disposition": "RESEARCH_ONLY_NOT_PREFERRED_OVER_CAND1_ON_GENERIC_HOLDOUT",
+      "evidence": "On G_holdout autonomous n>=128 (12 rows), shared_phi regresses in wall time on every matched row (0.62x vs p2_reuse, 0.67x vs cand1, up to 76.7% matched phase-switch fallback and 184,962 whole-solve allocs), though it rescues 1e-8 reachability on G-H4/G-H6 (8/12 vs 6/12)."
+    },
+    {
+      "module": "crates/rodas5p-integrators/src/low_depth_row.rs (G2)",
+      "track": "G (G2)",
+      "disposition": "PRESERVE_AS_NEGATIVE_RESEARCH_EVIDENCE_DO_NOT_PROMOTE",
+      "evidence": "G2 proved real single-pole depth floor d=5 (Lemma G2-L1) and established on the same Krylov engine that g2_cand1_row54s6_d5 loses to RODAS5P on linear/diffusion cohorts (0.72x-0.78x) due to RODAS5P's O(z^7) 6th-order linear stability superconvergence, winning same-Krylov only on nonlinear R3 and P9."
+    },
+    {
+      "module": "Excluded pre-existing modules (shared_basis.rs, resolvent_transport.rs, secant_preconditioner, low_rank_bordered.rs, invariant_module.rs, polynomial_action.rs, residual_gain.rs)",
+      "track": "G3/B0 audit",
+      "disposition": "DO_NOT_ACTIVATE_IN_G0_FAST_LANE",
+      "evidence": "shared_basis.rs (O(n k^2) Householder QR superseded by O(n k) CurrentW); resolvent_transport.rs (CayleyTransport requires stored LU factor; 7.8x-14.3x slowdown prior); low_rank_bordered.rs (requires explicit banded+border matrices); invariant_module.rs (requires explicit DenseMatrix + dense LU); polynomial_action.rs & residual_gain.rs (requires explicit symmetric DenseMatrix or n<=8 dense witness); secant_preconditioner measured 0.824x vs p2_reuse in G3 and left inactive."
+    }
+  ],
+  "separate_owner_recommendations_r8": {
+    "immediate_release_action": "NONE (do not merge to main, do not change default routes, do not tag a release, do not publish to crates.io).",
+    "track_a_gated_followup_if_owner_approves": "Before considering an opt-in experimental preview of VigilODE::solve_routed_causal[_with_workspace], fix routing_a3.rs:1397 so variable-diffusivity/advection large spheres do not blindly upgrade P2 -> longitude_pc_reuse (eliminating the 9.35x-9.63x UC_S1_64x128 regression and 1.54x A-H8 regret), and keep endpoint-only [t0, t1] scope explicit.",
+    "track_g_gated_followup_if_owner_approves": "If pursuing JVP-only G0 further in a separate future mission, prioritize single-method g3_cand1_current_w_poly (rather than g3_cand2_composite_fastlane), investigate and resolve the ~1e-8 CurrentW projection floor and tight-tolerance accepted-step inflation (up to 2.31x), and keep original 2026-08-11 G0 requalification strictly gated on owner-authorized evaluation of the isolated original cohort.",
+    "joint_merge_note": "If both tracks are ever ported onto one branch in a future mission, drop Track A's superseded Stage0ProbeReceipt (a3_cand2) hooks from rodas5p_matrix_free_fast.rs so Track A's winning a3_cand1_static_tx (which needs zero edits to rodas5p_matrix_free_fast.rs!) composes cleanly alongside Track G's CurrentW hooks\u2014and re-qualify any combined path fresh."
+  }
+}

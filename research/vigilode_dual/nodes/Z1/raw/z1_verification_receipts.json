@@ -1,0 +1,548 @@
+{
+  "schema": "VIGILODE-DUAL-Z1-verification_receipts-v1",
+  "node": "Z1",
+  "track": "join",
+  "z1_base_coordinator_commit": "f0a71ac1e9f09b5e3f58ac006e2b8e573e329d92",
+  "frozen_contracts_verified_count": 29,
+  "all_9_terminal_nodes_authenticated": true,
+  "patch_compatibility_c2": {
+    "merge_base": "8d545385c2b9692f5c2547480edc2d8dc862d4a4",
+    "track_a_crate_tool_files_count": 22,
+    "track_a_crate_tool_files": [
+      "crates/rodas5p-core/src/lib.rs",
+      "crates/rodas5p-core/src/sparse_direct.rs",
+      "crates/rodas5p-integrators/src/lib.rs",
+      "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+      "crates/rodas5p-integrators/src/stage_clients/mod.rs",
+      "crates/rodas5p-integrators/src/stage_clients/sparse_lu.rs",
+      "crates/vigilode/examples/dual_a1_routing.rs",
+      "crates/vigilode/examples/dual_a2_backend.rs",
+      "crates/vigilode/examples/dual_a3_router.rs",
+      "crates/vigilode/examples/dual_a4_holdout.rs",
+      "crates/vigilode/src/coloring.rs",
+      "crates/vigilode/src/lib.rs",
+      "crates/vigilode/src/routing_a1.rs",
+      "crates/vigilode/src/routing_a2.rs",
+      "crates/vigilode/src/routing_a3.rs",
+      "crates/vigilode/src/solve.rs",
+      "crates/vigilode/src/spatial/longitude.rs",
+      "crates/vigilode/src/unified/mod.rs",
+      "crates/vigilode/tests/a1_feature_and_legality_contracts.rs",
+      "crates/vigilode/tests/a2_backend_and_probe_contracts.rs",
+      "crates/vigilode/tests/a3_router_and_transaction_contracts.rs",
+      "crates/vigilode/tests/a4_holdout_and_scope_contracts.rs"
+    ],
+    "track_g_crate_tool_files_count": 16,
+    "track_g_crate_tool_files": [
+      "crates/rodas5p-integrators/src/adaptive_exponential.rs",
+      "crates/rodas5p-integrators/src/current_w_projection.rs",
+      "crates/rodas5p-integrators/src/g3_composite_fastlane.rs",
+      "crates/rodas5p-integrators/src/lib.rs",
+      "crates/rodas5p-integrators/src/low_depth_row.rs",
+      "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+      "crates/rodas5p-integrators/tests/g1_physical_krylov_contracts.rs",
+      "crates/rodas5p-integrators/tests/g2_low_depth_contracts.rs",
+      "crates/rodas5p-integrators/tests/g3_consumer_and_fastlane_contracts.rs",
+      "crates/rodas5p-integrators/tests/g4_holdout_and_g0_contracts.rs",
+      "crates/rodas5p-krylov/src/gmres_staged.rs",
+      "crates/rodas5p-krylov/src/lib.rs",
+      "crates/vigilode/examples/dual_g1_krylov.rs",
+      "crates/vigilode/examples/dual_g2_lowdepth.rs",
+      "crates/vigilode/examples/dual_g3_consumer.rs",
+      "crates/vigilode/examples/dual_g4_holdout.rs"
+    ],
+    "overlapping_files": [
+      "crates/rodas5p-integrators/src/lib.rs",
+      "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs"
+    ],
+    "overlap_hunk_counts": {
+      "crates/rodas5p-integrators/src/lib.rs": {
+        "track_a_hunks": 3,
+        "track_g_hunks": 2
+      },
+      "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs": {
+        "track_a_hunks": 21,
+        "track_g_hunks": 22
+      }
+    },
+    "merge_tree_returncode": 1,
+    "merge_tree_conflicts": [
+      "CONFLICT (content): Merge conflict in crates/rodas5p-integrators/src/lib.rs",
+      "CONFLICT (content): Merge conflict in crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs"
+    ],
+    "collision_summary": "Track A (21 hunks) and Track G (22 hunks, +1096/-83 lines in rodas5p_matrix_free_fast.rs and 2 hunks, +17/-2 lines in lib.rs; +1113/-85 combined across both overlapping files) directly collide in crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs (Rodas5pMfFastWorkspace::attempt stage-0 dispatch lines 3591-3683: Track A threads Stage0ProbeReceipt for a3_cand2 while Track G dispatches PhysicalKrylovConfig and G3CurrentWConfig) and crates/rodas5p-integrators/src/lib.rs.",
+    "decision": "SEPARATE_PRESERVED_TRACK_REFS_NO_FORCED_MERGE"
+  },
+  "sympy_non_multiplicativity_r5": {
+    "symbolic_identities": {
+      "gm_track_a_only": "S_A_P2**p*S_A_nonP2**(1 - p)",
+      "gm_hypothetical_joint": "S_A_nonP2**(1 - p)*(S_A_P2*S_G_on_P2)**p",
+      "exact_ratio_joint_over_track_a": "S_G_on_P2**p",
+      "exact_ratio_joint_over_naive_multiplicative_product": "S_G_on_P2**p/S_G_global",
+      "verified_ratio_equals_S_G_on_P2_pow_p": true,
+      "verified_at_unit_overlap_equals_1": true
+    },
+    "a_holdout_16_routing_partition": {
+      "total_rows": 16,
+      "chosen_arm_counts": {
+        "longitude_pc_reuse": 2,
+        "p2": 4,
+        "s04_dc1": 2,
+        "separable_verified_paired": 2,
+        "sparse_lu_sym_reuse": 6
+      },
+      "non_p2_zero_overlap_rows": 12,
+      "non_p2_zero_overlap_fraction": 0.75,
+      "p2_preconditioned_rows": 4,
+      "p2_preconditioned_fraction": "1/4",
+      "empirical_g3_preconditioned_ablation_prior": 0.8909049131760535,
+      "conclusion": "Independent Track A (12.86x vs rc2_banded) and Track G (10.35x vs protected_jf; 1.23x vs p2_reuse) speedups are strictly non-multiplicative: 12/16 (75%) of A_holdout rows route to non-P2 backends (s04_dc1, sparse_lu_sym_reuse, separable_verified_paired, longitude_pc_reuse) where unpreconditioned JVP-only Krylov is not executed (0 overlap), and on the remaining 4/16 (25%) P2 rows Track A uses a stage preconditioner whereas G3 measured CurrentW+poly on preconditioned S04 at 0.891x vs G1 direct. Any joint CurrentW+P2 gain is an untested hypothesis, never claimed."
+    }
+  },
+  "mathharness_9ledger_closure_c8": {
+    "mathharness_vigilode_version": "0.1.0",
+    "version_manifest_path": "tools/mathharness_vigilode/VERSION_MANIFEST.json",
+    "version_manifest_sha256": "2b66fe6f4fea92ab43543c78e65016174f36529a597d7cd9a3ce50e76a86a15d",
+    "upstream_general_version": "3.1.0",
+    "total_ledgers_replayed": 9,
+    "total_observations": 3135,
+    "global_split_counts": {
+      "diagnostic": 72,
+      "historical": 520,
+      "holdout": 510,
+      "train": 2033
+    },
+    "global_status_counts": {
+      "CENSORED": 80,
+      "INVALID_CONTRACT": 18,
+      "MATCHED": 2881,
+      "REFUSED": 17,
+      "UNMATCHED": 139
+    },
+    "train_eligible_learning_rows": 1890,
+    "non_train_eligible_learning_rows": 0,
+    "holdout_feedback_leakage": false,
+    "per_node_ledgers": {
+      "B0": {
+        "commit": "8d545385c2b9692f5c2547480edc2d8dc862d4a4",
+        "path": "research/vigilode_dual/nodes/B0/observations.jsonl",
+        "sha256": "8d67c5a67ecacd3f6493b022f51fa1bd9feb6e86beb1156148421532ddc74d56",
+        "rows": 171,
+        "splits": {
+          "historical": 32,
+          "train": 139
+        },
+        "statuses": {
+          "MATCHED": 171
+        }
+      },
+      "A1": {
+        "commit": "62e0b86ccf68fd4342b130be652cc2c93205f699",
+        "path": "research/vigilode_dual/nodes/A1/observations.jsonl",
+        "sha256": "1df2327993b83415913214b68f2d7a868fadd51b0d3d8086be3fd1878843d525",
+        "rows": 396,
+        "splits": {
+          "train": 396
+        },
+        "statuses": {
+          "MATCHED": 384,
+          "UNMATCHED": 12
+        }
+      },
+      "A2": {
+        "commit": "f7a846a15cfccbff8a343f5a7f14359a36cde6b9",
+        "path": "research/vigilode_dual/nodes/A2/observations.jsonl",
+        "sha256": "084af86cd36d6e2507f148498d11d56529fd18c757bb3d71a6fa8eb3ef1147f4",
+        "rows": 540,
+        "splits": {
+          "train": 540
+        },
+        "statuses": {
+          "CENSORED": 72,
+          "INVALID_CONTRACT": 18,
+          "MATCHED": 450
+        }
+      },
+      "A3": {
+        "commit": "c1908a63551eae2890e420ef42c09c1c609b4cd4",
+        "path": "research/vigilode_dual/nodes/A3/observations.jsonl",
+        "sha256": "e448869c32790b1c2e5a6afa4a0e42f8f0e1da351dd09bb25352cdf8394f5d6e",
+        "rows": 330,
+        "splits": {
+          "train": 330
+        },
+        "statuses": {
+          "MATCHED": 326,
+          "UNMATCHED": 4
+        }
+      },
+      "A4": {
+        "commit": "c8ed39374cfd243f8e2176f2f7ab86a63b049b15",
+        "path": "research/vigilode_dual/nodes/A4/observations.jsonl",
+        "sha256": "5207fe883c0f797c24783c4680104dcc051e44e00d5cae78eb858849fa51906c",
+        "rows": 590,
+        "splits": {
+          "historical": 260,
+          "holdout": 330
+        },
+        "statuses": {
+          "CENSORED": 8,
+          "MATCHED": 558,
+          "UNMATCHED": 24
+        }
+      },
+      "G1": {
+        "commit": "b625257881bf0b82016d16c5a875c84dfe3bc157",
+        "path": "research/vigilode_dual/nodes/G1/observations.jsonl",
+        "sha256": "f4a83de68434091d9793766a3645168e8fedfda5bdceb6b1d64b5ef88498e10b",
+        "rows": 195,
+        "splits": {
+          "train": 195
+        },
+        "statuses": {
+          "MATCHED": 191,
+          "REFUSED": 4
+        }
+      },
+      "G2": {
+        "commit": "d096e3d47bd7f6858fbf6262ad1802505e743474",
+        "path": "research/vigilode_dual/nodes/G2/observations.jsonl",
+        "sha256": "e9da38c5d70d5dd5f99751620a1cabe0856bfa7a7f9c3463fed87a68282da0db",
+        "rows": 217,
+        "splits": {
+          "train": 217
+        },
+        "statuses": {
+          "MATCHED": 187,
+          "REFUSED": 12,
+          "UNMATCHED": 18
+        }
+      },
+      "G3": {
+        "commit": "ee4f28b747a28f978d47c102f8ba718cfd798e14",
+        "path": "research/vigilode_dual/nodes/G3/observations.jsonl",
+        "sha256": "c5953d47e4a573d789d12daed7c173f7281fd4b2b46640ab5d9e8e75119b1f4b",
+        "rows": 216,
+        "splits": {
+          "train": 216
+        },
+        "statuses": {
+          "MATCHED": 213,
+          "REFUSED": 1,
+          "UNMATCHED": 2
+        }
+      },
+      "G4": {
+        "commit": "f71dbeba052ab0be58f6b6881e2dca4a4e524703",
+        "path": "research/vigilode_dual/nodes/G4/observations.jsonl",
+        "sha256": "c576ded701d9db67b7980459f190263366ed8d9beda916a02da9c25cfa577af3",
+        "rows": 480,
+        "splits": {
+          "diagnostic": 72,
+          "historical": 228,
+          "holdout": 180
+        },
+        "statuses": {
+          "MATCHED": 401,
+          "UNMATCHED": 79
+        }
+      }
+    },
+    "contextual_pareto_summaries": {
+      "A4_holdout_vs_rc2_banded": {
+        "split": "holdout",
+        "baseline_id": "rc2_banded",
+        "contexts_evaluated": 31,
+        "nondominated_counts_by_implementation": {
+          "vigilode_a4:a3_cand1_static_tx@c9262940ccbb": 16,
+          "vigilode_a4:a3_cand1_static_tx_cold@c9262940ccbb": 15,
+          "vigilode_a4:a3_cand2_stage0probe_tx@c9262940ccbb": 16,
+          "vigilode_a4:a3_cand2_stage0probe_tx_cold@c9262940ccbb": 15,
+          "vigilode_a4:fixed_simple_rule@c9262940ccbb": 14
+        },
+        "dominated_counts_by_implementation": {
+          "vigilode_a4:fixed_simple_rule@c9262940ccbb": 2
+        },
+        "sample_contexts": [
+          {
+            "scope": "A4/holdout/dirichlet_2d/A-H1/t1e-05/warm",
+            "case": "A-H1",
+            "target": 1e-05,
+            "frontier_entries": [
+              {
+                "implementation": "vigilode_a4:a3_cand1_static_tx@c9262940ccbb",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              },
+              {
+                "implementation": "vigilode_a4:a3_cand2_stage0probe_tx@c9262940ccbb",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              },
+              {
+                "implementation": "vigilode_a4:fixed_simple_rule@c9262940ccbb",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              }
+            ]
+          },
+          {
+            "scope": "A4/holdout/dirichlet_2d/A-H1/t1e-05/cold",
+            "case": "A-H1",
+            "target": 1e-05,
+            "frontier_entries": [
+              {
+                "implementation": "vigilode_a4:a3_cand1_static_tx_cold@c9262940ccbb",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              },
+              {
+                "implementation": "vigilode_a4:a3_cand2_stage0probe_tx_cold@c9262940ccbb",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              }
+            ]
+          },
+          {
+            "scope": "A4/holdout/dirichlet_2d/A-H1/t1e-07/warm",
+            "case": "A-H1",
+            "target": 1e-07,
+            "frontier_entries": [
+              {
+                "implementation": "vigilode_a4:a3_cand1_static_tx@c9262940ccbb",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              },
+              {
+                "implementation": "vigilode_a4:a3_cand2_stage0probe_tx@c9262940ccbb",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              },
+              {
+                "implementation": "vigilode_a4:fixed_simple_rule@c9262940ccbb",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              }
+            ]
+          }
+        ]
+      },
+      "G4_holdout_vs_protected_jf": {
+        "split": "holdout",
+        "baseline_id": "protected_jf",
+        "contexts_evaluated": 26,
+        "nondominated_counts_by_implementation": {
+          "vigilode_g4:g3_cand1_current_w_poly@51e3b8991879": 26,
+          "vigilode_g4:g3_cand2_composite_fastlane@51e3b8991879": 23
+        },
+        "dominated_counts_by_implementation": {},
+        "sample_contexts": [
+          {
+            "scope": "G4/G_holdout/G-H1/t1e-04/warm",
+            "case": "G-H1",
+            "target": 0.0001,
+            "frontier_entries": [
+              {
+                "implementation": "vigilode_g4:g3_cand2_composite_fastlane@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              },
+              {
+                "implementation": "vigilode_g4:g3_cand1_current_w_poly@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              }
+            ]
+          },
+          {
+            "scope": "G4/G_holdout/G-H1/t1e-06/warm",
+            "case": "G-H1",
+            "target": 1e-06,
+            "frontier_entries": [
+              {
+                "implementation": "vigilode_g4:g3_cand2_composite_fastlane@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              },
+              {
+                "implementation": "vigilode_g4:g3_cand1_current_w_poly@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              }
+            ]
+          },
+          {
+            "scope": "G4/G_holdout/G-H1/t1e-08/warm",
+            "case": "G-H1",
+            "target": 1e-08,
+            "frontier_entries": [
+              {
+                "implementation": "vigilode_g4:g3_cand2_composite_fastlane@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              },
+              {
+                "implementation": "vigilode_g4:g3_cand1_current_w_poly@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              }
+            ]
+          }
+        ]
+      },
+      "G4_holdout_vs_p2_reuse": {
+        "split": "holdout",
+        "baseline_id": "p2_reuse",
+        "contexts_evaluated": 26,
+        "nondominated_counts_by_implementation": {
+          "vigilode_g4:g3_cand1_current_w_poly@51e3b8991879": 26,
+          "vigilode_g4:g3_cand2_composite_fastlane@51e3b8991879": 23
+        },
+        "dominated_counts_by_implementation": {},
+        "sample_contexts": [
+          {
+            "scope": "G4/G_holdout/G-H1/t1e-04/warm",
+            "case": "G-H1",
+            "target": 0.0001,
+            "frontier_entries": [
+              {
+                "implementation": "vigilode_g4:g3_cand2_composite_fastlane@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              },
+              {
+                "implementation": "vigilode_g4:g3_cand1_current_w_poly@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              }
+            ]
+          },
+          {
+            "scope": "G4/G_holdout/G-H1/t1e-06/warm",
+            "case": "G-H1",
+            "target": 1e-06,
+            "frontier_entries": [
+              {
+                "implementation": "vigilode_g4:g3_cand2_composite_fastlane@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              },
+              {
+                "implementation": "vigilode_g4:g3_cand1_current_w_poly@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              }
+            ]
+          },
+          {
+            "scope": "G4/G_holdout/G-H1/t1e-08/warm",
+            "case": "G-H1",
+            "target": 1e-08,
+            "frontier_entries": [
+              {
+                "implementation": "vigilode_g4:g3_cand2_composite_fastlane@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              },
+              {
+                "implementation": "vigilode_g4:g3_cand1_current_w_poly@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "verification_c6": {
+    "native_rust_rebuild_in_z1": "NOT_RUN_ZERO_CRATE_FILES_MODIFIED_IN_Z1",
+    "reused_a4_contract_tests": "7/7 PASS on research/vigilode-dual-a4-20261202 (binary sha256=217fb2279d62c98940d209f0cf41be33c2c6d0c32fbafb73ee4d6ae68ee06df9)",
+    "reused_g4_contract_tests": "7/7 PASS on research/vigilode-dual-g4-20261202 (binary sha256=54d2bf75c36009ab948c47d78dd305850768abcc736aa9aad3b93da05f65a933)",
+    "vigilode_dual_validate": {
+      "cmd": [
+        "python3",
+        "tools/vigilode_dual.py",
+        "validate",
+        "--check-sources",
+        "--check-initial-harness"
+      ],
+      "returncode": 0,
+      "stdout_tail": [
+        "{",
+        "  \"status\": \"PASS_PLAN_STRUCTURE_ONLY\",",
+        "  \"nodes\": 10,",
+        "  \"edges\": 10,",
+        "  \"stage_contracts\": 200,",
+        "  \"source_files_checked\": 27,",
+        "  \"initial_harness_checked\": true,",
+        "  \"ready_nodes\": [",
+        "    \"Z1\"",
+        "  ],",
+        "  \"terminal_nodes\": 9,",
+        "  \"scientific_claim\": \"none\"",
+        "}"
+      ],
+      "stderr_tail": []
+    },
+    "dual_plan_unit_tests": {
+      "cmd": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/tests",
+        "-p",
+        "*dual*.py",
+        "-v"
+      ],
+      "returncode": 0,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "test_initial_structure_and_bounded_parallelism (test_vigilode_dual_plan.Graph.test_initial_structure_and_bounded_parallelism) ... ok",
+        "test_negative_releases_order_not_claim (test_vigilode_dual_plan.Graph.test_negative_releases_order_not_claim) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 2 tests in 0.004s",
+        "",
+        "OK"
+      ]
+    },
+    "mathharness_unit_tests": {
+      "cmd": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/mathharness_vigilode/tests",
+        "-v"
+      ],
+      "returncode": 0,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "test_duplicate_no_split_relabel (test_extension.MatchAndLedger.test_duplicate_no_split_relabel) ... ok",
+        "test_evidence_refusal (test_extension.MatchAndLedger.test_evidence_refusal) ... ok",
+        "test_holdout_no_feedback (test_extension.MatchAndLedger.test_holdout_no_feedback) ... ok",
+        "test_matching (test_extension.MatchAndLedger.test_matching) ... ok",
+        "test_opportunity (test_extension.MatchAndLedger.test_opportunity) ... ok",
+        "test_actual_budget_changes_selection_after_training (test_extension.Search.test_actual_budget_changes_selection_after_training) ... ok",
+        "test_mutations_change_internal_parameter (test_extension.Search.test_mutations_change_internal_parameter) ... ok",
+        "test_no_family_penalty_and_no_cross_context (test_extension.Search.test_no_family_penalty_and_no_cross_context) ... ok",
+        "test_pareto_with_missing_data (test_extension.Search.test_pareto_with_missing_data) ... ok",
+        "test_singleton_no_search_claim (test_extension.Search.test_singleton_no_search_claim) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 16 tests in 0.017s",
+        "",
+        "OK"
+      ]
+    }
+  },
+  "protected_refs_unchanged": {
+    "main": "8d0c79184e09efb5bdadc24a6315c60a71a44264",
+    "v0.2.0-scoped-rc2": "efcad405a62f8cdd6b4ca8afb84e2f3ea296cf76",
+    "v0.3.0-exp.1": "63012de3c23fa190d3e5c3c4b1797bac2c614ee0"
+  }
+}

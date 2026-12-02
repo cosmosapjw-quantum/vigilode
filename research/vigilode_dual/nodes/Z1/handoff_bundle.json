@@ -1,0 +1,470 @@
+{
+  "schema": "VIGILODE-DUAL-Z1-handoff_bundle-v1",
+  "node": "Z1",
+  "track": "join",
+  "consumed_nodes": {
+    "A4": "c8ed39374cfd243f8e2176f2f7ab86a63b049b15",
+    "G4": "f71dbeba052ab0be58f6b6881e2dca4a4e524703"
+  },
+  "package_release_status": {
+    "official_release": false,
+    "crates_io_published": false,
+    "default_route_changed": false,
+    "candidate_manifest_mode": "SEPARATE_AUDITED_RESEARCH_BRANCHES_NO_FORCED_MERGE"
+  },
+  "repository": "https://github.com/cosmosapjw-quantum/vigilode",
+  "toolchain_and_offline_vendor": {
+    "rust_toolchain": "1.94.1 (pinned)",
+    "vendor_dir_vr6a": "/home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor",
+    "vendor_dir_vr6c": "/home/cosmosapjw/vigilode-preserved/20261129-vr6c-scoped-delivery/extract/vigilode-scoped-rc2-offline/vendor",
+    "offline_cargo_wrapper": "tools/cargo-offline.sh"
+  },
+  "branch_and_commit_manifest": {
+    "coordinator_branch": "research/vigilode-dual-track-20261202",
+    "coordinator_pre_z1_commit": "f0a71ac1e9f09b5e3f58ac006e2b8e573e329d92",
+    "plan_base_commit": "8372918759297befd0143a8ce1f8e1d11d402ee4",
+    "node_branches": {
+      "B0": {
+        "branch": "research/vigilode-dual-b0-20261202",
+        "commit": "8d545385c2b9692f5c2547480edc2d8dc862d4a4"
+      },
+      "A1": {
+        "branch": "research/vigilode-dual-a1-20261202",
+        "commit": "62e0b86ccf68fd4342b130be652cc2c93205f699"
+      },
+      "A2": {
+        "branch": "research/vigilode-dual-a2-20261202",
+        "commit": "f7a846a15cfccbff8a343f5a7f14359a36cde6b9"
+      },
+      "A3": {
+        "branch": "research/vigilode-dual-a3-20261202",
+        "commit": "c1908a63551eae2890e420ef42c09c1c609b4cd4"
+      },
+      "A4": {
+        "branch": "research/vigilode-dual-a4-20261202",
+        "commit": "c8ed39374cfd243f8e2176f2f7ab86a63b049b15"
+      },
+      "G1": {
+        "branch": "research/vigilode-dual-g1-20261202",
+        "commit": "b625257881bf0b82016d16c5a875c84dfe3bc157"
+      },
+      "G2": {
+        "branch": "research/vigilode-dual-g2-20261202",
+        "commit": "d096e3d47bd7f6858fbf6262ad1802505e743474"
+      },
+      "G3": {
+        "branch": "research/vigilode-dual-g3-20261202",
+        "commit": "ee4f28b747a28f978d47c102f8ba718cfd798e14"
+      },
+      "G4": {
+        "branch": "research/vigilode-dual-g4-20261202",
+        "commit": "f71dbeba052ab0be58f6b6881e2dca4a4e524703"
+      }
+    },
+    "z1_branch": "research/vigilode-dual-z1-20261202",
+    "protected_refs": {
+      "main": "8d0c79184e09efb5bdadc24a6315c60a71a44264",
+      "v0.2.0-scoped-rc2": "efcad405a62f8cdd6b4ca8afb84e2f3ea296cf76",
+      "v0.3.0-exp.1": "63012de3c23fa190d3e5c3c4b1797bac2c614ee0"
+    },
+    "historical_locks": {
+      "R2": "d9748b44256e0dcec771be988e2e56c15b333c0c",
+      "FRG": "f16a45f740748ffd144b0cf9f09c59061ab94c86",
+      "audit": "3f274dca11fa2766595ce6e15fe2fd120d7c7fc1",
+      "release": "63012de3c23fa190d3e5c3c4b1797bac2c614ee0",
+      "S04": "8372918759297befd0143a8ce1f8e1d11d402ee4"
+    }
+  },
+  "reproduction_commands": {
+    "coordinator_validation": [
+      "git switch research/vigilode-dual-track-20261202",
+      "python3 tools/vigilode_dual.py status",
+      "python3 tools/vigilode_dual.py validate --check-sources --check-initial-harness",
+      "python3 -m unittest discover -s tools/tests -p '*dual*.py' -v",
+      "PYTHONPATH=\"$PWD/tools/mathharness_vigilode\" python3 -m unittest discover -s tools/mathharness_vigilode/tests -v"
+    ],
+    "track_a_a4_reproduction": [
+      "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/A4/run_a4_theory.py",
+      "CARGO_TARGET_DIR=/tmp/vigilode-dual-a4-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor test --frozen -p vigilode --test a4_holdout_and_scope_contracts",
+      "CARGO_TARGET_DIR=/tmp/vigilode-dual-a4-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor build --frozen -p vigilode --profile measurement --example dual_a4_holdout",
+      "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/A4/run_a4.py c9262940ccbb6102a31439628c44b311e5522200 217fb2279d62c98940d209f0cf41be33c2c6d0c32fbafb73ee4d6ae68ee06df9",
+      "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/A4/build_a4_artifacts.py"
+    ],
+    "track_g_g4_reproduction": [
+      "git worktree add -b research/vigilode-dual-g4-20261202 /home/cosmosapjw/worktrees/vigilode-dual-g4-20261202 ee4f28b747a28f978d47c102f8ba718cfd798e14",
+      "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/G4/run_g4_theory.py",
+      "CARGO_BUILD_JOBS=4 CARGO_TARGET_DIR=/tmp/vigilode-dual-g4-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor test --frozen -p rodas5p-integrators --test g4_holdout_and_g0_contracts",
+      "CARGO_BUILD_JOBS=4 CARGO_TARGET_DIR=/tmp/vigilode-dual-g4-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor build --frozen -p vigilode --profile measurement --example dual_g4_holdout",
+      "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/G4/run_g4.py 51e3b8991879777eff6af8fe7eeb925cc80d6ef9 54d2bf75c36009ab948c47d78dd305850768abcc736aa9aad3b93da05f65a933",
+      "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/G4/build_g4_artifacts.py"
+    ],
+    "z1_reproduction": [
+      "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/Z1/build_z1_artifacts.py"
+    ]
+  },
+  "mathharness_closure_manifest_c8": {
+    "mathharness_vigilode_version": "0.1.0",
+    "version_manifest_path": "tools/mathharness_vigilode/VERSION_MANIFEST.json",
+    "version_manifest_sha256": "2b66fe6f4fea92ab43543c78e65016174f36529a597d7cd9a3ce50e76a86a15d",
+    "upstream_general_version": "3.1.0",
+    "total_ledgers_replayed": 9,
+    "total_observations": 3135,
+    "global_split_counts": {
+      "diagnostic": 72,
+      "historical": 520,
+      "holdout": 510,
+      "train": 2033
+    },
+    "global_status_counts": {
+      "CENSORED": 80,
+      "INVALID_CONTRACT": 18,
+      "MATCHED": 2881,
+      "REFUSED": 17,
+      "UNMATCHED": 139
+    },
+    "train_eligible_learning_rows": 1890,
+    "non_train_eligible_learning_rows": 0,
+    "holdout_feedback_leakage": false,
+    "per_node_ledgers": {
+      "B0": {
+        "commit": "8d545385c2b9692f5c2547480edc2d8dc862d4a4",
+        "path": "research/vigilode_dual/nodes/B0/observations.jsonl",
+        "sha256": "8d67c5a67ecacd3f6493b022f51fa1bd9feb6e86beb1156148421532ddc74d56",
+        "rows": 171,
+        "splits": {
+          "historical": 32,
+          "train": 139
+        },
+        "statuses": {
+          "MATCHED": 171
+        }
+      },
+      "A1": {
+        "commit": "62e0b86ccf68fd4342b130be652cc2c93205f699",
+        "path": "research/vigilode_dual/nodes/A1/observations.jsonl",
+        "sha256": "1df2327993b83415913214b68f2d7a868fadd51b0d3d8086be3fd1878843d525",
+        "rows": 396,
+        "splits": {
+          "train": 396
+        },
+        "statuses": {
+          "MATCHED": 384,
+          "UNMATCHED": 12
+        }
+      },
+      "A2": {
+        "commit": "f7a846a15cfccbff8a343f5a7f14359a36cde6b9",
+        "path": "research/vigilode_dual/nodes/A2/observations.jsonl",
+        "sha256": "084af86cd36d6e2507f148498d11d56529fd18c757bb3d71a6fa8eb3ef1147f4",
+        "rows": 540,
+        "splits": {
+          "train": 540
+        },
+        "statuses": {
+          "CENSORED": 72,
+          "INVALID_CONTRACT": 18,
+          "MATCHED": 450
+        }
+      },
+      "A3": {
+        "commit": "c1908a63551eae2890e420ef42c09c1c609b4cd4",
+        "path": "research/vigilode_dual/nodes/A3/observations.jsonl",
+        "sha256": "e448869c32790b1c2e5a6afa4a0e42f8f0e1da351dd09bb25352cdf8394f5d6e",
+        "rows": 330,
+        "splits": {
+          "train": 330
+        },
+        "statuses": {
+          "MATCHED": 326,
+          "UNMATCHED": 4
+        }
+      },
+      "A4": {
+        "commit": "c8ed39374cfd243f8e2176f2f7ab86a63b049b15",
+        "path": "research/vigilode_dual/nodes/A4/observations.jsonl",
+        "sha256": "5207fe883c0f797c24783c4680104dcc051e44e00d5cae78eb858849fa51906c",
+        "rows": 590,
+        "splits": {
+          "historical": 260,
+          "holdout": 330
+        },
+        "statuses": {
+          "CENSORED": 8,
+          "MATCHED": 558,
+          "UNMATCHED": 24
+        }
+      },
+      "G1": {
+        "commit": "b625257881bf0b82016d16c5a875c84dfe3bc157",
+        "path": "research/vigilode_dual/nodes/G1/observations.jsonl",
+        "sha256": "f4a83de68434091d9793766a3645168e8fedfda5bdceb6b1d64b5ef88498e10b",
+        "rows": 195,
+        "splits": {
+          "train": 195
+        },
+        "statuses": {
+          "MATCHED": 191,
+          "REFUSED": 4
+        }
+      },
+      "G2": {
+        "commit": "d096e3d47bd7f6858fbf6262ad1802505e743474",
+        "path": "research/vigilode_dual/nodes/G2/observations.jsonl",
+        "sha256": "e9da38c5d70d5dd5f99751620a1cabe0856bfa7a7f9c3463fed87a68282da0db",
+        "rows": 217,
+        "splits": {
+          "train": 217
+        },
+        "statuses": {
+          "MATCHED": 187,
+          "REFUSED": 12,
+          "UNMATCHED": 18
+        }
+      },
+      "G3": {
+        "commit": "ee4f28b747a28f978d47c102f8ba718cfd798e14",
+        "path": "research/vigilode_dual/nodes/G3/observations.jsonl",
+        "sha256": "c5953d47e4a573d789d12daed7c173f7281fd4b2b46640ab5d9e8e75119b1f4b",
+        "rows": 216,
+        "splits": {
+          "train": 216
+        },
+        "statuses": {
+          "MATCHED": 213,
+          "REFUSED": 1,
+          "UNMATCHED": 2
+        }
+      },
+      "G4": {
+        "commit": "f71dbeba052ab0be58f6b6881e2dca4a4e524703",
+        "path": "research/vigilode_dual/nodes/G4/observations.jsonl",
+        "sha256": "c576ded701d9db67b7980459f190263366ed8d9beda916a02da9c25cfa577af3",
+        "rows": 480,
+        "splits": {
+          "diagnostic": 72,
+          "historical": 228,
+          "holdout": 180
+        },
+        "statuses": {
+          "MATCHED": 401,
+          "UNMATCHED": 79
+        }
+      }
+    },
+    "contextual_pareto_summaries": {
+      "A4_holdout_vs_rc2_banded": {
+        "split": "holdout",
+        "baseline_id": "rc2_banded",
+        "contexts_evaluated": 31,
+        "nondominated_counts_by_implementation": {
+          "vigilode_a4:a3_cand1_static_tx@c9262940ccbb": 16,
+          "vigilode_a4:a3_cand1_static_tx_cold@c9262940ccbb": 15,
+          "vigilode_a4:a3_cand2_stage0probe_tx@c9262940ccbb": 16,
+          "vigilode_a4:a3_cand2_stage0probe_tx_cold@c9262940ccbb": 15,
+          "vigilode_a4:fixed_simple_rule@c9262940ccbb": 14
+        },
+        "dominated_counts_by_implementation": {
+          "vigilode_a4:fixed_simple_rule@c9262940ccbb": 2
+        },
+        "sample_contexts": [
+          {
+            "scope": "A4/holdout/dirichlet_2d/A-H1/t1e-05/warm",
+            "case": "A-H1",
+            "target": 1e-05,
+            "frontier_entries": [
+              {
+                "implementation": "vigilode_a4:a3_cand1_static_tx@c9262940ccbb",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              },
+              {
+                "implementation": "vigilode_a4:a3_cand2_stage0probe_tx@c9262940ccbb",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              },
+              {
+                "implementation": "vigilode_a4:fixed_simple_rule@c9262940ccbb",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              }
+            ]
+          },
+          {
+            "scope": "A4/holdout/dirichlet_2d/A-H1/t1e-05/cold",
+            "case": "A-H1",
+            "target": 1e-05,
+            "frontier_entries": [
+              {
+                "implementation": "vigilode_a4:a3_cand1_static_tx_cold@c9262940ccbb",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              },
+              {
+                "implementation": "vigilode_a4:a3_cand2_stage0probe_tx_cold@c9262940ccbb",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              }
+            ]
+          },
+          {
+            "scope": "A4/holdout/dirichlet_2d/A-H1/t1e-07/warm",
+            "case": "A-H1",
+            "target": 1e-07,
+            "frontier_entries": [
+              {
+                "implementation": "vigilode_a4:a3_cand1_static_tx@c9262940ccbb",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              },
+              {
+                "implementation": "vigilode_a4:a3_cand2_stage0probe_tx@c9262940ccbb",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              },
+              {
+                "implementation": "vigilode_a4:fixed_simple_rule@c9262940ccbb",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              }
+            ]
+          }
+        ]
+      },
+      "G4_holdout_vs_protected_jf": {
+        "split": "holdout",
+        "baseline_id": "protected_jf",
+        "contexts_evaluated": 26,
+        "nondominated_counts_by_implementation": {
+          "vigilode_g4:g3_cand1_current_w_poly@51e3b8991879": 26,
+          "vigilode_g4:g3_cand2_composite_fastlane@51e3b8991879": 23
+        },
+        "dominated_counts_by_implementation": {},
+        "sample_contexts": [
+          {
+            "scope": "G4/G_holdout/G-H1/t1e-04/warm",
+            "case": "G-H1",
+            "target": 0.0001,
+            "frontier_entries": [
+              {
+                "implementation": "vigilode_g4:g3_cand2_composite_fastlane@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              },
+              {
+                "implementation": "vigilode_g4:g3_cand1_current_w_poly@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              }
+            ]
+          },
+          {
+            "scope": "G4/G_holdout/G-H1/t1e-06/warm",
+            "case": "G-H1",
+            "target": 1e-06,
+            "frontier_entries": [
+              {
+                "implementation": "vigilode_g4:g3_cand2_composite_fastlane@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              },
+              {
+                "implementation": "vigilode_g4:g3_cand1_current_w_poly@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              }
+            ]
+          },
+          {
+            "scope": "G4/G_holdout/G-H1/t1e-08/warm",
+            "case": "G-H1",
+            "target": 1e-08,
+            "frontier_entries": [
+              {
+                "implementation": "vigilode_g4:g3_cand2_composite_fastlane@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              },
+              {
+                "implementation": "vigilode_g4:g3_cand1_current_w_poly@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              }
+            ]
+          }
+        ]
+      },
+      "G4_holdout_vs_p2_reuse": {
+        "split": "holdout",
+        "baseline_id": "p2_reuse",
+        "contexts_evaluated": 26,
+        "nondominated_counts_by_implementation": {
+          "vigilode_g4:g3_cand1_current_w_poly@51e3b8991879": 26,
+          "vigilode_g4:g3_cand2_composite_fastlane@51e3b8991879": 23
+        },
+        "dominated_counts_by_implementation": {},
+        "sample_contexts": [
+          {
+            "scope": "G4/G_holdout/G-H1/t1e-04/warm",
+            "case": "G-H1",
+            "target": 0.0001,
+            "frontier_entries": [
+              {
+                "implementation": "vigilode_g4:g3_cand2_composite_fastlane@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              },
+              {
+                "implementation": "vigilode_g4:g3_cand1_current_w_poly@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              }
+            ]
+          },
+          {
+            "scope": "G4/G_holdout/G-H1/t1e-06/warm",
+            "case": "G-H1",
+            "target": 1e-06,
+            "frontier_entries": [
+              {
+                "implementation": "vigilode_g4:g3_cand2_composite_fastlane@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              },
+              {
+                "implementation": "vigilode_g4:g3_cand1_current_w_poly@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              }
+            ]
+          },
+          {
+            "scope": "G4/G_holdout/G-H1/t1e-08/warm",
+            "case": "G-H1",
+            "target": 1e-08,
+            "frontier_entries": [
+              {
+                "implementation": "vigilode_g4:g3_cand2_composite_fastlane@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              },
+              {
+                "implementation": "vigilode_g4:g3_cand1_current_w_poly@51e3b8991879",
+                "nondominated_observed": true,
+                "dominated_count": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "backup_chain": [
+    "/home/cosmosapjw/vigilode-preserved/20261202-vigilode-dual-b0",
+    "/home/cosmosapjw/vigilode-preserved/20261202-vigilode-dual-w1-a1-g1",
+    "/home/cosmosapjw/vigilode-preserved/20261202-vigilode-dual-w2-a2-g2",
+    "/home/cosmosapjw/vigilode-preserved/20261202-vigilode-dual-w3-a3-g3",
+    "/home/cosmosapjw/vigilode-preserved/20261202-vigilode-dual-w4-a4-g4",
+    "/home/cosmosapjw/vigilode-preserved/20261202-vigilode-dual-w5-z1-final"
+  ],
+  "no_raw_duplication_policy": "Multi-MB raw campaign JSONs remain stored once on their owning node branches (B0..G4) and are referenced by immutable Git commit + SHA-256 rather than copied into Z1."
+}

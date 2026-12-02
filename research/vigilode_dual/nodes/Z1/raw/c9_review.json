@@ -1,0 +1,15 @@
+{
+  "schema": "VIGILODE-DUAL-Z1-c9_review-v1",
+  "node": "Z1",
+  "reviewer_role": "Z1 Independent Terminal Reviewer (read-only research subagent)",
+  "verdict": "PASS",
+  "blockers": [],
+  "majors": [],
+  "minors_addressed": [
+    "m1: Computed non-train denominator dynamically (0/1,102 = 72 diagnostic + 520 historical + 510 holdout) in integrated_decision.json.",
+    "m2: Clarified Track G JVP-only permission count as all 456 JVP-only G4 ledger rows (192 cand1 + 264 cand2; 24 separate rhs_only_fd diagnostic rows excluded) in support_matrix.json.",
+    "m3: Clarified exact B0..G4 per-file diff lines (+1096/-83 in rodas5p_matrix_free_fast.rs and +17/-2 in lib.rs; +1113/-85 combined) in z1_verification_receipts.json.",
+    "m4: Node-local __pycache__/.mypy_cache removed prior to Z1 commit and /home/cosmosapjw/vigilode-preserved/20261202-vigilode-dual-w5-z1-final created & verified during C10 closeout."
+  ],
+  "summary": "Independent read-only C9 terminal audit PASSED (0 blockers, 0 majors, 4 minor text/hygiene polishes applied). Confirmed zero edits outside research/vigilode_dual/nodes/Z1/, exact numerical parity with published A4 (c8ed39374cfd) and G4 (f71dbeba052a) Git blobs, valid SEPARATE_PRESERVED_TRACK_REFS_NO_FORCED_MERGE decision backed by 2-file git merge-tree conflict, SymPy non-multiplicativity proof, 3,135-row 9-ledger MathHarness replay (0/1,102 non-train learning rows), untouched protected refs, no official release / no default change, and clean vigilode_dual.apply_result CLOSED transition."
+}

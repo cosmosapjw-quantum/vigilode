@@ -1,0 +1,151 @@
+{
+  "schema": "VIGILODE-DUAL-Z1-support_matrix-v1",
+  "node": "Z1",
+  "track": "join",
+  "consumed_nodes": {
+    "A4": "c8ed39374cfd243f8e2176f2f7ab86a63b049b15",
+    "G4": "f71dbeba052ab0be58f6b6881e2dca4a4e524703"
+  },
+  "timing_authority": "diagnostic_only",
+  "scope_separation_rules_r3": {
+    "sparse_assembly_not_g0": true,
+    "semidiscrete_temporal_not_continuum_or_goal": true,
+    "experimental_research_ref_not_official_release": true,
+    "default_routes_untouched": [
+      "Rodas5p::solve",
+      "VigilODE::solve",
+      "VigilODE::solve_sparse",
+      "VigilODE::solve_method",
+      "MethodRegistry"
+    ]
+  },
+  "rows": [
+    {
+      "id": "shipped_production_baselines",
+      "status": "PRODUCTION_UNCHANGED",
+      "git_refs": {
+        "main": "8d0c79184e09efb5bdadc24a6315c60a71a44264",
+        "v0.2.0-scoped-rc2": "efcad405a62f8cdd6b4ca8afb84e2f3ea296cf76",
+        "v0.3.0-exp.1": "63012de3c23fa190d3e5c3c4b1797bac2c614ee0"
+      },
+      "entry_points": [
+        "Rodas5p::solve",
+        "VigilODE::solve",
+        "VigilODE::solve_sparse",
+        "VigilODE::solve_method"
+      ],
+      "derivative_permission": "Caller-declared (FD, JVP, banded/sparse Jacobian)",
+      "output_schedules": "All existing shipped schedules (Endpoints, Uniform, Dense, Events, Mass)",
+      "qualification_basis": "Pre-existing shipped tags (v0.2.0-scoped-rc2, v0.3.0-exp.1); untouched by VIGILODE-DUAL-v1.0.",
+      "counts_as_g0": false
+    },
+    {
+      "id": "track_a_causal_router_cand1",
+      "status": "EXPERIMENTAL_OPT_IN_RESEARCH_REF_ONLY",
+      "git_ref": "research/vigilode-dual-a4-20261202@c8ed39374cfd243f8e2176f2f7ab86a63b049b15",
+      "entry_points": [
+        "VigilODE::solve_routed_causal",
+        "VigilODE::solve_routed_causal_with_workspace"
+      ],
+      "candidate": "a3_cand1_static_tx (companion a3_cand2_stage0probe_tx also preserved)",
+      "derivative_permission": "Explicit sparse Jacobian assembly permitted under declared pattern/JVP (NEVER counts as G0)",
+      "output_schedules": {
+        "supported": [
+          "OutputSchedule::Endpoints ([t0, t1])"
+        ],
+        "refused_0_callbacks": [
+          "dense_output (11pt)",
+          "events",
+          "mass_matrix",
+          "SeparableMode::Trusted"
+        ]
+      },
+      "measured_holdout_and_historical": {
+        "A_holdout_16_warm_vs_rc2": "12.86x geomean (16/16 matched, median 10.85x, range 1.43x-79.40x)",
+        "A_holdout_16_warm_vs_fixed_simple": "1.92x geomean (16/16 matched)",
+        "A_holdout_16_oracle_regret": "1.14x geomean, worst 1.55x (A-H3@1e-07)",
+        "A_holdout_cold_15of16_vs_rc2": "12.93x geomean (A-H8@1e-07 NOT_RUN under >=2000ms guard)",
+        "MOL_24_vs_rc2": "4.87x geomean (24/24 matched)",
+        "UC_S1_4_vs_rc2_and_sparse": "2/4 matched (UC_S1_64x128): 0.79x vs rc2, 0.107x vs fixed_simple (~9.35x slower), 0.104x vs sparse_lu_sym (~9.63x slower); UC_S1_96x192 0/2 unmatched",
+        "general_original_6": "Non-MOL general baseline preserved unchanged (d9748b44)",
+        "separate_diagnostics": "21 general_fine_supplement + 6 vr5a_oregonator_disputed excluded from qualified denominator"
+      },
+      "blocking_defects_for_promotion": [
+        "routing_a3.rs:1397 unconditional P2 -> longitude_pc_reuse upgrade on variable-diffusivity large spheres (UC_S1_64x128 0.104x vs sparse_lu_sym; A-H8 1.54x regret)."
+      ],
+      "counts_as_g0": false
+    },
+    {
+      "id": "track_g_jvp_current_w_cand1",
+      "status": "EXPERIMENTAL_OPT_IN_RESEARCH_REF_ONLY_PREFERRED_TRACK_G",
+      "git_ref": "research/vigilode-dual-g4-20261202@f71dbeba052ab0be58f6b6881e2dca4a4e524703",
+      "entry_points": [
+        "Rodas5pMfFastWorkspace::set_g3_current_w (G3CurrentWConfig::default)"
+      ],
+      "candidate": "g3_cand1_current_w_poly (companion single-method; outperformed frozen primary g3_cand2 on G_holdout)",
+      "derivative_permission": "Strict JVP-only (explicit_jacobian == 0, newton_iterations == 0 verified across all 456 JVP-only G4 ledger rows [192 cand1 + 264 cand2]; 24 separate rhs_only_fd diagnostic rows excluded)",
+      "output_schedules": {
+        "supported": [
+          "OutputSchedule::Uniform(11)",
+          "OutputSchedule::Endpoints"
+        ],
+        "refused": [
+          "RHS-only without JVP (must use separate rhs_only_fd permission arm)"
+        ]
+      },
+      "measured_holdout_and_historical": {
+        "G_holdout_36_vs_protected_jf": "26/36 matched, median 10.35x, geomean 11.27x",
+        "G_holdout_36_vs_p2_reuse": "26/36 matched, median 1.23x, geomean 1.16x",
+        "cold_4of6_vs_protected_jf": "7.35x median",
+        "historical_analytic_36_vs_protected_jf": "2.51x median",
+        "internal_g3_12": "12/12 PASS, 2.32x median vs protected_jf",
+        "target_1e8_reachability": "6/12 cases (vs 12/12 for protected_jf & p2_reuse)"
+      },
+      "original_G0_status": "NOT_REQUALIFIED_ORIGINAL_COHORT_ISOLATED",
+      "blocking_defects_for_promotion": [
+        "Original 2026-08-11 external generic cohort isolated/unrequalified.",
+        "CurrentW ~1e-8 accuracy floor (misses 1e-8 on 6/12 G_holdout models and P8@1e-8).",
+        "G0-4 depth_p95=8 > 6 missed; G0-8 accepted-step ratio max=2.31 (>1.20 on 3 rows)."
+      ],
+      "counts_as_g0": "CANDIDATE_SCOPED_ONLY_ORIGINAL_G0_NOT_REQUALIFIED"
+    },
+    {
+      "id": "track_g_jvp_composite_fastlane_cand2",
+      "status": "EXPERIMENTAL_RESEARCH_REF_ONLY_NOT_PREFERRED_OVER_CAND1",
+      "git_ref": "research/vigilode-dual-g4-20261202@f71dbeba052ab0be58f6b6881e2dca4a4e524703",
+      "entry_points": [
+        "rodas5p_integrators::integrate_g3_composite_fastlane_observed"
+      ],
+      "candidate": "g3_cand2_composite_fastlane (frozen G3 primary; underperformed cand1 on G_holdout)",
+      "derivative_permission": "Strict JVP-only (explicit_jacobian == 0, newton_iterations == 0)",
+      "output_schedules": {
+        "supported": [
+          "OutputSchedule::Uniform(11)",
+          "OutputSchedule::Endpoints"
+        ]
+      },
+      "measured_holdout_and_historical": {
+        "G_holdout_36_vs_protected_jf": "23/36 matched, median 9.17x, geomean 9.39x",
+        "G_holdout_36_vs_p2_reuse": "23/36 matched, median 1.22x, geomean 1.02x",
+        "autonomous_n_ge_128_12rows": "shared_phi wall regression: 0.62x vs p2_reuse (4/12), 0.67x vs cand1 (6/12, min 0.47x); phase-switch fallback max 76.7% (99.0% calib); up to 184,962 whole-solve allocations",
+        "cold_4of6_vs_p2_reuse": "0.86x median (slower)",
+        "target_1e8_reachability": "8/12 cases (rescues G-H4 & G-H6 over cand1)"
+      },
+      "original_G0_status": "NOT_REQUALIFIED_ORIGINAL_COHORT_ISOLATED",
+      "counts_as_g0": "CANDIDATE_SCOPED_ONLY_ORIGINAL_G0_NOT_REQUALIFIED"
+    },
+    {
+      "id": "separate_rhs_only_fd_diagnostic",
+      "status": "SEPARATE_PERMISSION_DIAGNOSTIC_ONLY",
+      "git_ref": "research/vigilode-dual-g4-20261202@f71dbeba052ab0be58f6b6881e2dca4a4e524703",
+      "entry_points": [
+        "vigilode::Rodas5p::solve (no Jacobian/JVP; FD dense Jacobian)"
+      ],
+      "derivative_permission": "RHS-only finite difference (jvp_calls == 0; dense FD Jacobian assembled; NEVER pooled into JVP-only G0)",
+      "measured_holdout_and_historical": {
+        "G_holdout_12_at_1e6_vs_protected_jf": "8/12 matched, median 15.95x"
+      },
+      "counts_as_g0": false
+    }
+  ]
+}

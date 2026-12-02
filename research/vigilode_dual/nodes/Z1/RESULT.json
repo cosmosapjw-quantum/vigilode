@@ -1,0 +1,155 @@
+{
+  "node": "Z1",
+  "outcome": "COMPLETED_POSITIVE_SCOPED",
+  "consumed_nodes": {
+    "A4": "c8ed39374cfd243f8e2176f2f7ab86a63b049b15",
+    "G4": "f71dbeba052ab0be58f6b6881e2dca4a4e524703"
+  },
+  "scope": "Final join and finite termination of VIGILODE-DUAL-v1.0 combining published terminal evidence from Track A (A4 c8ed39374cfd243f8e2176f2f7ab86a63b049b15) and Track G (G4 f71dbeba052ab0be58f6b6881e2dca4a4e524703) plus all 9 published node ledgers (3,135 observations). Zero new candidates, zero new campaigns, zero crate edits, separate preserved track refs (no forced merge), no default change, no official release.",
+  "claim_status": "scoped_positive_both_tracks_separate_experimental_refs; original_G0_not_requalified_cohort_isolated; track_a_assembly_not_G0; non_multiplicative_independent_gains; no_official_release; finite_graph_closed",
+  "reason": "Authenticated all 9 terminal nodes and 3,135 replay-verified MathHarness observations (0 holdout feedback). Track A (a3_cand1_static_tx) achieved 12.86x vs rc2_banded and 1.92x vs fixed_simple_rule on 16/16 A_holdout (4.87x on 24/24 MOL) with an open variable-sphere longitude_pc_reuse regression (UC_S1_64x128 0.104x vs sparse_lu_sym). Track G companion g3_cand1_current_w_poly achieved 10.35x vs protected_jf and 1.23x vs p2_reuse (26/36 matched, explicit_jacobian==0, newton==0), outperforming primary g3_cand2_composite_fastlane, while original 2026-08-11 G0 remains NOT_REQUALIFIED_ORIGINAL_COHORT_ISOLATED with G0-4/G0-5/G0-8 and ~1e-8 floor open. Refused forced merge over rodas5p_matrix_free_fast.rs attempt() collision; closed finite graph with next=null.",
+  "actual_commands": [
+    "git -C /home/cosmosapjw/worktrees/vigilode-dual-track-20261202 worktree add -b research/vigilode-dual-z1-20261202 /home/cosmosapjw/worktrees/vigilode-dual-z1-20261202 f0a71ac1e9f09b5e3f58ac006e2b8e573e329d92",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/Z1/build_z1_artifacts.py",
+    "python3 tools/vigilode_dual.py validate --check-sources --check-initial-harness",
+    "python3 -m unittest discover -s tools/tests -p '*dual*.py' -v",
+    "PYTHONPATH=\"$PWD/tools/mathharness_vigilode\" python3 -m unittest discover -s tools/mathharness_vigilode/tests -v"
+  ],
+  "resource_limits": {
+    "node_wall_cap_hours": 3,
+    "max_native_new_candidates": 0,
+    "actual_native_new_candidates": 0,
+    "max_theory_recipes": 0,
+    "actual_theory_recipes": 0,
+    "new_benchmarks_executed": 0,
+    "crate_files_modified": 0
+  },
+  "next_action": "NONE (next=null; finite graph VIGILODE-DUAL-v1.0 closed; no automatic new node, PR, default route change, or official solver release without separate owner approval).",
+  "stages": {
+    "R1": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/Z1/integrated_decision.json",
+      "reason": "Read and authenticated all 9 terminal node commits (B0, A1..A4, G1..G4), ports, and failed/unmatched/censored counts."
+    },
+    "R2": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/Z1/integrated_decision.json",
+      "reason": "Synthesized verified gains on Track A (12.86x vs rc2) and Track G (cand1 10.35x vs pjf, 1.23x vs p2), where simple/fixed rules win, and open G0 items."
+    },
+    "R3": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/Z1/support_matrix.json",
+      "reason": "Separated sparse assembly (Track A, not G0), JVP-only G0 candidates, RHS-only FD diagnostic, and shipped production baselines."
+    },
+    "R4": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/Z1/integrated_decision.json",
+      "reason": "Evaluated minimal combination and explicitly chose SEPARATE_PRESERVED_TRACK_REFS_NO_FORCED_MERGE with zero untested combined claims."
+    },
+    "R5": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/Z1/raw/z1_verification_receipts.json",
+      "reason": "Proved via SymPy disjoint-partition analysis (75% non-P2 zero overlap + G3 0.891x preconditioned ablation) that independent speedups are not multiplicative."
+    },
+    "R6": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/Z1/integrated_decision.json",
+      "reason": "Audited pattern/JVP exactness, 0-callback refusals, shift/epoch transaction safety, original G0 isolation, and diagnostic_only timing authority."
+    },
+    "R7": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/Z1/integrated_decision.json",
+      "reason": "Classified all reusable mathematical modules from B0/A2/G1/G2/G3 with measured ablation dispositions without adding unused modules."
+    },
+    "R8": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/Z1/integrated_decision.json",
+      "reason": "Decided COMPLETED_POSITIVE_SCOPED finite closure with no default route change and no official release authorized."
+    },
+    "R9": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/Z1/handoff_bundle.json",
+      "reason": "Specified exact branch/commit manifest, offline vendor paths, reproduction commands, known defects, and backup chain."
+    },
+    "R10": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/Z1/integrated_decision.json",
+      "reason": "Closed finite 10-node graph VIGILODE-DUAL-v1.0 with next=null, zero extra nodes, and named unresolved original G0 items."
+    },
+    "C1": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/Z1/raw/z1_verification_receipts.json",
+      "reason": "Verified SHA-256 of DUAL_SSOT.json, all 29 frozen contracts, and all 9 published predecessor commits and output port blobs."
+    },
+    "C2": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/Z1/raw/z1_verification_receipts.json",
+      "reason": "Computed exact B0..A4 vs B0..G4 overlap (lib.rs and rodas5p_matrix_free_fast.rs 21 vs 22 hunks, merge-tree conflict) and recorded no-forced-merge decision."
+    },
+    "C3": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/Z1/integrated_decision.json",
+      "reason": "Preserved separate reviewed track refs (A4 c8ed3937, G4 f71dbeba) rather than force-merging conflicting stage-0 hot-loop code without qualification."
+    },
+    "C4": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/Z1/handoff_bundle.json",
+      "reason": "Froze separate experimental candidate manifest with exact commits, support scopes, and explicit no-official-release boundary."
+    },
+    "C5": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/Z1/handoff_bundle.json",
+      "reason": "Assembled compact reproducible handoff bundle referencing immutable Git commits without duplicating raw multi-MB campaign data."
+    },
+    "C6": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/Z1/raw/z1_verification_receipts.json",
+      "reason": "Ran vigilode_dual validate, 2/2 dual tests, 16/16 MathHarness tests, and 9-ledger 3,135-row replay; native Rust rebuild honestly NOT_RUN (zero crate edits in Z1)."
+    },
+    "C7": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/Z1/support_matrix.json",
+      "reason": "Consolidated actual A4/G4 measured claims into support_matrix.json keeping candidate scope, defects, and original G0 status distinct."
+    },
+    "C8": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/Z1/handoff_bundle.json",
+      "reason": "Closed MathHarness-VigilODE 0.1.0 state via 9-ledger replay (3135 rows, 0 holdout learning leakage) and contextual Pareto summaries."
+    },
+    "C9": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/Z1/raw/c9_review.json",
+      "reason": "Independent read-only C9 terminal audit PASSED (0 blockers, 0 majors, 4 minor text/hygiene polishes applied). Confirmed zero edits outside research/vigilode_dual/nodes/Z1/, exact numerical parity with published A4 (c8ed39374cfd) and G4 (f71dbeba052a) Git blobs, valid SEPARATE_PRESERVED_TRACK_REFS_NO_FORCED_MERGE decision backed by 2-file git merge-tree conflict, SymPy non-multiplicativity proof, 3,135-row 9-ledger MathHarness replay (0/1,102 non-train learning rows), untouched protected refs, no official release / no default change, and clean vigilode_dual.apply_result CLOSED transition."
+    },
+    "C10": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/Z1/RESULT.json",
+      "reason": "Published integrated_decision.json, support_matrix.json, handoff_bundle.json, REPORT.md, and RESULT.json for coordinator CLOSED recording."
+    }
+  },
+  "ports": {
+    "integrated_decision": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/Z1/integrated_decision.json",
+      "sha256": "877bf97538cdc60fb51c6823a3121893bc0a858e3fd1449c5de942887d6ae4c9"
+    },
+    "support_matrix": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/Z1/support_matrix.json",
+      "sha256": "50285d15a692458535e7890a9fed61b2d3f8d7c7c0faf0f6425df0c98e06676a"
+    },
+    "handoff_bundle": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/Z1/handoff_bundle.json",
+      "sha256": "a5a1f7c3a1495ccfff3c1cd7c422c156bb0c880d53247e514447ade198f3348f"
+    }
+  },
+  "identities": {
+    "coordinator_base_commit": "f0a71ac1e9f09b5e3f58ac006e2b8e573e329d92",
+    "a4_commit": "c8ed39374cfd243f8e2176f2f7ab86a63b049b15",
+    "g4_commit": "f71dbeba052ab0be58f6b6881e2dca4a4e524703",
+    "report_sha256": "eac826cb6ff36e78d54f9f700b2150ff55127ad16b89d46e2ca062b0aca5102a",
+    "verification_receipts_sha256": "1b21c5dc09e9ec4f97649985b07c3bc9239729a87205848ea0a061d08f5198f3",
+    "mathharness_manifest_sha256": "2b66fe6f4fea92ab43543c78e65016174f36529a597d7cd9a3ce50e76a86a15d"
+  }
+}
