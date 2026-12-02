@@ -1,0 +1,24 @@
+{
+  "schema": "VIGILODE-DUAL-A2-c9-review-v1",
+  "node": "A2",
+  "reviewer": "research subagent (e074b581-6112-42cb-b43c-a322f436b3c0, read-only independent scientific review)",
+  "initial_verdict": "REPAIR_REQUIRED",
+  "verdict": "PASS",
+  "audited_initial_source_commit": "5b16f73be0f9026f72e4ef952b960b5368802965",
+  "repaired_source_commit": "ae22a3c268cc8fa259895cc2fb88d55eb5e73814",
+  "repaired_binary_sha256": "eef0f7af42485cc33df083eef70df36a7c26ecd3272df87c388d40e879e23853",
+  "frozen_and_holdout_checks": {
+    "frozen_ssot_cargo_fixtures_untouched": true,
+    "default_routes_untouched": true,
+    "A_holdout_executed": 0,
+    "explicit_jacobian_excluded_from_G0": true
+  },
+  "repairs_verified": [
+    "MAJOR-1: dual_a2_backend.rs sets decl.has_separable_direct = false for A1Cand2Separator (matching A1 dual_a1_routing.rs:691), restoring full 18/18 warm & 10/10 cold matching on PER_W2/SPH_16x32_V/SPH_32x64_V.",
+    "MAJOR-2: VerifiedCurrentSparseClient::solve_in_place re-linearizes via SparseLuStageClient::linearize_with_jvp on live JVP residual failure (verified with ||b - (200I - J_altered)x|| <= tol in contract_6); Rodas5p::solve_verified_current_sparse + PreparedSparseCache::take_client/restore_client retain symbolic LU across warm blocks.",
+    "MAJOR-3: dual_a2_backend.rs emits solver_preconditioner_apps alongside total preconditioner_apps and run_a2.py no longer double-counts probe_pc_apps.",
+    "MAJOR-4: rodas5p_matrix_free_fast.rs enforces receiver-side r0_norm <= stage0_threshold on Stage0ProbeReceipt exact exit (verified by contract_7); dual_a2_backend bench runs rotated interleaved warm blocks across all matched arms inside one process to eliminate inter-arm DVFS clock drift.",
+    "MINOR-1..6 & RESULT.json schema: fixed 0.6466 text typo, populated A1 extraction_overhead_summary_us motivation (18 cases), aligned invalidation_keys, clarified saved_pc_preparations single-workspace vs fresh-workspace telemetry, converted RESULT.json to frozen vigilode_dual.py ports/availability/identities schema, and removed .mypy_cache."
+  ],
+  "summary": "Independent read-only C9 audit (e074b581) confirmed frozen/default/holdout integrity and core A2 mechanisms while surfacing 4 repairable MAJOR defects and 6 MINOR items; all 4 MAJORs, all 6 MINORs, and RESULT.json ports/identities schema were resolved in a single bounded repair pass (ae22a3c2, 67/67 Rust tests PASS) and re-measured with rotated interleaved single-core blocks, justifying COMPLETED_POSITIVE_SCOPED."
+}

@@ -1,0 +1,57 @@
+{
+  "schema": "vigilode-dual-a2-symbolic-checks-v1",
+  "symbolic_reuse_cost_eq": {
+    "C_cold": "K*(C_cpr + C_csc + C_sym)",
+    "C_reuse": "C_cpr + C_csc + C_reset*K + C_sym",
+    "C_saved_sym": "-C_cpr - C_csc - C_reset*K - C_sym + K*(C_cpr + C_csc + C_sym)",
+    "C_saved_single_run_inspect_and_solve_K2": "C_cpr + C_csc - 2*C_reset + C_sym",
+    "a1_measured_motivation_us": {
+      "n_cases": 18,
+      "symbolic_min_us": 382.863,
+      "symbolic_median_us": 1124.608,
+      "symbolic_max_us": 2021.235,
+      "separator_min_us": 89.469,
+      "separator_median_us": 298.6935,
+      "separator_max_us": 366.171,
+      "symbolic_vs_separator_ratio_median": 3.7650903015967874
+    }
+  },
+  "reusable_stage0_probe_cost_eq": {
+    "C_probe_total": "C_jvp + C_pc_app + C_pc_prep + C_rhs",
+    "net_overhead_when_attempt1_stage0_matches": "C_check",
+    "net_debit_when_refused_or_routed_elsewhere": "C_jvp + C_pc_app + C_pc_prep + C_rhs",
+    "max_live_stage_actions": 1,
+    "invalidation_keys": [
+      "t_bits",
+      "h_bits",
+      "model_epoch",
+      "y_bits_exact",
+      "stage_preconditioner_present",
+      "receiver_linear_tolerance"
+    ]
+  },
+  "stale_shift_numeric_authority_counterexample": {
+    "J": [
+      [
+        -100,
+        1
+      ],
+      [
+        0,
+        -1
+      ]
+    ],
+    "z_prev": 10,
+    "z_curr": 20,
+    "exact_residual_identity_verified": true,
+    "stale_relative_residual_l2": 0.6466381038683819,
+    "stale_relative_solution_error_l2": 0.8945239706629814,
+    "conclusion": "Reusing a numeric factor across z_curr != z_prev produces O(|z_curr - z_prev| ||x||) residual defect (here 0.6466 rel residual); numeric reuse is legal ONLY when current-shift residual ||b - (z_curr I - J) x|| meets linear tolerance."
+  },
+  "separable_stage_mass_identity": {
+    "identity": "(z - c) * M(x) = M(b)",
+    "mass_lhs": "(-c + z)*(a1*x1 + a2*x2)",
+    "mass_rhs": "-(c - z)*(a1*x1 + a2*x2)",
+    "exact_symbolic_verified": true
+  }
+}

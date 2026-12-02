@@ -1,0 +1,298 @@
+{
+  "budget": 2,
+  "legal_count": 11,
+  "actual_budgeted_choice": true,
+  "selected": [
+    {
+      "recipe_id": "338891eba58b70656e2316c6df194c77d7828d8d2a4891667e8f79c8e274d288",
+      "recipe": {
+        "family": "structured_native",
+        "parameters": {
+          "symbolic_reuse": true,
+          "numeric_refresh": "every_shift",
+          "separable_exit": "checked",
+          "probe": "one_reusable_stage"
+        }
+      },
+      "implementation": "a2_cand2_symreuse_sep_stage0probe",
+      "baseline_implementation": "a1_cand2_separator",
+      "score": 0.894,
+      "gain": 0.87,
+      "uncertainty": 0.16,
+      "matched_training_contexts": 0,
+      "requested_contexts": 18,
+      "observations": [],
+      "prior": {
+        "log_gain": 0.87,
+        "uncertainty": 0.16,
+        "basis": "eliminates A1 duplicate symbolic/CSC/CPR prep (383-2021 us); enables live-JVP-verified separable fast exit (SeparableMode::Verified / S04); bounded Attempt-1 Stage-0 reusable probe fixes R3 masking with zero wasted exact stage; refactors every shift cleanly with zero stale numeric authority"
+      },
+      "legality": "eligible"
+    },
+    {
+      "recipe_id": "4b40c3759dcbc4b6148a43cdeb5065040549ee60c966e82240571cfcc7a6e95f",
+      "recipe": {
+        "family": "structured_native",
+        "parameters": {
+          "symbolic_reuse": true,
+          "numeric_refresh": "every_shift",
+          "separable_exit": "checked",
+          "probe": "none"
+        }
+      },
+      "implementation": "a2_cand1_symreuse_sep",
+      "baseline_implementation": "a1_cand2_separator",
+      "score": 0.848,
+      "gain": 0.83,
+      "uncertainty": 0.12,
+      "matched_training_contexts": 0,
+      "requested_contexts": 18,
+      "observations": [],
+      "prior": {
+        "log_gain": 0.83,
+        "uncertainty": 0.12,
+        "basis": "eliminates A1 duplicate symbolic/CSC/CPR prep (383-2021 us); enables live-JVP-verified separable fast exit (SeparableMode::Verified / S04); zero probe overhead when structural routing suffices; refactors every shift cleanly with zero stale numeric authority"
+      },
+      "legality": "eligible"
+    }
+  ],
+  "not_selected": [
+    {
+      "recipe_id": "eb144fdb9fefe542ae1198a6445eccafc008b842d4decd52f021e7fc700c9b9f",
+      "recipe": {
+        "family": "structured_native",
+        "parameters": {
+          "symbolic_reuse": true,
+          "numeric_refresh": "verified_current",
+          "separable_exit": "checked",
+          "probe": "one_reusable_stage"
+        }
+      },
+      "implementation": "a2_recipe_10",
+      "baseline_implementation": "a1_cand2_separator",
+      "score": 0.78,
+      "gain": 0.75,
+      "uncertainty": 0.2,
+      "matched_training_contexts": 0,
+      "requested_contexts": 18,
+      "observations": [],
+      "prior": {
+        "log_gain": 0.75,
+        "uncertainty": 0.2,
+        "basis": "eliminates A1 duplicate symbolic/CSC/CPR prep (383-2021 us); enables live-JVP-verified separable fast exit (SeparableMode::Verified / S04); bounded Attempt-1 Stage-0 reusable probe fixes R3 masking with zero wasted exact stage; same-shift live-residual numeric reuse has narrow adaptive-h hit window + JVP check cost"
+      },
+      "legality": "eligible"
+    },
+    {
+      "recipe_id": "3ce86325694f862fbba610ce3e2cf7862cba6565c99d65b40fcb6e1e09f488c7",
+      "recipe": {
+        "family": "structured_native",
+        "parameters": {
+          "symbolic_reuse": true,
+          "numeric_refresh": "verified_current",
+          "separable_exit": "checked",
+          "probe": "none"
+        }
+      },
+      "implementation": "a2_diag_verified_current_sparse",
+      "baseline_implementation": "a1_cand2_separator",
+      "score": 0.74,
+      "gain": 0.71,
+      "uncertainty": 0.2,
+      "matched_training_contexts": 0,
+      "requested_contexts": 18,
+      "observations": [],
+      "prior": {
+        "log_gain": 0.71,
+        "uncertainty": 0.2,
+        "basis": "eliminates A1 duplicate symbolic/CSC/CPR prep (383-2021 us); enables live-JVP-verified separable fast exit (SeparableMode::Verified / S04); zero probe overhead when structural routing suffices; same-shift live-residual numeric reuse has narrow adaptive-h hit window + JVP check cost"
+      },
+      "legality": "eligible"
+    },
+    {
+      "recipe_id": "36fb6c781b565fdcd0a0989709dfe3ad82b1d94318ee46e23edf7ea6c75c6952",
+      "recipe": {
+        "family": "structured_native",
+        "parameters": {
+          "symbolic_reuse": false,
+          "numeric_refresh": "every_shift",
+          "separable_exit": "checked",
+          "probe": "one_reusable_stage"
+        }
+      },
+      "implementation": "a2_recipe_08",
+      "baseline_implementation": "a1_cand2_separator",
+      "score": 0.5640000000000001,
+      "gain": 0.54,
+      "uncertainty": 0.16,
+      "matched_training_contexts": 0,
+      "requested_contexts": 18,
+      "observations": [],
+      "prior": {
+        "log_gain": 0.54,
+        "uncertainty": 0.16,
+        "basis": "repeats cold symbolic prep; enables live-JVP-verified separable fast exit (SeparableMode::Verified / S04); bounded Attempt-1 Stage-0 reusable probe fixes R3 masking with zero wasted exact stage; refactors every shift cleanly with zero stale numeric authority"
+      },
+      "legality": "eligible"
+    },
+    {
+      "recipe_id": "29bcebad0e919222745ef4e283143ca6cefa1623d03677de485b1d8df07984dc",
+      "recipe": {
+        "family": "structured_native",
+        "parameters": {
+          "symbolic_reuse": true,
+          "numeric_refresh": "every_shift",
+          "separable_exit": "off",
+          "probe": "one_reusable_stage"
+        }
+      },
+      "implementation": "a2_recipe_05",
+      "baseline_implementation": "a1_cand2_separator",
+      "score": 0.544,
+      "gain": 0.52,
+      "uncertainty": 0.16,
+      "matched_training_contexts": 0,
+      "requested_contexts": 18,
+      "observations": [],
+      "prior": {
+        "log_gain": 0.52,
+        "uncertainty": 0.16,
+        "basis": "eliminates A1 duplicate symbolic/CSC/CPR prep (383-2021 us); disables separable fast exit; bounded Attempt-1 Stage-0 reusable probe fixes R3 masking with zero wasted exact stage; refactors every shift cleanly with zero stale numeric authority"
+      },
+      "legality": "eligible"
+    },
+    {
+      "recipe_id": "d52b3ef447518a882bcb38e234de78ed9b0a5ac2e2a4fb8f126d8441e064f87e",
+      "recipe": {
+        "family": "structured_native",
+        "parameters": {
+          "symbolic_reuse": false,
+          "numeric_refresh": "every_shift",
+          "separable_exit": "checked",
+          "probe": "none"
+        }
+      },
+      "implementation": "a2_recipe_02",
+      "baseline_implementation": "a1_cand2_separator",
+      "score": 0.518,
+      "gain": 0.5,
+      "uncertainty": 0.12,
+      "matched_training_contexts": 0,
+      "requested_contexts": 18,
+      "observations": [],
+      "prior": {
+        "log_gain": 0.5,
+        "uncertainty": 0.12,
+        "basis": "repeats cold symbolic prep; enables live-JVP-verified separable fast exit (SeparableMode::Verified / S04); zero probe overhead when structural routing suffices; refactors every shift cleanly with zero stale numeric authority"
+      },
+      "legality": "eligible"
+    },
+    {
+      "recipe_id": "2f9aaeea91d0fc510da91b0c405f0f96f0461820949caf4e05f7dbc57b140a51",
+      "recipe": {
+        "family": "structured_native",
+        "parameters": {
+          "symbolic_reuse": true,
+          "numeric_refresh": "every_shift",
+          "separable_exit": "off",
+          "probe": "none"
+        }
+      },
+      "implementation": "a2_recipe_03",
+      "baseline_implementation": "a1_cand2_separator",
+      "score": 0.498,
+      "gain": 0.48,
+      "uncertainty": 0.12,
+      "matched_training_contexts": 0,
+      "requested_contexts": 18,
+      "observations": [],
+      "prior": {
+        "log_gain": 0.48,
+        "uncertainty": 0.12,
+        "basis": "eliminates A1 duplicate symbolic/CSC/CPR prep (383-2021 us); disables separable fast exit; zero probe overhead when structural routing suffices; refactors every shift cleanly with zero stale numeric authority"
+      },
+      "legality": "eligible"
+    },
+    {
+      "recipe_id": "769e5c31802e4a2563b0cc9e7a26878f7e3887fb193f8249ff4e8baccb21fce0",
+      "recipe": {
+        "family": "structured_native",
+        "parameters": {
+          "symbolic_reuse": false,
+          "numeric_refresh": "verified_current",
+          "separable_exit": "checked",
+          "probe": "none"
+        }
+      },
+      "implementation": "a2_recipe_07",
+      "baseline_implementation": "a1_cand2_separator",
+      "score": 0.41000000000000003,
+      "gain": 0.38,
+      "uncertainty": 0.2,
+      "matched_training_contexts": 0,
+      "requested_contexts": 18,
+      "observations": [],
+      "prior": {
+        "log_gain": 0.38,
+        "uncertainty": 0.2,
+        "basis": "repeats cold symbolic prep; enables live-JVP-verified separable fast exit (SeparableMode::Verified / S04); zero probe overhead when structural routing suffices; same-shift live-residual numeric reuse has narrow adaptive-h hit window + JVP check cost"
+      },
+      "legality": "eligible"
+    },
+    {
+      "recipe_id": "2f876b52a7eda0bb757bafe1415cda6d29efa64056c5ebf5abe295e25e436ec2",
+      "recipe": {
+        "family": "structured_native",
+        "parameters": {
+          "symbolic_reuse": true,
+          "numeric_refresh": "verified_current",
+          "separable_exit": "off",
+          "probe": "none"
+        }
+      },
+      "implementation": "a2_recipe_09",
+      "baseline_implementation": "a1_cand2_separator",
+      "score": 0.39,
+      "gain": 0.36,
+      "uncertainty": 0.2,
+      "matched_training_contexts": 0,
+      "requested_contexts": 18,
+      "observations": [],
+      "prior": {
+        "log_gain": 0.36,
+        "uncertainty": 0.2,
+        "basis": "eliminates A1 duplicate symbolic/CSC/CPR prep (383-2021 us); disables separable fast exit; zero probe overhead when structural routing suffices; same-shift live-residual numeric reuse has narrow adaptive-h hit window + JVP check cost"
+      },
+      "legality": "eligible"
+    },
+    {
+      "recipe_id": "0c6fe46298afa5ee004b2d3e2f87fcad478586734670333d3111174643b28d8d",
+      "recipe": {
+        "family": "structured_native",
+        "parameters": {
+          "symbolic_reuse": false,
+          "numeric_refresh": "every_shift",
+          "separable_exit": "off",
+          "probe": "none"
+        }
+      },
+      "implementation": "a2_recipe_06",
+      "baseline_implementation": "a1_cand2_separator",
+      "score": 0.16799999999999998,
+      "gain": 0.15,
+      "uncertainty": 0.12,
+      "matched_training_contexts": 0,
+      "requested_contexts": 18,
+      "observations": [],
+      "prior": {
+        "log_gain": 0.15,
+        "uncertainty": 0.12,
+        "basis": "repeats cold symbolic prep; disables separable fast exit; zero probe overhead when structural routing suffices; refactors every shift cleanly with zero stale numeric authority"
+      },
+      "legality": "eligible"
+    }
+  ],
+  "excluded": [],
+  "learning_scope": "exact contextual train observations only; not holdout/historical or global family posterior",
+  "algorithm": "contextual-budget-v1"
+}

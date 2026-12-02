@@ -1,0 +1,466 @@
+{
+  "schema": "VIGILODE-DUAL-A2-backend_candidates-v1",
+  "node": "A2",
+  "track": "routing",
+  "consumed_nodes": {
+    "A1": "62e0b86ccf68fd4342b130be652cc2c93205f699"
+  },
+  "source_commit": "ae22a3c268cc8fa259895cc2fb88d55eb5e73814",
+  "binary_sha256": "eef0f7af42485cc33df083eef70df36a7c26ecd3272df87c388d40e879e23853",
+  "timing_authority": "diagnostic_only",
+  "mathharness_budgeted_selection": {
+    "total_recipes_enumerated": 11,
+    "recipe_limit": 12,
+    "legal_count": 11,
+    "budget": 2,
+    "actual_budgeted_choice": true,
+    "selected": [
+      {
+        "recipe_id": "338891eba58b70656e2316c6df194c77d7828d8d2a4891667e8f79c8e274d288",
+        "recipe": {
+          "family": "structured_native",
+          "parameters": {
+            "symbolic_reuse": true,
+            "numeric_refresh": "every_shift",
+            "separable_exit": "checked",
+            "probe": "one_reusable_stage"
+          }
+        },
+        "implementation": "a2_cand2_symreuse_sep_stage0probe",
+        "baseline_implementation": "a1_cand2_separator",
+        "score": 0.894,
+        "gain": 0.87,
+        "uncertainty": 0.16,
+        "matched_training_contexts": 0,
+        "requested_contexts": 18,
+        "observations": [],
+        "prior": {
+          "log_gain": 0.87,
+          "uncertainty": 0.16,
+          "basis": "eliminates A1 duplicate symbolic/CSC/CPR prep (383-2021 us); enables live-JVP-verified separable fast exit (SeparableMode::Verified / S04); bounded Attempt-1 Stage-0 reusable probe fixes R3 masking with zero wasted exact stage; refactors every shift cleanly with zero stale numeric authority"
+        },
+        "legality": "eligible"
+      },
+      {
+        "recipe_id": "4b40c3759dcbc4b6148a43cdeb5065040549ee60c966e82240571cfcc7a6e95f",
+        "recipe": {
+          "family": "structured_native",
+          "parameters": {
+            "symbolic_reuse": true,
+            "numeric_refresh": "every_shift",
+            "separable_exit": "checked",
+            "probe": "none"
+          }
+        },
+        "implementation": "a2_cand1_symreuse_sep",
+        "baseline_implementation": "a1_cand2_separator",
+        "score": 0.848,
+        "gain": 0.83,
+        "uncertainty": 0.12,
+        "matched_training_contexts": 0,
+        "requested_contexts": 18,
+        "observations": [],
+        "prior": {
+          "log_gain": 0.83,
+          "uncertainty": 0.12,
+          "basis": "eliminates A1 duplicate symbolic/CSC/CPR prep (383-2021 us); enables live-JVP-verified separable fast exit (SeparableMode::Verified / S04); zero probe overhead when structural routing suffices; refactors every shift cleanly with zero stale numeric authority"
+        },
+        "legality": "eligible"
+      }
+    ]
+  },
+  "native_candidates": [
+    {
+      "id": "a2_cand1_symreuse_sep",
+      "recipe_id": "4b40c3759dcbc4b6148a43cdeb5065040549ee60c966e82240571cfcc7a6e95f",
+      "mechanism": "Prepared fixed-symbolic SparseLuStageClient reuse (PreparedSparseCache + Rodas5p::solve_prepared_sparse + SparseLuStageClient::reset_numeric_state) combined with live-JVP-verified separable fast exit (SeparableStages::Verified PairedReal on periodic/sphere, S04 on Dirichlet); zero live runtime probe.",
+      "warm_wall_vs_rc2_banded": {
+        "n": 18,
+        "geomean": 5.142192868919016,
+        "median": 5.916919570447979,
+        "min": 1.0822515704432538,
+        "max": 106.56376388683385
+      },
+      "warm_wall_vs_a1_cand2_separator": {
+        "n": 18,
+        "geomean": 1.1590432810553493,
+        "median": 1.1083112608168726,
+        "min": 1.0392889801098815,
+        "max": 1.90421186512344
+      },
+      "cold_wall_vs_a1_cand2_separator": {
+        "n": 10,
+        "geomean": 1.0875164439950304,
+        "median": 1.027978535713177,
+        "min": 0.9485960928435617,
+        "max": 1.735666566760164
+      },
+      "oracle_regret": {
+        "n": 18,
+        "geomean_slowdown": 1.0284338447772183,
+        "median_slowdown": 1.0132923651349581,
+        "worst_case": "PER_W2",
+        "worst_slowdown": 1.3486072000539238,
+        "per_case": {
+          "E2": 0.9747439616408983,
+          "E3": 0.9891612783873056,
+          "W2": 1.0258348391997003,
+          "W3": 1.017018015982656,
+          "N2": 1.0214315618221423,
+          "N3": 1.0082312095979196,
+          "X2": 1.0226293363836239,
+          "R3": 1.0134721598415348,
+          "S03_A2": 1.0266357162671085,
+          "S03_A4": 1.0131125704283817,
+          "S03_C1": 1.0209507891360325,
+          "S03_D1": 1.0082535101068633,
+          "PER_E2": 1.0010760573805886,
+          "PER_W2": 1.3486072000539238,
+          "SPH_16x32_E": 1.006928578558805,
+          "SPH_16x32_V": 1.0537091554744429,
+          "SPH_32x64_E": 1.005249698930948,
+          "SPH_32x64_V": 1.0007295176581283
+        }
+      },
+      "counts_as_g0": false
+    },
+    {
+      "id": "a2_cand2_symreuse_sep_stage0probe",
+      "recipe_id": "338891eba58b70656e2316c6df194c77d7828d8d2a4891667e8f79c8e274d288",
+      "mechanism": "Prepared fixed-symbolic SparseLuStageClient reuse + live-JVP-verified separable fast exit + bounded Attempt-1 Stage-0 reusable probe (Stage0ProbeReceipt via Rodas5pMfFastWorkspace::probe_stage0_reusable), consuming Stage 0 directly when matching (t0, y0, h0, epoch) and charging probe counters even when refused or routed to sparse/p2.",
+      "warm_wall_vs_rc2_banded": {
+        "n": 18,
+        "geomean": 4.979321650208426,
+        "median": 5.877708297837085,
+        "min": 1.0652088562670867,
+        "max": 105.84355332865012
+      },
+      "warm_wall_vs_a1_cand2_separator": {
+        "n": 18,
+        "geomean": 1.1226807522403364,
+        "median": 1.101603104367638,
+        "min": 0.9926876710662946,
+        "max": 1.907045282633975
+      },
+      "cold_wall_vs_a1_cand2_separator": {
+        "n": 10,
+        "geomean": 1.0670140704163333,
+        "median": 1.0306735777357756,
+        "min": 0.9317767600098978,
+        "max": 1.7594458502118446
+      },
+      "oracle_regret": {
+        "n": 18,
+        "geomean_slowdown": 1.0628679920874886,
+        "median_slowdown": 1.0145944199524726,
+        "worst_case": "PER_W2",
+        "worst_slowdown": 1.3474247473626284,
+        "per_case": {
+          "E2": 0.9878400234767153,
+          "E3": 0.9863918683266361,
+          "W2": 1.0227663559901459,
+          "W3": 1.237026882546094,
+          "N2": 1.015536891896584,
+          "N3": 1.1688502969703787,
+          "X2": 1.0125077928909791,
+          "R3": 1.0117106199810693,
+          "S03_A2": 1.045840621186132,
+          "S03_A4": 1.0026420013715884,
+          "S03_C1": 1.0164729516611286,
+          "S03_D1": 1.013651948008361,
+          "PER_E2": 1.0049439239311964,
+          "PER_W2": 1.3474247473626284,
+          "SPH_16x32_E": 1.002350767725309,
+          "SPH_16x32_V": 1.0400831887909983,
+          "SPH_32x64_E": 0.9986785842972796,
+          "SPH_32x64_V": 1.3124144033725855
+        }
+      },
+      "r3_regret_fix": {
+        "a1_cand2_separator_r3_slowdown_vs_oracle": 1.9252420530174637,
+        "a2_cand2_r3_slowdown_vs_oracle": 1.0117106199810693,
+        "a2_cand2_r3_chosen_arm": "p2"
+      },
+      "counts_as_g0": false
+    }
+  ],
+  "diagnostic_ablation_arms": {
+    "sparse_lu_sym_reuse": {
+      "warm_wall_vs_sparse_lu_cold_flop": {
+        "n": 18,
+        "geomean": 1.061801295964699,
+        "median": 1.058434814579127,
+        "min": 1.0283114689966433,
+        "max": 1.1285056785218122
+      },
+      "warm_wall_vs_sparse_lu_greedy": {
+        "n": 18,
+        "geomean": 1.6271638896709806,
+        "median": 1.5524007184961155,
+        "min": 1.0183581146380516,
+        "max": 2.5866627138508926
+      }
+    },
+    "verified_current_sparse": {
+      "mechanism": "VerifiedCurrentSparseClient (numeric_refresh=verified_current): same-(t,y,epoch,shift) numeric reuse gated by live JVP residual check; zero stale numeric authority.",
+      "warm_wall_vs_sparse_lu_cold_flop": {
+        "n": 18,
+        "geomean": 1.0649257137916524,
+        "median": 1.064488633923426,
+        "min": 1.0310691933103509,
+        "max": 1.140781986451464
+      },
+      "telemetry_by_case": {
+        "E2": {
+          "factor_calls": 16,
+          "linearize_calls": 16,
+          "residual_rejections": 0,
+          "shift_invalidations": 15,
+          "state_invalidations": 15,
+          "verification_jvps": 0,
+          "verified_reuses": 0
+        },
+        "E3": {
+          "factor_calls": 12,
+          "linearize_calls": 12,
+          "residual_rejections": 0,
+          "shift_invalidations": 11,
+          "state_invalidations": 11,
+          "verification_jvps": 0,
+          "verified_reuses": 0
+        },
+        "W2": {
+          "factor_calls": 15,
+          "linearize_calls": 15,
+          "residual_rejections": 0,
+          "shift_invalidations": 14,
+          "state_invalidations": 14,
+          "verification_jvps": 0,
+          "verified_reuses": 0
+        },
+        "W3": {
+          "factor_calls": 12,
+          "linearize_calls": 12,
+          "residual_rejections": 0,
+          "shift_invalidations": 11,
+          "state_invalidations": 11,
+          "verification_jvps": 0,
+          "verified_reuses": 0
+        },
+        "N2": {
+          "factor_calls": 15,
+          "linearize_calls": 15,
+          "residual_rejections": 0,
+          "shift_invalidations": 14,
+          "state_invalidations": 14,
+          "verification_jvps": 0,
+          "verified_reuses": 0
+        },
+        "N3": {
+          "factor_calls": 12,
+          "linearize_calls": 12,
+          "residual_rejections": 0,
+          "shift_invalidations": 11,
+          "state_invalidations": 11,
+          "verification_jvps": 0,
+          "verified_reuses": 0
+        },
+        "X2": {
+          "factor_calls": 16,
+          "linearize_calls": 16,
+          "residual_rejections": 0,
+          "shift_invalidations": 15,
+          "state_invalidations": 15,
+          "verification_jvps": 0,
+          "verified_reuses": 0
+        },
+        "R3": {
+          "factor_calls": 21,
+          "linearize_calls": 21,
+          "residual_rejections": 0,
+          "shift_invalidations": 20,
+          "state_invalidations": 20,
+          "verification_jvps": 0,
+          "verified_reuses": 0
+        },
+        "S03_A2": {
+          "factor_calls": 16,
+          "linearize_calls": 16,
+          "residual_rejections": 0,
+          "shift_invalidations": 15,
+          "state_invalidations": 15,
+          "verification_jvps": 0,
+          "verified_reuses": 0
+        },
+        "S03_A4": {
+          "factor_calls": 16,
+          "linearize_calls": 16,
+          "residual_rejections": 0,
+          "shift_invalidations": 15,
+          "state_invalidations": 15,
+          "verification_jvps": 0,
+          "verified_reuses": 0
+        },
+        "S03_C1": {
+          "factor_calls": 22,
+          "linearize_calls": 22,
+          "residual_rejections": 0,
+          "shift_invalidations": 21,
+          "state_invalidations": 21,
+          "verification_jvps": 0,
+          "verified_reuses": 0
+        },
+        "S03_D1": {
+          "factor_calls": 14,
+          "linearize_calls": 14,
+          "residual_rejections": 0,
+          "shift_invalidations": 13,
+          "state_invalidations": 13,
+          "verification_jvps": 0,
+          "verified_reuses": 0
+        },
+        "PER_E2": {
+          "factor_calls": 15,
+          "linearize_calls": 15,
+          "residual_rejections": 0,
+          "shift_invalidations": 14,
+          "state_invalidations": 14,
+          "verification_jvps": 0,
+          "verified_reuses": 0
+        },
+        "PER_W2": {
+          "factor_calls": 20,
+          "linearize_calls": 20,
+          "residual_rejections": 0,
+          "shift_invalidations": 19,
+          "state_invalidations": 19,
+          "verification_jvps": 0,
+          "verified_reuses": 0
+        },
+        "SPH_16x32_E": {
+          "factor_calls": 9,
+          "linearize_calls": 9,
+          "residual_rejections": 0,
+          "shift_invalidations": 8,
+          "state_invalidations": 8,
+          "verification_jvps": 0,
+          "verified_reuses": 0
+        },
+        "SPH_16x32_V": {
+          "factor_calls": 10,
+          "linearize_calls": 10,
+          "residual_rejections": 0,
+          "shift_invalidations": 9,
+          "state_invalidations": 9,
+          "verification_jvps": 0,
+          "verified_reuses": 0
+        },
+        "SPH_32x64_E": {
+          "factor_calls": 9,
+          "linearize_calls": 9,
+          "residual_rejections": 0,
+          "shift_invalidations": 8,
+          "state_invalidations": 8,
+          "verification_jvps": 0,
+          "verified_reuses": 0
+        },
+        "SPH_32x64_V": {
+          "factor_calls": 10,
+          "linearize_calls": 10,
+          "residual_rejections": 0,
+          "shift_invalidations": 9,
+          "state_invalidations": 9,
+          "verification_jvps": 0,
+          "verified_reuses": 0
+        }
+      }
+    },
+    "separable_verified_paired": {
+      "supported_cases": [
+        "PER_E2",
+        "SPH_16x32_E",
+        "SPH_32x64_E"
+      ],
+      "refused_cases": [
+        "E2",
+        "E3",
+        "W2",
+        "W3",
+        "N2",
+        "N3",
+        "X2",
+        "R3",
+        "S03_A2",
+        "S03_A4",
+        "S03_C1",
+        "S03_D1"
+      ],
+      "warm_wall_vs_rc2_banded": {
+        "n": 3,
+        "geomean": 24.13721069152899,
+        "median": 19.61612583374465,
+        "min": 6.739718619152581,
+        "max": 106.36683580491459
+      },
+      "warm_wall_vs_sparse_lu_cold_flop": {
+        "n": 3,
+        "geomean": 7.42125455440515,
+        "median": 7.15654155442831,
+        "min": 5.721947269087166,
+        "max": 9.981250076343338
+      }
+    },
+    "longitude_pc_reuse": {
+      "supported_cases": [
+        "SPH_16x32_E",
+        "SPH_16x32_V",
+        "SPH_32x64_E",
+        "SPH_32x64_V"
+      ],
+      "refused_cases": [
+        "E2",
+        "E3",
+        "W2",
+        "W3",
+        "N2",
+        "N3",
+        "X2",
+        "R3",
+        "S03_A2",
+        "S03_A4",
+        "S03_C1",
+        "S03_D1",
+        "PER_E2",
+        "PER_W2"
+      ]
+    }
+  },
+  "a1_baseline_regret": {
+    "n": 18,
+    "geomean_slowdown": 1.191768031252832,
+    "median_slowdown": 1.1343317032255475,
+    "worst_case": "R3",
+    "worst_slowdown": 1.9252420530174637,
+    "per_case": {
+      "E2": 1.0191649388409043,
+      "E3": 1.0361756054061682,
+      "W2": 1.1320461218408913,
+      "W3": 1.2291962588366343,
+      "N2": 1.1174349734711555,
+      "N3": 1.1675103797810353,
+      "X2": 1.1179588529585793,
+      "R3": 1.9252420530174637,
+      "S03_A2": 1.1370070105659331,
+      "S03_A4": 1.123658118795214,
+      "S03_C1": 1.1186694874230219,
+      "S03_D1": 1.0675048061745578,
+      "PER_E2": 1.148045086271168,
+      "PER_W2": 1.426982029495076,
+      "SPH_16x32_E": 1.136617284610204,
+      "SPH_16x32_V": 1.3562662572406958,
+      "SPH_32x64_E": 1.1309434593005334,
+      "SPH_32x64_V": 1.308119095869334
+    }
+  },
+  "a3_handoff_recommendation": "Carry both prepared fixed-symbolic SparseLuStageClient reuse (PreparedSparseCache) and SeparableMode::Verified / Stage0ProbeReceipt into A3; do NOT promote verified_current_sparse numeric caching for continuously varying adaptive h (adaptive shifts invalidate every step)."
+}

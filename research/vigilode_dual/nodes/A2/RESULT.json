@@ -1,0 +1,161 @@
+{
+  "node": "A2",
+  "outcome": "COMPLETED_POSITIVE_SCOPED",
+  "consumed_nodes": {
+    "A1": "62e0b86ccf68fd4342b130be652cc2c93205f699"
+  },
+  "scope": "Structure-conditioned backend economy (prepared fixed-symbolic SparseLuStageClient reuse, live-JVP-verified SeparableMode::Verified fast exit, bounded Attempt-1 Stage-0 reusable probe Stage0ProbeReceipt, and diagnostic VerifiedCurrentSparseClient) evaluated strictly on 18 non-holdout Track A training cases. Zero A_holdout cases executed; zero production defaults altered; Track A Jacobian assembly never counted as G0.",
+  "claim_status": "scoped_training_backend_and_probe_economy_win; explicit_jacobian_assembly_track_A_only_not_G0; original_G0_not_requalified; holdout_untouched",
+  "reason": "All A2 R1-R10 and C1-C10 contracts executed with symbolic proofs, MathHarness budgeted choice (2 of 11 recipes), 67/67 focused & regression Rust tests, verified Periodic/Sphere mass conservation (<=1e-14), and 540 verified training observations. a2_cand1_symreuse_sep achieves 5.14x geomean warm speedup vs rc2_banded (1.16x vs a1_cand2_separator), and a2_cand2_symreuse_sep_stage0probe achieves 4.98x vs rc2_banded while eliminating A1's R3 regret (1.93x -> 1.01x, worst regret 1.35x on PER_W2). Diagnostic verified_current_sparse establishes negative evidence for adaptive variable-h numeric factor caching (1.06x vs cold sparse with symbolic reuse preserved).",
+  "actual_commands": [
+    "git worktree add -b research/vigilode-dual-a2-20261202 /home/cosmosapjw/worktrees/vigilode-dual-a2-20261202 62e0b86ccf68fd4342b130be652cc2c93205f699",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/A2/run_a2_theory.py",
+    "CARGO_TARGET_DIR=/tmp/vigilode-dual-a2-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor test --frozen -p vigilode --test a2_backend_and_probe_contracts --test a1_feature_and_legality_contracts --test uc_sparse_route_contracts --test unified_frontend_contracts",
+    "CARGO_TARGET_DIR=/tmp/vigilode-dual-a2-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor test --frozen -p rodas5p-core --test uc_sparse_lu_path_contracts",
+    "CARGO_TARGET_DIR=/tmp/vigilode-dual-a2-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor test --frozen -p rodas5p-integrators --test uc_mf_preconditioner_slot_contracts --test s04_defect_contracts",
+    "CARGO_TARGET_DIR=/tmp/vigilode-dual-a2-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor build --frozen -p vigilode --profile measurement --example dual_a2_backend",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/A2/run_a2.py ae22a3c268cc8fa259895cc2fb88d55eb5e73814 eef0f7af42485cc33df083eef70df36a7c26ecd3272df87c388d40e879e23853",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/A2/build_a2_artifacts.py"
+  ],
+  "resource_limits": {
+    "node_wall_cap_hours": 6,
+    "observed_campaign_wall_seconds": 253.0827861808939,
+    "max_native_new_candidates": 2,
+    "actual_native_new_candidates": 2,
+    "max_theory_recipes": 12,
+    "actual_theory_recipes": 11,
+    "threads": 1,
+    "pinned_cpu": 0,
+    "warmups": 3,
+    "blocks": 5,
+    "cold_blocks": 3
+  },
+  "next_action": "Await explicit owner authorization before starting Wave 3 (A3 || G3); A3 consumes A2 backend_candidates, cost_surface, and native_probe_contract.",
+  "stages": {
+    "R1": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A2/raw/symbolic_a2_checks.json",
+      "reason": "Selected fixed-symbolic sparse reuse, checked separable fast exit, and bounded Stage-0 reusable probe from A1 measured bottlenecks."
+    },
+    "R2": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A2/native_probe_contract.json",
+      "reason": "Reused existing SparseLuStageClient, SeparableStages::Verified (PairedReal/Complex/ring), and LongitudeLinePreconditioner seams without duplication."
+    },
+    "R3": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A2/raw/symbolic_a2_checks.json",
+      "reason": "Bound shift W=zI-J and fixed pattern invalidation rules; proved stale shift reuse yields O(|z-z_prev|) residual defect."
+    },
+    "R4": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A2/raw/mutations.json",
+      "reason": "Screened 11 <= 12 structured_native grammar recipes across symbolic_reuse, numeric_refresh, separable_exit, and probe."
+    },
+    "R5": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A2/raw/symbolic_a2_checks.json",
+      "reason": "Derived exact symbolic reuse savings, reusable Stage-0 probe net overhead/debit, and live current-shift residual equations."
+    },
+    "R6": {
+      "status": "DONE",
+      "evidence": "crates/vigilode/tests/a2_backend_and_probe_contracts.rs",
+      "reason": "Checked adverse domains: pattern alias/undeclared entry, stale h/epoch/y0, tighter receiver tolerance, nonseparable reaction in Verified mode, and invalid PC shift."
+    },
+    "R7": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A2/raw/r7_stage_econ.json",
+      "reason": "Measured separated symbolic, reset, assembly, numeric factor, tri-solve, separable FFT, longitude PC, and Stage-0 probe micro-phases on non-holdout cases."
+    },
+    "R8": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A2/raw/choose_receipt.json",
+      "reason": "Executed actual MathHarness budgeted selection (2 of 11 recipes, actual_budgeted_choice=true) selecting a2_cand1_symreuse_sep and a2_cand2_symreuse_sep_stage0probe."
+    },
+    "R9": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A2/native_probe_contract.json",
+      "reason": "Specified immutable pattern/symbolic ownership, attempt-local numeric reset, and Stage0ProbeReceipt memory/invalidation contract."
+    },
+    "R10": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A2/backend_candidates.json",
+      "reason": "Separated mathematical admissibility from measured utility (retaining negative diagnostic evidence on verified_current_sparse)."
+    },
+    "C1": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A2/cost_surface.json",
+      "reason": "Frozen 14-arm ablation matrix covering rc2_banded, sparse greedy/cold/symreuse/verified_current, separable paired/complex, longitude PC, p2/pc_reuse/s04_dc1, a1_cand2, and both A2 candidates."
+    },
+    "C2": {
+      "status": "DONE",
+      "evidence": "crates/rodas5p-integrators/src/stage_clients/sparse_lu.rs",
+      "reason": "Mapped symbolic prepare/reset/factor/solve and SeparableStages::Verified / LongitudeLinePreconditioner without duplicating existing kernels."
+    },
+    "C3": {
+      "status": "DONE",
+      "evidence": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+      "reason": "Designed and implemented bounded single-action Stage0ProbeReceipt consumed strictly on Attempt 1 Stage 0 with receiver tolerance check and full work accounting."
+    },
+    "C4": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A2/run_a2.py",
+      "reason": "Locked 18 non-holdout training cases, 6-rtol timing-blind calibration, rotated interleaved warm blocks + cold blocks, and core-0 pinning; zero A_holdout cases."
+    },
+    "C5": {
+      "status": "DONE",
+      "evidence": "crates/vigilode/src/routing_a2.rs",
+      "reason": "Implemented opt-in PreparedSparseCache, Rodas5p::solve_prepared_sparse, solve_verified_current_sparse, A2CandidatePolicy, and VerifiedCurrentSparseClient with zero default changes."
+    },
+    "C6": {
+      "status": "DONE",
+      "evidence": "crates/vigilode/tests/a2_backend_and_probe_contracts.rs",
+      "reason": "Passed 67/67 focused A2 and sparse/separable/frontend regression tests plus rustfmt and 0-warning clippy on A2 targets."
+    },
+    "C7": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A2/raw/c7_physics_check.json",
+      "reason": "Verified <=1e-14 operator parity across 18 cases and Periodic/Sphere stage & trajectory mass conservation/decay plus Dirichlet decay."
+    },
+    "C8": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A2/observations.jsonl",
+      "reason": "Measured full adaptive rotated-interleaved warm & cold economics across 18 cases with 540 replay-verified observations and Pareto receipts."
+    },
+    "C9": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A2/raw/c9_review.json",
+      "reason": "Independent read-only C9 audit (e074b581) confirmed frozen/default/holdout integrity and core A2 mechanisms while surfacing 4 repairable MAJOR defects and 6 MINOR items; all 4 MAJORs, all 6 MINORs, and RESULT.json ports/identities schema were resolved in a single bounded repair pass (ae22a3c2, 67/67 Rust tests PASS) and re-measured with rotated interleaved single-core blocks, justifying COMPLETED_POSITIVE_SCOPED."
+    },
+    "C10": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/A2/backend_candidates.json",
+      "reason": "Published backend_candidates.json, cost_surface.json, native_probe_contract.json, observations.jsonl, REPORT.md, and RESULT.json with A4 lock untouched."
+    }
+  },
+  "ports": {
+    "backend_candidates": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/A2/backend_candidates.json",
+      "sha256": "06500242a8fd14ac6e8d26948698e25db36e8f9485a20982b5398af5023a83e4"
+    },
+    "cost_surface": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/A2/cost_surface.json",
+      "sha256": "80538782e4d237a5c2d39adad4229fc4d2f6b2cc7c79ab501a9f53fa946b24e0"
+    },
+    "native_probe_contract": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/A2/native_probe_contract.json",
+      "sha256": "9c51a8ace2f4464f83fa726608ec9e839c5461f3cab0aabe43269fe1900491ae"
+    }
+  },
+  "identities": {
+    "base_plan_commit": "17dc68123cc06864f543aeacaa732ce6ecccd565",
+    "a1_commit": "62e0b86ccf68fd4342b130be652cc2c93205f699",
+    "source_commit": "ae22a3c268cc8fa259895cc2fb88d55eb5e73814",
+    "binary_sha256": "eef0f7af42485cc33df083eef70df36a7c26ecd3272df87c388d40e879e23853",
+    "report_sha256": "a4902d0eaecdc3e40087057389dbaf0b8874bfe5791bcbe82f0d51779547a803",
+    "observations_sha256": "084af86cd36d6e2507f148498d11d56529fd18c757bb3d71a6fa8eb3ef1147f4"
+  }
+}
