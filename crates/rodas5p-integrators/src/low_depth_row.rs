@@ -746,7 +746,7 @@ impl LowDepthRowFastWorkspace {
             + self.pc_scratch.capacity()
             + self.cached_y.capacity())
             * size_of::<f64>();
-        sparse_bytes + vec_bytes + self.staged.retained_bytes()
+        sparse_bytes + vec_bytes + self.staged.retained_bytes() + self.gmres.retained_bytes()
     }
 
     /// Execute one trial step `(t, y) -> (y_new, y_embedded)` and return the WRMS error ratio.

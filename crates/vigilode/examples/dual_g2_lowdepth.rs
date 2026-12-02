@@ -1147,8 +1147,8 @@ fn typed_failure(error: impl Into<String>, workspace_bytes: Value) -> Value {
 
 fn pexprb_phi_config(n: usize, rtol: f64) -> FusedPhiKrylovConfig {
     FusedPhiKrylovConfig {
-        minimum_dimension: 2.min(n.max(1)),
-        maximum_dimension: n.clamp(2, 48),
+        minimum_dimension: 2,
+        maximum_dimension: (n + 6).clamp(12, 48),
         dimension_increment: 2,
         relative_tolerance: (0.03 * rtol).max(1.0e-12),
         absolute_tolerance: (3.0e-4 * rtol).max(1.0e-14),
@@ -1705,8 +1705,8 @@ fn run_order_ladder() -> Value {
         if c.ode.autonomous {
             let n = c.ode.dimension;
             let phi_cfg = FusedPhiKrylovConfig {
-                minimum_dimension: 2.min(n.max(1)),
-                maximum_dimension: n.clamp(2, 48),
+                minimum_dimension: 2,
+                maximum_dimension: (n + 6).clamp(12, 48),
                 dimension_increment: 2,
                 relative_tolerance: 1.0e-12,
                 absolute_tolerance: 1.0e-14,
