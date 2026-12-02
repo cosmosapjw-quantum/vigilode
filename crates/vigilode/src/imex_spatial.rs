@@ -23,7 +23,7 @@ pub struct SeparableImexLinear {
     grid: DiffusionGrid,
     linear_rate: f64,
     rows: SpatialRows,
-    periodic_upwind_rate: Option<f64>,
+    periodic_central_rate: Option<f64>,
     kernel: DeclaredKernel,
     prepared_shift_bits: Option<u64>,
     inv_shift: f64,
@@ -43,12 +43,19 @@ impl SeparableImexLinear {
 
     /// Construct a separable IMEX linear operator from an existing [`SeparableStages`].
     pub fn from_stages(stages: &SeparableStages, rows: SpatialRows) -> Result<Self, SolveError> {
+        let periodic_central_rate = stages.periodic_upwind_rate();
+        if periodic_central_rate.is_some() && !stages.grid().is_1d_periodic_box() {
+            return Err(SolveError::InvalidInput(
+                "periodic central advection in SeparableImexLinear requires a 1D periodic box"
+                    .into(),
+            ));
+        }
         let kernel = stages.declared_kernel();
         Ok(Self {
             grid: stages.grid().clone(),
             linear_rate: stages.linear_rate(),
             rows,
-            periodic_upwind_rate: stages.periodic_upwind_rate(),
+            periodic_central_rate,
             kernel,
             prepared_shift_bits: None,
             inv_shift: 0.0,
@@ -58,15 +65,15 @@ impl SeparableImexLinear {
 
     /// Rebuild the internal box FFT kernel using `transform` (`PairedReal` or `Complex`).
     pub fn with_box_transform(self, transform: BoxTransform) -> Result<Self, SolveError> {
-        let mut stages = self.grid.separable_stages(self.linear_rate)?;
-        if let Some(v) = self.periodic_upwind_rate {
-            // Reconstruct via periodic_upwind_line? Keep original kernel transform by delegating.
-            let _ = v;
+        if self.periodic_central_rate.is_some() {
             return Err(SolveError::InvalidInput(
                 "with_box_transform on periodic_upwind_line should be set on SeparableStages before SeparableImexLinear::from_stages".into(),
             ));
         }
-        stages = stages.with_box_transform(transform);
+        let stages = self
+            .grid
+            .separable_stages(self.linear_rate)?
+            .with_box_transform(transform);
         Self::from_stages(&stages, self.rows)
     }
 
@@ -84,9 +91,10 @@ impl SeparableImexLinear {
         self.grid
             .apply(y, out, self.rows)
             .map_err(|e| CoreError::InvalidInput(e.to_string()))?;
-        if let Some(v) = self.periodic_upwind_rate
+        if let Some(v) = self.periodic_central_rate
             && v != 0.0
         {
+            debug_assert!(self.grid.is_1d_periodic_box());
             let n = self.grid.dimension();
             for (i, dst) in out.iter_mut().enumerate() {
                 let prev = if i == 0 { n - 1 } else { i - 1 };
@@ -325,9 +333,19 @@ impl ImexStiffLinear for SeparableBlockImexLinear {
             ));
         }
         let mut refactored = false;
-        for block in &mut self.blocks {
-            if block.prepare_shifted_raw(shift)? {
-                refactored = true;
+        for idx in 0..self.blocks.len() {
+            match self.blocks[idx].prepare_shifted_raw(shift) {
+                Ok(changed) => {
+                    if changed {
+                        refactored = true;
+                    }
+                }
+                Err(e) => {
+                    for b in &mut self.blocks {
+                        b.prepared_shift_bits = None;
+                    }
+                    return Err(e);
+                }
             }
         }
         if refactored {

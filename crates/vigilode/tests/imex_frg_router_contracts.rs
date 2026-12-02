@@ -48,10 +48,10 @@ use vigilode::routing_a1::A1Geometry;
 use vigilode::routing_a3::{
     A3SelectedArm, CausalRouteDescriptor, CausalRoutePolicy, CausalRouteWorkspace,
 };
-use vigilode::spatial::{DiffusionGrid, SeparablePreconditioner, SpatialRows};
+use vigilode::spatial::{DiffusionGrid, SeparablePreconditioner, SeparableStages, SpatialRows};
 use vigilode::{
-    Atol, CallbackError, Jacobian, Options, Problem, SeparableBlockImexLinear, SeparableImexLinear,
-    SolveError, SparseLuPath, VigilODE,
+    Atol, CallbackError, Jacobian, Options, Problem, Rodas5p, SeparableBlockImexLinear,
+    SeparableImexLinear, SolveError, SparseLuPath, VigilODE,
 };
 
 struct CountingAlloc;
@@ -1221,5 +1221,216 @@ fn legacy_policies_and_shipped_solvers_unchanged() {
         cb.load(Ordering::SeqCst),
         0,
         "legacy pre-validation refusals must execute 0 callbacks"
+    );
+}
+
+#[test]
+fn shipped_defaults_unchanged_and_negative_controls() {
+    // 1. Default-path differential / determinism verification across shipped defaults:
+    //    Rodas5p::solve, VigilODE::solve, VigilODE::solve_sparse, VigilODE::solve_separable, Cand1StaticTx.
+    let n_box = [12_usize, 12];
+    let exact = BoxModel::new(n_box.to_vec(), 1.0, 0.025, 0.2, 0.0, true);
+    let p_sparse = exact.problem(true, None);
+    let p_jvp = exact.problem(false, None);
+    let stages = DiffusionGrid::periodic_box::<2>([12, 12], [1.0, 1.0], [0.025, 0.025])
+        .unwrap()
+        .separable_stages(-DECAY)
+        .unwrap();
+    let opts = Options {
+        rtol: 1.0e-5,
+        atol: Atol::Scalar(1.0e-8),
+        h0: 1.0e-4,
+        max_steps: 4_000,
+        ..Options::default()
+    };
+
+    let s_rodas = Rodas5p::solve(&p_jvp, (0.0, exact.duration), &exact.y0, &opts).unwrap();
+    let s_default = VigilODE::solve(&p_jvp, (0.0, exact.duration), &exact.y0, &opts).unwrap();
+    let s_sparse = VigilODE::solve_sparse(
+        &p_sparse,
+        (0.0, exact.duration),
+        &exact.y0,
+        &opts,
+        SparseLuPath::FlopThreshold,
+    )
+    .unwrap();
+    let s_sep =
+        VigilODE::solve_separable(&p_sparse, (0.0, exact.duration), &exact.y0, &opts, &stages)
+            .unwrap();
+    let cand1_desc = CausalRouteDescriptor::new()
+        .with_separable_stages(&stages)
+        .with_geometry_hint(exact.geometry());
+    let s_cand1 = VigilODE::solve_routed_causal(
+        &p_sparse,
+        (0.0, exact.duration),
+        &exact.y0,
+        &opts,
+        CausalRoutePolicy::Cand1StaticTx,
+        &cand1_desc,
+    )
+    .unwrap();
+
+    assert!(s_default.success());
+    for sol in [&s_rodas, &s_sparse, &s_sep, &s_cand1.solution] {
+        assert!(sol.is_success());
+    }
+    // Bit-identical across Rodas5p::solve and VigilODE::solve default route:
+    assert_eq!(s_rodas.stats.counters, s_default.stats().counters);
+    let y_rodas = s_rodas.final_state().unwrap();
+    let y_default = s_default.final_state().unwrap();
+    for (a, b) in y_rodas.iter().zip(y_default) {
+        assert_eq!(a.to_bits(), b.to_bits());
+    }
+    // Sparse, separable, and Cand1StaticTx match tight agreement:
+    assert!(rel_l2_err(s_sparse.final_state().unwrap(), y_rodas) < 1.0e-5);
+    assert!(rel_l2_err(s_sep.final_state().unwrap(), y_rodas) < 1.0e-5);
+    assert!(rel_l2_err(s_cand1.solution.final_state().unwrap(), y_rodas) < 1.0e-5);
+
+    // 2. Negative control: deliberately anisotropic non-separable 2D operator
+    //    (x-diff = 0.01, y-diff = 2.0, K = 12.0) vs isotropic separable PC
+    //    MUST refuse S04Dc1 (theta_sep_hi > 0.50) and fall back to P2FrgCurrentW / SparseLuSymReuse.
+    let nx = 16_usize;
+    let ny = 16_usize;
+    let n_aniso = nx * ny;
+    let hx = 1.0 / nx as f64;
+    let hy = 1.0 / ny as f64;
+    let rx_base = 0.01 / (hx * hx);
+    let ry_base = 2.0 / (hy * hy);
+    let k_aniso = 12.0_f64;
+    let y0_aniso: Vec<f64> = (0..n_aniso)
+        .map(|idx| {
+            let ix = idx % nx;
+            let iy = idx / nx;
+            0.2 + 0.1 * (TAU * ix as f64 / nx as f64).cos() * (TAU * iy as f64 / ny as f64).sin()
+        })
+        .collect();
+    let apply_aniso = move |v: &[f64], out: &mut [f64]| {
+        for iy in 0..ny {
+            for ix in 0..nx {
+                let idx = iy * nx + ix;
+                let mult = if ix < nx / 2 { 1.0 / k_aniso } else { k_aniso };
+                let xm = iy * nx + (ix + nx - 1) % nx;
+                let xp = iy * nx + (ix + 1) % nx;
+                let ym = ((iy + ny - 1) % ny) * nx + ix;
+                let yp = ((iy + 1) % ny) * nx + ix;
+                out[idx] = -DECAY * v[idx]
+                    + rx_base * mult * (v[xm] - 2.0 * v[idx] + v[xp])
+                    + ry_base * mult * (v[ym] - 2.0 * v[idx] + v[yp]);
+            }
+        }
+    };
+    let p_aniso_mf = Problem::new(n_aniso, move |_t, y, out| {
+        apply_aniso(y, out);
+        Ok(())
+    })
+    .autonomous()
+    .jacobian(Jacobian::jvp(move |_t, _y, v, out| {
+        apply_aniso(v, out);
+        Ok(())
+    }));
+    // Isotropic mismatch PC (rates [0.01, 0.01]):
+    let iso_pc = DiffusionGrid::periodic_box::<2>([nx, ny], [1.0, 1.0], [0.01, 0.01])
+        .unwrap()
+        .separable_stages(-DECAY)
+        .unwrap()
+        .as_preconditioner();
+    let aniso_desc = CausalRouteDescriptor::new()
+        .with_separable_pc(&iso_pc)
+        .with_geometry_hint(A1Geometry::CartesianPeriodic {
+            shape: vec![nx, ny],
+        });
+    let aniso_routed = VigilODE::solve_routed_causal(
+        &p_aniso_mf,
+        (0.0, 0.2),
+        &y0_aniso,
+        &opts,
+        CausalRoutePolicy::FrgImexPencilTx,
+        &aniso_desc,
+    )
+    .unwrap();
+    assert!(aniso_routed.solution.is_success());
+    let aniso_probe = aniso_routed
+        .decision
+        .pencil_probe
+        .as_ref()
+        .expect("anisotropic 2D probe report");
+    let theta_aniso = aniso_probe.theta_sep_hi.expect("theta_sep_hi measured");
+    assert!(
+        theta_aniso > 0.50,
+        "expected theta_sep_hi > 0.50 on anisotropic non-separable 2D operator, got {theta_aniso}"
+    );
+    assert_eq!(aniso_probe.sep_decision, Some(ChamberDecision::RefuseFast));
+    assert_eq!(aniso_routed.decision.arm, A3SelectedArm::P2FrgCurrentW);
+
+    // 3. Recoverable probe JVP failure falls back cleanly to conservative arm instead of aborting.
+    let probe_fail_once = Arc::new(AtomicU64::new(0));
+    let probe_fail_cb = Arc::clone(&probe_fail_once);
+    let m_rec = BoxModel::new(vec![16, 16], 2.5, 0.02, 0.2, 1.0, true);
+    let m_rec_r = m_rec.clone();
+    let m_rec_j = m_rec.clone();
+    let p_rec = Problem::new(m_rec.n, move |_t, y, out| {
+        m_rec_r.rhs(y, out);
+        Ok(())
+    })
+    .autonomous()
+    .jacobian(Jacobian::jvp(move |_t, y, v, out| {
+        if probe_fail_cb.fetch_add(1, Ordering::SeqCst) == 0 {
+            return Err(CallbackError::Recoverable("transient probe failure".into()));
+        }
+        m_rec_j.jvp(y, v, out);
+        Ok(())
+    }));
+    let rec_pc = m_rec.preconditioner();
+    let rec_desc = CausalRouteDescriptor::new()
+        .with_separable_pc(&rec_pc)
+        .with_geometry_hint(m_rec.geometry());
+    let rec_routed = VigilODE::solve_routed_causal(
+        &p_rec,
+        (0.0, m_rec.duration),
+        &m_rec.y0,
+        &opts,
+        CausalRoutePolicy::FrgImexPencilTx,
+        &rec_desc,
+    )
+    .unwrap();
+    assert!(rec_routed.solution.is_success());
+    assert_eq!(
+        rec_routed
+            .decision
+            .pencil_probe
+            .as_ref()
+            .and_then(|p| p.sep_decision),
+        Some(ChamberDecision::RefuseFast)
+    );
+    assert_eq!(rec_routed.decision.arm, A3SelectedArm::P2FrgCurrentW);
+
+    // 4. Periodic 1D central advection + diffusion W * solve_shifted(rhs) ≈ rhs check (Opus m6).
+    let n_adv = 32_usize;
+    let stages_adv = SeparableStages::periodic_upwind_line(n_adv, 1.0, 0.05, 1.5, -0.3).unwrap();
+    let mut lin_adv = SeparableImexLinear::from_stages(&stages_adv, SpatialRows::Serial).unwrap();
+    let shift = 0.02_f64;
+    let mut ctr_adv = WorkCounters::default();
+    lin_adv.prepare_shifted(0.0, shift, &mut ctr_adv).unwrap();
+    let rhs_adv: Vec<f64> = (0..n_adv)
+        .map(|i| {
+            (TAU * (i as f64) / (n_adv as f64)).sin()
+                + 0.3 * (2.0 * TAU * (i as f64) / (n_adv as f64)).cos()
+        })
+        .collect();
+    let mut u_adv = vec![0.0; n_adv];
+    let mut lu_adv = vec![0.0; n_adv];
+    lin_adv
+        .solve_shifted_into(&rhs_adv, &mut u_adv, 1.0e-12, &mut ctr_adv)
+        .unwrap();
+    lin_adv
+        .apply_l(0.0, &u_adv, &mut lu_adv, &mut ctr_adv)
+        .unwrap();
+    let res_adv: Vec<f64> = (0..n_adv)
+        .map(|i| (u_adv[i] - shift * lu_adv[i]) - rhs_adv[i])
+        .collect();
+    assert!(
+        l2_norm(&res_adv) < 1.0e-12,
+        "1D advection-diffusion W*solve_shifted(rhs) residual too large: {:e}",
+        l2_norm(&res_adv)
     );
 }

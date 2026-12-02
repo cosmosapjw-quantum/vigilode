@@ -365,7 +365,9 @@ pub struct StagedGmresWorkspace {
 }
 
 impl StagedGmresWorkspace {
-    fn prepare(&mut self, n: usize, columns: usize) {
+    /// Pre-reserve internal Arnoldi basis and scratch buffers for system dimension `n`
+    /// and maximum cycle length `columns` so subsequent solves make zero heap allocations.
+    pub fn prepare(&mut self, n: usize, columns: usize) {
         ensure_pool(&mut self.basis, columns + 1, n);
         for v in [
             &mut self.w,
@@ -387,7 +389,9 @@ impl StagedGmresWorkspace {
         ensure_len(&mut self.y, columns);
     }
 
-    fn prepare_physical(&mut self, n: usize, columns: usize) {
+    /// Pre-reserve internal Arnoldi and flexible preconditioned `z_basis` buffers
+    /// for system dimension `n` and maximum cycle length `columns`.
+    pub fn prepare_physical(&mut self, n: usize, columns: usize) {
         self.prepare(n, columns);
         ensure_pool(&mut self.z_basis, columns, n);
     }

@@ -1,0 +1,120 @@
+{
+  "reviewer_model": "claude-opus-5-5-high",
+  "verdict": "REWORK_REQUIRED",
+  "blockers": [
+    {
+      "id": "B1",
+      "location": "REPORT.md \u00a72 'Zero-Allocation Audit & Step-Ratio Notes' (G0-8)",
+      "issue": "The report says G0-8's accepted-step-ratio limit is 1.2. frg_current_w_v2 goes over it on 6/36 G_holdout rows (max 1.439), and frg_composite_fastlane reaches 4.388 on G-H11 1e-8. The report files this as a 'note' and still headlines 100% matched / non-regression. AGENTS.md requires the original G0 thresholds to be kept. A guardrail exceedance that is never ruled on and is described in favourable terms is a gate-honesty failure, not a minor.",
+      "fix": "Add an explicit G0-8 PASS/FAIL table per arm and row, using the original threshold. Mark the 6 v2 rows and the composite G-H11 row as FAIL (or Unavailable with an owner). Remove 'non-regression preserved' wording for Track G until this is fixed inside the same node or the owner accepts it in writing. Do not widen the threshold."
+    }
+  ],
+  "majors": [
+    {
+      "id": "M1",
+      "location": "imex_rosenbrock.rs ~L624 `let _report = self.staged.solve_column_tested_preverified_into(...)`",
+      "issue": "The GMRES stage-solve report is thrown away (atol=tol, rtol=0). If this API returns Ok when GMRES hits max iterations or restarts without converging, an unconverged stage vector goes into the ARK stage sum with no rejection or counter. The (u, W u) pair is then still added to the projection basis. Whether this happens depends on an undocumented contract.",
+      "fix": "Check report.converged and final_residual <= tol. If it fails, return a typed LinearSolve error so the step is rejected and h shrinks. Add a unit test that forces non-convergence (max_restarts=0) and expects rejection, not acceptance."
+    },
+    {
+      "id": "M2",
+      "location": "imex_exponential_fastlane.rs L250-310 FrgPhiAdmissionGate",
+      "issue": "The admission decision rests on two JVPs. omega_est = v1\u1d40Jv1 is one Rayleigh-quotient sample: it gives a lower bound on the logarithmic norm, not an upper bound on the numerical abscissa. ||Jv1|| is a lower bound on ||J||. h_norm_est = h0\u00b7||Jv1|| uses h0, while the report claims 'h_rep admission'. All of these push toward admitting the fast path on stiff problems, which is exactly what the G-H11 4.388 step ratio shows. The fixed 1e-6 omega cutoff is absolute and changes with time units.",
+      "fix": "Scale omega by the norm estimate (omega/||J|| > tau). Use the representative h actually stated in the report, plus a few power-iteration steps with a safety factor. Compute the admission from an upper bound, or label it a heuristic and re-check stiffness at runtime (e.g. a DOPRI5 stiffness detector with a phase switch). Make the report state which h is used."
+    },
+    {
+      "id": "M3",
+      "location": "imex_exponential_fastlane.rs FrgPhiAdmissionDecision::AdmitZeroAllocLejaExp vs REPORT \u00a72 '...admits nonstiff ... to zero-alloc FSAL DOPRI5'; FrgCompositeDiagnostics.phi_steps_*",
+      "issue": "The receipt says the decision admits a Leja exponential integrator (with estimated_degree), but the report and the code excerpt show an explicit DOPRI5 step being run. If phi_steps_accepted/rejected count DOPRI5 steps, the diagnostics name the wrong method. The arm name 'exponential_fastlane' then oversells what actually ran.",
+      "fix": "Record the executed method in the receipt (e.g. AdmitExplicitDopri5 vs AdmitLejaExp), with separate step counters per method. Add a test that asserts the executed method matches the decision variant."
+    },
+    {
+      "id": "M4",
+      "location": "routing_a3.rs probe block (ChamberMarginCertificate::classify(th,0.52,0.04) / (th,0.35,0.05))",
+      "issue": "The chamber 'certificate' comes from one deterministic probe vector, so theta_hi is a sampled lower bound on ||I - P\u207b\u00b9W||, not a certified bound. The separable chamber uses an outer boundary of 0.52 while the comment says the theoretical chamber is <0.5. The longitude chamber uses 0.35/0.05. These asymmetric constants have no pre-registration evidence. A-H3 (0.351) and UC_S1 sep (0.383) sit right in the region these constants decide, which conflicts with the report's 'zero post-inspection tuning' claim.",
+      "fix": "Point to where the constants were frozen before evaluation (commit or hash in the SSOT), or derive them from theory (0.5 - margin). Use several probe vectors (or a short Arnoldi/power estimate) and take the max. Rename 'CertifiedFast' to 'ProbeAdmitted' unless a real bound exists. Make sure the S04Dc1 and LongitudePcReuse arms have runtime contraction checks with a fallback, and test that fallback."
+    },
+    {
+      "id": "M5",
+      "location": "REPORT.md \u00a74 order ladders (G-H4 Endpoints == Uniform(11) exactly; G-H1 Uniform 8.49/7.32)",
+      "issue": "Endpoint and Uniform(11) rates are identical to two decimals for G-H4 and G-H12. That strongly suggests the fixed-step ladder places every Uniform(11) output on a step node, so the dense interpolant is never tested. A Uniform rate of 8.49, above the method order, shows the ladder is pre-asymptotic or has error cancellation. A consistent 6.0 for a 5th-order W-method is not explained (reference contamination, or a linear problem with order collapse?). Prothero\u2013Robinson gets only 'strictly monotonic' and no observed order, which hides the expected stage-order reduction of ARK4(3)6L[2]SA.",
+      "fix": "Rerun the ladders with output times that do not land on step nodes (e.g. irrational offsets). Report the reference-solution error budget. Report observed orders for Prothero\u2013Robinson at several lambda\u00b7h regimes and record the expected order reduction against stage order 2."
+    },
+    {
+      "id": "M6",
+      "location": "REPORT.md \u00a72 zero-alloc ('62 lazy Krylov basis growth allocations ... relative to the 0.1*tf warmup span'; IG3_ADV_DIFF 159)",
+      "issue": "Allocations are counted relative to a warmup window, so allocations made before 0.1\u00b7tf are excluded by definition. Even so, G-H2 shows 62 allocations from lazy Krylov basis growth in rodas_ws.staged, which breaks the zero-alloc hot-loop contract. The 159 IG3 allocations are blamed on the fixture without any evidence separating them from solver allocations.",
+      "fix": "Pre-size the staged Krylov basis (max_basis) when the workspace is built. Report whole-loop allocation counts as well as post-warmup counts. Attribute IG3 allocations with a counting allocator that records the callsite, or swap in a non-allocating fixture callback, and show solver allocations = 0."
+    },
+    {
+      "id": "M7",
+      "location": "Diff: dopri5.rs, output.rs, rodas5p_fast_dense.rs, solve.rs (+498), spatial.rs, separable.rs, unified/mod.rs, MUTATION_GRAMMARS.json",
+      "issue": "The diff changes shipped integrators and the solve facade, but the report gives no evidence that the default route, v0.2.0-scoped-rc2 behaviour, and the original spatial failures are unchanged. The mutation grammar was also edited, and no mutation-kill or negative-control results appear anywhere in the report.",
+      "fix": "Add a default-path differential test: same inputs give bit-identical outputs and WorkCounters before and after, for the shipped defaults. Justify each MUTATION_GRAMMARS change and show the kill rate does not drop. Add negative controls: probe refusal on deliberately non-separable or anisotropic operators, an admission refusal on a stiff ODE with tiny h0, and forced GMRES failure."
+    }
+  ],
+  "minors": [
+    {
+      "id": "m1",
+      "location": "rodas5p_matrix_free_fast.rs frg_stage_threshold",
+      "issue": "f64::min/max drop NaN, so a NaN or Inf eta_w or y_scale_l2 silently becomes eff_atol or floor, and the solve continues with a meaningless threshold. The 5e-4 factor also conflicts with ImexRosenbrockConfig.linear_rtol_factor=0.005.",
+      "fix": "Use a debug_assert plus a release-mode error when inputs are not finite or eta_w <= 0. Put the rtol factor in one named constant."
+    },
+    {
+      "id": "m2",
+      "location": "imex_exponential_fastlane.rs probe JVP counters",
+      "issue": "Each probe JVP increments diagnostic_matvecs, linear_matvec_vectors and jvp_calls together, so diagnostic work inflates the linear-solve work category.",
+      "fix": "Count probe work only under the diagnostic and jvp counters, and document how the categories are partitioned."
+    },
+    {
+      "id": "m3",
+      "location": "routing_a3.rs probe_ctrs / sparse_cache sync",
+      "issue": "It is unclear whether probe_ctrs reaches the solution's WorkCounters. When an explicit colouring is given on a fresh build, the cache is built twice and only rebuilt.prepare_ns() is reported. pattern.clone() runs on every call even when the cache is reused. If decide_cand1 or with_colouring fails with `?` after take(), the cache is lost and pattern_key is left stale.",
+      "fix": "Merge probe counters into the receipt. Build with the colouring once and report the full setup cost. Restore workspace state on the error path (or clear it in a guard)."
+    },
+    {
+      "id": "m4",
+      "location": "routing_a3.rs `rodas5p_coefficients().map(|c| c.gamma).unwrap_or(0.25)`; `unreachable!` x2",
+      "issue": "If the coefficients are missing, gamma silently falls back to 0.25 (Rodas5P's gamma is about 0.2119), which shifts the probe pencil. The unreachable! calls can panic inside library code.",
+      "fix": "Propagate an error instead of using the fallback. Replace unreachable! with SolveError::Internal."
+    },
+    {
+      "id": "m5",
+      "location": "routing_a3.rs probe JVP failure \u2192 SolveError::Driver",
+      "issue": "A non-finite or failed routing probe aborts the whole solve instead of falling back to the conservative arm.",
+      "fix": "Map probe failure to RefuseFast plus the conservative arm, and keep the error in the probe report."
+    },
+    {
+      "id": "m6",
+      "location": "imex_spatial.rs apply_l_raw / with_box_transform",
+      "issue": "The periodic 'upwind' term is a central difference that wraps over the flattened index, which is only valid in 1D. It is unclear whether the declared kernel includes this advection term; if not, solve_shifted is inexact and order degrades. with_box_transform still has dead code (`let _ = v;` with a question in the comment) and rebuilds stages from the grid, which can drop settings.",
+      "fix": "Assert the grid is 1D whenever periodic_upwind_rate is Some. Rename the term to central. Add a test of W\u00b7solve(rhs) \u2248 rhs that includes advection. Remove the dead branch."
+    },
+    {
+      "id": "m7",
+      "location": "rodas5p_matrix_free_fast.rs `use std::sync::{Arc, Mutex}`",
+      "issue": "A Mutex in an integrator module could add locking cost if used in the step loop.",
+      "fix": "Confirm it is only used during setup, or remove it."
+    },
+    {
+      "id": "m8",
+      "location": "REPORT.md \u00a71",
+      "issue": "Uniform(11) dense verification covers only 4 of 20 Track A rows. The median speedup over a3_cand1_static_tx is about 1.02x, with the geomean driven by the two UC_S1 misroute corrections.",
+      "fix": "Verify dense output on all 20 rows, and put the median first in the headline."
+    }
+  ],
+  "checklist": {
+    "zero_allocation_hot_loops": "WARN",
+    "numerical_regularity_and_conservation": "WARN",
+    "convergence_order_and_vg_gates": "FAIL",
+    "work_counters_and_receipt_honesty": "WARN",
+    "no_tolerance_widening": "WARN",
+    "boundary_nan_inf_handling": "WARN",
+    "transaction_atomicity": "WARN",
+    "default_shipped_paths_unchanged": "WARN",
+    "negative_controls": "FAIL",
+    "offline_e4_cargo_frozen": "PASS"
+  },
+  "summary": "I audited only the diff stat, REPORT.md and the excerpts given, without running anything. Cargo is frozen. The core numerics in the excerpts are mostly sound: the DOPRI5 stages and overflow-safe WRMS, the probe pencil algebra (z I - L_sep)^-1 (z I - J) v - v, the shifted-solve scaling, and resetting prepared state before prepare. Rework is required for four reasons. First, G0-8 step-ratio exceedances (1.439 on 6/36 rows, 4.388 composite) are reported as notes instead of gate FAILs. Second, the GMRES stage report is discarded, so an unconverged stage solve may be accepted silently. Third, the admission and chamber 'certificates' are single-sample lower bounds whose thresholds have no recorded provenance, and the executed method (DOPRI5) does not match the receipt variant (LejaExp). Fourth, the order ladders apparently put output points on step nodes, so dense output is never tested, and Prothero\u2013Robinson order reduction is not quantified. Zero-alloc claims rely on warmup-relative counting, and G-H2 still has 62 allocations. Shipped integrators and the mutation grammars were changed with no default-path differential evidence and no negative-control results. The speedups are diagnostic_only and do not offset these issues.",
+  "invoked_via": "agy --model claude-opus-5-5-high --effort high (zero-tool direct diff audit)"
+}

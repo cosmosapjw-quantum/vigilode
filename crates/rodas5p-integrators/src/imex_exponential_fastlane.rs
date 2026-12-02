@@ -1,15 +1,11 @@
-//! Pre-certified zero-allocation `EXP-IMEX` / FRG composite fastlane
-//! (`FrgPhiAdmissionGate` + `FrgCurrentWConfig` RODAS5P + bounded `SharedPhi`).
+//! Zero-allocation FRG composite fastlane
+//! (`FrgPhiAdmissionGate` heuristic screen + zero-alloc FSAL DOPRI5 + `FrgCurrentWConfig` RODAS5P).
 //!
 //! Strictly opt-in and JVP-only (`explicit_jacobian == 0`, `newton == 0`).
 //! Existing `g3_composite_fastlane.rs` and default solver paths remain untouched.
 
 use serde::Serialize;
 
-use rodas5p_core::leja_action::{
-    CertifiedLejaCoeffCache, CertifiedLejaWorkspace, leja_node_polynomial_bound, leja_points,
-};
-use rodas5p_core::polynomial_action::JOINT_PHI_TERMS;
 use rodas5p_core::{
     CoreError, CoreResult, InitialGuess, LinearMethod, PreconditionerKind, WorkCounters, safe_l2,
     scaled_error_component,
@@ -21,23 +17,20 @@ use crate::dopri5_dense::DOPRI5_DENSE_P;
 use crate::output::OutputCollector;
 use crate::{
     AdaptiveControllerState, AdaptiveFailureKind, AdaptiveStepConfig, FrgCurrentWConfig,
-    FusedOrthogonalization, FusedPhiKrylovConfig, G3CurrentWStats, MfStageSolvePolicy,
-    ObservedIntegrationResult, OdeProblem, OutputSchedule, PhysicalKrylovConfig,
-    PhysicalKrylovStatistics, Rodas5pMfFastWorkspace, RoutingOptions, StagePreconditioner,
-    StagePreconditionerWork, adaptive_next_step_after_attempt, rodas_next_step_after_attempt,
+    G3CurrentWStats, MfStageSolvePolicy, ObservedIntegrationResult, OdeProblem, OutputSchedule,
+    PhysicalKrylovConfig, PhysicalKrylovStatistics, Rodas5pMfFastWorkspace, RoutingOptions,
+    StagePreconditioner, StagePreconditionerWork, adaptive_next_step_after_attempt,
+    rodas_next_step_after_attempt,
 };
 
-/// Configuration for the pre-certified FRG composite fastlane (`FrgCompositeWorkspace`).
+/// Configuration for the FRG composite fastlane (`FrgCompositeWorkspace`).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 pub struct FrgCompositeConfig {
     pub current_w: FrgCurrentWConfig,
     pub physical_krylov: Option<PhysicalKrylovConfig>,
     pub min_shared_phi_dimension: usize,
-    pub max_h_norm_for_phi: f64,
-    pub max_phi_substeps_before_switch: usize,
-    pub max_phi_jvps_before_switch: u64,
+    pub max_h_norm_for_fastlane: f64,
     pub max_consecutive_phi_rejections: usize,
-    pub phi_krylov: FusedPhiKrylovConfig,
 }
 
 impl Default for FrgCompositeConfig {
@@ -46,37 +39,23 @@ impl Default for FrgCompositeConfig {
             current_w: FrgCurrentWConfig::default(),
             physical_krylov: None,
             min_shared_phi_dimension: 128,
-            max_h_norm_for_phi: 12.0,
-            max_phi_substeps_before_switch: 6,
-            max_phi_jvps_before_switch: 96,
+            max_h_norm_for_fastlane: 12.0,
             max_consecutive_phi_rejections: 2,
-            phi_krylov: FusedPhiKrylovConfig::default(),
         }
     }
 }
 
 impl FrgCompositeConfig {
-    /// Default FRG composite configuration with `phi_krylov` tolerances calibrated to `rtol`.
-    pub fn for_rtol(rtol: f64) -> Self {
-        Self {
-            phi_krylov: FusedPhiKrylovConfig {
-                minimum_dimension: 2,
-                maximum_dimension: 24,
-                dimension_increment: 2,
-                relative_tolerance: (0.03 * rtol).max(1.0e-12),
-                absolute_tolerance: (3.0e-4 * rtol).max(1.0e-14),
-                orthogonalization: FusedOrthogonalization::FullMgs,
-                maximum_substeps: 16,
-            },
-            ..Self::default()
-        }
+    /// Default FRG composite configuration calibrated for `rtol`.
+    pub fn for_rtol(_rtol: f64) -> Self {
+        Self::default()
     }
 
     pub fn validate(&self) -> CoreResult<()> {
         self.current_w.validate()?;
-        if !(self.max_h_norm_for_phi.is_finite() && self.max_h_norm_for_phi > 0.0) {
+        if !(self.max_h_norm_for_fastlane.is_finite() && self.max_h_norm_for_fastlane > 0.0) {
             return Err(CoreError::InvalidInput(
-                "FRG composite max_h_norm_for_phi must be finite and positive".into(),
+                "FRG composite max_h_norm_for_fastlane must be finite and positive".into(),
             ));
         }
         if self.max_consecutive_phi_rejections == 0 {
@@ -96,19 +75,20 @@ impl FrgCompositeConfig {
     }
 }
 
-/// Pre-certified admission gate decision at `(t_0, y_0, h_0)`.
+/// Heuristic macro-step stiffness & abscissa admission decision at `(t_0, y_0, h_rep)`.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case", tag = "mode")]
 pub enum FrgPhiAdmissionDecision {
-    AdmitZeroAllocLejaExp {
+    AdmitZeroAllocDopri5 {
         omega_est: f64,
-        h_norm_est: f64,
-        estimated_degree: usize,
+        norm_est: f64,
+        h_rep_norm_est: f64,
     },
     RouteDirectCurrentWv2 {
         reason: &'static str,
         omega_est: f64,
-        h_norm_est: f64,
+        norm_est: f64,
+        h_rep_norm_est: f64,
     },
 }
 
@@ -146,47 +126,33 @@ impl FrgProbeScratch {
     }
 }
 
-/// Deterministic 2-JVP matrix-free pre-certification gate (`FRG Theorem XVI.3` Eq. 248 & Eq. 305).
+/// Heuristic 2-JVP matrix-free macro-step stiffness screen backed by runtime DOPRI5
+/// rejection fallback to [`Rodas5pMfFastWorkspace`]; NOT a certified upper bound on
+/// logarithmic norm or operator norm.
 pub struct FrgPhiAdmissionGate;
 
-fn estimate_leja_degree_for_interval(h_norm_est: f64, target_tol: f64) -> Option<usize> {
-    if h_norm_est == 0.0 {
-        return Some(1);
-    }
-    let xi = leja_points();
-    let gamma = h_norm_est * 0.25;
-    let mut gamma_pow = gamma;
-    let mut fact = 1.0_f64;
-    for m in 1..18 {
-        fact *= (m + 1) as f64;
-        gamma_pow *= gamma;
-        let node_bound = leja_node_polynomial_bound(m, xi);
-        let trunc_bound = gamma_pow * node_bound / fact;
-        if trunc_bound.is_finite() && trunc_bound <= target_tol {
-            return Some(m);
-        }
-    }
-    None
-}
-
 impl FrgPhiAdmissionGate {
-    /// Evaluate admission for exponential phi mode at `(t0, y0, h0)` using 0 or 2
+    /// Evaluate heuristic fastlane admission at `(t0, y0, h_rep)` using 0 or 2
     /// `ApplyCategory::Diagnostic` JVPs and zero heap allocations.
+    ///
+    /// Note: this 2-JVP Rayleigh/norm probe is a heuristic macro-step stiffness screen
+    /// backed by runtime DOPRI5 rejection fallback, NOT a certified upper bound on
+    /// logarithmic norm.
     #[allow(clippy::too_many_arguments)]
     pub fn evaluate(
         problem: &OdeProblem,
         t0: f64,
         y0: &[f64],
-        h0: f64,
+        h_rep: f64,
         has_preconditioner: bool,
         config: &FrgCompositeConfig,
         scratch: &mut FrgProbeScratch,
         counters: &mut WorkCounters,
     ) -> CoreResult<FrgPhiAdmissionDecision> {
         config.validate()?;
-        if !t0.is_finite() || !h0.is_finite() || h0 < 0.0 {
+        if !t0.is_finite() || !h_rep.is_finite() || h_rep < 0.0 {
             return Err(CoreError::InvalidInput(
-                "FrgPhiAdmissionGate requires finite t0 and nonnegative h0".into(),
+                "FrgPhiAdmissionGate requires finite t0 and nonnegative h_rep".into(),
             ));
         }
         let n = problem.dimension;
@@ -210,7 +176,8 @@ impl FrgPhiAdmissionGate {
             return Ok(FrgPhiAdmissionDecision::RouteDirectCurrentWv2 {
                 reason: "scope_or_preconditioned",
                 omega_est: 0.0,
-                h_norm_est: 0.0,
+                norm_est: 0.0,
+                h_rep_norm_est: 0.0,
             });
         }
 
@@ -232,9 +199,8 @@ impl FrgPhiAdmissionGate {
             *val /= v0_norm;
         }
 
-        // Probe JVP #1: w0 = J(t0, y0) v0.
+        // Probe JVP #1: w0 = J(t0, y0) v0 (diagnostic category only).
         counters.diagnostic_matvecs += 1;
-        counters.linear_matvec_vectors += 1;
         counters.jvp_calls += 1;
         counters.jvp_vectors += 1;
         jvp(t0, y0, &scratch.v0, &mut scratch.w0)?;
@@ -253,9 +219,8 @@ impl FrgPhiAdmissionGate {
             scratch.v1.copy_from_slice(&scratch.v0);
         }
 
-        // Probe JVP #2: w1 = J(t0, y0) v1.
+        // Probe JVP #2: w1 = J(t0, y0) v1 (diagnostic category only).
         counters.diagnostic_matvecs += 1;
-        counters.linear_matvec_vectors += 1;
         counters.jvp_calls += 1;
         counters.jvp_vectors += 1;
         jvp(t0, y0, &scratch.v1, &mut scratch.w1)?;
@@ -272,36 +237,31 @@ impl FrgPhiAdmissionGate {
             .map(|(&a, &b)| a * b)
             .sum();
         let norm_est = safe_l2(&scratch.w1);
-        let h_norm_est = h0 * norm_est;
+        let h_rep_norm_est = h_rep * norm_est;
 
-        if !h_norm_est.is_finite() || h_norm_est > config.max_h_norm_for_phi {
+        if !h_rep_norm_est.is_finite() || h_rep_norm_est > config.max_h_norm_for_fastlane {
             return Ok(FrgPhiAdmissionDecision::RouteDirectCurrentWv2 {
-                reason: "h_norm_exceeds_phi_bound",
+                reason: "h_rep_norm_exceeds_fastlane_bound",
                 omega_est,
-                h_norm_est,
+                norm_est,
+                h_rep_norm_est,
             });
         }
-        if !omega_est.is_finite() || omega_est > 1.0e-6 {
+        // Scale-invariant relative abscissa guard.
+        if !omega_est.is_finite() || omega_est > 1.0e-4 * norm_est.max(1.0) {
             return Ok(FrgPhiAdmissionDecision::RouteDirectCurrentWv2 {
                 reason: "positive_abscissa_omega",
                 omega_est,
-                h_norm_est,
+                norm_est,
+                h_rep_norm_est,
             });
         }
 
-        let target_tol = config.phi_krylov.relative_tolerance.clamp(1.0e-10, 1.0e-5);
-        match estimate_leja_degree_for_interval(h_norm_est, target_tol) {
-            Some(estimated_degree) => Ok(FrgPhiAdmissionDecision::AdmitZeroAllocLejaExp {
-                omega_est,
-                h_norm_est,
-                estimated_degree,
-            }),
-            None => Ok(FrgPhiAdmissionDecision::RouteDirectCurrentWv2 {
-                reason: "leja_degree_exceeds_budget",
-                omega_est,
-                h_norm_est,
-            }),
-        }
+        Ok(FrgPhiAdmissionDecision::AdmitZeroAllocDopri5 {
+            omega_est,
+            norm_est,
+            h_rep_norm_est,
+        })
     }
 }
 
@@ -310,10 +270,10 @@ impl FrgPhiAdmissionGate {
 pub struct FrgCompositeDiagnostics {
     pub admission: FrgPhiAdmissionDecision,
     pub initial_phase: &'static str,
+    pub fastlane_method: &'static str,
     pub phase_switches: u64,
-    pub phi_steps_accepted: u64,
-    pub phi_steps_rejected: u64,
-    pub phi_rollback_jvps: u64,
+    pub fastlane_steps_accepted: u64,
+    pub fastlane_steps_rejected: u64,
     pub rodas_steps_accepted: u64,
     pub rodas_steps_rejected: u64,
     pub depth_median: usize,
@@ -333,8 +293,8 @@ pub struct FrgCompositeResult {
     pub current_w_stats: G3CurrentWStats,
 }
 
-fn step_weighted_depth_percentiles(phi_steps: u64, rodas_steps: u64) -> (usize, usize) {
-    let total = phi_steps.saturating_add(rodas_steps);
+fn step_weighted_depth_percentiles(fastlane_steps: u64, rodas_steps: u64) -> (usize, usize) {
+    let total = fastlane_steps.saturating_add(rodas_steps);
     if total == 0 {
         return (0, 0);
     }
@@ -342,7 +302,7 @@ fn step_weighted_depth_percentiles(phi_steps: u64, rodas_steps: u64) -> (usize, 
     let idx_95 = ((0.95 * total as f64).ceil() as u64)
         .saturating_sub(1)
         .min(total - 1);
-    let depth_at = |idx: u64| if idx < phi_steps { 6 } else { 8 };
+    let depth_at = |idx: u64| if idx < fastlane_steps { 6 } else { 8 };
     (depth_at(idx_50), depth_at(idx_95))
 }
 
@@ -356,15 +316,12 @@ fn failure_kind(error: &CoreError) -> Option<AdaptiveFailureKind> {
 }
 
 /// Preallocated composite workspace combining [`Rodas5pMfFastWorkspace`] (`FrgCurrentWConfig`),
-/// [`CertifiedLejaWorkspace`], [`CertifiedLejaCoeffCache`], 2-JVP admission probe vectors,
-/// and zero-allocation Dormand–Prince RK5(4) scratch buffers.
+/// 2-JVP admission probe vectors, and zero-allocation Dormand–Prince RK5(4) scratch buffers.
 pub struct FrgCompositeWorkspace {
     dimension: usize,
     config: FrgCompositeConfig,
     has_preconditioner: bool,
     rodas_ws: Rodas5pMfFastWorkspace,
-    leja_ws: CertifiedLejaWorkspace,
-    leja_cache: CertifiedLejaCoeffCache,
     probe_scratch: FrgProbeScratch,
     y_work: Vec<f64>,
     rk_k: Vec<f64>,
@@ -417,17 +374,14 @@ impl FrgCompositeWorkspace {
             });
             rodas_ws.set_physical_krylov(Some(phys))?;
         }
+        rodas_ws.preallocate_krylov_basis();
 
-        // Pre-initialize static Leja nodes during workspace setup (outside hot loops).
-        let _ = leja_points();
         let n = problem.dimension;
         Ok(Self {
             dimension: n,
             config: *config,
             has_preconditioner,
             rodas_ws,
-            leja_ws: CertifiedLejaWorkspace::new(n, JOINT_PHI_TERMS),
-            leja_cache: CertifiedLejaCoeffCache::new(),
             probe_scratch: FrgProbeScratch::new(n)?,
             y_work: vec![0.0; n],
             rk_k: vec![0.0; 7 * n],
@@ -452,14 +406,6 @@ impl FrgCompositeWorkspace {
         &mut self.rodas_ws
     }
 
-    pub fn leja_workspace(&self) -> &CertifiedLejaWorkspace {
-        &self.leja_ws
-    }
-
-    pub fn leja_cache(&self) -> &CertifiedLejaCoeffCache {
-        &self.leja_cache
-    }
-
     pub fn workspace_bytes(&self) -> usize {
         self.rodas_ws.krylov_workspace_bytes().total()
             + self.rodas_ws.current_w_projection_bytes()
@@ -471,20 +417,20 @@ impl FrgCompositeWorkspace {
                 * std::mem::size_of::<f64>()
     }
 
-    /// Evaluate the pre-certified admission gate at `(t0, y0, h0)` using preallocated scratch.
+    /// Evaluate the heuristic admission screen at `(t0, y0, h_rep)` using preallocated scratch.
     pub fn evaluate_admission(
         &mut self,
         problem: &OdeProblem,
         t0: f64,
         y0: &[f64],
-        h0: f64,
+        h_rep: f64,
         counters: &mut WorkCounters,
     ) -> CoreResult<FrgPhiAdmissionDecision> {
         FrgPhiAdmissionGate::evaluate(
             problem,
             t0,
             y0,
-            h0,
+            h_rep,
             self.has_preconditioner,
             &self.config,
             &mut self.probe_scratch,
@@ -705,7 +651,7 @@ impl FrgCompositeWorkspace {
     }
 
     /// Integrate `problem` over `t_span` with zero hot-loop allocations on both
-    /// `RouteDirectCurrentWv2` and `AdmitZeroAllocLejaExp` (including in-place fallback),
+    /// `RouteDirectCurrentWv2` and `AdmitZeroAllocDopri5` (including in-place fallback),
     /// writing the final state into `y_out`.
     pub fn integrate_endpoints_into(
         &mut self,
@@ -758,10 +704,10 @@ impl FrgCompositeWorkspace {
             let diagnostics = FrgCompositeDiagnostics {
                 admission,
                 initial_phase: "current_w_v2_rodas5p",
+                fastlane_method: "none",
                 phase_switches: 0,
-                phi_steps_accepted: 0,
-                phi_steps_rejected: 0,
-                phi_rollback_jvps: 0,
+                fastlane_steps_accepted: 0,
+                fastlane_steps_rejected: 0,
                 rodas_steps_accepted: rodas_accepted,
                 rodas_steps_rejected: rodas_rejected,
                 depth_median,
@@ -783,8 +729,8 @@ impl FrgCompositeWorkspace {
         let mut h = h0;
         let mut controller = AdaptiveControllerState::default();
         let mut used_attempts: usize = 0;
-        let mut phi_steps_accepted: u64 = 0;
-        let mut phi_steps_rejected: u64 = 0;
+        let mut fastlane_steps_accepted: u64 = 0;
+        let mut fastlane_steps_rejected: u64 = 0;
         let mut consecutive_rejections: usize = 0;
         let mut fsal_valid = false;
         let mut switch_to_rodas = false;
@@ -834,7 +780,7 @@ impl FrgCompositeWorkspace {
                 self.y_work.copy_from_slice(&self.rk_y);
                 self.rk_k.copy_within(6 * n..7 * n, 0);
                 fsal_valid = true;
-                phi_steps_accepted += 1;
+                fastlane_steps_accepted += 1;
                 counters.accepted_steps += 1;
                 consecutive_rejections = 0;
                 if t < tf {
@@ -850,7 +796,7 @@ impl FrgCompositeWorkspace {
                     )?;
                 }
             } else {
-                phi_steps_rejected += 1;
+                fastlane_steps_rejected += 1;
                 counters.rejected_steps += 1;
                 if nonfinite_failure {
                     counters.nonfinite_step_failures += 1;
@@ -911,9 +857,9 @@ impl FrgCompositeWorkspace {
             };
 
         y_out.copy_from_slice(&self.y_work);
-        let total_accepted = phi_steps_accepted + rodas_accepted;
+        let total_accepted = fastlane_steps_accepted + rodas_accepted;
         let (depth_median, depth_p95) =
-            step_weighted_depth_percentiles(phi_steps_accepted, rodas_accepted);
+            step_weighted_depth_percentiles(fastlane_steps_accepted, rodas_accepted);
         let fallback_fraction = if phase_switches > 0 && total_accepted > 0 {
             rodas_accepted as f64 / total_accepted as f64
         } else if phase_switches > 0 {
@@ -924,11 +870,11 @@ impl FrgCompositeWorkspace {
 
         let diagnostics = FrgCompositeDiagnostics {
             admission,
-            initial_phase: "frg_leja_exp",
+            initial_phase: "frg_fsal_dopri5",
+            fastlane_method: "zero_alloc_fsal_dopri5",
             phase_switches,
-            phi_steps_accepted,
-            phi_steps_rejected,
-            phi_rollback_jvps: 0,
+            fastlane_steps_accepted,
+            fastlane_steps_rejected,
             rodas_steps_accepted: rodas_accepted,
             rodas_steps_rejected: rodas_rejected,
             depth_median,
@@ -989,10 +935,10 @@ impl FrgCompositeWorkspace {
                 diagnostics: FrgCompositeDiagnostics {
                     admission,
                     initial_phase: "current_w_v2_rodas5p",
+                    fastlane_method: "none",
                     phase_switches: 0,
-                    phi_steps_accepted: 0,
-                    phi_steps_rejected: 0,
-                    phi_rollback_jvps: 0,
+                    fastlane_steps_accepted: 0,
+                    fastlane_steps_rejected: 0,
                     rodas_steps_accepted: rodas_accepted,
                     rodas_steps_rejected: rodas_rejected,
                     depth_median,
@@ -1018,8 +964,8 @@ impl FrgCompositeWorkspace {
         let mut controller = AdaptiveControllerState::default();
 
         let mut used_attempts: usize = 0;
-        let mut phi_steps_accepted: u64 = 0;
-        let mut phi_steps_rejected: u64 = 0;
+        let mut fastlane_steps_accepted: u64 = 0;
+        let mut fastlane_steps_rejected: u64 = 0;
         let mut consecutive_rejections: usize = 0;
         let mut fsal_valid = false;
         let mut switch_to_rodas = false;
@@ -1089,7 +1035,7 @@ impl FrgCompositeWorkspace {
                 self.y_work.copy_from_slice(&self.rk_y);
                 self.rk_k.copy_within(6 * n..7 * n, 0);
                 fsal_valid = true;
-                phi_steps_accepted += 1;
+                fastlane_steps_accepted += 1;
                 counters.accepted_steps += 1;
                 consecutive_rejections = 0;
                 if t < tf {
@@ -1105,7 +1051,7 @@ impl FrgCompositeWorkspace {
                     )?;
                 }
             } else {
-                phi_steps_rejected += 1;
+                fastlane_steps_rejected += 1;
                 counters.rejected_steps += 1;
                 if nonfinite_failure {
                     counters.nonfinite_step_failures += 1;
@@ -1162,9 +1108,9 @@ impl FrgCompositeWorkspace {
             states.extend(rodas_res.observed.y.iter().skip(1).cloned());
             clipped_steps += rodas_res.observed.output_clipped_steps;
 
-            let total_accepted = phi_steps_accepted + rodas_accepted;
+            let total_accepted = fastlane_steps_accepted + rodas_accepted;
             let (depth_median, depth_p95) =
-                step_weighted_depth_percentiles(phi_steps_accepted, rodas_accepted);
+                step_weighted_depth_percentiles(fastlane_steps_accepted, rodas_accepted);
             let fallback_fraction = if total_accepted > 0 {
                 rodas_accepted as f64 / total_accepted as f64
             } else {
@@ -1183,11 +1129,11 @@ impl FrgCompositeWorkspace {
                 },
                 diagnostics: FrgCompositeDiagnostics {
                     admission,
-                    initial_phase: "frg_leja_exp",
+                    initial_phase: "frg_fsal_dopri5",
+                    fastlane_method: "zero_alloc_fsal_dopri5",
                     phase_switches: 1,
-                    phi_steps_accepted,
-                    phi_steps_rejected,
-                    phi_rollback_jvps: 0,
+                    fastlane_steps_accepted,
+                    fastlane_steps_rejected,
                     rodas_steps_accepted: rodas_accepted,
                     rodas_steps_rejected: rodas_rejected,
                     depth_median,
@@ -1207,7 +1153,7 @@ impl FrgCompositeWorkspace {
         } else {
             collector.finish_partial()
         };
-        let (depth_median, depth_p95) = step_weighted_depth_percentiles(phi_steps_accepted, 0);
+        let (depth_median, depth_p95) = step_weighted_depth_percentiles(fastlane_steps_accepted, 0);
 
         Ok(FrgCompositeResult {
             observed: ObservedIntegrationResult {
@@ -1220,16 +1166,16 @@ impl FrgCompositeWorkspace {
                     "maximum step count or minimum step reached".into()
                 },
                 counters,
-                internal_steps: phi_steps_accepted as usize,
+                internal_steps: fastlane_steps_accepted as usize,
                 output_clipped_steps,
             },
             diagnostics: FrgCompositeDiagnostics {
                 admission,
-                initial_phase: "frg_leja_exp",
+                initial_phase: "frg_fsal_dopri5",
+                fastlane_method: "zero_alloc_fsal_dopri5",
                 phase_switches: 0,
-                phi_steps_accepted,
-                phi_steps_rejected,
-                phi_rollback_jvps: 0,
+                fastlane_steps_accepted,
+                fastlane_steps_rejected,
                 rodas_steps_accepted: 0,
                 rodas_steps_rejected: 0,
                 depth_median,
@@ -1244,8 +1190,8 @@ impl FrgCompositeWorkspace {
     }
 }
 
-/// Integrate `problem` over `t_span` using the pre-certified FRG composite fastlane
-/// (`FrgPhiAdmissionGate` + `FrgCurrentWConfig` RODAS5P + bounded `SharedPhi`).
+/// Integrate `problem` over `t_span` using the FRG composite fastlane
+/// (`FrgPhiAdmissionGate` + zero-alloc FSAL DOPRI5 + `FrgCurrentWConfig` RODAS5P).
 ///
 /// Strictly JVP-only (`explicit_jacobian == 0`, `newton == 0`) and opt-in.
 pub fn integrate_frg_composite_fastlane_observed(

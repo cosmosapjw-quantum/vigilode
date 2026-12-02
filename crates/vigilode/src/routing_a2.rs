@@ -432,6 +432,17 @@ impl A2CandidatePolicy {
         decl: &A1Declaration<'_>,
         sparse_cache: &mut Option<PreparedSparseCache>,
     ) -> Result<A2RoutingDecision, SolveError> {
+        self.decide_cand1_with_colouring(decl, sparse_cache, None)
+    }
+
+    /// Decide backend for `a2_cand1_symreuse_sep`, passing optional explicit CPR colouring
+    /// so any fresh [`PreparedSparseCache`] is built at most once.
+    pub fn decide_cand1_with_colouring(
+        &self,
+        decl: &A1Declaration<'_>,
+        sparse_cache: &mut Option<PreparedSparseCache>,
+        sparse_colouring: Option<&[usize]>,
+    ) -> Result<A2RoutingDecision, SolveError> {
         validate_declaration(decl)?;
         let exact_declared =
             decl.declared_contrast == Some(1.0) && decl.declared_q_scale == Some(0.0);
@@ -474,7 +485,7 @@ impl A2CandidatePolicy {
         let mut nonexact_decl = decl.clone();
         nonexact_decl.has_separable_direct = false;
         let (feat, sym_reused, sym_ns, sym_rep) =
-            self.extract_with_reused_sparse(&nonexact_decl, sparse_cache, None)?;
+            self.extract_with_reused_sparse(&nonexact_decl, sparse_cache, None, sparse_colouring)?;
         let decision = self.cost_model.decide(
             A1PolicyKind::CostAbstention {
                 fill_feature: A1FillFeature::Separator,
@@ -516,6 +527,19 @@ impl A2CandidatePolicy {
         sparse_cache: &mut Option<PreparedSparseCache>,
         probe_input: Option<A2ProbeInput<'_>>,
         probe_counters: &mut WorkCounters,
+    ) -> Result<(A2RoutingDecision, Option<Stage0ProbeReceipt>), SolveError> {
+        self.decide_cand2_with_colouring(decl, sparse_cache, probe_input, probe_counters, None)
+    }
+
+    /// Decide backend for `a2_cand2_symreuse_sep_stage0probe`, passing optional explicit CPR
+    /// colouring so any fresh [`PreparedSparseCache`] is built at most once.
+    pub fn decide_cand2_with_colouring(
+        &self,
+        decl: &A1Declaration<'_>,
+        sparse_cache: &mut Option<PreparedSparseCache>,
+        probe_input: Option<A2ProbeInput<'_>>,
+        probe_counters: &mut WorkCounters,
+        sparse_colouring: Option<&[usize]>,
     ) -> Result<(A2RoutingDecision, Option<Stage0ProbeReceipt>), SolveError> {
         validate_declaration(decl)?;
         let exact_declared =
@@ -662,8 +686,12 @@ impl A2CandidatePolicy {
             // strong contrast): disable separable PC so A1CostModel picks between SparseLu and P2.
             nonexact_decl.has_separable_pc = false;
         }
-        let (feat, sym_reused, sym_ns, sym_rep) =
-            self.extract_with_reused_sparse(&nonexact_decl, sparse_cache, probe_rho)?;
+        let (feat, sym_reused, sym_ns, sym_rep) = self.extract_with_reused_sparse(
+            &nonexact_decl,
+            sparse_cache,
+            probe_rho,
+            sparse_colouring,
+        )?;
         let decision = self.cost_model.decide(
             A1PolicyKind::CostAbstention {
                 fill_feature: A1FillFeature::Separator,
@@ -707,6 +735,7 @@ impl A2CandidatePolicy {
         decl: &A1Declaration<'_>,
         sparse_cache: &mut Option<PreparedSparseCache>,
         probe_rho: Option<f64>,
+        sparse_colouring: Option<&[usize]>,
     ) -> Result<
         (
             crate::routing_a1::A1StructuralFeatures,
@@ -720,7 +749,10 @@ impl A2CandidatePolicy {
         let (sym_reused, sym_ns, sym_rep) = if let Some(pat) = decl.pattern {
             let existed = sparse_cache.is_some();
             if !existed {
-                *sparse_cache = Some(PreparedSparseCache::new(pat, self.lu_path)?);
+                *sparse_cache = Some(match sparse_colouring {
+                    Some(c) => PreparedSparseCache::with_colouring(pat, self.lu_path, c)?,
+                    None => PreparedSparseCache::new(pat, self.lu_path)?,
+                });
             }
             let cache = sparse_cache.as_ref().expect("populated above");
             feat.cpr_colours = cache.colours();

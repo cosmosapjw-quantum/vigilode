@@ -58,7 +58,9 @@ use vigilode::{
 struct CountingAlloc;
 
 static TRACK_ALLOC: AtomicBool = AtomicBool::new(false);
+static IN_CALLBACK: AtomicBool = AtomicBool::new(false);
 static ALLOC_REQUESTS: AtomicU64 = AtomicU64::new(0);
+static CALLBACK_ALLOC_REQUESTS: AtomicU64 = AtomicU64::new(0);
 static ALLOC_BYTES: AtomicU64 = AtomicU64::new(0);
 static LIVE_BYTES: AtomicU64 = AtomicU64::new(0);
 static PEAK_BYTES: AtomicU64 = AtomicU64::new(0);
@@ -67,6 +69,9 @@ static PEAK_BYTES: AtomicU64 = AtomicU64::new(0);
 fn note_alloc(bytes: usize) {
     if TRACK_ALLOC.load(Ordering::Relaxed) {
         ALLOC_REQUESTS.fetch_add(1, Ordering::Relaxed);
+        if IN_CALLBACK.load(Ordering::Relaxed) {
+            CALLBACK_ALLOC_REQUESTS.fetch_add(1, Ordering::Relaxed);
+        }
         let b = bytes as u64;
         ALLOC_BYTES.fetch_add(b, Ordering::Relaxed);
         let live = LIVE_BYTES.fetch_add(b, Ordering::Relaxed).saturating_add(b);
@@ -110,18 +115,83 @@ static GLOBAL_ALLOC: CountingAlloc = CountingAlloc;
 #[derive(Clone, Copy, Debug, Default)]
 struct AllocSnapshot {
     allocation_count: u64,
+    callback_allocation_count: u64,
+}
+
+impl AllocSnapshot {
+    fn solver_allocation_count(self) -> u64 {
+        self.allocation_count
+            .saturating_sub(self.callback_allocation_count)
+    }
+}
+
+struct InCallbackGuard(bool);
+
+impl InCallbackGuard {
+    fn enter() -> Self {
+        let prev = IN_CALLBACK.swap(true, Ordering::SeqCst);
+        Self(prev)
+    }
+}
+
+impl Drop for InCallbackGuard {
+    fn drop(&mut self) {
+        IN_CALLBACK.store(self.0, Ordering::SeqCst);
+    }
+}
+
+fn wrap_ode_for_cb_alloc_tracking(ode: &OdeProblem) -> OdeProblem {
+    let raw_r = ode.clone();
+    let raw_t = ode.clone();
+    let auto = ode.autonomous;
+    type DfDtCb = Arc<dyn Fn(f64, &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync>;
+    let df_dt_cb: Option<DfDtCb> = if auto {
+        None
+    } else {
+        Some(Arc::new(move |t: f64, y: &[f64], out: &mut [f64]| {
+            let _g = InCallbackGuard::enter();
+            let mut tmp = WorkCounters::default();
+            raw_t.eval_partial_t_into(t, y, out, &mut tmp)
+        }))
+    };
+    OdeProblem::new(
+        ode.name.clone(),
+        ode.dimension,
+        Arc::new(move |t: f64, y: &[f64], out: &mut [f64]| {
+            let _g = InCallbackGuard::enter();
+            let mut tmp = WorkCounters::default();
+            raw_r.eval_rhs_into(t, y, out, &mut tmp)
+        }),
+        None,
+        None,
+        ode.jvp_callback().cloned().map(|f| {
+            Arc::new(move |t: f64, y: &[f64], v: &[f64], out: &mut [f64]| {
+                let _g = InCallbackGuard::enter();
+                f(t, y, v, out)
+            }) as _
+        }),
+        df_dt_cb,
+        auto,
+        None,
+        None,
+    )
+    .unwrap()
 }
 
 fn with_alloc_tracking<T>(f: impl FnOnce() -> T) -> (T, AllocSnapshot) {
     ALLOC_REQUESTS.store(0, Ordering::SeqCst);
+    CALLBACK_ALLOC_REQUESTS.store(0, Ordering::SeqCst);
+    IN_CALLBACK.store(false, Ordering::SeqCst);
     ALLOC_BYTES.store(0, Ordering::SeqCst);
     LIVE_BYTES.store(0, Ordering::SeqCst);
     PEAK_BYTES.store(0, Ordering::SeqCst);
     TRACK_ALLOC.store(true, Ordering::SeqCst);
     let out = f();
     TRACK_ALLOC.store(false, Ordering::SeqCst);
+    IN_CALLBACK.store(false, Ordering::SeqCst);
     let snap = AllocSnapshot {
         allocation_count: ALLOC_REQUESTS.load(Ordering::SeqCst),
+        callback_allocation_count: CALLBACK_ALLOC_REQUESTS.load(Ordering::SeqCst),
     };
     (out, snap)
 }
@@ -255,6 +325,16 @@ fn uniform11_times(tf: f64) -> Vec<f64> {
     (0..=10)
         .map(|k| if k == 10 { tf } else { tf * (k as f64) / 10.0 })
         .collect()
+}
+
+fn non_nodal_dense_times(tf: f64) -> Vec<f64> {
+    let mut ts = Vec::with_capacity(12);
+    ts.push(0.0);
+    for k in 0..10 {
+        ts.push(tf * ((k as f64) + 0.371) / 10.0);
+    }
+    ts.push(tf);
+    ts
 }
 
 fn rel_l2_err(a: &[f64], b: &[f64]) -> f64 {
@@ -1483,6 +1563,7 @@ fn run_suite_track_a() -> Value {
     specs.push(("UC_S1_96x192", vec![1.0e-3, 1.0e-5]));
 
     let mut rows = Vec::new();
+    let mut dense_specs: Vec<(&'static str, f64, f64, f64)> = Vec::new();
     let mut speedups_vs_cand1 = Vec::new();
     let mut speedups_vs_sparse = Vec::new();
     let mut speedups_vs_s04 = Vec::new();
@@ -1697,6 +1778,13 @@ fn run_suite_track_a() -> Value {
             let frg_entry = &arm_summary["frg_imex_pencil_tx"];
             if frg_entry["status"].as_str() == Some("matched") {
                 frg_matched += 1;
+                if let (Some(mr), Some(ma)) =
+                    (frg_entry["rtol"].as_f64(), frg_entry["atol"].as_f64())
+                {
+                    dense_specs.push((case_id, target, mr, ma));
+                }
+            } else {
+                dense_specs.push((case_id, target, target, 1.0e-3 * target));
             }
 
             rows.push(json!({
@@ -1720,42 +1808,65 @@ fn run_suite_track_a() -> Value {
         }
     }
 
-    // Uniform(11) dense-output verification on A-H1, A-H3, A-H8, UC_S1_64x128 at 1e-5
+    // Dense-output Uniform(11) verification on ALL 20 Track A rows at matched tolerances.
+    struct DenseRefEntry {
+        bundle: TrackABundle,
+        times: Vec<f64>,
+        ref_states: Vec<Vec<f64>>,
+    }
     let mut dense_rows = Vec::new();
-    for case_id in ["A-H1", "A-H3", "A-H8", "UC_S1_64x128"] {
-        eprintln!("[track_a] dense_output Uniform(11) check on {case_id}...");
-        let bundle = TrackABundle::new(case_id);
-        let tf = bundle.case.duration();
-        let times = uniform11_times(tf);
-        let y0 = bundle.case.y0().to_vec();
-        let guard = WallCapGuard::new(120.0);
-        let ref_opts = Options {
-            rtol: 1.0e-9,
-            atol: Atol::Scalar(1.0e-11),
-            h0: 1.0e-6,
-            max_steps: 40_000,
-            ..Options::default()
-        };
-        let mut ref_cache = PreparedSparseCache::new(&bundle.pattern, SparseLuPath::FlopThreshold)
-            .expect("sparse ref cache");
-        let mut ref_states = Vec::with_capacity(11);
-        ref_states.push(y0.clone());
-        for &tk in times.iter().skip(1) {
-            let p_ref = build_track_a_problem(&bundle.case, Some(&bundle.pattern), &guard);
-            let sol_k = ref_cache
-                .solve(&p_ref, (0.0, tk), &y0, &ref_opts)
-                .expect("dense ref solve");
-            assert!(sol_k.is_success());
-            ref_states.push(sol_k.final_state().unwrap().to_vec());
+    let mut ref_cache_map: std::collections::BTreeMap<&'static str, DenseRefEntry> =
+        std::collections::BTreeMap::new();
+    for &(case_id, target, rtol_m, atol_m) in &dense_specs {
+        eprintln!("[track_a] dense_output check on {case_id} (target={target:.0e})...");
+        if !ref_cache_map.contains_key(case_id) {
+            let bundle = TrackABundle::new(case_id);
+            let tf = bundle.case.duration();
+            let times = uniform11_times(tf);
+            let y0 = bundle.case.y0().to_vec();
+            let guard = WallCapGuard::new(120.0);
+            let ref_opts = Options {
+                rtol: 1.0e-9,
+                atol: Atol::Scalar(1.0e-11),
+                h0: 1.0e-6,
+                max_steps: 40_000,
+                ..Options::default()
+            };
+            let mut ref_cache =
+                PreparedSparseCache::new(&bundle.pattern, SparseLuPath::FlopThreshold)
+                    .expect("sparse ref cache");
+            let mut ref_states = Vec::with_capacity(11);
+            ref_states.push(y0.clone());
+            for &tk in times.iter().skip(1) {
+                let p_ref = build_track_a_problem(&bundle.case, Some(&bundle.pattern), &guard);
+                let sol_k = ref_cache
+                    .solve(&p_ref, (0.0, tk), &y0, &ref_opts)
+                    .expect("dense ref solve");
+                assert!(sol_k.is_success());
+                ref_states.push(sol_k.final_state().unwrap().to_vec());
+            }
+            ref_cache_map.insert(
+                case_id,
+                DenseRefEntry {
+                    bundle,
+                    times,
+                    ref_states,
+                },
+            );
         }
-
+        let DenseRefEntry {
+            bundle,
+            times,
+            ref_states,
+        } = &ref_cache_map[case_id];
+        let tf = bundle.case.duration();
         let mut sc = None;
         let mut ws = CausalRouteWorkspace::new();
         let out = execute_track_a_arm(
-            &bundle,
+            bundle,
             TrackAArm::FrgImexPencilTx,
-            1.0e-5,
-            1.0e-8,
+            rtol_m,
+            atol_m,
             true,
             &mut sc,
             &mut ws,
@@ -1784,8 +1895,9 @@ fn run_suite_track_a() -> Value {
         dense_rows.push(json!({
             "case_id": case_id,
             "n": bundle.case.n(),
-            "rtol": 1.0e-5,
-            "atol": 1.0e-8,
+            "target": target,
+            "rtol": rtol_m,
+            "atol": atol_m,
             "success": out.success,
             "selected_arm": out.selected_arm,
             "theta_lon_hi": out.theta_lon_hi,
@@ -2911,8 +3023,8 @@ fn execute_track_g_arm(case: &TrackGCase, arm: TrackGArm, rtol: f64, atol: f64) 
                         && obs.t.len() == times.len()
                         && obs.t.last() == Some(&tf)
                         && obs.y.iter().all(|row| row.iter().all(|v| v.is_finite()));
-                    let acc = (diag.phi_steps_accepted + diag.rodas_steps_accepted) as usize;
-                    let rej = (diag.phi_steps_rejected + diag.rodas_steps_rejected) as usize;
+                    let acc = (diag.fastlane_steps_accepted + diag.rodas_steps_accepted) as usize;
+                    let rej = (diag.fastlane_steps_rejected + diag.rodas_steps_rejected) as usize;
                     TrackGExecOut {
                         success: ok,
                         status: if ok {
@@ -3029,16 +3141,26 @@ fn execute_track_g_arm(case: &TrackGCase, arm: TrackGArm, rtol: f64, atol: f64) 
     }
 }
 
+#[derive(Clone, Copy, Debug, Default)]
+struct TrackGAllocReport {
+    hot_loop_solver_allocs: Option<u64>,
+    hot_loop_callback_allocs: Option<u64>,
+    cold_hot_loop_solver_allocs: Option<u64>,
+    whole_solve_solver_allocs: u64,
+    whole_solve_callback_allocs: u64,
+}
+
 fn measure_track_g_allocs(
     case: &TrackGCase,
     arm: TrackGArm,
     rtol: f64,
     atol: f64,
-) -> (Option<u64>, u64) {
+) -> TrackGAllocReport {
     let tf = case.duration();
     let y0 = case.y0();
     let guard = WallCapGuard::new(PER_CALL_WALL_CAP_S);
-    let ode = case.build_ode(&guard);
+    let ode_raw = case.build_ode(&guard);
+    let ode = wrap_ode_for_cb_alloc_tracking(&ode_raw);
     let adaptive = AdaptiveStepConfig {
         atol,
         rtol,
@@ -3048,9 +3170,32 @@ fn measure_track_g_allocs(
     };
     let lin = mf_linear_config();
 
-    let (_, whole_snap) = with_alloc_tracking(|| execute_track_g_arm(case, arm, rtol, atol));
+    let (_, whole_snap) = with_alloc_tracking(|| {
+        let times = case.output_times();
+        let schedule = OutputSchedule::new(times).unwrap();
+        match arm {
+            TrackGArm::FrgCurrentWv2 => {
+                let mut ws = Rodas5pMfFastWorkspace::new(&ode, &lin).unwrap();
+                ws.set_gmres_into(true);
+                ws.set_stage_solve_policy(MfStageSolvePolicy::ColumnTestedDoubling)
+                    .unwrap();
+                ws.set_residual_accounting(ResidualAccounting::ReuseConfirmed);
+                ws.set_frg_current_w(Some(FrgCurrentWConfig::default()))
+                    .unwrap();
+                let _ = ws.integrate_observed(&ode, (0.0, tf), &y0, &adaptive, &schedule);
+            }
+            TrackGArm::FrgCompositeFastlane => {
+                let cfg = FrgCompositeConfig::for_rtol(rtol);
+                let mut ws = FrgCompositeWorkspace::new(&ode, &cfg, None).unwrap();
+                let _ = ws.integrate_observed(&ode, (0.0, tf), &y0, &adaptive, &schedule);
+            }
+            _ => {
+                let _ = execute_track_g_arm(case, arm, rtol, atol);
+            }
+        }
+    });
 
-    let hot_allocs = match arm {
+    let (hot_solver, hot_cb, cold_solver) = match arm {
         TrackGArm::FrgCurrentWv2 | TrackGArm::G3Cand1CurrentWPoly | TrackGArm::P2Reuse => {
             let mut ws = Rodas5pMfFastWorkspace::new(&ode, &lin).unwrap();
             ws.set_gmres_into(true);
@@ -3066,7 +3211,9 @@ fn measure_track_g_allocs(
             }
             let h = case.initial_step().min(0.05 * tf);
             let mut ctr = WorkCounters::default();
-            let _ = ws.attempt(&ode, 0.0, &y0, h, true, None, atol, rtol, &mut ctr);
+            let (_, cold_snap) = with_alloc_tracking(|| {
+                let _ = ws.attempt(&ode, 0.0, &y0, h, true, None, atol, rtol, &mut ctr);
+            });
             let mut y = ws.y_new().to_vec();
             let (_, snap) = with_alloc_tracking(|| {
                 for step in 1..=3 {
@@ -3078,10 +3225,28 @@ fn measure_track_g_allocs(
                     y.copy_from_slice(ws.y_new());
                 }
             });
-            Some(snap.allocation_count)
+            (
+                Some(snap.solver_allocation_count()),
+                Some(snap.callback_allocation_count),
+                Some(cold_snap.solver_allocation_count()),
+            )
         }
         TrackGArm::FrgCompositeFastlane => {
             let cfg = FrgCompositeConfig::for_rtol(rtol);
+            let mut ws_cold = FrgCompositeWorkspace::new(&ode, &cfg, None).unwrap();
+            let mut y_out_cold = vec![0.0; ode.dimension];
+            let mut ctr_cold = WorkCounters::default();
+            let (_, cold_snap) = with_alloc_tracking(|| {
+                ws_cold.integrate_endpoints_into(
+                    &ode,
+                    (0.0, tf),
+                    &y0,
+                    &adaptive,
+                    &mut y_out_cold,
+                    &mut ctr_cold,
+                )
+            });
+
             let mut ws = FrgCompositeWorkspace::new(&ode, &cfg, None).unwrap();
             let mut y_out = vec![0.0; ode.dimension];
             let mut ctr = WorkCounters::default();
@@ -3091,12 +3256,22 @@ fn measure_track_g_allocs(
             let (_, snap) = with_alloc_tracking(|| {
                 ws.integrate_endpoints_into(&ode, (0.0, tf), &y0, &adaptive, &mut y_out, &mut ctr)
             });
-            Some(snap.allocation_count)
+            (
+                Some(snap.solver_allocation_count()),
+                Some(snap.callback_allocation_count),
+                Some(cold_snap.solver_allocation_count()),
+            )
         }
-        _ => None,
+        _ => (None, None, None),
     };
 
-    (hot_allocs, whole_snap.allocation_count)
+    TrackGAllocReport {
+        hot_loop_solver_allocs: hot_solver,
+        hot_loop_callback_allocs: hot_cb,
+        cold_hot_loop_solver_allocs: cold_solver,
+        whole_solve_solver_allocs: whole_snap.solver_allocation_count(),
+        whole_solve_callback_allocs: whole_snap.callback_allocation_count,
+    }
 }
 
 fn run_suite_track_g() -> Value {
@@ -3150,6 +3325,20 @@ fn run_suite_track_g() -> Value {
     let mut sp_comp_vs_g3c2 = Vec::new();
     let mut g08_ratios_cw = Vec::new();
     let mut g08_ratios_comp = Vec::new();
+    let mut g08_gate_records: std::collections::BTreeMap<&'static str, Vec<Value>> =
+        std::collections::BTreeMap::new();
+    let mut g08_gate_ratios: std::collections::BTreeMap<&'static str, Vec<f64>> =
+        std::collections::BTreeMap::new();
+    for arm_name in [
+        "frg_current_w_v2",
+        "frg_composite_fastlane",
+        "p2_reuse",
+        "g3_cand1_current_w_poly",
+        "g3_cand2_composite_fastlane",
+    ] {
+        g08_gate_records.insert(arm_name, Vec::new());
+        g08_gate_ratios.insert(arm_name, Vec::new());
+    }
     let mut n128_auto_rows = Vec::new();
 
     for (group_name, case_ids, targets) in &all_groups {
@@ -3229,13 +3418,13 @@ fn run_suite_track_g() -> Value {
                         if *group_name == "g_holdout" {
                             *g_matched_counts.get_mut(arm.as_str()).unwrap() += 1;
                         }
-                        let (hot_allocs, whole_allocs) = if matches!(
+                        let alloc_rep = if matches!(
                             arm,
                             TrackGArm::FrgCurrentWv2 | TrackGArm::FrgCompositeFastlane
                         ) {
-                            measure_track_g_allocs(&case, *arm, b.rtol, b.atol)
+                            Some(measure_track_g_allocs(&case, *arm, b.rtol, b.atol))
                         } else {
-                            (None, 0)
+                            None
                         };
                         matched_arms.push((*arm, b));
                         arm_map.insert(
@@ -3252,8 +3441,13 @@ fn run_suite_track_g() -> Value {
                                 "work": b.work,
                                 "phase_switch_fallback_fraction": b.fallback_fraction,
                                 "phase_switches": b.phase_switches,
-                                "hot_loop_allocations": hot_allocs,
-                                "whole_solve_allocations": if matches!(arm, TrackGArm::FrgCurrentWv2 | TrackGArm::FrgCompositeFastlane) { Some(whole_allocs) } else { None },
+                                "hot_loop_allocations": alloc_rep.and_then(|r| r.hot_loop_solver_allocs),
+                                "solver_hot_loop_allocations": alloc_rep.and_then(|r| r.hot_loop_solver_allocs),
+                                "callback_hot_loop_allocations": alloc_rep.and_then(|r| r.hot_loop_callback_allocs),
+                                "cold_hot_loop_solver_allocations": alloc_rep.and_then(|r| r.cold_hot_loop_solver_allocs),
+                                "whole_solve_allocations": alloc_rep.map(|r| r.whole_solve_solver_allocs + r.whole_solve_callback_allocs),
+                                "whole_solve_solver_allocations": alloc_rep.map(|r| r.whole_solve_solver_allocs),
+                                "whole_solve_callback_allocations": alloc_rep.map(|r| r.whole_solve_callback_allocs),
                             }),
                         );
                     } else {
@@ -3321,6 +3515,39 @@ fn run_suite_track_g() -> Value {
                         && ps > 0
                     {
                         g08_ratios_comp.push(comp_s as f64 / ps as f64);
+                    }
+                    for arm_name in [
+                        "frg_current_w_v2",
+                        "frg_composite_fastlane",
+                        "p2_reuse",
+                        "g3_cand1_current_w_poly",
+                        "g3_cand2_composite_fastlane",
+                    ] {
+                        if let (Some(s), Some(ps)) = (steps_of(arm_name), pjf_steps)
+                            && ps > 0
+                        {
+                            let ratio = s as f64 / ps as f64;
+                            g08_gate_ratios.get_mut(arm_name).unwrap().push(ratio);
+                            if ratio > 1.20 {
+                                g08_gate_records.get_mut(arm_name).unwrap().push(json!({
+                                    "case_id": cid,
+                                    "target": target,
+                                    "accepted_steps": s,
+                                    "protected_jf_steps": ps,
+                                    "ratio": ratio,
+                                    "status": "FAIL",
+                                }));
+                            }
+                        } else {
+                            g08_gate_records.get_mut(arm_name).unwrap().push(json!({
+                                "case_id": cid,
+                                "target": target,
+                                "accepted_steps": steps_of(arm_name),
+                                "protected_jf_steps": pjf_steps,
+                                "ratio": Value::Null,
+                                "status": "UNMATCHED_FAIL",
+                            }));
+                        }
                     }
 
                     let push_sp = |dst: &mut Vec<f64>, cand: &str, base: &str| {
@@ -3410,6 +3637,33 @@ fn run_suite_track_g() -> Value {
         .filter_map(|r| r["frg_composite_vs_p2_reuse_speedup"].as_f64())
         .collect();
 
+    let mut g08_gate_arms = serde_json::Map::new();
+    for (arm_name, exc) in &g08_gate_records {
+        let ratios = &g08_gate_ratios[arm_name];
+        let failed = exc.len();
+        let checked = ratios.len().max(36);
+        let status = if failed == 0 && ratios.len() == 36 {
+            "PASS"
+        } else {
+            "FAIL"
+        };
+        g08_gate_arms.insert(
+            (*arm_name).into(),
+            json!({
+                "status": status,
+                "threshold": 1.20,
+                "rows_total": 36,
+                "rows_matched": ratios.len(),
+                "rows_passed": ratios.iter().filter(|&&r| r <= 1.20).count(),
+                "rows_failed": failed,
+                "median_ratio": median_f64(ratios),
+                "max_ratio": ratios.iter().copied().fold(0.0_f64, f64::max),
+                "exceeding_rows": exc,
+                "checked_note": format!("{checked} G_holdout rows evaluated under strict <= 1.20 rule"),
+            }),
+        );
+    }
+
     json!({
         "schema": "vigilode-imex-frg-track-g-nonregression-v1",
         "timing_authority": "diagnostic_only",
@@ -3421,6 +3675,11 @@ fn run_suite_track_g() -> Value {
         "summary": {
             "g_holdout_1e8_reachability_out_of_12": g_1e8_reached,
             "g_holdout_matched_out_of_36": g_matched_counts,
+            "g0_8_gate_table": {
+                "threshold": 1.20,
+                "rule": "accepted_steps / protected_jf.accepted_steps <= 1.20 across all 36 G_holdout rows (no tolerance widening)",
+                "arms": g08_gate_arms,
+            },
             "frg_current_w_v2": {
                 "speedup_vs_protected_jf": { "median": median_f64(&sp_cw_vs_pjf), "geomean": geomean_f64(&sp_cw_vs_pjf) },
                 "speedup_vs_p2_reuse": { "median": median_f64(&sp_cw_vs_p2), "geomean": geomean_f64(&sp_cw_vs_p2) },
@@ -4894,7 +5153,7 @@ fn run_suite_order_ladders() -> Value {
     for (cid, steps_list) in &frg_specs {
         eprintln!("[order_ladders] frg_current_w_v2 on {cid}...");
         let case = TrackGCase::from_id(cid);
-        let (u_ref, ref_method, _) = case.reference_states();
+        let (u_ref, ref_method, ref_proxy) = case.reference_states();
         let guard = WallCapGuard::new(60.0);
         let ode = case.build_ode(&guard);
         let tf = case.duration();
@@ -4908,7 +5167,7 @@ fn run_suite_order_ladders() -> Value {
             assert_eq!(
                 n_steps % 10,
                 0,
-                "n_steps must be divisible by 10 for Uniform(11)"
+                "n_steps must be divisible by 10 for grid-node Uniform(11)"
             );
             let stride = n_steps / 10;
             let h = tf / n_steps as f64;
@@ -4967,7 +5226,7 @@ fn run_suite_order_ladders() -> Value {
                 "success": ok,
                 "error": err_msg,
                 "endpoint_err_l2": ep_err,
-                "uniform11_err_l2": u11_err,
+                "grid_node_uniform11_err_l2": u11_err,
                 "work": WorkRecord::from(&ctr),
             }));
         }
@@ -4979,23 +5238,26 @@ fn run_suite_order_ladders() -> Value {
             "n": case.n(),
             "arm": "frg_current_w_v2",
             "reference_method": ref_method,
+            "reference_proxy_err": ref_proxy,
+            "schedule_note": "Rodas5pMfFastWorkspace fixed-step ladder has no polynomial dense interpolant; grid-node samples coincide with endpoint-dominated step boundaries (adaptive runs use step-clipped OutputCollector).",
             "endpoint_slopes": ep_slopes,
-            "uniform11_slopes": u11_slopes,
+            "grid_node_uniform11_slopes": u11_slopes,
             "max_endpoint_slope": ep_slopes.iter().copied().fold(f64::NEG_INFINITY, f64::max),
-            "max_uniform11_slope": u11_slopes.iter().copied().fold(f64::NEG_INFINITY, f64::max),
+            "max_grid_node_uniform11_slope": u11_slopes.iter().copied().fold(f64::NEG_INFINITY, f64::max),
             "steps": step_rows,
         }));
     }
 
-    // 2. ros_imex_ark43 on noncommuting nonlinear PDE (n=16, n=128)
+    // 2. ros_imex_ark43 on noncommuting nonlinear PDE (n=16, n=128) with NON-NODAL dense output
     let mut imex_noncomm_ladders = Vec::new();
     let tf_nc = 0.5_f64;
-    let u11_nc = OutputSchedule::new(uniform11_times(tf_nc)).unwrap();
+    let dense_nc_times = non_nodal_dense_times(tf_nc);
+    let dense_nc = OutputSchedule::new(dense_nc_times.clone()).unwrap();
     let ep_nc = OutputSchedule::new(vec![0.0, tf_nc]).unwrap();
     let cfg_imex = ImexRosenbrockConfig::default();
 
     for n in [16usize, 128] {
-        eprintln!("[order_ladders] ros_imex_ark43 noncommuting PDE n={n}...");
+        eprintln!("[order_ladders] ros_imex_ark43 noncommuting PDE n={n} (non-nodal dense)...");
         let lp = noncommuting_tridiag_sparse(n, 4.0);
         let prob = ImexSplitProblem::new(
             format!("noncommuting-imex-{n}"),
@@ -5025,16 +5287,32 @@ fn run_suite_order_ladders() -> Value {
                 (0.0, tf_nc),
                 &y0,
                 1280,
-                &u11_nc,
+                &dense_nc,
                 &cfg_imex,
             )
             .unwrap();
+        let ref_res2 = ref_ws
+            .integrate_fixed_steps_observed(
+                &prob,
+                &mut ref_lin,
+                (0.0, tf_nc),
+                &y0,
+                640,
+                &dense_nc,
+                &cfg_imex,
+            )
+            .unwrap();
+        let mut nc_ref_proxy = 0.0_f64;
+        for (a, b) in ref_res.observed.y.iter().zip(&ref_res2.observed.y) {
+            let d: Vec<f64> = a.iter().zip(b).map(|(x, y)| x - y).collect();
+            nc_ref_proxy = nc_ref_proxy.max(safe_l2(&d));
+        }
 
         let mut lin = SparseDirectImexLinear::new(&lp, SparseLuPath::FlopThreshold).unwrap();
         let mut ws = ImexRosenbrockWorkspace::new(n).unwrap();
         let step_counts = [10usize, 20, 40, 80];
         let mut ep_errs = Vec::new();
-        let mut u11_errs = Vec::new();
+        let mut dense_errs = Vec::new();
         let mut step_rows = Vec::new();
 
         for &steps in &step_counts {
@@ -5060,54 +5338,59 @@ fn run_suite_order_ladders() -> Value {
                 .collect();
             let ep_err = safe_l2(&d_ep);
 
-            let res_u11 = ws
+            let res_dense = ws
                 .integrate_fixed_steps_observed(
                     &prob,
                     &mut lin,
                     (0.0, tf_nc),
                     &y0,
                     steps,
-                    &u11_nc,
+                    &dense_nc,
                     &cfg_imex,
                 )
                 .unwrap();
-            let mut max_u11 = 0.0_f64;
-            for (yc, yr) in res_u11.observed.y.iter().zip(&ref_res.observed.y) {
+            let mut max_dense = 0.0_f64;
+            for (yc, yr) in res_dense.observed.y.iter().zip(&ref_res.observed.y) {
                 let d: Vec<f64> = yc.iter().zip(yr).map(|(a, b)| a - b).collect();
-                max_u11 = max_u11.max(safe_l2(&d));
+                max_dense = max_dense.max(safe_l2(&d));
             }
             ep_errs.push(ep_err);
-            u11_errs.push(max_u11);
+            dense_errs.push(max_dense);
             step_rows.push(json!({
                 "n_steps": steps,
                 "h": tf_nc / steps as f64,
                 "endpoint_err_l2": ep_err,
-                "uniform11_err_l2": max_u11,
-                "critical_depth": res_u11.critical_depth,
-                "work": WorkRecord::from(&res_u11.observed.counters),
+                "non_nodal_dense_err_l2": max_dense,
+                "critical_depth": res_dense.critical_depth,
+                "work": WorkRecord::from(&res_dense.observed.counters),
             }));
         }
 
         let ep_slopes = compute_slopes(&ep_errs);
-        let u11_slopes = compute_slopes(&u11_errs);
+        let dense_slopes = compute_slopes(&dense_errs);
         imex_noncomm_ladders.push(json!({
             "case_id": format!("noncommuting_pde_n{n}"),
             "n": n,
             "arm": "ros_imex_ark43",
+            "reference_method": "ros_imex_ark43(n_steps=1280)",
+            "reference_proxy_err_vs_640": nc_ref_proxy,
+            "dense_timestamps_formula": "0.0 + [tf * (k + 0.371) / 10.0 for k=0..10] + tf (non-nodal)",
             "endpoint_slopes": ep_slopes,
-            "uniform11_slopes": u11_slopes,
+            "non_nodal_dense_slopes": dense_slopes,
             "min_endpoint_slope": ep_slopes.iter().copied().fold(f64::INFINITY, f64::min),
-            "min_uniform11_slope": u11_slopes.iter().copied().fold(f64::INFINITY, f64::min),
+            "min_non_nodal_dense_slope": dense_slopes.iter().copied().fold(f64::INFINITY, f64::min),
             "steps": step_rows,
         }));
     }
 
-    // 3. ros_imex_ark43 on stiff Prothero-Robinson (lambda = -1e4) + Direct-LU reference parity
-    eprintln!("[order_ladders] ros_imex_ark43 stiff Prothero-Robinson lambda=-1e4...");
+    // 3. ros_imex_ark43 on stiff Prothero-Robinson (lambda = -1e4) + Direct-LU reference parity (NON-NODAL dense)
+    eprintln!(
+        "[order_ladders] ros_imex_ark43 stiff Prothero-Robinson lambda=-1e4 (non-nodal dense)..."
+    );
     let lambda = -1.0e4_f64;
     let tf_pr = 1.0_f64;
-    let u11_pr_times = uniform11_times(tf_pr);
-    let u11_pr = OutputSchedule::new(u11_pr_times.clone()).unwrap();
+    let dense_pr_times = non_nodal_dense_times(tf_pr);
+    let dense_pr = OutputSchedule::new(dense_pr_times.clone()).unwrap();
     let ep_pr = OutputSchedule::new(vec![0.0, tf_pr]).unwrap();
     let lp_pr = SparseLinearPart::new(1, 1, vec![0, 1], vec![0], vec![lambda]).unwrap();
     let prob_pr = ImexSplitProblem::new(
@@ -5159,7 +5442,7 @@ fn run_suite_order_ladders() -> Value {
             max_attempts: 100_000,
             ..AdaptiveStepConfig::default()
         },
-        &u11_pr,
+        &dense_pr,
         &[1.0e-13],
     )
     .unwrap();
@@ -5173,7 +5456,7 @@ fn run_suite_order_ladders() -> Value {
 
     let pr_steps = [20usize, 40, 80, 160, 320];
     let mut pr_ep_errs = Vec::new();
-    let mut pr_u11_errs = Vec::new();
+    let mut pr_dense_errs = Vec::new();
     let mut pr_vs_direct_errs = Vec::new();
     let mut pr_rows = Vec::new();
     for &steps in &pr_steps {
@@ -5190,25 +5473,25 @@ fn run_suite_order_ladders() -> Value {
             .unwrap();
         let ep_err = (res_ep.observed.y.last().unwrap()[0] - tf_pr.sin()).abs();
 
-        let res_u11 = ws_pr
+        let res_dense = ws_pr
             .integrate_fixed_steps_observed(
                 &prob_pr,
                 &mut lin_pr,
                 (0.0, tf_pr),
                 &y0_pr,
                 steps,
-                &u11_pr,
+                &dense_pr,
                 &cfg_imex,
             )
             .unwrap();
-        let max_u11 = res_u11
+        let max_dense = res_dense
             .observed
             .t
             .iter()
-            .zip(&res_u11.observed.y)
+            .zip(&res_dense.observed.y)
             .map(|(&t, y)| (y[0] - t.sin()).abs())
             .fold(0.0, f64::max);
-        let max_vs_direct = res_u11
+        let max_vs_direct = res_dense
             .observed
             .y
             .iter()
@@ -5217,22 +5500,26 @@ fn run_suite_order_ladders() -> Value {
             .fold(0.0, f64::max);
 
         pr_ep_errs.push(ep_err);
-        pr_u11_errs.push(max_u11);
+        pr_dense_errs.push(max_dense);
         pr_vs_direct_errs.push(max_vs_direct);
         pr_rows.push(json!({
             "n_steps": steps,
             "h": tf_pr / steps as f64,
+            "lambda_h": lambda * (tf_pr / steps as f64),
             "endpoint_err_abs": ep_err,
-            "uniform11_err_abs": max_u11,
-            "uniform11_diff_vs_direct_lu_ref": max_vs_direct,
+            "non_nodal_dense_err_abs": max_dense,
+            "non_nodal_dense_diff_vs_direct_lu_ref": max_vs_direct,
         }));
     }
     let pr_ep_monotone = pr_ep_errs
         .windows(2)
         .all(|w| w[1] < w[0] || w[1] <= 1.0e-12);
-    let pr_u11_monotone = pr_u11_errs
+    let pr_dense_monotone = pr_dense_errs
         .windows(2)
         .all(|w| w[1] < w[0] || w[1] <= 1.0e-12);
+    let pr_ep_slopes = compute_slopes(&pr_ep_errs);
+    let pr_dense_slopes = compute_slopes(&pr_dense_errs);
+    let pr_vs_direct_slopes = compute_slopes(&pr_vs_direct_errs);
 
     // Adaptive Direct-LU vs Adaptive ros_imex_ark43 parity at rtol=1e-6
     let imex_ad = ws_pr
@@ -5248,7 +5535,7 @@ fn run_suite_order_ladders() -> Value {
                 max_attempts: 50_000,
                 ..AdaptiveStepConfig::default()
             },
-            &u11_pr,
+            &dense_pr,
             &cfg_imex,
         )
         .unwrap();
@@ -5263,7 +5550,7 @@ fn run_suite_order_ladders() -> Value {
             max_attempts: 50_000,
             ..AdaptiveStepConfig::default()
         },
-        &u11_pr,
+        &dense_pr,
         &[1.0e-8],
     )
     .unwrap();
@@ -5295,8 +5582,14 @@ fn run_suite_order_ladders() -> Value {
         "ros_imex_ark43_noncommuting_ladders": imex_noncomm_ladders,
         "ros_imex_ark43_stiff_prothero_robinson": {
             "lambda": lambda,
+            "stage_order": 2,
+            "stiff_order_reduction_note": "ARK4(3)6L[2]SA has stage order 2 (L-stable SDIRK implicit arm) and exhibits expected stiff order reduction (~1-2 order in |lambda*h| >> 1 regime) rather than classical order 4.",
+            "dense_timestamps_formula": "0.0 + [tf * (k + 0.371) / 10.0 for k=0..10] + tf (non-nodal)",
             "endpoint_monotone_decrease": pr_ep_monotone,
-            "uniform11_monotone_decrease": pr_u11_monotone,
+            "non_nodal_dense_monotone_decrease": pr_dense_monotone,
+            "endpoint_slopes": pr_ep_slopes,
+            "non_nodal_dense_slopes": pr_dense_slopes,
+            "vs_direct_lu_slopes": pr_vs_direct_slopes,
             "direct_lu_ref_err_vs_exact": direct_parity_vs_exact,
             "adaptive_1e6": {
                 "imex_max_err_vs_exact": imex_ad_err,

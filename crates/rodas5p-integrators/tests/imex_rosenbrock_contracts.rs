@@ -424,8 +424,8 @@ fn vg1_zero_alloc_hot_loop_all_imex_backends_and_frg_composite() {
     ));
     assert_eq!(diag_warm.phase_switches, 0);
     assert_eq!(diag_warm.fallback_fraction, 0.0);
-    assert_eq!(diag_warm.phi_steps_accepted, 0);
-    assert_eq!(diag_warm.phi_rollback_jvps, 0);
+    assert_eq!(diag_warm.fastlane_steps_accepted, 0);
+    assert_eq!(diag_warm.fastlane_method, "none");
 
     let (res_frg, allocs_frg) = count_allocs_on_thread(|| {
         frg_ws.integrate_endpoints_into(
@@ -448,10 +448,11 @@ fn vg1_zero_alloc_hot_loop_all_imex_backends_and_frg_composite() {
         FrgPhiAdmissionDecision::RouteDirectCurrentWv2 { .. }
     ));
     assert_eq!(diag_frg.initial_phase, "current_w_v2_rodas5p");
+    assert_eq!(diag_frg.fastlane_method, "none");
     assert_eq!(diag_frg.phase_switches, 0);
     assert_eq!(diag_frg.fallback_fraction, 0.0);
 
-    // Check integrate_frg_composite_fastlane_observed matches Endpoints output and has 0 wasted phi rollbacks.
+    // Check integrate_frg_composite_fastlane_observed matches Endpoints output and has 0 fastlane steps.
     let res_obs = integrate_frg_composite_fastlane_observed(
         &stiff_ode,
         (0.0, 0.02),
@@ -465,7 +466,8 @@ fn vg1_zero_alloc_hot_loop_all_imex_backends_and_frg_composite() {
     assert!(res_obs.observed.success);
     assert_eq!(res_obs.diagnostics.phase_switches, 0);
     assert_eq!(res_obs.diagnostics.fallback_fraction, 0.0);
-    assert_eq!(res_obs.diagnostics.phi_rollback_jvps, 0);
+    assert_eq!(res_obs.diagnostics.fastlane_steps_accepted, 0);
+    assert_eq!(res_obs.diagnostics.fastlane_method, "none");
     assert_eq!(res_obs.observed.counters.jacobian_builds, 0);
     assert_eq!(res_obs.observed.counters.nonlinear_iterations, 0);
     let diff_frg: Vec<f64> = y_out_frg
@@ -475,7 +477,7 @@ fn vg1_zero_alloc_hot_loop_all_imex_backends_and_frg_composite() {
         .collect();
     assert!(safe_l2(&diff_frg) <= 1.0e-12);
 
-    // Check FrgPhiAdmissionGate admits mild dissipative autonomous PDE (h0 * ||J|| <= 12, omega <= 1e-6).
+    // Check FrgPhiAdmissionGate admits mild dissipative autonomous ODE (h_rep * ||J|| <= 12, relative omega <= 1e-4).
     let mild_ode = OdeProblem::new(
         "mild-decay-128",
         n,
@@ -515,18 +517,102 @@ fn vg1_zero_alloc_hot_loop_all_imex_backends_and_frg_composite() {
     )
     .unwrap();
     assert_eq!(gate_ctr.diagnostic_matvecs, 2);
+    assert_eq!(gate_ctr.linear_matvec_vectors, 0);
+    assert_eq!(gate_ctr.jvp_calls, 2);
+    assert_eq!(gate_ctr.jvp_vectors, 2);
     match admit {
-        FrgPhiAdmissionDecision::AdmitZeroAllocLejaExp {
+        FrgPhiAdmissionDecision::AdmitZeroAllocDopri5 {
             omega_est,
-            h_norm_est,
-            estimated_degree,
+            norm_est,
+            h_rep_norm_est,
         } => {
-            assert!(omega_est <= 1.0e-6);
-            assert!(h_norm_est <= frg_cfg.max_h_norm_for_phi);
-            assert!(estimated_degree < 18);
+            assert!(omega_est <= 1.0e-4 * norm_est.max(1.0));
+            assert!(h_rep_norm_est <= frg_cfg.max_h_norm_for_fastlane);
         }
-        other => panic!("expected AdmitZeroAllocLejaExp for mild decay, got {other:?}"),
+        other => panic!("expected AdmitZeroAllocDopri5 for mild decay, got {other:?}"),
     }
+
+    // Verify FrgCompositeDiagnostics::fastlane_method matches AdmitZeroAllocDopri5 when admitted.
+    let mut mild_ws = FrgCompositeWorkspace::new(&mild_ode, &frg_cfg, None).unwrap();
+    let mut mild_y_out = vec![0.0; n];
+    let mut mild_ctr = WorkCounters::default();
+    let (mild_diag, _, mild_ok) = mild_ws
+        .integrate_endpoints_into(
+            &mild_ode,
+            (0.0, 0.2),
+            &y0,
+            &frg_adaptive,
+            &mut mild_y_out,
+            &mut mild_ctr,
+        )
+        .unwrap();
+    assert!(mild_ok);
+    assert!(matches!(
+        mild_diag.admission,
+        FrgPhiAdmissionDecision::AdmitZeroAllocDopri5 { .. }
+    ));
+    assert_eq!(mild_diag.initial_phase, "frg_fsal_dopri5");
+    assert_eq!(mild_diag.fastlane_method, "zero_alloc_fsal_dopri5");
+    assert!(mild_diag.fastlane_steps_accepted > 0);
+
+    // Negative control: stiff ODE (lambda = -1e4) with tiny h0 = 1e-5 over [0, 1.0]
+    // MUST be refused via h_rep = 0.05 (RouteDirectCurrentWv2), NOT falsely admitted!
+    let stiff_lam_ode = OdeProblem::new(
+        "stiff-lambda-1e4-128",
+        n,
+        Arc::new(move |_t: f64, y: &[f64], out: &mut [f64]| {
+            for i in 0..n {
+                out[i] = -1.0e4 * y[i];
+            }
+            Ok(())
+        }),
+        None,
+        None,
+        Some(Arc::new(
+            move |_t: f64, _y: &[f64], v: &[f64], out: &mut [f64]| {
+                for i in 0..n {
+                    out[i] = -1.0e4 * v[i];
+                }
+                Ok(())
+            },
+        )),
+        None,
+        true,
+        None,
+        None,
+    )
+    .unwrap();
+    let mut stiff_lam_ws = FrgCompositeWorkspace::new(&stiff_lam_ode, &frg_cfg, None).unwrap();
+    let tiny_h0_adaptive = AdaptiveStepConfig {
+        atol: 1.0e-8,
+        rtol: 1.0e-6,
+        initial_step: 1.0e-5,
+        max_attempts: 4_000,
+        ..AdaptiveStepConfig::default()
+    };
+    let mut stiff_lam_y_out = vec![0.0; n];
+    let mut stiff_lam_ctr = WorkCounters::default();
+    let (stiff_lam_diag, _, stiff_lam_ok) = stiff_lam_ws
+        .integrate_endpoints_into(
+            &stiff_lam_ode,
+            (0.0, 1.0),
+            &y0,
+            &tiny_h0_adaptive,
+            &mut stiff_lam_y_out,
+            &mut stiff_lam_ctr,
+        )
+        .unwrap();
+    assert!(stiff_lam_ok);
+    assert!(matches!(
+        stiff_lam_diag.admission,
+        FrgPhiAdmissionDecision::RouteDirectCurrentWv2 {
+            reason: "h_rep_norm_exceeds_fastlane_bound",
+            ..
+        }
+    ));
+    assert_eq!(stiff_lam_diag.initial_phase, "current_w_v2_rodas5p");
+    assert_eq!(stiff_lam_diag.fastlane_method, "none");
+    assert_eq!(stiff_lam_diag.fastlane_steps_accepted, 0);
 
     // Check scope_or_preconditioned routes with 0 probe JVPs.
     let mut zero_probe_ctr = WorkCounters::default();
@@ -879,8 +965,8 @@ fn vg3_mass_conservation_rejection_atomicity_and_ros_dc() {
     assert_eq!(ctr_fail.linear_solves, 2);
 
     // ROS-IMEX-DC (`enable_ros_defect_sweep = true`) contract check:
-    // L = -5 * I, N(y) has stiff nonlinear rate -80 * y_i - 10 * y_i^3 so at h = 0.05,
-    // theta_hi = h * gamma * ||J_N|| / (1 + h * gamma * 5) > 0.25!
+    // L = -5 * I, N(y) has stiff nonlinear rate -60 * (y_i - eq_i) + 10 * (y_{next} - eq_{next}) - 5 * (y_i^3 - eq_i^3) + 5 * eq_i
+    // so the trajectory evolves smoothly near eq while ||J_N|| ~ 70 gives theta_hi > 0.25 at h ~ 0.025!
     let n_dc = 4_usize;
     let lp_dc = SparseLinearPart::new(
         n_dc,
@@ -890,14 +976,18 @@ fn vg3_mass_conservation_rejection_atomicity_and_ros_dc() {
         vec![-5.0; n_dc],
     )
     .unwrap();
+    let eq_dc = [0.6_f64, -0.4, 0.3, -0.2];
     let prob_dc = ImexSplitProblem::new(
         "ros-imex-dc-stiff-n",
         n_dc,
         true,
-        Arc::new(|_t: f64, y: &[f64], out: &mut [f64]| {
+        Arc::new(move |_t: f64, y: &[f64], out: &mut [f64]| {
             for i in 0..4 {
                 let next = (i + 1) % 4;
-                out[i] = -60.0 * y[i] + 10.0 * y[next] - 5.0 * y[i] * y[i] * y[i];
+                out[i] = -60.0 * (y[i] - eq_dc[i]) + 10.0 * (y[next] - eq_dc[next])
+                    - 5.0 * (y[i] * y[i] * y[i] - eq_dc[i] * eq_dc[i] * eq_dc[i])
+                    + 5.0 * eq_dc[i]
+                    + 0.2;
             }
             Ok(())
         }),
@@ -923,7 +1013,7 @@ fn vg3_mass_conservation_rejection_atomicity_and_ros_dc() {
     let adaptive_dc = AdaptiveStepConfig {
         atol: 1.0e-8,
         rtol: 1.0e-6,
-        initial_step: 0.05,
+        initial_step: 0.025,
         max_attempts: 2_000,
         ..AdaptiveStepConfig::default()
     };
@@ -943,6 +1033,128 @@ fn vg3_mass_conservation_rejection_atomicity_and_ros_dc() {
     assert!(
         res_dc.defect_sweeps_applied > 0,
         "expected ROS-IMEX-DC sweeps when theta_hi > 0.25, got 0"
+    );
+
+    // Exact compensated splitting reference & 4th-order convergence ladder on prob_dc:
+    let mut ref_lin_dc = SparseDirectImexLinear::new(&lp_dc, SparseLuPath::FlopThreshold).unwrap();
+    let mut ref_ws_dc = ImexRosenbrockWorkspace::new(n_dc).unwrap();
+    let ref_cfg_dc = ImexRosenbrockConfig::default();
+    let ref_res_dc = ref_ws_dc
+        .integrate_fixed_steps_observed(
+            &prob_dc,
+            &mut ref_lin_dc,
+            (0.0, 0.2),
+            &y0_dc,
+            640,
+            &sched_dc,
+            &ref_cfg_dc,
+        )
+        .unwrap();
+    let y_ref_dc = ref_res_dc.observed.y.last().unwrap();
+    let ep_err_adaptive = safe_l2(
+        &res_dc
+            .observed
+            .y
+            .last()
+            .unwrap()
+            .iter()
+            .zip(y_ref_dc)
+            .map(|(a, b)| a - b)
+            .collect::<Vec<_>>(),
+    );
+    assert!(
+        ep_err_adaptive <= 1.0e-8,
+        "adaptive ROS-IMEX-DC endpoint error {ep_err_adaptive:e} exceeds 1e-8"
+    );
+
+    // Fixed-step order ladder on prob_dc with enable_ros_defect_sweep: true
+    // (at N = 10, theta_hi > 0.25 uses exact compensated splitting; finer N also converge at 4th order).
+    let mut dc_errs = Vec::new();
+    for steps in [10_usize, 20, 40, 80] {
+        let r = ws_dc
+            .integrate_fixed_steps_observed(
+                &prob_dc,
+                &mut lin_dc,
+                (0.0, 0.2),
+                &y0_dc,
+                steps,
+                &sched_dc,
+                &dc_cfg,
+            )
+            .unwrap();
+        let diff: Vec<f64> = r
+            .observed
+            .y
+            .last()
+            .unwrap()
+            .iter()
+            .zip(y_ref_dc)
+            .map(|(a, b)| a - b)
+            .collect();
+        dc_errs.push(safe_l2(&diff));
+    }
+    let dc_slopes: Vec<f64> = dc_errs
+        .windows(2)
+        .filter(|w| w[1] > 1.0e-12)
+        .map(|w| (w[0] / w[1]).log2())
+        .collect();
+    assert!(
+        !dc_slopes.is_empty(),
+        "expected non-empty convergence slopes for ROS-IMEX-DC, errs={dc_errs:?}"
+    );
+    for &s in &dc_slopes {
+        assert!(
+            s >= 3.85,
+            "ROS-IMEX compensated defect sweep must preserve 4th order (>= 3.85), got slopes {dc_slopes:?} (errs={dc_errs:?})"
+        );
+    }
+    assert!(
+        *dc_errs.last().unwrap() <= 1.0e-8,
+        "ROS-IMEX-DC finest endpoint error {:e} exceeds 1e-8",
+        dc_errs.last().unwrap()
+    );
+
+    // Transaction atomicity: rejected steps (error > 1.0 or sweep failure) must NOT increment defect_sweeps_applied.
+    let sweeps_snapshot = ws_dc.defect_sweeps_applied();
+    let mut rej_ctr = WorkCounters::default();
+    let err_large = ws_dc
+        .attempt(
+            &prob_dc,
+            &mut lin_dc,
+            0.0,
+            &y0_dc,
+            0.015,
+            1.0e-18,
+            1.0e-18,
+            &dc_cfg,
+            &mut rej_ctr,
+        )
+        .unwrap();
+    assert!(err_large > 1.0, "expected local error rejection");
+    assert_eq!(
+        ws_dc.defect_sweeps_applied(),
+        sweeps_snapshot,
+        "defect_sweeps_applied must not increment on rejected attempt"
+    );
+    let err_div = ws_dc.attempt(
+        &prob_dc,
+        &mut lin_dc,
+        0.0,
+        &y0_dc,
+        0.2,
+        1.0e-8,
+        1.0e-6,
+        &dc_cfg,
+        &mut rej_ctr,
+    );
+    assert!(
+        matches!(err_div, Err(CoreError::LinearSolve(_))),
+        "expected LinearSolve failure when h is too large for sweep contraction, got {err_div:?}"
+    );
+    assert_eq!(
+        ws_dc.defect_sweeps_applied(),
+        sweeps_snapshot,
+        "defect_sweeps_applied must not increment on failed sweep"
     );
 
     // Negative control: mild N where theta_hi <= 0.25 must trigger 0 defect sweeps.
@@ -981,5 +1193,62 @@ fn vg3_mass_conservation_rejection_atomicity_and_ros_dc() {
     assert_eq!(
         res_mild_dc.defect_sweeps_applied, 0,
         "expected 0 ROS-IMEX-DC sweeps when theta_hi <= 0.25"
+    );
+}
+
+#[test]
+fn negative_control_matrix_free_imex_rejects_unconverged_gmres() {
+    let n = 12_usize;
+    let lp = noncommuting_tridiag_sparse(n, 25.0);
+    let lp_cb = Arc::new(lp);
+    let mut lin = MatrixFreeKrylovImexLinear::new(
+        n,
+        true,
+        Arc::new(move |_t: f64, y: &[f64], out: &mut [f64]| {
+            out.fill(0.0);
+            for (col, &yj) in y.iter().enumerate() {
+                for k in lp_cb.col_ptr[col]..lp_cb.col_ptr[col + 1] {
+                    out[lp_cb.row_idx[k]] += lp_cb.values[k] * yj;
+                }
+            }
+            Ok(())
+        }),
+        GmresConfig {
+            restart: 1,
+            max_arnoldi: 1,
+            rtol: 1.0e-12,
+            atol: 1.0e-12,
+        },
+    )
+    .unwrap();
+    let prob = ImexSplitProblem::new(
+        "gmres-unconverged-neg-ctrl",
+        n,
+        true,
+        Arc::new(move |_t: f64, y: &[f64], out: &mut [f64]| {
+            for (i, &yi) in y.iter().enumerate() {
+                out[i] = -0.2 * yi * yi;
+            }
+            Ok(())
+        }),
+    )
+    .unwrap();
+    let mut ws = ImexRosenbrockWorkspace::new(n).unwrap();
+    let y0: Vec<f64> = (0..n).map(|i| 0.5 + 0.1 * (i as f64).sin()).collect();
+    let mut ctr = WorkCounters::default();
+    let res = ws.attempt(
+        &prob,
+        &mut lin,
+        0.0,
+        &y0,
+        0.2,
+        1.0e-12,
+        1.0e-12,
+        &ImexRosenbrockConfig::default(),
+        &mut ctr,
+    );
+    assert!(
+        matches!(res, Err(CoreError::LinearSolve(_))),
+        "unconverged 1-step GMRES must reject the stage solve with LinearSolve, got {res:?}"
     );
 }

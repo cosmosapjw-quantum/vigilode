@@ -223,19 +223,20 @@ pub struct FeatureAndSetupCost {
     pub probe_work: WorkRecord,
 }
 
-/// Result of the deterministic 1-JVP FRG pencil-defect contraction probe
-/// (`FRG Part I Eq. 257` & `FRG Part II Eq. 289`).
+/// Result of the deterministic 1-JVP sampled directional pencil-defect screen
+/// (`ProbeAdmitted` semantics backed by accepted-state transaction fallback, NOT an
+/// operator-norm proof; see `FRG Part I Eq. 257` & `FRG Part II Eq. 289`).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 pub struct FrgPencilProbeReport {
     /// Representative step size `rep_h` at which the pencil shift `1 / (rep_h * gamma)` was evaluated.
     pub rep_h: f64,
-    /// Longitude preconditioner contraction upper bound `||D_lon^{-1} (D - D_lon) v||_2 / ||v||_2`, if evaluated.
+    /// Sampled directional longitude preconditioner defect ratio `||D_lon^{-1} (D - D_lon) v||_2 / ||v||_2`, if evaluated.
     pub theta_lon_hi: Option<f64>,
-    /// Longitude chamber decision, if evaluated.
+    /// Longitude probe screen decision (`CertifiedFast` denotes `ProbeAdmitted`), if evaluated.
     pub lon_decision: Option<ChamberDecision>,
-    /// Separable preconditioner contraction upper bound `||D_sep^{-1} (D - D_sep) v||_2 / ||v||_2`, if evaluated.
+    /// Sampled directional separable preconditioner defect ratio `||D_sep^{-1} (D - D_sep) v||_2 / ||v||_2`, if evaluated.
     pub theta_sep_hi: Option<f64>,
-    /// Separable chamber decision, if evaluated.
+    /// Separable probe screen decision (`CertifiedFast` denotes `ProbeAdmitted`), if evaluated.
     pub sep_decision: Option<ChamberDecision>,
 }
 
@@ -1469,11 +1470,20 @@ fn decide_route(
     let cache_existed_before = workspace.has_sparse_cache();
     let mut temp_cache = workspace.sparse_cache.take();
 
-    let (a2_dec, receipt_opt, probe_ns, probe_work) = match policy {
+    let decision_res: Result<
+        (
+            crate::routing_a2::A2RoutingDecision,
+            Option<Stage0ProbeReceipt>,
+            u64,
+            WorkRecord,
+        ),
+        SolveError,
+    > = match policy {
         CausalRoutePolicy::Cand1StaticTx => {
             let a2_policy = A2CandidatePolicy::cand1_symreuse_sep();
-            let dec = a2_policy.decide_cand1(&decl, &mut temp_cache)?;
-            (dec, None, 0u64, WorkRecord::default())
+            a2_policy
+                .decide_cand1_with_colouring(&decl, &mut temp_cache, descriptor.sparse_colouring)
+                .map(|dec| (dec, None, 0u64, WorkRecord::default()))
         }
         CausalRoutePolicy::Cand2Stage0ProbeTx => {
             let a2_policy = A2CandidatePolicy::cand2_symreuse_sep_stage0probe();
@@ -1501,31 +1511,43 @@ fn decide_route(
                 }),
                 _ => None,
             };
-            let (dec, rcpt) =
-                a2_policy.decide_cand2(&decl, &mut temp_cache, probe_input, &mut probe_ctrs)?;
-            let p_ns = dec.probe_report.as_ref().map_or(0, |r| r.probe_ns);
-            let p_work = WorkRecord::from(&probe_ctrs);
-            (dec, rcpt, p_ns, p_work)
+            a2_policy
+                .decide_cand2_with_colouring(
+                    &decl,
+                    &mut temp_cache,
+                    probe_input,
+                    &mut probe_ctrs,
+                    descriptor.sparse_colouring,
+                )
+                .map(|(dec, rcpt)| {
+                    let p_ns = dec.probe_report.as_ref().map_or(0, |r| r.probe_ns);
+                    let p_work = WorkRecord::from(&probe_ctrs);
+                    (dec, rcpt, p_ns, p_work)
+                })
         }
         CausalRoutePolicy::FixedSimpleRule | CausalRoutePolicy::FrgImexPencilTx => {
-            unreachable!("handled above")
+            Err(SolveError::InvalidInput(
+                "internal error: FixedSimpleRule/FrgImexPencilTx handled before A2 dispatch".into(),
+            ))
         }
     };
 
-    // Sync workspace cache (honouring explicit sparse_colouring if freshly built).
+    let (a2_dec, receipt_opt, probe_ns, probe_work) = match decision_res {
+        Ok(ok) => ok,
+        Err(e) => {
+            workspace.clear();
+            return Err(e);
+        }
+    };
+
+    // Sync workspace cache without redundant cloning on warm reuse or duplicate rebuild.
     if let (Some(pat), Some(cache)) = (pattern_opt, temp_cache) {
-        if !cache_existed_before && let Some(colours) = descriptor.sparse_colouring {
-            let rebuilt = PreparedSparseCache::with_colouring(pat, cache.lu_path(), colours)?;
-            workspace.pattern_key = Some((pat.n(), pat.nnz(), pattern_fingerprint_hash(pat)));
-            workspace.cached_pattern = Some(pat.clone());
-            workspace.cached_colouring = Some(colours.to_vec());
-            workspace.sparse_cache = Some(rebuilt);
-        } else {
+        if !cache_existed_before {
             workspace.pattern_key = Some((pat.n(), pat.nnz(), pattern_fingerprint_hash(pat)));
             workspace.cached_pattern = Some(pat.clone());
             workspace.cached_colouring = descriptor.sparse_colouring.map(|c| c.to_vec());
-            workspace.sparse_cache = Some(cache);
         }
+        workspace.sparse_cache = Some(cache);
     }
 
     let mut arm = map_a2_arm(a2_dec.chosen_arm);
@@ -1652,6 +1674,11 @@ fn fill_deterministic_probe_vector(geometry: &A1Geometry, v: &mut [f64]) {
     }
 }
 
+/// Evaluate the Track A3 FRG pencil-defect router (`CausalRoutePolicy::FrgImexPencilTx`).
+///
+/// The 1-JVP spatial probe is a sampled directional pencil-defect screen (`ProbeAdmitted`
+/// semantics when `CertifiedFast` is returned) backed by accepted-state transaction fallback,
+/// NOT a certified operator-norm bound.
 fn decide_frg_imex_pencil(
     problem: &Problem,
     span: (f64, f64),
@@ -1736,22 +1763,26 @@ fn decide_frg_imex_pencil(
     }
     let cache_existed_before = workspace.has_sparse_cache();
     let mut temp_cache = workspace.sparse_cache.take();
-    let a2_dec = A2CandidatePolicy::cand1_symreuse_sep().decide_cand1(&decl, &mut temp_cache)?;
+    let a2_dec = match A2CandidatePolicy::cand1_symreuse_sep().decide_cand1_with_colouring(
+        &decl,
+        &mut temp_cache,
+        descriptor.sparse_colouring,
+    ) {
+        Ok(dec) => dec,
+        Err(e) => {
+            workspace.clear();
+            return Err(e);
+        }
+    };
 
-    // Sync workspace cache (honouring explicit sparse_colouring if freshly built).
+    // Sync workspace cache without redundant cloning on warm reuse or duplicate rebuild.
     if let (Some(pat), Some(cache)) = (pattern_opt, temp_cache) {
-        if !cache_existed_before && let Some(colours) = descriptor.sparse_colouring {
-            let rebuilt = PreparedSparseCache::with_colouring(pat, cache.lu_path(), colours)?;
-            workspace.pattern_key = Some((pat.n(), pat.nnz(), pattern_fingerprint_hash(pat)));
-            workspace.cached_pattern = Some(pat.clone());
-            workspace.cached_colouring = Some(colours.to_vec());
-            workspace.sparse_cache = Some(rebuilt);
-        } else {
+        if !cache_existed_before {
             workspace.pattern_key = Some((pat.n(), pat.nnz(), pattern_fingerprint_hash(pat)));
             workspace.cached_pattern = Some(pat.clone());
             workspace.cached_colouring = descriptor.sparse_colouring.map(|c| c.to_vec());
-            workspace.sparse_cache = Some(cache);
         }
+        workspace.sparse_cache = Some(cache);
     }
 
     let base_arm = map_a2_arm(a2_dec.chosen_arm);
@@ -1765,8 +1796,8 @@ fn decide_frg_imex_pencil(
 
     let rep_h = (0.25 * duration).max(options.h0).min(duration);
     let gamma = rodas5p_core::rodas5p_coefficients()
-        .map(|c| c.gamma)
-        .unwrap_or(0.25);
+        .map_err(|e| SolveError::Driver(e.to_string()))?
+        .gamma;
     let shift = rep_h * gamma;
     let shift_inv = 1.0 / shift;
 
@@ -1786,7 +1817,11 @@ fn decide_frg_imex_pencil(
     {
         let jvp_fn = match &problem.jacobian {
             Jacobian::Jvp(j) | Jacobian::SparseJvp { jvp: j, .. } => j,
-            _ => unreachable!("non-JVP permission returned early"),
+            _ => {
+                return Err(SolveError::InvalidInput(
+                    "FRG pencil probe requires Jvp or SparseJvp Jacobian".into(),
+                ));
+            }
         };
 
         let t_probe = Instant::now();
@@ -1795,73 +1830,86 @@ fn decide_frg_imex_pencil(
 
         probe_ctrs.jvp_calls += 1;
         probe_ctrs.jvp_vectors += 1;
-        jvp_fn(span.0, y0, &workspace.probe_v, &mut workspace.probe_jv)
-            .map_err(|e| SolveError::Driver(e.to_string()))?;
-        if !workspace.probe_jv.iter().all(|v| v.is_finite()) {
-            return Err(SolveError::Driver(
-                "FRG pencil probe JVP produced non-finite values".into(),
-            ));
-        }
+        let jvp_finite_ok = match jvp_fn(span.0, y0, &workspace.probe_v, &mut workspace.probe_jv) {
+            Ok(()) => workspace.probe_jv.iter().all(|v| v.is_finite()),
+            Err(CallbackError::Fatal(msg)) => return Err(SolveError::Driver(msg)),
+            Err(CallbackError::Recoverable(_)) => false,
+        };
 
-        for k in 0..n {
-            workspace.probe_dv[k] = workspace.probe_v[k] - shift * workspace.probe_jv[k];
-        }
-
-        if need_lon_probe && let Some((grid, _rate)) = descriptor.longitude_pc {
-            let mut lon_pc = grid.longitude_stage_preconditioner(SpatialRows::Serial)?;
-            workspace.probe_w.copy_from_slice(&workspace.probe_dv);
-            let lon_ok = lon_pc.prepare(shift_inv).is_ok()
-                && lon_pc.apply(&mut workspace.probe_w).is_ok()
-                && workspace.probe_w.iter().all(|v| v.is_finite());
-            if lon_ok {
-                for k in 0..n {
-                    workspace.probe_w[k] *= shift_inv;
-                    workspace.probe_defect[k] = workspace.probe_w[k] - workspace.probe_v[k];
-                }
-                let th = estimate_pencil_contraction_from_vectors(
-                    &workspace.probe_v,
-                    &workspace.probe_defect,
-                )
-                .map(|r| r.theta_hi)
-                .unwrap_or(f64::INFINITY);
-                let cert = ChamberMarginCertificate::classify(th, 0.35, 0.05)
-                    .map(|c| c.decision)
-                    .unwrap_or(ChamberDecision::RefuseFast);
-                theta_lon_hi = Some(th);
-                lon_decision = Some(cert);
-            } else {
+        if !jvp_finite_ok {
+            if need_lon_probe {
                 theta_lon_hi = Some(f64::INFINITY);
                 lon_decision = Some(ChamberDecision::RefuseFast);
             }
-        }
-
-        if need_sep_probe && let Some(pc) = descriptor.separable_pc {
-            let mut sep_pc = pc.operator();
-            workspace.probe_w.copy_from_slice(&workspace.probe_dv);
-            let sep_ok = sep_pc.prepare(shift_inv).is_ok()
-                && sep_pc.apply(&mut workspace.probe_w).is_ok()
-                && workspace.probe_w.iter().all(|v| v.is_finite());
-            if sep_ok {
-                for k in 0..n {
-                    workspace.probe_w[k] *= shift_inv;
-                    workspace.probe_defect[k] = workspace.probe_w[k] - workspace.probe_v[k];
-                }
-                let th = estimate_pencil_contraction_from_vectors(
-                    &workspace.probe_v,
-                    &workspace.probe_defect,
-                )
-                .map(|r| r.theta_hi)
-                .unwrap_or(f64::INFINITY);
-                // Theoretical 1-sweep Neumann / defect-correction contraction chamber theta < 0.5
-                // with outward Lipschitz safety margin 0.04 (safe interior <= 0.48).
-                let cert = ChamberMarginCertificate::classify(th, 0.52, 0.04)
-                    .map(|c| c.decision)
-                    .unwrap_or(ChamberDecision::RefuseFast);
-                theta_sep_hi = Some(th);
-                sep_decision = Some(cert);
-            } else {
+            if need_sep_probe {
                 theta_sep_hi = Some(f64::INFINITY);
                 sep_decision = Some(ChamberDecision::RefuseFast);
+            }
+        } else {
+            for k in 0..n {
+                workspace.probe_dv[k] = workspace.probe_v[k] - shift * workspace.probe_jv[k];
+            }
+
+            if need_lon_probe && let Some((grid, _rate)) = descriptor.longitude_pc {
+                let lon_pc_res = grid.longitude_stage_preconditioner(SpatialRows::Serial);
+                let lon_ok = if let Ok(mut lon_pc) = lon_pc_res {
+                    workspace.probe_w.copy_from_slice(&workspace.probe_dv);
+                    lon_pc.prepare(shift_inv).is_ok()
+                        && lon_pc.apply(&mut workspace.probe_w).is_ok()
+                        && workspace.probe_w.iter().all(|v| v.is_finite())
+                } else {
+                    false
+                };
+                if lon_ok {
+                    for k in 0..n {
+                        workspace.probe_w[k] *= shift_inv;
+                        workspace.probe_defect[k] = workspace.probe_w[k] - workspace.probe_v[k];
+                    }
+                    let th = estimate_pencil_contraction_from_vectors(
+                        &workspace.probe_v,
+                        &workspace.probe_defect,
+                    )
+                    .map(|r| r.theta_hi)
+                    .unwrap_or(f64::INFINITY);
+                    let cert = ChamberMarginCertificate::classify(th, 0.35, 0.05)
+                        .map(|c| c.decision)
+                        .unwrap_or(ChamberDecision::RefuseFast);
+                    theta_lon_hi = Some(th);
+                    lon_decision = Some(cert);
+                } else {
+                    theta_lon_hi = Some(f64::INFINITY);
+                    lon_decision = Some(ChamberDecision::RefuseFast);
+                }
+            }
+
+            if need_sep_probe && let Some(pc) = descriptor.separable_pc {
+                let mut sep_pc = pc.operator();
+                workspace.probe_w.copy_from_slice(&workspace.probe_dv);
+                let sep_ok = sep_pc.prepare(shift_inv).is_ok()
+                    && sep_pc.apply(&mut workspace.probe_w).is_ok()
+                    && workspace.probe_w.iter().all(|v| v.is_finite());
+                if sep_ok {
+                    for k in 0..n {
+                        workspace.probe_w[k] *= shift_inv;
+                        workspace.probe_defect[k] = workspace.probe_w[k] - workspace.probe_v[k];
+                    }
+                    let th = estimate_pencil_contraction_from_vectors(
+                        &workspace.probe_v,
+                        &workspace.probe_defect,
+                    )
+                    .map(|r| r.theta_hi)
+                    .unwrap_or(f64::INFINITY);
+                    // Exact theoretical 1-sweep Neumann contraction chamber theta < 0.50
+                    // with safety margin 0.05 (ProbeAdmitted safe interior <= 0.45).
+                    let cert = ChamberMarginCertificate::classify(th, 0.50, 0.05)
+                        .map(|c| c.decision)
+                        .unwrap_or(ChamberDecision::RefuseFast);
+                    theta_sep_hi = Some(th);
+                    sep_decision = Some(cert);
+                } else {
+                    theta_sep_hi = Some(f64::INFINITY);
+                    sep_decision = Some(ChamberDecision::RefuseFast);
+                }
             }
         }
 
@@ -1869,18 +1917,18 @@ fn decide_frg_imex_pencil(
         probe_executed = true;
     }
 
-    let lon_certified = lon_decision == Some(ChamberDecision::CertifiedFast) && scalar_atol;
-    let sep_certified = sep_decision == Some(ChamberDecision::CertifiedFast) && scalar_atol;
+    let lon_admitted = lon_decision == Some(ChamberDecision::CertifiedFast) && scalar_atol;
+    let sep_admitted = sep_decision == Some(ChamberDecision::CertifiedFast) && scalar_atol;
 
     let arm = match permission {
         RoutePermission::DeclaredSparseJvpAssembly => {
             if is_sphere {
-                if lon_certified {
+                if lon_admitted {
                     A3SelectedArm::LongitudePcReuse
                 } else {
                     A3SelectedArm::SparseLuSymReuse
                 }
-            } else if is_periodic && sep_certified {
+            } else if is_periodic && sep_admitted {
                 A3SelectedArm::S04Dc1
             } else if base_arm == A3SelectedArm::P2 {
                 A3SelectedArm::P2FrgCurrentW
@@ -1889,15 +1937,19 @@ fn decide_frg_imex_pencil(
             }
         }
         RoutePermission::JvpMatrixFreeOnly => {
-            if lon_certified {
+            if lon_admitted {
                 A3SelectedArm::LongitudePcReuse
-            } else if sep_certified {
+            } else if sep_admitted {
                 A3SelectedArm::S04Dc1
             } else {
                 A3SelectedArm::P2FrgCurrentW
             }
         }
-        _ => unreachable!("handled above"),
+        _ => {
+            return Err(SolveError::InvalidInput(
+                "unexpected RoutePermission in decide_frg_imex_pencil".into(),
+            ));
+        }
     };
 
     if arm == A3SelectedArm::SparseLuSymReuse

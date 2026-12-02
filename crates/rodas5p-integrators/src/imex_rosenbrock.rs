@@ -458,11 +458,17 @@ impl MatrixFreeKrylovImexLinear {
         }
         gmres_config.validate()?;
         let first_cycle_columns = 10.min(gmres_config.restart).max(1);
+        let max_cols = gmres_config
+            .restart
+            .min(gmres_config.max_arnoldi)
+            .min(dimension.max(1));
+        let mut staged = StagedGmresWorkspace::default();
+        staged.prepare(dimension, max_cols);
         Ok(Self {
             dimension,
             time_independent,
             apply_l_fn,
-            staged: StagedGmresWorkspace::default(),
+            staged,
             projection: CurrentWProjection::new(dimension, 8, 1.0),
             gmres_config,
             min_projection_cosine: 0.20,
@@ -618,7 +624,7 @@ impl ImexStiffLinear for MatrixFreeKrylovImexLinear {
             rtol: 0.0,
             ..self.gmres_config
         };
-        let _report = self.staged.solve_column_tested_preverified_into(
+        let report = self.staged.solve_column_tested_preverified_into(
             &op,
             rhs,
             None,
@@ -630,6 +636,12 @@ impl ImexStiffLinear for MatrixFreeKrylovImexLinear {
             counters,
             None,
         )?;
+        if !(report.residual_norm.is_finite() && report.residual_norm <= tol) {
+            return Err(CoreError::LinearSolve(format!(
+                "MatrixFreeKrylovImexLinear: GMRES residual {:.3e} exceeds tolerance {:.3e}",
+                report.residual_norm, tol
+            )));
+        }
         self.projection.insert_known_image_guarded(
             u,
             self.staged.last_operator_output(),
@@ -794,6 +806,29 @@ pub struct ImexRosenbrockResult {
     pub driver: &'static str,
 }
 
+fn safe_l2_diff(a: &[f64], b: &[f64]) -> f64 {
+    let mut max_abs = 0.0_f64;
+    for (&x, &y) in a.iter().zip(b) {
+        let d = (x - y).abs();
+        if !d.is_finite() {
+            return f64::INFINITY;
+        }
+        if d > max_abs {
+            max_abs = d;
+        }
+    }
+    if max_abs == 0.0 {
+        return 0.0;
+    }
+    let inv = 1.0 / max_abs;
+    let mut sum_sq = 0.0_f64;
+    for (&x, &y) in a.iter().zip(b) {
+        let s = (x - y) * inv;
+        sum_sq += s * s;
+    }
+    max_abs * sum_sq.sqrt()
+}
+
 struct ImexStageScratch {
     dimension: usize,
     h_ki: [Vec<f64>; 6],
@@ -807,6 +842,9 @@ struct ImexStageScratch {
     probe_v: Vec<f64>,
     dc_rhs: Vec<f64>,
     dc_delta: Vec<f64>,
+    dc_jn_y0: Vec<f64>,
+    dc_jn_u: Vec<f64>,
+    last_attempt_sweeps: u64,
     defect_sweeps_applied: u64,
 }
 
@@ -831,6 +869,9 @@ impl ImexStageScratch {
             probe_v,
             dc_rhs: vec![0.0; dimension],
             dc_delta: vec![0.0; dimension],
+            dc_jn_y0: vec![0.0; dimension],
+            dc_jn_u: vec![0.0; dimension],
+            last_attempt_sweeps: 0,
             defect_sweeps_applied: 0,
         }
     }
@@ -948,6 +989,7 @@ impl ImexStageScratch {
             ));
         }
         config.validate()?;
+        self.last_attempt_sweeps = 0;
 
         let tab = &ARK4_3_6L2SA_TABLEAU;
         let gamma = tab.gamma;
@@ -985,7 +1027,18 @@ impl ImexStageScratch {
             linear.prepare_shifted(t, shift, counters)?;
         }
 
+        if apply_dc {
+            // Exact compensated splitting: L_eff = L + J_N(t, y), N_eff(s, z) = N(s, z) - J_N(t, y) z
+            // so L_eff z + N_eff(s, z) === L z + N(s, z) identically for every stage and dense output.
+            problem.eval_nonlinear_jvp_into(t, y, y, &mut self.dc_jn_y0, counters)?;
+            for k in 0..n {
+                self.h_ki[0][k] += h * self.dc_jn_y0[k];
+                self.ke[0][k] -= self.dc_jn_y0[k];
+            }
+        }
+
         let inv_gamma = 1.0 / gamma;
+        let mut step_sweeps = 0_u64;
 
         // Implicit stages i = 1..6 (5 linear solves => critical_depth == 5).
         for i in 1..6 {
@@ -997,8 +1050,14 @@ impl ImexStageScratch {
             } else {
                 linear.prepare_shifted(ti, shift, counters)?;
                 linear.apply_l(ti, y, &mut self.ki_tmp, counters)?;
-                for k in 0..n {
-                    self.rhs_u[k] = gamma * (h * self.ki_tmp[k]);
+                if apply_dc {
+                    for k in 0..n {
+                        self.rhs_u[k] = gamma * (h * (self.ki_tmp[k] + self.dc_jn_y0[k]));
+                    }
+                } else {
+                    for k in 0..n {
+                        self.rhs_u[k] = gamma * (h * self.ki_tmp[k]);
+                    }
                 }
             }
 
@@ -1019,36 +1078,82 @@ impl ImexStageScratch {
             linear.solve_shifted_into(&self.rhs_u, &mut self.u_stage, tol, counters)?;
 
             if apply_dc {
-                problem.eval_nonlinear_jvp_into(t, y, &self.u_stage, &mut self.dc_rhs, counters)?;
-                for v in &mut self.dc_rhs {
-                    *v *= shift;
+                let mut prev_diff = f64::INFINITY;
+                let mut converged = false;
+                for sweep in 0..48 {
+                    problem.eval_nonlinear_jvp_into(
+                        t,
+                        y,
+                        &self.u_stage,
+                        &mut self.dc_jn_u,
+                        counters,
+                    )?;
+                    for k in 0..n {
+                        self.dc_rhs[k] = self.rhs_u[k] + shift * self.dc_jn_u[k];
+                    }
+                    let dc_tol = tol.min(tol_factor * safe_l2(&self.dc_rhs).max(atol));
+                    linear.solve_shifted_into(
+                        &self.dc_rhs,
+                        &mut self.dc_delta,
+                        dc_tol,
+                        counters,
+                    )?;
+                    let diff = safe_l2_diff(&self.dc_delta, &self.u_stage);
+                    if !diff.is_finite() {
+                        return Err(CoreError::LinearSolve(
+                            "ROS-IMEX compensated defect sweep produced non-finite update".into(),
+                        ));
+                    }
+                    self.u_stage.copy_from_slice(&self.dc_delta);
+                    step_sweeps += 1;
+                    if diff <= tol * 0.5 || diff <= 32.0 * f64::EPSILON * safe_l2(&self.u_stage) {
+                        converged = true;
+                        break;
+                    }
+                    if sweep > 0 && diff >= 0.95 * prev_diff {
+                        return Err(CoreError::LinearSolve(
+                            "ROS-IMEX compensated defect sweep failed to contract".into(),
+                        ));
+                    }
+                    prev_diff = diff;
                 }
-                let dc_tol = tol_factor * safe_l2(&self.dc_rhs).max(atol);
-                linear.solve_shifted_into(&self.dc_rhs, &mut self.dc_delta, dc_tol, counters)?;
-                for k in 0..n {
-                    self.u_stage[k] += self.dc_delta[k];
+                if !converged {
+                    return Err(CoreError::LinearSolve(
+                        "ROS-IMEX compensated defect sweep did not converge".into(),
+                    ));
                 }
-                self.defect_sweeps_applied += 1;
             }
 
             for k in 0..n {
                 self.y_stage[k] = y[k] + self.u_stage[k];
             }
 
-            if time_independent && !apply_dc {
-                // Exact zero-matvec, zero-1/h-cancellation recovery (gamma = 0.25 -> exact * 4.0).
+            if time_independent {
+                // Exact zero-matvec recovery for both unsplit and compensated splitting:
+                // for apply_dc, h_ki[0] + (u_next - rhs_u)/gamma = h*(L y_stage + jn_y0 + jn_u_prev).
                 for k in 0..n {
                     self.h_ki[i][k] =
                         self.h_ki[0][k] + (self.u_stage[k] - self.rhs_u[k]) * inv_gamma;
                 }
             } else {
                 linear.apply_l(ti, &self.y_stage, &mut self.ki_tmp, counters)?;
-                for k in 0..n {
-                    self.h_ki[i][k] = h * self.ki_tmp[k];
+                if apply_dc {
+                    for k in 0..n {
+                        self.h_ki[i][k] = h * (self.ki_tmp[k] + self.dc_jn_y0[k] + self.dc_jn_u[k]);
+                    }
+                } else {
+                    for k in 0..n {
+                        self.h_ki[i][k] = h * self.ki_tmp[k];
+                    }
                 }
             }
 
             problem.eval_nonlinear_into(ti, &self.y_stage, &mut self.ke[i], counters)?;
+            if apply_dc {
+                for k in 0..n {
+                    self.ke[i][k] -= self.dc_jn_y0[k] + self.dc_jn_u[k];
+                }
+            }
         }
 
         // Main 4th-order update and 3rd-order embedded error estimate.
@@ -1084,6 +1189,7 @@ impl ImexStageScratch {
             sum += z * z;
         }
         let norm = (sum / n as f64).sqrt();
+        self.last_attempt_sweeps = step_sweeps;
         Ok(if norm.is_finite() {
             norm
         } else {
@@ -1432,6 +1538,7 @@ impl ImexRosenbrockWorkspace {
                 None => {
                     counters.accepted_steps += 1;
                     accepted_steps += 1;
+                    self.scratch.defect_sweeps_applied += self.scratch.last_attempt_sweeps;
                     t += trial_h;
                     self.y_cur.copy_from_slice(&self.scratch.y_trial);
                     if let Some(segs) = dense.as_deref_mut() {
@@ -1584,6 +1691,7 @@ impl ImexRosenbrockWorkspace {
                 None => {
                     counters.accepted_steps += 1;
                     accepted_steps += 1;
+                    self.scratch.defect_sweeps_applied += self.scratch.last_attempt_sweeps;
                     t += trial_h;
                     self.y_cur.copy_from_slice(&self.scratch.y_trial);
                 }
@@ -1681,6 +1789,7 @@ impl ImexRosenbrockWorkspace {
             self.y_prev.copy_from_slice(&self.y_cur);
             self.y_cur.copy_from_slice(&self.scratch.y_trial);
             counters.accepted_steps += 1;
+            self.scratch.defect_sweeps_applied += self.scratch.last_attempt_sweeps;
             let (scratch, dense_tmp, y_prev, y_cur) = (
                 &self.scratch,
                 &mut self.dense_tmp,
@@ -1770,6 +1879,7 @@ impl ImexRosenbrockWorkspace {
             )?;
             self.y_cur.copy_from_slice(&self.scratch.y_trial);
             counters.accepted_steps += 1;
+            self.scratch.defect_sweeps_applied += self.scratch.last_attempt_sweeps;
             t = t_next;
         }
         y_out.copy_from_slice(&self.y_cur);

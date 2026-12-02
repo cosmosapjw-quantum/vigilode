@@ -72,6 +72,9 @@ impl CurrentWMode {
     }
 }
 
+/// FRG outer-coupled transpose-weighted linear relative tolerance factor.
+const FRG_STAGE_LINEAR_RTOL_FACTOR: f64 = 5.0e-4;
+
 #[inline]
 fn frg_stage_threshold(
     frg_cfg: FrgCurrentWConfig,
@@ -81,9 +84,32 @@ fn frg_stage_threshold(
     rtol: f64,
     gmres_rtol: f64,
     right_norm: f64,
-) -> f64 {
+) -> CoreResult<f64> {
+    if !(frg_cfg.stage_safety.is_finite()
+        && frg_cfg.stage_safety > 0.0
+        && eta_w.is_finite()
+        && eta_w > 0.0
+        && y_scale_l2.is_finite()
+        && y_scale_l2 >= 0.0
+        && linear_atol.is_finite()
+        && linear_atol >= 0.0
+        && rtol.is_finite()
+        && rtol >= 0.0
+        && gmres_rtol.is_finite()
+        && gmres_rtol >= 0.0
+        && right_norm.is_finite()
+        && right_norm >= 0.0)
+    {
+        debug_assert!(
+            false,
+            "frg_stage_threshold received non-finite or out-of-range input"
+        );
+        return Err(CoreError::NonFinite(
+            "frg_stage_threshold received non-finite or invalid input".into(),
+        ));
+    }
     let outer_stage_tol = frg_cfg.stage_safety * eta_w * y_scale_l2;
-    let eff_rtol = (5.0e-4 * rtol * eta_w)
+    let eff_rtol = (FRG_STAGE_LINEAR_RTOL_FACTOR * rtol * eta_w)
         .max(16.0 * f64::EPSILON)
         .min(gmres_rtol);
     let eff_atol = linear_atol
@@ -93,7 +119,7 @@ fn frg_stage_threshold(
     let raw_thresh = eff_atol
         .max(eff_rtol * right_norm)
         .min(outer_stage_tol.max(floor_roundoff));
-    raw_thresh.max(floor_roundoff).max(f64::MIN_POSITIVE)
+    Ok(raw_thresh.max(floor_roundoff).max(f64::MIN_POSITIVE))
 }
 
 #[inline]
@@ -1991,7 +2017,7 @@ pub struct Rodas5pMfFastWorkspace {
     g3_current_w: Option<G3CurrentWConfig>,
     /// Opt-in FRG CurrentW v2 projection with conditioning guard and transpose-weighted tolerances.
     frg_current_w: Option<FrgCurrentWConfig>,
-    /// Precomputed RODAS5P FRG transpose sensitivity stage weights (`min == 1.0`, capped `<= 4.0`).
+    /// Precomputed RODAS5P FRG transpose sensitivity stage weights (`min == 1.0`, capped `<= 2.5`).
     frg_eta_weights: [f64; 8],
     g3_current_w_stats: G3CurrentWStats,
     g3_secant_pc: bool,
@@ -2243,6 +2269,11 @@ impl Rodas5pMfFastWorkspace {
                 }
             }
         }
+        let cached_y = vec![0.0; n];
+        let mut jvp_operator = None;
+        if problem.supports_matrix_free_jvp() {
+            let _ = problem.linearize_matrix_free_into(0.0, &cached_y, &mut jvp_operator);
+        }
         Ok(Self {
             n,
             s,
@@ -2264,10 +2295,10 @@ impl Rodas5pMfFastWorkspace {
             lgmres: LgmresWorkspace::default(),
             gcrodr: GcrodrWorkspace::default(),
             jvp: None,
-            jvp_operator: None,
+            jvp_operator,
             cached_callbacks: None,
             cached_t_bits: 0,
-            cached_y: vec![0.0; n],
+            cached_y,
             cached_epoch: None,
             gmres_into: false,
             shared_basis: None,
@@ -2625,6 +2656,21 @@ impl Rodas5pMfFastWorkspace {
         Ok(())
     }
 
+    /// Pre-reserve the internal staged GMRES Arnoldi basis and scratch buffers
+    /// so hot-loop Krylov solves avoid lazy growth allocations.
+    pub fn preallocate_krylov_basis(&mut self) {
+        let cols = self
+            .config
+            .restart
+            .min(self.config.maxiter)
+            .min(self.n.max(1));
+        if self.physical_krylov.is_some() {
+            self.staged.prepare_physical(self.n, cols);
+        } else {
+            self.staged.prepare(self.n, cols);
+        }
+    }
+
     /// Configure opt-in FRG CurrentW v2 projection with conditioning guard,
     /// preconditioned physical warm-start guard, and transpose-weighted
     /// outer-coupled stage tolerances. Mutually exclusive with `set_g3_current_w`.
@@ -2634,6 +2680,7 @@ impl Rodas5pMfFastWorkspace {
             self.g3_current_w = None;
             self.frg_current_w = Some(c);
             self.allocate_current_w_buffers(c.projection_dim);
+            self.preallocate_krylov_basis();
         } else {
             self.frg_current_w = None;
             if self.g3_current_w.is_none() {
@@ -4403,7 +4450,7 @@ impl Rodas5pMfFastWorkspace {
                         rtol,
                         gmres_config.rtol,
                         b0_norm_rcpt,
-                    ),
+                    )?,
                     _ => linear_atol.max(gmres_config.rtol * b0_norm_rcpt),
                 };
                 if i == 0
@@ -4555,7 +4602,7 @@ impl Rodas5pMfFastWorkspace {
                                         rtol,
                                         gmres_config.rtol,
                                         right_norm,
-                                    )
+                                    )?
                                 } else {
                                     gmres_config.atol.max(gmres_config.rtol * right_norm)
                                 };

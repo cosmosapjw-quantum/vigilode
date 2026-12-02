@@ -1,0 +1,53 @@
+{
+  "reviewer_model": "independent-read-only-pro-auditor",
+  "verdict": "REWORK_REQUIRED",
+  "blockers": [],
+  "majors": [
+    {
+      "id": "M1",
+      "location": "crates/rodas5p-integrators/src/imex_rosenbrock.rs:966-981,1021-1049; crates/rodas5p-integrators/tests/imex_rosenbrock_contracts.rs:881-946",
+      "issue": "Opt-in ROS-IMEX-DC (enable_ros_defect_sweep = true) injected an uncompensated O(h^2) stage perturbation into explicit-N ARK4(3)6L[2]SA stages, degrading prob_dc convergence from 4th-order to 2nd-order and incrementing defect_sweeps_applied on rejected steps. Default enable_ros_defect_sweep = false and WS-5 benchmarks were unaffected.",
+      "fix": "Reformulate enable_ros_defect_sweep using exact compensated Rosenbrock-IMEX splitting (L_eff = L + J_N, N_eff = N - J_N y), only increment defect_sweeps_applied on accepted steps, and assert 4th-order convergence and endpoint accuracy in tests."
+    }
+  ],
+  "minors": [
+    {
+      "id": "m1",
+      "location": "crates/rodas5p-integrators/src/imex_exponential_fastlane.rs",
+      "issue": "AdmitZeroAllocLejaExp / initial_phase / dead leja_ws & leja_cache named Leja exponential while running FSAL DOPRI5."
+    },
+    {
+      "id": "m2",
+      "location": "imex_exponential_fastlane.rs & imex_rosenbrock.rs",
+      "issue": "Dense-schedule OutputCollector closures allocate per interior output point; G-H2 had 62 lazy Krylov basis growth allocs."
+    },
+    {
+      "id": "m3",
+      "location": "research/imex_frg_20261202/REPORT.md",
+      "issue": "Mirror A-H6 vs a3_cand1 caveat (0.84x) and G-H12-N16 roundoff-floor slope from SUMMARY.json into REPORT.md."
+    },
+    {
+      "id": "m4",
+      "location": "crates/vigilode/src/imex_spatial.rs:327-336",
+      "issue": "SeparableBlockImexLinear::prepare_shifted leaves earlier blocks mutated if block k > 0 fails."
+    },
+    {
+      "id": "m5",
+      "location": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs:1994",
+      "issue": "Doc comment on frg_eta_weights says <= 4.0 while implementation clamps to [1.0, 2.5]."
+    }
+  ],
+  "checklist": {
+    "zero_allocation_hot_loops": "WARN",
+    "numerical_regularity_and_conservation": "WARN",
+    "convergence_order_and_vg_gates": "FAIL",
+    "work_counters_and_receipt_honesty": "PASS",
+    "no_tolerance_widening": "PASS",
+    "boundary_nan_inf_handling": "PASS",
+    "transaction_atomicity": "PASS",
+    "default_shipped_paths_unchanged": "PASS",
+    "negative_controls": "PASS",
+    "offline_e4_cargo_frozen": "PASS"
+  },
+  "invoked_via": "independent fresh-context read-only pro subagent (a1e483ed-4a72-4693-b218-4a9b7a19e136)"
+}

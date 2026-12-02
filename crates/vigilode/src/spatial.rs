@@ -176,6 +176,10 @@ impl DiffusionGrid {
         self.dimension
     }
 
+    pub(crate) fn is_1d_periodic_box(&self) -> bool {
+        matches!(*self.geometry, Geometry::Cartesian { ny: 1, nz: 1, .. })
+    }
+
     /// Cell area or volume for the discrete mass and energy inner products.
     pub fn cell_measure(&self, index: usize) -> Option<f64> {
         if index >= self.dimension {
