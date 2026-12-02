@@ -1,13 +1,9 @@
 {
   "schema": "VIGILODE-DUAL-state-v1",
   "dag": "VIGILODE-DUAL-v1.0",
-  "status": "READY",
-  "ready_nodes": [
-    "Z1"
-  ],
-  "next_wave": [
-    "Z1"
-  ],
+  "status": "CLOSED",
+  "ready_nodes": [],
+  "next_wave": [],
   "nodes": {
     "B0": {
       "state": "TERMINAL",
@@ -213,10 +209,26 @@
       }
     },
     "Z1": {
-      "state": "READY",
-      "outcome": null,
-      "evidence_commit": null,
-      "ports": {}
+      "state": "TERMINAL",
+      "outcome": "COMPLETED_POSITIVE_SCOPED",
+      "evidence_commit": "e3054d7d6af49c168f8e5266a0e2a90b912b6c4d",
+      "ports": {
+        "integrated_decision": {
+          "availability": "available",
+          "path": "research/vigilode_dual/nodes/Z1/integrated_decision.json",
+          "sha256": "877bf97538cdc60fb51c6823a3121893bc0a858e3fd1449c5de942887d6ae4c9"
+        },
+        "support_matrix": {
+          "availability": "available",
+          "path": "research/vigilode_dual/nodes/Z1/support_matrix.json",
+          "sha256": "50285d15a692458535e7890a9fed61b2d3f8d7c7c0faf0f6425df0c98e06676a"
+        },
+        "handoff_bundle": {
+          "availability": "available",
+          "path": "research/vigilode_dual/nodes/Z1/handoff_bundle.json",
+          "sha256": "a5a1f7c3a1495ccfff3c1cd7c422c156bb0c880d53247e514447ade198f3348f"
+        }
+      }
     }
   }
 }
