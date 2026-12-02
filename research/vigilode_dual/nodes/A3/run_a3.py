@@ -405,19 +405,6 @@ def run_campaign(source_commit: str, binary_sha256: str) -> None:
                 cold_bench["arms"][a]["error_a001"] = weighted_err(y_c, u_ref, A_NEW)
                 cold_bench["arms"][a]["y"] = None
 
-        # Descriptive Pareto frontier across matched arms on representative cases
-        if cid in ("R3", "SPH_32x64_E", "PER_E2", "S03_C1"):
-            p_rows = []
-            for a in bench_arms:
-                wa = warm_bench["arms"][a]
-                p_rows.append({
-                    "id": a,
-                    "wall_ms": float(wa["median_wall_ms"]),
-                    "error_a001": float(wa["error_a001"]),
-                    "peak_bytes": int(wa["work"]["peak_bytes"] or 0),
-                })
-            pareto_receipts[cid] = pareto(p_rows, [("wall_ms", "min"), ("error_a001", "min"), ("peak_bytes", "min")])
-
         case_results[cid] = {
             "spec": spec,
             "reference": {k: v for k, v in ref.items() if k != "u_ref"},
@@ -476,8 +463,9 @@ def run_campaign(source_commit: str, binary_sha256: str) -> None:
         wb = c_data["warm_bench"]["arms"]
         nm = c_data["non_matched_summaries"]
 
-        for cand in POLICY_ARMS:
-            for base in LEDGER_BASE_ARMS:
+        for cand in (*POLICY_ARMS, "fixed_simple_rule"):
+            bases = LEDGER_BASE_ARMS if cand in POLICY_ARMS else ["rc2_banded"]
+            for base in bases:
                 ctx = {
                     "scope": f"A3/train/{spec['group']}/{cid}/warm",
                     "case": cid,
@@ -607,6 +595,23 @@ def run_campaign(source_commit: str, binary_sha256: str) -> None:
                     append_record(ledger_path, rec, A3_WT)
 
     rows = read_ledger(ledger_path)
+    for tag, cid_p, b_arm in [
+        ("R3_vs_rc2", "R3", "rc2_banded"),
+        ("SPH_32x64_E_vs_rc2", "SPH_32x64_E", "rc2_banded"),
+        ("PER_E2_vs_rc2", "PER_E2", "rc2_banded"),
+        ("S03_C1_vs_rc2", "S03_C1", "rc2_banded"),
+    ]:
+        ctx_p = next(
+            (r["evaluation"]["context"] for r in rows
+             if r["evaluation"]["context"]["case"] == cid_p
+             and r["evaluation"]["context"]["baseline_id"] == b_arm
+             and r["evaluation"]["context"]["scope"].endswith("/warm")),
+            None,
+        )
+        if ctx_p is not None:
+            pareto_receipts[tag] = pareto(rows, ctx_p)
+    (RAW_DIR / "pareto_receipts.json").write_text(json.dumps(pareto_receipts, indent=2) + "\n")
+
     counts: dict[str, int] = {}
     for r in rows:
         st = r["evaluation"]["status"]

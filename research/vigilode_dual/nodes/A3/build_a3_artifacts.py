@@ -17,6 +17,17 @@ RAW_DIR = A3_DIR / "raw"
 BASE_PLAN_COMMIT = "17dc68123cc06864f543aeacaa732ce6ecccd565"
 A2_COMMIT = "f7a846a15cfccbff8a343f5a7f14359a36cde6b9"
 
+FIXED_ORACLE_ARMS = (
+    "rc2_banded",
+    "sparse_lu_cold_flop",
+    "sparse_lu_sym_reuse",
+    "p2",
+    "pc_reuse",
+    "s04_dc1",
+    "separable_verified_paired",
+    "longitude_pc_reuse",
+)
+
 
 def sha256_file(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -36,16 +47,20 @@ def summarize_ratios(vals: list[float]) -> dict[str, Any]:
     }
 
 
+def paired_median_speedup(base_samples: list[float], cand_samples: list[float]) -> float:
+    ratios = [float(b) / float(c) for b, c in zip(base_samples, cand_samples)]
+    logs = [math.log(r) for r in ratios]
+    return math.exp(statistics.median(logs))
+
+
 def main() -> None:
     sym = json.loads((RAW_DIR / "symbolic_a3_checks.json").read_text())
     choose = json.loads((RAW_DIR / "choose_receipt.json").read_text())
     muts = json.loads((RAW_DIR / "mutations.json").read_text())
     handoff = json.loads((RAW_DIR / "r7_policy_handoff.json").read_text())
-    audit = json.loads((RAW_DIR / "c6_a3_audit.json").read_text())
+    audit = json.loads((RAW_DIR / "c6_c7_audit.json").read_text())
     camp = json.loads((RAW_DIR / "c8_a3_campaign.json").read_text())
-    pareto_r3 = json.loads((RAW_DIR / "pareto_r3_rc2.json").read_text())
-    pareto_sph = json.loads((RAW_DIR / "pareto_sph32e_rc2.json").read_text())
-    pareto_per = json.loads((RAW_DIR / "pareto_per_e2_rc2.json").read_text())
+    pareto_receipts = json.loads((RAW_DIR / "pareto_receipts.json").read_text())
     obs_lines = [json.loads(l) for l in (A3_DIR / "observations.jsonl").read_text().splitlines() if l.strip()]
 
     c9_path = RAW_DIR / "c9_review.json"
@@ -60,64 +75,127 @@ def main() -> None:
         st = row["evaluation"]["status"]
         status_counts[st] = status_counts.get(st, 0) + 1
 
-    # Aggregate warm/cold metrics and oracle regret for both A3 candidates and fixed_simple_rule
-    cand_summaries = {}
-    for cand in ("a3_cand1_static_tx", "a3_cand2_stage0probe_tx", "fixed_simple_rule"):
-        vs_rc2 = []
-        vs_simple = []
-        vs_sparse_cold = []
-        vs_sparse_sym = []
-        cold_vs_rc2 = []
-        cold_vs_simple = []
-        regrets = {}
-        choices = {}
-        for cid, cdata in cases.items():
-            arm = cdata["arms"][cand]
-            if arm.get("status") != "MATCHED":
+    # Compute per-case oracle fixed arm, policy regrets, and warm/cold paired speedups
+    per_case_rows = []
+    cand_acc: dict[str, dict[str, Any]] = {
+        c: {
+            "vs_rc2": [],
+            "vs_simple": [],
+            "vs_sparse_cold": [],
+            "vs_sparse_sym": [],
+            "cold_vs_rc2": [],
+            "cold_vs_simple": [],
+            "cold_vs_sparse_cold": [],
+            "regrets": {},
+            "choices": {},
+            "fallbacks": {},
+        }
+        for c in ("a3_cand1_static_tx", "a3_cand2_stage0probe_tx", "fixed_simple_rule")
+    }
+
+    for cid, cdata in cases.items():
+        wb = cdata["warm_bench"]["arms"]
+        cb = cdata["cold_bench"]["arms"] if cdata.get("cold_bench") is not None else None
+
+        legal_fixed = [
+            (a, float(wb[a]["median_wall_ms"]))
+            for a in FIXED_ORACLE_ARMS
+            if a in wb and wb[a].get("success")
+        ]
+        oracle_arm, oracle_ms = min(legal_fixed, key=lambda kv: kv[1])
+
+        policy_regret: dict[str, Any] = {}
+        for cand in ("a3_cand1_static_tx", "a3_cand2_stage0probe_tx", "fixed_simple_rule"):
+            if cand not in wb:
                 continue
-            choices[cid] = arm.get("chosen_arm")
-            if "warm_wall_vs_rc2_banded" in arm:
-                vs_rc2.append(arm["warm_wall_vs_rc2_banded"]["median_speedup"])
-            if "warm_wall_vs_fixed_simple_rule" in arm:
-                vs_simple.append(arm["warm_wall_vs_fixed_simple_rule"]["median_speedup"])
-            if "warm_wall_vs_sparse_lu_cold_flop" in arm:
-                vs_sparse_cold.append(arm["warm_wall_vs_sparse_lu_cold_flop"]["median_speedup"])
-            if "warm_wall_vs_sparse_lu_sym_reuse" in arm:
-                vs_sparse_sym.append(arm["warm_wall_vs_sparse_lu_sym_reuse"]["median_speedup"])
-            if "cold_wall_vs_rc2_banded" in arm:
-                cold_vs_rc2.append(arm["cold_wall_vs_rc2_banded"]["median_speedup"])
-            if "cold_wall_vs_fixed_simple_rule" in arm:
-                cold_vs_simple.append(arm["cold_wall_vs_fixed_simple_rule"]["median_speedup"])
-            if cand in cdata["policy_regret"]:
-                regrets[cid] = cdata["policy_regret"][cand]["slowdown_vs_oracle"]
-        worst_case, worst_reg = max(regrets.items(), key=lambda kv: kv[1])
+            wc = wb[cand]
+            acc = cand_acc[cand]
+            dec = wc.get("decision") or {}
+            acc["choices"][cid] = dec.get("arm")
+            acc["fallbacks"][cid] = bool(wc.get("fallback_triggered", False))
+            if "rc2_banded" in wb:
+                acc["vs_rc2"].append(paired_median_speedup(wb["rc2_banded"]["wall_ms_samples"], wc["wall_ms_samples"]))
+            if cand != "fixed_simple_rule" and "fixed_simple_rule" in wb:
+                acc["vs_simple"].append(paired_median_speedup(wb["fixed_simple_rule"]["wall_ms_samples"], wc["wall_ms_samples"]))
+            if "sparse_lu_cold_flop" in wb:
+                acc["vs_sparse_cold"].append(paired_median_speedup(wb["sparse_lu_cold_flop"]["wall_ms_samples"], wc["wall_ms_samples"]))
+            if "sparse_lu_sym_reuse" in wb:
+                acc["vs_sparse_sym"].append(paired_median_speedup(wb["sparse_lu_sym_reuse"]["wall_ms_samples"], wc["wall_ms_samples"]))
+
+            reg = float(wc["median_wall_ms"]) / oracle_ms
+            acc["regrets"][cid] = reg
+            policy_regret[cand] = {
+                "chosen_arm": dec.get("arm"),
+                "cand_warm_ms": float(wc["median_wall_ms"]),
+                "oracle_fixed_arm": oracle_arm,
+                "oracle_fixed_ms": oracle_ms,
+                "slowdown_vs_oracle": reg,
+            }
+
+            if cb is not None and cand in cb:
+                cc = cb[cand]
+                if "rc2_banded" in cb:
+                    acc["cold_vs_rc2"].append(paired_median_speedup(cb["rc2_banded"]["wall_ms_samples"], cc["wall_ms_samples"]))
+                if cand != "fixed_simple_rule" and "fixed_simple_rule" in cb:
+                    acc["cold_vs_simple"].append(paired_median_speedup(cb["fixed_simple_rule"]["wall_ms_samples"], cc["wall_ms_samples"]))
+                if "sparse_lu_cold_flop" in cb:
+                    acc["cold_vs_sparse_cold"].append(paired_median_speedup(cb["sparse_lu_cold_flop"]["wall_ms_samples"], cc["wall_ms_samples"]))
+
+        def arm_brief(a: str) -> dict[str, Any]:
+            wa = wb.get(a, {})
+            ca = cb.get(a, {}) if cb else {}
+            dec = wa.get("decision") or {}
+            return {
+                "chosen_arm": dec.get("arm"),
+                "fallback_triggered": bool(wa.get("fallback_triggered", False)),
+                "warm_wall_ms": wa.get("median_wall_ms"),
+                "cold_wall_ms": ca.get("median_wall_ms"),
+                "error_a001": wa.get("error_a001"),
+                "work": wa.get("work"),
+            }
+
+        per_case_rows.append({
+            "case_id": cid,
+            "geometry": cdata["spec"]["geom"],
+            "oracle_fixed_arm": oracle_arm,
+            "oracle_fixed_wall_ms": oracle_ms,
+            "policy_regret": policy_regret,
+            "a3_cand1": arm_brief("a3_cand1_static_tx"),
+            "a3_cand2": arm_brief("a3_cand2_stage0probe_tx"),
+            "fixed_simple_rule": arm_brief("fixed_simple_rule"),
+            "rc2_banded": arm_brief("rc2_banded"),
+            "sparse_lu_sym_reuse": arm_brief("sparse_lu_sym_reuse"),
+        })
+
+    cand_summaries: dict[str, Any] = {}
+    for cand, acc in cand_acc.items():
+        worst_case, worst_reg = max(acc["regrets"].items(), key=lambda kv: kv[1])
         cand_summaries[cand] = {
-            "warm_wall_vs_rc2_banded": summarize_ratios(vs_rc2),
-            "warm_wall_vs_fixed_simple_rule": summarize_ratios(vs_simple) if vs_simple else None,
-            "warm_wall_vs_sparse_lu_cold_flop": summarize_ratios(vs_sparse_cold),
-            "warm_wall_vs_sparse_lu_sym_reuse": summarize_ratios(vs_sparse_sym),
-            "cold_wall_vs_rc2_banded": summarize_ratios(cold_vs_rc2) if cold_vs_rc2 else None,
-            "cold_wall_vs_fixed_simple_rule": summarize_ratios(cold_vs_simple) if cold_vs_simple else None,
+            "warm_wall_vs_rc2_banded": summarize_ratios(acc["vs_rc2"]),
+            "warm_wall_vs_fixed_simple_rule": summarize_ratios(acc["vs_simple"]) if acc["vs_simple"] else None,
+            "warm_wall_vs_sparse_lu_cold_flop": summarize_ratios(acc["vs_sparse_cold"]),
+            "warm_wall_vs_sparse_lu_sym_reuse": summarize_ratios(acc["vs_sparse_sym"]),
+            "cold_wall_vs_rc2_banded": summarize_ratios(acc["cold_vs_rc2"]) if acc["cold_vs_rc2"] else None,
+            "cold_wall_vs_fixed_simple_rule": summarize_ratios(acc["cold_vs_simple"]) if acc["cold_vs_simple"] else None,
+            "cold_wall_vs_sparse_lu_cold_flop": summarize_ratios(acc["cold_vs_sparse_cold"]) if acc["cold_vs_sparse_cold"] else None,
             "oracle_regret": {
-                "n": len(regrets),
-                "geomean_slowdown": geomean(list(regrets.values())),
-                "median_slowdown": statistics.median(list(regrets.values())),
+                "n": len(acc["regrets"]),
+                "geomean_slowdown": geomean(list(acc["regrets"].values())),
+                "median_slowdown": statistics.median(list(acc["regrets"].values())),
                 "worst_case": worst_case,
                 "worst_slowdown": worst_reg,
-                "per_case": regrets,
+                "per_case": acc["regrets"],
             },
-            "selected_arms_by_case": choices,
+            "selected_arms_by_case": acc["choices"],
+            "fallback_triggered_by_case": acc["fallbacks"],
         }
 
-    # Select frozen primary A4 candidate:
-    # Compare a3_cand1_static_tx and a3_cand2_stage0probe_tx transparently on warm geomean & worst regret,
-    # freezing the best single opt-in consumer (keeping the second as explicit companion in candidate port).
+    # Select frozen primary A4 candidate transparently on training data
     c1_gm = cand_summaries["a3_cand1_static_tx"]["warm_wall_vs_rc2_banded"]["geomean"]
     c2_gm = cand_summaries["a3_cand2_stage0probe_tx"]["warm_wall_vs_rc2_banded"]["geomean"]
     c1_wreg = cand_summaries["a3_cand1_static_tx"]["oracle_regret"]["worst_slowdown"]
     c2_wreg = cand_summaries["a3_cand2_stage0probe_tx"]["oracle_regret"]["worst_slowdown"]
-    # Choose primary frozen candidate for A4 (preferring cand2 if comparable geomean with better undeclared-reaction safety,
-    # or cand1 if strictly higher warm geomean with equal worst regret — record exact rationale!).
+
     if c1_gm >= c2_gm and c1_wreg <= c2_wreg * 1.05:
         frozen_primary = "a3_cand1_static_tx"
         frozen_companion = "a3_cand2_stage0probe_tx"
@@ -184,11 +262,7 @@ def main() -> None:
                 "metrics": cand_summaries["fixed_simple_rule"],
             },
         },
-        "pareto_receipts": {
-            "R3_vs_rc2": pareto_r3,
-            "SPH_32x64_E_vs_rc2": pareto_sph,
-            "PER_E2_vs_rc2": pareto_per,
-        },
+        "pareto_receipts": pareto_receipts,
         "observations_ledger_summary": {
             "path": "research/vigilode_dual/nodes/A3/observations.jsonl",
             "total_rows": len(obs_lines),
@@ -234,41 +308,7 @@ def main() -> None:
     rct_path.write_text(json.dumps(route_contract, indent=2) + "\n")
 
     # Port 3: router_regressions.json
-    per_case_rows = []
-    for cid, cdata in cases.items():
-        per_case_rows.append({
-            "case_id": cid,
-            "geometry": cdata["spec"]["geom"],
-            "oracle_fixed_arm": cdata["oracle_fixed_arm"],
-            "oracle_fixed_wall_ms": cdata["oracle_fixed_wall_ms"],
-            "policy_regret": cdata["policy_regret"],
-            "a3_cand1": {
-                "chosen_arm": cdata["arms"]["a3_cand1_static_tx"].get("chosen_arm"),
-                "warm_wall_ms": cdata["arms"]["a3_cand1_static_tx"].get("warm_wall_median_ms"),
-                "cold_wall_ms": cdata["arms"]["a3_cand1_static_tx"].get("cold_wall_median_ms"),
-                "error_a001": cdata["arms"]["a3_cand1_static_tx"].get("error_a001"),
-                "work": cdata["arms"]["a3_cand1_static_tx"].get("work"),
-            },
-            "a3_cand2": {
-                "chosen_arm": cdata["arms"]["a3_cand2_stage0probe_tx"].get("chosen_arm"),
-                "warm_wall_ms": cdata["arms"]["a3_cand2_stage0probe_tx"].get("warm_wall_median_ms"),
-                "cold_wall_ms": cdata["arms"]["a3_cand2_stage0probe_tx"].get("cold_wall_median_ms"),
-                "error_a001": cdata["arms"]["a3_cand2_stage0probe_tx"].get("error_a001"),
-                "work": cdata["arms"]["a3_cand2_stage0probe_tx"].get("work"),
-            },
-            "fixed_simple_rule": {
-                "chosen_arm": cdata["arms"]["fixed_simple_rule"].get("chosen_arm"),
-                "warm_wall_ms": cdata["arms"]["fixed_simple_rule"].get("warm_wall_median_ms"),
-                "cold_wall_ms": cdata["arms"]["fixed_simple_rule"].get("cold_wall_median_ms"),
-                "error_a001": cdata["arms"]["fixed_simple_rule"].get("error_a001"),
-            },
-            "rc2_banded": {
-                "warm_wall_ms": cdata["arms"]["rc2_banded"].get("warm_wall_median_ms"),
-                "cold_wall_ms": cdata["arms"]["rc2_banded"].get("cold_wall_median_ms"),
-                "error_a001": cdata["arms"]["rc2_banded"].get("error_a001"),
-            },
-        })
-
+    stress_list = audit["router_regressions"]["transaction_stress_tests"]
     router_regressions = {
         "schema": "VIGILODE-DUAL-A3-router_regressions-v1",
         "node": "A3",
@@ -287,12 +327,17 @@ def main() -> None:
             "total_passed": 64,
             "total_failed": 0,
         },
-        "transaction_stress_audits": audit["router_regressions"]["transaction_stress_tests"],
-        "references_verified": camp["references"],
+        "transaction_stress_audits": stress_list,
+        "references_verified": {cid: cdata["reference"] for cid, cdata in cases.items()},
         "per_case_training_regressions": per_case_rows,
     }
     reg_path = A3_DIR / "router_regressions.json"
     reg_path.write_text(json.dumps(router_regressions, indent=2) + "\n")
+
+    # Dynamic transaction stress summary strings
+    stress_by_name = {s["name"]: s for s in stress_list}
+    per_tx = stress_by_name["periodic_mid_trajectory_reaction_tx"]
+    sph_tx = stress_by_name["sphere_mid_trajectory_reaction_tx"]
 
     # REPORT.md
     c1s = cand_summaries["a3_cand1_static_tx"]
@@ -349,14 +394,16 @@ Implemented opt-in causal routing consumer in `crates/vigilode/src/routing_a3.rs
   - vs `rc2_banded`: **{c1s['warm_wall_vs_rc2_banded']['geomean']:.2f}×** geomean (median {c1s['warm_wall_vs_rc2_banded']['median']:.2f}×, range {c1s['warm_wall_vs_rc2_banded']['min']:.2f}×–{c1s['warm_wall_vs_rc2_banded']['max']:.2f}×)
   - vs `fixed_simple_rule`: **{c1s['warm_wall_vs_fixed_simple_rule']['geomean']:.2f}×** geomean (median {c1s['warm_wall_vs_fixed_simple_rule']['median']:.2f}×)
   - vs `sparse_lu_cold_flop`: **{c1s['warm_wall_vs_sparse_lu_cold_flop']['geomean']:.2f}×** geomean
+  - vs `sparse_lu_sym_reuse`: **{c1s['warm_wall_vs_sparse_lu_sym_reuse']['geomean']:.2f}×** geomean
   - Oracle regret: **{c1s['oracle_regret']['geomean_slowdown']:.2f}×** geomean, worst **{c1s['oracle_regret']['worst_slowdown']:.2f}×** on `{c1s['oracle_regret']['worst_case']}`
-  - Cold one-shot (`n=10`): **{c1s['cold_wall_vs_rc2_banded']['geomean']:.2f}×** vs `rc2_banded`, **{c1s['cold_wall_vs_fixed_simple_rule']['geomean']:.2f}×** vs `fixed_simple_rule`
+  - Cold one-shot (`n=10`): **{c1s['cold_wall_vs_rc2_banded']['geomean']:.2f}×** vs `rc2_banded`, **{c1s['cold_wall_vs_fixed_simple_rule']['geomean']:.2f}×** vs `fixed_simple_rule`, **{c1s['cold_wall_vs_sparse_lu_cold_flop']['geomean']:.2f}×** vs `sparse_lu_cold_flop`
 - **`a3_cand2_stage0probe_tx` (Warm, 18 cases):**
   - vs `rc2_banded`: **{c2s['warm_wall_vs_rc2_banded']['geomean']:.2f}×** geomean (median {c2s['warm_wall_vs_rc2_banded']['median']:.2f}×, range {c2s['warm_wall_vs_rc2_banded']['min']:.2f}×–{c2s['warm_wall_vs_rc2_banded']['max']:.2f}×)
   - vs `fixed_simple_rule`: **{c2s['warm_wall_vs_fixed_simple_rule']['geomean']:.2f}×** geomean (median {c2s['warm_wall_vs_fixed_simple_rule']['median']:.2f}×)
   - vs `sparse_lu_cold_flop`: **{c2s['warm_wall_vs_sparse_lu_cold_flop']['geomean']:.2f}×** geomean
+  - vs `sparse_lu_sym_reuse`: **{c2s['warm_wall_vs_sparse_lu_sym_reuse']['geomean']:.2f}×** geomean
   - Oracle regret: **{c2s['oracle_regret']['geomean_slowdown']:.2f}×** geomean, worst **{c2s['oracle_regret']['worst_slowdown']:.2f}×** on `{c2s['oracle_regret']['worst_case']}`
-  - Cold one-shot (`n=10`): **{c2s['cold_wall_vs_rc2_banded']['geomean']:.2f}×** vs `rc2_banded`, **{c2s['cold_wall_vs_fixed_simple_rule']['geomean']:.2f}×** vs `fixed_simple_rule`
+  - Cold one-shot (`n=10`): **{c2s['cold_wall_vs_rc2_banded']['geomean']:.2f}×** vs `rc2_banded`, **{c2s['cold_wall_vs_fixed_simple_rule']['geomean']:.2f}×** vs `fixed_simple_rule`, **{c2s['cold_wall_vs_sparse_lu_cold_flop']['geomean']:.2f}×** vs `sparse_lu_cold_flop`
 - **Control `fixed_simple_rule`:** {fss['warm_wall_vs_rc2_banded']['geomean']:.2f}× vs `rc2_banded`, worst regret **{fss['oracle_regret']['worst_slowdown']:.2f}×** on `{fss['oracle_regret']['worst_case']}`.
 
 ### Per-Case Warm Summary (Target `1e-6`, `a_k=0.001`)
@@ -366,7 +413,7 @@ Implemented opt-in causal routing consumer in `crates/vigilode/src/routing_a3.rs
 ## 4. Verification, Transaction Stress Audits & Frozen Handoff (`C6`, `C7`, `C9`, `C10`)
 
 - **Rust Test Suites:** `64/64` PASS (`a3_router_and_transaction_contracts` 7/7, `uc_p3_front_door_adapters` 5/5, `unified_frontend_contracts` 31/31, `uc_sparse_route_contracts` 7/7, `a1` 7/7, `a2` 7/7).
-- **Transaction Stress Audits (`dual_a3_router audit`):** Periodic mid-trajectory reaction (`35` primary accepted steps, `t_acc=0.0500`, `100%` RHS/JVP callback conservation, `rel_l2=0.0` vs direct sparse), Sphere mid-trajectory reaction (`30` primary accepted steps, `100%` callback conservation), wrong separable declaration recovered cleanly via `SeparableMode::Verified` fallback, plus all permission & `0`-callback refusal checks PASS.
+- **Transaction Stress Audits (`dual_a3_router audit`):** Periodic mid-trajectory reaction (`{per_tx['accepted_steps_primary']}` primary accepted steps, `t_acc={per_tx['t_acc']:.4f}`, `100%` RHS/JVP callback conservation, `rel_l2={per_tx['rel_l2_vs_sparse_ref']:.2e}` vs direct sparse), Sphere mid-trajectory reaction (`{sph_tx['accepted_steps_primary']}` primary accepted steps, `t_acc={sph_tx['t_acc']:.4f}`, `100%` callback conservation), wrong separable declaration recovered cleanly via `SeparableMode::Verified` fallback, plus all permission & `0`-callback refusal checks PASS.
 - **Ledger Replay:** `{len(obs_lines)}` replay-verified training observations (`status_counts={status_counts}`).
 - **Frozen A4 Candidate:** `{frozen_primary}` (companion: `{frozen_companion}`). {selection_reason}
 - **Independent C9 Review:** {c9_summary}
@@ -410,7 +457,7 @@ Implemented opt-in causal routing consumer in `crates/vigilode/src/routing_a3.rs
         ],
         "resource_limits": {
             "node_wall_cap_hours": 4,
-            "observed_campaign_wall_seconds": camp["wall_seconds"],
+            "observed_campaign_wall_seconds": camp["campaign_wall_s"],
             "max_native_new_candidates": 2,
             "actual_native_new_candidates": 2,
             "max_theory_recipes": 12,
