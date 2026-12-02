@@ -56,6 +56,75 @@ impl G3CurrentWConfig {
     }
 }
 
+/// Opt-in configuration for FRG CurrentW v2 projection with conditioning guard,
+/// preconditioned physical warm-start guard, and transpose-weighted outer-coupled
+/// stage tolerances.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+pub struct FrgCurrentWConfig {
+    pub projection_dim: usize,
+    pub min_projection_cosine: f64,
+    pub max_basis_amplification: f64,
+    pub transpose_adaptive_tol: bool,
+    pub stage_safety: f64,
+    pub poly_degree: usize,
+    pub contraction_gate: f64,
+}
+
+impl Default for FrgCurrentWConfig {
+    fn default() -> Self {
+        Self {
+            projection_dim: 8,
+            min_projection_cosine: 0.20,
+            max_basis_amplification: 500.0,
+            transpose_adaptive_tol: true,
+            stage_safety: 0.005,
+            poly_degree: 2,
+            contraction_gate: 0.5,
+        }
+    }
+}
+
+impl FrgCurrentWConfig {
+    pub fn validate(self) -> CoreResult<()> {
+        if self.projection_dim > 16 {
+            return Err(CoreError::InvalidInput(
+                "FRG current-W projection_dim must be <= 16".into(),
+            ));
+        }
+        if !self.min_projection_cosine.is_finite()
+            || !(0.0..=1.0).contains(&self.min_projection_cosine)
+        {
+            return Err(CoreError::InvalidInput(
+                "FRG current-W min_projection_cosine must lie in [0.0, 1.0]".into(),
+            ));
+        }
+        if !self.max_basis_amplification.is_finite() || self.max_basis_amplification < 1.0 {
+            return Err(CoreError::InvalidInput(
+                "FRG current-W max_basis_amplification must be finite and >= 1.0".into(),
+            ));
+        }
+        if !(self.stage_safety.is_finite() && self.stage_safety > 0.0 && self.stage_safety < 1.0) {
+            return Err(CoreError::InvalidInput(
+                "FRG current-W stage_safety must lie in (0.0, 1.0)".into(),
+            ));
+        }
+        if !(1..=4).contains(&self.poly_degree) {
+            return Err(CoreError::InvalidInput(
+                "FRG current-W poly_degree must lie in 1..=4".into(),
+            ));
+        }
+        if !(self.contraction_gate.is_finite()
+            && self.contraction_gate > 0.0
+            && self.contraction_gate < 1.0)
+        {
+            return Err(CoreError::InvalidInput(
+                "FRG current-W contraction_gate must lie in (0.0, 1.0)".into(),
+            ));
+        }
+        Ok(())
+    }
+}
+
 /// Cumulative statistics of Dual-Track G3 current-W projection and gated
 /// polynomial defect correction.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
@@ -139,6 +208,29 @@ impl CurrentWProjection {
         wu: &[f64],
         ctr: &mut WorkCounters,
     ) -> bool {
+        self.insert_known_image_inner(u, wu, None, ctr)
+    }
+
+    /// Insert an already-computed `(u, wu = W_h u)` pair into `(V_k, C_k)`
+    /// with a conditioning amplification guard `||V_new||_2 <= max_amp * (||u||_2 / ||C_new||_2)`.
+    /// Stops `kappa(W_h)` rounding drift from polluting `V_k` at tight tolerances.
+    pub(super) fn insert_known_image_guarded(
+        &mut self,
+        u: &[f64],
+        wu: &[f64],
+        max_amp: f64,
+        ctr: &mut WorkCounters,
+    ) -> bool {
+        self.insert_known_image_inner(u, wu, Some(max_amp), ctr)
+    }
+
+    fn insert_known_image_inner(
+        &mut self,
+        u: &[f64],
+        wu: &[f64],
+        max_amp: Option<f64>,
+        ctr: &mut WorkCounters,
+    ) -> bool {
         if self.k >= self.cap || u.len() != self.n || wu.len() != self.n {
             return false;
         }
@@ -185,6 +277,17 @@ impl CurrentWProjection {
         if !vv.iter().chain(cc.iter()).all(|x| x.is_finite()) {
             ctr.recycle_dropped_vectors += 1;
             return false;
+        }
+        if let Some(max_amp) = max_amp {
+            let v_norm_after = safe_l2(vv);
+            let expected_v_norm = u_norm / norm;
+            if !(v_norm_after.is_finite()
+                && expected_v_norm.is_finite()
+                && v_norm_after <= max_amp * expected_v_norm)
+            {
+                ctr.recycle_dropped_vectors += 1;
+                return false;
+            }
         }
         self.k += 1;
         ctr.recycle_updates += 1;
@@ -262,6 +365,32 @@ impl CurrentWProjection {
         threshold: f64,
         ctr: &mut WorkCounters,
     ) -> CoreResult<G3ProjectionOutcome> {
+        self.project_complement_inner(w, b, threshold, None, ctr)
+    }
+
+    /// Guarded projection for preconditioned FRG CurrentW v2: computes `alpha = C_k^T b`
+    /// and orthogonal complement `r_pred = b - C_k alpha` (0 JVPs), then spends 1 live
+    /// `ApplyCategory::Krylov` JVP if `r_pred <= 4 * threshold` OR `r_pred <= warm_ratio * bnorm`.
+    /// Otherwise returns `Skipped` with 0 JVPs spent.
+    pub(super) fn project_physical_with_guard(
+        &mut self,
+        w: &dyn LinearOperator,
+        b: &[f64],
+        threshold: f64,
+        warm_ratio: f64,
+        ctr: &mut WorkCounters,
+    ) -> CoreResult<G3ProjectionOutcome> {
+        self.project_complement_inner(w, b, threshold, Some(warm_ratio), ctr)
+    }
+
+    fn project_complement_inner(
+        &mut self,
+        w: &dyn LinearOperator,
+        b: &[f64],
+        threshold: f64,
+        warm_ratio: Option<f64>,
+        ctr: &mut WorkCounters,
+    ) -> CoreResult<G3ProjectionOutcome> {
         let bnorm = safe_l2(b);
         if self.k == 0 || !bnorm.is_finite() || bnorm == 0.0 {
             return Ok(G3ProjectionOutcome::Skipped);
@@ -283,7 +412,10 @@ impl CurrentWProjection {
             ctr.orthogonalization_vector_updates += 1;
         }
         let r_pred = safe_l2(&self.image);
-        if !r_pred.is_finite() || r_pred > 4.0 * threshold {
+        let allow = r_pred.is_finite()
+            && (r_pred <= 4.0 * threshold
+                || warm_ratio.is_some_and(|wr| wr.is_finite() && r_pred <= wr * bnorm));
+        if !allow {
             return Ok(G3ProjectionOutcome::Skipped);
         }
         self.x.fill(0.0);
@@ -412,5 +544,71 @@ impl CurrentWProjection {
         } else {
             Ok(false)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rodas5p_core::{DenseMatrix, DenseOperator};
+
+    #[test]
+    fn insert_known_image_guarded_rejects_amplified_vector_and_preserves_span() {
+        let mut proj = CurrentWProjection::new(2, 4, 1.0);
+        let mut ctr = WorkCounters::default();
+        // W = diag(1, 1e4): u0 = [1, 1e-4], W u0 = [1, 1]
+        assert!(proj.insert_known_image_guarded(&[1.0, 1.0e-4], &[1.0, 1.0], 500.0, &mut ctr));
+        assert_eq!(proj.k, 1);
+        assert_eq!(ctr.recycle_dropped_vectors, 0);
+
+        // u1 = [0, 1e-3], W u1 = [0, 10] -> MGS subtraction injects ~5.0 along e0 vs ||u1|| = 1e-3 (~5000x).
+        assert!(!proj.insert_known_image_guarded(&[0.0, 1.0e-3], &[0.0, 10.0], 500.0, &mut ctr));
+        assert_eq!(proj.k, 1);
+        assert_eq!(ctr.recycle_dropped_vectors, 1);
+
+        // Orthogonal well-conditioned u2 = [1, -1e-4], W u2 = [1, -1] is accepted cleanly.
+        assert!(proj.insert_known_image_guarded(&[1.0, -1.0e-4], &[1.0, -1.0], 500.0, &mut ctr));
+        assert_eq!(proj.k, 2);
+    }
+
+    #[test]
+    fn project_physical_with_guard_tiers_and_zero_jvp_skip() {
+        let mut w_mat = DenseMatrix::zeros(3, 3);
+        w_mat[(0, 0)] = 2.0;
+        w_mat[(1, 1)] = 5.0;
+        w_mat[(2, 2)] = 10.0;
+        let op = DenseOperator::new(w_mat).unwrap();
+        let mut proj = CurrentWProjection::new(3, 4, 1.0);
+        let mut ctr = WorkCounters::default();
+
+        // Seed span with e0: u0 = [0.5, 0, 0], W u0 = [1, 0, 0]
+        assert!(proj.insert_known_image_guarded(
+            &[0.5, 0.0, 0.0],
+            &[1.0, 0.0, 0.0],
+            500.0,
+            &mut ctr
+        ));
+        let jvp_before = ctr.linear_matvecs;
+
+        // 1. r_pred > 0.75 * bnorm -> Skipped with 0 JVPs spent!
+        let out_skip = proj
+            .project_physical_with_guard(&op, &[0.1, 1.0, 0.0], 1e-8, 0.75, &mut ctr)
+            .unwrap();
+        assert_eq!(out_skip, G3ProjectionOutcome::Skipped);
+        assert_eq!(ctr.linear_matvecs, jvp_before);
+
+        // 2. 4 * threshold < r_pred <= 0.75 * bnorm -> spends 1 JVP and WarmStarts!
+        let out_warm = proj
+            .project_physical_with_guard(&op, &[1.0, 0.5, 0.0], 1e-8, 0.75, &mut ctr)
+            .unwrap();
+        assert!(matches!(out_warm, G3ProjectionOutcome::WarmStart { .. }));
+        assert_eq!(ctr.linear_matvecs, jvp_before + 1);
+
+        // 3. r_pred <= 4 * threshold -> spends 1 JVP and ExactExits!
+        let out_exact = proj
+            .project_physical_with_guard(&op, &[1.0, 0.0, 0.0], 1e-8, 0.75, &mut ctr)
+            .unwrap();
+        assert!(matches!(out_exact, G3ProjectionOutcome::ExactExit { .. }));
+        assert_eq!(ctr.linear_matvecs, jvp_before + 2);
     }
 }

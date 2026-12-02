@@ -38,13 +38,86 @@
 #[path = "current_w_projection.rs"]
 mod current_w_projection;
 use current_w_projection::{CurrentWProjection, G3ProjectionOutcome};
-pub use current_w_projection::{G3CurrentWConfig, G3CurrentWStats};
+pub use current_w_projection::{FrgCurrentWConfig, G3CurrentWConfig, G3CurrentWStats};
+
+#[derive(Clone, Copy)]
+enum CurrentWMode {
+    G3(G3CurrentWConfig),
+    Frg(FrgCurrentWConfig),
+}
+
+impl CurrentWMode {
+    #[inline]
+    fn min_projection_cosine(self) -> f64 {
+        match self {
+            Self::G3(c) => c.min_projection_cosine,
+            Self::Frg(c) => c.min_projection_cosine,
+        }
+    }
+
+    #[inline]
+    fn poly_degree(self) -> usize {
+        match self {
+            Self::G3(c) => c.poly_degree,
+            Self::Frg(c) => c.poly_degree,
+        }
+    }
+
+    #[inline]
+    fn contraction_gate(self) -> f64 {
+        match self {
+            Self::G3(c) => c.contraction_gate,
+            Self::Frg(c) => c.contraction_gate,
+        }
+    }
+}
+
+#[inline]
+fn frg_stage_threshold(
+    frg_cfg: FrgCurrentWConfig,
+    eta_w: f64,
+    y_scale_l2: f64,
+    linear_atol: f64,
+    rtol: f64,
+    gmres_rtol: f64,
+    right_norm: f64,
+) -> f64 {
+    let outer_stage_tol = frg_cfg.stage_safety * eta_w * y_scale_l2;
+    let eff_rtol = (0.01 * rtol * eta_w)
+        .max(20.0 * f64::EPSILON)
+        .min(gmres_rtol);
+    let eff_atol = linear_atol
+        .min(0.1 * outer_stage_tol)
+        .max(f64::MIN_POSITIVE);
+    let floor_roundoff = 32.0 * f64::EPSILON * right_norm;
+    let raw_thresh = eff_atol
+        .max(eff_rtol * right_norm)
+        .min(outer_stage_tol.max(floor_roundoff));
+    raw_thresh.max(floor_roundoff).max(f64::MIN_POSITIVE)
+}
+
+#[inline]
+fn insert_cw_basis(
+    projection: &mut CurrentWProjection,
+    mode: CurrentWMode,
+    u: &[f64],
+    wu: &[f64],
+    counters: &mut WorkCounters,
+) -> bool {
+    match mode {
+        CurrentWMode::G3(_) => projection.insert_known_image(u, wu, counters),
+        CurrentWMode::Frg(c) => {
+            projection.insert_known_image_guarded(u, wu, c.max_basis_amplification, counters)
+        }
+    }
+}
 
 use std::sync::{Arc, Mutex};
 
 use faer::c64;
 use rodas5p_core::LinearSolveReport;
 use rodas5p_core::Preconditioner;
+use rodas5p_core::frg_imex_algebra::allocate_transpose_stage_tolerances;
 use rodas5p_core::scaled_error_component;
 use rodas5p_core::{
     ApplyCategory, CoreError, CoreResult, IdentityPreconditioner, InitialGuess,
@@ -1916,6 +1989,10 @@ pub struct Rodas5pMfFastWorkspace {
     physical_stats: PhysicalKrylovStatistics,
     /// Opt-in Dual-Track G3 current-W projection and polynomial defect correction.
     g3_current_w: Option<G3CurrentWConfig>,
+    /// Opt-in FRG CurrentW v2 projection with conditioning guard and transpose-weighted tolerances.
+    frg_current_w: Option<FrgCurrentWConfig>,
+    /// Precomputed RODAS5P FRG transpose sensitivity stage weights (`min == 1.0`, capped `<= 4.0`).
+    frg_eta_weights: [f64; 8],
     g3_current_w_stats: G3CurrentWStats,
     g3_secant_pc: bool,
     g3_poly_u: Vec<f64>,
@@ -2067,28 +2144,38 @@ impl Clone for Rodas5pMfFastWorkspace {
             defect_corrections: self.defect_corrections,
             defect: DefectCorrectionWorkspace::default(),
             physical_krylov: self.physical_krylov,
-            physical_u0: Vec::new(),
-            physical_r0: Vec::new(),
+            physical_u0: if self.g3_current_w.is_some() || self.frg_current_w.is_some() {
+                vec![0.0; self.n]
+            } else {
+                Vec::new()
+            },
+            physical_r0: if self.g3_current_w.is_some() || self.frg_current_w.is_some() {
+                vec![0.0; self.n]
+            } else {
+                Vec::new()
+            },
             physical_stats: PhysicalKrylovStatistics::default(),
             g3_current_w: self.g3_current_w,
+            frg_current_w: self.frg_current_w,
+            frg_eta_weights: self.frg_eta_weights,
             g3_current_w_stats: G3CurrentWStats::default(),
             g3_secant_pc: self.g3_secant_pc,
-            g3_poly_u: if self.g3_current_w.is_some() {
+            g3_poly_u: if self.g3_current_w.is_some() || self.frg_current_w.is_some() {
                 vec![0.0; self.n]
             } else {
                 Vec::new()
             },
-            g3_poly_wu: if self.g3_current_w.is_some() {
+            g3_poly_wu: if self.g3_current_w.is_some() || self.frg_current_w.is_some() {
                 vec![0.0; self.n]
             } else {
                 Vec::new()
             },
-            g3_poly_r: if self.g3_current_w.is_some() {
+            g3_poly_r: if self.g3_current_w.is_some() || self.frg_current_w.is_some() {
                 vec![0.0; self.n]
             } else {
                 Vec::new()
             },
-            g3_poly_d: if self.g3_current_w.is_some() {
+            g3_poly_d: if self.g3_current_w.is_some() || self.frg_current_w.is_some() {
                 vec![0.0; self.n]
             } else {
                 Vec::new()
@@ -2131,6 +2218,31 @@ impl Rodas5pMfFastWorkspace {
                 .map(|j| (j, m[(i, j)]))
                 .collect::<Vec<_>>()
         };
+        let mut frg_eta_weights = [1.0_f64; 8];
+        if s == 8 {
+            let mut beta = [[0.0_f64; 8]; 8];
+            for (i, beta_row) in beta.iter_mut().enumerate().skip(1) {
+                for (j, beta_ij) in beta_row.iter_mut().enumerate().take(i) {
+                    *beta_ij =
+                        coeffs.a[(i, j)].abs() + (coeffs.c_matrix[(i, j)] * coeffs.gamma).abs();
+                }
+            }
+            let mut b_main = [0.0_f64; 8];
+            let mut b_err = [0.0_f64; 8];
+            for i in 0..8 {
+                b_main[i] = coeffs.b[i];
+                b_err[i] = coeffs.b[i] - coeffs.btilde[i];
+            }
+            let sens = allocate_transpose_stage_tolerances(
+                &beta, &b_main, &b_err, 1.0, &[1.0; 8], 1.0, 1e-6, 1e6,
+            )?;
+            let min_eta = sens.eta.iter().copied().fold(f64::INFINITY, f64::min);
+            if min_eta.is_finite() && min_eta > 0.0 {
+                for (w, &eta_i) in frg_eta_weights.iter_mut().zip(&sens.eta) {
+                    *w = (eta_i / min_eta).clamp(1.0, 4.0);
+                }
+            }
+        }
         Ok(Self {
             n,
             s,
@@ -2218,6 +2330,8 @@ impl Rodas5pMfFastWorkspace {
             physical_r0: Vec::new(),
             physical_stats: PhysicalKrylovStatistics::default(),
             g3_current_w: None,
+            frg_current_w: None,
+            frg_eta_weights,
             g3_current_w_stats: G3CurrentWStats::default(),
             g3_secant_pc: false,
             g3_poly_u: Vec::new(),
@@ -2499,24 +2613,62 @@ impl Rodas5pMfFastWorkspace {
     pub fn set_g3_current_w(&mut self, cfg: Option<G3CurrentWConfig>) -> CoreResult<()> {
         if let Some(c) = cfg {
             c.validate()?;
+            self.frg_current_w = None;
             self.g3_current_w = Some(c);
-            self.current_w_projection =
-                Some(CurrentWProjection::new(self.n, c.projection_dim, 1.0));
-            self.g3_poly_u.resize(self.n, 0.0);
-            self.g3_poly_wu.resize(self.n, 0.0);
-            self.g3_poly_r.resize(self.n, 0.0);
-            self.g3_poly_d.resize(self.n, 0.0);
-            self.physical_u0.resize(self.n, 0.0);
-            self.physical_r0.resize(self.n, 0.0);
+            self.allocate_current_w_buffers(c.projection_dim);
         } else {
             self.g3_current_w = None;
-            self.current_w_projection = None;
-            self.g3_poly_u.clear();
-            self.g3_poly_wu.clear();
-            self.g3_poly_r.clear();
-            self.g3_poly_d.clear();
+            if self.frg_current_w.is_none() {
+                self.clear_current_w_buffers();
+            }
         }
         Ok(())
+    }
+
+    /// Configure opt-in FRG CurrentW v2 projection with conditioning guard,
+    /// preconditioned physical warm-start guard, and transpose-weighted
+    /// outer-coupled stage tolerances. Mutually exclusive with `set_g3_current_w`.
+    pub fn set_frg_current_w(&mut self, cfg: Option<FrgCurrentWConfig>) -> CoreResult<()> {
+        if let Some(c) = cfg {
+            c.validate()?;
+            self.g3_current_w = None;
+            self.frg_current_w = Some(c);
+            self.allocate_current_w_buffers(c.projection_dim);
+        } else {
+            self.frg_current_w = None;
+            if self.g3_current_w.is_none() {
+                self.clear_current_w_buffers();
+            }
+        }
+        Ok(())
+    }
+
+    fn allocate_current_w_buffers(&mut self, projection_dim: usize) {
+        self.current_w_projection = Some(CurrentWProjection::new(self.n, projection_dim, 1.0));
+        self.g3_poly_u.resize(self.n, 0.0);
+        self.g3_poly_wu.resize(self.n, 0.0);
+        self.g3_poly_r.resize(self.n, 0.0);
+        self.g3_poly_d.resize(self.n, 0.0);
+        self.physical_u0.resize(self.n, 0.0);
+        self.physical_r0.resize(self.n, 0.0);
+    }
+
+    fn clear_current_w_buffers(&mut self) {
+        self.current_w_projection = None;
+        self.g3_poly_u.clear();
+        self.g3_poly_wu.clear();
+        self.g3_poly_r.clear();
+        self.g3_poly_d.clear();
+    }
+
+    /// Current FRG CurrentW v2 configuration, if enabled.
+    pub fn frg_current_w(&self) -> Option<FrgCurrentWConfig> {
+        self.frg_current_w
+    }
+
+    /// Precomputed RODAS5P FRG transpose sensitivity stage weights.
+    pub fn frg_eta_weights(&self) -> [f64; 8] {
+        self.frg_eta_weights
     }
 
     /// Current Dual-Track G3 current-W configuration, if enabled.
@@ -3031,6 +3183,7 @@ impl Rodas5pMfFastWorkspace {
             }
         }
         self.g3_current_w = None;
+        self.frg_current_w = None;
         self.current_w_projection =
             config.map(|(rank, eta)| CurrentWProjection::new(self.n, rank, eta));
         Ok(())
@@ -3824,6 +3977,27 @@ impl Rodas5pMfFastWorkspace {
                 // No pair crosses an attempt (including rejected retries, shifts, or epoch changes).
                 projection.reset();
             }
+        } else if let Some(frg_cfg) = self.frg_current_w {
+            frg_cfg.validate()?;
+            if !self.gmres_into
+                || self.config.method != LinearMethod::Gmres
+                || self.config.preconditioner != PreconditionerKind::None
+                || self.config.x0_strategy != InitialGuess::Zero
+                || !self.stage_solve_policy.is_adaptive()
+                || self.stage_target.policy != StageTargetPolicy::Legacy
+                || self.shared_basis.is_some()
+                || self.directional_quadratic.is_some()
+                || self.defect_corrections != 0
+            {
+                return Err(CoreError::InvalidInput(
+                    "FRG current-W projection requires zero-start adaptive GMRES-into, Legacy target, and no conflicting proposal"
+                        .into(),
+                ));
+            }
+            if let Some(projection) = self.current_w_projection.as_mut() {
+                // No pair crosses an attempt (including rejected retries, shifts, or epoch changes).
+                projection.reset();
+            }
         } else if let Some(projection) = self.current_w_projection.as_mut() {
             if !self.gmres_into
                 || self.config.method != LinearMethod::Gmres
@@ -3857,7 +4031,9 @@ impl Rodas5pMfFastWorkspace {
                 || self.stage_target.policy != StageTargetPolicy::Legacy
                 || self.shared_basis.is_some()
                 || self.directional_quadratic.is_some()
-                || (self.current_w_projection.is_some() && self.g3_current_w.is_none()))
+                || (self.current_w_projection.is_some()
+                    && self.g3_current_w.is_none()
+                    && self.frg_current_w.is_none()))
         {
             return Err(CoreError::InvalidInput(
                 "a stage preconditioner needs GMRES into, a column-tested stage-solve policy, \
@@ -3897,6 +4073,14 @@ impl Rodas5pMfFastWorkspace {
         if y.len() != n || !y.iter().all(|value| value.is_finite()) {
             return Err(CoreError::InvalidInput("invalid initial state".into()));
         }
+        let y_scale_l2 = y
+            .iter()
+            .map(|&yi| {
+                let sc = atol + rtol * yi.abs();
+                sc * sc
+            })
+            .sum::<f64>()
+            .sqrt();
         let epoch = problem.model_epoch();
         let matched_receipt = if let Some(rcpt) = probe_receipt {
             self.stage0_probe_stats.receipts_offered += 1;
@@ -4209,9 +4393,19 @@ impl Rodas5pMfFastWorkspace {
                 }
             }
             if self.gmres_into && self.config.method == LinearMethod::Gmres {
-                let stage0_threshold = linear_atol.max(
-                    gmres_config.rtol * matched_receipt.as_ref().map_or(0.0, |rcpt| rcpt.b0_norm),
-                );
+                let b0_norm_rcpt = matched_receipt.as_ref().map_or(0.0, |rcpt| rcpt.b0_norm);
+                let stage0_threshold = match self.frg_current_w {
+                    Some(frg_cfg) if frg_cfg.transpose_adaptive_tol => frg_stage_threshold(
+                        frg_cfg,
+                        self.frg_eta_weights[0],
+                        y_scale_l2,
+                        linear_atol,
+                        rtol,
+                        gmres_config.rtol,
+                        b0_norm_rcpt,
+                    ),
+                    _ => linear_atol.max(gmres_config.rtol * b0_norm_rcpt),
+                };
                 if i == 0
                     && let Some(rcpt) = matched_receipt.as_ref()
                     && rcpt.stage0_satisfied
@@ -4255,7 +4449,7 @@ impl Rodas5pMfFastWorkspace {
                         }
                     }
                 };
-                let x0 = if self.g3_current_w.is_none() {
+                let x0 = if self.g3_current_w.is_none() && self.frg_current_w.is_none() {
                     if let Some(projection) = self.current_w_projection.as_mut() {
                         if projection.propose(&shifted, &self.stage_rhs, counters)? {
                             Some(projection.candidate())
@@ -4333,12 +4527,51 @@ impl Rodas5pMfFastWorkspace {
                     report
                 } else if let Some(first_cycle) = adaptive_first_cycle {
                     let bytes_before = self.staged.retained_bytes();
-                    if let Some(g3_cfg) = self.g3_current_w {
+                    if let Some(cw_mode) = self
+                        .g3_current_w
+                        .map(CurrentWMode::G3)
+                        .or_else(|| self.frg_current_w.map(CurrentWMode::Frg))
+                    {
                         let matvecs_before = counters.linear_matvecs;
                         let right_norm = safe_l2(&self.stage_rhs);
                         if !right_norm.is_finite() {
                             return Err(CoreError::NonFinite(
                                 "Krylov input contains NaN/Inf".into(),
+                            ));
+                        }
+                        let (threshold, stage_gmres_config) = match cw_mode {
+                            CurrentWMode::G3(_) => (
+                                gmres_config.atol.max(gmres_config.rtol * right_norm),
+                                gmres_config.clone(),
+                            ),
+                            CurrentWMode::Frg(frg_cfg) => {
+                                let threshold_i = if frg_cfg.transpose_adaptive_tol {
+                                    let eta_w = self.frg_eta_weights.get(i).copied().unwrap_or(1.0);
+                                    frg_stage_threshold(
+                                        frg_cfg,
+                                        eta_w,
+                                        y_scale_l2,
+                                        linear_atol,
+                                        rtol,
+                                        gmres_config.rtol,
+                                        right_norm,
+                                    )
+                                } else {
+                                    gmres_config.atol.max(gmres_config.rtol * right_norm)
+                                };
+                                (
+                                    threshold_i,
+                                    GmresConfig {
+                                        rtol: 0.0,
+                                        atol: threshold_i,
+                                        ..gmres_config
+                                    },
+                                )
+                            }
+                        };
+                        if !threshold.is_finite() {
+                            return Err(CoreError::InvalidInput(
+                                "GMRES residual threshold is not finite".into(),
                             ));
                         }
                         if let Some(preconditioner) = self.stage_preconditioner.as_mut() {
@@ -4348,24 +4581,18 @@ impl Rodas5pMfFastWorkspace {
                             });
                             let eff_restart = phys_cfg
                                 .restart_cap
-                                .map_or(gmres_config.restart, |r| r.min(gmres_config.restart));
+                                .map_or(stage_gmres_config.restart, |r| {
+                                    r.min(stage_gmres_config.restart)
+                                });
                             let eff_gmres_config = GmresConfig {
                                 restart: eff_restart,
-                                ..gmres_config
+                                ..stage_gmres_config
                             };
                             let eff_first_cycle = self
                                 .stage_solve_policy
                                 .first_cycle_columns(eff_gmres_config.restart)
                                 .expect("validated adaptive");
                             self.physical_stats.trials += 1;
-                            let threshold = eff_gmres_config
-                                .atol
-                                .max(eff_gmres_config.rtol * right_norm);
-                            if !threshold.is_finite() {
-                                return Err(CoreError::InvalidInput(
-                                    "GMRES residual threshold is not finite".into(),
-                                ));
-                            }
                             let mut phys_pc = StagePhysicalPreconditioner {
                                 preconditioner: preconditioner.as_mut(),
                                 shift: preconditioner_shift,
@@ -4375,7 +4602,7 @@ impl Rodas5pMfFastWorkspace {
                             let projection = self
                                 .current_w_projection
                                 .as_mut()
-                                .expect("validated g3_current_w projection");
+                                .expect("validated current-W projection");
                             if right_norm == 0.0 {
                                 self.g3_current_w_stats.projection_checks += 1;
                                 self.g3_current_w_stats.projection_skips += 1;
@@ -4420,12 +4647,23 @@ impl Rodas5pMfFastWorkspace {
                                     initial_residual_norm: solved.initial_residual_norm,
                                 }
                             } else {
-                                let outcome = projection.project_exact_only_with_guard(
-                                    &shifted,
-                                    &self.stage_rhs,
-                                    threshold,
-                                    counters,
-                                )?;
+                                let outcome = match cw_mode {
+                                    CurrentWMode::G3(_) => projection
+                                        .project_exact_only_with_guard(
+                                            &shifted,
+                                            &self.stage_rhs,
+                                            threshold,
+                                            counters,
+                                        )?,
+                                    CurrentWMode::Frg(_) => projection
+                                        .project_physical_with_guard(
+                                            &shifted,
+                                            &self.stage_rhs,
+                                            threshold,
+                                            0.75,
+                                            counters,
+                                        )?,
+                                };
                                 self.g3_current_w_stats.projection_checks += 1;
                                 let mut direct_exit: Option<GmresIntoReport> = None;
                                 let mut best_norm = right_norm;
@@ -4512,7 +4750,9 @@ impl Rodas5pMfFastWorkspace {
                                         counters.linear_solves += 1;
                                         stage.copy_from_slice(&self.physical_u0);
                                         if i + 1 < s
-                                            && projection.insert_known_image(
+                                            && insert_cw_basis(
+                                                projection,
+                                                cw_mode,
                                                 stage,
                                                 &self.g3_poly_d,
                                                 counters,
@@ -4541,10 +4781,12 @@ impl Rodas5pMfFastWorkspace {
                                         self.g3_poly_wu.copy_from_slice(&self.g3_poly_d);
                                         self.g3_poly_r.copy_from_slice(&self.physical_r0);
                                         best_norm = r0_norm;
-                                        if g3_cfg.poly_degree >= 2
-                                            && r0_norm <= g3_cfg.contraction_gate * prev_norm
+                                        let poly_degree = cw_mode.poly_degree();
+                                        let contraction_gate = cw_mode.contraction_gate();
+                                        if poly_degree >= 2
+                                            && r0_norm <= contraction_gate * prev_norm
                                         {
-                                            for _ in 1..g3_cfg.poly_degree {
+                                            for _ in 1..poly_degree {
                                                 let prev_poly_norm = best_norm;
                                                 phys_pc.apply_physical(
                                                     &self.g3_poly_r,
@@ -4587,7 +4829,9 @@ impl Rodas5pMfFastWorkspace {
                                                     counters.linear_solves += 1;
                                                     stage.copy_from_slice(&self.physical_u0);
                                                     if i + 1 < s
-                                                        && projection.insert_known_image(
+                                                        && insert_cw_basis(
+                                                            projection,
+                                                            cw_mode,
                                                             stage,
                                                             &self.g3_poly_d,
                                                             counters,
@@ -4623,7 +4867,7 @@ impl Rodas5pMfFastWorkspace {
                                                         .copy_from_slice(&self.physical_r0);
                                                     best_norm = r_next_norm;
                                                     if r_next_norm
-                                                        > g3_cfg.contraction_gate * prev_poly_norm
+                                                        > contraction_gate * prev_poly_norm
                                                     {
                                                         break;
                                                     }
@@ -4660,7 +4904,9 @@ impl Rodas5pMfFastWorkspace {
                                     self.physical_stats.arnoldi_columns += solved.columns;
                                     self.physical_stats.residual_checks += solved.true_residuals;
                                     if i + 1 < s
-                                        && projection.insert_known_image(
+                                        && insert_cw_basis(
+                                            projection,
+                                            cw_mode,
                                             stage,
                                             self.staged.last_operator_output(),
                                             counters,
@@ -4696,21 +4942,15 @@ impl Rodas5pMfFastWorkspace {
                                 }
                             }
                         } else {
-                            let threshold = gmres_config.atol.max(gmres_config.rtol * right_norm);
-                            if !threshold.is_finite() {
-                                return Err(CoreError::InvalidInput(
-                                    "GMRES residual threshold is not finite".into(),
-                                ));
-                            }
                             let projection = self
                                 .current_w_projection
                                 .as_mut()
-                                .expect("validated g3_current_w projection");
+                                .expect("validated current-W projection");
                             let outcome = projection.project_with_guard(
                                 &shifted,
                                 &self.stage_rhs,
                                 threshold,
-                                g3_cfg.min_projection_cosine,
+                                cw_mode.min_projection_cosine(),
                                 counters,
                             )?;
                             self.g3_current_w_stats.projection_checks += 1;
@@ -4778,7 +5018,7 @@ impl Rodas5pMfFastWorkspace {
                                                     &mut spc,
                                                     &self.stage_rhs,
                                                     initial_phys,
-                                                    &gmres_config,
+                                                    &stage_gmres_config,
                                                     first_cycle,
                                                     self.residual_accounting,
                                                     stage,
@@ -4804,7 +5044,7 @@ impl Rodas5pMfFastWorkspace {
                                                     &self.stage_rhs,
                                                     None,
                                                     initial_verified,
-                                                    &gmres_config,
+                                                    &stage_gmres_config,
                                                     first_cycle,
                                                     self.residual_accounting,
                                                     stage,
@@ -4814,7 +5054,9 @@ impl Rodas5pMfFastWorkspace {
                                             (solved, 0, "g3-current-w-column-tested")
                                         };
                                     if i + 1 < s
-                                        && projection.insert_known_image(
+                                        && insert_cw_basis(
+                                            projection,
+                                            cw_mode,
                                             stage,
                                             self.staged.last_operator_output(),
                                             counters,
@@ -5285,6 +5527,7 @@ impl Rodas5pMfFastWorkspace {
                 }
                 if i + 1 < s
                     && self.g3_current_w.is_none()
+                    && self.frg_current_w.is_none()
                     && let Some(projection) = self.current_w_projection.as_mut()
                 {
                     projection.insert(&shifted, stage, counters)?;

@@ -200,9 +200,9 @@ pub use rodas5p_fast_dense::{
 
 // Loop L1 node V24 (owner decision OD-L1-11): policy of the matrix-free stage solve.
 pub use rodas5p_matrix_free_fast::{
-    DefectCorrectionStatistics, G3CurrentWConfig, G3CurrentWStats, MfPreconditionedOptions,
-    MfStageSolvePolicy, MfStageSolveRecord, MfStageSolveStatistics, PhysicalKrylovConfig,
-    PhysicalKrylovStatistics, RODAS5P_MF_FAST_ADAPTIVE_DRIVER_ID,
+    DefectCorrectionStatistics, FrgCurrentWConfig, G3CurrentWConfig, G3CurrentWStats,
+    MfPreconditionedOptions, MfStageSolvePolicy, MfStageSolveRecord, MfStageSolveStatistics,
+    PhysicalKrylovConfig, PhysicalKrylovStatistics, RODAS5P_MF_FAST_ADAPTIVE_DRIVER_ID,
     RODAS5P_MF_FAST_PRECONDITIONED_DRIVER_ID, Rodas5pMfPreconditionedProbeResult,
     Rodas5pMfPreconditionedResult, Stage0ProbeReceipt, Stage0ProbeStatistics, StagePreconditioner,
     StagePreconditionerWork, integrate_rodas5p_mf_fast_observed_preconditioned,
