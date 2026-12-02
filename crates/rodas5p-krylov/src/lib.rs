@@ -48,11 +48,12 @@ pub use gmres_into::{
 };
 pub use gmres_into_triggered::solve_gmres_into_right_flexible_triggered_monitored;
 pub use gmres_staged::{
-    HeuristicGain, STAGED_EXHAUSTION_FLOOR, STAGED_GUARD_Q_ABORT, STAGED_STALL_CONTRACTION,
-    STAGED_STALL_FACTOR, StagedAcceptanceReason, StagedGmresConfig, StagedGmresFailure,
-    StagedGmresFallback, StagedGmresOutcome, StagedGmresReport, StagedGmresWorkspace,
-    StagedGuardAbort, StagedSolveTelemetry, TargetAttainment, VerifiedBound, solve_staged_gmres,
-    solve_staged_gmres_observed, staged_guard_test,
+    ColumnTestedGmresReport, HeuristicGain, PhysicalPreconditioner, STAGED_EXHAUSTION_FLOOR,
+    STAGED_GUARD_Q_ABORT, STAGED_STALL_CONTRACTION, STAGED_STALL_FACTOR, StagedAcceptanceReason,
+    StagedGmresConfig, StagedGmresFailure, StagedGmresFallback, StagedGmresOutcome,
+    StagedGmresReport, StagedGmresWorkspace, StagedGuardAbort, StagedSolveTelemetry,
+    TargetAttainment, VerifiedBound, solve_staged_gmres, solve_staged_gmres_observed,
+    staged_guard_test,
 };
 pub use kernels::two_pass_cgs_into;
 pub use lgmres::{

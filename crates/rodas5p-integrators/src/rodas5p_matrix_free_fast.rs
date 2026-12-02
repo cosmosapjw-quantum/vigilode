@@ -55,12 +55,13 @@ pub use rodas5p_krylov::shared_basis::{SharedBasis, SharedBasisConfig};
 use rodas5p_krylov::{
     GcrodrConfig, GcrodrSolveOptions, GcrodrState, GcrodrWorkspace, GmresCapacity, GmresConfig,
     GmresIntoOptions, GmresIntoReport, GmresWorkspace, HeuristicGain, LgmresConfig,
-    LgmresIntoWorkspace, LgmresState, LgmresWorkspace, ResidualAccounting, StagedAcceptanceReason,
-    StagedGmresConfig, StagedGmresFailure, StagedGmresOutcome, StagedGmresReport,
-    StagedGmresWorkspace, StagedGuardAbort, StagedSolveTelemetry, TargetAttainment, VerifiedBound,
-    copy_system_identity, solve_gcrodr_with_workspace, solve_gcrodr_with_workspace_and_options,
-    solve_gmres_into_with_accounting, solve_gmres_with_workspace_and_accounting, solve_lgmres_into,
-    solve_lgmres_with_workspace, solve_staged_gmres, solve_staged_gmres_observed,
+    LgmresIntoWorkspace, LgmresState, LgmresWorkspace, PhysicalPreconditioner, ResidualAccounting,
+    StagedAcceptanceReason, StagedGmresConfig, StagedGmresFailure, StagedGmresOutcome,
+    StagedGmresReport, StagedGmresWorkspace, StagedGuardAbort, StagedSolveTelemetry,
+    TargetAttainment, VerifiedBound, copy_system_identity, solve_gcrodr_with_workspace,
+    solve_gcrodr_with_workspace_and_options, solve_gmres_into_with_accounting,
+    solve_gmres_with_workspace_and_accounting, solve_lgmres_into, solve_lgmres_with_workspace,
+    solve_staged_gmres, solve_staged_gmres_observed,
 };
 use serde::Serialize;
 
@@ -1228,6 +1229,59 @@ pub struct StagePreconditionerWork {
     pub applications: u64,
 }
 
+/// Opt-in configuration for physical-coordinate right-preconditioned GMRES
+/// (Dual-Track G1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct PhysicalKrylovConfig {
+    pub exact_exit: bool,
+    pub restart_cap: Option<usize>,
+}
+
+/// Cumulative statistics of physical-coordinate GMRES stage solves in one integration
+/// (Dual-Track G1).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct PhysicalKrylovStatistics {
+    pub trials: u64,
+    pub exact_exits: u64,
+    pub warm_starts: u64,
+    pub cold_fallbacks: u64,
+    pub arnoldi_columns: u64,
+    pub pc_applications: u64,
+    pub residual_checks: u64,
+}
+
+struct StagePhysicalPreconditioner<'a> {
+    preconditioner: &'a mut dyn StagePreconditioner,
+    shift: f64,
+    work: &'a mut StagePreconditionerWork,
+    local_apps: u64,
+}
+
+impl PhysicalPreconditioner for StagePhysicalPreconditioner<'_> {
+    fn apply_physical(
+        &mut self,
+        q: &[f64],
+        z: &mut [f64],
+        counters: &mut WorkCounters,
+    ) -> CoreResult<()> {
+        z.copy_from_slice(q);
+        self.work.applications += 1;
+        counters.preconditioner_apps += 1;
+        counters.preconditioner_vectors += 1;
+        self.local_apps += 1;
+        self.preconditioner.apply(z)?;
+        for value in z.iter_mut() {
+            *value *= self.shift;
+        }
+        if !z.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "physical preconditioner inverse action produced NaN/Inf".into(),
+            ));
+        }
+        Ok(())
+    }
+}
+
 /// `v -> W (P^-1 v)` with `W = I - h gamma J` and `P = I - h gamma J_0`, so
 /// `P^-1 v = z (z I - J_0)^-1 v`. One application is one application of `W`
 /// (charged by `W` itself) and one of the preconditioner.
@@ -1701,6 +1755,11 @@ pub struct Rodas5pMfFastWorkspace {
     preconditioner_scratch: Vec<f64>,
     defect_corrections: u8,
     defect: DefectCorrectionWorkspace,
+    /// Opt-in physical-coordinate right-preconditioned GMRES configuration (Dual-Track G1).
+    physical_krylov: Option<PhysicalKrylovConfig>,
+    physical_u0: Vec<f64>,
+    physical_r0: Vec<f64>,
+    physical_stats: PhysicalKrylovStatistics,
 }
 
 /// One successful Krylov stage solve's report, as recorded by
@@ -1839,6 +1898,10 @@ impl Clone for Rodas5pMfFastWorkspace {
             preconditioner_scratch: Vec::new(),
             defect_corrections: self.defect_corrections,
             defect: DefectCorrectionWorkspace::default(),
+            physical_krylov: self.physical_krylov,
+            physical_u0: Vec::new(),
+            physical_r0: Vec::new(),
+            physical_stats: PhysicalKrylovStatistics::default(),
         }
     }
 }
@@ -1945,6 +2008,10 @@ impl Rodas5pMfFastWorkspace {
             preconditioner_scratch: Vec::new(),
             defect_corrections: 0,
             defect: DefectCorrectionWorkspace::default(),
+            physical_krylov: None,
+            physical_u0: Vec::new(),
+            physical_r0: Vec::new(),
+            physical_stats: PhysicalKrylovStatistics::default(),
         })
     }
 
@@ -2006,6 +2073,27 @@ impl Rodas5pMfFastWorkspace {
 
     pub fn defect_correction_statistics(&self) -> DefectCorrectionStatistics {
         self.defect.statistics
+    }
+
+    /// Configure opt-in physical-coordinate right-preconditioned GMRES (Dual-Track G1).
+    pub fn set_physical_krylov(&mut self, cfg: Option<PhysicalKrylovConfig>) -> CoreResult<()> {
+        if cfg.is_some_and(|c| c.restart_cap == Some(0)) {
+            return Err(CoreError::InvalidInput(
+                "physical Krylov restart_cap must be positive".into(),
+            ));
+        }
+        self.physical_krylov = cfg;
+        Ok(())
+    }
+
+    /// Current physical-coordinate GMRES configuration, if enabled.
+    pub fn physical_krylov(&self) -> Option<PhysicalKrylovConfig> {
+        self.physical_krylov
+    }
+
+    /// Cumulative statistics of physical-coordinate GMRES stage solves in the last integration.
+    pub fn physical_krylov_statistics(&self) -> PhysicalKrylovStatistics {
+        self.physical_stats
     }
 
     /// Work of the stage preconditioner in the last integration.
@@ -2637,7 +2725,9 @@ impl Rodas5pMfFastWorkspace {
             + self.staged_scale.capacity()
             + self.staged_weight.capacity()
             + self.staged_rhs.capacity()
-            + self.staged_z.capacity())
+            + self.staged_z.capacity()
+            + self.physical_u0.capacity()
+            + self.physical_r0.capacity())
             * std::mem::size_of::<f64>()
             + self.c.capacity() * std::mem::size_of::<f64>()
             + self.gamma_rows.capacity() * std::mem::size_of::<f64>();
@@ -2738,6 +2828,7 @@ impl Rodas5pMfFastWorkspace {
         self.stage_solve_policy_statistics = MfStageSolveStatistics::default();
         self.preconditioner_work = StagePreconditionerWork::default();
         self.defect.statistics = DefectCorrectionStatistics::default();
+        self.physical_stats = PhysicalKrylovStatistics::default();
         if let Some(records) = self.stage_solve_records.as_mut() {
             records.clear();
         }
@@ -3289,6 +3380,20 @@ impl Rodas5pMfFastWorkspace {
                     .into(),
             ));
         }
+        if self.physical_krylov.is_some()
+            && (self.stage_preconditioner.is_none()
+                || !self.gmres_into
+                || !self.stage_solve_policy.is_adaptive()
+                || self.stage_target.policy != StageTargetPolicy::Legacy
+                || self.config.method != LinearMethod::Gmres
+                || self.config.x0_strategy != InitialGuess::Zero
+                || self.defect_corrections != 0)
+        {
+            return Err(CoreError::InvalidInput(
+                "physical-coordinate Krylov requires right-preconditioned adaptive zero-start GMRES without S04 defect_corrections"
+                    .into(),
+            ));
+        }
         if problem.dimension != n {
             return Err(CoreError::Dimension(
                 "matrix-free workspace/problem dimensions differ".into(),
@@ -3626,84 +3731,216 @@ impl Rodas5pMfFastWorkspace {
                     report
                 } else if let Some(first_cycle) = adaptive_first_cycle {
                     let bytes_before = self.staged.retained_bytes();
-                    let solved = match self.stage_preconditioner.as_mut() {
-                        None => self.staged.solve_column_tested_into(
-                            &shifted,
-                            &self.stage_rhs,
-                            x0,
-                            &gmres_config,
-                            first_cycle,
-                            self.residual_accounting,
-                            stage,
-                            counters,
-                            None,
-                        )?,
-                        Some(preconditioner) => {
-                            // Node UC-P2: GMRES on `W P^-1` gives `v`, the stage is
-                            // `P^-1 v`. The kernel's residual `b - W (P^-1 v)` is the
-                            // true residual of the stage returned.
-                            let operator = RightPreconditionedOperator {
-                                inner: &shifted,
-                                shift: preconditioner_shift,
-                                state: Mutex::new(RightPreconditionedState {
-                                    preconditioner: preconditioner.as_mut(),
-                                    scratch: &mut self.preconditioner_scratch,
-                                    applications: 0,
-                                }),
-                            };
-                            let outcome = self.staged.solve_column_tested_into(
-                                &operator,
+                    if let Some(phys_cfg) = self.physical_krylov {
+                        let preconditioner = self
+                            .stage_preconditioner
+                            .as_mut()
+                            .expect("validated physical_krylov preconditioner");
+                        let eff_restart = phys_cfg
+                            .restart_cap
+                            .map_or(gmres_config.restart, |r| r.min(gmres_config.restart));
+                        let eff_gmres_config = GmresConfig {
+                            restart: eff_restart,
+                            ..gmres_config
+                        };
+                        let eff_first_cycle = self
+                            .stage_solve_policy
+                            .first_cycle_columns(eff_gmres_config.restart)
+                            .expect("validated adaptive");
+                        self.physical_stats.trials += 1;
+                        let right_norm = safe_l2(&self.stage_rhs);
+                        if !right_norm.is_finite() {
+                            return Err(CoreError::NonFinite(
+                                "Krylov input contains NaN/Inf".into(),
+                            ));
+                        }
+                        let threshold = eff_gmres_config
+                            .atol
+                            .max(eff_gmres_config.rtol * right_norm);
+                        if !threshold.is_finite() {
+                            return Err(CoreError::InvalidInput(
+                                "GMRES residual threshold is not finite".into(),
+                            ));
+                        }
+                        let mut phys_pc = StagePhysicalPreconditioner {
+                            preconditioner: preconditioner.as_mut(),
+                            shift: preconditioner_shift,
+                            work: &mut self.preconditioner_work,
+                            local_apps: 0,
+                        };
+                        let mut exact_exit_report = None;
+                        let mut initial_physical = None;
+                        if phys_cfg.exact_exit && right_norm > 0.0 {
+                            self.physical_u0.resize(n, 0.0);
+                            self.physical_r0.resize(n, 0.0);
+                            phys_pc.apply_physical(
                                 &self.stage_rhs,
-                                if self.defect_corrections != 0 && self.defect.warm_start {
-                                    Some(&self.defect.coordinate)
-                                } else {
-                                    None
-                                },
+                                &mut self.physical_u0,
+                                counters,
+                            )?;
+                            apply_counted(
+                                &shifted,
+                                &self.physical_u0,
+                                &mut self.physical_r0,
+                                counters,
+                                ApplyCategory::Krylov,
+                            )?;
+                            for (r, b) in self.physical_r0.iter_mut().zip(&self.stage_rhs) {
+                                *r = *b - *r;
+                            }
+                            self.physical_stats.residual_checks += 1;
+                            let r0_norm = safe_l2(&self.physical_r0);
+                            if r0_norm.is_finite() && r0_norm <= threshold {
+                                self.physical_stats.exact_exits += 1;
+                                self.physical_stats.pc_applications += phys_pc.local_apps;
+                                counters.linear_solves += 1;
+                                stage.copy_from_slice(&self.physical_u0);
+                                adaptive_detail = Some((right_norm, threshold, f64::NAN, 0));
+                                exact_exit_report = Some(GmresIntoReport {
+                                    residual_norm: r0_norm,
+                                    relative_residual: r0_norm / right_norm.max(f64::MIN_POSITIVE),
+                                    iterations: 0,
+                                    matvecs: 1,
+                                    preconditioner_apps: phys_pc.local_apps,
+                                    cycles: 0,
+                                    least_squares_solves: 0,
+                                    workspace_grew: false,
+                                    method: "gmres-physical-exact-exit",
+                                    initial_residual_norm: right_norm,
+                                });
+                            } else if r0_norm.is_finite() && r0_norm < right_norm {
+                                self.physical_stats.warm_starts += 1;
+                                initial_physical =
+                                    Some((&self.physical_u0[..], &self.physical_r0[..], r0_norm));
+                            } else {
+                                self.physical_stats.cold_fallbacks += 1;
+                            }
+                        }
+                        if let Some(report) = exact_exit_report {
+                            report
+                        } else {
+                            let res = self.staged.solve_column_tested_physical_into(
+                                &shifted,
+                                &mut phys_pc,
+                                &self.stage_rhs,
+                                initial_physical,
+                                &eff_gmres_config,
+                                eff_first_cycle,
+                                self.residual_accounting,
+                                stage,
+                                counters,
+                            );
+                            self.physical_stats.pc_applications += phys_pc.local_apps;
+                            let solved = res?;
+                            self.physical_stats.arnoldi_columns += solved.columns;
+                            self.physical_stats.residual_checks += solved.true_residuals;
+                            adaptive_detail = Some((
+                                solved.right_norm,
+                                solved.threshold,
+                                solved.projected_residual,
+                                solved.failed_confirmations,
+                            ));
+                            let statistics = &mut self.stage_solve_policy_statistics;
+                            statistics.projected_exits += solved.projected_exits;
+                            statistics.failed_confirmations += solved.failed_confirmations;
+                            statistics.bound_exits += solved.bound_exits;
+                            statistics.longest_cycle =
+                                statistics.longest_cycle.max(solved.longest_cycle);
+                            GmresIntoReport {
+                                residual_norm: solved.residual_norm,
+                                relative_residual: solved.residual_norm
+                                    / solved.right_norm.max(f64::MIN_POSITIVE),
+                                iterations: solved.columns,
+                                matvecs: solved.matvecs,
+                                preconditioner_apps: phys_pc.local_apps,
+                                cycles: solved.cycles,
+                                least_squares_solves: solved.cycles,
+                                workspace_grew: self.staged.retained_bytes() > bytes_before,
+                                method: "gmres-column-tested-physical",
+                                initial_residual_norm: solved.initial_residual_norm,
+                            }
+                        }
+                    } else {
+                        let solved = match self.stage_preconditioner.as_mut() {
+                            None => self.staged.solve_column_tested_into(
+                                &shifted,
+                                &self.stage_rhs,
+                                x0,
                                 &gmres_config,
                                 first_cycle,
                                 self.residual_accounting,
                                 stage,
                                 counters,
                                 None,
-                            );
-                            let mut state = operator
-                                .state
-                                .into_inner()
-                                .unwrap_or_else(std::sync::PoisonError::into_inner);
-                            let outcome = outcome.and_then(|solved| {
-                                state.apply_in_place(preconditioner_shift, stage)?;
-                                Ok(solved)
-                            });
-                            let applications = state.applications;
-                            self.preconditioner_work.applications += applications;
-                            counters.preconditioner_apps += applications;
-                            counters.preconditioner_vectors += applications;
-                            outcome?
+                            )?,
+                            Some(preconditioner) => {
+                                // Node UC-P2: GMRES on `W P^-1` gives `v`, the stage is
+                                // `P^-1 v`. The kernel's residual `b - W (P^-1 v)` is the
+                                // true residual of the stage returned.
+                                let operator = RightPreconditionedOperator {
+                                    inner: &shifted,
+                                    shift: preconditioner_shift,
+                                    state: Mutex::new(RightPreconditionedState {
+                                        preconditioner: preconditioner.as_mut(),
+                                        scratch: &mut self.preconditioner_scratch,
+                                        applications: 0,
+                                    }),
+                                };
+                                let outcome = self.staged.solve_column_tested_into(
+                                    &operator,
+                                    &self.stage_rhs,
+                                    if self.defect_corrections != 0 && self.defect.warm_start {
+                                        Some(&self.defect.coordinate)
+                                    } else {
+                                        None
+                                    },
+                                    &gmres_config,
+                                    first_cycle,
+                                    self.residual_accounting,
+                                    stage,
+                                    counters,
+                                    None,
+                                );
+                                let mut state = operator
+                                    .state
+                                    .into_inner()
+                                    .unwrap_or_else(std::sync::PoisonError::into_inner);
+                                let outcome = outcome.and_then(|solved| {
+                                    state.apply_in_place(preconditioner_shift, stage)?;
+                                    Ok(solved)
+                                });
+                                let applications = state.applications;
+                                self.preconditioner_work.applications += applications;
+                                counters.preconditioner_apps += applications;
+                                counters.preconditioner_vectors += applications;
+                                outcome?
+                            }
+                        };
+                        adaptive_detail = Some((
+                            solved.right_norm,
+                            solved.threshold,
+                            solved.projected_residual,
+                            solved.failed_confirmations,
+                        ));
+                        let statistics = &mut self.stage_solve_policy_statistics;
+                        statistics.projected_exits += solved.projected_exits;
+                        statistics.failed_confirmations += solved.failed_confirmations;
+                        statistics.bound_exits += solved.bound_exits;
+                        statistics.longest_cycle =
+                            statistics.longest_cycle.max(solved.longest_cycle);
+                        GmresIntoReport {
+                            residual_norm: solved.residual_norm,
+                            relative_residual: solved.residual_norm
+                                / solved.right_norm.max(f64::MIN_POSITIVE),
+                            iterations: solved.columns,
+                            matvecs: solved.matvecs,
+                            preconditioner_apps: 0,
+                            cycles: solved.cycles,
+                            least_squares_solves: solved.cycles,
+                            workspace_grew: self.staged.retained_bytes() > bytes_before,
+                            method: "gmres-column-tested",
+                            initial_residual_norm: solved.initial_residual_norm,
                         }
-                    };
-                    adaptive_detail = Some((
-                        solved.right_norm,
-                        solved.threshold,
-                        solved.projected_residual,
-                        solved.failed_confirmations,
-                    ));
-                    let statistics = &mut self.stage_solve_policy_statistics;
-                    statistics.projected_exits += solved.projected_exits;
-                    statistics.failed_confirmations += solved.failed_confirmations;
-                    statistics.bound_exits += solved.bound_exits;
-                    statistics.longest_cycle = statistics.longest_cycle.max(solved.longest_cycle);
-                    GmresIntoReport {
-                        residual_norm: solved.residual_norm,
-                        relative_residual: solved.residual_norm
-                            / solved.right_norm.max(f64::MIN_POSITIVE),
-                        iterations: solved.columns,
-                        matvecs: solved.matvecs,
-                        preconditioner_apps: 0,
-                        cycles: solved.cycles,
-                        least_squares_solves: solved.cycles,
-                        workspace_grew: self.staged.retained_bytes() > bytes_before,
-                        method: "gmres-column-tested",
-                        initial_residual_norm: solved.initial_residual_norm,
                     }
                 } else {
                     solve_gmres_into_with_accounting(
