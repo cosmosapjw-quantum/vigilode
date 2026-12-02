@@ -1,0 +1,384 @@
+{
+  "schema": "VIGILODE-DUAL-G4-generic_support-v1",
+  "node": "G4",
+  "track": "g0",
+  "consumed_nodes": {
+    "G3": "ee4f28b747a28f978d47c102f8ba718cfd798e14"
+  },
+  "source_commit": "51e3b8991879777eff6af8fe7eeb925cc80d6ef9",
+  "binary_sha256": "54d2bf75c36009ab948c47d78dd305850768abcc736aa9aad3b93da05f65a933",
+  "timing_authority": "diagnostic_only",
+  "release_promotion": false,
+  "default_routing_changed": false,
+  "holdout_candidate_comparison_for_z1": {
+    "frozen_primary_vs_companion": "On frozen G_holdout (36 rows), companion single-method g3_cand1_current_w_poly outperforms frozen primary g3_cand2_composite_fastlane on coverage (26/36 vs 23/36 matched), geomean vs protected_jf (11.27x vs 9.39x), geomean vs p2_reuse (1.16x vs 1.02x), head-to-head cand2_vs_cand1 (27/36 matched, median 1.00x, geomean 0.92x, min 0.47x), and cold 5-block vs protected_jf (7.35x vs 6.22x). Conversely, cand2's shared_phi phase rescues target=1e-8 reachability on G-H4 (4.05e-9) and G-H6 (1.05e-9), yielding 8/12 vs 6/12 cases reaching 1e-8 (compared to 12/12 for protected_jf and p2_reuse).",
+    "head_to_head_cand2_vs_cand1": {
+      "pair": "g3_cand2_composite_fastlane__vs__g3_cand1_current_w_poly",
+      "candidate": "g3_cand2_composite_fastlane",
+      "baseline": "g3_cand1_current_w_poly",
+      "total_rows": 36,
+      "matched": 27,
+      "unmatched": 9,
+      "non_success": 0,
+      "wall": {
+        "n_matched": 27,
+        "median_speedup": 1.0012820263877527,
+        "geomean_speedup": 0.9152780427394538,
+        "min_speedup": 0.46936940368944274,
+        "max_speedup": 1.0117123119542728,
+        "bootstrap_ci95_median_speedup": [
+          0.9995969814449343,
+          1.0022854336361224
+        ],
+        "bootstrap_ci95_geomean_speedup": [
+          0.8390290268012343,
+          0.9832631543220403
+        ],
+        "bootstrap_seed": 20261202,
+        "bootstrap_draws": 2000
+      },
+      "cpu": {
+        "n_matched": 27,
+        "median_speedup": 1.001289281139789,
+        "geomean_speedup": 0.9152900509228197,
+        "min_speedup": 0.46935002157668426,
+        "max_speedup": 1.0119475802837647,
+        "bootstrap_ci95_median_speedup": [
+          0.9995354923664999,
+          1.0022930673890358
+        ],
+        "bootstrap_ci95_geomean_speedup": [
+          0.8389506336249809,
+          0.983262149595957
+        ],
+        "bootstrap_seed": 20261202,
+        "bootstrap_draws": 2000
+      },
+      "accepted_step_ratio": {
+        "n": 27,
+        "median": 1.0,
+        "max": 1.0,
+        "min": 0.5945945945945946
+      },
+      "geomean_jvp_reduction": 1.0483992026409141
+    },
+    "shared_phi_autonomous_n_ge_128_subset_12": {
+      "cases": [
+        "G-H11",
+        "G-H2",
+        "G-H4",
+        "G-H6"
+      ],
+      "cand2_vs_p2_reuse": {
+        "pair": "g3_cand2_composite_fastlane__vs__p2_reuse",
+        "candidate": "g3_cand2_composite_fastlane",
+        "baseline": "p2_reuse",
+        "total_rows": 12,
+        "matched": 4,
+        "unmatched": 8,
+        "non_success": 0,
+        "wall": {
+          "n_matched": 4,
+          "median_speedup": 0.6213896247085487,
+          "geomean_speedup": 0.6225670394917807,
+          "min_speedup": 0.6180147773127332,
+          "max_speedup": 0.6295317549748766,
+          "bootstrap_ci95_median_speedup": [
+            0.6169197760943604,
+            0.6278028443614105
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            0.6129435845165525,
+            0.6268299851746284
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "cpu": {
+          "n_matched": 4,
+          "median_speedup": 0.621248768735084,
+          "geomean_speedup": 0.6224941426231172,
+          "min_speedup": 0.6180044397569505,
+          "max_speedup": 0.6295328541092979,
+          "bootstrap_ci95_median_speedup": [
+            0.6169014414670246,
+            0.6277963136440744
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            0.6129055851983943,
+            0.6266368793035151
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "accepted_step_ratio": {
+          "n": 4,
+          "median": 0.6021505376344086,
+          "max": 0.75,
+          "min": 0.5945945945945946
+        },
+        "geomean_jvp_reduction": 2.5193387891077927
+      },
+      "cand2_vs_cand1": {
+        "pair": "g3_cand2_composite_fastlane__vs__g3_cand1_current_w_poly",
+        "candidate": "g3_cand2_composite_fastlane",
+        "baseline": "g3_cand1_current_w_poly",
+        "total_rows": 12,
+        "matched": 6,
+        "unmatched": 6,
+        "non_success": 0,
+        "wall": {
+          "n_matched": 6,
+          "median_speedup": 0.6329568883961242,
+          "geomean_speedup": 0.6653180560655216,
+          "min_speedup": 0.46936940368944274,
+          "max_speedup": 0.9713417711177404,
+          "bootstrap_ci95_median_speedup": [
+            0.48229916787349175,
+            0.9682541058568308
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            0.5380544862448283,
+            0.8415516003048502
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "cpu": {
+          "n_matched": 6,
+          "median_speedup": 0.6329547790685981,
+          "geomean_speedup": 0.6653860929942306,
+          "min_speedup": 0.46935002157668426,
+          "max_speedup": 0.9713359523703464,
+          "bootstrap_ci95_median_speedup": [
+            0.4822987712663719,
+            0.9682472461369749
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            0.5380531356108342,
+            0.8416107975935386
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "accepted_step_ratio": {
+          "n": 6,
+          "median": 0.9347826086956522,
+          "max": 0.9357798165137615,
+          "min": 0.5945945945945946
+        },
+        "geomean_jvp_reduction": 1.2370010517249947
+      },
+      "cand1_vs_p2_reuse": {
+        "pair": "g3_cand1_current_w_poly__vs__p2_reuse",
+        "candidate": "g3_cand1_current_w_poly",
+        "baseline": "p2_reuse",
+        "total_rows": 12,
+        "matched": 7,
+        "unmatched": 5,
+        "non_success": 0,
+        "wall": {
+          "n_matched": 7,
+          "median_speedup": 1.2752552272246376,
+          "geomean_speedup": 1.268200746717548,
+          "min_speedup": 1.1857507934021678,
+          "max_speedup": 1.3304599598249165,
+          "bootstrap_ci95_median_speedup": [
+            1.1867244741133347,
+            1.3193324895794865
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            1.2233719767497953,
+            1.310217945708213
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "cpu": {
+          "n_matched": 7,
+          "median_speedup": 1.275239995618026,
+          "geomean_speedup": 1.2681722408093377,
+          "min_speedup": 1.1857610871875806,
+          "max_speedup": 1.330459568035611,
+          "bootstrap_ci95_median_speedup": [
+            1.1867166401292102,
+            1.3186824710486693
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            1.2234072459717795,
+            1.310133581186239
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "accepted_step_ratio": {
+          "n": 7,
+          "median": 1.0,
+          "max": 1.0,
+          "min": 1.0
+        },
+        "geomean_jvp_reduction": 1.3753099129110364
+      }
+    },
+    "target_1e8_reachability_12_cases": {
+      "target": 1e-08,
+      "total_cases": 12,
+      "per_arm": {
+        "protected_jf": {
+          "reached_count": 12,
+          "total_cases": 12,
+          "reached_cases": [
+            "G-H1",
+            "G-H2",
+            "G-H3",
+            "G-H4",
+            "G-H5",
+            "G-H6",
+            "G-H7",
+            "G-H8",
+            "G-H9",
+            "G-H10",
+            "G-H11",
+            "G-H12"
+          ],
+          "missed_cases_min_error_upper": {}
+        },
+        "p2_reuse": {
+          "reached_count": 12,
+          "total_cases": 12,
+          "reached_cases": [
+            "G-H1",
+            "G-H2",
+            "G-H3",
+            "G-H4",
+            "G-H5",
+            "G-H6",
+            "G-H7",
+            "G-H8",
+            "G-H9",
+            "G-H10",
+            "G-H11",
+            "G-H12"
+          ],
+          "missed_cases_min_error_upper": {}
+        },
+        "g3_cand1_current_w_poly": {
+          "reached_count": 6,
+          "total_cases": 12,
+          "reached_cases": [
+            "G-H1",
+            "G-H7",
+            "G-H8",
+            "G-H9",
+            "G-H10",
+            "G-H11"
+          ],
+          "missed_cases_min_error_upper": {
+            "G-H2": 1.1024059360123713e-08,
+            "G-H3": 2.2922973022945104e-08,
+            "G-H4": 1.6588768883674626e-08,
+            "G-H5": 4.548748143982561e-08,
+            "G-H6": 2.5473314789307682e-08,
+            "G-H12": 1.6085357707640804e-08
+          }
+        },
+        "g3_cand2_composite_fastlane": {
+          "reached_count": 8,
+          "total_cases": 12,
+          "reached_cases": [
+            "G-H1",
+            "G-H4",
+            "G-H6",
+            "G-H7",
+            "G-H8",
+            "G-H9",
+            "G-H10",
+            "G-H11"
+          ],
+          "missed_cases_min_error_upper": {
+            "G-H2": 1.3625630331930545e-08,
+            "G-H3": 2.2922973022945104e-08,
+            "G-H5": 4.548748143982561e-08,
+            "G-H12": 1.6085357707640804e-08
+          }
+        }
+      }
+    },
+    "whole_solve_allocation_summary": {
+      "g3_cand1_current_w_poly": {
+        "n_rows": 26,
+        "min_total_solve_allocations": 514,
+        "median_total_solve_allocations": 522.0,
+        "max_total_solve_allocations": 523,
+        "note": "Whole-solve setup+output+step allocations (not a hard disqualifier per CONSTITUTION.md; cand1 hot-loop ws.attempt verified 0 allocs in contract test)."
+      },
+      "g3_cand2_composite_fastlane": {
+        "n_rows": 27,
+        "min_total_solve_allocations": 523,
+        "median_total_solve_allocations": 532,
+        "max_total_solve_allocations": 184962,
+        "note": "Whole-solve setup+output+step allocations (not a hard disqualifier per CONSTITUTION.md; cand1 hot-loop ws.attempt verified 0 allocs in contract test)."
+      }
+    }
+  },
+  "supported_generic_scopes": {
+    "primary_composite_fastlane": {
+      "arm": "g3_cand2_composite_fastlane",
+      "recipe_id": "b8d5271f960d61cbb9591f0a18b9844b3d4891985bb81fef062c4b448820dbfb",
+      "entry_point": "rodas5p_integrators::integrate_g3_composite_fastlane_observed",
+      "autonomous_n_ge_128_unpreconditioned": {
+        "initial_phase": "shared_phi (pexprb54s4_fused, critical depth 3)",
+        "causal_handoff": "Transitions cleanly at committed (t_acc, y_acc) to CurrentW RODAS5P on substep/JVP/rejection limits, charging 100% of speculative work.",
+        "holdout_wall_regression_disclosure": "On G_holdout autonomous n>=128 rows (G-H2, G-H4, G-H6, G-H11, 12 rows), cand2 regresses in wall time on every matched row vs p2_reuse (4/12 matched, geomean 0.62x) and vs cand1 (6/12 matched, geomean 0.67x, min 0.47x), with up to 76.7% matched phase-switch fallback on G-H6 (99.0% in unmatched calibration on G-H2@1e-8) and up to 184,962 whole-solve allocations; however, shared_phi rescues 1e-8 accuracy reachability on G-H4 and G-H6 where CurrentW alone stalls above 1e-8."
+      },
+      "non_autonomous_or_small_n_or_preconditioned": {
+        "initial_phase": "current_w_rodas5p (CurrentW + poly_degree=2, depth 8)",
+        "zero_refusal_parity": true
+      },
+      "g_holdout_matched_rows": "23/36 vs protected_jf; 23/36 vs p2_reuse",
+      "g_holdout_speedup_vs_protected_jf": {
+        "median": 9.166969113445967,
+        "geomean": 9.393133165760664,
+        "min": 5.247552094303337
+      },
+      "g_holdout_speedup_vs_p2_reuse": {
+        "median": 1.2189157522672722,
+        "geomean": 1.018772805701735,
+        "min": 0.6180147773127332
+      }
+    },
+    "companion_single_method": {
+      "arm": "g3_cand1_current_w_poly",
+      "recipe_id": "f23f983f77bf79b2105a7fdc32da5b97ee1a1e54027c47f82b9cc533b9935df5",
+      "entry_point": "Rodas5pMfFastWorkspace::set_g3_current_w",
+      "scope": "Full autonomous + non-autonomous + small-n + preconditioned RODAS5P generality with zero phase-switch overhead and constant ~514-523 whole-solve setup/output allocations (0 hot-loop allocations).",
+      "g_holdout_matched_rows": "26/36 vs protected_jf; 26/36 vs p2_reuse",
+      "g_holdout_speedup_vs_protected_jf": {
+        "median": 10.353956012026458,
+        "geomean": 11.268969357178845,
+        "min": 5.502035218821023
+      },
+      "g_holdout_speedup_vs_p2_reuse": {
+        "median": 1.2322007219132993,
+        "geomean": 1.1649979191763007,
+        "min": 0.639261019146728
+      }
+    },
+    "output_schedules_verified": [
+      "OutputSchedule::Uniform(11)",
+      "OutputSchedule::Endpoints"
+    ],
+    "derivative_permission_boundary": {
+      "jvp_only_primary": "explicit_jacobian == 0, newton == 0 strictly enforced across all JVP-only arms; refuses RHS-only problems lacking JVP.",
+      "rhs_only_fd_separate": "vigilode::Rodas5p::solve without Jacobian/JVP runs with jvp_calls == 0 via finite-difference Jacobian (separate diagnostic permission table)."
+    }
+  },
+  "limitations": [
+    "Original 2026-08-11 external generic cohort remains isolated (original_G0_status = NOT_REQUALIFIED_ORIGINAL_COHORT_ISOLATED).",
+    "Single-process wall timings carry timing_authority = diagnostic_only per AGENTS.md.",
+    "Non-autonomous and small-n (< 128) problems execute depth-8 CurrentW RODAS5P directly (depth_p95 = 8 > 6 target).",
+    "CurrentW polynomial projection hits a tight-tolerance (~1e-8) accuracy floor on 6/12 G_holdout cases (G-H2, G-H3, G-H4, G-H5, G-H6, G-H12; cand2 shared_phi recovers G-H4 and G-H6 -> 8/12 vs 12/12 for protected_jf/p2_reuse), driving unmatched rows (10/36 cand1, 13/36 cand2) and 1.60x-2.31x accepted-step inflation on tight targets.",
+    "On autonomous n>=128 G_holdout cases (G-H2, G-H4, G-H6, G-H11), cand2 shared_phi regresses in wall time vs both p2_reuse (0.62x geomean, 4/12 matched) and companion cand1 (0.67x geomean, 6/12 matched, min 0.47x on G-H11) and performs up to 184,962 whole-solve allocations; in cold 5-block mode cand2 vs p2_reuse is 0.86x median (0.87x geomean, 4/6 matched).",
+    "C7 order ladders are endpoint-only on n <= 64 smooth/moderate cases (never triggering cand2's n >= 128 shared_phi branch and not measuring stiff non-autonomous Rosenbrock order reduction)."
+  ]
+}

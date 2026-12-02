@@ -1,0 +1,4109 @@
+{
+  "schema": "VIGILODE-DUAL-G4-original_G0_decision-v1",
+  "node": "G4",
+  "track": "g0",
+  "consumed_nodes": {
+    "G3": "ee4f28b747a28f978d47c102f8ba718cfd798e14"
+  },
+  "source_commit": "51e3b8991879777eff6af8fe7eeb925cc80d6ef9",
+  "binary_sha256": "54d2bf75c36009ab948c47d78dd305850768abcc736aa9aad3b93da05f65a933",
+  "timing_authority": "diagnostic_only",
+  "original_G0_status": "NOT_REQUALIFIED_ORIGINAL_COHORT_ISOLATED",
+  "original_external_generic_cohort": {
+    "status": "ISOLATED_UNREAD_PER_HOLDOUT_HYGIENE",
+    "substitution_allowed": false,
+    "reason": "External reference_v2 holdout artifacts are strictly isolated per HOLDOUT_HYGIENE and G4 R10/C9. New 36 G_holdout rows and historical 36+12 rows cannot substitute for the isolated original cohort."
+  },
+  "scope_lock_reference": {
+    "source_commit": "8985ad6299ef34ca155b693302e801f69112b8ec",
+    "source_path": "research/generic_vectorized_jf_v1/00_SCOPE_LOCK_KO.md",
+    "blob_sha256": "95e89f702882081e1e7b09a8ae93b42849a4d810bce19b70ece83e830db461dd",
+    "date": "2026-08-11",
+    "baseline_arm": "protected_jf",
+    "criteria": [
+      {
+        "id": "G0-1",
+        "metric": "explicit_jacobian",
+        "op": "==",
+        "threshold": 0,
+        "tier": "mandatory"
+      },
+      {
+        "id": "G0-2",
+        "metric": "newton_iterations",
+        "op": "==",
+        "threshold": 0,
+        "tier": "mandatory"
+      },
+      {
+        "id": "G0-3",
+        "metric": "depth_median",
+        "op": "<=",
+        "threshold": 8,
+        "preferred": "< 8",
+        "tier": "mandatory"
+      },
+      {
+        "id": "G0-4",
+        "metric": "depth_p95",
+        "op": "<=",
+        "threshold": 6,
+        "tier": "target"
+      },
+      {
+        "id": "G0-5",
+        "metric": "fallback_fraction",
+        "op": "<=",
+        "threshold": 0.1,
+        "tier": "mandatory"
+      },
+      {
+        "id": "G0-6",
+        "metric": "observed_global_order",
+        "op": ">=",
+        "threshold": 4.8,
+        "tier": "mandatory"
+      },
+      {
+        "id": "G0-7",
+        "metric": "median_wall_speedup_vs_protected_jf",
+        "op": ">=",
+        "threshold": 1.15,
+        "tier": "mandatory"
+      },
+      {
+        "id": "G0-8",
+        "metric": "accepted_steps_ratio_vs_protected_jf",
+        "op": "<=",
+        "threshold": 1.2,
+        "tier": "mandatory"
+      }
+    ]
+  },
+  "head_to_head_cand2_vs_cand1_36": {
+    "pair": "g3_cand2_composite_fastlane__vs__g3_cand1_current_w_poly",
+    "candidate": "g3_cand2_composite_fastlane",
+    "baseline": "g3_cand1_current_w_poly",
+    "total_rows": 36,
+    "matched": 27,
+    "unmatched": 9,
+    "non_success": 0,
+    "wall": {
+      "n_matched": 27,
+      "median_speedup": 1.0012820263877527,
+      "geomean_speedup": 0.9152780427394538,
+      "min_speedup": 0.46936940368944274,
+      "max_speedup": 1.0117123119542728,
+      "bootstrap_ci95_median_speedup": [
+        0.9995969814449343,
+        1.0022854336361224
+      ],
+      "bootstrap_ci95_geomean_speedup": [
+        0.8390290268012343,
+        0.9832631543220403
+      ],
+      "bootstrap_seed": 20261202,
+      "bootstrap_draws": 2000
+    },
+    "cpu": {
+      "n_matched": 27,
+      "median_speedup": 1.001289281139789,
+      "geomean_speedup": 0.9152900509228197,
+      "min_speedup": 0.46935002157668426,
+      "max_speedup": 1.0119475802837647,
+      "bootstrap_ci95_median_speedup": [
+        0.9995354923664999,
+        1.0022930673890358
+      ],
+      "bootstrap_ci95_geomean_speedup": [
+        0.8389506336249809,
+        0.983262149595957
+      ],
+      "bootstrap_seed": 20261202,
+      "bootstrap_draws": 2000
+    },
+    "accepted_step_ratio": {
+      "n": 27,
+      "median": 1.0,
+      "max": 1.0,
+      "min": 0.5945945945945946
+    },
+    "geomean_jvp_reduction": 1.0483992026409141
+  },
+  "shared_phi_autonomous_n_ge_128_subset_12": {
+    "cases": [
+      "G-H11",
+      "G-H2",
+      "G-H4",
+      "G-H6"
+    ],
+    "total_rows": 12,
+    "pairs": {
+      "g3_cand2_composite_fastlane__vs__protected_jf": {
+        "pair": "g3_cand2_composite_fastlane__vs__protected_jf",
+        "candidate": "g3_cand2_composite_fastlane",
+        "baseline": "protected_jf",
+        "total_rows": 12,
+        "matched": 4,
+        "unmatched": 8,
+        "non_success": 0,
+        "wall": {
+          "n_matched": 4,
+          "median_speedup": 8.030215369948863,
+          "geomean_speedup": 8.288160329678377,
+          "min_speedup": 5.247552094303337,
+          "max_speedup": 13.945093470630919,
+          "bootstrap_ci95_median_speedup": [
+            5.249570519425229,
+            13.89503580327601
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            5.258303373673031,
+            13.047560434017477
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "cpu": {
+          "n_matched": 4,
+          "median_speedup": 8.031983386548301,
+          "geomean_speedup": 8.29009752173507,
+          "min_speedup": 5.250360068438786,
+          "max_speedup": 13.944529539293248,
+          "bootstrap_ci95_median_speedup": [
+            5.250950749529688,
+            13.894699134603904
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            5.258147643804404,
+            13.047230806245837
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "accepted_step_ratio": {
+          "n": 4,
+          "median": 0.6021505376344086,
+          "max": 0.75,
+          "min": 0.5945945945945946
+        },
+        "geomean_jvp_reduction": 11.687861939735532
+      },
+      "g3_cand2_composite_fastlane__vs__p2_reuse": {
+        "pair": "g3_cand2_composite_fastlane__vs__p2_reuse",
+        "candidate": "g3_cand2_composite_fastlane",
+        "baseline": "p2_reuse",
+        "total_rows": 12,
+        "matched": 4,
+        "unmatched": 8,
+        "non_success": 0,
+        "wall": {
+          "n_matched": 4,
+          "median_speedup": 0.6213896247085487,
+          "geomean_speedup": 0.6225670394917807,
+          "min_speedup": 0.6180147773127332,
+          "max_speedup": 0.6295317549748766,
+          "bootstrap_ci95_median_speedup": [
+            0.6169197760943604,
+            0.6278028443614105
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            0.6129435845165525,
+            0.6268299851746284
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "cpu": {
+          "n_matched": 4,
+          "median_speedup": 0.621248768735084,
+          "geomean_speedup": 0.6224941426231172,
+          "min_speedup": 0.6180044397569505,
+          "max_speedup": 0.6295328541092979,
+          "bootstrap_ci95_median_speedup": [
+            0.6169014414670246,
+            0.6277963136440744
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            0.6129055851983943,
+            0.6266368793035151
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "accepted_step_ratio": {
+          "n": 4,
+          "median": 0.6021505376344086,
+          "max": 0.75,
+          "min": 0.5945945945945946
+        },
+        "geomean_jvp_reduction": 2.5193387891077927
+      },
+      "g3_cand1_current_w_poly__vs__protected_jf": {
+        "pair": "g3_cand1_current_w_poly__vs__protected_jf",
+        "candidate": "g3_cand1_current_w_poly",
+        "baseline": "protected_jf",
+        "total_rows": 12,
+        "matched": 7,
+        "unmatched": 5,
+        "non_success": 0,
+        "wall": {
+          "n_matched": 7,
+          "median_speedup": 22.72012792591409,
+          "geomean_speedup": 17.2525669900328,
+          "min_speedup": 6.463479307455794,
+          "max_speedup": 33.47294262791672,
+          "bootstrap_ci95_median_speedup": [
+            8.741474300557163,
+            28.326021887872745
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            10.795675709011437,
+            25.769999508946203
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "cpu": {
+          "n_matched": 7,
+          "median_speedup": 22.718975740888627,
+          "geomean_speedup": 17.25124688738973,
+          "min_speedup": 6.46275273464347,
+          "max_speedup": 33.467965141449874,
+          "bootstrap_ci95_median_speedup": [
+            8.741421832768795,
+            28.32240754118967
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            10.795179424979935,
+            25.77071741028677
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "accepted_step_ratio": {
+          "n": 7,
+          "median": 1.0,
+          "max": 1.0,
+          "min": 1.0
+        },
+        "geomean_jvp_reduction": 5.956247380895163
+      },
+      "g3_cand1_current_w_poly__vs__p2_reuse": {
+        "pair": "g3_cand1_current_w_poly__vs__p2_reuse",
+        "candidate": "g3_cand1_current_w_poly",
+        "baseline": "p2_reuse",
+        "total_rows": 12,
+        "matched": 7,
+        "unmatched": 5,
+        "non_success": 0,
+        "wall": {
+          "n_matched": 7,
+          "median_speedup": 1.2752552272246376,
+          "geomean_speedup": 1.268200746717548,
+          "min_speedup": 1.1857507934021678,
+          "max_speedup": 1.3304599598249165,
+          "bootstrap_ci95_median_speedup": [
+            1.1867244741133347,
+            1.3193324895794865
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            1.2233719767497953,
+            1.310217945708213
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "cpu": {
+          "n_matched": 7,
+          "median_speedup": 1.275239995618026,
+          "geomean_speedup": 1.2681722408093377,
+          "min_speedup": 1.1857610871875806,
+          "max_speedup": 1.330459568035611,
+          "bootstrap_ci95_median_speedup": [
+            1.1867166401292102,
+            1.3186824710486693
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            1.2234072459717795,
+            1.310133581186239
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "accepted_step_ratio": {
+          "n": 7,
+          "median": 1.0,
+          "max": 1.0,
+          "min": 1.0
+        },
+        "geomean_jvp_reduction": 1.3753099129110364
+      },
+      "g3_cand2_composite_fastlane__vs__g3_cand1_current_w_poly": {
+        "pair": "g3_cand2_composite_fastlane__vs__g3_cand1_current_w_poly",
+        "candidate": "g3_cand2_composite_fastlane",
+        "baseline": "g3_cand1_current_w_poly",
+        "total_rows": 12,
+        "matched": 6,
+        "unmatched": 6,
+        "non_success": 0,
+        "wall": {
+          "n_matched": 6,
+          "median_speedup": 0.6329568883961242,
+          "geomean_speedup": 0.6653180560655216,
+          "min_speedup": 0.46936940368944274,
+          "max_speedup": 0.9713417711177404,
+          "bootstrap_ci95_median_speedup": [
+            0.48229916787349175,
+            0.9682541058568308
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            0.5380544862448283,
+            0.8415516003048502
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "cpu": {
+          "n_matched": 6,
+          "median_speedup": 0.6329547790685981,
+          "geomean_speedup": 0.6653860929942306,
+          "min_speedup": 0.46935002157668426,
+          "max_speedup": 0.9713359523703464,
+          "bootstrap_ci95_median_speedup": [
+            0.4822987712663719,
+            0.9682472461369749
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            0.5380531356108342,
+            0.8416107975935386
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "accepted_step_ratio": {
+          "n": 6,
+          "median": 0.9347826086956522,
+          "max": 0.9357798165137615,
+          "min": 0.5945945945945946
+        },
+        "geomean_jvp_reduction": 1.2370010517249947
+      }
+    }
+  },
+  "target_1e8_reachability_12_cases": {
+    "target": 1e-08,
+    "total_cases": 12,
+    "per_arm": {
+      "protected_jf": {
+        "reached_count": 12,
+        "total_cases": 12,
+        "reached_cases": [
+          "G-H1",
+          "G-H2",
+          "G-H3",
+          "G-H4",
+          "G-H5",
+          "G-H6",
+          "G-H7",
+          "G-H8",
+          "G-H9",
+          "G-H10",
+          "G-H11",
+          "G-H12"
+        ],
+        "missed_cases_min_error_upper": {}
+      },
+      "p2_reuse": {
+        "reached_count": 12,
+        "total_cases": 12,
+        "reached_cases": [
+          "G-H1",
+          "G-H2",
+          "G-H3",
+          "G-H4",
+          "G-H5",
+          "G-H6",
+          "G-H7",
+          "G-H8",
+          "G-H9",
+          "G-H10",
+          "G-H11",
+          "G-H12"
+        ],
+        "missed_cases_min_error_upper": {}
+      },
+      "g3_cand1_current_w_poly": {
+        "reached_count": 6,
+        "total_cases": 12,
+        "reached_cases": [
+          "G-H1",
+          "G-H7",
+          "G-H8",
+          "G-H9",
+          "G-H10",
+          "G-H11"
+        ],
+        "missed_cases_min_error_upper": {
+          "G-H2": 1.1024059360123713e-08,
+          "G-H3": 2.2922973022945104e-08,
+          "G-H4": 1.6588768883674626e-08,
+          "G-H5": 4.548748143982561e-08,
+          "G-H6": 2.5473314789307682e-08,
+          "G-H12": 1.6085357707640804e-08
+        }
+      },
+      "g3_cand2_composite_fastlane": {
+        "reached_count": 8,
+        "total_cases": 12,
+        "reached_cases": [
+          "G-H1",
+          "G-H4",
+          "G-H6",
+          "G-H7",
+          "G-H8",
+          "G-H9",
+          "G-H10",
+          "G-H11"
+        ],
+        "missed_cases_min_error_upper": {
+          "G-H2": 1.3625630331930545e-08,
+          "G-H3": 2.2922973022945104e-08,
+          "G-H5": 4.548748143982561e-08,
+          "G-H12": 1.6085357707640804e-08
+        }
+      }
+    }
+  },
+  "cold_5block_summary": {
+    "g3_cand2_composite_fastlane__vs__protected_jf": {
+      "n_matched": 4,
+      "median_speedup": 6.217199652867957,
+      "geomean_speedup": 7.102134073115717,
+      "min_speedup": 5.0734596794399405,
+      "max_speedup": 12.973633495579678,
+      "bootstrap_ci95_median_speedup": [
+        5.073603925454195,
+        12.966714276910805
+      ],
+      "bootstrap_ci95_geomean_speedup": [
+        5.361362837161459,
+        10.749604747868547
+      ],
+      "bootstrap_seed": 20261202,
+      "bootstrap_draws": 2000
+    },
+    "g3_cand2_composite_fastlane__vs__p2_reuse": {
+      "n_matched": 4,
+      "median_speedup": 0.8633570417387911,
+      "geomean_speedup": 0.8734519913867088,
+      "min_speedup": 0.6024545358417255,
+      "max_speedup": 1.2961372963643172,
+      "bootstrap_ci95_median_speedup": [
+        0.6091951496777626,
+        1.294381686939027
+      ],
+      "bootstrap_ci95_geomean_speedup": [
+        0.6113846586082673,
+        1.2577305816882989
+      ],
+      "bootstrap_seed": 20261202,
+      "bootstrap_draws": 2000
+    },
+    "g3_cand1_current_w_poly__vs__protected_jf": {
+      "n_matched": 4,
+      "median_speedup": 7.345845835937018,
+      "geomean_speedup": 9.574017593645767,
+      "min_speedup": 6.131645399179512,
+      "max_speedup": 25.393129897061826,
+      "bootstrap_ci95_median_speedup": [
+        6.134179336341885,
+        25.217879624084645
+      ],
+      "bootstrap_ci95_geomean_speedup": [
+        6.1812128535502175,
+        17.864916690684655
+      ],
+      "bootstrap_seed": 20261202,
+      "bootstrap_draws": 2000
+    }
+  },
+  "g_holdout_item_by_item_evaluation": {
+    "g3_cand2_composite_fastlane": [
+      {
+        "id": "G0-1",
+        "metric": "explicit_jacobian == 0",
+        "tier": "mandatory",
+        "observed_on_G_holdout": 0,
+        "passed_on_G_holdout": true
+      },
+      {
+        "id": "G0-2",
+        "metric": "newton_iterations == 0",
+        "tier": "mandatory",
+        "observed_on_G_holdout": 0,
+        "passed_on_G_holdout": true
+      },
+      {
+        "id": "G0-3",
+        "metric": "depth_median <= 8 (< 8 preferred)",
+        "tier": "mandatory",
+        "denominator_scope": "union_matched_any_pair (n=27)",
+        "vs_protected_jf_matched_n": 23,
+        "observed_on_G_holdout": 8,
+        "passed_on_G_holdout": true,
+        "preferred_lt_8": false
+      },
+      {
+        "id": "G0-4",
+        "metric": "depth_p95 <= 6",
+        "tier": "target",
+        "denominator_scope": "union_matched_any_pair (n=27)",
+        "observed_on_G_holdout_max": 8,
+        "observed_on_G_holdout_median": 8,
+        "passed_on_G_holdout": false
+      },
+      {
+        "id": "G0-5",
+        "metric": "fallback_fraction <= 0.10",
+        "tier": "mandatory",
+        "denominator_scope": "union_matched_any_pair (n=27)",
+        "vs_protected_jf_matched_scope": {
+          "evaluated_rows": 23,
+          "shared_phi_entry_rows": 4,
+          "direct_current_w_entry_rows": 19,
+          "phase_switch_rows": 0,
+          "depth_median_of_medians": 8,
+          "depth_p95_max": 8,
+          "depth_p95_median": 8,
+          "phase_switch_fallback_fraction_median": 0.0,
+          "phase_switch_fallback_fraction_max": 0.0,
+          "non_shared_phi_fraction_median": 1.0
+        },
+        "observed_phase_switch_fallback_median": 0.0,
+        "observed_phase_switch_fallback_max": 0.7674418604651163,
+        "all_calibration_max_fallback_fraction": 0.9901960784313726,
+        "all_calibration_max_fallback_row": "G-H2@rtol=1e-08",
+        "observed_non_shared_phi_fraction_median": 1.0,
+        "passed_phase_switch_median_only": true,
+        "passed_phase_switch_all_rows": false,
+        "passed_non_shared_phi": false
+      },
+      {
+        "id": "G0-6",
+        "metric": "observed_global_order >= 4.8",
+        "tier": "mandatory",
+        "observed_resolved_min_slope_l2": 3.105488211121345,
+        "observed_resolved_median_of_case_medians_slope_l2": 5.79035863707122,
+        "observed_resolved_max_slope_l2": 5.996208712593829,
+        "per_case": {
+          "G-H1": {
+            "min_resolved_slope_l2": 4.873908509975856,
+            "median_resolved_slope_l2": 5.179044654405013,
+            "max_resolved_slope_l2": 5.61082923020281,
+            "min_resolved_slope_a001": 4.825122197938391,
+            "median_resolved_slope_a001": 5.517653392095916,
+            "max_resolved_slope_a001": 5.6062538840494875,
+            "regime": "resolved_order_5_ge_4.8"
+          },
+          "G-H3": {
+            "min_resolved_slope_l2": 5.31680987676668,
+            "median_resolved_slope_l2": 5.957937096876543,
+            "max_resolved_slope_l2": 5.996208712593829,
+            "min_resolved_slope_a001": 5.114334691880446,
+            "median_resolved_slope_a001": 5.958088569175967,
+            "max_resolved_slope_a001": 6.1797528069249275,
+            "regime": "resolved_order_5_ge_4.8"
+          },
+          "G-H5": {
+            "min_resolved_slope_l2": 3.105488211121345,
+            "median_resolved_slope_l2": 5.745903148355379,
+            "max_resolved_slope_l2": 5.826240004837449,
+            "min_resolved_slope_a001": 3.2554994365812178,
+            "median_resolved_slope_a001": 5.5658438181021594,
+            "max_resolved_slope_a001": 5.768089163521928,
+            "regime": "resolved_order_5_ge_4.8"
+          },
+          "G-H9-MFG": {
+            "min_resolved_slope_l2": 4.113254132648613,
+            "median_resolved_slope_l2": 5.839075489317808,
+            "max_resolved_slope_l2": 5.858036183776108,
+            "min_resolved_slope_a001": 4.339777571661033,
+            "median_resolved_slope_a001": 5.749127586325769,
+            "max_resolved_slope_a001": 5.919832767116096,
+            "regime": "resolved_order_5_ge_4.8"
+          },
+          "P8": {
+            "min_resolved_slope_l2": 5.781600835666235,
+            "median_resolved_slope_l2": 5.834814125787062,
+            "max_resolved_slope_l2": 5.88802741590789,
+            "min_resolved_slope_a001": 5.819887837948117,
+            "median_resolved_slope_a001": 5.8969116145994835,
+            "max_resolved_slope_a001": 5.973935391250851,
+            "regime": "resolved_order_5_ge_4.8"
+          },
+          "P11": {
+            "min_resolved_slope_l2": 4.977295065980546,
+            "median_resolved_slope_l2": 4.980154642014773,
+            "max_resolved_slope_l2": 4.983014218048999,
+            "min_resolved_slope_a001": 2.526013079661957,
+            "median_resolved_slope_a001": 4.38115650796675,
+            "max_resolved_slope_a001": 6.2362999362715446,
+            "regime": "resolved_order_5_ge_4.8"
+          }
+        },
+        "standalone_pexprb54s4_fused_per_case": {
+          "G-H1": {
+            "min_resolved_slope_l2": null,
+            "median_resolved_slope_l2": null,
+            "max_resolved_slope_l2": null,
+            "min_resolved_slope_a001": null,
+            "median_resolved_slope_a001": null,
+            "max_resolved_slope_a001": null,
+            "regime": "roundoff_floor_or_unconverged"
+          },
+          "G-H3": {
+            "min_resolved_slope_l2": 1.0782316305494448,
+            "median_resolved_slope_l2": 1.0782316305494448,
+            "max_resolved_slope_l2": 1.0782316305494448,
+            "min_resolved_slope_a001": 0.8109120869664563,
+            "median_resolved_slope_a001": 0.8109120869664563,
+            "max_resolved_slope_a001": 0.8109120869664563,
+            "regime": "unresolved_or_floor"
+          },
+          "G-H5": {
+            "min_resolved_slope_l2": null,
+            "median_resolved_slope_l2": null,
+            "max_resolved_slope_l2": null,
+            "min_resolved_slope_a001": null,
+            "median_resolved_slope_a001": null,
+            "max_resolved_slope_a001": null,
+            "regime": "roundoff_floor_or_unconverged"
+          },
+          "P8": {
+            "min_resolved_slope_l2": null,
+            "median_resolved_slope_l2": null,
+            "max_resolved_slope_l2": null,
+            "min_resolved_slope_a001": null,
+            "median_resolved_slope_a001": null,
+            "max_resolved_slope_a001": null,
+            "regime": "roundoff_floor_or_unconverged"
+          },
+          "P11": {
+            "min_resolved_slope_l2": 5.019235170422023,
+            "median_resolved_slope_l2": 5.029401433311785,
+            "max_resolved_slope_l2": 5.039567696201546,
+            "min_resolved_slope_a001": 5.803822054497652,
+            "median_resolved_slope_a001": 5.907714783017374,
+            "max_resolved_slope_a001": 6.011607511537097,
+            "regime": "resolved_order_5_ge_4.8"
+          }
+        },
+        "c7_scope_disclosures": {
+          "output_mode": "endpoint_only (y_final, not uniform11 full-output schedule)",
+          "shared_phi_exercised_by_cand2": false,
+          "shared_phi_note": "All 6 C7 cases have n <= 64 < G3CompositeConfig::min_shared_phi_dimension (128), so g3_cand2_composite_fastlane is bit-identical to g3_cand1_current_w_poly on all 6 C7 cases. Standalone pexprb54s4_fused achieves resolved slope_l2=5.04 on P11 and hits Krylov/roundoff floor (~1e-13..1e-16) on the 4 linear autonomous cases.",
+          "stiff_non_autonomous_order_reduction_measured": false,
+          "stiff_order_note": "C7 covers smooth/linear-autonomous and moderate non-autonomous tracking (G-H9-MFG, P11), not severely stiff non-autonomous/nonlinear cases (G-H8, G-H10, IG3_OSC_PR); classical Rosenbrock stiff order reduction is not measured by C7."
+        },
+        "passed_median_smooth_endpoint_regime": true,
+        "passed_all_resolved_windows_all_cases": false
+      },
+      {
+        "id": "G0-7",
+        "metric": "median_wall_speedup >= 1.15 vs protected_jf",
+        "tier": "mandatory",
+        "observed_median_speedup_vs_protected_jf": 9.166969113445967,
+        "observed_geomean_speedup_vs_protected_jf": 9.393133165760664,
+        "observed_min_speedup_vs_protected_jf": 5.247552094303337,
+        "bootstrap_ci95_vs_protected_jf": [
+          6.5191641097674236,
+          12.417091380384287
+        ],
+        "observed_median_speedup_vs_p2_reuse": 1.2189157522672722,
+        "observed_geomean_speedup_vs_p2_reuse": 1.018772805701735,
+        "observed_min_speedup_vs_p2_reuse": 0.6180147773127332,
+        "bootstrap_ci95_vs_p2_reuse": [
+          1.0272090053606373,
+          1.2553984333330939
+        ],
+        "matched_rows": 23,
+        "denominator": 36,
+        "passed_on_G_holdout": true
+      },
+      {
+        "id": "G0-8",
+        "metric": "accepted_steps <= 1.2 * protected_jf",
+        "tier": "mandatory",
+        "observed_median_ratio": 1.0,
+        "observed_max_ratio": 2.310344827586207,
+        "passed_median_on_G_holdout": true,
+        "passed_all_rows_on_G_holdout": false
+      }
+    ],
+    "g3_cand1_current_w_poly": [
+      {
+        "id": "G0-1",
+        "metric": "explicit_jacobian == 0",
+        "tier": "mandatory",
+        "observed_on_G_holdout": 0,
+        "passed_on_G_holdout": true
+      },
+      {
+        "id": "G0-2",
+        "metric": "newton_iterations == 0",
+        "tier": "mandatory",
+        "observed_on_G_holdout": 0,
+        "passed_on_G_holdout": true
+      },
+      {
+        "id": "G0-3",
+        "metric": "depth_median <= 8 (< 8 preferred)",
+        "tier": "mandatory",
+        "denominator_scope": "union_matched_any_pair (n=26)",
+        "vs_protected_jf_matched_n": 26,
+        "observed_on_G_holdout": 8.0,
+        "passed_on_G_holdout": true,
+        "preferred_lt_8": false
+      },
+      {
+        "id": "G0-4",
+        "metric": "depth_p95 <= 6",
+        "tier": "target",
+        "denominator_scope": "union_matched_any_pair (n=26)",
+        "observed_on_G_holdout_max": 8,
+        "observed_on_G_holdout_median": 8.0,
+        "passed_on_G_holdout": false
+      },
+      {
+        "id": "G0-5",
+        "metric": "fallback_fraction <= 0.10",
+        "tier": "mandatory",
+        "denominator_scope": "union_matched_any_pair (n=26)",
+        "vs_protected_jf_matched_scope": {
+          "evaluated_rows": 26,
+          "shared_phi_entry_rows": 0,
+          "direct_current_w_entry_rows": 26,
+          "phase_switch_rows": 0,
+          "depth_median_of_medians": 8.0,
+          "depth_p95_max": 8,
+          "depth_p95_median": 8.0,
+          "phase_switch_fallback_fraction_median": 0.0,
+          "phase_switch_fallback_fraction_max": 0.0,
+          "non_shared_phi_fraction_median": 1.0
+        },
+        "observed_phase_switch_fallback_median": 0.0,
+        "observed_phase_switch_fallback_max": 0.0,
+        "all_calibration_max_fallback_fraction": 0.0,
+        "all_calibration_max_fallback_row": null,
+        "observed_non_shared_phi_fraction_median": 1.0,
+        "passed_phase_switch_median_only": true,
+        "passed_phase_switch_all_rows": true,
+        "passed_non_shared_phi": false
+      },
+      {
+        "id": "G0-6",
+        "metric": "observed_global_order >= 4.8",
+        "tier": "mandatory",
+        "observed_resolved_min_slope_l2": 3.105488211121345,
+        "observed_resolved_median_of_case_medians_slope_l2": 5.79035863707122,
+        "observed_resolved_max_slope_l2": 5.996208712593829,
+        "per_case": {
+          "G-H1": {
+            "min_resolved_slope_l2": 4.873908509975856,
+            "median_resolved_slope_l2": 5.179044654405013,
+            "max_resolved_slope_l2": 5.61082923020281,
+            "min_resolved_slope_a001": 4.825122197938391,
+            "median_resolved_slope_a001": 5.517653392095916,
+            "max_resolved_slope_a001": 5.6062538840494875,
+            "regime": "resolved_order_5_ge_4.8"
+          },
+          "G-H3": {
+            "min_resolved_slope_l2": 5.31680987676668,
+            "median_resolved_slope_l2": 5.957937096876543,
+            "max_resolved_slope_l2": 5.996208712593829,
+            "min_resolved_slope_a001": 5.114334691880446,
+            "median_resolved_slope_a001": 5.958088569175967,
+            "max_resolved_slope_a001": 6.1797528069249275,
+            "regime": "resolved_order_5_ge_4.8"
+          },
+          "G-H5": {
+            "min_resolved_slope_l2": 3.105488211121345,
+            "median_resolved_slope_l2": 5.745903148355379,
+            "max_resolved_slope_l2": 5.826240004837449,
+            "min_resolved_slope_a001": 3.2554994365812178,
+            "median_resolved_slope_a001": 5.5658438181021594,
+            "max_resolved_slope_a001": 5.768089163521928,
+            "regime": "resolved_order_5_ge_4.8"
+          },
+          "G-H9-MFG": {
+            "min_resolved_slope_l2": 4.113254132648613,
+            "median_resolved_slope_l2": 5.839075489317808,
+            "max_resolved_slope_l2": 5.858036183776108,
+            "min_resolved_slope_a001": 4.339777571661033,
+            "median_resolved_slope_a001": 5.749127586325769,
+            "max_resolved_slope_a001": 5.919832767116096,
+            "regime": "resolved_order_5_ge_4.8"
+          },
+          "P8": {
+            "min_resolved_slope_l2": 5.781600835666235,
+            "median_resolved_slope_l2": 5.834814125787062,
+            "max_resolved_slope_l2": 5.88802741590789,
+            "min_resolved_slope_a001": 5.819887837948117,
+            "median_resolved_slope_a001": 5.8969116145994835,
+            "max_resolved_slope_a001": 5.973935391250851,
+            "regime": "resolved_order_5_ge_4.8"
+          },
+          "P11": {
+            "min_resolved_slope_l2": 4.977295065980546,
+            "median_resolved_slope_l2": 4.980154642014773,
+            "max_resolved_slope_l2": 4.983014218048999,
+            "min_resolved_slope_a001": 2.526013079661957,
+            "median_resolved_slope_a001": 4.38115650796675,
+            "max_resolved_slope_a001": 6.2362999362715446,
+            "regime": "resolved_order_5_ge_4.8"
+          }
+        },
+        "standalone_pexprb54s4_fused_per_case": {
+          "G-H1": {
+            "min_resolved_slope_l2": null,
+            "median_resolved_slope_l2": null,
+            "max_resolved_slope_l2": null,
+            "min_resolved_slope_a001": null,
+            "median_resolved_slope_a001": null,
+            "max_resolved_slope_a001": null,
+            "regime": "roundoff_floor_or_unconverged"
+          },
+          "G-H3": {
+            "min_resolved_slope_l2": 1.0782316305494448,
+            "median_resolved_slope_l2": 1.0782316305494448,
+            "max_resolved_slope_l2": 1.0782316305494448,
+            "min_resolved_slope_a001": 0.8109120869664563,
+            "median_resolved_slope_a001": 0.8109120869664563,
+            "max_resolved_slope_a001": 0.8109120869664563,
+            "regime": "unresolved_or_floor"
+          },
+          "G-H5": {
+            "min_resolved_slope_l2": null,
+            "median_resolved_slope_l2": null,
+            "max_resolved_slope_l2": null,
+            "min_resolved_slope_a001": null,
+            "median_resolved_slope_a001": null,
+            "max_resolved_slope_a001": null,
+            "regime": "roundoff_floor_or_unconverged"
+          },
+          "P8": {
+            "min_resolved_slope_l2": null,
+            "median_resolved_slope_l2": null,
+            "max_resolved_slope_l2": null,
+            "min_resolved_slope_a001": null,
+            "median_resolved_slope_a001": null,
+            "max_resolved_slope_a001": null,
+            "regime": "roundoff_floor_or_unconverged"
+          },
+          "P11": {
+            "min_resolved_slope_l2": 5.019235170422023,
+            "median_resolved_slope_l2": 5.029401433311785,
+            "max_resolved_slope_l2": 5.039567696201546,
+            "min_resolved_slope_a001": 5.803822054497652,
+            "median_resolved_slope_a001": 5.907714783017374,
+            "max_resolved_slope_a001": 6.011607511537097,
+            "regime": "resolved_order_5_ge_4.8"
+          }
+        },
+        "c7_scope_disclosures": {
+          "output_mode": "endpoint_only (y_final, not uniform11 full-output schedule)",
+          "shared_phi_exercised_by_cand2": false,
+          "shared_phi_note": "All 6 C7 cases have n <= 64 < G3CompositeConfig::min_shared_phi_dimension (128), so g3_cand2_composite_fastlane is bit-identical to g3_cand1_current_w_poly on all 6 C7 cases. Standalone pexprb54s4_fused achieves resolved slope_l2=5.04 on P11 and hits Krylov/roundoff floor (~1e-13..1e-16) on the 4 linear autonomous cases.",
+          "stiff_non_autonomous_order_reduction_measured": false,
+          "stiff_order_note": "C7 covers smooth/linear-autonomous and moderate non-autonomous tracking (G-H9-MFG, P11), not severely stiff non-autonomous/nonlinear cases (G-H8, G-H10, IG3_OSC_PR); classical Rosenbrock stiff order reduction is not measured by C7."
+        },
+        "passed_median_smooth_endpoint_regime": true,
+        "passed_all_resolved_windows_all_cases": false
+      },
+      {
+        "id": "G0-7",
+        "metric": "median_wall_speedup >= 1.15 vs protected_jf",
+        "tier": "mandatory",
+        "observed_median_speedup_vs_protected_jf": 10.353956012026458,
+        "observed_geomean_speedup_vs_protected_jf": 11.268969357178845,
+        "observed_min_speedup_vs_protected_jf": 5.502035218821023,
+        "bootstrap_ci95_vs_protected_jf": [
+          8.180093876451062,
+          13.967011412931276
+        ],
+        "observed_median_speedup_vs_p2_reuse": 1.2322007219132993,
+        "observed_geomean_speedup_vs_p2_reuse": 1.1649979191763007,
+        "observed_min_speedup_vs_p2_reuse": 0.639261019146728,
+        "bootstrap_ci95_vs_p2_reuse": [
+          1.191755193120756,
+          1.2738824875898527
+        ],
+        "matched_rows": 26,
+        "denominator": 36,
+        "passed_on_G_holdout": true
+      },
+      {
+        "id": "G0-8",
+        "metric": "accepted_steps <= 1.2 * protected_jf",
+        "tier": "mandatory",
+        "observed_median_ratio": 1.0,
+        "observed_max_ratio": 2.310344827586207,
+        "passed_median_on_G_holdout": true,
+        "passed_all_rows_on_G_holdout": false
+      }
+    ]
+  },
+  "historical_suite_summary": {
+    "analytic_36": {
+      "g3_cand2_composite_fastlane__vs__protected_jf": {
+        "pair": "g3_cand2_composite_fastlane__vs__protected_jf",
+        "candidate": "g3_cand2_composite_fastlane",
+        "baseline": "protected_jf",
+        "total_rows": 36,
+        "matched": 35,
+        "unmatched": 1,
+        "non_success": 0,
+        "wall": {
+          "n_matched": 35,
+          "median_speedup": 2.589593955402666,
+          "geomean_speedup": 2.712580370564269,
+          "min_speedup": 2.2205214519355962,
+          "max_speedup": 3.8657926174598143,
+          "bootstrap_ci95_median_speedup": [
+            2.514240390805971,
+            2.791473768231624
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            2.575670750851819,
+            2.8555633739187725
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "cpu": {
+          "n_matched": 35,
+          "median_speedup": 2.5894135356824672,
+          "geomean_speedup": 2.7134651903789764,
+          "min_speedup": 2.2212268496457956,
+          "max_speedup": 3.866677252037685,
+          "bootstrap_ci95_median_speedup": [
+            2.514436287849624,
+            2.790681305284851
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            2.5766032695262338,
+            2.855860947884194
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "accepted_step_ratio": {
+          "n": 35,
+          "median": 1.0,
+          "max": 1.0,
+          "min": 1.0
+        },
+        "geomean_jvp_reduction": 2.3295007543508666
+      },
+      "g3_cand2_composite_fastlane__vs__p2_reuse": {
+        "pair": "g3_cand2_composite_fastlane__vs__p2_reuse",
+        "candidate": "g3_cand2_composite_fastlane",
+        "baseline": "p2_reuse",
+        "total_rows": 36,
+        "matched": 35,
+        "unmatched": 1,
+        "non_success": 0,
+        "wall": {
+          "n_matched": 35,
+          "median_speedup": 1.3366103814884303,
+          "geomean_speedup": 1.2950803576814764,
+          "min_speedup": 0.5427923505229085,
+          "max_speedup": 1.534587493114195,
+          "bootstrap_ci95_median_speedup": [
+            1.3058904506593247,
+            1.3628450939047712
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            1.2119059246241715,
+            1.3481800365689816
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "cpu": {
+          "n_matched": 35,
+          "median_speedup": 1.3367030327294567,
+          "geomean_speedup": 1.2947305675881937,
+          "min_speedup": 0.5428260520692266,
+          "max_speedup": 1.5374070491505956,
+          "bootstrap_ci95_median_speedup": [
+            1.3067563356499432,
+            1.362035610060006
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            1.2118153558799,
+            1.348012510106662
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "accepted_step_ratio": {
+          "n": 35,
+          "median": 1.0,
+          "max": 2.3229166666666665,
+          "min": 1.0
+        },
+        "geomean_jvp_reduction": 1.616304668851886
+      },
+      "g3_cand2_composite_fastlane__vs__sequential_mf_ref": {
+        "pair": "g3_cand2_composite_fastlane__vs__sequential_mf_ref",
+        "candidate": "g3_cand2_composite_fastlane",
+        "baseline": "sequential_mf_ref",
+        "total_rows": 36,
+        "matched": 35,
+        "unmatched": 1,
+        "non_success": 0,
+        "wall": {
+          "n_matched": 35,
+          "median_speedup": 8.726256556500484,
+          "geomean_speedup": 9.726784089060562,
+          "min_speedup": 7.6327322895277225,
+          "max_speedup": 14.473343674642283,
+          "bootstrap_ci95_median_speedup": [
+            8.545386040378034,
+            10.719350810343489
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            9.134505616108362,
+            10.472270670066402
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "cpu": {
+          "n_matched": 35,
+          "median_speedup": 8.760093473080216,
+          "geomean_speedup": 9.727786409235838,
+          "min_speedup": 7.637396495282112,
+          "max_speedup": 14.472960297233117,
+          "bootstrap_ci95_median_speedup": [
+            8.550456192975878,
+            10.718596780095131
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            9.131680126118553,
+            10.44507273144809
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "accepted_step_ratio": {
+          "n": 35,
+          "median": 1.0,
+          "max": 1.0,
+          "min": 1.0
+        },
+        "geomean_jvp_reduction": 4.075591348534082
+      },
+      "g3_cand1_current_w_poly__vs__protected_jf": {
+        "pair": "g3_cand1_current_w_poly__vs__protected_jf",
+        "candidate": "g3_cand1_current_w_poly",
+        "baseline": "protected_jf",
+        "total_rows": 36,
+        "matched": 35,
+        "unmatched": 1,
+        "non_success": 0,
+        "wall": {
+          "n_matched": 35,
+          "median_speedup": 2.5066637588446254,
+          "geomean_speedup": 2.6524812409157614,
+          "min_speedup": 2.1503706854642686,
+          "max_speedup": 3.8451474714908347,
+          "bootstrap_ci95_median_speedup": [
+            2.446584557311201,
+            2.716949935565444
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            2.52152522554657,
+            2.80410585011519
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "cpu": {
+          "n_matched": 35,
+          "median_speedup": 2.507550233899702,
+          "geomean_speedup": 2.6533545946684742,
+          "min_speedup": 2.155914961013645,
+          "max_speedup": 3.8416895988545092,
+          "bootstrap_ci95_median_speedup": [
+            2.4486540137503634,
+            2.7168444844095556
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            2.5222959503211193,
+            2.804449097835035
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "accepted_step_ratio": {
+          "n": 35,
+          "median": 1.0,
+          "max": 1.0,
+          "min": 1.0
+        },
+        "geomean_jvp_reduction": 2.3295007543508666
+      },
+      "g3_cand1_current_w_poly__vs__p2_reuse": {
+        "pair": "g3_cand1_current_w_poly__vs__p2_reuse",
+        "candidate": "g3_cand1_current_w_poly",
+        "baseline": "p2_reuse",
+        "total_rows": 36,
+        "matched": 35,
+        "unmatched": 1,
+        "non_success": 0,
+        "wall": {
+          "n_matched": 35,
+          "median_speedup": 1.3032652668079368,
+          "geomean_speedup": 1.264848313087966,
+          "min_speedup": 0.5473588808200652,
+          "max_speedup": 1.5533201508323369,
+          "bootstrap_ci95_median_speedup": [
+            1.2731713050018805,
+            1.3164188517233852
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            1.1894254918338716,
+            1.3193958935134933
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "cpu": {
+          "n_matched": 35,
+          "median_speedup": 1.3011224582288423,
+          "geomean_speedup": 1.2643572108652517,
+          "min_speedup": 0.5473655425178282,
+          "max_speedup": 1.5530178195056523,
+          "bootstrap_ci95_median_speedup": [
+            1.2725315938132993,
+            1.31360278336308
+          ],
+          "bootstrap_ci95_geomean_speedup": [
+            1.1884745265832717,
+            1.318954920266071
+          ],
+          "bootstrap_seed": 20261202,
+          "bootstrap_draws": 2000
+        },
+        "accepted_step_ratio": {
+          "n": 35,
+          "median": 1.0,
+          "max": 2.3229166666666665,
+          "min": 1.0
+        },
+        "geomean_jvp_reduction": 1.616304668851886
+      }
+    },
+    "internal_g3_12": {
+      "total_rows": 12,
+      "per_arm": {
+        "g3_cand2_composite_fastlane": {
+          "total_rows": 12,
+          "success_rows": 12,
+          "max_endpoint_l2_error": 9.282427920612585e-05,
+          "geomean_wall_speedup_vs_protected_jf": 2.2049905848529385,
+          "median_wall_speedup_vs_protected_jf": 2.256715115484877
+        },
+        "g3_cand1_current_w_poly": {
+          "total_rows": 12,
+          "success_rows": 12,
+          "max_endpoint_l2_error": 9.282427920612585e-05,
+          "geomean_wall_speedup_vs_protected_jf": 2.25853830018117,
+          "median_wall_speedup_vs_protected_jf": 2.319985229240711
+        },
+        "p2_reuse": {
+          "total_rows": 12,
+          "success_rows": 12,
+          "max_endpoint_l2_error": 9.282427920142598e-05,
+          "geomean_wall_speedup_vs_protected_jf": 1.6621639146474525,
+          "median_wall_speedup_vs_protected_jf": 1.705937835388962
+        },
+        "protected_jf": {
+          "total_rows": 12,
+          "success_rows": 12,
+          "max_endpoint_l2_error": 9.282427921091e-05,
+          "geomean_wall_speedup_vs_protected_jf": 1.0,
+          "median_wall_speedup_vs_protected_jf": 1.0
+        },
+        "sequential_mf_ref": {
+          "total_rows": 12,
+          "success_rows": 12,
+          "max_endpoint_l2_error": 9.282427919786724e-05,
+          "geomean_wall_speedup_vs_protected_jf": 0.36147155093561284,
+          "median_wall_speedup_vs_protected_jf": 0.37030016194375986
+        }
+      },
+      "rows": [
+        {
+          "case_id": "IG3_QUADRATIC",
+          "n": 1,
+          "autonomous": true,
+          "target": 0.001,
+          "arms": {
+            "protected_jf": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 1.793327445209769e-05,
+              "error_a001": 1.3439875932124178e-05,
+              "work": {
+                "jvp_calls": 48,
+                "rhs_calls": 16,
+                "preconditioner_apps": 0,
+                "linear_iterations": 16,
+                "accepted_steps": 2,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5492736,
+                "allocation_count": 429,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 2,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.023504,
+                0.023123,
+                0.023044,
+                0.021751,
+                0.022151
+              ],
+              "wall_median_ms": 0.023044
+            },
+            "p2_reuse": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 1.7933274451431558e-05,
+              "error_a001": 1.3439875931624952e-05,
+              "work": {
+                "jvp_calls": 32,
+                "rhs_calls": 16,
+                "preconditioner_apps": 0,
+                "linear_iterations": 16,
+                "accepted_steps": 2,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5566464,
+                "allocation_count": 442,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 2,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.017763,
+                0.018655,
+                0.016811,
+                0.017092,
+                0.016611
+              ],
+              "wall_median_ms": 0.017092
+            },
+            "g3_cand1_current_w_poly": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 1.7933274451875647e-05,
+              "error_a001": 1.3439875931957768e-05,
+              "work": {
+                "jvp_calls": 18,
+                "rhs_calls": 16,
+                "preconditioner_apps": 0,
+                "linear_iterations": 2,
+                "accepted_steps": 2,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5894144,
+                "allocation_count": 454,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 2,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 14,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.01614,
+                0.014327,
+                0.015459,
+                0.016,
+                0.014637
+              ],
+              "wall_median_ms": 0.015459
+            },
+            "g3_cand2_composite_fastlane": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 1.7933274451875647e-05,
+              "error_a001": 1.3439875931957768e-05,
+              "work": {
+                "jvp_calls": 18,
+                "rhs_calls": 16,
+                "preconditioner_apps": 0,
+                "linear_iterations": 2,
+                "accepted_steps": 2,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5582848,
+                "allocation_count": 463,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "phase_switches": 0,
+                "rodas_steps": 2,
+                "shared_phi_steps": 0
+              },
+              "composite_diagnostics": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "pc_work": {
+                  "applications": 0,
+                  "preparations": 0
+                },
+                "phase_switches": 0,
+                "phi_rollback_jvps": 0,
+                "phi_steps_accepted": 0,
+                "phi_steps_rejected": 0,
+                "physical_stats": {
+                  "arnoldi_columns": 0,
+                  "cold_fallbacks": 0,
+                  "exact_exits": 0,
+                  "pc_applications": 0,
+                  "residual_checks": 0,
+                  "trials": 0,
+                  "warm_starts": 0
+                },
+                "rodas_steps_accepted": 2,
+                "rodas_steps_rejected": 0,
+                "workspace_bytes": 48
+              },
+              "wall_ms_blocks": [
+                0.01586,
+                0.014898,
+                0.015018,
+                0.016461,
+                0.016601
+              ],
+              "wall_median_ms": 0.01586
+            },
+            "sequential_mf_ref": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 1.793327445098747e-05,
+              "error_a001": 1.3439875931292134e-05,
+              "work": {
+                "jvp_calls": 99,
+                "rhs_calls": 23,
+                "preconditioner_apps": 0,
+                "linear_iterations": 16,
+                "accepted_steps": 2,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5505024,
+                "allocation_count": 1339,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 2,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.045305,
+                0.048722,
+                0.0482,
+                0.045375,
+                0.044373
+              ],
+              "wall_median_ms": 0.045375
+            }
+          }
+        },
+        {
+          "case_id": "IG3_QUADRATIC",
+          "n": 1,
+          "autonomous": true,
+          "target": 1e-05,
+          "arms": {
+            "protected_jf": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 1.951545365752594e-06,
+              "error_a001": 1.4625621027373925e-06,
+              "work": {
+                "jvp_calls": 72,
+                "rhs_calls": 24,
+                "preconditioner_apps": 0,
+                "linear_iterations": 24,
+                "accepted_steps": 3,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5640192,
+                "allocation_count": 429,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 3,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.025498,
+                0.026841,
+                0.025969,
+                0.027041,
+                0.028494
+              ],
+              "wall_median_ms": 0.026841
+            },
+            "p2_reuse": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 1.9515453655305492e-06,
+              "error_a001": 1.462562102570984e-06,
+              "work": {
+                "jvp_calls": 48,
+                "rhs_calls": 24,
+                "preconditioner_apps": 0,
+                "linear_iterations": 24,
+                "accepted_steps": 3,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5562368,
+                "allocation_count": 442,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 3,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.018144,
+                0.020027,
+                0.018996,
+                0.018865,
+                0.019196
+              ],
+              "wall_median_ms": 0.018996
+            },
+            "g3_cand1_current_w_poly": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 1.951545370193486e-06,
+              "error_a001": 1.4625621060655656e-06,
+              "work": {
+                "jvp_calls": 27,
+                "rhs_calls": 24,
+                "preconditioner_apps": 0,
+                "linear_iterations": 3,
+                "accepted_steps": 3,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5595136,
+                "allocation_count": 454,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 3,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 21,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.016942,
+                0.01587,
+                0.017392,
+                0.016872,
+                0.01613
+              ],
+              "wall_median_ms": 0.016872
+            },
+            "g3_cand2_composite_fastlane": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 1.951545370193486e-06,
+              "error_a001": 1.4625621060655656e-06,
+              "work": {
+                "jvp_calls": 27,
+                "rhs_calls": 24,
+                "preconditioner_apps": 0,
+                "linear_iterations": 3,
+                "accepted_steps": 3,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5656576,
+                "allocation_count": 463,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "phase_switches": 0,
+                "rodas_steps": 3,
+                "shared_phi_steps": 0
+              },
+              "composite_diagnostics": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "pc_work": {
+                  "applications": 0,
+                  "preparations": 0
+                },
+                "phase_switches": 0,
+                "phi_rollback_jvps": 0,
+                "phi_steps_accepted": 0,
+                "phi_steps_rejected": 0,
+                "physical_stats": {
+                  "arnoldi_columns": 0,
+                  "cold_fallbacks": 0,
+                  "exact_exits": 0,
+                  "pc_applications": 0,
+                  "residual_checks": 0,
+                  "trials": 0,
+                  "warm_starts": 0
+                },
+                "rodas_steps_accepted": 3,
+                "rodas_steps_rejected": 0,
+                "workspace_bytes": 48
+              },
+              "wall_ms_blocks": [
+                0.017393,
+                0.01615,
+                0.016181,
+                0.017974,
+                0.017443
+              ],
+              "wall_median_ms": 0.017393
+            },
+            "sequential_mf_ref": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 1.9515453708596198e-06,
+              "error_a001": 1.4625621065647914e-06,
+              "work": {
+                "jvp_calls": 160,
+                "rhs_calls": 38,
+                "preconditioner_apps": 0,
+                "linear_iterations": 24,
+                "accepted_steps": 3,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5791744,
+                "allocation_count": 1915,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 3,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.062968,
+                0.062949,
+                0.060995,
+                0.062297,
+                0.06408
+              ],
+              "wall_median_ms": 0.062949
+            }
+          }
+        },
+        {
+          "case_id": "IG3_QUADRATIC",
+          "n": 1,
+          "autonomous": true,
+          "target": 1e-07,
+          "arms": {
+            "protected_jf": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 2.152614708705869e-08,
+              "error_a001": 1.613251093209495e-08,
+              "work": {
+                "jvp_calls": 144,
+                "rhs_calls": 47,
+                "preconditioner_apps": 0,
+                "linear_iterations": 48,
+                "accepted_steps": 5,
+                "rejected_steps": 1,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5656576,
+                "allocation_count": 429,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 6,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.040155,
+                0.040216,
+                0.040677,
+                0.039725,
+                0.040366
+              ],
+              "wall_median_ms": 0.040216
+            },
+            "p2_reuse": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 2.152614486661264e-08,
+              "error_a001": 1.6132509268008476e-08,
+              "work": {
+                "jvp_calls": 96,
+                "rhs_calls": 47,
+                "preconditioner_apps": 0,
+                "linear_iterations": 48,
+                "accepted_steps": 5,
+                "rejected_steps": 1,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5570560,
+                "allocation_count": 442,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 6,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.025899,
+                0.02689,
+                0.026961,
+                0.026029,
+                0.02615
+              ],
+              "wall_median_ms": 0.02615
+            },
+            "g3_cand1_current_w_poly": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 2.152614531070185e-08,
+              "error_a001": 1.613250960082577e-08,
+              "work": {
+                "jvp_calls": 54,
+                "rhs_calls": 47,
+                "preconditioner_apps": 0,
+                "linear_iterations": 6,
+                "accepted_steps": 5,
+                "rejected_steps": 1,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5836800,
+                "allocation_count": 454,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 6,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 42,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.019958,
+                0.019587,
+                0.0212,
+                0.020238,
+                0.019426
+              ],
+              "wall_median_ms": 0.019958
+            },
+            "g3_cand2_composite_fastlane": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 2.152614531070185e-08,
+              "error_a001": 1.613250960082577e-08,
+              "work": {
+                "jvp_calls": 54,
+                "rhs_calls": 47,
+                "preconditioner_apps": 0,
+                "linear_iterations": 6,
+                "accepted_steps": 5,
+                "rejected_steps": 1,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5640192,
+                "allocation_count": 463,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "phase_switches": 0,
+                "rodas_steps": 5,
+                "shared_phi_steps": 0
+              },
+              "composite_diagnostics": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "pc_work": {
+                  "applications": 0,
+                  "preparations": 0
+                },
+                "phase_switches": 0,
+                "phi_rollback_jvps": 0,
+                "phi_steps_accepted": 0,
+                "phi_steps_rejected": 0,
+                "physical_stats": {
+                  "arnoldi_columns": 0,
+                  "cold_fallbacks": 0,
+                  "exact_exits": 0,
+                  "pc_applications": 0,
+                  "residual_checks": 0,
+                  "trials": 0,
+                  "warm_starts": 0
+                },
+                "rodas_steps_accepted": 5,
+                "rodas_steps_rejected": 1,
+                "workspace_bytes": 48
+              },
+              "wall_ms_blocks": [
+                0.02122,
+                0.020919,
+                0.020128,
+                0.021981,
+                0.020829
+              ],
+              "wall_median_ms": 0.020919
+            },
+            "sequential_mf_ref": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 2.152614486661264e-08,
+              "error_a001": 1.6132509268008476e-08,
+              "work": {
+                "jvp_calls": 228,
+                "rhs_calls": 48,
+                "preconditioner_apps": 0,
+                "linear_iterations": 48,
+                "accepted_steps": 5,
+                "rejected_steps": 1,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5611520,
+                "allocation_count": 2713,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 6,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.093626,
+                0.088497,
+                0.087946,
+                0.089298,
+                0.091131
+              ],
+              "wall_median_ms": 0.089298
+            }
+          }
+        },
+        {
+          "case_id": "IG3_COMPLEX_DAHLQUIST",
+          "n": 8,
+          "autonomous": true,
+          "target": 0.001,
+          "arms": {
+            "protected_jf": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 9.282427921091e-05,
+              "error_a001": 0.0006048142249147757,
+              "work": {
+                "jvp_calls": 128,
+                "rhs_calls": 32,
+                "preconditioner_apps": 0,
+                "linear_iterations": 64,
+                "accepted_steps": 4,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5660672,
+                "allocation_count": 438,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 4,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.051216,
+                0.050916,
+                0.051697,
+                0.052288,
+                0.051567
+              ],
+              "wall_median_ms": 0.051567
+            },
+            "p2_reuse": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 9.282427920142598e-05,
+              "error_a001": 0.000604814225000508,
+              "work": {
+                "jvp_calls": 96,
+                "rhs_calls": 32,
+                "preconditioner_apps": 0,
+                "linear_iterations": 64,
+                "accepted_steps": 4,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5623808,
+                "allocation_count": 451,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 4,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.032851,
+                0.034965,
+                0.033313,
+                0.032852,
+                0.033413
+              ],
+              "wall_median_ms": 0.033313
+            },
+            "g3_cand1_current_w_poly": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 9.282427920612585e-05,
+              "error_a001": 0.0006048142249542162,
+              "work": {
+                "jvp_calls": 52,
+                "rhs_calls": 32,
+                "preconditioner_apps": 0,
+                "linear_iterations": 16,
+                "accepted_steps": 4,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5718016,
+                "allocation_count": 463,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 4,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 24,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.026069,
+                0.027592,
+                0.028003,
+                0.02681,
+                0.026349
+              ],
+              "wall_median_ms": 0.02681
+            },
+            "g3_cand2_composite_fastlane": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 9.282427920612585e-05,
+              "error_a001": 0.0006048142249542162,
+              "work": {
+                "jvp_calls": 52,
+                "rhs_calls": 32,
+                "preconditioner_apps": 0,
+                "linear_iterations": 16,
+                "accepted_steps": 4,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5619712,
+                "allocation_count": 472,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "phase_switches": 0,
+                "rodas_steps": 4,
+                "shared_phi_steps": 0
+              },
+              "composite_diagnostics": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "pc_work": {
+                  "applications": 0,
+                  "preparations": 0
+                },
+                "phase_switches": 0,
+                "phi_rollback_jvps": 0,
+                "phi_steps_accepted": 0,
+                "phi_steps_rejected": 0,
+                "physical_stats": {
+                  "arnoldi_columns": 0,
+                  "cold_fallbacks": 0,
+                  "exact_exits": 0,
+                  "pc_applications": 0,
+                  "residual_checks": 0,
+                  "trials": 0,
+                  "warm_starts": 0
+                },
+                "rodas_steps_accepted": 4,
+                "rodas_steps_rejected": 0,
+                "workspace_bytes": 1280
+              },
+              "wall_ms_blocks": [
+                0.028082,
+                0.026911,
+                0.027512,
+                0.068198,
+                0.034445
+              ],
+              "wall_median_ms": 0.028082
+            },
+            "sequential_mf_ref": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 9.282427919786724e-05,
+              "error_a001": 0.000604814224909591,
+              "work": {
+                "jvp_calls": 195,
+                "rhs_calls": 39,
+                "preconditioner_apps": 0,
+                "linear_iterations": 56,
+                "accepted_steps": 4,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5607424,
+                "allocation_count": 2841,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 4,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.136076,
+                0.136266,
+                0.134723,
+                0.136386,
+                0.13283
+              ],
+              "wall_median_ms": 0.136076
+            }
+          }
+        },
+        {
+          "case_id": "IG3_COMPLEX_DAHLQUIST",
+          "n": 8,
+          "autonomous": true,
+          "target": 1e-05,
+          "arms": {
+            "protected_jf": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 5.411129869928027e-07,
+              "error_a001": 1.9377267173727677e-06,
+              "work": {
+                "jvp_calls": 288,
+                "rhs_calls": 71,
+                "preconditioner_apps": 0,
+                "linear_iterations": 144,
+                "accepted_steps": 8,
+                "rejected_steps": 1,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5550080,
+                "allocation_count": 438,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 9,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.09593,
+                0.110708,
+                0.097222,
+                0.096582,
+                0.096461
+              ],
+              "wall_median_ms": 0.096582
+            },
+            "p2_reuse": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 5.411129834836964e-07,
+              "error_a001": 1.9377266951527506e-06,
+              "work": {
+                "jvp_calls": 216,
+                "rhs_calls": 71,
+                "preconditioner_apps": 0,
+                "linear_iterations": 144,
+                "accepted_steps": 8,
+                "rejected_steps": 1,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5545984,
+                "allocation_count": 451,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 9,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.055775,
+                0.059202,
+                0.060063,
+                0.056937,
+                0.056717
+              ],
+              "wall_median_ms": 0.056937
+            },
+            "g3_cand1_current_w_poly": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 5.411129891072145e-07,
+              "error_a001": 1.937726781440484e-06,
+              "work": {
+                "jvp_calls": 121,
+                "rhs_calls": 71,
+                "preconditioner_apps": 0,
+                "linear_iterations": 38,
+                "accepted_steps": 8,
+                "rejected_steps": 1,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5763072,
+                "allocation_count": 463,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 9,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 52,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.043382,
+                0.043031,
+                0.046016,
+                0.043252,
+                0.043452
+              ],
+              "wall_median_ms": 0.043382
+            },
+            "g3_cand2_composite_fastlane": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 5.411129891072145e-07,
+              "error_a001": 1.937726781440484e-06,
+              "work": {
+                "jvp_calls": 121,
+                "rhs_calls": 71,
+                "preconditioner_apps": 0,
+                "linear_iterations": 38,
+                "accepted_steps": 8,
+                "rejected_steps": 1,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5537792,
+                "allocation_count": 472,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "phase_switches": 0,
+                "rodas_steps": 8,
+                "shared_phi_steps": 0
+              },
+              "composite_diagnostics": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "pc_work": {
+                  "applications": 0,
+                  "preparations": 0
+                },
+                "phase_switches": 0,
+                "phi_rollback_jvps": 0,
+                "phi_steps_accepted": 0,
+                "phi_steps_rejected": 0,
+                "physical_stats": {
+                  "arnoldi_columns": 0,
+                  "cold_fallbacks": 0,
+                  "exact_exits": 0,
+                  "pc_applications": 0,
+                  "residual_checks": 0,
+                  "trials": 0,
+                  "warm_starts": 0
+                },
+                "rodas_steps_accepted": 8,
+                "rodas_steps_rejected": 1,
+                "workspace_bytes": 1280
+              },
+              "wall_ms_blocks": [
+                0.052659,
+                0.044123,
+                0.044955,
+                0.052689,
+                0.045225
+              ],
+              "wall_median_ms": 0.045225
+            },
+            "sequential_mf_ref": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 5.411129873248465e-07,
+              "error_a001": 1.937726745518123e-06,
+              "work": {
+                "jvp_calls": 387,
+                "rhs_calls": 72,
+                "preconditioner_apps": 0,
+                "linear_iterations": 126,
+                "accepted_steps": 8,
+                "rejected_steps": 1,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5906432,
+                "allocation_count": 5513,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 9,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.255059,
+                0.260319,
+                0.262624,
+                0.258126,
+                0.261592
+              ],
+              "wall_median_ms": 0.260319
+            }
+          }
+        },
+        {
+          "case_id": "IG3_COMPLEX_DAHLQUIST",
+          "n": 8,
+          "autonomous": true,
+          "target": 1e-07,
+          "arms": {
+            "protected_jf": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 2.415529644804818e-09,
+              "error_a001": 4.110265698778748e-09,
+              "work": {
+                "jvp_calls": 672,
+                "rhs_calls": 167,
+                "preconditioner_apps": 0,
+                "linear_iterations": 336,
+                "accepted_steps": 20,
+                "rejected_steps": 1,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5550080,
+                "allocation_count": 438,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 21,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.197682,
+                0.198353,
+                0.197802,
+                0.199225,
+                0.198824
+              ],
+              "wall_median_ms": 0.198353
+            },
+            "p2_reuse": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 2.4155306117548544e-09,
+              "error_a001": 4.1102653014362174e-09,
+              "work": {
+                "jvp_calls": 504,
+                "rhs_calls": 167,
+                "preconditioner_apps": 0,
+                "linear_iterations": 336,
+                "accepted_steps": 20,
+                "rejected_steps": 1,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5627904,
+                "allocation_count": 451,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 21,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.114625,
+                0.115918,
+                0.116118,
+                0.115106,
+                0.147918
+              ],
+              "wall_median_ms": 0.115918
+            },
+            "g3_cand1_current_w_poly": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 2.4155314041248568e-09,
+              "error_a001": 4.110265102764952e-09,
+              "work": {
+                "jvp_calls": 273,
+                "rhs_calls": 167,
+                "preconditioner_apps": 0,
+                "linear_iterations": 84,
+                "accepted_steps": 20,
+                "rejected_steps": 1,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5672960,
+                "allocation_count": 463,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 21,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 126,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.079629,
+                0.080291,
+                0.081644,
+                0.07984,
+                0.082295
+              ],
+              "wall_median_ms": 0.080291
+            },
+            "g3_cand2_composite_fastlane": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 2.4155314041248568e-09,
+              "error_a001": 4.110265102764952e-09,
+              "work": {
+                "jvp_calls": 273,
+                "rhs_calls": 167,
+                "preconditioner_apps": 0,
+                "linear_iterations": 84,
+                "accepted_steps": 20,
+                "rejected_steps": 1,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5718016,
+                "allocation_count": 472,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "phase_switches": 0,
+                "rodas_steps": 20,
+                "shared_phi_steps": 0
+              },
+              "composite_diagnostics": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "pc_work": {
+                  "applications": 0,
+                  "preparations": 0
+                },
+                "phase_switches": 0,
+                "phi_rollback_jvps": 0,
+                "phi_steps_accepted": 0,
+                "phi_steps_rejected": 0,
+                "physical_stats": {
+                  "arnoldi_columns": 0,
+                  "cold_fallbacks": 0,
+                  "exact_exits": 0,
+                  "pc_applications": 0,
+                  "residual_checks": 0,
+                  "trials": 0,
+                  "warm_starts": 0
+                },
+                "rodas_steps_accepted": 20,
+                "rodas_steps_rejected": 1,
+                "workspace_bytes": 1280
+              },
+              "wall_ms_blocks": [
+                0.082325,
+                0.08,
+                0.080662,
+                0.083026,
+                0.081854
+              ],
+              "wall_median_ms": 0.081854
+            },
+            "sequential_mf_ref": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 2.4155296287597804e-09,
+              "error_a001": 4.110261924024711e-09,
+              "work": {
+                "jvp_calls": 903,
+                "rhs_calls": 168,
+                "preconditioner_apps": 0,
+                "linear_iterations": 294,
+                "accepted_steps": 20,
+                "rejected_steps": 1,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5722112,
+                "allocation_count": 12359,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 21,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.566896,
+                0.599488,
+                0.577216,
+                0.582095,
+                0.570894
+              ],
+              "wall_median_ms": 0.577216
+            }
+          }
+        },
+        {
+          "case_id": "IG3_OSC_PR",
+          "n": 1,
+          "autonomous": false,
+          "target": 0.001,
+          "arms": {
+            "protected_jf": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 1.2300836523371217e-05,
+              "error_a001": 1.623224600015714e-05,
+              "work": {
+                "jvp_calls": 96,
+                "rhs_calls": 32,
+                "preconditioner_apps": 0,
+                "linear_iterations": 32,
+                "accepted_steps": 4,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5697536,
+                "allocation_count": 429,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 4,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.032942,
+                0.033693,
+                0.033213,
+                0.033573,
+                0.033413
+              ],
+              "wall_median_ms": 0.033413
+            },
+            "p2_reuse": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 1.2300836523260195e-05,
+              "error_a001": 1.6232246000010635e-05,
+              "work": {
+                "jvp_calls": 64,
+                "rhs_calls": 32,
+                "preconditioner_apps": 0,
+                "linear_iterations": 32,
+                "accepted_steps": 4,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5742592,
+                "allocation_count": 442,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 4,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.023495,
+                0.025838,
+                0.024005,
+                0.024145,
+                0.023344
+              ],
+              "wall_median_ms": 0.024005
+            },
+            "g3_cand1_current_w_poly": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 1.230083652348224e-05,
+              "error_a001": 1.6232246000303644e-05,
+              "work": {
+                "jvp_calls": 36,
+                "rhs_calls": 32,
+                "preconditioner_apps": 0,
+                "linear_iterations": 4,
+                "accepted_steps": 4,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5779456,
+                "allocation_count": 454,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 4,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 28,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.019075,
+                0.019226,
+                0.020749,
+                0.018615,
+                0.018625
+              ],
+              "wall_median_ms": 0.019075
+            },
+            "g3_cand2_composite_fastlane": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 1.230083652348224e-05,
+              "error_a001": 1.6232246000303644e-05,
+              "work": {
+                "jvp_calls": 36,
+                "rhs_calls": 32,
+                "preconditioner_apps": 0,
+                "linear_iterations": 4,
+                "accepted_steps": 4,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5550080,
+                "allocation_count": 463,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "phase_switches": 0,
+                "rodas_steps": 4,
+                "shared_phi_steps": 0
+              },
+              "composite_diagnostics": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "pc_work": {
+                  "applications": 0,
+                  "preparations": 0
+                },
+                "phase_switches": 0,
+                "phi_rollback_jvps": 0,
+                "phi_steps_accepted": 0,
+                "phi_steps_rejected": 0,
+                "physical_stats": {
+                  "arnoldi_columns": 0,
+                  "cold_fallbacks": 0,
+                  "exact_exits": 0,
+                  "pc_applications": 0,
+                  "residual_checks": 0,
+                  "trials": 0,
+                  "warm_starts": 0
+                },
+                "rodas_steps_accepted": 4,
+                "rodas_steps_rejected": 0,
+                "workspace_bytes": 48
+              },
+              "wall_ms_blocks": [
+                0.022452,
+                0.019967,
+                0.018985,
+                0.020889,
+                0.020228
+              ],
+              "wall_median_ms": 0.020228
+            },
+            "sequential_mf_ref": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 1.2300836523593262e-05,
+              "error_a001": 1.623224600045015e-05,
+              "work": {
+                "jvp_calls": 152,
+                "rhs_calls": 32,
+                "preconditioner_apps": 0,
+                "linear_iterations": 32,
+                "accepted_steps": 4,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5750784,
+                "allocation_count": 1930,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 4,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.069941,
+                0.067146,
+                0.068118,
+                0.067627,
+                0.06905
+              ],
+              "wall_median_ms": 0.068118
+            }
+          }
+        },
+        {
+          "case_id": "IG3_OSC_PR",
+          "n": 1,
+          "autonomous": false,
+          "target": 1e-05,
+          "arms": {
+            "protected_jf": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 2.192366800324308e-07,
+              "error_a001": 2.893058301996556e-07,
+              "work": {
+                "jvp_calls": 408,
+                "rhs_calls": 130,
+                "preconditioner_apps": 0,
+                "linear_iterations": 136,
+                "accepted_steps": 11,
+                "rejected_steps": 6,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5660672,
+                "allocation_count": 429,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 17,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.102764,
+                0.096191,
+                0.144993,
+                0.094578,
+                0.094758
+              ],
+              "wall_median_ms": 0.096191
+            },
+            "p2_reuse": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 2.1923668203083224e-07,
+              "error_a001": 2.893058328367563e-07,
+              "work": {
+                "jvp_calls": 272,
+                "rhs_calls": 130,
+                "preconditioner_apps": 0,
+                "linear_iterations": 136,
+                "accepted_steps": 11,
+                "rejected_steps": 6,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5435392,
+                "allocation_count": 442,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 17,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.056065,
+                0.058701,
+                0.056686,
+                0.056115,
+                0.055364
+              ],
+              "wall_median_ms": 0.056115
+            },
+            "g3_cand1_current_w_poly": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 2.1923667947731929e-07,
+              "error_a001": 2.8930582946712766e-07,
+              "work": {
+                "jvp_calls": 153,
+                "rhs_calls": 130,
+                "preconditioner_apps": 0,
+                "linear_iterations": 17,
+                "accepted_steps": 11,
+                "rejected_steps": 6,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5517312,
+                "allocation_count": 454,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 17,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 119,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.040406,
+                0.039674,
+                0.040737,
+                0.040155,
+                0.039114
+              ],
+              "wall_median_ms": 0.040155
+            },
+            "g3_cand2_composite_fastlane": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 2.1923667947731929e-07,
+              "error_a001": 2.8930582946712766e-07,
+              "work": {
+                "jvp_calls": 153,
+                "rhs_calls": 130,
+                "preconditioner_apps": 0,
+                "linear_iterations": 17,
+                "accepted_steps": 11,
+                "rejected_steps": 6,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5775360,
+                "allocation_count": 463,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "phase_switches": 0,
+                "rodas_steps": 11,
+                "shared_phi_steps": 0
+              },
+              "composite_diagnostics": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "pc_work": {
+                  "applications": 0,
+                  "preparations": 0
+                },
+                "phase_switches": 0,
+                "phi_rollback_jvps": 0,
+                "phi_steps_accepted": 0,
+                "phi_steps_rejected": 0,
+                "physical_stats": {
+                  "arnoldi_columns": 0,
+                  "cold_fallbacks": 0,
+                  "exact_exits": 0,
+                  "pc_applications": 0,
+                  "residual_checks": 0,
+                  "trials": 0,
+                  "warm_starts": 0
+                },
+                "rodas_steps_accepted": 11,
+                "rodas_steps_rejected": 6,
+                "workspace_bytes": 48
+              },
+              "wall_ms_blocks": [
+                0.040226,
+                0.040286,
+                0.040015,
+                0.042059,
+                0.040907
+              ],
+              "wall_median_ms": 0.040286
+            },
+            "sequential_mf_ref": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 2.1923668303003296e-07,
+              "error_a001": 2.893058341553066e-07,
+              "work": {
+                "jvp_calls": 669,
+                "rhs_calls": 143,
+                "preconditioner_apps": 0,
+                "linear_iterations": 136,
+                "accepted_steps": 11,
+                "rejected_steps": 6,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5640192,
+                "allocation_count": 7189,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 17,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.258086,
+                0.27153,
+                0.302489,
+                0.267162,
+                0.264859
+              ],
+              "wall_median_ms": 0.267162
+            }
+          }
+        },
+        {
+          "case_id": "IG3_OSC_PR",
+          "n": 1,
+          "autonomous": false,
+          "target": 1e-07,
+          "arms": {
+            "protected_jf": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 8.623838643195825e-09,
+              "error_a001": 1.1380061027235841e-08,
+              "work": {
+                "jvp_calls": 1032,
+                "rhs_calls": 340,
+                "preconditioner_apps": 0,
+                "linear_iterations": 344,
+                "accepted_steps": 39,
+                "rejected_steps": 4,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5640192,
+                "allocation_count": 429,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 43,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.222739,
+                0.223941,
+                0.229151,
+                0.22301,
+                0.223109
+              ],
+              "wall_median_ms": 0.223109
+            },
+            "p2_reuse": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 8.623838199106615e-09,
+              "error_a001": 1.1380060441213476e-08,
+              "work": {
+                "jvp_calls": 688,
+                "rhs_calls": 340,
+                "preconditioner_apps": 0,
+                "linear_iterations": 344,
+                "accepted_steps": 39,
+                "rejected_steps": 4,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5656576,
+                "allocation_count": 442,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 43,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.124624,
+                0.12736,
+                0.127951,
+                0.129543,
+                0.124895
+              ],
+              "wall_median_ms": 0.12736
+            },
+            "g3_cand1_current_w_poly": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 8.623838643195825e-09,
+              "error_a001": 1.1380061027235841e-08,
+              "work": {
+                "jvp_calls": 387,
+                "rhs_calls": 340,
+                "preconditioner_apps": 0,
+                "linear_iterations": 43,
+                "accepted_steps": 39,
+                "rejected_steps": 4,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5505024,
+                "allocation_count": 454,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 43,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 301,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.081153,
+                0.081273,
+                0.083658,
+                0.081894,
+                0.081002
+              ],
+              "wall_median_ms": 0.081273
+            },
+            "g3_cand2_composite_fastlane": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 8.623838643195825e-09,
+              "error_a001": 1.1380061027235841e-08,
+              "work": {
+                "jvp_calls": 387,
+                "rhs_calls": 340,
+                "preconditioner_apps": 0,
+                "linear_iterations": 43,
+                "accepted_steps": 39,
+                "rejected_steps": 4,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5505024,
+                "allocation_count": 463,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "phase_switches": 0,
+                "rodas_steps": 39,
+                "shared_phi_steps": 0
+              },
+              "composite_diagnostics": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "pc_work": {
+                  "applications": 0,
+                  "preparations": 0
+                },
+                "phase_switches": 0,
+                "phi_rollback_jvps": 0,
+                "phi_steps_accepted": 0,
+                "phi_steps_rejected": 0,
+                "physical_stats": {
+                  "arnoldi_columns": 0,
+                  "cold_fallbacks": 0,
+                  "exact_exits": 0,
+                  "pc_applications": 0,
+                  "residual_checks": 0,
+                  "trials": 0,
+                  "warm_starts": 0
+                },
+                "rodas_steps_accepted": 39,
+                "rodas_steps_rejected": 4,
+                "workspace_bytes": 48
+              },
+              "wall_ms_blocks": [
+                0.081373,
+                0.088727,
+                0.082445,
+                0.084229,
+                0.083838
+              ],
+              "wall_median_ms": 0.083838
+            },
+            "sequential_mf_ref": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 8.62383886524043e-09,
+              "error_a001": 1.1380061320247022e-08,
+              "work": {
+                "jvp_calls": 1634,
+                "rhs_calls": 344,
+                "preconditioner_apps": 0,
+                "linear_iterations": 344,
+                "accepted_steps": 39,
+                "rejected_steps": 4,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5586944,
+                "allocation_count": 17121,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 43,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.6114,
+                0.611069,
+                0.598395,
+                0.601973,
+                0.655483
+              ],
+              "wall_median_ms": 0.611069
+            }
+          }
+        },
+        {
+          "case_id": "IG3_ADV_DIFF",
+          "n": 16,
+          "autonomous": false,
+          "target": 0.001,
+          "arms": {
+            "protected_jf": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 4.80599970235092e-09,
+              "error_a001": 6.657717448127315e-09,
+              "work": {
+                "jvp_calls": 288,
+                "rhs_calls": 16,
+                "preconditioner_apps": 0,
+                "linear_iterations": 256,
+                "accepted_steps": 2,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 6213632,
+                "allocation_count": 790,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 2,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.278453,
+                0.272032,
+                0.272262,
+                0.279346,
+                0.271871
+              ],
+              "wall_median_ms": 0.272262
+            },
+            "p2_reuse": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 4.8059120873545536e-09,
+              "error_a001": 6.658415222823181e-09,
+              "work": {
+                "jvp_calls": 290,
+                "rhs_calls": 16,
+                "preconditioner_apps": 0,
+                "linear_iterations": 260,
+                "accepted_steps": 2,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5648384,
+                "allocation_count": 804,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 2,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.133561,
+                0.13826,
+                0.134373,
+                0.133822,
+                0.140705
+              ],
+              "wall_median_ms": 0.134373
+            },
+            "g3_cand1_current_w_poly": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 4.832065191004004e-09,
+              "error_a001": 6.6573520498204664e-09,
+              "work": {
+                "jvp_calls": 165,
+                "rhs_calls": 16,
+                "preconditioner_apps": 0,
+                "linear_iterations": 132,
+                "accepted_steps": 2,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5578752,
+                "allocation_count": 691,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 2,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 2,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.086001,
+                0.162195,
+                0.091682,
+                0.086192,
+                0.086242
+              ],
+              "wall_median_ms": 0.086242
+            },
+            "g3_cand2_composite_fastlane": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 4.832065191004004e-09,
+              "error_a001": 6.6573520498204664e-09,
+              "work": {
+                "jvp_calls": 165,
+                "rhs_calls": 16,
+                "preconditioner_apps": 0,
+                "linear_iterations": 132,
+                "accepted_steps": 2,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5816320,
+                "allocation_count": 700,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "phase_switches": 0,
+                "rodas_steps": 2,
+                "shared_phi_steps": 0
+              },
+              "composite_diagnostics": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "pc_work": {
+                  "applications": 0,
+                  "preparations": 0
+                },
+                "phase_switches": 0,
+                "phi_rollback_jvps": 0,
+                "phi_steps_accepted": 0,
+                "phi_steps_rejected": 0,
+                "physical_stats": {
+                  "arnoldi_columns": 0,
+                  "cold_fallbacks": 0,
+                  "exact_exits": 0,
+                  "pc_applications": 0,
+                  "residual_checks": 0,
+                  "trials": 0,
+                  "warm_starts": 0
+                },
+                "rodas_steps_accepted": 2,
+                "rodas_steps_rejected": 0,
+                "workspace_bytes": 2496
+              },
+              "wall_ms_blocks": [
+                0.086302,
+                0.088396,
+                0.087244,
+                0.092164,
+                0.086373
+              ],
+              "wall_median_ms": 0.087244
+            },
+            "sequential_mf_ref": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 4.8059996374376685e-09,
+              "error_a001": 6.657717448127315e-09,
+              "work": {
+                "jvp_calls": 362,
+                "rhs_calls": 30,
+                "preconditioner_apps": 0,
+                "linear_iterations": 256,
+                "accepted_steps": 2,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 6348800,
+                "allocation_count": 5297,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 2,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                1.078008,
+                1.054103,
+                1.071645,
+                1.071526,
+                1.046038
+              ],
+              "wall_median_ms": 1.071526
+            }
+          }
+        },
+        {
+          "case_id": "IG3_ADV_DIFF",
+          "n": 16,
+          "autonomous": false,
+          "target": 1e-05,
+          "arms": {
+            "protected_jf": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 4.80599970235092e-09,
+              "error_a001": 6.657717448127315e-09,
+              "work": {
+                "jvp_calls": 288,
+                "rhs_calls": 16,
+                "preconditioner_apps": 0,
+                "linear_iterations": 256,
+                "accepted_steps": 2,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 6303744,
+                "allocation_count": 790,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 2,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.272663,
+                0.270579,
+                0.270038,
+                0.27127,
+                0.307218
+              ],
+              "wall_median_ms": 0.27127
+            },
+            "p2_reuse": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 4.8059120873545536e-09,
+              "error_a001": 6.658415222823181e-09,
+              "work": {
+                "jvp_calls": 290,
+                "rhs_calls": 16,
+                "preconditioner_apps": 0,
+                "linear_iterations": 260,
+                "accepted_steps": 2,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5705728,
+                "allocation_count": 804,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 2,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.134082,
+                0.146205,
+                0.135705,
+                0.135154,
+                0.136917
+              ],
+              "wall_median_ms": 0.135705
+            },
+            "g3_cand1_current_w_poly": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 4.832065191004004e-09,
+              "error_a001": 6.6573520498204664e-09,
+              "work": {
+                "jvp_calls": 165,
+                "rhs_calls": 16,
+                "preconditioner_apps": 0,
+                "linear_iterations": 132,
+                "accepted_steps": 2,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5668864,
+                "allocation_count": 691,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 2,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 2,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.087785,
+                0.087895,
+                0.092895,
+                0.087624,
+                0.087424
+              ],
+              "wall_median_ms": 0.087785
+            },
+            "g3_cand2_composite_fastlane": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 4.832065191004004e-09,
+              "error_a001": 6.6573520498204664e-09,
+              "work": {
+                "jvp_calls": 165,
+                "rhs_calls": 16,
+                "preconditioner_apps": 0,
+                "linear_iterations": 132,
+                "accepted_steps": 2,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5877760,
+                "allocation_count": 700,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "phase_switches": 0,
+                "rodas_steps": 2,
+                "shared_phi_steps": 0
+              },
+              "composite_diagnostics": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "pc_work": {
+                  "applications": 0,
+                  "preparations": 0
+                },
+                "phase_switches": 0,
+                "phi_rollback_jvps": 0,
+                "phi_steps_accepted": 0,
+                "phi_steps_rejected": 0,
+                "physical_stats": {
+                  "arnoldi_columns": 0,
+                  "cold_fallbacks": 0,
+                  "exact_exits": 0,
+                  "pc_applications": 0,
+                  "residual_checks": 0,
+                  "trials": 0,
+                  "warm_starts": 0
+                },
+                "rodas_steps_accepted": 2,
+                "rodas_steps_rejected": 0,
+                "workspace_bytes": 2496
+              },
+              "wall_ms_blocks": [
+                0.087485,
+                0.088667,
+                0.148649,
+                0.094678,
+                0.088085
+              ],
+              "wall_median_ms": 0.088667
+            },
+            "sequential_mf_ref": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 4.8059996374376685e-09,
+              "error_a001": 6.657717448127315e-09,
+              "work": {
+                "jvp_calls": 362,
+                "rhs_calls": 30,
+                "preconditioner_apps": 0,
+                "linear_iterations": 256,
+                "accepted_steps": 2,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 6578176,
+                "allocation_count": 5297,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 2,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                1.05254,
+                1.052549,
+                1.065003,
+                1.070153,
+                1.035397
+              ],
+              "wall_median_ms": 1.052549
+            }
+          }
+        },
+        {
+          "case_id": "IG3_ADV_DIFF",
+          "n": 16,
+          "autonomous": false,
+          "target": 1e-07,
+          "arms": {
+            "protected_jf": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 4.80599970235092e-09,
+              "error_a001": 6.657717448127315e-09,
+              "work": {
+                "jvp_calls": 288,
+                "rhs_calls": 16,
+                "preconditioner_apps": 0,
+                "linear_iterations": 256,
+                "accepted_steps": 2,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 6291456,
+                "allocation_count": 790,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 2,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.278324,
+                0.270719,
+                0.272854,
+                0.278564,
+                0.268906
+              ],
+              "wall_median_ms": 0.272854
+            },
+            "p2_reuse": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 4.8059120873545536e-09,
+              "error_a001": 6.658415222823181e-09,
+              "work": {
+                "jvp_calls": 290,
+                "rhs_calls": 16,
+                "preconditioner_apps": 0,
+                "linear_iterations": 260,
+                "accepted_steps": 2,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5677056,
+                "allocation_count": 804,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 2,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.134824,
+                0.140063,
+                0.135956,
+                0.136357,
+                0.161985
+              ],
+              "wall_median_ms": 0.136357
+            },
+            "g3_cand1_current_w_poly": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 4.832065191004004e-09,
+              "error_a001": 6.6573520498204664e-09,
+              "work": {
+                "jvp_calls": 165,
+                "rhs_calls": 16,
+                "preconditioner_apps": 0,
+                "linear_iterations": 132,
+                "accepted_steps": 2,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5529600,
+                "allocation_count": 691,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 2,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 2,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                0.086954,
+                0.093255,
+                0.093055,
+                0.088186,
+                0.089318
+              ],
+              "wall_median_ms": 0.089318
+            },
+            "g3_cand2_composite_fastlane": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 4.832065191004004e-09,
+              "error_a001": 6.6573520498204664e-09,
+              "work": {
+                "jvp_calls": 165,
+                "rhs_calls": 16,
+                "preconditioner_apps": 0,
+                "linear_iterations": 132,
+                "accepted_steps": 2,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 5730304,
+                "allocation_count": 700,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "phase_switches": 0,
+                "rodas_steps": 2,
+                "shared_phi_steps": 0
+              },
+              "composite_diagnostics": {
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0,
+                "initial_phase": "current_w_rodas5p",
+                "pc_work": {
+                  "applications": 0,
+                  "preparations": 0
+                },
+                "phase_switches": 0,
+                "phi_rollback_jvps": 0,
+                "phi_steps_accepted": 0,
+                "phi_steps_rejected": 0,
+                "physical_stats": {
+                  "arnoldi_columns": 0,
+                  "cold_fallbacks": 0,
+                  "exact_exits": 0,
+                  "pc_applications": 0,
+                  "residual_checks": 0,
+                  "trials": 0,
+                  "warm_starts": 0
+                },
+                "rodas_steps_accepted": 2,
+                "rodas_steps_rejected": 0,
+                "workspace_bytes": 2496
+              },
+              "wall_ms_blocks": [
+                0.090991,
+                0.088296,
+                0.087895,
+                0.094097,
+                0.088777
+              ],
+              "wall_median_ms": 0.088777
+            },
+            "sequential_mf_ref": {
+              "success": true,
+              "status": "success",
+              "endpoint_l2_error": 4.8059996374376685e-09,
+              "error_a001": 6.657717448127315e-09,
+              "work": {
+                "jvp_calls": 339,
+                "rhs_calls": 23,
+                "preconditioner_apps": 0,
+                "linear_iterations": 256,
+                "accepted_steps": 2,
+                "rejected_steps": 0,
+                "jacobian_builds": 0,
+                "newton_iterations": 0,
+                "peak_bytes": 6369280,
+                "allocation_count": 5066,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "fallback_fraction": 0.0
+              },
+              "depth_stats": {
+                "attempts_executed": 2,
+                "depth_median": 8,
+                "depth_p95": 8,
+                "exact_exit_stages": 0,
+                "fallback_fraction": 0.0,
+                "non_shared_phi_fraction": 1.0,
+                "phase_switch_fallback_fraction": 0.0,
+                "stages_per_attempt": 8,
+                "theoretical_critical_depth": 8
+              },
+              "composite_diagnostics": null,
+              "wall_ms_blocks": [
+                1.057448,
+                1.045917,
+                1.123303,
+                1.038393,
+                1.025338
+              ],
+              "wall_median_ms": 1.045917
+            }
+          }
+        }
+      ]
+    }
+  }
+}

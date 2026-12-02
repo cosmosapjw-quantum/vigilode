@@ -1,0 +1,30 @@
+{
+  "schema": "VIGILODE-DUAL-G4-c9_review-v1",
+  "node": "G4",
+  "reviewer_role": "G4 Independent Scientific Reviewer (read-only research subagent)",
+  "initial_verdict": "FAIL_ARTIFACT_LAYER_ONLY",
+  "final_verdict": "PASS_AFTER_BOUNDED_ARTIFACT_REPAIR",
+  "disposition": "PASS (0 blockers; 2 artifact-layer majors M1/M2 and minors m1-m6 resolved in single bounded build_g4_artifacts.py repair pass; zero Rust edits, zero retuning, zero campaign rerun)",
+  "summary": "Independent read-only C9 audit verified 0 blockers, zero retuning, zero library edits, strict JVP-only explicit_jacobian==0/newton==0, rhs_only_fd jvp_calls==0 separation, original_G0_status=NOT_REQUALIFIED_ORIGINAL_COHORT_ISOLATED, <=1e-14 operator parity, <=1e-10 references, and 480/480 replay-verified observations. Bounded artifact-layer repair resolved M1 (enforced <1.0 upper bound on C7 resolved_window excluding p2_reuse G-H9-MFG n_steps=8 blow-up 5.67e+95, replaced max-of-max G0-6 with full per-case min/median/max l2+a001 slopes, and disclosed C7 endpoint-only / n<=64 no-shared_phi / no-stiff-order-reduction scope), M2 (surfaced companion cand1 outperforming frozen primary cand2, head-to-head cand2_vs_cand1 0.92x geomean / 0.47x min, n>=128 shared_phi wall regression 0.62x vs p2_reuse and 0.67x vs cand1, 1e-8 CurrentW reachability floor 6/12 vs 8/12 vs 12/12, G0-5 fb_max=0.767 and calib_max=0.990, and complete cold 5-block metrics including 0.86x vs p2_reuse), and minors m1-m6.",
+  "blockers": [],
+  "majors_identified_and_resolved": [
+    {
+      "id": "M1",
+      "issue": "C7 resolved_window lacked upper error bound (<1.0), flagging p2_reuse G-H9-MFG n_steps=8 divergence (5.67e+95) as slope 328.99; G0-6 overstated order via max-of-max resolved_max=6.00 without disclosing C7 endpoint-only, n<=64 no-shared_phi, and missing stiff non-autonomous order reduction.",
+      "resolution": "Added sanitize_c7_ladders() in build_g4_artifacts.py enforcing 1e-12 < e0 < 1.0 and 1e-13 < e1 < 1.0 (eliminating 328.99 blow-up), emitted per-case min/median/max resolved slopes (l2 and a001) + standalone pexprb54s4_fused stats, and added explicit c7_scope_disclosures across g0_holdout.json, original_G0_decision.json, generic_support.json, and REPORT.md."
+    },
+    {
+      "id": "M2",
+      "issue": "Selective omission in terminal ports and REPORT.md: companion cand1 outperforming primary cand2 (0.92x geomean, 0.47x min), n>=128 autonomous shared_phi wall regression (0.62x vs p2_reuse, 0.67x vs cand1), CurrentW 1e-8 reachability floor (6/12 cand1, 8/12 cand2, 12/12 protected_jf/p2_reuse), G0-5 fb_max=0.767, and complete cold 5-block ratios (4/6 matched, cand2 vs p2_reuse 0.86x, cand1 vs protected_jf 7.35x).",
+      "resolution": "Added full geomean/min/head-to-head cand2_vs_cand1, shared_phi_autonomous_n_ge_128_subset_12, target_1e8_reachability_12_cases, G0-5 fb_max/calib_max, and complete cold 5-block metrics to g0_holdout.json, original_G0_decision.json, generic_support.json, REPORT.md, and RESULT.json."
+    }
+  ],
+  "minors_resolved": [
+    "m1: Explicit denominator separation in summarize_phase_switches (vs_protected_jf_matched n=23, union_matched_any_pair n=27, and all-calibration max fb).",
+    "m2: Log-space median exp(median(log(sp))) in summarize_ig3 matching paired_bootstrap_summary.",
+    "m5: Surfaced whole-solve allocation counts (cand1 514-523 setup/output with 0 hot-loop vs cand2 up to 184,962 in shared_phi).",
+    "m6: Synchronized C9 and C10 atomically to DONE in RESULT.json."
+  ],
+  "zero_retuning_confirmed": true,
+  "zero_library_edits_confirmed": true
+}

@@ -1,0 +1,162 @@
+{
+  "node": "G4",
+  "outcome": "COMPLETED_POSITIVE_SCOPED",
+  "consumed_nodes": {
+    "G3": "ee4f28b747a28f978d47c102f8ba718cfd798e14"
+  },
+  "scope": "Frozen holdout qualification & original-G0 decision for locked G3 primary candidate g3_cand2_composite_fastlane and companion g3_cand1_current_w_poly (max_native_new_candidates=0, max_theory_recipes=0, zero retuning) across 36 G_holdout rows, 36 historical analytic rows, 12 internal G3 rows, 6-case C7 order ladders, and separate rhs_only_fd/endpoint diagnostics.",
+  "claim_status": "frozen_g_holdout_evaluated; original_G0_not_requalified_cohort_isolated; no_release_promotion; timing_diagnostic_only",
+  "reason": "All G4 R1-R10 and C1-C10 contracts executed with zero retuning and zero explicit Jacobian/Newton in all JVP-only arms. On 36 G_holdout rows (uniform11), companion g3_cand1_current_w_poly matched 26/36 vs protected_jf (median 10.35\u00d7, geomean 11.27\u00d7) and 26/36 vs p2_reuse (median 1.23\u00d7, geomean 1.16\u00d7); frozen primary g3_cand2_composite_fastlane matched 23/36 vs protected_jf (median 9.17\u00d7, geomean 9.39\u00d7) and 23/36 vs p2_reuse (median 1.22\u00d7, geomean 1.02\u00d7), regressing on autonomous n>=128 rows (0.62x vs p2_reuse, 0.67x vs cand1) while rescuing 1e-8 reachability on G-H4/G-H6 (8/12 vs 6/12 for cand1, 12/12 for p2/protected_jf). Original 2026-08-11 G0 remains NOT_REQUALIFIED_ORIGINAL_COHORT_ISOLATED.",
+  "actual_commands": [
+    "git worktree add -b research/vigilode-dual-g4-20261202 /home/cosmosapjw/worktrees/vigilode-dual-g4-20261202 ee4f28b747a28f978d47c102f8ba718cfd798e14",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/G4/run_g4_theory.py",
+    "CARGO_BUILD_JOBS=4 CARGO_TARGET_DIR=/tmp/vigilode-dual-g4-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor test --frozen -p rodas5p-integrators --test g4_holdout_and_g0_contracts",
+    "CARGO_BUILD_JOBS=4 CARGO_TARGET_DIR=/tmp/vigilode-dual-g4-target-20261202 bash tools/cargo-offline.sh --vendor-dir /home/cosmosapjw/vigilode-preserved/20261129-vr6a-scoped-release/vendor build --frozen -p vigilode --profile measurement --example dual_g4_holdout",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/G4/run_g4.py 51e3b8991879777eff6af8fe7eeb925cc80d6ef9 54d2bf75c36009ab948c47d78dd305850768abcc736aa9aad3b93da05f65a933",
+    "PYTHONDONTWRITEBYTECODE=1 python3 research/vigilode_dual/nodes/G4/build_g4_artifacts.py"
+  ],
+  "resource_limits": {
+    "node_wall_cap_hours": 8,
+    "observed_campaign_wall_seconds": 208.22285219999958,
+    "max_native_new_candidates": 0,
+    "actual_native_new_candidates": 0,
+    "max_theory_recipes": 0,
+    "actual_theory_recipes": 0,
+    "threads": 1,
+    "pinned_cpu": 0,
+    "warmups": 3,
+    "blocks": 15,
+    "cold_blocks": 5,
+    "solve_wall_cap_s": 30.0
+  },
+  "next_action": "Hand off g0_holdout, original_G0_decision, and generic_support ports to Z1 for final dual-track synthesis.",
+  "stages": {
+    "R1": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G4/raw/r_spec_and_denominators.json",
+      "reason": "Recovered exact 2026-08-11 00_SCOPE_LOCK_KO.md 8 quantitative criteria from commit 8985ad62."
+    },
+    "R2": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G4/raw/r_spec_and_denominators.json",
+      "reason": "Locked protected_jf (Shipped) as primary baseline, p2_reuse as strong JVP comparator, and sequential_mf_ref for historical parity."
+    },
+    "R3": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G4/raw/r_spec_and_denominators.json",
+      "reason": "Fixed uniform11 weighted a_k=0.001 error metric, endpoint diagnostic, C7 fixed-step order regime rules, and executed depth estimands."
+    },
+    "R4": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G4/raw/r_spec_and_denominators.json",
+      "reason": "Locked exact G3 primary g3_cand2_composite_fastlane and companion g3_cand1_current_w_poly with zero new proposals or retuning."
+    },
+    "R5": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G4/build_g4_artifacts.py",
+      "reason": "Defined block-paired median log-speedups, seeded 2000-draw paired bootstrap, accepted-step ratios, and dual fallback metrics."
+    },
+    "R6": {
+      "status": "DONE",
+      "evidence": "crates/rodas5p-integrators/tests/g4_holdout_and_g0_contracts.rs",
+      "reason": "Verified typed failure / RHS-only refusal, non-autonomous routing, work conservation, and explicit_jacobian==0/newton==0."
+    },
+    "R7": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G4/raw/c3_references.json",
+      "reason": "Verified SymPy exact residuals on P1..P12 and <=1e-14 source parity + <=1e-10 dual-method reference proxy across all 12 G_holdout models."
+    },
+    "R8": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G4/original_G0_decision.json",
+      "reason": "Predefined item-by-item evaluation of all 8 original G0 criteria keeping original_G0_status isolated and unrequalified."
+    },
+    "R9": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G4/run_g4.py",
+      "reason": "Froze single-core measurement profile, <=7 rtols, 30s timeout->CENSORED, 15 warm + 5 cold blocks, and zero tuning."
+    },
+    "R10": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G4/original_G0_decision.json",
+      "reason": "Closed theory forbidding substitution of new 36 rows for isolated original cohort and forbidding release actions."
+    },
+    "C1": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G4/raw/r_spec_and_denominators.json",
+      "reason": "Authenticated SHA-256 of G3 RESULT.json, g0_candidate.json, B0 corpus/contract, CORPUS.json, DUAL_SSOT.json, and G4 binary."
+    },
+    "C2": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G4/raw/r_spec_and_denominators.json",
+      "reason": "Mapped exact denominators: 36 G_holdout, 36 historical analytic, 12 internal G3, and isolated original external cohort."
+    },
+    "C3": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G4/raw/c3_references.json",
+      "reason": "Built & verified expm/Radau, DOP853/Radau (proxy<=1e-10), and 55-digit Decimal exact P1..P12 trajectories."
+    },
+    "C4": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G4/raw/c8_g4_campaign.json",
+      "reason": "Executed finite 7-rtol calibration across G_holdout and historical P1..P12 preserving every censored/unmatched row."
+    },
+    "C5": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G4/observations.jsonl",
+      "reason": "Ran matched 15-block warm, 5-block cold, endpoint, rhs_only_fd, and historical integrations (480 verified ledger rows)."
+    },
+    "C6": {
+      "status": "DONE",
+      "evidence": "crates/rodas5p-integrators/tests/g4_holdout_and_g0_contracts.rs",
+      "reason": "Passed all G4 contract tests and verified output grid, explicit_jacobian==0, newton==0, zero-alloc, and executed depth."
+    },
+    "C7": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G4/raw/c7_order_ladders.json",
+      "reason": "Measured fixed-step convergence order ladders [8..128] on G-H1, G-H3, G-H5, G-H9-MFG, P8, and P11."
+    },
+    "C8": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G4/original_G0_decision.json",
+      "reason": "Evaluated all 8 original G0 metrics honestly on G_holdout and historical suites; kept original G0 unrequalified."
+    },
+    "C9": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G4/raw/c9_review.json",
+      "reason": "Independent read-only C9 audit verified 0 blockers, zero retuning, zero library edits, strict JVP-only explicit_jacobian==0/newton==0, rhs_only_fd jvp_calls==0 separation, original_G0_status=NOT_REQUALIFIED_ORIGINAL_COHORT_ISOLATED, <=1e-14 operator parity, <=1e-10 references, and 480/480 replay-verified observations. Bounded artifact-layer repair resolved M1 (enforced <1.0 upper bound on C7 resolved_window excluding p2_reuse G-H9-MFG n_steps=8 blow-up 5.67e+95, replaced max-of-max G0-6 with full per-case min/median/max l2+a001 slopes, and disclosed C7 endpoint-only / n<=64 no-shared_phi / no-stiff-order-reduction scope), M2 (surfaced companion cand1 outperforming frozen primary cand2, head-to-head cand2_vs_cand1 0.92x geomean / 0.47x min, n>=128 shared_phi wall regression 0.62x vs p2_reuse and 0.67x vs cand1, 1e-8 CurrentW reachability floor 6/12 vs 8/12 vs 12/12, G0-5 fb_max=0.767 and calib_max=0.990, and complete cold 5-block metrics including 0.86x vs p2_reuse), and minors m1-m6."
+    },
+    "C10": {
+      "status": "DONE",
+      "evidence": "research/vigilode_dual/nodes/G4/RESULT.json",
+      "reason": "Published frozen G4 ports g0_holdout, original_G0_decision, and generic_support for Z1."
+    }
+  },
+  "ports": {
+    "g0_holdout": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/G4/g0_holdout.json",
+      "sha256": "ded7d4d7c701b100719218eb0db9d4e25334f7f6f98a8ee2d4ed8b8f4a24e94f"
+    },
+    "original_G0_decision": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/G4/original_G0_decision.json",
+      "sha256": "8221555abfe715bc3338762c92774c19f13a49da0f4e1487e6346af764983c97"
+    },
+    "generic_support": {
+      "availability": "available",
+      "path": "research/vigilode_dual/nodes/G4/generic_support.json",
+      "sha256": "da14fc2615db2d375b96f57fe5a82d60976a765d950adba88dfb1fa9ef9b24b1"
+    }
+  },
+  "identities": {
+    "base_plan_commit": "17dc68123cc06864f543aeacaa732ce6ecccd565",
+    "g1_commit": "b625257881bf0b82016d16c5a875c84dfe3bc157",
+    "g2_commit": "d096e3d47bd7f6858fbf6262ad1802505e743474",
+    "g3_commit": "ee4f28b747a28f978d47c102f8ba718cfd798e14",
+    "source_commit": "51e3b8991879777eff6af8fe7eeb925cc80d6ef9",
+    "binary_sha256": "54d2bf75c36009ab948c47d78dd305850768abcc736aa9aad3b93da05f65a933",
+    "report_sha256": "1c0d29031c3ba1b8cbdfa22368576450fe85e857adbba0f22e8bd33402d926f7",
+    "observations_sha256": "c576ded701d9db67b7980459f190263366ed8d9beda916a02da9c25cfa577af3"
+  }
+}
