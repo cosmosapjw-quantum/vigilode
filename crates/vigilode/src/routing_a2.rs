@@ -241,6 +241,20 @@ impl PreparedSparseCache {
         }
     }
 
+    /// Temporarily take the underlying [`SparseLuStageClient`] (for diagnostic wrappers
+    /// such as [`rodas5p_integrators::VerifiedCurrentSparseClient`]), to be returned via
+    /// [`Self::restore_client`].
+    pub fn take_client(&mut self) -> Option<SparseLuStageClient> {
+        self.client.take()
+    }
+
+    /// Restore a reclaimed [`SparseLuStageClient`] back into this cache after clearing its
+    /// numeric state while preserving symbolic LU analysis.
+    pub fn restore_client(&mut self, mut client: SparseLuStageClient) {
+        client.reset_numeric_state();
+        self.client = Some(client);
+    }
+
     /// Extract the underlying [`SparseLuStageClient`], consuming this cache wrapper.
     pub fn into_inner(mut self) -> Option<SparseLuStageClient> {
         self.client.take()

@@ -759,21 +759,21 @@ fn contract_6_verified_current_sparse_reuses_only_on_exact_match_with_live_jvp_v
     assert_eq!(st.linearize_calls, 2);
     assert_eq!(st.factor_calls, 3);
 
-    // Unbumped epoch with altered JVP -> live residual check catches mismatch -> residual_rejections += 1
-    let mut y_perturbed = y0.clone();
-    y_perturbed[0] += 0.5;
+    // Unbumped epoch with altered JVP -> live residual check catches mismatch -> residual_rejections += 1,
+    // re-linearizes via current JVP, refactors, and satisfies ||b - (zI - J_altered) x|| <= tol.
+    let jvp_altered: Arc<
+        dyn Fn(f64, &[f64], &[f64], &mut [f64]) -> Result<(), CallbackError> + Send + Sync,
+    > = Arc::new(move |t, y, v, out| -> Result<(), CallbackError> {
+        let mut y_mod = y.to_vec();
+        y_mod[0] += 2.0;
+        jvp(t, &y_mod, v, out)?;
+        out[0] += 50.0 * v[0];
+        Ok(())
+    });
     let ode_altered = to_ode_problem(
         n,
         Arc::clone(&rhs),
-        Arc::new(move |t, y, v, out| -> Result<(), CallbackError> {
-            let mut y_mod = y.to_vec();
-            y_mod[0] += 2.0;
-            jvp(t, &y_mod, v, out)?;
-            for o in out.iter_mut() {
-                *o += 50.0 * v[0];
-            }
-            Ok(())
-        }),
+        Arc::clone(&jvp_altered),
         Some(Arc::new(|| 2)),
     );
     vc.linearize(&ode_altered, 0.0, &y0, &mut ctrs).unwrap();
@@ -782,10 +782,99 @@ fn contract_6_verified_current_sparse_reuses_only_on_exact_match_with_live_jvp_v
     vc.solve_in_place(&mut b5, &mut ctrs).unwrap();
     let st = vc.stats();
     assert_eq!(st.residual_rejections, 1);
+    assert_eq!(st.linearize_calls, 3);
     assert_eq!(st.factor_calls, 4);
     assert_eq!(st.verification_jvps, 2);
+    let mut jv5 = vec![0.0; n];
+    jvp_altered(0.0, &y0, &b5, &mut jv5).unwrap();
+    let res5: f64 = b_ref
+        .iter()
+        .zip(&b5)
+        .zip(&jv5)
+        .map(|((&bi, &xi), &ji)| (bi - (200.0 * xi - ji)).powi(2))
+        .sum::<f64>()
+        .sqrt();
+    let bnorm: f64 = b_ref.iter().map(|v| v * v).sum::<f64>().sqrt();
+    assert!(
+        res5 <= 1.0e-10 * bnorm + 1.0e-14,
+        "re-linearized solve residual must satisfy tolerance: {res5}"
+    );
 
     // reset_numeric_state clears cached state and factor flags
     vc.reset_numeric_state();
     assert!(!vc.inner().is_factored());
+}
+
+#[test]
+fn contract_7_stage0_probe_tighter_tolerance_rejected() {
+    let (nx, ny) = (8, 8);
+    let n = nx * ny;
+    let (_, y0, rhs, jvp) = make_2d_dirichlet_grid(nx, ny, 1.05, 0.03, 1.0);
+    let ode = to_ode_problem(n, rhs, jvp, None);
+    let pc = vigilode::spatial::SeparablePreconditioner::dirichlet_box::<2>(
+        [nx, ny],
+        [1.0 / (nx + 1) as f64, 1.0 / (ny + 1) as f64],
+        [0.03, 0.03],
+        -0.5,
+    )
+    .unwrap();
+
+    // Probe under a loose linear tolerance so stage0_satisfied == true on the weak perturbation.
+    let mut loose_lin = RoutingOptions::default().matrix_free;
+    loose_lin.rtol = 1.0e-1;
+    loose_lin.atol = 1.0e-1;
+    let mut ws_loose = Rodas5pMfFastWorkspace::new(&ode, &loose_lin).unwrap();
+    ws_loose.set_gmres_into(true);
+    ws_loose
+        .set_stage_solve_policy(MfStageSolvePolicy::ColumnTestedDoubling)
+        .unwrap();
+    ws_loose
+        .set_stage_preconditioner(Some(pc.operator()))
+        .unwrap();
+    let mut probe_ctrs = WorkCounters::default();
+    let rcpt = ws_loose
+        .probe_stage0_reusable(&ode, 0.0, &y0, 1.0e-2, &mut probe_ctrs)
+        .unwrap();
+    assert!(
+        rcpt.stage0_satisfied,
+        "loose probe should mark stage0_satisfied"
+    );
+    assert!(
+        rcpt.r0_norm > 1.0e-12,
+        "weak nonseparable defect must be nontrivial"
+    );
+
+    // Attach loose receipt to a tighter-tolerance workspace: receiver must reject exact exit.
+    let mut tight_lin = RoutingOptions::default().matrix_free;
+    tight_lin.rtol = 1.0e-11;
+    tight_lin.atol = 1.0e-13;
+    let mut ws_tight = Rodas5pMfFastWorkspace::new(&ode, &tight_lin).unwrap();
+    ws_tight.set_gmres_into(true);
+    ws_tight
+        .set_stage_solve_policy(MfStageSolvePolicy::ColumnTestedDoubling)
+        .unwrap();
+    ws_tight
+        .set_stage_preconditioner(Some(pc.operator()))
+        .unwrap();
+    ws_tight.set_residual_accounting(ResidualAccounting::ReuseConfirmed);
+    ws_tight.set_stage0_probe_receipt(Some(rcpt));
+
+    let adaptive = AdaptiveStepConfig {
+        rtol: 1.0e-6,
+        atol: 1.0e-9,
+        initial_step: 1.0e-2,
+        max_attempts: 400,
+        ..AdaptiveStepConfig::default()
+    };
+    let schedule = OutputSchedule::new(vec![0.0, 0.05]).unwrap();
+    let res = ws_tight
+        .integrate_observed(&ode, (0.0, 0.05), &y0, &adaptive, &schedule)
+        .unwrap();
+    assert!(res.observed.success);
+    let st = ws_tight.stage0_probe_statistics();
+    assert_eq!(st.receipts_consumed, 1);
+    assert_eq!(
+        st.stage0_exact_exits, 0,
+        "tighter receiver must NOT accept loose-probe Stage-0 exact exit"
+    );
 }

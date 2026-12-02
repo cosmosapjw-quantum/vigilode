@@ -3922,9 +3922,14 @@ impl Rodas5pMfFastWorkspace {
                 }
             }
             if self.gmres_into && self.config.method == LinearMethod::Gmres {
+                let stage0_threshold = linear_atol.max(
+                    gmres_config.rtol * matched_receipt.as_ref().map_or(0.0, |rcpt| rcpt.b0_norm),
+                );
                 if i == 0
                     && let Some(rcpt) = matched_receipt.as_ref()
                     && rcpt.stage0_satisfied
+                    && rcpt.r0_norm.is_finite()
+                    && rcpt.r0_norm <= stage0_threshold
                 {
                     self.u[..n].copy_from_slice(&rcpt.u0);
                     counters.linear_solves += 1;
@@ -3936,11 +3941,10 @@ impl Rodas5pMfFastWorkspace {
                         log.push(StageSolveLogEntry::new(rcpt.r0_norm, rcpt.rel_defect, 0));
                     }
                     if let Some(records) = self.stage_solve_records.as_mut() {
-                        let threshold = linear_atol.max(gmres_config.rtol * rcpt.b0_norm);
                         records.push(MfStageSolveRecord {
                             stage: 0,
                             right_norm: rcpt.b0_norm,
-                            threshold,
+                            threshold: stage0_threshold,
                             residual_norm: rcpt.r0_norm,
                             projected_residual: f64::NAN,
                             columns: 0,

@@ -266,35 +266,19 @@ impl SparseLuStageClient {
         let position = range.start + offset;
         self.declared[position].then_some(self.jacobian[position])
     }
-}
 
-impl StageLinearSystem for SparseLuStageClient {
-    fn dimension(&self) -> usize {
-        self.n
-    }
-
-    /// The Jacobian on the pattern at `(t, y)` from one JVP per colour
-    /// group. A missing JVP callback and a product that contradicts the
-    /// declared pattern are [`CoreError::InvalidInput`] (the run ends); a
-    /// non-finite product is [`CoreError::NonFinite`], as the driver's own
-    /// evaluations report it.
-    fn linearize(
+    pub(crate) fn linearize_with_jvp(
         &mut self,
-        problem: &OdeProblem,
         t: f64,
         y: &[f64],
+        jvp: &JvpFn,
         counters: &mut WorkCounters,
     ) -> CoreResult<()> {
-        if problem.dimension != self.n || y.len() != self.n {
+        if y.len() != self.n {
             return Err(CoreError::Dimension(
                 "sparse stage client state shape mismatch".into(),
             ));
         }
-        let jvp = problem.jvp_callback().ok_or_else(|| {
-            CoreError::InvalidInput(
-                "the sparse stage client reads the Jacobian from the problem's JVP callback".into(),
-            )
-        })?;
         self.factored = false;
         for (g, columns) in self.groups.iter().enumerate() {
             self.seed.fill(0.0);
@@ -329,6 +313,37 @@ impl StageLinearSystem for SparseLuStageClient {
         }
         self.covered.fill(usize::MAX);
         Ok(())
+    }
+}
+
+impl StageLinearSystem for SparseLuStageClient {
+    fn dimension(&self) -> usize {
+        self.n
+    }
+
+    /// The Jacobian on the pattern at `(t, y)` from one JVP per colour
+    /// group. A missing JVP callback and a product that contradicts the
+    /// declared pattern are [`CoreError::InvalidInput`] (the run ends); a
+    /// non-finite product is [`CoreError::NonFinite`], as the driver's own
+    /// evaluations report it.
+    fn linearize(
+        &mut self,
+        problem: &OdeProblem,
+        t: f64,
+        y: &[f64],
+        counters: &mut WorkCounters,
+    ) -> CoreResult<()> {
+        if problem.dimension != self.n || y.len() != self.n {
+            return Err(CoreError::Dimension(
+                "sparse stage client state shape mismatch".into(),
+            ));
+        }
+        let jvp = problem.jvp_callback().ok_or_else(|| {
+            CoreError::InvalidInput(
+                "the sparse stage client reads the Jacobian from the problem's JVP callback".into(),
+            )
+        })?;
+        self.linearize_with_jvp(t, y, jvp, counters)
     }
 
     /// `W = I/(h gamma) - J` on the stored entries and its numeric LU.
@@ -630,11 +645,19 @@ impl StageLinearSystem for VerifiedCurrentSparseClient {
             });
             Ok(())
         } else {
+            let jvp_cb = Arc::clone(jvp);
+            self.state_clean_for_factor = false;
+            self.last_inv_h_gamma_bits = None;
             self.update_stats(|s| {
                 s.residual_rejections += 1;
+                s.linearize_calls += 1;
                 s.factor_calls += 1;
             });
+            self.inner
+                .linearize_with_jvp(t, &self.last_y, &jvp_cb, counters)?;
             self.inner.factor(inv_h_gamma, counters)?;
+            self.state_clean_for_factor = true;
+            self.last_inv_h_gamma_bits = Some(inv_h_gamma.to_bits());
             b.copy_from_slice(&self.orig_b);
             self.inner.solve_in_place(b, counters)
         }

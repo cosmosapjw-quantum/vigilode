@@ -669,6 +669,113 @@ impl Rodas5p {
         Self::solve_stage_client_internal(problem, t_span, y0, opts, client, None)
     }
 
+    /// Opt-in solve using a [`rodas5p_integrators::VerifiedCurrentSparseClient`], returning
+    /// the [`Solution`] together with the reclaimed client (numeric state reset, symbolic LU
+    /// retained) so warm diagnostic ablations isolate `numeric_refresh = verified_current`
+    /// without discarding symbolic reuse.
+    pub fn solve_verified_current_sparse(
+        problem: &Problem,
+        t_span: (f64, f64),
+        y0: &[f64],
+        opts: &Options,
+        mut client: rodas5p_integrators::VerifiedCurrentSparseClient,
+    ) -> Result<(Solution, rodas5p_integrators::VerifiedCurrentSparseClient), SolveError> {
+        use std::sync::{Arc, Mutex, PoisonError};
+
+        client.reset_numeric_state();
+        let colours = client.inner().colours();
+        let stored_entries = client.inner().stored_entries();
+        let lu_path: crate::SparseLuPathRecord = client.inner().lu_path().into();
+
+        struct ReturningVerifiedClient {
+            inner: Option<rodas5p_integrators::VerifiedCurrentSparseClient>,
+            slot: Arc<Mutex<Option<rodas5p_integrators::VerifiedCurrentSparseClient>>>,
+        }
+        impl Drop for ReturningVerifiedClient {
+            fn drop(&mut self) {
+                if let Some(c) = self.inner.take() {
+                    *self.slot.lock().unwrap_or_else(PoisonError::into_inner) = Some(c);
+                }
+            }
+        }
+        impl rodas5p_integrators::StageLinearSystem for ReturningVerifiedClient {
+            fn dimension(&self) -> usize {
+                self.inner
+                    .as_ref()
+                    .expect("verified client present")
+                    .dimension()
+            }
+            fn linearize(
+                &mut self,
+                problem: &OdeProblem,
+                t: f64,
+                y: &[f64],
+                counters: &mut WorkCounters,
+            ) -> CoreResult<()> {
+                self.inner
+                    .as_mut()
+                    .expect("verified client present")
+                    .linearize(problem, t, y, counters)
+            }
+            fn begin_attempt(&mut self, t: f64, y: &[f64], h: f64) -> CoreResult<()> {
+                self.inner
+                    .as_mut()
+                    .expect("verified client present")
+                    .begin_attempt(t, y, h)
+            }
+            fn factor(&mut self, inv_h_gamma: f64, counters: &mut WorkCounters) -> CoreResult<()> {
+                self.inner
+                    .as_mut()
+                    .expect("verified client present")
+                    .factor(inv_h_gamma, counters)
+            }
+            fn solve_in_place(
+                &mut self,
+                b: &mut [f64],
+                counters: &mut WorkCounters,
+            ) -> CoreResult<()> {
+                self.inner
+                    .as_mut()
+                    .expect("verified client present")
+                    .solve_in_place(b, counters)
+            }
+        }
+
+        let slot = Arc::new(Mutex::new(None));
+        let wrapped: Box<dyn rodas5p_integrators::StageLinearSystem> =
+            Box::new(ReturningVerifiedClient {
+                inner: Some(client),
+                slot: Arc::clone(&slot),
+            });
+        let (mut sol, returned_box) = Self::solve_stage_client_internal(
+            problem,
+            t_span,
+            y0,
+            opts,
+            wrapped,
+            Some((colours, stored_entries, lu_path)),
+        )?;
+        drop(returned_box);
+        let mut returned = slot
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take()
+            .expect("verified sparse client returned on drop");
+        returned.reset_numeric_state();
+        if let DriverWork::SparseClient {
+            colours: c,
+            stored_entries: s,
+            lu_path: p,
+            ..
+        } = &mut sol.stats.driver_work
+        {
+            *c = colours;
+            *s = stored_entries;
+            *p = lu_path;
+        }
+        Ok((sol, returned))
+    }
+
     fn solve_stage_client_internal(
         problem: &Problem,
         t_span: (f64, f64),

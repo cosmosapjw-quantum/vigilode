@@ -850,6 +850,7 @@ fn counters_json(
         "direct_solve_calls": c.direct_solve_calls + probe_work.direct_solve_calls,
         "linear_iterations": c.linear_iterations + probe_work.linear_iterations,
         "linear_matvecs": c.linear_matvecs + probe_work.linear_matvecs,
+        "solver_preconditioner_apps": c.preconditioner_apps,
         "preconditioner_apps": c.preconditioner_apps + probe_work.preconditioner_apps,
         "linear_solve_failures": c.linear_solve_failures + probe_work.linear_solve_failures,
         "ft_calls": c.ft_calls + probe_work.ft_calls,
@@ -973,8 +974,9 @@ fn run_single_arm_execution(
                         }
                     }
                     let inner = sparse_cache
-                        .take()
-                        .and_then(|c| c.into_inner())
+                        .as_mut()
+                        .expect("cache populated")
+                        .take_client()
                         .expect("sparse cache inner");
                     let vc = match VerifiedCurrentSparseClient::new(inner, 1.0e-10, 1.0e-14) {
                         Ok(c) => c,
@@ -989,9 +991,15 @@ fn run_single_arm_execution(
                         }
                     };
                     verified_stats_handle = Some(vc.stats_handle());
-                    let res =
-                        Rodas5p::solve_stage_client_opt_in(&problem, span, y0, &opts, Box::new(vc));
-                    res.map(|(sol, _returned)| sol)
+                    match Rodas5p::solve_verified_current_sparse(&problem, span, y0, &opts, vc) {
+                        Ok((sol, returned)) => {
+                            if !cold && let Some(cache) = sparse_cache.as_mut() {
+                                cache.restore_client(returned.into_inner());
+                            }
+                            Ok(sol)
+                        }
+                        Err(e) => Err(e),
+                    }
                 }
                 A2BackendArm::SeparableVerifiedPaired => {
                     match case.separable_stages(BoxTransform::PairedReal) {
@@ -1181,7 +1189,10 @@ fn execute_arm_once(
 
     let (effective_arm, probe_receipt, decision_json) = match arm {
         A2BackendArm::A1Cand2Separator => {
-            let decl = case.declaration(shared_pat);
+            let mut decl = case.declaration(shared_pat);
+            // Match A1's locked dual_a1_routing.rs declaration (A1CostModel does not gate
+            // SeparableDirect on exact_declared/probe_rho_sep).
+            decl.has_separable_direct = false;
             let pc = case.preconditioner();
             let c_r = case.clone();
             let c_j = case.clone();
@@ -1683,11 +1694,139 @@ fn cmd_run_case(args: &[String]) -> Value {
     })
 }
 
+fn parse_arm_rtol_spec(spec: &str) -> (A2BackendArm, f64) {
+    let (arm_s, rtol_s) = spec
+        .split_once(':')
+        .or_else(|| spec.split_once('='))
+        .expect("arm:rtol pair");
+    let arm = A2BackendArm::from_str(arm_s).expect("valid A2 arm");
+    let rtol: f64 = rtol_s.parse().expect("valid rtol");
+    (arm, rtol)
+}
+
+fn cmd_bench(args: &[String]) -> Value {
+    assert!(
+        args.len() >= 4,
+        "usage: bench <CASE_ID> <WARMUPS> <BLOCKS> <arm1:rtol1> [<arm2:rtol2> ...]"
+    );
+    let case = Arc::new(TrainingCase::from_id(&args[0]));
+    let warmups: usize = args[1].parse().expect("valid warmups");
+    let blocks: usize = args[2].parse().expect("valid blocks");
+    let pairs: Vec<(A2BackendArm, f64)> =
+        args[3..].iter().map(|s| parse_arm_rtol_spec(s)).collect();
+    let shared_pat = case.pattern();
+    let k = pairs.len();
+
+    let mut caches: Vec<Option<PreparedSparseCache>> = pairs
+        .iter()
+        .map(|&(arm, _)| {
+            if matches!(
+                arm,
+                A2BackendArm::SparseLuSymReuse | A2BackendArm::VerifiedCurrentSparse
+            ) {
+                Some(
+                    PreparedSparseCache::new(&shared_pat, SparseLuPath::FlopThreshold)
+                        .expect("valid sparse cache"),
+                )
+            } else {
+                None
+            }
+        })
+        .collect();
+
+    // Warmup all arms in interleaved order to stabilize CPU frequency and caches.
+    for _ in 0..warmups {
+        for idx in 0..k {
+            let (arm, rtol) = pairs[idx];
+            let atol = 1.0e-3 * rtol;
+            let _ = execute_arm_once(&case, arm, rtol, atol, false, &shared_pat, &mut caches[idx]);
+        }
+    }
+
+    let mut wall_samples: Vec<Vec<u64>> = vec![Vec::with_capacity(blocks); k];
+    let mut cpu_samples: Vec<Vec<u64>> = vec![Vec::with_capacity(blocks); k];
+    let mut last_outs: Vec<Value> = vec![Value::Null; k];
+    let mut block_orders: Vec<Vec<String>> = Vec::with_capacity(blocks);
+
+    for b in 0..blocks.max(1) {
+        let mut order = Vec::with_capacity(k);
+        for offset in 0..k {
+            let idx = (b + offset) % k;
+            let (arm, rtol) = pairs[idx];
+            let atol = 1.0e-3 * rtol;
+            order.push(arm.as_str().to_string());
+            let w0 = Instant::now();
+            let c0 = process_cpu_ns();
+            let out =
+                execute_arm_once(&case, arm, rtol, atol, false, &shared_pat, &mut caches[idx]);
+            let wall_ns = w0.elapsed().as_nanos() as u64;
+            let cpu_ns = process_cpu_ns().saturating_sub(c0);
+            assert_eq!(
+                out["success"].as_bool(),
+                Some(true),
+                "interleaved bench block failed for {} on {}: {}",
+                arm.as_str(),
+                case.id(),
+                out
+            );
+            wall_samples[idx].push(wall_ns);
+            cpu_samples[idx].push(cpu_ns);
+            last_outs[idx] = out;
+        }
+        block_orders.push(order);
+    }
+
+    let mut arms_map = serde_json::Map::new();
+    for idx in 0..k {
+        let (arm, rtol) = pairs[idx];
+        let atol = 1.0e-3 * rtol;
+        let (_out, alloc_stats) = with_alloc_tracking(true, || {
+            execute_arm_once(&case, arm, rtol, atol, false, &shared_pat, &mut caches[idx])
+        });
+        let last = &last_outs[idx];
+        arms_map.insert(
+            arm.as_str().to_string(),
+            json!({
+                "arm": arm.as_str(),
+                "rtol": rtol,
+                "atol": atol,
+                "status": last["status"],
+                "success": last["success"],
+                "wall_ns_samples": wall_samples[idx],
+                "cpu_ns_samples": cpu_samples[idx],
+                "work": last["work"],
+                "attempts": last["attempts"],
+                "accepted_steps": last["accepted_steps"],
+                "rejected_steps": last["rejected_steps"],
+                "driver": last["driver"],
+                "decision": last["decision"],
+                "probe_stats": last["probe_stats"],
+                "verified_sparse_stats": last["verified_sparse_stats"],
+                "separable_report": last["separable_report"],
+                "alloc_audit": alloc_stats,
+                "peak_rss_kb": peak_rss_kb(),
+            }),
+        );
+    }
+
+    json!({
+        "schema": "vigilode-dual-a2-bench-v1",
+        "timing_authority": "diagnostic_only",
+        "case": case.id(),
+        "geometry": case.geometry_label(),
+        "n": case.n(),
+        "warmups": warmups,
+        "blocks": blocks,
+        "block_orders": block_orders,
+        "arms": arms_map,
+    })
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     assert!(
         !args.is_empty(),
-        "subcommand required: source|physics-check|stage-econ|run-case"
+        "subcommand required: source|physics-check|stage-econ|run-case|bench"
     );
     match args[0].as_str() {
         "source" => {
@@ -1728,6 +1867,7 @@ fn main() {
         "physics-check" => println!("{}", cmd_physics_check()),
         "stage-econ" => println!("{}", cmd_stage_econ()),
         "run-case" => println!("{}", cmd_run_case(&args[1..])),
+        "bench" => println!("{}", cmd_bench(&args[1..])),
         other => panic!("unknown subcommand: {other}"),
     }
 }
