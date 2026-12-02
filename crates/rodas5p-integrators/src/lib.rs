@@ -158,6 +158,13 @@ mod unified_screen;
 mod v38d_performance_tournament;
 mod w5_frozen;
 
+// Constructive low-depth exact-J ROW drivers (Dual-Track G2), opt-in.
+pub mod low_depth_row;
+pub use low_depth_row::{
+    LowDepthRowConfig, LowDepthRowDepthStats, LowDepthRowFastWorkspace, LowDepthRowKind,
+    LowDepthRowResult, LowDepthRowTableau, integrate_low_depth_row_mf_observed,
+};
+
 // Frozen-matrix W-method driver (plan VIGILODE-UC-20261201, node UC-W1), opt-in.
 pub use w5_frozen::{
     W5_D6_GAMMA, W5_D6_STAGES, W5_FROZEN_DRIVER_ID, W5_FROZEN_KAPPA_MAX, W5_FROZEN_MAX_AGE,
