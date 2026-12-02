@@ -215,6 +215,7 @@ pub mod registry;
 pub mod release_endpoint;
 pub mod release_mol;
 pub mod routing_a1;
+pub mod routing_a2;
 mod selection;
 pub mod selection_evidence;
 mod session;

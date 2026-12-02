@@ -1216,6 +1216,137 @@ impl DefectCorrectionWorkspace {
         }
         Ok(None)
     }
+
+    /// Continue bounded defect correction from an already-computed Attempt-1 Stage-0
+    /// `(u0, r0)` probe receipt, skipping the `j = 0` evaluation.
+    #[allow(clippy::too_many_arguments)]
+    fn propose_from_stage0_receipt(
+        &mut self,
+        op: &dyn LinearOperator,
+        pc: &mut dyn StagePreconditioner,
+        shift: f64,
+        cap: u8,
+        rhs: &[f64],
+        r0: &[f64],
+        r0_norm: f64,
+        config: &GmresConfig,
+        output: &mut [f64],
+        work: &mut StagePreconditionerWork,
+        counters: &mut WorkCounters,
+    ) -> CoreResult<Option<GmresIntoReport>> {
+        self.warm_start = false;
+        config.validate()?;
+        if !rhs.iter().all(|x| x.is_finite()) {
+            return Err(CoreError::NonFinite("defect correction RHS".into()));
+        }
+        let right_norm = safe_l2(rhs);
+        let threshold = config.atol.max(config.rtol * right_norm);
+        if !right_norm.is_finite() || !threshold.is_finite() {
+            return Err(CoreError::InvalidInput(
+                "nonfinite defect correction target".into(),
+            ));
+        }
+        let before = *counters;
+        self.statistics.trials += 1;
+        self.coordinate.clear();
+        self.coordinate.extend_from_slice(rhs);
+        self.residual.clear();
+        self.residual.extend_from_slice(r0);
+        let mut norm = r0_norm;
+        for j in 1..=cap {
+            for (v, r) in self.coordinate.iter_mut().zip(&self.residual) {
+                *v += r;
+            }
+            if !self.coordinate.iter().all(|x| x.is_finite()) {
+                self.statistics.cold_fallbacks += 1;
+                return Ok(None);
+            }
+            output.copy_from_slice(&self.coordinate);
+            self.statistics.applications += 1;
+            work.applications += 1;
+            counters.preconditioner_apps += 1;
+            counters.preconditioner_vectors += 1;
+            pc.apply(output)?;
+            for x in output.iter_mut() {
+                *x *= shift;
+            }
+            if !output.iter().all(|x| x.is_finite()) {
+                return Err(CoreError::NonFinite(
+                    "defect correction inverse action".into(),
+                ));
+            }
+            self.statistics.residual_checks += 1;
+            apply_counted(
+                op,
+                output,
+                &mut self.residual,
+                counters,
+                ApplyCategory::Krylov,
+            )?;
+            for (r, b) in self.residual.iter_mut().zip(rhs) {
+                *r = b - *r;
+            }
+            norm = safe_l2(&self.residual);
+            if norm.is_finite() && norm <= threshold {
+                self.statistics.admitted[j as usize] += 1;
+                counters.linear_solves += 1;
+                return Ok(Some(GmresIntoReport {
+                    residual_norm: norm,
+                    relative_residual: norm / right_norm.max(f64::MIN_POSITIVE),
+                    iterations: 0,
+                    matvecs: counters.linear_matvecs - before.linear_matvecs,
+                    preconditioner_apps: counters.preconditioner_apps - before.preconditioner_apps,
+                    cycles: 0,
+                    least_squares_solves: 0,
+                    workspace_grew: false,
+                    method: "s04-defect-correction",
+                    initial_residual_norm: right_norm,
+                }));
+            }
+        }
+        self.warm_start = norm.is_finite() && norm < right_norm;
+        if self.warm_start {
+            self.statistics.warm_fallbacks += 1;
+        } else {
+            self.statistics.cold_fallbacks += 1;
+        }
+        Ok(None)
+    }
+}
+
+/// Exact-state Attempt-1 Stage-0 reusable probe receipt (Track A2 contracts `C3` & `R9`).
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Stage0ProbeReceipt {
+    pub t_bits: u64,
+    pub h_bits: u64,
+    pub model_epoch: Option<u64>,
+    pub y_snapshot: Vec<f64>,
+    pub f0: Vec<f64>,
+    pub u0: Vec<f64>,
+    pub r0: Vec<f64>,
+    pub b0_norm: f64,
+    pub r0_norm: f64,
+    pub rel_defect: f64,
+    pub stage0_satisfied: bool,
+    pub charged_work: WorkCounters,
+    pub pc_preparations: u64,
+    pub pc_applications: u64,
+    pub retained_bytes: usize,
+}
+
+/// Telemetry counters for [`Stage0ProbeReceipt`] consumption, exact exits,
+/// warm starts, and invalidations across an integration.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct Stage0ProbeStatistics {
+    pub receipts_offered: u64,
+    pub receipts_consumed: u64,
+    pub stage0_exact_exits: u64,
+    pub stage0_warm_starts: u64,
+    pub receipt_invalidations: u64,
+    pub saved_rhs_evals: u64,
+    pub saved_pc_preparations: u64,
+    pub saved_pc_applications: u64,
+    pub saved_jvps: u64,
 }
 
 /// Work of the stage preconditioner in one integration (node UC-P2).
@@ -1699,8 +1830,11 @@ pub struct Rodas5pMfFastWorkspace {
     stage_preconditioner: Option<Box<dyn StagePreconditioner>>,
     preconditioner_work: StagePreconditionerWork,
     preconditioner_scratch: Vec<f64>,
+    preconditioner_prepared_shift_bits: Option<u64>,
     defect_corrections: u8,
     defect: DefectCorrectionWorkspace,
+    stage0_probe_receipt: Option<Stage0ProbeReceipt>,
+    stage0_probe_stats: Stage0ProbeStatistics,
 }
 
 /// One successful Krylov stage solve's report, as recorded by
@@ -1837,8 +1971,11 @@ impl Clone for Rodas5pMfFastWorkspace {
             stage_preconditioner: self.stage_preconditioner.as_ref().map(|p| p.fork()),
             preconditioner_work: self.preconditioner_work,
             preconditioner_scratch: Vec::new(),
+            preconditioner_prepared_shift_bits: None,
             defect_corrections: self.defect_corrections,
             defect: DefectCorrectionWorkspace::default(),
+            stage0_probe_receipt: None,
+            stage0_probe_stats: self.stage0_probe_stats,
         }
     }
 }
@@ -1943,8 +2080,11 @@ impl Rodas5pMfFastWorkspace {
             stage_preconditioner: None,
             preconditioner_work: StagePreconditionerWork::default(),
             preconditioner_scratch: Vec::new(),
+            preconditioner_prepared_shift_bits: None,
             defect_corrections: 0,
             defect: DefectCorrectionWorkspace::default(),
+            stage0_probe_receipt: None,
+            stage0_probe_stats: Stage0ProbeStatistics::default(),
         })
     }
 
@@ -1990,7 +2130,188 @@ impl Rodas5pMfFastWorkspace {
             }
         }
         self.stage_preconditioner = preconditioner;
+        self.preconditioner_prepared_shift_bits = None;
+        self.stage0_probe_receipt = None;
         Ok(())
+    }
+
+    /// Statistics of [`Stage0ProbeReceipt`] consumption, exact exits, warm starts,
+    /// and invalidations from the current or most recent integration.
+    pub fn stage0_probe_statistics(&self) -> Stage0ProbeStatistics {
+        self.stage0_probe_stats
+    }
+
+    /// Arm or clear an Attempt-1 Stage-0 reusable probe receipt for the next
+    /// integration on this workspace. The receipt is consumed or invalidated at
+    /// Attempt 1 only and never persists across attempts.
+    pub fn set_stage0_probe_receipt(&mut self, receipt: Option<Stage0ProbeReceipt>) {
+        if receipt.is_some() && self.defect.residual.len() != self.n {
+            self.defect.residual.resize(self.n, 0.0);
+        }
+        self.stage0_probe_receipt = receipt;
+    }
+
+    /// Execute at most one live Attempt-1 Stage-0 action at `(t0, y0, h0)` and
+    /// return a [`Stage0ProbeReceipt`] capturing `f0`, `u0 = P^-1 b0`,
+    /// `r0 = b0 - W u0`, `rel_defect`, `stage0_satisfied`, and exact charged work.
+    ///
+    /// Always charges the evaluated RHS, preconditioner, and JVP work to
+    /// `counters` and `self.preconditioner_work` even if the caller later
+    /// discards the receipt or routes to another backend.
+    pub fn probe_stage0_reusable(
+        &mut self,
+        problem: &OdeProblem,
+        t0: f64,
+        y0: &[f64],
+        h0: f64,
+        counters: &mut WorkCounters,
+    ) -> CoreResult<Stage0ProbeReceipt> {
+        validate_strict(problem, &self.config)?;
+        if problem.dimension != self.n {
+            return Err(CoreError::Dimension(
+                "matrix-free workspace/problem dimensions differ".into(),
+            ));
+        }
+        if y0.len() != self.n || !y0.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::InvalidInput(
+                "stage-0 probe requires a finite initial state matching workspace dimension".into(),
+            ));
+        }
+        if !t0.is_finite() {
+            return Err(CoreError::InvalidInput(
+                "stage-0 probe requires finite t0".into(),
+            ));
+        }
+        if !(h0.is_finite() && h0 != 0.0) {
+            return Err(CoreError::InvalidInput(
+                "stage-0 probe requires finite nonzero h0".into(),
+            ));
+        }
+        if self.stage_preconditioner.is_none() {
+            return Err(CoreError::InvalidInput(
+                "stage-0 probe requires an attached stage preconditioner".into(),
+            ));
+        }
+        let gamma = self.gamma;
+        let hg = h0 * gamma;
+        let shift = 1.0 / hg;
+        if !(hg.is_finite() && hg != 0.0 && shift.is_finite() && shift != 0.0) {
+            return Err(CoreError::InvalidInput(
+                "stage-0 probe shift 1/(h0 * gamma) is outside finite nonzero binary64 range"
+                    .into(),
+            ));
+        }
+        let linear_atol = if self.config.atol == 0.0 {
+            0.0
+        } else {
+            raw_absolute_residual_budget(self.config.atol, gamma)?
+        };
+        if self.defect.residual.len() != self.n {
+            self.defect.residual.resize(self.n, 0.0);
+        }
+
+        let mut probe_work = WorkCounters::default();
+        let mut pc_preparations = 0u64;
+        let mut pc_applications = 0u64;
+        let mut f0 = vec![0.0; self.n];
+        let outcome: CoreResult<Stage0ProbeReceipt> = (|| {
+            problem.eval_rhs_into(t0, y0, &mut f0, &mut probe_work)?;
+            let mut b0 = vec![0.0; self.n];
+            for (dst, &fv) in b0.iter_mut().zip(&f0) {
+                *dst = hg * fv;
+            }
+            if !problem.autonomous {
+                let mut ft = vec![0.0; self.n];
+                problem.eval_partial_t_into_with_scratch(
+                    t0,
+                    y0,
+                    &mut ft,
+                    &mut self.stage_state,
+                    &mut self.stage_rhs,
+                    &mut probe_work,
+                )?;
+                let g = hg * h0 * self.gamma_rows[0];
+                for (dst, &ftv) in b0.iter_mut().zip(&ft) {
+                    *dst += g * ftv;
+                }
+            }
+            let pc = self
+                .stage_preconditioner
+                .as_mut()
+                .expect("checked Some above");
+            pc_preparations += 1;
+            self.preconditioner_work.preparations += 1;
+            self.preconditioner_prepared_shift_bits = None;
+            pc.prepare(shift)?;
+            self.preconditioner_prepared_shift_bits = Some(shift.to_bits());
+
+            let mut u0 = b0.clone();
+            pc_applications += 1;
+            self.preconditioner_work.applications += 1;
+            probe_work.preconditioner_apps += 1;
+            probe_work.preconditioner_vectors += 1;
+            pc.apply(&mut u0)?;
+            for x in u0.iter_mut() {
+                *x *= shift;
+            }
+            if !u0.iter().all(|v| v.is_finite()) {
+                return Err(CoreError::NonFinite(
+                    "stage-0 probe preconditioner produced NaN/Inf".into(),
+                ));
+            }
+
+            let jvp = problem.linearize_matrix_free(t0, y0)?;
+            let shifted = ShiftedOperator::new_counted_jvp(None, jvp, h0, gamma)?;
+            let mut w_u0 = vec![0.0; self.n];
+            apply_counted(
+                &shifted,
+                &u0,
+                &mut w_u0,
+                &mut probe_work,
+                ApplyCategory::Krylov,
+            )?;
+            let mut r0 = vec![0.0; self.n];
+            for i in 0..self.n {
+                r0[i] = b0[i] - w_u0[i];
+            }
+
+            let b0_norm = safe_l2(&b0);
+            let r0_norm = safe_l2(&r0);
+            let threshold = linear_atol.max(self.config.rtol * b0_norm);
+            let stage0_satisfied = r0_norm.is_finite()
+                && b0_norm.is_finite()
+                && threshold.is_finite()
+                && r0_norm <= threshold
+                && u0.iter().all(|v| v.is_finite());
+            let rel_defect = if b0_norm > 0.0 {
+                r0_norm / b0_norm
+            } else {
+                r0_norm
+            };
+            let y_snapshot = y0.to_vec();
+            let retained_bytes =
+                (y_snapshot.capacity() + f0.capacity() + u0.capacity() + r0.capacity())
+                    * size_of::<f64>();
+            Ok(Stage0ProbeReceipt {
+                t_bits: t0.to_bits(),
+                h_bits: h0.to_bits(),
+                model_epoch: problem.model_epoch(),
+                y_snapshot,
+                f0,
+                u0,
+                r0,
+                b0_norm,
+                r0_norm,
+                rel_defect,
+                stage0_satisfied,
+                charged_work: probe_work,
+                pc_preparations,
+                pc_applications,
+                retained_bytes,
+            })
+        })();
+        counters.accumulate(probe_work);
+        outcome
     }
 
     /// Research-only bounded proposal before the right-preconditioned GMRES.
@@ -2738,6 +3059,7 @@ impl Rodas5pMfFastWorkspace {
         self.stage_solve_policy_statistics = MfStageSolveStatistics::default();
         self.preconditioner_work = StagePreconditionerWork::default();
         self.defect.statistics = DefectCorrectionStatistics::default();
+        self.stage0_probe_stats = Stage0ProbeStatistics::default();
         if let Some(records) = self.stage_solve_records.as_mut() {
             records.clear();
         }
@@ -3246,6 +3568,7 @@ impl Rodas5pMfFastWorkspace {
         rtol: f64,
         counters: &mut WorkCounters,
     ) -> CoreResult<f64> {
+        let probe_receipt = self.stage0_probe_receipt.take();
         let (n, s, gamma) = (self.n, self.s, self.gamma);
         validate_strict(problem, &self.config)?;
         if let Some(projection) = self.current_w_projection.as_mut() {
@@ -3308,6 +3631,28 @@ impl Rodas5pMfFastWorkspace {
             return Err(CoreError::InvalidInput("invalid initial state".into()));
         }
         let epoch = problem.model_epoch();
+        let matched_receipt = if let Some(rcpt) = probe_receipt {
+            self.stage0_probe_stats.receipts_offered += 1;
+            let matches = rcpt.t_bits == t.to_bits()
+                && rcpt.h_bits == h.to_bits()
+                && rcpt.model_epoch == epoch
+                && rcpt.y_snapshot.len() == y.len()
+                && rcpt
+                    .y_snapshot
+                    .iter()
+                    .zip(y)
+                    .all(|(a, b)| a.to_bits() == b.to_bits())
+                && self.stage_preconditioner.is_some();
+            if matches {
+                self.stage0_probe_stats.receipts_consumed += 1;
+                Some(rcpt)
+            } else {
+                self.stage0_probe_stats.receipt_invalidations += 1;
+                None
+            }
+        } else {
+            None
+        };
         let same_state = self.cached_t_bits == t.to_bits()
             && self.cached_epoch == epoch
             && self
@@ -3325,7 +3670,12 @@ impl Rodas5pMfFastWorkspace {
             // failed f_t must never be paired with the old state's operator.
             self.jvp = None;
             self.cached_callbacks = None;
-            problem.eval_rhs_into(t, y, &mut self.f0, counters)?;
+            if let Some(rcpt) = matched_receipt.as_ref() {
+                self.f0.copy_from_slice(&rcpt.f0);
+                self.stage0_probe_stats.saved_rhs_evals += 1;
+            } else {
+                problem.eval_rhs_into(t, y, &mut self.f0, counters)?;
+            }
             if problem.autonomous {
                 self.ft.fill(0.0);
             } else {
@@ -3385,8 +3735,16 @@ impl Rodas5pMfFastWorkspace {
         // Node UC-P2: `None` by default, and then nothing here runs.
         let preconditioner_shift = 1.0 / hg;
         if let Some(preconditioner) = self.stage_preconditioner.as_mut() {
-            self.preconditioner_work.preparations += 1;
-            preconditioner.prepare(preconditioner_shift)?;
+            if matched_receipt.is_some()
+                && self.preconditioner_prepared_shift_bits == Some(preconditioner_shift.to_bits())
+            {
+                self.stage0_probe_stats.saved_pc_preparations += 1;
+            } else {
+                self.preconditioner_work.preparations += 1;
+                self.preconditioner_prepared_shift_bits = None;
+                preconditioner.prepare(preconditioner_shift)?;
+                self.preconditioner_prepared_shift_bits = Some(preconditioner_shift.to_bits());
+            }
         }
         if staged {
             self.attempt_charge = 0.0;
@@ -3564,6 +3922,34 @@ impl Rodas5pMfFastWorkspace {
                 }
             }
             if self.gmres_into && self.config.method == LinearMethod::Gmres {
+                if i == 0
+                    && let Some(rcpt) = matched_receipt.as_ref()
+                    && rcpt.stage0_satisfied
+                {
+                    self.u[..n].copy_from_slice(&rcpt.u0);
+                    counters.linear_solves += 1;
+                    self.stage0_probe_stats.stage0_exact_exits += 1;
+                    self.stage0_probe_stats.saved_pc_applications += 1;
+                    self.stage0_probe_stats.saved_jvps += 1;
+                    self.stage_solve_policy_statistics.completed_solves += 1;
+                    if let Some(log) = self.solve_log.as_mut() {
+                        log.push(StageSolveLogEntry::new(rcpt.r0_norm, rcpt.rel_defect, 0));
+                    }
+                    if let Some(records) = self.stage_solve_records.as_mut() {
+                        let threshold = linear_atol.max(gmres_config.rtol * rcpt.b0_norm);
+                        records.push(MfStageSolveRecord {
+                            stage: 0,
+                            right_norm: rcpt.b0_norm,
+                            threshold,
+                            residual_norm: rcpt.r0_norm,
+                            projected_residual: f64::NAN,
+                            columns: 0,
+                            cycles: 0,
+                            failed_confirmations: 0,
+                        });
+                    }
+                    continue;
+                }
                 let (done, rest) = self.u.split_at_mut(i * n);
                 let stage = &mut rest[..n];
                 let x0 = match self.start_policy {
@@ -3587,21 +3973,47 @@ impl Rodas5pMfFastWorkspace {
                 } else {
                     x0
                 };
+                let mut stage0_warm_started = false;
                 let proposal_report = if self.defect_corrections != 0 {
-                    self.defect.propose(
-                        &shifted,
-                        self.stage_preconditioner
-                            .as_mut()
-                            .expect("validated slot")
-                            .as_mut(),
-                        preconditioner_shift,
-                        self.defect_corrections,
-                        &self.stage_rhs,
-                        &gmres_config,
-                        stage,
-                        &mut self.preconditioner_work,
-                        counters,
-                    )?
+                    if i == 0
+                        && let Some(rcpt) = matched_receipt.as_ref()
+                    {
+                        stage0_warm_started = true;
+                        self.stage0_probe_stats.stage0_warm_starts += 1;
+                        self.stage0_probe_stats.saved_pc_applications += 1;
+                        self.stage0_probe_stats.saved_jvps += 1;
+                        self.defect.propose_from_stage0_receipt(
+                            &shifted,
+                            self.stage_preconditioner
+                                .as_mut()
+                                .expect("validated slot")
+                                .as_mut(),
+                            preconditioner_shift,
+                            self.defect_corrections,
+                            &self.stage_rhs,
+                            &rcpt.r0,
+                            rcpt.r0_norm,
+                            &gmres_config,
+                            stage,
+                            &mut self.preconditioner_work,
+                            counters,
+                        )?
+                    } else {
+                        self.defect.propose(
+                            &shifted,
+                            self.stage_preconditioner
+                                .as_mut()
+                                .expect("validated slot")
+                                .as_mut(),
+                            preconditioner_shift,
+                            self.defect_corrections,
+                            &self.stage_rhs,
+                            &gmres_config,
+                            stage,
+                            &mut self.preconditioner_work,
+                            counters,
+                        )?
+                    }
                 } else if let Some(proposal) = self.directional_quadratic {
                     try_directional_quadratic(
                         &shifted,
@@ -3642,43 +4054,126 @@ impl Rodas5pMfFastWorkspace {
                             // Node UC-P2: GMRES on `W P^-1` gives `v`, the stage is
                             // `P^-1 v`. The kernel's residual `b - W (P^-1 v)` is the
                             // true residual of the stage returned.
-                            let operator = RightPreconditionedOperator {
-                                inner: &shifted,
-                                shift: preconditioner_shift,
-                                state: Mutex::new(RightPreconditionedState {
-                                    preconditioner: preconditioner.as_mut(),
-                                    scratch: &mut self.preconditioner_scratch,
-                                    applications: 0,
-                                }),
+                            let mut run_precond_gmres =
+                                |rhs_vec: &[f64],
+                                 init_x0: Option<&[f64]>,
+                                 cfg: &GmresConfig,
+                                 out: &mut [f64],
+                                 ctrs: &mut WorkCounters| {
+                                    let operator = RightPreconditionedOperator {
+                                        inner: &shifted,
+                                        shift: preconditioner_shift,
+                                        state: Mutex::new(RightPreconditionedState {
+                                            preconditioner: preconditioner.as_mut(),
+                                            scratch: &mut self.preconditioner_scratch,
+                                            applications: 0,
+                                        }),
+                                    };
+                                    let outcome = self.staged.solve_column_tested_into(
+                                        &operator,
+                                        rhs_vec,
+                                        init_x0,
+                                        cfg,
+                                        first_cycle,
+                                        self.residual_accounting,
+                                        out,
+                                        ctrs,
+                                        None,
+                                    );
+                                    let mut state = operator
+                                        .state
+                                        .into_inner()
+                                        .unwrap_or_else(std::sync::PoisonError::into_inner);
+                                    let outcome = outcome.and_then(|solved| {
+                                        state.apply_in_place(preconditioner_shift, out)?;
+                                        Ok(solved)
+                                    });
+                                    let applications = state.applications;
+                                    self.preconditioner_work.applications += applications;
+                                    ctrs.preconditioner_apps += applications;
+                                    ctrs.preconditioner_vectors += applications;
+                                    outcome
+                                };
+                            let warm_rcpt = if i == 0 && !stage0_warm_started {
+                                matched_receipt.as_ref()
+                            } else {
+                                None
                             };
-                            let outcome = self.staged.solve_column_tested_into(
-                                &operator,
-                                &self.stage_rhs,
-                                if self.defect_corrections != 0 && self.defect.warm_start {
-                                    Some(&self.defect.coordinate)
+                            if let Some(rcpt) = warm_rcpt {
+                                let target_threshold =
+                                    linear_atol.max(gmres_config.rtol * rcpt.b0_norm);
+                                let corr_config = GmresConfig {
+                                    rtol: 0.0,
+                                    atol: target_threshold,
+                                    ..gmres_config
+                                };
+                                let warm_res = run_precond_gmres(
+                                    &rcpt.r0,
+                                    None,
+                                    &corr_config,
+                                    stage,
+                                    counters,
+                                );
+                                let verified = if let Ok(mut solved) = warm_res {
+                                    for (s_i, &u0_i) in stage.iter_mut().zip(&rcpt.u0) {
+                                        *s_i += u0_i;
+                                    }
+                                    apply_counted(
+                                        &shifted,
+                                        stage,
+                                        &mut self.defect.residual,
+                                        counters,
+                                        ApplyCategory::Krylov,
+                                    )?;
+                                    for (r, &b) in
+                                        self.defect.residual.iter_mut().zip(&self.stage_rhs)
+                                    {
+                                        *r = b - *r;
+                                    }
+                                    let verified_norm = safe_l2(&self.defect.residual);
+                                    if verified_norm.is_finite()
+                                        && verified_norm <= target_threshold
+                                        && stage.iter().all(|v| v.is_finite())
+                                    {
+                                        self.stage0_probe_stats.stage0_warm_starts += 1;
+                                        self.stage0_probe_stats.saved_pc_applications += 1;
+                                        self.stage0_probe_stats.saved_jvps += 1;
+                                        solved.right_norm = rcpt.b0_norm;
+                                        solved.threshold = target_threshold;
+                                        solved.residual_norm = verified_norm;
+                                        solved.initial_residual_norm = rcpt.r0_norm;
+                                        Some(solved)
+                                    } else {
+                                        None
+                                    }
                                 } else {
                                     None
-                                },
-                                &gmres_config,
-                                first_cycle,
-                                self.residual_accounting,
-                                stage,
-                                counters,
-                                None,
-                            );
-                            let mut state = operator
-                                .state
-                                .into_inner()
-                                .unwrap_or_else(std::sync::PoisonError::into_inner);
-                            let outcome = outcome.and_then(|solved| {
-                                state.apply_in_place(preconditioner_shift, stage)?;
-                                Ok(solved)
-                            });
-                            let applications = state.applications;
-                            self.preconditioner_work.applications += applications;
-                            counters.preconditioner_apps += applications;
-                            counters.preconditioner_vectors += applications;
-                            outcome?
+                                };
+                                match verified {
+                                    Some(solved) => solved,
+                                    None => run_precond_gmres(
+                                        &self.stage_rhs,
+                                        None,
+                                        &gmres_config,
+                                        stage,
+                                        counters,
+                                    )?,
+                                }
+                            } else {
+                                let warm_x0 =
+                                    if self.defect_corrections != 0 && self.defect.warm_start {
+                                        Some(self.defect.coordinate.as_slice())
+                                    } else {
+                                        None
+                                    };
+                                run_precond_gmres(
+                                    &self.stage_rhs,
+                                    warm_x0,
+                                    &gmres_config,
+                                    stage,
+                                    counters,
+                                )?
+                            }
                         }
                     };
                     adaptive_detail = Some((
@@ -4159,6 +4654,71 @@ pub struct Rodas5pMfPreconditionedResult {
     pub work: StagePreconditionerWork,
     /// Counts of the stage solves.
     pub stage_solves: MfStageSolveStatistics,
+}
+
+/// A run of [`integrate_rodas5p_mf_fast_observed_preconditioned_with_probe`].
+#[derive(Clone, Debug)]
+pub struct Rodas5pMfPreconditionedProbeResult {
+    /// Preconditioned integration result (`inner.result.observed.counters` counts the
+    /// integration loop only; any prior `probe_stage0_reusable` call charged its work
+    /// into the caller's `counters`).
+    pub inner: Rodas5pMfPreconditionedResult,
+    /// Defect-correction statistics when `defect_corrections > 0`.
+    pub defect_corrections: DefectCorrectionStatistics,
+    /// Attempt-1 Stage-0 probe receipt statistics.
+    pub probe_stats: Stage0ProbeStatistics,
+}
+
+/// Opt-in preconditioned matrix-free RODAS5P integration with defect-correction
+/// cap, residual accounting, and an optional Attempt-1 [`Stage0ProbeReceipt`].
+#[allow(clippy::too_many_arguments)]
+pub fn integrate_rodas5p_mf_fast_observed_preconditioned_with_probe(
+    problem: &OdeProblem,
+    t_span: (f64, f64),
+    y0: &[f64],
+    adaptive: &AdaptiveStepConfig,
+    output: &OutputSchedule,
+    options: MfPreconditionedOptions,
+    defect_corrections: u8,
+    residual_accounting: ResidualAccounting,
+    probe_receipt: Option<Stage0ProbeReceipt>,
+) -> CoreResult<Rodas5pMfPreconditionedProbeResult> {
+    let MfPreconditionedOptions {
+        linear,
+        policy,
+        preconditioner,
+    } = options;
+    if !policy.is_adaptive() {
+        return Err(CoreError::InvalidInput(
+            "a stage preconditioner needs a column-tested stage-solve policy".into(),
+        ));
+    }
+    let preconditioner_id = preconditioner.id();
+    let mut work = Rodas5pMfFastWorkspace::new(problem, &linear)?;
+    work.set_gmres_into(true);
+    work.set_stage_solve_policy(policy)?;
+    work.set_stage_preconditioner(Some(preconditioner))?;
+    work.set_residual_accounting(residual_accounting);
+    work.set_defect_corrections(defect_corrections)?;
+    work.set_stage0_probe_receipt(probe_receipt);
+    let (result, ..) = work.integrate_observed_with_observer(
+        problem,
+        t_span,
+        y0,
+        adaptive,
+        output,
+        &mut |_, _, _, _, _| {},
+    )?;
+    Ok(Rodas5pMfPreconditionedProbeResult {
+        inner: Rodas5pMfPreconditionedResult {
+            result,
+            preconditioner: preconditioner_id,
+            work: work.stage_preconditioner_work(),
+            stage_solves: work.stage_solve_policy_statistics(),
+        },
+        defect_corrections: work.defect_correction_statistics(),
+        probe_stats: work.stage0_probe_statistics(),
+    })
 }
 
 /// Called after every attempt with the attempt's `t`, `y` and step, its

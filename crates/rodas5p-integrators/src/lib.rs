@@ -188,10 +188,13 @@ pub use rodas5p_fast_dense::{
 pub use rodas5p_matrix_free_fast::{
     DefectCorrectionStatistics, MfPreconditionedOptions, MfStageSolvePolicy, MfStageSolveRecord,
     MfStageSolveStatistics, RODAS5P_MF_FAST_ADAPTIVE_DRIVER_ID,
-    RODAS5P_MF_FAST_PRECONDITIONED_DRIVER_ID, Rodas5pMfPreconditionedResult, StagePreconditioner,
+    RODAS5P_MF_FAST_PRECONDITIONED_DRIVER_ID, Rodas5pMfPreconditionedProbeResult,
+    Rodas5pMfPreconditionedResult, Stage0ProbeReceipt, Stage0ProbeStatistics, StagePreconditioner,
     StagePreconditionerWork, integrate_rodas5p_mf_fast_observed_preconditioned,
+    integrate_rodas5p_mf_fast_observed_preconditioned_with_probe,
     integrate_rodas5p_mf_fast_observed_with_stage_solve_policy,
 };
+pub use stage_clients::{VerifiedCurrentSparseClient, VerifiedCurrentSparseStats};
 
 #[cfg(feature = "audit2-bateman-authority")]
 pub use audit2_bateman_real_client_research::{

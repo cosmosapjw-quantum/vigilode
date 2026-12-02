@@ -41,10 +41,14 @@
 //!
 //! Nothing here is selected by default.
 
-use rodas5p_core::{CoreError, CoreResult, SparseDirectSolver, WorkCounters};
+use std::sync::{Arc, Mutex, PoisonError};
+
+use rodas5p_core::{CoreError, CoreResult, SparseDirectSolver, WorkCounters, safe_l2};
 pub use rodas5p_core::{SparseLuPath, SparseSymbolicReport};
+use serde::Serialize;
 
 use super::assembly::{SparsityPattern, colour_columns, colouring_is_valid};
+use crate::problem::JvpFn;
 use crate::{OdeProblem, StageLinearSystem};
 
 /// Identifier of [`SparseLuStageClient`] for run records.
@@ -212,6 +216,45 @@ impl SparseLuStageClient {
         self.row_idx.len()
     }
 
+    /// Whether a numeric factorization of `W` is currently held.
+    pub fn is_factored(&self) -> bool {
+        self.factored
+    }
+
+    /// Approximate retained heap bytes of symbolic, pattern, and numeric buffers.
+    pub fn retained_bytes(&self) -> usize {
+        let rep = self.solver.symbolic_report();
+        let group_bytes: usize = self
+            .groups
+            .iter()
+            .map(|g| g.capacity() * size_of::<usize>())
+            .sum();
+        self.col_ptr.capacity() * size_of::<usize>()
+            + self.row_idx.capacity() * size_of::<usize>()
+            + self.declared.capacity() * size_of::<bool>()
+            + self.diagonal.capacity() * size_of::<usize>()
+            + self.groups.capacity() * size_of::<Vec<usize>>()
+            + group_bytes
+            + self.jacobian.capacity() * size_of::<f64>()
+            + self.w.capacity() * size_of::<f64>()
+            + self.seed.capacity() * size_of::<f64>()
+            + self.product.capacity() * size_of::<f64>()
+            + self.covered.capacity() * size_of::<usize>()
+            + rep.numeric_scratch_bytes
+            + rep.solve_scratch_bytes
+    }
+
+    /// Clear all numeric state (`factored`, Jacobian values, `W` values, coverage
+    /// scratch) while preserving the fixed symbolic LU analysis and colouring plan,
+    /// so a prepared client can be safely reused across integrations with zero
+    /// stale numeric factors.
+    pub fn reset_numeric_state(&mut self) {
+        self.factored = false;
+        self.jacobian.fill(0.0);
+        self.w.fill(0.0);
+        self.covered.fill(usize::MAX);
+    }
+
     /// The Jacobian entry `(row, column)` at the last linearized state, if
     /// the pattern declares it.
     pub fn jacobian_entry(&self, row: usize, column: usize) -> Option<f64> {
@@ -323,5 +366,277 @@ impl StageLinearSystem for SparseLuStageClient {
                 CoreError::NonFinite(message) => CoreError::LinearSolve(message),
                 other => other,
             })
+    }
+}
+
+/// Statistics recorded by [`VerifiedCurrentSparseClient`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct VerifiedCurrentSparseStats {
+    /// Number of full CPR-coloured JVP linearizations performed.
+    pub linearize_calls: u64,
+    /// Number of numeric sparse LU factorizations performed.
+    pub factor_calls: u64,
+    /// Number of same-`(t, y, epoch, shift)` numeric factor reuses confirmed by live JVP residual.
+    pub verified_reuses: u64,
+    /// Number of times cached state `(t, y, epoch)` did not match on `linearize`.
+    pub state_invalidations: u64,
+    /// Number of times cached shift `1/(h gamma)` did not match on `factor`.
+    pub shift_invalidations: u64,
+    /// Number of candidate factor reuses rejected by live JVP residual and refactored.
+    pub residual_rejections: u64,
+    /// Number of live JVP evaluations performed for residual verification.
+    pub verification_jvps: u64,
+}
+
+/// Opt-in sparse LU stage client that only skips linearization/factorization when
+/// `(t, y, model_epoch, 1/(h gamma))` matches bit-for-bit AND verifies any reused
+/// numeric factor against a live JVP residual on `solve_in_place`.
+///
+/// Nothing selects this client by default.
+pub struct VerifiedCurrentSparseClient {
+    inner: SparseLuStageClient,
+    last_t_bits: Option<u64>,
+    last_y: Vec<f64>,
+    last_inv_h_gamma_bits: Option<u64>,
+    last_inv_h_gamma: f64,
+    last_epoch: Option<u64>,
+    last_jvp: Option<JvpFn>,
+    residual_rtol: f64,
+    residual_atol: f64,
+    verify_buf: Vec<f64>,
+    orig_b: Vec<f64>,
+    pending_verify: bool,
+    state_clean_for_factor: bool,
+    stats: Arc<Mutex<VerifiedCurrentSparseStats>>,
+}
+
+impl VerifiedCurrentSparseClient {
+    /// Wrap `inner` with live-JVP residual tolerances `(residual_rtol, residual_atol)`.
+    pub fn new(
+        inner: SparseLuStageClient,
+        residual_rtol: f64,
+        residual_atol: f64,
+    ) -> CoreResult<Self> {
+        Self::with_shared_stats(
+            inner,
+            residual_rtol,
+            residual_atol,
+            Arc::new(Mutex::new(VerifiedCurrentSparseStats::default())),
+        )
+    }
+
+    /// As [`Self::new`], sharing `stats` so callers can inspect counters after moving
+    /// the boxed client into the driver.
+    pub fn with_shared_stats(
+        inner: SparseLuStageClient,
+        residual_rtol: f64,
+        residual_atol: f64,
+        stats: Arc<Mutex<VerifiedCurrentSparseStats>>,
+    ) -> CoreResult<Self> {
+        if !(residual_rtol.is_finite()
+            && residual_rtol >= 0.0
+            && residual_atol.is_finite()
+            && residual_atol >= 0.0)
+        {
+            return Err(CoreError::InvalidInput(
+                "verified-current sparse tolerances must be finite and nonnegative".into(),
+            ));
+        }
+        let n = inner.dimension();
+        Ok(Self {
+            inner,
+            last_t_bits: None,
+            last_y: vec![0.0; n],
+            last_inv_h_gamma_bits: None,
+            last_inv_h_gamma: 0.0,
+            last_epoch: None,
+            last_jvp: None,
+            residual_rtol,
+            residual_atol,
+            verify_buf: vec![0.0; n],
+            orig_b: vec![0.0; n],
+            pending_verify: false,
+            state_clean_for_factor: false,
+            stats,
+        })
+    }
+
+    /// Snapshot of the current verification and invalidation statistics.
+    pub fn stats(&self) -> VerifiedCurrentSparseStats {
+        *self.stats.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Handle to the shared statistics cell.
+    pub fn stats_handle(&self) -> Arc<Mutex<VerifiedCurrentSparseStats>> {
+        Arc::clone(&self.stats)
+    }
+
+    /// Borrow the underlying [`SparseLuStageClient`].
+    pub fn inner(&self) -> &SparseLuStageClient {
+        &self.inner
+    }
+
+    /// Unwrap and return the underlying [`SparseLuStageClient`].
+    pub fn into_inner(self) -> SparseLuStageClient {
+        self.inner
+    }
+
+    /// Clear all cached `(t, y, epoch, shift)` flags and numeric factor state while
+    /// preserving the symbolic LU analysis.
+    pub fn reset_numeric_state(&mut self) {
+        self.inner.reset_numeric_state();
+        self.last_t_bits = None;
+        self.last_y.fill(0.0);
+        self.last_inv_h_gamma_bits = None;
+        self.last_inv_h_gamma = 0.0;
+        self.last_epoch = None;
+        self.last_jvp = None;
+        self.pending_verify = false;
+        self.state_clean_for_factor = false;
+    }
+
+    fn update_stats(&self, f: impl FnOnce(&mut VerifiedCurrentSparseStats)) {
+        let mut s = self.stats.lock().unwrap_or_else(PoisonError::into_inner);
+        f(&mut s);
+    }
+}
+
+impl StageLinearSystem for VerifiedCurrentSparseClient {
+    fn dimension(&self) -> usize {
+        self.inner.dimension()
+    }
+
+    fn linearize(
+        &mut self,
+        problem: &OdeProblem,
+        t: f64,
+        y: &[f64],
+        counters: &mut WorkCounters,
+    ) -> CoreResult<()> {
+        if problem.dimension != self.inner.n || y.len() != self.inner.n {
+            return Err(CoreError::Dimension(
+                "verified-current sparse stage client state shape mismatch".into(),
+            ));
+        }
+        let jvp = problem.jvp_callback().ok_or_else(|| {
+            CoreError::InvalidInput(
+                "the verified-current sparse client requires the problem's JVP callback".into(),
+            )
+        })?;
+        let t_bits = t.to_bits();
+        let epoch = problem.model_epoch();
+        let state_matches = self.state_clean_for_factor
+            && self.last_t_bits == Some(t_bits)
+            && self.last_epoch == epoch
+            && self.last_y.len() == y.len()
+            && self
+                .last_y
+                .iter()
+                .zip(y)
+                .all(|(a, b)| a.to_bits() == b.to_bits());
+        if state_matches {
+            self.last_jvp = Some(jvp.clone());
+            return Ok(());
+        }
+        let had_prior = self.last_t_bits.is_some();
+        self.last_t_bits = None;
+        self.last_epoch = None;
+        self.last_jvp = None;
+        self.state_clean_for_factor = false;
+        self.pending_verify = false;
+        self.update_stats(|s| {
+            if had_prior {
+                s.state_invalidations += 1;
+            }
+            s.linearize_calls += 1;
+        });
+        self.inner.linearize(problem, t, y, counters)?;
+        self.last_t_bits = Some(t_bits);
+        self.last_y.copy_from_slice(y);
+        self.last_epoch = epoch;
+        self.last_jvp = Some(jvp.clone());
+        self.state_clean_for_factor = true;
+        Ok(())
+    }
+
+    fn factor(&mut self, inv_h_gamma: f64, counters: &mut WorkCounters) -> CoreResult<()> {
+        let shift_bits = inv_h_gamma.to_bits();
+        if self.state_clean_for_factor
+            && self.inner.is_factored()
+            && self.last_inv_h_gamma_bits == Some(shift_bits)
+        {
+            self.pending_verify = true;
+            return Ok(());
+        }
+        let had_mismatch = self
+            .last_inv_h_gamma_bits
+            .is_some_and(|prev| prev != shift_bits);
+        self.last_inv_h_gamma_bits = None;
+        self.pending_verify = false;
+        self.update_stats(|s| {
+            if had_mismatch {
+                s.shift_invalidations += 1;
+            }
+            s.factor_calls += 1;
+        });
+        self.inner.factor(inv_h_gamma, counters)?;
+        self.last_inv_h_gamma_bits = Some(shift_bits);
+        self.last_inv_h_gamma = inv_h_gamma;
+        Ok(())
+    }
+
+    fn solve_in_place(&mut self, b: &mut [f64], counters: &mut WorkCounters) -> CoreResult<()> {
+        if !self.pending_verify {
+            return self.inner.solve_in_place(b, counters);
+        }
+        self.pending_verify = false;
+        if b.len() != self.inner.n {
+            return Err(CoreError::Dimension(
+                "verified-current sparse stage solve length mismatch".into(),
+            ));
+        }
+        self.orig_b.copy_from_slice(b);
+        self.inner.solve_in_place(b, counters)?;
+        let jvp = self.last_jvp.as_ref().ok_or_else(|| {
+            CoreError::InvalidInput(
+                "verified-current sparse client missing JVP for verification".into(),
+            )
+        })?;
+        let t = self.last_t_bits.map(f64::from_bits).ok_or_else(|| {
+            CoreError::LinearSolve("verified-current sparse client missing linearized state".into())
+        })?;
+        self.verify_buf.fill(0.0);
+        counters.jvp_calls += 1;
+        counters.jvp_vectors += 1;
+        self.update_stats(|s| {
+            s.verification_jvps += 1;
+        });
+        jvp(t, &self.last_y, b, &mut self.verify_buf)?;
+        if !self.verify_buf.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "verified-current sparse JVP verification produced NaN/Inf".into(),
+            ));
+        }
+        let inv_h_gamma = self.last_inv_h_gamma;
+        for ((r_i, &b_i), &x_i) in self.verify_buf.iter_mut().zip(&self.orig_b).zip(b.iter()) {
+            *r_i = b_i - (inv_h_gamma * x_i - *r_i);
+        }
+        let r_norm = safe_l2(&self.verify_buf);
+        let b_norm = safe_l2(&self.orig_b);
+        let tol = self.residual_atol + self.residual_rtol * b_norm;
+        if r_norm.is_finite() && r_norm <= tol {
+            self.update_stats(|s| {
+                s.verified_reuses += 1;
+            });
+            Ok(())
+        } else {
+            self.update_stats(|s| {
+                s.residual_rejections += 1;
+                s.factor_calls += 1;
+            });
+            self.inner.factor(inv_h_gamma, counters)?;
+            b.copy_from_slice(&self.orig_b);
+            self.inner.solve_in_place(b, counters)
+        }
     }
 }

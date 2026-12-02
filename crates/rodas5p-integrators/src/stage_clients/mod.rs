@@ -18,5 +18,8 @@ pub mod timed;
 pub use banded_tight::BandedTightStageLu;
 pub use banded_two_way::{BANDED_TWO_WAY_CLIENT_ID, BandedTwoWayStageLu, TwoWayExecution};
 pub use dense_lu::{DenseLuMode, DenseLuStageClient};
-pub use sparse_lu::{SPARSE_LU_CLIENT_ID, SparseLuPath, SparseLuStageClient, SparseSymbolicReport};
+pub use sparse_lu::{
+    SPARSE_LU_CLIENT_ID, SparseLuPath, SparseLuStageClient, SparseSymbolicReport,
+    VerifiedCurrentSparseClient, VerifiedCurrentSparseStats,
+};
 pub use timed::{PhaseTimes, PhaseTimesHandle, TimedStageClient};

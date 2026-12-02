@@ -11,7 +11,7 @@ use rodas5p_integrators::{
     DenseErrorControl, DriverPartial, DriverStopReason, FastInteriorControl, IntegrationMethod,
     InteriorSampling, JacobianIntoFn, MfPreconditionedOptions, ObservedIntegrationResult,
     OdeProblem, OutputSamplingPlan, OutputSchedule, RODAS5P_SEQUENTIAL_DENSE_DRIVER_ID,
-    RoutedDriver, RoutedRun, RoutingError, RoutingOptions, StructureDeclaration,
+    RoutedDriver, RoutedRun, RoutingError, RoutingOptions, StageLinearSystem, StructureDeclaration,
     integrate_adaptive_dense_observed_with_partial,
     integrate_adaptive_dense_observed_with_segments, integrate_rodas5p_fast_banded_dense_observed,
     integrate_rodas5p_fast_banded_dense_observed_with_atol,
@@ -534,6 +534,316 @@ impl Rodas5p {
             None,
             Some(client),
         )
+    }
+
+    /// Opt-in sparse direct stage solve reusing a caller-owned [`SparseLuStageClient`]
+    /// across integrations (Track A2 symbolic reuse).
+    ///
+    /// Validates `client.dimension() == problem.dimension` and the sparse-direct route
+    /// preconditions before any callback, clears numeric state via
+    /// [`SparseLuStageClient::reset_numeric_state`] before and after the run, and
+    /// returns both the [`Solution`] and the reset [`SparseLuStageClient`].
+    /// Default [`Rodas5p::solve`] and [`crate::VigilODE::solve_sparse`] behavior is unchanged.
+    pub fn solve_prepared_sparse(
+        problem: &Problem,
+        t_span: (f64, f64),
+        y0: &[f64],
+        opts: &Options,
+        mut client: SparseLuStageClient,
+    ) -> Result<(Solution, SparseLuStageClient), SolveError> {
+        if let Some(reason) = crate::capabilities::sparse_direct_unsupported(problem, opts) {
+            return Err(SolveError::Unsupported(reason));
+        }
+        if client.dimension() != problem.dimension {
+            return Err(SolveError::InvalidInput(format!(
+                "prepared sparse client dimension {} does not match problem dimension {}",
+                client.dimension(),
+                problem.dimension
+            )));
+        }
+        client.reset_numeric_state();
+        let colours = client.colours();
+        let stored_entries = client.stored_entries();
+        let lu_path = client.lu_path().into();
+
+        struct ReturningSparseClient {
+            inner: Option<SparseLuStageClient>,
+            slot: Arc<Mutex<Option<SparseLuStageClient>>>,
+        }
+        impl Drop for ReturningSparseClient {
+            fn drop(&mut self) {
+                if let Some(mut c) = self.inner.take() {
+                    c.reset_numeric_state();
+                    *self.slot.lock().unwrap_or_else(PoisonError::into_inner) = Some(c);
+                }
+            }
+        }
+        impl rodas5p_integrators::StageLinearSystem for ReturningSparseClient {
+            fn dimension(&self) -> usize {
+                self.inner
+                    .as_ref()
+                    .expect("sparse client present")
+                    .dimension()
+            }
+            fn linearize(
+                &mut self,
+                problem: &OdeProblem,
+                t: f64,
+                y: &[f64],
+                counters: &mut WorkCounters,
+            ) -> CoreResult<()> {
+                self.inner
+                    .as_mut()
+                    .expect("sparse client present")
+                    .linearize(problem, t, y, counters)
+            }
+            fn begin_attempt(&mut self, t: f64, y: &[f64], h: f64) -> CoreResult<()> {
+                self.inner
+                    .as_mut()
+                    .expect("sparse client present")
+                    .begin_attempt(t, y, h)
+            }
+            fn factor(&mut self, inv_h_gamma: f64, counters: &mut WorkCounters) -> CoreResult<()> {
+                self.inner
+                    .as_mut()
+                    .expect("sparse client present")
+                    .factor(inv_h_gamma, counters)
+            }
+            fn solve_in_place(
+                &mut self,
+                b: &mut [f64],
+                counters: &mut WorkCounters,
+            ) -> CoreResult<()> {
+                self.inner
+                    .as_mut()
+                    .expect("sparse client present")
+                    .solve_in_place(b, counters)
+            }
+        }
+
+        let slot = Arc::new(Mutex::new(None));
+        let wrapped: Box<dyn rodas5p_integrators::StageLinearSystem> =
+            Box::new(ReturningSparseClient {
+                inner: Some(client),
+                slot: Arc::clone(&slot),
+            });
+        let (mut sol, returned_box) = Self::solve_stage_client_internal(
+            problem,
+            t_span,
+            y0,
+            opts,
+            wrapped,
+            Some((colours, stored_entries, lu_path)),
+        )?;
+        drop(returned_box);
+        let mut returned = slot
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take()
+            .expect("sparse client returned on drop");
+        returned.reset_numeric_state();
+        if let DriverWork::SparseClient {
+            colours: c,
+            stored_entries: s,
+            lu_path: p,
+            ..
+        } = &mut sol.stats.driver_work
+        {
+            *c = colours;
+            *s = stored_entries;
+            *p = lu_path;
+        }
+        Ok((sol, returned))
+    }
+
+    /// Opt-in stage linear-system solve using a caller-supplied [`StageLinearSystem`]
+    /// (for example [`rodas5p_integrators::VerifiedCurrentSparseClient`]), returning both
+    /// the [`Solution`] and the client after integration.
+    pub fn solve_stage_client_opt_in(
+        problem: &Problem,
+        t_span: (f64, f64),
+        y0: &[f64],
+        opts: &Options,
+        client: Box<dyn rodas5p_integrators::StageLinearSystem>,
+    ) -> Result<(Solution, Box<dyn rodas5p_integrators::StageLinearSystem>), SolveError> {
+        Self::solve_stage_client_internal(problem, t_span, y0, opts, client, None)
+    }
+
+    fn solve_stage_client_internal(
+        problem: &Problem,
+        t_span: (f64, f64),
+        y0: &[f64],
+        opts: &Options,
+        client: Box<dyn rodas5p_integrators::StageLinearSystem>,
+        sparse_meta: Option<(usize, usize, crate::SparseLuPathRecord)>,
+    ) -> Result<(Solution, Box<dyn rodas5p_integrators::StageLinearSystem>), SolveError> {
+        let atol = validate(problem, t_span, y0, opts)?;
+        if problem.mass.is_some() || problem.band.is_some() || opts.dense_output {
+            return Err(SolveError::Unsupported(
+                Unsupported::SparsePolicyRequiresSparsePattern,
+            ));
+        }
+        if client.dimension() != problem.dimension {
+            return Err(SolveError::InvalidInput(format!(
+                "stage client dimension {} does not match problem dimension {}",
+                client.dimension(),
+                problem.dimension
+            )));
+        }
+        let adaptive = AdaptiveStepConfig {
+            rtol: opts.rtol,
+            atol: atol.adaptive_atol(),
+            initial_step: opts.h0,
+            max_attempts: opts.max_steps,
+            ..AdaptiveStepConfig::default()
+        };
+        adaptive
+            .validate()
+            .map_err(|e| SolveError::InvalidInput(e.to_string()))?;
+        let mut times = vec![t_span.0];
+        if t_span.1 > t_span.0 {
+            times.push(t_span.1);
+        }
+        let schedule =
+            OutputSchedule::new(times).map_err(|e| SolveError::InvalidInput(e.to_string()))?;
+
+        let guard = Arc::new(Guard::default());
+        let lowered = match &problem.jacobian {
+            Jacobian::SparseJvp { jvp, .. } => Some(Problem {
+                jacobian: Jacobian::Jvp(jvp.clone()),
+                ..problem.clone()
+            }),
+            _ => None,
+        };
+        let (ode, _plan, jacobian_record) =
+            build(lowered.as_ref().unwrap_or(problem), &guard, false)?;
+        let n = problem.dimension;
+        let component_atol = match &atol {
+            AtolSpec::Scalar(value) => vec![*value; n],
+            AtolSpec::Vector(values) => values.to_vec(),
+        };
+        let (fast, partial, returned_client) = integrate_rodas5p_fast_client_observed_with_atol(
+            &ode,
+            client,
+            t_span,
+            y0,
+            &adaptive,
+            &schedule,
+            &component_atol,
+        )
+        .map_err(|e| driver_error(e, &guard))?;
+
+        let driver_work = match sparse_meta {
+            Some((colours, stored_entries, lu_path)) => DriverWork::SparseClient {
+                jacobian_reuses: fast.jacobian_reuses,
+                client: SPARSE_LU_CLIENT_ID,
+                lu_path,
+                colours,
+                stored_entries,
+            },
+            None => DriverWork::Dense {
+                jacobian_reuses: fast.jacobian_reuses,
+                lu: (&fast.lu).into(),
+            },
+        };
+        let run = Run {
+            route: RouteRecord {
+                entry_point: ENTRY_SPARSE_CLIENT,
+                driver_id: fast.driver,
+                routing: None,
+            },
+            observed: fast.observed,
+            attempts: fast.attempts,
+            accepted_steps: fast.accepted_steps,
+            rejected_steps: fast.rejected_steps,
+            matrix_free: false,
+            driver_work,
+            partial,
+            segments: None,
+        };
+
+        let fd = guard.fd_work();
+        let driver_counters = run.observed.counters;
+        let mut counters: WorkCounters = driver_counters;
+        counters.rhs_calls += fd.rhs_calls;
+        counters.rhs_evaluations += fd.rhs_calls;
+        counters.jvp_vectors += guard.compressed_jvp_vectors();
+
+        let status = match (guard.fatal(), guard.ceiling_hit()) {
+            (Some(fatal), _) => Status::Failed(FailureReason::CallbackFailed {
+                callback: fatal.callback,
+                t: fatal.t,
+                message: fatal.message,
+            }),
+            (None, Some((ceiling, charged))) => {
+                Status::Failed(FailureReason::WorkCeilingReached { ceiling, charged })
+            }
+            (None, None) if run.observed.success => Status::Success,
+            (None, None) => Status::Failed(failure_reason(
+                run.partial.as_ref(),
+                run.attempts,
+                &adaptive,
+            )),
+        };
+        let stop = run.partial.as_ref().map(|partial| StopRecord {
+            t: partial.t,
+            reason: (&partial.reason).into(),
+            last_failure: partial.last_failure.as_ref().map(Into::into),
+        });
+        let (mut t, mut y) = (run.observed.t, run.observed.y);
+        if let Some(partial) = run.partial
+            && t.last().is_none_or(|&last| last < partial.t)
+        {
+            t.push(partial.t);
+            y.push(partial.y);
+        }
+        let stats = Stats {
+            schema: STATS_SCHEMA,
+            options: opts.clone(),
+            matrix_free_linear: None,
+            adaptive: (&adaptive).into(),
+            t_span,
+            y0: y0.to_vec(),
+            dimension: problem.dimension,
+            autonomous: problem.autonomous,
+            time_derivative: problem.time_derivative.is_some(),
+            jacobian: jacobian_record,
+            tier_requested: opts.tier,
+            tier_executed: Tier::Performance,
+            route: run.route,
+            attempts: run.attempts,
+            accepted_steps: run.accepted_steps,
+            rejected_steps: run.rejected_steps,
+            internal_steps: run.observed.internal_steps,
+            output_clipped_steps: run.observed.output_clipped_steps,
+            counters: (&counters).into(),
+            driver_counters: (&driver_counters).into(),
+            driver_work: run.driver_work,
+            finite_difference: fd,
+            callbacks: guard.callback_work(),
+            stop,
+            driver_message: run.observed.message,
+            terminal_event: None,
+            event_evaluations: 0,
+            event_transaction: None,
+        };
+        let mut solution = Solution {
+            t,
+            y,
+            stats,
+            status,
+            events: Vec::new(),
+            splices: Vec::new(),
+            extension: None,
+        };
+        let (evaluations, terminal) = if guard.fatal().is_some() || guard.ceiling_hit().is_some() {
+            (0, None)
+        } else {
+            crate::events::locate(&mut solution, &problem.events)
+        };
+        solution.stats.event_evaluations = evaluations;
+        solution.stats.terminal_event = terminal;
+        Ok((solution, returned_client))
     }
 
     /// The sparse direct stage client on the declared pattern (UC-P1). Refused before any
