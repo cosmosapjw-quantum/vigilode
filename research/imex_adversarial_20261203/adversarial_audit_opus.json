@@ -1,0 +1,150 @@
+{
+  "verdict": "PASS_WITH_WARNINGS",
+  "fairness_assessment": "The core setup is credible. All four runtimes are pinned to one core and single-threaded. Every ecosystem uses the same rtol ladder 1e-2..1e-9 and the same achieved-error matching on non-nodal timestamps. Fixture parity is verified to about 1e-12, and ARKODE is given a strong configuration: ARKStepSetLinear, a zero-alloc embedded FFTW/Thomas solver confirmed by an LD_PRELOAD positive control, KLU and SPGMR. The report also discloses in-house and external losses honestly. Fairness breaks down in the headline tables. They rank survivorship-filtered dense-Jacobian Diffrax VeryChord arms first (median 490x-3135x). These arms are scaling probes, not peers, because a matched Diffrax FFT arm runs at about 1x. The same tables mix structure-exploiting backends (FFT/Thomas) with general sparse backends (KLU, SciPy sparse, Julia KLU) without separating them. So many large ratios measure a linear-algebra advantage, not an integrator advantage. The Julia FFT arm is also suspect. On IMEX-1 at 1e-6 it takes 73.66 ms and allocates 3.81 MB after warmup, against 6.08 ms for Diffrax on the same diagonal-FFT approach. That 12x gap is unexplained and weakens the claim that the Julia arms are not strawmen.",
+  "numerical_rigor_assessment": "The matching rule is good: dense and endpoint rel-L2 are checked at 12 non-nodal times, and endpoint results are reported separately. The reference is cross-checked between tolerances (7.77e-11) and gives about 13x margin at the 1e-9 target. Every arithmetic check passes: the losses in Section 2 sum to exactly 111, and every ratio in Section 4.1 recomputes from its times. Gaps remain. The reference comes from a solver family in the same ecosystem and is only checked against itself at two tolerances, with no independent cross-check. The three cells where vigilode_ros_imex_ark43 itself fails to match (UNMATCHED 3/31) are left out of joint matching, so they are never counted as competitor wins. Several competitors matched all 31 cells. The report attributes Julia's dense-output gap to upstream Hermite interpolation, but does not analyse vigilode's own dense-versus-endpoint gap; endpoint joint counts (29) exceed vigilode's dense matches (28). Choosing a discrete rtol rung adds quantization of up to one decade with no work-precision interpolation. The result 'Max N_err' = 1.92e-17 for Python is below machine epsilon for a relative norm, so the error norm used is unclear.",
+  "report_consistency_assessment": "Internally the numbers are highly consistent. Loss counts sum to 111 in total: 74 to in-house Rust peers and 37 to external arms. Joint-matched counts never exceed either arm's MATCHED count. Min/max values agree with the win/loss splits, and the sample timings reproduce the ratios in Section 4.2 (e.g. IMEX-6 SciPy Radau 13.474 ms vs 179.002 ms = 13.28x) and Section 4.1. The Krylov-track ratios agree with the Section 2 medians within the differences between joint sets. There are presentation defects. Section 2 heading appears twice. Section 7 is titled 'IMEX-1 Target <= 1e-04' but contains 1e-6 cross-case samples. The 4.2 block is labelled 'Top' but shows only five rows per case, so it lists far fewer than the 111 cells. The 3.0 s WALL_CAP clashes with the 8.12 s elapsed dense probe. No repeat counts, dispersion figures or noise thresholds are given, yet ratios such as 1.04x and 0.96x are counted as binary wins or losses.",
+  "findings": [
+    {
+      "id": "OPUS-01",
+      "severity": "MAJOR",
+      "category": "reporting",
+      "location": "Section 2 (both tables), rows diffrax-kencarp3/4/5, diffrax-sil3 (diffrax_verychord)",
+      "description": "The dense-Jacobian VeryChord arms head both tables with median speedups of 152x-3135x. They are computed on only 2-6 cells that finished; 7-10 of the 12 evaluated cells hit WALL_CAP. A dense LU on a sparse or diagonalizable operator is a known strawman. The same ecosystem's FFT arms run at about 0.82x-1.94x of the primary, which shows the gap is a backend choice, not a property of the integrator. Placing these rows first, with no disclaimer, contradicts the stated non-strawman design.",
+      "recommended_action": "Move the dense VeryChord arms out of the head-to-head tables into the scaling-probe section, or mark them as non-peer/survivorship-filtered. Give a Diffrax headline from the FFT arms only."
+    },
+    {
+      "id": "OPUS-02",
+      "severity": "MAJOR",
+      "category": "fairness",
+      "location": "Section 2 aggregation across modes (sparse/klu/scipy_sparse vs primary FFT/Thomas)",
+      "description": "The primary arm picks a structure-exploiting solver (FFT/Thomas/banded) for each case. It is ranked against general sparse KLU and SciPy arms on cells where FFT applies. Large ratios such as Julia sparse 100x or C KLU 15x mostly reflect the linear-solver choice. The fair peers on the same backend (C FFTW 3.4-5.3x, Julia FFT 1.9-24x, Diffrax FFT about 1x) tell a much smaller story, and they are mixed into one ranked list.",
+      "recommended_action": "Split Section 2 into same-backend comparisons (FFT vs FFT, sparse vs sparse, Krylov vs Krylov). Lead with the same-backend medians and show the cross-backend ratios separately as linear-algebra effects."
+    },
+    {
+      "id": "OPUS-03",
+      "severity": "MAJOR",
+      "category": "reporting",
+      "location": "Section 2 joint matching; Section 4.2 '111 cells'; Section 5 row vigilode_ros_imex_ark43 (UNMATCHED 3)",
+      "description": "Joint matching drops the cells where the primary arm could not reach the target (3/31 dense). Competitors that matched every cell there (scipy-radau-sparse 31/31, rust_peer_ars443 31/31, rust_peer_bpr353 31/31) score neither a win nor a loss. The 111-loss total, and the claim of zero losses in some rows, therefore understate primary failures. Competitor failures are handled symmetrically, but no cell-level failure-versus-success accounting is given.",
+      "recommended_action": "List the 3 dense (and any endpoint) cells the primary failed to match. Count each one as a competitor capability win, or report a capability-win table alongside the speedup table."
+    },
+    {
+      "id": "OPUS-04",
+      "severity": "MAJOR",
+      "category": "memory",
+      "location": "Section 7 samples: julia-kencarp4-fft / julia-kencarp4-sparse 'pos_ctrl_alloc_bytes': 0",
+      "description": "The Julia allocation positive control reports 0 bytes. A positive control must show a known non-zero allocation, so the Julia post-warmup allocation figures are unvalidated. By contrast, the controls behave correctly for Rust (1 alloc), C (1 call / 64 B) and Python (about 31 KB). Allocation metrics also differ in kind across ecosystems: hot-loop counts, LD_PRELOAD scope, tracemalloc peak, and @allocated after warmup. Tracemalloc cannot see XLA buffers, so the Diffrax figures (e.g. 6568 B peak for n=8192) undercount.",
+      "recommended_action": "Fix the Julia positive control and rerun it so it reports non-zero bytes. Add one cross-ecosystem metric such as peak RSS or a malloc interposer for every runtime. Label tracemalloc figures as Python-heap-only and make no cross-ecosystem memory claims until then."
+    },
+    {
+      "id": "OPUS-05",
+      "severity": "MAJOR",
+      "category": "timing",
+      "location": "Section 2 Wins/Losses column; timing methodology",
+      "description": "No repeat counts, medians or dispersion are reported for per-cell timings. Ratios inside plausible noise (e.g. 1.04x, 0.96x, 0.98x) are counted as binary wins or losses. Timing authority is declared diagnostic_only, yet the medians are headlined to two decimals and the win counts are used as evidence.",
+      "recommended_action": "Report the repeat count and the IQR or a bootstrap CI for every cell. Add a noise band (e.g. |log ratio| < log 1.1 counts as a tie) to the win/loss counts, or drop win/loss counts from the headline."
+    },
+    {
+      "id": "OPUS-06",
+      "severity": "MAJOR",
+      "category": "timing",
+      "location": "Design 'WALL_CAP when elapsed > 3.0s'; Section 5 Julia sparse WALL_CAP 6-13; Section 6 elapsed 8.12s",
+      "description": "What the 3.0 s cap measures is not defined. If it covers JIT, XLA or Julia compilation and warmup, then the WALL_CAP counts for Diffrax VeryChord and Julia sparse partly measure compile latency, not solve time. The probe that ran for 8.12 s past a 3.0 s cap shows the cap is applied after the fact or differs between harnesses. When elapsed exceeds 3 s, WALL_CAP takes priority and hides genuine MAX_STEPS outcomes (max_steps=1000/4000 with 0 MAX_STEPS recorded).",
+      "recommended_action": "State whether the cap covers solve time only or the whole subprocess, and apply the same rule in every ecosystem. Record compile time separately. Give MAX_STEPS priority over WALL_CAP when the step budget runs out."
+    },
+    {
+      "id": "OPUS-07",
+      "severity": "MAJOR",
+      "category": "fairness",
+      "location": "Section 7 IMEX-1 1e-6: julia-kencarp4-fft 73.66 ms, 3,809,120 B post-warmup vs diffrax-kencarp4-fft 6.075 ms",
+      "description": "On the same diagonal-FFT approach and the same case, the Julia arm is 12x slower than JAX and allocates 3.8 MB after warmup. This points to an out-of-place, type-unstable or non-planned FFT setup in the Julia harness, not to an inherent property of SciML. The Julia FFT ratios (up to 24x median for SBDF2) may be inflated.",
+      "recommended_action": "Profile the Julia FFT arm: in-place plan_rfft, a preallocated cache, concrete types and @allocated per step. Rerun and report the allocation figure once the positive control is fixed."
+    },
+    {
+      "id": "OPUS-08",
+      "severity": "MINOR",
+      "category": "numerical",
+      "location": "Reference definition: rodas5p_sparse_lu (1e-12/1e-14) vs (1e-11/1e-13)",
+      "description": "The reference is checked only against itself at two tolerances, using a solver family from the same ecosystem as the primary arm. Common-mode errors (operator assembly, time conventions) would not be caught. The 7.77e-11 disagreement leaves only about 13x margin against the 1e-9 target on ADV-3.",
+      "recommended_action": "Cross-check the reference against an independent implementation, such as CVODE BDF or Julia RadauIIA5 at tight tolerance or an analytic or spectral solution, and report the margin for each case."
+    },
+    {
+      "id": "OPUS-09",
+      "severity": "MINOR",
+      "category": "numerical",
+      "location": "Design: Julia KenCarp dense-vs-endpoint attribution; vigilode dense UNMATCHED 3 vs endpoint joint 29",
+      "description": "The report diagnoses Julia's interpolation order as an upstream cause but does not apply the same analysis to the primary arm's dense output. The primary arm fails dense matching on 3 cells while endpoint joint counts reach 29. The dense frontier mixes interpolant quality with integrator efficiency.",
+      "recommended_action": "State the dense-output order of every arm, including vigilode, and add a nodal-time frontier or note the interpolation confound beside the dense headline."
+    },
+    {
+      "id": "OPUS-10",
+      "severity": "MINOR",
+      "category": "numerical",
+      "location": "Matching rule on the discrete rtol ladder 1e-2..1e-9",
+      "description": "Taking the first rung that meets the target quantizes work by up to one decade of tolerance. Arms whose error constants sit near a rung boundary are penalized at random, which can swing ratios by several times (e.g. the 213.70x endpoint outlier for rust_peer_imex_ssp3_433).",
+      "recommended_action": "Interpolate log(time) against log(error) between neighbouring rungs, or use a finer ladder (e.g. half-decade steps). Investigate the 213.70x outlier."
+    },
+    {
+      "id": "OPUS-11",
+      "severity": "MINOR",
+      "category": "fairness",
+      "location": "Section 5: c-sundials *_fftw evaluated 19 vs julia/diffrax fft evaluated 16",
+      "description": "The FFT backend was evaluated on 19 cells for C but 16 for Julia and Diffrax. Coverage of the same backend is therefore unequal across ecosystems, and the reason is not given.",
+      "recommended_action": "Give the per-case eligibility rule for each backend and make FFT coverage equal across ecosystems, or explain the 3-cell difference."
+    },
+    {
+      "id": "OPUS-12",
+      "severity": "MINOR",
+      "category": "fairness",
+      "location": "Section 3 Krylov track; c-sundials *_spgmr",
+      "description": "Preconditioner parity between SUNDIALS SPGMR and the vigilode matrix-free Krylov arms is not stated, nor are the Krylov dimension, restart and linear tolerance factor (eplifac). Unpreconditioned GMRES on stiff diffusion may be a weak setup for either side.",
+      "recommended_action": "Document the preconditioner, maxl, restarts and the linear-solve tolerance for every Krylov arm, and match them or justify the differences."
+    },
+    {
+      "id": "OPUS-13",
+      "severity": "MINOR",
+      "category": "reporting",
+      "location": "Section 4.1 ADV-1 'Compensated' DC arm; Section 2 vigilode_ros_imex_ark43_dc 28/0, max 5.28x",
+      "description": "On ADV-1, the DC arm uses exactly the same nf as the uncompensated arm and both match every target. The 'reaction leak' it is meant to fix is therefore never shown. Across the matrix DC is slower in every cell, up to 5.28x, which the report does not state outright.",
+      "recommended_action": "State plainly that DC gave no accuracy benefit on any evaluated cell. Either add a case where the uncompensated arm fails, or drop the compensation framing."
+    },
+    {
+      "id": "OPUS-14",
+      "severity": "NIT",
+      "category": "reporting",
+      "location": "Section headings: duplicate '## 2.'; Section 7 title vs content; 4.2 'Top' list",
+      "description": "Section 2 heading appears twice. Section 7 is titled 'IMEX-1 Target <= 1e-04' but holds 1e-6 cross-case samples. The 4.2 block lists five rows per case, not all 111 cells.",
+      "recommended_action": "Renumber the sections, fix the Section 7 title, and include or link the full 111-cell list."
+    },
+    {
+      "id": "OPUS-15",
+      "severity": "NIT",
+      "category": "reproducibility",
+      "location": "Section 1 python_diffrax max N_err=1.92e-17",
+      "description": "An error below machine epsilon implies either an absolute norm on small-magnitude data or a comparison of a code path against itself. The norm used for each ecosystem's parity check is not stated.",
+      "recommended_action": "State the norm, whether absolute or relative, and the comparison source for every parity metric."
+    }
+  ],
+  "strengths": [
+    "All arithmetic is internally consistent: the per-row losses in Section 2 sum to exactly the stated 111, and every ratio in Section 4.1 and the IMEX-6 Section 4.2 entries recompute from the raw times.",
+    "Achieved-error matching on non-nodal timestamps, with dense and endpoint frontiers reported separately.",
+    "Strong, non-strawman SUNDIALS setup: ARKStepSetLinear, a custom zero-alloc embedded FFTW/Thomas linear solver, KLU and SPGMR, with an LD_PRELOAD positive control that works (1 call / 64 B).",
+    "Cross-language operator and fixture parity checked to about 1e-12 in all four ecosystems before any timing.",
+    "Diffrax gets a properly exploited FFT arm with an exact diagonal root-finder, which makes it competitive (about 1x) and shows the harness can run fair JAX setups.",
+    "Full failure taxonomy (MATCHED/DIVERGED/WALL_CAP/MAX_STEPS/UNMATCHED/OOM) for every arm, with per-cell status shown.",
+    "In-house Rust peers on the same runtime and solvers are included as controls, and their many wins over the primary arm are disclosed.",
+    "Single-core pinning and a diagnostic_only timing label limit overclaiming."
+  ],
+  "confirmed_honest_losses": [
+    "IMEX-6: SciPy BDF sparse beats the primary by 36.61x at 1e-8 and 12.18x at 1e-6; SciPy Radau sparse beats it by 27.98x at 1e-8 and 13.28x at 1e-6 (13.474 ms vs 179.002 ms).",
+    "IMEX-6 1e-6: c-sundials_ark436_klu (105.124 ms) beats the primary (179.002 ms) by about 1.70x.",
+    "rust_peer_ark548l2sa beats the primary overall: median 0.83x dense (13 of 21 cells lost) and 0.76x endpoint (24 of 29 cells lost).",
+    "diffrax-kencarp4-fft beats the primary in the median: 0.96x dense (8/14 lost) and 0.82x endpoint (8/14 lost). diffrax-kencarp5-fft is 0.82x on endpoint (11/14 lost), and diffrax-kencarp5-fft wins 2.82x on IMEX-3 at 1e-8.",
+    "rust_peer_sbdf3 roughly ties the primary (dense geomean 0.99x, 14 wins / 13 losses).",
+    "IMEX-1 1e-6: diffrax-kencarp4-fft (6.075 ms) edges out the primary (6.473 ms).",
+    "ADV-1: the compensated DC arm is 0.69x-0.73x the speed of the uncompensated primary at identical nf, and loses to SUNDIALS KLU at 1e-4 (0.78x) and 1e-8 (0.92x).",
+    "The DC arm is slower than the primary in all 28 dense and 29 endpoint joint cells, by 1.15x to 5.28x.",
+    "The primary fails to reach the target on 3 of 31 dense cells; scipy-radau-sparse, rust_peer_ars443 and rust_peer_bpr353 match all 31."
+  ],
+  "auditor": "claude-opus-5-5-high"
+}

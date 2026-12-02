@@ -1,0 +1,1256 @@
+{
+  "schema": "vigilode-imex-adversarial-sundials-v1",
+  "sundials_version": "6.4.1",
+  "timing_authority": "diagnostic_only",
+  "alloc_audit_enabled": true,
+  "alloc_preload_detected": true,
+  "alloc_positive_control": {"calls": 1, "bytes": 64},
+  "warmups": 2,
+  "blocks": 7,
+  "rtol_ladder": [1.000e-02, 3.000e-03, 1.000e-03, 3.000e-04, 1.000e-04, 3.000e-05, 1.000e-05, 3.000e-06, 1.000e-06, 3.000e-07, 1.000e-07, 3.000e-08, 1.000e-08, 1.000e-09],
+  "targets": [1.000e-04, 1.000e-06, 1.000e-08, 1.000e-09],
+  "self_verify": {
+    "passed": true,
+    "max_l_csc_parity_err": 1.372675e-12,
+    "max_n_y0_parity_err": 2.771296e-14,
+    "max_fftw_operator_parity_err": 1.669086e-14,
+    "fftw_vs_klu_imex3_rel_l2_diff": null,
+    "fftw_vs_klu_imex4_rel_l2_diff": null
+  },
+  "cases": [
+    {
+      "case_id": "IMEX-1",
+      "n": 8192,
+      "nnz": 40960,
+      "tf": 0.5,
+      "linear_kind": "separable_block_2d",
+      "supports_krylov_track": false,
+      "arms": {
+        "sundials_ark324_fftw": {
+          "backend": "fftw",
+          "table": "ARK324L2SA",
+          "setup_ms": 56.268435,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark436_fftw": {
+          "backend": "fftw",
+          "table": "ARK436L2SA",
+          "setup_ms": 56.218512,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark437_fftw": {
+          "backend": "fftw",
+          "table": "ARK437L2SA",
+          "setup_ms": 56.219875,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark548_fftw": {
+          "backend": "fftw",
+          "table": "ARK548L2SA",
+          "setup_ms": 56.217711,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark436_klu": {
+          "backend": "klu",
+          "table": "ARK436L2SA",
+          "setup_ms": 0.241500,
+          "hot_loop_alloc_calls": 31,
+          "hot_loop_alloc_bytes": 29093720,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark548_klu": {
+          "backend": "klu",
+          "table": "ARK548L2SA",
+          "setup_ms": 0.090569,
+          "hot_loop_alloc_calls": 31,
+          "hot_loop_alloc_bytes": 29093720,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        }
+      }
+    },
+    {
+      "case_id": "IMEX-2",
+      "n": 8192,
+      "nnz": 40960,
+      "tf": 0.5,
+      "linear_kind": "separable_block_2d",
+      "supports_krylov_track": false,
+      "arms": {
+        "sundials_ark324_fftw": {
+          "backend": "fftw",
+          "table": "ARK324L2SA",
+          "setup_ms": 0.092653,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark436_fftw": {
+          "backend": "fftw",
+          "table": "ARK436L2SA",
+          "setup_ms": 0.089186,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark437_fftw": {
+          "backend": "fftw",
+          "table": "ARK437L2SA",
+          "setup_ms": 0.087393,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark548_fftw": {
+          "backend": "fftw",
+          "table": "ARK548L2SA",
+          "setup_ms": 0.088986,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark436_klu": {
+          "backend": "klu",
+          "table": "ARK436L2SA",
+          "setup_ms": 0.060723,
+          "hot_loop_alloc_calls": 31,
+          "hot_loop_alloc_bytes": 29093720,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark548_klu": {
+          "backend": "klu",
+          "table": "ARK548L2SA",
+          "setup_ms": 0.072656,
+          "hot_loop_alloc_calls": 31,
+          "hot_loop_alloc_bytes": 29093720,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        }
+      }
+    },
+    {
+      "case_id": "IMEX-3",
+      "n": 4096,
+      "nnz": 20480,
+      "tf": 0.5,
+      "linear_kind": "separable_2d",
+      "supports_krylov_track": true,
+      "arms": {
+        "sundials_ark324_fftw": {
+          "backend": "fftw",
+          "table": "ARK324L2SA",
+          "setup_ms": 0.078365,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark436_fftw": {
+          "backend": "fftw",
+          "table": "ARK436L2SA",
+          "setup_ms": 0.070010,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark437_fftw": {
+          "backend": "fftw",
+          "table": "ARK437L2SA",
+          "setup_ms": 0.069580,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark548_fftw": {
+          "backend": "fftw",
+          "table": "ARK548L2SA",
+          "setup_ms": 0.069209,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark436_klu": {
+          "backend": "klu",
+          "table": "ARK436L2SA",
+          "setup_ms": 0.062256,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 14678152,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark548_klu": {
+          "backend": "klu",
+          "table": "ARK548L2SA",
+          "setup_ms": 0.049042,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 14678152,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark436_spgmr": {
+          "backend": "spgmr",
+          "table": "ARK436L2SA",
+          "setup_ms": 0.018995,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark548_spgmr": {
+          "backend": "spgmr",
+          "table": "ARK548L2SA",
+          "setup_ms": 0.019396,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        }
+      }
+    },
+    {
+      "case_id": "IMEX-4",
+      "n": 4608,
+      "nnz": 22848,
+      "tf": 0.2,
+      "linear_kind": "separable_sphere",
+      "supports_krylov_track": false,
+      "arms": {
+        "sundials_ark324_fftw": {
+          "backend": "fftw",
+          "table": "ARK324L2SA",
+          "setup_ms": 81.129463,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark436_fftw": {
+          "backend": "fftw",
+          "table": "ARK436L2SA",
+          "setup_ms": 81.123332,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark437_fftw": {
+          "backend": "fftw",
+          "table": "ARK437L2SA",
+          "setup_ms": 81.117089,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark548_fftw": {
+          "backend": "fftw",
+          "table": "ARK548L2SA",
+          "setup_ms": 81.120406,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark436_klu": {
+          "backend": "klu",
+          "table": "ARK436L2SA",
+          "setup_ms": 0.037339,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 14023984,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark548_klu": {
+          "backend": "klu",
+          "table": "ARK548L2SA",
+          "setup_ms": 0.041507,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 14023984,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        }
+      }
+    },
+    {
+      "case_id": "IMEX-5",
+      "n": 512,
+      "nnz": 1536,
+      "tf": 0.2,
+      "linear_kind": "sparse",
+      "supports_krylov_track": true,
+      "arms": {
+        "sundials_ark436_klu": {
+          "backend": "klu",
+          "table": "ARK436L2SA",
+          "setup_ms": 0.020829,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 736000,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark548_klu": {
+          "backend": "klu",
+          "table": "ARK548L2SA",
+          "setup_ms": 0.010089,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 736000,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark436_spgmr": {
+          "backend": "spgmr",
+          "table": "ARK436L2SA",
+          "setup_ms": 0.008886,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark548_spgmr": {
+          "backend": "spgmr",
+          "table": "ARK548L2SA",
+          "setup_ms": 0.013826,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        }
+      }
+    },
+    {
+      "case_id": "IMEX-6",
+      "n": 256,
+      "nnz": 766,
+      "tf": 0.5,
+      "linear_kind": "sparse",
+      "supports_krylov_track": true,
+      "arms": {
+        "sundials_ark436_klu": {
+          "backend": "klu",
+          "table": "ARK436L2SA",
+          "setup_ms": 0.017964,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 359408,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark548_klu": {
+          "backend": "klu",
+          "table": "ARK548L2SA",
+          "setup_ms": 0.015919,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 359408,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark436_spgmr": {
+          "backend": "spgmr",
+          "table": "ARK436L2SA",
+          "setup_ms": 0.013245,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark548_spgmr": {
+          "backend": "spgmr",
+          "table": "ARK548L2SA",
+          "setup_ms": 0.013275,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        }
+      }
+    },
+    {
+      "case_id": "ADV-1",
+      "n": 512,
+      "nnz": 1536,
+      "tf": 0.15,
+      "linear_kind": "sparse",
+      "supports_krylov_track": true,
+      "arms": {
+        "sundials_ark436_klu": {
+          "backend": "klu",
+          "table": "ARK436L2SA",
+          "setup_ms": 0.016511,
+          "hot_loop_alloc_calls": 31,
+          "hot_loop_alloc_bytes": 719536,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark548_klu": {
+          "backend": "klu",
+          "table": "ARK548L2SA",
+          "setup_ms": 0.015028,
+          "hot_loop_alloc_calls": 31,
+          "hot_loop_alloc_bytes": 719536,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark436_spgmr": {
+          "backend": "spgmr",
+          "table": "ARK436L2SA",
+          "setup_ms": 0.013114,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark548_spgmr": {
+          "backend": "spgmr",
+          "table": "ARK548L2SA",
+          "setup_ms": 0.015830,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        }
+      }
+    },
+    {
+      "case_id": "ADV-2",
+      "n": 2304,
+      "nnz": 11520,
+      "tf": 0.35,
+      "linear_kind": "separable_2d",
+      "supports_krylov_track": false,
+      "arms": {
+        "sundials_ark324_fftw": {
+          "backend": "fftw",
+          "table": "ARK324L2SA",
+          "setup_ms": 88.643215,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark436_fftw": {
+          "backend": "fftw",
+          "table": "ARK436L2SA",
+          "setup_ms": 88.636323,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark437_fftw": {
+          "backend": "fftw",
+          "table": "ARK437L2SA",
+          "setup_ms": 88.636693,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark548_fftw": {
+          "backend": "fftw",
+          "table": "ARK548L2SA",
+          "setup_ms": 88.639718,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark436_klu": {
+          "backend": "klu",
+          "table": "ARK436L2SA",
+          "setup_ms": 0.028764,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 7778600,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark548_klu": {
+          "backend": "klu",
+          "table": "ARK548L2SA",
+          "setup_ms": 0.033132,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 7778600,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        }
+      }
+    },
+    {
+      "case_id": "ADV-3",
+      "n": 2304,
+      "nnz": 11520,
+      "tf": 0.4,
+      "linear_kind": "separable_2d",
+      "supports_krylov_track": false,
+      "arms": {
+        "sundials_ark324_fftw": {
+          "backend": "fftw",
+          "table": "ARK324L2SA",
+          "setup_ms": 0.081993,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark436_fftw": {
+          "backend": "fftw",
+          "table": "ARK436L2SA",
+          "setup_ms": 0.090308,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark437_fftw": {
+          "backend": "fftw",
+          "table": "ARK437L2SA",
+          "setup_ms": 0.081191,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark548_fftw": {
+          "backend": "fftw",
+          "table": "ARK548L2SA",
+          "setup_ms": 0.078526,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark436_klu": {
+          "backend": "klu",
+          "table": "ARK436L2SA",
+          "setup_ms": 0.020878,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 7778600,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark548_klu": {
+          "backend": "klu",
+          "table": "ARK548L2SA",
+          "setup_ms": 0.024375,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 7778600,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        }
+      }
+    },
+    {
+      "case_id": "ADV-4",
+      "n": 512,
+      "nnz": 1536,
+      "tf": 0.3,
+      "linear_kind": "sparse",
+      "supports_krylov_track": true,
+      "arms": {
+        "sundials_ark436_klu": {
+          "backend": "klu",
+          "table": "ARK436L2SA",
+          "setup_ms": 0.016741,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 736000,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark548_klu": {
+          "backend": "klu",
+          "table": "ARK548L2SA",
+          "setup_ms": 0.013435,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 736000,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark436_spgmr": {
+          "backend": "spgmr",
+          "table": "ARK436L2SA",
+          "setup_ms": 0.007254,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "sundials_ark548_spgmr": {
+          "backend": "spgmr",
+          "table": "ARK548L2SA",
+          "setup_ms": 0.015018,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "imex-adversarial-audit-fix-log-v1",
+  "auditors": [
+    "claude-opus-5-5-high (adversarial_audit_opus.json, verdict=PASS_WITH_WARNINGS, 0 BLOCKER, 7 MAJOR)",
+    "research-pro-readonly (adversarial_audit_pro.json, verdict=PASS_WITH_WARNINGS, 0 BLOCKER, 3 MAJOR)"
+  ],
+  "fix_passes_executed": 1,
+  "resolutions": [
+    {
+      "finding_ids": ["PRO-01", "OPUS-07"],
+      "severity": "MAJOR",
+      "action": "Configured all Julia SciML KenCarp3/4/47/5 arms (both KLUFactorization sparse and DiagonalFactorization RFFT) with NLNewton(always_new=true) to eliminate stale W = L - inv(gamma*dt)*I across step-size changes on SplitODEProblem, and re-ran all 8 KenCarp arms across all 10 cases on pinned CPU Core 0.",
+      "files_modified": [
+        "tools/benchmarks/imex_adversarial/julia_sciml_imex_bench.jl",
+        "research/imex_adversarial_20261203/julia_results.json"
+      ]
+    },
+    {
+      "finding_ids": ["OPUS-04", "PRO-03"],
+      "severity": "MAJOR",
+      "action": "Fixed Julia positive-control allocation canary via escaped module-level Ref{Any} sink (pos_ctrl_alloc_bytes=192 > 0), added per-step @allocated step!(integ) hot-loop telemetry alongside whole-solve @allocated solve(), explicitly tagged Python tracemalloc as Python-heap-only (excluding XLA/C++ buffers), and documented distinct runtime allocation scopes in SUMMARY.json and REPORT.md.",
+      "files_modified": [
+        "tools/benchmarks/imex_adversarial/julia_sciml_imex_bench.jl",
+        "tools/benchmarks/imex_adversarial/run_imex_adversarial_campaign.py"
+      ]
+    },
+    {
+      "finding_ids": ["PRO-02"],
+      "severity": "MAJOR",
+      "action": "Replaced mixed nf ratios with explicit commensurable work counters across all 4 ecosystems: explicit_n_evals (N only: Rust rhs_evaluations, C nfe, Julia nf2), implicit_l_evals (L*y: Rust linear_matvecs, C nfi, Julia nf), total_rhs_evals (L+N: Rust N+L, C nfe+nfi, Julia nf+nf2, SciPy nfev), matrix_factorizations (Rust direct_factorizations, C nlinsetups [fixing prior C nw=nfi mapping], Julia nw, SciPy nlu), and linear_solves.",
+      "files_modified": [
+        "tools/benchmarks/imex_adversarial/run_imex_adversarial_campaign.py"
+      ]
+    },
+    {
+      "finding_ids": ["OPUS-01", "OPUS-02"],
+      "severity": "MAJOR",
+      "action": "Stratified Sections 2A (dense) and 2B (endpoint) into Same-Runtime Rust Peer Controls, Same-Backend Spectral FFT Peers, and Cross-Backend General Sparse LU Comparators; moved survivorship-filtered dense-Jacobian diffrax_verychord arms out of headline peer tables into Section 6 (Non-Peer Dense-Jacobian Scaling Arms & IMEX-3 n=4096 Probe).",
+      "files_modified": [
+        "tools/benchmarks/imex_adversarial/run_imex_adversarial_campaign.py"
+      ]
+    },
+    {
+      "finding_ids": ["OPUS-03"],
+      "severity": "MAJOR",
+      "action": "Added primary_unmatched_capability_wins in SUMMARY.json and Section 4.1 in REPORT.md explicitly listing every cell where vigilode_ros_imex_ark43 returned UNMATCHED together with the peer and external arms that matched those cells.",
+      "files_modified": [
+        "tools/benchmarks/imex_adversarial/run_imex_adversarial_campaign.py"
+      ]
+    },
+    {
+      "finding_ids": ["OPUS-05", "OPUS-06", "OPUS-11", "OPUS-12", "OPUS-13", "OPUS-14", "OPUS-15", "PRO-04", "PRO-05"],
+      "severity": "MAJOR/MINOR/NIT",
+      "action": "Added +/-10% noise tie band ([0.90x, 1.10x]) alongside raw win/loss counts, documented 7/3 repeat counts and diagnostic_only authority, added Section 1.1 Methodological & Fairness Disclosures (wall-cap scopes noting 0 matched Rust cells exceeded 3.0s, XLA dense step ceiling, FFT 19 vs 16 coverage, Krylov GMRES(30) unpreconditioned parity, upstream OrdinaryDiffEqBDF SBDF3/4 O(h^2) startup, rust_peer_ark548l2sa cubic Hermite dense output, explicit parity relative-infinity norm, and plain negative result disclosure for vigilode_ros_imex_ark43_dc), and fixed duplicate section numbering.",
+      "files_modified": [
+        "tools/benchmarks/imex_adversarial/run_imex_adversarial_campaign.py"
+      ]
+    }
+  ]
+}
