@@ -3,11 +3,11 @@
   "dag": "VIGILODE-DUAL-v1.0",
   "status": "READY",
   "ready_nodes": [
-    "A1",
+    "A2",
     "G1"
   ],
   "next_wave": [
-    "A1",
+    "A2",
     "G1"
   ],
   "nodes": {
@@ -39,13 +39,29 @@
       }
     },
     "A1": {
-      "state": "READY",
-      "outcome": null,
-      "evidence_commit": null,
-      "ports": {}
+      "state": "TERMINAL",
+      "outcome": "COMPLETED_POSITIVE_SCOPED",
+      "evidence_commit": "62e0b86ccf68fd4342b130be652cc2c93205f699",
+      "ports": {
+        "feature_contract": {
+          "availability": "available",
+          "path": "research/vigilode_dual/nodes/A1/feature_contract.json",
+          "sha256": "089d8be56516360c57b18e9e4b75ac4c7f09c26b64bf6ffc8b1e472b9cc56a52"
+        },
+        "routing_candidates": {
+          "availability": "available",
+          "path": "research/vigilode_dual/nodes/A1/routing_candidates.json",
+          "sha256": "8712c952789184d26365598ded24bbc0b35874cdd43fb6a7773865ae2ce12ae8"
+        },
+        "training_costs": {
+          "availability": "available",
+          "path": "research/vigilode_dual/nodes/A1/training_costs.json",
+          "sha256": "7b83c83c070369d9ed9e3a6cfa8f5b458612bb0580f2605abeaf072bc399269e"
+        }
+      }
     },
     "A2": {
-      "state": "PENDING",
+      "state": "READY",
       "outcome": null,
       "evidence_commit": null,
       "ports": {}
