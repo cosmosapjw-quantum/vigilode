@@ -1,0 +1,23 @@
+{
+  "reason": "Only the paired block interrupted by observation-harness repair gets one explicit full two-call replacement. Original rows and original costs remain in TIMING.jsonl; selector uses this allowlist, never generic duplicate precedence.",
+  "pair_id": "IMEX-4__sundials_ark548_klu__11__14",
+  "phase": "timed",
+  "block": 5,
+  "order": [
+    "control",
+    "candidate"
+  ],
+  "additional_calls": 2,
+  "replacement_log": "TIMING_REPLACEMENT.jsonl",
+  "candidate_mutation": false,
+  "parameters_and_pair_selection_unchanged": true,
+  "original_before_pause_role": "control",
+  "original_after_resume_role": "candidate",
+  "interrupted_unrecorded_calls": 1,
+  "interrupted_unrecorded_evidence": "TIMING.log KeyboardInterrupt occurred inside json.loads of completed child stdout; one in-flight requested candidate observation was lost. Its success/cost/work are unavailable, not assigned zero.",
+  "performance_ledger": "one selected 15-block schedule; original interrupted block superseded only by this explicit replacement, raw original rows retained",
+  "witnesses": {
+    "count": 7,
+    "scope": "one fresh CFFTW control observation for each of seven pre-repair parameter pairs; full raw vectors retained; never substitutes missing old vectors or performance rows"
+  }
+}
