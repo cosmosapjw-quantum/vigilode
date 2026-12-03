@@ -1,0 +1,392 @@
+{
+  "schema": "RDI-V1-checks-v1",
+  "observer_tests": {
+    "valid_complete": "PASS",
+    "truncated_states": "PASS",
+    "nan_state": "PASS",
+    "corrupt_clock": "PASS",
+    "false_success_final_time": "PASS",
+    "solver_failure_with_full_array": "PASS",
+    "wrong_initial": "PASS",
+    "missing_final_time": "PASS",
+    "norm_floor_is_not_one": "PASS"
+  },
+  "equation_checks": [
+    {
+      "case": "H01",
+      "n": 32,
+      "jacobian_central_directional_relative_error": 4.829867204006604e-11,
+      "jacobian_check_pass": true,
+      "full_split_relative_difference": 0.0,
+      "native_parity": {
+        "F": 4.074236006446573e-17,
+        "G": 0.0,
+        "full": 4.074236006446573e-17,
+        "Jv": 7.685715040511555e-17,
+        "y": 0.0,
+        "v": 0.0
+      },
+      "native_initial_exact": true,
+      "native_diagnostic_time": 0.346
+    },
+    {
+      "case": "H02",
+      "n": 64,
+      "jacobian_central_directional_relative_error": 3.149921968565758e-11,
+      "jacobian_check_pass": true,
+      "full_split_relative_difference": 0.0,
+      "native_parity": {
+        "F": 0.0,
+        "G": 0.0,
+        "full": 0.0,
+        "Jv": 1.1957068281625696e-16,
+        "y": 0.0,
+        "v": 0.0
+      },
+      "native_initial_exact": true,
+      "native_diagnostic_time": 0.0865
+    },
+    {
+      "case": "H03",
+      "n": 64,
+      "jacobian_central_directional_relative_error": 7.470192821620862e-11,
+      "jacobian_check_pass": true,
+      "full_split_relative_difference": 0.0,
+      "native_parity": {
+        "F": 0.0,
+        "G": 0.0,
+        "full": 0.0,
+        "Jv": 0.0,
+        "y": 0.0,
+        "v": 0.0
+      },
+      "native_initial_exact": true,
+      "native_diagnostic_time": 0.0692,
+      "nonnormal": {
+        "commutator_frobenius": 1587.4507866387544,
+        "max_sampled_semigroup_2norm": 1642.621945414167,
+        "time_at_sampled_max": 0.4,
+        "max_eigenvalue_real": -20.0,
+        "sample_count": 101
+      }
+    },
+    {
+      "case": "H04",
+      "n": 64,
+      "jacobian_central_directional_relative_error": 5.810118263549735e-11,
+      "jacobian_check_pass": true,
+      "full_split_relative_difference": 0.0,
+      "native_parity": {
+        "F": 0.0,
+        "G": 0.0,
+        "full": 0.0,
+        "Jv": 0.0,
+        "y": 0.0,
+        "v": 0.0
+      },
+      "native_initial_exact": true,
+      "native_diagnostic_time": 0.173
+    },
+    {
+      "case": "H05",
+      "n": 32,
+      "jacobian_central_directional_relative_error": 4.7670784835005065e-11,
+      "jacobian_check_pass": true,
+      "full_split_relative_difference": 2.1195094427272946e-15,
+      "native_parity": {
+        "F": 0.0,
+        "G": 0.0,
+        "full": 2.3591738706874798e-15,
+        "Jv": 6.42147679431603e-17,
+        "y": 0.0,
+        "v": 0.0
+      },
+      "native_initial_exact": true,
+      "native_diagnostic_time": 0.0865
+    },
+    {
+      "case": "H06",
+      "n": 32,
+      "jacobian_central_directional_relative_error": 4.841466658845275e-11,
+      "jacobian_check_pass": true,
+      "full_split_relative_difference": 1.0381208102814122e-15,
+      "native_parity": {
+        "F": 0.0,
+        "G": 8.481757703762285e-17,
+        "full": 1.0381208102814122e-15,
+        "Jv": 9.199090147175275e-17,
+        "y": 0.0,
+        "v": 0.0
+      },
+      "native_initial_exact": true,
+      "native_diagnostic_time": 0.173
+    },
+    {
+      "case": "H07",
+      "n": 192,
+      "jacobian_central_directional_relative_error": 2.4134498273547504e-10,
+      "jacobian_check_pass": true,
+      "full_split_relative_difference": 0.0,
+      "native_parity": {
+        "F": 0.0,
+        "G": 0.0,
+        "full": 2.0566566714746875e-15,
+        "Jv": 6.86870002870042e-16,
+        "y": 0.0,
+        "v": 0.0
+      },
+      "native_initial_exact": true,
+      "native_diagnostic_time": 0.051899999999999995,
+      "diffusion": {
+        "max_row_sum_abs": 0.0,
+        "max_column_sum_abs": 0.0,
+        "symmetry_max_abs": 0.0,
+        "quadratic_form": -21654.842152412042,
+        "constant_action_max": 0.0
+      },
+      "reaction_mass_balance_abs": 1.4210854715202004e-14
+    },
+    {
+      "case": "H08",
+      "n": 1008,
+      "jacobian_central_directional_relative_error": 1.5460053279034795e-10,
+      "jacobian_check_pass": true,
+      "full_split_relative_difference": 0.0,
+      "native_parity": {
+        "F": 5.050065356721699e-16,
+        "G": 0.0,
+        "full": 1.6236412610782386e-15,
+        "Jv": 5.066529771429786e-16,
+        "y": 0.0,
+        "v": 0.0
+      },
+      "native_initial_exact": true,
+      "native_diagnostic_time": 0.0346,
+      "diffusion": {
+        "max_row_sum_abs": 7.105427357601002e-15,
+        "max_column_sum_abs": 7.105427357601002e-15,
+        "symmetry_max_abs": 0.0,
+        "quadratic_form": -8075.276689081895,
+        "constant_action_max": 7.105427357601002e-15
+      },
+      "reaction_mass_balance_abs": 1.7053025658242404e-13,
+      "advection_skew_max_abs": 0.0
+    },
+    {
+      "case": "H09",
+      "n": 768,
+      "jacobian_central_directional_relative_error": 1.5923990850485633e-10,
+      "jacobian_check_pass": true,
+      "full_split_relative_difference": 0.0,
+      "native_parity": {
+        "F": 0.0,
+        "G": 8.293078424724601e-15,
+        "full": 8.335541404585426e-15,
+        "Jv": 7.141788576072206e-16,
+        "y": 0.0,
+        "v": 0.0
+      },
+      "native_initial_exact": true,
+      "native_diagnostic_time": 0.0346,
+      "diffusion": {
+        "max_row_sum_abs": 2.1316282072803006e-14,
+        "max_column_sum_abs": 2.4868995751603507e-14,
+        "symmetry_max_abs": 1.0658141036401503e-14,
+        "quadratic_form": -3999.3067951788034,
+        "constant_action_max": 2.1316282072803006e-14
+      },
+      "reaction_mass_balance_abs": 5.684341886080802e-14
+    },
+    {
+      "case": "H10",
+      "n": 48,
+      "jacobian_central_directional_relative_error": 8.353421058978404e-12,
+      "jacobian_check_pass": true,
+      "full_split_relative_difference": 0.0,
+      "native_parity": {
+        "F": 0.0,
+        "G": 0.0,
+        "full": 0.0,
+        "Jv": 0.0,
+        "y": 0.0,
+        "v": 0.0
+      },
+      "native_initial_exact": true,
+      "native_diagnostic_time": 0.0865
+    },
+    {
+      "case": "IMEX-1",
+      "n": 8192,
+      "jacobian_central_directional_relative_error": 8.167246390637238e-11,
+      "jacobian_check_pass": true,
+      "full_split_relative_difference": 0.0,
+      "native_parity": {
+        "F": 0.0,
+        "G": 0.0,
+        "full": 4.999364443531801e-15,
+        "Jv": 2.0896490305185785e-16,
+        "y": 0.0,
+        "v": 0.0
+      },
+      "native_initial_exact": true,
+      "native_diagnostic_time": 0.0865
+    },
+    {
+      "case": "IMEX-2",
+      "n": 8192,
+      "jacobian_central_directional_relative_error": 2.1804300469473406e-10,
+      "jacobian_check_pass": true,
+      "full_split_relative_difference": 0.0,
+      "native_parity": {
+        "F": 0.0,
+        "G": 0.0,
+        "full": 1.0345146224798711e-14,
+        "Jv": 2.1484974739004255e-16,
+        "y": 0.0,
+        "v": 0.0
+      },
+      "native_initial_exact": true,
+      "native_diagnostic_time": 0.0865
+    },
+    {
+      "case": "IMEX-3",
+      "n": 4096,
+      "jacobian_central_directional_relative_error": 2.584413801062124e-11,
+      "jacobian_check_pass": true,
+      "full_split_relative_difference": 0.0,
+      "native_parity": {
+        "F": 0.0,
+        "G": 0.0,
+        "full": 1.2618904406430692e-15,
+        "Jv": 2.2020747941712748e-16,
+        "y": 0.0,
+        "v": 0.0
+      },
+      "native_initial_exact": true,
+      "native_diagnostic_time": 0.0865
+    },
+    {
+      "case": "IMEX-4",
+      "n": 4608,
+      "jacobian_central_directional_relative_error": 2.0012763242015878e-10,
+      "jacobian_check_pass": true,
+      "full_split_relative_difference": 0.0,
+      "native_parity": {
+        "F": 0.0,
+        "G": 0.0,
+        "full": 3.7731514309531884e-15,
+        "Jv": 6.785912679233216e-16,
+        "y": 0.0,
+        "v": 0.0
+      },
+      "native_initial_exact": true,
+      "native_diagnostic_time": 0.0346
+    },
+    {
+      "case": "IMEX-5",
+      "n": 512,
+      "jacobian_central_directional_relative_error": 3.918281564532054e-10,
+      "jacobian_check_pass": true,
+      "full_split_relative_difference": 0.0,
+      "native_parity": {
+        "F": 0.0,
+        "G": 0.0,
+        "full": 0.0,
+        "Jv": 1.2580971972852442e-15,
+        "y": 0.0,
+        "v": 0.0
+      },
+      "native_initial_exact": true,
+      "native_diagnostic_time": 0.0346
+    },
+    {
+      "case": "IMEX-6",
+      "n": 256,
+      "jacobian_central_directional_relative_error": 7.033369082435588e-10,
+      "jacobian_check_pass": true,
+      "full_split_relative_difference": 0.0,
+      "native_parity": {
+        "F": 0.0,
+        "G": 0.0,
+        "full": 0.0,
+        "Jv": 1.2935596798385806e-15,
+        "y": 0.0,
+        "v": 0.0
+      },
+      "native_initial_exact": true,
+      "native_diagnostic_time": 0.0865
+    },
+    {
+      "case": "ADV-1",
+      "n": 512,
+      "jacobian_central_directional_relative_error": 1.2490648523196222e-09,
+      "jacobian_check_pass": true,
+      "full_split_relative_difference": 0.0,
+      "native_parity": {
+        "F": 0.0,
+        "G": 0.0,
+        "full": 0.0,
+        "Jv": 8.656230980178834e-16,
+        "y": 0.0,
+        "v": 0.0
+      },
+      "native_initial_exact": true,
+      "native_diagnostic_time": 0.025949999999999997
+    },
+    {
+      "case": "ADV-2",
+      "n": 2304,
+      "jacobian_central_directional_relative_error": 1.5862051174139603e-11,
+      "jacobian_check_pass": true,
+      "full_split_relative_difference": 0.0,
+      "native_parity": {
+        "F": 0.0,
+        "G": 0.0,
+        "full": 1.1794100559097684e-16,
+        "Jv": 1.5206047861267488e-16,
+        "y": 0.0,
+        "v": 0.0
+      },
+      "native_initial_exact": true,
+      "native_diagnostic_time": 0.06054999999999999
+    },
+    {
+      "case": "ADV-3",
+      "n": 2304,
+      "jacobian_central_directional_relative_error": 6.42069174850792e-11,
+      "jacobian_check_pass": true,
+      "full_split_relative_difference": 0.0,
+      "native_parity": {
+        "F": 0.0,
+        "G": 0.0,
+        "full": 1.0988445351310297e-15,
+        "Jv": 2.644102100441455e-16,
+        "y": 0.0,
+        "v": 0.0
+      },
+      "native_initial_exact": true,
+      "native_diagnostic_time": 0.0692
+    },
+    {
+      "case": "ADV-4",
+      "n": 512,
+      "jacobian_central_directional_relative_error": 1.0715824595761716e-10,
+      "jacobian_check_pass": true,
+      "full_split_relative_difference": 0.0,
+      "native_parity": {
+        "F": 0.0,
+        "G": 0.0,
+        "full": 0.0,
+        "Jv": 1.0647436845691829e-15,
+        "y": 0.0,
+        "v": 0.0
+      },
+      "native_initial_exact": true,
+      "native_diagnostic_time": 0.051899999999999995
+    }
+  ],
+  "source_sha256": {
+    "models.py": "7f52193e624a809000af5cee797f3de804806c738fcc36ef79ce08da85a244a4",
+    "checks.py": "b2c34f4a79b1052ab0adcdfea2dc58c3bf54d3fbc31c0128737a99c651dfae95"
+  }
+}
