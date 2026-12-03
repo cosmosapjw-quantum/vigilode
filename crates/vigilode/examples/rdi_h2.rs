@@ -4,7 +4,7 @@ mod cases;
 #[path = "imex_adversarial_bench/peers.rs"]
 mod peers;
 use rodas5p_core::sparse_direct::SparseLuPath;
-use rodas5p_core::{CoreError, CoreResult, WorkCounters, safe_l2};
+use rodas5p_core::{CoreResult, WorkCounters, safe_l2};
 use rodas5p_integrators::imex_rosenbrock::ImexShiftReuseMode;
 use rodas5p_integrators::rdi_mixed::{MixedReadout, MixedWorkspace};
 use rodas5p_integrators::{
@@ -414,7 +414,7 @@ fn adaptive(name: &str, arm: &str, rtol: f64) -> R<Value> {
                 ..Default::default()
             };
             let o = cache.solve(&m.public, (0., m.tf), &m.y, &opts)?;
-            counters = o.stats.counters;
+            counters = o.stats.counters.into();
             accepted = o.stats.accepted_steps;
             rejected = o.stats.rejected_steps;
             attempts = accepted + rejected;
