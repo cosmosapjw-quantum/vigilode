@@ -1,0 +1,131 @@
+{
+  "status": "PASS_SCOPED",
+  "fixture": "linear, same total F+G in three distinct splittings",
+  "y0": [
+    2.0,
+    -1.0
+  ],
+  "h": 0.125,
+  "rows": [
+    {
+      "method": "DOPRI5",
+      "case": "original",
+      "main": [
+        1.5576017252604166,
+        -0.32124779383341473
+      ],
+      "max_abs": 6.661338147750939e-16
+    },
+    {
+      "method": "DOPRI5",
+      "case": "all_explicit",
+      "main": [
+        1.5576017252604166,
+        -0.32124779383341473
+      ],
+      "max_abs": 6.661338147750939e-16
+    },
+    {
+      "method": "DOPRI5",
+      "case": "all_implicit",
+      "main": [
+        1.5576017252604166,
+        -0.32124779383341473
+      ],
+      "max_abs": 6.661338147750939e-16
+    },
+    {
+      "method": "DOPRI5",
+      "case": "zero_field",
+      "main": [
+        2.0,
+        -1.0
+      ],
+      "max_abs": 0.0,
+      "same_sum_split_main_gaps": {
+        "all_explicit": 0.0,
+        "all_implicit": 0.0
+      }
+    },
+    {
+      "method": "RODAS5P",
+      "case": "original",
+      "main": [
+        1.5576015668481407,
+        -0.3212432828542389
+      ],
+      "max_abs": 3.316791286067655e-15
+    },
+    {
+      "method": "RODAS5P",
+      "case": "all_explicit",
+      "main": [
+        1.5576015668481407,
+        -0.32124328285423875
+      ],
+      "max_abs": 3.2057689836051395e-15
+    },
+    {
+      "method": "RODAS5P",
+      "case": "all_implicit",
+      "main": [
+        1.5576015668481407,
+        -0.32124328285423875
+      ],
+      "max_abs": 3.2057689836051395e-15
+    },
+    {
+      "method": "RODAS5P",
+      "case": "zero_field",
+      "main": [
+        2.0,
+        -1.0
+      ],
+      "max_abs": 0.0,
+      "same_sum_split_main_gaps": {
+        "all_explicit": 1.6653345369377348e-16,
+        "all_implicit": 1.6653345369377348e-16
+      }
+    },
+    {
+      "method": "ARK43",
+      "case": "original",
+      "main": [
+        1.5576044067739787,
+        -0.3211997132335077
+      ],
+      "max_abs": 4.440892098500626e-16
+    },
+    {
+      "method": "ARK43",
+      "case": "all_explicit",
+      "main": [
+        1.5576031105324075,
+        -0.3212673049361616
+      ],
+      "max_abs": 2.220446049250313e-16
+    },
+    {
+      "method": "ARK43",
+      "case": "all_implicit",
+      "main": [
+        1.5576028665797563,
+        -0.32126259551306385
+      ],
+      "max_abs": 4.440892098500626e-16
+    },
+    {
+      "method": "ARK43",
+      "case": "zero_field",
+      "main": [
+        2.0,
+        -1.0
+      ],
+      "max_abs": 0.0,
+      "same_sum_split_main_gaps": {
+        "all_explicit": 6.759170265391301e-05,
+        "all_implicit": 6.288227955614234e-05
+      }
+    }
+  ]
+}

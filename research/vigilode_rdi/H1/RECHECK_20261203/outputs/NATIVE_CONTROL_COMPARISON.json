@@ -1,0 +1,622 @@
+{
+  "status": "PASS_SCOPED",
+  "criterion": "maxabs(diff)/(1+maxabs(control)) <= threshold, native WRMS absolute",
+  "threshold": 2e-11,
+  "max_abs_by_method": {
+    "DOPRI5": 4.440892098500626e-16,
+    "RODAS5P": 5.237228429795862e-15,
+    "ARK43": 4.440892098500626e-16
+  },
+  "rows": [
+    {
+      "method": "ARK43",
+      "fixture": "noncommuting",
+      "channels": {
+        "main": {
+          "absmax": 2.220446049250313e-16,
+          "scaled": 8.681685587825361e-17
+        },
+        "embedded": {
+          "absmax": 1.1102230246251565e-16,
+          "scaled": 4.3408721035932334e-17
+        },
+        "error": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "dense_half": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "stage_states": {
+          "absmax": 4.440892098500626e-16,
+          "scaled": 1.4802973661668753e-16
+        },
+        "stages_e": {
+          "absmax": 2.220446049250313e-16,
+          "scaled": 1.2688263138573217e-16
+        },
+        "stages_i": {
+          "absmax": 5.551115123125783e-17,
+          "scaled": 4.4408920985006264e-17
+        },
+        "native_wrms": {
+          "absmax": 6.132518538121134e-19
+        }
+      },
+      "native_work": {
+        "direct_factorizations": 1,
+        "direct_solve_calls": 5,
+        "jvp_calls": 0,
+        "linear_solves": 5,
+        "rhs_calls": 6
+      }
+    },
+    {
+      "method": "ARK43",
+      "fixture": "nonlinear",
+      "channels": {
+        "main": {
+          "absmax": 2.220446049250313e-16,
+          "scaled": 8.690146154473961e-17
+        },
+        "embedded": {
+          "absmax": 1.1102230246251565e-16,
+          "scaled": 4.345107421376587e-17
+        },
+        "error": {
+          "absmax": 1.214306433183765e-17,
+          "scaled": 1.2142819095516309e-17
+        },
+        "dense_half": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "stage_states": {
+          "absmax": 4.440892098500626e-16,
+          "scaled": 1.4802973661668753e-16
+        },
+        "stages_e": {
+          "absmax": 1.1102230246251565e-16,
+          "scaled": 6.315935428978668e-17
+        },
+        "stages_i": {
+          "absmax": 5.551115123125783e-17,
+          "scaled": 4.4408920985006264e-17
+        },
+        "native_wrms": {
+          "absmax": 1.6423968847260884e-18
+        }
+      },
+      "native_work": {
+        "direct_factorizations": 1,
+        "direct_solve_calls": 5,
+        "jvp_calls": 0,
+        "linear_solves": 5,
+        "rhs_calls": 6
+      }
+    },
+    {
+      "method": "ARK43",
+      "fixture": "scalar",
+      "channels": {
+        "main": {
+          "absmax": 4.440892098500626e-16,
+          "scaled": 2.1448777618146565e-16
+        },
+        "embedded": {
+          "absmax": 2.220446049250313e-16,
+          "scaled": 1.072493435748778e-16
+        },
+        "error": {
+          "absmax": 6.938893903907228e-18,
+          "scaled": 6.9381631841667514e-18
+        },
+        "dense_half": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "stage_states": {
+          "absmax": 4.440892098500626e-16,
+          "scaled": 1.4802973661668753e-16
+        },
+        "stages_e": {
+          "absmax": 1.1102230246251565e-16,
+          "scaled": 7.401486830834377e-17
+        },
+        "stages_i": {
+          "absmax": 2.220446049250313e-16,
+          "scaled": 1.2688263138573217e-16
+        },
+        "native_wrms": {
+          "absmax": 1.0232158002831948e-18
+        }
+      },
+      "native_work": {
+        "direct_factorizations": 1,
+        "direct_solve_calls": 5,
+        "jvp_calls": 0,
+        "linear_solves": 5,
+        "rhs_calls": 6
+      }
+    },
+    {
+      "method": "ARK43",
+      "fixture": "zero_f",
+      "channels": {
+        "main": {
+          "absmax": 1.1102230246251565e-16,
+          "scaled": 3.450543267699804e-17
+        },
+        "embedded": {
+          "absmax": 4.440892098500626e-16,
+          "scaled": 1.380217507165132e-16
+        },
+        "error": {
+          "absmax": 6.071532165918825e-18,
+          "scaled": 6.071529333951057e-18
+        },
+        "dense_half": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "stage_states": {
+          "absmax": 4.440892098500626e-16,
+          "scaled": 1.3802173070799214e-16
+        },
+        "stages_e": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "stages_i": {
+          "absmax": 5.551115123125783e-17,
+          "scaled": 4.3463455689530254e-17
+        },
+        "native_wrms": {
+          "absmax": 8.351480162131384e-19
+        }
+      },
+      "native_work": {
+        "direct_factorizations": 1,
+        "direct_solve_calls": 5,
+        "jvp_calls": 0,
+        "linear_solves": 5,
+        "rhs_calls": 6
+      }
+    },
+    {
+      "method": "ARK43",
+      "fixture": "zero_g",
+      "channels": {
+        "main": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "embedded": {
+          "absmax": 2.220446049250313e-16,
+          "scaled": 9.350920839239037e-17
+        },
+        "error": {
+          "absmax": 5.204170427930421e-18,
+          "scaled": 5.2040941218043174e-18
+        },
+        "dense_half": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "stage_states": {
+          "absmax": 2.220446049250313e-16,
+          "scaled": 7.401486830834377e-17
+        },
+        "stages_e": {
+          "absmax": 1.1102230246251565e-16,
+          "scaled": 6.344131569286608e-17
+        },
+        "stages_i": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "native_wrms": {
+          "absmax": 1.675431169669006e-18
+        }
+      },
+      "native_work": {
+        "direct_factorizations": 1,
+        "direct_solve_calls": 5,
+        "jvp_calls": 0,
+        "linear_solves": 5,
+        "rhs_calls": 6
+      }
+    },
+    {
+      "method": "DOPRI5",
+      "fixture": "noncommuting",
+      "channels": {
+        "main": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "embedded": {
+          "absmax": 2.220446049250313e-16,
+          "scaled": 8.681756585329723e-17
+        },
+        "error": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "dense_half": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "stage_states": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "stages": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        }
+      },
+      "native_work": {
+        "direct_factorizations": 0,
+        "direct_solve_calls": 0,
+        "jvp_calls": 0,
+        "linear_solves": 0,
+        "rhs_calls": 7
+      }
+    },
+    {
+      "method": "DOPRI5",
+      "fixture": "nonlinear",
+      "channels": {
+        "main": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "embedded": {
+          "absmax": 2.220446049250313e-16,
+          "scaled": 8.690195373077563e-17
+        },
+        "error": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "dense_half": {
+          "absmax": 2.220446049250313e-16,
+          "scaled": 8.037468337452172e-17
+        },
+        "stage_states": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "stages": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        }
+      },
+      "native_work": {
+        "direct_factorizations": 0,
+        "direct_solve_calls": 0,
+        "jvp_calls": 0,
+        "linear_solves": 0,
+        "rhs_calls": 7
+      }
+    },
+    {
+      "method": "DOPRI5",
+      "fixture": "scalar",
+      "channels": {
+        "main": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "embedded": {
+          "absmax": 2.220446049250313e-16,
+          "scaled": 1.0724856597239964e-16
+        },
+        "error": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "dense_half": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "stage_states": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "stages": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        }
+      },
+      "native_work": {
+        "direct_factorizations": 0,
+        "direct_solve_calls": 0,
+        "jvp_calls": 0,
+        "linear_solves": 0,
+        "rhs_calls": 7
+      }
+    },
+    {
+      "method": "DOPRI5",
+      "fixture": "zero_f",
+      "channels": {
+        "main": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "embedded": {
+          "absmax": 4.440892098500626e-16,
+          "scaled": 1.380217154770347e-16
+        },
+        "error": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "dense_half": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "stage_states": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "stages": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        }
+      },
+      "native_work": {
+        "direct_factorizations": 0,
+        "direct_solve_calls": 0,
+        "jvp_calls": 0,
+        "linear_solves": 0,
+        "rhs_calls": 7
+      }
+    },
+    {
+      "method": "DOPRI5",
+      "fixture": "zero_g",
+      "channels": {
+        "main": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "embedded": {
+          "absmax": 2.220446049250313e-16,
+          "scaled": 9.35095286766242e-17
+        },
+        "error": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "dense_half": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "stage_states": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        },
+        "stages": {
+          "absmax": 0.0,
+          "scaled": 0.0
+        }
+      },
+      "native_work": {
+        "direct_factorizations": 0,
+        "direct_solve_calls": 0,
+        "jvp_calls": 0,
+        "linear_solves": 0,
+        "rhs_calls": 7
+      }
+    },
+    {
+      "method": "RODAS5P",
+      "fixture": "noncommuting",
+      "channels": {
+        "main": {
+          "absmax": 1.3322676295501878e-15,
+          "scaled": 5.209050724785122e-16
+        },
+        "embedded": {
+          "absmax": 1.7763568394002505e-15,
+          "scaled": 6.945400290416183e-16
+        },
+        "error": {
+          "absmax": 2.6025643169760014e-16,
+          "scaled": 2.602563669146793e-16
+        },
+        "dense_half": {
+          "absmax": 3.3306690738754696e-16,
+          "scaled": 1.2045846561954788e-16
+        },
+        "stage_states": {
+          "absmax": 1.7763568394002505e-15,
+          "scaled": 5.921189464667501e-16
+        },
+        "stages_u": {
+          "absmax": 2.1605980893291132e-15,
+          "scaled": 1.035733613289924e-15
+        },
+        "native_wrms": {
+          "absmax": 9.620474483461235e-17
+        }
+      },
+      "native_work": {
+        "direct_factorizations": 0,
+        "direct_solve_calls": 0,
+        "jvp_calls": 26,
+        "linear_solves": 8,
+        "rhs_calls": 8
+      }
+    },
+    {
+      "method": "RODAS5P",
+      "fixture": "nonlinear",
+      "channels": {
+        "main": {
+          "absmax": 2.220446049250313e-15,
+          "scaled": 8.690180416900839e-16
+        },
+        "embedded": {
+          "absmax": 5.551115123125783e-16,
+          "scaled": 2.1725430007962887e-16
+        },
+        "error": {
+          "absmax": 1.8569960700447544e-15,
+          "scaled": 1.8569914761525246e-15
+        },
+        "dense_half": {
+          "absmax": 6.661338147750939e-16,
+          "scaled": 2.411238758994138e-16
+        },
+        "stage_states": {
+          "absmax": 8.881784197001252e-16,
+          "scaled": 2.9605947323337506e-16
+        },
+        "stages_u": {
+          "absmax": 1.8986294334681977e-15,
+          "scaled": 9.056545449680531e-16
+        },
+        "native_wrms": {
+          "absmax": 2.4542006729128983e-16
+        }
+      },
+      "native_work": {
+        "direct_factorizations": 0,
+        "direct_solve_calls": 0,
+        "jvp_calls": 32,
+        "linear_solves": 8,
+        "rhs_calls": 8
+      }
+    },
+    {
+      "method": "RODAS5P",
+      "fixture": "scalar",
+      "channels": {
+        "main": {
+          "absmax": 1.9984014443252818e-15,
+          "scaled": 9.651674532670693e-16
+        },
+        "embedded": {
+          "absmax": 2.6645352591003757e-15,
+          "scaled": 1.2868764624523948e-15
+        },
+        "error": {
+          "absmax": 5.153961702948975e-15,
+          "scaled": 5.1538499622474915e-15
+        },
+        "dense_half": {
+          "absmax": 2.220446049250313e-15,
+          "scaled": 9.01437226008364e-16
+        },
+        "stage_states": {
+          "absmax": 2.6645352591003757e-15,
+          "scaled": 8.881784197001252e-16
+        },
+        "stages_u": {
+          "absmax": 5.237228429795862e-15,
+          "scaled": 1.5141538428076256e-15
+        },
+        "native_wrms": {
+          "absmax": 1.5185013755312018e-15
+        }
+      },
+      "native_work": {
+        "direct_factorizations": 0,
+        "direct_solve_calls": 0,
+        "jvp_calls": 24,
+        "linear_solves": 8,
+        "rhs_calls": 8
+      }
+    },
+    {
+      "method": "RODAS5P",
+      "fixture": "zero_f",
+      "channels": {
+        "main": {
+          "absmax": 2.1094237467877974e-15,
+          "scaled": 6.556031895424645e-16
+        },
+        "embedded": {
+          "absmax": 2.886579864025407e-15,
+          "scaled": 8.971412163687794e-16
+        },
+        "error": {
+          "absmax": 8.057875447730341e-16,
+          "scaled": 8.05787516953549e-16
+        },
+        "dense_half": {
+          "absmax": 5.551115123125783e-16,
+          "scaled": 1.780898905321708e-16
+        },
+        "stage_states": {
+          "absmax": 2.886579864025407e-15,
+          "scaled": 8.971412163687794e-16
+        },
+        "stages_u": {
+          "absmax": 2.361745332654197e-15,
+          "scaled": 1.4755347823706843e-15
+        },
+        "native_wrms": {
+          "absmax": 2.4403089189876215e-16
+        }
+      },
+      "native_work": {
+        "direct_factorizations": 0,
+        "direct_solve_calls": 0,
+        "jvp_calls": 32,
+        "linear_solves": 8,
+        "rhs_calls": 8
+      }
+    },
+    {
+      "method": "RODAS5P",
+      "fixture": "zero_g",
+      "channels": {
+        "main": {
+          "absmax": 2.220446049250313e-16,
+          "scaled": 9.350905800563696e-17
+        },
+        "embedded": {
+          "absmax": 1.5543122344752192e-15,
+          "scaled": 6.545628974833195e-16
+        },
+        "error": {
+          "absmax": 1.365066227575532e-15,
+          "scaled": 1.3650637091623655e-15
+        },
+        "dense_half": {
+          "absmax": 4.440892098500626e-16,
+          "scaled": 1.6707280600348702e-16
+        },
+        "stage_states": {
+          "absmax": 1.5543122344752192e-15,
+          "scaled": 5.181040781584064e-16
+        },
+        "stages_u": {
+          "absmax": 1.4205773788067899e-15,
+          "scaled": 5.515874370147431e-16
+        },
+        "native_wrms": {
+          "absmax": 1.6002368785676896e-16
+        }
+      },
+      "native_work": {
+        "direct_factorizations": 0,
+        "direct_solve_calls": 0,
+        "jvp_calls": 32,
+        "linear_solves": 8,
+        "rhs_calls": 8
+      }
+    }
+  ],
+  "native_trace_source": "DOPRI stages re-evaluated on native callback states. RODAS raw U exposed by stage(i). ARK E/I and embedded vector reconstructed from observed stage states and constant G; native WRMS independently exposed and checked. All native main and dense_half come directly from driver or official dense APIs.",
+  "sha256": {
+    "NATIVE.json": "a0ce77a8dd485396a5032d63934f8b7e126e40e6e2951d903e99e2336301bd79",
+    "NATIVE_CONTROLS.json": "7140502dde9bc581e70950f7989ecd95755506758e85d95f12821e3576a40be1"
+  }
+}

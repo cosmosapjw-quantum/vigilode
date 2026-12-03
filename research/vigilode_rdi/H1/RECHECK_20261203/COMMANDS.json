@@ -1,0 +1,245 @@
+[
+  {
+    "output": "NATIVE.json",
+    "argv": [
+      "prlimit",
+      "--as=8589934592:8589934592",
+      "--",
+      "taskset",
+      "-c",
+      "0",
+      "timeout",
+      "120s",
+      "/home/cosmosapjw/.cargo-targets/vigilode-rdi-h1-20261203/measurement/examples/rdi_h1"
+    ],
+    "exit_code": 0,
+    "runtime_seconds": 0.004504896001890302
+  },
+  {
+    "output": "COEFFICIENTS.json",
+    "argv": [
+      "prlimit",
+      "--as=8589934592:8589934592",
+      "--",
+      "taskset",
+      "-c",
+      "0",
+      "timeout",
+      "120s",
+      "/home/cosmosapjw/.cargo-targets/vigilode-rdi-h1-20261203/measurement/examples/rdi_h1",
+      "--coefficients"
+    ],
+    "exit_code": 0,
+    "runtime_seconds": 0.004299026986700483
+  },
+  {
+    "output": "NATIVE_CONTROLS.json",
+    "argv": [
+      "prlimit",
+      "--as=8589934592:8589934592",
+      "--",
+      "taskset",
+      "-c",
+      "0",
+      "timeout",
+      "120s",
+      "/home/cosmosapjw/.cargo-targets/vigilode-rdi-h1-20261203/measurement/examples/rdi_h1_controls"
+    ],
+    "exit_code": 0,
+    "runtime_seconds": 0.0053589390008710325
+  },
+  {
+    "output": "H0_INTAKE.json",
+    "argv": [
+      "prlimit",
+      "--as=8589934592:8589934592",
+      "--",
+      "taskset",
+      "-c",
+      "0",
+      "timeout",
+      "120s",
+      "/usr/bin/python3",
+      "/home/cosmosapjw/worktrees/vigilode-rdi-h1-recheck-20261203/research/vigilode_rdi/H1/consume_h0.py"
+    ],
+    "exit_code": 0,
+    "runtime_seconds": 0.15900934199453332
+  },
+  {
+    "output": "THEORY_EXACT.json",
+    "argv": [
+      "prlimit",
+      "--as=8589934592:8589934592",
+      "--",
+      "taskset",
+      "-c",
+      "0",
+      "timeout",
+      "120s",
+      "/usr/bin/python3",
+      "/home/cosmosapjw/worktrees/vigilode-rdi-h1-recheck-20261203/research/vigilode_rdi/H1/theory_exact.py"
+    ],
+    "exit_code": 0,
+    "runtime_seconds": 0.4575483520020498
+  },
+  {
+    "output": "INDEPENDENT_ORACLE.json",
+    "argv": [
+      "prlimit",
+      "--as=8589934592:8589934592",
+      "--",
+      "taskset",
+      "-c",
+      "0",
+      "timeout",
+      "120s",
+      "/usr/bin/python3",
+      "/home/cosmosapjw/worktrees/vigilode-rdi-h1-recheck-20261203/research/vigilode_rdi/H1/independent_oracle.py",
+      "--native",
+      "/home/cosmosapjw/worktrees/vigilode-rdi-h1-recheck-20261203/research/vigilode_rdi/H1/RECHECK_20261203/outputs/NATIVE.json",
+      "--out",
+      "/home/cosmosapjw/worktrees/vigilode-rdi-h1-recheck-20261203/research/vigilode_rdi/H1/RECHECK_20261203/outputs/INDEPENDENT_ORACLE.json"
+    ],
+    "exit_code": 0,
+    "runtime_seconds": 0.5903076160029741
+  },
+  {
+    "output": "NATIVE_CONTROL_COMPARISON.json",
+    "argv": [
+      "prlimit",
+      "--as=8589934592:8589934592",
+      "--",
+      "taskset",
+      "-c",
+      "0",
+      "timeout",
+      "120s",
+      "/usr/bin/python3",
+      "/home/cosmosapjw/worktrees/vigilode-rdi-h1-recheck-20261203/research/vigilode_rdi/H1/compare_controls.py",
+      "--native",
+      "/home/cosmosapjw/worktrees/vigilode-rdi-h1-recheck-20261203/research/vigilode_rdi/H1/RECHECK_20261203/outputs/NATIVE.json",
+      "--controls",
+      "/home/cosmosapjw/worktrees/vigilode-rdi-h1-recheck-20261203/research/vigilode_rdi/H1/RECHECK_20261203/outputs/NATIVE_CONTROLS.json",
+      "--out",
+      "/home/cosmosapjw/worktrees/vigilode-rdi-h1-recheck-20261203/research/vigilode_rdi/H1/RECHECK_20261203/outputs/NATIVE_CONTROL_COMPARISON.json"
+    ],
+    "exit_code": 0,
+    "runtime_seconds": 0.03991873700579163
+  },
+  {
+    "output": "C9_PROBE.json",
+    "argv": [
+      "prlimit",
+      "--as=8589934592:8589934592",
+      "--",
+      "taskset",
+      "-c",
+      "0",
+      "timeout",
+      "120s",
+      "/usr/bin/python3",
+      "/home/cosmosapjw/worktrees/vigilode-rdi-h1-recheck-20261203/research/vigilode_rdi/H1/c9_probe.py",
+      "/home/cosmosapjw/.cargo-targets/vigilode-rdi-h1-20261203/measurement/examples/rdi_h1"
+    ],
+    "exit_code": 0,
+    "runtime_seconds": 0.48556730001291726
+  },
+  {
+    "output": "LIMIT_REPLAY.json",
+    "argv": [
+      "prlimit",
+      "--as=8589934592:8589934592",
+      "--",
+      "taskset",
+      "-c",
+      "0",
+      "timeout",
+      "120s",
+      "/usr/bin/python3",
+      "/home/cosmosapjw/worktrees/vigilode-rdi-h1-recheck-20261203/research/vigilode_rdi/H1/check_limits.py",
+      "/home/cosmosapjw/.cargo-targets/vigilode-rdi-h1-20261203/measurement/examples/rdi_h1"
+    ],
+    "exit_code": 0,
+    "runtime_seconds": 0.5829562049912056
+  },
+  {
+    "output": "ARK_STIFF_LIMIT.json",
+    "argv": [
+      "prlimit",
+      "--as=8589934592:8589934592",
+      "--",
+      "taskset",
+      "-c",
+      "0",
+      "timeout",
+      "120s",
+      "/usr/bin/python3",
+      "/home/cosmosapjw/worktrees/vigilode-rdi-h1-recheck-20261203/research/vigilode_rdi/H1/ark_stiff_limit.py",
+      "--coefficients",
+      "/home/cosmosapjw/worktrees/vigilode-rdi-h1-recheck-20261203/research/vigilode_rdi/H1/RECHECK_20261203/outputs/COEFFICIENTS.json"
+    ],
+    "exit_code": 0,
+    "runtime_seconds": 0.03994347300613299
+  },
+  {
+    "output": "mutation_replay.json",
+    "argv": [
+      "prlimit",
+      "--as=8589934592:8589934592",
+      "--",
+      "taskset",
+      "-c",
+      "0",
+      "timeout",
+      "120s",
+      "/usr/bin/python3",
+      "-m",
+      "mathharness_vigilode",
+      "rdi-audit",
+      "--native-binary",
+      "/home/cosmosapjw/.cargo-targets/vigilode-rdi-h1-20261203/measurement/examples/rdi_h1"
+    ],
+    "exit_code": 0,
+    "runtime_seconds": 0.08955459301068913
+  },
+  {
+    "output": "oracle_tests.log",
+    "argv": [
+      "prlimit",
+      "--as=8589934592:8589934592",
+      "--",
+      "taskset",
+      "-c",
+      "0",
+      "timeout",
+      "120s",
+      "/usr/bin/python3",
+      "/home/cosmosapjw/worktrees/vigilode-rdi-h1-recheck-20261203/research/vigilode_rdi/H1/test_oracle.py",
+      "-v"
+    ],
+    "exit_code": 0,
+    "runtime_seconds": 0.44812976800312754
+  },
+  {
+    "output": "mutation_tests.log",
+    "argv": [
+      "prlimit",
+      "--as=8589934592:8589934592",
+      "--",
+      "taskset",
+      "-c",
+      "0",
+      "timeout",
+      "120s",
+      "/usr/bin/python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools/mathharness_vigilode/tests",
+      "-v"
+    ],
+    "exit_code": 0,
+    "runtime_seconds": 0.3057080479920842
+  }
+]
