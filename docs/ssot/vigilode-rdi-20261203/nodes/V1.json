@@ -1,0 +1,107 @@
+{
+  "id": "V1",
+  "depends_on": [
+    "H2"
+  ],
+  "title": "Scientific validation",
+  "limits": {
+    "wall_hours": 8,
+    "math_recipes": 0,
+    "native_candidates": 0
+  },
+  "output_ports": [
+    "SCIENTIFIC_VALIDATION",
+    "SUPPORT_DOMAIN"
+  ],
+  "code_seams": [
+    "research/vigilode_rdi/H2",
+    "docs/ssot/vigilode-rdi-20261203/CORPUS.json"
+  ],
+  "termination": "No new search; retain unsupported and censored rows.",
+  "stages": {
+    "R": [
+      {
+        "id": "R1",
+        "contract": "Authenticate frozen H2 source and scope."
+      },
+      {
+        "id": "R2",
+        "contract": "Read proof status and existing order ladders."
+      },
+      {
+        "id": "R3",
+        "contract": "Separate classical/stiff/dense order and spatial discretization."
+      },
+      {
+        "id": "R4",
+        "contract": "Use all fixed new cases and registered historical regressions."
+      },
+      {
+        "id": "R5",
+        "contract": "Derive exact linear/manufactured references and independent nonlinear reference ladder."
+      },
+      {
+        "id": "R6",
+        "contract": "Check invariants, boundaries, nonnormal amplification and false success."
+      },
+      {
+        "id": "R7",
+        "contract": "Execute independent reference and fixed-step ladders."
+      },
+      {
+        "id": "R8",
+        "contract": "Classify observed vs proven order and reference floor."
+      },
+      {
+        "id": "R9",
+        "contract": "State support domain and failures without posthoc tuning."
+      },
+      {
+        "id": "R10",
+        "contract": "Close scientific decision."
+      }
+    ],
+    "C": [
+      {
+        "id": "C1",
+        "contract": "Verify exact candidate and reference inputs."
+      },
+      {
+        "id": "C2",
+        "contract": "Trace actual outputs, residuals and derivative counts."
+      },
+      {
+        "id": "C3",
+        "contract": "Implement independent error and slope computation."
+      },
+      {
+        "id": "C4",
+        "contract": "Freeze cases, h ladder and caps; no candidate change."
+      },
+      {
+        "id": "C5",
+        "contract": "Execute fixed-step and adaptive science tests."
+      },
+      {
+        "id": "C6",
+        "contract": "Check missing outputs, false success, singular shifts and numerical failure."
+      },
+      {
+        "id": "C7",
+        "contract": "Evaluate stiff/dense order and conservation in declared scope."
+      },
+      {
+        "id": "C8",
+        "contract": "Separate roundoff/reference floor from asymptotic regime."
+      },
+      {
+        "id": "C9",
+        "contract": "Review claims once."
+      },
+      {
+        "id": "C10",
+        "contract": "Publish all dispositions and support."
+      }
+    ]
+  }
+}

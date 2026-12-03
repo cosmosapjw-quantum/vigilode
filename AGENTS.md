@@ -1,3 +1,9 @@
+# Active VigilODE RDI research (2026-12-03)
+
+For this research line use RDI_SSOT.json, RDI_SSOT.md, and the selected node in docs/ssot/vigilode-rdi-20261203/nodes/. The inherited DUAL/FRG/R2 pointers below are historical. Execute only selected node or explicitly authorized wave; no automatic graph growth. Preserve original G0 and release authority; allocation is an optimization target. Publish and back up each node, clean only verified superseded worktrees.
+
+---
+
 # Active VigilODE dual-track research (2026-12-02 KST)
 
 For subsequent VigilODE research-node requests on this development line, read

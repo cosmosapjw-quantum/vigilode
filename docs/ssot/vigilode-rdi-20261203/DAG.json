@@ -1,0 +1,366 @@
+{
+  "id": "VIGILODE-RDI-v1.0",
+  "frozen": true,
+  "allow_new_nodes": false,
+  "node_count": 12,
+  "edge_count": 14,
+  "stage_count": {
+    "R": 120,
+    "C": 120
+  },
+  "waves": [
+    [
+      "H0"
+    ],
+    [
+      "H1"
+    ],
+    [
+      "T1",
+      "P1",
+      "K1"
+    ],
+    [
+      "T2",
+      "P2",
+      "K2"
+    ],
+    [
+      "H2"
+    ],
+    [
+      "V1",
+      "V2"
+    ],
+    [
+      "Z1"
+    ]
+  ],
+  "nodes": [
+    {
+      "id": "H0",
+      "depends_on": [],
+      "title": "Common baseline, corpus and consumed math",
+      "limits": {
+        "wall_hours": 4,
+        "math_recipes": 0,
+        "native_candidates": 0
+      },
+      "output_ports": [
+        "BASELINE_LOCK",
+        "ASSET_MAP",
+        "CORPUS_LOCK"
+      ],
+      "code_seams": [
+        "crates/vigilode/examples/imex_frg_unified_suite.rs",
+        "crates/vigilode/examples/imex_adversarial_bench/main.rs",
+        "research/imex_frg_20261202",
+        "research/imex_adversarial_20261203"
+      ],
+      "termination": "Close with actual baseline evidence or explicit unavailable scope; no new solver."
+    },
+    {
+      "id": "H1",
+      "depends_on": [
+        "H0"
+      ],
+      "title": "Unified partitioned stage algebra",
+      "limits": {
+        "wall_hours": 5,
+        "math_recipes": 12,
+        "native_candidates": 1
+      },
+      "output_ports": [
+        "UNIFIED_STAGE_ALGEBRA",
+        "LIMIT_MAP"
+      ],
+      "code_seams": [
+        "crates/rodas5p-core/src/frg_imex_algebra.rs",
+        "crates/rodas5p-integrators/src/imex_rosenbrock.rs",
+        "crates/rodas5p-integrators/src/dopri5.rs",
+        "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs"
+      ],
+      "termination": "If one representation cannot express all methods, use typed graph variants, not false equivalence."
+    },
+    {
+      "id": "T1",
+      "depends_on": [
+        "H1"
+      ],
+      "title": "Construct mixed colored-tree tableaux",
+      "limits": {
+        "wall_hours": 8,
+        "math_recipes": 32,
+        "native_candidates": 2
+      },
+      "output_ports": [
+        "TABLEAU_CANDIDATES",
+        "ORDER_CERTIFICATES"
+      ],
+      "code_seams": [
+        "crates/rodas5p-core/src/frg_imex_algebra.rs",
+        "tools/mathharness_vigilode",
+        "fixtures/rodas5p_coefficients_snapshot.json"
+      ],
+      "termination": "Stop at finite recipe budget; retain partial equations, no additional search node."
+    },
+    {
+      "id": "T2",
+      "depends_on": [
+        "T1"
+      ],
+      "title": "Stiff stability and order reduction",
+      "limits": {
+        "wall_hours": 6,
+        "math_recipes": 16,
+        "native_candidates": 2
+      },
+      "output_ports": [
+        "STIFF_TABLEAU",
+        "STABILITY_REPORT"
+      ],
+      "code_seams": [
+        "crates/rodas5p-integrators/src/imex_rosenbrock.rs",
+        "crates/rodas5p-core/src/frg_imex_algebra.rs"
+      ],
+      "termination": "Do not add correction depth without evidence; null retains best existing method."
+    },
+    {
+      "id": "P1",
+      "depends_on": [
+        "H1"
+      ],
+      "title": "Partition geometry and noncommuting operators",
+      "limits": {
+        "wall_hours": 5,
+        "math_recipes": 16,
+        "native_candidates": 2
+      },
+      "output_ports": [
+        "PARTITION_CONTRACT",
+        "COMMUTATOR_PROBES"
+      ],
+      "code_seams": [
+        "crates/vigilode/src/imex_spatial.rs",
+        "crates/rodas5p-integrators/src/imex_rosenbrock.rs",
+        "crates/vigilode/src/routing_a3.rs"
+      ],
+      "termination": "If probes fail economic test keep declared split, no new selector."
+    },
+    {
+      "id": "P2",
+      "depends_on": [
+        "P1"
+      ],
+      "title": "Defect propagation and transpose error budget",
+      "limits": {
+        "wall_hours": 5,
+        "math_recipes": 16,
+        "native_candidates": 2
+      },
+      "output_ports": [
+        "DEFECT_CONTROLLER",
+        "ERROR_BUDGET"
+      ],
+      "code_seams": [
+        "crates/rodas5p-core/src/frg_imex_algebra.rs",
+        "crates/rodas5p-core/src/residual_gain.rs",
+        "crates/rodas5p-integrators/src/imex_rosenbrock.rs"
+      ],
+      "termination": "No extra correction if no economic benefit; keep valid original tolerances."
+    },
+    {
+      "id": "K1",
+      "depends_on": [
+        "H1"
+      ],
+      "title": "Shared resolvent and physical stage space",
+      "limits": {
+        "wall_hours": 5,
+        "math_recipes": 16,
+        "native_candidates": 2
+      },
+      "output_ports": [
+        "SHARED_RESOLVENT",
+        "CACHE_CONTRACT"
+      ],
+      "code_seams": [
+        "crates/rodas5p-core/src/resolvent_transport.rs",
+        "crates/rodas5p-krylov/src/shared_basis.rs",
+        "crates/rodas5p-krylov/src/gmres_staged.rs",
+        "crates/rodas5p-integrators/src/imex_rosenbrock.rs"
+      ],
+      "termination": "If reuse fails keep current workspace; no repeat of same failed scheme."
+    },
+    {
+      "id": "K2",
+      "depends_on": [
+        "K1"
+      ],
+      "title": "Native kernel and backend economics",
+      "limits": {
+        "wall_hours": 6,
+        "math_recipes": 16,
+        "native_candidates": 2
+      },
+      "output_ports": [
+        "KERNEL_CANDIDATE",
+        "MODULE_ABLATIONS"
+      ],
+      "code_seams": [
+        "crates/rodas5p-core/src/polynomial_action.rs",
+        "crates/rodas5p-core/src/low_rank_bordered.rs",
+        "crates/rodas5p-integrators/src/current_w_projection.rs",
+        "crates/vigilode/src/imex_spatial.rs"
+      ],
+      "termination": "Do not activate dormant math solely because it exists."
+    },
+    {
+      "id": "H2",
+      "depends_on": [
+        "T2",
+        "P2",
+        "K2"
+      ],
+      "title": "Integrated adaptive RDI algorithm",
+      "limits": {
+        "wall_hours": 8,
+        "math_recipes": 16,
+        "native_candidates": 2
+      },
+      "output_ports": [
+        "RDI_NATIVE_SOLVER",
+        "FROZEN_CANDIDATE"
+      ],
+      "code_seams": [
+        "crates/rodas5p-integrators/src/imex_exponential_fastlane.rs",
+        "crates/rodas5p-integrators/src/imex_rosenbrock.rs",
+        "crates/vigilode/src/imex_spatial.rs"
+      ],
+      "termination": "If no mixed method admissible, publish narrower kernel result; no false novelty."
+    },
+    {
+      "id": "V1",
+      "depends_on": [
+        "H2"
+      ],
+      "title": "Scientific validation",
+      "limits": {
+        "wall_hours": 8,
+        "math_recipes": 0,
+        "native_candidates": 0
+      },
+      "output_ports": [
+        "SCIENTIFIC_VALIDATION",
+        "SUPPORT_DOMAIN"
+      ],
+      "code_seams": [
+        "research/vigilode_rdi/H2",
+        "docs/ssot/vigilode-rdi-20261203/CORPUS.json"
+      ],
+      "termination": "No new search; retain unsupported and censored rows."
+    },
+    {
+      "id": "V2",
+      "depends_on": [
+        "H2"
+      ],
+      "title": "Adversarial work-precision",
+      "limits": {
+        "wall_hours": 8,
+        "math_recipes": 0,
+        "native_candidates": 0
+      },
+      "output_ports": [
+        "WORK_PRECISION",
+        "ECONOMY_VERDICT"
+      ],
+      "code_seams": [
+        "research/imex_adversarial_20261203",
+        "tools/benchmarks/imex_adversarial",
+        "crates/vigilode/examples/imex_adversarial_bench/main.rs"
+      ],
+      "termination": "No new candidate; incomplete coverage explicitly reported."
+    },
+    {
+      "id": "Z1",
+      "depends_on": [
+        "V1",
+        "V2"
+      ],
+      "title": "Finite integration and closure",
+      "limits": {
+        "wall_hours": 3,
+        "math_recipes": 0,
+        "native_candidates": 0
+      },
+      "output_ports": [
+        "FINAL_DECISION",
+        "REPRODUCIBLE_HANDOFF"
+      ],
+      "code_seams": [
+        "research/vigilode_rdi/V1",
+        "research/vigilode_rdi/V2"
+      ],
+      "termination": "Terminal, no automatic node addition or release."
+    }
+  ],
+  "edges": [
+    {
+      "source": "H0",
+      "target": "H1"
+    },
+    {
+      "source": "H1",
+      "target": "T1"
+    },
+    {
+      "source": "T1",
+      "target": "T2"
+    },
+    {
+      "source": "H1",
+      "target": "P1"
+    },
+    {
+      "source": "P1",
+      "target": "P2"
+    },
+    {
+      "source": "H1",
+      "target": "K1"
+    },
+    {
+      "source": "K1",
+      "target": "K2"
+    },
+    {
+      "source": "T2",
+      "target": "H2"
+    },
+    {
+      "source": "P2",
+      "target": "H2"
+    },
+    {
+      "source": "K2",
+      "target": "H2"
+    },
+    {
+      "source": "H2",
+      "target": "V1"
+    },
+    {
+      "source": "H2",
+      "target": "V2"
+    },
+    {
+      "source": "V1",
+      "target": "Z1"
+    },
+    {
+      "source": "V2",
+      "target": "Z1"
+    }
+  ]
+}

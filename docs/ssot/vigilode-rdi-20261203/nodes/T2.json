@@ -1,0 +1,107 @@
+{
+  "id": "T2",
+  "depends_on": [
+    "T1"
+  ],
+  "title": "Stiff stability and order reduction",
+  "limits": {
+    "wall_hours": 6,
+    "math_recipes": 16,
+    "native_candidates": 2
+  },
+  "output_ports": [
+    "STIFF_TABLEAU",
+    "STABILITY_REPORT"
+  ],
+  "code_seams": [
+    "crates/rodas5p-integrators/src/imex_rosenbrock.rs",
+    "crates/rodas5p-core/src/frg_imex_algebra.rs"
+  ],
+  "termination": "Do not add correction depth without evidence; null retains best existing method.",
+  "stages": {
+    "R": [
+      {
+        "id": "R1",
+        "contract": "Use T1 candidate or existing ARK43 if null; target IMEX-6 weakness."
+      },
+      {
+        "id": "R2",
+        "contract": "Read ARK stage order, weak stage order and PR primary literature."
+      },
+      {
+        "id": "R3",
+        "contract": "Derive scalar R(z_E,z_I), stiff limits and distinguish matrix amplification."
+      },
+      {
+        "id": "R4",
+        "contract": "Explore weak stage order, stiff accuracy, boundary forcing and bounded defect correction."
+      },
+      {
+        "id": "R5",
+        "contract": "Derive PR defect using y'=lambda(y-g)+g' and noncommuting matrix analog; distinguish classical and uniform stiff order."
+      },
+      {
+        "id": "R6",
+        "contract": "Check poles, imaginary axis, nonnormal amplification, boundary compatibility; sample is not A-stability proof."
+      },
+      {
+        "id": "R7",
+        "contract": "Run independent lambda/h ladder, including fixed lambda and fixed h lambda regimes."
+      },
+      {
+        "id": "R8",
+        "contract": "Choose correction only if error/work improves; <=2 native candidates."
+      },
+      {
+        "id": "R9",
+        "contract": "Freeze main/embedded/dense formulas and stability scope."
+      },
+      {
+        "id": "R10",
+        "contract": "Publish exact limitations to H2."
+      }
+    ],
+    "C": [
+      {
+        "id": "C1",
+        "contract": "Pin ARK43/548 and sparse RODAS."
+      },
+      {
+        "id": "C2",
+        "contract": "Map actual ImexRosenbrockWorkspace attempt and dense output."
+      },
+      {
+        "id": "C3",
+        "contract": "Design bounded correction or WSO tableau; charge additional solves."
+      },
+      {
+        "id": "C4",
+        "contract": "Freeze training PR and boundary ladders, no new holdout."
+      },
+      {
+        "id": "C5",
+        "contract": "Implement selected native variant or existing baseline diagnostic."
+      },
+      {
+        "id": "C6",
+        "contract": "Test singular shift, rejection atomicity, zero forcing, wrong coefficients."
+      },
+      {
+        "id": "C7",
+        "contract": "Check PR and boundary PDE time convergence against independent reference."
+      },
+      {
+        "id": "C8",
+        "contract": "Compare same-error work and wall; record stiff order vs classical."
+      },
+      {
+        "id": "C9",
+        "contract": "Review no sampled stability theorem or hidden extra solves."
+      },
+      {
+        "id": "C10",
+        "contract": "Publish stiff candidate or negative result."
+      }
+    ]
+  }
+}

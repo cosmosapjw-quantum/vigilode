@@ -1,0 +1,108 @@
+{
+  "id": "Z1",
+  "depends_on": [
+    "V1",
+    "V2"
+  ],
+  "title": "Finite integration and closure",
+  "limits": {
+    "wall_hours": 3,
+    "math_recipes": 0,
+    "native_candidates": 0
+  },
+  "output_ports": [
+    "FINAL_DECISION",
+    "REPRODUCIBLE_HANDOFF"
+  ],
+  "code_seams": [
+    "research/vigilode_rdi/V1",
+    "research/vigilode_rdi/V2"
+  ],
+  "termination": "Terminal, no automatic node addition or release.",
+  "stages": {
+    "R": [
+      {
+        "id": "R1",
+        "contract": "Read exact V1/V2 terminal results."
+      },
+      {
+        "id": "R2",
+        "contract": "Compare with IMEX-FRG and original G0."
+      },
+      {
+        "id": "R3",
+        "contract": "Distinguish new method, kernel and switching improvement."
+      },
+      {
+        "id": "R4",
+        "contract": "Synthesize scoped positives, negatives and unresolved."
+      },
+      {
+        "id": "R5",
+        "contract": "Explain measured cost mechanism without multiplying independent gains."
+      },
+      {
+        "id": "R6",
+        "contract": "Remove unproved novelty/stability claims."
+      },
+      {
+        "id": "R7",
+        "contract": "Check final comparison semantics."
+      },
+      {
+        "id": "R8",
+        "contract": "Decide scoped outcome, no automatic release."
+      },
+      {
+        "id": "R9",
+        "contract": "Bind reproducible handoff and support."
+      },
+      {
+        "id": "R10",
+        "contract": "Terminate next=null."
+      }
+    ],
+    "C": [
+      {
+        "id": "C1",
+        "contract": "Verify terminal commits and source."
+      },
+      {
+        "id": "C2",
+        "contract": "Check native implementation and math correspondence."
+      },
+      {
+        "id": "C3",
+        "contract": "Prepare support and reproduction commands."
+      },
+      {
+        "id": "C4",
+        "contract": "No new large experiment or candidate."
+      },
+      {
+        "id": "C5",
+        "contract": "Integrate compatible evidence only, no forced merge."
+      },
+      {
+        "id": "C6",
+        "contract": "Run focused regressions only for changed code."
+      },
+      {
+        "id": "C7",
+        "contract": "Publish claim/evidence matrix."
+      },
+      {
+        "id": "C8",
+        "contract": "Preserve actual MathHarness version and ablations."
+      },
+      {
+        "id": "C9",
+        "contract": "One practical final review."
+      },
+      {
+        "id": "C10",
+        "contract": "Push, readback, backup, safe cleanup and close."
+      }
+    ]
+  }
+}

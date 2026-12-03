@@ -1,0 +1,20 @@
+{
+ "id":"RDI-CORPUS-v1","dimensionless":true,"mass":"identity","new_holdout_policy":"All existing IMEX/DUAL/FRG data are historical training/regression, never new independent holdout. New rows below are fixed descriptors, no outcomes executed in H0. V1/V2 independently consume same H2 frozen source; no feedback to candidate.",
+ "targets":[0.0001,0.000001,0.00000001],
+ "output":"12 points: t/T in [0,0.037,0.119,0.207,0.331,0.419,0.557,0.683,0.771,0.863,0.947,1]; endpoint separate",
+ "common":"Indices i=0..n-1. All real f64. Linear initial y_i=1+0.2 sin(0.17(i+1))+0.1 cos(0.31(i+1)). S is upper shift (S v)_i=v_(i+1) with zero outside. D_d is periodic d-dimensional centered second difference on unit box with grid spacing 1/N along each axis, row-major last axis fastest. L and N denote declared split, no silent Jacobian assembly. For manufactured tracking g_i(t)=1+0.2 sin(omega*t+0.11*i), e=y-g, initial e_i=0.015 cos(0.23*i) unless exact order control. F=g'-L g - q_i*(y^3-g^3), G=L y; q_i=1+0.3 sin(0.19*i). Exact g only when e0=0; primary nonzero e0 uses independent reference. All coefficients dimensionless.",
+ "rows":[
+  {"id":"RDI-H01","family":"explicit nonstiff","n":32,"T":2,"model":"G=0; F_i=-0.4*y_i+0.2*sin(t+0.1*i)-0.05*y_i^3; linear initial rule; analytic JVP"},
+  {"id":"RDI-H02","family":"commuting stiff","n":64,"T":0.5,"model":"G_i=-10^(4*i/(n-1))*y_i; F_i=-0.2*y_i; exact diagonal exponential; linear initial rule"},
+  {"id":"RDI-H03","family":"noncommuting nonnormal","n":64,"T":0.4,"model":"G=-diag(20+180*i/(n-1))*y; F=70*S*y; exact expm of sum; linear initial rule"},
+  {"id":"RDI-H04","family":"oscillatory stiff","n":64,"T":1,"model":"G=-diag(1+0.05*i)*y; F on pairs (2j,2j+1)=omega_j*(-y_(2j+1),y_(2j)), omega_j=15+2*j; exact block expm; linear initial rule"},
+  {"id":"RDI-H05","family":"nonautonomous PR","n":32,"T":0.5,"model":"tracking rule omega=3; L=-diag(10+100000*i/(n-1))+20*S; exact g diagnostic separate; primary nonzero deviation"},
+  {"id":"RDI-H06","family":"reentrant nonlinear stiffness","n":32,"T":1,"model":"tracking omega=4; L(t)=-(1+99*sin(pi*t)^2)*diag(1+9*i/(n-1)); F=g'-L(t)g-q*(y^3-g^3); G=L(t)y; time dependent split, analytic partial_t"},
+  {"id":"RDI-H07","family":"periodic 1D reaction diffusion","n":192,"T":0.3,"model":"G=.04*D_1 y; F=2*y*(1-y); y_i=.6+.15*sin(2*pi*i/n)+.1*cos(6*pi*i/n)"},
+  {"id":"RDI-H08","family":"periodic 2D advection reaction diffusion","shape":[28,36],"n":1008,"T":0.2,"model":"G=.025*D_2 y; F=-.3*centered first difference along last axis +1.2*y*(1-y); y=.6+.15*sin(2*pi*x)+.1*cos(4*pi*z), x=i0/28,z=i1/36"},
+  {"id":"RDI-H09","family":"variable diffusion nonseparable","shape":[24,32],"n":768,"T":0.2,"model":"G=sum nearest periodic face flux a_face*(y_neighbor-y)/dx_axis^2; a_face=.02*(1+.7*sin(2*pi*x_face)*cos(2*pi*z_face)); F=.8*y*(1-y); y=.6+.1*sin(2*pi*x)+.12*cos(2*pi*z); face midpoint coordinates periodic"},
+  {"id":"RDI-H10","family":"nonlinear stiff reaction coupling","n":48,"T":0.5,"model":"G_i=-40*(1+i/n)*(y_i-y_i^3/3) for |y_i|<0.5 (formula globally cubic, scope diagnostic only); F_i=.1*cos(t+0.1*i)+.3*(S*y)_i; y0_i=.2*sin(.2*i); nonlinear stiff JVP analytic, no fixed-L permission; full RHS controls"}
+ ],
+ "reference":"Linear exact expm action (cross-check tightened independent solver); nonlinear independently assembled SciPy Radau/BDF with analytic sparse J or independent finite differences and two tightened tolerances. Use represented initial values; reference disagreement <=1% target is empirical proxy, not certified bound. Missing/unstable references retained. V1 exact manufactured order controls separately h=T/2^k k=3..9; PR fixed lambda and h*lambda regimes distinct. New cohort 10*3=30 rows; historical all 10 adversarial cases*3, internal A20/G84/IMEX18 distinct, no double counting or substitute for original G0.",
+ "permissions":"JVP-only original G0 distinct from declared L, explicit assembly and RHS-only. All methods compare same f and outputs; nonlinear/time-varying split unsupported by current fixed-L path unless exact legal representation exists. No singular mass, DAE, event or continuum claims in this graph."
+}

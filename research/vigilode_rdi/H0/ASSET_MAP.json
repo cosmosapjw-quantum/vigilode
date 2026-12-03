@@ -1,0 +1,375 @@
+{
+  "frg_imex_algebra": {
+    "source": "crates/rodas5p-core/src/frg_imex_algebra.rs",
+    "symbols": {
+      "verify_partitioned_imex_order4": {
+        "total_source_mentions": 6,
+        "non_test_consumer_mentions": []
+      },
+      "allocate_transpose_stage_tolerances": {
+        "total_source_mentions": 8,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs:146:use rodas5p_core::frg_imex_algebra::allocate_transpose_stage_tolerances;",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs:2262:            let sens = allocate_transpose_stage_tolerances("
+        ]
+      }
+    },
+    "status": "source references only; actual runtime use must be proven by node ablation"
+  },
+  "imex_rosenbrock": {
+    "source": "crates/rodas5p-integrators/src/imex_rosenbrock.rs",
+    "symbols": {
+      "ImexRosenbrockWorkspace": {
+        "total_source_mentions": 51,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/lib.rs:179:    ImexPrepareShiftedFn, ImexRosenbrockConfig, ImexRosenbrockResult, ImexRosenbrockWorkspace,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/imex_spatial.rs:7:    ImexRosenbrockWorkspace, ImexSplitProblem, ImexStiffLinear, OutputSchedule,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/imex_spatial.rs:658:    let mut ws = ImexRosenbrockWorkspace::new(problem.dimension)",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/imex_spatial.rs:671:    workspace: &mut ImexRosenbrockWorkspace,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/imex_spatial.rs:696:    workspace: &mut ImexRosenbrockWorkspace,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/lib.rs:262:    ImexRosenbrockConfig, ImexRosenbrockWorkspace, ImexSplitProblem, ImexStiffLinear,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/routing_a3.rs:22:    FrgCurrentWConfig, ImexRosenbrockConfig, ImexRosenbrockWorkspace, ImexSplitProblem,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/routing_a3.rs:2256:    let mut ws = ImexRosenbrockWorkspace::new(problem.dimension)",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/routing_a3.rs:2269:    workspace: &mut ImexRosenbrockWorkspace,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/unified/mod.rs:459:    /// [`VigilODE::solve_imex`] reusing a caller-provided [`crate::ImexRosenbrockWorkspace`].",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/unified/mod.rs:467:        workspace: &mut crate::ImexRosenbrockWorkspace,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/unified/mod.rs:485:        workspace: &mut crate::ImexRosenbrockWorkspace,"
+        ]
+      },
+      "MatrixFreeKrylovImexLinear": {
+        "total_source_mentions": 21,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/lib.rs:180:    ImexSolveShiftedFn, ImexSplitProblem, ImexStiffLinear, LinearJvpFn, MatrixFreeKrylovImexLinear,"
+        ]
+      },
+      "ImexSplitProblem": {
+        "total_source_mentions": 55,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/lib.rs:180:    ImexSolveShiftedFn, ImexSplitProblem, ImexStiffLinear, LinearJvpFn, MatrixFreeKrylovImexLinear,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/imex_spatial.rs:7:    ImexRosenbrockWorkspace, ImexSplitProblem, ImexStiffLinear, OutputSchedule,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/imex_spatial.rs:505:    problem: &ImexSplitProblem,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/imex_spatial.rs:589:    problem: &ImexSplitProblem,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/imex_spatial.rs:651:    problem: &ImexSplitProblem,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/imex_spatial.rs:665:    problem: &ImexSplitProblem,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/imex_spatial.rs:689:    problem: &ImexSplitProblem,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/lib.rs:262:    ImexRosenbrockConfig, ImexRosenbrockWorkspace, ImexSplitProblem, ImexStiffLinear,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/routing_a3.rs:22:    FrgCurrentWConfig, ImexRosenbrockConfig, ImexRosenbrockWorkspace, ImexSplitProblem,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/routing_a3.rs:2249:    problem: &ImexSplitProblem,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/routing_a3.rs:2263:    problem: &ImexSplitProblem,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/unified/mod.rs:449:        problem: &crate::ImexSplitProblem,"
+        ]
+      }
+    },
+    "status": "source references only; actual runtime use must be proven by node ablation"
+  },
+  "composite": {
+    "source": "crates/rodas5p-integrators/src/imex_exponential_fastlane.rs",
+    "symbols": {
+      "FrgCompositeWorkspace": {
+        "total_source_mentions": 19,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/lib.rs:187:    FrgCompositeConfig, FrgCompositeDiagnostics, FrgCompositeResult, FrgCompositeWorkspace,"
+        ]
+      },
+      "FrgPhiAdmissionGate": {
+        "total_source_mentions": 18,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/lib.rs:188:    FrgPhiAdmissionDecision, FrgPhiAdmissionGate, FrgProbeScratch,"
+        ]
+      }
+    },
+    "status": "source references only; actual runtime use must be proven by node ablation"
+  },
+  "dopri": {
+    "source": "crates/rodas5p-integrators/src/dopri5.rs",
+    "symbols": {
+      "Dopri5Workspace": {
+        "total_source_mentions": 42,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/lib.rs:64:    LawsonDopri5Workspace, QuotientWork, integrate_affine_lawson_dopri5_observed,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/lib.rs:373:    Dopri5SpectralDiagnosis, Dopri5StopReason, Dopri5Workspace, DopriStageKernel, DopriStageWork,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/quotient_flow.rs:631:pub struct LawsonDopri5Workspace {",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/quotient_flow.rs:658:impl LawsonDopri5Workspace {",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/quotient_flow.rs:1043:        LawsonDopri5Workspace::new_affine(flow.clone(), forcing)?",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/quotient_flow.rs:1045:        LawsonDopri5Workspace::new(flow.clone())?"
+        ]
+      },
+      "integrate_dopri5_observed": {
+        "total_source_mentions": 50,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/lib.rs:377:    integrate_dopri5_observed, integrate_dopri5_observed_with_kernel,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/lib.rs:378:    integrate_dopri5_observed_with_norm,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/dae_evolution/retained/slabs/nonlinear_adjoint.rs:10:    integrate_dopri5_observed_with_kernel,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/dae_evolution/retained/slabs/nonlinear_adjoint.rs:449:            integrate_dopri5_observed_with_kernel(&rhs, span, &goal[..n], &cfg, &output, kernel)?;",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/explicit.rs:14:    integrate_dopri5_observed, integrate_dopri5_observed_with_norm,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/explicit.rs:401:                (false, None) => integrate_dopri5_observed(&rhs, t_span, y0, &config, &schedule),",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/explicit.rs:406:                    integrate_dopri5_observed_with_norm(&rhs, t_span, y0, &config, &schedule, norm)",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/unified/router.rs:298:                        \"integrate_dopri5_observed\","
+        ]
+      }
+    },
+    "status": "source references only; actual runtime use must be proven by node ablation"
+  },
+  "rodas": {
+    "source": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+    "symbols": {
+      "Rodas5pMfFastWorkspace": {
+        "total_source_mentions": 370,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-cli/src/triage_arms.rs:26:    Rodas5pMfFastResult, Rodas5pMfFastWorkspace, RoutingOptions, RoutingRecord, SabrConfig,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-cli/src/triage_arms.rs:1542:            let mut work = Rodas5pMfFastWorkspace::new(p, &prepared.linear)?;",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-core/src/solver_types.rs:23:    /// (`Rodas5pMfFastWorkspace::record_accepted_step`); a caller driving the",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/g3_composite_fastlane.rs:19:    PhysicalKrylovConfig, PhysicalKrylovStatistics, Rodas5pMfFastWorkspace, RoutingOptions,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/g3_composite_fastlane.rs:130:) -> CoreResult<Rodas5pMfFastWorkspace> {",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/g3_composite_fastlane.rs:136:    let mut ws = Rodas5pMfFastWorkspace::new(problem, &lin)?;",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/imex_exponential_fastlane.rs:21:    PhysicalKrylovConfig, PhysicalKrylovStatistics, Rodas5pMfFastWorkspace, RoutingOptions,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/imex_exponential_fastlane.rs:130:/// rejection fallback to [`Rodas5pMfFastWorkspace`]; NOT a certified upper bound on",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/imex_exponential_fastlane.rs:318:/// Preallocated composite workspace combining [`Rodas5pMfFastWorkspace`] (`FrgCurrentWConfig`),",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/imex_exponential_fastlane.rs:324:    rodas_ws: Rodas5pMfFastWorkspace,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/imex_exponential_fastlane.rs:364:        let mut rodas_ws = Rodas5pMfFastWorkspace::new(problem, &lin)?;",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/imex_exponential_fastlane.rs:401:    pub fn rodas_workspace(&self) -> &Rodas5pMfFastWorkspace {"
+        ]
+      },
+      "set_frg_current_w": {
+        "total_source_mentions": 18,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/imex_exponential_fastlane.rs:368:        rodas_ws.set_frg_current_w(Some(config.current_w))?;",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/solve.rs:608:            work.set_frg_current_w(Some(frg_cfg))"
+        ]
+      }
+    },
+    "status": "source references only; actual runtime use must be proven by node ablation"
+  },
+  "separable_imex": {
+    "source": "crates/vigilode/src/imex_spatial.rs",
+    "symbols": {
+      "SeparableImexLinear": {
+        "total_source_mentions": 37,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/lib.rs:247:pub use imex_spatial::{ImexSolution, ImexStats, SeparableBlockImexLinear, SeparableImexLinear};",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/unified/mod.rs:446:    /// supporting [`crate::SeparableImexLinear`], [`crate::SeparableBlockImexLinear`],"
+        ]
+      },
+      "solve_imex_with_schedule": {
+        "total_source_mentions": 9,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/unified/mod.rs:477:    pub fn solve_imex_with_schedule(",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/unified/mod.rs:487:        crate::imex_spatial::solve_imex_with_schedule("
+        ]
+      }
+    },
+    "status": "source references only; actual runtime use must be proven by node ablation"
+  },
+  "current_w": {
+    "source": "crates/rodas5p-integrators/src/current_w_projection.rs",
+    "symbols": {
+      "CurrentWProjection": {
+        "total_source_mentions": 19,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/imex_rosenbrock.rs:22:use crate::rodas5p_matrix_free_fast::{CurrentWProjection, G3ProjectionOutcome};",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/imex_rosenbrock.rs:430:/// `CurrentWProjection` (`cap = 8`) + `StagedGmresWorkspace::solve_column_tested_preverified_into`.",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/imex_rosenbrock.rs:436:    projection: CurrentWProjection,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/imex_rosenbrock.rs:472:            projection: CurrentWProjection::new(dimension, 8, 1.0),",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs:40:pub(crate) use current_w_projection::{CurrentWProjection, G3ProjectionOutcome};",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs:127:    projection: &mut CurrentWProjection,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs:1913:    current_w_projection: Option<CurrentWProjection>,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs:2694:        self.current_w_projection = Some(CurrentWProjection::new(self.n, projection_dim, 1.0));",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs:3235:            config.map(|(rank, eta)| CurrentWProjection::new(self.n, rank, eta));",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs:3243:            .map_or(0, CurrentWProjection::bytes)"
+        ]
+      },
+      "FrgCurrentWConfig": {
+        "total_source_mentions": 70,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/imex_exponential_fastlane.rs:2://! (`FrgPhiAdmissionGate` heuristic screen + zero-alloc FSAL DOPRI5 + `FrgCurrentWConfig` RODAS5P).",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/imex_exponential_fastlane.rs:19:    AdaptiveControllerState, AdaptiveFailureKind, AdaptiveStepConfig, FrgCurrentWConfig,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/imex_exponential_fastlane.rs:29:    pub current_w: FrgCurrentWConfig,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/imex_exponential_fastlane.rs:39:            current_w: FrgCurrentWConfig::default(),",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/imex_exponential_fastlane.rs:318:/// Preallocated composite workspace combining [`Rodas5pMfFastWorkspace`] (`FrgCurrentWConfig`),",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/imex_exponential_fastlane.rs:552:    /// Zero-allocation in-place `rodas_ws` (`FrgCurrentWConfig`) endpoint integration loop",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/imex_exponential_fastlane.rs:1194:/// (`FrgPhiAdmissionGate` + zero-alloc FSAL DOPRI5 + `FrgCurrentWConfig` RODAS5P).",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/lib.rs:220:    DefectCorrectionStatistics, FrgCurrentWConfig, G3CurrentWConfig, G3CurrentWStats,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs:41:pub use current_w_projection::{FrgCurrentWConfig, G3CurrentWConfig, G3CurrentWStats};",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs:46:    Frg(FrgCurrentWConfig),",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs:80:    frg_cfg: FrgCurrentWConfig,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs:2019:    frg_current_w: Option<FrgCurrentWConfig>,"
+        ]
+      }
+    },
+    "status": "source references only; actual runtime use must be proven by node ablation"
+  },
+  "resolvent_transport": {
+    "source": "crates/rodas5p-core/src/resolvent_transport.rs",
+    "symbols": {
+      "CayleyTransport": {
+        "total_source_mentions": 46,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_lagged.rs:176:/// Identifier of the Richardson arm with [`LaggedRelaxation::CayleyTransport`]",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_lagged.rs:282:    /// ([`rodas5p_core::resolvent_transport::CayleyTransport::apply`]), which",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_lagged.rs:288:    CayleyTransport {",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_lagged.rs:294:/// The largest `terms` of [`LaggedRelaxation::CayleyTransport`].",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_lagged.rs:675:    /// [`LaggedRelaxation::CayleyTransport`]: the attempt's transport (`None`",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_lagged.rs:678:    transport: Option<rodas5p_core::resolvent_transport::CayleyTransport>,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_lagged.rs:688:    /// solve (`CayleyTransport`). Every application of the stored LU is one",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_lagged.rs:1168:            let transport = rodas5p_core::resolvent_transport::CayleyTransport::from_steps(",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_lagged.rs:1172:                LaggedRelaxation::CayleyTransport { .. } => (transport.omega(), Some(transport)),",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_lagged.rs:1421:/// bit for bit. `Cayley` and `CayleyTransport` are defined for",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_lagged.rs:1427:/// [`RODAS5P_LAGGED_RICHARDSON_CAYLEY_DRIVER_ID`], of a `CayleyTransport` run",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_lagged.rs:1450:        LaggedRelaxation::CayleyTransport { terms } => {"
+        ]
+      }
+    },
+    "status": "source references only; actual runtime use must be proven by node ablation"
+  },
+  "polynomial_action": {
+    "source": "crates/rodas5p-core/src/polynomial_action.rs",
+    "symbols": {
+      "PolynomialBasis": {
+        "total_source_mentions": 206,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-cli/src/r3_campaigns.rs:19:        CoefficientCache, JointPhiInput, PolynomialBasis, SymmetricNonpositiveOperator,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-cli/src/r3_campaigns.rs:481:        \"chebyshev-cold\" | \"chebyshev-warm\" => PolynomialBasis::Chebyshev,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-cli/src/r3_campaigns.rs:482:        \"laguerre-cold\" | \"laguerre-warm\" => PolynomialBasis::Laguerre,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-cli/src/r4_studies.rs:19:        CoefficientCache, JointPhiInput, JointPhiReport, PolynomialBasis,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-cli/src/r4_studies.rs:163:                    PolynomialBasis::Laguerre,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-cli/src/r4_studies.rs:182:                    PolynomialBasis::Chebyshev,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-cli/src/r4_studies.rs:314:    for basis in [PolynomialBasis::Chebyshev, PolynomialBasis::Laguerre] {",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-cli/src/r4_studies.rs:364:                let expected_status = if certified && basis == PolynomialBasis::Chebyshev {",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-cli/src/r4_studies.rs:410:            PolynomialBasis::Chebyshev,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-core/src/polynomial_action/router.rs:17:    EXECUTION_CERTIFIED, EnclosureEvidence, JointPhiInput, JointPhiReport, PolynomialBasis,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-core/src/polynomial_action/router.rs:48:    basis: PolynomialBasis,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-core/src/polynomial_action/router.rs:60:    pub fn basis(&self) -> PolynomialBasis {"
+        ]
+      },
+      "JointPhiInput": {
+        "total_source_mentions": 275,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-cli/src/r3_campaigns.rs:19:        CoefficientCache, JointPhiInput, PolynomialBasis, SymmetricNonpositiveOperator,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-cli/src/r3_campaigns.rs:508:        JointPhiInput::Distinct(&case.vectors),",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-cli/src/r4_studies.rs:19:        CoefficientCache, JointPhiInput, JointPhiReport, PolynomialBasis,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-cli/src/r4_studies.rs:162:                    JointPhiInput::Distinct(&w),",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-cli/src/r4_studies.rs:181:                    JointPhiInput::Distinct(&w),",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-cli/src/r4_studies.rs:202:                            JointPhiInput::Distinct(&w),",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-cli/src/r4_studies.rs:330:                            JointPhiInput::Distinct(&w),",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-cli/src/r4_studies.rs:340:                            JointPhiInput::Distinct(&w),",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-cli/src/r4_studies.rs:409:            JointPhiInput::Distinct(&w),",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-core/src/leja_action.rs:98:        EnclosureEvidence, JOINT_PHI_TERMS, JointPhiInput, SpectralEnclosure,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-core/src/leja_action.rs:366:    input: JointPhiInput<'_>,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-core/src/leja_action.rs:379:    input: JointPhiInput<'_>,"
+        ]
+      }
+    },
+    "status": "source references only; actual runtime use must be proven by node ablation"
+  },
+  "low_rank_bordered": {
+    "source": "crates/rodas5p-core/src/low_rank_bordered.rs",
+    "symbols": {
+      "LowRankBorderedPreconditioner": {
+        "total_source_mentions": 18,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/low_rank_endpoint.rs:8:    low_rank_bordered::{LowRankApplyWorkspace, LowRankBorderedPreconditioner},",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/low_rank_endpoint.rs:259:    pc: LowRankBorderedPreconditioner,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/low_rank_endpoint.rs:309:            pc: LowRankBorderedPreconditioner::new(n, m, r, 1, 1)?,"
+        ]
+      }
+    },
+    "status": "source references only; actual runtime use must be proven by node ablation"
+  },
+  "invariant_module": {
+    "source": "crates/rodas5p-core/src/invariant_module.rs",
+    "symbols": {
+      "InvariantModulePlan": {
+        "total_source_mentions": 17,
+        "non_test_consumer_mentions": []
+      }
+    },
+    "status": "source references only; actual runtime use must be proven by node ablation"
+  },
+  "residual_gain": {
+    "source": "crates/rodas5p-core/src/residual_gain.rs",
+    "symbols": {
+      "ResidualGain": {
+        "total_source_mentions": 91,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-core/src/lib.rs:111:    GainEvidence, LinearTargetId, OperatorKind, ResidualGainWitness, VerifiedCorrection,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/frg_attempt.rs:13:        FrozenMetric, GainEvidence, LinearTargetId, OperatorKind, ResidualGainWitness,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/frg_attempt.rs:299:        witness: &ResidualGainWitness,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/frg_discrete_goal.rs:16:        AssemblyUncertainty, DeclaredStructure, FrozenMetric, LinearTargetId, ResidualGainWitness,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/frg_discrete_goal.rs:596:    let witness = ResidualGainWitness::new(target.clone()).map_err(|_| GoalError::StageWitness)?;",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/frg_inner_budget.rs:20:        AssemblyUncertainty, DeclaredStructure, FrozenMetric, LinearTargetId, ResidualGainWitness,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/frg_inner_budget.rs:908:            old_witness = ResidualGainWitness::new(target).map_err(witness_reason)?;",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/frg_inner_budget.rs:1115:    w: &ResidualGainWitness,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/frg_inner_budget.rs:1200:    let witness = ResidualGainWitness::new(target.clone()).map_err(witness_reason)?;",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/frg_stage_enclosure.rs:14:    residual_gain::{AssemblyUncertainty, GainEvidence, OperatorKind, ResidualGainWitness},",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/frg_stage_enclosure.rs:319:        witness: &ResidualGainWitness,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/frg_stage_enclosure.rs:329:        witness: &ResidualGainWitness,"
+        ]
+      }
+    },
+    "status": "source references only; actual runtime use must be proven by node ablation"
+  },
+  "shared_basis": {
+    "source": "crates/rodas5p-krylov/src/shared_basis.rs",
+    "symbols": {
+      "SharedBasis": {
+        "total_source_mentions": 73,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs:154:pub use rodas5p_krylov::shared_basis::{SharedBasis, SharedBasisConfig};",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs:1912:    shared_basis: Option<SharedBasis>,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs:3206:    pub fn set_shared_basis(&mut self, cfg: Option<SharedBasisConfig>) -> CoreResult<()> {",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs:3209:                let basis = SharedBasis::new(self.n, config).map_err(CoreError::InvalidInput)?;",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs:3247:    pub fn shared_basis(&self) -> Option<&SharedBasis> {",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/stage_clients/krylov.rs:12://!   [`rodas5p_krylov::shared_basis::SharedBasis`], as the opt-in hook of",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/stage_clients/krylov.rs:78:use rodas5p_krylov::shared_basis::{SharedBasis, SharedBasisConfig};",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/stage_clients/krylov.rs:220:pub struct SharedBasisOptions {",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/stage_clients/krylov.rs:231:impl SharedBasisOptions {",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/stage_clients/krylov.rs:662:    basis: SharedBasis,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/stage_clients/krylov.rs:663:    options: SharedBasisOptions,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/stage_clients/krylov.rs:1032:        options: SharedBasisOptions,"
+        ]
+      }
+    },
+    "status": "source references only; actual runtime use must be proven by node ablation"
+  },
+  "gmres_staged": {
+    "source": "crates/rodas5p-krylov/src/gmres_staged.rs",
+    "symbols": {
+      "StagedGmresWorkspace": {
+        "total_source_mentions": 90,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/imex_rosenbrock.rs:18:use rodas5p_krylov::{GmresConfig, ResidualAccounting, StagedGmresWorkspace};",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/imex_rosenbrock.rs:430:/// `CurrentWProjection` (`cap = 8`) + `StagedGmresWorkspace::solve_column_tested_preverified_into`.",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/imex_rosenbrock.rs:435:    staged: StagedGmresWorkspace,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/imex_rosenbrock.rs:465:        let mut staged = StagedGmresWorkspace::default();",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/low_depth_row.rs:37:    ResidualAccounting, StagedGmresWorkspace, solve_gmres_into_with_accounting,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/low_depth_row.rs:612:    staged: StagedGmresWorkspace,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/low_depth_row.rs:668:            staged: StagedGmresWorkspace::default(),",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs:160:    StagedGmresFailure, StagedGmresOutcome, StagedGmresReport, StagedGmresWorkspace,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs:1955:    staged: StagedGmresWorkspace,",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs:2328:            staged: StagedGmresWorkspace::default(),",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/rodas5p-krylov/src/lib.rs:54:    StagedGmresReport, StagedGmresWorkspace, StagedGuardAbort, StagedSolveTelemetry,"
+        ]
+      }
+    },
+    "status": "source references only; actual runtime use must be proven by node ablation"
+  },
+  "routing": {
+    "source": "crates/vigilode/src/routing_a3.rs",
+    "symbols": {
+      "CausalRouteWorkspace": {
+        "total_source_mentions": 39,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/unified/mod.rs:429:    /// [`crate::routing_a3::CausalRouteWorkspace`] across solves.",
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/unified/mod.rs:437:        workspace: &mut crate::routing_a3::CausalRouteWorkspace,"
+        ]
+      },
+      "FrgImexPencilTx": {
+        "total_source_mentions": 35,
+        "non_test_consumer_mentions": [
+          "5841f4ad208c7a8ab9eba067b65a1e969b60f56b:crates/vigilode/src/solve.rs:794:    /// `CausalRoutePolicy::FrgImexPencilTx`). Existing `VigilODE::solve_separable`"
+        ]
+      }
+    },
+    "status": "source references only; actual runtime use must be proven by node ablation"
+  }
+}

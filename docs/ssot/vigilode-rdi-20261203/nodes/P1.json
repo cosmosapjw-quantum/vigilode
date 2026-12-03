@@ -1,0 +1,108 @@
+{
+  "id": "P1",
+  "depends_on": [
+    "H1"
+  ],
+  "title": "Partition geometry and noncommuting operators",
+  "limits": {
+    "wall_hours": 5,
+    "math_recipes": 16,
+    "native_candidates": 2
+  },
+  "output_ports": [
+    "PARTITION_CONTRACT",
+    "COMMUTATOR_PROBES"
+  ],
+  "code_seams": [
+    "crates/vigilode/src/imex_spatial.rs",
+    "crates/rodas5p-integrators/src/imex_rosenbrock.rs",
+    "crates/vigilode/src/routing_a3.rs"
+  ],
+  "termination": "If probes fail economic test keep declared split, no new selector.",
+  "stages": {
+    "R": [
+      {
+        "id": "R1",
+        "contract": "Define F+G=f exactly, fixed L+N vs nonlinear stiff partition and permissions."
+      },
+      {
+        "id": "R2",
+        "contract": "Read pencil router and separable adapter, large sphere and 3D losses."
+      },
+      {
+        "id": "R3",
+        "contract": "Define directional commutator h^2||[J_F,J_G]v||/||v||, numerical range and stiffness; not rigorous norm bound."
+      },
+      {
+        "id": "R4",
+        "contract": "Explore fixed split, invariant/low-rank split, sampled action; no automatic partition from opaque RHS."
+      },
+      {
+        "id": "R5",
+        "contract": "Derive preservation of sum and derivative/linearization consistency, including t dependence."
+      },
+      {
+        "id": "R6",
+        "contract": "Check nonnormal counterexample, changing partition, near-zero direction and nonseparable operator."
+      },
+      {
+        "id": "R7",
+        "contract": "Compute actual small matrix and PDE probes with measured cost."
+      },
+      {
+        "id": "R8",
+        "contract": "Choose cheap diagnostic or abstain; do not infer legality from small sample."
+      },
+      {
+        "id": "R9",
+        "contract": "Bind accepted-state epoch and invalidation, exact action permission."
+      },
+      {
+        "id": "R10",
+        "contract": "Publish partition contract to P2/H2."
+      }
+    ],
+    "C": [
+      {
+        "id": "C1",
+        "contract": "Pin existing declared split and pencil routing."
+      },
+      {
+        "id": "C2",
+        "contract": "Trace ImexSplitProblem and nonlinear JVP, spatial adapters."
+      },
+      {
+        "id": "C3",
+        "contract": "Design partition descriptor and charged probe, no hidden J assembly."
+      },
+      {
+        "id": "C4",
+        "contract": "Freeze training cases and max 2 native variants."
+      },
+      {
+        "id": "C5",
+        "contract": "Implement actual split consumer/probe; fallback original supported split."
+      },
+      {
+        "id": "C6",
+        "contract": "Test missing derivative, wrong dimension, invalid declaration and zero norm."
+      },
+      {
+        "id": "C7",
+        "contract": "Check F+G against original RHS and independent operator action."
+      },
+      {
+        "id": "C8",
+        "contract": "Measure predictive value, false admission and total overhead."
+      },
+      {
+        "id": "C9",
+        "contract": "Review sampled bound vs certified bound and physical conservation."
+      },
+      {
+        "id": "C10",
+        "contract": "Publish usable probe or null."
+      }
+    ]
+  }
+}

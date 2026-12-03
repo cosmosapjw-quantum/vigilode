@@ -1,0 +1,108 @@
+{
+  "id": "V2",
+  "depends_on": [
+    "H2"
+  ],
+  "title": "Adversarial work-precision",
+  "limits": {
+    "wall_hours": 8,
+    "math_recipes": 0,
+    "native_candidates": 0
+  },
+  "output_ports": [
+    "WORK_PRECISION",
+    "ECONOMY_VERDICT"
+  ],
+  "code_seams": [
+    "research/imex_adversarial_20261203",
+    "tools/benchmarks/imex_adversarial",
+    "crates/vigilode/examples/imex_adversarial_bench/main.rs"
+  ],
+  "termination": "No new candidate; incomplete coverage explicitly reported.",
+  "stages": {
+    "R": [
+      {
+        "id": "R1",
+        "contract": "Lock actual candidate and comparator scope."
+      },
+      {
+        "id": "R2",
+        "contract": "Read 57-arm results, strongest native ARK548/SBDF3 and supported external peers."
+      },
+      {
+        "id": "R3",
+        "contract": "Separate strict match and error ceiling; identical output clock."
+      },
+      {
+        "id": "R4",
+        "contract": "Use same-backend comparisons first, external cross-backend separately."
+      },
+      {
+        "id": "R5",
+        "contract": "Derive paired log ratio and hierarchical bootstrap, coverage and worst harm."
+      },
+      {
+        "id": "R6",
+        "contract": "Check JIT/setup/thread/output and derivative fairness."
+      },
+      {
+        "id": "R7",
+        "contract": "Verify independent reference and calibration ladder."
+      },
+      {
+        "id": "R8",
+        "contract": "Freeze decision, no silent deletion of failed cases."
+      },
+      {
+        "id": "R9",
+        "contract": "Preserve original G0 metrics and distinguish new corpus."
+      },
+      {
+        "id": "R10",
+        "contract": "Close evaluation plan before runs."
+      }
+    ],
+    "C": [
+      {
+        "id": "C1",
+        "contract": "Pin ARK548/SBDF3/ARK43/Current-W/composite and sparse as legal."
+      },
+      {
+        "id": "C2",
+        "contract": "Authenticate SUNDIALS/Fortran/KenCarp versions; unavailable explicit."
+      },
+      {
+        "id": "C3",
+        "contract": "Implement timing wrapper and independent strict matching."
+      },
+      {
+        "id": "C4",
+        "contract": "Freeze 15 paired blocks, 3 warmups, caps and CPU isolation."
+      },
+      {
+        "id": "C5",
+        "contract": "Execute candidate and strongest feasible controls, no retuning."
+      },
+      {
+        "id": "C6",
+        "contract": "Preserve all failures, timeout, OOM and unsupported."
+      },
+      {
+        "id": "C7",
+        "contract": "Verify full trajectory error and same physical problem."
+      },
+      {
+        "id": "C8",
+        "contract": "Report wall/CPU/work/peak/depth/fallback and CI with coverage."
+      },
+      {
+        "id": "C9",
+        "contract": "Review selection bias and timing authority."
+      },
+      {
+        "id": "C10",
+        "contract": "Publish scoped economy verdict."
+      }
+    ]
+  }
+}

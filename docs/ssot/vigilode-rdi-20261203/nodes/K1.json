@@ -1,0 +1,109 @@
+{
+  "id": "K1",
+  "depends_on": [
+    "H1"
+  ],
+  "title": "Shared resolvent and physical stage space",
+  "limits": {
+    "wall_hours": 5,
+    "math_recipes": 16,
+    "native_candidates": 2
+  },
+  "output_ports": [
+    "SHARED_RESOLVENT",
+    "CACHE_CONTRACT"
+  ],
+  "code_seams": [
+    "crates/rodas5p-core/src/resolvent_transport.rs",
+    "crates/rodas5p-krylov/src/shared_basis.rs",
+    "crates/rodas5p-krylov/src/gmres_staged.rs",
+    "crates/rodas5p-integrators/src/imex_rosenbrock.rs"
+  ],
+  "termination": "If reuse fails keep current workspace; no repeat of same failed scheme.",
+  "stages": {
+    "R": [
+      {
+        "id": "R1",
+        "contract": "Define W_sigma=I-sigma J and physical basis under right PC."
+      },
+      {
+        "id": "R2",
+        "contract": "Read Current-W v2, physical GMRES, resolvent transport and actual consumers."
+      },
+      {
+        "id": "R3",
+        "contract": "Distinguish common J/shift, invariant Krylov span and reusable inverse; no stale numeric authority."
+      },
+      {
+        "id": "R4",
+        "contract": "Explore shared physical Z, shifted projection, polynomial action."
+      },
+      {
+        "id": "R5",
+        "contract": "Derive R_sigma-R_tau=(sigma-tau)R_sigma J R_tau; for changed J use general inverse identity; recompute current images/residual."
+      },
+      {
+        "id": "R6",
+        "contract": "Check variable preconditioner destroys naive shift invariance, nonnormal and singular cases."
+      },
+      {
+        "id": "R7",
+        "contract": "Compute exact rational matrix and actual shifted training systems."
+      },
+      {
+        "id": "R8",
+        "contract": "Select reuse with valid current operator identity and low overhead."
+      },
+      {
+        "id": "R9",
+        "contract": "Specify epoch/shift/metric/PC/permission and memory lifetime."
+      },
+      {
+        "id": "R10",
+        "contract": "Publish shared resolvent contract to K2."
+      }
+    ],
+    "C": [
+      {
+        "id": "C1",
+        "contract": "Pin Current-W v2 and MatrixFreeKrylovImexLinear."
+      },
+      {
+        "id": "C2",
+        "contract": "Trace shared_basis, gmres_staged and resolvent_transport actual call sites."
+      },
+      {
+        "id": "C3",
+        "contract": "Design physical basis and current-W image refresh; proposed shared_resolvent.rs only if existing seam insufficient."
+      },
+      {
+        "id": "C4",
+        "contract": "Freeze basis dimensions, max memory and <=2 variants."
+      },
+      {
+        "id": "C5",
+        "contract": "Implement reusable workspace and current residual confirmation."
+      },
+      {
+        "id": "C6",
+        "contract": "Test stale h/J/PC/epoch, rank breakdown, exact inverse and zero RHS."
+      },
+      {
+        "id": "C7",
+        "contract": "Reconstruct true residual independently."
+      },
+      {
+        "id": "C8",
+        "contract": "Measure actual JVP/PC applies, setup, memory and time."
+      },
+      {
+        "id": "C9",
+        "contract": "Review no hidden assembly or stale authority."
+      },
+      {
+        "id": "C10",
+        "contract": "Publish module and scoped reuse."
+      }
+    ]
+  }
+}

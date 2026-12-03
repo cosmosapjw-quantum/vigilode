@@ -1,0 +1,108 @@
+{
+  "id": "T1",
+  "depends_on": [
+    "H1"
+  ],
+  "title": "Construct mixed colored-tree tableaux",
+  "limits": {
+    "wall_hours": 8,
+    "math_recipes": 32,
+    "native_candidates": 2
+  },
+  "output_ports": [
+    "TABLEAU_CANDIDATES",
+    "ORDER_CERTIFICATES"
+  ],
+  "code_seams": [
+    "crates/rodas5p-core/src/frg_imex_algebra.rs",
+    "tools/mathharness_vigilode",
+    "fixtures/rodas5p_coefficients_snapshot.json"
+  ],
+  "termination": "Stop at finite recipe budget; retain partial equations, no additional search node.",
+  "stages": {
+    "R": [
+      {
+        "id": "R1",
+        "contract": "Set constructive goal p=4 then p=5 only if justified; no mandatory fifth-order success."
+      },
+      {
+        "id": "R2",
+        "contract": "Read existing two-colored verifier and G2 negative, primary partitioned ROW/GARK conditions."
+      },
+      {
+        "id": "R3",
+        "contract": "Separate exact-J colored trees from W trees with fat nodes; include time augmentation and embedded order."
+      },
+      {
+        "id": "R4",
+        "contract": "Mutate actual A/Gamma/b/edges and common shift; enumerate at most 32 recipes, not method labels."
+      },
+      {
+        "id": "R5",
+        "contract": "Derive mixed rooted-tree residuals through claimed order, independent W conditions and scalar noncommuting word checks."
+      },
+      {
+        "id": "R6",
+        "contract": "Verify necessary vs sufficient conditions; exact rational or bounded numerical coefficients; reject unsupported stability claim."
+      },
+      {
+        "id": "R7",
+        "contract": "Run finite CAS/MathHarness construction, including independent mixed-tree checks."
+      },
+      {
+        "id": "R8",
+        "contract": "Choose <=2 admissible native candidates; null allowed; no repeat of killed G2 family."
+      },
+      {
+        "id": "R9",
+        "contract": "Specify coefficients, estimator and actual causal graph; identify remaining proof obligations."
+      },
+      {
+        "id": "R10",
+        "contract": "Pass candidate(s) and failed equations to T2."
+      }
+    ],
+    "C": [
+      {
+        "id": "C1",
+        "contract": "Freeze ARK43/548, DOPRI and RODAS controls."
+      },
+      {
+        "id": "C2",
+        "contract": "Extend actual frg_imex_algebra and MathHarness 0.2.0 only where necessary; new version on real code change."
+      },
+      {
+        "id": "C3",
+        "contract": "Implement tree enumeration and coefficient residuals with independent fixtures."
+      },
+      {
+        "id": "C4",
+        "contract": "Freeze recipe/implementation cap and training-only cases."
+      },
+      {
+        "id": "C5",
+        "contract": "Implement selected coefficient evaluator/native stage consumer."
+      },
+      {
+        "id": "C6",
+        "contract": "Test known coefficients, mixed condition corruption, exact W vs approximate W and malformed graphs."
+      },
+      {
+        "id": "C7",
+        "contract": "Measure nonlinear/time-dependent manufactured order and noncommuting linear word expansion."
+      },
+      {
+        "id": "C8",
+        "contract": "Record stage counts, solves, cost and proof gaps."
+      },
+      {
+        "id": "C9",
+        "contract": "Review no scalar-only general order claim."
+      },
+      {
+        "id": "C10",
+        "contract": "Publish candidate or null and exact evidence."
+      }
+    ]
+  }
+}

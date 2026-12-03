@@ -1,0 +1,126 @@
+{
+  "node": "H0",
+  "outcome": "COMPLETED_POSITIVE_SCOPED",
+  "consumed_nodes": {},
+  "scope": "common baseline and reference; no new candidate",
+  "limitations": [
+    "strict match 0/6; ceiling 4/6",
+    "historical external controls not rerun",
+    "full primary literature not read",
+    "new corpus descriptors only; generator/reference not executed",
+    "native subagent unavailable",
+    "original G0 not requalified"
+  ],
+  "stages": {
+    "R1": {
+      "status": "DONE",
+      "evidence": "BASELINE_LOCK.json"
+    },
+    "R2": {
+      "status": "PARTIAL",
+      "evidence": "LITERATURE.md; historical source lock, excerpts only; full primary theorem review deferred to H1/T2"
+    },
+    "R3": {
+      "status": "DONE",
+      "evidence": "THEORY.md"
+    },
+    "R4": {
+      "status": "DONE",
+      "evidence": "CORPUS_LOCK.json"
+    },
+    "R5": {
+      "status": "DONE",
+      "evidence": "THEORY.md"
+    },
+    "R6": {
+      "status": "DONE",
+      "evidence": "DENSE_HISTORICAL.json; test_h0.py; REFERENCES.json"
+    },
+    "R7": {
+      "status": "DONE",
+      "evidence": "ANALYSIS.json"
+    },
+    "R8": {
+      "status": "DONE",
+      "evidence": "REPORT.md"
+    },
+    "R9": {
+      "status": "DONE",
+      "evidence": "BASELINE_LOCK.json; CORPUS_LOCK.json"
+    },
+    "R10": {
+      "status": "DONE",
+      "evidence": "REPORT.md"
+    },
+    "C1": {
+      "status": "DONE",
+      "evidence": "BUILD_ENV.txt; PILOT_LOCK.json"
+    },
+    "C2": {
+      "status": "DONE",
+      "evidence": "ASSET_MAP.json; source references only"
+    },
+    "C3": {
+      "status": "DONE",
+      "evidence": "analyze.py; pilot example"
+    },
+    "C4": {
+      "status": "DONE",
+      "evidence": "PILOT_LOCK.json"
+    },
+    "C5": {
+      "status": "DONE",
+      "evidence": "PILOT_RAW.json; pilot.exit"
+    },
+    "C6": {
+      "status": "DONE",
+      "evidence": "native_contracts.log; mathharness_tests.log; h0_tests.log"
+    },
+    "C7": {
+      "status": "DONE",
+      "evidence": "REFERENCES.json"
+    },
+    "C8": {
+      "status": "DONE",
+      "evidence": "ANALYSIS.json; strict unmatched 0/6, diagnostic only"
+    },
+    "C9": {
+      "status": "DONE",
+      "evidence": "REPORT.md; serial review, native subagent NOT_RUN"
+    },
+    "C10": {
+      "status": "DONE",
+      "evidence": "REPORT.md; publication receipt external backup"
+    }
+  },
+  "ports": {
+    "BASELINE_LOCK": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/H0/BASELINE_LOCK.json",
+      "sha256": "9fe6495dcf7e8721a9b810b5d945e4244349af7356c0e2a0212614141904463a"
+    },
+    "ASSET_MAP": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/H0/ASSET_MAP.json",
+      "sha256": "511538775958c84c6a2a162a23ac455d6b3fcf260afdbcf23e74a92f05bff004"
+    },
+    "CORPUS_LOCK": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/H0/CORPUS_LOCK.json",
+      "sha256": "d09f0503ea3e6595779dc2956fc2d7ef914acd26f92480d3033668c02621cc3f"
+    }
+  },
+  "actual_commands": [
+    "bash tools/cargo-offline.sh --vendor-dir <pinned vendor> build --frozen --profile measurement -j4 -p vigilode --example imex_frg_unified_suite",
+    "taskset -c 0 <binary> --suite rdi_h0_pilot --out research/vigilode_rdi/H0/PILOT_RAW.json",
+    "python3 research/vigilode_rdi/H0/analyze.py",
+    "bash tools/cargo-offline.sh --vendor-dir <pinned vendor> test --frozen --profile measurement -j4 -p rodas5p-integrators --test imex_rosenbrock_contracts -- --test-threads=1",
+    "python3 -m unittest discover -s tools/mathharness_vigilode/tests -v",
+    "python3 research/vigilode_rdi/H0/test_h0.py -v",
+    "python3 tools/vigilode_rdi.py validate --check-sources"
+  ],
+  "next": "H1",
+  "new_native_calls": 34,
+  "new_holdout_runs": 0,
+  "native_subagent": "NOT_RUN"
+}

@@ -1,0 +1,109 @@
+{
+  "id": "H1",
+  "depends_on": [
+    "H0"
+  ],
+  "title": "Unified partitioned stage algebra",
+  "limits": {
+    "wall_hours": 5,
+    "math_recipes": 12,
+    "native_candidates": 1
+  },
+  "output_ports": [
+    "UNIFIED_STAGE_ALGEBRA",
+    "LIMIT_MAP"
+  ],
+  "code_seams": [
+    "crates/rodas5p-core/src/frg_imex_algebra.rs",
+    "crates/rodas5p-integrators/src/imex_rosenbrock.rs",
+    "crates/rodas5p-integrators/src/dopri5.rs",
+    "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs"
+  ],
+  "termination": "If one representation cannot express all methods, use typed graph variants, not false equivalence.",
+  "stages": {
+    "R": [
+      {
+        "id": "R1",
+        "contract": "Define regular identity-mass ODE y'=F+G and derivative permissions; autonomous and time-augmented cases."
+      },
+      {
+        "id": "R2",
+        "contract": "Read primary GARK/partitioned Rosenbrock-W, ARK and DOPRI sources and existing exact coefficients."
+      },
+      {
+        "id": "R3",
+        "contract": "Distinguish common K-stage ansatz from partition increments K_i^q, A^{qr}, Gamma^{qr}, b^q; exact J vs arbitrary W."
+      },
+      {
+        "id": "R4",
+        "contract": "Explore shared-stage and partitioned DAG; avoid assuming W=0 implies DOPRI or W=J_G implies ARK."
+      },
+      {
+        "id": "R5",
+        "contract": "Derive (I-h gamma_ii W_q)K_i^q=h f_q(t+c_i^q h,y+sum A_ij^{qr}K_j^r)+h W_q sum Gamma_ij^{qr}K_j^r; implicit ARK stages may require a separate stage type; linear G elimination only under stated assumptions."
+      },
+      {
+        "id": "R6",
+        "contract": "Check h scaling, time augmentation, consistent abscissae, diagonal solves, zero partition and mass exclusion."
+      },
+      {
+        "id": "R7",
+        "contract": "Compute rational small tableaux and exact linear noncommuting action; verify special-case coefficient maps."
+      },
+      {
+        "id": "R8",
+        "contract": "Choose smallest graph IR capable of representing actual baseline methods; if exact maps fail, retain distinct typed nodes."
+      },
+      {
+        "id": "R9",
+        "contract": "Define main/embedded/dense weights, residual and graph semantics; no invented order theorem."
+      },
+      {
+        "id": "R10",
+        "contract": "Publish algebra and exact limit map to all three branches."
+      }
+    ],
+    "C": [
+      {
+        "id": "C1",
+        "contract": "Pin DOPRI5, RODAS5P, ARK43 as baseline controls."
+      },
+      {
+        "id": "C2",
+        "contract": "Map raw U convention and actual ARK stage representation to proposed IR."
+      },
+      {
+        "id": "C3",
+        "contract": "Design typed StageKind explicit, linearly implicit, additive linear solve, output weights; proposed rdi_algebra.rs."
+      },
+      {
+        "id": "C4",
+        "contract": "Lock one research evaluator, no public/default change."
+      },
+      {
+        "id": "C5",
+        "contract": "Implement IR/evaluator with actual baseline coefficient import and explicit unsupported cases."
+      },
+      {
+        "id": "C6",
+        "contract": "Test exact rational scalar, zero partition, malformed/cyclic graph, nonautonomous rejection and known coefficient maps."
+      },
+      {
+        "id": "C7",
+        "contract": "Compare independent 2x2 noncommuting stage results and actual baseline outputs."
+      },
+      {
+        "id": "C8",
+        "contract": "Measure evaluator overhead, stage counts and graph depth; no claim of new method."
+      },
+      {
+        "id": "C9",
+        "contract": "Review units and semantic equivalence, preserve gaps."
+      },
+      {
+        "id": "C10",
+        "contract": "Publish exact maps and executable evaluator."
+      }
+    ]
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "id": "H2",
+  "depends_on": [
+    "T2",
+    "P2",
+    "K2"
+  ],
+  "title": "Integrated adaptive RDI algorithm",
+  "limits": {
+    "wall_hours": 8,
+    "math_recipes": 16,
+    "native_candidates": 2
+  },
+  "output_ports": [
+    "RDI_NATIVE_SOLVER",
+    "FROZEN_CANDIDATE"
+  ],
+  "code_seams": [
+    "crates/rodas5p-integrators/src/imex_exponential_fastlane.rs",
+    "crates/rodas5p-integrators/src/imex_rosenbrock.rs",
+    "crates/vigilode/src/imex_spatial.rs"
+  ],
+  "termination": "If no mixed method admissible, publish narrower kernel result; no false novelty.",
+  "stages": {
+    "R": [
+      {
+        "id": "R1",
+        "contract": "Consume actual three-track results including nulls; preserve independent scopes."
+      },
+      {
+        "id": "R2",
+        "contract": "Read existing FrgCompositeWorkspace as switching control."
+      },
+      {
+        "id": "R3",
+        "contract": "Define common state, time, partition, stage and error contracts."
+      },
+      {
+        "id": "R4",
+        "contract": "Explore actual mixed stage graph and safe specialization; wrapper-only not novel algorithm."
+      },
+      {
+        "id": "R5",
+        "contract": "Derive mixed step map, embedded/dense estimator and actual stage error propagation."
+      },
+      {
+        "id": "R6",
+        "contract": "Check FSAL validity only for identical derivative/time/state/partition; rejected step invalidation and variable-step order."
+      },
+      {
+        "id": "R7",
+        "contract": "Compute independent nonlinear/nonautonomous and noncommuting training examples."
+      },
+      {
+        "id": "R8",
+        "contract": "Select simplest admissible integrated candidate or null."
+      },
+      {
+        "id": "R9",
+        "contract": "Freeze accepted-state transaction, fallback and exact output semantics."
+      },
+      {
+        "id": "R10",
+        "contract": "Lock one source/config before V1/V2; no holdout tuning."
+      }
+    ],
+    "C": [
+      {
+        "id": "C1",
+        "contract": "Pin current DOPRI/RODAS/ARK43/548/composite."
+      },
+      {
+        "id": "C2",
+        "contract": "Map actual facade and stage paths; proposed rdi_stage_engine.rs/rdi_adaptive.rs only if needed."
+      },
+      {
+        "id": "C3",
+        "contract": "Design transaction and common engine with explicit permissions."
+      },
+      {
+        "id": "C4",
+        "contract": "Freeze <=2 integrated training variants and one final candidate."
+      },
+      {
+        "id": "C5",
+        "contract": "Implement actual mixed native step and adaptive driver, opt-in only."
+      },
+      {
+        "id": "C6",
+        "contract": "Test rejection, FSAL invalidation, partition/shift change, dense output and fallback."
+      },
+      {
+        "id": "C7",
+        "contract": "Verify independent trajectories and current residual."
+      },
+      {
+        "id": "C8",
+        "contract": "Measure full cost vs simple switching and component ablations."
+      },
+      {
+        "id": "C9",
+        "contract": "Review real mixed operation and scientific semantics."
+      },
+      {
+        "id": "C10",
+        "contract": "Publish one frozen candidate or null."
+      }
+    ]
+  }
+}
