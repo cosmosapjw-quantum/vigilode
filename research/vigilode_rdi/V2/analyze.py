@@ -3,7 +3,7 @@
 import argparse,collections,gzip,hashlib,json,math,pathlib,sys
 import numpy as np
 import run
-D=run.SOURCE_DIR;ROOT=run.ROOT
+S=run.SOURCE_DIR;D=S;ROOT=run.ROOT
 PARAMS=("id","case","cohort","arm","rtol","steps","level")
 def loadlines(path):return [json.loads(x) for x in path.read_text().splitlines()] if path.exists() else []
 def params(v):return {k:v[k] for k in PARAMS if k in v}
@@ -28,7 +28,7 @@ def compact(v):
     return {k:v[k] for k in ("id","case","cohort","arm","rtol","steps","level","status","message","error","endpoint_error","reference_proxy","metric_status","wall_seconds","cpu_seconds","process_wall_seconds","process_cpu_seconds","input_seconds","complete_seconds","peak_rss_kib","work","extra","attempts","accepted","rejected","trajectory_sha256","raw_path","raw_sha256") if k in v}
 def calibration():
     rows=loadlines(D/"CALIBRATION.jsonl")+loadlines(D/"EXTERNAL_CALIBRATION.jsonl")
-    processed=[];corrupt=[];refs=json.loads((D/"REFERENCES.json").read_text())["cases"]
+    processed=[];corrupt=[];refs=json.loads((S/"REFERENCES.json").read_text())["cases"]
     for v in rows:
         if v.get("raw_path"):
             path=ROOT/v["raw_path"]
@@ -44,7 +44,7 @@ def calibration():
         for v in processed:f.write(json.dumps(v,separators=(",",":"),allow_nan=False)+"\n")
     groups=collections.defaultdict(list)
     for v in processed:groups[v["case"],v["arm"]].append(v)
-    plan=json.loads((D/"PLAN.json").read_text());ext=json.loads((D/"EXTERNAL_PLAN.json").read_text())
+    plan=json.loads((S/"PLAN.json").read_text());ext=json.loads((S/"EXTERNAL_PLAN.json").read_text())
     arms=plan["arms"]+ext["arms"];comparators=[a for a in arms if a!="k1"]
     pairmap={};cells=[];frontier=[]
     for cohort,clist in (("new",plan["cases_new"]),("historical",plan["cases_historical"])):
@@ -83,13 +83,13 @@ def calibration():
         hit=sum(any(usable(v,target) for v in groups[cid,"k1"]) for cid in clist for target in plan["targets"])
         cr=[v for v in processed if v["arm"]=="k1" and v["cohort"]==cohort]
         candidatecoverage.append({"cohort":cohort,"ceiling_covered":hit,"denominator":30,"run_statuses":dict(collections.Counter(v["status"] for v in cr))})
-    summary={"raw_rows":len(rows),"metric_verified":sum(v.get("metric_status")=="verified" for v in processed),"false_success_rows":corrupt,"dispositions":dict(collections.Counter(v["status"] for v in processed)),"pairs":len(pairmap),"strict_cells":sum(c["status"]=="matched" for c in cells),"comparison_cells_denominator":len(cells),"coverage":coverage,"candidate_coverage":candidatecoverage,"reference_sha256":run.digest(D/"REFERENCES.json"),"timing_authority":"calibration diagnostic only; pairs selected by errors, frontier by time explicitly separate"}
+    summary={"raw_rows":len(rows),"metric_verified":sum(v.get("metric_status")=="verified" for v in processed),"false_success_rows":corrupt,"dispositions":dict(collections.Counter(v["status"] for v in processed)),"pairs":len(pairmap),"strict_cells":sum(c["status"]=="matched" for c in cells),"comparison_cells_denominator":len(cells),"coverage":coverage,"candidate_coverage":candidatecoverage,"reference_sha256":run.digest(S/"REFERENCES.json"),"timing_authority":"calibration diagnostic only; pairs selected by errors, frontier by time explicitly separate"}
     run.dump(D/"PAIRS.json",{"schema":"RDI-V2-pairs-v1","selection":"largest min lower error, smallest interval ratio, deterministic levels; no time in strict selection","pairs":list(pairmap.values())})
     run.dump(D/"CELLS.json",{"cells":cells});run.dump(D/"FRONTIER.json",{"scope":"best-under-ceiling single-sample, not strict/error-matched timing", "cells":frontier});run.dump(D/"CALIBRATION_SUMMARY.json",summary)
     print(json.dumps(summary,indent=2))
 def summarize():
-    pairs={x["id"]:x for x in json.loads((D/"PAIRS.json").read_text())["pairs"]}
-    cells=json.loads((D/"CELLS.json").read_text())["cells"]
+    pairs={x["id"]:x for x in json.loads(((D/"PAIRS.json") if (D/"PAIRS.json").exists() else (S/"PAIRS.json")).read_text())["pairs"]}
+    cells=json.loads(((D/"CELLS.json") if (D/"CELLS.json").exists() else (S/"CELLS.json")).read_text())["cells"]
     rows=loadlines(D/"TIMING.jsonl");index={(r["pair_id"],r["phase"],r["block"],r["role"]):r for r in rows}
     pairdata={};invalid=[]
     for pid,pair in pairs.items():
@@ -136,8 +136,12 @@ def summarize():
                         occurrence+=w*np.median(z[samples],axis=1)/len(bycase[cid])
                     boot_logs[selected]+=occurrence/len(case_ids)
             boot=np.exp(boot_logs)
+            case_medians=[]
+            for cid in case_ids:
+                ratios=[pairdata[c["pair_id"]]["median_ratio"] for c in bycase[cid]]
+                case_medians.append({"case":cid,"matched_target_cells":len(ratios),"target_denominator":3,"median_ratio":float(np.median(ratios)),"worst_target_ratio":max(ratios),"targets":[c["target"] for c in bycase[cid]]})
             q=np.quantile(boot,[.025,.975]);estimate=float(np.exp(np.mean(case_est)))
-            stats.append({"cohort":cohort,"control":arm,"cells":len(matched),"denominator":30,"cases":len(bycase),"case_denominator":10,"case_weighted_geomean_ratio":estimate,"hierarchical_bootstrap_95_ci":[float(x) for x in q],"median_cell_ratio":float(np.median(cellratios)),"worst_harm":max(cellratios),"best_ratio":min(cellratios),"wins":sum(x<1 for x in cellratios),"losses":sum(x>1 for x in cellratios),"candidate_faster_10pct":sum(x<.9 for x in cellratios),"candidate_slower_10pct":sum(x>1.1 for x in cellratios),"authority":"diagnostic on busy host; finite matched cohort conditional; no original G0 claim"})
+            stats.append({"cohort":cohort,"control":arm,"cells":len(matched),"denominator":30,"cases":len(bycase),"case_denominator":10,"case_weighted_geomean_ratio":estimate,"case_medians":case_medians,"median_of_case_median_ratios":float(np.median([x["median_ratio"] for x in case_medians])),"hierarchical_bootstrap_95_ci":[float(x) for x in q],"median_cell_ratio":float(np.median(cellratios)),"worst_harm":max(cellratios),"best_ratio":min(cellratios),"wins":sum(x<1 for x in cellratios),"losses":sum(x>1 for x in cellratios),"candidate_faster_10pct":sum(x<.9 for x in cellratios),"candidate_slower_10pct":sum(x>1.1 for x in cellratios),"authority":"diagnostic on busy host; finite matched cohort conditional; no original G0 claim"})
     run.dump(D/"TIMING_SUMMARY.json",{"schema":"RDI-V2-timing-v1","warmups":3,"blocks":15,"bootstrap_samples":10000,"seed":20261203,"ratio":"candidate/control; >1 slower","case_weighted":True,"rows":len(rows),"dispositions":dict(collections.Counter(r["status"] for r in rows)),"trajectory_equal_counts":dict(collections.Counter(str(r.get("calibration_trajectory_equal")) for r in rows)),"pair_results":pairdata,"incomplete_pairs":invalid,"statistics":stats,"timing_authority":"diagnostic_only_host_not_exclusively_isolated"})
     print(json.dumps(stats,indent=2))
 def checks():
@@ -154,7 +158,8 @@ def checks():
     run.dump(D/"ANALYSIS_CHECKS.json",{"checks":8,"status":"pass","semantics":["strict interval boundaries","positive lower bound","ceiling includes proxy","proxy gate","selection independent of time","failed controls retained","norm 1e-30 floor"]})
     print("8 independent selection/metric contract checks PASS")
 if __name__=="__main__":
-    phase=sys.argv[1] if len(sys.argv)>1 else "calibration"
+    p=argparse.ArgumentParser();p.add_argument("phase",choices=["calibration","timing","checks"]);p.add_argument("--data-dir");a=p.parse_args();phase=a.phase
+    if a.data_dir:D=pathlib.Path(a.data_dir).resolve();D.relative_to(ROOT);D.mkdir(parents=True,exist_ok=True)
     if phase=="calibration":calibration()
     elif phase=="timing":summarize()
     elif phase=="checks":checks()

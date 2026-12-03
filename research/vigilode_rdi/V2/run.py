@@ -15,7 +15,7 @@ def command(row,core):
     if row["arm"].startswith("sundials_"):
         return ["taskset","-c",str(core),"prlimit","--as=8589934592:8589934592","timeout","--kill-after=3s","120s",str(EXTERNAL_BIN),str(SOURCE_DIR/"fixtures"/(row["case"]+".json")),row["case"],row["arm"],str(row["rtol"])]
     return ["taskset","-c",str(core),"prlimit","--as=8589934592:8589934592","timeout","--kill-after=3s","120s",str(BIN),"solve",row["case"],row["arm"],str(row["rtol"]),str(row["steps"])]
-def execute(row,core=0,raw=True,prefix="cal"):
+def execute(row,core=0,raw=True,prefix="cal",expected_hash=None):
     cmd=command(row,core);before=resource.getrusage(resource.RUSAGE_CHILDREN);start=time.perf_counter()
     try:
         p=subprocess.run(cmd,cwd=ROOT,env=ENV,capture_output=True,text=True,timeout=126)
@@ -28,6 +28,12 @@ def execute(row,core=0,raw=True,prefix="cal"):
         v=dict(row,status="timeout",exit_code=None,message=str(e),process_wall_seconds=time.perf_counter()-start,command=cmd,core=core)
     if not raw and v.get("status")=="success":
         metric(v)
+    if expected_hash is not None and "states" in v:
+        actualhash=hashlib.sha256(json.dumps(v["states"],separators=(",",":"),allow_nan=False).encode()).hexdigest()
+        v["calibration_trajectory_equal"]=(actualhash==expected_hash)
+        if actualhash!=expected_hash:
+            raw=True;v["raw_capture_reason"]="trajectory differs from selected calibration hash"
+        else:v["raw_reconstruction"]="exact trajectory hash matches selected calibration raw"
     if raw:
         path=DIR/"raw"/(prefix+"-"+row["id"]+".json.gz");path.parent.mkdir(exist_ok=True)
         with gzip.open(path,"wt") as f:json.dump(v,f,separators=(",",":"),allow_nan=False)
@@ -117,7 +123,7 @@ def replay(args):
                         key=(pair["id"],phase,block,pos)
                         if key in done:continue
                         if time.time()>deadline:v=dict(row,status="not_run_budget",message="predeclared paired timing wall budget exhausted")
-                        else:v=execute(row,args.core,raw=False,prefix="timing")
+                        else:v=execute(row,args.core,raw=False,prefix=f"timing-{pair['id']}-{phase}-{block}-{role}",expected_hash=pair.get(role+"_trajectory_sha256"))
                         expectedhash=pair.get(role+"_trajectory_sha256")
                         v["calibration_trajectory_equal"]=(v.get("trajectory_sha256")==expectedhash)
                         v.update({"pair_id":pair["id"],"target":pair["target"],"phase":phase,"block":block,"position":pos,"role":role,"pair_kind":pair["kind"]})
