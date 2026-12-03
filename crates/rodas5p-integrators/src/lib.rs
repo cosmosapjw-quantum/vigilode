@@ -176,6 +176,8 @@ pub use g3_composite_fastlane::{
 pub mod imex_rosenbrock;
 /// Opt-in RDI K2 fixed declared band/low-rank IMEX kernel.
 pub mod rdi_bordered_imex;
+/// Opt-in H2 shared-start additive graph research.
+pub mod rdi_mixed;
 pub use imex_rosenbrock::{
     CustomCallbackImexLinear, IMEX_ARK43_6L2SA_DRIVER_ID, ImexApplyLFn, ImexDenseSegments,
     ImexPrepareShiftedFn, ImexRosenbrockConfig, ImexRosenbrockResult, ImexRosenbrockWorkspace,
