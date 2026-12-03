@@ -773,6 +773,7 @@ fn solve(name: &str, arm: &str, rtol: f64, steps: usize) -> R<Value> {
             attempts = accepted + rejected;
             message = o.stats.driver_message.clone();
             success = o.is_success();
+            extra = json!({"native_final_t":o.t.last().copied()});
             if success {
                 for &t in &ts {
                     states.push(o.at(t).ok_or("missing RODAS output")?);
@@ -825,7 +826,12 @@ fn solve(name: &str, arm: &str, rtol: f64, steps: usize) -> R<Value> {
         .get("actual_output_times")
         .map(|actual| actual == &json!(ts))
         .unwrap_or(true);
-    let valid = clock_valid
+    let endpoint_valid = extra
+        .get("native_final_t")
+        .map(|t| t.as_f64() == Some(m.tf))
+        .unwrap_or(true);
+    let valid = endpoint_valid
+        && clock_valid
         && states.len() == ts.len()
         && states
             .iter()
@@ -840,7 +846,7 @@ fn solve(name: &str, arm: &str, rtol: f64, steps: usize) -> R<Value> {
         "incomplete"
     };
     Ok(
-        json!({"case":name,"arm":arm,"rtol":rtol,"steps":steps,"n":n,"T":m.tf,"times":ts,"states":states,"status":status,"message":message,"attempts":attempts,"accepted":accepted,"rejected":rejected,"work":work,"extra":extra,"wall_seconds":seconds,"cpu_seconds":cpu,"input_seconds":input_seconds,"complete_seconds":begin.elapsed().as_secs_f64(),"peak_rss_kib":peak()}),
+        json!({"case":name,"arm":arm,"rtol":rtol,"steps":steps,"n":n,"T":m.tf,"times":ts,"states":states,"final_t":if status=="success"{Some(m.tf)}else{None},"final_t_authority":"native success plus complete terminal requested output; observed times checked when exposed; RODAS internal terminal checked","status":status,"message":message,"attempts":attempts,"accepted":accepted,"rejected":rejected,"work":work,"extra":extra,"wall_seconds":seconds,"cpu_seconds":cpu,"input_seconds":input_seconds,"complete_seconds":begin.elapsed().as_secs_f64(),"peak_rss_kib":peak()}),
     )
 }
 fn fixture(name: &str, steps: usize) -> R<Value> {
