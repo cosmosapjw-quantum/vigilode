@@ -664,6 +664,7 @@ fn solve(name: &str, arm: &str, rtol: f64, steps: usize) -> R<Value> {
                 dr.as_mut().unwrap().as_mut()
             };
             let mut ws = ImexRosenbrockWorkspace::new(n)?;
+            let mut observation = json!({"policy":"fixed-step native cubic dense observer"});
             let o = if steps > 0 {
                 ws.integrate_fixed_steps_observed(
                     &m.imex,
@@ -675,15 +676,44 @@ fn solve(name: &str, arm: &str, rtol: f64, steps: usize) -> R<Value> {
                     &ImexRosenbrockConfig::default(),
                 )?
             } else {
-                ws.integrate_observed(
+                // Exact frozen H2 observer: integrate to the endpoints, then
+                // evaluate the native cubic continuous extension off the mesh.
+                let endpoints = OutputSchedule::new(vec![0., m.tf])?;
+                let (mut o, dense) = ws.integrate_dense_observed(
                     &m.imex,
                     lin,
                     (0., m.tf),
                     &m.y,
                     &cfg,
-                    &schedule,
+                    &endpoints,
                     &ImexRosenbrockConfig::default(),
-                )?
+                )?;
+                let native_times = o.observed.t.clone();
+                observation = json!({
+                    "policy":"frozen H2 cubic dense evaluation after endpoint-only integration",
+                    "integration_output_schedule":[0.,m.tf],
+                    "native_observed_times":native_times,
+                    "native_final_t":dense.times().last().copied(),
+                    "dense_segments":dense.len(),
+                    "interior_boundary_hits":ts[1..ts.len()-1].iter().filter(|t| dense.times().contains(t)).count()
+                });
+                if o.observed.success {
+                    if native_times != vec![0., m.tf] || dense.times().last().copied() != Some(m.tf)
+                    {
+                        return Err(
+                            "dense native success did not reach exact final endpoint".into()
+                        );
+                    }
+                    let mut evaluated = Vec::with_capacity(ts.len());
+                    for &t in &ts {
+                        let mut y = vec![0.; n];
+                        dense.evaluate_into(t, &mut y)?;
+                        evaluated.push(y);
+                    }
+                    o.observed.y = evaluated;
+                    o.observed.t = ts.clone();
+                }
+                o
             };
             work = o.observed.counters;
             attempts = o.attempts;
@@ -692,7 +722,7 @@ fn solve(name: &str, arm: &str, rtol: f64, steps: usize) -> R<Value> {
             success = o.observed.success;
             message = o.observed.message;
             states = o.observed.y;
-            extra = json!({"depth":o.critical_depth,"defect_sweeps":o.defect_sweeps_applied,"output_clipped_steps":o.observed.output_clipped_steps,"actual_output_times":o.observed.t});
+            extra = json!({"depth":o.critical_depth,"defect_sweeps":o.defect_sweeps_applied,"output_clipped_steps":o.observed.output_clipped_steps,"actual_output_times":o.observed.t,"observation":observation});
             if let Some(k) = kr {
                 extra["shift_reuse"] = json!(k.shift_reuse_stats());
                 extra["retained_bytes"] = json!(k.shift_reuse_retained_bytes());
@@ -816,7 +846,7 @@ fn solve(name: &str, arm: &str, rtol: f64, steps: usize) -> R<Value> {
             success = o.observed.success;
             message = o.observed.message;
             states = o.observed.y;
-            extra = json!({"fsal_reuses":o.fsal_reuses,"output_clipped_steps":o.observed.output_clipped_steps,"actual_output_times":o.observed.t});
+            extra = json!({"observation_policy":"native DOPRI endpoint-clipped observer, same H2 comparator policy","fsal_reuses":o.fsal_reuses,"output_clipped_steps":o.observed.output_clipped_steps,"actual_output_times":o.observed.t});
         }
         _ => return Err("unknown arm".into()),
     }
