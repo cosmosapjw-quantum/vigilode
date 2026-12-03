@@ -1,0 +1,37 @@
+{
+  "scope": "Existing installed C SUNDIALS6.4.1 historical10case adapters. Source included unchanged from historical benchmark, one-call observation adapter uses RDI fixtures/clock and independent Python error. New10cases adapter not implemented: NOT_RUN_ADAPTER, not mathematical unsupported. Pinned Fortran thirdparty sources, Julia project and Diffrax environment missing; no install.",
+  "arms": [
+    "sundials_ark548_klu",
+    "sundials_ark436_spgmr",
+    "sundials_ark548_fftw"
+  ],
+  "rtols": [
+    0.01,
+    0.003,
+    0.001,
+    0.0003,
+    0.0001,
+    0.00003,
+    0.00001,
+    0.000003,
+    0.000001,
+    3e-7,
+    1e-7,
+    3e-8,
+    1e-8,
+    3e-9,
+    1e-9
+  ],
+  "atol_factor": 0.01,
+  "h0": 0.0001,
+  "max_steps": 10000,
+  "inner_wall_seconds": 3,
+  "process_wall_seconds": 120,
+  "memory_bytes": 8589934592,
+  "build": "gcc -O3 -march=native -DNDEBUG installed SUNDIALS+FFTW",
+  "backend": "cross-backend KLU or SPGMR30 or FFTW; not same-backend candidate comparison",
+  "native_historical_source": "tools/benchmarks/imex_adversarial/sundials_arkode_bench.c",
+  "before_run": "Every C call independently cross-checks F/G on native noninitial fixture; mustrelativecomponenterror<=1e-10",
+  "timing": "all relevant setup plus solve output charges; original cold FFTW measure only FFTarm; processwall separate;3warmup15blocks when strictlymatched",
+  "candidate_mutation": false
+}

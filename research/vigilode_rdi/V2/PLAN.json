@@ -1,0 +1,129 @@
+{
+  "node": "V2",
+  "consumed_nodes": {
+    "H2": "f00eba07920eceff652c880aeaafa5b3d0ba4fdf"
+  },
+  "frozen_source": "b3522ac3fc9e72c213e883e52099519c9e662078",
+  "candidate": "RDI-K1-ARK43-TRANSPORT-FIXED-L",
+  "candidate_changes": 0,
+  "new_candidates": 0,
+  "new_recipes": 0,
+  "cases_new": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05",
+    "H06",
+    "H07",
+    "H08",
+    "H09",
+    "H10"
+  ],
+  "cases_historical": [
+    "IMEX-1",
+    "IMEX-2",
+    "IMEX-3",
+    "IMEX-4",
+    "IMEX-5",
+    "IMEX-6",
+    "ADV-1",
+    "ADV-2",
+    "ADV-3",
+    "ADV-4"
+  ],
+  "targets": [
+    0.0001,
+    0.000001,
+    1e-8
+  ],
+  "rtols": [
+    0.01,
+    0.003,
+    0.001,
+    0.0003,
+    0.0001,
+    0.00003,
+    0.00001,
+    0.000003,
+    0.000001,
+    3e-7,
+    1e-7,
+    3e-8,
+    1e-8,
+    3e-9,
+    1e-9
+  ],
+  "fixed_steps": [
+    10,
+    20,
+    40,
+    80,
+    160,
+    320,
+    640,
+    1280,
+    2560,
+    5120,
+    10240
+  ],
+  "arms": [
+    "k1",
+    "reset",
+    "ark43",
+    "ark548",
+    "sbdf3",
+    "rodas",
+    "composite",
+    "dopri5"
+  ],
+  "same_backend": "k1 versus reset native ARK43 identical declared CSC operator, GMRES40/400 identityPC, same current within-attempt recycling; transport only difference",
+  "strongest_native": "ark43/ark548/sbdf3 use historical native spectral backend when explicitly declared, sparse otherwise; RODAS sparse/composite/DOPRI full RHS; each separate backend stratum",
+  "unsupported": [
+    "H06 fixed/time-dependent L",
+    "H10 nonlinear G"
+  ],
+  "output_fractions": [
+    0,
+    0.037,
+    0.119,
+    0.207,
+    0.331,
+    0.419,
+    0.557,
+    0.683,
+    0.771,
+    0.863,
+    0.947,
+    1
+  ],
+  "norm": "max_t ||candidate-reference||2 / max(||reference||2,1e-30), endpoint separate",
+  "strict_match": "E+d<=target,d<=target/100,min(E-d)>0,max(E+d)/min(E-d)<=1.25; select largest min lower error then smallest ratio then deterministicparamorder; no time selection",
+  "reference": "independent V1 exact and analytic sparse Radau/BDF ladder, copied authenticated outputs; unavailable reference retained",
+  "resource_limits": {
+    "wall_hours": 8,
+    "call_wall_seconds": 120,
+    "inner_wall_seconds": 105,
+    "memory_bytes": 8589934592,
+    "build_jobs": 4,
+    "threads": 1,
+    "max_attempts": 10000,
+    "calibration_wall_hours": 3,
+    "timing_wall_hours": 2
+  },
+  "timing": {
+    "warmups": 3,
+    "blocks": 15,
+    "alternating": true,
+    "core": 0,
+    "bootstrap_samples": 10000,
+    "bootstrap_seed": 20261203,
+    "host": "same AMD Ryzen9 5900X host only",
+    "authority": "diagnostic if unrelated background jobs prevent host isolation",
+    "scope": "backend/workspace setup + integration/rejection/rollback + output evaluation, problem descriptor construction separately, external processwall inclserialization separately"
+  },
+  "calibration_policy": "Run full predefined schedule until phasewallcap; retain any remaining as NOT_RUN_BUDGET and every incomplete/unsupported/censored row. No candidate tuning, no grid widening.",
+  "heldout_feedback": "none; no candidate source/config modification",
+  "external": "authenticate available installed versions and compatible harness, report missing/unsupported explicitly without installation",
+  "next": "root publishes V1/V2 then Z1 only by current explicit user request"
+}

@@ -1,0 +1,49 @@
+{
+  "schema": "VIGILODE-RDI-independent-selection-review-v1",
+  "reviewer": "native subagent /root/closure_review",
+  "scope": "Continuation of the single practical review, restricted to dependencies changed by the frozen observer repair",
+  "source_commit": "00366d6a1e9f4ede2567b2ea27e5a1390f10dbc3",
+  "decision": "ACCEPT_CORRECTED_CALIBRATION_AND_FROZEN_PAIR_SELECTION_FOR_TIMING",
+  "actual_execution": "Read-only independent Python calculation on remote CPU2 with one BLAS/OMP thread; exit0 in24.44s; imported no V1/V2 metric, matching or analysis function",
+  "checks": {
+    "affected_native_raw_rows": 900,
+    "additional_selected_control_raw_rows": 186,
+    "total_unique_raw_hashes_and_completed_metrics_checked": 1086,
+    "raw_hash_mismatches": 0,
+    "trajectory_hash_mismatches": 0,
+    "clock_initial_final_shape_or_finite_errors": 0,
+    "maximum_metric_recompute_absolute_difference": 2.7755575615628914e-17,
+    "metric_interpretation": "Independent per-row Euclidean norm accumulation differs from batched norm only by the reported rounding amount; no relative discrepancy above1e-13",
+    "complete_affected_native_observer_rows": 789,
+    "native_observer_schedule_errors": 0,
+    "interior_requested_points_equal_to_native_boundaries": 0,
+    "output_clipped_steps_sum": 0,
+    "each_affected_arm_native_statuses": {"success":263,"unsupported":30,"incomplete":7},
+    "comparison_cells_independently_enumerated": 600,
+    "strict_matched_cells": 308,
+    "distinct_selected_parameter_pairs": 282,
+    "selected_unique_raw_runs": 387,
+    "selection_disagreements": 0
+  },
+  "selection_contract_checked": "For each candidate/control pair and target, require complete verified observations, max(E+proxy)<=target, each proxy<=target/100, min(E-proxy)>0, and max(E+proxy)/min(E-proxy)<=1.25. Among legal pairs minimize (-minimum_lower_error, interval_ratio, candidate_level, control_level). No timing value enters this selection.",
+  "corrected_candidate_coverage": [
+    {"cohort":"new","attained":20,"denominator":30,"unsupported_target_cells":6,"unattained_supported_target_cells":4},
+    {"cohort":"historical","attained":28,"denominator":30,"unsupported_target_cells":0,"unattained_supported_target_cells":2}
+  ],
+  "corrected_minimum_completed_error_on_missing_cells": {
+    "H03":1.2325164997484425e-8,
+    "H04":2.8775676910169643e-8,
+    "H05":5.9503708742066005e-6,
+    "IMEX-6":2.2210497806379076e-8,
+    "ADV-2":2.5034149633382458e-8
+  },
+  "reviewed_hashes": {
+    "PAIRS.json":"43afe977e44758e1024f0d6ceba83cf43e63985dd26319cd86be266f2fe729b7",
+    "CELLS.json":"8569eef526f9f17e3c2696f82ddf133857b01dfdc5955db30f244b2907fdf4cc",
+    "METRICS.jsonl":"b01f3165f1b665c57952e748ce76555f30450acae2d8be0dafb4ed4b03ae765e",
+    "SOURCE_PINS.json":"a6549a41c61d4cb1518f25b873e429ea78979604c04c51d6179be0124f80981c",
+    "CALIBRATION_SUMMARY.json":"2b1898c8354dbaeeef88843854eb8d7523989adfbe68db534faa4fe384aef85a"
+  },
+  "supersession": "The earlier252-pair/330-cell output-clipped selection is preserved only as a superseded experiment; it cannot be combined with this frozen dense candidate selection or its future timing estimates.",
+  "remaining": "Actual corrected15-block paired timing, fresh-observation provenance, conditional case/block bootstrap and bounded final economy interpretation remain to be reviewed. This is not yet an economy verdict."
+}

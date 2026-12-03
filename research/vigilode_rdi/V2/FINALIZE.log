@@ -1,0 +1,61 @@
+{
+  "ports": {
+    "WORK_PRECISION": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/V2/WORK_PRECISION.json",
+      "sha256": "5e95fc8854779ac86957780f53c9d73a730eb7a4f14eb1d6c6ac43623231c763"
+    },
+    "ECONOMY_VERDICT": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/V2/ECONOMY_VERDICT.json",
+      "sha256": "d72c0401a62c83c846685aac616ecf11bb9dfa706739501588157982339fd11b"
+    }
+  },
+  "outcome": "COMPLETED_NEGATIVE_SCOPED",
+  "timing_rows": 10152,
+  "incomplete_pairs": 0,
+  "failure_summary": {
+    "step_or_attempt_budget": 56,
+    "declared_fixed_L_permission": 142,
+    "numerical_nonfinite_fixed_step": 4,
+    "missing_model_adapter": 450,
+    "external_backend_applicability": 135,
+    "external_inner_3s_censor": 6
+  },
+  "frontier": [
+    {
+      "cohort": "new",
+      "joint_ceiling_cells": 20,
+      "denominator": 30,
+      "k1_wins": 0,
+      "median_ratio": 8.67892355984403,
+      "min_ratio": 3.379118131446822,
+      "worst_ratio": 733.1341779441404,
+      "strongest_native_counts": {
+        "dopri5": 19,
+        "ark548": 1,
+        "rodas": 8,
+        "sbdf3": 2
+      },
+      "authority": "single calibration sample selected by time under error ceiling, not strict matching or repeated confirmation"
+    },
+    {
+      "cohort": "historical",
+      "joint_ceiling_cells": 28,
+      "denominator": 30,
+      "k1_wins": 0,
+      "median_ratio": 22.44126713517879,
+      "min_ratio": 5.66000494187521,
+      "worst_ratio": 546.2877696815547,
+      "strongest_native_counts": {
+        "sbdf3": 8,
+        "ark43": 3,
+        "ark548": 2,
+        "dopri5": 2,
+        "composite": 7,
+        "rodas": 8
+      },
+      "authority": "single calibration sample selected by time under error ceiling, not strict matching or repeated confirmation"
+    }
+  ]
+}
