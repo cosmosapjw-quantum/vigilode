@@ -1,0 +1,35 @@
+{
+  "node": "K1",
+  "status": "FIXED_L_RESEARCH_OPT_IN_ONLY",
+  "owner_contract": "explicit with_fixed_operator_shift_reuse; fixed L callback and physical coordinates within epoch; call invalidate_shift_reuse before operator/metric/PC/owner change",
+  "cache_key": [
+    "operator owner and epoch",
+    "physical coordinates and Euclidean metric",
+    "positive shift and current token",
+    "identity right PC",
+    "dimension"
+  ],
+  "reset": [
+    "changed epoch (explicit invalidate)",
+    "nonfinite shift",
+    "zero shift",
+    "ratio outside [0.25,4]",
+    "every 16th prepare when populated",
+    "failed current image action"
+  ],
+  "retention": "first min(rank,4) columns; cap8; n<=8192; transport periodically live refreshes on changed shift when age multiple of 8; same shift retains prefix; no cross-object storage",
+  "authority": "prior C=W_old V approximate; transport only proposal; actual live current W candidate and residual confirm exact exit/warm start; full native GMRES remaining tolerance unchanged; no forward error certificate",
+  "memory": "uses existing V/C/x/wx; no new vector buffers; fixed-size metadata added; observed retained projection and GMRES bytes unchanged in all six tested families",
+  "right_pc": "identity only in native K1; physical Z=P^-1 Q can survive PC change only with current image refresh and valid physical identity; coordinates Q alone not reusable",
+  "scope": "no automatic production activation; old default reset path remains; K2 may consume fixed-L opt-in and cache contract",
+  "limitations": [
+    "Only declared fixed L and identity PC; variable PC and changed J are theory/counterexample only; no automatic model epoch inference.",
+    "Transported images are approximate in f64; current residual is checked, not a certified forward-error bound.",
+    "Rank prefix retention may impair new directions, especially IMEX5; no posthoc tuning.",
+    "Four IMEX6 rtol 1e-9 rows censored at 10000 attempts, all arms.",
+    "Shift sequences intentionally correlated RHS and do not establish general IVP economics.",
+    "Same-host diagnostic timings, no V2, no G0 or release claim; sparse direct remains stronger on IMEX6.",
+    "Native subagent NOT_RUN, serial source review and independent exact/CSR checks; full workspace tests not run.",
+    "Initial PC rank witness selected accidentally collinear spans; corrected exact witness; initial example build missing peers import, repaired; logs preserved."
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "node": "K1",
+  "outcome": "COMPLETED_POSITIVE_SCOPED",
+  "consumed_nodes": {
+    "H1": "cd5b293330b238322ab49acca40497a537f6d3e7"
+  },
+  "scope": "Actual fixed-L identity-PC cross-prepare physical projection reuse, two finite native variants; valid current residual and scoped JVP/time gain; no general promotion.",
+  "stages": {
+    "R1": {
+      "status": "DONE",
+      "evidence": "THEORY.md fixed W, physical space and PC convention"
+    },
+    "R2": {
+      "status": "DONE",
+      "evidence": "THEORY.md and SOURCE_PINS.json actual Current-W, physical GMRES, SharedBasis and Cayley consumers"
+    },
+    "R3": {
+      "status": "DONE",
+      "evidence": "THEORY.md separate shift invariance, image and inverse identity"
+    },
+    "R4": {
+      "status": "DONE",
+      "evidence": "THEORY.md live refresh, affine transport, optional Cayley polynomial action"
+    },
+    "R5": {
+      "status": "DONE",
+      "evidence": "EXACT.json rational identities, THEORY.md QR projection and live residual"
+    },
+    "R6": {
+      "status": "DONE",
+      "evidence": "EXACT.json nonnormal/singular/changed-J/PC counterexamples, stale mutation tests"
+    },
+    "R7": {
+      "status": "DONE",
+      "evidence": "RUNS.jsonl actual shifted and full IVP results; ANALYSIS.json independent CSR checks"
+    },
+    "R8": {
+      "status": "DONE",
+      "evidence": "SHARED_RESOLVENT.json finite positive fixed-L scope and negative comparator results"
+    },
+    "R9": {
+      "status": "DONE",
+      "evidence": "CACHE_CONTRACT.json explicit epoch/shift/metric/PC/memory lifetime"
+    },
+    "R10": {
+      "status": "DONE",
+      "evidence": "REPORT.md two ports for K2"
+    },
+    "C1": {
+      "status": "DONE",
+      "evidence": "SOURCE_PINS.json exact original Current-W and native IMEX identities"
+    },
+    "C2": {
+      "status": "DONE",
+      "evidence": "THEORY.md traced actual existing consumers and staged GMRES"
+    },
+    "C3": {
+      "status": "DONE",
+      "evidence": "current_w_projection.rs in-place rebase; no new vector buffers"
+    },
+    "C4": {
+      "status": "DONE",
+      "evidence": "PLAN.json pre-run 51454a47; rank8, retain4, 2 variants"
+    },
+    "C5": {
+      "status": "DONE",
+      "evidence": "imex_rosenbrock.rs actual opt-in and rdi_k1.rs full native integration"
+    },
+    "C6": {
+      "status": "DONE",
+      "evidence": "RED/GREEN logs, PROJECTION_TESTS.log 4/4, TESTS.log 3/3, HARNESS_TESTS.log 24/24"
+    },
+    "C7": {
+      "status": "DONE",
+      "evidence": "ANALYSIS.json 2400 independent strict residual checks, 44 IVP metric checks"
+    },
+    "C8": {
+      "status": "DONE",
+      "evidence": "ANALYSIS.json and TIMING.json charged JVP, PC, memory, setup, timing"
+    },
+    "C9": {
+      "status": "DONE",
+      "evidence": "CACHE_CONTRACT.json and REPORT.md serial review; immutable fixed-L contract and current residual"
+    },
+    "C10": {
+      "status": "DONE",
+      "evidence": "RESULT.json, REPRODUCE.md, artifact manifest; delivery separate"
+    }
+  },
+  "ports": {
+    "SHARED_RESOLVENT": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/K1/SHARED_RESOLVENT.json",
+      "sha256": "022c3b0a6902fbcc66e01b6b70b6da188081e66623ee46f04f11eec0d5d20ffe"
+    },
+    "CACHE_CONTRACT": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/K1/CACHE_CONTRACT.json",
+      "sha256": "4d0e23e924aae37b5f76691163d68c7cf3a1857e628f70b1c868ca48d26097a9"
+    }
+  },
+  "limits": {
+    "recipes": 4,
+    "native_candidates": 2,
+    "holdout_calls": 0
+  },
+  "limitations": [
+    "Only declared fixed L and identity PC; variable PC and changed J are theory/counterexample only; no automatic model epoch inference.",
+    "Transported images are approximate in f64; current residual is checked, not a certified forward-error bound.",
+    "Rank prefix retention may impair new directions, especially IMEX5; no posthoc tuning.",
+    "Four IMEX6 rtol 1e-9 rows censored at 10000 attempts, all arms.",
+    "Shift sequences intentionally correlated RHS and do not establish general IVP economics.",
+    "Same-host diagnostic timings, no V2, no G0 or release claim; sparse direct remains stronger on IMEX6.",
+    "Native subagent NOT_RUN, serial source review and independent exact/CSR checks; full workspace tests not run.",
+    "Initial PC rank witness selected accidentally collinear spans; corrected exact witness; initial example build missing peers import, repaired; logs preserved."
+  ],
+  "actual_commands": [
+    "python3 research/vigilode_rdi/K1/exact.py",
+    "offline frozen cargo test --profile measurement -j4 -p rodas5p-integrators --lib current_w_projection::tests::k1_ (RED/GREEN); final full projection test filter",
+    "offline frozen cargo build/test --profile measurement -j4 -p vigilode --example rdi_k1",
+    "python3 research/vigilode_rdi/K1/run.py",
+    "python3 research/vigilode_rdi/K1/analyze.py",
+    "python3 research/vigilode_rdi/K1/timing.py",
+    "python3 -m unittest discover -s tools/mathharness_vigilode/tests -v"
+  ],
+  "next_ready_after_record": [
+    "K2"
+  ],
+  "automatic_execution": false
+}

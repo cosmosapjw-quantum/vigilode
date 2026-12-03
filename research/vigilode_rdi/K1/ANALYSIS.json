@@ -1,0 +1,3930 @@
+{
+  "status": "PASS_FINITE_ASSERTIONS",
+  "statuses": {
+    "sequence:completed": 24,
+    "ivp:success": 44,
+    "ivp:incomplete": 4
+  },
+  "planned_processes": 72,
+  "planned_shift_solves": 2400,
+  "sequence_summaries": [
+    {
+      "case": "diag32",
+      "arm": "baseline",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 0.8458171276427965,
+      "max_relative_solution_error": 8.451555448105553e-11,
+      "max_residual_disagreement": 1.0339757656912846e-25,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 626,
+        "matvecs": 626,
+        "refresh_matvecs": 0,
+        "pc_apps": 0,
+        "iterations": 449,
+        "solves": 100,
+        "factors": 0,
+        "orthogonalization_dots": 3518,
+        "orthogonalization_updates": 3991
+      },
+      "telemetry": {
+        "gmres_bytes": 21776,
+        "projection_bytes": 4928,
+        "reuse": {
+          "invalidations": 0,
+          "max_rank": 0,
+          "periodic_resets": 0,
+          "prepares": 0,
+          "ratio_resets": 0,
+          "rebase_calls": 0,
+          "refreshed_columns": 0,
+          "retained_same_shift": 0,
+          "transported_columns": 0
+        }
+      },
+      "kernel_seconds": 0.00025893799999999995,
+      "setup_seconds": 3.0477e-05,
+      "wall_seconds": 0.000794641
+    },
+    {
+      "case": "diag32",
+      "arm": "refresh",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 0.8833952448370677,
+      "max_relative_solution_error": 8.986045633724155e-11,
+      "max_residual_disagreement": 5.169878828456423e-26,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 376,
+        "matvecs": 376,
+        "refresh_matvecs": 56,
+        "pc_apps": 0,
+        "iterations": 181,
+        "solves": 100,
+        "factors": 0,
+        "orthogonalization_dots": 2122,
+        "orthogonalization_updates": 2632
+      },
+      "telemetry": {
+        "gmres_bytes": 21776,
+        "projection_bytes": 4928,
+        "reuse": {
+          "invalidations": 0,
+          "max_rank": 7,
+          "periodic_resets": 1,
+          "prepares": 20,
+          "ratio_resets": 1,
+          "rebase_calls": 14,
+          "refreshed_columns": 56,
+          "retained_same_shift": 12,
+          "transported_columns": 0
+        }
+      },
+      "kernel_seconds": 0.00016612399999999994,
+      "setup_seconds": 2.6831e-05,
+      "wall_seconds": 0.00068238
+    },
+    {
+      "case": "diag32",
+      "arm": "transport",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 0.8833953284561596,
+      "max_relative_solution_error": 8.986045665353144e-11,
+      "max_residual_disagreement": 5.169878828456423e-26,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 324,
+        "matvecs": 324,
+        "refresh_matvecs": 4,
+        "pc_apps": 0,
+        "iterations": 181,
+        "solves": 100,
+        "factors": 0,
+        "orthogonalization_dots": 2122,
+        "orthogonalization_updates": 2736
+      },
+      "telemetry": {
+        "gmres_bytes": 21776,
+        "projection_bytes": 4928,
+        "reuse": {
+          "invalidations": 0,
+          "max_rank": 7,
+          "periodic_resets": 1,
+          "prepares": 20,
+          "ratio_resets": 1,
+          "rebase_calls": 14,
+          "refreshed_columns": 4,
+          "retained_same_shift": 12,
+          "transported_columns": 52
+        }
+      },
+      "kernel_seconds": 0.00016291900000000006,
+      "setup_seconds": 2.7583e-05,
+      "wall_seconds": 0.000667271
+    },
+    {
+      "case": "diag32",
+      "arm": "direct",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 1.2892351469127118e-06,
+      "max_relative_solution_error": 1.326047955381655e-16,
+      "max_residual_disagreement": 0.0,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 0,
+        "matvecs": 0,
+        "refresh_matvecs": 0,
+        "pc_apps": 0,
+        "iterations": 0,
+        "solves": 100,
+        "factors": 17,
+        "orthogonalization_dots": 0,
+        "orthogonalization_updates": 0
+      },
+      "telemetry": {
+        "gmres_bytes": null,
+        "projection_bytes": null,
+        "reuse": null
+      },
+      "kernel_seconds": 4.757599999999999e-05,
+      "setup_seconds": 1.9216e-05,
+      "wall_seconds": 0.00055082
+    },
+    {
+      "case": "nonnormal32",
+      "arm": "refresh",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 0.9839477123797187,
+      "max_relative_solution_error": 8.154945073489295e-11,
+      "max_residual_disagreement": 5.169878828456423e-26,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 687,
+        "matvecs": 687,
+        "refresh_matvecs": 56,
+        "pc_apps": 0,
+        "iterations": 461,
+        "solves": 100,
+        "factors": 0,
+        "orthogonalization_dots": 6071,
+        "orthogonalization_updates": 6726
+      },
+      "telemetry": {
+        "gmres_bytes": 21776,
+        "projection_bytes": 4928,
+        "reuse": {
+          "invalidations": 0,
+          "max_rank": 7,
+          "periodic_resets": 1,
+          "prepares": 20,
+          "ratio_resets": 1,
+          "rebase_calls": 14,
+          "refreshed_columns": 56,
+          "retained_same_shift": 12,
+          "transported_columns": 0
+        }
+      },
+      "kernel_seconds": 0.0003539459999999999,
+      "setup_seconds": 3.0728e-05,
+      "wall_seconds": 0.000907645
+    },
+    {
+      "case": "nonnormal32",
+      "arm": "transport",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 0.9839480292418485,
+      "max_relative_solution_error": 8.15494500170219e-11,
+      "max_residual_disagreement": 1.0339757656912846e-25,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 635,
+        "matvecs": 635,
+        "refresh_matvecs": 4,
+        "pc_apps": 0,
+        "iterations": 461,
+        "solves": 100,
+        "factors": 0,
+        "orthogonalization_dots": 6071,
+        "orthogonalization_updates": 6830
+      },
+      "telemetry": {
+        "gmres_bytes": 21776,
+        "projection_bytes": 4928,
+        "reuse": {
+          "invalidations": 0,
+          "max_rank": 7,
+          "periodic_resets": 1,
+          "prepares": 20,
+          "ratio_resets": 1,
+          "rebase_calls": 14,
+          "refreshed_columns": 4,
+          "retained_same_shift": 12,
+          "transported_columns": 52
+        }
+      },
+      "kernel_seconds": 0.00038262899999999984,
+      "setup_seconds": 2.8394e-05,
+      "wall_seconds": 0.000907234
+    },
+    {
+      "case": "nonnormal32",
+      "arm": "direct",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 2.8325551446623413e-06,
+      "max_relative_solution_error": 1.8016537002418916e-16,
+      "max_residual_disagreement": 4.930380657631324e-32,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 0,
+        "matvecs": 0,
+        "refresh_matvecs": 0,
+        "pc_apps": 0,
+        "iterations": 0,
+        "solves": 100,
+        "factors": 17,
+        "orthogonalization_dots": 0,
+        "orthogonalization_updates": 0
+      },
+      "telemetry": {
+        "gmres_bytes": null,
+        "projection_bytes": null,
+        "reuse": null
+      },
+      "kernel_seconds": 5.592999999999998e-05,
+      "setup_seconds": 3.1569e-05,
+      "wall_seconds": 0.000588802
+    },
+    {
+      "case": "nonnormal32",
+      "arm": "baseline",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 0.9484403526629268,
+      "max_relative_solution_error": 7.769324880706092e-11,
+      "max_residual_disagreement": 5.169878828456423e-26,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 1312,
+        "matvecs": 1312,
+        "refresh_matvecs": 0,
+        "pc_apps": 0,
+        "iterations": 1083,
+        "solves": 100,
+        "factors": 0,
+        "orthogonalization_dots": 11860,
+        "orthogonalization_updates": 12409
+      },
+      "telemetry": {
+        "gmres_bytes": 21776,
+        "projection_bytes": 4928,
+        "reuse": {
+          "invalidations": 0,
+          "max_rank": 0,
+          "periodic_resets": 0,
+          "prepares": 0,
+          "ratio_resets": 0,
+          "rebase_calls": 0,
+          "refreshed_columns": 0,
+          "retained_same_shift": 0,
+          "transported_columns": 0
+        }
+      },
+      "kernel_seconds": 0.0007556800000000003,
+      "setup_seconds": 2.8123e-05,
+      "wall_seconds": 0.001368526
+    },
+    {
+      "case": "diffusion64",
+      "arm": "transport",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 0.9260549191550003,
+      "max_relative_solution_error": 7.878634788871605e-11,
+      "max_residual_disagreement": 1.550963648536927e-25,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 469,
+        "matvecs": 469,
+        "refresh_matvecs": 4,
+        "pc_apps": 0,
+        "iterations": 305,
+        "solves": 100,
+        "factors": 0,
+        "orthogonalization_dots": 3698,
+        "orthogonalization_updates": 4435
+      },
+      "telemetry": {
+        "gmres_bytes": 41360,
+        "projection_bytes": 9792,
+        "reuse": {
+          "invalidations": 0,
+          "max_rank": 7,
+          "periodic_resets": 1,
+          "prepares": 20,
+          "ratio_resets": 1,
+          "rebase_calls": 14,
+          "refreshed_columns": 4,
+          "retained_same_shift": 12,
+          "transported_columns": 52
+        }
+      },
+      "kernel_seconds": 0.0004607179999999997,
+      "setup_seconds": 4.7871e-05,
+      "wall_seconds": 0.001357826
+    },
+    {
+      "case": "diffusion64",
+      "arm": "direct",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 3.0459419503554627e-06,
+      "max_relative_solution_error": 2.865185656816102e-16,
+      "max_residual_disagreement": 5.9164567891575885e-31,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 0,
+        "matvecs": 0,
+        "refresh_matvecs": 0,
+        "pc_apps": 0,
+        "iterations": 0,
+        "solves": 100,
+        "factors": 17,
+        "orthogonalization_dots": 0,
+        "orthogonalization_updates": 0
+      },
+      "telemetry": {
+        "gmres_bytes": null,
+        "projection_bytes": null,
+        "reuse": null
+      },
+      "kernel_seconds": 0.000153749,
+      "setup_seconds": 5.1707e-05,
+      "wall_seconds": 0.001014276
+    },
+    {
+      "case": "diffusion64",
+      "arm": "baseline",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 0.9260549191550003,
+      "max_relative_solution_error": 7.62872855303452e-11,
+      "max_residual_disagreement": 2.0679515313825692e-25,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 949,
+        "matvecs": 949,
+        "refresh_matvecs": 0,
+        "pc_apps": 0,
+        "iterations": 747,
+        "solves": 100,
+        "factors": 0,
+        "orthogonalization_dots": 7308,
+        "orthogonalization_updates": 7830
+      },
+      "telemetry": {
+        "gmres_bytes": 41360,
+        "projection_bytes": 9792,
+        "reuse": {
+          "invalidations": 0,
+          "max_rank": 0,
+          "periodic_resets": 0,
+          "prepares": 0,
+          "ratio_resets": 0,
+          "rebase_calls": 0,
+          "refreshed_columns": 0,
+          "retained_same_shift": 0,
+          "transported_columns": 0
+        }
+      },
+      "kernel_seconds": 0.000834934,
+      "setup_seconds": 4.8562e-05,
+      "wall_seconds": 0.001680335
+    },
+    {
+      "case": "diffusion64",
+      "arm": "refresh",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 0.9260549191550003,
+      "max_relative_solution_error": 7.878637826604721e-11,
+      "max_residual_disagreement": 2.0679515313825692e-25,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 521,
+        "matvecs": 521,
+        "refresh_matvecs": 56,
+        "pc_apps": 0,
+        "iterations": 305,
+        "solves": 100,
+        "factors": 0,
+        "orthogonalization_dots": 3698,
+        "orthogonalization_updates": 4331
+      },
+      "telemetry": {
+        "gmres_bytes": 41360,
+        "projection_bytes": 9792,
+        "reuse": {
+          "invalidations": 0,
+          "max_rank": 7,
+          "periodic_resets": 1,
+          "prepares": 20,
+          "ratio_resets": 1,
+          "rebase_calls": 14,
+          "refreshed_columns": 56,
+          "retained_same_shift": 12,
+          "transported_columns": 0
+        }
+      },
+      "kernel_seconds": 0.000476712,
+      "setup_seconds": 4.4013e-05,
+      "wall_seconds": 0.001303703
+    },
+    {
+      "case": "diffusion256",
+      "arm": "direct",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 1.7471787604184656e-05,
+      "max_relative_solution_error": 1.3295295428505306e-15,
+      "max_residual_disagreement": 3.470987982972452e-29,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 0,
+        "matvecs": 0,
+        "refresh_matvecs": 0,
+        "pc_apps": 0,
+        "iterations": 0,
+        "solves": 100,
+        "factors": 17,
+        "orthogonalization_dots": 0,
+        "orthogonalization_updates": 0
+      },
+      "telemetry": {
+        "gmres_bytes": null,
+        "projection_bytes": null,
+        "reuse": null
+      },
+      "kernel_seconds": 0.000529622,
+      "setup_seconds": 0.000184569,
+      "wall_seconds": 0.003279626
+    },
+    {
+      "case": "diffusion256",
+      "arm": "baseline",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 0.99433083791682,
+      "max_relative_solution_error": 8.375213640981949e-11,
+      "max_residual_disagreement": 6.203854594147708e-25,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 2986,
+        "matvecs": 2986,
+        "refresh_matvecs": 0,
+        "pc_apps": 0,
+        "iterations": 2681,
+        "solves": 100,
+        "factors": 0,
+        "orthogonalization_dots": 43772,
+        "orthogonalization_updates": 44397
+      },
+      "telemetry": {
+        "gmres_bytes": 116624,
+        "projection_bytes": 38976,
+        "reuse": {
+          "invalidations": 0,
+          "max_rank": 0,
+          "periodic_resets": 0,
+          "prepares": 0,
+          "ratio_resets": 0,
+          "rebase_calls": 0,
+          "refreshed_columns": 0,
+          "retained_same_shift": 0,
+          "transported_columns": 0
+        }
+      },
+      "kernel_seconds": 0.012801534000000002,
+      "setup_seconds": 0.000182485,
+      "wall_seconds": 0.015662821
+    },
+    {
+      "case": "diffusion256",
+      "arm": "refresh",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 0.9966190516383132,
+      "max_relative_solution_error": 8.995243877615788e-11,
+      "max_residual_disagreement": 8.271806125530277e-25,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 1417,
+        "matvecs": 1417,
+        "refresh_matvecs": 56,
+        "pc_apps": 0,
+        "iterations": 1132,
+        "solves": 100,
+        "factors": 0,
+        "orthogonalization_dots": 19396,
+        "orthogonalization_updates": 20448
+      },
+      "telemetry": {
+        "gmres_bytes": 116624,
+        "projection_bytes": 38976,
+        "reuse": {
+          "invalidations": 0,
+          "max_rank": 8,
+          "periodic_resets": 1,
+          "prepares": 20,
+          "ratio_resets": 1,
+          "rebase_calls": 14,
+          "refreshed_columns": 56,
+          "retained_same_shift": 12,
+          "transported_columns": 0
+        }
+      },
+      "kernel_seconds": 0.006072656,
+      "setup_seconds": 0.000177926,
+      "wall_seconds": 0.008901837
+    },
+    {
+      "case": "diffusion256",
+      "arm": "transport",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 0.9966186131387386,
+      "max_relative_solution_error": 8.995239146889257e-11,
+      "max_residual_disagreement": 6.203854594147708e-25,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 1365,
+        "matvecs": 1365,
+        "refresh_matvecs": 4,
+        "pc_apps": 0,
+        "iterations": 1132,
+        "solves": 100,
+        "factors": 0,
+        "orthogonalization_dots": 19396,
+        "orthogonalization_updates": 20552
+      },
+      "telemetry": {
+        "gmres_bytes": 116624,
+        "projection_bytes": 38976,
+        "reuse": {
+          "invalidations": 0,
+          "max_rank": 8,
+          "periodic_resets": 1,
+          "prepares": 20,
+          "ratio_resets": 1,
+          "rebase_calls": 14,
+          "refreshed_columns": 4,
+          "retained_same_shift": 12,
+          "transported_columns": 52
+        }
+      },
+      "kernel_seconds": 0.006005838000000002,
+      "setup_seconds": 0.000179799,
+      "wall_seconds": 0.008863024
+    },
+    {
+      "case": "IMEX-5",
+      "arm": "baseline",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 0.9991070689395581,
+      "max_relative_solution_error": 1.9761095801405264e-10,
+      "max_residual_disagreement": 2.481541837659083e-24,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 6045,
+        "matvecs": 6045,
+        "refresh_matvecs": 0,
+        "pc_apps": 0,
+        "iterations": 5663,
+        "solves": 100,
+        "factors": 0,
+        "orthogonalization_dots": 150708,
+        "orthogonalization_updates": 151410
+      },
+      "telemetry": {
+        "gmres_bytes": 216976,
+        "projection_bytes": 77888,
+        "reuse": {
+          "invalidations": 0,
+          "max_rank": 0,
+          "periodic_resets": 0,
+          "prepares": 0,
+          "ratio_resets": 0,
+          "rebase_calls": 0,
+          "refreshed_columns": 0,
+          "retained_same_shift": 0,
+          "transported_columns": 0
+        }
+      },
+      "kernel_seconds": 0.07545125000000001,
+      "setup_seconds": 0.005001559,
+      "wall_seconds": 0.084054427
+    },
+    {
+      "case": "IMEX-5",
+      "arm": "refresh",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 0.9995975966160419,
+      "max_relative_solution_error": 1.9761095801405264e-10,
+      "max_residual_disagreement": 2.481541837659083e-24,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 2602,
+        "matvecs": 2602,
+        "refresh_matvecs": 56,
+        "pc_apps": 0,
+        "iterations": 2282,
+        "solves": 100,
+        "factors": 0,
+        "orthogonalization_dots": 57331,
+        "orthogonalization_updates": 58460
+      },
+      "telemetry": {
+        "gmres_bytes": 216976,
+        "projection_bytes": 77888,
+        "reuse": {
+          "invalidations": 0,
+          "max_rank": 8,
+          "periodic_resets": 1,
+          "prepares": 20,
+          "ratio_resets": 1,
+          "rebase_calls": 14,
+          "refreshed_columns": 56,
+          "retained_same_shift": 12,
+          "transported_columns": 0
+        }
+      },
+      "kernel_seconds": 0.030184174999999994,
+      "setup_seconds": 0.005086159,
+      "wall_seconds": 0.038883049
+    },
+    {
+      "case": "IMEX-5",
+      "arm": "transport",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 0.9995982005358016,
+      "max_relative_solution_error": 1.9761095801405264e-10,
+      "max_residual_disagreement": 2.481541837659083e-24,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 2550,
+        "matvecs": 2550,
+        "refresh_matvecs": 4,
+        "pc_apps": 0,
+        "iterations": 2282,
+        "solves": 100,
+        "factors": 0,
+        "orthogonalization_dots": 57331,
+        "orthogonalization_updates": 58564
+      },
+      "telemetry": {
+        "gmres_bytes": 216976,
+        "projection_bytes": 77888,
+        "reuse": {
+          "invalidations": 0,
+          "max_rank": 8,
+          "periodic_resets": 1,
+          "prepares": 20,
+          "ratio_resets": 1,
+          "rebase_calls": 14,
+          "refreshed_columns": 4,
+          "retained_same_shift": 12,
+          "transported_columns": 52
+        }
+      },
+      "kernel_seconds": 0.03051095600000001,
+      "setup_seconds": 0.005257773,
+      "wall_seconds": 0.039366001
+    },
+    {
+      "case": "IMEX-5",
+      "arm": "direct",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 3.00148439967986e-05,
+      "max_relative_solution_error": 1.5988667393667191e-15,
+      "max_residual_disagreement": 1.262177448353619e-28,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 0,
+        "matvecs": 0,
+        "refresh_matvecs": 0,
+        "pc_apps": 0,
+        "iterations": 0,
+        "solves": 100,
+        "factors": 17,
+        "orthogonalization_dots": 0,
+        "orthogonalization_updates": 0
+      },
+      "telemetry": {
+        "gmres_bytes": null,
+        "projection_bytes": null,
+        "reuse": null
+      },
+      "kernel_seconds": 0.001003102,
+      "setup_seconds": 0.005269846,
+      "wall_seconds": 0.009767643
+    },
+    {
+      "case": "IMEX-6",
+      "arm": "refresh",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 0.9998872625015268,
+      "max_relative_solution_error": 2.454605561713849e-10,
+      "max_residual_disagreement": 2.481541837659083e-24,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 5226,
+        "matvecs": 5226,
+        "refresh_matvecs": 56,
+        "pc_apps": 0,
+        "iterations": 4832,
+        "solves": 100,
+        "factors": 0,
+        "orthogonalization_dots": 153054,
+        "orthogonalization_updates": 154271
+      },
+      "telemetry": {
+        "gmres_bytes": 116624,
+        "projection_bytes": 38976,
+        "reuse": {
+          "invalidations": 0,
+          "max_rank": 8,
+          "periodic_resets": 1,
+          "prepares": 20,
+          "ratio_resets": 1,
+          "rebase_calls": 14,
+          "refreshed_columns": 56,
+          "retained_same_shift": 12,
+          "transported_columns": 0
+        }
+      },
+      "kernel_seconds": 0.037676433000000016,
+      "setup_seconds": 0.005301074,
+      "wall_seconds": 0.044651726
+    },
+    {
+      "case": "IMEX-6",
+      "arm": "transport",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 0.9998918284292923,
+      "max_relative_solution_error": 2.454605561713849e-10,
+      "max_residual_disagreement": 1.6543612251060553e-24,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 5174,
+        "matvecs": 5174,
+        "refresh_matvecs": 4,
+        "pc_apps": 0,
+        "iterations": 4832,
+        "solves": 100,
+        "factors": 0,
+        "orthogonalization_dots": 153052,
+        "orthogonalization_updates": 154373
+      },
+      "telemetry": {
+        "gmres_bytes": 116624,
+        "projection_bytes": 38976,
+        "reuse": {
+          "invalidations": 0,
+          "max_rank": 8,
+          "periodic_resets": 1,
+          "prepares": 20,
+          "ratio_resets": 1,
+          "rebase_calls": 14,
+          "refreshed_columns": 4,
+          "retained_same_shift": 12,
+          "transported_columns": 52
+        }
+      },
+      "kernel_seconds": 0.03727681900000001,
+      "setup_seconds": 0.005113811,
+      "wall_seconds": 0.04405014
+    },
+    {
+      "case": "IMEX-6",
+      "arm": "direct",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 7.657810739206601e-05,
+      "max_relative_solution_error": 4.974681364300086e-15,
+      "max_residual_disagreement": 7.573064690121713e-29,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 0,
+        "matvecs": 0,
+        "refresh_matvecs": 0,
+        "pc_apps": 0,
+        "iterations": 0,
+        "solves": 100,
+        "factors": 17,
+        "orthogonalization_dots": 0,
+        "orthogonalization_updates": 0
+      },
+      "telemetry": {
+        "gmres_bytes": null,
+        "projection_bytes": null,
+        "reuse": null
+      },
+      "kernel_seconds": 0.000443453,
+      "setup_seconds": 0.00521901,
+      "wall_seconds": 0.007308066
+    },
+    {
+      "case": "IMEX-6",
+      "arm": "baseline",
+      "status": "completed",
+      "planned": 100,
+      "success": 100,
+      "native_strict": 100,
+      "independent_strict": 100,
+      "within_margin": 100,
+      "max_residual_over_tol": 0.9999308508311188,
+      "max_relative_solution_error": 2.454605561713849e-10,
+      "max_residual_disagreement": 1.6543612251060553e-24,
+      "max_rhs_replay_disagreement": 0.0,
+      "work": {
+        "jvp": 12560,
+        "matvecs": 12560,
+        "refresh_matvecs": 0,
+        "pc_apps": 0,
+        "iterations": 12015,
+        "solves": 100,
+        "factors": 0,
+        "orthogonalization_dots": 402100,
+        "orthogonalization_updates": 402965
+      },
+      "telemetry": {
+        "gmres_bytes": 116624,
+        "projection_bytes": 38976,
+        "reuse": {
+          "invalidations": 0,
+          "max_rank": 0,
+          "periodic_resets": 0,
+          "prepares": 0,
+          "ratio_resets": 0,
+          "rebase_calls": 0,
+          "refreshed_columns": 0,
+          "retained_same_shift": 0,
+          "transported_columns": 0
+        }
+      },
+      "kernel_seconds": 0.09826088399999999,
+      "setup_seconds": 0.00674382,
+      "wall_seconds": 0.106818673
+    }
+  ],
+  "sequence_pairs": [
+    {
+      "case": "diag32",
+      "arm": "refresh",
+      "jvp_ratio": 0.6006389776357828,
+      "matvec_ratio": 0.6006389776357828,
+      "kernel_time_ratio": 0.6415589832315071,
+      "max_solution_error": 8.986045633724155e-11,
+      "baseline_max_solution_error": 8.451555448105553e-11,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 26704
+    },
+    {
+      "case": "diag32",
+      "arm": "transport",
+      "jvp_ratio": 0.5175718849840255,
+      "matvec_ratio": 0.5175718849840255,
+      "kernel_time_ratio": 0.6291815029080324,
+      "max_solution_error": 8.986045665353144e-11,
+      "baseline_max_solution_error": 8.451555448105553e-11,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 26704
+    },
+    {
+      "case": "nonnormal32",
+      "arm": "refresh",
+      "jvp_ratio": 0.5236280487804879,
+      "matvec_ratio": 0.5236280487804879,
+      "kernel_time_ratio": 0.4683807961041707,
+      "max_solution_error": 8.154945073489295e-11,
+      "baseline_max_solution_error": 7.769324880706092e-11,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 26704
+    },
+    {
+      "case": "nonnormal32",
+      "arm": "transport",
+      "jvp_ratio": 0.4839939024390244,
+      "matvec_ratio": 0.4839939024390244,
+      "kernel_time_ratio": 0.5063373385560022,
+      "max_solution_error": 8.15494500170219e-11,
+      "baseline_max_solution_error": 7.769324880706092e-11,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 26704
+    },
+    {
+      "case": "diffusion64",
+      "arm": "refresh",
+      "jvp_ratio": 0.5489989462592202,
+      "matvec_ratio": 0.5489989462592202,
+      "kernel_time_ratio": 0.5709577044413092,
+      "max_solution_error": 7.878637826604721e-11,
+      "baseline_max_solution_error": 7.62872855303452e-11,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 51152
+    },
+    {
+      "case": "diffusion64",
+      "arm": "transport",
+      "jvp_ratio": 0.49420442571127504,
+      "matvec_ratio": 0.49420442571127504,
+      "kernel_time_ratio": 0.551801699295992,
+      "max_solution_error": 7.878634788871605e-11,
+      "baseline_max_solution_error": 7.62872855303452e-11,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 51152
+    },
+    {
+      "case": "diffusion256",
+      "arm": "refresh",
+      "jvp_ratio": 0.47454789015405224,
+      "matvec_ratio": 0.47454789015405224,
+      "kernel_time_ratio": 0.4743693997922436,
+      "max_solution_error": 8.995243877615788e-11,
+      "baseline_max_solution_error": 8.375213640981949e-11,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 155600
+    },
+    {
+      "case": "diffusion256",
+      "arm": "transport",
+      "jvp_ratio": 0.45713328868050906,
+      "matvec_ratio": 0.45713328868050906,
+      "kernel_time_ratio": 0.4691498690703787,
+      "max_solution_error": 8.995239146889257e-11,
+      "baseline_max_solution_error": 8.375213640981949e-11,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 155600
+    },
+    {
+      "case": "IMEX-5",
+      "arm": "refresh",
+      "jvp_ratio": 0.4304383788254756,
+      "matvec_ratio": 0.4304383788254756,
+      "kernel_time_ratio": 0.40004870694653816,
+      "max_solution_error": 1.9761095801405264e-10,
+      "baseline_max_solution_error": 1.9761095801405264e-10,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 294864
+    },
+    {
+      "case": "IMEX-5",
+      "arm": "transport",
+      "jvp_ratio": 0.4218362282878412,
+      "matvec_ratio": 0.4218362282878412,
+      "kernel_time_ratio": 0.4043797286327265,
+      "max_solution_error": 1.9761095801405264e-10,
+      "baseline_max_solution_error": 1.9761095801405264e-10,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 294864
+    },
+    {
+      "case": "IMEX-6",
+      "arm": "refresh",
+      "jvp_ratio": 0.4160828025477707,
+      "matvec_ratio": 0.4160828025477707,
+      "kernel_time_ratio": 0.3834326688939621,
+      "max_solution_error": 2.454605561713849e-10,
+      "baseline_max_solution_error": 2.454605561713849e-10,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 155600
+    },
+    {
+      "case": "IMEX-6",
+      "arm": "transport",
+      "jvp_ratio": 0.41194267515923566,
+      "matvec_ratio": 0.41194267515923566,
+      "kernel_time_ratio": 0.37936580134980274,
+      "max_solution_error": 2.454605561713849e-10,
+      "baseline_max_solution_error": 2.454605561713849e-10,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 155600
+    }
+  ],
+  "independent_residual_rechecks": 2400,
+  "independent_strict": 2400,
+  "independent_within_margin": 2400,
+  "non_strict_rows": [],
+  "ivp_rechecks": 44,
+  "max_ivp_metric_disagreement": 1.0842021724855044e-19,
+  "same_nominal_ivp": [
+    {
+      "case": "IMEX-5",
+      "rtol": 0.0001,
+      "arm": "refresh",
+      "jvp_ratio": 0.9726171669299631,
+      "matvec_ratio": 0.9726171669299631,
+      "time_ratio": 0.9836589233593218,
+      "solve_time_ratio": 0.970487042470148,
+      "error_ratio": 1.0000085056863741,
+      "accepted_delta": 0,
+      "rejected_delta": 0
+    },
+    {
+      "case": "IMEX-5",
+      "rtol": 0.0001,
+      "arm": "transport",
+      "jvp_ratio": 0.9684044233807267,
+      "matvec_ratio": 0.9684044233807267,
+      "time_ratio": 0.9792926549612382,
+      "solve_time_ratio": 0.9768866651816033,
+      "error_ratio": 1.0000085056862278,
+      "accepted_delta": 0,
+      "rejected_delta": 0
+    },
+    {
+      "case": "IMEX-5",
+      "rtol": 1e-05,
+      "arm": "refresh",
+      "jvp_ratio": 1.0209762000806777,
+      "matvec_ratio": 1.0209762000806777,
+      "time_ratio": 1.0659650213057776,
+      "solve_time_ratio": 1.07379378626459,
+      "error_ratio": 1.000128220177206,
+      "accepted_delta": 0,
+      "rejected_delta": 0
+    },
+    {
+      "case": "IMEX-5",
+      "rtol": 1e-05,
+      "arm": "transport",
+      "jvp_ratio": 1.0145219846712383,
+      "matvec_ratio": 1.0145219846712383,
+      "time_ratio": 1.0331313730620117,
+      "solve_time_ratio": 1.0357793815634704,
+      "error_ratio": 1.000128220187453,
+      "accepted_delta": 0,
+      "rejected_delta": 0
+    },
+    {
+      "case": "IMEX-5",
+      "rtol": 1e-06,
+      "arm": "refresh",
+      "jvp_ratio": 1.023963133640553,
+      "matvec_ratio": 1.023963133640553,
+      "time_ratio": 1.0252485890003302,
+      "solve_time_ratio": 1.0246195308693422,
+      "error_ratio": 1.0000029822382472,
+      "accepted_delta": 0,
+      "rejected_delta": 0
+    },
+    {
+      "case": "IMEX-5",
+      "rtol": 1e-06,
+      "arm": "transport",
+      "jvp_ratio": 1.0153609831029187,
+      "matvec_ratio": 1.0153609831029187,
+      "time_ratio": 1.0242181027654802,
+      "solve_time_ratio": 1.0251181895426789,
+      "error_ratio": 1.00000298217893,
+      "accepted_delta": 0,
+      "rejected_delta": 0
+    },
+    {
+      "case": "IMEX-5",
+      "rtol": 1e-07,
+      "arm": "refresh",
+      "jvp_ratio": 1.0439735702893598,
+      "matvec_ratio": 1.0439735702893598,
+      "time_ratio": 1.0610370268468408,
+      "solve_time_ratio": 1.0664752310146122,
+      "error_ratio": 0.9999786473818958,
+      "accepted_delta": 0,
+      "rejected_delta": 0
+    },
+    {
+      "case": "IMEX-5",
+      "rtol": 1e-07,
+      "arm": "transport",
+      "jvp_ratio": 1.0312143996354524,
+      "matvec_ratio": 1.0312143996354524,
+      "time_ratio": 1.063940356517633,
+      "solve_time_ratio": 1.0688107300307252,
+      "error_ratio": 0.9999786559222865,
+      "accepted_delta": 0,
+      "rejected_delta": 0
+    },
+    {
+      "case": "IMEX-5",
+      "rtol": 1e-08,
+      "arm": "refresh",
+      "jvp_ratio": 1.135269121813031,
+      "matvec_ratio": 1.135269121813031,
+      "time_ratio": 1.2010012276679813,
+      "solve_time_ratio": 1.2226015867546158,
+      "error_ratio": 0.9999921851678907,
+      "accepted_delta": 0,
+      "rejected_delta": 0
+    },
+    {
+      "case": "IMEX-5",
+      "rtol": 1e-08,
+      "arm": "transport",
+      "jvp_ratio": 1.1172096317280453,
+      "matvec_ratio": 1.1172096317280453,
+      "time_ratio": 1.184039636843095,
+      "solve_time_ratio": 1.2046886302008246,
+      "error_ratio": 0.9999918330900177,
+      "accepted_delta": 0,
+      "rejected_delta": 0
+    },
+    {
+      "case": "IMEX-5",
+      "rtol": 1e-09,
+      "arm": "refresh",
+      "jvp_ratio": 1.0788608981380066,
+      "matvec_ratio": 1.0788608981380066,
+      "time_ratio": 1.0643543205708381,
+      "solve_time_ratio": 1.069280890345173,
+      "error_ratio": 0.9999562998896422,
+      "accepted_delta": 0,
+      "rejected_delta": 0
+    },
+    {
+      "case": "IMEX-5",
+      "rtol": 1e-09,
+      "arm": "transport",
+      "jvp_ratio": 1.052710843373494,
+      "matvec_ratio": 1.052710843373494,
+      "time_ratio": 1.0515794354781827,
+      "solve_time_ratio": 1.0566143900132376,
+      "error_ratio": 0.9999577041587743,
+      "accepted_delta": 0,
+      "rejected_delta": 0
+    },
+    {
+      "case": "IMEX-6",
+      "rtol": 0.0001,
+      "arm": "refresh",
+      "jvp_ratio": 0.8259584474984358,
+      "matvec_ratio": 0.8259584474984358,
+      "time_ratio": 0.7721093545550481,
+      "solve_time_ratio": 0.768457249146047,
+      "error_ratio": 0.9999994082006834,
+      "accepted_delta": 0,
+      "rejected_delta": 0
+    },
+    {
+      "case": "IMEX-6",
+      "rtol": 0.0001,
+      "arm": "transport",
+      "jvp_ratio": 0.8195723932601239,
+      "matvec_ratio": 0.8195723932601239,
+      "time_ratio": 0.7750639662287773,
+      "solve_time_ratio": 0.7711323130199556,
+      "error_ratio": 0.9999994081940655,
+      "accepted_delta": 0,
+      "rejected_delta": 0
+    },
+    {
+      "case": "IMEX-6",
+      "rtol": 1e-05,
+      "arm": "refresh",
+      "jvp_ratio": 0.7610706575841975,
+      "matvec_ratio": 0.7610706575841975,
+      "time_ratio": 0.6328143185893895,
+      "solve_time_ratio": 0.6292295377594568,
+      "error_ratio": 1.000001820345631,
+      "accepted_delta": 0,
+      "rejected_delta": 0
+    },
+    {
+      "case": "IMEX-6",
+      "rtol": 1e-05,
+      "arm": "transport",
+      "jvp_ratio": 0.7514512935807524,
+      "matvec_ratio": 0.7514512935807524,
+      "time_ratio": 0.6308916229790665,
+      "solve_time_ratio": 0.6274409806684841,
+      "error_ratio": 1.0000018203042216,
+      "accepted_delta": 0,
+      "rejected_delta": 0
+    },
+    {
+      "case": "IMEX-6",
+      "rtol": 1e-06,
+      "arm": "refresh",
+      "jvp_ratio": 0.7174328843687008,
+      "matvec_ratio": 0.7174328843687008,
+      "time_ratio": 0.6812795737575036,
+      "solve_time_ratio": 0.6789853257746812,
+      "error_ratio": 1.0000018761520677,
+      "accepted_delta": 0,
+      "rejected_delta": 0
+    },
+    {
+      "case": "IMEX-6",
+      "rtol": 1e-06,
+      "arm": "transport",
+      "jvp_ratio": 0.7030935037566428,
+      "matvec_ratio": 0.7030935037566428,
+      "time_ratio": 0.6785230129237358,
+      "solve_time_ratio": 0.6760619306959581,
+      "error_ratio": 1.000001877469093,
+      "accepted_delta": 0,
+      "rejected_delta": 0
+    },
+    {
+      "case": "IMEX-6",
+      "rtol": 1e-07,
+      "arm": "refresh",
+      "jvp_ratio": 0.7099281235662945,
+      "matvec_ratio": 0.7099281235662945,
+      "time_ratio": 0.6301460642086048,
+      "solve_time_ratio": 0.628653993527212,
+      "error_ratio": 1.0000003700393596,
+      "accepted_delta": 0,
+      "rejected_delta": 0
+    },
+    {
+      "case": "IMEX-6",
+      "rtol": 1e-07,
+      "arm": "transport",
+      "jvp_ratio": 0.688545649181832,
+      "matvec_ratio": 0.688545649181832,
+      "time_ratio": 0.6262410404805457,
+      "solve_time_ratio": 0.6244534529216283,
+      "error_ratio": 1.000000368724383,
+      "accepted_delta": 0,
+      "rejected_delta": 0
+    },
+    {
+      "case": "IMEX-6",
+      "rtol": 1e-08,
+      "arm": "refresh",
+      "jvp_ratio": 0.7063626564961446,
+      "matvec_ratio": 0.7063626564961446,
+      "time_ratio": 0.7455724094193851,
+      "solve_time_ratio": 0.7445223901564951,
+      "error_ratio": 1.000007984726078,
+      "accepted_delta": 0,
+      "rejected_delta": 0
+    },
+    {
+      "case": "IMEX-6",
+      "rtol": 1e-08,
+      "arm": "transport",
+      "jvp_ratio": 0.6762125860210596,
+      "matvec_ratio": 0.6762125860210596,
+      "time_ratio": 0.7261930634012254,
+      "solve_time_ratio": 0.7247564121175837,
+      "error_ratio": 1.0000079812069291,
+      "accepted_delta": 0,
+      "rejected_delta": 0
+    }
+  ],
+  "strict_matches": [
+    {
+      "case": "IMEX-5",
+      "target": 0.0001,
+      "candidate": "refresh",
+      "control": "baseline",
+      "pair": {
+        "ratio": 1.0001283614073126,
+        "candidate": {
+          "case": "IMEX-5",
+          "arm": "refresh",
+          "rtol": 1e-05,
+          "error": 3.5919430662487855e-05,
+          "endpoint": 6.531389359184209e-06,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.04092721,
+          "solve_seconds": 0.035244574,
+          "setup_seconds": 0.005559744,
+          "accepted": 9,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 216976,
+            "projection_bytes": 77888,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 8,
+              "periodic_resets": 0,
+              "prepares": 9,
+              "ratio_resets": 3,
+              "rebase_calls": 5,
+              "refreshed_columns": 20,
+              "retained_same_shift": 0,
+              "transported_columns": 0
+            }
+          },
+          "work": {
+            "jvp": 2531,
+            "matvecs": 2531,
+            "refresh_matvecs": 20,
+            "pc_apps": 0,
+            "iterations": 2341,
+            "solves": 45,
+            "factors": 0,
+            "orthogonalization_dots": 66971,
+            "orthogonalization_updates": 67443
+          }
+        },
+        "control": {
+          "case": "IMEX-5",
+          "arm": "baseline",
+          "rtol": 1e-05,
+          "error": 3.591482565717777e-05,
+          "endpoint": 6.5293769372523356e-06,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.038394515,
+          "solve_seconds": 0.032822479,
+          "setup_seconds": 0.005473961,
+          "accepted": 9,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 216976,
+            "projection_bytes": 77888,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 0,
+              "periodic_resets": 0,
+              "prepares": 0,
+              "ratio_resets": 0,
+              "rebase_calls": 0,
+              "refreshed_columns": 0,
+              "retained_same_shift": 0,
+              "transported_columns": 0
+            }
+          },
+          "work": {
+            "jvp": 2479,
+            "matvecs": 2479,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "iterations": 2314,
+            "solves": 45,
+            "factors": 0,
+            "orthogonalization_dots": 65127,
+            "orthogonalization_updates": 65419
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 0.0001,
+      "candidate": "refresh",
+      "control": "direct",
+      "pair": {
+        "ratio": 1.000180169554576,
+        "candidate": {
+          "case": "IMEX-5",
+          "arm": "refresh",
+          "rtol": 1e-05,
+          "error": 3.5919430662487855e-05,
+          "endpoint": 6.531389359184209e-06,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.04092721,
+          "solve_seconds": 0.035244574,
+          "setup_seconds": 0.005559744,
+          "accepted": 9,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 216976,
+            "projection_bytes": 77888,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 8,
+              "periodic_resets": 0,
+              "prepares": 9,
+              "ratio_resets": 3,
+              "rebase_calls": 5,
+              "refreshed_columns": 20,
+              "retained_same_shift": 0,
+              "transported_columns": 0
+            }
+          },
+          "work": {
+            "jvp": 2531,
+            "matvecs": 2531,
+            "refresh_matvecs": 20,
+            "pc_apps": 0,
+            "iterations": 2341,
+            "solves": 45,
+            "factors": 0,
+            "orthogonalization_dots": 66971,
+            "orthogonalization_updates": 67443
+          }
+        },
+        "control": {
+          "case": "IMEX-5",
+          "arm": "direct",
+          "rtol": 1e-05,
+          "error": 3.591296531191015e-05,
+          "endpoint": 6.530508257690828e-06,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.006611581,
+          "solve_seconds": 0.000860616,
+          "setup_seconds": 0.005655605,
+          "accepted": 9,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": null,
+            "projection_bytes": null,
+            "reuse": null
+          },
+          "work": {
+            "jvp": 0,
+            "matvecs": 9,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "iterations": 0,
+            "solves": 45,
+            "factors": 9,
+            "orthogonalization_dots": 0,
+            "orthogonalization_updates": 0
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 0.0001,
+      "candidate": "transport",
+      "control": "baseline",
+      "pair": {
+        "ratio": 1.0001283614175596,
+        "candidate": {
+          "case": "IMEX-5",
+          "arm": "transport",
+          "rtol": 1e-05,
+          "error": 3.5919430662855874e-05,
+          "endpoint": 6.531389359803945e-06,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.039666578,
+          "solve_seconds": 0.033996847,
+          "setup_seconds": 0.0055688,
+          "accepted": 9,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 216976,
+            "projection_bytes": 77888,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 8,
+              "periodic_resets": 0,
+              "prepares": 9,
+              "ratio_resets": 3,
+              "rebase_calls": 5,
+              "refreshed_columns": 4,
+              "retained_same_shift": 0,
+              "transported_columns": 16
+            }
+          },
+          "work": {
+            "jvp": 2515,
+            "matvecs": 2515,
+            "refresh_matvecs": 4,
+            "pc_apps": 0,
+            "iterations": 2341,
+            "solves": 45,
+            "factors": 0,
+            "orthogonalization_dots": 66971,
+            "orthogonalization_updates": 67475
+          }
+        },
+        "control": {
+          "case": "IMEX-5",
+          "arm": "baseline",
+          "rtol": 1e-05,
+          "error": 3.591482565717777e-05,
+          "endpoint": 6.5293769372523356e-06,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.038394515,
+          "solve_seconds": 0.032822479,
+          "setup_seconds": 0.005473961,
+          "accepted": 9,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 216976,
+            "projection_bytes": 77888,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 0,
+              "periodic_resets": 0,
+              "prepares": 0,
+              "ratio_resets": 0,
+              "rebase_calls": 0,
+              "refreshed_columns": 0,
+              "retained_same_shift": 0,
+              "transported_columns": 0
+            }
+          },
+          "work": {
+            "jvp": 2479,
+            "matvecs": 2479,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "iterations": 2314,
+            "solves": 45,
+            "factors": 0,
+            "orthogonalization_dots": 65127,
+            "orthogonalization_updates": 65419
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 0.0001,
+      "candidate": "transport",
+      "control": "direct",
+      "pair": {
+        "ratio": 1.0001801695648234,
+        "candidate": {
+          "case": "IMEX-5",
+          "arm": "transport",
+          "rtol": 1e-05,
+          "error": 3.5919430662855874e-05,
+          "endpoint": 6.531389359803945e-06,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.039666578,
+          "solve_seconds": 0.033996847,
+          "setup_seconds": 0.0055688,
+          "accepted": 9,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 216976,
+            "projection_bytes": 77888,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 8,
+              "periodic_resets": 0,
+              "prepares": 9,
+              "ratio_resets": 3,
+              "rebase_calls": 5,
+              "refreshed_columns": 4,
+              "retained_same_shift": 0,
+              "transported_columns": 16
+            }
+          },
+          "work": {
+            "jvp": 2515,
+            "matvecs": 2515,
+            "refresh_matvecs": 4,
+            "pc_apps": 0,
+            "iterations": 2341,
+            "solves": 45,
+            "factors": 0,
+            "orthogonalization_dots": 66971,
+            "orthogonalization_updates": 67475
+          }
+        },
+        "control": {
+          "case": "IMEX-5",
+          "arm": "direct",
+          "rtol": 1e-05,
+          "error": 3.591296531191015e-05,
+          "endpoint": 6.530508257690828e-06,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.006611581,
+          "solve_seconds": 0.000860616,
+          "setup_seconds": 0.005655605,
+          "accepted": 9,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": null,
+            "projection_bytes": null,
+            "reuse": null
+          },
+          "work": {
+            "jvp": 0,
+            "matvecs": 9,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "iterations": 0,
+            "solves": 45,
+            "factors": 9,
+            "orthogonalization_dots": 0,
+            "orthogonalization_updates": 0
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 1e-06,
+      "candidate": "refresh",
+      "control": "baseline",
+      "pair": {
+        "ratio": 1.000031454983995,
+        "candidate": {
+          "case": "IMEX-5",
+          "arm": "refresh",
+          "rtol": 1e-07,
+          "error": 5.020841531950571e-07,
+          "endpoint": 8.729579844754255e-08,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.053681354,
+          "solve_seconds": 0.048175202,
+          "setup_seconds": 0.005428896,
+          "accepted": 19,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 216976,
+            "projection_bytes": 77888,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 8,
+              "periodic_resets": 1,
+              "prepares": 19,
+              "ratio_resets": 2,
+              "rebase_calls": 15,
+              "refreshed_columns": 60,
+              "retained_same_shift": 0,
+              "transported_columns": 0
+            }
+          },
+          "work": {
+            "jvp": 4582,
+            "matvecs": 4582,
+            "refresh_matvecs": 60,
+            "pc_apps": 0,
+            "iterations": 4149,
+            "solves": 95,
+            "factors": 0,
+            "orthogonalization_dots": 88656,
+            "orthogonalization_updates": 89839
+          }
+        },
+        "control": {
+          "case": "IMEX-5",
+          "arm": "baseline",
+          "rtol": 1e-07,
+          "error": 5.020948742351588e-07,
+          "endpoint": 8.730118498538892e-08,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.05059329,
+          "solve_seconds": 0.045172359,
+          "setup_seconds": 0.005341301,
+          "accepted": 19,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 216976,
+            "projection_bytes": 77888,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 0,
+              "periodic_resets": 0,
+              "prepares": 0,
+              "ratio_resets": 0,
+              "rebase_calls": 0,
+              "refreshed_columns": 0,
+              "retained_same_shift": 0,
+              "transported_columns": 0
+            }
+          },
+          "work": {
+            "jvp": 4389,
+            "matvecs": 4389,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "iterations": 4035,
+            "solves": 95,
+            "factors": 0,
+            "orthogonalization_dots": 82528,
+            "orthogonalization_updates": 83167
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 1e-06,
+      "candidate": "refresh",
+      "control": "direct",
+      "pair": {
+        "ratio": 1.0000240803763278,
+        "candidate": {
+          "case": "IMEX-5",
+          "arm": "refresh",
+          "rtol": 1e-07,
+          "error": 5.020841531950571e-07,
+          "endpoint": 8.729579844754255e-08,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.053681354,
+          "solve_seconds": 0.048175202,
+          "setup_seconds": 0.005428896,
+          "accepted": 19,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 216976,
+            "projection_bytes": 77888,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 8,
+              "periodic_resets": 1,
+              "prepares": 19,
+              "ratio_resets": 2,
+              "rebase_calls": 15,
+              "refreshed_columns": 60,
+              "retained_same_shift": 0,
+              "transported_columns": 0
+            }
+          },
+          "work": {
+            "jvp": 4582,
+            "matvecs": 4582,
+            "refresh_matvecs": 60,
+            "pc_apps": 0,
+            "iterations": 4149,
+            "solves": 95,
+            "factors": 0,
+            "orthogonalization_dots": 88656,
+            "orthogonalization_updates": 89839
+          }
+        },
+        "control": {
+          "case": "IMEX-5",
+          "arm": "direct",
+          "rtol": 1e-07,
+          "error": 5.020911715802148e-07,
+          "endpoint": 8.729485921515919e-08,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.007548411,
+          "solve_seconds": 0.001797757,
+          "setup_seconds": 0.005678057,
+          "accepted": 19,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": null,
+            "projection_bytes": null,
+            "reuse": null
+          },
+          "work": {
+            "jvp": 0,
+            "matvecs": 19,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "iterations": 0,
+            "solves": 95,
+            "factors": 19,
+            "orthogonalization_dots": 0,
+            "orthogonalization_updates": 0
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 1e-06,
+      "candidate": "transport",
+      "control": "baseline",
+      "pair": {
+        "ratio": 1.0000314464431102,
+        "candidate": {
+          "case": "IMEX-5",
+          "arm": "transport",
+          "rtol": 1e-07,
+          "error": 5.020841574831435e-07,
+          "endpoint": 8.729580089994488e-08,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.053828243,
+          "solve_seconds": 0.048280702,
+          "setup_seconds": 0.005466638,
+          "accepted": 19,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 216976,
+            "projection_bytes": 77888,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 8,
+              "periodic_resets": 1,
+              "prepares": 19,
+              "ratio_resets": 2,
+              "rebase_calls": 15,
+              "refreshed_columns": 4,
+              "retained_same_shift": 0,
+              "transported_columns": 56
+            }
+          },
+          "work": {
+            "jvp": 4526,
+            "matvecs": 4526,
+            "refresh_matvecs": 4,
+            "pc_apps": 0,
+            "iterations": 4149,
+            "solves": 95,
+            "factors": 0,
+            "orthogonalization_dots": 88656,
+            "orthogonalization_updates": 89951
+          }
+        },
+        "control": {
+          "case": "IMEX-5",
+          "arm": "baseline",
+          "rtol": 1e-07,
+          "error": 5.020948742351588e-07,
+          "endpoint": 8.730118498538892e-08,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.05059329,
+          "solve_seconds": 0.045172359,
+          "setup_seconds": 0.005341301,
+          "accepted": 19,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 216976,
+            "projection_bytes": 77888,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 0,
+              "periodic_resets": 0,
+              "prepares": 0,
+              "ratio_resets": 0,
+              "rebase_calls": 0,
+              "refreshed_columns": 0,
+              "retained_same_shift": 0,
+              "transported_columns": 0
+            }
+          },
+          "work": {
+            "jvp": 4389,
+            "matvecs": 4389,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "iterations": 4035,
+            "solves": 95,
+            "factors": 0,
+            "orthogonalization_dots": 82528,
+            "orthogonalization_updates": 83167
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 1e-06,
+      "candidate": "transport",
+      "control": "direct",
+      "pair": {
+        "ratio": 1.000024071835506,
+        "candidate": {
+          "case": "IMEX-5",
+          "arm": "transport",
+          "rtol": 1e-07,
+          "error": 5.020841574831435e-07,
+          "endpoint": 8.729580089994488e-08,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.053828243,
+          "solve_seconds": 0.048280702,
+          "setup_seconds": 0.005466638,
+          "accepted": 19,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 216976,
+            "projection_bytes": 77888,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 8,
+              "periodic_resets": 1,
+              "prepares": 19,
+              "ratio_resets": 2,
+              "rebase_calls": 15,
+              "refreshed_columns": 4,
+              "retained_same_shift": 0,
+              "transported_columns": 56
+            }
+          },
+          "work": {
+            "jvp": 4526,
+            "matvecs": 4526,
+            "refresh_matvecs": 4,
+            "pc_apps": 0,
+            "iterations": 4149,
+            "solves": 95,
+            "factors": 0,
+            "orthogonalization_dots": 88656,
+            "orthogonalization_updates": 89951
+          }
+        },
+        "control": {
+          "case": "IMEX-5",
+          "arm": "direct",
+          "rtol": 1e-07,
+          "error": 5.020911715802148e-07,
+          "endpoint": 8.729485921515919e-08,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.007548411,
+          "solve_seconds": 0.001797757,
+          "setup_seconds": 0.005678057,
+          "accepted": 19,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": null,
+            "projection_bytes": null,
+            "reuse": null
+          },
+          "work": {
+            "jvp": 0,
+            "matvecs": 19,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "iterations": 0,
+            "solves": 95,
+            "factors": 19,
+            "orthogonalization_dots": 0,
+            "orthogonalization_updates": 0
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 1e-08,
+      "candidate": "refresh",
+      "control": "baseline",
+      "pair": {
+        "ratio": 1.0011905961506413,
+        "candidate": {
+          "case": "IMEX-5",
+          "arm": "refresh",
+          "rtol": 1e-09,
+          "error": 4.4249493542127534e-09,
+          "endpoint": 9.127930146886975e-10,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.070471221,
+          "solve_seconds": 0.06481202,
+          "setup_seconds": 0.005570093,
+          "accepted": 53,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 216976,
+            "projection_bytes": 77888,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 8,
+              "periodic_resets": 3,
+              "prepares": 53,
+              "ratio_resets": 2,
+              "rebase_calls": 47,
+              "refreshed_columns": 188,
+              "retained_same_shift": 0,
+              "transported_columns": 0
+            }
+          },
+          "work": {
+            "jvp": 7880,
+            "matvecs": 7880,
+            "refresh_matvecs": 188,
+            "pc_apps": 0,
+            "iterations": 6801,
+            "solves": 265,
+            "factors": 0,
+            "orthogonalization_dots": 101436,
+            "orthogonalization_updates": 104767
+          }
+        },
+        "control": {
+          "case": "IMEX-5",
+          "arm": "baseline",
+          "rtol": 1e-09,
+          "error": 4.425142733438554e-09,
+          "endpoint": 9.128394226347965e-10,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.066210302,
+          "solve_seconds": 0.060612717,
+          "setup_seconds": 0.00551581,
+          "accepted": 53,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 216976,
+            "projection_bytes": 77888,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 0,
+              "periodic_resets": 0,
+              "prepares": 0,
+              "ratio_resets": 0,
+              "rebase_calls": 0,
+              "refreshed_columns": 0,
+              "retained_same_shift": 0,
+              "transported_columns": 0
+            }
+          },
+          "work": {
+            "jvp": 7304,
+            "matvecs": 7304,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "iterations": 6487,
+            "solves": 265,
+            "factors": 0,
+            "orthogonalization_dots": 95084,
+            "orthogonalization_updates": 96696
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 1e-08,
+      "candidate": "refresh",
+      "control": "direct",
+      "pair": {
+        "ratio": 1.0011659746137809,
+        "candidate": {
+          "case": "IMEX-5",
+          "arm": "refresh",
+          "rtol": 1e-09,
+          "error": 4.4249493542127534e-09,
+          "endpoint": 9.127930146886975e-10,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.070471221,
+          "solve_seconds": 0.06481202,
+          "setup_seconds": 0.005570093,
+          "accepted": 53,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 216976,
+            "projection_bytes": 77888,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 8,
+              "periodic_resets": 3,
+              "prepares": 53,
+              "ratio_resets": 2,
+              "rebase_calls": 47,
+              "refreshed_columns": 188,
+              "retained_same_shift": 0,
+              "transported_columns": 0
+            }
+          },
+          "work": {
+            "jvp": 7880,
+            "matvecs": 7880,
+            "refresh_matvecs": 188,
+            "pc_apps": 0,
+            "iterations": 6801,
+            "solves": 265,
+            "factors": 0,
+            "orthogonalization_dots": 101436,
+            "orthogonalization_updates": 104767
+          }
+        },
+        "control": {
+          "case": "IMEX-5",
+          "arm": "direct",
+          "rtol": 1e-09,
+          "error": 4.425033846824268e-09,
+          "endpoint": 9.127829512165313e-10,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.010673243,
+          "solve_seconds": 0.005017588,
+          "setup_seconds": 0.005582006,
+          "accepted": 53,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": null,
+            "projection_bytes": null,
+            "reuse": null
+          },
+          "work": {
+            "jvp": 0,
+            "matvecs": 53,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "iterations": 0,
+            "solves": 265,
+            "factors": 53,
+            "orthogonalization_dots": 0,
+            "orthogonalization_updates": 0
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 1e-08,
+      "candidate": "transport",
+      "control": "baseline",
+      "pair": {
+        "ratio": 1.0011891893438758,
+        "candidate": {
+          "case": "IMEX-5",
+          "arm": "transport",
+          "rtol": 1e-09,
+          "error": 4.424955568304099e-09,
+          "endpoint": 9.127921255181583e-10,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.069625392,
+          "solve_seconds": 0.064044269,
+          "setup_seconds": 0.005495842,
+          "accepted": 53,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 216976,
+            "projection_bytes": 77888,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 8,
+              "periodic_resets": 3,
+              "prepares": 53,
+              "ratio_resets": 2,
+              "rebase_calls": 47,
+              "refreshed_columns": 12,
+              "retained_same_shift": 0,
+              "transported_columns": 176
+            }
+          },
+          "work": {
+            "jvp": 7689,
+            "matvecs": 7689,
+            "refresh_matvecs": 12,
+            "pc_apps": 0,
+            "iterations": 6786,
+            "solves": 265,
+            "factors": 0,
+            "orthogonalization_dots": 100968,
+            "orthogonalization_updates": 104651
+          }
+        },
+        "control": {
+          "case": "IMEX-5",
+          "arm": "baseline",
+          "rtol": 1e-09,
+          "error": 4.425142733438554e-09,
+          "endpoint": 9.128394226347965e-10,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.066210302,
+          "solve_seconds": 0.060612717,
+          "setup_seconds": 0.00551581,
+          "accepted": 53,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 216976,
+            "projection_bytes": 77888,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 0,
+              "periodic_resets": 0,
+              "prepares": 0,
+              "ratio_resets": 0,
+              "rebase_calls": 0,
+              "refreshed_columns": 0,
+              "retained_same_shift": 0,
+              "transported_columns": 0
+            }
+          },
+          "work": {
+            "jvp": 7304,
+            "matvecs": 7304,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "iterations": 6487,
+            "solves": 265,
+            "factors": 0,
+            "orthogonalization_dots": 95084,
+            "orthogonalization_updates": 96696
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 1e-08,
+      "candidate": "transport",
+      "control": "direct",
+      "pair": {
+        "ratio": 1.001164567841612,
+        "candidate": {
+          "case": "IMEX-5",
+          "arm": "transport",
+          "rtol": 1e-09,
+          "error": 4.424955568304099e-09,
+          "endpoint": 9.127921255181583e-10,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.069625392,
+          "solve_seconds": 0.064044269,
+          "setup_seconds": 0.005495842,
+          "accepted": 53,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 216976,
+            "projection_bytes": 77888,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 8,
+              "periodic_resets": 3,
+              "prepares": 53,
+              "ratio_resets": 2,
+              "rebase_calls": 47,
+              "refreshed_columns": 12,
+              "retained_same_shift": 0,
+              "transported_columns": 176
+            }
+          },
+          "work": {
+            "jvp": 7689,
+            "matvecs": 7689,
+            "refresh_matvecs": 12,
+            "pc_apps": 0,
+            "iterations": 6786,
+            "solves": 265,
+            "factors": 0,
+            "orthogonalization_dots": 100968,
+            "orthogonalization_updates": 104651
+          }
+        },
+        "control": {
+          "case": "IMEX-5",
+          "arm": "direct",
+          "rtol": 1e-09,
+          "error": 4.425033846824268e-09,
+          "endpoint": 9.127829512165313e-10,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.010673243,
+          "solve_seconds": 0.005017588,
+          "setup_seconds": 0.005582006,
+          "accepted": 53,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": null,
+            "projection_bytes": null,
+            "reuse": null
+          },
+          "work": {
+            "jvp": 0,
+            "matvecs": 53,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "iterations": 0,
+            "solves": 265,
+            "factors": 53,
+            "orthogonalization_dots": 0,
+            "orthogonalization_updates": 0
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "target": 0.0001,
+      "candidate": "refresh",
+      "control": "baseline",
+      "pair": {
+        "ratio": 1.000001820822408,
+        "candidate": {
+          "case": "IMEX-6",
+          "arm": "refresh",
+          "rtol": 1e-05,
+          "error": 7.786819375767255e-05,
+          "endpoint": 5.267511396621276e-07,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.380420782,
+          "solve_seconds": 0.374859667,
+          "setup_seconds": 0.005506522,
+          "accepted": 247,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 116624,
+            "projection_bytes": 38976,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 8,
+              "periodic_resets": 15,
+              "prepares": 247,
+              "ratio_resets": 1,
+              "rebase_calls": 230,
+              "refreshed_columns": 920,
+              "retained_same_shift": 0,
+              "transported_columns": 0
+            }
+          },
+          "work": {
+            "jvp": 68042,
+            "matvecs": 68042,
+            "refresh_matvecs": 920,
+            "pc_apps": 0,
+            "iterations": 61978,
+            "solves": 1235,
+            "factors": 0,
+            "orthogonalization_dots": 1343884,
+            "orthogonalization_updates": 1360756
+          }
+        },
+        "control": {
+          "case": "IMEX-6",
+          "arm": "baseline",
+          "rtol": 1e-05,
+          "error": 7.786805201090428e-05,
+          "endpoint": 5.267670280987343e-07,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.601157039,
+          "solve_seconds": 0.595743913,
+          "setup_seconds": 0.005359234,
+          "accepted": 247,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 116624,
+            "projection_bytes": 38976,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 0,
+              "periodic_resets": 0,
+              "prepares": 0,
+              "ratio_resets": 0,
+              "rebase_calls": 0,
+              "refreshed_columns": 0,
+              "retained_same_shift": 0,
+              "transported_columns": 0
+            }
+          },
+          "work": {
+            "jvp": 89403,
+            "matvecs": 89403,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "iterations": 83929,
+            "solves": 1235,
+            "factors": 0,
+            "orthogonalization_dots": 2312352,
+            "orthogonalization_updates": 2321531
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "target": 0.0001,
+      "candidate": "refresh",
+      "control": "direct",
+      "pair": {
+        "ratio": 1.0000006739032667,
+        "candidate": {
+          "case": "IMEX-6",
+          "arm": "refresh",
+          "rtol": 1e-05,
+          "error": 7.786819375767255e-05,
+          "endpoint": 5.267511396621276e-07,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.380420782,
+          "solve_seconds": 0.374859667,
+          "setup_seconds": 0.005506522,
+          "accepted": 247,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 116624,
+            "projection_bytes": 38976,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 8,
+              "periodic_resets": 15,
+              "prepares": 247,
+              "ratio_resets": 1,
+              "rebase_calls": 230,
+              "refreshed_columns": 920,
+              "retained_same_shift": 0,
+              "transported_columns": 0
+            }
+          },
+          "work": {
+            "jvp": 68042,
+            "matvecs": 68042,
+            "refresh_matvecs": 920,
+            "pc_apps": 0,
+            "iterations": 61978,
+            "solves": 1235,
+            "factors": 0,
+            "orthogonalization_dots": 1343884,
+            "orthogonalization_updates": 1360756
+          }
+        },
+        "control": {
+          "case": "IMEX-6",
+          "arm": "direct",
+          "rtol": 1e-05,
+          "error": 7.78681413192034e-05,
+          "endpoint": 5.267560310421063e-07,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.026772239,
+          "solve_seconds": 0.021260606,
+          "setup_seconds": 0.005464654,
+          "accepted": 247,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": null,
+            "projection_bytes": null,
+            "reuse": null
+          },
+          "work": {
+            "jvp": 0,
+            "matvecs": 247,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "iterations": 0,
+            "solves": 1235,
+            "factors": 247,
+            "orthogonalization_dots": 0,
+            "orthogonalization_updates": 0
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "target": 0.0001,
+      "candidate": "transport",
+      "control": "baseline",
+      "pair": {
+        "ratio": 1.0000018207809986,
+        "candidate": {
+          "case": "IMEX-6",
+          "arm": "transport",
+          "rtol": 1e-05,
+          "error": 7.78681937544481e-05,
+          "endpoint": 5.267511400910348e-07,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.37926494,
+          "solve_seconds": 0.373794145,
+          "setup_seconds": 0.005415401,
+          "accepted": 247,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 116624,
+            "projection_bytes": 38976,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 8,
+              "periodic_resets": 15,
+              "prepares": 247,
+              "ratio_resets": 1,
+              "rebase_calls": 230,
+              "refreshed_columns": 60,
+              "retained_same_shift": 0,
+              "transported_columns": 860
+            }
+          },
+          "work": {
+            "jvp": 67182,
+            "matvecs": 67182,
+            "refresh_matvecs": 60,
+            "pc_apps": 0,
+            "iterations": 61978,
+            "solves": 1235,
+            "factors": 0,
+            "orthogonalization_dots": 1343884,
+            "orthogonalization_updates": 1362476
+          }
+        },
+        "control": {
+          "case": "IMEX-6",
+          "arm": "baseline",
+          "rtol": 1e-05,
+          "error": 7.786805201090428e-05,
+          "endpoint": 5.267670280987343e-07,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.601157039,
+          "solve_seconds": 0.595743913,
+          "setup_seconds": 0.005359234,
+          "accepted": 247,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 116624,
+            "projection_bytes": 38976,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 0,
+              "periodic_resets": 0,
+              "prepares": 0,
+              "ratio_resets": 0,
+              "rebase_calls": 0,
+              "refreshed_columns": 0,
+              "retained_same_shift": 0,
+              "transported_columns": 0
+            }
+          },
+          "work": {
+            "jvp": 89403,
+            "matvecs": 89403,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "iterations": 83929,
+            "solves": 1235,
+            "factors": 0,
+            "orthogonalization_dots": 2312352,
+            "orthogonalization_updates": 2321531
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "target": 0.0001,
+      "candidate": "transport",
+      "control": "direct",
+      "pair": {
+        "ratio": 1.0000006738618576,
+        "candidate": {
+          "case": "IMEX-6",
+          "arm": "transport",
+          "rtol": 1e-05,
+          "error": 7.78681937544481e-05,
+          "endpoint": 5.267511400910348e-07,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.37926494,
+          "solve_seconds": 0.373794145,
+          "setup_seconds": 0.005415401,
+          "accepted": 247,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 116624,
+            "projection_bytes": 38976,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 8,
+              "periodic_resets": 15,
+              "prepares": 247,
+              "ratio_resets": 1,
+              "rebase_calls": 230,
+              "refreshed_columns": 60,
+              "retained_same_shift": 0,
+              "transported_columns": 860
+            }
+          },
+          "work": {
+            "jvp": 67182,
+            "matvecs": 67182,
+            "refresh_matvecs": 60,
+            "pc_apps": 0,
+            "iterations": 61978,
+            "solves": 1235,
+            "factors": 0,
+            "orthogonalization_dots": 1343884,
+            "orthogonalization_updates": 1362476
+          }
+        },
+        "control": {
+          "case": "IMEX-6",
+          "arm": "direct",
+          "rtol": 1e-05,
+          "error": 7.78681413192034e-05,
+          "endpoint": 5.267560310421063e-07,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.026772239,
+          "solve_seconds": 0.021260606,
+          "setup_seconds": 0.005464654,
+          "accepted": 247,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": null,
+            "projection_bytes": null,
+            "reuse": null
+          },
+          "work": {
+            "jvp": 0,
+            "matvecs": 247,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "iterations": 0,
+            "solves": 1235,
+            "factors": 247,
+            "orthogonalization_dots": 0,
+            "orthogonalization_updates": 0
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "target": 1e-06,
+      "candidate": "refresh",
+      "control": "baseline",
+      "pair": {
+        "ratio": 1.0000004203315365,
+        "candidate": {
+          "case": "IMEX-6",
+          "arm": "refresh",
+          "rtol": 1e-07,
+          "error": 7.382000644979632e-07,
+          "endpoint": 1.4537381950194017e-08,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.9820845,
+          "solve_seconds": 0.975647199,
+          "setup_seconds": 0.005364414,
+          "accepted": 1997,
+          "rejected": 3,
+          "telemetry": {
+            "gmres_bytes": 116624,
+            "projection_bytes": 38976,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 8,
+              "periodic_resets": 125,
+              "prepares": 2000,
+              "ratio_resets": 0,
+              "rebase_calls": 1874,
+              "refreshed_columns": 7496,
+              "retained_same_shift": 0,
+              "transported_columns": 0
+            }
+          },
+          "work": {
+            "jvp": 232111,
+            "matvecs": 232111,
+            "refresh_matvecs": 7496,
+            "pc_apps": 0,
+            "iterations": 192811,
+            "solves": 10000,
+            "factors": 0,
+            "orthogonalization_dots": 2481000,
+            "orthogonalization_updates": 2608394
+          }
+        },
+        "control": {
+          "case": "IMEX-6",
+          "arm": "baseline",
+          "rtol": 1e-07,
+          "error": 7.381997913349851e-07,
+          "endpoint": 1.4537314521604486e-08,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 1.55850295,
+          "solve_seconds": 1.551962143,
+          "setup_seconds": 0.005450307,
+          "accepted": 1997,
+          "rejected": 3,
+          "telemetry": {
+            "gmres_bytes": 116624,
+            "projection_bytes": 38976,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 0,
+              "periodic_resets": 0,
+              "prepares": 0,
+              "ratio_resets": 0,
+              "rebase_calls": 0,
+              "refreshed_columns": 0,
+              "retained_same_shift": 0,
+              "transported_columns": 0
+            }
+          },
+          "work": {
+            "jvp": 326950,
+            "matvecs": 326950,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "iterations": 293369,
+            "solves": 10000,
+            "factors": 0,
+            "orthogonalization_dots": 4755960,
+            "orthogonalization_updates": 4819541
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "target": 1e-06,
+      "candidate": "refresh",
+      "control": "direct",
+      "pair": {
+        "ratio": 1.0000004951120354,
+        "candidate": {
+          "case": "IMEX-6",
+          "arm": "refresh",
+          "rtol": 1e-07,
+          "error": 7.382000644979632e-07,
+          "endpoint": 1.4537381950194017e-08,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.9820845,
+          "solve_seconds": 0.975647199,
+          "setup_seconds": 0.005364414,
+          "accepted": 1997,
+          "rejected": 3,
+          "telemetry": {
+            "gmres_bytes": 116624,
+            "projection_bytes": 38976,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 8,
+              "periodic_resets": 125,
+              "prepares": 2000,
+              "ratio_resets": 0,
+              "rebase_calls": 1874,
+              "refreshed_columns": 7496,
+              "retained_same_shift": 0,
+              "transported_columns": 0
+            }
+          },
+          "work": {
+            "jvp": 232111,
+            "matvecs": 232111,
+            "refresh_matvecs": 7496,
+            "pc_apps": 0,
+            "iterations": 192811,
+            "solves": 10000,
+            "factors": 0,
+            "orthogonalization_dots": 2481000,
+            "orthogonalization_updates": 2608394
+          }
+        },
+        "control": {
+          "case": "IMEX-6",
+          "arm": "direct",
+          "rtol": 1e-07,
+          "error": 7.381997361320651e-07,
+          "endpoint": 1.4537290820934876e-08,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.186503068,
+          "solve_seconds": 0.179934599,
+          "setup_seconds": 0.005426883,
+          "accepted": 1997,
+          "rejected": 3,
+          "telemetry": {
+            "gmres_bytes": null,
+            "projection_bytes": null,
+            "reuse": null
+          },
+          "work": {
+            "jvp": 0,
+            "matvecs": 2000,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "iterations": 0,
+            "solves": 10000,
+            "factors": 2000,
+            "orthogonalization_dots": 0,
+            "orthogonalization_updates": 0
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "target": 1e-06,
+      "candidate": "transport",
+      "control": "baseline",
+      "pair": {
+        "ratio": 1.00000041901656,
+        "candidate": {
+          "case": "IMEX-6",
+          "arm": "transport",
+          "rtol": 1e-07,
+          "error": 7.382000635272476e-07,
+          "endpoint": 1.4537381614440106e-08,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.975998509,
+          "solve_seconds": 0.969128119,
+          "setup_seconds": 0.00579143,
+          "accepted": 1997,
+          "rejected": 3,
+          "telemetry": {
+            "gmres_bytes": 116624,
+            "projection_bytes": 38976,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 8,
+              "periodic_resets": 125,
+              "prepares": 2000,
+              "ratio_resets": 0,
+              "rebase_calls": 1874,
+              "refreshed_columns": 500,
+              "retained_same_shift": 0,
+              "transported_columns": 6996
+            }
+          },
+          "work": {
+            "jvp": 225120,
+            "matvecs": 225120,
+            "refresh_matvecs": 500,
+            "pc_apps": 0,
+            "iterations": 192816,
+            "solves": 10000,
+            "factors": 0,
+            "orthogonalization_dots": 2481102,
+            "orthogonalization_updates": 2622488
+          }
+        },
+        "control": {
+          "case": "IMEX-6",
+          "arm": "baseline",
+          "rtol": 1e-07,
+          "error": 7.381997913349851e-07,
+          "endpoint": 1.4537314521604486e-08,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 1.55850295,
+          "solve_seconds": 1.551962143,
+          "setup_seconds": 0.005450307,
+          "accepted": 1997,
+          "rejected": 3,
+          "telemetry": {
+            "gmres_bytes": 116624,
+            "projection_bytes": 38976,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 0,
+              "periodic_resets": 0,
+              "prepares": 0,
+              "ratio_resets": 0,
+              "rebase_calls": 0,
+              "refreshed_columns": 0,
+              "retained_same_shift": 0,
+              "transported_columns": 0
+            }
+          },
+          "work": {
+            "jvp": 326950,
+            "matvecs": 326950,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "iterations": 293369,
+            "solves": 10000,
+            "factors": 0,
+            "orthogonalization_dots": 4755960,
+            "orthogonalization_updates": 4819541
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "target": 1e-06,
+      "candidate": "transport",
+      "control": "direct",
+      "pair": {
+        "ratio": 1.0000004937970586,
+        "candidate": {
+          "case": "IMEX-6",
+          "arm": "transport",
+          "rtol": 1e-07,
+          "error": 7.382000635272476e-07,
+          "endpoint": 1.4537381614440106e-08,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.975998509,
+          "solve_seconds": 0.969128119,
+          "setup_seconds": 0.00579143,
+          "accepted": 1997,
+          "rejected": 3,
+          "telemetry": {
+            "gmres_bytes": 116624,
+            "projection_bytes": 38976,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 8,
+              "periodic_resets": 125,
+              "prepares": 2000,
+              "ratio_resets": 0,
+              "rebase_calls": 1874,
+              "refreshed_columns": 500,
+              "retained_same_shift": 0,
+              "transported_columns": 6996
+            }
+          },
+          "work": {
+            "jvp": 225120,
+            "matvecs": 225120,
+            "refresh_matvecs": 500,
+            "pc_apps": 0,
+            "iterations": 192816,
+            "solves": 10000,
+            "factors": 0,
+            "orthogonalization_dots": 2481102,
+            "orthogonalization_updates": 2622488
+          }
+        },
+        "control": {
+          "case": "IMEX-6",
+          "arm": "direct",
+          "rtol": 1e-07,
+          "error": 7.381997361320651e-07,
+          "endpoint": 1.4537290820934876e-08,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.186503068,
+          "solve_seconds": 0.179934599,
+          "setup_seconds": 0.005426883,
+          "accepted": 1997,
+          "rejected": 3,
+          "telemetry": {
+            "gmres_bytes": null,
+            "projection_bytes": null,
+            "reuse": null
+          },
+          "work": {
+            "jvp": 0,
+            "matvecs": 2000,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "iterations": 0,
+            "solves": 10000,
+            "factors": 2000,
+            "orthogonalization_dots": 0,
+            "orthogonalization_updates": 0
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "target": 1e-08,
+      "candidate": "refresh",
+      "control": "baseline",
+      "pair": null
+    },
+    {
+      "case": "IMEX-6",
+      "target": 1e-08,
+      "candidate": "refresh",
+      "control": "direct",
+      "pair": null
+    },
+    {
+      "case": "IMEX-6",
+      "target": 1e-08,
+      "candidate": "transport",
+      "control": "baseline",
+      "pair": null
+    },
+    {
+      "case": "IMEX-6",
+      "target": 1e-08,
+      "candidate": "transport",
+      "control": "direct",
+      "pair": null
+    }
+  ],
+  "strict_count": 20,
+  "best_under_ceiling": [
+    {
+      "case": "IMEX-5",
+      "target": 0.0001,
+      "arm": "baseline",
+      "best": {
+        "case": "IMEX-5",
+        "arm": "baseline",
+        "rtol": 1e-05,
+        "error": 3.591482565717777e-05,
+        "endpoint": 6.5293769372523356e-06,
+        "reference_proxy": 2.535964566228801e-12,
+        "wall_seconds": 0.038394515,
+        "solve_seconds": 0.032822479,
+        "setup_seconds": 0.005473961,
+        "accepted": 9,
+        "rejected": 0,
+        "telemetry": {
+          "gmres_bytes": 216976,
+          "projection_bytes": 77888,
+          "reuse": {
+            "invalidations": 0,
+            "max_rank": 0,
+            "periodic_resets": 0,
+            "prepares": 0,
+            "ratio_resets": 0,
+            "rebase_calls": 0,
+            "refreshed_columns": 0,
+            "retained_same_shift": 0,
+            "transported_columns": 0
+          }
+        },
+        "work": {
+          "jvp": 2479,
+          "matvecs": 2479,
+          "refresh_matvecs": 0,
+          "pc_apps": 0,
+          "iterations": 2314,
+          "solves": 45,
+          "factors": 0,
+          "orthogonalization_dots": 65127,
+          "orthogonalization_updates": 65419
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 0.0001,
+      "arm": "refresh",
+      "best": {
+        "case": "IMEX-5",
+        "arm": "refresh",
+        "rtol": 1e-05,
+        "error": 3.5919430662487855e-05,
+        "endpoint": 6.531389359184209e-06,
+        "reference_proxy": 2.535964566228801e-12,
+        "wall_seconds": 0.04092721,
+        "solve_seconds": 0.035244574,
+        "setup_seconds": 0.005559744,
+        "accepted": 9,
+        "rejected": 0,
+        "telemetry": {
+          "gmres_bytes": 216976,
+          "projection_bytes": 77888,
+          "reuse": {
+            "invalidations": 0,
+            "max_rank": 8,
+            "periodic_resets": 0,
+            "prepares": 9,
+            "ratio_resets": 3,
+            "rebase_calls": 5,
+            "refreshed_columns": 20,
+            "retained_same_shift": 0,
+            "transported_columns": 0
+          }
+        },
+        "work": {
+          "jvp": 2531,
+          "matvecs": 2531,
+          "refresh_matvecs": 20,
+          "pc_apps": 0,
+          "iterations": 2341,
+          "solves": 45,
+          "factors": 0,
+          "orthogonalization_dots": 66971,
+          "orthogonalization_updates": 67443
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 0.0001,
+      "arm": "transport",
+      "best": {
+        "case": "IMEX-5",
+        "arm": "transport",
+        "rtol": 1e-05,
+        "error": 3.5919430662855874e-05,
+        "endpoint": 6.531389359803945e-06,
+        "reference_proxy": 2.535964566228801e-12,
+        "wall_seconds": 0.039666578,
+        "solve_seconds": 0.033996847,
+        "setup_seconds": 0.0055688,
+        "accepted": 9,
+        "rejected": 0,
+        "telemetry": {
+          "gmres_bytes": 216976,
+          "projection_bytes": 77888,
+          "reuse": {
+            "invalidations": 0,
+            "max_rank": 8,
+            "periodic_resets": 0,
+            "prepares": 9,
+            "ratio_resets": 3,
+            "rebase_calls": 5,
+            "refreshed_columns": 4,
+            "retained_same_shift": 0,
+            "transported_columns": 16
+          }
+        },
+        "work": {
+          "jvp": 2515,
+          "matvecs": 2515,
+          "refresh_matvecs": 4,
+          "pc_apps": 0,
+          "iterations": 2341,
+          "solves": 45,
+          "factors": 0,
+          "orthogonalization_dots": 66971,
+          "orthogonalization_updates": 67475
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 0.0001,
+      "arm": "direct",
+      "best": {
+        "case": "IMEX-5",
+        "arm": "direct",
+        "rtol": 1e-05,
+        "error": 3.591296531191015e-05,
+        "endpoint": 6.530508257690828e-06,
+        "reference_proxy": 2.535964566228801e-12,
+        "wall_seconds": 0.006611581,
+        "solve_seconds": 0.000860616,
+        "setup_seconds": 0.005655605,
+        "accepted": 9,
+        "rejected": 0,
+        "telemetry": {
+          "gmres_bytes": null,
+          "projection_bytes": null,
+          "reuse": null
+        },
+        "work": {
+          "jvp": 0,
+          "matvecs": 9,
+          "refresh_matvecs": 0,
+          "pc_apps": 0,
+          "iterations": 0,
+          "solves": 45,
+          "factors": 9,
+          "orthogonalization_dots": 0,
+          "orthogonalization_updates": 0
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 1e-06,
+      "arm": "baseline",
+      "best": {
+        "case": "IMEX-5",
+        "arm": "baseline",
+        "rtol": 1e-07,
+        "error": 5.020948742351588e-07,
+        "endpoint": 8.730118498538892e-08,
+        "reference_proxy": 2.535964566228801e-12,
+        "wall_seconds": 0.05059329,
+        "solve_seconds": 0.045172359,
+        "setup_seconds": 0.005341301,
+        "accepted": 19,
+        "rejected": 0,
+        "telemetry": {
+          "gmres_bytes": 216976,
+          "projection_bytes": 77888,
+          "reuse": {
+            "invalidations": 0,
+            "max_rank": 0,
+            "periodic_resets": 0,
+            "prepares": 0,
+            "ratio_resets": 0,
+            "rebase_calls": 0,
+            "refreshed_columns": 0,
+            "retained_same_shift": 0,
+            "transported_columns": 0
+          }
+        },
+        "work": {
+          "jvp": 4389,
+          "matvecs": 4389,
+          "refresh_matvecs": 0,
+          "pc_apps": 0,
+          "iterations": 4035,
+          "solves": 95,
+          "factors": 0,
+          "orthogonalization_dots": 82528,
+          "orthogonalization_updates": 83167
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 1e-06,
+      "arm": "refresh",
+      "best": {
+        "case": "IMEX-5",
+        "arm": "refresh",
+        "rtol": 1e-07,
+        "error": 5.020841531950571e-07,
+        "endpoint": 8.729579844754255e-08,
+        "reference_proxy": 2.535964566228801e-12,
+        "wall_seconds": 0.053681354,
+        "solve_seconds": 0.048175202,
+        "setup_seconds": 0.005428896,
+        "accepted": 19,
+        "rejected": 0,
+        "telemetry": {
+          "gmres_bytes": 216976,
+          "projection_bytes": 77888,
+          "reuse": {
+            "invalidations": 0,
+            "max_rank": 8,
+            "periodic_resets": 1,
+            "prepares": 19,
+            "ratio_resets": 2,
+            "rebase_calls": 15,
+            "refreshed_columns": 60,
+            "retained_same_shift": 0,
+            "transported_columns": 0
+          }
+        },
+        "work": {
+          "jvp": 4582,
+          "matvecs": 4582,
+          "refresh_matvecs": 60,
+          "pc_apps": 0,
+          "iterations": 4149,
+          "solves": 95,
+          "factors": 0,
+          "orthogonalization_dots": 88656,
+          "orthogonalization_updates": 89839
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 1e-06,
+      "arm": "transport",
+      "best": {
+        "case": "IMEX-5",
+        "arm": "transport",
+        "rtol": 1e-07,
+        "error": 5.020841574831435e-07,
+        "endpoint": 8.729580089994488e-08,
+        "reference_proxy": 2.535964566228801e-12,
+        "wall_seconds": 0.053828243,
+        "solve_seconds": 0.048280702,
+        "setup_seconds": 0.005466638,
+        "accepted": 19,
+        "rejected": 0,
+        "telemetry": {
+          "gmres_bytes": 216976,
+          "projection_bytes": 77888,
+          "reuse": {
+            "invalidations": 0,
+            "max_rank": 8,
+            "periodic_resets": 1,
+            "prepares": 19,
+            "ratio_resets": 2,
+            "rebase_calls": 15,
+            "refreshed_columns": 4,
+            "retained_same_shift": 0,
+            "transported_columns": 56
+          }
+        },
+        "work": {
+          "jvp": 4526,
+          "matvecs": 4526,
+          "refresh_matvecs": 4,
+          "pc_apps": 0,
+          "iterations": 4149,
+          "solves": 95,
+          "factors": 0,
+          "orthogonalization_dots": 88656,
+          "orthogonalization_updates": 89951
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 1e-06,
+      "arm": "direct",
+      "best": {
+        "case": "IMEX-5",
+        "arm": "direct",
+        "rtol": 1e-07,
+        "error": 5.020911715802148e-07,
+        "endpoint": 8.729485921515919e-08,
+        "reference_proxy": 2.535964566228801e-12,
+        "wall_seconds": 0.007548411,
+        "solve_seconds": 0.001797757,
+        "setup_seconds": 0.005678057,
+        "accepted": 19,
+        "rejected": 0,
+        "telemetry": {
+          "gmres_bytes": null,
+          "projection_bytes": null,
+          "reuse": null
+        },
+        "work": {
+          "jvp": 0,
+          "matvecs": 19,
+          "refresh_matvecs": 0,
+          "pc_apps": 0,
+          "iterations": 0,
+          "solves": 95,
+          "factors": 19,
+          "orthogonalization_dots": 0,
+          "orthogonalization_updates": 0
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 1e-08,
+      "arm": "baseline",
+      "best": {
+        "case": "IMEX-5",
+        "arm": "baseline",
+        "rtol": 1e-09,
+        "error": 4.425142733438554e-09,
+        "endpoint": 9.128394226347965e-10,
+        "reference_proxy": 2.535964566228801e-12,
+        "wall_seconds": 0.066210302,
+        "solve_seconds": 0.060612717,
+        "setup_seconds": 0.00551581,
+        "accepted": 53,
+        "rejected": 0,
+        "telemetry": {
+          "gmres_bytes": 216976,
+          "projection_bytes": 77888,
+          "reuse": {
+            "invalidations": 0,
+            "max_rank": 0,
+            "periodic_resets": 0,
+            "prepares": 0,
+            "ratio_resets": 0,
+            "rebase_calls": 0,
+            "refreshed_columns": 0,
+            "retained_same_shift": 0,
+            "transported_columns": 0
+          }
+        },
+        "work": {
+          "jvp": 7304,
+          "matvecs": 7304,
+          "refresh_matvecs": 0,
+          "pc_apps": 0,
+          "iterations": 6487,
+          "solves": 265,
+          "factors": 0,
+          "orthogonalization_dots": 95084,
+          "orthogonalization_updates": 96696
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 1e-08,
+      "arm": "refresh",
+      "best": {
+        "case": "IMEX-5",
+        "arm": "refresh",
+        "rtol": 1e-09,
+        "error": 4.4249493542127534e-09,
+        "endpoint": 9.127930146886975e-10,
+        "reference_proxy": 2.535964566228801e-12,
+        "wall_seconds": 0.070471221,
+        "solve_seconds": 0.06481202,
+        "setup_seconds": 0.005570093,
+        "accepted": 53,
+        "rejected": 0,
+        "telemetry": {
+          "gmres_bytes": 216976,
+          "projection_bytes": 77888,
+          "reuse": {
+            "invalidations": 0,
+            "max_rank": 8,
+            "periodic_resets": 3,
+            "prepares": 53,
+            "ratio_resets": 2,
+            "rebase_calls": 47,
+            "refreshed_columns": 188,
+            "retained_same_shift": 0,
+            "transported_columns": 0
+          }
+        },
+        "work": {
+          "jvp": 7880,
+          "matvecs": 7880,
+          "refresh_matvecs": 188,
+          "pc_apps": 0,
+          "iterations": 6801,
+          "solves": 265,
+          "factors": 0,
+          "orthogonalization_dots": 101436,
+          "orthogonalization_updates": 104767
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 1e-08,
+      "arm": "transport",
+      "best": {
+        "case": "IMEX-5",
+        "arm": "transport",
+        "rtol": 1e-09,
+        "error": 4.424955568304099e-09,
+        "endpoint": 9.127921255181583e-10,
+        "reference_proxy": 2.535964566228801e-12,
+        "wall_seconds": 0.069625392,
+        "solve_seconds": 0.064044269,
+        "setup_seconds": 0.005495842,
+        "accepted": 53,
+        "rejected": 0,
+        "telemetry": {
+          "gmres_bytes": 216976,
+          "projection_bytes": 77888,
+          "reuse": {
+            "invalidations": 0,
+            "max_rank": 8,
+            "periodic_resets": 3,
+            "prepares": 53,
+            "ratio_resets": 2,
+            "rebase_calls": 47,
+            "refreshed_columns": 12,
+            "retained_same_shift": 0,
+            "transported_columns": 176
+          }
+        },
+        "work": {
+          "jvp": 7689,
+          "matvecs": 7689,
+          "refresh_matvecs": 12,
+          "pc_apps": 0,
+          "iterations": 6786,
+          "solves": 265,
+          "factors": 0,
+          "orthogonalization_dots": 100968,
+          "orthogonalization_updates": 104651
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 1e-08,
+      "arm": "direct",
+      "best": {
+        "case": "IMEX-5",
+        "arm": "direct",
+        "rtol": 1e-09,
+        "error": 4.425033846824268e-09,
+        "endpoint": 9.127829512165313e-10,
+        "reference_proxy": 2.535964566228801e-12,
+        "wall_seconds": 0.010673243,
+        "solve_seconds": 0.005017588,
+        "setup_seconds": 0.005582006,
+        "accepted": 53,
+        "rejected": 0,
+        "telemetry": {
+          "gmres_bytes": null,
+          "projection_bytes": null,
+          "reuse": null
+        },
+        "work": {
+          "jvp": 0,
+          "matvecs": 53,
+          "refresh_matvecs": 0,
+          "pc_apps": 0,
+          "iterations": 0,
+          "solves": 265,
+          "factors": 53,
+          "orthogonalization_dots": 0,
+          "orthogonalization_updates": 0
+        }
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "target": 0.0001,
+      "arm": "baseline",
+      "best": {
+        "case": "IMEX-6",
+        "arm": "baseline",
+        "rtol": 1e-05,
+        "error": 7.786805201090428e-05,
+        "endpoint": 5.267670280987343e-07,
+        "reference_proxy": 1.8562833322855963e-14,
+        "wall_seconds": 0.601157039,
+        "solve_seconds": 0.595743913,
+        "setup_seconds": 0.005359234,
+        "accepted": 247,
+        "rejected": 0,
+        "telemetry": {
+          "gmres_bytes": 116624,
+          "projection_bytes": 38976,
+          "reuse": {
+            "invalidations": 0,
+            "max_rank": 0,
+            "periodic_resets": 0,
+            "prepares": 0,
+            "ratio_resets": 0,
+            "rebase_calls": 0,
+            "refreshed_columns": 0,
+            "retained_same_shift": 0,
+            "transported_columns": 0
+          }
+        },
+        "work": {
+          "jvp": 89403,
+          "matvecs": 89403,
+          "refresh_matvecs": 0,
+          "pc_apps": 0,
+          "iterations": 83929,
+          "solves": 1235,
+          "factors": 0,
+          "orthogonalization_dots": 2312352,
+          "orthogonalization_updates": 2321531
+        }
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "target": 0.0001,
+      "arm": "refresh",
+      "best": {
+        "case": "IMEX-6",
+        "arm": "refresh",
+        "rtol": 1e-05,
+        "error": 7.786819375767255e-05,
+        "endpoint": 5.267511396621276e-07,
+        "reference_proxy": 1.8562833322855963e-14,
+        "wall_seconds": 0.380420782,
+        "solve_seconds": 0.374859667,
+        "setup_seconds": 0.005506522,
+        "accepted": 247,
+        "rejected": 0,
+        "telemetry": {
+          "gmres_bytes": 116624,
+          "projection_bytes": 38976,
+          "reuse": {
+            "invalidations": 0,
+            "max_rank": 8,
+            "periodic_resets": 15,
+            "prepares": 247,
+            "ratio_resets": 1,
+            "rebase_calls": 230,
+            "refreshed_columns": 920,
+            "retained_same_shift": 0,
+            "transported_columns": 0
+          }
+        },
+        "work": {
+          "jvp": 68042,
+          "matvecs": 68042,
+          "refresh_matvecs": 920,
+          "pc_apps": 0,
+          "iterations": 61978,
+          "solves": 1235,
+          "factors": 0,
+          "orthogonalization_dots": 1343884,
+          "orthogonalization_updates": 1360756
+        }
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "target": 0.0001,
+      "arm": "transport",
+      "best": {
+        "case": "IMEX-6",
+        "arm": "transport",
+        "rtol": 1e-05,
+        "error": 7.78681937544481e-05,
+        "endpoint": 5.267511400910348e-07,
+        "reference_proxy": 1.8562833322855963e-14,
+        "wall_seconds": 0.37926494,
+        "solve_seconds": 0.373794145,
+        "setup_seconds": 0.005415401,
+        "accepted": 247,
+        "rejected": 0,
+        "telemetry": {
+          "gmres_bytes": 116624,
+          "projection_bytes": 38976,
+          "reuse": {
+            "invalidations": 0,
+            "max_rank": 8,
+            "periodic_resets": 15,
+            "prepares": 247,
+            "ratio_resets": 1,
+            "rebase_calls": 230,
+            "refreshed_columns": 60,
+            "retained_same_shift": 0,
+            "transported_columns": 860
+          }
+        },
+        "work": {
+          "jvp": 67182,
+          "matvecs": 67182,
+          "refresh_matvecs": 60,
+          "pc_apps": 0,
+          "iterations": 61978,
+          "solves": 1235,
+          "factors": 0,
+          "orthogonalization_dots": 1343884,
+          "orthogonalization_updates": 1362476
+        }
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "target": 0.0001,
+      "arm": "direct",
+      "best": {
+        "case": "IMEX-6",
+        "arm": "direct",
+        "rtol": 1e-05,
+        "error": 7.78681413192034e-05,
+        "endpoint": 5.267560310421063e-07,
+        "reference_proxy": 1.8562833322855963e-14,
+        "wall_seconds": 0.026772239,
+        "solve_seconds": 0.021260606,
+        "setup_seconds": 0.005464654,
+        "accepted": 247,
+        "rejected": 0,
+        "telemetry": {
+          "gmres_bytes": null,
+          "projection_bytes": null,
+          "reuse": null
+        },
+        "work": {
+          "jvp": 0,
+          "matvecs": 247,
+          "refresh_matvecs": 0,
+          "pc_apps": 0,
+          "iterations": 0,
+          "solves": 1235,
+          "factors": 247,
+          "orthogonalization_dots": 0,
+          "orthogonalization_updates": 0
+        }
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "target": 1e-06,
+      "arm": "baseline",
+      "best": {
+        "case": "IMEX-6",
+        "arm": "baseline",
+        "rtol": 1e-07,
+        "error": 7.381997913349851e-07,
+        "endpoint": 1.4537314521604486e-08,
+        "reference_proxy": 1.8562833322855963e-14,
+        "wall_seconds": 1.55850295,
+        "solve_seconds": 1.551962143,
+        "setup_seconds": 0.005450307,
+        "accepted": 1997,
+        "rejected": 3,
+        "telemetry": {
+          "gmres_bytes": 116624,
+          "projection_bytes": 38976,
+          "reuse": {
+            "invalidations": 0,
+            "max_rank": 0,
+            "periodic_resets": 0,
+            "prepares": 0,
+            "ratio_resets": 0,
+            "rebase_calls": 0,
+            "refreshed_columns": 0,
+            "retained_same_shift": 0,
+            "transported_columns": 0
+          }
+        },
+        "work": {
+          "jvp": 326950,
+          "matvecs": 326950,
+          "refresh_matvecs": 0,
+          "pc_apps": 0,
+          "iterations": 293369,
+          "solves": 10000,
+          "factors": 0,
+          "orthogonalization_dots": 4755960,
+          "orthogonalization_updates": 4819541
+        }
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "target": 1e-06,
+      "arm": "refresh",
+      "best": {
+        "case": "IMEX-6",
+        "arm": "refresh",
+        "rtol": 1e-07,
+        "error": 7.382000644979632e-07,
+        "endpoint": 1.4537381950194017e-08,
+        "reference_proxy": 1.8562833322855963e-14,
+        "wall_seconds": 0.9820845,
+        "solve_seconds": 0.975647199,
+        "setup_seconds": 0.005364414,
+        "accepted": 1997,
+        "rejected": 3,
+        "telemetry": {
+          "gmres_bytes": 116624,
+          "projection_bytes": 38976,
+          "reuse": {
+            "invalidations": 0,
+            "max_rank": 8,
+            "periodic_resets": 125,
+            "prepares": 2000,
+            "ratio_resets": 0,
+            "rebase_calls": 1874,
+            "refreshed_columns": 7496,
+            "retained_same_shift": 0,
+            "transported_columns": 0
+          }
+        },
+        "work": {
+          "jvp": 232111,
+          "matvecs": 232111,
+          "refresh_matvecs": 7496,
+          "pc_apps": 0,
+          "iterations": 192811,
+          "solves": 10000,
+          "factors": 0,
+          "orthogonalization_dots": 2481000,
+          "orthogonalization_updates": 2608394
+        }
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "target": 1e-06,
+      "arm": "transport",
+      "best": {
+        "case": "IMEX-6",
+        "arm": "transport",
+        "rtol": 1e-07,
+        "error": 7.382000635272476e-07,
+        "endpoint": 1.4537381614440106e-08,
+        "reference_proxy": 1.8562833322855963e-14,
+        "wall_seconds": 0.975998509,
+        "solve_seconds": 0.969128119,
+        "setup_seconds": 0.00579143,
+        "accepted": 1997,
+        "rejected": 3,
+        "telemetry": {
+          "gmres_bytes": 116624,
+          "projection_bytes": 38976,
+          "reuse": {
+            "invalidations": 0,
+            "max_rank": 8,
+            "periodic_resets": 125,
+            "prepares": 2000,
+            "ratio_resets": 0,
+            "rebase_calls": 1874,
+            "refreshed_columns": 500,
+            "retained_same_shift": 0,
+            "transported_columns": 6996
+          }
+        },
+        "work": {
+          "jvp": 225120,
+          "matvecs": 225120,
+          "refresh_matvecs": 500,
+          "pc_apps": 0,
+          "iterations": 192816,
+          "solves": 10000,
+          "factors": 0,
+          "orthogonalization_dots": 2481102,
+          "orthogonalization_updates": 2622488
+        }
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "target": 1e-06,
+      "arm": "direct",
+      "best": {
+        "case": "IMEX-6",
+        "arm": "direct",
+        "rtol": 1e-07,
+        "error": 7.381997361320651e-07,
+        "endpoint": 1.4537290820934876e-08,
+        "reference_proxy": 1.8562833322855963e-14,
+        "wall_seconds": 0.186503068,
+        "solve_seconds": 0.179934599,
+        "setup_seconds": 0.005426883,
+        "accepted": 1997,
+        "rejected": 3,
+        "telemetry": {
+          "gmres_bytes": null,
+          "projection_bytes": null,
+          "reuse": null
+        },
+        "work": {
+          "jvp": 0,
+          "matvecs": 2000,
+          "refresh_matvecs": 0,
+          "pc_apps": 0,
+          "iterations": 0,
+          "solves": 10000,
+          "factors": 2000,
+          "orthogonalization_dots": 0,
+          "orthogonalization_updates": 0
+        }
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "target": 1e-08,
+      "arm": "baseline",
+      "best": null
+    },
+    {
+      "case": "IMEX-6",
+      "target": 1e-08,
+      "arm": "refresh",
+      "best": null
+    },
+    {
+      "case": "IMEX-6",
+      "target": 1e-08,
+      "arm": "transport",
+      "best": null
+    },
+    {
+      "case": "IMEX-6",
+      "target": 1e-08,
+      "arm": "direct",
+      "best": null
+    }
+  ],
+  "scope": "fixed L, identity PC, finite training only. Independent row/CSR residuals ordinary f64, no certified forward bound. Full IVP proxy-based same attained error. Timing diagnostic."
+}

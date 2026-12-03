@@ -1,0 +1,500 @@
+{
+  "node": "K1",
+  "status": "AVAILABLE_SCOPED_FIXED_L_REUSE",
+  "source": "crates/rodas5p-integrators/src/imex_rosenbrock.rs",
+  "projection": "crates/rodas5p-integrators/src/current_w_projection.rs",
+  "exact": "EXACT.json",
+  "analysis": "ANALYSIS.json",
+  "timing": [
+    {
+      "case": "IMEX-6",
+      "candidate_arm": "transport",
+      "control_arm": "baseline",
+      "target": 1e-06,
+      "attained_error_ratio": 1.00000041901656,
+      "candidate": {
+        "case": "IMEX-6",
+        "arm": "transport",
+        "rtol": 1e-07,
+        "error": 7.382000635272476e-07,
+        "endpoint": 1.4537381614440106e-08,
+        "reference_proxy": 1.8562833322855963e-14,
+        "wall_seconds": 0.975998509,
+        "solve_seconds": 0.969128119,
+        "setup_seconds": 0.00579143,
+        "accepted": 1997,
+        "rejected": 3,
+        "telemetry": {
+          "gmres_bytes": 116624,
+          "projection_bytes": 38976,
+          "reuse": {
+            "invalidations": 0,
+            "max_rank": 8,
+            "periodic_resets": 125,
+            "prepares": 2000,
+            "ratio_resets": 0,
+            "rebase_calls": 1874,
+            "refreshed_columns": 500,
+            "retained_same_shift": 0,
+            "transported_columns": 6996
+          }
+        },
+        "work": {
+          "jvp": 225120,
+          "matvecs": 225120,
+          "refresh_matvecs": 500,
+          "pc_apps": 0,
+          "iterations": 192816,
+          "solves": 10000,
+          "factors": 0,
+          "orthogonalization_dots": 2481102,
+          "orthogonalization_updates": 2622488
+        }
+      },
+      "control": {
+        "case": "IMEX-6",
+        "arm": "baseline",
+        "rtol": 1e-07,
+        "error": 7.381997913349851e-07,
+        "endpoint": 1.4537314521604486e-08,
+        "reference_proxy": 1.8562833322855963e-14,
+        "wall_seconds": 1.55850295,
+        "solve_seconds": 1.551962143,
+        "setup_seconds": 0.005450307,
+        "accepted": 1997,
+        "rejected": 3,
+        "telemetry": {
+          "gmres_bytes": 116624,
+          "projection_bytes": 38976,
+          "reuse": {
+            "invalidations": 0,
+            "max_rank": 0,
+            "periodic_resets": 0,
+            "prepares": 0,
+            "ratio_resets": 0,
+            "rebase_calls": 0,
+            "refreshed_columns": 0,
+            "retained_same_shift": 0,
+            "transported_columns": 0
+          }
+        },
+        "work": {
+          "jvp": 326950,
+          "matvecs": 326950,
+          "refresh_matvecs": 0,
+          "pc_apps": 0,
+          "iterations": 293369,
+          "solves": 10000,
+          "factors": 0,
+          "orthogonalization_dots": 4755960,
+          "orthogonalization_updates": 4819541
+        }
+      },
+      "median_time_ratio": 0.6321642789350904,
+      "median_solve_ratio": 0.6306725299332037
+    },
+    {
+      "case": "IMEX-5",
+      "candidate_arm": "transport",
+      "control_arm": "baseline",
+      "target": 1e-06,
+      "attained_error_ratio": 1.0000314464431102,
+      "candidate": {
+        "case": "IMEX-5",
+        "arm": "transport",
+        "rtol": 1e-07,
+        "error": 5.020841574831435e-07,
+        "endpoint": 8.729580089994488e-08,
+        "reference_proxy": 2.535964566228801e-12,
+        "wall_seconds": 0.053828243,
+        "solve_seconds": 0.048280702,
+        "setup_seconds": 0.005466638,
+        "accepted": 19,
+        "rejected": 0,
+        "telemetry": {
+          "gmres_bytes": 216976,
+          "projection_bytes": 77888,
+          "reuse": {
+            "invalidations": 0,
+            "max_rank": 8,
+            "periodic_resets": 1,
+            "prepares": 19,
+            "ratio_resets": 2,
+            "rebase_calls": 15,
+            "refreshed_columns": 4,
+            "retained_same_shift": 0,
+            "transported_columns": 56
+          }
+        },
+        "work": {
+          "jvp": 4526,
+          "matvecs": 4526,
+          "refresh_matvecs": 4,
+          "pc_apps": 0,
+          "iterations": 4149,
+          "solves": 95,
+          "factors": 0,
+          "orthogonalization_dots": 88656,
+          "orthogonalization_updates": 89951
+        }
+      },
+      "control": {
+        "case": "IMEX-5",
+        "arm": "baseline",
+        "rtol": 1e-07,
+        "error": 5.020948742351588e-07,
+        "endpoint": 8.730118498538892e-08,
+        "reference_proxy": 2.535964566228801e-12,
+        "wall_seconds": 0.05059329,
+        "solve_seconds": 0.045172359,
+        "setup_seconds": 0.005341301,
+        "accepted": 19,
+        "rejected": 0,
+        "telemetry": {
+          "gmres_bytes": 216976,
+          "projection_bytes": 77888,
+          "reuse": {
+            "invalidations": 0,
+            "max_rank": 0,
+            "periodic_resets": 0,
+            "prepares": 0,
+            "ratio_resets": 0,
+            "rebase_calls": 0,
+            "refreshed_columns": 0,
+            "retained_same_shift": 0,
+            "transported_columns": 0
+          }
+        },
+        "work": {
+          "jvp": 4389,
+          "matvecs": 4389,
+          "refresh_matvecs": 0,
+          "pc_apps": 0,
+          "iterations": 4035,
+          "solves": 95,
+          "factors": 0,
+          "orthogonalization_dots": 82528,
+          "orthogonalization_updates": 83167
+        }
+      },
+      "median_time_ratio": 1.0518992849037399,
+      "median_solve_ratio": 1.0610031166894207
+    },
+    {
+      "case": "IMEX-6",
+      "candidate_arm": "transport",
+      "control_arm": "direct",
+      "target": 1e-06,
+      "attained_error_ratio": 1.0000004937970586,
+      "candidate": {
+        "case": "IMEX-6",
+        "arm": "transport",
+        "rtol": 1e-07,
+        "error": 7.382000635272476e-07,
+        "endpoint": 1.4537381614440106e-08,
+        "reference_proxy": 1.8562833322855963e-14,
+        "wall_seconds": 0.975998509,
+        "solve_seconds": 0.969128119,
+        "setup_seconds": 0.00579143,
+        "accepted": 1997,
+        "rejected": 3,
+        "telemetry": {
+          "gmres_bytes": 116624,
+          "projection_bytes": 38976,
+          "reuse": {
+            "invalidations": 0,
+            "max_rank": 8,
+            "periodic_resets": 125,
+            "prepares": 2000,
+            "ratio_resets": 0,
+            "rebase_calls": 1874,
+            "refreshed_columns": 500,
+            "retained_same_shift": 0,
+            "transported_columns": 6996
+          }
+        },
+        "work": {
+          "jvp": 225120,
+          "matvecs": 225120,
+          "refresh_matvecs": 500,
+          "pc_apps": 0,
+          "iterations": 192816,
+          "solves": 10000,
+          "factors": 0,
+          "orthogonalization_dots": 2481102,
+          "orthogonalization_updates": 2622488
+        }
+      },
+      "control": {
+        "case": "IMEX-6",
+        "arm": "direct",
+        "rtol": 1e-07,
+        "error": 7.381997361320651e-07,
+        "endpoint": 1.4537290820934876e-08,
+        "reference_proxy": 1.8562833322855963e-14,
+        "wall_seconds": 0.186503068,
+        "solve_seconds": 0.179934599,
+        "setup_seconds": 0.005426883,
+        "accepted": 1997,
+        "rejected": 3,
+        "telemetry": {
+          "gmres_bytes": null,
+          "projection_bytes": null,
+          "reuse": null
+        },
+        "work": {
+          "jvp": 0,
+          "matvecs": 2000,
+          "refresh_matvecs": 0,
+          "pc_apps": 0,
+          "iterations": 0,
+          "solves": 10000,
+          "factors": 2000,
+          "orthogonalization_dots": 0,
+          "orthogonalization_updates": 0
+        }
+      },
+      "median_time_ratio": 5.000208612347709,
+      "median_solve_ratio": 5.222011666675341
+    }
+  ],
+  "contract": "CACHE_CONTRACT.json",
+  "identities": {
+    "resolvent": "R_s-R_t=(s-t)R_s J R_t",
+    "changed_J": "R_new(s)-R_old(t)=R_new(s)(sJ_new-tJ_old)R_old(t)",
+    "image": "C_s=(1-s/t)V+(s/t)C_t",
+    "qr": "C_s=QH, V_new=V H^-1, C_new=Q",
+    "projection": "x=V_new Q^T b; live residual mandatory"
+  },
+  "variants": [
+    "Refresh",
+    "Transport"
+  ],
+  "counts": {
+    "sequence_solves": 2400,
+    "strict_independent_residual": 2400,
+    "ivp_runs": 48,
+    "ivp_success": 44,
+    "ivp_incomplete": 4,
+    "strict_matches": 20,
+    "heldout_calls": 0
+  },
+  "sequence_totals": {
+    "baseline": {
+      "jvp": 24478,
+      "matvecs": 24478,
+      "refresh_matvecs": 0,
+      "iterations": 22638,
+      "pc_apps": 0,
+      "solves": 600,
+      "factors": 0,
+      "orthogonalization_dots": 619266,
+      "orthogonalization_updates": 623002,
+      "prepares": 0,
+      "rebase_calls": 0,
+      "transported_columns": 0,
+      "refreshed_columns": 0,
+      "retained_same_shift": 0,
+      "periodic_resets": 0,
+      "ratio_resets": 0
+    },
+    "refresh": {
+      "jvp": 10829,
+      "matvecs": 10829,
+      "refresh_matvecs": 336,
+      "iterations": 9193,
+      "pc_apps": 0,
+      "solves": 600,
+      "factors": 0,
+      "orthogonalization_dots": 241672,
+      "orthogonalization_updates": 246868,
+      "prepares": 120,
+      "rebase_calls": 84,
+      "transported_columns": 0,
+      "refreshed_columns": 336,
+      "retained_same_shift": 72,
+      "periodic_resets": 6,
+      "ratio_resets": 6
+    },
+    "transport": {
+      "jvp": 10517,
+      "matvecs": 10517,
+      "refresh_matvecs": 24,
+      "iterations": 9193,
+      "pc_apps": 0,
+      "solves": 600,
+      "factors": 0,
+      "orthogonalization_dots": 241670,
+      "orthogonalization_updates": 247490,
+      "prepares": 120,
+      "rebase_calls": 84,
+      "transported_columns": 312,
+      "refreshed_columns": 24,
+      "retained_same_shift": 72,
+      "periodic_resets": 6,
+      "ratio_resets": 6
+    },
+    "direct": {
+      "jvp": 0,
+      "matvecs": 0,
+      "refresh_matvecs": 0,
+      "iterations": 0,
+      "pc_apps": 0,
+      "solves": 600,
+      "factors": 102,
+      "orthogonalization_dots": 0,
+      "orthogonalization_updates": 0
+    }
+  },
+  "sequence_pairs": [
+    {
+      "case": "diag32",
+      "arm": "refresh",
+      "jvp_ratio": 0.6006389776357828,
+      "matvec_ratio": 0.6006389776357828,
+      "kernel_time_ratio": 0.6415589832315071,
+      "max_solution_error": 8.986045633724155e-11,
+      "baseline_max_solution_error": 8.451555448105553e-11,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 26704
+    },
+    {
+      "case": "diag32",
+      "arm": "transport",
+      "jvp_ratio": 0.5175718849840255,
+      "matvec_ratio": 0.5175718849840255,
+      "kernel_time_ratio": 0.6291815029080324,
+      "max_solution_error": 8.986045665353144e-11,
+      "baseline_max_solution_error": 8.451555448105553e-11,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 26704
+    },
+    {
+      "case": "nonnormal32",
+      "arm": "refresh",
+      "jvp_ratio": 0.5236280487804879,
+      "matvec_ratio": 0.5236280487804879,
+      "kernel_time_ratio": 0.4683807961041707,
+      "max_solution_error": 8.154945073489295e-11,
+      "baseline_max_solution_error": 7.769324880706092e-11,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 26704
+    },
+    {
+      "case": "nonnormal32",
+      "arm": "transport",
+      "jvp_ratio": 0.4839939024390244,
+      "matvec_ratio": 0.4839939024390244,
+      "kernel_time_ratio": 0.5063373385560022,
+      "max_solution_error": 8.15494500170219e-11,
+      "baseline_max_solution_error": 7.769324880706092e-11,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 26704
+    },
+    {
+      "case": "diffusion64",
+      "arm": "refresh",
+      "jvp_ratio": 0.5489989462592202,
+      "matvec_ratio": 0.5489989462592202,
+      "kernel_time_ratio": 0.5709577044413092,
+      "max_solution_error": 7.878637826604721e-11,
+      "baseline_max_solution_error": 7.62872855303452e-11,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 51152
+    },
+    {
+      "case": "diffusion64",
+      "arm": "transport",
+      "jvp_ratio": 0.49420442571127504,
+      "matvec_ratio": 0.49420442571127504,
+      "kernel_time_ratio": 0.551801699295992,
+      "max_solution_error": 7.878634788871605e-11,
+      "baseline_max_solution_error": 7.62872855303452e-11,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 51152
+    },
+    {
+      "case": "diffusion256",
+      "arm": "refresh",
+      "jvp_ratio": 0.47454789015405224,
+      "matvec_ratio": 0.47454789015405224,
+      "kernel_time_ratio": 0.4743693997922436,
+      "max_solution_error": 8.995243877615788e-11,
+      "baseline_max_solution_error": 8.375213640981949e-11,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 155600
+    },
+    {
+      "case": "diffusion256",
+      "arm": "transport",
+      "jvp_ratio": 0.45713328868050906,
+      "matvec_ratio": 0.45713328868050906,
+      "kernel_time_ratio": 0.4691498690703787,
+      "max_solution_error": 8.995239146889257e-11,
+      "baseline_max_solution_error": 8.375213640981949e-11,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 155600
+    },
+    {
+      "case": "IMEX-5",
+      "arm": "refresh",
+      "jvp_ratio": 0.4304383788254756,
+      "matvec_ratio": 0.4304383788254756,
+      "kernel_time_ratio": 0.40004870694653816,
+      "max_solution_error": 1.9761095801405264e-10,
+      "baseline_max_solution_error": 1.9761095801405264e-10,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 294864
+    },
+    {
+      "case": "IMEX-5",
+      "arm": "transport",
+      "jvp_ratio": 0.4218362282878412,
+      "matvec_ratio": 0.4218362282878412,
+      "kernel_time_ratio": 0.4043797286327265,
+      "max_solution_error": 1.9761095801405264e-10,
+      "baseline_max_solution_error": 1.9761095801405264e-10,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 294864
+    },
+    {
+      "case": "IMEX-6",
+      "arm": "refresh",
+      "jvp_ratio": 0.4160828025477707,
+      "matvec_ratio": 0.4160828025477707,
+      "kernel_time_ratio": 0.3834326688939621,
+      "max_solution_error": 2.454605561713849e-10,
+      "baseline_max_solution_error": 2.454605561713849e-10,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 155600
+    },
+    {
+      "case": "IMEX-6",
+      "arm": "transport",
+      "jvp_ratio": 0.41194267515923566,
+      "matvec_ratio": 0.41194267515923566,
+      "kernel_time_ratio": 0.37936580134980274,
+      "max_solution_error": 2.454605561713849e-10,
+      "baseline_max_solution_error": 2.454605561713849e-10,
+      "strict_success": 100,
+      "within_margin": 100,
+      "retained_bytes": 155600
+    }
+  ],
+  "max_independent_residual_over_tolerance": 0.9999308508311188,
+  "max_relative_solution_error": 2.454605561713849e-10,
+  "max_independent_residual_disagreement": 2.481541837659083e-24,
+  "max_ivp_metric_disagreement": 1.0842021724855044e-19,
+  "decision": "Transport (and live Refresh comparison) yields valid fixed-L reuse: all 6 correlated shift sequences reduce total JVP and single-sample kernel time; actual IMEX6 same-error GMRES economy improves. IMEX5 can lose, sparse direct wins IMEX6. Deliver optional research path to K2, no general promotion or G0 claim."
+}
