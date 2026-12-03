@@ -1,0 +1,105 @@
+{
+  "node": "K2",
+  "parent": "8385a8ac26143b13b7f7be6299196b1351f7f6e3",
+  "coordinator": "ad998aaeed74e024b3f7fa84305c048279a9df8c",
+  "consumed_ports": {
+    "SHARED_RESOLVENT": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/K1/SHARED_RESOLVENT.json",
+      "sha256": "022c3b0a6902fbcc66e01b6b70b6da188081e66623ee46f04f11eec0d5d20ffe"
+    },
+    "CACHE_CONTRACT": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/K1/CACHE_CONTRACT.json",
+      "sha256": "4d0e23e924aae37b5f76691163d68c7cf3a1857e628f70b1c868ca48d26097a9"
+    }
+  },
+  "recipes": 5,
+  "native_candidates": 2,
+  "variants": {
+    "adaptive": "K1 transport rebase, retain first <=2 of 8, first shifted RHS only require projected complement <=.5*norm(rhs) or <=4*tol, live warm start must also reduce residual by >=2; clear inherited prefix on skip/reject or weak live warm start; subsequent within-prepare K1 guard unchanged. Periodic refresh/reset and shift ratio unchanged.",
+    "bordered": "declared immutable CSC only, exact tridiagonal plus rank-2 cyclic corners, existing LowRankBorderedPreconditioner m=0,r=0 or 2; no approximate assembly or dropping off-band entries. Factor once per exact shift; independent live CSC residual <= original tolerance; otherwise same-W sparse direct fallback with residual check, else typed failure. Preallocate buffers; no new correction."
+  },
+  "controls": [
+    "baseline",
+    "transport",
+    "direct",
+    "spectral"
+  ],
+  "arms": [
+    "baseline",
+    "transport",
+    "adaptive",
+    "direct",
+    "bordered"
+  ],
+  "spectral_supported": [
+    "diffusion64",
+    "diffusion256",
+    "IMEX-5"
+  ],
+  "spectral": "existing zero-velocity periodic_upwind_line and SeparableImexLinear; exact declared diffusion coefficient mapping, not opaque RHS inference",
+  "shift_cases": [
+    "diag32",
+    "nonnormal32",
+    "diffusion64",
+    "diffusion256",
+    "IMEX-5",
+    "IMEX-6"
+  ],
+  "shift_sequence": [
+    0.00025,
+    0.0005,
+    0.001,
+    0.002,
+    0.002,
+    0.001,
+    0.0005,
+    0.00025,
+    0.003,
+    0.0015,
+    0.00075,
+    0.0015,
+    0.002,
+    0.002,
+    0.002,
+    0.001,
+    0.0005,
+    0.001,
+    0.002,
+    0.001
+  ],
+  "rhs_per_shift": 5,
+  "shift_rhs": "manufactured x_j=sin(.11*(i+1)+.02*k)+.2*cos(.31*(i+1)+.08*j)+.01*j*sin(.7*(i+1)), b=(I-sigma L)x, exact represented x; actual historical L via CSC",
+  "shift_tol": "absolute 1e-10*max(norm(b),1e-30); independent residual check same original target with rounding diagnostic 64 eps*(norm(b)+norm(x)+sigma norm(Lx)), report strict and rounding margin separately",
+  "ivp_cases": [
+    "IMEX-5",
+    "IMEX-6"
+  ],
+  "rtols": [
+    0.0001,
+    1e-05,
+    1e-06,
+    1e-07,
+    1e-08,
+    1e-09
+  ],
+  "targets": [
+    0.0001,
+    1e-06,
+    1e-08
+  ],
+  "ivp": "actual native ARK43 fixed declared L and original N; no DC; H0 uniform11 reference, max relative L2, output via dense segments; atol=.01rtol, initial h=1e-4, max attempts10000; all controls same",
+  "timing": "up to 4 error-selected IVP pairs, 2 warmups, 7 alternating blocks, CPU0; no V2. Existing K1 exact match definition. One sample for remaining pairs; strongest same-backend and structural controls kept separate.",
+  "candidate_policy": "scoped useful kernel only if current residual verification and actual benefit versus corresponding existing strongest supported native control; no general promotion; report harm and lack of matched pairs",
+  "peak_memory": "/proc/self/status VmHWM before stdout serialization; whole process, includes model and audit arrays; not kernel-only or allocator certification; report retained vectors separately",
+  "caps": {
+    "per_call_s": 120,
+    "address_space_bytes": 8589934592,
+    "campaign_s": 300,
+    "build_jobs": 4,
+    "cpu": 0
+  },
+  "heldout_calls": 0,
+  "no_release": true
+}
