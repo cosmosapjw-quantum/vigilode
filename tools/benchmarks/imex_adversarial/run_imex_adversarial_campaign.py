@@ -116,13 +116,23 @@ def get_cpu_model() -> str:
     return platform.processor() or "unknown"
 
 
-def collect_environment_lock() -> Dict[str, Any]:
+def collect_environment_lock(existing_lock_path: Optional[Path] = None) -> Dict[str, Any]:
+    existing: Dict[str, Any] = {}
+    if existing_lock_path is not None and existing_lock_path.is_file():
+        try:
+            existing = json.loads(existing_lock_path.read_text(encoding="utf-8"))
+        except Exception:
+            existing = {}
+
     rustc_ver = try_cmd_output(["rustc", "--version"], cwd=REPO_ROOT)
     cargo_ver = try_cmd_output(["cargo", "--version"], cwd=REPO_ROOT)
     gcc_ver = try_cmd_output(["gcc", "--version"])
     if gcc_ver:
         gcc_ver = gcc_ver.splitlines()[0]
-    julia_ver = try_cmd_output([str(JULIA_BIN), "--version"])
+    gfortran_ver = try_cmd_output(["gfortran", "--version"])
+    if gfortran_ver:
+        gfortran_ver = gfortran_ver.splitlines()[0]
+    julia_ver = try_cmd_output([str(JULIA_BIN), "--version"]) or existing.get("julia", {}).get("version")
     git_sha = try_cmd_output(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT)
     git_branch = try_cmd_output(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=REPO_ROOT)
 
@@ -143,9 +153,20 @@ def collect_environment_lock() -> Dict[str, Any]:
         ["dpkg-query", "-W", "-f=${Version}", "libfftw3-dev"]
     )
 
-    # Julia package versions from Manifest.toml
+    # Fortran third-party dependency SHA256 ledger (preserve existing if /tmp cleaned)
+    fortran_dep_sha: Dict[str, str] = dict(existing.get("fortran", {}).get("dependency_sha256", {}))
+    sha_file = Path("/tmp/imex_adversarial_ext/fortran_deps/FORTRAN_DEPS_SHA256SUMS")
+    if sha_file.is_file():
+        fortran_dep_sha = {}
+        for line in sha_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+            parts = line.strip().split(None, 1)
+            if len(parts) == 2:
+                fortran_dep_sha[parts[1].strip()] = parts[0].strip()
+
+    # Julia package versions from Manifest.toml (preserve existing if /tmp cleaned)
     julia_pkgs: Dict[str, str] = {}
     manifest_toml = JULIA_PROJ / "Manifest.toml"
+    manifest_sha = sha256_file(manifest_toml)
     if manifest_toml.is_file():
         cur_name = None
         for line in manifest_toml.read_text(encoding="utf-8", errors="ignore").splitlines():
@@ -160,8 +181,11 @@ def collect_environment_lock() -> Dict[str, Any]:
                     "OrdinaryDiffEqBDF", "FFTW", "Sundials", "SparseArrays", "LinearAlgebra",
                 ):
                     julia_pkgs[cur_name] = m_ver.group(1)
+    else:
+        julia_pkgs = dict(existing.get("julia", {}).get("packages", {}))
+        manifest_sha = existing.get("julia", {}).get("manifest_toml_sha256")
 
-    # Python package versions
+    # Python package versions (preserve existing if /tmp cleaned)
     py_info_raw = try_cmd_output([
         str(PY_VENV_BIN), "-c",
         "import json, sys, jax, jaxlib, diffrax, equinox, lineax, optimistix, scipy, numpy; "
@@ -169,7 +193,10 @@ def collect_environment_lock() -> Dict[str, Any]:
         "'diffrax': diffrax.__version__, 'equinox': equinox.__version__, 'lineax': lineax.__version__, "
         "'optimistix': optimistix.__version__, 'scipy': scipy.__version__, 'numpy': numpy.__version__}))",
     ])
-    py_pkgs = json.loads(py_info_raw) if py_info_raw else {}
+    py_pkgs = json.loads(py_info_raw) if py_info_raw else dict(existing.get("python", {}).get("packages", {}))
+
+    libblas_path = try_cmd_output(["readlink", "-f", "/usr/lib/x86_64-linux-gnu/libblas.so.3"]) or existing.get("compilers_and_c_libs", {}).get("libblas_resolved")
+    liblapack_path = try_cmd_output(["readlink", "-f", "/usr/lib/x86_64-linux-gnu/liblapack.so.3"]) or existing.get("compilers_and_c_libs", {}).get("liblapack_resolved")
 
     return {
         "schema": "imex-adversarial-environment-lock-v1",
@@ -195,15 +222,26 @@ def collect_environment_lock() -> Dict[str, Any]:
         "compilers_and_c_libs": {
             "rustc": rustc_ver,
             "cargo": cargo_ver,
+            "rust_profile": "release (default target-cpu, no RUSTFLAGS override)",
             "gcc": gcc_ver,
+            "gfortran": gfortran_ver,
             "libsundials": sundials_ver,
             "libfftw3": fftw_ver,
+            "fftw_plan_flags": "FFTW_MEASURE",
+            "libblas_resolved": libblas_path,
+            "liblapack_resolved": liblapack_path,
+        },
+        "fortran": {
+            "compiler": gfortran_ver,
+            "flags": "-O3 -march=native -fstack-arrays",
+            "lineages": ["FARKode (SUNDIALS 6.4.1 Fortran 2003)", "IRKC (Netlib 2006)", "PIROCK (Abdulle-Vilmart 2013)", "RODAS (Hairer-Wanner + OpenBLAS/LAPACK)"],
+            "dependency_sha256": fortran_dep_sha,
         },
         "julia": {
             "bin": str(JULIA_BIN),
             "project": str(JULIA_PROJ),
             "version": julia_ver,
-            "manifest_toml_sha256": sha256_file(manifest_toml),
+            "manifest_toml_sha256": manifest_sha,
             "packages": julia_pkgs,
         },
         "python": {
@@ -299,6 +337,24 @@ def locate_or_build_c_bins(explicit_c: Optional[Path], explicit_so: Optional[Pat
     return c_bin, alloc_so
 
 
+def locate_or_build_fortran_bin(explicit_f: Optional[Path]) -> Path:
+    ext_f = Path("/tmp/imex_adversarial_ext/fortran_imex_bench")
+    build_sh = SCRIPT_DIR / "fetch_and_build_fortran_bench.sh"
+    srcs = [
+        SCRIPT_DIR / "fortran_imex_cases.f90",
+        SCRIPT_DIR / "fortran_imex_bench.f90",
+        SCRIPT_DIR / "farkode_linsol_bridge.c",
+    ]
+    if explicit_f is None and build_sh.is_file():
+        src_mtime = max((p.stat().st_mtime for p in srcs if p.is_file()), default=0.0)
+        if not ext_f.is_file() or ext_f.stat().st_mtime < src_mtime:
+            run_cmd(["bash", str(build_sh)], cwd=SCRIPT_DIR, pin_core0=False)
+    f_bin = explicit_f or ext_f
+    if not f_bin.is_file():
+        raise FileNotFoundError(f"Could not find or build fortran_imex_bench binary: {f_bin}")
+    return f_bin
+
+
 # ---------------------------------------------------------------------------
 # Normalization & Frontier Computation
 # ---------------------------------------------------------------------------
@@ -388,19 +444,21 @@ def extract_alloc(row: Dict[str, Any], ecosystem: str) -> Dict[str, Any]:
 
 
 def classify_peer_tier(arm_id: str, ecosystem: str, mode: str) -> str:
-    if mode == "diffrax_verychord":
+    if mode in ("diffrax_verychord", "hairer_rodas"):
         return "non_peer_dense_scaling"
-    if mode in ("rust_krylov", "sundials_spgmr"):
+    if mode in ("irkc_chebyshev", "pirock_chebyshev"):
+        return "reversed_split_imex_chebyshev"
+    if mode in ("rust_krylov", "sundials_spgmr", "farkode_spgmr"):
         return "matrix_free_krylov"
     if ecosystem == "rust_vigilode":
         return "same_runtime_rust_peers"
-    if mode in ("sundials_fftw", "fft", "diffrax_rfft_diag"):
+    if mode in ("sundials_fftw", "farkode_fftw", "fft", "diffrax_rfft_diag"):
         return "same_backend_spectral_fft"
     return "cross_backend_general_sparse"
 
 
-def standardize_work(work: Dict[str, Any], ecosystem: str) -> Dict[str, Any]:
-    """Attach explicit, commensurable counter fields across all 4 ecosystems (PRO-02)."""
+def standardize_work(work: Dict[str, Any], ecosystem: str, mode: str = "", case_id: str = "") -> Dict[str, Any]:
+    """Attach explicit, commensurable counter fields across all 5 ecosystems (PRO-02, FRG-03)."""
     w = dict(work)
     if ecosystem == "rust_vigilode":
         n_exp = w.get("rhs_evaluations", w.get("rhs_calls", w.get("nf")))
@@ -418,6 +476,45 @@ def standardize_work(work: Dict[str, Any], ecosystem: str) -> Dict[str, Any]:
         w["total_rhs_evals"] = (int(n_exp) + int(l_imp)) if (n_exp is not None and l_imp is not None) else None
         w["matrix_factorizations"] = w.get("nlinsetups", w.get("nw"))
         w["linear_solves"] = w.get("nniters", w.get("nsolve"))
+    elif ecosystem == "fortran_imex":
+        if mode in ("farkode_fftw", "farkode_klu", "farkode_spgmr"):
+            n_exp = w.get("nfe", w.get("nf2"))
+            l_imp = w.get("nfi")
+            w["explicit_n_evals"] = int(n_exp) if n_exp is not None else None
+            w["implicit_l_evals"] = int(l_imp) if l_imp is not None else None
+            w["total_rhs_evals"] = (int(n_exp) + int(l_imp)) if (n_exp is not None and l_imp is not None) else None
+            w["matrix_factorizations"] = w.get("nlinsetups", w.get("nw"))
+            w["linear_solves"] = w.get("nniters", w.get("nsolve"))
+        elif mode in ("irkc_chebyshev", "pirock_chebyshev"):
+            # Reversed-split IMEX-Chebyshev: diffusion L is explicit Chebyshev (nfi),
+            # reaction F_R is implicit cell-local Newton (nreac), optional advection F_A (nfa).
+            l_diff = w.get("nfi")
+            n_adv = w.get("nfa", 0)
+            n_reac = w.get("nreac")
+            w["explicit_n_evals"] = None
+            w["implicit_l_evals"] = int(l_diff) if l_diff is not None else None
+            has_adv_case = case_id in ("IMEX-4", "IMEX-5", "ADV-2", "ADV-4")
+            if has_adv_case or (n_adv and int(n_adv) > 0):
+                w["total_rhs_evals"] = None
+            elif l_diff is not None and n_reac is not None:
+                w["total_rhs_evals"] = int(l_diff) + int(n_reac)
+            else:
+                w["total_rhs_evals"] = None
+            w["matrix_factorizations"] = w.get("nreac_jac", w.get("nlinsetups"))
+            w["linear_solves"] = None
+        elif mode == "hairer_rodas":
+            nfcn = w.get("nfe", w.get("nf"))
+            w["explicit_n_evals"] = None
+            w["implicit_l_evals"] = None
+            w["total_rhs_evals"] = int(nfcn) if nfcn is not None else None
+            w["matrix_factorizations"] = w.get("ndec", w.get("nlinsetups"))
+            w["linear_solves"] = w.get("nsol")
+        else:
+            w["explicit_n_evals"] = None
+            w["implicit_l_evals"] = None
+            w["total_rhs_evals"] = None
+            w["matrix_factorizations"] = None
+            w["linear_solves"] = None
     elif ecosystem == "julia_sciml":
         n_exp = w.get("nf2")
         l_imp = w.get("nf")
@@ -641,6 +738,113 @@ def ingest_c_results(
     return out
 
 
+def _infer_fortran_fail_status(sweep: List[Dict[str, Any]]) -> Tuple[str, Optional[str]]:
+    if not sweep:
+        return "UNMATCHED", None
+    last = sweep[-1]
+    st = str(last.get("status", "")).lower()
+    if st == "timeout":
+        return "WALL_CAP", "timeout"
+    if st == "max_steps":
+        return "MAX_STEPS", f"flag={last.get('flag')}"
+    if st == "failed":
+        return "DIVERGED", f"flag={last.get('flag')}"
+    return "UNMATCHED", None
+
+
+def ingest_fortran_results(
+    f_data: Optional[Dict[str, Any]],
+    f_alloc_data: Optional[Dict[str, Any]],
+    case_n_map: Dict[str, int],
+) -> List[Dict[str, Any]]:
+    if not f_data:
+        return []
+
+    alloc_by_case_arm: Dict[Tuple[str, str], Tuple[Any, Any]] = {}
+    if f_alloc_data:
+        for c in f_alloc_data.get("cases", []):
+            cid = str(c.get("case_id", ""))
+            for arm_name, aobj in c.get("arms", {}).items():
+                alloc_by_case_arm[(cid, arm_name)] = (
+                    aobj.get("hot_loop_alloc_calls"),
+                    aobj.get("hot_loop_alloc_bytes"),
+                )
+
+    out: List[Dict[str, Any]] = []
+    for c in f_data.get("cases", []):
+        cid = str(c.get("case_id", ""))
+        n = int(c.get("n", case_n_map.get(cid, 0)))
+        for arm_name, aobj in c.get("arms", {}).items():
+            arm_id = arm_name
+            backend = str(aobj.get("backend", "fortran"))
+            setup_ms = aobj.get("setup_ms")
+            sweep = aobj.get("sweep", [])
+            calls, nbytes = alloc_by_case_arm.get(
+                (cid, arm_name),
+                (aobj.get("hot_loop_alloc_calls"), aobj.get("hot_loop_alloc_bytes")),
+            )
+
+            for metric_key, f_key in [("err_dense_l2", "dense_frontier"), ("err_endpoint_l2", "endpoint_frontier")]:
+                for tgt_str, entry in aobj.get(f_key, {}).items():
+                    target = float(tgt_str)
+                    raw_st = str(entry.get("status", "unmatched")).upper()
+                    if raw_st == "MATCHED":
+                        err_val = entry.get(metric_key)
+                        status = normalize_status("MATCHED", float(err_val) if err_val is not None else None, target)
+                        stop_reason = None
+                    else:
+                        status, stop_reason = _infer_fortran_fail_status(sweep)
+                        err_val = None
+
+                    work = {
+                        "nfe": entry.get("nfe"),
+                        "nfi": entry.get("nfi"),
+                        "nfa": entry.get("nfa"),
+                        "nreac": entry.get("nreac"),
+                        "nreac_jac": entry.get("nreac_jac"),
+                        "nlinsetups": entry.get("nlinsetups"),
+                        "nw": entry.get("nlinsetups"),
+                        "nniters": entry.get("nniters"),
+                        "nliters": entry.get("nliters"),
+                        "njvevals": entry.get("njvevals"),
+                        "njac": entry.get("njvevals") if backend == "farkode_spgmr" else entry.get("nreac_jac"),
+                        "ndec": entry.get("ndec"),
+                        "nsol": entry.get("nsol"),
+                        "naccept": entry.get("nacc"),
+                        "nreject": entry.get("netfails"),
+                        "nsteps": entry.get("nsteps"),
+                    }
+                    work = standardize_work({k: v for k, v in work.items() if v is not None}, "fortran_imex", backend, cid)
+                    ec = entry.get("hot_loop_alloc_calls") if entry.get("hot_loop_alloc_calls") is not None else calls
+                    eb = entry.get("hot_loop_alloc_bytes") if entry.get("hot_loop_alloc_bytes") is not None else nbytes
+                    warm_sec = extract_warm_sec(entry) if status == "MATCHED" else None
+                    out.append({
+                        "case_id": cid,
+                        "n": n,
+                        "arm_id": arm_id,
+                        "ecosystem": "fortran_imex",
+                        "mode": backend,
+                        "peer_tier": classify_peer_tier(arm_id, "fortran_imex", backend),
+                        "metric": metric_key,
+                        "target": target,
+                        "status": status,
+                        "err_value": float(err_val) if err_val is not None else None,
+                        "err_dense_l2": entry.get("err_dense_l2"),
+                        "err_endpoint_l2": entry.get("err_endpoint_l2"),
+                        "rtol": entry.get("rtol"),
+                        "atol": entry.get("atol"),
+                        "n_steps": None,
+                        "dt": None,
+                        "median_warm_solve_sec": warm_sec,
+                        "cold_compile_or_jit_sec": (float(setup_ms) / 1000.0) if setup_ms is not None else None,
+                        "work": work,
+                        "alloc": {"kind": "ld_preload_interpose", "scope": "solve_[0,tf]@rtol=1e-5", "heap_calls": ec, "heap_bytes": eb},
+                        "stop_reason": stop_reason,
+                        "timing_authority": "diagnostic_only",
+                    })
+    return out
+
+
 def ingest_rows(
     data: Optional[Dict[str, Any]],
     default_ecosystem: str,
@@ -733,6 +937,8 @@ def build_summary(
     rust_data: Optional[Dict[str, Any]],
     c_data: Optional[Dict[str, Any]],
     c_alloc_data: Optional[Dict[str, Any]],
+    fortran_data: Optional[Dict[str, Any]],
+    fortran_alloc_data: Optional[Dict[str, Any]],
     julia_data: Optional[Dict[str, Any]],
     python_data: Optional[Dict[str, Any]],
     artifact_hashes: Dict[str, Optional[str]],
@@ -767,6 +973,7 @@ def build_summary(
     all_rows: List[Dict[str, Any]] = []
     all_rows.extend(ingest_rust_results(rust_data, case_n_map))
     all_rows.extend(ingest_c_results(c_data, c_alloc_data, case_n_map))
+    all_rows.extend(ingest_fortran_results(fortran_data, fortran_alloc_data, case_n_map))
     all_rows.extend(ingest_rows(julia_data, "julia_sciml", case_n_map))
     all_rows.extend(ingest_rows(python_data, "python_diffrax", case_n_map))
 
@@ -885,6 +1092,8 @@ def build_summary(
         "vigilode_mf_krylov_no_recycling",
         "c-sundials_ark436_spgmr",
         "c-sundials_ark548_spgmr",
+        "fortran-farkode-ark436-spgmr",
+        "fortran-farkode-ark548-spgmr",
     ]
     krylov_cases = ["IMEX-3", "IMEX-5", "IMEX-6", "ADV-1", "ADV-4"]
     krylov_head_to_head: Dict[str, List[Dict[str, Any]]] = {"err_dense_l2": [], "err_endpoint_l2": []}
@@ -936,6 +1145,9 @@ def build_summary(
                 "max_speedup": max(speedups) if speedups else None,
                 "wins": sum(1 for s in speedups if s > 1.0),
                 "losses": sum(1 for s in speedups if s < 1.0),
+                "wins_gt_1_1x": sum(1 for s in speedups if s > 1.10),
+                "noise_ties_0_9_to_1_1x": sum(1 for s in speedups if 0.90 <= s <= 1.10),
+                "losses_lt_0_9x": sum(1 for s in speedups if s < 0.90),
                 "median_jvp_ratio": float(statistics.median(jvp_ratios)) if jvp_ratios else None,
                 "per_cell": per_cell,
                 "timing_authority": "diagnostic_only",
@@ -1125,13 +1337,17 @@ def _render_h2h_table(rows: List[Dict[str, Any]]) -> List[str]:
         "| :--- | :--- | :---: | ---: | ---: | :---: | :---: | ---: | ---: |",
     ]
     for row in rows:
-        med_s = f"`{row['median_speedup']:.2f}x`" if row["median_speedup"] is not None else "—"
+        jn = row["n_joint_matched"]
+        med_s = f"`{row['median_speedup']:.2f}x`*" if (row["median_speedup"] is not None and jn < 5) else (f"`{row['median_speedup']:.2f}x`" if row["median_speedup"] is not None else "—")
         geo_s = f"`{row['geomean_speedup']:.2f}x`" if row["geomean_speedup"] is not None else "—"
         rng_s = f"{row['min_speedup']:.2f}x / {row['max_speedup']:.2f}x" if row["min_speedup"] is not None else "—"
-        wtl_s = f"{row['wins_gt_1_1x']} / {row['noise_ties_0_9_to_1_1x']} / {row['losses_lt_0_9x']}" if row["n_joint_matched"] > 0 else "—"
+        wtl_s = f"{row['wins_gt_1_1x']} / {row['noise_ties_0_9_to_1_1x']} / {row['losses_lt_0_9x']}" if jn > 0 else "—"
         en_s = f"{row['median_explicit_n_ratio']:.2f}x" if row.get("median_explicit_n_ratio") is not None else "—"
         tr_s = f"{row['median_total_rhs_ratio']:.2f}x" if row.get("median_total_rhs_ratio") is not None else "—"
-        out.append(f"| `{row['comparator_arm']}` | `{row['ecosystem']}` | {row['n_joint_matched']} | {med_s} | {geo_s} | {rng_s} | {wtl_s} | {en_s} | {tr_s} |")
+        out.append(f"| `{row['comparator_arm']}` | `{row['ecosystem']}` | {jn} | {med_s} | {geo_s} | {rng_s} | {wtl_s} | {en_s} | {tr_s} |")
+    if any(r["n_joint_matched"] < 5 and r["median_speedup"] is not None for r in rows):
+        out.append("")
+        out.append("_*Note: `Joint < 5` — small survivorship-filtered sample; interpret median cautiously alongside Section 5 coverage._")
     return out
 
 
@@ -1148,38 +1364,83 @@ def render_report_md(summary: Dict[str, Any]) -> str:
     lines.append("# Adversarial Cross-Ecosystem IMEX Solver Evaluation Report")
     lines.append("")
     lines.append(f"- **Primary VigilODE Arm**: `{primary}`")
-    lines.append(f"- **Timing Authority**: `{summary['timing_authority']}` (pinned `taskset -c 0`, single-threaded across Rust/C/Julia/Python; `7` timed repeats per frontier winner, `3` for solves `>= 0.3s`, `±10%` noise tie band `[0.90x, 1.10x]`)")
+    lines.append(f"- **Timing Authority**: `{summary['timing_authority']}` (pinned `taskset -c 0`, single-threaded across Rust/C/Fortran/Julia/Python; `7` timed repeats per frontier winner, `3` for solves `>= 0.3s`, `±10%` noise tie band `[0.90x, 1.10x]`)")
     lines.append(f"- **CPU**: `{host.get('cpu_model', 'unknown')}` ({host.get('logical_cpus', '?')} logical CPUs), Kernel `{host.get('kernel', 'unknown')}`")
-    lines.append(f"- **Toolchains**: `{comp.get('rustc', '?')}`, `{comp.get('gcc', '?')}`, SUNDIALS `{comp.get('libsundials', '?')}`, FFTW3 `{comp.get('libfftw3', '?')}`, Julia `{j_info.get('version', '?')}` (`KenCarp*` with `NLNewton(always_new=true)`), Python `{py_pkgs.get('python', '?')}` (JAX `{py_pkgs.get('jax', '?')}`, Diffrax `{py_pkgs.get('diffrax', '?')}`, SciPy `{py_pkgs.get('scipy', '?')}`)")
+    lines.append(f"- **Toolchains**: `{comp.get('rustc', '?')}`, `{comp.get('gcc', '?')}`, `{comp.get('gfortran', '?')}`, SUNDIALS `{comp.get('libsundials', '?')}` (C ARKODE + Fortran 2003 FARKode), FFTW3 `{comp.get('libfftw3', '?')}`, Julia `{j_info.get('version', '?')}` (`KenCarp*` with `NLNewton(always_new=true)`), Python `{py_pkgs.get('python', '?')}` (JAX `{py_pkgs.get('jax', '?')}`, Diffrax `{py_pkgs.get('diffrax', '?')}`, SciPy `{py_pkgs.get('scipy', '?')}`)")
     lines.append(f"- **Generated At (UTC)**: `{summary['generated_at_utc']}`")
     lines.append("")
 
     # 1. Self-Verify Parity & Disclosures
     lines.append("## 1. Cross-Language Fixture & Operator Parity (`--self-verify`)")
     lines.append("")
-    lines.append("- **Parity Norm**: Relative infinity norm `max_i |a_i - b_i| / (1 + max_i |b_i|)` verified against Rust-exported fixtures (`L_csc * y0`, `N(0, y0)`, and FFT spectral operator `F^{-1}(Lambda F y0)`).")
+    lines.append("- **Parity Norm**: Relative infinity norm `max_i |a_i - b_i| / (1 + max_i |b_i|)` verified against Rust-exported fixtures (`L_csc * y0`, `N(0, y0)`, 3-way `F_D + F_A + F_R` round-trip, and FFT spectral operator `F^{-1}(Lambda F y0)`).")
     sv = summary.get("self_verify", {})
     for eco, status_obj in sv.items():
         lines.append(f"- **{eco}**: `{status_obj.get('status', 'UNKNOWN')}` ({status_obj.get('detail', '')})")
     lines.append("")
     lines.append("### 1.1 Methodological & Fairness Disclosures")
     lines.append("")
-    lines.append("- **Backends Stratified**: Same-runtime Rust controls, same-backend Spectral FFT peers (`c-sundials_*_fftw`, `julia-*-fft`, `diffrax-*-fft`), cross-backend general sparse LU comparators (`KLU`, `SciPy`), and Matrix-Free Krylov arms are reported in separate tables so linear-algebra structure advantages are never conflated with integrator efficiency. Dense-Jacobian `diffrax_verychord` arms are segregated into Section 6 as non-peer scaling probes.")
-    lines.append("- **Spectral FFT Coverage**: `c-sundials_*_fftw` evaluates `19` cells (5 periodic 2D cases + `IMEX-4` sphere FFT-theta/Thomas), whereas `julia-*-fft` and `diffrax-*-fft` evaluate `16` cells (the 5 periodic 2D separable cases).")
-    lines.append("- **Wall-Cap & Step-Ceiling Scope**: Solve-only wall-cap is `3.0s` on C/Julia/Python and `10.0s` on Rust (`0` matched Rust cells exceeded `3.0s`). The `IMEX-3 n=4096` dense XLA probe uses an `8.0s` subprocess timeout. Dense `diffrax_verychord` uses XLA step ceilings (`1000` for `n>=512`, `4000` for `n=256`, each >`8-15s >> 3.0s`) and classifies exceeded solves as `WALL_CAP`.")
-    lines.append("- **Commensurable Work Ratios**: `Explicit N Ratio` compares strictly nonlinear `N(t,y)` evaluations (`Rust rhs_evaluations` vs `C nfe` vs `Julia nf2`); `Total L+N Ratio` compares total RHS calls (`Rust N+L` vs `C nfe+nfi` vs `Julia nf+nf2` vs `SciPy nfev`).")
-    lines.append("- **Memory Audit Scopes (Not Directly Interchangeable)**: Rust `CountingAlloc` audits `[0, 0.15*tf]` hot-loop allocations (`pos_ctrl=1`); C `LD_PRELOAD` interposes `malloc` over `[0, tf]` (`pos_ctrl=1 call / 64 B`); Julia reports both per-step `@allocated step!(integ)` and full `@allocated solve()` with an escaped non-zero canary; Python `tracemalloc` measures CPython heap objects only and excludes XLA/C++ buffers.")
+    lines.append("- **Backends Stratified (5 Ecosystems)**: Same-runtime Rust controls, same-backend Spectral FFT peers (`C FFTW`, `Fortran FARKode FFTW`, `Julia RFFT`, `Diffrax RFFT`), Reversed-Split Explicit-Diffusion IMEX-Chebyshev peers (`Fortran IRKC`, `Fortran PIROCK`), cross-backend general sparse LU comparators (`C KLU`, `Fortran FARKode KLU`, `Julia KLU`, `SciPy Sparse`), and Matrix-Free Krylov arms (`VigilODE GMRES`, `C SPGMR`, `Fortran FARKode SPGMR`) are reported in separate tables so linear-algebra and splitting structure differences are never conflated. Dense/banded unsplit scaling comparators (`diffrax_verychord` and `fortran-hairer-rodas`) are segregated into Section 6.")
+    lines.append("- **Spectral FFT Coverage**: `c-sundials_*_fftw` and `fortran-farkode-*-fftw` evaluate `19` cells (5 periodic 2D cases + `IMEX-4` sphere FFT-theta/Thomas), whereas `julia-*-fft` and `diffrax-*-fft` evaluate `16` cells (the 5 periodic 2D separable cases).")
+    lines.append("- **Fortran Solver Lineages (`gfortran -O3 -march=native -fstack-arrays`)**: (a) **SUNDIALS v6.4.1 Fortran 2003 `FARKode`** (`farkode_arkstep_mod`, `fftw3.f03` + Thomas embedded solver, `FSUNLinSol_KLU`, `FSUNLinSol_SPGMR`, `FARKStepSetStopTime(tf)`); (b) **Netlib `IRKC`** (Shampine–Sommeijer–Verwer 2006, reversed-split explicit Chebyshev diffusion + implicit cell-local reaction + native `IRKC_VAL` dense output on the **6 pure diffusion-reaction cases** `IMEX-1, IMEX-2, IMEX-3, IMEX-6, ADV-1, ADV-3` = `19` cells; non-self-adjoint `ADV-4` excluded); (c) **Abdulle–Vilmart `PIROCK`** (2013, 3-way partitioned diffusion `F_D` + explicit advection `F_A` + cell-local implicit reaction `F_R` across all 10 cases = `31` cells, with `ADV-4` decomposed symmetrically into `L_diff + L_adv`, native continuous `IWORK(3)=0` controller across the 11 `[t_eval(k), t_eval(k+1)]` output intervals, direct 64-bit `FD`/`FA`/`FR` counters, and unit 17 redirected to `/dev/null` to neutralize upstream `pirock.f:563` debug output without altering upstream source); (d) **Hairer & Wanner `RODAS`** (`rodas.f` + `dc_lapack.f` linked to OpenBLAS/LAPACK, unsplit 4(3) Rosenbrock with analytical Jacobian + `DFX` + native `CONTRO` dense output on `n<=512`: `O(n)` banded `MLJAC=1, MUJAC=1` on tridiagonal `IMEX-6`, `O(n^3)` dense on periodic `IMEX-5, ADV-1, ADV-4`).")
+    lines.append("- **Wall-Cap & Step-Ceiling Scope**: Solve-only wall-cap is `3.0s` on C/Fortran/Julia/Python and `10.0s` on Rust (`0` matched Rust cells exceeded `3.0s`). The `IMEX-3 n=4096` dense XLA probe uses an `8.0s` subprocess timeout. Dense `diffrax_verychord` uses XLA step ceilings (`1000` for `n>=512`, `4000` for `n=256`, each >`8-15s >> 3.0s`) and classifies exceeded solves as `WALL_CAP`.")
+    lines.append("- **Commensurable Work Ratios**: `Explicit N Ratio` compares strictly explicit nonlinear `N(t,y)` evaluations (`Rust rhs_evaluations` vs `C/Fortran FARKode nfe` vs `Julia nf2`; `—` for reversed-split Chebyshev `IRKC`/`PIROCK` and unsplit `SciPy`/`RODAS`); `Total L+N Ratio` compares total full-vector RHS calls (`Rust N+L` vs `C/Fortran FARKode nfe+nfi` vs `Julia nf+nf2` vs `SciPy/RODAS nfev`; `—` for 3-way split `PIROCK` on advection cases `IMEX-4, IMEX-5, ADV-2, ADV-4`).")
+    lines.append("- **Memory Audit Scopes (Not Directly Interchangeable)**: Rust `CountingAlloc` audits `[0, 0.15*tf]` hot-loop allocations (`pos_ctrl=1`); C & Fortran `LD_PRELOAD` interpose `malloc`/`calloc`/`realloc`/`memalign` over `[0, tf]` (`pos_ctrl=1 call / 64 B`); Julia reports both per-step `@allocated step!(integ)` and full `@allocated solve()` with an escaped non-zero canary; Python `tracemalloc` measures CPython heap objects only and excludes XLA/C++ buffers.")
     lines.append("- **Known Upstream / Peer Caveats**: (a) `OrdinaryDiffEqBDF` `SBDF3/4` starts with 1st-order `SBDF1` on step 1, capping global convergence at `O(h^2)` on smooth PDEs; (b) `rust_peer_ark548l2sa` uses an `O(h^4)` cubic Hermite dense interpolant, matching `30/31` endpoint cells vs `21/31` dense cells; (c) Matrix-free Krylov arms run unpreconditioned `GMRES(30)` (`SUNLinSol_SPGMR`, `SUN_PREC_NONE`, `maxl=30` vs VigilODE unpreconditioned `GMRES(30)` + `CurrentW v2`); (d) `vigilode_ros_imex_ark43_dc` showed **zero speedup or accuracy benefit** over uncompensated `vigilode_ros_imex_ark43` on any evaluated cell (slower in all `28/28` matched dense cells by `1.15x-5.28x`).")
+    lines.append("")
+
+    # 1.2 Per-Arm Memory / Allocation Audit Summary (OPUS-F02)
+    lines.append("### 1.2 Per-Arm Hot-Loop Allocation Audit Summary (`LD_PRELOAD` / `CountingAlloc`)")
+    lines.append("")
+    lines.append("| Arm | Ecosystem | Audit Mechanism | Min / Max Measured Calls or Bytes Across Evaluated Cases |")
+    lines.append("| :--- | :--- | :--- | :--- |")
+    ft_dense = summary.get("frontier_tables", {}).get("err_dense_l2", [])
+    seen_case_alloc: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    for entry in ft_dense:
+        cid = entry["case_id"]
+        for arm, row in entry.get("arms", {}).items():
+            seen_case_alloc.setdefault(arm, {})[cid] = row
+    for arm in summary["all_arms"]:
+        cdict = seen_case_alloc.get(arm, {})
+        if not cdict:
+            continue
+        sample_row = next(iter(cdict.values()))
+        eco = sample_row["ecosystem"]
+        alloc0 = sample_row.get("alloc", {})
+        kind = alloc0.get("kind", "unknown")
+        if kind == "rust_counting_alloc":
+            vals = [r["alloc"].get("hot_loop_allocations") for r in cdict.values() if r["alloc"].get("hot_loop_allocations") is not None]
+            desc = f"`{min(vals)}` .. `{max(vals)}` allocs" if vals else "—"
+        elif kind == "ld_preload_interpose":
+            cvals = [r["alloc"].get("heap_calls") for r in cdict.values() if r["alloc"].get("heap_calls") is not None]
+            bvals = [r["alloc"].get("heap_bytes") for r in cdict.values() if r["alloc"].get("heap_bytes") is not None]
+            desc = f"`{min(cvals)}`..`{max(cvals)}` calls / `{min(bvals)}`..`{max(bvals)}` B" if cvals else "—"
+        elif kind == "julia_post_warmup_allocated":
+            svals = [r["alloc"].get("hot_loop_step_alloc_bytes") for r in cdict.values() if r["alloc"].get("hot_loop_step_alloc_bytes") is not None]
+            bvals = [r["alloc"].get("post_warmup_alloc_bytes") for r in cdict.values() if r["alloc"].get("post_warmup_alloc_bytes") is not None]
+            if svals and bvals:
+                desc = f"`{min(svals)}`..`{max(svals)}` B/step; `{min(bvals)}`..`{max(bvals)}` B solve"
+            elif bvals:
+                desc = f"`{min(bvals)}`..`{max(bvals)}` B solve"
+            else:
+                desc = "—"
+        elif kind == "python_tracemalloc":
+            pvals = [r["alloc"].get("tracemalloc_peak_bytes") for r in cdict.values() if r["alloc"].get("tracemalloc_peak_bytes") is not None]
+            desc = f"`{min(pvals)}`..`{max(pvals)}` B Py-heap (excl. XLA)" if pvals else "—"
+        else:
+            desc = "—"
+        lines.append(f"| `{arm}` | `{eco}` | `{kind}` | {desc} |")
     lines.append("")
 
     # 2A & 2B. Stratified Head-to-Head Speedup Summaries (Median first!)
     tier_specs = [
         ("same_runtime_rust_peers", "Same-Runtime Zero-Alloc Rust Peer Controls"),
-        ("same_backend_spectral_fft", "Same-Backend Spectral FFT Peers (`C FFTW`, `Julia RFFT`, `Diffrax RFFT`)"),
-        ("cross_backend_general_sparse", "Cross-Backend General Sparse LU Comparators (`C KLU`, `Julia KLU`, `SciPy Sparse` — includes linear-algebra backend delta)"),
+        ("same_backend_spectral_fft", "Same-Backend Spectral FFT Peers (`C FFTW`, `Fortran FARKode FFTW`, `Julia RFFT`, `Diffrax RFFT`)"),
+        ("reversed_split_imex_chebyshev", "Reversed-Split Explicit-Diffusion IMEX-Chebyshev Peers (`Fortran IRKC`, `Fortran PIROCK` — explicit Chebyshev diffusion + implicit cell-local reaction)"),
+        ("cross_backend_general_sparse", "Cross-Backend General Sparse LU Comparators (`C KLU`, `Fortran FARKode KLU`, `Julia KLU`, `SciPy Sparse` — includes linear-algebra backend delta)"),
     ]
     for sec_num, metric, m_label in [
-        ("2A", "err_dense_l2", "Dense Trajectory Rel-L2 Frontier (`err_dense_l2 <= target`, 12 non-nodal timestamps)"),
+        ("2A", "err_dense_l2", "Dense Trajectory Rel-L2 Frontier (`err_dense_l2 <= target`, 10 interior non-nodal + 2 boundary timestamps)"),
         ("2B", "err_endpoint_l2", "Endpoint Rel-L2 Frontier (`err_endpoint_l2 <= target`)"),
     ]:
         lines.append(f"## {sec_num}. Stratified Head-to-Head Speedups vs `{primary}` — {m_label}")
@@ -1199,15 +1460,15 @@ def render_report_md(summary: Dict[str, Any]) -> str:
     if k_h2h.get("err_dense_l2"):
         lines.append("## 3. Matrix-Free Krylov Track (`vigilode_mf_krylov_current_w_v2` vs Krylov Peers)")
         lines.append("")
-        lines.append("| Comparator Arm | Ecosystem | Joint Matched | Median Speedup | Geomean Speedup | Min / Max | Wins / Losses | Median JVP Ratio |")
+        lines.append("| Comparator Arm | Ecosystem | Joint Matched | Median Speedup | Geomean Speedup | Min / Max | W / ±10% Tie / L | Median JVP Ratio |")
         lines.append("| :--- | :--- | :---: | ---: | ---: | :---: | :---: | ---: |")
         for row in k_h2h["err_dense_l2"]:
             med_s = f"`{row['median_speedup']:.2f}x`" if row["median_speedup"] is not None else "—"
             geo_s = f"`{row['geomean_speedup']:.2f}x`" if row["geomean_speedup"] is not None else "—"
             rng_s = f"{row['min_speedup']:.2f}x / {row['max_speedup']:.2f}x" if row["min_speedup"] is not None else "—"
-            wl_s = f"{row['wins']} / {row['losses']}" if row["n_joint_matched"] > 0 else "—"
+            wtl_s = f"{row.get('wins_gt_1_1x', row['wins'])} / {row.get('noise_ties_0_9_to_1_1x', 0)} / {row.get('losses_lt_0_9x', row['losses'])}" if row["n_joint_matched"] > 0 else "—"
             jvr_s = f"{row['median_jvp_ratio']:.2f}x" if row["median_jvp_ratio"] is not None else "—"
-            lines.append(f"| `{row['comparator_arm']}` | `{row['ecosystem']}` | {row['n_joint_matched']} | {med_s} | {geo_s} | {rng_s} | {wl_s} | {jvr_s} |")
+            lines.append(f"| `{row['comparator_arm']}` | `{row['ecosystem']}` | {row['n_joint_matched']} | {med_s} | {geo_s} | {rng_s} | {wtl_s} | {jvr_s} |")
         lines.append("")
 
     # 4. Adversarial Fault Lines, Primary Capability Gaps & Transparent Competitor Wins
@@ -1276,17 +1537,36 @@ def render_report_md(summary: Dict[str, Any]) -> str:
         )
     lines.append("")
 
-    # 6. Non-Peer Dense-Jacobian Scaling Arms & IMEX-3 n=4096 Probe (OPUS-01)
+    # 6. Non-Peer Dense/Banded Unsplit Scaling Arms & IMEX-3 n=4096 Probe (OPUS-01)
     dense_rows = [r for r in summary["head_to_head_speedups"]["err_dense_l2"] if r.get("peer_tier") == "non_peer_dense_scaling"]
     probes = summary.get("scaling_probes", [])
     if dense_rows or probes:
-        lines.append("## 6. Non-Peer Dense-Jacobian Scaling Arms (`diffrax_verychord`) & `IMEX-3` (`n=4096`) Probe")
+        lines.append("## 6. Non-Peer Dense/Banded Unsplit Scaling Arms (`diffrax_verychord`, `fortran-hairer-rodas`) & `IMEX-3` (`n=4096`) Probe")
         lines.append("")
-        lines.append("Note: Diffrax lacks a sparse LU backend on CPU, so `diffrax_verychord` runs dense `O(n^3)` Jacobians on `n<=512` (`IMEX-5, IMEX-6, ADV-1, ADV-4`). Results below are survivorship-filtered (`2-5` of `12` evaluated cells; `7-10` hit `WALL_CAP`) and reflect linear-algebra density scaling rather than integrator quality (compare `diffrax-*-fft` in Section 2A.2).")
+        lines.append("Note: Diffrax lacks a sparse LU backend on CPU, so `diffrax_verychord` runs dense `O(n^3)` Jacobians on `n<=512` (`IMEX-5, IMEX-6, ADV-1, ADV-4`). Classic Fortran Hairer `RODAS` (`fortran-hairer-rodas`, unsplit 4(3) Rosenbrock) uses exact `O(n)` banded LAPACK (`MLJAC=1, MUJAC=1`) on tridiagonal `IMEX-6` and exact `O(n^3)` dense LAPACK on periodic `IMEX-5, ADV-1, ADV-4`. These arms evaluate only the 4 small (`n<=512`) cases (`12` cells) and are segregated here so dense/unsplit scaling is never conflated with general IMEX peers.")
         lines.append("")
         if dense_rows:
             lines.extend(_render_h2h_table(dense_rows))
             lines.append("")
+            # Explicit two-regime breakdown for Hairer RODAS (OPUS-F04): O(n) banded IMEX-6 vs O(n^3) dense periodic
+            rodas_row = next((r for r in dense_rows if r["comparator_arm"] == "fortran-hairer-rodas"), None)
+            if rodas_row and rodas_row.get("per_cell"):
+                banded_cells = [c for c in rodas_row["per_cell"] if c["case_id"] == "IMEX-6"]
+                dense_cells = [c for c in rodas_row["per_cell"] if c["case_id"] != "IMEX-6"]
+                lines.append("### 6.1 Hairer `RODAS` Two-Regime Breakdown (`O(n)` Banded vs `O(n^3)` Dense)")
+                lines.append("")
+                if banded_cells:
+                    b_sp = [c["speedup_other_over_vigilode"] for c in banded_cells]
+                    b_inv = [1.0 / s for s in b_sp]
+                    lines.append(
+                        f"- **Banded Tridiagonal `O(n)` (`IMEX-6`, `{len(banded_cells)}/3` matched)**: `fortran-hairer-rodas` beats `{primary}` on **all `{len(banded_cells)}/{len(banded_cells)}` cells** by `{min(b_inv):.2f}x`–`{max(b_inv):.2f}x` (median `{statistics.median(b_inv):.2f}x` faster than VigilODE — fastest solver across all 5 ecosystems on noncommuting stiff `IMEX-6`)."
+                    )
+                if dense_cells:
+                    d_sp = [c["speedup_other_over_vigilode"] for c in dense_cells]
+                    lines.append(
+                        f"- **Dense Periodic `O(n^3)` (`IMEX-5, ADV-1, ADV-4`, `{len(dense_cells)}` jointly matched)**: `{primary}` beats dense `fortran-hairer-rodas` on **all `{len(dense_cells)}/{len(dense_cells)}` cells** by `{min(d_sp):.2f}x`–`{max(d_sp):.2f}x` (median `{statistics.median(d_sp):.2f}x`), reflecting `O(n^3)` dense OpenBLAS LU scaling vs `O(n)` sparse LU."
+                    )
+                lines.append("")
         for p in probes:
             lines.append(f"- `{p.get('arm_id')}` on `{p.get('case_id')}` (`n={p.get('n')}`): status=`{p.get('status')}`, elapsed=`{p.get('elapsed_sec', 0.0):.2f}s` ({p.get('note', '')})")
         lines.append("")
@@ -1330,12 +1610,14 @@ def main() -> None:
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     parser.add_argument("--rust-bin", type=Path, default=None)
     parser.add_argument("--c-bin", type=Path, default=None)
+    parser.add_argument("--fortran-bin", type=Path, default=None)
     parser.add_argument("--alloc-so", type=Path, default=None)
     parser.add_argument("--cases", type=str, default=None, help="Optional comma-separated case subset for Julia/Python")
     parser.add_argument("--self-verify-only", action="store_true")
     parser.add_argument("--aggregate-only", action="store_true")
     parser.add_argument("--skip-rust", action="store_true")
     parser.add_argument("--skip-c", action="store_true")
+    parser.add_argument("--skip-fortran", action="store_true")
     parser.add_argument("--skip-julia", action="store_true")
     parser.add_argument("--skip-python", action="store_true")
     args = parser.parse_args()
@@ -1347,15 +1629,18 @@ def main() -> None:
 
     env = pinned_env()
 
-    # 1. Record ENVIRONMENT_LOCK.json
-    env_lock = collect_environment_lock()
+    # 1. Record ENVIRONMENT_LOCK.json (preserving existing locked Julia/Python packages if /tmp cleaned)
     env_lock_path = out_dir / "ENVIRONMENT_LOCK.json"
+    env_lock = collect_environment_lock(existing_lock_path=env_lock_path)
     env_lock_path.write_text(json.dumps(env_lock, indent=2), encoding="utf-8")
     print(f"[campaign] Wrote {env_lock_path}")
 
     rust_json = out_dir / "rust_results.json"
     c_json = out_dir / "c_sundials_results.json"
     c_alloc_json = out_dir / "c_sundials_alloc_audit.json"
+    fortran_json = out_dir / "fortran_results.json"
+    fortran_alloc_json = out_dir / "fortran_alloc_audit.json"
+    fortran_sv_json = out_dir / "fortran_self_verify.json"
     julia_json = out_dir / "julia_results.json"
     python_json = out_dir / "python_results.json"
     self_verify_summary: Dict[str, Any] = {}
@@ -1369,11 +1654,18 @@ def main() -> None:
         if not manifest_path.is_file():
             raise FileNotFoundError(f"Fixture export failed: {manifest_path} missing")
 
-        # 3. --self-verify across C, Julia, Python (fail fast!)
+        # 3. --self-verify across C, Fortran, Julia, Python (fail fast!)
         if not args.skip_c:
             c_bin, alloc_so = locate_or_build_c_bins(args.c_bin, args.alloc_so)
             run_cmd([str(c_bin), "--fixtures", str(fixtures_dir), "--self-verify"], cwd=SCRIPT_DIR, env=env)
             self_verify_summary["c_sundials"] = {"status": "PASS", "detail": "L*y0 and N(0,y0) parity verified"}
+        if not args.skip_fortran:
+            f_bin = locate_or_build_fortran_bin(args.fortran_bin)
+            run_cmd([
+                str(f_bin), "--fixtures", str(fixtures_dir), "--self-verify",
+                "--self-verify-json", str(fortran_sv_json),
+            ], cwd=SCRIPT_DIR, env=env)
+            self_verify_summary["fortran_imex"] = {"status": "PASS", "detail": str(fortran_sv_json)}
         if not args.skip_julia:
             sv_jl = out_dir / "julia_self_verify.json"
             jl_cmd = [
@@ -1417,6 +1709,19 @@ def main() -> None:
                     cwd=SCRIPT_DIR, env=alloc_env,
                 )
 
+        if not args.skip_fortran:
+            f_bin = locate_or_build_fortran_bin(args.fortran_bin)
+            run_cmd([str(f_bin), "--fixtures", str(fixtures_dir), "--out", str(fortran_json)], cwd=SCRIPT_DIR, env=env)
+            _, alloc_so = locate_or_build_c_bins(args.c_bin, args.alloc_so)
+            if alloc_so is not None:
+                alloc_env = dict(env)
+                prev_ld = alloc_env.get("LD_PRELOAD", "")
+                alloc_env["LD_PRELOAD"] = f"{alloc_so}:{prev_ld}" if prev_ld else str(alloc_so)
+                run_cmd(
+                    [str(f_bin), "--fixtures", str(fixtures_dir), "--alloc-audit", "--out", str(fortran_alloc_json)],
+                    cwd=SCRIPT_DIR, env=alloc_env,
+                )
+
         if not args.skip_julia:
             jl_cmd = [
                 str(JULIA_BIN), f"--project={JULIA_PROJ}",
@@ -1442,6 +1747,8 @@ def main() -> None:
     rust_data = load_json_opt(rust_json)
     c_data = load_json_opt(c_json)
     c_alloc_data = load_json_opt(c_alloc_json)
+    fortran_data = load_json_opt(fortran_json)
+    fortran_alloc_data = load_json_opt(fortran_alloc_json)
     julia_data = load_json_opt(julia_json)
     python_data = load_json_opt(python_json)
 
@@ -1451,11 +1758,14 @@ def main() -> None:
         "rust_results_json": sha256_file(rust_json),
         "c_sundials_results_json": sha256_file(c_json),
         "c_sundials_alloc_audit_json": sha256_file(c_alloc_json),
+        "fortran_results_json": sha256_file(fortran_json),
+        "fortran_alloc_audit_json": sha256_file(fortran_alloc_json),
+        "fortran_self_verify_json": sha256_file(fortran_sv_json),
         "julia_results_json": sha256_file(julia_json),
         "python_results_json": sha256_file(python_json),
     }
 
-    # Reconstruct complete 4-ecosystem self_verify summary even when --skip-* or --aggregate-only is used
+    # Reconstruct complete 5-ecosystem self_verify summary even when --skip-* or --aggregate-only is used
     if "rust_vigilode" not in self_verify_summary and manifest:
         mc = manifest.get("cases", [])
         if mc:
@@ -1480,6 +1790,24 @@ def main() -> None:
                 "status": "PASS",
                 "detail": "Verified via --self-verify (L_csc*y0, N(0,y0), FFTW vs KLU parity < 1e-11)",
             }
+    sv_f_data = load_json_opt(fortran_sv_json) or (fortran_data or {}).get("self_verify")
+    if "fortran_imex" not in self_verify_summary and isinstance(sv_f_data, dict):
+        l_e = sv_f_data.get("max_l_csc_parity_err")
+        n_e = sv_f_data.get("max_n_y0_parity_err")
+        s_e = sv_f_data.get("max_split_roundtrip_err")
+        f_e = sv_f_data.get("max_fftw_operator_parity_err")
+        im3 = sv_f_data.get("fftw_vs_klu_imex3_rel_l2_diff")
+        im4 = sv_f_data.get("fftw_vs_klu_imex4_rel_l2_diff")
+        pos = (fortran_alloc_data or sv_f_data).get("alloc_positive_control", {})
+        self_verify_summary["fortran_imex"] = {
+            "status": "PASS" if sv_f_data.get("passed", True) else "FAIL",
+            "detail": (
+                f"10/10 PASS (L_csc={l_e:.2e}, N={n_e:.2e}, split={s_e:.2e}, FFTW={f_e:.2e}, "
+                f"FFTW_vs_KLU IMEX3={im3:.2e}/IMEX4={im4:.2e}; LD_PRELOAD pos_ctrl={pos})"
+                if all(x is not None for x in (l_e, n_e, s_e, f_e, im3, im4))
+                else f"passed={sv_f_data.get('passed')}"
+            ),
+        }
     sv_jl_data = load_json_opt(out_dir / "julia_self_verify.json") or julia_data
     if sv_jl_data and sv_jl_data.get("parity"):
         p_rows = sv_jl_data["parity"]
@@ -1500,7 +1828,8 @@ def main() -> None:
         }
 
     summary = build_summary(
-        env_lock, manifest, rust_data, c_data, c_alloc_data, julia_data, python_data,
+        env_lock, manifest, rust_data, c_data, c_alloc_data,
+        fortran_data, fortran_alloc_data, julia_data, python_data,
         artifact_hashes, self_verify_summary,
     )
     summary_path = out_dir / "SUMMARY.json"

@@ -1,0 +1,108 @@
+{
+  "auditor": "claude-opus-5-5-high",
+  "verdict": "REQUEST_CHANGES",
+  "summary": "The FARKode part of the Fortran integration holds up. The 7 FARKode arms (FFTW, KLU, SPGMR) match the C SUNDIALS arms within timing noise and give identical work ratios. That independently confirms the Fortran 2003 bindings, the matrix-embedded FFTW linear solver, and the KLU linear-system assembly. The reversed-split Chebyshev peers (IRKC, PIROCK) are a different story. Their headline 66x-1189x VigilODE 'speedups' come from biased solver configuration and are not reliable. I read the upstream pirock.f and irkc.f90 directly. (1) The harness runs PIROCK with IWORK(3)=1, but upstream rockcore resets all step-controller state on every call. PIROCK therefore runs with a crippled controller on every accepted step. (2) IRKC and PIROCK make 0.5k to 46M heap allocations per solve, up to about 1.25 GB, and REPORT.md never mentions this. Much of it comes from building without -fstack-arrays and from allocating code in the harness's own glue. (3) IRKC runs ADV-4 with the full non-symmetric L treated explicitly by Chebyshev, using a spectral radius that covers diffusion only. That use is outside IRKC's design, and the report wrongly calls it a 'pure diffusion-reaction' case. Smaller problems: step ceilings differ between solvers, FARKode endpoints are interpolated, the allocation positive control is narrow, the provenance of toolchains and BLAS is incomplete, and the RODAS table mixes structurally different cells. VigilODE's losses are reported openly and completely, which is a strength. The PIROCK and IRKC rows should be marked provisional until they are re-run with a fair configuration.",
+  "findings": [
+    {
+      "id": "OPUS-F01",
+      "severity": "MAJOR",
+      "component": "fortran_imex_bench.f90::pirock_run_once (IWORK(3)=1 re-entry)",
+      "issue": "In one-step mode the harness calls PIROCK once per accepted step. Upstream rockcore keeps no state between calls (nothing is SAVEd). It sets IWORK(5..13)=0, facmax=5.0, facd=0.8, nrejfac=0, errp=err=0, told=0, reject=.false. and last=.false. on every entry. As a result: (a) the IWORK(19)=2 'memory' (predictive) step controller is never active on the first step of a call, because it needs errp.ne.0, so it never runs in this harness; (b) facmax=5 instead of 2 after accepted steps allows 5x step growth on every step, which leads to accept/reject cycles; (c) the stiff-splitting safety adaptation (facd shrinking toward 0.4 when rejections repeat, checked at mod(IWORK(6),100)==0) is wiped on every call and can never kick in. This plausibly accounts for most of PIROCK's 18/31 WALL_CAP cells and its 15.65x-1188.85x gaps.",
+      "evidence": "Upstream pirock.f rockcore initialisation: 'do i=5,13 iwork(i)=0', 'facmax=5.d0', 'facd=0.8d0', 'nrejfac=0', 'err=0.d0', and at label 10 'errp=err'. Controller: 'if (iwork(19).eq.2.and.errp.ne.0.d0.and..not.reject...) facp=...'. Accepted step: 'facmax=2.d0 ... elseif (iwork(3).eq.1) then ... return'. The harness sets iwork(3)=1 ('return after each accepted step for dense output & wall-cap') and loops 'call pirock(...)' once per step. Report Section 5: fortran-pirock 13 MATCHED / 18 WALL_CAP / 0 MAX_STEPS; Section 2A.3: max 1188.85x.",
+      "recommended_fix": "Re-run PIROCK with IWORK(3)=0, calling pirock once per output interval with tend=t_eval(k). That gives 13 controller resets instead of one per step, exact nodal output, and no Hermite interpolant. Enforce the wall cap through a callback flag, as the FARKode runner does. Report both configurations and mark the current PIROCK rows provisional. As an extra check, run an endpoint-only single call (IWORK(3)=0, tend=tf) and compare step counts."
+    },
+    {
+      "id": "OPUS-F02",
+      "severity": "MAJOR",
+      "component": "IRKC/PIROCK allocation audit + build flags (fetch_and_build_fortran_bench.sh) + REPORT.md disclosure",
+      "issue": "The LD_PRELOAD audit finds large hot-loop heap traffic in competitor arms, and REPORT.md does not disclose it anywhere. IRKC makes 12.7M-46.3M malloc calls per solve, up to 1.25 GB. PIROCK makes 512-92,160 calls of 8 bytes each. IRKC's upstream code uses automatic arrays sized at runtime, one set per cell per stage: W(NPDES), RES, WT, ITMAT(NPDES,NPDES), IPVT, TEMP, plus EYE(NPDES) and expression temporaries. Without -fstack-arrays (or -Ofast), gfortran heap-allocates these. The harness's -O3 -march=native build therefore charges tens of millions of malloc/free pairs, about 1-2 s, to IRKC inside a 3.0 s wall cap. PIROCK's allocations are 8 bytes each, roughly 20 x n, and appear only in some cases. That pattern points to copy-in/copy-out temporaries in the harness's own glue (array sections yg(1:npdes) and dummy_j(1:npdes,1:npdes) when npdes=1), not to upstream code. The allocatable function result in 'y_tmp = irkc_val(...)' in the IRKC runner also allocates.",
+      "evidence": "Alloc summary: IMEX-1 fortran-irkc [41613266, 1054824208], ADV-1 fortran-irkc [46332961, 1252420544], IMEX-3 fortran-pirock [81920, 655360], IMEX-4 [92160, 737280]. In pirock_run_once, IMEX-1/IMEX-2/ADV-1 show 0 allocations. Upstream irkc.f90 lines 1004-1006 and 1068-1069: 'INTEGER :: I,M,INFO,IPVT(NPDES)', 'DOUBLE PRECISION :: ERR,W(NPDES),RES(NPDES),WT(NPDES),ITMAT(NPDES,NPDES)', 'ITMAT = EYE(NPDES) - HMUS1*ITMAT'. Build line: 'gfortran -O3 -march=native -J... -c irkc.f90' (no -fstack-arrays). REPORT.md 1.1 'Memory Audit Scopes' lists audit methods only, not these counts.",
+      "recommended_fix": "(1) Publish per-arm hot-loop allocation counts in REPORT.md, with a per-arm table that includes IRKC, PIROCK and the KLU one-time analysis. (2) Attribute every allocation site by recording caller addresses (__builtin_return_address / backtrace) for a sample in the preload. (3) Rebuild IRKC and PIROCK with -fstack-arrays as a sensitivity arm and report wall time with and without it. (4) Remove allocations from the harness glue by passing contiguous explicit-shape buffers instead of array sections, preallocating y_tmp, and using a subroutine form for interpolation."
+    },
+    {
+      "id": "OPUS-F03",
+      "severity": "MAJOR",
+      "component": "fortran_imex_bench.f90::irkc_fe / irkc_spcrad on ADV-4 (and any non-symmetric L)",
+      "issue": "IRKC's explicit part is a damped Chebyshev method whose stability region hugs the negative real axis, and it needs an upper bound on the spectral radius of F_E'. The harness gives IRKC F_E = full L (apply_L_interleaved) on ADV-4. But the PIROCK runner says ADV-4 has a skew (advective) part, so L has complex eigenvalues there. irkc_spcrad returns g_ctx%rho_diff, which by its name and its PIROCK use (RHODIFF) bounds the diffusion operator only. IRKC on ADV-4 is therefore outside the method's design and possibly unstable or rejection-bound. REPORT.md still calls IRKC's 22 cells '7 pure diffusion-reaction cases'.",
+      "evidence": "Alloc summary lists fortran-irkc for ADV-4 [29494599, 276389556]. pirock_run_once: 'iwork(24) = 0 ! symmetric diffusion (ADV-4 skew part is in FA)'. irkc_fe calls apply_L_interleaved(g_ctx, y, dy), and irkc_spcrad returns g_ctx%rho_diff. REPORT.md 1.1(b): 'native IRKC_VAL dense output on 7 pure diffusion-reaction cases, 22 cells'.",
+      "recommended_fix": "Remove IRKC from ADV-4 and from any other case with a non-negligible non-symmetric part of L, or list it explicitly as off-label. If it stays, make irkc_spcrad bound the full L (Gershgorin over |L_ij|) and disclose the complex spectrum. Check whether ADV-1 and ADV-3 contain advection, and correct the '7 pure diffusion-reaction cases' wording."
+    },
+    {
+      "id": "OPUS-F04",
+      "severity": "MINOR",
+      "component": "REPORT.md Section 6 (fortran-hairer-rodas classification and aggregation)",
+      "issue": "The report calls RODAS a 'non-peer dense/banded scaling' arm, and its median of 17.67x (8W/3L) pools two kinds of cells. On the 9 periodic cells (IMEX-5, ADV-1, ADV-4), stock RODAS must use O(n^3) dense LU, a structural handicap. On the 3 IMEX-6 cells it uses O(n) banded LU, the same complexity class as sparse LU, and it beats VigilODE by 15.68x-58.06x. The pooled median hides the fact that RODAS wins every cell where its structure is comparable.",
+      "evidence": "Section 6: fortran-hairer-rodas Joint 11, median 17.67x, min 0.02x, W/T/L 8/0/3. Section 4.3: IMEX-6 <=1e-8 RODAS 19.74 ms vs VigilODE 1.146 s (58.06x); <=1e-6 32.56x; <=1e-4 15.68x.",
+      "recommended_fix": "Report RODAS in two strata: 'unsplit banded O(n)' for IMEX-6, as a legitimate structure-exploiting competitor, and 'unsplit dense O(n^3)' for the periodic cases. Add a summary sentence stating VigilODE's systematic IMEX-6 losses to RODAS, SciPy BDF/Radau, rust_peer_sbdf2/3 and the Julia SBDF arms."
+    },
+    {
+      "id": "OPUS-F05",
+      "severity": "MINOR",
+      "component": "farkode_runner_create vs irkc/pirock step ceilings",
+      "issue": "FARKStepSetMaxNumSteps(50000) is a per-FARKStepEvolve-call limit, which with 13 output intervals allows up to about 650k total steps. IRKC and PIROCK are capped at 50,000 total steps. The MAX_STEPS ceilings are therefore not comparable across arms.",
+      "evidence": "'ierr = FARKStepSetMaxNumSteps(r%arkmem, 50000_c_long)' with a per-t_eval FARKStepEvolve loop. IRKC: 'if (sol%nsteps >= 50000)'. PIROCK: 'if (tot_nsteps >= 50000_c_int64_t)'.",
+      "recommended_fix": "Enforce one total-step ceiling across all ecosystems, for example by counting cumulative steps in the FARKode loop and stopping at 50,000 total. Alternatively, document the asymmetry."
+    },
+    {
+      "id": "OPUS-F06",
+      "severity": "MINOR",
+      "component": "farkode_run_once (ARK_NORMAL without stop time)",
+      "issue": "FARKStepEvolve in ARK_NORMAL mode with no ARKStepSetStopTime steps past tout and interpolates. The value at tf is therefore a Hermite-interpolated value, not a step endpoint. On the endpoint frontier FARKode (and C SUNDIALS, if configured the same way) carries interpolation error that the other arms do not, which biases slightly against SUNDIALS.",
+      "evidence": "'flag = FARKStepEvolve(r%arkmem, ctx%t_eval(k), r%yvec, tret, ARK_NORMAL)'. No FARKStepSetStopTime call appears in farkode_runner_create or farkode_run_once.",
+      "recommended_fix": "Call FARKStepSetStopTime(arkmem, tf) before the last interval, or for every interval if exact nodal values are wanted, in both the C and Fortran harnesses. Re-check the endpoint frontier."
+    },
+    {
+      "id": "OPUS-F07",
+      "severity": "MINOR",
+      "component": "malloc_counter_preload positive control",
+      "issue": "The positive control only exercises malloc(64). The zero-allocation claims for the FFTW, SPGMR and RODAS arms depend on the preload also catching calloc, realloc, posix_memalign/aligned_alloc/memalign (fftw_malloc uses posix_memalign), and gfortran ALLOCATE, which lowers to malloc but should be shown. The preload source was not in the evidence, so coverage cannot be checked.",
+      "evidence": "c_alloc_positive_control does only 'void *p = malloc(64)'; fortran_self_verify reports alloc_positive_control {calls:1, bytes:64}.",
+      "recommended_fix": "Add positive controls for calloc, realloc, posix_memalign, aligned_alloc, a Fortran ALLOCATE and fftw_malloc, each expecting at least 1 call. Include the preload source and its interposed symbol list in the evidence bundle."
+    },
+    {
+      "id": "OPUS-F08",
+      "severity": "MINOR",
+      "component": "Allocation-audit commensurability (Rust vs C/Fortran)",
+      "issue": "VigilODE's own zero-allocation evidence (Rust CountingAlloc over [0, 0.15*tf]) is weaker than the evidence held against competitors (LD_PRELOAD over the full [0, tf]). It would miss allocations that only appear later, such as lazy buffer growth after step-size changes, Krylov restart buffers, or history resizing.",
+      "evidence": "REPORT.md 1.1: 'Rust CountingAlloc audits [0, 0.15*tf] hot-loop allocations ... C & Fortran LD_PRELOAD interpose malloc over [0, tf]'.",
+      "recommended_fix": "Extend the Rust audit window to the full [0, tf] for every primary and peer arm, or justify the 15% window and add a full-window spot check."
+    },
+    {
+      "id": "OPUS-F09",
+      "severity": "MINOR",
+      "component": "ENVIRONMENT_LOCK.json provenance",
+      "issue": "Several settings that affect timing are not recorded. (a) RUSTFLAGS / target-cpu and the Cargo profile for VigilODE, while the Fortran harness is built with -march=native. (b) Which BLAS/LAPACK -lblas -llapack resolves to (reference vs OpenBLAS via update-alternatives). This decides RODAS's O(n^3) dense cells, which count as VigilODE wins. (c) The FFTW planner flag (ESTIMATE/MEASURE/PATIENT). (d) The distro build flags of libsundials/libklu. Also, the lock timestamp (03:09:39.643) is 0.1 s before the report timestamp (03:09:39.741), so the lock was written when the report was generated, not when measurements were taken.",
+      "evidence": "Lock 'timestamp_utc': '2026-12-03T03:09:39.643456+00:00'; report 'Generated At (UTC)': '2026-12-03T03:09:39.741319+00:00'. Link line '-llapack -lblas' with no BLAS identity recorded. No rust flags appear in the lock.",
+      "recommended_fix": "Write the lock at the start of measurement and store per-ecosystem run timestamps and git SHAs. Record the resolved libblas/liblapack paths, RUSTFLAGS and profile, the FFTW planner flags and the SUNDIALS build config. Re-run the RODAS dense cells against OpenBLAS if reference BLAS was used."
+    },
+    {
+      "id": "OPUS-F10",
+      "severity": "MINOR",
+      "component": "fetch_and_build_fortran_bench.sh reproducibility",
+      "issue": "'apt-get download libsundials-fortran-dev' does not pin a version, and the script checks no SHA before extracting the .mod files; the hash is only recorded afterwards. rodas.f and dc_lapack.f are fetched from a mutable 'master' branch URL (the SHA check would catch a change, but the fetch itself is not reproducible). The Julia and Python environments live in /tmp and are not durable.",
+      "evidence": "'apt-get download libsundials-fortran-dev >/dev/null' with no verify_sha; the deb SHA is only appended to FORTRAN_DEPS_SHA256SUMS. URLs contain '/ODEInterface.jl/master/src/rodas.f'. Lock 'project': '/tmp/imex_adversarial_ext/julia_proj'.",
+      "recommended_fix": "Pin 'libsundials-fortran-dev=6.4.1+dfsg1-3build4' and verify_sha the deb before dpkg-deb -x. Fetch from a commit-pinned URL. Archive the Julia Manifest and the Python lock file alongside the results."
+    },
+    {
+      "id": "OPUS-F11",
+      "severity": "MINOR",
+      "component": "REPORT.md stratified tables (W/T/L methodology)",
+      "issue": "The W/T/L columns and medians are computed only over jointly matched cells. Cells VigilODE fails (ADV-2/3/4 at the tightest targets) and cells a competitor wall-caps both drop out instead of counting as capability losses or wins. In 2A.3 the medians rest on survivors: IRKC 3 of 22 cells, PIROCK 13 of 31. Medians that small should not be headline numbers.",
+      "evidence": "Section 2A.3: fortran-irkc Joint 3 (median 66.57x), fortran-pirock Joint 13; Section 5: IRKC 19 WALL_CAP, PIROCK 18 WALL_CAP. Section 4.1: VigilODE UNMATCHED on ADV-2/ADV-3/ADV-4, with 13-17 competitors matching.",
+      "recommended_fix": "Add a 'capability W/L' column to every stratum: cells where only one side matched. Flag any stratum with Joint < 5 as 'insufficient sample' and do not show its median prominently."
+    },
+    {
+      "id": "OPUS-F12",
+      "severity": "MINOR",
+      "component": "REPORT.md Section 3 (Krylov track)",
+      "issue": "This table drops the +/-10% tie band used elsewhere (e.g. a 0.99x ratio counted as a loss rather than a noise tie). [Truncated verbatim at 360s agy print timeout during OPUS-F12.]",
+      "evidence": "REPORT.md Section 3 Wins / Losses column lacks +/-10% Tie column.",
+      "recommended_fix": "Use consistent W / +/-10% Tie / L columns in Section 3."
+    }
+  ],
+  "verified_strengths": [
+    "All 7 FARKode arms (FFTW, KLU, SPGMR) match C SUNDIALS ARKODE arms within timing noise with identical work ratios.",
+    "VigilODE losses and competitor wins are reported openly and completely."
+  ],
+  "note": "Raw agy Claude Opus 5.5 High response hit 360s print timeout mid-sentence on final MINOR finding OPUS-F12; findings OPUS-F01 through OPUS-F11 are preserved verbatim."
+}

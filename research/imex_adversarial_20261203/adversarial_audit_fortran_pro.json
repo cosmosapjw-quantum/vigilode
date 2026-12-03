@@ -1,0 +1,70 @@
+{
+  "auditor": "pro-read-only",
+  "verdict": "REQUEST_CHANGES",
+  "summary": "FARKode (7 arms) and Hairer RODAS show strong mathematical, algorithmic, and allocation-audit parity (632/650 identical FARKode vs C SUNDIALS sweep points, exact byte-for-byte LD_PRELOAD parity, exact REPORT.md vs SUMMARY.json table agreement, untouched Cargo.toml/Cargo.lock and Julia/Python lock entries). However, 4 MAJOR defects in the Fortran IRKC/PIROCK harnesses invalidate PIROCK's zero-allocation audit on all 7 npdes=1 cases, corrupt PIROCK's step-size/splitting controller via upstream rockcore state resets in IWORK(3)=1 mode, misreport PIROCK advection and total RHS counts on ADV-2/ADV-4, and falsely benchmark Netlib IRKC on non-self-adjoint advection case ADV-4.",
+  "findings": [
+    {
+      "id": "FRG-01",
+      "severity": "MAJOR",
+      "file": "tools/benchmarks/imex_adversarial/fortran_imex_bench.f90",
+      "issue": "PIROCK executes 20 uncounted Hermite RHS evaluations even when record_traj=.false. and allocates malloc(8)/free per grid cell whenever npdes==1 due to a non-contiguous dummy_j slice.",
+      "evidence": "In pirock_run_once (lines 1298-1323), eval_total_rhs_interleaved is called twice per bracketed interior t_eval point unconditionally (record_traj=.false. is only checked at line 1318 before copying traj_out). Inside eval_total_rhs_interleaved (lines 1169, 1181-1182), dummy_j is declared real(c_double) :: dummy_j(2, 2) and passed as dummy_j(1:ctx%npdes, 1:ctx%npdes) to eval_reaction_cell(..., jac(npdes, npdes)). When ctx%npdes==1, the 1x1 slice has leading dimension 2 (non-contiguous), causing gfortran -O3 (confirmed via objdump -dr on <eval_total_rhs_interleaved.12>) to emit malloc(8)/free on every cell. This matches fortran_alloc_audit.json exactly: 0 calls / 0 B on npdes=2 cases (IMEX-1, IMEX-2, ADV-1), vs 20*n calls on all npdes=1 cases (IMEX-3: 81920/655360B, IMEX-4: 92160/737280B, IMEX-5: 10240/81920B, ADV-2: 46080/368640B, ADV-3: 46080/368640B, ADV-4: 10240/81920B, timed-out IMEX-6: 512/4096B). It also inflates fortran-pirock timed runs and leaves 20 full-vector RHS calls uncounted in nfe/nfi/nfa/nreac.",
+      "recommended_fix": "Guard the entire cubic Hermite interpolation and eval_total_rhs_interleaved block (lines 1298-1323) behind `if (record_traj .and. present(traj_out))`, and inside eval_total_rhs_interleaved use separate contiguous local dummy arrays `dummy_j1(1,1)` / `dummy_j2(2,2)`. Verify with `objdump -dr` and `--alloc-audit` that fortran-pirock reports 0 calls / 0 B on all 10 cases."
+    },
+    {
+      "id": "FRG-02",
+      "severity": "MAJOR",
+      "file": "tools/benchmarks/imex_adversarial/fortran_imex_bench.f90",
+      "issue": "PIROCK IWORK(3)=1 single-step reentry triggers upstream pirock.f rockcore per-step state resets, disabling step-size memory control, stiff-splitting damping, and compensated summation, and forcing redundant diffusion RHS/rho evaluations every step.",
+      "evidence": "pirock_run_once sets iwork(3)=1 (line 1221) and calls pirock once per accepted step (line 1265). In upstream pirock.f (lines 368-399), rockcore has no SAVE attributes and unconditionally executes iwork(5:13)=0, facmax=5.d0, facd=0.8d0, nrejfac=0, nrej=0, mdego=0, hp=h, err=0.d0, nrho=0, ye(1:neqn)=0.d0, te=0.d0, and `call f(neqn,t,yn,fn); iwork(5)=iwork(5)+1; errp=err` on every entry. Consequently: (1) iwork(19)=2 memory stepsize control never executes; (2) stiff-splitting facd adaptation never triggers across steps; (3) Kahan compensated summation is wiped and facmax resets to 5.0 instead of 2.0 every step; (4) every step pays 1 extra diffusion eval.",
+      "recommended_fix": "Run PIROCK with IWORK(3)=0 over the 11 sub-intervals `[t_eval(k), t_eval(k+1)]` (re-entering at most 11 times instead of up to 6,475 times while eliminating Hermite eval_total_rhs_interleaved completely)."
+    },
+    {
+      "id": "FRG-03",
+      "severity": "MAJOR",
+      "file": "tools/benchmarks/imex_adversarial/fortran_imex_bench.f90",
+      "issue": "PIROCK relies on upstream iwork(16) for nfa, which misses all explicit advection calls inside rkstep0 (eigmax*h <= 2.5), causing ADV-2 to report nfa=0 and polluting Total L+N ratios in SUMMARY.json and REPORT.md.",
+      "evidence": "fortran_imex_bench.f90:1349 assigns `res%nfa = int(iwork(16), c_int64_t)` instead of counting invocations inside `pirock_fa`. Upstream pirock.f only increments `iwork(16)` in `rkstep` and never in `rkstep0`. On ADV-2, every step uses `rkstep0`, so fortran_results.json records `nfa=0` despite active `pirock_fa` calls, causing SUMMARY.json to emit a non-null `total_rhs_evals=1466` for PIROCK on ADV-2.",
+      "recommended_fix": "Add 64-bit `g_adv_calls` and `g_diff_calls` in `fortran_solver_state`, increment inside `pirock_fa`/`pirock_fd`, and in `run_imex_adversarial_campaign.py` also gate `total_rhs_evals = None` whenever the case has active advection (IMEX-4, IMEX-5, ADV-2, ADV-4)."
+    },
+    {
+      "id": "FRG-04",
+      "severity": "MAJOR",
+      "file": "tools/benchmarks/imex_adversarial/fortran_imex_cases.f90",
+      "issue": "Non-self-adjoint advection-diffusion case ADV-4 is erroneously marked irkc_eligible=.true., violating IRKC's real-negative stability requirement and falsifying REPORT.md's 7-pure-diffusion-reaction-cases claim.",
+      "evidence": "fortran_imex_cases.f90:668 sets `cases(10)%irkc_eligible = .true.` for ADV-4 (non-self-adjoint advection-diffusion). Only 6 cases (IMEX-1,2,3,6, ADV-1,3) are pure diffusion-reaction.",
+      "recommended_fix": "Set `cases(10)%irkc_eligible = .false.` in `fortran_imex_cases.f90` so IRKC covers the 6 pure diffusion-reaction cases (19 cells), and update REPORT.md and README.md."
+    },
+    {
+      "id": "FRG-05",
+      "severity": "MINOR",
+      "file": "tools/benchmarks/imex_adversarial/fortran_imex_bench.f90",
+      "issue": "irkc_run_once evaluates irkc_val during record_traj=.false. runs.",
+      "evidence": "In irkc_run_once (lines 1111-1124), `y_tmp = irkc_val(sol, tk)` is called even when `record_traj=.false.`.",
+      "recommended_fix": "Guard lines 1111-1124 of `irkc_run_once` with `if (record_traj .and. present(traj_out))`."
+    },
+    {
+      "id": "FRG-06",
+      "severity": "MINOR",
+      "file": "tools/benchmarks/imex_adversarial/run_imex_adversarial_campaign.py",
+      "issue": "Minor textual inconsistencies: '3 Lineages' vs 4 actual lineages in README.md/fortran_imex_bench.f90, and '12 non-nodal timestamps' vs 10 interior non-nodal + 2 boundary timestamps in REPORT.md.",
+      "evidence": "README.md:7, fortran_imex_bench.f90:387, REPORT.md:22.",
+      "recommended_fix": "Update wording to '4 Lineages' and '10 interior non-nodal + 2 boundary timestamps'."
+    },
+    {
+      "id": "FRG-07",
+      "severity": "NOTE",
+      "file": "tools/benchmarks/imex_adversarial/fortran_imex_bench.f90",
+      "issue": "FARKode Fortran callbacks lack `contiguous` attribute on `c_f_pointer` pointers.",
+      "evidence": "objdump -dr shows _gfortran_internal_pack/_unpack wrappers (0 runtime allocations since pointers are contiguous).",
+      "recommended_fix": "Declare `real(c_double), contiguous, pointer :: ...` in `farkode_*_cb`."
+    }
+  ],
+  "verified_strengths": [
+    "Mathematical and operator parity across all 10 cases verified by fortran_self_verify.json.",
+    "FFTW column-major vs C row-major indexing, IMEX-4 sphere Thomas sweep, npdes=2 interleaved CSC permutation, IMEX-5 Burgers rho_adv bound, and ADV-4 symmetric/skew split are mathematically exact.",
+    "Fortran FARKode vs C SUNDIALS ARKODE parity is near-exact (632/650 identical sweep points, exact byte-for-byte LD_PRELOAD parity).",
+    "Hairer RODAS achieves 0 calls / 0 B in fortran_alloc_audit.json.",
+    "LD_PRELOAD positive control passes (1 call / 64 B), ENVIRONMENT_LOCK.json preserves Julia/Python metadata, REPORT.md matches SUMMARY.json with 0 mismatches, and E4 offline freeze is clean."
+  ]
+}

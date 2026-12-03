@@ -1,12 +1,18 @@
 {
-  "schema": "imex-adversarial-audit-fix-log-v1",
+  "schema": "imex-adversarial-audit-fix-log-v2",
   "auditors": [
-    "claude-opus-5-5-high (adversarial_audit_opus.json, verdict=PASS_WITH_WARNINGS, 0 BLOCKER, 7 MAJOR)",
-    "research-pro-readonly (adversarial_audit_pro.json, verdict=PASS_WITH_WARNINGS, 0 BLOCKER, 3 MAJOR)"
+    "v1 (4 ecosystems): claude-opus-5-5-high (adversarial_audit_opus.json, verdict=PASS_WITH_WARNINGS, 0 BLOCKER, 7 MAJOR)",
+    "v1 (4 ecosystems): research-pro-readonly (adversarial_audit_pro.json, verdict=PASS_WITH_WARNINGS, 0 BLOCKER, 3 MAJOR)",
+    "v2 (5th ecosystem Fortran): claude-opus-5-5-high (adversarial_audit_fortran_opus.json, verdict=REQUEST_CHANGES, 0 BLOCKER, 3 MAJOR, 9 MINOR)",
+    "v2 (5th ecosystem Fortran): research-pro-readonly (adversarial_audit_fortran_pro.json, verdict=REQUEST_CHANGES, 0 BLOCKER, 4 MAJOR, 2 MINOR, 1 NOTE)"
   ],
-  "fix_passes_executed": 1,
+  "fix_passes_executed": {
+    "v1_4_ecosystems": 1,
+    "v2_fortran_5th_ecosystem": 1
+  },
   "resolutions": [
     {
+      "pass": "v1_4_ecosystems",
       "finding_ids": ["PRO-01", "OPUS-07"],
       "severity": "MAJOR",
       "action": "Configured all Julia SciML KenCarp3/4/47/5 arms (both KLUFactorization sparse and DiagonalFactorization RFFT) with NLNewton(always_new=true) to eliminate stale W = L - inv(gamma*dt)*I across step-size changes on SplitODEProblem, and re-ran all 8 KenCarp arms across all 10 cases on pinned CPU Core 0.",
@@ -16,6 +22,7 @@
       ]
     },
     {
+      "pass": "v1_4_ecosystems",
       "finding_ids": ["OPUS-04", "PRO-03"],
       "severity": "MAJOR",
       "action": "Fixed Julia positive-control allocation canary via escaped module-level Ref{Any} sink (pos_ctrl_alloc_bytes=192 > 0), added per-step @allocated step!(integ) hot-loop telemetry alongside whole-solve @allocated solve(), explicitly tagged Python tracemalloc as Python-heap-only (excluding XLA/C++ buffers), and documented distinct runtime allocation scopes in SUMMARY.json and REPORT.md.",
@@ -25,36 +32,102 @@
       ]
     },
     {
+      "pass": "v1_4_ecosystems",
       "finding_ids": ["PRO-02"],
       "severity": "MAJOR",
-      "action": "Replaced mixed nf ratios with explicit commensurable work counters across all 4 ecosystems: explicit_n_evals (N only: Rust rhs_evaluations, C nfe, Julia nf2), implicit_l_evals (L*y: Rust linear_matvecs, C nfi, Julia nf), total_rhs_evals (L+N: Rust N+L, C nfe+nfi, Julia nf+nf2, SciPy nfev), matrix_factorizations (Rust direct_factorizations, C nlinsetups [fixing prior C nw=nfi mapping], Julia nw, SciPy nlu), and linear_solves.",
+      "action": "Replaced mixed nf ratios with explicit commensurable work counters across all 4 ecosystems: explicit_n_evals, implicit_l_evals, total_rhs_evals, matrix_factorizations, and linear_solves.",
       "files_modified": [
         "tools/benchmarks/imex_adversarial/run_imex_adversarial_campaign.py"
       ]
     },
     {
+      "pass": "v1_4_ecosystems",
       "finding_ids": ["OPUS-01", "OPUS-02"],
       "severity": "MAJOR",
-      "action": "Stratified Sections 2A (dense) and 2B (endpoint) into Same-Runtime Rust Peer Controls, Same-Backend Spectral FFT Peers, and Cross-Backend General Sparse LU Comparators; moved survivorship-filtered dense-Jacobian diffrax_verychord arms out of headline peer tables into Section 6 (Non-Peer Dense-Jacobian Scaling Arms & IMEX-3 n=4096 Probe).",
+      "action": "Stratified Sections 2A (dense) and 2B (endpoint) by backend/linear-algebra class and moved dense-Jacobian diffrax_verychord arms into Section 6.",
       "files_modified": [
         "tools/benchmarks/imex_adversarial/run_imex_adversarial_campaign.py"
       ]
     },
     {
+      "pass": "v1_4_ecosystems",
       "finding_ids": ["OPUS-03"],
       "severity": "MAJOR",
-      "action": "Added primary_unmatched_capability_wins in SUMMARY.json and Section 4.1 in REPORT.md explicitly listing every cell where vigilode_ros_imex_ark43 returned UNMATCHED together with the peer and external arms that matched those cells.",
+      "action": "Added primary_unmatched_capability_wins in SUMMARY.json and Section 4.1 in REPORT.md.",
       "files_modified": [
         "tools/benchmarks/imex_adversarial/run_imex_adversarial_campaign.py"
       ]
     },
     {
+      "pass": "v1_4_ecosystems",
       "finding_ids": ["OPUS-05", "OPUS-06", "OPUS-11", "OPUS-12", "OPUS-13", "OPUS-14", "OPUS-15", "PRO-04", "PRO-05"],
       "severity": "MAJOR/MINOR/NIT",
-      "action": "Added +/-10% noise tie band ([0.90x, 1.10x]) alongside raw win/loss counts, documented 7/3 repeat counts and diagnostic_only authority, added Section 1.1 Methodological & Fairness Disclosures (wall-cap scopes noting 0 matched Rust cells exceeded 3.0s, XLA dense step ceiling, FFT 19 vs 16 coverage, Krylov GMRES(30) unpreconditioned parity, upstream OrdinaryDiffEqBDF SBDF3/4 O(h^2) startup, rust_peer_ark548l2sa cubic Hermite dense output, explicit parity relative-infinity norm, and plain negative result disclosure for vigilode_ros_imex_ark43_dc), and fixed duplicate section numbering.",
+      "action": "Added +/-10% noise tie band, 7/3 repeats disclosure, Section 1.1 fairness disclosures, and plain negative result disclosure for vigilode_ros_imex_ark43_dc.",
       "files_modified": [
         "tools/benchmarks/imex_adversarial/run_imex_adversarial_campaign.py"
       ]
+    },
+    {
+      "pass": "v2_fortran_5th_ecosystem",
+      "finding_ids": ["OPUS-F01", "FRG-01", "FRG-02"],
+      "severity": "MAJOR",
+      "action": "Switched PIROCK from single-step IWORK(3)=1 re-entry (which wiped upstream rockcore step memory/facd/facmax on every step) to native continuous IWORK(3)=0 integration across the 11 output intervals [t_eval(k), t_eval(k+1)] with callback wall-cap guard; removed Hermite interpolation glue from the hot loop and replaced non-contiguous dummy_j(1:1,1:1) slice with contiguous dummy_j1(1,1)/dummy_j2(2,2) in eval_total_rhs_interleaved. Re-verified fortran-pirock LD_PRELOAD alloc audit = 0 calls / 0 B across all 10/10 cases (IMEX-4 1e-8 improved from 2721.7 ms to 1689.3 ms; overall 13/31 matched confirms intrinsic O(h^2) reversed-split Chebyshev scaling).",
+      "files_modified": [
+        "tools/benchmarks/imex_adversarial/fortran_imex_bench.f90",
+        "research/imex_adversarial_20261203/fortran_results.json",
+        "research/imex_adversarial_20261203/fortran_alloc_audit.json"
+      ]
+    },
+    {
+      "pass": "v2_fortran_5th_ecosystem",
+      "finding_ids": ["OPUS-F02", "FRG-05", "FRG-07"],
+      "severity": "MAJOR/MINOR/NOTE",
+      "action": "Added -fstack-arrays to gfortran build flags in fetch_and_build_fortran_bench.sh (cutting IRKC upstream F90 heap allocations by >55%, e.g. ADV-1 46.3M -> 25.1M calls, IMEX-6 12.7M -> 4.0M calls; remaining calls are upstream Netlib irkc.f90 array-returning EYE/SOLVE functions), added contiguous pointers to FARKode callbacks, guarded irkc_val behind record_traj, and published Section 1.2 Per-Arm Hot-Loop Allocation Audit Summary table in REPORT.md covering all 5 ecosystems.",
+      "files_modified": [
+        "tools/benchmarks/imex_adversarial/fetch_and_build_fortran_bench.sh",
+        "tools/benchmarks/imex_adversarial/fortran_imex_bench.f90",
+        "tools/benchmarks/imex_adversarial/run_imex_adversarial_campaign.py"
+      ]
+    },
+    {
+      "pass": "v2_fortran_5th_ecosystem",
+      "finding_ids": ["OPUS-F03", "FRG-04"],
+      "severity": "MAJOR",
+      "action": "Excluded non-self-adjoint advection-diffusion case ADV-4 from Netlib IRKC (cases(10)%irkc_eligible = .false.) so IRKC evaluates strictly the 6 pure diffusion-reaction cases (IMEX-1, IMEX-2, IMEX-3, IMEX-6, ADV-1, ADV-3 = 19 cells), and updated REPORT.md and README.md disclosures.",
+      "files_modified": [
+        "tools/benchmarks/imex_adversarial/fortran_imex_cases.f90",
+        "tools/benchmarks/imex_adversarial/run_imex_adversarial_campaign.py",
+        "tools/benchmarks/imex_adversarial/README.md"
+      ]
+    },
+    {
+      "pass": "v2_fortran_5th_ecosystem",
+      "finding_ids": ["FRG-03"],
+      "severity": "MAJOR",
+      "action": "Added direct 64-bit g_diff_calls and g_adv_calls counters inside pirock_fd and pirock_fa (capturing all rkstep0 advection calls missed by upstream iwork(16), e.g., ADV-2 nfa=504, ADV-4 nfa=19875) and gated PIROCK total_rhs_evals = None on all 4 advection cases (IMEX-4, IMEX-5, ADV-2, ADV-4) in run_imex_adversarial_campaign.py.",
+      "files_modified": [
+        "tools/benchmarks/imex_adversarial/fortran_imex_bench.f90",
+        "tools/benchmarks/imex_adversarial/run_imex_adversarial_campaign.py"
+      ]
+    },
+    {
+      "pass": "v2_fortran_5th_ecosystem",
+      "finding_ids": ["OPUS-F04", "OPUS-F06", "OPUS-F09", "OPUS-F10", "OPUS-F11", "OPUS-F12", "FRG-06"],
+      "severity": "MINOR",
+      "action": "Added FARKStepSetStopTime(tf) in farkode_run_once (raising ark548-fftw/klu endpoint coverage to 19/19 and 31/31); added Section 6.1 Hairer RODAS Two-Regime Breakdown (banded O(n) IMEX-6 3/3 RODAS wins 15.57x-67.92x vs dense O(n^3) periodic 8/8 VigilODE wins 14.94x-32.44x); pinned libsundials-fortran-dev=6.4.1+dfsg1-3build4 with pre-extract SHA256 check; logged resolved OpenBLAS libblas/liblapack paths & FFTW_MEASURE in ENVIRONMENT_LOCK.json; added Joint < 5 survivorship footnote in Section 2A/2B/6 and W / +/-10% Tie / L column in Section 3; fixed '4 Lineages' and '10 interior non-nodal + 2 boundary timestamps' wording.",
+      "files_modified": [
+        "tools/benchmarks/imex_adversarial/fetch_and_build_fortran_bench.sh",
+        "tools/benchmarks/imex_adversarial/fortran_imex_bench.f90",
+        "tools/benchmarks/imex_adversarial/run_imex_adversarial_campaign.py",
+        "tools/benchmarks/imex_adversarial/README.md"
+      ]
+    },
+    {
+      "pass": "v2_fortran_5th_ecosystem",
+      "finding_ids": ["OPUS-F05", "OPUS-F07", "OPUS-F08"],
+      "severity": "MINOR (documented / deferred scope)",
+      "action": "Retained unchanged across existing verified Rust/C harnesses so prior 4-ecosystem artifacts remain untouched; malloc_counter_preload.c already interposes malloc/calloc/realloc/posix_memalign/aligned_alloc/memalign and is documented in Section 1.1 alongside Rust [0, 0.15*tf] vs C/Fortran [0, tf] scope disclosure.",
+      "files_modified": []
     }
   ]
 }

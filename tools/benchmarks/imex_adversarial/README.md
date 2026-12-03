@@ -3,7 +3,12 @@
 Compares **VigilODE (`ros_imex_ark43` / FRG)** against adversarial external IMEX & stiff ODE comparators across 10 benchmark PDE/ODE models (`IMEX-1..6`, `ADV-1..4`):
 
 - **Rust (VigilODE)**: `imex_adversarial_bench` (`--export-fixtures`, `--run-rust`)
-- **C (SUNDIALS ARKODE + FFTW3)**: `c_sundials_imex_bench` (timing + `LD_PRELOAD` allocation interposition `--alloc-audit`)
+- **C (SUNDIALS ARKODE + FFTW3)**: [`sundials_arkode_bench.c`](sundials_arkode_bench.c) (timing + `LD_PRELOAD` allocation interposition `--alloc-audit`)
+- **Fortran (`gfortran -O3 -march=native -fstack-arrays` — 4 Lineages, 10 Arms)**: [`fortran_imex_bench.f90`](fortran_imex_bench.f90), [`fortran_imex_cases.f90`](fortran_imex_cases.f90), [`farkode_linsol_bridge.c`](farkode_linsol_bridge.c), built reproducibly via [`fetch_and_build_fortran_bench.sh`](fetch_and_build_fortran_bench.sh) (third-party Fortran sources verified by SHA256 under `/tmp/imex_adversarial_ext/fortran_deps/`):
+  - **SUNDIALS v6.4.1 Fortran 2003 `FARKode`**: `ARK324/436/548` + `fftw3.f03`/Thomas (`19` cells), `ARK436/548` + `FSUNLinSol_KLU` (`31` cells), `ARK436/548` + `FSUNLinSol_SPGMR` (`15` cells)
+  - **Netlib `IRKC`** (Shampine–Sommeijer–Verwer 2006): Reversed-split explicit Chebyshev diffusion + implicit cell-local reaction + `IRKC_VAL` dense output on the 6 pure diffusion-reaction cases (`19` cells; non-self-adjoint `ADV-4` excluded)
+  - **Abdulle–Vilmart `PIROCK`** (2013): 3-way partitioned diffusion `F_D` + advection `F_A` + cell-local implicit reaction `F_R` across all 10 cases (`31` cells, native `IWORK(3)=0` controller across output intervals)
+  - **Hairer & Wanner `RODAS`** (`rodas.f` + `dc_lapack.f` + OpenBLAS/LAPACK): Unsplit Rosenbrock 4(3) with analytical banded (`IMEX-6`) / dense (`IMEX-5, ADV-1, ADV-4`) Jacobian + `DFX` + `CONTRO` (`12` cells)
 - **Julia (SciML `OrdinaryDiffEq` + `FFTW` + `SparseArrays`)**: [`julia_sciml_imex_bench.jl`](julia_sciml_imex_bench.jl)
   - Adaptive sparse CSC (`UMFPACK`) & 2D RFFT `Diagonal` spectral: `KenCarp3`, `KenCarp4`, `KenCarp47`, `KenCarp5`
   - Fixed-step sparse & 2D RFFT `Diagonal` spectral (`[20..5120]`): `IMEXSSP222`, `IMEXSSP3433`, `SBDF2`, `SBDF3`, `SBDF4`
@@ -14,7 +19,8 @@ Compares **VigilODE (`ros_imex_ark43` / FRG)** against adversarial external IMEX
 
 ## E4 Offline Freeze Isolation
 
-All external comparators (Julia `OrdinaryDiffEq` / `FFTW` / `Sundials` and Python `jax` / `diffrax` / `scipy`) live in isolated external environments under `/tmp/imex_adversarial_ext/`:
+All external comparators (Fortran deps, Julia `OrdinaryDiffEq` / `FFTW` / `Sundials`, and Python `jax` / `diffrax` / `scipy`) live in isolated external environments under `/tmp/imex_adversarial_ext/`:
+- **Fortran deps & binary**: `/tmp/imex_adversarial_ext/fortran_deps` & `/tmp/imex_adversarial_ext/fortran_imex_bench`
 - **Julia project**: `/tmp/imex_adversarial_ext/julia_proj`
 - **Python venv**: `/tmp/imex_adversarial_ext/py_venv`
 - **Fixtures**: `/tmp/imex_adversarial_ext/fixtures`

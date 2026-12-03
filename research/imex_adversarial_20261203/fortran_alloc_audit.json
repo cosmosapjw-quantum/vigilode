@@ -1,0 +1,1621 @@
+{
+  "schema": "vigilode-imex-adversarial-fortran-v1",
+  "ecosystem": "fortran_imex",
+  "timing_authority": "diagnostic_only",
+  "alloc_audit_enabled": true,
+  "alloc_preload_detected": true,
+  "alloc_positive_control": {"calls": 1, "bytes": 64},
+  "warmups": 2,
+  "blocks": 7,
+  "rtol_ladder": [ 1.000E-02,  3.000E-03,  1.000E-03,  3.000E-04,  1.000E-04,  3.000E-05,  1.000E-05,  3.000E-06,  1.000E-06,  3.000E-07,  1.000E-07,  3.000E-08,  1.000E-08,  1.000E-09],
+  "targets": [1.0e-4, 1.0e-6, 1.0e-8, 1.0e-9],
+  "self_verify": {
+    "passed": true,
+    "max_l_csc_parity_err":  1.372675E-12,
+    "max_n_y0_parity_err":  2.771296E-14,
+    "max_split_roundtrip_err":  1.019090E-12,
+    "max_fftw_operator_parity_err":  1.669086E-14,
+    "max_rodas_jac_fd_err":  1.193836E-09,
+    "max_rodas_dfx_fd_err":  4.305483E-07,
+    "fftw_vs_klu_imex3_rel_l2_diff": null,
+    "fftw_vs_klu_imex4_rel_l2_diff": null
+  },
+  "cases": [
+    {
+      "case_id": "IMEX-1",
+      "n": 8192,
+      "nnz": 40960,
+      "tf":  5.00000000000E-01,
+      "linear_kind": "separable_block_2d",
+      "supports_krylov_track": false,
+      "arms": {
+        "fortran-farkode-ark324-fftw": {
+          "backend": "farkode_fftw",
+          "table": "ARK324L2SA",
+          "peer_tier": "same_backend_spectral_fft",
+          "setup_ms":      55.823017,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark436-fftw": {
+          "backend": "farkode_fftw",
+          "table": "ARK436L2SA",
+          "peer_tier": "same_backend_spectral_fft",
+          "setup_ms":      55.789424,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark548-fftw": {
+          "backend": "farkode_fftw",
+          "table": "ARK548L2SA",
+          "peer_tier": "same_backend_spectral_fft",
+          "setup_ms":      55.788642,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark436-klu": {
+          "backend": "farkode_klu",
+          "table": "ARK436L2SA",
+          "peer_tier": "cross_backend_general_sparse",
+          "setup_ms":       0.071184,
+          "hot_loop_alloc_calls": 31,
+          "hot_loop_alloc_bytes": 29093720,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark548-klu": {
+          "backend": "farkode_klu",
+          "table": "ARK548L2SA",
+          "peer_tier": "cross_backend_general_sparse",
+          "setup_ms":       0.083087,
+          "hot_loop_alloc_calls": 31,
+          "hot_loop_alloc_bytes": 29093720,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-irkc": {
+          "backend": "irkc_chebyshev",
+          "table": "IRKC-2(1)",
+          "peer_tier": "reversed_split_imex_chebyshev",
+          "setup_ms":       0.000000,
+          "hot_loop_alloc_calls": 19169284,
+          "hot_loop_alloc_bytes": 460324864,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-pirock": {
+          "backend": "pirock_chebyshev",
+          "table": "PIROCK-2",
+          "peer_tier": "reversed_split_imex_chebyshev",
+          "setup_ms":       0.000000,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        }
+      }
+    },
+    {
+      "case_id": "IMEX-2",
+      "n": 8192,
+      "nnz": 40960,
+      "tf":  5.00000000000E-01,
+      "linear_kind": "separable_block_2d",
+      "supports_krylov_track": false,
+      "arms": {
+        "fortran-farkode-ark324-fftw": {
+          "backend": "farkode_fftw",
+          "table": "ARK324L2SA",
+          "peer_tier": "same_backend_spectral_fft",
+          "setup_ms":       0.089469,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark436-fftw": {
+          "backend": "farkode_fftw",
+          "table": "ARK436L2SA",
+          "peer_tier": "same_backend_spectral_fft",
+          "setup_ms":       0.079099,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark548-fftw": {
+          "backend": "farkode_fftw",
+          "table": "ARK548L2SA",
+          "peer_tier": "same_backend_spectral_fft",
+          "setup_ms":       0.080932,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark436-klu": {
+          "backend": "farkode_klu",
+          "table": "ARK436L2SA",
+          "peer_tier": "cross_backend_general_sparse",
+          "setup_ms":       0.058069,
+          "hot_loop_alloc_calls": 31,
+          "hot_loop_alloc_bytes": 29093720,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark548-klu": {
+          "backend": "farkode_klu",
+          "table": "ARK548L2SA",
+          "peer_tier": "cross_backend_general_sparse",
+          "setup_ms":       0.093837,
+          "hot_loop_alloc_calls": 31,
+          "hot_loop_alloc_bytes": 29093720,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-irkc": {
+          "backend": "irkc_chebyshev",
+          "table": "IRKC-2(1)",
+          "peer_tier": "reversed_split_imex_chebyshev",
+          "setup_ms":       0.000000,
+          "hot_loop_alloc_calls": 7577604,
+          "hot_loop_alloc_bytes": 182124544,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-pirock": {
+          "backend": "pirock_chebyshev",
+          "table": "PIROCK-2",
+          "peer_tier": "reversed_split_imex_chebyshev",
+          "setup_ms":       0.000000,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        }
+      }
+    },
+    {
+      "case_id": "IMEX-3",
+      "n": 4096,
+      "nnz": 20480,
+      "tf":  5.00000000000E-01,
+      "linear_kind": "separable_2d",
+      "supports_krylov_track": true,
+      "arms": {
+        "fortran-farkode-ark324-fftw": {
+          "backend": "farkode_fftw",
+          "table": "ARK324L2SA",
+          "peer_tier": "same_backend_spectral_fft",
+          "setup_ms":       0.082255,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark436-fftw": {
+          "backend": "farkode_fftw",
+          "table": "ARK436L2SA",
+          "peer_tier": "same_backend_spectral_fft",
+          "setup_ms":       0.058601,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark548-fftw": {
+          "backend": "farkode_fftw",
+          "table": "ARK548L2SA",
+          "peer_tier": "same_backend_spectral_fft",
+          "setup_ms":       0.055896,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark436-klu": {
+          "backend": "farkode_klu",
+          "table": "ARK436L2SA",
+          "peer_tier": "cross_backend_general_sparse",
+          "setup_ms":       0.029105,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 14678152,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark548-klu": {
+          "backend": "farkode_klu",
+          "table": "ARK548L2SA",
+          "peer_tier": "cross_backend_general_sparse",
+          "setup_ms":       0.034545,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 14678152,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark436-spgmr": {
+          "backend": "farkode_spgmr",
+          "table": "ARK436L2SA",
+          "peer_tier": "matrix_free_krylov",
+          "setup_ms":       0.027812,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark548-spgmr": {
+          "backend": "farkode_spgmr",
+          "table": "ARK548L2SA",
+          "peer_tier": "matrix_free_krylov",
+          "setup_ms":       0.021040,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-irkc": {
+          "backend": "irkc_chebyshev",
+          "table": "IRKC-2(1)",
+          "peer_tier": "reversed_split_imex_chebyshev",
+          "setup_ms":       0.000000,
+          "hot_loop_alloc_calls": 16515076,
+          "hot_loop_alloc_bytes": 132251648,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-pirock": {
+          "backend": "pirock_chebyshev",
+          "table": "PIROCK-2",
+          "peer_tier": "reversed_split_imex_chebyshev",
+          "setup_ms":       0.000000,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        }
+      }
+    },
+    {
+      "case_id": "IMEX-4",
+      "n": 4608,
+      "nnz": 22848,
+      "tf":  2.00000000000E-01,
+      "linear_kind": "separable_sphere",
+      "supports_krylov_track": false,
+      "arms": {
+        "fortran-farkode-ark324-fftw": {
+          "backend": "farkode_fftw",
+          "table": "ARK324L2SA",
+          "peer_tier": "same_backend_spectral_fft",
+          "setup_ms":      81.927837,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark436-fftw": {
+          "backend": "farkode_fftw",
+          "table": "ARK436L2SA",
+          "peer_tier": "same_backend_spectral_fft",
+          "setup_ms":      81.921675,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark548-fftw": {
+          "backend": "farkode_fftw",
+          "table": "ARK548L2SA",
+          "peer_tier": "same_backend_spectral_fft",
+          "setup_ms":      81.919521,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark436-klu": {
+          "backend": "farkode_klu",
+          "table": "ARK436L2SA",
+          "peer_tier": "cross_backend_general_sparse",
+          "setup_ms":       0.036849,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 14023984,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark548-klu": {
+          "backend": "farkode_klu",
+          "table": "ARK548L2SA",
+          "peer_tier": "cross_backend_general_sparse",
+          "setup_ms":       0.039474,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 14023984,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-pirock": {
+          "backend": "pirock_chebyshev",
+          "table": "PIROCK-2",
+          "peer_tier": "reversed_split_imex_chebyshev",
+          "setup_ms":       0.000000,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        }
+      }
+    },
+    {
+      "case_id": "IMEX-5",
+      "n": 512,
+      "nnz": 1536,
+      "tf":  2.00000000000E-01,
+      "linear_kind": "sparse_1d",
+      "supports_krylov_track": true,
+      "arms": {
+        "fortran-farkode-ark436-klu": {
+          "backend": "farkode_klu",
+          "table": "ARK436L2SA",
+          "peer_tier": "cross_backend_general_sparse",
+          "setup_ms":       0.025969,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 736000,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark548-klu": {
+          "backend": "farkode_klu",
+          "table": "ARK548L2SA",
+          "peer_tier": "cross_backend_general_sparse",
+          "setup_ms":       0.016401,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 736000,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark436-spgmr": {
+          "backend": "farkode_spgmr",
+          "table": "ARK436L2SA",
+          "peer_tier": "matrix_free_krylov",
+          "setup_ms":       0.036538,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark548-spgmr": {
+          "backend": "farkode_spgmr",
+          "table": "ARK548L2SA",
+          "peer_tier": "matrix_free_krylov",
+          "setup_ms":       0.014127,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-pirock": {
+          "backend": "pirock_chebyshev",
+          "table": "PIROCK-2",
+          "peer_tier": "reversed_split_imex_chebyshev",
+          "setup_ms":       0.000000,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-hairer-rodas": {
+          "backend": "hairer_rodas",
+          "table": "RODAS-4(3)",
+          "peer_tier": "non_peer_dense_scaling",
+          "setup_ms":       0.000000,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        }
+      }
+    },
+    {
+      "case_id": "IMEX-6",
+      "n": 256,
+      "nnz": 766,
+      "tf":  5.00000000000E-01,
+      "linear_kind": "sparse_1d",
+      "supports_krylov_track": true,
+      "arms": {
+        "fortran-farkode-ark436-klu": {
+          "backend": "farkode_klu",
+          "table": "ARK436L2SA",
+          "peer_tier": "cross_backend_general_sparse",
+          "setup_ms":       0.026790,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 359408,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark548-klu": {
+          "backend": "farkode_klu",
+          "table": "ARK548L2SA",
+          "peer_tier": "cross_backend_general_sparse",
+          "setup_ms":       0.018185,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 359408,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark436-spgmr": {
+          "backend": "farkode_spgmr",
+          "table": "ARK436L2SA",
+          "peer_tier": "matrix_free_krylov",
+          "setup_ms":       0.015620,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark548-spgmr": {
+          "backend": "farkode_spgmr",
+          "table": "ARK548L2SA",
+          "peer_tier": "matrix_free_krylov",
+          "setup_ms":       0.017813,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-irkc": {
+          "backend": "irkc_chebyshev",
+          "table": "IRKC-2(1)",
+          "peer_tier": "reversed_split_imex_chebyshev",
+          "setup_ms":       0.000000,
+          "hot_loop_alloc_calls": 3979780,
+          "hot_loop_alloc_bytes": 31846400,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-pirock": {
+          "backend": "pirock_chebyshev",
+          "table": "PIROCK-2",
+          "peer_tier": "reversed_split_imex_chebyshev",
+          "setup_ms":       0.000000,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-hairer-rodas": {
+          "backend": "hairer_rodas",
+          "table": "RODAS-4(3)",
+          "peer_tier": "non_peer_dense_scaling",
+          "setup_ms":       0.000000,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        }
+      }
+    },
+    {
+      "case_id": "ADV-1",
+      "n": 512,
+      "nnz": 1536,
+      "tf":  1.50000000000E-01,
+      "linear_kind": "sparse_1d",
+      "supports_krylov_track": true,
+      "arms": {
+        "fortran-farkode-ark436-klu": {
+          "backend": "farkode_klu",
+          "table": "ARK436L2SA",
+          "peer_tier": "cross_backend_general_sparse",
+          "setup_ms":       0.038292,
+          "hot_loop_alloc_calls": 31,
+          "hot_loop_alloc_bytes": 719536,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark548-klu": {
+          "backend": "farkode_klu",
+          "table": "ARK548L2SA",
+          "peer_tier": "cross_backend_general_sparse",
+          "setup_ms":       0.018154,
+          "hot_loop_alloc_calls": 31,
+          "hot_loop_alloc_bytes": 719536,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark436-spgmr": {
+          "backend": "farkode_spgmr",
+          "table": "ARK436L2SA",
+          "peer_tier": "matrix_free_krylov",
+          "setup_ms":       0.011812,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark548-spgmr": {
+          "backend": "farkode_spgmr",
+          "table": "ARK548L2SA",
+          "peer_tier": "matrix_free_krylov",
+          "setup_ms":       0.017784,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-irkc": {
+          "backend": "irkc_chebyshev",
+          "table": "IRKC-2(1)",
+          "peer_tier": "reversed_split_imex_chebyshev",
+          "setup_ms":       0.000000,
+          "hot_loop_alloc_calls": 25130244,
+          "hot_loop_alloc_bytes": 603142144,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-pirock": {
+          "backend": "pirock_chebyshev",
+          "table": "PIROCK-2",
+          "peer_tier": "reversed_split_imex_chebyshev",
+          "setup_ms":       0.000000,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-hairer-rodas": {
+          "backend": "hairer_rodas",
+          "table": "RODAS-4(3)",
+          "peer_tier": "non_peer_dense_scaling",
+          "setup_ms":       0.000000,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        }
+      }
+    },
+    {
+      "case_id": "ADV-2",
+      "n": 2304,
+      "nnz": 11520,
+      "tf":  3.50000000000E-01,
+      "linear_kind": "separable_2d",
+      "supports_krylov_track": false,
+      "arms": {
+        "fortran-farkode-ark324-fftw": {
+          "backend": "farkode_fftw",
+          "table": "ARK324L2SA",
+          "peer_tier": "same_backend_spectral_fft",
+          "setup_ms":      91.072305,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark436-fftw": {
+          "backend": "farkode_fftw",
+          "table": "ARK436L2SA",
+          "peer_tier": "same_backend_spectral_fft",
+          "setup_ms":      91.062787,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark548-fftw": {
+          "backend": "farkode_fftw",
+          "table": "ARK548L2SA",
+          "peer_tier": "same_backend_spectral_fft",
+          "setup_ms":      91.059531,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark436-klu": {
+          "backend": "farkode_klu",
+          "table": "ARK436L2SA",
+          "peer_tier": "cross_backend_general_sparse",
+          "setup_ms":       0.024687,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 7778600,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark548-klu": {
+          "backend": "farkode_klu",
+          "table": "ARK548L2SA",
+          "peer_tier": "cross_backend_general_sparse",
+          "setup_ms":       0.021961,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 7778600,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-pirock": {
+          "backend": "pirock_chebyshev",
+          "table": "PIROCK-2",
+          "peer_tier": "reversed_split_imex_chebyshev",
+          "setup_ms":       0.000000,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        }
+      }
+    },
+    {
+      "case_id": "ADV-3",
+      "n": 2304,
+      "nnz": 11520,
+      "tf":  4.00000000000E-01,
+      "linear_kind": "separable_2d",
+      "supports_krylov_track": false,
+      "arms": {
+        "fortran-farkode-ark324-fftw": {
+          "backend": "farkode_fftw",
+          "table": "ARK324L2SA",
+          "peer_tier": "same_backend_spectral_fft",
+          "setup_ms":       0.087645,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark436-fftw": {
+          "backend": "farkode_fftw",
+          "table": "ARK436L2SA",
+          "peer_tier": "same_backend_spectral_fft",
+          "setup_ms":       0.078067,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark548-fftw": {
+          "backend": "farkode_fftw",
+          "table": "ARK548L2SA",
+          "peer_tier": "same_backend_spectral_fft",
+          "setup_ms":       0.077455,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark436-klu": {
+          "backend": "farkode_klu",
+          "table": "ARK436L2SA",
+          "peer_tier": "cross_backend_general_sparse",
+          "setup_ms":       0.022042,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 7778600,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark548-klu": {
+          "backend": "farkode_klu",
+          "table": "ARK548L2SA",
+          "peer_tier": "cross_backend_general_sparse",
+          "setup_ms":       0.029065,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 7778600,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-irkc": {
+          "backend": "irkc_chebyshev",
+          "table": "IRKC-2(1)",
+          "peer_tier": "reversed_split_imex_chebyshev",
+          "setup_ms":       0.000000,
+          "hot_loop_alloc_calls": 15448324,
+          "hot_loop_alloc_bytes": 123660288,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-pirock": {
+          "backend": "pirock_chebyshev",
+          "table": "PIROCK-2",
+          "peer_tier": "reversed_split_imex_chebyshev",
+          "setup_ms":       0.000000,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        }
+      }
+    },
+    {
+      "case_id": "ADV-4",
+      "n": 512,
+      "nnz": 1536,
+      "tf":  3.00000000000E-01,
+      "linear_kind": "sparse_1d",
+      "supports_krylov_track": true,
+      "arms": {
+        "fortran-farkode-ark436-klu": {
+          "backend": "farkode_klu",
+          "table": "ARK436L2SA",
+          "peer_tier": "cross_backend_general_sparse",
+          "setup_ms":       0.028804,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 736000,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark548-klu": {
+          "backend": "farkode_klu",
+          "table": "ARK548L2SA",
+          "peer_tier": "cross_backend_general_sparse",
+          "setup_ms":       0.013766,
+          "hot_loop_alloc_calls": 29,
+          "hot_loop_alloc_bytes": 736000,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark436-spgmr": {
+          "backend": "farkode_spgmr",
+          "table": "ARK436L2SA",
+          "peer_tier": "matrix_free_krylov",
+          "setup_ms":       0.013836,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-farkode-ark548-spgmr": {
+          "backend": "farkode_spgmr",
+          "table": "ARK548L2SA",
+          "peer_tier": "matrix_free_krylov",
+          "setup_ms":       0.016802,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-pirock": {
+          "backend": "pirock_chebyshev",
+          "table": "PIROCK-2",
+          "peer_tier": "reversed_split_imex_chebyshev",
+          "setup_ms":       0.000000,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        },
+        "fortran-hairer-rodas": {
+          "backend": "hairer_rodas",
+          "table": "RODAS-4(3)",
+          "peer_tier": "non_peer_dense_scaling",
+          "setup_ms":       0.000000,
+          "hot_loop_alloc_calls": 0,
+          "hot_loop_alloc_bytes": 0,
+          "sweep": [
+          ],
+          "dense_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          },
+          "endpoint_frontier": {
+            "1e-04": {"status": "unmatched", "best_err": null},
+            "1e-06": {"status": "unmatched", "best_err": null},
+            "1e-08": {"status": "unmatched", "best_err": null},
+            "1e-09": {"status": "unmatched", "best_err": null}
+          }
+        }
+      }
+    }
+  ]
+}
