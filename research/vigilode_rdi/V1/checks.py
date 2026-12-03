@@ -21,6 +21,7 @@ def observe(row,ref):
         return {"status":"INVALID_OBSERVATION","reason":"requested output clock"}
     if ys.shape!=(len(times),n) or not np.all(np.isfinite(ys)):
         return {"status":"INVALID_OBSERVATION","reason":"missing or nonfinite states"}
+    if ref.get("status")!="COMPLETE":return {"status":"MISSING_REFERENCE"}
     initial=np.array(ref.get("initial",ref["states"][0]))
     if not np.array_equal(ys[0],initial):
         return {"status":"INVALID_OBSERVATION","reason":"represented initial vector mismatch","initial_max_abs":float(np.max(np.abs(ys[0]-initial)))}
