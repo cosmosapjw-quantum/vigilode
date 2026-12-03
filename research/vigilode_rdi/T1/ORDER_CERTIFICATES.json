@@ -1810,5 +1810,60 @@
     }
   },
   "selection": "base",
+  "exact_j_vs_w_counterexample": {
+    "exact_j": {
+      "kind": "necessary_scalar_order_only",
+      "mode": "exact-J",
+      "order_tested": 2,
+      "exact_scalar_conditions": true,
+      "defects": [],
+      "stage_levels": [
+        1
+      ],
+      "critical_depth_all_stages": 1,
+      "main_depth": 1,
+      "nonlinear_order_proven": false,
+      "stability_proven": false,
+      "note": "Decimal strings are exact represented decimals, not proof of underlying rounded published coefficients."
+    },
+    "independent_w": {
+      "kind": "necessary_scalar_order_only",
+      "mode": "W",
+      "order_tested": 2,
+      "exact_scalar_conditions": false,
+      "defects": [
+        {
+          "z": 1,
+          "w": 1,
+          "coefficient": "1/2"
+        },
+        {
+          "z": 2,
+          "w": 0,
+          "coefficient": "-1/2"
+        }
+      ],
+      "stage_levels": [
+        1
+      ],
+      "critical_depth_all_stages": 1,
+      "main_depth": 1,
+      "nonlinear_order_proven": false,
+      "stability_proven": false,
+      "note": "Decimal strings are exact represented decimals, not proof of underlying rounded published coefficients."
+    }
+  },
+  "embedded_implicit_scalar": {
+    "rational": "(-z**5 - 19*z**4 + 10*z**3 + 234*z**2 - 432*z + 216)/(2*z**6 - 28*z**5 + 160*z**4 - 476*z**3 + 774*z**2 - 648*z + 216)",
+    "limit": "0",
+    "imaginary_i_abs2": "98809/100000",
+    "imaginary_i_abs2_float": 0.98809,
+    "counterexample_a_stability": false,
+    "poles": [
+      "1",
+      "2",
+      "3"
+    ]
+  },
   "heldout_calls": 0
 }

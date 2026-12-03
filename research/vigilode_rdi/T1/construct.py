@@ -212,6 +212,11 @@ def main():
             candidates.append(((counts["shifted_solves"],g!=1,eta!=0,a),name,stages))
     _, name, stages = min(candidates,key=lambda v:v[0])
     assert name=="base"
+    # A projection with exact J can pass at order two while the same operator
+    # treated as independent W fails. This uses the inherited raw-U tool.
+    exact_only = {"A":[["0"]],"C":[["0"]],"b_code":["2"],"gamma":"1/2"}
+    j_example, w_example = (screen(exact_only,2,m) for m in ("exact-J","W"))
+    assert j_example["exact_scalar_conditions"] and not w_example["exact_scalar_conditions"]
     word_cert = {mode:{b:independent_words(stages,mode=="exact_J",b,p)
                        for b,p in [("b",4),("low",3)]} for mode in ("exact_J","independent_W")}
     assert all(r["nonzero"]==0 for family in word_cert.values() for rows in family.values() for r in rows)
@@ -230,7 +235,8 @@ def main():
     (HERE/"ORDER_CERTIFICATES.json").write_text(json.dumps(
         dict(h1_commit=BASE,source_sha256=pins,sympy=sp.__version__,mathharness=__version__,
              recipes=recipes,independent_ordered_words=word_cert,control_checks=controls,
-             selection=name,heldout_calls=0),indent=2,default=str)+"\n")
+             selection=name,exact_j_vs_w_counterexample={"exact_j":j_example,"independent_w":w_example},
+             embedded_implicit_scalar=scalar((1,2,3),Q(1),weights((1,2,3))),heldout_calls=0),indent=2,default=str)+"\n")
     print(name,summarize(stages),"recipes",len(recipes))
     for item in recipes:
         print(item["id"],item["eligible"],item["scalar"]["imaginary_i_abs2_float"],
