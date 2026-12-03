@@ -301,6 +301,9 @@ fn audit(m: &mut Model, s: &Snapshot<'_>, dirs: &[Vec<f64>], report: &probe::Rep
             oracle_actions += 1;
             let cc = ab.iter().zip(&ba).map(|(x, y)| x - y).collect::<Vec<_>>();
             let ec = diff(&cc, &r.comm) / (1. + norm(&ab) + norm(&ba) + r.denom);
+            if !ec.is_finite() {
+                return Err("nonfinite independent commutator".into());
+            }
             comm_error = comm_error.max(ec);
         }
     }
@@ -506,7 +509,7 @@ fn run(mut m: Model) -> R<Value> {
         let (report, w) = scan(&mut m, d, &s, &dirs)?;
         let checks = audit(&mut m, &s, &dirs, &report)?;
         let timing = timed(&mut m, d, &s, &dirs)?;
-        let metrics=report.directions.iter().map(|r|json!({"c_over_h2":norm(&r.comm),"stiffness_over_h":r.stiffness/s.h,"f_ray_over_h":r.f_ray/s.h,"g_ray_over_h":r.g_ray/s.h,"commutator_action_scale":r.denom})).collect::<Vec<_>>();
+        let metrics=report.directions.iter().map(|r|json!({"c_at_probe_h":r.c,"c_over_h2":norm(&r.comm),"stiffness_over_h":r.stiffness/s.h,"f_ray_over_h":r.f_ray/s.h,"g_ray_over_h":r.g_ray/s.h,"commutator_action_scale":r.denom})).collect::<Vec<_>>();
         let mut trials = Vec::new();
         for denom in [128, 32, 10, 4] {
             let h = m.tf / denom as f64;
