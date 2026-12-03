@@ -1,0 +1,124 @@
+{
+  "node": "T1",
+  "outcome": "COMPLETED_POSITIVE_SCOPED",
+  "consumed_nodes": {
+    "H1": "cd5b293330b238322ab49acca40497a537f6d3e7"
+  },
+  "scope": "Classical GARK-ROW 4(3) endpoint methods with a frozen bounded W, identity mass, single research candidate.",
+  "stages": {
+    "R1": {
+      "status": "DONE",
+      "evidence": "THEORY.md R1\u2013R4 and the current T1 node contract"
+    },
+    "R2": {
+      "status": "DONE",
+      "evidence": "THEORY.md primary GARK-ROW equations and the positive/negative scope of prior G2; exact source hashes"
+    },
+    "R3": {
+      "status": "DONE",
+      "evidence": "THEORY.md W, J and augmented clock; ORDER_CERTIFICATES.json exact-J/W discriminator"
+    },
+    "R4": {
+      "status": "DONE",
+      "evidence": "construct.py eight exact recipes on weights, shifts and graph edges"
+    },
+    "R5": {
+      "status": "DONE",
+      "evidence": "THEORY.md independent pullback derivation and tree recursion; ORDER_CERTIFICATES.json ordered-word check"
+    },
+    "R6": {
+      "status": "DONE",
+      "evidence": "ORDER_CERTIFICATES.json exact-J and W tree residuals, exact poles and imaginary-axis witness"
+    },
+    "R7": {
+      "status": "DONE",
+      "evidence": "construct.log and ORDER_CERTIFICATES.json, exact constructed and mutated weights"
+    },
+    "R8": {
+      "status": "DONE",
+      "evidence": "TABLEAU_CANDIDATES.json, one selected admissible research tableau"
+    },
+    "R9": {
+      "status": "DONE",
+      "evidence": "TABLEAU_CANDIDATES.json and THEORY.md, full directed stage edges and embedded weights"
+    },
+    "R10": {
+      "status": "DONE",
+      "evidence": "REPORT.md, candidate and stability limitations carried to T2"
+    },
+    "C1": {
+      "status": "DONE",
+      "evidence": "ORDER_CERTIFICATES.json source_sha256 pins H1 controls and the ARK548 source"
+    },
+    "C2": {
+      "status": "DONE",
+      "evidence": "construct.py incorporates MathHarness 0.3.0+rdi; rdi_t1.rs calls existing directed verifier and LU"
+    },
+    "C3": {
+      "status": "DONE",
+      "evidence": "construct.py exact tree enumeration and stage recursion; CHECK.json independent block system"
+    },
+    "C4": {
+      "status": "DONE",
+      "evidence": "REPRODUCE.md bounded eight recipes, one native candidate and three training-only IVPs"
+    },
+    "C5": {
+      "status": "DONE",
+      "evidence": "crates/vigilode/examples/rdi_t1.rs loads serialized coefficients and runs stages and both endpoint weights"
+    },
+    "C6": {
+      "status": "DONE",
+      "evidence": "TESTS.log 2/2 native contract tests; HARNESS_TESTS.log 24/24; exact mutation negative controls"
+    },
+    "C7": {
+      "status": "DONE",
+      "evidence": "NATIVE.json and CHECK.json, nine global ladders and separate 80-digit stage check"
+    },
+    "C8": {
+      "status": "DONE",
+      "evidence": "TIMING.json, BUILD_ENV.txt, REPORT.md, residual and work counts"
+    },
+    "C9": {
+      "status": "DONE",
+      "evidence": "THEORY.md second proof, ORDER_CERTIFICATES.json ordered words, symbolic stability witness, CHECK.json independent linear solve"
+    },
+    "C10": {
+      "status": "DONE",
+      "evidence": "REPRODUCE.md and REPORT.md; coordinator remote and restored local backup use dedicated receipt"
+    }
+  },
+  "ports": {
+    "TABLEAU_CANDIDATES": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/T1/TABLEAU_CANDIDATES.json",
+      "sha256": "cbfbf6d67f5d73e4990b90c95519a6db2b73b2adb41275aebbc7354870438af4"
+    },
+    "ORDER_CERTIFICATES": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/T1/ORDER_CERTIFICATES.json",
+      "sha256": "d139a3c4d5910f279ba7b981dcbf48ee326ffd0b28164af01f43e0e7b5a2feb3"
+    }
+  },
+  "limits": {
+    "recipes": 8,
+    "native_candidates": 1,
+    "holdout_calls": 0
+  },
+  "limitations": [
+    "Exact pure implicit |R(i)|^2 > 1 disproves A-stability for the high map, despite negative-real-axis decay.",
+    "Native scope is 2D, fixed-step and serial with four factor preparations and ten shifted solves.",
+    "No dense extension, uniform stiff order or matched-error performance result."
+  ],
+  "actual_commands": [
+    "python3 research/vigilode_rdi/T1/construct.py",
+    "measurement cargo build/test as listed in REPRODUCE.md",
+    "bash research/vigilode_rdi/T1/replay.sh research/vigilode_rdi/T1",
+    "python3 tools/vigilode_rdi.py validate --check-sources"
+  ],
+  "next_ready_after_record": [
+    "T2",
+    "P1",
+    "K1"
+  ],
+  "automatic_execution": false
+}

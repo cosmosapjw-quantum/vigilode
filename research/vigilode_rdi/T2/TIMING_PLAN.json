@@ -1,0 +1,123 @@
+{
+  "selection_rule": "SSOT strict error-pair rule, three named comparisons; no timing-based selection",
+  "pairs": [
+    {
+      "case": "IMEX-6",
+      "target": 0.0001,
+      "candidate": "full",
+      "control": "ark43",
+      "pair": {
+        "ratio": 1.1415458529456721,
+        "candidate": {
+          "arm": "full",
+          "parameter": 20.0,
+          "error": 1.498779361839442e-05,
+          "endpoint": 1.4227268268507707e-05,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.002901814,
+          "accepted": 20,
+          "rejected": 0,
+          "mode": "nodal",
+          "solves": 200,
+          "factorizations": 4,
+          "rhs": 200
+        },
+        "control": {
+          "arm": "ark43",
+          "parameter": 80.0,
+          "error": 1.7109253610130602e-05,
+          "endpoint": 1.7109253610130602e-05,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.006519276,
+          "accepted": 80,
+          "rejected": 0,
+          "mode": "scheduled",
+          "solves": 400,
+          "factorizations": 56,
+          "rhs": 480
+        }
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "target": 0.0001,
+      "candidate": "full",
+      "control": "rodas",
+      "pair": {
+        "ratio": 1.0218037797538202,
+        "candidate": {
+          "arm": "full",
+          "parameter": 40.0,
+          "error": 4.160995510561158e-06,
+          "endpoint": 3.5473595311722983e-06,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.005399157,
+          "accepted": 40,
+          "rejected": 0,
+          "mode": "nodal",
+          "solves": 400,
+          "factorizations": 4,
+          "rhs": 400
+        },
+        "control": {
+          "arm": "rodas",
+          "parameter": 0.0001,
+          "error": 4.251720902699663e-06,
+          "endpoint": 1.5009053421315942e-06,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.0019332,
+          "accepted": 14,
+          "rejected": 0,
+          "mode": "dense_observed",
+          "solves": 112,
+          "factorizations": 14,
+          "rhs": 112
+        }
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "target": 1e-08,
+      "candidate": "full",
+      "control": "rodas",
+      "pair": {
+        "ratio": 1.2188180267628255,
+        "candidate": {
+          "arm": "full",
+          "parameter": 5120.0,
+          "error": 5.74706328017433e-10,
+          "endpoint": 5.74706328017433e-10,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.656534837,
+          "accepted": 5120,
+          "rejected": 0,
+          "mode": "nodal",
+          "solves": 51200,
+          "factorizations": 4,
+          "rhs": 51200
+        },
+        "control": {
+          "arm": "rodas",
+          "parameter": 1e-08,
+          "error": 7.004212451331122e-10,
+          "endpoint": 4.90585446793472e-10,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.006843446,
+          "accepted": 54,
+          "rejected": 0,
+          "mode": "dense_observed",
+          "solves": 432,
+          "factorizations": 54,
+          "rhs": 432
+        }
+      }
+    }
+  ],
+  "warmups_per_arm": 2,
+  "paired_blocks": 7,
+  "cpu": 0,
+  "threads": 1,
+  "call_cap_s": 120,
+  "address_space_bytes": 8589934592,
+  "scope": "diagnostic T2, not V2 bootstrap or release benchmark"
+}

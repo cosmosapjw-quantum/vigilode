@@ -1,0 +1,128 @@
+{
+  "node": "T2",
+  "outcome": "COMPLETED_NEGATIVE_SCOPED",
+  "consumed_nodes": {
+    "T1": "46bc0a79124d2f74de37118da254cb48cf047823"
+  },
+  "scope": "Scoped PR equilibrium and stiff order investigation of two classical mixed 4(3) recipes, eight training regimes and actual IMEX-6 control comparison. No stiff-qualified tableau selected.",
+  "stages": {
+    "R1": {
+      "status": "DONE",
+      "evidence": "PLAN.json locks T1 and H0 original IMEX-6 reference and eight case regimes"
+    },
+    "R2": {
+      "status": "DONE",
+      "evidence": "THEORY.md: PR primary text, NASA primary abstract, WSO PDF p.2 definition; full NASA PDF unavailable"
+    },
+    "R3": {
+      "status": "DONE",
+      "evidence": "THEORY.md scalar split factor, exact poles and ordered matrix factors; EXACT.json"
+    },
+    "R4": {
+      "status": "DONE",
+      "evidence": "THEORY.md WSO/additive residual and boundary forcing; two existing recipes, no unmeasured extra solve correction"
+    },
+    "R5": {
+      "status": "DONE",
+      "evidence": "THEORY.md constant and linear PR defect, noncommuting extension; EXACT.json rational recursion"
+    },
+    "R6": {
+      "status": "DONE",
+      "evidence": "EXACT.json strict LHP rational witness and Jordan norm, negative-real decay not L-stability"
+    },
+    "R7": {
+      "status": "DONE",
+      "evidence": "ANALYSIS.json fixed lambda/fixed z ladders, independent 110 oracle checks"
+    },
+    "R8": {
+      "status": "DONE",
+      "evidence": "STABILITY_REPORT.json selects null stiff candidate, retains full balance diagnostic only"
+    },
+    "R9": {
+      "status": "DONE",
+      "evidence": "RECIPES.json exact main/low weights, no candidate dense formula, limitations frozen"
+    },
+    "R10": {
+      "status": "DONE",
+      "evidence": "REPORT.md and STABILITY_REPORT.json negative result and H2 consumption boundary"
+    },
+    "C1": {
+      "status": "DONE",
+      "evidence": "SOURCE_PINS.json verifies ARK43/548, RODAS snapshot and route source at T1 parent"
+    },
+    "C2": {
+      "status": "DONE",
+      "evidence": "REPORT.md pinned attempt shifted displacement and native dense convention, H1 coefficient lock"
+    },
+    "C3": {
+      "status": "DONE",
+      "evidence": "rdi_t2.rs checks T1 coefficients, two a values, exact order and charged residual/solve counts"
+    },
+    "C4": {
+      "status": "DONE",
+      "evidence": "PLAN.json committed before runs; no holdout; RUN_RECEIPT.json and run.py finite campaign"
+    },
+    "C5": {
+      "status": "DONE",
+      "evidence": "crates/vigilode/examples/rdi_t2.rs, build.log, BINARY.sha256; actual existing sparse backend"
+    },
+    "C6": {
+      "status": "DONE",
+      "evidence": "TESTS.log 3/3; HARNESS_TESTS.log 24/24, tested singular shift/caller state/wrong coefficients/zero RHS"
+    },
+    "C7": {
+      "status": "DONE",
+      "evidence": "RUNS.jsonl; ANALYSIS.json re-scored 386 successes and independent 110 oracles"
+    },
+    "C8": {
+      "status": "DONE",
+      "evidence": "ANALYSIS.json strict and ceiling tables; TIMING.json three seven-block comparisons"
+    },
+    "C9": {
+      "status": "DONE",
+      "evidence": "REPORT.md and exact rational/independent numerical checks; serial review, native subagent not run"
+    },
+    "C10": {
+      "status": "DONE",
+      "evidence": "REPORT.md, REPRODUCE.md, ARTIFACT_MANIFEST.json; delivery and restore receipt separate from immutable science commit"
+    }
+  },
+  "ports": {
+    "STIFF_TABLEAU": {
+      "availability": "unavailable",
+      "reason": "Both recipes have exact A-stability counterexamples; the balance repair is only first order in smooth fixed-z PR and has no matched-error economy advantage over sparse RODAS in the target IMEX-6 comparisons. No dense extension. Preserve existing baselines."
+    },
+    "STABILITY_REPORT": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/T2/STABILITY_REPORT.json",
+      "sha256": "f1ea6b7c1e2e2929d03699d086c84cade23c4d300b7601ffc8085d63bbe113ea"
+    }
+  },
+  "limits": {
+    "recipes": 2,
+    "native_candidates": 2,
+    "holdout_calls": 0
+  },
+  "limitations": [
+    "W=L constant, identity mass; finite tests in training domain",
+    "fixed-z sweep changes IVP and is excluded from work matching",
+    "candidate endpoints only; no dense extension; RODAS uses dense interpolation on common observation times",
+    "timing diagnostic single host and seven paired blocks, not V2 qualification",
+    "typed failures retain message but not partial counters",
+    "no independent human/native subagent review; serial source/math review",
+    "First analyzer TypeError repaired without modifying raw numerical data; initial failure log preserved.",
+    "Native tests after implementation; no RED-to-GREEN cycle claimed. NASA full PDF unavailable. No full workspace, production, V1/V2 qualification."
+  ],
+  "actual_commands": [
+    "python3 research/vigilode_rdi/T2/theory.py",
+    "offline locked cargo build/test --profile measurement for rdi_t2 (BUILD_ENV.txt, build.log, TESTS.log)",
+    "python3 research/vigilode_rdi/T2/run.py",
+    "python3 research/vigilode_rdi/T2/analyze.py (first failure then successful repaired run)",
+    "python3 research/vigilode_rdi/T2/timing.py"
+  ],
+  "next_ready_after_record": [
+    "P1",
+    "K1"
+  ],
+  "automatic_execution": false
+}

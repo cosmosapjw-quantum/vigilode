@@ -1,0 +1,1869 @@
+{
+  "h1_commit": "cd5b293330b238322ab49acca40497a537f6d3e7",
+  "source_sha256": {
+    "research/vigilode_rdi/H1/RESULT.json": "e3a53443a99acf4cea3bfbe848a35de90017a31087b53e2b17a43d84a4ee7e97",
+    "research/vigilode_rdi/H1/LIMIT_MAP.json": "2611826ec050c19846887ab370d77e10a8c694768f244874cf6d7f5cedafa8c1",
+    "research/vigilode_rdi/H1/COEFFICIENTS.json": "d592deedc7fa81baa13d6f709eec69f388236b9bf27d547cb9708f20b8617ecf",
+    "research/vigilode_rdi/H1/ARK_STIFF_LIMIT.json": "e5a23b071d7e122d13a2d0dd84e9088160be2075e596a9a95b43f900c4319112",
+    "research/vigilode_dual/nodes/G2/REPORT.md": "10d1f2ee20394d5173197648904dfe65230d03c956f9a56f878cf01d0f7c94fd",
+    "fixtures/rodas5p_coefficients_snapshot.json": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6",
+    "tools/mathharness_vigilode/fixtures/ark4_3_6l2sa_imex.json": "d5896551266e7347a4189f5f89631f2757aca8e85e21111923d7cd0549b4eb42",
+    "crates/rodas5p-integrators/src/dopri5.rs": "3b9790b02a3941673c017010c09ccf3b7a6287d89448e14b2a9ebef837cde909",
+    "crates/vigilode/examples/imex_adversarial_bench/peers.rs": "dc716ba62a9b8445a76dac837e46c8e057056a76d9caa9b5bf2afbf31fc8dc49"
+  },
+  "sympy": "1.14.0",
+  "mathharness": "0.3.0+rdi",
+  "recipes": [
+    {
+      "id": "base",
+      "counts": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "a": "1/2",
+      "gamma": "1",
+      "eta": "0",
+      "high_weights": {
+        "1": "-1/6",
+        "2": "4",
+        "3": "-27/2",
+        "4": "32/3"
+      },
+      "low_weights": {
+        "1": "1/2",
+        "2": "-4",
+        "3": "9/2"
+      },
+      "ordered_w_trees": {
+        "b": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 6,
+            "fat_equations": 2,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 24,
+            "fat_equations": 10,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 104,
+            "fat_equations": 52,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 5,
+            "equations": 496,
+            "fat_equations": 282,
+            "failures": 321,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),)),))",
+              "-1/120"
+            ]
+          }
+        ],
+        "low": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 6,
+            "fat_equations": 2,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 24,
+            "fat_equations": 10,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 104,
+            "fat_equations": 52,
+            "failures": 63,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),))",
+              "-1/24"
+            ]
+          }
+        ]
+      },
+      "exact_j_trees": {
+        "b": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 4,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 14,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 52,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 5,
+            "equations": 214,
+            "fat_equations": 0,
+            "failures": 214,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),)),))",
+              "-1/120"
+            ]
+          }
+        ],
+        "low": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 4,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 14,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 52,
+            "fat_equations": 0,
+            "failures": 34,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),))",
+              "-1/24"
+            ]
+          }
+        ]
+      },
+      "scalar": {
+        "rational": "(z**9 + 67*z**8 + 62*z**7 - 4258*z**6 + 8784*z**5 + 59592*z**4 - 306816*z**3 + 573696*z**2 - 497664*z + 165888)/(6*z**10 - 180*z**9 + 2400*z**8 - 18708*z**7 + 94290*z**6 - 320568*z**5 + 743112*z**4 - 1156992*z**3 + 1154304*z**2 - 663552*z + 165888)",
+        "limit": "0",
+        "imaginary_i_abs2": "75715267753/75168900000",
+        "imaginary_i_abs2_float": 1.007268534633339,
+        "counterexample_a_stability": true,
+        "poles": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      },
+      "graph": {
+        "colored_nodes": 20,
+        "shifted_solves": 10,
+        "depth": 8,
+        "shift_depth": 4
+      },
+      "eligible": true
+    },
+    {
+      "id": "current-W-cross",
+      "counts": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "a": "1/2",
+      "gamma": "1",
+      "eta": "1/2",
+      "high_weights": {
+        "1": "-1/6",
+        "2": "4",
+        "3": "-27/2",
+        "4": "32/3"
+      },
+      "low_weights": {
+        "1": "1/2",
+        "2": "-4",
+        "3": "9/2"
+      },
+      "ordered_w_trees": {
+        "b": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 6,
+            "fat_equations": 2,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 24,
+            "fat_equations": 10,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 104,
+            "fat_equations": 52,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 5,
+            "equations": 496,
+            "fat_equations": 282,
+            "failures": 455,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),)),))",
+              "-1/120"
+            ]
+          }
+        ],
+        "low": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 6,
+            "fat_equations": 2,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 24,
+            "fat_equations": 10,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 104,
+            "fat_equations": 52,
+            "failures": 90,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),))",
+              "-1/24"
+            ]
+          }
+        ]
+      },
+      "exact_j_trees": {
+        "b": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 4,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 14,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 52,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 5,
+            "equations": 214,
+            "fat_equations": 0,
+            "failures": 214,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),)),))",
+              "-1/120"
+            ]
+          }
+        ],
+        "low": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 4,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 14,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 52,
+            "fat_equations": 0,
+            "failures": 37,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),))",
+              "-1/24"
+            ]
+          }
+        ]
+      },
+      "scalar": {
+        "rational": "(z**9 + 67*z**8 + 62*z**7 - 4258*z**6 + 8784*z**5 + 59592*z**4 - 306816*z**3 + 573696*z**2 - 497664*z + 165888)/(6*z**10 - 180*z**9 + 2400*z**8 - 18708*z**7 + 94290*z**6 - 320568*z**5 + 743112*z**4 - 1156992*z**3 + 1154304*z**2 - 663552*z + 165888)",
+        "limit": "0",
+        "imaginary_i_abs2": "75715267753/75168900000",
+        "imaginary_i_abs2_float": 1.007268534633339,
+        "counterexample_a_stability": true,
+        "poles": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      },
+      "graph": {
+        "colored_nodes": 20,
+        "shifted_solves": 10,
+        "depth": 8,
+        "shift_depth": 4
+      },
+      "eligible": true
+    },
+    {
+      "id": "alternate-evaluation",
+      "counts": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "a": "1",
+      "gamma": "1",
+      "eta": "0",
+      "high_weights": {
+        "1": "-1/6",
+        "2": "4",
+        "3": "-27/2",
+        "4": "32/3"
+      },
+      "low_weights": {
+        "1": "1/2",
+        "2": "-4",
+        "3": "9/2"
+      },
+      "ordered_w_trees": {
+        "b": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 6,
+            "fat_equations": 2,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 24,
+            "fat_equations": 10,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 104,
+            "fat_equations": 52,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 5,
+            "equations": 496,
+            "fat_equations": 282,
+            "failures": 330,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),)),))",
+              "-1/120"
+            ]
+          }
+        ],
+        "low": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 6,
+            "fat_equations": 2,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 24,
+            "fat_equations": 10,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 104,
+            "fat_equations": 52,
+            "failures": 66,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),))",
+              "-1/24"
+            ]
+          }
+        ]
+      },
+      "exact_j_trees": {
+        "b": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 4,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 14,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 52,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 5,
+            "equations": 214,
+            "fat_equations": 0,
+            "failures": 214,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),)),))",
+              "-1/120"
+            ]
+          }
+        ],
+        "low": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 4,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 14,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 52,
+            "fat_equations": 0,
+            "failures": 41,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),))",
+              "-1/24"
+            ]
+          }
+        ]
+      },
+      "scalar": {
+        "rational": "(z**9 + 67*z**8 + 62*z**7 - 4258*z**6 + 8784*z**5 + 59592*z**4 - 306816*z**3 + 573696*z**2 - 497664*z + 165888)/(6*z**10 - 180*z**9 + 2400*z**8 - 18708*z**7 + 94290*z**6 - 320568*z**5 + 743112*z**4 - 1156992*z**3 + 1154304*z**2 - 663552*z + 165888)",
+        "limit": "0",
+        "imaginary_i_abs2": "75715267753/75168900000",
+        "imaginary_i_abs2_float": 1.007268534633339,
+        "counterexample_a_stability": true,
+        "poles": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      },
+      "graph": {
+        "colored_nodes": 20,
+        "shifted_solves": 10,
+        "depth": 8,
+        "shift_depth": 4
+      },
+      "eligible": true
+    },
+    {
+      "id": "lower-shift",
+      "counts": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "a": "1/2",
+      "gamma": "1/2",
+      "eta": "0",
+      "high_weights": {
+        "1": "-1/6",
+        "2": "4",
+        "3": "-27/2",
+        "4": "32/3"
+      },
+      "low_weights": {
+        "1": "1/2",
+        "2": "-4",
+        "3": "9/2"
+      },
+      "ordered_w_trees": {
+        "b": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 6,
+            "fat_equations": 2,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 24,
+            "fat_equations": 10,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 104,
+            "fat_equations": 52,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 5,
+            "equations": 496,
+            "fat_equations": 282,
+            "failures": 321,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),)),))",
+              "-1/120"
+            ]
+          }
+        ],
+        "low": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 6,
+            "fat_equations": 2,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 24,
+            "fat_equations": 10,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 104,
+            "fat_equations": 52,
+            "failures": 63,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),))",
+              "-1/24"
+            ]
+          }
+        ]
+      },
+      "exact_j_trees": {
+        "b": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 4,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 14,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 52,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 5,
+            "equations": 214,
+            "fat_equations": 0,
+            "failures": 214,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),)),))",
+              "-1/120"
+            ]
+          }
+        ],
+        "low": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 4,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 14,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 52,
+            "fat_equations": 0,
+            "failures": 34,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),))",
+              "-1/24"
+            ]
+          }
+        ]
+      },
+      "scalar": {
+        "rational": "(85*z**10 - 1400*z**9 + 7320*z**8 - 16000*z**7 + 64400*z**6 - 162432*z**5 - 1165056*z**4 + 2924544*z**3 + 20348928*z**2 - 84934656*z + 84934656)/(3*z**10 - 180*z**9 + 4800*z**8 - 74832*z**7 + 754320*z**6 - 5129088*z**5 + 23779584*z**4 - 74047488*z**3 + 147750912*z**2 - 169869312*z + 84934656)",
+        "limit": "85/3",
+        "imaginary_i_abs2": "11760171700788073/11758961144165625",
+        "imaginary_i_abs2_float": 1.0001029475824954,
+        "counterexample_a_stability": true,
+        "poles": [
+          "2",
+          "4",
+          "6",
+          "8"
+        ]
+      },
+      "graph": {
+        "colored_nodes": 20,
+        "shifted_solves": 10,
+        "depth": 8,
+        "shift_depth": 4
+      },
+      "eligible": false
+    },
+    {
+      "id": "separated-columns",
+      "counts": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "a": "1/2",
+      "gamma": "1",
+      "eta": "0",
+      "high_weights": {
+        "1": "-1/8",
+        "2": "8/3",
+        "3": "-27/4",
+        "5": "125/24"
+      },
+      "low_weights": {
+        "1": "1/2",
+        "2": "-4",
+        "3": "9/2"
+      },
+      "ordered_w_trees": {
+        "b": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 6,
+            "fat_equations": 2,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 24,
+            "fat_equations": 10,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 104,
+            "fat_equations": 52,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 5,
+            "equations": 496,
+            "fat_equations": 282,
+            "failures": 321,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),)),))",
+              "-1/150"
+            ]
+          }
+        ],
+        "low": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 6,
+            "fat_equations": 2,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 24,
+            "fat_equations": 10,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 104,
+            "fat_equations": 52,
+            "failures": 63,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),))",
+              "-1/24"
+            ]
+          }
+        ]
+      },
+      "exact_j_trees": {
+        "b": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 4,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 14,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 52,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 5,
+            "equations": 214,
+            "fat_equations": 0,
+            "failures": 214,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),)),))",
+              "-1/150"
+            ]
+          }
+        ],
+        "low": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 4,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 14,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 52,
+            "fat_equations": 0,
+            "failures": 34,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),))",
+              "-1/24"
+            ]
+          }
+        ]
+      },
+      "scalar": {
+        "rational": "(3*z**10 + 142*z**9 - 2660*z**8 - 13042*z**7 + 202241*z**6 - 229308*z**5 - 3445800*z**4 + 15528000*z**3 - 28215000*z**2 + 24300000*z - 8100000)/(24*z**11 - 936*z**10 + 16320*z**9 - 167712*z**8 + 1127088*z**7 - 5192976*z**6 + 16708992*z**5 - 37468800*z**4 + 57243000*z**3 - 56565000*z**2 + 32400000*z - 8100000)",
+        "limit": "0",
+        "imaginary_i_abs2": "21517253556437/21386476800000",
+        "imaginary_i_abs2_float": 1.0061149275619348,
+        "counterexample_a_stability": true,
+        "poles": [
+          "1",
+          "2",
+          "3",
+          "5"
+        ]
+      },
+      "graph": {
+        "colored_nodes": 22,
+        "shifted_solves": 11,
+        "depth": 10,
+        "shift_depth": 5
+      },
+      "eligible": true
+    },
+    {
+      "id": "weights-corrupted",
+      "counts": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "a": "1/2",
+      "gamma": "1",
+      "eta": "0",
+      "high_weights": {
+        "1": "-61/384",
+        "2": "511/128",
+        "3": "-27/2",
+        "4": "32/3"
+      },
+      "low_weights": {
+        "1": "1/2",
+        "2": "-4",
+        "3": "9/2"
+      },
+      "ordered_w_trees": {
+        "b": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 6,
+            "fat_equations": 2,
+            "failures": 4,
+            "first_failed": [
+              "('F', False, (('F', False, ()),))",
+              "-1/512"
+            ]
+          },
+          {
+            "order": 3,
+            "equations": 24,
+            "fat_equations": 10,
+            "failures": 15,
+            "first_failed": [
+              "('F', False, (('G', False, (('F', False, ()),)),))",
+              "-1/2048"
+            ]
+          },
+          {
+            "order": 4,
+            "equations": 104,
+            "fat_equations": 52,
+            "failures": 41,
+            "first_failed": [
+              "('F', False, (('G', False, (('F', False, ()), ('F', False, ()))),))",
+              "-1/8192"
+            ]
+          },
+          {
+            "order": 5,
+            "equations": 496,
+            "fat_equations": 282,
+            "failures": 339,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),)),))",
+              "-1/120"
+            ]
+          }
+        ],
+        "low": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 6,
+            "fat_equations": 2,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 24,
+            "fat_equations": 10,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 104,
+            "fat_equations": 52,
+            "failures": 63,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),))",
+              "-1/24"
+            ]
+          }
+        ]
+      },
+      "exact_j_trees": {
+        "b": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 4,
+            "fat_equations": 0,
+            "failures": 3,
+            "first_failed": [
+              "('F', False, (('F', False, ()),))",
+              "-1/512"
+            ]
+          },
+          {
+            "order": 3,
+            "equations": 14,
+            "fat_equations": 0,
+            "failures": 12,
+            "first_failed": [
+              "('F', False, (('G', False, (('F', False, ()),)),))",
+              "-1/2048"
+            ]
+          },
+          {
+            "order": 4,
+            "equations": 52,
+            "fat_equations": 0,
+            "failures": 35,
+            "first_failed": [
+              "('F', False, (('G', False, (('G', False, (('F', False, ()),)),)),))",
+              "-1/4096"
+            ]
+          },
+          {
+            "order": 5,
+            "equations": 214,
+            "fat_equations": 0,
+            "failures": 214,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),)),))",
+              "-1/120"
+            ]
+          }
+        ],
+        "low": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 4,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 14,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 52,
+            "fat_equations": 0,
+            "failures": 34,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),))",
+              "-1/24"
+            ]
+          }
+        ]
+      },
+      "scalar": {
+        "rational": "(61*z**9 + 4363*z**8 + 3167*z**7 - 267775*z**6 + 545424*z**5 + 3849312*z**4 - 19677696*z**3 + 36737280*z**2 - 31850496*z + 10616832)/(384*z**10 - 11520*z**9 + 153600*z**8 - 1197312*z**7 + 6034560*z**6 - 20516352*z**5 + 47559168*z**4 - 74047488*z**3 + 73875456*z**2 - 42467328*z + 10616832)",
+        "limit": "0",
+        "imaginary_i_abs2": "77403003069541/76972953600000",
+        "imaginary_i_abs2_float": 1.0055870204978208,
+        "counterexample_a_stability": true,
+        "poles": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      },
+      "graph": {
+        "colored_nodes": 20,
+        "shifted_solves": 10,
+        "depth": 8,
+        "shift_depth": 4
+      },
+      "eligible": false
+    },
+    {
+      "id": "edge-removed",
+      "counts": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "a": "1/2",
+      "gamma": "1",
+      "eta": "0",
+      "high_weights": {
+        "1": "-1/6",
+        "2": "4",
+        "3": "-27/2",
+        "4": "32/3"
+      },
+      "low_weights": {
+        "1": "1/2",
+        "2": "-4",
+        "3": "9/2"
+      },
+      "ordered_w_trees": {
+        "b": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 6,
+            "fat_equations": 2,
+            "failures": 1,
+            "first_failed": [
+              "('G', False, (('F', False, ()),))",
+              "-1/3"
+            ]
+          },
+          {
+            "order": 3,
+            "equations": 24,
+            "fat_equations": 10,
+            "failures": 5,
+            "first_failed": [
+              "('G', False, (('F', False, (('F', False, ()),)),))",
+              "-1/4"
+            ]
+          },
+          {
+            "order": 4,
+            "equations": 104,
+            "fat_equations": 52,
+            "failures": 23,
+            "first_failed": [
+              "('G', False, (('F', False, (('F', False, (('F', False, ()),)),)),))",
+              "-1/16"
+            ]
+          },
+          {
+            "order": 5,
+            "equations": 496,
+            "fat_equations": 282,
+            "failures": 328,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),)),))",
+              "-1/120"
+            ]
+          }
+        ],
+        "low": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 6,
+            "fat_equations": 2,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 24,
+            "fat_equations": 10,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 104,
+            "fat_equations": 52,
+            "failures": 63,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),))",
+              "-1/24"
+            ]
+          }
+        ]
+      },
+      "exact_j_trees": {
+        "b": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 4,
+            "fat_equations": 0,
+            "failures": 1,
+            "first_failed": [
+              "('G', False, (('F', False, ()),))",
+              "-1/3"
+            ]
+          },
+          {
+            "order": 3,
+            "equations": 14,
+            "fat_equations": 0,
+            "failures": 5,
+            "first_failed": [
+              "('G', False, (('F', False, (('F', False, ()),)),))",
+              "-1/4"
+            ]
+          },
+          {
+            "order": 4,
+            "equations": 52,
+            "fat_equations": 0,
+            "failures": 21,
+            "first_failed": [
+              "('G', False, (('F', False, (('F', False, (('F', False, ()),)),)),))",
+              "-1/16"
+            ]
+          },
+          {
+            "order": 5,
+            "equations": 214,
+            "fat_equations": 0,
+            "failures": 214,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),)),))",
+              "-1/120"
+            ]
+          }
+        ],
+        "low": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 4,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 14,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 52,
+            "fat_equations": 0,
+            "failures": 34,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),))",
+              "-1/24"
+            ]
+          }
+        ]
+      },
+      "scalar": {
+        "rational": "(z**9 + 67*z**8 + 62*z**7 - 4258*z**6 + 8784*z**5 + 59592*z**4 - 306816*z**3 + 573696*z**2 - 497664*z + 165888)/(6*z**10 - 180*z**9 + 2400*z**8 - 18708*z**7 + 94290*z**6 - 320568*z**5 + 743112*z**4 - 1156992*z**3 + 1154304*z**2 - 663552*z + 165888)",
+        "limit": "0",
+        "imaginary_i_abs2": "75715267753/75168900000",
+        "imaginary_i_abs2_float": 1.007268534633339,
+        "counterexample_a_stability": true,
+        "poles": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      },
+      "graph": {
+        "colored_nodes": 20,
+        "shifted_solves": 10,
+        "depth": 7,
+        "shift_depth": 4
+      },
+      "eligible": false
+    },
+    {
+      "id": "explicit-degeneration",
+      "counts": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "a": "1/2",
+      "gamma": "0",
+      "eta": "0",
+      "high_weights": {
+        "1": "-1/6",
+        "2": "4",
+        "3": "-27/2",
+        "4": "32/3"
+      },
+      "low_weights": {
+        "1": "1/2",
+        "2": "-4",
+        "3": "9/2"
+      },
+      "ordered_w_trees": {
+        "b": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 6,
+            "fat_equations": 2,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 24,
+            "fat_equations": 10,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 104,
+            "fat_equations": 52,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 5,
+            "equations": 496,
+            "fat_equations": 282,
+            "failures": 214,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),)),))",
+              "-1/120"
+            ]
+          }
+        ],
+        "low": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 6,
+            "fat_equations": 2,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 24,
+            "fat_equations": 10,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 104,
+            "fat_equations": 52,
+            "failures": 39,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),))",
+              "-1/24"
+            ]
+          }
+        ]
+      },
+      "exact_j_trees": {
+        "b": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 4,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 14,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 52,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 5,
+            "equations": 214,
+            "fat_equations": 0,
+            "failures": 214,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),)),))",
+              "-1/120"
+            ]
+          }
+        ],
+        "low": [
+          {
+            "order": 1,
+            "equations": 2,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 2,
+            "equations": 4,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 3,
+            "equations": 14,
+            "fat_equations": 0,
+            "failures": 0,
+            "first_failed": null
+          },
+          {
+            "order": 4,
+            "equations": 52,
+            "fat_equations": 0,
+            "failures": 39,
+            "first_failed": [
+              "('F', False, (('F', False, (('F', False, (('F', False, ()),)),)),))",
+              "-1/24"
+            ]
+          }
+        ]
+      },
+      "scalar": {
+        "rational": "z**4/24 + z**3/6 + z**2/2 + z + 1",
+        "limit": "oo",
+        "imaginary_i_abs2": "569/576",
+        "imaginary_i_abs2_float": 0.9878472222222222,
+        "counterexample_a_stability": false,
+        "poles": []
+      },
+      "graph": {
+        "colored_nodes": 20,
+        "shifted_solves": 0,
+        "depth": 8,
+        "shift_depth": 0
+      },
+      "eligible": false
+    }
+  ],
+  "independent_ordered_words": {
+    "exact_J": {
+      "b": [
+        {
+          "order": 1,
+          "words": 2,
+          "nonzero": 0
+        },
+        {
+          "order": 2,
+          "words": 4,
+          "nonzero": 0
+        },
+        {
+          "order": 3,
+          "words": 8,
+          "nonzero": 0
+        },
+        {
+          "order": 4,
+          "words": 16,
+          "nonzero": 0
+        }
+      ],
+      "low": [
+        {
+          "order": 1,
+          "words": 2,
+          "nonzero": 0
+        },
+        {
+          "order": 2,
+          "words": 4,
+          "nonzero": 0
+        },
+        {
+          "order": 3,
+          "words": 8,
+          "nonzero": 0
+        }
+      ]
+    },
+    "independent_W": {
+      "b": [
+        {
+          "order": 1,
+          "words": 3,
+          "nonzero": 0
+        },
+        {
+          "order": 2,
+          "words": 9,
+          "nonzero": 0
+        },
+        {
+          "order": 3,
+          "words": 27,
+          "nonzero": 0
+        },
+        {
+          "order": 4,
+          "words": 81,
+          "nonzero": 0
+        }
+      ],
+      "low": [
+        {
+          "order": 1,
+          "words": 3,
+          "nonzero": 0
+        },
+        {
+          "order": 2,
+          "words": 9,
+          "nonzero": 0
+        },
+        {
+          "order": 3,
+          "words": 27,
+          "nonzero": 0
+        }
+      ]
+    }
+  },
+  "control_checks": {
+    "ark43_harness_tolerance_screen": true,
+    "ark43_exact_stiff_endpoint_metadata": {
+      "main": {
+        "leading_coefficient": "0",
+        "leading_is_zero": true,
+        "constant_term": "0",
+        "finite_limit": "0"
+      },
+      "embedded": {
+        "leading_coefficient": "0",
+        "leading_is_zero": true,
+        "constant_term": "-3/20",
+        "finite_limit": "-3/20"
+      }
+    },
+    "rodas_scalar": {
+      "exact-J": {
+        "kind": "necessary_scalar_order_only",
+        "mode": "exact-J",
+        "order_tested": 4,
+        "exact_scalar_conditions": false,
+        "defects": [
+          {
+            "z": 1,
+            "w": 0,
+            "coefficient": "269740116822629702349319827848625141344722706813800216253530790259741045855431520749828913163164604423021593577780032257231905724104022630619882656717553503170606370624271955718532645827215272531057954814539397953142891753/48828125000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "z": 2,
+            "w": 0,
+            "coefficient": "486294858947709570307310936517107541712937424600662899346269711506483076957575579177146525270932626439931600719530555315006549085429345527394707865476094411150458000912168746555667163994976691049576310007108190146902320650148190884760771/305175781250000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "z": 3,
+            "w": 0,
+            "coefficient": "-8637080612558780568198941194941666356028533258637064424317754102250764568147189107504129945675736251944347903359691606834071604786132410745871721064697569629872920120130409295402928746971299954417815874124823604101729904498152107841387039866244463467781/91552734375000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "z": 4,
+            "w": 0,
+            "coefficient": "-110304016662379337948354032900907259731350523850490474972204179975662478165047006928727657376850490701820348859675842967610582629272375072725935860820431396892054093057128946723816865370280429020240001119392356457733920998034158728863937473711917120939067437318050932989/457763671875000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "stage_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "critical_depth_all_stages": 8,
+        "main_depth": 8,
+        "nonlinear_order_proven": false,
+        "stability_proven": false,
+        "note": "Decimal strings are exact represented decimals, not proof of underlying rounded published coefficients."
+      },
+      "W": {
+        "kind": "necessary_scalar_order_only",
+        "mode": "W",
+        "order_tested": 4,
+        "exact_scalar_conditions": false,
+        "defects": [
+          {
+            "z": 1,
+            "w": 0,
+            "coefficient": "269740116822629702349319827848625141344722706813800216253530790259741045855431520749828913163164604423021593577780032257231905724104022630619882656717553503170606370624271955718532645827215272531057954814539397953142891753/48828125000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "z": 1,
+            "w": 1,
+            "coefficient": "-101378532925255039331481590116627111171690784990250597417574623874174996928042573224842512341746423704181347432369385499524668312191551385069839887091666503235782958319332956524049813547585937868264413601331182064658683363226809115239229/305175781250000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "z": 1,
+            "w": 2,
+            "coefficient": "-877849789625607325902573944810901685655316597145140826413158289300755852166369449582956040575139566930609904445805146269574240246902466664006306201497400364297692529191549180139421156693019176554341678036757424205250876498946675901904680781272353148177955414821155927/30517578125000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "z": 1,
+            "w": 3,
+            "coefficient": "-11072969191447711946521127928751996517152380176328955884650852113555641632310393012988446550473908013950390470005012847513109539284102159654369850556262808241189391253152045874640228367762272519721242556242468823738384015586415973433733199019696124082780477203813092841179106016977663/152587890625000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "z": 2,
+            "w": 0,
+            "coefficient": "4701387134983716877110340213069877223077025676727307974110754683045264591084945219215912300901432401152903585215199526516249739180967175299716382020542087315089927673852013624637735820340501031342725788867514977692488032107/2441406250000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "z": 2,
+            "w": 1,
+            "coefficient": "1104381910304109042883179625105485834925398048420565215977212743523675809444159273988654799160314232498308050061443638980085963169066776589850218819800123189389145344558655312984414477094059467366445853558785161467484741021161941260169969685597369676249/15258789062500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "z": 2,
+            "w": 2,
+            "coefficient": "219085336507456221406970367308639591869225317053314389486759598887521567135057491899791797094801819592697647271204294611725203537898580107992852997496768704231361900461530878678037423625077841556162735480063229919348913625491988149108152313851812153082151440647727798187/1525878906250000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "z": 3,
+            "w": 0,
+            "coefficient": "-255535493948661818667005982398769801697768540208276790090051854739469543546876770940648244507236748692989712817119893722860570749779205991595979548590034170570422987350202509466133985465254059357721411746713159296321916253039086181453457531/5859375000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "z": 3,
+            "w": 1,
+            "coefficient": "-795062861923509783290828505711928254977716592639282704213529481972430688045665888709221911180384381340846603821068710406376943432527536054400951410551948341585371539184705498276699974969668437310877768260899603547543868368307406048591017778513243669700739/12207031250000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "z": 4,
+            "w": 0,
+            "coefficient": "-1722775075687823368408524685744977153074549292988210646138763674942954653474286954786907427047255208533601266270000013496292314009889639665497562918154783790239861818223079582852704033165243088251230045399582471396957676437298260179251817319/292968750000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "stage_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "critical_depth_all_stages": 8,
+        "main_depth": 8,
+        "nonlinear_order_proven": false,
+        "stability_proven": false,
+        "note": "Decimal strings are exact represented decimals, not proof of underlying rounded published coefficients."
+      }
+    }
+  },
+  "selection": "base",
+  "exact_j_vs_w_counterexample": {
+    "exact_j": {
+      "kind": "necessary_scalar_order_only",
+      "mode": "exact-J",
+      "order_tested": 2,
+      "exact_scalar_conditions": true,
+      "defects": [],
+      "stage_levels": [
+        1
+      ],
+      "critical_depth_all_stages": 1,
+      "main_depth": 1,
+      "nonlinear_order_proven": false,
+      "stability_proven": false,
+      "note": "Decimal strings are exact represented decimals, not proof of underlying rounded published coefficients."
+    },
+    "independent_w": {
+      "kind": "necessary_scalar_order_only",
+      "mode": "W",
+      "order_tested": 2,
+      "exact_scalar_conditions": false,
+      "defects": [
+        {
+          "z": 1,
+          "w": 1,
+          "coefficient": "1/2"
+        },
+        {
+          "z": 2,
+          "w": 0,
+          "coefficient": "-1/2"
+        }
+      ],
+      "stage_levels": [
+        1
+      ],
+      "critical_depth_all_stages": 1,
+      "main_depth": 1,
+      "nonlinear_order_proven": false,
+      "stability_proven": false,
+      "note": "Decimal strings are exact represented decimals, not proof of underlying rounded published coefficients."
+    }
+  },
+  "embedded_implicit_scalar": {
+    "rational": "(-z**5 - 19*z**4 + 10*z**3 + 234*z**2 - 432*z + 216)/(2*z**6 - 28*z**5 + 160*z**4 - 476*z**3 + 774*z**2 - 648*z + 216)",
+    "limit": "0",
+    "imaginary_i_abs2": "98809/100000",
+    "imaginary_i_abs2_float": 0.98809,
+    "counterexample_a_stability": false,
+    "poles": [
+      "1",
+      "2",
+      "3"
+    ]
+  },
+  "heldout_calls": 0
+}

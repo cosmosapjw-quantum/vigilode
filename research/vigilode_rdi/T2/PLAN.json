@@ -1,0 +1,63 @@
+{
+  "node": "T2",
+  "parent": "46bc0a79124d2f74de37118da254cb48cf047823",
+  "coordinator_at_start": "4b8ac817f2887cedb64bebb3b4fc93e5606020ab",
+  "ports": {
+    "TABLEAU_CANDIDATES": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/T1/TABLEAU_CANDIDATES.json",
+      "sha256": "cbfbf6d67f5d73e4990b90c95519a6db2b73b2adb41275aebbc7354870438af4"
+    },
+    "ORDER_CERTIFICATES": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/T1/ORDER_CERTIFICATES.json",
+      "sha256": "d139a3c4d5910f279ba7b981dcbf48ee326ffd0b28164af01f43e0e7b5a2feb3"
+    }
+  },
+  "models": [
+    "constant PR equilibrium (scalar, lambda=-100 and h*lambda=-10)",
+    "smooth scalar PR g=1+sin(t), lambda=-100 and h*lambda=-10",
+    "noncommuting 2D PR with constant L and B",
+    "quadratic spatial manufactured heat Dirichlet n=31,127; exact semidiscrete solution",
+    "historical IMEX-6 n=256 original callbacks and initial data/H0 reference"
+  ],
+  "fixed_steps": [
+    10,
+    20,
+    40,
+    80,
+    160,
+    320,
+    640,
+    1280,
+    2560,
+    5120,
+    10240
+  ],
+  "macro_T": 0.5,
+  "outputs": "11 common nodal times (t/T=j/10); dense separate, unsupported T1",
+  "native_arms": [
+    "T1 a=1/2",
+    "T1 alternate-evaluation a=1",
+    "ARK43",
+    "ARK548",
+    "sparse RODAS5P adaptive at 1e-4,1e-5,1e-6,1e-7,1e-8,1e-9"
+  ],
+  "recipes": 2,
+  "native_candidates": 2,
+  "stiff_correction": "only alternate-evaluation with identical solves and independent-W conditions; no additional depth",
+  "native_caps": {
+    "seconds_per_call": 120,
+    "address_space": 8589934592,
+    "build_jobs": 4,
+    "cpu": 0
+  },
+  "timing": "single-thread whole-call diagnostic, no V2 claim",
+  "targets": [
+    0.0001,
+    1e-06,
+    1e-08
+  ],
+  "heldout_calls": 0,
+  "no_release": true
+}
