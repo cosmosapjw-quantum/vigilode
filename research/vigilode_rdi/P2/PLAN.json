@@ -1,0 +1,61 @@
+{
+  "node": "P2",
+  "parent": "941bc2b09fccdeed5dc5f402c0d52832d4a482a1",
+  "coordinator": "2208566a4d2f96fcc55da2e74ec64a579f463d14",
+  "consumed_ports": {
+    "PARTITION_CONTRACT": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/P1/PARTITION_CONTRACT.json",
+      "sha256": "08f9f4dd52acd0b1c248602bf0187e218aabb1c8539a23832c6ed3a72babdece"
+    },
+    "COMMUTATOR_PROBES": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/P1/COMMUTATOR_PROBES.json",
+      "sha256": "8bc016780d609cb2b526eec9b7f27936d82279e58fa781b81847d74bb985153d"
+    }
+  },
+  "cases": [
+    "affine2",
+    "nonnormal2",
+    "diffusion64",
+    "diffusion256",
+    "IMEX-5",
+    "IMEX-6"
+  ],
+  "arms": [
+    "baseline",
+    "uniform",
+    "weighted",
+    "direct"
+  ],
+  "new_native_variants": 2,
+  "recipes": 4,
+  "rtols": [
+    0.0001,
+    1e-05,
+    1e-06,
+    1e-07,
+    1e-08,
+    1e-09
+  ],
+  "targets": [
+    0.0001,
+    1e-06,
+    1e-08
+  ],
+  "atol_factor": 0.01,
+  "budget": "absolute per-attempt L2 contamination majorant <=0.05*sqrt(n)*atol; main, signed defect, dense all theta; cap each tolerance at original native request; no relaxation",
+  "bounds": "affine declared A and fixed L; symmetric negative semidefinite L -> kappa=1; small nonnormal use residual_gain witness infinity gain times sqrt(n), clamp >=1; otherwise unchanged native request",
+  "reference": "manufactured exact g(t) with consistent IC; IMEX5/6 H0 reference and empirical proxy at its uniform11 times",
+  "metric": "max relative L2 over 11 common output times, endpoint separately; dense uses actual native interpolation",
+  "adaptive": "existing native integrate_dense_observed, DC disabled; no additional correction sweep; false bound/unavailable => fallback baseline upfront; failed current residual => typed attempt rejection",
+  "diagnostic": "one independent linear stage-block exact oracle; true residual via current L, count extra action; no nonlinear remainder certificate",
+  "caps": {
+    "per_process_s": 120,
+    "address_space_bytes": 8589934592,
+    "build_jobs": 4,
+    "cpu": 0
+  },
+  "timing": "whole solve single sample; three pairs only if available, 7 alternating blocks; not V2 qualification",
+  "heldout_calls": 0
+}
