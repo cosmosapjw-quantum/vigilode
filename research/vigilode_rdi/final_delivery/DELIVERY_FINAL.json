@@ -1,0 +1,125 @@
+{
+  "schema": "VIGILODE-RDI-final-operational-closure-v1",
+  "created_utc": "2026-12-03T14:19:50.498382+00:00",
+  "status": "COMPLETE_PUBLISHED_RESTORED_PREPARED_AND_CLEANED",
+  "dag": "VIGILODE-RDI-v1.0",
+  "dag_status": "CLOSED",
+  "terminal_nodes": 12,
+  "ready": [],
+  "next": null,
+  "source_Z1_commit": "71f474088370cec3e75c4262ae48e2b3e6dab5c8",
+  "coordinator_record_commit": "14cf8483dc3e0bdf907f5061ff496020455618e2",
+  "scientific_decision": "KEEP_EXISTING_PRODUCTION_API_BEHAVIOR",
+  "scientific_outcome": "COMPLETED_NEGATIVE_SCOPED",
+  "new_mixed_solver_adopted": false,
+  "production_default_changed": false,
+  "source_stage_status_counts": {
+    "DONE": 238,
+    "PARTIAL": 2
+  },
+  "resolved_stage_status_counts": {
+    "DONE": 239,
+    "PARTIAL": 1
+  },
+  "preserved_source_partial_contracts": {
+    "H0.R2": "PARTIAL"
+  },
+  "inherited_literature_limit": "H0.R2 remains PARTIAL: historical source lock and excerpts were read; full primary theorem review was deferred. This closure does not upgrade that historical status or claim comprehensive ARK order-reduction literature verification.",
+  "stage_resolution": {
+    "Z1.C10": {
+      "source_status": "PARTIAL",
+      "status": "DONE",
+      "source_commit": "71f474088370cec3e75c4262ae48e2b3e6dab5c8",
+      "reason": "Exact source was pushed/read back, restored and replayed; actual local preparation and four-probe smoke passed; three verified superseded worktrees removed normally.",
+      "evidence": [
+        "Z1/REMOTE_READBACK.json",
+        "Z1/RESTORE_RECEIPT.json",
+        "Z1/REPLAY_RECEIPT.json",
+        "WORKTREE_CLEANUP.json",
+        "local_preparation/PREPARATION.json",
+        "local_preparation/results/preparation_smoke/RESULT.json"
+      ]
+    }
+  },
+  "nodes": {
+    "V1": {
+      "evidence_commit": "89e0de6d5ac23beb08f2fe6eb09d71b222e9feb8",
+      "tree": "66cd8dbea5342651ffe56d65c2d2de85158b2b80",
+      "backup_directory": "/home/cosmosapjw/vigilode-preserved/20261203-rdi-v1",
+      "bundle": "rdi-v1.incremental.bundle",
+      "bundle_sha256": "3ea6980657a9b200985cb0cd3b0a4a109e80f64a739d695b42711031fd0a22e7",
+      "bundle_bytes": 100831443,
+      "remote_status": "PASS_EXACT_REMOTE_BYTES",
+      "restore_status": "PASS_RESTORED_SOURCE_AND_BINARIES",
+      "restored_node_files": 960,
+      "replay_status": "PASS_RESTORED_BINARY_REPLAY",
+      "cleanup": "REMOVED_NORMAL_VERIFIED_SUPERSEDED"
+    },
+    "V2": {
+      "evidence_commit": "85da9d51caa6ed92c6a37355b0e17bbbb2ac7158",
+      "tree": "df88fb49dec04cc764017594ba1a180d86e85dbc",
+      "backup_directory": "/home/cosmosapjw/vigilode-preserved/20261203-rdi-v2",
+      "bundle": "rdi-v2.incremental.bundle",
+      "bundle_sha256": "c17027f77e5b9e14e01f8c5d857a6f1a64dbef94b3d8baf454e558ae87ca63b3",
+      "bundle_bytes": 592905030,
+      "remote_status": "PASS_EXACT_REMOTE_BYTES",
+      "restore_status": "PASS_RESTORED_SOURCE_AND_BINARIES",
+      "restored_node_files": 4026,
+      "replay_status": "PASS_RESTORED_BINARY_REPLAY",
+      "cleanup": "REMOVED_NORMAL_VERIFIED_SUPERSEDED"
+    },
+    "Z1": {
+      "evidence_commit": "71f474088370cec3e75c4262ae48e2b3e6dab5c8",
+      "tree": "0fd6dbcf807cf885b7130110998fb55c4cf48ce3",
+      "backup_directory": "/home/cosmosapjw/vigilode-preserved/20261203-rdi-z1",
+      "bundle": "rdi-z1.incremental.bundle",
+      "bundle_sha256": "7886612b12799df8588bea4a0c7ec3b942edf91f9cf890e09fea7936a1c3c1bc",
+      "bundle_bytes": 101028,
+      "remote_status": "PASS_EXACT_REMOTE_BYTES",
+      "restore_status": "PASS_RESTORED_SOURCE_AND_BINARIES",
+      "restored_node_files": 32,
+      "replay_status": "PASS_RESTORED_BINARY_REPLAY",
+      "cleanup": "REMOVED_NORMAL_VERIFIED_SUPERSEDED"
+    }
+  },
+  "local_agent": {
+    "status": "PREPARED_NOT_LAUNCHED",
+    "launched": false,
+    "worktree": "/home/cosmosapjw/worktrees/vigilode-rdi-local-bench-20261203",
+    "branch": "research/vigilode-rdi-local-bench-20261203",
+    "source_commit": "71f474088370cec3e75c4262ae48e2b3e6dab5c8",
+    "smoke_passed": 4,
+    "smoke_total": 4,
+    "agent_input_sha256": "4d677c5fd836bfa16280a53f3046290ea923315a899a2789d4c3c61fa111ab1c",
+    "launch_instruction": "Use the unchanged published helper with matching arguments and --launch."
+  },
+  "local_preparation_recovery": {
+    "status": "PASS_RECOVERED_OWNED_CHECKOUT_AND_PREPARED",
+    "source_commit": "71f474088370cec3e75c4262ae48e2b3e6dab5c8",
+    "source_tree": "0fd6dbcf807cf885b7130110998fb55c4cf48ce3",
+    "missing_source_files_created": 3944,
+    "existing_source_files_overwritten": 0,
+    "reset_used": false,
+    "force_used": false,
+    "source_preparer_unchanged": true,
+    "original_launch_guard": "PASS",
+    "numerical_run_caps_changed": false,
+    "local_agent_launched": false,
+    "initial_failure": "/home/cosmosapjw/vigilode-preserved/20261203-rdi-finalwave/CHECKOUT_INITIAL_FAILURE.json",
+    "administrative_backup_files": {
+      "gitdir": "b8e83fa82f9efaa3f72e57ce8ebfecfdf57d5ede7a1129750eb214b4e039323f",
+      "HEAD": "e37eb7071cbc6fcf179aecb49066a6e6174d77b9c8e1abee13f6236b0dd5c8e0",
+      "commondir": "340ddcb67a6204f742cd1e28e5b462622dde7daaa8ee36001897196aacdc6d47",
+      "locked": "13da6708a2d9f8e382e8e2bc393abf852bcb30a763ea0f29c22bc162fd082ddb",
+      "logs/HEAD": "0d74a48c1287ecc51365c2e0cce23c1b1c96328f3f4e05bb6698e6ca14112847"
+    },
+    "completed_utc": "2026-12-03T14:17:04.663431+00:00"
+  },
+  "backup_scope": "Incremental Git bundles plus original base and named predecessor chain; actual restoration and representative binary replay. Not a standalone complete-history repository archive.",
+  "publication_receipt_scope": "This receipt closes already-observed Z1 operations. Its own normal coordinator push/readback and extra bundle are recorded externally in the finalwave directory to avoid self-reference.",
+  "unrelated_worktrees": "preserved",
+  "force_used": false,
+  "branches_deleted": [],
+  "new_research_nodes": 0,
+  "release_created": false
+}

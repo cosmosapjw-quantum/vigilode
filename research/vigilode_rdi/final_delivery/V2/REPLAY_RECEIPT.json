@@ -1,0 +1,101 @@
+{
+  "schema": "RDI-preserved-binary-replay-v1",
+  "status": "PASS_RESTORED_BINARY_REPLAY",
+  "evidence_commit": "85da9d51caa6ed92c6a37355b0e17bbbb2ac7158",
+  "restored_reference_commit": "89e0de6d5ac23beb08f2fe6eb09d71b222e9feb8",
+  "restored_reference_sha256": "cf4c084e29496736aeb648f68958354a37b4cded529130c5aeebb7fef4d33ee7",
+  "restored_external_commit": "85da9d51caa6ed92c6a37355b0e17bbbb2ac7158",
+  "executed_at_utc": "2026-12-03T14:04:12.721236+00:00",
+  "scope": "operational restoration, same represented problem and focused numerical/output replay; excluded from performance statistics",
+  "rows": [
+    {
+      "label": "corrected_dense_h01",
+      "command": [
+        "taskset",
+        "-c",
+        "0",
+        "prlimit",
+        "--as=8589934592:8589934592",
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=5s",
+        "120s",
+        "/home/cosmosapjw/vigilode-preserved/20261203-rdi-v2/rdi_validation",
+        "solve",
+        "H01",
+        "k1",
+        "1e-8"
+      ],
+      "binary_sha256": "deedef50a7f7f74d275e126cfc43646185a4ccd03f4395d2c8e7ecee5853139a",
+      "exit_code": 0,
+      "process_wall_seconds": 0.006282974994974211,
+      "stdout_sha256": "1f5263c7297b665a15ffc03c0876ed064e882322186810a49043d6c9b27f158a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "measurement": {
+        "status": "VERIFIED_COMPLETE_OBSERVATION",
+        "E": 5.83731195262237e-08,
+        "E_interior": 5.83731195262237e-08,
+        "E_endpoint": 2.293263951966726e-09,
+        "reference_proxy": 1.1260187581134313e-12,
+        "output_count": 12,
+        "states_shape": [
+          12,
+          32
+        ]
+      },
+      "observer_semantics": {
+        "dense_segments": 29,
+        "integration_output_schedule": [
+          0.0,
+          2.0
+        ],
+        "interior_boundary_hits": 0,
+        "native_final_t": 2.0,
+        "native_observed_times": [
+          0.0,
+          2.0
+        ],
+        "policy": "frozen H2 cubic dense evaluation after endpoint-only integration"
+      },
+      "passed": true
+    },
+    {
+      "label": "restored_external_klu_imex1",
+      "command": [
+        "taskset",
+        "-c",
+        "0",
+        "prlimit",
+        "--as=8589934592:8589934592",
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=5s",
+        "120s",
+        "/home/cosmosapjw/vigilode-preserved/20261203-rdi-v2/sundials_single",
+        "/home/cosmosapjw/vigilode-preserved/20261203-rdi-v2/REPLAY_IMEX1_INPUT.json",
+        "IMEX-1",
+        "sundials_ark548_klu",
+        "0.01"
+      ],
+      "binary_sha256": "02299c384ac74b2154bf215f54338a77a28a7719173af32ca3a57341540ea5be",
+      "exit_code": 0,
+      "process_wall_seconds": 0.29912809099187143,
+      "stdout_sha256": "49bfda8ad4e7f7d0531c33503ce7fb93b7a06355c723f606a4c6945a45a086de",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "measurement": {
+        "status": "VERIFIED_COMPLETE_OBSERVATION",
+        "E": 7.99765322267511e-05,
+        "E_interior": 7.99765322267511e-05,
+        "E_endpoint": 8.421387965962861e-06,
+        "reference_proxy": 1.2903575809036334e-13,
+        "output_count": 12,
+        "states_shape": [
+          12,
+          8192
+        ]
+      },
+      "maximum_relative_to_original_trajectory": 0.0,
+      "passed": true
+    }
+  ]
+}
