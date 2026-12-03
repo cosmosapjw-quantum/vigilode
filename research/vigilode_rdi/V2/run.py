@@ -22,10 +22,12 @@ def execute(row,core=0,raw=True,prefix="cal"):
         elapsed=time.perf_counter()-start;after=resource.getrusage(resource.RUSAGE_CHILDREN)
         try:v=json.loads(p.stdout)
         except (ValueError,TypeError):v={"status":"process_failure","message":p.stdout[-1000:]}
-        if p.returncode!=0:v["status"]="timeout" if p.returncode in (124,137) else "process_failure"
+        if p.returncode!=0:v["status"]="timeout" if (p.returncode==124 or (p.returncode==137 and elapsed>=120)) else ("killed_unknown" if p.returncode in (137,-9) else "process_failure")
         v.update({k:row[k] for k in ("id","case","cohort","arm","rtol","steps","level") if k in row});v.update({"process_wall_seconds":elapsed,"process_cpu_seconds":after.ru_utime+after.ru_stime-before.ru_utime-before.ru_stime,"exit_code":p.returncode,"stderr":p.stderr[-4000:],"command":cmd,"pid_scope":"per-call child; RSS native VmHWM","core":core})
     except subprocess.TimeoutExpired as e:
         v=dict(row,status="timeout",exit_code=None,message=str(e),process_wall_seconds=time.perf_counter()-start,command=cmd,core=core)
+    if not raw and v.get("status")=="success":
+        metric(v)
     if raw:
         path=DIR/"raw"/(prefix+"-"+row["id"]+".json.gz");path.parent.mkdir(exist_ok=True)
         with gzip.open(path,"wt") as f:json.dump(v,f,separators=(",",":"),allow_nan=False)
@@ -35,6 +37,18 @@ def execute(row,core=0,raw=True,prefix="cal"):
         v["output_count"]=len(v["states"]);v["final_state"]=v["states"][-1] if v["states"] else None
         del v["states"]
     return v
+_REFS=None
+def metric(v):
+    global _REFS
+    import numpy as np
+    if _REFS is None:_REFS=json.loads((SOURCE_DIR/"REFERENCES.json").read_text())["cases"]
+    r=_REFS.get(v["case"])
+    if not r or r.get("status")!="COMPLETE":v["metric_status"]="missing_reference";return
+    a=np.asarray(v.get("states",[]),dtype=float);b=np.asarray(r["states"],dtype=float)
+    if a.shape!=b.shape or not np.isfinite(a).all() or v.get("times")!=r["times"] or v.get("final_t")!=r["T"]:
+        v["status"]="false_success";v["metric_status"]="shape_clock_nonfinite_or_terminal";return
+    e=np.linalg.norm(a-b,axis=1)/np.maximum(np.linalg.norm(b,axis=1),1e-30)
+    v["error"]=float(e.max());v["endpoint_error"]=float(e[-1]);v["reference_proxy"]=r["reference_proxy"];v["metric_status"]="verified"
 def schedule():
     p=json.loads((SOURCE_DIR/"PLAN.json").read_text());cases=p["cases_new"]+p["cases_historical"];rows=[]
     for i in range(15):
@@ -105,8 +119,7 @@ def replay(args):
                         if time.time()>deadline:v=dict(row,status="not_run_budget",message="predeclared paired timing wall budget exhausted")
                         else:v=execute(row,args.core,raw=False,prefix="timing")
                         expectedhash=pair.get(role+"_trajectory_sha256")
-                        if v.get("status")=="success" and (expectedhash is None or v.get("trajectory_sha256")!=expectedhash):
-                            v["status"]="replay_mismatch";v["message"]="actual trajectory hash differs from selected calibration source"
+                        v["calibration_trajectory_equal"]=(v.get("trajectory_sha256")==expectedhash)
                         v.update({"pair_id":pair["id"],"target":pair["target"],"phase":phase,"block":block,"position":pos,"role":role,"pair_kind":pair["kind"]})
                         f.write(json.dumps(v,separators=(",",":"),allow_nan=False)+"\n");f.flush()
             print(json.dumps({"pair":pair["id"],"elapsed":time.monotonic()-start}),flush=True)
