@@ -1,0 +1,156 @@
+[
+  {
+    "label": "k1_dense_h01",
+    "argv": [
+      "taskset",
+      "-c",
+      "0",
+      "prlimit",
+      "--as=8589934592:8589934592",
+      "timeout",
+      "--signal=TERM",
+      "--kill-after=5s",
+      "120s",
+      "/home/cosmosapjw/vigilode-preserved/20261203-rdi-v2/rdi_validation",
+      "solve",
+      "H01",
+      "k1",
+      "1e-8"
+    ],
+    "expectation": "complete",
+    "exit_code": 0,
+    "process_wall_seconds": 0.013272245996631682,
+    "stdout_sha256": "673716f633c72d0c415a8164bf175c4699feee3aac7173249bfa7efc55f6a354",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native_status": "success",
+    "independent_observation": {
+      "status": "VERIFIED",
+      "E": 5.83731195262237e-08,
+      "E_dense_interior": 5.83731195262237e-08,
+      "E_endpoint": 2.293263951966726e-09,
+      "reference_proxy": 1.1260187581134313e-12,
+      "targets": {
+        "0.0001": true,
+        "1e-06": true,
+        "1e-08": false
+      },
+      "output_count": 12,
+      "norm_floor": 1e-30,
+      "min_state": 0.12635856108275706,
+      "max_state": 1.1582382332475711
+    },
+    "passed": true,
+    "criterion": "complete exact clock/shape/initial; finite full trajectory; E+d<=1e-6; d<=1e-8; frozen endpoint-only integration and native cubic dense policy, zero output-clipped steps",
+    "frozen_dense_observer": {
+      "verified": true,
+      "observation": {
+        "dense_segments": 29,
+        "integration_output_schedule": [
+          0.0,
+          2.0
+        ],
+        "interior_boundary_hits": 0,
+        "native_final_t": 2.0,
+        "native_observed_times": [
+          0.0,
+          2.0
+        ],
+        "policy": "frozen H2 cubic dense evaluation after endpoint-only integration"
+      }
+    }
+  },
+  {
+    "label": "ark548_h01",
+    "argv": [
+      "taskset",
+      "-c",
+      "0",
+      "prlimit",
+      "--as=8589934592:8589934592",
+      "timeout",
+      "--signal=TERM",
+      "--kill-after=5s",
+      "120s",
+      "/home/cosmosapjw/vigilode-preserved/20261203-rdi-v2/rdi_validation",
+      "solve",
+      "H01",
+      "ark548",
+      "1e-8"
+    ],
+    "expectation": "complete",
+    "exit_code": 0,
+    "process_wall_seconds": 0.005430546007119119,
+    "stdout_sha256": "1a702bc54a649bd501a8e6bf21e05574e7cec388cc86860a502d6064d49b3a55",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native_status": "success",
+    "independent_observation": {
+      "status": "VERIFIED",
+      "E": 6.688417340378456e-07,
+      "E_dense_interior": 6.688417340378456e-07,
+      "E_endpoint": 7.678120084549416e-09,
+      "reference_proxy": 1.1260187581134313e-12,
+      "targets": {
+        "0.0001": true,
+        "1e-06": true,
+        "1e-08": false
+      },
+      "output_count": 12,
+      "norm_floor": 1e-30,
+      "min_state": 0.12635856007931606,
+      "max_state": 1.1582382332475711
+    },
+    "passed": true,
+    "criterion": "complete exact clock/shape/initial; finite full trajectory; E+d<=1e-6; d<=1e-8"
+  },
+  {
+    "label": "unsupported_time_varying_g",
+    "argv": [
+      "taskset",
+      "-c",
+      "0",
+      "prlimit",
+      "--as=8589934592:8589934592",
+      "timeout",
+      "--signal=TERM",
+      "--kill-after=5s",
+      "120s",
+      "/home/cosmosapjw/vigilode-preserved/20261203-rdi-v2/rdi_validation",
+      "solve",
+      "H06",
+      "k1",
+      "1e-6"
+    ],
+    "expectation": "unsupported",
+    "exit_code": 0,
+    "process_wall_seconds": 0.005291634006425738,
+    "stdout_sha256": "f5b2ff04d2b3433fbf2cce8f3dc6c01ae3e0d1efa2f20fec2ef02040016b5af2",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native_status": "unsupported",
+    "passed": true,
+    "criterion": "time-dependent implicit operator receives typed unsupported disposition"
+  },
+  {
+    "label": "singular_shift_rejection",
+    "argv": [
+      "taskset",
+      "-c",
+      "0",
+      "prlimit",
+      "--as=8589934592:8589934592",
+      "timeout",
+      "--signal=TERM",
+      "--kill-after=5s",
+      "120s",
+      "/home/cosmosapjw/vigilode-preserved/20261203-rdi-v2/rdi_validation",
+      "singular"
+    ],
+    "expectation": "typed_rejection",
+    "exit_code": 0,
+    "process_wall_seconds": 0.005544671003008261,
+    "stdout_sha256": "b89b4cbe82d5ed6b3d1b4728366593af2c8e8ac907ad7e263f6c885875d812e0",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native_status": "typed_rejection",
+    "passed": true,
+    "criterion": "singular shifted W returns failure with independently retained nonzero true residual"
+  }
+]

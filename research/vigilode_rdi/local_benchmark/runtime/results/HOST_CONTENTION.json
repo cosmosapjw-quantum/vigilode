@@ -1,0 +1,690 @@
+{
+  "schema": "RDI-local-host-contention-v1",
+  "timing_authority": "diagnostic_only_host_not_exclusively_isolated",
+  "policy": "never kill or alter unrelated host processes; record contention before and after campaigns",
+  "snapshots": [
+    {
+      "phase": "pre_calibration_001",
+      "timestamp_utc": "2026-12-03T15:30:21.046757+00:00",
+      "timing_core": 0,
+      "smt_siblings": "0,12",
+      "cpu_count": 24,
+      "load_average_1m_5m_15m": [
+        14.013,
+        14.426,
+        12.496
+      ],
+      "cpu0_governor": "performance",
+      "cpu0_cur_freq_khz": "4383663",
+      "cpu12_cur_freq_khz": "4407544",
+      "active_cpu_ge_10pct_count": 15,
+      "cpu0_or_sibling12_busy_procs": [
+        {
+          "pid": "127422",
+          "psr": "12",
+          "pcpu": "33.3",
+          "pmem": "0.0",
+          "stat": "S+",
+          "comm": "python3",
+          "args": "python3 -B /home/cosmosapjw/worktrees/vigilode-rdi-local-bench-20261203/research/vigilode_rdi/local_benchmark/runtime/results/host_snapshot.py pre_calibration_001"
+        },
+        {
+          "pid": "5787",
+          "psr": "0",
+          "pcpu": "16.7",
+          "pmem": "0.6",
+          "stat": "Sl",
+          "comm": "code",
+          "args": "/usr/share/code/code --type=gpu-process --ozone-platform=x11 --crashpad-handler-pid=5771 --enable-crash-reporter=678f380a-ca57-4443-9b2c-659aed79c5d6,no_channel --user-data-dir=/home/cosmosapjw/.confi"
+        }
+      ],
+      "top_cpu_processes": [
+        {
+          "pid": "31030",
+          "psr": "7",
+          "pcpu": "99.8",
+          "pmem": "0.5",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "31035",
+          "psr": "9",
+          "pcpu": "99.8",
+          "pmem": "0.4",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "31033",
+          "psr": "11",
+          "pcpu": "99.8",
+          "pmem": "0.4",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "31029",
+          "psr": "6",
+          "pcpu": "99.8",
+          "pmem": "0.4",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "31034",
+          "psr": "4",
+          "pcpu": "99.7",
+          "pmem": "0.4",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "31028",
+          "psr": "5",
+          "pcpu": "99.7",
+          "pmem": "0.4",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "31031",
+          "psr": "8",
+          "pcpu": "99.7",
+          "pmem": "0.4",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "31032",
+          "psr": "10",
+          "pcpu": "99.7",
+          "pmem": "0.4",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "124622",
+          "psr": "20",
+          "pcpu": "99.3",
+          "pmem": "0.4",
+          "stat": "R+",
+          "comm": "python",
+          "args": "python -B experiments/campaign70_inputs.py"
+        },
+        {
+          "pid": "127422",
+          "psr": "12",
+          "pcpu": "33.3",
+          "pmem": "0.0",
+          "stat": "S+",
+          "comm": "python3",
+          "args": "python3 -B /home/cosmosapjw/worktrees/vigilode-rdi-local-bench-20261203/research/vigilode_rdi/local_benchmark/runtime/results/host_snapshot.py pre_calibration_001"
+        },
+        {
+          "pid": "5787",
+          "psr": "0",
+          "pcpu": "16.7",
+          "pmem": "0.6",
+          "stat": "Sl",
+          "comm": "code",
+          "args": "/usr/share/code/code --type=gpu-process --ozone-platform=x11 --crashpad-handler-pid=5771 --enable-crash-reporter=678f380a-ca57-4443-9b2c-659aed79c5d6,no_channel --user-data-dir=/home/cosmosapjw/.confi"
+        },
+        {
+          "pid": "2730363",
+          "psr": "1",
+          "pcpu": "11.9",
+          "pmem": "2.8",
+          "stat": "Sl",
+          "comm": "chrome",
+          "args": "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=58739 --enable-crash-reporter=337db578-733e-4736-b176-0029a1f52774, --change-stack-guard-on-fork=enable --ozone-platform=x11 --disable-"
+        },
+        {
+          "pid": "56467",
+          "psr": "17",
+          "pcpu": "11.7",
+          "pmem": "1.9",
+          "stat": "Sl",
+          "comm": "code",
+          "args": "/usr/share/code/code --type=renderer --crashpad-handler-pid=5771 --enable-crash-reporter=678f380a-ca57-4443-9b2c-659aed79c5d6,no_channel --user-data-dir=/home/cosmosapjw/.config/Code --standard-scheme"
+        },
+        {
+          "pid": "2728642",
+          "psr": "3",
+          "pcpu": "10.2",
+          "pmem": "2.4",
+          "stat": "Sl",
+          "comm": "chrome",
+          "args": "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=58739 --enable-crash-reporter=337db578-733e-4736-b176-0029a1f52774, --change-stack-guard-on-fork=enable --ozone-platform=x11 --disable-"
+        },
+        {
+          "pid": "2729792",
+          "psr": "3",
+          "pcpu": "10.0",
+          "pmem": "3.1",
+          "stat": "Sl",
+          "comm": "chrome",
+          "args": "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=58739 --enable-crash-reporter=337db578-733e-4736-b176-0029a1f52774, --change-stack-guard-on-fork=enable --ozone-platform=x11 --disable-"
+        }
+      ]
+    },
+    {
+      "phase": "post_calibration_001",
+      "timestamp_utc": "2026-12-03T15:39:41.423738+00:00",
+      "timing_core": 0,
+      "smt_siblings": "0,12",
+      "cpu_count": 24,
+      "load_average_1m_5m_15m": [
+        8.483,
+        10.095,
+        11.467
+      ],
+      "cpu0_governor": "performance",
+      "cpu0_cur_freq_khz": "4122063",
+      "cpu12_cur_freq_khz": "4122659",
+      "active_cpu_ge_10pct_count": 15,
+      "cpu0_or_sibling12_busy_procs": [
+        {
+          "pid": "155528",
+          "psr": "0",
+          "pcpu": "66.6",
+          "pmem": "0.0",
+          "stat": "S+",
+          "comm": "python3",
+          "args": "python3 -B /home/cosmosapjw/worktrees/vigilode-rdi-local-bench-20261203/research/vigilode_rdi/local_benchmark/runtime/results/host_snapshot.py post_calibration_001"
+        },
+        {
+          "pid": "2729792",
+          "psr": "0",
+          "pcpu": "10.2",
+          "pmem": "3.2",
+          "stat": "Sl",
+          "comm": "chrome",
+          "args": "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=58739 --enable-crash-reporter=337db578-733e-4736-b176-0029a1f52774, --change-stack-guard-on-fork=enable --ozone-platform=x11 --disable-"
+        }
+      ],
+      "top_cpu_processes": [
+        {
+          "pid": "155529",
+          "psr": "13",
+          "pcpu": "200",
+          "pmem": "0.0",
+          "stat": "R+",
+          "comm": "ps",
+          "args": "ps -eo pid,psr,pcpu,pmem,stat,comm,args --sort=-pcpu"
+        },
+        {
+          "pid": "154372",
+          "psr": "5",
+          "pcpu": "99.5",
+          "pmem": "0.5",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "154370",
+          "psr": "6",
+          "pcpu": "99.5",
+          "pmem": "0.4",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "154371",
+          "psr": "8",
+          "pcpu": "99.4",
+          "pmem": "0.5",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "154373",
+          "psr": "4",
+          "pcpu": "99.4",
+          "pmem": "0.5",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "154367",
+          "psr": "9",
+          "pcpu": "99.3",
+          "pmem": "0.5",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "154366",
+          "psr": "10",
+          "pcpu": "99.3",
+          "pmem": "0.5",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "154369",
+          "psr": "11",
+          "pcpu": "99.3",
+          "pmem": "0.5",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "154368",
+          "psr": "7",
+          "pcpu": "99.3",
+          "pmem": "0.5",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "155528",
+          "psr": "0",
+          "pcpu": "66.6",
+          "pmem": "0.0",
+          "stat": "S+",
+          "comm": "python3",
+          "args": "python3 -B /home/cosmosapjw/worktrees/vigilode-rdi-local-bench-20261203/research/vigilode_rdi/local_benchmark/runtime/results/host_snapshot.py post_calibration_001"
+        },
+        {
+          "pid": "5787",
+          "psr": "1",
+          "pcpu": "16.9",
+          "pmem": "0.6",
+          "stat": "Sl",
+          "comm": "code",
+          "args": "/usr/share/code/code --type=gpu-process --ozone-platform=x11 --crashpad-handler-pid=5771 --enable-crash-reporter=678f380a-ca57-4443-9b2c-659aed79c5d6,no_channel --user-data-dir=/home/cosmosapjw/.confi"
+        },
+        {
+          "pid": "2730363",
+          "psr": "20",
+          "pcpu": "12.0",
+          "pmem": "3.0",
+          "stat": "Sl",
+          "comm": "chrome",
+          "args": "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=58739 --enable-crash-reporter=337db578-733e-4736-b176-0029a1f52774, --change-stack-guard-on-fork=enable --ozone-platform=x11 --disable-"
+        },
+        {
+          "pid": "56467",
+          "psr": "3",
+          "pcpu": "11.7",
+          "pmem": "1.9",
+          "stat": "Sl",
+          "comm": "code",
+          "args": "/usr/share/code/code --type=renderer --crashpad-handler-pid=5771 --enable-crash-reporter=678f380a-ca57-4443-9b2c-659aed79c5d6,no_channel --user-data-dir=/home/cosmosapjw/.config/Code --standard-scheme"
+        },
+        {
+          "pid": "2729792",
+          "psr": "0",
+          "pcpu": "10.2",
+          "pmem": "3.2",
+          "stat": "Sl",
+          "comm": "chrome",
+          "args": "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=58739 --enable-crash-reporter=337db578-733e-4736-b176-0029a1f52774, --change-stack-guard-on-fork=enable --ozone-platform=x11 --disable-"
+        },
+        {
+          "pid": "2728642",
+          "psr": "21",
+          "pcpu": "10.1",
+          "pmem": "2.3",
+          "stat": "Sl",
+          "comm": "chrome",
+          "args": "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=58739 --enable-crash-reporter=337db578-733e-4736-b176-0029a1f52774, --change-stack-guard-on-fork=enable --ozone-platform=x11 --disable-"
+        }
+      ]
+    },
+    {
+      "phase": "pre_replay_001",
+      "timestamp_utc": "2026-12-03T15:41:31.753688+00:00",
+      "timing_core": 0,
+      "smt_siblings": "0,12",
+      "cpu_count": 24,
+      "load_average_1m_5m_15m": [
+        9.397,
+        9.958,
+        11.262
+      ],
+      "cpu0_governor": "performance",
+      "cpu0_cur_freq_khz": "3688602",
+      "cpu12_cur_freq_khz": "4095451",
+      "active_cpu_ge_10pct_count": 14,
+      "cpu0_or_sibling12_busy_procs": [
+        {
+          "pid": "2729792",
+          "psr": "0",
+          "pcpu": "10.2",
+          "pmem": "3.0",
+          "stat": "Sl",
+          "comm": "chrome",
+          "args": "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=58739 --enable-crash-reporter=337db578-733e-4736-b176-0029a1f52774, --change-stack-guard-on-fork=enable --ozone-platform=x11 --disable-"
+        },
+        {
+          "pid": "2028",
+          "psr": "12",
+          "pcpu": "8.9",
+          "pmem": "0.1",
+          "stat": "Sl",
+          "comm": "chrome-remote-d",
+          "args": "/opt/google/chrome-remote-desktop/chrome-remote-desktop-host --host-config=- --ssh-auth-sockname=/run/user/1000/crd_ssh_auth_sock --signal-parent"
+        }
+      ],
+      "top_cpu_processes": [
+        {
+          "pid": "154372",
+          "psr": "4",
+          "pcpu": "99.9",
+          "pmem": "0.5",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "154370",
+          "psr": "7",
+          "pcpu": "99.9",
+          "pmem": "0.5",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "154371",
+          "psr": "6",
+          "pcpu": "99.8",
+          "pmem": "0.5",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "154367",
+          "psr": "10",
+          "pcpu": "99.8",
+          "pmem": "0.4",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "154368",
+          "psr": "11",
+          "pcpu": "99.8",
+          "pmem": "0.5",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "154366",
+          "psr": "8",
+          "pcpu": "99.8",
+          "pmem": "0.5",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "154373",
+          "psr": "5",
+          "pcpu": "99.7",
+          "pmem": "0.5",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "154369",
+          "psr": "9",
+          "pcpu": "99.7",
+          "pmem": "0.5",
+          "stat": "R+",
+          "comm": "python",
+          "args": "/home/cosmosapjw/.local/state/squish-squash/ledger_venv/bin/python scripts/run_full_planck_posterior_pilot.py --output-stem full_planck_posterior_converged --init-cov-npz docs/research/sqs_extension_2"
+        },
+        {
+          "pid": "159573",
+          "psr": "15",
+          "pcpu": "50.0",
+          "pmem": "0.0",
+          "stat": "S+",
+          "comm": "python3",
+          "args": "python3 -B /home/cosmosapjw/worktrees/vigilode-rdi-local-bench-20261203/research/vigilode_rdi/local_benchmark/runtime/results/host_snapshot.py pre_replay_001"
+        },
+        {
+          "pid": "5787",
+          "psr": "21",
+          "pcpu": "17.0",
+          "pmem": "0.6",
+          "stat": "Sl",
+          "comm": "code",
+          "args": "/usr/share/code/code --type=gpu-process --ozone-platform=x11 --crashpad-handler-pid=5771 --enable-crash-reporter=678f380a-ca57-4443-9b2c-659aed79c5d6,no_channel --user-data-dir=/home/cosmosapjw/.confi"
+        },
+        {
+          "pid": "2730363",
+          "psr": "17",
+          "pcpu": "11.9",
+          "pmem": "3.0",
+          "stat": "Sl",
+          "comm": "chrome",
+          "args": "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=58739 --enable-crash-reporter=337db578-733e-4736-b176-0029a1f52774, --change-stack-guard-on-fork=enable --ozone-platform=x11 --disable-"
+        },
+        {
+          "pid": "56467",
+          "psr": "20",
+          "pcpu": "11.7",
+          "pmem": "2.4",
+          "stat": "Rl",
+          "comm": "code",
+          "args": "/usr/share/code/code --type=renderer --crashpad-handler-pid=5771 --enable-crash-reporter=678f380a-ca57-4443-9b2c-659aed79c5d6,no_channel --user-data-dir=/home/cosmosapjw/.config/Code --standard-scheme"
+        },
+        {
+          "pid": "2729792",
+          "psr": "0",
+          "pcpu": "10.2",
+          "pmem": "3.0",
+          "stat": "Sl",
+          "comm": "chrome",
+          "args": "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=58739 --enable-crash-reporter=337db578-733e-4736-b176-0029a1f52774, --change-stack-guard-on-fork=enable --ozone-platform=x11 --disable-"
+        },
+        {
+          "pid": "2728642",
+          "psr": "13",
+          "pcpu": "10.1",
+          "pmem": "2.3",
+          "stat": "Sl",
+          "comm": "chrome",
+          "args": "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=58739 --enable-crash-reporter=337db578-733e-4736-b176-0029a1f52774, --change-stack-guard-on-fork=enable --ozone-platform=x11 --disable-"
+        },
+        {
+          "pid": "2028",
+          "psr": "12",
+          "pcpu": "8.9",
+          "pmem": "0.1",
+          "stat": "Sl",
+          "comm": "chrome-remote-d",
+          "args": "/opt/google/chrome-remote-desktop/chrome-remote-desktop-host --host-config=- --ssh-auth-sockname=/run/user/1000/crd_ssh_auth_sock --signal-parent"
+        }
+      ]
+    },
+    {
+      "phase": "post_replay_001",
+      "timestamp_utc": "2026-12-03T16:08:00.212344+00:00",
+      "timing_core": 0,
+      "smt_siblings": "0,12",
+      "cpu_count": 24,
+      "load_average_1m_5m_15m": [
+        3.653,
+        3.917,
+        6.668
+      ],
+      "cpu0_governor": "performance",
+      "cpu0_cur_freq_khz": "3873523",
+      "cpu12_cur_freq_khz": "3820227",
+      "active_cpu_ge_10pct_count": 6,
+      "cpu0_or_sibling12_busy_procs": [
+        {
+          "pid": "2733829",
+          "psr": "0",
+          "pcpu": "7.7",
+          "pmem": "2.6",
+          "stat": "Sl",
+          "comm": "chrome",
+          "args": "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=58739 --enable-crash-reporter=337db578-733e-4736-b176-0029a1f52774, --change-stack-guard-on-fork=enable --ozone-platform=x11 --disable-"
+        }
+      ],
+      "top_cpu_processes": [
+        {
+          "pid": "234731",
+          "psr": "19",
+          "pcpu": "54.0",
+          "pmem": "2.4",
+          "stat": "Sl",
+          "comm": "chrome",
+          "args": "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=58739 --enable-crash-reporter=337db578-733e-4736-b176-0029a1f52774, --change-stack-guard-on-fork=enable --ozone-platform=x11 --disable-"
+        },
+        {
+          "pid": "238024",
+          "psr": "1",
+          "pcpu": "33.3",
+          "pmem": "0.0",
+          "stat": "S+",
+          "comm": "python3",
+          "args": "python3 -B /home/cosmosapjw/worktrees/vigilode-rdi-local-bench-20261203/research/vigilode_rdi/local_benchmark/runtime/results/host_snapshot.py post_replay_001"
+        },
+        {
+          "pid": "5787",
+          "psr": "3",
+          "pcpu": "17.5",
+          "pmem": "0.6",
+          "stat": "Sl",
+          "comm": "code",
+          "args": "/usr/share/code/code --type=gpu-process --ozone-platform=x11 --crashpad-handler-pid=5771 --enable-crash-reporter=678f380a-ca57-4443-9b2c-659aed79c5d6,no_channel --user-data-dir=/home/cosmosapjw/.confi"
+        },
+        {
+          "pid": "56467",
+          "psr": "1",
+          "pcpu": "11.8",
+          "pmem": "1.7",
+          "stat": "Sl",
+          "comm": "code",
+          "args": "/usr/share/code/code --type=renderer --crashpad-handler-pid=5771 --enable-crash-reporter=678f380a-ca57-4443-9b2c-659aed79c5d6,no_channel --user-data-dir=/home/cosmosapjw/.config/Code --standard-scheme"
+        },
+        {
+          "pid": "2730363",
+          "psr": "22",
+          "pcpu": "11.5",
+          "pmem": "3.4",
+          "stat": "Sl",
+          "comm": "chrome",
+          "args": "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=58739 --enable-crash-reporter=337db578-733e-4736-b176-0029a1f52774, --change-stack-guard-on-fork=enable --ozone-platform=x11 --disable-"
+        },
+        {
+          "pid": "2729792",
+          "psr": "14",
+          "pcpu": "10.2",
+          "pmem": "2.9",
+          "stat": "Rl",
+          "comm": "chrome",
+          "args": "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=58739 --enable-crash-reporter=337db578-733e-4736-b176-0029a1f52774, --change-stack-guard-on-fork=enable --ozone-platform=x11 --disable-"
+        },
+        {
+          "pid": "2728642",
+          "psr": "13",
+          "pcpu": "9.8",
+          "pmem": "2.8",
+          "stat": "Sl",
+          "comm": "chrome",
+          "args": "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=58739 --enable-crash-reporter=337db578-733e-4736-b176-0029a1f52774, --change-stack-guard-on-fork=enable --ozone-platform=x11 --disable-"
+        },
+        {
+          "pid": "2028",
+          "psr": "11",
+          "pcpu": "8.9",
+          "pmem": "0.4",
+          "stat": "Sl",
+          "comm": "chrome-remote-d",
+          "args": "/opt/google/chrome-remote-desktop/chrome-remote-desktop-host --host-config=- --ssh-auth-sockname=/run/user/1000/crd_ssh_auth_sock --signal-parent"
+        },
+        {
+          "pid": "2733829",
+          "psr": "0",
+          "pcpu": "7.7",
+          "pmem": "2.6",
+          "stat": "Sl",
+          "comm": "chrome",
+          "args": "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=58739 --enable-crash-reporter=337db578-733e-4736-b176-0029a1f52774, --change-stack-guard-on-fork=enable --ozone-platform=x11 --disable-"
+        },
+        {
+          "pid": "58777",
+          "psr": "22",
+          "pcpu": "6.7",
+          "pmem": "0.7",
+          "stat": "Sl",
+          "comm": "chrome",
+          "args": "/opt/google/chrome/chrome --type=gpu-process --gpu-recent-crash-count=0 --ozone-platform=x11 --crashpad-handler-pid=58739 --enable-crash-reporter=337db578-733e-4736-b176-0029a1f52774, --change-stack-g"
+        },
+        {
+          "pid": "2141430",
+          "psr": "5",
+          "pcpu": "6.5",
+          "pmem": "1.4",
+          "stat": "Sl",
+          "comm": "code",
+          "args": "/usr/share/code/code --type=renderer --crashpad-handler-pid=5771 --enable-crash-reporter=678f380a-ca57-4443-9b2c-659aed79c5d6,no_channel --user-data-dir=/home/cosmosapjw/.config/Code --standard-scheme"
+        },
+        {
+          "pid": "60422",
+          "psr": "13",
+          "pcpu": "3.9",
+          "pmem": "1.6",
+          "stat": "Sl",
+          "comm": "chrome",
+          "args": "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=58739 --enable-crash-reporter=337db578-733e-4736-b176-0029a1f52774, --change-stack-guard-on-fork=enable --ozone-platform=x11 --disable-"
+        },
+        {
+          "pid": "61895",
+          "psr": "10",
+          "pcpu": "3.1",
+          "pmem": "3.3",
+          "stat": "Sl",
+          "comm": "chrome",
+          "args": "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=58739 --enable-crash-reporter=337db578-733e-4736-b176-0029a1f52774, --change-stack-guard-on-fork=enable --ozone-platform=x11 --disable-"
+        },
+        {
+          "pid": "59169",
+          "psr": "7",
+          "pcpu": "3.1",
+          "pmem": "3.3",
+          "stat": "Sl",
+          "comm": "chrome",
+          "args": "/opt/google/chrome/chrome --type=renderer --crashpad-handler-pid=58739 --enable-crash-reporter=337db578-733e-4736-b176-0029a1f52774, --change-stack-guard-on-fork=enable --ozone-platform=x11 --disable-"
+        },
+        {
+          "pid": "1923",
+          "psr": "4",
+          "pcpu": "3.0",
+          "pmem": "0.5",
+          "stat": "Sl",
+          "comm": "Xorg",
+          "args": "/usr/lib/xorg/Xorg :20 -auth /home/cosmosapjw/.Xauthority -nolisten tcp -noreset -logfile /dev/null -verbose 3 -configdir /tmp/chrome_remote_desktop_g424ht8j -config /tmp/chrome_remote_desktop_g424ht8"
+        }
+      ]
+    }
+  ]
+}

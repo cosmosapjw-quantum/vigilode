@@ -1,0 +1,230 @@
+{
+  "schema": "VIGILODE-RDI-local-benchmark-result-v1",
+  "completed_utc": "2026-12-03T16:57:46.659690+00:00",
+  "execution_status": "COMPLETED_INDEPENDENT_LOCAL_BENCHMARK",
+  "scientific_verdict": {
+    "candidate_id": "RDI-K1-ARK43-TRANSPORT-FIXED-L",
+    "candidate_is_new_mixed_integrator": false,
+    "decision": "KEEP_EXISTING_PRODUCTION_API_BEHAVIOR",
+    "production_default_changed": false,
+    "scientific_outcome": "COMPLETED_NEGATIVE_SCOPED",
+    "economy_verdict": "NO_ECONOMY_PROMOTION_ON_FROZEN_CORPORA",
+    "promote": false,
+    "original_g0_disposition": "NOT_ACHIEVED_BY_FROZEN_RDI_CANDIDATE",
+    "thresholds_widened": false,
+    "timing_authority": "diagnostic_only_host_not_exclusively_isolated",
+    "z1_conclusions_reproduced": true,
+    "any_false_success_or_observer_clipping_violation": false
+  },
+  "identity": {
+    "worktree": "/home/cosmosapjw/worktrees/vigilode-rdi-local-bench-20261203",
+    "branch": "research/vigilode-rdi-local-bench-20261203",
+    "source_commit": "71f474088370cec3e75c4262ae48e2b3e6dab5c8",
+    "source_tree": "0fd6dbcf807cf885b7130110998fb55c4cf48ce3",
+    "frozen_source_commit": "b3522ac3fc9e72c213e883e52099519c9e662078",
+    "frozen_source_tree": "d4f3dc0f3e9df85ff8717bebbdfc5680c09b73dc",
+    "coordinator_provenance_sha": "14cf8483dc3e0bdf907f5061ff496020455618e2",
+    "original_g0_commit": "8985ad6299ef34ca155b693302e801f69112b8ec",
+    "original_g0_path": "research/generic_vectorized_jf_v1/00_SCOPE_LOCK_KO.md",
+    "original_g0_sha256": "95e89f702882081e1e7b09a8ae93b42849a4d810bce19b70ece83e830db461dd",
+    "native_preserved_binary_sha256": "deedef50a7f7f74d275e126cfc43646185a4ccd03f4395d2c8e7ecee5853139a",
+    "native_rebuilt_binary_sha256": "deedef50a7f7f74d275e126cfc43646185a4ccd03f4395d2c8e7ecee5853139a",
+    "native_rebuilt_byte_identical": true,
+    "external_preserved_binary_sha256": "02299c384ac74b2154bf215f54338a77a28a7719173af32ca3a57341540ea5be",
+    "external_rebuilt_binary_sha256": "02299c384ac74b2154bf215f54338a77a28a7719173af32ca3a57341540ea5be",
+    "external_rebuilt_byte_identical": true,
+    "timing_cpu": 0,
+    "smt_siblings": "0,12"
+  },
+  "budget_accounting": {
+    "policy": "single shared 8h cumulative wall cap across smoke_001, rebuilt_verify_001, calibration_001, replay_001",
+    "started_utc": "2026-12-03T15:22:04.385207+00:00",
+    "deadline_utc": "2026-12-03T23:22:04.385205+00:00",
+    "max_hours": 8,
+    "elapsed_wall_clock_seconds": 5742.274,
+    "remaining_wall_clock_seconds": 23057.726,
+    "logged_commands_count": 16,
+    "logged_commands_wall_seconds_sum": 2406.412,
+    "within_budget": true
+  },
+  "campaigns_summary": {
+    "smoke_001": {
+      "status": "PASS_FOCUSED_HANDOFF_SMOKE",
+      "checks_passed": 4,
+      "checks_total": 4
+    },
+    "rebuilt_verify_001": {
+      "isolated_from_primary_campaigns": true,
+      "rust_smoke": "4/4 PASS_FOCUSED_HANDOFF_SMOKE",
+      "rust_3pair_subset_rows": 108,
+      "rust_3pair_all_trajectory_equal": true,
+      "c_parity_probe_bit_identical": true
+    },
+    "calibration_001": {
+      "total_rows": 3220,
+      "native_rows": 2320,
+      "external_rows": 900,
+      "dispositions": {
+        "success": 2427,
+        "incomplete": 60,
+        "unsupported": 277,
+        "not_run_adapter": 450,
+        "timeout": 6
+      },
+      "false_success_rows": 0,
+      "raw_gz_sha256_verified": 2770,
+      "adaptive_dense_observer_rows_verified": 789,
+      "adaptive_dense_observer_violations": 0,
+      "strict_pairs_matched": 282,
+      "strict_pairs_exact_id_match_vs_v2": true,
+      "bit_identical_pairs_vs_v2": 273,
+      "fftw_plan_drift_pairs_vs_v2": 9,
+      "candidate_coverage_new": {
+        "TARGET_ATTAINED": 20,
+        "TARGET_NOT_ATTAINED": 4,
+        "UNSUPPORTED": 6
+      },
+      "candidate_coverage_historical": {
+        "TARGET_ATTAINED": 28,
+        "TARGET_NOT_ATTAINED": 2
+      },
+      "separate_frontier_k1_wins": {
+        "new": "0/20",
+        "historical": "0/28"
+      }
+    },
+    "replay_001": {
+      "pairs_source": "research/vigilode_rdi/V2/PAIRS.json",
+      "pairs_count": 282,
+      "warmups_per_pair": 3,
+      "timed_blocks_per_pair": 15,
+      "total_rows": 10152,
+      "all_success": true,
+      "incomplete_pairs": 0,
+      "replacement_rows": 0,
+      "alternation_violations": 0,
+      "strict_timed_block_failures": 0,
+      "trajectory_bit_identical_rows": 9980,
+      "trajectory_fftw_raw_verified_rows": 172,
+      "max_fftw_error_diff_vs_v2": 6.08214650730504e-13,
+      "clean_room_bootstrap_max_diff_vs_analyze_py": 0.0,
+      "all_20_strata_coverage_and_direction_match_z1": true
+    }
+  },
+  "raw_archives_manifest": {
+    "calibration_001_raw": {
+      "path": "research/vigilode_rdi/local_benchmark/runtime/results/calibration_001/raw",
+      "count": 2770,
+      "total_bytes": 388365641,
+      "aggregate_manifest_sha256": "2ac57c59ffb00ec4977e0bb54c71fe098b13858ac21099d17adda2c1aebbf1dd"
+    },
+    "replay_001_raw": {
+      "path": "research/vigilode_rdi/local_benchmark/runtime/results/replay_001/raw",
+      "count": 172,
+      "total_bytes": 68091331,
+      "aggregate_manifest_sha256": "3151d27cd11f039f734155d4af53ab97f6480d681d75148254b07f41a3796a6f"
+    }
+  },
+  "artifact_manifest": {
+    "research/vigilode_rdi/local_benchmark/runtime/results/IDENTITY_CHECK.json": {
+      "sha256": "2c3c8fb94eb73b0890e243beb38137196c742c6ac35c477d2749019b7b3e5b66",
+      "bytes": 11331
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/REBUILT_PREFLIGHT.json": {
+      "sha256": "7f9d4898c99a8bc399974536a9726e7a41361bbf59640ec64801a5641e2fd383",
+      "bytes": 3165
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/MASTER_BUDGET.json": {
+      "sha256": "92379e36aec498db7c2acb93e557f2ee18e9637945ee633ecc80503c65f3a925",
+      "bytes": 325
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/HOST_CONTENTION.json": {
+      "sha256": "0656f8a562d04a30e288e004e56a258ac57601bbd92099c2dd32f3087aa6d942",
+      "bytes": 27987
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/EXECUTIONS.jsonl": {
+      "sha256": "9206e4ce700311e1f3e9be092c605a801819d66e42c1d3b156bcb4893aa9153d",
+      "bytes": 24730
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/INDEPENDENT_RECOMPUTATION.json": {
+      "sha256": "a1a46e760afc413cd28d3d2e845be9422ba11046e1ead1ed0fad89ea861012cf",
+      "bytes": 95065
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/REPORT.md": {
+      "sha256": "fc6b6190a10e6c8c7fd6fcab22122e021c0b0a7e7eedc7cb4481c2eb2bf2acb6",
+      "bytes": 23273
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/exec_logger.py": {
+      "sha256": "d6df8a05518aa1bd7431c0865020de1579fdf2e1ee35f3712c65ae72702b0e1f",
+      "bytes": 4532
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/host_snapshot.py": {
+      "sha256": "314f8652c646f9ce0c9a6541a2c140805317cab430a6c1b99b2f954c3e987414",
+      "bytes": 3113
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/independent_recompute.py": {
+      "sha256": "cf14946596859c978125b6758328bf6bad794c398bbc5f9d039aae59741535f7",
+      "bytes": 36756
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/smoke_001/RESULT.json": {
+      "sha256": "b97280083199d67468219db5ee77b7b94aea277eb70e876f2c0763c98c180c73",
+      "bytes": 5644
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/rebuilt_verify_001/smoke/RESULT.json": {
+      "sha256": "37c93385c679b228172e1d3ecc57b0fbd503ca4f2203b146d0e3b1c839e61170",
+      "bytes": 5927
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/rebuilt_verify_001/SUBSET_PAIRS.json": {
+      "sha256": "1f566d3a8560c50fb33dbbb87ef9a27a94e75fb18484dc8e91ef07711553a419",
+      "bytes": 2812
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/rebuilt_verify_001/TIMING.jsonl": {
+      "sha256": "bbca9d1573576cf631e79b171efdce8b00c29eaf97b6a4c2dddde89c6fe7355c",
+      "bytes": 359520
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/rebuilt_verify_001/C_PARITY_PROBE.json": {
+      "sha256": "2f13809279ed656d5cc55b350320cc0362d3466f83c3f219474880b391131ef2",
+      "bytes": 197
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/calibration_001/CALIBRATION.jsonl": {
+      "sha256": "366b10e63e5f87b99f3bb6b98f7af3e466cb283d1798f847105ab2b10d03b854",
+      "bytes": 6937949
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/calibration_001/EXTERNAL_CALIBRATION.jsonl": {
+      "sha256": "ddd9b76e70f086cff9426e142c3189403dc9c6d808a40958badb55a5913a4cef",
+      "bytes": 766221
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/calibration_001/METRICS.jsonl": {
+      "sha256": "5e2467bed95eccc7d5def32822143692c3451845cfd196811e6ffe98e4a6ecb4",
+      "bytes": 6097674
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/calibration_001/ANALYSIS_CHECKS.json": {
+      "sha256": "ab212300267a772663b6d684d514a8b4853fd98d0453cb7a7c8b319682d1c4a4",
+      "bytes": 262
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/calibration_001/CALIBRATION_SUMMARY.json": {
+      "sha256": "2b1898c8354dbaeeef88843854eb8d7523989adfbe68db534faa4fe384aef85a",
+      "bytes": 5372
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/calibration_001/PAIRS.json": {
+      "sha256": "87e95082318295a4d96ed7d2a6e5689cb0ce771455316bb4f0731375d6276ca4",
+      "bytes": 269514
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/calibration_001/CELLS.json": {
+      "sha256": "027b44b3a676595c0285e69fd6921925e78ffbac21d9cbc26c7a7356eb79c74d",
+      "bytes": 261444
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/calibration_001/FRONTIER.json": {
+      "sha256": "922433efcd66ffca36887084db48e2b833d7391169cd0004d847cdb1c481e2d2",
+      "bytes": 1704888
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/replay_001/TIMING.jsonl": {
+      "sha256": "f88a5b76cc627d1354f2f3d8404e6b0039c02727b2edf790f62b8939f537b1a7",
+      "bytes": 31749517
+    },
+    "research/vigilode_rdi/local_benchmark/runtime/results/replay_001/TIMING_SUMMARY.json": {
+      "sha256": "9aab68ac94c5510ec9a28b322fbf5ca4dd884970bd27fb6f44ee855ce9d0207a",
+      "bytes": 1202936
+    }
+  }
+}
