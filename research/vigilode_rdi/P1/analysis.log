@@ -1,0 +1,149 @@
+{
+  "planned_rows": 96,
+  "actual_trial_rows": 96,
+  "case_status": {
+    "success": 12
+  },
+  "missing": [],
+  "audits_passed": 24,
+  "audit_count": 24,
+  "initial_fd_audits_passed": 22,
+  "stencil_recheck_count": 2,
+  "audit_maxima": {
+    "rhs_identity": 2.5609594312364964e-14,
+    "jvp_identity": 1.3336054143855944e-16,
+    "linear_oracle": 4.0887684733074104e-13,
+    "fd_jf": 6.936733660147736e-10,
+    "fd_commutator": 1.948278543052759e-06,
+    "stencil_commutator": 6.476783614755351e-12,
+    "time_derivative": 7.3905430079237845e-09,
+    "diffusion_conservation": 6.023754908817433e-14
+  },
+  "endpoint_labels": {
+    "safe": 48,
+    "unsafe": 31,
+    "unresolved_reference": 17
+  },
+  "reference_kinds": {
+    "ARK548_refined_8_16_32": 86,
+    "H0_Radau_BDF": 2,
+    "analytic_PR": 8
+  },
+  "wrms_rejections": 50,
+  "shadow_rules": {
+    "C1": {
+      "endpoint": {
+        "predicted_safe": 52,
+        "safe_true": 38,
+        "predicted_unsafe": 44,
+        "unsafe_true": 21,
+        "false_unsafe": 10,
+        "unresolved_pred_unsafe": 13,
+        "false_safe": 10,
+        "unresolved_pred_safe": 4
+      },
+      "wrms": {
+        "predicted_safe": 52,
+        "safe_true": 38,
+        "predicted_unsafe": 44,
+        "unsafe_true": 36,
+        "false_unsafe": 8,
+        "false_safe": 14
+      }
+    },
+    "C3": {
+      "endpoint": {
+        "predicted_safe": 34,
+        "safe_true": 22,
+        "predicted_unsafe": 62,
+        "false_unsafe": 26,
+        "unsafe_true": 21,
+        "unresolved_pred_unsafe": 15,
+        "false_safe": 10,
+        "unresolved_pred_safe": 2
+      },
+      "wrms": {
+        "predicted_safe": 34,
+        "safe_true": 22,
+        "predicted_unsafe": 62,
+        "false_unsafe": 24,
+        "unsafe_true": 38,
+        "false_safe": 12
+      }
+    },
+    "C3_plus_balance": {
+      "endpoint": {
+        "predicted_safe": 26,
+        "safe_true": 22,
+        "predicted_unsafe": 70,
+        "false_unsafe": 26,
+        "unsafe_true": 29,
+        "unresolved_pred_unsafe": 15,
+        "false_safe": 2,
+        "unresolved_pred_safe": 2
+      },
+      "wrms": {
+        "predicted_safe": 26,
+        "safe_true": 22,
+        "predicted_unsafe": 70,
+        "false_unsafe": 24,
+        "unsafe_true": 46,
+        "false_safe": 4
+      }
+    }
+  },
+  "correlations": {
+    "C1": {
+      "all": 0.2792323607386308,
+      "by_h_denom": {
+        "128": -0.2869246090128864,
+        "32": -0.21462864453719852,
+        "10": -0.17463801593445238,
+        "4": -0.2516556972689988
+      }
+    },
+    "C3": {
+      "all": 0.05781924329642473,
+      "by_h_denom": {
+        "128": -0.46766452020210614,
+        "32": -0.4315165379642623,
+        "10": -0.4115840677048149,
+        "4": -0.507726406770787
+      }
+    },
+    "eta": {
+      "all": 0.8760223953261929,
+      "by_h_denom": {
+        "128": 0.6453980801806889,
+        "32": 0.7086391869000566,
+        "10": 0.7,
+        "4": 0.5941176470588235
+      }
+    }
+  },
+  "cost_summary": {
+    "probe_one_over_trial": 0.36334386292751075,
+    "probe_three_over_trial": 0.7735636219225828
+  },
+  "scope": "historical training; empirical peer refinement proxy is not certified bound; no admission or heldout use; reference-gated endpoint labels and native WRMS labels distinct"
+}
+IMEX-4 128 C1 1.7385683447316227e-07 C3 4.487919712053753e-06 beta 0.22129897581564173 eta 0.0019159062132823514 E 1.2283331907934106e-11 d 7.641887834189428e-16 WRMS 9.039635139359823e-06 label safe
+IMEX-4 32 C1 2.7817093515705962e-06 C3 7.180671539286005e-05 beta 0.22129897581564173 eta 0.007663624853129406 E 5.135804164258822e-09 d 2.357285477022035e-14 WRMS 0.0012682182556565402 label safe
+IMEX-4 10 C1 2.84847037600829e-05 C3 0.0007353007656228867 beta 0.22129897581564173 eta 0.0245235995300141 E 1.9406438871711484e-07 d 1.2086286032238115e-12 WRMS 0.030617232470001775 label safe
+IMEX-4 4 C1 0.00017802939850051816 C3 0.004595629785143043 beta 0.22129897581564173 eta 0.061308998825035245 E 7.679820984814859e-07 d 1.4665517621622602e-12 WRMS 0.15304732949943986 label safe
+IMEX-6 128 C1 0.0370859549753372 C3 0.12928917866532816 beta 0.23479267274295973 eta 0.6199045942456685 E 0.0016310609767006678 d 1.605490448198239e-07 WRMS 482.85060067389304 label unresolved_reference
+IMEX-6 32 C1 0.5933752796053952 C3 2.0686268586452505 beta 0.23479267274295973 eta 2.479618376982674 E 0.0017464405528141579 d 2.2262565743462874e-06 WRMS 1236.5379876466238 label unresolved_reference
+IMEX-6 10 C1 6.076162863159247 C3 21.182739032527365 beta 0.23479267274295973 eta 7.934778806344557 E 0.0012381728104923465 d 1.8562833322855963e-14 WRMS 4458.292156858907 label unsafe
+IMEX-6 4 C1 37.97601789474529 C3 132.39211895329603 beta 0.23479267274295973 eta 19.83694701586139 E 0.0019334244095233076 d 0.00020980988780395642 WRMS 30918.516773266314 label unresolved_reference
+ADV-4 128 C1 6.357968247835897e-06 C3 9.696676099484881e-05 beta 0.9925635048213526 eta 0.013388853507082776 E 4.497708645720156e-11 d 2.9073617426201324e-16 WRMS 0.0006089824745360233 label safe
+ADV-4 32 C1 0.00010172749196537435 C3 0.001551468175917581 beta 0.9925635048213526 eta 0.053555414028331104 E 5.099033083430709e-08 d 1.068783319719126e-13 WRMS 0.1319565410253254 label safe
+ADV-4 10 C1 0.0010416895177254332 C3 0.015887034121396026 beta 0.9925635048213526 eta 0.17137732489065954 E 2.7236228279825996e-05 d 2.404908289136022e-10 WRMS 10.471925596957048 label unsafe
+ADV-4 4 C1 0.006510559485783958 C3 0.09929396325872518 beta 0.9925635048213526 eta 0.42844331222664883 E 0.0050701702367012816 d 1.6538143738261557e-07 WRMS 1027.727321170731 label unresolved_reference
+P1-PR 128 C1 0.0 C3 0.0 beta 0.0004997501249375312 eta 7.81640625 E 6.658860668614884e-05 d 0.0 WRMS 108.10349223224925 label unsafe
+P1-PR 32 C1 0.0 C3 0.0 beta 0.0004997501249375312 eta 31.265625 E 0.0013083757635486456 d 0.0 WRMS 3702.9857905939066 label unsafe
+P1-PR 10 C1 0.0 C3 0.0 beta 0.0004997501249375312 eta 100.05000000000001 E 0.006261420346205678 d 0.0 WRMS 45922.065593012056 label unsafe
+P1-PR 4 C1 0.0 C3 0.0 beta 0.0004997501249375312 eta 250.125 E 0.016150658805913494 d 0.0 WRMS 283368.3206188898 label unsafe
+P1-BOX3D 128 C1 1.5324914663640835e-05 C3 1.5324914663640835e-05 beta 0.8675593615581298 eta 0.006059423715256998 E 3.425906828934944e-11 d 8.552614320894706e-16 WRMS 0.00016248358154278864 label safe
+P1-BOX3D 32 C1 0.00024519863461825337 C3 0.00024519863461825337 beta 0.8675593615581298 eta 0.024237694861027993 E 2.9073336466873125e-08 d 3.1419247122908205e-14 WRMS 0.03676009076132042 label safe
+P1-BOX3D 10 C1 0.0025108340184909145 C3 0.0025108340184909145 beta 0.8675593615581298 eta 0.07756062355528957 E 5.790479012360564e-06 d 1.799482784851737e-11 WRMS 2.723030759898808 label unsafe
+P1-BOX3D 4 C1 0.015692712615568215 C3 0.015692712615568215 beta 0.8675593615581298 eta 0.19390155888822394 E 0.00020796056909379846 d 1.2173348006094984e-09 WRMS 54.48436801995922 label unsafe

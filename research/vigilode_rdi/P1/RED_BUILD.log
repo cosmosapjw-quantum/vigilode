@@ -1,0 +1,41 @@
+warning: variants `F`, `G`, `Jf`, and `Jg` are never constructed
+ --> crates/vigilode/examples/rdi_p1/probe.rs:2:60
+  |
+2 | #[derive(Clone,Copy,Debug,PartialEq,Eq)] pub enum Action { F,G,Jf,Jg }
+  |                                                   ------   ^ ^ ^^ ^^
+  |                                                   |
+  |                                                   variants in this enum
+  |
+  = note: `Action` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `owner`, `epoch`, `t`, `y`, and `h` are never read
+ --> crates/vigilode/examples/rdi_p1/probe.rs:4:31
+  |
+4 | ...ct Snapshot<'a> { pub owner:u64,pub epoch:u64,pub t:f64,pub y:&'a[f64],pub h:f64 }
+  |       --------           ^^^^^         ^^^^^         ^         ^              ^
+  |       |
+  |       fields in this struct
+
+warning: fields `f_ray`, `g_ray`, `stiffness`, and `denom` are never read
+ --> crates/vigilode/examples/rdi_p1/probe.rs:5:72
+  |
+5 | ...ct Direction {pub comm:Vec<f64>,pub c:f64,pub f_ray:f64,pub g_ray:f64,pub stiffness:f64,pub denom:f64}
+  |       --------- fields in this struct            ^^^^^         ^^^^^         ^^^^^^^^^         ^^^^^
+  |
+  = note: `Direction` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: function `norm` is never used
+ --> crates/vigilode/examples/rdi_p1/probe.rs:7:8
+  |
+7 | pub fn norm(v:&[f64])->f64 { v.iter().map(|x|x*x).sum::<f64>().sqrt() }
+  |        ^^^^
+
+warning: function `normalized` is never used
+ --> crates/vigilode/examples/rdi_p1/probe.rs:8:8
+  |
+8 | pub fn normalized(v:&[f64])->Result<Vec<f64>>{Ok(v.to_vec())}
+  |        ^^^^^^^^^^
+
+warning: 5 warnings emitted
+

@@ -1,0 +1,127 @@
+{
+  "node": "P2",
+  "outcome": "COMPLETED_NEGATIVE_SCOPED",
+  "consumed_nodes": {
+    "P1": "941bc2b09fccdeed5dc5f402c0d52832d4a482a1"
+  },
+  "scope": "Actual native affine stage residual budget; exact block oracle and bounded work-precision comparison; retain original tolerances.",
+  "stages": {
+    "R1": {
+      "status": "DONE",
+      "evidence": "THEORY.md exact-stage contamination vs other errors and scope"
+    },
+    "R2": {
+      "status": "DONE",
+      "evidence": "THEORY.md and SOURCE_PINS.json actual allocator, raw recovery, witness, existing FRG goal and inner budget consumers"
+    },
+    "R3": {
+      "status": "DONE",
+      "evidence": "THEORY.md T/M/B/C block derivation; ORACLE.json"
+    },
+    "R4": {
+      "status": "DONE",
+      "evidence": "THEORY.md uniform/weighted and optional signed goal, separate readouts"
+    },
+    "R5": {
+      "status": "DONE",
+      "evidence": "THEORY.md dual and norm recurrence; exact rational goal checks"
+    },
+    "R6": {
+      "status": "DONE",
+      "evidence": "ORACLE.json nonnormal and zero-goal witness; TESTS.log stale epoch"
+    },
+    "R7": {
+      "status": "DONE",
+      "evidence": "DIAG_*.json, ORACLE.json and RUNS.jsonl actual residual data"
+    },
+    "R8": {
+      "status": "DONE",
+      "evidence": "ERROR_BUDGET.json selects null controller by work and timing"
+    },
+    "R9": {
+      "status": "DONE",
+      "evidence": "THEORY.md and rdi_p2.rs attempt-local caps all readouts, fallback"
+    },
+    "R10": {
+      "status": "DONE",
+      "evidence": "ERROR_BUDGET.json and REPORT.md H2 transfer"
+    },
+    "C1": {
+      "status": "DONE",
+      "evidence": "SOURCE_PINS.json locks ARK43, raw recovery, DC and witness"
+    },
+    "C2": {
+      "status": "DONE",
+      "evidence": "THEORY.md actual native source mapping; existing allocator and residual witness calls"
+    },
+    "C3": {
+      "status": "DONE",
+      "evidence": "rdi_p2.rs budget/caps/true residual, no relaxation, no extra corrections"
+    },
+    "C4": {
+      "status": "DONE",
+      "evidence": "PLAN.json pre-existing commit, 2 variants, caps and 6 cases"
+    },
+    "C5": {
+      "status": "DONE",
+      "evidence": "rdi_p2.rs compiled and actual adaptive native consumer, RUN_RECEIPT.json"
+    },
+    "C6": {
+      "status": "DONE",
+      "evidence": "TESTS.log 6/6 and HARNESS_TESTS.log 24/24; no RED/GREEN claimed"
+    },
+    "C7": {
+      "status": "DONE",
+      "evidence": "ORACLE.json 28 readouts; ANALYSIS.json 140 reference norm checks"
+    },
+    "C8": {
+      "status": "DONE",
+      "evidence": "ANALYSIS.json strict/ceiling and TIMING.json three paired comparisons"
+    },
+    "C9": {
+      "status": "DONE",
+      "evidence": "REPORT.md serial source/math review, no scalar-goal substitute; finite scope"
+    },
+    "C10": {
+      "status": "DONE",
+      "evidence": "RESULT.json, REPRODUCE.md, artifact manifest; backup receipt separate"
+    }
+  },
+  "ports": {
+    "DEFECT_CONTROLLER": {
+      "availability": "unavailable",
+      "reason": "No economy benefit on supported finite comparisons, and nonlinear/roundoff certification outside scope. Retain original native tolerance. Diagnostic implementation preserved."
+    },
+    "ERROR_BUDGET": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/P2/ERROR_BUDGET.json",
+      "sha256": "ef873b1920bc032275a792cf3406b6c7228ac1e84a5e0bc183db4ba14bb1f9f0"
+    }
+  },
+  "limits": {
+    "recipes": 4,
+    "native_candidates": 2,
+    "holdout_calls": 0
+  },
+  "limitations": [
+    "Affine F and fixed L with owner-declared analytical norm bounds only; no nonlinear remainder enclosure.",
+    "Ordinary floating-point true residual and scalar majorant; not complete binary64 interval certification.",
+    "Conservative absolute budget capped by original request; no loosening or new correction tested.",
+    "Four IMEX6 rows censored at 10000 attempts; historical nonlinear fallback is not candidate effectiveness.",
+    "Timing diagnostic one host, seven paired blocks, not V2.",
+    "Tests after implementation; no observed red-green cycle. Native subagent not run; serial review and independent oracle. No full workspace or release qualification."
+  ],
+  "actual_commands": [
+    "offline frozen cargo build/test --profile measurement -j4 -p vigilode --example rdi_p2",
+    "rdi_p2 --diagnostic affine2/nonnormal2",
+    "python3 research/vigilode_rdi/P2/oracle.py",
+    "python3 research/vigilode_rdi/P2/run.py",
+    "python3 research/vigilode_rdi/P2/analyze.py",
+    "python3 research/vigilode_rdi/P2/timing.py",
+    "python3 -m unittest discover -s tools/mathharness_vigilode/tests -v"
+  ],
+  "next_ready_after_record": [
+    "K1"
+  ],
+  "automatic_execution": false
+}

@@ -1,0 +1,341 @@
+{
+  "node": "P2",
+  "status": "FINITE_AFFINE_BUDGET_VERIFIED_CONTROLLER_NOT_PROMOTED",
+  "scope": "Fixed L, affine F, declared norm bounds; no nonlinear remainder or binary64 roundoff enclosure. Research only.",
+  "algebra": {
+    "residual": "r=p_hat-(I-h gamma L)U_hat",
+    "delta_U": "R(delta_p+r)",
+    "delta_I": "(R-I)delta_p/gamma+Rr/gamma = h L delta_U+r/gamma",
+    "delta_E": "h A delta_U",
+    "block": "T delta_U=M r; M_ii=I, M_ij=aI_ij/gamma I",
+    "readout": "delta_y_nu=B_nu T^-1 M r+C_nu r",
+    "dual": "T^T z=B_nu^T ell, goal=z^T M r+ell^T C_nu r",
+    "majorant": "q_i <= sum beta_ij q_j + g ||r_i||2; beta=(d/gamma+h a k) max(abs(aI),abs(aE)); g=k(1/gamma+h a); omega_j=g backward_readout_weight_j",
+    "metric": "absolute L2 budget .05 sqrt(n) atol, lower bound on native component error scale; dense polynomial absolute coefficient envelope all theta",
+    "readouts": [
+      "main",
+      "embedded",
+      "signed defect",
+      "dense"
+    ],
+    "allocation": "uniform and equal-cost weighted, min(original request, allocated cap); no relaxation; true residual check with current L; fallback if unavailable"
+  },
+  "oracle": {
+    "cases": 2,
+    "traces": 4,
+    "readouts": 28,
+    "max_reconstructed_disagreement": 9.43386981654333e-16,
+    "max_native_disagreement": 1.7640845123718545e-15
+  },
+  "runs": {
+    "planned": 144,
+    "statuses": {
+      "success": 140,
+      "incomplete": 4
+    },
+    "reference_rechecks": 140,
+    "supported_success": 48,
+    "historical_fallback_success": 22,
+    "strict_matches": 68,
+    "supported_strict_matches": 48,
+    "heldout_calls": 0
+  },
+  "work": {
+    "baseline": {
+      "planned": 36,
+      "statuses": {
+        "success": 35,
+        "incomplete": 1
+      },
+      "supported_success": 0,
+      "fallback_success": 0,
+      "iterations": 1289216,
+      "matvecs": 1474091,
+      "budget_attempts": 0,
+      "budget_fallback_attempts": 0,
+      "tightened_stages": 0,
+      "residual_checks": 0,
+      "residual_rejections": 0,
+      "witness_setup_flops": 0,
+      "max_partial_budget_ratio": 0.0,
+      "min_tol_ratio": 1.0
+    },
+    "uniform": {
+      "planned": 36,
+      "statuses": {
+        "success": 35,
+        "incomplete": 1
+      },
+      "supported_success": 24,
+      "fallback_success": 11,
+      "iterations": 1300193,
+      "matvecs": 1510984,
+      "budget_attempts": 4989,
+      "budget_fallback_attempts": 0,
+      "tightened_stages": 12980,
+      "residual_checks": 24945,
+      "residual_rejections": 0,
+      "witness_setup_flops": 19629,
+      "max_partial_budget_ratio": 0.9161746760945972,
+      "min_tol_ratio": 5.003177775513895e-05
+    },
+    "weighted": {
+      "planned": 36,
+      "statuses": {
+        "success": 35,
+        "incomplete": 1
+      },
+      "supported_success": 24,
+      "fallback_success": 11,
+      "iterations": 1297607,
+      "matvecs": 1508255,
+      "budget_attempts": 4989,
+      "budget_fallback_attempts": 0,
+      "tightened_stages": 11236,
+      "residual_checks": 24945,
+      "residual_rejections": 0,
+      "witness_setup_flops": 19629,
+      "max_partial_budget_ratio": 0.8778386462116226,
+      "min_tol_ratio": 2.458113800593653e-05
+    },
+    "direct": {
+      "planned": 36,
+      "statuses": {
+        "success": 35,
+        "incomplete": 1
+      },
+      "supported_success": 0,
+      "fallback_success": 0,
+      "iterations": 0,
+      "matvecs": 13370,
+      "budget_attempts": 0,
+      "budget_fallback_attempts": 0,
+      "tightened_stages": 0,
+      "residual_checks": 0,
+      "residual_rejections": 0,
+      "witness_setup_flops": 0,
+      "max_partial_budget_ratio": 0.0,
+      "min_tol_ratio": 1.0
+    }
+  },
+  "same_nominal_comparison": {
+    "uniform": {
+      "supported_nominal_pairs": 24,
+      "matvecs_not_increased": 0,
+      "iterations_decreased": 0,
+      "matvec_delta_min": 40,
+      "matvec_delta_max": 9675,
+      "single_sample_median_time_ratio": 1.3607947435843806
+    },
+    "weighted": {
+      "supported_nominal_pairs": 24,
+      "matvecs_not_increased": 0,
+      "iterations_decreased": 0,
+      "matvec_delta_min": 40,
+      "matvec_delta_max": 9675,
+      "single_sample_median_time_ratio": 1.2710482590331966
+    }
+  },
+  "timing": [
+    {
+      "case": "diffusion256",
+      "candidate_arm": "weighted",
+      "control_arm": "baseline",
+      "target": 1e-06,
+      "error_ratio": 1.0000018982115157,
+      "candidate": {
+        "case": "diffusion256",
+        "arm": "weighted",
+        "rtol": 1e-07,
+        "error": 6.120766318546896e-07,
+        "endpoint": 1.7361488056665117e-08,
+        "reference_proxy": 0.0,
+        "wall_seconds": 0.125326516,
+        "accepted": 460,
+        "rejected": 0,
+        "supported": true,
+        "fallback_original": false,
+        "iterations": 22756,
+        "matvecs": 30570,
+        "linear_solves": 2300,
+        "factorizations": 0,
+        "budget": {
+          "budget_attempts": 460,
+          "epochs": 460,
+          "fallback_attempts": 0,
+          "max_partial_budget_ratio": 0.7466567176359048,
+          "max_true_residual": 3.029936372645633e-12,
+          "min_tol_ratio": 0.06324884274582866,
+          "residual_rejections": 0,
+          "tightened_stages": 1830,
+          "true_residual_checks": 2300,
+          "witness_setup_flops": 0
+        }
+      },
+      "control_data": {
+        "case": "diffusion256",
+        "arm": "baseline",
+        "rtol": 1e-07,
+        "error": 6.120777937056007e-07,
+        "endpoint": 1.736147144279636e-08,
+        "reference_proxy": 0.0,
+        "wall_seconds": 0.122335663,
+        "accepted": 460,
+        "rejected": 0,
+        "supported": false,
+        "fallback_original": false,
+        "iterations": 20932,
+        "matvecs": 26104,
+        "linear_solves": 2300,
+        "factorizations": 0,
+        "budget": {
+          "budget_attempts": 0,
+          "epochs": 0,
+          "fallback_attempts": 0,
+          "max_partial_budget_ratio": 0.0,
+          "max_true_residual": 0.0,
+          "min_tol_ratio": 1.0,
+          "residual_rejections": 0,
+          "tightened_stages": 0,
+          "true_residual_checks": 0,
+          "witness_setup_flops": 0
+        }
+      },
+      "median_time_ratio": 1.024856945008866
+    },
+    {
+      "case": "diffusion256",
+      "candidate_arm": "weighted",
+      "control_arm": "direct",
+      "target": 1e-06,
+      "error_ratio": 1.0000020427347744,
+      "candidate": {
+        "case": "diffusion256",
+        "arm": "weighted",
+        "rtol": 1e-07,
+        "error": 6.120766318546896e-07,
+        "endpoint": 1.7361488056665117e-08,
+        "reference_proxy": 0.0,
+        "wall_seconds": 0.125326516,
+        "accepted": 460,
+        "rejected": 0,
+        "supported": true,
+        "fallback_original": false,
+        "iterations": 22756,
+        "matvecs": 30570,
+        "linear_solves": 2300,
+        "factorizations": 0,
+        "budget": {
+          "budget_attempts": 460,
+          "epochs": 460,
+          "fallback_attempts": 0,
+          "max_partial_budget_ratio": 0.7466567176359048,
+          "max_true_residual": 3.029936372645633e-12,
+          "min_tol_ratio": 0.06324884274582866,
+          "residual_rejections": 0,
+          "tightened_stages": 1830,
+          "true_residual_checks": 2300,
+          "witness_setup_flops": 0
+        }
+      },
+      "control_data": {
+        "case": "diffusion256",
+        "arm": "direct",
+        "rtol": 1e-07,
+        "error": 6.120753815470231e-07,
+        "endpoint": 1.7361494334043283e-08,
+        "reference_proxy": 0.0,
+        "wall_seconds": 0.039595191,
+        "accepted": 460,
+        "rejected": 0,
+        "supported": false,
+        "fallback_original": false,
+        "iterations": 0,
+        "matvecs": 460,
+        "linear_solves": 2300,
+        "factorizations": 460,
+        "budget": {
+          "budget_attempts": 0,
+          "epochs": 0,
+          "fallback_attempts": 0,
+          "max_partial_budget_ratio": 0.0,
+          "max_true_residual": 0.0,
+          "min_tol_ratio": 1.0,
+          "residual_rejections": 0,
+          "tightened_stages": 0,
+          "true_residual_checks": 0,
+          "witness_setup_flops": 0
+        }
+      },
+      "median_time_ratio": 3.229512438638481
+    },
+    {
+      "case": "nonnormal2",
+      "candidate_arm": "weighted",
+      "control_arm": "baseline",
+      "target": 1e-06,
+      "error_ratio": 1.0,
+      "candidate": {
+        "case": "nonnormal2",
+        "arm": "weighted",
+        "rtol": 1e-07,
+        "error": 6.632535930007835e-07,
+        "endpoint": 2.8036463291314224e-08,
+        "reference_proxy": 0.0,
+        "wall_seconds": 0.000526413,
+        "accepted": 104,
+        "rejected": 0,
+        "supported": true,
+        "fallback_original": false,
+        "iterations": 416,
+        "matvecs": 1664,
+        "linear_solves": 520,
+        "factorizations": 0,
+        "budget": {
+          "budget_attempts": 104,
+          "epochs": 104,
+          "fallback_attempts": 0,
+          "max_partial_budget_ratio": 8.043177176880134e-06,
+          "max_true_residual": 1.1671118184490314e-18,
+          "min_tol_ratio": 0.03952335345542153,
+          "residual_rejections": 0,
+          "tightened_stages": 511,
+          "true_residual_checks": 520,
+          "witness_setup_flops": 2808
+        }
+      },
+      "control_data": {
+        "case": "nonnormal2",
+        "arm": "baseline",
+        "rtol": 1e-07,
+        "error": 6.632535930007835e-07,
+        "endpoint": 2.8036463291314224e-08,
+        "reference_proxy": 0.0,
+        "wall_seconds": 0.000417477,
+        "accepted": 104,
+        "rejected": 0,
+        "supported": false,
+        "fallback_original": false,
+        "iterations": 416,
+        "matvecs": 1144,
+        "linear_solves": 520,
+        "factorizations": 0,
+        "budget": {
+          "budget_attempts": 0,
+          "epochs": 0,
+          "fallback_attempts": 0,
+          "max_partial_budget_ratio": 0.0,
+          "max_true_residual": 0.0,
+          "min_tol_ratio": 1.0,
+          "residual_rejections": 0,
+          "tightened_stages": 0,
+          "true_residual_checks": 0,
+          "witness_setup_flops": 0
+        }
+      },
+      "median_time_ratio": 1.8957501693303165
+    }
+  ],
+  "decision": "Both candidate budgets produce no decrease in matvecs or iterations on any supported same-nominal pair; no same-error improvement over baseline and direct in measured representative comparisons. Retain original tolerances, no extra correction, no promotion. This is a bounded negative economic result, not a no-go theorem for looser or tighter gain formulations.",
+  "handoff": "H2 may consume exact raw recovery and direct residual term, readout-specific budget and scope. K1/K2 can address action/solve economy independently. Do not consume as activated controller."
+}
