@@ -1,0 +1,93 @@
+{
+  "node": "K1",
+  "parent": "cd5b293330b238322ab49acca40497a537f6d3e7",
+  "coordinator": "3e2dce26d9b96b93d6897f5d47c2a3000d55d418",
+  "consumed_ports": {
+    "UNIFIED_STAGE_ALGEBRA": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/H1/UNIFIED_STAGE_ALGEBRA.md",
+      "sha256": "27c5c6d7b30cf10db9494438b4dffd445a564e385c1e525681eecca8c601bfcb"
+    },
+    "LIMIT_MAP": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/H1/LIMIT_MAP.json",
+      "sha256": "2611826ec050c19846887ab370d77e10a8c694768f244874cf6d7f5cedafa8c1"
+    }
+  },
+  "native_variants": [
+    "refresh",
+    "transport"
+  ],
+  "baseline": "existing MatrixFreeKrylovImexLinear resetting each prepare, same within-attempt rank8 and guard; direct comparator",
+  "retention": "rank cap8, retain first min(rank,4) columns across attempts, reset every 16th prepare; same shift no refresh, changed shift live refresh or affine C_new=(1-ratio)V+ratio C_old, ratio in [0.25,4], otherwise reset; transport refresh live every 8th prepare; current-W residual guard unchanged; explicit immutable L permission and explicit invalidation",
+  "memory": "existing rank8 V/C and scratch reused; no additional vector buffers; cap n<=8192 and rank<=8; no new PC",
+  "recipes": 4,
+  "native_candidate_cap": 2,
+  "shift_cases": [
+    "diag32",
+    "nonnormal32",
+    "diffusion64",
+    "diffusion256",
+    "IMEX-5",
+    "IMEX-6"
+  ],
+  "shift_sequence": [
+    0.00025,
+    0.0005,
+    0.001,
+    0.002,
+    0.002,
+    0.001,
+    0.0005,
+    0.00025,
+    0.003,
+    0.0015,
+    0.00075,
+    0.0015,
+    0.002,
+    0.002,
+    0.002,
+    0.001,
+    0.0005,
+    0.001,
+    0.002,
+    0.001
+  ],
+  "rhs_per_shift": 5,
+  "shift_rhs": "manufactured x_j=sin(.11*(i+1)+.02*k)+.2*cos(.31*(i+1)+.08*j)+.01*j*sin(.7*(i+1)), b=(I-sigma L)x, exact represented x; actual historical L via CSC",
+  "shift_tol": "absolute 1e-10*max(norm(b),1e-30); independent residual check same original target with rounding diagnostic 64 eps*(norm(b)+norm(x)+sigma norm(Lx)), report strict and rounding margin separately",
+  "ivp_cases": [
+    "IMEX-5",
+    "IMEX-6"
+  ],
+  "rtols": [
+    0.0001,
+    1e-05,
+    1e-06,
+    1e-07,
+    1e-08,
+    1e-09
+  ],
+  "targets": [
+    0.0001,
+    1e-06,
+    1e-08
+  ],
+  "ivp": "actual native ARK43 fixed declared L and original N; no DC; H0 uniform11 reference, max relative L2, output via dense segments; atol=.01rtol, initial h=1e-4, max attempts10000; all controls same",
+  "arms": [
+    "baseline",
+    "refresh",
+    "transport",
+    "direct"
+  ],
+  "timing": "single-sample full solve and diagnostic 2 warmups/7 alternating paired blocks for up to 3 error-selected comparisons, not V2 qualification",
+  "caps": {
+    "per_call_s": 120,
+    "address_space_bytes": 8589934592,
+    "campaign_s": 240,
+    "build_jobs": 4,
+    "cpu": 0
+  },
+  "heldout_calls": 0,
+  "no_release": true
+}
