@@ -1,0 +1,147 @@
+   Compiling num-traits v0.2.19
+   Compiling strength_reduce v0.2.4
+   Compiling num-complex v0.4.6
+   Compiling num-integer v0.1.47
+   Compiling transpose v0.2.3
+   Compiling primal-check v0.3.4
+   Compiling pulp v0.22.3
+   Compiling nano-gemm-c64 v0.2.1
+   Compiling nano-gemm-c32 v0.2.1
+   Compiling rustfft v6.4.1
+   Compiling gemm-common v0.19.0
+   Compiling gemm-f32 v0.19.0
+   Compiling gemm-f64 v0.19.0
+   Compiling gemm-c32 v0.19.0
+   Compiling gemm-c64 v0.19.0
+   Compiling qd v0.8.0
+   Compiling faer-traits v0.24.0
+   Compiling gemm v0.19.0
+   Compiling nano-gemm v0.2.2
+   Compiling faer v0.24.4
+   Compiling rodas5p-core v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-rdi-p2-20261203/crates/rodas5p-core)
+   Compiling rodas5p-krylov v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-rdi-p2-20261203/crates/rodas5p-krylov)
+   Compiling rodas5p-integrators v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-rdi-p2-20261203/crates/rodas5p-integrators)
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1035:19
+     |
+ 788 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1035 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling vigilode v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-rdi-p2-20261203/crates/vigilode)
+warning: associated functions `new` and `with_pool` are never used
+   --> crates/vigilode/src/spatial/adjoint.rs:963:12
+    |
+962 | impl SpatialBoundaryDual {
+    | ------------------------ associated functions in this implementation
+963 |     pub fn new(g: &DiffusionGrid) -> CoreResult<Self> {
+    |            ^^^
+...
+966 |     pub(super) fn with_pool(g: &DiffusionGrid, slots: usize) -> CoreRes...
+    |                   ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: missing documentation for a struct
+   --> crates/vigilode/src/spatial/primal_replay.rs:545:1
+    |
+545 | pub struct SpatialLocalReplayPolicy {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: the lint level is defined here
+   --> crates/vigilode/src/lib.rs:187:9
+    |
+187 | #![warn(missing_docs)]
+    |         ^^^^^^^^^^^^
+
+warning: missing documentation for a struct
+   --> crates/vigilode/src/spatial/primal_replay.rs:556:1
+    |
+556 | pub struct SpatialLocalReplayWork {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1018:5
+     |
+1018 |     pub merges: usize,
+     |     ^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1021:5
+     |
+1021 |     pub model_refusals: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1024:5
+     |
+1024 |     pub model_cells: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1025:5
+     |
+1025 |     pub model_budget: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1026:5
+     |
+1026 |     pub model_coeff: [f64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1027:5
+     |
+1027 |     pub model_cost: [f64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1028:5
+     |
+1028 |     pub model_counts: [u64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1029:5
+     |
+1029 |     pub model_error_upper: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1030:5
+     |
+1030 |     pub model_work_upper: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1035:5
+     |
+1035 |     pub boundary_built: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1036:5
+     |
+1036 |     pub boundary_evicted: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+warning: `vigilode` (lib) generated 14 warnings
+    Finished `measurement` profile [optimized] target(s) in 1m 14s
+     Running unittests examples/rdi_p2.rs (/home/cosmosapjw/.cargo-targets/vigilode-rdi-p2-20261203/measurement/examples/rdi_p2-2e588efb0c94ac9d)
+
+running 6 tests
+test tests::budget_dense_and_caps ... ok
+test tests::fallback_missing_bound ... ok
+test tests::rejection_is_atomic ... ok
+test tests::stale_and_invalid_requests ... ok
+test tests::witness_stale_epoch ... ok
+test tests::zero_and_invalid_budget ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
