@@ -430,7 +430,7 @@ impl CurrentWProjection {
     /// and orthogonal complement `r_pred = b - C_k alpha` (0 JVPs), then spends 1 live
     /// `ApplyCategory::Krylov` JVP if `r_pred <= 4 * threshold` OR `r_pred <= warm_ratio * bnorm`.
     /// Otherwise returns `Skipped` with 0 JVPs spent.
-    pub(super) fn project_physical_with_guard(
+    pub(crate) fn project_physical_with_guard(
         &mut self,
         w: &dyn LinearOperator,
         b: &[f64],

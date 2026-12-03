@@ -174,6 +174,8 @@ pub use g3_composite_fastlane::{
 
 // Partitioned IMEX-Rosenbrock ARK4(3)6L[2]SA driver (WS-3), opt-in.
 pub mod imex_rosenbrock;
+/// Opt-in RDI K2 fixed declared band/low-rank IMEX kernel.
+pub mod rdi_bordered_imex;
 pub use imex_rosenbrock::{
     CustomCallbackImexLinear, IMEX_ARK43_6L2SA_DRIVER_ID, ImexApplyLFn, ImexDenseSegments,
     ImexPrepareShiftedFn, ImexRosenbrockConfig, ImexRosenbrockResult, ImexRosenbrockWorkspace,

@@ -432,6 +432,8 @@ impl LinearOperator for ShiftedImexOp<'_> {
 pub enum ImexShiftReuseMode {
     Refresh,
     Transport,
+    /// Retain only two columns; reject weak inherited space on first RHS.
+    Adaptive,
 }
 
 #[derive(Clone, Copy, Debug, Default, Serialize)]
@@ -445,6 +447,14 @@ pub struct ImexShiftReuseStats {
     pub ratio_resets: u64,
     pub invalidations: u64,
     pub max_rank: usize,
+    #[serde(skip_serializing_if = "is_zero_u64")]
+    pub weak_inherited_resets: u64,
+    #[serde(skip_serializing_if = "is_zero_u64")]
+    pub strong_inherited_uses: u64,
+}
+
+fn is_zero_u64(x: &u64) -> bool {
+    *x == 0
 }
 
 /// Matrix-free Krylov backend for `(I - shift * L(t)) u = rhs` using
@@ -466,6 +476,7 @@ pub struct MatrixFreeKrylovImexLinear {
     shift_reuse: Option<ImexShiftReuseMode>,
     shift_reuse_stats: ImexShiftReuseStats,
     shift_reuse_age: u64,
+    inherited_first_rhs: bool,
 }
 
 impl MatrixFreeKrylovImexLinear {
@@ -505,6 +516,7 @@ impl MatrixFreeKrylovImexLinear {
             shift_reuse: None,
             shift_reuse_stats: ImexShiftReuseStats::default(),
             shift_reuse_age: 0,
+            inherited_first_rhs: false,
         })
     }
 
@@ -528,6 +540,7 @@ impl MatrixFreeKrylovImexLinear {
         self.projection.reset();
         self.prepared_ready = false;
         self.shift_reuse_age = 0;
+        self.inherited_first_rhs = false;
         self.shift_reuse_stats.invalidations += 1;
     }
 
@@ -622,6 +635,11 @@ impl ImexStiffLinear for MatrixFreeKrylovImexLinear {
             self.shift_reuse_stats.prepares += 1;
             self.shift_reuse_age += 1;
             let age = self.shift_reuse_age;
+            let retain = if mode == ImexShiftReuseMode::Adaptive {
+                2
+            } else {
+                4
+            };
             if !old_ready || shift == 0. || old_shift == 0. || self.projection.rank() == 0 {
                 self.projection.reset();
             } else if age % 16 == 0 {
@@ -629,7 +647,7 @@ impl ImexStiffLinear for MatrixFreeKrylovImexLinear {
                 self.shift_reuse_stats.periodic_resets += 1;
             } else if shift.to_bits() == old_shift.to_bits() {
                 self.shift_reuse_stats.retained_same_shift +=
-                    self.projection.retain_prefix(4) as u64;
+                    self.projection.retain_prefix(retain) as u64;
             } else {
                 let ratio = shift / old_shift;
                 if !ratio.is_finite() || !(0.25..=4.).contains(&ratio) {
@@ -643,13 +661,13 @@ impl ImexStiffLinear for MatrixFreeKrylovImexLinear {
                         apply_l: &*self.apply_l_fn,
                         token: self.prepared_token,
                     };
-                    let algebraic = mode == ImexShiftReuseMode::Transport && age % 8 != 0;
+                    let algebraic = mode != ImexShiftReuseMode::Refresh && age % 8 != 0;
                     self.shift_reuse_stats.rebase_calls += 1;
                     counters.recycle_cross_operator_refreshes += 1;
                     let kept = self.projection.rebase_shift(
                         &op,
                         if algebraic { Some(ratio) } else { None },
-                        4,
+                        retain,
                         self.max_basis_amplification,
                         counters,
                     )?;
@@ -663,6 +681,8 @@ impl ImexStiffLinear for MatrixFreeKrylovImexLinear {
         } else {
             self.projection.reset();
         }
+        self.inherited_first_rhs =
+            self.shift_reuse == Some(ImexShiftReuseMode::Adaptive) && self.projection.rank() > 0;
         self.prepared_ready = true;
         Ok(())
     }
@@ -704,13 +724,36 @@ impl ImexStiffLinear for MatrixFreeKrylovImexLinear {
             token: self.prepared_token,
         };
 
-        let outcome = self.projection.project_with_guard(
-            &op,
-            rhs,
-            tol,
-            self.min_projection_cosine,
-            counters,
-        )?;
+        let inherited = std::mem::take(&mut self.inherited_first_rhs);
+        let outcome = if inherited {
+            // Existing complement screen before the single live W application.
+            let result = self
+                .projection
+                .project_physical_with_guard(&op, rhs, tol, 0.5, counters)?;
+            let strong = match result {
+                G3ProjectionOutcome::ExactExit { .. } => true,
+                G3ProjectionOutcome::WarmStart { residual_norm } => {
+                    residual_norm <= 0.5 * safe_l2(rhs)
+                }
+                _ => false,
+            };
+            if strong {
+                self.shift_reuse_stats.strong_inherited_uses += 1;
+                result
+            } else {
+                self.shift_reuse_stats.weak_inherited_resets += 1;
+                self.projection.reset();
+                G3ProjectionOutcome::Skipped
+            }
+        } else {
+            self.projection.project_with_guard(
+                &op,
+                rhs,
+                tol,
+                self.min_projection_cosine,
+                counters,
+            )?
+        };
         let initial_verified = match outcome {
             G3ProjectionOutcome::ExactExit { .. } => {
                 counters.linear_solves += 1;
