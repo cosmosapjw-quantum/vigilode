@@ -35,3 +35,7 @@ The preregistered fixed ladder uses h=T/2^k, k=3..9. Endpoint E_end and off-grid
 Adaptive measurements reuse V2's preregistered calibration trajectories only after independent metric and clock checks. RDI error is max_requested ||y-yref||2/max(||yref||2,1e-30), with endpoint separately. The old historical norm floor1 and its old clock are not substituted. V1 assesses support, failure and observed accuracy, not economy. Native timing is diagnostic; V2 owns paired timing and strict matching.
 
 No heldout result alters the candidate, tolerance policy, case list, reference rule or output clock. The finite node concludes with available support and all failures; numerical absence of universal success is not a new impossibility theorem.
+
+## Observer dependency repair
+
+The initial adaptive harness used the endpoint-clipped observed API and thus changed the adaptive mesh at every requested time. This is an implementation/observation-contract failure, not evidence of physical solver failure. The frozen H2 candidate requires endpoint-only integration using integrate_dense_observed and native cubic evaluation at the requested clock. Corrected source00366d6a restores that exact call path without changing candidate code/configuration. All300candidate adaptive runs and metrics were recomputed; references, fixed-step accepted-interval dense observations and structural checks retain their original evidence. Old data and claims are preserved under OBSERVATION_CLIPPED and excluded from current ports.

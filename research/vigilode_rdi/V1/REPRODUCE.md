@@ -1,13 +1,13 @@
 # V1 reproduction
 
-The complete scientific inputs, 80 reference solver records/arrays, 49 native fixed-step trajectories and all 300 frozen-candidate adaptive observations are retained in this node. Adaptive observations are the same raw native batch used by V2; V1 independently implements and checks equations, references, the metric and output completeness. This is an independent scientific evaluation, not a second independent native batch. V1 consumes only H2's declared port; all required V2-generated driver bytes and candidate observations are copied here with hashes.
+The complete scientific inputs, 80 reference solver records/arrays, 49 native fixed-step trajectories and all300corrected frozen-candidate adaptive observations are retained in this node. The old300endpoint-clipped adaptive observations and their superseded claims are separately retained under OBSERVATION_CLIPPED. Only dense-cal-* observations support current adaptive conclusions. Adaptive observations are the same raw native batch used by V2; V1 independently implements and checks equations, references, the metric and output completeness. This is an independent scientific evaluation, not a second independent native batch. V1 consumes only H2's declared port; all required V2-generated driver bytes and candidate observations are copied here with hashes.
 
 ## Identity
 
 - H2 terminal: `f00eba07920eceff652c880aeaafa5b3d0ba4fdf`.
 - Frozen candidate source: `b3522ac3fc9e72c213e883e52099519c9e662078`; seven original pins in `SOURCE_PINS.json` checked at that source. Six runtime/library files are unchanged; H2 terminal adds tests to the old training example only.
-- Shared observation-driver source: `6c6ee63b47c8da3a0dbb8fc492660a8f82d5862f`. The exact same `crates/vigilode/examples/rdi_validation.rs` is included in the V1 commit, SHA-256 `63fd64afa0b4fca3d6a0086032c6b3f144fb937b88f27bd84e31478f69e17ace`.
-- Measured executable SHA-256 `ccaf6e9feb278fd35b2161934fde8864176b8e7af116c9b69e4e6f5bda5de183`.
+- Shared observation-driver source: `00366d6a1e9f4ede2567b2ea27e5a1390f10dbc3`. The exact same `crates/vigilode/examples/rdi_validation.rs` is included in the V1 commit, SHA-256 `347364343ebc392ddba193c3d475ae2978774c8fecbae7c815d27cb696c635c2`.
+- Corrected adaptive executable SHA-256 `deedef50a7f7f74d275e126cfc43646185a4ccd03f4395d2c8e7ecee5853139a`.
 - Actual source and solver configurations are fixed. Reference package versions are recorded in `REFERENCES.json`; Python3.12.3, NumPy2.4.2, SciPy1.17.0.
 
 ## Build and native replay
@@ -40,3 +40,7 @@ PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 resea
 The direct worker deliberately writes the named reference record in that isolated checkout. Repeat the finite preregistered case/method/tolerance Cartesian product only when a full fresh reproduction is desired. Do not overwrite the original branch's archived raw evidence. Equation checks consume the included native fixtures, whereas fresh fixture export is available via `run_science.py fixtures --binary <path>`.
 
 All supported native solves, unsupported rows, attempt-cap incompletes, floor flags and target denominators are retained. The empirical reference proxy is not a rigorous enclosure. The scientific conclusion is scoped to the represented semidiscrete systems and fixed output clock, with separate classical, finite-stiff and fixed-hL diagnostics. No continuum, positivity, general stiff-order, novelty, economy, release or original G0 claim is created by reproducing these files.
+
+## Observer repair provenance
+
+Current adaptive source00366d6a uses integrate_dense_observed([0,T]) followed by evaluate_into at12times, as frozen by H2. Fixed49, fixtures, model parity and singular probe were executed using the earlier binaryccaf6e9feb278fd35b2161934fde8864176b8e7af116c9b69e4e6f5bda5de183; those unchanged driver paths remain valid and are not relabeled as executions of the new binary. Their exact record-level hashes and commands are retained. Reproduction with the current driver has unchanged fixed/fixture/singular semantics. OBSERVER_REPAIR.json identifies the implementation failure and all reused versus recomputed dependencies.

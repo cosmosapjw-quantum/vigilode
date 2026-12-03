@@ -1,0 +1,70 @@
+{
+  "schema": "VIGILODE-RDI-independent-review-v2",
+  "reviewer": "native subagent /root/closure_review",
+  "scope": "One practical scientific review of V1, continued only to repair and revalidate the material frozen-observer dependency",
+  "decision": "ACCEPT_CORRECTED_SCOPED_NEGATIVE_SCIENTIFIC_RESULT",
+  "source_candidate_commit": "b3522ac3fc9e72c213e883e52099519c9e662078",
+  "corrected_driver_commit": "00366d6a1e9f4ede2567b2ea27e5a1390f10dbc3",
+  "corrected_driver_sha256": "347364343ebc392ddba193c3d475ae2978774c8fecbae7c815d27cb696c635c2",
+  "corrected_binary_sha256": "deedef50a7f7f74d275e126cfc43646185a4ccd03f4395d2c8e7ecee5853139a",
+  "actual_review_methods": [
+    "Reused the already executed independent20-reference-proxy and49-fixed-trajectory recomputations after verifying REFERENCES.json and FIXED_ANALYSIS.json hashes remained identical.",
+    "Directly compared corrected adaptive observer source against the actual H2 measured source: endpoint-only integrate_dense_observed followed by native evaluate_into at every requested time, with identical frozen numerical settings.",
+    "Independently authenticated all900 affected V2 raw rows and recomputed all789 completed affected trajectories without importing production metric functions; all completed outputs have native integration schedule[0,T], zero requested-interior boundary hits and zero output-clipped steps.",
+    "Then independently read all300 copied V1 raw files, checked each against its V2 source hash, recomputed all263 complete global/endpoint/interior metrics and all target flags directly against V1 references; actual read-only computation exited0 in3.68s.",
+    "Read the corrected REPORT.md, ADAPTIVE_SOURCE.json and OBSERVER_REPAIR.json and confirmed the old experiment and old terminal5d1ed32 are preserved and explicitly superseded for frozen-port adaptive claims."
+  ],
+  "retained_reference_and_fixed_checks": {
+    "reference_cases": 20,
+    "max_reference_proxy_recompute_difference": 9.087677628146056e-28,
+    "fixed_rows": 49,
+    "max_fixed_metric_recompute_difference": 0.0,
+    "coarse_failure_wording_finding": "Closed: complete finite observations are not49 accuracy passes; unstable transitional slopes are not convergence orders."
+  },
+  "corrected_adaptive_checks": {
+    "copied_raw_rows_authenticated": 300,
+    "native_statuses": {"success":263,"unsupported":30,"incomplete":7},
+    "completed_global_endpoint_interior_metrics_recomputed": 263,
+    "max_metric_recompute_difference": 0.0,
+    "raw_source_hash_mismatches": 0,
+    "clock_initial_final_or_target_disagreements": 0,
+    "new_target_coverage": {"attained":20,"denominator":30},
+    "historical_target_coverage": {"attained":28,"denominator":30},
+    "native_full_trajectory_false_successes": 0
+  },
+  "missing_target_evidence": {
+    "H03": {"minimum_completed_error":1.2325164997484425e-8,"missed_targets":[1e-8]},
+    "H04": {"minimum_completed_error":2.8775676910169643e-8,"missed_targets":[1e-8]},
+    "H05": {"minimum_completed_error":5.9503708742066005e-6,"missed_targets":[1e-6,1e-8],"attempt_cap_rows":6},
+    "H06_H10": {"unsupported_target_cells":6,"reason":"time-varying/nonlinear G outside frozen fixed-L permission"},
+    "IMEX-6": {"minimum_completed_error":2.2210497806379076e-8,"missed_targets":[1e-8],"attempt_cap_rows":1},
+    "ADV-2": {"minimum_completed_error":2.5034149633382458e-8,"missed_targets":[1e-8]}
+  },
+  "supersession": {
+    "previous_review": "V1_INDEPENDENT_REVIEW.json",
+    "previous_terminal_commit": "5d1ed32e17c6174e42535fd81007c6371099b747",
+    "previous_adaptive_coverage": "21/30 new and29/30 historical belonged to the endpoint-clipped experiment; those values are not final frozen-candidate evidence.",
+    "preserved": "All old arrays and reports remain authentic records under OBSERVATION_CLIPPED and prior commit ancestry. Reference/fixed evidence retains its original binary provenance.",
+    "root_cause": "Implementation/observer semantics, not changed frozen method, coefficient or solver configuration."
+  },
+  "scientific_assessment": [
+    "References are correctly associated with represented initial data; exact g(t) applies only to exact-initial diagnostic controls; primary H05/H06 use integrated references.",
+    "Reference disagreement remains an empirical proxy, not a certified mathematical error enclosure.",
+    "Classical endpoint behavior near order4 and finite stiff order reduction are supported with the stated coarse instability and reference-floor limits; fixed hL is a changing problem family.",
+    "Unsupported cases and all attempt-cap rows remain in denominators. The candidate has an incomplete finite target-coverage map even within the current corpus.",
+    "Shared native observations are independently scientifically evaluated, not represented as a second native experiment or as a V2-to-V1 DAG dependency.",
+    "The negative result for broad promotion and original G0 nonqualification is supported. No economy, universal impossibility, production default, new mixed-method or release conclusion is created by V1."
+  ],
+  "reviewed_hashes": {
+    "REFERENCES.json":"cf4c084e29496736aeb648f68958354a37b4cded529130c5aeebb7fef4d33ee7",
+    "FIXED_ANALYSIS.json":"ce66dcf26196784823540c419e0c1acf721ed69cf00a879651f5f2c71bbc23e0",
+    "ADAPTIVE_ANALYSIS.json":"72cd3fac1e2785955a6de7a1b94a09bad71797efc252794420b3048f7494ca50",
+    "ADAPTIVE_SOURCE.json":"e92508f79217ad8d8f495827d5cf06eb3fc79680a3128176a4761d68b9ba5766",
+    "OBSERVER_REPAIR.json":"59908fc03b715614769d58071c59b469ac7c3029be1a664d63c0f366a0f043ee",
+    "REPORT.md":"9f9887840981cef6b1ecb86cb53c60530e3f0c5e4abc9294da7ccc347bc3c402",
+    "SOURCE_PINS.json":"cdd567cea4693f2c083434af4f49e7d475038a1d76c7d66ec5e8d869c38d45fc",
+    "THEORY.md":"474122f77bf08a735c50c149dd13fe29fc156cb4f7c221cdf6cb4c91f07861b0",
+    "consume_adaptive.py":"7d1c19a0c9c9eb4d5a3254979ac48fd284efc2bf84d02cc618e18ae2d414827e"
+  },
+  "open_required_findings": []
+}

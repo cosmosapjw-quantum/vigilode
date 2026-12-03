@@ -91,12 +91,12 @@
     "SCIENTIFIC_VALIDATION": {
       "availability": "available",
       "path": "research/vigilode_rdi/V1/SCIENTIFIC_VALIDATION.json",
-      "sha256": "9ed5417e59761850aba1441958febd82f4ab7f3cc55ffbd21022e9d6dd866d6b"
+      "sha256": "1a4a1cc69391d1fce9e2df9818cd6f868474453dca0367a49c4b9e7c3977807c"
     },
     "SUPPORT_DOMAIN": {
       "availability": "available",
       "path": "research/vigilode_rdi/V1/SUPPORT_DOMAIN.json",
-      "sha256": "981b216e575d9b67ee17a584175984cfbf485cb6f083e76bdffd57073f4814a3"
+      "sha256": "7b704ba0baeb86dc7aa3e81a5b8dce908a297e7f87f6bad39b9aa7bc243d36bf"
     }
   },
   "limits": {
@@ -106,16 +106,18 @@
     "new_native_fixed_runs": 49,
     "shared_native_adaptive_runs": 300,
     "native_singular_runs": 1,
-    "independent_reference_runs": 80
+    "independent_reference_runs": 80,
+    "superseded_observation_clipped_runs": 300
   },
   "limitations": [
-    "263 completed adaptive trajectories are not263 target passes; complete case-targetdenominators new21/30,historical29/30.",
+    "263 completed adaptive trajectories are not263 target passes; complete case-targetdenominators new20/30,historical28/30.",
     "H06time-varyingG,H10nonlinearG unsupported; H05six andIMEX6oneattempt-capincompletes retained.",
     "Observed classicalendpointorder4, finite stifforderreduction; unstable coarseH04/H05errors retained.",
     "Referenceproxy empirical; fixedmanufactured64epsilonfloor diagnostic, notcertificate.",
     "A20/G84/IMEX18 originalarchivespreserved separately, originalG0notrequalified.",
     "No newmixedsolver, economiccomparison, default/release ornoveltyauthority inV1.",
-    "SharednativebatchwithV2 isnot independentnative rerun; independent scientific equations/references/metrics plus owncopiedraw and driver."
+    "SharednativebatchwithV2 isnot independentnative rerun; independent scientific equations/references/metrics plus owncopiedraw and driver.",
+    "Initial adaptive observer clipped steps at requested times; corrected to exact H2 cubic-dense path and rerun300K1 rows. Old data retained separately, excludedfromcurrentports."
   ],
   "actual_commands": [
     "references.py run all20 all; 80Radau/BDFcalls capped300s",
@@ -131,5 +133,12 @@
   "explicit_user_scope_remaining": [
     "V2",
     "Z1"
-  ]
+  ],
+  "observer_repair": {
+    "previous_terminal": "5d1ed32e17c6174e42535fd81007c6371099b747",
+    "preserved": "OBSERVATION_CLIPPED",
+    "affected": "old300adaptiveclaims superseded",
+    "current": "corrected300nativecubicdense atsamegrid",
+    "no_candidate_change": true
+  }
 }
