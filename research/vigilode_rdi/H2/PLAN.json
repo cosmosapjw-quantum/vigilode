@@ -1,0 +1,116 @@
+{
+  "node": "H2",
+  "consumed_nodes": {
+    "T2": "ef9a964d1df3b92ea7eb19b23d1e7fa845cdc91b",
+    "P2": "67959fce170ac57213d66124cbd44257923df24b",
+    "K2": "8235cb84ededf0b33734841f3835073335f563cc"
+  },
+  "consumed_ports": {
+    "T2": {
+      "commit": "ef9a964d1df3b92ea7eb19b23d1e7fa845cdc91b",
+      "result_sha256": "c69360bb2164640d7e49e2f5f3ed02c1ec4435f7f12d9ec41567f238a74f7a7a",
+      "ports": {
+        "STIFF_TABLEAU": {
+          "availability": "unavailable",
+          "reason": "Both recipes have exact A-stability counterexamples; the balance repair is only first order in smooth fixed-z PR and has no matched-error economy advantage over sparse RODAS in the target IMEX-6 comparisons. No dense extension. Preserve existing baselines."
+        },
+        "STABILITY_REPORT": {
+          "availability": "available",
+          "path": "research/vigilode_rdi/T2/STABILITY_REPORT.json",
+          "sha256": "f1ea6b7c1e2e2929d03699d086c84cade23c4d300b7601ffc8085d63bbe113ea"
+        }
+      }
+    },
+    "P2": {
+      "commit": "67959fce170ac57213d66124cbd44257923df24b",
+      "result_sha256": "eb98774b1b7bffd6c3234321724a89119d4d0744f106a149eedb24e104c52a55",
+      "ports": {
+        "DEFECT_CONTROLLER": {
+          "availability": "unavailable",
+          "reason": "No economy benefit on supported finite comparisons, and nonlinear/roundoff certification outside scope. Retain original native tolerance. Diagnostic implementation preserved."
+        },
+        "ERROR_BUDGET": {
+          "availability": "available",
+          "path": "research/vigilode_rdi/P2/ERROR_BUDGET.json",
+          "sha256": "ef873b1920bc032275a792cf3406b6c7228ac1e84a5e0bc183db4ba14bb1f9f0"
+        }
+      }
+    },
+    "K2": {
+      "commit": "8235cb84ededf0b33734841f3835073335f563cc",
+      "result_sha256": "d2970ee819a9c971c473cc9521b8b6ac3443e899446a8c53d207740d25df05be",
+      "ports": {
+        "KERNEL_CANDIDATE": {
+          "availability": "unavailable",
+          "reason": "Adaptive loses K1 economy on correlated sequences and IMEX6; bordered loses strongest direct/spectral in repeated same-error comparison. No new promotion; preserve K1 opt-in and both ablations."
+        },
+        "MODULE_ABLATIONS": {
+          "availability": "available",
+          "path": "research/vigilode_rdi/K2/MODULE_ABLATIONS.json",
+          "sha256": "c5b8f6c7be04cbd718e926a462dfba7668f5dcbe9a071a9ad1c35bdfb57eda3b"
+        }
+      }
+    }
+  },
+  "join_head": "dd9aa1e309d0da6a1dd4f3e887942364ae7135f5",
+  "coordinator": "a9f99750f207e1e7417e483f01f8ac51d561fd08",
+  "recipes": 4,
+  "native_candidates": 2,
+  "candidates": {
+    "rich": "actual fused additive step-doubling graph: shared start, one ARK43 full branch plus two half steps; main=(16 fine-coarse)/15, embedded=fine; pure implicit instability witness pre-run, diagnostic only",
+    "fine": "same fused graph, main=fine, error=(fine-coarse)/15; fourth order and inherits pure implicit scalar stability of base; no general stiff order claim"
+  },
+  "common": "fixed declared L, identity mass, real finite state, nonlinear/nonautonomous F allowed; no DC, no new stage tolerance budget; branch share F/L evaluation only at identical t,y; no cross-attempt FSAL; 17 F calls, 2 base L calls + 15 live shifted residual actions, 15 shifted solves per complete attempt; serialized execution; reuse half-step shift factors; native baseline tolerance, no relaxed residual; explicit fallback to native ARK43 only on unavailable opt-in at caller (not silent switching); typed retry/reject and committed prefix",
+  "dense": "piecewise native cubic branch outputs, endpoint exact by correction theta*(main endpoint - branch polynomial endpoint), rich combination 16/15 fine -1/15 coarse, fine readout fine dense only; continuity at midpoint; classical dense >=3 under smooth bounded coefficients, not order5; verify actual endpoint and interior",
+  "training_cases": [
+    "NC2",
+    "NL2",
+    "PR2",
+    "IMEX-5",
+    "IMEX-6"
+  ],
+  "synthetic_models": "T=0.5; NC2 L=[[-5,1],[0,-3]], F=A y, A=[[-1,0.4],[0.7,-2]], y0=[1,0.7]; NL2 L=[[-4,1],[0.4,-6]], A=[[-1,0.4],[0.7,-2]], PR2 L=[[-400,20],[0,-1600]], same A. NL2/PR2 g=[1+0.2sin(3t),0.7+0.1cos(2t)], F=gprime-Lg+A(y-g)+[0.1e0^2,-0.08e1^2]; initial g(0)+[0.03,-0.02]. Independent Radau/BDF ref; nonzero IC deviations. Exact manufactured g control separate for fixed h ladders (NL2/PR2).",
+  "controls": [
+    "ark43",
+    "ark548",
+    "rodas",
+    "composite",
+    "dopri5"
+  ],
+  "arms": [
+    "rich",
+    "fine",
+    "ark43",
+    "ark548",
+    "rodas",
+    "composite",
+    "dopri5"
+  ],
+  "backend": "identical sparse direct fixed declared CSC for rich/fine/ARK43/ARK548 (no K2 promotion); K1 transport measured as separate preexisting ARK43 control for historical IMEX5/6 at same nominal list; compare strongest supported native and existing composite; RODAS sparse full and composite JVP-only separate backend, DOPRI full RHS",
+  "rtols": [
+    0.0001,
+    1e-05,
+    1e-06,
+    1e-07,
+    1e-08,
+    1e-09
+  ],
+  "targets": [
+    0.0001,
+    1e-06,
+    1e-08
+  ],
+  "output": "11 uniform common times with dense output, endpoint separate; fixed-step ladder 8,16,32,64,128,256 on NC2/NL2/PR2 exact manufactured controls; off-grid theta=.37 local and interior global samples; independent reference proxy from H0 historical",
+  "adaptive": "initial_step=1e-4, atol=.01rtol, max_attempts=10000; same native controller order=5 for step-doubling estimate O(h^5); exact represented clock, trial state not committed unless accepted and all scheduled observations finite; no fatal callback retry",
+  "caps": {
+    "per_process_s": 120,
+    "address_space_bytes": 8589934592,
+    "campaign_s": 360,
+    "build_jobs": 4,
+    "cpu": 0
+  },
+  "timing": "up to 3 error-selected pairs, 2 warmups, 7 alternating blocks, CPU0; no V2 qualification",
+  "selection": "Rich excluded from general stiff promotion by exact strict LHP witness. Fine eligible only if same-attained-error economic evidence relative to strongest supported native control, valid accuracy. If neither, RDI_NATIVE_SOLVER unavailable; freeze one narrower preexisting K1 fixed-L transport scope only if useful for V1/V2 and explicitly not novel mixed method; otherwise frozen null. No holdout feedback.",
+  "heldout_calls": 0,
+  "no_release": true
+}
