@@ -7,7 +7,7 @@ tab=next(g for g in j['graphs'] if g['method']=='ARK43')
 q=lambda x:m.mpf(float(x))
 M=lambda a:m.matrix([[q(x) for x in row] for row in a])
 A=M([[-1.,.4],[.7,-2.]])
-AE=M(tab['explicit']);AI=M(tab['implicit']);b=m.matrix(list(map(q,tab['b'])))
+AE=M(tab['a']);AI=M(tab['implicit']);b=m.matrix(list(map(q,tab['b'])))
 dense=[m.matrix(list(map(q,j['ark43_native'][f'dense_d{i}']))) for i in (1,2,3)]
 gamma=q(j['ark43_native']['gamma'])
 ref=json.loads((p/'REFERENCES.json').read_text())['cases']

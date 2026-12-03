@@ -724,4 +724,77 @@ mod tests {
             .unwrap();
         assert!(ws.candidate().is_ok());
     }
+    #[test]
+    fn explicit_caller_fallback_after_unsupported_and_fatal_prefix() {
+        let m = make_model("NL2", false).unwrap();
+        let mut l = WrongL {
+            inner: direct(&m.lp).unwrap(),
+            variable: true,
+            corrupt: false,
+        };
+        let mut mixed = MixedWorkspace::new(2, MixedReadout::Fine4).unwrap();
+        let mut work = WorkCounters::default();
+        assert!(
+            mixed
+                .attempt(&m.imex, &mut l, 0., &m.y, 0.001, 1e-10, 1e-8, &mut work)
+                .is_err()
+        );
+        assert_eq!(work.rhs_calls, 0);
+        // Explicit caller choice, same model and accepted state, native time-dependent route.
+        let mut native = ImexRosenbrockWorkspace::new(2).unwrap();
+        let e = native
+            .attempt(
+                &m.imex,
+                &mut l,
+                0.,
+                &m.y,
+                0.001,
+                1e-10,
+                1e-8,
+                &ImexRosenbrockConfig::default(),
+                &mut work,
+            )
+            .unwrap();
+        assert!(e.is_finite());
+        assert_eq!(work.linear_solves, 5);
+        assert!(native.y_new().iter().all(|v| v.is_finite()));
+        let failing = ImexSplitProblem::new(
+            "fatal",
+            2,
+            false,
+            Arc::new(|t, _, o| {
+                if t > 0. {
+                    return Err(rodas5p_core::CoreError::FatalCallback(
+                        "injected fatal".into(),
+                    ));
+                }
+                o.fill(0.);
+                Ok(())
+            }),
+        )
+        .unwrap();
+        let cfg = AdaptiveStepConfig {
+            initial_step: 0.01,
+            max_attempts: 20,
+            ..Default::default()
+        };
+        l.variable = false;
+        let out = mixed
+            .integrate(
+                &failing,
+                &mut l,
+                (0., 0.1),
+                &m.y,
+                &cfg,
+                &[0., 0.05, 0.1],
+                None,
+            )
+            .unwrap();
+        assert!(!out.success);
+        assert_eq!(out.attempts, 1);
+        assert_eq!(out.accepted, 0);
+        assert_eq!(out.final_state, m.y);
+        assert_eq!(out.states, vec![m.y.clone()]);
+        assert!(mixed.candidate().is_err());
+    }
 }
