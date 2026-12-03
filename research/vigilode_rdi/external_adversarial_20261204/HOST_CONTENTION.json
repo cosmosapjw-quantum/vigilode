@@ -1,0 +1,61 @@
+{
+  "timing_authority": "diagnostic_only",
+  "affinity": "taskset -c 0",
+  "campaign_note": "Sequential Core-0 single-thread campaign across all 5 ecosystems: Stages [1/7]..[3/7] (Rust VigilODE 8 arms, C SUNDIALS 6 arms + malloc audit), Stages [4/7]..[6/7] (Fortran 4 lineages 7 arms + malloc audit, Julia SciML 7 arms), and Stage [7/7] (Python SciPy 3 arms + JAX/Diffrax 3 arms with subprocess wall_cap guard).",
+  "thread_env": {
+    "RAYON_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "JULIA_NUM_THREADS": "1",
+    "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1"
+  },
+  "pre_campaign": {
+    "phase": "pre_python_resume",
+    "timestamp_utc": "2026-12-03T20:30:10.549531+00:00",
+    "loadavg": [
+      1.57958984375,
+      1.83349609375,
+      1.91015625
+    ],
+    "nproc": 24,
+    "pinned_core": 0,
+    "top_cpu_processes": [
+      "PID %CPU %MEM PSR COMMAND",
+      " 815602  200  0.0   5 ps",
+      " 815594 25.0  0.0   5 python3",
+      "   5787 19.2  0.7  17 code",
+      "  56467 13.2  3.1   2 code",
+      "   2028  9.7  0.4   4 chrome-remote-d",
+      "2729792  9.2  2.5  10 chrome",
+      "2730363  8.9  2.6   8 chrome",
+      "2728642  8.4  2.8  19 chrome",
+      "  58777  6.7  0.4  12 chrome"
+    ],
+    "cpu0_freq_khz": "4822269"
+  },
+  "post_campaign": {
+    "phase": "post_campaign",
+    "timestamp_utc": "2026-12-03T20:46:18.883567+00:00",
+    "loadavg": [
+      2.1767578125,
+      2.201171875,
+      2.048828125
+    ],
+    "nproc": 24,
+    "pinned_core": 0,
+    "top_cpu_processes": [
+      "PID %CPU %MEM PSR COMMAND",
+      " 849621 25.0  0.0   0 python3",
+      "   5787 19.2  0.7   4 code",
+      "  56467 13.2  2.2  16 code",
+      "   2028  9.7  0.4  17 chrome-remote-d",
+      "2729792  9.1  3.5   4 chrome",
+      "2730363  8.7  2.4   7 chrome",
+      "2728642  8.3  2.4  13 chrome",
+      "  58777  6.7  0.7  16 chrome",
+      "2733829  6.3  2.4   8 chrome"
+    ],
+    "cpu0_freq_khz": "3847944"
+  }
+}

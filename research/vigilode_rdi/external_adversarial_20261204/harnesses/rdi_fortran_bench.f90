@@ -1,0 +1,840 @@
+! 20-case RDI External Adversarial Benchmark: Fortran 4 Lineages (7 Arms)
+!   1. farkode_ark548_klu   (SUNDIALS F2003 FARKode ARK548 + KLU, fixed-L)
+!   2. farkode_ark436_klu   (SUNDIALS F2003 FARKode ARK436 + KLU, fixed-L)
+!   3. farkode_ark436_spgmr (SUNDIALS F2003 FARKode ARK436 + SPGMR(40), matrix-free peer to RDI-K1)
+!   4. farkode_ark548_fftw  (SUNDIALS F2003 FARKode ARK548 + fftw3.f03, H07/H08/IMEX-1..3/ADV-2..3)
+!   5. fortran_rodas        (Hairer & Wanner RODAS + LAPACK + CONTRO, all H01..H10 incl. H06/H10 + IMEX-5/6/ADV-1/4)
+!   6. fortran_pirock       (Abdulle & Vilmart PIROCK 3-way partitioned, H07..H09 + IMEX-1..6 + ADV-1..4)
+!   7. fortran_irkc         (Netlib IRKC + IRKC_VAL dense output, H02/H07/H09 + IMEX-1..3/6 + ADV-1/3)
+
+module rdi_fortran_state
+  use, intrinsic :: iso_c_binding
+  use rdi_fortran_cases
+  implicit none
+
+  type(CaseCtx), pointer :: g_ctx => null()
+  integer(c_int64_t) :: g_reac_calls = 0, g_reac_jac_calls = 0, g_diff_calls = 0, g_adv_calls = 0
+  real(c_double), allocatable :: g_rodas_tmp(:)
+  real(c_double), pointer :: g_traj_out(:,:) => null()
+  integer :: g_next_eval = 1
+  logical :: g_rodas_bad = .false., g_record_traj = .false.
+
+  ! Module-level trampoline bindings for guarded PIROCK execution
+  integer :: g_pr_n = 0, g_pr_npdes = 0, g_pr_idid = 0
+  real(c_double) :: g_pr_t = 0.0d0, g_pr_tn = 0.0d0, g_pr_h = 0.0d0
+  real(c_double) :: g_pr_rt(1) = 0.0d0, g_pr_at(1) = 0.0d0
+  real(c_double), pointer :: g_pr_y(:) => null(), g_pr_work(:) => null(), g_pr_frjac(:) => null()
+  integer, pointer :: g_pr_ijac(:) => null(), g_pr_iwork(:) => null()
+
+  interface
+    integer(c_int) function c_run_guarded_trampoline(fn) bind(C, name='c_run_guarded_trampoline')
+      import :: c_int, c_funptr
+      type(c_funptr), value :: fn
+    end function c_run_guarded_trampoline
+    subroutine c_abort_guarded(code) bind(C, name='c_abort_guarded')
+      import :: c_int
+      integer(c_int), value :: code
+    end subroutine c_abort_guarded
+    integer(c_int) function c_alloc_counter_init() bind(C, name='c_alloc_counter_init')
+      import :: c_int
+    end function c_alloc_counter_init
+    subroutine c_alloc_counter_start() bind(C, name='c_alloc_counter_start')
+    end subroutine c_alloc_counter_start
+    subroutine c_alloc_counter_stop(calls_out, bytes_out) bind(C, name='c_alloc_counter_stop')
+      import :: c_int64_t
+      integer(c_int64_t), intent(out) :: calls_out, bytes_out
+    end subroutine c_alloc_counter_stop
+    integer(c_int) function c_farkode_set_quiet_err_handler(arkmem) bind(C, name='c_farkode_set_quiet_err_handler')
+      import :: c_int, c_ptr
+      type(c_ptr), value :: arkmem
+    end function c_farkode_set_quiet_err_handler
+    integer(c_int) function c_farkode_set_linear_solver_null_mat(arkmem, LS) bind(C, name='c_farkode_set_linear_solver_null_mat')
+      import :: c_int, c_ptr
+      type(c_ptr), value :: arkmem, LS
+    end function c_farkode_set_linear_solver_null_mat
+    integer(c_int) function c_farkode_set_jactimes_null_setup(arkmem, jtimes) bind(C, name='c_farkode_set_jactimes_null_setup')
+      import :: c_int, c_ptr, c_funptr
+      type(c_ptr), value :: arkmem
+      type(c_funptr), value :: jtimes
+    end function c_farkode_set_jactimes_null_setup
+    type(c_ptr) function c_nvec_get_data_ptr(v) bind(C, name='c_nvec_get_data_ptr')
+      import :: c_ptr
+      type(c_ptr), value :: v
+    end function c_nvec_get_data_ptr
+    subroutine c_sunsparse_get_ptrs(A, data_out, colptr_out, rowidx_out) bind(C, name='c_sunsparse_get_ptrs')
+      import :: c_ptr
+      type(c_ptr), value :: A
+      type(c_ptr), intent(out) :: data_out, colptr_out, rowidx_out
+    end subroutine c_sunsparse_get_ptrs
+    type(c_ptr) function c_make_fortran_embedded_linsol(arkmem, sunctx, setup_cb, solve_cb, user_ctx) &
+        bind(C, name='c_make_fortran_embedded_linsol')
+      import :: c_ptr, c_funptr
+      type(c_ptr), value :: arkmem, sunctx, user_ctx
+      type(c_funptr), value :: setup_cb, solve_cb
+    end function c_make_fortran_embedded_linsol
+  end interface
+
+contains
+
+  logical function check_cap_fe(c)
+    type(CaseCtx), intent(inout) :: c
+    if (c%wall_cap_hit) then; check_cap_fe = .true.; return; end if
+    if (iand(c%fe_calls, 31_c_int64_t) == 0_c_int64_t .and. c%wall_cap_s > 0.0d0) then
+      if (c_monotonic_sec() - c%solve_start_s > c%wall_cap_s) then
+        c%wall_cap_hit = .true.; check_cap_fe = .true.; return
+      end if
+    end if
+    c%fe_calls = c%fe_calls + 1_c_int64_t
+    check_cap_fe = .false.
+  end function check_cap_fe
+
+  logical function check_cap_fi(c)
+    type(CaseCtx), intent(inout) :: c
+    if (c%wall_cap_hit) then; check_cap_fi = .true.; return; end if
+    if (iand(c%fi_calls, 31_c_int64_t) == 0_c_int64_t .and. c%wall_cap_s > 0.0d0) then
+      if (c_monotonic_sec() - c%solve_start_s > c%wall_cap_s) then
+        c%wall_cap_hit = .true.; check_cap_fi = .true.; return
+      end if
+    end if
+    c%fi_calls = c%fi_calls + 1_c_int64_t
+    check_cap_fi = .false.
+  end function check_cap_fi
+
+  integer(c_int) function fk_fe(t, y_nv, yd_nv, ud) bind(C)
+    real(c_double), value :: t
+    type(c_ptr), value :: y_nv, yd_nv, ud
+    type(CaseCtx), pointer :: c
+    real(c_double), contiguous, pointer :: yp(:), dp(:)
+    call c_f_pointer(ud, c)
+    if (check_cap_fe(c)) then; fk_fe = -1_c_int; return; end if
+    call c_f_pointer(c_nvec_get_data_ptr(y_nv), yp, [c%n])
+    call c_f_pointer(c_nvec_get_data_ptr(yd_nv), dp, [c%n])
+    call eval_F(c, t, yp, dp)
+    fk_fe = 0_c_int
+  end function fk_fe
+
+  integer(c_int) function fk_fi(t, y_nv, yd_nv, ud) bind(C)
+    real(c_double), value :: t
+    type(c_ptr), value :: y_nv, yd_nv, ud
+    type(CaseCtx), pointer :: c
+    real(c_double), contiguous, pointer :: yp(:), dp(:)
+    call c_f_pointer(ud, c)
+    if (check_cap_fi(c)) then; fk_fi = -1_c_int; return; end if
+    call c_f_pointer(c_nvec_get_data_ptr(y_nv), yp, [c%n])
+    call c_f_pointer(c_nvec_get_data_ptr(yd_nv), dp, [c%n])
+    call apply_L_csc(c, yp, dp)
+    fk_fi = 0_c_int
+  end function fk_fi
+
+  integer(c_int) function fk_linsys_klu(t, y_nv, fy_nv, A_mat, M_mat, jok, jcur, gamma, ud, t1, t2, t3) bind(C)
+    real(c_double), value :: t, gamma
+    type(c_ptr), value :: y_nv, fy_nv, A_mat, M_mat, ud, t1, t2, t3
+    integer(c_int), value :: jok
+    integer(c_int), intent(out) :: jcur
+    type(CaseCtx), pointer :: c
+    type(c_ptr) :: dp, cp, ri
+    real(c_double), contiguous, pointer :: ax(:)
+    integer(c_int64_t) :: k, col
+    call c_f_pointer(ud, c)
+    if (c%wall_cap_hit) then; fk_linsys_klu = -1_c_int; return; end if
+    call c_sunsparse_get_ptrs(A_mat, dp, cp, ri)
+    call c_f_pointer(dp, ax, [c%a_nnz])
+    do k = 1_c_int64_t, c%a_nnz; ax(k) = -gamma * c%a_l_vals(k); end do
+    do col = 1_c_int64_t, c%n; ax(c%a_diag_pos(col)) = ax(c%a_diag_pos(col)) + 1.0d0; end do
+    jcur = 1_c_int; fk_linsys_klu = 0_c_int
+  end function fk_linsys_klu
+
+  integer(c_int) function fk_jtv(v_nv, jv_nv, t, y_nv, fy_nv, ud, tmp_nv) bind(C)
+    type(c_ptr), value :: v_nv, jv_nv, y_nv, fy_nv, ud, tmp_nv
+    real(c_double), value :: t
+    type(CaseCtx), pointer :: c
+    real(c_double), contiguous, pointer :: vp(:), jvp(:)
+    call c_f_pointer(ud, c)
+    if (check_cap_fi(c)) then; fk_jtv = -1_c_int; return; end if
+    call c_f_pointer(c_nvec_get_data_ptr(v_nv), vp, [c%n])
+    call c_f_pointer(c_nvec_get_data_ptr(jv_nv), jvp, [c%n])
+    call apply_L_csc(c, vp, jvp)
+    fk_jtv = 0_c_int
+  end function fk_jtv
+
+  subroutine fk_fft_setup(ud, gamma) bind(C)
+    type(c_ptr), value :: ud
+    real(c_double), value :: gamma
+    type(CaseCtx), pointer :: c
+    call c_f_pointer(ud, c)
+    call fft_prepare_gamma(c%fft, gamma)
+  end subroutine fk_fft_setup
+
+  subroutine fk_fft_solve(ud, bp, xp) bind(C)
+    type(c_ptr), value :: ud, bp, xp
+    type(CaseCtx), pointer :: c
+    real(c_double), contiguous, pointer :: b(:), x(:)
+    call c_f_pointer(ud, c)
+    call c_f_pointer(bp, b, [c%n]); call c_f_pointer(xp, x, [c%n])
+    call fft_apply_solve(c%fft, b, x)
+  end subroutine fk_fft_solve
+
+end module rdi_fortran_state
+
+! External F77/F90 callbacks for IRKC, PIROCK, and Hairer RODAS
+double precision function rhodiff(neqn, t, y)
+  use rdi_fortran_state; implicit none
+  integer, intent(in) :: neqn; double precision, intent(in) :: t, y(neqn)
+  rhodiff = g_ctx%rho_diff
+end function rhodiff
+
+double precision function rhoadv(neqn, t, y)
+  use rdi_fortran_state; implicit none
+  integer, intent(in) :: neqn; double precision, intent(in) :: t, y(neqn)
+  rhoadv = g_ctx%rho_adv
+end function rhoadv
+
+double precision function irkc_spcrad(neqn, t, y)
+  use rdi_fortran_state; implicit none
+  integer, intent(in) :: neqn; double precision, intent(in) :: t, y(neqn)
+  irkc_spcrad = g_ctx%rho_diff
+end function irkc_spcrad
+
+subroutine irkc_fe(neqn, t, y, dy)
+  use rdi_fortran_state; implicit none
+  integer, intent(in) :: neqn; double precision, intent(in) :: t, y(neqn); double precision, intent(out) :: dy(neqn)
+  call apply_L_interleaved(g_ctx, y, dy)
+end subroutine irkc_fe
+
+subroutine irkc_fi(gp, npdes, t, yg, dyg, want_jac, jac)
+  use rdi_fortran_state; implicit none
+  integer, intent(in) :: gp, npdes; double precision, intent(in) :: t, yg(npdes)
+  double precision, intent(out) :: dyg(npdes)
+  double precision, intent(inout) :: jac(npdes, npdes)
+  logical, intent(in) :: want_jac
+  g_reac_calls = g_reac_calls + 1_c_int64_t
+  if (want_jac) g_reac_jac_calls = g_reac_jac_calls + 1_c_int64_t
+  call eval_reaction_cell(g_ctx, gp, npdes, t, yg, dyg, want_jac, jac)
+end subroutine irkc_fi
+
+subroutine pirock_fd(neqn, t, y, dy)
+  use rdi_fortran_state; implicit none
+  integer, intent(in) :: neqn; double precision, intent(in) :: t, y(neqn); double precision, intent(out) :: dy(neqn)
+  if (.not. all_finite(y, int(neqn, c_int64_t))) call c_abort_guarded(-99_c_int)
+  if (g_ctx%wall_cap_hit) call c_abort_guarded(-20_c_int)
+  if (iand(g_diff_calls, 31_c_int64_t) == 0_c_int64_t .and. g_ctx%wall_cap_s > 0.0d0) then
+    if (c_monotonic_sec() - g_ctx%solve_start_s > g_ctx%wall_cap_s) then
+      g_ctx%wall_cap_hit = .true.; call c_abort_guarded(-20_c_int)
+    end if
+  end if
+  if (g_diff_calls > 500000_c_int64_t) call c_abort_guarded(-10_c_int)
+  g_diff_calls = g_diff_calls + 1_c_int64_t
+  call eval_pirock_diffusion(g_ctx, y, dy)
+end subroutine pirock_fd
+
+subroutine pirock_fd2(neqn, t, y, dy)
+  implicit none; integer, intent(in) :: neqn; double precision, intent(in) :: t, y(neqn); double precision, intent(out) :: dy(neqn)
+  dy = 0.0d0
+end subroutine pirock_fd2
+
+subroutine pirock_fa(neqn, t, y, dy)
+  use rdi_fortran_state; implicit none
+  integer, intent(in) :: neqn; double precision, intent(in) :: t, y(neqn); double precision, intent(out) :: dy(neqn)
+  if (.not. all_finite(y, int(neqn, c_int64_t))) call c_abort_guarded(-99_c_int)
+  if (g_ctx%wall_cap_hit) call c_abort_guarded(-20_c_int)
+  g_adv_calls = g_adv_calls + 1_c_int64_t
+  call eval_pirock_advection(g_ctx, t, y, dy)
+end subroutine pirock_fa
+
+subroutine pirock_fr(neqn, npdes, ieqn, t, y, f, frjac, is_frjac)
+  use rdi_fortran_state; implicit none
+  integer, intent(in) :: neqn, npdes, ieqn; double precision, intent(in) :: t, y(npdes)
+  double precision, intent(out) :: f(npdes)
+  double precision, intent(inout) :: frjac(npdes, npdes)
+  logical, intent(in) :: is_frjac
+  if (.not. all_finite(y, int(npdes, c_int64_t))) call c_abort_guarded(-99_c_int)
+  if (g_ctx%wall_cap_hit) call c_abort_guarded(-20_c_int)
+  g_reac_calls = g_reac_calls + 1_c_int64_t
+  if (is_frjac) g_reac_jac_calls = g_reac_jac_calls + 1_c_int64_t
+  call eval_reaction_cell(g_ctx, ieqn, npdes, t, y, f, is_frjac, frjac)
+end subroutine pirock_fr
+
+subroutine pirock_fw(neqn, t, y, dy)
+  implicit none; integer, intent(in) :: neqn; double precision, intent(in) :: t, y(neqn); double precision, intent(out) :: dy(neqn)
+  dy = 0.0d0
+end subroutine pirock_fw
+
+subroutine f_tramp_pirock() bind(C, name='f_tramp_pirock')
+  use rdi_fortran_state; implicit none
+  external :: pirock, pirock_fd, pirock_fd2, pirock_fa, pirock_fr, pirock_fw
+  call pirock(g_pr_n, g_pr_npdes, g_pr_t, g_pr_tn, g_pr_h, g_pr_y, &
+              pirock_fd, pirock_fd2, pirock_fa, pirock_fr, pirock_fw, &
+              g_pr_at, g_pr_rt, g_pr_frjac, g_pr_ijac, g_pr_work, g_pr_iwork, g_pr_idid)
+end subroutine f_tramp_pirock
+
+subroutine rodas_fcn(n, x, y, f, rpar, ipar)
+  use rdi_fortran_state; implicit none
+  integer, intent(in) :: n, ipar(*); double precision, intent(in) :: x, y(n), rpar(*); double precision, intent(out) :: f(n)
+  call eval_full_rhs(g_ctx, x, y, f, g_rodas_tmp)
+end subroutine rodas_fcn
+
+subroutine rodas_jac(n, x, y, dfy, ldfy, rpar, ipar)
+  use rdi_fortran_state; implicit none
+  integer, intent(in) :: n, ldfy, ipar(*); double precision, intent(in) :: x, y(n), rpar(*); double precision, intent(out) :: dfy(ldfy, n)
+  call eval_full_jac_rodas(g_ctx, x, y, dfy, ldfy)
+end subroutine rodas_jac
+
+subroutine rodas_dfx(n, x, y, fx, rpar, ipar)
+  use rdi_fortran_state; implicit none
+  integer, intent(in) :: n, ipar(*); double precision, intent(in) :: x, y(n), rpar(*); double precision, intent(out) :: fx(n)
+  call eval_full_dfx(g_ctx, x, y, fx)
+end subroutine rodas_dfx
+
+subroutine rodas_mas(n, am, lmas, rpar, ipar)
+  implicit none; integer, intent(in) :: n, lmas, ipar(*); double precision, intent(in) :: rpar(*); double precision, intent(out) :: am(lmas, n)
+  am = 0.0d0
+end subroutine rodas_mas
+
+subroutine rodas_solout(nr, xold, x, y, cont, lrc, n, rpar, ipar, irtrn)
+  use rdi_fortran_state; implicit none
+  integer, intent(in) :: nr, lrc, n, ipar(*); double precision, intent(in) :: xold, x, y(n), cont(lrc), rpar(*)
+  integer, intent(inout) :: irtrn
+  double precision, external :: contro
+  integer :: i
+  double precision :: tk, tol_t
+  if (.not. all_finite(y, int(n, c_int64_t))) then
+    g_rodas_bad = .true.; irtrn = -1; return
+  end if
+  if (g_ctx%wall_cap_s > 0.0d0 .and. (c_monotonic_sec() - g_ctx%solve_start_s > g_ctx%wall_cap_s)) then
+    g_ctx%wall_cap_hit = .true.; irtrn = -1; return
+  end if
+  if (.not. g_record_traj) return
+  tol_t = 1.0d-13 * max(1.0d0, g_ctx%tf)
+  do while (g_next_eval <= NUM_EVAL)
+    tk = g_ctx%t_eval(g_next_eval)
+    if (tk > x + tol_t) exit
+    if (nr == 1 .or. abs(tk - x) <= tol_t) then
+      g_traj_out(:, g_next_eval) = y
+    else
+      do i = 1, n
+        g_traj_out(i, g_next_eval) = contro(i, tk, cont, lrc)
+      end do
+    end if
+    g_next_eval = g_next_eval + 1
+  end do
+end subroutine rodas_solout
+
+program rdi_fortran_bench
+  use, intrinsic :: iso_c_binding
+  use, intrinsic :: ieee_arithmetic
+  use fsundials_context_mod
+  use fsundials_nvector_mod
+  use fsundials_matrix_mod
+  use fsundials_linearsolver_mod
+  use fnvector_serial_mod
+  use fsunmatrix_sparse_mod
+  use fsunlinsol_klu_mod
+  use fsunlinsol_spgmr_mod
+  use farkode_mod
+  use farkode_arkstep_mod
+  use irkc_m
+  use rdi_fortran_cases
+  use rdi_fortran_state
+  implicit none
+
+  external :: pirock, pirock_fd, pirock_fd2, pirock_fa, pirock_fr, pirock_fw
+  external :: irkc_fe, irkc_fi
+  double precision, external :: irkc_spcrad
+  external :: rodas, rodas_fcn, rodas_jac, rodas_dfx, rodas_mas, rodas_solout
+
+  integer, parameter :: NUM_RTOLS = 15, MAX_STEPS = 10000
+  real(c_double), parameter :: RTOLS(NUM_RTOLS) = [ &
+    1.0d-2, 3.0d-3, 1.0d-3, 3.0d-4, 1.0d-4, 3.0d-5, 1.0d-5, 3.0d-6, 1.0d-6, &
+    3.0d-7, 1.0d-7, 3.0d-8, 1.0d-8, 3.0d-9, 1.0d-9 ]
+
+  type :: RunRes
+    logical :: ok = .false., wall_hit = .false.
+    integer :: flag = 0
+    real(c_double) :: dense_err = 0.0d0, int_err = 0.0d0, end_err = 0.0d0, wall_s = 0.0d0
+    integer(c_int64_t) :: nacc = 0, nrej = 0, nfe = 0, nfi = 0, njac = 0, nsetups = 0, nliters = 0
+    integer(c_int64_t) :: alloc_calls = -1, alloc_bytes = -1
+  end type RunRes
+
+  character(len=512) :: fdir = '', out_path = '', arg = ''
+  logical :: do_verify = .false., do_alloc = .false.
+  real(c_double) :: wall_cap = 8.0d0
+  integer :: i, nargs, alloc_ok, ci, ai, lvl, u_out, nrep, nsamp, k
+  type(CaseCtx), target :: cases(NUM_CASES)
+  character(len=32) :: arm_names(7), arm_fams(7), arm_perms(7), arm_obs(7)
+  real(c_double) :: samples(8), warm_s, rtol
+  type(RunRes) :: r, rk
+  logical :: sup
+
+  arm_names = [ character(len=32) :: 'farkode_ark548_klu', 'farkode_ark436_klu', 'farkode_ark436_spgmr', &
+                'farkode_ark548_fftw', 'fortran_rodas', 'fortran_pirock', 'fortran_irkc' ]
+  arm_fams  = [ character(len=32) :: 'ark_sparse', 'ark_sparse', 'ark_krylov', 'ark_fft', &
+                'rosenbrock', 'rkc_imex', 'rkc_imex' ]
+  arm_perms = [ character(len=32) :: 'fixed_linear_G_sparse', 'fixed_linear_G_sparse', 'fixed_linear_G_krylov', &
+                'fixed_linear_G_fft', 'full_rhs_sparse_jac', 'partitioned_3way', 'reversed_split_imex' ]
+  arm_obs   = [ character(len=32) :: 'dense_interpolant_no_step_clip', 'dense_interpolant_no_step_clip', &
+                'dense_interpolant_no_step_clip', 'dense_interpolant_no_step_clip', &
+                'dense_interpolant_no_step_clip', 'endpoint_interval_step', 'dense_interpolant_no_step_clip' ]
+
+  nargs = command_argument_count()
+  i = 1
+  do while (i <= nargs)
+    call get_command_argument(i, arg)
+    if (trim(arg) == '--fixtures' .and. i < nargs) then; i = i + 1; call get_command_argument(i, fdir)
+    else if (trim(arg) == '--out' .and. i < nargs) then; i = i + 1; call get_command_argument(i, out_path)
+    else if (trim(arg) == '--self-verify') then; do_verify = .true.
+    else if (trim(arg) == '--alloc-audit') then; do_alloc = .true.
+    else if (trim(arg) == '--wall-cap' .and. i < nargs) then; i = i + 1; call get_command_argument(i, arg); read(arg, *) wall_cap
+    end if
+    i = i + 1
+  end do
+
+  alloc_ok = c_alloc_counter_init()
+  call load_all_cases(fdir, cases)
+
+  if (do_verify) then
+    call run_self_verify(cases, out_path)
+    stop 0
+  end if
+
+  if (do_alloc) then
+    call run_alloc_audit(cases, out_path, alloc_ok == 1, wall_cap)
+    stop 0
+  end if
+
+  open(newunit=u_out, file=trim(out_path), status='replace', action='write')
+  do ci = 1, NUM_CASES
+    do ai = 1, 7
+      sup = arm_is_supported(ai, cases(ci))
+      do lvl = 1, NUM_RTOLS
+        rtol = RTOLS(lvl)
+        if (.not. sup) then
+          write(u_out, '(a,a,a,a,a,a,a,a,a,a,a,a,a,i0,a,i0,a,es23.16e3,a,es23.16e3,a)') &
+            '{"ecosystem":"fortran","arm":"', trim(arm_names(ai)), '","family":"', trim(arm_fams(ai)), &
+            '","permission":"', trim(arm_perms(ai)), '","observer_policy":"', trim(arm_obs(ai)), &
+            '","case":"', trim(cases(ci)%id), '","cohort":"', trim(cases(ci)%cohort), '","n":', cases(ci)%n, &
+            ',"level":', lvl - 1, ',"rtol":', rtol, ',"steps":0,"status":"unsupported","message":"not_applicable","reference_proxy":', &
+            cases(ci)%ref_proxy, '}'
+          cycle
+        end if
+        r = dispatch_solve(cases(ci), ai, rtol, wall_cap, .false.)
+        if (.not. r%ok) then
+          write(u_out, '(a,a,a,a,a,a,a,a,a,a,a,a,a,i0,a,i0,a,es23.16e3,a,a,a,i0,a,es23.16e3,a,es23.16e3,a)') &
+            '{"ecosystem":"fortran","arm":"', trim(arm_names(ai)), '","family":"', trim(arm_fams(ai)), &
+            '","permission":"', trim(arm_perms(ai)), '","observer_policy":"', trim(arm_obs(ai)), &
+            '","case":"', trim(cases(ci)%id), '","cohort":"', trim(cases(ci)%cohort), '","n":', cases(ci)%n, &
+            ',"level":', lvl - 1, ',"rtol":', rtol, ',"steps":0,"status":"', &
+            trim(merge('timeout   ', merge('failed    ', 'incomplete', r%flag == -99), r%wall_hit)), &
+            '","message":"flag_', r%flag, '","reference_proxy":', cases(ci)%ref_proxy, &
+            ',"cold_wall_seconds":', r%wall_s, ',"warm_wall_seconds":null,"timed_samples":[]}'
+          cycle
+        end if
+        nrep = 0
+        if (r%wall_s < 0.25d0) then; nrep = 5
+        else if (r%wall_s < 1.0d0) then; nrep = 3
+        end if
+        nsamp = 0
+        if (nrep > 0) then
+          rk = dispatch_solve(cases(ci), ai, rtol, wall_cap, .false.) ! 1 warmup
+          do k = 1, nrep
+            rk = dispatch_solve(cases(ci), ai, rtol, wall_cap, .false.)
+            nsamp = nsamp + 1; samples(nsamp) = rk%wall_s
+          end do
+        else
+          nsamp = 1; samples(1) = r%wall_s
+        end if
+        warm_s = median_dbl(samples, nsamp)
+        write(u_out, '(a,a,a,a,a,a,a,a,a,a,a,a,a,i0,a,i0,a,es23.16e3,a,es23.16e3,a,es23.16e3,a,es23.16e3,a,es23.16e3,a,es23.16e3,a,es23.16e3,a)', advance='no') &
+          '{"ecosystem":"fortran","arm":"', trim(arm_names(ai)), '","family":"', trim(arm_fams(ai)), &
+          '","permission":"', trim(arm_perms(ai)), '","observer_policy":"', trim(arm_obs(ai)), &
+          '","case":"', trim(cases(ci)%id), '","cohort":"', trim(cases(ci)%cohort), '","n":', cases(ci)%n, &
+          ',"level":', lvl - 1, ',"rtol":', rtol, ',"steps":0,"status":"success","message":"ok","dense_error":', r%dense_err, &
+          ',"interior_dense_error":', r%int_err, ',"endpoint_error":', r%end_err, ',"reference_proxy":', cases(ci)%ref_proxy, &
+          ',"cold_wall_seconds":', r%wall_s, ',"warm_wall_seconds":', warm_s, ',"timed_samples":['
+        do k = 1, nsamp
+          if (k > 1) write(u_out, '(a)', advance='no') ','
+          write(u_out, '(es23.16e3)', advance='no') samples(k)
+        end do
+        write(u_out, '(a,i0,a,i0,a,i0,a,i0,a,i0,a,i0,a,i0,a)') &
+          '],"alloc_calls":null,"alloc_bytes":null,"work":{"accepted_steps":', r%nacc, ',"rejected_steps":', r%nrej, &
+          ',"rhs_evals":', r%nfe, ',"linear_rhs_evals":', r%nfi, ',"jac_evals":', r%njac, &
+          ',"linear_setups":', r%nsetups, ',"linear_iters":', r%nliters, '}}'
+      end do
+    end do
+    flush(u_out)
+    write(*, '(a,a,a)') '{"ecosystem":"fortran","case":"', trim(cases(ci)%id), '","done":true}'
+    flush(6)
+  end do
+  close(u_out)
+
+contains
+
+  logical function arm_is_supported(ai, c)
+    integer, intent(in) :: ai
+    type(CaseCtx), intent(in) :: c
+    select case (ai)
+      case (1, 2, 3); arm_is_supported = c%supported_fixed_l
+      case (4);       arm_is_supported = c%supported_fixed_l .and. c%fft%enabled
+      case (5);       arm_is_supported = c%rodas_eligible
+      case (6);       arm_is_supported = c%pirock_eligible
+      case (7);       arm_is_supported = c%irkc_eligible
+      case default;   arm_is_supported = .false.
+    end select
+  end function arm_is_supported
+
+  real(c_double) function median_dbl(a, n)
+    real(c_double), intent(in) :: a(:)
+    integer, intent(in) :: n
+    real(c_double) :: t(8), v
+    integer :: p, q
+    t(1:n) = a(1:n)
+    do p = 2, n
+      v = t(p); q = p - 1
+      do while (q >= 1 .and. t(q) > v); t(q + 1) = t(q); q = q - 1; end do
+      t(q + 1) = v
+    end do
+    if (mod(n, 2) == 1) then; median_dbl = t(n / 2 + 1)
+    else; median_dbl = 0.5d0 * (t(n / 2) + t(n / 2 + 1))
+    end if
+  end function median_dbl
+
+  logical function compute_errs(c, traj, de, ie, ee)
+    type(CaseCtx), intent(in) :: c
+    real(c_double), intent(in) :: traj(c%n, NUM_EVAL)
+    real(c_double), intent(out) :: de, ie, ee
+    integer :: k
+    integer(c_int64_t) :: i
+    real(c_double) :: dsq, bsq, e, d
+    de = 0.0d0; ie = 0.0d0; ee = 0.0d0
+    compute_errs = .true.
+    do k = 1, NUM_EVAL
+      dsq = 0.0d0; bsq = 0.0d0
+      do i = 1, c%n
+        if (.not. ieee_is_finite(traj(i, k))) then; compute_errs = .false.; return; end if
+        d = traj(i, k) - c%y_ref(i, k)
+        dsq = dsq + d * d; bsq = bsq + c%y_ref(i, k) * c%y_ref(i, k)
+      end do
+      e = sqrt(dsq) / max(sqrt(bsq), 1.0d-30)
+      if (e > de) de = e
+      if (k > 1 .and. k < NUM_EVAL .and. e > ie) ie = e
+      if (k == NUM_EVAL) ee = e
+    end do
+  end function compute_errs
+
+  subroutine run_self_verify(cs, path)
+    type(CaseCtx), intent(inout) :: cs(NUM_CASES)
+    character(len=*), intent(in) :: path
+    integer :: u, ci
+    real(c_double), allocatable :: f0(:), g0(:), fd(:), gd(:), xb(:)
+    real(c_double) :: ef0, eg0, efd, egd, ferr, mx, worst
+    logical :: all_ok, ok
+    worst = 0.0d0; all_ok = .true.
+    open(newunit=u, file=trim(path), status='replace', action='write')
+    write(u, '(a,i0,a)') '{"ecosystem":"fortran","cases_checked":', NUM_CASES, ',"cases":['
+    do ci = 1, NUM_CASES
+      allocate(f0(cs(ci)%n), g0(cs(ci)%n), fd(cs(ci)%n), gd(cs(ci)%n), xb(cs(ci)%n))
+      call eval_F(cs(ci), 0.0d0, cs(ci)%y0, f0); call eval_G(cs(ci), 0.0d0, cs(ci)%y0, g0)
+      call eval_F(cs(ci), cs(ci)%diag_t, cs(ci)%diag_y, fd); call eval_G(cs(ci), cs(ci)%diag_t, cs(ci)%diag_y, gd)
+      ef0 = maxval(abs(f0 - cs(ci)%F0) / (1.0d0 + abs(cs(ci)%F0)))
+      eg0 = maxval(abs(g0 - cs(ci)%G0) / (1.0d0 + abs(cs(ci)%G0)))
+      efd = maxval(abs(fd - cs(ci)%diag_F) / (1.0d0 + abs(cs(ci)%diag_F)))
+      egd = maxval(abs(gd - cs(ci)%diag_G) / (1.0d0 + abs(cs(ci)%diag_G)))
+      ferr = 0.0d0
+      if (cs(ci)%fft%enabled) then
+        call fft_prepare_gamma(cs(ci)%fft, 0.01d0)
+        ! Solve (I - 0.01*L) x = (y0 - 0.01*G0) => x should equal y0!
+        call fft_apply_solve(cs(ci)%fft, cs(ci)%y0 - 0.01d0 * cs(ci)%G0, xb)
+        ferr = maxval(abs(xb - cs(ci)%y0) / (1.0d0 + abs(cs(ci)%y0)))
+      end if
+      mx = max(ef0, eg0, efd, egd, ferr)
+      if (mx > worst) worst = mx
+      ok = (mx <= 1.0d-10)
+      if (.not. ok) all_ok = .false.
+      if (ci > 1) write(u, '(a)', advance='no') ','
+      write(u, '(a,a,a,es23.16e3,a,es23.16e3,a,es23.16e3,a,es23.16e3,a,es23.16e3,a,a,a)') &
+        '{"case":"', trim(cs(ci)%id), '","e_f0":', ef0, ',"e_g0":', eg0, ',"e_fd":', efd, &
+        ',"e_gd":', egd, ',"fft_err":', ferr, ',"pass":', merge('true ','false',ok), '}'
+      deallocate(f0, g0, fd, gd, xb)
+    end do
+    write(u, '(a,es23.16e3,a,a,a)') '],"max_rel_error":', worst, ',"all_pass":', merge('true ','false',all_ok), '}'
+    close(u)
+    write(*, '(a,a,a,es23.16e3,a)') '{"ecosystem":"fortran","all_pass":', merge('true ','false',all_ok), ',"max_rel_error":', worst, '}'
+    if (.not. all_ok) stop 2
+  end subroutine run_self_verify
+
+  subroutine run_alloc_audit(cs, path, preload_ok, wcap)
+    type(CaseCtx), target, intent(inout) :: cs(NUM_CASES)
+    character(len=*), intent(in) :: path
+    logical, intent(in) :: preload_ok
+    real(c_double), intent(in) :: wcap
+    integer :: u, pi, ai, cids(4)
+    logical :: first
+    type(RunRes) :: res
+    cids = [CK_H01, CK_H08, CK_IMEX1, CK_IMEX5]
+    open(newunit=u, file=trim(path), status='replace', action='write')
+    write(u, '(a,a,a)') '{"ecosystem":"fortran","preload_active":', merge('true ','false',preload_ok), ',"rows":['
+    first = .true.
+    do pi = 1, 4
+      do ai = 1, 7
+        if (.not. arm_is_supported(ai, cs(cids(pi)))) cycle
+        res = dispatch_solve(cs(cids(pi)), ai, 1.0d-6, wcap, .true.)
+        if (.not. first) write(u, '(a)', advance='no') ','
+        write(u, '(a,a,a,a,a,a,a,i0,a,i0,a)') &
+          '{"case":"', trim(cs(cids(pi))%id), '","arm":"', trim(arm_names(ai)), '","rtol":1e-6,"status":"', &
+          trim(merge('success   ','incomplete',res%ok)), '","hot_loop_alloc_calls":', res%alloc_calls, &
+          ',"hot_loop_alloc_bytes":', res%alloc_bytes, '}'
+        first = .false.
+      end do
+    end do
+    write(u, '(a)') ']}'
+    close(u)
+  end subroutine run_alloc_audit
+
+  type(RunRes) function dispatch_solve(c, ai, rtol, wcap, audit_alloc) result(res)
+    type(CaseCtx), target, intent(inout) :: c
+    integer, intent(in) :: ai
+    real(c_double), intent(in) :: rtol, wcap
+    logical, intent(in) :: audit_alloc
+    if (ai <= 4) then
+      res = run_farkode(c, ai, rtol, wcap, audit_alloc)
+    else if (ai == 5) then
+      res = run_rodas(c, rtol, wcap, audit_alloc)
+    else if (ai == 6) then
+      res = run_pirock(c, rtol, wcap, audit_alloc)
+    else
+      res = run_irkc(c, rtol, wcap, audit_alloc)
+    end if
+  end function dispatch_solve
+
+  type(RunRes) function run_farkode(c, ai, rtol, wcap, audit_alloc) result(res)
+    type(CaseCtx), target, intent(inout) :: c
+    integer, intent(in) :: ai
+    real(c_double), intent(in) :: rtol, wcap
+    logical, intent(in) :: audit_alloc
+    type(c_ptr) :: sunctx, arkmem, ls_cptr, dp, cp, ri
+    type(N_Vector), pointer :: yvec
+    type(SUNMatrix), pointer :: Amat
+    type(SUNLinearSolver), pointer :: LS
+    real(c_double), allocatable, target :: ybuf(:), traj(:,:)
+    integer(c_int64_t), pointer :: ap(:), ai_p(:)
+    real(c_double) :: t0, tret(1), atol
+    integer(c_int) :: ierr, flg
+    integer(c_long) :: nacc(1), netf(1), nfe(1), nfi(1), nls(1), nli(1)
+    integer :: k
+
+    allocate(ybuf(c%n), traj(c%n, NUM_EVAL))
+    ybuf = c%y0; traj(:, 1) = c%y0
+    atol = 0.01d0 * rtol
+    c%wall_cap_s = wcap; c%wall_cap_hit = .false.; c%fe_calls = 0; c%fi_calls = 0
+    t0 = c_monotonic_sec(); c%solve_start_s = t0
+
+    ierr = FSUNContext_Create(c_null_ptr, sunctx)
+    yvec => FN_VMake_Serial(c%n, ybuf, sunctx)
+    arkmem = FARKStepCreate(c_funloc(fk_fe), c_funloc(fk_fi), 0.0d0, yvec, sunctx)
+    ierr = c_farkode_set_quiet_err_handler(arkmem)
+    ierr = FARKStepSetUserData(arkmem, c_loc(c))
+    if (ai == 1 .or. ai == 4) then
+      ierr = FARKStepSetTableNum(arkmem, ARKODE_ARK548L2SA_DIRK_8_4_5, ARKODE_ARK548L2SA_ERK_8_4_5)
+    else
+      ierr = FARKStepSetTableNum(arkmem, ARKODE_ARK436L2SA_DIRK_6_3_4, ARKODE_ARK436L2SA_ERK_6_3_4)
+    end if
+    ierr = FARKStepSetLinear(arkmem, 0_c_int)
+    ierr = FARKStepSetStopTime(arkmem, c%tf)
+    ierr = FARKStepSetMaxNumSteps(arkmem, int(MAX_STEPS, c_long))
+    ierr = FARKStepSetInitStep(arkmem, 1.0d-4)
+    ierr = FARKStepSStolerances(arkmem, rtol, atol)
+
+    Amat => null(); LS => null(); ls_cptr = c_null_ptr
+    if (ai == 1 .or. ai == 2) then
+      Amat => FSUNSparseMatrix(c%n, c%n, c%a_nnz, CSC_MAT, sunctx)
+      call c_sunsparse_get_ptrs(c_loc(Amat), dp, cp, ri)
+      call c_f_pointer(cp, ap, [c%n + 1_c_int64_t]); call c_f_pointer(ri, ai_p, [c%a_nnz])
+      ap = c%a_col_ptr; ai_p = c%a_row_idx
+      LS => FSUNLinSol_KLU(yvec, Amat, sunctx)
+      ierr = FARKStepSetLinearSolver(arkmem, LS, Amat)
+      ierr = FARKStepSetLinSysFn(arkmem, c_funloc(fk_linsys_klu))
+    else if (ai == 3) then
+      LS => FSUNLinSol_SPGMR(yvec, SUN_PREC_NONE, 40_c_int, sunctx)
+      ierr = c_farkode_set_linear_solver_null_mat(arkmem, c_loc(LS))
+      ierr = c_farkode_set_jactimes_null_setup(arkmem, c_funloc(fk_jtv))
+    else
+      ls_cptr = c_make_fortran_embedded_linsol(arkmem, sunctx, c_funloc(fk_fft_setup), c_funloc(fk_fft_solve), c_loc(c))
+      ierr = c_farkode_set_linear_solver_null_mat(arkmem, ls_cptr)
+    end if
+
+    if (audit_alloc) call c_alloc_counter_start()
+    flg = ARK_SUCCESS
+    do k = 2, NUM_EVAL
+      flg = FARKStepEvolve(arkmem, c%t_eval(k), yvec, tret, ARK_NORMAL)
+      if (flg < 0) exit
+      traj(:, k) = ybuf
+    end do
+    if (audit_alloc) call c_alloc_counter_stop(res%alloc_calls, res%alloc_bytes)
+    res%wall_s = c_monotonic_sec() - t0
+    res%flag = flg; res%wall_hit = c%wall_cap_hit
+    if (flg >= 0 .and. .not. c%wall_cap_hit) then
+      res%ok = compute_errs(c, traj, res%dense_err, res%int_err, res%end_err)
+    end if
+    ierr = FARKStepGetNumAccSteps(arkmem, nacc); ierr = FARKStepGetNumErrTestFails(arkmem, netf)
+    ierr = FARKStepGetNumRhsEvals(arkmem, nfe, nfi); ierr = FARKStepGetNumLinSolvSetups(arkmem, nls)
+    ierr = FARKStepGetNumLinIters(arkmem, nli)
+    res%nacc = nacc(1); res%nrej = netf(1); res%nfe = nfe(1); res%nfi = nfi(1)
+    res%nsetups = nls(1); res%nliters = nli(1)
+
+    call FARKStepFree(arkmem)
+    if (associated(LS)) ierr = FSUNLinSolFree(LS)
+    if (associated(Amat)) call FSUNMatDestroy(Amat)
+    call FN_VDestroy(yvec)
+    ierr = FSUNContext_Free(sunctx)
+    deallocate(ybuf, traj)
+  end function run_farkode
+
+  type(RunRes) function run_rodas(c, rtol, wcap, audit_alloc) result(res)
+    type(CaseCtx), target, intent(inout) :: c
+    real(c_double), intent(in) :: rtol, wcap
+    logical, intent(in) :: audit_alloc
+    integer :: n_int, ifcn, idfx, itol, ijac, mljac, mujac, imas, mlmas, mumas, iout, idid, lwork, liwork, ipar(1)
+    real(c_double) :: x, xend, h, rt(1), at(1), rpar(1), t0
+    real(c_double), allocatable :: work(:), ybuf(:)
+    real(c_double), allocatable, target :: traj(:,:)
+    integer, allocatable :: iwork(:)
+
+    n_int = int(c%n)
+    if (c%kind == CK_IMEX6) then; mljac = 1; mujac = 1
+    else; mljac = n_int; mujac = n_int
+    end if
+    lwork = n_int * (n_int + n_int + 14) + 20
+    if (c%kind == CK_IMEX6) lwork = n_int * (4 + 6 + 14) + 20
+    liwork = n_int + 20
+    allocate(work(lwork), iwork(liwork), ybuf(n_int), traj(n_int, NUM_EVAL))
+    if (allocated(g_rodas_tmp)) deallocate(g_rodas_tmp)
+    allocate(g_rodas_tmp(n_int))
+    work = 0.0d0; iwork = 0; iwork(1) = MAX_STEPS; iwork(2) = 1; iwork(3) = 1
+    ybuf = c%y0; traj(:, 1) = c%y0
+    if (c%autonomous) then; ifcn = 0; idfx = 0; else; ifcn = 1; idfx = 1; end if
+    itol = 0; ijac = 1; imas = 0; mlmas = 0; mumas = 0; iout = 1
+    x = 0.0d0; xend = c%tf; h = 1.0d-4; rt(1) = rtol; at(1) = 0.01d0 * rtol; rpar = 0.0d0; ipar = 0
+    g_ctx => c; g_next_eval = 1; g_rodas_bad = .false.; g_record_traj = .true.; g_traj_out => traj
+    c%wall_cap_s = wcap; c%wall_cap_hit = .false.
+    t0 = c_monotonic_sec(); c%solve_start_s = t0
+    if (audit_alloc) call c_alloc_counter_start()
+    call rodas(n_int, rodas_fcn, ifcn, x, ybuf, xend, h, rt, at, itol, &
+               rodas_jac, ijac, mljac, mujac, rodas_dfx, idfx, rodas_mas, imas, mlmas, mumas, &
+               rodas_solout, iout, work, lwork, iwork, liwork, rpar, ipar, idid)
+    if (audit_alloc) call c_alloc_counter_stop(res%alloc_calls, res%alloc_bytes)
+    res%wall_s = c_monotonic_sec() - t0
+    res%flag = idid; res%wall_hit = c%wall_cap_hit
+    if (idid == 1 .and. .not. c%wall_cap_hit .and. .not. g_rodas_bad .and. g_next_eval > NUM_EVAL) then
+      res%ok = compute_errs(c, traj, res%dense_err, res%int_err, res%end_err)
+    end if
+    res%nfe = iwork(14); res%njac = iwork(15); res%nacc = iwork(17); res%nrej = iwork(18); res%nsetups = iwork(19)
+    nullify(g_traj_out)
+    deallocate(work, iwork, ybuf, traj)
+  end function run_rodas
+
+  type(RunRes) function run_pirock(c, rtol, wcap, audit_alloc) result(res)
+    type(CaseCtx), target, intent(inout) :: c
+    real(c_double), intent(in) :: rtol, wcap
+    logical, intent(in) :: audit_alloc
+    integer, target :: iwork(25)
+    integer :: idid, k, n_int, ncell
+    integer(c_int) :: jmp_rc
+    real(c_double) :: t, tn, h, rt(1), at(1), t0, tol_t
+    real(c_double), allocatable, target :: work(:), frjac(:), y_int(:)
+    real(c_double), allocatable :: y_sm(:), traj(:,:)
+    integer, allocatable, target :: ijac(:)
+    interface
+      subroutine f_tramp_pirock() bind(C, name='f_tramp_pirock')
+      end subroutine f_tramp_pirock
+    end interface
+
+    n_int = int(c%n); ncell = n_int / c%npdes
+    allocate(work(15 * n_int + 100), frjac(c%npdes * c%npdes * ncell), ijac(c%npdes * ncell), &
+             y_int(n_int), y_sm(n_int), traj(n_int, NUM_EVAL))
+    call to_interleaved(c%npdes, c%n, c%y0, y_int)
+    traj(:, 1) = c%y0
+    g_ctx => c; g_reac_calls = 0; g_reac_jac_calls = 0; g_diff_calls = 0; g_adv_calls = 0
+    c%wall_cap_s = wcap; c%wall_cap_hit = .false.
+    iwork = 0; iwork(1) = 1; iwork(2) = 1; iwork(3) = 0; iwork(4) = 0; iwork(19) = 2
+    iwork(20) = merge(1, 0, c%pirock_has_adv); iwork(21) = 1; iwork(22) = 0; iwork(23) = 0; iwork(24) = 0
+    rt(1) = rtol; at(1) = 0.01d0 * rtol; t = 0.0d0; h = min(1.0d-4, 0.01d0 * c%tf)
+    tol_t = 1.0d-13 * max(1.0d0, c%tf)
+    t0 = c_monotonic_sec(); c%solve_start_s = t0
+    if (audit_alloc) call c_alloc_counter_start()
+    idid = 1
+    do k = 2, NUM_EVAL
+      tn = c%t_eval(k)
+      if (h > tn - t) h = tn - t
+      if (h < 1.0d-12) h = min(1.0d-7, tn - t)
+      g_pr_n = n_int; g_pr_npdes = c%npdes; g_pr_t = t; g_pr_tn = tn; g_pr_h = h
+      g_pr_rt = rt; g_pr_at = at; g_pr_idid = idid
+      g_pr_y => y_int; g_pr_work => work; g_pr_frjac => frjac; g_pr_ijac => ijac; g_pr_iwork => iwork
+      jmp_rc = c_run_guarded_trampoline(c_funloc(f_tramp_pirock))
+      t = g_pr_t; h = g_pr_h
+      if (jmp_rc /= 0_c_int) then
+        idid = int(jmp_rc)
+        if (jmp_rc == -20_c_int) c%wall_cap_hit = .true.
+      else
+        idid = g_pr_idid
+      end if
+      res%nacc = res%nacc + iwork(7); res%nrej = res%nrej + iwork(8)
+      if (c%wall_cap_hit .or. (c_monotonic_sec() - t0 > wcap)) then; c%wall_cap_hit = .true.; idid = -20; exit; end if
+      if (idid < 0 .or. .not. all_finite(y_int, c%n)) then; if (idid >= 0) idid = -99; exit; end if
+      call from_interleaved(c%npdes, c%n, y_int, y_sm)
+      traj(:, k) = y_sm
+    end do
+    nullify(g_pr_y, g_pr_work, g_pr_frjac, g_pr_ijac, g_pr_iwork)
+    if (audit_alloc) call c_alloc_counter_stop(res%alloc_calls, res%alloc_bytes)
+    res%wall_s = c_monotonic_sec() - t0
+    res%flag = idid; res%wall_hit = c%wall_cap_hit
+    res%nfi = g_diff_calls; res%nfe = g_adv_calls + g_reac_calls / ncell; res%njac = g_reac_jac_calls / ncell
+    if (idid >= 0 .and. .not. c%wall_cap_hit) res%ok = compute_errs(c, traj, res%dense_err, res%int_err, res%end_err)
+    deallocate(work, frjac, ijac, y_int, y_sm, traj)
+  end function run_pirock
+
+  type(RunRes) function run_irkc(c, rtol, wcap, audit_alloc) result(res)
+    type(CaseCtx), target, intent(inout) :: c
+    real(c_double), intent(in) :: rtol, wcap
+    logical, intent(in) :: audit_alloc
+    type(irkc_sol) :: sol
+    real(c_double), allocatable :: y_int(:), y_tmp(:), y_sm(:), traj(:,:)
+    real(c_double) :: t0, tol_t, tk
+    integer :: nk, flg
+
+    allocate(y_int(c%n), y_tmp(c%n), y_sm(c%n), traj(c%n, NUM_EVAL))
+    call to_interleaved(c%npdes, c%n, c%y0, y_int)
+    traj(:, 1) = c%y0; nk = 2
+    g_ctx => c; g_reac_calls = 0; g_reac_jac_calls = 0
+    c%wall_cap_s = wcap; c%wall_cap_hit = .false.
+    tol_t = 1.0d-13 * max(1.0d0, c%tf)
+    t0 = c_monotonic_sec(); c%solve_start_s = t0
+    if (audit_alloc) call c_alloc_counter_start()
+    sol = irkc_set(0.0d0, y_int, c%tf, re=rtol, ae=0.01d0*rtol, one_step=.true., constant_j=.true., &
+                   stop_on_error=.false., npdes=c%npdes)
+    flg = 0
+    do while (.not. sol%done)
+      call irkc(sol, irkc_fe, irkc_fi, irkc_spcrad)
+      if (sol%err_flag /= 0) then; flg = sol%err_flag; exit; end if
+      if (.not. all_finite(sol%y, c%n)) then; flg = -99; exit; end if
+      if (sol%nsteps >= MAX_STEPS) then; flg = -10; exit; end if
+      if (c_monotonic_sec() - t0 > wcap) then; c%wall_cap_hit = .true.; flg = -20; exit; end if
+      do while (nk <= NUM_EVAL)
+        tk = c%t_eval(nk)
+        if (tk > sol%t + tol_t) exit
+        if (abs(tk - sol%t) <= tol_t) then; y_tmp = sol%y; else; y_tmp = irkc_val(sol, tk); end if
+        call from_interleaved(c%npdes, c%n, y_tmp, y_sm)
+        traj(:, nk) = y_sm; nk = nk + 1
+      end do
+    end do
+    do while (flg == 0 .and. nk <= NUM_EVAL)
+      call from_interleaved(c%npdes, c%n, sol%y, y_sm); traj(:, nk) = y_sm; nk = nk + 1
+    end do
+    if (audit_alloc) call c_alloc_counter_stop(res%alloc_calls, res%alloc_bytes)
+    res%wall_s = c_monotonic_sec() - t0
+    res%flag = flg; res%wall_hit = c%wall_cap_hit
+    res%nacc = sol%naccpt; res%nrej = sol%nrejct; res%nfi = sol%nfe
+    res%nfe = g_reac_calls / (c%n / c%npdes); res%njac = g_reac_jac_calls / (c%n / c%npdes)
+    if (flg == 0 .and. .not. c%wall_cap_hit) res%ok = compute_errs(c, traj, res%dense_err, res%int_err, res%end_err)
+    deallocate(y_int, y_tmp, y_sm, traj)
+  end function run_irkc
+
+end program rdi_fortran_bench
