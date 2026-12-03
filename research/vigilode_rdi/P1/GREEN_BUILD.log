@@ -1,0 +1,11 @@
+warning: fields `f_ray`, `g_ray`, `stiffness`, and `denom` are never read
+ --> crates/vigilode/examples/rdi_p1/probe.rs:7:72
+  |
+7 | ...ct Direction {pub comm:Vec<f64>,pub c:f64,pub f_ray:f64,pub g_ray:f64,pub stiffness:f64,pub denom:f64}
+  |       --------- fields in this struct            ^^^^^         ^^^^^         ^^^^^^^^^         ^^^^^
+  |
+  = note: `Direction` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+

@@ -1,0 +1,36 @@
+
+running 4 tests
+test commuting_cancellation ... FAILED
+test rejects_unsupported_or_stale_without_callbacks ... FAILED
+test scale_invariance ... ok
+test signed_commutator_and_charge ... FAILED
+
+failures:
+
+---- commuting_cancellation stdout ----
+
+thread 'commuting_cancellation' (3363451) panicked at crates/vigilode/examples/rdi_p1/probe_tests.rs:38:5:
+assertion failed: (r.forcing - 50.).abs() < 1e-13
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- rejects_unsupported_or_stale_without_callbacks stdout ----
+
+thread 'rejects_unsupported_or_stale_without_callbacks' (3363452) panicked at crates/vigilode/examples/rdi_p1/probe_tests.rs:27:9:
+assertion failed: probe(bad, &s, &[vec![1.,0.]],
+        |_, _, _| panic!("must refuse before calls")).is_err()
+
+---- signed_commutator_and_charge stdout ----
+
+thread 'signed_commutator_and_charge' (3363454) panicked at crates/vigilode/examples/rdi_p1/probe_tests.rs:14:5:
+assertion `left == right` failed
+  left: [0.0, 0.0]
+ right: [2.0, -2.0]
+
+
+failures:
+    commuting_cancellation
+    rejects_unsupported_or_stale_without_callbacks
+    signed_commutator_and_charge
+
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
