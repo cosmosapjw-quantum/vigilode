@@ -1,0 +1,32 @@
+{
+  "schema": "RDI-Z1-original-G0-disposition-v1",
+  "authority": {
+    "commit": "8985ad6299ef34ca155b693302e801f69112b8ec",
+    "path": "research/generic_vectorized_jf_v1/00_SCOPE_LOCK_KO.md",
+    "sha256": "95e89f702882081e1e7b09a8ae93b42849a4d810bce19b70ece83e830db461dd",
+    "base": "71608a0b160a410dccbe0bf54827e748d01d79fc"
+  },
+  "overall": "NOT_ACHIEVED_BY_FROZEN_RDI_CANDIDATE",
+  "scope": "Current frozen candidate is existing fourth-order ARK43 with fixed-L kernel transport; RDI did not qualify a new generic mixed solver.",
+  "requirements": [
+    {"metric": "observed_global_order", "minimum": 4.8, "disposition": "NOT_SATISFIED_BY_EXISTING_FOURTH_ORDER_METHOD", "evidence": "V1 fixed endpoint ladders; dense/stiff order separately retained"},
+    {"metric": "same_error_median_wall_speedup_vs_protected_sequential_matrix_free_RODAS5P", "minimum": 1.15, "disposition": "NOT_ESTABLISHED_FOR_ORIGINAL_G0", "evidence": "V2 finite RDI corpus and stronger native/control strata are not an original-cohort generic qualification"},
+    {"metric": "accepted_steps_ratio_vs_original_control", "maximum": 1.2, "disposition": "NOT_ESTABLISHED_FOR_ORIGINAL_G0", "evidence": "Original authority unchanged; no replacement of original cohort or comparator"},
+    {"metric": "median_common_W_critical_depth", "maximum": 8, "disposition": "SCOPED_WORK_METRIC_ONLY", "evidence": "Existing ARK43 depth does not qualify missing generic method/order/economy"},
+    {"metric": "protected_fallback_fraction", "maximum": 0.1, "disposition": "NO_GENERIC_FALLBACK_POLICY_QUALIFIED", "evidence": "Unsupported rows remain typed; no automatic promotion or new selector"},
+    {"metric": "explicit_jacobian_builds", "maximum": 0, "disposition": "SCOPED_JVP_KERNEL_ONLY", "evidence": "Candidate declared-L/JVP permissions separated from explicitly assembled sparse controls"},
+    {"metric": "fast_path_Newton_iterations", "maximum": 0, "disposition": "SCOPED_FIXED_LINEAR_IMPLICIT_ONLY", "evidence": "Candidate support does not include general nonlinear implicit part"},
+    {"metric": "p95_common_W_critical_depth", "target_maximum": 6, "mandatory": false, "disposition": "TARGET_RETAINED_NOT_GENERIC_QUALIFICATION"}
+  ],
+  "thresholds_widened": false,
+  "original_cohort_redefined": false,
+  "historical_FRG_gate_preserved": {
+    "threshold": 1.2,
+    "current_W_failed_rows": 6,
+    "composite_failed_rows": 12,
+    "denominator": 36,
+    "current_W_max_ratio": 1.4386422976501305,
+    "composite_max_ratio": 4.388059701492537
+  },
+  "universal_impossibility_claim": false
+}

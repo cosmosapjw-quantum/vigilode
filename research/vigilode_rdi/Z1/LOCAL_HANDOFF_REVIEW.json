@@ -1,0 +1,34 @@
+{
+  "schema": "RDI-Z1-local-handoff-review-v1",
+  "reviewers": [
+    "native subagent closure_review: original preparer and nine tests",
+    "native subagent v1_science: prompt/smoke focused review",
+    "parent: source and historical-test identity readback"
+  ],
+  "preparer_tests": {
+    "count": 9,
+    "status": "PASS",
+    "evidence": "TEST_OUTPUT.txt and PREPARER_TEST_RECEIPT_ORIGINAL.json",
+    "preparer_and_test_source_unchanged": true,
+    "real_disposable_git_repositories": true,
+    "preflight_mocked": true,
+    "agent_launched": false
+  },
+  "prompt_smoke_review": {
+    "source_sha256": {
+      "LOCAL_CODING_AGENT_PROMPT.md": "c676df3fa221f70621ae5f62344816356e92d0b41a92de79e7816dfd94e29d0b",
+      "local_smoke.py": "bdb7035e49478ea445af74f1668cabb942e544722f969e3b812bf45f97a1c3f1"
+    },
+    "closed_findings": [
+      "Source binding now uses prepared SOURCE_IDENTITY commit instead of tautological current HEAD",
+      "Timing CPU and result path read from runtime context rather than hardcoded core",
+      "Smoke requires actual endpoint-only cubic observer metadata as well as accuracy",
+      "Timeout/process-start failure preserves failure raw outputs and final disposition",
+      "Separate fresh calibration and fixed-pair replay directories; C rebuilt identity separate from Rust flag",
+      "Final integration review makes actual V2 caps explicit: outer120/native105/C3; no300s exception"
+    ],
+    "agent_reported_local_checks": "four mocked-process checks, bash syntax and CPU7/path-with-spaces context binding passed; no native/user-host execution",
+    "actual_native_smoke": "PENDING_POST_PUBLICATION_IN_PREPARED_WORKTREE"
+  },
+  "historical_receipt_note": "The original receipt retains historical README/prompt hashes. Only unchanged preparer/test/log hashes are reused; the current prompt and README have their own final artifact-manifest entries."
+}

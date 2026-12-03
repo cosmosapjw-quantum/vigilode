@@ -1,0 +1,72 @@
+{
+  "schema": "VIGILODE-RDI-observer-authentication-review-v1",
+  "reviewer": "native subagent /root/closure_review",
+  "review_kind": "Focused continuation of the same independent review after a material observation-harness error; no new recipe or broad audit",
+  "corrected_source_commit": "00366d6a1e9f4ede2567b2ea27e5a1390f10dbc3",
+  "corrected_driver_path": "crates/vigilode/examples/rdi_validation.rs",
+  "corrected_driver_sha256": "347364343ebc392ddba193c3d475ae2978774c8fecbae7c815d27cb696c635c2",
+  "frozen_measured_source_commit": "b3522ac3fc9e72c213e883e52099519c9e662078",
+  "frozen_source_tree": "d4f3dc0f3e9df85ff8717bebbdfc5680c09b73dc",
+  "actual_evidence_read": [
+    "git show b3522ac3fc9e72c213e883e52099519c9e662078:crates/vigilode/examples/rdi_h2.rs, adaptive k1/ark43 arm and krylov/make_cfg constructors",
+    "git show 00366d6a1e9f4ede2567b2ea27e5a1390f10dbc3:crates/vigilode/examples/rdi_validation.rs, corrected adaptive branch and make_krylov/AdaptiveStepConfig",
+    "Actual frozen ImexRosenbrockWorkspace integrate_observed/ integrate_dense_observed / integrate_observed_inner implementation",
+    "Actual ARK548/SBDF3 peer emit_schedule_interval, RODAS Solution::at, Composite explicit and implicit paths, DOPRI observed API",
+    "V2 R3 and C7 contracts: identical requested clock and actual full-trajectory error, with no requirement to substitute a common interpolation implementation"
+  ],
+  "source_level_decision": "AUTHENTICATED_CORRECTED_FROZEN_OBSERVER_PATH",
+  "runtime_result_decision": "PENDING_CORRECTED_BUILD_CALIBRATION_TIMING_AND_FINAL_DATA_REVIEW",
+  "authentication": {
+    "integration_schedule": "Only [0,T] is passed to integrate_dense_observed; interior requested times do not clip adaptive steps",
+    "evaluation": "Every requested t is evaluated through native ImexDenseSegments::evaluate_into after successful integration",
+    "endpoint_guard": "Requires native observed times exactly [0,T] and final dense segment time exactly T before evaluating and claiming complete output",
+    "adaptive": "atol=.01*rtol, initial_step=1e-4, max_attempts=10000 and existing defaults match measured H2",
+    "linear": "Owned CSC matvec, immutable L, GMRES restart40/max_arnoldi400/rtol1e-8/atol1e-12; k1 uses Transport, reset preserves native reset backend",
+    "imex": "Unchanged ImexRosenbrockConfig::default, including linear_rtol_factor=.005 and defect_sweep disabled",
+    "fixed_step": "Unchanged integrate_fixed_steps_observed branch; accepted-interval dense observation remains valid",
+    "runtime_dependency_hashes_matching_frozen": 6,
+    "candidate_code_changes": 0,
+    "candidate_parameter_changes": 0
+  },
+  "prior_review_supersession": {
+    "prior_review_file": "V1_INDEPENDENT_REVIEW.json",
+    "status": "PARTIALLY_SUPERSEDED",
+    "retained": [
+      "20 independent reference disagreement proxy recomputations",
+      "49 fixed-step raw-trajectory global/endpoint/interior metric recomputations",
+      "Reference semantics, finite stiff order reduction interpretation and coarse unstable-step limitation",
+      "Original frozen source pin authentication and original G0 scope nonqualification"
+    ],
+    "superseded_for_frozen_port_claims": [
+      "300 old adaptive native rows, including 263 complete trajectories and 21/30 new plus 29/30 historical target coverage",
+      "Old strict-pair selection and all old candidate/control timing comparisons",
+      "Any final scientific or economy verdict that uses those output-clipped adaptive rows as the H2 cubic-dense frozen candidate"
+    ],
+    "preservation_meaning": "Old raw data and arithmetic checks remain authentic evidence of the endpoint-clipped experiment. They are not discarded or reclassified as physical solver failures, and they do not authenticate the frozen candidate output path."
+  },
+  "dependency_inventory": {
+    "recompute": [
+      "900 adaptive calibration rows for k1/reset/ark43 on the unchanged declared case/ladder grid",
+      "V1 copied 300 k1 rows, metrics, coverage and adaptive conclusions",
+      "V2 strict pair selection and frontiers for all comparisons involving corrected candidate k1",
+      "V2 paired timing and final economy summaries for the newly selected pairs"
+    ],
+    "reuse_with_provenance": [
+      "1420 unaffected native calibration rows",
+      "900 existing external calibration rows",
+      "Independent references and physical fixture parity",
+      "V1 fixed49 and singular shifted-system checks",
+      "Existing original G0 and historical corpus authority"
+    ]
+  },
+  "control_output_policies": {
+    "k1_reset_ark43_adaptive_corrected": "Native ARK43 cubic continuous extension after endpoint-only adaptive integration",
+    "ark548": "Native peer cubic Hermite accepted-interval interpolation; endpoint order5 is not dense order5",
+    "sbdf3": "Native fixed-step peer cubic Hermite accepted-interval interpolation",
+    "rodas_sparse": "PreparedSparseCache solve with dense_output=true; Solution::at evaluates native RODAS5P continuous extension",
+    "composite": "Native hybrid policy: DOPRI fastlane uses quartic dense interpolation; direct/fallback Current-W RODAS uses endpoint-clipped observed API",
+    "dopri5": "Native endpoint-clipped observed API, as in H2 comparator; output scheduling work remains charged",
+    "interpretation": "These fixed control policies are explicitly labeled. Identical physical output times are compared; no assertion is made that all algorithms share an interpolation polynomial or adaptive mesh."
+  },
+  "remaining_material_check": "Verify corrected native outputs and new calibration/selection/timing artifacts before final data acceptance. No additional broad audit or candidate retuning is requested."
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "VIGILODE-RDI-independent-review-v1",
+  "reviewer": "native subagent /root/closure_review",
+  "scope": "One practical scientific review of V1 equations, frozen inputs, references, fixed and adaptive observations; no new candidate search or native rerun.",
+  "decision": "ACCEPT_SCOPED_NEGATIVE_SCIENTIFIC_RESULT",
+  "actual_methods": [
+    "Read THEORY.md, models.py, references.py, checks.py, run_science.py, consume_adaptive.py, REPORT.md and original G0 authority.",
+    "Independently recomputed 20 tight-reference disagreement proxies directly from saved NPZ arrays and primary references without importing V1 reference/metric functions.",
+    "Independently recomputed all 49 fixed raw-trajectory global, endpoint and interior relative-L2 errors.",
+    "Authenticated and read all 300 copied adaptive raw rows; independently recomputed 263 completed trajectories, exact clocks, initial vectors, final-time completeness and target dispositions.",
+    "Rehashed all seven frozen-source pins at measured source commit and checked six runtime/dependency pins against the evaluated tree."
+  ],
+  "checks": {
+    "reference_cases": 20,
+    "max_reference_proxy_recompute_difference": 9.087677628146056e-28,
+    "fixed_rows": 49,
+    "max_fixed_metric_recompute_difference": 0.0,
+    "adaptive_raw_rows": 300,
+    "adaptive_native_statuses": {"success": 263, "unsupported": 30, "incomplete": 7},
+    "adaptive_complete_metric_rows": 263,
+    "max_adaptive_metric_recompute_difference": 0.0,
+    "target_coverage_new": {"attained": 21, "denominator": 30},
+    "target_coverage_historical": {"attained": 29, "denominator": 30},
+    "raw_hash_mismatches": 0,
+    "observation_or_target_disagreements": 0,
+    "frozen_measured_source_pins_matching": 7,
+    "integration_runtime_pins_matching": 6,
+    "training_driver_exception": "rdi_h2.rs has documented later test-only additions; measured bytes authenticate at b3522ac3fc9e72c213e883e52099519c9e662078."
+  },
+  "finding": {
+    "id": "V1-RV1",
+    "object": "Interpretation of 49 VERIFIED fixed observations and coarse adjacent slopes",
+    "evidence": "H04 steps8/16 have complete finite output but E=8.385892626977862e19/3.342071905535748e9; H05EXACT steps8/16/32 have interior E=22.395819418470776/5.712845849027686/1.3203869536146455.",
+    "impact": "Observation completeness cannot be called 49 accuracy passes, and unstable-to-stable transitions cannot be quoted as convergence order.",
+    "correction": "REPORT.md now explicitly distinguishes observation validity from accuracy, lists the coarse failures, retains all raw rows and excludes huge transitional slopes from order interpretation.",
+    "status": "closed_by_actual_report_readback"
+  },
+  "scientific_assessment": [
+    "Manufactured tracking reference g(t) is used only for exact e0=0 controls; primary H05/H06 nonzero initial deviations use independently integrated references.",
+    "Exact linear expm references, sparse analytic Jacobians, periodic diffusion mass balance and H03 nonnormal amplification have consistent scope.",
+    "Reference disagreement is an empirical proxy, not a certified enclosure. Fixed hL varies the problem family and does not represent the classical h->0 limit of a single fixed ODE.",
+    "Classical endpoint behavior approaching order4 and finite stiff order reduction are consistent with the evidence. Actual fixed linear-solve policy remains part of the finite observations.",
+    "V1 independently validates shared native observations; it does not claim an independent native rerun or consume V2 conclusions as a DAG dependency.",
+    "The broad-promotion negative result, narrower fixed-L support/failure map and original G0 nonqualification are supported. No universal impossibility, economy, production default or release claim follows."
+  ],
+  "reviewed_hashes": {
+    "models.py": "7f52193e624a809000af5cee797f3de804806c738fcc36ef79ce08da85a244a4",
+    "checks.py": "b2c34f4a79b1052ab0adcdfea2dc58c3bf54d3fbc31c0128737a99c651dfae95",
+    "run_science.py": "6e75170187bbd0833eada7ea397a22ad3d4fbbd9371924924cf79913bd66215b",
+    "FIXED_ANALYSIS.json": "ce66dcf26196784823540c419e0c1acf721ed69cf00a879651f5f2c71bbc23e0",
+    "ADAPTIVE_ANALYSIS.json": "a520b7274bf932e4d0b4ad5dfbf6e614be3af2606b1d57fc77254ab160604630",
+    "ADAPTIVE_SOURCE.json": "fbba9059c19a18eee018ff09f3df3459be3425c8e12fa038af2d038f09db315f",
+    "REPORT.md": "4718bf32f289f85436cd5c5ec94b1f13678f86a8017c81082a9c7e4977157bba",
+    "THEORY.md": "b771ceafc1df22048752cd93d469e201225322c75ea166d98b2eb5aa48d34dc8",
+    "SOURCE_PINS.json": "4f0f55ea52bc75b35315632f56a42141fb504aff33458acfaaa6200e6c391be2",
+    "REFERENCES.json": "cf4c084e29496736aeb648f68958354a37b4cded529130c5aeebb7fef4d33ee7"
+  },
+  "open_required_findings": []
+}

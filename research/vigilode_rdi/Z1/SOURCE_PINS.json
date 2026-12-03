@@ -1,0 +1,234 @@
+{
+  "schema": "RDI-Z1-source-identity-v1",
+  "checked_at_utc": "2026-12-03T14:04:15.492135+00:00",
+  "consumed": {
+    "V1": {
+      "commit": "89e0de6d5ac23beb08f2fe6eb09d71b222e9feb8",
+      "tree": "66cd8dbea5342651ffe56d65c2d2de85158b2b80",
+      "result_path": "research/vigilode_rdi/V1/RESULT.json",
+      "result_sha256": "8a4d2b2f609b511fdbeb85392727bf29797213f759a17de9b7cea75e558fb9de",
+      "outcome": "COMPLETED_NEGATIVE_SCOPED",
+      "ports": {
+        "SCIENTIFIC_VALIDATION": {
+          "availability": "available",
+          "path": "research/vigilode_rdi/V1/SCIENTIFIC_VALIDATION.json",
+          "sha256": "1a4a1cc69391d1fce9e2df9818cd6f868474453dca0367a49c4b9e7c3977807c"
+        },
+        "SUPPORT_DOMAIN": {
+          "availability": "available",
+          "path": "research/vigilode_rdi/V1/SUPPORT_DOMAIN.json",
+          "sha256": "7b704ba0baeb86dc7aa3e81a5b8dce908a297e7f87f6bad39b9aa7bc243d36bf"
+        }
+      }
+    },
+    "V2": {
+      "commit": "85da9d51caa6ed92c6a37355b0e17bbbb2ac7158",
+      "tree": "df88fb49dec04cc764017594ba1a180d86e85dbc",
+      "result_path": "research/vigilode_rdi/V2/RESULT.json",
+      "result_sha256": "0df98c047b0532b5296b99d7466bf1c18e8247a7af20c2fe5d56d05a646bad6b",
+      "outcome": "COMPLETED_NEGATIVE_SCOPED",
+      "ports": {
+        "WORK_PRECISION": {
+          "availability": "available",
+          "path": "research/vigilode_rdi/V2/WORK_PRECISION.json",
+          "sha256": "5e95fc8854779ac86957780f53c9d73a730eb7a4f14eb1d6c6ac43623231c763"
+        },
+        "ECONOMY_VERDICT": {
+          "availability": "available",
+          "path": "research/vigilode_rdi/V2/ECONOMY_VERDICT.json",
+          "sha256": "d72c0401a62c83c846685aac616ecf11bb9dfa706739501588157982339fd11b"
+        }
+      }
+    }
+  },
+  "coordinator_before_Z1_record": "830889ed9cafcd1ccfc0cc062a3b42c87866d3e2",
+  "upstream_terminal_commits": {
+    "H0": "86616230b109e830034618e60ef30c572815451e",
+    "H1": "cd5b293330b238322ab49acca40497a537f6d3e7",
+    "T1": "46bc0a79124d2f74de37118da254cb48cf047823",
+    "T2": "ef9a964d1df3b92ea7eb19b23d1e7fa845cdc91b",
+    "P1": "941bc2b09fccdeed5dc5f402c0d52832d4a482a1",
+    "P2": "67959fce170ac57213d66124cbd44257923df24b",
+    "K1": "8385a8ac26143b13b7f7be6299196b1351f7f6e3",
+    "K2": "8235cb84ededf0b33734841f3835073335f563cc",
+    "H2": "f00eba07920eceff652c880aeaafa5b3d0ba4fdf",
+    "V1": "89e0de6d5ac23beb08f2fe6eb09d71b222e9feb8",
+    "V2": "85da9d51caa6ed92c6a37355b0e17bbbb2ac7158"
+  },
+  "frozen_candidate": {
+    "path": "research/vigilode_rdi/H2/FROZEN_CANDIDATE.json",
+    "sha256": "62a8674672fa0764e1e16ea1c3b6fc26fc4d6ad08ee10d75b49179f98025b8df",
+    "candidate_id": "RDI-K1-ARK43-TRANSPORT-FIXED-L",
+    "source_commit": "b3522ac3fc9e72c213e883e52099519c9e662078",
+    "source_tree": "d4f3dc0f3e9df85ff8717bebbdfc5680c09b73dc"
+  },
+  "frozen_pin_checks": [
+    {
+      "path": "Cargo.lock",
+      "frozen_sha256": "18b3de16eacf3db19aa6a1d9390710a22ec9e6cfe400e405d522467e850db329",
+      "integration_sha256": "18b3de16eacf3db19aa6a1d9390710a22ec9e6cfe400e405d522467e850db329",
+      "runtime_identity_required": true
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/imex_rosenbrock.rs",
+      "frozen_sha256": "744815413592f05a21437510584bd8463d0a477444e5026cb1cce6dc2c792c89",
+      "integration_sha256": "744815413592f05a21437510584bd8463d0a477444e5026cb1cce6dc2c792c89",
+      "runtime_identity_required": true
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/current_w_projection.rs",
+      "frozen_sha256": "315b67d9789ee3baa50c379390a51f44c5cee0a596ac732488c3de124b995296",
+      "integration_sha256": "315b67d9789ee3baa50c379390a51f44c5cee0a596ac732488c3de124b995296",
+      "runtime_identity_required": true
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+      "frozen_sha256": "b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7",
+      "integration_sha256": "b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7",
+      "runtime_identity_required": true
+    },
+    {
+      "path": "crates/rodas5p-krylov/src/gmres_staged.rs",
+      "frozen_sha256": "ddba26f4fa6f7b78761e317d28c2eb3bce72fafc29978e5a56ec923e175d523c",
+      "integration_sha256": "ddba26f4fa6f7b78761e317d28c2eb3bce72fafc29978e5a56ec923e175d523c",
+      "runtime_identity_required": true
+    },
+    {
+      "path": "crates/rodas5p-core/src/frg_imex_algebra.rs",
+      "frozen_sha256": "243283c1e12f76ecf53462bddee1c30043fdf612dfba3f814ece4e6db9dbf7bf",
+      "integration_sha256": "243283c1e12f76ecf53462bddee1c30043fdf612dfba3f814ece4e6db9dbf7bf",
+      "runtime_identity_required": true
+    },
+    {
+      "path": "crates/vigilode/examples/rdi_h2.rs",
+      "frozen_sha256": "51106978c34e0fc13ea1f5dae1ca34123cea864dedb4bcd0e157097e1bd3b268",
+      "integration_sha256": "409f5952176312dba7da3674c449daf490fd3bd197062ce16d6ad6d67ed9d369",
+      "runtime_identity_required": false
+    }
+  ],
+  "measured_evaluation_harness": {
+    "measured_commit": "00366d6a1e9f4ede2567b2ea27e5a1390f10dbc3",
+    "measured_tree": "60d611529526c8f4d6beefba06e38b7d2a0ed9e5",
+    "binary": "/home/cosmosapjw/.cargo-targets/vigilode-rdi-v2-20261203/measurement/examples/rdi_validation",
+    "binary_sha256": "deedef50a7f7f74d275e126cfc43646185a4ccd03f4395d2c8e7ecee5853139a",
+    "native_harness_sha256": "347364343ebc392ddba193c3d475ae2978774c8fecbae7c815d27cb696c635c2",
+    "pins": [
+      {
+        "path": "Cargo.lock",
+        "sha256": "18b3de16eacf3db19aa6a1d9390710a22ec9e6cfe400e405d522467e850db329",
+        "git_blob": "074b5a94da2dbf963d442d17ef7fb0f2e23d1291",
+        "current_sha256": "18b3de16eacf3db19aa6a1d9390710a22ec9e6cfe400e405d522467e850db329",
+        "original_verified": true
+      },
+      {
+        "path": "crates/rodas5p-integrators/src/imex_rosenbrock.rs",
+        "sha256": "744815413592f05a21437510584bd8463d0a477444e5026cb1cce6dc2c792c89",
+        "git_blob": "4cf8840791d9e30ae57ac523e879f3fcaf45de41",
+        "current_sha256": "744815413592f05a21437510584bd8463d0a477444e5026cb1cce6dc2c792c89",
+        "original_verified": true
+      },
+      {
+        "path": "crates/rodas5p-integrators/src/current_w_projection.rs",
+        "sha256": "315b67d9789ee3baa50c379390a51f44c5cee0a596ac732488c3de124b995296",
+        "git_blob": "cb52ac2300603103adc29e4ef588ed0144ce2f7d",
+        "current_sha256": "315b67d9789ee3baa50c379390a51f44c5cee0a596ac732488c3de124b995296",
+        "original_verified": true
+      },
+      {
+        "path": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+        "sha256": "b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7",
+        "git_blob": "b6646d17d918d3a721945f953909de58859e1826",
+        "current_sha256": "b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7",
+        "original_verified": true
+      },
+      {
+        "path": "crates/rodas5p-krylov/src/gmres_staged.rs",
+        "sha256": "ddba26f4fa6f7b78761e317d28c2eb3bce72fafc29978e5a56ec923e175d523c",
+        "git_blob": "86c90e8f1a49ad65af7afda705d34a5ad1817023",
+        "current_sha256": "ddba26f4fa6f7b78761e317d28c2eb3bce72fafc29978e5a56ec923e175d523c",
+        "original_verified": true
+      },
+      {
+        "path": "crates/rodas5p-core/src/frg_imex_algebra.rs",
+        "sha256": "243283c1e12f76ecf53462bddee1c30043fdf612dfba3f814ece4e6db9dbf7bf",
+        "git_blob": "946392b8edd024f3e50c43dbf6d6ee329c51b3e8",
+        "current_sha256": "243283c1e12f76ecf53462bddee1c30043fdf612dfba3f814ece4e6db9dbf7bf",
+        "original_verified": true
+      },
+      {
+        "path": "crates/vigilode/examples/rdi_h2.rs",
+        "sha256": "51106978c34e0fc13ea1f5dae1ca34123cea864dedb4bcd0e157097e1bd3b268",
+        "git_blob": "daaa0df95644d4ca27049c6fe231f262fe172330",
+        "current_sha256": "409f5952176312dba7da3674c449daf490fd3bd197062ce16d6ad6d67ed9d369",
+        "original_verified": true
+      }
+    ]
+  },
+  "external_evaluation_harness": {
+    "source_commit": "483cddaa351e907784169aba8abc611f66db6ae0",
+    "binary": "/home/cosmosapjw/.cargo-targets/vigilode-rdi-v2-20261203/sundials_single",
+    "binary_sha256": "02299c384ac74b2154bf215f54338a77a28a7719173af32ca3a57341540ea5be",
+    "adapter_sha256": "be084ccf7afd766dd6dfa1bf9cdded3562da172cee53d7607839ac7042ceedae",
+    "included_source_sha256": "0ca5e8d00ba5ca19decdbc0b2d4736601afa19ceddbd2d462e3b6d3b6dbe24dc",
+    "ldd": "\tlinux-vdso.so.1 (0x00007f75e6d2c000)\n\tlibsundials_arkode.so.5 => /lib/x86_64-linux-gnu/libsundials_arkode.so.5 (0x00007f75e6c36000)\n\tlibsundials_sunlinsolklu.so.4.4.1 => /lib/x86_64-linux-gnu/libsundials_sunlinsolklu.so.4.4.1 (0x00007f75e6c1c000)\n\tlibfftw3.so.3 => /lib/x86_64-linux-gnu/libfftw3.so.3 (0x00007f75e6800000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f75e6b33000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f75e6400000)\n\tlibsundials_sunmatrixsparse.so.4 => /lib/x86_64-linux-gnu/libsundials_sunmatrixsparse.so.4 (0x00007f75e6b15000)\n\tlibklu.so.2 => /lib/x86_64-linux-gnu/libklu.so.2 (0x00007f75e6aea000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f75e6d2e000)\n\tlibamd.so.3 => /lib/x86_64-linux-gnu/libamd.so.3 (0x00007f75e6add000)\n\tlibcolamd.so.3 => /lib/x86_64-linux-gnu/libcolamd.so.3 (0x00007f75e6ad4000)\n\tlibbtf.so.2 => /lib/x86_64-linux-gnu/libbtf.so.2 (0x00007f75e6ace000)\n\tlibsuitesparseconfig.so.7 => /lib/x86_64-linux-gnu/libsuitesparseconfig.so.7 (0x00007f75e6ac7000)\n\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f75e6a99000)\n\tlibgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1 (0x00007f75e6a43000)\n",
+    "fixture_sha256": {
+      "H07.json": "04a59a24a7ca8c90e4edb14ba4b11f44986fc287e20ea787cb37dcd3dab03138",
+      "H01.json": "a0c9a7e661b74a44f940dbaa5b931fd3f1eff97adce9fc8c50f1c3cbf406230b",
+      "H03.json": "5887a232015831c87718bb2370374f34d627efb027d534bb6b775135892b9a69",
+      "H06.json": "aa8b6b456eb6306561d2a9773331701bd5842378a3e2c4d1da1d17e8cac5f83b",
+      "H08.json": "836f741db77961f34fc11f38b01a8af2c9bb937cd4bda14828046da8eca668b9",
+      "IMEX-2.json": "76230f1a577d85882e5224a302eb526ecfe2dbf8dc8827e269b5c0517a05600f",
+      "ADV-3.json": "9d87290c78f3af008a7ea33dca82bd450e99f6e1a17bde81f276f30349910d79",
+      "IMEX-1.json": "bbb17af5692fa98d0beec4200c9b8378adb39192cdc0f28c7c32a783825a957d",
+      "IMEX-3.json": "7d3cc5745dd5308c791c95e6191635ffc76ac3a373b1dee40257f34a5910f8e2",
+      "IMEX-6.json": "7830f50678e7f879c9c1c4343a2a5840800275844eb0ba228b859e74c0a196ea",
+      "H10.json": "16cb89fa82436c9266d8b80ec8ac065a06c8d7d655eaa314a00422c91e656a10",
+      "ADV-4.json": "e0c36dfaad3e006512a62eaa7f39160fb5061ab443a6a637fbf36cc4a2af7263",
+      "H04.json": "cf16f3a7ba46f6675157b63db1bc58d81535fa20c3f3f3991e65a5bb558777b2",
+      "ADV-2.json": "cca64655f573408a7aee5fe7278687ce7f967cc6a26a5109947707801679713b",
+      "H05.json": "295543b1811d560481be739bacc5a7e61df1e2b97f932790f8e1628c6c65873b",
+      "H02.json": "63bb769c8b0e168cfeb0025afaaa42846eacf4beabbdd9c62548ca40fe70a341",
+      "IMEX-5.json": "4102147b2c3512a874a79bef2e1a7e86495bc4282d1419b82d19a76adab01d25",
+      "H09.json": "93d17977e4dd37dff7e4cf233667f2a29bb88dfb4750476c0e4007058d9633ec",
+      "ADV-1.json": "2975c4a2937fca88e50bd08f2fcf629a4955fa70f290501ad6874ad1d61acd37",
+      "IMEX-4.json": "f2dbd74b0d5b5abdb2981661c440c5e668d4da8476a2ccc378f4911c37cbb500"
+    },
+    "reference_sha256": "cf4c084e29496736aeb648f68958354a37b4cded529130c5aeebb7fef4d33ee7"
+  },
+  "production_api_files": [
+    {
+      "path": "crates/vigilode/src/options.rs",
+      "sha256": "7aaee1320ef76034191072a6e0250657c4e45619e8ee93a68947656015addf0a",
+      "unchanged_from_H2": true
+    },
+    {
+      "path": "crates/vigilode/src/solve.rs",
+      "sha256": "41f1aa0d4c2ad465002263b2901905b89bbabf0c4ff30c5e2069006215ba12d2",
+      "unchanged_from_H2": true
+    },
+    {
+      "path": "crates/vigilode/src/automatic.rs",
+      "sha256": "70b32066109d39d41494025011ab31cc3c821e64970dcff96e7d93f0767dc996",
+      "unchanged_from_H2": true
+    },
+    {
+      "path": "crates/vigilode/src/production.rs",
+      "sha256": "f786c7c34108240d7dfbb64f23aba88dbe7c550935906aa2ab6c88173bcd4649",
+      "unchanged_from_H2": true
+    }
+  ],
+  "historical_IMEX_FRG": [
+    {
+      "commit": "5841f4ad208c7a8ab9eba067b65a1e969b60f56b",
+      "path": "research/imex_frg_20261202/REPORT.md",
+      "sha256": "e622655fa714bd9f08f38b8604221a0970d57cd6b3c0e2b3547b7372cb48f2a6"
+    },
+    {
+      "commit": "5841f4ad208c7a8ab9eba067b65a1e969b60f56b",
+      "path": "research/imex_frg_20261202/SUMMARY.json",
+      "sha256": "bc98013d6396d082d10c9f52671d2279a3e0de41f59c42563213075b7b2994e9"
+    }
+  ],
+  "identity_status": "PASS_EXACT_SOURCE_AND_PORT_IDENTITY",
+  "identity_is_scientific_pass": false
+}

@@ -1,0 +1,35 @@
+{
+  "schema": "RDI-Z1-reproducible-handoff-v1",
+  "node": "Z1",
+  "status": "PUBLISHED_SOURCE_PACKET_READY_FOR_POST_PUSH_PREPARATION",
+  "prompt": {
+    "path": "research/vigilode_rdi/Z1/LOCAL_CODING_AGENT_PROMPT.md",
+    "sha256": "c676df3fa221f70621ae5f62344816356e92d0b41a92de79e7816dfd94e29d0b"
+  },
+  "preparer": {
+    "path": "research/vigilode_rdi/Z1/prepare_local_bench.py",
+    "sha256": "07aafd0adfb84db30171b689f2e3912e35891db33395942152041bd9db945aba"
+  },
+  "smoke": {
+    "path": "research/vigilode_rdi/Z1/local_smoke.py",
+    "sha256": "bdb7035e49478ea445af74f1668cabb942e544722f969e3b812bf45f97a1c3f1",
+    "scope": "four bounded reproducibility/typed-failure checks, no performance qualification"
+  },
+  "source_binding": "The helper appends the actual published Z1 commit/tree, worktree, branch and CPU at preparation time; no self-referential commit placeholder.",
+  "candidate_source_commit": "b3522ac3fc9e72c213e883e52099519c9e662078",
+  "consumed_nodes": {
+    "V1": "89e0de6d5ac23beb08f2fe6eb09d71b222e9feb8",
+    "V2": "85da9d51caa6ed92c6a37355b0e17bbbb2ac7158"
+  },
+  "support": {
+    "availability": "available",
+    "path": "research/vigilode_rdi/V1/SUPPORT_DOMAIN.json",
+    "sha256": "7b704ba0baeb86dc7aa3e81a5b8dce908a297e7f87f6bad39b9aa7bc243d36bf"
+  },
+  "reproduction": "V1/REPRODUCE.md, V2/REPRODUCE.md and LOCAL_CODING_AGENT_PROMPT.md",
+  "planned_worktree": "/home/cosmosapjw/worktrees/vigilode-rdi-local-bench-20261203",
+  "planned_branch": "research/vigilode-rdi-local-bench-20261203",
+  "agent_launch": "Only explicit --launch starts codex exec; current work prepares and verifies the handoff without launching an agent.",
+  "post_publication_receipts": "research/vigilode_rdi/final_delivery/ in the coordinator branch, plus /home/cosmosapjw/vigilode-preserved/20261203-rdi-finalwave/",
+  "closed_DAG_next": null
+}
