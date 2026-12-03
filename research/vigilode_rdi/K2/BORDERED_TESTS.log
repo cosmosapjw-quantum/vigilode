@@ -1,0 +1,27 @@
+   Compiling rodas5p-integrators v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-rdi-k2-20261203/crates/rodas5p-integrators)
+   Compiling rodas5p-core v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-rdi-k2-20261203/crates/rodas5p-core)
+   Compiling rodas5p-krylov v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-rdi-k2-20261203/crates/rodas5p-krylov)
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1035:19
+     |
+ 788 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1035 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+warning: `rodas5p-integrators` (lib test) generated 1 warning (1 duplicate)
+    Finished `measurement` profile [optimized] target(s) in 57.70s
+     Running unittests src/lib.rs (/home/cosmosapjw/.cargo-targets/vigilode-rdi-k2-20261203/measurement/deps/rodas5p_integrators-d7699f99bfefe2ef)
+
+running 4 tests
+test rdi_bordered_imex::tests::k2_exact_asymmetric_corners_and_zero_rhs ... ok
+test rdi_bordered_imex::tests::k2_poor_dominance_uses_exact_sparse_fallback ... ok
+test rdi_bordered_imex::tests::k2_refuse_wrong_structure_and_stale_shift ... ok
+test rdi_bordered_imex::tests::k2_singular_refactor_cannot_reuse_old_factors ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 151 filtered out; finished in 0.00s
+

@@ -1,0 +1,129 @@
+{
+  "node": "K2",
+  "outcome": "COMPLETED_NEGATIVE_SCOPED",
+  "consumed_nodes": {
+    "K1": "8385a8ac26143b13b7f7be6299196b1351f7f6e3"
+  },
+  "scope": "Actual native adaptive physical basis and exact low-rank bordered shifted solves, finite valid numerical results but no new economic winner vs strongest supported native controls.",
+  "stages": {
+    "R1": {
+      "status": "DONE",
+      "evidence": "THEORY.md and K1 exact evidence bottleneck"
+    },
+    "R2": {
+      "status": "DONE",
+      "evidence": "THEORY.md and SOURCE_PINS.json actual polynomial, invariant, lowrank, line, spectral and sparse consumers"
+    },
+    "R3": {
+      "status": "DONE",
+      "evidence": "ANALYSIS.json work/setup/refresh/fallback/peak RSS"
+    },
+    "R4": {
+      "status": "DONE",
+      "evidence": "THEORY.md two bounded variants, native adapter"
+    },
+    "R5": {
+      "status": "DONE",
+      "evidence": "EXACT.json Woodbury/augmented Schur identity and THEORY.md break-even"
+    },
+    "R6": {
+      "status": "DONE",
+      "evidence": "EXACT.json wrong structure, singular Schur, poor inherited space and nonnormal; tests fallback"
+    },
+    "R7": {
+      "status": "DONE",
+      "evidence": "RUNS.jsonl 3300 shifted solves and 66 IVP rows"
+    },
+    "R8": {
+      "status": "DONE",
+      "evidence": "MODULE_ABLATIONS.json scoped-negative selection; two variants within cap"
+    },
+    "R9": {
+      "status": "DONE",
+      "evidence": "THEORY.md and actual immutable CSC/current residual, K1 epoch contract"
+    },
+    "R10": {
+      "status": "DONE",
+      "evidence": "REPORT.md handoff to H2"
+    },
+    "C1": {
+      "status": "DONE",
+      "evidence": "SOURCE_PINS.json pinned sparse/spectral/PC/current-W"
+    },
+    "C2": {
+      "status": "DONE",
+      "evidence": "THEORY.md actual hot path, reused complement guard and lowrank factors"
+    },
+    "C3": {
+      "status": "DONE",
+      "evidence": "imex_rosenbrock.rs and rdi_bordered_imex.rs"
+    },
+    "C4": {
+      "status": "DONE",
+      "evidence": "PLAN.json pre-run commit 2066e962; two candidates no holdout"
+    },
+    "C5": {
+      "status": "DONE",
+      "evidence": "compiled native opt-in consumer and rdi_k2.rs actual full driver"
+    },
+    "C6": {
+      "status": "DONE",
+      "evidence": "BORDERED_TESTS.log 4/4, PROJECTION_TESTS.log 4/4, TESTS.log 1/1, HARNESS_TESTS.log 24/24"
+    },
+    "C7": {
+      "status": "DONE",
+      "evidence": "ANALYSIS.json 3300 strict residuals, 61 metric checks, K1 regression54"
+    },
+    "C8": {
+      "status": "DONE",
+      "evidence": "ANALYSIS.json and TIMING.json matched work/peak/time; native contract difference explicit"
+    },
+    "C9": {
+      "status": "DONE",
+      "evidence": "REPORT.md source review and exact permission/current residual, no hidden assembly"
+    },
+    "C10": {
+      "status": "DONE",
+      "evidence": "RESULT.json and MODULE_ABLATIONS.json; null kernel and retained evidence"
+    }
+  },
+  "ports": {
+    "KERNEL_CANDIDATE": {
+      "availability": "unavailable",
+      "reason": "Adaptive loses K1 economy on correlated sequences and IMEX6; bordered loses strongest direct/spectral in repeated same-error comparison. No new promotion; preserve K1 opt-in and both ablations."
+    },
+    "MODULE_ABLATIONS": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/K2/MODULE_ABLATIONS.json",
+      "sha256": "c5b8f6c7be04cbd718e926a462dfba7668f5dcbe9a071a9ad1c35bdfb57eda3b"
+    }
+  },
+  "limits": {
+    "recipes": 5,
+    "native_candidates": 2,
+    "holdout_calls": 0
+  },
+  "limitations": [
+    "Native adaptive fixed L identity PC only; bordered requires owned declared exact CSC tridiagonal/cyclic, no opaque RHS assembly.",
+    "Current residual ordinary binary64, not interval forward-error certificate. Bordered validates every solve, original direct/spectral do not require same internal residual check; native contract comparison, not guard-equalized kernel-only comparison.",
+    "Adaptive rank and complement threshold frozen before run; not a proof of optimal retention; no posthoc tuning.",
+    "Five IMEX6 rtol 1e-9 rows censored at 10000 attempts, all applicable arms.",
+    "VmHWM whole process measured before stdout serialization, includes model/audit buffers, not kernel-only memory. Retained projection vector bytes equal K1. No global allocator audit.",
+    "Same-host 7-block diagnostic timing, no V2 or G0 qualification; sparse direct/spectral remain stronger.",
+    "Native subagent NOT_RUN, serial review and independent exact/CSR checks; no full workspace qualification.",
+    "Test-only unsigned negation compile error repaired and initial log retained; primary execution binary and source unchanged. Tests written after implementation, no RED/GREEN claim."
+  ],
+  "actual_commands": [
+    "python3 research/vigilode_rdi/K2/exact.py",
+    "offline frozen cargo build --profile measurement -j4 -p vigilode --example rdi_k2",
+    "python3 research/vigilode_rdi/K2/run.py; analyze.py; timing.py",
+    "offline frozen cargo test --profile measurement -j4 -p rodas5p-integrators --lib rdi_bordered_imex::tests; current_w_projection::tests",
+    "offline frozen cargo test --profile measurement -j4 -p vigilode --example rdi_k2 (initial test compile failure, repaired)",
+    "python3 -m unittest discover -s tools/mathharness_vigilode/tests -v",
+    "K1 regression deterministic comparison"
+  ],
+  "next_ready_after_record": [
+    "H2"
+  ],
+  "automatic_execution": false
+}

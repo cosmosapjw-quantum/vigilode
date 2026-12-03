@@ -1,0 +1,390 @@
+{
+  "pairs": [
+    {
+      "case": "IMEX-6",
+      "target": 1e-06,
+      "candidate": "bordered",
+      "control": "direct",
+      "pair": {
+        "ratio": 1.0000000516753245,
+        "candidate": {
+          "case": "IMEX-6",
+          "arm": "bordered",
+          "rtol": 1e-07,
+          "error": 7.381997371531083e-07,
+          "endpoint": 1.453729099057038e-08,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.193659901,
+          "solve_seconds": 0.187214774,
+          "setup_seconds": 0.005332306,
+          "accepted": 1997,
+          "rejected": 3,
+          "telemetry": {
+            "adapter_bytes": 16384,
+            "bordered": {
+              "direct_attempts": 10000,
+              "direct_passes": 10000,
+              "direct_refusals": 0,
+              "factor_attempts": 2000,
+              "factor_refusals": 0,
+              "factor_successes": 2000,
+              "fallback_builds": 0,
+              "fallback_passes": 0,
+              "fallback_prepares": 0,
+              "fallback_refusals": 0,
+              "fallback_solves": 0,
+              "prepare_calls": 2000,
+              "rank": 0,
+              "residual_checks": 10000,
+              "same_shift_hits": 0
+            },
+            "gmres_bytes": null,
+            "projection_bytes": null,
+            "reuse": null
+          },
+          "peak_rss_kib": 24568,
+          "work": {
+            "jvp": 0,
+            "matvecs": 12000,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "direct_calls": 10000,
+            "diagnostic_matvecs": 10000,
+            "explicit_jacobian_products": 12000,
+            "iterations": 0,
+            "solves": 10000,
+            "factors": 2000,
+            "orthogonalization_dots": 0,
+            "orthogonalization_updates": 0
+          }
+        },
+        "control": {
+          "case": "IMEX-6",
+          "arm": "direct",
+          "rtol": 1e-07,
+          "error": 7.381997361320651e-07,
+          "endpoint": 1.4537290820934876e-08,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.215661462,
+          "solve_seconds": 0.201945339,
+          "setup_seconds": 0.012579056,
+          "accepted": 1997,
+          "rejected": 3,
+          "telemetry": {
+            "bordered": null,
+            "gmres_bytes": null,
+            "projection_bytes": null,
+            "reuse": null
+          },
+          "peak_rss_kib": 24872,
+          "work": {
+            "jvp": 0,
+            "matvecs": 2000,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "direct_calls": 10000,
+            "diagnostic_matvecs": 0,
+            "explicit_jacobian_products": 0,
+            "iterations": 0,
+            "solves": 10000,
+            "factors": 2000,
+            "orthogonalization_dots": 0,
+            "orthogonalization_updates": 0
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 1e-06,
+      "candidate": "bordered",
+      "control": "spectral",
+      "pair": {
+        "ratio": 1.0000101018701966,
+        "candidate": {
+          "case": "IMEX-5",
+          "arm": "bordered",
+          "rtol": 1e-07,
+          "error": 5.02091171601436e-07,
+          "endpoint": 8.72948593287976e-08,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.007616638,
+          "solve_seconds": 0.002184203,
+          "setup_seconds": 0.005359307,
+          "accepted": 19,
+          "rejected": 0,
+          "telemetry": {
+            "adapter_bytes": 49152,
+            "bordered": {
+              "direct_attempts": 95,
+              "direct_passes": 95,
+              "direct_refusals": 0,
+              "factor_attempts": 19,
+              "factor_refusals": 0,
+              "factor_successes": 19,
+              "fallback_builds": 0,
+              "fallback_passes": 0,
+              "fallback_prepares": 0,
+              "fallback_refusals": 0,
+              "fallback_solves": 0,
+              "prepare_calls": 19,
+              "rank": 2,
+              "residual_checks": 95,
+              "same_shift_hits": 0
+            },
+            "gmres_bytes": null,
+            "projection_bytes": null,
+            "reuse": null
+          },
+          "peak_rss_kib": 8640,
+          "work": {
+            "jvp": 0,
+            "matvecs": 114,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "direct_calls": 95,
+            "diagnostic_matvecs": 95,
+            "explicit_jacobian_products": 114,
+            "iterations": 0,
+            "solves": 95,
+            "factors": 19,
+            "orthogonalization_dots": 0,
+            "orthogonalization_updates": 0
+          }
+        },
+        "control": {
+          "case": "IMEX-5",
+          "arm": "spectral",
+          "rtol": 1e-07,
+          "error": 5.020911717065278e-07,
+          "endpoint": 8.729485926818522e-08,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.006601572,
+          "solve_seconds": 0.001190498,
+          "setup_seconds": 0.00534001,
+          "accepted": 19,
+          "rejected": 0,
+          "telemetry": {
+            "bordered": null,
+            "gmres_bytes": null,
+            "projection_bytes": null,
+            "reuse": null
+          },
+          "peak_rss_kib": 8824,
+          "work": {
+            "jvp": 0,
+            "matvecs": 19,
+            "refresh_matvecs": 0,
+            "pc_apps": 0,
+            "direct_calls": 95,
+            "diagnostic_matvecs": 0,
+            "explicit_jacobian_products": 0,
+            "iterations": 0,
+            "solves": 95,
+            "factors": 19,
+            "orthogonalization_dots": 0,
+            "orthogonalization_updates": 0
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-5",
+      "target": 1e-06,
+      "candidate": "adaptive",
+      "control": "transport",
+      "pair": {
+        "ratio": 1.000011672506343,
+        "candidate": {
+          "case": "IMEX-5",
+          "arm": "adaptive",
+          "rtol": 1e-07,
+          "error": 5.020849461049229e-07,
+          "endpoint": 8.729573902758046e-08,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.052610031,
+          "solve_seconds": 0.04713108,
+          "setup_seconds": 0.005402778,
+          "accepted": 19,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 216976,
+            "projection_bytes": 77888,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 7,
+              "periodic_resets": 1,
+              "prepares": 19,
+              "ratio_resets": 2,
+              "rebase_calls": 15,
+              "refreshed_columns": 2,
+              "retained_same_shift": 0,
+              "strong_inherited_uses": 14,
+              "transported_columns": 28,
+              "weak_inherited_resets": 1
+            }
+          },
+          "peak_rss_kib": 8604,
+          "work": {
+            "jvp": 4412,
+            "matvecs": 4412,
+            "refresh_matvecs": 2,
+            "pc_apps": 0,
+            "direct_calls": 0,
+            "diagnostic_matvecs": 0,
+            "explicit_jacobian_products": 0,
+            "iterations": 4043,
+            "solves": 95,
+            "factors": 0,
+            "orthogonalization_dots": 83914,
+            "orthogonalization_updates": 84946
+          }
+        },
+        "control": {
+          "case": "IMEX-5",
+          "arm": "transport",
+          "rtol": 1e-07,
+          "error": 5.020841574831435e-07,
+          "endpoint": 8.729580089994488e-08,
+          "reference_proxy": 2.535964566228801e-12,
+          "wall_seconds": 0.054817729,
+          "solve_seconds": 0.04934593,
+          "setup_seconds": 0.005394022,
+          "accepted": 19,
+          "rejected": 0,
+          "telemetry": {
+            "gmres_bytes": 216976,
+            "projection_bytes": 77888,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 8,
+              "periodic_resets": 1,
+              "prepares": 19,
+              "ratio_resets": 2,
+              "rebase_calls": 15,
+              "refreshed_columns": 4,
+              "retained_same_shift": 0,
+              "transported_columns": 56
+            }
+          },
+          "peak_rss_kib": 8680,
+          "work": {
+            "jvp": 4526,
+            "matvecs": 4526,
+            "refresh_matvecs": 4,
+            "pc_apps": 0,
+            "direct_calls": 0,
+            "diagnostic_matvecs": 0,
+            "explicit_jacobian_products": 0,
+            "iterations": 4149,
+            "solves": 95,
+            "factors": 0,
+            "orthogonalization_dots": 88656,
+            "orthogonalization_updates": 89951
+          }
+        }
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "target": 1e-06,
+      "candidate": "adaptive",
+      "control": "transport",
+      "pair": {
+        "ratio": 1.0000004109453575,
+        "candidate": {
+          "case": "IMEX-6",
+          "arm": "adaptive",
+          "rtol": 1e-07,
+          "error": 7.381997972931423e-07,
+          "endpoint": 1.4537292520909244e-08,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 1.332770546,
+          "solve_seconds": 1.3259742860000001,
+          "setup_seconds": 0.005637322,
+          "accepted": 1997,
+          "rejected": 3,
+          "telemetry": {
+            "gmres_bytes": 116624,
+            "projection_bytes": 38976,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 7,
+              "periodic_resets": 125,
+              "prepares": 2000,
+              "ratio_resets": 0,
+              "rebase_calls": 1874,
+              "refreshed_columns": 250,
+              "retained_same_shift": 0,
+              "strong_inherited_uses": 1872,
+              "transported_columns": 3498,
+              "weak_inherited_resets": 2
+            }
+          },
+          "peak_rss_kib": 24308,
+          "work": {
+            "jvp": 284521,
+            "matvecs": 284521,
+            "refresh_matvecs": 250,
+            "pc_apps": 0,
+            "direct_calls": 0,
+            "diagnostic_matvecs": 0,
+            "explicit_jacobian_products": 0,
+            "iterations": 251946,
+            "solves": 10000,
+            "factors": 0,
+            "orthogonalization_dots": 3789622,
+            "orthogonalization_updates": 3902003
+          }
+        },
+        "control": {
+          "case": "IMEX-6",
+          "arm": "transport",
+          "rtol": 1e-07,
+          "error": 7.382000635272476e-07,
+          "endpoint": 1.4537381614440106e-08,
+          "reference_proxy": 1.8562833322855963e-14,
+          "wall_seconds": 0.990759326,
+          "solve_seconds": 0.984140111,
+          "setup_seconds": 0.005527695,
+          "accepted": 1997,
+          "rejected": 3,
+          "telemetry": {
+            "gmres_bytes": 116624,
+            "projection_bytes": 38976,
+            "reuse": {
+              "invalidations": 0,
+              "max_rank": 8,
+              "periodic_resets": 125,
+              "prepares": 2000,
+              "ratio_resets": 0,
+              "rebase_calls": 1874,
+              "refreshed_columns": 500,
+              "retained_same_shift": 0,
+              "transported_columns": 6996
+            }
+          },
+          "peak_rss_kib": 24640,
+          "work": {
+            "jvp": 225120,
+            "matvecs": 225120,
+            "refresh_matvecs": 500,
+            "pc_apps": 0,
+            "direct_calls": 0,
+            "diagnostic_matvecs": 0,
+            "explicit_jacobian_products": 0,
+            "iterations": 192816,
+            "solves": 10000,
+            "factors": 0,
+            "orthogonalization_dots": 2481102,
+            "orthogonalization_updates": 2622488
+          }
+        }
+      }
+    }
+  ],
+  "rule": "deterministic case/arm/target preference; error-selected pairs; no time tuning",
+  "warmups": 2,
+  "paired_blocks": 7,
+  "cpu": 0
+}
