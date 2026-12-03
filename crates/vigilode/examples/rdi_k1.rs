@@ -1,6 +1,8 @@
 //! K1 actual native shifted solve and ARK43 IVP training, fixed L only.
 #[path = "imex_adversarial_bench/cases.rs"]
 mod cases;
+#[path = "imex_adversarial_bench/peers.rs"]
+mod peers;
 use rodas5p_core::sparse_direct::SparseLuPath;
 use rodas5p_core::{WorkCounters, safe_l2};
 use rodas5p_integrators::imex_rosenbrock::ImexShiftReuseMode;
