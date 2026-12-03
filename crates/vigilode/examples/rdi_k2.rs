@@ -385,7 +385,7 @@ mod tests {
             true,
             Arc::new(|_, x, o| {
                 for i in 0..3 {
-                    o[i] = -(i + 1) as f64 * x[i];
+                    o[i] = -((i + 1) as f64) * x[i];
                 }
                 Ok(())
             }),
