@@ -3,6 +3,8 @@
 import argparse, gzip, hashlib, json, os, pathlib, resource, subprocess, time
 ROOT=pathlib.Path(__file__).resolve().parents[3]
 DIR=pathlib.Path(__file__).resolve().parent
+SOURCE_DIR=DIR
+EXTERNAL_BIN=pathlib.Path(os.environ.get("RDI_SUNDIALS_BIN","/home/cosmosapjw/.cargo-targets/vigilode-rdi-v2-20261203/sundials_single"))
 BIN=pathlib.Path(os.environ.get("RDI_VALIDATION_BIN","/home/cosmosapjw/.cargo-targets/vigilode-rdi-v2-20261203/measurement/examples/rdi_validation"))
 ENV=dict(os.environ,OPENBLAS_NUM_THREADS="1",OMP_NUM_THREADS="1",RAYON_NUM_THREADS="1",PYTHONDONTWRITEBYTECODE="1")
 def digest(path): return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -10,6 +12,8 @@ def dump(path,value):
     path=pathlib.Path(path);path.parent.mkdir(parents=True,exist_ok=True)
     tmp=path.with_suffix(path.suffix+".tmp");tmp.write_text(json.dumps(value,indent=2,allow_nan=False)+"\n");tmp.replace(path)
 def command(row,core):
+    if row["arm"].startswith("sundials_"):
+        return ["taskset","-c",str(core),"prlimit","--as=8589934592:8589934592","timeout","--kill-after=3s","120s",str(EXTERNAL_BIN),str(SOURCE_DIR/"fixtures"/(row["case"]+".json")),row["case"],row["arm"],str(row["rtol"])]
     return ["taskset","-c",str(core),"prlimit","--as=8589934592:8589934592","timeout","--kill-after=3s","120s",str(BIN),"solve",row["case"],row["arm"],str(row["rtol"]),str(row["steps"])]
 def execute(row,core=0,raw=True,prefix="cal"):
     cmd=command(row,core);before=resource.getrusage(resource.RUSAGE_CHILDREN);start=time.perf_counter()
@@ -19,7 +23,7 @@ def execute(row,core=0,raw=True,prefix="cal"):
         try:v=json.loads(p.stdout)
         except (ValueError,TypeError):v={"status":"process_failure","message":p.stdout[-1000:]}
         if p.returncode!=0:v["status"]="timeout" if p.returncode in (124,137) else "process_failure"
-        v.update(row);v.update({"process_wall_seconds":elapsed,"process_cpu_seconds":after.ru_utime+after.ru_stime-before.ru_utime-before.ru_stime,"exit_code":p.returncode,"stderr":p.stderr[-4000:],"command":cmd,"pid_scope":"per-call child; RSS native VmHWM","core":core})
+        v.update({k:row[k] for k in ("id","case","cohort","arm","rtol","steps","level") if k in row});v.update({"process_wall_seconds":elapsed,"process_cpu_seconds":after.ru_utime+after.ru_stime-before.ru_utime-before.ru_stime,"exit_code":p.returncode,"stderr":p.stderr[-4000:],"command":cmd,"pid_scope":"per-call child; RSS native VmHWM","core":core})
     except subprocess.TimeoutExpired as e:
         v=dict(row,status="timeout",exit_code=None,message=str(e),process_wall_seconds=time.perf_counter()-start,command=cmd,core=core)
     if raw:
@@ -32,7 +36,7 @@ def execute(row,core=0,raw=True,prefix="cal"):
         del v["states"]
     return v
 def schedule():
-    p=json.loads((DIR/"PLAN.json").read_text());cases=p["cases_new"]+p["cases_historical"];rows=[]
+    p=json.loads((SOURCE_DIR/"PLAN.json").read_text());cases=p["cases_new"]+p["cases_historical"];rows=[]
     for i in range(15):
         for case in cases:
             for arm in p["arms"]:
@@ -52,17 +56,27 @@ def auth():
         if p["path"]!="crates/vigilode/examples/rdi_h2.rs" and current!=h:raise RuntimeError("candidate changed "+p["path"])
         pins.append(dict(p,current_sha256=current,original_verified=True))
     return {"measured_commit":subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip(),"measured_tree":subprocess.check_output(["git","rev-parse","HEAD^{tree}"],cwd=ROOT,text=True).strip(),"binary":str(BIN),"binary_sha256":digest(BIN),"native_harness_sha256":digest(ROOT/"crates/vigilode/examples/rdi_validation.rs"),"pins":pins}
+def budget(phase,hours):
+    path=DIR/(phase+"_BUDGET.json");now=time.time()
+    if path.exists(): v=json.loads(path.read_text())
+    else:
+        v={"phase":phase,"started_epoch":now,"deadline_epoch":now+hours*3600,"max_hours":hours};dump(path,v)
+    nodepath=DIR/"EXECUTION_BUDGET.json"
+    if nodepath.exists(): node=json.loads(nodepath.read_text())
+    else:
+        node={"started_epoch":now,"deadline_epoch":now+8*3600,"max_hours":8};dump(nodepath,node)
+    return min(v["deadline_epoch"],node["deadline_epoch"])
 def calibrate(args):
     ident=auth();dump(DIR/"SOURCE_PINS.json",ident)
     rows=schedule();existing=[]
     out=DIR/"CALIBRATION.jsonl"
     if out.exists():existing=[json.loads(x) for x in out.read_text().splitlines()]
-    done={r["id"] for r in existing};start=time.monotonic();n=0
+    done={r["id"] for r in existing};start=time.monotonic();n=0;deadline=budget("CALIBRATION",args.hours)
     dump(DIR/"SCHEDULE.json",{"count":len(rows),"order":"level,case,arm; one call each; no tuning","rows":rows})
     with out.open("a") as f:
         for row in rows:
             if row["id"] in done:continue
-            if time.monotonic()-start>args.hours*3600:
+            if time.time()>deadline:
                 v=dict(row,status="not_run_budget",message="predeclared calibration wall budget exhausted")
             else:v=execute(row,args.core)
             f.write(json.dumps(v,separators=(",",":"),allow_nan=False)+"\n");f.flush();n+=1
@@ -70,9 +84,13 @@ def calibrate(args):
     dump(DIR/"CALIBRATION_RECEIPT.json",{"new_rows":n,"schedule_rows":len(rows),"wall_seconds":time.monotonic()-start,"identity":ident,"completed_utc":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime())})
 def replay(args):
     pairs=json.loads(pathlib.Path(args.pairs).read_text())["pairs"]
-    expected=json.loads((DIR/"SOURCE_PINS.json").read_text())
-    if digest(BIN)!=expected["binary_sha256"]:raise RuntimeError("binary changed")
-    start=time.monotonic();path=pathlib.Path(args.output or str(DIR/"TIMING.jsonl"));path.parent.mkdir(parents=True,exist_ok=True)
+    expected=json.loads(((DIR/"SOURCE_PINS.json") if (DIR/"SOURCE_PINS.json").exists() else (SOURCE_DIR/"SOURCE_PINS.json")).read_text())
+    if digest(BIN)!=expected["binary_sha256"]:
+        if not args.allow_rebuilt_binary: raise RuntimeError("binary differs; use --allow-rebuilt-binary only for recorded source-identical rebuild")
+        current=auth()
+        if current["native_harness_sha256"]!=expected["native_harness_sha256"]:raise RuntimeError("harness changed")
+        dump(DIR/"REBUILT_IDENTITY.json",dict(current,original_binary_sha256=expected["binary_sha256"]))
+    start=time.monotonic();deadline=budget("TIMING",args.hours);path=pathlib.Path(args.output or str(DIR/"TIMING.jsonl"));path.parent.mkdir(parents=True,exist_ok=True)
     existing=[json.loads(x) for x in path.read_text().splitlines()] if path.exists() else []
     done={(r["pair_id"],r["phase"],r["block"],r["position"]) for r in existing}
     with path.open("a") as f:
@@ -84,14 +102,19 @@ def replay(args):
                     for pos,(role,row) in enumerate(order):
                         key=(pair["id"],phase,block,pos)
                         if key in done:continue
-                        if time.monotonic()-start>args.hours*3600:v=dict(row,status="not_run_budget",message="predeclared paired timing wall budget exhausted")
+                        if time.time()>deadline:v=dict(row,status="not_run_budget",message="predeclared paired timing wall budget exhausted")
                         else:v=execute(row,args.core,raw=False,prefix="timing")
+                        expectedhash=pair.get(role+"_trajectory_sha256")
+                        if v.get("status")=="success" and (expectedhash is None or v.get("trajectory_sha256")!=expectedhash):
+                            v["status"]="replay_mismatch";v["message"]="actual trajectory hash differs from selected calibration source"
                         v.update({"pair_id":pair["id"],"target":pair["target"],"phase":phase,"block":block,"position":pos,"role":role,"pair_kind":pair["kind"]})
                         f.write(json.dumps(v,separators=(",",":"),allow_nan=False)+"\n");f.flush()
             print(json.dumps({"pair":pair["id"],"elapsed":time.monotonic()-start}),flush=True)
     dump(path.with_suffix(".receipt.json"),{"new_or_resumed":True,"wall_seconds":time.monotonic()-start,"binary_sha256":digest(BIN),"pairs":len(pairs),"warmups":3,"blocks":15,"core":args.core})
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("phase",choices=["calibrate","replay","auth"]);p.add_argument("--hours",type=float,default=3);p.add_argument("--core",type=int,default=0);p.add_argument("--pairs");p.add_argument("--output");a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("phase",choices=["calibrate","replay","auth"]);p.add_argument("--hours",type=float,default=3);p.add_argument("--core",type=int,default=0);p.add_argument("--pairs");p.add_argument("--output");p.add_argument("--output-dir");p.add_argument("--allow-rebuilt-binary",action="store_true");a=p.parse_args()
+    if a.output_dir:
+        DIR=pathlib.Path(a.output_dir).resolve();DIR.relative_to(ROOT);DIR.mkdir(parents=True,exist_ok=True)
     if a.phase=="calibrate":calibrate(a)
     elif a.phase=="replay":replay(a)
     else:dump(DIR/"SOURCE_PINS.json",auth())
