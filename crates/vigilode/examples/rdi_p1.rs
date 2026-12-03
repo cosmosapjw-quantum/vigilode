@@ -538,6 +538,75 @@ fn run(mut m: Model) -> R<Value> {
         json!({"case":m.name,"n":n,"tf":m.tf,"setup_trials":setup,"snapshots":snapshots,"status":"success"}),
     )
 }
+
+// Independent algebraic stencil for the quadratic Burgers source. This
+// audits the original analytic-JVP probe, not a replacement trial solver.
+fn stencil_recheck(mut m: Model) -> R<Value> {
+    if m.name != "IMEX-5" {
+        return Err("only IMEX-5 stencil recheck".into());
+    }
+    let n = m.y0.len();
+    let y0 = m.y0.clone();
+    let mut states = vec![(0u64, 0.0, y0.clone())];
+    let mut h0 = m.tf / 1024.;
+    for _ in 0..7 {
+        let (y, e, _, _, _) = attempt(&mut m, &y0, 0., h0)?;
+        if let (Some(y), Some(e)) = (y, e) {
+            if e <= 1. {
+                states.push((1, h0, y));
+                break;
+            }
+        }
+        h0 *= 0.5;
+    }
+    let dx = 1. / n as f64;
+    let l = |v: &[f64]| -> Vec<f64> {
+        (0..n)
+            .map(|i| 0.05 / (dx * dx) * ((v[(i + 1) % n] - v[i]) + (v[(i + n - 1) % n] - v[i])))
+            .collect()
+    };
+    let mut out = Vec::new();
+    for (epoch, t, y) in states {
+        let s = Snapshot {
+            owner: 1,
+            epoch,
+            t,
+            y: &y,
+            h: m.tf / 128.,
+        };
+        let d = Decl {
+            owner: 1,
+            epoch,
+            n,
+            fixed_linear: true,
+            jvp: true,
+        };
+        let dirs = directions(&y);
+        let (report, w) = scan(&mut m, d, &s, &dirs)?;
+        let a = |v: &[f64]| -> Vec<f64> {
+            // F = -D_c(y^2)/2 + y(1-y), so A v = -D_c(y*v)+(1-2y)*v.
+            let prod: Vec<_> = y.iter().zip(v).map(|(x, z)| x * z).collect();
+            (0..n)
+                .map(|i| {
+                    (prod[(i + n - 1) % n] - prod[(i + 1) % n]) / (2. * dx)
+                        + (1. - 2. * y[i]) * v[i]
+                })
+                .collect()
+        };
+        let mut values = Vec::new();
+        for (v, r) in dirs.iter().zip(&report.directions) {
+            let u = normalized(v)?;
+            let ab = a(&l(&u));
+            let ba = l(&a(&u));
+            let cc = ab.iter().zip(&ba).map(|(x, z)| x - z).collect::<Vec<_>>();
+            let err = diff(&cc, &r.comm) / (1. + norm(&ab) + norm(&ba) + r.denom);
+            assert!(err.is_finite());
+            values.push(json!({"actual_norm":norm(&r.comm),"stencil_norm":norm(&cc),"scaled_difference":err,"pass":err<=1e-6}));
+        }
+        out.push(json!({"epoch":epoch,"t":t,"norm_y":norm(&y),"balance":report.balance,"forcing_over_h":report.forcing/s.h,"directions":values,"probe_work":w,"stencil_actions":12}));
+    }
+    Ok(json!({"case":m.name,"snapshots":out,"status":"success"}))
+}
 fn main() -> R<()> {
     let name = std::env::args().nth(1).ok_or("usage: rdi_p1 CASE")?;
     let m = if name.starts_with("P1-") {
@@ -550,7 +619,11 @@ fn main() -> R<()> {
                 .ok_or("unknown case")?,
         )?
     };
-    let row = run(m)?;
+    let row = if std::env::args().nth(2).as_deref() == Some("--audit-stencil") {
+        stencil_recheck(m)?
+    } else {
+        run(m)?
+    };
     println!("{}", serde_json::to_string(&row)?);
     Ok(())
 }
