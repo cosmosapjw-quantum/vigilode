@@ -1,0 +1,57 @@
+   Compiling rodas5p-core v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-rdi-k1-20261203/crates/rodas5p-core)
+   Compiling rodas5p-integrators v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-rdi-k1-20261203/crates/rodas5p-integrators)
+   Compiling rodas5p-krylov v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-rdi-k1-20261203/crates/rodas5p-krylov)
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1035:19
+     |
+ 788 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1035 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `rebase_shift` is never used
+   --> crates/rodas5p-integrators/src/current_w_projection.rs:194:19
+    |
+165 | impl CurrentWProjection {
+    | ----------------------- method in this implementation
+...
+194 |     pub(crate) fn rebase_shift(
+    |                   ^^^^^^^^^^^^
+
+warning: `rodas5p-integrators` (lib) generated 2 warnings
+warning: `rodas5p-integrators` (lib test) generated 1 warning (1 duplicate)
+    Finished `measurement` profile [optimized] target(s) in 58.25s
+     Running unittests src/lib.rs (/home/cosmosapjw/.cargo-targets/vigilode-rdi-k1-20261203/measurement/deps/rodas5p_integrators-d7699f99bfefe2ef)
+
+running 2 tests
+test rodas5p_matrix_free_fast::current_w_projection::tests::k1_rebase_rank_breakdown_is_not_an_exact_exit ... FAILED
+test rodas5p_matrix_free_fast::current_w_projection::tests::k1_rebase_uses_current_image_and_retains_physical_span ... FAILED
+
+failures:
+
+---- rodas5p_matrix_free_fast::current_w_projection::tests::k1_rebase_rank_breakdown_is_not_an_exact_exit stdout ----
+
+thread 'rodas5p_matrix_free_fast::current_w_projection::tests::k1_rebase_rank_breakdown_is_not_an_exact_exit' (3593883) panicked at crates/rodas5p-integrators/src/current_w_projection.rs:604:9:
+assertion `left == right` failed
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- rodas5p_matrix_free_fast::current_w_projection::tests::k1_rebase_uses_current_image_and_retains_physical_span stdout ----
+
+thread 'rodas5p_matrix_free_fast::current_w_projection::tests::k1_rebase_uses_current_image_and_retains_physical_span' (3593884) panicked at crates/rodas5p-integrators/src/current_w_projection.rs:580:13:
+assertion `left == right` failed
+  left: 0
+ right: 2
+
+
+failures:
+    rodas5p_matrix_free_fast::current_w_projection::tests::k1_rebase_rank_breakdown_is_not_an_exact_exit
+    rodas5p_matrix_free_fast::current_w_projection::tests::k1_rebase_uses_current_image_and_retains_physical_span
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 149 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p rodas5p-integrators --lib`

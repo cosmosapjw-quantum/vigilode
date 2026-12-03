@@ -190,17 +190,63 @@ impl CurrentWProjection {
     pub(crate) fn reset(&mut self) {
         self.k = 0;
     }
-    /// K1 attempt-local rebase seam (RED fixture: reset is baseline behavior).
+    /// Retain physical columns and re-orthogonalize their *current* image.
+    /// A ratio is only admissible under the caller's immutable-J contract;
+    /// the resulting images are proposals, never termination authority.
     pub(crate) fn rebase_shift(
         &mut self,
-        _w: &dyn LinearOperator,
-        _ratio: Option<f64>,
-        _retain: usize,
-        _max_amp: f64,
-        _ctr: &mut WorkCounters,
+        w: &dyn LinearOperator,
+        ratio: Option<f64>,
+        retain: usize,
+        max_amp: f64,
+        ctr: &mut WorkCounters,
     ) -> CoreResult<usize> {
-        self.reset();
-        Ok(0)
+        if w.dimension() != self.n
+            || ratio.is_some_and(|x| !x.is_finite() || !(0.25..=4.).contains(&x))
+        {
+            self.reset();
+            return Err(CoreError::InvalidInput(
+                "invalid rebase target or shift ratio".into(),
+            ));
+        }
+        let old = self.k.min(retain);
+        self.k = 0;
+        // Reuse preallocated scratch. k<=i ensures insertion cannot overwrite
+        // a source column that has not yet been copied.
+        let mut v = std::mem::take(&mut self.x);
+        let mut c = std::mem::take(&mut self.wx);
+        let result = (|| -> CoreResult<()> {
+            for i in 0..old {
+                let off = i * self.n;
+                v.copy_from_slice(&self.v[off..off + self.n]);
+                if let Some(q) = ratio {
+                    for j in 0..self.n {
+                        c[j] = (1. - q) * v[j] + q * self.c[off + j];
+                    }
+                    ctr.orthogonalization_vector_updates += 2;
+                } else {
+                    apply_counted(w, &v, &mut c, ctr, ApplyCategory::Refresh)?;
+                }
+                self.insert_known_image_guarded(&v, &c, max_amp, ctr);
+            }
+            Ok(())
+        })();
+        self.x = v;
+        self.wx = c;
+        if let Err(e) = result {
+            self.reset();
+            return Err(e);
+        }
+        Ok(self.k)
+    }
+
+    pub(crate) fn retain_prefix(&mut self, retain: usize) -> usize {
+        self.k = self.k.min(retain);
+        self.k
+    }
+
+    pub(crate) fn rank(&self) -> usize {
+        self.k
     }
     pub(crate) fn candidate(&self) -> &[f64] {
         &self.x
