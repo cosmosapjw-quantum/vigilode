@@ -1,0 +1,50 @@
+{
+  "node": "P1",
+  "availability": "available",
+  "status": "DECLARED_SPLIT_ONLY_NO_NEW_SELECTOR",
+  "predecessor": "cd5b293330b238322ab49acca40497a537f6d3e7",
+  "model": "regular identity-mass ODE f(t,y)=F(t,y)+G(t,y)",
+  "implemented_domain": "owner-declared time-independent linear G=Ly, supplied analytic J_F action, finite dimensionless real Euclidean coordinates",
+  "theory": {
+    "transfer": "F*=F-H; G*=G+H; D_y f and partial_t f unchanged",
+    "commutator": "[A-C,B+C]=[A,B]+[A+B,C]",
+    "scalar_transfer": "C=rho I leaves Jacobian commutator invariant but not partition stiffness or cancellation",
+    "nonlinear_bracket": "J_F G-J_G F differs from matrix commutator",
+    "conservation": "continuous ell^T f=0 preserved under compensated transfer; shared additive stages with equal weights preserve linear invariant in exact arithmetic; other graphs need separate conditions",
+    "time": "for H=Q(t)y the partition partial_t terms change by +/- Qprime(t)y"
+  },
+  "probe": {
+    "C": "h^2 ||[J_F,L]v||_2/||v||_2",
+    "S": "h(||J_F v||_2+||L v||_2)/||v||_2",
+    "beta": "||F+G||/(||F||+||G||); unavailable at both zero",
+    "eta": "h(||F||+||G||)/max(||y||,1e-30)",
+    "one_direction_work": {
+      "rhs_F": 1,
+      "J_F": 2,
+      "L_action": 3
+    },
+    "three_direction_work": {
+      "rhs_F": 1,
+      "J_F": 6,
+      "L_action": 7
+    },
+    "certification": "no upper operator norm bound or step acceptance proof"
+  },
+  "identity": {
+    "owner": "caller-owned declaration, local per-case process; not authenticated callback purity",
+    "stamp": [
+      "owner",
+      "accepted epoch",
+      "t",
+      "y",
+      "h",
+      "metric",
+      "split",
+      "derivative permission"
+    ],
+    "invalidate": "new state/time/h/metric/split/operator/permission; no cross-call results cached; invalid declaration rejected before callback",
+    "permission": "no hidden assembly, no opaque-RHS inferred split; nonlinear/time-dependent G unsupported by this probe"
+  },
+  "P2_handoff": "keep F+G and stage residual distinct; large cancellation feature may guide diagnostic sampling, not an error budget; use actual true residual and attempt-local output sensitivity. No tolerance relaxation, no forced correction.",
+  "H2_handoff": "keep original supported split; diagnostic evidence is not permission to activate a new selector."
+}

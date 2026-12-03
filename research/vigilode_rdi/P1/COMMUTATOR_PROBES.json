@@ -1,0 +1,235 @@
+{
+  "node": "P1",
+  "status": "DIAGNOSTICS_IMPLEMENTED_SELECTOR_REJECTED_SCOPED",
+  "contract": "PARTITION_CONTRACT.json",
+  "exact_witness": "EXACT.json",
+  "implementation": "crates/vigilode/examples/rdi_p1/probe.rs",
+  "native_driver": "crates/vigilode/examples/rdi_p1.rs",
+  "raw": "RUNS.jsonl",
+  "analysis": "ANALYSIS.json",
+  "focused_recheck": "STENCIL_RECHECK.json",
+  "counts": {
+    "cases": 12,
+    "snapshots": 24,
+    "trials": 96,
+    "action_audits_passed": 24,
+    "initial_fd_audits_passed": 22,
+    "stencil_rechecks": 2,
+    "endpoint_labels": {
+      "safe": 48,
+      "unsafe": 31,
+      "unresolved_reference": 17
+    },
+    "wrms_rejections": 50,
+    "heldout_calls": 0
+  },
+  "audit_maxima": {
+    "rhs_identity": 2.5609594312364964e-14,
+    "jvp_identity": 1.3336054143855944e-16,
+    "linear_oracle": 4.0887684733074104e-13,
+    "fd_jf": 6.936733660147736e-10,
+    "fd_commutator": 1.948278543052759e-06,
+    "stencil_commutator": 6.476783614755351e-12,
+    "time_derivative": 7.3905430079237845e-09,
+    "diffusion_conservation": 6.023754908817433e-14
+  },
+  "shadow_rules": {
+    "C1": {
+      "endpoint": {
+        "predicted_safe": 52,
+        "safe_true": 38,
+        "predicted_unsafe": 44,
+        "unsafe_true": 21,
+        "false_unsafe": 10,
+        "unresolved_pred_unsafe": 13,
+        "false_safe": 10,
+        "unresolved_pred_safe": 4
+      },
+      "wrms": {
+        "predicted_safe": 52,
+        "safe_true": 38,
+        "predicted_unsafe": 44,
+        "unsafe_true": 36,
+        "false_unsafe": 8,
+        "false_safe": 14
+      }
+    },
+    "C3": {
+      "endpoint": {
+        "predicted_safe": 34,
+        "safe_true": 22,
+        "predicted_unsafe": 62,
+        "false_unsafe": 26,
+        "unsafe_true": 21,
+        "unresolved_pred_unsafe": 15,
+        "false_safe": 10,
+        "unresolved_pred_safe": 2
+      },
+      "wrms": {
+        "predicted_safe": 34,
+        "safe_true": 22,
+        "predicted_unsafe": 62,
+        "false_unsafe": 24,
+        "unsafe_true": 38,
+        "false_safe": 12
+      }
+    },
+    "C3_plus_balance": {
+      "endpoint": {
+        "predicted_safe": 26,
+        "safe_true": 22,
+        "predicted_unsafe": 70,
+        "false_unsafe": 26,
+        "unsafe_true": 29,
+        "unresolved_pred_unsafe": 15,
+        "false_safe": 2,
+        "unresolved_pred_safe": 2
+      },
+      "wrms": {
+        "predicted_safe": 26,
+        "safe_true": 22,
+        "predicted_unsafe": 70,
+        "false_unsafe": 24,
+        "unsafe_true": 46,
+        "false_safe": 4
+      }
+    }
+  },
+  "correlations": {
+    "C1": {
+      "all": 0.2792323607386308,
+      "by_h_denom": {
+        "128": -0.2869246090128864,
+        "32": -0.21462864453719852,
+        "10": -0.17463801593445238,
+        "4": -0.2516556972689988
+      }
+    },
+    "C3": {
+      "all": 0.05781924329642473,
+      "by_h_denom": {
+        "128": -0.46766452020210614,
+        "32": -0.4315165379642623,
+        "10": -0.4115840677048149,
+        "4": -0.507726406770787
+      }
+    },
+    "eta": {
+      "all": 0.8760223953261929,
+      "by_h_denom": {
+        "128": 0.6453980801806889,
+        "32": 0.7086391869000566,
+        "10": 0.7,
+        "4": 0.5941176470588235
+      }
+    }
+  },
+  "timing": {
+    "probe_one_over_trial": 0.36334386292751075,
+    "probe_three_over_trial": 0.7735636219225828
+  },
+  "balance_rule_false_safe_rows": [
+    {
+      "case": "ADV-2",
+      "epoch": 0,
+      "h": 0.0109375,
+      "denom": 32,
+      "C1": 1.3021531839170674e-05,
+      "C3": 4.693327039816731e-05,
+      "beta": 0.9910176259833445,
+      "eta": 0.10618835821731629,
+      "balance_hazard": false,
+      "predicted_safe": {
+        "C1": true,
+        "C3": true,
+        "C3_plus_balance": true
+      },
+      "endpoint_label": "unsafe",
+      "wrms_reject": true,
+      "probe_one_over_trial": 0.3887305391985546,
+      "probe_three_over_trial": 0.9035123408352073,
+      "error": 3.781500112713355e-06,
+      "proxy": 1.0004811627943327e-11,
+      "reference": "ARK548_refined_8_16_32",
+      "wrms": 3.144909893056185,
+      "failure": null
+    },
+    {
+      "case": "ADV-2",
+      "epoch": 0,
+      "h": 0.034999999999999996,
+      "denom": 10,
+      "C1": 0.0001333404860331077,
+      "C3": 0.0004805966888772332,
+      "beta": 0.9910176259833445,
+      "eta": 0.3398027462954121,
+      "balance_hazard": false,
+      "predicted_safe": {
+        "C1": true,
+        "C3": true,
+        "C3_plus_balance": true
+      },
+      "endpoint_label": "unresolved_reference",
+      "wrms_reject": true,
+      "probe_one_over_trial": 0.3851432575369046,
+      "probe_three_over_trial": 0.8951745517383308,
+      "error": 0.001240678815989087,
+      "proxy": 1.0366598534270183e-08,
+      "reference": "ARK548_refined_8_16_32",
+      "wrms": 645.3602154272055,
+      "failure": null
+    },
+    {
+      "case": "ADV-2",
+      "epoch": 1,
+      "h": 0.0109375,
+      "denom": 32,
+      "C1": 1.3018429763208737e-05,
+      "C3": 4.694265859064988e-05,
+      "beta": 0.9910176827287062,
+      "eta": 0.1061623099273923,
+      "balance_hazard": false,
+      "predicted_safe": {
+        "C1": true,
+        "C3": true,
+        "C3_plus_balance": true
+      },
+      "endpoint_label": "unsafe",
+      "wrms_reject": true,
+      "probe_one_over_trial": 0.39533683771380895,
+      "probe_three_over_trial": 0.9104255319148936,
+      "error": 3.7805389763596358e-06,
+      "proxy": 1.0001497741354458e-11,
+      "reference": "ARK548_refined_8_16_32",
+      "wrms": 3.1446179401303325,
+      "failure": null
+    },
+    {
+      "case": "ADV-2",
+      "epoch": 1,
+      "h": 0.034999999999999996,
+      "denom": 10,
+      "C1": 0.00013330872077525746,
+      "C3": 0.0004806928239682548,
+      "beta": 0.9910176827287062,
+      "eta": 0.33971939176765537,
+      "balance_hazard": false,
+      "predicted_safe": {
+        "C1": true,
+        "C3": true,
+        "C3_plus_balance": true
+      },
+      "endpoint_label": "unresolved_reference",
+      "wrms_reject": true,
+      "probe_one_over_trial": 0.38023163246963354,
+      "probe_three_over_trial": 0.8756395893788038,
+      "error": 0.0012404013274729183,
+      "proxy": 1.0364923648300847e-08,
+      "reference": "ARK548_refined_8_16_32",
+      "wrms": 645.3494310012838,
+      "failure": null
+    }
+  ],
+  "decision": "No new selector. Three directions retained false-safe cases and increased cost; beta/eta distinguishes PR cancellation, but still has false-safe ADV-2. Keep diagnostics as research evidence. Timing probe-only relative to trial, not complete work precision or end-to-end advantage.",
+  "scope": "historical training; empirical peer refinement proxy is not certified bound; no admission or heldout use; reference-gated endpoint labels and native WRMS labels distinct"
+}

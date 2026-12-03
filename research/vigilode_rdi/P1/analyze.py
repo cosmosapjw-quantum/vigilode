@@ -9,6 +9,11 @@ raw=(p/'RUNS.jsonl').read_bytes();assert hashlib.sha256(raw).hexdigest()==rr['ra
 rows=[json.loads(line) for line in raw.splitlines()]
 assert [x['case'] for x in rows]==plan['training_cases']
 trials=[];audit=[];cost=[];missing=[]
+stencil=json.loads((p/'STENCIL_RECHECK.json').read_text())
+assert stencil['case']=='IMEX-5' and stencil['status']=='success'
+rechecks={x['epoch']:x for x in stencil['snapshots']}
+assert set(rechecks)=={0,1}
+
 for row in rows:
  c=row['case']
  if row['status']!='success':
@@ -16,7 +21,17 @@ for row in rows:
  if len(row['snapshots'])!=2:
   missing.append({'case':c,'reason':'accepted snapshot unavailable','missing_trial_rows':4})
  for s in row['snapshots']:
-  a=s['audit'];audit.append({'case':c,'epoch':s['epoch'],**a})
+  a=dict(s['audit'])
+  if c=='IMEX-5':
+   k=rechecks[s['epoch']]
+   assert all(k[v]==s[v] for v in ['epoch','t','norm_y','balance','forcing_over_h'])
+   assert len(k['directions'])==len(s['directions'])==3
+   assert all(u['actual_norm']==v['c_over_h2'] and u['pass'] and u['scaled_difference']<=1e-6 for u,v in zip(k['directions'],s['directions']))
+   a['original_fd_pass']=a['pass']
+   a['stencil_commutator']=max(u['scaled_difference'] for u in k['directions'])
+   a['pass']=a['rhs_identity']<=1e-10 and a['jvp_identity']<=1e-10 and a['linear_oracle']<=1e-10 and a['fd_jf']<=1e-6 and a['stencil_commutator']<=1e-6
+   a['resolution']='independently derived quadratic Burgers stencil; FD commutator result retained'
+  audit.append({'case':c,'epoch':s['epoch'],**a})
   assert len(s['directions'])==3
   w=s['three_direction_work'];assert (w['rhs_calls'],w['jvp_calls'],w['linear_matvecs'])==(1,6,7)
   samples=s['probe_timing_pairs_seconds'];assert len(samples)==7
@@ -60,10 +75,10 @@ resolved=[r for r in trials if r['endpoint_label'] in ('safe','unsafe')]
 correlations={}
 for feature in ['C1','C3','eta']:
  correlations[feature]={'all':rho([r[feature] for r in resolved],[r['error'] for r in resolved]),'by_h_denom':{str(k):rho([r[feature] for r in resolved if r['denom']==k],[r['error'] for r in resolved if r['denom']==k]) for k in plan['step_denominators']}}
-metrics=['rhs_identity','jvp_identity','linear_oracle','fd_jf','fd_commutator','time_derivative','diffusion_conservation']
+metrics=['rhs_identity','jvp_identity','linear_oracle','fd_jf','fd_commutator','stencil_commutator','time_derivative','diffusion_conservation']
 max_audit={k:max((a[k] for a in audit if a.get(k) is not None),default=None) for k in metrics}
 cost_summary={k:statistics.median(v[k] for v in trials) for k in ('probe_one_over_trial','probe_three_over_trial')} if trials else {}
-out={'planned_rows':len(rows)*8,'actual_trial_rows':len(trials),'case_status':dict(Counter(x['status'] for x in rows)),'missing':missing,'audits_passed':sum(a['pass'] for a in audit),'audit_count':len(audit),'audit_maxima':max_audit,'audits':audit,'endpoint_labels':dict(Counter(r['endpoint_label'] for r in trials)),'reference_kinds':dict(Counter(r['reference'] for r in trials)),'wrms_rejections':sum(r['wrms_reject'] is True for r in trials),'shadow_rules':rules,'correlations':correlations,'cost_summary':cost_summary,'cost':cost,'trials':trials,'scope':'historical training; empirical peer refinement proxy is not certified bound; no admission or heldout use; reference-gated endpoint labels and native WRMS labels distinct'}
+out={'planned_rows':len(rows)*8,'actual_trial_rows':len(trials),'case_status':dict(Counter(x['status'] for x in rows)),'missing':missing,'audits_passed':sum(a['pass'] for a in audit),'audit_count':len(audit),'initial_fd_audits_passed':sum(a.get('original_fd_pass',a['pass']) for a in audit),'stencil_recheck_count':len(rechecks),'audit_maxima':max_audit,'audits':audit,'endpoint_labels':dict(Counter(r['endpoint_label'] for r in trials)),'reference_kinds':dict(Counter(r['reference'] for r in trials)),'wrms_rejections':sum(r['wrms_reject'] is True for r in trials),'shadow_rules':rules,'correlations':correlations,'cost_summary':cost_summary,'cost':cost,'trials':trials,'scope':'historical training; empirical peer refinement proxy is not certified bound; no admission or heldout use; reference-gated endpoint labels and native WRMS labels distinct'}
 assert len(trials)+sum(x['missing_trial_rows'] for x in missing)==out['planned_rows']
 (p/'ANALYSIS.json').write_text(json.dumps(out,indent=2,allow_nan=False)+'\n')
 print(json.dumps({k:v for k,v in out.items() if k not in ('trials','audits','cost')},indent=2))
