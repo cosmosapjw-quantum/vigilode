@@ -79,8 +79,9 @@ taskset -c 0 \
    python3 tools/benchmarks/imex_adversarial/run_imex_adversarial_campaign.py --aggregate-only
    ```
 
-## Outputs (`research/imex_adversarial_20261203/`)
+## Outputs (`research/imex_adversarial_20261203/` & Master Index)
 
-- `ENVIRONMENT_LOCK.json`: Exact toolchain, library, CPU, and commit metadata.
+- [`../../../research/IMEX_BENCHMARK_MASTER_SUMMARY_20261203.md`](../../../research/IMEX_BENCHMARK_MASTER_SUMMARY_20261203.md): Consolidated Korean executive benchmark summary covering both the internal IMEX-FRG unified suite (`research/imex_frg_20261202/`) and the full 5-ecosystem adversarial IMEX evaluation (57 arms × 10 cases).
+- `ENVIRONMENT_LOCK.json`: Exact toolchain, library, CPU, OpenBLAS, Fortran dependency SHA256, and commit metadata.
 - `SUMMARY.json`: Canonical normalized frontier tables (`err_dense_l2 <= target`, `err_endpoint_l2 <= target`), head-to-head median/geomean speedups, deterministic work counters, allocation audits, scaling probes, and failure taxonomy (`timing_authority: "diagnostic_only"`).
 - `REPORT.md`: Markdown report rendered deterministically from `SUMMARY.json`.
