@@ -1,0 +1,75 @@
+{
+  "node": "P1",
+  "parent": "cd5b293330b238322ab49acca40497a537f6d3e7",
+  "coordinator_at_start": "66628cf094a95d080d940a567ad26b72b11d9daf",
+  "consumed_ports": {
+    "UNIFIED_STAGE_ALGEBRA": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/H1/UNIFIED_STAGE_ALGEBRA.md",
+      "sha256": "27c5c6d7b30cf10db9494438b4dffd445a564e385c1e525681eecca8c601bfcb"
+    },
+    "LIMIT_MAP": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/H1/LIMIT_MAP.json",
+      "sha256": "2611826ec050c19846887ab370d77e10a8c694768f244874cf6d7f5cedafa8c1"
+    }
+  },
+  "training_cases": [
+    "IMEX-1",
+    "IMEX-2",
+    "IMEX-3",
+    "IMEX-4",
+    "IMEX-5",
+    "IMEX-6",
+    "ADV-1",
+    "ADV-2",
+    "ADV-3",
+    "ADV-4",
+    "P1-PR",
+    "P1-BOX3D"
+  ],
+  "snapshots": [
+    "initial",
+    "one accepted ARK43 trial from initial (at most 7 attempts, h=tf/1024 halved on WRMS>1 or typed failure)"
+  ],
+  "step_denominators": [
+    128,
+    32,
+    10,
+    4
+  ],
+  "target": 1e-06,
+  "trial_atol": 1e-08,
+  "trial_rtol": 1e-06,
+  "reference": "PR exact including accepted state deviation; H0 independent reference at initial h=tf/10 on IMEX5/6; otherwise ARK548 fixed subdivisions 8,16,32, with empirical proxy=max differences to 32; same declared split, not independent RHS reference",
+  "reference_gate": "d<=target/100; safe iff E+d<=target; unsafe iff E-d>target; else unresolved; typed trial failure separately unsafe, no inference from missing reference",
+  "directions": [
+    "normalized state (if zero, explicit deterministic ones)",
+    "alternating +/-1",
+    "deterministic sin(.731*(i+1))+cos(.193*(i+1))"
+  ],
+  "probe_variants": [
+    "one direction",
+    "three directions, max C"
+  ],
+  "shadow_rules": {
+    "C1": "h^2 norm(commutator v1)<=1e-3",
+    "C3": "h^2 max directional commutator<=1e-3",
+    "C3_plus_balance": "same C3 and NOT (balance<=0.05 AND h*(norm(F)+norm(G))/max(norm(y),1e-30)>=0.1)"
+  },
+  "shadow_scope": "diagnostics only; no production admission; no tuning after outcomes",
+  "fd_oracle_eps": [
+    0.0001,
+    3e-05
+  ],
+  "fd_oracle_threshold": 1e-06,
+  "identity_threshold": 1e-10,
+  "timing": "7 paired blocks each 20 repetitions, 2 warmups, CPU0, probe-only after setup, compare median to native trial time (diagnostic)",
+  "recipes": 4,
+  "native_candidates": 2,
+  "per_process_cap_s": 120,
+  "address_space_bytes": 8589934592,
+  "build_jobs": 4,
+  "heldout_calls": 0,
+  "no_release": true
+}
