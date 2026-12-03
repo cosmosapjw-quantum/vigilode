@@ -90,7 +90,24 @@ def calibration():
 def summarize():
     pairs={x["id"]:x for x in json.loads(((D/"PAIRS.json") if (D/"PAIRS.json").exists() else (S/"PAIRS.json")).read_text())["pairs"]}
     cells=json.loads(((D/"CELLS.json") if (D/"CELLS.json").exists() else (S/"CELLS.json")).read_text())["cells"]
-    rows=loadlines(D/"TIMING.jsonl");index={(r["pair_id"],r["phase"],r["block"],r["role"]):r for r in rows}
+    original_rows=loadlines(D/"TIMING.jsonl")
+    index={}
+    for r in original_rows:
+        key=(r["pair_id"],r["phase"],r["block"],r["role"])
+        if key in index:raise RuntimeError("duplicate original timing key")
+        index[key]=r
+    replacements=loadlines(D/"TIMING_REPLACEMENT.jsonl");superseded=[]
+    if replacements:
+        replacement_plan=json.loads((D/"TIMING_REPLACEMENT_PLAN.json").read_text())
+        if len(replacements)!=2:raise RuntimeError("replacement requires exactly two calls")
+        allowed={(replacement_plan["pair_id"],replacement_plan["phase"],replacement_plan["block"],role) for role in replacement_plan["order"]}
+        if {(r["pair_id"],r["phase"],r["block"],r["role"]) for r in replacements}!=allowed:raise RuntimeError("replacement exceeds explicit allowlist")
+        for r in replacements:
+            key=(r["pair_id"],r["phase"],r["block"],r["role"])
+            if key not in index:raise RuntimeError("replacement missing original observation")
+            superseded.append({"key":list(key),"original_status":index[key]["status"],"original_wall_seconds":index[key].get("wall_seconds"),"replacement_wall_seconds":r.get("wall_seconds"),"reason":replacement_plan["reason"]})
+            index[key]=r
+    rows=original_rows+replacements
     pairdata={};invalid=[]
     for pid,pair in pairs.items():
         logs=[];works=[];why=[]
@@ -142,7 +159,7 @@ def summarize():
                 case_medians.append({"case":cid,"matched_target_cells":len(ratios),"target_denominator":3,"median_ratio":float(np.median(ratios)),"worst_target_ratio":max(ratios),"targets":[c["target"] for c in bycase[cid]]})
             q=np.quantile(boot,[.025,.975]);estimate=float(np.exp(np.mean(case_est)))
             stats.append({"cohort":cohort,"control":arm,"cells":len(matched),"denominator":30,"cases":len(bycase),"case_denominator":10,"case_weighted_geomean_ratio":estimate,"case_medians":case_medians,"median_of_case_median_ratios":float(np.median([x["median_ratio"] for x in case_medians])),"hierarchical_bootstrap_95_ci":[float(x) for x in q],"median_cell_ratio":float(np.median(cellratios)),"worst_harm":max(cellratios),"best_ratio":min(cellratios),"wins":sum(x<1 for x in cellratios),"losses":sum(x>1 for x in cellratios),"candidate_faster_10pct":sum(x<.9 for x in cellratios),"candidate_slower_10pct":sum(x>1.1 for x in cellratios),"authority":"diagnostic on busy host; finite matched cohort conditional; no original G0 claim"})
-    run.dump(D/"TIMING_SUMMARY.json",{"schema":"RDI-V2-timing-v1","warmups":3,"blocks":15,"bootstrap_samples":10000,"seed":20261203,"ratio":"candidate/control; >1 slower","case_weighted":True,"rows":len(rows),"dispositions":dict(collections.Counter(r["status"] for r in rows)),"trajectory_equal_counts":dict(collections.Counter(str(r.get("calibration_trajectory_equal")) for r in rows)),"pair_results":pairdata,"incomplete_pairs":invalid,"statistics":stats,"timing_authority":"diagnostic_only_host_not_exclusively_isolated"})
+    run.dump(D/"TIMING_SUMMARY.json",{"schema":"RDI-V2-timing-v1","warmups":3,"blocks":15,"bootstrap_samples":10000,"seed":20261203,"ratio":"candidate/control; >1 slower","case_weighted":True,"rows":len(rows),"original_schedule_rows":len(original_rows),"replacement_rows":len(replacements),"superseded_original_rows":superseded,"trajectory_audit":{"retained_full_raw":sum("raw_path" in r for r in rows),"exact_hash_reconstructible":sum(r.get("calibration_trajectory_equal") is True and "raw_path" not in r for r in rows),"inline_only_unretained":sum(r.get("calibration_trajectory_equal") is False and "raw_path" not in r for r in rows)},"dispositions":dict(collections.Counter(r["status"] for r in rows)),"trajectory_equal_counts":dict(collections.Counter(str(r.get("calibration_trajectory_equal")) for r in rows)),"pair_results":pairdata,"incomplete_pairs":invalid,"statistics":stats,"timing_authority":"diagnostic_only_host_not_exclusively_isolated"})
     print(json.dumps(stats,indent=2))
 def checks():
     def v(e,d=0,status="success",level=0,t=1):return {"status":status,"metric_status":"verified","error":e,"reference_proxy":d,"level":level,"wall_seconds":t}
