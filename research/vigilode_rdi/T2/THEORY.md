@@ -80,3 +80,12 @@ R8/R9/R10: the two existing graph recipes are finite candidates, not
 new general stability-qualified methods. Preserve high/low weights and
 no dense extension. Final selection depends on actual diagnostic outcomes
 and the exact counterexample, not on scalar samples as stability proof.
+
+R2 source clarification: Biswas et al., arXiv:2204.03603, PDF p. 2,
+Eq. (3), Eq. (4), Definition 1.1, directly checked:
+tau^(k)=A c^(k-1)-c^k/k; WSO S(q) requires b^T A^j tau^(k)=0
+for 0<=j<=s-1, 1<=k<=q. This is a linear-problem condition, not
+an automatic uniform-order theorem for our split noncommuting system.
+Kennedy-Carpenter NASA primary abstract checked; the full NASA PDF
+could not be retrieved. ARK implementation details below come from
+the pinned native coefficients and source, not an uninspected paper.
