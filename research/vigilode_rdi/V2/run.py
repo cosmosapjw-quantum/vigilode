@@ -34,7 +34,7 @@ def execute(row,core=0,raw=True,prefix="cal"):
         v["raw_path"]=str(path.relative_to(ROOT));v["raw_sha256"]=digest(path)
     if "states" in v:
         b=json.dumps(v["states"],separators=(",",":"),allow_nan=False).encode();v["trajectory_sha256"]=hashlib.sha256(b).hexdigest()
-        v["output_count"]=len(v["states"]);v["final_state"]=v["states"][-1] if v["states"] else None
+        v["output_count"]=len(v["states"])
         del v["states"]
     return v
 _REFS=None
@@ -45,7 +45,7 @@ def metric(v):
     r=_REFS.get(v["case"])
     if not r or r.get("status")!="COMPLETE":v["metric_status"]="missing_reference";return
     a=np.asarray(v.get("states",[]),dtype=float);b=np.asarray(r["states"],dtype=float)
-    if a.shape!=b.shape or not np.isfinite(a).all() or v.get("times")!=r["times"] or v.get("final_t")!=r["T"]:
+    if a.shape!=b.shape or not np.isfinite(a).all() or not np.array_equal(a[0],np.asarray(r["initial"])) or v.get("times")!=r["times"] or v.get("final_t")!=r["T"]:
         v["status"]="false_success";v["metric_status"]="shape_clock_nonfinite_or_terminal";return
     e=np.linalg.norm(a-b,axis=1)/np.maximum(np.linalg.norm(b,axis=1),1e-30)
     v["error"]=float(e.max());v["endpoint_error"]=float(e[-1]);v["reference_proxy"]=r["reference_proxy"];v["metric_status"]="verified"

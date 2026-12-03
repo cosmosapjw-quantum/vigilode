@@ -115,18 +115,27 @@ def summarize():
             for c in matched:bycase[c["case"]].append(c)
             if not matched:
                 stats.append({"cohort":cohort,"control":arm,"cells":0,"denominator":30,"status":"no_complete_strict_timing"});continue
-            case_est=[];bootstrap_cases=[];cellratios=[]
-            # Preserve repeated target cells' dependence when they share a selected pair.
-            resampled_pairs={}
-            for pid in {c["pair_id"] for c in matched}:
-                z=np.array(pairdata[pid]["log_ratios"])
-                resampled_pairs[pid]=np.median(z[rng.integers(0,len(z),size=(10000,len(z)))],axis=1)
-            for cid,cc in sorted(bycase.items()):
-                est=[np.median(pairdata[c["pair_id"]]["log_ratios"]) for c in cc];case_est.append(float(np.mean(est)))
-                bootstrap_cases.append(np.mean([resampled_pairs[c["pair_id"]] for c in cc],axis=0))
-                cellratios.extend(float(np.exp(e)) for e in est)
-            bs=np.stack(bootstrap_cases,axis=1);ii=rng.integers(0,len(bycase),size=(10000,len(bycase)))
-            boot=np.exp(np.mean(np.take_along_axis(bs,ii,axis=1),axis=1))
+            case_est=[];cellratios=[]
+            case_ids=sorted(bycase)
+            for cid in case_ids:
+                est=[np.median(pairdata[c["pair_id"]]["log_ratios"]) for c in bycase[cid]]
+                case_est.append(float(np.mean(est)));cellratios.extend(float(np.exp(e)) for e in est)
+            # Each repeated occurrence of a resampled case gets an independent
+            # block resample; target aliases of a pair remain correlated inside it.
+            draws=rng.integers(0,len(case_ids),size=(10000,len(case_ids)))
+            boot_logs=np.zeros(10000)
+            for slot in range(len(case_ids)):
+                for k,cid in enumerate(case_ids):
+                    selected=np.flatnonzero(draws[:,slot]==k)
+                    if not len(selected):continue
+                    weights=collections.Counter(c["pair_id"] for c in bycase[cid])
+                    occurrence=np.zeros(len(selected))
+                    for pid,w in sorted(weights.items()):
+                        z=np.array(pairdata[pid]["log_ratios"])
+                        samples=rng.integers(0,len(z),size=(len(selected),len(z)))
+                        occurrence+=w*np.median(z[samples],axis=1)/len(bycase[cid])
+                    boot_logs[selected]+=occurrence/len(case_ids)
+            boot=np.exp(boot_logs)
             q=np.quantile(boot,[.025,.975]);estimate=float(np.exp(np.mean(case_est)))
             stats.append({"cohort":cohort,"control":arm,"cells":len(matched),"denominator":30,"cases":len(bycase),"case_denominator":10,"case_weighted_geomean_ratio":estimate,"hierarchical_bootstrap_95_ci":[float(x) for x in q],"median_cell_ratio":float(np.median(cellratios)),"worst_harm":max(cellratios),"best_ratio":min(cellratios),"wins":sum(x<1 for x in cellratios),"losses":sum(x>1 for x in cellratios),"candidate_faster_10pct":sum(x<.9 for x in cellratios),"candidate_slower_10pct":sum(x>1.1 for x in cellratios),"authority":"diagnostic on busy host; finite matched cohort conditional; no original G0 claim"})
     run.dump(D/"TIMING_SUMMARY.json",{"schema":"RDI-V2-timing-v1","warmups":3,"blocks":15,"bootstrap_samples":10000,"seed":20261203,"ratio":"candidate/control; >1 slower","case_weighted":True,"rows":len(rows),"dispositions":dict(collections.Counter(r["status"] for r in rows)),"trajectory_equal_counts":dict(collections.Counter(str(r.get("calibration_trajectory_equal")) for r in rows)),"pair_results":pairdata,"incomplete_pairs":invalid,"statistics":stats,"timing_authority":"diagnostic_only_host_not_exclusively_isolated"})
