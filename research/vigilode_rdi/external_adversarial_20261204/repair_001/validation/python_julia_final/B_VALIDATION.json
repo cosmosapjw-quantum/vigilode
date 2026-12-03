@@ -1,0 +1,114 @@
+{
+  "schema": "RDI-repair-python-julia-smoke-v1",
+  "tests": [
+    {
+      "name": "scipy_h01",
+      "command": [
+        "taskset",
+        "-c",
+        "0",
+        "/tmp/rdi_external_adversarial_20261204/py_venv/bin/python",
+        "-B",
+        "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/harnesses/rdi_python_bench.py",
+        "--repo-root",
+        "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final/scipy_h01.jsonl",
+        "--case",
+        "H01",
+        "--arm",
+        "scipy_dop853",
+        "--rtol",
+        "1e-6",
+        "--repeats",
+        "1",
+        "--wall-cap",
+        "8",
+        "--warmup-cap",
+        "60",
+        "--watchdog-state",
+        "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final/scipy_h01.watchdog.json",
+        "--alloc-audit"
+      ],
+      "out": "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final/scipy_h01.jsonl",
+      "exit_code": 0,
+      "elapsed_seconds": 5.388416778994724,
+      "watchdog_reason": null,
+      "rows": [
+        {
+          "case": "H01",
+          "arm": "scipy_dop853",
+          "status": "success",
+          "dense_error": 2.2424004108424258e-07,
+          "first_solve_wall_seconds": 0.0018464399909134954,
+          "warmup_wall_seconds": null,
+          "warm_wall_seconds": 0.0009318960073869675,
+          "trajectory_sha256": "0d68d0f9dc9942d6cf67f4ad2fe9d51d2bfbda2ef036248b9e4264111eb4d403",
+          "alloc_bytes": null,
+          "peak_traced_bytes": 23363,
+          "linear_backend_diagnostic": null
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "diffrax_fft_h07",
+      "command": [
+        "taskset",
+        "-c",
+        "0",
+        "/tmp/rdi_external_adversarial_20261204/py_venv/bin/python",
+        "-B",
+        "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/harnesses/rdi_python_bench.py",
+        "--repo-root",
+        "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final/diffrax_fft_h07.jsonl",
+        "--case",
+        "H07",
+        "--arm",
+        "diffrax_kencarp4_fft_jit",
+        "--rtol",
+        "1e-6",
+        "--repeats",
+        "1",
+        "--wall-cap",
+        "8",
+        "--warmup-cap",
+        "60",
+        "--watchdog-state",
+        "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final/diffrax_fft_h07.watchdog.json"
+      ],
+      "out": "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final/diffrax_fft_h07.jsonl",
+      "exit_code": 0,
+      "elapsed_seconds": 8.679449187999126,
+      "watchdog_reason": null,
+      "rows": [
+        {
+          "case": "H07",
+          "arm": "diffrax_kencarp4_fft_jit",
+          "status": "success",
+          "dense_error": 7.752845478772165e-08,
+          "first_solve_wall_seconds": 0.001900550996651873,
+          "warmup_wall_seconds": 1.6546566049801186,
+          "warm_wall_seconds": 0.0013362189929466695,
+          "trajectory_sha256": "4ab7f767a10ff1619f483f9fe9cad28d3d7ddd7096aadbaefd9a57be9ab499f6",
+          "alloc_bytes": null,
+          "peak_traced_bytes": null,
+          "linear_backend_diagnostic": null
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "overall_cap_seconds": 900,
+  "per_solve_cap_seconds": 8,
+  "warmup_cap_seconds": 60,
+  "timing_authority": "functional_smoke_only",
+  "source_sha256": {
+    "rdi_python_bench.py": "d698a755ed568a0ae16262a8ad0c630d8193ec35257791a355f850a4196cd9a3",
+    "rdi_julia_sciml_bench.jl": "42944ec7d16d9ede5d47486eba0b27460a5c2501a5db28444010cb8a7674fd71"
+  },
+  "all_pass": true,
+  "elapsed_seconds": 14.0707061800058
+}

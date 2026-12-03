@@ -36,7 +36,7 @@ import optimistix as optx
 import scipy.integrate
 import scipy.sparse
 
-ROOT = pathlib.Path("/home/cosmosapjw/worktrees/vigilode-rdi-local-bench-20261203")
+ROOT = pathlib.Path(__file__).resolve().parents[4]
 V2_DIR = ROOT / "research/vigilode_rdi/V2"
 FIX_DIR = V2_DIR / "fixtures"
 
@@ -45,6 +45,109 @@ CASES_HIST = [f"IMEX-{i}" for i in range(1, 7)] + [f"ADV-{i}" for i in range(1, 
 ALL_CASES = CASES_NEW + CASES_HIST
 RTOLS = [1e-2, 3e-3, 1e-3, 3e-4, 1e-4, 3e-5, 1e-5, 3e-6, 1e-6, 3e-7, 1e-7, 3e-8, 1e-8, 3e-9, 1e-9]
 MAX_STEPS = 10_000
+DEFAULT_RTOLS = list(RTOLS)
+SELECTED_ARMS: set[str] = set()
+REPEATS = 3
+WARMUP_CAP = 60.0
+ALLOC_AUDIT = False
+WATCHDOG_STATE: pathlib.Path | None = None
+MEASUREMENT_SCHEMA = "RDI-external-measurement-v2"
+TIMING_SCOPE = "solver_setup_integration_requested_output"
+SCIPY_ARMS = {"scipy_radau_sparse": "Radau", "scipy_bdf_sparse": "BDF", "scipy_dop853": "DOP853"}
+DIFFRAX_ARMS = {"diffrax_kencarp4_jit", "diffrax_kvaerno5_jit", "diffrax_kencarp4_fft_jit"}
+
+
+def phase_begin(phase: str, cap: float, c: dict[str, Any], arm: str, rtol=None):
+    if WATCHDOG_STATE is not None:
+        now = time.time()
+        record = {"phase": phase, "started_epoch": now, "deadline_epoch": now + cap,
+                  "case": c["case"], "arm": arm, "rtol": rtol, "pid": os.getpid()}
+        WATCHDOG_STATE.parent.mkdir(parents=True, exist_ok=True)
+        tmp = WATCHDOG_STATE.with_suffix(WATCHDOG_STATE.suffix + ".tmp")
+        tmp.write_text(json.dumps(record))
+        tmp.replace(WATCHDOG_STATE)
+
+
+def phase_end():
+    if WATCHDOG_STATE is not None:
+        tmp = WATCHDOG_STATE.with_suffix(WATCHDOG_STATE.suffix + ".tmp")
+        tmp.write_text(json.dumps({"phase": "idle", "pid": os.getpid()}))
+        tmp.replace(WATCHDOG_STATE)
+
+
+def level_id(rtol: float) -> int:
+    return DEFAULT_RTOLS.index(rtol) if rtol in DEFAULT_RTOLS else -1
+
+
+def base_record(c, arm, family, permission, rtol):
+    return {
+        "measurement_schema": MEASUREMENT_SCHEMA, "ecosystem": "python",
+        "arm": arm, "family": family, "permission": permission,
+        "observer_policy": "dense_interpolant_no_step_clip",
+        "case": c["case"], "cohort": c["cohort"], "n": c["n"],
+        "level": level_id(rtol), "rtol": rtol, "steps": 0,
+        "reference_proxy": c["reference_proxy"],
+        "timing_scope": TIMING_SCOPE,
+        "timing_excludes": ["process_startup", "imports", "case_and_callback_construction",
+                           "compile_warmup", "validation", "allocation_audit", "serialization"],
+        "cold_wall_seconds": None, "first_solve_wall_seconds": None,
+        "warmup_wall_seconds": None, "warm_wall_seconds": None,
+        "timed_samples": [], "repeat_validation": [], "timed_repeats_validated": False,
+        "alloc_calls": None, "alloc_bytes": None, "peak_traced_bytes": None,
+        "allocation_scope": None, "trajectory_variants": [],
+        "error_aggregation": "max_over_primary_and_validated_timed_repeats",
+    }
+
+
+def validate_sample(c, times, states, solver_success, wall_seconds, phase, primary_hash=None):
+    times = np.asarray(times, dtype=np.float64)
+    states = np.asarray(states, dtype=np.float64)
+    clock_ok = times.shape == c["times"].shape and np.array_equal(times, c["times"])
+    shape_ok = states.shape == c["ref_y"].shape
+    ok, de, ie, ee, h = compute_errors(states, c["ref_y"]) if shape_ok else (False, None, None, None, None)
+    initial_error = float(np.max(np.abs(states[0] - c["y0"]) / (1.0 + np.abs(c["y0"])))) if ok and shape_ok else None
+    initial_ok = bool(initial_error is not None and initial_error <= 128 * np.finfo(np.float64).eps)
+    complete = bool(solver_success and clock_ok and ok and initial_ok)
+    same = primary_hash is None or h == primary_hash
+    return {
+        "phase": phase, "status": "success" if complete else "failed",
+        "complete": complete, "clock_matches_requested": bool(clock_ok),
+        "initial_state_valid": initial_ok, "initial_state_error": initial_error,
+        "initial_state_tolerance": float(128 * np.finfo(np.float64).eps),
+        "dense_error": de if ok else None, "interior_dense_error": ie if ok else None,
+        "endpoint_error": ee if ok else None, "trajectory_sha256": h if ok else None,
+        "trajectory_matches_primary": bool(same) if primary_hash is not None and ok else None,
+        "wall_seconds": float(wall_seconds),
+    }
+
+
+def add_primary(rec, c, times, states, check):
+    rec.update({k: check[k] for k in ("dense_error", "interior_dense_error", "endpoint_error", "trajectory_sha256")})
+    rec["requested_times"] = np.asarray(times, dtype=np.float64).tolist()
+    rec["requested_states"] = np.asarray(states, dtype=np.float64).tolist()
+    rec["canonical_run"] = "first_solve"
+    for key in ("dense_error", "interior_dense_error", "endpoint_error"):
+        rec["primary_" + key] = check[key]
+
+
+def observe_timed_repeat(rec, times, states, check):
+    for key in ("dense_error", "interior_dense_error", "endpoint_error"):
+        rec[key] = max(rec[key], check[key])
+    h = check["trajectory_sha256"]
+    if h != rec["trajectory_sha256"] and not any(v["trajectory_sha256"] == h for v in rec["trajectory_variants"]):
+        rec["trajectory_variants"].append({
+            "trajectory_sha256": h, "requested_times": np.asarray(times, dtype=np.float64).tolist(),
+            "requested_states": np.asarray(states, dtype=np.float64).tolist()})
+
+
+def check_output_path(path: pathlib.Path):
+    original = pathlib.Path(__file__).resolve().parents[1] / "results"
+    resolved = path.resolve()
+    if resolved == original or original in resolved.parents:
+        raise SystemExit("Historical results are immutable; choose a new repair output path.")
+    if path.exists():
+        raise SystemExit(f"Refusing to overwrite an existing output: {path}")
+
 
 DIFFRAX_DENSE_CASES = set(CASES_NEW) | {"IMEX-5", "IMEX-6", "ADV-1", "ADV-4"}
 FFT_META = {
@@ -538,103 +641,107 @@ def run_scipy_arm(c: dict[str, Any], method: str, arm_name: str, wall_cap: float
     family = "bdf_sparse" if method == "BDF" else ("irk_sparse" if method == "Radau" else "erk")
     perm = "full_rhs_sparse_jac" if is_stiff else "full_rhs_only"
     rows = []
-
-    for lvl, rtol in enumerate(RTOLS):
+    for rtol in RTOLS:
+        rec = base_record(c, arm_name, family, perm, rtol)
         atol = 0.01 * rtol
-        def _solve_once(cap: float):
+        attempt_phase = ["none"]
+
+        def solve_once(phase):
+            attempt_phase[0] = phase
+            phase_begin(phase, wall_cap, c, arm_name, rtol)
+            timer = threading.Timer(wall_cap, lambda: os._exit(124))
+            timer.daemon = True
+            timer.start()
             t0 = time.perf_counter()
-            calls = [0]
-            def fun(t, y):
-                calls[0] += 1
-                if (calls[0] & 15) == 0 and (time.perf_counter() - t0) > cap:
-                    raise WallCapExceeded()
-                return nl(t, y) + st(t, y)
-            kwargs: dict[str, Any] = dict(method=method, t_eval=c["times"], rtol=rtol, atol=atol)
-            if is_stiff:
-                def jac(t, y):
-                    if (time.perf_counter() - t0) > cap:
-                        raise WallCapExceeded()
-                    return (dnj(t, y) + stj(t, y)).tocsc()
-                kwargs["jac"] = jac
-            sol = scipy.integrate.solve_ivp(fun, (0.0, c["T"]), c["y0"], **kwargs)
-            dt = time.perf_counter() - t0
-            return sol, dt
-
-        status = "success"
-        msg = "ok"
-        sol = None
-        cold_dt = 0.0
-        try:
-            tracemalloc.start()
-            sol, cold_dt = _solve_once(wall_cap)
-            _, peak_bytes = tracemalloc.get_traced_memory()
-            tracemalloc.stop()
-        except WallCapExceeded:
-            tracemalloc.stop()
-            status, msg, cold_dt, peak_bytes = "timeout", f"wall_cap_{wall_cap}s", wall_cap, 0
-        except Exception as e:
-            if tracemalloc.is_tracing():
-                tracemalloc.stop()
-            status, msg, peak_bytes = "failed", str(e)[:200], 0
-
-        if status == "success" and (sol is None or not sol.success):
-            status = "incomplete"
-            msg = str(getattr(sol, "message", "solver_failed"))[:200]
-
-        if status != "success":
-            rows.append({
-                "ecosystem": "python", "arm": arm_name, "family": family, "permission": perm,
-                "observer_policy": "dense_interpolant_no_step_clip",
-                "case": c["case"], "cohort": c["cohort"], "n": c["n"], "level": lvl, "rtol": rtol, "steps": 0,
-                "status": status, "message": msg, "reference_proxy": c["reference_proxy"],
-                "cold_wall_seconds": cold_dt, "warm_wall_seconds": None, "timed_samples": [],
-            })
-            continue
-
-        states = sol.y.T
-        ok, de, ie, ee, h = compute_errors(states, c["ref_y"])
-        if not ok:
-            rows.append({
-                "ecosystem": "python", "arm": arm_name, "family": family, "permission": perm,
-                "observer_policy": "dense_interpolant_no_step_clip",
-                "case": c["case"], "cohort": c["cohort"], "n": c["n"], "level": lvl, "rtol": rtol, "steps": 0,
-                "status": "failed", "message": "nonfinite_or_shape", "reference_proxy": c["reference_proxy"],
-                "cold_wall_seconds": cold_dt, "warm_wall_seconds": None, "timed_samples": [],
-            })
-            continue
-
-        # Multi-repeat warm timing for fast/moderate solves
-        samples = [cold_dt]
-        n_rep = 5 if cold_dt < 0.25 else (3 if cold_dt < 1.0 else 0)
-        if n_rep > 0:
             try:
-                _solve_once(wall_cap)  # 1 warmup
-                samples = []
-                for _ in range(n_rep):
-                    _, dti = _solve_once(wall_cap)
-                    samples.append(dti)
-            except Exception:
-                pass
-        warm_dt = float(statistics.median(samples))
-        rows.append({
-            "ecosystem": "python", "arm": arm_name, "family": family, "permission": perm,
-            "observer_policy": "dense_interpolant_no_step_clip",
-            "case": c["case"], "cohort": c["cohort"], "n": c["n"], "level": lvl, "rtol": rtol, "steps": 0,
-            "status": "success", "message": "ok",
-            "dense_error": de, "interior_dense_error": ie, "endpoint_error": ee,
-            "reference_proxy": c["reference_proxy"],
-            "cold_wall_seconds": cold_dt, "warm_wall_seconds": warm_dt, "timed_samples": samples,
-            "alloc_calls": None, "alloc_bytes": int(peak_bytes),
-            "work": {
+                def check_cap():
+                    if time.perf_counter() - t0 > wall_cap:
+                        raise WallCapExceeded(f"wall_cap_{wall_cap}s")
+                def fun(t, y):
+                    check_cap()
+                    return nl(t, y) + st(t, y)
+                kwargs = dict(method=method, t_eval=c["times"], rtol=rtol, atol=atol)
+                if is_stiff:
+                    def jac(t, y):
+                        check_cap()
+                        return (dnj(t, y) + stj(t, y)).tocsc()
+                    kwargs["jac"] = jac
+                sol = scipy.integrate.solve_ivp(fun, (0.0, c["T"]), c["y0"], **kwargs)
+                # Materialize physical requested output before stopping the solve timer.
+                states = np.ascontiguousarray(sol.y.T, dtype=np.float64)
+                times = np.asarray(sol.t, dtype=np.float64).copy()
+                dt = time.perf_counter() - t0
+                if dt > wall_cap:
+                    raise WallCapExceeded(f"wall_cap_{wall_cap}s")
+                return sol, times, states, dt
+            finally:
+                timer.cancel()
+                phase_end()
+
+        try:
+            sol, times, states, dt = solve_once("first_solve")
+            rec["first_solve_wall_seconds"] = dt
+            primary = validate_sample(c, times, states, sol.success, dt, "first_solve")
+            rec["repeat_validation"].append(primary)
+            if primary["status"] != "success":
+                rec.update(status="incomplete", message="primary_status_clock_or_trajectory_failed")
+                rows.append(rec)
+                continue
+            add_primary(rec, c, times, states, primary)
+            samples = []
+            for k in range(REPEATS):
+                sr, tr, yr, dr = solve_once(f"timed_repeat_{k}")
+                vr = validate_sample(c, tr, yr, sr.success, dr, f"timed_repeat_{k}", primary["trajectory_sha256"])
+                rec["repeat_validation"].append(vr)
+                if vr["status"] != "success":
+                    raise RuntimeError(f"repeat_{k}_status_clock_or_trajectory_failed")
+                observe_timed_repeat(rec, tr, yr, vr)
+                samples.append(dr)
+            if not samples:
+                samples = [dt]
+            rec.update(status="success", message="ok", timed_samples=samples,
+                       warm_wall_seconds=float(statistics.median(samples)), timed_repeats_validated=True)
+            rec["work"] = {
                 "accepted_steps": None, "rejected_steps": None,
-                "rhs_evals": int(getattr(sol, "nfev", 0)),
-                "linear_rhs_evals": 0,
-                "jac_evals": int(getattr(sol, "njev", 0)),
-                "linear_setups": int(getattr(sol, "nlu", 0)),
-                "linear_iters": 0,
-            },
-            "trajectory_sha256": h,
-        })
+                "rhs_evals": int(sol.nfev) if hasattr(sol, "nfev") else None,
+                "linear_rhs_evals": None,
+                "jac_evals": int(sol.njev) if hasattr(sol, "njev") else None,
+                "linear_setups": int(sol.nlu) if hasattr(sol, "nlu") else None,
+                "linear_solves": None, "linear_iters": None,
+            }
+            if ALLOC_AUDIT:
+                # Separate invocation: never mix tracing overhead into timing samples.
+                try:
+                    tracemalloc.start()
+                    sa, ta, ya, da = solve_once("allocation_audit")
+                    _, peak = tracemalloc.get_traced_memory()
+                    va = validate_sample(c, ta, ya, sa.success, da, "allocation_audit", primary["trajectory_sha256"])
+                    rec["allocation_validation"] = va
+                    if va["status"] == "success":
+                        rec["peak_traced_bytes"] = int(peak)
+                        rec["allocation_scope"] = "measurement_wrapper_including_" + TIMING_SCOPE
+                        rec["allocation_metric"] = "python_tracemalloc_peak_bytes"
+                    rec["allocation_status"] = va["status"]
+                except Exception as exc:
+                    rec["allocation_status"] = "failed"
+                    rec["allocation_message"] = str(exc)[:200]
+                finally:
+                    tracemalloc.stop()
+        except WallCapExceeded as exc:
+            if not rec["repeat_validation"] or rec["repeat_validation"][-1]["phase"] != attempt_phase[0]:
+                rec["repeat_validation"].append({"phase": attempt_phase[0], "status": "timeout",
+                    "complete": False, "clock_matches_requested": None, "trajectory_sha256": None,
+                    "dense_error": None, "wall_seconds": None, "message": str(exc)[:200]})
+            rec.update(status="timeout", message=str(exc), timed_samples=[], warm_wall_seconds=None,
+                       timed_repeats_validated=False)
+        except Exception as exc:
+            if not rec["repeat_validation"] or rec["repeat_validation"][-1]["phase"] != attempt_phase[0]:
+                rec["repeat_validation"].append({"phase": attempt_phase[0], "status": "failed",
+                    "complete": False, "clock_matches_requested": None, "trajectory_sha256": None,
+                    "dense_error": None, "wall_seconds": None, "message": str(exc)[:200]})
+            rec.update(status="failed", message=str(exc)[:200], timed_samples=[], warm_wall_seconds=None,
+                       timed_repeats_validated=False)
+        rows.append(rec)
     return rows
 
 
@@ -674,7 +781,7 @@ def run_diffrax_worker(c: dict[str, Any], arm_name: str, wall_cap: float, tmp_ou
                 max_steps=MAX_STEPS,
                 throw=False,
             )
-            return sol.ys, sol.result, sol.stats["num_accepted_steps"], sol.stats["num_rejected_steps"]
+            return sol.ts, sol.ys, sol.result, sol.stats["num_accepted_steps"], sol.stats["num_rejected_steps"]
     elif arm_name == "diffrax_kencarp4_fft_jit":
         family, perm = "ark_fft", "fixed_linear_G_fft"
         nx, ny, nspec = FFT_META[cid]
@@ -740,136 +847,86 @@ def run_diffrax_worker(c: dict[str, Any], arm_name: str, wall_cap: float, tmp_ou
                 throw=False,
             )
             ys_phys = jax.vmap(to_phys)(sol.ys)
-            return ys_phys, sol.result, sol.stats["num_accepted_steps"], sol.stats["num_rejected_steps"]
+            return sol.ts, ys_phys, sol.result, sol.stats["num_accepted_steps"], sol.stats["num_rejected_steps"]
     else:
         raise ValueError(f"Unknown diffrax arm: {arm_name}")
 
-    def emit(fh, rec: dict[str, Any]) -> None:
+    def emit(fh, rec):
         fh.write(json.dumps(rec, separators=(",", ":"), allow_nan=False) + "\n")
         fh.flush()
 
-    with tmp_out.open("w", encoding="utf-8") as fh:
-        # 1-step JIT compilation warmup (t1 = min(1e-6, T)) guarded by 60s timer
-        jit_timer = threading.Timer(60.0, lambda: os._exit(124))
-        jit_timer.daemon = True
-        jit_timer.start()
-        t_jit0 = time.perf_counter()
+    def invoke(rtol, atol, t1, times, phase, cap):
+        phase_begin(phase, cap, c, arm_name, rtol)
+        timer = threading.Timer(cap, lambda: os._exit(124))
+        timer.daemon = True
+        timer.start()
+        t0 = time.perf_counter()
         try:
-            ys0, _, _, _ = _run_jit(
-                jnp.asarray(1e-2, dtype=jnp.float64),
-                jnp.asarray(1e-4, dtype=jnp.float64),
-                t1_warm_j,
-                ts_warm,
-            )
-            jax.block_until_ready(ys0)
-            jit_compile_s = time.perf_counter() - t_jit0
-        except Exception as e:
-            jit_timer.cancel()
-            for lvl, rtol in enumerate(RTOLS):
-                emit(fh, {
-                    "ecosystem": "python", "arm": arm_name, "family": family, "permission": perm,
-                    "observer_policy": "dense_interpolant_no_step_clip",
-                    "case": cid, "cohort": c["cohort"], "n": c["n"], "level": lvl, "rtol": rtol, "steps": 0,
-                    "status": "failed", "message": f"jit_failed: {str(e)[:160]}",
-                    "reference_proxy": c["reference_proxy"],
-                })
-            return 0
-        finally:
-            jit_timer.cancel()
-
-        for lvl, rtol in enumerate(RTOLS):
-            atol = 0.01 * rtol
-            rt_j = jnp.asarray(rtol, dtype=jnp.float64)
-            at_j = jnp.asarray(atol, dtype=jnp.float64)
-
-            lvl_timer = threading.Timer(wall_cap, lambda: os._exit(124))
-            lvl_timer.daemon = True
-            lvl_timer.start()
-            t0 = time.perf_counter()
-            ys, res_code, nacc, nrej = _run_jit(rt_j, at_j, t1_full_j, ts_j)
+            ts, ys, result, nacc, nrej = _run_jit(
+                jnp.asarray(rtol, dtype=jnp.float64), jnp.asarray(atol, dtype=jnp.float64), t1, times)
             jax.block_until_ready(ys)
+            ts_host = np.asarray(ts, dtype=np.float64)
+            ys_host = np.asarray(ys, dtype=np.float64)
             dt = time.perf_counter() - t0
-            lvl_timer.cancel()
+            if dt > cap:
+                raise WallCapExceeded(f"wall_cap_{cap}s")
+            return ts_host, ys_host, bool(result == diffrax.RESULTS.successful), int(nacc), int(nrej), dt
+        finally:
+            timer.cancel()
+            phase_end()
 
-            if dt > wall_cap:
-                emit(fh, {
-                    "ecosystem": "python", "arm": arm_name, "family": family, "permission": perm,
-                    "observer_policy": "dense_interpolant_no_step_clip",
-                    "case": cid, "cohort": c["cohort"], "n": c["n"], "level": lvl, "rtol": rtol, "steps": 0,
-                    "status": "timeout", "message": f"wall_cap_{wall_cap}s_exceeded_{dt:.2f}s",
-                    "reference_proxy": c["reference_proxy"],
-                    "cold_wall_seconds": jit_compile_s + dt, "warm_wall_seconds": None,
-                    "jit_compile_seconds": jit_compile_s, "timed_samples": [],
-                })
-                for rem_lvl in range(lvl + 1, len(RTOLS)):
-                    emit(fh, {
-                        "ecosystem": "python", "arm": arm_name, "family": family, "permission": perm,
-                        "observer_policy": "dense_interpolant_no_step_clip",
-                        "case": cid, "cohort": c["cohort"], "n": c["n"], "level": rem_lvl, "rtol": RTOLS[rem_lvl], "steps": 0,
-                        "status": "timeout", "message": "censored_after_coarser_rtol_wall_cap",
-                        "reference_proxy": c["reference_proxy"],
-                        "cold_wall_seconds": jit_compile_s + wall_cap, "warm_wall_seconds": None,
-                        "jit_compile_seconds": jit_compile_s, "timed_samples": [],
-                    })
-                return 0
-
-            if not bool(res_code == diffrax.RESULTS.successful):
-                emit(fh, {
-                    "ecosystem": "python", "arm": arm_name, "family": family, "permission": perm,
-                    "observer_policy": "dense_interpolant_no_step_clip",
-                    "case": cid, "cohort": c["cohort"], "n": c["n"], "level": lvl, "rtol": rtol, "steps": 0,
-                    "status": "incomplete", "message": f"diffrax_result_{res_code}",
-                    "reference_proxy": c["reference_proxy"],
-                    "cold_wall_seconds": jit_compile_s + dt, "warm_wall_seconds": None,
-                    "jit_compile_seconds": jit_compile_s, "timed_samples": [],
-                })
-                continue
-
-            states = np.asarray(ys, dtype=np.float64)
-            ok, de, ie, ee, h = compute_errors(states, c["ref_y"])
-            if not ok:
-                emit(fh, {
-                    "ecosystem": "python", "arm": arm_name, "family": family, "permission": perm,
-                    "observer_policy": "dense_interpolant_no_step_clip",
-                    "case": cid, "cohort": c["cohort"], "n": c["n"], "level": lvl, "rtol": rtol, "steps": 0,
-                    "status": "failed", "message": "nonfinite_or_shape", "reference_proxy": c["reference_proxy"],
-                })
-                continue
-
-            samples = [dt]
-            n_rep = 5 if dt < 0.25 else (3 if dt < 1.0 else 0)
-            if n_rep > 0:
-                ys_w, _, _, _ = _run_jit(rt_j, at_j, t1_full_j, ts_j)
-                jax.block_until_ready(ys_w)
+    with tmp_out.open("w", encoding="utf-8") as fh:
+        try:
+            _, _, _, _, _, warmup_s = invoke(1e-2, 1e-4, t1_warm_j, ts_warm, "compile_warmup", WARMUP_CAP)
+        except Exception as exc:
+            for rtol in RTOLS:
+                rec = base_record(c, arm_name, family, perm, rtol)
+                rec.update(status="failed", message=f"warmup_failed: {str(exc)[:160]}")
+                emit(fh, rec)
+            return 0
+        for rtol in RTOLS:
+            rec = base_record(c, arm_name, family, perm, rtol)
+            rec["warmup_wall_seconds"] = warmup_s
+            rec["warmup_scope"] = "short_solve_including_possible_compilation"
+            try:
+                ts, ys, ok, nacc, nrej, dt = invoke(rtol, 0.01 * rtol, t1_full_j, ts_j, "first_solve", wall_cap)
+                rec["first_solve_wall_seconds"] = dt
+                primary = validate_sample(c, ts, ys, ok, dt, "first_solve")
+                rec["repeat_validation"].append(primary)
+                if primary["status"] != "success":
+                    rec.update(status="incomplete", message="primary_status_clock_or_trajectory_failed")
+                    emit(fh, rec)
+                    continue
+                add_primary(rec, c, ts, ys, primary)
                 samples = []
-                for _ in range(n_rep):
-                    t1 = time.perf_counter()
-                    ys_r, _, _, _ = _run_jit(rt_j, at_j, t1_full_j, ts_j)
-                    jax.block_until_ready(ys_r)
-                    samples.append(time.perf_counter() - t1)
-            warm_dt = float(statistics.median(samples))
-            emit(fh, {
-                "ecosystem": "python", "arm": arm_name, "family": family, "permission": perm,
-                "observer_policy": "dense_interpolant_no_step_clip",
-                "case": cid, "cohort": c["cohort"], "n": c["n"], "level": lvl, "rtol": rtol, "steps": 0,
-                "status": "success", "message": "ok",
-                "dense_error": de, "interior_dense_error": ie, "endpoint_error": ee,
-                "reference_proxy": c["reference_proxy"],
-                "cold_wall_seconds": jit_compile_s + warm_dt, "warm_wall_seconds": warm_dt,
-                "jit_compile_seconds": jit_compile_s, "timed_samples": samples,
-                "alloc_calls": None, "alloc_bytes": None,
-                "work": {
-                    "accepted_steps": int(nacc), "rejected_steps": int(nrej),
-                    "rhs_evals": None, "linear_rhs_evals": None, "jac_evals": None, "linear_setups": None, "linear_iters": 0,
-                },
-                "trajectory_sha256": h,
-            })
+                for k in range(REPEATS):
+                    tr, yr, okr, _, _, dr = invoke(rtol, 0.01 * rtol, t1_full_j, ts_j, f"timed_repeat_{k}", wall_cap)
+                    vr = validate_sample(c, tr, yr, okr, dr, f"timed_repeat_{k}", primary["trajectory_sha256"])
+                    rec["repeat_validation"].append(vr)
+                    if vr["status"] != "success":
+                        raise RuntimeError(f"repeat_{k}_status_clock_or_trajectory_failed")
+                    observe_timed_repeat(rec, tr, yr, vr)
+                    samples.append(dr)
+                if not samples:
+                    samples = [dt]
+                rec.update(status="success", message="ok", timed_samples=samples,
+                           warm_wall_seconds=float(statistics.median(samples)), timed_repeats_validated=True)
+                rec["work"] = {"accepted_steps": nacc, "rejected_steps": nrej,
+                               "rhs_evals": None, "linear_rhs_evals": None, "jac_evals": None,
+                               "linear_setups": None, "linear_solves": None, "linear_iters": None}
+                if arm_name.endswith("_fft_jit"):
+                    rec["linear_backend"] = "custom_LinearDiagRootFinder_spectral_diagonal"
+            except WallCapExceeded as exc:
+                rec.update(status="timeout", message=str(exc), timed_samples=[], warm_wall_seconds=None)
+            except Exception as exc:
+                rec.update(status="failed", message=str(exc)[:200], timed_samples=[], warm_wall_seconds=None)
+            emit(fh, rec)
     return 0
 
 
 def run_diffrax_arms(c: dict[str, Any], wall_cap: float) -> list[dict[str, Any]]:
     cid = c["case"]
-    rows: list[dict[str, Any]] = []
+    rows = []
     specs = [
         ("diffrax_kencarp4_jit", "ark_dense_jit", "fixed_linear_G_dense_jit",
          cid in DIFFRAX_DENSE_CASES and c["supported_fixed_l"], "non_fixed_L_or_n_exceeds_dense_xla_limit"),
@@ -878,127 +935,110 @@ def run_diffrax_arms(c: dict[str, Any], wall_cap: float) -> list[dict[str, Any]]
         ("diffrax_kencarp4_fft_jit", "ark_fft", "fixed_linear_G_fft",
          cid in FFT_META, "non_periodic_separable"),
     ]
-    for arm_name, family, perm, eligible, unsup_msg in specs:
-        if not eligible:
-            for lvl, rtol in enumerate(RTOLS):
-                rows.append({
-                    "ecosystem": "python", "arm": arm_name, "family": family, "permission": perm,
-                    "observer_policy": "dense_interpolant_no_step_clip",
-                    "case": cid, "cohort": c["cohort"], "n": c["n"], "level": lvl, "rtol": rtol, "steps": 0,
-                    "status": "unsupported", "message": unsup_msg,
-                    "reference_proxy": c["reference_proxy"],
-                })
+    for arm, family, permission, eligible, reason in specs:
+        if SELECTED_ARMS and arm not in SELECTED_ARMS:
             continue
-
-        fd, tmp_name = tempfile.mkstemp(prefix=f"dfx_{cid}_{arm_name}_", suffix=".jsonl", dir="/tmp")
+        if not eligible:
+            for rtol in RTOLS:
+                rec = base_record(c, arm, family, permission, rtol)
+                rec.update(status="unsupported", message=reason)
+                rows.append(rec)
+            continue
+        fd, name = tempfile.mkstemp(prefix=f"rdi_repair_{cid}_{arm}_", suffix=".jsonl")
         os.close(fd)
-        tmp_path = pathlib.Path(tmp_name)
+        tmp_path = pathlib.Path(name)
+        cmd = [sys.executable, "-B", str(pathlib.Path(__file__).resolve()),
+               "--diffrax-worker", cid, arm, str(wall_cap), str(tmp_path),
+               "--repo-root", str(ROOT), "--reference-dir", str(V2_DIR), "--fixtures", str(FIX_DIR),
+               "--repeats", str(REPEATS), "--warmup-cap", str(WARMUP_CAP)]
+        for rtol in RTOLS:
+            cmd.extend(["--rtol", repr(rtol)])
+        if WATCHDOG_STATE is not None:
+            cmd.extend(["--watchdog-state", str(WATCHDOG_STATE)])
         timed_out = False
+        stderr = ""
         try:
-            cmd = [
-                sys.executable, "-B", str(pathlib.Path(__file__).resolve()),
-                "--diffrax-worker", cid, arm_name, str(wall_cap), str(tmp_path),
-            ]
-            proc = subprocess.run(cmd, timeout=90.0, capture_output=True, text=True)
-            if proc.returncode == 124:
-                timed_out = True
-            elif proc.returncode != 0:
-                timed_out = False
+            proc = subprocess.run(cmd, timeout=WARMUP_CAP + len(RTOLS) * (REPEATS + 1) * wall_cap + 30,
+                                  capture_output=True, text=True)
+            timed_out = proc.returncode == 124
+            stderr = proc.stderr[-600:] if proc.returncode else ""
         except subprocess.TimeoutExpired:
             timed_out = True
-
-        done_rows: list[dict[str, Any]] = []
-        if tmp_path.exists():
-            for line in tmp_path.read_text(encoding="utf-8").splitlines():
-                line = line.strip()
-                if line:
-                    try:
-                        done_rows.append(json.loads(line))
-                    except json.JSONDecodeError:
-                        pass
+        done = []
+        try:
+            for line in tmp_path.read_text().splitlines():
+                try:
+                    done.append(json.loads(line))
+                except json.JSONDecodeError:
+                    break
+        finally:
             tmp_path.unlink(missing_ok=True)
-
-        rows.extend(done_rows)
-        start_lvl = len(done_rows)
-        for lvl in range(start_lvl, len(RTOLS)):
-            msg = f"wall_cap_{wall_cap}s" if (timed_out and lvl == start_lvl) else (
-                "censored_after_coarser_rtol_wall_cap" if timed_out else "worker_aborted"
-            )
-            rows.append({
-                "ecosystem": "python", "arm": arm_name, "family": family, "permission": perm,
-                "observer_policy": "dense_interpolant_no_step_clip",
-                "case": cid, "cohort": c["cohort"], "n": c["n"], "level": lvl, "rtol": RTOLS[lvl], "steps": 0,
-                "status": "timeout" if timed_out else "failed",
-                "message": msg,
-                "reference_proxy": c["reference_proxy"],
-                "cold_wall_seconds": wall_cap, "warm_wall_seconds": None, "timed_samples": [],
-            })
+            phase_end()
+        rows.extend(done)
+        completed = {r["rtol"] for r in done}
+        for rtol in RTOLS:
+            if rtol in completed:
+                continue
+            rec = base_record(c, arm, family, permission, rtol)
+            rec.update(status="timeout" if timed_out else "failed",
+                       message="worker_deadline_or_censored" if timed_out else "worker_aborted",
+                       worker_stderr=stderr)
+            rows.append(rec)
     return rows
 
 
 def main() -> int:
+    global ROOT, V2_DIR, FIX_DIR, RTOLS, SELECTED_ARMS, REPEATS, WARMUP_CAP, ALLOC_AUDIT, WATCHDOG_STATE
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="")
     ap.add_argument("--self-verify", action="store_true")
     ap.add_argument("--wall-cap", type=float, default=8.0)
-    ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--warmup-cap", type=float, default=60.0)
+    ap.add_argument("--repeats", type=int, default=3)
+    ap.add_argument("--alloc-audit", action="store_true")
+    ap.add_argument("--repo-root", type=pathlib.Path, default=ROOT)
+    ap.add_argument("--reference-dir", type=pathlib.Path)
+    ap.add_argument("--fixtures", type=pathlib.Path)
+    ap.add_argument("--watchdog-state", type=pathlib.Path)
+    ap.add_argument("--case", action="append", choices=ALL_CASES)
+    ap.add_argument("--arm", action="append", choices=sorted(set(SCIPY_ARMS) | DIFFRAX_ARMS))
+    ap.add_argument("--rtol", type=float, action="append")
     ap.add_argument("--diffrax-worker", nargs=4, metavar=("CASE", "ARM", "WALL_CAP", "TMP_OUT"))
     args = ap.parse_args()
-
+    if not 0 < args.wall_cap <= 8 or not 0 < args.warmup_cap <= 60 or not 0 <= args.repeats <= 10:
+        ap.error("Require 0 < wall-cap <= 8, 0 < warmup-cap <= 60, 0 <= repeats <= 10")
+    if args.rtol and any(not math.isfinite(x) or x <= 0 for x in args.rtol):
+        ap.error("rtol must be finite and positive")
+    ROOT = args.repo_root.resolve()
+    V2_DIR = args.reference_dir or ROOT / "research/vigilode_rdi/V2"
+    FIX_DIR = args.fixtures or V2_DIR / "fixtures"
+    RTOLS = list(dict.fromkeys(args.rtol or DEFAULT_RTOLS))
+    SELECTED_ARMS = set(args.arm or [])
+    REPEATS, WARMUP_CAP, ALLOC_AUDIT, WATCHDOG_STATE = args.repeats, args.warmup_cap, args.alloc_audit, args.watchdog_state
     refs = json.loads((V2_DIR / "REFERENCES.json").read_text())["cases"]
-
     if args.diffrax_worker:
-        cid, arm_name, wcap_s, tmp_s = args.diffrax_worker
-        c = load_case(cid, refs)
-        return run_diffrax_worker(c, arm_name, float(wcap_s), pathlib.Path(tmp_s))
-
+        cid, arm, cap, output = args.diffrax_worker
+        return run_diffrax_worker(load_case(cid, refs), arm, float(cap), pathlib.Path(output))
     if not args.out:
-        raise SystemExit("--out is required")
-
-    cases = [load_case(cid, refs) for cid in ALL_CASES]
-    out_path = pathlib.Path(args.out)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-
+        ap.error("--out is required")
+    out = pathlib.Path(args.out)
+    check_output_path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    cases = [load_case(cid, refs) for cid in (args.case or ALL_CASES)]
     if args.self_verify:
-        return self_verify(cases, out_path)
-
-    existing_by_case: dict[str, list[dict[str, Any]]] = {}
-    if args.resume and out_path.exists():
-        for line in out_path.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            r = json.loads(line)
-            existing_by_case.setdefault(r["case"], []).append(r)
-
-    completed_cases = {cid for cid, rs in existing_by_case.items() if len(rs) == 90}
-    total = 0
-    mode_rows = []
-    for c in cases:
-        if c["case"] in completed_cases:
-            mode_rows.extend(existing_by_case[c["case"]])
-
-    with out_path.open("w", encoding="utf-8") as fh:
-        for r in mode_rows:
-            fh.write(json.dumps(r, separators=(",", ":"), allow_nan=False) + "\n")
-            total += 1
-        fh.flush()
-        if completed_cases:
-            print(json.dumps({"ecosystem": "python", "resumed_cases": sorted(completed_cases), "rows_preserved": total}), flush=True)
-
+        return self_verify(cases, out)
+    with out.open("x", encoding="utf-8") as fh:
         for c in cases:
-            if c["case"] in completed_cases:
-                continue
-            batch = []
-            batch.extend(run_scipy_arm(c, "Radau", "scipy_radau_sparse", args.wall_cap))
-            batch.extend(run_scipy_arm(c, "BDF", "scipy_bdf_sparse", args.wall_cap))
-            batch.extend(run_scipy_arm(c, "DOP853", "scipy_dop853", args.wall_cap))
-            batch.extend(run_diffrax_arms(c, args.wall_cap))
-            for r in batch:
-                fh.write(json.dumps(r, separators=(",", ":"), allow_nan=False) + "\n")
-                total += 1
-            fh.flush()
-            print(json.dumps({"ecosystem": "python", "case": c["case"], "rows_written": total}), flush=True)
+            for arm, method in SCIPY_ARMS.items():
+                if SELECTED_ARMS and arm not in SELECTED_ARMS:
+                    continue
+                for rec in run_scipy_arm(c, method, arm, args.wall_cap):
+                    fh.write(json.dumps(rec, separators=(",", ":"), allow_nan=False) + "\n")
+                    fh.flush()
+            for rec in run_diffrax_arms(c, args.wall_cap):
+                fh.write(json.dumps(rec, separators=(",", ":"), allow_nan=False) + "\n")
+                fh.flush()
+            print(json.dumps({"ecosystem": "python", "case": c["case"], "done": True}), flush=True)
     return 0
 
 

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Collect fresh same-window Core-0 warm timings for all 8 VigilODE Rust native arms.
+"""Collect validated timings and physical trajectories from the preserved Rust binary.
 
-Reads the 2,320 verified native calibration rows from RDI V2 local reproduction,
-verifies binary SHA-256 and exact trajectory hashes on fresh Core-0 executions of
-all usable (E + d <= 1e-4) cells, computes interior dense errors on the exact 12-point
-RDI clock, attaches 15-block replay_001 cross-check medians where available, and emits
-unified JSONL matching the external 4-ecosystem schema.
+Uses the 2,320 native calibration rows only to select case/arm/settings. Every
+selected row is executed again, including historical failures. Binary identity,
+completion, the requested clock and every timed trajectory are checked. Distinct
+finite trajectories are retained and their maximum error is reported. Historical
+15-block replay medians remain separately labelled diagnostics. Unknown allocations
+remain null. Cold process latency is unmeasured.
+The internal timer includes backend/workspace setup and physical requested output.
 """
 from __future__ import annotations
 
@@ -13,6 +15,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import pathlib
 import statistics
 import subprocess
@@ -22,8 +25,9 @@ from typing import Any
 
 import numpy as np
 
-WT = pathlib.Path("/home/cosmosapjw/worktrees/vigilode-rdi-local-bench-20261203")
-BIN_PATH = pathlib.Path("/home/cosmosapjw/vigilode-preserved/20261203-rdi-v2/rdi_validation")
+WT = pathlib.Path(__file__).resolve().parents[4]
+BIN_PATH: pathlib.Path | None = None
+MEASUREMENT_SCHEMA = "RDI-external-measurement-v2"
 EXPECTED_BIN_SHA256 = "deedef50a7f7f74d275e126cfc43646185a4ccd03f4395d2c8e7ecee5853139a"
 CAL_METRICS = WT / "research/vigilode_rdi/local_benchmark/runtime/results/calibration_001/METRICS.jsonl"
 REPLAY_TIMING = WT / "research/vigilode_rdi/local_benchmark/runtime/results/replay_001/TIMING.jsonl"
@@ -75,13 +79,13 @@ def normalize_work(w: dict[str, Any] | None) -> dict[str, Any]:
         "accepted_steps": w.get("accepted_steps"),
         "rejected_steps": w.get("rejected_steps"),
         "rhs_evals": w.get("rhs_evaluations", w.get("rhs_calls")),
-        "linear_rhs_evals": w.get("linear_matvecs", 0),
-        "jac_evals": w.get("jacobian_builds", 0),
-        "linear_setups": w.get("direct_factorizations", 0),
-        "linear_iters": w.get("linear_iterations", 0),
-        "jvp_calls": w.get("jvp_calls", 0),
-        "linear_solves": w.get("linear_solves", 0),
-        "linear_matvecs": w.get("linear_matvecs", 0),
+        "linear_rhs_evals": w.get("linear_matvecs"),
+        "jac_evals": w.get("jacobian_builds"),
+        "linear_setups": w.get("direct_factorizations"),
+        "linear_iters": w.get("linear_iterations"),
+        "jvp_calls": w.get("jvp_calls"),
+        "linear_solves": w.get("linear_solves"),
+        "linear_matvecs": w.get("linear_matvecs"),
     }
 
 
@@ -103,206 +107,167 @@ def load_replay_medians() -> dict[tuple[str, str, int], float]:
 def invoke_once(case: str, arm: str, rtol: float, steps: int, wall_cap: float) -> tuple[dict[str, Any], float]:
     cmd = [str(BIN_PATH), "solve", case, arm, f"{rtol:.17g}", str(int(steps))]
     t0 = time.perf_counter()
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=max(wall_cap + 15.0, 30.0))
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=wall_cap + 5.0)
     proc_dt = time.perf_counter() - t0
     if proc.returncode != 0:
         raise RuntimeError(f"rdi_validation failed rc={proc.returncode}: {proc.stderr[:200]}")
     return json.loads(proc.stdout), proc_dt
 
 
+def validate_sample(d: dict[str, Any], reference: dict[str, Any], cap: float,
+                    expected_hash: str | None = None) -> dict[str, Any]:
+    result = {"status": d.get("status", "missing_status"), "valid": False, "complete": False}
+    if result["status"] != "success":
+        return dict(result, reason="solver_not_successful")
+    if d.get("times") != reference["times"] or d.get("final_t") != reference["times"][-1]:
+        return dict(result, reason="clock_or_final_time_mismatch")
+    result["complete"] = True
+    try:
+        ok, de, ie, ee = compute_errors(d.get("states", []), np.asarray(reference["states"]))
+    except (TypeError, ValueError):
+        return dict(result, reason="nonfinite_or_shape")
+    if not ok or not all(math.isfinite(v) for v in (de, ie, ee)):
+        return dict(result, reason="nonfinite_or_shape")
+    if d["states"][0] != reference["states"][0]:
+        return dict(result, reason="initial_state_mismatch")
+    wall = d.get("wall_seconds")
+    if not isinstance(wall, (int, float)) or not math.isfinite(wall) or wall <= 0:
+        return dict(result, reason="invalid_timer")
+    h = traj_sha256(d["states"])
+    result.update(wall_seconds=wall, dense_error=de, interior_dense_error=ie,
+                  endpoint_error=ee, trajectory_sha256=h, clock_valid=True)
+    if wall > cap:
+        return dict(result, status="timeout", reason="solve_wall_cap_exceeded")
+    return dict(result, valid=True, reason="validated",
+                trajectory_matches_primary=(h == expected_hash) if expected_hash is not None else True)
+
+
+def safe_invoke(case: str, arm: str, rtol: float, steps: int, cap: float) -> tuple[dict[str, Any], float]:
+    start = time.perf_counter()
+    try:
+        return invoke_once(case, arm, rtol, steps, cap)
+    except subprocess.TimeoutExpired:
+        return {"status": "timeout", "message": "external_process_watchdog"}, time.perf_counter() - start
+    except (RuntimeError, json.JSONDecodeError) as exc:
+        return {"status": "failed", "message": str(exc)[:300]}, time.perf_counter() - start
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--out", required=True)
+    global WT, BIN_PATH, CAL_METRICS, REPLAY_TIMING, REFS_PATH
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--out", required=True, type=pathlib.Path)
+    ap.add_argument("--repo-root", type=pathlib.Path, default=WT)
+    ap.add_argument("--binary", type=pathlib.Path, default=os.environ.get("VIGILODE_RDI_BINARY"))
+    ap.add_argument("--expected-binary-sha256", default=EXPECTED_BIN_SHA256)
+    ap.add_argument("--reference-dir", type=pathlib.Path)
+    ap.add_argument("--calibration", type=pathlib.Path)
+    ap.add_argument("--case", action="append", dest="cases")
+    ap.add_argument("--arm", action="append", choices=sorted(ARM_META), dest="arms")
+    ap.add_argument("--rtol", action="append", type=float, dest="rtols")
+    ap.add_argument("--steps", action="append", type=int)
+    ap.add_argument("--repeats", type=int, default=3)
     ap.add_argument("--wall-cap", type=float, default=8.0)
     args = ap.parse_args()
-
+    if args.binary is None:
+        ap.error("--binary or VIGILODE_RDI_BINARY is required; no implicit host executable")
+    if not (0 < args.wall_cap <= 8 and 1 <= args.repeats <= 15):
+        ap.error("require 0 < wall-cap <= 8 and 1 <= repeats <= 15")
+    if args.out.exists():
+        ap.error("output exists; choose a fresh output to preserve evidence")
+    WT = args.repo_root.resolve()
+    BIN_PATH = pathlib.Path(args.binary).resolve()
+    CAL_METRICS = args.calibration or WT / "research/vigilode_rdi/local_benchmark/runtime/results/calibration_001/METRICS.jsonl"
+    REPLAY_TIMING = WT / "research/vigilode_rdi/local_benchmark/runtime/results/replay_001/TIMING.jsonl"
+    REFS_PATH = (args.reference_dir or WT / "research/vigilode_rdi/V2") / "REFERENCES.json"
     actual_sha = sha256_file(BIN_PATH)
-    if actual_sha != EXPECTED_BIN_SHA256:
-        raise SystemExit(f"Binary SHA-256 mismatch: {actual_sha} != {EXPECTED_BIN_SHA256}")
-
-    refs_raw = json.loads(REFS_PATH.read_text(encoding="utf-8"))["cases"]
-    refs = {cid: np.asarray(v["states"], dtype=np.float64) for cid, v in refs_raw.items()}
-    case_n = {cid: int(v["n"]) for cid, v in refs_raw.items()}
+    if actual_sha != args.expected_binary_sha256:
+        ap.error(f"binary SHA mismatch: {actual_sha}")
+    refs = json.loads(REFS_PATH.read_text())["cases"]
+    if args.cases and set(args.cases) - refs.keys():
+        ap.error("unknown case selection")
+    rows = [json.loads(line) for line in CAL_METRICS.read_text().splitlines() if line.strip()]
+    selected = [r for r in rows if r["arm"] in ARM_META
+                and (not args.cases or r["case"] in args.cases)
+                and (not args.arms or r["arm"] in args.arms)
+                and (not args.rtols or any(math.isclose(float(r["rtol"]), x, rel_tol=1e-12, abs_tol=0) for x in args.rtols))
+                and (not args.steps or int(r.get("steps", 0)) in args.steps)]
+    if not selected:
+        ap.error("selection has no calibration rows")
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    counts: dict[str, int] = {}
+    ref_sha = sha256_file(REFS_PATH)
     replay_meds = load_replay_medians()
-
-    native_rows = []
-    with CAL_METRICS.open("r", encoding="utf-8") as f:
-        for line in f:
-            r = json.loads(line)
-            if not r["arm"].startswith("sundials_"):
-                native_rows.append(r)
-
-    out_path = pathlib.Path(args.out)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-
-    retimed_count = 0
-    traj_mismatches = 0
-    by_case_done: dict[str, int] = {}
-
-    with out_path.open("w", encoding="utf-8") as fh:
-        for r in native_rows:
-            cid = r["case"]
-            arm = r["arm"]
-            lvl = int(r["level"])
-            rtol = float(r["rtol"])
-            steps = int(r.get("steps", 0))
-            cohort = r["cohort"]
-            n_dim = case_n[cid]
-            ref_proxy = float(r.get("reference_proxy", refs_raw[cid]["reference_proxy"]))
+    with args.out.open("x", encoding="utf-8") as fh:
+        for row in selected:
+            cid, arm = row["case"], row["arm"]
+            ref = refs[cid]
             fam, perm, obs = ARM_META[arm]
-            replay_med = replay_meds.get((cid, arm, lvl))
-
-            if r.get("status") != "success" or r.get("metric_status") != "verified":
-                rec = {
-                    "ecosystem": "rust_vigilode",
-                    "arm": arm,
-                    "family": fam,
-                    "permission": perm,
-                    "observer_policy": obs,
-                    "case": cid,
-                    "cohort": cohort,
-                    "n": n_dim,
-                    "level": lvl,
-                    "rtol": rtol,
-                    "steps": steps,
-                    "status": str(r.get("status", "failed")).strip(),
-                    "message": str(r.get("message", "")),
-                    "reference_proxy": ref_proxy,
-                    "cold_wall_seconds": r.get("complete_seconds") or r.get("wall_seconds"),
-                    "warm_wall_seconds": None,
-                    "process_wall_seconds": r.get("process_wall_seconds"),
-                    "replay_15block_median_wall_seconds": replay_med,
-                    "timed_samples": [],
-                    "alloc_calls": 0,
-                    "alloc_bytes": 0,
-                    "alloc_audit_source": "VG-1_CountingAlloc_contract",
-                    "fresh_retimed": False,
-                    "work": normalize_work(r.get("work")),
-                }
-                fh.write(json.dumps(rec, allow_nan=False) + "\n")
-                continue
-
-            cal_err = float(r["error"])
-            cal_end_err = float(r["endpoint_error"])
-            cal_wall = float(r["wall_seconds"])
-            cal_complete = float(r.get("complete_seconds") or cal_wall)
-            cal_proc = float(r.get("process_wall_seconds") or cal_complete)
-            cal_sha = r.get("trajectory_sha256")
-            is_usable = (cal_err + ref_proxy) <= 1e-4 and cal_wall <= args.wall_cap
-
-            if not is_usable:
-                rec = {
-                    "ecosystem": "rust_vigilode",
-                    "arm": arm,
-                    "family": fam,
-                    "permission": perm,
-                    "observer_policy": obs,
-                    "case": cid,
-                    "cohort": cohort,
-                    "n": n_dim,
-                    "level": lvl,
-                    "rtol": rtol,
-                    "steps": steps,
-                    "status": "success",
-                    "message": "ok_calibration_non_usable",
-                    "dense_error": cal_err,
-                    "interior_dense_error": None,
-                    "endpoint_error": cal_end_err,
-                    "reference_proxy": ref_proxy,
-                    "cold_wall_seconds": cal_complete,
-                    "warm_wall_seconds": cal_wall,
-                    "process_wall_seconds": cal_proc,
-                    "replay_15block_median_wall_seconds": replay_med,
-                    "timed_samples": [cal_wall],
-                    "alloc_calls": 0,
-                    "alloc_bytes": 0,
-                    "alloc_audit_source": "VG-1_CountingAlloc_contract",
-                    "fresh_retimed": False,
-                    "work": normalize_work(r.get("work")),
-                    "trajectory_sha256": cal_sha,
-                }
-                fh.write(json.dumps(rec, allow_nan=False) + "\n")
-                continue
-
-            # Fresh Core-0 multi-repeat warm timing in same host window
-            n_rep = 3 if cal_wall < 0.05 else (2 if cal_wall < 0.25 else 1)
-            do_warmup = cal_wall < 0.25
-
-            first_d, first_pdt = invoke_once(cid, arm, rtol, steps, args.wall_cap)
-            ok_e, de, ie, ee = compute_errors(first_d["states"], refs[cid])
-            tsha = traj_sha256(first_d["states"])
-            if cal_sha and tsha != cal_sha:
-                traj_mismatches += 1
-            if not ok_e or first_d.get("status") != "success":
-                raise RuntimeError(f"Fresh native replay failed on {cid} {arm} lvl={lvl}")
-
-            samples_warm: list[float] = []
-            samples_complete: list[float] = []
-            samples_proc: list[float] = []
-
-            if do_warmup:
-                # first_d served as warmup
-                for _ in range(n_rep):
-                    dk, pdtk = invoke_once(cid, arm, rtol, steps, args.wall_cap)
-                    samples_warm.append(float(dk["wall_seconds"]))
-                    samples_complete.append(float(dk.get("complete_seconds") or dk["wall_seconds"]))
-                    samples_proc.append(float(pdtk))
-            else:
-                samples_warm.append(float(first_d["wall_seconds"]))
-                samples_complete.append(float(first_d.get("complete_seconds") or first_d["wall_seconds"]))
-                samples_proc.append(float(first_pdt))
-
-            warm_s = float(statistics.median(samples_warm))
-            cold_s = float(statistics.median(samples_complete))
-            proc_s = float(statistics.median(samples_proc))
-            retimed_count += 1
-
-            rec = {
-                "ecosystem": "rust_vigilode",
-                "arm": arm,
-                "family": fam,
-                "permission": perm,
-                "observer_policy": obs,
-                "case": cid,
-                "cohort": cohort,
-                "n": n_dim,
-                "level": lvl,
-                "rtol": rtol,
-                "steps": steps,
-                "status": "success",
-                "message": "ok",
-                "dense_error": de,
-                "interior_dense_error": ie,
-                "endpoint_error": ee,
-                "reference_proxy": ref_proxy,
-                "cold_wall_seconds": cold_s,
-                "warm_wall_seconds": warm_s,
-                "process_wall_seconds": proc_s,
-                "replay_15block_median_wall_seconds": replay_med,
-                "timed_samples": samples_warm,
-                "alloc_calls": 0,
-                "alloc_bytes": 0,
-                "alloc_audit_source": "VG-1_CountingAlloc_contract",
-                "fresh_retimed": True,
-                "trajectory_matches_calibration": (cal_sha == tsha) if cal_sha else None,
-                "work": normalize_work(first_d.get("work")),
-                "trajectory_sha256": tsha,
+            rec: dict[str, Any] = {
+                "measurement_schema": MEASUREMENT_SCHEMA, "ecosystem": "rust_vigilode",
+                "case": cid, "arm": arm, "cohort": "new" if cid.startswith("H") else "historical",
+                "n": ref["n"], "family": fam, "permission": perm, "observer_policy": obs,
+                "rtol": float(row["rtol"]), "steps": int(row.get("steps", 0)), "level": int(row["level"]),
+                "reference_proxy": ref["reference_proxy"], "reference_sha256": ref_sha,
+                "binary_sha256": actual_sha, "timing_authority": "diagnostic_only",
+                "timing_scope": "solver_setup_integration_requested_output",
+                "timing_scope_detail": "includes fresh backend/workspace, integration, physical requested output; excludes process launch, model construction, JSON I/O",
+                "cold_wall_seconds": None, "cold_measurement_status": "not_measured",
+                "warm_wall_seconds": None, "first_solve_wall_seconds": None, "warmup_wall_seconds": None,
+                "wall_cap_seconds": args.wall_cap, "process_watchdog_seconds": args.wall_cap + 5,
+                "alloc_calls": None, "alloc_bytes": None, "peak_traced_bytes": None,
+                "allocation_scope": "not_measured", "alloc_audit_source": "not_instrumented_in_this_campaign",
+                "timed_samples": [], "repeat_validation": [], "timed_repeats_validated": False,
+                "fresh_retimed": False, "status": "not_run", "work": normalize_work(None),
+                "trajectory_variants": [], "error_aggregation": "max_over_primary_and_validated_timed_repeats",
+                "replay_15block_median_wall_seconds": replay_meds.get((cid, arm, int(row["level"]))),
             }
-            fh.write(json.dumps(rec, allow_nan=False) + "\n")
-            by_case_done[cid] = by_case_done.get(cid, 0) + 1
-            if retimed_count % 200 == 0:
-                fh.flush()
-                print(json.dumps({"ecosystem": "rust_vigilode", "retimed_usable": retimed_count, "traj_mismatches": traj_mismatches}), flush=True)
-
-    print(json.dumps({
-        "ecosystem": "rust_vigilode",
-        "done": True,
-        "total_rows": len(native_rows),
-        "retimed_usable": retimed_count,
-        "traj_mismatches": traj_mismatches,
-        "binary_sha256": actual_sha,
-    }), flush=True)
-    return 0
+            first, process_s = safe_invoke(cid, arm, rec["rtol"], rec["steps"], args.wall_cap)
+            primary = validate_sample(first, ref, args.wall_cap)
+            rec.update(status=first.get("status", "failed"), message=first.get("message", ""),
+                       first_solve_wall_seconds=first.get("wall_seconds"), first_process_wall_seconds=process_s,
+                       primary_validation=primary, work=normalize_work(first.get("work")))
+            if primary["valid"]:
+                rec.update(requested_times=first["times"], requested_states=first["states"],
+                           trajectory_sha256=primary["trajectory_sha256"], dense_error=primary["dense_error"],
+                           interior_dense_error=primary["interior_dense_error"], endpoint_error=primary["endpoint_error"],
+                           warmup_wall_seconds=first["wall_seconds"],
+                           primary_dense_error=primary["dense_error"], primary_interior_dense_error=primary["interior_dense_error"],
+                           primary_endpoint_error=primary["endpoint_error"],
+                           trajectory_matches_calibration=primary["trajectory_sha256"] == row.get("trajectory_sha256"))
+                process_samples = []
+                for sample_index in range(args.repeats):
+                    d, pdt = safe_invoke(cid, arm, rec["rtol"], rec["steps"], args.wall_cap)
+                    check = validate_sample(d, ref, args.wall_cap, primary["trajectory_sha256"])
+                    check.update(sample_index=sample_index, process_wall_seconds=pdt)
+                    rec["repeat_validation"].append(check)
+                    if not check["valid"]:
+                        rec.update(status="repeat_validation_failed", message=check["reason"])
+                        rec["failed_repeat_output"] = d
+                        break
+                    for metric in ("dense_error", "interior_dense_error", "endpoint_error"):
+                        rec[metric] = max(rec[metric], check[metric])
+                    if not check["trajectory_matches_primary"] and not any(v["trajectory_sha256"] == check["trajectory_sha256"] for v in rec["trajectory_variants"]):
+                        rec["trajectory_variants"].append({"trajectory_sha256": check["trajectory_sha256"],
+                            "requested_times": d["times"], "requested_states": d["states"]})
+                    rec["timed_samples"].append(check["wall_seconds"])
+                    process_samples.append(pdt)
+                if len(rec["timed_samples"]) == args.repeats:
+                    rec.update(status="success", message="validated_all_timed_repeats", fresh_retimed=True,
+                               timed_repeats_validated=True, warm_wall_seconds=statistics.median(rec["timed_samples"]),
+                               process_wall_seconds=statistics.median(process_samples))
+                else:
+                    rec["rejected_timing_samples"] = rec["timed_samples"]
+                    rec["timed_samples"] = []
+            else:
+                rec["status"] = primary["status"] if primary["status"] != "success" else "validation_failed"
+                rec["message"] = primary["reason"]
+                rec["unvalidated_driver_output"] = first
+            counts[rec["status"]] = counts.get(rec["status"], 0) + 1
+            fh.write(json.dumps(rec, allow_nan=False, separators=(",", ":")) + "\n")
+            fh.flush()
+    print(json.dumps({"schema": MEASUREMENT_SCHEMA, "rows": len(selected), "dispositions": counts,
+                      "binary_sha256": actual_sha, "output": str(args.out)}))
+    return 0 if not any(k in counts for k in ("failed", "validation_failed", "repeat_validation_failed")) else 1
 
 
 if __name__ == "__main__":

@@ -1,0 +1,55 @@
+{
+  "schema": "RDI-repair-final-verification-v1",
+  "status": "PASS",
+  "meaning": "finite measurement/preservation correctness; not universal solver accuracy or performance",
+  "contract_test_methods": 10,
+  "contract_test_log": "test_archive_roundtrip_and_reference_identity (test_measurement_contract.ContractTests.test_archive_roundtrip_and_reference_identity) ... ok\ntest_changed_valid_repeat_preserved_with_worst_error (test_measurement_contract.ContractTests.test_changed_valid_repeat_preserved_with_worst_error) ... ok\ntest_clock_initial_state_nonfinite_and_shape_rejected (test_measurement_contract.ContractTests.test_clock_initial_state_nonfinite_and_shape_rejected) ... ok\ntest_failed_primary_cannot_hide_behind_successful_repeat (test_measurement_contract.ContractTests.test_failed_primary_cannot_hide_behind_successful_repeat) ... ok\ntest_failed_repeat_and_over_cap_times_rejected (test_measurement_contract.ContractTests.test_failed_repeat_and_over_cap_times_rejected) ... ok\ntest_missing_or_nonboolean_completion_flags_are_rejected (test_measurement_contract.ContractTests.test_missing_or_nonboolean_completion_flags_are_rejected) ... ok\ntest_same_physical_floats_deduplicate_across_json_number_formats (test_measurement_contract.ContractTests.test_same_physical_floats_deduplicate_across_json_number_formats) ... ok\ntest_sidecar_corruption_and_metadata_mismatch_rejected (test_measurement_contract.ContractTests.test_sidecar_corruption_and_metadata_mismatch_rejected) ... ok\ntest_unobserved_allocation_zero_and_fabricated_cold_rejected (test_measurement_contract.ContractTests.test_unobserved_allocation_zero_and_fabricated_cold_rejected) ... ok\ntest_valid_trajectory_and_error_envelope (test_measurement_contract.ContractTests.test_valid_trajectory_and_error_envelope) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.006s\n\nOK\n",
+  "rust_sample_checks": [
+    {
+      "name": "rust_valid_sample",
+      "pass": true
+    },
+    {
+      "name": "rust_solver_failure_rejected",
+      "pass": true
+    },
+    {
+      "name": "rust_wrong_clock_rejected",
+      "pass": true
+    },
+    {
+      "name": "rust_wrong_final_time_rejected",
+      "pass": true
+    },
+    {
+      "name": "rust_wrong_initial_rejected",
+      "pass": true
+    },
+    {
+      "name": "rust_nonfinite_rejected",
+      "pass": true
+    },
+    {
+      "name": "rust_wrong_shape_rejected",
+      "pass": true
+    },
+    {
+      "name": "rust_over_cap_rejected",
+      "pass": true
+    },
+    {
+      "name": "rust_invalid_timer_rejected",
+      "pass": true
+    },
+    {
+      "name": "rust_finite_hash_variant_not_a_solver_failure",
+      "pass": true
+    }
+  ],
+  "archive_roundtrip": {
+    "status": "verified",
+    "rows": 35,
+    "timed_samples": 79,
+    "artifacts": 63
+  }
+}

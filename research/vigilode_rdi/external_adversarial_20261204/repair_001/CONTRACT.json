@@ -1,0 +1,50 @@
+{
+  "id": "RDI-external-adapter-measurement-preservation-repair-001",
+  "authority": "Owner selected workstream 1 on 2026-12-04 Asia/Seoul",
+  "base_commit": "c155d0fc5aaeea626d5c45c3f26a28a0671c954b",
+  "measured_rust_source": "71f474088370cec3e75c4262ae48e2b3e6dab5c8",
+  "scope": [
+    "C FFT current shifted-system callback",
+    "truthful timing/allocation/work telemetry",
+    "per-repeat result validation",
+    "canonical physical requested trajectory preservation",
+    "portable input/dependency/build closure",
+    "bounded regression and affected-arm reruns"
+  ],
+  "historical_results_policy": "Original results, REPORT_KO.md, SUMMARY.json and upstream RDI SSOT are immutable; corrected evidence is in repair_001.",
+  "production_policy": "Production crates, solver defaults, original G0 and closed DAG are unchanged.",
+  "assertion_tested": "On finite frozen fixtures custom FFT inverse uses current sigma and satisfies residual b-(I-sigma L)x; every admitted timed sample has validated completion, clocks, finite shape and trajectory.",
+  "measurement_schema": "RDI-external-measurement-v2",
+  "common_fields": {
+    "timing_scope": "solver_setup_integration_requested_output, or an explicitly different scope when setup is excluded",
+    "cold_wall_seconds": "null when fresh-process lifecycle not measured",
+    "first_solve_wall_seconds": "measured first solve duration",
+    "warmup_wall_seconds": "measured warmup duration, may include compilation; not pure JIT",
+    "unknown_counters": "null",
+    "allocation": "named metric with phase and instrumentation; peak memory is separate",
+    "requested_times": "canonical actual requested clocks",
+    "requested_states": "canonical physical output or verified sidecar",
+    "repeat_validation": "status, completion, shape/finite/clock/error and canonical-trajectory agreement for every timed sample"
+  },
+  "resource_bounds": {
+    "threads_per_process": 1,
+    "solve_wall_cap_seconds": 8,
+    "external_command_timeouts_required": true,
+    "unit_wall_budget_seconds": 7200,
+    "raw_output_budget_bytes": 2147483648,
+    "full_five_ecosystem_campaign": false
+  },
+  "acceptance": [
+    "Stale-gamma mutant fails independent residual test; current-gamma passes distinct shifts",
+    "Preserved-source C/Fortran clean build with compiler/link argv and binary hashes",
+    "Representative native/C/Fortran/Julia/Python sample records pass schema and independently recomputed errors",
+    "Historical output bytes unchanged",
+    "Inputs/dependencies/source/locks/commands and tested-range limits preserved",
+    "Local backup, commit and remote contents verified"
+  ],
+  "non_claims": [
+    "No new whole-population ranking from a smoke subset",
+    "No fresh-process cold latency from synthetic warmup+solve",
+    "No universal solver correctness or promotion"
+  ]
+}

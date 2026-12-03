@@ -1,0 +1,512 @@
+{
+  "schema": "RDI-external-repro-preservation-v1",
+  "captured_utc": "2026-12-03T21:28:38.521747+00:00",
+  "result_commit": "c155d0fc5aaeea626d5c45c3f26a28a0671c954b",
+  "measured_native_solver_source_commit": "71f474088370cec3e75c4262ae48e2b3e6dab5c8",
+  "historical_environment_lock": {
+    "schema": "RDI-external-adversarial-env-lock-v1",
+    "timestamp_utc": "2026-12-03T17:17:39.811775+00:00",
+    "git_base_commit": "64135d786f96406a107c922f3079b7634cf81bed",
+    "git_branch": "research/vigilode-rdi-local-bench-20261203",
+    "references_sha256": "cf4c084e29496736aeb648f68958354a37b4cded529130c5aeebb7fef4d33ee7",
+    "preserved_rust_binary": "/home/cosmosapjw/vigilode-preserved/20261203-rdi-v2/rdi_validation",
+    "preserved_rust_binary_sha256": "deedef50a7f7f74d275e126cfc43646185a4ccd03f4395d2c8e7ecee5853139a",
+    "host": {
+      "cpu_model": "AMD Ryzen 9 5900X 12-Core Processor",
+      "logical_cpus": 24,
+      "kernel": "7.0.0-44-generic",
+      "pinned_cpu_core": 0,
+      "timing_authority": "diagnostic_only"
+    },
+    "compilers_and_libs": {
+      "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
+      "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "gfortran": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "fftw3": "3.3.10",
+      "libsundials_dev": "6.4.1+dfsg1-3build4"
+    },
+    "fortran_dependency_sha256": {
+      "irkc.f90": "725a827ab1ab25ae84c99c2fb5a1a4d1f9bad0d08d66805f8565bd7e4c297e7d",
+      "pirock.zip": "a080d60b7e9139767a0d91caa75f3f0407bf2f10e0f1ed7830f3d067f60505c8",
+      "pirock_src/researchdata/pirock.f": "77c7e8b5fba20908be4a15c1a6170f2e7602bc374f3ed7f296b9f49ff331c651",
+      "pirock_src/researchdata/decsol.f": "da948678a939bf4f98774edb1ca02380decda3ae97f212e38704ae92deeae01f",
+      "rodas.f": "d6caa9f2ac734d71ae3798ad4f73bc8d72ce3486c2b4cfc75d9b0c9986f5e602",
+      "dc_lapack.f": "7bc629c0df1d627afa19829c61aa1ee7d7ac08a07b277cd0dd894b6b726ceeb9",
+      "libsundials-fortran-dev_6.4.1+dfsg1-3build4_amd64.deb": "89d25cb307970ef55b6689eaff3eb2e6069f3abdc96cb1a0ad793d35a90eb28e"
+    },
+    "julia": {
+      "bin": "/home/cosmosapjw/.juliaup/bin/julia",
+      "version": "julia version 1.12.7",
+      "project_dir": "/tmp/rdi_external_adversarial_20261204/julia_proj",
+      "manifest_sha256": "e912c49862d5f093a1192705a605ea05ce58020f575bc74fa193864531e68ae9"
+    },
+    "python": {
+      "bin": "/tmp/rdi_external_adversarial_20261204/py_venv/bin/python",
+      "packages": {
+        "python": "3.13.7",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "jax": "0.12.1",
+        "jaxlib": "0.12.1",
+        "diffrax": "0.7.2",
+        "equinox": "0.13.8",
+        "lineax": "0.1.1",
+        "optimistix": "0.1.0"
+      }
+    }
+  },
+  "capture_git_head": "c155d0fc5aaeea626d5c45c3f26a28a0671c954b",
+  "capture_git_status": "?? research/vigilode_rdi/external_adversarial_20261204/repro/\n",
+  "current_compilers": {
+    "gcc": {
+      "argv": [
+        "gcc",
+        "--version"
+      ],
+      "returncode": 0,
+      "stdout": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+      "stderr": ""
+    },
+    "gfortran": {
+      "argv": [
+        "gfortran",
+        "--version"
+      ],
+      "returncode": 0,
+      "stdout": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+      "stderr": ""
+    },
+    "rustc": {
+      "argv": [
+        "rustc",
+        "--version"
+      ],
+      "returncode": 0,
+      "stdout": "rustc 1.99.0 (b940084d7 2026-09-28)\n",
+      "stderr": ""
+    },
+    "cargo": {
+      "argv": [
+        "cargo",
+        "--version"
+      ],
+      "returncode": 0,
+      "stdout": "cargo 1.99.0 (5f94df478 2026-08-27)\n",
+      "stderr": ""
+    }
+  },
+  "binaries": [
+    {
+      "path": "/tmp/rdi_external_adversarial_20261204/rdi_c_sundials_bench",
+      "sha256": "53cf9c9545062775b6535fd3e9168198ad7b397a02a94836cac4d87629678622",
+      "bytes": 78416,
+      "ldd": {
+        "argv": [
+          "ldd",
+          "/tmp/rdi_external_adversarial_20261204/rdi_c_sundials_bench"
+        ],
+        "returncode": 0,
+        "stdout": "\tlinux-vdso.so.1 (0x000071ba93679000)\n\tlibsundials_arkode.so.5 => /lib/x86_64-linux-gnu/libsundials_arkode.so.5 (0x000071ba93585000)\n\tlibsundials_cvode.so.6 => /lib/x86_64-linux-gnu/libsundials_cvode.so.6 (0x000071ba93523000)\n\tlibsundials_sunlinsolklu.so.4.4.1 => /lib/x86_64-linux-gnu/libsundials_sunlinsolklu.so.4.4.1 (0x000071ba93509000)\n\tlibfftw3.so.3 => /lib/x86_64-linux-gnu/libfftw3.so.3 (0x000071ba93200000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000071ba93117000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000071ba92e00000)\n\tlibsundials_sunmatrixsparse.so.4 => /lib/x86_64-linux-gnu/libsundials_sunmatrixsparse.so.4 (0x000071ba934eb000)\n\tlibklu.so.2 => /lib/x86_64-linux-gnu/libklu.so.2 (0x000071ba934c0000)\n\t/lib64/ld-linux-x86-64.so.2 (0x000071ba9367b000)\n\tlibamd.so.3 => /lib/x86_64-linux-gnu/libamd.so.3 (0x000071ba934b3000)\n\tlibcolamd.so.3 => /lib/x86_64-linux-gnu/libcolamd.so.3 (0x000071ba934aa000)\n\tlibbtf.so.2 => /lib/x86_64-linux-gnu/libbtf.so.2 (0x000071ba934a2000)\n\tlibsuitesparseconfig.so.7 => /lib/x86_64-linux-gnu/libsuitesparseconfig.so.7 (0x000071ba9349d000)\n\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000071ba9346f000)\n\tlibgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1 (0x000071ba930c1000)\n",
+        "stderr": ""
+      },
+      "shared_dependencies": [
+        {
+          "path": "/lib/x86_64-linux-gnu/libsundials_arkode.so.5",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libsundials_arkode.so.5.4.1",
+          "sha256": "25f125b86aa6634b8089bc89ed90340bd52907dbe81e830218526844d9c0ad74"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libsundials_cvode.so.6",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libsundials_cvode.so.6.4.1",
+          "sha256": "6c84f0caf8f85026563b52349c47a17bd65196b95f7f76a9112032aceb473558"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libsundials_sunlinsolklu.so.4.4.1",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libsundials_sunlinsolklu.so.4.4.1",
+          "sha256": "8253698bff7a54a7225af8cf6cc8270107b768644898aa1a8ae8dc90ce2b2b16"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libfftw3.so.3",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libfftw3.so.3.6.10",
+          "sha256": "b5cc02c4d360b5b20111cb0a251f8368af8c9ce3145357f5ba54c51ac4ca9b35"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libm.so.6",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+          "sha256": "5dcc4d25466e29ca390ed6fabb371c69b65dff6fa4e91c34561057a020d6994a"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libc.so.6",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+          "sha256": "755a371e86cc9f564ab54f66140747700fb0a103f698f659f2060f707897e09a"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libsundials_sunmatrixsparse.so.4",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libsundials_sunmatrixsparse.so.4.4.1",
+          "sha256": "5d467c94dbf6744599ff3a8caa4a2bfe3eba9c4562d46e4ed1428a2f9491053d"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libklu.so.2",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libklu.so.2.3.2",
+          "sha256": "40affe6ff14811a9605a5b8eb4accd02667fe1567e0e95f7f5292a0854c07bdb"
+        },
+        {
+          "path": "/lib64/ld-linux-x86-64.so.2",
+          "resolved": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+          "sha256": "5fc0940888e9d2e1a00e66d6b1a559c36364ee867683652e1074fa576952cc3f"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libamd.so.3",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libamd.so.3.3.1",
+          "sha256": "242ddc8b1812397afccec6c435f099b7acbd477ab12534e3c84a84386032cfa4"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libcolamd.so.3",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libcolamd.so.3.3.2",
+          "sha256": "2c50410c2e57b719fd797106e291bb98771f02fd737c948ef93b3c27e0127456"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libbtf.so.2",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libbtf.so.2.3.1",
+          "sha256": "19c2cb196d76604d9c1d81d2069fc0bdfe726caf6939545b4969d40225127b9b"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libsuitesparseconfig.so.7",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libsuitesparseconfig.so.7.6.1",
+          "sha256": "e1619265d8ad8e3f04902aebc2e415c5c3f1f9d0595fb948f29c60218a334679"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libgcc_s.so.1",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+          "sha256": "d93224d2b0dab4247598be683adca02f5cf00586f99c187579cd7e92058fb7cb"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libgomp.so.1",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libgomp.so.1.0.0",
+          "sha256": "135f3c8f006d2fe5e68e51281c7974cb991a03de3bfb3593d68d174dfcf854d1"
+        }
+      ]
+    },
+    {
+      "path": "/tmp/rdi_external_adversarial_20261204/rdi_fortran_bench",
+      "sha256": "998902ff681cd3cab4256c391bdbb3048e093aa9e7594038eada836392ce740a",
+      "bytes": 434296,
+      "ldd": {
+        "argv": [
+          "ldd",
+          "/tmp/rdi_external_adversarial_20261204/rdi_fortran_bench"
+        ],
+        "returncode": 0,
+        "stdout": "\tlinux-vdso.so.1 (0x00007e21ec940000)\n\tlibsundials_farkode_mod.so.5 => /lib/x86_64-linux-gnu/libsundials_farkode_mod.so.5 (0x00007e21ec852000)\n\tlibsundials_arkode.so.5 => /lib/x86_64-linux-gnu/libsundials_arkode.so.5 (0x00007e21ec799000)\n\tlibsundials_fsunlinsolklu_mod.so.4 => /lib/x86_64-linux-gnu/libsundials_fsunlinsolklu_mod.so.4 (0x00007e21ec782000)\n\tlibfftw3.so.3 => /lib/x86_64-linux-gnu/libfftw3.so.3 (0x00007e21ec400000)\n\tliblapack.so.3 => /lib/x86_64-linux-gnu/liblapack.so.3 (0x00007e21ebc00000)\n\tlibblas.so.3 => /lib/x86_64-linux-gnu/libblas.so.3 (0x00007e21ec713000)\n\tlibgfortran.so.5 => /lib/x86_64-linux-gnu/libgfortran.so.5 (0x00007e21eb800000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007e21ec62a000)\n\tlibmvec.so.1 => /lib/x86_64-linux-gnu/libmvec.so.1 (0x00007e21ec307000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007e21eb400000)\n\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007e21ec2d9000)\n\tlibsundials_sunlinsolklu.so.4.4.1 => /lib/x86_64-linux-gnu/libsundials_sunlinsolklu.so.4.4.1 (0x00007e21ec2bf000)\n\tlibopenblas.so.0 => /lib/x86_64-linux-gnu/libopenblas.so.0 (0x00007e21e9020000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007e21ec942000)\n\tlibsundials_sunmatrixsparse.so.4 => /lib/x86_64-linux-gnu/libsundials_sunmatrixsparse.so.4 (0x00007e21ec2a3000)\n\tlibklu.so.2 => /lib/x86_64-linux-gnu/libklu.so.2 (0x00007e21ebbd5000)\n\tlibamd.so.3 => /lib/x86_64-linux-gnu/libamd.so.3 (0x00007e21ec296000)\n\tlibcolamd.so.3 => /lib/x86_64-linux-gnu/libcolamd.so.3 (0x00007e21ec28d000)\n\tlibbtf.so.2 => /lib/x86_64-linux-gnu/libbtf.so.2 (0x00007e21ec287000)\n\tlibsuitesparseconfig.so.7 => /lib/x86_64-linux-gnu/libsuitesparseconfig.so.7 (0x00007e21ec282000)\n\tlibgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1 (0x00007e21ebb7f000)\n",
+        "stderr": ""
+      },
+      "shared_dependencies": [
+        {
+          "path": "/lib/x86_64-linux-gnu/libsundials_farkode_mod.so.5",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libsundials_farkode_mod.so.5.4.1",
+          "sha256": "0d94d090e315d6aaf92303a041d0b8a291a5a812c95c6bd45ee24f955c07e0c5"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libsundials_arkode.so.5",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libsundials_arkode.so.5.4.1",
+          "sha256": "25f125b86aa6634b8089bc89ed90340bd52907dbe81e830218526844d9c0ad74"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libsundials_fsunlinsolklu_mod.so.4",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libsundials_fsunlinsolklu_mod.so.4.4.1",
+          "sha256": "9a1e63048a4439d91d31618f8f00ad3bb2a34d55810296b9dce25c3ef7af6f22"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libfftw3.so.3",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libfftw3.so.3.6.10",
+          "sha256": "b5cc02c4d360b5b20111cb0a251f8368af8c9ce3145357f5ba54c51ac4ca9b35"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/liblapack.so.3",
+          "resolved": "/usr/lib/x86_64-linux-gnu/openblas-pthread/liblapack.so.3",
+          "sha256": "1e82245607c58d13405580c71b9b0134b5a952686ac861f979fc7a886ebd4229"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libblas.so.3",
+          "resolved": "/usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3",
+          "sha256": "8ba4a98f44d763c2e648755ef452025919e28633339f23ff605044de3483a25d"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libgfortran.so.5",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libgfortran.so.5.0.0",
+          "sha256": "342618ccfebe840446e4ef2b7893f4161b2084845e570f42d68a70bfde58a58d"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libm.so.6",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+          "sha256": "5dcc4d25466e29ca390ed6fabb371c69b65dff6fa4e91c34561057a020d6994a"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libmvec.so.1",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libmvec.so.1",
+          "sha256": "0d658201b7db51447c7b860f3d9eddb04017439955f7b13d28541d609012c32d"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libc.so.6",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+          "sha256": "755a371e86cc9f564ab54f66140747700fb0a103f698f659f2060f707897e09a"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libgcc_s.so.1",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+          "sha256": "d93224d2b0dab4247598be683adca02f5cf00586f99c187579cd7e92058fb7cb"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libsundials_sunlinsolklu.so.4.4.1",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libsundials_sunlinsolklu.so.4.4.1",
+          "sha256": "8253698bff7a54a7225af8cf6cc8270107b768644898aa1a8ae8dc90ce2b2b16"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libopenblas.so.0",
+          "resolved": "/usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so",
+          "sha256": "bfc7492adbf84a8f567720a9e1fae2afc18f3d817da233e7f4d453683485308e"
+        },
+        {
+          "path": "/lib64/ld-linux-x86-64.so.2",
+          "resolved": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+          "sha256": "5fc0940888e9d2e1a00e66d6b1a559c36364ee867683652e1074fa576952cc3f"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libsundials_sunmatrixsparse.so.4",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libsundials_sunmatrixsparse.so.4.4.1",
+          "sha256": "5d467c94dbf6744599ff3a8caa4a2bfe3eba9c4562d46e4ed1428a2f9491053d"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libklu.so.2",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libklu.so.2.3.2",
+          "sha256": "40affe6ff14811a9605a5b8eb4accd02667fe1567e0e95f7f5292a0854c07bdb"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libamd.so.3",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libamd.so.3.3.1",
+          "sha256": "242ddc8b1812397afccec6c435f099b7acbd477ab12534e3c84a84386032cfa4"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libcolamd.so.3",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libcolamd.so.3.3.2",
+          "sha256": "2c50410c2e57b719fd797106e291bb98771f02fd737c948ef93b3c27e0127456"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libbtf.so.2",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libbtf.so.2.3.1",
+          "sha256": "19c2cb196d76604d9c1d81d2069fc0bdfe726caf6939545b4969d40225127b9b"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libsuitesparseconfig.so.7",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libsuitesparseconfig.so.7.6.1",
+          "sha256": "e1619265d8ad8e3f04902aebc2e415c5c3f1f9d0595fb948f29c60218a334679"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libgomp.so.1",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libgomp.so.1.0.0",
+          "sha256": "135f3c8f006d2fe5e68e51281c7974cb991a03de3bfb3593d68d174dfcf854d1"
+        }
+      ]
+    },
+    {
+      "path": "/tmp/rdi_external_adversarial_20261204/libmalloc_counter.so",
+      "sha256": "542cd7d27b8838df9e2e7180637b480977f79db81e52ec7517ba52ca5eb608d8",
+      "bytes": 16544,
+      "ldd": {
+        "argv": [
+          "ldd",
+          "/tmp/rdi_external_adversarial_20261204/libmalloc_counter.so"
+        ],
+        "returncode": 0,
+        "stdout": "\tlinux-vdso.so.1 (0x000072c0b5056000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000072c0b4e00000)\n\t/lib64/ld-linux-x86-64.so.2 (0x000072c0b5058000)\n",
+        "stderr": ""
+      },
+      "shared_dependencies": [
+        {
+          "path": "/lib/x86_64-linux-gnu/libc.so.6",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+          "sha256": "755a371e86cc9f564ab54f66140747700fb0a103f698f659f2060f707897e09a"
+        },
+        {
+          "path": "/lib64/ld-linux-x86-64.so.2",
+          "resolved": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+          "sha256": "5fc0940888e9d2e1a00e66d6b1a559c36364ee867683652e1074fa576952cc3f"
+        }
+      ]
+    },
+    {
+      "path": "/home/cosmosapjw/vigilode-preserved/20261203-rdi-v2/rdi_validation",
+      "sha256": "deedef50a7f7f74d275e126cfc43646185a4ccd03f4395d2c8e7ecee5853139a",
+      "bytes": 7409680,
+      "ldd": {
+        "argv": [
+          "ldd",
+          "/home/cosmosapjw/vigilode-preserved/20261203-rdi-v2/rdi_validation"
+        ],
+        "returncode": 0,
+        "stdout": "\tlinux-vdso.so.1 (0x000076dcd6ccc000)\n\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000076dcd6c76000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000076dcd6517000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000076dcd6200000)\n\t/lib64/ld-linux-x86-64.so.2 (0x000076dcd6cce000)\n",
+        "stderr": ""
+      },
+      "shared_dependencies": [
+        {
+          "path": "/lib/x86_64-linux-gnu/libgcc_s.so.1",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+          "sha256": "d93224d2b0dab4247598be683adca02f5cf00586f99c187579cd7e92058fb7cb"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libm.so.6",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+          "sha256": "5dcc4d25466e29ca390ed6fabb371c69b65dff6fa4e91c34561057a020d6994a"
+        },
+        {
+          "path": "/lib/x86_64-linux-gnu/libc.so.6",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+          "sha256": "755a371e86cc9f564ab54f66140747700fb0a103f698f659f2060f707897e09a"
+        },
+        {
+          "path": "/lib64/ld-linux-x86-64.so.2",
+          "resolved": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+          "sha256": "5fc0940888e9d2e1a00e66d6b1a559c36364ee867683652e1074fa576952cc3f"
+        }
+      ]
+    }
+  ],
+  "dependency_files": {
+    "FIXTURE_FILES.json": {
+      "sha256": "3925a9aa347468a0f4e24eb9857292dcba09f9001bc20bd495f863102f7df58c",
+      "bytes": 30822
+    },
+    "fixtures.tar.gz": {
+      "sha256": "6a4ed00a7bbc43ce85ab3eee61a15e1c726855d46896bcbbe356999b25215f25",
+      "bytes": 3125519
+    },
+    "historical_sources/farkode_linsol_bridge.c": {
+      "sha256": "6362554097b7761f04b5ebe8d0997dcc172cdfcd723136554b9d6bc11b5781ea",
+      "bytes": 8614
+    },
+    "historical_sources/malloc_counter_preload.c": {
+      "sha256": "101095770028b0b8587398d58eb7c15a1ab152a1d81934e463b361e55a7520be",
+      "bytes": 5333
+    },
+    "julia/Manifest.toml": {
+      "sha256": "3bfc32ce7d5749acea854baefe4a718f99a5303e2fda3c33f3e9249019bc1df0",
+      "bytes": 62576
+    },
+    "julia/Project.toml": {
+      "sha256": "102ebb1570298625881bf266d79fb2edc84c52149393bfdd19ede5d142755392",
+      "bytes": 605
+    },
+    "python/ENVIRONMENT.json": {
+      "sha256": "3c679f3495837ab41af24919a34880738b4dcda61edc84dcd00f62d412c78081",
+      "bytes": 110537
+    },
+    "python/requirements.lock": {
+      "sha256": "dbb1ec8d8dca671c6ef3adb4e142dd720dff5a425794a76e142aafdfc5377fc2",
+      "bytes": 217
+    },
+    "vendor/fortran/FORTRAN_DEPS_SHA256SUMS": {
+      "sha256": "dcab46ffeba33d61442f6e927d9f2838cf13cf83683e3beaa2a0169bb6675cce",
+      "bytes": 622
+    },
+    "vendor/fortran/dc_lapack.f": {
+      "sha256": "7bc629c0df1d627afa19829c61aa1ee7d7ac08a07b277cd0dd894b6b726ceeb9",
+      "bytes": 56025
+    },
+    "vendor/fortran/irkc.f90": {
+      "sha256": "725a827ab1ab25ae84c99c2fb5a1a4d1f9bad0d08d66805f8565bd7e4c297e7d",
+      "bytes": 45347
+    },
+    "vendor/fortran/libsundials-fortran-dev_6.4.1+dfsg1-3build4_amd64.deb": {
+      "sha256": "89d25cb307970ef55b6689eaff3eb2e6069f3abdc96cb1a0ad793d35a90eb28e",
+      "bytes": 289330
+    },
+    "vendor/fortran/pirock.zip": {
+      "sha256": "a080d60b7e9139767a0d91caa75f3f0407bf2f10e0f1ed7830f3d067f60505c8",
+      "bytes": 87216
+    },
+    "vendor/fortran/pirock_src/Yareta-datacite.xml": {
+      "sha256": "c4f4c7e5e8faaa74cb78eb1987c415821823e0852482966792bab6ff5ec97f22",
+      "bytes": 5488
+    },
+    "vendor/fortran/pirock_src/researchdata/decsol.f": {
+      "sha256": "da948678a939bf4f98774edb1ca02380decda3ae97f212e38704ae92deeae01f",
+      "bytes": 31125
+    },
+    "vendor/fortran/pirock_src/researchdata/dr_bruss2dadv.f": {
+      "sha256": "19e9f33d5a7eb946fd2a70e19a6adb8caa80622b04dc4af1d2a9f88c4bd6f10c",
+      "bytes": 3291
+    },
+    "vendor/fortran/pirock_src/researchdata/dr_bruss2dnoise.f": {
+      "sha256": "4018e1d9005bbfa51a96e833cda4249db7d75b8b99bc22f0dd7fe75359861329",
+      "bytes": 3337
+    },
+    "vendor/fortran/pirock_src/researchdata/dr_bruss2dreac.f": {
+      "sha256": "cf144f8ea27bdad6a2f5b3184dc56037a5f7c2564a021d9cea35ba8b679861f1",
+      "bytes": 3296
+    },
+    "vendor/fortran/pirock_src/researchdata/dr_comb.f": {
+      "sha256": "407dbb481d2085b914510f99806d808bb2f5f5a5a47a334a23fdfe3b9ea1e153",
+      "bytes": 3397
+    },
+    "vendor/fortran/pirock_src/researchdata/dr_pides.f": {
+      "sha256": "a698afc403bedb0aff1c51e0d9324f0ea89dd147e6c958bfb0db0becc3f6b191",
+      "bytes": 3280
+    },
+    "vendor/fortran/pirock_src/researchdata/license.txt": {
+      "sha256": "840397ec1d255cd579bea159d62be1c8111b33606508e01e37ffac745ff12120",
+      "bytes": 2095
+    },
+    "vendor/fortran/pirock_src/researchdata/pb_bruss2dadv.f": {
+      "sha256": "d4fd4784e43f5615b337a086f86a852967de9f8e7e05e9bac8891490f08598c6",
+      "bytes": 9250
+    },
+    "vendor/fortran/pirock_src/researchdata/pb_bruss2dnoise.f": {
+      "sha256": "c13f809ce4a107a4e88a817049f26b5d010bd6f10454c5fc5b0a260d2e6a8fa2",
+      "bytes": 9850
+    },
+    "vendor/fortran/pirock_src/researchdata/pb_bruss2dreac.f": {
+      "sha256": "b9c66c52a86cafe7f767051e4d0fa009c83e2f281557d0b5ad9d62b7f3837f93",
+      "bytes": 7657
+    },
+    "vendor/fortran/pirock_src/researchdata/pb_comb.f": {
+      "sha256": "c1ecb5580693599f1d83f636021d0d5a2038e8e0791b96ea7408ed344bf2c759",
+      "bytes": 10706
+    },
+    "vendor/fortran/pirock_src/researchdata/pb_pides.f": {
+      "sha256": "5ee7817f352695e7cce71ee5ce57e1bf0bd80ed93aeb54290985225a79faceb9",
+      "bytes": 4716
+    },
+    "vendor/fortran/pirock_src/researchdata/pirock.f": {
+      "sha256": "77c7e8b5fba20908be4a15c1a6170f2e7602bc374f3ed7f296b9f49ff331c651",
+      "bytes": 45041
+    },
+    "vendor/fortran/pirock_src/researchdata/plotpides.m": {
+      "sha256": "732e570a329f23fb4f31cf6827cabde05cc28de6be7f5f8ef3fa59af418a7d92",
+      "bytes": 150
+    },
+    "vendor/fortran/pirock_src/researchdata/plotsol.m": {
+      "sha256": "dc067bb30050ca14fb26beb0a2ede46df87e742e099df621131e58b7028d2505",
+      "bytes": 580
+    },
+    "vendor/fortran/pirock_src/researchdata/rectp.f": {
+      "sha256": "ebde862ebc795101b1f9beb4bcd5b6cc100fcdffbd35de527b05df40f68d92f4",
+      "bytes": 122871
+    },
+    "vendor/fortran/pirock_src/researchdata/zufall.f": {
+      "sha256": "5fd7a40e4b9868a1f4e814e19fcb256ef7c8e5c5f13e573adbf270d4786215a9",
+      "bytes": 14059
+    },
+    "vendor/fortran/rodas.f": {
+      "sha256": "d6caa9f2ac734d71ae3798ad4f73bc8d72ce3486c2b4cfc75d9b0c9986f5e602",
+      "bytes": 38027
+    }
+  },
+  "python_lock_scope": "Exact installed distribution versions and direct_url metadata; package caches/wheels are not vendored; install requires compatible distribution sources.",
+  "julia_lock_scope": "Exact Project and Manifest preserved; Julia package cache/artifacts are not vendored.",
+  "licenses": {
+    "PIROCK": "vendor/fortran/pirock_src/researchdata/license.txt (MIT)",
+    "SUNDIALS": "copyright included in preserved Ubuntu .deb",
+    "IRKC": "Original source header retained; no separate license file existed in captured dependency directory.",
+    "RODAS_dc_lapack": "Original source author/version notices retained; no separate license file existed in captured dependency directory."
+  }
+}

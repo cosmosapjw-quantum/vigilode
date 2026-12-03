@@ -1,0 +1,129 @@
+{
+  "schema": "RDI-repair-python-julia-smoke-v1",
+  "tests": [
+    {
+      "name": "julia_tsit5_h01",
+      "command": [
+        "taskset",
+        "-c",
+        "0",
+        "/home/cosmosapjw/.juliaup/bin/julia",
+        "--startup-file=no",
+        "--project=/tmp/rdi_external_adversarial_20261204/julia_proj",
+        "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/harnesses/rdi_julia_sciml_bench.jl",
+        "--repo-root",
+        "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final_julia/julia_tsit5_h01.jsonl",
+        "--case",
+        "H01",
+        "--arm",
+        "julia_tsit5",
+        "--rtol",
+        "1e-6",
+        "--repeats",
+        "1",
+        "--wall-cap",
+        "8",
+        "--warmup-cap",
+        "60",
+        "--watchdog-state",
+        "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final_julia/julia_tsit5_h01.watchdog.json"
+      ],
+      "out": "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final_julia/julia_tsit5_h01.jsonl",
+      "exit_code": 0,
+      "elapsed_seconds": 64.29381689499132,
+      "watchdog_reason": null,
+      "rows": [
+        {
+          "case": "H01",
+          "arm": "julia_tsit5",
+          "status": "success",
+          "dense_error": 5.232868220742494e-08,
+          "first_solve_wall_seconds": 8.8106e-05,
+          "warmup_wall_seconds": 1.413697887,
+          "warm_wall_seconds": 8.2315e-05,
+          "trajectory_sha256": "4e8f25954c27c52ee67cc35f26f5322c210e425735a2dbef3711343c8f1f4924",
+          "alloc_bytes": null,
+          "peak_traced_bytes": null,
+          "linear_backend_diagnostic": {
+            "integrator_cache_type": "OrdinaryDiffEqTsit5.Tsit5Cache{Vector{Float64}, Vector{Float64}, Vector{Float64}, typeof(OrdinaryDiffEqCore.trivial_limiter!), typeof(OrdinaryDiffEqCore.trivial_limiter!), FastBroadcast.Serial}"
+          }
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "julia_fft_h07",
+      "command": [
+        "taskset",
+        "-c",
+        "0",
+        "/home/cosmosapjw/.juliaup/bin/julia",
+        "--startup-file=no",
+        "--project=/tmp/rdi_external_adversarial_20261204/julia_proj",
+        "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/harnesses/rdi_julia_sciml_bench.jl",
+        "--repo-root",
+        "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final_julia/julia_fft_h07.jsonl",
+        "--case",
+        "H07",
+        "--arm",
+        "julia_kencarp47_fft",
+        "--rtol",
+        "1e-6",
+        "--repeats",
+        "1",
+        "--wall-cap",
+        "8",
+        "--warmup-cap",
+        "60",
+        "--watchdog-state",
+        "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final_julia/julia_fft_h07.watchdog.json"
+      ],
+      "out": "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final_julia/julia_fft_h07.jsonl",
+      "exit_code": 0,
+      "elapsed_seconds": 87.73972085100831,
+      "watchdog_reason": null,
+      "rows": [
+        {
+          "case": "H07",
+          "arm": "julia_kencarp47_fft",
+          "status": "success",
+          "dense_error": 0.0006119963323087995,
+          "first_solve_wall_seconds": 0.001159615,
+          "warmup_wall_seconds": 0.067767859,
+          "warm_wall_seconds": 0.001168421,
+          "trajectory_sha256": "d24b644ddc681a6aa966edf3679f1ce2ed2bc7e7fd55a9d4dcceea6cf3d650f6",
+          "alloc_bytes": null,
+          "peak_traced_bytes": null,
+          "linear_backend_diagnostic": {
+            "configured_linsolve_type": "Nothing",
+            "cache.nlsolver.cache.J_type": "Diagonal{ComplexF64, Vector{ComplexF64}}",
+            "cache.nlsolver.cache.linsolve.alg.alg_value": "DiagonalFactorization",
+            "cache.nlsolver.cache.linsolve_type": "LinearSolve.LinearCache{Diagonal{ComplexF64, Vector{ComplexF64}}, Vector{ComplexF64}, Vector{ComplexF64}, Tuple{Nothing, Vector{ComplexF64}, SciMLBase.NullParameters, Float64}, LinearSolve.DefaultLinearSolver, LinearSolve.DefaultLinearSolverInit{LU{ComplexF64, Tridiagonal{ComplexF64, Vector{ComplexF64}}, Vector{Int64}}, LinearAlgebra.QRCompactWY{ComplexF64, Matrix{ComplexF64}, Matrix{ComplexF64}}, Nothing, Nothing, Nothing, Nothing, Nothing, GmresWorkspace{Float64, ComplexF64, Vector{ComplexF64}}, LinearSolve._GenericLUFactorizationCache{LU{ComplexF64, Tridiagonal{ComplexF64, Vector{ComplexF64}}, Vector{Int64}}, Vector{Int64}, Nothing}, Tuple{Nothing, Nothing}, Nothing, Nothing, Nothing, Nothing, Cholesky{ComplexF64, Diagonal{ComplexF64, Vector{ComplexF64}}}, Nothing, LinearSolve.AppleAccelerateLUCache{Matrix{Float64}, Vector{Int32}, Base.RefValue{Int32}}, Tuple{LU{Float64, Matrix{Float64}, Vector{Int64}}, Base.RefValue{Int64}}, LinearAlgebra.QRCompactWY{ComplexF64, Matrix{ComplexF64}, Matrix{ComplexF64}}, CraigmrWorkspace{Float64, ComplexF64, Vector{ComplexF64}, Vector{ComplexF64}}, LsmrWorkspace{Float64, ComplexF64, Vector{ComplexF64}, Vector{ComplexF64}}, Nothing, Nothing, Nothing, Nothing, Nothing, Diagonal{ComplexF64, Vector{ComplexF64}}, Vector{ComplexF64}, Nothing}, InvPreconditioner{OrdinaryDiffEqNonlinearSolve._WeightPreconditioner{Vector{ComplexF64}}}, OrdinaryDiffEqNonlinearSolve._WeightPreconditioner{Vector{ComplexF64}}, Float64, LinearVerbosity{true}, Bool, LinearSolveAdjoint{Missing, Missing, Missing}, Nothing}",
+            "integrator_cache_type": "OrdinaryDiffEqSDIRK.ESDIRKIMEXCache{Vector{ComplexF64}, Vector{ComplexF64}, Vector{ComplexF64}, OrdinaryDiffEqNonlinearSolve.NLSolver{OrdinaryDiffEqNonlinearSolve.NLNewton{Rational{Int64}, Rational{Int64}, Rational{Int64}, Nothing, Nothing}, true, Vector{ComplexF64}, Float64, Nothing, Float64, OrdinaryDiffEqNonlinearSolve.NLNewtonCache{Vector{ComplexF64}, Float64, Float64, Vector{ComplexF64}, Diagonal{ComplexF64, Vector{ComplexF64}}, Diagonal{ComplexF64, Vector{ComplexF64}}, Nothing, Nothing, LinearSolve.LinearCache{Diagonal{ComplexF64, Vector{ComplexF64}}, Vector{ComplexF64}, Vector{ComplexF64}, Tuple{Nothing, Vector{ComplexF64}, SciMLBase.NullParameters, Float64}, LinearSolve.DefaultLinearSolver, LinearSolve.DefaultLinearSolverInit{LU{ComplexF64, Tridiagonal{ComplexF64, Vector{ComplexF64}}, Vector{Int64}}, LinearAlgebra.QRCompactWY{ComplexF64, Matrix{ComplexF64}, Matrix{ComplexF64}}, Nothing, Nothing, Nothing, Nothing, Nothing, GmresWorkspace{Float64, ComplexF64, Vector{ComplexF64}}, LinearSolve._GenericLUFactorizationCache{LU{ComplexF64, Tridiagonal{ComplexF64, Vector{ComplexF64}}, Vector{Int64}}, Vector{Int64}, Nothing}, Tuple{Nothing, Nothing}, Nothing, Nothing, Nothing, Nothing, Cholesky{ComplexF64, Diagonal{ComplexF64, Vector{ComplexF64}}}, Nothing, LinearSolve.AppleAccelerateLUCache{Matrix{Float64}, Vector{Int32}, Base.RefValue{Int32}}, Tuple{LU{Float64, Matrix{Float64}, Vector{Int64}}, Base.RefValue{Int64}}, LinearAlgebra.QRCompactWY{ComplexF64, Matrix{ComplexF64}, Matrix{ComplexF64}}, CraigmrWorkspace{Float64, ComplexF64, Vector{ComplexF64}, Vector{ComplexF64}}, LsmrWorkspace{Float64, ComplexF64, Vector{ComplexF64}, Vector{ComplexF64}}, Nothing, Nothing, Nothing, Nothing, Nothing, Diagonal{ComplexF64, Vector{ComplexF64}}, Vector{ComplexF64}, Nothing}, InvPreconditioner{OrdinaryDiffEqNonlinearSolve._WeightPreconditioner{Vector{ComplexF64}}}, OrdinaryDiffEqNonlinearSolve._WeightPreconditioner{Vector{ComplexF64}}, Float64, LinearVerbosity{true}, Bool, LinearSolveAdjoint{Missing, Missing, Missing}, Nothing}, Nothing}, Float64}, OrdinaryDiffEqSDIRK.ESDIRKIMEXTableau{Float64, Float64, :standard}, Vector{ComplexF64}, typeof(OrdinaryDiffEqCore.trivial_limiter!), Nothing, Nothing, Nothing, Nothing}",
+            "cache.nlsolver.cache.linsolve.alg.alg_type": "LinearSolve.DefaultAlgorithmChoice.T",
+            "cache.nlsolver.cache_type": "OrdinaryDiffEqNonlinearSolve.NLNewtonCache{Vector{ComplexF64}, Float64, Float64, Vector{ComplexF64}, Diagonal{ComplexF64, Vector{ComplexF64}}, Diagonal{ComplexF64, Vector{ComplexF64}}, Nothing, Nothing, LinearSolve.LinearCache{Diagonal{ComplexF64, Vector{ComplexF64}}, Vector{ComplexF64}, Vector{ComplexF64}, Tuple{Nothing, Vector{ComplexF64}, SciMLBase.NullParameters, Float64}, LinearSolve.DefaultLinearSolver, LinearSolve.DefaultLinearSolverInit{LU{ComplexF64, Tridiagonal{ComplexF64, Vector{ComplexF64}}, Vector{Int64}}, LinearAlgebra.QRCompactWY{ComplexF64, Matrix{ComplexF64}, Matrix{ComplexF64}}, Nothing, Nothing, Nothing, Nothing, Nothing, GmresWorkspace{Float64, ComplexF64, Vector{ComplexF64}}, LinearSolve._GenericLUFactorizationCache{LU{ComplexF64, Tridiagonal{ComplexF64, Vector{ComplexF64}}, Vector{Int64}}, Vector{Int64}, Nothing}, Tuple{Nothing, Nothing}, Nothing, Nothing, Nothing, Nothing, Cholesky{ComplexF64, Diagonal{ComplexF64, Vector{ComplexF64}}}, Nothing, LinearSolve.AppleAccelerateLUCache{Matrix{Float64}, Vector{Int32}, Base.RefValue{Int32}}, Tuple{LU{Float64, Matrix{Float64}, Vector{Int64}}, Base.RefValue{Int64}}, LinearAlgebra.QRCompactWY{ComplexF64, Matrix{ComplexF64}, Matrix{ComplexF64}}, CraigmrWorkspace{Float64, ComplexF64, Vector{ComplexF64}, Vector{ComplexF64}}, LsmrWorkspace{Float64, ComplexF64, Vector{ComplexF64}, Vector{ComplexF64}}, Nothing, Nothing, Nothing, Nothing, Nothing, Diagonal{ComplexF64, Vector{ComplexF64}}, Vector{ComplexF64}, Nothing}, InvPreconditioner{OrdinaryDiffEqNonlinearSolve._WeightPreconditioner{Vector{ComplexF64}}}, OrdinaryDiffEqNonlinearSolve._WeightPreconditioner{Vector{ComplexF64}}, Float64, LinearVerbosity{true}, Bool, LinearSolveAdjoint{Missing, Missing, Missing}, Nothing}, Nothing}",
+            "cache.nlsolver.cache.W_type": "Diagonal{ComplexF64, Vector{ComplexF64}}",
+            "cache.nlsolver.alg_type": "OrdinaryDiffEqNonlinearSolve.NLNewton{Rational{Int64}, Rational{Int64}, Rational{Int64}, Nothing, Nothing}",
+            "cache.nlsolver_type": "OrdinaryDiffEqNonlinearSolve.NLSolver{OrdinaryDiffEqNonlinearSolve.NLNewton{Rational{Int64}, Rational{Int64}, Rational{Int64}, Nothing, Nothing}, true, Vector{ComplexF64}, Float64, Nothing, Float64, OrdinaryDiffEqNonlinearSolve.NLNewtonCache{Vector{ComplexF64}, Float64, Float64, Vector{ComplexF64}, Diagonal{ComplexF64, Vector{ComplexF64}}, Diagonal{ComplexF64, Vector{ComplexF64}}, Nothing, Nothing, LinearSolve.LinearCache{Diagonal{ComplexF64, Vector{ComplexF64}}, Vector{ComplexF64}, Vector{ComplexF64}, Tuple{Nothing, Vector{ComplexF64}, SciMLBase.NullParameters, Float64}, LinearSolve.DefaultLinearSolver, LinearSolve.DefaultLinearSolverInit{LU{ComplexF64, Tridiagonal{ComplexF64, Vector{ComplexF64}}, Vector{Int64}}, LinearAlgebra.QRCompactWY{ComplexF64, Matrix{ComplexF64}, Matrix{ComplexF64}}, Nothing, Nothing, Nothing, Nothing, Nothing, GmresWorkspace{Float64, ComplexF64, Vector{ComplexF64}}, LinearSolve._GenericLUFactorizationCache{LU{ComplexF64, Tridiagonal{ComplexF64, Vector{ComplexF64}}, Vector{Int64}}, Vector{Int64}, Nothing}, Tuple{Nothing, Nothing}, Nothing, Nothing, Nothing, Nothing, Cholesky{ComplexF64, Diagonal{ComplexF64, Vector{ComplexF64}}}, Nothing, LinearSolve.AppleAccelerateLUCache{Matrix{Float64}, Vector{Int32}, Base.RefValue{Int32}}, Tuple{LU{Float64, Matrix{Float64}, Vector{Int64}}, Base.RefValue{Int64}}, LinearAlgebra.QRCompactWY{ComplexF64, Matrix{ComplexF64}, Matrix{ComplexF64}}, CraigmrWorkspace{Float64, ComplexF64, Vector{ComplexF64}, Vector{ComplexF64}}, LsmrWorkspace{Float64, ComplexF64, Vector{ComplexF64}, Vector{ComplexF64}}, Nothing, Nothing, Nothing, Nothing, Nothing, Diagonal{ComplexF64, Vector{ComplexF64}}, Vector{ComplexF64}, Nothing}, InvPreconditioner{OrdinaryDiffEqNonlinearSolve._WeightPreconditioner{Vector{ComplexF64}}}, OrdinaryDiffEqNonlinearSolve._WeightPreconditioner{Vector{ComplexF64}}, Float64, LinearVerbosity{true}, Bool, LinearSolveAdjoint{Missing, Missing, Missing}, Nothing}, Nothing}, Float64}",
+            "cache.nlsolver.cache.linsolve.alg_type": "LinearSolve.DefaultLinearSolver"
+          }
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "overall_cap_seconds": 900,
+  "per_solve_cap_seconds": 8,
+  "warmup_cap_seconds": 60,
+  "timing_authority": "functional_smoke_only",
+  "source_sha256": {
+    "rdi_python_bench.py": "d698a755ed568a0ae16262a8ad0c630d8193ec35257791a355f850a4196cd9a3",
+    "rdi_julia_sciml_bench.jl": "42944ec7d16d9ede5d47486eba0b27460a5c2501a5db28444010cb8a7674fd71"
+  },
+  "all_pass": true,
+  "elapsed_seconds": 152.035930093989
+}

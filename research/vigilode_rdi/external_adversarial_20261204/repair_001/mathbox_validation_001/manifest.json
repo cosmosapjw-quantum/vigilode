@@ -1,0 +1,558 @@
+{
+  "schema_version": 2,
+  "claim_id": "VIGILODE-EXTERNAL-REPAIR-001-PRESERVATION",
+  "repository": {
+    "commit": "c155d0fc5aaeea626d5c45c3f26a28a0671c954b",
+    "dirty": true
+  },
+  "command": [
+    "python3",
+    "-B",
+    "research/vigilode_rdi/external_adversarial_20261204/harnesses/validate_repair_packet.py",
+    "--archive",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001",
+    "--references",
+    "research/vigilode_rdi/V2/REFERENCES.json",
+    "--output",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/mathbox_validation_001/RESULT.json"
+  ],
+  "environment": {
+    "software": [
+      {
+        "name": "runner-python",
+        "version": "3.12.3"
+      },
+      {
+        "name": "Python",
+        "version": "3.12.3"
+      },
+      {
+        "name": "NumPy",
+        "version": "2.4.2"
+      }
+    ],
+    "hardware": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39"
+  },
+  "mathematics": {
+    "assertion_tested": "The selected 35-row packet preserves 34 completed physical trajectories and all 79 timed repetitions with independent error-envelope recomputation; invalid evidence is rejected and the one incomplete integration remains unsuccessful.",
+    "coefficient_domain": "IEEE-754 binary64 trajectories; Python math.hypot independent norm; fixed JSON references",
+    "conventions": "relative L2 state error at all 12 requested times; maximum primary/timed error; initial normalized error <=128 eps; reference proxy gate d<=target/100 and E+d<=target",
+    "inputs": [
+      "35 selected measurement rows from five ecosystems",
+      "frozen V2 references",
+      "adversarial measurement/schema/sidecar mutants",
+      "synthetic Rust sample validity mutants"
+    ],
+    "bounds": {
+      "rows": 35,
+      "successful_rows": 34,
+      "timed_repeats": 79,
+      "targets": [
+        0.0001,
+        1e-06,
+        1e-08
+      ],
+      "solve_cap_seconds": 8
+    },
+    "non_claims": [
+      "No universal accuracy theorem",
+      "No full 60-cell ecosystem ranking",
+      "No cold/JIT latency comparison",
+      "No unmeasured allocation zero",
+      "No production solver or default change"
+    ]
+  },
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  },
+  "run": {
+    "started_at": "2026-12-03T21:53:57.673573+00:00",
+    "runtime_seconds": 0.588031,
+    "exit_status": 0,
+    "status": "completed",
+    "timeout_seconds": 60.0,
+    "max_output_bytes": 1048576,
+    "resource_limits": {
+      "memory_bytes": 2147483648,
+      "cpu_seconds": 30,
+      "max_cores": 1,
+      "max_threads": 1
+    },
+    "missing_results": [],
+    "invalid_results": []
+  },
+  "execution_artifacts": [
+    "research/vigilode_rdi/external_adversarial_20261204/harnesses/measurement_records.py",
+    "research/vigilode_rdi/external_adversarial_20261204/harnesses/test_measurement_contract.py",
+    "research/vigilode_rdi/external_adversarial_20261204/harnesses/run_rust_native_warm.py",
+    "research/vigilode_rdi/external_adversarial_20261204/harnesses/validate_repair_packet.py",
+    "research/vigilode_rdi/V2/REFERENCES.json",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/MANIFEST.json",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/MEASUREMENTS.jsonl.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/RECOMPUTATION.jsonl.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/REPORT_KO.md",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/SUMMARY.json",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/053a8a8f8e2af1f0.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/08d9ef371cbfed53.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/195fec72a1a07727.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/2492d56719049962.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/25c8f5afafb24e4d.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/29597aee447bae65.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/30bd1cff2f2a4a29.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/3f05affe776eba5a.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/4195384a7f804a91.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/44ee08455fac4893.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/51af49fa0e0ca4ea.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/564599471eeb5ee2.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/5759da2ea65a2540.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/59428d90506a7793.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/6596fcfc2ee3cd79.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/70e100e0a174bcba.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/8053def1f050d2c6.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/967017032211b9f5.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/993660bc93a37ca7.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/9aa8eab1209be154.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/9b34a5900bffa7d0.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/9ff42055593af2f7.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/b40252d2dc190124.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/b4acb76cca79c04e.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/be66754d99caabe1.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/c29f1746c9d28eb0.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/d5a0966bd2a53432.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/d961dda7e862cdd0.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/d9f774f495ed9fb0.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/ea1deb1db67bf23a.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/f1fcae988a4391f5.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/f2fb417e7dced849.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/f591b381bc3e4535.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/fd377cb823695d78.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/fd87130a6d915a8f.source.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/0c84d9195eb51c7544809deb68399d079236c9849c6cd796d8dee87b0559d153.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/171c70025931c05a09104b2477574fc681df0baf1ce2906c4dff3004c04166d2.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/1fdf794e9c2dc8569d8c3d0f602ed7f7bf0c21e4386e45476ed7473cedb424ba.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/29bd9e93a1e28395cd8570e19c2c947d86ddaf1c53a95b0b1aabcb5e1d16fcbf.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/2d5694220c3497fcf0e1e5a294ae1a9125646fa572d5f45daf7f649e04d2c06b.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/357c7fceb6568495faff6d908b92d3b09cfc9516efa3f333ca3bf7aef6457b48.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/388c61a05602e771d49e205eb30e430e0a364067cb4b235020920dd23c4b660c.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/39454a252f597f2bad9c190762b6f4878fbca802f02d35726be4da1909b70793.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/3e43e99c74ba6bd2c0555054d05b3eb593ab014b1f52337dc3b13b9bce5907b3.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/4cb71b20912cc4a873fc57ac71769a3dee214b18752e84f10a44fd0765335c2d.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/559f1c4c17a35a9d96c502f94b6614d9d513238ffbd13866d67fc5c8c9126bf3.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/5b159f3647a1fca617c46b07cede500d9a9c32df1721a0fde2cc95c2e4208f46.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/778a7f0c8bc998329c9ef391a4a8e848c52e8890611d9b1372f6a14b88c3b44c.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/7da19d2506329ffcd344120d7f8d0ec295da2ef63949f71ee49c61c9c1325a99.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/9d270e8035c6a1a9c5edbf52607183a8f2c37868753c11f81ff4312bccc67a1b.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/aa4322ef3a92e64e1bd4c29590285e6ccd0f5a1c05ee33cda608d29dba745818.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/b6a874b5ec743c80063b37a153818282c82dbb0b98b582dbc24dde6ee1c3f538.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/bf1e2f42a721ffd438e4c2f7b41487200ab1c8701f6dca30c11fa508231a5357.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/c37fcbc8c68ff990875f342e05254468e3d41a392a1d16dc3b0a15b16f4deb31.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/c97aaa627b939336a2fd6b3b34e3f17ac872941331990f13f7e4c7147f7a5c85.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/cd06088787835dcf89ded25fddaaad90f2997d9fb54ab0f2134e8fe196c518b5.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/d757063e1038fbc7f07f1c4e5bc891139e54c83b8687394470288a0827b85917.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/e8f80004b4862876844b058cb8eb2b21f0b74491b0cca7f60e34ce32c593c821.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/f37d87fa165f343d1f00c28ff8aeaac38f8edb6e99683f95cdb9f85df96350bd.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/f60e5feb98b18ea82151cf953042152ef6cd52c2c4130a54f3c34c63fe48c9aa.json.gz",
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/f75557ec24b7590a4e52004146f651ff1e979262d883f610b5d30ddd5682a45a.json.gz"
+  ],
+  "input_artifacts": [
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/harnesses/measurement_records.py",
+      "sha256": "476154ecf9bbaba0f782a989117fbada487aef3fb5f52c48cab6c696d1ce1dca",
+      "sha256_after": "476154ecf9bbaba0f782a989117fbada487aef3fb5f52c48cab6c696d1ce1dca"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/harnesses/test_measurement_contract.py",
+      "sha256": "292cf15ec6d44ae0eec7ec252c1ca7b834e701ce09e40b45e5ead057c5170ace",
+      "sha256_after": "292cf15ec6d44ae0eec7ec252c1ca7b834e701ce09e40b45e5ead057c5170ace"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/harnesses/run_rust_native_warm.py",
+      "sha256": "20fa1def19b180821e753b6986841e0322485dc6de5dd671aef09ba055e9abd0",
+      "sha256_after": "20fa1def19b180821e753b6986841e0322485dc6de5dd671aef09ba055e9abd0"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/harnesses/validate_repair_packet.py",
+      "sha256": "abaec548b9a72e3ed9288a08f8359a09a59a394ae19eaed8ae03ca56e67a79ab",
+      "sha256_after": "abaec548b9a72e3ed9288a08f8359a09a59a394ae19eaed8ae03ca56e67a79ab"
+    },
+    {
+      "path": "research/vigilode_rdi/V2/REFERENCES.json",
+      "sha256": "cf4c084e29496736aeb648f68958354a37b4cded529130c5aeebb7fef4d33ee7",
+      "sha256_after": "cf4c084e29496736aeb648f68958354a37b4cded529130c5aeebb7fef4d33ee7"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/MANIFEST.json",
+      "sha256": "16e648162379541d12153d8bf1410f17d2ec1e3b65faca943897a54a35b613f2",
+      "sha256_after": "16e648162379541d12153d8bf1410f17d2ec1e3b65faca943897a54a35b613f2"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/MEASUREMENTS.jsonl.gz",
+      "sha256": "be3a111dabb823a8e21d121a1060ee8f1b397e4f5e92d0fb867bd0f6afbd47fe",
+      "sha256_after": "be3a111dabb823a8e21d121a1060ee8f1b397e4f5e92d0fb867bd0f6afbd47fe"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/RECOMPUTATION.jsonl.gz",
+      "sha256": "5374a21b39f3bd2af2c231f8d906dab507f1c3bb9bdc9f63fd245a0e0605d406",
+      "sha256_after": "5374a21b39f3bd2af2c231f8d906dab507f1c3bb9bdc9f63fd245a0e0605d406"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/REPORT_KO.md",
+      "sha256": "7e67e8f8e7acc802b7e0ec0f925d0af0d3630be8ba6a1899dca66eaa241c8409",
+      "sha256_after": "7e67e8f8e7acc802b7e0ec0f925d0af0d3630be8ba6a1899dca66eaa241c8409"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/SUMMARY.json",
+      "sha256": "10f70a57539a9d67ca3f572c15084ecdc6ca6ab019c9c3bd86da3be6d9b7b4f2",
+      "sha256_after": "10f70a57539a9d67ca3f572c15084ecdc6ca6ab019c9c3bd86da3be6d9b7b4f2"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/053a8a8f8e2af1f0.source.gz",
+      "sha256": "1c6eac09911a9984d148a7c67675a0735a5a7c954e77a76719a32716752e63a6",
+      "sha256_after": "1c6eac09911a9984d148a7c67675a0735a5a7c954e77a76719a32716752e63a6"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/08d9ef371cbfed53.source.gz",
+      "sha256": "2440756f031001ab1cdd4b28819aae6ff5ef3aae0f6e84b3dccd776cf2af526e",
+      "sha256_after": "2440756f031001ab1cdd4b28819aae6ff5ef3aae0f6e84b3dccd776cf2af526e"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/195fec72a1a07727.source.gz",
+      "sha256": "c71aae9d7ba7b6fe2c55c461223959bdcf421cbed77d31eaa24aa8ac3494fc03",
+      "sha256_after": "c71aae9d7ba7b6fe2c55c461223959bdcf421cbed77d31eaa24aa8ac3494fc03"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/2492d56719049962.source.gz",
+      "sha256": "cb11993bdee2b8200f1e6772968d778877a67991ad734a1507c9d3ee380866a2",
+      "sha256_after": "cb11993bdee2b8200f1e6772968d778877a67991ad734a1507c9d3ee380866a2"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/25c8f5afafb24e4d.source.gz",
+      "sha256": "b561e73d53eee771b63088f295ae6fb8ab434b80f9a49afb1c785088b5061897",
+      "sha256_after": "b561e73d53eee771b63088f295ae6fb8ab434b80f9a49afb1c785088b5061897"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/29597aee447bae65.source.gz",
+      "sha256": "672e16d4992193a38b125b6ce49b231a0588d3fd6eb1f0a889831964cd86d4b7",
+      "sha256_after": "672e16d4992193a38b125b6ce49b231a0588d3fd6eb1f0a889831964cd86d4b7"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/30bd1cff2f2a4a29.source.gz",
+      "sha256": "ef0d975c5028566b6bed006a4117ec84108ea86c33d2ccc85a44442d8d4f194d",
+      "sha256_after": "ef0d975c5028566b6bed006a4117ec84108ea86c33d2ccc85a44442d8d4f194d"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/3f05affe776eba5a.source.gz",
+      "sha256": "2845e65cf008ef0a5e1d181eceb4729502b1c0e10ad4172e36bd61ed6092b1c9",
+      "sha256_after": "2845e65cf008ef0a5e1d181eceb4729502b1c0e10ad4172e36bd61ed6092b1c9"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/4195384a7f804a91.source.gz",
+      "sha256": "99056725bdad0632cbd888d03f59a88e7421f81296b76d166c33a949af9b9a92",
+      "sha256_after": "99056725bdad0632cbd888d03f59a88e7421f81296b76d166c33a949af9b9a92"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/44ee08455fac4893.source.gz",
+      "sha256": "fef6803a00339d943df303e67a37b0fb9458d2fd6089927fb2a6755cb9ca0821",
+      "sha256_after": "fef6803a00339d943df303e67a37b0fb9458d2fd6089927fb2a6755cb9ca0821"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/51af49fa0e0ca4ea.source.gz",
+      "sha256": "96d5ded42f386b8f420843c81f5217c83fa8f1042b743ffa2c10b416911c0dc7",
+      "sha256_after": "96d5ded42f386b8f420843c81f5217c83fa8f1042b743ffa2c10b416911c0dc7"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/564599471eeb5ee2.source.gz",
+      "sha256": "cec365964317d35d00710d41400ab16465dad65151f7dd8af916304a72d9e1a8",
+      "sha256_after": "cec365964317d35d00710d41400ab16465dad65151f7dd8af916304a72d9e1a8"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/5759da2ea65a2540.source.gz",
+      "sha256": "bdf7cb3cb17fca89cdb1612ac912118ed6c0ae3fa68cf84c5b1be6f8501df8ae",
+      "sha256_after": "bdf7cb3cb17fca89cdb1612ac912118ed6c0ae3fa68cf84c5b1be6f8501df8ae"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/59428d90506a7793.source.gz",
+      "sha256": "ae25c9b3e5eb1eee738fe55bd45f8f5d8217330734b6d890dbd8007184d65d0a",
+      "sha256_after": "ae25c9b3e5eb1eee738fe55bd45f8f5d8217330734b6d890dbd8007184d65d0a"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/6596fcfc2ee3cd79.source.gz",
+      "sha256": "47d06b464f6d45321c6ba8d6a5a410d8a3e8d550a04158c65f242b6bcae827c2",
+      "sha256_after": "47d06b464f6d45321c6ba8d6a5a410d8a3e8d550a04158c65f242b6bcae827c2"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/70e100e0a174bcba.source.gz",
+      "sha256": "c89a6944af3bc0e7c5a99cf1e1e558e943e5a66b04858a18c3022856e73ba390",
+      "sha256_after": "c89a6944af3bc0e7c5a99cf1e1e558e943e5a66b04858a18c3022856e73ba390"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/8053def1f050d2c6.source.gz",
+      "sha256": "60ef788d04dd248868bcd4604638c8b436f049eb6557bfcfa03cfc092f884a87",
+      "sha256_after": "60ef788d04dd248868bcd4604638c8b436f049eb6557bfcfa03cfc092f884a87"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/967017032211b9f5.source.gz",
+      "sha256": "1539365b0da45ef5354a94b968820544978f912e1b75b94d7d504062df935e8c",
+      "sha256_after": "1539365b0da45ef5354a94b968820544978f912e1b75b94d7d504062df935e8c"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/993660bc93a37ca7.source.gz",
+      "sha256": "68b98da06d19a5e0af7118dd9cabeae41cc1f235c998d0401c372066fc370347",
+      "sha256_after": "68b98da06d19a5e0af7118dd9cabeae41cc1f235c998d0401c372066fc370347"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/9aa8eab1209be154.source.gz",
+      "sha256": "32952947ead2dc50197ef9a4084e9238c0332a6c8f4d8b2caa49db29952e0050",
+      "sha256_after": "32952947ead2dc50197ef9a4084e9238c0332a6c8f4d8b2caa49db29952e0050"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/9b34a5900bffa7d0.source.gz",
+      "sha256": "2f9b5d0ee4b4b13e80c3a1aa54b8a1757bf355bdf85cb0a4e8d5e6a14c6c9c1e",
+      "sha256_after": "2f9b5d0ee4b4b13e80c3a1aa54b8a1757bf355bdf85cb0a4e8d5e6a14c6c9c1e"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/9ff42055593af2f7.source.gz",
+      "sha256": "6bf70ae22844e8da5ea822e444464360ce376a613ff1a674d060c55012159ebd",
+      "sha256_after": "6bf70ae22844e8da5ea822e444464360ce376a613ff1a674d060c55012159ebd"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/b40252d2dc190124.source.gz",
+      "sha256": "e14e8271be23a56b25b9ddbdd427431a1ad090a6c476c6e87939f2add91d8a04",
+      "sha256_after": "e14e8271be23a56b25b9ddbdd427431a1ad090a6c476c6e87939f2add91d8a04"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/b4acb76cca79c04e.source.gz",
+      "sha256": "34669a9513e3abaee0f6aa9cdb2200ca5db18c2c3fbcc5f5c0f12a8879046016",
+      "sha256_after": "34669a9513e3abaee0f6aa9cdb2200ca5db18c2c3fbcc5f5c0f12a8879046016"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/be66754d99caabe1.source.gz",
+      "sha256": "72f5223fca66088171c639e692a008903664b654608bd7947a8143f5747649c2",
+      "sha256_after": "72f5223fca66088171c639e692a008903664b654608bd7947a8143f5747649c2"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/c29f1746c9d28eb0.source.gz",
+      "sha256": "bbfabdb256907d3f44fcdacdd45be2ce647ae167389ffe930b32f7ea59066b7c",
+      "sha256_after": "bbfabdb256907d3f44fcdacdd45be2ce647ae167389ffe930b32f7ea59066b7c"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/d5a0966bd2a53432.source.gz",
+      "sha256": "5725823dac303d58f80166ef0749a837b08faab82e60b867ee8f33316efcdbd9",
+      "sha256_after": "5725823dac303d58f80166ef0749a837b08faab82e60b867ee8f33316efcdbd9"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/d961dda7e862cdd0.source.gz",
+      "sha256": "9b52edd42cac0cc96a8fb4a612df3f1e322650ef6c6c049689912cc5582a07b8",
+      "sha256_after": "9b52edd42cac0cc96a8fb4a612df3f1e322650ef6c6c049689912cc5582a07b8"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/d9f774f495ed9fb0.source.gz",
+      "sha256": "cb56ce3a30902824178e30d0ecba8fb7dc2f22c1ad53bfc3e117227072cfa3fa",
+      "sha256_after": "cb56ce3a30902824178e30d0ecba8fb7dc2f22c1ad53bfc3e117227072cfa3fa"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/ea1deb1db67bf23a.source.gz",
+      "sha256": "fc823a7ef1fa8fa7d790b8da9d7f3b16a549925cb0a04bdc784f0a86a7e7ff65",
+      "sha256_after": "fc823a7ef1fa8fa7d790b8da9d7f3b16a549925cb0a04bdc784f0a86a7e7ff65"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/f1fcae988a4391f5.source.gz",
+      "sha256": "98012ebb0e4c818066e0562d12b0baa21e72234c7e043bd88ee611f2d92b2ab3",
+      "sha256_after": "98012ebb0e4c818066e0562d12b0baa21e72234c7e043bd88ee611f2d92b2ab3"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/f2fb417e7dced849.source.gz",
+      "sha256": "6e8ba518d9a51e210fef43d7e5339efd16a0bf8f8896115a18aaa9020e6da624",
+      "sha256_after": "6e8ba518d9a51e210fef43d7e5339efd16a0bf8f8896115a18aaa9020e6da624"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/f591b381bc3e4535.source.gz",
+      "sha256": "71e65f8f1b553b02fd8000926182a682e714a4e4de89b652b2a3bbc2ebf8b6f8",
+      "sha256_after": "71e65f8f1b553b02fd8000926182a682e714a4e4de89b652b2a3bbc2ebf8b6f8"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/fd377cb823695d78.source.gz",
+      "sha256": "67309ecb19c32a41bbcbc4432c4bef360c143e2cbaf67543fdd1f86be1a19154",
+      "sha256_after": "67309ecb19c32a41bbcbc4432c4bef360c143e2cbaf67543fdd1f86be1a19154"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/sources/fd87130a6d915a8f.source.gz",
+      "sha256": "376ce15bbf059621aec6f732086f4ce67d4859b6de8168624b7082498fa61024",
+      "sha256_after": "376ce15bbf059621aec6f732086f4ce67d4859b6de8168624b7082498fa61024"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/0c84d9195eb51c7544809deb68399d079236c9849c6cd796d8dee87b0559d153.json.gz",
+      "sha256": "ca7fe7157f36a91bb7cd0a7c02eb7d881f95f3b350d9c02ae31fe4ac8aca714b",
+      "sha256_after": "ca7fe7157f36a91bb7cd0a7c02eb7d881f95f3b350d9c02ae31fe4ac8aca714b"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/171c70025931c05a09104b2477574fc681df0baf1ce2906c4dff3004c04166d2.json.gz",
+      "sha256": "71f84f0b31b4dcbb3e60e695cd6ae805a52c36230ebc169a37d2750d1e6f246b",
+      "sha256_after": "71f84f0b31b4dcbb3e60e695cd6ae805a52c36230ebc169a37d2750d1e6f246b"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/1fdf794e9c2dc8569d8c3d0f602ed7f7bf0c21e4386e45476ed7473cedb424ba.json.gz",
+      "sha256": "a825abc3fee6ad90eda4593ab530dc5193abae0185e744a22e6e3b2a7f101a29",
+      "sha256_after": "a825abc3fee6ad90eda4593ab530dc5193abae0185e744a22e6e3b2a7f101a29"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/29bd9e93a1e28395cd8570e19c2c947d86ddaf1c53a95b0b1aabcb5e1d16fcbf.json.gz",
+      "sha256": "f13d3812416729fbdd0c5e776ff4b46ff88f1649b012a8550ea198b8f6d7dfdb",
+      "sha256_after": "f13d3812416729fbdd0c5e776ff4b46ff88f1649b012a8550ea198b8f6d7dfdb"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/2d5694220c3497fcf0e1e5a294ae1a9125646fa572d5f45daf7f649e04d2c06b.json.gz",
+      "sha256": "036b1eb9447367e6f170ea4951b7c371d30c45100cb8a3da9a4d24fee09b628b",
+      "sha256_after": "036b1eb9447367e6f170ea4951b7c371d30c45100cb8a3da9a4d24fee09b628b"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/357c7fceb6568495faff6d908b92d3b09cfc9516efa3f333ca3bf7aef6457b48.json.gz",
+      "sha256": "79d5837f42fd9c4bfcca6f75cdf157c41ccdc26871cb8329343200e1f8502a35",
+      "sha256_after": "79d5837f42fd9c4bfcca6f75cdf157c41ccdc26871cb8329343200e1f8502a35"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/388c61a05602e771d49e205eb30e430e0a364067cb4b235020920dd23c4b660c.json.gz",
+      "sha256": "474d578a527688b4af8158a9feaa35eedcee4b746858a9768a37bcb43fff9154",
+      "sha256_after": "474d578a527688b4af8158a9feaa35eedcee4b746858a9768a37bcb43fff9154"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/39454a252f597f2bad9c190762b6f4878fbca802f02d35726be4da1909b70793.json.gz",
+      "sha256": "d09c92f42ef15776ce7e89a30fb912688c89d600322eda7130f966e90745ba1d",
+      "sha256_after": "d09c92f42ef15776ce7e89a30fb912688c89d600322eda7130f966e90745ba1d"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/3e43e99c74ba6bd2c0555054d05b3eb593ab014b1f52337dc3b13b9bce5907b3.json.gz",
+      "sha256": "ece214527bdd7f73db9f89f4608b2e1c6cfa9341e466901716587dc0109678c2",
+      "sha256_after": "ece214527bdd7f73db9f89f4608b2e1c6cfa9341e466901716587dc0109678c2"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/4cb71b20912cc4a873fc57ac71769a3dee214b18752e84f10a44fd0765335c2d.json.gz",
+      "sha256": "0b5766fbbb8476daba54875a9ec991ec7a4b64e92be79f4e891957662b2080b7",
+      "sha256_after": "0b5766fbbb8476daba54875a9ec991ec7a4b64e92be79f4e891957662b2080b7"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/559f1c4c17a35a9d96c502f94b6614d9d513238ffbd13866d67fc5c8c9126bf3.json.gz",
+      "sha256": "5df78d7bf2555fa44910f1dbdae5144fc963b7e9219609be71984879bc9762c1",
+      "sha256_after": "5df78d7bf2555fa44910f1dbdae5144fc963b7e9219609be71984879bc9762c1"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/5b159f3647a1fca617c46b07cede500d9a9c32df1721a0fde2cc95c2e4208f46.json.gz",
+      "sha256": "76c985d91a3b3f17873b2ba9046c75aa988b7d024d3386f103220be0121272be",
+      "sha256_after": "76c985d91a3b3f17873b2ba9046c75aa988b7d024d3386f103220be0121272be"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/778a7f0c8bc998329c9ef391a4a8e848c52e8890611d9b1372f6a14b88c3b44c.json.gz",
+      "sha256": "fabcd71d5de1e3aafff7e9320440958a5bd3ae1d71e57be8c6214ef8d7b57607",
+      "sha256_after": "fabcd71d5de1e3aafff7e9320440958a5bd3ae1d71e57be8c6214ef8d7b57607"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/7da19d2506329ffcd344120d7f8d0ec295da2ef63949f71ee49c61c9c1325a99.json.gz",
+      "sha256": "7223552236692067ed1585c27d1f4f3cce020410b1a27f36e96134605490d18d",
+      "sha256_after": "7223552236692067ed1585c27d1f4f3cce020410b1a27f36e96134605490d18d"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/9d270e8035c6a1a9c5edbf52607183a8f2c37868753c11f81ff4312bccc67a1b.json.gz",
+      "sha256": "4071dfce31cdb45a442f686a678ba3d8e8e374b66c7bb1f0a175f94f560f4741",
+      "sha256_after": "4071dfce31cdb45a442f686a678ba3d8e8e374b66c7bb1f0a175f94f560f4741"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/aa4322ef3a92e64e1bd4c29590285e6ccd0f5a1c05ee33cda608d29dba745818.json.gz",
+      "sha256": "e0a8e947d612d4706733cf39e94f236d656b5b9b8db61c137962c9a425af1632",
+      "sha256_after": "e0a8e947d612d4706733cf39e94f236d656b5b9b8db61c137962c9a425af1632"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/b6a874b5ec743c80063b37a153818282c82dbb0b98b582dbc24dde6ee1c3f538.json.gz",
+      "sha256": "b56580d096fe8891060d12c7a12fe23a53071caae9fa2cc6532fbac7ecc801bf",
+      "sha256_after": "b56580d096fe8891060d12c7a12fe23a53071caae9fa2cc6532fbac7ecc801bf"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/bf1e2f42a721ffd438e4c2f7b41487200ab1c8701f6dca30c11fa508231a5357.json.gz",
+      "sha256": "6a2f4fd930198200b0df47f06460004e6d2ec35955afdb0f61cfd8f672bb4534",
+      "sha256_after": "6a2f4fd930198200b0df47f06460004e6d2ec35955afdb0f61cfd8f672bb4534"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/c37fcbc8c68ff990875f342e05254468e3d41a392a1d16dc3b0a15b16f4deb31.json.gz",
+      "sha256": "42cc34ad2ff66c77205417aafa3309e893ad6d874aeff47241f7add2bd556e55",
+      "sha256_after": "42cc34ad2ff66c77205417aafa3309e893ad6d874aeff47241f7add2bd556e55"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/c97aaa627b939336a2fd6b3b34e3f17ac872941331990f13f7e4c7147f7a5c85.json.gz",
+      "sha256": "b6961db1c0830cbe655a5a3915a3772aec30246174bbbbe44da293f424b12481",
+      "sha256_after": "b6961db1c0830cbe655a5a3915a3772aec30246174bbbbe44da293f424b12481"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/cd06088787835dcf89ded25fddaaad90f2997d9fb54ab0f2134e8fe196c518b5.json.gz",
+      "sha256": "484939aaf86a8ef2c47a8c014fa2600fb81047d29f1aa0d66e2ffe3b40219532",
+      "sha256_after": "484939aaf86a8ef2c47a8c014fa2600fb81047d29f1aa0d66e2ffe3b40219532"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/d757063e1038fbc7f07f1c4e5bc891139e54c83b8687394470288a0827b85917.json.gz",
+      "sha256": "ae2b270db1fac0101908508fdb581cb3f93ef668dd7931986cab144152c37b11",
+      "sha256_after": "ae2b270db1fac0101908508fdb581cb3f93ef668dd7931986cab144152c37b11"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/e8f80004b4862876844b058cb8eb2b21f0b74491b0cca7f60e34ce32c593c821.json.gz",
+      "sha256": "2fb9176a89bdb98d22d86e359db9db89bbc219285b6c9c2727169f3397304da0",
+      "sha256_after": "2fb9176a89bdb98d22d86e359db9db89bbc219285b6c9c2727169f3397304da0"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/f37d87fa165f343d1f00c28ff8aeaac38f8edb6e99683f95cdb9f85df96350bd.json.gz",
+      "sha256": "f27568aa0c47f881d7513dd111766cab900c73579a35fb957d1e42aac02a4455",
+      "sha256_after": "f27568aa0c47f881d7513dd111766cab900c73579a35fb957d1e42aac02a4455"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/f60e5feb98b18ea82151cf953042152ef6cd52c2c4130a54f3c34c63fe48c9aa.json.gz",
+      "sha256": "eb201600169de446ad7026ddd939e50394404123c79426345bad442d13e9d592",
+      "sha256_after": "eb201600169de446ad7026ddd939e50394404123c79426345bad442d13e9d592"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validated_packet_001/trajectories/f75557ec24b7590a4e52004146f651ff1e979262d883f610b5d30ddd5682a45a.json.gz",
+      "sha256": "7d3ca5fbddf76215e3ca47f09b0b73807a930380400672bee7af872734b7341d",
+      "sha256_after": "7d3ca5fbddf76215e3ca47f09b0b73807a930380400672bee7af872734b7341d"
+    }
+  ],
+  "output_directory": "research/vigilode_rdi/external_adversarial_20261204/repair_001/mathbox_validation_001",
+  "declared_results": [
+    "research/vigilode_rdi/external_adversarial_20261204/repair_001/mathbox_validation_001/RESULT.json"
+  ],
+  "outputs": [
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/mathbox_validation_001/stdout.txt",
+      "sha256": "2e860e26318ccf71718e136e6d115d138fe26f738cce49d0e5bdabc8bf60494d",
+      "kind": "log"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/mathbox_validation_001/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "log"
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/repair_001/mathbox_validation_001/RESULT.json",
+      "sha256": "407c5747a6140b8d1f921f3cac76ab8a9107c5b2e2c6d00ecf80c7878af1828d",
+      "kind": "result"
+    }
+  ],
+  "checks": [
+    {
+      "check": "input hashes unchanged",
+      "passed": true
+    },
+    {
+      "check": "process exited successfully within enforced limits",
+      "passed": true
+    },
+    {
+      "check": "declared result files are present and regular",
+      "passed": true
+    }
+  ],
+  "result": "Run completed; mathematical assertion requires interpretation and review.",
+  "residual_risks": [
+    "Command success does not establish the mathematical interpretation.",
+    "Only listed input artifacts are pinned; external dependencies need recorded versions.",
+    "The thread cap uses conventional environment variables; a child program may ignore them.",
+    "The POSIX CPU-time limit is per process, not an aggregate descendant budget."
+  ]
+}

@@ -1,0 +1,336 @@
+{
+  "schema": "RDI-measurement-preservation-v2",
+  "generated_utc": "2026-12-03T21:53:01.239599+00:00",
+  "run_status": "completed",
+  "assertion_tested": "Every successful row has recomputable physical trajectories and valid, conservatively aggregated timed repetitions",
+  "rows": 35,
+  "dispositions": {
+    "success": 34,
+    "incomplete": 1
+  },
+  "ecosystems": {
+    "c": 9,
+    "fortran": 12,
+    "python": 3,
+    "julia": 3,
+    "rust_vigilode": 8
+  },
+  "successful_rows_verified": 34,
+  "timed_samples_verified": 79,
+  "reference_sha256": "cf4c084e29496736aeb648f68958354a37b4cded529130c5aeebb7fef4d33ee7",
+  "reference_sha256_after": "cf4c084e29496736aeb648f68958354a37b4cded529130c5aeebb7fef4d33ee7",
+  "sources": [
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/c_fortran_smoke_002/c_ark548_fftw.jsonl",
+      "sha256_before": "d9f774f495ed9fb064b7888f3434a774f25f2ad09263b35449314f48c3ea13ca",
+      "sha256_after": "d9f774f495ed9fb064b7888f3434a774f25f2ad09263b35449314f48c3ea13ca",
+      "preserved_path": "sources/d9f774f495ed9fb0.source.gz",
+      "preserved_sha256": "cb56ce3a30902824178e30d0ecba8fb7dc2f22c1ad53bfc3e117227072cfa3fa"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/c_fortran_smoke_002/c_ark548_klu.jsonl",
+      "sha256_before": "be66754d99caabe1e1f9951a99aa7f77995499943dc55d71a5a256dadc137533",
+      "sha256_after": "be66754d99caabe1e1f9951a99aa7f77995499943dc55d71a5a256dadc137533",
+      "preserved_path": "sources/be66754d99caabe1.source.gz",
+      "preserved_sha256": "72f5223fca66088171c639e692a008903664b654608bd7947a8143f5747649c2"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/c_fortran_smoke_002/c_ark436_klu.jsonl",
+      "sha256_before": "967017032211b9f5ec7baff55e3e973342a3d316e0e021a3fa2df47e966a146c",
+      "sha256_after": "967017032211b9f5ec7baff55e3e973342a3d316e0e021a3fa2df47e966a146c",
+      "preserved_path": "sources/967017032211b9f5.source.gz",
+      "preserved_sha256": "1539365b0da45ef5354a94b968820544978f912e1b75b94d7d504062df935e8c"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/c_fortran_smoke_002/c_ark436_spgmr.jsonl",
+      "sha256_before": "993660bc93a37ca7b45b93ca44d638d6f1ba895bb09fa62ef892445b1d8a922a",
+      "sha256_after": "993660bc93a37ca7b45b93ca44d638d6f1ba895bb09fa62ef892445b1d8a922a",
+      "preserved_path": "sources/993660bc93a37ca7.source.gz",
+      "preserved_sha256": "68b98da06d19a5e0af7118dd9cabeae41cc1f235c998d0401c372066fc370347"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/c_fortran_smoke_002/c_cvode_bdf_klu.jsonl",
+      "sha256_before": "29597aee447bae65e5a6296d5a5de46de3c289f162d63d3208aac526abb87857",
+      "sha256_after": "29597aee447bae65e5a6296d5a5de46de3c289f162d63d3208aac526abb87857",
+      "preserved_path": "sources/29597aee447bae65.source.gz",
+      "preserved_sha256": "672e16d4992193a38b125b6ce49b231a0588d3fd6eb1f0a889831964cd86d4b7"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/c_fortran_smoke_002/c_cvode_bdf_spgmr.jsonl",
+      "sha256_before": "9b34a5900bffa7d083dc70f25db7529e949731f6612098a4db1a5e0bca9acd9b",
+      "sha256_after": "9b34a5900bffa7d083dc70f25db7529e949731f6612098a4db1a5e0bca9acd9b",
+      "preserved_path": "sources/9b34a5900bffa7d0.source.gz",
+      "preserved_sha256": "2f9b5d0ee4b4b13e80c3a1aa54b8a1757bf355bdf85cb0a4e8d5e6a14c6c9c1e"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/c_fortran_smoke_002/farkode_ark548_fftw.jsonl",
+      "sha256_before": "fd87130a6d915a8f1dcf55329c2199f2cdf1fa34d85ea3ac9b6777bbb9d85546",
+      "sha256_after": "fd87130a6d915a8f1dcf55329c2199f2cdf1fa34d85ea3ac9b6777bbb9d85546",
+      "preserved_path": "sources/fd87130a6d915a8f.source.gz",
+      "preserved_sha256": "376ce15bbf059621aec6f732086f4ce67d4859b6de8168624b7082498fa61024"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/c_fortran_smoke_002/farkode_ark548_klu.jsonl",
+      "sha256_before": "70e100e0a174bcba9d5364dda59915c84df22a38a309cc7556c2ca0f7587e6da",
+      "sha256_after": "70e100e0a174bcba9d5364dda59915c84df22a38a309cc7556c2ca0f7587e6da",
+      "preserved_path": "sources/70e100e0a174bcba.source.gz",
+      "preserved_sha256": "c89a6944af3bc0e7c5a99cf1e1e558e943e5a66b04858a18c3022856e73ba390"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/c_fortran_smoke_002/farkode_ark436_klu.jsonl",
+      "sha256_before": "b40252d2dc1901244851eeb57257a5e38301948fe736d0a95ebae1640b83c0be",
+      "sha256_after": "b40252d2dc1901244851eeb57257a5e38301948fe736d0a95ebae1640b83c0be",
+      "preserved_path": "sources/b40252d2dc190124.source.gz",
+      "preserved_sha256": "e14e8271be23a56b25b9ddbdd427431a1ad090a6c476c6e87939f2add91d8a04"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/c_fortran_smoke_002/farkode_ark436_spgmr.jsonl",
+      "sha256_before": "fd377cb823695d7872d0c1ed553927875f5591d790e46e3d78a21e3fe0a955bc",
+      "sha256_after": "fd377cb823695d7872d0c1ed553927875f5591d790e46e3d78a21e3fe0a955bc",
+      "preserved_path": "sources/fd377cb823695d78.source.gz",
+      "preserved_sha256": "67309ecb19c32a41bbcbc4432c4bef360c143e2cbaf67543fdd1f86be1a19154"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/c_fortran_smoke_002/fortran_rodas.jsonl",
+      "sha256_before": "08d9ef371cbfed534ac8a6f04681a377a2852900e65562a9753980f2d043667b",
+      "sha256_after": "08d9ef371cbfed534ac8a6f04681a377a2852900e65562a9753980f2d043667b",
+      "preserved_path": "sources/08d9ef371cbfed53.source.gz",
+      "preserved_sha256": "2440756f031001ab1cdd4b28819aae6ff5ef3aae0f6e84b3dccd776cf2af526e"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/c_fortran_smoke_002/fortran_pirock.jsonl",
+      "sha256_before": "6596fcfc2ee3cd797c73bdce2278433a1ada70f22033bb51e45616dfa66933f8",
+      "sha256_after": "6596fcfc2ee3cd797c73bdce2278433a1ada70f22033bb51e45616dfa66933f8",
+      "preserved_path": "sources/6596fcfc2ee3cd79.source.gz",
+      "preserved_sha256": "47d06b464f6d45321c6ba8d6a5a410d8a3e8d550a04158c65f242b6bcae827c2"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/c_fortran_smoke_002/fortran_irkc.jsonl",
+      "sha256_before": "2492d567190499620fa201d15a010d88de0daf2f6d58262fe9814c6bc0b9e4e8",
+      "sha256_after": "2492d567190499620fa201d15a010d88de0daf2f6d58262fe9814c6bc0b9e4e8",
+      "preserved_path": "sources/2492d56719049962.source.gz",
+      "preserved_sha256": "cb11993bdee2b8200f1e6772968d778877a67991ad734a1507c9d3ee380866a2"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/c_fortran_smoke_002/fortran_irkc_expected_cap.jsonl",
+      "sha256_before": "f591b381bc3e45351a6b529c25a330834094ce9eafdc7e1c262116e5800245dc",
+      "sha256_after": "f591b381bc3e45351a6b529c25a330834094ce9eafdc7e1c262116e5800245dc",
+      "preserved_path": "sources/f591b381bc3e4535.source.gz",
+      "preserved_sha256": "71e65f8f1b553b02fd8000926182a682e714a4e4de89b652b2a3bbc2ebf8b6f8"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/c_fortran_imex1_fft_001/c_imex1_fft_1e-6.jsonl",
+      "sha256_before": "564599471eeb5ee28044bdac55eb24bd59aa4dc73b89069f8dcc52210a513d59",
+      "sha256_after": "564599471eeb5ee28044bdac55eb24bd59aa4dc73b89069f8dcc52210a513d59",
+      "preserved_path": "sources/564599471eeb5ee2.source.gz",
+      "preserved_sha256": "cec365964317d35d00710d41400ab16465dad65151f7dd8af916304a72d9e1a8"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/c_fortran_imex1_fft_001/c_imex1_fft_1e-9.jsonl",
+      "sha256_before": "d961dda7e862cdd0b1cb7a415cfa8c14a8bc9b41a39c3448c68d7ab7f21e5ca7",
+      "sha256_after": "d961dda7e862cdd0b1cb7a415cfa8c14a8bc9b41a39c3448c68d7ab7f21e5ca7",
+      "preserved_path": "sources/d961dda7e862cdd0.source.gz",
+      "preserved_sha256": "9b52edd42cac0cc96a8fb4a612df3f1e322650ef6c6c049689912cc5582a07b8"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/c_fortran_imex1_fft_001/fortran_imex1_fft_1e-6.jsonl",
+      "sha256_before": "f2fb417e7dced8498b49f9153bebb19c0e3f1a0bf102dff7b9fa8aa1ea591100",
+      "sha256_after": "f2fb417e7dced8498b49f9153bebb19c0e3f1a0bf102dff7b9fa8aa1ea591100",
+      "preserved_path": "sources/f2fb417e7dced849.source.gz",
+      "preserved_sha256": "6e8ba518d9a51e210fef43d7e5339efd16a0bf8f8896115a18aaa9020e6da624"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/c_fortran_imex1_fft_001/fortran_imex1_fft_1e-9.jsonl",
+      "sha256_before": "59428d90506a77938962b3b66acdb13f5e6a102d5ff19c9ac767f37ca358afa1",
+      "sha256_after": "59428d90506a77938962b3b66acdb13f5e6a102d5ff19c9ac767f37ca358afa1",
+      "preserved_path": "sources/59428d90506a7793.source.gz",
+      "preserved_sha256": "ae25c9b3e5eb1eee738fe55bd45f8f5d8217330734b6d890dbd8007184d65d0a"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final/scipy_h01.jsonl",
+      "sha256_before": "195fec72a1a07727b8c74b286e76398fe9e4e3666c4651dc988e78debac86905",
+      "sha256_after": "195fec72a1a07727b8c74b286e76398fe9e4e3666c4651dc988e78debac86905",
+      "preserved_path": "sources/195fec72a1a07727.source.gz",
+      "preserved_sha256": "c71aae9d7ba7b6fe2c55c461223959bdcf421cbed77d31eaa24aa8ac3494fc03"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final/diffrax_fft_h07.jsonl",
+      "sha256_before": "053a8a8f8e2af1f0be294780673abb70ee31ace23294b3b94d9dc91b267bd23b",
+      "sha256_after": "053a8a8f8e2af1f0be294780673abb70ee31ace23294b3b94d9dc91b267bd23b",
+      "preserved_path": "sources/053a8a8f8e2af1f0.source.gz",
+      "preserved_sha256": "1c6eac09911a9984d148a7c67675a0735a5a7c954e77a76719a32716752e63a6"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final/julia_tsit5_h01.jsonl",
+      "sha256_before": "8053def1f050d2c61d67692b01be1e8afb4c240b96fd64caf530d39a02d868bd",
+      "sha256_after": "8053def1f050d2c61d67692b01be1e8afb4c240b96fd64caf530d39a02d868bd",
+      "preserved_path": "sources/8053def1f050d2c6.source.gz",
+      "preserved_sha256": "60ef788d04dd248868bcd4604638c8b436f049eb6557bfcfa03cfc092f884a87"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final/julia_fft_h07.jsonl",
+      "sha256_before": "5759da2ea65a2540e763f13bcc31e16c153358e82975862d098e5ee95dbd0d72",
+      "sha256_after": "5759da2ea65a2540e763f13bcc31e16c153358e82975862d098e5ee95dbd0d72",
+      "preserved_path": "sources/5759da2ea65a2540.source.gz",
+      "preserved_sha256": "bdf7cb3cb17fca89cdb1612ac912118ed6c0ae3fa68cf84c5b1be6f8501df8ae"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/integration_001/000_rust_vigilode/measurements.jsonl",
+      "sha256_before": "c29f1746c9d28eb0537e89a28ca33bf01c2ffaa68f0b151fc0e5b695cf168f14",
+      "sha256_after": "c29f1746c9d28eb0537e89a28ca33bf01c2ffaa68f0b151fc0e5b695cf168f14",
+      "preserved_path": "sources/c29f1746c9d28eb0.source.gz",
+      "preserved_sha256": "bbfabdb256907d3f44fcdacdd45be2ce647ae167389ffe930b32f7ea59066b7c"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/integration_001/001_rust_vigilode/measurements.jsonl",
+      "sha256_before": "3f05affe776eba5a487fa890f6035838d10450bdbedac52263343a46b91b4b07",
+      "sha256_after": "3f05affe776eba5a487fa890f6035838d10450bdbedac52263343a46b91b4b07",
+      "preserved_path": "sources/3f05affe776eba5a.source.gz",
+      "preserved_sha256": "2845e65cf008ef0a5e1d181eceb4729502b1c0e10ad4172e36bd61ed6092b1c9"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/integration_001/002_rust_vigilode/measurements.jsonl",
+      "sha256_before": "4195384a7f804a9143a8f219c7b86e1e5fb3b4d0a8db01949a3dd7142d799a95",
+      "sha256_after": "4195384a7f804a9143a8f219c7b86e1e5fb3b4d0a8db01949a3dd7142d799a95",
+      "preserved_path": "sources/4195384a7f804a91.source.gz",
+      "preserved_sha256": "99056725bdad0632cbd888d03f59a88e7421f81296b76d166c33a949af9b9a92"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/integration_001/003_rust_vigilode/measurements.jsonl",
+      "sha256_before": "51af49fa0e0ca4ead7138f2c15f6177d80e5481251bac6315a00884d56b6f742",
+      "sha256_after": "51af49fa0e0ca4ead7138f2c15f6177d80e5481251bac6315a00884d56b6f742",
+      "preserved_path": "sources/51af49fa0e0ca4ea.source.gz",
+      "preserved_sha256": "96d5ded42f386b8f420843c81f5217c83fa8f1042b743ffa2c10b416911c0dc7"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/integration_001/004_rust_vigilode/measurements.jsonl",
+      "sha256_before": "9aa8eab1209be15415a189688fd59477cbaf375768bfe9e3b3f7d01119206cb0",
+      "sha256_after": "9aa8eab1209be15415a189688fd59477cbaf375768bfe9e3b3f7d01119206cb0",
+      "preserved_path": "sources/9aa8eab1209be154.source.gz",
+      "preserved_sha256": "32952947ead2dc50197ef9a4084e9238c0332a6c8f4d8b2caa49db29952e0050"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/integration_001/005_rust_vigilode/measurements.jsonl",
+      "sha256_before": "d5a0966bd2a53432494bf9232601ec218630bf2c07a44d4bbba75d4bccdbd690",
+      "sha256_after": "d5a0966bd2a53432494bf9232601ec218630bf2c07a44d4bbba75d4bccdbd690",
+      "preserved_path": "sources/d5a0966bd2a53432.source.gz",
+      "preserved_sha256": "5725823dac303d58f80166ef0749a837b08faab82e60b867ee8f33316efcdbd9"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/integration_001/006_rust_vigilode/measurements.jsonl",
+      "sha256_before": "f1fcae988a4391f503460692eeefe27e24223103372d16f4b06dc4218c012fca",
+      "sha256_after": "f1fcae988a4391f503460692eeefe27e24223103372d16f4b06dc4218c012fca",
+      "preserved_path": "sources/f1fcae988a4391f5.source.gz",
+      "preserved_sha256": "98012ebb0e4c818066e0562d12b0baa21e72234c7e043bd88ee611f2d92b2ab3"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/integration_001/007_rust_vigilode/measurements.jsonl",
+      "sha256_before": "30bd1cff2f2a4a292ea4f58888be3e62cfdcfc00fbb3f1c52614ddb2f6869095",
+      "sha256_after": "30bd1cff2f2a4a292ea4f58888be3e62cfdcfc00fbb3f1c52614ddb2f6869095",
+      "preserved_path": "sources/30bd1cff2f2a4a29.source.gz",
+      "preserved_sha256": "ef0d975c5028566b6bed006a4117ec84108ea86c33d2ccc85a44442d8d4f194d"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/integration_001/008_c/measurements.jsonl",
+      "sha256_before": "9ff42055593af2f702dd81168b7361c377fd07afaf4ada2b10cf3c5d5a92c3e7",
+      "sha256_after": "9ff42055593af2f702dd81168b7361c377fd07afaf4ada2b10cf3c5d5a92c3e7",
+      "preserved_path": "sources/9ff42055593af2f7.source.gz",
+      "preserved_sha256": "6bf70ae22844e8da5ea822e444464360ce376a613ff1a674d060c55012159ebd"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/integration_001/009_fortran/measurements.jsonl",
+      "sha256_before": "44ee08455fac48932f32206fb53d76165fe0c5cc023719760966a72d048b2e1d",
+      "sha256_after": "44ee08455fac48932f32206fb53d76165fe0c5cc023719760966a72d048b2e1d",
+      "preserved_path": "sources/44ee08455fac4893.source.gz",
+      "preserved_sha256": "fef6803a00339d943df303e67a37b0fb9458d2fd6089927fb2a6755cb9ca0821"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/integration_001/010_python/measurements.jsonl",
+      "sha256_before": "25c8f5afafb24e4d1d4088b46a0338f5c19246ae5e3cc4bb90694ee60be14762",
+      "sha256_after": "25c8f5afafb24e4d1d4088b46a0338f5c19246ae5e3cc4bb90694ee60be14762",
+      "preserved_path": "sources/25c8f5afafb24e4d.source.gz",
+      "preserved_sha256": "b561e73d53eee771b63088f295ae6fb8ab434b80f9a49afb1c785088b5061897"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/integration_001/011_julia/measurements.jsonl",
+      "sha256_before": "ea1deb1db67bf23a4987a128e410606dfceb4515534d3bee47260970174ae7e7",
+      "sha256_after": "ea1deb1db67bf23a4987a128e410606dfceb4515534d3bee47260970174ae7e7",
+      "preserved_path": "sources/ea1deb1db67bf23a.source.gz",
+      "preserved_sha256": "fc823a7ef1fa8fa7d790b8da9d7f3b16a549925cb0a04bdc784f0a86a7e7ff65"
+    },
+    {
+      "source": "research/vigilode_rdi/external_adversarial_20261204/repair_001/irkc_audit_scope_001/normal.jsonl",
+      "sha256_before": "b4acb76cca79c04e76744fe4777aa34edb67f7c127b5a0b62f4f9941055e8769",
+      "sha256_after": "b4acb76cca79c04e76744fe4777aa34edb67f7c127b5a0b62f4f9941055e8769",
+      "preserved_path": "sources/b4acb76cca79c04e.source.gz",
+      "preserved_sha256": "34669a9513e3abaee0f6aa9cdb2200ca5db18c2c3fbcc5f5c0f12a8879046016"
+    }
+  ],
+  "ranking_status": "not_generated_from_bounded_repair_subset",
+  "timing_authority": "diagnostic_only",
+  "artifacts": {
+    "MEASUREMENTS.jsonl.gz": "be3a111dabb823a8e21d121a1060ee8f1b397e4f5e92d0fb867bd0f6afbd47fe",
+    "RECOMPUTATION.jsonl.gz": "5374a21b39f3bd2af2c231f8d906dab507f1c3bb9bdc9f63fd245a0e0605d406",
+    "sources/053a8a8f8e2af1f0.source.gz": "1c6eac09911a9984d148a7c67675a0735a5a7c954e77a76719a32716752e63a6",
+    "sources/08d9ef371cbfed53.source.gz": "2440756f031001ab1cdd4b28819aae6ff5ef3aae0f6e84b3dccd776cf2af526e",
+    "sources/195fec72a1a07727.source.gz": "c71aae9d7ba7b6fe2c55c461223959bdcf421cbed77d31eaa24aa8ac3494fc03",
+    "sources/2492d56719049962.source.gz": "cb11993bdee2b8200f1e6772968d778877a67991ad734a1507c9d3ee380866a2",
+    "sources/25c8f5afafb24e4d.source.gz": "b561e73d53eee771b63088f295ae6fb8ab434b80f9a49afb1c785088b5061897",
+    "sources/29597aee447bae65.source.gz": "672e16d4992193a38b125b6ce49b231a0588d3fd6eb1f0a889831964cd86d4b7",
+    "sources/30bd1cff2f2a4a29.source.gz": "ef0d975c5028566b6bed006a4117ec84108ea86c33d2ccc85a44442d8d4f194d",
+    "sources/3f05affe776eba5a.source.gz": "2845e65cf008ef0a5e1d181eceb4729502b1c0e10ad4172e36bd61ed6092b1c9",
+    "sources/4195384a7f804a91.source.gz": "99056725bdad0632cbd888d03f59a88e7421f81296b76d166c33a949af9b9a92",
+    "sources/44ee08455fac4893.source.gz": "fef6803a00339d943df303e67a37b0fb9458d2fd6089927fb2a6755cb9ca0821",
+    "sources/51af49fa0e0ca4ea.source.gz": "96d5ded42f386b8f420843c81f5217c83fa8f1042b743ffa2c10b416911c0dc7",
+    "sources/564599471eeb5ee2.source.gz": "cec365964317d35d00710d41400ab16465dad65151f7dd8af916304a72d9e1a8",
+    "sources/5759da2ea65a2540.source.gz": "bdf7cb3cb17fca89cdb1612ac912118ed6c0ae3fa68cf84c5b1be6f8501df8ae",
+    "sources/59428d90506a7793.source.gz": "ae25c9b3e5eb1eee738fe55bd45f8f5d8217330734b6d890dbd8007184d65d0a",
+    "sources/6596fcfc2ee3cd79.source.gz": "47d06b464f6d45321c6ba8d6a5a410d8a3e8d550a04158c65f242b6bcae827c2",
+    "sources/70e100e0a174bcba.source.gz": "c89a6944af3bc0e7c5a99cf1e1e558e943e5a66b04858a18c3022856e73ba390",
+    "sources/8053def1f050d2c6.source.gz": "60ef788d04dd248868bcd4604638c8b436f049eb6557bfcfa03cfc092f884a87",
+    "sources/967017032211b9f5.source.gz": "1539365b0da45ef5354a94b968820544978f912e1b75b94d7d504062df935e8c",
+    "sources/993660bc93a37ca7.source.gz": "68b98da06d19a5e0af7118dd9cabeae41cc1f235c998d0401c372066fc370347",
+    "sources/9aa8eab1209be154.source.gz": "32952947ead2dc50197ef9a4084e9238c0332a6c8f4d8b2caa49db29952e0050",
+    "sources/9b34a5900bffa7d0.source.gz": "2f9b5d0ee4b4b13e80c3a1aa54b8a1757bf355bdf85cb0a4e8d5e6a14c6c9c1e",
+    "sources/9ff42055593af2f7.source.gz": "6bf70ae22844e8da5ea822e444464360ce376a613ff1a674d060c55012159ebd",
+    "sources/b40252d2dc190124.source.gz": "e14e8271be23a56b25b9ddbdd427431a1ad090a6c476c6e87939f2add91d8a04",
+    "sources/b4acb76cca79c04e.source.gz": "34669a9513e3abaee0f6aa9cdb2200ca5db18c2c3fbcc5f5c0f12a8879046016",
+    "sources/be66754d99caabe1.source.gz": "72f5223fca66088171c639e692a008903664b654608bd7947a8143f5747649c2",
+    "sources/c29f1746c9d28eb0.source.gz": "bbfabdb256907d3f44fcdacdd45be2ce647ae167389ffe930b32f7ea59066b7c",
+    "sources/d5a0966bd2a53432.source.gz": "5725823dac303d58f80166ef0749a837b08faab82e60b867ee8f33316efcdbd9",
+    "sources/d961dda7e862cdd0.source.gz": "9b52edd42cac0cc96a8fb4a612df3f1e322650ef6c6c049689912cc5582a07b8",
+    "sources/d9f774f495ed9fb0.source.gz": "cb56ce3a30902824178e30d0ecba8fb7dc2f22c1ad53bfc3e117227072cfa3fa",
+    "sources/ea1deb1db67bf23a.source.gz": "fc823a7ef1fa8fa7d790b8da9d7f3b16a549925cb0a04bdc784f0a86a7e7ff65",
+    "sources/f1fcae988a4391f5.source.gz": "98012ebb0e4c818066e0562d12b0baa21e72234c7e043bd88ee611f2d92b2ab3",
+    "sources/f2fb417e7dced849.source.gz": "6e8ba518d9a51e210fef43d7e5339efd16a0bf8f8896115a18aaa9020e6da624",
+    "sources/f591b381bc3e4535.source.gz": "71e65f8f1b553b02fd8000926182a682e714a4e4de89b652b2a3bbc2ebf8b6f8",
+    "sources/fd377cb823695d78.source.gz": "67309ecb19c32a41bbcbc4432c4bef360c143e2cbaf67543fdd1f86be1a19154",
+    "sources/fd87130a6d915a8f.source.gz": "376ce15bbf059621aec6f732086f4ce67d4859b6de8168624b7082498fa61024",
+    "trajectories/0c84d9195eb51c7544809deb68399d079236c9849c6cd796d8dee87b0559d153.json.gz": "ca7fe7157f36a91bb7cd0a7c02eb7d881f95f3b350d9c02ae31fe4ac8aca714b",
+    "trajectories/171c70025931c05a09104b2477574fc681df0baf1ce2906c4dff3004c04166d2.json.gz": "71f84f0b31b4dcbb3e60e695cd6ae805a52c36230ebc169a37d2750d1e6f246b",
+    "trajectories/1fdf794e9c2dc8569d8c3d0f602ed7f7bf0c21e4386e45476ed7473cedb424ba.json.gz": "a825abc3fee6ad90eda4593ab530dc5193abae0185e744a22e6e3b2a7f101a29",
+    "trajectories/29bd9e93a1e28395cd8570e19c2c947d86ddaf1c53a95b0b1aabcb5e1d16fcbf.json.gz": "f13d3812416729fbdd0c5e776ff4b46ff88f1649b012a8550ea198b8f6d7dfdb",
+    "trajectories/2d5694220c3497fcf0e1e5a294ae1a9125646fa572d5f45daf7f649e04d2c06b.json.gz": "036b1eb9447367e6f170ea4951b7c371d30c45100cb8a3da9a4d24fee09b628b",
+    "trajectories/357c7fceb6568495faff6d908b92d3b09cfc9516efa3f333ca3bf7aef6457b48.json.gz": "79d5837f42fd9c4bfcca6f75cdf157c41ccdc26871cb8329343200e1f8502a35",
+    "trajectories/388c61a05602e771d49e205eb30e430e0a364067cb4b235020920dd23c4b660c.json.gz": "474d578a527688b4af8158a9feaa35eedcee4b746858a9768a37bcb43fff9154",
+    "trajectories/39454a252f597f2bad9c190762b6f4878fbca802f02d35726be4da1909b70793.json.gz": "d09c92f42ef15776ce7e89a30fb912688c89d600322eda7130f966e90745ba1d",
+    "trajectories/3e43e99c74ba6bd2c0555054d05b3eb593ab014b1f52337dc3b13b9bce5907b3.json.gz": "ece214527bdd7f73db9f89f4608b2e1c6cfa9341e466901716587dc0109678c2",
+    "trajectories/4cb71b20912cc4a873fc57ac71769a3dee214b18752e84f10a44fd0765335c2d.json.gz": "0b5766fbbb8476daba54875a9ec991ec7a4b64e92be79f4e891957662b2080b7",
+    "trajectories/559f1c4c17a35a9d96c502f94b6614d9d513238ffbd13866d67fc5c8c9126bf3.json.gz": "5df78d7bf2555fa44910f1dbdae5144fc963b7e9219609be71984879bc9762c1",
+    "trajectories/5b159f3647a1fca617c46b07cede500d9a9c32df1721a0fde2cc95c2e4208f46.json.gz": "76c985d91a3b3f17873b2ba9046c75aa988b7d024d3386f103220be0121272be",
+    "trajectories/778a7f0c8bc998329c9ef391a4a8e848c52e8890611d9b1372f6a14b88c3b44c.json.gz": "fabcd71d5de1e3aafff7e9320440958a5bd3ae1d71e57be8c6214ef8d7b57607",
+    "trajectories/7da19d2506329ffcd344120d7f8d0ec295da2ef63949f71ee49c61c9c1325a99.json.gz": "7223552236692067ed1585c27d1f4f3cce020410b1a27f36e96134605490d18d",
+    "trajectories/9d270e8035c6a1a9c5edbf52607183a8f2c37868753c11f81ff4312bccc67a1b.json.gz": "4071dfce31cdb45a442f686a678ba3d8e8e374b66c7bb1f0a175f94f560f4741",
+    "trajectories/aa4322ef3a92e64e1bd4c29590285e6ccd0f5a1c05ee33cda608d29dba745818.json.gz": "e0a8e947d612d4706733cf39e94f236d656b5b9b8db61c137962c9a425af1632",
+    "trajectories/b6a874b5ec743c80063b37a153818282c82dbb0b98b582dbc24dde6ee1c3f538.json.gz": "b56580d096fe8891060d12c7a12fe23a53071caae9fa2cc6532fbac7ecc801bf",
+    "trajectories/bf1e2f42a721ffd438e4c2f7b41487200ab1c8701f6dca30c11fa508231a5357.json.gz": "6a2f4fd930198200b0df47f06460004e6d2ec35955afdb0f61cfd8f672bb4534",
+    "trajectories/c37fcbc8c68ff990875f342e05254468e3d41a392a1d16dc3b0a15b16f4deb31.json.gz": "42cc34ad2ff66c77205417aafa3309e893ad6d874aeff47241f7add2bd556e55",
+    "trajectories/c97aaa627b939336a2fd6b3b34e3f17ac872941331990f13f7e4c7147f7a5c85.json.gz": "b6961db1c0830cbe655a5a3915a3772aec30246174bbbbe44da293f424b12481",
+    "trajectories/cd06088787835dcf89ded25fddaaad90f2997d9fb54ab0f2134e8fe196c518b5.json.gz": "484939aaf86a8ef2c47a8c014fa2600fb81047d29f1aa0d66e2ffe3b40219532",
+    "trajectories/d757063e1038fbc7f07f1c4e5bc891139e54c83b8687394470288a0827b85917.json.gz": "ae2b270db1fac0101908508fdb581cb3f93ef668dd7931986cab144152c37b11",
+    "trajectories/e8f80004b4862876844b058cb8eb2b21f0b74491b0cca7f60e34ce32c593c821.json.gz": "2fb9176a89bdb98d22d86e359db9db89bbc219285b6c9c2727169f3397304da0",
+    "trajectories/f37d87fa165f343d1f00c28ff8aeaac38f8edb6e99683f95cdb9f85df96350bd.json.gz": "f27568aa0c47f881d7513dd111766cab900c73579a35fb957d1e42aac02a4455",
+    "trajectories/f60e5feb98b18ea82151cf953042152ef6cd52c2c4130a54f3c34c63fe48c9aa.json.gz": "eb201600169de446ad7026ddd939e50394404123c79426345bad442d13e9d592",
+    "trajectories/f75557ec24b7590a4e52004146f651ff1e979262d883f610b5d30ddd5682a45a.json.gz": "7d3ca5fbddf76215e3ca47f09b0b73807a930380400672bee7af872734b7341d"
+  }
+}

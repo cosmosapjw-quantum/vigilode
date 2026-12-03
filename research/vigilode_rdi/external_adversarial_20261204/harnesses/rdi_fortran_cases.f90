@@ -278,6 +278,20 @@ contains
     end do
   end subroutine init_fft_case
 
+  subroutine free_fft_case(c)
+    type(CaseCtx), intent(inout) :: c
+    if (c_associated(c%fft%p_r2c)) call fftw_destroy_plan(c%fft%p_r2c)
+    if (c_associated(c%fft%p_c2r)) call fftw_destroy_plan(c%fft%p_c2r)
+    if (c_associated(c%fft%r_cptr)) call fftw_free(c%fft%r_cptr)
+    if (c_associated(c%fft%c_cptr)) call fftw_free(c%fft%c_cptr)
+    c%fft%p_r2c=c_null_ptr; c%fft%p_c2r=c_null_ptr
+    c%fft%r_cptr=c_null_ptr; c%fft%c_cptr=c_null_ptr
+    nullify(c%fft%r1d,c%fft%r2d,c%fft%c1d,c%fft%c2d)
+    if (allocated(c%fft%lam)) deallocate(c%fft%lam)
+    if (allocated(c%fft%scale)) deallocate(c%fft%scale)
+    ! Keep eligibility metadata; the next measured solve builds fresh plans.
+  end subroutine free_fft_case
+
   subroutine fft_prepare_gamma(fd, gamma)
     type(FftData), intent(inout) :: fd
     real(c_double), intent(in) :: gamma

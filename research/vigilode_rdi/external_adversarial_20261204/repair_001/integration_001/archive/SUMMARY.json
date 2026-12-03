@@ -1,0 +1,36 @@
+{
+  "schema": "RDI-selected-measurement-summary-v2",
+  "rows": 12,
+  "dispositions": {
+    "success": 12
+  },
+  "ecosystems": {
+    "rust_vigilode": 8,
+    "c": 1,
+    "fortran": 1,
+    "python": 1,
+    "julia": 1
+  },
+  "successful_rows_verified": 12,
+  "timed_samples_verified": 36,
+  "archive_roundtrip": {
+    "status": "verified",
+    "rows": 12,
+    "timed_samples": 36,
+    "artifacts": 26
+  },
+  "timing_scopes": {
+    "solver_setup_integration_requested_output": 12
+  },
+  "timing_authority": "diagnostic_only",
+  "unmeasured_cold_rows": 12,
+  "unmeasured_allocation_rows": 12,
+  "ranking_status": "not_generated_from_bounded_repair_subset",
+  "target_gate": "reference_proxy <= target/100 and max(primary, all valid timed errors) + reference_proxy <= target",
+  "non_claims": [
+    "No global ecosystem ranking",
+    "No measurement of fresh-process cold/JIT latency",
+    "No unobserved allocation zero",
+    "No production solver adoption change"
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "schema": "RDI-IRKC-final-allocation-scope-v1",
+  "build_receipt_sha256": "e933b4b9ba80377138822e02c90afe74adb134ccc0f0f26ef58bc45f42e99e96",
+  "started_utc": "2026-12-03T21:50:06.096275+00:00",
+  "rows": [
+    {
+      "mode": "absent",
+      "argv": [
+        "timeout",
+        "20",
+        "taskset",
+        "-c",
+        "0",
+        "/home/cosmosapjw/vigilode-preserved/20261204-external-adapter-repair/clean-build-003/rdi_fortran_bench",
+        "--fixtures",
+        "/home/cosmosapjw/vigilode-preserved/20261204-external-adapter-repair/clean-build-003/fixtures",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/repair_001/irkc_audit_scope_001/absent.json",
+        "--case",
+        "H02",
+        "--arm",
+        "fortran_irkc",
+        "--rtol",
+        "1e-3",
+        "--wall-cap",
+        "8",
+        "--alloc-audit"
+      ],
+      "returncode": 0,
+      "seconds": 0.1704963780066464,
+      "output_sha256": "809c90892e984f8ac3ef0043203ccb2bd4de9e4d73ac5134b7259aef69cd0902",
+      "result": {
+        "ecosystem": "fortran",
+        "measurement_schema": "RDI-external-measurement-v2",
+        "allocation_scope": "integration_requested_output_after_solver_setup",
+        "allocation_metric": "malloc_calloc_realloc_request_calls_and_requested_bytes_not_live_or_peak_bytes",
+        "allocation_exclusions": "aligned_alloc_posix_memalign_fftw_internal_allocator_mmap_not_interposed",
+        "preload_active": false,
+        "positive_control_pass": false,
+        "rows": [
+          {
+            "case": "H02",
+            "arm": "fortran_irkc",
+            "rtol": 0.001,
+            "status": "success",
+            "hot_loop_alloc_calls": null,
+            "hot_loop_alloc_bytes": null
+          }
+        ]
+      }
+    },
+    {
+      "mode": "preloaded",
+      "argv": [
+        "timeout",
+        "20",
+        "taskset",
+        "-c",
+        "0",
+        "/home/cosmosapjw/vigilode-preserved/20261204-external-adapter-repair/clean-build-003/rdi_fortran_bench",
+        "--fixtures",
+        "/home/cosmosapjw/vigilode-preserved/20261204-external-adapter-repair/clean-build-003/fixtures",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/repair_001/irkc_audit_scope_001/preloaded.json",
+        "--case",
+        "H02",
+        "--arm",
+        "fortran_irkc",
+        "--rtol",
+        "1e-3",
+        "--wall-cap",
+        "8",
+        "--alloc-audit"
+      ],
+      "returncode": 0,
+      "seconds": 0.17565834597917274,
+      "output_sha256": "8f5ff2ca15daa99c682f57074fd819e2c99626e69ad635eafd90f6dde7a27cfe",
+      "result": {
+        "ecosystem": "fortran",
+        "measurement_schema": "RDI-external-measurement-v2",
+        "allocation_scope": "integration_requested_output_after_solver_setup",
+        "allocation_metric": "malloc_calloc_realloc_request_calls_and_requested_bytes_not_live_or_peak_bytes",
+        "allocation_exclusions": "aligned_alloc_posix_memalign_fftw_internal_allocator_mmap_not_interposed",
+        "preload_active": true,
+        "positive_control_pass": true,
+        "rows": [
+          {
+            "case": "H02",
+            "arm": "fortran_irkc",
+            "rtol": 0.001,
+            "status": "success",
+            "hot_loop_alloc_calls": 376704,
+            "hot_loop_alloc_bytes": 3013632
+          }
+        ]
+      }
+    },
+    {
+      "mode": "normal",
+      "argv": [
+        "timeout",
+        "20",
+        "taskset",
+        "-c",
+        "0",
+        "/home/cosmosapjw/vigilode-preserved/20261204-external-adapter-repair/clean-build-003/rdi_fortran_bench",
+        "--fixtures",
+        "/home/cosmosapjw/vigilode-preserved/20261204-external-adapter-repair/clean-build-003/fixtures",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/repair_001/irkc_audit_scope_001/normal.jsonl",
+        "--case",
+        "H02",
+        "--arm",
+        "fortran_irkc",
+        "--rtol",
+        "1e-3",
+        "--wall-cap",
+        "8",
+        "--repeats",
+        "1"
+      ],
+      "returncode": 0,
+      "seconds": 0.4375306919973809,
+      "output_sha256": "b4acb76cca79c04e76744fe4777aa34edb67f7c127b5a0b62f4f9941055e8769",
+      "result": {
+        "status": "success",
+        "dense_error": 5.539626022271509e-05,
+        "same_trajectory_as_clean002": true
+      }
+    }
+  ],
+  "status": "PASS_FINAL_IRKC_AUDIT_SCOPE"
+}

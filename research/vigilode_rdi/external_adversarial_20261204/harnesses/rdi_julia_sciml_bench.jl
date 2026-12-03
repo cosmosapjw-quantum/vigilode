@@ -30,9 +30,9 @@ using Logging
 FFTW.set_num_threads(1)
 LinearAlgebra.BLAS.set_num_threads(1)
 
-const ROOT = "/home/cosmosapjw/worktrees/vigilode-rdi-local-bench-20261203"
-const V2_DIR = joinpath(ROOT, "research/vigilode_rdi/V2")
-const FIX_DIR = joinpath(V2_DIR, "fixtures")
+ROOT = normpath(joinpath(@__DIR__, "..", "..", "..", ".."))
+V2_DIR = joinpath(ROOT, "research/vigilode_rdi/V2")
+FIX_DIR = joinpath(V2_DIR, "fixtures")
 
 const CASES_NEW = ["H01","H02","H03","H04","H05","H06","H07","H08","H09","H10"]
 const CASES_HIST = ["IMEX-1","IMEX-2","IMEX-3","IMEX-4","IMEX-5","IMEX-6","ADV-1","ADV-2","ADV-3","ADV-4"]
@@ -40,6 +40,40 @@ const ALL_CASES = vcat(CASES_NEW, CASES_HIST)
 const RTOLS = [1e-2, 3e-3, 1e-3, 3e-4, 1e-4, 3e-5, 1e-5, 3e-6, 1e-6, 3e-7, 1e-7, 3e-8, 1e-8, 3e-9, 1e-9]
 const FIXED_STEPS = [10, 20, 40, 80, 160, 320, 640, 1280, 2560, 5120, 10240]
 const MAX_ITERS = 10_000
+const DEFAULT_RTOLS = copy(RTOLS)
+const DEFAULT_FIXED_STEPS = copy(FIXED_STEPS)
+const SELECTED_ARMS = Set{String}()
+const REPEATS = Ref(3)
+const WARMUP_CAP = Ref(60.0)
+const ALLOC_AUDIT = Ref(false)
+const WATCHDOG_STATE = Ref("")
+const MEASUREMENT_SCHEMA = "RDI-external-measurement-v2"
+const TIMING_SCOPE = "solver_setup_integration_requested_output"
+const ARM_NAMES = ["julia_rodas5p_sparse", "julia_fbdf_sparse", "julia_tsit5",
+                   "julia_kencarp47_sparse", "julia_kencarp4_gmres", "julia_sbdf3_sparse",
+                   "julia_kencarp47_fft"]
+arm_selected(arm) = isempty(SELECTED_ARMS) || arm in SELECTED_ARMS
+function phase_begin(phase, cap, c, arm, rtol)
+    isempty(WATCHDOG_STATE[]) && return
+    now = time()
+    doc = Dict("phase"=>phase, "started_epoch"=>now, "deadline_epoch"=>now + cap,
+               "case"=>c.cid, "arm"=>arm, "rtol"=>rtol, "pid"=>getpid())
+    mkpath(dirname(abspath(WATCHDOG_STATE[])))
+    tmp = WATCHDOG_STATE[] * ".tmp"
+    write(tmp, JSON3.write(doc))
+    mv(tmp, WATCHDOG_STATE[]; force=true)
+end
+function phase_end()
+    isempty(WATCHDOG_STATE[]) && return
+    tmp = WATCHDOG_STATE[] * ".tmp"
+    write(tmp, JSON3.write(Dict("phase"=>"idle", "pid"=>getpid())))
+    mv(tmp, WATCHDOG_STATE[]; force=true)
+end
+function level_id(val, is_fixed)
+    idx = findfirst(==(val), is_fixed ? DEFAULT_FIXED_STEPS : DEFAULT_RTOLS)
+    return isnothing(idx) ? -1 : idx - 1
+end
+
 
 # Column-major (fast_axis, slow_axis, nspec) matching row-major flat storage
 const FFT_META = Dict(
@@ -116,9 +150,7 @@ end
     if g.enabled
         c = g.calls + 1
         g.calls = c
-        if c == 1
-            g.t0_ns = time_ns()
-        elseif (c & 15) == 0
+        if c == 1 || (c & 15) == 0
             el = time_ns() - g.t0_ns
             el > g.cap_ns && throw(WallCapExceeded(el / 1e9))
         end
@@ -659,116 +691,202 @@ function self_verify(cases::Vector{CaseData}, out_path::String)
     return ok ? 0 : 2
 end
 
-function run_one_arm_levels(io, c::CaseData, arm::String, family::String, perm::String, obs::String, prob, alg, levels, is_fixed::Bool, wall_cap::Float64, guard::CapGuard, postproc)
-    # Dedicated 2-step JIT compilation warmup so wall_cap guards only solve time and warm_wall_seconds excludes JIT
-    jit_compile_s = 0.0
-    try
-        reset_cap!(guard, false)
-        t_jit0 = time_ns()
-        with_logger(NullLogger()) do
-            if is_fixed
-                solve(prob, alg; dt=c.T / 10.0, adaptive=false, saveat=c.times, maxiters=2)
-            else
-                solve(prob, alg; reltol=1e-2, abstol=1e-4, saveat=c.times, maxiters=2)
+function measurement_record(c, arm, family, perm, obs, val, is_fixed)
+    Dict{String,Any}(
+        "measurement_schema"=>MEASUREMENT_SCHEMA, "ecosystem"=>"julia",
+        "arm"=>arm, "family"=>family, "permission"=>perm, "observer_policy"=>obs,
+        "case"=>c.cid, "cohort"=>c.cohort, "n"=>c.n, "level"=>level_id(val, is_fixed),
+        "rtol"=>is_fixed ? 1e-8 : Float64(val), "steps"=>is_fixed ? Int(val) : 0,
+        "reference_proxy"=>c.ref_proxy, "timing_scope"=>TIMING_SCOPE,
+        "timing_excludes"=>["process_startup", "imports", "case_and_callback_construction",
+                           "compile_warmup", "validation", "allocation_audit", "serialization"],
+        "cold_wall_seconds"=>nothing, "first_solve_wall_seconds"=>nothing,
+        "warmup_wall_seconds"=>nothing, "warm_wall_seconds"=>nothing,
+        "timed_samples"=>Float64[], "repeat_validation"=>Any[],
+        "timed_repeats_validated"=>false, "alloc_calls"=>nothing,
+        "alloc_bytes"=>nothing, "peak_traced_bytes"=>nothing, "allocation_scope"=>nothing,
+        "trajectory_variants"=>Any[], "error_aggregation"=>"max_over_primary_and_validated_timed_repeats")
+end
+
+function validate_sample(c, ts, Y, successful, dt, phase, primary_hash=nothing)
+    clock_ok = length(ts) == length(c.times) && all(ts .== c.times)
+    ok, de, ie, ee, h = compute_errors(Y, c.ref_y)
+    initial_error = ok ? maximum(abs.(view(Y, :, 1) .- c.y0) ./ (1.0 .+ abs.(c.y0))) : nothing
+    initial_ok = !isnothing(initial_error) && initial_error <= 128 * eps(Float64)
+    complete = successful && clock_ok && ok && initial_ok
+    same = isnothing(primary_hash) || h == primary_hash
+    return Dict{String,Any}(
+        "phase"=>phase, "status"=>(complete ? "success" : "failed"),
+        "complete"=>complete, "clock_matches_requested"=>clock_ok,
+        "initial_state_valid"=>initial_ok, "initial_state_error"=>initial_error,
+        "initial_state_tolerance"=>128 * eps(Float64),
+        "dense_error"=>ok ? de : nothing, "interior_dense_error"=>ok ? ie : nothing,
+        "endpoint_error"=>ok ? ee : nothing, "trajectory_sha256"=>ok ? h : nothing,
+        "trajectory_matches_primary"=>isnothing(primary_hash) || !ok ? nothing : same,
+        "wall_seconds"=>dt)
+end
+
+function linear_backend_diagnostic(integrator, alg)
+    # Observe concrete cache/operator types without selecting a different backend.
+    out = Dict{String,Any}("integrator_cache_type"=>string(typeof(integrator.cache)))
+    if hasproperty(alg, :linsolve)
+        out["configured_linsolve_type"] = string(typeof(getproperty(alg, :linsolve)))
+    end
+    function visit(obj, path, depth)
+        depth < 0 && return
+        for name in (:W, :J, :linsolve, :nlsolver, :cache, :alg)
+            hasproperty(obj, name) || continue
+            value = getproperty(obj, name)
+            key = path * "." * string(name)
+            out[key * "_type"] = string(typeof(value))
+            if name == :alg && value isa Enum
+                out[key * "_value"] = string(value)
+            elseif name in (:linsolve, :nlsolver, :cache, :alg)
+                visit(value, key, depth - 1)
             end
         end
-        jit_compile_s = (time_ns() - t_jit0) / 1e9
-    catch
-        jit_compile_s = 0.0
+    end
+    visit(integrator.cache, "cache", 4)
+    return out
+end
+
+function run_one_arm_levels(io, c::CaseData, arm::String, family::String, perm::String, obs::String, prob, alg, levels, is_fixed::Bool, wall_cap::Float64, guard::CapGuard, postproc)
+    arm_selected(arm) || return
+    attempt_phase = Ref("none")
+    function execute(rtol, steps, phase, cap; warmup=false)
+        attempt_phase[] = phase
+        phase_begin(phase, cap, c, arm, rtol)
+        guard.cap_ns = UInt64(round(cap * 1e9))
+        reset_cap!(guard, true)
+        t0 = time_ns()
+        guard.t0_ns = t0
+        try
+            integ = with_logger(NullLogger()) do
+                if is_fixed
+                    init(prob, alg; dt=c.T / steps, adaptive=false, saveat=c.times,
+                         maxiters=warmup ? 2 : MAX_ITERS + steps + 10)
+                else
+                    init(prob, alg; reltol=rtol, abstol=0.01 * rtol, saveat=c.times,
+                         maxiters=warmup ? 2 : MAX_ITERS)
+                end
+            end
+            sol = with_logger(NullLogger()) do
+                solve!(integ)
+            end
+            Y = postproc(sol)  # Includes FFT->physical requested-output conversion.
+            ts = Float64.(sol.t)
+            dt = (time_ns() - t0) / 1e9
+            dt > cap && throw(WallCapExceeded(dt))
+            return sol, Y, ts, dt, integ
+        finally
+            phase_end()
+        end
     end
 
-    for (idx, val) in enumerate(levels)
-        lvl = idx - 1
+    warmup_s = nothing
+    try
+        _, _, _, warmup_s, _ = execute(1e-2, 10, "compile_warmup", WARMUP_CAP[]; warmup=true)
+    catch e
+        for val in levels
+            rec = measurement_record(c, arm, family, perm, obs, val, is_fixed)
+            rec["status"] = e isa WallCapExceeded ? "timeout" : "failed"
+            rec["message"] = "warmup_failed: " * first(string(e), 180)
+            println(io, JSON3.write(rec)); flush(io)
+        end
+        return
+    end
+
+    for val in levels
         rtol = is_fixed ? 1e-8 : Float64(val)
         steps = is_fixed ? Int(val) : 0
-        atol = 0.01 * rtol
-        dt_fixed = is_fixed ? (c.T / steps) : 0.0
-
-        function do_solve(cap_on::Bool)
-            reset_cap!(guard, cap_on)
-            t0 = time_ns()
-            sol = with_logger(NullLogger()) do
-                if is_fixed
-                    solve(prob, alg; dt=dt_fixed, adaptive=false, saveat=c.times, maxiters=MAX_ITERS + steps + 10)
-                else
-                    solve(prob, alg; reltol=rtol, abstol=atol, saveat=c.times, maxiters=MAX_ITERS)
-                end
-            end
-            return sol, (time_ns() - t0) / 1e9
-        end
-
-        sol = nothing; first_dt = 0.0; status = "success"; msg = "ok"
+        rec = measurement_record(c, arm, family, perm, obs, val, is_fixed)
+        rec["warmup_wall_seconds"] = warmup_s
+        rec["warmup_scope"] = "two_step_solve_including_possible_compilation"
         try
-            sol, first_dt = do_solve(true)
-        catch e
-            if e isa WallCapExceeded
-                status = "timeout"; msg = "wall_cap_$(wall_cap)s"; first_dt = wall_cap
-            else
-                status = "failed"; msg = first(string(e), 180)
+            sol, Y, ts, dt, integ = execute(rtol, steps, "first_solve", wall_cap)
+            rec["first_solve_wall_seconds"] = dt
+            primary = validate_sample(c, ts, Y, SciMLBase.successful_retcode(sol.retcode), dt, "first_solve")
+            push!(rec["repeat_validation"], primary)
+            if primary["status"] != "success"
+                rec["status"] = "incomplete"
+                rec["message"] = "primary_status_clock_or_trajectory_failed"
+                println(io, JSON3.write(rec)); flush(io)
+                continue
             end
-        end
-
-        if status == "success" && (sol === nothing || !SciMLBase.successful_retcode(sol.retcode))
-            status = "incomplete"; msg = sol === nothing ? "null_sol" : string(sol.retcode)
-        end
-
-        if status != "success"
-            println(io, JSON3.write(Dict(
-                "ecosystem"=>"julia", "arm"=>arm, "family"=>family, "permission"=>perm, "observer_policy"=>obs,
-                "case"=>c.cid, "cohort"=>c.cohort, "n"=>c.n, "level"=>lvl, "rtol"=>rtol, "steps"=>steps,
-                "status"=>status, "message"=>msg, "reference_proxy"=>c.ref_proxy,
-                "cold_wall_seconds"=>jit_compile_s + first_dt, "warm_wall_seconds"=>nothing,
-                "jit_compile_seconds"=>jit_compile_s, "timed_samples"=>Float64[]
-            )))
-            continue
-        end
-
-        Y = postproc(sol)
-        ok, de, ie, ee, h = compute_errors(Y, c.ref_y)
-        if !ok
-            println(io, JSON3.write(Dict(
-                "ecosystem"=>"julia", "arm"=>arm, "family"=>family, "permission"=>perm, "observer_policy"=>obs,
-                "case"=>c.cid, "cohort"=>c.cohort, "n"=>c.n, "level"=>lvl, "rtol"=>rtol, "steps"=>steps,
-                "status"=>"failed", "message"=>"nonfinite_or_shape", "reference_proxy"=>c.ref_proxy
-            )))
-            continue
-        end
-
-        samples = [first_dt]
-        alloc_b = nothing
-        n_rep = first_dt < 0.25 ? 5 : (first_dt < 1.0 ? 3 : 0)
-        if n_rep > 0
-            try
-                _, _ = do_solve(true) # 1 warmup
-                alloc_b = @allocated begin
-                    sol_a, _ = do_solve(true)
-                end
-                samples = Float64[]
-                for _ in 1:n_rep
-                    _, dti = do_solve(true)
-                    push!(samples, dti)
-                end
-            catch
+            for key in ("dense_error", "interior_dense_error", "endpoint_error", "trajectory_sha256")
+                rec[key] = primary[key]
             end
-        end
-        warm_dt = median(samples)
-        st = sol.stats
-        println(io, JSON3.write(Dict(
-            "ecosystem"=>"julia", "arm"=>arm, "family"=>family, "permission"=>perm, "observer_policy"=>obs,
-            "case"=>c.cid, "cohort"=>c.cohort, "n"=>c.n, "level"=>lvl, "rtol"=>rtol, "steps"=>steps,
-            "status"=>"success", "message"=>"ok",
-            "dense_error"=>de, "interior_dense_error"=>ie, "endpoint_error"=>ee,
-            "reference_proxy"=>c.ref_proxy,
-            "cold_wall_seconds"=>jit_compile_s + warm_dt, "warm_wall_seconds"=>warm_dt,
-            "jit_compile_seconds"=>jit_compile_s, "timed_samples"=>samples,
-            "alloc_calls"=>nothing, "alloc_bytes"=>alloc_b,
-            "work"=>Dict(
+            rec["requested_times"] = ts
+            rec["requested_states"] = [collect(view(Y, :, k)) for k in axes(Y, 2)]
+            rec["canonical_run"] = "first_solve"
+            for key in ("dense_error", "interior_dense_error", "endpoint_error")
+                rec["primary_" * key] = primary[key]
+            end
+            rec["linear_backend_diagnostic"] = linear_backend_diagnostic(integ, alg)
+            samples = Float64[]
+            for k in 1:REPEATS[]
+                sr, yr, tr, dr, _ = execute(rtol, steps, "timed_repeat_$(k)", wall_cap)
+                vr = validate_sample(c, tr, yr, SciMLBase.successful_retcode(sr.retcode), dr,
+                                     "timed_repeat_$(k)", primary["trajectory_sha256"])
+                push!(rec["repeat_validation"], vr)
+                vr["status"] == "success" || error("repeat_$(k)_status_clock_or_trajectory_failed")
+                for key in ("dense_error", "interior_dense_error", "endpoint_error")
+                    rec[key] = max(rec[key], vr[key])
+                end
+                h = vr["trajectory_sha256"]
+                if h != rec["trajectory_sha256"] && !any(v -> v["trajectory_sha256"] == h, rec["trajectory_variants"])
+                    push!(rec["trajectory_variants"], Dict(
+                        "trajectory_sha256"=>h, "requested_times"=>tr,
+                        "requested_states"=>[collect(view(yr, :, k)) for k in axes(yr, 2)]))
+                end
+                push!(samples, dr)
+            end
+            isempty(samples) && push!(samples, dt)
+            rec["timed_samples"] = samples
+            rec["warm_wall_seconds"] = median(samples)
+            rec["timed_repeats_validated"] = true
+            rec["status"] = "success"; rec["message"] = "ok"
+            st = sol.stats
+            rec["work"] = Dict(
                 "accepted_steps"=>st.naccept, "rejected_steps"=>st.nreject,
                 "rhs_evals"=>st.nf, "linear_rhs_evals"=>st.nf2,
-                "jac_evals"=>st.njacs, "linear_setups"=>st.nw, "linear_iters"=>st.nsolve
-            ),
-            "trajectory_sha256"=>h
-        )))
+                "jac_evals"=>st.njacs, "linear_setups"=>st.nw,
+                "linear_solves"=>st.nsolve, "linear_iters"=>nothing)
+            if ALLOC_AUDIT[]
+                try
+                    allocation_sample = nothing
+                alloc_b = @allocated begin
+                    allocation_sample = execute(rtol, steps, "allocation_audit", wall_cap)
+                end
+                sa, ya, ta, da, _ = allocation_sample
+                va = validate_sample(c, ta, ya, SciMLBase.successful_retcode(sa.retcode), da,
+                                     "allocation_audit", primary["trajectory_sha256"])
+                rec["allocation_validation"] = va
+                if va["status"] == "success"
+                    rec["alloc_bytes"] = alloc_b
+                    rec["allocation_scope"] = "measurement_wrapper_including_" * TIMING_SCOPE
+                    rec["allocation_metric"] = "julia_at_allocated_cumulative_gc_heap_bytes"
+                end
+                rec["allocation_status"] = va["status"]
+                catch e
+                    rec["allocation_status"] = "failed"
+                    rec["allocation_message"] = first(string(e), 200)
+                end
+            end
+        catch e
+            if isempty(rec["repeat_validation"]) || last(rec["repeat_validation"])["phase"] != attempt_phase[]
+                push!(rec["repeat_validation"], Dict(
+                    "phase"=>attempt_phase[], "status"=>(e isa WallCapExceeded ? "timeout" : "failed"),
+                    "complete"=>false, "clock_matches_requested"=>nothing, "trajectory_sha256"=>nothing,
+                    "dense_error"=>nothing, "wall_seconds"=>nothing, "message"=>first(string(e), 200)))
+            end
+            rec["status"] = e isa WallCapExceeded ? "timeout" : "failed"
+            rec["message"] = first(string(e), 200)
+            rec["timed_samples"] = Float64[]
+            rec["warm_wall_seconds"] = nothing
+            rec["timed_repeats_validated"] = false
+        end
+        println(io, JSON3.write(rec)); flush(io)
     end
 end
 
@@ -818,13 +936,12 @@ function run_benchmark(cases::Vector{CaseData}, out_path::String, wall_cap::Floa
                     ("julia_kencarp4_gmres",   "ark_krylov", "fixed_linear_G_krylov", "dense_interpolant_no_step_clip", RTOLS, false),
                     ("julia_sbdf3_sparse",     "sbdf",       "fixed_linear_G_sparse", "fixed_step_grid", FIXED_STEPS, true),
                 )
+                    arm_selected(arm) || continue
                     for (idx, val) in enumerate(lvls)
-                        println(io, JSON3.write(Dict(
-                            "ecosystem"=>"julia", "arm"=>arm, "family"=>fam, "permission"=>perm, "observer_policy"=>obs,
-                            "case"=>c.cid, "cohort"=>c.cohort, "n"=>c.n, "level"=>idx-1,
-                            "rtol"=>isf ? 1e-8 : Float64(val), "steps"=>isf ? Int(val) : 0,
-                            "status"=>"unsupported", "message"=>"non_fixed_linear_G", "reference_proxy"=>c.ref_proxy
-                        )))
+                        rec = measurement_record(c, arm, fam, perm, obs, val, isf)
+                        rec["status"] = "unsupported"; rec["message"] = "non_fixed_linear_G"
+                        println(io, JSON3.write(rec))
+
                     end
                 end
             else
@@ -846,14 +963,16 @@ function run_benchmark(cases::Vector{CaseData}, out_path::String, wall_cap::Floa
             end
 
             # 7. Spectral 1D/2D RFFT KenCarp47
+            if !arm_selected("julia_kencarp47_fft")
+                flush(io)
+                continue
+            end
             if !haskey(FFT_META, c.cid)
-                for (idx, rtol) in enumerate(RTOLS)
-                    println(io, JSON3.write(Dict(
-                        "ecosystem"=>"julia", "arm"=>"julia_kencarp47_fft", "family"=>"ark_fft",
-                        "permission"=>"fixed_linear_G_fft", "observer_policy"=>"dense_interpolant_no_step_clip",
-                        "case"=>c.cid, "cohort"=>c.cohort, "n"=>c.n, "level"=>idx-1, "rtol"=>rtol, "steps"=>0,
-                        "status"=>"unsupported", "message"=>"non_periodic_separable", "reference_proxy"=>c.ref_proxy
-                    )))
+                for rtol in RTOLS
+                    rec = measurement_record(c, "julia_kencarp47_fft", "ark_fft", "fixed_linear_G_fft",
+                                             "dense_interpolant_no_step_clip", rtol, false)
+                    rec["status"] = "unsupported"; rec["message"] = "non_periodic_separable"
+                    println(io, JSON3.write(rec))
                 end
             else
                 m = FFT_META[c.cid]
@@ -940,21 +1059,48 @@ function run_benchmark(cases::Vector{CaseData}, out_path::String, wall_cap::Floa
 end
 
 function main()
-    out_path = ""
-    do_verify = false
-    wall_cap = 8.0
+    global ROOT, V2_DIR, FIX_DIR
+    out_path = ""; do_verify = false; wall_cap = 8.0
+    selected_cases = String[]; selected_rtols = Float64[]; selected_steps = Int[]
+    reference_dir = nothing; fixtures_dir = nothing
     i = 1
     while i <= length(ARGS)
         a = ARGS[i]
         if a == "--out"; out_path = ARGS[i + 1]; i += 2
         elseif a == "--self-verify"; do_verify = true; i += 1
         elseif a == "--wall-cap"; wall_cap = parse(Float64, ARGS[i + 1]); i += 2
+        elseif a == "--warmup-cap"; WARMUP_CAP[] = parse(Float64, ARGS[i + 1]); i += 2
+        elseif a == "--repeats"; REPEATS[] = parse(Int, ARGS[i + 1]); i += 2
+        elseif a == "--alloc-audit"; ALLOC_AUDIT[] = true; i += 1
+        elseif a == "--repo-root"; ROOT = abspath(ARGS[i + 1]); i += 2
+        elseif a == "--reference-dir"; reference_dir = ARGS[i + 1]; i += 2
+        elseif a == "--fixtures"; fixtures_dir = ARGS[i + 1]; i += 2
+        elseif a == "--watchdog-state"; WATCHDOG_STATE[] = ARGS[i + 1]; i += 2
+        elseif a == "--case"; push!(selected_cases, ARGS[i + 1]); i += 2
+        elseif a == "--arm"; push!(SELECTED_ARMS, ARGS[i + 1]); i += 2
+        elseif a == "--rtol"; push!(selected_rtols, parse(Float64, ARGS[i + 1])); i += 2
+        elseif a == "--steps"; push!(selected_steps, parse(Int, ARGS[i + 1])); i += 2
         else; error("Unknown arg $a")
         end
     end
+    0 < wall_cap <= 8 || error("Require 0 < wall-cap <= 8")
+    0 < WARMUP_CAP[] <= 60 || error("Require 0 < warmup-cap <= 60")
+    0 <= REPEATS[] <= 10 || error("Require 0 <= repeats <= 10")
+    all(x -> isfinite(x) && x > 0, selected_rtols) || error("rtol must be finite and positive")
+    all(x -> x > 0, selected_steps) || error("steps must be positive")
+    all(x -> x in ALL_CASES, selected_cases) || error("Unknown case")
+    all(x -> x in ARM_NAMES, SELECTED_ARMS) || error("Unknown arm")
+    isempty(out_path) && error("--out is required")
+    original = normpath(joinpath(@__DIR__, "..", "results"))
+    startswith(abspath(out_path), original * "/") && error("Historical results are immutable")
+    ispath(out_path) && error("Refusing to overwrite existing output: $out_path")
+    if !isempty(selected_rtols); empty!(RTOLS); append!(RTOLS, unique(selected_rtols)); end
+    if !isempty(selected_steps); empty!(FIXED_STEPS); append!(FIXED_STEPS, unique(selected_steps)); end
+    V2_DIR = isnothing(reference_dir) ? joinpath(ROOT, "research/vigilode_rdi/V2") : abspath(reference_dir)
+    FIX_DIR = isnothing(fixtures_dir) ? joinpath(V2_DIR, "fixtures") : abspath(fixtures_dir)
     refs = JSON3.read(read(joinpath(V2_DIR, "REFERENCES.json"), String))[:cases]
-    cases = [load_case(cid, refs) for cid in ALL_CASES]
-    mkpath(dirname(out_path))
+    cases = [load_case(cid, refs) for cid in (isempty(selected_cases) ? ALL_CASES : unique(selected_cases))]
+    mkpath(dirname(abspath(out_path)))
     if do_verify
         exit(self_verify(cases, out_path))
     else
@@ -962,4 +1108,6 @@ function main()
     end
 end
 
-main()
+if abspath(PROGRAM_FILE) == @__FILE__
+    main()
+end

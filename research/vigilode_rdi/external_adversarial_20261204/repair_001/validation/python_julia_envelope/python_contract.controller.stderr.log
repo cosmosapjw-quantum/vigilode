@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/harnesses/test_python_measurement_contract.py", line 13, in <module>
+    spec.loader.exec_module(b)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "<frozen importlib._bootstrap_external>", line 1026, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/harnesses/rdi_python_bench.py", line 611, in <module>
+    class LinearDiagRootFinder(optx.AbstractRootFinder):
+    ...<23 lines>...
+            return y, aux, {}
+  File "/tmp/rdi_external_adversarial_20261204/py_venv/lib/python3.13/site-packages/equinox/_module/_module.py", line 339, in __new__
+    cls = better_dataclass(eq=False, repr=False, init=has_dataclass_init)(cls)
+  File "/tmp/rdi_external_adversarial_20261204/py_venv/lib/python3.13/site-packages/equinox/_module/_better_abstract.py", line 257, in make_dataclass
+    cls = dataclasses.dataclass(**kwargs)(cls)
+  File "/home/cosmosapjw/.local/share/uv/python/cpython-3.13-linux-x86_64-gnu/lib/python3.13/dataclasses.py", line 1295, in wrap
+    return _process_class(cls, init, repr, eq, order, unsafe_hash,
+                          frozen, match_args, kw_only, slots,
+                          weakref_slot)
+  File "/home/cosmosapjw/.local/share/uv/python/cpython-3.13-linux-x86_64-gnu/lib/python3.13/dataclasses.py", line 997, in _process_class
+    and _is_type(type, cls, dataclasses, dataclasses.KW_ONLY,
+        ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                 _is_kw_only))):
+                 ^^^^^^^^^^^^
+  File "/home/cosmosapjw/.local/share/uv/python/cpython-3.13-linux-x86_64-gnu/lib/python3.13/dataclasses.py", line 757, in _is_type
+    ns = sys.modules.get(cls.__module__).__dict__
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?

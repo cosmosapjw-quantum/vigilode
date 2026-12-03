@@ -1,0 +1,60 @@
+{
+  "job": {
+    "ecosystem": "rust_vigilode",
+    "case": "H01",
+    "arm": "reset",
+    "rtol": 1e-06,
+    "repeats": 3
+  },
+  "command": [
+    "taskset",
+    "-c",
+    "0",
+    "/usr/bin/python3",
+    "-B",
+    "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/harnesses/run_rust_native_warm.py",
+    "--repo-root",
+    "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204",
+    "--binary",
+    "/home/cosmosapjw/vigilode-preserved/20261203-rdi-v2/rdi_validation",
+    "--case",
+    "H01",
+    "--arm",
+    "reset",
+    "--repeats",
+    "3",
+    "--wall-cap",
+    "8",
+    "--out",
+    "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/repair_001/integration_001/001_rust_vigilode/measurements.jsonl",
+    "--rtol",
+    "1e-06"
+  ],
+  "input_sha256_before": {
+    "/home/cosmosapjw/vigilode-preserved/20261203-rdi-v2/rdi_validation": "deedef50a7f7f74d275e126cfc43646185a4ccd03f4395d2c8e7ecee5853139a",
+    "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/V2/REFERENCES.json": "cf4c084e29496736aeb648f68958354a37b4cded529130c5aeebb7fef4d33ee7",
+    "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/harnesses/aggregate_and_report.py": "90ba529fef80baf9fb7b083f10736d121bc0a8d7c2b9254601050ad215992117",
+    "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/harnesses/measurement_records.py": "476154ecf9bbaba0f782a989117fbada487aef3fb5f52c48cab6c696d1ce1dca",
+    "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/harnesses/run_rust_native_warm.py": "20fa1def19b180821e753b6986841e0322485dc6de5dd671aef09ba055e9abd0",
+    "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/harnesses/run_selected_campaign.py": "9f9ebadeab5bf2a89a3edc6bd9b7d0a56c0a2f1b61623425c2eb469160cc35ee",
+    "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/local_benchmark/runtime/results/calibration_001/METRICS.jsonl": "5e2467bed95eccc7d5def32822143692c3451845cfd196811e6ffe98e4a6ecb4"
+  },
+  "thread_env": {
+    "RAYON_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "JULIA_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1"
+  },
+  "commit": "c155d0fc5aaeea626d5c45c3f26a28a0671c954b",
+  "dirty": true,
+  "started_utc": "2026-12-03T21:49:42.537704+00:00",
+  "solve_cap_seconds": 8,
+  "warmup_cap_seconds": 60,
+  "core": 0,
+  "timing_authority": "diagnostic_only"
+}

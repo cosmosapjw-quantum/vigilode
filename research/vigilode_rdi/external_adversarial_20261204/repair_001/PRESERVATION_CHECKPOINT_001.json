@@ -1,0 +1,77 @@
+{
+  "schema": "RDI-preservation-validation-v1",
+  "status": "FAILED_PRESERVATION",
+  "original_files_unchanged": true,
+  "original_files_count": 11,
+  "build_consumed_input_count": 124,
+  "build_before_after_identical": true,
+  "current_inputs_match_build": false,
+  "fixture_files_verified": 242,
+  "portable_export": {
+    "schema": "RDI-portable-fixture-export-verification-v1",
+    "argv": [
+      "/tmp/rdi_external_adversarial_20261204/py_venv/bin/python",
+      "-B",
+      "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/harnesses/export_rdi_fixtures.py",
+      "--repo",
+      "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204",
+      "--output",
+      "/home/cosmosapjw/vigilode-preserved/20261204-external-adapter-repair/fixture-export-check-001"
+    ],
+    "returncode": 0,
+    "stdout": "{\"exported_cases\": 20, \"out_dir\": \"/home/cosmosapjw/vigilode-preserved/20261204-external-adapter-repair/fixture-export-check-001\", \"references_sha256\": \"cf4c084e29496736aeb648f68958354a37b4cded529130c5aeebb7fef4d33ee7\"}\n",
+    "files_verified": 242,
+    "all_bytes_equal_to_preserved_original": true,
+    "exporter_sha256": "ee6a89f8be6e3fab528a1c051fd2a998dbaffc8bdfd9da970d02d602bc00d94b",
+    "legacy_positional": {
+      "argv": [
+        "/tmp/rdi_external_adversarial_20261204/py_venv/bin/python",
+        "-B",
+        "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/harnesses/export_rdi_fixtures.py",
+        "/home/cosmosapjw/vigilode-preserved/20261204-external-adapter-repair/fixture-export-positional-check-001"
+      ],
+      "returncode": 0,
+      "files_verified": 242,
+      "all_bytes_equal": true
+    }
+  },
+  "callback_verification": {
+    "rdi_c_sundials_bench": {
+      "cases_checked": 20,
+      "all_pass": true,
+      "result_sha256": "946fecd5134a760497340ec97fe57873f81bcab057c9902453e7189e250b4b75"
+    },
+    "rdi_fortran_bench": {
+      "cases_checked": 20,
+      "all_pass": true,
+      "result_sha256": "cce24b9648ab69e5d2b71bb5d3dc468c3305781137b6ceb0500e38945b9ffd31"
+    }
+  },
+  "binaries": {
+    "rdi_c_sundials_bench": {
+      "sha256": "66dccf35629a1bc3ad07b9d3844c4a01d03b609a7a9ef0ac0b666088f8cd5aaa",
+      "path": "/home/cosmosapjw/vigilode-preserved/20261204-external-adapter-repair/clean-build-001/rdi_c_sundials_bench",
+      "bytes": 91168
+    },
+    "rdi_fortran_bench": {
+      "sha256": "fd262e6bd58628a14def010da86b0b5787a0b42619032f047d3fed915d21d926",
+      "path": "/home/cosmosapjw/vigilode-preserved/20261204-external-adapter-repair/clean-build-001/rdi_fortran_bench",
+      "bytes": 463144
+    },
+    "libmalloc_counter.so": {
+      "sha256": "542cd7d27b8838df9e2e7180637b480977f79db81e52ec7517ba52ca5eb608d8",
+      "path": "/home/cosmosapjw/vigilode-preserved/20261204-external-adapter-repair/clean-build-001/libmalloc_counter.so",
+      "bytes": 16544
+    }
+  },
+  "build_receipt_sha256": "362232d4e662be326cd86d41f25b4bd1a22db029d25d5627c66cb54662e082fd",
+  "scope": "source/build and callback closure only; no full solver campaign and no numerical performance adoption claim",
+  "unverified": [
+    "Fresh Python package installation from lock (installed environment captured).",
+    "Fresh Julia package/artifact installation from Manifest (installed environment captured).",
+    "Cross-host bitwise reproduction or complete OS/compiler artifact archival.",
+    "Original-source Rust rebuild in this repair (prior byte-identical rebuild receipts retained)."
+  ],
+  "failure_classification": "POST_BUILD_SOURCE_CHANGED_REQUIRING_REBUILD",
+  "explanation": "Build001 itself passed and protected original files were unchanged; C/Fortran adapter schema fields were subsequently updated by their owner, so current-input comparison correctly failed. Final build002 supersedes this checkpoint for final source evidence."
+}

@@ -15,6 +15,7 @@
 #include <cvode/cvode.h>
 #include <dlfcn.h>
 #include <fftw3.h>
+#include <float.h>
 #include <math.h>
 #include <nvector/nvector_serial.h>
 #include <stdint.h>
@@ -735,43 +736,69 @@ static void init_fft(CaseCtx *c) {
     }
 }
 
+static void free_fft_buffers(FftData *f) {
+    if(f->p_r2c)fftw_destroy_plan(f->p_r2c); if(f->p_c2r)fftw_destroy_plan(f->p_c2r);
+    if(f->r_buf)fftw_free(f->r_buf); if(f->c_buf)fftw_free(f->c_buf); free(f->lam);
+    f->p_r2c=NULL;f->p_c2r=NULL;f->r_buf=NULL;f->c_buf=NULL;f->lam=NULL;
+}
+
 /* Custom SUNLinearSolver for exact O(N log N) FFTW diagonal shifted solve (I - gamma*L) x = b */
 typedef struct {
     CaseCtx *c;
     void *ark_mem;
     double gamma;
+    int has_gamma;
+    long solve_calls;
+    int (*get_gamma)(void *, realtype *);
 } FftLsContent;
 
 static SUNLinearSolver_Type fft_ls_get_type(SUNLinearSolver S) { (void)S; return SUNLINEARSOLVER_MATRIX_EMBEDDED; }
+static int fft_ls_current_gamma(FftLsContent *ct) {
+    realtype gam = NAN;
+    if (!ct || !ct->ark_mem || !ct->get_gamma ||
+        ct->get_gamma(ct->ark_mem, &gam) != ARK_SUCCESS || !isfinite(gam))
+        return SUNLS_PACKAGE_FAIL_UNREC;
+#ifdef RDI_MUTATE_STALE_GAMMA
+    /* Test-only mutation: the independent residual test must reject this. */
+    if (ct->has_gamma) return SUNLS_SUCCESS;
+#endif
+    ct->gamma = (double)gam;
+    ct->has_gamma = 1;
+    return SUNLS_SUCCESS;
+}
 static int fft_ls_setup(SUNLinearSolver S, SUNMatrix A) {
     (void)A;
-    FftLsContent *ct = (FftLsContent *)S->content;
-    realtype gam = 0.0;
-    ARKStepGetCurrentGamma(ct->ark_mem, &gam);
-    ct->gamma = (double)gam;
-    return SUNLS_SUCCESS;
+    return fft_ls_current_gamma((FftLsContent *)S->content);
 }
 static int fft_ls_solve(SUNLinearSolver S, SUNMatrix A, N_Vector x, N_Vector b, realtype tol) {
     (void)A; (void)tol;
     FftLsContent *ct = (FftLsContent *)S->content;
+    /* MATRIX_EMBEDDED setup is not guaranteed at every changed stage shift. */
+    int flag = fft_ls_current_gamma(ct);
+    if (flag != SUNLS_SUCCESS) return flag;
     FftData *fd = &ct->c->fft;
     const double *bv = N_VGetArrayPointer_Serial(b);
     double *xv = N_VGetArrayPointer_Serial(x);
+    if (!bv || !xv || fd->ncell <= 0) return SUNLS_ILL_INPUT;
     double inv_n = 1.0 / (double)fd->ncell;
-    double gam = ct->gamma;
     for (int s = 0; s < fd->nspec; s++) {
         int off = s * fd->ncell;
         memcpy(fd->r_buf, bv + off, (size_t)fd->ncell * sizeof(double));
         fftw_execute(fd->p_r2c);
         const double *lm = fd->lam + s * fd->nmodes;
         for (int m = 0; m < fd->nmodes; m++) {
-            double sc = inv_n / (1.0 - gam * lm[m]);
+            double den = 1.0 - ct->gamma * lm[m];
+            if (!isfinite(den) || den == 0.0) return SUNLS_PACKAGE_FAIL_UNREC;
+            double sc = inv_n / den;
             fd->c_buf[m][0] *= sc;
             fd->c_buf[m][1] *= sc;
         }
         fftw_execute(fd->p_c2r);
         memcpy(xv + off, fd->r_buf, (size_t)fd->ncell * sizeof(double));
     }
+    for (int64_t i = 0; i < ct->c->n; ++i)
+        if (!isfinite(xv[i])) return SUNLS_PACKAGE_FAIL_UNREC;
+    ct->solve_calls++;
     return SUNLS_SUCCESS;
 }
 static int fft_ls_free(SUNLinearSolver S) {
@@ -783,7 +810,8 @@ static int fft_ls_free(SUNLinearSolver S) {
 static SUNLinearSolver make_fft_ls(SUNContext sunctx, CaseCtx *c, void *ark_mem) {
     SUNLinearSolver S = SUNLinSolNewEmpty(sunctx);
     FftLsContent *ct = (FftLsContent *)xcalloc(1, sizeof(FftLsContent));
-    ct->c = c; ct->ark_mem = ark_mem;
+    if (!S) { free(ct); return NULL; }
+    ct->c = c; ct->ark_mem = ark_mem; ct->get_gamma = ARKStepGetCurrentGamma;
     S->content = ct;
     S->ops->gettype = fft_ls_get_type;
     S->ops->setup = fft_ls_setup;
@@ -977,11 +1005,27 @@ static int run_self_verify(CaseCtx *cases, int ncases, const char *out_path) {
 }
 
 typedef struct {
-    int ok, wall_hit, flag;
+    int ok, complete, wall_hit, flag, reached_count;
     double dense_err, int_err, end_err, wall_s;
-    long nacc, nrej, nfe, nfi, njac, nsetups, nliters;
+    double reached_times[NUM_EVAL];
+    double *traj; /* owned canonical output; caller releases */
+    long nacc, nrej, nfe, nfi, njac, nsetups, nliters, nsolves;
     uint64_t alloc_calls, alloc_bytes;
 } RunRes;
+
+static const char *run_status(const RunRes *r) {
+    return r->ok ? "success" : (r->wall_hit ? "timeout" : "incomplete");
+}
+static int clock_matches(double actual, double requested) {
+    return isfinite(actual) && fabs(actual-requested) <= 32*DBL_EPSILON*fmax(1.0, fabs(requested));
+}
+static int trajectory_matches(const CaseCtx *c, const RunRes *a, const RunRes *b) {
+    return a->ok && b->ok && a->complete && b->complete &&
+        memcmp(a->reached_times,b->reached_times,sizeof(a->reached_times)) == 0 &&
+        memcmp(a->traj,b->traj,(size_t)c->n*NUM_EVAL*sizeof(double)) == 0 &&
+        a->dense_err == b->dense_err && a->int_err == b->int_err && a->end_err == b->end_err;
+}
+static void release_run(RunRes *r) { free(r->traj); r->traj = NULL; }
 
 static int compute_errs(const CaseCtx *c, const double *traj, double *de, double *ie, double *ee) {
     double max_all = 0.0, max_int = 0.0, end_e = 0.0;
@@ -995,6 +1039,7 @@ static int compute_errs(const CaseCtx *c, const double *traj, double *de, double
             dsq += d * d; bsq += b[i] * b[i];
         }
         double e = sqrt(dsq) / fmax(sqrt(bsq), 1e-30);
+        if(!isfinite(e))return 0;
         if (e > max_all) max_all = e;
         if (k > 0 && k < NUM_EVAL - 1 && e > max_int) max_int = e;
         if (k == NUM_EVAL - 1) end_e = e;
@@ -1005,119 +1050,113 @@ static int compute_errs(const CaseCtx *c, const double *traj, double *de, double
 
 static RunRes solve_once(CaseCtx *c, const char *arm, double rtol, double wall_cap, int measure_alloc) {
     RunRes res; memset(&res, 0, sizeof(res));
-    SUNContext sunctx = NULL;
-    SUNContext_Create(NULL, &sunctx);
-    N_Vector y = N_VNew_Serial((sunindextype)c->n, sunctx);
-    memcpy(N_VGetArrayPointer_Serial(y), c->y0, (size_t)c->n * sizeof(double));
-    double *traj = (double *)xcalloc((size_t)c->n * NUM_EVAL, sizeof(double));
-    memcpy(traj, c->y0, (size_t)c->n * sizeof(double));
-
-    c->start_s = mono_sec(); c->wall_cap_s = wall_cap; c->wall_hit = 0; c->cb_calls = 0;
+    res.nacc=res.nrej=res.nfe=res.nfi=res.njac=res.nsetups=res.nliters=res.nsolves=-1;
+    res.dense_err=res.int_err=res.end_err=NAN;
     double t0 = mono_sec();
-    double atol = 0.01 * rtol;
-    int is_cvode = (strncmp(arm, "c_cvode_", 8) == 0);
-    void *mem = NULL;
-    SUNMatrix A = NULL;
-    SUNLinearSolver LS = NULL;
-
+    c->start_s=t0; c->wall_cap_s=wall_cap; c->wall_hit=0; c->cb_calls=0;
+    SUNContext sunctx=NULL; N_Vector y=NULL; SUNMatrix A=NULL; SUNLinearSolver LS=NULL;
+    void *mem=NULL;
+    int is_cvode = strncmp(arm,"c_cvode_",8)==0, flg=0, alloc_active=0;
+    int is_iter = strstr(arm,"spgmr") != NULL;
+#define CHECK_API(call) do { flg=(call); if(flg != 0) goto done; } while(0)
+#define CHECK_PTR(ptr) do { if(!(ptr)) { flg=-1000; goto done; } } while(0)
+    if(strstr(arm,"fftw")) {free_fft_buffers(&c->fft);init_fft(c);}
+    CHECK_API(SUNContext_Create(NULL,&sunctx));
+    y=N_VNew_Serial((sunindextype)c->n,sunctx); CHECK_PTR(y);
+    memcpy(N_VGetArrayPointer_Serial(y),c->y0,(size_t)c->n*sizeof(double));
+    res.traj=xcalloc((size_t)c->n*NUM_EVAL,sizeof(double));
+    memcpy(res.traj,c->y0,(size_t)c->n*sizeof(double));
+    res.reached_times[0]=0.0; res.reached_count=1;
     if (is_cvode) {
-        mem = CVodeCreate(CV_BDF, sunctx);
-        CVodeSetErrHandlerFn(mem, quiet_err, NULL);
-        CVodeSetUserData(mem, c);
-        CVodeInit(mem, cv_rhs, 0.0, y);
-        CVodeSStolerances(mem, rtol, atol);
-        CVodeSetStopTime(mem, c->T);
-        CVodeSetMaxNumSteps(mem, MAX_STEPS);
-        CVodeSetInitStep(mem, 1e-4);
-        if (!strcmp(arm, "c_cvode_bdf_klu")) {
-            A = SUNSparseMatrix((sunindextype)c->n, (sunindextype)c->n, (sunindextype)c->j_nnz, CSC_MAT, sunctx);
-            LS = SUNLinSol_KLU(y, A, sunctx);
-            CVodeSetLinearSolver(mem, LS, A);
-            CVodeSetJacFn(mem, cv_jac);
+        mem=CVodeCreate(CV_BDF,sunctx); CHECK_PTR(mem);
+        CHECK_API(CVodeSetErrHandlerFn(mem,quiet_err,NULL));
+        CHECK_API(CVodeInit(mem,cv_rhs,0.0,y));
+        CHECK_API(CVodeSetUserData(mem,c));
+        CHECK_API(CVodeSStolerances(mem,rtol,0.01*rtol));
+        CHECK_API(CVodeSetStopTime(mem,c->T));
+        CHECK_API(CVodeSetMaxNumSteps(mem,MAX_STEPS));
+        CHECK_API(CVodeSetInitStep(mem,1e-4));
+        if (!is_iter) {
+            A=SUNSparseMatrix(c->n,c->n,c->j_nnz,CSC_MAT,sunctx); CHECK_PTR(A);
+            LS=SUNLinSol_KLU(y,A,sunctx); CHECK_PTR(LS);
+            CHECK_API(CVodeSetLinearSolver(mem,LS,A));
+            CHECK_API(CVodeSetJacFn(mem,cv_jac));
         } else {
-            LS = SUNLinSol_SPGMR(y, SUN_PREC_NONE, 40, sunctx);
-            CVodeSetLinearSolver(mem, LS, NULL);
-            CVodeSetJacTimes(mem, NULL, cv_jtv);
+            LS=SUNLinSol_SPGMR(y,SUN_PREC_NONE,40,sunctx); CHECK_PTR(LS);
+            CHECK_API(CVodeSetLinearSolver(mem,LS,NULL));
+            CHECK_API(CVodeSetJacTimes(mem,NULL,cv_jtv));
         }
-        if (measure_alloc && g_alloc_ok) { g_alloc_reset(); g_alloc_set_active(1); }
-        int flg = CV_SUCCESS;
-        realtype tret = 0.0;
-        for (int k = 1; k < NUM_EVAL; k++) {
-            flg = CVode(mem, c->t_eval[k], y, &tret, CV_NORMAL);
-            if (flg < 0) break;
-            memcpy(traj + (size_t)k * (size_t)c->n, N_VGetArrayPointer_Serial(y), (size_t)c->n * sizeof(double));
-        }
-        if (measure_alloc && g_alloc_ok) {
-            g_alloc_set_active(0);
-            res.alloc_calls = g_alloc_get_calls();
-            res.alloc_bytes = g_alloc_get_bytes();
-        }
-        res.wall_s = mono_sec() - t0;
-        res.flag = flg; res.wall_hit = c->wall_hit;
-        if (flg >= 0 && !c->wall_hit) {
-            res.ok = compute_errs(c, traj, &res.dense_err, &res.int_err, &res.end_err);
-        }
-        CVodeGetNumSteps(mem, &res.nacc); CVodeGetNumErrTestFails(mem, &res.nrej);
-        CVodeGetNumRhsEvals(mem, &res.nfe); CVodeGetNumLinSolvSetups(mem, &res.nsetups);
-        if (!strcmp(arm, "c_cvode_bdf_klu")) CVodeGetNumJacEvals(mem, &res.njac);
-        else CVodeGetNumLinIters(mem, &res.nliters);
-        CVodeFree(&mem);
     } else {
-        mem = ARKStepCreate(ark_fe, ark_fi, 0.0, y, sunctx);
-        ARKStepSetErrHandlerFn(mem, quiet_err, NULL);
-        ARKStepSetUserData(mem, c);
-        ARKStepSStolerances(mem, rtol, atol);
-        ARKStepSetStopTime(mem, c->T);
-        ARKStepSetMaxNumSteps(mem, MAX_STEPS);
-        ARKStepSetInitStep(mem, 1e-4);
-        ARKStepSetLinear(mem, 0); /* autonomous linear G = L*y */
-        if (!strcmp(arm, "c_ark548_klu") || !strcmp(arm, "c_ark548_fftw")) {
-            ARKStepSetTableNum(mem, ARKODE_ARK548L2SA_DIRK_8_4_5, ARKODE_ARK548L2SA_ERK_8_4_5);
+        mem=ARKStepCreate(ark_fe,ark_fi,0.0,y,sunctx); CHECK_PTR(mem);
+        CHECK_API(ARKStepSetErrHandlerFn(mem,quiet_err,NULL));
+        CHECK_API(ARKStepSetUserData(mem,c));
+        CHECK_API(ARKStepSStolerances(mem,rtol,0.01*rtol));
+        CHECK_API(ARKStepSetStopTime(mem,c->T));
+        CHECK_API(ARKStepSetMaxNumSteps(mem,MAX_STEPS));
+        CHECK_API(ARKStepSetInitStep(mem,1e-4));
+        CHECK_API(ARKStepSetLinear(mem,0));
+        if (strstr(arm,"548")) {
+            CHECK_API(ARKStepSetTableNum(mem,ARKODE_ARK548L2SA_DIRK_8_4_5,ARKODE_ARK548L2SA_ERK_8_4_5));
         } else {
-            ARKStepSetTableNum(mem, ARKODE_ARK436L2SA_DIRK_6_3_4, ARKODE_ARK436L2SA_ERK_6_3_4);
+            CHECK_API(ARKStepSetTableNum(mem,ARKODE_ARK436L2SA_DIRK_6_3_4,ARKODE_ARK436L2SA_ERK_6_3_4));
         }
-        if (!strcmp(arm, "c_ark548_klu") || !strcmp(arm, "c_ark436_klu")) {
-            A = SUNSparseMatrix((sunindextype)c->n, (sunindextype)c->n, (sunindextype)(c->nnz ? c->nnz : 1), CSC_MAT, sunctx);
-            LS = SUNLinSol_KLU(y, A, sunctx);
-            ARKStepSetLinearSolver(mem, LS, A);
-            ARKStepSetJacFn(mem, ark_jac_L);
-        } else if (!strcmp(arm, "c_ark436_spgmr")) {
-            LS = SUNLinSol_SPGMR(y, SUN_PREC_NONE, 40, sunctx);
-            ARKStepSetLinearSolver(mem, LS, NULL);
-            ARKStepSetJacTimes(mem, NULL, ark_jtv_L);
+        if (strstr(arm,"klu")) {
+            A=SUNSparseMatrix(c->n,c->n,c->nnz?c->nnz:1,CSC_MAT,sunctx); CHECK_PTR(A);
+            LS=SUNLinSol_KLU(y,A,sunctx); CHECK_PTR(LS);
+            CHECK_API(ARKStepSetLinearSolver(mem,LS,A));
+            CHECK_API(ARKStepSetJacFn(mem,ark_jac_L));
+        } else if (is_iter) {
+            LS=SUNLinSol_SPGMR(y,SUN_PREC_NONE,40,sunctx); CHECK_PTR(LS);
+            CHECK_API(ARKStepSetLinearSolver(mem,LS,NULL));
+            CHECK_API(ARKStepSetJacTimes(mem,NULL,ark_jtv_L));
         } else {
-            LS = make_fft_ls(sunctx, c, mem);
-            ARKStepSetLinearSolver(mem, LS, NULL);
+            LS=make_fft_ls(sunctx,c,mem); CHECK_PTR(LS);
+            CHECK_API(ARKStepSetLinearSolver(mem,LS,NULL));
         }
-        if (measure_alloc && g_alloc_ok) { g_alloc_reset(); g_alloc_set_active(1); }
-        int flg = ARK_SUCCESS;
-        realtype tret = 0.0;
-        for (int k = 1; k < NUM_EVAL; k++) {
-            flg = ARKStepEvolve(mem, c->t_eval[k], y, &tret, ARK_NORMAL);
-            if (flg < 0) break;
-            memcpy(traj + (size_t)k * (size_t)c->n, N_VGetArrayPointer_Serial(y), (size_t)c->n * sizeof(double));
-        }
-        if (measure_alloc && g_alloc_ok) {
-            g_alloc_set_active(0);
-            res.alloc_calls = g_alloc_get_calls();
-            res.alloc_bytes = g_alloc_get_bytes();
-        }
-        res.wall_s = mono_sec() - t0;
-        res.flag = flg; res.wall_hit = c->wall_hit;
-        if (flg >= 0 && !c->wall_hit) {
-            res.ok = compute_errs(c, traj, &res.dense_err, &res.int_err, &res.end_err);
-        }
-        ARKStepGetNumSteps(mem, &res.nacc); ARKStepGetNumErrTestFails(mem, &res.nrej);
-        ARKStepGetNumRhsEvals(mem, &res.nfe, &res.nfi); ARKStepGetNumLinSolvSetups(mem, &res.nsetups);
-        if (!strcmp(arm, "c_ark436_spgmr")) ARKStepGetNumLinIters(mem, &res.nliters);
-        else if (!strcmp(arm, "c_ark548_klu") || !strcmp(arm, "c_ark436_klu")) ARKStepGetNumJacEvals(mem, &res.njac);
-        ARKStepFree(&mem);
     }
-    if (LS) SUNLinSolFree(LS);
-    if (A) SUNMatDestroy(A);
-    N_VDestroy(y);
-    free(traj);
-    SUNContext_Free(&sunctx);
+    if (measure_alloc && g_alloc_ok) {g_alloc_reset(); g_alloc_set_active(1); alloc_active=1;}
+    for (int k=1;k<NUM_EVAL;k++) {
+        realtype tret=NAN;
+        flg=is_cvode?CVode(mem,c->t_eval[k],y,&tret,CV_NORMAL):ARKStepEvolve(mem,c->t_eval[k],y,&tret,ARK_NORMAL);
+        if (flg < 0) break;
+        if (!clock_matches(tret,c->t_eval[k])) {flg=-1001; break;}
+        res.reached_times[k]=tret;
+        memcpy(res.traj+(size_t)k*c->n,N_VGetArrayPointer_Serial(y),(size_t)c->n*sizeof(double));
+        res.reached_count=k+1;
+    }
+done:
+    if (alloc_active) {
+        g_alloc_set_active(0); res.alloc_calls=g_alloc_get_calls(); res.alloc_bytes=g_alloc_get_bytes();
+    }
+    res.wall_s=mono_sec()-t0;
+    res.flag=flg; res.wall_hit=c->wall_hit || res.wall_s>wall_cap;
+    res.complete=flg>=0 && !res.wall_hit && res.reached_count==NUM_EVAL && clock_matches(res.reached_times[NUM_EVAL-1],c->T);
+    if (res.complete) res.ok=compute_errs(c,res.traj,&res.dense_err,&res.int_err,&res.end_err);
+    /* Unsupported counters remain -1 -> JSON null; never confuse solves and iterations. */
+    if (mem && LS) {
+        if (is_cvode) {
+            if(CVodeGetNumSteps(mem,&res.nacc)!=0)res.nacc=-1;
+            if(CVodeGetNumErrTestFails(mem,&res.nrej)!=0)res.nrej=-1;
+            if(CVodeGetNumRhsEvals(mem,&res.nfe)!=0)res.nfe=-1;
+            if(CVodeGetNumLinSolvSetups(mem,&res.nsetups)!=0)res.nsetups=-1;
+            if(is_iter) {if(CVodeGetNumLinIters(mem,&res.nliters)!=0)res.nliters=-1;}
+            else {if(CVodeGetNumJacEvals(mem,&res.njac)!=0)res.njac=-1;}
+        } else {
+            if(ARKStepGetNumSteps(mem,&res.nacc)!=0)res.nacc=-1;
+            if(ARKStepGetNumErrTestFails(mem,&res.nrej)!=0)res.nrej=-1;
+            if(ARKStepGetNumRhsEvals(mem,&res.nfe,&res.nfi)!=0)res.nfe=res.nfi=-1;
+            if(ARKStepGetNumLinSolvSetups(mem,&res.nsetups)!=0)res.nsetups=-1;
+            if(is_iter) {if(ARKStepGetNumLinIters(mem,&res.nliters)!=0)res.nliters=-1;}
+            else if(strstr(arm,"klu")) {if(ARKStepGetNumJacEvals(mem,&res.njac)!=0)res.njac=-1;}
+            else res.nsolves=((FftLsContent*)LS->content)->solve_calls;
+        }
+    }
+    if(mem) {if(is_cvode)CVodeFree(&mem);else ARKStepFree(&mem);}
+    if(LS)SUNLinSolFree(LS); if(A)SUNMatDestroy(A); if(y)N_VDestroy(y);
+    if(sunctx)SUNContext_Free(&sunctx);
+    if(strstr(arm,"fftw"))free_fft_buffers(&c->fft);
+#undef CHECK_API
+#undef CHECK_PTR
     return res;
 }
 
@@ -1138,94 +1177,188 @@ static const ArmInfo ARMS[6] = {
     {"c_cvode_bdf_spgmr","bdf_krylov", "full_rhs_jvp",          0, 0},
 };
 
-int main(int argc, char **argv) {
-    const char *fdir = NULL, *out_path = NULL;
-    int do_verify = 0, do_alloc = 0;
-    double wall_cap = 8.0;
-    for (int i = 1; i < argc; i++) {
-        if (!strcmp(argv[i], "--fixtures") && i + 1 < argc) fdir = argv[++i];
-        else if (!strcmp(argv[i], "--out") && i + 1 < argc) out_path = argv[++i];
-        else if (!strcmp(argv[i], "--self-verify")) do_verify = 1;
-        else if (!strcmp(argv[i], "--alloc-audit")) do_alloc = 1;
-        else if (!strcmp(argv[i], "--wall-cap") && i + 1 < argc) wall_cap = strtod(argv[++i], NULL);
+static void json_number(FILE *fp, double x) { if(isfinite(x))fprintf(fp,"%.17g",x);else fputs("null",fp); }
+static void json_count(FILE *fp, long x) { if(x>=0)fprintf(fp,"%ld",x);else fputs("null",fp); }
+static void json_run_check(FILE *fp, const CaseCtx *c, const RunRes *r, const RunRes *primary) {
+    fprintf(fp,"{\"status\":\"%s\",\"complete\":%s,\"reached_count\":%d,\"final_t\":",run_status(r),r->complete?"true":"false",r->reached_count);
+    json_number(fp,r->reached_count?r->reached_times[r->reached_count-1]:NAN);
+    fprintf(fp,",\"valid\":%s,\"clock_valid\":%s",r->ok&&r->complete?"true":"false",r->complete?"true":"false");
+    fputs(",\"wall_seconds\":",fp);json_number(fp,r->wall_s);
+    fputs(",\"dense_error\":",fp);json_number(fp,r->dense_err);
+    fputs(",\"interior_dense_error\":",fp);json_number(fp,r->int_err);
+    fputs(",\"endpoint_error\":",fp);json_number(fp,r->end_err);
+    fprintf(fp,",\"trajectory_matches_primary\":%s}",trajectory_matches(c,primary,r)?"true":"false");
+}
+static void json_trajectory(FILE *fp,const CaseCtx *c,const RunRes *r) {
+    fputs(",\"requested_times\":[",fp);
+    for(int k=0;k<NUM_EVAL;k++){if(k)fputc(',',fp);json_number(fp,c->t_eval[k]);}
+    fputs("],\"reached_times\":[",fp);
+    for(int k=0;k<r->reached_count;k++){if(k)fputc(',',fp);json_number(fp,r->reached_times[k]);}
+    fputs("],\"requested_states\":",fp);
+    if(!r->ok){fputs("null",fp);return;}
+    fputc('[',fp);
+    for(int k=0;k<NUM_EVAL;k++){
+        if(k)fputc(',',fp);fputc('[',fp);
+        for(int64_t j=0;j<c->n;j++){if(j)fputc(',',fp);json_number(fp,r->traj[(size_t)k*c->n+j]);}
+        fputc(']',fp);
     }
-    if (!fdir || !out_path) { fprintf(stderr, "Usage: rdi_c_sundials_bench --fixtures DIR --out PATH [--self-verify|--alloc-audit] [--wall-cap 8.0]\n"); return 2; }
-    init_alloc_syms();
-    CaseCtx cases[24];
-    int ncases = 0;
-    load_all_cases(fdir, cases, &ncases);
-    if (do_verify) return run_self_verify(cases, ncases, out_path);
-
-    if (do_alloc) {
-        FILE *fp = fopen(out_path, "w");
-        fprintf(fp, "{\"ecosystem\":\"c\",\"preload_active\":%s,\"rows\":[\n", g_alloc_ok ? "true" : "false");
-        int first = 1;
-        const char *probe_cases[4] = {"H01", "H08", "IMEX-1", "IMEX-5"};
-        for (int pi = 0; pi < 4; pi++) {
-            for (int ci = 0; ci < ncases; ci++) {
-                if (strcmp(cases[ci].id, probe_cases[pi]) != 0) continue;
-                CaseCtx *c = &cases[ci];
-                for (int ai = 0; ai < 6; ai++) {
-                    if (ARMS[ai].requires_fixed_l && !c->supported_fixed_l) continue;
-                    if (ARMS[ai].requires_fft && !c->fft.enabled) continue;
-                    RunRes r = solve_once(c, ARMS[ai].name, 1e-6, wall_cap, 1);
-                    fprintf(fp, "%s{\"case\":\"%s\",\"arm\":\"%s\",\"rtol\":1e-6,\"status\":\"%s\",\"hot_loop_alloc_calls\":%llu,\"hot_loop_alloc_bytes\":%llu}\n",
-                            first ? "" : ",", c->id, ARMS[ai].name, r.ok ? "success" : (r.wall_hit ? "timeout" : "incomplete"),
-                            (unsigned long long)r.alloc_calls, (unsigned long long)r.alloc_bytes);
-                    first = 0;
-                }
+    fputc(']',fp);
+}
+/* A mock gamma query drives the real MATRIX_EMBEDDED solve callback. The residual
+ * below uses an independent spatial stencil, not the FFT eigenvalue formula. */
+typedef struct {double gamma; int fail;} GammaProbe;
+static int probe_gamma(void *p, realtype *g){GammaProbe *q=p;if(q->fail)return ARK_MEM_NULL;*g=q->gamma;return ARK_SUCCESS;}
+static int run_shift_self_test(const char *path) {
+    FILE *fp=fopen(path,"w");if(!fp)return 2;
+    SUNContext ctx=NULL;if(SUNContext_Create(NULL,&ctx)!=0){fclose(fp);return 2;}
+    int pass=1, first=1;
+    fputs("{\"test\":\"matrix_embedded_current_gamma\",\"checks\":[",fp);
+    for(int system=0;system<2;system++){
+        CaseCtx c;memset(&c,0,sizeof c);c.n=8;
+        FftData *f=&c.fft;f->enabled=1;f->nx=f->ncell=8;f->ny=f->nspec=1;f->nmodes=5;
+        f->r_buf=fftw_alloc_real(8);f->c_buf=fftw_alloc_complex(5);f->lam=xcalloc(5,sizeof(double));
+        f->p_r2c=fftw_plan_dft_r2c_1d(8,f->r_buf,f->c_buf,FFTW_ESTIMATE);
+        f->p_c2r=fftw_plan_dft_c2r_1d(8,f->c_buf,f->r_buf,FFTW_ESTIMATE);
+        double alpha=2.0,kappa=system?3.0:0.0;
+        for(int m=0;m<5;m++)f->lam[m]=-alpha-4*kappa*pow(sin(V_PI*m/8),2);
+        GammaProbe probe={0,0};SUNLinearSolver ls=make_fft_ls(ctx,&c,&probe);
+        ((FftLsContent*)ls->content)->get_gamma=probe_gamma;
+        N_Vector b=N_VNew_Serial(8,ctx),x=N_VNew_Serial(8,ctx);
+        double *bv=N_VGetArrayPointer_Serial(b),*xv=N_VGetArrayPointer_Serial(x);
+        for(int j=0;j<8;j++)bv[j]=0.7+sin(0.3+j*1.17);
+        const double shifts[]={0.003,0.2,0.017,1.25};
+        for(int t=0;t<4;t++){
+            probe.gamma=shifts[t];
+            int flag=fft_ls_solve(ls,NULL,x,b,1e-13); /* deliberately no setup */
+            double err=0,bnorm=1;
+            for(int j=0;j<8;j++){
+                double lx=-alpha*xv[j]+kappa*(xv[(j+1)%8]-2*xv[j]+xv[(j+7)%8]);
+                err=fmax(err,fabs(bv[j]-(xv[j]-probe.gamma*lx)));bnorm=fmax(bnorm,fabs(bv[j]));
+            }
+            err/=bnorm;int ok=flag==SUNLS_SUCCESS && isfinite(err) && err<1e-12;
+            pass&=ok;
+            fprintf(fp,"%s{\"system\":\"%s\",\"gamma\":%.17g,\"relative_true_residual\":%.17g,\"pass\":%s}",first?"":",",system?"periodic":"diagonal",probe.gamma,err,ok?"true":"false");first=0;
+        }
+        probe.fail=1;int rejected=fft_ls_solve(ls,NULL,x,b,1e-13)!=SUNLS_SUCCESS;
+        pass&=rejected;fprintf(fp,",{\"system\":\"%s\",\"gamma_api_error_rejected\":%s}",system?"periodic":"diagonal",rejected?"true":"false");
+        SUNLinSolFree(ls);N_VDestroy(x);N_VDestroy(b);
+        fftw_destroy_plan(f->p_r2c);fftw_destroy_plan(f->p_c2r);fftw_free(f->r_buf);fftw_free(f->c_buf);free(f->lam);
+    }
+    fprintf(fp,"],\"all_pass\":%s}\n",pass?"true":"false");fclose(fp);SUNContext_Free(&ctx);return pass?0:2;
+}
+static int alloc_positive_control(void){
+    if(!g_alloc_ok)return 0;
+    g_alloc_reset();g_alloc_set_active(1);
+    void *p=malloc(64);__asm__ volatile("" : "+r"(p) : : "memory");
+    if(p)((volatile unsigned char*)p)[0]=0x5a;free(p);
+    g_alloc_set_active(0);
+    return g_alloc_get_calls()>=1 && g_alloc_get_bytes()>=64;
+}
+int main(int argc,char **argv){
+    const char *fdir=NULL,*out_path=NULL,*selected_case=NULL,*selected_arm=NULL;
+    int do_verify=0,do_alloc=0,do_shift=0,repeats=-1,have_rtol=0;
+    double wall_cap=8.0,selected_rtol=0;
+    for(int i=1;i<argc;i++){
+        if(!strcmp(argv[i],"--fixtures")&&i+1<argc)fdir=argv[++i];
+        else if(!strcmp(argv[i],"--out")&&i+1<argc)out_path=argv[++i];
+        else if(!strcmp(argv[i],"--case")&&i+1<argc)selected_case=argv[++i];
+        else if(!strcmp(argv[i],"--arm")&&i+1<argc)selected_arm=argv[++i];
+        else if(!strcmp(argv[i],"--rtol")&&i+1<argc){selected_rtol=strtod(argv[++i],NULL);have_rtol=1;}
+        else if(!strcmp(argv[i],"--repeats")&&i+1<argc)repeats=atoi(argv[++i]);
+        else if(!strcmp(argv[i],"--wall-cap")&&i+1<argc)wall_cap=strtod(argv[++i],NULL);
+        else if(!strcmp(argv[i],"--self-verify"))do_verify=1;
+        else if(!strcmp(argv[i],"--shift-self-test"))do_shift=1;
+        else if(!strcmp(argv[i],"--alloc-audit"))do_alloc=1;
+        else {fprintf(stderr,"Unknown or incomplete option: %s\n",argv[i]);return 2;}
+    }
+    if(!out_path||(!fdir&&!do_shift)||!(wall_cap>0&&wall_cap<=8)||repeats>8||repeats==0||repeats< -1||
+       (have_rtol&&!(selected_rtol>0&&isfinite(selected_rtol)))){
+        fprintf(stderr,"Usage: --fixtures DIR --out PATH [--case ID --arm ARM --rtol R --repeats 1..8] [--self-verify|--alloc-audit|--shift-self-test] [--wall-cap (0,8]]\n");return 2;
+    }
+    if(do_shift)return run_shift_self_test(out_path);
+    init_alloc_syms();CaseCtx cases[24];int ncases=0;load_all_cases(fdir,cases,&ncases);
+    int found_case=!selected_case,found_arm=!selected_arm;
+    for(int ci=0;ci<ncases;ci++)if(selected_case&&!strcmp(cases[ci].id,selected_case))found_case=1;
+    for(int ai=0;ai<6;ai++)if(selected_arm&&!strcmp(ARMS[ai].name,selected_arm))found_arm=1;
+    if(!found_case||!found_arm){fprintf(stderr,"Unknown case/arm selection\n");return 2;}
+    if(do_verify)return run_self_verify(cases,ncases,out_path);
+    FILE *fp=fopen(out_path,"w");if(!fp){perror(out_path);return 2;}
+    if(do_alloc){
+        int positive=alloc_positive_control();
+        fprintf(fp,"{\"ecosystem\":\"c\",\"measurement_schema\":\"RDI-external-measurement-v2\",\"allocation_scope\":\"integration_requested_output_after_solver_setup\",\"allocation_metric\":\"malloc_calloc_realloc_request_calls_and_requested_bytes_not_live_or_peak_bytes\",\"allocation_exclusions\":\"aligned_alloc_posix_memalign_fftw_internal_allocator_mmap_not_interposed\",\"preload_active\":%s,\"positive_control_pass\":%s,\"rows\":[",g_alloc_ok?"true":"false",positive?"true":"false");
+        int first=1;
+        for(int ci=0;ci<ncases;ci++){
+            CaseCtx *c=&cases[ci];
+            if(selected_case?strcmp(c->id,selected_case):strcmp(c->id,"H01")&&strcmp(c->id,"H08")&&strcmp(c->id,"IMEX-1")&&strcmp(c->id,"IMEX-5"))continue;
+            for(int ai=0;ai<6;ai++){
+                if(selected_arm&&strcmp(selected_arm,ARMS[ai].name))continue;
+                if((ARMS[ai].requires_fixed_l&&!c->supported_fixed_l)||(ARMS[ai].requires_fft&&!c->fft.enabled))continue;
+                double rt=have_rtol?selected_rtol:1e-6;RunRes r=solve_once(c,ARMS[ai].name,rt,wall_cap,1);
+                fprintf(fp,"%s{\"case\":\"%s\",\"arm\":\"%s\",\"rtol\":%.17g,\"status\":\"%s\",\"hot_loop_alloc_calls\":",first?"":",",c->id,ARMS[ai].name,rt,run_status(&r));
+                if(g_alloc_ok&&positive)fprintf(fp,"%llu",(unsigned long long)r.alloc_calls);else fputs("null",fp);
+                fputs(",\"hot_loop_alloc_bytes\":",fp);if(g_alloc_ok&&positive)fprintf(fp,"%llu",(unsigned long long)r.alloc_bytes);else fputs("null",fp);
+                fputc('}',fp);first=0;release_run(&r);
             }
         }
-        fprintf(fp, "]}\n");
-        fclose(fp);
-        return 0;
+        fputs("]}\n",fp);fclose(fp);return (g_alloc_ok&&!positive)?2:0;
     }
-
-    FILE *fp = fopen(out_path, "w");
-    for (int ci = 0; ci < ncases; ci++) {
-        CaseCtx *c = &cases[ci];
-        for (int ai = 0; ai < 6; ai++) {
-            const ArmInfo *a = &ARMS[ai];
-            int sup = (!a->requires_fixed_l || c->supported_fixed_l) && (!a->requires_fft || c->fft.enabled);
-            for (int lvl = 0; lvl < NUM_RTOLS; lvl++) {
-                double rtol = RTOLS[lvl];
-                if (!sup) {
-                    fprintf(fp, "{\"ecosystem\":\"c\",\"arm\":\"%s\",\"family\":\"%s\",\"permission\":\"%s\",\"observer_policy\":\"dense_interpolant_no_step_clip\",\"case\":\"%s\",\"cohort\":\"%s\",\"n\":%lld,\"level\":%d,\"rtol\":%.17g,\"steps\":0,\"status\":\"unsupported\",\"message\":\"not_applicable\",\"reference_proxy\":%.17g}\n",
-                            a->name, a->family, a->perm, c->id, c->cohort, (long long)c->n, lvl, rtol, c->ref_proxy);
-                    continue;
-                }
-                RunRes r = solve_once(c, a->name, rtol, wall_cap, 0);
-                if (!r.ok) {
-                    fprintf(fp, "{\"ecosystem\":\"c\",\"arm\":\"%s\",\"family\":\"%s\",\"permission\":\"%s\",\"observer_policy\":\"dense_interpolant_no_step_clip\",\"case\":\"%s\",\"cohort\":\"%s\",\"n\":%lld,\"level\":%d,\"rtol\":%.17g,\"steps\":0,\"status\":\"%s\",\"message\":\"sundials_flag_%d\",\"reference_proxy\":%.17g,\"cold_wall_seconds\":%.17g,\"warm_wall_seconds\":null,\"timed_samples\":[]}\n",
-                            a->name, a->family, a->perm, c->id, c->cohort, (long long)c->n, lvl, rtol,
-                            r.wall_hit ? "timeout" : "incomplete", r.flag, c->ref_proxy, r.wall_s);
-                    continue;
-                }
-                double samples[8];
-                int nrep = (r.wall_s < 0.25) ? 5 : (r.wall_s < 1.0 ? 3 : 0);
-                int nsamp = 0;
-                if (nrep > 0) {
-                    (void)solve_once(c, a->name, rtol, wall_cap, 0); /* 1 warmup */
-                    for (int k = 0; k < nrep; k++) {
-                        RunRes rk = solve_once(c, a->name, rtol, wall_cap, 0);
-                        samples[nsamp++] = rk.wall_s;
+    for(int ci=0;ci<ncases;ci++){
+        CaseCtx *c=&cases[ci];if(selected_case&&strcmp(selected_case,c->id))continue;
+        for(int ai=0;ai<6;ai++){
+            const ArmInfo *a=&ARMS[ai];if(selected_arm&&strcmp(selected_arm,a->name))continue;
+            int sup=(!a->requires_fixed_l||c->supported_fixed_l)&&(!a->requires_fft||c->fft.enabled);
+            for(int lvl=0;lvl<(have_rtol?1:NUM_RTOLS);lvl++){
+                double rtol=have_rtol?selected_rtol:RTOLS[lvl];
+                RunRes primary={0},warmup={0},runs[8]={{0}};double samples[8];int nr=0,ns=0,all_valid=0;
+                if(sup){
+                    primary=solve_once(c,a->name,rtol,wall_cap,0);
+                    if(primary.ok){
+                        nr=repeats>0?repeats:(primary.wall_s<0.25?5:(primary.wall_s<1?3:1));
+                        warmup=solve_once(c,a->name,rtol,wall_cap,0);
+                        all_valid=warmup.ok && warmup.complete;
+                        for(int k=0;k<nr;k++){
+                            runs[k]=solve_once(c,a->name,rtol,wall_cap,0);
+                            int valid=runs[k].ok && runs[k].complete;all_valid&=valid;
+                            if(valid)samples[ns++]=runs[k].wall_s;
+                        }
                     }
-                } else {
-                    samples[nsamp++] = r.wall_s;
                 }
-                double warm = median_dbl(samples, nsamp);
-                fprintf(fp, "{\"ecosystem\":\"c\",\"arm\":\"%s\",\"family\":\"%s\",\"permission\":\"%s\",\"observer_policy\":\"dense_interpolant_no_step_clip\",\"case\":\"%s\",\"cohort\":\"%s\",\"n\":%lld,\"level\":%d,\"rtol\":%.17g,\"steps\":0,\"status\":\"success\",\"message\":\"ok\",\"dense_error\":%.17g,\"interior_dense_error\":%.17g,\"endpoint_error\":%.17g,\"reference_proxy\":%.17g,\"cold_wall_seconds\":%.17g,\"warm_wall_seconds\":%.17g,\"timed_samples\":[",
-                        a->name, a->family, a->perm, c->id, c->cohort, (long long)c->n, lvl, rtol,
-                        r.dense_err, r.int_err, r.end_err, c->ref_proxy, r.wall_s, warm);
-                for (int k = 0; k < nsamp; k++) fprintf(fp, "%s%.17g", k ? "," : "", samples[k]);
-                fprintf(fp, "],\"alloc_calls\":null,\"alloc_bytes\":null,\"work\":{\"accepted_steps\":%ld,\"rejected_steps\":%ld,\"rhs_evaluations\":%ld,\"linear_rhs_evals\":%ld,\"jac_evals\":%ld,\"linear_setups\":%ld,\"linear_iters\":%ld}}\n",
-                        r.nacc, r.nrej, r.nfe, r.nfi, r.njac, r.nsetups, r.nliters);
+                double dense_max=primary.dense_err,int_max=primary.int_err,end_max=primary.end_err;
+                int reproducible=nr>0 && trajectory_matches(c,&primary,&warmup);
+                for(int k=0;k<nr;k++){
+                    if(runs[k].ok){dense_max=fmax(dense_max,runs[k].dense_err);int_max=fmax(int_max,runs[k].int_err);end_max=fmax(end_max,runs[k].end_err);}
+                    reproducible &= trajectory_matches(c,&primary,&runs[k]);
+                }
+                const char *status=!sup?"unsupported":!primary.ok?run_status(&primary):!all_valid?"repeat_invalid":"success";
+                fprintf(fp,"{\"measurement_schema\":\"RDI-external-measurement-v2\",\"ecosystem\":\"c\",\"arm\":\"%s\",\"family\":\"%s\",\"permission\":\"%s\",\"observer_policy\":\"dense_interpolant_no_step_clip\",\"case\":\"%s\",\"cohort\":\"%s\",\"n\":%lld,\"level\":%d,\"rtol\":%.17g,\"steps\":0,\"status\":\"%s\",\"message\":\"sundials_flag_%d\",\"reference_proxy\":%.17g,\"timing_scope\":\"solver_setup_integration_requested_output\",\"timing_excludes\":\"fixture_loading_reference_error_check_teardown_json_serialization\",\"cold_wall_seconds\":null,\"first_solve_wall_seconds\":",a->name,a->family,a->perm,c->id,c->cohort,(long long)c->n,have_rtol?-1:lvl,rtol,status,primary.flag,c->ref_proxy);
+                json_number(fp,sup?primary.wall_s:NAN);fputs(",\"warmup_wall_seconds\":",fp);json_number(fp,nr?warmup.wall_s:NAN);
+                fputs(",\"warm_wall_seconds\":",fp);json_number(fp,all_valid&&ns?median_dbl(samples,ns):NAN);
+                fputs(",\"dense_error\":",fp);json_number(fp,primary.ok?dense_max:NAN);
+                fputs(",\"interior_dense_error\":",fp);json_number(fp,primary.ok?int_max:NAN);
+                fputs(",\"endpoint_error\":",fp);json_number(fp,primary.ok?end_max:NAN);
+                fprintf(fp,",\"complete\":%s,\"timed_repeats_validated\":%s,\"timed_samples\":[",primary.complete?"true":"false",all_valid&&nr?"true":"false");
+                for(int k=0;k<ns;k++){if(k)fputc(',',fp);json_number(fp,samples[k]);}
+                fputs("],\"primary_validation\":",fp);if(sup)json_run_check(fp,c,&primary,&primary);else fputs("null",fp);
+                fputs(",\"warmup_validation\":",fp);if(nr)json_run_check(fp,c,&warmup,&primary);else fputs("null",fp);
+                fputs(",\"repeat_validation\":[",fp);for(int k=0;k<nr;k++){if(k)fputc(',',fp);json_run_check(fp,c,&runs[k],&primary);}fputc(']',fp);
+                fprintf(fp,",\"trajectory_reproducible\":%s,\"error_policy\":\"maximum_primary_and_valid_timed_repeats\"",reproducible?"true":"false");
+                json_trajectory(fp,c,&primary);
+                fputs(",\"trajectory_variants\":[",fp);int variant_first=1;
+                if(nr && warmup.ok && !trajectory_matches(c,&primary,&warmup)){
+                    fputs("{\"role\":\"warmup\",\"repeat_index\":-1",fp);json_trajectory(fp,c,&warmup);fputc('}',fp);variant_first=0;
+                }
+                for(int k=0;k<nr;k++)if(runs[k].ok && !trajectory_matches(c,&primary,&runs[k])){
+                    fprintf(fp,"%s{\"role\":\"timed\",\"repeat_index\":%d",variant_first?"":",",k);json_trajectory(fp,c,&runs[k]);fputc('}',fp);variant_first=0;
+                }
+                fputc(']',fp);
+                fputs(",\"alloc_calls\":null,\"alloc_bytes\":null,\"allocation_scope\":\"not_measured_in_timing_run\",\"work\":{",fp);
+                const char *keys[]={"accepted_steps","rejected_steps","rhs_evaluations","linear_rhs_evals","jac_evals","linear_setups","linear_iters","linear_solve_calls"};
+                long vals[]={primary.nacc,primary.nrej,primary.nfe,primary.nfi,primary.njac,primary.nsetups,primary.nliters,primary.nsolves};
+                for(int j=0;j<8;j++){fprintf(fp,"%s\"%s\":",j?",":"",keys[j]);json_count(fp,sup?vals[j]:-1);}
+                fputs("},\"work_semantics\":\"linear_iters is SUNDIALS Krylov iterations only; linear_solve_calls is instrumented FFT solve callbacks only; unavailable counters are null\"}\n",fp);
+                release_run(&primary);release_run(&warmup);for(int k=0;k<nr;k++)release_run(&runs[k]);fflush(fp);
             }
         }
-        fflush(fp);
-        printf("{\"ecosystem\":\"c\",\"case\":\"%s\",\"done\":true}\n", c->id);
-        fflush(stdout);
     }
-    fclose(fp);
-    return 0;
+    fclose(fp);return 0;
 }

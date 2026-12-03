@@ -1,0 +1,122 @@
+{
+  "schema": "RDI-preservation-validation-v1",
+  "status": "PASS_PRESERVATION_AND_CLEAN_BUILD",
+  "original_files_unchanged": true,
+  "original_files_count": 11,
+  "build_consumed_input_count": 124,
+  "build_before_after_identical": true,
+  "current_inputs_match_build": true,
+  "fixture_files_verified": 242,
+  "portable_export": {
+    "schema": "RDI-portable-fixture-export-verification-v1",
+    "argv": [
+      "/tmp/rdi_external_adversarial_20261204/py_venv/bin/python",
+      "-B",
+      "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/harnesses/export_rdi_fixtures.py",
+      "--repo",
+      "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204",
+      "--output",
+      "/home/cosmosapjw/vigilode-preserved/20261204-external-adapter-repair/fixture-export-check-001"
+    ],
+    "returncode": 0,
+    "stdout": "{\"exported_cases\": 20, \"out_dir\": \"/home/cosmosapjw/vigilode-preserved/20261204-external-adapter-repair/fixture-export-check-001\", \"references_sha256\": \"cf4c084e29496736aeb648f68958354a37b4cded529130c5aeebb7fef4d33ee7\"}\n",
+    "files_verified": 242,
+    "all_bytes_equal_to_preserved_original": true,
+    "exporter_sha256": "ee6a89f8be6e3fab528a1c051fd2a998dbaffc8bdfd9da970d02d602bc00d94b",
+    "legacy_positional": {
+      "argv": [
+        "/tmp/rdi_external_adversarial_20261204/py_venv/bin/python",
+        "-B",
+        "/home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/harnesses/export_rdi_fixtures.py",
+        "/home/cosmosapjw/vigilode-preserved/20261204-external-adapter-repair/fixture-export-positional-check-001"
+      ],
+      "returncode": 0,
+      "files_verified": 242,
+      "all_bytes_equal": true
+    }
+  },
+  "callback_verification": {
+    "rdi_c_sundials_bench": {
+      "cases_checked": 20,
+      "all_pass": true,
+      "result_sha256": "946fecd5134a760497340ec97fe57873f81bcab057c9902453e7189e250b4b75"
+    },
+    "rdi_fortran_bench": {
+      "cases_checked": 20,
+      "all_pass": true,
+      "result_sha256": "cce24b9648ab69e5d2b71bb5d3dc468c3305781137b6ceb0500e38945b9ffd31"
+    }
+  },
+  "binaries": {
+    "rdi_c_sundials_bench": {
+      "sha256": "e932452a1f0445cda8232bf076ae7eabbbc648a9f2c34d465902485937361d01",
+      "path": "/home/cosmosapjw/vigilode-preserved/20261204-external-adapter-repair/clean-build-004/rdi_c_sundials_bench",
+      "bytes": 91168
+    },
+    "rdi_fortran_bench": {
+      "sha256": "6a147cf36cf27e5e5767f1cd41ef23924797064023a6d8f4797b47f74d73a471",
+      "path": "/home/cosmosapjw/vigilode-preserved/20261204-external-adapter-repair/clean-build-004/rdi_fortran_bench",
+      "bytes": 463144
+    },
+    "libmalloc_counter.so": {
+      "sha256": "542cd7d27b8838df9e2e7180637b480977f79db81e52ec7517ba52ca5eb608d8",
+      "path": "/home/cosmosapjw/vigilode-preserved/20261204-external-adapter-repair/clean-build-004/libmalloc_counter.so",
+      "bytes": 16544
+    }
+  },
+  "build_receipt_sha256": "a00485559ca956cc60818c2a09601e15f095240106aa71266505aa884e2e617a",
+  "scope": "source/build and callback closure only; no full solver campaign and no numerical performance adoption claim",
+  "unverified": [
+    "Fresh Python package installation from lock (installed environment captured).",
+    "Fresh Julia package/artifact installation from Manifest (installed environment captured).",
+    "Cross-host bitwise reproduction or complete OS/compiler artifact archival.",
+    "Original-source Rust rebuild in this repair (prior byte-identical rebuild receipts retained)."
+  ],
+  "clean_build_directory": "/home/cosmosapjw/vigilode-preserved/20261204-external-adapter-repair/clean-build-004",
+  "superseded_builds": {
+    "001": "Later requested adapter validation schema update.",
+    "002": "Later IRKC allocation instrumentation scope correction.",
+    "003": "Terminal whitespace cleanup in two Fortran inputs changed source bytes; rebuilt004 without relaxing identity."
+  },
+  "terminal_whitespace_comparison": {
+    "schema": "RDI-terminal-whitespace-rebuild-comparison-v1",
+    "previous_build": "clean-build-003",
+    "final_build": "clean-build-004",
+    "previous_receipt_sha256": "e933b4b9ba80377138822e02c90afe74adb134ccc0f0f26ef58bc45f42e99e96",
+    "final_receipt_sha256": "a00485559ca956cc60818c2a09601e15f095240106aa71266505aa884e2e617a",
+    "changed_inputs": [
+      {
+        "path": "research/vigilode_rdi/external_adversarial_20261204/harnesses/rdi_fortran_cases.f90",
+        "old_sha256": "f87cdcfe9651f1adea647857281da808fde38f2a5d80e5448f25afcd370aabb9",
+        "new_sha256": "4b4a94f7ca35897bba06131aa434ee76243610a00d899dd046711868ced920a6",
+        "identical_after_terminal_whitespace_strip": true
+      },
+      {
+        "path": "research/vigilode_rdi/external_adversarial_20261204/harnesses/rdi_fortran_bench.f90",
+        "old_sha256": "7caf75f26280712b240375bac4278ccb12e2be2678970612b74bf09047717418",
+        "new_sha256": "2c308b7899d936ebba4978791d2007a1c4f011d13863bad7400197b69d491711",
+        "identical_after_terminal_whitespace_strip": true
+      }
+    ],
+    "binaries": {
+      "rdi_c_sundials_bench": {
+        "previous_sha256": "e932452a1f0445cda8232bf076ae7eabbbc648a9f2c34d465902485937361d01",
+        "final_sha256": "e932452a1f0445cda8232bf076ae7eabbbc648a9f2c34d465902485937361d01",
+        "byte_identical": true
+      },
+      "rdi_fortran_bench": {
+        "previous_sha256": "6e4fbe5e260053fa1583f8eef1810029f127186054844999b5af28df0e24385a",
+        "final_sha256": "6a147cf36cf27e5e5767f1cd41ef23924797064023a6d8f4797b47f74d73a471",
+        "byte_identical": false
+      },
+      "libmalloc_counter.so": {
+        "previous_sha256": "542cd7d27b8838df9e2e7180637b480977f79db81e52ec7517ba52ca5eb608d8",
+        "final_sha256": "542cd7d27b8838df9e2e7180637b480977f79db81e52ec7517ba52ca5eb608d8",
+        "byte_identical": true
+      }
+    },
+    "scope": "Exact source/binary byte comparison and fresh clean build, not a new performance campaign.",
+    "only_expected_terminal_whitespace_changes": true,
+    "all_binary_bytes_identical": false
+  }
+}

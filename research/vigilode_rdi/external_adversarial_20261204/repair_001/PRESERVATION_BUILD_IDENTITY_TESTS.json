@@ -1,0 +1,61 @@
+{
+  "schema": "RDI-build-identity-focused-check-v1",
+  "status": "PASS",
+  "helper_sha256": "20edf0121a5e19c082ddf0998725f528be71d1cb8b936c301c0a2f3d86056e6e",
+  "actual_build_receipt_sha256": "e933b4b9ba80377138822e02c90afe74adb134ccc0f0f26ef58bc45f42e99e96",
+  "checks": [
+    {
+      "name": "relocated_clean_fixture",
+      "status": "PASS",
+      "verified_paths": 274
+    },
+    {
+      "name": "mismatched_before_after_metadata",
+      "status": "REJECTED_AS_REQUIRED",
+      "reason": "build receipt input snapshots are absent or disagree"
+    },
+    {
+      "name": "failed_build_metadata",
+      "status": "REJECTED_AS_REQUIRED",
+      "reason": "build receipt does not attest a successful clean build"
+    },
+    {
+      "name": "wrong_artifact_sha_metadata",
+      "status": "REJECTED_AS_REQUIRED",
+      "reason": "compiled artifact rdi_fortran_bench: bytes do not match the clean build"
+    },
+    {
+      "name": "binary_append_mutant",
+      "status": "REJECTED_AS_REQUIRED",
+      "reason": "compiled artifact rdi_fortran_bench: bytes do not match the clean build"
+    },
+    {
+      "name": "stale_fortran_binary_002",
+      "status": "REJECTED_AS_REQUIRED",
+      "reason": "compiled artifact rdi_fortran_bench: bytes do not match the clean build"
+    },
+    {
+      "name": "stale_build_receipt_002",
+      "status": "REJECTED_AS_REQUIRED",
+      "reason": "preserved source snapshot /home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/harnesses/rdi_fortran_bench.f90: bytes do not match the clean build"
+    },
+    {
+      "name": "source_snapshot_append_mutant",
+      "status": "REJECTED_AS_REQUIRED",
+      "reason": "preserved source snapshot /home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/harnesses/rdi_c_sundials_bench.c: bytes do not match the clean build"
+    },
+    {
+      "name": "current_source_append_mutant",
+      "status": "REJECTED_AS_REQUIRED",
+      "reason": "current build input /home/cosmosapjw/worktrees/vigilode-external-repair-20261204/research/vigilode_rdi/external_adversarial_20261204/harnesses/rdi_c_sundials_bench.c: bytes do not match the clean build"
+    },
+    {
+      "name": "omitted_adapter_input_metadata",
+      "status": "REJECTED_AS_REQUIRED",
+      "reason": "receipt omits required adapter/build inputs: research/vigilode_rdi/external_adversarial_20261204/harnesses/rdi_c_sundials_bench.c"
+    }
+  ],
+  "restored_fixture_status": "verified_build_identity",
+  "scope": "Actual source/build read-only verification; mutants only in isolated copied sources/binaries, no solver process launched.",
+  "setup_note": "First clone attempt encountered a Debian documentation dangling symlink; second clone preserves symlinks and all identity probes run against complete clone."
+}

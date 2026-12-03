@@ -1,0 +1,90 @@
+{
+  "schema": "RDI-B-final-measurement-validation-v1",
+  "all_pass": true,
+  "meaning": "functional_and_measurement_contract_only_not_universal_accuracy_or_performance",
+  "source_sha256": {
+    "rdi_python_bench.py": "d698a755ed568a0ae16262a8ad0c630d8193ec35257791a355f850a4196cd9a3",
+    "rdi_julia_sciml_bench.jl": "42944ec7d16d9ede5d47486eba0b27460a5c2501a5db28444010cb8a7674fd71"
+  },
+  "selected_raw_directory": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final",
+  "rows": [
+    {
+      "file": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final/scipy_h01.jsonl",
+      "file_sha256": "195fec72a1a07727b8c74b286e76398fe9e4e3666c4651dc988e78debac86905",
+      "case": "H01",
+      "arm": "scipy_dop853",
+      "status": "success",
+      "dense_error_envelope": 2.2424004108424258e-07,
+      "attained_targets": [
+        0.0001,
+        1e-06
+      ],
+      "trajectory_sha256": "0d68d0f9dc9942d6cf67f4ad2fe9d51d2bfbda2ef036248b9e4264111eb4d403",
+      "historical_primary_hash_and_error_unchanged": true,
+      "timed_repeats_validated": true,
+      "repeat_count": 1,
+      "variants": 0
+    },
+    {
+      "file": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final/diffrax_fft_h07.jsonl",
+      "file_sha256": "053a8a8f8e2af1f0be294780673abb70ee31ace23294b3b94d9dc91b267bd23b",
+      "case": "H07",
+      "arm": "diffrax_kencarp4_fft_jit",
+      "status": "success",
+      "dense_error_envelope": 7.752845478772165e-08,
+      "attained_targets": [
+        0.0001,
+        1e-06
+      ],
+      "trajectory_sha256": "4ab7f767a10ff1619f483f9fe9cad28d3d7ddd7096aadbaefd9a57be9ab499f6",
+      "historical_primary_hash_and_error_unchanged": true,
+      "timed_repeats_validated": true,
+      "repeat_count": 1,
+      "variants": 0
+    },
+    {
+      "file": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final/julia_tsit5_h01.jsonl",
+      "file_sha256": "8053def1f050d2c61d67692b01be1e8afb4c240b96fd64caf530d39a02d868bd",
+      "case": "H01",
+      "arm": "julia_tsit5",
+      "status": "success",
+      "dense_error_envelope": 5.232868220742494e-08,
+      "attained_targets": [
+        0.0001,
+        1e-06
+      ],
+      "trajectory_sha256": "4e8f25954c27c52ee67cc35f26f5322c210e425735a2dbef3711343c8f1f4924",
+      "historical_primary_hash_and_error_unchanged": true,
+      "timed_repeats_validated": true,
+      "repeat_count": 1,
+      "variants": 0
+    },
+    {
+      "file": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final/julia_fft_h07.jsonl",
+      "file_sha256": "5759da2ea65a2540e763f13bcc31e16c153358e82975862d098e5ee95dbd0d72",
+      "case": "H07",
+      "arm": "julia_kencarp47_fft",
+      "status": "success",
+      "dense_error_envelope": 0.0006119963323087995,
+      "attained_targets": [],
+      "trajectory_sha256": "d24b644ddc681a6aa966edf3679f1ce2ed2bc7e7fd55a9d4dcceea6cf3d650f6",
+      "historical_primary_hash_and_error_unchanged": true,
+      "timed_repeats_validated": true,
+      "repeat_count": 1,
+      "variants": 0
+    }
+  ],
+  "fault_injection_tests": {
+    "python": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final/PYTHON_CONTRACT_TEST.json",
+    "julia": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_envelope/JULIA_CONTRACT_TEST.json",
+    "external_watchdog": "research/vigilode_rdi/external_adversarial_20261204/repair_001/validation/python_julia_final/WATCHDOG_TEST.json"
+  },
+  "git_diff_check": true,
+  "historical_results_edited": false,
+  "retained_failed_trials": [
+    "python_julia_envelope/python_contract.controller.stderr.log: test module registration fixed",
+    "python_julia_envelope/scipy_h01.stderr.log: numpy bool JSON serialization fixed",
+    "python_julia_envelope/diffrax_fft_h07.jsonl: numpy bool JSON serialization fixed"
+  ],
+  "known_remaining_problem": "Julia FFT H07 has error 6.119963323087995e-4 at rtol1e-6, so no official target is attained; actual W is Diagonal and backend DiagonalFactorization."
+}

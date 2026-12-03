@@ -72,6 +72,18 @@ module rdi_fortran_state
       type(c_ptr), value :: arkmem, sunctx, user_ctx
       type(c_funptr), value :: setup_cb, solve_cb
     end function c_make_fortran_embedded_linsol
+    integer(c_long) function c_fortran_embedded_solve_calls(ls) bind(C)
+      import :: c_ptr,c_long
+      type(c_ptr),value :: ls
+    end function
+    integer(c_int) function c_free_fortran_embedded_linsol(ls) bind(C)
+      import :: c_ptr,c_int
+      type(c_ptr),value :: ls
+    end function
+    subroutine c_alloc_positive_control(calls,bytes) bind(C)
+      import :: c_int64_t
+      integer(c_int64_t),intent(out)::calls,bytes
+    end subroutine
   end interface
 
 contains
@@ -348,125 +360,279 @@ program rdi_fortran_bench
     3.0d-7, 1.0d-7, 3.0d-8, 1.0d-8, 3.0d-9, 1.0d-9 ]
 
   type :: RunRes
-    logical :: ok = .false., wall_hit = .false.
+    logical :: ok=.false., wall_hit=.false., complete=.false.
+    integer :: reached_count=0
+    real(c_double) :: reached_times(NUM_EVAL)=0.0d0, final_t=0.0d0
+    real(c_double), allocatable :: traj(:,:)
     integer :: flag = 0
     real(c_double) :: dense_err = 0.0d0, int_err = 0.0d0, end_err = 0.0d0, wall_s = 0.0d0
-    integer(c_int64_t) :: nacc = 0, nrej = 0, nfe = 0, nfi = 0, njac = 0, nsetups = 0, nliters = 0
+    integer(c_int64_t) :: nacc=-1,nrej=-1,nfe=-1,nfi=-1,njac=-1,nsetups=-1,nliters=-1,nsolves=-1
     integer(c_int64_t) :: alloc_calls = -1, alloc_bytes = -1
   end type RunRes
 
-  character(len=512) :: fdir = '', out_path = '', arg = ''
-  logical :: do_verify = .false., do_alloc = .false.
-  real(c_double) :: wall_cap = 8.0d0
-  integer :: i, nargs, alloc_ok, ci, ai, lvl, u_out, nrep, nsamp, k
+  character(len=512) :: fdir='', out_path='', arg=''
+  character(len=32) :: selected_case='', selected_arm=''
+  logical :: do_verify=.false., do_alloc=.false., have_rtol=.false.
+  real(c_double) :: wall_cap=8.0d0, selected_rtol=0.0d0
+  integer :: i,nargs,alloc_ok,ci,ai,lvl,u_out,nrep,nsamp,k,repeats=-1,nlevels
   type(CaseCtx), target :: cases(NUM_CASES)
-  character(len=32) :: arm_names(7), arm_fams(7), arm_perms(7), arm_obs(7)
-  real(c_double) :: samples(8), warm_s, rtol
-  type(RunRes) :: r, rk
-  logical :: sup
+  character(len=32) :: arm_names(7),arm_fams(7),arm_perms(7),arm_obs(7)
+  real(c_double) :: samples(8),rtol
+  type(RunRes) :: r,warmup,runs(8)
+  logical :: sup,valid,all_valid
 
-  arm_names = [ character(len=32) :: 'farkode_ark548_klu', 'farkode_ark436_klu', 'farkode_ark436_spgmr', &
-                'farkode_ark548_fftw', 'fortran_rodas', 'fortran_pirock', 'fortran_irkc' ]
-  arm_fams  = [ character(len=32) :: 'ark_sparse', 'ark_sparse', 'ark_krylov', 'ark_fft', &
-                'rosenbrock', 'rkc_imex', 'rkc_imex' ]
-  arm_perms = [ character(len=32) :: 'fixed_linear_G_sparse', 'fixed_linear_G_sparse', 'fixed_linear_G_krylov', &
-                'fixed_linear_G_fft', 'full_rhs_sparse_jac', 'partitioned_3way', 'reversed_split_imex' ]
-  arm_obs   = [ character(len=32) :: 'dense_interpolant_no_step_clip', 'dense_interpolant_no_step_clip', &
-                'dense_interpolant_no_step_clip', 'dense_interpolant_no_step_clip', &
-                'dense_interpolant_no_step_clip', 'endpoint_interval_step', 'dense_interpolant_no_step_clip' ]
-
-  nargs = command_argument_count()
-  i = 1
-  do while (i <= nargs)
-    call get_command_argument(i, arg)
-    if (trim(arg) == '--fixtures' .and. i < nargs) then; i = i + 1; call get_command_argument(i, fdir)
-    else if (trim(arg) == '--out' .and. i < nargs) then; i = i + 1; call get_command_argument(i, out_path)
-    else if (trim(arg) == '--self-verify') then; do_verify = .true.
-    else if (trim(arg) == '--alloc-audit') then; do_alloc = .true.
-    else if (trim(arg) == '--wall-cap' .and. i < nargs) then; i = i + 1; call get_command_argument(i, arg); read(arg, *) wall_cap
-    end if
-    i = i + 1
+  arm_names=[character(len=32)::'farkode_ark548_klu','farkode_ark436_klu','farkode_ark436_spgmr', &
+    'farkode_ark548_fftw','fortran_rodas','fortran_pirock','fortran_irkc']
+  arm_fams=[character(len=32)::'ark_sparse','ark_sparse','ark_krylov','ark_fft','rosenbrock','rkc_imex','rkc_imex']
+  arm_perms=[character(len=32)::'fixed_linear_G_sparse','fixed_linear_G_sparse','fixed_linear_G_krylov', &
+    'fixed_linear_G_fft','full_rhs_sparse_jac','partitioned_3way','reversed_split_imex']
+  arm_obs=[character(len=32)::'dense_interpolant_no_step_clip','dense_interpolant_no_step_clip', &
+    'dense_interpolant_no_step_clip','dense_interpolant_no_step_clip','dense_interpolant_no_step_clip', &
+    'endpoint_interval_step','dense_interpolant_no_step_clip']
+  nargs=command_argument_count();i=1
+  do while(i<=nargs)
+    call get_command_argument(i,arg)
+    select case(trim(arg))
+      case('--self-verify');do_verify=.true.
+      case('--alloc-audit');do_alloc=.true.
+      case('--fixtures','--out','--case','--arm','--rtol','--repeats','--wall-cap')
+        if(i>=nargs)stop 2
+        i=i+1
+        select case(trim(arg))
+          case('--fixtures');call get_command_argument(i,fdir)
+          case('--out');call get_command_argument(i,out_path)
+          case('--case');call get_command_argument(i,selected_case)
+          case('--arm');call get_command_argument(i,selected_arm)
+          case('--rtol');call get_command_argument(i,arg);read(arg,*)selected_rtol;have_rtol=.true.
+          case('--repeats');call get_command_argument(i,arg);read(arg,*)repeats
+          case('--wall-cap');call get_command_argument(i,arg);read(arg,*)wall_cap
+        end select
+      case default
+        write(0,'(a,a)')'Unknown option: ',trim(arg);stop 2
+    end select
+    i=i+1
   end do
-
-  alloc_ok = c_alloc_counter_init()
-  call load_all_cases(fdir, cases)
-
-  if (do_verify) then
-    call run_self_verify(cases, out_path)
-    stop 0
+  if(len_trim(fdir)==0.or.len_trim(out_path)==0)stop 2
+  if(.not.(wall_cap>0.and.wall_cap<=8))stop 2
+  if(repeats==0.or.repeats< -1.or.repeats>8)stop 2
+  if(have_rtol.and..not.(selected_rtol>0.and.ieee_is_finite(selected_rtol)))stop 2
+  if(len_trim(selected_arm)>0.and..not.any(arm_names==selected_arm))stop 2
+  alloc_ok=c_alloc_counter_init()
+  call load_all_cases(fdir,cases)
+  if(len_trim(selected_case)>0.and..not.any(cases%id==selected_case))stop 2
+  if(do_verify)then
+    call run_self_verify(cases,out_path);stop 0
   end if
-
-  if (do_alloc) then
-    call run_alloc_audit(cases, out_path, alloc_ok == 1, wall_cap)
-    stop 0
+  if(do_alloc)then
+    call run_alloc_audit(cases,out_path,alloc_ok==1,wall_cap);stop 0
   end if
-
-  open(newunit=u_out, file=trim(out_path), status='replace', action='write')
-  do ci = 1, NUM_CASES
-    do ai = 1, 7
-      sup = arm_is_supported(ai, cases(ci))
-      do lvl = 1, NUM_RTOLS
-        rtol = RTOLS(lvl)
-        if (.not. sup) then
-          write(u_out, '(a,a,a,a,a,a,a,a,a,a,a,a,a,i0,a,i0,a,es23.16e3,a,es23.16e3,a)') &
-            '{"ecosystem":"fortran","arm":"', trim(arm_names(ai)), '","family":"', trim(arm_fams(ai)), &
-            '","permission":"', trim(arm_perms(ai)), '","observer_policy":"', trim(arm_obs(ai)), &
-            '","case":"', trim(cases(ci)%id), '","cohort":"', trim(cases(ci)%cohort), '","n":', cases(ci)%n, &
-            ',"level":', lvl - 1, ',"rtol":', rtol, ',"steps":0,"status":"unsupported","message":"not_applicable","reference_proxy":', &
-            cases(ci)%ref_proxy, '}'
-          cycle
+  open(newunit=u_out,file=trim(out_path),status='replace',action='write')
+  nlevels=NUM_RTOLS;if(have_rtol)nlevels=1
+  do ci=1,NUM_CASES
+    if(len_trim(selected_case)>0.and.trim(cases(ci)%id)/=trim(selected_case))cycle
+    do ai=1,7
+      if(len_trim(selected_arm)>0.and.trim(arm_names(ai))/=trim(selected_arm))cycle
+      sup=arm_is_supported(ai,cases(ci))
+      do lvl=1,nlevels
+        rtol=RTOLS(lvl);if(have_rtol)rtol=selected_rtol
+        r=RunRes();warmup=RunRes();runs=RunRes();nrep=0;nsamp=0;all_valid=.false.
+        if(sup)then
+          r=dispatch_solve(cases(ci),ai,rtol,wall_cap,.false.)
+          if(r%ok)then
+            nrep=1
+            if(r%wall_s<0.25d0)then;nrep=5
+            else if(r%wall_s<1.0d0)then;nrep=3
+            end if
+            if(repeats>0)nrep=repeats
+            warmup=dispatch_solve(cases(ci),ai,rtol,wall_cap,.false.)
+            all_valid=warmup%ok.and.warmup%complete
+            do k=1,nrep
+              runs(k)=dispatch_solve(cases(ci),ai,rtol,wall_cap,.false.)
+              valid=runs(k)%ok.and.runs(k)%complete;all_valid=all_valid.and.valid
+              if(valid)then;nsamp=nsamp+1;samples(nsamp)=runs(k)%wall_s;end if
+            end do
+          end if
         end if
-        r = dispatch_solve(cases(ci), ai, rtol, wall_cap, .false.)
-        if (.not. r%ok) then
-          write(u_out, '(a,a,a,a,a,a,a,a,a,a,a,a,a,i0,a,i0,a,es23.16e3,a,a,a,i0,a,es23.16e3,a,es23.16e3,a)') &
-            '{"ecosystem":"fortran","arm":"', trim(arm_names(ai)), '","family":"', trim(arm_fams(ai)), &
-            '","permission":"', trim(arm_perms(ai)), '","observer_policy":"', trim(arm_obs(ai)), &
-            '","case":"', trim(cases(ci)%id), '","cohort":"', trim(cases(ci)%cohort), '","n":', cases(ci)%n, &
-            ',"level":', lvl - 1, ',"rtol":', rtol, ',"steps":0,"status":"', &
-            trim(merge('timeout   ', merge('failed    ', 'incomplete', r%flag == -99), r%wall_hit)), &
-            '","message":"flag_', r%flag, '","reference_proxy":', cases(ci)%ref_proxy, &
-            ',"cold_wall_seconds":', r%wall_s, ',"warm_wall_seconds":null,"timed_samples":[]}'
-          cycle
-        end if
-        nrep = 0
-        if (r%wall_s < 0.25d0) then; nrep = 5
-        else if (r%wall_s < 1.0d0) then; nrep = 3
-        end if
-        nsamp = 0
-        if (nrep > 0) then
-          rk = dispatch_solve(cases(ci), ai, rtol, wall_cap, .false.) ! 1 warmup
-          do k = 1, nrep
-            rk = dispatch_solve(cases(ci), ai, rtol, wall_cap, .false.)
-            nsamp = nsamp + 1; samples(nsamp) = rk%wall_s
-          end do
-        else
-          nsamp = 1; samples(1) = r%wall_s
-        end if
-        warm_s = median_dbl(samples, nsamp)
-        write(u_out, '(a,a,a,a,a,a,a,a,a,a,a,a,a,i0,a,i0,a,es23.16e3,a,es23.16e3,a,es23.16e3,a,es23.16e3,a,es23.16e3,a,es23.16e3,a,es23.16e3,a)', advance='no') &
-          '{"ecosystem":"fortran","arm":"', trim(arm_names(ai)), '","family":"', trim(arm_fams(ai)), &
-          '","permission":"', trim(arm_perms(ai)), '","observer_policy":"', trim(arm_obs(ai)), &
-          '","case":"', trim(cases(ci)%id), '","cohort":"', trim(cases(ci)%cohort), '","n":', cases(ci)%n, &
-          ',"level":', lvl - 1, ',"rtol":', rtol, ',"steps":0,"status":"success","message":"ok","dense_error":', r%dense_err, &
-          ',"interior_dense_error":', r%int_err, ',"endpoint_error":', r%end_err, ',"reference_proxy":', cases(ci)%ref_proxy, &
-          ',"cold_wall_seconds":', r%wall_s, ',"warm_wall_seconds":', warm_s, ',"timed_samples":['
-        do k = 1, nsamp
-          if (k > 1) write(u_out, '(a)', advance='no') ','
-          write(u_out, '(es23.16e3)', advance='no') samples(k)
-        end do
-        write(u_out, '(a,i0,a,i0,a,i0,a,i0,a,i0,a,i0,a,i0,a)') &
-          '],"alloc_calls":null,"alloc_bytes":null,"work":{"accepted_steps":', r%nacc, ',"rejected_steps":', r%nrej, &
-          ',"rhs_evals":', r%nfe, ',"linear_rhs_evals":', r%nfi, ',"jac_evals":', r%njac, &
-          ',"linear_setups":', r%nsetups, ',"linear_iters":', r%nliters, '}}'
+        call write_measurement(u_out,cases(ci),ai,merge(-1,lvl-1,have_rtol),rtol,sup,r,warmup,runs,nrep,samples,nsamp,all_valid)
+        flush(u_out)
       end do
     end do
-    flush(u_out)
-    write(*, '(a,a,a)') '{"ecosystem":"fortran","case":"', trim(cases(ci)%id), '","done":true}'
-    flush(6)
   end do
   close(u_out)
 
 contains
+
+  subroutine js(u,s)
+    integer,intent(in)::u
+    character(len=*),intent(in)::s
+    write(u,'(a)',advance='no')s
+  end subroutine
+  subroutine jn(u,x)
+    integer,intent(in)::u
+    real(c_double),intent(in)::x
+    if(ieee_is_finite(x))then
+      write(u,'(es24.16e3)',advance='no')x
+    else
+      call js(u,'null')
+    end if
+  end subroutine
+  subroutine ji(u,x)
+    integer,intent(in)::u
+    integer(c_int64_t),intent(in)::x
+    if(x>=0)then
+      write(u,'(i0)',advance='no')x
+    else
+      call js(u,'null')
+    end if
+  end subroutine
+  subroutine jb(u,x)
+    integer,intent(in)::u
+    logical,intent(in)::x
+    if(x)then;call js(u,'true');else;call js(u,'false');end if
+  end subroutine
+  character(len=16) function run_status(x)
+    type(RunRes),intent(in)::x
+    if(x%ok)then;run_status='success'
+    else if(x%wall_hit)then;run_status='timeout'
+    else;run_status='incomplete'
+    end if
+  end function
+  logical function clock_matches(a,b)
+    real(c_double),intent(in)::a,b
+    clock_matches=ieee_is_finite(a).and.abs(a-b)<=32*epsilon(a)*max(1.0d0,abs(b))
+  end function
+  logical function repeat_matches(a,b)
+    type(RunRes),intent(in)::a,b
+    repeat_matches=.false.
+    if(.not.(a%ok.and.b%ok.and.a%complete.and.b%complete))return
+    if(.not.allocated(a%traj).or..not.allocated(b%traj))return
+    if(any(shape(a%traj)/=shape(b%traj)))return
+    if(any(a%reached_times/=b%reached_times))return
+    if(any(transfer(a%traj,[0_c_int64_t],size(a%traj))/=transfer(b%traj,[0_c_int64_t],size(b%traj))))return
+    if(a%dense_err/=b%dense_err.or.a%int_err/=b%int_err.or.a%end_err/=b%end_err)return
+    repeat_matches=.true.
+  end function
+  subroutine write_run_check(u,x,primary)
+    integer,intent(in)::u
+    type(RunRes),intent(in)::x,primary
+    call js(u,'{"status":"'//trim(run_status(x))//'","complete":');call jb(u,x%complete)
+    call js(u,',"reached_count":');call ji(u,int(x%reached_count,c_int64_t))
+    call js(u,',"final_t":');call jn(u,x%final_t)
+    call js(u,',"valid":');call jb(u,x%ok.and.x%complete)
+    call js(u,',"clock_valid":');call jb(u,x%complete)
+    call js(u,',"wall_seconds":');call jn(u,x%wall_s)
+    call js(u,',"dense_error":');if(x%ok)then;call jn(u,x%dense_err);else;call js(u,'null');end if
+    call js(u,',"interior_dense_error":');if(x%ok)then;call jn(u,x%int_err);else;call js(u,'null');end if
+    call js(u,',"endpoint_error":');if(x%ok)then;call jn(u,x%end_err);else;call js(u,'null');end if
+    call js(u,',"trajectory_matches_primary":');call jb(u,repeat_matches(primary,x));call js(u,'}')
+  end subroutine
+  subroutine write_measurement(u,c,ai,level,rtol,sup,x,warmup,rs,nr,samples,ns,valid)
+    integer,intent(in)::u,ai,level,nr,ns
+    type(CaseCtx),intent(in)::c
+    real(c_double),intent(in)::rtol,samples(:)
+    logical,intent(in)::sup,valid
+    type(RunRes),intent(in)::x,warmup,rs(:)
+    integer::k,j
+    logical::reproducible,variant_first
+    real(c_double)::dense_max,int_max,end_max
+    character(len=16)::status
+    dense_max=x%dense_err;int_max=x%int_err;end_max=x%end_err
+    reproducible=nr>0.and.repeat_matches(x,warmup)
+    do k=1,nr
+      if(rs(k)%ok)then
+        dense_max=max(dense_max,rs(k)%dense_err);int_max=max(int_max,rs(k)%int_err);end_max=max(end_max,rs(k)%end_err)
+      end if
+      reproducible=reproducible.and.repeat_matches(x,rs(k))
+    end do
+    status=run_status(x)
+    if(.not.sup)then;status='unsupported'
+    else if(x%ok.and..not.valid)then;status='repeat_invalid'
+    end if
+    call js(u,'{"measurement_schema":"RDI-external-measurement-v2","ecosystem":"fortran","arm":"'//trim(arm_names(ai)))
+    call js(u,'","family":"'//trim(arm_fams(ai))//'","permission":"'//trim(arm_perms(ai)))
+    call js(u,'","observer_policy":"'//trim(arm_obs(ai))//'","case":"'//trim(c%id)//'","cohort":"'//trim(c%cohort)//'","n":')
+    call ji(u,c%n);call js(u,',"level":');write(u,'(i0)',advance='no')level
+    call js(u,',"rtol":');call jn(u,rtol)
+    call js(u,',"steps":0,"status":"'//trim(status)//'","message":"flag_');write(u,'(i0)',advance='no')x%flag
+    call js(u,'","reference_proxy":');call jn(u,c%ref_proxy)
+    call js(u,',"timing_scope":"solver_setup_integration_requested_output"')
+    call js(u,',"timing_excludes":"fixture_loading_reference_error_check_teardown_json_serialization","cold_wall_seconds":null,"first_solve_wall_seconds":')
+    if(sup)then;call jn(u,x%wall_s);else;call js(u,'null');end if
+    call js(u,',"warmup_wall_seconds":');if(nr>0)then;call jn(u,warmup%wall_s);else;call js(u,'null');end if
+    call js(u,',"warm_wall_seconds":');if(valid.and.ns>0)then;call jn(u,median_dbl(samples,ns));else;call js(u,'null');end if
+    call js(u,',"dense_error":');if(x%ok)then;call jn(u,dense_max);else;call js(u,'null');end if
+    call js(u,',"interior_dense_error":');if(x%ok)then;call jn(u,int_max);else;call js(u,'null');end if
+    call js(u,',"endpoint_error":');if(x%ok)then;call jn(u,end_max);else;call js(u,'null');end if
+    call js(u,',"complete":');call jb(u,x%complete)
+    call js(u,',"timed_repeats_validated":');call jb(u,valid.and.nr>0)
+    call js(u,',"timed_samples":[')
+    do k=1,ns
+      if(k>1)call js(u,',')
+      call jn(u,samples(k))
+    end do
+    call js(u,'],"primary_validation":');if(sup)then;call write_run_check(u,x,x);else;call js(u,'null');end if
+    call js(u,',"warmup_validation":');if(nr>0)then;call write_run_check(u,warmup,x);else;call js(u,'null');end if
+    call js(u,',"repeat_validation":[')
+    do k=1,nr
+      if(k>1)call js(u,',')
+      call write_run_check(u,rs(k),x)
+    end do
+    call js(u,'],"trajectory_reproducible":');call jb(u,reproducible)
+    call js(u,',"error_policy":"maximum_primary_and_valid_timed_repeats"')
+    call write_trajectory(u,c,x)
+    call js(u,',"trajectory_variants":[');variant_first=.true.
+    if(nr>0.and.warmup%ok.and..not.repeat_matches(x,warmup))then
+      call js(u,'{"role":"warmup","repeat_index":-1');call write_trajectory(u,c,warmup);call js(u,'}');variant_first=.false.
+    end if
+    do k=1,nr
+      if(rs(k)%ok.and..not.repeat_matches(x,rs(k)))then
+        if(.not.variant_first)call js(u,',')
+        call js(u,'{"role":"timed","repeat_index":');write(u,'(i0)',advance='no')k-1
+        call write_trajectory(u,c,rs(k));call js(u,'}');variant_first=.false.
+      end if
+    end do
+    call js(u,']')
+    call js(u,',"alloc_calls":null,"alloc_bytes":null,"allocation_scope":"not_measured_in_timing_run","work":{"accepted_steps":')
+    call ji(u,x%nacc);call js(u,',"rejected_steps":');call ji(u,x%nrej)
+    call js(u,',"rhs_evals":');call ji(u,x%nfe);call js(u,',"linear_rhs_evals":');call ji(u,x%nfi)
+    call js(u,',"jac_evals":');call ji(u,x%njac);call js(u,',"linear_setups":');call ji(u,x%nsetups)
+    call js(u,',"linear_iters":');call ji(u,x%nliters);call js(u,',"linear_solve_calls":');call ji(u,x%nsolves)
+    call js(u,'},"work_semantics":"linear_iters is SUNDIALS Krylov iterations only; linear_solve_calls is FFT bridge callback count only; unavailable counters are null"}')
+    write(u,'(a)')''
+  end subroutine
+
+  subroutine write_trajectory(u,c,x)
+    integer,intent(in)::u
+    type(CaseCtx),intent(in)::c
+    type(RunRes),intent(in)::x
+    integer::k,j
+    call js(u,',"requested_times":[')
+    do k=1,NUM_EVAL
+      if(k>1)call js(u,',')
+      call jn(u,c%t_eval(k))
+    end do
+    call js(u,'],"reached_times":[')
+    do k=1,x%reached_count
+      if(k>1)call js(u,',')
+      call jn(u,x%reached_times(k))
+    end do
+    call js(u,'],"requested_states":')
+    if(x%ok)then
+      call js(u,'[')
+      do k=1,NUM_EVAL
+        if(k>1)call js(u,',')
+        call js(u,'[')
+        do j=1,int(c%n)
+          if(j>1)call js(u,',')
+          call jn(u,x%traj(j,k))
+        end do
+        call js(u,']')
+      end do
+      call js(u,']')
+    else
+      call js(u,'null')
+    end if
+  end subroutine write_trajectory
 
   logical function arm_is_supported(ai, c)
     integer, intent(in) :: ai
@@ -489,7 +655,10 @@ contains
     t(1:n) = a(1:n)
     do p = 2, n
       v = t(p); q = p - 1
-      do while (q >= 1 .and. t(q) > v); t(q + 1) = t(q); q = q - 1; end do
+      do while (q >= 1)
+        if(t(q)<=v)exit
+        t(q + 1)=t(q);q=q-1
+      end do
       t(q + 1) = v
     end do
     if (mod(n, 2) == 1) then; median_dbl = t(n / 2 + 1)
@@ -514,6 +683,7 @@ contains
         dsq = dsq + d * d; bsq = bsq + c%y_ref(i, k) * c%y_ref(i, k)
       end do
       e = sqrt(dsq) / max(sqrt(bsq), 1.0d-30)
+      if(.not.ieee_is_finite(e))then;compute_errs=.false.;return;end if
       if (e > de) de = e
       if (k > 1 .and. k < NUM_EVAL .and. e > ie) ie = e
       if (k == NUM_EVAL) ee = e
@@ -523,7 +693,8 @@ contains
   subroutine run_self_verify(cs, path)
     type(CaseCtx), intent(inout) :: cs(NUM_CASES)
     character(len=*), intent(in) :: path
-    integer :: u, ci
+    integer :: u, ci, shift_i
+    real(c_double),parameter :: test_shifts(4)=[0.003d0,0.2d0,0.017d0,1.25d0]
     real(c_double), allocatable :: f0(:), g0(:), fd(:), gd(:), xb(:)
     real(c_double) :: ef0, eg0, efd, egd, ferr, mx, worst
     logical :: all_ok, ok
@@ -540,10 +711,12 @@ contains
       egd = maxval(abs(gd - cs(ci)%diag_G) / (1.0d0 + abs(cs(ci)%diag_G)))
       ferr = 0.0d0
       if (cs(ci)%fft%enabled) then
-        call fft_prepare_gamma(cs(ci)%fft, 0.01d0)
-        ! Solve (I - 0.01*L) x = (y0 - 0.01*G0) => x should equal y0!
-        call fft_apply_solve(cs(ci)%fft, cs(ci)%y0 - 0.01d0 * cs(ci)%G0, xb)
-        ferr = maxval(abs(xb - cs(ci)%y0) / (1.0d0 + abs(cs(ci)%y0)))
+        do shift_i=1,4
+          call fft_prepare_gamma(cs(ci)%fft,test_shifts(shift_i))
+          call fft_apply_solve(cs(ci)%fft,cs(ci)%diag_y,xb)
+          call apply_L_csc(cs(ci),xb,g0)
+          ferr=max(ferr,maxval(abs(cs(ci)%diag_y-(xb-test_shifts(shift_i)*g0)))/(1.0d0+maxval(abs(cs(ci)%diag_y))))
+        end do
       end if
       mx = max(ef0, eg0, efd, egd, ferr)
       if (mx > worst) worst = mx
@@ -561,32 +734,45 @@ contains
     if (.not. all_ok) stop 2
   end subroutine run_self_verify
 
-  subroutine run_alloc_audit(cs, path, preload_ok, wcap)
-    type(CaseCtx), target, intent(inout) :: cs(NUM_CASES)
-    character(len=*), intent(in) :: path
-    logical, intent(in) :: preload_ok
-    real(c_double), intent(in) :: wcap
-    integer :: u, pi, ai, cids(4)
-    logical :: first
-    type(RunRes) :: res
-    cids = [CK_H01, CK_H08, CK_IMEX1, CK_IMEX5]
-    open(newunit=u, file=trim(path), status='replace', action='write')
-    write(u, '(a,a,a)') '{"ecosystem":"fortran","preload_active":', merge('true ','false',preload_ok), ',"rows":['
-    first = .true.
-    do pi = 1, 4
-      do ai = 1, 7
-        if (.not. arm_is_supported(ai, cs(cids(pi)))) cycle
-        res = dispatch_solve(cs(cids(pi)), ai, 1.0d-6, wcap, .true.)
-        if (.not. first) write(u, '(a)', advance='no') ','
-        write(u, '(a,a,a,a,a,a,a,i0,a,i0,a)') &
-          '{"case":"', trim(cs(cids(pi))%id), '","arm":"', trim(arm_names(ai)), '","rtol":1e-6,"status":"', &
-          trim(merge('success   ','incomplete',res%ok)), '","hot_loop_alloc_calls":', res%alloc_calls, &
-          ',"hot_loop_alloc_bytes":', res%alloc_bytes, '}'
-        first = .false.
+  subroutine run_alloc_audit(cs,path,preload_ok,wcap)
+    type(CaseCtx),target,intent(inout)::cs(NUM_CASES)
+    character(len=*),intent(in)::path
+    logical,intent(in)::preload_ok
+    real(c_double),intent(in)::wcap
+    integer::u,ci,ai
+    integer(c_int64_t)::pcalls,pbytes
+    logical::first,positive
+    real(c_double)::rt
+    type(RunRes)::res
+    call c_alloc_positive_control(pcalls,pbytes)
+    positive=preload_ok.and.pcalls>=1.and.pbytes>=64
+    open(newunit=u,file=trim(path),status='replace',action='write')
+    call js(u,'{"ecosystem":"fortran","measurement_schema":"RDI-external-measurement-v2","allocation_scope":"integration_requested_output_after_solver_setup"')
+    call js(u,',"allocation_metric":"malloc_calloc_realloc_request_calls_and_requested_bytes_not_live_or_peak_bytes"')
+    call js(u,',"allocation_exclusions":"aligned_alloc_posix_memalign_fftw_internal_allocator_mmap_not_interposed","preload_active":')
+    call jb(u,preload_ok);call js(u,',"positive_control_pass":');call jb(u,positive);call js(u,',"rows":[')
+    first=.true.;rt=1.0d-6;if(have_rtol)rt=selected_rtol
+    do ci=1,NUM_CASES
+      if(len_trim(selected_case)>0)then
+        if(trim(cs(ci)%id)/=trim(selected_case))cycle
+      else
+        if(.not.any([CK_H01,CK_H08,CK_IMEX1,CK_IMEX5]==ci))cycle
+      end if
+      do ai=1,7
+        if(len_trim(selected_arm)>0.and.trim(arm_names(ai))/=trim(selected_arm))cycle
+        if(.not.arm_is_supported(ai,cs(ci)))cycle
+        res=dispatch_solve(cs(ci),ai,rt,wcap,.true.)
+        if(.not.first)call js(u,',')
+        call js(u,'{"case":"'//trim(cs(ci)%id)//'","arm":"'//trim(arm_names(ai))//'","rtol":')
+        call jn(u,rt);call js(u,',"status":"'//trim(run_status(res))//'","hot_loop_alloc_calls":')
+        if(positive)then;call ji(u,res%alloc_calls);else;call js(u,'null');end if
+        call js(u,',"hot_loop_alloc_bytes":')
+        if(positive)then;call ji(u,res%alloc_bytes);else;call js(u,'null');end if
+        call js(u,'}');first=.false.
       end do
     end do
-    write(u, '(a)') ']}'
-    close(u)
+    call js(u,']}');write(u,'(a)')'';close(u)
+    if(preload_ok.and..not.positive)stop 2
   end subroutine run_alloc_audit
 
   type(RunRes) function dispatch_solve(c, ai, rtol, wcap, audit_alloc) result(res)
@@ -605,87 +791,121 @@ contains
     end if
   end function dispatch_solve
 
-  type(RunRes) function run_farkode(c, ai, rtol, wcap, audit_alloc) result(res)
-    type(CaseCtx), target, intent(inout) :: c
-    integer, intent(in) :: ai
-    real(c_double), intent(in) :: rtol, wcap
-    logical, intent(in) :: audit_alloc
-    type(c_ptr) :: sunctx, arkmem, ls_cptr, dp, cp, ri
-    type(N_Vector), pointer :: yvec
-    type(SUNMatrix), pointer :: Amat
-    type(SUNLinearSolver), pointer :: LS
-    real(c_double), allocatable, target :: ybuf(:), traj(:,:)
-    integer(c_int64_t), pointer :: ap(:), ai_p(:)
-    real(c_double) :: t0, tret(1), atol
-    integer(c_int) :: ierr, flg
-    integer(c_long) :: nacc(1), netf(1), nfe(1), nfi(1), nls(1), nli(1)
-    integer :: k
+  type(RunRes) function run_farkode(c,ai,rtol,wcap,audit_alloc) result(res)
+    type(CaseCtx),target,intent(inout)::c
+    integer,intent(in)::ai
+    real(c_double),intent(in)::rtol,wcap
+    logical,intent(in)::audit_alloc
+    type(c_ptr)::sunctx,arkmem,ls_cptr,dp,cp,ri
+    type(N_Vector),pointer::yvec
+    type(SUNMatrix),pointer::Amat
+    type(SUNLinearSolver),pointer::LS
+    real(c_double),allocatable,target::ybuf(:),traj(:,:)
+    integer(c_int64_t),pointer::ap(:),ai_p(:)
+    real(c_double)::t0,tret(1)
+    integer(c_int)::ierr,flg
+    integer(c_long)::nacc(1),netf(1),nfe(1),nfi(1),nls(1),nli(1)
+    integer::k
+    logical::alloc_active
 
-    allocate(ybuf(c%n), traj(c%n, NUM_EVAL))
-    ybuf = c%y0; traj(:, 1) = c%y0
-    atol = 0.01d0 * rtol
-    c%wall_cap_s = wcap; c%wall_cap_hit = .false.; c%fe_calls = 0; c%fi_calls = 0
-    t0 = c_monotonic_sec(); c%solve_start_s = t0
-
-    ierr = FSUNContext_Create(c_null_ptr, sunctx)
-    yvec => FN_VMake_Serial(c%n, ybuf, sunctx)
-    arkmem = FARKStepCreate(c_funloc(fk_fe), c_funloc(fk_fi), 0.0d0, yvec, sunctx)
-    ierr = c_farkode_set_quiet_err_handler(arkmem)
-    ierr = FARKStepSetUserData(arkmem, c_loc(c))
-    if (ai == 1 .or. ai == 4) then
-      ierr = FARKStepSetTableNum(arkmem, ARKODE_ARK548L2SA_DIRK_8_4_5, ARKODE_ARK548L2SA_ERK_8_4_5)
-    else
-      ierr = FARKStepSetTableNum(arkmem, ARKODE_ARK436L2SA_DIRK_6_3_4, ARKODE_ARK436L2SA_ERK_6_3_4)
+    t0=c_monotonic_sec();c%solve_start_s=t0
+    c%wall_cap_s=wcap;c%wall_cap_hit=.false.;c%fe_calls=0;c%fi_calls=0
+    sunctx=c_null_ptr;arkmem=c_null_ptr;ls_cptr=c_null_ptr
+    nullify(yvec,Amat,LS);alloc_active=.false.;flg=-1000
+    allocate(ybuf(c%n),traj(c%n,NUM_EVAL))
+    ybuf=c%y0;traj=ieee_value(0.0d0,ieee_quiet_nan);traj(:,1)=c%y0
+    res%reached_count=1;res%reached_times(1)=0.0d0
+    if(ai==4)then
+      call free_fft_case(c);call init_fft_case(c)
     end if
-    ierr = FARKStepSetLinear(arkmem, 0_c_int)
-    ierr = FARKStepSetStopTime(arkmem, c%tf)
-    ierr = FARKStepSetMaxNumSteps(arkmem, int(MAX_STEPS, c_long))
-    ierr = FARKStepSetInitStep(arkmem, 1.0d-4)
-    ierr = FARKStepSStolerances(arkmem, rtol, atol)
-
-    Amat => null(); LS => null(); ls_cptr = c_null_ptr
-    if (ai == 1 .or. ai == 2) then
-      Amat => FSUNSparseMatrix(c%n, c%n, c%a_nnz, CSC_MAT, sunctx)
-      call c_sunsparse_get_ptrs(c_loc(Amat), dp, cp, ri)
-      call c_f_pointer(cp, ap, [c%n + 1_c_int64_t]); call c_f_pointer(ri, ai_p, [c%a_nnz])
-      ap = c%a_col_ptr; ai_p = c%a_row_idx
-      LS => FSUNLinSol_KLU(yvec, Amat, sunctx)
-      ierr = FARKStepSetLinearSolver(arkmem, LS, Amat)
-      ierr = FARKStepSetLinSysFn(arkmem, c_funloc(fk_linsys_klu))
-    else if (ai == 3) then
-      LS => FSUNLinSol_SPGMR(yvec, SUN_PREC_NONE, 40_c_int, sunctx)
-      ierr = c_farkode_set_linear_solver_null_mat(arkmem, c_loc(LS))
-      ierr = c_farkode_set_jactimes_null_setup(arkmem, c_funloc(fk_jtv))
+    ierr=FSUNContext_Create(c_null_ptr,sunctx)
+    if(ierr/=0)then;flg=ierr;goto 900;end if
+    yvec=>FN_VMake_Serial(c%n,ybuf,sunctx)
+    if(.not.associated(yvec))goto 900
+    arkmem=FARKStepCreate(c_funloc(fk_fe),c_funloc(fk_fi),0.0d0,yvec,sunctx)
+    if(.not.c_associated(arkmem))goto 900
+    ierr=c_farkode_set_quiet_err_handler(arkmem)
+    if(ierr/=0)then;flg=ierr;goto 900;end if
+    ierr=FARKStepSetUserData(arkmem,c_loc(c))
+    if(ierr/=0)then;flg=ierr;goto 900;end if
+    if(ai==1.or.ai==4)then
+      ierr=FARKStepSetTableNum(arkmem,ARKODE_ARK548L2SA_DIRK_8_4_5,ARKODE_ARK548L2SA_ERK_8_4_5)
     else
-      ls_cptr = c_make_fortran_embedded_linsol(arkmem, sunctx, c_funloc(fk_fft_setup), c_funloc(fk_fft_solve), c_loc(c))
-      ierr = c_farkode_set_linear_solver_null_mat(arkmem, ls_cptr)
+      ierr=FARKStepSetTableNum(arkmem,ARKODE_ARK436L2SA_DIRK_6_3_4,ARKODE_ARK436L2SA_ERK_6_3_4)
     end if
-
-    if (audit_alloc) call c_alloc_counter_start()
-    flg = ARK_SUCCESS
-    do k = 2, NUM_EVAL
-      flg = FARKStepEvolve(arkmem, c%t_eval(k), yvec, tret, ARK_NORMAL)
-      if (flg < 0) exit
-      traj(:, k) = ybuf
+    if(ierr/=0)then;flg=ierr;goto 900;end if
+    ierr=FARKStepSetLinear(arkmem,0_c_int)
+    if(ierr/=0)then;flg=ierr;goto 900;end if
+    ierr=FARKStepSetStopTime(arkmem,c%tf)
+    if(ierr/=0)then;flg=ierr;goto 900;end if
+    ierr=FARKStepSetMaxNumSteps(arkmem,int(MAX_STEPS,c_long))
+    if(ierr/=0)then;flg=ierr;goto 900;end if
+    ierr=FARKStepSetInitStep(arkmem,1.0d-4)
+    if(ierr/=0)then;flg=ierr;goto 900;end if
+    ierr=FARKStepSStolerances(arkmem,rtol,0.01d0*rtol)
+    if(ierr/=0)then;flg=ierr;goto 900;end if
+    if(ai==1.or.ai==2)then
+      Amat=>FSUNSparseMatrix(c%n,c%n,c%a_nnz,CSC_MAT,sunctx)
+      if(.not.associated(Amat))goto 900
+      call c_sunsparse_get_ptrs(c_loc(Amat),dp,cp,ri)
+      if(.not.c_associated(dp).or..not.c_associated(cp).or..not.c_associated(ri))goto 900
+      call c_f_pointer(cp,ap,[c%n+1_c_int64_t]);call c_f_pointer(ri,ai_p,[c%a_nnz])
+      ap=c%a_col_ptr;ai_p=c%a_row_idx
+      LS=>FSUNLinSol_KLU(yvec,Amat,sunctx)
+      if(.not.associated(LS))goto 900
+      ierr=FARKStepSetLinearSolver(arkmem,LS,Amat)
+      if(ierr/=0)then;flg=ierr;goto 900;end if
+      ierr=FARKStepSetLinSysFn(arkmem,c_funloc(fk_linsys_klu))
+      if(ierr/=0)then;flg=ierr;goto 900;end if
+    else if(ai==3)then
+      LS=>FSUNLinSol_SPGMR(yvec,SUN_PREC_NONE,40_c_int,sunctx)
+      if(.not.associated(LS))goto 900
+      ierr=c_farkode_set_linear_solver_null_mat(arkmem,c_loc(LS))
+      if(ierr/=0)then;flg=ierr;goto 900;end if
+      ierr=c_farkode_set_jactimes_null_setup(arkmem,c_funloc(fk_jtv))
+      if(ierr/=0)then;flg=ierr;goto 900;end if
+    else
+      ls_cptr=c_make_fortran_embedded_linsol(arkmem,sunctx,c_funloc(fk_fft_setup),c_funloc(fk_fft_solve),c_loc(c))
+      if(.not.c_associated(ls_cptr))goto 900
+      ierr=c_farkode_set_linear_solver_null_mat(arkmem,ls_cptr)
+      if(ierr/=0)then;flg=ierr;goto 900;end if
+    end if
+    if(audit_alloc)then;call c_alloc_counter_start();alloc_active=.true.;end if
+    flg=ARK_SUCCESS
+    do k=2,NUM_EVAL
+      tret=ieee_value(0.0d0,ieee_quiet_nan)
+      flg=FARKStepEvolve(arkmem,c%t_eval(k),yvec,tret,ARK_NORMAL)
+      if(flg<0)exit
+      if(.not.clock_matches(tret(1),c%t_eval(k)))then;flg=-1001;exit;end if
+      traj(:,k)=ybuf;res%reached_times(k)=tret(1);res%reached_count=k
     end do
-    if (audit_alloc) call c_alloc_counter_stop(res%alloc_calls, res%alloc_bytes)
-    res%wall_s = c_monotonic_sec() - t0
-    res%flag = flg; res%wall_hit = c%wall_cap_hit
-    if (flg >= 0 .and. .not. c%wall_cap_hit) then
-      res%ok = compute_errs(c, traj, res%dense_err, res%int_err, res%end_err)
+900 continue
+    if(alloc_active)call c_alloc_counter_stop(res%alloc_calls,res%alloc_bytes)
+    res%wall_s=c_monotonic_sec()-t0;res%flag=flg
+    res%wall_hit=c%wall_cap_hit.or.res%wall_s>wcap
+    res%final_t=res%reached_times(res%reached_count)
+    res%complete=flg>=0.and..not.res%wall_hit.and.res%reached_count==NUM_EVAL.and.clock_matches(res%final_t,c%tf)
+    if(res%complete)res%ok=compute_errs(c,traj,res%dense_err,res%int_err,res%end_err)
+    nacc=-1;netf=-1;nfe=-1;nfi=-1;nls=-1;nli=-1
+    if(c_associated(arkmem))then
+      ierr=FARKStepGetNumAccSteps(arkmem,nacc);if(ierr/=0)nacc=-1
+      ierr=FARKStepGetNumErrTestFails(arkmem,netf);if(ierr/=0)netf=-1
+      ierr=FARKStepGetNumRhsEvals(arkmem,nfe,nfi);if(ierr/=0)then;nfe=-1;nfi=-1;end if
+      ierr=FARKStepGetNumLinSolvSetups(arkmem,nls);if(ierr/=0)nls=-1
+      if(ai==3)then
+        ierr=FARKStepGetNumLinIters(arkmem,nli);if(ierr/=0)nli=-1
+      end if
+      if(ai==4.and.c_associated(ls_cptr))res%nsolves=c_fortran_embedded_solve_calls(ls_cptr)
+      call FARKStepFree(arkmem)
     end if
-    ierr = FARKStepGetNumAccSteps(arkmem, nacc); ierr = FARKStepGetNumErrTestFails(arkmem, netf)
-    ierr = FARKStepGetNumRhsEvals(arkmem, nfe, nfi); ierr = FARKStepGetNumLinSolvSetups(arkmem, nls)
-    ierr = FARKStepGetNumLinIters(arkmem, nli)
-    res%nacc = nacc(1); res%nrej = netf(1); res%nfe = nfe(1); res%nfi = nfi(1)
-    res%nsetups = nls(1); res%nliters = nli(1)
-
-    call FARKStepFree(arkmem)
-    if (associated(LS)) ierr = FSUNLinSolFree(LS)
-    if (associated(Amat)) call FSUNMatDestroy(Amat)
-    call FN_VDestroy(yvec)
-    ierr = FSUNContext_Free(sunctx)
-    deallocate(ybuf, traj)
+    res%nacc=nacc(1);res%nrej=netf(1);res%nfe=nfe(1);res%nfi=nfi(1);res%nsetups=nls(1);res%nliters=nli(1)
+    if(associated(LS))ierr=FSUNLinSolFree(LS)
+    if(c_associated(ls_cptr))ierr=c_free_fortran_embedded_linsol(ls_cptr)
+    if(associated(Amat))call FSUNMatDestroy(Amat)
+    if(associated(yvec))call FN_VDestroy(yvec)
+    if(c_associated(sunctx))ierr=FSUNContext_Free(sunctx)
+    if(ai==4)call free_fft_case(c)
+    call move_alloc(traj,res%traj);deallocate(ybuf)
   end function run_farkode
 
   type(RunRes) function run_rodas(c, rtol, wcap, audit_alloc) result(res)
@@ -698,6 +918,7 @@ contains
     real(c_double), allocatable, target :: traj(:,:)
     integer, allocatable :: iwork(:)
 
+    t0=c_monotonic_sec();c%solve_start_s=t0
     n_int = int(c%n)
     if (c%kind == CK_IMEX6) then; mljac = 1; mujac = 1
     else; mljac = n_int; mujac = n_int
@@ -709,26 +930,30 @@ contains
     if (allocated(g_rodas_tmp)) deallocate(g_rodas_tmp)
     allocate(g_rodas_tmp(n_int))
     work = 0.0d0; iwork = 0; iwork(1) = MAX_STEPS; iwork(2) = 1; iwork(3) = 1
-    ybuf = c%y0; traj(:, 1) = c%y0
+    ybuf = c%y0; traj=ieee_value(0.0d0,ieee_quiet_nan);traj(:, 1) = c%y0
     if (c%autonomous) then; ifcn = 0; idfx = 0; else; ifcn = 1; idfx = 1; end if
     itol = 0; ijac = 1; imas = 0; mlmas = 0; mumas = 0; iout = 1
     x = 0.0d0; xend = c%tf; h = 1.0d-4; rt(1) = rtol; at(1) = 0.01d0 * rtol; rpar = 0.0d0; ipar = 0
     g_ctx => c; g_next_eval = 1; g_rodas_bad = .false.; g_record_traj = .true.; g_traj_out => traj
     c%wall_cap_s = wcap; c%wall_cap_hit = .false.
-    t0 = c_monotonic_sec(); c%solve_start_s = t0
     if (audit_alloc) call c_alloc_counter_start()
     call rodas(n_int, rodas_fcn, ifcn, x, ybuf, xend, h, rt, at, itol, &
                rodas_jac, ijac, mljac, mujac, rodas_dfx, idfx, rodas_mas, imas, mlmas, mumas, &
                rodas_solout, iout, work, lwork, iwork, liwork, rpar, ipar, idid)
     if (audit_alloc) call c_alloc_counter_stop(res%alloc_calls, res%alloc_bytes)
     res%wall_s = c_monotonic_sec() - t0
-    res%flag = idid; res%wall_hit = c%wall_cap_hit
-    if (idid == 1 .and. .not. c%wall_cap_hit .and. .not. g_rodas_bad .and. g_next_eval > NUM_EVAL) then
+    res%wall_hit=c%wall_cap_hit.or.res%wall_s>wcap
+    res%flag = idid
+    res%final_t=x;res%reached_count=min(NUM_EVAL,g_next_eval-1)
+    if(res%reached_count>0)res%reached_times(1:res%reached_count)=c%t_eval(1:res%reached_count)
+    res%complete=idid==1.and..not.res%wall_hit.and..not.g_rodas_bad.and.g_next_eval>NUM_EVAL.and.clock_matches(x,c%tf)
+    if (res%complete) then
       res%ok = compute_errs(c, traj, res%dense_err, res%int_err, res%end_err)
     end if
     res%nfe = iwork(14); res%njac = iwork(15); res%nacc = iwork(17); res%nrej = iwork(18); res%nsetups = iwork(19)
     nullify(g_traj_out)
-    deallocate(work, iwork, ybuf, traj)
+    call move_alloc(traj,res%traj)
+    deallocate(work,iwork,ybuf)
   end function run_rodas
 
   type(RunRes) function run_pirock(c, rtol, wcap, audit_alloc) result(res)
@@ -747,20 +972,20 @@ contains
       end subroutine f_tramp_pirock
     end interface
 
+    t0=c_monotonic_sec();c%solve_start_s=t0
     n_int = int(c%n); ncell = n_int / c%npdes
     allocate(work(15 * n_int + 100), frjac(c%npdes * c%npdes * ncell), ijac(c%npdes * ncell), &
              y_int(n_int), y_sm(n_int), traj(n_int, NUM_EVAL))
     call to_interleaved(c%npdes, c%n, c%y0, y_int)
-    traj(:, 1) = c%y0
+    traj=ieee_value(0.0d0,ieee_quiet_nan);traj(:, 1) = c%y0
     g_ctx => c; g_reac_calls = 0; g_reac_jac_calls = 0; g_diff_calls = 0; g_adv_calls = 0
     c%wall_cap_s = wcap; c%wall_cap_hit = .false.
     iwork = 0; iwork(1) = 1; iwork(2) = 1; iwork(3) = 0; iwork(4) = 0; iwork(19) = 2
     iwork(20) = merge(1, 0, c%pirock_has_adv); iwork(21) = 1; iwork(22) = 0; iwork(23) = 0; iwork(24) = 0
     rt(1) = rtol; at(1) = 0.01d0 * rtol; t = 0.0d0; h = min(1.0d-4, 0.01d0 * c%tf)
     tol_t = 1.0d-13 * max(1.0d0, c%tf)
-    t0 = c_monotonic_sec(); c%solve_start_s = t0
     if (audit_alloc) call c_alloc_counter_start()
-    idid = 1
+    idid = 1;res%nacc=0;res%nrej=0;res%reached_count=1;res%reached_times(1)=0.0d0
     do k = 2, NUM_EVAL
       tn = c%t_eval(k)
       if (h > tn - t) h = tn - t
@@ -779,16 +1004,21 @@ contains
       res%nacc = res%nacc + iwork(7); res%nrej = res%nrej + iwork(8)
       if (c%wall_cap_hit .or. (c_monotonic_sec() - t0 > wcap)) then; c%wall_cap_hit = .true.; idid = -20; exit; end if
       if (idid < 0 .or. .not. all_finite(y_int, c%n)) then; if (idid >= 0) idid = -99; exit; end if
+      if(.not.clock_matches(t,tn))then;idid=-1001;exit;end if
       call from_interleaved(c%npdes, c%n, y_int, y_sm)
-      traj(:, k) = y_sm
+      traj(:, k) = y_sm;res%reached_count=k;res%reached_times(k)=t
     end do
     nullify(g_pr_y, g_pr_work, g_pr_frjac, g_pr_ijac, g_pr_iwork)
     if (audit_alloc) call c_alloc_counter_stop(res%alloc_calls, res%alloc_bytes)
     res%wall_s = c_monotonic_sec() - t0
-    res%flag = idid; res%wall_hit = c%wall_cap_hit
+    res%wall_hit=c%wall_cap_hit.or.res%wall_s>wcap
+    res%flag = idid
     res%nfi = g_diff_calls; res%nfe = g_adv_calls + g_reac_calls / ncell; res%njac = g_reac_jac_calls / ncell
-    if (idid >= 0 .and. .not. c%wall_cap_hit) res%ok = compute_errs(c, traj, res%dense_err, res%int_err, res%end_err)
-    deallocate(work, frjac, ijac, y_int, y_sm, traj)
+    res%final_t=t
+    res%complete=idid>=0.and..not.res%wall_hit.and.res%reached_count==NUM_EVAL.and.clock_matches(t,c%tf)
+    if(res%complete)res%ok=compute_errs(c,traj,res%dense_err,res%int_err,res%end_err)
+    call move_alloc(traj,res%traj)
+    deallocate(work,frjac,ijac,y_int,y_sm)
   end function run_pirock
 
   type(RunRes) function run_irkc(c, rtol, wcap, audit_alloc) result(res)
@@ -800,17 +1030,18 @@ contains
     real(c_double) :: t0, tol_t, tk
     integer :: nk, flg
 
+    t0=c_monotonic_sec();c%solve_start_s=t0
     allocate(y_int(c%n), y_tmp(c%n), y_sm(c%n), traj(c%n, NUM_EVAL))
     call to_interleaved(c%npdes, c%n, c%y0, y_int)
-    traj(:, 1) = c%y0; nk = 2
+    traj=ieee_value(0.0d0,ieee_quiet_nan);traj(:, 1) = c%y0; nk = 2
     g_ctx => c; g_reac_calls = 0; g_reac_jac_calls = 0
     c%wall_cap_s = wcap; c%wall_cap_hit = .false.
     tol_t = 1.0d-13 * max(1.0d0, c%tf)
-    t0 = c_monotonic_sec(); c%solve_start_s = t0
-    if (audit_alloc) call c_alloc_counter_start()
     sol = irkc_set(0.0d0, y_int, c%tf, re=rtol, ae=0.01d0*rtol, one_step=.true., constant_j=.true., &
                    stop_on_error=.false., npdes=c%npdes)
-    flg = 0
+    ! Allocation audit starts after explicit solver setup; wall timer includes it.
+    if (audit_alloc) call c_alloc_counter_start()
+    flg = 0;res%reached_count=1;res%reached_times(1)=0.0d0
     do while (.not. sol%done)
       call irkc(sol, irkc_fe, irkc_fi, irkc_spcrad)
       if (sol%err_flag /= 0) then; flg = sol%err_flag; exit; end if
@@ -822,19 +1053,20 @@ contains
         if (tk > sol%t + tol_t) exit
         if (abs(tk - sol%t) <= tol_t) then; y_tmp = sol%y; else; y_tmp = irkc_val(sol, tk); end if
         call from_interleaved(c%npdes, c%n, y_tmp, y_sm)
-        traj(:, nk) = y_sm; nk = nk + 1
+        traj(:, nk) = y_sm;res%reached_count=nk;res%reached_times(nk)=tk;nk=nk+1
       end do
-    end do
-    do while (flg == 0 .and. nk <= NUM_EVAL)
-      call from_interleaved(c%npdes, c%n, sol%y, y_sm); traj(:, nk) = y_sm; nk = nk + 1
     end do
     if (audit_alloc) call c_alloc_counter_stop(res%alloc_calls, res%alloc_bytes)
     res%wall_s = c_monotonic_sec() - t0
-    res%flag = flg; res%wall_hit = c%wall_cap_hit
+    res%wall_hit=c%wall_cap_hit.or.res%wall_s>wcap
+    res%flag = flg
     res%nacc = sol%naccpt; res%nrej = sol%nrejct; res%nfi = sol%nfe
     res%nfe = g_reac_calls / (c%n / c%npdes); res%njac = g_reac_jac_calls / (c%n / c%npdes)
-    if (flg == 0 .and. .not. c%wall_cap_hit) res%ok = compute_errs(c, traj, res%dense_err, res%int_err, res%end_err)
-    deallocate(y_int, y_tmp, y_sm, traj)
+    res%final_t=sol%t
+    res%complete=flg==0.and..not.res%wall_hit.and.sol%done.and.nk>NUM_EVAL.and.clock_matches(sol%t,c%tf)
+    if(res%complete)res%ok=compute_errs(c,traj,res%dense_err,res%int_err,res%end_err)
+    call move_alloc(traj,res%traj)
+    deallocate(y_int,y_tmp,y_sm)
   end function run_irkc
 
 end program rdi_fortran_bench

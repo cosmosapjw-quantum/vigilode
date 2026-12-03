@@ -2,6 +2,7 @@
 """Export all 20 RDI fixtures (H01..H10 + IMEX-1..6 + ADV-1..4) and REFERENCES.json into flat binary .f64/.i64 + manifest.json."""
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import pathlib
@@ -10,10 +11,10 @@ import sys
 import numpy as np
 
 
-ROOT = pathlib.Path("/home/cosmosapjw/worktrees/vigilode-rdi-local-bench-20261203")
+ROOT = pathlib.Path(__file__).resolve().parents[4]
 V2_DIR = ROOT / "research/vigilode_rdi/V2"
 FIX_IN = V2_DIR / "fixtures"
-OUT_DIR = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/rdi_external_adversarial_20261204/fixtures")
+OUT_DIR = pathlib.Path(__file__).resolve().parents[1] / "repair_001" / "fixtures"
 
 CASES_NEW = [f"H{i:02d}" for i in range(1, 11)]
 CASES_HIST = [f"IMEX-{i}" for i in range(1, 7)] + [f"ADV-{i}" for i in range(1, 5)]
@@ -31,6 +32,18 @@ def write_i64(path: pathlib.Path, arr) -> None:
 
 
 def main() -> int:
+    global ROOT, V2_DIR, FIX_IN, OUT_DIR
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("output_positional", nargs="?", type=pathlib.Path)
+    ap.add_argument("--repo", type=pathlib.Path, default=ROOT)
+    ap.add_argument("--output", type=pathlib.Path)
+    args = ap.parse_args()
+    if args.output is not None and args.output_positional is not None:
+        ap.error("use either positional output or --output, not both")
+    ROOT = args.repo.resolve()
+    V2_DIR = ROOT / "research/vigilode_rdi/V2"
+    FIX_IN = V2_DIR / "fixtures"
+    OUT_DIR = (args.output or args.output_positional or OUT_DIR).resolve()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     refs_path = V2_DIR / "REFERENCES.json"
     refs = json.loads(refs_path.read_text())["cases"]

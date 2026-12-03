@@ -1,0 +1,41 @@
+{
+  "schema": "RDI-terminal-whitespace-rebuild-comparison-v1",
+  "previous_build": "clean-build-003",
+  "final_build": "clean-build-004",
+  "previous_receipt_sha256": "e933b4b9ba80377138822e02c90afe74adb134ccc0f0f26ef58bc45f42e99e96",
+  "final_receipt_sha256": "a00485559ca956cc60818c2a09601e15f095240106aa71266505aa884e2e617a",
+  "changed_inputs": [
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/harnesses/rdi_fortran_cases.f90",
+      "old_sha256": "f87cdcfe9651f1adea647857281da808fde38f2a5d80e5448f25afcd370aabb9",
+      "new_sha256": "4b4a94f7ca35897bba06131aa434ee76243610a00d899dd046711868ced920a6",
+      "identical_after_terminal_whitespace_strip": true
+    },
+    {
+      "path": "research/vigilode_rdi/external_adversarial_20261204/harnesses/rdi_fortran_bench.f90",
+      "old_sha256": "7caf75f26280712b240375bac4278ccb12e2be2678970612b74bf09047717418",
+      "new_sha256": "2c308b7899d936ebba4978791d2007a1c4f011d13863bad7400197b69d491711",
+      "identical_after_terminal_whitespace_strip": true
+    }
+  ],
+  "binaries": {
+    "rdi_c_sundials_bench": {
+      "previous_sha256": "e932452a1f0445cda8232bf076ae7eabbbc648a9f2c34d465902485937361d01",
+      "final_sha256": "e932452a1f0445cda8232bf076ae7eabbbc648a9f2c34d465902485937361d01",
+      "byte_identical": true
+    },
+    "rdi_fortran_bench": {
+      "previous_sha256": "6e4fbe5e260053fa1583f8eef1810029f127186054844999b5af28df0e24385a",
+      "final_sha256": "6a147cf36cf27e5e5767f1cd41ef23924797064023a6d8f4797b47f74d73a471",
+      "byte_identical": false
+    },
+    "libmalloc_counter.so": {
+      "previous_sha256": "542cd7d27b8838df9e2e7180637b480977f79db81e52ec7517ba52ca5eb608d8",
+      "final_sha256": "542cd7d27b8838df9e2e7180637b480977f79db81e52ec7517ba52ca5eb608d8",
+      "byte_identical": true
+    }
+  },
+  "scope": "Exact source/binary byte comparison and fresh clean build, not a new performance campaign.",
+  "only_expected_terminal_whitespace_changes": true,
+  "all_binary_bytes_identical": false
+}
