@@ -1,0 +1,62 @@
+{
+  "node": "V1",
+  "outcome": "COMPLETED_NEGATIVE_SCOPED",
+  "scientific_decision": "Retain narrow fixed-L kernel support and complete failure map; broad solver/G0 promotion unsupported",
+  "basis": [
+    "derived",
+    "numerically checked",
+    "implementation-verified"
+  ],
+  "references": {
+    "cases": 20,
+    "calls": 80,
+    "completed": 80,
+    "max_tight_proxy": 1.2675138462824437e-11,
+    "all_targets_proxy_valid": true,
+    "kind": "empirical tight independent disagreement, not enclosure",
+    "worker_wall_seconds": 137.36597033207363
+  },
+  "native": {
+    "fixed_calls": 49,
+    "fixed_complete_observations": 49,
+    "fixed_accuracy_all_pass": false,
+    "adaptive_calls": 300,
+    "adaptive_success": 263,
+    "adaptive_unsupported": 30,
+    "adaptive_attempt_cap_incomplete": 7,
+    "singular_probe_calls": 1,
+    "input_fixture_exports": 22,
+    "native_batch_shared_with_V2": true
+  },
+  "coverage": {
+    "new": {
+      "TARGET_ATTAINED": 21,
+      "TARGET_NOT_ATTAINED": 3,
+      "UNSUPPORTED": 6
+    },
+    "historical": {
+      "TARGET_ATTAINED": 29,
+      "TARGET_NOT_ATTAINED": 1
+    }
+  },
+  "checks": {
+    "observer_tests": 9,
+    "equation_parity_cases": 20,
+    "singular_native": "typed_rejection",
+    "nonnormal_amplification": "H03 sampled semigroup norm1642.621945 atT=.4"
+  },
+  "artifacts": {
+    "equations": "THEORY.md",
+    "references": "REFERENCES.json",
+    "fixed": "FIXED_ANALYSIS.json",
+    "adaptive": "ADAPTIVE_ANALYSIS.json",
+    "support": "SUPPORT_DOMAIN.json",
+    "review": "REVIEW.json"
+  },
+  "regression_cohorts": {
+    "new_RDI": "10models*3targets",
+    "historical_adversarial": "10models*3targets, separately reported",
+    "A20_G84_IMEX18": "original archives preserved, not new candidate runs",
+    "originalG0": "not requalified; inherited classicalorder4 does not meetmandatory>=4.8"
+  }
+}

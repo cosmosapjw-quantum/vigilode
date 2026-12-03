@@ -1,0 +1,791 @@
+{
+  "node": "V1",
+  "candidate_id": "RDI-K1-ARK43-TRANSPORT-FIXED-L",
+  "status": "SCOPED_SUPPORT_WITH_EXPLICIT_FAILURES",
+  "source_commit": "b3522ac3fc9e72c213e883e52099519c9e662078",
+  "mass": "identity",
+  "domain": {
+    "state": "real regular finite-dimensional IVP, n<=8192",
+    "implicit": "declared immutable homogeneous linear G=Ly, owned source epoch",
+    "explicit": "smooth nonlinear/nonautonomous F legal",
+    "metric": "fixed physical Euclidean coordinates, identity preconditioner; invalidate source/coordinate/epoch changes",
+    "observation": "native cubic dense at exact12 RDI clock, endpoint separate"
+  },
+  "unsupported": {
+    "H06": "time-varying G=L(t)y",
+    "H10": "nonlinear G"
+  },
+  "coverage_counts": {
+    "new": {
+      "TARGET_ATTAINED": 21,
+      "TARGET_NOT_ATTAINED": 3,
+      "UNSUPPORTED": 6
+    },
+    "historical": {
+      "TARGET_ATTAINED": 29,
+      "TARGET_NOT_ATTAINED": 1
+    }
+  },
+  "coverage": [
+    {
+      "case": "H01",
+      "cohort": "new",
+      "target": 0.0001,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "H01_k1_14",
+      "witness_error": 2.0643914131078427e-10,
+      "minimum_completed_error": 2.0643914131078427e-10,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "H01",
+      "cohort": "new",
+      "target": 1e-06,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "H01_k1_14",
+      "witness_error": 2.0643914131078427e-10,
+      "minimum_completed_error": 2.0643914131078427e-10,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "H01",
+      "cohort": "new",
+      "target": 1e-08,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "H01_k1_14",
+      "witness_error": 2.0643914131078427e-10,
+      "minimum_completed_error": 2.0643914131078427e-10,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "H02",
+      "cohort": "new",
+      "target": 0.0001,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "H02_k1_14",
+      "witness_error": 2.3013688208355097e-10,
+      "minimum_completed_error": 2.3013688208355097e-10,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "H02",
+      "cohort": "new",
+      "target": 1e-06,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "H02_k1_14",
+      "witness_error": 2.3013688208355097e-10,
+      "minimum_completed_error": 2.3013688208355097e-10,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "H02",
+      "cohort": "new",
+      "target": 1e-08,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "H02_k1_14",
+      "witness_error": 2.3013688208355097e-10,
+      "minimum_completed_error": 2.3013688208355097e-10,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "H03",
+      "cohort": "new",
+      "target": 0.0001,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "H03_k1_14",
+      "witness_error": 1.191321945767478e-08,
+      "minimum_completed_error": 1.191321945767478e-08,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "H03",
+      "cohort": "new",
+      "target": 1e-06,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "H03_k1_14",
+      "witness_error": 1.191321945767478e-08,
+      "minimum_completed_error": 1.191321945767478e-08,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "H03",
+      "cohort": "new",
+      "target": 1e-08,
+      "status": "TARGET_NOT_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": null,
+      "witness_error": null,
+      "minimum_completed_error": 1.191321945767478e-08,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "H04",
+      "cohort": "new",
+      "target": 0.0001,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "H04_k1_14",
+      "witness_error": 2.830525319205745e-08,
+      "minimum_completed_error": 2.830525319205745e-08,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "H04",
+      "cohort": "new",
+      "target": 1e-06,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "H04_k1_14",
+      "witness_error": 2.830525319205745e-08,
+      "minimum_completed_error": 2.830525319205745e-08,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "H04",
+      "cohort": "new",
+      "target": 1e-08,
+      "status": "TARGET_NOT_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": null,
+      "witness_error": null,
+      "minimum_completed_error": 2.830525319205745e-08,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "H05",
+      "cohort": "new",
+      "target": 0.0001,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 9,
+      "scheduled": 15,
+      "witness_id": "H05_k1_08",
+      "witness_error": 2.872781185567109e-07,
+      "minimum_completed_error": 2.872781185567109e-07,
+      "incomplete_status_counts": {
+        "incomplete": 6
+      }
+    },
+    {
+      "case": "H05",
+      "cohort": "new",
+      "target": 1e-06,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 9,
+      "scheduled": 15,
+      "witness_id": "H05_k1_08",
+      "witness_error": 2.872781185567109e-07,
+      "minimum_completed_error": 2.872781185567109e-07,
+      "incomplete_status_counts": {
+        "incomplete": 6
+      }
+    },
+    {
+      "case": "H05",
+      "cohort": "new",
+      "target": 1e-08,
+      "status": "TARGET_NOT_ATTAINED",
+      "completed_native": 9,
+      "scheduled": 15,
+      "witness_id": null,
+      "witness_error": null,
+      "minimum_completed_error": 2.872781185567109e-07,
+      "incomplete_status_counts": {
+        "incomplete": 6
+      }
+    },
+    {
+      "case": "H06",
+      "cohort": "new",
+      "target": 0.0001,
+      "status": "UNSUPPORTED",
+      "completed_native": 0,
+      "scheduled": 15,
+      "witness_id": null,
+      "witness_error": null,
+      "minimum_completed_error": null,
+      "incomplete_status_counts": {
+        "unsupported": 15
+      }
+    },
+    {
+      "case": "H06",
+      "cohort": "new",
+      "target": 1e-06,
+      "status": "UNSUPPORTED",
+      "completed_native": 0,
+      "scheduled": 15,
+      "witness_id": null,
+      "witness_error": null,
+      "minimum_completed_error": null,
+      "incomplete_status_counts": {
+        "unsupported": 15
+      }
+    },
+    {
+      "case": "H06",
+      "cohort": "new",
+      "target": 1e-08,
+      "status": "UNSUPPORTED",
+      "completed_native": 0,
+      "scheduled": 15,
+      "witness_id": null,
+      "witness_error": null,
+      "minimum_completed_error": null,
+      "incomplete_status_counts": {
+        "unsupported": 15
+      }
+    },
+    {
+      "case": "H07",
+      "cohort": "new",
+      "target": 0.0001,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "H07_k1_14",
+      "witness_error": 1.3047527966450614e-09,
+      "minimum_completed_error": 1.3047527966450614e-09,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "H07",
+      "cohort": "new",
+      "target": 1e-06,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "H07_k1_14",
+      "witness_error": 1.3047527966450614e-09,
+      "minimum_completed_error": 1.3047527966450614e-09,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "H07",
+      "cohort": "new",
+      "target": 1e-08,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "H07_k1_14",
+      "witness_error": 1.3047527966450614e-09,
+      "minimum_completed_error": 1.3047527966450614e-09,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "H08",
+      "cohort": "new",
+      "target": 0.0001,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "H08_k1_14",
+      "witness_error": 1.0313930255462536e-09,
+      "minimum_completed_error": 1.0313930255462536e-09,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "H08",
+      "cohort": "new",
+      "target": 1e-06,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "H08_k1_14",
+      "witness_error": 1.0313930255462536e-09,
+      "minimum_completed_error": 1.0313930255462536e-09,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "H08",
+      "cohort": "new",
+      "target": 1e-08,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "H08_k1_14",
+      "witness_error": 1.0313930255462536e-09,
+      "minimum_completed_error": 1.0313930255462536e-09,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "H09",
+      "cohort": "new",
+      "target": 0.0001,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "H09_k1_14",
+      "witness_error": 8.310520477590248e-10,
+      "minimum_completed_error": 8.310520477590248e-10,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "H09",
+      "cohort": "new",
+      "target": 1e-06,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "H09_k1_14",
+      "witness_error": 8.310520477590248e-10,
+      "minimum_completed_error": 8.310520477590248e-10,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "H09",
+      "cohort": "new",
+      "target": 1e-08,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "H09_k1_14",
+      "witness_error": 8.310520477590248e-10,
+      "minimum_completed_error": 8.310520477590248e-10,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "H10",
+      "cohort": "new",
+      "target": 0.0001,
+      "status": "UNSUPPORTED",
+      "completed_native": 0,
+      "scheduled": 15,
+      "witness_id": null,
+      "witness_error": null,
+      "minimum_completed_error": null,
+      "incomplete_status_counts": {
+        "unsupported": 15
+      }
+    },
+    {
+      "case": "H10",
+      "cohort": "new",
+      "target": 1e-06,
+      "status": "UNSUPPORTED",
+      "completed_native": 0,
+      "scheduled": 15,
+      "witness_id": null,
+      "witness_error": null,
+      "minimum_completed_error": null,
+      "incomplete_status_counts": {
+        "unsupported": 15
+      }
+    },
+    {
+      "case": "H10",
+      "cohort": "new",
+      "target": 1e-08,
+      "status": "UNSUPPORTED",
+      "completed_native": 0,
+      "scheduled": 15,
+      "witness_id": null,
+      "witness_error": null,
+      "minimum_completed_error": null,
+      "incomplete_status_counts": {
+        "unsupported": 15
+      }
+    },
+    {
+      "case": "IMEX-1",
+      "cohort": "historical",
+      "target": 0.0001,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "IMEX-1_k1_14",
+      "witness_error": 3.1443132559496147e-10,
+      "minimum_completed_error": 3.1443132559496147e-10,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "IMEX-1",
+      "cohort": "historical",
+      "target": 1e-06,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "IMEX-1_k1_14",
+      "witness_error": 3.1443132559496147e-10,
+      "minimum_completed_error": 3.1443132559496147e-10,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "IMEX-1",
+      "cohort": "historical",
+      "target": 1e-08,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "IMEX-1_k1_14",
+      "witness_error": 3.1443132559496147e-10,
+      "minimum_completed_error": 3.1443132559496147e-10,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "IMEX-2",
+      "cohort": "historical",
+      "target": 0.0001,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "IMEX-2_k1_14",
+      "witness_error": 1.4825109837392262e-09,
+      "minimum_completed_error": 1.4825109837392262e-09,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "IMEX-2",
+      "cohort": "historical",
+      "target": 1e-06,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "IMEX-2_k1_14",
+      "witness_error": 1.4825109837392262e-09,
+      "minimum_completed_error": 1.4825109837392262e-09,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "IMEX-2",
+      "cohort": "historical",
+      "target": 1e-08,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "IMEX-2_k1_14",
+      "witness_error": 1.4825109837392262e-09,
+      "minimum_completed_error": 1.4825109837392262e-09,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "IMEX-3",
+      "cohort": "historical",
+      "target": 0.0001,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "IMEX-3_k1_14",
+      "witness_error": 2.5530267640338926e-10,
+      "minimum_completed_error": 2.5530267640338926e-10,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "IMEX-3",
+      "cohort": "historical",
+      "target": 1e-06,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "IMEX-3_k1_14",
+      "witness_error": 2.5530267640338926e-10,
+      "minimum_completed_error": 2.5530267640338926e-10,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "IMEX-3",
+      "cohort": "historical",
+      "target": 1e-08,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "IMEX-3_k1_14",
+      "witness_error": 2.5530267640338926e-10,
+      "minimum_completed_error": 2.5530267640338926e-10,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "IMEX-4",
+      "cohort": "historical",
+      "target": 0.0001,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "IMEX-4_k1_14",
+      "witness_error": 9.081256395555111e-10,
+      "minimum_completed_error": 9.081256395555111e-10,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "IMEX-4",
+      "cohort": "historical",
+      "target": 1e-06,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "IMEX-4_k1_14",
+      "witness_error": 9.081256395555111e-10,
+      "minimum_completed_error": 9.081256395555111e-10,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "IMEX-4",
+      "cohort": "historical",
+      "target": 1e-08,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "IMEX-4_k1_14",
+      "witness_error": 9.081256395555111e-10,
+      "minimum_completed_error": 9.081256395555111e-10,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "IMEX-5",
+      "cohort": "historical",
+      "target": 0.0001,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "IMEX-5_k1_14",
+      "witness_error": 8.771952799589501e-10,
+      "minimum_completed_error": 8.771952799589501e-10,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "IMEX-5",
+      "cohort": "historical",
+      "target": 1e-06,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "IMEX-5_k1_14",
+      "witness_error": 8.771952799589501e-10,
+      "minimum_completed_error": 8.771952799589501e-10,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "IMEX-5",
+      "cohort": "historical",
+      "target": 1e-08,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "IMEX-5_k1_14",
+      "witness_error": 8.771952799589501e-10,
+      "minimum_completed_error": 8.771952799589501e-10,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "IMEX-6",
+      "cohort": "historical",
+      "target": 0.0001,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 14,
+      "scheduled": 15,
+      "witness_id": "IMEX-6_k1_13",
+      "witness_error": 1.3294609453655568e-09,
+      "minimum_completed_error": 1.3294609453655568e-09,
+      "incomplete_status_counts": {
+        "incomplete": 1
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "cohort": "historical",
+      "target": 1e-06,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 14,
+      "scheduled": 15,
+      "witness_id": "IMEX-6_k1_13",
+      "witness_error": 1.3294609453655568e-09,
+      "minimum_completed_error": 1.3294609453655568e-09,
+      "incomplete_status_counts": {
+        "incomplete": 1
+      }
+    },
+    {
+      "case": "IMEX-6",
+      "cohort": "historical",
+      "target": 1e-08,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 14,
+      "scheduled": 15,
+      "witness_id": "IMEX-6_k1_13",
+      "witness_error": 1.3294609453655568e-09,
+      "minimum_completed_error": 1.3294609453655568e-09,
+      "incomplete_status_counts": {
+        "incomplete": 1
+      }
+    },
+    {
+      "case": "ADV-1",
+      "cohort": "historical",
+      "target": 0.0001,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "ADV-1_k1_14",
+      "witness_error": 6.1986210903571625e-09,
+      "minimum_completed_error": 6.1986210903571625e-09,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "ADV-1",
+      "cohort": "historical",
+      "target": 1e-06,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "ADV-1_k1_14",
+      "witness_error": 6.1986210903571625e-09,
+      "minimum_completed_error": 6.1986210903571625e-09,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "ADV-1",
+      "cohort": "historical",
+      "target": 1e-08,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "ADV-1_k1_14",
+      "witness_error": 6.1986210903571625e-09,
+      "minimum_completed_error": 6.1986210903571625e-09,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "ADV-2",
+      "cohort": "historical",
+      "target": 0.0001,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "ADV-2_k1_14",
+      "witness_error": 2.480049952325396e-08,
+      "minimum_completed_error": 2.480049952325396e-08,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "ADV-2",
+      "cohort": "historical",
+      "target": 1e-06,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "ADV-2_k1_14",
+      "witness_error": 2.480049952325396e-08,
+      "minimum_completed_error": 2.480049952325396e-08,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "ADV-2",
+      "cohort": "historical",
+      "target": 1e-08,
+      "status": "TARGET_NOT_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": null,
+      "witness_error": null,
+      "minimum_completed_error": 2.480049952325396e-08,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "ADV-3",
+      "cohort": "historical",
+      "target": 0.0001,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "ADV-3_k1_14",
+      "witness_error": 1.6769673234879273e-09,
+      "minimum_completed_error": 1.6769673234879273e-09,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "ADV-3",
+      "cohort": "historical",
+      "target": 1e-06,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "ADV-3_k1_14",
+      "witness_error": 1.6769673234879273e-09,
+      "minimum_completed_error": 1.6769673234879273e-09,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "ADV-3",
+      "cohort": "historical",
+      "target": 1e-08,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "ADV-3_k1_14",
+      "witness_error": 1.6769673234879273e-09,
+      "minimum_completed_error": 1.6769673234879273e-09,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "ADV-4",
+      "cohort": "historical",
+      "target": 0.0001,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "ADV-4_k1_14",
+      "witness_error": 1.6640819202544697e-09,
+      "minimum_completed_error": 1.6640819202544697e-09,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "ADV-4",
+      "cohort": "historical",
+      "target": 1e-06,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "ADV-4_k1_14",
+      "witness_error": 1.6640819202544697e-09,
+      "minimum_completed_error": 1.6640819202544697e-09,
+      "incomplete_status_counts": {}
+    },
+    {
+      "case": "ADV-4",
+      "cohort": "historical",
+      "target": 1e-08,
+      "status": "TARGET_ATTAINED",
+      "completed_native": 15,
+      "scheduled": 15,
+      "witness_id": "ADV-4_k1_14",
+      "witness_error": 1.6640819202544697e-09,
+      "minimum_completed_error": 1.6640819202544697e-09,
+      "incomplete_status_counts": {}
+    }
+  ],
+  "order": {
+    "classical_endpoint": "inherited order4 with observed fourth-order resolved examples",
+    "dense": "native cubic continuous output; observed nonstiff global requested-time slopes near4 in selected resolved examples, no uniform stiff claim",
+    "finite_stiff_H05EXACT": "late tested endpoint slopes near1 and interior near2 with fixed native linear policy",
+    "constant_hL_H05HL": "late endpoint and interior slopes near1 in changing problem family"
+  },
+  "no_claims": [
+    "uniform stiff order",
+    "spatial/continuum convergence",
+    "positivity preservation",
+    "generic nonlinear/time-dependent implicit support",
+    "economic superiority",
+    "originalG0qualification",
+    "new mixed-method novelty",
+    "release/default adoption"
+  ]
+}
