@@ -1,0 +1,78 @@
+{
+  "fixture": "noncommuting",
+  "per_sample": 1000,
+  "repetitions": 7,
+  "rows": [
+    {
+      "method": "DOPRI5",
+      "ns_per_step": [
+        125.015,
+        124.014,
+        123.673,
+        123.052,
+        122.49,
+        123.713,
+        124.184
+      ],
+      "paired_median_delta_ns": 167.95599999999996,
+      "paired_median_ratio": 2.364918896076455,
+      "validate_and_step_ns": [
+        323.019,
+        270.91,
+        270.529,
+        291.008,
+        275.398,
+        308.431,
+        295.106
+      ]
+    },
+    {
+      "method": "RODAS5P",
+      "ns_per_step": [
+        336.463,
+        343.817,
+        333.939,
+        333.087,
+        344.749,
+        336.584,
+        342.896
+      ],
+      "paired_median_delta_ns": 142.02800000000002,
+      "paired_median_ratio": 1.4143855384642159,
+      "validate_and_step_ns": [
+        473.843,
+        453.524,
+        523.195,
+        475.115,
+        487.608,
+        480.595,
+        484.231
+      ]
+    },
+    {
+      "method": "ARK43",
+      "ns_per_step": [
+        193.855,
+        193.144,
+        194.927,
+        194.666,
+        209.966,
+        195.407,
+        194.907
+      ],
+      "paired_median_delta_ns": 85.22100000000003,
+      "paired_median_ratio": 1.4396120811947075,
+      "validate_and_step_ns": [
+        279.076,
+        279.606,
+        269.978,
+        1808.185,
+        277.062,
+        1840.515,
+        267.223
+      ]
+    }
+  ],
+  "scope": "alternating prevalidated vs validate then evaluate, identical stages and main/embedded/error/dense_half; 2x2 direct solve; no JSON inside timing",
+  "warmups_per_arm": 32
+}

@@ -1,0 +1,146 @@
+{
+  "baseline_commit": "e47d0b838ee455cb46db0e66f38486d0f426a38e",
+  "source_sha256": {
+    "crates/rodas5p-integrators/src/dopri5.rs": "3b9790b02a3941673c017010c09ccf3b7a6287d89448e14b2a9ebef837cde909",
+    "crates/rodas5p-core/src/frg_imex_algebra.rs": "243283c1e12f76ecf53462bddee1c30043fdf612dfba3f814ece4e6db9dbf7bf",
+    "fixtures/rodas5p_coefficients_snapshot.json": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6"
+  },
+  "sympy": "1.14.0",
+  "linear_probe": {
+    "A": [
+      [
+        -2,
+        1
+      ],
+      [
+        0,
+        -3
+      ]
+    ],
+    "B": [
+      [
+        0,
+        -1
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "y0": [
+      1,
+      2
+    ],
+    "h": "1/10",
+    "commutator_action": [
+      0,
+      -6
+    ]
+  },
+  "DOPRI5_published_rationals": {
+    "main_stability": "z**6/600 + z**5/120 + z**4/24 + z**3/6 + z**2/2 + z + 1",
+    "main_minus_embedded": "-z**7/24000 + 13*z**6/40000 - 97*z**5/120000",
+    "main": [
+      "7675601/9375000",
+      "7675601/4687500"
+    ],
+    "fsal_exact": true
+  },
+  "ARK43_published_rationals": {
+    "shared_vs_coupled_exact_residuals": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "second_stage": [
+      "725/801",
+      "1438/801"
+    ],
+    "main": [
+      0.8187271440805874,
+      1.637468351369224
+    ],
+    "embedded": [
+      0.8187249666841676,
+      1.6374619321442787
+    ],
+    "max_row_sum_disagreement": 2.4816683363255484e-26,
+    "row_sum_disagreement_exact": "12708875110119642342016954043/512110136721044738643504543726145009265238007308347331"
+  },
+  "RODAS5P_input": {
+    "f": "(A+B)y + t f_t",
+    "t0": "1/3",
+    "f_t": [
+      "2/5",
+      "-1/3"
+    ],
+    "clock": "same literal c in both forms",
+    "d": "exact reconstructed gamma_matrix*1",
+    "literal_semantics": "official ordinary decimal literals; not original exact rationals"
+  },
+  "RODAS5P_exact_decimal_rationalization": {
+    "all_stage_components_exact": 16,
+    "main_embedded_dense_maps_exact": true,
+    "main": [
+      0.8326884449328784,
+      1.627599112087979
+    ],
+    "embedded_error_last_U": [
+      -4.23132852992349e-08,
+      -8.462657065420018e-08
+    ],
+    "max_clock_row_mismatch": 4.0362012020375064e-15,
+    "cubic_coefficient_W_zero": 0.12305527569942838,
+    "cubic_coefficient_W_exact": 0.16666666666666657,
+    "W_zero_scalar_z_minus_one": 0.3690693296448252
+  },
+  "RODAS5P_exact_binary64_rationalization": {
+    "all_stage_components_exact": 16,
+    "main_embedded_dense_maps_exact": true,
+    "main": [
+      0.8326884449328784,
+      1.627599112087979
+    ],
+    "embedded_error_last_U": [
+      -4.231328572009745e-08,
+      -8.46265715950957e-08
+    ],
+    "max_clock_row_mismatch": 1.9262901918132342e-15,
+    "cubic_coefficient_W_zero": 0.12305527569942785,
+    "cubic_coefficient_W_exact": 0.16666666666666716,
+    "W_zero_scalar_z_minus_one": 0.3690693296448249
+  },
+  "small_nonlinear_rational_tableau": {
+    "inverse_gamma_times_U_minus_K": [
+      0,
+      0
+    ],
+    "gamma_row_sums": [
+      "1/4",
+      "5/24"
+    ],
+    "U": [
+      "853/34720",
+      "8059037911/418542100480"
+    ],
+    "K": [
+      "853/8680",
+      "29318479109/313906575360"
+    ]
+  },
+  "nonlinear_stage_counterexample": {
+    "backward_euler": "5 - sqrt(15)",
+    "single_linearization": "9/8",
+    "nonlinear_stage_residual_at_linearized_answer": "-1/640",
+    "endpoint_gap": 0.002016653792583115
+  }
+}

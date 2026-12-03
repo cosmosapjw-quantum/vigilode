@@ -1,0 +1,502 @@
+{
+  "protocol": "H1-ARK-stage-mutation/1",
+  "mathharness_base": "0.2.0",
+  "H0": {
+    "sha256": {
+      "ANALYSIS": "4fcdf313628b33503808851663343ba4d9005698adf737dd7ce8b13f44880c2f",
+      "BASELINE_LOCK": "9fe6495dcf7e8721a9b810b5d945e4244349af7356c0e2a0212614141904463a",
+      "REFERENCES": "46359ca5c1a70e6775c2bbde7eb6e000485afd40b9ed23c9de83e5642b31269f",
+      "ASSET_MAP": "511538775958c84c6a2a162a23ac455d6b3fcf260afdbcf23e74a92f05bff004",
+      "DENSE_HISTORICAL": "64b5ce87fd3a73b2b931e5e5af8787673b6bd0eb0b74393a873e62b6a5b44f1b"
+    },
+    "native_calls": 34,
+    "strict_matches": 0,
+    "strict_total": 6,
+    "above_dense_target": 8,
+    "historical_dense_rows": 20,
+    "ark_pilot_rows": 16,
+    "pilot_dense_exceeds_endpoint": 12,
+    "peak_ark_accepted_steps": 2001,
+    "reference_proxies": {
+      "IMEX-5": 2.535964566228801e-12,
+      "IMEX-6": 1.8562833322855963e-14
+    },
+    "native_verifier": "crates/rodas5p-core/src/frg_imex_algebra.rs"
+  },
+  "tableau_sha256": "d5896551266e7347a4189f5f89631f2757aca8e85e21111923d7cd0549b4eb42",
+  "coefficient_semantics": {
+    "python": "published rational strings plus exact binary64 dense weights",
+    "native": "compiled binary64 tableau with dyadic edits and outward intervals"
+  },
+  "delta": "1/64",
+  "h": "1/8",
+  "y": [
+    1,
+    2
+  ],
+  "E": [
+    [
+      -2,
+      1
+    ],
+    [
+      0,
+      -3
+    ]
+  ],
+  "L": [
+    [
+      0,
+      -1
+    ],
+    [
+      2,
+      0
+    ]
+  ],
+  "probe_time": "1/2",
+  "eliminated_by_full_probes": [
+    "color-balanced",
+    "embedded",
+    "dense-interior",
+    "compose-blind-spots"
+  ],
+  "survivors_under_scalar_main": [
+    "color-balanced",
+    "embedded",
+    "dense-interior",
+    "compose-blind-spots"
+  ],
+  "second_round_parents": [
+    "736640251a33cf3f3728266652d623edfa7d7fb2232ac8c89149212b7884b41c",
+    "8a899a4cd4656567c4b6101b7348ddbd49c3035e57afc85acd0db9c23a8e5343",
+    "df7632fed5036ce6705e790c87f6bd3775fad9f459686a55ba1e660ade6b06c3"
+  ],
+  "recipes": [
+    {
+      "name": "baseline",
+      "round": 0,
+      "recipe_id": "fe27c1597e5157f80b1d270c0aaf4ec43bd29860800159cafbcf16192af02b6f",
+      "edits": [],
+      "equal_scalar_main_detected": false,
+      "noncommuting_witnesses": {
+        "stages": {
+          "detected": false,
+          "max_abs_change": 0.0
+        },
+        "main": {
+          "detected": false,
+          "max_abs_change": 0.0
+        },
+        "embedded": {
+          "detected": false,
+          "max_abs_change": 0.0
+        },
+        "dense_end": {
+          "detected": false,
+          "max_abs_change": 0.0
+        },
+        "dense_half": {
+          "detected": false,
+          "max_abs_change": 0.0
+        }
+      },
+      "full_probe_detected": false,
+      "stiff_endpoint_limits_exact": {
+        "main": {
+          "leading_coefficient": "0",
+          "leading_is_zero": true,
+          "constant_term": "0",
+          "finite_limit": "0"
+        },
+        "embedded": {
+          "leading_coefficient": "0",
+          "leading_is_zero": true,
+          "constant_term": "-3/20",
+          "finite_limit": "-3/20"
+        }
+      },
+      "b_blowup_coeff": "0",
+      "b_hat_blowup_coeff": "0",
+      "dense_finite_stiff_limit_all_theta_exact": false,
+      "inherited_screen_pass": true,
+      "tree_main_max": 5.98154160160216e-27,
+      "tree_embedded_max": 6.378396076923009e-27,
+      "tree_dense_max": 4.440892098500626e-16
+    },
+    {
+      "name": "color-balanced",
+      "round": 1,
+      "recipe_id": "736640251a33cf3f3728266652d623edfa7d7fb2232ac8c89149212b7884b41c",
+      "edits": [
+        {
+          "field": "a_exp",
+          "row": 3,
+          "column": 0,
+          "units": 1
+        },
+        {
+          "field": "a_exp",
+          "row": 3,
+          "column": 1,
+          "units": -1
+        },
+        {
+          "field": "a_imp",
+          "row": 3,
+          "column": 0,
+          "units": -1
+        },
+        {
+          "field": "a_imp",
+          "row": 3,
+          "column": 1,
+          "units": 1
+        }
+      ],
+      "equal_scalar_main_detected": false,
+      "noncommuting_witnesses": {
+        "stages": {
+          "detected": true,
+          "max_abs_change": 0.0019265187009108215
+        },
+        "main": {
+          "detected": true,
+          "max_abs_change": 0.0005912980927656556
+        },
+        "embedded": {
+          "detected": true,
+          "max_abs_change": 0.0006117752021453795
+        },
+        "dense_end": {
+          "detected": true,
+          "max_abs_change": 0.0005912980927656555
+        },
+        "dense_half": {
+          "detected": true,
+          "max_abs_change": 0.00010401489899635179
+        }
+      },
+      "full_probe_detected": true,
+      "stiff_endpoint_limits_exact": {
+        "main": {
+          "leading_coefficient": "0",
+          "leading_is_zero": true,
+          "constant_term": "-152825/308016",
+          "finite_limit": "-152825/308016"
+        },
+        "embedded": {
+          "leading_coefficient": "-8091305/3092754432",
+          "leading_is_zero": false,
+          "constant_term": "-24451987829/34793487360",
+          "finite_limit": null
+        }
+      },
+      "b_blowup_coeff": "0",
+      "b_hat_blowup_coeff": "-8091305/3092754432",
+      "dense_finite_stiff_limit_all_theta_exact": false,
+      "inherited_screen_pass": false,
+      "tree_main_max": 0.005316916369604177,
+      "tree_embedded_max": 0.005484729462725952,
+      "tree_dense_max": 0.07195808067204051
+    },
+    {
+      "name": "embedded",
+      "round": 1,
+      "recipe_id": "8a899a4cd4656567c4b6101b7348ddbd49c3035e57afc85acd0db9c23a8e5343",
+      "edits": [
+        {
+          "field": "b_hat",
+          "row": 0,
+          "column": null,
+          "units": 1
+        },
+        {
+          "field": "b_hat",
+          "row": 1,
+          "column": null,
+          "units": -1
+        }
+      ],
+      "equal_scalar_main_detected": false,
+      "noncommuting_witnesses": {
+        "stages": {
+          "detected": false,
+          "max_abs_change": 0.0
+        },
+        "main": {
+          "detected": false,
+          "max_abs_change": 0.0
+        },
+        "embedded": {
+          "detected": true,
+          "max_abs_change": 0.0010508040935672514
+        },
+        "dense_end": {
+          "detected": false,
+          "max_abs_change": 0.0
+        },
+        "dense_half": {
+          "detected": false,
+          "max_abs_change": 0.0
+        }
+      },
+      "full_probe_detected": true,
+      "stiff_endpoint_limits_exact": {
+        "main": {
+          "leading_coefficient": "0",
+          "leading_is_zero": true,
+          "constant_term": "0",
+          "finite_limit": "0"
+        },
+        "embedded": {
+          "leading_coefficient": "1/32",
+          "leading_is_zero": false,
+          "constant_term": "-1/40",
+          "finite_limit": null
+        }
+      },
+      "b_blowup_coeff": "0",
+      "b_hat_blowup_coeff": "1/32",
+      "dense_finite_stiff_limit_all_theta_exact": false,
+      "inherited_screen_pass": false,
+      "tree_main_max": 5.98154160160216e-27,
+      "tree_embedded_max": 0.0078125,
+      "tree_dense_max": 4.440892098500626e-16
+    },
+    {
+      "name": "dense-interior",
+      "round": 1,
+      "recipe_id": "df7632fed5036ce6705e790c87f6bd3775fad9f459686a55ba1e660ade6b06c3",
+      "edits": [
+        {
+          "field": "dense_d1",
+          "row": 0,
+          "column": null,
+          "units": 1
+        },
+        {
+          "field": "dense_d2",
+          "row": 0,
+          "column": null,
+          "units": -1
+        }
+      ],
+      "equal_scalar_main_detected": false,
+      "noncommuting_witnesses": {
+        "stages": {
+          "detected": false,
+          "max_abs_change": 0.0
+        },
+        "main": {
+          "detected": false,
+          "max_abs_change": 0.0
+        },
+        "embedded": {
+          "detected": false,
+          "max_abs_change": 0.0
+        },
+        "dense_end": {
+          "detected": false,
+          "max_abs_change": 0.0
+        },
+        "dense_half": {
+          "detected": true,
+          "max_abs_change": 0.001953125
+        }
+      },
+      "full_probe_detected": true,
+      "stiff_endpoint_limits_exact": {
+        "main": {
+          "leading_coefficient": "0",
+          "leading_is_zero": true,
+          "constant_term": "0",
+          "finite_limit": "0"
+        },
+        "embedded": {
+          "leading_coefficient": "0",
+          "leading_is_zero": true,
+          "constant_term": "-3/20",
+          "finite_limit": "-3/20"
+        }
+      },
+      "b_blowup_coeff": "0",
+      "b_hat_blowup_coeff": "0",
+      "dense_finite_stiff_limit_all_theta_exact": false,
+      "inherited_screen_pass": false,
+      "tree_main_max": 5.98154160160216e-27,
+      "tree_embedded_max": 6.378396076923009e-27,
+      "tree_dense_max": 0.01562500000000011
+    },
+    {
+      "name": "compose-blind-spots",
+      "round": 2,
+      "recipe_id": "1a90bbf955cf585592a7c9a5906725f1b93a9ad966a61c6f0532981375642774",
+      "edits": [
+        {
+          "field": "a_exp",
+          "row": 3,
+          "column": 0,
+          "units": 1
+        },
+        {
+          "field": "a_exp",
+          "row": 3,
+          "column": 1,
+          "units": -1
+        },
+        {
+          "field": "a_imp",
+          "row": 3,
+          "column": 0,
+          "units": -1
+        },
+        {
+          "field": "a_imp",
+          "row": 3,
+          "column": 1,
+          "units": 1
+        },
+        {
+          "field": "b_hat",
+          "row": 0,
+          "column": null,
+          "units": 1
+        },
+        {
+          "field": "b_hat",
+          "row": 1,
+          "column": null,
+          "units": -1
+        },
+        {
+          "field": "dense_d1",
+          "row": 0,
+          "column": null,
+          "units": 1
+        },
+        {
+          "field": "dense_d2",
+          "row": 0,
+          "column": null,
+          "units": -1
+        }
+      ],
+      "equal_scalar_main_detected": false,
+      "noncommuting_witnesses": {
+        "stages": {
+          "detected": true,
+          "max_abs_change": 0.0019265187009108215
+        },
+        "main": {
+          "detected": true,
+          "max_abs_change": 0.0005912980927656556
+        },
+        "embedded": {
+          "detected": true,
+          "max_abs_change": 0.0005692610536698334
+        },
+        "dense_end": {
+          "detected": true,
+          "max_abs_change": 0.0005912980927656555
+        },
+        "dense_half": {
+          "detected": true,
+          "max_abs_change": 0.001849110101003648
+        }
+      },
+      "full_probe_detected": true,
+      "stiff_endpoint_limits_exact": {
+        "main": {
+          "leading_coefficient": "0",
+          "leading_is_zero": true,
+          "constant_term": "-152825/308016",
+          "finite_limit": "-152825/308016"
+        },
+        "embedded": {
+          "leading_coefficient": "88557271/3092754432",
+          "leading_is_zero": false,
+          "constant_term": "-20102801909/34793487360",
+          "finite_limit": null
+        }
+      },
+      "b_blowup_coeff": "0",
+      "b_hat_blowup_coeff": "88557271/3092754432",
+      "dense_finite_stiff_limit_all_theta_exact": false,
+      "inherited_screen_pass": false,
+      "tree_main_max": 0.005316916369604177,
+      "tree_embedded_max": 0.0078125,
+      "tree_dense_max": 0.07195808067204051
+    }
+  ],
+  "native_directed_interval": {
+    "interval_reports": [
+      {
+        "passes": true,
+        "recipe_id": "fe27c1597e5157f80b1d270c0aaf4ec43bd29860800159cafbcf16192af02b6f",
+        "report": {
+          "dense_r_inf_max_abs": 1.0000000000000009,
+          "max_dense_order3_err": 3.1086244689504383e-15,
+          "max_dense_stiff_blowup_coeff": 2.0443526966500484e-14,
+          "max_embedded_order3_err": 2.220446049250313e-16,
+          "max_order4_tree_err": 2.220446049250313e-16,
+          "max_row_sum_exp_err": 2.220446049250313e-16,
+          "max_row_sum_imp_err": 2.220446049250313e-16,
+          "max_tau_i2_err": 2.220446049250313e-16,
+          "r_inf_embedded_hi": -0.14999999999997682,
+          "r_inf_embedded_lo": -0.1500000000000259,
+          "r_inf_main_hi": 2.1316282072803006e-14,
+          "r_inf_main_lo": -2.3314683517128287e-14,
+          "stiff_error_tau2_contamination": 7.892255928201576e-17
+        },
+        "status": "finite_report"
+      },
+      {
+        "error": "invalid numerical input: interval [-inf, inf] is not a finite ordered pair",
+        "passes": null,
+        "recipe_id": "736640251a33cf3f3728266652d623edfa7d7fb2232ac8c89149212b7884b41c",
+        "status": "verifier_error",
+        "exact_stiff_blowup_classified": true
+      },
+      {
+        "error": "invalid numerical input: interval [-inf, inf] is not a finite ordered pair",
+        "passes": null,
+        "recipe_id": "8a899a4cd4656567c4b6101b7348ddbd49c3035e57afc85acd0db9c23a8e5343",
+        "status": "verifier_error",
+        "exact_stiff_blowup_classified": true
+      },
+      {
+        "passes": false,
+        "recipe_id": "df7632fed5036ce6705e790c87f6bd3775fad9f459686a55ba1e660ade6b06c3",
+        "report": {
+          "dense_r_inf_max_abs": 1.0000000000000009,
+          "max_dense_order3_err": 0.015625000000000888,
+          "max_dense_stiff_blowup_coeff": 0.015625000000016383,
+          "max_embedded_order3_err": 2.220446049250313e-16,
+          "max_order4_tree_err": 2.220446049250313e-16,
+          "max_row_sum_exp_err": 2.220446049250313e-16,
+          "max_row_sum_imp_err": 2.220446049250313e-16,
+          "max_tau_i2_err": 2.220446049250313e-16,
+          "r_inf_embedded_hi": -0.14999999999997682,
+          "r_inf_embedded_lo": -0.1500000000000259,
+          "r_inf_main_hi": 2.1316282072803006e-14,
+          "r_inf_main_lo": -2.3314683517128287e-14,
+          "stiff_error_tau2_contamination": 7.892255928201576e-17
+        },
+        "status": "finite_report"
+      },
+      {
+        "error": "invalid numerical input: interval [-inf, inf] is not a finite ordered pair",
+        "passes": null,
+        "recipe_id": "1a90bbf955cf585592a7c9a5906725f1b93a9ad966a61c6f0532981375642774",
+        "status": "verifier_error",
+        "exact_stiff_blowup_classified": true
+      }
+    ],
+    "tolerance": 1e-12,
+    "binary_sha256": "f43b6c502ceda7e1e64a300e0406a5608ebdcecb75d8dd951fd3d1da37876ce7"
+  },
+  "holdout_executions": 0,
+  "performance_training_updates": 0,
+  "native_solver_candidates_added": 0
+}

@@ -1,0 +1,77 @@
+{
+  "predecessor": "86616230b109e830034618e60ef30c572815451e",
+  "coordinator": "e47d0b838ee455cb46db0e66f38486d0f426a38e",
+  "authority_ssot_sha256": "d41d9096679a7e205ca5697651071359fbd2ae7533aae0923967f7d0cdd23bd0",
+  "h0_sha256": {
+    "ANALYSIS.json": "4fcdf313628b33503808851663343ba4d9005698adf737dd7ce8b13f44880c2f",
+    "ASSET_MAP.json": "511538775958c84c6a2a162a23ac455d6b3fcf260afdbcf23e74a92f05bff004",
+    "BASELINE_LOCK.json": "9fe6495dcf7e8721a9b810b5d945e4244349af7356c0e2a0212614141904463a",
+    "CORPUS_LOCK.json": "d09f0503ea3e6595779dc2956fc2d7ef914acd26f92480d3033668c02621cc3f",
+    "PILOT_RAW.json": "6a988e8c2a468b206f5d8b2c365184e222605af68f151ca4ea3f9b1f7ce19247",
+    "REFERENCES.json": "46359ca5c1a70e6775c2bbde7eb6e000485afd40b9ed23c9de83e5642b31269f",
+    "RESULT.json": "8de1394e6d38809e926db7a30af7e1e78429d2c182bf32305f742794cb009b2e"
+  },
+  "pinned_native_seams": {
+    "crates/rodas5p-integrators/src/dopri5.rs": "3b9790b02a3941673c017010c09ccf3b7a6287d89448e14b2a9ebef837cde909",
+    "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs": "b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7",
+    "crates/rodas5p-integrators/src/imex_rosenbrock.rs": "8450ba706df1594ccd245466f2fd921e89ceaf5bae5b9ba605699683dd4689ec",
+    "crates/rodas5p-core/src/frg_imex_algebra.rs": "243283c1e12f76ecf53462bddee1c30043fdf612dfba3f814ece4e6db9dbf7bf"
+  },
+  "control_source": "5841f4ad208c7a8ab9eba067b65a1e969b60f56b",
+  "independent_metric": "stdlib math.dist / hypot; all strictly paired times and dimensions",
+  "reference_shapes": {
+    "IMEX-5": [
+      11,
+      512
+    ],
+    "IMEX-6": [
+      11,
+      256
+    ]
+  },
+  "reference_disagreement": {
+    "IMEX-5": 2.535964566228801e-12,
+    "IMEX-6": 1.8562833322855963e-14
+  },
+  "rows": 34,
+  "max_abs_metric_replay_difference": 4.235164736271502e-22,
+  "cells": [
+    {
+      "case": "IMEX-5",
+      "target": 0.0001,
+      "strict": false,
+      "joint_ceiling": true
+    },
+    {
+      "case": "IMEX-5",
+      "target": 1e-06,
+      "strict": false,
+      "joint_ceiling": true
+    },
+    {
+      "case": "IMEX-5",
+      "target": 1e-08,
+      "strict": false,
+      "joint_ceiling": false
+    },
+    {
+      "case": "IMEX-6",
+      "target": 0.0001,
+      "strict": false,
+      "joint_ceiling": true
+    },
+    {
+      "case": "IMEX-6",
+      "target": 1e-06,
+      "strict": false,
+      "joint_ceiling": true
+    },
+    {
+      "case": "IMEX-6",
+      "target": 1e-08,
+      "strict": false,
+      "joint_ceiling": false
+    }
+  ],
+  "use": "Past trajectories constrain performance interpretation. H1 tests one-step map identity."
+}

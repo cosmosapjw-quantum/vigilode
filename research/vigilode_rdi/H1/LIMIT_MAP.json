@@ -1,0 +1,109 @@
+{
+  "node": "H1",
+  "port": "LIMIT_MAP",
+  "basis": "state increments",
+  "mass": "identity",
+  "native_scope": "2D autonomous explicit field F(y)=E y plus optional (y1*y2/8,-y1^2/16), implicit G(y)=L y, finite positive h and nonsingular resolved shifts",
+  "coefficient_payload": "research/vigilode_rdi/H1/COEFFICIENTS.json",
+  "coefficient_payload_paths": {
+    "DOPRI5": "graphs[method=DOPRI5]",
+    "RODAS5P": [
+      "graphs[method=RODAS5P]",
+      "rodas5p_raw",
+      "raw_to_causal_roundoff"
+    ],
+    "ARK43": [
+      "graphs[method=ARK43]",
+      "ark43_native"
+    ]
+  },
+  "sources": {
+    "DOPRI5": [
+      "crates/rodas5p-integrators/src/dopri5.rs",
+      "crates/rodas5p-integrators/src/dopri5_dense.rs"
+    ],
+    "RODAS5P": [
+      "fixtures/rodas5p_coefficients_snapshot.json",
+      "crates/rodas5p-core/src/coefficients.rs",
+      "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+      "crates/rodas5p-integrators/src/raw_stage_target.rs"
+    ],
+    "ARK43": [
+      "crates/rodas5p-core/src/frg_imex_algebra.rs",
+      "crates/rodas5p-integrators/src/imex_rosenbrock.rs"
+    ]
+  },
+  "maps": [
+    {
+      "method": "DOPRI5",
+      "operation": "Explicit",
+      "colors": "unsplit F+G",
+      "stage": "K=h*f(y+A*K)",
+      "specials": [
+        "identical DP evaluation points and coefficient rows on both colors recover the split evaluation of the same RHS",
+        "FSAL stage 7 is the derivative at the accepted high endpoint; it enters embedded/dense outputs"
+      ],
+      "main": "b=A[6]",
+      "embedded": "b_hat",
+      "error": "native independently rounded high-minus-low weights",
+      "dense": "quartic P evaluated on K"
+    },
+    {
+      "method": "RODAS5P",
+      "operation": "Rosenbrock",
+      "colors": "unsplit F+G",
+      "stage": "Gamma=(I/gamma-Craw)^(-1); U=Gamma*K; alpha=Araw*Gamma; diagonal shift on J at the initial state",
+      "specials": [
+        "W=J preserves actual ROS; W=0 gives explicit (alpha,b), whose cubic coefficient 0.12305527569942785 differs from DOPRI5's 1/6",
+        "same origin and c and df/dt term are required in the nonautonomous derivation; native evaluator rejects nonautonomous input"
+      ],
+      "main": "b=Gamma^T*b_code",
+      "embedded": "b_low^T = b^T - e8^T*Gamma",
+      "error": "last raw U",
+      "dense": "D=H*Gamma; linear interpolation plus theta*(1-theta)*(D0+theta*(D1+theta*D2)) applied to K"
+    },
+    {
+      "method": "ARK43",
+      "operation": "AdditiveLinear",
+      "colors": "shared evaluation state; explicit F and implicit G",
+      "stage": "Y_i=y+sum_{j<i}(aE*K_E+aI*K_I)+aI_ii*K_Ii; K_I=h*L*Y_i; K_E=h*F(Y_i)",
+      "specials": [
+        "G=0 recovers explicit ARK companion",
+        "F=0 recovers ESDIRK companion",
+        "known affine G can be eliminated analytically; nonlinear implicit G requires an implicit stage solver"
+      ],
+      "main": "b applied to K_E+K_I",
+      "embedded": "b_hat applied to K_E+K_I",
+      "error": "difference of weights",
+      "dense": "cubic d1,d2,d3 applied to K_E+K_I"
+    }
+  ],
+  "additional_limits": {
+    "zero_rhs": "exact fixed point for all three on tested inputs",
+    "same_total_different_split": "DOPRI and exact-J unsplit RODAS invariant up to roundoff; split ARK can differ",
+    "time_augmentation": "split clock t'=sum tau=1; Γ clock weights and c per source convention",
+    "stiff_scalar": {
+      "input": "pure implicit ARK43 fixed tableau, real z->-infinity",
+      "published_rationals_main": 0,
+      "published_rationals_embedded": -0.15,
+      "compiled_dyadic_main_limit": -6.1556719473862955e-16,
+      "compiled_dyadic_embedded_leading": 4.3383277312445964e-18,
+      "compiled_dyadic_embedded_finite": false,
+      "compiled_dyadic_dense_half_leading": 8.828510432966069e-19,
+      "compiled_dyadic_dense_half_finite": false,
+      "evidence": "ARK_STIFF_LIMIT.json"
+    }
+  },
+  "validation_files": [
+    "THEORY_EXACT.json",
+    "NATIVE_CONTROL_COMPARISON.json",
+    "INDEPENDENT_ORACLE.json",
+    "LIMIT_REPLAY.json",
+    "C9_PROBE.json"
+  ],
+  "consumers": [
+    "T1",
+    "P1",
+    "K1"
+  ]
+}

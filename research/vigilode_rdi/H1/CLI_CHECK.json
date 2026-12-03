@@ -1,0 +1,79 @@
+{
+  "binary_sha256": "f43b6c502ceda7e1e64a300e0406a5608ebdcecb75d8dd951fd3d1da37876ce7",
+  "case": {
+    "method": "DOPRI5",
+    "f": [
+      [
+        -3,
+        0
+      ],
+      [
+        0,
+        -3
+      ]
+    ],
+    "g": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "y0": [
+      3,
+      -1
+    ],
+    "h": 0.0625
+  },
+  "reference_dopri_R": "2781760163/3355443200",
+  "reference_formula": "sum(z**i/i!,i=0..5)+z**6/600",
+  "exact_float_endpoint": [
+    2.487087395489216,
+    -0.8290291318297386
+  ],
+  "endpoint": [
+    2.4870873954892154,
+    -0.8290291318297386
+  ],
+  "max_absolute_error": 4.440892098500626e-16,
+  "rejections": {
+    "autonomous": "Error: \"nonautonomous callback requires time augmentation\"",
+    "identity_mass": "Error: \"unsupported mass matrix\"",
+    "method": "Error: \"unknown method\"",
+    "typo": "Error: Error(\"unknown field `typo`, expected one of `method`, `f`, `g`, `y0`, `h`, `nonlinear`, `autonomous`, `identity_mass`\", line: 1, column: 104)",
+    "h": "Error: \"unsupported step or interpolation time\"",
+    "f": "Error: Error(\"invalid length 1, expected an array of length 2\", line: 1, column: 30)"
+  },
+  "overflowed_shift_residual_input": {
+    "method": "ARK43",
+    "f": [
+      [
+        0,
+        0
+      ],
+      [
+        1e+308,
+        0
+      ]
+    ],
+    "g": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1e+308
+      ]
+    ],
+    "y0": [
+      1.5,
+      0
+    ],
+    "h": 1e-307
+  },
+  "overflowed_shift_residual_diagnostic": "Error: \"nonfinite shifted solution or true residual\""
+}

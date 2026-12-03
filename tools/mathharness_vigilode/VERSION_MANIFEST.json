@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.3.0+rdi",
   "kind": "project-specific extension source",
   "upstream": {
     "version": "3.1.0",
@@ -8,30 +8,34 @@
     "local_archive": "/home/cosmosapjw/Dropbox/mathharness-general-3.1.0.zip",
     "note": "Project extension only; upstream archive not redistributed. Audit 3.2.2 proofs are historical, no assumed local 3.2.2 source."
   },
+  "parent": {
+    "project_version": "0.2.0",
+    "source_commit": "e47d0b838ee455cb46db0e66f38486d0f426a38e",
+    "prior_manifest_declared_version": "0.1.0",
+    "prior_manifest_git_blob": "3809fafd5b60f8172b142592d442058095582c86"
+  },
   "files": {
-    "pyproject.toml": "57c336da02f1eaa8f760fc94f0cc85e32f5ef79ce592564b27d5e5a9d114224d",
-    "README.md": "54971656b8abc5b1b5b780ad524e2a85521f75b6767bedc24f6ce68beb052323",
-    "MUTATION_GRAMMARS.json": "4868568f0fbf70ad0495818507fd0e12188f4eb62fb93050bf700f0d60c41a0a",
-    "RECORD_SCHEMA.json": "8dc8dc489dfdf112f2dbf6d7465aee74a5e53902742e798716f9647299abadd4",
-    "replay_s04.py": "0ead1f9125c48cb409b5b048b82545741336ef6b20e1415b3d9503ebd418c421",
-    "HISTORICAL_S04_REPLAY.json": "58c37cf41cc5ab7b3a56d6068c7837548eab7fd09338ba8136642a84905ad424",
-    "UPSTREAM_EXACT_CHECK.json": "42786958bea4f6b8df836e99c8085ba3c73fd44bda12eccc6fc36fdb880099bc",
-    "TESTS.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "TESTS.stderr": "a412c129a3d3177a2c4d8e395edd80099af18bd43ecba9f8e4871cc920dbdfef",
-    "VERIFICATION_NOTE.json": "6cd094b250f31c8860b5d66f25aebb42cf0c27578d52c21138acf5cc9274162b",
-    "mathharness_vigilode/__init__.py": "8632d826926bc57c1b1b103ca18df63a2318830a1c634822f44a2f0228b6fb22",
-    "mathharness_vigilode/__main__.py": "65c0124af81c4b2839ba3d9be32a9f7eee16f8d95952ef4dc7e739ffc28a011f",
+    "mathharness_vigilode/__init__.py": "6b576ae99391311fea7d0e2d2b949e21e3cd01b1055d90a30962f2bdbd603173",
+    "mathharness_vigilode/__main__.py": "a1481de796e587f3e39f5524c739b27ab675883669127fe1ccad49b3e0ed15f9",
     "mathharness_vigilode/evidence.py": "b4a88ce08e5b18cf3c4bf6c5a1e39d1031db8da6ad1fc9da8dd60bafed9cda3c",
-    "mathharness_vigilode/exact.py": "51f239cf324f0dcb97ba238a713d948b3398fcb369a12725ea8d9953cb39b2a8",
+    "mathharness_vigilode/exact.py": "cfd0de8b4525b75af503e613f67894b7c5737f2e813c778ea6096c592fe57aa0",
+    "mathharness_vigilode/rdi.py": "f193441759ae256d9a406ffcbabcaaf30a033b104c9ba0f97954c39191543ee1",
     "mathharness_vigilode/search.py": "e069324197df220e86b7a11db249b00544d16472d077767e0c6a7e30a062145b",
     "mathharness_vigilode/upstream.py": "38a02d9d304c5c38ca4b46b6d10d0ff8e0c26ead6f94ee41e1dacb778ca72ddd",
-    "tests/test_extension.py": "5f206e16d1cd4e0ee877830794a376fc75e06e94d66f77c0ade4bf0ae92b5296"
+    "tests/test_extension.py": "5f206e16d1cd4e0ee877830794a376fc75e06e94d66f77c0ade4bf0ae92b5296",
+    "tests/test_imex_frg.py": "09a1a24e28c26037cc135bab6e78980dfdbda3ec4cc866e98d4d954c105e80a6",
+    "tests/test_rdi.py": "a44ae332e8509b0b143ae157b4eaa15dd86c54caed0a9d5e641081a719c09b1f",
+    "fixtures/ark4_3_6l2sa_imex.json": "d5896551266e7347a4189f5f89631f2757aca8e85e21111923d7cd0549b4eb42",
+    "pyproject.toml": "432cf4f1ba4af1b1546aa82cf78b7416820dcf4c57f3f8d331860da4f4452d16",
+    "README.md": "a12bd51516eeda2910c14e29cfba1390408c4f8f806eb08f184e0deced6f7732",
+    "MUTATION_GRAMMARS.json": "9c78d7912a938e9f89e33b525e087ef37925123b8c88f09eaa3a2061cba19e39",
+    "RECORD_SCHEMA.json": "8dc8dc489dfdf112f2dbf6d7465aee74a5e53902742e798716f9647299abadd4",
+    "rdi_interval_screen.rs": "468fc0fb011b57240b603a16e7ddcddf71d30e916c727e45349488a4ba12bf2a",
+    "replay_s04.py": "0ead1f9125c48cb409b5b048b82545741336ef6b20e1415b3d9503ebd418c421"
   },
   "verification": {
-    "unit_tests": 16,
-    "historical_matched_replay": 32,
-    "upstream_exact_crosscheck": "MATCH",
-    "new_science_executions": 0,
-    "new_learning_updates": 0
+    "suite": "python3 -m unittest discover -s tools/mathharness_vigilode/tests -v",
+    "results": "research/vigilode_rdi/H1/mutation_tests.log",
+    "mutation_receipt": "research/vigilode_rdi/H1/mutation_replay.json"
   }
 }

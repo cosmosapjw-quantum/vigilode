@@ -57,10 +57,10 @@ def _run_cli(*args):
 
 
 class ImexFrgV1Tests(unittest.TestCase):
-    def test_version_0_2_0(self):
-        self.assertEqual(__version__, "0.2.0")
+    def test_project_version(self):
+        self.assertEqual(__version__, "0.3.0+rdi")
         proc = _run_cli("--version")
-        self.assertEqual(proc.stdout.strip(), "0.2.0")
+        self.assertEqual(proc.stdout.strip(), "0.3.0+rdi")
 
     def test_ark4_3_6l2sa_cli_and_exact_screen(self):
         proc = _run_cli("screen", str(FIXTURE_PATH), "--mode", "imex-ark")

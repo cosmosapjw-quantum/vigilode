@@ -1,11 +1,44 @@
-# MathHarness-VigilODE 0.2.0
+# MathHarness-VigilODE 0.3.0+rdi
 
-A runnable, project-specific extension for the fixed VIGILODE-DUAL-v1.0
-and VIGILODE-IMEX-FRG-v1 research programs. This is not a new upstream
+A runnable, project-specific extension for the fixed VIGILODE-DUAL-v1.0, VIGILODE-IMEX-FRG-v1 and VIGILODE-RDI-v1.0 research programs. This is not a new upstream
 MathHarness General release and does not claim to replace its exact
 proof/certificate authority.
 
 ## Changelog
+
+### 0.3.0+rdi — H1 stage mutation replay
+
+Run from the repository root with the existing H1 example built:
+
+    export PYTHONPATH="$PWD/tools/mathharness_vigilode" PYTHONDONTWRITEBYTECODE=1
+    python3 -m mathharness_vigilode rdi-audit --native-binary "$CARGO_TARGET_DIR/measurement/examples/rdi_h1"
+
+The optional binary argument enables a separate run of the native directed
+interval verifier with the ordered recipe IDs. A run without it records a null
+native result. The H0 manifest identifies the baseline, asset map, references,
+analysis and dense-history inputs. At fixed step 1/8 the two-round campaign
+mutates the canonical six-stage ARK coefficients on the H0 matrix pair.
+One pair of opposite explicit and implicit row shifts tests color sensitivity.
+Transfers in embedded weights and interior dense weights separately test
+output ownership. The second round composes blind spots observed on the
+equal-scalar main-output projection. Recipe ordering, exact-identity masks,
+inherited order screens and native results are preserved separately. H1
+records have zero performance-reward updates.
+
+The rational screen now encloses cubic extrema by isolating stationary
+points. The old sample-and-float-root approach underestimated the supremum
+of t−t³. The legacy key r_inf_max_abs_exact now bounds the constant-term
+cubic. Interpreting it as a finite stiff-limit bound for every θ requires
+all three leading coefficients to vanish exactly. The new boolean
+finite_stiff_limit_all_theta_exact reports that condition. Tolerance-based
+admission and true asymptotic limits are recorded independently. The legacy
+passes_order4_l_stable flag and r_inf_main/r_inf_embedded keys use a tolerance
+screen. For each main/embedded endpoint the new stiff_endpoint_limits_exact
+entry reports the exact leading coefficient of z, its zero test and the exact
+constant term. Its finite_limit is null for any nonzero leading coefficient. Native interval reports can
+fail on unbounded stiff limits because the native interval type requires
+finite endpoints. When this occurs the batch preserves the native error
+and an independent exact stiff-leading-term calculation for that recipe.
 
 ### 0.2.0 — `VIGILODE-IMEX-FRG-v1` extension
 - Added `screen --mode imex-ark` using Python standard-library

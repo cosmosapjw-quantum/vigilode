@@ -130,31 +130,50 @@ def _solve_lower_tri(mat, rhs, start):
 
 
 def _cubic_max_abs_on_unit_interval(g0, g1, g2, g3):
-    """Exact/verified max |g0 + g1*t + g2*t^2 + g3*t^3| for t in [0, 1]."""
-    def eval_p(t):
-        return g0 + t * (g1 + t * (g2 + t * g3))
+    """Rational upper enclosure of max |p(t)|, with t in [0,1].
 
-    pts = [Q(0), Q(1)]
-    if g3 == 0:
-        if g2 != 0:
-            t_star = -g1 / (2 * g2)
-            if 0 < t_star < 1:
-                pts.append(t_star)
-    else:
-        disc = 4 * g2 * g2 - 12 * g3 * g1
-        if disc == 0:
-            t_star = -g2 / (3 * g3)
-            if 0 < t_star < 1:
-                pts.append(t_star)
-        elif disc > 0:
-            sq = math.sqrt(float(disc))
-            for sign in (-1.0, 1.0):
-                t_est = (-2.0 * float(g2) + sign * sq) / (6.0 * float(g3))
-                if 0.0 < t_est < 1.0:
-                    pts.append(Q(t_est))
-            for k in range(1, 128):
-                pts.append(Q(k, 128))
-    return max(abs(eval_p(t)) for t in pts)
+    Split p' into monotone pieces. Enclose each interior simple root by
+    bisection and bound the missed variation with sup |p'| on the unit
+    interval. A repeated root of p' is the rational vertex itself.
+    """
+    zero, one = Q(0), Q(1)
+
+    def value(t):
+        return g0 + t*(g1 + t*(g2 + t*g3))
+
+    def derivative(t):
+        return g1 + t*(2*g2 + 3*t*g3)
+
+    points = [zero, one]
+    if not g3:
+        if g2:
+            stationary = -g1/(2*g2)
+            if zero < stationary < one:
+                points.append(stationary)
+        return max(abs(value(t)) for t in points)
+
+    vertex = -g2/(3*g3)
+    if zero < vertex < one:
+        points.insert(1, vertex)
+    upper = max(abs(value(t)) for t in points)
+    lipschitz = abs(g1) + 2*abs(g2) + 3*abs(g3)
+    for left, right in zip(points, points[1:]):
+        initial = derivative(left)
+        if initial*derivative(right) >= 0:
+            continue
+        for _ in range(96):
+            mid = (left+right)/2
+            dm = derivative(mid)
+            if not dm:
+                left = right = mid
+                break
+            if (dm > 0) == (initial > 0):
+                left = mid
+            else:
+                right = mid
+        midpoint = (left+right)/2
+        upper = max(upper, abs(value(midpoint)) + lipschitz*(right-left)/2)
+    return upper
 
 
 def imex_tableau(t):
@@ -299,8 +318,17 @@ def screen_imex_ark(t, tol=1e-12):
     b_hat_blow = _dot(b_hat, w_inf)
     main_blowup = abs(b_blow) > tol_q
     emb_blowup = abs(b_hat_blow) > tol_q
-    r_inf_main = None if main_blowup else Q(1) + _dot(b, u_sub)
-    r_inf_embedded = None if emb_blowup else Q(1) + _dot(b_hat, u_sub)
+    main_constant = Q(1) + _dot(b, u_sub)
+    embedded_constant = Q(1) + _dot(b_hat, u_sub)
+    r_inf_main = None if main_blowup else main_constant
+    r_inf_embedded = None if emb_blowup else embedded_constant
+    # R(z) = z*leading + constant + O(1/z), z -> -infinity.
+    stiff_endpoint_limits_exact = {
+        key: {"leading_coefficient": str(leading), "leading_is_zero": leading == 0,
+              "constant_term": str(const), "finite_limit": str(const) if leading == 0 else None}
+        for key, leading, const in (("main", b_blow, main_constant),
+                                    ("embedded", b_hat_blow, embedded_constant))
+    }
 
     # FRG Eq. (114): lim_{z->-inf} z (b - b_hat)^T (I - z A_I)^(-1) tau_I^(2).
     diff_b = [b[i] - b_hat[i] for i in range(s)]
@@ -401,6 +429,7 @@ def screen_imex_ark(t, tol=1e-12):
         "r_inf_main_abs": None if r_inf_main is None else float(abs(r_inf_main)),
         "r_inf_embedded": None if r_inf_embedded is None else str(r_inf_embedded),
         "r_inf_embedded_abs": None if r_inf_embedded is None else float(abs(r_inf_embedded)),
+        "stiff_endpoint_limits_exact": stiff_endpoint_limits_exact,
         "b_blowup_coeff": str(b_blow),
         "b_hat_blowup_coeff": str(b_hat_blow),
         "dense_output": {
@@ -423,7 +452,9 @@ def screen_imex_ark(t, tol=1e-12):
                 "theta3_float": float(g3),
             },
             "r_inf_max_abs": float(dense_r_inf_max_abs),
-            "r_inf_max_abs_exact": str(dense_r_inf_max_abs),
+            "r_inf_max_abs_exact": str(dense_r_inf_max_abs),  # legacy key, exact rational upper bound
+            "r_inf_max_abs_kind": "upper enclosure of constant-term cubic, conditional as a stiff limit",
+            "finite_stiff_limit_all_theta_exact": all(v == 0 for v in dense_blowup.values()),
         },
         "passes_order4_l_stable": passes,
     }

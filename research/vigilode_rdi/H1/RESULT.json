@@ -1,0 +1,129 @@
+{
+  "node": "H1",
+  "outcome": "COMPLETED_POSITIVE_SCOPED",
+  "consumed_nodes": {
+    "H0": "86616230b109e830034618e60ef30c572815451e"
+  },
+  "scope": "One research-only typed autonomous 2D evaluator establishes one-step maps of the original three controls; GARK-ROS/W and additive relations derived; two-round diagnostic mutation.",
+  "stages": {
+    "R1": {
+      "status": "DONE",
+      "evidence": "UNIFIED_STAGE_ALGEBRA.md R1-R3; H0_INTAKE.json"
+    },
+    "R2": {
+      "status": "DONE",
+      "evidence": "UNIFIED_STAGE_ALGEBRA.md primary literature and the three pinned controls; THEORY_EXACT.json source hashes"
+    },
+    "R3": {
+      "status": "DONE",
+      "evidence": "UNIFIED_STAGE_ALGEBRA.md R1-R5; independent-J versus W distinction"
+    },
+    "R4": {
+      "status": "DONE",
+      "evidence": "UNIFIED_STAGE_ALGEBRA.md R4-R5; nonlinear_stage_counterexample in THEORY_EXACT.json"
+    },
+    "R5": {
+      "status": "DONE",
+      "evidence": "UNIFIED_STAGE_ALGEBRA.md R4-R7; three explicit maps, ARK displacement and residual sign"
+    },
+    "R6": {
+      "status": "DONE",
+      "evidence": "THEORY_EXACT.json; R6 clock augmentation and raw/canonical residual scaling"
+    },
+    "R7": {
+      "status": "DONE",
+      "evidence": "THEORY_EXACT.json; symbolic stability polynomials, 12-component block identity and raw-U dual-literal check"
+    },
+    "R8": {
+      "status": "DONE",
+      "evidence": "UNIFIED_STAGE_ALGEBRA.md R8-R10; typed operations and domain restrictions"
+    },
+    "R9": {
+      "status": "DONE",
+      "evidence": "UNIFIED_STAGE_ALGEBRA.md; LIMIT_MAP.json; high/low/defect/dense convention"
+    },
+    "R10": {
+      "status": "DONE",
+      "evidence": "UNIFIED_STAGE_ALGEBRA.md; LIMIT_MAP.json; published once on the H1 evidence branch for T1/P1/K1"
+    },
+    "C1": {
+      "status": "DONE",
+      "evidence": "H0_INTAKE.json; 34 re-scored H0 pilot rows; baseline and coefficient source pins"
+    },
+    "C2": {
+      "status": "DONE",
+      "evidence": "COEFFICIENTS.json; native coefficient maps and raw-to-causal allowance"
+    },
+    "C3": {
+      "status": "DONE",
+      "evidence": "crates/vigilode/examples/rdi_h1/algebra.rs; LIMIT_MAP.json; scoped typed graph"
+    },
+    "C4": {
+      "status": "DONE",
+      "evidence": "REPRODUCE.md; replay.sh; one research evaluator and historic control driver, finite process caps"
+    },
+    "C5": {
+      "status": "DONE",
+      "evidence": "crates/vigilode/examples/rdi_h1.rs; NATIVE.json; input CLI and explicit rejections"
+    },
+    "C6": {
+      "status": "DONE",
+      "evidence": "CLI_CHECK.json; NATIVE.json checks; core_contracts.log; imex_contracts.log; oracle_tests.log"
+    },
+    "C7": {
+      "status": "DONE",
+      "evidence": "NATIVE_CONTROL_COMPARISON.json; INDEPENDENT_ORACLE.json; LIMIT_REPLAY.json; ARK_STIFF_LIMIT.json"
+    },
+    "C8": {
+      "status": "DONE",
+      "evidence": "IR_TIMING.json; CONTROL_TIMING.json; mutation_replay.json; mutation_tests.log; BUILD_ENV.txt"
+    },
+    "C9": {
+      "status": "DONE",
+      "evidence": "C9_PROBE.json; REPORT.md; endpoint rounding, finite residual, stationary-point bound and independent tests"
+    },
+    "C10": {
+      "status": "DONE",
+      "evidence": "LIMIT_MAP.json; BINARIES.sha256; REPORT.md; REPRODUCE.md; remote publication and restore receipts retained outside the commit"
+    }
+  },
+  "ports": {
+    "UNIFIED_STAGE_ALGEBRA": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/H1/UNIFIED_STAGE_ALGEBRA.md",
+      "sha256": "27c5c6d7b30cf10db9494438b4dffd445a564e385c1e525681eecca8c601bfcb"
+    },
+    "LIMIT_MAP": {
+      "availability": "available",
+      "path": "research/vigilode_rdi/H1/LIMIT_MAP.json",
+      "sha256": "2611826ec050c19846887ab370d77e10a8c694768f244874cf6d7f5cedafa8c1"
+    }
+  },
+  "limits": {
+    "math_recipes": 5,
+    "math_recipes_cap": 12,
+    "native_research_evaluators": 1,
+    "native_solver_candidates_added": 0,
+    "heldout_calls": 0
+  },
+  "limitations": [
+    "2D autonomous native example; time-augmented raw RODAS proof and exact oracle only.",
+    "G must be a declared linear homogeneous operator for this native ARK evaluator; optional native defect sweep outside scope.",
+    "Coefficient-literal equivalence and finite-tolerance parity; no new arbitrary-W order theorem or full-workspace qualification.",
+    "Three altered tableaux fail to serialize an unbounded result through the inherited finite-interval verifier. Errors preserved; separate exact leading-term computation.",
+    "Timing is diagnostic on one 2D input. Original G0 remains unqualified by H1."
+  ],
+  "actual_commands": [
+    "Build rdi_h1 and rdi_h1_controls via H0 pinned vendor, cargo --frozen --profile measurement -j4 -p vigilode (see REPRODUCE.md)",
+    "bash research/vigilode_rdi/H1/replay.sh research/vigilode_rdi/H1 (exact subcommands, CPU/memory/time limits in script)",
+    "cargo-offline test --frozen --profile measurement -j4 -p rodas5p-core --test frg_imex_algebra_contracts -- --test-threads=1",
+    "cargo-offline test --frozen --profile measurement -j4 -p rodas5p-integrators --test imex_rosenbrock_contracts -- --test-threads=1",
+    "python3 tools/vigilode_rdi.py validate --check-sources"
+  ],
+  "next_ready_after_coordinator_record": [
+    "T1",
+    "P1",
+    "K1"
+  ],
+  "automatic_execution": false
+}
