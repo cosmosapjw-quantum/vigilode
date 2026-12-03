@@ -1,0 +1,106 @@
+{
+  "node": "V1",
+  "schema": "RDI-V1-plan-v1",
+  "scope": "Scientific validation of H2 frozen existing ARK43 with K1 fixed-L transport. No new candidate or tuning. Current user explicitly authorizes remaining V1/V2/Z1 closure; original DAG and release authority retained.",
+  "consumed_nodes": {
+    "H2": "f00eba07920eceff652c880aeaafa5b3d0ba4fdf"
+  },
+  "frozen_source": "b3522ac3fc9e72c213e883e52099519c9e662078",
+  "candidate_id": "RDI-K1-ARK43-TRANSPORT-FIXED-L",
+  "limits": {
+    "wall_hours": 8,
+    "native_candidates": 0,
+    "math_recipes": 0,
+    "reference_call_seconds": 300,
+    "native_call_seconds": 300,
+    "address_space_bytes": 8589934592,
+    "build_jobs": 4,
+    "reference_cores": [
+      2,
+      3
+    ],
+    "timing": "Only V2; V1 times diagnostic"
+  },
+  "corpus": "docs/ssot/vigilode-rdi-20261203/CORPUS.json",
+  "new_cases": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05",
+    "H06",
+    "H07",
+    "H08",
+    "H09",
+    "H10"
+  ],
+  "historical_cases": [
+    "IMEX-1",
+    "IMEX-2",
+    "IMEX-3",
+    "IMEX-4",
+    "IMEX-5",
+    "IMEX-6",
+    "ADV-1",
+    "ADV-2",
+    "ADV-3",
+    "ADV-4"
+  ],
+  "targets": [
+    0.0001,
+    0.000001,
+    1e-8
+  ],
+  "clock": [
+    0,
+    0.037,
+    0.119,
+    0.207,
+    0.331,
+    0.419,
+    0.557,
+    0.683,
+    0.771,
+    0.863,
+    0.947,
+    1
+  ],
+  "metric": "max requested times ||y-ref||2/max(||ref||2,1e-30); endpoint separately",
+  "reference": {
+    "linear": "exact expm plus Radau/BDF independent checks",
+    "nonlinear": "SciPy Radau/BDF analytic sparse Jacobian, rtol2e-11 and3e-14,atol=.01rtol",
+    "proxy": "maximum tight independent disagreement; coarse/tight difference separately. Empirical proxy, not bound",
+    "unsupported_candidate": "H06 time-dependent G and H10 nonlinear G, still independently reference full RHS"
+  },
+  "fixed_steps": [
+    8,
+    16,
+    32,
+    64,
+    128,
+    256,
+    512
+  ],
+  "fixed_cases": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05EXACT",
+    "H05HL",
+    "H07"
+  ],
+  "fixed_diagnostic": "H05EXACT e0=0 and original L; H05HL e0=0,L scaled nsteps/512 so hL fixed. Reference exact g. No solver changes.",
+  "adaptive": "Reuse V2 preregistered finite calibration raw outputs after independent error/clock/parity checks; no feedback to candidate.",
+  "invariants": [
+    "periodic flux row/column sums and negative quadratic form",
+    "advection skew action and zero column sum",
+    "nonnormal amplification/commutator",
+    "initial representation/callback/JVP parity",
+    "NaN,truncation,incomplete-final-time rejection in observer",
+    "singular shifted native solve typed error or failing true residual (never false success)"
+  ],
+  "historical_policy": "All 10 adversarial cases retained; internal A20/G84/IMEX18 and original G0 distinct historical registries, not new independent holdout or surrogate G0.",
+  "review": "One independent practical claims and errors review by closure_review/root",
+  "heldout_feedback": "forbidden"
+}
