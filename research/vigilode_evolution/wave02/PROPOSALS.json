@@ -1,0 +1,576 @@
+{
+  "wave": 2,
+  "purpose": "Optimize exact shifted operators and transport with fixed original stage targets and full-cost ablations.",
+  "proposals": [
+    {
+      "recipe": {
+        "family": "SHIFTED_STRUCTURE",
+        "parameters": {
+          "kernel": "generic",
+          "rank": 2,
+          "refresh": "every-change"
+        }
+      },
+      "recipe_id": "0882fbeab06ea145ca6b7332e2c45b4e087ebf2e98da20d176a9ab22c80a0711",
+      "parent_recipe_id": "7b37f0c629f9ccc7a87a5af23c6805075a00451ddf41d2a7fa94ff7a5f2c8f48",
+      "mutation": [
+        {
+          "gene": "rank",
+          "before": 0,
+          "after": 2
+        }
+      ],
+      "semantic_recipe_id": "0882fbeab06ea145ca6b7332e2c45b4e087ebf2e98da20d176a9ab22c80a0711",
+      "grammar": "SHIFTED_STRUCTURE",
+      "equations": [
+        "W=I-sigma(L0+UV^T); use checked exact Fourier/band inverse B^-1 for B=I-sigma L0.",
+        "W^-1=B^-1+sigma B^-1 U(I-sigma V^T B^-1 U)^-1 V^T B^-1 when the small Schur matrix is nonsingular.",
+        "Reject false operator declarations and singular/ill-conditioned Schur admission; retain original residual b-Wx and charge transforms/setup/small solve."
+      ],
+      "module_ports": [
+        "crates/vigilode/src/imex_spatial.rs",
+        "crates/rodas5p-core/src/low_rank_bordered.rs",
+        "crates/rodas5p-integrators/src/rdi_bordered_imex.rs",
+        "crates/vigilode/src/graph_schur.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "KRYLOV_TRANSPORT",
+        "parameters": {
+          "recycle_dimension": 0,
+          "refresh": "every-shift",
+          "inner_fraction": "1/5"
+        }
+      },
+      "recipe_id": "321a6a52ba90caf79ceb63fa3f17eaf8bd59c9a2629b50167dd884d61e978a23",
+      "parent_recipe_id": "5f4315baf824af474aca4aba1fe0a527187a03eb585e3ebba4271618abcee1eb",
+      "mutation": [
+        {
+          "gene": "inner_fraction",
+          "before": "1/10",
+          "after": "1/5"
+        }
+      ],
+      "semantic_recipe_id": "0c27c4f36b546a5efb03c532e0bf23cd2fbcd552909d53dbd5079a62afda6a83",
+      "grammar": "KRYLOV_TRANSPORT",
+      "equations": [
+        "For W_sigma=I-sigma L, transport physical images W_sigma U=U-sigma LU only when the immutable L identity and physical basis agree.",
+        "Compute x0=U (W_sigma U)^dagger b and solve the remaining true residual; keep transpose/orthogonalization/vector/cache/refresh work.",
+        "Allocate inner tolerance from a proved output sensitivity or retain conservative native tolerance; iteration count alone is no cost reward.",
+        "For recycle_dimension=0 use an explicit non-recycling solve_gmres bypass; all refresh genes are inactive by this recipe definition. For positive dimensions, implement actual carried-basis/image identity checks."
+      ],
+      "module_ports": [
+        "crates/rodas5p-core/src/resolvent_transport.rs",
+        "crates/rodas5p-krylov/src/shared_basis.rs",
+        "crates/rodas5p-krylov/src/gcrodr.rs",
+        "crates/rodas5p-integrators/src/frg_inner_budget.rs",
+        "crates/rodas5p-krylov/src/gmres.rs",
+        "crates/rodas5p-krylov/src/lib.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "PHI_SOURCE",
+        "parameters": {
+          "action": "leja",
+          "degree": 8,
+          "source_order": 2
+        }
+      },
+      "recipe_id": "257cca5a9bacb98a42bf756a5f38f6c3a8379f49b1c3f8cc2204fd03b337387b",
+      "parent_recipe_id": "e82d46af2c584029483f6e6738e2e064238e69866c758c4e1560e97e3d60e100",
+      "mutation": [
+        {
+          "gene": "source_order",
+          "before": 1,
+          "after": 2
+        }
+      ],
+      "semantic_recipe_id": "257cca5a9bacb98a42bf756a5f38f6c3a8379f49b1c3f8cc2204fd03b337387b",
+      "grammar": "PHI_SOURCE",
+      "equations": [
+        "For y'=Ly+N(t,y), y(t+h)=exp(hL)y+integral_0^h exp((h-s)L)N(t+s,y(t+s)) ds.",
+        "Interpolate the nonlinear/source remainder using actual DOPRI/ROS/ARK stage data; phi_j(hL) actions realize the resulting polynomial-source integral.",
+        "Record source interpolation, phi action, truncation and roundoff errors separately; source ownership and nonnormal growth witnesses must hold."
+      ],
+      "module_ports": [
+        "crates/rodas5p-core/src/leja_action.rs",
+        "crates/rodas5p-core/src/taylor_phi_total.rs",
+        "crates/rodas5p-core/src/polynomial_action.rs",
+        "crates/rodas5p-integrators/src/damped_packet.rs",
+        "crates/rodas5p-integrators/src/frg_reconstruction_goal.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "SHIFTED_STRUCTURE",
+        "parameters": {
+          "kernel": "generic",
+          "rank": 1,
+          "refresh": "every-change"
+        }
+      },
+      "recipe_id": "6245a8cbb33f2efe4a8b4a74f1983680c947ee397e8ce8d1c409cfec6ee003cd",
+      "parent_recipe_id": "7b37f0c629f9ccc7a87a5af23c6805075a00451ddf41d2a7fa94ff7a5f2c8f48",
+      "mutation": [
+        {
+          "gene": "rank",
+          "before": 0,
+          "after": 1
+        }
+      ],
+      "semantic_recipe_id": "6245a8cbb33f2efe4a8b4a74f1983680c947ee397e8ce8d1c409cfec6ee003cd",
+      "grammar": "SHIFTED_STRUCTURE",
+      "equations": [
+        "W=I-sigma(L0+UV^T); use checked exact Fourier/band inverse B^-1 for B=I-sigma L0.",
+        "W^-1=B^-1+sigma B^-1 U(I-sigma V^T B^-1 U)^-1 V^T B^-1 when the small Schur matrix is nonsingular.",
+        "Reject false operator declarations and singular/ill-conditioned Schur admission; retain original residual b-Wx and charge transforms/setup/small solve."
+      ],
+      "module_ports": [
+        "crates/vigilode/src/imex_spatial.rs",
+        "crates/rodas5p-core/src/low_rank_bordered.rs",
+        "crates/rodas5p-integrators/src/rdi_bordered_imex.rs",
+        "crates/vigilode/src/graph_schur.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "KRYLOV_TRANSPORT",
+        "parameters": {
+          "recycle_dimension": 4,
+          "refresh": "every-shift",
+          "inner_fraction": "1/10"
+        }
+      },
+      "recipe_id": "58617e31d59965e364c29df04e83697aa7317789918146a63430b5a80be3a308",
+      "parent_recipe_id": "5f4315baf824af474aca4aba1fe0a527187a03eb585e3ebba4271618abcee1eb",
+      "mutation": [
+        {
+          "gene": "recycle_dimension",
+          "before": 0,
+          "after": 4
+        }
+      ],
+      "semantic_recipe_id": "58617e31d59965e364c29df04e83697aa7317789918146a63430b5a80be3a308",
+      "grammar": "KRYLOV_TRANSPORT",
+      "equations": [
+        "For W_sigma=I-sigma L, transport physical images W_sigma U=U-sigma LU only when the immutable L identity and physical basis agree.",
+        "Compute x0=U (W_sigma U)^dagger b and solve the remaining true residual; keep transpose/orthogonalization/vector/cache/refresh work.",
+        "Allocate inner tolerance from a proved output sensitivity or retain conservative native tolerance; iteration count alone is no cost reward.",
+        "For recycle_dimension=0 use an explicit non-recycling solve_gmres bypass; all refresh genes are inactive by this recipe definition. For positive dimensions, implement actual carried-basis/image identity checks."
+      ],
+      "module_ports": [
+        "crates/rodas5p-core/src/resolvent_transport.rs",
+        "crates/rodas5p-krylov/src/shared_basis.rs",
+        "crates/rodas5p-krylov/src/gcrodr.rs",
+        "crates/rodas5p-integrators/src/frg_inner_budget.rs",
+        "crates/rodas5p-krylov/src/gmres.rs",
+        "crates/rodas5p-krylov/src/lib.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "PHI_SOURCE",
+        "parameters": {
+          "action": "laguerre",
+          "degree": 8,
+          "source_order": 1
+        }
+      },
+      "recipe_id": "45d06854c3fda9aa106416a3d6a3aebe9fa3edcd0e3e8a8c42306b4e303e977e",
+      "parent_recipe_id": "e82d46af2c584029483f6e6738e2e064238e69866c758c4e1560e97e3d60e100",
+      "mutation": [
+        {
+          "gene": "action",
+          "before": "leja",
+          "after": "laguerre"
+        }
+      ],
+      "semantic_recipe_id": "45d06854c3fda9aa106416a3d6a3aebe9fa3edcd0e3e8a8c42306b4e303e977e",
+      "grammar": "PHI_SOURCE",
+      "equations": [
+        "For y'=Ly+N(t,y), y(t+h)=exp(hL)y+integral_0^h exp((h-s)L)N(t+s,y(t+s)) ds.",
+        "Interpolate the nonlinear/source remainder using actual DOPRI/ROS/ARK stage data; phi_j(hL) actions realize the resulting polynomial-source integral.",
+        "Record source interpolation, phi action, truncation and roundoff errors separately; source ownership and nonnormal growth witnesses must hold."
+      ],
+      "module_ports": [
+        "crates/rodas5p-core/src/leja_action.rs",
+        "crates/rodas5p-core/src/taylor_phi_total.rs",
+        "crates/rodas5p-core/src/polynomial_action.rs",
+        "crates/rodas5p-integrators/src/damped_packet.rs",
+        "crates/rodas5p-integrators/src/frg_reconstruction_goal.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "SHIFTED_STRUCTURE",
+        "parameters": {
+          "kernel": "band-lowrank",
+          "rank": 0,
+          "refresh": "every-change"
+        }
+      },
+      "recipe_id": "248a3c00d4a6a02ce92c0287c1cb69ac3a774d548e3291cf585813587cec5462",
+      "parent_recipe_id": "7b37f0c629f9ccc7a87a5af23c6805075a00451ddf41d2a7fa94ff7a5f2c8f48",
+      "mutation": [
+        {
+          "gene": "kernel",
+          "before": "generic",
+          "after": "band-lowrank"
+        }
+      ],
+      "semantic_recipe_id": "248a3c00d4a6a02ce92c0287c1cb69ac3a774d548e3291cf585813587cec5462",
+      "grammar": "SHIFTED_STRUCTURE",
+      "equations": [
+        "W=I-sigma(L0+UV^T); use checked exact Fourier/band inverse B^-1 for B=I-sigma L0.",
+        "W^-1=B^-1+sigma B^-1 U(I-sigma V^T B^-1 U)^-1 V^T B^-1 when the small Schur matrix is nonsingular.",
+        "Reject false operator declarations and singular/ill-conditioned Schur admission; retain original residual b-Wx and charge transforms/setup/small solve."
+      ],
+      "module_ports": [
+        "crates/vigilode/src/imex_spatial.rs",
+        "crates/rodas5p-core/src/low_rank_bordered.rs",
+        "crates/rodas5p-integrators/src/rdi_bordered_imex.rs",
+        "crates/vigilode/src/graph_schur.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "KRYLOV_TRANSPORT",
+        "parameters": {
+          "recycle_dimension": 2,
+          "refresh": "every-shift",
+          "inner_fraction": "1/10"
+        }
+      },
+      "recipe_id": "3031cf0ca7f92e184a82762d3ed7687e0d6becca6430e3b8b55f27230e9caeca",
+      "parent_recipe_id": "5f4315baf824af474aca4aba1fe0a527187a03eb585e3ebba4271618abcee1eb",
+      "mutation": [
+        {
+          "gene": "recycle_dimension",
+          "before": 0,
+          "after": 2
+        }
+      ],
+      "semantic_recipe_id": "3031cf0ca7f92e184a82762d3ed7687e0d6becca6430e3b8b55f27230e9caeca",
+      "grammar": "KRYLOV_TRANSPORT",
+      "equations": [
+        "For W_sigma=I-sigma L, transport physical images W_sigma U=U-sigma LU only when the immutable L identity and physical basis agree.",
+        "Compute x0=U (W_sigma U)^dagger b and solve the remaining true residual; keep transpose/orthogonalization/vector/cache/refresh work.",
+        "Allocate inner tolerance from a proved output sensitivity or retain conservative native tolerance; iteration count alone is no cost reward.",
+        "For recycle_dimension=0 use an explicit non-recycling solve_gmres bypass; all refresh genes are inactive by this recipe definition. For positive dimensions, implement actual carried-basis/image identity checks."
+      ],
+      "module_ports": [
+        "crates/rodas5p-core/src/resolvent_transport.rs",
+        "crates/rodas5p-krylov/src/shared_basis.rs",
+        "crates/rodas5p-krylov/src/gcrodr.rs",
+        "crates/rodas5p-integrators/src/frg_inner_budget.rs",
+        "crates/rodas5p-krylov/src/gmres.rs",
+        "crates/rodas5p-krylov/src/lib.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "PHI_SOURCE",
+        "parameters": {
+          "action": "leja",
+          "degree": 12,
+          "source_order": 1
+        }
+      },
+      "recipe_id": "a0d9755e04439907f3856e729867564cca79a8f5957b1a44f8c015c807f8f0b1",
+      "parent_recipe_id": "e82d46af2c584029483f6e6738e2e064238e69866c758c4e1560e97e3d60e100",
+      "mutation": [
+        {
+          "gene": "degree",
+          "before": 8,
+          "after": 12
+        }
+      ],
+      "semantic_recipe_id": "a0d9755e04439907f3856e729867564cca79a8f5957b1a44f8c015c807f8f0b1",
+      "grammar": "PHI_SOURCE",
+      "equations": [
+        "For y'=Ly+N(t,y), y(t+h)=exp(hL)y+integral_0^h exp((h-s)L)N(t+s,y(t+s)) ds.",
+        "Interpolate the nonlinear/source remainder using actual DOPRI/ROS/ARK stage data; phi_j(hL) actions realize the resulting polynomial-source integral.",
+        "Record source interpolation, phi action, truncation and roundoff errors separately; source ownership and nonnormal growth witnesses must hold."
+      ],
+      "module_ports": [
+        "crates/rodas5p-core/src/leja_action.rs",
+        "crates/rodas5p-core/src/taylor_phi_total.rs",
+        "crates/rodas5p-core/src/polynomial_action.rs",
+        "crates/rodas5p-integrators/src/damped_packet.rs",
+        "crates/rodas5p-integrators/src/frg_reconstruction_goal.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "SHIFTED_STRUCTURE",
+        "parameters": {
+          "kernel": "checked-periodic",
+          "rank": 0,
+          "refresh": "every-change"
+        }
+      },
+      "recipe_id": "5dba194f8c88c0bbe1c4e5d5768b0d48fa5cecb018fb738b620e14fef89dc172",
+      "parent_recipe_id": "7b37f0c629f9ccc7a87a5af23c6805075a00451ddf41d2a7fa94ff7a5f2c8f48",
+      "mutation": [
+        {
+          "gene": "kernel",
+          "before": "generic",
+          "after": "checked-periodic"
+        }
+      ],
+      "semantic_recipe_id": "5dba194f8c88c0bbe1c4e5d5768b0d48fa5cecb018fb738b620e14fef89dc172",
+      "grammar": "SHIFTED_STRUCTURE",
+      "equations": [
+        "W=I-sigma(L0+UV^T); use checked exact Fourier/band inverse B^-1 for B=I-sigma L0.",
+        "W^-1=B^-1+sigma B^-1 U(I-sigma V^T B^-1 U)^-1 V^T B^-1 when the small Schur matrix is nonsingular.",
+        "Reject false operator declarations and singular/ill-conditioned Schur admission; retain original residual b-Wx and charge transforms/setup/small solve."
+      ],
+      "module_ports": [
+        "crates/vigilode/src/imex_spatial.rs",
+        "crates/rodas5p-core/src/low_rank_bordered.rs",
+        "crates/rodas5p-integrators/src/rdi_bordered_imex.rs",
+        "crates/vigilode/src/graph_schur.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "KRYLOV_TRANSPORT",
+        "parameters": {
+          "recycle_dimension": 0,
+          "refresh": "every-shift",
+          "inner_fraction": "1/20"
+        }
+      },
+      "recipe_id": "0f0cae7182b1ab0f47355d067d08634348cbfcacab1bfeb34d4f1355fc565428",
+      "parent_recipe_id": "5f4315baf824af474aca4aba1fe0a527187a03eb585e3ebba4271618abcee1eb",
+      "mutation": [
+        {
+          "gene": "inner_fraction",
+          "before": "1/10",
+          "after": "1/20"
+        }
+      ],
+      "semantic_recipe_id": "dd9d6029c1767e236881bb05c0bb96735052d34707ce5397051851a40ce2a645",
+      "grammar": "KRYLOV_TRANSPORT",
+      "equations": [
+        "For W_sigma=I-sigma L, transport physical images W_sigma U=U-sigma LU only when the immutable L identity and physical basis agree.",
+        "Compute x0=U (W_sigma U)^dagger b and solve the remaining true residual; keep transpose/orthogonalization/vector/cache/refresh work.",
+        "Allocate inner tolerance from a proved output sensitivity or retain conservative native tolerance; iteration count alone is no cost reward.",
+        "For recycle_dimension=0 use an explicit non-recycling solve_gmres bypass; all refresh genes are inactive by this recipe definition. For positive dimensions, implement actual carried-basis/image identity checks."
+      ],
+      "module_ports": [
+        "crates/rodas5p-core/src/resolvent_transport.rs",
+        "crates/rodas5p-krylov/src/shared_basis.rs",
+        "crates/rodas5p-krylov/src/gcrodr.rs",
+        "crates/rodas5p-integrators/src/frg_inner_budget.rs",
+        "crates/rodas5p-krylov/src/gmres.rs",
+        "crates/rodas5p-krylov/src/lib.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "PHI_SOURCE",
+        "parameters": {
+          "action": "leja",
+          "degree": 8,
+          "source_order": 3
+        }
+      },
+      "recipe_id": "c3615910066bca4fd3eb3e853b9e52efffc73a376d6cd22ffe23689574e54198",
+      "parent_recipe_id": "e82d46af2c584029483f6e6738e2e064238e69866c758c4e1560e97e3d60e100",
+      "mutation": [
+        {
+          "gene": "source_order",
+          "before": 1,
+          "after": 3
+        }
+      ],
+      "semantic_recipe_id": "c3615910066bca4fd3eb3e853b9e52efffc73a376d6cd22ffe23689574e54198",
+      "grammar": "PHI_SOURCE",
+      "equations": [
+        "For y'=Ly+N(t,y), y(t+h)=exp(hL)y+integral_0^h exp((h-s)L)N(t+s,y(t+s)) ds.",
+        "Interpolate the nonlinear/source remainder using actual DOPRI/ROS/ARK stage data; phi_j(hL) actions realize the resulting polynomial-source integral.",
+        "Record source interpolation, phi action, truncation and roundoff errors separately; source ownership and nonnormal growth witnesses must hold."
+      ],
+      "module_ports": [
+        "crates/rodas5p-core/src/leja_action.rs",
+        "crates/rodas5p-core/src/taylor_phi_total.rs",
+        "crates/rodas5p-core/src/polynomial_action.rs",
+        "crates/rodas5p-integrators/src/damped_packet.rs",
+        "crates/rodas5p-integrators/src/frg_reconstruction_goal.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    }
+  ],
+  "discarded_inactive_aliases": [
+    {
+      "grammar": "KRYLOV_TRANSPORT",
+      "recipe": {
+        "family": "KRYLOV_TRANSPORT",
+        "parameters": {
+          "recycle_dimension": 0,
+          "refresh": "current-image",
+          "inner_fraction": "1/10"
+        }
+      },
+      "recipe_id": "3eda2c20b00c8a4933f9402e529cd677850f9b3394c2901a464e248d8a4d6f46",
+      "semantic_recipe_id": "7cabd22fad96ef7c3a37b5e0f34c825dcab1faf009cc20aea9b4e1415ce49d5b",
+      "reason": "declared inactive-parameter alias"
+    },
+    {
+      "grammar": "KRYLOV_TRANSPORT",
+      "recipe": {
+        "family": "KRYLOV_TRANSPORT",
+        "parameters": {
+          "recycle_dimension": 0,
+          "refresh": "residual-trigger",
+          "inner_fraction": "1/10"
+        }
+      },
+      "recipe_id": "639ddb283d7f6b206f385db57ab5c109d3b13e004bf80dcc1e2f20a8b3900919",
+      "semantic_recipe_id": "7cabd22fad96ef7c3a37b5e0f34c825dcab1faf009cc20aea9b4e1415ce49d5b",
+      "reason": "declared inactive-parameter alias"
+    },
+    {
+      "grammar": "KRYLOV_TRANSPORT",
+      "recipe": {
+        "family": "KRYLOV_TRANSPORT",
+        "parameters": {
+          "recycle_dimension": 0,
+          "refresh": "current-image",
+          "inner_fraction": "1/5"
+        }
+      },
+      "recipe_id": "253c42fd0bdd4ab066391698f2c41800c8b48b4cea533a7ad1d8ff61a339858a",
+      "semantic_recipe_id": "0c27c4f36b546a5efb03c532e0bf23cd2fbcd552909d53dbd5079a62afda6a83",
+      "reason": "declared inactive-parameter alias"
+    },
+    {
+      "grammar": "KRYLOV_TRANSPORT",
+      "recipe": {
+        "family": "KRYLOV_TRANSPORT",
+        "parameters": {
+          "recycle_dimension": 0,
+          "refresh": "residual-trigger",
+          "inner_fraction": "1/5"
+        }
+      },
+      "recipe_id": "0ae674b5f4864fdc34071912963a6a174e0fb31690d986664736ee00f3aa46ab",
+      "semantic_recipe_id": "0c27c4f36b546a5efb03c532e0bf23cd2fbcd552909d53dbd5079a62afda6a83",
+      "reason": "declared inactive-parameter alias"
+    }
+  ],
+  "native_trials": 0,
+  "performance_updates": 0,
+  "actual_budgeted_choice": false,
+  "meaning": "Bounded construction proposals. Selection and actual native trials are later R8/C5 events."
+}

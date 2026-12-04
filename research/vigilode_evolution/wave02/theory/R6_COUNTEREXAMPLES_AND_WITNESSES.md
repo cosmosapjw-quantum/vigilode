@@ -1,0 +1,6 @@
+# Wave02 R6 — Counterexamples & Refutation Witnesses
+
+- **`W-W2-01`** (SHIFTED_STRUCTURE #01 (0882fbea), #04 (6245a8cb)): kernel='generic' with rank in {1,2} lacks a fast structured B^-1; splitting L = L0 + U V^T over generic CSC LU strictly adds r extra backsolves per shift prepare + r^3 Schur + 4rn flops per stage over rank=0 generic seed. → **`REFUTED_THEORY_GATE`**
+- **`W-W2-02`** (KRYLOV_TRANSPORT #11 (0f0cae71)): inner_fraction=1/20 at recycle_dimension=0 halves inner GMRES tolerance (tol_p11 = 0.5 * tol_seed) at identical outer ARK43 accuracy, guaranteeing matvecs(#11) >= matvecs(seed). → **`REFUTED_THEORY_GATE`**
+- **`W-W2-03`** (PHI_SOURCE #06 (45d06854)): action='laguerre', degree=8, source_order=1: Laguerre recurrence lacks roundoff propagation bound (EstimateOnly in polynomial_action.rs), global order is capped at 1, and truncation bound e^(L'/2) q^9 exceeds 1.0 for all scales L' in [1..16] once h*rho >= 50. → **`REFUTED_THEORY_GATE`**
+- **`W-W2-04`** (PHI_SOURCE #09 (a0d9755e)): action='leja', degree=12, source_order=1: raising polynomial degree 8 -> 12 increases per-step matvecs by +50% while leaving global ODE convergence order capped at 1 (O(h)) for any nonzero N(t,y). → **`REFUTED_THEORY_GATE`**

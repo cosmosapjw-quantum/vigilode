@@ -1,0 +1,46 @@
+{
+  "schema": "vigilode-evo-wave02-r1-contract-v1",
+  "wave": "W2",
+  "purpose": "Optimize exact shifted operators and transport with fixed original stage targets and full-cost ablations.",
+  "grammars": [
+    "SHIFTED_STRUCTURE",
+    "KRYLOV_TRANSPORT",
+    "PHI_SOURCE"
+  ],
+  "proposal_denominator": 12,
+  "discarded_inactive_aliases": 4,
+  "implementation_budget": 3,
+  "caps": {
+    "wave_wall_seconds": 7200,
+    "native_seconds": 120,
+    "memory_gib": 8,
+    "max_attempts": 10000,
+    "build_jobs": 4,
+    "numerical_threads": 1
+  },
+  "accuracy_contract": {
+    "targets": [
+      0.0001,
+      1e-06,
+      1e-08
+    ],
+    "calibration_grid": [
+      0.0001,
+      3e-05,
+      1e-05,
+      3e-06,
+      1e-06,
+      3e-07,
+      1e-07,
+      3e-08,
+      1e-08,
+      3e-09,
+      1e-09
+    ],
+    "norm": "max over requested clock of ||y - y_ref||_2 / max(||y_ref||_2, 1e-30)",
+    "proxy_gate": "d <= target/100, E + d <= target, max(E + d) / min(E - d) <= 1.25",
+    "holdout_learning": false
+  },
+  "original_G0_unchanged": true,
+  "timing_authority": "diagnostic_only"
+}

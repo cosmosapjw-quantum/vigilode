@@ -1,0 +1,91 @@
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1035:19
+     |
+ 788 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1035 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running tests/evo_wave02_alloc_contracts.rs (target/debug/deps/evo_wave02_alloc_contracts-f899dc9146a0f767)
+
+running 3 tests
+test vg1_kt05_and_kt_pooled0_hot_loop_zero_allocations ... FAILED
+test vg1_ps12_and_ps_seed_step_into_zero_allocations ... FAILED
+test vg1_ss07_prepare_and_solve_zero_allocations ... FAILED
+
+failures:
+
+---- vg1_kt05_and_kt_pooled0_hot_loop_zero_allocations stdout ----
+
+thread 'vg1_kt05_and_kt_pooled0_hot_loop_zero_allocations' (2706364) panicked at crates/rodas5p-integrators/tests/evo_wave02_alloc_contracts.rs:125:88:
+called `Result::unwrap()` on an `Err` value: InvalidInput("C1_RED_UNIMPLEMENTED: KrylovTransportW2Linear::new")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- vg1_ps12_and_ps_seed_step_into_zero_allocations stdout ----
+
+thread 'vg1_ps12_and_ps_seed_step_into_zero_allocations' (2706365) panicked at crates/rodas5p-integrators/tests/evo_wave02_alloc_contracts.rs:174:56:
+called `Result::unwrap()` on an `Err` value: InvalidInput("C1_RED_UNIMPLEMENTED: PhiSourceWorkspace::new")
+
+---- vg1_ss07_prepare_and_solve_zero_allocations stdout ----
+
+thread 'vg1_ss07_prepare_and_solve_zero_allocations' (2706366) panicked at crates/rodas5p-integrators/tests/evo_wave02_alloc_contracts.rs:90:77:
+called `Result::unwrap()` on an `Err` value: InvalidInput("C1_RED_UNIMPLEMENTED: ShiftedStructureBandLinear::from_sparse_tridiagonal")
+
+
+failures:
+    vg1_kt05_and_kt_pooled0_hot_loop_zero_allocations
+    vg1_ps12_and_ps_seed_step_into_zero_allocations
+    vg1_ss07_prepare_and_solve_zero_allocations
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p rodas5p-integrators --test evo_wave02_alloc_contracts`
+     Running tests/evo_wave02_contracts.rs (target/debug/deps/evo_wave02_contracts-a1ec4cb5e3f42be7)
+
+running 4 tests
+test kt05_kt_pooled0_kt_seed_modes_mutation_guard_and_gcrodr0_rejection ... FAILED
+test ps12_opitz_bit_identity_dense_enclosure_crosscheck_and_nonnormal_witness ... FAILED
+test ps12_order3_zero_l_nonstiff_stiff_dense_and_fatal_callback_atomicity ... FAILED
+test ss07_admits_tridiagonal_matches_sparse_direct_and_refuses_cyclic_or_singular ... FAILED
+
+failures:
+
+---- kt05_kt_pooled0_kt_seed_modes_mutation_guard_and_gcrodr0_rejection stdout ----
+
+thread 'kt05_kt_pooled0_kt_seed_modes_mutation_guard_and_gcrodr0_rejection' (2706368) panicked at crates/rodas5p-integrators/tests/evo_wave02_contracts.rs:208:6:
+KT-seed: InvalidInput("C1_RED_UNIMPLEMENTED: KrylovTransportW2Linear::new")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- ps12_opitz_bit_identity_dense_enclosure_crosscheck_and_nonnormal_witness stdout ----
+
+thread 'ps12_opitz_bit_identity_dense_enclosure_crosscheck_and_nonnormal_witness' (2706369) panicked at crates/rodas5p-integrators/tests/evo_wave02_contracts.rs:326:91:
+called `Result::unwrap()` on an `Err` value: InvalidInput("C1_RED_UNIMPLEMENTED: stack_opitz_divided_differences_certified")
+
+---- ps12_order3_zero_l_nonstiff_stiff_dense_and_fatal_callback_atomicity stdout ----
+
+thread 'ps12_order3_zero_l_nonstiff_stiff_dense_and_fatal_callback_atomicity' (2706370) panicked at crates/rodas5p-integrators/tests/evo_wave02_contracts.rs:470:56:
+called `Result::unwrap()` on an `Err` value: InvalidInput("C1_RED_UNIMPLEMENTED: PhiSourceWorkspace::new")
+
+---- ss07_admits_tridiagonal_matches_sparse_direct_and_refuses_cyclic_or_singular stdout ----
+
+thread 'ss07_admits_tridiagonal_matches_sparse_direct_and_refuses_cyclic_or_singular' (2706371) panicked at crates/rodas5p-integrators/tests/evo_wave02_contracts.rs:113:66:
+tridiag admitted: InvalidInput("C1_RED_UNIMPLEMENTED: ShiftedStructureBandLinear::from_sparse_tridiagonal")
+
+
+failures:
+    kt05_kt_pooled0_kt_seed_modes_mutation_guard_and_gcrodr0_rejection
+    ps12_opitz_bit_identity_dense_enclosure_crosscheck_and_nonnormal_witness
+    ps12_order3_zero_l_nonstiff_stiff_dense_and_fatal_callback_atomicity
+    ss07_admits_tridiagonal_matches_sparse_direct_and_refuses_cyclic_or_singular
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+error: test failed, to rerun pass `-p rodas5p-integrators --test evo_wave02_contracts`
+error: 2 targets failed:
+    `-p rodas5p-integrators --test evo_wave02_alloc_contracts`
+    `-p rodas5p-integrators --test evo_wave02_contracts`

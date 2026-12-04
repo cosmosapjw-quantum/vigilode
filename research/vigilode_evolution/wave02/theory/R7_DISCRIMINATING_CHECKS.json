@@ -1,0 +1,317 @@
+{
+  "schema": "vigilode-evo-wave02-r7-discriminating-checks-v1",
+  "stage": "R7",
+  "shifted_structure": {
+    "w_w2_01_generic_rank_dominance": [
+      {
+        "n": 64,
+        "kernel": "generic",
+        "rank": 0,
+        "extra_lu_backsolves_per_shift": 0,
+        "extra_flops_per_step_vs_rank0": 0,
+        "strictly_dominated_by_rank0": false
+      },
+      {
+        "n": 64,
+        "kernel": "generic",
+        "rank": 1,
+        "extra_lu_backsolves_per_shift": 1,
+        "extra_flops_per_step_vs_rank0": 1611,
+        "strictly_dominated_by_rank0": true
+      },
+      {
+        "n": 64,
+        "kernel": "generic",
+        "rank": 2,
+        "extra_lu_backsolves_per_shift": 2,
+        "extra_flops_per_step_vs_rank0": 3248,
+        "strictly_dominated_by_rank0": true
+      },
+      {
+        "n": 256,
+        "kernel": "generic",
+        "rank": 0,
+        "extra_lu_backsolves_per_shift": 0,
+        "extra_flops_per_step_vs_rank0": 0,
+        "strictly_dominated_by_rank0": false
+      },
+      {
+        "n": 256,
+        "kernel": "generic",
+        "rank": 1,
+        "extra_lu_backsolves_per_shift": 1,
+        "extra_flops_per_step_vs_rank0": 6411,
+        "strictly_dominated_by_rank0": true
+      },
+      {
+        "n": 256,
+        "kernel": "generic",
+        "rank": 2,
+        "extra_lu_backsolves_per_shift": 2,
+        "extra_flops_per_step_vs_rank0": 12848,
+        "strictly_dominated_by_rank0": true
+      },
+      {
+        "n": 512,
+        "kernel": "generic",
+        "rank": 0,
+        "extra_lu_backsolves_per_shift": 0,
+        "extra_flops_per_step_vs_rank0": 0,
+        "strictly_dominated_by_rank0": false
+      },
+      {
+        "n": 512,
+        "kernel": "generic",
+        "rank": 1,
+        "extra_lu_backsolves_per_shift": 1,
+        "extra_flops_per_step_vs_rank0": 12811,
+        "strictly_dominated_by_rank0": true
+      },
+      {
+        "n": 512,
+        "kernel": "generic",
+        "rank": 2,
+        "extra_lu_backsolves_per_shift": 2,
+        "extra_flops_per_step_vs_rank0": 25648,
+        "strictly_dominated_by_rank0": true
+      }
+    ],
+    "exact_margins": {
+      "nc2_nl2_max_sigma_exact": "1/8",
+      "nc2_nl2_row1_min_margin_exact": "3/4",
+      "pr2_row0_min_margin_exact": "10007/8",
+      "imex6_min_margin_float": 1.000000500037649
+    },
+    "corpus_admission": {
+      "NC2": {
+        "band_rank0_admitted": true,
+        "checked_periodic_admitted": false,
+        "reason": "2x2 tridiagonal, strict diag dominance margin=3/4"
+      },
+      "NL2": {
+        "band_rank0_admitted": true,
+        "checked_periodic_admitted": false,
+        "reason": "2x2 tridiagonal, strict diag dominance margin=3/4"
+      },
+      "PR2": {
+        "band_rank0_admitted": true,
+        "checked_periodic_admitted": false,
+        "reason": "2x2 upper bidiagonal, strict diag dominance margin=10007/8"
+      },
+      "IMEX-5": {
+        "band_rank0_admitted": false,
+        "checked_periodic_admitted": true,
+        "reason": "1D periodic cyclic corners (0,n-1) and (n-1,0) violate rank=0 band"
+      },
+      "IMEX-6": {
+        "band_rank0_admitted": true,
+        "checked_periodic_admitted": false,
+        "reason": "n=256 inhomogeneous tridiagonal rank=0, min row diag dominance margin=1.000001 > 0"
+      },
+      "H03": {
+        "band_rank0_admitted": true,
+        "checked_periodic_admitted": false,
+        "reason": "n=64 diagonal negative"
+      },
+      "H05": {
+        "band_rank0_admitted": true,
+        "checked_periodic_admitted": false,
+        "reason": "n=32 upper bidiagonal"
+      },
+      "H06": {
+        "band_rank0_admitted": false,
+        "checked_periodic_admitted": false,
+        "reason": "time-varying L(t)"
+      },
+      "H07": {
+        "band_rank0_admitted": false,
+        "checked_periodic_admitted": true,
+        "reason": "1D periodic cyclic corners"
+      },
+      "H08": {
+        "band_rank0_admitted": false,
+        "checked_periodic_admitted": true,
+        "reason": "2D periodic stencil (|i-j| > 1)"
+      },
+      "H09": {
+        "band_rank0_admitted": false,
+        "checked_periodic_admitted": false,
+        "reason": "2D variable-coefficient periodic (both rank=0 band and constant periodic refuse)"
+      },
+      "H10": {
+        "band_rank0_admitted": false,
+        "checked_periodic_admitted": false,
+        "reason": "nonlinear stiff G(y)"
+      }
+    }
+  },
+  "krylov_transport": {
+    "c_sens_exact": "8211/50924",
+    "inner_tolerance_table": {
+      "seed_1_10": {
+        "inner_fraction_exact": "1/10",
+        "linear_rtol_factor_exact": "8211/509240",
+        "linear_rtol_factor_float": 0.016124027963239338,
+        "tol_factor_at_rtol_1e-6": 1.6124027963239338e-08,
+        "tol_factor_at_rtol_1e-8": 1.6124027963239337e-10
+      },
+      "p02_1_5": {
+        "inner_fraction_exact": "1/5",
+        "linear_rtol_factor_exact": "8211/254620",
+        "linear_rtol_factor_float": 0.032248055926478676,
+        "tol_factor_at_rtol_1e-6": 3.2248055926478675e-08,
+        "tol_factor_at_rtol_1e-8": 3.2248055926478674e-10
+      },
+      "p11_1_20": {
+        "inner_fraction_exact": "1/20",
+        "linear_rtol_factor_exact": "8211/1018480",
+        "linear_rtol_factor_float": 0.008062013981619669,
+        "tol_factor_at_rtol_1e-6": 8.062013981619669e-09,
+        "tol_factor_at_rtol_1e-8": 8.062013981619669e-11
+      }
+    },
+    "w_w2_02_monotonicity": {
+      "ratio_p11_over_seed_exact": "1/2",
+      "matvecs_p11_ge_seed_guaranteed": true,
+      "wave01_p02_kt06_prior_evidence": "wave01 performance.jsonl + C9_CAMPAIGN_SUMMARY.json: 0.995x-1.039x neutral across all train and H08 cases"
+    },
+    "subspace_projection_probe_n128": {
+      "k=2": {
+        "mean_residual_ratio_after_projection": 0.05499026511052731,
+        "min_residual_ratio_after_projection": 0.023968774631543836,
+        "final_rank": 2
+      },
+      "k=4": {
+        "mean_residual_ratio_after_projection": 0.030878770309182995,
+        "min_residual_ratio_after_projection": 0.01504655193301426,
+        "final_rank": 4
+      }
+    }
+  },
+  "phi_source": {
+    "w_w2_03_laguerre_degree8_bounds": {
+      "h_rho=10": {
+        "min_bound_over_scales_1_to_16": 0.2752487666791544,
+        "best_scale": 8.0,
+        "exceeds_1": false
+      },
+      "h_rho=50": {
+        "min_bound_over_scales_1_to_16": 1.3795762052145923,
+        "best_scale": 1.0,
+        "exceeds_1": true
+      },
+      "h_rho=100": {
+        "min_bound_over_scales_1_to_16": 1.5074915168725613,
+        "best_scale": 1.0,
+        "exceeds_1": true
+      },
+      "h_rho=500": {
+        "min_bound_over_scales_1_to_16": 1.6193388943344609,
+        "best_scale": 1.0,
+        "exceeds_1": true
+      }
+    },
+    "lagrange_quadratic_identities_exact": {
+      "theta_0": [
+        "1",
+        "0",
+        "0"
+      ],
+      "theta_half": [
+        "0",
+        "1",
+        "0"
+      ],
+      "theta_1": [
+        "0",
+        "0",
+        "1"
+      ],
+      "shortcut_d1_equals_2_dn31_minus_quarter_d2": true,
+      "ho05_strong_stiff_order3_conditions": {
+        "b2_identically_zero": true,
+        "psi_2_3_identically_zero": "a32(z)*c2 - c3^2*phi2(c3*z) = (1/2)*phi2(z/2)*(1/2) - (1/4)*phi2(z/2) == 0",
+        "psi_2_4_identically_zero": "a43(z)*c3 - c4^2*phi2(c4*z) = 2*phi2(z)*(1/2) - 1*phi2(z) == 0",
+        "sum_bi_J_psi_2i_identically_zero": true,
+        "naive_3stage_c_0_half_1_defect_detected": "b2(0) = 4*phi2(0) - 8*phi3(0) = 2/3 != 0 multiplies psi_{2,2} != 0 -> drops to order 2!"
+      }
+    },
+    "nonlinear_nonautonomous_ladders": {
+      "PS-seed_and_p09_order1": {
+        "err_16": 0.006709438891956236,
+        "err_32": 0.00331303334063347,
+        "err_64": 0.0016459986109238346,
+        "slope_16_32": 1.0180393973653732,
+        "slope_32_64": 1.0091896037657686,
+        "dense_slope_32_64": 0.9698543984592114,
+        "embedded_local_slope_32_64": null
+      },
+      "p03_order2": {
+        "err_16": 0.00026184268600624777,
+        "err_32": 6.560446611836873e-05,
+        "err_64": 1.641694814908157e-05,
+        "slope_16_32": 1.996834370030412,
+        "slope_32_64": 1.9986080714434586,
+        "dense_slope_32_64": null,
+        "embedded_local_slope_32_64": null
+      },
+      "naive_3stage_c_0_half_1_order_defect": {
+        "err_16": 5.390826656600967e-05,
+        "err_32": 1.3734365009427617e-05,
+        "err_64": 3.464873097279034e-06,
+        "slope_16_32": 1.9727163092701863,
+        "slope_32_64": 1.9869157918087423,
+        "dense_slope_32_64": null,
+        "embedded_local_slope_32_64": null
+      },
+      "PS-12_order3": {
+        "err_16": 6.384033937526928e-07,
+        "err_32": 8.473930904120595e-08,
+        "err_64": 1.0900839242854978e-08,
+        "slope_16_32": 2.913365050726832,
+        "slope_32_64": 2.958592154427861,
+        "dense_slope_32_64": 2.944581057494107,
+        "embedded_local_slope_32_64": 3.0056544964691967
+      }
+    },
+    "stiff_sym_pr_ps12": {
+      "err_16": 3.3766113236975714e-07,
+      "err_32": 3.901049258493103e-08,
+      "err_64": 4.694886375890033e-09,
+      "err_128": 5.829492448284414e-10,
+      "slope_32_64": 3.0547000675881066,
+      "slope_64_128": 3.009648058625191,
+      "dense_slope_64_128": 2.9846650111452955
+    },
+    "ps12_regime_checks": {
+      "zero_partition_L_eq_0": {
+        "err_16": 9.910218847587707e-07,
+        "err_32": 1.239175562527783e-07,
+        "err_64": 1.5490796917908175e-08,
+        "err_128": 1.936375417414138e-09,
+        "slope_32_64": 2.9998973284676826,
+        "slope_64_128": 2.9999807756079533,
+        "dense_slope_64_128": 2.98921430609216
+      },
+      "stiff_sym_1e3": {
+        "err_16": 6.026840225170249e-07,
+        "err_32": 1.1910306170168149e-07,
+        "err_64": 1.9075797984560823e-08,
+        "err_128": 2.057392138397759e-09,
+        "slope_32_64": 2.64239518537145,
+        "slope_64_128": 3.2128547071006435,
+        "dense_slope_64_128": 3.4175231094449807
+      },
+      "stiff_sym_1e5": {
+        "err_16": 3.3766113236975714e-07,
+        "err_32": 3.901049258493103e-08,
+        "err_64": 4.694886375890033e-09,
+        "err_128": 5.829492448284414e-10,
+        "slope_32_64": 3.0547000675881066,
+        "slope_64_128": 3.009648058625191,
+        "dense_slope_64_128": 2.9846650111452955
+      }
+    },
+    "degree8_leja_stiffness_note": "On IMEX-5 (rho=52428.8, T=0.2), degree=8 Leja admits h*rho <= ~12 (~875 steps); on IMEX-6 (rho=200001.5, T=0.5), degree=8 requires > 8000-10000 steps; on H08 (rho=208, T=0.2), degree=8 converges in ~10-20 steps."
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "schema": "vigilode-evo-wave02-c4-budget-v1",
+  "stage": "C4",
+  "wave": "W2",
+  "caps": {
+    "wave_wall_seconds": 7200,
+    "per_native_invocation_seconds": 120,
+    "memory_gib": 8,
+    "max_attempts": 10000,
+    "cargo_build_jobs": 4,
+    "numerical_threads": 1,
+    "cpu_pin": "taskset -c 0"
+  },
+  "estimated_wall_budget_breakdown_seconds": {
+    "calibration_sweep_5_train_cases": 180,
+    "paired_train_blocks_dedup_fresh_reuse": 1200,
+    "diagnostic_H03_to_H10_sweep_and_H08_blocks": 120,
+    "external_16_job_comparison": 180,
+    "total_estimated_seconds": 1680,
+    "safety_margin_below_7200s": 5520
+  },
+  "checkpointing": {
+    "enabled": true,
+    "file": "research/vigilode_evolution/wave02/campaigns/paired_checkpoint.jsonl",
+    "fsync_each_cell": true
+  },
+  "two_commit_clean_exec_sha_discipline": true,
+  "timing_authority": "diagnostic_only"
+}

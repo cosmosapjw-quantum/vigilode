@@ -1,0 +1,74 @@
+{
+  "schema": "vigilode-evo-wave02-c1-contract-v1",
+  "stage": "C1",
+  "wave": "W2",
+  "selected_candidates": [
+    {
+      "label": "SS-07",
+      "recipe_id": "248a3c00d4a6a02ce92c0287c1cb69ac3a774d548e3291cf585813587cec5462",
+      "grammar": "SHIFTED_STRUCTURE",
+      "parameters": {"kernel": "band-lowrank", "rank": 0, "refresh": "every-change"},
+      "seed_label": "SS-seed",
+      "seed_recipe_id": "7b37f0c629f9ccc7a87a5af23c6805075a00451ddf41d2a7fa94ff7a5f2c8f48",
+      "rust_type": "ShiftedStructureBandLinear",
+      "required_contracts": [
+        "Exact tridiagonal |i-j|<=1 CSC extraction; refuses off-band/cyclic stencils without silent fallback",
+        "Consumes rodas5p_core::low_rank_bordered::{LowRankBorderedPreconditioner, LowRankApplyWorkspace} with rank=0",
+        "Certifies original-CSC live residual ||b - (u - sigma*L*u)||_2 <= tol before mutating output u",
+        "Invalidates factors cleanly on non-diagonally-dominant or singular shifts",
+        "VG-1 zero hot-loop heap allocations in prepare_shifted and solve_shifted_into",
+        "Matches SparseDirectImexLinear ARK43 trajectory to < 1e-12 relative L2 on tridiagonal problems"
+      ]
+    },
+    {
+      "label": "KT-05",
+      "recipe_id": "58617e31d59965e364c29df04e83697aa7317789918146a63430b5a80be3a308",
+      "grammar": "KRYLOV_TRANSPORT",
+      "parameters": {"recycle_dimension": 4, "refresh": "every-shift", "inner_fraction": "1/10"},
+      "seed_label": "KT-seed",
+      "seed_recipe_id": "5f4315baf824af474aca4aba1fe0a527187a03eb585e3ebba4271618abcee1eb",
+      "unconfounded_control_label": "KT-pooled-0",
+      "rust_type": "KrylovTransportW2Linear",
+      "required_contracts": [
+        "Three explicit modes: SeedBypass (solve_gmres, k=0), PooledNoRecycle (solve_gmres_into + pre-sized GmresWorkspace, k=0), PhysicalTransport (k=4, every-shift QR refresh)",
+        "Active inner_fraction=1/10 scaled by exact ARK43 c_sens = 8211/50924",
+        "Live stage-1 operator mismatch check invalidates basis cleanly when L mutates",
+        "Passes Some(&carry.x0) directly into solve_gmres_into for live true-residual certification",
+        "VG-1 zero hot-loop heap allocations after workspace pre-sizing for both KT-05 and KT-pooled-0",
+        "GCRO-DR(0) negative control explicitly rejected by rodas5p_krylov::solve_gcrodr"
+      ]
+    },
+    {
+      "label": "PS-12",
+      "recipe_id": "c3615910066bca4fd3eb3e853b9e52efffc73a376d6cd22ffe23689574e54198",
+      "grammar": "PHI_SOURCE",
+      "parameters": {"action": "leja", "degree": 8, "source_order": 3},
+      "seed_label": "PS-seed",
+      "seed_recipe_id": "e82d46af2c584029483f6e6738e2e064238e69866c758c4e1560e97e3d60e100",
+      "rust_type": "PhiSourceWorkspace",
+      "required_contracts": [
+        "Exact CSC symmetry L == L^T and outward Gershgorin spec(L) in [-rho, -lambda] with lambda >= 0; refuses non-symmetric or positive-spectrum L cleanly",
+        "Consumes leja_points_with_setup_work, leja_node_bounds_with_setup_work, leja_suffix_bounds_with_setup_work and directed::* outward arithmetic",
+        "Stack-fixed zero-alloc Opitz certified divided differences bit-identical to leja_divided_differences_certified",
+        "Sparse O(nnz) Newton-Leja action cross-validated to < 1e-14 rel L2 against dense leja_phi_action_enclosed_with_workspace",
+        "Records truncation_bound, divided_difference_bound, recurrence_bound, summation_bound, and source_interpolation_defect separately",
+        "4-stage strong-stiff-order-3 VoC ETD3RK (c=(0, 1/2, 1/2, 1)) verified order ~3.0 on zero-L, nonstiff nonlinear, stiff symmetric PR, and continuous VoC dense output; PS-seed verified order ~1.0",
+        "VG-1 zero hot-loop heap allocations in PhiSourceWorkspace::step_into",
+        "Transactional FatalCallback preserves committed prefix, WorkCounters, and retained_segments == 0",
+        "taylor_phi_total::certify_fused_phi_total nonnormal transient growth witness verified in contract tests"
+      ]
+    }
+  ],
+  "frozen_protected_paths": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "EVOLUTION_SSOT.json",
+    "EVOLUTION_SSOT.md",
+    "RDI_SSOT.json",
+    "RDI_SSOT.md",
+    "crates/vigilode/examples/rdi_profile/**",
+    "research/vigilode_evolution/20261204/**",
+    "research/vigilode_evolution/wave01/**",
+    "research/vigilode_rdi/**"
+  ]
+}

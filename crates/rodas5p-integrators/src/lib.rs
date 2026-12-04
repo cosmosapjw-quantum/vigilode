@@ -175,6 +175,7 @@ pub use g3_composite_fastlane::{
 // Partitioned IMEX-Rosenbrock ARK4(3)6L[2]SA driver (WS-3), opt-in.
 /// Opt-in VIGILODE-EVO-v1.0 wave01 native consumers (RESIDUAL_LIFT and KRYLOV_TRANSPORT).
 pub mod evo_wave01;
+pub mod evo_wave02;
 pub mod imex_rosenbrock;
 /// Opt-in RDI K2 fixed declared band/low-rank IMEX kernel.
 pub mod rdi_bordered_imex;

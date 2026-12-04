@@ -1,0 +1,47 @@
+{
+  "schema": "vigilode-evo-wave02-c2-equation-map-v1",
+  "stage": "C2",
+  "mappings": [
+    {
+      "candidate": "SS-07",
+      "equation": "W_sigma = I - sigma * tridiag(sub, diag, sup); factor via LowRankBorderedPreconditioner(rank=0); solve W_sigma u = b via apply_with_workspace; verify ||b - (u - sigma L_csc u)||_2 <= tol",
+      "symbol": "rodas5p_integrators::evo_wave02::ShiftedStructureBandLinear",
+      "core_dependencies": [
+        "rodas5p_core::low_rank_bordered::LowRankBorderedPreconditioner",
+        "rodas5p_core::low_rank_bordered::LowRankApplyWorkspace"
+      ]
+    },
+    {
+      "candidate": "KT-05",
+      "equation": "C_sigma = U - sigma V (V = L U, k <= 4), C_sigma = Q R; x0 = U R^-1 Q^T b; stage-1 live mismatch gate; solve_gmres_into(..., Some(&x0), ...) with pre-sized GmresWorkspace::with_ls_workspace()",
+      "symbol": "rodas5p_integrators::evo_wave02::KrylovTransportW2Linear",
+      "core_dependencies": [
+        "rodas5p_krylov::solve_gmres",
+        "rodas5p_krylov::solve_gmres_into",
+        "rodas5p_krylov::GmresWorkspace::with_ls_workspace",
+        "rodas5p_integrators::evo_wave01::ark43_stage_sensitivity_factor"
+      ]
+    },
+    {
+      "candidate": "KT-pooled-0",
+      "equation": "recycle_dimension = 0, no carried basis/image/refresh, solve_gmres_into(..., None, ...) with identical pre-sized GmresWorkspace::with_ls_workspace()",
+      "symbol": "rodas5p_integrators::evo_wave02::KrylovTransportW2Linear (KrylovTransportW2Mode::PooledNoRecycle)",
+      "core_dependencies": [
+        "rodas5p_krylov::solve_gmres_into",
+        "rodas5p_krylov::GmresWorkspace::with_ls_workspace"
+      ]
+    },
+    {
+      "candidate": "PS-12",
+      "equation": "4-stage strong-stiff-order-3 VoC ETD3RK on c=(0,1/2,1/2,1): Y2 = phi0(hL/2)y + (h/2)phi1(hL/2)N1; Y3 = Y2 + (h/2)phi2(hL/2)(N2-N1); Y4 = phi0(hL)y + h phi1(hL)N1 + 2h phi2(hL)(N3-N1); d1 = -3N1+4N3-N4, d2 = 4(N1-2N3+N4); y_{n+1} = Y4 + h(phi3(hL) - (1/4)phi2(hL)) d2; dense(theta) = phi0(theta hL)y + (theta h)phi1 N1 + (theta^2 h)phi2 d1 + (theta^3 h)phi3 d2",
+      "symbol": "rodas5p_integrators::evo_wave02::PhiSourceWorkspace",
+      "core_dependencies": [
+        "rodas5p_core::leja_action::leja_points_with_setup_work",
+        "rodas5p_core::leja_action::leja_node_bounds_with_setup_work",
+        "rodas5p_core::leja_action::leja_suffix_bounds_with_setup_work",
+        "rodas5p_core::leja_action::leja_divided_differences_certified",
+        "rodas5p_core::directed::{Interval, add_down, add_up, sub_down, sub_up, mul_down, mul_up, div_down, div_up, exp_interval, sqrt_up}"
+      ]
+    }
+  ]
+}

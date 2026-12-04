@@ -1,0 +1,39 @@
+{
+  "schema": "vigilode-evo-wave02-r9-binding-v1",
+  "stage": "R9",
+  "target_rust_module": "crates/rodas5p-integrators/src/evo_wave02.rs",
+  "bindings": [
+    {
+      "label": "SS-07",
+      "recipe_id": "248a3c00d4a6a02ce92c0287c1cb69ac3a774d548e3291cf585813587cec5462",
+      "rust_type": "ShiftedStructureBandLinear",
+      "trait_impl": "ImexStiffLinear",
+      "consumed_core_modules": [
+        "rodas5p_core::low_rank_bordered::{LowRankBorderedPreconditioner, LowRankApplyWorkspace}"
+      ],
+      "driver": "ImexRosenbrockWorkspace::integrate_sampled_dense_observed"
+    },
+    {
+      "label": "KT-05 & KT-pooled-0",
+      "recipe_id": "58617e31d59965e364c29df04e83697aa7317789918146a63430b5a80be3a308",
+      "rust_type": "KrylovTransportW2Linear",
+      "trait_impl": "ImexStiffLinear",
+      "consumed_core_modules": [
+        "rodas5p_krylov::{solve_gmres, solve_gmres_into, GmresWorkspace::with_ls_workspace}",
+        "crate::evo_wave01::ark43_stage_sensitivity_factor"
+      ],
+      "driver": "ImexRosenbrockWorkspace::integrate_sampled_dense_observed"
+    },
+    {
+      "label": "PS-12 & PS-seed",
+      "recipe_id": "c3615910066bca4fd3eb3e853b9e52efffc73a376d6cd22ffe23689574e54198",
+      "rust_type": "PhiSourceWorkspace",
+      "trait_impl": "standalone adaptive/fixed ETD-Leja workspace",
+      "consumed_core_modules": [
+        "rodas5p_core::leja_action::{leja_points_with_setup_work, leja_node_bounds_with_setup_work, leja_divided_differences_certified, CertifiedLejaCoeffCache, LejaSetupWork}",
+        "rodas5p_core::directed::{Interval, add_up, sub_down, mul_up, mul_down}"
+      ],
+      "driver": "PhiSourceWorkspace::integrate_sampled_observed"
+    }
+  ]
+}

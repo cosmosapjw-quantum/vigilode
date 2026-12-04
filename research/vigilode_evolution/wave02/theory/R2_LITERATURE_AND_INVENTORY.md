@@ -1,0 +1,6 @@
+# Wave02 R2 — Primary Asset Inventory & Module Consumption Map
+
+Audited all `1242` tracked Rust files across 9 crates and all 26 module groups (`M01–M26`) for `wave02`:
+- **`SHIFTED_STRUCTURE` (`M05`, `M20`)**: Directly consumes `rodas5p_core::low_rank_bordered::{LowRankBorderedPreconditioner, LowRankApplyWorkspace}` (`rank=0`) for `SS-07`. `graph_schur.rs` (cubic pencil) is non-applicable to general tridiagonal IMEX; `imex_spatial.rs` (`#10`) is already verified in P0 and deferred under `implementation_budget=3`.
+- **`KRYLOV_TRANSPORT` (`M04`, `M06`, `M10`)**: Directly consumes `rodas5p_krylov::{solve_gmres, solve_gmres_into, GmresWorkspace::with_ls_workspace, solve_gcrodr}` and `evo_wave01::ark43_stage_sensitivity_factor` (`c_sens = 8211/50924`).
+- **`PHI_SOURCE` (`M08`, `M11`, `M13`)**: Directly consumes `rodas5p_core::leja_action::{leja_points_with_setup_work, leja_node_bounds_with_setup_work, leja_divided_differences_certified, CertifiedLejaCoeffCache, leja_phi_action_enclosed_with_workspace}` and `taylor_phi_total::certify_fused_phi_total` (nonnormal witness). `damped_packet.rs` is restricted to `CollectiveModel` rotating-frame cubic equations and left unused with explicit domain justification.

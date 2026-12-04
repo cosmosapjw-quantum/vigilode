@@ -1,0 +1,253 @@
+{
+  "schema": "vigilode-evo-wave02-r8-selection-v1",
+  "stage": "R8",
+  "proposal_denominator": 12,
+  "discarded_inactive_aliases": 4,
+  "implementation_budget": 3,
+  "selected_native_count": 3,
+  "refuted_theory_gate_count": 5,
+  "rejected_prior_evidence_count": 1,
+  "deferred_budget_count": 3,
+  "selected_candidates": [
+    {
+      "index": 5,
+      "recipe_id": "58617e31d59965e364c29df04e83697aa7317789918146a63430b5a80be3a308",
+      "grammar": "KRYLOV_TRANSPORT",
+      "parameters": {
+        "recycle_dimension": 4,
+        "refresh": "every-shift",
+        "inner_fraction": "1/10"
+      },
+      "disposition": "SELECTED_NATIVE_C1_C10",
+      "selected_for_native_c1_c10": true,
+      "reason": "Candidate 2/3 (KT-05): recycle_dimension=4 matching ARK43's 4 prior implicit stages; paired vs KT-seed AND unconfounded KT-pooled-0."
+    },
+    {
+      "index": 7,
+      "recipe_id": "248a3c00d4a6a02ce92c0287c1cb69ac3a774d548e3291cf585813587cec5462",
+      "grammar": "SHIFTED_STRUCTURE",
+      "parameters": {
+        "kernel": "band-lowrank",
+        "rank": 0,
+        "refresh": "every-change"
+      },
+      "disposition": "SELECTED_NATIVE_C1_C10",
+      "selected_for_native_c1_c10": true,
+      "reason": "Candidate 1/3 (SS-07): Exact O(n) tridiagonal rank=0 band solver via LowRankBorderedPreconditioner with live CSC residual check."
+    },
+    {
+      "index": 12,
+      "recipe_id": "c3615910066bca4fd3eb3e853b9e52efffc73a376d6cd22ffe23689574e54198",
+      "grammar": "PHI_SOURCE",
+      "parameters": {
+        "action": "leja",
+        "degree": 8,
+        "source_order": 3
+      },
+      "disposition": "SELECTED_NATIVE_C1_C10",
+      "selected_for_native_c1_c10": true,
+      "reason": "Candidate 3/3 (PS-12): Certified sparse Newton-Leja degree=8 ETD3RK quadratic source lift (order 1->3, VoC dense order 3, separate error components)."
+    }
+  ],
+  "required_seed_baselines": [
+    {
+      "grammar": "SHIFTED_STRUCTURE",
+      "label": "SS-seed",
+      "recipe_id": "7b37f0c629f9ccc7a87a5af23c6805075a00451ddf41d2a7fa94ff7a5f2c8f48",
+      "parameters": {
+        "kernel": "generic",
+        "rank": 0,
+        "refresh": "every-change"
+      }
+    },
+    {
+      "grammar": "KRYLOV_TRANSPORT",
+      "label": "KT-seed",
+      "recipe_id": "5f4315baf824af474aca4aba1fe0a527187a03eb585e3ebba4271618abcee1eb",
+      "parameters": {
+        "recycle_dimension": 0,
+        "refresh": "every-shift",
+        "inner_fraction": "1/10"
+      }
+    },
+    {
+      "grammar": "PHI_SOURCE",
+      "label": "PS-seed",
+      "recipe_id": "e82d46af2c584029483f6e6738e2e064238e69866c758c4e1560e97e3d60e100",
+      "parameters": {
+        "action": "leja",
+        "degree": 8,
+        "source_order": 1
+      }
+    }
+  ],
+  "mandatory_unconfounded_ablation_control": {
+    "label": "KT-pooled-0",
+    "grammar": "KRYLOV_TRANSPORT",
+    "purpose": "Isolates pure recycle_dimension=4 physical image transport from solve_gmres_into vs solve_gmres workspace/QR churn (wave01 C9-F01 lesson).",
+    "parameters": {
+      "recycle_dimension": 0,
+      "pooled_gmres_workspace": true,
+      "inner_fraction": "1/10"
+    }
+  },
+  "full_12_proposal_dispositions": [
+    {
+      "index": 1,
+      "recipe_id": "0882fbeab06ea145ca6b7332e2c45b4e087ebf2e98da20d176a9ab22c80a0711",
+      "grammar": "SHIFTED_STRUCTURE",
+      "parameters": {
+        "kernel": "generic",
+        "rank": 2,
+        "refresh": "every-change"
+      },
+      "disposition": "REFUTED_THEORY_GATE",
+      "selected_for_native_c1_c10": false,
+      "reason": "W-W2-01: kernel='generic' rank=2 strictly dominated in LU backsolves and flops by rank=0 generic seed."
+    },
+    {
+      "index": 2,
+      "recipe_id": "321a6a52ba90caf79ceb63fa3f17eaf8bd59c9a2629b50167dd884d61e978a23",
+      "grammar": "KRYLOV_TRANSPORT",
+      "parameters": {
+        "recycle_dimension": 0,
+        "refresh": "every-shift",
+        "inner_fraction": "1/5"
+      },
+      "disposition": "REJECTED_PRIOR_WAVE01_EVIDENCE",
+      "selected_for_native_c1_c10": false,
+      "reason": "Identical to wave01 KT-06 (321a6a52); empirically neutral 0.995x-1.039x across 65 paired train blocks."
+    },
+    {
+      "index": 3,
+      "recipe_id": "257cca5a9bacb98a42bf756a5f38f6c3a8379f49b1c3f8cc2204fd03b337387b",
+      "grammar": "PHI_SOURCE",
+      "parameters": {
+        "action": "leja",
+        "degree": 8,
+        "source_order": 2
+      },
+      "disposition": "DEFERRED_BUDGET_DOMINATED",
+      "selected_for_native_c1_c10": false,
+      "reason": "Valid order-2 ETD2RK lift, strictly dominated in order by #12 (order 3) under implementation_budget=3."
+    },
+    {
+      "index": 4,
+      "recipe_id": "6245a8cbb33f2efe4a8b4a74f1983680c947ee397e8ce8d1c409cfec6ee003cd",
+      "grammar": "SHIFTED_STRUCTURE",
+      "parameters": {
+        "kernel": "generic",
+        "rank": 1,
+        "refresh": "every-change"
+      },
+      "disposition": "REFUTED_THEORY_GATE",
+      "selected_for_native_c1_c10": false,
+      "reason": "W-W2-01: kernel='generic' rank=1 strictly dominated by rank=0 generic seed."
+    },
+    {
+      "index": 5,
+      "recipe_id": "58617e31d59965e364c29df04e83697aa7317789918146a63430b5a80be3a308",
+      "grammar": "KRYLOV_TRANSPORT",
+      "parameters": {
+        "recycle_dimension": 4,
+        "refresh": "every-shift",
+        "inner_fraction": "1/10"
+      },
+      "disposition": "SELECTED_NATIVE_C1_C10",
+      "selected_for_native_c1_c10": true,
+      "reason": "Candidate 2/3 (KT-05): recycle_dimension=4 matching ARK43's 4 prior implicit stages; paired vs KT-seed AND unconfounded KT-pooled-0."
+    },
+    {
+      "index": 6,
+      "recipe_id": "45d06854c3fda9aa106416a3d6a3aebe9fa3edcd0e3e8a8c42306b4e303e977e",
+      "grammar": "PHI_SOURCE",
+      "parameters": {
+        "action": "laguerre",
+        "degree": 8,
+        "source_order": 1
+      },
+      "disposition": "REFUTED_THEORY_GATE",
+      "selected_for_native_c1_c10": false,
+      "reason": "W-W2-03: Laguerre EstimateOnly, order-1 cap, and degree-8 truncation bound > 1 at h*rho >= 50."
+    },
+    {
+      "index": 7,
+      "recipe_id": "248a3c00d4a6a02ce92c0287c1cb69ac3a774d548e3291cf585813587cec5462",
+      "grammar": "SHIFTED_STRUCTURE",
+      "parameters": {
+        "kernel": "band-lowrank",
+        "rank": 0,
+        "refresh": "every-change"
+      },
+      "disposition": "SELECTED_NATIVE_C1_C10",
+      "selected_for_native_c1_c10": true,
+      "reason": "Candidate 1/3 (SS-07): Exact O(n) tridiagonal rank=0 band solver via LowRankBorderedPreconditioner with live CSC residual check."
+    },
+    {
+      "index": 8,
+      "recipe_id": "3031cf0ca7f92e184a82762d3ed7687e0d6becca6430e3b8b55f27230e9caeca",
+      "grammar": "KRYLOV_TRANSPORT",
+      "parameters": {
+        "recycle_dimension": 2,
+        "refresh": "every-shift",
+        "inner_fraction": "1/10"
+      },
+      "disposition": "DEFERRED_ALREADY_BUILT_WAVE01_CONTROL",
+      "selected_for_native_c1_c10": false,
+      "reason": "Already built in wave01 (evo_wave01::KT-03); retained as live cross-control without spending a new wave02 slot."
+    },
+    {
+      "index": 9,
+      "recipe_id": "a0d9755e04439907f3856e729867564cca79a8f5957b1a44f8c015c807f8f0b1",
+      "grammar": "PHI_SOURCE",
+      "parameters": {
+        "action": "leja",
+        "degree": 12,
+        "source_order": 1
+      },
+      "disposition": "REFUTED_THEORY_GATE",
+      "selected_for_native_c1_c10": false,
+      "reason": "W-W2-04: degree=12 with source_order=1 adds +50% action cost while remaining global order 1."
+    },
+    {
+      "index": 10,
+      "recipe_id": "5dba194f8c88c0bbe1c4e5d5768b0d48fa5cecb018fb738b620e14fef89dc172",
+      "grammar": "SHIFTED_STRUCTURE",
+      "parameters": {
+        "kernel": "checked-periodic",
+        "rank": 0,
+        "refresh": "every-change"
+      },
+      "disposition": "DEFERRED_P0_ESTABLISHED_BUDGET_CAP",
+      "selected_for_native_c1_c10": false,
+      "reason": "Checked periodic Fourier solver already built & verified in P0 (imex_spatial.rs); deferred under budget=3 to cover all 3 wave02 grammars."
+    },
+    {
+      "index": 11,
+      "recipe_id": "0f0cae7182b1ab0f47355d067d08634348cbfcacab1bfeb34d4f1355fc565428",
+      "grammar": "KRYLOV_TRANSPORT",
+      "parameters": {
+        "recycle_dimension": 0,
+        "refresh": "every-shift",
+        "inner_fraction": "1/20"
+      },
+      "disposition": "REFUTED_THEORY_GATE",
+      "selected_for_native_c1_c10": false,
+      "reason": "W-W2-02: inner_fraction=1/20 halves linear tolerance at recycle_dim=0, guaranteeing >= matvecs vs seed."
+    },
+    {
+      "index": 12,
+      "recipe_id": "c3615910066bca4fd3eb3e853b9e52efffc73a376d6cd22ffe23689574e54198",
+      "grammar": "PHI_SOURCE",
+      "parameters": {
+        "action": "leja",
+        "degree": 8,
+        "source_order": 3
+      },
+      "disposition": "SELECTED_NATIVE_C1_C10",
+      "selected_for_native_c1_c10": true,
+      "reason": "Candidate 3/3 (PS-12): Certified sparse Newton-Leja degree=8 ETD3RK quadratic source lift (order 1->3, VoC dense order 3, separate error components)."
+    }
+  ],
+  "g0_unchanged": true
+}

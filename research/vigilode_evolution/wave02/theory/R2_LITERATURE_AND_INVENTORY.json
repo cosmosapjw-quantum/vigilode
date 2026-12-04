@@ -1,0 +1,83 @@
+{
+  "schema": "vigilode-evo-wave02-r2-inventory-v1",
+  "rust_source_file_count": 1242,
+  "module_group_audit_M01_M26": [
+    {
+      "group": "M04",
+      "relevance": "DIRECT_CONSUMER",
+      "modules": [
+        "crates/rodas5p-krylov/src/gmres.rs",
+        "gmres_into.rs",
+        "workspace.rs",
+        "gcrodr.rs",
+        "shared_basis.rs"
+      ],
+      "wave02_role": "Consumed by KT-05 (recycle_dim=4), KT-pooled-0, KT-seed (solve_gmres bypass), and GCRO-DR(0) negative control."
+    },
+    {
+      "group": "M05",
+      "relevance": "DIRECT_CONSUMER",
+      "modules": [
+        "crates/rodas5p-core/src/low_rank_bordered.rs",
+        "crates/rodas5p-core/src/bordered.rs",
+        "crates/rodas5p-integrators/src/rdi_bordered_imex.rs",
+        "crates/vigilode/src/graph_schur.rs"
+      ],
+      "wave02_role": "LowRankBorderedPreconditioner(rank=0) + LowRankApplyWorkspace directly consumed by SS-07; graph_schur cubic solver unused (targets polynomial cubic pencils, not general tridiagonal IMEX)."
+    },
+    {
+      "group": "M06",
+      "relevance": "DIRECT_THEORY_REF",
+      "modules": [
+        "crates/rodas5p-core/src/resolvent_transport.rs"
+      ],
+      "wave02_role": "Informs physical image transport W_sigma U = U - sigma L U validity and live-residual mismatch guards."
+    },
+    {
+      "group": "M08",
+      "relevance": "DIRECT_CONSUMER",
+      "modules": [
+        "crates/rodas5p-core/src/leja_action.rs",
+        "polynomial_action.rs",
+        "taylor_phi_total.rs"
+      ],
+      "wave02_role": "leja_points_with_setup_work, leja_node_bounds_with_setup_work, leja_divided_differences_certified, CertifiedLejaCoeffCache directly consumed by PS-12 & PS-seed; cross-checked against leja_phi_action_enclosed_with_workspace; taylor_phi_total used as nonnormal growth witness."
+    },
+    {
+      "group": "M10",
+      "relevance": "DIRECT_CONSUMER",
+      "modules": [
+        "crates/rodas5p-integrators/src/frg_inner_budget.rs",
+        "crates/rodas5p-integrators/src/evo_wave01.rs"
+      ],
+      "wave02_role": "Exact ARK43 sensitivity factor c_sens = 8211/50924 scales inner_fraction for KT-05/KT-pooled-0/KT-seed."
+    },
+    {
+      "group": "M13",
+      "relevance": "NON_APPLICABLE_DOMAIN",
+      "modules": [
+        "crates/rodas5p-integrators/src/damped_packet.rs"
+      ],
+      "wave02_role": "Unused in general IVP stepper: requires rotating-frame collective cubic model (CollectiveModel), not general split N(t,y)."
+    },
+    {
+      "group": "M20",
+      "relevance": "P0_ESTABLISHED_DEFERRED",
+      "modules": [
+        "crates/vigilode/src/imex_spatial.rs"
+      ],
+      "wave02_role": "SeparableImexLinear::from_checked_sparse_periodic_diffusion already verified in P0; #10 deferred under budget=3 to avoid redundant P0 re-benchmarking."
+    },
+    {
+      "group": "M01-M03,M07,M09,M11-M12,M14-M19,M21-M26",
+      "relevance": "SUPPORT_OR_OTHER_WAVES",
+      "modules": [
+        "imex_rosenbrock.rs",
+        "directed.rs",
+        "sparse_direct.rs",
+        "output.rs"
+      ],
+      "wave02_role": "Shared infrastructure (ARK43 driver, directed rounding, SparseDirect seed, OutputSchedule); remaining specialized groups reserved for W3-W6."
+    }
+  ]
+}
