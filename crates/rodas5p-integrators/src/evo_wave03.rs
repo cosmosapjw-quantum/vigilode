@@ -625,6 +625,11 @@ impl DenseDefectRunner {
         counters: &mut WorkCounters,
     ) -> CoreResult<f64> {
         let n = self.dimension;
+        if !(h.is_finite() && h > 0.0) {
+            return Err(CoreError::InvalidInput(
+                "vg1 probe requires finite positive h".into(),
+            ));
+        }
         if y_old.len() != n
             || y_new.len() != n
             || u_stages.len() != RODAS_STAGES * n
@@ -729,8 +734,8 @@ impl PhiSourceW3Config {
     }
 }
 
-// Post-C9 subnormal-product-safe inline directed arithmetic helpers (matching evo_wave02.rs).
-const EXACT_FMA_FLOOR: f64 = 1.0e-290;
+// Post-C9 subnormal-product-safe inline directed arithmetic helpers (matching directed.rs & evo_wave02.rs).
+const EXACT_FMA_FLOOR: f64 = 1.0e-289;
 
 #[inline(always)]
 fn two_sum_err(a: f64, b: f64, s: f64) -> f64 {
@@ -849,6 +854,11 @@ fn cert_l2_upper(v: &[f64]) -> CoreResult<f64> {
 
 #[inline(always)]
 fn interval_distance_upper(point: f64, enc: Interval) -> CoreResult<f64> {
+    if !(point.is_finite() && enc.lo.is_finite() && enc.hi.is_finite()) {
+        return Err(CoreError::NonFinite(
+            "interval_distance_upper received NaN/Inf".into(),
+        ));
+    }
     let d = sub_up_inl(enc.hi, point)
         .max(0.0)
         .max(sub_up_inl(point, enc.lo).max(0.0));
@@ -1106,7 +1116,8 @@ impl PhiSourceW3Workspace {
         let center = (0.5 * (a + b)).min(0.0);
         let raw_scale = div_up(sub_up(b, a)?, 4.0)?;
         let scale = enlarge_scale_for_support(a, b, center, raw_scale)?;
-        let derivative_exp = exp_interval(b.max(0.0))?.hi;
+        let support_hi = add_up(center, mul_up(2.0, scale)?)?;
+        let derivative_exp = exp_interval(b.max(support_hi).max(0.0))?.hi;
         let (d, d_rad) =
             stack_opitz_divided_differences_certified(center, scale, self.config.degree_cap)?;
         counters.poly_coefficient_setups += 1;
@@ -1318,6 +1329,11 @@ impl PhiSourceW3Workspace {
                     let n_hi = mul_up_inl(node, old);
                     let ex_lo = sub_down_inl(q_lo, n_hi);
                     let ex_hi = sub_up_inl(q_hi, n_lo);
+                    if !(ex_lo.is_finite() && ex_hi.is_finite() && next.is_finite()) {
+                        return Err(CoreError::NonFinite(
+                            "sparse Newton-Leja recurrence enclosure NaN/Inf".into(),
+                        ));
+                    }
                     let d1 = sub_up_inl(ex_hi, next).max(0.0);
                     let d2 = sub_up_inl(next, ex_lo).max(0.0);
                     self.local_defect[i] = d1.max(d2);
@@ -1445,6 +1461,26 @@ impl PhiSourceW3Workspace {
         let res = self.run_preloaded_phi(h, [true, false, false], scales, true, &mut out, counters);
         self.err_buf = out;
         res
+    }
+
+    /// Evaluate the continuous VoC dense readout of the last completed [`Self::step_into`] at
+    /// normalized coordinate `theta in [0, 1]` directly into caller buffer `out` (zero allocations).
+    pub fn eval_last_step_dense_into(
+        &mut self,
+        h: f64,
+        theta: f64,
+        y_new: &[f64],
+        out: &mut [f64],
+        counters: &mut WorkCounters,
+    ) -> CoreResult<()> {
+        if out.len() != self.dimension || y_new.len() != self.dimension {
+            return Err(CoreError::Dimension(
+                "PHI_SOURCE dense output buffer dimension mismatch".into(),
+            ));
+        }
+        self.eval_voc_dense_into(h, theta, y_new, counters)?;
+        out.copy_from_slice(&self.y_dense);
+        Ok(())
     }
 
     fn eval_voc_dense_into(
@@ -1618,6 +1654,9 @@ impl PhiSourceW3Workspace {
                     return Err(CoreError::NonFinite("PS-seed readout NaN/Inf".into()));
                 }
                 let sc = atol + rtol * y[i].abs().max(y_next.abs());
+                if !(sc.is_finite() && sc >= 0.0) {
+                    return Err(CoreError::NonFinite("PS-seed error scale NaN/Inf".into()));
+                }
                 let r = scaled_error_component(self.err_buf[i], sc);
                 sum_sq += r * r;
                 y_out[i] = y_next;
@@ -1629,6 +1668,9 @@ impl PhiSourceW3Workspace {
                     return Err(CoreError::NonFinite("PS-03 readout NaN/Inf".into()));
                 }
                 let sc = atol + rtol * y[i].abs().max(y_next.abs());
+                if !(sc.is_finite() && sc >= 0.0) {
+                    return Err(CoreError::NonFinite("PS-03 error scale NaN/Inf".into()));
+                }
                 let r = scaled_error_component(self.err_buf[i], sc);
                 sum_sq += r * r;
                 y_out[i] = y_next;
@@ -1772,8 +1814,9 @@ impl PhiSourceW3Workspace {
         let mut y_cur = y0.to_vec();
         let mut y_next = vec![0.0; n];
         let mut counters = WorkCounters::default();
-        let mut h = adaptive.initial_step.min(tf - t).max(adaptive.min_step);
         let h_max = adaptive.max_step.min(tf - t);
+        let h_min = adaptive.min_step.min(h_max);
+        let mut h = adaptive.initial_step.clamp(h_min, h_max);
         let mut h_phi_cap = h_max;
         let mut accepted = 0usize;
         let mut rejected = 0usize;
@@ -1782,11 +1825,13 @@ impl PhiSourceW3Workspace {
         let mut message = "maximum attempts reached".to_string();
 
         while t < tf && attempts < adaptive.max_attempts {
-            let mut step_h = h.min(h_phi_cap).min(tf - t);
-            if tf - (t + step_h) <= 1.0e-12 * step_h {
-                step_h = tf - t;
+            let rem = tf - t;
+            let mut step_h = h.min(h_phi_cap).min(rem);
+            let landed = rem - step_h <= 1.0e-12 * step_h || t + step_h >= tf;
+            if landed {
+                step_h = rem;
             }
-            if step_h < adaptive.min_step && step_h < tf - t {
+            if !landed && step_h < adaptive.min_step {
                 message = "step size fell below min_step".into();
                 break;
             }
@@ -1802,20 +1847,36 @@ impl PhiSourceW3Workspace {
                 &mut counters,
             ) {
                 Ok(o) => o,
-                Err(e) => {
-                    message = format!("fatal callback or numerical error: {e}");
+                Err(CoreError::FatalCallback(msg)) => {
+                    rejected += 1;
+                    counters.rejected_steps += 1;
+                    message = format!("fatal callback: {msg}");
                     break;
                 }
+                Err(CoreError::NonFinite(_)) => {
+                    rejected += 1;
+                    counters.rejected_steps += 1;
+                    counters.nonfinite_step_failures += 1;
+                    let next_h = 0.25 * step_h;
+                    if next_h < adaptive.min_step {
+                        message = "non-finite step reached min_step".into();
+                        break;
+                    }
+                    h = next_h;
+                    continue;
+                }
+                Err(err) => return Err(err),
             };
 
             if outcome.phi_rejected {
                 rejected += 1;
                 counters.rejected_steps += 1;
                 self.stats.phi_truncation_rejections += 1;
-                let h_sug = outcome
-                    .h_phi_suggested
-                    .min(0.5 * step_h)
-                    .max(adaptive.min_step);
+                let h_sug = outcome.h_phi_suggested.min(0.5 * step_h);
+                if h_sug < adaptive.min_step {
+                    message = "phi truncation step size fell below min_step".into();
+                    break;
+                }
                 h_phi_cap = h_phi_cap.min(h_sug);
                 h = h_sug;
                 continue;
@@ -1823,13 +1884,14 @@ impl PhiSourceW3Workspace {
 
             if outcome.wrms_error <= 1.0 {
                 let t_old = t;
-                let t_new = if (tf - (t + step_h)).abs() <= 1.0e-13 * tf.abs().max(1.0) {
-                    tf
-                } else {
-                    t + step_h
-                };
-                while next_sample < q_len && req_times[next_sample] <= t_new {
-                    let tq = req_times[next_sample];
+                let t_new = if landed { tf } else { t + step_h };
+                // Evaluate and stage all due requested samples atomically before committing
+                // any of them to `out_times` (transactional multi-sample dense safety).
+                let start_sample = next_sample;
+                let mut end_sample = start_sample;
+                let mut dense_err: Option<CoreError> = None;
+                while end_sample < q_len && req_times[end_sample] <= t_new {
+                    let tq = req_times[end_sample];
                     let theta = if tq == t_new {
                         1.0
                     } else if tq == t_old {
@@ -1839,34 +1901,48 @@ impl PhiSourceW3Workspace {
                     };
                     if let Err(e) = self.eval_voc_dense_into(step_h, theta, &y_next, &mut counters)
                     {
-                        message = format!("VoC dense evaluation error: {e}");
-                        self.stats.emitted_samples = out_times.len();
-                        out_states.truncate(out_times.len());
-                        return Ok(PhiSourceResult {
-                            observed: ObservedIntegrationResult {
-                                t: out_times,
-                                y: out_states,
-                                counters,
-                                success: false,
-                                message,
-                                output_clipped_steps: 0,
-                                internal_steps: accepted,
-                            },
-                            accepted_steps: accepted,
-                            rejected_steps: rejected,
-                            attempts,
-                            stats: self.stats,
-                            driver: EVO_WAVE03_PHI_SOURCE_DRIVER_ID,
-                        });
+                        dense_err = Some(e);
+                        break;
                     }
-                    out_times.push(tq);
-                    out_states[next_sample].copy_from_slice(&self.y_dense);
-                    next_sample += 1;
+                    out_states[end_sample].copy_from_slice(&self.y_dense);
+                    end_sample += 1;
                 }
+                if let Some(e) = dense_err {
+                    rejected += 1;
+                    counters.rejected_steps += 1;
+                    message = format!("VoC dense evaluation error: {e}");
+                    self.stats.emitted_samples = out_times.len();
+                    out_states.truncate(out_times.len());
+                    return Ok(PhiSourceResult {
+                        observed: ObservedIntegrationResult {
+                            t: out_times,
+                            y: out_states,
+                            counters,
+                            success: false,
+                            message,
+                            output_clipped_steps: 0,
+                            internal_steps: accepted,
+                        },
+                        accepted_steps: accepted,
+                        rejected_steps: rejected,
+                        attempts,
+                        stats: self.stats,
+                        driver: EVO_WAVE03_PHI_SOURCE_DRIVER_ID,
+                    });
+                }
+                for &tq in &req_times[start_sample..end_sample] {
+                    out_times.push(tq);
+                }
+                next_sample = end_sample;
                 y_cur.copy_from_slice(&y_next);
                 t = t_new;
                 accepted += 1;
                 counters.accepted_steps += 1;
+                if t >= tf {
+                    success = next_sample == q_len;
+                    message = "success".into();
+                    break;
+                }
                 // Gentle phi-cap relaxation to prevent rejection chatter while letting h adapt
                 if h_phi_cap < h_max {
                     h_phi_cap = (h_phi_cap * 1.01).min(h_max);
@@ -1877,19 +1953,19 @@ impl PhiSourceW3Workspace {
                 } else {
                     2.5
                 };
-                h = (step_h * fac).clamp(adaptive.min_step, h_max);
-                if t >= tf {
-                    success = next_sample == q_len;
-                    message = "success".into();
-                    break;
-                }
+                h = (step_h * fac).clamp(h_min, h_max);
             } else {
                 rejected += 1;
                 counters.rejected_steps += 1;
                 counters.local_error_failures += 1;
                 self.stats.ode_error_rejections += 1;
                 let fac = (adaptive.safety * (1.0 / outcome.wrms_error).sqrt()).clamp(0.1, 0.5);
-                h = (step_h * fac).max(adaptive.min_step);
+                let next_h = step_h * fac;
+                if next_h < adaptive.min_step {
+                    message = "ODE error rejection reached min_step".into();
+                    break;
+                }
+                h = next_h;
             }
         }
 

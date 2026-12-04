@@ -1,0 +1,87 @@
+{
+  "schema": "vigilode-evo-wave03-c9-review-v1",
+  "stage": "C9",
+  "auditor_role": "Wave03 Independent Adversarial Auditor (read-only research subagent)",
+  "auditor_conversation_id": "be88345e-6eba-4ba1-80a5-109c0c4edbd6",
+  "audited_exec_sha": "97d832c6e49e1ac3de45419b5bbf353412f5a626",
+  "initial_verdict": "BLOCKED",
+  "post_fix_verdict": "RESOLVED_FOR_C10_AFTER_SINGLE_FIX_PASS",
+  "blocker_count": 0,
+  "major_count": 2,
+  "minor_count": 5,
+  "info_count": 3,
+  "findings": [
+    {
+      "id": "C9-W3-MAJOR-01",
+      "severity": "MAJOR",
+      "location": "crates/rodas5p-integrators/src/evo_wave03.rs:1106-1109",
+      "summary": "PhiSourceW3Workspace::ensure_leja_slot computed derivative_exp = exp_interval(b.max(0.0))?.hi, omitting support_hi = add_up(center, mul_up(2.0, scale)?)? for the rightmost Leja node z_0 = center + 2*scale (regressing relative to evo_wave02.rs:1900-1901 and leja_action.rs:2335-2337 by ~1-5 ULP on zero-row-sum and ULP-slack Laplacians).",
+      "impact_on_c8": "Zero impact on all C8 trajectories and work counters (verified 5/5 bit-for-bit vector_sha256 & WorkCounters parity on IMEX-6 dd-08, IMEX-5 ps-03, H08 ps-03, H07 ps-03, and PR2 rl-04).",
+      "resolution": "FIXED in single surgical fix pass: computed support_hi = add_up(center, mul_up(2.0, scale)?)? and derivative_exp = exp_interval(b.max(support_hi).max(0.0))?.hi; added unit regression c9_regression_ps03_support_hi_sound_enclosure_and_short_span_no_panic verifying truncation_bound >= evo_wave02 on zero-row-sum Laplacian."
+    },
+    {
+      "id": "C9-W3-MAJOR-02",
+      "severity": "MAJOR",
+      "location": "crates/rodas5p-integrators/src/evo_wave03.rs:1776,1880-1885",
+      "summary": "PhiSourceW3Workspace::integrate_sampled_observed clamped proposed next step h = (step_h * fac).clamp(adaptive.min_step, h_max) before checking if t >= tf, causing an f64::clamp min>max panic on valid short forward spans 0 < tf - t0 < adaptive.min_step.",
+      "impact_on_c8": "Zero impact on C8 (all benchmark spans satisfy tf - t0 >= 0.2 >> min_step).",
+      "resolution": "FIXED in single surgical fix pass: moved if t >= tf { break; } ahead of next-step proposal and clamped with h_min = adaptive.min_step.min(h_max); verified with short-span (0.0, 1e-14) regression test."
+    },
+    {
+      "id": "C9-W3-MINOR-01",
+      "severity": "MINOR",
+      "location": "crates/rodas5p-integrators/src/evo_wave03.rs:1786-1788,1826-1830",
+      "summary": "Endpoint-snapping threshold mismatch between 1e-12*step_h stretch and 1e-13*max(|tf|,1) snap could skip up to 1e-13*max(|tf|,1) unintegrated when step_h < 1e-13 near tf.",
+      "resolution": "FIXED: unified landed flag computed before step_into so t_new = if landed { tf } else { t + step_h }."
+    },
+    {
+      "id": "C9-W3-MINOR-02",
+      "severity": "MINOR",
+      "location": "crates/rodas5p-integrators/src/evo_wave03.rs:1789-1892",
+      "summary": "Dead min_step exit after rejection clamp, non-retried NonFinite / swallowed InvalidInput, and partial sample push on multi-sample dense failure.",
+      "resolution": "FIXED: check next_h < adaptive.min_step before clamping; distinguish FatalCallback (partial break with rejected++), NonFinite (retry shrink), and Err(other) propagation; stage all due dense outputs in out_states before extending out_times atomically."
+    },
+    {
+      "id": "C9-W3-MINOR-03",
+      "severity": "MINOR",
+      "location": "crates/rodas5p-integrators/src/evo_wave03.rs:612,733,851-860,1321-1326,1620-1631",
+      "summary": "EXACT_FMA_FLOOR 1e-290 vs 1e-289 drift, missing sc.is_finite() guard, NaN masking in interval_distance_upper / recurrence enclosure, missing h > 0 check in probe_and_emit_hot_loop_for_vg1.",
+      "resolution": "FIXED: aligned EXACT_FMA_FLOOR = 1.0e-289, added finite guards in interval_distance_upper, recurrence enclosure, and step_into error scaling, and added h.is_finite() && h > 0.0 check in probe_and_emit_hot_loop_for_vg1."
+    },
+    {
+      "id": "C9-W3-MINOR-04",
+      "severity": "MINOR",
+      "location": "crates/rodas5p-integrators/tests/{evo_wave03_contracts.rs,evo_wave03_alloc_contracts.rs}",
+      "summary": "RL-04 contract test omitted explicit pure-L order-5 convergence slope and transactional rollback check; PS-03 VG-1 test omitted PS-seed and eval_voc_dense_into checks.",
+      "resolution": "FIXED: added pure-L order-5 convergence slope (>= 4.85) and fatal-callback rollback test for RL-04; exposed pub eval_last_step_dense_into and added PS-seed + dense VG-1 (0,0) assertions."
+    },
+    {
+      "id": "C9-W3-MINOR-05",
+      "severity": "MINOR",
+      "location": "crates/vigilode/examples/rdi_evo_wave03_support/mod.rs:489 & run_wave03_campaign.py:349-368",
+      "summary": "dd-* emitted derivative_permission='full_jvp_only' instead of 'full_jvp_plus_declared_sparsity_pattern'; synthetic skipped IMEX-6 calibration records omitted attempts=10000 (harmless, measured more points).",
+      "resolution": "FIXED in rdi_evo_wave03_support/mod.rs:489 (renamed to 'full_jvp_plus_declared_sparsity_pattern'); noted run_wave03_campaign.py minor behavior without altering measured C8 outputs."
+    }
+  ],
+  "verified_sound_properties": {
+    "r10_sha256_integrity": "15/15 matched",
+    "dd08_quartic_derivative_wfilter_and_non_certificate": "Verified exact (midpoint-blind bubble 2/27 > 1/16, W-filter state units, quartic witness q(1/2)=7/288)",
+    "ps03_strong_stiff_order2_and_2phi_cost": "Verified exact Hochbruck-Ostermann stiff order-2 conditions for non-commuting (L, J_N), exact 2 phi actions/step, exact L==L^T + 16*eps*rho Gershgorin slack, subnormal-product-safe div_up_inl/div_down_inl",
+    "rl04_one_sweep_omega1_and_refusal": "Verified exact work scaling (16 backsolves, 15 J_N JVPs/attempt), stiff PR2 lift, pure-L order-5 >= 4.85, mass conservation < 1e-14, strict omega!=1 refusal",
+    "zero_unsafe_and_protected_paths": "Verified (0 unsafe, 82/82 PREFLIGHT_VERIFIED, Cargo.toml/Cargo.lock/wave01/wave02 untouched)",
+    "returning_stage_client_recovery": "Verified RAII recovery across Ok, FatalCallback partial, and InvalidInput Err",
+    "c8_parity_and_callbacks": "128/128 timed cells parity_ok=true, exclusive_accounting_valid=true, dd-* full_jvp==0, error_ratio_upper<=1.25",
+    "post_fix_bit_parity_vs_exec_sha": {
+      "IMEX-6_dd-08_1e-6": {"vector_sha_match": true, "work_match": true, "accepted": 24},
+      "IMEX-5_ps-03_1e-6": {"vector_sha_match": true, "work_match": true, "accepted": 5783},
+      "H08_ps-03_1e-6": {"vector_sha_match": true, "work_match": true, "accepted": 205},
+      "H07_ps-03_1e-6": {"vector_sha_match": true, "work_match": true, "accepted": 977},
+      "PR2_rl-04_3e-9": {"vector_sha_match": true, "work_match": true, "accepted": 68}
+    },
+    "post_fix_tests": {
+      "evo_wave03_contracts": "5/5 passed",
+      "evo_wave03_alloc_contracts": "3/3 passed (0 allocs, 0 reallocs across DD-08, DD-seed, PS-03, PS-seed, eval_voc_dense_into, RL-04)",
+      "clippy_wave03_issues": 0
+    }
+  }
+}

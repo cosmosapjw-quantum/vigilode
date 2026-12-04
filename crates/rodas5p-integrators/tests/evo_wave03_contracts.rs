@@ -9,6 +9,7 @@ use rodas5p_integrators::{
     AdaptiveStepConfig, ImexSplitProblem, OdeProblem, OutputSchedule, SparseDirectImexLinear,
     SparseLinearPart,
     evo_wave01::SplitTimeDerivativeFn,
+    evo_wave02::{PhiSourceConfig, PhiSourceWorkspace},
     evo_wave03::{
         DenseDefectConfig, DenseDefectRunner, PhiSourceW3Config, PhiSourceW3Workspace,
         ResidualLiftW3Config, ResidualLiftW3Workspace, quartic_value_and_derivative_at,
@@ -592,4 +593,184 @@ fn rl04_one_sweep_lifts_stiff_pr2_preserves_pure_l_order5_mass_and_refuses_under
     assert!(s_02 > s_04 + 1.5, "RL-02 > RL-04: rl04={s_04}, rl02={s_02}");
     assert_eq!(solves_04, 2 * solves_seed);
     assert_eq!(solves_02, 3 * solves_seed);
+
+    // Pure-L order-5 convergence slope (N == 0) + transactional rollback on fatal callback
+    let l_pure = [-3.0, 1.0, 1.0, -4.0];
+    let lp_pure = dense_to_csc(2, &l_pure);
+    let prob_pure = ImexSplitProblem::new(
+        "rl04-pure-l-order5",
+        2,
+        true,
+        Arc::new(|_t, _y, out| {
+            out.fill(0.0);
+            Ok(())
+        }),
+    )
+    .unwrap()
+    .with_nonlinear_jvp(Arc::new(|_t, _y, _v, out| {
+        out.fill(0.0);
+        Ok(())
+    }));
+    // Eigenvalues of [[-3,1],[1,-4]]: lambda1 = (-7 + sqrt(5))/2, lambda2 = (-7 - sqrt(5))/2
+    let sqrt5 = 5.0_f64.sqrt();
+    let lam1 = 0.5 * (-7.0 + sqrt5);
+    let lam2 = 0.5 * (-7.0 - sqrt5);
+    let exact_pure = |t: f64| -> [f64; 2] {
+        // y0 = [1.0, 0.0] decomposed onto eigenvectors v1 = [1, (sqrt5-1)/2], v2 = [1, -(sqrt5+1)/2]
+        let c1 = (sqrt5 + 1.0) / (2.0 * sqrt5);
+        let c2 = (sqrt5 - 1.0) / (2.0 * sqrt5);
+        let e1 = (lam1 * t).exp();
+        let e2 = (lam2 * t).exp();
+        [
+            c1 * e1 + c2 * e2,
+            c1 * 0.5 * (sqrt5 - 1.0) * e1 - c2 * 0.5 * (sqrt5 + 1.0) * e2,
+        ]
+    };
+    let y_ex = exact_pure(0.5);
+    let mut lin_pure = SparseDirectImexLinear::new(&lp_pure, SparseLuPath::FlopThreshold).unwrap();
+    let e8 = l2_rel(
+        ws.integrate_fixed_steps_observed(
+            &prob_pure,
+            &mut lin_pure,
+            None,
+            (0.0, 0.5),
+            &[1.0, 0.0],
+            8,
+            1e-12,
+            1e-12,
+            &ResidualLiftW3Config::candidate_04_one_sweep(),
+        )
+        .unwrap()
+        .observed
+        .y
+        .last()
+        .unwrap(),
+        &y_ex,
+    );
+    let e16 = l2_rel(
+        ws.integrate_fixed_steps_observed(
+            &prob_pure,
+            &mut lin_pure,
+            None,
+            (0.0, 0.5),
+            &[1.0, 0.0],
+            16,
+            1e-12,
+            1e-12,
+            &ResidualLiftW3Config::candidate_04_one_sweep(),
+        )
+        .unwrap()
+        .observed
+        .y
+        .last()
+        .unwrap(),
+        &y_ex,
+    );
+    let pure_slope = (e8 / e16).log2();
+    assert!(
+        pure_slope >= 4.85,
+        "RL-04 pure-L limit must preserve RODAS5P order 5: slope={pure_slope}, e8={e8:e}, e16={e16:e}"
+    );
+
+    // Transactional rollback on fatal callback: y_out untouched and work preserved
+    let prob_fatal = ImexSplitProblem::new(
+        "rl04-fatal",
+        2,
+        true,
+        Arc::new(|_t, _y, _out| Err(CoreError::FatalCallback("synthetic rl04 fatal".into()))),
+    )
+    .unwrap()
+    .with_nonlinear_jvp(Arc::new(|_t, _y, _v, out| {
+        out.fill(0.0);
+        Ok(())
+    }));
+    let mut y_out = [123.456, -789.012];
+    let mut cnt = WorkCounters::default();
+    assert!(
+        ws.step_into(
+            &prob_fatal,
+            &mut lin_pure,
+            None,
+            0.0,
+            &[1.0, 0.0],
+            0.05,
+            1e-8,
+            1e-6,
+            &ResidualLiftW3Config::candidate_04_one_sweep(),
+            &mut y_out,
+            &mut cnt,
+        )
+        .is_err()
+    );
+    assert_eq!(y_out, [123.456, -789.012]);
+    assert!(cnt.rhs_calls > 0);
+}
+
+#[test]
+fn c9_regression_ps03_support_hi_sound_enclosure_and_short_span_no_panic() {
+    // 1. MAJOR-1 regression: zero-row-sum Laplacian (b == 0, z0 = center + 2*scale > 0)
+    // must match or conservatively dominate wave02's certified truncation bound (using support_hi).
+    let n = 4usize;
+    let mut dense = vec![0.0; n * n];
+    for i in 0..n {
+        let diag = if i == 0 || i + 1 == n { -100.0 } else { -200.0 };
+        dense[i * n + i] = diag;
+        if i > 0 {
+            dense[i * n + (i - 1)] = 100.0;
+        }
+        if i + 1 < n {
+            dense[i * n + (i + 1)] = 100.0;
+        }
+    }
+    let lp = dense_to_csc(n, &dense);
+    let prob = ImexSplitProblem::new(
+        "c9-major1-lap",
+        n,
+        true,
+        Arc::new(|_t, y, out| {
+            for (o, &yi) in out.iter_mut().zip(y) {
+                *o = 0.1 * yi * (1.0 - yi);
+            }
+            Ok(())
+        }),
+    )
+    .unwrap();
+    let mut ws3 = PhiSourceW3Workspace::new(&lp, PhiSourceW3Config::seed_order1()).unwrap();
+    let mut ws2 = PhiSourceWorkspace::new(&lp, PhiSourceConfig::seed_order1()).unwrap();
+    let y0 = [1.0, 0.4, 0.2, 0.8];
+    let mut out3 = [0.0; 4];
+    let mut out2 = [0.0; 4];
+    let mut c3 = WorkCounters::default();
+    let mut c2 = WorkCounters::default();
+    let r3 = ws3
+        .step_into(&prob, 0.0, &y0, 0.013, 1e-8, 1e-6, &mut out3, &mut c3)
+        .unwrap();
+    let r2 = ws2
+        .step_into(&prob, 0.0, &y0, 0.013, 1e-8, 1e-6, &mut out2, &mut c2)
+        .unwrap();
+    assert!(
+        r3.truncation_bound >= r2.truncation_bound,
+        "PS-W3 certified truncation_bound must include support_hi (>= wave02): w3={:e}, w2={:e}",
+        r3.truncation_bound,
+        r2.truncation_bound
+    );
+
+    // 2. MAJOR-2 regression: valid short forward span 0 < tf - t0 < adaptive.min_step must
+    // succeed cleanly without panicking in f64::clamp.
+    let mut ws_short =
+        PhiSourceW3Workspace::new(&lp, PhiSourceW3Config::candidate_03_order2()).unwrap();
+    let adapt = AdaptiveStepConfig {
+        rtol: 1e-6,
+        atol: 1e-8,
+        min_step: 1e-12,
+        initial_step: 1e-4,
+        ..Default::default()
+    };
+    let sched = OutputSchedule::new(vec![0.0, 1e-14]).unwrap();
+    let res = ws_short
+        .integrate_sampled_observed(&prob, (0.0, 1e-14), &y0, &adapt, &sched)
+        .unwrap();
+    assert!(res.observed.success);
+    assert_eq!(res.observed.t, vec![0.0, 1e-14]);
+    assert_eq!(res.accepted_steps, 1);
 }

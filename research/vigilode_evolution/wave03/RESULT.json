@@ -1,0 +1,154 @@
+{
+  "schema": "vigilode-evolution-wave03-result-v1",
+  "wave": "W3",
+  "date_kst": "2026-12-04T23:02:01.882971+09:00",
+  "branch": "research/vigilode-coevolution-20261204-wave03",
+  "handoff_base_commit": "2cb7dd4cd08221aa6cd0e28a0da1abd7577c2d76",
+  "p0_commit": "7086b2021b6092ddb77f646b797c701154ba5f00",
+  "lineage_anchor_commit": "a890b8c9f7f68765897f9856f6bcdceb74cb943e",
+  "measured_exec_commit": "97d832c6e49e1ac3de45419b5bbf353412f5a626",
+  "status": "WAVE03_R1_R10_C1_C10_COMPLETED_STOPPED_AT_BOUNDARY",
+  "separated_status": {
+    "theory_status": {
+      "state": "VERIFIED_AND_FROZEN",
+      "summary": "R1-R10 completed across 12 active proposals (+ 2 discarded inactive aliases: sweeps=0, omega in {1/2, 3/4}) covering DENSE_DEFECT, PHI_SOURCE, and RESIDUAL_LIFT; R10_THEORY_FREEZE.json 15/15 SHA-256 verified by C9 auditor. Selected 3 native candidates (#08 DD-08, #03 PS-03, #04 RL-04), refuted 6 at R5-R7 (#02 unfiltered O(|z|) divergence, #05 dual-weighted (n-1)-dim nullspace / O(n) J^T, #07/#10 under-relaxed omega<1 predictor defect, #09 damped-packet CollectiveModel-only + Vec allocs, #12 deg=16 order-1 cap), rejected 1 by prior wave02 evidence (#06), and deferred 2 under budget=3 (#01=wave01 RL-02 live control, #11 3-probe dominated)."
+    },
+    "numerical_status": {
+      "state": "VERIFIED_WITH_SCOPED_FINDINGS",
+      "summary": "DD-08 ({1/3,2/3}, omega=1/2, W-filtered, retained_segments=0) closes DD-seed's midpoint-blind bubble (2/27 > 1/16 vs 0) and lowers stiff dense error on H05/H06/H07/H10 at 0.888x-1.028x vs DD-seed and 0.655x-0.956x vs DD-off (operating across L(t) H06 and G(y) H10), while remaining a strict non-certificate (quartic witness q(1/2)=7/288) and separating its 118.4x-608.8x vs rodas-mf as SparseLu vs GMRES. PS-03 (2-stage strong-stiff-order-2 VoC ETD2RK, 2 phi/step) improves accuracy 744x-1,220x over PS-seed at identical per-step phi cost, runs 1.97x faster than PS-12 on Leja-step-capped H07@1e-6 (839.7ms vs 1655.5ms, ~1.5e-8 error), trails PS-12 on ODE-error-limited H08@1e-6 (0.327x/0.263x), and still stalls on IMEX-6 under fixed deg=8. RL-04 (1-sweep omega=1) speeds up stiff PR2@1e-8 by 5.135x/8.259x, IMEX-6@1e-6 by 1.225x/1.298x, and H08@1e-6 by 1.153x/1.160x vs RL-seed, matches 2-sweep RL-02 at moderate accuracy (0.954x-1.028x), and trails RL-02 at tight accuracy (0.260x-0.429x)."
+    },
+    "implementation_status": {
+      "state": "VERIFIED_POST_C9_SINGLE_FIX_PASS",
+      "summary": "Additive opt-in crates/rodas5p-integrators/src/evo_wave03.rs (+1 line pub mod evo_wave03 in lib.rs; #![forbid(unsafe_code)], 0 wave03 clippy issues, rustfmt --edition 2024 clean). Independent read-only C9 audit found 0 BLOCKER, 2 MAJOR (C9-W3-MAJOR-01: support_hi omitted from derivative_exp; C9-W3-MAJOR-02: short-span f64::clamp panic before t>=tf check), 5 MINOR, 3 INFO. Single surgical fix pass resolved both MAJORs and all 5 MINORs, passing evo_wave03_contracts (5/5), evo_wave03_alloc_contracts (3/3, (0,0) allocs across DD-08/DD-seed/PS-03/PS-seed/eval_voc_dense_into/RL-04), and 5/5 bit-for-bit vector_sha256 & WorkCounters parity vs EXEC_SHA on rebuilt measurement binary."
+    },
+    "environment_status": {
+      "state": "SHARED_LOCAL_HOST_DIAGNOSTIC_ONLY",
+      "summary": "All native and external timings collected on shared local Linux host (Core 0, single numerical thread, timeout 120s, prlimit 8GiB) with timing_authority='diagnostic_only'. Offline E4 vendor freeze preserved (Cargo.toml/Cargo.lock untouched). Total wave wall time 1760.0s native + 153.8s external = 1913.9s (< 7,200s cap; 12 non-seed calibration-dominated IMEX-5 ps-03 cross-control cells guarded; 0 official seed cells skipped). External 16-job comparison verified 14/16 roundtrip trajectories across C/Fortran/Python/Julia (1 unsupported [fortran_irkc on H08], 1 timeout [diffrax_kencarp4_jit on H07], 0 unavailable wins)."
+    },
+    "permission_status": {
+      "state": "STRICTLY_SEPARATED_NO_DEFAULT_OR_G0_CHANGE",
+      "summary": "DD-08/DD-seed/DD-off require full_jvp_plus_declared_sparsity_pattern (admitting non-autonomous L(t) H06 and nonlinear G(y) H10); PS-03/PS-seed require exact symmetric nonpositive fixed-L (L==L^T, sound outward Gershgorin + support_hi enclosure); RL-04/RL-02 require fixed-L plus nonlinear_jvp_supplied and refuse under/over-relaxed omega!=1. Out-of-domain operators fail closed with status='unsupported'. Production defaults unchanged; original G0 NOT achieved; fresh holdout untouched."
+    }
+  },
+  "denominators": {
+    "proposals": {
+      "active_proposals": 12,
+      "discarded_inactive_aliases": 2,
+      "implementation_budget": 3,
+      "selected_native_implemented": 3,
+      "refuted_theory_gate": 6,
+      "rejected_prior_evidence": 1,
+      "deferred_budget": 2
+    },
+    "native_c8": {
+      "calibration_total_pairs": 150,
+      "calibration_matched_pairs": 76,
+      "calibration_official_seed_matches": 26,
+      "train_cells_total": 128,
+      "train_cells_timed_15_blocks": 116,
+      "train_cells_skipped_non_seed": 12,
+      "diagnostic_h08_paired_timed_15_blocks": 12,
+      "diagnostic_h08_unmatched_preserved": 1,
+      "timed_cells_parity_and_callbacks_ok": "128/128",
+      "invocations": {
+        "total_invocations": 5907,
+        "success": 5843,
+        "unsupported": 29,
+        "incomplete": 35,
+        "timeout": 0,
+        "error": 0
+      }
+    },
+    "external_16job_comparison": {
+      "total_jobs": 16,
+      "success": 14,
+      "unsupported": 1,
+      "timeout": 1,
+      "unavailable_or_timeout_counted_as_win": 0
+    },
+    "coevolution_ledgers": {
+      "performance_jsonl_matched_train_records": 52,
+      "witnesses_jsonl_events": 6,
+      "harness_changes_jsonl_events": 0,
+      "holdout_or_diagnostic_or_failure_fed_to_learning": 0
+    }
+  },
+  "wall_time_accounting_seconds": {
+    "wave_wall_cap_seconds": 7200.0,
+    "c8_native_seconds": 1760.016874087014,
+    "c8_external_16_jobs_seconds": 153.8384277750156,
+    "total_wave03_wall_seconds": 1913.855,
+    "within_7200s_cap": true,
+    "non_seed_wall_cap_guard": true
+  },
+  "adoption_and_verdicts": {
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "fresh_holdout_executed": false,
+    "timing_authority": "diagnostic_only",
+    "candidates": {
+      "DD-08 (b76520105666)": {
+        "verdict": "ADOPT_SCOPED_OPT_IN_SPARSE_DENSE_DEFECT",
+        "scope": "Opt-in requested-only RODAS5P quartic dense readout (retained_segments=0) with 2 W-filtered interior probes at {1/3, 2/3} (omega=1/2) over RAII-recoverable SparseLuStageClient (full_jvp_plus_declared_sparsity_pattern).",
+        "reason": "Eliminates DD-seed's midpoint-blind bubble (2/27 > 1/16 vs 0), lowers stiff dense error on H05/H06/H07/H10 across L(t) and G(y) at ~6-11% wall cost vs DD-seed, passes VG-1 (0,0) and RAII recovery, and remains explicitly documented as a non-certificate (quartic witness q(1/2)=7/288) while separating SparseLu vs GMRES speedups."
+      },
+      "PS-03 (257cca5a9bac)": {
+        "verdict": "HOLD_STEP_CAPPED_ORDER2_PARETO",
+        "scope": "Opt-in 2-stage strong-stiff-order-2 VoC ETD2RK on c=(0,1) for exact symmetric nonpositive fixed-L (2 phi actions/step, certified sparse Newton-Leja deg=8).",
+        "reason": "Delivers 744x-1,220x better accuracy than PS-seed at identical per-step phi cost and beats PS-12 by 1.97x on Leja-step-capped H07@1e-6, but trails PS-12 on ODE-error-limited H08@1e-6 (0.327x/0.263x) and stalls on stiff IMEX-6 under fixed deg=8."
+      },
+      "RL-04 (e26bcf5ac51f)": {
+        "verdict": "HOLD_MODERATE_TOL_PARETO_CONTROL",
+        "scope": "Opt-in 1-sweep full-relaxation (omega=1) split-L RODAS5P residual lift (16 backsolves, 15 J_N JVPs/attempt; strictly refuses omega!=1).",
+        "reason": "Completes sweeps in {0,1,2} frontier cleanly: 5.135x-8.259x vs RL-seed on PR2@1e-8 and 1.153x-1.160x on H08@1e-6, neutral vs 2-sweep RL-02 at moderate accuracy (0.954x-1.028x), but dominated by RL-02 at tight accuracy (0.260x-0.429x)."
+      },
+      "Refuted theory gate (#02,#05,#07,#09,#10,#12)": {
+        "verdict": "REFUTED_THEORY_GATE",
+        "reason": "Unfiltered O(|z|) divergence (#02), dual-weighted (n-1) nullspace/O(n) J^T (#05), under-relaxed omega<1 predictor defect (#07,#10), CollectiveModel-only Vec-allocating damped-packet (#09), and deg=16 order-1 cap (#12)."
+      },
+      "Prior evidence rejected (#06)": {
+        "verdict": "REJECTED_PRIOR_WAVE02_EVIDENCE",
+        "reason": "Identical to wave02 #09 (leja, deg=12, order=1)."
+      },
+      "Deferred budget (#01,#11)": {
+        "verdict": "DEFERRED_BUDGET",
+        "reason": "Capped by implementation_budget=3 (#01 already implemented in wave01 as RL-02 live control; #11 3-probe dominated by #08)."
+      }
+    }
+  },
+  "identities": {
+    "source_commit_exec_sha": "97d832c6e49e1ac3de45419b5bbf353412f5a626",
+    "measurement_binaries_sha256_at_exec_sha": {
+      "rdi_evo_wave03": "57c4902d03a999769a2af07b88920b865926269576c0d9a09dee1be5d2d75557",
+      "rdi_evo_wave03_alloc": "6de5f2e389ff489aa59c7d8f19324b70aee8f141f7b66377006d477be4e1c3e8"
+    },
+    "key_files_sha256": {
+      "crates/rodas5p-integrators/src/evo_wave03.rs": "0bc94dc9e4d493a99cf48d4792003e7d6cbab769385de2836d66307cd0ba610a",
+      "crates/rodas5p-integrators/tests/evo_wave03_contracts.rs": "e26a8b3a26e5466ba3c8f01d52451ea3925baeaf52b93d935d7c94b28bc7b832",
+      "crates/rodas5p-integrators/tests/evo_wave03_alloc_contracts.rs": "6013ca11d762ba891ba3ea851f7c4ad4456a60a4c88127dd2d04005f73a4430f",
+      "crates/vigilode/examples/rdi_evo_wave03.rs": "b72f76fc8ee64c579c5b7b6cf876331070bf3f1da371fc41ccc630bb56629654",
+      "crates/vigilode/examples/rdi_evo_wave03_alloc.rs": "55069e9073f23e2428ef15c8867f004075e00004f18964a607a67df22150c37b",
+      "crates/vigilode/examples/rdi_evo_wave03_support/mod.rs": "3de1a9d515804ec3b749a60d980ff3247fb0fdafea8ec1341683060869708652",
+      "research/vigilode_evolution/wave03/theory/R10_THEORY_FREEZE.json": "d6e4831f54a48883dcd24dc320a5ec73c7a3306a9ecbd1e6cff9003e74427c39",
+      "research/vigilode_evolution/wave03/coding/C1_RED.json": "c31e52ef9f31c50ecff6af32be1e440114820d13daf3e7b9e9fb2a760ef613aa",
+      "research/vigilode_evolution/wave03/coding/C6_C7_GREEN.json": "0c724436893d1eeb9af20e44a36bacbbd2926c27951476f33ab6fb57824a7d27",
+      "research/vigilode_evolution/wave03/campaigns/C8_CALIBRATION_FREEZE.json": "5b77b13013d6a1d5d45715651afaab13d571c65ffe732cf9dd7c2c11b4223d39",
+      "research/vigilode_evolution/wave03/campaigns/C8_CAMPAIGN_SUMMARY.json": "c03b553d1e705410719dd4b63634542ac57ab2878142dcb88781bf77a8432bbe",
+      "research/vigilode_evolution/wave03/campaigns/C8_EXTERNAL_COMPARISON.json": "78a4f51d312b77d201d2996912b5e8d604b8cc6e233316b0f288de2b5d288cfa",
+      "research/vigilode_evolution/wave03/review/C9_REVIEW.json": "3c4adbb341dc666e8a37d3c2796f1b1844f7e78b562c612e3c6d72278ce61c7a",
+      "research/vigilode_evolution/wave03/ledgers/performance.jsonl": "99935f5d6c59edf48ba1267b5f0566b1d891d9c17bbaed4e56b4e9037ada2099",
+      "research/vigilode_evolution/wave03/ledgers/witnesses.jsonl": "024874fd3300ac43bf203690c3955b149e19da698789521efabe69aaaa8d6307",
+      "research/vigilode_evolution/wave03/ledgers/harness_changes.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "research/vigilode_evolution/wave03/REPORT_KO.md": "e7d725ad56814d54cafe1645ca25a55b3130651e0a2873ab9c3059a0815ad599",
+      "research/vigilode_evolution/wave03/TRACEABILITY.json": "d3dcc9aa1dbbfcd037af6e16158e1e3b07d22d2bce6c228738ab633626e65e5c",
+      "research/vigilode_evolution/wave03/NEXT_WAVE_PACKET.json": "a328ad5ec8e4cf880f650a2c20d737b9f297b4510219a9bddc7cf88ac5396909"
+    }
+  },
+  "unresolved_conditions": [
+    "Fresh holdout confirmation has NOT been run (H08 and V2 corpus remain diagnostic-only; fresh holdout is sealed until W6).",
+    "Original G0 (order >= 4.8, same-error speedup >= 1.15, JVP-only with explicit Jacobian = 0 and Newton = 0) remains unachieved.",
+    "Fixed degree_cap=8 in PHI_SOURCE (PS-03 and PS-12) stalls on ultra-stiff IMEX-6 (rho=200,001.5); lifting the polynomial ceiling remains open.",
+    "On H08@1e-6 (n=1008), external julia_rodas5p_sparse (6.10ms, err=1.48e-9) outperforms Rust SparseLuStageClient DD-08 (11.47ms, err=4.46e-8).",
+    "12 non-seed calibration-dominated IMEX-5 ps-03 cross-control cells were guarded as SKIPPED_WALL_CAP_CALIBRATION_DOMINATED to preserve <7,200s wave cap (0 official seed cells skipped)."
+  ]
+}

@@ -234,6 +234,41 @@ fn vg1_ps03_and_ps_seed_step_into_zero_allocations() {
         }
     });
     assert_eq!(allocs, (0, 0), "PS-03 step_into hot loop must allocate 0");
+
+    // Dense VoC readout hot loop (warmup 1 call for theta*h cache slot, then measure)
+    let mut y_dense = vec![0.0; n];
+    ws.eval_last_step_dense_into(0.01, 0.37, &y_out, &mut y_dense, &mut counters)
+        .unwrap();
+    let allocs_dense = measure_allocs(|| {
+        for _ in 0..20 {
+            ws.eval_last_step_dense_into(0.01, 0.37, &y_out, &mut y_dense, &mut counters)
+                .unwrap();
+        }
+    });
+    assert_eq!(
+        allocs_dense,
+        (0, 0),
+        "PS-03 eval_voc_dense_into hot loop must allocate 0"
+    );
+
+    // PS-seed (order-1) hot loop zero allocations
+    let mut ws_seed = PhiSourceW3Workspace::new(&lp, PhiSourceW3Config::seed_order1()).unwrap();
+    ws_seed
+        .step_into(&prob, 0.0, &y0, 0.01, 1e-8, 1e-6, &mut y_out, &mut counters)
+        .unwrap();
+    let allocs_seed = measure_allocs(|| {
+        for _ in 0..20 {
+            let out = ws_seed
+                .step_into(&prob, 0.0, &y0, 0.01, 1e-8, 1e-6, &mut y_out, &mut counters)
+                .unwrap();
+            assert!(!out.phi_rejected);
+        }
+    });
+    assert_eq!(
+        allocs_seed,
+        (0, 0),
+        "PS-seed step_into hot loop must allocate 0"
+    );
 }
 
 #[test]

@@ -486,7 +486,7 @@ fn build_context(case: &CaseSpec, arm: &str, mode: &str) -> R<Context> {
                     config,
                     reset_next,
                 },
-                "full_jvp_only",
+                "full_jvp_plus_declared_sparsity_pattern",
                 eq,
                 ic,
                 "sparse_lu_symbolic_retained_numeric_reset_on_reuse",

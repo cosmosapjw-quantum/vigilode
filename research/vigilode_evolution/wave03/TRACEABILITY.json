@@ -1,0 +1,90 @@
+{
+  "schema": "vigilode-evolution-wave03-traceability-v1",
+  "source_commit": "97d832c6e49e1ac3de45419b5bbf353412f5a626",
+  "post_c9_fix_applied": true,
+  "entries": [
+    {
+      "id": "TR-W3-01",
+      "candidate": "DD-08, DD-seed & DD-off (DENSE_DEFECT requested-only W-filtered probes)",
+      "recipe_ids": [
+        "b76520105666712283372b07bdf23e10475d8ffa3ae59b212ba286e635e6ed92",
+        "6534940c62f43621c7f540dedda47367ae36b480924739c8d10c829e4d06b6f1"
+      ],
+      "equation": "Requested-only RODAS5P quartic dense readout (retained_segments==0, output_can_clip_steps==false) with 2 W-filtered interior defect probes at {1/3, 2/3} (omega=1/2): E_theta = W^{-1}(omega * h * (p'_t(theta) - f(t+theta*h, p(theta)))) / (h*gamma), paired against midpoint {1/2} DD-seed and off DD-off over RAII-recoverable SparseLuStageClient.",
+      "rust_file": "crates/rodas5p-integrators/src/evo_wave03.rs",
+      "rust_symbols_and_lines": [
+        "DenseDefectConfig::{ablation_off,seed_midpoint_w,candidate_08_two_node_w,validate} (L63-L132)",
+        "DenseDefectStats & DenseDefectResult (L134-L163)",
+        "quartic_value_and_derivative_at (L165-L195)",
+        "RequestedDenseDefectSink & impl StepSink (L214-L339)",
+        "DenseDefectRunner::{new,reset_stats,stats,with_client_mut,integrate_sampled_observed,probe_and_emit_hot_loop_for_vg1} (L341-L687)"
+      ],
+      "tests": [
+        "crates/rodas5p-integrators/tests/evo_wave03_contracts.rs::dd08_quartic_derivative_midpoint_blind_bubble_and_non_certificate_witness",
+        "crates/rodas5p-integrators/tests/evo_wave03_contracts.rs::dd08_controls_stiff_prothero_robinson_dense_error_requested_storage_and_client_recovery",
+        "crates/rodas5p-integrators/tests/evo_wave03_alloc_contracts.rs::vg1_dd08_and_dd_seed_probe_and_requested_emit_zero_allocations"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave03/coding/C6_C7_GREEN.json",
+        "research/vigilode_evolution/wave03/campaigns/C8_CAMPAIGN_SUMMARY.json",
+        "research/vigilode_evolution/wave03/campaigns/C8_EXTERNAL_COMPARISON.json",
+        "research/vigilode_evolution/wave03/review/C9_REVIEW.json",
+        "research/vigilode_evolution/wave03/ledgers/performance.jsonl",
+        "research/vigilode_evolution/wave03/ledgers/witnesses.jsonl"
+      ]
+    },
+    {
+      "id": "TR-W3-02",
+      "candidate": "PS-03 & PS-seed (PHI_SOURCE 2-stage strong-stiff-order-2 VoC ETD2RK vs ETD1)",
+      "recipe_ids": [
+        "257cca5a9bacb98a42bf756a5f38f6c3a8379f49b1c3f8cc2204fd03b337387b",
+        "e82d46af2c584029483f6e6738e2e064238e69866c758c4e1560e97e3d60e100"
+      ],
+      "equation": "2-stage strong-stiff-order-2 VoC ETD2RK on c=(0,1): Y_2 = phi_0(hL)y + h phi_1(hL)N_1, e_2 = h phi_2(hL)(N_2 - N_1), y_{n+1} = Y_2 + e_2, VoC dense interpolation at theta in [0,1], exact 2 phi actions/step via certified sparse Newton-Leja (deg=8) with exact L==L^T symmetry, sound outward Gershgorin + support_hi derivative_exp, subnormal-product-safe div_up_inl/div_down_inl, and 5 separated error bounds.",
+      "rust_file": "crates/rodas5p-integrators/src/evo_wave03.rs",
+      "rust_symbols_and_lines": [
+        "PhiSourceW3Config::{seed_order1,candidate_03_order2,validate} (L689-L735)",
+        "Outward arithmetic helpers & EXACT_FMA_FLOOR=1e-289 (L736-L950)",
+        "StackLejaSlotW3 & PhiSourceW3Workspace::{new,reset_stats,stats,ensure_leja_slot,eval_last_step_dense_into,step_into,integrate_fixed_steps_observed,integrate_sampled_observed} (L955-L1998)"
+      ],
+      "tests": [
+        "crates/rodas5p-integrators/tests/evo_wave03_contracts.rs::ps03_order2_zero_l_nonstiff_multiscale_stiff_dense_and_symmetry_guard",
+        "crates/rodas5p-integrators/tests/evo_wave03_contracts.rs::c9_regression_ps03_support_hi_sound_enclosure_and_short_span_no_panic",
+        "crates/rodas5p-integrators/tests/evo_wave03_alloc_contracts.rs::vg1_ps03_and_ps_seed_step_into_zero_allocations"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave03/coding/C6_C7_GREEN.json",
+        "research/vigilode_evolution/wave03/campaigns/C8_CAMPAIGN_SUMMARY.json",
+        "research/vigilode_evolution/wave03/review/C9_REVIEW.json",
+        "research/vigilode_evolution/wave03/ledgers/performance.jsonl",
+        "research/vigilode_evolution/wave03/ledgers/witnesses.jsonl"
+      ]
+    },
+    {
+      "id": "TR-W3-03",
+      "candidate": "RL-04, RL-seed & RL-02 (RESIDUAL_LIFT 1-sweep omega=1 completing sweeps in {0,1,2})",
+      "recipe_ids": [
+        "e26bcf5ac51fb7c56059105c0c8adf7e85e5cd444b4a260d3d7dd1d0a3dc17e5",
+        "273824dd5f9dd56f77da8a475a13b87ce121ccb19bb8c327557a33c087221cbe",
+        "af52aafad2f3c424234a39036b9d3b805975df1258e9cb9d62f5a55be38c1a7d"
+      ],
+      "equation": "1-sweep full-relaxation (omega=1) split-L RODAS5P residual lift solving original 8-stage state-unit K target A(K*)=b via ResidualLiftW3Workspace wrapping evo_wave01::ResidualLiftWorkspace (16 shifted backsolves, 15 J_N JVPs/attempt), strictly refusing under/over-relaxed omega!=1 when sweeps>0.",
+      "rust_file": "crates/rodas5p-integrators/src/evo_wave03.rs",
+      "rust_symbols_and_lines": [
+        "ResidualLiftW3Config::{seed,candidate_04_one_sweep,control_02_two_sweeps,validate} (L2000-L2049)",
+        "ResidualLiftW3Workspace::{new,step_into,integrate_fixed_steps_observed,integrate_sampled_observed} (L2051-L2147)"
+      ],
+      "tests": [
+        "crates/rodas5p-integrators/tests/evo_wave03_contracts.rs::rl04_one_sweep_lifts_stiff_pr2_preserves_pure_l_order5_mass_and_refuses_underrelaxation",
+        "crates/rodas5p-integrators/tests/evo_wave03_alloc_contracts.rs::vg1_rl04_one_sweep_step_into_zero_allocations"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave03/coding/C6_C7_GREEN.json",
+        "research/vigilode_evolution/wave03/campaigns/C8_CAMPAIGN_SUMMARY.json",
+        "research/vigilode_evolution/wave03/review/C9_REVIEW.json",
+        "research/vigilode_evolution/wave03/ledgers/performance.jsonl",
+        "research/vigilode_evolution/wave03/ledgers/witnesses.jsonl"
+      ]
+    }
+  ]
+}

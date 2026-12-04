@@ -1,0 +1,46 @@
+{
+  "schema": "vigilode-evolution-next-wave-packet-v1",
+  "completed_wave": "W3",
+  "next_wave": "W4",
+  "auto_executed": false,
+  "stop_boundary_honored": true,
+  "resume_branch_parent": "research/vigilode-coevolution-20261204-wave03",
+  "resume_exec_commit": "97d832c6e49e1ac3de45419b5bbf353412f5a626",
+  "ssot_w4_definition": {
+    "id": "W4",
+    "purpose": "Integrate source-aware temporal/spatial charts across ODE, Cartesian1D/2D/3D and sphere with separate spatial error.",
+    "grammars": [
+      "SOURCE_SPATIAL",
+      "CAUSAL_CHART",
+      "SHIFTED_STRUCTURE"
+    ],
+    "prepare_command": "PYTHONDONTWRITEBYTECODE=1 python3 -B tools/vigilode_evolution/evolution.py prepare EVOLUTION_SSOT.json --wave 4 --out research/vigilode_evolution/wave04"
+  },
+  "carry_forward_lessons_from_wave03": [
+    "1. DENSE_DEFECT requested-only two-node W-filtered control (DD-08): Two-node {1/3, 2/3} (omega=1/2) W-filtered probes close DD-seed's midpoint-blind bubble theta^2(1-theta)^2 (2/27 > 1/16 vs 0) and improve stiff dense accuracy on H05/H06/H07/H10 at ~6-11% wall cost over DD-seed while retaining 0 segments and RAII StageLinearSystem recovery across Ok/FatalCallback/Err. Any finite probe set remains a non-certificate (quartic witness q(1/2)=7/288); never claim a dense certificate or attribute SparseLu vs GMRES speedups (118x-609x) to dense-defect probing.",
+    "2. PHI_SOURCE {1, 2, 3} Pareto frontier & persistent degree_cap=8 ceiling: PS-03 (2-stage strong-stiff-order-2 VoC ETD2RK, 2 phi actions/step) delivers 744x-1,220x better accuracy than order-1 PS-seed at identical per-step phi cost and runs 1.97x faster than order-3 PS-12 on Leja-step-capped H07, while PS-12 wins 3x-3.8x on ODE-error-limited H08@1e-6. Both stall on ultra-stiff IMEX-6 (rho=200,001.5) under fixed degree_cap=8; W4 spatial/source integration must avoid fixed low-degree polynomial ceilings on stiff operators.",
+    "3. RESIDUAL_LIFT sweeps in {0, 1, 2} Pareto frontier: 1-sweep full-relaxation RL-04 (omega=1) lifts stiff PR2 order from 1.106 to 1.915 (5.14x-8.26x faster than RL-seed at PR2@1e-8; 1.15x-1.16x on H08@1e-6), matches 2-sweep RL-02 at loose/moderate accuracy (0.95x-1.03x), and is dominated by RL-02 at tight accuracy (0.26x-0.43x). Under-relaxed omega < 1 is theoretically refuted (leaves O((1-omega)^m) predictor defect).",
+    "4. Outward certificate soundness & edge-case testing: Always include support_hi = add_up(center, mul_up(2.0, scale)?)? in Newton-Leja derivative_exp (C9-W3-MAJOR-01), always check t >= tf before clamping next step h (C9-W3-MAJOR-02), and always include short-span (tf-t0 < min_step) and zero-row-sum Laplacian tests in C1 contracts.",
+    "5. External sparse-direct headroom: On H08@1e-6 (n=1008), julia_rodas5p_sparse (6.10ms, err=1.48e-9) still outperforms Rust SparseLuStageClient DD-08 (11.47ms, err=4.46e-8), highlighting concrete numeric/factorization optimization headroom for W4 SHIFTED_STRUCTURE."
+  ],
+  "preserved_wave03_ledgers": {
+    "performance_jsonl": "research/vigilode_evolution/wave03/ledgers/performance.jsonl",
+    "witnesses_jsonl": "research/vigilode_evolution/wave03/ledgers/witnesses.jsonl",
+    "harness_changes_jsonl": "research/vigilode_evolution/wave03/ledgers/harness_changes.jsonl"
+  },
+  "preserved_wave02_ledgers": {
+    "performance_jsonl": "research/vigilode_evolution/wave02/ledgers/performance.jsonl",
+    "witnesses_jsonl": "research/vigilode_evolution/wave02/ledgers/witnesses.jsonl",
+    "harness_changes_jsonl": "research/vigilode_evolution/wave02/ledgers/harness_changes.jsonl"
+  },
+  "preserved_wave01_ledgers": {
+    "performance_jsonl": "research/vigilode_evolution/wave01/ledgers/performance.jsonl",
+    "witnesses_jsonl": "research/vigilode_evolution/wave01/ledgers/witnesses.jsonl",
+    "harness_changes_jsonl": "research/vigilode_evolution/wave01/ledgers/harness_changes.jsonl"
+  },
+  "invariants_to_preserve": [
+    "Zero edits to EVOLUTION_SSOT.json 82 source_pins, Cargo.toml, Cargo.lock, P0 (20261204/**), wave01/**, wave02/**, wave03/**, or frozen RDI DAG (vigilode_rdi/**).",
+    "No fresh holdout execution or learning until W6 final confirmation freeze.",
+    "Keep timing_authority='diagnostic_only', original G0 unchanged, zero unavailable external wins, and explicit permission separation."
+  ]
+}
