@@ -1,0 +1,368 @@
+{
+  "schema": "vigilode-evo-wave04-r7-v1",
+  "wave": "W4",
+  "sp03_exact_rational_identities": {
+    "gamma_exact": "1/4",
+    "implicit_stage_order2_max_abs_err": 0.0,
+    "d_coefficients_f64": [
+      0.0,
+      0.125,
+      0.0,
+      4.776691097828965e-27,
+      -2.207607586486294e-27,
+      8.492273318694511e-27
+    ],
+    "coupled_order_le4_residuals": {
+      "order3_main_sum_b_d": 5.98154160160216e-27,
+      "order3_emb_sum_bhat_d": 6.378396076923009e-27,
+      "order4_main_sum_b_c_d": 4.655075067665929e-27,
+      "order4_main_sum_b_At_d": -7.663433954660412e-28,
+      "order4_main_sum_b_A_d": 2.0877164324389017e-27
+    },
+    "higher_order_principal_coefficients": {
+      "order4_emb_sum_bhat_At_d": 0.0015414106362323886,
+      "order5_main_sum_b_c_At_d": 0.0021854062022842423,
+      "order5_main_sum_b_At_At_d": 0.0015664502902574314
+    },
+    "max_coupled_residual": 6.378396076923009e-27,
+    "status": "PASS"
+  },
+  "noncommuting_and_stiff_pr_checks": {
+    "nonstiff_noncommuting_nl2": {
+      "seed": {
+        "steps": [
+          16,
+          32,
+          64,
+          128
+        ],
+        "endpoint_errors": [
+          3.835867730608951e-08,
+          2.4368202850847966e-09,
+          1.5362770634035998e-10,
+          9.644967067225813e-12
+        ],
+        "endpoint_orders": [
+          3.9765,
+          3.9875,
+          3.9935
+        ],
+        "interior_dense_errors": [
+          1.6790204182076022e-06,
+          1.106008506451437e-07,
+          7.099253215402607e-09,
+          4.4969975810767884e-10
+        ],
+        "interior_dense_orders": [
+          3.9242,
+          3.9616,
+          3.9806
+        ]
+      },
+      "sp_03_affine_phi": {
+        "steps": [
+          16,
+          32,
+          64,
+          128
+        ],
+        "endpoint_errors": [
+          4.128509487458715e-08,
+          2.5655634323739916e-09,
+          1.5967422397391978e-10,
+          9.955003844875692e-12
+        ],
+        "endpoint_orders": [
+          4.0083,
+          4.0061,
+          4.0036
+        ],
+        "interior_dense_errors": [
+          5.334427098867303e-07,
+          3.116853259311304e-08,
+          1.875299810427858e-09,
+          1.1485996290746802e-10
+        ],
+        "interior_dense_orders": [
+          4.0972,
+          4.0549,
+          4.0292
+        ]
+      },
+      "cc_11_retro_chart": {
+        "steps": [
+          16,
+          32,
+          64,
+          128
+        ],
+        "endpoint_errors": [
+          1.3911281403252496e-08,
+          8.512317266616253e-10,
+          5.2641934365583603e-11,
+          3.272885002319105e-12
+        ],
+        "endpoint_orders": [
+          4.0306,
+          4.0153,
+          4.0076
+        ],
+        "interior_dense_errors": [
+          8.02045551072378e-07,
+          5.209469105686646e-08,
+          3.3150387247360683e-09,
+          2.0898995301838984e-10
+        ],
+        "interior_dense_orders": [
+          3.9445,
+          3.974,
+          3.9875
+        ]
+      }
+    },
+    "stiff_noncommuting_pr2_16k": {
+      "seed": {
+        "steps": [
+          16,
+          32,
+          64,
+          128
+        ],
+        "endpoint_errors": [
+          0.000764029313879139,
+          0.0003922919072114881,
+          0.00020537709651758182,
+          0.00010079365216521907
+        ],
+        "endpoint_orders": [
+          0.9617,
+          0.9337,
+          1.0269
+        ],
+        "interior_dense_errors": [
+          0.4955971680015659,
+          0.12346218991712399,
+          0.030297136686132355,
+          0.007254664616551943
+        ],
+        "interior_dense_orders": [
+          2.0051,
+          2.0268,
+          2.0622
+        ]
+      },
+      "sp_03_affine_phi": {
+        "steps": [
+          16,
+          32,
+          64,
+          128
+        ],
+        "endpoint_errors": [
+          0.00022719875793351276,
+          6.371183723116474e-05,
+          2.0684759692523923e-05,
+          4.41511560492287e-06
+        ],
+        "endpoint_orders": [
+          1.8343,
+          1.623,
+          2.228
+        ],
+        "interior_dense_errors": [
+          0.04734874538564159,
+          0.005725341571476531,
+          0.0006702191614344049,
+          7.466501219196631e-05
+        ],
+        "interior_dense_orders": [
+          3.0479,
+          3.0947,
+          3.1661
+        ]
+      },
+      "cc_11_retro_chart": {
+        "steps": [
+          16,
+          32,
+          64,
+          128
+        ],
+        "endpoint_errors": [
+          1.5506791865019296e-05,
+          7.842391564755907e-06,
+          5.679415745764938e-06,
+          4.529918851793081e-06
+        ],
+        "endpoint_orders": [
+          0.9835,
+          0.4656,
+          0.3263
+        ],
+        "interior_dense_errors": [
+          0.006691048123842202,
+          0.0031614930482646484,
+          0.0013779881354561133,
+          0.000522188902135192
+        ],
+        "interior_dense_orders": [
+          1.0816,
+          1.198,
+          1.3999
+        ]
+      }
+    },
+    "stiff_reduction_factors_at_128_steps": {
+      "sp_03_vs_seed_endpoint": 22.829,
+      "sp_03_vs_seed_interior_dense": 97.163,
+      "cc_11_vs_seed_endpoint": 22.251,
+      "cc_11_vs_seed_interior_dense": 13.893
+    },
+    "status": "PASS"
+  },
+  "cc11_l_stability_and_counterexample": {
+    "l_stability_samples": {
+      "-0.001": {
+        "R_seed": 0.999000499833375,
+        "R_cc11": 0.999000499833375
+      },
+      "-1.0": {
+        "R_seed": 0.3682133333333333,
+        "R_cc11": 0.36813443151031267
+      },
+      "-10.0": {
+        "R_seed": 0.1365700799270142,
+        "R_cc11": 0.10613898708933367
+      },
+      "-100.0": {
+        "R_seed": 0.07573345601272607,
+        "R_cc11": 0.05457585898867379
+      },
+      "-1000000.0": {
+        "R_seed": 9.333136002265263e-06,
+        "R_cc11": 6.615692724531996e-06
+      },
+      "-1000000000000.0": {
+        "R_seed": 9.332978834208916e-12,
+        "R_cc11": 6.615596959136383e-12
+      }
+    },
+    "R_infinity_limit": 0.0,
+    "naive_hermite_slope_amplification_witness": {
+      "z": -156.25,
+      "single_step_stiff_amplification": 609.399,
+      "implication": "Unfiltered Hermite slope charts blow up for |h*L| >> 1; stage-state Lagrange chart with residual-implicit splitting achieves exact R(inf)=0."
+    },
+    "status": "PASS"
+  },
+  "ss04_checked_periodic_twosum": {
+    "admissions": {
+      "IMEX-5_1d_512": true,
+      "H07_1d_192": true,
+      "H08_2d_28x36": true,
+      "box_3d_dyadic_8x8x8": true
+    },
+    "refusals": {
+      "IMEX-5_1ulp_perturbed_diag": false,
+      "box_3d_rounded_decimal_unbalanced": false,
+      "IMEX-6_damped_diagonal": false,
+      "sphere_nonuniform_ring_rates": false,
+      "H09_variable_diffusivity": false
+    },
+    "status": "PASS"
+  },
+  "spatial_and_sphere_separation": {
+    "cartesian_spatial_orders": {
+      "1d": {
+        "ns": [
+          16,
+          32,
+          64
+        ],
+        "rel_errors": [
+          0.012785169233341961,
+          0.0032086359550390874,
+          0.0008029324607687733
+        ],
+        "spatial_orders": [
+          1.9944,
+          1.9986
+        ]
+      },
+      "2d": {
+        "ns": [
+          16,
+          32,
+          64
+        ],
+        "rel_errors": [
+          0.012785169233341961,
+          0.0032086359550390874,
+          0.0008029324607687733
+        ],
+        "spatial_orders": [
+          1.9944,
+          1.9986
+        ]
+      },
+      "3d": {
+        "ns": [
+          16,
+          32,
+          64
+        ],
+        "rel_errors": [
+          0.012785169233341961,
+          0.003208635955039147,
+          0.0008029324607687133
+        ],
+        "spatial_orders": [
+          1.9944,
+          1.9986
+        ]
+      }
+    },
+    "sphere_y11_nonzonal": {
+      "grids": [
+        [
+          16,
+          32
+        ],
+        [
+          32,
+          64
+        ],
+        [
+          64,
+          128
+        ]
+      ],
+      "pole_ring_errors": [
+        0.04756064869368007,
+        0.024351829667359326,
+        0.012247831440781315
+      ],
+      "pole_ring_orders": [
+        0.9657,
+        0.9915
+      ],
+      "interior_band_errors": [
+        0.007895528963187237,
+        0.0019994223783099674,
+        0.0005014589534295677
+      ],
+      "interior_band_orders": [
+        1.9815,
+        1.9954
+      ],
+      "area_weighted_conservation_abs_sum": [
+        1.3335686721571705e-16,
+        4.3010215479205235e-17,
+        8.202627356541242e-18
+      ],
+      "proposal_09_1d_spherical_refutation": "Intrinsic manifold dimension of S^2 is 2 (colatitude, longitude); SphereGrid requires rings>=2 and longitudes>=2; 1D collapse cannot represent Y_1^1 or polar-cap nonzonal accuracy."
+    },
+    "status": "PASS"
+  },
+  "overall_status": "ALL_R5_R7_CHECKS_PASSED"
+}

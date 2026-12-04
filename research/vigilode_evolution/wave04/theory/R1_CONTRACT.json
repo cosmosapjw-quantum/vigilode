@@ -1,0 +1,57 @@
+{
+  "schema": "vigilode-evo-wave04-r1-v1",
+  "wave": "W4",
+  "purpose": "Integrate source-aware temporal/spatial charts across ODE, Cartesian1D/2D/3D and sphere with separate spatial error.",
+  "grammars": [
+    "SOURCE_SPATIAL",
+    "CAUSAL_CHART",
+    "SHIFTED_STRUCTURE"
+  ],
+  "lineage_head": "d6ff7b533e06b78e2a6fcd924126f2768e2090c0",
+  "config_id": "ca9d8f9ac7b34507c7297df95c6e8f897c76161041151da8938d8e23836a90c1",
+  "implementation_budget": 3,
+  "error_contract": {
+    "metric": "max_requested_relative_l2",
+    "targets": [
+      0.0001,
+      1e-06,
+      1e-08
+    ],
+    "reference_proxy": "independent tighter disagreement, not certified enclosure",
+    "strict_pair": "both E+d<=target; d<=target/100; min(E-d)>0; max(E+d)/min(E-d)<=1.25",
+    "selection": "error-only; timings never choose accuracy match",
+    "cost": "full charged setup/probe/reject/rollback/integration/output; fresh and reuse separate; alloc/callback audits separate from plain"
+  },
+  "original_G0": {
+    "empirical_order_min": 4.8,
+    "same_error_speedup_min": 1.15,
+    "accepted_step_ratio_max": 1.2,
+    "critical_depth_max": 8,
+    "fallback_fraction_max": 0.1,
+    "explicit_jacobian_builds": 0,
+    "newton_iterations": 0,
+    "scope": "Retained original joint gate; auxiliary research scopes report separately."
+  },
+  "spatial_temporal_contract": {
+    "separation_required": true,
+    "geometries": [
+      "ODE",
+      "Cartesian1D",
+      "Cartesian2D",
+      "Cartesian3D",
+      "Sphere2D"
+    ],
+    "sphere_pole_ring_order_nonzonal": "first_order_O(dtheta)",
+    "sphere_interior_band_order_nonzonal": "second_order_O(dtheta^2)",
+    "sphere_conservation": "area_weighted_exact_sum_A_i_Lu_i_eq_0",
+    "periodic_fourier_sphere_transport_forbidden": true
+  },
+  "governance": {
+    "timing_authority": "diagnostic_only",
+    "holdout_learning": false,
+    "fresh_holdout_executed": false,
+    "production_default_changed": false,
+    "zero_hot_loop_allocations": true,
+    "unsafe_code_forbidden": true
+  }
+}

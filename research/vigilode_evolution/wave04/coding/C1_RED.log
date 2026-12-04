@@ -1,0 +1,149 @@
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1035:19
+     |
+ 788 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1035 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+warning: associated functions `new` and `with_pool` are never used
+   --> crates/vigilode/src/spatial/adjoint.rs:963:12
+    |
+962 | impl SpatialBoundaryDual {
+    | ------------------------ associated functions in this implementation
+963 |     pub fn new(g: &DiffusionGrid) -> CoreResult<Self> {
+    |            ^^^
+...
+966 |     pub(super) fn with_pool(g: &DiffusionGrid, slots: usize) -> CoreRes...
+    |                   ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: missing documentation for a struct
+   --> crates/vigilode/src/spatial/primal_replay.rs:545:1
+    |
+545 | pub struct SpatialLocalReplayPolicy {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: the lint level is defined here
+   --> crates/vigilode/src/lib.rs:187:9
+    |
+187 | #![warn(missing_docs)]
+    |         ^^^^^^^^^^^^
+
+warning: missing documentation for a struct
+   --> crates/vigilode/src/spatial/primal_replay.rs:556:1
+    |
+556 | pub struct SpatialLocalReplayWork {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1018:5
+     |
+1018 |     pub merges: usize,
+     |     ^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1021:5
+     |
+1021 |     pub model_refusals: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1024:5
+     |
+1024 |     pub model_cells: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1025:5
+     |
+1025 |     pub model_budget: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1026:5
+     |
+1026 |     pub model_coeff: [f64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1027:5
+     |
+1027 |     pub model_cost: [f64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1028:5
+     |
+1028 |     pub model_counts: [u64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1029:5
+     |
+1029 |     pub model_error_upper: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1030:5
+     |
+1030 |     pub model_work_upper: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1035:5
+     |
+1035 |     pub boundary_built: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1036:5
+     |
+1036 |     pub boundary_evicted: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `vigilode` (lib) generated 14 warnings
+   Compiling vigilode v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-coevolution-20261204/crates/vigilode)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.88s
+     Running tests/evo_wave04_contracts.rs (target/debug/deps/evo_wave04_contracts-75df2c96a8f90bef)
+
+running 5 tests
+
+thread 'vg2_stiff_prothero_robinson_improvement_sp03_and_cc11' (3456483) panicked at crates/vigilode/tests/evo_wave04_contracts.rs:195:75:
+called `Result::unwrap()` on an `Err` value: InvalidInput("C1_RED_UNIMPLEMENTED: SourceSpatial1dLinear::from_checked_1d_csc")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'vg2_nonstiff_order4_main_and_dense_for_sp03_and_cc11' (3456482) panicked at crates/vigilode/tests/evo_wave04_contracts.rs:136:74:
+called `Result::unwrap()` on an `Err` value: InvalidInput("C1_RED_UNIMPLEMENTED: SourceSpatial1dLinear::from_checked_1d_csc")
+
+thread 'vg2_vg3_multi_geometry_spatial_temporal_separation_and_conservation' (3456484) panicked at crates/vigilode/tests/evo_wave04_contracts.rs:356:52:
+called `Result::unwrap()` on an `Err` value: InvalidInput("C1_RED_UNIMPLEMENTED: verify_spatial_temporal_separation")
+
+thread 'vg2_vg3_ss04_checked_periodic_matches_ss_seed_and_refuses_invalid' (3456485) panicked at crates/vigilode/tests/evo_wave04_contracts.rs:275:75:
+called `Result::unwrap()` on an `Err` value: InvalidInput("C1_RED_UNIMPLEMENTED: ShiftedStructureCheckedPeriodicLinear::new")
+test vg2_stiff_prothero_robinson_improvement_sp03_and_cc11 ... FAILED
+test vg2_nonstiff_order4_main_and_dense_for_sp03_and_cc11 ... FAILED
+test vg2_vg3_multi_geometry_spatial_temporal_separation_and_conservation ... FAILED
+test vg2_vg3_ss04_checked_periodic_matches_ss_seed_and_refuses_invalid ... FAILED
+
+thread 'vg3_domain_refusals_rollback_short_span_and_chart_carriers' (3456486) panicked at crates/vigilode/tests/evo_wave04_contracts.rs:439:70:
+called `Result::unwrap()` on an `Err` value: InvalidInput("C1_RED_UNIMPLEMENTED: SourceSpatial1dLinear::from_checked_1d_csc")
+test vg3_domain_refusals_rollback_short_span_and_chart_carriers ... FAILED
+
+failures:
+
+failures:
+    vg2_nonstiff_order4_main_and_dense_for_sp03_and_cc11
+    vg2_stiff_prothero_robinson_improvement_sp03_and_cc11
+    vg2_vg3_multi_geometry_spatial_temporal_separation_and_conservation
+    vg2_vg3_ss04_checked_periodic_matches_ss_seed_and_refuses_invalid
+    vg3_domain_refusals_rollback_short_span_and_chart_carriers
+
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p vigilode --test evo_wave04_contracts`

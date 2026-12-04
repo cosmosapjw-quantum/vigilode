@@ -1,0 +1,169 @@
+{
+  "schema": "vigilode-evo-wave04-r2-v1",
+  "wave": "W4",
+  "pinned_sources_verified": 82,
+  "prior_wave_evidence": {
+    "P0": "7086b2021b6092ddb77f646b797c701154ba5f00 (checked periodic Fourier opt-in on H08 diagnostic only)",
+    "wave01": "RL-02 (RESIDUAL_LIFT 2-sweep) scoped adoptable on noncommuting stiff PR with J_N+f_t; KT-03/06",
+    "wave02": "2cb7dd4cd08221aa6cd0e28a0da1abd7577c2d76 (SS-07 band-lowrank built; W-W2-01 refuted generic rank-1/rank-2 Woodbury #01/#07)",
+    "wave03": "d6ff7b533e06b78e2a6fcd924126f2768e2090c0 (DD-08, PS-03, RL-04; C9 lessons: support_hi + short-span h_min clamp)"
+  },
+  "module_group_audit_26": [
+    {
+      "group": "G01_exact_stage_algebra",
+      "status": "USED",
+      "consumers": "SP-03, SS-04, CC-11",
+      "rationale": "ARK4(3)6L[2]SA exact rational tableau (gamma=1/4, A, At, b, b_hat, D1..D3)"
+    },
+    {
+      "group": "G02_rodas5p_core_directed",
+      "status": "USED",
+      "consumers": "CC-11",
+      "rationale": "directed::Interval outward physical-coordinate reconstruction rounding bound"
+    },
+    {
+      "group": "G03_rodas5p_fast_dense",
+      "status": "RETAINED_CONTROL",
+      "consumers": "rodas-mf",
+      "rationale": "Protected baseline reference; unmodified"
+    },
+    {
+      "group": "G04_imex_rosenbrock",
+      "status": "USED",
+      "consumers": "SS-04, SP-03, CC-11",
+      "rationale": "ImexSplitProblem, ImexStiffLinear, ImexRosenbrockWorkspace, ImexDenseSegments"
+    },
+    {
+      "group": "G05_sparse_direct_lu",
+      "status": "USED",
+      "consumers": "SS-seed, CC-seed, CC-11",
+      "rationale": "SparseDirectImexLinear (SparseLuPath::FlopThreshold) seed/chart baseline"
+    },
+    {
+      "group": "G06_bordered_band_imex",
+      "status": "RETAINED_CONTROL",
+      "consumers": "SS-07 (#10)",
+      "rationale": "Already built in wave02 as ShiftedStructureBandLinear; retained as control arm"
+    },
+    {
+      "group": "G07_krylov_gmres_gcrodr",
+      "status": "RETAINED_CONTROL",
+      "consumers": "rodas-mf",
+      "rationale": "Matrix-free GMRES G0 baseline; KRYLOV_TRANSPORT outside W4 grammars"
+    },
+    {
+      "group": "G08_leja_polynomial_action",
+      "status": "USED",
+      "consumers": "SP-03",
+      "rationale": "rodas5p_core::polynomial_action / rational phi_1 resolvent probe on cold/post-reject steps"
+    },
+    {
+      "group": "G09_taylor_phi_total",
+      "status": "NOT_USED_THIS_WAVE",
+      "consumers": "none",
+      "rationale": "PHI_SOURCE grammar covered in W2/W3; W4 uses shifted rational phi_1 without spectral radius cap"
+    },
+    {
+      "group": "G10_mol_cartesian",
+      "status": "USED",
+      "consumers": "SP-03, SP-seed, C7",
+      "rationale": "CartesianGrid, CartesianLaplacian (1D/2D/3D, Periodic/NeumannZero/DirichletZero)"
+    },
+    {
+      "group": "G11_mol_sphere",
+      "status": "USED",
+      "consumers": "C6/C7, #09 refutation",
+      "rationale": "SphereGrid, SphereLaplacian (2D surface; pole 1st-order vs interior 2nd-order & area conservation)"
+    },
+    {
+      "group": "G12_mol_line_tridiagonal",
+      "status": "USED",
+      "consumers": "SP-03, SP-seed",
+      "rationale": "LineLayout & O(n) Thomas / cyclic Sherman-Morrison 1D line factorization"
+    },
+    {
+      "group": "G13_mol_reaction_advection",
+      "status": "NOT_USED_THIS_WAVE",
+      "consumers": "none",
+      "rationale": "Multi-species reaction-diffusion operators deferred beyond W4 scalar/1D source-lift focus"
+    },
+    {
+      "group": "G14_spatial_diffusion_grid",
+      "status": "USED",
+      "consumers": "SS-04, C7",
+      "rationale": "DiffusionGrid::periodic_box (1D/2D/3D) and DiffusionGrid::sphere"
+    },
+    {
+      "group": "G15_spatial_separable_fft",
+      "status": "USED",
+      "consumers": "SS-04",
+      "rationale": "SeparableImexLinear::from_checked_sparse_periodic_diffusion + DeclaredKernel paired-real FFT"
+    },
+    {
+      "group": "G16_spatial_longitude",
+      "status": "USED_VIA_SPHERE",
+      "consumers": "C7 sphere",
+      "rationale": "Longitude periodic transform exercised via DiffusionGrid::sphere comparison"
+    },
+    {
+      "group": "G17_oscillatory_chart",
+      "status": "USED",
+      "consumers": "CC-11 contract tests",
+      "rationale": "ExponentialChirpChart physical_error_bound and declared carrier validation"
+    },
+    {
+      "group": "G18_cofactor_chart",
+      "status": "USED",
+      "consumers": "CC-11 contract tests",
+      "rationale": "ExponentialCofactor exp_m1 primitive and exact slow-coordinate reconstruction"
+    },
+    {
+      "group": "G19_retro_nonlinear_jet",
+      "status": "USED",
+      "consumers": "CC-11",
+      "rationale": "retro_nonlinear::JetTable::new(1, 3) (verified TABLE_SHA256) for degree-3 chart basis"
+    },
+    {
+      "group": "G20_retro_temporal",
+      "status": "NOT_USED_THIS_WAVE",
+      "consumers": "none",
+      "rationale": "Restricted to fixed-step period-repeating linear affine recurrences (MAX_N=64)"
+    },
+    {
+      "group": "G21_packet_trajectory",
+      "status": "NOT_USED_THIS_WAVE",
+      "consumers": "none",
+      "rationale": "Restricted to mean-field CollectiveModel oscillators; not general split IVPs"
+    },
+    {
+      "group": "G22_chart_transport",
+      "status": "NOT_USED_THIS_WAVE",
+      "consumers": "none",
+      "rationale": "Model-specific y=x^2(w+1/kappa) pilot; general physical-bound pattern ported via directed::Interval"
+    },
+    {
+      "group": "G23_split_forcing",
+      "status": "NOT_USED_THIS_WAVE",
+      "consumers": "none",
+      "rationale": "Multi-thread Rayon precomputation disallowed under numerical_threads=1"
+    },
+    {
+      "group": "G24_lawson_dopri5",
+      "status": "NOT_USED_THIS_WAVE",
+      "consumers": "none",
+      "rationale": "Explicit nonstiff damped-rotation blocks; unsuitable for stiff L~10^5"
+    },
+    {
+      "group": "G25_goal_adjoint_dae",
+      "status": "DEFERRED_TO_W5",
+      "consumers": "none",
+      "rationale": "GOAL_CONSTRAINT grammar belongs to W5"
+    },
+    {
+      "group": "G26_routing_prepared_sparse",
+      "status": "RETAINED_P0_REGRESSION",
+      "consumers": "P0 tests",
+      "rationale": "PreparedSparse WFilteredEnforce verified unchanged via regression suite"
+    }
+  ]
+}

@@ -195,6 +195,8 @@ mod cofactor_chart;
 pub mod coloring;
 mod error;
 mod events;
+/// Opt-in VIGILODE-EVO-v1.0 wave04 native consumers (`SOURCE_SPATIAL`, `CAUSAL_CHART`, `SHIFTED_STRUCTURE`).
+pub mod evo_wave04;
 pub mod execution_policy;
 mod explicit;
 mod explicit_ensemble;

@@ -1,0 +1,55 @@
+{
+  "schema": "vigilode-evo-wave04-c2-map-v1",
+  "mappings": [
+    {
+      "candidate": "SP-03",
+      "equation": "G_n(t,u)=L_dx u + N_0 + (t-t_n) sigma_1 (imp A), F_n(t,u)=N(t,u) - N_0 - (t-t_n) sigma_1 (exp At); stage RHS += h^2 d_i sigma_1; O(n) Thomas / cyclic Sherman-Morrison line solve",
+      "rust_symbols": [
+        "vigilode::evo_wave04::SourceSpatialConfig",
+        "vigilode::evo_wave04::SourceSpatial1dLinear",
+        "vigilode::evo_wave04::SourceSpatial1dWorkspace::integrate_sampled_observed"
+      ],
+      "pinned_dependencies": [
+        "rodas5p_integrators::mol::{CartesianGrid, CartesianLaplacian, Boundary, MolOperator}",
+        "rodas5p_integrators::{ImexSplitProblem, ImexStiffLinear, AdaptiveStepConfig, OutputSchedule, SparseLinearPart}"
+      ]
+    },
+    {
+      "candidate": "SS-04",
+      "equation": "Exact Shewchuk TwoSum periodic CSC admission + zero-allocation paired-real FFT shifted solve (I - h gamma L)^{-1} with refresh=every-change inside ARK4(3)6L[2]SA",
+      "rust_symbols": [
+        "vigilode::evo_wave04::CheckedPeriodicDeclaration",
+        "vigilode::evo_wave04::ShiftedStructureCheckedPeriodicLinear"
+      ],
+      "pinned_dependencies": [
+        "vigilode::imex_spatial::SeparableImexLinear::from_checked_sparse_periodic_diffusion",
+        "vigilode::spatial::SpatialRows",
+        "rodas5p_integrators::{ImexRosenbrockWorkspace, ImexRosenbrockConfig, ImexStiffLinear}"
+      ]
+    },
+    {
+      "candidate": "CC-11",
+      "equation": "y(t_n+theta h)=c_n(theta)+z(theta), c_n in JetTable(1,3) interpolating (y_n, U_2, U_3, y_{n+1}^{(0)}); z'=[L(z+c_n)+N(c_n)-c_n']_imp + [N(c_n+z)-N(c_n)]_exp reusing cached (I-h gamma L); directed::Interval reconstruction bound",
+      "rust_symbols": [
+        "vigilode::evo_wave04::CausalChartConfig",
+        "vigilode::evo_wave04::CausalChartWorkspace::integrate_sampled_observed"
+      ],
+      "pinned_dependencies": [
+        "rodas5p_integrators::retro_nonlinear::JetTable",
+        "rodas5p_core::directed::{Interval, add_up, mul_up}",
+        "vigilode::{ExponentialCofactor, ExponentialChirpChart}"
+      ]
+    },
+    {
+      "candidate": "SpatialTemporalAudit",
+      "equation": "Separate spatial discretization error (Cartesian 1D/2D/3D O(dx^2); Sphere Y_1^1 pole O(dtheta) vs interior O(dtheta^2); exact conservation) from temporal integration error",
+      "rust_symbols": [
+        "vigilode::evo_wave04::SpatialTemporalSeparationReport",
+        "vigilode::evo_wave04::verify_spatial_temporal_separation"
+      ],
+      "pinned_dependencies": [
+        "rodas5p_integrators::mol::{CartesianGrid, CartesianLaplacian, SphereGrid, SphereLaplacian, MolOperator}"
+      ]
+    }
+  ]
+}

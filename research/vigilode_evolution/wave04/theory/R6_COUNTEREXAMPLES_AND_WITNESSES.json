@@ -1,0 +1,88 @@
+{
+  "schema": "vigilode-evo-wave04-r6-v1",
+  "witnesses": [
+    {
+      "id": "W-W4-R6-01",
+      "target": "CC-11 naive unfiltered Hermite chart",
+      "finding": {
+        "z": -156.25,
+        "single_step_stiff_amplification": 609.399,
+        "implication": "Unfiltered Hermite slope charts blow up for |h*L| >> 1; stage-state Lagrange chart with residual-implicit splitting achieves exact R(inf)=0."
+      }
+    },
+    {
+      "id": "W-W4-R6-02",
+      "target": "SOURCE_SPATIAL #09 (dimension=1, geometry=spherical)",
+      "finding": {
+        "grids": [
+          [
+            16,
+            32
+          ],
+          [
+            32,
+            64
+          ],
+          [
+            64,
+            128
+          ]
+        ],
+        "pole_ring_errors": [
+          0.04756064869368007,
+          0.024351829667359326,
+          0.012247831440781315
+        ],
+        "pole_ring_orders": [
+          0.9657,
+          0.9915
+        ],
+        "interior_band_errors": [
+          0.007895528963187237,
+          0.0019994223783099674,
+          0.0005014589534295677
+        ],
+        "interior_band_orders": [
+          1.9815,
+          1.9954
+        ],
+        "area_weighted_conservation_abs_sum": [
+          1.3335686721571705e-16,
+          4.3010215479205235e-17,
+          8.202627356541242e-18
+        ],
+        "proposal_09_1d_spherical_refutation": "Intrinsic manifold dimension of S^2 is 2 (colatitude, longitude); SphereGrid requires rings>=2 and longitudes>=2; 1D collapse cannot represent Y_1^1 or polar-cap nonzonal accuracy."
+      }
+    },
+    {
+      "id": "W-W4-R6-03",
+      "target": "SHIFTED_STRUCTURE #04 1-ULP diagonal perturbation & non-periodic/sphere refusals",
+      "finding": {
+        "admissions": {
+          "IMEX-5_1d_512": true,
+          "H07_1d_192": true,
+          "H08_2d_28x36": true,
+          "box_3d_dyadic_8x8x8": true
+        },
+        "refusals": {
+          "IMEX-5_1ulp_perturbed_diag": false,
+          "box_3d_rounded_decimal_unbalanced": false,
+          "IMEX-6_damped_diagonal": false,
+          "sphere_nonuniform_ring_rates": false,
+          "H09_variable_diffusivity": false
+        },
+        "status": "PASS"
+      }
+    },
+    {
+      "id": "W-W4-R6-04",
+      "target": "CAUSAL_CHART #05/#08 single-thread window=2,4 slab",
+      "finding": "Under numerical_threads=1, multi-step slabs with chart=identity cannot reduce serial critical path while amplifying rollback cost by W and sweep count K>=2."
+    },
+    {
+      "id": "W-W4-R6-05",
+      "target": "SHIFTED_STRUCTURE #01/#07 prior wave02 Woodbury witness",
+      "finding": "Reuses wave02 W-W2-01: rank-r Woodbury over generic sparse LU multiplies backsolves by (1+r)."
+    }
+  ]
+}

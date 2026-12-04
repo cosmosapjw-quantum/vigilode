@@ -1,0 +1,52 @@
+{
+  "schema": "vigilode-evo-wave04-c1-contract-v1",
+  "wave": "W4",
+  "branch": "research/vigilode-coevolution-20261204-wave04",
+  "base_commit": "d6ff7b533e06b78e2a6fcd924126f2768e2090c0",
+  "theory_freeze_path": "research/vigilode_evolution/wave04/theory/R10_THEORY_FREEZE.json",
+  "selected_candidates": [
+    {
+      "label": "SP-03",
+      "arm": "sp-03",
+      "seed_arm": "sp-seed",
+      "recipe_id": "ccead4ea61adcfb34540f6e23ed8b564a17a4554fb401e80a4e87d951b6c7bfe",
+      "grammar": "SOURCE_SPATIAL",
+      "parameters": {
+        "geometry": "cartesian",
+        "dimension": 1,
+        "source_lift": "affine-phi"
+      }
+    },
+    {
+      "label": "SS-04",
+      "arm": "ss-04",
+      "seed_arm": "ss-seed",
+      "recipe_id": "5dba194f8c88c0bbe1c4e5d5768b0d48fa5cecb018fb738b620e14fef89dc172",
+      "grammar": "SHIFTED_STRUCTURE",
+      "parameters": {
+        "kernel": "checked-periodic",
+        "rank": 0,
+        "refresh": "every-change"
+      }
+    },
+    {
+      "label": "CC-11",
+      "arm": "cc-11",
+      "seed_arm": "cc-seed",
+      "recipe_id": "1e18904c00268cf13de212379f1ee9012167471128e58fce77ec7bb9c9eeec08",
+      "grammar": "CAUSAL_CHART",
+      "parameters": {
+        "chart": "retrospective",
+        "window": 1,
+        "degree": 3
+      }
+    }
+  ],
+  "derivative_permission": "forbidden",
+  "timing_authority": "diagnostic_only",
+  "verification_gates": {
+    "VG-1": "CountingAlloc (allocs, bytes) == (0, 0) in hot-loop integration and dense sampling for SP-seed, SP-03, SS-04, CC-seed, CC-11 (fresh and reuse), run with --test-threads=1",
+    "VG-2": "Nonstiff 2x2 noncommuting order >= 3.85 (main and dense); stiff PR (-1e4) error improvement > 3x endpoint and > 20x dense (SP-03) and > 5x endpoint/dense (CC-11); Cartesian 1D/2D/3D spatial order >= 1.95 and Sphere Y_1^1 pole order in [0.85, 1.15] vs interior order >= 1.90 separated from temporal order",
+    "VG-3": "Exact discrete conservation (< 1e-12); outward directed::Interval reconstruction bound holds; false declarations refused (non-periodic, 1-ULP diag, sphere->periodic, 1D-sphere #09, 2D->1D line); transactional rollback atomicity; short-span (0.0, 1e-14) safe"
+  }
+}
