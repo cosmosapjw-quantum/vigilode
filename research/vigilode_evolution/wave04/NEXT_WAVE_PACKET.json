@@ -1,0 +1,51 @@
+{
+  "schema": "vigilode-evolution-next-wave-packet-v1",
+  "completed_wave": "W4",
+  "next_wave": "W5",
+  "auto_executed": false,
+  "stop_boundary_honored": true,
+  "resume_branch_parent": "research/vigilode-coevolution-20261204-wave04",
+  "resume_exec_commit": "5a9b17086db5d7c347f43f42ed3e329e1b753cb7",
+  "ssot_w5_definition": {
+    "id": "W5",
+    "purpose": "Evaluate observable/invariant/constraint variants only with actual physical target and total-cost advantage.",
+    "grammars": [
+      "GOAL_CONSTRAINT",
+      "DENSE_DEFECT",
+      "CAUSAL_CHART"
+    ],
+    "prepare_command": "PYTHONDONTWRITEBYTECODE=1 python3 -B tools/vigilode_evolution/evolution.py prepare EVOLUTION_SSOT.json --wave 5 --out research/vigilode_evolution/wave05"
+  },
+  "carry_forward_lessons_from_wave04": [
+    "1. SOURCE_SPATIAL 1D Cartesian affine-phi lift (SP-03): Without requiring J_N or f_t (derivative_permission='forbidden'), stage-consistent affine-phi source lifting over ARK4(3)6L[2]SA achieves 5.00x-10.15x speedup on stiff nonautonomous IMEX-6 (187 vs 1997 steps at 1e-6; 13.44x vs SS-seed; 63.60x vs rodas-mf) and 2.03x-4.05x on stiff PR2 (672 vs 2811 steps at 1e-8; 11.66x vs SS-seed), while strictly refusing 2D/3D/spherical/Proposal #09 operators.",
+    "2. SHIFTED_STRUCTURE checked-periodic Fourier backend (SS-04): Exact Shewchuk TwoSum balance verification + Fourier diagonal shift solves deliver 1.480x-1.605x on 1D periodic IMEX-5, 1.267x-1.352x on diagnostic H07, and 10.847x-11.255x on 2D periodic diagnostic H08 (not_fresh_holdout=true, 0.877ms vs 10.098ms SS-seed and 16.167ms c_ark436_klu) at identical steps and errors, while strictly failing closed on 1-ULP diagonal perturbation, rounded decimal 3D boxes, non-periodic stencils, and SphereLaplacian.",
+    "3. CAUSAL_CHART retrospective stage-Lagrange chart (CC-11): Unfiltered cubic Hermite charts suffer O(|hL|^2) stiff blowup (R6 refutation); replacing with bounded stage-state Lagrange interpolation on (0, 83/250, 31/50, 1) + residual-implicit splitting achieves exact L-stability (R(inf)=0) and 1 LU/step, winning 1.224x-1.270x on IMEX-6 (3.19x-3.29x step reduction), but loses (0.429x-0.884x) whenever step reduction is <2.5x due to Pass-1 stage doubling. W5 CAUSAL_CHART extensions must avoid doubling stage solves unless step/observable gains exceed ~2.5x.",
+    "4. Spatial-vs-temporal separation & C9 R3-TIME-01/hardening discipline: Always separate spatial discretization truncation error (Cartesian 1D/2D/3D O(dx^2), Sphere Y_1^1 pole ring O(dtheta) vs interior O(dtheta^2)) from fixed-grid temporal error, always use represented step `step_h = t_next - t` with clock-progress guard `t_next > t` and unified landing residue, always enforce `is_retryable_step_error` (never swallow InvalidInput/Dimension), always enclose full Horner reconstruction via directed::Interval, and always construct JSON telemetry outside Phase::Integration.",
+    "5. External comparison honesty: Full-Jacobian external Rosenbrock solvers still achieve substantially higher accuracy at comparable or faster wall times (julia_rodas5p_sparse H08: 1.48e-9 in 9.13ms vs SS-04 5.50e-6 in 0.88ms; fortran_rodas IMEX-6: 3.31e-7 in 5.55ms vs SP-03 6.68e-6 in 6.56ms). Keep permission contracts strictly separated and original G0 unchanged."
+  ],
+  "preserved_wave04_ledgers": {
+    "performance_jsonl": "research/vigilode_evolution/wave04/ledgers/performance.jsonl",
+    "witnesses_jsonl": "research/vigilode_evolution/wave04/ledgers/witnesses.jsonl",
+    "harness_changes_jsonl": "research/vigilode_evolution/wave04/ledgers/harness_changes.jsonl"
+  },
+  "preserved_wave03_ledgers": {
+    "performance_jsonl": "research/vigilode_evolution/wave03/ledgers/performance.jsonl",
+    "witnesses_jsonl": "research/vigilode_evolution/wave03/ledgers/witnesses.jsonl",
+    "harness_changes_jsonl": "research/vigilode_evolution/wave03/ledgers/harness_changes.jsonl"
+  },
+  "preserved_wave02_ledgers": {
+    "performance_jsonl": "research/vigilode_evolution/wave02/ledgers/performance.jsonl",
+    "witnesses_jsonl": "research/vigilode_evolution/wave02/ledgers/witnesses.jsonl",
+    "harness_changes_jsonl": "research/vigilode_evolution/wave02/ledgers/harness_changes.jsonl"
+  },
+  "preserved_wave01_ledgers": {
+    "performance_jsonl": "research/vigilode_evolution/wave01/ledgers/performance.jsonl",
+    "witnesses_jsonl": "research/vigilode_evolution/wave01/ledgers/witnesses.jsonl",
+    "harness_changes_jsonl": "research/vigilode_evolution/wave01/ledgers/harness_changes.jsonl"
+  },
+  "invariants_to_preserve": [
+    "Zero edits to EVOLUTION_SSOT.json 82 source_pins, Cargo.toml, Cargo.lock, P0 (20261204/**), wave01/**, wave02/**, wave03/**, wave04/**, or frozen RDI DAG (vigilode_rdi/**).",
+    "No fresh holdout execution or learning until W6 final confirmation freeze.",
+    "Keep timing_authority='diagnostic_only', original G0 unchanged, zero unavailable external wins, and explicit permission separation."
+  ]
+}

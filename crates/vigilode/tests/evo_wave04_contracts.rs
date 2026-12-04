@@ -554,3 +554,291 @@ fn vg3_domain_refusals_rollback_short_span_and_chart_carriers() {
         assert!(res < 1e-12, "1D line solve residual {res:.3e} for {bc:?}");
     }
 }
+
+#[test]
+fn c9_regression_major_and_minor_hardening() {
+    // C9-W4-MAJOR-01: Short-span rejection must break cleanly in 1 attempt instead of spinning to max_attempts
+    let l = [[-4.0, 1.0], [0.4, -6.0]];
+    let (lp, _prob, y0) = build_noncommuting_pr(l);
+    let always_nf = ImexSplitProblem::new(
+        "always-nf",
+        2,
+        false,
+        Arc::new(|_t, _y, out| {
+            out.fill(f64::NAN);
+            Ok(())
+        }),
+    )
+    .unwrap();
+    let short_span = (0.0, 1e-14);
+    let short_sched = OutputSchedule::new(vec![0.0, 1e-14]).unwrap();
+    let short_adaptive = AdaptiveStepConfig {
+        rtol: 1e-6,
+        atol: 1e-8,
+        initial_step: 1e-4,
+        min_step: 1e-12,
+        max_step: 1.0,
+        max_attempts: 500,
+        ..Default::default()
+    };
+    let mut lin_sp = SourceSpatial1dLinear::from_checked_1d_csc(&lp).unwrap();
+    let mut ws_sp = SourceSpatial1dWorkspace::new(2).unwrap();
+    let r_sp = ws_sp
+        .integrate_sampled_observed(
+            &always_nf,
+            &mut lin_sp,
+            short_span,
+            &y0,
+            &short_adaptive,
+            &SourceSpatialConfig::candidate_03_1d_affine_phi(),
+            &short_sched,
+        )
+        .unwrap();
+    assert!(!r_sp.observed.success);
+    assert_eq!(r_sp.attempts, 1, "short-span rejection must not spin");
+    assert_eq!(r_sp.rejected_steps, 1);
+    assert_eq!(r_sp.observed.counters.nonfinite_step_failures, 1);
+
+    let mut lin_cc = SparseDirectImexLinear::new(&lp, SparseLuPath::FlopThreshold).unwrap();
+    let mut ws_cc = CausalChartWorkspace::new(2).unwrap();
+    let r_cc = ws_cc
+        .integrate_sampled_observed(
+            &always_nf,
+            &mut lin_cc,
+            short_span,
+            &y0,
+            &short_adaptive,
+            &CausalChartConfig::candidate_11_retrospective_deg3(),
+            &short_sched,
+        )
+        .unwrap();
+    assert!(!r_cc.observed.success);
+    assert_eq!(r_cc.attempts, 1, "CC-11 short-span rejection must not spin");
+    assert_eq!(r_cc.observed.counters.nonfinite_step_failures, 1);
+    // C9-W4-MINOR-03: Pass 0 failed before Pass 1 ran -> chart_rollbacks == 0 <= retrospective_passes
+    assert_eq!(r_cc.stats.retrospective_passes, 0);
+    assert_eq!(r_cc.stats.chart_rollbacks, 0);
+
+    // C9-W4-MAJOR-02: Zero clock progress at large epoch (t + h == t) breaks cleanly without silent corruption
+    let (_, prob, y0_pr) = build_noncommuting_pr(l);
+    let large_t0 = 1.0e8_f64;
+    let large_adaptive = AdaptiveStepConfig {
+        rtol: 1e-6,
+        atol: 1e-8,
+        initial_step: 1.0e-10,
+        min_step: 1.0e-12,
+        max_step: 1.0,
+        max_attempts: 50,
+        ..Default::default()
+    };
+    let large_sched = OutputSchedule::new(vec![large_t0, large_t0 + 1.0]).unwrap();
+    let r_large_sp = ws_sp
+        .integrate_sampled_observed(
+            &prob,
+            &mut lin_sp,
+            (large_t0, large_t0 + 1.0),
+            &y0_pr,
+            &large_adaptive,
+            &SourceSpatialConfig::candidate_03_1d_affine_phi(),
+            &large_sched,
+        )
+        .unwrap();
+    assert_eq!(
+        r_large_sp.attempts, 0,
+        "zero clock progress must exit before stepping"
+    );
+    assert!(!r_large_sp.observed.success);
+    let r_large_cc = ws_cc
+        .integrate_sampled_observed(
+            &prob,
+            &mut lin_cc,
+            (large_t0, large_t0 + 1.0),
+            &y0_pr,
+            &large_adaptive,
+            &CausalChartConfig::candidate_11_retrospective_deg3(),
+            &large_sched,
+        )
+        .unwrap();
+    assert_eq!(
+        r_large_cc.attempts, 0,
+        "CC-11 zero clock progress must exit before stepping"
+    );
+    assert!(!r_large_cc.observed.success);
+
+    // C9-W4-MAJOR-03: Non-retryable InvalidInput / Dimension errors propagate immediately (not swallowed)
+    let bad_contract_prob = ImexSplitProblem::new(
+        "invalid-input-cb",
+        2,
+        false,
+        Arc::new(|_t, _y, _out| Err(CoreError::InvalidInput("contract error".into()))),
+    )
+    .unwrap();
+    let norm_sched = OutputSchedule::new(vec![0.0, 0.1]).unwrap();
+    let norm_adaptive = AdaptiveStepConfig {
+        rtol: 1e-6,
+        atol: 1e-8,
+        initial_step: 1e-2,
+        max_attempts: 100,
+        ..Default::default()
+    };
+    assert!(matches!(
+        ws_sp.integrate_sampled_observed(
+            &bad_contract_prob,
+            &mut lin_sp,
+            (0.0, 0.1),
+            &y0_pr,
+            &norm_adaptive,
+            &SourceSpatialConfig::candidate_03_1d_affine_phi(),
+            &norm_sched,
+        ),
+        Err(CoreError::InvalidInput(_))
+    ));
+    assert!(matches!(
+        ws_cc.integrate_sampled_observed(
+            &bad_contract_prob,
+            &mut lin_cc,
+            (0.0, 0.1),
+            &y0_pr,
+            &norm_adaptive,
+            &CausalChartConfig::candidate_11_retrospective_deg3(),
+            &norm_sched,
+        ),
+        Err(CoreError::InvalidInput(_))
+    ));
+
+    // C9-W4-MAJOR-05: Skew-periodic 1D advection at r = sqrt(2) AND ultra-stiff SPD periodic diffusion at r = 1e15
+    let n_skew = 8usize;
+    let r_skew = std::f64::consts::SQRT_2;
+    let mut col_ptr = vec![0usize; n_skew + 1];
+    let mut row_idx = Vec::new();
+    let mut values = Vec::new();
+    for j in 0..n_skew {
+        let mut entries = vec![
+            ((j + n_skew - 1) % n_skew, -r_skew),
+            ((j + 1) % n_skew, r_skew),
+        ];
+        entries.sort_by_key(|e| e.0);
+        for (row, val) in entries {
+            row_idx.push(row);
+            values.push(val);
+        }
+        col_ptr[j + 1] = row_idx.len();
+    }
+    let skew_lp = SparseLinearPart::new(n_skew, n_skew, col_ptr, row_idx, values).unwrap();
+    let mut skew_lin = SourceSpatial1dLinear::from_checked_1d_csc(&skew_lp).unwrap();
+    let mut c_skew = WorkCounters::default();
+    skew_lin.prepare_shifted(0.0, 1.0, &mut c_skew).unwrap();
+    let rhs_skew: Vec<f64> = (0..n_skew).map(|i| (i as f64 + 1.0).sin()).collect();
+    let mut u_skew = vec![0.0; n_skew];
+    let mut lu_skew = vec![0.0; n_skew];
+    skew_lin
+        .solve_shifted_into(&rhs_skew, &mut u_skew, 0.0, &mut c_skew)
+        .unwrap();
+    skew_lin
+        .apply_l(0.0, &u_skew, &mut lu_skew, &mut c_skew)
+        .unwrap();
+    let res_skew = (0..n_skew)
+        .map(|i| (u_skew[i] - lu_skew[i] - rhs_skew[i]).abs())
+        .fold(0.0_f64, f64::max);
+    assert!(
+        res_skew < 1e-13,
+        "skew-periodic advection residual {res_skew:.3e}"
+    );
+
+    for (rate_stiff, tol_val) in [(1.0e11_f64, 1e-3_f64), (1.0e15_f64, 0.25_f64)] {
+        let n_stiff = 3usize;
+        let mut col_ptr_s = vec![0usize; n_stiff + 1];
+        let mut row_idx_s = Vec::new();
+        let mut values_s = Vec::new();
+        for j in 0..n_stiff {
+            let mut entries = vec![
+                ((j + n_stiff - 1) % n_stiff, rate_stiff),
+                (j, -2.0 * rate_stiff),
+                ((j + 1) % n_stiff, rate_stiff),
+            ];
+            entries.sort_by_key(|e| e.0);
+            for (row, val) in entries {
+                row_idx_s.push(row);
+                values_s.push(val);
+            }
+            col_ptr_s[j + 1] = row_idx_s.len();
+        }
+        let stiff_lp =
+            SparseLinearPart::new(n_stiff, n_stiff, col_ptr_s, row_idx_s, values_s).unwrap();
+        let mut stiff_lin = SourceSpatial1dLinear::from_checked_1d_csc(&stiff_lp).unwrap();
+        let mut c_stiff = WorkCounters::default();
+        stiff_lin.prepare_shifted(0.0, 1.0, &mut c_stiff).unwrap();
+        let rhs_stiff = [1.0, 2.0, 3.0];
+        let mut u_stiff = [0.0; 3];
+        let mut lu_stiff = [0.0; 3];
+        stiff_lin
+            .solve_shifted_into(&rhs_stiff, &mut u_stiff, 0.0, &mut c_stiff)
+            .unwrap();
+        stiff_lin
+            .apply_l(0.0, &u_stiff, &mut lu_stiff, &mut c_stiff)
+            .unwrap();
+        assert!(u_stiff.iter().all(|v| v.is_finite()));
+        let rel_res = (0..3)
+            .map(|i| (u_stiff[i] - lu_stiff[i] - rhs_stiff[i]).abs())
+            .fold(0.0_f64, f64::max)
+            / (4.0 * rate_stiff * 3.0);
+        assert!(
+            rel_res < 1e-14,
+            "ultra-stiff periodic backward residual {rel_res:.3e} at rate={rate_stiff:.1e}"
+        );
+        for &v in &u_stiff {
+            assert!(
+                (v - 2.0).abs() < tol_val,
+                "ultra-stiff periodic solution {v} at rate={rate_stiff:.1e}"
+            );
+        }
+    }
+
+    // C9-W4-MINOR-02: non-empty requested_times not ending at tf must be rejected
+    let mut out_bad = vec![vec![0.0; 2]; 2];
+    let mut c_bad = WorkCounters::default();
+    assert!(matches!(
+        ws_sp.integrate_into_preallocated(
+            &prob,
+            &mut lin_sp,
+            (0.0, 1.0),
+            &y0_pr,
+            &norm_adaptive,
+            &SourceSpatialConfig::candidate_03_1d_affine_phi(),
+            &[0.0, 0.5],
+            &mut out_bad,
+            &mut c_bad,
+        ),
+        Err(CoreError::InvalidInput(_))
+    ));
+
+    // C9-W4-MINOR-04: SS-04 must refuse solve_shifted_into after reset_numeric_state() and charge shift=0
+    let grid16 = CartesianGrid::new(&[16], &[1.0], &[Boundary::Periodic]).unwrap();
+    let lap16 = CartesianLaplacian::new(grid16, &[0.05]).unwrap();
+    let lp16 = csc_from_mol(&lap16);
+    let decl16 = CheckedPeriodicDeclaration {
+        cells: vec![16],
+        rates: vec![0.05 * 256.0],
+    };
+    let mut ss04 = ShiftedStructureCheckedPeriodicLinear::new(&lp16, &decl16).unwrap();
+    let rhs16 = vec![1.0; 16];
+    let mut u16 = vec![0.0; 16];
+    let mut c_ss = WorkCounters::default();
+    assert!(matches!(
+        ss04.solve_shifted_into(&rhs16, &mut u16, 0.0, &mut c_ss),
+        Err(CoreError::LinearSolve(_))
+    ));
+    ss04.prepare_shifted(0.0, 0.01, &mut c_ss).unwrap();
+    ss04.solve_shifted_into(&rhs16, &mut u16, 0.0, &mut c_ss)
+        .unwrap();
+    ss04.reset_numeric_state();
+    assert!(matches!(
+        ss04.solve_shifted_into(&rhs16, &mut u16, 0.0, &mut c_ss),
+        Err(CoreError::LinearSolve(_))
+    ));
+    let before_f = c_ss.direct_factorizations;
+    ss04.prepare_shifted(0.0, 0.0, &mut c_ss).unwrap();
+    assert_eq!(c_ss.direct_factorizations, before_f + 1);
+    ss04.solve_shifted_into(&rhs16, &mut u16, 0.0, &mut c_ss)
+        .unwrap();
+}

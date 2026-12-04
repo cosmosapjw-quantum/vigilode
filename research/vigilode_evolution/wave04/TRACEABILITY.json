@@ -1,0 +1,97 @@
+{
+  "schema": "vigilode-evolution-wave04-traceability-v1",
+  "source_commit": "5a9b17086db5d7c347f43f42ed3e329e1b753cb7",
+  "post_c9_fix_applied": true,
+  "entries": [
+    {
+      "id": "TR-W4-01",
+      "candidate": "SP-03 & SP-seed (SOURCE_SPATIAL 1D Cartesian affine-phi vs native + multi-geometry separation)",
+      "recipe_ids": [
+        "ccead4ea61adcfb34540f6e23ed8b564a17a4554fb401e80a4e87d951b6c7bfe",
+        "5adcada2a186d80c893fd88b4b9c5b25b55bc8aa5de813514772753df9c621c0"
+      ],
+      "equation": "Stage-consistent affine-phi source lift G_n(t, u) = L u + N_0 + (t - t_n) sigma_1 over ARK4(3)6L[2]SA using exact rational lift coefficients ARK43_D_LIFT (d_i = c_i^2/2 - sum_{j<i} a_exp[i][j] c_j, order<=4 residual 6.38e-27), steady-consistent phi_1 probe / causal secant increment h^2*sigma_1 (subnormal-safe, zero extra factorizations), hardened 1D tridiagonal/cyclic Sherman-Morrison linear backend (SourceSpatial1dLinear, sign-aware skew & Neumann fallback), strict 1D stencil admission refusing 2D/3D/spherical/Proposal #09, and separated spatial-vs-temporal error check across Cartesian 1D/2D/3D and Sphere S^2 Y_1^1.",
+      "rust_file": "crates/vigilode/src/evo_wave04.rs",
+      "rust_symbols_and_lines": [
+        "SourceSpatialGeometry, SourceLiftMode, SourceSpatialConfig::{seed_1d_native,candidate_03_1d_affine_phi,validate} (L244-L316)",
+        "SourceSpatialStats & SourceSpatialResult (L319-L343)",
+        "SourceSpatial1dLinear::{from_checked_1d_csc,is_periodic,reset_numeric_state,try_factor_shifted} & impl ImexStiffLinear (L346-L729)",
+        "SourceSpatial1dWorkspace::{new,dimension,reset_stats,integrate_into_preallocated,integrate_sampled_observed} (L731-L1217)",
+        "SpatialTemporalSeparationReport & verify_spatial_temporal_separation (L2180-L2399)"
+      ],
+      "tests": [
+        "crates/vigilode/tests/evo_wave04_contracts.rs::vg2_nonstiff_order4_main_and_dense_for_sp03_and_cc11",
+        "crates/vigilode/tests/evo_wave04_contracts.rs::vg2_stiff_prothero_robinson_improvement_sp03_and_cc11",
+        "crates/vigilode/tests/evo_wave04_contracts.rs::vg2_vg3_multi_geometry_spatial_temporal_separation_and_conservation",
+        "crates/vigilode/tests/evo_wave04_contracts.rs::vg3_domain_refusals_rollback_short_span_and_chart_carriers",
+        "crates/vigilode/tests/evo_wave04_contracts.rs::c9_regression_major_and_minor_hardening",
+        "crates/vigilode/tests/evo_wave04_alloc_contracts.rs::vg1_sp_seed_and_sp03_hot_loop_zero_allocations"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave04/coding/C6_C7_GREEN.json",
+        "research/vigilode_evolution/wave04/campaigns/C8_CAMPAIGN_SUMMARY.json",
+        "research/vigilode_evolution/wave04/campaigns/C8_EXTERNAL_COMPARISON.json",
+        "research/vigilode_evolution/wave04/review/C9_REVIEW.json",
+        "research/vigilode_evolution/wave04/ledgers/performance.jsonl",
+        "research/vigilode_evolution/wave04/ledgers/witnesses.jsonl"
+      ]
+    },
+    {
+      "id": "TR-W4-02",
+      "candidate": "SS-04 & SS-seed (SHIFTED_STRUCTURE checked-periodic rank=0 refresh=every-change Fourier backend)",
+      "recipe_ids": [
+        "5dba194f8c88c0bbe1c4e5d5768b0d48fa5cecb018fb738b620e14fef89dc172",
+        "7b37f0c629f9d60ef83226c0c2155966a9a23f0860e8c26f14a814611888cc61"
+      ],
+      "equation": "Exact Shewchuk TwoSum balance-verified constant-coefficient periodic Cartesian diffusion operator (diag + sum_a 2*r_a == 0 in exact real arithmetic) solved diagonally in Fourier space via SeparableImexLinear::from_checked_sparse_periodic_diffusion with explicit prepared-state tracking, refresh=every-change cache invalidation, and strict refusal of 1-ULP diagonal perturbations, rounded decimal 3D boxes, non-periodic stencils, and SphereLaplacian.",
+      "rust_file": "crates/vigilode/src/evo_wave04.rs",
+      "rust_symbols_and_lines": [
+        "CheckedPeriodicDeclaration (L1220-L1225)",
+        "ShiftedStructureCheckedPeriodicLinear::{new,reset_numeric_state} & impl ImexStiffLinear (L1228-L1308)"
+      ],
+      "tests": [
+        "crates/vigilode/tests/evo_wave04_contracts.rs::vg2_vg3_ss04_checked_periodic_matches_ss_seed_and_refuses_invalid",
+        "crates/vigilode/tests/evo_wave04_contracts.rs::c9_regression_major_and_minor_hardening",
+        "crates/vigilode/tests/evo_wave04_alloc_contracts.rs::vg1_ss04_checked_periodic_hot_loop_zero_allocations"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave04/coding/C6_C7_GREEN.json",
+        "research/vigilode_evolution/wave04/campaigns/C8_CAMPAIGN_SUMMARY.json",
+        "research/vigilode_evolution/wave04/campaigns/C8_EXTERNAL_COMPARISON.json",
+        "research/vigilode_evolution/wave04/review/C9_REVIEW.json",
+        "research/vigilode_evolution/wave04/ledgers/performance.jsonl",
+        "research/vigilode_evolution/wave04/ledgers/witnesses.jsonl"
+      ]
+    },
+    {
+      "id": "TR-W4-03",
+      "candidate": "CC-11 & CC-seed (CAUSAL_CHART retrospective window=1 degree=3 bounded stage-Lagrange chart)",
+      "recipe_ids": [
+        "1e18904c00268cf13de212379f1ee9012167471128e58fce77ec7bb9c9eeec08",
+        "07029e2b7276524b13878db2aa4929fb6df3f2558735b7be6d4ef18007cb9e45"
+      ],
+      "equation": "Single-step causal retrospective cubic stage-Lagrange chart c_n(theta) interpolating Pass-0 (y_n, U_2, U_3, y_{n+1}^{(0)}) on well-spaced abscissae (0, 83/250, 31/50, 1) with residual-implicit splitting z' = [L z + r_imp]_imp + [N(c_n+z) - N(c_n)]_exp reusing Pass-0's single LU factorization (R(inf)=0), full directed::Interval Horner reconstruction bound (outward_horner_reconstruction_bound), and zero-allocation atomic dense output.",
+      "rust_file": "crates/vigilode/src/evo_wave04.rs",
+      "rust_symbols_and_lines": [
+        "CausalChartMode, CausalChartConfig::{seed_identity_deg3,candidate_11_retrospective_deg3,validate} (L1312-L1366)",
+        "CausalChartStats & CausalChartResult (L1369-L1397)",
+        "CausalChartWorkspace::{new,dimension,reset_stats,build_stage_lagrange_chart,outward_horner_reconstruction_bound,integrate_into_preallocated,integrate_sampled_observed} (L1400-L2177)"
+      ],
+      "tests": [
+        "crates/vigilode/tests/evo_wave04_contracts.rs::vg2_nonstiff_order4_main_and_dense_for_sp03_and_cc11",
+        "crates/vigilode/tests/evo_wave04_contracts.rs::vg2_stiff_prothero_robinson_improvement_sp03_and_cc11",
+        "crates/vigilode/tests/evo_wave04_contracts.rs::vg3_domain_refusals_rollback_short_span_and_chart_carriers",
+        "crates/vigilode/tests/evo_wave04_contracts.rs::c9_regression_major_and_minor_hardening",
+        "crates/vigilode/tests/evo_wave04_alloc_contracts.rs::vg1_cc_seed_and_cc11_hot_loop_zero_allocations"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave04/coding/C6_C7_GREEN.json",
+        "research/vigilode_evolution/wave04/campaigns/C8_CAMPAIGN_SUMMARY.json",
+        "research/vigilode_evolution/wave04/campaigns/C8_EXTERNAL_COMPARISON.json",
+        "research/vigilode_evolution/wave04/review/C9_REVIEW.json",
+        "research/vigilode_evolution/wave04/ledgers/performance.jsonl",
+        "research/vigilode_evolution/wave04/ledgers/witnesses.jsonl"
+      ]
+    }
+  ]
+}

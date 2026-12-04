@@ -1,0 +1,204 @@
+{
+  "schema": "vigilode-evo-wave04-c9-review-v1",
+  "stage": "C9",
+  "auditor_role": "Wave04 Independent Adversarial Auditor (read-only research subagent)",
+  "auditor_conversation_id": "48c80cb6-1af7-4a60-842d-b6b05062c162",
+  "audited_exec_sha": "5a9b17086db5d7c347f43f42ed3e329e1b753cb7",
+  "initial_verdict": "BLOCKED",
+  "post_fix_verdict": "RESOLVED_FOR_C10_AFTER_SINGLE_FIX_PASS",
+  "blocker_count": 0,
+  "major_count": 6,
+  "minor_count": 6,
+  "info_count": 3,
+  "findings": [
+    {
+      "id": "C9-W4-MAJOR-01",
+      "severity": "MAJOR",
+      "location": "crates/vigilode/src/evo_wave04.rs:166-182,709-712,954-967,1366-1369,1721-1737",
+      "summary": "On short spans 0 < tf - t0 < adaptive.min_step, any rejected step triggered a non-shrinking retry spin loop up to adaptive.max_attempts because h_min = adaptive.min_step.min(span_len) = span_len while the break guard checked adaptive.min_step <= span_len and propose_next_step clamped back up to adaptive.min_step.",
+      "impact_on_c8": "Zero impact on C8 (all C8 spans satisfy tf - t0 >= 0.2 >> min_step).",
+      "resolution": "FIXED in single surgical fix pass: parameterized propose_next_step(..., h_min, h_max) and unified rejection exit guard to `if step_h <= h_min { break; }` in both SourceSpatial1dWorkspace and CausalChartWorkspace; verified 1-attempt clean exit in c9_regression_major_and_minor_hardening."
+    },
+    {
+      "id": "C9-W4-MAJOR-02",
+      "severity": "MAJOR",
+      "location": "crates/vigilode/src/evo_wave04.rs:719-722,933,947,1376-1379,1683,1714",
+      "summary": "Both step loops lacked a zero-clock-progress guard (t_next > t) at large epochs (t + h == t) and lacked a unified endpoint-landing snap / represented step step_h = t_next - t (R3-TIME-01 pattern).",
+      "impact_on_c8": "All 6 audited C8 cells preserve 100% identical accepted/rejected step counts and core WorkCounters (rhs_calls, linear_matvecs, direct_factorizations, direct_solve_calls); ss-04 matches bit-for-bit (0.0 rel diff) while sp-03/cc-11 errors agree to 8-12 significant digits (rel_diff 1.92e-12 to 1.01e-8) solely due to the 0..1 ULP R3-TIME-01 represented-step improvement step_h = t_next - t. C8 artifacts remain anchored to EXEC_SHA.",
+      "resolution": "FIXED in single surgical fix pass: computed unified landing residue `(64.0 * f64::EPSILON * t.abs().max(tf.abs())).min(h * (1.0 / 1024.0))`, set `t_next = if landed { tf } else { t + h }`, `step_h = t_next - t`, and exit cleanly when `!(t_next > t && step_h > 0.0 && step_h.is_finite())`; verified large-epoch t0=1e8 clean 0-attempt exit in c9_regression_major_and_minor_hardening."
+    },
+    {
+      "id": "C9-W4-MAJOR-03",
+      "severity": "MAJOR",
+      "location": "crates/vigilode/src/evo_wave04.rs:727-752,778-799,841-872,1384-1452,1513-1600",
+      "summary": "Both step loops retried every non-FatalCallback CoreError (including structural contract errors InvalidInput and Dimension) as step rejections instead of propagating non-retryable errors immediately.",
+      "impact_on_c8": "Zero impact on C8.",
+      "resolution": "FIXED in single surgical fix pass: added `is_retryable_step_error` matching only `CoreError::NonFinite | LinearSolve | NonlinearSolve` and immediately propagating all other CoreError variants; verified InvalidInput propagation in c9_regression_major_and_minor_hardening."
+    },
+    {
+      "id": "C9-W4-MAJOR-04",
+      "severity": "MAJOR",
+      "location": "crates/vigilode/src/evo_wave04.rs:926-941,1316-1322,1617-1628,1676-1704",
+      "summary": "Dense-output emission lacked finiteness validation before committing next_sample/t/y, CC-11 swallowed Err on dense bound computation, and outward_sum_bound treated pre-rounded cubic Horner values as exact points instead of enclosing full directed::Interval Horner evaluation per R5.",
+      "impact_on_c8": "Zero impact on C8 trajectories or WorkCounters (all C8 samples finite).",
+      "resolution": "FIXED in single surgical fix pass: replaced outward_sum_bound with zero-allocation `outward_horner_reconstruction_bound` enclosing cubic Horner evaluation of both c_n(theta) and z_n(theta) plus sum via rodas5p_core::directed::Interval, and staged all due dense samples with strict finiteness + Ok-bound verification before committing next_sample, t, self.y, and stats."
+    },
+    {
+      "id": "C9-W4-MAJOR-05",
+      "severity": "MAJOR",
+      "location": "crates/vigilode/src/evo_wave04.rs:482-542",
+      "summary": "SourceSpatial1dLinear::prepare_shifted cyclic Sherman-Morrison fixed sm_gamma = -b0 failed with exact zero pivot on well-conditioned skew-periodic advection (r = sqrt(2)), suffered O(1/r) sm_denom cancellation on SPD periodic diffusion at r = 1e15, and omitted explicit sm_z and c_prime finiteness validation.",
+      "impact_on_c8": "Zero impact on C8 (IMEX-5 and H07 have symmetric diffusion with shift*rate <= 1310 and sm_denom >= 1e-2 >> 1e-10).",
+      "resolution": "FIXED in single surgical fix pass: extracted zero-allocation `try_factor_shifted` with full inv_denom/c_prime/sm_z finiteness checks, chose sign-aware `sm_gamma = 0.5*b0` for opposite-sign corners (`alpha*beta < 0`), and added Neumann-mode-preserving `sm_gamma = -alpha` fallback when `sm_denom.abs() <= 1e-10` on diagonally dominant symmetric periodic operators; verified skew-periodic advection at r=sqrt(2) (<1e-13 residual) and ultra-stiff SPD periodic diffusion at r=1e11 & r=1e15 (<1e-14 backward residual) in c9_regression_major_and_minor_hardening."
+    },
+    {
+      "id": "C9-W4-MAJOR-06",
+      "severity": "MAJOR",
+      "location": "crates/vigilode/src/evo_wave04.rs:1496-1540",
+      "summary": "CausalChartWorkspace Pass 1 did not check finiteness of yn0, c0..c3, cn_tmp, or r_imp after dividing by step_h before invoking linear/nonlinear callbacks.",
+      "impact_on_c8": "Zero impact on C8.",
+      "resolution": "FIXED in single surgical fix pass: made `build_stage_lagrange_chart() -> bool` validate finite c0..c3, and added strict finiteness guards on yn0, r_imp[0..6], cn_tmp, rhs, gz_stage, and fz_stage before every callback/solve."
+    },
+    {
+      "id": "C9-W4-MINOR-01",
+      "severity": "MINOR",
+      "location": "crates/vigilode/examples/rdi_evo_wave04_support/mod.rs:647-800",
+      "summary": "execute_once built serde_json::json! metadata inside measure(Phase::Integration, ...), injecting ~73-75 wrapper heap allocations into Phase::Integration audit counts.",
+      "impact_on_c8": "Zero impact on trajectories, errors, parity, or WorkCounters; C8 reuse diagnostic timings on microsecond 2x2 cases had minor constant JSON overhead (library VG-1 unit tests already proved (0,0)).",
+      "resolution": "FIXED in single surgical fix pass: returned plain `IntegrationOutcome` enum from Phase::Integration and constructed serde_json metadata afterward; post-fix rdi_evo_wave04_alloc verified exact (0, 0) reuse integration allocations on sp-03 and cc-11."
+    },
+    {
+      "id": "C9-W4-MINOR-02",
+      "severity": "MINOR",
+      "location": "crates/vigilode/src/evo_wave04.rs:669-705,1326-1362",
+      "summary": "Public integrate_into_preallocated allowed non-empty requested_times not ending at tf without reporting reached_tf.",
+      "impact_on_c8": "Zero impact on C8.",
+      "resolution": "FIXED: enforced `non-empty requested_times must terminate at tf` in validate_span_and_y0 (matching OutputSchedule::validate_span); verified in c9_regression_major_and_minor_hardening."
+    },
+    {
+      "id": "C9-W4-MINOR-03",
+      "severity": "MINOR",
+      "location": "crates/vigilode/src/evo_wave04.rs:954-967,1721-1737",
+      "summary": "Rejected steps did not increment typed WorkCounters failure counters (local_error_failures, nonfinite_step_failures, linear_solve_failures, nonlinear_solve_failures), and CC-11 incremented chart_rollbacks even when Pass 0 failed before Pass 1 executed.",
+      "impact_on_c8": "Affects only typed failure sub-counter fields on rejected steps; accepted/rejected/rhs/matvec/factor/solve counts identical.",
+      "resolution": "FIXED: tracked `StepFailureKind` + `record_step_failure` on every rejection and gated `chart_rollbacks += 1` on `pass1_ran`; verified in c9_regression_major_and_minor_hardening."
+    },
+    {
+      "id": "C9-W4-MINOR-04",
+      "severity": "MINOR",
+      "location": "crates/vigilode/src/evo_wave04.rs:1044-1101",
+      "summary": "ShiftedStructureCheckedPeriodicLinear::reset_numeric_state left inner prepared at shift=0.0 so solve_shifted_into succeeded without prepare_shifted and prepare_shifted(t, 0.0) skipped direct_factorizations.",
+      "impact_on_c8": "Zero impact on C8 (all ODE shifts are h*gamma > 0).",
+      "resolution": "FIXED: tracked explicit `prepared: bool` flag cleared by reset_numeric_state(), rejected solve_shifted_into when !prepared, and charged direct_factorizations on fresh shift=0 preparation; verified in c9_regression_major_and_minor_hardening."
+    },
+    {
+      "id": "C9-W4-MINOR-05",
+      "severity": "MINOR",
+      "location": "crates/vigilode/tests/evo_wave04_alloc_contracts.rs:173-264",
+      "summary": "VG-1 alloc tests checked SS-04 only on raw 1D linear calls and tested CC-seed/CC-11 only after priming SparseDirectImexLinear.",
+      "impact_on_c8": "Test coverage gap only.",
+      "resolution": "FIXED: expanded evo_wave04_alloc_contracts.rs to verify (0,0) allocs for 1D and 2D SS-04 inside ImexRosenbrockWorkspace::integrate_endpoints_into (fresh + reset_numeric_state reuse) and fresh + reuse CC-seed/CC-11 paired with SourceSpatial1dLinear."
+    },
+    {
+      "id": "C9-W4-MINOR-06",
+      "severity": "MINOR",
+      "location": "research/vigilode_evolution/wave04/campaigns/run_wave04_campaign.py:79,819; crates/vigilode/examples/rdi_evo_wave04_support/mod.rs:348-369",
+      "summary": "run_wave04_campaign.py enforced WAVE_WALL_CAP_S=6600.0 while writing 7200 into summary metadata; rdi_evo_wave04_support/mod.rs left nonlinear_jvp/df_dt populated on derivative_permission='forbidden' arms (even though 0 calls occurred).",
+      "impact_on_c8": "Zero impact on C8 (runtime 910.7s << 6600s; 0 JVP/partial-t calls on all forbidden arms).",
+      "resolution": "FIXED: emitted `int(WAVE_WALL_CAP_S)` in run_wave04_campaign.py and explicitly cleared `problem.nonlinear_jvp = None; df_dt = None;` on all forbidden arms in rdi_evo_wave04_support/mod.rs."
+    },
+    {
+      "id": "C9-W4-INFO-01",
+      "severity": "INFO",
+      "location": "research/vigilode_evolution/wave04/campaigns/C8_EXTERNAL_COMPARISON.json",
+      "summary": "C8_EXTERNAL_COMPARISON.json omitted explicit h08_policy metadata (while C8_CAMPAIGN_SUMMARY.json marked 100% of H08 entries not_fresh_holdout=true, eligible_learning=false).",
+      "resolution": "UPDATED: added `h08_policy: {not_fresh_holdout: true, eligible_learning: false}` to C8_EXTERNAL_COMPARISON.json."
+    },
+    {
+      "id": "C9-W4-INFO-02",
+      "severity": "INFO",
+      "location": "crates/vigilode/src/evo_wave04.rs:1237-1243",
+      "summary": "CausalChartWorkspace validates JetTable::new(1, 3) channel count (4) at construction and evaluates cubic Horner loops zero-alloc, accurately disclosed in R9.",
+      "resolution": "No change needed."
+    },
+    {
+      "id": "C9-W4-INFO-03",
+      "severity": "INFO",
+      "location": "crates/vigilode/src/evo_wave04.rs:464,469,1936-1944",
+      "summary": "-0.0 vs +0.0 shift cache miss once (harmless); verify_spatial_temporal_separation uses N=0 for 1D fixed-grid temporal order while nonzero-sigma1 order >= 3.85 is verified separately in vg2_nonstiff_order4_main_and_dense_for_sp03_and_cc11.",
+      "resolution": "No change needed."
+    }
+  ],
+  "verified_sound_properties": {
+    "r10_sha256_integrity": "17/17 matched exact on disk",
+    "preflight_source_pins": "82/82 matched exact on disk",
+    "protected_paths_untouched": "Verified (0 diffs in Cargo.toml, Cargo.lock, EVOLUTION_SSOT.*, crates/rodas5p-integrators/**, wave01..wave03, vigilode_rdi; lib.rs strictly +2 lines)",
+    "safety_and_lints": "0 unsafe code, #![forbid(unsafe_code)] and #![warn(missing_docs)] clean, 0 clippy diagnostics in any wave04 file, rustfmt --edition 2024 clean",
+    "sp03_affine_phi_and_1d_admission": "Verified ARK43_D_LIFT exact rational residual <= 1.11e-16, steady-consistent phi1 probe + causal secant avoiding 1/h, strict 1D stencil refusal on 2D/3D/spherical/Proposal #09, and genuine spatial-vs-temporal separation across Cartesian 1D/2D/3D and Sphere Y_1^1",
+    "ss04_checked_periodic_twosum": "Verified exact Shewchuk TwoSum balance check, H08 [36, 28] / [32.4, 19.6] axis ordering match to models.rs, 1-ULP & SphereLaplacian refusals, and refresh=every-change invalidation",
+    "cc11_lagrange_chart_and_single_lu": "Verified exact Newton divided-difference cubic on (0, 83/250, 31/50, 1), residual-implicit splitting R(inf)=0, 1 LU factorization/step, full directed::Interval Horner reconstruction bound, strict causality",
+    "c8_campaign_and_external_integrity": "120/120 paired cells parity_ok=true, 240/240 exclusive_accounting_valid=true, 100% official seed contract_metadata equality, 100% H08 not_fresh_holdout=true & eligible_learning=false, timing_authority=diagnostic_only, unavailable_wins_counted=0, 16/16 external rows exact match to MEASUREMENTS.jsonl.gz",
+    "post_fix_parity_vs_exec_sha": {
+      "policy_note": "Option A adopted: kept R3-TIME-01 represented-step fix `step_h = t_next - t` unconditionally. Core work counters & step counts match 100% across all 6 audited cells; ss-04 matches bit-for-bit; sp-03/cc-11 errors agree to 8-12 significant digits (1.92e-12..1.01e-8 rel diff from 0..1 ULP fl(fl(t+h)-t) refinement). C8 artifacts remain anchored to EXEC_SHA.",
+      "IMEX-6_sp-03_1e-6": {
+        "core_work_match": true,
+        "accepted": 94,
+        "rejected": 1,
+        "local_error_failures_post_fix": 1,
+        "vector_sha_match": false,
+        "rel_err_diff_vs_exec_sha": 1.110e-09,
+        "post_fix_reuse_integration_allocs": [0, 0]
+      },
+      "PR2_sp-03_1e-8": {
+        "core_work_match": true,
+        "accepted": 380,
+        "rejected": 0,
+        "local_error_failures_post_fix": 0,
+        "vector_sha_match": false,
+        "rel_err_diff_vs_exec_sha": 1.014e-08,
+        "post_fix_reuse_integration_allocs": [0, 0]
+      },
+      "IMEX-5_ss-04_1e-6": {
+        "core_work_match": true,
+        "accepted": 12,
+        "rejected": 0,
+        "local_error_failures_post_fix": 0,
+        "vector_sha_match": true,
+        "rel_err_diff_vs_exec_sha": 0.0,
+        "post_fix_reuse_integration_allocs": [9, 2]
+      },
+      "H07_sp-03_1e-6": {
+        "core_work_match": true,
+        "accepted": 11,
+        "rejected": 0,
+        "local_error_failures_post_fix": 0,
+        "vector_sha_match": false,
+        "rel_err_diff_vs_exec_sha": 1.924e-12,
+        "post_fix_reuse_integration_allocs": [0, 0]
+      },
+      "H08_ss-04_1e-6": {
+        "core_work_match": true,
+        "accepted": 8,
+        "rejected": 0,
+        "local_error_failures_post_fix": 0,
+        "vector_sha_match": true,
+        "rel_err_diff_vs_exec_sha": 0.0,
+        "post_fix_reuse_integration_allocs": [9, 2]
+      },
+      "IMEX-6_cc-11_1e-6": {
+        "core_work_match": true,
+        "accepted": 199,
+        "rejected": 0,
+        "local_error_failures_post_fix": 0,
+        "vector_sha_match": false,
+        "rel_err_diff_vs_exec_sha": 5.545e-11,
+        "post_fix_reuse_integration_allocs": [0, 0]
+      }
+    },
+    "post_fix_tests": {
+      "evo_wave04_contracts": "6/6 passed",
+      "evo_wave04_alloc_contracts": "3/3 passed ((0,0) allocs across SP-seed/SP-03, 1D & 2D SS-04 fresh+reuse, CC-seed/CC-11 fresh+reuse)",
+      "clippy_wave04_issues": 0
+    }
+  }
+}

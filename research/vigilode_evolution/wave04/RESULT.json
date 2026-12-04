@@ -1,0 +1,165 @@
+{
+  "schema": "vigilode-evolution-wave04-result-v1",
+  "wave": "W4",
+  "date_kst": "2026-12-05T01:15:39.085899+09:00",
+  "branch": "research/vigilode-coevolution-20261204-wave04",
+  "handoff_base_commit": "d6ff7b533e06b78e2a6fcd924126f2768e2090c0",
+  "p0_commit": "7086b2021b6092ddb77f646b797c701154ba5f00",
+  "lineage_anchor_commit": "a890b8c9f7f68765897f9856f6bcdceb74cb943e",
+  "measured_exec_commit": "5a9b17086db5d7c347f43f42ed3e329e1b753cb7",
+  "status": "WAVE04_R1_R10_C1_C10_COMPLETED_STOPPED_AT_BOUNDARY",
+  "separated_status": {
+    "theory_status": {
+      "state": "VERIFIED_AND_FROZEN",
+      "summary": "R1-R10 completed across 12 active proposals (0 discarded inactive aliases) covering SOURCE_SPATIAL, CAUSAL_CHART, and SHIFTED_STRUCTURE; R10_THEORY_FREEZE.json 17/17 SHA-256 verified by C9 auditor. Selected 3 native candidates (#03 SP-03, #04 SS-04, #11 CC-11), refuted 3 at R5-R7 (#09 1D spherical domain mismatch; #05/#08 single-thread identity causal slabs), rejected 2 by prior wave02 evidence (#01/#07 Woodbury W-W2-01), retained 1 wave02 control (#10=ss-07), and deferred 3 under budget=3 (#02/#06/#12)."
+    },
+    "numerical_status": {
+      "state": "VERIFIED_WITH_SCOPED_FINDINGS",
+      "summary": "SP-03 (1D Cartesian affine-phi over ARK4(3)6L[2]SA, ARK43_D_LIFT order<=4 residual 6.38e-27, derivative_permission='forbidden') achieves 4.999x-5.014x (1e-4) and 10.146x-10.147x (1e-6) speedup vs SP-seed on stiff nonautonomous IMEX-6 (187 vs 1997 steps; 13.44x vs SS-seed; 63.60x vs rodas-mf), 2.034x-4.046x on stiff PR2 (672 vs 2811 steps at 1e-8), and 1.026x-1.324x on NL2, while strictly refusing 2D/3D/spherical operators. SS-04 (checked-periodic rank=0 refresh=every-change with Shewchuk TwoSum balance verification) speeds up 1D periodic IMEX-5 by 1.480x-1.605x, diagnostic H07 by 1.267x-1.352x, and diagnostic 2D periodic H08 (not_fresh_holdout=true) by 10.847x-11.255x at identical steps and errors, while strictly refusing 1-ULP diagonal perturbation, rounded decimal 3D [3.2,1.6,0.8], non-periodic stencils, and SphereLaplacian. CC-11 (retrospective window=1 degree=3 bounded stage-Lagrange chart on (0, 83/250, 31/50, 1) + residual-implicit splitting, R(inf)=0, 1 LU/step) speeds up IMEX-6 by 1.224x-1.270x, but runs 0.429x-0.884x whenever step reduction is <2.5x due to Pass-1 stage doubling. Multi-geometry spatial-vs-temporal separation verified: Cartesian 1D/2D/3D spatial order >= 1.99, fixed-grid temporal order >= 3.85, Sphere Y_1^1 pole ring [0.9657, 0.9915] vs interior [1.9815, 1.9954], conservation drift < 1e-13."
+    },
+    "implementation_status": {
+      "state": "VERIFIED_POST_C9_SINGLE_FIX_PASS",
+      "summary": "Additive opt-in crates/vigilode/src/evo_wave04.rs (+2 lines doc + pub mod evo_wave04 in crates/vigilode/src/lib.rs; 0 edits to crates/rodas5p-integrators/**; #![forbid(unsafe_code)], #![warn(missing_docs)], 0 wave04 clippy diagnostics, rustfmt --edition 2024 clean). Independent read-only C9 audit found 0 BLOCKER, 6 MAJOR, 6 MINOR, 3 INFO. Single surgical fix pass resolved all 6 MAJOR and 6 MINOR findings (short-span no-spin, R3-TIME-01 step_h=t_next-t & clock-progress guard, is_retryable_step_error, atomic dense emission + full directed::Interval Horner enclosure, skew/ultra-stiff cyclic Sherman-Morrison hardening, CC-11 finiteness guards, Phase::Integration JSON removal, prepared flag, expanded 1D/2D VG-1 tests). Post-fix: evo_wave04_contracts 6/6, evo_wave04_alloc_contracts 3/3 ((0,0) across SP-seed/SP-03, 1D/2D SS-04, CC-seed/CC-11 fresh & reuse), 6/6 core WorkCounters match EXEC_SHA (ss-04 bit-exact, sp-03/cc-11 error match 1.92e-12..1.01e-8 from 0..1 ULP step_h=t_next-t), reuse Phase::Integration allocs (0,0) in rdi_evo_wave04_alloc."
+    },
+    "environment_status": {
+      "state": "SHARED_LOCAL_HOST_DIAGNOSTIC_ONLY",
+      "summary": "All native and external timings collected on shared local Linux host (Core 0, single numerical thread, timeout 120s, prlimit 8GiB) with timing_authority='diagnostic_only'. Offline E4 vendor freeze preserved (Cargo.toml/Cargo.lock untouched). Total wave wall time 910.7s native + 205.0s external = 1115.7s (< 6,600s guard / 7,200s cap; 0 official seed cells skipped). External 16-job comparison verified 14/16 roundtrip trajectories across C/Fortran/Python/Julia (1 unsupported [fortran_irkc on H08], 1 timeout [diffrax_kencarp4_jit on H07], 0 unavailable wins)."
+    },
+    "permission_status": {
+      "state": "STRICTLY_SEPARATED_NO_DEFAULT_OR_G0_CHANGE",
+      "summary": "SP-03, SP-seed, SS-04, SS-seed, CC-11, and CC-seed all operate strictly under derivative_permission='forbidden' (0 J_N JVPs, 0 partial-t calls; nonlinear_jvp and df_dt stripped in support harness). SP-03 strictly requires verified 1D tridiagonal/periodic Cartesian lines; SS-04 strictly requires exact Shewchuk TwoSum constant-coefficient periodic Cartesian diffusion; CC-11 operates on general sparse fixed-L operators with 1 LU/step. Out-of-domain operators fail closed with status='unsupported'. Production defaults unchanged; original G0 NOT achieved; fresh holdout untouched."
+    }
+  },
+  "denominators": {
+    "proposals": {
+      "active_proposals": 12,
+      "discarded_inactive_aliases": 0,
+      "implementation_budget": 3,
+      "selected_native_implemented": 3,
+      "refuted_theory_gate": 3,
+      "rejected_prior_evidence": 2,
+      "deferred_wave02_control": 1,
+      "deferred_budget": 3
+    },
+    "native_c8": {
+      "calibration_total_pairs": 135,
+      "calibration_matched_pairs": 64,
+      "calibration_unmatched_pairs": 32,
+      "calibration_unsupported_pairs": 39,
+      "calibration_official_seed_matches": 26,
+      "train_cells_total": 110,
+      "train_cells_timed_15_blocks": 110,
+      "train_cells_skipped_non_seed": 0,
+      "diagnostic_paired_timed_15_blocks": 10,
+      "diagnostic_h07_paired_timed_15_blocks": 6,
+      "diagnostic_h08_paired_timed_15_blocks": 4,
+      "diagnostic_sweep_runs": 189,
+      "timed_cells_parity_and_callbacks_ok": "120/120",
+      "invocations": {
+        "invocations": 5472,
+        "success": 5432,
+        "unsupported": 31,
+        "incomplete": 9,
+        "timeout": 0,
+        "error": 0
+      }
+    },
+    "external_16job_comparison": {
+      "total_jobs": 16,
+      "success": 14,
+      "unsupported": 1,
+      "timeout": 1,
+      "unavailable_or_timeout_counted_as_win": 0
+    },
+    "coevolution_ledgers": {
+      "performance_jsonl_matched_train_records": 52,
+      "witnesses_jsonl_events": 6,
+      "harness_changes_jsonl_events": 0,
+      "holdout_or_diagnostic_or_failure_fed_to_learning": 0
+    }
+  },
+  "wall_time_accounting_seconds": {
+    "wave_wall_cap_seconds": 7200.0,
+    "campaign_guard_cap_seconds": 6600.0,
+    "c8_native_seconds": 910.6755662869837,
+    "c8_external_16_jobs_seconds": 205.04127440199954,
+    "total_wave04_wall_seconds": 1115.717,
+    "within_7200s_cap": true,
+    "non_seed_wall_cap_guard": false
+  },
+  "adoption_and_verdicts": {
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "fresh_holdout_executed": false,
+    "timing_authority": "diagnostic_only",
+    "candidates": {
+      "SP-03 (ccead4ea61ad)": {
+        "verdict": "ADOPT_SCOPED_OPT_IN_1D_CARTESIAN_AFFINE_PHI",
+        "scope": "Opt-in 1D Cartesian tridiagonal/periodic line IMEX ARK4(3)6L[2]SA with stage-consistent affine-phi source lift (ARK43_D_LIFT, derivative_permission='forbidden').",
+        "reason": "Delivers 5.00x-10.15x speedup on stiff nonautonomous IMEX-6 (187 vs 1997 steps at 1e-6; 13.44x vs SS-seed; 63.60x vs rodas-mf) and 2.03x-4.05x on PR2 without J_N/f_t derivatives, passes VG-1 (0,0) and C9 hardening, and strictly refuses 2D/3D/spherical operators."
+      },
+      "SS-04 (5dba194f8c88)": {
+        "verdict": "ADOPT_SCOPED_OPT_IN_CHECKED_PERIODIC_FOURIER",
+        "scope": "Opt-in Shewchuk TwoSum balance-verified constant-coefficient periodic Cartesian Fourier diagonal shift solver (rank=0, refresh=every-change, derivative_permission='forbidden').",
+        "reason": "Delivers 1.480x-1.605x on 1D periodic IMEX-5, 1.267x-1.352x on diagnostic H07, and 10.847x-11.255x on 2D periodic diagnostic H08 (not_fresh_holdout=true) at identical steps and errors, passes VG-1 (0,0) on 1D & 2D fresh+reuse, and fails closed on 1-ULP perturbations, non-periodic stencils, and SphereLaplacian."
+      },
+      "CC-11 (1e18904c0026)": {
+        "verdict": "HOLD_SCOPED_STIFF_NONAUTONOMOUS_CHART",
+        "scope": "Opt-in single-step causal retrospective cubic stage-Lagrange chart on (0, 83/250, 31/50, 1) with residual-implicit splitting (R(inf)=0, 1 LU/step, full directed::Interval Horner reconstruction bound, derivative_permission='forbidden').",
+        "reason": "Wins 1.224x-1.270x on stiff nonautonomous IMEX-6 without derivatives, but trails CC-seed (0.429x-0.884x) whenever step reduction is <2.5x due to Pass-1 stage doubling, and is dominated by SP-03 on 1D lines and RL-02 when J_N+f_t are supplied."
+      },
+      "Refuted theory gate (#05,#08,#09)": {
+        "verdict": "REFUTED_THEORY_GATE",
+        "reason": "#09 (Spherical, dimension=1) is a topological domain mismatch (S^2 has dim=2); #05/#08 (chart=identity, window=4/2) add multi-step slab overhead with zero parallelism under single numerical thread."
+      },
+      "Prior evidence rejected (#01,#07)": {
+        "verdict": "REJECTED_PRIOR_WAVE02_EVIDENCE",
+        "reason": "Woodbury generic low-rank updates (rank=2/1) already refuted by wave02 witness W-W2-01."
+      },
+      "Deferred wave02 control (#10)": {
+        "verdict": "DEFERRED_ALREADY_BUILT_WAVE02_CONTROL",
+        "reason": "Already implemented in wave02 as SS-07 (band-lowrank rank=0), retained as live control arm ss-07."
+      },
+      "Deferred budget (#02,#06,#12)": {
+        "verdict": "DEFERRED_BUDGET",
+        "reason": "Capped by implementation_budget=3 (identity deg=4 chart and native 2D/3D geometry extensions without source lift)."
+      }
+    }
+  },
+  "identities": {
+    "source_commit_exec_sha": "5a9b17086db5d7c347f43f42ed3e329e1b753cb7",
+    "measurement_binaries_sha256_at_exec_sha": {
+      "rdi_evo_wave04": "a0df83cd93468e09c1d868c18761cda57efc4336e26e4dd41b76c81c7b058fbf",
+      "rdi_evo_wave04_alloc": "c15d1abf190b4d72b0288f3592897e78d154ab24690264c8a6601b23cf3ff629"
+    },
+    "key_files_sha256": {
+      "crates/vigilode/src/evo_wave04.rs": "534080e211051c1982281bcb06254c9332431976d876d60c884196a4c999019a",
+      "crates/vigilode/tests/evo_wave04_contracts.rs": "2e91fd095e44a6fba8eee3552c51354eae78db9ca476cf3a4096ec621cb43754",
+      "crates/vigilode/tests/evo_wave04_alloc_contracts.rs": "f053f1f8319f0b0052de195bf81fc1b55f73ff8ebfc969a703088b64194d8e1e",
+      "crates/vigilode/examples/rdi_evo_wave04.rs": "dedd0546b6eb244d7c428099847129423884bfdaf8872ebbc503387961139491",
+      "crates/vigilode/examples/rdi_evo_wave04_alloc.rs": "41fbd8d40ad3b324c86379c57ffa3b73cab69cfafaec129b9474e0e52e7e532d",
+      "crates/vigilode/examples/rdi_evo_wave04_support/mod.rs": "516e3f7a3af1cbe726d5f4b4eb4cb981eccb0f6367b1f81314d7091476b66d81",
+      "research/vigilode_evolution/wave04/theory/R10_THEORY_FREEZE.json": "a1dc7d29b30cd5dd9e48a11b9a9a52617cf557ea7da599cc6f18809c4325d5c3",
+      "research/vigilode_evolution/wave04/coding/C1_RED.json": "d793da89a04c84d4ce9ab2ad062f7e46013c11c8c77256344a78ef42c40f3aea",
+      "research/vigilode_evolution/wave04/coding/C6_C7_GREEN.json": "f30b92205f11b69fba08051b19ce0bbb2cf171531330b51aceaa6a4105df8c82",
+      "research/vigilode_evolution/wave04/campaigns/C8_CALIBRATION_FREEZE.json": "57cfb0de1ea09dee679d8d3312b6de0f6e593afa6c911b759025b60d1ff071b3",
+      "research/vigilode_evolution/wave04/campaigns/C8_CAMPAIGN_SUMMARY.json": "9de01d05527290392bc746bd24e7a7a6a83f8d156ed97b2fbe70ed51cc6df6b3",
+      "research/vigilode_evolution/wave04/campaigns/C8_EXTERNAL_COMPARISON.json": "21a14dc42278ef3fa9d1c14902f1e0abb0773d84b0803ff6160b9bf53dc29c1d",
+      "research/vigilode_evolution/wave04/review/C9_REVIEW.json": "0c5cb54b322ae1e0aa96158ea00dc31c513cad4f94ac551e30c910d9bf4b68b0",
+      "research/vigilode_evolution/wave04/ledgers/performance.jsonl": "16d30ce165c89fbc660ef2610c518a68f1169757f92cf5616e887175da5c10a0",
+      "research/vigilode_evolution/wave04/ledgers/witnesses.jsonl": "9c4128fb30a6eef4465ea9eb5a2a9d70227683b88028b56970537b8df1e96dd5",
+      "research/vigilode_evolution/wave04/ledgers/harness_changes.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "research/vigilode_evolution/wave04/REPORT_KO.md": "2bca1fb955fd2528dcb3acc163bd06251aa2c73b893d6eb64411fafeabc9ceeb",
+      "research/vigilode_evolution/wave04/TRACEABILITY.json": "78d3e355ce48513b59b18cbd031db3bc904fae0dccd74f0f61b3cf37808c56aa",
+      "research/vigilode_evolution/wave04/NEXT_WAVE_PACKET.json": "cc345e66a953d85a0adad0ddbd22af5d18cfe324369b1014f51a2daaf3cba799"
+    }
+  },
+  "unresolved_conditions": [
+    "Fresh holdout confirmation has NOT been run (H08 and V2 corpus remain diagnostic-only; fresh holdout is sealed until W6).",
+    "Original G0 (order >= 4.8, same-error speedup >= 1.15, JVP-only with explicit Jacobian = 0 and Newton = 0) remains unachieved.",
+    "SP-03 affine-phi source lift is scoped strictly to 1D Cartesian tridiagonal/periodic lines; extending affine-phi source lifting to 2D/3D/spherical operators without losing sparse-direct or Fourier efficiency remains open.",
+    "CC-11 retrospective Pass-1 doubles stage RHS/solve work per step (~2.5x break-even threshold); reducing chart construction cost remains open for W5 CAUSAL_CHART.",
+    "Full-Jacobian external Rosenbrock solvers retain substantial accuracy advantage at comparable wall time (julia_rodas5p_sparse H08: 1.48e-9 in 9.13ms vs SS-04 5.50e-6 in 0.88ms; fortran_rodas IMEX-6: 3.31e-7 in 5.55ms vs SP-03 6.68e-6 in 6.56ms).",
+    "Post-C9 single surgical fix pass adopted Option A (R3-TIME-01 step_h = t_next - t unconditionally): core WorkCounters & step counts match EXEC_SHA 100% (ss-04 bit-exact; sp-03/cc-11 errors agree within 1.92e-12..1.01e-8); C8 artifacts remain anchored to EXEC_SHA."
+  ]
+}

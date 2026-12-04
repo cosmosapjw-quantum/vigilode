@@ -349,6 +349,14 @@ fn build_context(case: &CaseSpec, arm: &str, mode: &str) -> R<Context> {
     let mut problem = case.imex.clone();
     let mut full = case.full.clone();
     let mut df_dt = case.df_dt.clone();
+    if matches!(
+        arm,
+        "sp-seed" | "sp-03" | "ss-seed" | "ss-04" | "ss-07" | "cc-seed" | "cc-11"
+    ) {
+        // Explicitly strip nonlinear_jvp and df_dt on derivative_permission="forbidden" arms
+        problem.nonlinear_jvp = None;
+        df_dt = None;
+    }
 
     if let Some(ct) = timers.as_ref() {
         let orig = problem.nonlinear.clone();
@@ -644,160 +652,249 @@ fn execute_once(
     };
     let sched = OutputSchedule::new(case.times.clone())?;
 
-    let ((times, states, meta), integration) =
-        measure(Phase::Integration, audit, || match &mut ctx.engine {
-            ArmEngine::SourceSpatial1d {
-                ws,
-                linear,
+    enum IntegrationOutcome {
+        SourceSpatial1d {
+            driver: &'static str,
+            emitted: usize,
+            attempts: usize,
+            accepted: usize,
+            rejected: usize,
+            counters: WorkCounters,
+            stats: vigilode::evo_wave04::SourceSpatialStats,
+        },
+        CausalChart {
+            driver: &'static str,
+            emitted: usize,
+            attempts: usize,
+            accepted: usize,
+            rejected: usize,
+            counters: WorkCounters,
+            stats: vigilode::evo_wave04::CausalChartStats,
+        },
+        ImexLinear {
+            driver: &'static str,
+            res: rodas5p_integrators::imex_rosenbrock::ImexRosenbrockResult,
+            sampling: rodas5p_integrators::imex_rosenbrock::ImexDenseSamplingStats,
+        },
+        ResidualLift {
+            res: rodas5p_integrators::evo_wave01::ResidualLiftResult,
+        },
+        RodasMf {
+            res: rodas5p_integrators::Rodas5pMfFastResult,
+        },
+    }
+
+    let (outcome, integration) = measure(Phase::Integration, audit, || match &mut ctx.engine {
+        ArmEngine::SourceSpatial1d {
+            ws,
+            linear,
+            cfg,
+            out_states,
+        } => {
+            let mut counters = WorkCounters::default();
+            let (accepted, rejected, attempts, emitted, stats) = ws.integrate_into_preallocated(
+                &ctx.problem,
+                linear.as_mut(),
+                (0.0, case.tf),
+                &case.y0,
+                &adaptive,
                 cfg,
+                &case.times,
                 out_states,
-            } => {
-                let mut counters = WorkCounters::default();
-                let (accepted, rejected, attempts, emitted, stats) = ws
-                    .integrate_into_preallocated(
-                        &ctx.problem,
-                        linear.as_mut(),
-                        (0.0, case.tf),
-                        &case.y0,
-                        &adaptive,
-                        cfg,
-                        &case.times,
-                        out_states,
-                        &mut counters,
-                    )?;
-                let success = emitted == case.times.len();
-                let driver = match cfg.source_lift {
-                    vigilode::evo_wave04::SourceLiftMode::Native => EVO_W4_SP_SEED_DRIVER_ID,
-                    vigilode::evo_wave04::SourceLiftMode::AffinePhi => EVO_W4_SP_03_DRIVER_ID,
-                };
-                let meta = json!({
-                    "driver": driver,
-                    "success": success,
-                    "message": if success { "ok" } else { "incomplete" },
-                    "attempts": attempts,
-                    "accepted": accepted,
-                    "rejected": rejected,
-                    "work": counters,
-                    "output_clipped_steps": 0,
-                    "extra": stats,
-                });
-                Ok((emitted, Vec::new(), meta))
-            }
-            ArmEngine::CausalChart {
-                ws,
-                linear,
+                &mut counters,
+            )?;
+            let driver = match cfg.source_lift {
+                vigilode::evo_wave04::SourceLiftMode::Native => EVO_W4_SP_SEED_DRIVER_ID,
+                vigilode::evo_wave04::SourceLiftMode::AffinePhi => EVO_W4_SP_03_DRIVER_ID,
+            };
+            Ok(IntegrationOutcome::SourceSpatial1d {
+                driver,
+                emitted,
+                attempts,
+                accepted,
+                rejected,
+                counters,
+                stats,
+            })
+        }
+        ArmEngine::CausalChart {
+            ws,
+            linear,
+            cfg,
+            out_states,
+        } => {
+            let mut counters = WorkCounters::default();
+            let (accepted, rejected, attempts, emitted, stats) = ws.integrate_into_preallocated(
+                &ctx.problem,
+                linear.as_mut(),
+                (0.0, case.tf),
+                &case.y0,
+                &adaptive,
                 cfg,
+                &case.times,
                 out_states,
-            } => {
-                let mut counters = WorkCounters::default();
-                let (accepted, rejected, attempts, emitted, stats) = ws
-                    .integrate_into_preallocated(
-                        &ctx.problem,
-                        linear.as_mut(),
-                        (0.0, case.tf),
-                        &case.y0,
-                        &adaptive,
-                        cfg,
-                        &case.times,
-                        out_states,
-                        &mut counters,
-                    )?;
-                let success = emitted == case.times.len();
-                let driver = match cfg.chart {
-                    vigilode::evo_wave04::CausalChartMode::Identity => EVO_W4_CC_SEED_DRIVER_ID,
-                    vigilode::evo_wave04::CausalChartMode::Retrospective => EVO_W4_CC_11_DRIVER_ID,
-                };
-                let meta = json!({
-                    "driver": driver,
-                    "success": success,
-                    "message": if success { "ok" } else { "incomplete" },
-                    "attempts": attempts,
-                    "accepted": accepted,
-                    "rejected": rejected,
-                    "work": counters,
-                    "output_clipped_steps": 0,
-                    "extra": stats,
-                });
-                Ok((emitted, Vec::new(), meta))
-            }
-            ArmEngine::ImexLinear {
-                ws,
-                linear,
+                &mut counters,
+            )?;
+            let driver = match cfg.chart {
+                vigilode::evo_wave04::CausalChartMode::Identity => EVO_W4_CC_SEED_DRIVER_ID,
+                vigilode::evo_wave04::CausalChartMode::Retrospective => EVO_W4_CC_11_DRIVER_ID,
+            };
+            Ok(IntegrationOutcome::CausalChart {
+                driver,
+                emitted,
+                attempts,
+                accepted,
+                rejected,
+                counters,
+                stats,
+            })
+        }
+        ArmEngine::ImexLinear {
+            ws,
+            linear,
+            imex_cfg,
+            driver_override,
+        } => {
+            let (res, sampling) = ws.integrate_sampled_dense_observed(
+                &ctx.problem,
+                linear.as_mut(),
+                (0.0, case.tf),
+                &case.y0,
+                &adaptive,
+                &sched,
                 imex_cfg,
-                driver_override,
-            } => {
-                let (res, sampling) = ws.integrate_sampled_dense_observed(
-                    &ctx.problem,
-                    linear.as_mut(),
-                    (0.0, case.tf),
-                    &case.y0,
-                    &adaptive,
-                    &sched,
-                    imex_cfg,
-                )?;
-                let meta = json!({
-                    "driver": driver_override.unwrap_or(res.driver),
-                    "success": res.observed.success,
-                    "message": res.observed.message,
-                    "attempts": res.attempts,
-                    "accepted": res.accepted_steps,
-                    "rejected": res.rejected_steps,
-                    "work": res.observed.counters,
-                    "output_clipped_steps": res.observed.output_clipped_steps,
-                    "sampling": sampling,
-                    "extra": Value::Null,
-                });
-                Ok((res.observed.t.len(), res.observed.y, meta))
-            }
-            ArmEngine::ResidualLift { ws, linear, cfg } => {
-                let res = ws.integrate_sampled_observed(
-                    &ctx.problem,
-                    linear.as_mut(),
-                    ctx.df_dt.as_ref(),
-                    (0.0, case.tf),
-                    &case.y0,
-                    &adaptive,
-                    cfg,
-                    &sched,
-                )?;
-                let meta = json!({
-                    "driver": res.driver,
-                    "success": res.observed.success,
-                    "message": res.observed.message,
-                    "attempts": res.attempts,
-                    "accepted": res.accepted_steps,
-                    "rejected": res.rejected_steps,
-                    "work": res.observed.counters,
-                    "output_clipped_steps": res.observed.output_clipped_steps,
-                    "extra": res.stats,
-                });
-                Ok((res.observed.t.len(), res.observed.y, meta))
-            }
-            ArmEngine::RodasMf { linear_cfg } => {
-                let res = integrate_rodas5p_mf_fast_observed(
-                    &ctx.full,
-                    (0.0, case.tf),
-                    &case.y0,
-                    linear_cfg,
-                    &adaptive,
-                    &sched,
-                )?;
-                let acc = res.observed.counters.accepted_steps as usize;
-                let rej = res.observed.counters.rejected_steps as usize;
-                let meta = json!({
-                    "driver": "rodas5p-mf-fast-v1",
-                    "success": res.observed.success,
-                    "message": res.observed.message,
-                    "attempts": acc + rej,
-                    "accepted": acc,
-                    "rejected": rej,
-                    "work": res.observed.counters,
-                    "output_clipped_steps": res.observed.output_clipped_steps,
-                    "extra": Value::Null,
-                });
-                Ok((res.observed.t.len(), res.observed.y, meta))
-            }
-        })?;
+            )?;
+            let driver = driver_override.unwrap_or(res.driver);
+            Ok(IntegrationOutcome::ImexLinear {
+                driver,
+                res,
+                sampling,
+            })
+        }
+        ArmEngine::ResidualLift { ws, linear, cfg } => {
+            let res = ws.integrate_sampled_observed(
+                &ctx.problem,
+                linear.as_mut(),
+                ctx.df_dt.as_ref(),
+                (0.0, case.tf),
+                &case.y0,
+                &adaptive,
+                cfg,
+                &sched,
+            )?;
+            Ok(IntegrationOutcome::ResidualLift { res })
+        }
+        ArmEngine::RodasMf { linear_cfg } => {
+            let res = integrate_rodas5p_mf_fast_observed(
+                &ctx.full,
+                (0.0, case.tf),
+                &case.y0,
+                linear_cfg,
+                &adaptive,
+                &sched,
+            )?;
+            Ok(IntegrationOutcome::RodasMf { res })
+        }
+    })?;
+
+    // Build JSON metadata outside Phase::Integration so integration allocation audit stays strictly clean!
+    let (times, states, meta) = match outcome {
+        IntegrationOutcome::SourceSpatial1d {
+            driver,
+            emitted,
+            attempts,
+            accepted,
+            rejected,
+            counters,
+            stats,
+        } => {
+            let success = emitted == case.times.len();
+            let meta = json!({
+                "driver": driver,
+                "success": success,
+                "message": if success { "ok" } else { "incomplete" },
+                "attempts": attempts,
+                "accepted": accepted,
+                "rejected": rejected,
+                "work": counters,
+                "output_clipped_steps": 0,
+                "extra": stats,
+            });
+            (emitted, Vec::new(), meta)
+        }
+        IntegrationOutcome::CausalChart {
+            driver,
+            emitted,
+            attempts,
+            accepted,
+            rejected,
+            counters,
+            stats,
+        } => {
+            let success = emitted == case.times.len();
+            let meta = json!({
+                "driver": driver,
+                "success": success,
+                "message": if success { "ok" } else { "incomplete" },
+                "attempts": attempts,
+                "accepted": accepted,
+                "rejected": rejected,
+                "work": counters,
+                "output_clipped_steps": 0,
+                "extra": stats,
+            });
+            (emitted, Vec::new(), meta)
+        }
+        IntegrationOutcome::ImexLinear {
+            driver,
+            res,
+            sampling,
+        } => {
+            let meta = json!({
+                "driver": driver,
+                "success": res.observed.success,
+                "message": res.observed.message,
+                "attempts": res.attempts,
+                "accepted": res.accepted_steps,
+                "rejected": res.rejected_steps,
+                "work": res.observed.counters,
+                "output_clipped_steps": res.observed.output_clipped_steps,
+                "sampling": sampling,
+                "extra": Value::Null,
+            });
+            (res.observed.t.len(), res.observed.y, meta)
+        }
+        IntegrationOutcome::ResidualLift { res } => {
+            let meta = json!({
+                "driver": res.driver,
+                "success": res.observed.success,
+                "message": res.observed.message,
+                "attempts": res.attempts,
+                "accepted": res.accepted_steps,
+                "rejected": res.rejected_steps,
+                "work": res.observed.counters,
+                "output_clipped_steps": res.observed.output_clipped_steps,
+                "extra": res.stats,
+            });
+            (res.observed.t.len(), res.observed.y, meta)
+        }
+        IntegrationOutcome::RodasMf { res } => {
+            let acc = res.observed.counters.accepted_steps as usize;
+            let rej = res.observed.counters.rejected_steps as usize;
+            let meta = json!({
+                "driver": "rodas5p-mf-fast-v1",
+                "success": res.observed.success,
+                "message": res.observed.message,
+                "attempts": acc + rej,
+                "accepted": acc,
+                "rejected": rej,
+                "work": res.observed.counters,
+                "output_clipped_steps": res.observed.output_clipped_steps,
+                "extra": Value::Null,
+            });
+            (res.observed.t.len(), res.observed.y, meta)
+        }
+    };
 
     // Extract outputs in Phase::Output (separate from hot-loop Integration!)
     let ((out_t, out_y), output_m) = measure(Phase::Output, audit, || {

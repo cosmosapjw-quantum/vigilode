@@ -117,7 +117,56 @@ fn validate_span_and_y0(
             ));
         }
     }
+    if !requested_times.is_empty() && requested_times.last().copied() != Some(span.1) {
+        return Err(CoreError::InvalidInput(
+            "non-empty requested_times must terminate at tf".into(),
+        ));
+    }
     Ok(())
+}
+
+#[inline]
+fn is_retryable_step_error(err: &CoreError) -> bool {
+    matches!(
+        err,
+        CoreError::NonFinite(_) | CoreError::LinearSolve(_) | CoreError::NonlinearSolve(_)
+    )
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum StepFailureKind {
+    LocalError,
+    NonFinite,
+    LinearSolve,
+    NonlinearSolve,
+}
+
+#[inline]
+fn classify_retryable_error(err: &CoreError) -> StepFailureKind {
+    match err {
+        CoreError::NonFinite(_) => StepFailureKind::NonFinite,
+        CoreError::LinearSolve(_) => StepFailureKind::LinearSolve,
+        CoreError::NonlinearSolve(_) => StepFailureKind::NonlinearSolve,
+        _ => StepFailureKind::LocalError,
+    }
+}
+
+#[inline]
+fn record_step_failure(counters: &mut WorkCounters, kind: StepFailureKind) {
+    match kind {
+        StepFailureKind::LocalError => {
+            counters.local_error_failures = counters.local_error_failures.saturating_add(1);
+        }
+        StepFailureKind::NonFinite => {
+            counters.nonfinite_step_failures = counters.nonfinite_step_failures.saturating_add(1);
+        }
+        StepFailureKind::LinearSolve => {
+            counters.linear_solve_failures = counters.linear_solve_failures.saturating_add(1);
+        }
+        StepFailureKind::NonlinearSolve => {
+            counters.nonlinear_solve_failures = counters.nonlinear_solve_failures.saturating_add(1);
+        }
+    }
 }
 
 #[inline]
@@ -163,7 +212,14 @@ fn wrms_error(y_old: &[f64], y_new: &[f64], err: &[f64], rtol: f64, atol: f64) -
 }
 
 #[inline]
-fn propose_next_step(h: f64, err: f64, accepted: bool, adaptive: &AdaptiveStepConfig) -> f64 {
+fn propose_next_step(
+    h: f64,
+    err: f64,
+    accepted: bool,
+    adaptive: &AdaptiveStepConfig,
+    h_min: f64,
+    h_max: f64,
+) -> f64 {
     // 4th-order main / 3rd-order embedded (exponent 1/4 = 0.25)
     let safety = adaptive.safety;
     let raw = if err == 0.0 {
@@ -176,8 +232,6 @@ fn propose_next_step(h: f64, err: f64, accepted: bool, adaptive: &AdaptiveStepCo
     } else {
         raw.clamp(adaptive.min_factor, adaptive.reject_max_factor)
     };
-    let h_max = adaptive.max_step;
-    let h_min = adaptive.min_step.min(h_max);
     (h * fac).clamp(h_min, h_max)
 }
 
@@ -403,6 +457,103 @@ impl SourceSpatial1dLinear {
         }
         Ok(())
     }
+
+    fn try_factor_shifted(&mut self, shift: f64, sm_gamma_opt: Option<f64>) -> CoreResult<f64> {
+        let n = self.dimension;
+        let mut b0 = 1.0 - shift * self.diag[0];
+        let mut b_last = 1.0 - shift * self.diag[n - 1];
+        let alpha = -shift * self.corner_bot_left;
+        let beta = -shift * self.corner_top_right;
+
+        if let Some(sm_gamma) = sm_gamma_opt {
+            if !sm_gamma.is_finite() || sm_gamma.abs() <= 1e-15 {
+                return Err(CoreError::LinearSolve(
+                    "SourceSpatial1dLinear invalid cyclic Sherman-Morrison gamma".into(),
+                ));
+            }
+            let beta_over_gamma = beta / sm_gamma;
+            if !beta_over_gamma.is_finite() {
+                return Err(CoreError::LinearSolve(
+                    "SourceSpatial1dLinear nonfinite beta/gamma".into(),
+                ));
+            }
+            b0 -= sm_gamma;
+            b_last -= alpha * beta_over_gamma;
+            self.sm_gamma = sm_gamma;
+            self.sm_beta_over_gamma = beta_over_gamma;
+        }
+
+        // Factor pure tridiagonal matrix M'
+        self.a_work[0] = 0.0;
+        if !b0.is_finite() || b0.abs() <= 1e-15 {
+            return Err(CoreError::LinearSolve(
+                "SourceSpatial1dLinear singular pivot at row 0".into(),
+            ));
+        }
+        self.inv_denom[0] = 1.0 / b0;
+        self.c_prime[0] = (-shift * self.sup[0]) * self.inv_denom[0];
+        if !self.inv_denom[0].is_finite() || !self.c_prime[0].is_finite() {
+            return Err(CoreError::LinearSolve(
+                "SourceSpatial1dLinear nonfinite factor at row 0".into(),
+            ));
+        }
+        for i in 1..n {
+            let ai = -shift * self.sub[i];
+            self.a_work[i] = ai;
+            let bi = if i == n - 1 {
+                b_last
+            } else {
+                1.0 - shift * self.diag[i]
+            };
+            let denom = bi - ai * self.c_prime[i - 1];
+            if !denom.is_finite() || denom.abs() <= 1e-15 {
+                return Err(CoreError::LinearSolve(format!(
+                    "SourceSpatial1dLinear singular pivot at row {i}"
+                )));
+            }
+            self.inv_denom[i] = 1.0 / denom;
+            self.c_prime[i] = if i + 1 < n {
+                (-shift * self.sup[i]) * self.inv_denom[i]
+            } else {
+                0.0
+            };
+            if !self.inv_denom[i].is_finite() || !self.c_prime[i].is_finite() {
+                return Err(CoreError::LinearSolve(format!(
+                    "SourceSpatial1dLinear nonfinite factor at row {i}"
+                )));
+            }
+        }
+
+        if sm_gamma_opt.is_some() {
+            self.sm_z.fill(0.0);
+            self.sm_z[0] = self.sm_gamma;
+            self.sm_z[n - 1] = alpha;
+            // Solve M' z = u_sm into sm_z with full finiteness check
+            self.sm_z[0] *= self.inv_denom[0];
+            for i in 1..n {
+                self.sm_z[i] =
+                    (self.sm_z[i] - self.a_work[i] * self.sm_z[i - 1]) * self.inv_denom[i];
+            }
+            for i in (0..n - 1).rev() {
+                self.sm_z[i] -= self.c_prime[i] * self.sm_z[i + 1];
+            }
+            if !self.sm_z.iter().all(|v| v.is_finite()) {
+                return Err(CoreError::LinearSolve(
+                    "SourceSpatial1dLinear cyclic Sherman-Morrison z vector nonfinite".into(),
+                ));
+            }
+            let sm_denom = 1.0 + self.sm_z[0] + self.sm_beta_over_gamma * self.sm_z[n - 1];
+            if !sm_denom.is_finite() || sm_denom.abs() <= 1e-15 {
+                return Err(CoreError::LinearSolve(
+                    "SourceSpatial1dLinear singular cyclic Sherman-Morrison denominator".into(),
+                ));
+            }
+            self.sm_denom = sm_denom;
+            Ok(sm_denom)
+        } else {
+            Ok(1.0)
+        }
+    }
 }
 
 impl ImexStiffLinear for SourceSpatial1dLinear {
@@ -474,71 +625,47 @@ impl ImexStiffLinear for SourceSpatial1dLinear {
         }
         self.zero_shift = false;
         let n = self.dimension;
-        let mut b0 = 1.0 - shift * self.diag[0];
-        let mut b_last = 1.0 - shift * self.diag[n - 1];
-        let alpha = -shift * self.corner_bot_left;
-        let beta = -shift * self.corner_top_right;
-
-        if self.periodic {
-            let sm_gamma = if b0.abs() > 1e-12 { -b0 } else { -1.0 };
-            let beta_over_gamma = beta / sm_gamma;
-            b0 -= sm_gamma;
-            b_last -= alpha * beta_over_gamma;
-            self.sm_gamma = sm_gamma;
-            self.sm_beta_over_gamma = beta_over_gamma;
-        }
-
-        // Factor pure tridiagonal matrix M'
-        self.a_work[0] = 0.0;
-        if !b0.is_finite() || b0.abs() <= 1e-15 {
-            return Err(CoreError::LinearSolve(
-                "SourceSpatial1dLinear singular pivot at row 0".into(),
-            ));
-        }
-        self.inv_denom[0] = 1.0 / b0;
-        self.c_prime[0] = (-shift * self.sup[0]) * self.inv_denom[0];
-        for i in 1..n {
-            let ai = -shift * self.sub[i];
-            self.a_work[i] = ai;
-            let bi = if i == n - 1 {
-                b_last
+        if !self.periodic {
+            self.try_factor_shifted(shift, None)?;
+        } else {
+            let b0_raw = 1.0 - shift * self.diag[0];
+            let b_last_raw = 1.0 - shift * self.diag[n - 1];
+            let alpha = -shift * self.corner_bot_left;
+            let beta = -shift * self.corner_top_right;
+            let g_std = if b0_raw.abs() > 1e-12 { -b0_raw } else { -1.0 };
+            if alpha * beta < 0.0 {
+                // Opposite-sign corners (e.g., skew-periodic advection): avoid b_last' = b_last - |a*b|/b0 zero pivot
+                let g_skew = if b0_raw.abs() > 1e-12 {
+                    0.5 * b0_raw
+                } else {
+                    1.0
+                };
+                if self.try_factor_shifted(shift, Some(g_skew)).is_err() {
+                    self.try_factor_shifted(shift, Some(g_std))?;
+                }
             } else {
-                1.0 - shift * self.diag[i]
-            };
-            let denom = bi - ai * self.c_prime[i - 1];
-            if !denom.is_finite() || denom.abs() <= 1e-15 {
-                return Err(CoreError::LinearSolve(format!(
-                    "SourceSpatial1dLinear singular pivot at row {i}"
-                )));
+                let first = self.try_factor_shifted(shift, Some(g_std));
+                let need_neumann = match &first {
+                    Ok(sm_denom) => sm_denom.abs() <= 1e-10,
+                    Err(_) => true,
+                };
+                if need_neumann
+                    && alpha * beta > 0.0
+                    && b0_raw > alpha.abs()
+                    && b_last_raw > beta.abs()
+                {
+                    let g_neumann = -alpha;
+                    if self.try_factor_shifted(shift, Some(g_neumann)).is_err() {
+                        if first.is_ok() {
+                            self.try_factor_shifted(shift, Some(g_std))?;
+                        } else {
+                            first?;
+                        }
+                    }
+                } else {
+                    first?;
+                }
             }
-            self.inv_denom[i] = 1.0 / denom;
-            self.c_prime[i] = if i + 1 < n {
-                (-shift * self.sup[i]) * self.inv_denom[i]
-            } else {
-                0.0
-            };
-        }
-
-        if self.periodic {
-            self.sm_z.fill(0.0);
-            self.sm_z[0] = self.sm_gamma;
-            self.sm_z[n - 1] = alpha;
-            // Solve M' z = u_sm into sm_z
-            self.sm_z[0] *= self.inv_denom[0];
-            for i in 1..n {
-                self.sm_z[i] =
-                    (self.sm_z[i] - self.a_work[i] * self.sm_z[i - 1]) * self.inv_denom[i];
-            }
-            for i in (0..n - 1).rev() {
-                self.sm_z[i] -= self.c_prime[i] * self.sm_z[i + 1];
-            }
-            let sm_denom = 1.0 + self.sm_z[0] + self.sm_beta_over_gamma * self.sm_z[n - 1];
-            if !sm_denom.is_finite() || sm_denom.abs() <= 1e-15 {
-                return Err(CoreError::LinearSolve(
-                    "SourceSpatial1dLinear singular cyclic Sherman-Morrison denominator".into(),
-                ));
-            }
-            self.sm_denom = sm_denom;
         }
 
         self.prepared_shift_bits = Some(bits);
@@ -715,19 +842,26 @@ impl SourceSpatial1dWorkspace {
         let mut rejected = 0usize;
 
         while t < tf && attempts < adaptive.max_attempts {
-            attempts += 1;
             let remaining = tf - t;
-            let step_h = if h >= remaining { remaining } else { h };
-            let t_next = if step_h == remaining { tf } else { t + step_h };
+            let residue = (64.0 * f64::EPSILON * t.abs().max(tf.abs())).min(h * (1.0 / 1024.0));
+            let landed = h >= remaining || t + h >= tf || (tf - (t + h)) <= residue;
+            let t_next = if landed { tf } else { t + h };
+            let step_h = t_next - t;
+            if !(t_next > t && step_h > 0.0 && step_h.is_finite()) {
+                break;
+            }
+            attempts += 1;
             let shift = step_h * tab.gamma;
 
             // Stage 0
             self.u_stage[0].copy_from_slice(&self.y);
             let mut stage_ok = true;
+            let mut fail_kind = StepFailureKind::LocalError;
             if let Err(e) = linear.apply_l(t, &self.u_stage[0], &mut self.lu_stage[0], counters) {
-                if matches!(e, CoreError::FatalCallback(_)) {
+                if !is_retryable_step_error(&e) {
                     return Err(e);
                 }
+                fail_kind = classify_retryable_error(&e);
                 stage_ok = false;
             }
             if stage_ok
@@ -739,15 +873,17 @@ impl SourceSpatial1dWorkspace {
                     counters,
                 )
             {
-                if matches!(e, CoreError::FatalCallback(_)) {
+                if !is_retryable_step_error(&e) {
                     return Err(e);
                 }
+                fail_kind = classify_retryable_error(&e);
                 stage_ok = false;
             }
             if stage_ok && let Err(e) = linear.prepare_shifted(t, shift, counters) {
-                if matches!(e, CoreError::FatalCallback(_)) {
+                if !is_retryable_step_error(&e) {
                     return Err(e);
                 }
+                fail_kind = classify_retryable_error(&e);
                 stage_ok = false;
             }
 
@@ -760,6 +896,7 @@ impl SourceSpatial1dWorkspace {
                         let h2s = ratio * step_h * (self.nu_stage[0][k] - self.prev_n[k]);
                         if !h2s.is_finite() {
                             stage_ok = false;
+                            fail_kind = StepFailureKind::NonFinite;
                             break;
                         }
                         self.sigma1[k] = h2s;
@@ -773,14 +910,22 @@ impl SourceSpatial1dWorkspace {
                     }
                 } else {
                     for k in 0..n {
-                        self.rhs[k] = self.y[k] + shift * self.nu_stage[0][k];
+                        let v = self.y[k] + shift * self.nu_stage[0][k];
+                        if !v.is_finite() {
+                            stage_ok = false;
+                            fail_kind = StepFailureKind::NonFinite;
+                            break;
+                        }
+                        self.rhs[k] = v;
                     }
-                    if let Err(e) =
-                        linear.solve_shifted_into(&self.rhs, &mut self.u_probe, 0.0, counters)
+                    if stage_ok
+                        && let Err(e) =
+                            linear.solve_shifted_into(&self.rhs, &mut self.u_probe, 0.0, counters)
                     {
-                        if matches!(e, CoreError::FatalCallback(_)) {
+                        if !is_retryable_step_error(&e) {
                             return Err(e);
                         }
+                        fail_kind = classify_retryable_error(&e);
                         stage_ok = false;
                     }
                     if stage_ok
@@ -792,9 +937,10 @@ impl SourceSpatial1dWorkspace {
                             counters,
                         )
                     {
-                        if matches!(e, CoreError::FatalCallback(_)) {
+                        if !is_retryable_step_error(&e) {
                             return Err(e);
                         }
+                        fail_kind = classify_retryable_error(&e);
                         stage_ok = false;
                     }
                     if stage_ok {
@@ -804,6 +950,7 @@ impl SourceSpatial1dWorkspace {
                             let h2s = h_over_gamma * (self.n_probe[k] - self.nu_stage[0][k]);
                             if !h2s.is_finite() {
                                 stage_ok = false;
+                                fail_kind = StepFailureKind::NonFinite;
                                 break;
                             }
                             self.sigma1[k] = h2s;
@@ -836,14 +983,23 @@ impl SourceSpatial1dWorkspace {
                                 * (tab.a_imp[i][j] * self.lu_stage[j][k]
                                     + tab.a_exp[i][j] * self.nu_stage[j][k]);
                         }
+                        if !acc.is_finite() {
+                            stage_ok = false;
+                            fail_kind = StepFailureKind::NonFinite;
+                            break;
+                        }
                         self.rhs[k] = acc;
+                    }
+                    if !stage_ok {
+                        break;
                     }
                     if let Err(e) =
                         linear.solve_shifted_into(&self.rhs, &mut self.u_stage[i], 0.0, counters)
                     {
-                        if matches!(e, CoreError::FatalCallback(_)) {
+                        if !is_retryable_step_error(&e) {
                             return Err(e);
                         }
+                        fail_kind = classify_retryable_error(&e);
                         stage_ok = false;
                         break;
                     }
@@ -851,9 +1007,10 @@ impl SourceSpatial1dWorkspace {
                     if let Err(e) =
                         linear.apply_l(ti, &self.u_stage[i], &mut self.lu_stage[i], counters)
                     {
-                        if matches!(e, CoreError::FatalCallback(_)) {
+                        if !is_retryable_step_error(&e) {
                             return Err(e);
                         }
+                        fail_kind = classify_retryable_error(&e);
                         stage_ok = false;
                         break;
                     }
@@ -864,9 +1021,10 @@ impl SourceSpatial1dWorkspace {
                         &mut self.nu_stage[i],
                         counters,
                     ) {
-                        if matches!(e, CoreError::FatalCallback(_)) {
+                        if !is_retryable_step_error(&e) {
                             return Err(e);
                         }
+                        fail_kind = classify_retryable_error(&e);
                         stage_ok = false;
                         break;
                     }
@@ -895,6 +1053,7 @@ impl SourceSpatial1dWorkspace {
                     Ok(v) => v,
                     Err(_) => {
                         stage_ok = false;
+                        fail_kind = StepFailureKind::NonFinite;
                         f64::INFINITY
                     }
                 }
@@ -902,8 +1061,9 @@ impl SourceSpatial1dWorkspace {
                 f64::INFINITY
             };
 
+            // Stage dense samples and verify finiteness atomically before committing step
+            let mut staged_next_sample = next_sample;
             if stage_ok && err_norm <= 1.0 {
-                // Sample any requested times strictly inside (t, t_next] before mutating self.y
                 let has_interior = requested_times
                     .get(next_sample)
                     .is_some_and(|&req| req < t_next);
@@ -918,28 +1078,51 @@ impl SourceSpatial1dWorkspace {
                             c2 += tab.dense_d2[i] * f_i;
                             c3 += tab.dense_d3[i] * f_i;
                         }
-                        self.d1[k] = step_h * c1;
-                        self.d2[k] = step_h * c2;
-                        self.d3[k] = step_h * c3;
-                    }
-                }
-                while let Some(&req) = requested_times.get(next_sample) {
-                    if req > t_next {
-                        break;
-                    }
-                    if req == t_next {
-                        out_states[next_sample].copy_from_slice(&self.y_next);
-                    } else {
-                        let th = (req - t) / (t_next - t);
-                        let dst = &mut out_states[next_sample];
-                        for (k, d) in dst.iter_mut().enumerate().take(n) {
-                            *d =
-                                self.y[k] + th * (self.d1[k] + th * (self.d2[k] + th * self.d3[k]));
+                        let d1k = step_h * c1;
+                        let d2k = step_h * c2;
+                        let d3k = step_h * c3;
+                        if !d1k.is_finite() || !d2k.is_finite() || !d3k.is_finite() {
+                            stage_ok = false;
+                            fail_kind = StepFailureKind::NonFinite;
+                            break;
                         }
+                        self.d1[k] = d1k;
+                        self.d2[k] = d2k;
+                        self.d3[k] = d3k;
                     }
-                    next_sample += 1;
                 }
+                if stage_ok {
+                    while let Some(&req) = requested_times.get(staged_next_sample) {
+                        if req > t_next {
+                            break;
+                        }
+                        if req == t_next {
+                            out_states[staged_next_sample].copy_from_slice(&self.y_next);
+                        } else {
+                            let th = (req - t) / step_h;
+                            let dst = &mut out_states[staged_next_sample];
+                            for (k, d) in dst.iter_mut().enumerate().take(n) {
+                                let v = self.y[k]
+                                    + th * (self.d1[k] + th * (self.d2[k] + th * self.d3[k]));
+                                if !v.is_finite() {
+                                    stage_ok = false;
+                                    fail_kind = StepFailureKind::NonFinite;
+                                    break;
+                                }
+                                *d = v;
+                            }
+                            if !stage_ok {
+                                break;
+                            }
+                        }
+                        staged_next_sample += 1;
+                    }
+                }
+            }
+
+            if stage_ok && err_norm <= 1.0 {
                 // Commit accepted step atomically
+                next_sample = staged_next_sample;
                 self.prev_n.copy_from_slice(&self.nu_stage[0]);
                 self.prev_h = step_h;
                 self.has_prev = true;
@@ -950,17 +1133,18 @@ impl SourceSpatial1dWorkspace {
                 if t >= tf {
                     break;
                 }
-                h = propose_next_step(step_h, err_norm, true, adaptive);
+                h = propose_next_step(step_h, err_norm, true, adaptive, h_min, h_max);
             } else {
-                // Transactional rollback: accepted t, y, prev_n, prev_h unchanged!
+                // Transactional rollback: accepted t, y, prev_n, prev_h, next_sample unchanged!
                 rejected += 1;
                 counters.rejected_steps = counters.rejected_steps.saturating_add(1);
+                record_step_failure(counters, fail_kind);
                 self.has_prev = false;
-                if step_h <= h_min && adaptive.min_step <= span_len {
+                if step_h <= h_min {
                     break;
                 }
                 h = if stage_ok {
-                    propose_next_step(step_h, err_norm, false, adaptive)
+                    propose_next_step(step_h, err_norm, false, adaptive, h_min, h_max)
                 } else {
                     (0.5 * step_h).max(h_min)
                 };
@@ -1043,6 +1227,7 @@ pub struct CheckedPeriodicDeclaration {
 /// Zero-allocation `SHIFTED_STRUCTURE` `#04` (`checked-periodic`, `rank=0`, `refresh=every-change`) linear backend.
 pub struct ShiftedStructureCheckedPeriodicLinear {
     inner: SeparableImexLinear,
+    prepared: bool,
 }
 
 impl ShiftedStructureCheckedPeriodicLinear {
@@ -1055,11 +1240,15 @@ impl ShiftedStructureCheckedPeriodicLinear {
             SpatialRows::Serial,
         )
         .map_err(|e| CoreError::InvalidInput(e.to_string()))?;
-        Ok(Self { inner })
+        Ok(Self {
+            inner,
+            prepared: false,
+        })
     }
 
     /// Reset cached shift state for reuse benchmarking without reallocating FFT plans.
     pub fn reset_numeric_state(&mut self) {
+        self.prepared = false;
         let mut dummy = WorkCounters::default();
         let _ = self.inner.prepare_shifted(0.0, 0.0, &mut dummy);
     }
@@ -1086,7 +1275,15 @@ impl ImexStiffLinear for ShiftedStructureCheckedPeriodicLinear {
         shift: f64,
         counters: &mut WorkCounters,
     ) -> CoreResult<()> {
-        self.inner.prepare_shifted(t, shift, counters)
+        let was_prepared = self.prepared;
+        self.prepared = false;
+        let before_facts = counters.direct_factorizations;
+        self.inner.prepare_shifted(t, shift, counters)?;
+        if !was_prepared && counters.direct_factorizations == before_facts {
+            counters.direct_factorizations = counters.direct_factorizations.saturating_add(1);
+        }
+        self.prepared = true;
+        Ok(())
     }
 
     fn solve_shifted_into(
@@ -1096,6 +1293,12 @@ impl ImexStiffLinear for ShiftedStructureCheckedPeriodicLinear {
         tol: f64,
         counters: &mut WorkCounters,
     ) -> CoreResult<()> {
+        if !self.prepared {
+            return Err(CoreError::LinearSolve(
+                "ShiftedStructureCheckedPeriodicLinear::solve_shifted_into called before prepare_shifted"
+                    .into(),
+            ));
+        }
         self.inner.solve_shifted_into(rhs, u, tol, counters)
     }
 }
@@ -1287,7 +1490,7 @@ impl CausalChartWorkspace {
     }
 
     #[inline]
-    fn build_stage_lagrange_chart(&mut self) {
+    fn build_stage_lagrange_chart(&mut self) -> bool {
         let n = self.dimension;
         let inv_x1 = 1.0 / CC11_X1;
         let inv_x2_x1 = 1.0 / (CC11_X2 - CC11_X1);
@@ -1306,18 +1509,58 @@ impl CausalChartWorkspace {
             let f012 = (f12 - f01) * inv_x2;
             let f123 = (f23 - f12) * inv_x3_x1;
             let f0123 = (f123 - f012) * inv_x3;
-            self.c0[k] = f0;
-            self.c1[k] = f01 - f012 * CC11_X1 + f0123 * (CC11_X1 * CC11_X2);
-            self.c2[k] = f012 - f0123 * (CC11_X1 + CC11_X2);
-            self.c3[k] = f0123;
+            let c0k = f0;
+            let c1k = f01 - f012 * CC11_X1 + f0123 * (CC11_X1 * CC11_X2);
+            let c2k = f012 - f0123 * (CC11_X1 + CC11_X2);
+            let c3k = f0123;
+            if !c0k.is_finite() || !c1k.is_finite() || !c2k.is_finite() || !c3k.is_finite() {
+                return false;
+            }
+            self.c0[k] = c0k;
+            self.c1[k] = c1k;
+            self.c2[k] = c2k;
+            self.c3[k] = c3k;
         }
+        true
     }
 
+    #[allow(clippy::too_many_arguments)]
     #[inline]
-    fn outward_sum_bound(a: f64, b: f64, sum: f64) -> CoreResult<f64> {
-        let iv_sum = Interval::point(a)?.add(Interval::point(b)?)?;
-        let diff_mag = iv_sum.sub(Interval::point(sum)?)?.mag();
-        let ulp_floor = mul_up(f64::EPSILON * 0.5, add_up(a.abs(), b.abs())?)?;
+    fn outward_horner_reconstruction_bound(
+        c0: f64,
+        c1: f64,
+        c2: f64,
+        c3: f64,
+        th: f64,
+        d1: f64,
+        d2: f64,
+        d3: f64,
+        is_endpoint: bool,
+        zn1: f64,
+        y_phys: f64,
+    ) -> CoreResult<f64> {
+        let cn_iv = if is_endpoint {
+            Interval::point(c0)?
+                .add(Interval::point(c1)?)?
+                .add(Interval::point(c2)?)?
+                .add(Interval::point(c3)?)?
+        } else {
+            let th_iv = Interval::point(th)?;
+            let p = Interval::point(c2)?.add(th_iv.mul(Interval::point(c3)?)?)?;
+            let p = Interval::point(c1)?.add(th_iv.mul(p)?)?;
+            Interval::point(c0)?.add(th_iv.mul(p)?)?
+        };
+        let z_iv = if is_endpoint {
+            Interval::point(zn1)?
+        } else {
+            let th_iv = Interval::point(th)?;
+            let q = Interval::point(d2)?.add(th_iv.mul(Interval::point(d3)?)?)?;
+            let q = Interval::point(d1)?.add(th_iv.mul(q)?)?;
+            th_iv.mul(q)?
+        };
+        let iv_sum = cn_iv.add(z_iv)?;
+        let diff_mag = iv_sum.sub(Interval::point(y_phys)?)?.mag();
+        let ulp_floor = mul_up(f64::EPSILON * 0.5, add_up(cn_iv.mag(), z_iv.mag())?)?;
         Ok(diff_mag.max(ulp_floor))
     }
 
@@ -1372,19 +1615,26 @@ impl CausalChartWorkspace {
         let mut rejected = 0usize;
 
         while t < tf && attempts < adaptive.max_attempts {
-            attempts += 1;
             let remaining = tf - t;
-            let step_h = if h >= remaining { remaining } else { h };
-            let t_next = if step_h == remaining { tf } else { t + step_h };
+            let residue = (64.0 * f64::EPSILON * t.abs().max(tf.abs())).min(h * (1.0 / 1024.0));
+            let landed = h >= remaining || t + h >= tf || (tf - (t + h)) <= residue;
+            let t_next = if landed { tf } else { t + h };
+            let step_h = t_next - t;
+            if !(t_next > t && step_h > 0.0 && step_h.is_finite()) {
+                break;
+            }
+            attempts += 1;
             let shift = step_h * tab.gamma;
 
             // Pass 0: standard ARK4(3)6L[2]SA preparing (I - h * gamma * L) ONCE
             self.u_stage[0].copy_from_slice(&self.y);
             let mut stage_ok = true;
+            let mut fail_kind = StepFailureKind::LocalError;
             if let Err(e) = linear.apply_l(t, &self.u_stage[0], &mut self.lu_stage[0], counters) {
-                if matches!(e, CoreError::FatalCallback(_)) {
+                if !is_retryable_step_error(&e) {
                     return Err(e);
                 }
+                fail_kind = classify_retryable_error(&e);
                 stage_ok = false;
             }
             if stage_ok
@@ -1396,15 +1646,17 @@ impl CausalChartWorkspace {
                     counters,
                 )
             {
-                if matches!(e, CoreError::FatalCallback(_)) {
+                if !is_retryable_step_error(&e) {
                     return Err(e);
                 }
+                fail_kind = classify_retryable_error(&e);
                 stage_ok = false;
             }
             if stage_ok && let Err(e) = linear.prepare_shifted(t, shift, counters) {
-                if matches!(e, CoreError::FatalCallback(_)) {
+                if !is_retryable_step_error(&e) {
                     return Err(e);
                 }
+                fail_kind = classify_retryable_error(&e);
                 stage_ok = false;
             }
             if stage_ok {
@@ -1416,14 +1668,23 @@ impl CausalChartWorkspace {
                                 * (tab.a_imp[i][j] * self.lu_stage[j][k]
                                     + tab.a_exp[i][j] * self.nu_stage[j][k]);
                         }
+                        if !acc.is_finite() {
+                            stage_ok = false;
+                            fail_kind = StepFailureKind::NonFinite;
+                            break;
+                        }
                         self.rhs[k] = acc;
+                    }
+                    if !stage_ok {
+                        break;
                     }
                     if let Err(e) =
                         linear.solve_shifted_into(&self.rhs, &mut self.u_stage[i], 0.0, counters)
                     {
-                        if matches!(e, CoreError::FatalCallback(_)) {
+                        if !is_retryable_step_error(&e) {
                             return Err(e);
                         }
+                        fail_kind = classify_retryable_error(&e);
                         stage_ok = false;
                         break;
                     }
@@ -1431,9 +1692,10 @@ impl CausalChartWorkspace {
                     if let Err(e) =
                         linear.apply_l(ti, &self.u_stage[i], &mut self.lu_stage[i], counters)
                     {
-                        if matches!(e, CoreError::FatalCallback(_)) {
+                        if !is_retryable_step_error(&e) {
                             return Err(e);
                         }
+                        fail_kind = classify_retryable_error(&e);
                         stage_ok = false;
                         break;
                     }
@@ -1444,16 +1706,17 @@ impl CausalChartWorkspace {
                         &mut self.nu_stage[i],
                         counters,
                     ) {
-                        if matches!(e, CoreError::FatalCallback(_)) {
+                        if !is_retryable_step_error(&e) {
                             return Err(e);
                         }
+                        fail_kind = classify_retryable_error(&e);
                         stage_ok = false;
                         break;
                     }
                 }
             }
 
-            let mut pass1_failed = false;
+            let mut pass1_ran = false;
             let mut step_z_norm = 0.0_f64;
             let mut step_bound = 0.0_f64;
 
@@ -1481,61 +1744,102 @@ impl CausalChartWorkspace {
                     Ok(v) => v,
                     Err(_) => {
                         stage_ok = false;
+                        fail_kind = StepFailureKind::NonFinite;
                         f64::INFINITY
                     }
                 }
             } else {
                 // Pass 1 (CC-11): degree-3 stage-Lagrange chart + residual-implicit ARK43 (reusing cached factor!)
+                pass1_ran = true;
+                self.stats.retrospective_passes = self.stats.retrospective_passes.saturating_add(1);
                 for k in 0..n {
                     let mut sum_b = 0.0;
                     for i in 0..6 {
                         sum_b += tab.b[i] * (self.lu_stage[i][k] + self.nu_stage[i][k]);
                     }
-                    self.yn0[k] = self.y[k] + step_h * sum_b;
+                    let y0k = self.y[k] + step_h * sum_b;
+                    if !y0k.is_finite() {
+                        stage_ok = false;
+                        fail_kind = StepFailureKind::NonFinite;
+                        break;
+                    }
+                    self.yn0[k] = y0k;
                 }
-                self.build_stage_lagrange_chart();
-                self.stats.retrospective_passes = self.stats.retrospective_passes.saturating_add(1);
+                if stage_ok && !self.build_stage_lagrange_chart() {
+                    stage_ok = false;
+                    fail_kind = StepFailureKind::NonFinite;
+                }
 
                 // Evaluate known chart source r_imp[i] = L c_n(c_i) + N(t_i, c_n(c_i)) - c_n'(c_i)
                 // For i == 0: c_n(0) == y, so L c_n(0) == lu_stage[0], N(t, c_n(0)) == nu_stage[0]!
-                self.n_cn[0].copy_from_slice(&self.nu_stage[0]);
-                for k in 0..n {
-                    self.r_imp[0][k] =
-                        self.lu_stage[0][k] + self.nu_stage[0][k] - self.c1[k] / step_h;
+                if stage_ok {
+                    self.n_cn[0].copy_from_slice(&self.nu_stage[0]);
+                    for k in 0..n {
+                        let r0 = self.lu_stage[0][k] + self.nu_stage[0][k] - self.c1[k] / step_h;
+                        if !r0.is_finite() {
+                            stage_ok = false;
+                            fail_kind = StepFailureKind::NonFinite;
+                            break;
+                        }
+                        self.r_imp[0][k] = r0;
+                    }
                 }
-                for i in 1..6 {
-                    let th = tab.c[i];
-                    let ti = t + th * step_h;
-                    for k in 0..n {
-                        self.cn_tmp[k] =
-                            self.c0[k] + th * (self.c1[k] + th * (self.c2[k] + th * self.c3[k]));
-                    }
-                    if let Err(e) = linear.apply_l(ti, &self.cn_tmp, &mut self.lcn_tmp, counters) {
-                        if matches!(e, CoreError::FatalCallback(_)) {
-                            return Err(e);
+                if stage_ok {
+                    for i in 1..6 {
+                        let th = tab.c[i];
+                        let ti = t + th * step_h;
+                        for k in 0..n {
+                            let cnv = self.c0[k]
+                                + th * (self.c1[k] + th * (self.c2[k] + th * self.c3[k]));
+                            if !cnv.is_finite() {
+                                stage_ok = false;
+                                fail_kind = StepFailureKind::NonFinite;
+                                break;
+                            }
+                            self.cn_tmp[k] = cnv;
                         }
-                        stage_ok = false;
-                        pass1_failed = true;
-                        break;
-                    }
-                    if let Err(e) = eval_nonlinear_checked(
-                        problem,
-                        ti,
-                        &self.cn_tmp,
-                        &mut self.n_cn[i],
-                        counters,
-                    ) {
-                        if matches!(e, CoreError::FatalCallback(_)) {
-                            return Err(e);
+                        if !stage_ok {
+                            break;
                         }
-                        stage_ok = false;
-                        pass1_failed = true;
-                        break;
-                    }
-                    for k in 0..n {
-                        let cnp =
-                            (self.c1[k] + th * (2.0 * self.c2[k] + 3.0 * th * self.c3[k])) / step_h;
-                        self.r_imp[i][k] = self.lcn_tmp[k] + self.n_cn[i][k] - cnp;
+                        if let Err(e) =
+                            linear.apply_l(ti, &self.cn_tmp, &mut self.lcn_tmp, counters)
+                        {
+                            if !is_retryable_step_error(&e) {
+                                return Err(e);
+                            }
+                            fail_kind = classify_retryable_error(&e);
+                            stage_ok = false;
+                            break;
+                        }
+                        if let Err(e) = eval_nonlinear_checked(
+                            problem,
+                            ti,
+                            &self.cn_tmp,
+                            &mut self.n_cn[i],
+                            counters,
+                        ) {
+                            if !is_retryable_step_error(&e) {
+                                return Err(e);
+                            }
+                            fail_kind = classify_retryable_error(&e);
+                            stage_ok = false;
+                            break;
+                        }
+                        for k in 0..n {
+                            let cnp = (self.c1[k]
+                                + th * (2.0 * self.c2[k] + 3.0 * th * self.c3[k]))
+                                / step_h;
+                            let rik = self.lcn_tmp[k] + self.n_cn[i][k] - cnp;
+                            if !rik.is_finite() {
+                                stage_ok = false;
+                                fail_kind = StepFailureKind::NonFinite;
+                                break;
+                            }
+                            self.r_imp[i][k] = rik;
+                        }
+                        if !stage_ok {
+                            break;
+                        }
                     }
                 }
 
@@ -1551,7 +1855,15 @@ impl CausalChartWorkspace {
                                     * (tab.a_imp[i][j] * self.gz_stage[j][k]
                                         + tab.a_exp[i][j] * self.fz_stage[j][k]);
                             }
+                            if !acc.is_finite() {
+                                stage_ok = false;
+                                fail_kind = StepFailureKind::NonFinite;
+                                break;
+                            }
                             self.rhs[k] = acc;
+                        }
+                        if !stage_ok {
+                            break;
                         }
                         if let Err(e) = linear.solve_shifted_into(
                             &self.rhs,
@@ -1559,11 +1871,11 @@ impl CausalChartWorkspace {
                             0.0,
                             counters,
                         ) {
-                            if matches!(e, CoreError::FatalCallback(_)) {
+                            if !is_retryable_step_error(&e) {
                                 return Err(e);
                             }
+                            fail_kind = classify_retryable_error(&e);
                             stage_ok = false;
-                            pass1_failed = true;
                             break;
                         }
                         let th = tab.c[i];
@@ -1571,18 +1883,28 @@ impl CausalChartWorkspace {
                         if let Err(e) =
                             linear.apply_l(ti, &self.z_stage[i], &mut self.lcn_tmp, counters)
                         {
-                            if matches!(e, CoreError::FatalCallback(_)) {
+                            if !is_retryable_step_error(&e) {
                                 return Err(e);
                             }
+                            fail_kind = classify_retryable_error(&e);
                             stage_ok = false;
-                            pass1_failed = true;
                             break;
                         }
                         for k in 0..n {
-                            self.gz_stage[i][k] = self.lcn_tmp[k] + self.r_imp[i][k];
+                            let gzk = self.lcn_tmp[k] + self.r_imp[i][k];
                             let cn_val = self.c0[k]
                                 + th * (self.c1[k] + th * (self.c2[k] + th * self.c3[k]));
-                            self.cn_tmp[k] = cn_val + self.z_stage[i][k];
+                            let y_stage = cn_val + self.z_stage[i][k];
+                            if !gzk.is_finite() || !y_stage.is_finite() {
+                                stage_ok = false;
+                                fail_kind = StepFailureKind::NonFinite;
+                                break;
+                            }
+                            self.gz_stage[i][k] = gzk;
+                            self.cn_tmp[k] = y_stage;
+                        }
+                        if !stage_ok {
+                            break;
                         }
                         if let Err(e) = eval_nonlinear_checked(
                             problem,
@@ -1591,15 +1913,24 @@ impl CausalChartWorkspace {
                             &mut self.fz_stage[i],
                             counters,
                         ) {
-                            if matches!(e, CoreError::FatalCallback(_)) {
+                            if !is_retryable_step_error(&e) {
                                 return Err(e);
                             }
+                            fail_kind = classify_retryable_error(&e);
                             stage_ok = false;
-                            pass1_failed = true;
                             break;
                         }
                         for k in 0..n {
-                            self.fz_stage[i][k] -= self.n_cn[i][k];
+                            let fzk = self.fz_stage[i][k] - self.n_cn[i][k];
+                            if !fzk.is_finite() {
+                                stage_ok = false;
+                                fail_kind = StepFailureKind::NonFinite;
+                                break;
+                            }
+                            self.fz_stage[i][k] = fzk;
+                        }
+                        if !stage_ok {
+                            break;
                         }
                     }
                 }
@@ -1619,11 +1950,14 @@ impl CausalChartWorkspace {
                         self.y_next[k] = y_phys;
                         self.y_err[k] = step_h * sum_err;
                         step_z_norm = step_z_norm.max(zn1.abs());
-                        if let Ok(bnd) = Self::outward_sum_bound(cn1, zn1, y_phys) {
+                        if let Ok(bnd) = Self::outward_horner_reconstruction_bound(
+                            self.c0[k], self.c1[k], self.c2[k], self.c3[k], 1.0, 0.0, 0.0, 0.0,
+                            true, zn1, y_phys,
+                        ) {
                             step_bound = step_bound.max(bnd);
                         } else {
                             stage_ok = false;
-                            pass1_failed = true;
+                            fail_kind = StepFailureKind::NonFinite;
                             break;
                         }
                     }
@@ -1640,7 +1974,7 @@ impl CausalChartWorkspace {
                         Ok(v) => v,
                         Err(_) => {
                             stage_ok = false;
-                            pass1_failed = true;
+                            fail_kind = StepFailureKind::NonFinite;
                             f64::INFINITY
                         }
                     }
@@ -1649,6 +1983,8 @@ impl CausalChartWorkspace {
                 }
             };
 
+            // Stage dense samples and outward Horner bounds atomically before committing step
+            let mut staged_next_sample = next_sample;
             if stage_ok && err_norm <= 1.0 {
                 let has_interior = requested_times
                     .get(next_sample)
@@ -1668,40 +2004,79 @@ impl CausalChartWorkspace {
                             c2 += tab.dense_d2[i] * f_i;
                             c3 += tab.dense_d3[i] * f_i;
                         }
-                        self.d1[k] = step_h * c1;
-                        self.d2[k] = step_h * c2;
-                        self.d3[k] = step_h * c3;
+                        let d1k = step_h * c1;
+                        let d2k = step_h * c2;
+                        let d3k = step_h * c3;
+                        if !d1k.is_finite() || !d2k.is_finite() || !d3k.is_finite() {
+                            stage_ok = false;
+                            fail_kind = StepFailureKind::NonFinite;
+                            break;
+                        }
+                        self.d1[k] = d1k;
+                        self.d2[k] = d2k;
+                        self.d3[k] = d3k;
                     }
                 }
-                while let Some(&req) = requested_times.get(next_sample) {
-                    if req > t_next {
-                        break;
-                    }
-                    if req == t_next {
-                        out_states[next_sample].copy_from_slice(&self.y_next);
-                    } else {
-                        let th = (req - t) / (t_next - t);
-                        let dst = &mut out_states[next_sample];
-                        if config.chart == CausalChartMode::Identity {
-                            for (k, d) in dst.iter_mut().enumerate().take(n) {
-                                *d = self.y[k]
-                                    + th * (self.d1[k] + th * (self.d2[k] + th * self.d3[k]));
-                            }
+                if stage_ok {
+                    while let Some(&req) = requested_times.get(staged_next_sample) {
+                        if req > t_next {
+                            break;
+                        }
+                        if req == t_next {
+                            out_states[staged_next_sample].copy_from_slice(&self.y_next);
                         } else {
-                            for (k, d) in dst.iter_mut().enumerate().take(n) {
-                                let cn_v = self.c0[k]
-                                    + th * (self.c1[k] + th * (self.c2[k] + th * self.c3[k]));
-                                let z_v = th * (self.d1[k] + th * (self.d2[k] + th * self.d3[k]));
-                                let y_v = cn_v + z_v;
-                                *d = y_v;
-                                if let Ok(bnd) = Self::outward_sum_bound(cn_v, z_v, y_v) {
-                                    step_bound = step_bound.max(bnd);
+                            let th = (req - t) / step_h;
+                            let dst = &mut out_states[staged_next_sample];
+                            if config.chart == CausalChartMode::Identity {
+                                for (k, d) in dst.iter_mut().enumerate().take(n) {
+                                    let v = self.y[k]
+                                        + th * (self.d1[k] + th * (self.d2[k] + th * self.d3[k]));
+                                    if !v.is_finite() {
+                                        stage_ok = false;
+                                        fail_kind = StepFailureKind::NonFinite;
+                                        break;
+                                    }
+                                    *d = v;
+                                }
+                            } else {
+                                for (k, d) in dst.iter_mut().enumerate().take(n) {
+                                    let cn_v = self.c0[k]
+                                        + th * (self.c1[k] + th * (self.c2[k] + th * self.c3[k]));
+                                    let z_v =
+                                        th * (self.d1[k] + th * (self.d2[k] + th * self.d3[k]));
+                                    let y_v = cn_v + z_v;
+                                    if !y_v.is_finite() {
+                                        stage_ok = false;
+                                        fail_kind = StepFailureKind::NonFinite;
+                                        break;
+                                    }
+                                    match Self::outward_horner_reconstruction_bound(
+                                        self.c0[k], self.c1[k], self.c2[k], self.c3[k], th,
+                                        self.d1[k], self.d2[k], self.d3[k], false, 0.0, y_v,
+                                    ) {
+                                        Ok(bnd) => {
+                                            step_bound = step_bound.max(bnd);
+                                            *d = y_v;
+                                        }
+                                        Err(_) => {
+                                            stage_ok = false;
+                                            fail_kind = StepFailureKind::NonFinite;
+                                            break;
+                                        }
+                                    }
                                 }
                             }
+                            if !stage_ok {
+                                break;
+                            }
                         }
+                        staged_next_sample += 1;
                     }
-                    next_sample += 1;
                 }
+            }
+
+            if stage_ok && err_norm <= 1.0 {
+                next_sample = staged_next_sample;
                 if config.chart == CausalChartMode::Retrospective {
                     self.stats.max_chart_correction_norm =
                         self.stats.max_chart_correction_norm.max(step_z_norm);
@@ -1717,20 +2092,19 @@ impl CausalChartWorkspace {
                 if t >= tf {
                     break;
                 }
-                h = propose_next_step(step_h, err_norm, true, adaptive);
+                h = propose_next_step(step_h, err_norm, true, adaptive, h_min, h_max);
             } else {
                 rejected += 1;
                 counters.rejected_steps = counters.rejected_steps.saturating_add(1);
-                if config.chart == CausalChartMode::Retrospective
-                    && (pass1_failed || err_norm > 1.0)
-                {
+                record_step_failure(counters, fail_kind);
+                if pass1_ran {
                     self.stats.chart_rollbacks = self.stats.chart_rollbacks.saturating_add(1);
                 }
-                if step_h <= h_min && adaptive.min_step <= span_len {
+                if step_h <= h_min {
                     break;
                 }
                 h = if stage_ok {
-                    propose_next_step(step_h, err_norm, false, adaptive)
+                    propose_next_step(step_h, err_norm, false, adaptive, h_min, h_max)
                 } else {
                     (0.5 * step_h).max(h_min)
                 };

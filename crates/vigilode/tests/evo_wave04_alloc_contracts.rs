@@ -9,7 +9,8 @@ use std::sync::{
 
 use rodas5p_core::{SparseLuPath, WorkCounters};
 use rodas5p_integrators::{
-    AdaptiveStepConfig, ImexSplitProblem, ImexStiffLinear, SparseDirectImexLinear, SparseLinearPart,
+    AdaptiveStepConfig, ImexRosenbrockConfig, ImexRosenbrockWorkspace, ImexSplitProblem,
+    ImexStiffLinear, SparseDirectImexLinear, SparseLinearPart,
 };
 use vigilode::evo_wave04::{
     CausalChartConfig, CausalChartWorkspace, CheckedPeriodicDeclaration,
@@ -169,34 +170,109 @@ fn vg1_sp_seed_and_sp03_hot_loop_zero_allocations() {
     }
 }
 
+fn periodic_2d_csc(nx: usize, ny: usize, rx: f64, ry: f64) -> SparseLinearPart {
+    let n = nx * ny;
+    let mut col_ptr = vec![0usize; n + 1];
+    let mut row_idx = Vec::new();
+    let mut values = Vec::new();
+    for iy in 0..ny {
+        for ix in 0..nx {
+            let j = iy * nx + ix;
+            let xm = iy * nx + (ix + nx - 1) % nx;
+            let xp = iy * nx + (ix + 1) % nx;
+            let ym = ((iy + ny - 1) % ny) * nx + ix;
+            let yp = ((iy + 1) % ny) * nx + ix;
+            let mut entries = vec![
+                (j, -2.0 * (rx + ry)),
+                (xm, rx),
+                (xp, rx),
+                (ym, ry),
+                (yp, ry),
+            ];
+            entries.sort_by_key(|e| e.0);
+            for (row, val) in entries {
+                row_idx.push(row);
+                values.push(val);
+            }
+            col_ptr[j + 1] = row_idx.len();
+        }
+    }
+    SparseLinearPart::new(n, n, col_ptr, row_idx, values).unwrap()
+}
+
 #[test]
 fn vg1_ss04_checked_periodic_hot_loop_zero_allocations() {
+    // 1D periodic (n=64) AND 2D periodic (8x8, n=64): fresh + reset_numeric_state reuse inside ImexRosenbrockWorkspace
     let n = 64usize;
-    let rate = 0.05 * (n * n) as f64;
-    let lp = periodic_1d_csc(n, rate);
-    let decl = CheckedPeriodicDeclaration {
+    let rate1d = 0.05 * (n * n) as f64;
+    let lp1d = periodic_1d_csc(n, rate1d);
+    let decl1d = CheckedPeriodicDeclaration {
         cells: vec![n],
-        rates: vec![rate],
+        rates: vec![rate1d],
     };
-    let mut lin = ShiftedStructureCheckedPeriodicLinear::new(&lp, &decl).unwrap();
-    let rhs: Vec<f64> = (0..n).map(|i| (TAU * i as f64 / n as f64).cos()).collect();
-    let mut u = vec![0.0; n];
-    let mut lu = vec![0.0; n];
-    let mut counters = WorkCounters::default();
+    let lp2d = periodic_2d_csc(8, 8, 2.0, 1.0);
+    let decl2d = CheckedPeriodicDeclaration {
+        cells: vec![8, 8],
+        rates: vec![2.0, 1.0],
+    };
+    let prob = ImexSplitProblem::new(
+        "ss04-alloc",
+        n,
+        false,
+        Arc::new(|t, y, out| {
+            for (i, (d, &v)) in out.iter_mut().zip(y).enumerate() {
+                *d = 0.1 * (t + 0.05 * i as f64).sin() - 0.05 * v * v;
+            }
+            Ok(())
+        }),
+    )
+    .unwrap();
+    let y0: Vec<f64> = (0..n)
+        .map(|i| 0.5 + 0.2 * (TAU * i as f64 / n as f64).cos())
+        .collect();
+    let mut y_out = vec![0.0; n];
+    let adaptive = AdaptiveStepConfig {
+        rtol: 1e-5,
+        atol: 1e-7,
+        initial_step: 5e-3,
+        max_attempts: 2000,
+        ..Default::default()
+    };
+    let imex_cfg = ImexRosenbrockConfig::default();
+    let mut ws = ImexRosenbrockWorkspace::new(n).unwrap();
 
-    let (allocs, reallocs) = measure_allocs(|| {
-        for &shift in &[1e-3, 2e-3, 2e-3, 5e-4] {
-            lin.prepare_shifted(0.0, shift, &mut counters).unwrap();
-            lin.solve_shifted_into(&rhs, &mut u, 0.0, &mut counters)
-                .unwrap();
-            lin.apply_l(0.0, &u, &mut lu, &mut counters).unwrap();
+    for (label, lp, decl) in [
+        ("1d-periodic", &lp1d, &decl1d),
+        ("2d-periodic", &lp2d, &decl2d),
+    ] {
+        let mut lin = ShiftedStructureCheckedPeriodicLinear::new(lp, decl).unwrap();
+        for run in 0..2 {
+            if run == 1 {
+                lin.reset_numeric_state();
+            }
+            let mut counters = WorkCounters::default();
+            let (allocs, reallocs) = measure_allocs(|| {
+                let (acc, _, _, ok) = ws
+                    .integrate_endpoints_into(
+                        &prob,
+                        &mut lin,
+                        (0.0, 0.05),
+                        &y0,
+                        &adaptive,
+                        &imex_cfg,
+                        &mut y_out,
+                        &mut counters,
+                    )
+                    .unwrap();
+                assert!(ok && acc > 0);
+            });
+            assert_eq!(
+                (allocs, reallocs),
+                (0, 0),
+                "SS-04 {label} run {run} hot-loop integration must allocate 0 times"
+            );
         }
-    });
-    assert_eq!(
-        (allocs, reallocs),
-        (0, 0),
-        "SS-04 hot-loop linear operations must allocate 0 times"
-    );
+    }
 }
 
 #[test]
@@ -226,11 +302,48 @@ fn vg1_cc_seed_and_cc11_hot_loop_zero_allocations() {
         max_attempts: 2000,
         ..Default::default()
     };
+
+    // 1. Fresh AND reuse zero-alloc of CausalChartWorkspace paired with SourceSpatial1dLinear (no priming!)
+    let mut ws = CausalChartWorkspace::new(n).unwrap();
+    for cfg in [
+        CausalChartConfig::seed_identity_deg3(),
+        CausalChartConfig::candidate_11_retrospective_deg3(),
+    ] {
+        let mut lin_1d = SourceSpatial1dLinear::from_checked_1d_csc(&lp).unwrap();
+        for run in 0..2 {
+            ws.reset_stats();
+            if run == 1 {
+                lin_1d.reset_numeric_state();
+            }
+            let mut counters = WorkCounters::default();
+            let (allocs, reallocs) = measure_allocs(|| {
+                let (acc, _, _, _, _) = ws
+                    .integrate_into_preallocated(
+                        &prob,
+                        &mut lin_1d,
+                        (0.0, 0.1),
+                        &y0,
+                        &adaptive,
+                        &cfg,
+                        &times,
+                        &mut out_states,
+                        &mut counters,
+                    )
+                    .unwrap();
+                assert!(acc > 0);
+            });
+            assert_eq!(
+                (allocs, reallocs),
+                (0, 0),
+                "CC {cfg:?} with SourceSpatial1dLinear run {run}: nonzero hot-loop allocs"
+            );
+        }
+    }
+
+    // 2. Reuse zero-alloc paired with SparseDirectImexLinear (after numeric LU buffer prime)
     let mut lin = SparseDirectImexLinear::new(&lp, SparseLuPath::FlopThreshold).unwrap();
-    // Prime SparseDirectImexLinear numeric buffers once before timing reuse hot-loop
     let mut prime_c = WorkCounters::default();
     lin.prepare_shifted(0.0, 1e-3, &mut prime_c).unwrap();
-    let mut ws = CausalChartWorkspace::new(n).unwrap();
     for cfg in [
         CausalChartConfig::seed_identity_deg3(),
         CausalChartConfig::candidate_11_retrospective_deg3(),
@@ -257,7 +370,7 @@ fn vg1_cc_seed_and_cc11_hot_loop_zero_allocations() {
             assert_eq!(
                 (allocs, reallocs),
                 (0, 0),
-                "CC {cfg:?} run {run}: nonzero hot-loop allocs"
+                "CC {cfg:?} with SparseDirectImexLinear run {run}: nonzero hot-loop allocs"
             );
         }
     }
