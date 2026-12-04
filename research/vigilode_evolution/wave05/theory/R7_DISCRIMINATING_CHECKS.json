@@ -1,0 +1,94 @@
+{
+  "schema": "vigilode-evo-wave05-r7-checks-v1",
+  "wave": "W5",
+  "overall_status": "ALL_R5_R7_CHECKS_PASSED",
+  "checks": {
+    "CC-02": {
+      "check_id": "R7-CC02",
+      "passed": true,
+      "nl2_endpoint_orders": [
+        4.076161235577135,
+        4.040242653058268
+      ],
+      "nl2_dense_orders": [
+        4.155627910234476,
+        4.097159289716786
+      ],
+      "pr2_seed_endpoint_err": 0.0006737810553343492,
+      "pr2_cc02_endpoint_err": 3.3145755220620976e-06,
+      "pr2_endpoint_gain_ratio": 203.27823301946358,
+      "pr2_seed_dense_err": 0.04100222035108867,
+      "pr2_cc02_dense_err": 0.0006724332324430968,
+      "pr2_dense_gain_ratio": 60.97589823471194,
+      "matvecs_per_step_seed": 6,
+      "matvecs_per_step_cc02": 2,
+      "l_stability_r_minus_1e12_safe": 9.332534744999066e-12,
+      "l_stability_r_minus_1e12_naive_cancellation_witness": 4.577638318759014e-05,
+      "subnormal_h_1e_310_finite": true,
+      "general_2d_rel_diff_vs_seed": 1.080360795797014e-05,
+      "cofactor_chart_exact_err": 5.934583592740955e-07
+    },
+    "DD-04": {
+      "check_id": "R7-DD04",
+      "passed": true,
+      "S4_half": -0.00027312964448682545,
+      "d_inf": [
+        -0.03911608447866852,
+        -0.059878053978039456,
+        -0.019816295107702928
+      ],
+      "stiff_p4_local_order": 3.9822546361489763,
+      "stiff_p5_local_order": 4.917912144129299,
+      "stiff_p4_err_h005": 7.998533568809307e-08,
+      "stiff_p5_err_h005": 1.8288593972570766e-09,
+      "stiff_gain_ratio_h005": 43.735092926255064,
+      "endpoint_preservation_err": 0.0,
+      "e_half_2_over_e_half_stiff_ratio": 0.0009427844696077056,
+      "nonstiff_p5_local_order": 4.9638342627111784,
+      "midpoint_defect_p4_order": 4.926395364393057,
+      "midpoint_defect_p5_order": 5.925068830157454,
+      "midpoint_bubble_prime_at_half": 0.0,
+      "midpoint_bubble_ratio_at_quarter_half_threequarter": [
+        0.5625,
+        1.0,
+        0.5625
+      ],
+      "proposal_01_deg3_local_order_drop": 4.076823690057769
+    },
+    "GC-06": {
+      "check_id": "R7-GC06-AND-WITNESSES",
+      "passed": true,
+      "omega": [
+        323889.7859857551,
+        25112.51114980154,
+        21326.748933125557,
+        613.1341342333207,
+        141.1052032045066,
+        172.10962730334302,
+        14.710379883664652,
+        3.9413363665846624
+      ],
+      "eta": [
+        3.8593375095038527e-07,
+        4.977598586391782e-06,
+        5.861184017871801e-06,
+        0.00020387056113961645,
+        0.0008858638601642137,
+        0.0007262812775701829,
+        0.008497401222031527,
+        0.03171513120772229
+      ],
+      "omega_ratio_max_over_min": 82177.65647503451,
+      "gc_seed_gmres_matvecs": 120,
+      "gc_06_gmres_matvecs": 94,
+      "gc_06_matvec_reduction_frac": 0.21666666666666667,
+      "gc_seed_rel_err": 1.1946760975763094e-12,
+      "gc_06_rel_err": 3.475282533547309e-09,
+      "gc_06_b_dual_majorant": 1.0694520856571678e-06,
+      "witness_09_unweighted_local_obs_err": 0.0,
+      "witness_09_propagated_obs_err": 0.9516258196404048,
+      "witness_09_adjoint_pairing_detected": 0.9516258196404048,
+      "witness_05_oscillatory_tol_inflation_at_gamma1_omega10": 15.556349186104047
+    }
+  }
+}

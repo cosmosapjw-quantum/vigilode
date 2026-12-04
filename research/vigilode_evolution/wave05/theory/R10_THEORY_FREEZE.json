@@ -1,0 +1,55 @@
+{
+  "schema": "vigilode-evo-wave05-r10-freeze-v1",
+  "wave": "W5",
+  "frozen_at": "2026-12-05T06:34:50+09:00",
+  "lineage_head": "8a4579e1b01a347eabe2264e6cba192df3cf76d2",
+  "selected_candidates": [
+    {
+      "label": "CC-02",
+      "arm": "cc-02",
+      "recipe_id": "0924d3512ed0ee1e90ddaa79ab0567b78f460a71d703c805db882f4007867300",
+      "grammar": "CAUSAL_CHART"
+    },
+    {
+      "label": "DD-04",
+      "arm": "dd-04",
+      "recipe_id": "2a805cae622a1b156fc036667eb71ab2cc05d9d28e0ddc9a76ae59a7980a5234",
+      "grammar": "DENSE_DEFECT"
+    },
+    {
+      "label": "GC-06",
+      "arm": "gc-06",
+      "recipe_id": "d64002899c49e129ec22636dcc58a7fd1a1906382a9e34ca93a342e700ccd8f1",
+      "grammar": "GOAL_CONSTRAINT"
+    }
+  ],
+  "r7_overall_status": "ALL_R5_R7_CHECKS_PASSED",
+  "frozen_artifacts_sha256": {
+    "research/vigilode_evolution/wave05/PREFLIGHT.json": "62c450d9167235968c9d715f989d5a814d776b25c4906962dac045641df03a49",
+    "research/vigilode_evolution/wave05/PROPOSALS.json": "b66ac77eae4c8c4d4abf29939376e66e166e02267df77389b6856945359cb079",
+    "research/vigilode_evolution/wave05/TASKS.json": "5c7320ca19e3a8f327da9aa48aeab12987ad7d0c0519f347a4eb53df385a6242",
+    "research/vigilode_evolution/wave05/theory/R1_CONTRACT.json": "0e7272de3b32bbf030db1f44c46da0a3f406d66dc672a6858982db9ff31e4b31",
+    "research/vigilode_evolution/wave05/theory/R1_CONTRACT.md": "e426dc8c355cf6b29b9126a5d0d025fdac9e3c58fd08ce36dbfc581c2daabfb6",
+    "research/vigilode_evolution/wave05/theory/R2_LITERATURE_AND_INVENTORY.json": "95f0461bef2853a6ee1dd2b7403ff75cea8423b60844b2dccdf15be2cf571920",
+    "research/vigilode_evolution/wave05/theory/R2_LITERATURE_AND_INVENTORY.md": "1062e9ac381414a0ed084c74a65b574c61154a7c1f68d642c6d38ff4b07894ba",
+    "research/vigilode_evolution/wave05/theory/R3_ASSUMPTION_SEPARATION.md": "a159fd03bb7a3b236c35906f31269a16c3c147aff74f6a4deea2d08b73198fa0",
+    "research/vigilode_evolution/wave05/theory/R4_PROPOSAL_EQUATIONS.json": "08833a8881a5aa7266f104a9f564aabf302c7c2a918bd591de02f06ce777b3c6",
+    "research/vigilode_evolution/wave05/theory/R4_PROPOSAL_EQUATIONS.md": "ff7fc18b0f1cb9ba30fd1904e8e4c2016188085d80188b04f8d2f67ea14655e3",
+    "research/vigilode_evolution/wave05/theory/R5_ORDER_STABILITY_PROOFS.md": "11ccc10f4c0134b599ec332c57f3afeaf5ad15ef78ff6e04220a9e8cb86f6a96",
+    "research/vigilode_evolution/wave05/theory/R6_COUNTEREXAMPLES_AND_WITNESSES.json": "fc0590c0120de255f4f29570581f0ce05373f838850745c9e22f7d4f205a12aa",
+    "research/vigilode_evolution/wave05/theory/R6_COUNTEREXAMPLES_AND_WITNESSES.md": "1db37ad9ef42958a6a38fefea9b1bc00066f09cd4b72cd333034c0aea9508cce",
+    "research/vigilode_evolution/wave05/theory/R7_DISCRIMINATING_CHECKS.json": "2aace9b0ce58a83a8cb26f3c0005c5b79a63dd380a469cf8403267cbe60fabf0",
+    "research/vigilode_evolution/wave05/theory/R8_SELECTION_DECISION.json": "d8d28fed6f7fc2d6b9efed168443ce0d08f1fa5cd79bfaddd9f48bdf1ff822ed",
+    "research/vigilode_evolution/wave05/theory/R9_STAGE_IR_CONSUMER_BINDING.json": "a3c697bd7c6a6b4d61dd48bc144c9a304df8dd81d812973c8134573b994ebcb4",
+    "research/vigilode_evolution/wave05/theory/run_w5_r5_r7_checks.py": "55636c39587c38b7cc0b27dfa98cb5ff8e99c518b63291e984cf6cd38efdcb54"
+  },
+  "remaining_coding_obligations": [
+    "C1 observable semantic RED via typed C1_RED_UNIMPLEMENTED stubs",
+    "VG-1 zero hot-loop heap allocations via CountingAlloc (--test-threads=1) across CC-02, DD-04, GC-06",
+    "VG-2 nonstiff order >= 3.85 (CC-02) / >= 4.6 (GC-06), stiff PR2 >= 25x gain (CC-02), stiff dense order lift 3->4 (DD-04), JVP reduction at matching parity (GC-06)",
+    "VG-3 outward directed::Interval bounds, transactional rollback, short-span & large-epoch guards, retryable error classification, module-port witnesses",
+    "C8 train-only calibration, 15-block AB/BA paired timing, diagnostic split (H08 not_fresh_holdout), and 16-job external comparison",
+    "C9 independent read-only adversarial audit + at most 1 surgical fix pass + separated ledgers",
+    "C10 closeout, normal push, remote blob readback, external receipt, and clean stop at W5 boundary"
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "schema": "vigilode-evo-wave05-r8-v1",
+  "wave": "W5",
+  "implementation_budget": 3,
+  "selected_count": 3,
+  "selected_candidates": [
+    {
+      "slot": 1,
+      "label": "CC-02",
+      "arm": "cc-02",
+      "seed_arm": "cc-seed",
+      "proposal_index": 2,
+      "recipe_id": "0924d3512ed0ee1e90ddaa79ab0567b78f460a71d703c805db882f4007867300",
+      "parent_recipe_id": "07029e2b7276bcac62f6b2679d70ff4dee9635345211f86e0563b8b90545fc36",
+      "grammar": "CAUSAL_CHART",
+      "parameters": {
+        "chart": "affine",
+        "window": 1,
+        "degree": 3
+      },
+      "scope": "General 1D/2D/3D fixed-L split IVPs with step-local causal affine chart + cancellation-free scaled-increment ARK4(3)6L[2]SA (optional declared ExponentialCofactor), derivative_permission=forbidden",
+      "module_on_off_ablation": "cc-02 (affine causal chart on) vs cc-seed (identity chart on identical SparseDirectImexLinear) and cc-02-cofactor (declared scalar ExponentialCofactor)"
+    },
+    {
+      "slot": 2,
+      "label": "DD-04",
+      "arm": "dd-04",
+      "seed_arm": "dd-seed",
+      "proposal_index": 4,
+      "recipe_id": "2a805cae622a1b156fc036667eb71ab2cc05d9d28e0ddc9a76ae59a7980a5234",
+      "parent_recipe_id": "6534940c62f43621c7f540dedda47367ae36b480924739c8d10c829e4d06b6f1",
+      "grammar": "DENSE_DEFECT",
+      "parameters": {
+        "probe_nodes": [
+          "1/2"
+        ],
+        "filter": "W",
+        "storage": "requested",
+        "degree": 5
+      },
+      "scope": "Full-ODE RODAS5P sparse-LU requested-only non-clipping quintic double-resolvent dense lift on W-filtered midpoint probe, lifting stiff dense local order O(h^4)->O(h^5) while keeping exact endpoints and L-stability",
+      "module_on_off_ablation": "dd-04 (quintic lift on) vs dd-seed (quartic midpoint W-filtered) vs dd-08 (wave03 two-node control) vs dd-off (probes off)"
+    },
+    {
+      "slot": 3,
+      "label": "GC-06",
+      "arm": "gc-06",
+      "seed_arm": "gc-seed",
+      "proposal_index": 6,
+      "recipe_id": "d64002899c49e129ec22636dcc58a7fd1a1906382a9e34ca93a342e700ccd8f1",
+      "parent_recipe_id": "ebc6f7145fdc76c1f2ca2436ec31541b5e48ac45af4baf58e675464868f2f2f9",
+      "grammar": "GOAL_CONSTRAINT",
+      "parameters": {
+        "goal": "full-state",
+        "dual_budget": "discrete-stage",
+        "constraint": "none"
+      },
+      "scope": "Strict matrix-free JVP-only raw-U RODAS5P with 8x8 discrete-stage adjoint tolerance allocation (allocate_transpose_stage_tolerances) and certified outward residual transport majorant B_dual, explicit_jacobian_builds==0",
+      "module_on_off_ablation": "gc-06 (discrete-stage adjoint budget on) vs gc-seed (uniform stage-blind off) over identical zero-allocation staged GMRES raw-U RODAS5P"
+    }
+  ],
+  "non_selected_dispositions": [
+    {
+      "proposal_index": 1,
+      "recipe_id": "2381d90923e521e9f3ee776ba3447f96f0afeae6ba3ddb46922b0237c705b973",
+      "grammar": "DENSE_DEFECT",
+      "parameters": {
+        "probe_nodes": [
+          "1/2"
+        ],
+        "filter": "W",
+        "storage": "requested",
+        "degree": 3
+      },
+      "disposition": "REFUTED_THEORY_DEGREE3_ORDER_DROP_AND_DEFECT_INFLATION",
+      "equations_summary": "Dropping RODAS5P dense degree from 4 to 3 drops nonstiff dense order from 4 to 3 and inflates midpoint defect to O(h^3) (witness W-W5-R6-02)."
+    },
+    {
+      "proposal_index": 3,
+      "recipe_id": "0debf296704006c4d5900235c113194c2d8e84c2d683be6cede67b07821a95cc",
+      "grammar": "GOAL_CONSTRAINT",
+      "parameters": {
+        "goal": "full-state",
+        "dual_budget": "off",
+        "constraint": "declared-invariant"
+      },
+      "disposition": "DEFERRED_CONTRACT_SEPARATE_DECLARED_INVARIANT_MANIFOLD",
+      "equations_summary": "Requires declared conservation law / consistent-IC contract (InvariantModulePlan); fails closed on forced non-conservative PR2/IMEX-6 and cannot share unconstrained GC-seed comparison_contract."
+    },
+    {
+      "proposal_index": 5,
+      "recipe_id": "d5e7d9e24136b96852e34b0a8a565d0bdeea5af1cbe56b9139474a61e18abfac",
+      "grammar": "CAUSAL_CHART",
+      "parameters": {
+        "chart": "oscillatory",
+        "window": 1,
+        "degree": 3
+      },
+      "disposition": "REFUTED_THEORY_NON_OSCILLATORY_DISSIPATIVE_DOMAIN_AND_TOL_INFLATION",
+      "equations_summary": "ExponentialChirpChart forbids black-box frequency inference, requires declared 2nd-order (x,v) pairs absent from W5 corpus, and inflates tolerance by sqrt(2)*max(1,gamma+omega) (witness W-W5-R6-05)."
+    },
+    {
+      "proposal_index": 7,
+      "recipe_id": "b76520105666712283372b07bdf23e10475d8ffa3ae59b212ba286e635e6ed92",
+      "grammar": "DENSE_DEFECT",
+      "parameters": {
+        "probe_nodes": [
+          "1/3",
+          "2/3"
+        ],
+        "filter": "W",
+        "storage": "requested",
+        "degree": 4
+      },
+      "disposition": "DEFERRED_ALREADY_BUILT_WAVE03_CONTROL",
+      "equations_summary": "Identical recipe_id to already-built wave03::DD-08; retained as live cross-wave control arm dd-08 in C8."
+    },
+    {
+      "proposal_index": 8,
+      "recipe_id": "0fe944775e9014bfa0b9957e14f8ed2f7f5418fdb4bfe041ade98947aa6d0e64",
+      "grammar": "CAUSAL_CHART",
+      "parameters": {
+        "chart": "identity",
+        "window": 1,
+        "degree": 5
+      },
+      "disposition": "DEFERRED_BUDGET_IDENTITY_CHART_ENDPOINT_ORDER4_CEILING",
+      "equations_summary": "chart=identity performs zero coordinate transport and ARK4(3)6L[2]SA endpoint order is 4, capping global trajectory order at 4."
+    },
+    {
+      "proposal_index": 9,
+      "recipe_id": "a0f4f150d62246ed030c4e49c236719bef2f11d157283eda50f67d5056ee690f",
+      "grammar": "GOAL_CONSTRAINT",
+      "parameters": {
+        "goal": "declared-linear-observable",
+        "dual_budget": "off",
+        "constraint": "none"
+      },
+      "disposition": "REFUTED_THEORY_UNWEIGHTED_OBSERVABLE_BLIND_TO_HIDDEN_MODE_COUPLING",
+      "equations_summary": "Controlling local |c^T e| with dual_budget=off has an (n-1)-D nullspace ker(c^T) that lets coupled modes corrupt c^T y(t_f) (witness W-W5-R6-04)."
+    },
+    {
+      "proposal_index": 10,
+      "recipe_id": "0cc0cc57265b61a3ce1b8b65b336823c41d57af171224f7533b7430b474cce0b",
+      "grammar": "DENSE_DEFECT",
+      "parameters": {
+        "probe_nodes": [
+          "1/2"
+        ],
+        "filter": "dual-weighted",
+        "storage": "requested",
+        "degree": 4
+      },
+      "disposition": "REFUTED_PRIOR_WAVE03_EVIDENCE_AND_NULLSPACE",
+      "equations_summary": "Identical to refuted wave03 #05 ((n-1)-D nullspace for scalar dual or O(n) transpose solves for full-state)."
+    },
+    {
+      "proposal_index": 11,
+      "recipe_id": "61a893501583b576cd2ff2d0e79a58598a5074ec31509005da4bca24ad080dd9",
+      "grammar": "CAUSAL_CHART",
+      "parameters": {
+        "chart": "identity",
+        "window": 1,
+        "degree": 4
+      },
+      "disposition": "DEFERRED_BUDGET_IDENTITY_CHART_NO_COORDINATE_TRANSPORT",
+      "equations_summary": "chart=identity leaves ARK4(3)6L[2]SA stage equations unchanged vs CC-seed."
+    },
+    {
+      "proposal_index": 12,
+      "recipe_id": "ff32c9bf75c095baf0430fe860762c7d60f158e0b3a0065ccf94a219d1a63de7",
+      "grammar": "GOAL_CONSTRAINT",
+      "parameters": {
+        "goal": "full-state",
+        "dual_budget": "nonlinear-slab",
+        "constraint": "none"
+      },
+      "disposition": "REFUTED_THEORY_FULL_STATE_NONLINEAR_SLAB_DUAL_SCALING_AND_DIM_CAP",
+      "equations_summary": "retro_nonlinear hard-capped at MAX_N=32 and O(n) backward slab dual scaling (witness W-W5-R6-06)."
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "schema": "vigilode-evo-wave05-r9-v1",
+  "wave": "W5",
+  "consumer_module": "crates/vigilode/src/evo_wave05.rs",
+  "lib_export": "crates/vigilode/src/lib.rs (+2 lines: doc comment + pub mod evo_wave05;)",
+  "bindings": [
+    {
+      "candidate": "CC-02",
+      "struct": "CausalAffineChartWorkspace",
+      "config": "CausalAffineChartConfig",
+      "driver_ids": [
+        "evo-w5-causal-affine-cc02-v1",
+        "evo-w5-causal-identity-seed-v1"
+      ],
+      "comparison_contract": {
+        "equations": "fixed_L_split_imex_causal_chart_ark43_deg3",
+        "derivative_permission": "forbidden",
+        "interior_control": "off",
+        "cache_policy": "sparse_lu_factor_reuse_fixed_L",
+        "output": "requested_dense_12",
+        "norm": "requested_time_max_rel_l2_floor_1e-30"
+      },
+      "consumed_assets": [
+        "rodas5p_core::frg_imex_algebra::ARK4_3_6L2SA_TABLEAU",
+        "rodas5p_core::directed::Interval",
+        "vigilode::cofactor_chart::ExponentialCofactor"
+      ]
+    },
+    {
+      "candidate": "DD-04",
+      "struct": "DenseDefectQuinticRunner",
+      "config": "DenseDefectQuinticConfig",
+      "driver_ids": [
+        "evo-w5-dense-defect-quintic-dd04-v1",
+        "evo-w5-dense-defect-quartic-seed-v1"
+      ],
+      "comparison_contract": {
+        "equations": "full_ode_rodas5p_sparse_lu_requested_dense_midpoint_w",
+        "derivative_permission": "full_jvp_plus_declared_sparsity_pattern",
+        "interior_control": "w_filtered_midpoint_1_2",
+        "cache_policy": "sparse_lu_symbolic_retained_numeric_reset_on_reuse",
+        "output": "requested_dense_12",
+        "norm": "requested_time_max_rel_l2_floor_1e-30"
+      },
+      "consumed_assets": [
+        "rodas5p_core::rodas5p_coefficients",
+        "rodas5p_core::directed::Interval",
+        "rodas5p_integrators::rodas5p_fast::{Workspace, StepSink, integrate_client}",
+        "rodas5p_integrators::evo_wave03::quartic_value_and_derivative_at"
+      ]
+    },
+    {
+      "candidate": "GC-06",
+      "struct": "GoalConstraintDiscreteStageWorkspace",
+      "config": "GoalConstraintDiscreteStageConfig",
+      "driver_ids": [
+        "evo-w5-goal-constraint-discrete-stage-gc06-v1",
+        "evo-w5-goal-constraint-uniform-seed-v1"
+      ],
+      "comparison_contract": {
+        "equations": "full_ode_rodas5p_matrix_free_raw_u_requested_dense",
+        "derivative_permission": "full_jvp_only",
+        "interior_control": "off",
+        "cache_policy": "staged_gmres_workspace_reuse_jvp_only",
+        "output": "requested_dense_12",
+        "norm": "requested_time_max_rel_l2_floor_1e-30"
+      },
+      "consumed_assets": [
+        "rodas5p_core::frg_imex_algebra::allocate_transpose_stage_tolerances",
+        "rodas5p_core::rodas5p_coefficients",
+        "rodas5p_core::directed::Interval",
+        "rodas5p_krylov::{StagedGmresConfig, StagedGmresWorkspace, solve_staged_gmres}",
+        "vigilode::spatial::adjoint::SpatialAdjointRoute (witness helper)",
+        "rodas5p_core::invariant_module::InvariantModulePlan (witness helper)",
+        "rodas5p_integrators::frg_discrete_goal (witness helper)",
+        "rodas5p_core::laguerre_adjoint (witness helper)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schema": "vigilode-evo-wave05-c1-contract-v1",
+  "wave": "W5",
+  "lineage_parent_commit": "8a4579e1b01a347eabe2264e6cba192df3cf76d2",
+  "branch": "research/vigilode-coevolution-20261204-wave05",
+  "target_module": "crates/vigilode/src/evo_wave05.rs",
+  "lib_change_policy": "append_only_2_lines_in_crates_vigilode_src_lib_rs",
+  "selected_candidates": [
+    {
+      "label": "CC-02",
+      "arm": "cc-02",
+      "seed_arm": "cc-seed",
+      "recipe_id": "0924d3512ed0ee1e90ddaa79ab0567b78f460a71d703c805db882f4007867300",
+      "struct": "CausalAffineChartWorkspace"
+    },
+    {
+      "label": "DD-04",
+      "arm": "dd-04",
+      "seed_arm": "dd-seed",
+      "recipe_id": "2a805cae622a1b156fc036667eb71ab2cc05d9d28e0ddc9a76ae59a7980a5234",
+      "struct": "DenseDefectQuinticRunner"
+    },
+    {
+      "label": "GC-06",
+      "arm": "gc-06",
+      "seed_arm": "gc-seed",
+      "recipe_id": "d64002899c49e129ec22636dcc58a7fd1a1906382a9e34ca93a342e700ccd8f1",
+      "struct": "GoalConstraintDiscreteStageWorkspace"
+    }
+  ],
+  "mandatory_contracts": {
+    "unsafe_code": "forbid",
+    "missing_docs": "warn (0 diagnostics on wave05 files)",
+    "vg1_hot_loop_allocations": 0,
+    "vg2_order_and_stiff_gates": [
+      "CC-02 nonstiff NL2 endpoint order >= 3.85 and stiff PR2 gain >= 25x over CC-seed with 2 apply_l/step",
+      "DD-04 stiff Prothero-Robinson dense local order >= 4.75 (global >= 3.8) vs ~3.95 (global ~3.0) on DD-seed with >= 15x interior error gain",
+      "GC-06 explicit_jacobian_builds == 0, nonstiff nonautonomous order >= 4.6, strict GMRES JVP reduction vs GC-seed at matching trajectory accuracy"
+    ],
+    "vg3_safety_and_regularity": [
+      "Outward directed::Interval reconstruction and transport majorant bounds",
+      "Unified landing residue and step_h = t_next - t with t_next > t large-epoch guard",
+      "Short-span 0 < tf - t0 < min_step bounded single-step termination (no spin loop)",
+      "is_retryable_step_error matches ONLY NonFinite | LinearSolve | NonlinearSolve",
+      "Atomic staged dense sample emission and requested_times [t0..tf] validation",
+      "Explicit prepared flags cleared on reset_for_reuse",
+      "Plain IntegrationOutcome outside Phase::Integration in C8 alloc runner"
+    ]
+  }
+}

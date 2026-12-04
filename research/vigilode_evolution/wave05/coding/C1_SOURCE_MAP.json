@@ -1,0 +1,44 @@
+{
+  "schema": "vigilode-evo-wave05-c1-source-map-v1",
+  "wave": "W5",
+  "allowed_modified_existing_files": [
+    "crates/vigilode/src/lib.rs (+2 lines only: doc comment + pub mod evo_wave05;)"
+  ],
+  "new_rust_files": [
+    "crates/vigilode/src/evo_wave05.rs",
+    "crates/vigilode/tests/evo_wave05_contracts.rs",
+    "crates/vigilode/tests/evo_wave05_alloc_contracts.rs",
+    "crates/vigilode/examples/rdi_evo_wave05.rs",
+    "crates/vigilode/examples/rdi_evo_wave05_alloc.rs",
+    "crates/vigilode/examples/rdi_evo_wave05_support/mod.rs"
+  ],
+  "consumed_existing_assets": [
+    "crates/rodas5p-core/src/frg_imex_algebra.rs (ARK4_3_6L2SA_TABLEAU, allocate_transpose_stage_tolerances)",
+    "crates/rodas5p-core/src/coefficients.rs (rodas5p_coefficients)",
+    "crates/rodas5p-core/src/directed.rs (Interval outward arithmetic)",
+    "crates/rodas5p-krylov/src/gmres_staged.rs (StagedGmresConfig, StagedGmresWorkspace::prepare, solve_staged_gmres)",
+    "crates/rodas5p-integrators/src/rodas5p_fast.rs (Workspace, StepSink, integrate_client)",
+    "crates/rodas5p-integrators/src/evo_wave03.rs (quartic_value_and_derivative_at, DenseDefectRunner)",
+    "crates/vigilode/src/cofactor_chart.rs (ExponentialCofactor)",
+    "crates/vigilode/src/spatial/adjoint.rs (DiffusionGrid::apply_transpose, SpatialAdjointWorkspace)",
+    "crates/rodas5p-core/src/invariant_module.rs (InvariantModulePlan)",
+    "crates/rodas5p-integrators/src/frg_discrete_goal.rs (native_decay, Quadratic, Options)",
+    "crates/rodas5p-core/src/laguerre_adjoint.rs (laguerre_adjoint_envelopes_counted)"
+  ],
+  "feature_gated_non_modified_boundaries": [
+    "crates/vigilode/src/dae_evolution.rs (cfg(feature = \"polynomial-events\") index-1 DAE contract; default feature build untouched)"
+  ],
+  "frozen_unmodified_paths": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "EVOLUTION_SSOT.json",
+    "EVOLUTION_SSOT.md",
+    "RDI_SSOT.json",
+    "RDI_SSOT.md",
+    "82 source_pins verified by evolution.py preflight",
+    "crates/rodas5p-integrators/src/evo_wave01.rs",
+    "crates/rodas5p-integrators/src/evo_wave02.rs",
+    "crates/rodas5p-integrators/src/evo_wave03.rs",
+    "crates/vigilode/src/evo_wave04.rs"
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "schema": "vigilode-evo-wave05-r4-v1",
+  "wave": "W5",
+  "proposals": [
+    {
+      "proposal_index": 1,
+      "recipe_id": "2381d90923e521e9f3ee776ba3447f96f0afeae6ba3ddb46922b0237c705b973",
+      "parent_recipe_id": "6534940c62f43621c7f540dedda47367ae36b480924739c8d10c829e4d06b6f1",
+      "grammar": "DENSE_DEFECT",
+      "parameters": {
+        "probe_nodes": [
+          "1/2"
+        ],
+        "filter": "W",
+        "storage": "requested",
+        "degree": 3
+      },
+      "equation_derivation": "Degree-3 Hermite continuous extension over RODAS5P step: drops nonstiff dense order from 4 to 3 and inflates d(1/2) to O(h^3)."
+    },
+    {
+      "proposal_index": 2,
+      "recipe_id": "0924d3512ed0ee1e90ddaa79ab0567b78f460a71d703c805db882f4007867300",
+      "parent_recipe_id": "07029e2b7276bcac62f6b2679d70ff4dee9635345211f86e0563b8b90545fc36",
+      "grammar": "CAUSAL_CHART",
+      "parameters": {
+        "chart": "affine",
+        "window": 1,
+        "degree": 3
+      },
+      "equation_derivation": "Step-local causal affine chart y(t_n+tau)=P(tau)z(tau)+y_n+tau v_n, (I-h gamma L)dv=h(L y_n+N_0)+gamma h^2 sigma_1, cancellation-free H_gz[i]=4(z_i-prev_sum) (2 apply_l/step)."
+    },
+    {
+      "proposal_index": 3,
+      "recipe_id": "0debf296704006c4d5900235c113194c2d8e84c2d683be6cede67b07821a95cc",
+      "parent_recipe_id": "ebc6f7145fdc76c1f2ca2436ec31541b5e48ac45af4baf58e675464868f2f2f9",
+      "grammar": "GOAL_CONSTRAINT",
+      "parameters": {
+        "goal": "full-state",
+        "dual_budget": "off",
+        "constraint": "declared-invariant"
+      },
+      "equation_derivation": "Full-state ODE + declared-invariant projection/certification via InvariantModulePlan; requires invariant conservation law and fails closed on forced PR2/IMEX-6."
+    },
+    {
+      "proposal_index": 4,
+      "recipe_id": "2a805cae622a1b156fc036667eb71ab2cc05d9d28e0ddc9a76ae59a7980a5234",
+      "parent_recipe_id": "6534940c62f43621c7f540dedda47367ae36b480924739c8d10c829e4d06b6f1",
+      "grammar": "DENSE_DEFECT",
+      "parameters": {
+        "probe_nodes": [
+          "1/2"
+        ],
+        "filter": "W",
+        "storage": "requested",
+        "degree": 5
+      },
+      "equation_derivation": "Requested-only lazy double-resolvent quintic lift p_5(theta)=p_4(theta)+2*gamma*Q_stiff(theta)*(E_{1/2}-E_{1/2}^{(2)})-B_5(theta)*E_{1/2}^{(2)}, lifting stiff dense local order O(h^4)->O(h^5)."
+    },
+    {
+      "proposal_index": 5,
+      "recipe_id": "d5e7d9e24136b96852e34b0a8a565d0bdeea5af1cbe56b9139474a61e18abfac",
+      "parent_recipe_id": "07029e2b7276bcac62f6b2679d70ff4dee9635345211f86e0563b8b90545fc36",
+      "grammar": "CAUSAL_CHART",
+      "parameters": {
+        "chart": "oscillatory",
+        "window": 1,
+        "degree": 3
+      },
+      "equation_derivation": "Oscillatory chirp chart y=exp(alpha t + i omega t) z via ExponentialChirpChart: requires declared 2nd-order (x,v) oscillator pairs and inflates tol by sqrt(2)*max(1,gamma+omega)."
+    },
+    {
+      "proposal_index": 6,
+      "recipe_id": "d64002899c49e129ec22636dcc58a7fd1a1906382a9e34ca93a342e700ccd8f1",
+      "parent_recipe_id": "ebc6f7145fdc76c1f2ca2436ec31541b5e48ac45af4baf58e675464868f2f2f9",
+      "grammar": "GOAL_CONSTRAINT",
+      "parameters": {
+        "goal": "full-state",
+        "dual_budget": "discrete-stage",
+        "constraint": "none"
+      },
+      "equation_derivation": "Matrix-free JVP-only raw-U RODAS5P with 8x8 discrete-stage adjoint weights omega_i and Lagrange-optimal per-stage inner GMRES thresholds tau_i via allocate_transpose_stage_tolerances + certified outward B_dual=sum omega_i ||r_i||_2."
+    },
+    {
+      "proposal_index": 7,
+      "recipe_id": "b76520105666712283372b07bdf23e10475d8ffa3ae59b212ba286e635e6ed92",
+      "parent_recipe_id": "6534940c62f43621c7f540dedda47367ae36b480924739c8d10c829e4d06b6f1",
+      "grammar": "DENSE_DEFECT",
+      "parameters": {
+        "probe_nodes": [
+          "1/3",
+          "2/3"
+        ],
+        "filter": "W",
+        "storage": "requested",
+        "degree": 4
+      },
+      "equation_derivation": "Two-node W-filtered quartic dense defect probes at {1/3, 2/3}; identical recipe_id to already-built wave03::DD-08."
+    },
+    {
+      "proposal_index": 8,
+      "recipe_id": "0fe944775e9014bfa0b9957e14f8ed2f7f5418fdb4bfe041ade98947aa6d0e64",
+      "parent_recipe_id": "07029e2b7276bcac62f6b2679d70ff4dee9635345211f86e0563b8b90545fc36",
+      "grammar": "CAUSAL_CHART",
+      "parameters": {
+        "chart": "identity",
+        "window": 1,
+        "degree": 5
+      },
+      "equation_derivation": "Identity chart (P=I, c=0) with degree-5 interpolation over order-4 ARK4(3)6L[2]SA endpoint: no coordinate transport and endpoint order-4 ceiling."
+    },
+    {
+      "proposal_index": 9,
+      "recipe_id": "a0f4f150d62246ed030c4e49c236719bef2f11d157283eda50f67d5056ee690f",
+      "parent_recipe_id": "ebc6f7145fdc76c1f2ca2436ec31541b5e48ac45af4baf58e675464868f2f2f9",
+      "grammar": "GOAL_CONSTRAINT",
+      "parameters": {
+        "goal": "declared-linear-observable",
+        "dual_budget": "off",
+        "constraint": "none"
+      },
+      "equation_derivation": "Declared linear observable c^T y with dual_budget=off: ker(c^T) is (n-1)-dimensional so hidden coupled modes corrupt c^T y(t_f) without discrete adjoint transport."
+    },
+    {
+      "proposal_index": 10,
+      "recipe_id": "0cc0cc57265b61a3ce1b8b65b336823c41d57af171224f7533b7430b474cce0b",
+      "parent_recipe_id": "6534940c62f43621c7f540dedda47367ae36b480924739c8d10c829e4d06b6f1",
+      "grammar": "DENSE_DEFECT",
+      "parameters": {
+        "probe_nodes": [
+          "1/2"
+        ],
+        "filter": "dual-weighted",
+        "storage": "requested",
+        "degree": 4
+      },
+      "equation_derivation": "Dual-weighted filter on single midpoint probe at degree 4: identical to refuted wave03 #05 ((n-1)-D nullspace or O(n) transpose solves)."
+    },
+    {
+      "proposal_index": 11,
+      "recipe_id": "61a893501583b576cd2ff2d0e79a58598a5074ec31509005da4bca24ad080dd9",
+      "parent_recipe_id": "07029e2b7276bcac62f6b2679d70ff4dee9635345211f86e0563b8b90545fc36",
+      "grammar": "CAUSAL_CHART",
+      "parameters": {
+        "chart": "identity",
+        "window": 1,
+        "degree": 4
+      },
+      "equation_derivation": "Identity chart (P=I, c=0) with degree-4 interpolation: no coordinate transport over CC-seed."
+    },
+    {
+      "proposal_index": 12,
+      "recipe_id": "ff32c9bf75c095baf0430fe860762c7d60f158e0b3a0065ccf94a219d1a63de7",
+      "parent_recipe_id": "ebc6f7145fdc76c1f2ca2436ec31541b5e48ac45af4baf58e675464868f2f2f9",
+      "grammar": "GOAL_CONSTRAINT",
+      "parameters": {
+        "goal": "full-state",
+        "dual_budget": "nonlinear-slab",
+        "constraint": "none"
+      },
+      "equation_derivation": "Full-state nonlinear-slab dual budget: retro_nonlinear hard-capped at MAX_N=32 and O(n) backward slab dual solves."
+    }
+  ]
+}

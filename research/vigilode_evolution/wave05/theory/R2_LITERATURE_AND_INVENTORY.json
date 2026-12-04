@@ -1,0 +1,142 @@
+{
+  "schema": "vigilode-evo-wave05-r2-v1",
+  "wave": "W5",
+  "module_ports_inventory": {
+    "CAUSAL_CHART": [
+      {
+        "path": "crates/vigilode/src/cofactor_chart.rs",
+        "role": "CONSUMED_IN_CC02_OPTIONAL_EXPONENTIAL_COFACTOR",
+        "symbols": [
+          "ExponentialCofactor",
+          "cofactor_chart"
+        ],
+        "ablation": "CC-02 identity P=I vs declared scalar ExponentialCofactor P(t)=exp(alpha t) I vs CC-seed chart=identity"
+      },
+      {
+        "path": "crates/vigilode/src/oscillatory_chart.rs",
+        "role": "REFUTED_WITNESS_FOR_PROPOSAL_05",
+        "symbols": [
+          "ExponentialChirpChart"
+        ],
+        "reason": "Forbids black-box frequency inference; requires declared 2nd-order (x,v) chirp pairs absent from dissipative W5 PDE/PR train corpus and inflates tolerance by sqrt(2)*max(1,gamma+omega)."
+      },
+      {
+        "path": "crates/rodas5p-integrators/src/retro_temporal.rs",
+        "role": "CARRIED_PRIOR_WAVE04_ANALYSIS",
+        "symbols": [
+          "JetTable"
+        ],
+        "reason": "Evaluated in wave04 CC-11 (10 solves + 11 RHS/step); wave05 selects affine causal chart CC-02 (6 solves + 6 RHS + 2 matvecs/step)."
+      },
+      {
+        "path": "crates/rodas5p-integrators/src/retro_nonlinear.rs",
+        "role": "REFUTED_WITNESS_FOR_PROPOSAL_12",
+        "symbols": [
+          "MAX_N=32"
+        ],
+        "reason": "Hard-capped at MAX_N=32 (< 256..1024 PDE dimensions) and order <= 2."
+      },
+      {
+        "path": "crates/rodas5p-integrators/src/packet_trajectory.rs",
+        "role": "ANALYZED_NOT_CONSUMED",
+        "reason": "Trajectory packet storage is disallowed under requested-only non-retaining W5 dense/chart policy."
+      }
+    ],
+    "DENSE_DEFECT": [
+      {
+        "path": "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs",
+        "role": "EXACT_RODAS5P_QUARTIC_AUTHORITY",
+        "symbols": [
+          "rodas5p_coefficients",
+          "dense_h",
+          "WFilteredEnforce"
+        ],
+        "ablation": "DD-04 (quintic double-resolvent lift) vs DD-seed (quartic W-filtered midpoint) vs DD-08 (wave03 2-node) vs DD-off"
+      },
+      {
+        "path": "crates/rodas5p-integrators/src/evo_wave03.rs",
+        "role": "CONSUMED_AS_BASE_CONTRACT_AND_LIVE_CONTROL",
+        "symbols": [
+          "DenseDefectRunner",
+          "DenseDefectConfig",
+          "quartic_value_and_derivative_at"
+        ],
+        "ablation": "Retains wave03 DD-08 (#07) as live control arm without spending W5 implementation budget."
+      },
+      {
+        "path": "crates/rodas5p-integrators/src/generic_verified.rs",
+        "role": "EXACT_DIRECTED_INTERVAL_ENCLOSURE_PATTERN",
+        "symbols": [
+          "rodas5p_core::directed::Interval"
+        ],
+        "reason": "Outward interval enclosure carried directly into DD-04 quintic lift majorant."
+      },
+      {
+        "path": "crates/rodas5p-integrators/src/dopri5_dense.rs",
+        "role": "ANALYZED_NOT_CONSUMED",
+        "reason": "Explicit DOPRI5 quartic dense polynomial is unstable in stiff PR/PDE regime."
+      },
+      {
+        "path": "crates/rodas5p-integrators/src/imex_rosenbrock.rs",
+        "role": "CONSUMED_VIA_ARK4_3_6L2SA_IN_CC02",
+        "symbols": [
+          "ARK4_3_6L2SA_TABLEAU",
+          "ImexStiffLinear"
+        ]
+      }
+    ],
+    "GOAL_CONSTRAINT": [
+      {
+        "path": "crates/rodas5p-core/src/frg_imex_algebra.rs",
+        "role": "CONSUMED_LIVE_IN_GC06",
+        "symbols": [
+          "allocate_transpose_stage_tolerances",
+          "TransposeStageSensitivity"
+        ],
+        "ablation": "GC-06 (discrete-stage adjoint budget on) vs GC-seed (uniform stage-blind off) over identical matrix-free JVP-only RODAS5P"
+      },
+      {
+        "path": "crates/vigilode/src/spatial/adjoint.rs",
+        "role": "CONSUMED_IN_WAVE05_SPATIAL_ADJOINT_WITNESS",
+        "symbols": [
+          "SpatialAdjointRoute",
+          "DiffusionGrid"
+        ],
+        "reason": "Verifies exact discrete transpose pairing <c, L_step u> == <L_step^T c, u> on 1D/2D DiffusionGrid with full primal+transpose work accounting."
+      },
+      {
+        "path": "crates/rodas5p-core/src/invariant_module.rs",
+        "role": "CONSUMED_IN_WAVE05_INVARIANT_WITNESS_FOR_03",
+        "symbols": [
+          "InvariantModulePlan"
+        ],
+        "reason": "Demonstrates conservation certification on conservative linear systems vs fail-closed refusal on forced non-conservative PR2/IMEX-6."
+      },
+      {
+        "path": "crates/rodas5p-integrators/src/frg_discrete_goal.rs",
+        "role": "CONSUMED_IN_WAVE05_OBSERVABLE_NULLSPACE_WITNESS_FOR_09",
+        "symbols": [
+          "Goal",
+          "Row"
+        ],
+        "reason": "Verifies discrete adjoint detection of hidden-mode coupling vs ker(c^T) blindness when dual_budget=off."
+      },
+      {
+        "path": "crates/rodas5p-core/src/laguerre_adjoint.rs",
+        "role": "CONSUMED_IN_WAVE05_LAGUERRE_PROJECTION_CHECK",
+        "symbols": [
+          "LaguerreAdjoint"
+        ],
+        "reason": "Verified as bounded temporal adjoint compression helper without violating zero-allocation hot loops."
+      },
+      {
+        "path": "crates/vigilode/src/dae_evolution.rs",
+        "role": "FEATURE_GATED_BOUNDARY_DOCUMENTED",
+        "symbols": [
+          "cfg(feature = \"polynomial-events\")"
+        ],
+        "reason": "Source-owned index-1 DAE contract requires polynomial-events feature and distinct singular-mass/consistent-IC contract."
+      }
+    ]
+  }
+}

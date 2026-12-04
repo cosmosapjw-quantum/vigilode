@@ -1,0 +1,167 @@
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1035:19
+     |
+ 788 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1035 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+warning: associated functions `new` and `with_pool` are never used
+   --> crates/vigilode/src/spatial/adjoint.rs:963:12
+    |
+962 | impl SpatialBoundaryDual {
+    | ------------------------ associated functions in this implementation
+963 |     pub fn new(g: &DiffusionGrid) -> CoreResult<Self> {
+    |            ^^^
+...
+966 |     pub(super) fn with_pool(g: &DiffusionGrid, slots: usize) -> CoreRes...
+    |                   ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: missing documentation for a struct
+   --> crates/vigilode/src/spatial/primal_replay.rs:545:1
+    |
+545 | pub struct SpatialLocalReplayPolicy {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: the lint level is defined here
+   --> crates/vigilode/src/lib.rs:187:9
+    |
+187 | #![warn(missing_docs)]
+    |         ^^^^^^^^^^^^
+
+warning: missing documentation for a struct
+   --> crates/vigilode/src/spatial/primal_replay.rs:556:1
+    |
+556 | pub struct SpatialLocalReplayWork {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1018:5
+     |
+1018 |     pub merges: usize,
+     |     ^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1021:5
+     |
+1021 |     pub model_refusals: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1024:5
+     |
+1024 |     pub model_cells: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1025:5
+     |
+1025 |     pub model_budget: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1026:5
+     |
+1026 |     pub model_coeff: [f64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1027:5
+     |
+1027 |     pub model_cost: [f64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1028:5
+     |
+1028 |     pub model_counts: [u64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1029:5
+     |
+1029 |     pub model_error_upper: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1030:5
+     |
+1030 |     pub model_work_upper: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1035:5
+     |
+1035 |     pub boundary_built: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1036:5
+     |
+1036 |     pub boundary_evicted: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `vigilode` (lib) generated 14 warnings
+   Compiling vigilode v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-coevolution-20261204/crates/vigilode)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.83s
+     Running tests/evo_wave05_contracts.rs (target/debug/deps/evo_wave05_contracts-1cbcf69649ebd097)
+
+running 6 tests
+test c5_dense_defect_quintic_dd04_stiff_order4_lift_obstruction_and_lazy_probe ... FAILED
+test c5_goal_constraint_module_ports_spatial_adjoint_invariant_and_observable_nullspace ... FAILED
+test c5_goal_constraint_gc06_discrete_stage_dual_budget_jvp_savings_and_parity ... FAILED
+test c6_transactional_rejection_short_span_large_epoch_and_retryable_classification ... FAILED
+test c5_causal_affine_chart_cc02_order_stiff_gain_subnormal_and_cofactor_ablation ... FAILED
+test c7_requested_times_validation_and_prepared_workspace_reset_hygiene ... FAILED
+
+failures:
+
+---- c5_dense_defect_quintic_dd04_stiff_order4_lift_obstruction_and_lazy_probe stdout ----
+
+thread 'c5_dense_defect_quintic_dd04_stiff_order4_lift_obstruction_and_lazy_probe' (200183) panicked at crates/vigilode/tests/evo_wave05_contracts.rs:386:50:
+quintic basis: InvalidInput("C1_RED_UNIMPLEMENTED: QuinticLiftBasis::from_rodas5p")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- c5_goal_constraint_module_ports_spatial_adjoint_invariant_and_observable_nullspace stdout ----
+
+thread 'c5_goal_constraint_module_ports_spatial_adjoint_invariant_and_observable_nullspace' (200185) panicked at crates/vigilode/tests/evo_wave05_contracts.rs:678:55:
+spatial adjoint witness: InvalidInput("C1_RED_UNIMPLEMENTED: verify_spatial_adjoint_witness")
+
+---- c5_goal_constraint_gc06_discrete_stage_dual_budget_jvp_savings_and_parity stdout ----
+
+thread 'c5_goal_constraint_gc06_discrete_stage_dual_budget_jvp_savings_and_parity' (200184) panicked at crates/vigilode/tests/evo_wave05_contracts.rs:574:14:
+gc-06 NL2: InvalidInput("C1_RED_UNIMPLEMENTED: GoalConstraintDiscreteStageWorkspace::integrate_sampled_observed")
+
+---- c6_transactional_rejection_short_span_large_epoch_and_retryable_classification stdout ----
+
+thread 'c6_transactional_rejection_short_span_large_epoch_and_retryable_classification' (200186) panicked at crates/vigilode/tests/evo_wave05_contracts.rs:734:10:
+should recover after retryable NonFinite: InvalidInput("C1_RED_UNIMPLEMENTED: CausalAffineChartWorkspace::integrate_sampled_observed")
+
+---- c5_causal_affine_chart_cc02_order_stiff_gain_subnormal_and_cofactor_ablation stdout ----
+
+thread 'c5_causal_affine_chart_cc02_order_stiff_gain_subnormal_and_cofactor_ablation' (200182) panicked at crates/vigilode/tests/evo_wave05_contracts.rs:157:14:
+cc-02 NL2 run: InvalidInput("C1_RED_UNIMPLEMENTED: CausalAffineChartWorkspace::integrate_sampled_observed")
+
+---- c7_requested_times_validation_and_prepared_workspace_reset_hygiene stdout ----
+
+thread 'c7_requested_times_validation_and_prepared_workspace_reset_hygiene' (200187) panicked at crates/vigilode/tests/evo_wave05_contracts.rs:876:10:
+valid run: InvalidInput("C1_RED_UNIMPLEMENTED: CausalAffineChartWorkspace::integrate_sampled_observed")
+
+
+failures:
+    c5_causal_affine_chart_cc02_order_stiff_gain_subnormal_and_cofactor_ablation
+    c5_dense_defect_quintic_dd04_stiff_order4_lift_obstruction_and_lazy_probe
+    c5_goal_constraint_gc06_discrete_stage_dual_budget_jvp_savings_and_parity
+    c5_goal_constraint_module_ports_spatial_adjoint_invariant_and_observable_nullspace
+    c6_transactional_rejection_short_span_large_epoch_and_retryable_classification
+    c7_requested_times_validation_and_prepared_workspace_reset_hygiene
+
+test result: FAILED. 0 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p vigilode --test evo_wave05_contracts`

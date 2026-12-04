@@ -1,0 +1,42 @@
+{
+  "schema": "vigilode-evo-wave05-r1-v1",
+  "wave": "W5",
+  "grammars": [
+    "GOAL_CONSTRAINT",
+    "DENSE_DEFECT",
+    "CAUSAL_CHART"
+  ],
+  "lineage_parent_commit": "8a4579e1b01a347eabe2264e6cba192df3cf76d2",
+  "branch": "research/vigilode-coevolution-20261204-wave05",
+  "implementation_budget": 3,
+  "train_cases": [
+    "NC2",
+    "NL2",
+    "PR2",
+    "IMEX-5",
+    "IMEX-6"
+  ],
+  "diagnostic_cases": [
+    "H07",
+    "H08"
+  ],
+  "holdout_isolation": {
+    "fresh_holdout_executed": false,
+    "h08_split": "diagnostic",
+    "h08_not_fresh_holdout": true,
+    "h08_eligible_learning": false
+  },
+  "timing_authority": "diagnostic_only",
+  "hard_gates": {
+    "vg1_hot_loop_allocations": 0,
+    "vg2_order_and_stiff_consistency": "nonstiff endpoint >= 3.85 (ARK4) / >= 4.6 (RODAS5P), stiff PR reduction / stiff dense order lift 3->4",
+    "vg3_invariants_and_bounds": "outward directed::Interval bounds, transactional rollback, exact endpoint preservation, strict derivative permission enforcement",
+    "e4_offline_freeze": "Cargo.toml and Cargo.lock unmodified; 82/82 source_pins intact"
+  },
+  "non_claims": [
+    "original_G0_achieved: false",
+    "production_default_changed: false",
+    "fresh_holdout_executed: false",
+    "unavailable_wins_counted: 0"
+  ]
+}
