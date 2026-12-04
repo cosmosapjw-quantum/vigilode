@@ -1,0 +1,66 @@
+{
+  "schema": "vigilode-evo-wave01-r10-freeze-v1",
+  "stage": "R10",
+  "status": "THEORY_FROZEN_READY_FOR_C1",
+  "frozen_at_kst": "2026-12-04T15:17:57.349117+09:00",
+  "base_commit": "7086b2021b6092ddb77f646b797c701154ba5f00",
+  "selected_native_recipes": [
+    {
+      "label": "RL-02",
+      "recipe_id": "af52aafa7e4e8926fba4f723c91f9a37b54ffd1c73ec226d526ac6bc17bde06b",
+      "parameters": {
+        "sweeps": 2,
+        "relaxation": "1",
+        "basis": "original-stage"
+      }
+    },
+    {
+      "label": "KT-06",
+      "recipe_id": "321a6a52ba90caf79ceb63fa3f17eaf8bd59c9a2629b50167dd884d61e978a23",
+      "parameters": {
+        "recycle_dimension": 0,
+        "refresh": "every-shift",
+        "inner_fraction": "1/5"
+      }
+    },
+    {
+      "label": "KT-03",
+      "recipe_id": "3031cf0ca7f92e184a82762d3ed7687e0d6becca6430e3b8b55f27230e9caeca",
+      "parameters": {
+        "recycle_dimension": 2,
+        "refresh": "every-shift",
+        "inner_fraction": "1/10"
+      }
+    }
+  ],
+  "coefficient_provenance": {
+    "rodas5p_snapshot_sha256": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6",
+    "rodas5p_literal_semantics": "official ordinary decimal literals (not exact rationals); exact vs rounded allowance enclosed via raw_stage_allowance",
+    "ark43_fixture_sha256": "d5896551266e7347a4189f5f89631f2757aca8e85e21111923d7cd0549b4eb42",
+    "ark43_c_sens_exact": "8211/50924"
+  },
+  "theory_artifact_sha256": {
+    "research/vigilode_evolution/wave01/theory/R1_CONTRACT.json": "8dbd7d83b1733050154b4dc4df5060f6418bf9fce58bcf8eb45771ecfe22cc80",
+    "research/vigilode_evolution/wave01/theory/R1_CONTRACT.md": "523b084b7160c463a00e76ce6b93d73366b4ebebe91b7937b6f4526360d5a1cc",
+    "research/vigilode_evolution/wave01/theory/R2_LITERATURE_AND_INVENTORY.json": "97444ddcccc30dc10466faaf4a6b5754e0f81b28706153e6e69279c7e5a4f250",
+    "research/vigilode_evolution/wave01/theory/R2_LITERATURE_AND_INVENTORY.md": "0669071b38f9660f1e62f9cb18b4aca1613f6992234e758e5439ab3faa97d4aa",
+    "research/vigilode_evolution/wave01/theory/R3_ASSUMPTION_SEPARATION.md": "a916c93c840920f55bb5f67af2ae882f1fba027ffaff3d6ab8ec4ec4d885be14",
+    "research/vigilode_evolution/wave01/theory/R4_PROPOSAL_EQUATIONS.json": "5c857cca4df2dadf4b5e7fb27e7fc2609e170c28773fab85f144b732f7a85a4a",
+    "research/vigilode_evolution/wave01/theory/R4_PROPOSAL_EQUATIONS.md": "2bddf98e256075ad34c8eb0e6eb34cf1227f2e1e4b700aec1e5e57d7aec8c9dc",
+    "research/vigilode_evolution/wave01/theory/R5_ORDER_STABILITY_PROOFS.md": "72805ab5999279a81327a9583f553b166d05d10296b42e15c5b95de69bf6c000",
+    "research/vigilode_evolution/wave01/theory/R6_COUNTEREXAMPLES_AND_WITNESSES.json": "c29904bc7fa229ac59979ef14722e200237d8993dc14a1e95b0d3e636578c01f",
+    "research/vigilode_evolution/wave01/theory/R6_COUNTEREXAMPLES_AND_WITNESSES.md": "ad11f2fd8ae9ca1cc78e1bbe2365d43a646c789728913f336f6d7a75ccf4795c",
+    "research/vigilode_evolution/wave01/theory/R7_DISCRIMINATING_CHECKS.json": "ea1fc7653609938f64c37762e874c6b2e60dc6d7aa6008efbfcdb78b35e2f132",
+    "research/vigilode_evolution/wave01/theory/run_r5_r7_checks.py": "be3680d36f80f3b4d60c696644a81abf9ab908234ab3f6807cc8946add06a063",
+    "research/vigilode_evolution/wave01/theory/R8_SELECTION_DECISION.json": "c0eaee2ed9be7afe270e2cbea9bbcce0db48f5b4d8d2fe3642470cc8b998d2bc",
+    "research/vigilode_evolution/wave01/theory/R9_STAGE_IR_CONSUMER_BINDING.json": "6baebeea485c6c46358704ba7d4f86a8a3c9dcdd0f09aff39a9809f1a4788116"
+  },
+  "remaining_c_stage_obligations": [
+    "C1: Freeze source map & run meaningful observable RED tests before C5 implementation.",
+    "C5: Implement additive crates/rodas5p-integrators/src/evo_wave01.rs without modifying any of the 82 EVOLUTION_SSOT.json seed pins.",
+    "C6-C7: Verify VG-1 zero-alloc / explicit allocation accounting, VG-2 order ladders, VG-3 conservation/limits/negative controls, and P0 regressions.",
+    "C8: Train-only error calibration -> freeze -> 3 warmup + 15 alternating paired blocks (fresh & reuse) + 10000-draw bootstrap (seed 20261204) + separate callback/alloc audits + diagnostic + repaired external solver subset.",
+    "C9: Single independent adversarial review + targeted fix pass + separate performance/witnesses/harness_changes ledgers.",
+    "C10: Closeout RESULT/TRACEABILITY/REPORT_KO/NEXT_WAVE_PACKET, normal push + remote readback, and stop at wave01 boundary."
+  ]
+}

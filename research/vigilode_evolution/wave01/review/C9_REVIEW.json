@@ -1,0 +1,84 @@
+{
+  "schema": "vigilode-evo-wave01-c9-review-v1",
+  "stage": "C9",
+  "wave": "VIGILODE-EVO-v1.0/wave01",
+  "worktree": "/home/cosmosapjw/worktrees/vigilode-coevolution-20261204",
+  "reviewer_subagent": {
+    "conversation_id": "da2b9236-cfdb-4a9d-bfdd-19e6da8f3821",
+    "role": "Wave01 Independent Adversarial Auditor",
+    "mode": "read_only_single_pass"
+  },
+  "initial_verdict": "CHANGES_REQUESTED",
+  "single_fix_pass_applied": true,
+  "post_fix_disposition": "ALL_MAJOR_AND_MINOR_FINDINGS_RESOLVED_FOR_POST_C9_VERIFICATION",
+  "findings": [
+    {
+      "id": "C9-F01",
+      "severity": "MAJOR",
+      "category": "vg1_allocation_defect_and_attribution_confounder",
+      "file_and_lines": "crates/rodas5p-integrators/src/evo_wave01.rs:1004,1027,1298-1309,1409-1458; crates/rodas5p-integrators/tests/evo_wave01_alloc_contracts.rs:1-161",
+      "summary": "Part A (Code VG-1): TransportCarry::new used GmresWorkspace::default() without with_ls_workspace() pre-sizing, causing 110,183 Rust GlobalAlloc calls (492.7 MB) in KT-03 on IMEX-6 @ 1e-6, and alloc contract omitted KT-03. Part B (Attribution): KT-03's 2.16x speedup over KT-seed on IMEX-6 @ 1e-6 (with MORE matvecs 416K vs 412K) and on IMEX-5 @ 1e-8 / H07 / H08 is confounded by solve_gmres_into (reused workspace + once-per-cycle LS) vs solve_gmres (per-column QR + 5.54M allocs / 9.23 GB), while 2x2 cases (NC2/NL2/PR2) are degenerate k==n=2 full-space projections.",
+      "resolution": "FIXED_CODE_AND_ATTRIBUTION: Constructed GmresWorkspace::with_ls_workspace() with pre-sized LeastSquaresWorkspace in TransportCarry::new; added VG-1 zero-alloc test krylov_transport_candidate_03_solve_is_zero_allocation_after_warmup in evo_wave01_alloc_contracts.rs; enforced explicit attribution & HOLD_CONFOUNDED_NEEDS_POOLED_SEED verdict for KT-03 in C10 and witnesses.jsonl."
+    },
+    {
+      "id": "C9-F02",
+      "severity": "MAJOR",
+      "category": "numerical_soundness_true_residual",
+      "file_and_lines": "crates/rodas5p-integrators/src/evo_wave01.rs:1370-1434",
+      "summary": "KT-03 discarded wx0_live after computing it on first_after_prepare, used a fixed 1e-9*scale mismatch gate even when tol << 1e-9, and skipped live true-residual certification before projection_exact_exits and on warm-start returns.",
+      "resolution": "FIXED_CODE: Tightened first_after_prepare live mismatch gate to (1e-9*scale).min(0.25*tol).max(64*eps*scale); formed r0 from wx0_live on stage 1; passed Some(&carry.x0) directly into solve_gmres_into so GMRES evaluates exact live rhs - W_sigma x0 (0-iter exact exit when <= tol) and certifies final live ||rhs - W_sigma u||_2 <= tol; added strict tol=1e-11 test in evo_wave01_contracts.rs."
+    },
+    {
+      "id": "C9-F03",
+      "severity": "MAJOR",
+      "category": "measurement_harness_callback_audit",
+      "file_and_lines": "crates/vigilode/examples/rdi_evo_wave01_support/mod.rs:277-292,330-349,423-432,563-568",
+      "summary": "Callback audit mode left kt-* linear backend (prepare_shifted/solve_shifted), rl-02 nonlinear_jvp/df_dt, and rodas-mf full callbacks uninstrumented (plain wall timings and 448/448 numerical parity unaffected).",
+      "resolution": "FIXED_HARNESS_WITHOUT_TOUCHING_PINNED_INSTRUMENTATION: Added TimedKrylovTransport wrapper, wrapped case.df_dt and case.full callbacks (FullRhs/Jvp/PartialT), and merged full_jvp + partial_time_rhs into rl-* callback reports inside rdi_evo_wave01_support/mod.rs while leaving pinned rdi_profile/instrumentation.rs untouched."
+    },
+    {
+      "id": "C9-F04",
+      "severity": "MINOR",
+      "category": "rollback_contract_and_api_guards",
+      "file_and_lines": "crates/rodas5p-integrators/src/evo_wave01.rs:255-285,658-663,730,744-782; crates/rodas5p-integrators/tests/evo_wave01_contracts.rs:309-343",
+      "summary": "FatalCallback returned Err discarding committed prefix/counters; stats.sweeps_executed omitted rejected attempts; !problem.autonomous && df_dt.is_none() failed open; estimator_order used 3 instead of 2 for sweeps=0; solve/nonfinite shrinks bypassed adaptive_next_step_after_attempt; divergence guard lacked a unit test.",
+      "resolution": "FIXED_CODE_AND_TESTS: Returned partial Ok(ResidualLiftResult) with success=false, committed prefix, and preserved WorkCounters on FatalCallback; accumulated sweeps_executed on all rejected attempts; rejected nonautonomous problems missing df_dt; set estimator_order=2 for sweeps==0; routed solver/nonfinite shrinks through adaptive_next_step_after_attempt with min_step stop guard; added tests for all 4 contracts."
+    },
+    {
+      "id": "C9-F05",
+      "severity": "MINOR",
+      "category": "telemetry_and_doc_consistency",
+      "file_and_lines": "crates/vigilode/examples/rdi_evo_wave01_support/mod.rs:503,633-638; research/vigilode_evolution/wave01/coding/C2_EQUATION_TO_CODE_MAP.json; C3_ERROR_AND_COST_MODEL.md; theory/R7_DISCRIMINATING_CHECKS.json:742",
+      "summary": "KrylovTransportStats accumulated prime+measured in reuse mode; WorkCounters.recycle_{projection_calls,refresh_matvecs,updates} left at 0; C2/C3 minor errata (attempt vs step_into, 1e-5 vs 1e-6 clamp, order 5 vs 4/3/2); R7:742 prose typo ('1 to 3' vs exact '2 to 3').",
+      "resolution": "FIXED: Added KrylovTransportImexLinear::reset_stats() called before each execute_once (preserving carried U/V and workspace); populated WorkCounters.recycle_{projection_calls,refresh_matvecs,updates}; updated C2 and C3 docs; preserved frozen R7/R10 unchanged and logged R7:742 prose erratum in C10."
+    },
+    {
+      "id": "C9-F06",
+      "severity": "MINOR",
+      "category": "worktree_hygiene",
+      "file_and_lines": "fort.17; research/vigilode_evolution/wave01/{campaigns,theory}/.mypy_cache",
+      "summary": "Untracked stray fort.17 at worktree root and .mypy_cache directories existed.",
+      "resolution": "FIXED: Removed fort.17, both .mypy_cache directories, and all .pyc files."
+    },
+    {
+      "id": "C9-F07",
+      "severity": "NOTE",
+      "category": "statistical_deduplication_and_scope",
+      "file_and_lines": "research/vigilode_evolution/wave01/campaigns/C8_CALIBRATION_FREEZE.json",
+      "summary": "1-decade grid caused RL-02 vs RL-seed to match identical (candidate_rtol, baseline_rtol) pairs across multiple targets on NL2/IMEX-5/IMEX-6; RL-02 has mixed outcomes (loses to rl-seed on loose PR2 @ 1e-4, 1e-6 and to ark43-direct on IMEX-5/NL2 while winning strongly on tight PR2 @ 1e-8, NL2, IMEX-5, IMEX-6, H03/H05).",
+      "resolution": "APPLIED_IN_POST_C9_AND_LEDGER: Deduplicated identical (case, candidate_arm, baseline_arm, candidate_rtol, baseline_rtol) pairs in post-C9 paired runs and performance.jsonl; reported full mixed-outcome envelope in C10."
+    }
+  ],
+  "attribution_and_nonclaim_checks_initial": {
+    "A1_residual_lift_math_and_stage_equations": "PASS",
+    "A1_residual_lift_honest_order_separation": "PASS",
+    "A1_residual_lift_rollback_work_zero_alloc": "PARTIAL_FAIL -> FIXED (C9-F04)",
+    "A2_krylov_transport_zero_dim_bypass": "PASS_WITH_CAVEAT (1e-6 clamp at rtol=1e-4 documented)",
+    "A2_krylov_transport_positive_dim_transport": "FAIL -> FIXED_CODE_AND_ATTRIBUTION (C9-F01, C9-F02)",
+    "A3_tri_gark5_refutation_and_r8_budget_cap": "PASS",
+    "B1_train_calibration_freeze_and_paired_protocol": "PASS_WITH_CAVEAT -> FIXED_CALLBACKS (C9-F03)",
+    "B2_no_holdout_contamination": "PASS",
+    "B3_external_comparison_integrity": "PASS",
+    "B4_p0_frozen_rdi_seed_pin_integrity": "PASS (82/82 pins intact)"
+  }
+}

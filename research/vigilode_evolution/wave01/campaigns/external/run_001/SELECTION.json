@@ -1,0 +1,22 @@
+{
+  "schema": "RDI-selected-campaign-v2",
+  "purpose": "VIGILODE-EVO-v1.0 wave01 bounded repaired external solver comparison on H07, H08, IMEX-5, IMEX-6 (diagnostic/historical cross-check; unavailable/incomplete never counted as win)",
+  "jobs": [
+    {"ecosystem": "c", "case": "H07", "arm": "c_ark436_spgmr", "rtol": 1e-6, "repeats": 3},
+    {"ecosystem": "c", "case": "H07", "arm": "c_ark436_klu", "rtol": 1e-6, "repeats": 3},
+    {"ecosystem": "c", "case": "H08", "arm": "c_ark436_spgmr", "rtol": 1e-6, "repeats": 3},
+    {"ecosystem": "c", "case": "H08", "arm": "c_ark436_klu", "rtol": 1e-6, "repeats": 3},
+    {"ecosystem": "c", "case": "H08", "arm": "c_cvode_bdf_spgmr", "rtol": 1e-6, "repeats": 3},
+    {"ecosystem": "c", "case": "IMEX-6", "arm": "c_ark436_spgmr", "rtol": 1e-6, "repeats": 3},
+    {"ecosystem": "fortran", "case": "H07", "arm": "farkode_ark436_spgmr", "rtol": 1e-6, "repeats": 3},
+    {"ecosystem": "fortran", "case": "H08", "arm": "farkode_ark436_spgmr", "rtol": 1e-6, "repeats": 3},
+    {"ecosystem": "fortran", "case": "H07", "arm": "fortran_pirock", "rtol": 1e-6, "repeats": 3},
+    {"ecosystem": "fortran", "case": "H08", "arm": "fortran_irkc", "rtol": 1e-6, "repeats": 3},
+    {"ecosystem": "fortran", "case": "IMEX-6", "arm": "fortran_rodas", "rtol": 1e-6, "repeats": 3},
+    {"ecosystem": "python", "case": "H07", "arm": "scipy_radau_sparse", "rtol": 1e-6, "repeats": 3},
+    {"ecosystem": "python", "case": "H08", "arm": "scipy_bdf_sparse", "rtol": 1e-6, "repeats": 3},
+    {"ecosystem": "python", "case": "H07", "arm": "diffrax_kencarp4_jit", "rtol": 1e-6, "repeats": 3},
+    {"ecosystem": "julia", "case": "H07", "arm": "julia_kencarp4_gmres", "rtol": 1e-6, "repeats": 3},
+    {"ecosystem": "julia", "case": "H08", "arm": "julia_rodas5p_sparse", "rtol": 1e-6, "repeats": 3}
+  ]
+}

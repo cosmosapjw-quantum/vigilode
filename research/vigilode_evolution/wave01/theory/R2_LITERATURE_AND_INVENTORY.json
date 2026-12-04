@@ -1,0 +1,429 @@
+{
+  "schema": "vigilode-evo-wave01-r2-inventory-v1",
+  "stage": "R2",
+  "primary_literature": [
+    {
+      "id": "SanduGunther2015",
+      "citation": "Sandu & Gunther (2015), SIAM J. Numer. Anal. 53(1):17-42 — Generalized-Structure Additive Runge-Kutta (GARK) methods; coupled order-2 condition (b^q)^T c^{q,r} = 1/2 and colored-tree conditions."
+    },
+    {
+      "id": "RobertsSanduGunther2020",
+      "citation": "Roberts, Sarshar, Sandu (2020) — Coupled Rosenbrock-GARK / IMEX-ROS stage algebra and noncommuting partition coupling."
+    },
+    {
+      "id": "KennedyCarpenter2003",
+      "citation": "Kennedy & Carpenter (2003), Appl. Numer. Math. 44(1-2):139-181 — ARK4(3)6L[2]SA 6-stage L-stable IMEX pair (gamma=1/4, order 4 main, order 3 embedded & cubic dense)."
+    },
+    {
+      "id": "Steinebach2023",
+      "citation": "Steinebach (2023), BIT Numer. Math. 63:27 — RODAS5P 8-stage order-5 stiffly accurate Rosenbrock method (exact-J order 5, quartic dense output, raw-U/K snapshot 211255f6)."
+    },
+    {
+      "id": "DormandPrince1980",
+      "citation": "Dormand & Prince (1980), J. Comput. Appl. Math. 6(1):19-26 — DOPRI5(4) 7-stage FSAL explicit RK pair."
+    },
+    {
+      "id": "ParksEtAl2006",
+      "citation": "Parks, de Sturler, Mackey, Johnson, Maiti (2006), SIAM J. Sci. Comput. 28(5):1651-1674 — Recycling Krylov Subspaces for Sequences of Linear Systems (GCRO-DR, requires recycle_dim >= 1)."
+    },
+    {
+      "id": "VigilODE_H1",
+      "citation": "research/vigilode_rdi/H1/UNIFIED_STAGE_ALGEBRA.md (sha256 27c5c6d7...) — Unified raw-U <-> K stage algebra, exact vs rounded authority, clock lifting."
+    }
+  ],
+  "source_catalog_summary": {
+    "catalog_path": "research/vigilode_evolution/20261204/inventory/SOURCE_CATALOG.json",
+    "total_tracked_src_files": 376,
+    "crates_count": 9,
+    "catalog_groups": {
+      "measurement_tools": 69,
+      "core_support": 48,
+      "spatial_structured": 30,
+      "stage_algebra": 10,
+      "krylov_transport": 25,
+      "exponential_polynomial": 17,
+      "certificates_error": 22,
+      "events_dae": 27,
+      "goal_adjoint": 7,
+      "temporal_retrospective": 21,
+      "method_drivers": 19,
+      "nonlinear_coupled": 33,
+      "routing_api": 48
+    }
+  },
+  "module_groups_26_audit": [
+    {
+      "group_id": "M01",
+      "title": "Stage algebra·계수·방향 구간",
+      "modules_summary": "C/coefficients, directed, frg_imex_algebra; H1 typed DOPRI/RODAS/ARK evaluator",
+      "existing_consumer_surface": "H1 one-step evaluator; ARK tableau→I/imex_rosenbrock. raw-U↔K 변환과 color/source 종류가 접속면",
+      "wave01_status": "CONSUMED_DIRECT",
+      "wave01_candidates": [
+        "TRI_GARK5 (refuted R5-R7)",
+        "RESIDUAL_LIFT #02",
+        "KRYLOV_TRANSPORT #06/#03"
+      ],
+      "consumer_call": "rodas5p_core::{rodas5p_coefficients, directed::Interval, frg_imex_algebra::ARK4_3_6L2SA_TABLEAU}; evo_wave01::ResidualLiftWorkspace",
+      "equation": "U = Gamma K; exact vs rounded raw_stage_allowance; ARK4(3)6L[2]SA tableau",
+      "native_output": "Main/embedded/dense coefficients, exact Fraction R5-R7 proofs, outward interval allowance",
+      "module_on_off_ablation": "Compare sweeps=2 (#02) vs sweeps=0 seed and exact-J RODAS5P; ARK43 tableau fixed across KRYLOV_TRANSPORT arms",
+      "unused_reason": null
+    },
+    {
+      "group_id": "M02",
+      "title": "기존 IVP drivers·dense·controller",
+      "modules_summary": "I/sequential, adaptive, dopri5, dopri5_dense, rodas5p_fast/fast_dense/fast_small/matrix_free_fast, imex_rosenbrock, bdf, radau, w5_frozen, integrate; V/explicit, solve",
+      "existing_consumer_surface": "V/api_policy의 실제 execute 경로와 driver별 original controller",
+      "wave01_status": "CONSUMED_DIRECT",
+      "wave01_candidates": [
+        "RESIDUAL_LIFT #02",
+        "KRYLOV_TRANSPORT #06/#03",
+        "controls"
+      ],
+      "consumer_call": "ImexRosenbrockWorkspace::integrate_sampled_dense_observed; Rodas5pMfFastWorkspace; integrate_dopri5_observed",
+      "equation": "y' = L y + N(t, y) adaptive integration with native embedded controller and cubic/quartic dense output",
+      "native_output": "Requested-time state matrix (11 or 12 clocks), accepted/rejected steps, WorkCounters",
+      "module_on_off_ablation": "Matched-error paired comparison of wave01 consumers vs native ARK43/RODAS5P/DOPRI5 controls",
+      "unused_reason": null
+    },
+    {
+      "group_id": "M03",
+      "title": "낮은 stage depth·Peer·혼합 변형",
+      "modules_summary": "I/low_depth_row, ppsw1, ptsw2b, rdi_mixed, stage_batch, block",
+      "existing_consumer_surface": "LowDepthRowKind native JVP-only ROW; PPSW1 opt-in order5 Peer; PTSW2B order2 control; H2 Richardson additive graph",
+      "wave01_status": "NOT_CONSUMED_OUT_OF_WAVE01_SCOPE",
+      "wave01_candidates": [],
+      "consumer_call": null,
+      "equation": null,
+      "native_output": null,
+      "module_on_off_ablation": null,
+      "unused_reason": "Peer/low-depth ROW/H2 Richardson graphs are distinct method families (H2 Richardson already refuted for stiff LHP in RDI H2; Peer deferred to wave03+)."
+    },
+    {
+      "group_id": "M04",
+      "title": "Krylov·재활용·예측",
+      "modules_summary": "K/gmres*, lgmres*, gcrodr, block_gmres, shared_basis, secant_preconditioner, stage_interval_certificate, workspace, accounting; I/sabr, rodas5p_lagged",
+      "existing_consumer_surface": "SharedBasis.solve_shifted 및 current-W/GMRES stage clients. 현재 operator에 대한 residual을 최종 권위로 유지",
+      "wave01_status": "CONSUMED_DIRECT",
+      "wave01_candidates": [
+        "KRYLOV_TRANSPORT seed/#06/#03"
+      ],
+      "consumer_call": "rodas5p_krylov::{solve_gmres, GmresConfig, GcrodrConfig::validate}; evo_wave01::KrylovTransportImexLinear",
+      "equation": "(I - sigma L) u = b; recycle_dim=0 explicit solve_gmres bypass; recycle_dim=2 physical image transport W_sigma U = U - sigma L U",
+      "native_output": "Shifted linear solution u, live residual norm, matvecs, orthogonalization dot/axpy counts, carried_bytes",
+      "module_on_off_ablation": "recycle_dimension=2 (#03) vs recycle_dimension=0 bypass (seed) at fixed inner_fraction=1/10; inner_fraction=1/5 (#06) vs 1/10 (seed)",
+      "unused_reason": null
+    },
+    {
+      "group_id": "M05",
+      "title": "Sparse·banded·bordered·graph Schur",
+      "modules_summary": "C/sparse_direct, bordered, low_rank_bordered; I/stage_clients, source_owned_graph_schur, rdi_bordered_imex; V/low_rank_endpoint, graph_schur, routing_a2",
+      "existing_consumer_surface": "GraphSchurStageClient는 원 RODAS W에 적용; LowRankStageClient와 BorderedImexLinear는 원 residual 후 fallback",
+      "wave01_status": "CONTROL_BASELINE_ONLY",
+      "wave01_candidates": [
+        "RESIDUAL_LIFT #02 linear backend",
+        "KRYLOV_TRANSPORT direct control"
+      ],
+      "consumer_call": "SparseDirectImexLinear::new(&lp, SparseLuPath::FlopThreshold)",
+      "equation": "Sparse CSC LU factorization of (I - sigma L)",
+      "native_output": "Direct-solve shifted linear solution for RESIDUAL_LIFT #02 and matched-accuracy baseline control",
+      "module_on_off_ablation": "Same-L direct baseline vs matrix-free KRYLOV_TRANSPORT; bordered/graph-Schur deferred to W2 SHIFTED_STRUCTURE",
+      "unused_reason": "Bordered/low-rank/graph-Schur kernels belong to wave02 SHIFTED_STRUCTURE grammar (out of wave01 grammar scope)."
+    },
+    {
+      "group_id": "M06",
+      "title": "Resolvent transport·shared shift·invariant reduction",
+      "modules_summary": "C/resolvent_transport, shared_shift_jet, shared_shift_policy, complex_shift_jet, invariant_module",
+      "existing_consumer_surface": "CayleyTransport는 I/rodas5p_lagged에서 소비. InvariantModulePlan은 core example 소비; 일반 integrator 소비는 별도 구현 의무",
+      "wave01_status": "THEORY_AND_DESIGN_INFORMED",
+      "wave01_candidates": [
+        "KRYLOV_TRANSPORT #03"
+      ],
+      "consumer_call": "Checked against resolvent_transport::CayleyTransport contract in R2/R5",
+      "equation": "Exact affine shift transport W_sigma U = U - sigma L U vs Cayley stale-factor expansion",
+      "native_output": "Physical image transport identity without dissipativity assumption on linear operator",
+      "module_on_off_ablation": "Direct algebraic image transport vs live operator residual check",
+      "unused_reason": "CayleyTransport requires dissipative stored factor P^{-1}; wave01 KRYLOV_TRANSPORT is matrix-free JVP-only without stored LU factors."
+    },
+    {
+      "group_id": "M07",
+      "title": "Polynomial quotient·conditioned resolvent",
+      "modules_summary": "I/polynomial_resolvent, conditioned_polynomial; C/warp_cubic; Q/trace_quotient",
+      "existing_consumer_surface": "declared full-space polynomial 관계 및 cubic pencil/모든 복소근 trace를 계산하는 opt-in kernel",
+      "wave01_status": "NOT_CONSUMED_OUT_OF_WAVE01_SCOPE",
+      "wave01_candidates": [],
+      "consumer_call": null,
+      "equation": null,
+      "native_output": null,
+      "module_on_off_ablation": null,
+      "unused_reason": "Polynomial quotient / cubic pencil resolvents require declared algebraic operator polynomials not present in wave01 grammars."
+    },
+    {
+      "group_id": "M08",
+      "title": "Exponential·phi action·polynomial bases",
+      "modules_summary": "C/polynomial_action, leja_action, leja_setup_work, laguerre_adjoint, taylor_phi, taylor_phi_total, nonnormal_certificate/observers, transform_bound, matrix_functions, polynomial_router; I/exponential, adaptive_exponential",
+      "existing_consumer_surface": "Polynomial router가 Leja/Laguerre/Chebyshev를 같은 fused phi target에서 호출. 여러 core CLI/example 소비가 있으나 일반 IVP에 자동 이식되지 않음",
+      "wave01_status": "NOT_CONSUMED_OUT_OF_WAVE01_SCOPE",
+      "wave01_candidates": [],
+      "consumer_call": null,
+      "equation": null,
+      "native_output": null,
+      "module_on_off_ablation": null,
+      "unused_reason": "Exponential/phi polynomial actions (Leja/Laguerre/Taylor) belong to wave04 PHI_POLY grammar, not wave01."
+    },
+    {
+      "group_id": "M09",
+      "title": "Current-target residual·source ownership",
+      "modules_summary": "C/residual_gain, n01_source_owner, n01_affine_owner, n01_mass_action_owner; I/n01_frozen_source_bundle, n01_mass_action_client, frg_attempt",
+      "existing_consumer_surface": "Source/callback 동시 생성 N01 frozen bundle, current operator-bound private witness",
+      "wave01_status": "CONSUMED_CONTRACT",
+      "wave01_candidates": [
+        "RESIDUAL_LIFT #02",
+        "KRYLOV_TRANSPORT #03/#06"
+      ],
+      "consumer_call": "Epoch/operator invalidation checks in KrylovTransportImexLinear::invalidate_operator_epoch and live residual verification",
+      "equation": "r_live = b - (I - sigma L) x; epoch invariance check",
+      "native_output": "Typed CoreError refusal on stale epoch/operator/time-varying L(t)",
+      "module_on_off_ablation": "Stale-operator negative control vs valid immutable-L execution",
+      "unused_reason": null
+    },
+    {
+      "group_id": "M10",
+      "title": "Stage perturbation·dual·inner allocation",
+      "modules_summary": "I/frg_stage_enclosure, frg_guard, frg_stage_dual, frg_inner_budget, frg_discrete_goal; C/frg_connection; V/causal_budget",
+      "existing_consumer_surface": "Frg inner-budget Pilot은 실제 stage consumer. Causal budget은 explicit callback-bound contract/example. Discrete goal은 bounded sealed scalar/fixed-grid family",
+      "wave01_status": "CONSUMED_DIRECT",
+      "wave01_candidates": [
+        "KRYLOV_TRANSPORT #06/#03/seed"
+      ],
+      "consumer_call": "Stage-to-output sensitivity law tol_i = clamp(eta * (gamma / ||b||_1) * rtol) * max(||b_i||_2, atol)",
+      "equation": "delta y_{n+1} = (1/gamma) sum_i b_i W_sigma^{-1} r_i => c_sens = gamma / ||b||_1",
+      "native_output": "Active inner_fraction-controlled linear solve tolerance per stage",
+      "module_on_off_ablation": "inner_fraction = 1/5 (#06) vs inner_fraction = 1/10 (seed) vs native 0.005 baseline",
+      "unused_reason": null
+    },
+    {
+      "group_id": "M11",
+      "title": "Continuous residual·전체 오차 예산",
+      "modules_summary": "I/frg_reconstruction_goal, affine_transport, physical_error_budget, causal_majorant, generic_verified, global_budget, gray_scott_verified, outward_certificate, certification",
+      "existing_consumer_surface": "integrate_verified_residual의 staged trial→whole tube→commit; global_budget의 post-run replay",
+      "wave01_status": "NOT_CONSUMED_OUT_OF_WAVE01_SCOPE",
+      "wave01_candidates": [],
+      "consumer_call": null,
+      "equation": null,
+      "native_output": null,
+      "module_on_off_ablation": null,
+      "unused_reason": "Whole-tube continuous residual certification belongs to wave02 DENSE_DEFECT / certified-tube waves; wave01 retains local/empirical reference validation."
+    },
+    {
+      "group_id": "M12",
+      "title": "Source-declared 좌표·modal·Lawson",
+      "modules_summary": "I/quotient_flow, chart_transport, frg_adapters; V/cofactor_chart, oscillatory_chart, lawson, modal_rodas5p, adaptive_modal",
+      "existing_consumer_surface": "LawsonDopri5: damped-rotation residual; solve_modal: declared independent rates; carrier/cofactor 공개 kernel",
+      "wave01_status": "NOT_CONSUMED_OUT_OF_WAVE01_SCOPE",
+      "wave01_candidates": [],
+      "consumer_call": null,
+      "equation": null,
+      "native_output": null,
+      "module_on_off_ablation": null,
+      "unused_reason": "Coordinate charts / modal / Lawson transforms belong to wave05 CHART_MODAL grammar."
+    },
+    {
+      "group_id": "M13",
+      "title": "Collective·packet·저랭크 물리 source",
+      "modules_summary": "I/collective_model, collective_direct, collective_rodas5p, packet_window, packet_trajectory, packet_work, damped_packet, nonlinear_homotopy, actual_k_homotopy; C/damped_moments",
+      "existing_consumer_surface": "CollectiveRodas5pWorkspace는 원 8 stage+block/rank2 factor. Packet/homotopy는 source-bound 별도 후보 및 certificate",
+      "wave01_status": "NOT_CONSUMED_OUT_OF_WAVE01_SCOPE",
+      "wave01_candidates": [],
+      "consumer_call": null,
+      "equation": null,
+      "native_output": null,
+      "module_on_off_ablation": null,
+      "unused_reason": "Collective/packet low-rank models are source-owned specialized physics models outside general wave01 grammars."
+    },
+    {
+      "group_id": "M14",
+      "title": "Coupled nonlinear stage·continuation·homotopy",
+      "modules_summary": "Q/solver, adaptive, algebra, raw_step, causal, residual_first, rhs_homotopy, certified_fastfirst, nonlinear_be, coupled_inverse_be, n01_derivative_free, structural_mean_field, cyclic_closure; I/homotopy*, fixed_point_continuation, directional_quadratic, quadratic_branch",
+      "existing_consumer_surface": "coupled_step는 frozen JVP를 유지한 original raw-U 후보; MeanField는 exact declared affine reduction; derivative-free BE/implicit-RK auxiliary stage는 별도 target",
+      "wave01_status": "CONSUMED_CONTRACT",
+      "wave01_candidates": [
+        "RESIDUAL_LIFT #02"
+      ],
+      "consumer_call": "rodas5p_integrators::raw_stage_target::raw_stage_allowance; evo_wave01::ResidualLiftWorkspace",
+      "equation": "Original complete 8-stage RODAS5P residual R(K) = b - A(K), B deltaK = R(K), K <- K + omega deltaK",
+      "native_output": "Stage increments K_0..K_7, true full-space stage residual L2 norms, distinct main/embedded/quartic-dense outputs",
+      "module_on_off_ablation": "sweeps=2 (#02, omega=1) vs sweeps=0 seed (W=L) and omega in {3/4, 1/2} negative order controls",
+      "unused_reason": null
+    },
+    {
+      "group_id": "M15",
+      "title": "RETRO dictionary·Green·temporal CRT·jets",
+      "modules_summary": "C/retro_dictionary, retro_dictionary_sources, warp_cubic; I/retro_green, retro_causal, retro_temporal, retro_nonlinear, retro_foundation, retro_portfolio",
+      "existing_consumer_surface": "V/retro_research opt-in reexports; original discrete/continuous residual로 후보 승인, portfolio는 승인 권한을 바꾸지 않음",
+      "wave01_status": "NOT_CONSUMED_OUT_OF_WAVE01_SCOPE",
+      "wave01_candidates": [],
+      "consumer_call": null,
+      "equation": null,
+      "native_output": null,
+      "module_on_off_ablation": null,
+      "unused_reason": "RETRO dictionary / temporal CRT / Green jets belong to wave06 RETRO_TEMPORAL grammar."
+    },
+    {
+      "group_id": "M16",
+      "title": "Fourier–Volterra path·실제 nonlinear invariant",
+      "modules_summary": "I/fourier_path_candidate, fourier_path_certificate; Q/trace_certificate",
+      "existing_consumer_surface": "FFT predictor와 independent noncyclic original RHS certificate",
+      "wave01_status": "NOT_CONSUMED_OUT_OF_WAVE01_SCOPE",
+      "wave01_candidates": [],
+      "consumer_call": null,
+      "equation": null,
+      "native_output": null,
+      "module_on_off_ablation": null,
+      "unused_reason": "Fourier-Volterra path certificates target specialized noncyclic nonlinear convolution trajectories outside wave01."
+    },
+    {
+      "group_id": "M17",
+      "title": "Dense event·hybrid reset",
+      "modules_summary": "I/affine_event_certificate, retro_event_poly, retro_physical_event, retro_hybrid_reset; V/affine_events, polynomial_events, events, hermite_splice",
+      "existing_consumer_surface": "accepted native dense packet→represented polynomial roots 또는 physical event enclosure; native reset/restart 별도",
+      "wave01_status": "NOT_CONSUMED_OUT_OF_WAVE01_SCOPE",
+      "wave01_candidates": [],
+      "consumer_call": null,
+      "equation": null,
+      "native_output": null,
+      "module_on_off_ablation": null,
+      "unused_reason": "Dense events / hybrid resets are outside smooth continuous IVP wave01 scope."
+    },
+    {
+      "group_id": "M18",
+      "title": "DAE·mass·constrained evolution",
+      "modules_summary": "I/retro_dae_init, retro_dae_evolution; V/dae_evolution; C/frg_connection 및 source-owned mass interfaces",
+      "existing_consumer_surface": "semi-explicit index1 branch initialization, native mass/Schur reduced trajectory, separate point projection·whole slab bootstrap",
+      "wave01_status": "NOT_CONSUMED_OUT_OF_WAVE01_SCOPE",
+      "wave01_candidates": [],
+      "consumer_call": null,
+      "equation": null,
+      "native_output": null,
+      "module_on_off_ablation": null,
+      "unused_reason": "DAE / singular mass evolution is explicitly excluded by wave01 identity-mass contract."
+    },
+    {
+      "group_id": "M19",
+      "title": "Method of lines·물리 격자",
+      "modules_summary": "I/mol/{line,cartesian,sphere,advection,reaction}, gray_scott, conservative_remap; V/spatial, release_mol",
+      "existing_consumer_surface": "MolOperator의 declared 1D/2D/3D Cartesian BC, sphere FV, reaction/advection/diffusion; DiffusionGrid problem 및 JVP",
+      "wave01_status": "NOT_CONSUMED_OUT_OF_WAVE01_SCOPE",
+      "wave01_candidates": [],
+      "consumer_call": null,
+      "equation": null,
+      "native_output": null,
+      "module_on_off_ablation": null,
+      "unused_reason": "MOL spatial discretizations are used solely through frozen corpus fixtures (H07/H08/H09); no spatial discretization changes in wave01."
+    },
+    {
+      "group_id": "M20",
+      "title": "Separable spatial linear algebra",
+      "modules_summary": "V/spatial/{separable,longitude,preconditioner,portfolio}, imex_spatial",
+      "existing_consumer_surface": "SeparableStages→DeclaredKernel→SeparableImexLinear/SeparableBlockImexLinear. Periodic box FFT, sphere longitude FFT+meridional Thomas",
+      "wave01_status": "NOT_CONSUMED_OUT_OF_WAVE01_SCOPE",
+      "wave01_candidates": [],
+      "consumer_call": null,
+      "equation": null,
+      "native_output": null,
+      "module_on_off_ablation": null,
+      "unused_reason": "Separable FFT periodic diffusion backend was completed in P0 cost lane (regression-tested only in wave01; wave02 SHIFTED_STRUCTURE extends it)."
+    },
+    {
+      "group_id": "M21",
+      "title": "Spatial goal/adjoint/replay",
+      "modules_summary": "V/spatial/{adjoint,shifted_adjoint,shifted_adjoint/residual,primal_replay}",
+      "existing_consumer_surface": "source-bound terminal covector, actual native shifted stage client, SpatialPrimalReplayPlan",
+      "wave01_status": "NOT_CONSUMED_OUT_OF_WAVE01_SCOPE",
+      "wave01_candidates": [],
+      "consumer_call": null,
+      "equation": null,
+      "native_output": null,
+      "module_on_off_ablation": null,
+      "unused_reason": "Spatial adjoint / goal-oriented replay targets scalar terminal functionals rather than full-state requested-time L2 norm."
+    },
+    {
+      "group_id": "M22",
+      "title": "Composite/route/automata·budget policy",
+      "modules_summary": "I/g3_composite_fastlane, imex_exponential_fastlane, routing, native_gates, unified_screen/gates, g1/g2/g3/g4 gates, path_controller; V/hybrid_automaton, switching, selection, registry, routing_a1/a2/a3, margin, work_model, execution_policy, api_policy",
+      "existing_consumer_surface": "G3/FRG actual DOPRI/CurrentW/SharedPhi candidate routing, live SwitchingSolver와 별도 FSM oracle",
+      "wave01_status": "NOT_CONSUMED_OUT_OF_WAVE01_SCOPE",
+      "wave01_candidates": [],
+      "consumer_call": null,
+      "equation": null,
+      "native_output": null,
+      "module_on_off_ablation": null,
+      "unused_reason": "Composite routing / hybrid automata are selector layers; wave01 contract forbids label/routing-selector-only changes."
+    },
+    {
+      "group_id": "M23",
+      "title": "Transaction·parallel prefix·native client boundary",
+      "modules_summary": "I/transaction, transactional_q1_q2, stage_target, raw_stage_target, client_stage, stage_clients, parallel, adaptive_output; V/session, split_forcing, explicit_ensemble",
+      "existing_consumer_surface": "original stage client target, accepted state와 trial scratch 분리, source-pure forcing precompute, independent ensemble",
+      "wave01_status": "CONSUMED_DIRECT",
+      "wave01_candidates": [
+        "RESIDUAL_LIFT #02",
+        "KRYLOV_TRANSPORT #06/#03"
+      ],
+      "consumer_call": "rodas5p_integrators::{OutputSchedule, raw_stage_target::raw_stage_allowance}; transactional rollback on rejected/failed attempts",
+      "equation": "Accepted state immutable on rejected/failed attempt; WorkCounters preserved monotonically",
+      "native_output": "Requested-sample output trajectory without step-landing clipping; exact failure work accounting",
+      "module_on_off_ablation": "Injected callback failure rollback test verifying state bit-identity and retained work counts",
+      "unused_reason": null
+    },
+    {
+      "group_id": "M24",
+      "title": "Native hybrid companion",
+      "modules_summary": "`crates/vigilode-hybrid/src/{kernel,native}.rs`",
+      "existing_consumer_surface": "solve_trajectory의 실제 native driver 연결; 별도 companion crate",
+      "wave01_status": "NOT_CONSUMED_OUT_OF_WAVE01_SCOPE",
+      "wave01_candidates": [],
+      "consumer_call": null,
+      "equation": null,
+      "native_output": null,
+      "module_on_off_ablation": null,
+      "unused_reason": "vigilode-hybrid companion crate is a separate driver wrapper, not a stage-level wave01 grammar target."
+    },
+    {
+      "group_id": "M25",
+      "title": "정확도·공정 비용·외부 adapter",
+      "modules_summary": "`rodas5p-fair-ab`와 `vigilode-bench`의 adapters, references, output admissibility, metrics, paired receipts/timing, scientific corpus, FFI, source identity, allocation; `rodas5p-cli` 연구 consumers",
+      "existing_consumer_surface": "실제 native/외부 arms·paired work-precision·schema. 기존 profile example/campaign과 접속",
+      "wave01_status": "CONSUMED_DIRECT",
+      "wave01_candidates": [
+        "C8 paired train/diagnostic/external benchmark harness"
+      ],
+      "consumer_call": "research/vigilode_rdi/profile_policy_20261204/profile_campaign.py; external_adversarial_20261204 repaired v2 harness; tools/vigilode_evolution/evolution.py",
+      "equation": "Requested-time rel-L2 (1e-30 floor), strict error-band matching (<=1.25), 10000-draw bootstrap (seed 20261204)",
+      "native_output": "Matched-error speedups, CIs, separate callback/allocation audits, verified external comparisons",
+      "module_on_off_ablation": "Plain timing separated from CountingAlloc and callback-timer invocations with vector_sha256 parity check",
+      "unused_reason": null
+    },
+    {
+      "group_id": "M26",
+      "title": "기반 수치·인프라·역사적 연구 gate",
+      "modules_summary": "C/matrix, norms, binary_scaling, operator, solver_types, error, hash, work; crate lib/prelude/config/record; I/audit2*, scientific_validity*, v38d*, policy_redesign*, comparator fidelity",
+      "existing_consumer_surface": "모든 수학 consumer의 공통 도구 및 opt-in historical experiment entry",
+      "wave01_status": "CONSUMED_DIRECT",
+      "wave01_candidates": [
+        "All wave01 candidates"
+      ],
+      "consumer_call": "rodas5p_core::{CoreError, CoreResult, LinearOperator, IdentityPreconditioner, WorkCounters, safe_l2, scaled_error_component}",
+      "equation": "Overflow-safe Euclidean norm, zero-scale WRMS norm, structured error & work accounting",
+      "native_output": "Finite-checked norms, typed errors, deterministic WorkCounters",
+      "module_on_off_ablation": "NaN/Inf/singular-shift/zero-scale negative controls",
+      "unused_reason": null
+    }
+  ],
+  "counts": {
+    "consumed_direct_or_contract": 9,
+    "control_or_theory_informed": 2,
+    "not_consumed_with_reason": 15,
+    "total_groups": 26
+  }
+}

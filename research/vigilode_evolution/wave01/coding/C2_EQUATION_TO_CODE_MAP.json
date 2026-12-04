@@ -1,0 +1,44 @@
+{
+  "schema": "vigilode-evo-wave01-c2-traceability-v1",
+  "stage": "C2",
+  "mappings": [
+    {
+      "candidate": "RL-02 / RL-seed",
+      "equation": "Target A_i(K*) = (I - h*gamma*J0) K_i* - h*J0*sum_{j<i} Gamma_{ij} K_j* - h*f(t_n+c_i*h, y_n+sum_{j<i} alpha_{ij} K_j*) - h^2*gamma_i*f_t = 0",
+      "rust_file": "crates/rodas5p-integrators/src/evo_wave01.rs",
+      "rust_symbols": ["ResidualLiftWorkspace::step_into", "ResidualLiftWorkspace::integrate_sampled_observed", "ResidualLiftWorkspace::integrate_fixed_steps_observed"],
+      "consumed_modules": [
+        "rodas5p_core::rodas5p_coefficients",
+        "rodas5p_integrators::raw_stage_target::{raw_stage_allowance, raw_coefficient_digest}",
+        "rodas5p_integrators::ImexStiffLinear::{apply_l, prepare_shifted, solve_shifted_into}",
+        "rodas5p_integrators::ImexSplitProblem::{eval_nonlinear_into, eval_nonlinear_jvp_into}"
+      ],
+      "readout_maps": "main: y + sum b_i K_i; embedded: sum btilde_i K_i; quartic dense: (1-theta) y_old + theta*(y_new + (1-theta)*(d0 + theta*(d1 + theta*d2))) with d_r = sum dense_d[(r,j)] K_j"
+    },
+    {
+      "candidate": "KT-seed / KT-06",
+      "equation": "recycle_dimension=0: explicit non-recycling solve_gmres(op, IdentityPreconditioner, rhs, None, cfg, counters); inner tolerance tol_i = clamp(eta * (gamma/||b||_1) * rtol, 1e-13, 1e-6) * max(||b_i||_2, atol)",
+      "rust_file": "crates/rodas5p-integrators/src/evo_wave01.rs",
+      "rust_symbols": ["ark43_stage_sensitivity_factor", "imex_config_for_inner_fraction", "KrylovTransportImexLinear::solve_shifted_into"],
+      "consumed_modules": [
+        "rodas5p_core::frg_imex_algebra::ARK4_3_6L2SA_TABLEAU",
+        "rodas5p_krylov::{solve_gmres, GmresConfig}",
+        "rodas5p_core::IdentityPreconditioner",
+        "rodas5p_integrators::ImexRosenbrockWorkspace::integrate_sampled_dense_observed"
+      ],
+      "readout_maps": "ARK4(3)6L[2]SA main (b), embedded (b - b_hat), cubic dense (dense_d1/d2/d3) requested-samples only"
+    },
+    {
+      "candidate": "KT-03",
+      "equation": "recycle_dimension=2, refresh=every-shift: W_sigma U = U - sigma (L U), MGS-QR C_sigma = Q R, x0 = U R^-1 Q^T b, live residual check on first stage per shift, solve_gmres_into for remaining residual, guarded ring-buffer basis insertion",
+      "rust_file": "crates/rodas5p-integrators/src/evo_wave01.rs",
+      "rust_symbols": ["KrylovTransportImexLinear::prepare_shifted", "KrylovTransportImexLinear::solve_shifted_into", "KrylovTransportImexLinear::invalidate_operator_epoch"],
+      "consumed_modules": [
+        "rodas5p_krylov::{solve_gmres_into, GmresWorkspace, GmresCapacity, GmresConfig}",
+        "rodas5p_core::{IdentityPreconditioner, LinearOperator, WorkCounters, safe_l2}",
+        "rodas5p_integrators::ImexRosenbrockWorkspace::integrate_sampled_dense_observed"
+      ],
+      "readout_maps": "ARK4(3)6L[2]SA main, embedded, cubic dense requested-samples only"
+    }
+  ]
+}

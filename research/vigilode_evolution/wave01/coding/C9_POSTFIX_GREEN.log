@@ -1,0 +1,339 @@
+=== CLIPPY CHECK ON evo_wave01.rs ===
+ZERO_CLIPPY_WARNINGS_IN_EVO_WAVE01_RS
+=== RUST CONTRACT TESTS ===
+   Compiling rodas5p-integrators v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-coevolution-20261204/crates/rodas5p-integrators)
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1035:19
+     |
+ 788 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1035 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.70s
+     Running tests/evo_wave01_contracts.rs (target/debug/deps/evo_wave01_contracts-20c7ecee5e18d80d)
+
+running 6 tests
+test ark43_sensitivity_factor_and_inner_fraction_scaling_are_active ... ok
+test gcrodr_zero_recycle_dim_is_strictly_illegal ... ok
+test residual_lift_recovers_exact_order5_in_pure_linear_limit_and_conserves_mass ... ok
+test residual_lift_sampled_dense_and_rollback_contracts ... ok
+test residual_lift_02_lifts_order_on_nl2_and_stiff_pr2_over_seed ... ok
+test krylov_transport_zero_dim_bypass_and_positive_transport_contracts ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.19s
+
+=== VG-1 ALLOCATION CONTRACTS (RL-02 + KT-03) ===
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1035:19
+     |
+ 788 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1035 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+   Compiling rodas5p-integrators v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-coevolution-20261204/crates/rodas5p-integrators)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.48s
+     Running tests/evo_wave01_alloc_contracts.rs (target/debug/deps/evo_wave01_alloc_contracts-3c109b764e7af2d6)
+
+running 2 tests
+test krylov_transport_candidate_03_solve_is_zero_allocation_after_warmup ... ok
+test residual_lift_step_into_has_zero_hot_loop_heap_allocations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+=== P0 REGRESSION TESTS ===
+error: no test target named `checked_periodic_imex_contracts` in `rodas5p-integrators` package
+help: available test in `vigilode` package:
+    checked_periodic_imex_contracts
+   Compiling rodas5p-integrators v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-coevolution-20261204/crates/rodas5p-integrators)
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1035:19
+     |
+ 788 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1035 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling vigilode v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-coevolution-20261204/crates/vigilode)
+warning: associated functions `new` and `with_pool` are never used
+   --> crates/vigilode/src/spatial/adjoint.rs:963:12
+    |
+962 | impl SpatialBoundaryDual {
+    | ------------------------ associated functions in this implementation
+963 |     pub fn new(g: &DiffusionGrid) -> CoreResult<Self> {
+    |            ^^^
+...
+966 |     pub(super) fn with_pool(g: &DiffusionGrid, slots: usize) -> CoreRes...
+    |                   ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: missing documentation for a struct
+   --> crates/vigilode/src/spatial/primal_replay.rs:545:1
+    |
+545 | pub struct SpatialLocalReplayPolicy {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: the lint level is defined here
+   --> crates/vigilode/src/lib.rs:187:9
+    |
+187 | #![warn(missing_docs)]
+    |         ^^^^^^^^^^^^
+
+warning: missing documentation for a struct
+   --> crates/vigilode/src/spatial/primal_replay.rs:556:1
+    |
+556 | pub struct SpatialLocalReplayWork {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1018:5
+     |
+1018 |     pub merges: usize,
+     |     ^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1021:5
+     |
+1021 |     pub model_refusals: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1024:5
+     |
+1024 |     pub model_cells: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1025:5
+     |
+1025 |     pub model_budget: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1026:5
+     |
+1026 |     pub model_coeff: [f64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1027:5
+     |
+1027 |     pub model_cost: [f64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1028:5
+     |
+1028 |     pub model_counts: [u64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1029:5
+     |
+1029 |     pub model_error_upper: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1030:5
+     |
+1030 |     pub model_work_upper: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1035:5
+     |
+1035 |     pub boundary_built: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1036:5
+     |
+1036 |     pub boundary_evicted: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `vigilode` (lib) generated 14 warnings
+warning: `rodas5p-integrators` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 28.07s
+     Running tests/prepared_sparse_interior_contracts.rs (target/debug/deps/prepared_sparse_interior_contracts-82214a05fcb46053)
+
+running 13 tests
+test separable_dense_router_refuses_unsupported_control_before_callbacks ... ok
+test quartic_extension_has_fifth_order_local_error_on_manufactured_quintic ... ok
+test malformed_input_does_not_consume_prepared_cache ... ok
+test midpoint_fatal_callback_preserves_partial_and_reusable_cache ... ok
+test unsupported_enforce_refuses_before_callbacks_and_preserves_cache ... ok
+test runtime_driver_error_returns_symbolic_client_for_next_problem ... ok
+test zero_scale_component_and_empty_span ... ok
+test prepared_wfiltered_controls_manufactured_dense_error ... ok
+test max_steps_partial_retains_only_accepted_dense_prefix ... ok
+test policy_wrapper_admits_actual_wfiltered_and_matches_direct ... ok
+test scalar_and_uniform_vector_atol_are_bit_identical ... ok
+test nonlinear_interior_rejections_change_acceptance_and_keep_exact_work ... ok
+test tolerance_sweep_and_dense_reference_separate_endpoint_and_interior ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+=== EVOLUTION PREFLIGHT (82 PINS) ===
+PREFLIGHT_VERIFIED pins=82 head=7086b2021b6092ddb77f646b797c701154ba5f00
+=== PYTHON HARNESS UNIT TESTS ===
+test_bound_train_and_holdout_are_distinct (test_evolution.EvolutionContracts.test_bound_train_and_holdout_are_distinct) ... ok
+test_censored_failure_has_no_reward (test_evolution.EvolutionContracts.test_censored_failure_has_no_reward) ... ok
+test_change_requires_same_panel_and_actual_improvement (test_evolution.EvolutionContracts.test_change_requires_same_panel_and_actual_improvement) ... ok
+test_context_policy_not_silently_weakened (test_evolution.EvolutionContracts.test_context_policy_not_silently_weakened) ... ok
+test_no_semantic_version_or_holdout_update (test_evolution.EvolutionContracts.test_no_semantic_version_or_holdout_update) ... ok
+test_outside_path_refused (test_evolution.EvolutionContracts.test_outside_path_refused) ... ok
+test_panel_without_normal_control_cannot_be_adopted (test_evolution.EvolutionContracts.test_panel_without_normal_control_cannot_be_adopted) ... ok
+test_primary_evidence_must_be_bound (test_evolution.EvolutionContracts.test_primary_evidence_must_be_bound) ... ok
+test_proposals_change_internal_parameters_not_method_label_only (test_evolution.EvolutionContracts.test_proposals_change_internal_parameters_not_method_label_only) ... ok
+test_reference_bytes_changed_refused (test_evolution.EvolutionContracts.test_reference_bytes_changed_refused) ... ok
+test_regression_or_no_improvement_not_adoptable (test_evolution.EvolutionContracts.test_regression_or_no_improvement_not_adoptable) ... ok
+test_reserved_event_id_cannot_disable_deduplication (test_evolution.EvolutionContracts.test_reserved_event_id_cannot_disable_deduplication) ... ok
+test_semantic_mismatch_rejected_even_when_legacy_flags_true (test_evolution.EvolutionContracts.test_semantic_mismatch_rejected_even_when_legacy_flags_true) ... ok
+test_witness_dedup_and_holdout_refusal (test_evolution.EvolutionContracts.test_witness_dedup_and_holdout_refusal) ... ok
+test_zero_sweep_relaxation_is_not_an_active_mutation (test_evolution.EvolutionContracts.test_zero_sweep_relaxation_is_not_an_active_mutation) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.045s
+
+OK
+=== ALL_POST_C9_GATES_PASSED ===
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1035:19
+     |
+ 788 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1035 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+warning: associated functions `new` and `with_pool` are never used
+   --> crates/vigilode/src/spatial/adjoint.rs:963:12
+    |
+962 | impl SpatialBoundaryDual {
+    | ------------------------ associated functions in this implementation
+963 |     pub fn new(g: &DiffusionGrid) -> CoreResult<Self> {
+    |            ^^^
+...
+966 |     pub(super) fn with_pool(g: &DiffusionGrid, slots: usize) -> CoreRes...
+    |                   ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: missing documentation for a struct
+   --> crates/vigilode/src/spatial/primal_replay.rs:545:1
+    |
+545 | pub struct SpatialLocalReplayPolicy {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: the lint level is defined here
+   --> crates/vigilode/src/lib.rs:187:9
+    |
+187 | #![warn(missing_docs)]
+    |         ^^^^^^^^^^^^
+
+warning: missing documentation for a struct
+   --> crates/vigilode/src/spatial/primal_replay.rs:556:1
+    |
+556 | pub struct SpatialLocalReplayWork {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1018:5
+     |
+1018 |     pub merges: usize,
+     |     ^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1021:5
+     |
+1021 |     pub model_refusals: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1024:5
+     |
+1024 |     pub model_cells: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1025:5
+     |
+1025 |     pub model_budget: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1026:5
+     |
+1026 |     pub model_coeff: [f64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1027:5
+     |
+1027 |     pub model_cost: [f64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1028:5
+     |
+1028 |     pub model_counts: [u64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1029:5
+     |
+1029 |     pub model_error_upper: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1030:5
+     |
+1030 |     pub model_work_upper: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1035:5
+     |
+1035 |     pub boundary_built: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1036:5
+     |
+1036 |     pub boundary_evicted: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `vigilode` (lib) generated 14 warnings
+   Compiling vigilode v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-coevolution-20261204/crates/vigilode)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.76s
+     Running tests/checked_periodic_imex_contracts.rs (target/debug/deps/checked_periodic_imex_contracts-612fac1c7cda34db)
+
+running 9 tests
+test refuses_rounded_diagonal_that_changes_constant_mode ... ok
+test refuses_malformed_or_unsupported_declarations ... ok
+test rejects_off_stencil_nonzero_and_missing_neighbor ... ok
+test rejects_wrong_layout ... ok
+test omitted_and_explicit_zero_entries_have_same_semantics ... ok
+test rejects_one_ulp_coefficient_drift ... ok
+test unchanged_shift_reuses_preparation_and_changed_shift_refreshes ... ok
+test backend_hot_loop_has_no_rust_heap_requests ... ok
+test all_dimensions_match_original_csc_residual_and_sparse_lu ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+

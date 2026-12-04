@@ -1,0 +1,165 @@
+{
+  "schema": "vigilode-evo-wave01-r4-equations-v1",
+  "proposals": [
+    {
+      "index": 1,
+      "recipe_id": "e59f9839d776d02cfed00241809864a241eae1e021b35f8c4a55276d1f3d4e93",
+      "semantic_recipe_id": "e59f9839d776d02cfed00241809864a241eae1e021b35f8c4a55276d1f3d4e93",
+      "grammar": "TRI_GARK5",
+      "parameters": {
+        "cross_ER": "0",
+        "cross_RI": "0",
+        "cross_IE": "1/4",
+        "clock_coupling": "shared"
+      },
+      "typed_stage_equation": "Y_i^q = y_n + sum_{j<i} a_ij^{qq} K_j^q + sum_{r!=q} theta_{qr} sum_{j<min(i,s_r)} (1/min(i,s_r)) K_j^r; E=DOPRI5(7), R=RODAS5P(8, state-unit K), I=ARK43(6), clock_coupling=shared",
+      "ablation_pair": "Compare against uncoupled seed (cross_ER=cross_RI=cross_IE=0) and exact coupled reference."
+    },
+    {
+      "index": 2,
+      "recipe_id": "af52aafa7e4e8926fba4f723c91f9a37b54ffd1c73ec226d526ac6bc17bde06b",
+      "semantic_recipe_id": "af52aafa7e4e8926fba4f723c91f9a37b54ffd1c73ec226d526ac6bc17bde06b",
+      "grammar": "RESIDUAL_LIFT",
+      "parameters": {
+        "sweeps": 2,
+        "relaxation": "1",
+        "basis": "original-stage"
+      },
+      "typed_stage_equation": "Target A_i(K*) = (I - h*gamma*J0) K_i* - h*J0*sum_{j<i} Gamma_{ij} K_j* - h*f(t_n+c_i*h, y_n+sum_{j<i} alpha_{ij} K_j*) - h^2*gamma_i*f_t = 0; Predictor K^(0) solves with W0=L; for nu=0..sweeps-1: R(K)=b-A(K), solve (I-h*gamma*L) dK_i - h*L*sum_{j<i}(alpha_{ij}+Gamma_{ij}) dK_j = R_i(K), K <- K + (1)*dK; distinct RODAS5P main (b), embedded (btilde), quartic dense (dense_d) readouts.",
+      "ablation_pair": "sweeps=2, relaxation=1 vs sweeps=0 seed (W0=L) and protected exact-J RODAS5P."
+    },
+    {
+      "index": 3,
+      "recipe_id": "3031cf0ca7f92e184a82762d3ed7687e0d6becca6430e3b8b55f27230e9caeca",
+      "semantic_recipe_id": "3031cf0ca7f92e184a82762d3ed7687e0d6becca6430e3b8b55f27230e9caeca",
+      "grammar": "KRYLOV_TRANSPORT",
+      "parameters": {
+        "recycle_dimension": 2,
+        "refresh": "every-shift",
+        "inner_fraction": "1/10"
+      },
+      "typed_stage_equation": "ARK4(3)6L[2]SA stage solve (I - sigma L) u_i = b_i with physical orthonormal basis U in R^(n x r), r <= 2, V = L U; on every shift prepare (refresh=every-shift): form C_sigma = U - sigma V, MGS-QR C_sigma = Q R, x0 = U R^-1 Q^T b, true residual r0 = b - (x0 - sigma V (R^-1 Q^T b)) verified against live operator on epoch/first-use, solve residual with solve_gmres at inner_fraction=1/10.",
+      "ablation_pair": "recycle_dimension=2 vs recycle_dimension=0 solve_gmres bypass seed at fixed inner_fraction=1/10."
+    },
+    {
+      "index": 4,
+      "recipe_id": "d4bf931c85c5c4a7af5591938091429dc604bcfad4dff81c22b7bd0ed511c001",
+      "semantic_recipe_id": "d4bf931c85c5c4a7af5591938091429dc604bcfad4dff81c22b7bd0ed511c001",
+      "grammar": "TRI_GARK5",
+      "parameters": {
+        "cross_ER": "1/2",
+        "cross_RI": "0",
+        "cross_IE": "0",
+        "clock_coupling": "shared"
+      },
+      "typed_stage_equation": "Y_i^q = y_n + sum_{j<i} a_ij^{qq} K_j^q + sum_{r!=q} theta_{qr} sum_{j<min(i,s_r)} (1/min(i,s_r)) K_j^r; E=DOPRI5(7), R=RODAS5P(8, state-unit K), I=ARK43(6), clock_coupling=shared",
+      "ablation_pair": "Compare against uncoupled seed (cross_ER=cross_RI=cross_IE=0) and exact coupled reference."
+    },
+    {
+      "index": 5,
+      "recipe_id": "e26bcf5ac51fb7c56059105c0c8adf7e85e5cd444b4a260d3d7dd1d0a3dc17e5",
+      "semantic_recipe_id": "e26bcf5ac51fb7c56059105c0c8adf7e85e5cd444b4a260d3d7dd1d0a3dc17e5",
+      "grammar": "RESIDUAL_LIFT",
+      "parameters": {
+        "sweeps": 1,
+        "relaxation": "1",
+        "basis": "original-stage"
+      },
+      "typed_stage_equation": "Target A_i(K*) = (I - h*gamma*J0) K_i* - h*J0*sum_{j<i} Gamma_{ij} K_j* - h*f(t_n+c_i*h, y_n+sum_{j<i} alpha_{ij} K_j*) - h^2*gamma_i*f_t = 0; Predictor K^(0) solves with W0=L; for nu=0..sweeps-1: R(K)=b-A(K), solve (I-h*gamma*L) dK_i - h*L*sum_{j<i}(alpha_{ij}+Gamma_{ij}) dK_j = R_i(K), K <- K + (1)*dK; distinct RODAS5P main (b), embedded (btilde), quartic dense (dense_d) readouts.",
+      "ablation_pair": "sweeps=1, relaxation=1 vs sweeps=0 seed (W0=L) and protected exact-J RODAS5P."
+    },
+    {
+      "index": 6,
+      "recipe_id": "321a6a52ba90caf79ceb63fa3f17eaf8bd59c9a2629b50167dd884d61e978a23",
+      "semantic_recipe_id": "0c27c4f36b546a5efb03c532e0bf23cd2fbcd552909d53dbd5079a62afda6a83",
+      "grammar": "KRYLOV_TRANSPORT",
+      "parameters": {
+        "recycle_dimension": 0,
+        "refresh": "every-shift",
+        "inner_fraction": "1/5"
+      },
+      "typed_stage_equation": "ARK4(3)6L[2]SA stage solve (I - sigma L) u_i = b_i via explicit non-recycling solve_gmres(op, IdentityPC, rhs, None, cfg, counters); inner tolerance tol_i = clamp((1/5) * (gamma/||b||_1) * rtol, 1e-13, 1e-5) * max(||b_i||_2, atol); carried_basis=none, refresh=inactive.",
+      "ablation_pair": "recycle_dimension=0, inner_fraction=1/5 vs seed (recycle_dimension=0, inner_fraction=1/10) and native linear_rtol_factor=0.005."
+    },
+    {
+      "index": 7,
+      "recipe_id": "81928231d4a90ff8c945bd2a53473603a307af33e33ad8d6cc422094c4812593",
+      "semantic_recipe_id": "81928231d4a90ff8c945bd2a53473603a307af33e33ad8d6cc422094c4812593",
+      "grammar": "TRI_GARK5",
+      "parameters": {
+        "cross_ER": "0",
+        "cross_RI": "1/4",
+        "cross_IE": "0",
+        "clock_coupling": "shared"
+      },
+      "typed_stage_equation": "Y_i^q = y_n + sum_{j<i} a_ij^{qq} K_j^q + sum_{r!=q} theta_{qr} sum_{j<min(i,s_r)} (1/min(i,s_r)) K_j^r; E=DOPRI5(7), R=RODAS5P(8, state-unit K), I=ARK43(6), clock_coupling=shared",
+      "ablation_pair": "Compare against uncoupled seed (cross_ER=cross_RI=cross_IE=0) and exact coupled reference."
+    },
+    {
+      "index": 8,
+      "recipe_id": "4dace1760f4369e08edf83f56ad7ea1815864f3fce6c31fdaa58960ec5886d39",
+      "semantic_recipe_id": "4dace1760f4369e08edf83f56ad7ea1815864f3fce6c31fdaa58960ec5886d39",
+      "grammar": "RESIDUAL_LIFT",
+      "parameters": {
+        "sweeps": 1,
+        "relaxation": "3/4",
+        "basis": "original-stage"
+      },
+      "typed_stage_equation": "Target A_i(K*) = (I - h*gamma*J0) K_i* - h*J0*sum_{j<i} Gamma_{ij} K_j* - h*f(t_n+c_i*h, y_n+sum_{j<i} alpha_{ij} K_j*) - h^2*gamma_i*f_t = 0; Predictor K^(0) solves with W0=L; for nu=0..sweeps-1: R(K)=b-A(K), solve (I-h*gamma*L) dK_i - h*L*sum_{j<i}(alpha_{ij}+Gamma_{ij}) dK_j = R_i(K), K <- K + (3/4)*dK; distinct RODAS5P main (b), embedded (btilde), quartic dense (dense_d) readouts.",
+      "ablation_pair": "sweeps=1, relaxation=3/4 vs sweeps=0 seed (W0=L) and protected exact-J RODAS5P."
+    },
+    {
+      "index": 9,
+      "recipe_id": "7c77ef6d478ea0a4778e5dc18b571c0cf3fe07af06111ec65c76f27c2b8c214b",
+      "semantic_recipe_id": "7c77ef6d478ea0a4778e5dc18b571c0cf3fe07af06111ec65c76f27c2b8c214b",
+      "grammar": "KRYLOV_TRANSPORT",
+      "parameters": {
+        "recycle_dimension": 8,
+        "refresh": "every-shift",
+        "inner_fraction": "1/10"
+      },
+      "typed_stage_equation": "ARK4(3)6L[2]SA stage solve (I - sigma L) u_i = b_i with physical orthonormal basis U in R^(n x r), r <= 8, V = L U; on every shift prepare (refresh=every-shift): form C_sigma = U - sigma V, MGS-QR C_sigma = Q R, x0 = U R^-1 Q^T b, true residual r0 = b - (x0 - sigma V (R^-1 Q^T b)) verified against live operator on epoch/first-use, solve residual with solve_gmres at inner_fraction=1/10.",
+      "ablation_pair": "recycle_dimension=8 vs recycle_dimension=0 solve_gmres bypass seed at fixed inner_fraction=1/10."
+    },
+    {
+      "index": 10,
+      "recipe_id": "551645613b441740f36694bfeb7e07e47c0d0d36c0c0ae80cda79b1c479f51a0",
+      "semantic_recipe_id": "551645613b441740f36694bfeb7e07e47c0d0d36c0c0ae80cda79b1c479f51a0",
+      "grammar": "TRI_GARK5",
+      "parameters": {
+        "cross_ER": "0",
+        "cross_RI": "1/2",
+        "cross_IE": "0",
+        "clock_coupling": "shared"
+      },
+      "typed_stage_equation": "Y_i^q = y_n + sum_{j<i} a_ij^{qq} K_j^q + sum_{r!=q} theta_{qr} sum_{j<min(i,s_r)} (1/min(i,s_r)) K_j^r; E=DOPRI5(7), R=RODAS5P(8, state-unit K), I=ARK43(6), clock_coupling=shared",
+      "ablation_pair": "Compare against uncoupled seed (cross_ER=cross_RI=cross_IE=0) and exact coupled reference."
+    },
+    {
+      "index": 11,
+      "recipe_id": "dee53f5c655b2c519aa26c980419b1587b6b09b7324402a22b41158021bfde0c",
+      "semantic_recipe_id": "dee53f5c655b2c519aa26c980419b1587b6b09b7324402a22b41158021bfde0c",
+      "grammar": "RESIDUAL_LIFT",
+      "parameters": {
+        "sweeps": 2,
+        "relaxation": "1/2",
+        "basis": "original-stage"
+      },
+      "typed_stage_equation": "Target A_i(K*) = (I - h*gamma*J0) K_i* - h*J0*sum_{j<i} Gamma_{ij} K_j* - h*f(t_n+c_i*h, y_n+sum_{j<i} alpha_{ij} K_j*) - h^2*gamma_i*f_t = 0; Predictor K^(0) solves with W0=L; for nu=0..sweeps-1: R(K)=b-A(K), solve (I-h*gamma*L) dK_i - h*L*sum_{j<i}(alpha_{ij}+Gamma_{ij}) dK_j = R_i(K), K <- K + (1/2)*dK; distinct RODAS5P main (b), embedded (btilde), quartic dense (dense_d) readouts.",
+      "ablation_pair": "sweeps=2, relaxation=1/2 vs sweeps=0 seed (W0=L) and protected exact-J RODAS5P."
+    },
+    {
+      "index": 12,
+      "recipe_id": "58617e31d59965e364c29df04e83697aa7317789918146a63430b5a80be3a308",
+      "semantic_recipe_id": "58617e31d59965e364c29df04e83697aa7317789918146a63430b5a80be3a308",
+      "grammar": "KRYLOV_TRANSPORT",
+      "parameters": {
+        "recycle_dimension": 4,
+        "refresh": "every-shift",
+        "inner_fraction": "1/10"
+      },
+      "typed_stage_equation": "ARK4(3)6L[2]SA stage solve (I - sigma L) u_i = b_i with physical orthonormal basis U in R^(n x r), r <= 4, V = L U; on every shift prepare (refresh=every-shift): form C_sigma = U - sigma V, MGS-QR C_sigma = Q R, x0 = U R^-1 Q^T b, true residual r0 = b - (x0 - sigma V (R^-1 Q^T b)) verified against live operator on epoch/first-use, solve residual with solve_gmres at inner_fraction=1/10.",
+      "ablation_pair": "recycle_dimension=4 vs recycle_dimension=0 solve_gmres bypass seed at fixed inner_fraction=1/10."
+    }
+  ]
+}

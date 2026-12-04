@@ -1,0 +1,23 @@
+{
+  "schema": "vigilode-evo-wave01-c4-budget-v1",
+  "stage": "C4",
+  "caps": {
+    "wave_proposals": 12,
+    "native_implementations_max": 3,
+    "wave_wall_seconds": 7200,
+    "per_native_seconds": 120,
+    "per_native_memory_bytes": 8589934592,
+    "per_native_max_attempts": 10000,
+    "total_build_jobs": 4,
+    "numerical_threads": 1,
+    "unchanged_failure_retries": 1
+  },
+  "worktree_and_serialization_policy": {
+    "primary_wave_worktree": "/home/cosmosapjw/worktrees/vigilode-coevolution-20261204",
+    "branch": "research/vigilode-coevolution-20261204-wave01",
+    "parallel_disjoint_worktrees_needed": false,
+    "rationale": "All 3 selected candidates live in a single additive Rust module (evo_wave01.rs) compiled in one offline -j4 build without shared-file contention, and all C8 timing runs MUST execute strictly sequentially on pinned CPU 0 with numerical_threads=1.",
+    "timing_core": 0,
+    "single_review_pass_budget": 1
+  }
+}

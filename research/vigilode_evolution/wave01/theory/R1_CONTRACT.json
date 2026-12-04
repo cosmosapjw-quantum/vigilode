@@ -1,0 +1,81 @@
+{
+  "schema": "vigilode-evo-wave01-r1-contract-v1",
+  "stage": "R1",
+  "generated_kst": "2026-12-04T15:17:57.349117+09:00",
+  "base_commit": "7086b2021b6092ddb77f646b797c701154ba5f00",
+  "lineage_anchor": "a890b8c9f7f68765897f9856f6bcdceb74cb943e",
+  "wave": 1,
+  "grammars": [
+    "TRI_GARK5",
+    "RESIDUAL_LIFT",
+    "KRYLOV_TRANSPORT"
+  ],
+  "proposal_denominator": 12,
+  "discarded_inactive_aliases": 5,
+  "calculable_question": "Across the 12 wave01 PROPOSED_UNBUILT recipes in TRI_GARK5, RESIDUAL_LIFT, and KRYLOV_TRANSPORT, which candidates pass exact rational/noncommuting/nonautonomous order, stability, permission, and consumer gates (R1-R8), and for at most 3 admitted native implementations (C1-C10), what is their matched-error full-cost performance, work profile, and zero-allocation behavior relative to their grammar seeds, native VigilODE controls, original G0 RODAS5P baseline, and repaired external solvers?",
+  "domain": {
+    "ode_form": "y'(t) = f(t, y) = L y + N(t, y) (or 3-way split f_E + f_R + L y for TRI_GARK5)",
+    "mass": "identity (M = I); singular/DAE mass explicitly refused",
+    "coordinates": "physical Euclidean R^n, real f64, finite inputs/outputs",
+    "dimension_cap_fixed_L": 8192,
+    "original_G0_unchanged": {
+      "empirical_order_min": 4.8,
+      "same_error_speedup_min": 1.15,
+      "accepted_step_ratio_max": 1.2,
+      "critical_depth_max": 8,
+      "fallback_fraction_max": 0.1,
+      "explicit_jacobian_builds": 0,
+      "newton_iterations": 0,
+      "scope": "Retained original joint gate; auxiliary research scopes report separately."
+    }
+  },
+  "physical_units": {
+    "y": "[Y] (dimensionless in RDI corpus)",
+    "t_and_h": "[T]",
+    "f_and_Ly_and_N": "[Y]/[T]",
+    "f_t": "[Y]/[T]^2",
+    "J_and_L_and_W": "1/[T]",
+    "sigma_eq_h_gamma": "[T]",
+    "K_i_and_U_i": "[Y] (state-unit increments; U = S K with dimensionless S = gamma I + Gamma_strict)",
+    "h2_gamma_i_f_t": "[Y]",
+    "R_i_of_K": "[Y]"
+  },
+  "h1_invariants_preserved": [
+    "Raw-U to state-unit K conversion U = S K with exact vs IEEE-754 rounded allowance (raw_stage_target::raw_stage_allowance)",
+    "Distinct main (b), embedded (btilde), and continuous dense (dense_d / dense_h / ARK cubic) readout maps",
+    "Explicit evaluation clocks t_i = t_n + c_i h and nonautonomous h^2 gamma_i f_t(t_n, y_n) scaling",
+    "No order-5 or nonlinear ROW claim from scalar/order-4 RK screens alone",
+    "No assumption that finite correction sweeps equal exact stage solves"
+  ],
+  "comparison_contract": {
+    "targets": [
+      0.0001,
+      1e-06,
+      1e-08
+    ],
+    "norm": "requested-time max relative-L2 with 1e-30 denominator floor; endpoint reported separately",
+    "reference_gate": "d <= target/100, E + d <= target, min(E - d) > 0, max(E + d)/min(E - d) <= 1.25",
+    "timing_protocol": "Error-only calibration on train split -> freeze -> 3 warmups + 15 alternating paired blocks -> 10000-draw bootstrap (seed 20261204)",
+    "lifecycles": [
+      "fresh (includes setup + integration + requested output)",
+      "reuse (primed backend/workspace)"
+    ],
+    "audits_separated": "Callback timing and CountingAlloc allocation audits run in separate invocations with vector_sha256 & WorkCounters parity",
+    "timing_authority": "diagnostic_only (single-host shared machine; WorkCounters and hot_loop_allocations == 0 are deterministic gates)"
+  },
+  "finite_caps": {
+    "waves": 6,
+    "proposals_per_wave": 12,
+    "implementations_per_wave": 3,
+    "build_jobs": 4,
+    "numerical_threads": 1,
+    "native_seconds": 120,
+    "memory_gib": 8,
+    "attempts_per_ivp": 10000,
+    "wave_wall_seconds": 7200,
+    "unchanged_retries": 1,
+    "warmups": 3,
+    "paired_blocks": 15,
+    "bootstrap_replicates": 10000
+  }
+}

@@ -1,0 +1,1476 @@
+{
+  "schema": "vigilode-evo-wave01-r7-checks-v1",
+  "exact_arithmetic": "python-fractions-Fraction",
+  "provenance": {
+    "rodas5p_snapshot_sha256": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6",
+    "ark43_fixture_sha256": "d5896551266e7347a4189f5f89631f2757aca8e85e21111923d7cd0549b4eb42",
+    "proposals_sha256": "e0b50db8b407a3e77523864e9f0739bca131db60dd5cd274f44f8ebfadd38a45"
+  },
+  "TRI_GARK5": {
+    "grammar": "TRI_GARK5",
+    "ark43_quadrature_exact": {
+      "order_1": {
+        "sum_b_ck": "1",
+        "target": "1",
+        "defect": "0",
+        "defect_float": 0.0,
+        "exact_zero": true
+      },
+      "order_2": {
+        "sum_b_ck": "1/2",
+        "target": "1/2",
+        "defect": "0",
+        "defect_float": 0.0,
+        "exact_zero": true
+      },
+      "order_3": {
+        "sum_b_ck": "1/3",
+        "target": "1/3",
+        "defect": "0",
+        "defect_float": 0.0,
+        "exact_zero": true
+      },
+      "order_4": {
+        "sum_b_ck": "1/4",
+        "target": "1/4",
+        "defect": "0",
+        "defect_float": 0.0,
+        "exact_zero": true
+      },
+      "order_5": {
+        "sum_b_ck": "627463/3000000",
+        "target": "1/5",
+        "defect": "27463/3000000",
+        "defect_float": 0.009154333333333334,
+        "exact_zero": false
+      }
+    },
+    "rodas5p_exact_j_scalar_order5_max_defect": 5.524277592527456e-15,
+    "rodas5p_indep_w_scalar_defects_count": 15,
+    "rodas5p_indep_w_lowest_defect": [
+      1,
+      1,
+      0,
+      5.524277592527456e-15
+    ],
+    "proposals": [
+      {
+        "recipe_id": "e59f9839d776d02cfed00241809864a241eae1e021b35f8c4a55276d1f3d4e93",
+        "parameters": {
+          "cross_ER": "0",
+          "cross_RI": "0",
+          "cross_IE": "1/4",
+          "clock_coupling": "shared"
+        },
+        "verdict": "REFUTED_THEORY_GATE",
+        "failure_class": "mathematical",
+        "max_order2_coupling_defect_float": 0.5,
+        "max_shared_clock_abscissa_mismatch": 1.0,
+        "pure_I_ark43_order5_defect_float": 0.009154333333333334,
+        "coupling_checks": {
+          "E_R": {
+            "theta": "0",
+            "b_q_dot_c_qr": "0",
+            "order2_coupling_defect": "-1/2",
+            "order2_coupling_defect_float": -0.5,
+            "max_shared_clock_abscissa_mismatch": 1.0
+          },
+          "R_I": {
+            "theta": "0",
+            "b_q_dot_c_qr": "0",
+            "order2_coupling_defect": "-1/2",
+            "order2_coupling_defect_float": -0.5,
+            "max_shared_clock_abscissa_mismatch": 1.0
+          },
+          "I_E": {
+            "theta": "1/4",
+            "b_q_dot_c_qr": "442003/2099568",
+            "order2_coupling_defect": "-607781/2099568",
+            "order2_coupling_defect_float": -0.2894790737904178,
+            "max_shared_clock_abscissa_mismatch": 0.75
+          },
+          "R_E": {
+            "theta": "0",
+            "b_q_dot_c_qr": "0",
+            "order2_coupling_defect": "-1/2",
+            "order2_coupling_defect_float": -0.5,
+            "max_shared_clock_abscissa_mismatch": 1.0
+          },
+          "I_R": {
+            "theta": "0",
+            "b_q_dot_c_qr": "0",
+            "order2_coupling_defect": "-1/2",
+            "order2_coupling_defect_float": -0.5,
+            "max_shared_clock_abscissa_mismatch": 1.0
+          },
+          "E_I": {
+            "theta": "0",
+            "b_q_dot_c_qr": "0",
+            "order2_coupling_defect": "-1/2",
+            "order2_coupling_defect_float": -0.5,
+            "max_shared_clock_abscissa_mismatch": 1.0
+          }
+        },
+        "empirical_2x2_noncommuting_nonautonomous": {
+          "ladder": [
+            {
+              "nsteps": 8,
+              "h": 0.0625,
+              "rel_l2_error": 0.021427954873592222
+            },
+            {
+              "nsteps": 16,
+              "h": 0.03125,
+              "rel_l2_error": 0.010414336413333534
+            },
+            {
+              "nsteps": 32,
+              "h": 0.015625,
+              "rel_l2_error": 0.005134195535862172
+            },
+            {
+              "nsteps": 64,
+              "h": 0.0078125,
+              "rel_l2_error": 0.002549129030223149
+            }
+          ],
+          "observed_orders": [
+            1.040923247079605,
+            1.0203607687162823,
+            1.0101338413613525
+          ],
+          "final_slope": 1.0101338413613525
+        },
+        "refutation_summary": "Fails GARK order-2 coupling (b^q)^T c^{q,r} = 1/2 on all 6 off-diagonal pairs (5 identically zero blocks + 1 constant-row-sum prefix block), fails shared-clock abscissa consistency c^{q,r} != c^q, and inherits pure-I ARK43 order-4 ceiling."
+      },
+      {
+        "recipe_id": "d4bf931c85c5c4a7af5591938091429dc604bcfad4dff81c22b7bd0ed511c001",
+        "parameters": {
+          "cross_ER": "1/2",
+          "cross_RI": "0",
+          "cross_IE": "0",
+          "clock_coupling": "shared"
+        },
+        "verdict": "REFUTED_THEORY_GATE",
+        "failure_class": "mathematical",
+        "max_order2_coupling_defect_float": 0.5,
+        "max_shared_clock_abscissa_mismatch": 1.0,
+        "pure_I_ark43_order5_defect_float": 0.009154333333333334,
+        "coupling_checks": {
+          "E_R": {
+            "theta": "1/2",
+            "b_q_dot_c_qr": "349/768",
+            "order2_coupling_defect": "-35/768",
+            "order2_coupling_defect_float": -0.045572916666666664,
+            "max_shared_clock_abscissa_mismatch": 0.5
+          },
+          "R_I": {
+            "theta": "0",
+            "b_q_dot_c_qr": "0",
+            "order2_coupling_defect": "-1/2",
+            "order2_coupling_defect_float": -0.5,
+            "max_shared_clock_abscissa_mismatch": 1.0
+          },
+          "I_E": {
+            "theta": "0",
+            "b_q_dot_c_qr": "0",
+            "order2_coupling_defect": "-1/2",
+            "order2_coupling_defect_float": -0.5,
+            "max_shared_clock_abscissa_mismatch": 1.0
+          },
+          "R_E": {
+            "theta": "0",
+            "b_q_dot_c_qr": "0",
+            "order2_coupling_defect": "-1/2",
+            "order2_coupling_defect_float": -0.5,
+            "max_shared_clock_abscissa_mismatch": 1.0
+          },
+          "I_R": {
+            "theta": "0",
+            "b_q_dot_c_qr": "0",
+            "order2_coupling_defect": "-1/2",
+            "order2_coupling_defect_float": -0.5,
+            "max_shared_clock_abscissa_mismatch": 1.0
+          },
+          "E_I": {
+            "theta": "0",
+            "b_q_dot_c_qr": "0",
+            "order2_coupling_defect": "-1/2",
+            "order2_coupling_defect_float": -0.5,
+            "max_shared_clock_abscissa_mismatch": 1.0
+          }
+        },
+        "empirical_2x2_noncommuting_nonautonomous": {
+          "ladder": [
+            {
+              "nsteps": 8,
+              "h": 0.0625,
+              "rel_l2_error": 0.03698642198982996
+            },
+            {
+              "nsteps": 16,
+              "h": 0.03125,
+              "rel_l2_error": 0.017933811184237786
+            },
+            {
+              "nsteps": 32,
+              "h": 0.015625,
+              "rel_l2_error": 0.0088311990397423
+            },
+            {
+              "nsteps": 64,
+              "h": 0.0078125,
+              "rel_l2_error": 0.004382201155790095
+            }
+          ],
+          "observed_orders": [
+            1.0443136295449116,
+            1.0220008780043834,
+            1.0109536206773444
+          ],
+          "final_slope": 1.0109536206773444
+        },
+        "refutation_summary": "Fails GARK order-2 coupling (b^q)^T c^{q,r} = 1/2 on all 6 off-diagonal pairs (5 identically zero blocks + 1 constant-row-sum prefix block), fails shared-clock abscissa consistency c^{q,r} != c^q, and inherits pure-I ARK43 order-4 ceiling."
+      },
+      {
+        "recipe_id": "81928231d4a90ff8c945bd2a53473603a307af33e33ad8d6cc422094c4812593",
+        "parameters": {
+          "cross_ER": "0",
+          "cross_RI": "1/4",
+          "cross_IE": "0",
+          "clock_coupling": "shared"
+        },
+        "verdict": "REFUTED_THEORY_GATE",
+        "failure_class": "mathematical",
+        "max_order2_coupling_defect_float": 0.5,
+        "max_shared_clock_abscissa_mismatch": 1.0,
+        "pure_I_ark43_order5_defect_float": 0.009154333333333334,
+        "coupling_checks": {
+          "E_R": {
+            "theta": "0",
+            "b_q_dot_c_qr": "0",
+            "order2_coupling_defect": "-1/2",
+            "order2_coupling_defect_float": -0.5,
+            "max_shared_clock_abscissa_mismatch": 1.0
+          },
+          "R_I": {
+            "theta": "1/4",
+            "b_q_dot_c_qr": "4285351172299807562731605124480265494038803952978249566082425497691679152679399248828255070826220444715970590983141050315904821480384180465856928779560376316664478940761705948234332186966063931206493782571/19531250000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "order2_coupling_defect": "-5480273827700192437268394875519734505961196047021750433917574502308320847320600751171744929173779555284029409016858949684095178519615819534143071220439623683335521059238294051765667813033936068793506217429/19531250000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "order2_coupling_defect_float": -0.28059001997824984,
+            "max_shared_clock_abscissa_mismatch": 0.75
+          },
+          "I_E": {
+            "theta": "0",
+            "b_q_dot_c_qr": "0",
+            "order2_coupling_defect": "-1/2",
+            "order2_coupling_defect_float": -0.5,
+            "max_shared_clock_abscissa_mismatch": 1.0
+          },
+          "R_E": {
+            "theta": "0",
+            "b_q_dot_c_qr": "0",
+            "order2_coupling_defect": "-1/2",
+            "order2_coupling_defect_float": -0.5,
+            "max_shared_clock_abscissa_mismatch": 1.0
+          },
+          "I_R": {
+            "theta": "0",
+            "b_q_dot_c_qr": "0",
+            "order2_coupling_defect": "-1/2",
+            "order2_coupling_defect_float": -0.5,
+            "max_shared_clock_abscissa_mismatch": 1.0
+          },
+          "E_I": {
+            "theta": "0",
+            "b_q_dot_c_qr": "0",
+            "order2_coupling_defect": "-1/2",
+            "order2_coupling_defect_float": -0.5,
+            "max_shared_clock_abscissa_mismatch": 1.0
+          }
+        },
+        "empirical_2x2_noncommuting_nonautonomous": {
+          "ladder": [
+            {
+              "nsteps": 8,
+              "h": 0.0625,
+              "rel_l2_error": 0.028743208973448345
+            },
+            {
+              "nsteps": 16,
+              "h": 0.03125,
+              "rel_l2_error": 0.01395940042707471
+            },
+            {
+              "nsteps": 32,
+              "h": 0.015625,
+              "rel_l2_error": 0.006880251966132551
+            },
+            {
+              "nsteps": 64,
+              "h": 0.0078125,
+              "rel_l2_error": 0.003415718647790533
+            }
+          ],
+          "observed_orders": [
+            1.0419841599541728,
+            1.0207036725322314,
+            1.0102722544698364
+          ],
+          "final_slope": 1.0102722544698364
+        },
+        "refutation_summary": "Fails GARK order-2 coupling (b^q)^T c^{q,r} = 1/2 on all 6 off-diagonal pairs (5 identically zero blocks + 1 constant-row-sum prefix block), fails shared-clock abscissa consistency c^{q,r} != c^q, and inherits pure-I ARK43 order-4 ceiling."
+      },
+      {
+        "recipe_id": "551645613b441740f36694bfeb7e07e47c0d0d36c0c0ae80cda79b1c479f51a0",
+        "parameters": {
+          "cross_ER": "0",
+          "cross_RI": "1/2",
+          "cross_IE": "0",
+          "clock_coupling": "shared"
+        },
+        "verdict": "REFUTED_THEORY_GATE",
+        "failure_class": "mathematical",
+        "max_order2_coupling_defect_float": 0.5,
+        "max_shared_clock_abscissa_mismatch": 1.0,
+        "pure_I_ark43_order5_defect_float": 0.009154333333333334,
+        "coupling_checks": {
+          "E_R": {
+            "theta": "0",
+            "b_q_dot_c_qr": "0",
+            "order2_coupling_defect": "-1/2",
+            "order2_coupling_defect_float": -0.5,
+            "max_shared_clock_abscissa_mismatch": 1.0
+          },
+          "R_I": {
+            "theta": "1/2",
+            "b_q_dot_c_qr": "4285351172299807562731605124480265494038803952978249566082425497691679152679399248828255070826220444715970590983141050315904821480384180465856928779560376316664478940761705948234332186966063931206493782571/9765625000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "order2_coupling_defect": "-597461327700192437268394875519734505961196047021750433917574502308320847320600751171744929173779555284029409016858949684095178519615819534143071220439623683335521059238294051765667813033936068793506217429/9765625000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "order2_coupling_defect_float": -0.061180039956499704,
+            "max_shared_clock_abscissa_mismatch": 0.5
+          },
+          "I_E": {
+            "theta": "0",
+            "b_q_dot_c_qr": "0",
+            "order2_coupling_defect": "-1/2",
+            "order2_coupling_defect_float": -0.5,
+            "max_shared_clock_abscissa_mismatch": 1.0
+          },
+          "R_E": {
+            "theta": "0",
+            "b_q_dot_c_qr": "0",
+            "order2_coupling_defect": "-1/2",
+            "order2_coupling_defect_float": -0.5,
+            "max_shared_clock_abscissa_mismatch": 1.0
+          },
+          "I_R": {
+            "theta": "0",
+            "b_q_dot_c_qr": "0",
+            "order2_coupling_defect": "-1/2",
+            "order2_coupling_defect_float": -0.5,
+            "max_shared_clock_abscissa_mismatch": 1.0
+          },
+          "E_I": {
+            "theta": "0",
+            "b_q_dot_c_qr": "0",
+            "order2_coupling_defect": "-1/2",
+            "order2_coupling_defect_float": -0.5,
+            "max_shared_clock_abscissa_mismatch": 1.0
+          }
+        },
+        "empirical_2x2_noncommuting_nonautonomous": {
+          "ladder": [
+            {
+              "nsteps": 8,
+              "h": 0.0625,
+              "rel_l2_error": 0.032676091496354
+            },
+            {
+              "nsteps": 16,
+              "h": 0.03125,
+              "rel_l2_error": 0.015831983403519698
+            },
+            {
+              "nsteps": 32,
+              "h": 0.015625,
+              "rel_l2_error": 0.007794447749867246
+            },
+            {
+              "nsteps": 64,
+              "h": 0.0078125,
+              "rel_l2_error": 0.003867448884508117
+            }
+          ],
+          "observed_orders": [
+            1.0453934227741095,
+            1.0223232909262872,
+            1.0110645851835096
+          ],
+          "final_slope": 1.0110645851835096
+        },
+        "refutation_summary": "Fails GARK order-2 coupling (b^q)^T c^{q,r} = 1/2 on all 6 off-diagonal pairs (5 identically zero blocks + 1 constant-row-sum prefix block), fails shared-clock abscissa consistency c^{q,r} != c^q, and inherits pure-I ARK43 order-4 ceiling."
+      }
+    ]
+  },
+  "RESIDUAL_LIFT": {
+    "grammar": "RESIDUAL_LIFT",
+    "seed": {
+      "recipe_id": "273824dd5f9dd56f77da8a475a13b87ce121ccb19bb8c327557a33c087221cbe",
+      "bivariate_exact_check": {
+        "sweeps": 0,
+        "relaxation": "1",
+        "scalar_bivariate_classical_order": 2,
+        "pure_L_zero_N_order5_max_defect": 5.524277592527456e-15,
+        "embedded_leading_power": 2,
+        "defects_by_degree": {
+          "1": {
+            "max_structural_defect": 0.0,
+            "terms": []
+          },
+          "2": {
+            "max_structural_defect": 0.0,
+            "terms": []
+          },
+          "3": {
+            "max_structural_defect": 0.05845740002802476,
+            "terms": [
+              {
+                "deg_L": 0,
+                "deg_N": 3,
+                "defect_float": -0.04361139096723828
+              },
+              {
+                "deg_L": 1,
+                "deg_N": 2,
+                "defect_float": -0.05845740002802476
+              },
+              {
+                "deg_L": 2,
+                "deg_N": 1,
+                "defect_float": -0.014846009060786572
+              }
+            ]
+          },
+          "4": {
+            "max_structural_defect": 0.08865317201549834,
+            "terms": [
+              {
+                "deg_L": 0,
+                "deg_N": 4,
+                "defect_float": -0.005880405591681103
+              },
+              {
+                "deg_L": 1,
+                "deg_N": 3,
+                "defect_float": -0.08865317201549834
+              },
+              {
+                "deg_L": 2,
+                "deg_N": 2,
+                "defect_float": -0.08709731636288187
+              },
+              {
+                "deg_L": 3,
+                "deg_N": 1,
+                "defect_float": -0.004324549939064886
+              }
+            ]
+          },
+          "5": {
+            "max_structural_defect": 0.09707848778109728,
+            "terms": [
+              {
+                "deg_L": 0,
+                "deg_N": 5,
+                "defect_float": 0.029989968929571124
+              },
+              {
+                "deg_L": 1,
+                "deg_N": 4,
+                "defect_float": 0.00847706028796871
+              },
+              {
+                "deg_L": 2,
+                "deg_N": 3,
+                "defect_float": -0.09707848778109728
+              },
+              {
+                "deg_L": 3,
+                "deg_N": 2,
+                "defect_float": -0.07025394030206321
+              },
+              {
+                "deg_L": 4,
+                "deg_N": 1,
+                "defect_float": 0.005311638837431532
+              }
+            ]
+          }
+        }
+      },
+      "nl2_noncommuting_nonautonomous": {
+        "ladder": [
+          {
+            "nsteps": 8,
+            "h": 0.0625,
+            "rel_l2_error": 2.9725542877050094e-05,
+            "max_stage_residual": 0.0071732985846115335
+          },
+          {
+            "nsteps": 16,
+            "h": 0.03125,
+            "rel_l2_error": 7.590416784279099e-06,
+            "max_stage_residual": 0.0017627035818585856
+          },
+          {
+            "nsteps": 32,
+            "h": 0.015625,
+            "rel_l2_error": 1.9174606605647807e-06,
+            "max_stage_residual": 0.00043634041333293186
+          },
+          {
+            "nsteps": 64,
+            "h": 0.0078125,
+            "rel_l2_error": 4.81850541500515e-07,
+            "max_stage_residual": 0.00010852238485993548
+          },
+          {
+            "nsteps": 128,
+            "h": 0.00390625,
+            "rel_l2_error": 1.2077366302322545e-07,
+            "max_stage_residual": 2.705892405324623e-05
+          }
+        ],
+        "observed_orders": [
+          1.9694521478584557,
+          1.9849821260645866,
+          1.9925393475900381,
+          1.9962798443094638
+        ],
+        "final_slope": 1.9962798443094638
+      },
+      "pr2_stiff_nonautonomous": {
+        "ladder": [
+          {
+            "nsteps": 8,
+            "h": 0.0625,
+            "rel_l2_error": 3.7884086392570545e-07,
+            "max_stage_residual": 0.006891482114444054
+          },
+          {
+            "nsteps": 16,
+            "h": 0.03125,
+            "rel_l2_error": 2.6300143393860893e-07,
+            "max_stage_residual": 0.0017293807605372497
+          },
+          {
+            "nsteps": 32,
+            "h": 0.015625,
+            "rel_l2_error": 1.5613137742906687e-07,
+            "max_stage_residual": 0.00043240764620483335
+          },
+          {
+            "nsteps": 64,
+            "h": 0.0078125,
+            "rel_l2_error": 7.058634283712208e-08,
+            "max_stage_residual": 0.00010809478049061441
+          },
+          {
+            "nsteps": 128,
+            "h": 0.00390625,
+            "rel_l2_error": 3.279389274068194e-08,
+            "max_stage_residual": 2.7017002020186206e-05
+          }
+        ],
+        "observed_orders": [
+          0.5265212910620104,
+          0.7523101632522288,
+          1.1452995215846211,
+          1.1059619110199683
+        ],
+        "final_slope": 1.1059619110199683
+      }
+    },
+    "proposals": [
+      {
+        "recipe_id": "af52aafa7e4e8926fba4f723c91f9a37b54ffd1c73ec226d526ac6bc17bde06b",
+        "parameters": {
+          "sweeps": 2,
+          "relaxation": "1",
+          "basis": "original-stage"
+        },
+        "verdict": "ADMITTED_CANDIDATE_SCOPED",
+        "unrelaxed_residual_factor": "0",
+        "bivariate_exact_check": {
+          "sweeps": 2,
+          "relaxation": "1",
+          "scalar_bivariate_classical_order": 3,
+          "pure_L_zero_N_order5_max_defect": 5.524277592527456e-15,
+          "embedded_leading_power": 4,
+          "defects_by_degree": {
+            "1": {
+              "max_structural_defect": 0.0,
+              "terms": []
+            },
+            "2": {
+              "max_structural_defect": 0.0,
+              "terms": []
+            },
+            "3": {
+              "max_structural_defect": 0.0,
+              "terms": []
+            },
+            "4": {
+              "max_structural_defect": 0.0044660656961385695,
+              "terms": [
+                {
+                  "deg_L": 0,
+                  "deg_N": 4,
+                  "defect_float": -0.004466065696137847
+                },
+                {
+                  "deg_L": 1,
+                  "deg_N": 3,
+                  "defect_float": -0.0044660656961385695
+                }
+              ]
+            },
+            "5": {
+              "max_structural_defect": 0.012908838837661104,
+              "terms": [
+                {
+                  "deg_L": 0,
+                  "deg_N": 5,
+                  "defect_float": -0.012908838837661104
+                },
+                {
+                  "deg_L": 1,
+                  "deg_N": 4,
+                  "defect_float": -0.006126126317010838
+                },
+                {
+                  "deg_L": 2,
+                  "deg_N": 3,
+                  "defect_float": 0.006782712520649507
+                }
+              ]
+            }
+          }
+        },
+        "nl2_noncommuting_nonautonomous": {
+          "ladder": [
+            {
+              "nsteps": 8,
+              "h": 0.0625,
+              "rel_l2_error": 2.785581619621213e-07,
+              "max_stage_residual": 1.1910727603004319e-05
+            },
+            {
+              "nsteps": 16,
+              "h": 0.03125,
+              "rel_l2_error": 3.301174337778726e-08,
+              "max_stage_residual": 8.224328304751097e-07
+            },
+            {
+              "nsteps": 32,
+              "h": 0.015625,
+              "rel_l2_error": 3.914410372228793e-09,
+              "max_stage_residual": 5.4035970161619616e-08
+            },
+            {
+              "nsteps": 64,
+              "h": 0.0078125,
+              "rel_l2_error": 4.72079294534693e-10,
+              "max_stage_residual": 3.462840190700113e-09
+            },
+            {
+              "nsteps": 128,
+              "h": 0.00390625,
+              "rel_l2_error": 5.779364084877583e-11,
+              "max_stage_residual": 2.1917016054268998e-10
+            }
+          ],
+          "observed_orders": [
+            3.076927353038506,
+            3.07611241471468,
+            3.0516938980456296,
+            3.030046543601619
+          ],
+          "final_slope": 3.030046543601619
+        },
+        "pr2_stiff_nonautonomous": {
+          "ladder": [
+            {
+              "nsteps": 8,
+              "h": 0.0625,
+              "rel_l2_error": 1.258988101941757e-09,
+              "max_stage_residual": 5.372161484282646e-08
+            },
+            {
+              "nsteps": 16,
+              "h": 0.03125,
+              "rel_l2_error": 1.0689085949646513e-09,
+              "max_stage_residual": 1.1799776729381192e-08
+            },
+            {
+              "nsteps": 32,
+              "h": 0.015625,
+              "rel_l2_error": 1.453063823376361e-10,
+              "max_stage_residual": 2.262134998853117e-09
+            },
+            {
+              "nsteps": 64,
+              "h": 0.0078125,
+              "rel_l2_error": 8.946384413998793e-12,
+              "max_stage_residual": 3.6158957933146935e-10
+            },
+            {
+              "nsteps": 128,
+              "h": 0.00390625,
+              "rel_l2_error": 4.1717190279560886e-13,
+              "max_stage_residual": 4.7821750006564465e-11
+            }
+          ],
+          "observed_orders": [
+            0.23612615905409812,
+            2.878968512467687,
+            4.021649511759602,
+            4.422590851931644
+          ],
+          "final_slope": 4.422590851931644
+        },
+        "reason": "omega=1 eliminates (1-omega) residual factor; lifts bivariate order from 1 (seed) to 3 (NL2 slope 3.030, PR2 slope 4.423) while preserving exact order-5 in pure-L limit (defect 5.52e-15). Selected for C1-C10 within implementation budget=3 (not promoted to general G0 order-5 without further sweeps/predictor)."
+      },
+      {
+        "recipe_id": "e26bcf5ac51fb7c56059105c0c8adf7e85e5cd444b4a260d3d7dd1d0a3dc17e5",
+        "parameters": {
+          "sweeps": 1,
+          "relaxation": "1",
+          "basis": "original-stage"
+        },
+        "verdict": "DEFERRED_DOMINATED_BY_SWEEPS2",
+        "unrelaxed_residual_factor": "0",
+        "bivariate_exact_check": {
+          "sweeps": 1,
+          "relaxation": "1",
+          "scalar_bivariate_classical_order": 2,
+          "pure_L_zero_N_order5_max_defect": 5.524277592527456e-15,
+          "embedded_leading_power": 3,
+          "defects_by_degree": {
+            "1": {
+              "max_structural_defect": 0.0,
+              "terms": []
+            },
+            "2": {
+              "max_structural_defect": 0.0,
+              "terms": []
+            },
+            "3": {
+              "max_structural_defect": 0.014089192221624655,
+              "terms": [
+                {
+                  "deg_L": 0,
+                  "deg_N": 3,
+                  "defect_float": -0.014089192221624466
+                },
+                {
+                  "deg_L": 1,
+                  "deg_N": 2,
+                  "defect_float": -0.014089192221624655
+                }
+              ]
+            },
+            "4": {
+              "max_structural_defect": 0.04485921998840651,
+              "terms": [
+                {
+                  "deg_L": 0,
+                  "deg_N": 4,
+                  "defect_float": -0.035199313718522605
+                },
+                {
+                  "deg_L": 1,
+                  "deg_N": 3,
+                  "defect_float": -0.04485921998840651
+                },
+                {
+                  "deg_L": 2,
+                  "deg_N": 2,
+                  "defect_float": -0.009659906269884624
+                }
+              ]
+            },
+            "5": {
+              "max_structural_defect": 0.07477382432847116,
+              "terms": [
+                {
+                  "deg_L": 0,
+                  "deg_N": 5,
+                  "defect_float": -0.01999425778223511
+                },
+                {
+                  "deg_L": 1,
+                  "deg_N": 4,
+                  "defect_float": -0.07477382432847116
+                },
+                {
+                  "deg_L": 2,
+                  "deg_N": 3,
+                  "defect_float": -0.04531601299783039
+                },
+                {
+                  "deg_L": 3,
+                  "deg_N": 2,
+                  "defect_float": 0.009463553548405142
+                }
+              ]
+            }
+          }
+        },
+        "nl2_noncommuting_nonautonomous": {
+          "ladder": [
+            {
+              "nsteps": 8,
+              "h": 0.0625,
+              "rel_l2_error": 3.891875913862246e-06,
+              "max_stage_residual": 0.00031007941094499423
+            },
+            {
+              "nsteps": 16,
+              "h": 0.03125,
+              "rel_l2_error": 1.142591173419139e-06,
+              "max_stage_residual": 4.051340801619462e-05
+            },
+            {
+              "nsteps": 32,
+              "h": 0.015625,
+              "rel_l2_error": 3.0678092650693257e-07,
+              "max_stage_residual": 5.17487339560159e-06
+            },
+            {
+              "nsteps": 64,
+              "h": 0.0078125,
+              "rel_l2_error": 7.930989733685216e-08,
+              "max_stage_residual": 6.538019582661761e-07
+            },
+            {
+              "nsteps": 128,
+              "h": 0.00390625,
+              "rel_l2_error": 2.0151782648451444e-08,
+              "max_stage_residual": 8.216221578093299e-08
+            }
+          ],
+          "observed_orders": [
+            1.7681564226883497,
+            1.8970285961264075,
+            1.9516359681133666,
+            1.9765934489530268
+          ],
+          "final_slope": 1.9765934489530268
+        },
+        "pr2_stiff_nonautonomous": {
+          "ladder": [
+            {
+              "nsteps": 8,
+              "h": 0.0625,
+              "rel_l2_error": 1.1004768566074523e-09,
+              "max_stage_residual": 1.991122300295777e-05
+            },
+            {
+              "nsteps": 16,
+              "h": 0.03125,
+              "rel_l2_error": 2.398118545152413e-09,
+              "max_stage_residual": 4.7111624131999665e-06
+            },
+            {
+              "nsteps": 32,
+              "h": 0.015625,
+              "rel_l2_error": 6.988585108214423e-10,
+              "max_stage_residual": 1.0461466844310137e-06
+            },
+            {
+              "nsteps": 64,
+              "h": 0.0078125,
+              "rel_l2_error": 1.530759480220117e-10,
+              "max_stage_residual": 2.1206348431791044e-07
+            },
+            {
+              "nsteps": 128,
+              "h": 0.00390625,
+              "rel_l2_error": 4.060462996241272e-11,
+              "max_stage_residual": 3.882515481272713e-08
+            }
+          ],
+          "observed_orders": [
+            -1.123774171437918,
+            1.7788306708519481,
+            2.1907527827241355,
+            1.9145314720466227
+          ],
+          "final_slope": 1.9145314720466227
+        },
+        "reason": "Valid omega=1 lift from order 1 to order 2 (NL2 slope 1.977), strictly dominated in asymptotic order by sweeps=2 (#02, order 3); retained in 12-proposal denominator without consuming a separate native slot beyond sweeps=2 (#02) and its sweeps=0 seed ablation."
+      },
+      {
+        "recipe_id": "4dace1760f4369e08edf83f56ad7ea1815864f3fce6c31fdaa58960ec5886d39",
+        "parameters": {
+          "sweeps": 1,
+          "relaxation": "3/4",
+          "basis": "original-stage"
+        },
+        "verdict": "REFUTED_THEORY_GATE",
+        "unrelaxed_residual_factor": "1/4",
+        "bivariate_exact_check": {
+          "sweeps": 1,
+          "relaxation": "3/4",
+          "scalar_bivariate_classical_order": 2,
+          "pure_L_zero_N_order5_max_defect": 5.524277592527456e-15,
+          "embedded_leading_power": 2,
+          "defects_by_degree": {
+            "1": {
+              "max_structural_defect": 0.0,
+              "terms": []
+            },
+            "2": {
+              "max_structural_defect": 0.0,
+              "terms": []
+            },
+            "3": {
+              "max_structural_defect": 0.025181244173224683,
+              "terms": [
+                {
+                  "deg_L": 0,
+                  "deg_N": 3,
+                  "defect_float": -0.02146974190802792
+                },
+                {
+                  "deg_L": 1,
+                  "deg_N": 2,
+                  "defect_float": -0.025181244173224683
+                },
+                {
+                  "deg_L": 2,
+                  "deg_N": 1,
+                  "defect_float": -0.003711502265196855
+                }
+              ]
+            },
+            "4": {
+              "max_structural_defect": 0.055807707995179465,
+              "terms": [
+                {
+                  "deg_L": 0,
+                  "deg_N": 4,
+                  "defect_float": -0.02786958668681223
+                },
+                {
+                  "deg_L": 1,
+                  "deg_N": 3,
+                  "defect_float": -0.055807707995179465
+                },
+                {
+                  "deg_L": 2,
+                  "deg_N": 2,
+                  "defect_float": -0.029019258793133936
+                },
+                {
+                  "deg_L": 3,
+                  "deg_N": 1,
+                  "defect_float": -0.0010811374847669443
+                }
+              ]
+            },
+            "5": {
+              "max_structural_defect": 0.05825663169364711,
+              "terms": [
+                {
+                  "deg_L": 0,
+                  "deg_N": 5,
+                  "defect_float": -0.0074982011042835535
+                },
+                {
+                  "deg_L": 1,
+                  "deg_N": 4,
+                  "defect_float": -0.05396110317436118
+                },
+                {
+                  "deg_L": 2,
+                  "deg_N": 3,
+                  "defect_float": -0.05825663169364711
+                },
+                {
+                  "deg_L": 3,
+                  "deg_N": 2,
+                  "defect_float": -0.010465819914211945
+                },
+                {
+                  "deg_L": 4,
+                  "deg_N": 1,
+                  "defect_float": 0.0013279097093574083
+                }
+              ]
+            }
+          }
+        },
+        "nl2_noncommuting_nonautonomous": {
+          "ladder": [
+            {
+              "nsteps": 8,
+              "h": 0.0625,
+              "rel_l2_error": 1.03353882224238e-05,
+              "max_stage_residual": 0.001579147676430523
+            },
+            {
+              "nsteps": 16,
+              "h": 0.03125,
+              "rel_l2_error": 2.7504169114469695e-06,
+              "max_stage_residual": 0.00041239912882766244
+            },
+            {
+              "nsteps": 32,
+              "h": 0.015625,
+              "rel_l2_error": 7.082916307846136e-07,
+              "max_stage_residual": 0.00010548043448468095
+            },
+            {
+              "nsteps": 64,
+              "h": 0.0078125,
+              "rel_l2_error": 1.7963430967767378e-07,
+              "max_stage_residual": 2.6675642454675174e-05
+            },
+            {
+              "nsteps": 128,
+              "h": 0.00390625,
+              "rel_l2_error": 4.522661066481897e-08,
+              "max_stage_residual": 6.707589118803154e-06
+            }
+          ],
+          "observed_orders": [
+            1.9098703551846445,
+            1.95723492010114,
+            1.9792805680880425,
+            1.9898191394546365
+          ],
+          "final_slope": 1.9898191394546365
+        },
+        "pr2_stiff_nonautonomous": {
+          "ladder": [
+            {
+              "nsteps": 8,
+              "h": 0.0625,
+              "rel_l2_error": 9.4116910822666e-08,
+              "max_stage_residual": 0.0017080472232770842
+            },
+            {
+              "nsteps": 16,
+              "h": 0.03125,
+              "rel_l2_error": 6.397860971198076e-08,
+              "max_stage_residual": 0.000428824414162741
+            },
+            {
+              "nsteps": 32,
+              "h": 0.015625,
+              "rel_l2_error": 3.850603112738209e-08,
+              "max_stage_residual": 0.00010731375755659538
+            },
+            {
+              "nsteps": 64,
+              "h": 0.0078125,
+              "rel_l2_error": 1.7534499700697474e-08,
+              "max_stage_residual": 2.6864382280113474e-05
+            },
+            {
+              "nsteps": 128,
+              "h": 0.00390625,
+              "rel_l2_error": 8.173731966741102e-09,
+              "max_stage_residual": 6.725398617477352e-06
+            }
+          ],
+          "observed_orders": [
+            0.5568643258070249,
+            0.732505212168508,
+            1.1348881623269622,
+            1.1011294274465102
+          ],
+          "final_slope": 1.1011294274465102
+        },
+        "reason": "Under-relaxation omega=3/4 leaves uncancelled leading predictor residual (1 - omega)^1 = 1/4 != 0, pinning asymptotic order at 2 (NL2 observed slope 1.990) despite paying 1 full original-stage residual + solve sweeps."
+      },
+      {
+        "recipe_id": "dee53f5c655b2c519aa26c980419b1587b6b09b7324402a22b41158021bfde0c",
+        "parameters": {
+          "sweeps": 2,
+          "relaxation": "1/2",
+          "basis": "original-stage"
+        },
+        "verdict": "REFUTED_THEORY_GATE",
+        "unrelaxed_residual_factor": "1/4",
+        "bivariate_exact_check": {
+          "sweeps": 2,
+          "relaxation": "1/2",
+          "scalar_bivariate_classical_order": 2,
+          "pure_L_zero_N_order5_max_defect": 5.524277592527456e-15,
+          "embedded_leading_power": 2,
+          "defects_by_degree": {
+            "1": {
+              "max_structural_defect": 0.0,
+              "terms": []
+            },
+            "2": {
+              "max_structural_defect": 0.0,
+              "terms": []
+            },
+            "3": {
+              "max_structural_defect": 0.02165894611781859,
+              "terms": [
+                {
+                  "deg_L": 0,
+                  "deg_N": 3,
+                  "defect_float": -0.017947443852621828
+                },
+                {
+                  "deg_L": 1,
+                  "deg_N": 2,
+                  "defect_float": -0.02165894611781859
+                },
+                {
+                  "deg_L": 2,
+                  "deg_N": 1,
+                  "defect_float": -0.003711502265196855
+                }
+              ]
+            },
+            "4": {
+              "max_structural_defect": 0.04570941942211248,
+              "terms": [
+                {
+                  "deg_L": 0,
+                  "deg_N": 4,
+                  "defect_float": -0.02018627468121604
+                },
+                {
+                  "deg_L": 1,
+                  "deg_N": 3,
+                  "defect_float": -0.04570941942211248
+                },
+                {
+                  "deg_L": 2,
+                  "deg_N": 2,
+                  "defect_float": -0.026604282225663144
+                },
+                {
+                  "deg_L": 3,
+                  "deg_N": 1,
+                  "defect_float": -0.0010811374847669443
+                }
+              ]
+            },
+            "5": {
+              "max_structural_defect": 0.04523195031402714,
+              "terms": [
+                {
+                  "deg_L": 0,
+                  "deg_N": 5,
+                  "defect_float": -0.005726846368140051
+                },
+                {
+                  "deg_L": 1,
+                  "deg_N": 4,
+                  "defect_float": -0.036799178671496104
+                },
+                {
+                  "deg_L": 2,
+                  "deg_N": 3,
+                  "defect_float": -0.04523195031402714
+                },
+                {
+                  "deg_L": 3,
+                  "deg_N": 2,
+                  "defect_float": -0.012831708301313546
+                },
+                {
+                  "deg_L": 4,
+                  "deg_N": 1,
+                  "defect_float": 0.0013279097093574083
+                }
+              ]
+            }
+          }
+        },
+        "nl2_noncommuting_nonautonomous": {
+          "ladder": [
+            {
+              "nsteps": 8,
+              "h": 0.0625,
+              "rel_l2_error": 9.296296968612565e-06,
+              "max_stage_residual": 0.0016524052017503846
+            },
+            {
+              "nsteps": 16,
+              "h": 0.03125,
+              "rel_l2_error": 2.4576351317932485e-06,
+              "max_stage_residual": 0.00042195541759343624
+            },
+            {
+              "nsteps": 32,
+              "h": 0.015625,
+              "rel_l2_error": 6.309262640137329e-07,
+              "max_stage_residual": 0.00010669061800931589
+            },
+            {
+              "nsteps": 64,
+              "h": 0.0078125,
+              "rel_l2_error": 1.5976927543997615e-07,
+              "max_stage_residual": 2.6827847846276306e-05
+            },
+            {
+              "nsteps": 128,
+              "h": 0.00390625,
+              "rel_l2_error": 4.019472839404348e-08,
+              "max_stage_residual": 6.7266715271117195e-06
+            }
+          ],
+          "observed_orders": [
+            1.9193854115388096,
+            1.9617274313453101,
+            1.9814814118278057,
+            1.9909117892473978
+          ],
+          "final_slope": 1.9909117892473978
+        },
+        "pr2_stiff_nonautonomous": {
+          "ladder": [
+            {
+              "nsteps": 8,
+              "h": 0.0625,
+              "rel_l2_error": 9.464340508821385e-08,
+              "max_stage_residual": 0.001712989428087037
+            },
+            {
+              "nsteps": 16,
+              "h": 0.03125,
+              "rel_l2_error": 6.431041116583782e-08,
+              "max_stage_residual": 0.0004299899736011743
+            },
+            {
+              "nsteps": 32,
+              "h": 0.015625,
+              "rel_l2_error": 3.864483397277923e-08,
+              "max_stage_residual": 0.00010757221725142131
+            },
+            {
+              "nsteps": 64,
+              "h": 0.0078125,
+              "rel_l2_error": 1.756958272223496e-08,
+              "max_stage_residual": 2.691652461633959e-05
+            },
+            {
+              "nsteps": 128,
+              "h": 0.00390625,
+              "rel_l2_error": 8.181680791317597e-09,
+              "max_stage_residual": 6.7348573045115476e-06
+            }
+          ],
+          "observed_orders": [
+            0.5574496666976763,
+            0.7347767452185262,
+            1.137195640364565,
+            1.10261077111363
+          ],
+          "final_slope": 1.10261077111363
+        },
+        "reason": "Under-relaxation omega=1/2 leaves uncancelled leading predictor residual (1 - omega)^2 = 1/4 != 0, pinning asymptotic order at 2 (NL2 observed slope 1.991) despite paying 2 full original-stage residual + solve sweeps."
+      }
+    ]
+  },
+  "KRYLOV_TRANSPORT": {
+    "grammar": "KRYLOV_TRANSPORT",
+    "ark43_b_l1_exact": "12731/8211",
+    "ark43_c_sens_exact": "8211/50924",
+    "ark43_c_sens_float": 0.16124027963239337,
+    "eta_times_csens": {
+      "1/10": {
+        "exact": "8211/509240",
+        "float": 0.016124027963239338
+      },
+      "1/5": {
+        "exact": "8211/254620",
+        "float": 0.032248055926478676
+      }
+    },
+    "exact_image_transport_4site": {
+      "sigma": "1/4",
+      "exact_match_zero_defect": true,
+      "stale_mutated_L_defect": [
+        "1",
+        "-1",
+        "1",
+        "-1"
+      ],
+      "stale_mutated_L_detected_nonzero": true
+    },
+    "gcrodr_zero_dim_contract": "GcrodrConfig.recycle_dim == 0 is illegal; recycle_dimension == 0 MUST execute explicit solve_gmres bypass.",
+    "shifted_sequence_discrimination": {
+      "seed": {
+        "recipe_id": "5f4315baf824af474aca4aba1fe0a527187a03eb585e3ebba4271618abcee1eb",
+        "recycle_dimension": 0,
+        "inner_fraction": "1/10",
+        "nonnormal32": {
+          "recycle_dimension": 0,
+          "inner_fraction": "1/10",
+          "tol_factor": 1.6124027963239338e-08,
+          "total_matvecs": 1296,
+          "total_dots": 11913,
+          "total_axpys": 10617,
+          "total_refreshes": 0,
+          "est_flops_per_n": 48948,
+          "max_true_rel_res": 1.5881952573077218e-08
+        },
+        "diffusion64": {
+          "recycle_dimension": 0,
+          "inner_fraction": "1/10",
+          "tol_factor": 1.6124027963239338e-08,
+          "total_matvecs": 901,
+          "total_dots": 5619,
+          "total_axpys": 4718,
+          "total_refreshes": 0,
+          "est_flops_per_n": 23377,
+          "max_true_rel_res": 1.5968367598863747e-08
+        }
+      },
+      "#03": {
+        "recipe_id": "3031cf0ca7f92e184a82762d3ed7687e0d6becca6430e3b8b55f27230e9caeca",
+        "recycle_dimension": 2,
+        "inner_fraction": "1/10",
+        "nonnormal32": {
+          "recycle_dimension": 2,
+          "inner_fraction": "1/10",
+          "tol_factor": 1.6124027963239338e-08,
+          "total_matvecs": 1284,
+          "total_dots": 11867,
+          "total_axpys": 10681,
+          "total_refreshes": 19,
+          "est_flops_per_n": 48948,
+          "max_true_rel_res": 1.6040517479293583e-08
+        },
+        "diffusion64": {
+          "recycle_dimension": 2,
+          "inner_fraction": "1/10",
+          "tol_factor": 1.6124027963239338e-08,
+          "total_matvecs": 889,
+          "total_dots": 5772,
+          "total_axpys": 4981,
+          "total_refreshes": 19,
+          "est_flops_per_n": 24173,
+          "max_true_rel_res": 1.4574939260875575e-08
+        }
+      },
+      "#06": {
+        "recipe_id": "321a6a52ba90caf79ceb63fa3f17eaf8bd59c9a2629b50167dd884d61e978a23",
+        "recycle_dimension": 0,
+        "inner_fraction": "1/5",
+        "nonnormal32": {
+          "recycle_dimension": 0,
+          "inner_fraction": "1/5",
+          "tol_factor": 3.2248055926478675e-08,
+          "total_matvecs": 1234,
+          "total_dots": 10926,
+          "total_axpys": 9692,
+          "total_refreshes": 0,
+          "est_flops_per_n": 44938,
+          "max_true_rel_res": 3.223382558848839e-08
+        },
+        "diffusion64": {
+          "recycle_dimension": 0,
+          "inner_fraction": "1/5",
+          "tol_factor": 3.2248055926478675e-08,
+          "total_matvecs": 870,
+          "total_dots": 5330,
+          "total_axpys": 4460,
+          "total_refreshes": 0,
+          "est_flops_per_n": 22190,
+          "max_true_rel_res": 3.1857929550389575e-08
+        }
+      },
+      "#12": {
+        "recipe_id": "58617e31d59965e364c29df04e83697aa7317789918146a63430b5a80be3a308",
+        "recycle_dimension": 4,
+        "inner_fraction": "1/10",
+        "nonnormal32": {
+          "recycle_dimension": 4,
+          "inner_fraction": "1/10",
+          "tol_factor": 1.6124027963239338e-08,
+          "total_matvecs": 1246,
+          "total_dots": 11618,
+          "total_axpys": 10663,
+          "total_refreshes": 19,
+          "est_flops_per_n": 48300,
+          "max_true_rel_res": 1.583395720587022e-08
+        },
+        "diffusion64": {
+          "recycle_dimension": 4,
+          "inner_fraction": "1/10",
+          "tol_factor": 1.6124027963239338e-08,
+          "total_matvecs": 868,
+          "total_dots": 6052,
+          "total_axpys": 5475,
+          "total_refreshes": 19,
+          "est_flops_per_n": 25658,
+          "max_true_rel_res": 1.6027171657979697e-08
+        }
+      },
+      "#09": {
+        "recipe_id": "7c77ef6d478ea0a4778e5dc18b571c0cf3fe07af06111ec65c76f27c2b8c214b",
+        "recycle_dimension": 8,
+        "inner_fraction": "1/10",
+        "nonnormal32": {
+          "recycle_dimension": 8,
+          "inner_fraction": "1/10",
+          "tol_factor": 1.6124027963239338e-08,
+          "total_matvecs": 1141,
+          "total_dots": 12004,
+          "total_axpys": 11528,
+          "total_refreshes": 19,
+          "est_flops_per_n": 50487,
+          "max_true_rel_res": 1.6096375382550716e-08
+        },
+        "diffusion64": {
+          "recycle_dimension": 8,
+          "inner_fraction": "1/10",
+          "tol_factor": 1.6124027963239338e-08,
+          "total_matvecs": 761,
+          "total_dots": 6649,
+          "total_axpys": 6551,
+          "total_refreshes": 19,
+          "est_flops_per_n": 28683,
+          "max_true_rel_res": 1.5852352491417756e-08
+        }
+      }
+    }
+  },
+  "positive_recycle_dim_ranking": {
+    "scores": {
+      "#03": {
+        "recipe_id": "3031cf0ca7f92e184a82762d3ed7687e0d6becca6430e3b8b55f27230e9caeca",
+        "recycle_dimension": 2,
+        "total_matvecs_sum": 2173,
+        "est_flops_per_n_sum": 73121
+      },
+      "#12": {
+        "recipe_id": "58617e31d59965e364c29df04e83697aa7317789918146a63430b5a80be3a308",
+        "recycle_dimension": 4,
+        "total_matvecs_sum": 2114,
+        "est_flops_per_n_sum": 73958
+      },
+      "#09": {
+        "recipe_id": "7c77ef6d478ea0a4778e5dc18b571c0cf3fe07af06111ec65c76f27c2b8c214b",
+        "recycle_dimension": 8,
+        "total_matvecs_sum": 1902,
+        "est_flops_per_n_sum": 79170
+      }
+    },
+    "selected_positive_candidate": "#03",
+    "selected_recipe_id": "3031cf0ca7f92e184a82762d3ed7687e0d6becca6430e3b8b55f27230e9caeca",
+    "selected_recycle_dimension": 2
+  }
+}

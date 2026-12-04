@@ -1,0 +1,52 @@
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1035:19
+     |
+ 788 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1035 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+   Compiling rodas5p-integrators v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-coevolution-20261204/crates/rodas5p-integrators)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.02s
+     Running tests/evo_wave01_contracts.rs (target/debug/deps/evo_wave01_contracts-20c7ecee5e18d80d)
+
+running 6 tests
+
+thread 'ark43_sensitivity_factor_and_inner_fraction_scaling_are_active' (2176287) panicked at crates/rodas5p-integrators/tests/evo_wave01_contracts.rs:121:5:
+unexpected ARK43 sensitivity factor: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test ark43_sensitivity_factor_and_inner_fraction_scaling_are_active ... FAILED
+test gcrodr_zero_recycle_dim_is_strictly_illegal ... 
+thread 'krylov_transport_zero_dim_bypass_and_positive_transport_contracts' (2176289) panicked at crates/rodas5p-integrators/tests/evo_wave01_contracts.rs:422:54:
+cfg_06: InvalidInput("evo_wave01::imex_config_for_inner_fraction not yet implemented (C1 RED)")
+ok
+test krylov_transport_zero_dim_bypass_and_positive_transport_contracts ... FAILED
+
+thread 'residual_lift_sampled_dense_and_rollback_contracts' (2176292) panicked at crates/rodas5p-integrators/tests/evo_wave01_contracts.rs:292:10:
+sampled adaptive: InvalidInput("evo_wave01::ResidualLiftWorkspace not yet implemented (C1 RED)")
+
+thread 'residual_lift_02_lifts_order_on_nl2_and_stiff_pr2_over_seed' (2176290) panicked at crates/rodas5p-integrators/tests/evo_wave01_contracts.rs:151:14:
+32 steps: InvalidInput("evo_wave01::ResidualLiftWorkspace::integrate_fixed_steps_observed not yet implemented (C1 RED)")
+test residual_lift_sampled_dense_and_rollback_contracts ... FAILED
+test residual_lift_02_lifts_order_on_nl2_and_stiff_pr2_over_seed ... FAILED
+
+thread 'residual_lift_recovers_exact_order5_in_pure_linear_limit_and_conserves_mass' (2176291) panicked at crates/rodas5p-integrators/tests/evo_wave01_contracts.rs:238:10:
+8 steps: InvalidInput("evo_wave01::ResidualLiftWorkspace::integrate_fixed_steps_observed not yet implemented (C1 RED)")
+test residual_lift_recovers_exact_order5_in_pure_linear_limit_and_conserves_mass ... FAILED
+
+failures:
+
+failures:
+    ark43_sensitivity_factor_and_inner_fraction_scaling_are_active
+    krylov_transport_zero_dim_bypass_and_positive_transport_contracts
+    residual_lift_02_lifts_order_on_nl2_and_stiff_pr2_over_seed
+    residual_lift_recovers_exact_order5_in_pure_linear_limit_and_conserves_mass
+    residual_lift_sampled_dense_and_rollback_contracts
+
+test result: FAILED. 1 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p rodas5p-integrators --test evo_wave01_contracts`

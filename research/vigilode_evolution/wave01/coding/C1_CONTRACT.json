@@ -1,0 +1,27 @@
+{
+  "schema": "vigilode-evo-wave01-c1-contract-v1",
+  "stage": "C1",
+  "base_commit": "7086b2021b6092ddb77f646b797c701154ba5f00",
+  "wave_branch": "research/vigilode-coevolution-20261204-wave01",
+  "theory_freeze_path": "research/vigilode_evolution/wave01/theory/R10_THEORY_FREEZE.json",
+  "selected_candidates": [
+    "RL-02 (af52aafa...): sweeps=2, relaxation=1, basis=original-stage",
+    "KT-06 (321a6a52...): recycle_dimension=0, refresh=every-shift, inner_fraction=1/5 (solve_gmres bypass)",
+    "KT-03 (3031cf0c...): recycle_dimension=2, refresh=every-shift, inner_fraction=1/10 (physical image transport)"
+  ],
+  "seed_baselines": [
+    "RL-seed (273824dd...): sweeps=0, relaxation=1, basis=original-stage",
+    "KT-seed (5f4315ba...): recycle_dimension=0, refresh=every-shift, inner_fraction=1/10 (solve_gmres bypass)"
+  ],
+  "seed_82_source_pins_modified": false,
+  "baseline_p0_regressions_verified": {
+    "checked_periodic_imex_contracts": "9/9 passed",
+    "prepared_sparse_interior_contracts": "13/13 passed"
+  },
+  "success_criteria": [
+    "Observable RED captured on evo_wave01_contracts before C5 implementation",
+    "All VG-1 (zero-alloc / truthful alloc accounting), VG-2 (convergence ladders), VG-3 (conservation, zero-partition limits, rollback, negative controls) pass GREEN",
+    "C8 train-only calibration, freeze, 3 warmup + 15 alternating paired blocks (fresh & reuse), 10000-draw bootstrap (seed 20261204), separate callback/alloc audits, diagnostic split, and repaired external comparison complete within finite caps",
+    "Single C9 independent adversarial audit + selective fix + separated ledgers (performance.jsonl, witnesses.jsonl, harness_changes.jsonl)"
+  ]
+}

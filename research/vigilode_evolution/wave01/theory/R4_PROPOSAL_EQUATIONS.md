@@ -1,0 +1,38 @@
+# Wave01 R4: Typed Stage, Linear-Solve, Residual-Correction & Dense-Output Equations
+
+- **#01 `TRI_GARK5`** (`e59f9839d776`, `{'cross_ER': '0', 'cross_RI': '0', 'cross_IE': '1/4', 'clock_coupling': 'shared'}`):
+  - Equation: Y_i^q = y_n + sum_{j<i} a_ij^{qq} K_j^q + sum_{r!=q} theta_{qr} sum_{j<min(i,s_r)} (1/min(i,s_r)) K_j^r; E=DOPRI5(7), R=RODAS5P(8, state-unit K), I=ARK43(6), clock_coupling=shared
+  - Ablation: Compare against uncoupled seed (cross_ER=cross_RI=cross_IE=0) and exact coupled reference.
+- **#02 `RESIDUAL_LIFT`** (`af52aafa7e4e`, `{'sweeps': 2, 'relaxation': '1', 'basis': 'original-stage'}`):
+  - Equation: Target A_i(K*) = (I - h*gamma*J0) K_i* - h*J0*sum_{j<i} Gamma_{ij} K_j* - h*f(t_n+c_i*h, y_n+sum_{j<i} alpha_{ij} K_j*) - h^2*gamma_i*f_t = 0; Predictor K^(0) solves with W0=L; for nu=0..sweeps-1: R(K)=b-A(K), solve (I-h*gamma*L) dK_i - h*L*sum_{j<i}(alpha_{ij}+Gamma_{ij}) dK_j = R_i(K), K <- K + (1)*dK; distinct RODAS5P main (b), embedded (btilde), quartic dense (dense_d) readouts.
+  - Ablation: sweeps=2, relaxation=1 vs sweeps=0 seed (W0=L) and protected exact-J RODAS5P.
+- **#03 `KRYLOV_TRANSPORT`** (`3031cf0ca7f9`, `{'recycle_dimension': 2, 'refresh': 'every-shift', 'inner_fraction': '1/10'}`):
+  - Equation: ARK4(3)6L[2]SA stage solve (I - sigma L) u_i = b_i with physical orthonormal basis U in R^(n x r), r <= 2, V = L U; on every shift prepare (refresh=every-shift): form C_sigma = U - sigma V, MGS-QR C_sigma = Q R, x0 = U R^-1 Q^T b, true residual r0 = b - (x0 - sigma V (R^-1 Q^T b)) verified against live operator on epoch/first-use, solve residual with solve_gmres at inner_fraction=1/10.
+  - Ablation: recycle_dimension=2 vs recycle_dimension=0 solve_gmres bypass seed at fixed inner_fraction=1/10.
+- **#04 `TRI_GARK5`** (`d4bf931c85c5`, `{'cross_ER': '1/2', 'cross_RI': '0', 'cross_IE': '0', 'clock_coupling': 'shared'}`):
+  - Equation: Y_i^q = y_n + sum_{j<i} a_ij^{qq} K_j^q + sum_{r!=q} theta_{qr} sum_{j<min(i,s_r)} (1/min(i,s_r)) K_j^r; E=DOPRI5(7), R=RODAS5P(8, state-unit K), I=ARK43(6), clock_coupling=shared
+  - Ablation: Compare against uncoupled seed (cross_ER=cross_RI=cross_IE=0) and exact coupled reference.
+- **#05 `RESIDUAL_LIFT`** (`e26bcf5ac51f`, `{'sweeps': 1, 'relaxation': '1', 'basis': 'original-stage'}`):
+  - Equation: Target A_i(K*) = (I - h*gamma*J0) K_i* - h*J0*sum_{j<i} Gamma_{ij} K_j* - h*f(t_n+c_i*h, y_n+sum_{j<i} alpha_{ij} K_j*) - h^2*gamma_i*f_t = 0; Predictor K^(0) solves with W0=L; for nu=0..sweeps-1: R(K)=b-A(K), solve (I-h*gamma*L) dK_i - h*L*sum_{j<i}(alpha_{ij}+Gamma_{ij}) dK_j = R_i(K), K <- K + (1)*dK; distinct RODAS5P main (b), embedded (btilde), quartic dense (dense_d) readouts.
+  - Ablation: sweeps=1, relaxation=1 vs sweeps=0 seed (W0=L) and protected exact-J RODAS5P.
+- **#06 `KRYLOV_TRANSPORT`** (`321a6a52ba90`, `{'recycle_dimension': 0, 'refresh': 'every-shift', 'inner_fraction': '1/5'}`):
+  - Equation: ARK4(3)6L[2]SA stage solve (I - sigma L) u_i = b_i via explicit non-recycling solve_gmres(op, IdentityPC, rhs, None, cfg, counters); inner tolerance tol_i = clamp((1/5) * (gamma/||b||_1) * rtol, 1e-13, 1e-5) * max(||b_i||_2, atol); carried_basis=none, refresh=inactive.
+  - Ablation: recycle_dimension=0, inner_fraction=1/5 vs seed (recycle_dimension=0, inner_fraction=1/10) and native linear_rtol_factor=0.005.
+- **#07 `TRI_GARK5`** (`81928231d4a9`, `{'cross_ER': '0', 'cross_RI': '1/4', 'cross_IE': '0', 'clock_coupling': 'shared'}`):
+  - Equation: Y_i^q = y_n + sum_{j<i} a_ij^{qq} K_j^q + sum_{r!=q} theta_{qr} sum_{j<min(i,s_r)} (1/min(i,s_r)) K_j^r; E=DOPRI5(7), R=RODAS5P(8, state-unit K), I=ARK43(6), clock_coupling=shared
+  - Ablation: Compare against uncoupled seed (cross_ER=cross_RI=cross_IE=0) and exact coupled reference.
+- **#08 `RESIDUAL_LIFT`** (`4dace1760f43`, `{'sweeps': 1, 'relaxation': '3/4', 'basis': 'original-stage'}`):
+  - Equation: Target A_i(K*) = (I - h*gamma*J0) K_i* - h*J0*sum_{j<i} Gamma_{ij} K_j* - h*f(t_n+c_i*h, y_n+sum_{j<i} alpha_{ij} K_j*) - h^2*gamma_i*f_t = 0; Predictor K^(0) solves with W0=L; for nu=0..sweeps-1: R(K)=b-A(K), solve (I-h*gamma*L) dK_i - h*L*sum_{j<i}(alpha_{ij}+Gamma_{ij}) dK_j = R_i(K), K <- K + (3/4)*dK; distinct RODAS5P main (b), embedded (btilde), quartic dense (dense_d) readouts.
+  - Ablation: sweeps=1, relaxation=3/4 vs sweeps=0 seed (W0=L) and protected exact-J RODAS5P.
+- **#09 `KRYLOV_TRANSPORT`** (`7c77ef6d478e`, `{'recycle_dimension': 8, 'refresh': 'every-shift', 'inner_fraction': '1/10'}`):
+  - Equation: ARK4(3)6L[2]SA stage solve (I - sigma L) u_i = b_i with physical orthonormal basis U in R^(n x r), r <= 8, V = L U; on every shift prepare (refresh=every-shift): form C_sigma = U - sigma V, MGS-QR C_sigma = Q R, x0 = U R^-1 Q^T b, true residual r0 = b - (x0 - sigma V (R^-1 Q^T b)) verified against live operator on epoch/first-use, solve residual with solve_gmres at inner_fraction=1/10.
+  - Ablation: recycle_dimension=8 vs recycle_dimension=0 solve_gmres bypass seed at fixed inner_fraction=1/10.
+- **#10 `TRI_GARK5`** (`551645613b44`, `{'cross_ER': '0', 'cross_RI': '1/2', 'cross_IE': '0', 'clock_coupling': 'shared'}`):
+  - Equation: Y_i^q = y_n + sum_{j<i} a_ij^{qq} K_j^q + sum_{r!=q} theta_{qr} sum_{j<min(i,s_r)} (1/min(i,s_r)) K_j^r; E=DOPRI5(7), R=RODAS5P(8, state-unit K), I=ARK43(6), clock_coupling=shared
+  - Ablation: Compare against uncoupled seed (cross_ER=cross_RI=cross_IE=0) and exact coupled reference.
+- **#11 `RESIDUAL_LIFT`** (`dee53f5c655b`, `{'sweeps': 2, 'relaxation': '1/2', 'basis': 'original-stage'}`):
+  - Equation: Target A_i(K*) = (I - h*gamma*J0) K_i* - h*J0*sum_{j<i} Gamma_{ij} K_j* - h*f(t_n+c_i*h, y_n+sum_{j<i} alpha_{ij} K_j*) - h^2*gamma_i*f_t = 0; Predictor K^(0) solves with W0=L; for nu=0..sweeps-1: R(K)=b-A(K), solve (I-h*gamma*L) dK_i - h*L*sum_{j<i}(alpha_{ij}+Gamma_{ij}) dK_j = R_i(K), K <- K + (1/2)*dK; distinct RODAS5P main (b), embedded (btilde), quartic dense (dense_d) readouts.
+  - Ablation: sweeps=2, relaxation=1/2 vs sweeps=0 seed (W0=L) and protected exact-J RODAS5P.
+- **#12 `KRYLOV_TRANSPORT`** (`58617e31d599`, `{'recycle_dimension': 4, 'refresh': 'every-shift', 'inner_fraction': '1/10'}`):
+  - Equation: ARK4(3)6L[2]SA stage solve (I - sigma L) u_i = b_i with physical orthonormal basis U in R^(n x r), r <= 4, V = L U; on every shift prepare (refresh=every-shift): form C_sigma = U - sigma V, MGS-QR C_sigma = Q R, x0 = U R^-1 Q^T b, true residual r0 = b - (x0 - sigma V (R^-1 Q^T b)) verified against live operator on epoch/first-use, solve residual with solve_gmres at inner_fraction=1/10.
+  - Ablation: recycle_dimension=4 vs recycle_dimension=0 solve_gmres bypass seed at fixed inner_fraction=1/10.
