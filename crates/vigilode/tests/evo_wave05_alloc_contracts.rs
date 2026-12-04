@@ -365,3 +365,183 @@ fn vg1_goal_constraint_gc06_and_seed_zero_alloc() {
         );
     }
 }
+
+#[test]
+fn vg1_c9_b2_gmres_and_nonfinite_rejection_zero_alloc() {
+    // 1. Force real GMRES linear_solve_failures >= 1 in GC-06 and GC-seed (stiff 48-dim PDE
+    //    with deliberately small gmres_max_columns=6 and large initial_step=0.25) and verify
+    //    exact (0, 0) heap allocations during retries.
+    let n = 48_usize;
+    let rate = 400.0;
+    let ode = OdeProblem::new(
+        "ALLOC-C9-B2-GMRES-REJECT",
+        n,
+        Arc::new(
+            move |t: f64, y: &[f64], out: &mut [f64]| -> CoreResult<()> {
+                for i in 0..n {
+                    let l = if i == 0 { 0.0 } else { y[i - 1] };
+                    let r = if i + 1 == n { 0.0 } else { y[i + 1] };
+                    out[i] =
+                        rate * (l - 2.0 * y[i] + r) - 0.5 * y[i] * y[i] + 0.2 * (2.0 * t).cos();
+                }
+                Ok(())
+            },
+        ),
+        None,
+        None,
+        Some(Arc::new(
+            move |_t: f64, y: &[f64], v: &[f64], out: &mut [f64]| -> CoreResult<()> {
+                for i in 0..n {
+                    let l = if i == 0 { 0.0 } else { v[i - 1] };
+                    let r = if i + 1 == n { 0.0 } else { v[i + 1] };
+                    out[i] = rate * (l - 2.0 * v[i] + r) - y[i] * v[i];
+                }
+                Ok(())
+            },
+        )),
+        Some(Arc::new(
+            move |t: f64, _y: &[f64], out: &mut [f64]| -> CoreResult<()> {
+                out.fill(-0.4 * (2.0 * t).sin());
+                Ok(())
+            },
+        )),
+        false,
+        None,
+        None,
+    )
+    .expect("ode");
+    let y0: Vec<f64> = (0..n).map(|i| 0.5 + 0.02 * (i as f64)).collect();
+    let times = vec![0.0, 0.05, 0.1];
+    let cfg = AdaptiveStepConfig {
+        rtol: 1.0e-5,
+        atol: 1.0e-8,
+        initial_step: 0.1,
+        max_attempts: 512,
+        ..AdaptiveStepConfig::default()
+    };
+
+    for (label, mut gc_cfg) in [
+        (
+            "gc-06",
+            GoalConstraintDiscreteStageConfig::candidate_06_discrete_stage(),
+        ),
+        ("gc-seed", GoalConstraintDiscreteStageConfig::seed_uniform()),
+    ] {
+        gc_cfg.gmres_restart = 6;
+        gc_cfg.gmres_max_columns = 6;
+        let mut ws = GoalConstraintDiscreteStageWorkspace::new(n, gc_cfg).expect("gc ws");
+        let mut out_states = vec![vec![0.0; n]; times.len()];
+        let mut final_out = vec![0.0; n];
+        let mut lin_fails = 0_u64;
+        let allocs = measure_allocs(|| {
+            let (_tf, counters, _st, partial, _drv) = ws
+                .integrate_sampled_into(
+                    &ode,
+                    (0.0, 0.1),
+                    &y0,
+                    &times,
+                    &cfg,
+                    &mut out_states,
+                    &mut final_out,
+                )
+                .expect("gmres reject run");
+            assert!(partial.is_none());
+            lin_fails = counters.linear_solve_failures;
+        });
+        assert!(
+            lin_fails >= 1,
+            "{label} test must trigger at least 1 GMRES rejection, got {lin_fails}"
+        );
+        assert_eq!(
+            allocs,
+            (0, 0),
+            "C9 B-2 violation: {label} allocated during GMRES rejection ({lin_fails} fails): {allocs:?}"
+        );
+    }
+
+    // 2. Force retryable NonFinite rejection inside CC-02 (returning finite 1e308 from RHS once
+    //    so frozen `eval_nonlinear_into` passes with 0 allocs and `evo_wave05.rs` detects non-finite
+    //    overflow internally via zero-alloc `StepAttemptError::Retryable(NonFinite)`) and assert (0, 0).
+    let (lp, _) = tridiag_csc(8, 20.0);
+    let call_count = Arc::new(AtomicUsize::new(0));
+    let cc_cl = call_count.clone();
+    let imex_nan = ImexSplitProblem::new(
+        "ALLOC-C9-B2-NONFINITE",
+        8,
+        true,
+        Arc::new(
+            move |_t: f64, y: &[f64], out: &mut [f64]| -> CoreResult<()> {
+                let k = cc_cl.fetch_add(1, Ordering::Relaxed);
+                if k == 20 {
+                    out.fill(1.0e308);
+                    return Ok(());
+                }
+                for (o, &yi) in out.iter_mut().zip(y.iter()) {
+                    *o = -0.2 * yi * yi;
+                }
+                Ok(())
+            },
+        ),
+    )
+    .expect("imex nan");
+    let y0_8 = vec![0.5; 8];
+    let t_8 = vec![0.0, 2.0, 4.0];
+    let mut lin = SparseDirectImexLinear::new(&lp, SparseLuPath::FlopThreshold).expect("lin");
+    let mut ws = CausalAffineChartWorkspace::new(8, CausalAffineChartConfig::candidate_02_affine())
+        .expect("cc ws");
+    let mut out_8 = vec![vec![0.0; 8]; t_8.len()];
+    let mut fin_8 = vec![0.0; 8];
+    // Warmup primes sparse LU workspace (calls 0..19; k==20 fires only in measured run below)
+    let _ = ws
+        .integrate_sampled_into(
+            &imex_nan,
+            &mut lin,
+            (0.0, 4.0),
+            &y0_8,
+            &t_8,
+            &AdaptiveStepConfig {
+                rtol: 1.0e-5,
+                atol: 1.0e-8,
+                initial_step: 2.0,
+                ..AdaptiveStepConfig::default()
+            },
+            &mut out_8,
+            &mut fin_8,
+        )
+        .expect("warmup");
+    ws.reset_for_reuse();
+    // On the measured run, k == 20 fires on stage 1 with h = 2.0 so h * 1e308 overflows to +Inf
+    // directly inside evo_wave05.rs (`!hfz.is_finite()`), exercising our zero-alloc StepAttemptError path.
+    call_count.store(19, Ordering::SeqCst);
+    let mut nf_fails = 0_u64;
+    let allocs_nf = measure_allocs(|| {
+        let (_tf, counters, _st, partial, _drv) = ws
+            .integrate_sampled_into(
+                &imex_nan,
+                &mut lin,
+                (0.0, 4.0),
+                &y0_8,
+                &t_8,
+                &AdaptiveStepConfig {
+                    rtol: 1.0e-5,
+                    atol: 1.0e-8,
+                    initial_step: 2.0,
+                    ..AdaptiveStepConfig::default()
+                },
+                &mut out_8,
+                &mut fin_8,
+            )
+            .expect("nonfinite reject run");
+        assert!(partial.is_none());
+        nf_fails = counters.nonfinite_step_failures;
+    });
+    assert!(
+        nf_fails >= 1,
+        "CC-02 test must trigger at least 1 NonFinite rejection, got {nf_fails}"
+    );
+    assert_eq!(
+        allocs_nf,
+        (0, 0),
+        "C9 B-2 violation: CC-02 allocated during NonFinite rejection: {allocs_nf:?}"
+    );
+}

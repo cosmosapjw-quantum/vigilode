@@ -706,6 +706,11 @@ fn execute_once(
         initial_step: 1.0e-3_f64.min(case.tf * 0.1),
         min_step: 1.0e-12,
         max_step: case.tf,
+        // C9 MINOR-5 documented baseline override: EVOLUTION_SSOT.json nominal
+        // caps.attempts_per_ivp = 10_000 is raised to 20_000 here solely so the
+        // cc-seed baseline completes IMEX-6@1e-9 (12,382 attempts) without an
+        // artificial incomplete failure (generous to baseline; never inflates
+        // candidate wins; H05 cc-seed 1e-8 remains honestly recorded incomplete).
         max_attempts: 20_000,
         ..AdaptiveStepConfig::default()
     };

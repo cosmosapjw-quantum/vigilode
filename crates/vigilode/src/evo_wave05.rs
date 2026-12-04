@@ -1,8 +1,8 @@
 //! Opt-in VIGILODE-EVO-v1.0 wave05 native consumers (`CAUSAL_CHART`, `DENSE_DEFECT`, `GOAL_CONSTRAINT`).
 //!
 //! Implements the three selected `W5` candidates (zero hot-loop heap allocations, strict
-//! permission enforcement, outward `directed::Interval` bounds, transactional rejection,
-//! unified clock/short-span guards) plus module-port verification witnesses:
+//! permission enforcement, sound outward `directed::Interval` enclosures, transactional rejection,
+//! unified clock/short-span/fatal-callback guards) plus module-port verification witnesses:
 //! - `#02` `CC-02` (`CausalAffineChartWorkspace`): step-local causal affine chart over
 //!   `ARK4(3)6L[2]SA` with cancellation-free scaled increments (`H_gz[i] = 4 (z_i - prev_sum)`,
 //!   `2 apply_l/step` vs `6` for `CC-seed`, optional declared [`ExponentialCofactor`]).
@@ -11,7 +11,8 @@
 //!   from `O(h^4)` to `O(h^5)` while preserving exact endpoints and L-stability.
 //! - `#06` `GC-06` (`GoalConstraintDiscreteStageWorkspace`): strict matrix-free JVP-only raw-`U`
 //!   RODAS5P (`jacobian_builds == 0`) with 8x8 discrete-stage adjoint tolerance allocation
-//!   (`allocate_transpose_stage_tolerances`) and outward residual transport majorant `B_dual`.
+//!   (`allocate_transpose_stage_tolerances`) and linearized `kappa`-parameterized outward residual
+//!   transport majorant `B_dual` with causal multi-stage fallback re-solve.
 //!
 //! Research opt-in only. Does not alter VigilODE production defaults or original G0 criteria.
 #![forbid(unsafe_code)]
@@ -20,7 +21,7 @@
 use rodas5p_core::{
     CoreError, CoreResult, DenseMatrix, LinearMethod, LinearOperator, LinearSolverConfig,
     OperatorApplicationWork, PreconditionerKind, Rodas5pCoefficients, WorkCounters,
-    directed::{Interval, add_up, check_binary64_environment, mul_up},
+    directed::{Interval, add_up, check_binary64_environment, mul_up, sub_up},
     frg_imex_algebra::{ARK4_3_6L2SA_TABLEAU, allocate_transpose_stage_tolerances},
     invariant_module::{InvariantModuleConfig, InvariantModulePlan},
     laguerre_adjoint::laguerre_adjoint_envelopes_counted,
@@ -63,18 +64,33 @@ const ARK_STAGES: usize = 6;
 const RODAS_STAGES: usize = 8;
 
 // ============================================================================
-// Shared Guards, Error Classification, Clock & Outward Interval Helpers
+// Shared Zero-Alloc Attempt Errors, Guards, Clock & Sound Outward Intervals
 // ============================================================================
 
-#[inline(always)]
-fn is_retryable_step_error(err: &CoreError) -> Option<AdaptiveFailureKind> {
-    match err {
-        CoreError::NonFinite(_) => Some(AdaptiveFailureKind::NonFinite),
-        CoreError::LinearSolve(_) => Some(AdaptiveFailureKind::LinearSolve),
-        CoreError::NonlinearSolve(_) => Some(AdaptiveFailureKind::NonlinearSolve),
-        _ => None,
+/// Zero-allocation internal error classification for step attempts (C9 B-2 fix).
+///
+/// Locally detected retryable failures (`NonFinite`, `LinearSolve`, `NonlinearSolve`)
+/// return `Retryable(AdaptiveFailureKind)` without allocating a `String`.
+enum StepAttemptError {
+    Retryable(AdaptiveFailureKind),
+    FatalCallback,
+    Fatal(CoreError),
+}
+
+impl From<CoreError> for StepAttemptError {
+    #[inline(always)]
+    fn from(err: CoreError) -> Self {
+        match err {
+            CoreError::NonFinite(_) => Self::Retryable(AdaptiveFailureKind::NonFinite),
+            CoreError::LinearSolve(_) => Self::Retryable(AdaptiveFailureKind::LinearSolve),
+            CoreError::NonlinearSolve(_) => Self::Retryable(AdaptiveFailureKind::NonlinearSolve),
+            CoreError::FatalCallback(_) => Self::FatalCallback,
+            other => Self::Fatal(other),
+        }
     }
 }
+
+type AttemptResult<T> = Result<T, StepAttemptError>;
 
 #[inline(always)]
 fn book_retryable_failure(kind: AdaptiveFailureKind, counters: &mut WorkCounters) {
@@ -84,6 +100,16 @@ fn book_retryable_failure(kind: AdaptiveFailureKind, counters: &mut WorkCounters
         AdaptiveFailureKind::LinearSolve => counters.linear_solve_failures += 1,
         AdaptiveFailureKind::NonlinearSolve => counters.nonlinear_solve_failures += 1,
         AdaptiveFailureKind::NonFinite => counters.nonfinite_step_failures += 1,
+    }
+}
+
+#[inline(always)]
+fn endpoint_match_tol(anchor: f64, span: f64) -> f64 {
+    let base = 64.0 * f64::EPSILON * anchor.abs().max(1.0);
+    if span > 0.0 {
+        base.min(0.25 * span)
+    } else {
+        base
     }
 }
 
@@ -98,8 +124,9 @@ fn validate_requested_times(t0: f64, tf: f64, requested_times: &[f64]) -> CoreRe
             "requested_times must be non-empty".into(),
         ));
     }
-    let tol0 = 64.0 * f64::EPSILON * t0.abs().max(1.0);
-    let tolf = 64.0 * f64::EPSILON * tf.abs().max(1.0);
+    let span = tf - t0;
+    let tol0 = endpoint_match_tol(t0, span);
+    let tolf = endpoint_match_tol(tf, span);
     let mut prev = f64::NEG_INFINITY;
     for &tq in requested_times {
         if !tq.is_finite() || tq < t0 - tol0 || tq > tf + tolf || tq < prev {
@@ -171,43 +198,67 @@ fn propose_ark4_step(h: f64, err: f64, accepted: bool, h_min: f64, h_max: f64) -
 }
 
 #[inline(always)]
+fn outward_theta_interval(tq: f64, t: f64, step_h: f64) -> AttemptResult<Interval> {
+    let num = Interval::point(tq)?.sub(Interval::point(t)?)?;
+    let raw = num.div(Interval::point(step_h)?)?;
+    Ok(Interval::new(
+        raw.lo.clamp(0.0, 1.0),
+        raw.hi.clamp(0.0, 1.0),
+    )?)
+}
+
+#[inline(always)]
 fn outward_affine_cubic_width(
     y0: f64,
     dv: f64,
     zd1: f64,
     zd2: f64,
     zd3: f64,
-    theta: f64,
-) -> CoreResult<f64> {
-    let th = Interval::new(theta, theta)?;
+    theta_iv: Interval,
+    cof_prim: f64,
+) -> AttemptResult<f64> {
     let iy0 = Interval::point(y0)?;
     let idv = Interval::point(dv)?;
     let i1 = Interval::point(zd1)?;
     let i2 = Interval::point(zd2)?;
     let i3 = Interval::point(zd3)?;
-    let lift = iy0.add(th.mul(idv)?)?;
-    let poly = th.mul(i1.add(th.mul(i2.add(th.mul(i3)?)?)?)?)?;
-    let total = lift.add(poly)?;
-    Ok((total.hi - total.lo).max(f64::MIN_POSITIVE))
+    let lift = iy0.add(theta_iv.mul(idv)?)?;
+    let poly = theta_iv.mul(i1.add(theta_iv.mul(i2.add(theta_iv.mul(i3)?)?)?)?)?;
+    let mut total = lift.add(poly)?;
+    if cof_prim != 0.0 {
+        total = total.add(Interval::point(cof_prim)?)?;
+    }
+    Ok(sub_up(total.hi, total.lo)?.max(f64::MIN_POSITIVE))
+}
+
+#[inline(always)]
+fn outward_quartic_interval(
+    y_old: f64,
+    y_new: f64,
+    [d0, d1, d2]: [f64; 3],
+    theta_iv: Interval,
+) -> AttemptResult<Interval> {
+    let omt = Interval::point(1.0)?.sub(theta_iv)?;
+    let iy0 = Interval::point(y_old)?;
+    let iy1 = Interval::point(y_new)?;
+    let id0 = Interval::point(d0)?;
+    let id1 = Interval::point(d1)?;
+    let id2 = Interval::point(d2)?;
+    let inner = id0.add(theta_iv.mul(id1.add(theta_iv.mul(id2)?)?)?)?;
+    Ok(omt
+        .mul(iy0)?
+        .add(theta_iv.mul(iy1.add(omt.mul(inner)?)?)?)?)
 }
 
 #[inline(always)]
 fn outward_quartic_width(
     y_old: f64,
     y_new: f64,
-    [d0, d1, d2]: [f64; 3],
-    theta: f64,
-) -> CoreResult<f64> {
-    let th = Interval::new(theta, theta)?;
-    let omt = Interval::point(1.0)?.sub(th)?;
-    let iy0 = Interval::point(y_old)?;
-    let iy1 = Interval::point(y_new)?;
-    let id0 = Interval::point(d0)?;
-    let id1 = Interval::point(d1)?;
-    let id2 = Interval::point(d2)?;
-    let inner = id0.add(th.mul(id1.add(th.mul(id2)?)?)?)?;
-    let val = omt.mul(iy0)?.add(th.mul(iy1.add(omt.mul(inner)?)?)?)?;
-    Ok((val.hi - val.lo).max(f64::MIN_POSITIVE))
+    d: [f64; 3],
+    theta_iv: Interval,
+) -> AttemptResult<f64> {
+    let val = outward_quartic_interval(y_old, y_new, d, theta_iv)?;
+    Ok(sub_up(val.hi, val.lo)?.max(f64::MIN_POSITIVE))
 }
 
 #[inline(always)]
@@ -372,6 +423,83 @@ struct CofactorRuntime {
     c_prime_0: f64,
 }
 
+impl CofactorRuntime {
+    /// Derive `c_prime_0 = C'(t0)` accurately even for `t0 > initial_time`, stiff decay rates,
+    /// or large epochs `t0` (C9 M-2 fix), without touching frozen `cofactor_chart.rs`.
+    fn calibrate(cof: ExponentialCofactor, comp: usize, t0: f64, tf: f64) -> CoreResult<Self> {
+        let v0 = cof
+            .value(t0)
+            .map_err(|m| CoreError::InvalidInput(m.into()))?;
+        let p0 = cof
+            .primitive(t0)
+            .map_err(|m| CoreError::InvalidInput(m.into()))?;
+        if v0 == 0.0 {
+            return Ok(Self {
+                cof,
+                comp,
+                v0,
+                c_prime_0: 0.0,
+            });
+        }
+        let min_dt = (64.0 * f64::EPSILON * t0.abs().max(1.0)).max(f64::MIN_POSITIVE);
+        let mut dt = (tf - t0).clamp(min_dt, 1.0e-3);
+        let mut resolved = None;
+        for _ in 0..80 {
+            let t_probe = t0 + dt;
+            if t_probe <= t0 || !t_probe.is_finite() {
+                dt *= 2.0;
+                continue;
+            }
+            let actual_dt = t_probe - t0;
+            let v1 = cof
+                .value(t_probe)
+                .map_err(|m| CoreError::InvalidInput(m.into()))?;
+            let ratio = v1 / v0;
+            if !ratio.is_finite() || ratio <= 0.0 {
+                // Decay too fast over `dt` (underflowed to 0): halve `dt`
+                let next_dt = dt * 0.5;
+                if next_dt <= 0.0 || t0 + next_dt <= t0 {
+                    break;
+                }
+                dt = next_dt;
+            } else if ratio >= 1.0 - 1.0e-12 {
+                // Decay too slow over `dt` to resolve `ln(ratio)`: double `dt`
+                dt *= 2.0;
+                if !dt.is_finite() {
+                    break;
+                }
+            } else {
+                let p1 = cof
+                    .primitive(t_probe)
+                    .map_err(|m| CoreError::InvalidInput(m.into()))?;
+                let dp = p1 - p0;
+                let rate = -ratio.ln() / actual_dt;
+                let denom = -(-rate * actual_dt).exp_m1();
+                if rate.is_finite() && denom.is_finite() && denom > 0.0 && dp.is_finite() {
+                    let cp0 = rate * (dp / denom);
+                    if cp0.is_finite() {
+                        resolved = Some(cp0);
+                        break;
+                    }
+                }
+                break;
+            }
+        }
+        let c_prime_0 = resolved.ok_or_else(|| {
+            CoreError::InvalidInput(
+                "unable to resolve ExponentialCofactor derivative C'(t0) within binary64 range"
+                    .into(),
+            )
+        })?;
+        Ok(Self {
+            cof,
+            comp,
+            v0,
+            c_prime_0,
+        })
+    }
+}
+
 /// Zero-allocation workspace for wave05 `CAUSAL_CHART` (`CC-02` and `CC-seed`).
 pub struct CausalAffineChartWorkspace {
     n: usize,
@@ -410,6 +538,11 @@ impl CausalAffineChartWorkspace {
         if dimension == 0 {
             return Err(CoreError::Dimension(
                 "CausalAffineChartWorkspace requires positive dimension".into(),
+            ));
+        }
+        if config.cofactor.is_some() != config.cofactor_component.is_some() {
+            return Err(CoreError::InvalidInput(
+                "cofactor and cofactor_component must both be Some or both be None".into(),
             ));
         }
         if let Some(comp) = config.cofactor_component
@@ -474,16 +607,16 @@ impl CausalAffineChartWorkspace {
         cof_rt: Option<CofactorRuntime>,
         cof_l_col: &[f64],
         counters: &mut WorkCounters,
-    ) -> CoreResult<()> {
+    ) -> AttemptResult<()> {
         if let Some(rt) = cof_rt {
             let prim = rt
                 .cof
                 .primitive(t)
-                .map_err(|m| CoreError::InvalidInput(m.into()))?;
+                .map_err(|_| StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite))?;
             let val = rt
                 .cof
                 .value(t)
-                .map_err(|m| CoreError::InvalidInput(m.into()))?;
+                .map_err(|_| StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite))?;
             let c_prime = if rt.v0 != 0.0 {
                 rt.c_prime_0 * (val / rt.v0)
             } else {
@@ -493,7 +626,7 @@ impl CausalAffineChartWorkspace {
             phys_scratch[rt.comp] = rt
                 .cof
                 .physical_slow(t, state_reduced[rt.comp])
-                .map_err(|m| CoreError::NonFinite(m.into()))?;
+                .map_err(|_| StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite))?;
             problem.eval_nonlinear_into(t, phys_scratch, out, counters)?;
             for (o, &lc) in out.iter_mut().zip(cof_l_col.iter()) {
                 *o += prim * lc;
@@ -501,7 +634,8 @@ impl CausalAffineChartWorkspace {
             out[rt.comp] -= c_prime;
             Ok(())
         } else {
-            problem.eval_nonlinear_into(t, state_reduced, out, counters)
+            problem.eval_nonlinear_into(t, state_reduced, out, counters)?;
+            Ok(())
         }
     }
 
@@ -511,20 +645,27 @@ impl CausalAffineChartWorkspace {
         reduced: &[f64],
         dst: &mut [f64],
         cof_rt: Option<CofactorRuntime>,
-    ) -> CoreResult<()> {
-        dst.copy_from_slice(reduced);
+    ) -> AttemptResult<()> {
         if let Some(rt) = cof_rt {
-            dst[rt.comp] = rt
+            let phys_c = rt
                 .cof
                 .physical_slow(t, reduced[rt.comp])
-                .map_err(|m| CoreError::NonFinite(m.into()))?;
-        }
-        if dst.iter().all(|v| v.is_finite()) {
+                .map_err(|_| StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite))?;
+            if !phys_c.is_finite() {
+                return Err(StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite));
+            }
+            if !reduced.iter().all(|v| v.is_finite()) {
+                return Err(StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite));
+            }
+            dst.copy_from_slice(reduced);
+            dst[rt.comp] = phys_c;
             Ok(())
         } else {
-            Err(CoreError::NonFinite(
-                "CC-02 reconstructed non-finite physical state".into(),
-            ))
+            if !reduced.iter().all(|v| v.is_finite()) {
+                return Err(StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite));
+            }
+            dst.copy_from_slice(reduced);
+            Ok(())
         }
     }
 
@@ -539,7 +680,7 @@ impl CausalAffineChartWorkspace {
         rtol: f64,
         cof_rt: Option<CofactorRuntime>,
         counters: &mut WorkCounters,
-    ) -> CoreResult<f64> {
+    ) -> AttemptResult<f64> {
         let n = self.n;
         let tab = &ARK4_3_6L2SA_TABLEAU;
         let shift = h * tab.gamma;
@@ -549,7 +690,6 @@ impl CausalAffineChartWorkspace {
             self.prepared = true;
             self.prepared_shift_bits = shift.to_bits();
         }
-        // Stage 0: L y_cur, N(t, y_cur)
         linear.apply_l(t, &self.y_cur, &mut self.l0, counters)?;
         Self::eval_nonlinear_chart(
             problem,
@@ -565,7 +705,6 @@ impl CausalAffineChartWorkspace {
             self.h_gz[c] = h * self.l0[c];
             self.h_fz[c] = h * self.n0[c];
         }
-        // Stages 1..5
         for i in 1..ARK_STAGES {
             self.z_stage.copy_from_slice(&self.y_cur);
             for j in 0..i {
@@ -578,9 +717,7 @@ impl CausalAffineChartWorkspace {
             }
             linear.solve_shifted_into(&self.z_stage, &mut self.prev_sum, lin_tol, counters)?;
             if !self.prev_sum.iter().all(|v| v.is_finite()) {
-                return Err(CoreError::NonFinite(
-                    "CC-seed stage solve non-finite".into(),
-                ));
+                return Err(StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite));
             }
             let off_i = i * n;
             let ti = t + tab.c[i] * h;
@@ -599,16 +736,25 @@ impl CausalAffineChartWorkspace {
                 let hg = h * self.l_dv[c];
                 let hf = h * self.n_stage[c];
                 if !hg.is_finite() || !hf.is_finite() {
-                    return Err(CoreError::NonFinite(
-                        "CC-seed stage derivative non-finite".into(),
-                    ));
+                    return Err(StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite));
                 }
                 self.h_gz[off_i + c] = hg;
                 self.h_fz[off_i + c] = hf;
             }
         }
-        // Endpoint, embedded error, and cubic dense coefficients (dv == 0)
         self.dv.fill(0.0);
+        let (cof_p_old, cof_p_new) = if let Some(rt) = cof_rt {
+            (
+                rt.cof
+                    .primitive(t)
+                    .map_err(|_| StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite))?,
+                rt.cof
+                    .primitive(t + h)
+                    .map_err(|_| StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite))?,
+            )
+        } else {
+            (0.0, 0.0)
+        };
         let mut sum_sq = 0.0_f64;
         for c in 0..n {
             let mut inc = 0.0;
@@ -631,16 +777,21 @@ impl CausalAffineChartWorkspace {
                 || !d2.is_finite()
                 || !d3.is_finite()
             {
-                return Err(CoreError::NonFinite(
-                    "CC-seed endpoint or dense non-finite".into(),
-                ));
+                return Err(StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite));
             }
             self.y_trial[c] = yn;
             self.y_err[c] = err_c;
             self.zd1[c] = d1;
             self.zd2[c] = d2;
             self.zd3[c] = d3;
-            let sc = atol + rtol * self.y_cur[c].abs().max(yn.abs());
+            let (mag_old, mag_new) = if let Some(rt) = cof_rt
+                && c == rt.comp
+            {
+                ((self.y_cur[c] + cof_p_old).abs(), (yn + cof_p_new).abs())
+            } else {
+                (self.y_cur[c].abs(), yn.abs())
+            };
+            let sc = atol + rtol * mag_old.max(mag_new);
             let z = scaled_error_component(err_c, sc);
             sum_sq += z * z;
         }
@@ -659,11 +810,11 @@ impl CausalAffineChartWorkspace {
         cof_rt: Option<CofactorRuntime>,
         counters: &mut WorkCounters,
         stats: &mut CausalAffineChartStats,
-    ) -> CoreResult<f64> {
+    ) -> AttemptResult<f64> {
         let n = self.n;
         let tab = &ARK4_3_6L2SA_TABLEAU;
-        let gamma = tab.gamma; // exact 0.25
-        let inv_gamma = 1.0 / gamma; // exact 4.0
+        let gamma = tab.gamma;
+        let inv_gamma = 1.0 / gamma;
         let shift = h * gamma;
         let lin_tol = (1.0e-12 * rtol.min(1.0)).max(16.0 * f64::EPSILON);
         if !self.prepared || self.prepared_shift_bits != shift.to_bits() {
@@ -671,7 +822,6 @@ impl CausalAffineChartWorkspace {
             self.prepared = true;
             self.prepared_shift_bits = shift.to_bits();
         }
-        // 1. Evaluate L_0 = L y_cur and N_0 = N(t, y_cur) (1st apply_l)
         linear.apply_l(t, &self.y_cur, &mut self.l0, counters)?;
         Self::eval_nonlinear_chart(
             problem,
@@ -684,15 +834,12 @@ impl CausalAffineChartWorkspace {
             counters,
         )?;
 
-        // 2. Strictly causal source slope increment h^2 * sigma_1
         if self.has_prev_step && self.prev_h > 0.0 {
             let ratio = h / self.prev_h;
             for c in 0..n {
                 let s1 = ratio * (h * (self.n0[c] - self.prev_n0[c]));
                 if !s1.is_finite() {
-                    return Err(CoreError::NonFinite(
-                        "CC-02 reused causal source slope non-finite".into(),
-                    ));
+                    return Err(StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite));
                 }
                 self.h2_sig1[c] = s1;
             }
@@ -702,9 +849,7 @@ impl CausalAffineChartWorkspace {
             }
             linear.solve_shifted_into(&self.prev_sum, &mut self.z_stage, lin_tol, counters)?;
             if !self.z_stage.iter().all(|v| v.is_finite()) {
-                return Err(CoreError::NonFinite(
-                    "CC-02 initial causal probe non-finite".into(),
-                ));
+                return Err(StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite));
             }
             Self::eval_nonlinear_chart(
                 problem,
@@ -719,43 +864,36 @@ impl CausalAffineChartWorkspace {
             for c in 0..n {
                 let s1 = (h * inv_gamma) * (self.n_stage[c] - self.n0[c]);
                 if !s1.is_finite() {
-                    return Err(CoreError::NonFinite(
-                        "CC-02 initial causal slope increment non-finite".into(),
-                    ));
+                    return Err(StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite));
                 }
                 self.h2_sig1[c] = s1;
             }
             stats.initial_causal_probes += 1;
         }
 
-        // 3. Affine drift solve: (I - shift*L) dv = h*(L_0 + N_0) + gamma * h^2 * sigma_1
         for c in 0..n {
             let rhs_c = h * (self.l0[c] + self.n0[c]) + gamma * self.h2_sig1[c];
             if !rhs_c.is_finite() {
-                return Err(CoreError::NonFinite("CC-02 drift RHS non-finite".into()));
+                return Err(StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite));
             }
             self.prev_sum[c] = rhs_c;
         }
         linear.solve_shifted_into(&self.prev_sum, &mut self.dv, lin_tol, counters)?;
         if !self.dv.iter().all(|v| v.is_finite()) {
-            return Err(CoreError::NonFinite(
-                "CC-02 affine drift dv non-finite".into(),
-            ));
+            return Err(StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite));
         }
 
-        // 4. Single drift matvec L_dv = L dv (2nd and FINAL apply_l of the entire step!)
         linear.apply_l(t, &self.dv, &mut self.l_dv, counters)?;
         for c in 0..n {
             let slope = h * self.l_dv[c] + self.h2_sig1[c];
             if !slope.is_finite() {
-                return Err(CoreError::NonFinite("CC-02 h_r_slope non-finite".into()));
+                return Err(StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite));
             }
             self.h_r_slope[c] = slope;
             self.h_gz[c] = -gamma * slope;
             self.h_fz[c] = 0.0;
         }
 
-        // 5. Cancellation-free scaled-increment ARK4(3)6L[2]SA stages i = 1..5
         for i in 1..ARK_STAGES {
             let ci = tab.c[i];
             let ci_minus_g = ci - gamma;
@@ -779,9 +917,7 @@ impl CausalAffineChartWorkspace {
                 let hgz = (zi - self.prev_sum[c]) * inv_gamma;
                 let up = self.y_cur[c] + ci * self.dv[c] + zi;
                 if !zi.is_finite() || !hgz.is_finite() || !up.is_finite() {
-                    return Err(CoreError::NonFinite(
-                        "CC-02 stage z_i or H_gz non-finite".into(),
-                    ));
+                    return Err(StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite));
                 }
                 self.h_gz[off_i + c] = hgz;
                 self.n_stage[c] = up;
@@ -799,13 +935,25 @@ impl CausalAffineChartWorkspace {
             for c in 0..n {
                 let hfz = h * (self.z_stage[c] - self.n0[c]) - ci * self.h2_sig1[c];
                 if !hfz.is_finite() {
-                    return Err(CoreError::NonFinite("CC-02 stage H_fz non-finite".into()));
+                    return Err(StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite));
                 }
                 self.h_fz[off_i + c] = hfz;
             }
         }
 
-        // 6. Endpoint y_{n+1} = (y_n + dv) + z_{n+1}, embedded error, and cubic dense z(theta)
+        let (cof_p_old, cof_p_new) = if let Some(rt) = cof_rt {
+            (
+                rt.cof
+                    .primitive(t)
+                    .map_err(|_| StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite))?,
+                rt.cof
+                    .primitive(t + h)
+                    .map_err(|_| StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite))?,
+            )
+        } else {
+            (0.0, 0.0)
+        };
+
         let mut sum_sq = 0.0_f64;
         for c in 0..n {
             let mut z_end = 0.0;
@@ -828,16 +976,21 @@ impl CausalAffineChartWorkspace {
                 || !d2.is_finite()
                 || !d3.is_finite()
             {
-                return Err(CoreError::NonFinite(
-                    "CC-02 endpoint or dense non-finite".into(),
-                ));
+                return Err(StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite));
             }
             self.y_trial[c] = yn;
             self.y_err[c] = err_c;
             self.zd1[c] = d1;
             self.zd2[c] = d2;
             self.zd3[c] = d3;
-            let sc = atol + rtol * self.y_cur[c].abs().max(yn.abs());
+            let (mag_old, mag_new) = if let Some(rt) = cof_rt
+                && c == rt.comp
+            {
+                ((self.y_cur[c] + cof_p_old).abs(), (yn + cof_p_new).abs())
+            } else {
+                (self.y_cur[c].abs(), yn.abs())
+            };
+            let sc = atol + rtol * mag_old.max(mag_new);
             let z = scaled_error_component(err_c, sc);
             sum_sq += z * z;
         }
@@ -892,37 +1045,11 @@ impl CausalAffineChartWorkspace {
         let cof_rt = if let (Some(cof), Some(comp)) =
             (self.config.cofactor, self.config.cofactor_component)
         {
-            let v0 = cof
-                .value(t0)
-                .map_err(|m| CoreError::InvalidInput(m.into()))?;
-            let dt_probe = (tf - t0).clamp(1.0e-9, 1.0e-3);
-            let t_probe = t0 + dt_probe;
-            let v1 = cof
-                .value(t_probe)
-                .map_err(|m| CoreError::InvalidInput(m.into()))?;
-            let p1 = cof
-                .primitive(t_probe)
-                .map_err(|m| CoreError::InvalidInput(m.into()))?;
-            let c_prime_0 = if v0 != 0.0 && v1 != 0.0 && (v1 / v0) > 0.0 && (v1 / v0) < 1.0 {
-                let rate = -(v1 / v0).ln() / dt_probe;
-                let denom = -(-rate * dt_probe).exp_m1();
-                if denom.abs() > 0.0 {
-                    rate * (p1 / denom)
-                } else {
-                    p1 / dt_probe
-                }
-            } else {
-                p1 / dt_probe
-            };
+            let rt = CofactorRuntime::calibrate(cof, comp, t0, tf)?;
             self.cof_unit.fill(0.0);
             self.cof_unit[comp] = 1.0;
             linear.apply_l(t0, &self.cof_unit, &mut self.cof_l_col, &mut counters)?;
-            Some(CofactorRuntime {
-                cof,
-                comp,
-                v0,
-                c_prime_0,
-            })
+            Some(rt)
         } else {
             None
         };
@@ -938,16 +1065,18 @@ impl CausalAffineChartWorkspace {
         self.has_prev_step = false;
         self.prev_h = 0.0;
 
+        let span = tf - t0;
+        let tol0 = endpoint_match_tol(t0, span);
+        let tolf = endpoint_match_tol(tf, span);
         let mut next_sample = 0_usize;
-        let tol0 = 64.0 * f64::EPSILON * t0.abs().max(1.0);
         while next_sample < requested_times.len() && requested_times[next_sample] <= t0 + tol0 {
-            Self::write_physical_state(t0, &self.y_cur, &mut out_states[next_sample], cof_rt)?;
+            Self::write_physical_state(t0, &self.y_cur, &mut out_states[next_sample], cof_rt)
+                .map_err(|_| CoreError::NonFinite("initial physical state non-finite".into()))?;
             next_sample += 1;
             stats.emitted_samples += 1;
         }
 
         let mut t = t0;
-        let span = tf - t0;
         let h_max = adaptive.max_step;
         let h_min = adaptive.min_step;
         let mut h = if span > 0.0 {
@@ -990,8 +1119,139 @@ impl CausalAffineChartWorkspace {
             };
             let err = match step_res {
                 Ok(e) => e,
-                Err(e) => {
-                    if let Some(kind) = is_retryable_step_error(&e) {
+                Err(StepAttemptError::Retryable(kind)) => {
+                    last_failure = Some(kind);
+                    stats.rejected_steps += 1;
+                    book_retryable_failure(kind, &mut counters);
+                    if step_h <= h_min {
+                        stop_reason = Some(DriverStopReason::MinimumStep);
+                        break;
+                    }
+                    h = (step_h * 0.25).clamp(h_min, h_max);
+                    continue;
+                }
+                Err(StepAttemptError::FatalCallback) => {
+                    stop_reason = Some(DriverStopReason::FatalCallback);
+                    break;
+                }
+                Err(StepAttemptError::Fatal(e)) => return Err(e),
+            };
+
+            if err.is_finite() && err <= 1.0 {
+                // Transactional two-phase dense validation + emission (C9 M-1 & M-4 fix)
+                let emit_res: AttemptResult<(usize, f64)> = (|| {
+                    // Phase A: verify every requested sample & interval bound before writing `out_states`
+                    let mut count = 0_usize;
+                    let mut step_max_bound = 0.0_f64;
+                    while next_sample + count < requested_times.len() {
+                        let idx = next_sample + count;
+                        let tq = requested_times[idx];
+                        if tq > t_next + if t_next == tf { tolf } else { 0.0 } {
+                            break;
+                        }
+                        if ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next {
+                            if let Some(rt) = cof_rt {
+                                let pv = rt
+                                    .cof
+                                    .physical_slow(t_next, self.y_trial[rt.comp])
+                                    .map_err(|_| {
+                                        StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite)
+                                    })?;
+                                if !pv.is_finite() {
+                                    return Err(StepAttemptError::Retryable(
+                                        AdaptiveFailureKind::NonFinite,
+                                    ));
+                                }
+                            }
+                        } else if tq > t {
+                            let theta = ((tq - t) / step_h).clamp(0.0, 1.0);
+                            let theta_iv = outward_theta_interval(tq, t, step_h)?;
+                            let cof_prim = if let Some(rt) = cof_rt {
+                                rt.cof.primitive(tq).map_err(|_| {
+                                    StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite)
+                                })?
+                            } else {
+                                0.0
+                            };
+                            for c in 0..n {
+                                let val = (self.y_cur[c] + theta * self.dv[c])
+                                    + theta
+                                        * (self.zd1[c]
+                                            + theta * (self.zd2[c] + theta * self.zd3[c]));
+                                if !val.is_finite() {
+                                    return Err(StepAttemptError::Retryable(
+                                        AdaptiveFailureKind::NonFinite,
+                                    ));
+                                }
+                                let c_prim = if let Some(rt) = cof_rt
+                                    && c == rt.comp
+                                {
+                                    let pv = rt.cof.physical_slow(tq, val).map_err(|_| {
+                                        StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite)
+                                    })?;
+                                    if !pv.is_finite() {
+                                        return Err(StepAttemptError::Retryable(
+                                            AdaptiveFailureKind::NonFinite,
+                                        ));
+                                    }
+                                    cof_prim
+                                } else {
+                                    0.0
+                                };
+                                let w = outward_affine_cubic_width(
+                                    self.y_cur[c],
+                                    self.dv[c],
+                                    self.zd1[c],
+                                    self.zd2[c],
+                                    self.zd3[c],
+                                    theta_iv,
+                                    c_prim,
+                                )?;
+                                step_max_bound = step_max_bound.max(w);
+                            }
+                        }
+                        count += 1;
+                    }
+                    // Phase B: write validated samples into `out_states` (infallible)
+                    for offset in 0..count {
+                        let idx = next_sample + offset;
+                        let tq = requested_times[idx];
+                        if ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next {
+                            Self::write_physical_state(
+                                t_next,
+                                &self.y_trial,
+                                &mut out_states[idx],
+                                cof_rt,
+                            )?;
+                        } else if tq <= t {
+                            Self::write_physical_state(
+                                t,
+                                &self.y_cur,
+                                &mut out_states[idx],
+                                cof_rt,
+                            )?;
+                        } else {
+                            let theta = ((tq - t) / step_h).clamp(0.0, 1.0);
+                            for c in 0..n {
+                                self.u_phys[c] = (self.y_cur[c] + theta * self.dv[c])
+                                    + theta
+                                        * (self.zd1[c]
+                                            + theta * (self.zd2[c] + theta * self.zd3[c]));
+                            }
+                            Self::write_physical_state(
+                                tq,
+                                &self.u_phys,
+                                &mut out_states[idx],
+                                cof_rt,
+                            )?;
+                        }
+                    }
+                    Ok((count, step_max_bound))
+                })();
+
+                let (staged_count, step_max_bound) = match emit_res {
+                    Ok(v) => v,
+                    Err(StepAttemptError::Retryable(kind)) => {
                         last_failure = Some(kind);
                         stats.rejected_steps += 1;
                         book_retryable_failure(kind, &mut counters);
@@ -1002,55 +1262,12 @@ impl CausalAffineChartWorkspace {
                         h = (step_h * 0.25).clamp(h_min, h_max);
                         continue;
                     }
-                    return Err(e);
-                }
-            };
-
-            if err <= 1.0 {
-                let mut staged_count = 0_usize;
-                let mut step_max_bound = 0.0_f64;
-                let tolf = 64.0 * f64::EPSILON * tf.abs().max(1.0);
-                while next_sample + staged_count < requested_times.len() {
-                    let idx = next_sample + staged_count;
-                    let tq = requested_times[idx];
-                    if tq > t_next + if t_next == tf { tolf } else { 0.0 } {
+                    Err(StepAttemptError::FatalCallback) => {
+                        stop_reason = Some(DriverStopReason::FatalCallback);
                         break;
                     }
-                    if ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next {
-                        Self::write_physical_state(
-                            t_next,
-                            &self.y_trial,
-                            &mut out_states[idx],
-                            cof_rt,
-                        )?;
-                    } else if tq <= t {
-                        Self::write_physical_state(t, &self.y_cur, &mut out_states[idx], cof_rt)?;
-                    } else {
-                        let theta = ((tq - t) / step_h).clamp(0.0, 1.0);
-                        for c in 0..n {
-                            let val = (self.y_cur[c] + theta * self.dv[c])
-                                + theta
-                                    * (self.zd1[c] + theta * (self.zd2[c] + theta * self.zd3[c]));
-                            if !val.is_finite() {
-                                return Err(CoreError::NonFinite(
-                                    "CC-02 dense evaluation non-finite".into(),
-                                ));
-                            }
-                            self.u_phys[c] = val;
-                            let w = outward_affine_cubic_width(
-                                self.y_cur[c],
-                                self.dv[c],
-                                self.zd1[c],
-                                self.zd2[c],
-                                self.zd3[c],
-                                theta,
-                            )?;
-                            step_max_bound = step_max_bound.max(w);
-                        }
-                        Self::write_physical_state(tq, &self.u_phys, &mut out_states[idx], cof_rt)?;
-                    }
-                    staged_count += 1;
-                }
+                    Err(StepAttemptError::Fatal(e)) => return Err(e),
+                };
 
                 if self.config.mode == CausalChartMode::AffineCausal && self.has_prev_step {
                     stats.reuse_slope_steps += 1;
@@ -1070,9 +1287,14 @@ impl CausalAffineChartWorkspace {
                     .max(step_max_bound.max(f64::MIN_POSITIVE));
                 h = propose_ark4_step(step_h, err, true, h_min, h_max);
             } else {
-                last_failure = Some(AdaptiveFailureKind::LocalError);
+                let kind = if err.is_finite() {
+                    AdaptiveFailureKind::LocalError
+                } else {
+                    AdaptiveFailureKind::NonFinite
+                };
+                last_failure = Some(kind);
                 stats.rejected_steps += 1;
-                book_retryable_failure(AdaptiveFailureKind::LocalError, &mut counters);
+                book_retryable_failure(kind, &mut counters);
                 if step_h <= h_min {
                     stop_reason = Some(DriverStopReason::MinimumStep);
                     break;
@@ -1081,11 +1303,14 @@ impl CausalAffineChartWorkspace {
             }
         }
 
+        // Write physical state first so DriverPartial.y is always physical (C9 M-3 fix)
+        Self::write_physical_state(t, &self.y_cur, final_state_out, cof_rt)
+            .map_err(|_| CoreError::NonFinite("final physical state non-finite".into()))?;
         let partial = if t < tf {
             let reason = stop_reason.unwrap_or(DriverStopReason::AttemptBudget);
             Some(DriverPartial {
                 t,
-                y: self.y_cur.clone(),
+                y: final_state_out.to_vec(),
                 reason,
                 last_failure,
                 h_next: None,
@@ -1093,7 +1318,6 @@ impl CausalAffineChartWorkspace {
         } else {
             None
         };
-        Self::write_physical_state(t, &self.y_cur, final_state_out, cof_rt)?;
         Ok((t, counters, stats, partial, driver))
     }
 
@@ -1144,6 +1368,8 @@ pub struct QuinticLiftBasis {
     pub gamma: f64,
     /// Stiff-limit quartic dense coefficients `d_inf = H * (I + A)^{-1} (c^4 / 24)`.
     pub d_inf: [f64; 3],
+    /// Certified outward interval enclosures of `d_inf`.
+    pub d_inf_iv: [Interval; 3],
     /// Midpoint value `S_4(1/2)` of the universal stiff-order-4 dense residual polynomial.
     pub s4_half: f64,
     /// Outward interval enclosure of `S_4(1/2)`.
@@ -1172,7 +1398,7 @@ impl QuinticLiftBasis {
             }
             u_iv[i] = rhs;
         }
-        let mut d_iv = [Interval::point(0.0)?; 3];
+        let mut d_inf_iv = [Interval::point(0.0)?; 3];
         let mut d_inf = [0.0; 3];
         for r in 0..3 {
             let mut acc = Interval::point(0.0)?;
@@ -1180,14 +1406,14 @@ impl QuinticLiftBasis {
                 let hrj = Interval::point(coeffs.dense_h[(r, j)])?;
                 acc = acc.add(hrj.mul(uj)?)?;
             }
-            d_iv[r] = acc;
+            d_inf_iv[r] = acc;
             d_inf[r] = 0.5 * (acc.lo + acc.hi);
         }
         let half = Interval::point(0.5)?;
         let quarter = Interval::point(0.25)?;
         let tail = Interval::point(7.0)?.div(Interval::point(384.0)?)?;
         let s4_half_interval = quarter
-            .mul(d_iv[0].add(half.mul(d_iv[1].add(half.mul(d_iv[2])?)?)?)?)?
+            .mul(d_inf_iv[0].add(half.mul(d_inf_iv[1].add(half.mul(d_inf_iv[2])?)?)?)?)?
             .add(tail)?;
         if s4_half_interval.lo <= 0.0 && s4_half_interval.hi >= 0.0 {
             return Err(CoreError::Coefficients(
@@ -1198,6 +1424,7 @@ impl QuinticLiftBasis {
         Ok(Self {
             gamma: coeffs.gamma,
             d_inf,
+            d_inf_iv,
             s4_half,
             s4_half_interval,
         })
@@ -1233,19 +1460,34 @@ impl QuinticLiftBasis {
         d: [f64; 3],
         e_half: f64,
         e_half_2: f64,
-        theta: f64,
-    ) -> CoreResult<f64> {
-        let base_w = outward_quartic_width(y_old, y_new, d, theta)?;
-        let q = Interval::point(self.q_stiff(theta))?;
-        let b5 = Interval::point(Self::b5(theta))?;
-        let two_g = Interval::point(2.0 * self.gamma)?;
+        theta_iv: Interval,
+    ) -> AttemptResult<f64> {
+        let p4_iv = outward_quartic_interval(y_old, y_new, d, theta_iv)?;
+        let omt = Interval::point(1.0)?.sub(theta_iv)?;
+        let th2 = theta_iv.mul(theta_iv)?;
+        let th4 = th2.mul(th2)?;
+        let s4_poly =
+            theta_iv
+                .mul(omt)?
+                .mul(self.d_inf_iv[0].add(
+                    theta_iv.mul(self.d_inf_iv[1].add(theta_iv.mul(self.d_inf_iv[2])?)?)?,
+                )?)?;
+        let s4_tail = theta_iv.sub(th4)?.div(Interval::point(24.0)?)?;
+        let s4_iv = s4_poly.add(s4_tail)?;
+        let neg_s4 = Interval::point(0.0)?.sub(s4_iv)?;
+        let q_iv = neg_s4.div(self.s4_half_interval)?;
+        let omt2 = omt.mul(omt)?;
+        let b5_iv = Interval::point(32.0)?
+            .mul(th2)?
+            .mul(omt2)?
+            .mul(theta_iv.sub(Interval::point(0.5)?)?)?;
+        let two_g = Interval::point(2.0)?.mul(Interval::point(self.gamma)?)?;
         let ie1 = Interval::point(e_half)?;
         let ie2 = Interval::point(e_half_2)?;
-        let term1 = two_g.mul(q)?.mul(ie1.sub(ie2)?)?;
-        let term2 = b5.mul(ie2)?;
-        let corr = term1.sub(term2)?;
-        let total = add_up(base_w, (corr.hi - corr.lo).max(f64::MIN_POSITIVE))?;
-        Ok(total)
+        let term1 = two_g.mul(q_iv)?.mul(ie1.sub(ie2)?)?;
+        let term2 = b5_iv.mul(ie2)?;
+        let p5_iv = p4_iv.add(term1.sub(term2)?)?;
+        Ok(sub_up(p5_iv.hi, p5_iv.lo)?.max(f64::MIN_POSITIVE))
     }
 }
 
@@ -1258,7 +1500,7 @@ pub struct DenseDefectQuinticConfig {
     pub filter_w: bool,
     /// Midpoint defect probe location (`0.5`).
     pub probe_theta: f64,
-    /// Midpoint defect probe weight (`0.5`).
+    /// Midpoint defect probe weight (`0.5` required when `enable_quintic_lift == true`).
     pub probe_weight: f64,
 }
 
@@ -1295,9 +1537,18 @@ impl DenseDefectQuinticConfig {
                 "DD-04 quintic lift requires midpoint probe_theta = 0.5".into(),
             ));
         }
-        if !(self.probe_weight.is_finite() && self.probe_weight > 0.0 && self.probe_weight <= 1.0) {
+        if self.enable_quintic_lift {
+            if !(self.probe_weight.is_finite() && (self.probe_weight - 0.5).abs() <= 1.0e-12) {
+                return Err(CoreError::InvalidInput(
+                    "DD-04 quintic lift requires probe_weight = 0.5".into(),
+                ));
+            }
+        } else if !(self.probe_weight.is_finite()
+            && self.probe_weight > 0.0
+            && self.probe_weight <= 1.0)
+        {
             return Err(CoreError::InvalidInput(
-                "DD-04 probe_weight must lie in (0, 1]".into(),
+                "DD-seed probe_weight must lie in (0, 1]".into(),
             ));
         }
         Ok(())
@@ -1505,8 +1756,10 @@ impl DenseDefectQuinticRunner {
         let mut counters = WorkCounters::default();
         let mut stats = DenseDefectQuinticStats::default();
         let mut controller = AdaptiveControllerState::default();
+        let span = tf - t0;
+        let tol0 = endpoint_match_tol(t0, span);
+        let tolf = endpoint_match_tol(tf, span);
         let mut next_sample = 0_usize;
-        let tol0 = 64.0 * f64::EPSILON * t0.abs().max(1.0);
         while next_sample < requested_times.len() && requested_times[next_sample] <= t0 + tol0 {
             out_states[next_sample].copy_from_slice(&self.y_cur);
             next_sample += 1;
@@ -1514,7 +1767,6 @@ impl DenseDefectQuinticRunner {
         }
 
         let mut t = t0;
-        let span = tf - t0;
         let h_max = adaptive.max_step;
         let h_min = adaptive.min_step;
         let mut h = if span > 0.0 {
@@ -1537,7 +1789,7 @@ impl DenseDefectQuinticRunner {
             }
             attempts += 1;
 
-            let attempt_res: CoreResult<(f64, f64, f64)> = (|| {
+            let attempt_res: AttemptResult<(f64, f64, f64)> = (|| {
                 if !fresh_state {
                     problem.eval_rhs_into(t, &self.y_cur, &mut self.f0, &mut counters)?;
                     if problem.autonomous {
@@ -1554,7 +1806,7 @@ impl DenseDefectQuinticRunner {
                 let shift = step_h * self.gamma;
                 let inv_h_gamma = 1.0 / shift;
                 if !inv_h_gamma.is_finite() {
-                    return Err(CoreError::NonFinite("inv_h_gamma non-finite".into()));
+                    return Err(StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite));
                 }
                 self.client.factor(inv_h_gamma, &mut counters)?;
                 self.prepared = true;
@@ -1604,14 +1856,13 @@ impl DenseDefectQuinticRunner {
                     self.client
                         .solve_in_place(&mut self.stage_rhs, &mut counters)?;
                     if !self.stage_rhs.iter().all(|v| v.is_finite()) {
-                        return Err(CoreError::LinearSolve(
-                            "RODAS5P stage solve non-finite".into(),
+                        return Err(StepAttemptError::Retryable(
+                            AdaptiveFailureKind::LinearSolve,
                         ));
                     }
                     self.u[i * n..(i + 1) * n].copy_from_slice(&self.stage_rhs);
                 }
 
-                // Endpoint & embedded error (U_7)
                 let mut err_sq = 0.0_f64;
                 let u7_off = (RODAS_STAGES - 1) * n;
                 for c in 0..n {
@@ -1623,7 +1874,7 @@ impl DenseDefectQuinticRunner {
                         }
                     }
                     if !sum.is_finite() {
-                        return Err(CoreError::NonFinite("RODAS5P y_new non-finite".into()));
+                        return Err(StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite));
                     }
                     self.y_new[c] = sum;
                     let sc = adaptive.atol + adaptive.rtol * self.y_cur[c].abs().max(sum.abs());
@@ -1632,7 +1883,6 @@ impl DenseDefectQuinticRunner {
                 }
                 let err_end = (err_sq / (n as f64)).sqrt();
 
-                // W-filtered midpoint defect probe E_{1/2} = (I - h gamma J_0)^{-1}(omega h d(1/2))
                 for c in 0..n {
                     let d = dense_rows_u(&self.dense_h, &self.u, n, c);
                     let (val, dp) = quartic_value_and_derivative_at(
@@ -1656,7 +1906,7 @@ impl DenseDefectQuinticRunner {
                 for c in 0..n {
                     let v = (self.e_half[c] - self.stage_rhs[c]) * scale_unscaled;
                     if !v.is_finite() {
-                        return Err(CoreError::NonFinite("midpoint defect non-finite".into()));
+                        return Err(StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite));
                     }
                     self.e_half[c] = v;
                 }
@@ -1665,8 +1915,8 @@ impl DenseDefectQuinticRunner {
                 self.client
                     .solve_in_place(&mut self.e_half, &mut counters)?;
                 if !self.e_half.iter().all(|v| v.is_finite()) {
-                    return Err(CoreError::LinearSolve(
-                        "midpoint E_{1/2} solve non-finite".into(),
+                    return Err(StepAttemptError::Retryable(
+                        AdaptiveFailureKind::LinearSolve,
                     ));
                 }
                 let mut int_sq = 0.0_f64;
@@ -1683,8 +1933,177 @@ impl DenseDefectQuinticRunner {
 
             let (err_end, eta_mid, inv_h_gamma) = match attempt_res {
                 Ok(v) => v,
-                Err(e) => {
-                    if let Some(kind) = is_retryable_step_error(&e) {
+                Err(StepAttemptError::Retryable(kind)) => {
+                    last_failure = Some(kind);
+                    rejected_steps += 1;
+                    book_retryable_failure(kind, &mut counters);
+                    fresh_state = false;
+                    if step_h <= h_min {
+                        stop_reason = Some(DriverStopReason::MinimumStep);
+                        break;
+                    }
+                    h = (step_h * 0.25).clamp(h_min, h_max);
+                    continue;
+                }
+                Err(StepAttemptError::FatalCallback) => {
+                    stop_reason = Some(DriverStopReason::FatalCallback);
+                    break;
+                }
+                Err(StepAttemptError::Fatal(e)) => return Err(e),
+            };
+
+            let err_seen = err_end.max(eta_mid);
+            let accepted = err_seen.is_finite() && err_seen <= 1.0;
+            if accepted {
+                // Transactional lazy quintic solve + dense validation BEFORE committing state/stats (C9 M-1 & M-4 fix)
+                let emit_res: AttemptResult<(usize, f64, bool)> = (|| {
+                    let mut has_interior = false;
+                    let mut scan = next_sample;
+                    while scan < requested_times.len() {
+                        let tq = requested_times[scan];
+                        if tq > t_next + if t_next == tf { tolf } else { 0.0 } {
+                            break;
+                        }
+                        let is_end = ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next;
+                        let is_start = tq <= t;
+                        if !is_end && !is_start {
+                            has_interior = true;
+                            break;
+                        }
+                        scan += 1;
+                    }
+
+                    if config.enable_quintic_lift && has_interior {
+                        for c in 0..n {
+                            let scaled = self.e_half[c] * inv_h_gamma;
+                            if !scaled.is_finite() {
+                                return Err(StepAttemptError::Retryable(
+                                    AdaptiveFailureKind::NonFinite,
+                                ));
+                            }
+                            self.e_half_2[c] = scaled;
+                        }
+                        stats.interior_back_solves += 1;
+                        stats.lazy_quintic_second_solves += 1;
+                        counters.linear_solves += 1;
+                        self.client
+                            .solve_in_place(&mut self.e_half_2, &mut counters)?;
+                        if !self.e_half_2.iter().all(|v| v.is_finite()) {
+                            return Err(StepAttemptError::Retryable(
+                                AdaptiveFailureKind::LinearSolve,
+                            ));
+                        }
+                    }
+
+                    // Phase A: verify every requested sample & sound outward interval bound before mutating `out_states`
+                    let mut count = 0_usize;
+                    let mut step_max_bound = 0.0_f64;
+                    while next_sample + count < requested_times.len() {
+                        let idx = next_sample + count;
+                        let tq = requested_times[idx];
+                        if tq > t_next + if t_next == tf { tolf } else { 0.0 } {
+                            break;
+                        }
+                        let is_end = ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next;
+                        let is_start = tq <= t;
+                        if !is_end && !is_start {
+                            let theta = ((tq - t) / step_h).clamp(0.0, 1.0);
+                            let theta_iv = outward_theta_interval(tq, t, step_h)?;
+                            let omt = 1.0 - theta;
+                            let q_val = if config.enable_quintic_lift {
+                                2.0 * self.gamma * self.basis.q_stiff(theta)
+                            } else {
+                                0.0
+                            };
+                            let b5_val = if config.enable_quintic_lift {
+                                QuinticLiftBasis::b5(theta)
+                            } else {
+                                0.0
+                            };
+                            for c in 0..n {
+                                let d = dense_rows_u(&self.dense_h, &self.u, n, c);
+                                let p4 = omt * self.y_cur[c]
+                                    + theta
+                                        * (self.y_new[c]
+                                            + omt * (d[0] + theta * (d[1] + theta * d[2])));
+                                let val = if config.enable_quintic_lift {
+                                    p4 + q_val * (self.e_half[c] - self.e_half_2[c])
+                                        - b5_val * self.e_half_2[c]
+                                } else {
+                                    p4
+                                };
+                                if !val.is_finite() {
+                                    return Err(StepAttemptError::Retryable(
+                                        AdaptiveFailureKind::NonFinite,
+                                    ));
+                                }
+                                let w = if config.enable_quintic_lift {
+                                    self.basis.outward_lift_width(
+                                        self.y_cur[c],
+                                        self.y_new[c],
+                                        d,
+                                        self.e_half[c],
+                                        self.e_half_2[c],
+                                        theta_iv,
+                                    )?
+                                } else {
+                                    outward_quartic_width(
+                                        self.y_cur[c],
+                                        self.y_new[c],
+                                        d,
+                                        theta_iv,
+                                    )?
+                                };
+                                step_max_bound = step_max_bound.max(w);
+                            }
+                        }
+                        count += 1;
+                    }
+
+                    // Phase B: write verified samples into `out_states`
+                    for offset in 0..count {
+                        let idx = next_sample + offset;
+                        let tq = requested_times[idx];
+                        let is_end = ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next;
+                        let is_start = tq <= t;
+                        if is_end {
+                            out_states[idx].copy_from_slice(&self.y_new);
+                        } else if is_start {
+                            out_states[idx].copy_from_slice(&self.y_cur);
+                        } else {
+                            let theta = ((tq - t) / step_h).clamp(0.0, 1.0);
+                            let omt = 1.0 - theta;
+                            let q_val = if config.enable_quintic_lift {
+                                2.0 * self.gamma * self.basis.q_stiff(theta)
+                            } else {
+                                0.0
+                            };
+                            let b5_val = if config.enable_quintic_lift {
+                                QuinticLiftBasis::b5(theta)
+                            } else {
+                                0.0
+                            };
+                            for (c, out_c) in out_states[idx].iter_mut().enumerate().take(n) {
+                                let d = dense_rows_u(&self.dense_h, &self.u, n, c);
+                                let p4 = omt * self.y_cur[c]
+                                    + theta
+                                        * (self.y_new[c]
+                                            + omt * (d[0] + theta * (d[1] + theta * d[2])));
+                                *out_c = if config.enable_quintic_lift {
+                                    p4 + q_val * (self.e_half[c] - self.e_half_2[c])
+                                        - b5_val * self.e_half_2[c]
+                                } else {
+                                    p4
+                                };
+                            }
+                        }
+                    }
+                    Ok((count, step_max_bound, has_interior))
+                })();
+
+                let (staged_count, step_max_bound, has_interior) = match emit_res {
+                    Ok(v) => v,
+                    Err(StepAttemptError::Retryable(kind)) => {
                         last_failure = Some(kind);
                         rejected_steps += 1;
                         book_retryable_failure(kind, &mut counters);
@@ -1696,114 +2115,17 @@ impl DenseDefectQuinticRunner {
                         h = (step_h * 0.25).clamp(h_min, h_max);
                         continue;
                     }
-                    return Err(e);
-                }
-            };
+                    Err(StepAttemptError::FatalCallback) => {
+                        stop_reason = Some(DriverStopReason::FatalCallback);
+                        break;
+                    }
+                    Err(StepAttemptError::Fatal(e)) => return Err(e),
+                };
 
-            let err_seen = err_end.max(eta_mid);
-            let accepted = err_seen.is_finite() && err_seen <= 1.0;
-            if accepted {
+                if config.enable_quintic_lift && !has_interior {
+                    stats.lazy_quintic_skipped_steps += 1;
+                }
                 stats.max_interior_wrms = stats.max_interior_wrms.max(eta_mid);
-                let tolf = 64.0 * f64::EPSILON * tf.abs().max(1.0);
-                let mut has_interior = false;
-                let mut scan = next_sample;
-                while scan < requested_times.len() {
-                    let tq = requested_times[scan];
-                    if tq > t_next + if t_next == tf { tolf } else { 0.0 } {
-                        break;
-                    }
-                    let is_end = ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next;
-                    let is_start = tq <= t;
-                    if !is_end && !is_start {
-                        has_interior = true;
-                        break;
-                    }
-                    scan += 1;
-                }
-
-                if config.enable_quintic_lift {
-                    if has_interior {
-                        for c in 0..n {
-                            self.e_half_2[c] = self.e_half[c] * inv_h_gamma;
-                        }
-                        stats.interior_back_solves += 1;
-                        stats.lazy_quintic_second_solves += 1;
-                        counters.linear_solves += 1;
-                        self.client
-                            .solve_in_place(&mut self.e_half_2, &mut counters)?;
-                        if !self.e_half_2.iter().all(|v| v.is_finite()) {
-                            return Err(CoreError::LinearSolve(
-                                "lazy quintic second backsolve non-finite".into(),
-                            ));
-                        }
-                    } else {
-                        stats.lazy_quintic_skipped_steps += 1;
-                    }
-                }
-
-                let mut staged_count = 0_usize;
-                let mut step_max_bound = 0.0_f64;
-                while next_sample + staged_count < requested_times.len() {
-                    let idx = next_sample + staged_count;
-                    let tq = requested_times[idx];
-                    if tq > t_next + if t_next == tf { tolf } else { 0.0 } {
-                        break;
-                    }
-                    let is_end = ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next;
-                    let is_start = tq <= t;
-                    if is_end {
-                        out_states[idx].copy_from_slice(&self.y_new);
-                    } else if is_start {
-                        out_states[idx].copy_from_slice(&self.y_cur);
-                    } else {
-                        let theta = ((tq - t) / step_h).clamp(0.0, 1.0);
-                        let omt = 1.0 - theta;
-                        let q_val = if config.enable_quintic_lift {
-                            2.0 * self.gamma * self.basis.q_stiff(theta)
-                        } else {
-                            0.0
-                        };
-                        let b5_val = if config.enable_quintic_lift {
-                            QuinticLiftBasis::b5(theta)
-                        } else {
-                            0.0
-                        };
-                        for (c, out_c) in out_states[idx].iter_mut().enumerate().take(n) {
-                            let d = dense_rows_u(&self.dense_h, &self.u, n, c);
-                            let p4 = omt * self.y_cur[c]
-                                + theta
-                                    * (self.y_new[c]
-                                        + omt * (d[0] + theta * (d[1] + theta * d[2])));
-                            let val = if config.enable_quintic_lift {
-                                p4 + q_val * (self.e_half[c] - self.e_half_2[c])
-                                    - b5_val * self.e_half_2[c]
-                            } else {
-                                p4
-                            };
-                            if !val.is_finite() {
-                                return Err(CoreError::NonFinite(
-                                    "DD-04 dense sample non-finite".into(),
-                                ));
-                            }
-                            *out_c = val;
-                            let w = if config.enable_quintic_lift {
-                                self.basis.outward_lift_width(
-                                    self.y_cur[c],
-                                    self.y_new[c],
-                                    d,
-                                    self.e_half[c],
-                                    self.e_half_2[c],
-                                    theta,
-                                )?
-                            } else {
-                                outward_quartic_width(self.y_cur[c], self.y_new[c], d, theta)?
-                            };
-                            step_max_bound = step_max_bound.max(w);
-                        }
-                    }
-                    staged_count += 1;
-                }
-
                 self.y_cur.copy_from_slice(&self.y_new);
                 t = t_next;
                 fresh_state = false;
@@ -1829,9 +2151,14 @@ impl DenseDefectQuinticRunner {
                 if eta_mid > 1.0 && err_end <= 1.0 {
                     stats.interior_rejections += 1;
                 }
-                last_failure = Some(AdaptiveFailureKind::LocalError);
+                let kind = if err_seen.is_finite() {
+                    AdaptiveFailureKind::LocalError
+                } else {
+                    AdaptiveFailureKind::NonFinite
+                };
+                last_failure = Some(kind);
                 rejected_steps += 1;
-                book_retryable_failure(AdaptiveFailureKind::LocalError, &mut counters);
+                book_retryable_failure(kind, &mut counters);
                 if step_h <= h_min {
                     stop_reason = Some(DriverStopReason::MinimumStep);
                     break;
@@ -1849,11 +2176,12 @@ impl DenseDefectQuinticRunner {
             }
         }
 
+        final_state_out.copy_from_slice(&self.y_cur);
         let partial = if t < tf {
             let reason = stop_reason.unwrap_or(DriverStopReason::AttemptBudget);
             Some(DriverPartial {
                 t,
-                y: self.y_cur.clone(),
+                y: final_state_out.to_vec(),
                 reason,
                 last_failure,
                 h_next: None,
@@ -1861,7 +2189,6 @@ impl DenseDefectQuinticRunner {
         } else {
             None
         };
-        final_state_out.copy_from_slice(&self.y_cur);
         Ok((
             t,
             counters,
@@ -1953,9 +2280,9 @@ pub struct GoalConstraintDiscreteStageConfig {
     pub gmres_max_columns: usize,
     /// Fraction of outer local tolerance allocated to discrete-stage linear residuals.
     pub dual_safety: f64,
-    /// Maximum allowed outward `B_dual` multiple of outer tolerance before single tightened fallback.
+    /// Maximum allowed linearized `kappa`-parameterized `B_dual` multiple of outer tolerance before causal fallback.
     pub dual_majorant_cap: f64,
-    /// Resolvent gain parameter `kappa >= 1.0` passed to `allocate_transpose_stage_tolerances`.
+    /// Linearized resolvent gain parameter `kappa >= 1.0` passed to `allocate_transpose_stage_tolerances`.
     pub resolvent_kappa: f64,
 }
 
@@ -1996,11 +2323,11 @@ impl GoalConstraintDiscreteStageConfig {
             ));
         }
         if !(self.dual_majorant_cap.is_finite()
-            && self.dual_majorant_cap >= self.dual_safety
+            && self.dual_majorant_cap > 0.0
             && self.dual_majorant_cap <= 1.0)
         {
             return Err(CoreError::InvalidInput(
-                "dual_majorant_cap must lie in [dual_safety, 1.0]".into(),
+                "dual_majorant_cap must lie in (0.0, 1.0]".into(),
             ));
         }
         if !(self.resolvent_kappa.is_finite() && self.resolvent_kappa >= 1.0) {
@@ -2023,9 +2350,9 @@ pub struct GoalConstraintDiscreteStageStats {
     pub attempts: usize,
     /// Completed staged GMRES stage solves.
     pub stage_solves: u64,
-    /// Number of tightened fallback stage solves triggered when `B_dual` exceeded cap.
+    /// Number of causal multi-stage fallback tighten sweeps triggered when `B_dual` exceeded cap.
     pub dual_fallback_tightens: u64,
-    /// Maximum certified outward discrete-stage dual residual transport majorant `B_dual`.
+    /// Maximum linearized `kappa`-parameterized discrete-stage dual residual transport majorant `B_dual`.
     pub max_dual_transport_bound: f64,
     /// Maximum outward interval dense reconstruction roundoff bound.
     pub max_dense_roundoff_bound: f64,
@@ -2094,10 +2421,17 @@ impl GoalConstraintDiscreteStageWorkspace {
         let coeffs = rodas5p_coefficients()?;
         let (c, gamma_rows, a, c_mat, b_code, dense_h) = copy_rodas_arrays(coeffs)?;
 
+        // Linearized kappa-parameterized stage coupling: for kappa > 1, ||W^{-1}(h gamma J_0)|| <= 1 + kappa
+        // (so dividing by kappa inside `allocate_transpose_stage_tolerances` scales |A_ij| by 1 + 1/kappa).
+        let a_kappa_scale = if config.resolvent_kappa > 1.0 {
+            1.0 + 1.0 / config.resolvent_kappa
+        } else {
+            1.0
+        };
         let mut beta = [[0.0_f64; RODAS_STAGES]; RODAS_STAGES];
         for i in 1..RODAS_STAGES {
             for j in 0..i {
-                beta[i][j] = a[i][j].abs() + (c_mat[i][j] * coeffs.gamma).abs();
+                beta[i][j] = a[i][j].abs() * a_kappa_scale + (c_mat[i][j] * coeffs.gamma).abs();
             }
         }
         let mut b_main = [0.0_f64; RODAS_STAGES];
@@ -2158,6 +2492,67 @@ impl GoalConstraintDiscreteStageWorkspace {
         self.prepared
     }
 
+    #[inline(always)]
+    #[allow(clippy::too_many_arguments)]
+    fn assemble_stage_rhs(
+        &mut self,
+        problem: &OdeProblem,
+        i: usize,
+        t: f64,
+        step_h: f64,
+        hg: f64,
+        counters: &mut WorkCounters,
+    ) -> AttemptResult<f64> {
+        let n = self.n;
+        if i == 0 {
+            for c in 0..n {
+                self.stage_rhs[c] =
+                    hg * self.f0[c] + (step_h * hg * self.gamma_rows[0]) * self.ft[c];
+            }
+        } else {
+            self.stage_state.copy_from_slice(&self.y_cur);
+            for j in 0..i {
+                let aij = self.a[i][j];
+                if aij != 0.0 {
+                    let off = j * n;
+                    for c in 0..n {
+                        self.stage_state[c] += aij * self.u[off + c];
+                    }
+                }
+            }
+            problem.eval_rhs_into(
+                t + self.c[i] * step_h,
+                &self.stage_state,
+                &mut self.stage_rhs,
+                counters,
+            )?;
+            for c in 0..n {
+                self.stage_rhs[c] *= hg;
+            }
+            for j in 0..i {
+                let cij = self.c_mat[i][j];
+                if cij != 0.0 {
+                    let factor = self.gamma * cij;
+                    let off = j * n;
+                    for c in 0..n {
+                        self.stage_rhs[c] += factor * self.u[off + c];
+                    }
+                }
+            }
+            let ft_scale = step_h * hg * self.gamma_rows[i];
+            if ft_scale != 0.0 {
+                for c in 0..n {
+                    self.stage_rhs[c] += ft_scale * self.ft[c];
+                }
+            }
+        }
+        let rhs_norm = safe_l2(&self.stage_rhs);
+        if !rhs_norm.is_finite() {
+            return Err(StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite));
+        }
+        Ok(rhs_norm)
+    }
+
     /// Integrate into caller-owned preallocated output buffers with zero hot-loop heap allocations.
     #[allow(clippy::too_many_arguments, clippy::type_complexity)]
     pub fn integrate_sampled_into(
@@ -2210,8 +2605,10 @@ impl GoalConstraintDiscreteStageWorkspace {
         let mut controller = AdaptiveControllerState::default();
 
         self.y_cur.copy_from_slice(y0);
+        let span = tf - t0;
+        let tol0 = endpoint_match_tol(t0, span);
+        let tolf = endpoint_match_tol(tf, span);
         let mut next_sample = 0_usize;
-        let tol0 = 64.0 * f64::EPSILON * t0.abs().max(1.0);
         while next_sample < requested_times.len() && requested_times[next_sample] <= t0 + tol0 {
             out_states[next_sample].copy_from_slice(&self.y_cur);
             next_sample += 1;
@@ -2219,7 +2616,6 @@ impl GoalConstraintDiscreteStageWorkspace {
         }
 
         let mut t = t0;
-        let span = tf - t0;
         let h_max = adaptive.max_step;
         let h_min = adaptive.min_step;
         let mut h = if span > 0.0 {
@@ -2241,7 +2637,7 @@ impl GoalConstraintDiscreteStageWorkspace {
             }
             stats.attempts += 1;
 
-            let step_res: CoreResult<(f64, f64)> = (|| {
+            let step_res: AttemptResult<(f64, f64)> = (|| {
                 if !fresh_state {
                     problem.eval_rhs_into(t, &self.y_cur, &mut self.f0, &mut counters)?;
                     if problem.autonomous {
@@ -2254,65 +2650,15 @@ impl GoalConstraintDiscreteStageWorkspace {
                 }
                 let hg = step_h * self.gamma;
                 self.op_token_seq = self.op_token_seq.wrapping_add(1).max(1);
-                let shifted = BorrowedShiftedJvp {
-                    n,
-                    t,
-                    y: &self.y_cur,
-                    hg,
-                    jvp: jvp_cb.as_ref(),
-                    token: self.op_token_seq,
-                };
+                let token = self.op_token_seq;
                 let y_scale = safe_l2(&self.y_cur).max(1.0);
                 let outer_tol = adaptive.atol * sqrt_n + adaptive.rtol * y_scale;
 
                 let mut stage_res_norms = [0.0_f64; RODAS_STAGES];
-                for (i, res_slot) in stage_res_norms.iter_mut().enumerate() {
-                    if i == 0 {
-                        for c in 0..n {
-                            self.stage_rhs[c] =
-                                hg * self.f0[c] + (step_h * hg * self.gamma_rows[0]) * self.ft[c];
-                        }
-                    } else {
-                        self.stage_state.copy_from_slice(&self.y_cur);
-                        for j in 0..i {
-                            let aij = self.a[i][j];
-                            if aij != 0.0 {
-                                let off = j * n;
-                                for c in 0..n {
-                                    self.stage_state[c] += aij * self.u[off + c];
-                                }
-                            }
-                        }
-                        problem.eval_rhs_into(
-                            t + self.c[i] * step_h,
-                            &self.stage_state,
-                            &mut self.stage_rhs,
-                            &mut counters,
-                        )?;
-                        for c in 0..n {
-                            self.stage_rhs[c] *= hg;
-                        }
-                        for j in 0..i {
-                            let cij = self.c_mat[i][j];
-                            if cij != 0.0 {
-                                let factor = self.gamma * cij;
-                                let off = j * n;
-                                for c in 0..n {
-                                    self.stage_rhs[c] += factor * self.u[off + c];
-                                }
-                            }
-                        }
-                        let ft_scale = step_h * hg * self.gamma_rows[i];
-                        if ft_scale != 0.0 {
-                            for c in 0..n {
-                                self.stage_rhs[c] += ft_scale * self.ft[c];
-                            }
-                        }
-                    }
-                    let rhs_norm = safe_l2(&self.stage_rhs);
-                    if !rhs_norm.is_finite() {
-                        return Err(CoreError::NonFinite("GC stage RHS non-finite".into()));
-                    }
+                let mut stage_tols = [0.0_f64; RODAS_STAGES];
+                for i in 0..RODAS_STAGES {
+                    let rhs_norm =
+                        self.assemble_stage_rhs(problem, i, t, step_h, hg, &mut counters)?;
                     let roundoff_floor = (16.0 * f64::EPSILON * rhs_norm).max(f64::MIN_POSITIVE);
                     let tol_i = match self.config.mode {
                         DualBudgetMode::OffUniform => {
@@ -2327,8 +2673,17 @@ impl GoalConstraintDiscreteStageWorkspace {
                             dual_target.min(cap).max(roundoff_floor)
                         }
                     };
+                    stage_tols[i] = tol_i;
                     let gmres_cfg =
                         StagedGmresConfig::new(cols, self.config.gmres_max_columns, 0.0, tol_i);
+                    let shifted = BorrowedShiftedJvp {
+                        n,
+                        t,
+                        y: &self.y_cur,
+                        hg,
+                        jvp: jvp_cb.as_ref(),
+                        token,
+                    };
                     let rep = solve_staged_gmres(
                         &shifted,
                         &self.stage_rhs,
@@ -2340,23 +2695,28 @@ impl GoalConstraintDiscreteStageWorkspace {
                     )?;
                     stats.stage_solves += 1;
                     if !rep.accepted() || !self.stage_sol.iter().all(|v| v.is_finite()) {
-                        return Err(CoreError::LinearSolve(
-                            "GC staged GMRES failed to meet stage tolerance".into(),
+                        return Err(StepAttemptError::Retryable(
+                            AdaptiveFailureKind::LinearSolve,
                         ));
                     }
-                    *res_slot = rep.residual_norm.max(0.0);
+                    stage_res_norms[i] = rep.residual_norm.max(0.0);
                     self.u[i * n..(i + 1) * n].copy_from_slice(&self.stage_sol);
                 }
 
-                // Certified outward discrete-stage dual residual transport majorant B_dual
+                // Linearized kappa-parameterized outward discrete-stage dual residual transport majorant B_dual
                 let mut b_dual = 0.0_f64;
                 for (&om_i, &rn_i) in self.stage_omega.iter().zip(stage_res_norms.iter()) {
                     let term = mul_up(om_i, rn_i)?;
                     b_dual = add_up(b_dual, term)?;
                 }
+                let majorant_limit = self.config.dual_majorant_cap * outer_tol;
                 if self.config.mode == DualBudgetMode::DiscreteStageAdjoint
-                    && b_dual > self.config.dual_majorant_cap * outer_tol
+                    && b_dual > majorant_limit
                 {
+                    // Causal multi-stage fallback (C9 B-1 fix): tighten worst_stage and causally
+                    // re-solve EVERY downstream stage k = worst_stage..RODAS_STAGES with updated u[..k],
+                    // failing closed (retryable LinearSolve rejection) if any solve fails or B_dual
+                    // still exceeds majorant_limit.
                     let mut worst_stage = 0_usize;
                     let mut worst_contrib = -1.0_f64;
                     for (i, (&om_i, &rn_i)) in self
@@ -2371,74 +2731,60 @@ impl GoalConstraintDiscreteStageWorkspace {
                             worst_stage = i;
                         }
                     }
-                    let i = worst_stage;
-                    if i == 0 {
-                        for c in 0..n {
-                            self.stage_rhs[c] =
-                                hg * self.f0[c] + (step_h * hg * self.gamma_rows[0]) * self.ft[c];
+                    stats.dual_fallback_tightens += 1;
+                    for k in worst_stage..RODAS_STAGES {
+                        let rhs_norm =
+                            self.assemble_stage_rhs(problem, k, t, step_h, hg, &mut counters)?;
+                        let roundoff_floor =
+                            (16.0 * f64::EPSILON * rhs_norm).max(f64::MIN_POSITIVE);
+                        let tight_tol = if k == worst_stage {
+                            (0.1 * stage_res_norms[k]).min(0.1 * stage_tols[k])
+                        } else {
+                            (0.25 * stage_tols[k])
+                                .min(0.25 * stage_res_norms[k].max(roundoff_floor))
                         }
-                    } else {
-                        self.stage_state.copy_from_slice(&self.y_cur);
-                        for j in 0..i {
-                            let aij = self.a[i][j];
-                            if aij != 0.0 {
-                                let off = j * n;
-                                for c in 0..n {
-                                    self.stage_state[c] += aij * self.u[off + c];
-                                }
-                            }
-                        }
-                        problem.eval_rhs_into(
-                            t + self.c[i] * step_h,
-                            &self.stage_state,
-                            &mut self.stage_rhs,
+                        .max(roundoff_floor);
+                        let gmres_cfg = StagedGmresConfig::new(
+                            cols,
+                            self.config.gmres_max_columns,
+                            0.0,
+                            tight_tol,
+                        );
+                        let shifted = BorrowedShiftedJvp {
+                            n,
+                            t,
+                            y: &self.y_cur,
+                            hg,
+                            jvp: jvp_cb.as_ref(),
+                            token,
+                        };
+                        let rep = solve_staged_gmres(
+                            &shifted,
+                            &self.stage_rhs,
+                            &gmres_cfg,
+                            None,
+                            &mut self.stage_sol,
+                            &mut self.staged_gmres,
                             &mut counters,
                         )?;
-                        for c in 0..n {
-                            self.stage_rhs[c] *= hg;
+                        stats.stage_solves += 1;
+                        if !rep.accepted() || !self.stage_sol.iter().all(|v| v.is_finite()) {
+                            return Err(StepAttemptError::Retryable(
+                                AdaptiveFailureKind::LinearSolve,
+                            ));
                         }
-                        for j in 0..i {
-                            let cij = self.c_mat[i][j];
-                            if cij != 0.0 {
-                                let factor = self.gamma * cij;
-                                let off = j * n;
-                                for c in 0..n {
-                                    self.stage_rhs[c] += factor * self.u[off + c];
-                                }
-                            }
-                        }
-                        let ft_scale = step_h * hg * self.gamma_rows[i];
-                        if ft_scale != 0.0 {
-                            for c in 0..n {
-                                self.stage_rhs[c] += ft_scale * self.ft[c];
-                            }
-                        }
+                        stage_res_norms[k] = rep.residual_norm.max(0.0);
+                        self.u[k * n..(k + 1) * n].copy_from_slice(&self.stage_sol);
                     }
-                    let rhs_norm = safe_l2(&self.stage_rhs);
-                    let tight_tol = (0.1 * stage_res_norms[i])
-                        .max(16.0 * f64::EPSILON * rhs_norm)
-                        .max(f64::MIN_POSITIVE);
-                    let gmres_cfg =
-                        StagedGmresConfig::new(cols, self.config.gmres_max_columns, 0.0, tight_tol);
-                    let rep = solve_staged_gmres(
-                        &shifted,
-                        &self.stage_rhs,
-                        &gmres_cfg,
-                        None,
-                        &mut self.stage_sol,
-                        &mut self.staged_gmres,
-                        &mut counters,
-                    )?;
-                    stats.stage_solves += 1;
-                    stats.dual_fallback_tightens += 1;
-                    if rep.accepted() && self.stage_sol.iter().all(|v| v.is_finite()) {
-                        stage_res_norms[i] = rep.residual_norm.max(0.0);
-                        self.u[i * n..(i + 1) * n].copy_from_slice(&self.stage_sol);
-                        b_dual = 0.0;
-                        for (&om_k, &rn_k) in self.stage_omega.iter().zip(stage_res_norms.iter()) {
-                            let term = mul_up(om_k, rn_k)?;
-                            b_dual = add_up(b_dual, term)?;
-                        }
+                    b_dual = 0.0;
+                    for (&om_k, &rn_k) in self.stage_omega.iter().zip(stage_res_norms.iter()) {
+                        let term = mul_up(om_k, rn_k)?;
+                        b_dual = add_up(b_dual, term)?;
+                    }
+                    if !b_dual.is_finite() || b_dual > majorant_limit {
+                        return Err(StepAttemptError::Retryable(
+                            AdaptiveFailureKind::LinearSolve,
+                        ));
                     }
                 }
 
@@ -2453,7 +2799,7 @@ impl GoalConstraintDiscreteStageWorkspace {
                         }
                     }
                     if !sum.is_finite() {
-                        return Err(CoreError::NonFinite("GC y_new non-finite".into()));
+                        return Err(StepAttemptError::Retryable(AdaptiveFailureKind::NonFinite));
                     }
                     self.y_new[c] = sum;
                     let sc = adaptive.atol + adaptive.rtol * self.y_cur[c].abs().max(sum.abs());
@@ -2465,8 +2811,90 @@ impl GoalConstraintDiscreteStageWorkspace {
 
             let (err, b_dual) = match step_res {
                 Ok(v) => v,
-                Err(e) => {
-                    if let Some(kind) = is_retryable_step_error(&e) {
+                Err(StepAttemptError::Retryable(kind)) => {
+                    last_failure = Some(kind);
+                    stats.rejected_steps += 1;
+                    book_retryable_failure(kind, &mut counters);
+                    if step_h <= h_min {
+                        stop_reason = Some(DriverStopReason::MinimumStep);
+                        break;
+                    }
+                    h = (step_h * 0.25).clamp(h_min, h_max);
+                    continue;
+                }
+                Err(StepAttemptError::FatalCallback) => {
+                    stop_reason = Some(DriverStopReason::FatalCallback);
+                    break;
+                }
+                Err(StepAttemptError::Fatal(e)) => return Err(e),
+            };
+
+            if err.is_finite() && err <= 1.0 {
+                // Transactional two-phase dense validation + emission (C9 M-1 & M-4 fix)
+                let emit_res: AttemptResult<(usize, f64)> = (|| {
+                    let mut count = 0_usize;
+                    let mut step_max_bound = 0.0_f64;
+                    while next_sample + count < requested_times.len() {
+                        let idx = next_sample + count;
+                        let tq = requested_times[idx];
+                        if tq > t_next + if t_next == tf { tolf } else { 0.0 } {
+                            break;
+                        }
+                        let is_end = ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next;
+                        let is_start = tq <= t;
+                        if !is_end && !is_start {
+                            let theta = ((tq - t) / step_h).clamp(0.0, 1.0);
+                            let theta_iv = outward_theta_interval(tq, t, step_h)?;
+                            let omt = 1.0 - theta;
+                            for c in 0..n {
+                                let d = dense_rows_u(&self.dense_h, &self.u, n, c);
+                                let val = omt * self.y_cur[c]
+                                    + theta
+                                        * (self.y_new[c]
+                                            + omt * (d[0] + theta * (d[1] + theta * d[2])));
+                                if !val.is_finite() {
+                                    return Err(StepAttemptError::Retryable(
+                                        AdaptiveFailureKind::NonFinite,
+                                    ));
+                                }
+                                let w = outward_quartic_width(
+                                    self.y_cur[c],
+                                    self.y_new[c],
+                                    d,
+                                    theta_iv,
+                                )?;
+                                step_max_bound = step_max_bound.max(w);
+                            }
+                        }
+                        count += 1;
+                    }
+                    for offset in 0..count {
+                        let idx = next_sample + offset;
+                        let tq = requested_times[idx];
+                        let is_end = ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next;
+                        let is_start = tq <= t;
+                        if is_end {
+                            out_states[idx].copy_from_slice(&self.y_new);
+                        } else if is_start {
+                            out_states[idx].copy_from_slice(&self.y_cur);
+                        } else {
+                            let theta = ((tq - t) / step_h).clamp(0.0, 1.0);
+                            let omt = 1.0 - theta;
+                            for (c, out_c) in out_states[idx].iter_mut().enumerate().take(n) {
+                                let d = dense_rows_u(&self.dense_h, &self.u, n, c);
+                                *out_c = omt * self.y_cur[c]
+                                    + theta
+                                        * (self.y_new[c]
+                                            + omt * (d[0] + theta * (d[1] + theta * d[2])));
+                            }
+                        }
+                    }
+                    Ok((count, step_max_bound))
+                })();
+
+                let (staged_count, step_max_bound) = match emit_res {
+                    Ok(v) => v,
+                    Err(StepAttemptError::Retryable(kind)) => {
                         last_failure = Some(kind);
                         stats.rejected_steps += 1;
                         book_retryable_failure(kind, &mut counters);
@@ -2477,47 +2905,12 @@ impl GoalConstraintDiscreteStageWorkspace {
                         h = (step_h * 0.25).clamp(h_min, h_max);
                         continue;
                     }
-                    return Err(e);
-                }
-            };
-
-            if err.is_finite() && err <= 1.0 {
-                let tolf = 64.0 * f64::EPSILON * tf.abs().max(1.0);
-                let mut staged_count = 0_usize;
-                let mut step_max_bound = 0.0_f64;
-                while next_sample + staged_count < requested_times.len() {
-                    let idx = next_sample + staged_count;
-                    let tq = requested_times[idx];
-                    if tq > t_next + if t_next == tf { tolf } else { 0.0 } {
+                    Err(StepAttemptError::FatalCallback) => {
+                        stop_reason = Some(DriverStopReason::FatalCallback);
                         break;
                     }
-                    let is_end = ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next;
-                    let is_start = tq <= t;
-                    if is_end {
-                        out_states[idx].copy_from_slice(&self.y_new);
-                    } else if is_start {
-                        out_states[idx].copy_from_slice(&self.y_cur);
-                    } else {
-                        let theta = ((tq - t) / step_h).clamp(0.0, 1.0);
-                        let omt = 1.0 - theta;
-                        for (c, out_c) in out_states[idx].iter_mut().enumerate().take(n) {
-                            let d = dense_rows_u(&self.dense_h, &self.u, n, c);
-                            let val = omt * self.y_cur[c]
-                                + theta
-                                    * (self.y_new[c]
-                                        + omt * (d[0] + theta * (d[1] + theta * d[2])));
-                            if !val.is_finite() {
-                                return Err(CoreError::NonFinite(
-                                    "GC dense sample non-finite".into(),
-                                ));
-                            }
-                            *out_c = val;
-                            let w = outward_quartic_width(self.y_cur[c], self.y_new[c], d, theta)?;
-                            step_max_bound = step_max_bound.max(w);
-                        }
-                    }
-                    staged_count += 1;
-                }
+                    Err(StepAttemptError::Fatal(e)) => return Err(e),
+                };
 
                 self.y_cur.copy_from_slice(&self.y_new);
                 t = t_next;
@@ -2544,9 +2937,14 @@ impl GoalConstraintDiscreteStageWorkspace {
                 )?
                 .clamp(h_min, h_max);
             } else {
-                last_failure = Some(AdaptiveFailureKind::LocalError);
+                let kind = if err.is_finite() {
+                    AdaptiveFailureKind::LocalError
+                } else {
+                    AdaptiveFailureKind::NonFinite
+                };
+                last_failure = Some(kind);
                 stats.rejected_steps += 1;
-                book_retryable_failure(AdaptiveFailureKind::LocalError, &mut counters);
+                book_retryable_failure(kind, &mut counters);
                 if step_h <= h_min {
                     stop_reason = Some(DriverStopReason::MinimumStep);
                     break;
@@ -2564,11 +2962,12 @@ impl GoalConstraintDiscreteStageWorkspace {
             }
         }
 
+        final_state_out.copy_from_slice(&self.y_cur);
         let partial = if t < tf {
             let reason = stop_reason.unwrap_or(DriverStopReason::AttemptBudget);
             Some(DriverPartial {
                 t,
-                y: self.y_cur.clone(),
+                y: final_state_out.to_vec(),
                 reason,
                 last_failure,
                 h_next: None,
@@ -2576,7 +2975,6 @@ impl GoalConstraintDiscreteStageWorkspace {
         } else {
             None
         };
-        final_state_out.copy_from_slice(&self.y_cur);
         Ok((t, counters, stats, partial, driver))
     }
 

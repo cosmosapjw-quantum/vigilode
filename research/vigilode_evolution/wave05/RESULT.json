@@ -1,0 +1,170 @@
+{
+  "schema": "vigilode-evolution-wave05-result-v1",
+  "wave": "W5",
+  "date_kst": "2026-12-05T07:54:44.695449+09:00",
+  "branch": "research/vigilode-coevolution-20261204-wave05",
+  "handoff_base_commit": "8a4579e1b01a347eabe2264e6cba192df3cf76d2",
+  "p0_commit": "7086b2021b6092ddb77f646b797c701154ba5f00",
+  "lineage_anchor_commit": "a890b8c9f7f68765897f9856f6bcdceb74cb943e",
+  "measured_exec_commit": "4a70413c67ee0307bf26ce18054b2149a09cf274",
+  "status": "WAVE05_R1_R10_C1_C10_COMPLETED_STOPPED_AT_BOUNDARY",
+  "separated_status": {
+    "theory_status": {
+      "state": "VERIFIED_AND_FROZEN",
+      "summary": "R1-R10 completed across 12 active proposals (0 discarded inactive aliases) covering GOAL_CONSTRAINT, DENSE_DEFECT, and CAUSAL_CHART; R10_THEORY_FREEZE.json 17/17 SHA-256 verified by C9 auditor. Selected 3 native candidates (#02 CC-02, #04 DD-04, #06 GC-06), refuted 4 at R5-R7 (#01 deg=3 order drop, #05 oscillatory chirp mismatch, #09 observable nullspace blindness under dual_budget=off, #12 nonlinear-slab MAX_N=32 & O(n) scaling), rejected 1 by prior wave03 evidence (#10 dual-weighted), separated 1 contract (#03 declared-invariant InvariantModulePlan), retained 1 wave03 control (#07=dd-08), and deferred 2 identity charts under budget=3 (#08/#11)."
+    },
+    "numerical_status": {
+      "state": "VERIFIED_WITH_SCOPED_FINDINGS",
+      "summary": "CC-02 (step-local causal affine chart over ARK4(3)6L[2]SA with cancellation-free scaled increments, 2 apply_l/step vs 6, derivative_permission='forbidden') delivers 4.276x-4.315x (1e-4), 9.626x-9.666x (1e-6), and 15.117x-15.177x (1e-8; 778 vs 12,378 steps, 1,564 vs 74,292 matvecs) speedup on stiff nonautonomous IMEX-6, 2.493x-4.047x on PR2, and 1.161x-1.369x on NL2 while supporting arbitrary 2D/3D sparse fixed-L operators (generalizing W4 SP-03 beyond 1D). DD-04 (requested-only W-filtered midpoint RODAS5P with lazy double-resolvent quintic lift) lifts stiff Prothero-Robinson local dense order from O(h^4) (3.982) to O(h^5) (4.918, 43.74x gain at h=0.05), improves IMEX-6 dense error ~19-20% at identical steps (0.942x-0.982x wall time), speeds up PR2 1.063x-1.418x (1.580x reuse vs W3 dd-08), beats rodas-mf by 105.1x-111.9x on IMEX-5, and proves the Midpoint-Bubble Obstruction (b'(1/2)=0) bounds nonstiff global dense order at 4. GC-06 (strict JVP-only raw-U RODAS5P, jacobian_builds==0, 8x8 discrete-stage adjoint tolerance allocation) reduces JVPs by 15.9% and speeds up IMEX-5 by 1.187x-1.189x, diagnostic H07 by 1.127x, and diagnostic 2D H08 (not_fresh_holdout=true) by 1.153x-1.160x, while beating protected rodas-mf by 2.842x (IMEX-5) to 3.236x (IMEX-6), with an honest negative boundary on tight-tolerance IMEX-6@1e-8 vs GC-seed (0.763x-0.767x)."
+    },
+    "implementation_status": {
+      "state": "VERIFIED_POST_C9_SINGLE_FIX_PASS",
+      "summary": "Additive opt-in crates/vigilode/src/evo_wave05.rs (+2 lines doc + pub mod evo_wave05 in crates/vigilode/src/lib.rs; 0 edits to crates/rodas5p-integrators/**; #![forbid(unsafe_code)], #![warn(missing_docs)], 0 wave05 clippy diagnostics, rustfmt --edition 2024 clean). Independent read-only C9 audit found 2 BLOCKER (B-1 GC-06 single-stage B_dual fallback inconsistency; B-2 hot-loop String alloc on retryable GMRES/NonFinite failures), 5 MAJOR, 6 MINOR, 6 INFO (0 governance/hash/permission/holdout issues). Single surgical fix pass resolved all BLOCKER/MAJOR/MINOR findings. Post-fix: evo_wave05_contracts 7/7, evo_wave05_alloc_contracts 4/4 ((0,0) across CC/DD/GC fresh & reuse plus live GMRES & NonFinite retries), 6/6 core WorkCounters & trajectory errors match EXEC_SHA bit-for-bit (rel_err_diff=0.0), and rebuilt rdi_evo_wave05_alloc proved IMEX-5 gc-06 (4 linear_solve_failures) dropped from (4 allocs, 184B) -> (0, 0) and gc-seed (5 fails) dropped from (5, 230B) -> (0, 0)."
+    },
+    "environment_status": {
+      "state": "SHARED_LOCAL_HOST_DIAGNOSTIC_ONLY",
+      "summary": "All native and external timings collected on shared local Linux host (Core 0, single numerical thread, timeout 120s, prlimit 8GiB) with timing_authority='diagnostic_only'. Offline E4 vendor freeze preserved (Cargo.toml/Cargo.lock untouched). Total wave wall time 926.4s native + 237.8s external = 1164.2s (< 6,600s guard / 7,200s cap; 0 official seed cells skipped). External 16-job comparison verified 14/16 roundtrip trajectories across C/Fortran/Python/Julia (1 unsupported [fortran_irkc on H08], 1 timeout [diffrax_kencarp4_jit on H07], 0 unavailable wins)."
+    },
+    "permission_status": {
+      "state": "STRICTLY_SEPARATED_NO_DEFAULT_OR_G0_CHANGE",
+      "summary": "CC-02, CC-seed, and CC-02-cofactor operate strictly under derivative_permission='forbidden' (0 J_N JVPs, 0 partial-t calls; nonlinear_jvp stripped); DD-04 and DD-seed operate under full_jvp_plus_declared_sparsity_pattern; GC-06, GC-seed, and rodas-mf operate strictly under full_jvp_only (explicit_jacobian_builds==0). Out-of-domain fixed-L operators (H06, H10) fail closed with status='unsupported'. Production defaults unchanged; original G0 NOT achieved; fresh holdout untouched."
+    }
+  },
+  "denominators": {
+    "proposals": {
+      "active_proposals": 12,
+      "discarded_inactive_aliases": 0,
+      "implementation_budget": 3,
+      "selected_native_implemented": 3,
+      "refuted_theory_gate": 4,
+      "rejected_prior_evidence": 1,
+      "deferred_separate_contract": 1,
+      "deferred_wave03_control": 1,
+      "deferred_budget": 2
+    },
+    "native_c8": {
+      "calibration_total_pairs": 135,
+      "calibration_matched_pairs": 113,
+      "calibration_unmatched_pairs": 22,
+      "calibration_unsupported_pairs": 0,
+      "calibration_official_seed_matches": 44,
+      "train_cells_total": 166,
+      "train_cells_timed_15_blocks": 166,
+      "train_cells_skipped_non_seed": 0,
+      "diagnostic_paired_timed_15_blocks": 12,
+      "diagnostic_h07_paired_timed_15_blocks": 6,
+      "diagnostic_h08_paired_timed_15_blocks": 6,
+      "diagnostic_sweep_runs": 210,
+      "timed_cells_parity_and_callbacks_ok": "178/178",
+      "invocations": {
+        "invocations": 7264,
+        "success": 7257,
+        "unsupported": 6,
+        "incomplete": 1,
+        "timeout": 0,
+        "error": 0
+      }
+    },
+    "external_16job_comparison": {
+      "total_jobs": 16,
+      "success": 14,
+      "unsupported": 1,
+      "timeout": 1,
+      "unavailable_or_timeout_counted_as_win": 0
+    },
+    "coevolution_ledgers": {
+      "performance_jsonl_matched_train_records": 88,
+      "witnesses_jsonl_events": 6,
+      "harness_changes_jsonl_events": 0,
+      "holdout_or_diagnostic_or_failure_fed_to_learning": 0
+    }
+  },
+  "wall_time_accounting_seconds": {
+    "wave_wall_cap_seconds": 7200.0,
+    "campaign_guard_cap_seconds": 6600.0,
+    "c8_native_seconds": 926.4448183089844,
+    "c8_external_16_jobs_seconds": 237.7511355500028,
+    "total_wave05_wall_seconds": 1164.196,
+    "within_7200s_cap": true,
+    "non_seed_wall_cap_guard": false
+  },
+  "adoption_and_verdicts": {
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "fresh_holdout_executed": false,
+    "timing_authority": "diagnostic_only",
+    "candidates": {
+      "CC-02 (0924d3512ed0)": {
+        "verdict": "ADOPT_SCOPED_OPT_IN_CAUSAL_AFFINE_CHART",
+        "scope": "Opt-in step-local causal affine chart over ARK4(3)6L[2]SA with cancellation-free scaled increments (2 apply_l/step vs 6, general 1D/2D/3D sparse fixed-L, optional ExponentialCofactor, derivative_permission='forbidden').",
+        "reason": "Delivers 4.28x-15.18x speedup on stiff nonautonomous IMEX-6 (778 vs 12,378 steps at 1e-8), 2.49x-4.05x on PR2, and 1.16x-1.37x on NL2 without requiring J_N or f_t derivatives, generalizes W4 SP-03 beyond 1D, passes VG-1 (0,0) and C9 hardening."
+      },
+      "DD-04 (2a805cae622a)": {
+        "verdict": "ADOPT_SCOPED_OPT_IN_STIFF_QUINTIC_DENSE_LIFT",
+        "scope": "Opt-in requested-only W-filtered midpoint RODAS5P sparse-LU runner with lazy double-resolvent quintic dense lift p_5(theta) (executed only on steps containing interior requested outputs).",
+        "reason": "Lifts stiff Prothero-Robinson local dense order O(h^4)->O(h^5) (3.982->4.918, 43.74x gain at h=0.05), improves IMEX-6 dense accuracy ~19-20% at identical steps (0.942x-0.982x wall time), speeds up PR2 1.063x-1.418x (1.580x reuse vs W3 dd-08), beats rodas-mf 105.1x-111.9x on IMEX-5, preserves exact endpoints and L-stability, and honestly proves the Midpoint-Bubble Obstruction on nonstiff global order."
+      },
+      "GC-06 (d64002899c49)": {
+        "verdict": "ADOPT_SCOPED_OPT_IN_DISCRETE_STAGE_JVP_BUDGET",
+        "scope": "Opt-in strict matrix-free JVP-only raw-U RODAS5P (explicit_jacobian_builds==0) with 8x8 discrete-stage adjoint tolerance allocation and causal multi-stage B_dual fallback.",
+        "reason": "Reduces JVPs by 15.9% and speeds up IMEX-5 (1.187x-1.189x), diagnostic H07 (1.127x), and diagnostic 2D H08 (1.153x-1.160x) while beating protected rodas-mf by 2.842x-3.236x across PR2/IMEX-5/IMEX-6, with live (0,0) allocations even on GMRES rejections post-C9; preserves honest negative boundary on tight-tolerance IMEX-6@1e-8 (0.763x-0.767x)."
+      },
+      "Refuted theory gate (#01,#05,#09,#12)": {
+        "verdict": "REFUTED_THEORY_GATE",
+        "reason": "#01 (DENSE_DEFECT deg=3) drops nonstiff dense order 4->3; #05 (oscillatory chirp) lacks declared 2nd-order pairs and inflates tolerances; #09 (observable dual_budget=off) has (n-1)-D nullspace blindness (0.0 local vs 0.9516 propagated); #12 (nonlinear-slab) hits MAX_N=32 and O(n) backward dual scaling."
+      },
+      "Prior evidence rejected (#10)": {
+        "verdict": "REJECTED_PRIOR_WAVE03_EVIDENCE",
+        "reason": "Dual-weighted midpoint dense defect identical to refuted wave03 #05."
+      },
+      "Separate contract deferred (#03)": {
+        "verdict": "DEFERRED_SEPARATE_DECLARED_INVARIANT_CONTRACT",
+        "reason": "InvariantModulePlan fails closed on forced non-conservative PR2/IMEX-6; verified via witness verify_declared_invariant_witness."
+      },
+      "Wave03 control (#07)": {
+        "verdict": "DEFERRED_ALREADY_BUILT_WAVE03_CONTROL",
+        "reason": "Identical recipe_id to wave03::DD-08, retained as live C8 control arm dd-08."
+      },
+      "Deferred budget (#08,#11)": {
+        "verdict": "DEFERRED_BUDGET",
+        "reason": "Identity charts (deg=5/4) perform zero coordinate transport and are capped by implementation_budget=3."
+      }
+    }
+  },
+  "identities": {
+    "source_commit_exec_sha": "4a70413c67ee0307bf26ce18054b2149a09cf274",
+    "measurement_binaries_sha256_at_exec_sha": {
+      "rdi_evo_wave05": "09665a509a9319cee2a99645fe469276266594be583301426a9896dc2e8d45fa",
+      "rdi_evo_wave05_alloc": "c3ecb203464fff5fd30c1c7fc43ce3ae7dd5582c1140aa496b6d0614fc28b81d"
+    },
+    "key_files_sha256": {
+      "crates/vigilode/src/evo_wave05.rs": "faff3df2f3f4ae592b0f631c9134005fcf5d32cb5606aa5ccf53a34de152f51f",
+      "crates/vigilode/tests/evo_wave05_contracts.rs": "8b950ce6f66f0a426d605996d8dd4828bf15c0ae2ca615770b6b441641797993",
+      "crates/vigilode/tests/evo_wave05_alloc_contracts.rs": "eab29387ad03412c2cf299f8a9d122ee4ebd8eee4ebb5f3d3f0563833f8d231a",
+      "crates/vigilode/examples/rdi_evo_wave05.rs": "e100367e9f51b4ac0d6fef926f7c9e68a72d272505ce75aca0254a06efe18a54",
+      "crates/vigilode/examples/rdi_evo_wave05_alloc.rs": "0a083f0f0bbbc3269ff3ec955eb76d56110545346d0ac320ca37149b6c2612a6",
+      "crates/vigilode/examples/rdi_evo_wave05_support/mod.rs": "20e25c5de9533c0ce8572f847417cab0ca2129d50f0592ef94afb09805c3bb67",
+      "research/vigilode_evolution/wave05/theory/R10_THEORY_FREEZE.json": "6cc15da9b910fb27f8be7472715f0b1ed5cd5c4273e6ba70bfa38586efa0bd14",
+      "research/vigilode_evolution/wave05/coding/C1_RED.json": "3f646ecf60e8d5761d47bc84813397c7fc5bcfa73ec03f8cfe5475d1b96acce1",
+      "research/vigilode_evolution/wave05/coding/C6_C7_GREEN.json": "c1334251cdf2eda0bcef05870b17872a48719245bed7ed136150100d28f49951",
+      "research/vigilode_evolution/wave05/campaigns/C8_CALIBRATION_FREEZE.json": "066904c62e163dfd25cd221fcdae04dd3e312f6523960316b0856f998f7cb54a",
+      "research/vigilode_evolution/wave05/campaigns/C8_CAMPAIGN_SUMMARY.json": "3bcb522d6763c37eaacf0682cfcb255ba45cbe4aaef49899ec62feb02193abe3",
+      "research/vigilode_evolution/wave05/campaigns/C8_EXTERNAL_COMPARISON.json": "c858b4bbb72a4ba21ed8eb557a3375f41a4af094596339070b0dfe56acffca23",
+      "research/vigilode_evolution/wave05/review/C9_REVIEW.json": "227e85532a9a477f436b7d427957f7724036fcbefb93e35fab51a1578507e2c1",
+      "research/vigilode_evolution/wave05/ledgers/performance.jsonl": "a0506f167428484cec987e43f053d5b19dab3777bd7c4c2f191f63708d480fc0",
+      "research/vigilode_evolution/wave05/ledgers/witnesses.jsonl": "09a477e5c57ded9e999069152c0d9851b892eac5e4a35164d7bee3488fb151ac",
+      "research/vigilode_evolution/wave05/ledgers/harness_changes.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "research/vigilode_evolution/wave05/REPORT_KO.md": "ceac53d3e5dbc75cf145419778a6d34ceffcf2e744475ab0eaf2057b284ec672",
+      "research/vigilode_evolution/wave05/TRACEABILITY.json": "11cc20e60be65ad5f5e15c8aa0486fb9b0a1e5cdc576da63e10175ddbfcb5674",
+      "research/vigilode_evolution/wave05/NEXT_WAVE_PACKET.json": "43c83bf633a5bc01435d7dad75973bafa47a8b37af5f4a8801e248287e2563de"
+    }
+  },
+  "unresolved_conditions": [
+    "Fresh holdout confirmation has NOT been run (H08 and V2 corpus remain diagnostic-only; fresh holdout is sealed until W6 final confirmation freeze).",
+    "Original G0 (order >= 4.8, same-error speedup >= 1.15, JVP-only with explicit Jacobian = 0 and Newton = 0 across the full joint gate) remains unachieved.",
+    "GC-06 shows an honest negative boundary vs GC-seed on tight-tolerance IMEX-6@1e-8 (0.763x-0.767x, 231 vs 146 steps) due to looser early-stage inner residuals coupling into U_7 step control.",
+    "DD-04 nonstiff global dense order remains 4 due to the proven Midpoint-Bubble Order-5 Obstruction (b'(1/2) = 0); stiff local dense order lifts from 4 to 5.",
+    "Full-Jacobian external Rosenbrock solvers retain substantial accuracy/speed advantage on 2D H08 (julia_rodas5p_sparse: 1.48e-9 in 5.77ms vs DD-04 3.27e-8 in 12.88ms and GC-06 3.98e-8 in 9.82ms).",
+    "C8 runner max_attempts = 20_000 exceeded EVOLUTION_SSOT.json nominal attempts_per_ivp = 10_000 solely on 3 cc-seed baseline runs (IMEX-6@1e-9 fresh/reuse at 12,382 attempts, H05@1e-8 incomplete at 20,000), documented in C9_REVIEW.json (strictly generous to baseline; never inflated candidate wins)."
+  ]
+}

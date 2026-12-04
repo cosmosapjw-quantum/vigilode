@@ -1,0 +1,226 @@
+{
+  "schema": "vigilode-evo-wave05-c9-review-v1",
+  "stage": "C9",
+  "auditor_role": "Wave05 Independent Adversarial Auditor (read-only research subagent)",
+  "auditor_conversation_id": "edc5852d-4b62-4cbf-8db8-a6fe36960b12",
+  "audited_exec_sha": "4a70413c67ee0307bf26ce18054b2149a09cf274",
+  "initial_verdict": "CONDITIONAL_PASS_SINGLE_FIX_PASS",
+  "post_fix_verdict": "RESOLVED_FOR_C10_AFTER_SINGLE_FIX_PASS",
+  "blocker_count": 2,
+  "major_count": 5,
+  "minor_count": 6,
+  "info_count": 6,
+  "findings": [
+    {
+      "id": "C9-W5-BLOCKER-01",
+      "severity": "BLOCKER",
+      "location": "crates/vigilode/src/evo_wave05.rs:2357-2443 (EXEC_SHA)",
+      "summary": "GC-06 B_dual fallback re-solved only worst_stage i and overwrote self.u[i*n..] without causally re-solving downstream stages k = i+1..7 (destroying RODAS5P stage consistency by up to 5,418x-6,207x on stiff scalar witness while falsely reporting b_dual = 0.0), and silently ignored failed/non-finite fallback solves or persistent b_dual > majorant_limit.",
+      "impact_on_c8": "Zero impact on C8 (dual_fallback_tightens == 0 across all 7,264 C8 invocations because candidate_06_discrete_stage uses dual_safety=0.05 <= dual_majorant_cap=0.25).",
+      "resolution": "FIXED in single surgical fix pass: on b_dual > dual_majorant_cap * outer_tol, causally re-solve EVERY stage k = worst_stage..RODAS_STAGES with tightened tolerances and updated u[..k], recompute outward b_dual from all fresh stage_res_norms, and fail closed via StepAttemptError::Retryable(LinearSolve) if any solve fails, produces non-finite entries, or leaves b_dual > majorant_limit. Also relaxed validate() to permit dual_majorant_cap in (0.0, 1.0] (preserving default 0.05/0.25) and verified forced dual_fallback_tightens >= 1 on stiff 48-dim PDE with <1e-4 accuracy in c9_regression_blockers_majors_and_minors."
+    },
+    {
+      "id": "C9-W5-BLOCKER-02",
+      "severity": "BLOCKER",
+      "location": "crates/vigilode/src/evo_wave05.rs:2342-2346 and hot-loop Err(CoreError::{LinearSolve,NonFinite}(\"...\".into())) sites (EXEC_SHA)",
+      "summary": "VG-1 hot-loop heap allocation violation on retryable GMRES/NonFinite step failures: constructing CoreError::{LinearSolve,NonFinite}(\"...\".into()) inside step closures allocated a 46-byte String on every GMRES rejection inside Phase::Integration (observed live in C8: IMEX-5 gc-06 4 allocs/184B for 4 linear_solve_failures; IMEX-5 gc-seed 5 allocs/230B for 5 linear_solve_failures; IMEX-6 gc-06 224 allocs for 224 linear_solve_failures).",
+      "impact_on_c8": "Zero impact on trajectories, errors, parity, or WorkCounters; C8 reuse alloc audits at EXEC_SHA honestly recorded the exact 46B/failure String allocations.",
+      "resolution": "FIXED in single surgical fix pass: introduced zero-allocation internal `enum StepAttemptError { Retryable(AdaptiveFailureKind), FatalCallback, Fatal(CoreError) }` and routed all locally detected retryable failures in CC-02, DD-04, and GC-06 through `StepAttemptError::Retryable(...)` without constructing any String. Verified `(0, 0)` allocations during live GMRES rejections (gc-06, gc-seed) and internal NonFinite overflow rejection (cc-02) in `vg1_c9_b2_gmres_and_nonfinite_rejection_zero_alloc`, and confirmed live in rebuilt `rdi_evo_wave05_alloc` on IMEX-5 gc-06 (4 linear_solve_failures: 4 allocs/184B -> 0 allocs/0B) and IMEX-5 gc-seed (5 linear_solve_failures: 5 allocs/230B -> 0 allocs/0B)."
+    },
+    {
+      "id": "C9-W5-MAJOR-01",
+      "severity": "MAJOR",
+      "location": "crates/vigilode/src/evo_wave05.rs:1705-1805, 1020-1053, 2496-2519 (EXEC_SHA)",
+      "summary": "DD-04 lazy e_half_2 solve (with unchecked e_half * inv_h_gamma) and post-accept dense emission mutated stats.max_interior_wrms and out_states before validation and propagated LinearSolve/NonFinite as fatal aborts instead of retryable step rejections (analogous post-accept dense emission aborts in CC-02 and GC-06).",
+      "impact_on_c8": "Zero impact on C8 (all C8 lazy solves and dense samples succeeded cleanly).",
+      "resolution": "FIXED in single surgical fix pass: implemented two-phase transactional validation (finite e_half * inv_h_gamma check, lazy e_half_2 solve, and full due-sample evaluation/finiteness/outward-bound verification) BEFORE committing stats or out_states across all three drivers, routing any LinearSolve or NonFinite failure through the retryable step-rejection path."
+    },
+    {
+      "id": "C9-W5-MAJOR-02",
+      "severity": "MAJOR",
+      "location": "crates/vigilode/src/evo_wave05.rs:895-916 (EXEC_SHA)",
+      "summary": "CC-02 ExponentialCofactor c_prime_0 calibration broke for t0 > initial_time (2,240x error using p1 instead of p1 - p0), stiff decay rate*dt >= 745 (1,000x error underflowing v1 to 0.0), and large epoch t0 = 1e14 (t0 + 1e-3 == t0 giving 0.0).",
+      "impact_on_c8": "Zero impact on C8 (C8 cc-02-cofactor ablation used t0 = initial_time = 0.0, rate = 5.0, coupling = 0.0).",
+      "resolution": "FIXED in single surgical fix pass: computed p0 = cof.primitive(t0)?, handled v0 == 0.0 cleanly, adaptively bracketed dt_probe until 0 < v1 / v0 < 1 with t_probe > t0, and computed rate * ((p1 - p0) / (1 - v1 / v0)) using actual_dt = t_probe - t0 (failing closed if unresolvable). Verified t0=0.5 > t_init=0.0 (<1e-6 error) and stiff rate=1e6, coupling=1e6 (<1e-4 error) in c9_regression_blockers_majors_and_minors."
+    },
+    {
+      "id": "C9-W5-MAJOR-03",
+      "severity": "MAJOR",
+      "location": "crates/vigilode/src/evo_wave05.rs:415-421, 888, 892, 1084-1097 (EXEC_SHA)",
+      "summary": "CC-02 DriverPartial.y returned reduced coordinate w(t) instead of physical state y(t) = w(t) + C(t) e_k under active cofactor, and CausalAffineChartWorkspace::new() permitted cofactor.is_some() != cofactor_component.is_some() (reporting cofactor_active = true while ignoring cofactor).",
+      "impact_on_c8": "Zero impact on C8 (no C8 run with cofactor terminated early or mismatched config fields).",
+      "resolution": "FIXED in single surgical fix pass: wrote physical state to final_state_out first and copied it into DriverPartial.y; rejected cofactor.is_some() != cofactor_component.is_some() with CoreError::InvalidInput in CausalAffineChartWorkspace::new(). Both behaviors verified in c9_regression_blockers_majors_and_minors."
+    },
+    {
+      "id": "C9-W5-MAJOR-04",
+      "severity": "MAJOR",
+      "location": "crates/vigilode/src/evo_wave05.rs:174-211, 1029-1050, 1142-1250, 1759-1801, 2501 (EXEC_SHA)",
+      "summary": "outward_lift_width and outward_*_width wrapped pre-rounded f64 theta, q_stiff(theta), and b5(theta) in Interval::point(...), subtracted with plain f64 hi - lo instead of directed::sub_up, and omitted the cofactor primitive addition in CC-02's enclosure.",
+      "impact_on_c8": "Zero impact on C8 trajectories, errors, or WorkCounters.",
+      "resolution": "FIXED in single surgical fix pass: stored outward d_inf_iv: [Interval; 3] on QuinticLiftBasis, enclosed theta_iv = (Interval::point(tq) - Interval::point(t)) / Interval::point(step_h) clamped to [0, 1], computed full Interval s4_iv/q_iv/b5_iv/p5_iv, returned sub_up(hi, lo)? across all outward width helpers, and included the cofactor primitive term in CC-02's outward enclosure."
+    },
+    {
+      "id": "C9-W5-MAJOR-05",
+      "severity": "MAJOR",
+      "location": "crates/vigilode/src/evo_wave05.rs:1241, 1298-1302, 1762, 1779 (EXEC_SHA)",
+      "summary": "DenseDefectQuinticConfig::validate() allowed arbitrary probe_weight in (0, 1] despite the quintic lift formula 2*gamma*Q_stiff*(E_{1/2} - E_{1/2}^{(2)}) - B_5*E_{1/2}^{(2)} holding strictly for probe_weight == 0.5 (setting probe_weight = 1.0 over-corrected by 2x and collapsed stiff order-5 gain from 250,800x to 1.00x).",
+      "impact_on_c8": "Zero impact on C8 (DD-04 and DD-seed both use probe_weight = 0.5).",
+      "resolution": "FIXED in single surgical fix pass: enforced (self.probe_weight - 0.5).abs() <= 1.0e-12 in validate() whenever enable_quintic_lift is true; verified refusal of probe_weight = 1.0 in c9_regression_blockers_majors_and_minors."
+    },
+    {
+      "id": "C9-W5-MINOR-01",
+      "severity": "MINOR",
+      "location": "crates/vigilode/src/evo_wave05.rs:1009, 1073, 1704, 1832, 2484, 2547 (EXEC_SHA)",
+      "summary": "Non-finite WRMS error (Inf/NaN) was booked as AdaptiveFailureKind::LocalError instead of NonFinite.",
+      "impact_on_c8": "Zero impact on C8 (all C8 WRMS errors were finite).",
+      "resolution": "FIXED: classified via `if err.is_finite() { AdaptiveFailureKind::LocalError } else { AdaptiveFailureKind::NonFinite }` across all three drivers."
+    },
+    {
+      "id": "C9-W5-MINOR-02",
+      "severity": "MINOR",
+      "location": "crates/vigilode/src/evo_wave05.rs:942-947, 1509-1514, 2214-2219 (EXEC_SHA)",
+      "summary": "On ultra-short spans 0 < tf - t0 <= 64 * eps * max(|t0|, 1) (e.g. (0.0, 1e-15)), tol0 = 1.42e-14 swallowed requested_times[1] = tf before integration using y0.",
+      "impact_on_c8": "Zero impact on C8 (all C8 spans satisfy tf - t0 >= 0.2).",
+      "resolution": "FIXED: added endpoint_match_tol(anchor, span) capping tol0/tolf by 0.25 * span whenever span > 0.0; verified distinct y0 and y(1e-15) in c9_regression_blockers_majors_and_minors."
+    },
+    {
+      "id": "C9-W5-MINOR-03",
+      "severity": "MINOR",
+      "location": "crates/vigilode/src/evo_wave05.rs:993-1006, 1686-1700, 2468-2481 (EXEC_SHA)",
+      "summary": "CoreError::FatalCallback propagated Err(e) instead of terminating cleanly with DriverStopReason::FatalCallback and preserving accepted prefix + accumulated WorkCounters.",
+      "impact_on_c8": "Zero impact on C8 (no wall-cap fatal callback occurred in C8).",
+      "resolution": "FIXED: mapped CoreError::FatalCallback(_) to StepAttemptError::FatalCallback and terminated cleanly with stop_reason = Some(DriverStopReason::FatalCallback) preserving accepted prefix and counters; verified in c9_regression_blockers_majors_and_minors."
+    },
+    {
+      "id": "C9-W5-MINOR-04",
+      "severity": "MINOR",
+      "location": "crates/vigilode/src/evo_wave05.rs:2028, 2097-2119, 2351-2356 (EXEC_SHA)",
+      "summary": "GC-06 B_dual assumed kappa-parameterized constant-J linearization without scaling |A_ij| by (1 + 1/kappa) for kappa > 1 (where ||W^{-1}(h gamma J_0)|| <= 1 + kappa rather than kappa).",
+      "impact_on_c8": "Zero impact on C8 (default resolvent_kappa == 1.0).",
+      "resolution": "FIXED: documented B_dual explicitly as a linearized kappa-parameterized transport majorant and scaled |a[i][j]| by (1.0 + 1.0 / kappa) whenever resolvent_kappa > 1.0."
+    },
+    {
+      "id": "C9-W5-MINOR-05",
+      "severity": "MINOR",
+      "location": "crates/vigilode/examples/rdi_evo_wave05_support/mod.rs:709 vs EVOLUTION_SSOT.json:17",
+      "summary": "C8 runner used max_attempts = 20_000 vs EVOLUTION_SSOT.json nominal caps.attempts_per_ivp = 10_000; 3 baseline cc-seed runs exceeded 10,000 attempts (IMEX-6 cc-seed 1e-9 fresh/reuse at 12,382 attempts; H05 cc-seed 1e-8 incomplete at 20,000).",
+      "impact_on_c8": "Strictly generous to baseline cc-seed (allowed cc-seed to complete IMEX-6@1e-9 instead of failing at 10,000; never inflated candidate wins; H05 cc-seed 1e-8 remains honestly counted incomplete).",
+      "resolution": "DOCUMENTED explicitly in crates/vigilode/examples/rdi_evo_wave05_support/mod.rs:709-713 and in C9_REVIEW.json/REPORT_KO.md; C8 evidence remains unaltered at EXEC_SHA."
+    },
+    {
+      "id": "C9-W5-MINOR-06",
+      "severity": "MINOR",
+      "location": "crates/vigilode/src/evo_wave05.rs:643, 840 (EXEC_SHA)",
+      "summary": "CC-02 error norm scaling used reduced coordinate w instead of physical state y = w + C(t) e_k when ExponentialCofactor was active.",
+      "impact_on_c8": "Zero impact on C8 (C8 cc-02-cofactor used coupling = 0.0 so w == y).",
+      "resolution": "FIXED: scaled component c == rt.comp using physical_slow magnitudes at t and t + h when cofactor is active."
+    },
+    {
+      "id": "C9-W5-INFO-01",
+      "severity": "INFO",
+      "location": "crates/vigilode/src/evo_wave05.rs (CC-02 core)",
+      "summary": "Verified CC-02 algebraic core: H_gz[0] = -gamma*(h*L_dv + h^2*sigma_1) and H_gz[i] = 4*(z_i - prev_sum) are algebraically exact; h^2*sigma_1 cancels identically across step-size changes & rejections; prev_h/prev_n0 preserved on rejection; 2 apply_l/step vs 6 for CC-seed confirmed.",
+      "resolution": "No change needed."
+    },
+    {
+      "id": "C9-W5-INFO-02",
+      "severity": "INFO",
+      "location": "crates/vigilode/src/evo_wave05.rs (DD-04 core)",
+      "summary": "Verified DD-04 W_unscaled = (1/(h*gamma))I - J_0 scaling for E_{1/2} (omega/gamma) and E_{1/2}^{(2)} (inv_h_gamma) exact for probe_weight = 0.5, lazy skipping on endpoint-only steps, and inv_h overflow safety.",
+      "resolution": "No change needed."
+    },
+    {
+      "id": "C9-W5-INFO-03",
+      "severity": "INFO",
+      "location": "crates/vigilode/src/evo_wave05.rs (GC-seed baseline fairness)",
+      "summary": "Verified GC-seed inner tolerance r_lin = (1e-3 * rtol).min(1e-10) matches frozen rodas5p_matrix_free_fast.rs:946-947.",
+      "resolution": "No change needed."
+    },
+    {
+      "id": "C9-W5-INFO-04",
+      "severity": "INFO",
+      "location": "C8 reuse allocation audit (external non-wave05 sources)",
+      "summary": "Remaining reuse alloc_zeroed_calls on IMEX-6 (2048 B each) originate solely in frozen benchmark callbacks (cases.rs full_rhs_fn/full_df_dt_fn); H08 sparse LU allocs originate in faer refactorization (sparse_lu.rs:39-40), NOT evo_wave05.rs.",
+      "resolution": "No change needed."
+    },
+    {
+      "id": "C9-W5-INFO-05",
+      "severity": "INFO",
+      "location": "crates/vigilode/examples/rdi_evo_wave05_support/mod.rs:470",
+      "summary": "C8 cc-02-cofactor ablation sets coupling = 0.0 to measure zero-carrier plumbing overhead on general corpus; nonzero coupling = 3.0 and stiff rate = 1e6 are verified in evo_wave05_contracts.rs.",
+      "resolution": "No change needed."
+    },
+    {
+      "id": "C9-W5-INFO-06",
+      "severity": "INFO",
+      "location": "R10_THEORY_FREEZE.json, C8_CAMPAIGN_SUMMARY.json, C8_EXTERNAL_COMPARISON.json",
+      "summary": "Verified 17/17 R10 SHA-256 exact, 178/178 paired cells parity_ok=true & exclusive_accounting_valid=true, 0 official contract_metadata mismatches, 0 permission violations, 100% H08 diagnostic-only labeling, timing_authority='diagnostic_only', unavailable_wins_counted=0, lib.rs strictly +2 lines, Cargo.toml/Cargo.lock untouched.",
+      "resolution": "No change needed."
+    }
+  ],
+  "verified_sound_properties": {
+    "r10_sha256_integrity": "17/17 matched exact on disk",
+    "preflight_source_pins": "82/82 matched exact on disk",
+    "protected_paths_untouched": "Verified (0 diffs in Cargo.toml, Cargo.lock, EVOLUTION_SSOT.*, crates/rodas5p-integrators/**, wave01..wave04, vigilode_rdi; lib.rs strictly +2 lines)",
+    "safety_and_lints": "0 unsafe code, #![forbid(unsafe_code)] and #![warn(missing_docs)] clean, 0 clippy diagnostics in any wave05 file, rustfmt --edition 2024 clean",
+    "post_fix_parity_vs_exec_sha": {
+      "policy_note": "100% bit-exact trajectory error parity (rel_err_diff = 0.0) and 100% identical WorkCounters across all 6 audited cells, PLUS live elimination of B-2 GMRES rejection allocations on IMEX-5 gc-06 and gc-seed.",
+      "PR2_cc-02_1e-7": {
+        "core_work_match": true,
+        "accepted": 211,
+        "rejected": 2,
+        "rel_err_diff_vs_exec_sha": 0.0,
+        "exec_sha_reuse_alloc": [0, 0],
+        "post_fix_reuse_alloc": [0, 0]
+      },
+      "IMEX-6_cc-02_1e-7": {
+        "core_work_match": true,
+        "accepted": 188,
+        "rejected": 4,
+        "rel_err_diff_vs_exec_sha": 0.0,
+        "exec_sha_reuse_alloc": [0, 0],
+        "post_fix_reuse_alloc": [0, 0]
+      },
+      "IMEX-6_dd-04_1e-5": {
+        "core_work_match": true,
+        "accepted": 16,
+        "rejected": 6,
+        "rel_err_diff_vs_exec_sha": 0.0,
+        "exec_sha_reuse_alloc_calls": 0,
+        "post_fix_reuse_alloc_calls": 0,
+        "note": "491520B alloc_zeroed originates solely in frozen cases.rs callbacks"
+      },
+      "IMEX-5_gc-06_1e-5": {
+        "core_work_match": true,
+        "accepted": 10,
+        "rejected": 4,
+        "linear_solve_failures": 4,
+        "rel_err_diff_vs_exec_sha": 0.0,
+        "exec_sha_reuse_alloc": [4, 184],
+        "post_fix_reuse_alloc": [0, 0]
+      },
+      "IMEX-5_gc-seed_3e-5": {
+        "core_work_match": true,
+        "accepted": 10,
+        "rejected": 5,
+        "linear_solve_failures": 5,
+        "rel_err_diff_vs_exec_sha": 0.0,
+        "exec_sha_reuse_alloc": [5, 230],
+        "post_fix_reuse_alloc": [0, 0]
+      },
+      "H08_gc-06_1e-4": {
+        "core_work_match": true,
+        "accepted": 5,
+        "rejected": 0,
+        "rel_err_diff_vs_exec_sha": 0.0,
+        "exec_sha_reuse_alloc": [0, 0],
+        "post_fix_reuse_alloc": [0, 0]
+      }
+    },
+    "post_fix_tests": {
+      "evo_wave05_contracts": "7/7 passed (including c9_regression_blockers_majors_and_minors covering B-1, M-2, M-3, M-5, MINOR-2, MINOR-3)",
+      "evo_wave05_alloc_contracts": "4/4 passed (-- --test-threads=1; (0,0) across CC/DD/GC fresh & reuse plus live GMRES & NonFinite rejection retries)",
+      "clippy_wave05_issues": 0
+    }
+  }
+}

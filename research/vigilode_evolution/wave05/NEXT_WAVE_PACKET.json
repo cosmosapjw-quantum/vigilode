@@ -1,0 +1,57 @@
+{
+  "schema": "vigilode-evolution-next-wave-packet-v1",
+  "completed_wave": "W5",
+  "next_wave": "W6",
+  "auto_executed": false,
+  "stop_boundary_honored": true,
+  "resume_branch_parent": "research/vigilode-coevolution-20261204-wave05",
+  "resume_exec_commit": "4a70413c67ee0307bf26ce18054b2149a09cf274",
+  "ssot_w6_definition": {
+    "id": "W6",
+    "purpose": "Compose surviving compatible mechanisms, freeze exact native candidates before fresh holdout and external matched-error confirmation; final scoped decision.",
+    "grammars": [
+      "TRI_GARK5",
+      "RESIDUAL_LIFT",
+      "SHIFTED_STRUCTURE",
+      "DENSE_DEFECT"
+    ],
+    "prepare_command": "PYTHONDONTWRITEBYTECODE=1 python3 -B tools/vigilode_evolution/evolution.py prepare EVOLUTION_SSOT.json --wave 6 --out research/vigilode_evolution/wave06"
+  },
+  "carry_forward_lessons_from_wave05": [
+    "1. CAUSAL_CHART step-local affine chart (CC-02): Cancellation-free scaled-increment ARK4(3)6L[2]SA (H_gz[i]=4(z_i-prev_sum), 2 apply_l/step vs 6, derivative_permission='forbidden') delivers 4.28x-15.18x on IMEX-6 (778 vs 12,378 steps at 1e-8), 2.49x-4.05x on PR2, and 1.16x-1.37x on NL2 while supporting general 1D/2D/3D sparse fixed-L operators (strictly dominating W4 CC-11 and generalizing W4 SP-03 beyond 1D). Natural W6 composition partner with W4 SS-04 checked-periodic Fourier and W2 SS-07 band-lowrank shift solvers.",
+    "2. DENSE_DEFECT lazy double-resolvent quintic lift (DD-04): Lifts stiff Prothero-Robinson local dense order O(h^4)->O(h^5) (3.982->4.918, 43.74x gain at h=0.05), preserves bit-exact endpoints and L-stability, pays 0 extra backsolves on steps without interior requested outputs, improves IMEX-6 dense accuracy by ~19-20% at identical steps (0.94x-0.98x wall time), and beats rodas-mf by 105.1x-111.9x on IMEX-5, while honestly proving the Midpoint-Bubble Order-5 Obstruction (b'(1/2)=0) keeps nonstiff global dense order at 4.",
+    "3. GOAL_CONSTRAINT 8x8 discrete-stage adjoint JVP budget (GC-06): Strictly JVP-only (jacobian_builds==0) with stack-allocated BorrowedShiftedJvp reduces JVPs by ~15.9% and speeds up IMEX-5 (1.19x), H07 (1.13x), and 2D H08 (1.16x) while beating protected rodas-mf by 2.84x-3.24x across PR2/IMEX-5/IMEX-6. Preserves honest negative boundary on tight-tolerance IMEX-6@1e-8 (0.763x-0.767x) where looser early-stage inner residuals couple into U_7 step control.",
+    "4. C9 zero-allocation & causal-fallback invariants for W6: Never construct String-carrying CoreError variants inside hot-loop step closures (always use zero-alloc StepAttemptError); any multi-stage tolerance fallback MUST causally re-solve all downstream stages k=worst_stage..RODAS_STAGES; keep lazy post-accept work and dense emission two-phase transactional; enclose full directed::Interval polynomial/lift evaluations with sub_up.",
+    "5. W6 composition & fresh holdout protocol: W6 is the final wave in EVOLUTION_SSOT.json. Compose ONLY genuinely compatible surviving mechanisms from W1-W5 (e.g., W4 SS-04 Fourier / W2 SS-07 band-lowrank + W5 CC-02 affine chart / W1-W3 RL-02 residual lift / W5 DD-04 quintic dense lift), freeze exact native candidate binaries BEFORE any fresh holdout confirmation, preserve original G0 unchanged, and require owner decision for any production default change."
+  ],
+  "preserved_wave05_ledgers": {
+    "performance_jsonl": "research/vigilode_evolution/wave05/ledgers/performance.jsonl",
+    "witnesses_jsonl": "research/vigilode_evolution/wave05/ledgers/witnesses.jsonl",
+    "harness_changes_jsonl": "research/vigilode_evolution/wave05/ledgers/harness_changes.jsonl"
+  },
+  "preserved_wave04_ledgers": {
+    "performance_jsonl": "research/vigilode_evolution/wave04/ledgers/performance.jsonl",
+    "witnesses_jsonl": "research/vigilode_evolution/wave04/ledgers/witnesses.jsonl",
+    "harness_changes_jsonl": "research/vigilode_evolution/wave04/ledgers/harness_changes.jsonl"
+  },
+  "preserved_wave03_ledgers": {
+    "performance_jsonl": "research/vigilode_evolution/wave03/ledgers/performance.jsonl",
+    "witnesses_jsonl": "research/vigilode_evolution/wave03/ledgers/witnesses.jsonl",
+    "harness_changes_jsonl": "research/vigilode_evolution/wave03/ledgers/harness_changes.jsonl"
+  },
+  "preserved_wave02_ledgers": {
+    "performance_jsonl": "research/vigilode_evolution/wave02/ledgers/performance.jsonl",
+    "witnesses_jsonl": "research/vigilode_evolution/wave02/ledgers/witnesses.jsonl",
+    "harness_changes_jsonl": "research/vigilode_evolution/wave02/ledgers/harness_changes.jsonl"
+  },
+  "preserved_wave01_ledgers": {
+    "performance_jsonl": "research/vigilode_evolution/wave01/ledgers/performance.jsonl",
+    "witnesses_jsonl": "research/vigilode_evolution/wave01/ledgers/witnesses.jsonl",
+    "harness_changes_jsonl": "research/vigilode_evolution/wave01/ledgers/harness_changes.jsonl"
+  },
+  "invariants_to_preserve": [
+    "Zero edits to EVOLUTION_SSOT.json 82 source_pins, Cargo.toml, Cargo.lock, P0 (20261204/**), wave01/**, wave02/**, wave03/**, wave04/**, wave05/**, or frozen RDI DAG (vigilode_rdi/**).",
+    "Freeze exact W6 native candidates BEFORE any fresh holdout execution; zero holdout learning.",
+    "Keep timing_authority='diagnostic_only', original G0 unchanged, zero unavailable external wins, and explicit permission separation."
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "schema": "vigilode-evolution-wave05-traceability-v1",
+  "source_commit": "4a70413c67ee0307bf26ce18054b2149a09cf274",
+  "post_c9_fix_applied": true,
+  "entries": [
+    {
+      "id": "TR-W5-01",
+      "candidate": "CC-02 & CC-seed (CAUSAL_CHART affine window=1 degree=3 vs identity + optional ExponentialCofactor)",
+      "recipe_ids": [
+        "0924d3512ed0ee1e90ddaa79ab0567b78f460a71d703c805db882f4007867300",
+        "07029e2b7276bcac62f6b2679d70ff4dee9635345211f86e0563b8b90545fc36"
+      ],
+      "equation": "Step-local causal affine chart c_n(theta) = y_n + theta * dv_n over ARK4(3)6L[2]SA with cancellation-free scaled increments H_gz[0] = -gamma*(h*L*dv + h^2*sigma_1), H_gz[i] = 4*(z_i - prev_sum), reducing stiff matvecs from 6 to 2 apply_l/step on arbitrary 1D/2D/3D sparse fixed-L operators (derivative_permission='forbidden'), optional declared ExponentialCofactor with adaptive-bracket c_prime_0 calibration and physical-state error scaling, outward directed::Interval affine+cubic enclosure (including cofactor primitive), and zero-allocation transactional retries.",
+      "rust_file": "crates/vigilode/src/evo_wave05.rs",
+      "rust_symbols_and_lines": [
+        "EVO_W5_CC_02_DRIVER_ID, EVO_W5_CC_SEED_DRIVER_ID (L51-L54)",
+        "CausalChartMode, CausalAffineChartConfig::{seed_identity,candidate_02_affine,candidate_02_with_cofactor} (L333-L380)",
+        "CausalAffineChartStats & CausalAffineChartResult (L382-L420)",
+        "CofactorRuntime (L426-L502)",
+        "CausalAffineChartWorkspace::{new,reset_for_reuse,is_prepared,integrate_sampled_into,integrate_sampled_observed} (L504-L1364)"
+      ],
+      "tests": [
+        "crates/vigilode/tests/evo_wave05_contracts.rs::c5_causal_affine_chart_cc02_order_stiff_gain_subnormal_and_cofactor_ablation",
+        "crates/vigilode/tests/evo_wave05_contracts.rs::c6_transactional_rejection_short_span_large_epoch_and_retryable_classification",
+        "crates/vigilode/tests/evo_wave05_contracts.rs::c7_requested_times_validation_and_prepared_workspace_reset_hygiene",
+        "crates/vigilode/tests/evo_wave05_contracts.rs::c9_regression_blockers_majors_and_minors",
+        "crates/vigilode/tests/evo_wave05_alloc_contracts.rs::vg1_causal_affine_chart_cc02_and_seed_zero_alloc",
+        "crates/vigilode/tests/evo_wave05_alloc_contracts.rs::vg1_c9_b2_gmres_and_nonfinite_rejection_zero_alloc"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave05/coding/C6_C7_GREEN.json",
+        "research/vigilode_evolution/wave05/campaigns/C8_CAMPAIGN_SUMMARY.json",
+        "research/vigilode_evolution/wave05/campaigns/C8_EXTERNAL_COMPARISON.json",
+        "research/vigilode_evolution/wave05/review/C9_REVIEW.json",
+        "research/vigilode_evolution/wave05/ledgers/performance.jsonl",
+        "research/vigilode_evolution/wave05/ledgers/witnesses.jsonl"
+      ]
+    },
+    {
+      "id": "TR-W5-02",
+      "candidate": "DD-04 & DD-seed (DENSE_DEFECT W-filtered midpoint requested-only quintic lift vs quartic seed)",
+      "recipe_ids": [
+        "2a805cae622a1b156fc036667eb71ab2cc05d9d28e0ddc9a76ae59a7980a5234",
+        "6534940c62f43621c7f540dedda47367ae36b480924739c8d10c829e4d06b6f1"
+      ],
+      "equation": "Requested-only non-clipping RODAS5P sparse-LU runner over public StageLinearSystem (W_unscaled = (1/(h*gamma))I - J_0) with W-filtered midpoint defect E_{1/2} = (I - h*gamma*J_0)^{-1}(0.5*h*d_4(1/2)) and lazy double-resolvent quintic lift p_5(theta) = p_4(theta) + 2*gamma*Q_stiff(theta)*(E_{1/2} - E_{1/2}^{(2)}) - B_5(theta)*E_{1/2}^{(2)} (executed ONLY on steps containing interior requested times, 0 extra factorizations, bit-exact endpoints p_5(0)=y_n and p_5(1)=y_{n+1}, L-stable, lifting stiff local dense order O(h^4)->O(h^5) while bounded by Midpoint-Bubble Obstruction b'(1/2)=0 on nonstiff global order), with full directed::Interval outward lift width and two-phase transactional validation.",
+      "rust_file": "crates/vigilode/src/evo_wave05.rs",
+      "rust_symbols_and_lines": [
+        "EVO_W5_DD_04_DRIVER_ID, EVO_W5_DD_SEED_DRIVER_ID (L55-L58)",
+        "QuinticLiftBasis::{from_rodas5p,q_stiff,b5,outward_lift_width} (L1366-L1494)",
+        "DenseDefectQuinticConfig::{seed_quartic_midpoint,candidate_04_quintic_midpoint,validate} (L1496-L1558)",
+        "DenseDefectQuinticStats & DenseDefectQuinticResult (L1560-L1601)",
+        "DenseDefectQuinticRunner::{new,reset_for_reuse,integrate_sampled_into,integrate_sampled_observed} (L1603-L2263)"
+      ],
+      "tests": [
+        "crates/vigilode/tests/evo_wave05_contracts.rs::c5_dense_defect_quintic_dd04_stiff_order4_lift_obstruction_and_lazy_probe",
+        "crates/vigilode/tests/evo_wave05_contracts.rs::c9_regression_blockers_majors_and_minors",
+        "crates/vigilode/tests/evo_wave05_alloc_contracts.rs::vg1_dense_defect_quintic_dd04_and_seed_zero_alloc"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave05/coding/C6_C7_GREEN.json",
+        "research/vigilode_evolution/wave05/campaigns/C8_CAMPAIGN_SUMMARY.json",
+        "research/vigilode_evolution/wave05/campaigns/C8_EXTERNAL_COMPARISON.json",
+        "research/vigilode_evolution/wave05/review/C9_REVIEW.json",
+        "research/vigilode_evolution/wave05/ledgers/performance.jsonl",
+        "research/vigilode_evolution/wave05/ledgers/witnesses.jsonl"
+      ]
+    },
+    {
+      "id": "TR-W5-03",
+      "candidate": "GC-06 & GC-seed (GOAL_CONSTRAINT full-state discrete-stage adjoint JVP budget vs uniform seed)",
+      "recipe_ids": [
+        "d64002899c49e129ec22636dcc58a7fd1a1906382a9e34ca93a342e700ccd8f1",
+        "ebc6f7145fdc76c1f2ca2436ec31541b5e48ac45af4baf58e675464868f2f2f9"
+      ],
+      "equation": "Strict matrix-free JVP-only raw-U RODAS5P (explicit_jacobian_builds == 0, stack-allocated BorrowedShiftedJvp over zero-allocation StagedGmresWorkspace) computing exact 8x8 backward transpose sensitivities omega_i and Lagrange-optimal tolerance weights eta_i via allocate_transpose_stage_tolerances, linearized kappa-parameterized outward residual transport majorant B_dual = sum_i mul_up(omega_i, r_i) with causal multi-stage fallback re-solving k = worst_stage..RODAS_STAGES and fail-closed StepAttemptError::Retryable(LinearSolve) rejection.",
+      "rust_file": "crates/vigilode/src/evo_wave05.rs",
+      "rust_symbols_and_lines": [
+        "EVO_W5_GC_06_DRIVER_ID, EVO_W5_GC_SEED_DRIVER_ID (L59-L62)",
+        "StepAttemptError & BorrowedShiftedJvp (L65-L331)",
+        "DualBudgetMode, GoalConstraintDiscreteStageConfig::{seed_uniform,candidate_06_discrete_stage,validate} (L2265-L2340)",
+        "GoalConstraintDiscreteStageStats & GoalConstraintDiscreteStageResult (L2344-L2384)",
+        "GoalConstraintDiscreteStageWorkspace::{new,reset_for_reuse,is_prepared,integrate_sampled_into,integrate_sampled_observed} (L2387-L3020)"
+      ],
+      "tests": [
+        "crates/vigilode/tests/evo_wave05_contracts.rs::c5_goal_constraint_gc06_discrete_stage_dual_budget_jvp_savings_and_parity",
+        "crates/vigilode/tests/evo_wave05_contracts.rs::c6_transactional_rejection_short_span_large_epoch_and_retryable_classification",
+        "crates/vigilode/tests/evo_wave05_contracts.rs::c9_regression_blockers_majors_and_minors",
+        "crates/vigilode/tests/evo_wave05_alloc_contracts.rs::vg1_goal_constraint_gc06_and_seed_zero_alloc",
+        "crates/vigilode/tests/evo_wave05_alloc_contracts.rs::vg1_c9_b2_gmres_and_nonfinite_rejection_zero_alloc"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave05/coding/C6_C7_GREEN.json",
+        "research/vigilode_evolution/wave05/campaigns/C8_CAMPAIGN_SUMMARY.json",
+        "research/vigilode_evolution/wave05/campaigns/C8_EXTERNAL_COMPARISON.json",
+        "research/vigilode_evolution/wave05/review/C9_REVIEW.json",
+        "research/vigilode_evolution/wave05/ledgers/performance.jsonl",
+        "research/vigilode_evolution/wave05/ledgers/witnesses.jsonl"
+      ]
+    },
+    {
+      "id": "TR-W5-04",
+      "candidate": "W5 Module-Port Witnesses (SpatialAdjointRoute, InvariantModulePlan, frg_discrete_goal, laguerre_adjoint)",
+      "recipe_ids": [
+        "0debf296704006c4d5900235c113194c2d8e84c2d683be6cede67b07821a95cc",
+        "a0f4f150d62246ed030c4e49c236719bef2f11d157283eda50f67d5056ee690f"
+      ],
+      "equation": "Executable module-port verification witnesses exercising SpatialAdjointRoute::Taylor18 transpose pairing (<1e-12 on 16x16 2D periodic DiffusionGrid), InvariantModulePlan conservative admission (<1e-12) vs forced non-conservative refusal (#03), observable nullspace blindness under dual_budget=off (#09: 0.0 local vs 0.9516 propagated detected by discrete adjoint), frg_discrete_goal::native_decay certification, and laguerre_adjoint_envelopes_counted.",
+      "rust_file": "crates/vigilode/src/evo_wave05.rs",
+      "rust_symbols_and_lines": [
+        "SpatialAdjointWitness & verify_spatial_adjoint_witness (L3022-L3085)",
+        "InvariantContractWitness & verify_declared_invariant_witness (L3087-L3116)",
+        "ObservableNullspaceWitness & verify_observable_nullspace_and_laguerre_witness (L3118-L3172)"
+      ],
+      "tests": [
+        "crates/vigilode/tests/evo_wave05_contracts.rs::c5_goal_constraint_module_ports_spatial_adjoint_invariant_and_observable_nullspace"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave05/theory/R6_COUNTEREXAMPLES_AND_WITNESSES.json",
+        "research/vigilode_evolution/wave05/theory/R7_DISCRIMINATING_CHECKS.json",
+        "research/vigilode_evolution/wave05/coding/C6_C7_GREEN.json",
+        "research/vigilode_evolution/wave05/ledgers/witnesses.jsonl"
+      ]
+    }
+  ]
+}

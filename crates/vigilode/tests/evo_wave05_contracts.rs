@@ -930,3 +930,355 @@ fn c7_requested_times_validation_and_prepared_workspace_reset_hygiene() {
     ws.reset_for_reuse();
     assert!(!ws.is_prepared());
 }
+
+#[test]
+fn c9_regression_blockers_majors_and_minors() {
+    use rodas5p_integrators::DriverStopReason;
+
+    // 1. C9 B-1: Force GC-06 B_dual causal multi-stage fallback (dual_fallback_tightens >= 1)
+    //    on stiff 48-dim reaction-diffusion PDE and verify accuracy + fail-closed rejection.
+    let n = 48_usize;
+    let dx = 1.0 / ((n + 1) as f64);
+    let inv_dx2 = 0.02 / (dx * dx);
+    let xs: Vec<f64> = (1..=n).map(|i| (i as f64) * dx).collect();
+    let y0: Vec<f64> = xs
+        .iter()
+        .map(|&x| (std::f64::consts::PI * x).sin() + 0.25 * (3.0 * std::f64::consts::PI * x).sin())
+        .collect();
+    let xs_rhs = xs.clone();
+    let xs_ft = xs.clone();
+    let pde = OdeProblem::new(
+        "C9-B1-STIFF-RD-48",
+        n,
+        Arc::new(move |t, y, out| {
+            for i in 0..n {
+                let left = if i == 0 { 0.0 } else { y[i - 1] };
+                let right = if i + 1 == n { 0.0 } else { y[i + 1] };
+                let lap = inv_dx2 * (left - 2.0 * y[i] + right);
+                out[i] = lap - 0.5 * y[i] * y[i]
+                    + 0.2 * (2.0 * t).cos() * (std::f64::consts::PI * xs_rhs[i]).sin();
+            }
+            Ok(())
+        }),
+        None,
+        None,
+        Some(Arc::new(move |_t, y, v, out| {
+            for i in 0..n {
+                let left = if i == 0 { 0.0 } else { v[i - 1] };
+                let right = if i + 1 == n { 0.0 } else { v[i + 1] };
+                out[i] = inv_dx2 * (left - 2.0 * v[i] + right) - y[i] * v[i];
+            }
+            Ok(())
+        })),
+        Some(Arc::new(move |t, _y, out| {
+            for i in 0..n {
+                out[i] = -0.4 * (2.0 * t).sin() * (std::f64::consts::PI * xs_ft[i]).sin();
+            }
+            Ok(())
+        })),
+        false,
+        None,
+        None,
+    )
+    .expect("c9 b1 pde");
+    let pde_times = non_nodal_times(0.0, 0.3);
+    let pde_cfg = AdaptiveStepConfig {
+        rtol: 1.0e-5,
+        atol: 1.0e-8,
+        initial_step: 0.02,
+        max_attempts: 2048,
+        ..AdaptiveStepConfig::default()
+    };
+    let mut ws_ref = GoalConstraintDiscreteStageWorkspace::new(
+        n,
+        GoalConstraintDiscreteStageConfig::seed_uniform(),
+    )
+    .expect("gc-seed ref");
+    let (_res_ref, samp_ref) = ws_ref
+        .integrate_sampled_observed(&pde, (0.0, 0.3), &y0, &pde_times, &pde_cfg)
+        .expect("gc-seed ref run");
+
+    let mut fb_cfg = GoalConstraintDiscreteStageConfig::candidate_06_discrete_stage();
+    fb_cfg.dual_safety = 0.40;
+    fb_cfg.dual_majorant_cap = 0.12;
+    let mut ws_fb = GoalConstraintDiscreteStageWorkspace::new(n, fb_cfg).expect("gc-06 fb ws");
+    let (res_fb, samp_fb) = ws_fb
+        .integrate_sampled_observed(&pde, (0.0, 0.3), &y0, &pde_times, &pde_cfg)
+        .expect("gc-06 causal fallback run");
+    assert!(res_fb.partial.is_none());
+    assert!(
+        res_fb.stats.dual_fallback_tightens >= 1,
+        "expected forced B_dual causal fallback to trigger, got {}",
+        res_fb.stats.dual_fallback_tightens
+    );
+    let max_fb_diff = samp_fb
+        .iter()
+        .zip(samp_ref.iter())
+        .map(|(a, b)| rel_l2(a, b))
+        .fold(0.0_f64, f64::max);
+    assert!(
+        max_fb_diff < 1.0e-4,
+        "B-1 causal multi-stage fallback diverged from reference: {max_fb_diff:.3e}"
+    );
+
+    // 2. C9 M-2 & M-3: ExponentialCofactor at t0 > initial_time, stiff rate=1e6,
+    //    cofactor/component mismatch refusal, and DriverPartial.y physical consistency.
+    let cof_offset = ExponentialCofactor::new(0.0, 1.0, 5.0, 3.0).expect("cof offset");
+    let lp_c = SparseLinearPart::new(1, 1, vec![0, 1], vec![0], vec![-2.0]).expect("cof lp");
+    let imex_c = ImexSplitProblem::new(
+        "C9-M2-OFFSET-COF",
+        1,
+        false,
+        Arc::new(|t, _y, out| {
+            out[0] = 3.0 * (-5.0 * t).exp();
+            Ok(())
+        }),
+    )
+    .expect("imex cof");
+    let mut lin_c = SparseDirectImexLinear::new(&lp_c, SparseLuPath::FlopThreshold).expect("lin c");
+    let mut ws_offset = CausalAffineChartWorkspace::new(
+        1,
+        CausalAffineChartConfig::candidate_02_with_cofactor(cof_offset, 0),
+    )
+    .expect("ws offset cof");
+    // Exact y(t) = 2 exp(-2 t) - exp(-5 t)
+    let y_at_05 = 2.0 * (-1.0_f64).exp() - (-2.5_f64).exp();
+    let y_at_15 = 2.0 * (-3.0_f64).exp() - (-7.5_f64).exp();
+    let (res_off, _) = ws_offset
+        .integrate_sampled_observed(
+            &imex_c,
+            &mut lin_c,
+            (0.5, 1.5),
+            &[y_at_05],
+            &[0.5, 1.0, 1.5],
+            &AdaptiveStepConfig {
+                rtol: 1.0e-7,
+                atol: 1.0e-10,
+                initial_step: 0.05,
+                ..AdaptiveStepConfig::default()
+            },
+        )
+        .expect("offset cofactor run");
+    assert!(
+        (res_off.final_state[0] - y_at_15).abs() < 1.0e-6,
+        "M-2 t0 > initial_time cofactor error: got {}, expected {}",
+        res_off.final_state[0],
+        y_at_15
+    );
+
+    // Stiff carrier rate=1e6, coupling=1e6: y' = -y + 1e6 * exp(-1e6 * t), y(0)=1
+    let rate_stiff = 1.0e6_f64;
+    let cof_stiff = ExponentialCofactor::new(0.0, 1.0, rate_stiff, rate_stiff).expect("stiff cof");
+    let lp_s = SparseLinearPart::new(1, 1, vec![0, 1], vec![0], vec![-1.0]).expect("stiff lp");
+    let imex_s = ImexSplitProblem::new(
+        "C9-M2-STIFF-COF",
+        1,
+        false,
+        Arc::new(move |t, _y, out| {
+            out[0] = rate_stiff * (-rate_stiff * t).exp();
+            Ok(())
+        }),
+    )
+    .expect("imex stiff cof");
+    let mut lin_s = SparseDirectImexLinear::new(&lp_s, SparseLuPath::FlopThreshold).expect("lin s");
+    let mut ws_stiff = CausalAffineChartWorkspace::new(
+        1,
+        CausalAffineChartConfig::candidate_02_with_cofactor(cof_stiff, 0),
+    )
+    .expect("ws stiff cof");
+    let tf_s = 0.2_f64;
+    let y_exact_s = (-tf_s).exp()
+        + (rate_stiff / (rate_stiff - 1.0)) * ((-tf_s).exp() - (-rate_stiff * tf_s).exp());
+    let (res_stiff, _) = ws_stiff
+        .integrate_sampled_observed(
+            &imex_s,
+            &mut lin_s,
+            (0.0, tf_s),
+            &[1.0],
+            &[0.0, 0.1, tf_s],
+            &AdaptiveStepConfig {
+                rtol: 1.0e-6,
+                atol: 1.0e-9,
+                initial_step: 0.02,
+                ..AdaptiveStepConfig::default()
+            },
+        )
+        .expect("stiff rate=1e6 cofactor run");
+    assert!(
+        (res_stiff.final_state[0] - y_exact_s).abs() < 1.0e-4,
+        "M-2 stiff rate=1e6 cofactor error: got {}, expected {}",
+        res_stiff.final_state[0],
+        y_exact_s
+    );
+    assert!(res_stiff.stats.max_chart_lift_roundoff_bound.is_finite());
+
+    // M-3: mismatch refusal in CausalAffineChartWorkspace::new
+    let mut bad_cof_cfg = CausalAffineChartConfig::candidate_02_affine();
+    bad_cof_cfg.cofactor = Some(cof_offset);
+    bad_cof_cfg.cofactor_component = None;
+    assert!(matches!(
+        CausalAffineChartWorkspace::new(1, bad_cof_cfg),
+        Err(CoreError::InvalidInput(_))
+    ));
+    let mut bad_comp_cfg = CausalAffineChartConfig::candidate_02_affine();
+    bad_comp_cfg.cofactor = None;
+    bad_comp_cfg.cofactor_component = Some(0);
+    assert!(matches!(
+        CausalAffineChartWorkspace::new(1, bad_comp_cfg),
+        Err(CoreError::InvalidInput(_))
+    ));
+
+    // M-3: early termination DriverPartial.y MUST hold physical state (not reduced w)
+    let (res_partial, _) = ws_offset
+        .integrate_sampled_observed(
+            &imex_c,
+            &mut lin_c,
+            (0.0, 1.0),
+            &[1.0],
+            &[0.0, 1.0],
+            &AdaptiveStepConfig {
+                rtol: 1.0e-6,
+                atol: 1.0e-9,
+                initial_step: 0.05,
+                max_step: 0.05,
+                max_attempts: 1,
+                ..AdaptiveStepConfig::default()
+            },
+        )
+        .expect("partial cofactor run");
+    let partial = res_partial
+        .partial
+        .expect("expected AttemptBudget early termination");
+    assert_eq!(partial.reason, DriverStopReason::AttemptBudget);
+    assert_eq!(
+        partial.y[0].to_bits(),
+        res_partial.final_state[0].to_bits(),
+        "M-3 partial.y must match physical final_state bit-for-bit"
+    );
+
+    // 3. C9 M-5: DD-04 must refuse probe_weight != 0.5 when quintic lift is enabled
+    let pat1 = ClientPattern::from_rows(1, &[vec![0]]).expect("1x1 pat");
+    let mut r_dd = DenseDefectQuinticRunner::new(
+        1,
+        Box::new(SparseLuStageClient::with_path(&pat1, SparseLuPath::FlopThreshold).unwrap()),
+    )
+    .expect("dd runner");
+    let ode1 = OdeProblem::new(
+        "C9-M5-DD04",
+        1,
+        Arc::new(|_t, y, out| {
+            out[0] = -10.0 * y[0];
+            Ok(())
+        }),
+        None,
+        None,
+        Some(Arc::new(|_t, _y, v, out| {
+            out[0] = -10.0 * v[0];
+            Ok(())
+        })),
+        None,
+        true,
+        None,
+        None,
+    )
+    .expect("ode1");
+    let bad_weight_cfg = DenseDefectQuinticConfig {
+        probe_weight: 1.0,
+        ..DenseDefectQuinticConfig::candidate_04_quintic_midpoint()
+    };
+    assert!(matches!(
+        r_dd.integrate_sampled_observed(
+            &ode1,
+            (0.0, 0.1),
+            &[1.0],
+            &[0.0, 0.1],
+            &AdaptiveStepConfig::default(),
+            bad_weight_cfg,
+        ),
+        Err(CoreError::InvalidInput(_))
+    ));
+
+    // 4. C9 MINOR-2: Ultra-short span (0.0, 1e-15) emits distinct y0 and y(tf)
+    let lp_fast = SparseLinearPart::new(1, 1, vec![0, 1], vec![0], vec![-1.0e12]).expect("lp fast");
+    let imex_zero = ImexSplitProblem::new(
+        "C9-MINOR2-SHORT",
+        1,
+        true,
+        Arc::new(|_t, _y, out| {
+            out[0] = 0.0;
+            Ok(())
+        }),
+    )
+    .expect("imex zero");
+    let mut lin_fast =
+        SparseDirectImexLinear::new(&lp_fast, SparseLuPath::FlopThreshold).expect("lin fast");
+    let mut ws_short =
+        CausalAffineChartWorkspace::new(1, CausalAffineChartConfig::candidate_02_affine())
+            .expect("ws short");
+    let (res_us, samp_us) = ws_short
+        .integrate_sampled_observed(
+            &imex_zero,
+            &mut lin_fast,
+            (0.0, 1.0e-15),
+            &[1.0],
+            &[0.0, 1.0e-15],
+            &AdaptiveStepConfig {
+                rtol: 1.0e-6,
+                atol: 1.0e-12,
+                initial_step: 1.0e-15,
+                min_step: 1.0e-18,
+                max_step: 1.0e-14,
+                ..AdaptiveStepConfig::default()
+            },
+        )
+        .expect("ultra-short span");
+    assert!(res_us.partial.is_none());
+    assert_eq!(samp_us[0][0], 1.0);
+    assert_eq!(samp_us[1][0].to_bits(), res_us.final_state[0].to_bits());
+    assert!(
+        samp_us[1][0] < 1.0,
+        "MINOR-2 ultra-short span tf was swallowed by tol0: {}",
+        samp_us[1][0]
+    );
+
+    // 5. C9 MINOR-3: CoreError::FatalCallback terminates cleanly with DriverPartial
+    let fatal_calls = Arc::new(AtomicUsize::new(0));
+    let fc_cl = fatal_calls.clone();
+    let imex_fatal = ImexSplitProblem::new(
+        "C9-MINOR3-FATAL",
+        1,
+        true,
+        Arc::new(move |_t, y, out| {
+            let k = fc_cl.fetch_add(1, Ordering::Relaxed);
+            if k >= 10 {
+                return Err(CoreError::FatalCallback("injected wall cap".into()));
+            }
+            out[0] = -0.5 * y[0];
+            Ok(())
+        }),
+    )
+    .expect("imex fatal");
+    let mut lin_f = SparseDirectImexLinear::new(&lp_c, SparseLuPath::FlopThreshold).expect("lin f");
+    let (res_f, _) = ws_short
+        .integrate_sampled_observed(
+            &imex_fatal,
+            &mut lin_f,
+            (0.0, 1.0),
+            &[1.0],
+            &[0.0, 1.0],
+            &AdaptiveStepConfig {
+                rtol: 1.0e-6,
+                atol: 1.0e-9,
+                initial_step: 0.05,
+                max_step: 0.05,
+                ..AdaptiveStepConfig::default()
+            },
+        )
+        .expect("FatalCallback must return Ok with DriverPartial");
+    let pf = res_f
+        .partial
+        .expect("expected DriverPartial on FatalCallback");
+    assert_eq!(pf.reason, DriverStopReason::FatalCallback);
+    assert!(res_f.stats.accepted_steps >= 1);
+    assert!(res_f.counters.rhs_calls >= 10);
+}
