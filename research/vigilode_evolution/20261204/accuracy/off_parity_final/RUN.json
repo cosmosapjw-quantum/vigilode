@@ -1,0 +1,106 @@
+{
+  "build": {
+    "argv": [
+      "cargo",
+      "build",
+      "--offline",
+      "--profile",
+      "measurement",
+      "-j",
+      "2",
+      "-p",
+      "vigilode",
+      "--example",
+      "rdi_profile"
+    ],
+    "exit_code": 0,
+    "wall_s": 25.426633989001857
+  },
+  "versions": {
+    "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+    "cargo": "cargo 1.94.1 (29ea6fb6a 2026-03-24)"
+  },
+  "old_toolchain_note": "Prior native baseline ENVIRONMENT records Rust 1.99.0; current is 1.94.1. Compare numeric/semantic bits only, not timings.",
+  "source_before": {
+    "Cargo.lock": "18b3de16eacf3db19aa6a1d9390710a22ec9e6cfe400e405d522467e850db329",
+    "Cargo.toml": "65889b8242d0880ba51a16c66f0451ad47af7f384af32c6682bf09d4df1d4d2f",
+    "crates/rodas5p-integrators/src/client_stage.rs": "36bf14d42903609fa109c4862e3f04444b5eaec1819eedd0b594406c843c1a15",
+    "crates/rodas5p-integrators/src/lib.rs": "6d9bf26a2be1020494aab975c9863398052639fb107961831dd4f15af6600b3d",
+    "crates/rodas5p-integrators/src/rodas5p_fast.rs": "a145828f15d4afdb384016bb6a90ce337a19c0766ae6944eb2c576c6bbeaa840",
+    "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs": "62ba12615acdebfe42aad88dc47510845b39e411e715f6eecb4e14b057e3b3e8",
+    "crates/rodas5p-integrators/tests/prepared_client_interior_contracts.rs": "4621c46d14b5c10ea46af24cccc547343f5652dc4b0947ce81da357c1b2ffa33",
+    "crates/vigilode/examples/rdi_profile.rs": "6bc10dbe03ef75d2db5613dc710f87e96054ab26d2bda6a8e5b0da1e1a7ecfe8",
+    "crates/vigilode/examples/rdi_profile/consumer.rs": "f5ef3f9c559507309d3a8885ed73cc09b7b388c1a0dc0e2421c0ca366d3b8672",
+    "crates/vigilode/examples/rdi_profile/models.rs": "8bb14a19270ee9b0cb0215d596d0486727c893201972b8d31a5d5a200ea1c699",
+    "crates/vigilode/src/api_policy.rs": "485b94d4d9f2b163bcdb4ca1ece1b732c8a0c5e05591ca108a9364ebfa163492",
+    "crates/vigilode/src/error.rs": "bc516ba45338a68caf2dcdb9a4286747d426a486964f96430b50b37514e50643",
+    "crates/vigilode/src/routing_a2.rs": "b8a5910d6a5401565fdf7882d874c836822d12a4f376ab4ef3a141d5437b6c24",
+    "crates/vigilode/src/selection/frontend.rs": "cd5ef2d212ed4f7739e6d8f1bbe0701b10533a3579e6950af4120ef0e5f6fc54",
+    "crates/vigilode/src/solution.rs": "8ac35ec5a50ba1cf80815290bb27501facdad081a5979d3bffd2875e29059c88",
+    "crates/vigilode/src/solve.rs": "848d13a8c120f8e8c8a39cfdc6f75989d4f41c44fe4bf147abe08a19668ca3c3",
+    "crates/vigilode/tests/api_policy_contracts.rs": "3c48e74caa2a8b0d87f925eaf304c9175cd05dbafd98438ccb46c10f7d4b0701",
+    "crates/vigilode/tests/prepared_sparse_interior_contracts.rs": "47f949fee2e3077066ee005889d501dace9b736edb1bb179d334774924d43f73"
+  },
+  "native": [
+    {
+      "label": "old",
+      "argv": [
+        "/home/cosmosapjw/worktrees/vigilode-profile-policy-20261204/target/measurement/examples/rdi_profile",
+        "run",
+        "H01",
+        "rodas-prepared-full",
+        "1e-8",
+        "12",
+        "plain",
+        "fresh"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.007214684999780729,
+      "binary_sha256": "0026a130a470894389d0f4053d39fbddb26ce86dd2d7a31c8491c9fe31642e3f",
+      "stdout_sha256": "432bef95621aea790055e4dfaf3e77f6c4e012f3b76489fed5cdc08562f4044e",
+      "wall_cap_s": 120,
+      "address_space_cap_bytes": 8589934592
+    },
+    {
+      "label": "new",
+      "argv": [
+        "/home/cosmosapjw/worktrees/vigilode-coevolution-20261204/target/measurement/examples/rdi_profile",
+        "run",
+        "H01",
+        "rodas-prepared-full",
+        "1e-8",
+        "12",
+        "plain",
+        "fresh"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.0038111809990368783,
+      "binary_sha256": "b84155565efbc7e95cb29b62e5d6e763e06a71756d32add64585441dfd39494b",
+      "stdout_sha256": "ea488f26d543fd7d4d48a7d23807fb13f2a62c97702ebe2b9dc90bb910baedb4",
+      "wall_cap_s": 120,
+      "address_space_cap_bytes": 8589934592
+    }
+  ],
+  "source_after": {
+    "Cargo.lock": "18b3de16eacf3db19aa6a1d9390710a22ec9e6cfe400e405d522467e850db329",
+    "Cargo.toml": "65889b8242d0880ba51a16c66f0451ad47af7f384af32c6682bf09d4df1d4d2f",
+    "crates/rodas5p-integrators/src/client_stage.rs": "36bf14d42903609fa109c4862e3f04444b5eaec1819eedd0b594406c843c1a15",
+    "crates/rodas5p-integrators/src/lib.rs": "6d9bf26a2be1020494aab975c9863398052639fb107961831dd4f15af6600b3d",
+    "crates/rodas5p-integrators/src/rodas5p_fast.rs": "a145828f15d4afdb384016bb6a90ce337a19c0766ae6944eb2c576c6bbeaa840",
+    "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs": "62ba12615acdebfe42aad88dc47510845b39e411e715f6eecb4e14b057e3b3e8",
+    "crates/rodas5p-integrators/tests/prepared_client_interior_contracts.rs": "4621c46d14b5c10ea46af24cccc547343f5652dc4b0947ce81da357c1b2ffa33",
+    "crates/vigilode/examples/rdi_profile.rs": "6bc10dbe03ef75d2db5613dc710f87e96054ab26d2bda6a8e5b0da1e1a7ecfe8",
+    "crates/vigilode/examples/rdi_profile/consumer.rs": "f5ef3f9c559507309d3a8885ed73cc09b7b388c1a0dc0e2421c0ca366d3b8672",
+    "crates/vigilode/examples/rdi_profile/models.rs": "8bb14a19270ee9b0cb0215d596d0486727c893201972b8d31a5d5a200ea1c699",
+    "crates/vigilode/src/api_policy.rs": "485b94d4d9f2b163bcdb4ca1ece1b732c8a0c5e05591ca108a9364ebfa163492",
+    "crates/vigilode/src/error.rs": "bc516ba45338a68caf2dcdb9a4286747d426a486964f96430b50b37514e50643",
+    "crates/vigilode/src/routing_a2.rs": "b8a5910d6a5401565fdf7882d874c836822d12a4f376ab4ef3a141d5437b6c24",
+    "crates/vigilode/src/selection/frontend.rs": "cd5ef2d212ed4f7739e6d8f1bbe0701b10533a3579e6950af4120ef0e5f6fc54",
+    "crates/vigilode/src/solution.rs": "8ac35ec5a50ba1cf80815290bb27501facdad081a5979d3bffd2875e29059c88",
+    "crates/vigilode/src/solve.rs": "848d13a8c120f8e8c8a39cfdc6f75989d4f41c44fe4bf147abe08a19668ca3c3",
+    "crates/vigilode/tests/api_policy_contracts.rs": "3c48e74caa2a8b0d87f925eaf304c9175cd05dbafd98438ccb46c10f7d4b0701",
+    "crates/vigilode/tests/prepared_sparse_interior_contracts.rs": "47f949fee2e3077066ee005889d501dace9b736edb1bb179d334774924d43f73"
+  },
+  "source_changed": [],
+  "utc": "2026-12-04T05:20:15.501651+00:00"
+}

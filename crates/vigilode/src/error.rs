@@ -68,6 +68,12 @@ pub enum Unsupported {
          identity mass, no declared band and endpoint output"
     )]
     SparsePolicyRequiresSparsePattern,
+    /// The legacy separable client dense route implements Off only.
+    #[error("separable client dense output requires InteriorError::Off")]
+    SeparableDenseInteriorControl,
+    /// Prepared sparse dense output supports Off and WFilteredEnforce only.
+    #[error("prepared sparse dense output does not implement InteriorError::Enforce")]
+    PreparedSparseInteriorEnforce,
     /// A mass matrix or dense output on a JVP-only problem.
     #[error(
         "a mass matrix or dense output on a JVP-only problem: the stage matrix \

@@ -18,6 +18,7 @@ use rodas5p_integrators::stage_clients::{
 };
 use rodas5p_integrators::{
     MfStageSolvePolicy, OdeProblem, Rodas5pMfFastWorkspace, RoutingOptions, Stage0ProbeReceipt,
+    StageLinearSystem,
 };
 use serde::Serialize;
 
@@ -226,19 +227,21 @@ impl PreparedSparseCache {
         y0: &[f64],
         opts: &Options,
     ) -> Result<Solution, SolveError> {
+        let dimension = self
+            .client
+            .as_ref()
+            .ok_or_else(|| SolveError::InvalidInput("prepared sparse cache is empty".into()))?
+            .dimension();
+        Rodas5p::validate_prepared_sparse(problem, t_span, y0, opts, dimension)?;
         let client = self
             .client
             .take()
-            .ok_or_else(|| SolveError::InvalidInput("prepared sparse cache is empty".into()))?;
-        let res = Rodas5p::solve_prepared_sparse(problem, t_span, y0, opts, client);
-        match res {
-            Ok((sol, mut returned)) => {
-                returned.reset_numeric_state();
-                self.client = Some(returned);
-                Ok(sol)
-            }
-            Err(err) => Err(err),
-        }
+            .expect("preflight checked prepared client");
+        let (result, mut returned) =
+            Rodas5p::solve_prepared_sparse_recovering(problem, t_span, y0, opts, client);
+        returned.reset_numeric_state();
+        self.client = Some(returned);
+        result
     }
 
     /// Temporarily take the underlying [`SparseLuStageClient`] (for diagnostic wrappers

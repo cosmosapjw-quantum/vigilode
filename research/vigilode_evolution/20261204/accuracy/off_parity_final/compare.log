@@ -1,0 +1,40 @@
+{
+  "case": "H01",
+  "arm": "rodas-prepared-full",
+  "rtol": 1e-08,
+  "q": 12,
+  "mode": "plain",
+  "lifecycle": "fresh",
+  "compared_fields": [
+    "states",
+    "actual_output_times",
+    "requested_output_times",
+    "work",
+    "accepted",
+    "attempts",
+    "rejected",
+    "api_receipt",
+    "status",
+    "message",
+    "final_t",
+    "native_final_t",
+    "extra",
+    "storage",
+    "reference_projection",
+    "validation",
+    "accuracy_computation",
+    "reuse_receipt"
+  ],
+  "excluded_nested_timing_fields": [
+    "reuse_receipt/cache/cache_prepare_ns",
+    "reuse_receipt/measured_finished_seconds",
+    "reuse_receipt/measured_started_seconds"
+  ],
+  "compared_values": {
+    "float": 410,
+    "scalar": 137
+  },
+  "differences": [],
+  "bitwise_and_work_parity": true,
+  "scope": "Single old-binary/new-binary Off witness; every returned trajectory float and requested/actual clock float is compared by f64 bits. Work and route are equal. Timers/process/toolchain/serialization metadata are excluded. No performance claim."
+}

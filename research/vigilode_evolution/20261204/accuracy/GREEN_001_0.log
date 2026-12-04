@@ -1,0 +1,139 @@
+   Compiling rodas5p-integrators v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-coevolution-20261204/crates/rodas5p-integrators)
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1035:19
+     |
+ 788 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1035 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling vigilode v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-coevolution-20261204/crates/vigilode)
+warning: associated functions `new` and `with_pool` are never used
+   --> crates/vigilode/src/spatial/adjoint.rs:963:12
+    |
+962 | impl SpatialBoundaryDual {
+    | ------------------------ associated functions in this implementation
+963 |     pub fn new(g: &DiffusionGrid) -> CoreResult<Self> {
+    |            ^^^
+...
+966 |     pub(super) fn with_pool(g: &DiffusionGrid, slots: usize) -> CoreRes...
+    |                   ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: missing documentation for a struct
+   --> crates/vigilode/src/spatial/primal_replay.rs:545:1
+    |
+545 | pub struct SpatialLocalReplayPolicy {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: the lint level is defined here
+   --> crates/vigilode/src/lib.rs:187:9
+    |
+187 | #![warn(missing_docs)]
+    |         ^^^^^^^^^^^^
+
+warning: missing documentation for a struct
+   --> crates/vigilode/src/spatial/primal_replay.rs:556:1
+    |
+556 | pub struct SpatialLocalReplayWork {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1018:5
+     |
+1018 |     pub merges: usize,
+     |     ^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1021:5
+     |
+1021 |     pub model_refusals: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1024:5
+     |
+1024 |     pub model_cells: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1025:5
+     |
+1025 |     pub model_budget: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1026:5
+     |
+1026 |     pub model_coeff: [f64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1027:5
+     |
+1027 |     pub model_cost: [f64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1028:5
+     |
+1028 |     pub model_counts: [u64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1029:5
+     |
+1029 |     pub model_error_upper: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1030:5
+     |
+1030 |     pub model_work_upper: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1035:5
+     |
+1035 |     pub boundary_built: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1036:5
+     |
+1036 |     pub boundary_evicted: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `vigilode` (lib) generated 14 warnings
+warning: `rodas5p-integrators` (lib) generated 1 warning
+error[E0599]: no method named `is_err` found for enum `Option<T>` in the current scope
+   --> crates/vigilode/tests/prepared_sparse_interior_contracts.rs:333:28
+    |
+333 |     assert!(failed.at(0.5).is_err());
+    |                            ^^^^^^
+    |
+help: there is a method `iter` with a similar name
+    |
+333 -     assert!(failed.at(0.5).is_err());
+333 +     assert!(failed.at(0.5).iter());
+    |
+
+error[E0599]: no method named `is_err` found for enum `Option<T>` in the current scope
+   --> crates/vigilode/tests/prepared_sparse_interior_contracts.rs:355:25
+    |
+355 |     assert!(sol.at(2.0).is_err());
+    |                         ^^^^^^
+    |
+help: there is a method `iter` with a similar name
+    |
+355 -     assert!(sol.at(2.0).is_err());
+355 +     assert!(sol.at(2.0).iter());
+    |
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `vigilode` (test "prepared_sparse_interior_contracts") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...

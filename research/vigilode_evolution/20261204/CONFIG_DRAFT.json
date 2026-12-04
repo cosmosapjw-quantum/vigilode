@@ -1,0 +1,517 @@
+{
+  "schema": "vigilode-evolution-v1",
+  "id": "VIGILODE-EVO-v1.0",
+  "authority": "Explicit user request 2026-12-04: execute bounded parallel cost/accuracy R1-R10+C1-C10; design and prepare long-term fusion/mutation/refinement and coevolution handoff",
+  "baseline_commit": "a890b8c9f7f68765897f9856f6bcdceb74cb943e",
+  "legacy_dag": "VIGILODE-RDI-v1.0 remains immutable; Z1 report/RESULT authoritative closure while historical EXECUTION_STATE still says READY",
+  "active_unit": "P0-cost-accuracy",
+  "seed": 20261204,
+  "caps": {
+    "waves": 6,
+    "proposals_per_wave": 12,
+    "implementations_per_wave": 3,
+    "build_jobs": 4,
+    "numerical_threads": 1,
+    "native_seconds": 120,
+    "memory_gib": 8,
+    "attempts_per_ivp": 10000,
+    "wave_wall_seconds": 7200,
+    "unchanged_retries": 1,
+    "warmups": 3,
+    "paired_blocks": 15,
+    "bootstrap_replicates": 10000
+  },
+  "production_promotion": "owner_decision",
+  "holdout_learning": false,
+  "original_G0": {
+    "empirical_order_min": 4.8,
+    "same_error_speedup_min": 1.15,
+    "accepted_step_ratio_max": 1.2,
+    "critical_depth_max": 8,
+    "fallback_fraction_max": 0.1,
+    "explicit_jacobian_builds": 0,
+    "newton_iterations": 0,
+    "scope": "Retained original joint gate; auxiliary research scopes report separately."
+  },
+  "error_contract": {
+    "metric": "max_requested_relative_l2",
+    "targets": [
+      0.0001,
+      0.000001,
+      1e-8
+    ],
+    "reference_proxy": "independent tighter disagreement, not certified enclosure",
+    "strict_pair": "both E+d<=target; d<=target/100; min(E-d)>0; max(E+d)/min(E-d)<=1.25",
+    "selection": "error-only; timings never choose accuracy match",
+    "cost": "full charged setup/probe/reject/rollback/integration/output; fresh and reuse separate; alloc/callback audits separate from plain"
+  },
+  "inventory": "research/vigilode_evolution/20261204/inventory/SOURCE_CATALOG.json",
+  "module_map": "research/vigilode_evolution/20261204/design/MODULE_CONSUMER_ABLATION_MAP.md",
+  "kernweave_method": "research/vigilode_evolution/20261204/design/KERNWEAVE_METHOD.md",
+  "source_pins": [],
+  "grammars": [
+    {
+      "id": "TRI_GARK5",
+      "seed": {
+        "family": "TRI_GARK5",
+        "parameters": {
+          "cross_ER": "0",
+          "cross_RI": "0",
+          "cross_IE": "0",
+          "clock_coupling": "shared"
+        }
+      },
+      "axes": {
+        "cross_ER": [
+          "1/4",
+          "1/2"
+        ],
+        "cross_RI": [
+          "1/4",
+          "1/2"
+        ],
+        "cross_IE": [
+          "1/4",
+          "1/2"
+        ]
+      },
+      "equations": [
+        "Partition y'=f_E+f_R+Ly with exact declared split; seed diagonal blocks come from pinned DOPRI5, raw-U→K RODAS5P and ARK43 controls.",
+        "Y_i^q=y_n+sum_{r,j<i} a_ij^{qr} K_j^r; ROS node: (I-h gamma_q W_q)K_i^q=h f_q(t_i,Y_i^q)+h W_q sum' Gamma_ij^{qr}K_j^r; ARK affine stages remain a distinct implicit operation.",
+        "Candidate cross blocks are theta_qr P_ij^{qr}, P_ij=1/min(i,s_r) for 0<=j<min(i,s_r), P_0j=0. This explicit construction is generally low order until coupled order equations are solved; never inherit order5 from a component.",
+        "Lift time with sum tau_q=1; preserve exact evaluation clocks and h^2 f_t corrections. Partition weights each sum to1. Solve full order5 coupling system before native admission."
+      ],
+      "module_ports": [
+        "crates/rodas5p-integrators/src/rdi_mixed.rs",
+        "crates/rodas5p-core/src/frg_imex_algebra.rs",
+        "crates/rodas5p-integrators/src/dopri5.rs",
+        "crates/rodas5p-integrators/src/rodas5p_fast.rs",
+        "crates/rodas5p-integrators/src/imex_rosenbrock.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ]
+    },
+    {
+      "id": "RESIDUAL_LIFT",
+      "seed": {
+        "family": "RESIDUAL_LIFT",
+        "parameters": {
+          "sweeps": 0,
+          "relaxation": "1",
+          "basis": "original-stage"
+        }
+      },
+      "axes": {
+        "sweeps": [
+          1,
+          2
+        ],
+        "relaxation": [
+          "1/2",
+          "3/4"
+        ]
+      },
+      "equations": [
+        "Given the original complete stage residual R(K)=b-A(K), solve the current linearized stage equation B deltaK=R(K) and update K<-K+omega deltaK.",
+        "An ARK/DOPRI predictor may initialize K; the target R must be the original coupled RODAS or newly proved mixed target, never a projected surrogate advertised as the original.",
+        "Keep true residual sign, high/embedded/dense output maps and reject/rollback cost; finite sweeps generally define a different numerical method and need order proof."
+      ],
+      "module_ports": [
+        "crates/vigilode-coupled/src/residual_first.rs",
+        "crates/vigilode-coupled/src/algebra.rs",
+        "crates/rodas5p-integrators/src/raw_stage_target.rs",
+        "crates/rodas5p-integrators/src/collective_rodas5p.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ]
+    },
+    {
+      "id": "SHIFTED_STRUCTURE",
+      "seed": {
+        "family": "SHIFTED_STRUCTURE",
+        "parameters": {
+          "kernel": "generic",
+          "rank": 0,
+          "refresh": "every-change"
+        }
+      },
+      "axes": {
+        "kernel": [
+          "checked-periodic",
+          "band-lowrank"
+        ],
+        "rank": [
+          1,
+          2,
+          4
+        ]
+      },
+      "equations": [
+        "W=I-sigma(L0+UV^T); use checked exact Fourier/band inverse B^-1 for B=I-sigma L0.",
+        "W^-1=B^-1+sigma B^-1 U(I-sigma V^T B^-1 U)^-1 V^T B^-1 when the small Schur matrix is nonsingular.",
+        "Reject false operator declarations and singular/ill-conditioned Schur admission; retain original residual b-Wx and charge transforms/setup/small solve."
+      ],
+      "module_ports": [
+        "crates/vigilode/src/imex_spatial.rs",
+        "crates/rodas5p-core/src/low_rank_bordered.rs",
+        "crates/rodas5p-integrators/src/rdi_bordered_imex.rs",
+        "crates/vigilode/src/graph_schur.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ]
+    },
+    {
+      "id": "KRYLOV_TRANSPORT",
+      "seed": {
+        "family": "KRYLOV_TRANSPORT",
+        "parameters": {
+          "recycle_dimension": 0,
+          "refresh": "every-shift",
+          "inner_fraction": "1/10"
+        }
+      },
+      "axes": {
+        "recycle_dimension": [
+          2,
+          4,
+          8
+        ],
+        "refresh": [
+          "current-image",
+          "residual-trigger"
+        ],
+        "inner_fraction": [
+          "1/20",
+          "1/5"
+        ]
+      },
+      "equations": [
+        "For W_sigma=I-sigma L, transport physical images W_sigma U=U-sigma LU only when the immutable L identity and physical basis agree.",
+        "Compute x0=U (W_sigma U)^dagger b and solve the remaining true residual; keep transpose/orthogonalization/vector/cache/refresh work.",
+        "Allocate inner tolerance from a proved output sensitivity or retain conservative native tolerance; iteration count alone is no cost reward."
+      ],
+      "module_ports": [
+        "crates/rodas5p-core/src/resolvent_transport.rs",
+        "crates/rodas5p-krylov/src/shared_basis.rs",
+        "crates/rodas5p-krylov/src/gcrodr.rs",
+        "crates/rodas5p-integrators/src/frg_inner_budget.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ]
+    },
+    {
+      "id": "DENSE_DEFECT",
+      "seed": {
+        "family": "DENSE_DEFECT",
+        "parameters": {
+          "probe_nodes": [
+            "1/2"
+          ],
+          "filter": "W",
+          "storage": "requested",
+          "degree": 4
+        }
+      },
+      "axes": {
+        "probe_nodes": [
+          [
+            "1/3",
+            "2/3"
+          ],
+          [
+            "1/4",
+            "1/2",
+            "3/4"
+          ]
+        ],
+        "filter": [
+          "unfiltered",
+          "dual-weighted"
+        ],
+        "degree": [
+          3,
+          5
+        ]
+      },
+      "equations": [
+        "d(theta)=p'_t(theta)-f(t_n+h theta,p(theta)); E_theta=(I-h gamma J0)^-1 h omega_theta d(theta).",
+        "Adding probes or changing dense coefficients changes work and possibly method admission; each candidate keeps endpoint, embedded and dense coefficients distinct.",
+        "Use a derived defect integral/majorant for a claimed bound; multiple sampled defects alone still do not certify a uniform bound. Requested-only storage preserves actual observer clock."
+      ],
+      "module_ports": [
+        "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs",
+        "crates/rodas5p-integrators/src/generic_verified.rs",
+        "crates/rodas5p-integrators/src/dopri5_dense.rs",
+        "crates/rodas5p-integrators/src/imex_rosenbrock.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ]
+    },
+    {
+      "id": "PHI_SOURCE",
+      "seed": {
+        "family": "PHI_SOURCE",
+        "parameters": {
+          "action": "leja",
+          "degree": 8,
+          "source_order": 1
+        }
+      },
+      "axes": {
+        "action": [
+          "taylor",
+          "laguerre",
+          "damped-packet"
+        ],
+        "degree": [
+          12,
+          16
+        ],
+        "source_order": [
+          2,
+          3
+        ]
+      },
+      "equations": [
+        "For y'=Ly+N(t,y), y(t+h)=exp(hL)y+integral_0^h exp((h-s)L)N(t+s,y(t+s)) ds.",
+        "Interpolate the nonlinear/source remainder using actual DOPRI/ROS/ARK stage data; phi_j(hL) actions realize the resulting polynomial-source integral.",
+        "Record source interpolation, phi action, truncation and roundoff errors separately; source ownership and nonnormal growth witnesses must hold."
+      ],
+      "module_ports": [
+        "crates/rodas5p-core/src/leja_action.rs",
+        "crates/rodas5p-core/src/taylor_phi_total.rs",
+        "crates/rodas5p-core/src/polynomial_action.rs",
+        "crates/rodas5p-integrators/src/damped_packet.rs",
+        "crates/rodas5p-integrators/src/frg_reconstruction_goal.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ]
+    },
+    {
+      "id": "CAUSAL_CHART",
+      "seed": {
+        "family": "CAUSAL_CHART",
+        "parameters": {
+          "chart": "identity",
+          "window": 1,
+          "degree": 3
+        }
+      },
+      "axes": {
+        "chart": [
+          "affine",
+          "oscillatory",
+          "retrospective"
+        ],
+        "window": [
+          2,
+          4
+        ],
+        "degree": [
+          4,
+          5
+        ]
+      },
+      "equations": [
+        "Under y=P(t)z+c(t), z'=P^-1[f(t,Pz+c)-P' z-c']; every inverse and transformation bound belongs to the state-error contract.",
+        "Parallel/retrospective stage or time slabs must solve the original causal residual with certified or measured error and explicit rollback; no future truth/reference in the integrator."
+      ],
+      "module_ports": [
+        "crates/vigilode/src/oscillatory_chart.rs",
+        "crates/vigilode/src/cofactor_chart.rs",
+        "crates/rodas5p-integrators/src/retro_temporal.rs",
+        "crates/rodas5p-integrators/src/retro_nonlinear.rs",
+        "crates/rodas5p-integrators/src/packet_trajectory.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ]
+    },
+    {
+      "id": "SOURCE_SPATIAL",
+      "seed": {
+        "family": "SOURCE_SPATIAL",
+        "parameters": {
+          "geometry": "cartesian",
+          "dimension": 1,
+          "source_lift": "native"
+        }
+      },
+      "axes": {
+        "geometry": [
+          "spherical"
+        ],
+        "dimension": [
+          2,
+          3
+        ],
+        "source_lift": [
+          "affine-phi",
+          "stage-consistent"
+        ]
+      },
+      "equations": [
+        "Semi-discretize the declared spatial operator with original boundary/source data, then use stage-consistent shifted solves; spatial and temporal errors have separate limits.",
+        "Sphere polar and Cartesian periodic kernels have different domains. Preserve pole regularity, weighted conservation and source normalization; do not transport Fourier periodic admission to a sphere."
+      ],
+      "module_ports": [
+        "crates/rodas5p-integrators/src/mol.rs",
+        "crates/vigilode/src/spatial.rs",
+        "crates/vigilode/src/spatial/separable.rs",
+        "crates/vigilode/src/spatial/longitude.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ]
+    },
+    {
+      "id": "GOAL_CONSTRAINT",
+      "seed": {
+        "family": "GOAL_CONSTRAINT",
+        "parameters": {
+          "goal": "full-state",
+          "dual_budget": "off",
+          "constraint": "none"
+        }
+      },
+      "axes": {
+        "goal": [
+          "declared-linear-observable"
+        ],
+        "dual_budget": [
+          "discrete-stage",
+          "nonlinear-slab"
+        ],
+        "constraint": [
+          "declared-invariant"
+        ]
+      },
+      "equations": [
+        "For declared goal J, derive the exact discrete adjoint of the chosen stage/output map and transport residual via z^T r.",
+        "Compare complete primal+dual+transpose+replay/setup cost against the same observable accuracy; full-state accuracy is a different contract.",
+        "DAE/invariant constraints require their own mass/index/consistent-IC/constraint Jacobian contract and cannot inherit identity-mass ODE G0."
+      ],
+      "module_ports": [
+        "crates/vigilode/src/spatial/adjoint.rs",
+        "crates/vigilode/src/dae_evolution.rs",
+        "crates/rodas5p-core/src/invariant_module.rs",
+        "crates/rodas5p-integrators/src/frg_discrete_goal.rs",
+        "crates/rodas5p-core/src/laguerre_adjoint.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "id": "W1",
+      "purpose": "Construct genuinely mixed stage candidates; solve full coupling/order obligations before native admission.",
+      "grammars": [
+        "TRI_GARK5",
+        "RESIDUAL_LIFT",
+        "KRYLOV_TRANSPORT"
+      ]
+    },
+    {
+      "id": "W2",
+      "purpose": "Optimize exact shifted operators and transport with fixed original stage targets and full-cost ablations.",
+      "grammars": [
+        "SHIFTED_STRUCTURE",
+        "KRYLOV_TRANSPORT",
+        "PHI_SOURCE"
+      ]
+    },
+    {
+      "id": "W3",
+      "purpose": "Refine dense/readout error, probe allocation and action error on adversarial nonnormal/stiff forcing.",
+      "grammars": [
+        "DENSE_DEFECT",
+        "PHI_SOURCE",
+        "RESIDUAL_LIFT"
+      ]
+    },
+    {
+      "id": "W4",
+      "purpose": "Integrate source-aware temporal/spatial charts across ODE, Cartesian1D/2D/3D and sphere with separate spatial error.",
+      "grammars": [
+        "SOURCE_SPATIAL",
+        "CAUSAL_CHART",
+        "SHIFTED_STRUCTURE"
+      ]
+    },
+    {
+      "id": "W5",
+      "purpose": "Evaluate observable/invariant/constraint variants only with actual physical target and total-cost advantage.",
+      "grammars": [
+        "GOAL_CONSTRAINT",
+        "DENSE_DEFECT",
+        "CAUSAL_CHART"
+      ]
+    },
+    {
+      "id": "W6",
+      "purpose": "Compose surviving compatible mechanisms, freeze exact native candidates before fresh holdout and external matched-error confirmation; final scoped decision.",
+      "grammars": [
+        "TRI_GARK5",
+        "RESIDUAL_LIFT",
+        "SHIFTED_STRUCTURE",
+        "DENSE_DEFECT"
+      ]
+    }
+  ],
+  "execution_boundary": "This turn executes P0 only and prepares W1. Future waves are planned. Each invocation explicitly selects wave(s); no unbounded auto-growth.",
+  "evidence_states": [
+    "derived",
+    "numerically_checked",
+    "implementation_verified",
+    "conjectural",
+    "unresolved",
+    "blocked"
+  ],
+  "harness_changes": "Concrete non-holdout witness -> versioned change -> identical fault+normal panel with source/input/output hashes -> affected-candidate replay -> scoped checkpoint; no performance reward from schema checks.",
+  "source_pin_paths": [
+    "research/vigilode_rdi/H1/UNIFIED_STAGE_ALGEBRA.md",
+    "research/vigilode_rdi/H1/COEFFICIENTS.json",
+    "tools/mathharness_vigilode/fixtures/ark4_3_6l2sa_imex.json",
+    "fixtures/rodas5p_coefficients_snapshot.json",
+    "tools/mathharness_vigilode/mathharness_vigilode/exact.py",
+    "tools/mathharness_vigilode/mathharness_vigilode/search.py",
+    "tools/mathharness_vigilode/mathharness_vigilode/evidence.py",
+    "research/vigilode_evolution/20261204/design/KERNWEAVE_METHOD.md",
+    "research/vigilode_evolution/20261204/design/MODULE_CONSUMER_ABLATION_MAP.md"
+  ]
+}

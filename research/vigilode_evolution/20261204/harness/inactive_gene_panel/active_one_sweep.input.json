@@ -1,0 +1,52 @@
+{
+  "caps": {
+    "waves": 1,
+    "proposals_per_wave": 2
+  },
+  "seed": 20261204,
+  "waves": [
+    {
+      "grammars": [
+        "RESIDUAL_LIFT"
+      ],
+      "purpose": "fixed semantic alias control"
+    }
+  ],
+  "grammars": [
+    {
+      "id": "RESIDUAL_LIFT",
+      "seed": {
+        "family": "RESIDUAL_LIFT",
+        "parameters": {
+          "sweeps": 1,
+          "relaxation": "1"
+        }
+      },
+      "axes": {
+        "relaxation": [
+          "1/2",
+          "3/4"
+        ]
+      },
+      "equations": [
+        "K <- K + omega deltaK, repeated sweeps times"
+      ],
+      "module_ports": [
+        "crates/vigilode-coupled/src/residual_first.rs"
+      ],
+      "obligations": [
+        "An inactive parameter is not a distinct algorithm."
+      ],
+      "inactive_parameters": [
+        {
+          "when": {
+            "sweeps": 0
+          },
+          "ignore": [
+            "relaxation"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -19,6 +19,13 @@ use crate::OdeProblem;
 /// [`Self::solve_in_place`] once per stage. None of the three should
 /// allocate: they run inside the step loop.
 ///
+/// The explicitly controlled client-dense entry
+/// [`crate::integrate_rodas5p_fast_client_dense_observed_with_interior`]
+/// additionally calls [`Self::solve_in_place`] for the interior estimate
+/// after an embedded-accepted attempt. Clients passed to that opt-in entry
+/// must support the additional arbitrary right-hand side with current factors.
+/// Existing endpoint and Off dense entries retain their stage-only call contract.
+///
 /// Counters: the driver charges `jacobian_builds` before each
 /// [`Self::linearize`] and `linear_solves` before each
 /// [`Self::solve_in_place`]; the client charges its own work

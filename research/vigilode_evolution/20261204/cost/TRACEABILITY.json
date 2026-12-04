@@ -1,0 +1,229 @@
+{
+  "schema": "vigilode-cost-traceability-v1",
+  "artifact_base": "research/vigilode_evolution/20261204/cost",
+  "stages": [
+    {
+      "id": "R1",
+      "title": "Calculable question and acceptance",
+      "status": "derived",
+      "outcome": "Remove observed shifted-solve cost without changing the original semidiscrete operator, ARK43 scheme or output contract; strict measured error target 1e-6.",
+      "evidence": [
+        "THEORY_COST.md#R1",
+        "CONTRACT.json"
+      ]
+    },
+    {
+      "id": "R2",
+      "title": "Existing evidence and primary sources",
+      "status": "established",
+      "outcome": "Pinned source identifies existing symbolic/solve-workspace reuse and local faer numeric-LU contribution allocations; existing spatial Fourier route is reusable.",
+      "evidence": [
+        "THEORY_COST.md#R2",
+        "SOURCE_MAP.json"
+      ]
+    },
+    {
+      "id": "R3",
+      "title": "Assumptions and conventions",
+      "status": "derived",
+      "outcome": "Scalar constant nonnegative rates, 1D/2D/3D periodic axes, axis0 fastest, identity mass, rate units 1/time; original physical geometry remains caller-owned.",
+      "evidence": [
+        "THEORY_COST.md#R3",
+        "CONTRACT.json",
+        "REPORT_KO.md"
+      ]
+    },
+    {
+      "id": "R4",
+      "title": "Competing constructive routes",
+      "status": "derived",
+      "outcome": "Compared numeric LU workspace/vendoring, alternate LU/band route and exact declared periodic spectral lowering; selected narrow verified lowering.",
+      "evidence": [
+        "THEORY_COST.md#R4"
+      ]
+    },
+    {
+      "id": "R5",
+      "title": "Constructive derivation",
+      "status": "derived",
+      "outcome": "Tensor Fourier eigenvalues, shifted inverse, exact coefficient admission and operation-count comparison yield a concrete existing-backend implementation.",
+      "evidence": [
+        "THEORY_COST.md#R5"
+      ]
+    },
+    {
+      "id": "R6",
+      "title": "Independent consistency and limits",
+      "status": "derived",
+      "outcome": "Original W is SPD for sigma>=0; norm inverse<=1; residual controls exact solution error. Floating FFT remains rounded; n=2 and exact constant-mode imbalance addressed.",
+      "evidence": [
+        "THEORY_COST.md#R6",
+        "C9_PARENT_REVIEW.md"
+      ]
+    },
+    {
+      "id": "R7",
+      "title": "Bounded calculations",
+      "status": "numerically_checked",
+      "outcome": "78 Fourier/resolvent witnesses over six shapes plus 2048 expansion-vs-Fraction checks; initial phase-reference failure retained and corrected without changing threshold/modes.",
+      "evidence": [
+        "R7_CHECK.json",
+        "r7_cost_check.py",
+        "R7_CHECK_001_FAILURE.json",
+        "r7_cost_check_001.py"
+      ]
+    },
+    {
+      "id": "R8",
+      "title": "Scientific decision",
+      "status": "derived",
+      "outcome": "Proceed with an explicit full-CSC-admitted scalar periodic constructor, retaining generic sparse baseline and refusing unsupported declarations.",
+      "evidence": [
+        "THEORY_COST.md#R8"
+      ]
+    },
+    {
+      "id": "R9",
+      "title": "Computational contract",
+      "status": "derived",
+      "outcome": "Fresh/reuse, plain/callback/allocation, strict reference gate, finite paired timing and source/fixture preservation contract fixed before campaign.",
+      "evidence": [
+        "THEORY_COST.md#R9",
+        "CONTRACT.json"
+      ]
+    },
+    {
+      "id": "R10",
+      "title": "Theory checkpoint",
+      "status": "completed",
+      "outcome": "Authorized implementation followed the completed theory checkpoint; frozen mathematical inputs are preserved.",
+      "evidence": [
+        "THEORY_COST.md#R10",
+        "CONTRACT.json",
+        "MATHBOX_campaign_001.json"
+      ]
+    },
+    {
+      "id": "C1",
+      "title": "Goal and baseline",
+      "status": "completed",
+      "outcome": "Opt-in cost feature compared with actual generic SparseDirectImexLinear on unchanged H08 q12 reference.",
+      "evidence": [
+        "CONTRACT.json",
+        "preflight_003/FIXTURE_CHECK.json"
+      ]
+    },
+    {
+      "id": "C2",
+      "title": "Formula-data-code mapping",
+      "status": "completed",
+      "outcome": "L stencil and rates map to validated CSC constructor then existing SeparableStages/DeclaredKernel/BoxKernel FFT path.",
+      "evidence": [
+        "THEORY_COST.md",
+        "SOURCE_MAP.json",
+        "../../../../crates/vigilode/src/imex_spatial.rs"
+      ]
+    },
+    {
+      "id": "C3",
+      "title": "Numerical design",
+      "status": "completed",
+      "outcome": "Exact represented operator admission avoids silent constant-mode changes; floating roundoff tested with original CSC residual and original sampled reference.",
+      "evidence": [
+        "THEORY_COST.md",
+        "R7_CHECK.json",
+        "REPORT_KO.md"
+      ]
+    },
+    {
+      "id": "C4",
+      "title": "Execution DAG and resources",
+      "status": "completed",
+      "outcome": "Source freeze, final build, accuracy preflight, then paired campaign; shared-host core2 and one numerical thread with finite limits.",
+      "evidence": [
+        "build_003.json",
+        "BUILD_INPUTS_FINAL.json",
+        "MATHBOX_preflight_003.json",
+        "MATHBOX_campaign_001.json"
+      ]
+    },
+    {
+      "id": "C5",
+      "title": "Implementation",
+      "status": "implementation_verified",
+      "outcome": "Public constructor, separate plain/allocation native consumers, exact frozen model includes and executable bounded runner implemented.",
+      "evidence": [
+        "../../../../crates/vigilode/src/imex_spatial.rs",
+        "../../../../crates/vigilode/examples/rdi_evo_cost.rs",
+        "../../../../crates/vigilode/examples/rdi_evo_cost_alloc.rs",
+        "../../../../crates/vigilode/examples/rdi_evo_cost/consumer.rs",
+        "cost_campaign.py",
+        "launch_cost.py"
+      ]
+    },
+    {
+      "id": "C6",
+      "title": "Implementation validation",
+      "status": "implementation_verified",
+      "outcome": "Genuine missing-constructor compiler RED then native 9/9 GREEN; final two binaries built successfully. Setup/compiler failures preserved separately.",
+      "evidence": [
+        "test_red.json",
+        "test_red.log",
+        "test_green001.json",
+        "test_green001.log",
+        "test_attempt001.json",
+        "build_001.json",
+        "build_002.json",
+        "build_003.json"
+      ]
+    },
+    {
+      "id": "C7",
+      "title": "Scientific validation",
+      "status": "numerically_checked",
+      "outcome": "Six shapes/four shifts compare original CSC residual and sparse LU; constant mode, sigma=0, duplicate neighbors, invalid coefficients, original H08 IC/request grid preserved.",
+      "evidence": [
+        "test_green001.log",
+        "R7_CHECK.json",
+        "preflight_003/RESULTS.json",
+        "preflight_003/FIXTURE_CHECK.json"
+      ]
+    },
+    {
+      "id": "C8",
+      "title": "Numerical cost and reproducibility",
+      "status": "numerically_checked",
+      "outcome": "84 final-source profile invocations valid; strict same-error gates before timing; 15 paired blocks per lifecycle; separate audits with plain-state/work parity; all inputs unchanged.",
+      "evidence": [
+        "campaign_001/RESULTS.json",
+        "campaign_001/RUNS.jsonl",
+        "campaign_001/INPUTS.json",
+        "campaign_001/manifest.json",
+        "VALIDATE_campaign_001.log",
+        "BUILD_INPUTS_FINAL.json"
+      ]
+    },
+    {
+      "id": "C9",
+      "title": "Independent review",
+      "status": "completed",
+      "outcome": "Parent inspected constructor and measurement logic; reporting limitations recorded, no blocking native finding remains.",
+      "evidence": [
+        "C9_PARENT_REVIEW.md",
+        "REPORT_KO.md"
+      ]
+    },
+    {
+      "id": "C10",
+      "title": "Decision and handoff",
+      "status": "completed",
+      "outcome": "Adopt only explicit admitted operator path; retain actual raw output and identities. Parent owns integration, backup, publication, remote verification and final worktree cleanup.",
+      "evidence": [
+        "RESULT.json",
+        "REPORT_KO.md",
+        "README.md"
+      ]
+    }
+  ],
+  "chronology": "Theory checkpoint preceded production mutation; tests preceded final measurement; C9 performed by parent before closeout."
+}

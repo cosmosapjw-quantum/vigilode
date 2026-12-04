@@ -1,0 +1,39 @@
+{
+  "kind": "measurement",
+  "case": "campaign001_bootstrap_metadata",
+  "split": "diagnostic",
+  "assertion": "Bootstrap random draws must have used=true and the declared seed in a run manifest.",
+  "observed": "Original manifest used=false and seed=null; pinned pre-run contract/script set10000draws withseed20261204; actual raw replay reproduces both CIs exactly.",
+  "implication": "Retain original bytes with this explicit metadata correction; use seeded bootstrap metadata in future manifests. Numerical cost results unchanged.",
+  "source_identity": "69124e90ba759e44b76947b834e7b5514f30f471beca941872ada5a4f0aaa90c",
+  "evidence": [
+    {
+      "path": "research/vigilode_evolution/20261204/cost/campaign_001/manifest.json",
+      "sha256": "69124e90ba759e44b76947b834e7b5514f30f471beca941872ada5a4f0aaa90c"
+    },
+    {
+      "path": "research/vigilode_evolution/20261204/cost/CONTRACT.json",
+      "sha256": "4e03bd9b29a32e2c3ee66d192fbbef29f3b72e9530a12bf3c86bde5e43d9d1f4"
+    },
+    {
+      "path": "research/vigilode_evolution/20261204/cost/cost_campaign.py",
+      "sha256": "dbd7e586594a124e07174e5a455d8530ee9965dce7c3873bc20105cbc264f205"
+    },
+    {
+      "path": "research/vigilode_evolution/20261204/harness/cost_import/import_001/fresh_evidence.json",
+      "sha256": "61810bb1ac4144d922e4476d312fc716fca67e6b83fcf18c63bcca504d8f5a90"
+    },
+    {
+      "path": "research/vigilode_evolution/20261204/harness/cost_import/import_001/reuse_evidence.json",
+      "sha256": "b029cfdc509a8fb8a13a1b33261c8fc960360163e99dab21bd4d80bacf5cc2eb"
+    }
+  ],
+  "corrected_randomness": {
+    "used": true,
+    "generator": "Python random.Random / seeded bootstrap",
+    "seed": 20261204,
+    "draws": 10000
+  },
+  "historical_manifest_rewritten": false,
+  "numerical_results_changed": false
+}

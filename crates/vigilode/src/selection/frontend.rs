@@ -956,7 +956,9 @@ fn executed_facade_route(driver_work: &DriverWork) -> FacadeRoute {
         DriverWork::MatrixFree { .. }
         | DriverWork::PreconditionedMatrixFree { .. }
         | DriverWork::SeparableClient { .. } => FacadeRoute::MatrixFree,
-        DriverWork::SparseClient { .. } => FacadeRoute::SparseDirect,
+        DriverWork::SparseClient { .. } | DriverWork::SparseClientDense { .. } => {
+            FacadeRoute::SparseDirect
+        }
         DriverWork::FastDense { banded: false, .. } => FacadeRoute::FastDense,
         DriverWork::FastDense { banded: true, .. } => FacadeRoute::FastBandedDense,
         DriverWork::SequentialDense { .. } => FacadeRoute::SequentialDense,

@@ -1,0 +1,86 @@
+{
+  "harness": "mutation",
+  "split": "diagnostic",
+  "before_version": "1.0.0",
+  "after_version": "1.1.0",
+  "before_source": "a84acebc79056e8609cd056ceaf849d9373d525796aefc0cb08b55bf4a41f04c",
+  "after_source": "79e2cc54e35f4c72bb6158d7765576c68ca8bf10de31d653b50305c0929defb2",
+  "reason": "C9 found zero-sweep relaxation edits counted as different algorithms; implement declared conditional identities.",
+  "evidence": [
+    {
+      "path": "research/vigilode_evolution/20261204/harness/inactive_gene_panel.py",
+      "sha256": "9b7b41b31a9b3b8b76ab879046ea2dc4c5ae9690684d314c5b04c62d99546e66"
+    },
+    {
+      "path": "research/vigilode_evolution/20261204/harness/versions/evolution_v1_0.py",
+      "sha256": "a84acebc79056e8609cd056ceaf849d9373d525796aefc0cb08b55bf4a41f04c"
+    },
+    {
+      "path": "tools/vigilode_evolution/evolution.py",
+      "sha256": "79e2cc54e35f4c72bb6158d7765576c68ca8bf10de31d653b50305c0929defb2"
+    },
+    {
+      "path": "research/vigilode_evolution/20261204/harness/inactive_gene_panel/inactive_zero_sweep.input.json",
+      "sha256": "273346edc37bc27b5eab49bffa37cd1a186c65bcbb66cbaef5e938f5f22bf085"
+    },
+    {
+      "path": "research/vigilode_evolution/20261204/harness/inactive_gene_panel/inactive_zero_sweep.before.json",
+      "sha256": "424d6fe34474da14a1f5e41813f2f9bfc494de77423c51253bfc403c00dcac01"
+    },
+    {
+      "path": "research/vigilode_evolution/20261204/harness/inactive_gene_panel/inactive_zero_sweep.after.json",
+      "sha256": "f070bee16d61db3357715890114d0cc6e6feb26758c53538138fb11e7e1f6cd4"
+    },
+    {
+      "path": "research/vigilode_evolution/20261204/harness/inactive_gene_panel/active_one_sweep.input.json",
+      "sha256": "34459661be699e71662c29966851ebdeab3e5b10d0e9623421973d8b87d5eaf2"
+    },
+    {
+      "path": "research/vigilode_evolution/20261204/harness/inactive_gene_panel/active_one_sweep.before.json",
+      "sha256": "f7d1d3ecac20b163fa403648fd935594e10ff879fcd92bd6d7cec09e06444a3e"
+    },
+    {
+      "path": "research/vigilode_evolution/20261204/harness/inactive_gene_panel/active_one_sweep.after.json",
+      "sha256": "19c4932a8d8cd584b5bef262f3f3dfdf9b7bc4fc5ddb65d957210d83d8d22240"
+    }
+  ],
+  "paired_panel": [
+    {
+      "case": "inactive_zero_sweep",
+      "expected": "REFUSE",
+      "split": "diagnostic",
+      "input": {
+        "path": "research/vigilode_evolution/20261204/harness/inactive_gene_panel/inactive_zero_sweep.input.json",
+        "sha256": "273346edc37bc27b5eab49bffa37cd1a186c65bcbb66cbaef5e938f5f22bf085"
+      },
+      "before_output": {
+        "path": "research/vigilode_evolution/20261204/harness/inactive_gene_panel/inactive_zero_sweep.before.json",
+        "sha256": "424d6fe34474da14a1f5e41813f2f9bfc494de77423c51253bfc403c00dcac01"
+      },
+      "after_output": {
+        "path": "research/vigilode_evolution/20261204/harness/inactive_gene_panel/inactive_zero_sweep.after.json",
+        "sha256": "f070bee16d61db3357715890114d0cc6e6feb26758c53538138fb11e7e1f6cd4"
+      }
+    },
+    {
+      "case": "active_one_sweep",
+      "expected": "ACCEPT",
+      "split": "diagnostic",
+      "input": {
+        "path": "research/vigilode_evolution/20261204/harness/inactive_gene_panel/active_one_sweep.input.json",
+        "sha256": "34459661be699e71662c29966851ebdeab3e5b10d0e9623421973d8b87d5eaf2"
+      },
+      "before_output": {
+        "path": "research/vigilode_evolution/20261204/harness/inactive_gene_panel/active_one_sweep.before.json",
+        "sha256": "f7d1d3ecac20b163fa403648fd935594e10ff879fcd92bd6d7cec09e06444a3e"
+      },
+      "after_output": {
+        "path": "research/vigilode_evolution/20261204/harness/inactive_gene_panel/active_one_sweep.after.json",
+        "sha256": "19c4932a8d8cd584b5bef262f3f3dfdf9b7bc4fc5ddb65d957210d83d8d22240"
+      }
+    }
+  ],
+  "native_trials": 0,
+  "performance_updates": 0,
+  "limits": "Two finite recipe controls, not generic semantic equivalence or solver performance."
+}

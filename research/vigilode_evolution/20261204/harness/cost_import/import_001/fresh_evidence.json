@@ -1,0 +1,240 @@
+{
+  "schema": "vigilode-cost-import-evidence-v1",
+  "split": "diagnostic",
+  "lifecycle": "fresh",
+  "native_trials": 0,
+  "campaign_manifest": "research/vigilode_evolution/20261204/cost/campaign_001/manifest.json",
+  "campaign_manifest_sha256": "69124e90ba759e44b76947b834e7b5514f30f471beca941872ada5a4f0aaa90c",
+  "comparison_contract": {
+    "case": "H08",
+    "target": 1e-06,
+    "reference": {
+      "path": "research/vigilode_rdi/V2/REFERENCES.json",
+      "sha256": "cf4c084e29496736aeb648f68958354a37b4cded529130c5aeebb7fef4d33ee7",
+      "kind": "tight Radau crosschecked tight BDF",
+      "proxy_kind": "empirical independent tight disagreement, not certified enclosure"
+    },
+    "host": {
+      "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+      "cpuinfo_sha256": "603412f532e47aecf28643084cd53f28ac6e14b035860b3ea1558e9ac1d7c701",
+      "affinity": [
+        2
+      ],
+      "core": 2,
+      "shared_host": true,
+      "smt_reserved": false
+    },
+    "profile": {
+      "cargo_profile": "measurement",
+      "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+      "cargo": "cargo 1.94.1 (29ea6fb6a 2026-03-24)",
+      "python": "3.12.3"
+    },
+    "threads": 1,
+    "output": {
+      "native": "requested_samples",
+      "observer": "ark43_continuous",
+      "times": [
+        0.0,
+        0.0074,
+        0.0238,
+        0.0414,
+        0.06620000000000001,
+        0.0838,
+        0.11140000000000001,
+        0.13660000000000003,
+        0.1542,
+        0.1726,
+        0.1894,
+        0.2
+      ],
+      "retained_segments": 0,
+      "native_entry_point": "ImexRosenbrockWorkspace::integrate_sampled_dense_observed",
+      "output_can_clip_steps": false
+    },
+    "baseline_id": "SparseDirectImexLinear::new/FlopThreshold@be215cfba4bfb53a022b50325f318afac59a72a46786400b23fd580228fcfbe2",
+    "metric": "wall",
+    "equations": {
+      "model_source": "crates/vigilode/examples/rdi_profile/models.rs",
+      "model_sha256": "8bb14a19270ee9b0cb0215d596d0486727c893201972b8d31a5d5a200ea1c699",
+      "fixture": "research/vigilode_rdi/V2/fixtures/H08.json",
+      "fixture_sha256": "836f741db77961f34fc11f38b01a8af2c9bb937cd4bda14828046da8eca668b9",
+      "linear_operator": {
+        "cells": [
+          36,
+          28
+        ],
+        "rates": [
+          32.4,
+          19.6
+        ],
+        "layout": "axis0 fastest",
+        "periodic": true
+      },
+      "mass": "identity",
+      "driver": "imex-ark43-6l2sa-v1",
+      "integrator_source_sha256": "14f50ee0e7bf9338a41b191ec384360e7813070edce321429939d39d88e73a95",
+      "rtol": 1e-08,
+      "atol": 1e-10,
+      "T": 0.2,
+      "n": 1008
+    },
+    "derivative_permission": {
+      "allow_matrix_free": false,
+      "derivatives": "forbidden",
+      "max_dense_dimension": 2048
+    },
+    "interior_control": {
+      "mode": "off",
+      "global_error_certified": false
+    },
+    "cache_policy": {
+      "lifecycle": "fresh",
+      "native_receipt": "not_applicable",
+      "same_backend_and_workspace": false
+    },
+    "setup_policy": {
+      "caller_setup_charged": true,
+      "model_setup_charged": false,
+      "prime_charged": false,
+      "measured_phases": [
+        "integration_api",
+        "post_output"
+      ],
+      "native_scope": "solver=charged caller setup+integration API+post output; model, validation, JSON and process separate"
+    },
+    "split": "diagnostic",
+    "norm": "max over exact requested q12 of ||state-reference||2/max(||reference||2,1e-30)"
+  },
+  "gate": {
+    "target": 1e-06,
+    "reference_proxy": 3.851722180935185e-13,
+    "within_target": true,
+    "reference_resolved": true,
+    "positive_lower_error": true,
+    "upper_lower_ratio": 1.0000228276376795,
+    "ratio_valid": true,
+    "eligible": true
+  },
+  "paired_raw_outputs": [
+    {
+      "block": 0,
+      "candidate_raw_id": 7,
+      "baseline_raw_id": 8,
+      "candidate": 0.002679926,
+      "baseline": 0.026428008
+    },
+    {
+      "block": 1,
+      "candidate_raw_id": 10,
+      "baseline_raw_id": 9,
+      "candidate": 0.0019789869999999998,
+      "baseline": 0.026409513
+    },
+    {
+      "block": 2,
+      "candidate_raw_id": 11,
+      "baseline_raw_id": 12,
+      "candidate": 0.002204041,
+      "baseline": 0.019781561
+    },
+    {
+      "block": 3,
+      "candidate_raw_id": 14,
+      "baseline_raw_id": 13,
+      "candidate": 0.001787325,
+      "baseline": 0.019525519
+    },
+    {
+      "block": 4,
+      "candidate_raw_id": 15,
+      "baseline_raw_id": 16,
+      "candidate": 0.0017013030000000001,
+      "baseline": 0.019586193999999998
+    },
+    {
+      "block": 5,
+      "candidate_raw_id": 18,
+      "baseline_raw_id": 17,
+      "candidate": 0.001766086,
+      "baseline": 0.018909939
+    },
+    {
+      "block": 6,
+      "candidate_raw_id": 19,
+      "baseline_raw_id": 20,
+      "candidate": 0.001743794,
+      "baseline": 0.019970918
+    },
+    {
+      "block": 7,
+      "candidate_raw_id": 22,
+      "baseline_raw_id": 21,
+      "candidate": 0.001757288,
+      "baseline": 0.019654362
+    },
+    {
+      "block": 8,
+      "candidate_raw_id": 23,
+      "baseline_raw_id": 24,
+      "candidate": 0.0017508970000000002,
+      "baseline": 0.019608886000000002
+    },
+    {
+      "block": 9,
+      "candidate_raw_id": 26,
+      "baseline_raw_id": 25,
+      "candidate": 0.001706124,
+      "baseline": 0.019764239000000003
+    },
+    {
+      "block": 10,
+      "candidate_raw_id": 27,
+      "baseline_raw_id": 28,
+      "candidate": 0.0018075640000000002,
+      "baseline": 0.019501374000000002
+    },
+    {
+      "block": 11,
+      "candidate_raw_id": 30,
+      "baseline_raw_id": 29,
+      "candidate": 0.0019200859999999999,
+      "baseline": 0.020345152
+    },
+    {
+      "block": 12,
+      "candidate_raw_id": 31,
+      "baseline_raw_id": 32,
+      "candidate": 0.0016804740000000002,
+      "baseline": 0.019021680000000003
+    },
+    {
+      "block": 13,
+      "candidate_raw_id": 34,
+      "baseline_raw_id": 33,
+      "candidate": 0.001828494,
+      "baseline": 0.019859830000000002
+    },
+    {
+      "block": 14,
+      "candidate_raw_id": 35,
+      "baseline_raw_id": 36,
+      "candidate": 0.0026909169999999997,
+      "baseline": 0.022961058
+    }
+  ],
+  "raw_replay_sha256": "04251c39f6cda09912632167f70c388b0ad7f7b7b83d4e490d55e44c669f15b9",
+  "median_paired_ratio": 10.924436798008198,
+  "bootstrap_ci95": [
+    10.59595872268221,
+    11.452567218375567
+  ],
+  "bootstrap_seed": 20261204,
+  "source_repository": {
+    "commit": "a890b8c9f7f68765897f9856f6bcdceb74cb943e",
+    "dirty": true
+  },
+  "per_arm_error_and_work_constant": true,
+  "work_counter_limit": "spectral direct_factorizations counts changed-shift preparation, not LU arithmetic",
+  "scope": "known H08 diagnostic; no train/holdout or adaptive-learning update"
+}

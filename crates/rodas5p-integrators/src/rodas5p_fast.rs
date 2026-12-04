@@ -1350,6 +1350,36 @@ impl Workspace {
         }
     }
 
+    /// One auxiliary solve with the current step factors. The driver charges
+    /// the solve; a client retains ownership of its direct/iterative work.
+    /// This is used only by an explicitly requested interior estimator.
+    pub(crate) fn solve_auxiliary_into(
+        &mut self,
+        b: &mut [f64],
+        counters: &mut WorkCounters,
+    ) -> CoreResult<()> {
+        if b.len() != self.n {
+            return Err(CoreError::Dimension(
+                "RODAS5P auxiliary solve shape mismatch".into(),
+            ));
+        }
+        counters.linear_solves += 1;
+        if self.lu_kind == Rodas5pFastLu::Client {
+            client_of(self.client.as_mut().expect("client workspace"))
+                .solve_in_place(b, counters)?;
+            if b.iter().all(|v| v.is_finite()) {
+                Ok(())
+            } else {
+                Err(CoreError::LinearSolve(
+                    "RODAS5P auxiliary client solve produced NaN/Inf".into(),
+                ))
+            }
+        } else {
+            counters.direct_solve_calls += 1;
+            self.solve_into(b)
+        }
+    }
+
     /// A fresh [`Self::attempt`] for the unit tests of sibling modules.
     #[cfg(test)]
     #[allow(clippy::too_many_arguments)]

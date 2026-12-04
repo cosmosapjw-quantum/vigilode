@@ -961,9 +961,7 @@ impl DenseSink<'_> {
             *d = 0.5 * h * (*d - f);
         }
         self.interior.back_solves += 1;
-        counters.linear_solves += 1;
-        counters.direct_solve_calls += 1;
-        work.solve_into(defect)?;
+        work.solve_auxiliary_into(defect, counters)?;
         // The step's scale atol_i + rtol max(|y|, |y_new|), as the
         // embedded norm forms it (p0-atol: a per-component atol when set).
         let shift = h * work.gamma;
@@ -1045,8 +1043,9 @@ pub struct Rodas5pFastDenseResult {
 
 /// Native dense output with an explicit stage client. The original
 /// controller, eight-stage attempt and accepted dense sink are unchanged.
-/// The W-filtered interior path is deliberately not supported here because
-/// its ninth backsolve has a different client contract.
+/// This compatibility entry always uses [`FastInteriorControl::Off`].
+/// Use [`integrate_rodas5p_fast_client_dense_observed_with_interior`] to
+/// explicitly authorize the additional client solve for an interior estimate.
 pub fn integrate_rodas5p_fast_client_dense_observed(
     problem: &OdeProblem,
     client: Box<dyn crate::StageLinearSystem>,
@@ -1055,8 +1054,35 @@ pub fn integrate_rodas5p_fast_client_dense_observed(
     adaptive: &AdaptiveStepConfig,
     atol_vector: &[f64],
 ) -> CoreResult<Rodas5pFastDenseResult> {
+    integrate_rodas5p_fast_client_dense_observed_with_interior(
+        problem,
+        client,
+        t_span,
+        y0,
+        adaptive,
+        atol_vector,
+        FastInteriorControl::Off,
+    )
+}
+
+/// Native client dense output with explicit interior control.
+/// [`FastInteriorControl::WFilteredEnforce`] performs one extra RHS and
+/// one solve with the current factors per embedded-accepted attempt.
+/// The caller authorizes this additional [`crate::StageLinearSystem::solve_in_place`]
+/// call; the client must support an arbitrary auxiliary right-hand side and
+/// charge its own direct/iterative work. No new factorization is requested.
+#[allow(clippy::too_many_arguments)]
+pub fn integrate_rodas5p_fast_client_dense_observed_with_interior(
+    problem: &OdeProblem,
+    client: Box<dyn crate::StageLinearSystem>,
+    t_span: (f64, f64),
+    y0: &[f64],
+    adaptive: &AdaptiveStepConfig,
+    atol_vector: &[f64],
+    interior: FastInteriorControl,
+) -> CoreResult<Rodas5pFastDenseResult> {
     let output = span_schedule(t_span)?;
-    let mut sink = DenseSink::new(FastInteriorControl::Off, t_span.0, y0)?;
+    let mut sink = DenseSink::new(interior, t_span.0, y0)?;
     let scalar;
     let atol = if atol_vector.is_empty() {
         scalar = vec![adaptive.atol; problem.dimension];
@@ -1067,7 +1093,10 @@ pub fn integrate_rodas5p_fast_client_dense_observed(
     let (mut fast, partial, _client) = crate::rodas5p_fast::integrate_client(
         problem, client, t_span, y0, adaptive, &output, atol, &mut sink,
     )?;
-    fast.driver = "rodas5p-fast-client-dense-v1";
+    fast.driver = match interior {
+        FastInteriorControl::Off => "rodas5p-fast-client-dense-v1",
+        FastInteriorControl::WFilteredEnforce => "rodas5p-fast-client-dense-wfiltered-v1",
+    };
     Ok(Rodas5pFastDenseResult {
         fast,
         segments: sink.segments,

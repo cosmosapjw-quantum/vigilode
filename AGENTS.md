@@ -1,3 +1,11 @@
+# Active VigilODE evolution research (2026-12-04 KST)
+
+For the explicitly authorized cost/accuracy and fusion/coevolution research line, use EVOLUTION_SSOT.json, EVOLUTION_SSOT.md, docs/plans/2026-12-04-vigilode-evolution.md and research/vigilode_evolution/HANDOFF_PROMPT_KO.txt. P0 computations are complete; wave01 is prepared but unexecuted and the next actual stage is R1. Execute one selected finite wave through R1–R10 then C1–C10, at most3 native implementations, then checkpoint and stop. Do not revive historical RDI/DUAL/FRG graphs, lower G0, expand to wave7, change production defaults or release authority. All prior failures/raw records and source pins remain evidence. Use actual consumers, same-error/full-cost comparisons, independent witness counts, one complementary review, and no holdout learning. Source presence or prepared proposals are not scientific success. Existing host access/approval controls remain authoritative.
+
+Normal research commit/push/readback, verified backup and cleanup of owned superseded worktrees are authorized by the existing task. Keep all unrelated/main worktrees intact. Read the final publication receipt named in EVOLUTION_SSOT.md for the exact handoff commit. Later edits require a new candidate/source identity rather than silent replacement of seed pins.
+
+---
+
 # Active VigilODE RDI research (2026-12-03)
 
 For this research line use RDI_SSOT.json, RDI_SSOT.md, and the selected node in docs/ssot/vigilode-rdi-20261203/nodes/. The inherited DUAL/FRG/R2 pointers below are historical. Execute only selected node or explicitly authorized wave; no automatic graph growth. Preserve original G0 and release authority; allocation is an optimization target. Publish and back up each node, clean only verified superseded worktrees.

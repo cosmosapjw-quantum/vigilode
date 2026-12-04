@@ -609,7 +609,8 @@ pub fn execute_rodas_facade(
     Ok(ApiRun { receipt, result })
 }
 
-/// Execute the caller's prepared sparse cache. Dense control is explicitly Off.
+/// Execute the caller's prepared sparse cache. Retained output supports Off
+/// and actual WFilteredEnforce; endpoints require Off.
 /// Unsupported control/output requests never take or invalidate the cache client.
 pub fn execute_prepared_sparse(
     cache: &mut PreparedSparseCache,
@@ -626,7 +627,11 @@ pub fn execute_prepared_sparse(
     ) {
         return Err(output_refusal(family, request).into());
     }
-    require_off(family, request)?;
+    if matches!(request.output, OutputRequest::Endpoints)
+        || request.interior_error == InteriorError::Enforce
+    {
+        require_off(family, request)?;
+    }
     let options_run = options_for(options, request)?;
     if !matches!(problem.jacobian, Jacobian::SparseJvp { .. })
         || problem.mass.is_some()

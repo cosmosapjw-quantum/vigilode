@@ -350,6 +350,24 @@ pub enum DriverWork {
         /// Stored entries of the stage matrix: the pattern and the diagonal.
         stored_entries: usize,
     },
+    /// Prepared sparse dense output with W-filtered interior enforcement.
+    /// The Off path retains its historical [`Self::SparseClient`] record.
+    SparseClientDense {
+        /// Attempts reusing the accepted state's Jacobian after rejection.
+        jacobian_reuses: usize,
+        /// Identifier of the sparse stage client.
+        client: &'static str,
+        /// Caller-selected numeric sparse LU path.
+        lu_path: crate::SparseLuPathRecord,
+        /// Compressed-JVP colour groups.
+        colours: usize,
+        /// Stored entries of the shifted matrix.
+        stored_entries: usize,
+        /// Work of the actually enforced interior estimator.
+        interior: FastInteriorRecord,
+        /// Number of accepted dense segments.
+        segments: usize,
+    },
     /// The matrix-free U-form driver with a right preconditioner of its stage solves
     /// ([`crate::VigilODE::solve_matrix_free_preconditioned`]).
     PreconditionedMatrixFree {

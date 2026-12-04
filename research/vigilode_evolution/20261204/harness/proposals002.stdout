@@ -1,0 +1,554 @@
+{
+  "wave": 1,
+  "purpose": "Construct genuinely mixed stage candidates; solve full coupling/order obligations before native admission.",
+  "proposals": [
+    {
+      "recipe": {
+        "family": "TRI_GARK5",
+        "parameters": {
+          "cross_ER": "0",
+          "cross_RI": "0",
+          "cross_IE": "1/4",
+          "clock_coupling": "shared"
+        }
+      },
+      "recipe_id": "e59f9839d776d02cfed00241809864a241eae1e021b35f8c4a55276d1f3d4e93",
+      "parent_recipe_id": "70d21ded18bb3cfad1c7a4bbf5f0686e106687c097bf2009726ce2f9fcad5295",
+      "mutation": [
+        {
+          "gene": "cross_IE",
+          "before": "0",
+          "after": "1/4"
+        }
+      ],
+      "semantic_recipe_id": "e59f9839d776d02cfed00241809864a241eae1e021b35f8c4a55276d1f3d4e93",
+      "grammar": "TRI_GARK5",
+      "equations": [
+        "Partition y'=f_E+f_R+Ly with exact declared split; seed diagonal blocks come from pinned DOPRI5, raw-U→K RODAS5P and ARK43 controls.",
+        "Y_i^q=y_n+sum_{r,j<i} a_ij^{qr} K_j^r; ROS node: (I-h gamma_q W_q)K_i^q=h f_q(t_i,Y_i^q)+h W_q sum' Gamma_ij^{qr}K_j^r; ARK affine stages remain a distinct implicit operation.",
+        "Candidate cross blocks are theta_qr P_ij^{qr}, P_ij=1/min(i,s_r) for 0<=j<min(i,s_r), P_0j=0. This explicit construction is generally low order until coupled order equations are solved; never inherit order5 from a component.",
+        "Lift time with sum tau_q=1; preserve exact evaluation clocks and h^2 f_t corrections. Partition weights each sum to1. Solve full order5 coupling system before native admission."
+      ],
+      "module_ports": [
+        "crates/rodas5p-integrators/src/rdi_mixed.rs",
+        "crates/rodas5p-core/src/frg_imex_algebra.rs",
+        "crates/rodas5p-integrators/src/dopri5.rs",
+        "crates/rodas5p-integrators/src/rodas5p_fast.rs",
+        "crates/rodas5p-integrators/src/imex_rosenbrock.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "RESIDUAL_LIFT",
+        "parameters": {
+          "sweeps": 2,
+          "relaxation": "1",
+          "basis": "original-stage"
+        }
+      },
+      "recipe_id": "af52aafa7e4e8926fba4f723c91f9a37b54ffd1c73ec226d526ac6bc17bde06b",
+      "parent_recipe_id": "273824dd5f9dd56f77da8a475a13b87ce121ccb19bb8c327557a33c087221cbe",
+      "mutation": [
+        {
+          "gene": "sweeps",
+          "before": 0,
+          "after": 2
+        }
+      ],
+      "semantic_recipe_id": "af52aafa7e4e8926fba4f723c91f9a37b54ffd1c73ec226d526ac6bc17bde06b",
+      "grammar": "RESIDUAL_LIFT",
+      "equations": [
+        "Given the original complete stage residual R(K)=b-A(K), solve the current linearized stage equation B deltaK=R(K) and update K<-K+omega deltaK.",
+        "An ARK/DOPRI predictor may initialize K; the target R must be the original coupled RODAS or newly proved mixed target, never a projected surrogate advertised as the original.",
+        "Keep true residual sign, high/embedded/dense output maps and reject/rollback cost; finite sweeps generally define a different numerical method and need order proof."
+      ],
+      "module_ports": [
+        "crates/vigilode-coupled/src/residual_first.rs",
+        "crates/vigilode-coupled/src/algebra.rs",
+        "crates/rodas5p-integrators/src/raw_stage_target.rs",
+        "crates/rodas5p-integrators/src/collective_rodas5p.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "KRYLOV_TRANSPORT",
+        "parameters": {
+          "recycle_dimension": 2,
+          "refresh": "every-shift",
+          "inner_fraction": "1/10"
+        }
+      },
+      "recipe_id": "3031cf0ca7f92e184a82762d3ed7687e0d6becca6430e3b8b55f27230e9caeca",
+      "parent_recipe_id": "5f4315baf824af474aca4aba1fe0a527187a03eb585e3ebba4271618abcee1eb",
+      "mutation": [
+        {
+          "gene": "recycle_dimension",
+          "before": 0,
+          "after": 2
+        }
+      ],
+      "semantic_recipe_id": "3031cf0ca7f92e184a82762d3ed7687e0d6becca6430e3b8b55f27230e9caeca",
+      "grammar": "KRYLOV_TRANSPORT",
+      "equations": [
+        "For W_sigma=I-sigma L, transport physical images W_sigma U=U-sigma LU only when the immutable L identity and physical basis agree.",
+        "Compute x0=U (W_sigma U)^dagger b and solve the remaining true residual; keep transpose/orthogonalization/vector/cache/refresh work.",
+        "Allocate inner tolerance from a proved output sensitivity or retain conservative native tolerance; iteration count alone is no cost reward."
+      ],
+      "module_ports": [
+        "crates/rodas5p-core/src/resolvent_transport.rs",
+        "crates/rodas5p-krylov/src/shared_basis.rs",
+        "crates/rodas5p-krylov/src/gcrodr.rs",
+        "crates/rodas5p-integrators/src/frg_inner_budget.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "TRI_GARK5",
+        "parameters": {
+          "cross_ER": "1/2",
+          "cross_RI": "0",
+          "cross_IE": "0",
+          "clock_coupling": "shared"
+        }
+      },
+      "recipe_id": "d4bf931c85c5c4a7af5591938091429dc604bcfad4dff81c22b7bd0ed511c001",
+      "parent_recipe_id": "70d21ded18bb3cfad1c7a4bbf5f0686e106687c097bf2009726ce2f9fcad5295",
+      "mutation": [
+        {
+          "gene": "cross_ER",
+          "before": "0",
+          "after": "1/2"
+        }
+      ],
+      "semantic_recipe_id": "d4bf931c85c5c4a7af5591938091429dc604bcfad4dff81c22b7bd0ed511c001",
+      "grammar": "TRI_GARK5",
+      "equations": [
+        "Partition y'=f_E+f_R+Ly with exact declared split; seed diagonal blocks come from pinned DOPRI5, raw-U→K RODAS5P and ARK43 controls.",
+        "Y_i^q=y_n+sum_{r,j<i} a_ij^{qr} K_j^r; ROS node: (I-h gamma_q W_q)K_i^q=h f_q(t_i,Y_i^q)+h W_q sum' Gamma_ij^{qr}K_j^r; ARK affine stages remain a distinct implicit operation.",
+        "Candidate cross blocks are theta_qr P_ij^{qr}, P_ij=1/min(i,s_r) for 0<=j<min(i,s_r), P_0j=0. This explicit construction is generally low order until coupled order equations are solved; never inherit order5 from a component.",
+        "Lift time with sum tau_q=1; preserve exact evaluation clocks and h^2 f_t corrections. Partition weights each sum to1. Solve full order5 coupling system before native admission."
+      ],
+      "module_ports": [
+        "crates/rodas5p-integrators/src/rdi_mixed.rs",
+        "crates/rodas5p-core/src/frg_imex_algebra.rs",
+        "crates/rodas5p-integrators/src/dopri5.rs",
+        "crates/rodas5p-integrators/src/rodas5p_fast.rs",
+        "crates/rodas5p-integrators/src/imex_rosenbrock.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "RESIDUAL_LIFT",
+        "parameters": {
+          "sweeps": 1,
+          "relaxation": "1",
+          "basis": "original-stage"
+        }
+      },
+      "recipe_id": "e26bcf5ac51fb7c56059105c0c8adf7e85e5cd444b4a260d3d7dd1d0a3dc17e5",
+      "parent_recipe_id": "273824dd5f9dd56f77da8a475a13b87ce121ccb19bb8c327557a33c087221cbe",
+      "mutation": [
+        {
+          "gene": "sweeps",
+          "before": 0,
+          "after": 1
+        }
+      ],
+      "semantic_recipe_id": "e26bcf5ac51fb7c56059105c0c8adf7e85e5cd444b4a260d3d7dd1d0a3dc17e5",
+      "grammar": "RESIDUAL_LIFT",
+      "equations": [
+        "Given the original complete stage residual R(K)=b-A(K), solve the current linearized stage equation B deltaK=R(K) and update K<-K+omega deltaK.",
+        "An ARK/DOPRI predictor may initialize K; the target R must be the original coupled RODAS or newly proved mixed target, never a projected surrogate advertised as the original.",
+        "Keep true residual sign, high/embedded/dense output maps and reject/rollback cost; finite sweeps generally define a different numerical method and need order proof."
+      ],
+      "module_ports": [
+        "crates/vigilode-coupled/src/residual_first.rs",
+        "crates/vigilode-coupled/src/algebra.rs",
+        "crates/rodas5p-integrators/src/raw_stage_target.rs",
+        "crates/rodas5p-integrators/src/collective_rodas5p.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "KRYLOV_TRANSPORT",
+        "parameters": {
+          "recycle_dimension": 0,
+          "refresh": "every-shift",
+          "inner_fraction": "1/5"
+        }
+      },
+      "recipe_id": "321a6a52ba90caf79ceb63fa3f17eaf8bd59c9a2629b50167dd884d61e978a23",
+      "parent_recipe_id": "5f4315baf824af474aca4aba1fe0a527187a03eb585e3ebba4271618abcee1eb",
+      "mutation": [
+        {
+          "gene": "inner_fraction",
+          "before": "1/10",
+          "after": "1/5"
+        }
+      ],
+      "semantic_recipe_id": "321a6a52ba90caf79ceb63fa3f17eaf8bd59c9a2629b50167dd884d61e978a23",
+      "grammar": "KRYLOV_TRANSPORT",
+      "equations": [
+        "For W_sigma=I-sigma L, transport physical images W_sigma U=U-sigma LU only when the immutable L identity and physical basis agree.",
+        "Compute x0=U (W_sigma U)^dagger b and solve the remaining true residual; keep transpose/orthogonalization/vector/cache/refresh work.",
+        "Allocate inner tolerance from a proved output sensitivity or retain conservative native tolerance; iteration count alone is no cost reward."
+      ],
+      "module_ports": [
+        "crates/rodas5p-core/src/resolvent_transport.rs",
+        "crates/rodas5p-krylov/src/shared_basis.rs",
+        "crates/rodas5p-krylov/src/gcrodr.rs",
+        "crates/rodas5p-integrators/src/frg_inner_budget.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "TRI_GARK5",
+        "parameters": {
+          "cross_ER": "0",
+          "cross_RI": "1/4",
+          "cross_IE": "0",
+          "clock_coupling": "shared"
+        }
+      },
+      "recipe_id": "81928231d4a90ff8c945bd2a53473603a307af33e33ad8d6cc422094c4812593",
+      "parent_recipe_id": "70d21ded18bb3cfad1c7a4bbf5f0686e106687c097bf2009726ce2f9fcad5295",
+      "mutation": [
+        {
+          "gene": "cross_RI",
+          "before": "0",
+          "after": "1/4"
+        }
+      ],
+      "semantic_recipe_id": "81928231d4a90ff8c945bd2a53473603a307af33e33ad8d6cc422094c4812593",
+      "grammar": "TRI_GARK5",
+      "equations": [
+        "Partition y'=f_E+f_R+Ly with exact declared split; seed diagonal blocks come from pinned DOPRI5, raw-U→K RODAS5P and ARK43 controls.",
+        "Y_i^q=y_n+sum_{r,j<i} a_ij^{qr} K_j^r; ROS node: (I-h gamma_q W_q)K_i^q=h f_q(t_i,Y_i^q)+h W_q sum' Gamma_ij^{qr}K_j^r; ARK affine stages remain a distinct implicit operation.",
+        "Candidate cross blocks are theta_qr P_ij^{qr}, P_ij=1/min(i,s_r) for 0<=j<min(i,s_r), P_0j=0. This explicit construction is generally low order until coupled order equations are solved; never inherit order5 from a component.",
+        "Lift time with sum tau_q=1; preserve exact evaluation clocks and h^2 f_t corrections. Partition weights each sum to1. Solve full order5 coupling system before native admission."
+      ],
+      "module_ports": [
+        "crates/rodas5p-integrators/src/rdi_mixed.rs",
+        "crates/rodas5p-core/src/frg_imex_algebra.rs",
+        "crates/rodas5p-integrators/src/dopri5.rs",
+        "crates/rodas5p-integrators/src/rodas5p_fast.rs",
+        "crates/rodas5p-integrators/src/imex_rosenbrock.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "RESIDUAL_LIFT",
+        "parameters": {
+          "sweeps": 1,
+          "relaxation": "3/4",
+          "basis": "original-stage"
+        }
+      },
+      "recipe_id": "4dace1760f4369e08edf83f56ad7ea1815864f3fce6c31fdaa58960ec5886d39",
+      "parent_recipe_id": "273824dd5f9dd56f77da8a475a13b87ce121ccb19bb8c327557a33c087221cbe",
+      "mutation": [
+        {
+          "gene": "relaxation",
+          "before": "1",
+          "after": "3/4"
+        },
+        {
+          "gene": "sweeps",
+          "before": 0,
+          "after": 1
+        }
+      ],
+      "semantic_recipe_id": "4dace1760f4369e08edf83f56ad7ea1815864f3fce6c31fdaa58960ec5886d39",
+      "grammar": "RESIDUAL_LIFT",
+      "equations": [
+        "Given the original complete stage residual R(K)=b-A(K), solve the current linearized stage equation B deltaK=R(K) and update K<-K+omega deltaK.",
+        "An ARK/DOPRI predictor may initialize K; the target R must be the original coupled RODAS or newly proved mixed target, never a projected surrogate advertised as the original.",
+        "Keep true residual sign, high/embedded/dense output maps and reject/rollback cost; finite sweeps generally define a different numerical method and need order proof."
+      ],
+      "module_ports": [
+        "crates/vigilode-coupled/src/residual_first.rs",
+        "crates/vigilode-coupled/src/algebra.rs",
+        "crates/rodas5p-integrators/src/raw_stage_target.rs",
+        "crates/rodas5p-integrators/src/collective_rodas5p.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "KRYLOV_TRANSPORT",
+        "parameters": {
+          "recycle_dimension": 8,
+          "refresh": "every-shift",
+          "inner_fraction": "1/10"
+        }
+      },
+      "recipe_id": "7c77ef6d478ea0a4778e5dc18b571c0cf3fe07af06111ec65c76f27c2b8c214b",
+      "parent_recipe_id": "5f4315baf824af474aca4aba1fe0a527187a03eb585e3ebba4271618abcee1eb",
+      "mutation": [
+        {
+          "gene": "recycle_dimension",
+          "before": 0,
+          "after": 8
+        }
+      ],
+      "semantic_recipe_id": "7c77ef6d478ea0a4778e5dc18b571c0cf3fe07af06111ec65c76f27c2b8c214b",
+      "grammar": "KRYLOV_TRANSPORT",
+      "equations": [
+        "For W_sigma=I-sigma L, transport physical images W_sigma U=U-sigma LU only when the immutable L identity and physical basis agree.",
+        "Compute x0=U (W_sigma U)^dagger b and solve the remaining true residual; keep transpose/orthogonalization/vector/cache/refresh work.",
+        "Allocate inner tolerance from a proved output sensitivity or retain conservative native tolerance; iteration count alone is no cost reward."
+      ],
+      "module_ports": [
+        "crates/rodas5p-core/src/resolvent_transport.rs",
+        "crates/rodas5p-krylov/src/shared_basis.rs",
+        "crates/rodas5p-krylov/src/gcrodr.rs",
+        "crates/rodas5p-integrators/src/frg_inner_budget.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "TRI_GARK5",
+        "parameters": {
+          "cross_ER": "0",
+          "cross_RI": "1/2",
+          "cross_IE": "0",
+          "clock_coupling": "shared"
+        }
+      },
+      "recipe_id": "551645613b441740f36694bfeb7e07e47c0d0d36c0c0ae80cda79b1c479f51a0",
+      "parent_recipe_id": "70d21ded18bb3cfad1c7a4bbf5f0686e106687c097bf2009726ce2f9fcad5295",
+      "mutation": [
+        {
+          "gene": "cross_RI",
+          "before": "0",
+          "after": "1/2"
+        }
+      ],
+      "semantic_recipe_id": "551645613b441740f36694bfeb7e07e47c0d0d36c0c0ae80cda79b1c479f51a0",
+      "grammar": "TRI_GARK5",
+      "equations": [
+        "Partition y'=f_E+f_R+Ly with exact declared split; seed diagonal blocks come from pinned DOPRI5, raw-U→K RODAS5P and ARK43 controls.",
+        "Y_i^q=y_n+sum_{r,j<i} a_ij^{qr} K_j^r; ROS node: (I-h gamma_q W_q)K_i^q=h f_q(t_i,Y_i^q)+h W_q sum' Gamma_ij^{qr}K_j^r; ARK affine stages remain a distinct implicit operation.",
+        "Candidate cross blocks are theta_qr P_ij^{qr}, P_ij=1/min(i,s_r) for 0<=j<min(i,s_r), P_0j=0. This explicit construction is generally low order until coupled order equations are solved; never inherit order5 from a component.",
+        "Lift time with sum tau_q=1; preserve exact evaluation clocks and h^2 f_t corrections. Partition weights each sum to1. Solve full order5 coupling system before native admission."
+      ],
+      "module_ports": [
+        "crates/rodas5p-integrators/src/rdi_mixed.rs",
+        "crates/rodas5p-core/src/frg_imex_algebra.rs",
+        "crates/rodas5p-integrators/src/dopri5.rs",
+        "crates/rodas5p-integrators/src/rodas5p_fast.rs",
+        "crates/rodas5p-integrators/src/imex_rosenbrock.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "RESIDUAL_LIFT",
+        "parameters": {
+          "sweeps": 2,
+          "relaxation": "1/2",
+          "basis": "original-stage"
+        }
+      },
+      "recipe_id": "dee53f5c655b2c519aa26c980419b1587b6b09b7324402a22b41158021bfde0c",
+      "parent_recipe_id": "273824dd5f9dd56f77da8a475a13b87ce121ccb19bb8c327557a33c087221cbe",
+      "mutation": [
+        {
+          "gene": "relaxation",
+          "before": "1",
+          "after": "1/2"
+        },
+        {
+          "gene": "sweeps",
+          "before": 0,
+          "after": 2
+        }
+      ],
+      "semantic_recipe_id": "dee53f5c655b2c519aa26c980419b1587b6b09b7324402a22b41158021bfde0c",
+      "grammar": "RESIDUAL_LIFT",
+      "equations": [
+        "Given the original complete stage residual R(K)=b-A(K), solve the current linearized stage equation B deltaK=R(K) and update K<-K+omega deltaK.",
+        "An ARK/DOPRI predictor may initialize K; the target R must be the original coupled RODAS or newly proved mixed target, never a projected surrogate advertised as the original.",
+        "Keep true residual sign, high/embedded/dense output maps and reject/rollback cost; finite sweeps generally define a different numerical method and need order proof."
+      ],
+      "module_ports": [
+        "crates/vigilode-coupled/src/residual_first.rs",
+        "crates/vigilode-coupled/src/algebra.rs",
+        "crates/rodas5p-integrators/src/raw_stage_target.rs",
+        "crates/rodas5p-integrators/src/collective_rodas5p.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "KRYLOV_TRANSPORT",
+        "parameters": {
+          "recycle_dimension": 0,
+          "refresh": "residual-trigger",
+          "inner_fraction": "1/10"
+        }
+      },
+      "recipe_id": "639ddb283d7f6b206f385db57ab5c109d3b13e004bf80dcc1e2f20a8b3900919",
+      "parent_recipe_id": "5f4315baf824af474aca4aba1fe0a527187a03eb585e3ebba4271618abcee1eb",
+      "mutation": [
+        {
+          "gene": "refresh",
+          "before": "every-shift",
+          "after": "residual-trigger"
+        }
+      ],
+      "semantic_recipe_id": "639ddb283d7f6b206f385db57ab5c109d3b13e004bf80dcc1e2f20a8b3900919",
+      "grammar": "KRYLOV_TRANSPORT",
+      "equations": [
+        "For W_sigma=I-sigma L, transport physical images W_sigma U=U-sigma LU only when the immutable L identity and physical basis agree.",
+        "Compute x0=U (W_sigma U)^dagger b and solve the remaining true residual; keep transpose/orthogonalization/vector/cache/refresh work.",
+        "Allocate inner tolerance from a proved output sensitivity or retain conservative native tolerance; iteration count alone is no cost reward."
+      ],
+      "module_ports": [
+        "crates/rodas5p-core/src/resolvent_transport.rs",
+        "crates/rodas5p-krylov/src/shared_basis.rs",
+        "crates/rodas5p-krylov/src/gcrodr.rs",
+        "crates/rodas5p-integrators/src/frg_inner_budget.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    }
+  ],
+  "discarded_inactive_aliases": [
+    {
+      "grammar": "RESIDUAL_LIFT",
+      "recipe": {
+        "family": "RESIDUAL_LIFT",
+        "parameters": {
+          "sweeps": 0,
+          "relaxation": "3/4",
+          "basis": "original-stage"
+        }
+      },
+      "recipe_id": "1c15b4acd4fe182b1e4c910077af34c501cbe2734bdf087898eee86108eddf4c",
+      "semantic_recipe_id": "4d4334f555a6a109aaf4d484ab2bdf22fbb5d4dd87c0835ebf244cd0b610e938",
+      "reason": "declared inactive-parameter alias"
+    },
+    {
+      "grammar": "RESIDUAL_LIFT",
+      "recipe": {
+        "family": "RESIDUAL_LIFT",
+        "parameters": {
+          "sweeps": 0,
+          "relaxation": "1/2",
+          "basis": "original-stage"
+        }
+      },
+      "recipe_id": "b64ec42888c109a1a8096029297d932914a20fbf0ae5ffa42926c6cadb74ad4e",
+      "semantic_recipe_id": "4d4334f555a6a109aaf4d484ab2bdf22fbb5d4dd87c0835ebf244cd0b610e938",
+      "reason": "declared inactive-parameter alias"
+    }
+  ],
+  "native_trials": 0,
+  "performance_updates": 0,
+  "actual_budgeted_choice": false,
+  "meaning": "Bounded construction proposals. Selection and actual native trials are later R8/C5 events."
+}

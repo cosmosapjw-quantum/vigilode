@@ -1,0 +1,211 @@
+{
+  "assertion_tested": "Exact expansion matches rational arithmetic on 2048 finite seeded examples; independent stencil Fourier eigen/resolvent checks on six shapes. Not a proof of all native FFT executions.",
+  "status": "completed",
+  "python": "3.12.3",
+  "seed": 20261204,
+  "wall_seconds": 0.05993461608886719,
+  "caps": {
+    "cpu_seconds": 20,
+    "address_space_bytes": 536870912
+  },
+  "cases": [
+    {
+      "cells": [
+        2
+      ],
+      "rates": [
+        0.125
+      ],
+      "n": 2,
+      "exact_diagonal_balance": "0",
+      "modes_checked": 2,
+      "max_eigen_defect": 3.061616997868383e-17,
+      "resolvent": [
+        {
+          "shift": 0.0,
+          "true_relative_residual": 9.814047334356834e-17
+        },
+        {
+          "shift": 0.0001,
+          "true_relative_residual": 9.814042319891187e-17
+        },
+        {
+          "shift": 0.2,
+          "true_relative_residual": 1.820524141979574e-16
+        },
+        {
+          "shift": 10.0,
+          "true_relative_residual": 2.251908664236665e-16
+        }
+      ]
+    },
+    {
+      "cells": [
+        5
+      ],
+      "rates": [
+        0.1
+      ],
+      "n": 5,
+      "exact_diagonal_balance": "0",
+      "modes_checked": 5,
+      "max_eigen_defect": 1.1443916996305594e-16,
+      "resolvent": [
+        {
+          "shift": 0.0,
+          "true_relative_residual": 1.9919674820532283e-16
+        },
+        {
+          "shift": 0.0001,
+          "true_relative_residual": 1.93633249591883e-16
+        },
+        {
+          "shift": 0.2,
+          "true_relative_residual": 1.953265838341048e-16
+        },
+        {
+          "shift": 10.0,
+          "true_relative_residual": 3.455869548896908e-16
+        }
+      ]
+    },
+    {
+      "cells": [
+        2,
+        3
+      ],
+      "rates": [
+        0.125,
+        0.25
+      ],
+      "n": 6,
+      "exact_diagonal_balance": "0",
+      "modes_checked": 6,
+      "max_eigen_defect": 2.51214793389404e-16,
+      "resolvent": [
+        {
+          "shift": 0.0,
+          "true_relative_residual": 2.40127917930923e-16
+        },
+        {
+          "shift": 0.0001,
+          "true_relative_residual": 2.7678041668359385e-16
+        },
+        {
+          "shift": 0.2,
+          "true_relative_residual": 2.6515056592772426e-16
+        },
+        {
+          "shift": 10.0,
+          "true_relative_residual": 6.436050256175811e-16
+        }
+      ]
+    },
+    {
+      "cells": [
+        5,
+        3
+      ],
+      "rates": [
+        0.125,
+        0.5
+      ],
+      "n": 15,
+      "exact_diagonal_balance": "0",
+      "modes_checked": 15,
+      "max_eigen_defect": 3.754527446538272e-16,
+      "resolvent": [
+        {
+          "shift": 0.0,
+          "true_relative_residual": 2.849080846561677e-16
+        },
+        {
+          "shift": 0.0001,
+          "true_relative_residual": 2.8912710002648734e-16
+        },
+        {
+          "shift": 0.2,
+          "true_relative_residual": 3.281746771770932e-16
+        },
+        {
+          "shift": 10.0,
+          "true_relative_residual": 5.546188976755438e-16
+        }
+      ]
+    },
+    {
+      "cells": [
+        4,
+        3,
+        2
+      ],
+      "rates": [
+        0.125,
+        0.25,
+        0.5
+      ],
+      "n": 24,
+      "exact_diagonal_balance": "0",
+      "modes_checked": 24,
+      "max_eigen_defect": 4.742874840267546e-16,
+      "resolvent": [
+        {
+          "shift": 0.0,
+          "true_relative_residual": 3.948896572080956e-16
+        },
+        {
+          "shift": 0.0001,
+          "true_relative_residual": 3.50655640542289e-16
+        },
+        {
+          "shift": 0.2,
+          "true_relative_residual": 3.651132825754974e-16
+        },
+        {
+          "shift": 10.0,
+          "true_relative_residual": 8.271097203300648e-16
+        }
+      ]
+    },
+    {
+      "cells": [
+        36,
+        28
+      ],
+      "rates": [
+        32.4,
+        19.6
+      ],
+      "n": 1008,
+      "exact_diagonal_balance": "0",
+      "modes_checked": 6,
+      "max_eigen_defect": 6.335631925934363e-14,
+      "resolvent": []
+    }
+  ],
+  "mode_and_resolvent_checks": 78,
+  "expansion_fraction_cases": 2048,
+  "nonzero_diagonal_cases": 1364,
+  "diagonal_counterexample": {
+    "values": [
+      -0.6000000000000001,
+      0.1,
+      0.1,
+      0.2,
+      0.2
+    ],
+    "exact_residual": "-1/18014398509481984"
+  },
+  "inputs_sha256": {
+    "crates/vigilode/src/imex_spatial.rs": "0aab9eca4d63d66b70826efe6459848f60fb7006e028f0bc9395854f71e66f42",
+    "crates/vigilode/src/spatial.rs": "f1fcbbbc41a9f9353e30a31ce250b9799bcf12df410781c0951a312bec6e9343",
+    "crates/vigilode/src/spatial/separable.rs": "cbaa8f4aef4b7a14eb04e9681aa9f902ad531245139bb09d6e2af836cde7a50a",
+    "crates/vigilode/src/spatial/adjoint.rs": "cee5ee90ac6cbcb446ae6956a71b7cc45e3a6cb6306f8812d63709023565fdbc",
+    "crates/rodas5p-integrators/src/imex_rosenbrock.rs": "14f50ee0e7bf9338a41b191ec384360e7813070edce321429939d39d88e73a95",
+    "crates/rodas5p-core/src/sparse_direct.rs": "54734c7c42460d2e62ef714dceaf1726871efc83d380b13be40664257343cd24",
+    "crates/vigilode/examples/rdi_profile/models.rs": "8bb14a19270ee9b0cb0215d596d0486727c893201972b8d31a5d5a200ea1c699",
+    "Cargo.lock": "18b3de16eacf3db19aa6a1d9390710a22ec9e6cfe400e405d522467e850db329",
+    "/home/cosmosapjw/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/faer-0.24.4/src/sparse/linalg/lu.rs": "b414ba50511ba1e086e8c7e19b1962a07052e52deaa7427c84adf8c8af223622"
+  },
+  "script_sha256": "c82c14f54d38d4fcf66e7b013b75d65a4c1593bdafe66bc8f906cba9887cbc3c"
+}

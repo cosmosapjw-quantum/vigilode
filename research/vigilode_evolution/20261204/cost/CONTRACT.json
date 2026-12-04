@@ -1,0 +1,79 @@
+{
+  "id": "VIGILODE-EVO-20261204-COST",
+  "base": "a890b8c9f7f68765897f9856f6bcdceb74cb943e",
+  "theory": "THEORY_COST.md",
+  "purpose": "Explicit exact-CSC-admitted periodic diffusion spectral lowering; existing ARK43 mathematics and output contract unchanged",
+  "protected": [
+    "production defaults",
+    "frozen original DAG/SSOT",
+    "crates/vigilode/examples/rdi_profile",
+    "historical fixture/reference/evidence"
+  ],
+  "scope": [
+    "crates/vigilode/src/imex_spatial.rs",
+    "crates/vigilode/tests/checked_periodic_imex_contracts.rs",
+    "crates/vigilode/examples/rdi_evo_cost.rs",
+    "crates/vigilode/examples/rdi_evo_cost_alloc.rs",
+    "crates/vigilode/examples/rdi_evo_cost/consumer.rs",
+    "research/vigilode_evolution/20261204/cost"
+  ],
+  "case": "H08",
+  "declaration": {
+    "cells": [
+      36,
+      28
+    ],
+    "rates": [
+      32.4,
+      19.6
+    ],
+    "layout": "axis0 fastest",
+    "boundary": "periodic all axes",
+    "operator": "scalar constant symmetric diffusion; exact CSC coefficient/diagonal balance admission"
+  },
+  "profile": {
+    "rtol": 1e-08,
+    "atol": 1e-10,
+    "initial_step": 0.0001,
+    "interior": "Off",
+    "output": "requested-only q12 frozen OFF times",
+    "arms": [
+      "direct",
+      "checked-periodic"
+    ],
+    "lifecycles": [
+      "fresh",
+      "reuse"
+    ],
+    "warmups": 3,
+    "timed_paired_blocks": 15,
+    "pair_order": "alternate direct/checked-periodic then checked-periodic/direct",
+    "bootstrap_samples": 10000,
+    "seed": 20261204,
+    "actual_error_target": 1e-06,
+    "strict_rule": "both E+d<=target; d<=target/100; min(E-d)>0; max(E+d)/min(E-d)<=1.25",
+    "timing": "setup charged for fresh; integration+post_output both; reuse prime retained and not charged to second run",
+    "audit_modes": [
+      "callbacks",
+      "allocation"
+    ],
+    "audit_time_used_for_speed": false
+  },
+  "bounds": {
+    "call_seconds": 120,
+    "address_space_bytes": 8589934592,
+    "core": 2,
+    "numerical_threads": 1,
+    "build_jobs": 2,
+    "shared_host": true,
+    "smt_reserved": false
+  },
+  "claims_not_made": [
+    "heldout generalization from H08 targeted repair",
+    "global tolerance guarantee",
+    "bitwise sparse/FFT equality",
+    "whole-integration zero allocations",
+    "new solver order",
+    "original G0 PASS"
+  ]
+}

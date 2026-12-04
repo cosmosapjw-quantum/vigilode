@@ -1,0 +1,21 @@
+{
+  "assertion_tested": "Exact dense polynomial midpoint derivative/endpoints, nonsingular 2x2 W-filter scaling identity, periodic symbol identity; no general solver order claim",
+  "wolfram_result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Out[1]= <|\"mid_derivative_identity\" -> 0, \"start_identity\" -> 0, \"end_identity\" -> 0, \"filter_scaling_identity\" -> {0, 0}, \"fourier_eigenvalue_identity\" -> 0|>"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "code": "p=(1-x)y0+x(y1+(1-x)(d0+x(d1+x d2))); j={{a,b},{c,d}}; W=I/(h g)-j; check derivative at1/2, endpoint interpolation, W^-1 r/(h g)=(I-h g j)^-1 r and exp(iq)+exp(-iq)-2=-4sin(q/2)^2",
+  "status": "symbolically_checked",
+  "assumptions": [
+    "h*g !=0",
+    "I-h*g*J nonsingular",
+    "q real"
+  ],
+  "date_kst": "2026-12-04"
+}

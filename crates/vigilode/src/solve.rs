@@ -803,6 +803,11 @@ impl Rodas5p {
         if !opts.dense_output {
             return crate::VigilODE::solve_separable(problem, t_span, y0, opts, stages);
         }
+        if opts.interior_error != InteriorError::Off {
+            return Err(SolveError::Unsupported(
+                Unsupported::SeparableDenseInteriorControl,
+            ));
+        }
         let atol = validate_with_jvp_dense(problem, t_span, y0, opts, true)?;
         let needs_jvp = matches!(stages.mode(), SeparableMode::Verified { .. });
         let has_jvp = matches!(
@@ -1017,8 +1022,26 @@ impl Rodas5p {
         t_span: (f64, f64),
         y0: &[f64],
         opts: &Options,
-        mut client: SparseLuStageClient,
+        client: SparseLuStageClient,
     ) -> Result<(Solution, SparseLuStageClient), SolveError> {
+        let (result, client) =
+            Self::solve_prepared_sparse_recovering(problem, t_span, y0, opts, client);
+        result.map(|solution| (solution, client))
+    }
+
+    /// Preflight before a cache lends its client. No callback or mutation.
+    pub(crate) fn validate_prepared_sparse(
+        problem: &Problem,
+        t_span: (f64, f64),
+        y0: &[f64],
+        opts: &Options,
+        client_dimension: usize,
+    ) -> Result<(), SolveError> {
+        if opts.dense_output && opts.interior_error == InteriorError::Enforce {
+            return Err(SolveError::Unsupported(
+                Unsupported::PreparedSparseInteriorEnforce,
+            ));
+        }
         if !matches!(problem.jacobian, Jacobian::SparseJvp { .. })
             || problem.mass.is_some()
             || problem.band.is_some()
@@ -1027,12 +1050,28 @@ impl Rodas5p {
                 Unsupported::SparsePolicyRequiresSparsePattern,
             ));
         }
-        if client.dimension() != problem.dimension {
+        if client_dimension != problem.dimension {
             return Err(SolveError::InvalidInput(format!(
                 "prepared sparse client dimension {} does not match problem dimension {}",
-                client.dimension(),
-                problem.dimension
+                client_dimension, problem.dimension
             )));
+        }
+        validate_with_jvp_dense(problem, t_span, y0, opts, true)?;
+        Ok(())
+    }
+
+    /// Recover symbolic storage on every ordinary return, including native Err.
+    pub(crate) fn solve_prepared_sparse_recovering(
+        problem: &Problem,
+        t_span: (f64, f64),
+        y0: &[f64],
+        opts: &Options,
+        mut client: SparseLuStageClient,
+    ) -> (Result<Solution, SolveError>, SparseLuStageClient) {
+        if let Err(error) =
+            Self::validate_prepared_sparse(problem, t_span, y0, opts, client.dimension())
+        {
+            return (Err(error), client);
         }
         client.reset_numeric_state();
         let colours = client.colours();
@@ -1100,7 +1139,7 @@ impl Rodas5p {
                 inner: Some(client),
                 slot: Arc::clone(&slot),
             });
-        let (mut sol, returned_box) = Self::solve_stage_client_internal(
+        let result = Self::solve_stage_client_internal(
             problem,
             t_span,
             y0,
@@ -1108,26 +1147,18 @@ impl Rodas5p {
             wrapped,
             Some((colours, stored_entries, lu_path)),
             true,
-        )?;
-        drop(returned_box);
+        )
+        .map(|(solution, returned_box)| {
+            drop(returned_box);
+            solution
+        });
         let mut returned = slot
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .take()
             .expect("sparse client returned on drop");
         returned.reset_numeric_state();
-        if let DriverWork::SparseClient {
-            colours: c,
-            stored_entries: s,
-            lu_path: p,
-            ..
-        } = &mut sol.stats.driver_work
-        {
-            *c = colours;
-            *s = stored_entries;
-            *p = lu_path;
-        }
-        Ok((sol, returned))
+        (result, returned)
     }
 
     /// Opt-in stage linear-system solve using a caller-supplied [`StageLinearSystem`]
@@ -1314,51 +1345,77 @@ impl Rodas5p {
             AtolSpec::Scalar(value) => vec![*value; n],
             AtolSpec::Vector(values) => values.to_vec(),
         };
-        let (entry_point, fast, partial, segments, returned_client) = if opts.dense_output {
-            let dense_res = rodas5p_integrators::integrate_rodas5p_fast_client_dense_observed(
-                &ode,
-                client,
-                t_span,
-                y0,
-                &adaptive,
-                &component_atol,
-            )
-            .map_err(|e| driver_error(e, &guard))?;
-            (
-                "integrate_rodas5p_fast_client_dense_observed",
-                dense_res.fast,
-                dense_res.partial,
-                Some(Extension::Fast(dense_res.segments)),
-                None,
-            )
-        } else {
-            let (fast, partial, returned_client) =
-                integrate_rodas5p_fast_client_observed_with_atol(
-                    &ode,
-                    client,
-                    t_span,
-                    y0,
-                    &adaptive,
-                    &schedule,
-                    &component_atol,
+        let (entry_point, fast, partial, segments, returned_client, interior) =
+            if opts.dense_output {
+                let (entry_point, dense_result) = match opts.interior_error {
+                InteriorError::Off => (
+                    "integrate_rodas5p_fast_client_dense_observed",
+                    rodas5p_integrators::integrate_rodas5p_fast_client_dense_observed(
+                        &ode, client, t_span, y0, &adaptive, &component_atol,
+                    ),
+                ),
+                InteriorError::WFilteredEnforce => (
+                    "integrate_rodas5p_fast_client_dense_observed_with_interior",
+                    rodas5p_integrators::integrate_rodas5p_fast_client_dense_observed_with_interior(
+                        &ode, client, t_span, y0, &adaptive, &component_atol,
+                        FastInteriorControl::WFilteredEnforce,
+                    ),
+                ),
+                InteriorError::Enforce => {
+                    return Err(SolveError::Unsupported(Unsupported::PreparedSparseInteriorEnforce));
+                }
+            };
+                let dense_res = dense_result.map_err(|e| driver_error(e, &guard))?;
+                let interior = (opts.interior_error == InteriorError::WFilteredEnforce)
+                    .then_some((dense_res.interior, dense_res.segments.len()));
+                (
+                    entry_point,
+                    dense_res.fast,
+                    dense_res.partial,
+                    Some(Extension::Fast(dense_res.segments)),
+                    None,
+                    interior,
                 )
-                .map_err(|e| driver_error(e, &guard))?;
-            (
-                ENTRY_SPARSE_CLIENT,
-                fast,
-                partial,
-                None,
-                Some(returned_client),
-            )
-        };
+            } else {
+                let (fast, partial, returned_client) =
+                    integrate_rodas5p_fast_client_observed_with_atol(
+                        &ode,
+                        client,
+                        t_span,
+                        y0,
+                        &adaptive,
+                        &schedule,
+                        &component_atol,
+                    )
+                    .map_err(|e| driver_error(e, &guard))?;
+                (
+                    ENTRY_SPARSE_CLIENT,
+                    fast,
+                    partial,
+                    None,
+                    Some(returned_client),
+                    None,
+                )
+            };
 
         let driver_work = match sparse_meta {
-            Some((colours, stored_entries, lu_path)) => DriverWork::SparseClient {
-                jacobian_reuses: fast.jacobian_reuses,
-                client: SPARSE_LU_CLIENT_ID,
-                lu_path,
-                colours,
-                stored_entries,
+            Some((colours, stored_entries, lu_path)) => match interior {
+                Some((interior, segments)) => DriverWork::SparseClientDense {
+                    jacobian_reuses: fast.jacobian_reuses,
+                    client: SPARSE_LU_CLIENT_ID,
+                    lu_path,
+                    colours,
+                    stored_entries,
+                    interior: (&interior).into(),
+                    segments,
+                },
+                None => DriverWork::SparseClient {
+                    jacobian_reuses: fast.jacobian_reuses,
+                    client: SPARSE_LU_CLIENT_ID,
+                    lu_path,
+                    colours,
+                    stored_entries,
+                },
             },
             None => DriverWork::Dense {
                 jacobian_reuses: fast.jacobian_reuses,

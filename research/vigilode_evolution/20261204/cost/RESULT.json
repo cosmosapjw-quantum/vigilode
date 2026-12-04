@@ -1,0 +1,753 @@
+{
+  "schema": "vigilode-evo-cost-result-v1",
+  "date": "2026-12-04",
+  "base_commit": "a890b8c9f7f68765897f9856f6bcdceb74cb943e",
+  "decision": "accept_explicit_checked_periodic_diffusion_opt_in",
+  "status": {
+    "mathematics": "derived",
+    "implementation": "implementation_verified",
+    "H08_cost": "numerically_checked",
+    "fresh_holdout_generalization": "not_claimed",
+    "publication": "parent_closeout"
+  },
+  "public_api": "SeparableImexLinear::from_checked_sparse_periodic_diffusion(&SparseLinearPart, &[usize], &[f64], SpatialRows)",
+  "source": "crates/vigilode/src/imex_spatial.rs",
+  "admission": {
+    "dimensions": [
+      1,
+      2,
+      3
+    ],
+    "min_cells_per_axis": 2,
+    "layout": "axis0 fastest",
+    "boundary": "all periodic",
+    "mass": "identity",
+    "operator": "scalar constant real symmetric diffusion with finite nonnegative rates",
+    "identity": "exact represented CSC coefficient equality including exact diagonal balance; no missing or extra nonzero edge",
+    "zero_convention": "signed/omitted zero equivalent",
+    "two_cell_axis": "aggregate both neighbors as 2*r",
+    "invalid_declaration": "explicit refusal; no silent fallback"
+  },
+  "geometry_limitation": "Exposed DiffusionGrid cell coordinates/measures are unit index cells; preserve caller physical geometry for weighted observables, spatial integration and adjoints.",
+  "theory": {
+    "eigenvalues": "lambda_k=-4 sum_a r_a sin^2(pi*k_a/n_a)",
+    "shifted_inverse": "Q* diag(1/(1-sigma*lambda_k)) Q",
+    "sigma": "nonnegative, valid finite native shift range",
+    "exact_inverse_norm_2_upper": 1,
+    "floating_bound_certified": false,
+    "rounded_diagonal_witness": "rates [0.1,0.2], diag -0.6000000000000001 gives exact row sum -1/18014398509481984 and is refused"
+  },
+  "test_summary": {
+    "native_contracts_passed": 9,
+    "native_receipt": "test_green001.json",
+    "r7_fourier_resolvent_checks": 78,
+    "r7_fraction_expansion_checks": 2048,
+    "shapes": [
+      [
+        2
+      ],
+      [
+        5
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        3,
+        2
+      ],
+      [
+        36,
+        28
+      ]
+    ],
+    "native_shifts": [
+      0,
+      1e-06,
+      0.2,
+      10
+    ],
+    "original_csc_residual_and_lu_relative_limit": 2e-11,
+    "backend_hot_loop_rust_allocation_requests": 0,
+    "test_to_final_source_difference": "Only public documentation of unit index-cell metadata; final consumers rebuilt from frozen final source."
+  },
+  "execution_counts": {
+    "final_preflight_profile_invocations": 4,
+    "final_campaign_profile_invocations": 80,
+    "final_profile_total": 84,
+    "campaign_plain": 72,
+    "campaign_callback": 4,
+    "campaign_allocation": 4,
+    "preserved_earlier_preflight_profile_invocations": 4,
+    "all_actual_profile_invocations": 88,
+    "all_actual_fixture_invocations": 2,
+    "rejected_preflight002_native_invocations": 0
+  },
+  "measurement": {
+    "case": "H08",
+    "n": 1008,
+    "cells": [
+      36,
+      28
+    ],
+    "rates": [
+      32.4,
+      19.6
+    ],
+    "requested_samples": 12,
+    "rtol": 1e-08,
+    "atol": 1e-10,
+    "interior": "Off",
+    "target": 1e-06,
+    "reference_proxy": 3.851722180935185e-13,
+    "paired_ratio": "exp(median(log(Tdirect/Tchecked)))",
+    "warmups_per_lifecycle": 3,
+    "timed_blocks_per_lifecycle": 15,
+    "bootstrap_samples": 10000,
+    "bootstrap_seed": 20261204,
+    "global_error_1e_8_met": false,
+    "cross_backend_bitwise_equality": false,
+    "audits_in_timing": false
+  },
+  "performance": [
+    {
+      "lifecycle": "fresh",
+      "complete": true,
+      "gate": {
+        "target": 1e-06,
+        "reference_proxy": 3.851722180935185e-13,
+        "within_target": true,
+        "reference_resolved": true,
+        "positive_lower_error": true,
+        "upper_lower_ratio": 1.0000228276376795,
+        "ratio_valid": true,
+        "eligible": true
+      },
+      "paired_log_ratios": [
+        2.288635174675591,
+        2.5911391885295445,
+        2.1944577475213087,
+        2.3910021879830907,
+        2.4434305022219234,
+        2.37092185824089,
+        2.438213916080511,
+        2.4145275868753813,
+        2.415854602799355,
+        2.449650062533649,
+        2.3785048421798014,
+        2.3604726758456303,
+        2.4265034848147597,
+        2.3852064214372177,
+        2.143917622812568
+      ],
+      "speed_ratio_direct_over_checked": 10.924436798008198,
+      "ci95": [
+        10.59595872268221,
+        11.452567218375567
+      ],
+      "arm_medians": {
+        "direct": {
+          "seconds": 0.019764239000000003,
+          "E": 3.374693399565669e-08,
+          "accepted": 15,
+          "work": {
+            "accepted_steps": 15,
+            "block_linear_iterations": 0,
+            "block_linear_solves": 0,
+            "block_matvecs": 0,
+            "block_preconditioner_apps": 0,
+            "diagnostic_matvecs": 0,
+            "direct_factorizations": 15,
+            "direct_solve_calls": 75,
+            "fallback_steps": 0,
+            "fast_accepts": 0,
+            "fast_attempts": 0,
+            "forced_stage_solves": 0,
+            "ft_calls": 0,
+            "harmonic_ritz_solves": 0,
+            "jacobian_builds": 0,
+            "jvp_calls": 0,
+            "jvp_vectors": 0,
+            "linear_iterations": 0,
+            "linear_matvec_vectors": 15,
+            "linear_matvecs": 15,
+            "linear_solve_failures": 0,
+            "linear_solves": 75,
+            "local_error_failures": 0,
+            "mass_matvecs": 0,
+            "nonfinite_step_failures": 0,
+            "nonlinear_failures": 0,
+            "nonlinear_iterations": 0,
+            "nonlinear_jacobian_evaluations": 0,
+            "nonlinear_residual_evaluations": 0,
+            "nonlinear_solve_failures": 0,
+            "nonlinear_solves": 0,
+            "orthogonalization_inner_products": 0,
+            "orthogonalization_vector_updates": 0,
+            "phi_actions": 0,
+            "phi_dense_oracle_calls": 0,
+            "phi_krylov_vectors": 0,
+            "phi_projected_exponentials": 0,
+            "phi_restarts": 0,
+            "preconditioner_apps": 0,
+            "recycle_cross_operator_refreshes": 0,
+            "recycle_dropped_vectors": 0,
+            "recycle_projection_calls": 0,
+            "recycle_refresh_matvecs": 0,
+            "recycle_same_operator_uses": 0,
+            "recycle_updates": 0,
+            "recycle_vectors_selected": 0,
+            "rejected_steps": 0,
+            "rhs_batch_calls": 0,
+            "rhs_calls": 90,
+            "rhs_evaluations": 90
+          }
+        },
+        "checked-periodic": {
+          "seconds": 0.001787325,
+          "E": 3.3746933986103614e-08,
+          "accepted": 15,
+          "work": {
+            "accepted_steps": 15,
+            "block_linear_iterations": 0,
+            "block_linear_solves": 0,
+            "block_matvecs": 0,
+            "block_preconditioner_apps": 0,
+            "diagnostic_matvecs": 0,
+            "direct_factorizations": 15,
+            "direct_solve_calls": 75,
+            "fallback_steps": 0,
+            "fast_accepts": 0,
+            "fast_attempts": 0,
+            "forced_stage_solves": 0,
+            "ft_calls": 0,
+            "harmonic_ritz_solves": 0,
+            "jacobian_builds": 0,
+            "jvp_calls": 0,
+            "jvp_vectors": 0,
+            "linear_iterations": 0,
+            "linear_matvec_vectors": 15,
+            "linear_matvecs": 15,
+            "linear_solve_failures": 0,
+            "linear_solves": 75,
+            "local_error_failures": 0,
+            "mass_matvecs": 0,
+            "nonfinite_step_failures": 0,
+            "nonlinear_failures": 0,
+            "nonlinear_iterations": 0,
+            "nonlinear_jacobian_evaluations": 0,
+            "nonlinear_residual_evaluations": 0,
+            "nonlinear_solve_failures": 0,
+            "nonlinear_solves": 0,
+            "orthogonalization_inner_products": 0,
+            "orthogonalization_vector_updates": 0,
+            "phi_actions": 0,
+            "phi_dense_oracle_calls": 0,
+            "phi_krylov_vectors": 0,
+            "phi_projected_exponentials": 0,
+            "phi_restarts": 0,
+            "preconditioner_apps": 0,
+            "recycle_cross_operator_refreshes": 0,
+            "recycle_dropped_vectors": 0,
+            "recycle_projection_calls": 0,
+            "recycle_refresh_matvecs": 0,
+            "recycle_same_operator_uses": 0,
+            "recycle_updates": 0,
+            "recycle_vectors_selected": 0,
+            "rejected_steps": 0,
+            "rhs_batch_calls": 0,
+            "rhs_calls": 90,
+            "rhs_evaluations": 90
+          }
+        }
+      }
+    },
+    {
+      "lifecycle": "reuse",
+      "complete": true,
+      "gate": {
+        "target": 1e-06,
+        "reference_proxy": 3.851722180935185e-13,
+        "within_target": true,
+        "reference_resolved": true,
+        "positive_lower_error": true,
+        "upper_lower_ratio": 1.0000228276376795,
+        "ratio_valid": true,
+        "eligible": true
+      },
+      "paired_log_ratios": [
+        2.4860777386262884,
+        2.4699252809788286,
+        2.492708787056014,
+        2.4983208368416476,
+        2.4752784139513424,
+        2.496749103828867,
+        2.469748055929534,
+        2.4263217232895067,
+        2.484112749972944,
+        2.5958733138000563,
+        2.500123483379182,
+        2.4930868891599456,
+        2.467386157565774,
+        2.4825773475064357,
+        2.5791219256680287
+      ],
+      "speed_ratio_direct_over_checked": 12.014061297966979,
+      "ci95": [
+        11.885015606669462,
+        12.162054730871189
+      ],
+      "arm_medians": {
+        "direct": {
+          "seconds": 0.018014013,
+          "E": 3.374693399565669e-08,
+          "accepted": 15,
+          "work": {
+            "accepted_steps": 15,
+            "block_linear_iterations": 0,
+            "block_linear_solves": 0,
+            "block_matvecs": 0,
+            "block_preconditioner_apps": 0,
+            "diagnostic_matvecs": 0,
+            "direct_factorizations": 15,
+            "direct_solve_calls": 75,
+            "fallback_steps": 0,
+            "fast_accepts": 0,
+            "fast_attempts": 0,
+            "forced_stage_solves": 0,
+            "ft_calls": 0,
+            "harmonic_ritz_solves": 0,
+            "jacobian_builds": 0,
+            "jvp_calls": 0,
+            "jvp_vectors": 0,
+            "linear_iterations": 0,
+            "linear_matvec_vectors": 15,
+            "linear_matvecs": 15,
+            "linear_solve_failures": 0,
+            "linear_solves": 75,
+            "local_error_failures": 0,
+            "mass_matvecs": 0,
+            "nonfinite_step_failures": 0,
+            "nonlinear_failures": 0,
+            "nonlinear_iterations": 0,
+            "nonlinear_jacobian_evaluations": 0,
+            "nonlinear_residual_evaluations": 0,
+            "nonlinear_solve_failures": 0,
+            "nonlinear_solves": 0,
+            "orthogonalization_inner_products": 0,
+            "orthogonalization_vector_updates": 0,
+            "phi_actions": 0,
+            "phi_dense_oracle_calls": 0,
+            "phi_krylov_vectors": 0,
+            "phi_projected_exponentials": 0,
+            "phi_restarts": 0,
+            "preconditioner_apps": 0,
+            "recycle_cross_operator_refreshes": 0,
+            "recycle_dropped_vectors": 0,
+            "recycle_projection_calls": 0,
+            "recycle_refresh_matvecs": 0,
+            "recycle_same_operator_uses": 0,
+            "recycle_updates": 0,
+            "recycle_vectors_selected": 0,
+            "rejected_steps": 0,
+            "rhs_batch_calls": 0,
+            "rhs_calls": 90,
+            "rhs_evaluations": 90
+          }
+        },
+        "checked-periodic": {
+          "seconds": 0.001489324,
+          "E": 3.3746933986103614e-08,
+          "accepted": 15,
+          "work": {
+            "accepted_steps": 15,
+            "block_linear_iterations": 0,
+            "block_linear_solves": 0,
+            "block_matvecs": 0,
+            "block_preconditioner_apps": 0,
+            "diagnostic_matvecs": 0,
+            "direct_factorizations": 15,
+            "direct_solve_calls": 75,
+            "fallback_steps": 0,
+            "fast_accepts": 0,
+            "fast_attempts": 0,
+            "forced_stage_solves": 0,
+            "ft_calls": 0,
+            "harmonic_ritz_solves": 0,
+            "jacobian_builds": 0,
+            "jvp_calls": 0,
+            "jvp_vectors": 0,
+            "linear_iterations": 0,
+            "linear_matvec_vectors": 15,
+            "linear_matvecs": 15,
+            "linear_solve_failures": 0,
+            "linear_solves": 75,
+            "local_error_failures": 0,
+            "mass_matvecs": 0,
+            "nonfinite_step_failures": 0,
+            "nonlinear_failures": 0,
+            "nonlinear_iterations": 0,
+            "nonlinear_jacobian_evaluations": 0,
+            "nonlinear_residual_evaluations": 0,
+            "nonlinear_solve_failures": 0,
+            "nonlinear_solves": 0,
+            "orthogonalization_inner_products": 0,
+            "orthogonalization_vector_updates": 0,
+            "phi_actions": 0,
+            "phi_dense_oracle_calls": 0,
+            "phi_krylov_vectors": 0,
+            "phi_projected_exponentials": 0,
+            "phi_restarts": 0,
+            "preconditioner_apps": 0,
+            "recycle_cross_operator_refreshes": 0,
+            "recycle_dropped_vectors": 0,
+            "recycle_projection_calls": 0,
+            "recycle_refresh_matvecs": 0,
+            "recycle_same_operator_uses": 0,
+            "recycle_updates": 0,
+            "recycle_vectors_selected": 0,
+            "rejected_steps": 0,
+            "rhs_batch_calls": 0,
+            "rhs_calls": 90,
+            "rhs_evaluations": 90
+          }
+        }
+      }
+    }
+  ],
+  "allocation": {
+    "scope": "Rust GlobalAlloc alloc/alloc_zeroed/realloc calls; requested bytes=sum(allocated_requested_bytes+reallocated_new_bytes); excludes model and reuse prime; not peak/live/RSS; foreign unknown",
+    "observations": [
+      {
+        "lifecycle": "fresh",
+        "arm": "direct",
+        "request_calls": 5841,
+        "requested_bytes": 14543144,
+        "phases_charged": [
+          "integration_api",
+          "post_output",
+          "caller_setup"
+        ],
+        "native_raw_stem": "075_audit_fresh_direct_allocation"
+      },
+      {
+        "lifecycle": "fresh",
+        "arm": "checked-periodic",
+        "request_calls": 87,
+        "requested_bytes": 369770,
+        "phases_charged": [
+          "integration_api",
+          "post_output",
+          "caller_setup"
+        ],
+        "native_raw_stem": "076_audit_fresh_checked-periodic_allocation"
+      },
+      {
+        "lifecycle": "reuse",
+        "arm": "direct",
+        "request_calls": 4902,
+        "requested_bytes": 7132117,
+        "phases_charged": [
+          "integration_api",
+          "post_output"
+        ],
+        "native_raw_stem": "079_audit_reuse_direct_allocation"
+      },
+      {
+        "lifecycle": "reuse",
+        "arm": "checked-periodic",
+        "request_calls": 27,
+        "requested_bytes": 137767,
+        "phases_charged": [
+          "integration_api",
+          "post_output"
+        ],
+        "native_raw_stem": "080_audit_reuse_checked-periodic_allocation"
+      }
+    ]
+  },
+  "callback_audits": [
+    {
+      "cfg": {
+        "case": "H08",
+        "arm": "direct",
+        "mode": "callbacks",
+        "lifecycle": "fresh"
+      },
+      "callback_audit": {
+        "callbacks": {
+          "explicit_rhs": {
+            "calls": 90,
+            "failures": 0,
+            "seconds": 0.00023650500000000003
+          },
+          "full_jvp": null,
+          "full_rhs": null,
+          "partial_time_rhs": null,
+          "prepare_shifted": {
+            "calls": 15,
+            "failures": 0,
+            "seconds": 0.014491949
+          },
+          "solve_shifted": {
+            "calls": 75,
+            "failures": 0,
+            "seconds": 0.0040425240000000005
+          },
+          "top_level_l_apply": {
+            "calls": 15,
+            "failures": 0,
+            "seconds": 8.082e-05
+          }
+        },
+        "driver_and_observer_residual_seconds": 0.0010709499999999976,
+        "exclusive_accounting_valid": true,
+        "exclusive_callback_seconds": 0.018851798000000003,
+        "integration_api_seconds": 0.019922748,
+        "linear_suboperations": "Krylov matvec/orthogonalization nested inside solve; not added a second time; facade internal factorization/solve timers unavailable",
+        "residual_contains": [
+          "API-internal initialization",
+          "stage/vector assembly",
+          "norm/controller",
+          "dense observer/storage",
+          "instrumentation overhead"
+        ],
+        "scope": "diagnostic wrappers; not used for performance ratios"
+      },
+      "native_raw_stem": "073_audit_fresh_direct_callbacks"
+    },
+    {
+      "cfg": {
+        "case": "H08",
+        "arm": "checked-periodic",
+        "mode": "callbacks",
+        "lifecycle": "fresh"
+      },
+      "callback_audit": {
+        "callbacks": {
+          "explicit_rhs": {
+            "calls": 90,
+            "failures": 0,
+            "seconds": 0.00022697
+          },
+          "full_jvp": null,
+          "full_rhs": null,
+          "partial_time_rhs": null,
+          "prepare_shifted": {
+            "calls": 15,
+            "failures": 0,
+            "seconds": 1.1830000000000002e-06
+          },
+          "solve_shifted": {
+            "calls": 75,
+            "failures": 0,
+            "seconds": 0.00036392600000000004
+          },
+          "top_level_l_apply": {
+            "calls": 15,
+            "failures": 0,
+            "seconds": 4.0046e-05
+          }
+        },
+        "driver_and_observer_residual_seconds": 0.001068187,
+        "exclusive_accounting_valid": true,
+        "exclusive_callback_seconds": 0.0006321250000000001,
+        "integration_api_seconds": 0.001700312,
+        "linear_suboperations": "Krylov matvec/orthogonalization nested inside solve; not added a second time; facade internal factorization/solve timers unavailable",
+        "residual_contains": [
+          "API-internal initialization",
+          "stage/vector assembly",
+          "norm/controller",
+          "dense observer/storage",
+          "instrumentation overhead"
+        ],
+        "scope": "diagnostic wrappers; not used for performance ratios"
+      },
+      "native_raw_stem": "074_audit_fresh_checked-periodic_callbacks"
+    },
+    {
+      "cfg": {
+        "case": "H08",
+        "arm": "direct",
+        "mode": "callbacks",
+        "lifecycle": "reuse"
+      },
+      "callback_audit": {
+        "callbacks": {
+          "explicit_rhs": {
+            "calls": 90,
+            "failures": 0,
+            "seconds": 0.00022436100000000002
+          },
+          "full_jvp": null,
+          "full_rhs": null,
+          "partial_time_rhs": null,
+          "prepare_shifted": {
+            "calls": 15,
+            "failures": 0,
+            "seconds": 0.012576495
+          },
+          "solve_shifted": {
+            "calls": 75,
+            "failures": 0,
+            "seconds": 0.0038098560000000004
+          },
+          "top_level_l_apply": {
+            "calls": 15,
+            "failures": 0,
+            "seconds": 7.863000000000001e-05
+          }
+        },
+        "driver_and_observer_residual_seconds": 0.000928735999999996,
+        "exclusive_accounting_valid": true,
+        "exclusive_callback_seconds": 0.016689342000000003,
+        "integration_api_seconds": 0.017618078,
+        "linear_suboperations": "Krylov matvec/orthogonalization nested inside solve; not added a second time; facade internal factorization/solve timers unavailable",
+        "residual_contains": [
+          "API-internal initialization",
+          "stage/vector assembly",
+          "norm/controller",
+          "dense observer/storage",
+          "instrumentation overhead"
+        ],
+        "scope": "diagnostic wrappers; not used for performance ratios"
+      },
+      "native_raw_stem": "077_audit_reuse_direct_callbacks"
+    },
+    {
+      "cfg": {
+        "case": "H08",
+        "arm": "checked-periodic",
+        "mode": "callbacks",
+        "lifecycle": "reuse"
+      },
+      "callback_audit": {
+        "callbacks": {
+          "explicit_rhs": {
+            "calls": 90,
+            "failures": 0,
+            "seconds": 0.000225877
+          },
+          "full_jvp": null,
+          "full_rhs": null,
+          "partial_time_rhs": null,
+          "prepare_shifted": {
+            "calls": 15,
+            "failures": 0,
+            "seconds": 7.720000000000001e-07
+          },
+          "solve_shifted": {
+            "calls": 75,
+            "failures": 0,
+            "seconds": 0.00036447000000000004
+          },
+          "top_level_l_apply": {
+            "calls": 15,
+            "failures": 0,
+            "seconds": 3.7071000000000005e-05
+          }
+        },
+        "driver_and_observer_residual_seconds": 0.0009462349999999999,
+        "exclusive_accounting_valid": true,
+        "exclusive_callback_seconds": 0.00062819,
+        "integration_api_seconds": 0.001574425,
+        "linear_suboperations": "Krylov matvec/orthogonalization nested inside solve; not added a second time; facade internal factorization/solve timers unavailable",
+        "residual_contains": [
+          "API-internal initialization",
+          "stage/vector assembly",
+          "norm/controller",
+          "dense observer/storage",
+          "instrumentation overhead"
+        ],
+        "scope": "diagnostic wrappers; not used for performance ratios"
+      },
+      "native_raw_stem": "078_audit_reuse_checked-periodic_callbacks"
+    }
+  ],
+  "validity": {
+    "all_pairs_admitted": true,
+    "all_calls_valid": true,
+    "all_audits_parity": true,
+    "native_calls": 80,
+    "valid_calls": 80,
+    "inputs_unchanged": true,
+    "raw_bytes": 27859747
+  },
+  "toolchain": {
+    "rustc": "1.94.1 (e408947bf 2026-03-25)",
+    "cargo": "1.94.1 (29ea6fb6a 2026-03-24)",
+    "python": "3.12.3",
+    "faer": "0.24.4",
+    "rustfft": "6.4.1",
+    "profile": "measurement",
+    "old_profile_1_99_times_pooled": false
+  },
+  "source_identity": {
+    "all_rust_cargo_input_count": 1248,
+    "before_snapshot": "BUILD_INPUTS_FINAL.json",
+    "build_changed_inputs": [],
+    "final_closeout_changed_inputs": [],
+    "manifest_all_inputs": "campaign_001/manifest.json",
+    "binary_sha256": {
+      "rdi_evo_cost": "be215cfba4bfb53a022b50325f318afac59a72a46786400b23fd580228fcfbe2",
+      "rdi_evo_cost_alloc": "fd513aa785cd35ce6157c45fc282b07265a49e4556549c6bbdd3625c0a13f011"
+    }
+  },
+  "hardware_limits": {
+    "core": 2,
+    "numerical_threads": 1,
+    "shared_host": true,
+    "smt_sibling_reserved": false,
+    "loadavg_before": [
+      14.83203125,
+      14.26904296875,
+      12.91455078125
+    ],
+    "loadavg_after": [
+      14.9384765625,
+      14.31005859375,
+      12.9423828125
+    ],
+    "owned_builds_tests_stopped_before_timing": true,
+    "unrelated_host_processes_modified": false
+  },
+  "remaining_limits": [
+    "Targeted known H08 case is diagnostic evidence, not unseen holdout or adaptive learning evidence.",
+    "No new external-solver benchmark or universal solver adoption claim.",
+    "No changed integration tableau, production default, historical DAG or G0 status.",
+    "Spatially varying, nonperiodic, coupled or rounded-unbalanced descriptors remain unsupported by this constructor.",
+    "Requested-output integration still has 27 Rust allocation requests; backend loop alone is allocation-free.",
+    "Legacy direct_factorizations counter on spectral backend counts changed-shift preparations, not LU arithmetic.",
+    "Floating FFT residual checks are not a certified global error bound."
+  ],
+  "followup_candidate": {
+    "proposal": "Exact delta-I decomposition for rounded diagonal mismatch",
+    "status": "conjectural_not_implemented",
+    "witness": "preserved 0.1/0.2 constant-mode defect",
+    "gate": "Preserve the original represented operator exactly and rederive admissible shifts, true residual and same-error cost before implementation/adoption"
+  },
+  "evidence_sha256": {
+    "THEORY_COST.md": "20ceaa89dfcbecaf74676b826c5e663d9e1d7748c6190bb88ea28c36d98b6cbf",
+    "CONTRACT.json": "4e03bd9b29a32e2c3ee66d192fbbef29f3b72e9530a12bf3c86bde5e43d9d1f4",
+    "R7_CHECK.json": "e8c2c173ffb7f71ceb8f8b90d1f631fd150f19862e8683f07f09a666bb429209",
+    "test_green001.json": "ed13683388b1c121eac1a9acda826814c122f154c75f71933a0be16fe03fccaa",
+    "test_green001.log": "8f91f4d7632da86ce7fd32532f0f8e1673ff7772542a6e8a543555f5d5fba5cc",
+    "build_003.json": "4929104cfaea9072f47cd2798b6da81d309a1adaccbdb851d57e4e42a9cef7fc",
+    "BUILD_INPUTS_FINAL.json": "b6b14943dcbc1fbe0d0d33072acc0762fc04b6ff825fbd7444b98120c75b9f6e",
+    "preflight_003/RESULTS.json": "963271a7a8f45e50f7ac2fd659d9d6af04648759cd6df74beada681d598a0a16",
+    "campaign_001/RESULTS.json": "3c678ac6a034e864d2e8fe443081d824fe0f9524b62b26a3563f0ef65dbc0861",
+    "campaign_001/RUNS.jsonl": "175e48d2181e6714ae5539ba19544704da9c6c7a23bfe9c8a0cbb0a679580644",
+    "campaign_001/INPUTS.json": "c709134a6b4e3828fbcf8abcb3bdf13405ab2842b3bdf6ba555815356fe05c34",
+    "campaign_001/manifest.json": "69124e90ba759e44b76947b834e7b5514f30f471beca941872ada5a4f0aaa90c",
+    "VALIDATE_campaign_001.log": "e6d316f1644adc95749129a5e5f653dfa64008b549647161d8ae4efc7e0ec62f",
+    "REPORT_KO.md": "dc559f05de6236f0a6b9b9738641feb84fb4ed7284b625cd3c531b2f84ee9703",
+    "TRACEABILITY.json": "614e6773b5d5ad5db2f992560a0fb33ad47d13ea92eb4a5f45665f7682ae2f13",
+    "C9_PARENT_REVIEW.md": "6187d8626033fb8e38bc54ae7d526f57ee50d7f91dc6ec2c6263306af0ae6ca3"
+  }
+}

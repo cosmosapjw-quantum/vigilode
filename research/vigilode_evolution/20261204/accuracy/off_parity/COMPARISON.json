@@ -1,0 +1,51 @@
+{
+  "case": "H01",
+  "arm": "rodas-prepared-full",
+  "rtol": 1e-08,
+  "q": 12,
+  "mode": "plain",
+  "lifecycle": "fresh",
+  "compared_fields": [
+    "states",
+    "actual_output_times",
+    "requested_output_times",
+    "work",
+    "accepted",
+    "attempts",
+    "rejected",
+    "api_receipt",
+    "status",
+    "message",
+    "final_t",
+    "native_final_t",
+    "extra",
+    "storage",
+    "reference_projection",
+    "validation",
+    "accuracy_computation",
+    "reuse_receipt"
+  ],
+  "compared_values": {
+    "float": 412,
+    "scalar": 138
+  },
+  "differences": [
+    {
+      "path": "reuse_receipt/measured_started_seconds",
+      "old": 0.000100549,
+      "new": 6.6225e-05
+    },
+    {
+      "path": "reuse_receipt/measured_finished_seconds",
+      "old": 0.000473844,
+      "new": 0.000391128
+    },
+    {
+      "path": "reuse_receipt/cache/cache_prepare_ns",
+      "old": 35798,
+      "new": 19667
+    }
+  ],
+  "bitwise_and_work_parity": false,
+  "scope": "single old-binary/new-binary Off witness; excludes timers/process/toolchain and serialization metadata; no performance claim"
+}

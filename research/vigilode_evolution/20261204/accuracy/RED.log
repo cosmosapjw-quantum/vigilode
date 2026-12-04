@@ -1,0 +1,143 @@
+   Compiling rodas5p-core v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-coevolution-20261204/crates/rodas5p-core)
+   Compiling rodas5p-integrators v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-coevolution-20261204/crates/rodas5p-integrators)
+   Compiling rodas5p-krylov v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-coevolution-20261204/crates/rodas5p-krylov)
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1035:19
+     |
+ 788 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1035 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling vigilode v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-coevolution-20261204/crates/vigilode)
+warning: associated functions `new` and `with_pool` are never used
+   --> crates/vigilode/src/spatial/adjoint.rs:963:12
+    |
+962 | impl SpatialBoundaryDual {
+    | ------------------------ associated functions in this implementation
+963 |     pub fn new(g: &DiffusionGrid) -> CoreResult<Self> {
+    |            ^^^
+...
+966 |     pub(super) fn with_pool(g: &DiffusionGrid, slots: usize) -> CoreRes...
+    |                   ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: missing documentation for a struct
+   --> crates/vigilode/src/spatial/primal_replay.rs:545:1
+    |
+545 | pub struct SpatialLocalReplayPolicy {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: the lint level is defined here
+   --> crates/vigilode/src/lib.rs:187:9
+    |
+187 | #![warn(missing_docs)]
+    |         ^^^^^^^^^^^^
+
+warning: missing documentation for a struct
+   --> crates/vigilode/src/spatial/primal_replay.rs:556:1
+    |
+556 | pub struct SpatialLocalReplayWork {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1018:5
+     |
+1018 |     pub merges: usize,
+     |     ^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1021:5
+     |
+1021 |     pub model_refusals: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1024:5
+     |
+1024 |     pub model_cells: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1025:5
+     |
+1025 |     pub model_budget: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1026:5
+     |
+1026 |     pub model_coeff: [f64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1027:5
+     |
+1027 |     pub model_cost: [f64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1028:5
+     |
+1028 |     pub model_counts: [u64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1029:5
+     |
+1029 |     pub model_error_upper: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1030:5
+     |
+1030 |     pub model_work_upper: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1035:5
+     |
+1035 |     pub boundary_built: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1036:5
+     |
+1036 |     pub boundary_evicted: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `vigilode` (lib) generated 14 warnings
+warning: `rodas5p-integrators` (lib) generated 1 warning
+    Finished `measurement` profile [optimized] target(s) in 1m 21s
+     Running tests/prepared_sparse_interior_contracts.rs (target/measurement/deps/prepared_sparse_interior_contracts-692c11113eed0063)
+
+running 3 tests
+test malformed_input_does_not_consume_prepared_cache ... 
+thread 'malformed_input_does_not_consume_prepared_cache' (1950786) panicked at crates/vigilode/tests/prepared_sparse_interior_contracts.rs:61:5:
+input failure consumed cache: Err(InvalidInput("prepared sparse cache is empty"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test prepared_wfiltered_controls_manufactured_dense_error ... prepared WFiltered PR worst=321.0493186196326 accepted=7 attempts=7 counters=WorkRecord { rhs_calls: 56, rhs_batch_calls: 0, rhs_evaluations: 56, ft_calls: 7, jacobian_builds: 7, jvp_calls: 7, jvp_vectors: 7, mass_matvecs: 0, nonlinear_solves: 0, nonlinear_iterations: 0, nonlinear_residual_evaluations: 0, nonlinear_jacobian_evaluations: 0, nonlinear_failures: 0, linear_solves: 56, linear_iterations: 0, linear_matvecs: 0, preconditioner_apps: 0, direct_factorizations: 7, direct_solve_calls: 56, recycle_projection_calls: 0, recycle_same_operator_uses: 0, recycle_cross_operator_refreshes: 0, recycle_refresh_matvecs: 0, recycle_updates: 0, recycle_vectors_selected: 0, recycle_dropped_vectors: 0, harmonic_ritz_solves: 0, orthogonalization_inner_products: 0, orthogonalization_vector_updates: 0, diagnostic_matvecs: 0, phi_actions: 0, phi_krylov_vectors: 0, phi_projected_exponentials: 0, phi_restarts: 0, phi_dense_oracle_calls: 0, block_linear_solves: 0, block_linear_iterations: 0, block_matvecs: 0, block_preconditioner_apps: 0, fast_attempts: 0, fast_accepts: 0, fallback_steps: 0, accepted_steps: 7, rejected_steps: 0, local_error_failures: 0, linear_solve_failures: 0, nonlinear_solve_failures: 0, nonfinite_step_failures: 0, forced_stage_solves: 0, jacobian_matvecs: 0, linear_matvec_vectors: 0, preconditioner_vectors: 0, merged_unknown_vector_calls: 0, phi_weight_underflows: 0, poly_block_products: 0, poly_vector_products: 0, poly_coefficient_setups: 0, poly_coefficient_reuses: 0, poly_block_allocations: 0, poly_fallbacks: 0, recycle_update_refreshes: 0 }
+
+thread 'prepared_wfiltered_controls_manufactured_dense_error' (1950787) panicked at crates/vigilode/tests/prepared_sparse_interior_contracts.rs:41:5:
+requested WFiltered interior control was not honored: 321.0493186196326
+FAILED
+test unsupported_enforce_refuses_before_callbacks_and_preserves_cache ... 
+thread 'unsupported_enforce_refuses_before_callbacks_and_preserves_cache' (1950788) panicked at crates/vigilode/tests/prepared_sparse_interior_contracts.rs:51:5:
+unsupported Enforce was silently executed
+FAILED
+
+failures:
+
+failures:
+    malformed_input_does_not_consume_prepared_cache
+    prepared_wfiltered_controls_manufactured_dense_error
+    unsupported_enforce_refuses_before_callbacks_and_preserves_cache
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p vigilode --test prepared_sparse_interior_contracts`

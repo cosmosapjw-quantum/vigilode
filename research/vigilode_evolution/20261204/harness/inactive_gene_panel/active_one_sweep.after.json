@@ -1,0 +1,82 @@
+{
+  "case": "active_one_sweep",
+  "input_sha256": "34459661be699e71662c29966851ebdeab3e5b10d0e9623421973d8b87d5eaf2",
+  "source_sha256": "79e2cc54e35f4c72bb6158d7765576c68ca8bf10de31d653b50305c0929defb2",
+  "outcome": "ACCEPT",
+  "meaning": "ACCEPT means counted as an executable-candidate proposal, not scientifically valid.",
+  "actual_result": {
+    "wave": 1,
+    "purpose": "fixed semantic alias control",
+    "proposals": [
+      {
+        "recipe": {
+          "family": "RESIDUAL_LIFT",
+          "parameters": {
+            "sweeps": 1,
+            "relaxation": "3/4"
+          }
+        },
+        "recipe_id": "e21d43cc480696146ed88f09988178308ba01455cec73e15d94b936530a474be",
+        "parent_recipe_id": "d18907d0a28a46b63bff67f170f70d1582783203f33b7767f85945c46d8fad1c",
+        "mutation": [
+          {
+            "gene": "relaxation",
+            "before": "1",
+            "after": "3/4"
+          }
+        ],
+        "semantic_recipe_id": "e21d43cc480696146ed88f09988178308ba01455cec73e15d94b936530a474be",
+        "grammar": "RESIDUAL_LIFT",
+        "equations": [
+          "K <- K + omega deltaK, repeated sweeps times"
+        ],
+        "module_ports": [
+          "crates/vigilode-coupled/src/residual_first.rs"
+        ],
+        "obligations": [
+          "An inactive parameter is not a distinct algorithm."
+        ],
+        "native_implementation": null,
+        "status": "PROPOSED_UNBUILT",
+        "claim": "No order, legality, accuracy or speed admission"
+      },
+      {
+        "recipe": {
+          "family": "RESIDUAL_LIFT",
+          "parameters": {
+            "sweeps": 1,
+            "relaxation": "1/2"
+          }
+        },
+        "recipe_id": "93ea4f44b65a78e1e29cca624b990500f04c89184dfb3aaae2245afe1ea4393a",
+        "parent_recipe_id": "d18907d0a28a46b63bff67f170f70d1582783203f33b7767f85945c46d8fad1c",
+        "mutation": [
+          {
+            "gene": "relaxation",
+            "before": "1",
+            "after": "1/2"
+          }
+        ],
+        "semantic_recipe_id": "93ea4f44b65a78e1e29cca624b990500f04c89184dfb3aaae2245afe1ea4393a",
+        "grammar": "RESIDUAL_LIFT",
+        "equations": [
+          "K <- K + omega deltaK, repeated sweeps times"
+        ],
+        "module_ports": [
+          "crates/vigilode-coupled/src/residual_first.rs"
+        ],
+        "obligations": [
+          "An inactive parameter is not a distinct algorithm."
+        ],
+        "native_implementation": null,
+        "status": "PROPOSED_UNBUILT",
+        "claim": "No order, legality, accuracy or speed admission"
+      }
+    ],
+    "discarded_inactive_aliases": [],
+    "native_trials": 0,
+    "performance_updates": 0,
+    "actual_budgeted_choice": false,
+    "meaning": "Bounded construction proposals. Selection and actual native trials are later R8/C5 events."
+  }
+}

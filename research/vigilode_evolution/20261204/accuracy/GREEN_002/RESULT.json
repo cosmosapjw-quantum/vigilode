@@ -1,0 +1,160 @@
+{
+  "utc": "2026-12-04T05:05:59.497986+00:00",
+  "records": [
+    {
+      "kind": "build",
+      "argv": [
+        "cargo",
+        "test",
+        "--profile",
+        "measurement",
+        "-p",
+        "vigilode",
+        "--offline",
+        "--locked",
+        "-j",
+        "2",
+        "--no-run",
+        "--message-format=json",
+        "--test",
+        "prepared_sparse_interior_contracts",
+        "--test",
+        "api_policy_contracts",
+        "--test",
+        "a2_backend_and_probe_contracts"
+      ],
+      "exit_code": 0,
+      "wall_s": 1.584408971015364
+    },
+    {
+      "kind": "native",
+      "target": "prepared_sparse_interior_contracts",
+      "argv": [
+        "/home/cosmosapjw/worktrees/vigilode-coevolution-20261204/target/measurement/deps/prepared_sparse_interior_contracts-692c11113eed0063",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.005016462993808091,
+      "binary_sha256": "af46321a2c00f432f0c6f0932666420d698bc8fcfc086cda85054e1f95b66483",
+      "log_sha256": "1d9f24b3d733f4ae88d386ab36d24fea9cd4f7f769c7baa2e90bd5f601892f9c",
+      "wall_cap_s": 120,
+      "address_space_cap_bytes": 8589934592
+    },
+    {
+      "kind": "native",
+      "target": "api_policy_contracts",
+      "argv": [
+        "/home/cosmosapjw/worktrees/vigilode-coevolution-20261204/target/measurement/deps/api_policy_contracts-18e000f396c2f9f4",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.004932423995342106,
+      "binary_sha256": "22ec2c01e96def7e4b3f618aeb2b001c26fc71a35b6351115c21c98140fe114f",
+      "log_sha256": "d68fd74b2fbc131c4395960e94c595f8e17eab4fd2d1f662e17bd0ec3d3a7f0b",
+      "wall_cap_s": 120,
+      "address_space_cap_bytes": 8589934592
+    },
+    {
+      "kind": "native",
+      "target": "a2_backend_and_probe_contracts",
+      "argv": [
+        "/home/cosmosapjw/worktrees/vigilode-coevolution-20261204/target/measurement/deps/a2_backend_and_probe_contracts-fbc024934d447cc7",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.06539676000829786,
+      "binary_sha256": "fc1ecebf489d81353a222a5f286fa0faf89b5e2c46abf7ab62432ec495979a9e",
+      "log_sha256": "2c5610c8bcbf90d7ab2e26a943b9e284f081c89419ab3d7c8222101e56216e5e",
+      "wall_cap_s": 120,
+      "address_space_cap_bytes": 8589934592
+    },
+    {
+      "kind": "build",
+      "argv": [
+        "cargo",
+        "test",
+        "--profile",
+        "measurement",
+        "-p",
+        "rodas5p-integrators",
+        "--offline",
+        "--locked",
+        "-j",
+        "2",
+        "--no-run",
+        "--message-format=json",
+        "--test",
+        "prepared_client_interior_contracts",
+        "--test",
+        "fast_dense_contracts"
+      ],
+      "exit_code": 0,
+      "wall_s": 110.80396713200025
+    },
+    {
+      "kind": "native",
+      "target": "prepared_client_interior_contracts",
+      "argv": [
+        "/home/cosmosapjw/worktrees/vigilode-coevolution-20261204/target/measurement/deps/prepared_client_interior_contracts-5cb3cc15c0b4f4a2",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.003841312020085752,
+      "binary_sha256": "ed4ef335764abdc0c5ff585497417d9522a1681526acb3702f82075df0621bcb",
+      "log_sha256": "d955a76c70ce3bc4fb73334aa61ffad3d434fd253e0638254d7f15c1140d0ba1",
+      "wall_cap_s": 120,
+      "address_space_cap_bytes": 8589934592
+    },
+    {
+      "kind": "native",
+      "target": "fast_dense_contracts",
+      "argv": [
+        "/home/cosmosapjw/worktrees/vigilode-coevolution-20261204/target/measurement/deps/fast_dense_contracts-a7ab0ffa61d3ecef",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.03701298500527628,
+      "binary_sha256": "0542198ac1f94f762ceb7e6bb2ff50535a321bde48a3cc58e78c8b0d00aaf406",
+      "log_sha256": "15c17b66eaafe83d833e992b7a4addf10d625236ea57ced5914eda57d6385001",
+      "wall_cap_s": 120,
+      "address_space_cap_bytes": 8589934592
+    }
+  ],
+  "inputs_before": {
+    "crates/rodas5p-integrators/src/client_stage.rs": "36bf14d42903609fa109c4862e3f04444b5eaec1819eedd0b594406c843c1a15",
+    "crates/rodas5p-integrators/src/lib.rs": "6d9bf26a2be1020494aab975c9863398052639fb107961831dd4f15af6600b3d",
+    "crates/rodas5p-integrators/src/rodas5p_fast.rs": "a145828f15d4afdb384016bb6a90ce337a19c0766ae6944eb2c576c6bbeaa840",
+    "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs": "62ba12615acdebfe42aad88dc47510845b39e411e715f6eecb4e14b057e3b3e8",
+    "crates/vigilode/src/api_policy.rs": "485b94d4d9f2b163bcdb4ca1ece1b732c8a0c5e05591ca108a9364ebfa163492",
+    "crates/vigilode/src/error.rs": "f57ba64a10601001371cf63dc3e25185939ff605aba7be780d1e5f6b7f2b9919",
+    "crates/vigilode/src/routing_a2.rs": "b8a5910d6a5401565fdf7882d874c836822d12a4f376ab4ef3a141d5437b6c24",
+    "crates/vigilode/src/selection/frontend.rs": "cd5ef2d212ed4f7739e6d8f1bbe0701b10533a3579e6950af4120ef0e5f6fc54",
+    "crates/vigilode/src/solution.rs": "8ac35ec5a50ba1cf80815290bb27501facdad081a5979d3bffd2875e29059c88",
+    "crates/vigilode/src/solve.rs": "a5774e3844d174e891c69ae5d9bb8c755e34c6f3c97506f73d3d222dafae8d8c",
+    "crates/vigilode/tests/api_policy_contracts.rs": "3c48e74caa2a8b0d87f925eaf304c9175cd05dbafd98438ccb46c10f7d4b0701",
+    "crates/vigilode/tests/prepared_sparse_interior_contracts.rs": "fbbd93510a1aabd78d561e813647342e310f6d52601efb1f8c2b9425b2ac3da7",
+    "crates/rodas5p-integrators/tests/prepared_client_interior_contracts.rs": "4621c46d14b5c10ea46af24cccc547343f5652dc4b0947ce81da357c1b2ffa33"
+  },
+  "inputs_after": {
+    "crates/rodas5p-integrators/src/client_stage.rs": "36bf14d42903609fa109c4862e3f04444b5eaec1819eedd0b594406c843c1a15",
+    "crates/rodas5p-integrators/src/lib.rs": "6d9bf26a2be1020494aab975c9863398052639fb107961831dd4f15af6600b3d",
+    "crates/rodas5p-integrators/src/rodas5p_fast.rs": "a145828f15d4afdb384016bb6a90ce337a19c0766ae6944eb2c576c6bbeaa840",
+    "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs": "62ba12615acdebfe42aad88dc47510845b39e411e715f6eecb4e14b057e3b3e8",
+    "crates/vigilode/src/api_policy.rs": "485b94d4d9f2b163bcdb4ca1ece1b732c8a0c5e05591ca108a9364ebfa163492",
+    "crates/vigilode/src/error.rs": "f57ba64a10601001371cf63dc3e25185939ff605aba7be780d1e5f6b7f2b9919",
+    "crates/vigilode/src/routing_a2.rs": "b8a5910d6a5401565fdf7882d874c836822d12a4f376ab4ef3a141d5437b6c24",
+    "crates/vigilode/src/selection/frontend.rs": "cd5ef2d212ed4f7739e6d8f1bbe0701b10533a3579e6950af4120ef0e5f6fc54",
+    "crates/vigilode/src/solution.rs": "8ac35ec5a50ba1cf80815290bb27501facdad081a5979d3bffd2875e29059c88",
+    "crates/vigilode/src/solve.rs": "a5774e3844d174e891c69ae5d9bb8c755e34c6f3c97506f73d3d222dafae8d8c",
+    "crates/vigilode/tests/api_policy_contracts.rs": "3c48e74caa2a8b0d87f925eaf304c9175cd05dbafd98438ccb46c10f7d4b0701",
+    "crates/vigilode/tests/prepared_sparse_interior_contracts.rs": "fbbd93510a1aabd78d561e813647342e310f6d52601efb1f8c2b9425b2ac3da7",
+    "crates/rodas5p-integrators/tests/prepared_client_interior_contracts.rs": "4621c46d14b5c10ea46af24cccc547343f5652dc4b0947ce81da357c1b2ffa33"
+  },
+  "inputs_changed": [],
+  "all_passed": true
+}

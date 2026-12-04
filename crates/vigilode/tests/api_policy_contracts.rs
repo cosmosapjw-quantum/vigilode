@@ -483,7 +483,7 @@ fn prepared_sparse_refuses_unsupported_control_before_callbacks_and_cache_take()
     ))
     .autonomous();
     let mut cache = PreparedSparseCache::new(&pattern, SparseLuPath::FlopThreshold).unwrap();
-    for control in [InteriorError::WFilteredEnforce, InteriorError::Enforce] {
+    for control in [InteriorError::Enforce] {
         let mut opts = options();
         opts.interior_error = control;
         let mut req = request(OutputRequest::RetainedContinuous);

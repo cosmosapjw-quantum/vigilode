@@ -1,0 +1,97 @@
+{
+  "assertion_tested": "Three rational polynomial endpoint/derivative identities, three exact scalar W scaling identities, six finite scalar filter ratios, one arbitrary quartic non-bound witness. No convergence or universal error theorem.",
+  "checks": [
+    {
+      "identity": "endpoints and midpoint derivative",
+      "inputs": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "passed": true
+    },
+    {
+      "identity": "endpoints and midpoint derivative",
+      "inputs": [
+        -3,
+        7,
+        -5,
+        2,
+        11
+      ],
+      "passed": true
+    },
+    {
+      "identity": "endpoints and midpoint derivative",
+      "inputs": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "identity": "unscaled W solve transported to scaled W estimate",
+      "passed": true,
+      "h": "1/10",
+      "gamma": "1/5",
+      "j": "-3"
+    },
+    {
+      "identity": "unscaled W solve transported to scaled W estimate",
+      "passed": true,
+      "h": "2",
+      "gamma": "1/5",
+      "j": "-10000"
+    },
+    {
+      "identity": "unscaled W solve transported to scaled W estimate",
+      "passed": true,
+      "h": "3/7",
+      "gamma": "1/4",
+      "j": "0"
+    },
+    {
+      "identity": "finite stable scalar filter ratios",
+      "passed": true
+    },
+    {
+      "identity": "arbitrary interpolant midpoint-defect non-bound witness",
+      "passed": true,
+      "midpoint_error": "1/16",
+      "midpoint_defect": 0,
+      "scope": "arbitrary quartic, not a native RODAS counterexample"
+    }
+  ],
+  "scalar_filter_ratios": [
+    {
+      "z": -0.001,
+      "estimate_over_constant_defect_exact": 1.0000380752005738
+    },
+    {
+      "z": -0.1,
+      "estimate_over_constant_defect_exact": 1.003931250371462
+    },
+    {
+      "z": -1.0,
+      "estimate_over_constant_defect_exact": 1.048525171477568
+    },
+    {
+      "z": -10.0,
+      "estimate_over_constant_defect_exact": 1.6137582864286684
+    },
+    {
+      "z": -1000.0,
+      "estimate_over_constant_defect_exact": 2.3481061420045752
+    },
+    {
+      "z": -1000000.0,
+      "estimate_over_constant_defect_exact": 2.3591742458951925
+    }
+  ],
+  "passed": true
+}

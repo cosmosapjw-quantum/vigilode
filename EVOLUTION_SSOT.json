@@ -1,0 +1,861 @@
+{
+  "schema": "vigilode-evolution-v1",
+  "id": "VIGILODE-EVO-v1.0",
+  "authority": "Explicit user request 2026-12-04: execute bounded parallel cost/accuracy R1-R10+C1-C10; design and prepare long-term fusion/mutation/refinement and coevolution handoff",
+  "baseline_commit": "a890b8c9f7f68765897f9856f6bcdceb74cb943e",
+  "legacy_dag": "VIGILODE-RDI-v1.0 remains immutable; Z1 report/RESULT authoritative closure while historical EXECUTION_STATE still says READY",
+  "active_unit": "P0-cost-accuracy",
+  "seed": 20261204,
+  "caps": {
+    "waves": 6,
+    "proposals_per_wave": 12,
+    "implementations_per_wave": 3,
+    "build_jobs": 4,
+    "numerical_threads": 1,
+    "native_seconds": 120,
+    "memory_gib": 8,
+    "attempts_per_ivp": 10000,
+    "wave_wall_seconds": 7200,
+    "unchanged_retries": 1,
+    "warmups": 3,
+    "paired_blocks": 15,
+    "bootstrap_replicates": 10000
+  },
+  "production_promotion": "owner_decision",
+  "holdout_learning": false,
+  "original_G0": {
+    "empirical_order_min": 4.8,
+    "same_error_speedup_min": 1.15,
+    "accepted_step_ratio_max": 1.2,
+    "critical_depth_max": 8,
+    "fallback_fraction_max": 0.1,
+    "explicit_jacobian_builds": 0,
+    "newton_iterations": 0,
+    "scope": "Retained original joint gate; auxiliary research scopes report separately."
+  },
+  "error_contract": {
+    "metric": "max_requested_relative_l2",
+    "targets": [
+      0.0001,
+      1e-06,
+      1e-08
+    ],
+    "reference_proxy": "independent tighter disagreement, not certified enclosure",
+    "strict_pair": "both E+d<=target; d<=target/100; min(E-d)>0; max(E+d)/min(E-d)<=1.25",
+    "selection": "error-only; timings never choose accuracy match",
+    "cost": "full charged setup/probe/reject/rollback/integration/output; fresh and reuse separate; alloc/callback audits separate from plain"
+  },
+  "inventory": "research/vigilode_evolution/20261204/inventory/SOURCE_CATALOG.json",
+  "module_map": "research/vigilode_evolution/20261204/design/MODULE_CONSUMER_ABLATION_MAP.md",
+  "kernweave_method": "research/vigilode_evolution/20261204/design/KERNWEAVE_METHOD.md",
+  "source_pins": [
+    {
+      "path": "research/vigilode_rdi/H1/UNIFIED_STAGE_ALGEBRA.md",
+      "sha256": "27c5c6d7b30cf10db9494438b4dffd445a564e385c1e525681eecca8c601bfcb"
+    },
+    {
+      "path": "research/vigilode_rdi/H1/COEFFICIENTS.json",
+      "sha256": "d592deedc7fa81baa13d6f709eec69f388236b9bf27d547cb9708f20b8617ecf"
+    },
+    {
+      "path": "tools/mathharness_vigilode/fixtures/ark4_3_6l2sa_imex.json",
+      "sha256": "d5896551266e7347a4189f5f89631f2757aca8e85e21111923d7cd0549b4eb42"
+    },
+    {
+      "path": "fixtures/rodas5p_coefficients_snapshot.json",
+      "sha256": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6"
+    },
+    {
+      "path": "tools/mathharness_vigilode/mathharness_vigilode/exact.py",
+      "sha256": "cfd0de8b4525b75af503e613f67894b7c5737f2e813c778ea6096c592fe57aa0"
+    },
+    {
+      "path": "tools/mathharness_vigilode/mathharness_vigilode/search.py",
+      "sha256": "e069324197df220e86b7a11db249b00544d16472d077767e0c6a7e30a062145b"
+    },
+    {
+      "path": "tools/mathharness_vigilode/mathharness_vigilode/evidence.py",
+      "sha256": "b4a88ce08e5b18cf3c4bf6c5a1e39d1031db8da6ad1fc9da8dd60bafed9cda3c"
+    },
+    {
+      "path": "research/vigilode_evolution/20261204/design/KERNWEAVE_METHOD.md",
+      "sha256": "a8aa05ccf6aa7188beab24c286fe44581ef5e38444aa6cb5c3ba5c4ff9087d64"
+    },
+    {
+      "path": "research/vigilode_evolution/20261204/design/MODULE_CONSUMER_ABLATION_MAP.md",
+      "sha256": "9baeb664de46cece61d03e352f13e0c52236e3ea14a88e975970a2250fc6e8db"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/CORPUS.json",
+      "sha256": "0916bb3b3bb4797990e01a032fa4114928be2425b0a44942e6ad84d068f6a09d"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/DAG.json",
+      "sha256": "9858cbce36283035cc42a203d555fab9e8df0d56a3c0e73427d3ed07b916101f"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/HANDOFF.md",
+      "sha256": "6ff9aca26d19d2627c71265de5deae969abc5a01af72b0c2cecc911fc6cac9d0"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/SOURCE_LOCK.json",
+      "sha256": "15690bc1d67705615c2f1f7ab93a1e498a89f212d08a9212eecf928ee093459c"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/VALIDATION.md",
+      "sha256": "413356d4e6db030b1a656e5eb733d3b1d3d01d8b38d2d06f10a011322c166c1e"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/build_plan.py",
+      "sha256": "6793d7a10b83ac5ffc47ac3791a6aae61b90f598acbff2e4d6304c95ccd163f7"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/H0.json",
+      "sha256": "1e0067a1f4974a80f4c1e70e42f20209b418c4977cd74dc4ec4ee2cc3b0a5480"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/H0.md",
+      "sha256": "aeb04de67fb6650dfd7c1cbbdece2cc16585ec52269a01711f8a97110ca898ad"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/H1.json",
+      "sha256": "f53154621cdb8d397801421ebcb686651f545529ef595182782b57b7ed01a105"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/H1.md",
+      "sha256": "c8bbb6bf3ff34133f1ee41f690ceeaca79c21081ec492f10c6c745b58c19a499"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/H2.json",
+      "sha256": "d5434c0772907662e3e694c940bbb3f9cd2607c4730857c1ea767e90665af111"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/H2.md",
+      "sha256": "283d92129f77b57e5b632a368a3ccec0ed27577cdd906f5824d2f8c794a9e976"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/K1.json",
+      "sha256": "36daadd04db82741fc598047a481c7ad3466d45a305fc72d1b3bd3d6c89d12f6"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/K1.md",
+      "sha256": "748012d3acfca73bd9e579a38312e35f03fe1fd06e372185623d8c12c7554d2f"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/K2.json",
+      "sha256": "4202000cb0ff865638438d4ab9932d328428bf7b6c022a8eece970aa4ae2dd9a"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/K2.md",
+      "sha256": "372b4bb1d3457384cb283c5f55db523d8a96b18273953147bc7bce5164f06c5a"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/P1.json",
+      "sha256": "1541b2849dbdcc22cf378f5b58ad62035507bae4a4dc4bca91803e2b279b8a3c"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/P1.md",
+      "sha256": "6800ebcef9f47f9d38bd774205a505fa0d7fcf0d9d0bb38f2a201acf2f4e8187"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/P2.json",
+      "sha256": "5ce123780da49f7f81b64a6961f8904774e5a01150bec341bb2eaf0be8830f0c"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/P2.md",
+      "sha256": "935b678f5de7846e472ea7306837b8c90f9e479cb89308270188ed5b2d760aad"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/T1.json",
+      "sha256": "8bd713bf8de1488ab95d80a25ddda975103dcdf78953189b6473f3f87ee430c3"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/T1.md",
+      "sha256": "c56cd9b9d0af9d1352a33c4f443623f456f1e711a00d79f935e5012bb2caa158"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/T2.json",
+      "sha256": "7bed37c987049583ed340af8c53b5517fe30df348d98c5dd8fc6a981abd340c2"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/T2.md",
+      "sha256": "5812589b44eef79028dabe89a108a840b9f339939b4de2b04ca52c3acf648334"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/V1.json",
+      "sha256": "d938dd865e35b1c62158e34f2cc9cef0d422da4a90b37d07fd4b4e691b1705b9"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/V1.md",
+      "sha256": "d3756f606d1f7f41df8be84e2512c3237375839233208a47bca188af95f6fa56"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/V2.json",
+      "sha256": "00ad4a133b84886bc6ed4c5d9d8cf7f29270a6774b6b3e96d4308c62efe2ce01"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/V2.md",
+      "sha256": "256493d31f17702df75d4d89489694727181205bae683253efb9de4f34e782dc"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/Z1.json",
+      "sha256": "4cc450b68754f8066acb46ba8b778f4256b742b5dee1da8e94e8d3a1266b872e"
+    },
+    {
+      "path": "docs/ssot/vigilode-rdi-20261203/nodes/Z1.md",
+      "sha256": "17ba6fc6a101f61cbb27377e3bceebec5d440ccd916d0cbc6df2c64a04d8d1d8"
+    },
+    {
+      "path": "crates/rodas5p-core/src/frg_imex_algebra.rs",
+      "sha256": "243283c1e12f76ecf53462bddee1c30043fdf612dfba3f814ece4e6db9dbf7bf"
+    },
+    {
+      "path": "crates/rodas5p-core/src/invariant_module.rs",
+      "sha256": "c1f493466bfb10ee17be2134110de5fad68b438f09acd58160c562ba7bc8faa0"
+    },
+    {
+      "path": "crates/rodas5p-core/src/laguerre_adjoint.rs",
+      "sha256": "8e69efe8e96829e8963bf68ec98c76e3a87b4a24e55496e83a73d323fbd89f5b"
+    },
+    {
+      "path": "crates/rodas5p-core/src/leja_action.rs",
+      "sha256": "9ae411315c98491ad69750da086f5980cc24ac30cc0d487a63240d9f48381fa3"
+    },
+    {
+      "path": "crates/rodas5p-core/src/low_rank_bordered.rs",
+      "sha256": "2380a98919a08536694d38b451c109f65bf492717d74586e1aa5ac196888b76f"
+    },
+    {
+      "path": "crates/rodas5p-core/src/polynomial_action.rs",
+      "sha256": "656d494fd74783090676e1d3a18aaaa5dbd5df99c0541745979aeb6e26394a48"
+    },
+    {
+      "path": "crates/rodas5p-core/src/resolvent_transport.rs",
+      "sha256": "f075e4a026148fe62ef78bbc6d8562ac9573a1094d78923b7b58644c937fca3a"
+    },
+    {
+      "path": "crates/rodas5p-core/src/taylor_phi_total.rs",
+      "sha256": "08235463e6bbda280879260b81e969b6fa6a3c3e81e2fedbe329a1ef5f134b19"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/collective_rodas5p.rs",
+      "sha256": "9e84ec5cd53496c2951a91c418b76069384fbfb48d0e3bc5a94fcb5d0aadd7b3"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/damped_packet.rs",
+      "sha256": "a26ba94036207c45cbbdde358e6231c7ed0c0db842efec2f105ff39272981e5c"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/dopri5.rs",
+      "sha256": "3b9790b02a3941673c017010c09ccf3b7a6287d89448e14b2a9ebef837cde909"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/dopri5_dense.rs",
+      "sha256": "f0eb3f312cf3fd49afca2bcf6f205497d27cbd3f12f21c21222fb69bfde13bf5"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/frg_discrete_goal.rs",
+      "sha256": "0b3fdcfe5422412ed7111c06ddd39d52b2709e1220bb02642030919493d39244"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/frg_inner_budget.rs",
+      "sha256": "813b530dce4a6ab63f8c2b8d392234b18d0e709d5d97e01db554cb0eb15aa67c"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/frg_reconstruction_goal.rs",
+      "sha256": "f1ecde1f498790201b0962363a50a1e314edf839ebf656bde6ac6952a6a7782a"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/generic_verified.rs",
+      "sha256": "b8944a94d0909e4746f080abebc8aa33d43c850d704c4c13c2f4ed0f9fcffb1a"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/imex_rosenbrock.rs",
+      "sha256": "14f50ee0e7bf9338a41b191ec384360e7813070edce321429939d39d88e73a95"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/mol/mod.rs",
+      "sha256": "371e5db00b8fbf652de535805183603071c5511a99a40f17ad8018f55f045cc2"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/packet_trajectory.rs",
+      "sha256": "1189b8411aa7365acf2d4e30166507ddbe494912aa35df737bb3d038d5fc938d"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/raw_stage_target.rs",
+      "sha256": "e634e51ee52396c3d65b79cf6c16a80d28658196a3193dd79148be0ba168312e"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/rdi_bordered_imex.rs",
+      "sha256": "a0c4e6c409987c18a6994fe087da9e8c98178a12684976be3fe15fc5e16ed58c"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/rdi_mixed.rs",
+      "sha256": "ed17d1ccb8f8e3144660a474e337563e992ee9c45ae5969bd8c83da66429fe79"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/retro_nonlinear.rs",
+      "sha256": "cd05cb6aadd5dce3b0702ed6b24515cbc419c4bbdcbbc733e7d0f4e3e40abdcc"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/retro_temporal.rs",
+      "sha256": "f40bf219b872427dc83b10e077e71b93fb5d6b4b204b626d0cad713b1e825b8b"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/rodas5p_fast.rs",
+      "sha256": "a145828f15d4afdb384016bb6a90ce337a19c0766ae6944eb2c576c6bbeaa840"
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs",
+      "sha256": "62ba12615acdebfe42aad88dc47510845b39e411e715f6eecb4e14b057e3b3e8"
+    },
+    {
+      "path": "crates/rodas5p-krylov/src/gcrodr.rs",
+      "sha256": "5bf15e3926b76fea10e3c566623d31e55e6c12b82dd4eaebfee28209347bec7b"
+    },
+    {
+      "path": "crates/rodas5p-krylov/src/shared_basis.rs",
+      "sha256": "0f7463136e3eb2144793bde016215b0f667f6c997173726de1d3cf10785891ed"
+    },
+    {
+      "path": "crates/vigilode-coupled/src/algebra.rs",
+      "sha256": "f4f9304db487bb249fd1d00fe8c43458ee2cccc386562a8e9068a7434b78e558"
+    },
+    {
+      "path": "crates/vigilode-coupled/src/residual_first.rs",
+      "sha256": "cb6012a98bbb5d98cb89bf9707e843d03e61216dad9d923c15a82e6dc7cf3c81"
+    },
+    {
+      "path": "crates/vigilode/src/cofactor_chart.rs",
+      "sha256": "701811d7be152fb4c5db335291af77107df00e652d32272cce410cb4a6c97aa4"
+    },
+    {
+      "path": "crates/vigilode/src/dae_evolution.rs",
+      "sha256": "c964a9bbba0bf22f5659cf9a427681869884c002a6879f66d7f1b3faaf10126c"
+    },
+    {
+      "path": "crates/vigilode/src/graph_schur.rs",
+      "sha256": "b226f580bf429a027c32fe26b2ff6361481bbddf25573cc304ecddd3fc990539"
+    },
+    {
+      "path": "crates/vigilode/src/imex_spatial.rs",
+      "sha256": "3f830ed3bdc1244c6e68e733b2f0936836e517520d7970127457a79cacaa35e3"
+    },
+    {
+      "path": "crates/vigilode/src/oscillatory_chart.rs",
+      "sha256": "45d4873f851b77f6da905bcf3c434ae08588e0a7a16fc96fc8a55bd02a0126d8"
+    },
+    {
+      "path": "crates/vigilode/src/spatial.rs",
+      "sha256": "f1fcbbbc41a9f9353e30a31ce250b9799bcf12df410781c0951a312bec6e9343"
+    },
+    {
+      "path": "crates/vigilode/src/spatial/adjoint.rs",
+      "sha256": "cee5ee90ac6cbcb446ae6956a71b7cc45e3a6cb6306f8812d63709023565fdbc"
+    },
+    {
+      "path": "crates/vigilode/src/spatial/longitude.rs",
+      "sha256": "b9877998d7b757deb7284bd83901971321a0980d89a8c8bf0c99467a05194357"
+    },
+    {
+      "path": "crates/vigilode/src/spatial/separable.rs",
+      "sha256": "cbaa8f4aef4b7a14eb04e9681aa9f902ad531245139bb09d6e2af836cde7a50a"
+    },
+    {
+      "path": "research/vigilode_rdi/Z1/G0_DISPOSITION.json",
+      "sha256": "e47e100b84c79c5f4ce82744f1675cda956ebb012610d5f951c06befdf9587be"
+    },
+    {
+      "path": "tools/vigilode_evolution/evolution.py",
+      "sha256": "79e2cc54e35f4c72bb6158d7765576c68ca8bf10de31d653b50305c0929defb2"
+    },
+    {
+      "path": "crates/rodas5p-krylov/src/gmres.rs",
+      "sha256": "1a2eaaea9c95540b87592ef31f24a00a8deea491efe92fb7aed2e0ff2f8644fc"
+    },
+    {
+      "path": "crates/rodas5p-krylov/src/lib.rs",
+      "sha256": "0a848bfb1d9b5a92b6f3c387db0d1f53dbf8d925db1421ee5d553981f6d33d66"
+    }
+  ],
+  "grammars": [
+    {
+      "id": "TRI_GARK5",
+      "seed": {
+        "family": "TRI_GARK5",
+        "parameters": {
+          "cross_ER": "0",
+          "cross_RI": "0",
+          "cross_IE": "0",
+          "clock_coupling": "shared"
+        }
+      },
+      "axes": {
+        "cross_ER": [
+          "1/4",
+          "1/2"
+        ],
+        "cross_RI": [
+          "1/4",
+          "1/2"
+        ],
+        "cross_IE": [
+          "1/4",
+          "1/2"
+        ]
+      },
+      "equations": [
+        "Partition y'=f_E+f_R+Ly with exact declared split; seed diagonal blocks come from pinned DOPRI5, raw-U→K RODAS5P and ARK43 controls.",
+        "Y_i^q=y_n+sum_{r,j<i} a_ij^{qr} K_j^r; ROS node: (I-h gamma_q W_q)K_i^q=h f_q(t_i,Y_i^q)+h W_q sum' Gamma_ij^{qr}K_j^r; ARK affine stages remain a distinct implicit operation.",
+        "Candidate cross blocks are theta_qr P_ij^{qr}, P_ij=1/min(i,s_r) for 0<=j<min(i,s_r), P_0j=0. This explicit construction is generally low order until coupled order equations are solved; never inherit order5 from a component.",
+        "Lift time with sum tau_q=1; preserve exact evaluation clocks and h^2 f_t corrections. Partition weights each sum to1. Solve full order5 coupling system before native admission."
+      ],
+      "module_ports": [
+        "crates/rodas5p-integrators/src/rdi_mixed.rs",
+        "crates/rodas5p-core/src/frg_imex_algebra.rs",
+        "crates/rodas5p-integrators/src/dopri5.rs",
+        "crates/rodas5p-integrators/src/rodas5p_fast.rs",
+        "crates/rodas5p-integrators/src/imex_rosenbrock.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ]
+    },
+    {
+      "id": "RESIDUAL_LIFT",
+      "seed": {
+        "family": "RESIDUAL_LIFT",
+        "parameters": {
+          "sweeps": 0,
+          "relaxation": "1",
+          "basis": "original-stage"
+        }
+      },
+      "axes": {
+        "sweeps": [
+          1,
+          2
+        ],
+        "relaxation": [
+          "1/2",
+          "3/4"
+        ]
+      },
+      "equations": [
+        "Given the original complete stage residual R(K)=b-A(K), solve the current linearized stage equation B deltaK=R(K) and update K<-K+omega deltaK.",
+        "An ARK/DOPRI predictor may initialize K; the target R must be the original coupled RODAS or newly proved mixed target, never a projected surrogate advertised as the original.",
+        "Keep true residual sign, high/embedded/dense output maps and reject/rollback cost; finite sweeps generally define a different numerical method and need order proof."
+      ],
+      "module_ports": [
+        "crates/vigilode-coupled/src/residual_first.rs",
+        "crates/vigilode-coupled/src/algebra.rs",
+        "crates/rodas5p-integrators/src/raw_stage_target.rs",
+        "crates/rodas5p-integrators/src/collective_rodas5p.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "inactive_parameters": [
+        {
+          "when": {
+            "sweeps": 0
+          },
+          "ignore": [
+            "relaxation"
+          ]
+        }
+      ],
+      "semantic_rule_basis": "A zero-iteration correction executes no omega-dependent update; distinguish recipe byte identity from this declared algorithm identity."
+    },
+    {
+      "id": "SHIFTED_STRUCTURE",
+      "seed": {
+        "family": "SHIFTED_STRUCTURE",
+        "parameters": {
+          "kernel": "generic",
+          "rank": 0,
+          "refresh": "every-change"
+        }
+      },
+      "axes": {
+        "kernel": [
+          "checked-periodic",
+          "band-lowrank"
+        ],
+        "rank": [
+          1,
+          2,
+          4
+        ]
+      },
+      "equations": [
+        "W=I-sigma(L0+UV^T); use checked exact Fourier/band inverse B^-1 for B=I-sigma L0.",
+        "W^-1=B^-1+sigma B^-1 U(I-sigma V^T B^-1 U)^-1 V^T B^-1 when the small Schur matrix is nonsingular.",
+        "Reject false operator declarations and singular/ill-conditioned Schur admission; retain original residual b-Wx and charge transforms/setup/small solve."
+      ],
+      "module_ports": [
+        "crates/vigilode/src/imex_spatial.rs",
+        "crates/rodas5p-core/src/low_rank_bordered.rs",
+        "crates/rodas5p-integrators/src/rdi_bordered_imex.rs",
+        "crates/vigilode/src/graph_schur.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ]
+    },
+    {
+      "id": "KRYLOV_TRANSPORT",
+      "seed": {
+        "family": "KRYLOV_TRANSPORT",
+        "parameters": {
+          "recycle_dimension": 0,
+          "refresh": "every-shift",
+          "inner_fraction": "1/10"
+        }
+      },
+      "axes": {
+        "recycle_dimension": [
+          2,
+          4,
+          8
+        ],
+        "refresh": [
+          "current-image",
+          "residual-trigger"
+        ],
+        "inner_fraction": [
+          "1/20",
+          "1/5"
+        ]
+      },
+      "equations": [
+        "For W_sigma=I-sigma L, transport physical images W_sigma U=U-sigma LU only when the immutable L identity and physical basis agree.",
+        "Compute x0=U (W_sigma U)^dagger b and solve the remaining true residual; keep transpose/orthogonalization/vector/cache/refresh work.",
+        "Allocate inner tolerance from a proved output sensitivity or retain conservative native tolerance; iteration count alone is no cost reward.",
+        "For recycle_dimension=0 use an explicit non-recycling solve_gmres bypass; all refresh genes are inactive by this recipe definition. For positive dimensions, implement actual carried-basis/image identity checks."
+      ],
+      "module_ports": [
+        "crates/rodas5p-core/src/resolvent_transport.rs",
+        "crates/rodas5p-krylov/src/shared_basis.rs",
+        "crates/rodas5p-krylov/src/gcrodr.rs",
+        "crates/rodas5p-integrators/src/frg_inner_budget.rs",
+        "crates/rodas5p-krylov/src/gmres.rs",
+        "crates/rodas5p-krylov/src/lib.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "inactive_parameters": [
+        {
+          "when": {
+            "recycle_dimension": 0
+          },
+          "ignore": [
+            "refresh"
+          ]
+        }
+      ],
+      "semantic_rule_basis": "Dimension zero means permanently no carried basis/image and no refresh/probe action: proposed direct solve_gmres(op,pc,rhs,None,config,counters) bypass, never GcrodrConfig.recycle_dim=0 or a transient empty SharedBasis. inner_fraction remains active. R9/C5 must implement and measure actual recipe consumer, including fresh workspace cost."
+    },
+    {
+      "id": "DENSE_DEFECT",
+      "seed": {
+        "family": "DENSE_DEFECT",
+        "parameters": {
+          "probe_nodes": [
+            "1/2"
+          ],
+          "filter": "W",
+          "storage": "requested",
+          "degree": 4
+        }
+      },
+      "axes": {
+        "probe_nodes": [
+          [
+            "1/3",
+            "2/3"
+          ],
+          [
+            "1/4",
+            "1/2",
+            "3/4"
+          ]
+        ],
+        "filter": [
+          "unfiltered",
+          "dual-weighted"
+        ],
+        "degree": [
+          3,
+          5
+        ]
+      },
+      "equations": [
+        "d(theta)=p'_t(theta)-f(t_n+h theta,p(theta)); E_theta=(I-h gamma J0)^-1 h omega_theta d(theta).",
+        "Adding probes or changing dense coefficients changes work and possibly method admission; each candidate keeps endpoint, embedded and dense coefficients distinct.",
+        "Use a derived defect integral/majorant for a claimed bound; multiple sampled defects alone still do not certify a uniform bound. Requested-only storage preserves actual observer clock."
+      ],
+      "module_ports": [
+        "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs",
+        "crates/rodas5p-integrators/src/generic_verified.rs",
+        "crates/rodas5p-integrators/src/dopri5_dense.rs",
+        "crates/rodas5p-integrators/src/imex_rosenbrock.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ]
+    },
+    {
+      "id": "PHI_SOURCE",
+      "seed": {
+        "family": "PHI_SOURCE",
+        "parameters": {
+          "action": "leja",
+          "degree": 8,
+          "source_order": 1
+        }
+      },
+      "axes": {
+        "action": [
+          "taylor",
+          "laguerre",
+          "damped-packet"
+        ],
+        "degree": [
+          12,
+          16
+        ],
+        "source_order": [
+          2,
+          3
+        ]
+      },
+      "equations": [
+        "For y'=Ly+N(t,y), y(t+h)=exp(hL)y+integral_0^h exp((h-s)L)N(t+s,y(t+s)) ds.",
+        "Interpolate the nonlinear/source remainder using actual DOPRI/ROS/ARK stage data; phi_j(hL) actions realize the resulting polynomial-source integral.",
+        "Record source interpolation, phi action, truncation and roundoff errors separately; source ownership and nonnormal growth witnesses must hold."
+      ],
+      "module_ports": [
+        "crates/rodas5p-core/src/leja_action.rs",
+        "crates/rodas5p-core/src/taylor_phi_total.rs",
+        "crates/rodas5p-core/src/polynomial_action.rs",
+        "crates/rodas5p-integrators/src/damped_packet.rs",
+        "crates/rodas5p-integrators/src/frg_reconstruction_goal.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ]
+    },
+    {
+      "id": "CAUSAL_CHART",
+      "seed": {
+        "family": "CAUSAL_CHART",
+        "parameters": {
+          "chart": "identity",
+          "window": 1,
+          "degree": 3
+        }
+      },
+      "axes": {
+        "chart": [
+          "affine",
+          "oscillatory",
+          "retrospective"
+        ],
+        "window": [
+          2,
+          4
+        ],
+        "degree": [
+          4,
+          5
+        ]
+      },
+      "equations": [
+        "Under y=P(t)z+c(t), z'=P^-1[f(t,Pz+c)-P' z-c']; every inverse and transformation bound belongs to the state-error contract.",
+        "Parallel/retrospective stage or time slabs must solve the original causal residual with certified or measured error and explicit rollback; no future truth/reference in the integrator."
+      ],
+      "module_ports": [
+        "crates/vigilode/src/oscillatory_chart.rs",
+        "crates/vigilode/src/cofactor_chart.rs",
+        "crates/rodas5p-integrators/src/retro_temporal.rs",
+        "crates/rodas5p-integrators/src/retro_nonlinear.rs",
+        "crates/rodas5p-integrators/src/packet_trajectory.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ]
+    },
+    {
+      "id": "SOURCE_SPATIAL",
+      "seed": {
+        "family": "SOURCE_SPATIAL",
+        "parameters": {
+          "geometry": "cartesian",
+          "dimension": 1,
+          "source_lift": "native"
+        }
+      },
+      "axes": {
+        "geometry": [
+          "spherical"
+        ],
+        "dimension": [
+          2,
+          3
+        ],
+        "source_lift": [
+          "affine-phi",
+          "stage-consistent"
+        ]
+      },
+      "equations": [
+        "Semi-discretize the declared spatial operator with original boundary/source data, then use stage-consistent shifted solves; spatial and temporal errors have separate limits.",
+        "Sphere polar and Cartesian periodic kernels have different domains. Preserve pole regularity, weighted conservation and source normalization; do not transport Fourier periodic admission to a sphere."
+      ],
+      "module_ports": [
+        "crates/rodas5p-integrators/src/mol/mod.rs",
+        "crates/vigilode/src/spatial.rs",
+        "crates/vigilode/src/spatial/separable.rs",
+        "crates/vigilode/src/spatial/longitude.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ]
+    },
+    {
+      "id": "GOAL_CONSTRAINT",
+      "seed": {
+        "family": "GOAL_CONSTRAINT",
+        "parameters": {
+          "goal": "full-state",
+          "dual_budget": "off",
+          "constraint": "none"
+        }
+      },
+      "axes": {
+        "goal": [
+          "declared-linear-observable"
+        ],
+        "dual_budget": [
+          "discrete-stage",
+          "nonlinear-slab"
+        ],
+        "constraint": [
+          "declared-invariant"
+        ]
+      },
+      "equations": [
+        "For declared goal J, derive the exact discrete adjoint of the chosen stage/output map and transport residual via z^T r.",
+        "Compare complete primal+dual+transpose+replay/setup cost against the same observable accuracy; full-state accuracy is a different contract.",
+        "DAE/invariant constraints require their own mass/index/consistent-IC/constraint Jacobian contract and cannot inherit identity-mass ODE G0."
+      ],
+      "module_ports": [
+        "crates/vigilode/src/spatial/adjoint.rs",
+        "crates/vigilode/src/dae_evolution.rs",
+        "crates/rodas5p-core/src/invariant_module.rs",
+        "crates/rodas5p-integrators/src/frg_discrete_goal.rs",
+        "crates/rodas5p-core/src/laguerre_adjoint.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "id": "W1",
+      "purpose": "Construct genuinely mixed stage candidates; solve full coupling/order obligations before native admission.",
+      "grammars": [
+        "TRI_GARK5",
+        "RESIDUAL_LIFT",
+        "KRYLOV_TRANSPORT"
+      ]
+    },
+    {
+      "id": "W2",
+      "purpose": "Optimize exact shifted operators and transport with fixed original stage targets and full-cost ablations.",
+      "grammars": [
+        "SHIFTED_STRUCTURE",
+        "KRYLOV_TRANSPORT",
+        "PHI_SOURCE"
+      ]
+    },
+    {
+      "id": "W3",
+      "purpose": "Refine dense/readout error, probe allocation and action error on adversarial nonnormal/stiff forcing.",
+      "grammars": [
+        "DENSE_DEFECT",
+        "PHI_SOURCE",
+        "RESIDUAL_LIFT"
+      ]
+    },
+    {
+      "id": "W4",
+      "purpose": "Integrate source-aware temporal/spatial charts across ODE, Cartesian1D/2D/3D and sphere with separate spatial error.",
+      "grammars": [
+        "SOURCE_SPATIAL",
+        "CAUSAL_CHART",
+        "SHIFTED_STRUCTURE"
+      ]
+    },
+    {
+      "id": "W5",
+      "purpose": "Evaluate observable/invariant/constraint variants only with actual physical target and total-cost advantage.",
+      "grammars": [
+        "GOAL_CONSTRAINT",
+        "DENSE_DEFECT",
+        "CAUSAL_CHART"
+      ]
+    },
+    {
+      "id": "W6",
+      "purpose": "Compose surviving compatible mechanisms, freeze exact native candidates before fresh holdout and external matched-error confirmation; final scoped decision.",
+      "grammars": [
+        "TRI_GARK5",
+        "RESIDUAL_LIFT",
+        "SHIFTED_STRUCTURE",
+        "DENSE_DEFECT"
+      ]
+    }
+  ],
+  "execution_boundary": "This turn executes P0 only and prepares W1. Future waves are planned. Each invocation explicitly selects wave(s); no unbounded auto-growth.",
+  "evidence_states": [
+    "derived",
+    "numerically_checked",
+    "implementation_verified",
+    "conjectural",
+    "unresolved",
+    "blocked"
+  ],
+  "harness_changes": "Concrete non-holdout witness -> versioned change -> identical fault+normal panel with source/input/output hashes -> affected-candidate replay -> scoped checkpoint; no performance reward from schema checks.",
+  "semantic_identity_limits": "Mutation1.1 uses explicitly declared conditional identity rules. This is not a general proof of program equivalence; unmodeled aliases remain R4/R8 obligations."
+}

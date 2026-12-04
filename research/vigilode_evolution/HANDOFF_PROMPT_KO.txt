@@ -1,0 +1,28 @@
+VIGILODE-EVO-v1.0의 local 연구를 이어서 실제 실행하라. 확인 보고나 새 계획만 쓰고 끝내지 말고, 이번 실행 단위 wave01을 R1–R10 후 C1–C10까지 완결하라.
+
+작업 위치: /home/cosmosapjw/worktrees/vigilode-coevolution-20261204
+인계 branch: research/vigilode-coevolution-20261204
+출발 계보: a890b8c9f7f68765897f9856f6bcdceb74cb943e
+게시 identity/복구 증거: /home/cosmosapjw/vigilode-preserved/20261204-coevolution/PUBLISHED_CLOSEOUT.json
+
+먼저 AGENTS.md, EVOLUTION_SSOT.md/json, research/vigilode_evolution/20261204/REPORT_KO.md와 RESULT.json, docs/plans/2026-12-04-vigilode-evolution.md, design/KERNWEAVE_METHOD.md와 MODULE_CONSUMER_ABLATION_MAP.md, wave01/{PREFLIGHT,PROPOSALS,TASKS}.json을 읽어라. design 파일의 루트는 research/vigilode_evolution/20261204다. 실제 git HEAD/branch/status와 게시 receipt의 SHA를 확인하고 현재 preflight를 실행하라. 현재 사용자의 변경을 덮어쓰거나 main으로 이동하지 말라.
+
+P0 비용·정확성 개선은 끝났다. 비용은 정확히 검증된 periodic scalar CSC의 Fourier backend opt-in이며 H08 target1e-6에서 fresh10.924437/reuse12.014061배의 diagnostic 개선을 보였다. 정확성은 PreparedSparse WFilteredEnforce의 실제 실행과 cache 오류 복구다. 이 결과를 일반 mixed solver 채택, fresh holdout, 외부 solver 우위 또는 원 G0 달성으로 확대하지 말라. P0 전체를 이유 없이 다시 벤치마킹하지 말고 필요한 source regression만 확인하라.
+
+wave01의 시작은 R1이다. 12개 PROPOSED_UNBUILT recipe는 구현된 알고리즘이 아니며 inactive alias5개는 이미 제거했다. TRI_GARK5, RESIDUAL_LIFT, KRYLOV_TRANSPORT를 서로 보완하는 비용·정확성 경로로 연구하라. DOPRI/RODAS/ARK를 이름만 결합하거나 routing selector만 변경하지 말고 실제 typed stage equations와 cross-partition coupling, 원 residual correction 또는 실제 Krylov image transport를 도출·구현하라.
+
+기존 H1의 raw-U→K 변환, exact/rounded coefficient 구분, 상태단위 K, stage clock, h와 h²f_t scaling, distinct main/embedded/dense maps를 유지하라. RK 부분족의 scalar/order4 screen만으로 nonlinear ROW/order5를 주장하지 말라. exact-J와 독립 W, 비가환 partition, nonautonomous time, zero-partition limit, singular shift, defect 부호, IC/BC, 보존량, true residual을 검산하라. 유한 correction sweep의 방법은 원 stage를 정확히 푼 방법과 동일하다고 가정하지 말라.
+
+전수 inventory와26개 모듈 그룹에서 각 후보에 관련된 기존 고등수학 자산을 모두 검토하라. 실제 consumer_call, equation, native output, module-on/off ablation을 연결하고 사용하지 않는 자산은 이유를 남겨라. recycle_dimension=0은 GCRO-DR의 허용 설정이 아니다. 선언된 seed에서는 carried basis/image 및 refresh가 없는 solve_gmres bypass를 실제 구현하고 workspace/setup 비용을 포함해야 한다. inner_fraction은 여전히 활성이다.
+
+R1–R10의 각 실질 산출물을 먼저 작성하고 R8에서 최대3개 구현 후보를 선택하라. 후보별 실제 order/stability/permission/consumer gate를 통과하지 못하면 refuted/unresolved로 보존하고 검증 가능한 후보만 코딩하라. 다른 candidate budget을 몰래 늘리지 말라. C1–C10에서는 의미 있는 RED, 실제 native 구현, negative/normal control, 원 방정식 검증, 같은 측정 오차의 paired full-cost, 단 한 번의 독립 검토와 필요한 수정, scoped 결론까지 수행하라. 필요한 부분은 disjoint worktree로 병렬화하되 공용 파일과 시간 측정은 충돌시키지 말라.
+
+유한 실행 한도: wave당 proposals12/native implementations최대3, wave wall7200초, 각 native120초/8GiB/10000attempts, build jobs합계4, numerical threads1, 변함없는 실패 재시도1회. 실제 executor에서 한도를 집행하고 timeout/OOM/unsupported/unmatched를 별도 분류해 분모에 남겨라. 모든 후보를 필수 실행했다면 actual_budgeted_choice=false다.
+
+target1e-4/1e-6/1e-8에서 요청 시각 relative-L2와 독립 reference proxy를 사용하라. 오차만으로 calibration하고 freeze 후 3warmup 및15alternating paired blocks, bootstrap10000(seed20261204)로 측정하라. fresh/reuse, setup, derivative permission, actual interior, output/storage/norm을 모두 맞춰라. callback/allocator audit 시간은 plain wall time과 합치지 말라. 현재 H08/과거 corpus는 이미 본 diagnostic이며 fresh holdout이 아니다. 외부 solver 비교는 수리된 adapter/계측/보존 계약을 유지해 실제 실행하고, unavailable은 승리로 계산하지 말라.
+
+공진화는 performance.jsonl, witnesses.jsonl, harness_changes.jsonl을 분리해서 수행하라. 실제 matched train pair만 성능 학습에 넣고 holdout/diagnostic/실패를 0 reward로 넣지 말라. 근거 있는 하네스 변경이 필요하면 before/after source, 동일 input의 fault 및 정상 control output을 보존하고 evolution.py change로 scoped 판정을 기록하라. 같은 witness를 여러 유해 mutation으로 중복 집계하지 말라. Kernweave의 방법인 fresh confirmation 실패 시 baseline 유지, 분모/비용/선택 이력의 정직한 기록을 가져오고 검색 트리 구조 자체는 복제하지 말라.
+
+원 RDI frozen DAG와 과거 Z1/실패자료를 수정하지 말고 원 G0(order≥4.8, same-error speedup≥1.15, accepted ratio≤1.2, depth≤8, fallback≤0.1, explicit Jacobian0, Newton0)를 유지하라. 더 좁은 유용한 개선은 별도 scope로 채택할 수 있다. production default/공식 release는 별도 owner 결정이다. 기존 host 접근·승인 설정을 우회하거나 권한을 확대하지 말라.
+
+마지막에는 이론·수치·구현·환경·권한 상태를 분리한 RESULT, 식→코드→테스트 추적표, 전체 실행 분모, raw/source/binary identity, 채택/기각 사유, 미해결 조건을 남겨라. 이번 wave의 별도 research branch를 정상 commit/push하고 정확한 remote SHA 및 주요 file blobs를 readback하라. 검증된 backup 후에만 자신이 만든 superseded worktree를 정리하라. 기존 인계 worktree와 관련 없는 worktree는 건드리지 말라. 한 번의 wave를 완료하거나 finite budget이 끝나면 checkpoint와 다음 wave의 구체 제안·재개 packet을 남기고 멈춰라. 자동으로 W2–W6나 wave7을 실행하지 말라.
