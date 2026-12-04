@@ -1,0 +1,136 @@
+{
+  "schema": "api-profile-implementation-manifest-v1",
+  "recorded_at": "2026-12-04T12:24:09.062136+09:00",
+  "worktree": "/home/cosmosapjw/worktrees/vigilode-profile-policy-20261204",
+  "git_base_head": "7479a6bad6d955fb45771c63af064d355b43da1d",
+  "final_build": "build_004",
+  "source_sha256": {
+    "crates/vigilode/src/api_policy.rs": "16ac5e2b19467e3d173d37a4cf37a3b84cc88eb36c008e035c2c03b75a2aedf2",
+    "crates/vigilode/src/lib.rs": "6bc4f022ff8fbb58095aca20dda34e6f593bd978d01fa51f0978b7b776b5b6c2",
+    "crates/vigilode/examples/rdi_profile.rs": "6bc10dbe03ef75d2db5613dc710f87e96054ab26d2bda6a8e5b0da1e1a7ecfe8",
+    "crates/vigilode/examples/rdi_profile_alloc.rs": "277069e8b15c6a8b36df3bd986d9604777bd907b6f9cb8290c85afd53246a85b",
+    "crates/vigilode/examples/rdi_profile/consumer.rs": "f5ef3f9c559507309d3a8885ed73cc09b7b388c1a0dc0e2421c0ca366d3b8672",
+    "crates/vigilode/examples/rdi_profile/instrumentation.rs": "01ec3494659a90ca0394865cec068361a5d6e25ec3687abb039b9f8412c520ae",
+    "crates/vigilode/examples/rdi_profile/models.rs": "8bb14a19270ee9b0cb0215d596d0486727c893201972b8d31a5d5a200ea1c699"
+  },
+  "final_build_source_hashes_unchanged": true,
+  "binary_sha256": {
+    "/home/cosmosapjw/worktrees/vigilode-profile-policy-20261204/target/measurement/examples/rdi_profile": "0026a130a470894389d0f4053d39fbddb26ce86dd2d7a31c8491c9fe31642e3f",
+    "/home/cosmosapjw/worktrees/vigilode-profile-policy-20261204/target/measurement/examples/rdi_profile_alloc": "5026fea78a5a68fc19d7144ca2b8d9b0a06baddf4ba9a24f7294a28667b8696a"
+  },
+  "focused_binary_hashes_unchanged": true,
+  "frozen_dependencies_sha256": {
+    "Cargo.toml": "65889b8242d0880ba51a16c66f0451ad47af7f384af32c6682bf09d4df1d4d2f",
+    "Cargo.lock": "18b3de16eacf3db19aa6a1d9390710a22ec9e6cfe400e405d522467e850db329",
+    "crates/vigilode/Cargo.toml": "7b4e3acd9c7d56a8c18d07db48a564d1615806f3bc0c3e7371cd74d4ed6199b6",
+    "crates/vigilode/examples/rdi_dense_validation.rs": "6367ff48aeef7ca3933bef0fe66aee46686702762f63420fe927e1eb4111bddd",
+    "crates/vigilode/examples/imex_adversarial_bench/peers.rs": "e4b7a4f6d47c178d1a597f41ea36768846bfab91b6adcecf42347969de3f9a39",
+    "crates/vigilode/examples/imex_adversarial_bench/cases.rs": "645031ab582d247a74431f997215b15a8f67e7668ad46c839262355491da15bb",
+    "research/vigilode_rdi/V2/REFERENCES.json": "cf4c084e29496736aeb648f68958354a37b4cded529130c5aeebb7fef4d33ee7"
+  },
+  "focused_checks": {
+    "passed": 295,
+    "failed": 0,
+    "native_invocations": 53,
+    "wall_seconds": 1.0678634089999832,
+    "result": "checks_001/RESULT.json",
+    "result_sha256": "e530fb75fc40923f8e36ce603337f21d0ebf41beb5cbcb74b6092a9c187803e3"
+  },
+  "build_history": {
+    "build_001": {
+      "argv": [
+        "cargo",
+        "build",
+        "--offline",
+        "--profile",
+        "measurement",
+        "-j",
+        "2",
+        "-p",
+        "vigilode",
+        "--example",
+        "rdi_profile",
+        "--example",
+        "rdi_profile_alloc"
+      ],
+      "seconds": 102.9550346909964,
+      "exit_code": 101,
+      "changed_inputs": [],
+      "RLIMIT_AS": 8589934592
+    },
+    "build_002": {
+      "argv": [
+        "cargo",
+        "build",
+        "--offline",
+        "--profile",
+        "measurement",
+        "-j",
+        "2",
+        "-p",
+        "vigilode",
+        "--example",
+        "rdi_profile",
+        "--example",
+        "rdi_profile_alloc"
+      ],
+      "seconds": 4.774234526994405,
+      "exit_code": 0,
+      "changed_inputs": [],
+      "RLIMIT_AS": 8589934592
+    },
+    "build_003": {
+      "argv": [
+        "cargo",
+        "build",
+        "--offline",
+        "--profile",
+        "measurement",
+        "-j",
+        "2",
+        "-p",
+        "vigilode",
+        "--example",
+        "rdi_profile",
+        "--example",
+        "rdi_profile_alloc"
+      ],
+      "seconds": 14.59175735298777,
+      "exit_code": 101,
+      "changed_inputs": [],
+      "RLIMIT_AS": 8589934592
+    },
+    "build_004": {
+      "argv": [
+        "cargo",
+        "build",
+        "--offline",
+        "--profile",
+        "measurement",
+        "-j",
+        "2",
+        "-p",
+        "vigilode",
+        "--example",
+        "rdi_profile",
+        "--example",
+        "rdi_profile_alloc"
+      ],
+      "seconds": 4.323074945976259,
+      "exit_code": 0,
+      "changed_inputs": [],
+      "RLIMIT_AS": 8589934592
+    }
+  },
+  "handoff": "all build/focused-native processes had exited before coordinator campaign; source frozen, documentation only afterward",
+  "scope": "implementation verification only; paired timing and accuracy claim authority belongs to the coordinator",
+  "owned_evidence_sha256": {
+    "README.md": "bb3882a0c78c88ea053760376e4731882bcdd500810119e8f21b7aa862c5420e",
+    "MODEL_SOURCE.json": "46c7f64394f23fbfd3885bc81b338775c85986eebc350b0b6de105ec596b7f33",
+    "check_profile.py": "67e7f8c7e359b752dff9e416b4bbb471c40e76bad9e0bb0a8f4178fc371c5dfd",
+    "build_004/RUN.json": "3f7fc16feecda35cecc0f5c586671118663b3a949f8ac67a0feff1fac5af847f",
+    "build_004/SOURCE_INPUTS.json": "4c94d4a5c6e1e7d4290429b100489a47d55f5264aaf9265a0193e5ba0c82bd47",
+    "build_004/build.log": "87ed69afcc4311414255584d4040c23f46c40c4175005aa78eca8126a390a361",
+    "build_004/focused_checks.log": "a1a8a7de4530e5acd2d19ffe66445ca25e59359eead3bcfb8bfa01f4651ce348"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "unit_id": "VIGILODE-PROFILE-POLICY-003",
+  "task": "both",
+  "workflow_version": "1.0.0",
+  "base_commit": "7479a6bad6d955fb45771c63af064d355b43da1d",
+  "branch": "research/vigilode-profile-policy-20261204",
+  "objective": "Measure actual native API cost phases and work, implement explicit contract-preserving API execution policy, validate actual consumers and preserve publishable evidence.",
+  "authority": [
+    "AGENTS.md",
+    "RDI_SSOT.md",
+    "docs/ssot/vigilode-rdi-20261203/VALIDATION.md",
+    "research/vigilode_rdi/Z1/REPORT.md",
+    "research/vigilode_rdi/dense_repair_20261204/RESULT.json"
+  ],
+  "authorization": "User selected ③ 계산량 profile·실제 API 선택 정책. Normal commit/push, local backup and verified superseded worktree cleanup remain authorized.",
+  "scope": [
+    "Opt-in explicit-family output/API execution layer with native calls and actual execution receipts",
+    "Capability, derivative, output retention, physical clock and interior-control admission before callbacks where decidable",
+    "Separate plain timing binary, callback-timing audit and Rust allocator audit",
+    "Actual frozen fixture consumer; cold construction and same-object primed reuse strata",
+    "Independent error, raw vector, callback/work parity and actual API path verification"
+  ],
+  "preserved": [
+    "Production defaults, released scope, original G0",
+    "Original tableau/main/embedded/dense formulas",
+    "Historical DAG and results, completed repair001 and dense repair002",
+    "Existing method-selection systems and explicit family choice"
+  ],
+  "mathematics": {
+    "problem": "Regular identity-mass ODE; fixed-L split only where declared; derivative and assembly permissions remain distinct.",
+    "selection": "First admit output/provider/control contracts, then dispatch within caller-selected family. No case-ID/reference/timing-derived runtime rule.",
+    "work": "Counts retain native units (calls, vectors, iterations, factorizations); not a backend-independent wall cost score.",
+    "time": "T_solver_call=T_caller_setup+T_integration_api_inclusive+T_post_output. Model setup, numerical validation, metadata/serialization and outer process lifecycle are separate.",
+    "exclusive_imex_components": "F(explicit partition), top-level L apply, prepare_shifted, solve_shifted; inner Krylov operations stay inside solve. Residual includes internal setup, stage/controller/vector/observer and measurement overhead.",
+    "memory": "Rust allocation volume, retained payload/capacity and process RSS are separate. Foreign allocation is unmeasured/null.",
+    "strict_error_gate": "Both E+d<=tau, d<=tau/100, min(E-d)>0, max(E+d)/min(E-d)<=1.25; error-only admission. q2 uses endpoint-only metric, q12 uses frozen requested-time metric; strata never pooled as one accuracy contract.",
+    "control": "Prepared sparse retained dense only admits explicit InteriorError::Off in the new policy; unsupported requested control must be rejected rather than downgraded."
+  },
+  "bounds": {
+    "unit_wall_seconds": 7200,
+    "native_process_wall_seconds": 120,
+    "native_address_space_bytes": 8589934592,
+    "max_build_jobs_total": 4,
+    "numerical_threads": 1,
+    "raw_output_bytes": 2147483648
+  },
+  "primary_protocol": {
+    "cases": [
+      "H01",
+      "H04",
+      "H08",
+      "IMEX-1"
+    ],
+    "rtol": 1e-8,
+    "atol_factor": 0.01,
+    "q": [
+      2,
+      12
+    ],
+    "lifecycles": [
+      "fresh",
+      "reuse"
+    ],
+    "reuse_definition": "same backend/workspace objects: one priming solve, then measured second solve; priming state/work/setup retained",
+    "pairs": "ark43-full versus ark43-endpoints for q2; ark43-full versus ark43-sampled for q12",
+    "warmup_blocks": 3,
+    "timed_blocks": 15,
+    "alternating_legs": true,
+    "plain_calls": 576,
+    "additional_pair": {
+      "case": "H04",
+      "rtol": 0.000001,
+      "q": 12,
+      "lifecycle": "fresh",
+      "arms": [
+        "k1-sampled",
+        "reset-sampled"
+      ],
+      "plain_calls": 36
+    },
+    "total_plain_calls": 612,
+    "ci": {
+      "draws": 10000,
+      "seed": 20261203,
+      "scope": "paired log ratios, within-case output/lifecycle strata; finite shared-host diagnostic"
+    }
+  },
+  "diagnostics": {
+    "case": "H01",
+    "rtol": 1e-8,
+    "q": [
+      2,
+      12
+    ],
+    "scope": "DOPRI clipped/requested and RODAS sequential/fast/prepared actual API routes; three plain repeats plus separate callback/allocation audits; no cross-method speed ranking",
+    "ark43_q2_sampled": "audit to expose unused-interior buffer cost"
+  },
+  "failures": "Preserve unsupported, mismatches, incomplete, timeouts, output/resource caps and negative controls. Rerun only after named in-scope repair; no tolerance or target tuning.",
+  "stop_condition": "Finish the declared policy, focused contracts, primary finite profile and one independent review, then back up/publish/verify/clean. No automatic DAG extension or stiff-interpolant redesign."
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "vigilode-api-policy-verification-v1",
+  "source_snapshot": "source-001.json.gz",
+  "source_snapshot_sha256": "954ea93ae568a30102b7b6da313e3c850e7b0c8fe89c4dfe20ee43f71bb87a19",
+  "source_sha256": {
+    "crates/vigilode/src/api_policy.rs": "f50a9840e4b7d9fb5e5653d7f3b179ae41b6a7fda0cb87a4e048b3f6f8ae160c",
+    "crates/vigilode/src/lib.rs": "6bc4f022ff8fbb58095aca20dda34e6f593bd978d01fa51f0978b7b776b5b6c2",
+    "crates/vigilode/tests/api_policy_contracts.rs": "c6a475bf3d667e4f166c52f69ad5a61c462bcf4ca77a52e6f8216fac9afc9fbe"
+  },
+  "base_head": "7479a6bad6d955fb45771c63af064d355b43da1d",
+  "command": "cargo test -p vigilode --profile measurement --offline -j2 --test api_policy_contracts -- --test-threads=1 --nocapture",
+  "process_pid": 1680604,
+  "exit_code": 0,
+  "process_runtime_seconds": 67.38,
+  "limits": {
+    "timeout_seconds": 120,
+    "virtual_memory_kib": 8388608,
+    "cargo_jobs": 2,
+    "test_threads": 1,
+    "omp_threads": 1,
+    "openblas_threads": 1,
+    "rayon_threads": 1
+  },
+  "raw_log": "test-001.log",
+  "raw_log_sha256": "fb7838dda8b92bc1cc3c1ef773109f8d32f8d5894c74081dad054ba5b6a7af33",
+  "test_result": {
+    "passed": 10,
+    "failed": 0,
+    "ignored": 0
+  },
+  "observed_general_facade_wfiltered": {
+    "rhs_calls": 11,
+    "back_solves": 11
+  },
+  "compilation_errors": 0,
+  "source_status": "initial_implementation_before_independent_review"
+}

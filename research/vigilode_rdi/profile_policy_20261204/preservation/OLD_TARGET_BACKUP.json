@@ -1,0 +1,60 @@
+{
+  "schema": "vigilode-old-target-backup-receipt-v1",
+  "status": "VERIFIED",
+  "source": "/home/cosmosapjw/worktrees/vigilode-dense-repair-20261204/target",
+  "head": "7479a6bad6d955fb45771c63af064d355b43da1d",
+  "started_at_utc": "2026-12-04T03:28:14.979857+00:00",
+  "completed_at_utc": "2026-12-04T03:28:24.597120+00:00",
+  "archive": "/home/cosmosapjw/vigilode-preserved/20261204-profile-policy/OLD_DENSE_TARGET.tar.gz",
+  "archive_sha256": "eb1d7bd93097deeb6ed19a0d3fbcae58d5896c08bfe17911d8f09ffffe2428ce",
+  "archive_bytes": 233411544,
+  "manifest": "/home/cosmosapjw/vigilode-preserved/20261204-profile-policy/OLD_DENSE_TARGET_MANIFEST.json",
+  "manifest_sha256": "ebde2d94b4a76d7afebf3926940a7cb71da662460bc656fc110e9f6fabe6da68",
+  "manifest_bytes": 899016,
+  "member_count": 1618,
+  "source_type_counts": {
+    "regular": 1344,
+    "symlink": 0,
+    "directory": 274
+  },
+  "archive_verification": {
+    "status": "PASS",
+    "member_count": 1618,
+    "regular_members": 1319,
+    "hardlink_members": 25,
+    "symlink_members": 0,
+    "directory_members": 274,
+    "checks": [
+      "exact member path set and uniqueness",
+      "types and symlink targets",
+      "regular-file byte count and SHA256",
+      "hardlink target content and inode relation",
+      "mode uid gid and PAX nanosecond mtime/atime/ctime"
+    ]
+  },
+  "live_before_after_identity": {
+    "status": "PASS",
+    "after_regular_contents_rehashed": true,
+    "fields_compared": "every manifest field except atime_ns",
+    "ignored_field_reason": "reading files can update atime; original atime is preserved in PAX"
+  },
+  "metadata_scope": [
+    "mode",
+    "numeric uid/gid",
+    "nanosecond mtime/atime/ctime in PAX",
+    "symlink target",
+    "in-tree hardlink relationship"
+  ],
+  "limitations": [
+    "No ACL/xattr or sparse-extent representation guarantee.",
+    "ctime is recorded; ordinary extraction cannot restore kernel ctime.",
+    "Point-in-time snapshot; no deletion or extraction is authorized by this receipt."
+  ],
+  "regular_logical_bytes_including_hardlinks": 671465905,
+  "elapsed_seconds": 9.639024,
+  "external_timeout_seconds": 600,
+  "compression_level": 1,
+  "deletion_performed": false,
+  "git_mutation_performed": false,
+  "main_worktree_touched": false
+}

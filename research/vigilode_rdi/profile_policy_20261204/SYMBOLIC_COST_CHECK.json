@@ -1,0 +1,13 @@
+{
+  "code": "Clear[m,n,q,s,u,k]; <|\"full_initialized_payload\"->Expand[8 ((4 m+1) n+m+1)],\"sampled_output_payload\"->8 q (n+1),\"sampled_coefficient_scratch\"->24 n,\"same_requested_output_peak_payload_gap\"->Factor[8 ((4 m+1) n+m+1)-24 n],\"gap_positive_for_m_n_ge_1\"->Resolve[ForAll[{m,n},Implies[m>=1&&n>=1,8 ((4 m+1) n+m+1)-24 n>0]],Reals],\"numeric_full_history\"->Table[8 ((4 m+1) 8+m+1),{m,{64,512}}],\"numeric_sample_output_scratch\"->{8*12*(8+1),24*8},\"reuse_average\"->Simplify[(s+k u)/k],\"reuse_gain_vs_fresh\"->Together[(s+u)-(s/k+u)]|>",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Out[1]= <|\"full_initialized_payload\" -> 8 + 8*m + 8*n + 32*m*n, \"sampled_output_payload\" -> 8*(1 + n)*q, \"sampled_coefficient_scratch\" -> 24*n, \"same_requested_output_peak_payload_gap\" -> 8*(1 + m - 2*n + 4*m*n), \"gap_positive_for_m_n_ge_1\" -> True, \"numeric_full_history\" -> {16968, 135240}, \"numeric_sample_output_scratch\" -> {864, 192}, \"reuse_average\" -> s/k + u, \"reuse_gain_vs_fresh\" -> ((-1 + k)*s)/k|>"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  }
+}

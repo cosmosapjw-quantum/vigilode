@@ -1,0 +1,51 @@
+{
+  "schema": "vigilode-api-policy-evidence-v1",
+  "base_head": "7479a6bad6d955fb45771c63af064d355b43da1d",
+  "final_source_sha256": {
+    "crates/vigilode/src/api_policy.rs": "16ac5e2b19467e3d173d37a4cf37a3b84cc88eb36c008e035c2c03b75a2aedf2",
+    "crates/vigilode/src/lib.rs": "6bc4f022ff8fbb58095aca20dda34e6f593bd978d01fa51f0978b7b776b5b6c2",
+    "crates/vigilode/tests/api_policy_contracts.rs": "64372404549b726e56c74e72ab5d35c2dd4e356d216d03aebdc83085c7a9b5b1"
+  },
+  "final_current_source_matches_test002": true,
+  "evidence": {
+    "research/vigilode_rdi/profile_policy_20261204/api_policy/README.md": {
+      "sha256": "7bd08a6d6ad01aedfc1725cbbf8b5ad15c323d339d2ba9f6aca6da8f0bc7c420",
+      "bytes": 12070
+    },
+    "research/vigilode_rdi/profile_policy_20261204/api_policy/source-001.json.gz": {
+      "sha256": "954ea93ae568a30102b7b6da313e3c850e7b0c8fe89c4dfe20ee43f71bb87a19",
+      "bytes": 15790
+    },
+    "research/vigilode_rdi/profile_policy_20261204/api_policy/source-002.json.gz": {
+      "sha256": "728979437a3febfd1242e6babac5c985ff30359d9730060aa988e336c0e13d99",
+      "bytes": 16192
+    },
+    "research/vigilode_rdi/profile_policy_20261204/api_policy/source-check-002.json": {
+      "sha256": "ac00de2d3062489054a11475b29c27374100ecb779297707aa480c497101b5af",
+      "bytes": 572
+    },
+    "research/vigilode_rdi/profile_policy_20261204/api_policy/test-001.json": {
+      "sha256": "852a894b5ed1a91cdfb305fc7a70a83587ee259317c18c46b576869a28159df4",
+      "bytes": 1402
+    },
+    "research/vigilode_rdi/profile_policy_20261204/api_policy/test-001.log": {
+      "sha256": "fb7838dda8b92bc1cc3c1ef773109f8d32f8d5894c74081dad054ba5b6a7af33",
+      "bytes": 6406
+    },
+    "research/vigilode_rdi/profile_policy_20261204/api_policy/test-002.json": {
+      "sha256": "34f95aa720750919f4ae5c5a900746151b2005a89c0f580081741f13d0018a74",
+      "bytes": 1600
+    },
+    "research/vigilode_rdi/profile_policy_20261204/api_policy/test-002.log": {
+      "sha256": "5fea231622f5d042b51b8dcc6447bdcdef17e71047c92abdb8d5322824a67995",
+      "bytes": 4124
+    }
+  },
+  "independent_review_count": 1,
+  "initial_tests_passed": 10,
+  "focused_final_tests_passed": 1,
+  "full_final_suite_rerun": false,
+  "lib_export_diff": "diff --git a/crates/vigilode/src/lib.rs b/crates/vigilode/src/lib.rs\nindex 196a03e8b..18ebd401f 100644\n--- a/crates/vigilode/src/lib.rs\n+++ b/crates/vigilode/src/lib.rs\n@@ -187,6 +187,7 @@\n #![warn(missing_docs)]\n \n pub mod affine_events;\n+pub mod api_policy;\n mod automatic;\n mod capabilities;\n pub mod causal_budget;\n",
+  "scope": "Opt-in public execution policy; existing numerical APIs/defaults/tableaux/registry unchanged",
+  "skill_context_used": "Frozen supplied physmath-research-loop 1.0.0 contract; parent supplied scope-preserving 1.3.0 C5/C6/C8/C9/C10 excerpt; no workflow/scope migration"
+}

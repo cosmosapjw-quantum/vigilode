@@ -1,0 +1,36 @@
+{
+  "schema": "vigilode-api-policy-verification-v1",
+  "source_snapshot": "source-002.json.gz",
+  "source_snapshot_sha256": "728979437a3febfd1242e6babac5c985ff30359d9730060aa988e336c0e13d99",
+  "source_sha256": {
+    "crates/vigilode/src/api_policy.rs": "16ac5e2b19467e3d173d37a4cf37a3b84cc88eb36c008e035c2c03b75a2aedf2",
+    "crates/vigilode/src/lib.rs": "6bc4f022ff8fbb58095aca20dda34e6f593bd978d01fa51f0978b7b776b5b6c2",
+    "crates/vigilode/tests/api_policy_contracts.rs": "64372404549b726e56c74e72ab5d35c2dd4e356d216d03aebdc83085c7a9b5b1"
+  },
+  "base_head": "7479a6bad6d955fb45771c63af064d355b43da1d",
+  "command": "cargo test -p vigilode --profile measurement --offline -j2 --test api_policy_contracts sequential_nonband_sparse_provider_has_typed_refusal_before_callbacks -- --exact --test-threads=1 --nocapture",
+  "process_pid": 1708374,
+  "exit_code": 0,
+  "process_runtime_seconds": 16.98,
+  "limits": {
+    "timeout_seconds": 120,
+    "virtual_memory_kib": 8388608,
+    "cargo_jobs": 2,
+    "test_threads": 1,
+    "omp_threads": 1,
+    "openblas_threads": 1,
+    "rayon_threads": 1
+  },
+  "raw_log": "test-002.log",
+  "raw_log_sha256": "5fea231622f5d042b51b8dcc6447bdcdef17e71047c92abdb8d5322824a67995",
+  "test_result": {
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "filtered_out": 10
+  },
+  "compilation_errors": 0,
+  "source_status": "frozen_after_single_independent_review",
+  "delta_from_001": "typed pre-callback sequential refusal when lowering provides no explicit Jacobian; public field documentation; one focused regression",
+  "full_11_tests_rerun_on_002": false
+}

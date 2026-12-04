@@ -1,0 +1,182 @@
+{
+  "schema": "vigilode-old-worktree-inventory-v1",
+  "observed_at_utc": "2026-12-04T03:18:03.697631+00:00",
+  "old_worktree": "/home/cosmosapjw/worktrees/vigilode-dense-repair-20261204",
+  "writing_worktree": "/home/cosmosapjw/worktrees/vigilode-profile-policy-20261204",
+  "expected_head": "7479a6bad6d955fb45771c63af064d355b43da1d",
+  "commands": {
+    "head": {
+      "argv": [
+        "git",
+        "-C",
+        "/home/cosmosapjw/worktrees/vigilode-dense-repair-20261204",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "7479a6bad6d955fb45771c63af064d355b43da1d\n",
+      "stderr": "",
+      "elapsed_seconds": 0.002
+    },
+    "branch": {
+      "argv": [
+        "git",
+        "-C",
+        "/home/cosmosapjw/worktrees/vigilode-dense-repair-20261204",
+        "symbolic-ref",
+        "--short",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "research/vigilode-dense-repair-20261204\n",
+      "stderr": "",
+      "elapsed_seconds": 0.002
+    },
+    "tracked_and_untracked_status": {
+      "argv": [
+        "git",
+        "-C",
+        "/home/cosmosapjw/worktrees/vigilode-dense-repair-20261204",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "elapsed_seconds": 0.0648
+    },
+    "ignored_inventory": {
+      "argv": [
+        "git",
+        "-C",
+        "/home/cosmosapjw/worktrees/vigilode-dense-repair-20261204",
+        "ls-files",
+        "--others",
+        "--ignored",
+        "--exclude-standard",
+        "--directory",
+        "-z"
+      ],
+      "exit_code": 0,
+      "stdout": "target/\u0000",
+      "stderr": "",
+      "elapsed_seconds": 0.0598,
+      "paths": [
+        "target/"
+      ]
+    },
+    "untracked_inventory": {
+      "argv": [
+        "git",
+        "-C",
+        "/home/cosmosapjw/worktrees/vigilode-dense-repair-20261204",
+        "ls-files",
+        "--others",
+        "--exclude-standard",
+        "-z"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "elapsed_seconds": 0.0552,
+      "paths": []
+    },
+    "upstream": {
+      "argv": [
+        "git",
+        "-C",
+        "/home/cosmosapjw/worktrees/vigilode-dense-repair-20261204",
+        "rev-parse",
+        "--symbolic-full-name",
+        "@{upstream}"
+      ],
+      "exit_code": 0,
+      "stdout": "refs/remotes/origin/research/vigilode-dense-repair-20261204\n",
+      "stderr": "",
+      "elapsed_seconds": 0.0021
+    },
+    "upstream_sha": {
+      "argv": [
+        "git",
+        "-C",
+        "/home/cosmosapjw/worktrees/vigilode-dense-repair-20261204",
+        "rev-parse",
+        "@{upstream}"
+      ],
+      "exit_code": 0,
+      "stdout": "7479a6bad6d955fb45771c63af064d355b43da1d\n",
+      "stderr": "",
+      "elapsed_seconds": 0.0019
+    },
+    "remote_branch_sha": {
+      "argv": [
+        "git",
+        "-C",
+        "/home/cosmosapjw/worktrees/vigilode-dense-repair-20261204",
+        "ls-remote",
+        "--heads",
+        "origin",
+        "refs/heads/research/vigilode-dense-repair-20261204"
+      ],
+      "exit_code": 0,
+      "stdout": "7479a6bad6d955fb45771c63af064d355b43da1d\trefs/heads/research/vigilode-dense-repair-20261204\n",
+      "stderr": "",
+      "elapsed_seconds": 0.779
+    },
+    "ignored_allocated_bytes_depth1": {
+      "argv": [
+        "du",
+        "-B1",
+        "--max-depth=1",
+        "--",
+        "/home/cosmosapjw/worktrees/vigilode-dense-repair-20261204/target"
+      ],
+      "exit_code": 0,
+      "stdout": "657686528\t/home/cosmosapjw/worktrees/vigilode-dense-repair-20261204/target/measurement\n4096\t/home/cosmosapjw/worktrees/vigilode-dense-repair-20261204/target/tmp\n657702912\t/home/cosmosapjw/worktrees/vigilode-dense-repair-20261204/target\n",
+      "stderr": "",
+      "elapsed_seconds": 0.0268
+    }
+  },
+  "target_is_symlink": false,
+  "target_realpath": "/home/cosmosapjw/worktrees/vigilode-dense-repair-20261204/target",
+  "owned_process_inspection": {
+    "uid": 1000,
+    "scanned_owned_processes": 396,
+    "fd_links_inspected": 16504,
+    "processes_with_old_worktree_use": [],
+    "permission_errors": 170,
+    "races_or_unavailable": 1,
+    "maps_scanned": 391,
+    "deferred": []
+  },
+  "elapsed_seconds": 1.3702,
+  "limitations": [
+    "Point-in-time inventory; recheck uses and status immediately before cleanup.",
+    "Only processes owned by the current uid were inspected.",
+    "170 permission-denied inspections and one process/descriptor race prevent certifying the absence of all users; zero matches means no observed use within accessible entries.",
+    "No content archive, compression, deletion, fetch, worktree removal or main-worktree mutation was performed."
+  ],
+  "cleanup_plan": [
+    "After timing ends, preserve remaining ignored target content outside the retiring worktree and verify its archive/hash manifest.",
+    "Verify the old branch still resolves locally and on origin to the expected commit, and confirm all published evidence is protected.",
+    "Recheck tracked/untracked status and process uses; do not remove while in use.",
+    "Retire the preserved ignored build directory only after archive verification, then use normal git worktree remove from the new worktree; do not use --force or delete the main worktree.",
+    "Keep the old branch and remote ref unless separately authorized; this task does not delete refs."
+  ],
+  "linked_worktree_record": {
+    "command": [
+      "git",
+      "-C",
+      "/home/cosmosapjw/worktrees/vigilode-dense-repair-20261204",
+      "worktree",
+      "list",
+      "--porcelain"
+    ],
+    "exit_code": 0,
+    "matching_records": [
+      "worktree /home/cosmosapjw/worktrees/vigilode-dense-repair-20261204\nHEAD 7479a6bad6d955fb45771c63af064d355b43da1d\nbranch refs/heads/research/vigilode-dense-repair-20261204"
+    ],
+    "stderr": ""
+  }
+}

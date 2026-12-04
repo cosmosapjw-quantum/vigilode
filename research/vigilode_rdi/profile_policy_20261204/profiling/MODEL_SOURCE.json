@@ -1,0 +1,23 @@
+{
+  "source": "crates/vigilode/examples/rdi_dense_validation.rs",
+  "source_sha256": "6367ff48aeef7ca3933bef0fe66aee46686702762f63420fe927e1eb4111bddd",
+  "base_commit": "7479a6bad6d955fb45771c63af064d355b43da1d",
+  "changes": [
+    "copy model factory prefix and fixture function",
+    "module path relative adjustment",
+    "pub(super) visibility for owned consumer",
+    "remove unused peer module include"
+  ],
+  "fixture_identity": {
+    "status": "PASS",
+    "comparison": "parsed structure with f64 byte identity",
+    "cases": [
+      "H01",
+      "H04",
+      "H08",
+      "IMEX-1"
+    ],
+    "evidence": "checks_001/RESULT.json",
+    "result_sha256": "e530fb75fc40923f8e36ce603337f21d0ebf41beb5cbcb74b6092a9c187803e3"
+  }
+}

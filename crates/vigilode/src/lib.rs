@@ -187,6 +187,7 @@
 #![warn(missing_docs)]
 
 pub mod affine_events;
+pub mod api_policy;
 mod automatic;
 mod capabilities;
 pub mod causal_budget;

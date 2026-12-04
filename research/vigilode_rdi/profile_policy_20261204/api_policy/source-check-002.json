@@ -1,0 +1,31 @@
+[
+  {
+    "argv": [
+      "rustfmt",
+      "--edition",
+      "2024",
+      "--config",
+      "skip_children=true",
+      "--check",
+      "crates/vigilode/src/api_policy.rs",
+      "crates/vigilode/tests/api_policy_contracts.rs"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "git",
+      "diff",
+      "--check",
+      "--",
+      "crates/vigilode/src/api_policy.rs",
+      "crates/vigilode/src/lib.rs",
+      "crates/vigilode/tests/api_policy_contracts.rs"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

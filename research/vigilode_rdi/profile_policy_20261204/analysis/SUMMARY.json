@@ -1,0 +1,2725 @@
+{
+  "schema": "profile-interpretation-v1",
+  "input_sha256": {
+    "campaign_001/RESULTS.json": "592243c1ef474d3b871a99fb6d639b4995b2646b8ead6cc446b58ed31d364b84",
+    "campaign_001/RUNS.jsonl": "0c560df7f0b6d6a876c1acd77b7e5442dbc5c5fe80dfb28982cd794c3671d835",
+    "CONTRACT.json": "ac7e0f2598fa9e5e70148a33b46fb1164fbf2a7b054101706a0024292391ac73"
+  },
+  "counts": {
+    "native": 750,
+    "valid": 750,
+    "by_kind": {
+      "primary": 612,
+      "instrumentation_audit": 68,
+      "route_diagnostic": 42,
+      "route_audit": 28
+    },
+    "by_mode": {
+      "plain": 654,
+      "callbacks": 48,
+      "allocation": 48
+    }
+  },
+  "workflow_medians_seconds": [
+    {
+      "case": "H08",
+      "life": "fresh",
+      "model_setup": 0.000995872,
+      "caller_setup": 0.001199776,
+      "integration_api": 0.026296532,
+      "post_output": 7.424e-06,
+      "validation": 1.5248e-05,
+      "solver": 0.027509583,
+      "serialization": 0.000448303,
+      "outer_process": 0.038830297999083996
+    },
+    {
+      "case": "H08",
+      "life": "reuse",
+      "model_setup": 0.000938294,
+      "caller_setup": 0.001181151,
+      "integration_api": 0.025120571,
+      "post_output": 1.2e-07,
+      "validation": 1.5479e-05,
+      "solver": 0.025120631,
+      "serialization": 0.000863273,
+      "outer_process": 0.06587760301772505
+    },
+    {
+      "case": "IMEX-1",
+      "life": "fresh",
+      "model_setup": 0.005825684,
+      "caller_setup": 0.000383752,
+      "integration_api": 0.015485957,
+      "post_output": 2.865e-06,
+      "validation": 5.4232e-05,
+      "solver": 0.015861112,
+      "serialization": 0.003698404,
+      "outer_process": 0.03840358799789101
+    },
+    {
+      "case": "IMEX-1",
+      "life": "reuse",
+      "model_setup": 0.008431192,
+      "caller_setup": 0.000519618,
+      "integration_api": 0.023374801,
+      "post_output": 1.1e-07,
+      "validation": 9.4638e-05,
+      "solver": 0.023374971,
+      "serialization": 0.006262666,
+      "outer_process": 0.09071115200640634
+    }
+  ],
+  "pairs": [
+    {
+      "id": "H01_q2_fresh",
+      "case": "H01",
+      "q": 2,
+      "lifecycle": "fresh",
+      "arms": [
+        "ark43-full",
+        "ark43-endpoints"
+      ],
+      "ratio_orientation": "ark43-full / ark43-endpoints",
+      "paired_speed_ratio": 1.0641818491178472,
+      "paired_speed_ratio_ci95": [
+        0.8869135964146442,
+        1.123422512999297
+      ],
+      "strict_same_error_gates": [
+        {
+          "target": 0.0001,
+          "reference_proxy": 1.1260187581134313e-12,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000982504805614,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-06,
+          "reference_proxy": 1.1260187581134313e-12,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000982504805614,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-08,
+          "reference_proxy": 1.1260187581134313e-12,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000982504805614,
+          "ratio_valid": true,
+          "eligible": true
+        }
+      ],
+      "timing_admitted": true,
+      "bitwise_state_work_parity": true,
+      "ark43-full": {
+        "solver_seconds_median": 0.000321273,
+        "phase_seconds_median": {
+          "caller_setup": 1.604e-05,
+          "integration_api": 0.00029261,
+          "model_setup": 4.7069e-05,
+          "post_output": 5.921e-06,
+          "validation": 1.282e-06
+        },
+        "error_range": [
+          2.29326495116678e-09,
+          2.29326495116678e-09
+        ],
+        "accepted": 29,
+        "rejected": 0
+      },
+      "ark43-endpoints": {
+        "solver_seconds_median": 0.00028597700000000003,
+        "phase_seconds_median": {
+          "caller_setup": 1.5679e-05,
+          "integration_api": 0.000270448,
+          "model_setup": 4.7399e-05,
+          "post_output": 4.077e-06,
+          "validation": 3.126e-06
+        },
+        "error_range": [
+          2.29326495116678e-09,
+          2.29326495116678e-09
+        ],
+        "accepted": 29,
+        "rejected": 0
+      }
+    },
+    {
+      "id": "H01_q2_reuse",
+      "case": "H01",
+      "q": 2,
+      "lifecycle": "reuse",
+      "arms": [
+        "ark43-full",
+        "ark43-endpoints"
+      ],
+      "ratio_orientation": "ark43-full / ark43-endpoints",
+      "paired_speed_ratio": 1.0631457300950264,
+      "paired_speed_ratio_ci95": [
+        0.8992426710744852,
+        1.0687014438958267
+      ],
+      "strict_same_error_gates": [
+        {
+          "target": 0.0001,
+          "reference_proxy": 1.1260187581134313e-12,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000982504805614,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-06,
+          "reference_proxy": 1.1260187581134313e-12,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000982504805614,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-08,
+          "reference_proxy": 1.1260187581134313e-12,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000982504805614,
+          "ratio_valid": true,
+          "eligible": true
+        }
+      ],
+      "timing_admitted": true,
+      "bitwise_state_work_parity": true,
+      "ark43-full": {
+        "solver_seconds_median": 0.00033675400000000004,
+        "phase_seconds_median": {
+          "caller_setup": 1.7894e-05,
+          "integration_api": 0.000336112,
+          "model_setup": 5.309e-05,
+          "post_output": 6.11e-07,
+          "validation": 8.92e-07
+        },
+        "error_range": [
+          2.29326495116678e-09,
+          2.29326495116678e-09
+        ],
+        "accepted": 29,
+        "rejected": 0
+      },
+      "ark43-endpoints": {
+        "solver_seconds_median": 0.000315743,
+        "phase_seconds_median": {
+          "caller_setup": 1.8745e-05,
+          "integration_api": 0.000315703,
+          "model_setup": 5.8199e-05,
+          "post_output": 4e-08,
+          "validation": 9.42e-07
+        },
+        "error_range": [
+          2.29326495116678e-09,
+          2.29326495116678e-09
+        ],
+        "accepted": 29,
+        "rejected": 0
+      }
+    },
+    {
+      "id": "H01_q12_fresh",
+      "case": "H01",
+      "q": 12,
+      "lifecycle": "fresh",
+      "arms": [
+        "ark43-full",
+        "ark43-sampled"
+      ],
+      "ratio_orientation": "ark43-full / ark43-sampled",
+      "paired_speed_ratio": 1.0491081401890037,
+      "paired_speed_ratio_ci95": [
+        1.0422041933586939,
+        1.1100848498176552
+      ],
+      "strict_same_error_gates": [
+        {
+          "target": 0.0001,
+          "reference_proxy": 1.1260187581134313e-12,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.0000385807881118,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-06,
+          "reference_proxy": 1.1260187581134313e-12,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.0000385807881118,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-08,
+          "reference_proxy": 1.1260187581134313e-12,
+          "within_target": false,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.0000385807881118,
+          "ratio_valid": true,
+          "eligible": false
+        }
+      ],
+      "timing_admitted": true,
+      "bitwise_state_work_parity": true,
+      "ark43-full": {
+        "solver_seconds_median": 0.00039719600000000005,
+        "phase_seconds_median": {
+          "caller_setup": 1.7093e-05,
+          "integration_api": 0.000373281,
+          "model_setup": 4.7459e-05,
+          "post_output": 6.241e-06,
+          "validation": 1.723e-06
+        },
+        "error_range": [
+          5.837311960557916e-08,
+          5.837311960557916e-08
+        ],
+        "accepted": 29,
+        "rejected": 0
+      },
+      "ark43-sampled": {
+        "solver_seconds_median": 0.00035624,
+        "phase_seconds_median": {
+          "caller_setup": 1.5369e-05,
+          "integration_api": 0.00033505,
+          "model_setup": 4.9132e-05,
+          "post_output": 4.148e-06,
+          "validation": 1.613e-06
+        },
+        "error_range": [
+          5.837311960557916e-08,
+          5.837311960557916e-08
+        ],
+        "accepted": 29,
+        "rejected": 0
+      }
+    },
+    {
+      "id": "H01_q12_reuse",
+      "case": "H01",
+      "q": 12,
+      "lifecycle": "reuse",
+      "arms": [
+        "ark43-full",
+        "ark43-sampled"
+      ],
+      "ratio_orientation": "ark43-full / ark43-sampled",
+      "paired_speed_ratio": 1.0240212408060954,
+      "paired_speed_ratio_ci95": [
+        0.9902685452641936,
+        1.1048755803306078
+      ],
+      "strict_same_error_gates": [
+        {
+          "target": 0.0001,
+          "reference_proxy": 1.1260187581134313e-12,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.0000385807881118,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-06,
+          "reference_proxy": 1.1260187581134313e-12,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.0000385807881118,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-08,
+          "reference_proxy": 1.1260187581134313e-12,
+          "within_target": false,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.0000385807881118,
+          "ratio_valid": true,
+          "eligible": false
+        }
+      ],
+      "timing_admitted": true,
+      "bitwise_state_work_parity": true,
+      "ark43-full": {
+        "solver_seconds_median": 0.000310473,
+        "phase_seconds_median": {
+          "caller_setup": 1.2984e-05,
+          "integration_api": 0.00030874,
+          "model_setup": 4.5996e-05,
+          "post_output": 1.733e-06,
+          "validation": 1.293e-06
+        },
+        "error_range": [
+          5.837311960557916e-08,
+          5.837311960557916e-08
+        ],
+        "accepted": 29,
+        "rejected": 0
+      },
+      "ark43-sampled": {
+        "solver_seconds_median": 0.000311245,
+        "phase_seconds_median": {
+          "caller_setup": 1.5188e-05,
+          "integration_api": 0.000311195,
+          "model_setup": 4.6307e-05,
+          "post_output": 4e-08,
+          "validation": 1.253e-06
+        },
+        "error_range": [
+          5.837311960557916e-08,
+          5.837311960557916e-08
+        ],
+        "accepted": 29,
+        "rejected": 0
+      }
+    },
+    {
+      "id": "H04_q2_fresh",
+      "case": "H04",
+      "q": 2,
+      "lifecycle": "fresh",
+      "arms": [
+        "ark43-full",
+        "ark43-endpoints"
+      ],
+      "ratio_orientation": "ark43-full / ark43-endpoints",
+      "paired_speed_ratio": 1.1710108178994194,
+      "paired_speed_ratio_ci95": [
+        1.159510500096426,
+        1.1796589841442444
+      ],
+      "strict_same_error_gates": [
+        {
+          "target": 0.0001,
+          "reference_proxy": 1.2675138462824437e-11,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000082818110663,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-06,
+          "reference_proxy": 1.2675138462824437e-11,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000082818110663,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-08,
+          "reference_proxy": 1.2675138462824437e-11,
+          "within_target": false,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000082818110663,
+          "ratio_valid": true,
+          "eligible": false
+        }
+      ],
+      "timing_admitted": true,
+      "bitwise_state_work_parity": true,
+      "ark43-full": {
+        "solver_seconds_median": 0.014873845,
+        "phase_seconds_median": {
+          "caller_setup": 2.3774e-05,
+          "integration_api": 0.014683748,
+          "model_setup": 7.9289e-05,
+          "post_output": 0.000162866,
+          "validation": 1.573e-06
+        },
+        "error_range": [
+          3.06108488272777e-07,
+          3.06108488272777e-07
+        ],
+        "accepted": 836,
+        "rejected": 7
+      },
+      "ark43-endpoints": {
+        "solver_seconds_median": 0.012736808,
+        "phase_seconds_median": {
+          "caller_setup": 2.5137e-05,
+          "integration_api": 0.012707693,
+          "model_setup": 7.2166e-05,
+          "post_output": 6.833e-06,
+          "validation": 1.562e-06
+        },
+        "error_range": [
+          3.06108488272777e-07,
+          3.06108488272777e-07
+        ],
+        "accepted": 836,
+        "rejected": 7
+      }
+    },
+    {
+      "id": "H04_q2_reuse",
+      "case": "H04",
+      "q": 2,
+      "lifecycle": "reuse",
+      "arms": [
+        "ark43-full",
+        "ark43-endpoints"
+      ],
+      "ratio_orientation": "ark43-full / ark43-endpoints",
+      "paired_speed_ratio": 1.2030111656496836,
+      "paired_speed_ratio_ci95": [
+        1.148559912610217,
+        1.2253942103709077
+      ],
+      "strict_same_error_gates": [
+        {
+          "target": 0.0001,
+          "reference_proxy": 1.2675138462824437e-11,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000082818110663,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-06,
+          "reference_proxy": 1.2675138462824437e-11,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000082818110663,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-08,
+          "reference_proxy": 1.2675138462824437e-11,
+          "within_target": false,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000082818110663,
+          "ratio_valid": true,
+          "eligible": false
+        }
+      ],
+      "timing_admitted": true,
+      "bitwise_state_work_parity": true,
+      "ark43-full": {
+        "solver_seconds_median": 0.014642701,
+        "phase_seconds_median": {
+          "caller_setup": 2.7702e-05,
+          "integration_api": 0.014480195,
+          "model_setup": 7.979e-05,
+          "post_output": 0.000168116,
+          "validation": 1.653e-06
+        },
+        "error_range": [
+          3.06108488272777e-07,
+          3.06108488272777e-07
+        ],
+        "accepted": 836,
+        "rejected": 7
+      },
+      "ark43-endpoints": {
+        "solver_seconds_median": 0.012092125,
+        "phase_seconds_median": {
+          "caller_setup": 2.667e-05,
+          "integration_api": 0.012091865,
+          "model_setup": 7.6954e-05,
+          "post_output": 5e-08,
+          "validation": 1.724e-06
+        },
+        "error_range": [
+          3.06108488272777e-07,
+          3.06108488272777e-07
+        ],
+        "accepted": 836,
+        "rejected": 7
+      }
+    },
+    {
+      "id": "H04_q12_fresh",
+      "case": "H04",
+      "q": 12,
+      "lifecycle": "fresh",
+      "arms": [
+        "ark43-full",
+        "ark43-sampled"
+      ],
+      "ratio_orientation": "ark43-full / ark43-sampled",
+      "paired_speed_ratio": 1.1739804811983259,
+      "paired_speed_ratio_ci95": [
+        1.1614258490721074,
+        1.1858253454864307
+      ],
+      "strict_same_error_gates": [
+        {
+          "target": 0.0001,
+          "reference_proxy": 1.2675138462824437e-11,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000069062686887,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-06,
+          "reference_proxy": 1.2675138462824437e-11,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000069062686887,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-08,
+          "reference_proxy": 1.2675138462824437e-11,
+          "within_target": false,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000069062686887,
+          "ratio_valid": true,
+          "eligible": false
+        }
+      ],
+      "timing_admitted": true,
+      "bitwise_state_work_parity": true,
+      "ark43-full": {
+        "solver_seconds_median": 0.014531991999999999,
+        "phase_seconds_median": {
+          "caller_setup": 2.4697e-05,
+          "integration_api": 0.014327247,
+          "model_setup": 7.5843e-05,
+          "post_output": 0.000184998,
+          "validation": 2.725e-06
+        },
+        "error_range": [
+          3.670745151612143e-07,
+          3.670745151612143e-07
+        ],
+        "accepted": 836,
+        "rejected": 7
+      },
+      "ark43-sampled": {
+        "solver_seconds_median": 0.012372822,
+        "phase_seconds_median": {
+          "caller_setup": 2.664e-05,
+          "integration_api": 0.012336063,
+          "model_setup": 8.2205e-05,
+          "post_output": 5.771e-06,
+          "validation": 4.999e-06
+        },
+        "error_range": [
+          3.670745151612143e-07,
+          3.670745151612143e-07
+        ],
+        "accepted": 836,
+        "rejected": 7
+      }
+    },
+    {
+      "id": "H04_q12_reuse",
+      "case": "H04",
+      "q": 12,
+      "lifecycle": "reuse",
+      "arms": [
+        "ark43-full",
+        "ark43-sampled"
+      ],
+      "ratio_orientation": "ark43-full / ark43-sampled",
+      "paired_speed_ratio": 1.1702681377511335,
+      "paired_speed_ratio_ci95": [
+        1.1628120518636411,
+        1.1837651811765881
+      ],
+      "strict_same_error_gates": [
+        {
+          "target": 0.0001,
+          "reference_proxy": 1.2675138462824437e-11,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000069062686887,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-06,
+          "reference_proxy": 1.2675138462824437e-11,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000069062686887,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-08,
+          "reference_proxy": 1.2675138462824437e-11,
+          "within_target": false,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000069062686887,
+          "ratio_valid": true,
+          "eligible": false
+        }
+      ],
+      "timing_admitted": true,
+      "bitwise_state_work_parity": true,
+      "ark43-full": {
+        "solver_seconds_median": 0.014546531000000001,
+        "phase_seconds_median": {
+          "caller_setup": 2.6449e-05,
+          "integration_api": 0.0143975,
+          "model_setup": 7.5181e-05,
+          "post_output": 0.000148078,
+          "validation": 2.284e-06
+        },
+        "error_range": [
+          3.670745151612143e-07,
+          3.670745151612143e-07
+        ],
+        "accepted": 836,
+        "rejected": 7
+      },
+      "ark43-sampled": {
+        "solver_seconds_median": 0.012358416,
+        "phase_seconds_median": {
+          "caller_setup": 2.4667e-05,
+          "integration_api": 0.012358366,
+          "model_setup": 7.5272e-05,
+          "post_output": 8e-08,
+          "validation": 2.174e-06
+        },
+        "error_range": [
+          3.670745151612143e-07,
+          3.670745151612143e-07
+        ],
+        "accepted": 836,
+        "rejected": 7
+      }
+    },
+    {
+      "id": "H08_q2_fresh",
+      "case": "H08",
+      "q": 2,
+      "lifecycle": "fresh",
+      "arms": [
+        "ark43-full",
+        "ark43-endpoints"
+      ],
+      "ratio_orientation": "ark43-full / ark43-endpoints",
+      "paired_speed_ratio": 1.0136421641673483,
+      "paired_speed_ratio_ci95": [
+        1.0117893851668611,
+        1.019728842059869
+      ],
+      "strict_same_error_gates": [
+        {
+          "target": 0.0001,
+          "reference_proxy": 3.851722180935185e-13,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.00005797352626,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-06,
+          "reference_proxy": 3.851722180935185e-13,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.00005797352626,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-08,
+          "reference_proxy": 3.851722180935185e-13,
+          "within_target": false,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.00005797352626,
+          "ratio_valid": true,
+          "eligible": false
+        }
+      ],
+      "timing_admitted": true,
+      "bitwise_state_work_parity": true,
+      "ark43-full": {
+        "solver_seconds_median": 0.027384306,
+        "phase_seconds_median": {
+          "caller_setup": 0.001171182,
+          "integration_api": 0.026232641,
+          "model_setup": 0.000966246,
+          "post_output": 8.486e-06,
+          "validation": 4.779e-06
+        },
+        "error_range": [
+          1.3288250960021704e-08,
+          1.3288250960021704e-08
+        ],
+        "accepted": 15,
+        "rejected": 0
+      },
+      "ark43-endpoints": {
+        "solver_seconds_median": 0.026947505,
+        "phase_seconds_median": {
+          "caller_setup": 0.001185158,
+          "integration_api": 0.025787514,
+          "model_setup": 0.000945448,
+          "post_output": 8.005e-06,
+          "validation": 4.809e-06
+        },
+        "error_range": [
+          1.3288250960021704e-08,
+          1.3288250960021704e-08
+        ],
+        "accepted": 15,
+        "rejected": 0
+      }
+    },
+    {
+      "id": "H08_q2_reuse",
+      "case": "H08",
+      "q": 2,
+      "lifecycle": "reuse",
+      "arms": [
+        "ark43-full",
+        "ark43-endpoints"
+      ],
+      "ratio_orientation": "ark43-full / ark43-endpoints",
+      "paired_speed_ratio": 1.0033870221628953,
+      "paired_speed_ratio_ci95": [
+        0.9958820998226079,
+        1.0161277630246526
+      ],
+      "strict_same_error_gates": [
+        {
+          "target": 0.0001,
+          "reference_proxy": 3.851722180935185e-13,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.00005797352626,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-06,
+          "reference_proxy": 3.851722180935185e-13,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.00005797352626,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-08,
+          "reference_proxy": 3.851722180935185e-13,
+          "within_target": false,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.00005797352626,
+          "ratio_valid": true,
+          "eligible": false
+        }
+      ],
+      "timing_admitted": true,
+      "bitwise_state_work_parity": true,
+      "ark43-full": {
+        "solver_seconds_median": 0.024412438,
+        "phase_seconds_median": {
+          "caller_setup": 0.001193364,
+          "integration_api": 0.024409453,
+          "model_setup": 0.000976486,
+          "post_output": 2.564e-06,
+          "validation": 4.489e-06
+        },
+        "error_range": [
+          1.3288250960021704e-08,
+          1.3288250960021704e-08
+        ],
+        "accepted": 15,
+        "rejected": 0
+      },
+      "ark43-endpoints": {
+        "solver_seconds_median": 0.024310897999999997,
+        "phase_seconds_median": {
+          "caller_setup": 0.001222659,
+          "integration_api": 0.024310758,
+          "model_setup": 0.000977538,
+          "post_output": 1.6e-07,
+          "validation": 4.458e-06
+        },
+        "error_range": [
+          1.3288250960021704e-08,
+          1.3288250960021704e-08
+        ],
+        "accepted": 15,
+        "rejected": 0
+      }
+    },
+    {
+      "id": "H08_q12_fresh",
+      "case": "H08",
+      "q": 12,
+      "lifecycle": "fresh",
+      "arms": [
+        "ark43-full",
+        "ark43-sampled"
+      ],
+      "ratio_orientation": "ark43-full / ark43-sampled",
+      "paired_speed_ratio": 1.0149329140748795,
+      "paired_speed_ratio_ci95": [
+        1.0120664253473566,
+        1.0164129676677072
+      ],
+      "strict_same_error_gates": [
+        {
+          "target": 0.0001,
+          "reference_proxy": 3.851722180935185e-13,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.00002282735459,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-06,
+          "reference_proxy": 3.851722180935185e-13,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.00002282735459,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-08,
+          "reference_proxy": 3.851722180935185e-13,
+          "within_target": false,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.00002282735459,
+          "ratio_valid": true,
+          "eligible": false
+        }
+      ],
+      "timing_admitted": true,
+      "bitwise_state_work_parity": true,
+      "ark43-full": {
+        "solver_seconds_median": 0.028044789,
+        "phase_seconds_median": {
+          "caller_setup": 0.001221246,
+          "integration_api": 0.02678998,
+          "model_setup": 0.000994831,
+          "post_output": 3.5016e-05,
+          "validation": 1.4898e-05
+        },
+        "error_range": [
+          3.374693399565669e-08,
+          3.374693399565669e-08
+        ],
+        "accepted": 15,
+        "rejected": 0
+      },
+      "ark43-sampled": {
+        "solver_seconds_median": 0.027509583,
+        "phase_seconds_median": {
+          "caller_setup": 0.001199776,
+          "integration_api": 0.026296532,
+          "model_setup": 0.000995872,
+          "post_output": 7.424e-06,
+          "validation": 1.5248e-05
+        },
+        "error_range": [
+          3.374693399565669e-08,
+          3.374693399565669e-08
+        ],
+        "accepted": 15,
+        "rejected": 0
+      }
+    },
+    {
+      "id": "H08_q12_reuse",
+      "case": "H08",
+      "q": 12,
+      "lifecycle": "reuse",
+      "arms": [
+        "ark43-full",
+        "ark43-sampled"
+      ],
+      "ratio_orientation": "ark43-full / ark43-sampled",
+      "paired_speed_ratio": 1.0025510974404268,
+      "paired_speed_ratio_ci95": [
+        0.9998927176630237,
+        1.0044533570975676
+      ],
+      "strict_same_error_gates": [
+        {
+          "target": 0.0001,
+          "reference_proxy": 3.851722180935185e-13,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.00002282735459,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-06,
+          "reference_proxy": 3.851722180935185e-13,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.00002282735459,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-08,
+          "reference_proxy": 3.851722180935185e-13,
+          "within_target": false,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.00002282735459,
+          "ratio_valid": true,
+          "eligible": false
+        }
+      ],
+      "timing_admitted": true,
+      "bitwise_state_work_parity": true,
+      "ark43-full": {
+        "solver_seconds_median": 0.025144055,
+        "phase_seconds_median": {
+          "caller_setup": 0.00118066,
+          "integration_api": 0.02511488,
+          "model_setup": 0.000942141,
+          "post_output": 2.3434e-05,
+          "validation": 1.4968e-05
+        },
+        "error_range": [
+          3.374693399565669e-08,
+          3.374693399565669e-08
+        ],
+        "accepted": 15,
+        "rejected": 0
+      },
+      "ark43-sampled": {
+        "solver_seconds_median": 0.025120631,
+        "phase_seconds_median": {
+          "caller_setup": 0.001181151,
+          "integration_api": 0.025120571,
+          "model_setup": 0.000938294,
+          "post_output": 1.2e-07,
+          "validation": 1.5479e-05
+        },
+        "error_range": [
+          3.374693399565669e-08,
+          3.374693399565669e-08
+        ],
+        "accepted": 15,
+        "rejected": 0
+      }
+    },
+    {
+      "id": "IMEX-1_q2_fresh",
+      "case": "IMEX-1",
+      "q": 2,
+      "lifecycle": "fresh",
+      "arms": [
+        "ark43-full",
+        "ark43-endpoints"
+      ],
+      "ratio_orientation": "ark43-full / ark43-endpoints",
+      "paired_speed_ratio": 1.2268391388392939,
+      "paired_speed_ratio_ci95": [
+        1.2174013399109607,
+        1.2396760381449288
+      ],
+      "strict_same_error_gates": [
+        {
+          "target": 0.0001,
+          "reference_proxy": 1.2903575809036334e-13,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.0000834936341296,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-06,
+          "reference_proxy": 1.2903575809036334e-13,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.0000834936341296,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-08,
+          "reference_proxy": 1.2903575809036334e-13,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.0000834936341296,
+          "ratio_valid": true,
+          "eligible": true
+        }
+      ],
+      "timing_admitted": true,
+      "bitwise_state_work_parity": true,
+      "ark43-full": {
+        "solver_seconds_median": 0.028647763000000003,
+        "phase_seconds_median": {
+          "caller_setup": 0.000518685,
+          "integration_api": 0.027516166,
+          "model_setup": 0.008766442,
+          "post_output": 0.000614686,
+          "validation": 2.2943e-05
+        },
+        "error_range": [
+          3.091041521133627e-09,
+          3.091041521133627e-09
+        ],
+        "accepted": 22,
+        "rejected": 0
+      },
+      "ark43-endpoints": {
+        "solver_seconds_median": 0.023221791999999998,
+        "phase_seconds_median": {
+          "caller_setup": 0.000528233,
+          "integration_api": 0.022679242,
+          "model_setup": 0.008938165,
+          "post_output": 3.01e-07,
+          "validation": 2.3044e-05
+        },
+        "error_range": [
+          3.091041521133627e-09,
+          3.091041521133627e-09
+        ],
+        "accepted": 22,
+        "rejected": 0
+      }
+    },
+    {
+      "id": "IMEX-1_q2_reuse",
+      "case": "IMEX-1",
+      "q": 2,
+      "lifecycle": "reuse",
+      "arms": [
+        "ark43-full",
+        "ark43-endpoints"
+      ],
+      "ratio_orientation": "ark43-full / ark43-endpoints",
+      "paired_speed_ratio": 1.3148358940155271,
+      "paired_speed_ratio_ci95": [
+        1.2856578066003237,
+        1.536807575646319
+      ],
+      "strict_same_error_gates": [
+        {
+          "target": 0.0001,
+          "reference_proxy": 1.2903575809036334e-13,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.0000834936341296,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-06,
+          "reference_proxy": 1.2903575809036334e-13,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.0000834936341296,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-08,
+          "reference_proxy": 1.2903575809036334e-13,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.0000834936341296,
+          "ratio_valid": true,
+          "eligible": true
+        }
+      ],
+      "timing_admitted": true,
+      "bitwise_state_work_parity": true,
+      "ark43-full": {
+        "solver_seconds_median": 0.029404826999999998,
+        "phase_seconds_median": {
+          "caller_setup": 0.000531479,
+          "integration_api": 0.028976071,
+          "model_setup": 0.00897788,
+          "post_output": 0.000433315,
+          "validation": 2.3444e-05
+        },
+        "error_range": [
+          3.091041521133627e-09,
+          3.091041521133627e-09
+        ],
+        "accepted": 22,
+        "rejected": 0
+      },
+      "ark43-endpoints": {
+        "solver_seconds_median": 0.022704389,
+        "phase_seconds_median": {
+          "caller_setup": 0.000538422,
+          "integration_api": 0.022704349,
+          "model_setup": 0.008619807,
+          "post_output": 4.1e-08,
+          "validation": 2.2743e-05
+        },
+        "error_range": [
+          3.091041521133627e-09,
+          3.091041521133627e-09
+        ],
+        "accepted": 22,
+        "rejected": 0
+      }
+    },
+    {
+      "id": "IMEX-1_q12_fresh",
+      "case": "IMEX-1",
+      "q": 12,
+      "lifecycle": "fresh",
+      "arms": [
+        "ark43-full",
+        "ark43-sampled"
+      ],
+      "ratio_orientation": "ark43-full / ark43-sampled",
+      "paired_speed_ratio": 1.2132014250097853,
+      "paired_speed_ratio_ci95": [
+        1.1498294552879034,
+        1.8352422201373546
+      ],
+      "strict_same_error_gates": [
+        {
+          "target": 0.0001,
+          "reference_proxy": 1.2903575809036334e-13,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000020183622654,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-06,
+          "reference_proxy": 1.2903575809036334e-13,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000020183622654,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-08,
+          "reference_proxy": 1.2903575809036334e-13,
+          "within_target": false,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000020183622654,
+          "ratio_valid": true,
+          "eligible": false
+        }
+      ],
+      "timing_admitted": true,
+      "bitwise_state_work_parity": true,
+      "ark43-full": {
+        "solver_seconds_median": 0.028638537999999998,
+        "phase_seconds_median": {
+          "caller_setup": 0.000471036,
+          "integration_api": 0.026988525,
+          "model_setup": 0.008900164,
+          "post_output": 0.001145273,
+          "validation": 0.000102813
+        },
+        "error_range": [
+          1.2786313191123874e-08,
+          1.2786313191123874e-08
+        ],
+        "accepted": 22,
+        "rejected": 0
+      },
+      "ark43-sampled": {
+        "solver_seconds_median": 0.015861112,
+        "phase_seconds_median": {
+          "caller_setup": 0.000383752,
+          "integration_api": 0.015485957,
+          "model_setup": 0.005825684,
+          "post_output": 2.865e-06,
+          "validation": 5.4232e-05
+        },
+        "error_range": [
+          1.2786313191123874e-08,
+          1.2786313191123874e-08
+        ],
+        "accepted": 22,
+        "rejected": 0
+      }
+    },
+    {
+      "id": "IMEX-1_q12_reuse",
+      "case": "IMEX-1",
+      "q": 12,
+      "lifecycle": "reuse",
+      "arms": [
+        "ark43-full",
+        "ark43-sampled"
+      ],
+      "ratio_orientation": "ark43-full / ark43-sampled",
+      "paired_speed_ratio": 1.244930622510032,
+      "paired_speed_ratio_ci95": [
+        1.236834958565191,
+        1.2814597897658988
+      ],
+      "strict_same_error_gates": [
+        {
+          "target": 0.0001,
+          "reference_proxy": 1.2903575809036334e-13,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000020183622654,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-06,
+          "reference_proxy": 1.2903575809036334e-13,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000020183622654,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-08,
+          "reference_proxy": 1.2903575809036334e-13,
+          "within_target": false,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.000020183622654,
+          "ratio_valid": true,
+          "eligible": false
+        }
+      ],
+      "timing_admitted": true,
+      "bitwise_state_work_parity": true,
+      "ark43-full": {
+        "solver_seconds_median": 0.02899049,
+        "phase_seconds_median": {
+          "caller_setup": 0.000520649,
+          "integration_api": 0.028349044,
+          "model_setup": 0.008868495,
+          "post_output": 0.000601631,
+          "validation": 0.000103464
+        },
+        "error_range": [
+          1.2786313191123874e-08,
+          1.2786313191123874e-08
+        ],
+        "accepted": 22,
+        "rejected": 0
+      },
+      "ark43-sampled": {
+        "solver_seconds_median": 0.023374971,
+        "phase_seconds_median": {
+          "caller_setup": 0.000519618,
+          "integration_api": 0.023374801,
+          "model_setup": 0.008431192,
+          "post_output": 1.1e-07,
+          "validation": 9.4638e-05
+        },
+        "error_range": [
+          1.2786313191123874e-08,
+          1.2786313191123874e-08
+        ],
+        "accepted": 22,
+        "rejected": 0
+      }
+    },
+    {
+      "id": "H04_k1_reset_q12_fresh",
+      "case": "H04",
+      "q": 12,
+      "lifecycle": "fresh",
+      "arms": [
+        "k1-sampled",
+        "reset-sampled"
+      ],
+      "ratio_orientation": "k1-sampled / reset-sampled",
+      "paired_speed_ratio": 1.1456122465971779,
+      "paired_speed_ratio_ci95": [
+        1.1436005117143764,
+        1.1483637528777064
+      ],
+      "strict_same_error_gates": [
+        {
+          "target": 0.0001,
+          "reference_proxy": 1.2675138462824437e-11,
+          "within_target": true,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.0002803897706773,
+          "ratio_valid": true,
+          "eligible": true
+        },
+        {
+          "target": 1e-06,
+          "reference_proxy": 1.2675138462824437e-11,
+          "within_target": false,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.0002803897706773,
+          "ratio_valid": true,
+          "eligible": false
+        },
+        {
+          "target": 1e-08,
+          "reference_proxy": 1.2675138462824437e-11,
+          "within_target": false,
+          "reference_resolved": true,
+          "positive_lower_error": true,
+          "upper_lower_ratio": 1.0002803897706773,
+          "ratio_valid": true,
+          "eligible": false
+        }
+      ],
+      "timing_admitted": true,
+      "bitwise_state_work_parity": false,
+      "k1-sampled": {
+        "solver_seconds_median": 0.009474215000000001,
+        "phase_seconds_median": {
+          "caller_setup": 4.4624e-05,
+          "integration_api": 0.00942943,
+          "model_setup": 7.6563e-05,
+          "post_output": 1.8e-07,
+          "validation": 2.515e-06
+        },
+        "error_range": [
+          4.7866938163260205e-05,
+          4.7866938163260205e-05
+        ],
+        "accepted": 251,
+        "rejected": 0
+      },
+      "reset-sampled": {
+        "solver_seconds_median": 0.008252105999999999,
+        "phase_seconds_median": {
+          "caller_setup": 4.4824e-05,
+          "integration_api": 0.008200569,
+          "model_setup": 7.8537e-05,
+          "post_output": 1.31e-07,
+          "validation": 2.395e-06
+        },
+        "error_range": [
+          4.7853545872337875e-05,
+          4.7853545872337875e-05
+        ],
+        "accepted": 251,
+        "rejected": 0
+      }
+    }
+  ],
+  "strata": [
+    {
+      "q": 2,
+      "lifecycle": "fresh",
+      "case_count": 4,
+      "cases": [
+        "H01",
+        "H04",
+        "H08",
+        "IMEX-1"
+      ],
+      "case_balanced_median_ratio": 1.1163191557655932,
+      "hierarchical_ci95": [
+        1.0130834356431797,
+        1.225647222142361
+      ],
+      "scope": "shared-host selected-case diagnostic; same output and lifecycle only"
+    },
+    {
+      "q": 2,
+      "lifecycle": "reuse",
+      "case_count": 4,
+      "cases": [
+        "H01",
+        "H04",
+        "H08",
+        "IMEX-1"
+      ],
+      "case_balanced_median_ratio": 1.130918292370011,
+      "hierarchical_ci95": [
+        1.0033581345734728,
+        1.3072781122896635
+      ],
+      "scope": "shared-host selected-case diagnostic; same output and lifecycle only"
+    },
+    {
+      "q": 12,
+      "lifecycle": "fresh",
+      "case_count": 4,
+      "cases": [
+        "H01",
+        "H04",
+        "H08",
+        "IMEX-1"
+      ],
+      "case_balanced_median_ratio": 1.1097893850853715,
+      "hierarchical_ci95": [
+        1.0151612894855917,
+        1.20773332077724
+      ],
+      "scope": "shared-host selected-case diagnostic; same output and lifecycle only"
+    },
+    {
+      "q": 12,
+      "lifecycle": "reuse",
+      "case_count": 4,
+      "cases": [
+        "H01",
+        "H04",
+        "H08",
+        "IMEX-1"
+      ],
+      "case_balanced_median_ratio": 1.0947051797154128,
+      "hierarchical_ci95": [
+        1.0012357607274327,
+        1.2426204801477105
+      ],
+      "scope": "shared-host selected-case diagnostic; same output and lifecycle only"
+    }
+  ],
+  "q12_allocation": [
+    {
+      "case": "H01",
+      "life": "fresh",
+      "arm": "ark43-full",
+      "run_id": "0621_H01_ark43-full_q12_fresh_allocation",
+      "phases_charged": [
+        "caller_setup",
+        "integration_api",
+        "post_output"
+      ],
+      "calls": 100,
+      "bytes": 75911
+    },
+    {
+      "case": "H01",
+      "life": "fresh",
+      "arm": "ark43-sampled",
+      "run_id": "0623_H01_ark43-sampled_q12_fresh_allocation",
+      "phases_charged": [
+        "caller_setup",
+        "integration_api",
+        "post_output"
+      ],
+      "calls": 94,
+      "bytes": 26447
+    },
+    {
+      "case": "H01",
+      "life": "reuse",
+      "arm": "ark43-full",
+      "run_id": "0625_H01_ark43-full_q12_reuse_allocation",
+      "phases_charged": [
+        "integration_api",
+        "post_output"
+      ],
+      "calls": 33,
+      "bytes": 54495
+    },
+    {
+      "case": "H01",
+      "life": "reuse",
+      "arm": "ark43-sampled",
+      "run_id": "0627_H01_ark43-sampled_q12_reuse_allocation",
+      "phases_charged": [
+        "integration_api",
+        "post_output"
+      ],
+      "calls": 27,
+      "bytes": 5031
+    },
+    {
+      "case": "H04",
+      "life": "fresh",
+      "arm": "ark43-full",
+      "run_id": "0637_H04_ark43-full_q12_fresh_allocation",
+      "phases_charged": [
+        "caller_setup",
+        "integration_api",
+        "post_output"
+      ],
+      "calls": 129,
+      "bytes": 4293527
+    },
+    {
+      "case": "H04",
+      "life": "fresh",
+      "arm": "ark43-sampled",
+      "run_id": "0639_H04_ark43-sampled_q12_fresh_allocation",
+      "phases_charged": [
+        "caller_setup",
+        "integration_api",
+        "post_output"
+      ],
+      "calls": 98,
+      "bytes": 51327
+    },
+    {
+      "case": "H04",
+      "life": "reuse",
+      "arm": "ark43-full",
+      "run_id": "0641_H04_ark43-full_q12_reuse_allocation",
+      "phases_charged": [
+        "integration_api",
+        "post_output"
+      ],
+      "calls": 58,
+      "bytes": 4251583
+    },
+    {
+      "case": "H04",
+      "life": "reuse",
+      "arm": "ark43-sampled",
+      "run_id": "0643_H04_ark43-sampled_q12_reuse_allocation",
+      "phases_charged": [
+        "integration_api",
+        "post_output"
+      ],
+      "calls": 27,
+      "bytes": 9383
+    },
+    {
+      "case": "H08",
+      "life": "fresh",
+      "arm": "ark43-full",
+      "run_id": "0653_H08_ark43-full_q12_fresh_allocation",
+      "phases_charged": [
+        "caller_setup",
+        "integration_api",
+        "post_output"
+      ],
+      "calls": 5842,
+      "bytes": 15043245
+    },
+    {
+      "case": "H08",
+      "life": "fresh",
+      "arm": "ark43-sampled",
+      "run_id": "0655_H08_ark43-sampled_q12_fresh_allocation",
+      "phases_charged": [
+        "caller_setup",
+        "integration_api",
+        "post_output"
+      ],
+      "calls": 5841,
+      "bytes": 14543237
+    },
+    {
+      "case": "H08",
+      "life": "reuse",
+      "arm": "ark43-full",
+      "run_id": "0657_H08_ark43-full_q12_reuse_allocation",
+      "phases_charged": [
+        "integration_api",
+        "post_output"
+      ],
+      "calls": 4903,
+      "bytes": 7632125
+    },
+    {
+      "case": "H08",
+      "life": "reuse",
+      "arm": "ark43-sampled",
+      "run_id": "0659_H08_ark43-sampled_q12_reuse_allocation",
+      "phases_charged": [
+        "integration_api",
+        "post_output"
+      ],
+      "calls": 4902,
+      "bytes": 7132117
+    },
+    {
+      "case": "IMEX-1",
+      "life": "fresh",
+      "arm": "ark43-full",
+      "run_id": "0669_IMEX-1_ark43-full_q12_fresh_allocation",
+      "phases_charged": [
+        "caller_setup",
+        "integration_api",
+        "post_output"
+      ],
+      "calls": 113,
+      "bytes": 15552471
+    },
+    {
+      "case": "IMEX-1",
+      "life": "fresh",
+      "arm": "ark43-sampled",
+      "run_id": "0671_IMEX-1_ark43-sampled_q12_fresh_allocation",
+      "phases_charged": [
+        "caller_setup",
+        "integration_api",
+        "post_output"
+      ],
+      "calls": 107,
+      "bytes": 2969247
+    },
+    {
+      "case": "IMEX-1",
+      "life": "reuse",
+      "arm": "ark43-full",
+      "run_id": "0673_IMEX-1_ark43-full_q12_reuse_allocation",
+      "phases_charged": [
+        "integration_api",
+        "post_output"
+      ],
+      "calls": 33,
+      "bytes": 13698015
+    },
+    {
+      "case": "IMEX-1",
+      "life": "reuse",
+      "arm": "ark43-sampled",
+      "run_id": "0675_IMEX-1_ark43-sampled_q12_reuse_allocation",
+      "phases_charged": [
+        "integration_api",
+        "post_output"
+      ],
+      "calls": 27,
+      "bytes": 1114791
+    }
+  ],
+  "q12_storage": [
+    {
+      "case": "H01",
+      "n": 32,
+      "accepted": 29,
+      "full": {
+        "coefficient_capacity": 3072,
+        "dimension": 32,
+        "payload_capacity_bytes": 33552,
+        "payload_len_bytes": 30192,
+        "segments": 29,
+        "state_capacity": 1088,
+        "time_capacity": 34
+      },
+      "sampled": {
+        "accepted_intervals": 29,
+        "coefficient_builds": 10,
+        "coefficient_scratch_capacity_bytes": 768,
+        "emitted_samples": 12,
+        "observation_capacity_bytes": 3168,
+        "peak_pending_samples": 1,
+        "requested_samples": 12,
+        "retained_payload_bytes": 3168,
+        "retained_segments": 0,
+        "row_metadata_capacity_bytes": 288
+      }
+    },
+    {
+      "case": "H04",
+      "n": 64,
+      "accepted": 836,
+      "full": {
+        "coefficient_capacity": 196608,
+        "dimension": 64,
+        "payload_capacity_bytes": 2138624,
+        "payload_len_bytes": 1719336,
+        "segments": 836,
+        "state_capacity": 69632,
+        "time_capacity": 1088
+      },
+      "sampled": {
+        "accepted_intervals": 836,
+        "coefficient_builds": 10,
+        "coefficient_scratch_capacity_bytes": 1536,
+        "emitted_samples": 12,
+        "observation_capacity_bytes": 6240,
+        "peak_pending_samples": 1,
+        "requested_samples": 12,
+        "retained_payload_bytes": 6240,
+        "retained_segments": 0,
+        "row_metadata_capacity_bytes": 288
+      }
+    },
+    {
+      "case": "H08",
+      "n": 1008,
+      "accepted": 15,
+      "full": {
+        "coefficient_capacity": 48384,
+        "dimension": 1008,
+        "payload_capacity_bytes": 524296,
+        "payload_len_bytes": 492032,
+        "segments": 15,
+        "state_capacity": 17136,
+        "time_capacity": 17
+      },
+      "sampled": {
+        "accepted_intervals": 15,
+        "coefficient_builds": 10,
+        "coefficient_scratch_capacity_bytes": 24192,
+        "emitted_samples": 12,
+        "observation_capacity_bytes": 96864,
+        "peak_pending_samples": 1,
+        "requested_samples": 12,
+        "retained_payload_bytes": 96864,
+        "retained_segments": 0,
+        "row_metadata_capacity_bytes": 288
+      }
+    },
+    {
+      "case": "IMEX-1",
+      "n": 8192,
+      "accepted": 22,
+      "full": {
+        "coefficient_capacity": 786432,
+        "dimension": 8192,
+        "payload_capacity_bytes": 8519952,
+        "payload_len_bytes": 5832888,
+        "segments": 22,
+        "state_capacity": 278528,
+        "time_capacity": 34
+      },
+      "sampled": {
+        "accepted_intervals": 22,
+        "coefficient_builds": 10,
+        "coefficient_scratch_capacity_bytes": 196608,
+        "emitted_samples": 12,
+        "observation_capacity_bytes": 786528,
+        "peak_pending_samples": 2,
+        "requested_samples": 12,
+        "retained_payload_bytes": 786528,
+        "retained_segments": 0,
+        "row_metadata_capacity_bytes": 288
+      }
+    }
+  ],
+  "q12_fresh_callbacks": [
+    {
+      "case": "H01",
+      "arm": "ark43-sampled",
+      "run_id": "0622_H01_ark43-sampled_q12_fresh_callbacks",
+      "integration_seconds": 0.000382129,
+      "components": {
+        "explicit_rhs": {
+          "calls": 174,
+          "failures": 0,
+          "seconds": 9.3565e-05
+        },
+        "full_jvp": null,
+        "full_rhs": null,
+        "partial_time_rhs": null,
+        "prepare_shifted": {
+          "calls": 29,
+          "failures": 0,
+          "seconds": 5.9031000000000005e-05
+        },
+        "solve_shifted": {
+          "calls": 145,
+          "failures": 0,
+          "seconds": 6.9843e-05
+        },
+        "top_level_l_apply": {
+          "calls": 29,
+          "failures": 0,
+          "seconds": 4.8100000000000005e-06
+        }
+      },
+      "residual_seconds": 0.00015487999999999998
+    },
+    {
+      "case": "H04",
+      "arm": "ark43-sampled",
+      "run_id": "0638_H04_ark43-sampled_q12_fresh_callbacks",
+      "integration_seconds": 0.007339089,
+      "components": {
+        "explicit_rhs": {
+          "calls": 5058,
+          "failures": 0,
+          "seconds": 0.0005841850000000001
+        },
+        "full_jvp": null,
+        "full_rhs": null,
+        "partial_time_rhs": null,
+        "prepare_shifted": {
+          "calls": 843,
+          "failures": 0,
+          "seconds": 0.001584186
+        },
+        "solve_shifted": {
+          "calls": 4215,
+          "failures": 0,
+          "seconds": 0.001381873
+        },
+        "top_level_l_apply": {
+          "calls": 843,
+          "failures": 0,
+          "seconds": 0.000124559
+        }
+      },
+      "residual_seconds": 0.0036642859999999997
+    },
+    {
+      "case": "H08",
+      "arm": "ark43-sampled",
+      "run_id": "0654_H08_ark43-sampled_q12_fresh_callbacks",
+      "integration_seconds": 0.026425748,
+      "components": {
+        "explicit_rhs": {
+          "calls": 90,
+          "failures": 0,
+          "seconds": 0.000411135
+        },
+        "full_jvp": null,
+        "full_rhs": null,
+        "partial_time_rhs": null,
+        "prepare_shifted": {
+          "calls": 15,
+          "failures": 0,
+          "seconds": 0.018709393
+        },
+        "solve_shifted": {
+          "calls": 75,
+          "failures": 0,
+          "seconds": 0.00558561
+        },
+        "top_level_l_apply": {
+          "calls": 15,
+          "failures": 0,
+          "seconds": 9.238200000000001e-05
+        }
+      },
+      "residual_seconds": 0.001627227999999998
+    },
+    {
+      "case": "IMEX-1",
+      "arm": "ark43-sampled",
+      "run_id": "0670_IMEX-1_ark43-sampled_q12_fresh_callbacks",
+      "integration_seconds": 0.024550803,
+      "components": {
+        "explicit_rhs": {
+          "calls": 132,
+          "failures": 0,
+          "seconds": 0.00031823
+        },
+        "full_jvp": null,
+        "full_rhs": null,
+        "partial_time_rhs": null,
+        "prepare_shifted": {
+          "calls": 22,
+          "failures": 0,
+          "seconds": 3.3640000000000003e-06
+        },
+        "solve_shifted": {
+          "calls": 110,
+          "failures": 0,
+          "seconds": 0.005069465
+        },
+        "top_level_l_apply": {
+          "calls": 22,
+          "failures": 0,
+          "seconds": 0.0007441380000000001
+        }
+      },
+      "residual_seconds": 0.018415606
+    },
+    {
+      "case": "H04",
+      "arm": "k1-sampled",
+      "run_id": "0676_H04_k1-sampled_q12_fresh_callbacks",
+      "integration_seconds": 0.006351132,
+      "components": {
+        "explicit_rhs": {
+          "calls": 1506,
+          "failures": 0,
+          "seconds": 0.000191702
+        },
+        "full_jvp": null,
+        "full_rhs": null,
+        "partial_time_rhs": null,
+        "prepare_shifted": {
+          "calls": 251,
+          "failures": 0,
+          "seconds": 0.0008109590000000001
+        },
+        "solve_shifted": {
+          "calls": 1255,
+          "failures": 0,
+          "seconds": 0.0041196
+        },
+        "top_level_l_apply": {
+          "calls": 251,
+          "failures": 0,
+          "seconds": 3.9784000000000004e-05
+        }
+      },
+      "residual_seconds": 0.0011890869999999993
+    },
+    {
+      "case": "H04",
+      "arm": "reset-sampled",
+      "run_id": "0678_H04_reset-sampled_q12_fresh_callbacks",
+      "integration_seconds": 0.00537666,
+      "components": {
+        "explicit_rhs": {
+          "calls": 1506,
+          "failures": 0,
+          "seconds": 0.00017793500000000002
+        },
+        "full_jvp": null,
+        "full_rhs": null,
+        "partial_time_rhs": null,
+        "prepare_shifted": {
+          "calls": 251,
+          "failures": 0,
+          "seconds": 6.792e-06
+        },
+        "solve_shifted": {
+          "calls": 1255,
+          "failures": 0,
+          "seconds": 0.003987254
+        },
+        "top_level_l_apply": {
+          "calls": 251,
+          "failures": 0,
+          "seconds": 3.9133e-05
+        }
+      },
+      "residual_seconds": 0.001165546
+    }
+  ],
+  "k1_reset_work": {
+    "k1-sampled": {
+      "accepted_steps": 251,
+      "jvp_calls": 5133,
+      "jvp_vectors": 5133,
+      "linear_iterations": 2327,
+      "linear_matvec_vectors": 5069,
+      "linear_matvecs": 5069,
+      "linear_solves": 1255,
+      "orthogonalization_inner_products": 27730,
+      "orthogonalization_vector_updates": 44085,
+      "recycle_cross_operator_refreshes": 232,
+      "recycle_projection_calls": 1236,
+      "recycle_refresh_matvecs": 64,
+      "recycle_same_operator_uses": 1236,
+      "recycle_updates": 1951,
+      "recycle_vectors_selected": 1951,
+      "rhs_calls": 1506,
+      "rhs_evaluations": 1506
+    },
+    "reset-sampled": {
+      "accepted_steps": 251,
+      "jvp_calls": 5509,
+      "jvp_vectors": 5509,
+      "linear_iterations": 2999,
+      "linear_matvec_vectors": 5509,
+      "linear_matvecs": 5509,
+      "linear_solves": 1255,
+      "orthogonalization_inner_products": 18010,
+      "orthogonalization_vector_updates": 24285,
+      "recycle_projection_calls": 1004,
+      "recycle_same_operator_uses": 1004,
+      "recycle_updates": 1255,
+      "recycle_vectors_selected": 1255,
+      "rhs_calls": 1506,
+      "rhs_evaluations": 1506
+    }
+  },
+  "route_diagnostics": [
+    {
+      "case": "H01",
+      "arm": "dopri-clipped",
+      "q": 2,
+      "life": "fresh",
+      "repeats": 3,
+      "median_seconds": 6.1054e-05,
+      "error": 1.4188892111419245e-09,
+      "endpoint_error": 1.4188892111419245e-09,
+      "accepted": 15,
+      "rejected": 0,
+      "work": {
+        "rhs_calls": 91,
+        "linear_solves": 0,
+        "direct_factorizations": 0,
+        "jvp_calls": 0,
+        "ft_calls": 0
+      },
+      "api": {
+        "accuracy": "endpoint-local-estimate",
+        "backend_authority": "rhs_only",
+        "cache": "not_applicable",
+        "driver": "dopri5-5(4)-fsal",
+        "entry_point": "Dopri5::solve_observed",
+        "executed_options_dense_output": false,
+        "family": "dopri5",
+        "global_error_certified": false,
+        "input_options_dense_output": false,
+        "interior_error": "off",
+        "native_entry_point": "integrate_dopri5_observed",
+        "observer": "step_landings",
+        "output": "step_landings",
+        "output_can_clip_steps": true,
+        "permissions": {
+          "allow_matrix_free": false,
+          "derivatives": "forbidden",
+          "max_dense_dimension": 2048
+        }
+      },
+      "run_ids": [
+        "0680_H01_dopri-clipped_q2_fresh_plain",
+        "0681_H01_dopri-clipped_q2_fresh_plain",
+        "0682_H01_dopri-clipped_q2_fresh_plain"
+      ]
+    },
+    {
+      "case": "H01",
+      "arm": "dopri-sampled",
+      "q": 2,
+      "life": "fresh",
+      "repeats": 3,
+      "median_seconds": 9.4528e-05,
+      "error": 1.4188892111419245e-09,
+      "endpoint_error": 1.4188892111419245e-09,
+      "accepted": 15,
+      "rejected": 0,
+      "work": {
+        "rhs_calls": 91,
+        "linear_solves": 0,
+        "direct_factorizations": 0,
+        "jvp_calls": 0,
+        "ft_calls": 0
+      },
+      "api": {
+        "accuracy": "endpoint-estimate-with-unchecked-interior",
+        "backend_authority": "rhs_only",
+        "cache": "not_applicable",
+        "driver": "dopri5-5(4)-fsal",
+        "entry_point": "Dopri5::solve_dense_observed",
+        "executed_options_dense_output": false,
+        "family": "dopri5",
+        "global_error_certified": false,
+        "input_options_dense_output": false,
+        "interior_error": "off",
+        "native_entry_point": "integrate_dopri5_dense_observed",
+        "observer": "dopri_quartic",
+        "output": "requested_samples",
+        "output_can_clip_steps": false,
+        "permissions": {
+          "allow_matrix_free": false,
+          "derivatives": "forbidden",
+          "max_dense_dimension": 2048
+        }
+      },
+      "run_ids": [
+        "0685_H01_dopri-sampled_q2_fresh_plain",
+        "0686_H01_dopri-sampled_q2_fresh_plain",
+        "0687_H01_dopri-sampled_q2_fresh_plain"
+      ]
+    },
+    {
+      "case": "H01",
+      "arm": "rodas-sequential-full",
+      "q": 2,
+      "life": "fresh",
+      "repeats": 3,
+      "median_seconds": 0.000944947,
+      "error": 9.259595940111311e-10,
+      "endpoint_error": 9.259595940111311e-10,
+      "accepted": 20,
+      "rejected": 0,
+      "work": {
+        "rhs_calls": 160,
+        "linear_solves": 160,
+        "direct_factorizations": 20,
+        "jvp_calls": 0,
+        "ft_calls": 20
+      },
+      "api": {
+        "accuracy": "endpoint-estimate-with-unchecked-interior",
+        "backend_authority": "declared_sparse_jvp_assembly",
+        "cache": "not_applicable",
+        "driver": "rodas5p-sequential-dense-v2",
+        "entry_point": "integrate_adaptive_dense_observed_with_segments",
+        "executed_options_dense_output": true,
+        "family": "rodas_sequential",
+        "global_error_certified": false,
+        "input_options_dense_output": false,
+        "interior_error": "off",
+        "native_entry_point": "integrate_adaptive_dense_observed_with_segments",
+        "observer": "rodas_continuous",
+        "output": "retained_continuous",
+        "output_can_clip_steps": false,
+        "permissions": {
+          "allow_matrix_free": false,
+          "derivatives": "provided-only",
+          "max_dense_dimension": 2048
+        }
+      },
+      "run_ids": [
+        "0690_H01_rodas-sequential-full_q2_fresh_plain",
+        "0691_H01_rodas-sequential-full_q2_fresh_plain",
+        "0692_H01_rodas-sequential-full_q2_fresh_plain"
+      ]
+    },
+    {
+      "case": "H01",
+      "arm": "rodas-sequential-sampled",
+      "q": 2,
+      "life": "fresh",
+      "repeats": 3,
+      "median_seconds": 0.000922375,
+      "error": 9.259595940111311e-10,
+      "endpoint_error": 9.259595940111311e-10,
+      "accepted": 20,
+      "rejected": 0,
+      "work": {
+        "rhs_calls": 160,
+        "linear_solves": 160,
+        "direct_factorizations": 20,
+        "jvp_calls": 0,
+        "ft_calls": 20
+      },
+      "api": {
+        "accuracy": "endpoint-estimate-with-unchecked-interior",
+        "backend_authority": "declared_sparse_jvp_assembly",
+        "cache": "not_applicable",
+        "driver": "rodas5p-sequential-dense-v2",
+        "entry_point": "integrate_adaptive_dense_observed_with_partial",
+        "executed_options_dense_output": false,
+        "family": "rodas_sequential",
+        "global_error_certified": false,
+        "input_options_dense_output": false,
+        "interior_error": "off",
+        "native_entry_point": "integrate_adaptive_dense_observed_with_partial",
+        "observer": "rodas_continuous",
+        "output": "requested_samples",
+        "output_can_clip_steps": false,
+        "permissions": {
+          "allow_matrix_free": false,
+          "derivatives": "provided-only",
+          "max_dense_dimension": 2048
+        }
+      },
+      "run_ids": [
+        "0695_H01_rodas-sequential-sampled_q2_fresh_plain",
+        "0696_H01_rodas-sequential-sampled_q2_fresh_plain",
+        "0697_H01_rodas-sequential-sampled_q2_fresh_plain"
+      ]
+    },
+    {
+      "case": "H01",
+      "arm": "rodas-fast-full",
+      "q": 2,
+      "life": "fresh",
+      "repeats": 3,
+      "median_seconds": 0.000316675,
+      "error": 9.25958692296303e-10,
+      "endpoint_error": 9.25958692296303e-10,
+      "accepted": 20,
+      "rejected": 0,
+      "work": {
+        "rhs_calls": 160,
+        "linear_solves": 160,
+        "direct_factorizations": 20,
+        "jvp_calls": 0,
+        "ft_calls": 20
+      },
+      "api": {
+        "accuracy": "endpoint-estimate-with-unchecked-interior",
+        "backend_authority": "declared_sparse_jvp_assembly",
+        "cache": "not_applicable",
+        "driver": "rodas5p-fast-banded-dense-v1",
+        "entry_point": "Rodas5p::solve",
+        "executed_options_dense_output": true,
+        "family": "rodas_facade",
+        "global_error_certified": false,
+        "input_options_dense_output": false,
+        "interior_error": "off",
+        "native_entry_point": "integrate_rodas5p_fast_banded_dense_observed",
+        "observer": "rodas_continuous",
+        "output": "retained_continuous",
+        "output_can_clip_steps": false,
+        "permissions": {
+          "allow_matrix_free": false,
+          "derivatives": "provided-only",
+          "max_dense_dimension": 2048
+        }
+      },
+      "run_ids": [
+        "0700_H01_rodas-fast-full_q2_fresh_plain",
+        "0701_H01_rodas-fast-full_q2_fresh_plain",
+        "0702_H01_rodas-fast-full_q2_fresh_plain"
+      ]
+    },
+    {
+      "case": "H01",
+      "arm": "rodas-prepared-full",
+      "q": 2,
+      "life": "fresh",
+      "repeats": 3,
+      "median_seconds": 0.00036585799999999994,
+      "error": 9.259582434808728e-10,
+      "endpoint_error": 9.259582434808728e-10,
+      "accepted": 20,
+      "rejected": 0,
+      "work": {
+        "rhs_calls": 160,
+        "linear_solves": 160,
+        "direct_factorizations": 20,
+        "jvp_calls": 20,
+        "ft_calls": 20
+      },
+      "api": {
+        "accuracy": "endpoint-estimate-with-unchecked-interior",
+        "backend_authority": "declared_sparse_jvp_assembly",
+        "cache": "caller_provided",
+        "driver": "rodas5p-fast-client-dense-v1",
+        "entry_point": "PreparedSparseCache::solve",
+        "executed_options_dense_output": true,
+        "family": "prepared_sparse",
+        "global_error_certified": false,
+        "input_options_dense_output": false,
+        "interior_error": "off",
+        "native_entry_point": "integrate_rodas5p_fast_client_dense_observed",
+        "observer": "rodas_continuous",
+        "output": "retained_continuous",
+        "output_can_clip_steps": false,
+        "permissions": {
+          "allow_matrix_free": false,
+          "derivatives": "provided-only",
+          "max_dense_dimension": 2048
+        }
+      },
+      "run_ids": [
+        "0705_H01_rodas-prepared-full_q2_fresh_plain",
+        "0706_H01_rodas-prepared-full_q2_fresh_plain",
+        "0707_H01_rodas-prepared-full_q2_fresh_plain"
+      ]
+    },
+    {
+      "case": "H01",
+      "arm": "dopri-clipped",
+      "q": 12,
+      "life": "fresh",
+      "repeats": 3,
+      "median_seconds": 6.7597e-05,
+      "error": 1.0703144684211464e-09,
+      "endpoint_error": 9.905404023159152e-10,
+      "accepted": 18,
+      "rejected": 0,
+      "work": {
+        "rhs_calls": 109,
+        "linear_solves": 0,
+        "direct_factorizations": 0,
+        "jvp_calls": 0,
+        "ft_calls": 0
+      },
+      "api": {
+        "accuracy": "endpoint-local-estimate",
+        "backend_authority": "rhs_only",
+        "cache": "not_applicable",
+        "driver": "dopri5-5(4)-fsal",
+        "entry_point": "Dopri5::solve_observed",
+        "executed_options_dense_output": false,
+        "family": "dopri5",
+        "global_error_certified": false,
+        "input_options_dense_output": false,
+        "interior_error": "off",
+        "native_entry_point": "integrate_dopri5_observed",
+        "observer": "step_landings",
+        "output": "step_landings",
+        "output_can_clip_steps": true,
+        "permissions": {
+          "allow_matrix_free": false,
+          "derivatives": "forbidden",
+          "max_dense_dimension": 2048
+        }
+      },
+      "run_ids": [
+        "0710_H01_dopri-clipped_q12_fresh_plain",
+        "0711_H01_dopri-clipped_q12_fresh_plain",
+        "0712_H01_dopri-clipped_q12_fresh_plain"
+      ]
+    },
+    {
+      "case": "H01",
+      "arm": "dopri-sampled",
+      "q": 12,
+      "life": "fresh",
+      "repeats": 3,
+      "median_seconds": 7.378900000000001e-05,
+      "error": 1.1159908884821626e-08,
+      "endpoint_error": 1.4188892111419245e-09,
+      "accepted": 15,
+      "rejected": 0,
+      "work": {
+        "rhs_calls": 91,
+        "linear_solves": 0,
+        "direct_factorizations": 0,
+        "jvp_calls": 0,
+        "ft_calls": 0
+      },
+      "api": {
+        "accuracy": "endpoint-estimate-with-unchecked-interior",
+        "backend_authority": "rhs_only",
+        "cache": "not_applicable",
+        "driver": "dopri5-5(4)-fsal",
+        "entry_point": "Dopri5::solve_dense_observed",
+        "executed_options_dense_output": false,
+        "family": "dopri5",
+        "global_error_certified": false,
+        "input_options_dense_output": false,
+        "interior_error": "off",
+        "native_entry_point": "integrate_dopri5_dense_observed",
+        "observer": "dopri_quartic",
+        "output": "requested_samples",
+        "output_can_clip_steps": false,
+        "permissions": {
+          "allow_matrix_free": false,
+          "derivatives": "forbidden",
+          "max_dense_dimension": 2048
+        }
+      },
+      "run_ids": [
+        "0715_H01_dopri-sampled_q12_fresh_plain",
+        "0716_H01_dopri-sampled_q12_fresh_plain",
+        "0717_H01_dopri-sampled_q12_fresh_plain"
+      ]
+    },
+    {
+      "case": "H01",
+      "arm": "rodas-sequential-full",
+      "q": 12,
+      "life": "fresh",
+      "repeats": 3,
+      "median_seconds": 0.000891846,
+      "error": 1.7160542223244611e-09,
+      "endpoint_error": 9.259595940111311e-10,
+      "accepted": 20,
+      "rejected": 0,
+      "work": {
+        "rhs_calls": 160,
+        "linear_solves": 160,
+        "direct_factorizations": 20,
+        "jvp_calls": 0,
+        "ft_calls": 20
+      },
+      "api": {
+        "accuracy": "endpoint-estimate-with-unchecked-interior",
+        "backend_authority": "declared_sparse_jvp_assembly",
+        "cache": "not_applicable",
+        "driver": "rodas5p-sequential-dense-v2",
+        "entry_point": "integrate_adaptive_dense_observed_with_segments",
+        "executed_options_dense_output": true,
+        "family": "rodas_sequential",
+        "global_error_certified": false,
+        "input_options_dense_output": false,
+        "interior_error": "off",
+        "native_entry_point": "integrate_adaptive_dense_observed_with_segments",
+        "observer": "rodas_continuous",
+        "output": "retained_continuous",
+        "output_can_clip_steps": false,
+        "permissions": {
+          "allow_matrix_free": false,
+          "derivatives": "provided-only",
+          "max_dense_dimension": 2048
+        }
+      },
+      "run_ids": [
+        "0720_H01_rodas-sequential-full_q12_fresh_plain",
+        "0721_H01_rodas-sequential-full_q12_fresh_plain",
+        "0722_H01_rodas-sequential-full_q12_fresh_plain"
+      ]
+    },
+    {
+      "case": "H01",
+      "arm": "rodas-sequential-sampled",
+      "q": 12,
+      "life": "fresh",
+      "repeats": 3,
+      "median_seconds": 0.0008605990000000001,
+      "error": 1.7160542223244611e-09,
+      "endpoint_error": 9.259595940111311e-10,
+      "accepted": 20,
+      "rejected": 0,
+      "work": {
+        "rhs_calls": 160,
+        "linear_solves": 160,
+        "direct_factorizations": 20,
+        "jvp_calls": 0,
+        "ft_calls": 20
+      },
+      "api": {
+        "accuracy": "endpoint-estimate-with-unchecked-interior",
+        "backend_authority": "declared_sparse_jvp_assembly",
+        "cache": "not_applicable",
+        "driver": "rodas5p-sequential-dense-v2",
+        "entry_point": "integrate_adaptive_dense_observed_with_partial",
+        "executed_options_dense_output": false,
+        "family": "rodas_sequential",
+        "global_error_certified": false,
+        "input_options_dense_output": false,
+        "interior_error": "off",
+        "native_entry_point": "integrate_adaptive_dense_observed_with_partial",
+        "observer": "rodas_continuous",
+        "output": "requested_samples",
+        "output_can_clip_steps": false,
+        "permissions": {
+          "allow_matrix_free": false,
+          "derivatives": "provided-only",
+          "max_dense_dimension": 2048
+        }
+      },
+      "run_ids": [
+        "0725_H01_rodas-sequential-sampled_q12_fresh_plain",
+        "0726_H01_rodas-sequential-sampled_q12_fresh_plain",
+        "0727_H01_rodas-sequential-sampled_q12_fresh_plain"
+      ]
+    },
+    {
+      "case": "H01",
+      "arm": "rodas-fast-full",
+      "q": 12,
+      "life": "fresh",
+      "repeats": 3,
+      "median_seconds": 0.00027031799999999997,
+      "error": 1.7160536386712315e-09,
+      "endpoint_error": 9.25958692296303e-10,
+      "accepted": 20,
+      "rejected": 0,
+      "work": {
+        "rhs_calls": 160,
+        "linear_solves": 160,
+        "direct_factorizations": 20,
+        "jvp_calls": 0,
+        "ft_calls": 20
+      },
+      "api": {
+        "accuracy": "endpoint-estimate-with-unchecked-interior",
+        "backend_authority": "declared_sparse_jvp_assembly",
+        "cache": "not_applicable",
+        "driver": "rodas5p-fast-banded-dense-v1",
+        "entry_point": "Rodas5p::solve",
+        "executed_options_dense_output": true,
+        "family": "rodas_facade",
+        "global_error_certified": false,
+        "input_options_dense_output": false,
+        "interior_error": "off",
+        "native_entry_point": "integrate_rodas5p_fast_banded_dense_observed",
+        "observer": "rodas_continuous",
+        "output": "retained_continuous",
+        "output_can_clip_steps": false,
+        "permissions": {
+          "allow_matrix_free": false,
+          "derivatives": "provided-only",
+          "max_dense_dimension": 2048
+        }
+      },
+      "run_ids": [
+        "0730_H01_rodas-fast-full_q12_fresh_plain",
+        "0731_H01_rodas-fast-full_q12_fresh_plain",
+        "0732_H01_rodas-fast-full_q12_fresh_plain"
+      ]
+    },
+    {
+      "case": "H01",
+      "arm": "rodas-prepared-full",
+      "q": 12,
+      "life": "fresh",
+      "repeats": 3,
+      "median_seconds": 0.000293573,
+      "error": 1.7160537586739144e-09,
+      "endpoint_error": 9.259582434808728e-10,
+      "accepted": 20,
+      "rejected": 0,
+      "work": {
+        "rhs_calls": 160,
+        "linear_solves": 160,
+        "direct_factorizations": 20,
+        "jvp_calls": 20,
+        "ft_calls": 20
+      },
+      "api": {
+        "accuracy": "endpoint-estimate-with-unchecked-interior",
+        "backend_authority": "declared_sparse_jvp_assembly",
+        "cache": "caller_provided",
+        "driver": "rodas5p-fast-client-dense-v1",
+        "entry_point": "PreparedSparseCache::solve",
+        "executed_options_dense_output": true,
+        "family": "prepared_sparse",
+        "global_error_certified": false,
+        "input_options_dense_output": false,
+        "interior_error": "off",
+        "native_entry_point": "integrate_rodas5p_fast_client_dense_observed",
+        "observer": "rodas_continuous",
+        "output": "retained_continuous",
+        "output_can_clip_steps": false,
+        "permissions": {
+          "allow_matrix_free": false,
+          "derivatives": "provided-only",
+          "max_dense_dimension": 2048
+        }
+      },
+      "run_ids": [
+        "0735_H01_rodas-prepared-full_q12_fresh_plain",
+        "0736_H01_rodas-prepared-full_q12_fresh_plain",
+        "0737_H01_rodas-prepared-full_q12_fresh_plain"
+      ]
+    },
+    {
+      "case": "H01",
+      "arm": "ark43-sampled",
+      "q": 2,
+      "life": "fresh",
+      "repeats": 3,
+      "median_seconds": 0.000210956,
+      "error": 2.29326495116678e-09,
+      "endpoint_error": 2.29326495116678e-09,
+      "accepted": 29,
+      "rejected": 0,
+      "work": {
+        "rhs_calls": 174,
+        "linear_solves": 145,
+        "direct_factorizations": 29,
+        "jvp_calls": 0,
+        "ft_calls": 0
+      },
+      "api": {
+        "accuracy": "endpoint-estimate-with-unchecked-interior",
+        "backend_authority": "declared_split_operator",
+        "cache": "not_applicable",
+        "driver": "imex-ark43-6l2sa-v1",
+        "entry_point": "ImexRosenbrockWorkspace::integrate_sampled_dense_observed",
+        "executed_options_dense_output": null,
+        "family": "imex_ark43",
+        "global_error_certified": false,
+        "input_options_dense_output": null,
+        "interior_error": "off",
+        "native_entry_point": "ImexRosenbrockWorkspace::integrate_sampled_dense_observed",
+        "observer": "ark43_continuous",
+        "output": "requested_samples",
+        "output_can_clip_steps": false,
+        "permissions": {
+          "allow_matrix_free": false,
+          "derivatives": "forbidden",
+          "max_dense_dimension": 2048
+        }
+      },
+      "run_ids": [
+        "0740_H01_ark43-sampled_q2_fresh_plain",
+        "0741_H01_ark43-sampled_q2_fresh_plain",
+        "0742_H01_ark43-sampled_q2_fresh_plain"
+      ]
+    },
+    {
+      "case": "H01",
+      "arm": "ark43-sampled",
+      "q": 2,
+      "life": "reuse",
+      "repeats": 3,
+      "median_seconds": 0.000179257,
+      "error": 2.29326495116678e-09,
+      "endpoint_error": 2.29326495116678e-09,
+      "accepted": 29,
+      "rejected": 0,
+      "work": {
+        "rhs_calls": 174,
+        "linear_solves": 145,
+        "direct_factorizations": 29,
+        "jvp_calls": 0,
+        "ft_calls": 0
+      },
+      "api": {
+        "accuracy": "endpoint-estimate-with-unchecked-interior",
+        "backend_authority": "declared_split_operator",
+        "cache": "not_applicable",
+        "driver": "imex-ark43-6l2sa-v1",
+        "entry_point": "ImexRosenbrockWorkspace::integrate_sampled_dense_observed",
+        "executed_options_dense_output": null,
+        "family": "imex_ark43",
+        "global_error_certified": false,
+        "input_options_dense_output": null,
+        "interior_error": "off",
+        "native_entry_point": "ImexRosenbrockWorkspace::integrate_sampled_dense_observed",
+        "observer": "ark43_continuous",
+        "output": "requested_samples",
+        "output_can_clip_steps": false,
+        "permissions": {
+          "allow_matrix_free": false,
+          "derivatives": "forbidden",
+          "max_dense_dimension": 2048
+        }
+      },
+      "run_ids": [
+        "0745_H01_ark43-sampled_q2_reuse_plain",
+        "0746_H01_ark43-sampled_q2_reuse_plain",
+        "0747_H01_ark43-sampled_q2_reuse_plain"
+      ]
+    }
+  ],
+  "formulas": {
+    "ratio": "exp(median(log(T_first/T_second))) over15timed pairedblocks; original bootstrap95/10000draws/seed20261203",
+    "error": "E=max_requested(norm2(y-yref)/max(norm2(yref),1e-30));d=frozen empirical reference proxy",
+    "gate": "max(E+d)<=tau;d<=tau/100;min(E-d)>0;max(E+d)/min(E-d)<=1.25",
+    "allocation": "calls=alloc+alloc_zeroed+realloc;bytes=allocated_requested_bytes+reallocated_new_bytes;fresh charged setup+API+output,reuse API+output",
+    "callback_fraction": "component seconds / same audit integration seconds"
+  },
+  "unknowns": {
+    "foreign_malloc": null,
+    "peak_live_memory": null,
+    "RSS": null,
+    "orthogonalization_exclusive_time": null
+  },
+  "status": "derived from campaign only; no new native runs"
+}
