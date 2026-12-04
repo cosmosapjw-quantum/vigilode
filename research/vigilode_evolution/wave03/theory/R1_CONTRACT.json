@@ -1,0 +1,32 @@
+{
+  "schema": "vigilode-evo-wave03-r1-contract-v1",
+  "stage": "R1",
+  "wave": "W3",
+  "purpose": "Refine dense/readout error, probe allocation and action error on adversarial nonnormal/stiff forcing.",
+  "grammars": [
+    "DENSE_DEFECT",
+    "PHI_SOURCE",
+    "RESIDUAL_LIFT"
+  ],
+  "parent_commit": "2cb7dd4cd08221aa6cd0e28a0da1abd7577c2d76",
+  "implementation_budget": 3,
+  "proposal_denominator": 12,
+  "discarded_inactive_aliases": 2,
+  "targets": [
+    0.0001,
+    1e-06,
+    1e-08
+  ],
+  "metric": "max_requested_relative_l2",
+  "timing_authority": "diagnostic_only",
+  "original_G0_unchanged": true,
+  "fresh_holdout_sealed": true,
+  "wave_wall_cap_seconds": 7200.0,
+  "native_caps": {
+    "seconds": 120,
+    "memory_gib": 8,
+    "attempts": 10000,
+    "threads": 1,
+    "build_jobs": 4
+  }
+}

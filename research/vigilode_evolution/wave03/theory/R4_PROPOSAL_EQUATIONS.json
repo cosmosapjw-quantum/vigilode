@@ -1,0 +1,269 @@
+{
+  "schema": "vigilode-evo-wave03-r4-v1",
+  "proposals": [
+    {
+      "index": 1,
+      "recipe_id": "af52aafa7e4e8926fba4f723c91f9a37b54ffd1c73ec226d526ac6bc17bde06b",
+      "parent_recipe_id": "273824dd5f9dd56f77da8a475a13b87ce121ccb19bb8c327557a33c087221cbe",
+      "grammar": "RESIDUAL_LIFT",
+      "parameters": {
+        "sweeps": 2,
+        "relaxation": "1",
+        "basis": "original-stage"
+      },
+      "mutation": [
+        {
+          "gene": "sweeps",
+          "before": 0,
+          "after": 2
+        }
+      ],
+      "equation_summary": "8-stage RODAS5P state-unit target A(K*)=b, W0=L predictor + 2 omega=1 split-L sweeps (already implemented in wave01 as RL-02)."
+    },
+    {
+      "index": 2,
+      "recipe_id": "8971984fd13f9f1cf27bfb4b9efe7d290af394ab0da9da1b8ed91a5d4803249e",
+      "parent_recipe_id": "6534940c62f43621c7f540dedda47367ae36b480924739c8d10c829e4d06b6f1",
+      "grammar": "DENSE_DEFECT",
+      "parameters": {
+        "probe_nodes": [
+          "1/2"
+        ],
+        "filter": "unfiltered",
+        "storage": "requested",
+        "degree": 4
+      },
+      "mutation": [
+        {
+          "gene": "filter",
+          "before": "W",
+          "after": "unfiltered"
+        }
+      ],
+      "equation_summary": "RODAS5P quartic p(theta), single midpoint probe d(1/2)=p'_t(1/2)-f(t+h/2,p(1/2)), unfiltered E=(h/2)d(1/2) (diverges O(|z|) in stiff limit)."
+    },
+    {
+      "index": 3,
+      "recipe_id": "257cca5a9bacb98a42bf756a5f38f6c3a8379f49b1c3f8cc2204fd03b337387b",
+      "parent_recipe_id": "e82d46af2c584029483f6e6738e2e064238e69866c758c4e1560e97e3d60e100",
+      "grammar": "PHI_SOURCE",
+      "parameters": {
+        "action": "leja",
+        "degree": 8,
+        "source_order": 2
+      },
+      "mutation": [
+        {
+          "gene": "source_order",
+          "before": 1,
+          "after": 2
+        }
+      ],
+      "equation_summary": "2-stage strong-stiff-order-2 VoC ETD2RK on c=(0,1): Y2=phi0(hL)y+h phi1(hL)N1, e2=h phi2(hL)(N2-N1), y_{n+1}=Y2+e2, embedded Y2, VoC dense p(theta)=phi0(th hL)y + th h phi1 N1 + th^2 h phi2 (N2-N1); certified sparse Leja deg=8."
+    },
+    {
+      "index": 4,
+      "recipe_id": "e26bcf5ac51fb7c56059105c0c8adf7e85e5cd444b4a260d3d7dd1d0a3dc17e5",
+      "parent_recipe_id": "273824dd5f9dd56f77da8a475a13b87ce121ccb19bb8c327557a33c087221cbe",
+      "grammar": "RESIDUAL_LIFT",
+      "parameters": {
+        "sweeps": 1,
+        "relaxation": "1",
+        "basis": "original-stage"
+      },
+      "mutation": [
+        {
+          "gene": "sweeps",
+          "before": 0,
+          "after": 1
+        }
+      ],
+      "equation_summary": "8-stage RODAS5P state-unit target A(K*)=b, W0=L predictor + 1 omega=1 split-L residual sweep (16 backsolves + 15 J_N JVPs/attempt, distinct b/btilde/dense_d)."
+    },
+    {
+      "index": 5,
+      "recipe_id": "0cc0cc57265b61a3ce1b8b65b336823c41d57af171224f7533b7430b474cce0b",
+      "parent_recipe_id": "6534940c62f43621c7f540dedda47367ae36b480924739c8d10c829e4d06b6f1",
+      "grammar": "DENSE_DEFECT",
+      "parameters": {
+        "probe_nodes": [
+          "1/2"
+        ],
+        "filter": "dual-weighted",
+        "storage": "requested",
+        "degree": 4
+      },
+      "mutation": [
+        {
+          "gene": "filter",
+          "before": "W",
+          "after": "dual-weighted"
+        }
+      ],
+      "equation_summary": "RODAS5P quartic p(theta), midpoint dual-weighted projection c^T (I-h gamma J0)^-1 (h/2) d(1/2) (rank-1 (n-1)-dim nullspace in full-state scope; O(n) transpose solves if full-rank)."
+    },
+    {
+      "index": 6,
+      "recipe_id": "a0d9755e04439907f3856e729867564cca79a8f5957b1a44f8c015c807f8f0b1",
+      "parent_recipe_id": "e82d46af2c584029483f6e6738e2e064238e69866c758c4e1560e97e3d60e100",
+      "grammar": "PHI_SOURCE",
+      "parameters": {
+        "action": "leja",
+        "degree": 12,
+        "source_order": 1
+      },
+      "mutation": [
+        {
+          "gene": "degree",
+          "before": 8,
+          "after": 12
+        }
+      ],
+      "equation_summary": "Order-1 ETD1 with certified Leja degree=12 (identical to wave02 #09; order-1 cap, IMEX-6 needs ~19,898 > 10,000 steps)."
+    },
+    {
+      "index": 7,
+      "recipe_id": "cd1ec8cdd2a3100a2ab8fe162548b01811d4dfd90ffb7bafaf51cf508f4ca99b",
+      "parent_recipe_id": "273824dd5f9dd56f77da8a475a13b87ce121ccb19bb8c327557a33c087221cbe",
+      "grammar": "RESIDUAL_LIFT",
+      "parameters": {
+        "sweeps": 1,
+        "relaxation": "1/2",
+        "basis": "original-stage"
+      },
+      "mutation": [
+        {
+          "gene": "relaxation",
+          "before": "1",
+          "after": "1/2"
+        },
+        {
+          "gene": "sweeps",
+          "before": 0,
+          "after": 1
+        }
+      ],
+      "equation_summary": "8-stage RODAS5P residual lift with 1 sweep and omega=1/2 under-relaxation (leaves (1-1/2)^1 = 1/2 of predictor defect uncancelled)."
+    },
+    {
+      "index": 8,
+      "recipe_id": "b76520105666712283372b07bdf23e10475d8ffa3ae59b212ba286e635e6ed92",
+      "parent_recipe_id": "6534940c62f43621c7f540dedda47367ae36b480924739c8d10c829e4d06b6f1",
+      "grammar": "DENSE_DEFECT",
+      "parameters": {
+        "probe_nodes": [
+          "1/3",
+          "2/3"
+        ],
+        "filter": "W",
+        "storage": "requested",
+        "degree": 4
+      },
+      "mutation": [
+        {
+          "gene": "probe_nodes",
+          "before": [
+            "1/2"
+          ],
+          "after": [
+            "1/3",
+            "2/3"
+          ]
+        }
+      ],
+      "equation_summary": "RODAS5P quartic p(theta) with requested-only storage (0 retained segments, no step clipping), 2 interior probes theta in {1/3, 2/3}, omega={1/2, 1/2}: d(theta)=p'_t(theta)-f(t+h theta,p(theta)), W q=omega h d(theta), E_theta=q/(h gamma), controller sees max(eta_emb, eta_{1/3}, eta_{2/3})."
+    },
+    {
+      "index": 9,
+      "recipe_id": "038464993ba275b311a1f45e45083bfb2f290919f5df51ba39a3b5f489013d7c",
+      "parent_recipe_id": "e82d46af2c584029483f6e6738e2e064238e69866c758c4e1560e97e3d60e100",
+      "grammar": "PHI_SOURCE",
+      "parameters": {
+        "action": "damped-packet",
+        "degree": 8,
+        "source_order": 1
+      },
+      "mutation": [
+        {
+          "gene": "action",
+          "before": "leja",
+          "after": "damped-packet"
+        }
+      ],
+      "equation_summary": "damped-packet window verifier on CollectiveModel rotating frame (carrier==0, scalar kappa, cubic chi*exp(-2 kappa t)); incompatible with general real sparse IVP y'=Ly+N(t,y)."
+    },
+    {
+      "index": 10,
+      "recipe_id": "b0b84e843f368e30d77da84771b0873185619178083b9b69328618968e311dce",
+      "parent_recipe_id": "273824dd5f9dd56f77da8a475a13b87ce121ccb19bb8c327557a33c087221cbe",
+      "grammar": "RESIDUAL_LIFT",
+      "parameters": {
+        "sweeps": 2,
+        "relaxation": "3/4",
+        "basis": "original-stage"
+      },
+      "mutation": [
+        {
+          "gene": "relaxation",
+          "before": "1",
+          "after": "3/4"
+        },
+        {
+          "gene": "sweeps",
+          "before": 0,
+          "after": 2
+        }
+      ],
+      "equation_summary": "8-stage RODAS5P residual lift with 2 sweeps and omega=3/4 under-relaxation (leaves (1-3/4)^2 = 1/16 of predictor defect uncancelled)."
+    },
+    {
+      "index": 11,
+      "recipe_id": "21892890331ab160aded54d45a2a10af8da6fb70810326baff62aa1314cc9b4e",
+      "parent_recipe_id": "6534940c62f43621c7f540dedda47367ae36b480924739c8d10c829e4d06b6f1",
+      "grammar": "DENSE_DEFECT",
+      "parameters": {
+        "probe_nodes": [
+          "1/4",
+          "1/2",
+          "3/4"
+        ],
+        "filter": "W",
+        "storage": "requested",
+        "degree": 4
+      },
+      "mutation": [
+        {
+          "gene": "probe_nodes",
+          "before": [
+            "1/2"
+          ],
+          "after": [
+            "1/4",
+            "1/2",
+            "3/4"
+          ]
+        }
+      ],
+      "equation_summary": "RODAS5P quartic p(theta) with 3 W-filtered interior probes theta in {1/4, 1/2, 3/4} (+3 RHS and +3 backsolves/attempt)."
+    },
+    {
+      "index": 12,
+      "recipe_id": "8af52b05a4d0b8f11d6d74111e2e565a89fd858b89a0b854535c594baa710b4f",
+      "parent_recipe_id": "e82d46af2c584029483f6e6738e2e064238e69866c758c4e1560e97e3d60e100",
+      "grammar": "PHI_SOURCE",
+      "parameters": {
+        "action": "leja",
+        "degree": 16,
+        "source_order": 1
+      },
+      "mutation": [
+        {
+          "gene": "degree",
+          "before": 8,
+          "after": 16
+        }
+      ],
+      "equation_summary": "Order-1 ETD1 with certified Leja degree=16 (order-1 cap worsens O(h) error when h grows; IMEX-6 still needs ~12,971 > 10,000 steps)."
+    }
+  ]
+}

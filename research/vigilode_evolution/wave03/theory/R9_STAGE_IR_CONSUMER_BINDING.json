@@ -1,0 +1,81 @@
+{
+  "schema": "vigilode-evo-wave03-r9-binding-v1",
+  "stage": "R9",
+  "rust_module": "crates/rodas5p-integrators/src/evo_wave03.rs",
+  "consumers": [
+    {
+      "label": "DD-08 / DD-seed / DD-off",
+      "recipe_id": "b76520105666712283372b07bdf23e10475d8ffa3ae59b212ba286e635e6ed92",
+      "symbol": "evo_wave03::DenseDefectRunner + RequestedDenseDefectSink",
+      "consumed_assets": [
+        "rodas5p_fast::{integrate_client, StepSink, Workspace}",
+        "stage_clients::SparseLuStageClient",
+        "rodas5p_core::{rodas5p_coefficients, scaled_error_component}"
+      ],
+      "ablation_pairs": [
+        [
+          "dd-08",
+          "dd-seed"
+        ],
+        [
+          "dd-08",
+          "dd-off"
+        ],
+        [
+          "dd-08",
+          "rodas-mf"
+        ]
+      ],
+      "vg1_target": "0 allocs / 0 reallocs inside after_attempt + accepted + steady SparseLuStageClient"
+    },
+    {
+      "label": "PS-03 / PS-seed",
+      "recipe_id": "257cca5a9bacb98a42bf756a5f38f6c3a8379f49b1c3f8cc2204fd03b337387b",
+      "symbol": "evo_wave03::PhiSourceW3Workspace",
+      "consumed_assets": [
+        "evo_wave02::{validate_symmetric_nonpositive_sparse, stack_opitz_divided_differences_certified}",
+        "rodas5p_core::{leja_action::leja_points, directed}"
+      ],
+      "ablation_pairs": [
+        [
+          "ps-03",
+          "ps-seed"
+        ],
+        [
+          "ps-03",
+          "ps-12"
+        ],
+        [
+          "ps-03",
+          "ss-seed"
+        ]
+      ],
+      "vg1_target": "0 allocs / 0 reallocs in PhiSourceW3Workspace::step_into + eval_voc_dense_into"
+    },
+    {
+      "label": "RL-04 / RL-seed / RL-02",
+      "recipe_id": "e26bcf5ac51fb7c56059105c0c8adf7e85e5cd444b4a260d3d7dd1d0a3dc17e5",
+      "symbol": "evo_wave03::ResidualLiftW3Config + evo_wave01::ResidualLiftWorkspace",
+      "consumed_assets": [
+        "evo_wave01::{ResidualLiftConfig, ResidualLiftWorkspace}",
+        "imex_rosenbrock::SparseDirectImexLinear",
+        "raw_stage_target"
+      ],
+      "ablation_pairs": [
+        [
+          "rl-04",
+          "rl-seed"
+        ],
+        [
+          "rl-04",
+          "rl-02"
+        ],
+        [
+          "rl-04",
+          "rodas-mf"
+        ]
+      ],
+      "vg1_target": "0 allocs / 0 reallocs in ResidualLiftWorkspace::step_into (sweeps=1, omega=1)"
+    }
+  ]
+}

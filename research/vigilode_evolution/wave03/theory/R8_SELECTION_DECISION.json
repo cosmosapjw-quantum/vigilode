@@ -1,0 +1,282 @@
+{
+  "schema": "vigilode-evo-wave03-r8-selection-v1",
+  "stage": "R8",
+  "proposal_denominator": 12,
+  "discarded_inactive_aliases": 2,
+  "implementation_budget": 3,
+  "selected_native_count": 3,
+  "refuted_theory_gate_count": 6,
+  "rejected_prior_evidence_count": 1,
+  "deferred_budget_count": 2,
+  "selected_candidates": [
+    {
+      "index": 3,
+      "recipe_id": "257cca5a9bacb98a42bf756a5f38f6c3a8379f49b1c3f8cc2204fd03b337387b",
+      "grammar": "PHI_SOURCE",
+      "parameters": {
+        "action": "leja",
+        "degree": 8,
+        "source_order": 2
+      },
+      "disposition": "SELECTED_NATIVE_C1_C10",
+      "selected_for_native_c1_c10": true,
+      "reason": "Candidate 2/3 (PS-03): 2-stage strong-stiff-order-2 VoC ETD2RK on c=(0,1), degree=8, exact same 2 phi actions/step as PS-seed (50% fewer than PS-12)."
+    },
+    {
+      "index": 4,
+      "recipe_id": "e26bcf5ac51fb7c56059105c0c8adf7e85e5cd444b4a260d3d7dd1d0a3dc17e5",
+      "grammar": "RESIDUAL_LIFT",
+      "parameters": {
+        "sweeps": 1,
+        "relaxation": "1",
+        "basis": "original-stage"
+      },
+      "disposition": "SELECTED_NATIVE_C1_C10",
+      "selected_for_native_c1_c10": true,
+      "reason": "Candidate 3/3 (RL-04): 1-sweep full-relaxation (omega=1) split-L RODAS5P residual lift (16 backsolves/attempt vs 24 for RL-02; completes sweeps in {0,1,2} Pareto frontier)."
+    },
+    {
+      "index": 8,
+      "recipe_id": "b76520105666712283372b07bdf23e10475d8ffa3ae59b212ba286e635e6ed92",
+      "grammar": "DENSE_DEFECT",
+      "parameters": {
+        "probe_nodes": [
+          "1/3",
+          "2/3"
+        ],
+        "filter": "W",
+        "storage": "requested",
+        "degree": 4
+      },
+      "disposition": "SELECTED_NATIVE_C1_C10",
+      "selected_for_native_c1_c10": true,
+      "reason": "Candidate 1/3 (DD-08): Requested-only RODAS5P quartic dense readout with 2 W-filtered interior probes at {1/3, 2/3}, eliminating midpoint-blind bubble while keeping 0 retained segments."
+    }
+  ],
+  "required_seed_baselines": [
+    {
+      "grammar": "DENSE_DEFECT",
+      "label": "DD-seed",
+      "recipe_id": "6534940c62f43621c7f540dedda47367ae36b480924739c8d10c829e4d06b6f1",
+      "parameters": {
+        "probe_nodes": [
+          "1/2"
+        ],
+        "filter": "W",
+        "storage": "requested",
+        "degree": 4
+      }
+    },
+    {
+      "grammar": "PHI_SOURCE",
+      "label": "PS-seed",
+      "recipe_id": "e82d46af2c584029483f6e6738e2e064238e69866c758c4e1560e97e3d60e100",
+      "parameters": {
+        "action": "leja",
+        "degree": 8,
+        "source_order": 1
+      }
+    },
+    {
+      "grammar": "RESIDUAL_LIFT",
+      "label": "RL-seed",
+      "recipe_id": "273824dd5f9dd56f77da8a475a13b87ce121ccb19bb8c327557a33c087221cbe",
+      "parameters": {
+        "sweeps": 0,
+        "relaxation": "1",
+        "basis": "original-stage"
+      }
+    }
+  ],
+  "mandatory_ablation_and_cross_controls": [
+    {
+      "label": "DD-off",
+      "grammar": "DENSE_DEFECT",
+      "purpose": "Isolates 0 vs 1 (DD-seed) vs 2 (DD-08) W-filtered probes under identical requested-only quartic storage."
+    },
+    {
+      "label": "PS-12",
+      "grammar": "PHI_SOURCE",
+      "purpose": "Wave02 4-stage strong-stiff-order-3 cross-control (4 phi actions/step vs PS-03's 2 phi actions/step)."
+    },
+    {
+      "label": "RL-02",
+      "grammar": "RESIDUAL_LIFT",
+      "purpose": "Wave01 #01 sweeps=2 cross-control completing sweeps in {0, 1, 2} Pareto frontier."
+    }
+  ],
+  "full_12_proposal_dispositions": [
+    {
+      "index": 1,
+      "recipe_id": "af52aafa7e4e8926fba4f723c91f9a37b54ffd1c73ec226d526ac6bc17bde06b",
+      "grammar": "RESIDUAL_LIFT",
+      "parameters": {
+        "sweeps": 2,
+        "relaxation": "1",
+        "basis": "original-stage"
+      },
+      "disposition": "DEFERRED_ALREADY_BUILT_WAVE01_CONTROL",
+      "selected_for_native_c1_c10": false,
+      "reason": "Already built & verified in wave01 (evo_wave01::RL-02); retained live as sweeps=2 Pareto control without consuming a wave03 slot."
+    },
+    {
+      "index": 2,
+      "recipe_id": "8971984fd13f9f1cf27bfb4b9efe7d290af394ab0da9da1b8ed91a5d4803249e",
+      "grammar": "DENSE_DEFECT",
+      "parameters": {
+        "probe_nodes": [
+          "1/2"
+        ],
+        "filter": "unfiltered",
+        "storage": "requested",
+        "degree": 4
+      },
+      "disposition": "REFUTED_THEORY_GATE",
+      "selected_for_native_c1_c10": false,
+      "reason": "W-W3-R6-03: Unfiltered defect estimator diverges O(|z|) as z->-inf (R_unfiltered(-1000)=500.0), causing stiff step collapse."
+    },
+    {
+      "index": 3,
+      "recipe_id": "257cca5a9bacb98a42bf756a5f38f6c3a8379f49b1c3f8cc2204fd03b337387b",
+      "grammar": "PHI_SOURCE",
+      "parameters": {
+        "action": "leja",
+        "degree": 8,
+        "source_order": 2
+      },
+      "disposition": "SELECTED_NATIVE_C1_C10",
+      "selected_for_native_c1_c10": true,
+      "reason": "Candidate 2/3 (PS-03): 2-stage strong-stiff-order-2 VoC ETD2RK on c=(0,1), degree=8, exact same 2 phi actions/step as PS-seed (50% fewer than PS-12)."
+    },
+    {
+      "index": 4,
+      "recipe_id": "e26bcf5ac51fb7c56059105c0c8adf7e85e5cd444b4a260d3d7dd1d0a3dc17e5",
+      "grammar": "RESIDUAL_LIFT",
+      "parameters": {
+        "sweeps": 1,
+        "relaxation": "1",
+        "basis": "original-stage"
+      },
+      "disposition": "SELECTED_NATIVE_C1_C10",
+      "selected_for_native_c1_c10": true,
+      "reason": "Candidate 3/3 (RL-04): 1-sweep full-relaxation (omega=1) split-L RODAS5P residual lift (16 backsolves/attempt vs 24 for RL-02; completes sweeps in {0,1,2} Pareto frontier)."
+    },
+    {
+      "index": 5,
+      "recipe_id": "0cc0cc57265b61a3ce1b8b65b336823c41d57af171224f7533b7430b474cce0b",
+      "grammar": "DENSE_DEFECT",
+      "parameters": {
+        "probe_nodes": [
+          "1/2"
+        ],
+        "filter": "dual-weighted",
+        "storage": "requested",
+        "degree": 4
+      },
+      "disposition": "REFUTED_THEORY_GATE",
+      "selected_for_native_c1_c10": false,
+      "reason": "W-W3-R6-04: Dual-weighted rank-1 projection has (n-1)-dim nullspace in full-state W3 scope; full-rank transpose needs O(n) solves + unpermitted J^T (reserved for W5 GOAL_CONSTRAINT)."
+    },
+    {
+      "index": 6,
+      "recipe_id": "a0d9755e04439907f3856e729867564cca79a8f5957b1a44f8c015c807f8f0b1",
+      "grammar": "PHI_SOURCE",
+      "parameters": {
+        "action": "leja",
+        "degree": 12,
+        "source_order": 1
+      },
+      "disposition": "REJECTED_PRIOR_WAVE02_EVIDENCE",
+      "selected_for_native_c1_c10": false,
+      "reason": "Identical to wave02 #09 (a0d9755e): order-1 cap and ~19,898 > 10,000 steps on IMEX-6."
+    },
+    {
+      "index": 7,
+      "recipe_id": "cd1ec8cdd2a3100a2ab8fe162548b01811d4dfd90ffb7bafaf51cf508f4ca99b",
+      "grammar": "RESIDUAL_LIFT",
+      "parameters": {
+        "sweeps": 1,
+        "relaxation": "1/2",
+        "basis": "original-stage"
+      },
+      "disposition": "REFUTED_THEORY_GATE",
+      "selected_for_native_c1_c10": false,
+      "reason": "W-W3-R6-06: Under-relaxation omega=1/2 leaves (1-1/2)^1 = 1/2 predictor defect uncancelled, strictly dominated by #04 (omega=1)."
+    },
+    {
+      "index": 8,
+      "recipe_id": "b76520105666712283372b07bdf23e10475d8ffa3ae59b212ba286e635e6ed92",
+      "grammar": "DENSE_DEFECT",
+      "parameters": {
+        "probe_nodes": [
+          "1/3",
+          "2/3"
+        ],
+        "filter": "W",
+        "storage": "requested",
+        "degree": 4
+      },
+      "disposition": "SELECTED_NATIVE_C1_C10",
+      "selected_for_native_c1_c10": true,
+      "reason": "Candidate 1/3 (DD-08): Requested-only RODAS5P quartic dense readout with 2 W-filtered interior probes at {1/3, 2/3}, eliminating midpoint-blind bubble while keeping 0 retained segments."
+    },
+    {
+      "index": 9,
+      "recipe_id": "038464993ba275b311a1f45e45083bfb2f290919f5df51ba39a3b5f489013d7c",
+      "grammar": "PHI_SOURCE",
+      "parameters": {
+        "action": "damped-packet",
+        "degree": 8,
+        "source_order": 1
+      },
+      "disposition": "REFUTED_THEORY_GATE",
+      "selected_for_native_c1_c10": false,
+      "reason": "W-W3-R6-05: damped_packet.rs is CollectiveModel rotating-frame only (carrier==0) with per-subwindow Vec allocations; incompatible with general sparse real IVPs."
+    },
+    {
+      "index": 10,
+      "recipe_id": "b0b84e843f368e30d77da84771b0873185619178083b9b69328618968e311dce",
+      "grammar": "RESIDUAL_LIFT",
+      "parameters": {
+        "sweeps": 2,
+        "relaxation": "3/4",
+        "basis": "original-stage"
+      },
+      "disposition": "REFUTED_THEORY_GATE",
+      "selected_for_native_c1_c10": false,
+      "reason": "W-W3-R6-06: Under-relaxation omega=3/4 leaves (1-3/4)^2 = 1/16 predictor defect uncancelled, collapsing stiff PR2 order from ~4.42 to ~1.13 at 2-sweep cost."
+    },
+    {
+      "index": 11,
+      "recipe_id": "21892890331ab160aded54d45a2a10af8da6fb70810326baff62aa1314cc9b4e",
+      "grammar": "DENSE_DEFECT",
+      "parameters": {
+        "probe_nodes": [
+          "1/4",
+          "1/2",
+          "3/4"
+        ],
+        "filter": "W",
+        "storage": "requested",
+        "degree": 4
+      },
+      "disposition": "DEFERRED_BUDGET",
+      "selected_for_native_c1_c10": false,
+      "reason": "Valid 3-probe W-filtered estimator ({1/4, 1/2, 3/4}), deferred under implementation_budget=3 in favor of 2-probe #08 (33% lower auxiliary RHS/backsolve overhead)."
+    },
+    {
+      "index": 12,
+      "recipe_id": "8af52b05a4d0b8f11d6d74111e2e565a89fd858b89a0b854535c594baa710b4f",
+      "grammar": "PHI_SOURCE",
+      "parameters": {
+        "action": "leja",
+        "degree": 16,
+        "source_order": 1
+      },
+      "disposition": "REFUTED_THEORY_GATE",
+      "selected_for_native_c1_c10": false,
+      "reason": "W-W3-R6-05: degree=16 with source_order=1 remains capped at global/stiff order 1 and still requires ~12,971 > 10,000 steps on IMEX-6."
+    }
+  ],
+  "g0_unchanged": true
+}

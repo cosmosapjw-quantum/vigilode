@@ -1,0 +1,572 @@
+{
+  "wave": 3,
+  "purpose": "Refine dense/readout error, probe allocation and action error on adversarial nonnormal/stiff forcing.",
+  "proposals": [
+    {
+      "recipe": {
+        "family": "RESIDUAL_LIFT",
+        "parameters": {
+          "sweeps": 2,
+          "relaxation": "1",
+          "basis": "original-stage"
+        }
+      },
+      "recipe_id": "af52aafa7e4e8926fba4f723c91f9a37b54ffd1c73ec226d526ac6bc17bde06b",
+      "parent_recipe_id": "273824dd5f9dd56f77da8a475a13b87ce121ccb19bb8c327557a33c087221cbe",
+      "mutation": [
+        {
+          "gene": "sweeps",
+          "before": 0,
+          "after": 2
+        }
+      ],
+      "semantic_recipe_id": "af52aafa7e4e8926fba4f723c91f9a37b54ffd1c73ec226d526ac6bc17bde06b",
+      "grammar": "RESIDUAL_LIFT",
+      "equations": [
+        "Given the original complete stage residual R(K)=b-A(K), solve the current linearized stage equation B deltaK=R(K) and update K<-K+omega deltaK.",
+        "An ARK/DOPRI predictor may initialize K; the target R must be the original coupled RODAS or newly proved mixed target, never a projected surrogate advertised as the original.",
+        "Keep true residual sign, high/embedded/dense output maps and reject/rollback cost; finite sweeps generally define a different numerical method and need order proof."
+      ],
+      "module_ports": [
+        "crates/vigilode-coupled/src/residual_first.rs",
+        "crates/vigilode-coupled/src/algebra.rs",
+        "crates/rodas5p-integrators/src/raw_stage_target.rs",
+        "crates/rodas5p-integrators/src/collective_rodas5p.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "DENSE_DEFECT",
+        "parameters": {
+          "probe_nodes": [
+            "1/2"
+          ],
+          "filter": "unfiltered",
+          "storage": "requested",
+          "degree": 4
+        }
+      },
+      "recipe_id": "8971984fd13f9f1cf27bfb4b9efe7d290af394ab0da9da1b8ed91a5d4803249e",
+      "parent_recipe_id": "6534940c62f43621c7f540dedda47367ae36b480924739c8d10c829e4d06b6f1",
+      "mutation": [
+        {
+          "gene": "filter",
+          "before": "W",
+          "after": "unfiltered"
+        }
+      ],
+      "semantic_recipe_id": "8971984fd13f9f1cf27bfb4b9efe7d290af394ab0da9da1b8ed91a5d4803249e",
+      "grammar": "DENSE_DEFECT",
+      "equations": [
+        "d(theta)=p'_t(theta)-f(t_n+h theta,p(theta)); E_theta=(I-h gamma J0)^-1 h omega_theta d(theta).",
+        "Adding probes or changing dense coefficients changes work and possibly method admission; each candidate keeps endpoint, embedded and dense coefficients distinct.",
+        "Use a derived defect integral/majorant for a claimed bound; multiple sampled defects alone still do not certify a uniform bound. Requested-only storage preserves actual observer clock."
+      ],
+      "module_ports": [
+        "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs",
+        "crates/rodas5p-integrators/src/generic_verified.rs",
+        "crates/rodas5p-integrators/src/dopri5_dense.rs",
+        "crates/rodas5p-integrators/src/imex_rosenbrock.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "PHI_SOURCE",
+        "parameters": {
+          "action": "leja",
+          "degree": 8,
+          "source_order": 2
+        }
+      },
+      "recipe_id": "257cca5a9bacb98a42bf756a5f38f6c3a8379f49b1c3f8cc2204fd03b337387b",
+      "parent_recipe_id": "e82d46af2c584029483f6e6738e2e064238e69866c758c4e1560e97e3d60e100",
+      "mutation": [
+        {
+          "gene": "source_order",
+          "before": 1,
+          "after": 2
+        }
+      ],
+      "semantic_recipe_id": "257cca5a9bacb98a42bf756a5f38f6c3a8379f49b1c3f8cc2204fd03b337387b",
+      "grammar": "PHI_SOURCE",
+      "equations": [
+        "For y'=Ly+N(t,y), y(t+h)=exp(hL)y+integral_0^h exp((h-s)L)N(t+s,y(t+s)) ds.",
+        "Interpolate the nonlinear/source remainder using actual DOPRI/ROS/ARK stage data; phi_j(hL) actions realize the resulting polynomial-source integral.",
+        "Record source interpolation, phi action, truncation and roundoff errors separately; source ownership and nonnormal growth witnesses must hold."
+      ],
+      "module_ports": [
+        "crates/rodas5p-core/src/leja_action.rs",
+        "crates/rodas5p-core/src/taylor_phi_total.rs",
+        "crates/rodas5p-core/src/polynomial_action.rs",
+        "crates/rodas5p-integrators/src/damped_packet.rs",
+        "crates/rodas5p-integrators/src/frg_reconstruction_goal.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "RESIDUAL_LIFT",
+        "parameters": {
+          "sweeps": 1,
+          "relaxation": "1",
+          "basis": "original-stage"
+        }
+      },
+      "recipe_id": "e26bcf5ac51fb7c56059105c0c8adf7e85e5cd444b4a260d3d7dd1d0a3dc17e5",
+      "parent_recipe_id": "273824dd5f9dd56f77da8a475a13b87ce121ccb19bb8c327557a33c087221cbe",
+      "mutation": [
+        {
+          "gene": "sweeps",
+          "before": 0,
+          "after": 1
+        }
+      ],
+      "semantic_recipe_id": "e26bcf5ac51fb7c56059105c0c8adf7e85e5cd444b4a260d3d7dd1d0a3dc17e5",
+      "grammar": "RESIDUAL_LIFT",
+      "equations": [
+        "Given the original complete stage residual R(K)=b-A(K), solve the current linearized stage equation B deltaK=R(K) and update K<-K+omega deltaK.",
+        "An ARK/DOPRI predictor may initialize K; the target R must be the original coupled RODAS or newly proved mixed target, never a projected surrogate advertised as the original.",
+        "Keep true residual sign, high/embedded/dense output maps and reject/rollback cost; finite sweeps generally define a different numerical method and need order proof."
+      ],
+      "module_ports": [
+        "crates/vigilode-coupled/src/residual_first.rs",
+        "crates/vigilode-coupled/src/algebra.rs",
+        "crates/rodas5p-integrators/src/raw_stage_target.rs",
+        "crates/rodas5p-integrators/src/collective_rodas5p.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "DENSE_DEFECT",
+        "parameters": {
+          "probe_nodes": [
+            "1/2"
+          ],
+          "filter": "dual-weighted",
+          "storage": "requested",
+          "degree": 4
+        }
+      },
+      "recipe_id": "0cc0cc57265b61a3ce1b8b65b336823c41d57af171224f7533b7430b474cce0b",
+      "parent_recipe_id": "6534940c62f43621c7f540dedda47367ae36b480924739c8d10c829e4d06b6f1",
+      "mutation": [
+        {
+          "gene": "filter",
+          "before": "W",
+          "after": "dual-weighted"
+        }
+      ],
+      "semantic_recipe_id": "0cc0cc57265b61a3ce1b8b65b336823c41d57af171224f7533b7430b474cce0b",
+      "grammar": "DENSE_DEFECT",
+      "equations": [
+        "d(theta)=p'_t(theta)-f(t_n+h theta,p(theta)); E_theta=(I-h gamma J0)^-1 h omega_theta d(theta).",
+        "Adding probes or changing dense coefficients changes work and possibly method admission; each candidate keeps endpoint, embedded and dense coefficients distinct.",
+        "Use a derived defect integral/majorant for a claimed bound; multiple sampled defects alone still do not certify a uniform bound. Requested-only storage preserves actual observer clock."
+      ],
+      "module_ports": [
+        "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs",
+        "crates/rodas5p-integrators/src/generic_verified.rs",
+        "crates/rodas5p-integrators/src/dopri5_dense.rs",
+        "crates/rodas5p-integrators/src/imex_rosenbrock.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "PHI_SOURCE",
+        "parameters": {
+          "action": "leja",
+          "degree": 12,
+          "source_order": 1
+        }
+      },
+      "recipe_id": "a0d9755e04439907f3856e729867564cca79a8f5957b1a44f8c015c807f8f0b1",
+      "parent_recipe_id": "e82d46af2c584029483f6e6738e2e064238e69866c758c4e1560e97e3d60e100",
+      "mutation": [
+        {
+          "gene": "degree",
+          "before": 8,
+          "after": 12
+        }
+      ],
+      "semantic_recipe_id": "a0d9755e04439907f3856e729867564cca79a8f5957b1a44f8c015c807f8f0b1",
+      "grammar": "PHI_SOURCE",
+      "equations": [
+        "For y'=Ly+N(t,y), y(t+h)=exp(hL)y+integral_0^h exp((h-s)L)N(t+s,y(t+s)) ds.",
+        "Interpolate the nonlinear/source remainder using actual DOPRI/ROS/ARK stage data; phi_j(hL) actions realize the resulting polynomial-source integral.",
+        "Record source interpolation, phi action, truncation and roundoff errors separately; source ownership and nonnormal growth witnesses must hold."
+      ],
+      "module_ports": [
+        "crates/rodas5p-core/src/leja_action.rs",
+        "crates/rodas5p-core/src/taylor_phi_total.rs",
+        "crates/rodas5p-core/src/polynomial_action.rs",
+        "crates/rodas5p-integrators/src/damped_packet.rs",
+        "crates/rodas5p-integrators/src/frg_reconstruction_goal.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "RESIDUAL_LIFT",
+        "parameters": {
+          "sweeps": 1,
+          "relaxation": "1/2",
+          "basis": "original-stage"
+        }
+      },
+      "recipe_id": "cd1ec8cdd2a3100a2ab8fe162548b01811d4dfd90ffb7bafaf51cf508f4ca99b",
+      "parent_recipe_id": "273824dd5f9dd56f77da8a475a13b87ce121ccb19bb8c327557a33c087221cbe",
+      "mutation": [
+        {
+          "gene": "relaxation",
+          "before": "1",
+          "after": "1/2"
+        },
+        {
+          "gene": "sweeps",
+          "before": 0,
+          "after": 1
+        }
+      ],
+      "semantic_recipe_id": "cd1ec8cdd2a3100a2ab8fe162548b01811d4dfd90ffb7bafaf51cf508f4ca99b",
+      "grammar": "RESIDUAL_LIFT",
+      "equations": [
+        "Given the original complete stage residual R(K)=b-A(K), solve the current linearized stage equation B deltaK=R(K) and update K<-K+omega deltaK.",
+        "An ARK/DOPRI predictor may initialize K; the target R must be the original coupled RODAS or newly proved mixed target, never a projected surrogate advertised as the original.",
+        "Keep true residual sign, high/embedded/dense output maps and reject/rollback cost; finite sweeps generally define a different numerical method and need order proof."
+      ],
+      "module_ports": [
+        "crates/vigilode-coupled/src/residual_first.rs",
+        "crates/vigilode-coupled/src/algebra.rs",
+        "crates/rodas5p-integrators/src/raw_stage_target.rs",
+        "crates/rodas5p-integrators/src/collective_rodas5p.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "DENSE_DEFECT",
+        "parameters": {
+          "probe_nodes": [
+            "1/3",
+            "2/3"
+          ],
+          "filter": "W",
+          "storage": "requested",
+          "degree": 4
+        }
+      },
+      "recipe_id": "b76520105666712283372b07bdf23e10475d8ffa3ae59b212ba286e635e6ed92",
+      "parent_recipe_id": "6534940c62f43621c7f540dedda47367ae36b480924739c8d10c829e4d06b6f1",
+      "mutation": [
+        {
+          "gene": "probe_nodes",
+          "before": [
+            "1/2"
+          ],
+          "after": [
+            "1/3",
+            "2/3"
+          ]
+        }
+      ],
+      "semantic_recipe_id": "b76520105666712283372b07bdf23e10475d8ffa3ae59b212ba286e635e6ed92",
+      "grammar": "DENSE_DEFECT",
+      "equations": [
+        "d(theta)=p'_t(theta)-f(t_n+h theta,p(theta)); E_theta=(I-h gamma J0)^-1 h omega_theta d(theta).",
+        "Adding probes or changing dense coefficients changes work and possibly method admission; each candidate keeps endpoint, embedded and dense coefficients distinct.",
+        "Use a derived defect integral/majorant for a claimed bound; multiple sampled defects alone still do not certify a uniform bound. Requested-only storage preserves actual observer clock."
+      ],
+      "module_ports": [
+        "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs",
+        "crates/rodas5p-integrators/src/generic_verified.rs",
+        "crates/rodas5p-integrators/src/dopri5_dense.rs",
+        "crates/rodas5p-integrators/src/imex_rosenbrock.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "PHI_SOURCE",
+        "parameters": {
+          "action": "damped-packet",
+          "degree": 8,
+          "source_order": 1
+        }
+      },
+      "recipe_id": "038464993ba275b311a1f45e45083bfb2f290919f5df51ba39a3b5f489013d7c",
+      "parent_recipe_id": "e82d46af2c584029483f6e6738e2e064238e69866c758c4e1560e97e3d60e100",
+      "mutation": [
+        {
+          "gene": "action",
+          "before": "leja",
+          "after": "damped-packet"
+        }
+      ],
+      "semantic_recipe_id": "038464993ba275b311a1f45e45083bfb2f290919f5df51ba39a3b5f489013d7c",
+      "grammar": "PHI_SOURCE",
+      "equations": [
+        "For y'=Ly+N(t,y), y(t+h)=exp(hL)y+integral_0^h exp((h-s)L)N(t+s,y(t+s)) ds.",
+        "Interpolate the nonlinear/source remainder using actual DOPRI/ROS/ARK stage data; phi_j(hL) actions realize the resulting polynomial-source integral.",
+        "Record source interpolation, phi action, truncation and roundoff errors separately; source ownership and nonnormal growth witnesses must hold."
+      ],
+      "module_ports": [
+        "crates/rodas5p-core/src/leja_action.rs",
+        "crates/rodas5p-core/src/taylor_phi_total.rs",
+        "crates/rodas5p-core/src/polynomial_action.rs",
+        "crates/rodas5p-integrators/src/damped_packet.rs",
+        "crates/rodas5p-integrators/src/frg_reconstruction_goal.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "RESIDUAL_LIFT",
+        "parameters": {
+          "sweeps": 2,
+          "relaxation": "3/4",
+          "basis": "original-stage"
+        }
+      },
+      "recipe_id": "b0b84e843f368e30d77da84771b0873185619178083b9b69328618968e311dce",
+      "parent_recipe_id": "273824dd5f9dd56f77da8a475a13b87ce121ccb19bb8c327557a33c087221cbe",
+      "mutation": [
+        {
+          "gene": "relaxation",
+          "before": "1",
+          "after": "3/4"
+        },
+        {
+          "gene": "sweeps",
+          "before": 0,
+          "after": 2
+        }
+      ],
+      "semantic_recipe_id": "b0b84e843f368e30d77da84771b0873185619178083b9b69328618968e311dce",
+      "grammar": "RESIDUAL_LIFT",
+      "equations": [
+        "Given the original complete stage residual R(K)=b-A(K), solve the current linearized stage equation B deltaK=R(K) and update K<-K+omega deltaK.",
+        "An ARK/DOPRI predictor may initialize K; the target R must be the original coupled RODAS or newly proved mixed target, never a projected surrogate advertised as the original.",
+        "Keep true residual sign, high/embedded/dense output maps and reject/rollback cost; finite sweeps generally define a different numerical method and need order proof."
+      ],
+      "module_ports": [
+        "crates/vigilode-coupled/src/residual_first.rs",
+        "crates/vigilode-coupled/src/algebra.rs",
+        "crates/rodas5p-integrators/src/raw_stage_target.rs",
+        "crates/rodas5p-integrators/src/collective_rodas5p.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "DENSE_DEFECT",
+        "parameters": {
+          "probe_nodes": [
+            "1/4",
+            "1/2",
+            "3/4"
+          ],
+          "filter": "W",
+          "storage": "requested",
+          "degree": 4
+        }
+      },
+      "recipe_id": "21892890331ab160aded54d45a2a10af8da6fb70810326baff62aa1314cc9b4e",
+      "parent_recipe_id": "6534940c62f43621c7f540dedda47367ae36b480924739c8d10c829e4d06b6f1",
+      "mutation": [
+        {
+          "gene": "probe_nodes",
+          "before": [
+            "1/2"
+          ],
+          "after": [
+            "1/4",
+            "1/2",
+            "3/4"
+          ]
+        }
+      ],
+      "semantic_recipe_id": "21892890331ab160aded54d45a2a10af8da6fb70810326baff62aa1314cc9b4e",
+      "grammar": "DENSE_DEFECT",
+      "equations": [
+        "d(theta)=p'_t(theta)-f(t_n+h theta,p(theta)); E_theta=(I-h gamma J0)^-1 h omega_theta d(theta).",
+        "Adding probes or changing dense coefficients changes work and possibly method admission; each candidate keeps endpoint, embedded and dense coefficients distinct.",
+        "Use a derived defect integral/majorant for a claimed bound; multiple sampled defects alone still do not certify a uniform bound. Requested-only storage preserves actual observer clock."
+      ],
+      "module_ports": [
+        "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs",
+        "crates/rodas5p-integrators/src/generic_verified.rs",
+        "crates/rodas5p-integrators/src/dopri5_dense.rs",
+        "crates/rodas5p-integrators/src/imex_rosenbrock.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    },
+    {
+      "recipe": {
+        "family": "PHI_SOURCE",
+        "parameters": {
+          "action": "leja",
+          "degree": 16,
+          "source_order": 1
+        }
+      },
+      "recipe_id": "8af52b05a4d0b8f11d6d74111e2e565a89fd858b89a0b854535c594baa710b4f",
+      "parent_recipe_id": "e82d46af2c584029483f6e6738e2e064238e69866c758c4e1560e97e3d60e100",
+      "mutation": [
+        {
+          "gene": "degree",
+          "before": 8,
+          "after": 16
+        }
+      ],
+      "semantic_recipe_id": "8af52b05a4d0b8f11d6d74111e2e565a89fd858b89a0b854535c594baa710b4f",
+      "grammar": "PHI_SOURCE",
+      "equations": [
+        "For y'=Ly+N(t,y), y(t+h)=exp(hL)y+integral_0^h exp((h-s)L)N(t+s,y(t+s)) ds.",
+        "Interpolate the nonlinear/source remainder using actual DOPRI/ROS/ARK stage data; phi_j(hL) actions realize the resulting polynomial-source integral.",
+        "Record source interpolation, phi action, truncation and roundoff errors separately; source ownership and nonnormal growth witnesses must hold."
+      ],
+      "module_ports": [
+        "crates/rodas5p-core/src/leja_action.rs",
+        "crates/rodas5p-core/src/taylor_phi_total.rs",
+        "crates/rodas5p-core/src/polynomial_action.rs",
+        "crates/rodas5p-integrators/src/damped_packet.rs",
+        "crates/rodas5p-integrators/src/frg_reconstruction_goal.rs"
+      ],
+      "obligations": [
+        "Exact/rounded coefficient authority remains distinct.",
+        "Prove nonlinear colored-tree and nonautonomous order of main/embedded/dense separately; scalar tests are necessary only.",
+        "Execute real native consumer and module-on/off ablation at the same measured error, permissions, output and full cost.",
+        "Singular/unsupported/censored outcomes remain counted; production/default adoption needs owner decision."
+      ],
+      "native_implementation": null,
+      "status": "PROPOSED_UNBUILT",
+      "claim": "No order, legality, accuracy or speed admission"
+    }
+  ],
+  "discarded_inactive_aliases": [
+    {
+      "grammar": "RESIDUAL_LIFT",
+      "recipe": {
+        "family": "RESIDUAL_LIFT",
+        "parameters": {
+          "sweeps": 0,
+          "relaxation": "1/2",
+          "basis": "original-stage"
+        }
+      },
+      "recipe_id": "b64ec42888c109a1a8096029297d932914a20fbf0ae5ffa42926c6cadb74ad4e",
+      "semantic_recipe_id": "4d4334f555a6a109aaf4d484ab2bdf22fbb5d4dd87c0835ebf244cd0b610e938",
+      "reason": "declared inactive-parameter alias"
+    },
+    {
+      "grammar": "RESIDUAL_LIFT",
+      "recipe": {
+        "family": "RESIDUAL_LIFT",
+        "parameters": {
+          "sweeps": 0,
+          "relaxation": "3/4",
+          "basis": "original-stage"
+        }
+      },
+      "recipe_id": "1c15b4acd4fe182b1e4c910077af34c501cbe2734bdf087898eee86108eddf4c",
+      "semantic_recipe_id": "4d4334f555a6a109aaf4d484ab2bdf22fbb5d4dd87c0835ebf244cd0b610e938",
+      "reason": "declared inactive-parameter alias"
+    }
+  ],
+  "native_trials": 0,
+  "performance_updates": 0,
+  "actual_budgeted_choice": false,
+  "meaning": "Bounded construction proposals. Selection and actual native trials are later R8/C5 events."
+}

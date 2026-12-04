@@ -1,0 +1,169 @@
+{
+  "schema": "vigilode-evo-wave03-r2-inventory-v1",
+  "stage": "R2",
+  "source_catalog_file_count": 0,
+  "primary_literature": [
+    "G. Steinebach (2023), BIT Numer. Math. 63:27 — RODAS5P quartic continuous extension & dense vs endpoint error.",
+    "M. Hochbruck & A. Ostermann (2005), SIAM J. Numer. Anal. 43(3):1069-1090 — Strong stiff order-2 ETD2RK conditions (Eq. 5.3) & order-3 conditions.",
+    "S. M. Cox & P. C. Matthews (2002), J. Comput. Phys. 176:430-455 — ETD2RK quadrature structure.",
+    "E. Hairer & G. Wanner (1996), Solving ODEs II — Rosenbrock raw-U <-> canonical-K transform and W-filtered defect estimation."
+  ],
+  "module_groups_26": [
+    {
+      "group": "M01",
+      "area": "Stage algebra / coefficients / directed",
+      "status": "CONSUMED",
+      "rationale": "rodas5p_coefficients(), directed outward intervals (via evo_wave02), exact Fraction R5-R7 proofs"
+    },
+    {
+      "group": "M02",
+      "area": "Existing IVP drivers / dense / controller",
+      "status": "CONSUMED",
+      "rationale": "rodas5p_fast::{integrate_client, StepSink, Workspace}, rodas5p_fast_dense quartic H-rows & W-filter reference"
+    },
+    {
+      "group": "M03",
+      "area": "Low-depth ROW / Peer / mixed",
+      "status": "NOT_SELECTED_SCOPE",
+      "rationale": "No low-depth or Peer mutation in W3 grammars"
+    },
+    {
+      "group": "M04",
+      "area": "Krylov / recycling / shared basis",
+      "status": "CONTROL_ONLY",
+      "rationale": "rodas5p_mf_fast used as protected matrix-free cross-control (rodas-mf)"
+    },
+    {
+      "group": "M05",
+      "area": "Sparse / banded / bordered / graph Schur",
+      "status": "CONSUMED",
+      "rationale": "stage_clients::SparseLuStageClient (DD-seed/DD-08/DD-off), SparseDirectImexLinear (RL-seed/RL-04/RL-02/SS-seed)"
+    },
+    {
+      "group": "M06",
+      "area": "Resolvent transport / shared shift / invariant",
+      "status": "NOT_SELECTED_SCOPE",
+      "rationale": "Outside W3 dense/phi/residual grammars"
+    },
+    {
+      "group": "M07",
+      "area": "Polynomial quotient / conditioned resolvent",
+      "status": "NOT_SELECTED_SCOPE",
+      "rationale": "Outside W3 scope"
+    },
+    {
+      "group": "M08",
+      "area": "Exponential / phi action / polynomial bases",
+      "status": "CONSUMED",
+      "rationale": "leja_action::leja_points(), evo_wave02::stack_opitz_divided_differences_certified & validate_symmetric_nonpositive_sparse"
+    },
+    {
+      "group": "M09",
+      "area": "Current-target residual / source ownership",
+      "status": "CONSUMED",
+      "rationale": "raw_stage_target::{raw_coefficient_digest, raw_stage_allowance} via evo_wave01::ResidualLiftWorkspace"
+    },
+    {
+      "group": "M10",
+      "area": "Stage perturbation / dual / inner allocation",
+      "status": "REVIEWED_REFUTED_W3",
+      "rationale": "frg_stage_dual reviewed for #05 dual-weighted: scalar goal covector has (n-1) nullspace in full-state W3 scope (reserved for W5)"
+    },
+    {
+      "group": "M11",
+      "area": "Continuous residual / global budget",
+      "status": "REVIEWED_BOUNDARY",
+      "rationale": "generic_verified / dense_output_v2 confirm continuous interval-tube requirement; finite probes in DD-08 are explicitly estimator-only"
+    },
+    {
+      "group": "M12",
+      "area": "Source-declared charts / modal / Lawson",
+      "status": "NOT_SELECTED_SCOPE",
+      "rationale": "Reserved for W4 CAUSAL_CHART"
+    },
+    {
+      "group": "M13",
+      "area": "Collective / packet / damped_packet",
+      "status": "REVIEWED_REFUTED_W3",
+      "rationale": "damped_packet.rs inspected for #09: restricted to CollectiveModel rotating frame (carrier==0) + per-subwindow Vec allocs"
+    },
+    {
+      "group": "M14",
+      "area": "Coupled nonlinear stage / continuation",
+      "status": "REVIEWED_SCOPE",
+      "rationale": "RESIDUAL_LIFT targets original 8-stage RODAS5P linear stage system via evo_wave01::ResidualLiftWorkspace"
+    },
+    {
+      "group": "M15",
+      "area": "RETRO dictionary / Green / temporal CRT",
+      "status": "NOT_SELECTED_SCOPE",
+      "rationale": "Reserved for W4/W5"
+    },
+    {
+      "group": "M16",
+      "area": "Fourier-Volterra path / nonlinear invariant",
+      "status": "NOT_SELECTED_SCOPE",
+      "rationale": "Outside W3 scope"
+    },
+    {
+      "group": "M17",
+      "area": "Dense event / hybrid reset",
+      "status": "NOT_SELECTED_SCOPE",
+      "rationale": "No event/reset targets in W3"
+    },
+    {
+      "group": "M18",
+      "area": "DAE / mass / constrained evolution",
+      "status": "NOT_SELECTED_SCOPE",
+      "rationale": "Identity-mass ODE scope in W3; DAE reserved for W5"
+    },
+    {
+      "group": "M19",
+      "area": "Method of lines / physical grids",
+      "status": "BENCHMARK_CORPUS",
+      "rationale": "Train/diagnostic PDE cases (IMEX-5, IMEX-6, H07, H08, H09) exercise 1D/2D MOL operators"
+    },
+    {
+      "group": "M20",
+      "area": "Separable spatial linear algebra",
+      "status": "P0_REGRESSION_ONLY",
+      "rationale": "Checked periodic Fourier verified as untouched P0 regression"
+    },
+    {
+      "group": "M21",
+      "area": "Spatial goal / adjoint / replay",
+      "status": "NOT_SELECTED_SCOPE",
+      "rationale": "Reserved for W5 GOAL_CONSTRAINT"
+    },
+    {
+      "group": "M22",
+      "area": "Composite / routing / automata",
+      "status": "NOT_SELECTED_SCOPE",
+      "rationale": "No routing-only wrapper substitution permitted"
+    },
+    {
+      "group": "M23",
+      "area": "Transaction / native client boundary",
+      "status": "CONSUMED",
+      "rationale": "StageLinearSystem client recovery on error/partial, transactional step commit & rollback"
+    },
+    {
+      "group": "M24",
+      "area": "Native hybrid companion",
+      "status": "NOT_SELECTED_SCOPE",
+      "rationale": "Outside W3 scope"
+    },
+    {
+      "group": "M25",
+      "area": "Fair A/B / external adapters",
+      "status": "CONSUMED",
+      "rationale": "tools/rdi_local_bench/run_selected_campaign.py 16-job C/Fortran/Python/Julia external comparison"
+    },
+    {
+      "group": "M26",
+      "area": "Core numeric / norms / work counters",
+      "status": "CONSUMED",
+      "rationale": "WorkCounters, safe_l2, scaled_error_component, OutputSchedule"
+    }
+  ]
+}

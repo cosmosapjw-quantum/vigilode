@@ -1,0 +1,48 @@
+{
+  "schema": "vigilode-evo-wave03-c2-map-v1",
+  "stage": "C2",
+  "mappings": [
+    {
+      "candidate": "DD-08 / DD-seed / DD-off",
+      "equation": "p(theta)=(1-theta)y_n + theta(y_{n+1}+(1-theta)(d0+theta(d1+theta d2))), h p'_t(theta)=Delta+(1-2th)d0+(2th-3th^2)d1+(3th^2-4th^3)d2, W q = omega h (p'_t(theta) - f(t+h theta, p(theta))), E_theta = q / (h gamma), requested-only output emission.",
+      "rust_file": "crates/rodas5p-integrators/src/evo_wave03.rs",
+      "symbols": [
+        "DenseDefectConfig::{seed_midpoint_w, candidate_08_two_node_w, ablation_off, validate}",
+        "quartic_value_and_derivative_at",
+        "DenseDefectRunner::{new, integrate_sampled_observed, reset_stats, into_client}",
+        "RequestedDenseDefectSink (impl StepSink)"
+      ],
+      "consumed_primitives": [
+        "crate::rodas5p_fast::{integrate_client, StepSink, Workspace}",
+        "crate::stage_clients::SparseLuStageClient",
+        "rodas5p_core::{rodas5p_coefficients, scaled_error_component, safe_l2}"
+      ]
+    },
+    {
+      "candidate": "PS-03 / PS-seed",
+      "equation": "Y2 = phi0(hL) y_n + h phi1(hL) N(t_n, y_n); e2 = h phi2(hL)(N(t_n+h, Y2) - N1); y_{n+1} = Y2 + e2; embedded Y2; VoC dense p(theta) = phi0(th hL) y_n + th h phi1 N1 + th^2 h phi2 (N2-N1); deg=8 certified sparse Newton-Leja.",
+      "rust_file": "crates/rodas5p-integrators/src/evo_wave03.rs",
+      "symbols": [
+        "PhiSourceW3Config::{seed_order1, candidate_03_order2, validate}",
+        "PhiSourceW3Workspace::{new, reset_stats, stats, step_into, integrate_fixed_steps_observed, integrate_sampled_observed}"
+      ],
+      "consumed_primitives": [
+        "crate::evo_wave02::{validate_symmetric_nonpositive_sparse, stack_opitz_divided_differences_certified, SymmetricSparseSpectrum, PhiSourceStats, PhiStepOutcome}",
+        "rodas5p_core::leja_action::leja_points",
+        "rodas5p_core::directed::{Interval, add_up, mul_up, div_up, exp_interval, sqrt_up}"
+      ]
+    },
+    {
+      "candidate": "RL-04 / RL-seed / RL-02",
+      "equation": "Original 8-stage RODAS5P state-unit target A(K*)=b with W0=L predictor + 1 omega=1 split-L correction sweep and matrix-free J_N JVP; distinct b, btilde, quartic dense_d.",
+      "rust_file": "crates/rodas5p-integrators/src/evo_wave03.rs",
+      "symbols": [
+        "ResidualLiftW3Config::{seed, candidate_04_one_sweep, control_02_two_sweeps, validate}",
+        "ResidualLiftW3Workspace::{new, step_into, integrate_fixed_steps_observed, integrate_sampled_observed}"
+      ],
+      "consumed_primitives": [
+        "crate::evo_wave01::{ResidualLiftConfig, ResidualLiftWorkspace, ResidualLiftResult}"
+      ]
+    }
+  ]
+}

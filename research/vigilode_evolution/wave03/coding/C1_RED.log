@@ -1,0 +1,102 @@
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1035:19
+     |
+ 788 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1035 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+   Compiling rodas5p-integrators v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-coevolution-20261204/crates/rodas5p-integrators)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.60s
+     Running tests/evo_wave03_contracts.rs (target/debug/deps/evo_wave03_contracts-3b926d48f0877f4d)
+
+running 4 tests
+test dd08_quartic_derivative_midpoint_blind_bubble_and_non_certificate_witness ... FAILED
+test ps03_order2_zero_l_nonstiff_multiscale_stiff_dense_and_symmetry_guard ... FAILED
+test rl04_one_sweep_lifts_stiff_pr2_preserves_pure_l_order5_mass_and_refuses_underrelaxation ... FAILED
+test dd08_controls_stiff_prothero_robinson_dense_error_requested_storage_and_client_recovery ... FAILED
+
+failures:
+
+---- dd08_quartic_derivative_midpoint_blind_bubble_and_non_certificate_witness stdout ----
+
+thread 'dd08_quartic_derivative_midpoint_blind_bubble_and_non_certificate_witness' (3139033) panicked at crates/rodas5p-integrators/tests/evo_wave03_contracts.rs:51:5:
+bubble v(1/2)=NaN
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- ps03_order2_zero_l_nonstiff_multiscale_stiff_dense_and_symmetry_guard stdout ----
+
+thread 'ps03_order2_zero_l_nonstiff_multiscale_stiff_dense_and_symmetry_guard' (3139034) panicked at crates/rodas5p-integrators/tests/evo_wave03_contracts.rs:266:86:
+called `Result::unwrap()` on an `Err` value: InvalidInput("C1_RED_UNIMPLEMENTED")
+
+---- rl04_one_sweep_lifts_stiff_pr2_preserves_pure_l_order5_mass_and_refuses_underrelaxation stdout ----
+
+thread 'rl04_one_sweep_lifts_stiff_pr2_preserves_pure_l_order5_mass_and_refuses_underrelaxation' (3139035) panicked at crates/rodas5p-integrators/tests/evo_wave03_contracts.rs:355:5:
+assertion failed: ResidualLiftW3Config::candidate_04_one_sweep().validate().is_ok()
+
+---- dd08_controls_stiff_prothero_robinson_dense_error_requested_storage_and_client_recovery stdout ----
+
+thread 'dd08_controls_stiff_prothero_robinson_dense_error_requested_storage_and_client_recovery' (3139032) panicked at crates/rodas5p-integrators/tests/evo_wave03_contracts.rs:110:66:
+called `Result::unwrap()` on an `Err` value: InvalidInput("C1_RED_UNIMPLEMENTED")
+
+
+failures:
+    dd08_controls_stiff_prothero_robinson_dense_error_requested_storage_and_client_recovery
+    dd08_quartic_derivative_midpoint_blind_bubble_and_non_certificate_witness
+    ps03_order2_zero_l_nonstiff_multiscale_stiff_dense_and_symmetry_guard
+    rl04_one_sweep_lifts_stiff_pr2_preserves_pure_l_order5_mass_and_refuses_underrelaxation
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p rodas5p-integrators --test evo_wave03_contracts`
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1035:19
+     |
+ 788 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1035 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.61s
+     Running tests/evo_wave03_alloc_contracts.rs (target/debug/deps/evo_wave03_alloc_contracts-cf7d0b8bf7cb90e7)
+
+running 3 tests
+test vg1_dd08_and_dd_seed_probe_and_requested_emit_zero_allocations ... FAILED
+test vg1_ps03_and_ps_seed_step_into_zero_allocations ... FAILED
+test vg1_rl04_one_sweep_step_into_zero_allocations ... FAILED
+
+failures:
+
+---- vg1_dd08_and_dd_seed_probe_and_requested_emit_zero_allocations stdout ----
+
+thread 'vg1_dd08_and_dd_seed_probe_and_requested_emit_zero_allocations' (3139096) panicked at crates/rodas5p-integrators/tests/evo_wave03_alloc_contracts.rs:100:66:
+called `Result::unwrap()` on an `Err` value: InvalidInput("C1_RED_UNIMPLEMENTED")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- vg1_ps03_and_ps_seed_step_into_zero_allocations stdout ----
+
+thread 'vg1_ps03_and_ps_seed_step_into_zero_allocations' (3139097) panicked at crates/rodas5p-integrators/tests/evo_wave03_alloc_contracts.rs:219:91:
+called `Result::unwrap()` on an `Err` value: InvalidInput("C1_RED_UNIMPLEMENTED")
+
+---- vg1_rl04_one_sweep_step_into_zero_allocations stdout ----
+
+thread 'vg1_rl04_one_sweep_step_into_zero_allocations' (3139098) panicked at crates/rodas5p-integrators/tests/evo_wave03_alloc_contracts.rs:262:50:
+called `Result::unwrap()` on an `Err` value: InvalidInput("C1_RED_UNIMPLEMENTED")
+
+
+failures:
+    vg1_dd08_and_dd_seed_probe_and_requested_emit_zero_allocations
+    vg1_ps03_and_ps_seed_step_into_zero_allocations
+    vg1_rl04_one_sweep_step_into_zero_allocations
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p rodas5p-integrators --test evo_wave03_alloc_contracts`
