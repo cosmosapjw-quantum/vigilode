@@ -1,0 +1,42 @@
+{
+  "command": [
+    "prlimit",
+    "--as=8589934592:8589934592",
+    "--",
+    "timeout",
+    "120s",
+    "cargo",
+    "build",
+    "--offline",
+    "--profile",
+    "measurement",
+    "-j",
+    "2",
+    "-p",
+    "vigilode",
+    "--example",
+    "rdi_dense_validation"
+  ],
+  "started_utc": "2026-12-04T01:12:36.939690+00:00",
+  "wall_seconds": 109.8487190809974,
+  "exit_code": 0,
+  "source_before": {
+    "crates/vigilode/examples/rdi_dense_validation.rs": "6367ff48aeef7ca3933bef0fe66aee46686702762f63420fe927e1eb4111bddd",
+    "crates/vigilode/examples/imex_adversarial_bench/peers.rs": "e4b7a4f6d47c178d1a597f41ea36768846bfab91b6adcecf42347969de3f9a39",
+    "crates/rodas5p-integrators/src/imex_rosenbrock.rs": "14f50ee0e7bf9338a41b191ec384360e7813070edce321429939d39d88e73a95",
+    "crates/rodas5p-integrators/src/lib.rs": "e90b4d98e6408475c6d7ea1c6307437d08be1b3a3ed44e48d7ba44907ed8f16c",
+    "Cargo.lock": "18b3de16eacf3db19aa6a1d9390710a22ec9e6cfe400e405d522467e850db329"
+  },
+  "source_after": {
+    "crates/vigilode/examples/rdi_dense_validation.rs": "6367ff48aeef7ca3933bef0fe66aee46686702762f63420fe927e1eb4111bddd",
+    "crates/vigilode/examples/imex_adversarial_bench/peers.rs": "e4b7a4f6d47c178d1a597f41ea36768846bfab91b6adcecf42347969de3f9a39",
+    "crates/rodas5p-integrators/src/imex_rosenbrock.rs": "14f50ee0e7bf9338a41b191ec384360e7813070edce321429939d39d88e73a95",
+    "crates/rodas5p-integrators/src/lib.rs": "e90b4d98e6408475c6d7ea1c6307437d08be1b3a3ed44e48d7ba44907ed8f16c",
+    "Cargo.lock": "18b3de16eacf3db19aa6a1d9390710a22ec9e6cfe400e405d522467e850db329"
+  },
+  "binary": {
+    "path": "/home/cosmosapjw/worktrees/vigilode-dense-repair-20261204/target/measurement/examples/rdi_dense_validation",
+    "sha256": "dd69a2b723ac67ddd7ca069638bb7aa8f3a20bc5dcfb843b94b034d73f7a5528",
+    "bytes": 5177720
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "schema": "RDI-ARK548-dense-results-v1",
+  "status": "PASS_10_FOCUSED_TESTS_WITH_EXPLICIT_STIFF_LIMITATION",
+  "fixed_step_polynomial": {
+    "exact": "t^5",
+    "interval": [
+      0,
+      1
+    ],
+    "steps": [
+      16,
+      32,
+      64
+    ],
+    "queries": "all step midpoints plus final endpoint",
+    "absolute_max_error": {
+      "cubic": [
+        4.61935997042584e-06,
+        2.933666101156973e-07,
+        1.8480932117981297e-08
+      ],
+      "quartic": [
+        9.93410786964688e-09,
+        3.10440870926465e-10,
+        9.701350833779543e-12
+      ]
+    },
+    "observed_uniform_global_slopes": {
+      "cubic": [
+        3.976916391358794,
+        3.988595249693622
+      ],
+      "quartic": [
+        5.0,
+        4.999989052271368
+      ]
+    },
+    "endpoint_abs_error_all_lt": 5e-14,
+    "quartic_midpoint_remainder": "h^5/96"
+  },
+  "actual_stiff_tracking": {
+    "equation": "y_prime=lambda*(y-t^4)+4*t^3",
+    "lambda": -100,
+    "steps": 16,
+    "h": 0.0625,
+    "cubic_interior_error": 0.01633660930549,
+    "quartic_interior_error": 0.09051887682879,
+    "endpoint_error_both": 0.01552844182783,
+    "quartic_over_cubic": 5.5408607218372214,
+    "endpoint_bitwise_equal": true
+  },
+  "exact_endpoint_stiff_identity": "H4-y=(lambda*h)*h^4*q(theta)/3; H3-y=-h^4*q(theta)",
+  "observed_extra_work_per_probed_interval": {
+    "nonlinear_rhs_calls": 1,
+    "nonlinear_rhs_evaluations": 1,
+    "linear_L_applications": 1,
+    "shifted_solves": 0,
+    "shift_prepares": 0
+  },
+  "endpoints_only_extra_work": 0,
+  "measured_heap_allocations_after_setup_success_path": 0,
+  "preflight_cost": "one additional O(N*Q) vector pass, no callbacks, no allocations; evaluated with same arithmetic as emission before interval commit",
+  "default_observer_changed": false,
+  "main_embedded_changed": false,
+  "test_names": [
+    "actual_ark548_stiff_tracking_also_can_worsen_with_quartic_observer",
+    "adaptive_endpoint_and_attempted_mesh_are_bitwise_independent_of_observer_and_grid",
+    "endpoint_only_requests_have_zero_probe_cost",
+    "fixed_step_ark548_uniform_output_order_is_five_while_cubic_is_four",
+    "nonfinite_cubic_probe_is_rejected_before_any_probe_callback",
+    "quartic_dense_loop_has_no_heap_allocations_after_workspace_preparation",
+    "quartic_polynomial_is_exact_and_one_probe_serves_all_interior_queries",
+    "quartic_probe_callback_failure_preserves_only_completed_prefix",
+    "quartic_requested_overflow_is_atomic_for_fixed_and_adaptive_entry_points",
+    "stiff_tracking_counterexample_does_not_promise_uniform_fifth_order"
+  ]
+}

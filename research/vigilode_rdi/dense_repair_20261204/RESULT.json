@@ -1,0 +1,66 @@
+{
+  "unit_id": "VIGILODE-DENSE-REPAIR-002",
+  "status": "IMPLEMENTED_SCOPED_VALIDATED",
+  "task": "both",
+  "base_commit": "a5851be45950459db82a86d5e3c225573a2e3aed",
+  "branch": "research/vigilode-dense-repair-20261204",
+  "date_kst": "2026-12-04",
+  "native_tests": {
+    "ark548_new": 10,
+    "imex_sampler_new": 7,
+    "imex_atomicity": 1,
+    "existing_dense": 15,
+    "existing_dopri_dense": 11,
+    "all_pass": 44
+  },
+  "corpus": {
+    "cells": 96,
+    "status_counts": {
+      "success": 96
+    },
+    "storage_bit_work_count_pairs_pass": 24,
+    "ark548_endpoint_bit_count_pairs_pass": 24,
+    "quartic_improved_cells": 21,
+    "quartic_regressed_cells": 3,
+    "regressed_case": "H03",
+    "maximum_improvement_factor": 40.4781536032206
+  },
+  "verification": {
+    "mathbox_manifest_errors": [],
+    "raw_output_hash_errors": [],
+    "raw_outputs_checked": 192,
+    "source_inputs_checked": 1250,
+    "source_inputs_unchanged": true,
+    "existing_tracked_changes": [
+      "crates/rodas5p-integrators/src/imex_rosenbrock.rs",
+      "crates/rodas5p-integrators/src/lib.rs",
+      "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs",
+      "crates/vigilode/examples/imex_adversarial_bench/peers.rs"
+    ],
+    "unexpected_existing_tracked_changes": [],
+    "protected_historical_artifacts_default_configs_ssot_unchanged": true
+  },
+  "decision": {
+    "sampled_storage": "available as explicit public API for known requested times; legacy full retention remains",
+    "quartic": "research peer opt-in; default remains cubic",
+    "stiff_uniform_improvement": false,
+    "G0_or_release_promotion": false,
+    "dag_extension": false
+  },
+  "remaining": [
+    "stiff-uniform dense accuracy and independent dense tolerance control",
+    "Fast RODAS facade requested-only sink while preserving stage/certificate/adjoint contracts",
+    "H03 accuracy regressions under quartic; all reported"
+  ],
+  "evidence": [
+    "REPORT.md",
+    "corpus/RESULTS.json",
+    "corpus/manifest.json",
+    "storage/SUMMARY.json",
+    "evidence/ark548/SUMMARY.json",
+    "theory_review/EXACT_CHECKS.json",
+    "theory_review/CODE_REVIEW.md",
+    "theory_review/CORPUS_REVIEW.md"
+  ],
+  "publication": "commit/readback/archive identities written in preserved/PUBLICATION_RECEIPT.json after commit"
+}

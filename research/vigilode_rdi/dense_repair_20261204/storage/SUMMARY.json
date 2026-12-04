@@ -1,0 +1,78 @@
+{
+  "status": "PASS",
+  "scope": "opt-in IMEX requested-only dense storage; no interpolation/default change",
+  "new_integration_tests": 7,
+  "new_atomicity_unit_tests": 1,
+  "existing_dopri_dense_tests": 11,
+  "existing_dense_output_v2_tests": 15,
+  "full_retention_before_after_byte_equal": true,
+  "three_backends_bitwise_requested_values_and_all_attempt_traces_and_work_equal": true,
+  "memory_scaling": [
+    {
+      "accepted": 64,
+      "full": {
+        "coefficient_capacity": 1536,
+        "dimension": 8,
+        "payload_capacity_bytes": 17184,
+        "payload_len_bytes": 16968,
+        "segments": 64,
+        "state_capacity": 544,
+        "time_capacity": 68
+      },
+      "full_api_allocation_calls": 39,
+      "sampled_api_allocation_calls": 42,
+      "sampling": {
+        "accepted_intervals": 64,
+        "coefficient_builds": 9,
+        "coefficient_scratch_capacity_bytes": 192,
+        "emitted_samples": 12,
+        "observation_capacity_bytes": 864,
+        "peak_pending_samples": 2,
+        "requested_samples": 12,
+        "retained_payload_bytes": 864,
+        "retained_segments": 0,
+        "row_metadata_capacity_bytes": 288
+      },
+      "step_cap": 0.015625
+    },
+    {
+      "accepted": 512,
+      "full": {
+        "coefficient_capacity": 12288,
+        "dimension": 8,
+        "payload_capacity_bytes": 137472,
+        "payload_len_bytes": 135240,
+        "segments": 512,
+        "state_capacity": 4352,
+        "time_capacity": 544
+      },
+      "full_api_allocation_calls": 54,
+      "sampled_api_allocation_calls": 42,
+      "sampling": {
+        "accepted_intervals": 512,
+        "coefficient_builds": 10,
+        "coefficient_scratch_capacity_bytes": 192,
+        "emitted_samples": 12,
+        "observation_capacity_bytes": 864,
+        "peak_pending_samples": 1,
+        "requested_samples": 12,
+        "retained_payload_bytes": 864,
+        "retained_segments": 0,
+        "row_metadata_capacity_bytes": 288
+      },
+      "step_cap": 0.001953125
+    }
+  ],
+  "limitations": [
+    "payload accounting is not RSS",
+    "sampled allocation calls can exceed full retention for short solves",
+    "no independent accuracy estimator or dense-order improvement is added",
+    "full arbitrary queries still require full retention",
+    "interpolation CoreResult::Err returns no result/prefix; normal unsuccessful results retain accepted requested prefix"
+  ],
+  "source_after": {
+    "crates/rodas5p-integrators/src/imex_rosenbrock.rs": "14f50ee0e7bf9338a41b191ec384360e7813070edce321429939d39d88e73a95",
+    "crates/rodas5p-integrators/src/lib.rs": "e90b4d98e6408475c6d7ea1c6307437d08be1b3a3ed44e48d7ba44907ed8f16c",
+    "crates/rodas5p-integrators/tests/imex_dense_sampling_contracts.rs": "3b368f5cb7b13339d3c41d37f02e881243cbc73e0b3ffea66e4ad96d3de037f8"
+  }
+}

@@ -1,0 +1,52 @@
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1035:19
+     |
+ 788 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1035 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+   Compiling rodas5p-integrators v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-dense-repair-20261204/crates/rodas5p-integrators)
+    Finished `measurement` profile [optimized] target(s) in 2.09s
+     Running tests/dense_output_v2_contracts.rs (/home/cosmosapjw/vigilode-preserved/20261204-dense-repair/storage-target/measurement/deps/dense_output_v2_contracts-b2a89ba05c12de8f)
+
+running 15 tests
+test adaptive_implicit_failures_preserve_the_committed_output_prefix ... ok
+test adaptive_radau_and_bdf_dense_paths_are_output_grid_invariant ... ok
+test analytic_dense_extensions_recover_their_expected_interior_orders ... ok
+test bdf2_quadratic_dense_interpolant_honors_all_three_nodes ... ok
+test bdf_history_restarts_when_the_natural_step_exactly_matches_a_hard_stop ... ok
+test dense_implicit_failure_kinds_match_work_counters ... ok
+test dense_output_grid_density_does_not_change_adaptive_internal_steps ... ok
+test every_adaptive_rodas_family_samples_dense_outputs_without_grid_clipping ... ok
+test fixed_dense_observation_samples_four_inner_times_without_clipping_the_macro_step ... ok
+test hard_stop_landing_is_controller_neutral_while_ordinary_outputs_are_not_landings ... ok
+test implicit_dense_paths_land_on_hard_stops_before_interpolating_later_outputs ... ok
+test legacy_clipped_wrappers_are_bit_stable_and_new_hard_stops_do_not_cross ... ok
+test protected_adaptive_rodas_and_low_order_implicit_dense_sampling_are_available ... ok
+test radau_iia3_collocation_cubic_has_the_bk_endpoint_oracle_and_dense_sampling ... ok
+test rodas5p_h_gamma_extension_uses_transformed_k_without_an_extra_h ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/dopri5_dense_contracts.rs (/home/cosmosapjw/vigilode-preserved/20261204-dense-repair/storage-target/measurement/deps/dopri5_dense_contracts-d17b0792ea73842e)
+
+running 11 tests
+test affine_initial_lift_overflow_is_rejected_before_rhs_even_on_zero_span ... ok
+test affine_norm_matches_full_state_acceptance_accuracy_and_changes_work ... ok
+test dense_callback_failure_keeps_only_outputs_of_accepted_intervals ... ok
+test dense_cross_zero_interval_accepts_query_whose_theta_rounds_to_one ... ok
+test dense_extension_integrates_cubic_time_polynomials_at_interior_points ... ok
+test dense_interior_error_has_fifth_power_scaling ... ok
+test dense_invalid_inputs_are_rejected_before_rhs ... ok
+test dense_nonlinear_interior_convergence_uses_the_actual_stage_field ... ok
+test dense_observations_do_not_change_steps_rhs_or_final_state ... ok
+test dense_represented_clock_keeps_adjacent_requests_distinct ... ok
+test dense_zero_span_returns_initial_state_without_rhs ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

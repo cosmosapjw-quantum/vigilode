@@ -179,10 +179,10 @@ pub mod rdi_bordered_imex;
 /// Opt-in H2 shared-start additive graph research.
 pub mod rdi_mixed;
 pub use imex_rosenbrock::{
-    CustomCallbackImexLinear, IMEX_ARK43_6L2SA_DRIVER_ID, ImexApplyLFn, ImexDenseSegments,
-    ImexPrepareShiftedFn, ImexRosenbrockConfig, ImexRosenbrockResult, ImexRosenbrockWorkspace,
-    ImexSolveShiftedFn, ImexSplitProblem, ImexStiffLinear, LinearJvpFn, MatrixFreeKrylovImexLinear,
-    SparseDirectImexLinear,
+    CustomCallbackImexLinear, IMEX_ARK43_6L2SA_DRIVER_ID, ImexApplyLFn, ImexDenseSamplingStats,
+    ImexDenseSegments, ImexDenseStorageStats, ImexPrepareShiftedFn, ImexRosenbrockConfig,
+    ImexRosenbrockResult, ImexRosenbrockWorkspace, ImexSolveShiftedFn, ImexSplitProblem,
+    ImexStiffLinear, LinearJvpFn, MatrixFreeKrylovImexLinear, SparseDirectImexLinear,
 };
 
 // Pre-certified FRG composite fastlane (WS-3), opt-in.

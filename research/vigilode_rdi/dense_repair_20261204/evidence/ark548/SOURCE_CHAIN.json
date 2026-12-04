@@ -1,0 +1,77 @@
+{
+  "schema": "RDI-ARK548-dense-evidence-v1",
+  "base_commit": "a5851be45950459db82a86d5e3c225573a2e3aed",
+  "date_kst": "2026-12-04",
+  "native_bounds": {
+    "wall_seconds": 120,
+    "address_space_bytes": 8589934592,
+    "build_jobs": 2,
+    "test_threads": 1,
+    "OMP_NUM_THREADS": 1,
+    "OPENBLAS_NUM_THREADS": 1,
+    "RAYON_NUM_THREADS": 1
+  },
+  "runs": [
+    {
+      "id": "001",
+      "phase": "cold_build_timeout",
+      "exit_code": 124,
+      "wall_seconds": 120.06,
+      "test_execution": "not_started",
+      "run_source_identity": null,
+      "source_identity_note": "Test source was completed during dependency compilation; no executable test artifact or successful test run is claimed.",
+      "log": "ark548-unit-001.log",
+      "log_sha256": "13605f964343e113969a3b0b10688d80fe915cba22683d2f98f63cc76cc23366",
+      "command": "cargo test -p vigilode --profile measurement --offline -j2 --test imex_peer_dense_contracts -- --test-threads=1 --nocapture"
+    },
+    {
+      "id": "002",
+      "phase": "pre_review_incremental_resume",
+      "exit_code": 0,
+      "wall_seconds": 51.03,
+      "cargo_build_seconds": 50.97,
+      "tests_passed": 8,
+      "tests_failed": 0,
+      "source_sha256": {
+        "peers": "79e4032aed51f6401f3c411a7b3845ae4d483c59f923471841b6b0b758d92105",
+        "tests": "cab3bcfd0499047ea5fb178f14dcfdaa162d3009bc223a50f0706f1a583f029a"
+      },
+      "log": "ark548-unit-002.log",
+      "log_sha256": "68b7614b5e367685a56f83b5f9c9ae5eaf070359ac50f0bc084a88db4617739b",
+      "command": "cargo test -p vigilode --profile measurement --offline -j2 --test imex_peer_dense_contracts -- --test-threads=1 --nocapture"
+    },
+    {
+      "id": "003",
+      "phase": "final_after_emitted_output_overflow_repair",
+      "exit_code": 0,
+      "wall_seconds": 0.85,
+      "cargo_build_seconds": 0.74,
+      "tests_passed": 10,
+      "tests_failed": 0,
+      "source_sha256": {
+        "peers": "e4b7a4f6d47c178d1a597f41ea36768846bfab91b6adcecf42347969de3f9a39",
+        "tests": "c17675829b05d99e8fb93a6baa0c3a5d7e71ef3832aee043d554d18d150eca6f"
+      },
+      "log": "ark548-unit-003.log",
+      "log_sha256": "fcbe112d0348e0a4b5b5cef9521d5b4218c40722240fce77bbdff2ae2b831c26",
+      "command": "cargo test -p vigilode --profile measurement --offline -j2 --test imex_peer_dense_contracts -- --test-threads=1 --nocapture"
+    }
+  ],
+  "source_snapshots": {
+    "imex_peer_dense_contracts.final.rs": "c17675829b05d99e8fb93a6baa0c3a5d7e71ef3832aee043d554d18d150eca6f",
+    "imex_peer_dense_contracts.pre-review.rs": "cab3bcfd0499047ea5fb178f14dcfdaa162d3009bc223a50f0706f1a583f029a",
+    "peers.base.rs": "dc716ba62a9b8445a76dac837e46c8e057056a76d9caa9b5bf2afbf31fc8dc49",
+    "peers.final.rs": "e4b7a4f6d47c178d1a597f41ea36768846bfab91b6adcecf42347969de3f9a39",
+    "peers.pre-review.rs": "79e4032aed51f6401f3c411a7b3845ae4d483c59f923471841b6b0b758d92105"
+  },
+  "pre_review_test_snapshot_provenance": "Reconstructed by reversing the two overflow tests, ArkTableau import and convergence test rename; rustfmt output matched the SHA captured before run002 byte-for-byte.",
+  "unchanged_functions_and_coefficients": {
+    "fn attempt_step(": true,
+    "fn eval_start_rhs(": true,
+    "fn advance_end_rhs(": true,
+    "fn rotate_accepted(": true,
+    "fn eval_hermite_into(": true,
+    "all_tableau_definitions": true
+  },
+  "current_source_equals_final_snapshots": true
+}

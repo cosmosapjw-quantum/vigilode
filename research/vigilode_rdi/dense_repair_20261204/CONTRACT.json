@@ -1,0 +1,61 @@
+{
+  "unit_id": "VIGILODE-DENSE-REPAIR-002",
+  "task": "both",
+  "workflow_version": "1.0.0",
+  "base_commit": "a5851be45950459db82a86d5e3c225573a2e3aed",
+  "objective": "Implement and validate dense-output accuracy and requested-output storage improvements in the selected native RDI paths",
+  "authorization": "User explicitly selected ② dense 정확도·저장 경로; normal backup/commit/push authorized by project instructions and session",
+  "scope": [
+    "ARK548 opt-in quartic Hermite reconstruction with one additional physical RHS where requested",
+    "ARK43/K1/reset requested-only continuous sampling using the existing polynomial and adaptive mesh",
+    "independent endpoint/interior convergence, stiff discriminating counterexamples, storage/allocation measurements",
+    "actual selected frozen-fixture consumer, preservation and remote publication"
+  ],
+  "preserved": [
+    "original main/embedded tableau coefficients",
+    "production defaults/release authority and original G0",
+    "historical RDI SSOT/DAG/raw outputs and external repair001 evidence",
+    "legacy full dense retention and arbitrary-time APIs"
+  ],
+  "conventions": {
+    "equation": "y'=F(t,y)+L y with declared fixed L on supported IMEX arms; identity mass",
+    "units": "h*gamma*L is dimensionless in I-h*gamma*L; Hermite derivatives multiplied by h have state units",
+    "metric": "max requested-time relative L2 error, endpoint and strict-interior reported separately",
+    "reference": "frozen research/vigilode_rdi/V2/REFERENCES.json; proxy d retained; no tolerance widening",
+    "dense_order": "polynomial degree, local interpolation defect and observed full-trajectory convergence reported distinctly"
+  },
+  "bounds": {
+    "unit_wall_seconds": 7200,
+    "native_process_wall_seconds": 120,
+    "native_process_address_space_bytes": 8589934592,
+    "max_build_jobs_total": 4,
+    "numerical_threads": 1,
+    "raw_output_bytes": 2147483648
+  },
+  "initial_discriminating_suite": {
+    "cases": [
+      "H01",
+      "H02",
+      "H03",
+      "H04",
+      "H07",
+      "H08",
+      "IMEX-1",
+      "ADV-3"
+    ],
+    "rtols": [
+      0.0001,
+      0.000001,
+      1e-8
+    ],
+    "arms": [
+      "ark43-full",
+      "ark43-sampled",
+      "ark548-cubic",
+      "ark548-quartic"
+    ],
+    "timing": "diagnostic; controlled repeated selected cells only, not full V2 ranking",
+    "analytic": "polynomial degree0..5, smooth nonlinear/autonomous/nonautonomous, PR stiff tracking; fixed-step grids declared by owned test scripts before execution"
+  },
+  "failure_policy": "Preserve failures; a finite stiff counterexample is scoped and does not become a new universal no-go; rerun only after a named corrective change"
+}

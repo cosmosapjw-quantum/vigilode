@@ -4,6 +4,7 @@
 //! Consumes the verified [`ARK4_3_6L2SA_TABLEAU`] from `rodas5p_core::frg_imex_algebra`
 //! with zero heap allocations inside step, stage, and linear solve loops.
 
+use std::mem::size_of;
 use std::sync::Arc;
 
 use serde::Serialize;
@@ -1352,6 +1353,19 @@ impl ImexStageScratch {
     }
 }
 
+/// Owned payload and capacity of a full accepted-step dense segment store.
+/// Payload bytes exclude Vec headers, allocator overhead, and solver workspace.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct ImexDenseStorageStats {
+    pub segments: usize,
+    pub dimension: usize,
+    pub payload_len_bytes: usize,
+    pub payload_capacity_bytes: usize,
+    pub time_capacity: usize,
+    pub state_capacity: usize,
+    pub coefficient_capacity: usize,
+}
+
 /// Stored `ARK4(3)6L[2]SA` continuous cubic dense segments across accepted steps.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ImexDenseSegments {
@@ -1404,6 +1418,37 @@ impl ImexDenseSegments {
     /// Accepted step boundary times `t_0 .. t_m`.
     pub fn times(&self) -> &[f64] {
         &self.t
+    }
+
+    /// Inspect allocated full-history storage without cloning its contents.
+    pub fn storage_stats(&self) -> ImexDenseStorageStats {
+        ImexDenseStorageStats {
+            segments: self.len(),
+            dimension: self.n,
+            payload_len_bytes: self.payload_len_bytes(),
+            payload_capacity_bytes: self.payload_capacity_bytes(),
+            time_capacity: self.t.capacity(),
+            state_capacity: self.states.capacity(),
+            coefficient_capacity: self.d1.capacity() + self.d2.capacity() + self.d3.capacity(),
+        }
+    }
+
+    /// Bytes of initialized time, boundary-state, and coefficient payloads.
+    /// Excludes Vec headers, allocator overhead, and solver workspace.
+    pub fn payload_len_bytes(&self) -> usize {
+        (self.t.len() + self.states.len() + self.d1.len() + self.d2.len() + self.d3.len())
+            * size_of::<f64>()
+    }
+
+    /// Bytes reserved by the owned f64 buffers, including unused capacity.
+    /// Excludes Vec headers, allocator overhead, and solver workspace.
+    pub fn payload_capacity_bytes(&self) -> usize {
+        (self.t.capacity()
+            + self.states.capacity()
+            + self.d1.capacity()
+            + self.d2.capacity()
+            + self.d3.capacity())
+            * size_of::<f64>()
     }
 
     /// Stored state at boundary `k <= len()`.
@@ -1480,6 +1525,180 @@ impl ImexDenseSegments {
                 "IMEX dense output evaluation produced NaN/Inf".into(),
             ))
         }
+    }
+}
+
+/// Capacity and work of the opt-in requested-only dense sampler.
+///
+/// Byte counts describe owned `f64` buffers and row metadata, not process RSS,
+/// allocator headers, the shared solver workspace, or its endpoint clock.
+/// Observation capacity is measured before truncating an incomplete prefix.
+/// The coefficient scratch is temporary and is released before return.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct ImexDenseSamplingStats {
+    pub requested_samples: usize,
+    pub emitted_samples: usize,
+    pub accepted_intervals: usize,
+    pub coefficient_builds: usize,
+    pub retained_segments: usize,
+    pub retained_payload_bytes: usize,
+    pub observation_capacity_bytes: usize,
+    pub row_metadata_capacity_bytes: usize,
+    pub coefficient_scratch_capacity_bytes: usize,
+    pub peak_pending_samples: usize,
+}
+
+// Requested rows are allocated once. Preparation may write uncommitted rows,
+// but only commit() advances the visible prefix. No accepted-step history is
+// retained, and rejected attempts never reach this sampler.
+struct ImexDenseSamples<'a> {
+    schedule: &'a OutputSchedule,
+    n: usize,
+    times: Vec<f64>,
+    states: Vec<Vec<f64>>,
+    d1: Vec<f64>,
+    d2: Vec<f64>,
+    d3: Vec<f64>,
+    next_index: usize,
+    prepared_end: usize,
+    accepted_intervals: usize,
+    coefficient_builds: usize,
+    peak_pending_samples: usize,
+}
+
+impl<'a> ImexDenseSamples<'a> {
+    fn new(schedule: &'a OutputSchedule, y0: &[f64]) -> CoreResult<Self> {
+        let n = y0.len();
+        let q = schedule.times().len();
+        if n == 0 || y0.iter().any(|v| !v.is_finite()) {
+            return Err(CoreError::InvalidInput(
+                "IMEX dense sampler requires a nonempty finite initial state".into(),
+            ));
+        }
+        n.checked_mul(q)
+            .and_then(|size| size.checked_mul(size_of::<f64>()))
+            .filter(|&bytes| bytes <= isize::MAX as usize)
+            .ok_or_else(|| CoreError::InvalidInput("IMEX dense sample shape overflow".into()))?;
+        let mut times = Vec::with_capacity(q);
+        times.push(schedule.times()[0]);
+        let mut states: Vec<Vec<f64>> = (0..q).map(|_| vec![0.0; n]).collect();
+        states[0].copy_from_slice(y0);
+        Ok(Self {
+            schedule,
+            n,
+            times,
+            states,
+            d1: vec![0.0; n],
+            d2: vec![0.0; n],
+            d3: vec![0.0; n],
+            next_index: 1,
+            prepared_end: 1,
+            accepted_intervals: 0,
+            coefficient_builds: 0,
+            peak_pending_samples: 0,
+        })
+    }
+
+    fn prepare(
+        &mut self,
+        t_old: f64,
+        t_new: f64,
+        y_old: &[f64],
+        y_new: &[f64],
+        scratch: &ImexStageScratch,
+        h: f64,
+    ) -> CoreResult<()> {
+        self.prepared_end = self.next_index;
+        if y_old.len() != self.n || y_new.len() != self.n {
+            return Err(CoreError::Dimension(
+                "IMEX sampled dense state shape mismatch".into(),
+            ));
+        }
+        if !(t_old.is_finite() && t_new.is_finite() && t_new > t_old) {
+            return Err(CoreError::InvalidInput(
+                "IMEX sampled dense interval must increase".into(),
+            ));
+        }
+        let Some(&next) = self.schedule.times().get(self.next_index) else {
+            return Ok(());
+        };
+        if next <= t_old {
+            return Err(CoreError::InvalidInput(
+                "IMEX dense sample was skipped".into(),
+            ));
+        }
+        if next > t_new {
+            return Ok(());
+        }
+        // Match the full-store coefficient formation and evaluation order
+        // exactly. The stage-by-stage eval_dense_into uses different rounding.
+        if next < t_new {
+            scratch.eval_dense_coeffs_into(h, &mut self.d1, &mut self.d2, &mut self.d3)?;
+            self.coefficient_builds += 1;
+        }
+        let mut end = self.next_index;
+        while let Some(&requested) = self.schedule.times().get(end) {
+            if requested > t_new {
+                break;
+            }
+            let row = &mut self.states[end];
+            if requested == t_new {
+                row.copy_from_slice(y_new);
+            } else {
+                let theta = (requested - t_old) / (t_new - t_old);
+                if !(theta.is_finite() && theta >= 0.0 && theta <= 1.0) {
+                    return Err(CoreError::InvalidInput(
+                        "IMEX dense sample outside interval".into(),
+                    ));
+                }
+                if theta == 0.0 {
+                    row.copy_from_slice(y_old);
+                } else {
+                    for c in 0..self.n {
+                        row[c] = y_old[c]
+                            + theta * (self.d1[c] + theta * (self.d2[c] + theta * self.d3[c]));
+                    }
+                }
+            }
+            if row.iter().any(|v| !v.is_finite()) {
+                return Err(CoreError::NonFinite(
+                    "IMEX sampled dense output produced NaN/Inf".into(),
+                ));
+            }
+            end += 1;
+        }
+        self.prepared_end = end;
+        self.peak_pending_samples = self.peak_pending_samples.max(end - self.next_index);
+        Ok(())
+    }
+
+    fn commit(&mut self) {
+        self.times
+            .extend_from_slice(&self.schedule.times()[self.next_index..self.prepared_end]);
+        self.next_index = self.prepared_end;
+        self.accepted_intervals += 1;
+    }
+
+    fn finish(mut self) -> (Vec<f64>, Vec<Vec<f64>>, ImexDenseSamplingStats) {
+        let stats = ImexDenseSamplingStats {
+            requested_samples: self.schedule.times().len(),
+            emitted_samples: self.next_index,
+            accepted_intervals: self.accepted_intervals,
+            coefficient_builds: self.coefficient_builds,
+            retained_segments: 0,
+            retained_payload_bytes: self.next_index * (self.n + 1) * size_of::<f64>(),
+            observation_capacity_bytes: (self.times.capacity()
+                + self.states.iter().map(Vec::capacity).sum::<usize>())
+                * size_of::<f64>(),
+            row_metadata_capacity_bytes: self.states.capacity() * size_of::<Vec<f64>>(),
+            coefficient_scratch_capacity_bytes: (self.d1.capacity()
+                + self.d2.capacity()
+                + self.d3.capacity())
+                * size_of::<f64>(),
+            peak_pending_samples: self.peak_pending_samples,
+        };
+        self.states.truncate(self.next_index);
+        (self.times, self.states, stats)
     }
 }
 
@@ -1577,7 +1796,9 @@ impl ImexRosenbrockWorkspace {
         output: &OutputSchedule,
         config: &ImexRosenbrockConfig,
     ) -> CoreResult<ImexRosenbrockResult> {
-        self.integrate_observed_inner(problem, linear, t_span, y0, adaptive, output, config, None)
+        self.integrate_observed_inner(
+            problem, linear, t_span, y0, adaptive, output, config, None, None,
+        )
     }
 
     /// Adaptive integration recording cubic dense-output segments for every accepted step.
@@ -1602,8 +1823,63 @@ impl ImexRosenbrockWorkspace {
             output,
             config,
             Some(&mut segments),
+            None,
         )?;
         Ok((res, segments))
+    }
+
+    /// Adaptive integration sampling the existing cubic extension only at requested times.
+    ///
+    /// This opt-in path uses the same accepted mesh and coefficients as
+    /// `integrate_dense_observed` with an endpoint-only schedule. Interior
+    /// requests do not clip steps, alter error control, or add model calls.
+    /// It retains O(q*n) requested values and O(n) temporary coefficients,
+    /// instead of O(m*n) dense segments for m accepted steps. Arbitrary later
+    /// queries are unavailable; use `integrate_dense_observed` for that contract.
+    ///
+    /// Each accepted interval prepares all due rows before publishing them.
+    /// On an incomplete integration, only the accepted requested prefix is
+    /// returned. A failed interpolation returns an error, never a partial row.
+    /// This changes storage and observation cost, not interpolation accuracy.
+    #[allow(clippy::too_many_arguments)]
+    pub fn integrate_sampled_dense_observed(
+        &mut self,
+        problem: &ImexSplitProblem,
+        linear: &mut dyn ImexStiffLinear,
+        t_span: (f64, f64),
+        y0: &[f64],
+        adaptive: &AdaptiveStepConfig,
+        output: &OutputSchedule,
+        config: &ImexRosenbrockConfig,
+    ) -> CoreResult<(ImexRosenbrockResult, ImexDenseSamplingStats)> {
+        output.validate_span(t_span.0, t_span.1)?;
+        let mut samples = ImexDenseSamples::new(output, y0)?;
+        let endpoints = OutputSchedule::new(if t_span.0 == t_span.1 {
+            vec![t_span.0]
+        } else {
+            vec![t_span.0, t_span.1]
+        })?;
+        let mut result = self.integrate_observed_inner(
+            problem,
+            linear,
+            t_span,
+            y0,
+            adaptive,
+            &endpoints,
+            config,
+            None,
+            Some(&mut samples),
+        )?;
+        let (times, states, stats) = samples.finish();
+        if result.observed.success && stats.emitted_samples != stats.requested_samples {
+            return Err(CoreError::InvalidInput(
+                "IMEX dense sampler did not fill requested schedule".into(),
+            ));
+        }
+        result.observed.t = times;
+        result.observed.y = states;
+        result.observed.output_clipped_steps = 0;
+        Ok((result, stats))
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -1617,6 +1893,7 @@ impl ImexRosenbrockWorkspace {
         output: &OutputSchedule,
         config: &ImexRosenbrockConfig,
         mut dense: Option<&mut ImexDenseSegments>,
+        mut samples: Option<&mut ImexDenseSamples<'_>>,
     ) -> CoreResult<ImexRosenbrockResult> {
         adaptive.validate()?;
         config.validate()?;
@@ -1690,6 +1967,16 @@ impl ImexRosenbrockWorkspace {
 
             match failure {
                 None => {
+                    if let Some(sampler) = samples.as_deref_mut() {
+                        sampler.prepare(
+                            t,
+                            t + trial_h,
+                            &self.y_cur,
+                            &self.scratch.y_trial,
+                            &self.scratch,
+                            trial_h,
+                        )?;
+                    }
                     counters.accepted_steps += 1;
                     accepted_steps += 1;
                     self.scratch.defect_sweeps_applied += self.scratch.last_attempt_sweeps;
@@ -1699,6 +1986,9 @@ impl ImexRosenbrockWorkspace {
                         segs.push_from_scratch(t, &self.y_cur, &self.scratch, trial_h)?;
                     }
                     collector.accept(t, &self.y_cur, clipped)?;
+                    if let Some(sampler) = samples.as_deref_mut() {
+                        sampler.commit();
+                    }
                 }
                 Some(kind) => {
                     counters.rejected_steps += 1;
@@ -2038,5 +2328,31 @@ impl ImexRosenbrockWorkspace {
         }
         y_out.copy_from_slice(&self.y_cur);
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod sampled_dense_tests {
+    use super::*;
+
+    #[test]
+    fn failed_dense_preparation_does_not_publish_earlier_rows() {
+        let output = OutputSchedule::new(vec![0.0, 0.5, 1.0]).unwrap();
+        let mut samples = ImexDenseSamples::new(&output, &[1.0]).unwrap();
+        let scratch = ImexStageScratch::new(1);
+        // The interior row is valid, but the final row fails the finite check.
+        assert!(
+            samples
+                .prepare(0.0, 1.0, &[1.0], &[f64::NAN], &scratch, 1.0)
+                .is_err()
+        );
+        assert_eq!(samples.times, vec![0.0]);
+        assert_eq!(samples.next_index, 1);
+        assert_eq!(samples.prepared_end, 1);
+        let (times, states, stats) = samples.finish();
+        assert_eq!(times, vec![0.0]);
+        assert_eq!(states, vec![vec![1.0]]);
+        assert_eq!(stats.emitted_samples, 1);
+        assert_eq!(stats.accepted_intervals, 0);
     }
 }

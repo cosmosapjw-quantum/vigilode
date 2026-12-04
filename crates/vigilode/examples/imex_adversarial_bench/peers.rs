@@ -359,6 +359,22 @@ pub struct PeerSolveStats {
     pub counters: WorkCounters,
 }
 
+/// Dense observer choice; it never changes the tableau or endpoint controller.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ArkDenseOutputMode {
+    /// Existing endpoint-value/endpoint-slope cubic, with no extra RHS probe.
+    #[default]
+    CubicHermite,
+    /// Opt-in quartic, using one extra full RHS at the cubic's theta=2/3 state.
+    ///
+    /// Its local interpolation defect is O(h^5) for smooth solutions and a
+    /// bounded Jacobian, so an order-five endpoint method can retain order five
+    /// at requested interior times. This is NOT a stiffness-uniform claim:
+    /// the extra RHS can amplify the cubic state error when h*||J|| is large.
+    /// Only accepted intervals containing requested interior times are probed.
+    QuarticHermite,
+}
+
 #[inline]
 fn failure_kind(error: &CoreError) -> Option<AdaptiveFailureKind> {
     match error {
@@ -391,6 +407,25 @@ fn eval_hermite_into(
 }
 
 #[inline]
+#[allow(clippy::too_many_arguments)]
+fn eval_quartic_hermite_into(
+    y0: &[f64],
+    f0: &[f64],
+    y1: &[f64],
+    f1: &[f64],
+    h: f64,
+    theta: f64,
+    correction: &[f64],
+    out: &mut [f64],
+) {
+    eval_hermite_into(y0, f0, y1, f1, h, theta, out);
+    let bubble = theta * theta * (1.0 - theta) * (1.0 - theta);
+    for k in 0..out.len() {
+        out[k] += bubble * correction[k];
+    }
+}
+
+#[inline]
 fn emit_schedule_interval(
     times: &[f64],
     idx: &mut usize,
@@ -403,6 +438,26 @@ fn emit_schedule_interval(
     f_new: &[f64],
     out_states: &mut [f64],
 ) {
+    emit_schedule_interval_with_correction(
+        times, idx, t_old, t_new, h, y_old, f_old, y_new, f_new, out_states, None,
+    );
+}
+
+#[inline]
+#[allow(clippy::too_many_arguments)]
+fn emit_schedule_interval_with_correction(
+    times: &[f64],
+    idx: &mut usize,
+    t_old: f64,
+    t_new: f64,
+    h: f64,
+    y_old: &[f64],
+    f_old: &[f64],
+    y_new: &[f64],
+    f_new: &[f64],
+    out_states: &mut [f64],
+    quartic_correction: Option<&[f64]>,
+) {
     let n = y_old.len();
     while *idx < times.len() && times[*idx] <= t_new {
         let tk = times[*idx];
@@ -413,7 +468,11 @@ fn emit_schedule_interval(
             dst.copy_from_slice(y_new);
         } else {
             let theta = ((tk - t_old) / h).clamp(0.0, 1.0);
-            eval_hermite_into(y_old, f_old, y_new, f_new, h, theta, dst);
+            if let Some(correction) = quartic_correction {
+                eval_quartic_hermite_into(y_old, f_old, y_new, f_new, h, theta, correction, dst);
+            } else {
+                eval_hermite_into(y_old, f_old, y_new, f_new, h, theta, dst);
+            }
         }
         *idx += 1;
     }
@@ -643,6 +702,104 @@ impl<const S: usize> ArkPeerWorkspace<S> {
         swap(&mut self.f_cur, &mut self.f_next);
     }
 
+    /// Form H4 = H3 + delta*theta^2*(1-theta)^2 without changing endpoint data.
+    ///
+    /// At c=2/3, q'(c)=-4/27 and H3'(c)=[4*(y1-y0)-h*f0]/3, where the
+    /// prime denotes d/dtheta. The new full RHS is evaluated at H3(c), not at
+    /// an internal RK stage (whose stage accuracy need not suffice here).
+    /// This is the quartic Hermite construction described in SUNDIALS ARKODE,
+    /// Mathematics / Interpolants. All slopes are state/time and delta is state.
+    ///
+    /// The embedded error buffer is dead after the scalar endpoint norm was
+    /// computed. Reusing it and the stage scratch adds no retained allocation.
+    fn prepare_quartic_correction(
+        &mut self,
+        problem: &ImexSplitProblem,
+        linear: &mut dyn ImexStiffLinear,
+        t: f64,
+        h: f64,
+        counters: &mut WorkCounters,
+    ) -> CoreResult<()> {
+        let c = 2.0 / 3.0;
+        eval_hermite_into(
+            &self.y_cur,
+            &self.f_cur,
+            &self.y_trial,
+            &self.f_next,
+            h,
+            c,
+            &mut self.y_stage,
+        );
+        if !self.y_stage.iter().all(|value| value.is_finite()) {
+            return Err(CoreError::NonFinite(
+                "quartic Hermite probe state contains NaN/Inf".into(),
+            ));
+        }
+        let probe_time = t + c * h;
+        linear.apply_l(probe_time, &self.y_stage, &mut self.ki_tmp, counters)?;
+        problem.eval_nonlinear_into(probe_time, &self.y_stage, &mut self.rhs_u, counters)?;
+        for k in 0..self.dimension {
+            let full_rhs = self.ki_tmp[k] + self.rhs_u[k];
+            if !full_rhs.is_finite() {
+                return Err(CoreError::NonFinite(
+                    "quartic Hermite probe full RHS contains NaN/Inf".into(),
+                ));
+            }
+            let derivative_theta =
+                (4.0 * (self.y_trial[k] - self.y_cur[k]) - h * self.f_cur[k]) / 3.0;
+            self.err_buf[k] = -6.75 * (h * full_rhs - derivative_theta);
+            if !self.err_buf[k].is_finite() {
+                return Err(CoreError::NonFinite(
+                    "quartic Hermite dense correction contains NaN/Inf".into(),
+                ));
+            }
+        }
+        Ok(())
+    }
+
+    /// Preflight every due row before accepting/emitting any part of an interval.
+    /// Finite endpoints and correction do not imply finite evaluated outputs.
+    /// The scratch and arithmetic match emission; this adds one O(N*Q) pass,
+    /// no RHS calls and no allocations. The cubic legacy path is unaffected.
+    fn validate_quartic_schedule_interval(
+        &mut self,
+        times: &[f64],
+        out_idx: usize,
+        t_old: f64,
+        t_new: f64,
+        h: f64,
+    ) -> CoreResult<()> {
+        for &time in times
+            .iter()
+            .skip(out_idx)
+            .take_while(|&&time| time <= t_new)
+        {
+            if time <= t_old {
+                self.y_stage.copy_from_slice(&self.y_cur);
+            } else if time == t_new {
+                self.y_stage.copy_from_slice(&self.y_trial);
+            } else {
+                let theta = ((time - t_old) / h).clamp(0.0, 1.0);
+                eval_quartic_hermite_into(
+                    &self.y_cur,
+                    &self.f_cur,
+                    &self.y_trial,
+                    &self.f_next,
+                    h,
+                    theta,
+                    &self.err_buf,
+                    &mut self.y_stage,
+                );
+            }
+            if !self.y_stage.iter().all(|value| value.is_finite()) {
+                return Err(CoreError::NonFinite(
+                    "quartic Hermite requested output contains NaN/Inf".into(),
+                ));
+            }
+        }
+        Ok(())
+    }
+
     /// Zero-allocation adaptive integration evaluating cubic Hermite dense output at `times`.
     #[allow(clippy::too_many_arguments)]
     pub fn integrate_adaptive_into(
@@ -655,6 +812,36 @@ impl<const S: usize> ArkPeerWorkspace<S> {
         adaptive: &AdaptiveStepConfig,
         times: &[f64],
         out_states: &mut [f64],
+    ) -> CoreResult<PeerSolveStats> {
+        self.integrate_adaptive_into_with_dense_output(
+            tab,
+            problem,
+            linear,
+            t_span,
+            y0,
+            adaptive,
+            times,
+            out_states,
+            ArkDenseOutputMode::CubicHermite,
+        )
+    }
+
+    /// Adaptive integration with an explicit dense observer choice.
+    ///
+    /// Accepted endpoints and step decisions use only the unchanged main and
+    /// embedded RK formulae. Requested times select output work, never steps.
+    #[allow(clippy::too_many_arguments)]
+    pub fn integrate_adaptive_into_with_dense_output(
+        &mut self,
+        tab: &ArkTableau<S>,
+        problem: &ImexSplitProblem,
+        linear: &mut dyn ImexStiffLinear,
+        t_span: (f64, f64),
+        y0: &[f64],
+        adaptive: &AdaptiveStepConfig,
+        times: &[f64],
+        out_states: &mut [f64],
+        dense_output: ArkDenseOutputMode,
     ) -> CoreResult<PeerSolveStats> {
         adaptive.validate()?;
         if tab.b_hat.is_none() {
@@ -737,9 +924,27 @@ impl<const S: usize> ArkPeerWorkspace<S> {
                         fatal_msg = Some(e.to_string());
                         break;
                     }
+                    let use_quartic =
+                        dense_output == ArkDenseOutputMode::QuarticHermite && has_interior;
+                    if use_quartic {
+                        if let Err(e) = self
+                            .prepare_quartic_correction(problem, linear, t, trial_h, &mut counters)
+                            .and_then(|()| {
+                                self.validate_quartic_schedule_interval(
+                                    times, out_idx, t, t_next, trial_h,
+                                )
+                            })
+                        {
+                            // Fail closed before committing this interval's outputs.
+                            // The endpoint attempt was valid, but the requested
+                            // dense observation could not be produced.
+                            fatal_msg = Some(format!("quartic dense output failed: {e}"));
+                            break;
+                        }
+                    }
                     counters.accepted_steps += 1;
                     accepted_steps += 1;
-                    emit_schedule_interval(
+                    emit_schedule_interval_with_correction(
                         times,
                         &mut out_idx,
                         t,
@@ -750,6 +955,7 @@ impl<const S: usize> ArkPeerWorkspace<S> {
                         &self.y_trial,
                         &self.f_next,
                         out_states,
+                        use_quartic.then_some(self.err_buf.as_slice()),
                     );
                     self.rotate_accepted();
                     t = t_next;
@@ -815,6 +1021,33 @@ impl<const S: usize> ArkPeerWorkspace<S> {
         n_steps: usize,
         times: &[f64],
         out_states: &mut [f64],
+    ) -> CoreResult<PeerSolveStats> {
+        self.integrate_fixed_steps_into_with_dense_output(
+            tab,
+            problem,
+            linear,
+            t_span,
+            y0,
+            n_steps,
+            times,
+            out_states,
+            ArkDenseOutputMode::CubicHermite,
+        )
+    }
+
+    /// Fixed-step counterpart of [`Self::integrate_adaptive_into_with_dense_output`].
+    #[allow(clippy::too_many_arguments)]
+    pub fn integrate_fixed_steps_into_with_dense_output(
+        &mut self,
+        tab: &ArkTableau<S>,
+        problem: &ImexSplitProblem,
+        linear: &mut dyn ImexStiffLinear,
+        t_span: (f64, f64),
+        y0: &[f64],
+        n_steps: usize,
+        times: &[f64],
+        out_states: &mut [f64],
+        dense_output: ArkDenseOutputMode,
     ) -> CoreResult<PeerSolveStats> {
         let (t0, tf) = t_span;
         let n = self.dimension;
@@ -882,8 +1115,26 @@ impl<const S: usize> ArkPeerWorkspace<S> {
                     ..PeerSolveStats::default()
                 });
             }
+            let use_quartic = dense_output == ArkDenseOutputMode::QuarticHermite && has_interior;
+            if use_quartic {
+                if let Err(e) = self
+                    .prepare_quartic_correction(problem, linear, t, step_h, &mut counters)
+                    .and_then(|()| {
+                        self.validate_quartic_schedule_interval(times, out_idx, t, t_next, step_h)
+                    })
+                {
+                    return Ok(PeerSolveStats {
+                        success: false,
+                        message: Cow::Owned(format!("quartic dense output failed: {e}")),
+                        accepted_steps: step,
+                        attempts: step + 1,
+                        counters,
+                        ..PeerSolveStats::default()
+                    });
+                }
+            }
             counters.accepted_steps += 1;
-            emit_schedule_interval(
+            emit_schedule_interval_with_correction(
                 times,
                 &mut out_idx,
                 t,
@@ -894,6 +1145,7 @@ impl<const S: usize> ArkPeerWorkspace<S> {
                 &self.y_trial,
                 &self.f_next,
                 out_states,
+                use_quartic.then_some(self.err_buf.as_slice()),
             );
             self.rotate_accepted();
             t = t_next;

@@ -386,7 +386,7 @@ fn dense_rows(dense_h: &[[f64; STAGES]; 3], u: &[f64], n: usize, c: usize) -> [f
     d
 }
 
-/// The RODAS5P third-degree continuous extension at `theta` in `(0, 1)`:
+/// The RODAS5P quartic continuous extension at `theta` in `(0, 1)`:
 /// `(1 - θ) y_old + θ (y_new + (1 - θ)(d0 + θ (d1 + θ d2)))`.
 fn polynomial_into(
     dense_h: &[[f64; STAGES]; 3],

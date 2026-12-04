@@ -1,0 +1,497 @@
+{
+  "schema": "RDI-dense-independent-theory-review-v1",
+  "baseline_commit": "a5851be45950459db82a86d5e3c225573a2e3aed",
+  "implementation_collocation_c": "2/3",
+  "scope": "exact algebra and independent coefficient models; native kernels are not executed",
+  "arithmetic": {
+    "exact": "Fraction",
+    "rodas": "Decimal 70 digits from binary64 input literals; transformed matrices rederived in high precision"
+  },
+  "source_sha256": {
+    "crates/rodas5p-integrators/src/dopri5.rs": "3b9790b02a3941673c017010c09ccf3b7a6287d89448e14b2a9ebef837cde909",
+    "crates/rodas5p-integrators/src/dopri5_dense.rs": "f0eb3f312cf3fd49afca2bcf6f205497d27cbd3f12f21c21222fb69bfde13bf5",
+    "fixtures/rodas5p_coefficients_snapshot.json": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6",
+    "crates/rodas5p-core/src/frg_imex_algebra.rs": "243283c1e12f76ecf53462bddee1c30043fdf612dfba3f814ece4e6db9dbf7bf",
+    "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs": "287d8523c706875826119f6dd13da2758ee046b11f709c2eb3aea7f1a7e7ab52",
+    "crates/rodas5p-integrators/src/dense_output_v2.rs": "db1d93b98516e5ecc2668ae7a5c1c1687b971eeccf40040f11117fefa4e5fa56",
+    "crates/rodas5p-integrators/src/imex_rosenbrock.rs": "744815413592f05a21437510584bd8463d0a477444e5026cb1cce6dc2c792c89",
+    "crates/vigilode/examples/imex_adversarial_bench/peers.rs": "dc716ba62a9b8445a76dac837e46c8e057056a76d9caa9b5bf2afbf31fc8dc49"
+  },
+  "rodas_provenance": {
+    "source_repository": "https://github.com/SciML/OrdinaryDiffEq.jl",
+    "author_commit": "000230a3e53a445a22c090aff9148430367a0a74",
+    "author_source_path": "src/tableaus/rosenbrock_tableaus.jl",
+    "author_source_sha256": "a556bfaf5fe302617e6665a1c4089398e5e126aee9346e5409c93ad83aae7b8e",
+    "parity_commit": "0542c1019a8a3be6ea77fb5363d057d8c2cade9e",
+    "parity_source_path": "lib/OrdinaryDiffEqRosenbrock/src/rosenbrock_tableaus.jl",
+    "parity_source_sha256": "60cd2aa9035717bb94252fea6da05380af3efa8b87fe29f151d66b92c3f5d443",
+    "search_as_of": "2026-08-29",
+    "literal_semantics": "official ordinary decimal literals; not original exact rationals",
+    "higher_precision": "no-public-authoritative-values"
+  },
+  "checks": {
+    "bubble": {
+      "q_c": "4/81",
+      "qprime_c": "-4/27",
+      "ratio": "-1/3",
+      "endpoints_and_slopes_zero": true
+    },
+    "sundials_v7_2_1_quartic_equivalence": {
+      "source_url": "https://sundials.readthedocs.io/en/v7.2.1/arkode/Mathematics_link.html#hermite-interpolation-module",
+      "coordinate_change": "tau = theta - 1",
+      "collocation_c": "2/3",
+      "all_five_coefficient_polynomials_exactly_equal": true,
+      "basis": [
+        "y_old",
+        "y_new",
+        "h*f_old",
+        "h*f_new",
+        "h*f_a"
+      ],
+      "coefficient_polynomials_theta": [
+        [
+          "1",
+          "0",
+          "-12",
+          "20",
+          "-9"
+        ],
+        [
+          "0",
+          "0",
+          "12",
+          "-20",
+          "9"
+        ],
+        [
+          "0",
+          "1",
+          "-17/4",
+          "11/2",
+          "-9/4"
+        ],
+        [
+          "0",
+          "0",
+          "-1",
+          "1"
+        ],
+        [
+          "0",
+          "0",
+          "-27/4",
+          "27/2",
+          "-27/4"
+        ]
+      ]
+    },
+    "hermite_time_polynomial": [
+      {
+        "solution_degree": 0,
+        "error_polynomial": [
+          "0"
+        ],
+        "exact_through_degree4": true
+      },
+      {
+        "solution_degree": 1,
+        "error_polynomial": [
+          "0"
+        ],
+        "exact_through_degree4": true
+      },
+      {
+        "solution_degree": 2,
+        "error_polynomial": [
+          "0"
+        ],
+        "exact_through_degree4": true
+      },
+      {
+        "solution_degree": 3,
+        "error_polynomial": [
+          "0"
+        ],
+        "exact_through_degree4": true
+      },
+      {
+        "solution_degree": 4,
+        "error_polynomial": [
+          "0"
+        ],
+        "exact_through_degree4": true
+      },
+      {
+        "solution_degree": 5,
+        "error_polynomial": [
+          "0",
+          "0",
+          "32/9375",
+          "-32/1875",
+          "224/9375",
+          "-32/3125"
+        ],
+        "exact_through_degree4": null
+      },
+      {
+        "solution_degree": 6,
+        "error_polynomial": [
+          "0",
+          "0",
+          "416/46875",
+          "-416/9375",
+          "544/9375",
+          "-288/15625",
+          "-64/15625"
+        ],
+        "exact_through_degree4": null
+      }
+    ],
+    "PR_quartic_identity": [
+      {
+        "lambda": "0",
+        "h": "2/5",
+        "z": "0",
+        "exact_error_identity": "H4-phi = +lambda*h^5*q(theta)/3 (c=2/3)",
+        "verified": true,
+        "max_error": "0"
+      },
+      {
+        "lambda": "-2",
+        "h": "2/5",
+        "z": "-4/5",
+        "exact_error_identity": "H4-phi = +lambda*h^5*q(theta)/3 (c=2/3)",
+        "verified": true,
+        "max_error": "4/9375"
+      },
+      {
+        "lambda": "-100",
+        "h": "2/5",
+        "z": "-40",
+        "exact_error_identity": "H4-phi = +lambda*h^5*q(theta)/3 (c=2/3)",
+        "verified": true,
+        "max_error": "8/375"
+      },
+      {
+        "lambda": "-10000",
+        "h": "2/5",
+        "z": "-4000",
+        "exact_error_identity": "H4-phi = +lambda*h^5*q(theta)/3 (c=2/3)",
+        "verified": true,
+        "max_error": "32/15"
+      }
+    ],
+    "hermite_nonlinear_exact_endpoint_convergence": [
+      {
+        "mode": "cubic",
+        "h": [
+          "1/5",
+          "1/10",
+          "1/20",
+          "1/40",
+          "1/80"
+        ],
+        "max_interior_error": [
+          0.00014669441144708422,
+          6.965835929387331e-06,
+          3.8337787856508846e-07,
+          2.2535711246186994e-08,
+          1.3666700015371123e-09
+        ],
+        "halving_orders": [
+          4.396373607467848,
+          4.183457493625258,
+          4.0884822053391385,
+          4.043476148943691
+        ],
+        "endpoint_data": "exact y=1/(1-t), f=y^2",
+        "arithmetic": "exact rational"
+      },
+      {
+        "mode": "quartic_c2_3",
+        "h": [
+          "1/5",
+          "1/10",
+          "1/20",
+          "1/40",
+          "1/80"
+        ],
+        "max_interior_error": [
+          2.2098154802915767e-05,
+          4.781000056835421e-07,
+          1.2594257324369084e-08,
+          3.6239378416876277e-10,
+          1.0874440999737735e-11
+        ],
+        "halving_orders": [
+          5.530469676473014,
+          5.246474467984753,
+          5.119064029233542,
+          5.058545063988264
+        ],
+        "endpoint_data": "exact y=1/(1-t), f=y^2",
+        "arithmetic": "exact rational"
+      }
+    ],
+    "both_collocation_rules": [
+      {
+        "c": "1/3",
+        "q_over_qprime": "1/3",
+        "PR_error_lambda_h5_q_coefficient": "-1/3",
+        "time_polynomial_checks": [
+          {
+            "solution_degree": 0,
+            "error_h1_t00": [
+              "0"
+            ]
+          },
+          {
+            "solution_degree": 1,
+            "error_h1_t00": [
+              "0"
+            ]
+          },
+          {
+            "solution_degree": 2,
+            "error_h1_t00": [
+              "0"
+            ]
+          },
+          {
+            "solution_degree": 3,
+            "error_h1_t00": [
+              "0"
+            ]
+          },
+          {
+            "solution_degree": 4,
+            "error_h1_t00": [
+              "0"
+            ]
+          },
+          {
+            "solution_degree": 5,
+            "error_h1_t00": [
+              "0",
+              "0",
+              "2/3",
+              "-7/3",
+              "8/3",
+              "-1"
+            ]
+          }
+        ]
+      },
+      {
+        "c": "2/3",
+        "q_over_qprime": "-1/3",
+        "PR_error_lambda_h5_q_coefficient": "1/3",
+        "time_polynomial_checks": [
+          {
+            "solution_degree": 0,
+            "error_h1_t00": [
+              "0"
+            ]
+          },
+          {
+            "solution_degree": 1,
+            "error_h1_t00": [
+              "0"
+            ]
+          },
+          {
+            "solution_degree": 2,
+            "error_h1_t00": [
+              "0"
+            ]
+          },
+          {
+            "solution_degree": 3,
+            "error_h1_t00": [
+              "0"
+            ]
+          },
+          {
+            "solution_degree": 4,
+            "error_h1_t00": [
+              "0"
+            ]
+          },
+          {
+            "solution_degree": 5,
+            "error_h1_t00": [
+              "0",
+              "0",
+              "1/3",
+              "-5/3",
+              "7/3",
+              "-1"
+            ]
+          }
+        ]
+      }
+    ],
+    "dopri_endpoint_order_conditions": {
+      "sum_P_equals_B_exact": true,
+      "derivative_at_zero_k1_exact": true,
+      "derivative_at_one_k7_exact": true
+    },
+    "dopri_exact_time_moments": [
+      {
+        "solution_degree": 1,
+        "error_polynomial_h1_t00": [
+          "0"
+        ],
+        "zero": true
+      },
+      {
+        "solution_degree": 2,
+        "error_polynomial_h1_t00": [
+          "0"
+        ],
+        "zero": true
+      },
+      {
+        "solution_degree": 3,
+        "error_polynomial_h1_t00": [
+          "0"
+        ],
+        "zero": true
+      },
+      {
+        "solution_degree": 4,
+        "error_polynomial_h1_t00": [
+          "0"
+        ],
+        "zero": true
+      },
+      {
+        "solution_degree": 5,
+        "error_polynomial_h1_t00": [
+          "0",
+          "0",
+          "31375885/58760846",
+          "-60756308/29380423",
+          "148897577/58760846",
+          "-1"
+        ],
+        "zero": false
+      }
+    ],
+    "rodas_snapshot_time_polynomial": [
+      {
+        "solution_degree": 0,
+        "max_interior_error": "0.0000000000000000000000E-47",
+        "endpoint_error": "0.0000000000000000000000E-47"
+      },
+      {
+        "solution_degree": 1,
+        "max_interior_error": "9.2606379703224079026440E-15",
+        "endpoint_error": "3.0049984490701339019126E-15"
+      },
+      {
+        "solution_degree": 2,
+        "max_interior_error": "7.2991120528129472010935E-15",
+        "endpoint_error": "3.3466542620470221576144E-15"
+      },
+      {
+        "solution_degree": 3,
+        "max_interior_error": "4.1405485451580010109555E-15",
+        "endpoint_error": "2.2816635416776426726594E-15"
+      },
+      {
+        "solution_degree": 4,
+        "max_interior_error": "1.9802439488216221358189E-15",
+        "endpoint_error": "1.2549100234031468590743E-15"
+      },
+      {
+        "solution_degree": 5,
+        "max_interior_error": "4.3012212115055395095142E-4",
+        "endpoint_error": "8.1165477744112328372771E-16"
+      }
+    ],
+    "rodas_snapshot_convergence": [
+      {
+        "mode": "time_power5",
+        "h": [
+          "0.1",
+          "0.05",
+          "0.025",
+          "0.0125"
+        ],
+        "max_interior_error": [
+          "1.3763907867420980398698E-7",
+          "4.3012211692454909155209E-9",
+          "1.3441314292304886076301E-10",
+          "4.2004016679065703387066E-12"
+        ],
+        "interior_halving_orders": [
+          5.000000013189722,
+          5.000000199809519,
+          5.000003107827446
+        ],
+        "endpoint_error": [
+          "4.1658585435567920032984E-17",
+          "1.6412978610665396434845E-17",
+          "7.1362630685436343521334E-18",
+          "3.3041938557467406137446E-18"
+        ],
+        "endpoint_halving_orders": [
+          1.3437767704262817,
+          1.2015963771167826,
+          1.1108704676232115
+        ]
+      },
+      {
+        "mode": "nonlinear_y2",
+        "h": [
+          "0.1",
+          "0.05",
+          "0.025",
+          "0.0125"
+        ],
+        "max_interior_error": [
+          "2.6608238131164054530668E-7",
+          "7.2362532438927175833178E-9",
+          "2.1130440876552759659193E-10",
+          "6.3857442535488631788248E-12"
+        ],
+        "interior_halving_orders": [
+          5.200486276818904,
+          5.097848124348412,
+          5.048324283786898
+        ],
+        "endpoint_error": [
+          "1.3400419613444239656986E-7",
+          "1.4872634134046468058240E-9",
+          "1.9544248685293289031724E-11",
+          "2.7980498125721784892698E-13"
+        ],
+        "endpoint_halving_orders": [
+          6.49347417713636,
+          6.249772253568807,
+          6.126178669316964
+        ]
+      }
+    ],
+    "ark436_pinned_bits_time_polynomial": [
+      {
+        "solution_degree": 1,
+        "max_error_h1_t00": 2.59113064357239e-16
+      },
+      {
+        "solution_degree": 2,
+        "max_error_h1_t00": 3.9740771475529106e-16
+      },
+      {
+        "solution_degree": 3,
+        "max_error_h1_t00": 5.957509585724645e-16
+      },
+      {
+        "solution_degree": 4,
+        "max_error_h1_t00": 0.07047165995082193
+      }
+    ]
+  },
+  "all_assertions_passed": true
+}

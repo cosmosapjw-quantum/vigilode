@@ -1,0 +1,21 @@
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1035:19
+     |
+ 788 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1035 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+   Compiling rodas5p-integrators v0.3.0-exp.1 (/home/cosmosapjw/worktrees/vigilode-dense-repair-20261204/crates/rodas5p-integrators)
+    Finished `measurement` profile [optimized] target(s) in 0.59s
+     Running tests/imex_dense_sampling_contracts.rs (/home/cosmosapjw/vigilode-preserved/20261204-dense-repair/storage-target/measurement/deps/imex_dense_sampling_contracts-28ee709e2e013531)
+
+running 1 test
+test full_retention_baseline ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
