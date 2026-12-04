@@ -352,12 +352,10 @@ impl ImexStiffLinear for ShiftedStructureBandLinear {
             &mut self.lu_buf,
         );
         let shift = self.prepared_shift;
-        let mut r_sq = 0.0_f64;
-        for ((&bi, &si), &lui) in rhs.iter().zip(&self.sol_buf).zip(&self.lu_buf) {
-            let ri = bi - (si - shift * lui);
-            r_sq += ri * ri;
+        for ((lui, &bi), &si) in self.lu_buf.iter_mut().zip(rhs).zip(&self.sol_buf) {
+            *lui = bi - (si - shift * *lui);
         }
-        let r_norm = r_sq.sqrt();
+        let r_norm = safe_l2(&self.lu_buf);
         if !(r_norm.is_finite() && r_norm <= tol) {
             return Err(CoreError::LinearSolve(format!(
                 "ShiftedStructureBandLinear live CSC residual {r_norm:.3e} exceeds tolerance {tol:.3e}"
@@ -1224,8 +1222,11 @@ impl PhiSourceConfig {
     }
 }
 
-/// Verified Gershgorin spectral enclosure of a symmetric nonpositive sparse CSC matrix:
-/// `spec(L) subset [-rho_max_neg, -lambda_min_neg]` with `0 <= lambda_min_neg <= rho_max_neg`.
+/// Verified Gershgorin spectral enclosure of a symmetric sparse CSC matrix:
+/// `spec(L) subset [-rho_max_neg, -lambda_min_neg]` with
+/// `-16 * f64::EPSILON * rho_max_neg <= lambda_min_neg <= rho_max_neg`
+/// (preserving any few-ULP outward rounding slack on conservative zero-row-sum Laplacians
+/// honestly in the upper endpoint `b` and `exp_interval(b.max(0.0))`).
 #[derive(Clone, Copy, Debug, Default, Serialize)]
 pub struct SymmetricSparseSpectrum {
     pub dimension: usize,
@@ -1601,7 +1602,7 @@ fn div_up_inl(a: f64, b: f64) -> f64 {
     if q == 0.0 && a == 0.0 {
         return 0.0;
     }
-    if q.abs() < EXACT_FMA_FLOOR {
+    if q.abs() < EXACT_FMA_FLOOR || (q * b).abs() < EXACT_FMA_FLOOR {
         return q.next_up();
     }
     // Exact remainder r = a - q * b; if r / b > 0, q rounded down.
@@ -1619,7 +1620,7 @@ fn div_down_inl(a: f64, b: f64) -> f64 {
     if q == 0.0 && a == 0.0 {
         return 0.0;
     }
-    if q.abs() < EXACT_FMA_FLOOR {
+    if q.abs() < EXACT_FMA_FLOOR || (q * b).abs() < EXACT_FMA_FLOOR {
         return q.next_down();
     }
     let r = (-q).mul_add(b, a);
@@ -1628,6 +1629,12 @@ fn div_down_inl(a: f64, b: f64) -> f64 {
     } else {
         q
     }
+}
+
+/// Exposed for adversarial regression testing of inline outward division against `directed::*`.
+#[doc(hidden)]
+pub fn inline_div_enclosure_for_test(a: f64, b: f64) -> (f64, f64) {
+    (div_down_inl(a, b), div_up_inl(a, b))
 }
 
 #[inline(always)]
@@ -2423,12 +2430,17 @@ impl PhiSourceWorkspace {
             || self.spectrum.rho_max_neg == 0.0
             || self.spectrum.lambda_min_neg == self.spectrum.rho_max_neg;
         if is_scalar {
+            let a = -mul_up(h, self.spectrum.rho_max_neg)?;
+            let b = -mul_down(h, self.spectrum.lambda_min_neg)?;
             let z = if h == 0.0 || self.spectrum.rho_max_neg == 0.0 {
                 0.0
             } else {
-                -h * self.spectrum.lambda_min_neg
+                b
             };
             let (phi_s, phi_rad) = scalar_phi_exact_interval(z)?;
+            let interval_width = sub_up(b, a)?;
+            let derivative_exp = exp_interval(b.max(0.0))?.hi;
+            let scalar_facts = [1.0_f64, 2.0, 6.0, 24.0];
             counters.poly_coefficient_setups += 1;
             out[..n].fill(0.0);
             self.out_lo[..n].fill(0.0);
@@ -2443,7 +2455,12 @@ impl PhiSourceWorkspace {
                 let c_lo = mul_down(scales[k], phi_s[k])?;
                 let c_hi = mul_up(scales[k], phi_s[k])?;
                 let w_norm = cert_l2_upper(&self.cur[col][..n])?;
-                t2 = add_up(t2, mul_up(scales[k].abs(), mul_up(phi_rad[k], w_norm)?)?)?;
+                let d_err = mul_up(phi_rad[k], w_norm)?;
+                let width_err = mul_up(
+                    derivative_exp,
+                    mul_up(div_up(interval_width, scalar_facts[k])?, w_norm)?,
+                )?;
+                t2 = add_up(t2, mul_up(scales[k].abs(), add_up(d_err, width_err)?)?)?;
                 for i in 0..n {
                     let x = self.cur[col][i];
                     out[i] += coeff * x;

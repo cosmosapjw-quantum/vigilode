@@ -5,6 +5,7 @@ use std::sync::{
 
 use rodas5p_core::{
     CoreError, DenseMatrix, DenseOperator, IdentityPreconditioner, WorkCounters,
+    directed::{div_down, div_up},
     leja_action::{
         CertifiedLejaWorkspace, leja_divided_differences_certified,
         leja_phi_action_enclosed_with_workspace, leja_points,
@@ -20,8 +21,8 @@ use rodas5p_integrators::{
     evo_wave01::imex_config_for_inner_fraction,
     evo_wave02::{
         KrylovTransportW2Config, KrylovTransportW2Linear, PhiSourceConfig, PhiSourceWorkspace,
-        ShiftedStructureBandLinear, stack_opitz_divided_differences_certified,
-        validate_symmetric_nonpositive_sparse,
+        ShiftedStructureBandLinear, inline_div_enclosure_for_test,
+        stack_opitz_divided_differences_certified, validate_symmetric_nonpositive_sparse,
     },
 };
 use rodas5p_krylov::{GcrodrConfig, GcrodrState, solve_gcrodr};
@@ -622,4 +623,35 @@ fn ps12_order3_zero_l_nonstiff_stiff_dense_and_fatal_callback_atomicity() {
     assert_eq!(res.stats.emitted_samples, res.observed.t.len());
     assert!(res.observed.counters.rhs_calls >= 10);
     assert!(res.accepted_steps >= 1);
+}
+
+#[test]
+fn c9_regression_inline_outward_division_matches_directed_in_subnormal_product_regime() {
+    // Adversarial IEEE-754 witnesses identified in C9 audit (MAJOR #1):
+    // |q| = |a / b| >= 1e-289 while |q * b| ≈ |a| < 1e-289 so FMA remainder underflows.
+    for &(a, b) in &[
+        (1e-308_f64, 7e-30_f64),
+        (1.01e-304_f64, 1e-15_f64),
+        (1e-307_f64, 3e-20_f64),
+        (-1e-308_f64, 7e-30_f64),
+        (1e-308_f64, -7e-30_f64),
+        (1.0_f64, 3.0_f64),
+        (-7.0_f64, 11.0_f64),
+        (0.0_f64, 1e-30_f64),
+    ] {
+        let (inl_lo, inl_hi) = inline_div_enclosure_for_test(a, b);
+        let ref_lo = div_down(a, b).unwrap();
+        let ref_hi = div_up(a, b).unwrap();
+        assert_eq!(
+            inl_lo.to_bits(),
+            ref_lo.to_bits(),
+            "div_down_inl mismatch on ({a:e}, {b:e}): got {inl_lo:e}, ref {ref_lo:e}"
+        );
+        assert_eq!(
+            inl_hi.to_bits(),
+            ref_hi.to_bits(),
+            "div_up_inl mismatch on ({a:e}, {b:e}): got {inl_hi:e}, ref {ref_hi:e}"
+        );
+        assert!(inl_lo <= inl_hi);
+    }
 }

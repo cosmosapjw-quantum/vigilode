@@ -1,0 +1,140 @@
+{
+  "schema": "vigilode-evolution-wave02-traceability-v1",
+  "source_commit": "3e283493bf559ff49f73c6630c49e267d85f2a23",
+  "post_c9_fix_applied": true,
+  "entries": [
+    {
+      "id": "TR-W2-01",
+      "candidate": "SS-07 & SS-seed (SHIFTED_STRUCTURE band-lowrank rank=0)",
+      "recipe_ids": [
+        "248a3c00d4a6a02ce92c0287c1cb69ac3a774d548e3291cf585813587cec5462",
+        "7b37f0c629f9ccc7a87a5af23c6805075a00451ddf41d2a7fa94ff7a5f2c8f48"
+      ],
+      "equation": "Exact O(n) shifted tridiagonal direct solve (I - sigma L) u = b via LowRankBorderedPreconditioner (rank=0) with strict bandwidth admission (|row-col|<=1) and mandatory live CSC residual check ||b - (I - sigma L) u||_2 <= tol (underflow-safe safe_l2).",
+      "rust_file": "crates/rodas5p-integrators/src/evo_wave02.rs",
+      "rust_symbols_and_lines": [
+        "ShiftedStructureBandStats (L93-L106)",
+        "ShiftedStructureBandLinear::{from_sparse_tridiagonal,invalidate,reset_stats,stats} (L108-L209)",
+        "impl ImexStiffLinear for ShiftedStructureBandLinear (L210-L378)"
+      ],
+      "tests": [
+        "crates/rodas5p-integrators/tests/evo_wave02_contracts.rs::ss07_admits_tridiagonal_matches_sparse_direct_and_refuses_cyclic_or_singular",
+        "crates/rodas5p-integrators/tests/evo_wave02_alloc_contracts.rs::vg1_ss07_prepare_and_solve_zero_allocations"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave02/coding/C6_C7_GREEN.json",
+        "research/vigilode_evolution/wave02/campaigns/C8_CAMPAIGN_SUMMARY.json",
+        "research/vigilode_evolution/wave02/review/C9_REVIEW.json",
+        "research/vigilode_evolution/wave02/ledgers/performance.jsonl",
+        "research/vigilode_evolution/wave02/ledgers/witnesses.jsonl"
+      ]
+    },
+    {
+      "id": "TR-W2-02",
+      "candidate": "KT-05, KT-pooled-0 & KT-seed (KRYLOV_TRANSPORT recycle_dimension=4 vs unconfounded pooled k=0 vs bypass)",
+      "recipe_ids": [
+        "58617e31d59965e364c29df04e83697aa7317789918146a63430b5a80be3a308",
+        "5f4315baf824af474aca4aba1fe0a527187a03eb585e3ebba4271618abcee1eb",
+        "3031cf0ca7f92e184a82762d3ed7687e0d6becca6430e3b8b55f27230e9caeca"
+      ],
+      "equation": "Fixed-L physical basis U and exact image V=LU (n<=8192, k=4 every-shift MGS-QR of C_sigma = U - sigma V) with active inner_fraction=1/10 (c_sens=8211/50924), paired against both declared solve_gmres bypass KT-seed (k=0) and mandatory unconfounded KT-pooled-0 (k=0, identical pre-sized GmresWorkspace::with_ls_workspace() via solve_gmres_into); GCRO-DR(0) strictly forbidden.",
+      "rust_file": "crates/rodas5p-integrators/src/evo_wave02.rs",
+      "rust_symbols_and_lines": [
+        "KrylovTransportW2Mode (L380-L407)",
+        "KrylovTransportW2Config::{seed_bypass,pooled_no_recycle,candidate_05_transport,candidate_03_control,validate} (L409-L490)",
+        "TransportW2Carry (L598-L687)",
+        "KrylovTransportW2Linear::{new,invalidate_operator_epoch,reset_stats,stats,config} & impl ImexStiffLinear (L689-L1175)"
+      ],
+      "tests": [
+        "crates/rodas5p-integrators/tests/evo_wave02_contracts.rs::kt05_kt_pooled0_kt_seed_modes_mutation_guard_and_gcrodr0_rejection",
+        "crates/rodas5p-integrators/tests/evo_wave02_alloc_contracts.rs::vg1_kt05_and_kt_pooled0_hot_loop_zero_allocations"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave02/coding/C6_C7_GREEN.json",
+        "research/vigilode_evolution/wave02/campaigns/C8_CAMPAIGN_SUMMARY.json",
+        "research/vigilode_evolution/wave02/review/C9_REVIEW.json",
+        "research/vigilode_evolution/wave02/ledgers/performance.jsonl",
+        "research/vigilode_evolution/wave02/ledgers/witnesses.jsonl"
+      ]
+    },
+    {
+      "id": "TR-W2-03",
+      "candidate": "PS-12 & PS-seed (PHI_SOURCE 4-stage strong-stiff-order-3 VoC ETD3RK, certified sparse Newton-Leja deg=8)",
+      "recipe_ids": [
+        "c3615910066bca4fd3eb3e853b9e52efffc73a376d6cd22ffe23689574e54198",
+        "e82d46af2c584029483f6e6738e2e064238e69866c758c4e1560e97e3d60e100"
+      ],
+      "equation": "4-stage strong-stiff-order-3 variation-of-constants ETD3RK on c=(0,1/2,1/2,1) (exact b_2=0, psi_{2,3}=psi_{2,4}=0, algebraic update y_{n+1}=Y_4 + h(phi_3 - 1/4 phi_2) d_2) with distinct embedded order-2 map, VoC order-3 dense readout, strict L==L^T symmetry admission, outward Gershgorin enclosure (16*eps*rho ULP slack honestly preserved in [a,b] and exp_interval(b.max(0))), and stack-fixed bit-identical Opitz divided differences with subnormal-product-safe outward division.",
+      "rust_file": "crates/rodas5p-integrators/src/evo_wave02.rs",
+      "rust_symbols_and_lines": [
+        "PhiSourceConfig::{seed_order1,candidate_12_order3,validate} (L1177-L1229)",
+        "validate_symmetric_nonpositive_sparse (L1284-L1358)",
+        "stack_opitz_divided_differences_certified & inline_div_enclosure_for_test (L1360-L1650)",
+        "PhiSourceWorkspace::{new,spectrum,reset_stats,stats,sparse_phi_action_certified,step_into,integrate_fixed_steps_observed,integrate_sampled_observed} (L1759-L2900)"
+      ],
+      "tests": [
+        "crates/rodas5p-integrators/tests/evo_wave02_contracts.rs::ps12_opitz_bit_identity_dense_enclosure_crosscheck_and_nonnormal_witness",
+        "crates/rodas5p-integrators/tests/evo_wave02_contracts.rs::ps12_order3_zero_l_nonstiff_stiff_dense_and_fatal_callback_atomicity",
+        "crates/rodas5p-integrators/tests/evo_wave02_contracts.rs::c9_regression_inline_outward_division_matches_directed_in_subnormal_product_regime",
+        "crates/rodas5p-integrators/tests/evo_wave02_alloc_contracts.rs::vg1_ps12_and_ps_seed_step_into_zero_allocations"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave02/theory/R7_DISCRIMINATING_CHECKS.json",
+        "research/vigilode_evolution/wave02/coding/C6_C7_GREEN.json",
+        "research/vigilode_evolution/wave02/campaigns/C8_CALIBRATION_FREEZE.json",
+        "research/vigilode_evolution/wave02/campaigns/C8_CAMPAIGN_SUMMARY.json",
+        "research/vigilode_evolution/wave02/review/C9_REVIEW.json",
+        "research/vigilode_evolution/wave02/ledgers/witnesses.jsonl"
+      ]
+    },
+    {
+      "id": "TR-W2-04",
+      "candidate": "Measurement Harness (rdi_evo_wave02, rdi_evo_wave02_alloc, rdi_evo_wave02_support) & External 16-Job Suite",
+      "recipe_ids": [],
+      "equation": "Fresh/reuse lifecycle separation, 3 warmups + 15 interleaved paired blocks, full setup+probe+reject+integration+output timing, exclusive callback audit without touching frozen instrumentation.rs, separate GlobalAlloc audit binary, and 16-job C/Fortran/Python/Julia external comparison.",
+      "rust_file": "crates/vigilode/examples/rdi_evo_wave02_support/mod.rs",
+      "rust_symbols_and_lines": [
+        "crates/vigilode/examples/rdi_evo_wave02.rs",
+        "crates/vigilode/examples/rdi_evo_wave02_alloc.rs",
+        "crates/vigilode/examples/rdi_evo_wave02_support/mod.rs"
+      ],
+      "tests": [
+        "research/vigilode_evolution/wave02/campaigns/run_wave02_campaign.py",
+        "research/vigilode_evolution/wave02/campaigns/C8_CAMPAIGN_SUMMARY.json",
+        "research/vigilode_evolution/wave02/campaigns/C8_EXTERNAL_COMPARISON.json"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave02/campaigns/C8_CAMPAIGN_SUMMARY.json",
+        "research/vigilode_evolution/wave02/campaigns/C8_EXTERNAL_COMPARISON.json",
+        "research/vigilode_evolution/wave02/review/C9_REVIEW.json"
+      ]
+    },
+    {
+      "id": "TR-W2-05",
+      "candidate": "Refuted / Rejected / Deferred wave02 proposals (#01,#02,#03,#04,#06,#08,#09,#10,#11 + 4 inactive aliases)",
+      "recipe_ids": [
+        "0882fbeab06ea145ca6b7332e2c45b4e087ebf2e98da20d176a9ab22c80a0711",
+        "321a6a52ba90caf79ceb63fa3f17eaf8bd59c9a2629b50167dd884d61e978a23",
+        "257cca5a9bacb98a42bf756a5f38f6c3a8379f49b1c3f8cc2204fd03b337387b",
+        "6245a8cbb33f2efe4a8b4a74f1983680c947ee397e8ce8d1c409cfec6ee003cd",
+        "45d06854c3fda9aa106416a3d6a3aebe9fa3edcd0e3e8a8c42306b4e303e977e",
+        "3031cf0ca7f92e184a82762d3ed7687e0d6becca6430e3b8b55f27230e9caeca",
+        "a0d9755e04439907f3856e729867564cca79a8f5957b1a44f8c015c807f8f0b1",
+        "5dba194f8c88c0bbe1c4e5d5768b0d48fa5cecb018fb738b620e14fef89dc172",
+        "0f0cae7182b1ab0f47355d067d08634348cbfcacab1bfeb34d4f1355fc565428"
+      ],
+      "equation": "5 refuted at exact R5-R7 theory gate (#01,#04 generic low-rank dominated; #06 Laguerre EstimateOnly + order-1; #09 deg=12 order-1 dominated; #11 inner_fraction=1/20 dominated), 1 rejected by prior wave01 evidence (#02 = KT-06), 3 deferred under implementation_budget=3 (#03 dominated by #12; #08 = wave01 KT-03 live control; #10 = P0 checked-periodic).",
+      "rust_file": null,
+      "rust_symbols_and_lines": [],
+      "tests": [
+        "research/vigilode_evolution/wave02/theory/run_w2_r5_r7_checks.py"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave02/theory/R6_COUNTEREXAMPLES_AND_WITNESSES.json",
+        "research/vigilode_evolution/wave02/theory/R7_DISCRIMINATING_CHECKS.json",
+        "research/vigilode_evolution/wave02/theory/R8_SELECTION_DECISION.json",
+        "research/vigilode_evolution/wave02/theory/R10_THEORY_FREEZE.json"
+      ]
+    }
+  ]
+}

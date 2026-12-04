@@ -1,0 +1,41 @@
+{
+  "schema": "vigilode-evolution-next-wave-packet-v1",
+  "completed_wave": "W2",
+  "next_wave": "W3",
+  "auto_executed": false,
+  "stop_boundary_honored": true,
+  "resume_branch_parent": "research/vigilode-coevolution-20261204-wave02",
+  "resume_exec_commit": "3e283493bf559ff49f73c6630c49e267d85f2a23",
+  "ssot_w3_definition": {
+    "id": "W3",
+    "purpose": "Refine dense/readout error, probe allocation and action error on adversarial nonnormal/stiff forcing.",
+    "grammars": [
+      "DENSE_DEFECT",
+      "PHI_SOURCE",
+      "RESIDUAL_LIFT"
+    ],
+    "prepare_command": "PYTHONDONTWRITEBYTECODE=1 python3 -B tools/vigilode_evolution/evolution.py prepare EVOLUTION_SSOT.json --wave 3 --out research/vigilode_evolution/wave03"
+  },
+  "carry_forward_lessons_from_wave02": [
+    "1. PHI_SOURCE strong-stiff-order-3 foundation & degree ceiling: PS-12 proved that 4-stage strong-stiff-order-3 VoC ETD3RK on c=(0,1/2,1/2,1) delivers 684x-7,247x better accuracy than order-1 PS-seed on IMEX-5/H03/H07/H08, but fixed degree_cap=8 stalls on stiff IMEX-6 (rho=200,001.5) and trails direct LU by ~20x on H08. W3 PHI_SOURCE should lift the fixed degree=8 polynomial cap (adaptive higher-degree Newton-Leja or Krylov/rational phi acceleration) while retaining exact L==L^T symmetry and sound outward Gershgorin/subnormal-product arithmetic.",
+    "2. Unconfounded baseline discipline: Wave02's mandatory KT-pooled-0 control conclusively resolved wave01 C9-F01, proving that small-k (k=2,4) physical image transport is wall-neutral (0.93x-1.08x on IMEX-5/6, 0.97x-1.00x on H08) against an identically pooled solve_gmres_into workspace. Every future wave must include an identically pooled non-accelerated control whenever a declared seed uses an unpooled legacy path.",
+    "3. Half-decade tolerance grid worked cleanly: Using 11 half-decade tolerances (1e-4..1e-9) eliminated cross-target duplicate rtol matching across all 50 official seed records (0 multi-target collisions) and should remain the standard calibration grid in W3.",
+    "4. Strict operator & outward-rounding contracts: Preserve exact L==L^T admission (which caught real 1-ULP wraparound asymmetry on H09), honest positive Gershgorin upper endpoints (b > 0 in [a,b] and exp_interval(b.max(0))), and full subnormal-product guards (|| (q*b).abs() < EXACT_FMA_FLOOR) in every certified inline interval kernel.",
+    "5. DENSE_DEFECT + RESIDUAL_LIFT synergy for W3: Combine wave01's scoped-adoptable RL-02 (state-unit K residual lift) with W3 DENSE_DEFECT readout controls and adversarial nonnormal/stiff forcing probes, keeping fresh holdout strictly sealed until W6."
+  ],
+  "preserved_wave02_ledgers": {
+    "performance_jsonl": "research/vigilode_evolution/wave02/ledgers/performance.jsonl",
+    "witnesses_jsonl": "research/vigilode_evolution/wave02/ledgers/witnesses.jsonl",
+    "harness_changes_jsonl": "research/vigilode_evolution/wave02/ledgers/harness_changes.jsonl"
+  },
+  "preserved_wave01_ledgers": {
+    "performance_jsonl": "research/vigilode_evolution/wave01/ledgers/performance.jsonl",
+    "witnesses_jsonl": "research/vigilode_evolution/wave01/ledgers/witnesses.jsonl",
+    "harness_changes_jsonl": "research/vigilode_evolution/wave01/ledgers/harness_changes.jsonl"
+  },
+  "invariants_to_preserve": [
+    "Zero edits to EVOLUTION_SSOT.json 82 source_pins, Cargo.toml, Cargo.lock, P0 (20261204/**), wave01/**, wave02/**, or frozen RDI DAG (vigilode_rdi/**).",
+    "No fresh holdout execution or learning until W6 final confirmation freeze.",
+    "Keep timing_authority='diagnostic_only', original G0 unchanged, zero unavailable external wins, and explicit permission separation."
+  ]
+}
