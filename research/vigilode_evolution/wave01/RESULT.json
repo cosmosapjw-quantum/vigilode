@@ -1,0 +1,162 @@
+{
+  "schema": "vigilode-evolution-wave01-result-v1",
+  "wave": "W1",
+  "date_kst": "2026-12-04T17:58:56.174013+09:00",
+  "branch": "research/vigilode-coevolution-20261204-wave01",
+  "handoff_base_commit": "7086b2021b6092ddb77f646b797c701154ba5f00",
+  "lineage_anchor_commit": "a890b8c9f7f68765897f9856f6bcdceb74cb943e",
+  "measured_exec_commit": "c4226f9ab0fa6d4dc59a88ade7e773b2e28a9bf6",
+  "status": "WAVE01_R1_R10_C1_C10_COMPLETED_STOPPED_AT_BOUNDARY",
+  "separated_status": {
+    "theory_status": {
+      "state": "VERIFIED_AND_FROZEN",
+      "summary": "R1-R10 completed across 12 active proposals (+ 5 discarded inactive aliases) and all 26 module groups (M01-M26 / 376 Rust files). Exact Fraction order/coupling proofs refuted all 4 TRI_GARK5 proposals (#01,#04,#07,#10; order-2 coupling defect 1/2, pure-I ARK43 order-4 cap) and 2 under-relaxed RESIDUAL_LIFT proposals (#08,#11; (1-omega)^m=1/4 defect). 3 proposals (#05,#09,#12) deferred under implementation_budget=3. 3 candidates (#02 RL-02, #06 KT-06, #03 KT-03) + 2 required seeds frozen in R10_THEORY_FREEZE.json.",
+      "r7_erratum": "Frozen theory/R7_DISCRIMINATING_CHECKS.json line 742 prose states 'order from 1 (seed) to 3'; exact verified bivariate order in R7:422, R5, and R8 is 2 (seed) -> 3 (RL-02) on NL2, and ~1.11 -> ~4.42 on stiff PR2. Frozen R7/R10 artifacts were left unmodified."
+    },
+    "numerical_status": {
+      "state": "VERIFIED_WITH_SCOPED_CAVEATS",
+      "summary": "RL-02 achieves classical order 3 on NL2, stiff order ~4.4 on PR2, exact order 5 + mass conservation in pure-L limit (N=0), and genuine tight-tolerance algorithmic speedups over RL-seed on NL2 (3.03x fresh / 5.36x reuse), PR2 @ 1e-6 (1.45x / 1.93x), PR2 @ 1e-8 (3.08x / 4.60x), IMEX-5 @ 1e-6 (1.75x / 1.79x), IMEX-6 @ 1e-6 (1.28x / 1.30x), H08 @ 1e-6 (2.31x / 2.41x), and completes H03/H05 @ 1e-8 where rl-seed/ARK43 hit 10,000-attempt cap, while losing to rl-seed on loose PR2 @ 1e-4 (0.81x / 0.36x) and to ark43-direct on IMEX-5/NL2. KT-06 is neutral (~0.995x-1.039x). KT-03 cuts PDE matvecs 3.0%-11.4% on IMEX-5 @ 1e-4/1e-6 and IMEX-6 @ 1e-4, but its wall speedups over KT-seed on matvec-neutral/negative PDE cases (IMEX-6 @ 1e-6, IMEX-5 @ 1e-8, H07, H08) are confounded by solve_gmres_into vs solve_gmres allocation/per-column-QR churn, 2x2 cases are degenerate k=n=2, and KT-03 trails K1 (0.230x-0.437x) on PDEs."
+    },
+    "implementation_status": {
+      "state": "VERIFIED_POST_C9_ZERO_ALLOC_AND_TRUE_RESIDUAL",
+      "summary": "Additive opt-in crates/rodas5p-integrators/src/evo_wave01.rs (#![forbid(unsafe_code)] crate policy, zero clippy warnings in evo_wave01.rs, rustfmt clean). Post-C9 single fix pass resolved all 3 MAJOR and 3 MINOR C9 findings: KT-03 IMEX-6 @ 1e-6 integration_api Rust GlobalAlloc calls dropped from 110,183 (492.7 MB) to 184 (fresh) and 125 (42.5 KB, reuse; 99.991% byte reduction, 0 hot-loop Krylov allocations verified by VG-1); KT-03 enforces live ||rhs - W_sigma u||_2 <= tol across all stages; callback audit instruments kt-*, rl-*, and rodas-mf; FatalCallback preserves committed prefix & counters; reuse reset_stats() prevents double counting. 6/6 contract tests, 2/2 VG-1 alloc tests, 9/9 + 13/13 P0 regressions, 82/82 preflight pins, and 15/15 harness unit tests pass."
+    },
+    "environment_status": {
+      "state": "SHARED_LOCAL_HOST_DIAGNOSTIC_ONLY",
+      "summary": "All native and external timings collected on shared local Linux host (Core 0, single numerical thread, timeout 120s, prlimit 8GiB) with timing_authority='diagnostic_only'. Offline E4 vendor freeze preserved (Cargo.toml / Cargo.lock untouched). External 16-job comparison verified 14/16 roundtrip trajectories across C/Fortran/Python/Julia (1 unsupported [fortran_irkc on H08], 1 timeout [diffrax_kencarp4_jit on H07]); cold/JIT launch latency unmeasured for external adapters."
+    },
+    "permission_status": {
+      "state": "STRICTLY_SEPARATED_NO_DEFAULT_OR_G0_CHANGE",
+      "summary": "RL-02/RL-seed require explicit split L + supplied analytic nonlinear JVP (different from JVP-only G0); KT-03/KT-06/KT-seed require declared immutable fixed-L (n <= 8192) and explicitly return status='unsupported' on H06 (time-varying L(t)) and H10 (nonlinear stiff G(y)). Production defaults unchanged; original G0 NOT achieved; owner decision required for any production promotion."
+    }
+  },
+  "denominators": {
+    "proposals": {
+      "active_proposals": 12,
+      "discarded_inactive_aliases": 5,
+      "implementation_budget": 3,
+      "selected_native_implemented": 3,
+      "refuted_theory_gate": 6,
+      "deferred_budget": 3
+    },
+    "native_pre_c9_c8": {
+      "total_invocations": 4828,
+      "success": 4803,
+      "unsupported": 14,
+      "incomplete": 11,
+      "timeout": 0,
+      "oom": 0,
+      "error": 0
+    },
+    "native_post_c9": {
+      "calibration_invocations": 150,
+      "dedup_train_cells_total": 70,
+      "dedup_train_cells_executed_15_blocks": 65,
+      "dedup_train_cells_skipped_wall_cap_guard": 5,
+      "paired_and_audit_invocations": {
+        "total_invocations": 2764,
+        "success": 2764,
+        "unsupported": 0,
+        "incomplete": 0,
+        "timeout": 0,
+        "oom": 0,
+        "error": 0
+      },
+      "train_blocks_valid": "65/65",
+      "audit_plain_numerical_parity": "260/260 (plus IMEX-6 reuse single-shot 2/2)"
+    },
+    "external_repaired_comparison": {
+      "total_jobs": 16,
+      "success": 14,
+      "unsupported": 1,
+      "timeout": 1,
+      "unavailable_or_timeout_counted_as_win": 0
+    },
+    "coevolution_ledgers": {
+      "performance_jsonl_matched_train_records": 65,
+      "witnesses_jsonl_events": 5,
+      "harness_changes_jsonl_events": 0,
+      "holdout_or_diagnostic_or_failure_fed_to_learning": 0
+    }
+  },
+  "wall_time_accounting_seconds": {
+    "wave_wall_cap_seconds": 7200.0,
+    "c8_pre_c9_native_seconds": 4371.564,
+    "c8_external_16_jobs_seconds_approx": 150.0,
+    "post_c9_cancelled_initial_run_seconds": 975.0,
+    "post_c9_option_b_completed_seconds": 663.187,
+    "total_wave01_wall_seconds": 6159.751,
+    "within_7200s_cap": true
+  },
+  "adoption_and_verdicts": {
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "actual_budgeted_choice": false,
+    "post_c9_selective_wall_cap_guard": true,
+    "timing_authority": "diagnostic_only",
+    "candidates": {
+      "RL-02 (af52aafa7e4e)": {
+        "verdict": "ADOPTABLE_SCOPED",
+        "scope": "Opt-in only for declared split fixed-L (SparseDirect) + supplied analytic nonlinear JVP when tight tolerances or stiff Prothero-Robinson-like coupling dominates over loose-tolerance per-step overhead.",
+        "non_claims": [
+          "Classical order 3 on general nonlinear ODEs (< 4.8); NOT general order-5 RODAS5P or G0 PASS.",
+          "Loses to RL-seed on loose PR2 @ 1e-4 (0.81x fresh / 0.36x reuse) and to ark43-direct on IMEX-5 (0.264x) and NL2 (0.224x)."
+        ]
+      },
+      "KT-06 (321a6a52ba90)": {
+        "verdict": "REJECTED_NEUTRAL",
+        "reason": "Doubling inner_fraction 1/10 -> 1/5 at recycle_dimension=0 produces neutral ~0.995x-1.039x wall performance and nearly identical matvecs across all train and H08 cases (also clamped at 1e-6 for rtol=1e-4)."
+      },
+      "KT-03 (3031cf0ca7f9)": {
+        "verdict": "HOLD_CONFOUNDED_NEEDS_POOLED_SEED",
+        "reason": "Post-C9 code is VG-1 zero-alloc and live-residual sound, and reduces PDE matvecs by 3.0%-11.4% on IMEX-5 @ 1e-4/1e-6 and IMEX-6 @ 1e-4. However, wall speedups over declared solve_gmres bypass KT-seed on IMEX-6 @ 1e-6 (2.14x with +3.4% matvecs), IMEX-5 @ 1e-8 (1.60x with +3.4% matvecs), H07, and H08 (1.32x/1.41x with +3.4% matvecs) are confounded by solve_gmres_into workspace reuse + once-per-cycle LS vs solve_gmres per-column-QR churn (184 vs 5.54M allocs); 2x2 cases are degenerate k=n=2; trails K1 (0.230x-0.437x) on PDEs."
+      },
+      "TRI_GARK5 (#01,#04,#07,#10)": {
+        "verdict": "REFUTED_THEORY_GATE",
+        "reason": "Exact Fraction GARK order-2 coupling defect = 1/2, shared-clock inconsistency, and pure-I ARK43 order-4 cap."
+      },
+      "RESIDUAL_LIFT under-relaxed (#08,#11)": {
+        "verdict": "REFUTED_THEORY_GATE",
+        "reason": "Leaves (1-omega)^m = 1/4 predictor defect; zero classical or stiff order lift."
+      },
+      "Deferred (#05,#09,#12)": {
+        "verdict": "DEFERRED_BUDGET",
+        "reason": "Non-refuted proposals capped by implementation_budget = 3 (#05 dominated by #02; #09/#12 higher every-shift QR flops than #03)."
+      }
+    }
+  },
+  "identities": {
+    "source_commit_exec_sha": "c4226f9ab0fa6d4dc59a88ade7e773b2e28a9bf6",
+    "measurement_binaries_sha256": {
+      "rdi_evo_wave01": "52f22477501a9df8e89deb7f06e17b85fac89c223abba6f63ac54d952c81931d",
+      "rdi_evo_wave01_alloc": "90932ccacbff3115d33b07e071a6f3715294e4dda06b4c1643cfac91bcb12feb"
+    },
+    "key_files_sha256": {
+      "crates/rodas5p-integrators/src/evo_wave01.rs": "7fde9ef96fcdd96df70cbd81fadf6075e9d80c142ffdd31aba7a93056cd61c55",
+      "crates/rodas5p-integrators/tests/evo_wave01_contracts.rs": "85a1d9ab46646ec665dac13776559194bf3aa5020e78a332629ebaa2b5bd8cc6",
+      "crates/rodas5p-integrators/tests/evo_wave01_alloc_contracts.rs": "54e6e9b56a33f7038842fbecc2ea38a9f7cb41561f9b76b7b509a70985c5e60e",
+      "crates/vigilode/examples/rdi_evo_wave01_support/mod.rs": "a1a2c3ae256b6841286b7095186bf321ff26993f0a0499052c4e97fe747773ae",
+      "research/vigilode_evolution/wave01/theory/R10_THEORY_FREEZE.json": "c5e7ee431add18f5a59e6b25e24eff6a4a68bae9aafb301144aea0e6202d03b8",
+      "research/vigilode_evolution/wave01/coding/C1_RED.json": "4c0e06d2716bbef9253855c72490996722d9657839a729870f40880cef9ca723",
+      "research/vigilode_evolution/wave01/coding/C9_POSTFIX_GREEN.json": "e092f1113e7b2c9becdfa5e4051dc8aff760c7f75969941747adab45a61319c0",
+      "research/vigilode_evolution/wave01/review/C9_REVIEW.json": "71892cd469812218b485b96f1d46b93a5214b9ea7eb43192dcc1bbde71b28fd2",
+      "research/vigilode_evolution/wave01/campaigns/C8_CAMPAIGN_SUMMARY.json": "a64dad6dadd54a4ce1d0f300a9884f7866751faacf8b78d95bf576394de50dfa",
+      "research/vigilode_evolution/wave01/campaigns/C8_EXTERNAL_COMPARISON.json": "8c7d454db09729e12fdda22e4afc32bb00f26731ebf21e86111ae2775575ee2e",
+      "research/vigilode_evolution/wave01/campaigns/post_c9/C9_CALIBRATION_FREEZE.json": "4e375e7f85fbdb014e557572735d03f7c3f89153c82054fe3803435cb0082846",
+      "research/vigilode_evolution/wave01/campaigns/post_c9/C9_CAMPAIGN_SUMMARY.json": "a6ba040efc101c1330fee6bb7b6c9b0d40686387e64b338583d361acb8685592",
+      "research/vigilode_evolution/wave01/ledgers/performance.jsonl": "5394f51c5e34f0058de1699483984df712cf2b1ac49ca59178c7602b88661735",
+      "research/vigilode_evolution/wave01/ledgers/witnesses.jsonl": "1fabe14c3412cb5079c6ff9fd6638ef616e8396a5d5b04d8fd8fa1e10e343fc0",
+      "research/vigilode_evolution/wave01/ledgers/harness_changes.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "research/vigilode_evolution/wave01/REPORT_KO.md": "b1ba693957d0f45bda18e197cd8b04d7f471cd247d99b4bb21abd9bbb4f249f8",
+      "research/vigilode_evolution/wave01/TRACEABILITY.json": "e59718918606a4bb5a8867f9bc9d10470cfe7c5a5b2fb10e5fa44e8f4465b862",
+      "research/vigilode_evolution/wave01/NEXT_WAVE_PACKET.json": "70fd205e3b014883a44b794efcb8580e4324db0b765bab4e2bb10f5a3e820658"
+    }
+  },
+  "unresolved_conditions": [
+    "Fresh holdout confirmation has NOT been run (H08 and V2 corpus are known diagnostic; fresh holdout is reserved for W6 after candidate composition).",
+    "KT-03 requires an unconfounded comparison against a pooled solve_gmres_into non-recycling seed (with identical once-per-cycle LS workspace) and column-tested early stopping before claiming pure physical image-transport wall speedups on PDEs.",
+    "Original G0 (order >= 4.8, same-error speedup >= 1.15, JVP-only with explicit Jacobian = 0 and Newton = 0) remains unachieved.",
+    "No genuine order-5 TRI_GARK5 tableau was admitted in wave01; future TRI_GARK5 work requires an order-5 stiff implicit base plus exact GARK order-2..5 cross-coupling equations.",
+    "5 of 70 post-C9 train cells (4 unchanged kt-06 vs kt-seed IMEX-6 cells + IMEX-6 1e-6 kt-03 reuse 15-block loop) were guarded under the 7,200s wave wall cap (single-shot IMEX-6 1e-6 kt-03 reuse parity/alloc/callback audit was verified)."
+  ]
+}

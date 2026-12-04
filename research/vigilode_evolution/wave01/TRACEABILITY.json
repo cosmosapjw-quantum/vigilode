@@ -1,0 +1,107 @@
+{
+  "schema": "vigilode-evolution-wave01-traceability-v1",
+  "source_commit": "c4226f9ab0fa6d4dc59a88ade7e773b2e28a9bf6",
+  "entries": [
+    {
+      "id": "TR-01",
+      "candidate": "RL-02 & RL-seed (RESIDUAL_LIFT)",
+      "recipe_ids": [
+        "af52aafa7e4e8926fba4f723c91f9a37b54ffd1c73ec226d526ac6bc17bde06b",
+        "273824dd5f9dd56f77da8a475a13b87ce121ccb19bb8c327557a33c087221cbe"
+      ],
+      "equation": "Original 8-stage RODAS5P state-unit K target A_i(K*)=0 with W0=L predictor (sweeps=0) and omega=1 split-L residual correction sweeps using matrix-free forward J_N JVP; distinct main b, embedded btilde, quartic dense_d maps.",
+      "rust_file": "crates/rodas5p-integrators/src/evo_wave01.rs",
+      "rust_symbols_and_lines": [
+        "ResidualLiftConfig::{seed,candidate_02,validate} (L60-L95)",
+        "ResidualLiftWorkspace::{new,step_into,eval_quartic_dense_into,integrate_fixed_steps_observed,integrate_sampled_observed} (L165-L875)"
+      ],
+      "tests": [
+        "crates/rodas5p-integrators/tests/evo_wave01_contracts.rs::residual_lift_02_lifts_order_on_nl2_and_stiff_pr2_over_seed",
+        "crates/rodas5p-integrators/tests/evo_wave01_contracts.rs::residual_lift_recovers_exact_order5_in_pure_linear_limit_and_conserves_mass",
+        "crates/rodas5p-integrators/tests/evo_wave01_contracts.rs::residual_lift_sampled_dense_and_rollback_contracts",
+        "crates/rodas5p-integrators/tests/evo_wave01_alloc_contracts.rs::residual_lift_step_into_has_zero_hot_loop_heap_allocations"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave01/coding/C9_POSTFIX_GREEN.json",
+        "research/vigilode_evolution/wave01/campaigns/post_c9/C9_CAMPAIGN_SUMMARY.json",
+        "research/vigilode_evolution/wave01/ledgers/performance.jsonl",
+        "research/vigilode_evolution/wave01/ledgers/witnesses.jsonl"
+      ]
+    },
+    {
+      "id": "TR-02",
+      "candidate": "KT-seed & KT-06 (KRYLOV_TRANSPORT recycle_dimension=0 bypass)",
+      "recipe_ids": [
+        "5f4315baf824af474aca4aba1fe0a527187a03eb585e3ebba4271618abcee1eb",
+        "321a6a52ba90caf79ceb63fa3f17eaf8bd59c9a2629b50167dd884d61e978a23"
+      ],
+      "equation": "Explicit solve_gmres bypass (0 carried basis/image/refreshes; GCRO-DR(0) strictly forbidden); active ARK43 sensitivity factor c_sens = gamma/||b||_1 = 8211/50924 scaling inner_fraction in {1/10, 1/5} clamped to [1e-13, 1e-6].",
+      "rust_file": "crates/rodas5p-integrators/src/evo_wave01.rs",
+      "rust_symbols_and_lines": [
+        "ark43_stage_sensitivity_factor (L880)",
+        "imex_config_for_inner_fraction (L887)",
+        "KrylovTransportConfig::{seed_bypass,candidate_06_bypass} (L915-L940)",
+        "KrylovTransportImexLinear::solve_shifted_into bypass branch (L1350-L1410)"
+      ],
+      "tests": [
+        "crates/rodas5p-integrators/tests/evo_wave01_contracts.rs::gcrodr_zero_recycle_dim_is_strictly_illegal",
+        "crates/rodas5p-integrators/tests/evo_wave01_contracts.rs::ark43_sensitivity_factor_and_inner_fraction_scaling_are_active",
+        "crates/rodas5p-integrators/tests/evo_wave01_contracts.rs::krylov_transport_zero_dim_bypass_and_positive_transport_contracts"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave01/campaigns/C8_CAMPAIGN_SUMMARY.json",
+        "research/vigilode_evolution/wave01/campaigns/post_c9/C9_CAMPAIGN_SUMMARY.json",
+        "research/vigilode_evolution/wave01/ledgers/performance.jsonl"
+      ]
+    },
+    {
+      "id": "TR-03",
+      "candidate": "KT-03 (KRYLOV_TRANSPORT recycle_dimension=2 physical image transport)",
+      "recipe_ids": [
+        "3031cf0ca7f92e184a82762d3ed7687e0d6becca6430e3b8b55f27230e9caeca"
+      ],
+      "equation": "Fixed-L physical basis U and exact image V=LU (n<=8192); every-shift MGS-QR of C_sigma = U - sigma V; stage-1 live mismatch check (min(1e-9*scale, 0.25*tol)); live true-residual GMRES via solve_gmres_into(..., Some(&x0), ...) with pre-sized GmresWorkspace::with_ls_workspace().",
+      "rust_file": "crates/rodas5p-integrators/src/evo_wave01.rs",
+      "rust_symbols_and_lines": [
+        "KrylovTransportConfig::candidate_03_transport (L941)",
+        "TransportCarry::new & rebuild_qr (L1062-L1165)",
+        "KrylovTransportImexLinear::{new,invalidate_operator_epoch,reset_stats,prepare_shifted,solve_shifted_into} (L1196-L1637)"
+      ],
+      "tests": [
+        "crates/rodas5p-integrators/tests/evo_wave01_contracts.rs::krylov_transport_zero_dim_bypass_and_positive_transport_contracts",
+        "crates/rodas5p-integrators/tests/evo_wave01_alloc_contracts.rs::krylov_transport_candidate_03_solve_is_zero_allocation_after_warmup"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave01/review/C9_REVIEW.json",
+        "research/vigilode_evolution/wave01/coding/C9_POSTFIX_GREEN.json",
+        "research/vigilode_evolution/wave01/campaigns/post_c9/C9_CAMPAIGN_SUMMARY.json",
+        "research/vigilode_evolution/wave01/ledgers/performance.jsonl",
+        "research/vigilode_evolution/wave01/ledgers/witnesses.jsonl"
+      ]
+    },
+    {
+      "id": "TR-04",
+      "candidate": "TRI_GARK5 (#01,#04,#07,#10) & under-relaxed RESIDUAL_LIFT (#08,#11)",
+      "recipe_ids": [
+        "e59f9839d776d02cfed00241809864a241eae1e021b35f8c4a55276d1f3d4e93",
+        "d4bf931c85c5c4a7af5591938091429dc604bcfad4dff81c22b7bd0ed511c001",
+        "81928231d4a90ff8c945bd2a53473603a307af33e33ad8d6cc422094c4812593",
+        "551645613b441740f36694bfeb7e07e47c0d0d36c0c0ae80cda79b1c479f51a0",
+        "4dace1760f4369e08edf83f56ad7ea1815864f3fce6c31fdaa58960ec5886d39",
+        "dee53f5c655b2c519aa26c980419b1587b6b09b7324402a22b41158021bfde0c"
+      ],
+      "equation": "Refuted at exact Fraction R5-R7 theory gate (0 native code admitted).",
+      "rust_file": null,
+      "rust_symbols_and_lines": [],
+      "tests": [
+        "research/vigilode_evolution/wave01/theory/run_r5_r7_checks.py"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave01/theory/R6_COUNTEREXAMPLES_AND_WITNESSES.json",
+        "research/vigilode_evolution/wave01/theory/R7_DISCRIMINATING_CHECKS.json",
+        "research/vigilode_evolution/wave01/theory/R8_SELECTION_DECISION.json",
+        "research/vigilode_evolution/wave01/ledgers/witnesses.jsonl"
+      ]
+    }
+  ]
+}

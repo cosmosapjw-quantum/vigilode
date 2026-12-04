@@ -1,0 +1,36 @@
+{
+  "schema": "vigilode-evolution-next-wave-packet-v1",
+  "completed_wave": "W1",
+  "next_wave": "W2",
+  "auto_executed": false,
+  "stop_boundary_honored": true,
+  "resume_branch_parent": "research/vigilode-coevolution-20261204-wave01",
+  "resume_exec_commit": "c4226f9ab0fa6d4dc59a88ade7e773b2e28a9bf6",
+  "ssot_w2_definition": {
+    "id": "W2",
+    "purpose": "Optimize exact shifted operators and transport with fixed original stage targets and full-cost ablations.",
+    "grammars": [
+      "SHIFTED_STRUCTURE",
+      "KRYLOV_TRANSPORT",
+      "PHI_SOURCE"
+    ],
+    "prepare_command": "PYTHONDONTWRITEBYTECODE=1 python3 -B tools/vigilode_evolution/evolution.py prepare EVOLUTION_SSOT.json --wave 2 --out research/vigilode_evolution/wave02"
+  },
+  "carry_forward_lessons_from_wave01": [
+    "1. KRYLOV_TRANSPORT unconfounded baseline: Add a pooled non-recycling solve_gmres_into(with_ls_workspace) + column-tested stopping ablation alongside the declared solve_gmres bypass so physical image transport matvec savings are cleanly separated from workspace/LS reuse effects.",
+    "2. Calibration tolerance grid granularity: Use a half-decade grid (1e-4, 3e-5, 1e-5, ..., 1e-9) in wave02 to reduce cross-target duplicate rtol matching (C9-F07) on steep order-lifted curves like RL-02.",
+    "3. Exact shifted structure + K1 synergy: Pair SHIFTED_STRUCTURE exact factorizations (periodic/banded/circulant/FFT) and K1-style column-tested StagedGmresWorkspace against wave01's RL-02 and KT-03 baselines under explicit permission separation.",
+    "4. Early VG-1 & callback audit gates: Keep VG-1 zero-alloc contracts for every new linear backend AND verify non-zero callback timers in smoke tests before launching full paired campaigns.",
+    "5. Future TRI_GARK5 (deferred to W6 composition if revisited): Requires an order-5 stiff implicit base (not ARK43 order 4) and algebraically solved GARK order-2..5 coupling matrices."
+  ],
+  "preserved_wave01_ledgers": {
+    "performance_jsonl": "research/vigilode_evolution/wave01/ledgers/performance.jsonl",
+    "witnesses_jsonl": "research/vigilode_evolution/wave01/ledgers/witnesses.jsonl",
+    "harness_changes_jsonl": "research/vigilode_evolution/wave01/ledgers/harness_changes.jsonl"
+  },
+  "invariants_to_preserve": [
+    "Zero edits to EVOLUTION_SSOT.json 82 source_pins, Cargo.toml, Cargo.lock, P0 (20261204/**), or frozen RDI DAG (vigilode_rdi/**).",
+    "No fresh holdout execution or learning until W6 final confirmation freeze.",
+    "Keep timing_authority='diagnostic_only', original G0 unchanged, and explicit permission separation."
+  ]
+}
