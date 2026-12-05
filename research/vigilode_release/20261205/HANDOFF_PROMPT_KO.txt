@@ -1,0 +1,196 @@
+VIGILODE 0.3.0-exp.2 — 다음 local coding agent 인계
+
+목표
+이번 release-prep candidate의 기존 full release gate를 실제로 실행하고,
+기계 판독 가능한 증거와 원인별 결과를 보존한다. W1–W6 계획은 종료됐다.
+새 wave07이나 새 mutation loop를 시작하는 작업이 아니다.
+
+정본 및 시작점
+- RELEASE_SSOT.json / RELEASE_SSOT.md
+- research/vigilode_release/20261205/RESULT.json, REPORT_KO.md, TRACEABILITY.json
+- 같은 디렉터리의 THEORETICAL_CONTRACT.md, THEORY_FREEZE.json, G0_CROSSWALK.md
+- docs/preview/USER_CONTRACT.md와 RELEASE_NOTES.md
+- .github/workflows/production.yml, ignored-tests.yml
+- tools/ci/select_tests.py, tools/check_ignored_tests_in_ci.py
+- /home/cosmosapjw/vigilode-preserved/20261205-release-prep/PUBLISHED_CLOSEOUT.json
+
+EXPECTED_SHA는 위 외부 closeout의 published_commit을 사용한다.
+그 SHA의 원격 branch readback 및 source archive receipt를 대조하고,
+새 isolated worktree를 만들어 시작·종료 HEAD/tree/status를 보존한다.
+원래 완료 worktree, release-prep worktree, 기존 target/binary/raw evidence는 보존한다.
+이 파일은 자기 commit SHA를 추정해서 적지 않는다.
+
+현재 완료 사실과 미완료 사항
+- focused16 + W4–W6 계약/할당30 + protected clock9 = native55개 통과.
+- 별도 Python raw-pair harness 의미론 회귀20개 통과.
+- root의 새 두 paired 비교와 source archive 복원 결과는 closeout으로 확인한다.
+- 이 결과들은 normal/ignored full CI, bench crate 전체 test를 대체하지 않는다.
+- full production/ignored/bench crate gates는 이번 root 단위에서 실행하지 않았다.
+- 새 measurement build에는 기존 dead_code/missing_docs warning이 있다.
+  crates/vigilode/src/spatial/primal_replay.rs의 public struct/field 문서 및
+  spatial/adjoint.rs, rodas5p-integrators/src/output.rs의 dead_code를
+  -D warnings gate에서 확인한다. 실제 gate 실행 전 FAIL이라고 쓰지 않는다.
+- G0 미달, 일반 nonlinear B_dual 인증 및 exact-ODE dense enclosure 미해결,
+  큰 절대 시각 비자율 문제의 정확도 한계는 그대로 유지한다.
+- W6 ledger62행은 historical_summary_only이며 승격·학습에서 제외한다.
+- root의 두 internal paired 비교는 external solver same-error superiority 근거가 아니다.
+
+실행 범위
+한 번의 full run과 구체적인 실패를 확인할 최소 재현만 수행한다.
+계수, threshold, acceptance policy, defaults, 원 G0, frozen evidence,
+negative-control signature, skip list를 바꾸어 통과시키지 않는다.
+공식 tag/GitHub release/cargo publish/default 승격은 시행하지 않는다.
+증거 보존용 normal research commit/push/readback은 기존 권한 범위다.
+구체적인 수리가 필요하면 원 실패를 보존하고 원인·영향·최소 수리 범위를 먼저 기록한다.
+다른 Cargo나 벤치마크와 경쟁시키지 않는다. 실행 소유자는 한 명이다.
+
+환경과 예산
+Rust/Cargo1.94.1, rustfmt, clippy, 동일 toolchain llvm-tools를 준비한다.
+CARGO_BUILD_JOBS=2, RUST_TEST_THREADS=1, RAYON_NUM_THREADS=1,
+OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, MKL_NUM_THREADS=1로 고정한다.
+의존성 cache 준비 후 CARGO_NET_OFFLINE=true로 실행한다.
+Cargo.lock이나 toolchain을 자동 갱신하지 않는다.
+cache/toolchain 부재는 environment BLOCKED로 분류한다.
+
+GATE_RUN은 worktree 밖의 새 절대경로다. plain/normal/ignored 로그와
+target-plain/target-normal-coverage/target-ignored-coverage를 분리한다.
+각 argv, cwd, 선택한 비밀 없는 환경, UTC 시작/끝, wall time, exit/signal/timeout,
+stdout/stderr 전체와 SHA256을 보존한다.
+기존 CI의 단계별 총 wall budget:
+fmt15분, clippy45분, normal300분, docs/examples45분, ignored330분, bench90분.
+subprocess tree까지 종료 가능한 runner를 사용하고 timeout을 PASS로 바꾸지 않는다.
+
+1. fmt / clippy — plain target, RUSTFLAGS/RUSTDOCFLAGS/LLVM_PROFILE_FILE 해제
+
+cargo fmt --check -p vigilode -p rodas5p-core -p rodas5p-krylov -p rodas5p-integrators
+cargo clippy -p vigilode -p rodas5p-core --all-targets --locked --no-deps -- -D warnings
+
+실제 workflow 범위를 유지하고 --all-features나 다른 profile로 바꾸지 않는다.
+
+2. normal full — default/dev profile + coverage
+
+baseline.json:
+{"base":null,"run_id":null,"failed":[],"map_path":null,"note":"explicit full local release gate; no change-selection baseline"}
+
+RUSTFLAGS='-C instrument-coverage'
+RUSTDOCFLAGS='-C instrument-coverage'
+LLVM_PROFILE_FILE=<GATE_RUN>/normal/coverage-unused/%p-%m.profraw
+CARGO_TARGET_DIR=<GATE_RUN>/target-normal-coverage
+
+python3 tools/ci/select_tests.py select \
+  --baseline <GATE_RUN>/baseline.json --head <EXPECTED_SHA> \
+  --workflow-file .github/workflows/production.yml --full true \
+  --out <GATE_RUN>/normal/selection.json \
+  --scope rodas5p-core rodas5p-krylov rodas5p-integrators vigilode vigilode-coupled
+
+python3 tools/ci/select_tests.py run \
+  --selection <GATE_RUN>/normal/selection.json --mode normal --coverage \
+  --baseline <GATE_RUN>/baseline.json \
+  --coverage-dir <GATE_RUN>/normal/coverage-work \
+  --map-out <GATE_RUN>/normal/map.json --outcome <GATE_RUN>/normal/outcome.json
+
+여기에는 --release나 --profile measurement를 추가하지 않는다.
+selection schema=vigilode.ci.test-selection.v2, head 일치, mode=full,
+5개 scope와 각 package의 all/lib/doc=true를 확인한다.
+
+3. docs/examples — plain target, coverage 환경 해제
+
+RUSTDOCFLAGS="-D warnings" cargo doc -p vigilode -p vigilode-coupled --no-deps --locked
+cargo test -p vigilode -p vigilode-coupled --doc --locked
+cargo build -p vigilode --examples --locked
+
+robertson, dense_output, dae_mass, banded_fd 각각:
+cargo run -p vigilode --example <EXAMPLE> --locked
+
+production_from_json의 rhs-only, selective-jvp template를 각각 새 파일에 만들고,
+각 template에 rate1과1000을 적용해 실제 실행한다:
+cargo run -p vigilode --example production_from_json --locked -- --template <MODE>
+cargo run -p vigilode --example production_from_json --locked -- <TEMPLATE_FILE> <RATE>
+
+각 명령의 exit를 따로 기록한다. loop 마지막 exit만으로 전체 PASS를 만들지 않는다.
+
+4. ignored full — measurement profile + 별도 coverage target
+
+python3 tools/check_ignored_tests_in_ci.py
+
+python3 tools/ci/select_tests.py select \
+  --baseline <GATE_RUN>/baseline.json --head <EXPECTED_SHA> \
+  --workflow-file .github/workflows/ignored-tests.yml \
+  --profile measurement --full true --out <GATE_RUN>/ignored/selection.json \
+  --scope rodas5p-core rodas5p-krylov rodas5p-integrators rodas5p-fair-ab rodas5p-cli vigilode vigilode-coupled
+
+먼저 selector has로 각 target이 yes임을 확인하고 두 negative control을 단독 실행한다.
+
+cargo test --profile measurement --locked -p rodas5p-integrators \
+  --test dense_wfiltered_contracts -- --ignored --exact prothero_robinson_wfiltered_enforce_kill_gate
+
+기대 signature:
+KILL GATE: 2.143x the Off accepted-step count > 1.3x
+
+cargo test --profile measurement --locked -p rodas5p-integrators \
+  --test stage_clients_krylov_contracts -- --ignored --exact merged_hook_solution_meets_the_protected_threshold
+
+기대 signature:
+the merged hook accepted a stage solution with residual
+
+각 control은 실행 완료한 test의 비영 exit와 해당 literal이 모두 있어야 gate PASS다.
+compile failure, timeout, signal, test 자체 PASS는 control gate PASS가 아니다.
+test FAIL과 negative-control gate PASS를 별도 필드에 기록한다.
+
+그 후 두 control만 skip하여 나머지 ignored 전체를 실행한다.
+coverage 환경을 normal과 같은 방식으로 설정하고 ignored 전용 경로를 사용한다.
+
+python3 tools/ci/select_tests.py run \
+  --selection <GATE_RUN>/ignored/selection.json --mode ignored --profile measurement \
+  --skip prothero_robinson_wfiltered_enforce_kill_gate \
+  --skip merged_hook_solution_meets_the_protected_threshold \
+  --coverage --baseline <GATE_RUN>/baseline.json \
+  --coverage-dir <GATE_RUN>/ignored/coverage-work \
+  --map-out <GATE_RUN>/ignored/map.json --outcome <GATE_RUN>/ignored/outcome.json
+
+negative control 확인 없이 skip만 한 실행을 ignored full PASS로 표시하지 않는다.
+
+5. bench crate / semver
+
+root의 두 paired native run과 bench crate 전체 test는 별개다.
+production.yml의 환경 계약을 재현할 수 있을 때 다음 gate를 실제 실행한다:
+cargo test --manifest-path crates/vigilode-bench/Cargo.toml --locked
+
+기준 환경은 Ubuntu24.04, gfortran, SUNDIALS6.4.1 계열이며
+OPENBLAS_NUM_THREADS=1이다. 다른 SUNDIALS ABI나 bridge 환경 오류는
+solver 수치 실패와 구분한다. 재현 환경을 준비할 수 없으면 BLOCKED로 보존한다.
+bench test PASS를 외부 solver 대비 속도 우월성으로 해석하지 않는다.
+vigilode-hybrid는 별도 workspace/workflow이며 이번 범위와 구분한다.
+
+semver는 production workflow의 PR 전용 nonblocking gate다.
+실제 PR base SHA와 실행 요청이 없으면 NOT_APPLICABLE/NOT_RUN으로 기록한다.
+임의의 published baseline이나 과거 commit을 대입하지 않는다.
+
+6. 결과 판정
+
+normal/ignored의 outcome.complete만으로 PASS를 결정하지 않는다.
+PASS에는 outer runner timeout/signal 없음과 exit0,
+outcome.head=EXPECTED_SHA, selection_mode=full, mode 일치,
+complete=true, failed=[], 계획된 모든 commands의 exit_code=0,
+did_not_run_its_tests=false, selection/map/outcome identity 일치가 모두 필요하다.
+ignored는 reachability checker와 두 negative-control gate도 PASS여야 한다.
+
+coverage.lost는 selector가 자동 실패시키지 않는다.
+test PASS와 coverage completeness를 별도로 보고하고 lost/refreshed/map_targets를 보존한다.
+doc target의 coverage 및 export 뒤 삭제되는 raw profiles를 보존했다고 꾸미지 않는다.
+export worker 수는 os.cpu_count()를 쓰므로 Cargo/Rayon thread 설정만으로 제한되지 않는다.
+coverage 실행시간을 성능 데이터에 섞지 않는다.
+
+산출물
+- FULL_RELEASE_GATE_RESULT.json: exact commit/tree/workflow/selector/lock identities,
+  환경, stage별 status/command/budget/exit/timeout, 실제 test·target·skip 수,
+  실패 분류(implementation/numerical/environment/provenance/incomplete).
+- 모든 stdout/stderr, selection/outcome/map, source/environment receipts.
+- 원 실패와 최소 재현 command, binary/source identity.
+- artifact manifest와 SHA256, 최종 보고, normal research push/readback 증거.
+- root benchmark/source-archive/restore receipts와의 정확한 연결.
+
+receipt를 최종 확정한 뒤 그것을 참조하는 manifest hash를 계산한다.
+참조 후 receipt를 변경하지 말고, 정정이 필요하면 기존판을 superseded로 보존한다.
+모든 gate가 통과해도 일반 solver 우월성·B_dual 일반 인증·G0 달성으로 확대하지 않는다.
+공식 공개나 새 연구 wave로 넘어가지 말고 결과와 다음 최소 조치를 인계한다.

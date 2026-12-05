@@ -1,0 +1,215 @@
+{
+  "schema": "vigilode.release.rc-traceability.v1",
+  "theory_contract_sha256": "341df67873fb92f6291d7fa4573528e9b1d8ac5292cac7956d1f7debea963d16",
+  "rows": [
+    {
+      "id": "R1",
+      "contract_item": "Question and output",
+      "evidence_status": "scoped",
+      "conclusion": "Experimental opt-in source candidate; W1–W6 exhausted; no wave07.",
+      "evidence": [
+        "THEORETICAL_CONTRACT.md"
+      ]
+    },
+    {
+      "id": "R2",
+      "contract_item": "Evidence and primary sources",
+      "evidence_status": "evidence_reviewed",
+      "conclusion": "Existing waves inspected without claiming full campaign reruns.",
+      "evidence": [
+        "HISTORY_AND_PINS.json",
+        "BENCHMARK_REVIEW_EVIDENCE.json",
+        "math/RELEASE_R3_R7_MATH_ERRATUM.md"
+      ]
+    },
+    {
+      "id": "R3",
+      "contract_item": "Assumptions",
+      "evidence_status": "scoped",
+      "conclusion": "Coercivity, stage variation, representable clock, fixed-L and same-error assumptions separated.",
+      "evidence": [
+        "THEORETICAL_CONTRACT.md",
+        "math/RELEASE_R3_R7_MATH_ERRATUM.md"
+      ]
+    },
+    {
+      "id": "R4",
+      "contract_item": "Alternatives and decision",
+      "evidence_status": "decided",
+      "conclusion": "Minimal repair and bounded claims selected; generic redesign and broad promotion rejected for this unit.",
+      "evidence": [
+        "THEORETICAL_CONTRACT.md",
+        "REPORT_KO.md"
+      ]
+    },
+    {
+      "id": "R5",
+      "contract_item": "Derivation",
+      "evidence_status": "derived",
+      "conclusion": "Resolvent identity/coercivity lemma, stage transport majorant and conditional two-solve lift bound.",
+      "evidence": [
+        "math/RELEASE_R3_R7_MATH_ERRATUM.md"
+      ]
+    },
+    {
+      "id": "R6",
+      "contract_item": "Independent discriminating checks",
+      "evidence_status": "numerically_checked",
+      "conclusion": "Exact rational witnesses and independent Wolfram resolvent check; no inferred adaptive native failure.",
+      "evidence": [
+        "math/resolvent_witness.json",
+        "math/WOLFRAM_EXACT.json",
+        "math/computations/c3-stage-sensitivity-001/evidence.json"
+      ]
+    },
+    {
+      "id": "R7",
+      "contract_item": "Bounded computations",
+      "evidence_status": "implementation_verified",
+      "conclusion": "Mathbox finite calculation, native regressions and fixed paired run completed within recorded budgets.",
+      "evidence": [
+        "math/computations/c3-stage-sensitivity-001/manifest.json",
+        "native/NATIVE_IMPLEMENTATION_RESULT.json",
+        "benchmark/RUN_001/COMPLETION.json"
+      ]
+    },
+    {
+      "id": "R8",
+      "contract_item": "Scientific judgment",
+      "evidence_status": "decided",
+      "conclusion": "Original G0 remains false; broad certificates and external same-error superiority unestablished.",
+      "evidence": [
+        "G0_CROSSWALK.md",
+        "W6_LEGACY_ADMISSION.json",
+        "REPORT_KO.md"
+      ]
+    },
+    {
+      "id": "R9",
+      "contract_item": "Equation/API contract",
+      "evidence_status": "implementation_verified",
+      "conclusion": "Exact requested-time, represented step, preparation ownership, fixed-L refusal and scoped bounds reflected in APIs.",
+      "evidence": [
+        "native/FINAL_SOURCE_SNAPSHOT.json",
+        "native/NATIVE_IMPLEMENTATION_RESULT.json"
+      ]
+    },
+    {
+      "id": "R10",
+      "contract_item": "Frozen implementation scope",
+      "evidence_status": "frozen",
+      "conclusion": "Contract frozen before native edits; coefficients/defaults/G0/historical waves preserved.",
+      "evidence": [
+        "THEORY_FREEZE.json",
+        "native/ISOLATION.json",
+        "HISTORY_AND_PINS.json"
+      ]
+    },
+    {
+      "id": "C1",
+      "contract_item": "Reproduction and source preservation",
+      "evidence_status": "implementation_verified",
+      "conclusion": "Initial runtime RED12/14 and later clock closure RED preserved; intermediate test-source rebuild limit disclosed.",
+      "evidence": [
+        "native/RED_RUNTIME_RUN.json",
+        "native/RED_CLOCK_CLOSURE_RUN.json",
+        "native/FINAL_BINARY_MANIFEST.json"
+      ]
+    },
+    {
+      "id": "C2",
+      "contract_item": "Equation/API and ownership map",
+      "evidence_status": "mapped",
+      "conclusion": "N1–N6, M1–M2, E1–E3 and P1–P3 connected to repairs or explicit claim limits.",
+      "evidence": [
+        "C9_REVIEW.json",
+        "native/ISOLATION.json"
+      ]
+    },
+    {
+      "id": "C3",
+      "contract_item": "Numerical and statistical assumptions",
+      "evidence_status": "numerically_checked",
+      "conclusion": "Large-epoch error floor and coarse ordinary-epoch failure preserved; proxy uncertainty distinguished from certification.",
+      "evidence": [
+        "native/COFACTOR_EPOCH_OBSERVATIONS.json",
+        "benchmark-review/UNIT_TESTS_AFTER_PATH_CLOSURE.json"
+      ]
+    },
+    {
+      "id": "C4",
+      "contract_item": "Disjoint ownership and serial execution",
+      "evidence_status": "executed",
+      "conclusion": "One native/Cargo writer with independent math/benchmark ownership and root handoff.",
+      "evidence": [
+        "native/ISOLATION.json",
+        "native/NATIVE_IMPLEMENTATION_RESULT.json"
+      ]
+    },
+    {
+      "id": "C5",
+      "contract_item": "Minimal repair and provenance harness",
+      "evidence_status": "implementation_verified",
+      "conclusion": "Native semantic repairs, raw-pair provenance and source archive implementation.",
+      "evidence": [
+        "native/FINAL_SOURCE_SNAPSHOT.json",
+        "benchmark-review/UNIT_TESTS_AFTER_PATH_CLOSURE.json",
+        "C9_REVIEW.json"
+      ]
+    },
+    {
+      "id": "C6",
+      "contract_item": "Discriminating regressions",
+      "evidence_status": "implementation_verified",
+      "conclusion": "Native55 tests and Python20 tests passed; RED/failed outputs retained.",
+      "evidence": [
+        "native/NATIVE_IMPLEMENTATION_RESULT.json",
+        "benchmark-review/UNIT_TESTS_AFTER_PATH_CLOSURE.json"
+      ]
+    },
+    {
+      "id": "C7",
+      "contract_item": "Analytic limits and conditional witnesses",
+      "evidence_status": "derived_and_numerically_checked",
+      "conclusion": "Exact-time translation, cofactor epochs, exact resolvent/stage witnesses; no general order/enclosure claim.",
+      "evidence": [
+        "math/RELEASE_R3_R7_MATH_ERRATUM.md",
+        "native/COFACTOR_EPOCH_OBSERVATIONS.json"
+      ]
+    },
+    {
+      "id": "C8",
+      "contract_item": "Fixed pairs, replay and restoration",
+      "evidence_status": "paired_run_verified_artifact_gate_external",
+      "conclusion": "Two fixed comparisons and raw replay completed. Final-commit source archive/restore status is bound by external closeout.",
+      "evidence": [
+        "benchmark/RUN_001/REPORT.json",
+        "benchmark/REPLAY.stdout.json",
+        "HISTORY_AND_PINS.json"
+      ]
+    },
+    {
+      "id": "C9",
+      "contract_item": "Complementary review closure",
+      "evidence_status": "closed_for_bounded_scope",
+      "conclusion": "Concrete repairs, derivation errata, claim limits and metadata closure completed; no recursive review.",
+      "evidence": [
+        "C9_REVIEW.json",
+        "native/RECEIPT_LINK_CORRECTION.json"
+      ]
+    },
+    {
+      "id": "C10",
+      "contract_item": "Report, handoff and publication",
+      "evidence_status": "report_complete_publication_gate_external",
+      "conclusion": "Report/support/handoff frozen here; exact final-commit artifact/remote readback receipts live outside the commit.",
+      "evidence": [
+        "REPORT_KO.md",
+        "HANDOFF_PROMPT_KO.txt",
+        "RESULT.json"
+      ]
+    }
+  ],
+  "postcommit_C8_C10_authority": "/home/cosmosapjw/vigilode-preserved/20261205-release-prep/PUBLISHED_CLOSEOUT.json",
+  "procedure_completion_is_not_scientific_generalization": true
+}

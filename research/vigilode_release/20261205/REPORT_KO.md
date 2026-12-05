@@ -3,7 +3,7 @@
 작성 기준일: 2026-12-05 Asia/Seoul.
 단위: VIGILODE-REL-PREP-20261205.
 검토한 로컬 완료 HEAD: f02d91fdcac409914fcef4bf66651e83559d8b45.
-현재 상태: native 수리·수학 정정·harness 구현 검증 완료; 고정 paired 실행 및 패키지/게시 증거를 이어 기록한다. 최종 판정은 RESULT.json과 외부 PUBLISHED_CLOSEOUT.json을 따른다.
+현재 상태: native 수리·수학 정정·harness 검증 및 두 고정 paired 실행/재생 완료. 이 문서는 최종 commit 이전의 evidence freeze다. 그 정확한 commit의 archive/복원/게시 결과는 외부 PUBLISHED_CLOSEOUT.json으로 판정한다.
 
 ## 결론의 범위
 
@@ -110,6 +110,7 @@ Mathbox v2 계약, 실제 Python 버전, coefficient hash, 유한 예산,
 | N3 | 동일 h의 backend 교체 시 W5 workspace가 prepare를 건너뜀 | supplied backend가 매번 자신의 prepare/cache를 소유 |
 | N4 | fixed-L 공식을 쓰는 API가 time-dependent backend를 수용 | callback/출력 mutation 전에 typed refusal |
 | N5 | cofactor probe clamp 하한이 상한보다 커 panic | representable probe, typed failure, zero-span 처리 |
+| N6 | 거절 후 clock 해상도 소진 시 accepted prefix와 charged work 소실 | MinimumStep 부분해와 수락/거절·failure counters 보존 |
 
 실행 로그와 source/binary identity는 native/에 있다. 결과의 정확도,
 clock 계약과 작업량은 각각의 regression에서 따로 확인한다.
@@ -160,6 +161,48 @@ C8B는28 pair 중26 matched이고 fresh/reuse를 합해52 lifecycle 행이다.
 유입은 발견되지 않았다. 다만 FC cases를 생성하는 코드가 seed를 쓰지
 않으므로 무작위 blind holdout으로 부르지 않는다.
 
+## 4.1 이번 source에서 실제 실행한 두 비교
+
+실행 source commit은 e4b07201f071d790b478948f7060ad81fd3e2e1c이며,
+workspace source input1415개의 fingerprint는
+96f1bac5d3169bf99d836f005767c86dc08b20e1d175991c7711f885f1c5aeef다.
+새 target에서 measurement profile을 locked/offline으로 빌드했고 exit0,
+wall189.905초였다. Rust/Cargo1.94.1 및 실제 build argv/env/log를 보존했다.
+
+IMEX-5, n512, [0,0.2]의 요청시각11개, fresh lifecycle,
+caller setup+integration+requested output 비용이다.
+각 비교는 warmup3쌍과 교대 AB/BA15쌍, 별도 callback/allocation audit를 사용한다.
+총80관측(시간측정60, warmup12, audit8)을 실행하고169개 artifact의 hash 및
+원시값 기반 통계를 offline으로 재계산했다. Campaign driver wall5.051초,
+exit0였으며 재생도 exit0다.
+
+| 후보 / baseline | rtol(둘 모두) | 오차 후보 / baseline | 오차비 상계 proxy | paired 속도비 중앙값 | 기술적95% bootstrap 구간 |
+|---|---:|---:|---:|---:|---:|
+| W6-C1 / ss-seed | 3e-6 | 1.3700020e-5 / 1.2601286e-5 | 1.087193 | 1.088608 | [1.081863,1.096862] |
+| W6-C2 / rl-seed | 1e-6 | 5.0423592e-7 / 4.4649946e-7 | 1.129321 | 1.445538 | [1.438666,1.453360] |
+
+C1 target1e-4, C2 target1e-6이며 두 후보/기준 모두 사전 target을 충족했다.
+Reference disagreement proxy는2.53596456623e-12다. 이는 인증된 reference
+오차 상계가 아니므로 같은 proxy에 따른 오차비<=1.25라는 운영 기준을
+충족한 것으로 표현한다. 정확히 같은 오차에서의 연속 Pareto frontier나
+다른 case/host에 대한 우월성은 입증하지 않는다.
+
+C1은 accepted9/9, RHS55/54, L-matvec18/54, direct solve55/45(후보/기준)다.
+C2는 accepted14/105, rejected0/1, RHS345/848, L-matvec1059/1590,
+direct solve354/848이며 후보가 nonlinear JVP420개를 추가 사용했다.
+시간 이득을 iteration 수만으로 환산하지 않는다.
+Allocation audit는 timing과 분리했다. C1 integration_api phase의 Rust
+allocation/reallocation은 후보0/0, 기준8/36이다. 후보도 setup에는 alloc42와
+alloc_zeroed23, post-output에는 alloc13이 있어 fresh 전체 zero-allocation은 아니다.
+C2 integration은 양쪽 모두 alloc8/realloc36이다. Foreign malloc은 unavailable이며
+요청 byte 합계를 peak/live memory로 읽지 않는다. 원자료는 RUN_001/raw의
+038,039,078,079.stdout.json이다. direct_factorizations라는 공통 counter도
+서로 다른 backend의 동일 비용 LU 횟수로 해석하지 않는다.
+
+두 비교의 권한·문제 구조·출력 시각은 각각 고정했으며, frozen holdout 재튜닝은 없다.
+Bootstrap은10000회/seed20261204의 무보정 기술통계다.
+Shared-host timing은 diagnostic_only이고 learning/promotion은 false다.
+
 ## 5. 원 G0와 릴리즈 판단
 
 G0_CROSSWALK.md는 원8개 quantitative 항목을 byte-exact 정본에
@@ -187,3 +230,29 @@ normal research commit/push 및 exact remote readback을 별도 증거로
 기록한다. 공식 tag/GitHub release와 production default 변경은 시행하지
 않는다. 이 유한 준비 단위가 끝나면 자동 W7 또는 새 mutation wave를
 시작하지 않는다.
+
+
+## 7. 루프 종료와 다음 실행 단위
+
+R1–R10 및 C1–C10의 실제 항목/증거 상태는 TRACEABILITY.json에 있다.
+미해결 수학적 일반성을 절차 완료라는 이유로 PASS로 바꾸지 않는다.
+C8의 최종 source archive 복원과 C10의 exact remote readback은 최종 commit
+자체를 입력으로 하므로, 그 뒤의 외부 closeout에 기록한다.
+이 설계는 commit 자기 SHA와 archive 자기 hash를 다시 commit하는 순환을 피한다.
+
+다음 local agent의 작업은 기존 full release gate다.
+normal5-package/default-profile coverage, ignored7-package/measurement coverage,
+정해진 실패를 확인하는 negative control2개, fmt/clippy/docs/examples,
+별도 bench crate gate를 실제로 확인해야 한다.
+이번 measurement 빌드는 성공했지만 spatial/primal_replay.rs의 missing_docs,
+spatial/adjoint.rs와 output.rs의 dead_code warning이 남아 있다.
+-D warnings gate의 결과는 아직 실행하지 않았으므로 추정 PASS/FAIL로 채우지 않는다.
+완전한 명령·판정·예산·실패 분류는 HANDOFF_PROMPT_KO.txt에 있다.
+
+보존된 native receipt의 derived-link 오류도 정정했다.
+공유 GREEN_CLOSURE_RUN.json이 확정되기 전의 hash를 일부 entry가 참조했던
+문제였고, 수정 전 두 manifest는 superseded_metadata에 남겼다.
+최종16개 링크를 다시 확인했으며 code, binary 및 runtime 결과는 바뀌지 않았다.
+원시 stdout의 마지막 빈 줄과 unified patch의 context 공백은 hash identity를
+위해 그대로 보존했다. EXEC_PREFLIGHT.json은 전체 diff whitespace check의
+exit2와, raw log/patch만 제외한 source/documentation check exit0을 구분한다.

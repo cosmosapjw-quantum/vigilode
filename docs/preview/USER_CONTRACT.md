@@ -40,6 +40,13 @@ Strict maximum-step policy may be impossible at a large epoch if its cap is
 below one representable clock step; an explicit failure is the correct result.
 Do not reinterpret partial output as a completed solution.
 
+At a large absolute epoch, binary64 time resolution can limit nonautonomous
+accuracy even when clock and panic contracts are satisfied. The recorded
+cofactor example at t0=1e12 has a time ULP of about 1.22e-4 and did not improve
+under the smaller tested maximum step. For time-sensitive models, formulate
+the callback using a suitable relative epoch and verify the achieved error;
+rtol is not a global error certificate. See the recorded epoch observations.
+
 Workspace reuse does not transfer ownership of a backend's factorization.
 Every supplied backend remains responsible for its own preparation/cache.
 

@@ -1,0 +1,166 @@
+{
+  "schema": "vigilode.release-preparation.result.v1",
+  "unit": "VIGILODE-REL-PREP-20261205",
+  "candidate_version": "0.3.0-exp.2",
+  "record_stage": "PREPUBLICATION_EVIDENCE_FREEZE",
+  "status": "LOCAL_RESEARCH_AND_PAIRED_EVIDENCE_COMPLETE",
+  "baseline_commit": "f02d91fdcac409914fcef4bf66651e83559d8b45",
+  "implementation_commit": "e4b07201f071d790b478948f7060ad81fd3e2e1c",
+  "branch": "research/vigilode-release-prep-20261205",
+  "scientific_decision": "EXPERIMENTAL_OPT_IN_SOURCE_CANDIDATE",
+  "production_qualification": "HOLD_FULL_RELEASE_GATES_NOT_RUN",
+  "original_G0_achieved": false,
+  "production_default_changed": false,
+  "official_release_or_tag_created": false,
+  "waves_completed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "next_wave": null,
+  "native": {
+    "tests_passed": 55,
+    "focused": 16,
+    "w4_w6_contract_and_allocation": 30,
+    "protected_represented_clock": 9,
+    "initial_runtime_red": {
+      "passed": 2,
+      "failed": 12
+    },
+    "result": "native/NATIVE_IMPLEMENTATION_RESULT.json",
+    "receipt_sha256": "fb08ffd3f6b5f2fed65c4057551f63067c1041b368d689805b22de148f876917",
+    "receipt_link_correction": "native/RECEIPT_LINK_CORRECTION.json",
+    "intermediate_test_source_rebuild_limit_disclosed": true
+  },
+  "harness": {
+    "tests_passed": 20,
+    "result": "benchmark-review/UNIT_TESTS_AFTER_PATH_CLOSURE.json",
+    "sha256": "cc1d3769a1ccce703dfa286415c52bb893402a0d9702e0c7dbd50fcdf4cb829c"
+  },
+  "mathematics": {
+    "split_resolvent": "derived conditional coercivity lemma with exact counterexample to broad claim",
+    "stage_transport": "derived majorant with exact rational finite counterexample to frozen-J general certification",
+    "exact_ODE_enclosure": "unresolved",
+    "Mathbox_manifest": "math/computations/c3-stage-sensitivity-001/manifest.json",
+    "Wolfram": "math/WOLFRAM_EXACT.json"
+  },
+  "benchmark": {
+    "status": "raw_evidence_verified",
+    "raw_observations": 80,
+    "timing_observations": 60,
+    "warmup_observations": 12,
+    "audit_observations": 8,
+    "raw_archive_artifacts": 169,
+    "offline_replay": {
+      "status": "verified",
+      "pairs": 2,
+      "raw_observations": 80,
+      "artifacts": 169,
+      "timing_authority": "diagnostic_only",
+      "eligible_learning": false
+    },
+    "pairs": [
+      {
+        "pair_id": "c1_imex5_equal_step",
+        "candidate": "w6-ss03-cc02",
+        "baseline": "ss-seed",
+        "candidate_rtol": 3e-06,
+        "baseline_rtol": 3e-06,
+        "target": 0.0001,
+        "candidate_error": 1.37000202888813e-05,
+        "baseline_error": 1.2601285648468932e-05,
+        "reference_proxy": 2.535964566228801e-12,
+        "match": {
+          "error_ratio_upper": 1.087192685263234,
+          "matched": true
+        },
+        "median_speedup": 1.088607927838107,
+        "ci95_speedup": [
+          1.0818629419589072,
+          1.096861594396824
+        ],
+        "n_pairs": 15,
+        "admission": {
+          "eligible_learning": false,
+          "production_promotion": false,
+          "status": "bounded_raw_pair_admitted"
+        }
+      },
+      {
+        "pair_id": "c2_imex5_aggregation_regression",
+        "candidate": "w6-rl02-dd12",
+        "baseline": "rl-seed",
+        "candidate_rtol": 1e-06,
+        "baseline_rtol": 1e-06,
+        "target": 1e-06,
+        "candidate_error": 5.04235924170283e-07,
+        "baseline_error": 4.4649946323126624e-07,
+        "reference_proxy": 2.535964566228801e-12,
+        "match": {
+          "error_ratio_upper": 1.1293212323355122,
+          "matched": true
+        },
+        "median_speedup": 1.4455378836650952,
+        "ci95_speedup": [
+          1.4386664677504748,
+          1.4533599568658817
+        ],
+        "n_pairs": 15,
+        "admission": {
+          "eligible_learning": false,
+          "production_promotion": false,
+          "status": "bounded_raw_pair_admitted"
+        }
+      }
+    ],
+    "report": "benchmark/RUN_001/REPORT.json",
+    "report_sha256": "c6250f07d7c8536b346d705b972def9443a98646d5cef74afa8b4d86216ec7a0",
+    "manifest_sha256": "2fcc6e7a96342629f087d28f9819ccb91dfc9503a09a2f4520dff852083dbde8",
+    "workspace_source_sha256": "96f1bac5d3169bf99d836f005767c86dc08b20e1d175991c7711f885f1c5aeef",
+    "timing_authority": "diagnostic_only",
+    "eligible_learning": false,
+    "production_promotion": false,
+    "reference_uncertainty_is_certified": false
+  },
+  "legacy_evidence": {
+    "w6_summary_rows": 62,
+    "admitted_for_release_learning": 0,
+    "historical_bytes_preserved": true,
+    "external_job_rows": 16,
+    "external_successful_jobs": 14,
+    "external_target_1e_6_passes": 5,
+    "external_same_error_superiority": "not established"
+  },
+  "review": "C9_REVIEW.json",
+  "remaining_scientific_limits": [
+    "original generic G0 unmet",
+    "general nonlinear B_dual certificate unresolved",
+    "exact-ODE dense enclosure unresolved",
+    "large-epoch nonautonomous clock/accuracy floor",
+    "historical W6 raw pairs unavailable",
+    "external same-error superiority unestablished"
+  ],
+  "full_release_gates": {
+    "normal_full": "NOT_RUN",
+    "ignored_full": "NOT_RUN",
+    "bench_crate_full": "NOT_RUN",
+    "fmt_clippy_docs_workflow_scope": "NOT_RUN",
+    "note": "Focused local verification does not qualify these gates. Current measurement-build warnings are preserved in BUILD.log."
+  },
+  "postcommit_gates": {
+    "status_at_this_record": "PENDING_EXACT_FINAL_COMMIT",
+    "authority": "/home/cosmosapjw/vigilode-preserved/20261205-release-prep/PUBLISHED_CLOSEOUT.json",
+    "required": [
+      "whole-workspace source archive hash/payload verification",
+      "actual restoration/native consumer and preserved benchmark replay",
+      "normal research push",
+      "remote branch and exact blob readback",
+      "clean final worktree and preserved old worktrees"
+    ]
+  },
+  "handoff": "HANDOFF_PROMPT_KO.txt",
+  "stop": "No automatic wave07, official release or default promotion."
+}
