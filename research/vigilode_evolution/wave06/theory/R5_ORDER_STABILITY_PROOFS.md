@@ -1,0 +1,6 @@
+# W6 R5 Order, Residual Transport & Stability Proofs
+
+1. **TRI_GARK5 (`#01`, `#05`, `#09`) Refutation**: Exact Fraction order-2 colored-tree coupling defect `(b^E)^T (theta_ER P^ER 1) - 1/2 = -419/1536` (`#05`), `-35/768` (`#09`), and `b^R` defect `-0.061180` (`#01`), plus pure-`I` `ARK43` order-5 quadrature defect `27463/3000000` (`R7` verified).
+2. **W6-C1 (`#03` + `CC-02`)**: Fourier diagonalization is algebraically exact (`<= 3.47e-16` vs dense LU across 1D/2D/3D boxes), preserving `CC-02` nonstiff order 4, stiff `3.81x` 2D periodic nonautonomous tracking gain, L-stability (`R(-inf) = 0`), and `3x` matvec reduction (`64` vs `192` `apply_l`).
+3. **W6-C2 (`#02` + `#12`)**: Preserves `RL-02` classical order 3, pure-`L` exact order 5 + mass conservation, and stiff `PR2` order `~4.4`, while `W_0 = I - h*gamma*L` double-resolvent lift lifts stiff interior dense order from `4.118` to `5.025` (`15.18x` gain at `h=0.05`) even with noncommuting `J_N != 0` (`O(1/(h*lambda^2))` splitting discrepancy).
+4. **W6-C3 (`#12` + `GC-06`)**: Preserves RODAS5P nonstiff endpoint order 5, stiff local dense order lift `4 -> 5`, Midpoint-Bubble Obstruction (`b'(1/2) = 0`) keeping nonstiff global dense order at 4, and sound outward Krylov lift majorant `actual = 2.543e-08 <= bound = 2.283e-07` (`max |2*gamma*Q_stiff| = 0.570269`, `max |B_5| = 0.286217`).

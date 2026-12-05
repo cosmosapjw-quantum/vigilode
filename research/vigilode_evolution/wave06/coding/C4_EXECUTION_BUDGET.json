@@ -1,0 +1,31 @@
+{
+  "schema": "vigilode-evo-wave06-c4-execution-budget-v1",
+  "wave": "W6",
+  "source_ssot": "EVOLUTION_SSOT.json",
+  "caps": {
+    "proposals_per_wave": 12,
+    "implementations_per_wave": 3,
+    "wave_wall_seconds": 7200,
+    "native_run_wall_seconds": 120,
+    "native_run_memory_gib": 8,
+    "attempts_per_ivp": 10000,
+    "build_jobs_total": 4,
+    "numerical_threads": 1,
+    "unchanged_failure_retries": 1
+  },
+  "measurement_protocol": {
+    "warmups": 3,
+    "alternating_paired_blocks": 15,
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 20261204,
+    "fresh_holdout_seed": 2026120406,
+    "cpu_pinning": "taskset -c 0",
+    "timing_authority": "diagnostic_only",
+    "actual_budgeted_choice": false,
+    "holdout_learning": false
+  },
+  "two_phase_holdout_barrier": {
+    "phase_c8a": "Train-only calibration -> freeze C8A_CALIBRATION_FREEZE.json + train & historical diagnostic paired campaign.",
+    "phase_c8b": "Strictly after EXEC_SHA and C8A_CALIBRATION_FREEZE.json are frozen: generate FC01..FC06 specs & SciPy double-tightened references, run frozen-rtol & matched-error confirmation + original_G0 7-criterion audit + external comparison."
+  }
+}

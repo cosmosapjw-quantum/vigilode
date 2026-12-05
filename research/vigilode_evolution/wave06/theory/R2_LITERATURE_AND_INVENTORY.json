@@ -1,0 +1,132 @@
+{
+  "schema": "vigilode-evo-wave06-r2-v1",
+  "tracked_rust_files_in_catalog": 0,
+  "module_groups_reviewed": [
+    "M01",
+    "M02",
+    "M03",
+    "M04",
+    "M05",
+    "M06",
+    "M07",
+    "M08",
+    "M09",
+    "M10",
+    "M11",
+    "M12",
+    "M13",
+    "M14",
+    "M15",
+    "M16",
+    "M17",
+    "M18",
+    "M19",
+    "M20",
+    "M21",
+    "M22",
+    "M23",
+    "M24",
+    "M25",
+    "M26"
+  ],
+  "prior_wave_survivors_carried_into_w6": [
+    {
+      "wave": "W1",
+      "id": "RL-02",
+      "recipe_id": "af52aafa7e4e8926fba4f723c91f9a37b54ffd1c73ec226d526ac6bc17bde06b",
+      "role": "2-sweep omega=1 original-stage RODAS5P residual lift"
+    },
+    {
+      "wave": "W2",
+      "id": "SS-07",
+      "recipe_id": "248a3c00d4a6a02ce92c0287c1cb69ac3a774d548e3291cf585813587cec5462",
+      "role": "O(n) tridiagonal band-lowrank rank=0 shift solver (composed tier)"
+    },
+    {
+      "wave": "W3",
+      "id": "RL-04",
+      "recipe_id": "e26bcf5ac51f338484f235e9aa08bf24578cf82be5cd6758034572191294f97a",
+      "role": "1-sweep omega=1 Pareto control"
+    },
+    {
+      "wave": "W4",
+      "id": "SS-04",
+      "recipe_id": "5dba194f8c88c0bbe1c4e5d5768b0d48fa5cecb018fb738b620e14fef89dc172",
+      "role": "Shewchuk TwoSum checked-periodic 1D/2D/3D Fourier diagonal shift solver"
+    },
+    {
+      "wave": "W5",
+      "id": "CC-02",
+      "recipe_id": "0924d3512ed0ee1e90ddaa79ab0567b78f460a71d703c805db882f4007867300",
+      "role": "Step-local causal affine chart (2 apply_l/step, general sparse fixed-L)"
+    },
+    {
+      "wave": "W5",
+      "id": "DD-04",
+      "recipe_id": "2a805cae622a1b156fc036667eb71ab2cc05d9d28e0ddc9a76ae59a7980a5234",
+      "role": "W-filtered midpoint lazy double-resolvent quintic dense lift O(h^4)->O(h^5)"
+    },
+    {
+      "wave": "W5",
+      "id": "GC-06",
+      "recipe_id": "d64002899c49e129ec22636dcc58a7fd1a1906382a9e34ca93a342e700ccd8f1",
+      "role": "Strict JVP-only 8x8 discrete-stage adjoint GMRES tolerance allocation + causal B_dual fallback"
+    }
+  ],
+  "active_consumed_groups": {
+    "W6-C1": [
+      "M01",
+      "M02",
+      "M05",
+      "M12",
+      "M20",
+      "M23",
+      "M25",
+      "M26"
+    ],
+    "W6-C2": [
+      "M01",
+      "M02",
+      "M05",
+      "M09",
+      "M11",
+      "M14",
+      "M20",
+      "M23",
+      "M25",
+      "M26"
+    ],
+    "W6-C3": [
+      "M01",
+      "M02",
+      "M04",
+      "M09",
+      "M10",
+      "M11",
+      "M23",
+      "M25",
+      "M26"
+    ]
+  },
+  "non_consumed_groups_with_reasons": {
+    "M03": "Low-depth Peer/Richardson mixed graphs; TRI_GARK5 #01/#05/#09 refuted at R5-R7 by exact Fraction order-2 coupling defect.",
+    "M06": "CayleyTransport assumes dissipativity and stale shifts; InvariantModulePlan requires declared conservation manifold.",
+    "M07": "Polynomial quotient requires explicit declared full-space polynomial relation.",
+    "M08": "Leja degree_cap=8 stalls on ultra-stiff IMEX-6 (W2/W3 witness); kept out of W6 general composition.",
+    "M13": "Collective low-rank packets are source-specific to CollectiveModel.",
+    "M15": "RETRO nonlinear hard-capped at MAX_N=32 (W5 #12 refutation).",
+    "M16": "Fourier-Volterra requires cyclic polynomial convolution structure.",
+    "M17": "Dense event roots orthogonal to W6 trajectory composition.",
+    "M18": "DAE singular-mass contract incompatible with identity-mass ODE G0.",
+    "M19": "Sphere/MoL spatial truncation already separated in W4.",
+    "M21": "Spatial terminal covector adjoint requires scalar physical goal, not full-state L2 trajectory.",
+    "M22": "Wrapper switching/automata distinct from composed stage kernels.",
+    "M24": "Companion vigilode-hybrid crate excluded from core evolution kernel."
+  },
+  "literature_references": [
+    "Kennedy & Carpenter (2003), ARK4(3)6L[2]SA IMEX Runge-Kutta.",
+    "Steinebach (2023), BIT Numer. Math., RODAS5P stiffly accurate Rosenbrock & quartic dense output.",
+    "Sandu & Gunther (2015), SIAM J. Numer. Anal., GARK order theory (arXiv:1310.5573).",
+    "Higham / Hairer & Wanner IV, Stiff ODE dense order reduction and W-filtered defect estimation."
+  ]
+}

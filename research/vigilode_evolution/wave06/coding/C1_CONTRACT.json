@@ -1,0 +1,89 @@
+{
+  "schema": "vigilode-evo-wave06-c1-contract-v1",
+  "wave": "W6",
+  "wave_ordinal": 6,
+  "branch": "research/vigilode-coevolution-20261204-wave06",
+  "lineage_anchor_commit": "a890b8c9f7f68765897f9856f6bcdceb74cb943e",
+  "p0_commit": "7086b2021b6092ddb77f646b797c701154ba5f00",
+  "handoff_base_commit": "4f6b926fb81ac03d1e3b36e4e6606a00f235634a",
+  "implementation_budget": 3,
+  "selected_candidates": [
+    {
+      "candidate_id": "W6-C1",
+      "arm_id": "w6-ss03-cc02",
+      "proposal_index": 3,
+      "recipe_id": "5dba194f8c884880b2a58c341684f846552f8c732e7d06b5c4fb58d6087a4e67",
+      "composed_with_recipe_id": "0924d3512ed0631886f8368f4040a1d95da5e3c1e76d6ec66bb9917e640b913f",
+      "grammar": "SHIFTED_STRUCTURE + CAUSAL_CHART",
+      "official_seed_id": "ss-seed",
+      "official_seed_recipe_id": "7b37f0c629f9d60ef8528cc8c9eb76999686f5c9615a5607ef610715709583c9",
+      "derivative_permission": "forbidden",
+      "interior_control": "off",
+      "rust_entry_point": "vigilode::evo_wave06::ComposedPeriodicAffineImexWorkspace",
+      "required_contracts": [
+        "1D/2D/3D TwoSum checked-periodic CSC verification and explicit refusal of non-periodic / Dirichlet / mismatched operators",
+        "Zero JVP / zero df_dt / zero Jacobian builds (derivative_permission = forbidden)",
+        "Exact 3x apply_l matvec reduction (2 vs 6 per step) and stiff nonautonomous accuracy lift on periodic PDEs",
+        "VG-1 (0,0) heap allocations in Phase::Integration across 1D/2D/3D fresh and reuse lifecycles"
+      ]
+    },
+    {
+      "candidate_id": "W6-C2",
+      "arm_id": "w6-rl02-dd12",
+      "proposal_index": 2,
+      "recipe_id": "af52aafa7e4e8926fba4f723c91f9a37b54ffd1c73ec226d526ac6bc17bde06b",
+      "composed_with_recipe_id": "2a805cae622a39e2f0f5c41f7cf54bb84e902181092a55f6e8612b171ba300bc",
+      "grammar": "RESIDUAL_LIFT + DENSE_DEFECT (+ SHIFTED_STRUCTURE #03/#11)",
+      "official_seed_id": "rl-seed",
+      "official_seed_recipe_id": "273824dd5f9d75480df2e9735174e2ab46798f327cc0fb182f6845238e53abcf",
+      "derivative_permission": "split_L_plus_nonlinear_jvp",
+      "interior_control": "off",
+      "rust_entry_point": "vigilode::evo_wave06::ComposedResidualQuinticWorkspace",
+      "required_contracts": [
+        "Bit-identical endpoint state y_trial and WorkCounters vs evo_wave01::ResidualLiftWorkspace on identical fixed-h inputs",
+        "2-sweep omega=1 original 8-stage RODAS5P state-unit K residual lift over any &mut dyn ImexStiffLinear (SparseDirect, #03 Fourier, #11 Band)",
+        "Lazy interior-only W_0-double-resolvent quintic lift (0 extra factorizations, 0 extra J_N JVPs; 0 interior solves on nodal-only outputs)",
+        "Stiff PR2 (J_N != 0) interior dense order lift 4 -> 5 with outward directed::Interval width certification",
+        "R3-TIME-01 landing_step, endpoint_match_tol <= 0.25*span, FatalCallback -> DriverPartial, two-phase transactional output commit",
+        "VG-1 (0,0) heap allocations in Phase::Integration across SparseDirect, Fourier, and Band linear tiers"
+      ]
+    },
+    {
+      "candidate_id": "W6-C3",
+      "arm_id": "w6-dd12-gc06",
+      "proposal_index": 12,
+      "recipe_id": "2a805cae622a39e2f0f5c41f7cf54bb84e902181092a55f6e8612b171ba300bc",
+      "composed_with_recipe_id": "d64002899c49fc8a22f30f200f6cc10b22be9a7c71bb11820f24d4760825ef3a",
+      "grammar": "DENSE_DEFECT + GOAL_CONSTRAINT",
+      "official_seed_id": "dd-seed-jvp",
+      "official_seed_recipe_id": "6534940c62f4961a99c0077b3927846c2e489d3fd0468484f2b38c9e05f9473e",
+      "derivative_permission": "full_jvp_only",
+      "interior_control": "w_filtered_midpoint_1_2",
+      "rust_entry_point": "vigilode::evo_wave06::ComposedJvpDiscreteQuinticWorkspace",
+      "required_contracts": [
+        "Strict full_jvp_only discipline: explicit_jacobian_builds == 0, direct_factorizations == 0, newton_iterations == 0",
+        "Admits time-varying L(t) (H06/FC06) and nonlinear stiff G(y) (H10) without fabricating split-L assumptions",
+        "8x8 discrete-stage adjoint tolerances eta_i + causal multi-stage B_dual fallback (k = worst_stage..8) with Interval::sub_up residual norms",
+        "W-filtered midpoint control E_{1/2} + strictly lazy interior-only E_{1/2}^{(2)} quintic lift + outward Krylov majorant B_{lift,krylov} (C_Q=0.5703, C_B5=0.2863)",
+        "FatalCallback -> DriverPartial preservation and VG-1 (0,0) heap allocations in Phase::Integration including live GMRES rejections"
+      ]
+    }
+  ],
+  "frozen_protected_paths": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "EVOLUTION_SSOT.json",
+    "EVOLUTION_SSOT.md",
+    "RDI_SSOT.json",
+    "RDI_SSOT.md",
+    "crates/rodas5p-core/**",
+    "crates/rodas5p-krylov/**",
+    "crates/rodas5p-integrators/**",
+    "crates/vigilode/src/evo_wave04.rs",
+    "crates/vigilode/src/evo_wave05.rs",
+    "research/vigilode_evolution/20261204/**",
+    "research/vigilode_evolution/wave01..wave05/**"
+  ],
+  "only_modified_existing_file": "crates/vigilode/src/lib.rs (+2 lines)",
+  "holdout_zero_leakage_rule": "No holdout case names, dimensions, or parameters may appear anywhere in Rust source code; generic JSON spec runner only."
+}

@@ -1,0 +1,35 @@
+{
+  "schema": "vigilode-evo-wave06-r6-v1",
+  "witnesses": [
+    {
+      "id": "W-W6-R6-01",
+      "target": "TRI_GARK5 #01,#05,#09",
+      "witness": "Exact Fraction GARK order-2 coupling defect (-419/1536 for #05, -35/768 for #09, -0.061180 for #01) and pure-I ARK43 order-4 cap (order-5 defect 27463/3000000)."
+    },
+    {
+      "id": "W-W6-R6-02",
+      "target": "DENSE_DEFECT #04 (3-probe quartic)",
+      "witness": "3 interior RHS+backsolves on every step without lifting stiff local dense order above 4 (dominated by #12 lazy quintic lift)."
+    },
+    {
+      "id": "W-W6-R6-03",
+      "target": "DENSE_DEFECT #08 (deg=3)",
+      "witness": "Drops nonstiff dense order 4->3 and inflates midpoint defect to O(h^3) (W5 #01)."
+    },
+    {
+      "id": "W-W6-R6-04",
+      "target": "RESIDUAL_LIFT #10 (omega=3/4)",
+      "witness": "Under-relaxed 2-sweep leaves (1 - 3/4)^2 = 1/16 predictor defect (W1/W3 refutation)."
+    },
+    {
+      "id": "W-W6-R6-05",
+      "target": "SHIFTED_STRUCTURE #07 (generic rank=2)",
+      "witness": "Woodbury generic low-rank dominated by SparseDirect backsolves (W2 W-W2-01)."
+    },
+    {
+      "id": "W-W6-R6-06",
+      "target": "W6-C1 false periodic declaration",
+      "witness": "1-ULP diagonal perturbation or non-periodic Dirichlet stencil strictly refused by TwoSum balance check."
+    }
+  ]
+}

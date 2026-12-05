@@ -199,6 +199,8 @@ mod events;
 pub mod evo_wave04;
 /// Opt-in VIGILODE-EVO-v1.0 wave05 native consumers (`CAUSAL_CHART`, `DENSE_DEFECT`, `GOAL_CONSTRAINT`).
 pub mod evo_wave05;
+/// Opt-in VIGILODE-EVO-v1.0 wave06 composed native consumers (`W6-C1`, `W6-C2`, `W6-C3`).
+pub mod evo_wave06;
 pub mod execution_policy;
 mod explicit;
 mod explicit_ensemble;

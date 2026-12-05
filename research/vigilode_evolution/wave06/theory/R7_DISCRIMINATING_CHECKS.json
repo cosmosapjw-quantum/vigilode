@@ -1,0 +1,63 @@
+{
+  "schema": "vigilode-evo-wave06-r7-checks-v1",
+  "status": "ALL_W6_R5_R7_CHECKS_PASSED",
+  "check_1_tri_gark5_exact_refutation": {
+    "passed": true,
+    "proposal_01_cross_RI_half_order2_defect": -0.06118003995650345,
+    "proposal_01_cross_RI_half_order3_defect": -0.1928126579584613,
+    "proposal_05_cross_ER_quarter_order2_defect_exact": "-419/1536",
+    "proposal_05_cross_ER_quarter_order2_defect_float": -0.2727864583333333,
+    "proposal_09_cross_ER_half_order2_defect_exact": "-35/768",
+    "proposal_09_cross_ER_half_order2_defect_float": -0.045572916666666664,
+    "zero_cross_order2_defect_exact": "-1/2",
+    "pure_I_ark43_order5_quadrature_defect_exact": "27463/3000000",
+    "pure_I_ark43_order5_quadrature_defect_float": 0.009154333333333334,
+    "verdict": "REFUTED_EXACT_FRACTION_ORDER2_COUPLING_AND_ORDER4_PURE_I_CAP"
+  },
+  "check_2_w6_c1_periodic_fourier_affine": {
+    "passed": true,
+    "fourier_1d_2d_3d_max_rel_err": {
+      "1D": 1.6645792916544068e-16,
+      "2D": 3.472313278246462e-16,
+      "3D": 3.362111549295115e-16
+    },
+    "stiff_2d_periodic_nonautonomous_err_identity": 0.00012801806721500722,
+    "stiff_2d_periodic_nonautonomous_err_composed_affine": 3.359882888262334e-05,
+    "stiff_accuracy_gain_at_fixed_h": 3.810194327374776,
+    "apply_l_matvecs_identity": 192,
+    "apply_l_matvecs_composed_affine": 64,
+    "matvec_reduction_ratio": 3.0
+  },
+  "check_3_w6_c2_residual_lift_w0_quintic": {
+    "passed": true,
+    "s4_half": -0.00027312964448682545,
+    "stiff_pr2_jn_nonzero_quartic_order": 4.118208217200587,
+    "stiff_pr2_jn_nonzero_quartic_order_fine": 4.057274740138812,
+    "stiff_pr2_jn_nonzero_w0_quintic_order": 5.024731651317269,
+    "stiff_pr2_jn_nonzero_w0_quintic_order_fine": 5.5356935069591096,
+    "stiff_interior_gain_at_h_005": 15.177463952879757,
+    "stiff_interior_gain_at_h_0025": 42.2909659741293,
+    "errs_p4": [
+      3.763598918268052e-07,
+      2.167200704827443e-08,
+      1.3017804223343252e-09
+    ],
+    "errs_p5_w0": [
+      4.6483077155105174e-08,
+      1.427907001825717e-09,
+      3.078152490370319e-11
+    ],
+    "proposal_10_under_relaxation_residual_factor_exact": "1/16"
+  },
+  "check_4_w6_c3_jvp_discrete_quintic_krylov": {
+    "passed": true,
+    "stage_omega_ratio_0_to_7": 82177.65647503451,
+    "max_abs_2gamma_q_stiff": 0.5702688768729386,
+    "max_abs_b5": 0.28621661950700705,
+    "b5_at_quarter": -0.28125,
+    "actual_krylov_lift_perturbation": 2.5429362488282613e-08,
+    "certified_krylov_lift_majorant": 2.2832398696328298e-07,
+    "majorant_sound": true,
+    "proposal_04_domination_note": "3 probes/step on every step costs 3x interior RHS+solves without lifting stiff local order above 4; #12 lifts stiff order 4->5 with 1 probe + 1 lazy backsolve only on interior-output steps."
+  }
+}

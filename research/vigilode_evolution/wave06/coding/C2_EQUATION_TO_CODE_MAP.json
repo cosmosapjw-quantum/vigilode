@@ -1,0 +1,47 @@
+{
+  "schema": "vigilode-evo-wave06-c2-equation-to-code-map-v1",
+  "wave": "W6",
+  "mappings": [
+    {
+      "candidate": "W6-C1 (w6-ss03-cc02)",
+      "equations": [
+        "Verified 1D/2D/3D periodic CSC balance (TwoSum) -> lambda_k = -sum_a 4 r_a sin^2(pi k_a / N_a), (I - h gamma L)^{-1} via separable N-D FFT",
+        "Causal affine chart dv = W^{-1}(h(L y_n + N_n) + gamma h^2 sigma_1), z_i = W^{-1}(gamma(c_i - gamma)(h L dv + h^2 sigma_1) + prev_sum), h G_z^{(i)} = (z_i - prev_sum)/gamma"
+      ],
+      "code_symbols": [
+        "vigilode::evo_wave04::{CheckedPeriodicDeclaration, ShiftedStructureCheckedPeriodicLinear}",
+        "vigilode::evo_wave05::{CausalAffineChartConfig, CausalAffineChartWorkspace}",
+        "vigilode::evo_wave06::{ComposedPeriodicAffineImexConfig, ComposedPeriodicAffineImexWorkspace, ComposedPeriodicAffineImexStats}"
+      ]
+    },
+    {
+      "candidate": "W6-C2 (w6-rl02-dd12)",
+      "equations": [
+        "Canonical-K RODAS5P: Gamma = (I/gamma - C)^{-1}, alpha = A Gamma, b_K = b_code^T Gamma, H_K = H Gamma, gamma_rows = Gamma 1",
+        "2-sweep omega=1 original-stage residual lift: R_i = h(L Y_i + N_i) + h(L+J_N) sum_{j<i} Gamma_{ij} K_j + h^2 gamma_i f_t - (I - h gamma (L+J_N)) K_i; solve (I - h gamma L) dK_i - h L sum_{j<i}(alpha_{ij}+Gamma_{ij}) dK_j = R_i",
+        "Lazy interior-only W_0-double-resolvent quintic lift: E_{1/2} = W_0^{-1}(0.5 h d_4(1/2)), E_{1/2}^{(2)} = W_0^{-1} E_{1/2}, p_5(theta) = p_4(theta) + 2 gamma Q_stiff(theta) (E_{1/2} - E_{1/2}^{(2)}) - B_5(theta) E_{1/2}^{(2)} with B_5(theta) = 32 theta^2 (1-theta)^2 (theta - 1/2)"
+      ],
+      "code_symbols": [
+        "rodas5p_core::Rodas5pCoefficients",
+        "vigilode::evo_wave05::QuinticLiftBasis",
+        "vigilode::evo_wave04::ShiftedStructureCheckedPeriodicLinear",
+        "rodas5p_integrators::evo_wave02::ShiftedStructureBandLinear",
+        "vigilode::evo_wave06::{ComposedResidualQuinticConfig, ComposedResidualQuinticWorkspace, ComposedResidualQuinticStats}"
+      ]
+    },
+    {
+      "candidate": "W6-C3 (w6-dd12-gc06)",
+      "equations": [
+        "Raw-U JVP-only RODAS5P via BorrowedShiftedJvp + StagedGmresWorkspace: (1/(h gamma) I - J_0) U_i = rhs_i, jacobian_builds == 0",
+        "8x8 backward transpose discrete-stage adjoint tolerances eta_i = 1 / (8 omega_i) + causal multi-stage B_dual fallback (k = worst_stage..8) with Interval::sub_up",
+        "W-filtered midpoint control E_{1/2} = (1/(h gamma) I - J_0)^{-1} ((w/gamma) d_4(1/2)) + lazy interior-only E_{1/2}^{(2)} = (1/(h gamma) I - J_0)^{-1} (E_{1/2}/(h gamma))",
+        "Outward Krylov lift majorant B_{lift,krylov}: C_Q = 0.5703 >= max|2 gamma Q_stiff| = 0.570269, C_B5 = 0.2863 >= max|B_5| = 0.286217; bound = (C_Q*(kappa + kappa^2) + C_B5*kappa^2)*||r_1|| + (C_Q + C_B5)*kappa*||r_2|| in directed::Interval"
+      ],
+      "code_symbols": [
+        "rodas5p_krylov::{BorrowedShiftedJvp, StagedGmresWorkspace}",
+        "vigilode::evo_wave05::QuinticLiftBasis",
+        "vigilode::evo_wave06::{ComposedJvpDiscreteQuinticConfig, ComposedJvpDiscreteQuinticWorkspace, ComposedJvpDiscreteQuinticStats}"
+      ]
+    }
+  ]
+}

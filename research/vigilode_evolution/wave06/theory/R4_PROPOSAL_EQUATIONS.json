@@ -1,0 +1,251 @@
+{
+  "schema": "vigilode-evo-wave06-r4-v1",
+  "proposals": [
+    {
+      "proposal_index": 1,
+      "grammar": "TRI_GARK5",
+      "recipe_id": "551645613b441740f36694bfeb7e07e47c0d0d36c0c0ae80cda79b1c479f51a0",
+      "parent_recipe_id": "70d21ded18bb3cfad1c7a4bbf5f0686e106687c097bf2009726ce2f9fcad5295",
+      "parameters": {
+        "cross_ER": "0",
+        "cross_RI": "1/2",
+        "cross_IE": "0",
+        "clock_coupling": "shared"
+      },
+      "mutation": [
+        {
+          "gene": "cross_RI",
+          "before": "0",
+          "after": "1/2"
+        }
+      ]
+    },
+    {
+      "proposal_index": 2,
+      "grammar": "RESIDUAL_LIFT",
+      "recipe_id": "af52aafa7e4e8926fba4f723c91f9a37b54ffd1c73ec226d526ac6bc17bde06b",
+      "parent_recipe_id": "273824dd5f9dd56f77da8a475a13b87ce121ccb19bb8c327557a33c087221cbe",
+      "parameters": {
+        "sweeps": 2,
+        "relaxation": "1",
+        "basis": "original-stage"
+      },
+      "mutation": [
+        {
+          "gene": "sweeps",
+          "before": 0,
+          "after": 2
+        }
+      ]
+    },
+    {
+      "proposal_index": 3,
+      "grammar": "SHIFTED_STRUCTURE",
+      "recipe_id": "5dba194f8c88c0bbe1c4e5d5768b0d48fa5cecb018fb738b620e14fef89dc172",
+      "parent_recipe_id": "7b37f0c629f9ccc7a87a5af23c6805075a00451ddf41d2a7fa94ff7a5f2c8f48",
+      "parameters": {
+        "kernel": "checked-periodic",
+        "rank": 0,
+        "refresh": "every-change"
+      },
+      "mutation": [
+        {
+          "gene": "kernel",
+          "before": "generic",
+          "after": "checked-periodic"
+        }
+      ]
+    },
+    {
+      "proposal_index": 4,
+      "grammar": "DENSE_DEFECT",
+      "recipe_id": "21892890331ab160aded54d45a2a10af8da6fb70810326baff62aa1314cc9b4e",
+      "parent_recipe_id": "6534940c62f43621c7f540dedda47367ae36b480924739c8d10c829e4d06b6f1",
+      "parameters": {
+        "probe_nodes": [
+          "1/4",
+          "1/2",
+          "3/4"
+        ],
+        "filter": "W",
+        "storage": "requested",
+        "degree": 4
+      },
+      "mutation": [
+        {
+          "gene": "probe_nodes",
+          "before": [
+            "1/2"
+          ],
+          "after": [
+            "1/4",
+            "1/2",
+            "3/4"
+          ]
+        }
+      ]
+    },
+    {
+      "proposal_index": 5,
+      "grammar": "TRI_GARK5",
+      "recipe_id": "bd2ea04b3caa40e96eacddaeaba5e96038af2b073b68de6787132dba050fecbf",
+      "parent_recipe_id": "70d21ded18bb3cfad1c7a4bbf5f0686e106687c097bf2009726ce2f9fcad5295",
+      "parameters": {
+        "cross_ER": "1/4",
+        "cross_RI": "0",
+        "cross_IE": "0",
+        "clock_coupling": "shared"
+      },
+      "mutation": [
+        {
+          "gene": "cross_ER",
+          "before": "0",
+          "after": "1/4"
+        }
+      ]
+    },
+    {
+      "proposal_index": 6,
+      "grammar": "RESIDUAL_LIFT",
+      "recipe_id": "e26bcf5ac51fb7c56059105c0c8adf7e85e5cd444b4a260d3d7dd1d0a3dc17e5",
+      "parent_recipe_id": "273824dd5f9dd56f77da8a475a13b87ce121ccb19bb8c327557a33c087221cbe",
+      "parameters": {
+        "sweeps": 1,
+        "relaxation": "1",
+        "basis": "original-stage"
+      },
+      "mutation": [
+        {
+          "gene": "sweeps",
+          "before": 0,
+          "after": 1
+        }
+      ]
+    },
+    {
+      "proposal_index": 7,
+      "grammar": "SHIFTED_STRUCTURE",
+      "recipe_id": "0882fbeab06ea145ca6b7332e2c45b4e087ebf2e98da20d176a9ab22c80a0711",
+      "parent_recipe_id": "7b37f0c629f9ccc7a87a5af23c6805075a00451ddf41d2a7fa94ff7a5f2c8f48",
+      "parameters": {
+        "kernel": "generic",
+        "rank": 2,
+        "refresh": "every-change"
+      },
+      "mutation": [
+        {
+          "gene": "rank",
+          "before": 0,
+          "after": 2
+        }
+      ]
+    },
+    {
+      "proposal_index": 8,
+      "grammar": "DENSE_DEFECT",
+      "recipe_id": "2381d90923e521e9f3ee776ba3447f96f0afeae6ba3ddb46922b0237c705b973",
+      "parent_recipe_id": "6534940c62f43621c7f540dedda47367ae36b480924739c8d10c829e4d06b6f1",
+      "parameters": {
+        "probe_nodes": [
+          "1/2"
+        ],
+        "filter": "W",
+        "storage": "requested",
+        "degree": 3
+      },
+      "mutation": [
+        {
+          "gene": "degree",
+          "before": 4,
+          "after": 3
+        }
+      ]
+    },
+    {
+      "proposal_index": 9,
+      "grammar": "TRI_GARK5",
+      "recipe_id": "d4bf931c85c5c4a7af5591938091429dc604bcfad4dff81c22b7bd0ed511c001",
+      "parent_recipe_id": "70d21ded18bb3cfad1c7a4bbf5f0686e106687c097bf2009726ce2f9fcad5295",
+      "parameters": {
+        "cross_ER": "1/2",
+        "cross_RI": "0",
+        "cross_IE": "0",
+        "clock_coupling": "shared"
+      },
+      "mutation": [
+        {
+          "gene": "cross_ER",
+          "before": "0",
+          "after": "1/2"
+        }
+      ]
+    },
+    {
+      "proposal_index": 10,
+      "grammar": "RESIDUAL_LIFT",
+      "recipe_id": "b0b84e843f368e30d77da84771b0873185619178083b9b69328618968e311dce",
+      "parent_recipe_id": "273824dd5f9dd56f77da8a475a13b87ce121ccb19bb8c327557a33c087221cbe",
+      "parameters": {
+        "sweeps": 2,
+        "relaxation": "3/4",
+        "basis": "original-stage"
+      },
+      "mutation": [
+        {
+          "gene": "relaxation",
+          "before": "1",
+          "after": "3/4"
+        },
+        {
+          "gene": "sweeps",
+          "before": 0,
+          "after": 2
+        }
+      ]
+    },
+    {
+      "proposal_index": 11,
+      "grammar": "SHIFTED_STRUCTURE",
+      "recipe_id": "248a3c00d4a6a02ce92c0287c1cb69ac3a774d548e3291cf585813587cec5462",
+      "parent_recipe_id": "7b37f0c629f9ccc7a87a5af23c6805075a00451ddf41d2a7fa94ff7a5f2c8f48",
+      "parameters": {
+        "kernel": "band-lowrank",
+        "rank": 0,
+        "refresh": "every-change"
+      },
+      "mutation": [
+        {
+          "gene": "kernel",
+          "before": "generic",
+          "after": "band-lowrank"
+        }
+      ]
+    },
+    {
+      "proposal_index": 12,
+      "grammar": "DENSE_DEFECT",
+      "recipe_id": "2a805cae622a1b156fc036667eb71ab2cc05d9d28e0ddc9a76ae59a7980a5234",
+      "parent_recipe_id": "6534940c62f43621c7f540dedda47367ae36b480924739c8d10c829e4d06b6f1",
+      "parameters": {
+        "probe_nodes": [
+          "1/2"
+        ],
+        "filter": "W",
+        "storage": "requested",
+        "degree": 5
+      },
+      "mutation": [
+        {
+          "gene": "degree",
+          "before": 4,
+          "after": 5
+        }
+      ]
+    }
+  ],
+  "composed_native_equations": {
+    "W6-C1": "y_n + theta*dv_n + z(theta) over Shewchuk TwoSum checked-periodic 1D/2D/3D Fourier diagonal shift W_sigma^{-1} = Q^* diag(1/(1 - sigma*lambda_k)) Q with H_gz[0] = -gamma*(h*L*dv + h^2*sigma_1), H_gz[i] = 4*(z_i - prev_sum), 2 apply_l/step.",
+    "W6-C2": "2-sweep omega=1 original 8-stage RODAS5P state-unit residual lift using W_0 = I - h*gamma*L (SparseDirect, checked-periodic Fourier #03, or tridiagonal band #11) + lazy interior-only W_0-double-resolvent quintic lift p_5(theta) = p_4(theta) + 2*gamma*Q_stiff(theta)*(E_{1/2} - E_{1/2}^{(2)}) - B_5(theta)*E_{1/2}^{(2)}.",
+    "W6-C3": "Strict JVP-only raw-U RODAS5P (jacobian_builds==0) with 8x8 backward transpose tolerances eta_i, causal multi-stage B_dual fallback (k=worst_stage..8), W-filtered midpoint interior control E_{1/2} (adaptive tolerance), and lazy interior-only E_{1/2}^{(2)} quintic lift with outward Krylov majorant B_{lift,krylov}."
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "vigilode-evo-wave06-r9-v1",
+  "rust_module": "crates/vigilode/src/evo_wave06.rs",
+  "lib_rs_edit": "+2 lines (doc comment + pub mod evo_wave06;)",
+  "bindings": [
+    {
+      "candidate": "W6-C1 (w6-ss03-cc02)",
+      "rust_type": "ComposedPeriodicAffineImexWorkspace",
+      "consumed_prior_consumers": [
+        "crate::evo_wave04::ShiftedStructureCheckedPeriodicLinear",
+        "crate::evo_wave05::CausalAffineChartWorkspace"
+      ],
+      "zero_alloc_target": "VG-1 (0, 0) on 1D/2D/3D periodic fresh & reuse"
+    },
+    {
+      "candidate": "W6-C2 (w6-rl02-dd12)",
+      "rust_type": "ComposedResidualQuinticWorkspace",
+      "consumed_prior_consumers": [
+        "rodas5p_integrators::raw_stage_target::{raw_stage_allowance, raw_coefficient_digest}",
+        "crate::evo_wave05::QuinticLiftBasis",
+        "crate::evo_wave04::ShiftedStructureCheckedPeriodicLinear (#03 optional)",
+        "rodas5p_integrators::evo_wave02::ShiftedStructureBandLinear (#11 optional)"
+      ],
+      "zero_alloc_target": "VG-1 (0, 0) over SparseDirect, Fourier (#03), and Band (#11)"
+    },
+    {
+      "candidate": "W6-C3 (w6-dd12-gc06)",
+      "rust_type": "ComposedJvpDiscreteQuinticWorkspace",
+      "consumed_prior_consumers": [
+        "rodas5p_core::frg_imex_algebra::allocate_transpose_stage_tolerances",
+        "rodas5p_krylov::staged_gmres::{StagedGmresWorkspace, solve_staged_gmres}",
+        "crate::evo_wave05::QuinticLiftBasis"
+      ],
+      "zero_alloc_target": "VG-1 (0, 0) fresh & reuse including live GMRES rejections"
+    }
+  ]
+}

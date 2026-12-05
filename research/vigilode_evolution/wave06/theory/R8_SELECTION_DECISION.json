@@ -1,0 +1,134 @@
+{
+  "schema": "vigilode-evo-wave06-r8-v1",
+  "wave": "W6",
+  "implementation_budget": 3,
+  "selected_count": 3,
+  "selected_candidates": [
+    {
+      "slot": 1,
+      "label": "W6-C1",
+      "arm": "w6-ss03-cc02",
+      "seed_arm": "ss-seed",
+      "proposal_index": 3,
+      "recipe_id": "5dba194f8c88c0bbe1c4e5d5768b0d48fa5cecb018fb738b620e14fef89dc172",
+      "parent_recipe_id": "7b37f0c629f9d60ef83226c0c2155966a9a23f0860e8c26f14a814611888cc61",
+      "composed_with_recipe_id": "0924d3512ed0ee1e90ddaa79ab0567b78f460a71d703c805db882f4007867300",
+      "grammar": "SHIFTED_STRUCTURE",
+      "composed_grammars": [
+        "SHIFTED_STRUCTURE",
+        "CAUSAL_CHART"
+      ],
+      "parameters": {
+        "kernel": "checked-periodic",
+        "rank": 0,
+        "refresh": "every-change"
+      },
+      "scope": "Checked 1D/2D/3D periodic Fourier diagonal shift (#03) composed with step-local causal affine chart (W5 CC-02, 2 apply_l/step, derivative_permission='forbidden').",
+      "module_on_off_ablation": "w6-ss03-cc02 (both on) vs w6-ss03-only (Fourier only) vs w6-cc02-sparse (affine chart over SparseDirect) vs ss-seed (generic SparseDirect identity ARK43)."
+    },
+    {
+      "slot": 2,
+      "label": "W6-C2",
+      "arm": "w6-rl02-dd12",
+      "seed_arm": "rl-seed",
+      "proposal_index": 2,
+      "recipe_id": "af52aafa7e4e8926fba4f723c91f9a37b54ffd1c73ec226d526ac6bc17bde06b",
+      "parent_recipe_id": "273824dd5f9dd56f77da8a475a13b87ce121ccb19bb8c327557a33c087221cbe",
+      "composed_with_recipe_id": "2a805cae622a1b156fc036667eb71ab2cc05d9d28e0ddc9a76ae59a7980a5234",
+      "grammar": "RESIDUAL_LIFT",
+      "composed_grammars": [
+        "RESIDUAL_LIFT",
+        "DENSE_DEFECT",
+        "SHIFTED_STRUCTURE"
+      ],
+      "parameters": {
+        "sweeps": 2,
+        "relaxation": "1",
+        "basis": "original-stage"
+      },
+      "scope": "2-sweep omega=1 original-stage RODAS5P residual lift (#02) composed with lazy interior-only W_0-double-resolvent quintic dense lift (#12) over SparseDirect, Fourier (#03), or Band (#11), derivative_permission='split_L_plus_nonlinear_jvp'.",
+      "module_on_off_ablation": "w6-rl02-dd12 (both on, SparseDirect) vs w6-rl02-only (quartic p4) vs w6-rl04-control (#06 1-sweep) vs w6-rl02-dd12-fourier (#02+#12+#03) vs w6-rl02-dd12-band (#02+#12+#11) vs rl-seed (sweeps=0)."
+    },
+    {
+      "slot": 3,
+      "label": "W6-C3",
+      "arm": "w6-dd12-gc06",
+      "seed_arm": "dd-seed-jvp",
+      "proposal_index": 12,
+      "recipe_id": "2a805cae622a1b156fc036667eb71ab2cc05d9d28e0ddc9a76ae59a7980a5234",
+      "parent_recipe_id": "6534940c62f43621c7f540dedda47367ae36b480924739c8d10c829e4d06b6f1",
+      "composed_with_recipe_id": "d64002899c49e129ec22636dcc58a7fd1a1906382a9e34ca93a342e700ccd8f1",
+      "grammar": "DENSE_DEFECT",
+      "composed_grammars": [
+        "DENSE_DEFECT",
+        "GOAL_CONSTRAINT"
+      ],
+      "parameters": {
+        "probe_nodes": [
+          "1/2"
+        ],
+        "filter": "W",
+        "storage": "requested",
+        "degree": 5
+      },
+      "scope": "Strict JVP-only matrix-free raw-U RODAS5P (explicit_jacobian_builds==0) composing W-filtered midpoint lazy quintic dense lift (#12) with 8x8 discrete-stage adjoint tolerance allocation & causal multi-stage B_dual fallback (W5 GC-06).",
+      "module_on_off_ablation": "w6-dd12-gc06 (both on) vs w6-dd12-jvp-uniform (quintic on, uniform stages) vs w6-ddseed-gc06 (quartic, GC-06 on) vs dd-seed-jvp (uniform quartic W-filtered) vs dd-04-sparse (SparseLu control) vs rodas-mf (G0 anchor)."
+    }
+  ],
+  "non_selected_dispositions": [
+    {
+      "proposal_index": 1,
+      "recipe_id": "551645613b441740f36694bfeb7e07e47c0d0d36c0c0ae80cda79b1c479f51a0",
+      "grammar": "TRI_GARK5",
+      "disposition": "REFUTED_THEORY_GARK_ORDER2_COUPLING_DEFECT_AND_ORDER4_PURE_I_CAP"
+    },
+    {
+      "proposal_index": 4,
+      "recipe_id": "21892890331ab160aded54d45a2a10af8da6fb70810326baff62aa1314cc9b4e",
+      "grammar": "DENSE_DEFECT",
+      "disposition": "REFUTED_THEORY_DOMINATED_THREE_PROBE_QUARTIC"
+    },
+    {
+      "proposal_index": 5,
+      "recipe_id": "bd2ea04b3caa40e96eacddaeaba5e96038af2b073b68de6787132dba050fecbf",
+      "grammar": "TRI_GARK5",
+      "disposition": "REFUTED_THEORY_GARK_ORDER2_COUPLING_DEFECT_AND_ORDER4_PURE_I_CAP"
+    },
+    {
+      "proposal_index": 6,
+      "recipe_id": "e26bcf5ac51fb7c56059105c0c8adf7e85e5cd444b4a260d3d7dd1d0a3dc17e5",
+      "grammar": "RESIDUAL_LIFT",
+      "disposition": "DEFERRED_ALREADY_BUILT_WAVE03_CONTROL"
+    },
+    {
+      "proposal_index": 7,
+      "recipe_id": "0882fbeab06ea145ca6b7332e2c45b4e087ebf2e98da20d176a9ab22c80a0711",
+      "grammar": "SHIFTED_STRUCTURE",
+      "disposition": "REJECTED_PRIOR_WAVE02_EVIDENCE"
+    },
+    {
+      "proposal_index": 8,
+      "recipe_id": "2381d90923e521e9f3ee776ba3447f96f0afeae6ba3ddb46922b0237c705b973",
+      "grammar": "DENSE_DEFECT",
+      "disposition": "REJECTED_PRIOR_WAVE05_EVIDENCE"
+    },
+    {
+      "proposal_index": 9,
+      "recipe_id": "d4bf931c85c5c4a7af5591938091429dc604bcfad4dff81c22b7bd0ed511c001",
+      "grammar": "TRI_GARK5",
+      "disposition": "REFUTED_THEORY_GARK_ORDER2_COUPLING_DEFECT_AND_ORDER4_PURE_I_CAP"
+    },
+    {
+      "proposal_index": 10,
+      "recipe_id": "b0b84e843f368e30d77da84771b0873185619178083b9b69328618968e311dce",
+      "grammar": "RESIDUAL_LIFT",
+      "disposition": "REJECTED_PRIOR_WAVE01_WAVE03_EVIDENCE"
+    },
+    {
+      "proposal_index": 11,
+      "recipe_id": "248a3c00d4a6a02ce92c0287c1cb69ac3a774d548e3291cf585813587cec5462",
+      "grammar": "SHIFTED_STRUCTURE",
+      "disposition": "DEFERRED_ALREADY_BUILT_WAVE02_CONTROL_CONSUMED_IN_COMPOSITION"
+    }
+  ]
+}

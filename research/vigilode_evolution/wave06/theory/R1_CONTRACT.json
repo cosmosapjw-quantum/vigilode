@@ -1,0 +1,26 @@
+{
+  "schema": "vigilode-evo-wave06-r1-v1",
+  "wave": "W6",
+  "purpose": "Compose surviving compatible mechanisms, freeze exact native candidates before fresh holdout and external matched-error confirmation; final scoped decision.",
+  "grammars": [
+    "TRI_GARK5",
+    "RESIDUAL_LIFT",
+    "SHIFTED_STRUCTURE",
+    "DENSE_DEFECT"
+  ],
+  "active_proposals": 12,
+  "discarded_inactive_aliases": 2,
+  "implementation_budget": 3,
+  "permission_tiers": {
+    "W6-C1": "forbidden (fixed-L split IMEX; 0 JVPs, 0 f_t, 0 explicit Jacobians)",
+    "W6-C2": "split_L_plus_nonlinear_jvp (fixed-L + matrix-free J_N JVP + optional f_t; 0 full Jacobian builds)",
+    "W6-C3": "full_jvp_only (general nonlinear G(y) and time-varying L(t); explicit_jacobian_builds == 0, newton_iterations == 0)"
+  },
+  "two_phase_confirmation_protocol": {
+    "phase_C8A": "Train-only error calibration on NC2/NL2/PR2/IMEX-5/IMEX-6, freeze C8A_CALIBRATION_FREEZE.json, measure train + historical diagnostic H07/H08.",
+    "phase_C8B": "After EXEC_SHA and C8A_CALIBRATION_FREEZE.json are frozen on disk, evaluate unseen FC01..FC06 (seed=2026120406, 12-point non-nodal clock, double-tightened independent SciPy Radau/BDF references) with zero retuning and zero learning updates (holdout_learning=false), plus 16-job multi-ecosystem external comparison."
+  },
+  "original_G0_retained": true,
+  "production_default_unchanged": true,
+  "no_wave07": true
+}

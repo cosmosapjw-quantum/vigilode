@@ -1,0 +1,25 @@
+{
+  "schema": "vigilode-evo-wave06-c1-source-map-v1",
+  "wave": "W6",
+  "modified_existing_files": [
+    {
+      "path": "crates/vigilode/src/lib.rs",
+      "change": "Add 2 lines (doc comment + `pub mod evo_wave06;`) immediately after `pub mod evo_wave05;`."
+    }
+  ],
+  "new_rust_files": [
+    "crates/vigilode/src/evo_wave06.rs",
+    "crates/vigilode/tests/evo_wave06_contracts.rs",
+    "crates/vigilode/tests/evo_wave06_alloc_contracts.rs",
+    "crates/vigilode/examples/rdi_evo_wave06.rs",
+    "crates/vigilode/examples/rdi_evo_wave06_alloc.rs",
+    "crates/vigilode/examples/rdi_evo_wave06_support/mod.rs"
+  ],
+  "reused_readonly_modules": [
+    "crates/rodas5p-core/src/{coefficients.rs, directed.rs, error.rs, metrics.rs, problem.rs}",
+    "crates/rodas5p-krylov/src/{gmres.rs, linear_ops.rs}",
+    "crates/rodas5p-integrators/src/{imex_rosenbrock.rs, evo_wave01.rs, evo_wave02.rs, evo_wave03.rs}",
+    "crates/vigilode/src/{evo_wave04.rs, evo_wave05.rs}"
+  ],
+  "reused_source_pins_count": 82
+}

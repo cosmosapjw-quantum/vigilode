@@ -1,0 +1,6 @@
+# W6 R3 Assumption Separation
+
+1. **Derivative Permissions**: `W6-C1` (`forbidden`), `W6-C2` (`split_L_plus_nonlinear_jvp`), and `W6-C3` (`full_jvp_only`, `jacobian_builds == 0`) are strictly separated; out-of-domain fixed-`L` calls (`H06`, `H10`, `FC06`) fail closed with `status = 'unsupported'`.
+2. **Exact-J vs Split-W0 Resolvent**: In `W6-C2`, `W_0 = I - h*gamma*L` replaces `I - h*gamma*J_0` in the lazy midpoint quintic lift; Theorem W6-C2 proves `(I - h*gamma*(L+J_N))^{-1} - W_0^{-1} = O((h*gamma*||J_N||)/|h*gamma*lambda|^2)`, preserving stiff `O(h^5)` local dense order when `||J_N|| = O(1) << ||L||`.
+3. **Inexact GMRES Perturbation in `W6-C3`**: Solving `E_{1/2}` and lazy `E_{1/2}^{(2)}` by matrix-free GMRES introduces perturbations `W^{-1} r^{(1)}` and `W^{-2} r^{(1)} + W^{-1} r^{(2)}`, explicitly enclosed via outward `B_{lift,krylov}` (`mul_up`/`add_up`) using linearized `kappa`-parameterized resolvent bounds.
+4. **Clock, Endpoint & Holdout Separation**: Unified `R3-TIME-01` represented step `step_h = t_next - t`, clock-progress guard `t_next > t`, ultra-short span `endpoint_match_tol <= 0.25*span`, `max_attempts = 10_000` (exact SSOT cap), and strict temporal freeze before `C8B` unseen confirmation (`FC01..FC06`).
