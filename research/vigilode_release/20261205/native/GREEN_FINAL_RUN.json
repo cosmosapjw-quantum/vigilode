@@ -1,0 +1,155 @@
+{
+  "phase": "GREEN_FINAL",
+  "utc": "2026-12-05T02:44:29.689633+00:00",
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-release-prep-20261205",
+  "base_commit": "f02d91fdcac409914fcef4bf66651e83559d8b45",
+  "env": {
+    "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261205-release-prep/build-target",
+    "CARGO_BUILD_JOBS": "2",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "RAYON_NUM_THREADS": "1",
+    "RUST_TEST_THREADS": "1"
+  },
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "vigilode",
+        "--no-run",
+        "--message-format=json",
+        "--test",
+        "release_prep_native_contracts",
+        "--test",
+        "evo_wave04_contracts",
+        "--test",
+        "evo_wave04_alloc_contracts",
+        "--test",
+        "evo_wave05_contracts",
+        "--test",
+        "evo_wave05_alloc_contracts",
+        "--test",
+        "evo_wave06_contracts",
+        "--test",
+        "evo_wave06_alloc_contracts"
+      ],
+      "timeout_seconds": 900,
+      "exit_code": 0,
+      "wall_seconds": 69.09948582298239
+    },
+    {
+      "command": [
+        "/home/cosmosapjw/vigilode-preserved/20261205-release-prep/build-target/release/deps/release_prep_native_contracts-4a9ba3ce58b8f671",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "timeout_seconds": 300,
+      "exit_code": 0,
+      "wall_seconds": 0.007700718007981777
+    },
+    {
+      "command": [
+        "/home/cosmosapjw/vigilode-preserved/20261205-release-prep/build-target/release/deps/evo_wave04_contracts-b0784d6697864531",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "timeout_seconds": 300,
+      "exit_code": 0,
+      "wall_seconds": 0.007737327978247777
+    },
+    {
+      "command": [
+        "/home/cosmosapjw/vigilode-preserved/20261205-release-prep/build-target/release/deps/evo_wave04_alloc_contracts-2f726da745b42783",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "timeout_seconds": 300,
+      "exit_code": 0,
+      "wall_seconds": 0.0036351970047689974
+    },
+    {
+      "command": [
+        "/home/cosmosapjw/vigilode-preserved/20261205-release-prep/build-target/release/deps/evo_wave05_contracts-eaa67fa6cfafe9f3",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "timeout_seconds": 300,
+      "exit_code": 0,
+      "wall_seconds": 0.007750443008262664
+    },
+    {
+      "command": [
+        "/home/cosmosapjw/vigilode-preserved/20261205-release-prep/build-target/release/deps/evo_wave05_alloc_contracts-71fa8954774f2c70",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "timeout_seconds": 300,
+      "exit_code": 0,
+      "wall_seconds": 0.015688821993535385
+    },
+    {
+      "command": [
+        "/home/cosmosapjw/vigilode-preserved/20261205-release-prep/build-target/release/deps/evo_wave06_contracts-6cdf9e16ebc0c4e1",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "timeout_seconds": 300,
+      "exit_code": 0,
+      "wall_seconds": 0.007675169996218756
+    },
+    {
+      "command": [
+        "/home/cosmosapjw/vigilode-preserved/20261205-release-prep/build-target/release/deps/evo_wave06_alloc_contracts-f949d792d71ef1cf",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "timeout_seconds": 300,
+      "exit_code": 0,
+      "wall_seconds": 0.007720386027358472
+    }
+  ],
+  "sources": {
+    "crates/vigilode/src/evo_wave04.rs": "61efe99b1e299cbd8ec4f9f4245080038b59639fd1b873afba80bed5984c6f0f",
+    "crates/vigilode/src/evo_wave05.rs": "9b1b76a43bccf243dcfeaa311d2802e4a87f93b3ff7527b61051086005ff9533",
+    "crates/vigilode/src/evo_wave06.rs": "83af6861cf35ee8d5754e40341c82f694a954fd221c5cfe084997597420deb3b",
+    "crates/rodas5p-integrators/src/output.rs": "0df51429bd5ec27a86192ebe246af8248a1dfb53012c8cb75f4210ededee56b2",
+    "crates/rodas5p-integrators/src/lib.rs": "cf722a1d8b3b8c70e50e84063c4d8590d2e194c15d7580476fc54e8a68e2c34f",
+    "crates/vigilode/tests/release_prep_native_contracts.rs": "416887b5d00c06b98c8764545d740dd0782fdde98b9062bb136404193de557cc"
+  },
+  "binaries": {
+    "release_prep_native_contracts": {
+      "path": "/home/cosmosapjw/vigilode-preserved/20261205-release-prep/build-target/release/deps/release_prep_native_contracts-4a9ba3ce58b8f671",
+      "sha256": "1f7b943906df811f91b3c07a4e4a45bf2dbe39da39c8744629cee08dbdbc359c"
+    },
+    "evo_wave04_contracts": {
+      "path": "/home/cosmosapjw/vigilode-preserved/20261205-release-prep/build-target/release/deps/evo_wave04_contracts-b0784d6697864531",
+      "sha256": "ba67c9bf7741b9618a86f1b706370d0f57331c9d55c19a9d47f40fe02a8f19ca"
+    },
+    "evo_wave04_alloc_contracts": {
+      "path": "/home/cosmosapjw/vigilode-preserved/20261205-release-prep/build-target/release/deps/evo_wave04_alloc_contracts-2f726da745b42783",
+      "sha256": "2de6f228c8bc0e1c571612213ddedc48348a2615746210825906afae15d0f74e"
+    },
+    "evo_wave05_contracts": {
+      "path": "/home/cosmosapjw/vigilode-preserved/20261205-release-prep/build-target/release/deps/evo_wave05_contracts-eaa67fa6cfafe9f3",
+      "sha256": "a45ad9a512919e89b1652eb208240de2b0018c3db4a63e176c42e3836a5b7c89"
+    },
+    "evo_wave05_alloc_contracts": {
+      "path": "/home/cosmosapjw/vigilode-preserved/20261205-release-prep/build-target/release/deps/evo_wave05_alloc_contracts-71fa8954774f2c70",
+      "sha256": "07e3ad21e35b063f514fcef64aafd2235721eab4f955a4066ab863b444a0cafb"
+    },
+    "evo_wave06_contracts": {
+      "path": "/home/cosmosapjw/vigilode-preserved/20261205-release-prep/build-target/release/deps/evo_wave06_contracts-6cdf9e16ebc0c4e1",
+      "sha256": "0b5e63342e245cb77b2dc2edbc8c1c1cc194a6e4e2c608d85272a1718a742cbf"
+    },
+    "evo_wave06_alloc_contracts": {
+      "path": "/home/cosmosapjw/vigilode-preserved/20261205-release-prep/build-target/release/deps/evo_wave06_alloc_contracts-f949d792d71ef1cf",
+      "sha256": "fced4073fd16fb8bab752eb3fa6295a3d9d3f54fd32105ef7e1f785c19ec8065"
+    }
+  }
+}

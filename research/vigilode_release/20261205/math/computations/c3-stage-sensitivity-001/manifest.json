@@ -1,0 +1,134 @@
+{
+  "schema_version": 2,
+  "claim_id": "VIGILODE-RELEASE-R6-C3-STAGE-SENSITIVITY-20261205",
+  "repository": {
+    "commit": "unavailable",
+    "dirty": true
+  },
+  "command": [
+    "python3",
+    "c3_stage_sensitivity_witness.py"
+  ],
+  "environment": {
+    "software": [
+      {
+        "name": "runner-python",
+        "version": "3.12.16"
+      },
+      {
+        "name": "computation Python",
+        "version": "3.12.16"
+      },
+      {
+        "name": "arithmetic",
+        "version": "Python 3.12.16 standard-library fractions.Fraction"
+      }
+    ],
+    "hardware": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "mathematics": {
+    "assertion_tested": "For the pinned rounded RODAS5P table, scalar f(t,y)=-K*t*y, t0=0, h=1/10, K=10000 and a stage-0 residual epsilon=10^-12, the exact stage-1 perturbation exceeds the frozen-beta majorant, while T_ij=|a_ij|*(1+s*m_i)+|gamma*C_ij| with m_i=K*|c_i|*h encloses all eight exact stage perturbations and both stated readouts.",
+    "coefficient_domain": "Q, exact fractions representing the binary64 values obtained by parsing each pinned decimal coefficient; no floating-point arithmetic in assertions",
+    "conventions": "Zero-based raw-U stage indices i=0,...,7; s=h*gamma; W=I because J0=0; signed residual enters as +r_i. Time/state units are nondimensionalized consistently; K has inverse-time-squared dimensions before nondimensionalization. The fixed numerical-map perturbation is compared, not error to the exact ODE solution.",
+    "inputs": [
+      "fixtures source: /home/cosmosapjw/worktrees/vigilode-coevolution-20261204/fixtures/rodas5p_coefficients_snapshot.json at f02d91fdcac409914fcef4bf66651e83559d8b45",
+      "source fixture SHA-256 211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6",
+      "all gamma, A, C, c, b_code, H entries in copied rodas5p_coefficients_snapshot.json",
+      "h=1/10; K=10000; epsilon=1/10^12; kappa=1; chi_bound=1; r=[epsilon,0,0,0,0,0,0,0]",
+      "m_i=K*abs(c_i)*h; gamma_i*f_t0 terms cancel between compared maps and are not input to the sensitivity recurrence"
+    ],
+    "bounds": {
+      "stage_count": 8,
+      "case_count": 1,
+      "K": 10000,
+      "h": "1/10",
+      "epsilon": "1/1000000000000",
+      "random_samples": 0
+    },
+    "non_claims": [
+      "No native solver execution or accepted-trajectory failure is demonstrated.",
+      "No claim about native floating-point rounding, GMRES's actual residual production, runtime performance, or adaptive acceptance.",
+      "No general dense-solution envelope or universal method-order result.",
+      "The corrected bound is checked for the declared scalar problem only; its general sufficient formula is derived separately in the accompanying erratum."
+    ]
+  },
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  },
+  "run": {
+    "started_at": "2026-12-05T02:32:37.596442+00:00",
+    "runtime_seconds": 0.065776,
+    "exit_status": 0,
+    "status": "completed",
+    "timeout_seconds": 30.0,
+    "max_output_bytes": 1048576,
+    "resource_limits": {
+      "memory_bytes": 268435456,
+      "cpu_seconds": 10,
+      "max_cores": 1,
+      "max_threads": 1
+    },
+    "missing_results": [],
+    "invalid_results": []
+  },
+  "execution_artifacts": [
+    "c3_stage_sensitivity_witness.py",
+    "rodas5p_coefficients_snapshot.json"
+  ],
+  "input_artifacts": [
+    {
+      "path": "c3_stage_sensitivity_witness.py",
+      "sha256": "669116641d86210a535e0b4634179e1607ccc4deeca37ba785f658d72f941fe2",
+      "sha256_after": "669116641d86210a535e0b4634179e1607ccc4deeca37ba785f658d72f941fe2"
+    },
+    {
+      "path": "rodas5p_coefficients_snapshot.json",
+      "sha256": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6",
+      "sha256_after": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6"
+    }
+  ],
+  "output_directory": "computations/c3-stage-sensitivity-001",
+  "declared_results": [
+    "computations/c3-stage-sensitivity-001/evidence.json"
+  ],
+  "outputs": [
+    {
+      "path": "computations/c3-stage-sensitivity-001/stdout.txt",
+      "sha256": "5f204e69b8705375970fcdbd034d162932eff470393a02af7e04b1b3f1253776",
+      "kind": "log"
+    },
+    {
+      "path": "computations/c3-stage-sensitivity-001/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "log"
+    },
+    {
+      "path": "computations/c3-stage-sensitivity-001/evidence.json",
+      "sha256": "77eeaf7ef7fb674af21a6d011460b4b248bd1c5a9bfc34c4d4097ff0dbb6c463",
+      "kind": "result"
+    }
+  ],
+  "checks": [
+    {
+      "check": "input hashes unchanged",
+      "passed": true
+    },
+    {
+      "check": "process exited successfully within enforced limits",
+      "passed": true
+    },
+    {
+      "check": "declared result files are present and regular",
+      "passed": true
+    }
+  ],
+  "result": "Run completed; mathematical assertion requires interpretation and review.",
+  "residual_risks": [
+    "Command success does not establish the mathematical interpretation.",
+    "Only listed input artifacts are pinned; external dependencies need recorded versions.",
+    "The thread cap uses conventional environment variables; a child program may ignore them.",
+    "The POSIX CPU-time limit is per process, not an aggregate descendant budget."
+  ]
+}

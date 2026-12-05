@@ -12,7 +12,12 @@
 //! - `#06` `GC-06` (`GoalConstraintDiscreteStageWorkspace`): strict matrix-free JVP-only raw-`U`
 //!   RODAS5P (`jacobian_builds == 0`) with 8x8 discrete-stage adjoint tolerance allocation
 //!   (`allocate_transpose_stage_tolerances`) and linearized `kappa`-parameterized outward residual
-//!   transport majorant `B_dual` with causal multi-stage fallback re-solve.
+//!   transport diagnostic `B_dual` with causal multi-stage fallback re-solve.
+//!
+//! `B_dual` is conditional on the supplied frozen-J majorant model and resolvent gain.
+//! It omits stage-Jacobian variation `Df(t_i,Y_i) - J_0`, so it is not a certificate for
+//! general nonlinear or time-dependent residual transport. Outward reconstruction widths
+//! enclose arithmetic evaluation of the stored polynomial, not the exact ODE trajectory.
 //!
 //! Research opt-in only. Does not alter VigilODE production defaults or original G0 criteria.
 #![forbid(unsafe_code)]
@@ -37,7 +42,7 @@ use rodas5p_integrators::{
         OperatorPolicy as FrgGoalOpPolicy, Options as FrgGoalOptions, Quadratic as FrgGoalQuad,
         Reference as FrgGoalReference, native_decay,
     },
-    rodas_next_step_after_attempt,
+    represented_adaptive_end_step, rodas_next_step_after_attempt,
 };
 use rodas5p_krylov::{StagedGmresConfig, StagedGmresWorkspace, solve_staged_gmres};
 use serde::Serialize;
@@ -103,16 +108,6 @@ fn book_retryable_failure(kind: AdaptiveFailureKind, counters: &mut WorkCounters
     }
 }
 
-#[inline(always)]
-fn endpoint_match_tol(anchor: f64, span: f64) -> f64 {
-    let base = 64.0 * f64::EPSILON * anchor.abs().max(1.0);
-    if span > 0.0 {
-        base.min(0.25 * span)
-    } else {
-        base
-    }
-}
-
 fn validate_requested_times(t0: f64, tf: f64, requested_times: &[f64]) -> CoreResult<()> {
     if !t0.is_finite() || !tf.is_finite() || tf < t0 {
         return Err(CoreError::InvalidInput(
@@ -124,24 +119,21 @@ fn validate_requested_times(t0: f64, tf: f64, requested_times: &[f64]) -> CoreRe
             "requested_times must be non-empty".into(),
         ));
     }
-    let span = tf - t0;
-    let tol0 = endpoint_match_tol(t0, span);
-    let tolf = endpoint_match_tol(tf, span);
     let mut prev = f64::NEG_INFINITY;
     for &tq in requested_times {
-        if !tq.is_finite() || tq < t0 - tol0 || tq > tf + tolf || tq < prev {
+        if !tq.is_finite() || tq < t0 || tq > tf || tq < prev {
             return Err(CoreError::InvalidInput(
                 "requested_times must be finite, sorted ascending, and within [t0, tf]".into(),
             ));
         }
         prev = tq;
     }
-    if (requested_times[0] - t0).abs() > tol0 {
+    if requested_times[0] != t0 {
         return Err(CoreError::InvalidInput(
             "requested_times must start at t0".into(),
         ));
     }
-    if (requested_times[requested_times.len() - 1] - tf).abs() > tolf {
+    if requested_times[requested_times.len() - 1] != tf {
         return Err(CoreError::InvalidInput(
             "requested_times must end at tf".into(),
         ));
@@ -169,15 +161,6 @@ fn validate_output_buffers(
         }
     }
     Ok(())
-}
-
-#[inline(always)]
-fn landing_step(t: f64, tf: f64, h: f64) -> (f64, f64) {
-    let rem = tf - t;
-    let land_tol = (64.0 * f64::EPSILON * t.abs().max(tf.abs())).min(h * (1.0 / 1024.0));
-    let t_next = if rem <= h + land_tol { tf } else { t + h };
-    let step_h = t_next - t;
-    (t_next, step_h)
 }
 
 #[inline(always)]
@@ -442,7 +425,10 @@ impl CofactorRuntime {
             });
         }
         let min_dt = (64.0 * f64::EPSILON * t0.abs().max(1.0)).max(f64::MIN_POSITIVE);
-        let mut dt = (tf - t0).clamp(min_dt, 1.0e-3);
+        // A large epoch can make the representable-probe floor exceed 1e-3.
+        // Keep ordered bounds; unresolved probes return a typed failure below.
+        let max_dt = 1.0e-3_f64.max(min_dt);
+        let mut dt = (tf - t0).clamp(min_dt, max_dt);
         let mut resolved = None;
         for _ in 0..80 {
             let t_probe = t0 + dt;
@@ -501,11 +487,11 @@ impl CofactorRuntime {
 }
 
 /// Zero-allocation workspace for wave05 `CAUSAL_CHART` (`CC-02` and `CC-seed`).
+/// Requires a time-independent linear backend; declared `L(t)` is refused before mutation.
 pub struct CausalAffineChartWorkspace {
     n: usize,
     config: CausalAffineChartConfig,
     prepared: bool,
-    prepared_shift_bits: u64,
     y_cur: Vec<f64>,
     y_trial: Vec<f64>,
     y_err: Vec<f64>,
@@ -556,7 +542,6 @@ impl CausalAffineChartWorkspace {
             n: dimension,
             config,
             prepared: false,
-            prepared_shift_bits: 0,
             y_cur: vec![0.0; dimension],
             y_trial: vec![0.0; dimension],
             y_err: vec![0.0; dimension],
@@ -586,12 +571,12 @@ impl CausalAffineChartWorkspace {
     /// Clear carried causal history and prepared shift state before a reuse call.
     pub fn reset_for_reuse(&mut self) {
         self.prepared = false;
-        self.prepared_shift_bits = 0;
         self.prev_h = 0.0;
         self.has_prev_step = false;
     }
 
-    /// Whether the workspace currently holds a prepared linear shift factorization.
+    /// Whether this workspace's most recent shifted prepare succeeded since reset.
+    /// The caller-supplied backend owns the factors; this flag never suppresses preparation.
     pub fn is_prepared(&self) -> bool {
         self.prepared
     }
@@ -685,11 +670,10 @@ impl CausalAffineChartWorkspace {
         let tab = &ARK4_3_6L2SA_TABLEAU;
         let shift = h * tab.gamma;
         let lin_tol = (1.0e-12 * rtol.min(1.0)).max(16.0 * f64::EPSILON);
-        if !self.prepared || self.prepared_shift_bits != shift.to_bits() {
-            linear.prepare_shifted(t, shift, counters)?;
-            self.prepared = true;
-            self.prepared_shift_bits = shift.to_bits();
-        }
+        // The supplied backend owns its factorization and cache identity across calls.
+        self.prepared = false;
+        linear.prepare_shifted(t, shift, counters)?;
+        self.prepared = true;
         linear.apply_l(t, &self.y_cur, &mut self.l0, counters)?;
         Self::eval_nonlinear_chart(
             problem,
@@ -817,11 +801,10 @@ impl CausalAffineChartWorkspace {
         let inv_gamma = 1.0 / gamma;
         let shift = h * gamma;
         let lin_tol = (1.0e-12 * rtol.min(1.0)).max(16.0 * f64::EPSILON);
-        if !self.prepared || self.prepared_shift_bits != shift.to_bits() {
-            linear.prepare_shifted(t, shift, counters)?;
-            self.prepared = true;
-            self.prepared_shift_bits = shift.to_bits();
-        }
+        // The supplied backend owns its factorization and cache identity across calls.
+        self.prepared = false;
+        linear.prepare_shifted(t, shift, counters)?;
+        self.prepared = true;
         linear.apply_l(t, &self.y_cur, &mut self.l0, counters)?;
         Self::eval_nonlinear_chart(
             problem,
@@ -998,6 +981,7 @@ impl CausalAffineChartWorkspace {
     }
 
     /// Integrate into caller-owned preallocated output buffers with zero hot-loop heap allocations.
+    /// Samples use their exact binary64 times; represented steps honor `max_step_policy`.
     #[allow(clippy::too_many_arguments, clippy::type_complexity)]
     pub fn integrate_sampled_into(
         &mut self,
@@ -1024,6 +1008,11 @@ impl CausalAffineChartWorkspace {
                 "CausalAffineChartWorkspace dimension mismatch".into(),
             ));
         }
+        if !linear.is_time_independent() {
+            return Err(CoreError::InvalidInput(
+                "CausalAffineChartWorkspace requires a time-independent linear operator".into(),
+            ));
+        }
         if !y0.iter().all(|v| v.is_finite()) {
             return Err(CoreError::NonFinite(
                 "initial state y0 contains NaN/Inf".into(),
@@ -1041,6 +1030,18 @@ impl CausalAffineChartWorkspace {
             cofactor_active: self.config.cofactor.is_some(),
             ..CausalAffineChartStats::default()
         };
+
+        if t0 == tf {
+            self.y_cur.copy_from_slice(y0);
+            self.has_prev_step = false;
+            self.prev_h = 0.0;
+            for row in out_states.iter_mut() {
+                row.copy_from_slice(y0);
+            }
+            final_state_out.copy_from_slice(y0);
+            stats.emitted_samples = requested_times.len();
+            return Ok((t0, counters, stats, None, driver));
+        }
 
         let cof_rt = if let (Some(cof), Some(comp)) =
             (self.config.cofactor, self.config.cofactor_component)
@@ -1066,10 +1067,8 @@ impl CausalAffineChartWorkspace {
         self.prev_h = 0.0;
 
         let span = tf - t0;
-        let tol0 = endpoint_match_tol(t0, span);
-        let tolf = endpoint_match_tol(tf, span);
         let mut next_sample = 0_usize;
-        while next_sample < requested_times.len() && requested_times[next_sample] <= t0 + tol0 {
+        while next_sample < requested_times.len() && requested_times[next_sample] == t0 {
             Self::write_physical_state(t0, &self.y_cur, &mut out_states[next_sample], cof_rt)
                 .map_err(|_| CoreError::NonFinite("initial physical state non-finite".into()))?;
             next_sample += 1;
@@ -1084,15 +1083,27 @@ impl CausalAffineChartWorkspace {
         } else {
             0.0
         };
+        let mut last_rejected_step = None;
         let mut stop_reason: Option<DriverStopReason> = None;
         let mut last_failure: Option<AdaptiveFailureKind> = None;
 
         while t < tf && stats.attempts < adaptive.max_attempts {
-            let (t_next, step_h) = landing_step(t, tf, h);
-            if !(step_h > 0.0 && t_next > t) {
-                stop_reason = Some(DriverStopReason::MinimumStep);
-                break;
-            }
+            let step_h = match represented_adaptive_end_step(t, h, tf, adaptive, last_rejected_step)
+            {
+                Ok(Some(step)) => step,
+                Err(CoreError::InvalidInput(_)) if stats.attempts > 0 => {
+                    // Clock exhaustion after charged work is a preserved partial result.
+                    stop_reason = Some(DriverStopReason::MinimumStep);
+                    break;
+                }
+                Ok(None) => {
+                    stop_reason = Some(DriverStopReason::MinimumStep);
+                    break;
+                }
+                Err(error) => return Err(error),
+            };
+            let t_next = t + step_h;
+            last_rejected_step = Some(step_h);
             stats.attempts += 1;
             let step_res = match self.config.mode {
                 CausalChartMode::IdentitySeed => self.try_step_identity(
@@ -1146,10 +1157,10 @@ impl CausalAffineChartWorkspace {
                     while next_sample + count < requested_times.len() {
                         let idx = next_sample + count;
                         let tq = requested_times[idx];
-                        if tq > t_next + if t_next == tf { tolf } else { 0.0 } {
+                        if tq > t_next {
                             break;
                         }
-                        if ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next {
+                        if tq == t_next {
                             if let Some(rt) = cof_rt {
                                 let pv = rt
                                     .cof
@@ -1216,7 +1227,7 @@ impl CausalAffineChartWorkspace {
                     for offset in 0..count {
                         let idx = next_sample + offset;
                         let tq = requested_times[idx];
-                        if ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next {
+                        if tq == t_next {
                             Self::write_physical_state(
                                 t_next,
                                 &self.y_trial,
@@ -1277,6 +1288,7 @@ impl CausalAffineChartWorkspace {
                 self.has_prev_step = true;
                 self.y_cur.copy_from_slice(&self.y_trial);
                 t = t_next;
+                last_rejected_step = None;
                 last_failure = None;
                 next_sample += staged_count;
                 stats.emitted_samples += staged_count;
@@ -1361,7 +1373,8 @@ impl CausalAffineChartWorkspace {
 // 2. DENSE_DEFECT (`#04 DD-04` & `DD-seed`)
 // ============================================================================
 
-/// Universal RODAS5P stiff-order-4 dense residual basis for `DD-04`.
+/// RODAS5P dense residual basis used by the DD-04 stiff Prothero-Robinson correction.
+/// This algebraic basis is not a general stiff/nonstiff order certificate.
 #[derive(Clone, Copy, Debug)]
 pub struct QuinticLiftBasis {
     /// RODAS5P diagonal shift coefficient `gamma`.
@@ -1708,6 +1721,7 @@ impl DenseDefectQuinticRunner {
     }
 
     /// Integrate into caller-owned preallocated output buffers with zero hot-loop heap allocations.
+    /// Samples use their exact binary64 times; represented steps honor `max_step_policy`.
     #[allow(clippy::too_many_arguments, clippy::type_complexity)]
     pub fn integrate_sampled_into(
         &mut self,
@@ -1757,10 +1771,8 @@ impl DenseDefectQuinticRunner {
         let mut stats = DenseDefectQuinticStats::default();
         let mut controller = AdaptiveControllerState::default();
         let span = tf - t0;
-        let tol0 = endpoint_match_tol(t0, span);
-        let tolf = endpoint_match_tol(tf, span);
         let mut next_sample = 0_usize;
-        while next_sample < requested_times.len() && requested_times[next_sample] <= t0 + tol0 {
+        while next_sample < requested_times.len() && requested_times[next_sample] == t0 {
             out_states[next_sample].copy_from_slice(&self.y_cur);
             next_sample += 1;
             stats.emitted_samples += 1;
@@ -1778,15 +1790,27 @@ impl DenseDefectQuinticRunner {
         let mut attempts = 0_usize;
         let mut accepted_steps = 0_usize;
         let mut rejected_steps = 0_usize;
+        let mut last_rejected_step = None;
         let mut stop_reason: Option<DriverStopReason> = None;
         let mut last_failure: Option<AdaptiveFailureKind> = None;
 
         while t < tf && attempts < adaptive.max_attempts {
-            let (t_next, step_h) = landing_step(t, tf, h);
-            if !(step_h > 0.0 && t_next > t) {
-                stop_reason = Some(DriverStopReason::MinimumStep);
-                break;
-            }
+            let step_h = match represented_adaptive_end_step(t, h, tf, adaptive, last_rejected_step)
+            {
+                Ok(Some(step)) => step,
+                Err(CoreError::InvalidInput(_)) if attempts > 0 => {
+                    // Clock exhaustion after charged work is a preserved partial result.
+                    stop_reason = Some(DriverStopReason::MinimumStep);
+                    break;
+                }
+                Ok(None) => {
+                    stop_reason = Some(DriverStopReason::MinimumStep);
+                    break;
+                }
+                Err(error) => return Err(error),
+            };
+            let t_next = t + step_h;
+            last_rejected_step = Some(step_h);
             attempts += 1;
 
             let attempt_res: AttemptResult<(f64, f64, f64)> = (|| {
@@ -1961,10 +1985,10 @@ impl DenseDefectQuinticRunner {
                     let mut scan = next_sample;
                     while scan < requested_times.len() {
                         let tq = requested_times[scan];
-                        if tq > t_next + if t_next == tf { tolf } else { 0.0 } {
+                        if tq > t_next {
                             break;
                         }
-                        let is_end = ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next;
+                        let is_end = tq == t_next;
                         let is_start = tq <= t;
                         if !is_end && !is_start {
                             has_interior = true;
@@ -2001,10 +2025,10 @@ impl DenseDefectQuinticRunner {
                     while next_sample + count < requested_times.len() {
                         let idx = next_sample + count;
                         let tq = requested_times[idx];
-                        if tq > t_next + if t_next == tf { tolf } else { 0.0 } {
+                        if tq > t_next {
                             break;
                         }
-                        let is_end = ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next;
+                        let is_end = tq == t_next;
                         let is_start = tq <= t;
                         if !is_end && !is_start {
                             let theta = ((tq - t) / step_h).clamp(0.0, 1.0);
@@ -2064,7 +2088,7 @@ impl DenseDefectQuinticRunner {
                     for offset in 0..count {
                         let idx = next_sample + offset;
                         let tq = requested_times[idx];
-                        let is_end = ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next;
+                        let is_end = tq == t_next;
                         let is_start = tq <= t;
                         if is_end {
                             out_states[idx].copy_from_slice(&self.y_new);
@@ -2128,6 +2152,7 @@ impl DenseDefectQuinticRunner {
                 stats.max_interior_wrms = stats.max_interior_wrms.max(eta_mid);
                 self.y_cur.copy_from_slice(&self.y_new);
                 t = t_next;
+                last_rejected_step = None;
                 fresh_state = false;
                 last_failure = None;
                 next_sample += staged_count;
@@ -2280,9 +2305,11 @@ pub struct GoalConstraintDiscreteStageConfig {
     pub gmres_max_columns: usize,
     /// Fraction of outer local tolerance allocated to discrete-stage linear residuals.
     pub dual_safety: f64,
-    /// Maximum allowed linearized `kappa`-parameterized `B_dual` multiple of outer tolerance before causal fallback.
+    /// Threshold for the model-conditional `B_dual` diagnostic before causal fallback.
+    /// This is an allocation policy, not a certified nonlinear error budget.
     pub dual_majorant_cap: f64,
-    /// Linearized resolvent gain parameter `kappa >= 1.0` passed to `allocate_transpose_stage_tolerances`.
+    /// Caller-supplied frozen-J resolvent gain `kappa >= 1.0` for allocation.
+    /// It alone does not bound stage-Jacobian variation or certify nonlinear transport.
     pub resolvent_kappa: f64,
 }
 
@@ -2352,11 +2379,12 @@ pub struct GoalConstraintDiscreteStageStats {
     pub stage_solves: u64,
     /// Number of causal multi-stage fallback tighten sweeps triggered when `B_dual` exceeded cap.
     pub dual_fallback_tightens: u64,
-    /// Maximum linearized `kappa`-parameterized discrete-stage dual residual transport majorant `B_dual`.
+    /// Maximum model-conditional frozen-J residual-transport diagnostic `B_dual`.
+    /// General nonlinear/time-dependent stage variation is not included.
     pub max_dual_transport_bound: f64,
     /// Maximum outward interval dense reconstruction roundoff bound.
     pub max_dense_roundoff_bound: f64,
-    /// Exact 8-stage backward transpose sensitivities `omega_0..omega_7`.
+    /// Backward transpose sensitivities of the chosen 8-stage frozen-J majorant model.
     pub stage_omega: [f64; RODAS_STAGES],
     /// Lagrange-optimal normalized per-stage tolerance weights `eta_0..eta_7`.
     pub stage_eta: [f64; RODAS_STAGES],
@@ -2554,6 +2582,7 @@ impl GoalConstraintDiscreteStageWorkspace {
     }
 
     /// Integrate into caller-owned preallocated output buffers with zero hot-loop heap allocations.
+    /// Samples use their exact binary64 times; represented steps honor `max_step_policy`.
     #[allow(clippy::too_many_arguments, clippy::type_complexity)]
     pub fn integrate_sampled_into(
         &mut self,
@@ -2606,10 +2635,8 @@ impl GoalConstraintDiscreteStageWorkspace {
 
         self.y_cur.copy_from_slice(y0);
         let span = tf - t0;
-        let tol0 = endpoint_match_tol(t0, span);
-        let tolf = endpoint_match_tol(tf, span);
         let mut next_sample = 0_usize;
-        while next_sample < requested_times.len() && requested_times[next_sample] <= t0 + tol0 {
+        while next_sample < requested_times.len() && requested_times[next_sample] == t0 {
             out_states[next_sample].copy_from_slice(&self.y_cur);
             next_sample += 1;
             stats.emitted_samples += 1;
@@ -2624,17 +2651,29 @@ impl GoalConstraintDiscreteStageWorkspace {
             0.0
         };
         let mut fresh_state = false;
+        let mut last_rejected_step = None;
         let mut stop_reason: Option<DriverStopReason> = None;
         let mut last_failure: Option<AdaptiveFailureKind> = None;
         let sqrt_n = (n as f64).sqrt();
         let cols = self.config.gmres_restart.min(n).max(1);
 
         while t < tf && stats.attempts < adaptive.max_attempts {
-            let (t_next, step_h) = landing_step(t, tf, h);
-            if !(step_h > 0.0 && t_next > t) {
-                stop_reason = Some(DriverStopReason::MinimumStep);
-                break;
-            }
+            let step_h = match represented_adaptive_end_step(t, h, tf, adaptive, last_rejected_step)
+            {
+                Ok(Some(step)) => step,
+                Err(CoreError::InvalidInput(_)) if stats.attempts > 0 => {
+                    // Clock exhaustion after charged work is a preserved partial result.
+                    stop_reason = Some(DriverStopReason::MinimumStep);
+                    break;
+                }
+                Ok(None) => {
+                    stop_reason = Some(DriverStopReason::MinimumStep);
+                    break;
+                }
+                Err(error) => return Err(error),
+            };
+            let t_next = t + step_h;
+            last_rejected_step = Some(step_h);
             stats.attempts += 1;
 
             let step_res: AttemptResult<(f64, f64)> = (|| {
@@ -2837,10 +2876,10 @@ impl GoalConstraintDiscreteStageWorkspace {
                     while next_sample + count < requested_times.len() {
                         let idx = next_sample + count;
                         let tq = requested_times[idx];
-                        if tq > t_next + if t_next == tf { tolf } else { 0.0 } {
+                        if tq > t_next {
                             break;
                         }
-                        let is_end = ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next;
+                        let is_end = tq == t_next;
                         let is_start = tq <= t;
                         if !is_end && !is_start {
                             let theta = ((tq - t) / step_h).clamp(0.0, 1.0);
@@ -2871,7 +2910,7 @@ impl GoalConstraintDiscreteStageWorkspace {
                     for offset in 0..count {
                         let idx = next_sample + offset;
                         let tq = requested_times[idx];
-                        let is_end = ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next;
+                        let is_end = tq == t_next;
                         let is_start = tq <= t;
                         if is_end {
                             out_states[idx].copy_from_slice(&self.y_new);
@@ -2914,6 +2953,7 @@ impl GoalConstraintDiscreteStageWorkspace {
 
                 self.y_cur.copy_from_slice(&self.y_new);
                 t = t_next;
+                last_rejected_step = None;
                 fresh_state = false;
                 last_failure = None;
                 next_sample += staged_count;

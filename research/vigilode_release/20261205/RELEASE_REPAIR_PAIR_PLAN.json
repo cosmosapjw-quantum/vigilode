@@ -1,0 +1,78 @@
+{
+  "baseline_commit": "f02d91fdcac409914fcef4bf66651e83559d8b45",
+  "blocks": 15,
+  "bootstrap_draws": 10000,
+  "bootstrap_seed": 20261204,
+  "candidate_version": "0.3.0-exp.2",
+  "case": {
+    "case_source_path": "crates/vigilode/examples/imex_adversarial_bench/cases.rs",
+    "n": 512,
+    "name": "IMEX-5",
+    "norm": "requested_time_max_rel_l2_floor_1e-30",
+    "output_can_clip_steps": false,
+    "output_mode": "requested_samples_only",
+    "reference_path": "research/vigilode_rdi/H0/REFERENCES.json",
+    "retained_segments": 0,
+    "tf": 0.2,
+    "times": [
+      0.0,
+      0.02,
+      0.04,
+      0.06000000000000001,
+      0.08,
+      0.1,
+      0.12000000000000002,
+      0.14,
+      0.16,
+      0.18,
+      0.2
+    ],
+    "timing_scope": "solver_setup_integration_requested_output"
+  },
+  "claim": "bounded raw-pair preservation and source execution check; no global speed claim",
+  "cpu": 0,
+  "eligible_learning": false,
+  "memory_limit_bytes": 8589934592,
+  "pairs": [
+    {
+      "baseline": "ss-seed",
+      "baseline_rtol": 3e-06,
+      "cache_policy": "every-change",
+      "candidate": "w6-ss03-cc02",
+      "candidate_rtol": 3e-06,
+      "derivative_permission": "forbidden",
+      "equations": "fixed_L_split_imex_ark43_requested_dense",
+      "id": "c1_imex5_equal_step",
+      "interior_control": "off",
+      "lifecycle": "fresh",
+      "target": 0.0001
+    },
+    {
+      "baseline": "rl-seed",
+      "baseline_rtol": 1e-06,
+      "cache_policy": "every-change",
+      "candidate": "w6-rl02-dd12",
+      "candidate_rtol": 1e-06,
+      "derivative_permission": "split_L_plus_nonlinear_jvp",
+      "equations": "fixed_L_split_imex_rodas5p_requested_dense",
+      "id": "c2_imex5_aggregation_regression",
+      "interior_control": "off",
+      "lifecycle": "fresh",
+      "target": 1e-06
+    }
+  ],
+  "per_run_timeout_seconds": 120,
+  "schema": "vigilode.release.fixed-pair-plan.v1",
+  "split": "diagnostic",
+  "threads": {
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "RAYON_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "timing_authority": "diagnostic_only",
+  "total_wall_seconds": 180,
+  "warmups": 3
+}

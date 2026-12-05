@@ -271,6 +271,51 @@ pub(crate) fn adaptive_end_step(
     cap: StepCap,
     controller: &crate::AdaptiveControllerState,
 ) -> CoreResult<Option<f64>> {
+    adaptive_end_step_after_rejection(t, proposed, tf, cap, controller.last_rejected_trial())
+}
+
+/// Represent an adaptive proposal using the integrators' existing clock and maximum-step policy.
+///
+/// Returns the actual interval `fl(t + h) - t`, or `None` when the proposal cannot
+/// advance the clock. A strict cap with no representable successor is a typed error.
+/// Supply the last rejected represented step from this same `t` (including callback
+/// failures), and clear it after acceptance: a retry is shortened below that step
+/// or fails explicitly when the clock cannot represent a shorter positive interval.
+/// This helper does not change controller history or evaluate problem callbacks.
+pub fn represented_adaptive_end_step(
+    t: f64,
+    proposed: f64,
+    tf: f64,
+    config: &crate::AdaptiveStepConfig,
+    last_rejected_trial: Option<f64>,
+) -> CoreResult<Option<f64>> {
+    config.validate()?;
+    if !t.is_finite() || !tf.is_finite() || tf < t {
+        return Err(CoreError::InvalidInput(
+            "represented adaptive span must have finite ordered endpoints".into(),
+        ));
+    }
+    if let Some(rejected) = last_rejected_trial
+        && !(rejected.is_finite() && rejected > 0.0)
+    {
+        return Err(CoreError::InvalidInput(
+            "last rejected represented step must be finite and positive".into(),
+        ));
+    }
+    if t == tf {
+        return Ok(None);
+    }
+    adaptive_end_step_after_rejection(t, proposed, tf, config.step_cap(), last_rejected_trial)
+}
+
+#[inline]
+fn adaptive_end_step_after_rejection(
+    t: f64,
+    proposed: f64,
+    tf: f64,
+    cap: StepCap,
+    last_rejected_trial: Option<f64>,
+) -> CoreResult<Option<f64>> {
     if cap.policy == MaxStepPolicy::StrictRepresentedCap && t.next_up() - t > cap.max {
         return Err(err_strict_cap_unreachable(t, cap.max));
     }
@@ -279,7 +324,7 @@ pub(crate) fn adaptive_end_step(
         return Ok(None);
     }
     let step = end_step_capped(t, nominal, tf, cap)?;
-    match controller.last_rejected_trial() {
+    match last_rejected_trial {
         Some(rejected) if step >= rejected => {
             let below = (t + rejected).next_down();
             if below <= t {

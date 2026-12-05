@@ -1,0 +1,101 @@
+{
+  "schema": "vigilode.release.benchmark-review-evidence.v1",
+  "source_head": "f02d91fdcac409914fcef4bf66651e83559d8b45",
+  "mutation": false,
+  "performance_rows_by_wave": [
+    65,
+    50,
+    52,
+    52,
+    88,
+    62
+  ],
+  "performance_total": 369,
+  "all_record_split_train": true,
+  "evidence_hash_verified": 369,
+  "raw_pairs_each_by_wave": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    1
+  ],
+  "w6_ledger_aggregate_pair_rows": 62,
+  "w6_ledger_vs_paired_ratio_mismatches": 62,
+  "w6_max_relative_ratio_difference": 0.25254753385714135,
+  "w6_c8a_requested_specs": 180,
+  "w6_c8a_matched_specs": 121,
+  "w6_c8a_empty_or_unsupported_specs": 51,
+  "w6_c8a_unmatched_specs": 8,
+  "w6_c8a_stored_timing_rows": 242,
+  "w6_c8a_unique_measured_cells": 208,
+  "w6_official_learning_rows": 62,
+  "w6_official_unique_cells": 54,
+  "selector_replay_exact": true,
+  "evaluator_schema_replay_62_of_62": true,
+  "w6_c8b_transfer": {
+    "total": 66,
+    "success_target_pass": 48,
+    "unsupported": 18
+  },
+  "w6_c8b_pairs": {
+    "requested": 28,
+    "matched": 26,
+    "unmatched": 2,
+    "matched_lifecycle_rows": 52
+  },
+  "external_archive_replay": {
+    "status": "verified",
+    "rows": 16,
+    "timed_samples": 42,
+    "artifacts": 31
+  },
+  "external": {
+    "success": 14,
+    "unsupported": 1,
+    "timeout": 1,
+    "attained_1e_minus_6": 5,
+    "unavailable_wins": 0
+  },
+  "harness_changes_rows_by_wave": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "witness_rows_by_wave": [
+    5,
+    7,
+    6,
+    6,
+    6,
+    6
+  ],
+  "holdout_learning_ledger_rows": 0,
+  "timing_authority": "diagnostic_only",
+  "replay_methods": [
+    {
+      "function": "measurement_records.verify_archive",
+      "archive": "research/vigilode_evolution/wave06/campaigns/external/run_001/archive",
+      "reference": "research/vigilode_rdi/V2/REFERENCES.json",
+      "interpreter": "python3 -B",
+      "native_execution": false,
+      "process_id": 927116
+    },
+    {
+      "function": "mathharness_vigilode.evidence.match_curves",
+      "input": "research/vigilode_evolution/wave06/campaigns/C8A_CALIBRATION_FREEZE.json",
+      "native_execution": false,
+      "process_id": 929655
+    },
+    {
+      "function": "mathharness_vigilode.evidence.evaluate",
+      "input": "research/vigilode_evolution/wave06/ledgers/performance.jsonl",
+      "native_execution": false,
+      "process_id": 929655
+    }
+  ]
+}

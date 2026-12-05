@@ -1,3 +1,5 @@
+> **2026-12-05 execution-state correction:** The W1–W6 finite plan completed at `f02d91fdcac409914fcef4bf66651e83559d8b45`; no next wave remains. [RELEASE_SSOT.md](RELEASE_SSOT.md) is the current explicitly authorized release-preparation route. The P0/wave01 pointers below are preserved historical planning state, not current execution instructions.
+
 # VIGILODE-EVO-v1.0 — 비용·정확성 및 유한 공진화 연구 정본
 
 기준일: 2026-12-04 Asia/Seoul. 사용자 요청으로 시작한 후속 연구 계보다. 실행 설정의 정본은 EVOLUTION_SSOT.json, 전체 수학·코딩 계획은 docs/plans/2026-12-04-vigilode-evolution.md다.

@@ -1,0 +1,69 @@
+{
+  "diff_check": {
+    "command": [
+      "git",
+      "diff",
+      "--check",
+      "--",
+      "crates/rodas5p-integrators/src/output.rs",
+      "crates/rodas5p-integrators/src/lib.rs",
+      "crates/vigilode/src/evo_wave04.rs",
+      "crates/vigilode/src/evo_wave05.rs",
+      "crates/vigilode/src/evo_wave06.rs",
+      "crates/vigilode/tests/release_prep_native_contracts.rs"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "format_check": {
+    "command": [
+      "rustfmt",
+      "--edition",
+      "2024",
+      "--config",
+      "skip_children=true",
+      "--check",
+      "crates/rodas5p-integrators/src/output.rs",
+      "crates/rodas5p-integrators/src/lib.rs",
+      "crates/vigilode/src/evo_wave04.rs",
+      "crates/vigilode/src/evo_wave05.rs",
+      "crates/vigilode/src/evo_wave06.rs",
+      "crates/vigilode/tests/release_prep_native_contracts.rs"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "frozen_wave_history": {
+    "command": [
+      "git",
+      "diff",
+      "--name-only",
+      "f02d91fdcac409914fcef4bf66651e83559d8b45",
+      "--",
+      "research/vigilode_evolution"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "rustc_version": {
+    "command": [
+      "rustc",
+      "-Vv"
+    ],
+    "exit_code": 0,
+    "stdout": "rustc 1.94.1 (e408947bf 2026-03-25)\nbinary: rustc\ncommit-hash: e408947bfd200af42db322daf0fadfe7e26d3bd1\ncommit-date: 2026-03-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.94.1\nLLVM version: 21.1.8\n",
+    "stderr": ""
+  },
+  "cargo_version": {
+    "command": [
+      "cargo",
+      "--version"
+    ],
+    "exit_code": 0,
+    "stdout": "cargo 1.94.1 (29ea6fb6a 2026-03-24)\n",
+    "stderr": ""
+  }
+}

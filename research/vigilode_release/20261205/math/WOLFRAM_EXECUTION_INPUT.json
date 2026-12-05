@@ -1,0 +1,10 @@
+{
+  "purpose": "Independent exact symbolic check of the split-resolvent counterexample",
+  "tool": "Wolfram Language evaluator",
+  "timeConstraint": 20,
+  "coefficient_domain": "exact rationals and symbolic real m >= 2",
+  "kernel_version": "not reported by this evaluation",
+  "code": "Module[{ell,nn,jj,ss=1/10,rr,delta},ell={{-m,0},{0,0}};nn={{0,1},{0,-1}};jj=ell+nn;rr[a_]:=Inverse[IdentityMatrix[2]-ss a];delta=FullSimplify[rr[jj]-rr[ell],Assumptions->m>=2];<|\"difference\"->delta,\"identityResidual\"->FullSimplify[delta-ss rr[jj].nn.rr[ell],Assumptions->m>=2],\"slowEntry\"->delta[[2,2]],\"slowLimit\"->Limit[delta[[2,2]],m->Infinity],\"dissipativityEigenvalues\"->Eigenvalues[(jj+Transpose[jj])/2],\"commutator\"->ell.nn-nn.ell|>]",
+  "result_file": "WOLFRAM_EXACT.json",
+  "interpretation": "Independent algebra check, not a native trajectory test or a complete dense-order proof."
+}

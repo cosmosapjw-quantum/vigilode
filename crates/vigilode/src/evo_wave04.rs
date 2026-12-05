@@ -22,6 +22,7 @@ use rodas5p_integrators::{
     AdaptiveStepConfig, ImexSplitProblem, ImexStiffLinear, ObservedIntegrationResult,
     OutputSchedule, SparseLinearPart,
     mol::{Boundary, CartesianGrid, CartesianLaplacian, MolOperator, SphereGrid, SphereLaplacian},
+    represented_adaptive_end_step,
     retro_nonlinear::JetTable,
 };
 use serde::Serialize;
@@ -80,6 +81,11 @@ fn validate_span_and_y0(
     if dimension == 0 || problem.dimension != dimension || linear.dimension() != dimension {
         return Err(CoreError::Dimension(
             "wave04 workspace/problem/linear dimension mismatch".into(),
+        ));
+    }
+    if !linear.is_time_independent() {
+        return Err(CoreError::InvalidInput(
+            "wave04 source/chart consumers require a time-independent linear operator".into(),
         ));
     }
     if y0.len() != dimension {
@@ -791,7 +797,9 @@ impl SourceSpatial1dWorkspace {
         self.stats = SourceSpatialStats::default();
     }
 
-    /// Execute one adaptive `ARK4(3)6L[2]SA` step-and-sample integration into caller-owned preallocated output slices (zero hot-loop heap allocs).
+    /// Execute adaptive `ARK4(3)6L[2]SA` integration into preallocated output slices.
+    /// Requires a time-independent `linear`; a declared `L(t)` is refused before callbacks
+    /// or output mutation. Requested binary64 times and `adaptive.max_step_policy` are exact.
     #[allow(clippy::too_many_arguments)]
     pub fn integrate_into_preallocated(
         &mut self,
@@ -837,19 +845,22 @@ impl SourceSpatial1dWorkspace {
         let h_max = adaptive.max_step.min(span_len);
         let h_min = adaptive.min_step.min(h_max);
         let mut h = adaptive.initial_step.min(span_len).clamp(h_min, h_max);
+        let mut last_rejected_step = None;
         let mut attempts = 0usize;
         let mut accepted = 0usize;
         let mut rejected = 0usize;
 
         while t < tf && attempts < adaptive.max_attempts {
-            let remaining = tf - t;
-            let residue = (64.0 * f64::EPSILON * t.abs().max(tf.abs())).min(h * (1.0 / 1024.0));
-            let landed = h >= remaining || t + h >= tf || (tf - (t + h)) <= residue;
-            let t_next = if landed { tf } else { t + h };
-            let step_h = t_next - t;
-            if !(t_next > t && step_h > 0.0 && step_h.is_finite()) {
-                break;
-            }
+            let step_h = match represented_adaptive_end_step(t, h, tf, adaptive, last_rejected_step)
+            {
+                Ok(Some(step)) => step,
+                Err(CoreError::InvalidInput(_)) if attempts > 0 => break,
+                Ok(None) => break,
+                Err(error) => return Err(error),
+            };
+            let t_next = t + step_h;
+            // A failed attempt must not retry the same represented interval.
+            last_rejected_step = Some(step_h);
             attempts += 1;
             let shift = step_h * tab.gamma;
 
@@ -1128,6 +1139,7 @@ impl SourceSpatial1dWorkspace {
                 self.has_prev = true;
                 self.y.copy_from_slice(&self.y_next);
                 t = t_next;
+                last_rejected_step = None;
                 accepted += 1;
                 counters.accepted_steps = counters.accepted_steps.saturating_add(1);
                 if t >= tf {
@@ -1610,19 +1622,22 @@ impl CausalChartWorkspace {
         let h_max = adaptive.max_step.min(span_len);
         let h_min = adaptive.min_step.min(h_max);
         let mut h = adaptive.initial_step.min(span_len).clamp(h_min, h_max);
+        let mut last_rejected_step = None;
         let mut attempts = 0usize;
         let mut accepted = 0usize;
         let mut rejected = 0usize;
 
         while t < tf && attempts < adaptive.max_attempts {
-            let remaining = tf - t;
-            let residue = (64.0 * f64::EPSILON * t.abs().max(tf.abs())).min(h * (1.0 / 1024.0));
-            let landed = h >= remaining || t + h >= tf || (tf - (t + h)) <= residue;
-            let t_next = if landed { tf } else { t + h };
-            let step_h = t_next - t;
-            if !(t_next > t && step_h > 0.0 && step_h.is_finite()) {
-                break;
-            }
+            let step_h = match represented_adaptive_end_step(t, h, tf, adaptive, last_rejected_step)
+            {
+                Ok(Some(step)) => step,
+                Err(CoreError::InvalidInput(_)) if attempts > 0 => break,
+                Ok(None) => break,
+                Err(error) => return Err(error),
+            };
+            let t_next = t + step_h;
+            // A failed attempt must not retry the same represented interval.
+            last_rejected_step = Some(step_h);
             attempts += 1;
             let shift = step_h * tab.gamma;
 
@@ -2087,6 +2102,7 @@ impl CausalChartWorkspace {
                 }
                 self.y.copy_from_slice(&self.y_next);
                 t = t_next;
+                last_rejected_step = None;
                 accepted += 1;
                 counters.accepted_steps = counters.accepted_steps.saturating_add(1);
                 if t >= tf {

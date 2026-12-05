@@ -1,0 +1,37 @@
+
+thread 'backend_replacement_and_external_reprepare_do_not_reuse_workspace_factorization' (961485) panicked at crates/vigilode/tests/release_prep_native_contracts.rs:138:13:
+backend swap stopped: Some(DriverPartial { t: 0.0, y: [1.0], reason: MinimumStep, last_failure: Some(LinearSolve), h_next: None })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'clock_slack_does_not_stretch_final_step_across_many_ulps' (961486) panicked at crates/vigilode/tests/release_prep_native_contracts.rs:117:9:
+route 6: 1 steps violate max-step slack
+
+thread 'cofactor_large_epoch_has_typed_result_and_correct_translation' (961487) panicked at /home/cosmosapjw/.rustup/toolchains/1.94.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/num/f64.rs:1432:9:
+min > max, or either was NaN. min = 0.014210854715202004, max = 0.001
+
+thread 'cofactor_zero_span_does_not_probe_callbacks_or_calibrate' (961488) panicked at /home/cosmosapjw/.rustup/toolchains/1.94.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/num/f64.rs:1432:9:
+min > max, or either was NaN. min = 0.014210854715202004, max = 0.001
+
+thread 'exact_samples_w5_chart' (961491) panicked at crates/vigilode/tests/release_prep_native_contracts.rs:91:13:
+route 2, epoch 1000000000000, delta 0.0009765625, got 0
+
+thread 'exact_samples_w5_dense' (961492) panicked at crates/vigilode/tests/release_prep_native_contracts.rs:91:13:
+route 3, epoch 1000000000000, delta 0.0009765625, got 0
+
+thread 'exact_samples_w5_goal' (961493) panicked at crates/vigilode/tests/release_prep_native_contracts.rs:91:13:
+route 4, epoch 1000000000000, delta 0.0009765625, got 0
+
+thread 'exact_samples_w6_c1' (961494) panicked at crates/vigilode/tests/release_prep_native_contracts.rs:91:13:
+route 5, epoch 1000000000000, delta 0.0009765625, got 0
+
+thread 'exact_samples_w6_c2' (961495) panicked at crates/vigilode/tests/release_prep_native_contracts.rs:91:13:
+route 6, epoch 1000000000000, delta 0.0009765625, got 0
+
+thread 'exact_samples_w6_c3' (961496) panicked at crates/vigilode/tests/release_prep_native_contracts.rs:91:13:
+route 7, epoch 1000000000000, delta 0.0009765625, got 0
+
+thread 'fixed_l_consumers_refuse_declared_time_dependence_before_mutation' (961497) panicked at crates/vigilode/tests/release_prep_native_contracts.rs:181:9:
+route 0 accepted time-dependent L
+
+thread 'strict_sub_ulp_cap_is_refused_by_every_route' (961498) panicked at crates/vigilode/tests/release_prep_native_contracts.rs:107:9:
+route 0: strict cap accepted Ok(([[0.0, 0.0, 0.0, 0.0], [0.0009765625, 0.0009765625, 0.0009765625, 0.0009765625]], 8))

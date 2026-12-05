@@ -1,0 +1,12 @@
+--- COMPILED_GREEN/crates/vigilode/src/evo_wave05.rs
++++ FINAL/crates/vigilode/src/evo_wave05.rs
+@@ -1373,7 +1373,8 @@
+ // 2. DENSE_DEFECT (`#04 DD-04` & `DD-seed`)
+ // ============================================================================
+ 
+-/// Universal RODAS5P stiff-order-4 dense residual basis for `DD-04`.
++/// RODAS5P dense residual basis used by the DD-04 stiff Prothero-Robinson correction.
++/// This algebraic basis is not a general stiff/nonstiff order certificate.
+ #[derive(Clone, Copy, Debug)]
+ pub struct QuinticLiftBasis {
+     /// RODAS5P diagonal shift coefficient `gamma`.

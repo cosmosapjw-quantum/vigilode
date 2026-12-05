@@ -1,0 +1,109 @@
+{
+  "schema": "vigilode.release.change-review.v1",
+  "date": "2026-12-05",
+  "scope": "Bounded experimental source preparation, not generic solver qualification",
+  "review_sources": [
+    "independent mathematical reviewer",
+    "independent native/API reviewer followed by implementation and parent diff review",
+    "independent benchmark reviewer and packaging review"
+  ],
+  "findings": [
+    {
+      "id": "N1",
+      "status": "closed",
+      "issue": "Representable interior samples snapped to endpoints",
+      "evidence": "native/GREEN_EPOCH_OBSERVATIONS_RUN.json"
+    },
+    {
+      "id": "N2",
+      "status": "closed",
+      "issue": "Max-step policy/represented retry interval violated",
+      "evidence": "native/PROTECTED_CLOCK_RUN.json"
+    },
+    {
+      "id": "N3",
+      "status": "closed",
+      "issue": "Backend replacement reused workspace factorization assumption",
+      "evidence": "native/GREEN_EPOCH_OBSERVATIONS_RUN.json"
+    },
+    {
+      "id": "N4",
+      "status": "closed",
+      "issue": "Fixed-L APIs admitted declared time-dependent L",
+      "evidence": "native/GREEN_EPOCH_OBSERVATIONS_RUN.json"
+    },
+    {
+      "id": "N5",
+      "status": "closed",
+      "issue": "Cofactor large-epoch clamp panic and zero-span calibration",
+      "evidence": "native/COFACTOR_EPOCH_OBSERVATIONS.json",
+      "limit": "Large-epoch global accuracy is not established; clock floor and coarse ordinary-error failure retained."
+    },
+    {
+      "id": "N6",
+      "status": "closed",
+      "issue": "Runtime clock exhaustion lost accepted prefix and charged work",
+      "evidence": "native/RED_CLOCK_CLOSURE_RUN.json; native/GREEN_EPOCH_OBSERVATIONS_RUN.json"
+    },
+    {
+      "id": "M1",
+      "status": "closed_by_derived_erratum",
+      "issue": "Overbroad whole-space split-resolvent suppression claim",
+      "evidence": "math/RELEASE_R3_R7_MATH_ERRATUM.md"
+    },
+    {
+      "id": "M2",
+      "status": "closed_by_explicit_claim_scope",
+      "issue": "Missing nonlinear stage variation in B_dual certificate",
+      "evidence": "math/computations/c3-stage-sensitivity-001/manifest.json",
+      "limit": "General nonlinear certificate and exact-ODE enclosure remain unresolved; no algorithmic certification added."
+    },
+    {
+      "id": "E1",
+      "status": "closed_for_current_admission",
+      "issue": "W6 aggregate medians substituted for raw pairs",
+      "evidence": "W6_LEGACY_ADMISSION.json; benchmark-review/UNIT_TESTS_AFTER_PATH_CLOSURE.json",
+      "limit": "Historical missing15-pair distributions are not reconstructed."
+    },
+    {
+      "id": "E2",
+      "status": "closed_by_crosswalk",
+      "issue": "W6 G0 list omitted original gates",
+      "evidence": "G0_CROSSWALK.md"
+    },
+    {
+      "id": "E3",
+      "status": "closed_by_scope",
+      "issue": "External target attainment mislabeled as same-error comparison",
+      "evidence": "BENCHMARK_REVIEW_EVIDENCE.json"
+    },
+    {
+      "id": "P1",
+      "status": "closed",
+      "issue": "Rust #[path] source dependency closure incomplete",
+      "evidence": "tools/vigilode_release/source_archive.py; benchmark-review/UNIT_TESTS_AFTER_PATH_CLOSURE.json"
+    },
+    {
+      "id": "P2",
+      "status": "closed",
+      "issue": "Documented consumer omitted required thread environment; archive has no Git metadata",
+      "evidence": "docs/preview/USER_CONTRACT.md"
+    },
+    {
+      "id": "P3",
+      "status": "closed_metadata_only",
+      "issue": "Repeated shared native receipt stored stale per-entry receipt hashes",
+      "evidence": "native/RECEIPT_LINK_CORRECTION.json"
+    }
+  ],
+  "original_G0_achieved": false,
+  "production_default_changed": false,
+  "remaining_release_gates": [
+    "actual bounded paired run and raw replay",
+    "actual source archive build/restore and restored consumer",
+    "exact remote readback",
+    "full production CI before official release"
+  ],
+  "review_gate": "CLOSED_FOR_BOUNDED_EXPERIMENTAL_SCOPE",
+  "recursive_review_authorized": false
+}

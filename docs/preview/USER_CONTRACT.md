@@ -1,29 +1,57 @@
-# Preview user contract
+# 0.3.0-exp.2 candidate usage contract
 
-Use only correct dimensions, finite data, positive tolerances, valid initial
-conditions and boundary conditions. Time and state units must be consistent
-with the supplied semidiscrete RHS and JVP. A request for endpoint integration
-does not imply a continuum accuracy claim or global error certificate.
+Start with RELEASE_SSOT.md and research/vigilode_release/20261205/REPORT_KO.md.
+This source candidate exposes research paths through explicit APIs. Existing
+production defaults retain their earlier qualification limits.
 
-Use VigilODE::solve_sparse with Jacobian::SparseJvp and a full, correct
-sparsity declaration across all states in the modeled domain. Compressed
-columns can alias omitted couplings; a nonlinear or incorrect JVP may return
-success without the expected accuracy. At representative states independently
-check individual columns or directional derivatives, with boundary/seam probes;
-prefer analytic/AD comparison, or a finite difference step ladder with error
-scales appropriate to cancellation. A random direction is a useful screen, not
-proof that every structural entry is present. Do not interpret successful
-solver return as validation of the model, JVP or sparsity declaration.
+## Reproduce a packaged native consumer
 
-The separable preconditioner is an approximate solver aid, not the physical
-operator. Actual JVP residual checks remain; bad shifts can cause rejection.
-Check returned status, final time, and failure prefix, and independently compare
-accuracy when changing models. Nonzero allocation is normal on the sparse route;
-memory use grows with factor storage. No hard real-time guarantee.
+Use Rust 1.94.1 and Cargo 1.94.1. After verifying the archive against its external
+receipt, run from the extracted workspace:
 
-Use the bundled offline instructions; run the existing scoped_endpoint_quickstart
-and new r2_preview_quickstart. The latter exercises the actual new opt-in public
-consumer and migration pattern. RC2 remains the recommended rollback:
-restore exact v0.2.0-scoped-rc2 package; do not overwrite it or mix source/lock
-between versions. Experimental preview does not claim RC2 replacement or stable
-production support.
+```bash
+cargo metadata --locked --offline --format-version 1 --no-deps
+cargo test --locked --offline -p vigilode --test release_prep_native_contracts -- --test-threads=1
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 RAYON_NUM_THREADS=1 \
+  cargo run --locked --offline --profile measurement -p vigilode --example rdi_evo_wave06 -- run IMEX-5 w6-ss03-cc02 plain fresh 3e-6
+```
+
+Offline operation requires the locked dependency artifacts already present in
+the local Cargo cache. The candidate does not vendor them. Standard Cargo
+dependency resolution can populate that cache in an authorized network
+environment.
+
+The example uses a real native public consumer and emits requested states,
+completion status and work metadata. Its output is an execution record; a
+performance comparison requires the paired harness and independent reference.
+
+## Choose by the declared problem
+
+| Path | Required contract | Current evidence limit |
+|---|---|---|
+| W6-C1 | Checked periodic fixed linear operator in 1D/2D/3D; nonlinear RHS; no derivative permission | Scoped geometry, full-cost overhead remains case dependent |
+| W6-C2 | Fixed L shifted solve plus nonlinear JVP; explicit request of dense samples | No general fifth-order or certified interior-error claim |
+| W6-C3 | Full JVP; explicit resolvent assumptions where bounds are interpreted | B_dual is a frozen-model diagnostic for general nonlinear/time-dependent problems |
+| Protected RODAS5P / DOPRI / Auto | Existing Problem/Options/derivative contracts | Unchanged default routing and prior scope |
+
+Fixed-L APIs reject a backend that declares time dependence. Supply the exact
+requested endpoint values and sorted representable interior times (duplicates are allowed).
+Strict maximum-step policy may be impossible at a large epoch if its cap is
+below one representable clock step; an explicit failure is the correct result.
+Do not reinterpret partial output as a completed solution.
+
+Workspace reuse does not transfer ownership of a backend's factorization.
+Every supplied backend remains responsible for its own preparation/cache.
+
+## Provenance and rollback
+
+Use tools/vigilode_release/paired_benchmark.py for new raw-pair runs in a pinned
+Git checkout. The source archive has no .git directory; its offline verify
+subcommand can replay an included run without Git or a native binary.
+Do not import the historical W6 summary-only ledger as raw timing evidence.
+Use tools/vigilode_release/source_archive.py to verify source-archive payloads.
+A valid payload hash alone is not an execution or scientific qualification.
+
+Rollback is to the preserved f02d91fdcac409914fcef4bf66651e83559d8b45 research
+checkpoint or an earlier explicitly supported version, retaining all experiment
+evidence. There is no data migration or production-default activation.

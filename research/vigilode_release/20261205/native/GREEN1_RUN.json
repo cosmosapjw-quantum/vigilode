@@ -1,0 +1,59 @@
+{
+  "phase": "GREEN1",
+  "utc": "2026-12-05T02:42:24.883158+00:00",
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-release-prep-20261205",
+  "base_commit": "f02d91fdcac409914fcef4bf66651e83559d8b45",
+  "env": {
+    "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261205-release-prep/build-target",
+    "CARGO_BUILD_JOBS": "2",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "RAYON_NUM_THREADS": "1",
+    "RUST_TEST_THREADS": "1"
+  },
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "vigilode",
+        "--no-run",
+        "--message-format=json",
+        "--test",
+        "release_prep_native_contracts"
+      ],
+      "timeout_seconds": 900,
+      "exit_code": 0,
+      "wall_seconds": 61.88943832498626
+    },
+    {
+      "command": [
+        "/home/cosmosapjw/vigilode-preserved/20261205-release-prep/build-target/release/deps/release_prep_native_contracts-4a9ba3ce58b8f671",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "timeout_seconds": 300,
+      "exit_code": 0,
+      "wall_seconds": 0.007784630986861885
+    }
+  ],
+  "sources": {
+    "crates/vigilode/src/evo_wave04.rs": "61efe99b1e299cbd8ec4f9f4245080038b59639fd1b873afba80bed5984c6f0f",
+    "crates/vigilode/src/evo_wave05.rs": "9b1b76a43bccf243dcfeaa311d2802e4a87f93b3ff7527b61051086005ff9533",
+    "crates/vigilode/src/evo_wave06.rs": "83af6861cf35ee8d5754e40341c82f694a954fd221c5cfe084997597420deb3b",
+    "crates/rodas5p-integrators/src/output.rs": "0df51429bd5ec27a86192ebe246af8248a1dfb53012c8cb75f4210ededee56b2",
+    "crates/rodas5p-integrators/src/lib.rs": "cf722a1d8b3b8c70e50e84063c4d8590d2e194c15d7580476fc54e8a68e2c34f",
+    "crates/vigilode/tests/release_prep_native_contracts.rs": "351efb35ee8b6c1064c6e0beae97087fa09bdb687cfe35875271c2d50cbeb8be"
+  },
+  "binaries": {
+    "release_prep_native_contracts": {
+      "path": "/home/cosmosapjw/vigilode-preserved/20261205-release-prep/build-target/release/deps/release_prep_native_contracts-4a9ba3ce58b8f671",
+      "sha256": "23aa4ef9ea0b014861f6c0e3b16367ad5012fd59440f8f505b79127fd8a44ac8"
+    }
+  }
+}

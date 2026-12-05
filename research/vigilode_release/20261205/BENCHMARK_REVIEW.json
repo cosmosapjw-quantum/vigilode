@@ -1,0 +1,104 @@
+{
+  "schema": "vigilode.release.benchmark-review.v1",
+  "date_kst": "2026-12-05",
+  "reviewed_head": "f02d91fdcac409914fcef4bf66651e83559d8b45",
+  "read_only_historical_review": true,
+  "old_files_mutated": false,
+  "verdict": "Preserve scoped research conclusions; quarantine W6 aggregate-only learning rows; qualify only new bounded raw-pair evidence",
+  "findings": [
+    {
+      "id": "B-P1-01",
+      "priority": "P1",
+      "kind": "implementation_evidence_preservation",
+      "status": "implementation-verified",
+      "claim": "W6 replaces 15 actual paired observations with one pair of separate medians",
+      "sources": [
+        "research/vigilode_evolution/wave06/campaigns/run_wave06_c8a_train.py:221-251,289-293",
+        "research/vigilode_evolution/wave06/campaigns/run_wave06_c8b_fresh_and_external.py:374-400,426-429",
+        "research/vigilode_evolution/wave06/ledgers/performance.jsonl:23",
+        "tools/mathharness_vigilode/mathharness_vigilode/evidence.py:72-79"
+      ],
+      "affected_rows": 62,
+      "max_relative_ratio_difference": 0.25254753385714135,
+      "witness": {
+        "case": "IMEX-5",
+        "candidate": "w6-rl02-dd12",
+        "baseline": "rl-seed",
+        "target": 0.000001,
+        "lifecycle": "fresh",
+        "summary_paired_median": 1.5324765365962505,
+        "ledger_ratio_of_medians": 1.1454533665849342
+      },
+      "repair": "Immutable historical quarantine plus new raw-block harness; missing historic raw data are not reconstructed."
+    },
+    {
+      "id": "B-P2-01",
+      "priority": "P2",
+      "kind": "claim_scope",
+      "claim": "External target attainment is not 1.25 same-error matching",
+      "sources": [
+        "research/vigilode_evolution/wave06/campaigns/run_wave06_c8b_fresh_and_external.py:619-656",
+        "research/vigilode_evolution/wave06/campaigns/C8_EXTERNAL_COMPARISON.json:304"
+      ],
+      "witness": {
+        "case": "FC02",
+        "native_c3_error": 1.2060106258834762e-8,
+        "scipy_radau_error": 6.966070101811344e-7
+      },
+      "repair": "Label per-arm target attainment and derivative permissions; do not infer external same-error speed ranking."
+    },
+    {
+      "id": "B-P2-02",
+      "priority": "P2",
+      "kind": "cache_provenance",
+      "claim": "W6 resume cache keys omit source/binary/reference/output identities",
+      "sources": [
+        "research/vigilode_evolution/wave06/campaigns/run_wave06_c8a_train.py:318-355,431-457"
+      ],
+      "actual_stale_historical_reuse_proven": false,
+      "repair": "New source/binary/reference/plan/output/permission fingerprint and fresh output directory."
+    },
+    {
+      "id": "B-P2-03",
+      "priority": "P2",
+      "kind": "population",
+      "claim": "Repeated target labels share physical measured cells; unmatched holdout pair rows omit lifecycle",
+      "repair": "Report 180 requested/121 matched specs,208 unique C8A cells,54 unique official cells; C8B26/28 matched pairs,52 measured lifecycle cells."
+    },
+    {
+      "id": "B-P2-04",
+      "priority": "P2",
+      "kind": "holdout_claim",
+      "claim": "Fresh specs are explicitly enumerated; FRESH_SEED does not generate them",
+      "sources": [
+        "research/vigilode_evolution/wave06/campaigns/run_wave06_c8b_fresh_and_external.py:95-191"
+      ],
+      "observed_holdout_learning_ledger_rows": 0,
+      "repair": "Use post-freeze six-case confirmation wording; separate frozen-rtol transfer from subsequent error-grid matching."
+    },
+    {
+      "id": "B-P2-05",
+      "priority": "P2",
+      "kind": "authority_mapping",
+      "claim": "W6 original-G0 seven-item checklist omits original Newton/depth/fallback criteria and adds other gates",
+      "sources": [
+        "8985ad6299ef34ca155b693302e801f69112b8ec:research/generic_vectorized_jf_v1/00_SCOPE_LOCK_KO.md",
+        "research/vigilode_evolution/wave06/campaigns/run_wave06_c8b_fresh_and_external.py:663-692"
+      ],
+      "original_negative_verdict_unchanged": true,
+      "repair": "Add exact original-contract status mapping; never relabel unmeasured criteria as passed."
+    }
+  ],
+  "release_eligible_scope": [
+    "Existing W1-W5 paired train observations remain diagnostic records with 15 raw pairs each.",
+    "W6 frozen-transfer confirmation records48 successes attaining target and18 unsupported cases; no population generalization.",
+    "External archive physical trajectories and repetitions are independently replayable.",
+    "New two-pair execution can qualify provenance, same-error gate, and raw aggregation only."
+  ],
+  "blocked_or_unresolved": [
+    "W6 historic bootstrap/paired statistics cannot be independently reconstructed from preserved aggregate-only files.",
+    "No universal solver/G0 qualification or production default change.",
+    "No broad external same-error ranking.",
+    "Build receipt is a workspace source binding plus recorded command/log/toolchain, not a hermetic dependency guarantee."
+  ]
+}

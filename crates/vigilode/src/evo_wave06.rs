@@ -5,14 +5,14 @@
 //!
 //! Composes the surviving compatible mechanisms from Waves 1–5 across all three VigilODE
 //! derivative-permission tiers while preserving zero hot-loop heap allocations (`VG-1`),
-//! sound outward `directed::Interval` bounds, transactional rejection, and `R3-TIME-01`
+//! outward `directed::Interval` arithmetic reconstruction widths, transactional rejection, and `R3-TIME-01`
 //! clock guards:
 //! - `W6-C1` (`ComposedPeriodicAffineImexWorkspace`): `SHIFTED_STRUCTURE #03`
 //!   (`ShiftedStructureCheckedPeriodicLinear`, 1D/2D/3D Shewchuk TwoSum-verified periodic
 //!   Fourier shift) composed with `W5 CAUSAL_CHART CC-02` (`CausalAffineChartWorkspace`,
 //!   `2 apply_l/step`, `derivative_permission = "forbidden"`).
 //! - `W6-C2` (`ComposedResidualQuinticWorkspace`): `RESIDUAL_LIFT #02` (2-sweep `omega = 1`
-//!   original 8-stage RODAS5P state-unit residual lift over any `&mut dyn ImexStiffLinear`:
+//!   original 8-stage RODAS5P state-unit residual lift over a time-independent `ImexStiffLinear`:
 //!   `SparseDirect`, `#03` Fourier, or `#11` tridiagonal band) composed with `DENSE_DEFECT #12`
 //!   lazy interior-only `W_0`-double-resolvent quintic lift (`0` extra factorizations, `0` extra
 //!   `J_N` JVPs, `interior_control = "off"`, `derivative_permission = "split_L_plus_nonlinear_jvp"`).
@@ -20,7 +20,14 @@
 //!   raw-`U` RODAS5P (`BorrowedShiftedJvp` + `StagedGmresWorkspace`) composing `W5 GOAL_CONSTRAINT GC-06`
 //!   (`8x8` discrete-stage adjoint Krylov tolerances + causal multi-stage `B_dual` fallback) with
 //!   `DENSE_DEFECT #12` `W`-filtered midpoint control + lazy interior-only `E_{1/2}^{(2)}` quintic lift
-//!   and outward Krylov lift majorant `B_{lift,krylov}`.
+//!   and a conditional solve-residual lift diagnostic `B_{lift,krylov}`.
+//!
+//! `B_dual` uses a supplied frozen-J majorant model. It omits the stage-Jacobian variation
+//! `Df(t_i,Y_i) - J_0`; a resolvent norm bound alone cannot certify general nonlinear or
+//! time-dependent stage-error transport. The allocation/fallback remains an experimental
+//! policy. `B_{lift,krylov}` addresses the two lift solves conditional on the supplied gain
+//! and residual bounds, not stage propagation, truncation error or the exact ODE trajectory.
+//! The outward polynomial widths similarly enclose arithmetic evaluation only.
 //!
 //! Research opt-in only. Does not alter VigilODE production defaults or original G0 criteria.
 
@@ -38,7 +45,8 @@ use rodas5p_core::{
 use rodas5p_integrators::{
     AdaptiveControllerState, AdaptiveFailureKind, AdaptiveStepConfig, DriverPartial,
     DriverStopReason, ImexSplitProblem, ImexStiffLinear, OdeProblem, SparseLinearPart,
-    evo_wave03::quartic_value_and_derivative_at, rodas_next_step_after_attempt,
+    evo_wave03::quartic_value_and_derivative_at, represented_adaptive_end_step,
+    rodas_next_step_after_attempt,
 };
 use rodas5p_krylov::{StagedGmresConfig, StagedGmresWorkspace, solve_staged_gmres};
 use serde::Serialize;
@@ -110,32 +118,6 @@ fn book_retryable_failure(kind: AdaptiveFailureKind, counters: &mut WorkCounters
     }
 }
 
-#[inline(always)]
-fn endpoint_match_tol(anchor: f64, span: f64) -> f64 {
-    let base = 64.0 * f64::EPSILON * anchor.abs().max(1.0);
-    if span > 0.0 {
-        base.min(0.25 * span)
-    } else {
-        base
-    }
-}
-
-#[inline(always)]
-fn landing_step(t: f64, tf: f64, h: f64) -> (f64, f64) {
-    let rem = tf - t;
-    let landing_tol = 8.0 * f64::EPSILON * tf.abs().max(t.abs()).max(1.0);
-    if h >= rem || (rem - h) <= landing_tol {
-        (tf, rem)
-    } else {
-        let t_next = t + h;
-        if t_next >= tf || (tf - t_next) <= landing_tol {
-            (tf, rem)
-        } else {
-            (t_next, t_next - t)
-        }
-    }
-}
-
 fn validate_requested_times(t0: f64, tf: f64, requested_times: &[f64]) -> CoreResult<()> {
     if !t0.is_finite() || !tf.is_finite() || tf < t0 {
         return Err(CoreError::InvalidInput(
@@ -147,24 +129,21 @@ fn validate_requested_times(t0: f64, tf: f64, requested_times: &[f64]) -> CoreRe
             "requested_times must be non-empty".into(),
         ));
     }
-    let span = tf - t0;
-    let tol0 = endpoint_match_tol(t0, span);
-    let tolf = endpoint_match_tol(tf, span);
     let mut prev = f64::NEG_INFINITY;
     for &tq in requested_times {
-        if !tq.is_finite() || tq < t0 - tol0 || tq > tf + tolf || tq < prev {
+        if !tq.is_finite() || tq < t0 || tq > tf || tq < prev {
             return Err(CoreError::InvalidInput(
                 "requested_times must be finite, sorted ascending, and within [t0, tf]".into(),
             ));
         }
         prev = tq;
     }
-    if (requested_times[0] - t0).abs() > tol0 {
+    if requested_times[0] != t0 {
         return Err(CoreError::InvalidInput(
             "requested_times[0] must match t0".into(),
         ));
     }
-    if (requested_times[requested_times.len() - 1] - tf).abs() > tolf {
+    if requested_times[requested_times.len() - 1] != tf {
         return Err(CoreError::InvalidInput(
             "requested_times[last] must match tf".into(),
         ));
@@ -281,22 +260,15 @@ fn outward_quartic_width(
 }
 
 #[inline(always)]
-fn has_interior_sample(
-    requested_times: &[f64],
-    next_sample: usize,
-    t: f64,
-    t_next: f64,
-    tf: f64,
-    tolf: f64,
-) -> bool {
+fn has_interior_sample(requested_times: &[f64], next_sample: usize, t: f64, t_next: f64) -> bool {
     let mut scan = next_sample;
-    let upper = t_next + if t_next == tf { tolf } else { 0.0 };
+    let upper = t_next;
     while scan < requested_times.len() {
         let tq = requested_times[scan];
         if tq > upper {
             break;
         }
-        let is_end = ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next;
+        let is_end = tq == t_next;
         let is_start = tq <= t;
         if !is_end && !is_start {
             return true;
@@ -610,7 +582,8 @@ pub struct ComposedResidualQuinticStats {
     pub lazy_interior_lift_steps: usize,
     /// Number of `W_0` back-solves used for interior quintic lift (`2 * lazy_interior_lift_steps`).
     pub lazy_interior_w0_solves: usize,
-    /// Maximum outward interval full width across emitted interior samples.
+    /// Maximum outward arithmetic reconstruction width for emitted stored-polynomial samples.
+    /// Does not enclose the exact ODE solution or include truncation error.
     pub max_outward_dense_width: f64,
     /// Number of sweep-divergence step rejections.
     pub sweep_divergence_rejections: usize,
@@ -759,8 +732,8 @@ impl ComposedResidualQuinticWorkspace {
         } else {
             self.ft0_buf.fill(0.0);
         }
-        // Always delegate to linear.prepare_shifted (all backends cache shift_bits internally
-        // and fail closed on swaps, time-dependent L(t), or failed prepares — C9 MAJOR-1).
+        // The admitted fixed-L backend owns its preparation/cache identity across calls.
+        // Always delegate, including backend swaps and retries after a failed prepare.
         linear.prepare_shifted(t, shift, counters)?;
         let tol_factor = (self.config.linear_rtol_factor * rtol).clamp(1.0e-13, 1.0e-6);
 
@@ -972,6 +945,12 @@ impl ComposedResidualQuinticWorkspace {
                     .into(),
             ));
         }
+        if !linear.is_time_independent() {
+            return Err(CoreError::InvalidInput(
+                "ComposedResidualQuinticWorkspace requires a time-independent linear operator"
+                    .into(),
+            ));
+        }
         if self.config.sweeps > 0 && problem.nonlinear_jvp.is_none() {
             return Err(CoreError::InvalidInput(
                 "W6-C2 with sweeps > 0 requires nonlinear JVP callback".into(),
@@ -1044,6 +1023,12 @@ impl ComposedResidualQuinticWorkspace {
                 "ComposedResidualQuinticWorkspace dimension mismatch".into(),
             ));
         }
+        if !linear.is_time_independent() {
+            return Err(CoreError::InvalidInput(
+                "ComposedResidualQuinticWorkspace requires a time-independent linear operator"
+                    .into(),
+            ));
+        }
         if self.config.sweeps > 0 && problem.nonlinear_jvp.is_none() {
             return Err(CoreError::InvalidInput(
                 "W6-C2 with sweeps > 0 requires supplied nonlinear JVP callback".into(),
@@ -1069,10 +1054,8 @@ impl ComposedResidualQuinticWorkspace {
 
         self.y_cur.copy_from_slice(y0);
         let span = tf - t0;
-        let tol0 = endpoint_match_tol(t0, span);
-        let tolf = endpoint_match_tol(tf, span);
         let mut next_sample = 0_usize;
-        while next_sample < requested_times.len() && requested_times[next_sample] <= t0 + tol0 {
+        while next_sample < requested_times.len() && requested_times[next_sample] == t0 {
             out_states[next_sample].copy_from_slice(&self.y_cur);
             next_sample += 1;
             stats.emitted_samples += 1;
@@ -1086,15 +1069,27 @@ impl ComposedResidualQuinticWorkspace {
         } else {
             0.0
         };
+        let mut last_rejected_step = None;
         let mut stop_reason: Option<DriverStopReason> = None;
         let mut last_failure: Option<AdaptiveFailureKind> = None;
 
         while t < tf && stats.attempts < adaptive.max_attempts {
-            let (t_next, step_h) = landing_step(t, tf, h);
-            if !(step_h > 0.0 && t_next > t) {
-                stop_reason = Some(DriverStopReason::MinimumStep);
-                break;
-            }
+            let step_h = match represented_adaptive_end_step(t, h, tf, adaptive, last_rejected_step)
+            {
+                Ok(Some(step)) => step,
+                Err(CoreError::InvalidInput(_)) if stats.attempts > 0 => {
+                    // Clock exhaustion after charged work is a preserved partial result.
+                    stop_reason = Some(DriverStopReason::MinimumStep);
+                    break;
+                }
+                Ok(None) => {
+                    stop_reason = Some(DriverStopReason::MinimumStep);
+                    break;
+                }
+                Err(error) => return Err(error),
+            };
+            let t_next = t + step_h;
+            last_rejected_step = Some(step_h);
             stats.attempts += 1;
 
             let attempt = self.try_step_internal(
@@ -1131,8 +1126,7 @@ impl ComposedResidualQuinticWorkspace {
 
             if err.is_finite() && err <= 1.0 {
                 // Lazy interior-only W_0-double-resolvent quintic lift + two-phase transactional output commit.
-                let has_int =
-                    has_interior_sample(requested_times, next_sample, t, t_next, tf, tolf);
+                let has_int = has_interior_sample(requested_times, next_sample, t, t_next);
                 let do_lift = self.config.enable_quintic_lift && has_int;
                 let emit_res: AttemptResult<(usize, f64, bool)> = (|| {
                     if do_lift {
@@ -1205,14 +1199,14 @@ impl ComposedResidualQuinticWorkspace {
                     // Phase A: verify every sample and outward interval width before mutating out_states.
                     let mut count = 0_usize;
                     let mut step_max_width = 0.0_f64;
-                    let upper = t_next + if t_next == tf { tolf } else { 0.0 };
+                    let upper = t_next;
                     while next_sample + count < requested_times.len() {
                         let idx = next_sample + count;
                         let tq = requested_times[idx];
                         if tq > upper {
                             break;
                         }
-                        let is_end = ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next;
+                        let is_end = tq == t_next;
                         let is_start = tq <= t;
                         if !is_end && !is_start {
                             let theta = ((tq - t) / step_h).clamp(0.0, 1.0);
@@ -1273,7 +1267,7 @@ impl ComposedResidualQuinticWorkspace {
                     for offset in 0..count {
                         let idx = next_sample + offset;
                         let tq = requested_times[idx];
-                        let is_end = ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next;
+                        let is_end = tq == t_next;
                         let is_start = tq <= t;
                         if is_end {
                             out_states[idx].copy_from_slice(&self.y_trial);
@@ -1332,6 +1326,7 @@ impl ComposedResidualQuinticWorkspace {
 
                 self.y_cur.copy_from_slice(&self.y_trial);
                 t = t_next;
+                last_rejected_step = None;
                 last_failure = None;
                 next_sample += staged_count;
                 stats.emitted_samples += staged_count;
@@ -1498,7 +1493,8 @@ pub struct ComposedJvpDiscreteQuinticConfig {
     pub gmres_restart: usize,
     /// Maximum GMRES iterations per linear solve.
     pub gmres_max_iters: usize,
-    /// Assumed dissipative resolvent bound `kappa >= ||W^{-1}||_2` for `B_dual` and `B_{lift,krylov}`.
+    /// Caller-supplied resolvent gain `kappa >= ||W^{-1}||_2` for the frozen-J diagnostics.
+    /// Not verified here; it does not bound stage-Jacobian variation or certify nonlinear transport.
     pub resolvent_kappa: f64,
     /// Dual-budget safety factor `theta_dual`.
     pub dual_budget_fraction: f64,
@@ -1606,11 +1602,14 @@ pub struct ComposedJvpDiscreteQuinticStats {
     pub interior_control_rejections: usize,
     /// Number of causal multi-stage `B_dual` fallback tightenings triggered.
     pub dual_fallback_triggers: usize,
-    /// Maximum certified outward Krylov lift perturbation bound `B_{lift,krylov}`.
+    /// Conditional two-solve residual-lift diagnostic `B_{lift,krylov}`.
+    /// Requires valid supplied resolvent/residual bounds; excludes stage and ODE truncation error.
     pub max_krylov_lift_majorant: f64,
-    /// Maximum outward dual stage residual transport bound `B_dual`.
+    /// Maximum model-conditional frozen-J residual-transport diagnostic `B_dual`.
+    /// Omits nonlinear/time-dependent stage-Jacobian variation; not a general certificate.
     pub max_dual_transport_bound: f64,
-    /// Maximum outward interval full width across emitted interior samples.
+    /// Maximum outward arithmetic reconstruction width for emitted stored-polynomial samples.
+    /// Does not enclose the exact ODE solution or include truncation error.
     pub max_outward_dense_width: f64,
     /// Total stage GMRES solves executed.
     pub stage_solves: usize,
@@ -1894,10 +1893,8 @@ impl ComposedJvpDiscreteQuinticWorkspace {
 
         self.y_cur.copy_from_slice(y0);
         let span = tf - t0;
-        let tol0 = endpoint_match_tol(t0, span);
-        let tolf = endpoint_match_tol(tf, span);
         let mut next_sample = 0_usize;
-        while next_sample < requested_times.len() && requested_times[next_sample] <= t0 + tol0 {
+        while next_sample < requested_times.len() && requested_times[next_sample] == t0 {
             out_states[next_sample].copy_from_slice(&self.y_cur);
             next_sample += 1;
             stats.emitted_samples += 1;
@@ -1912,6 +1909,7 @@ impl ComposedJvpDiscreteQuinticWorkspace {
             0.0
         };
         let mut fresh_state = false;
+        let mut last_rejected_step = None;
         let mut stop_reason: Option<DriverStopReason> = None;
         let mut last_failure: Option<AdaptiveFailureKind> = None;
         let sqrt_n = (n as f64).sqrt();
@@ -1919,13 +1917,24 @@ impl ComposedJvpDiscreteQuinticWorkspace {
         let max_cols = self.config.gmres_max_iters.max(cols);
 
         while t < tf && stats.attempts < adaptive.max_attempts {
-            let (t_next, step_h) = landing_step(t, tf, h);
-            if !(step_h > 0.0 && t_next > t) {
-                stop_reason = Some(DriverStopReason::MinimumStep);
-                break;
-            }
+            let step_h = match represented_adaptive_end_step(t, h, tf, adaptive, last_rejected_step)
+            {
+                Ok(Some(step)) => step,
+                Err(CoreError::InvalidInput(_)) if stats.attempts > 0 => {
+                    // Clock exhaustion after charged work is a preserved partial result.
+                    stop_reason = Some(DriverStopReason::MinimumStep);
+                    break;
+                }
+                Ok(None) => {
+                    stop_reason = Some(DriverStopReason::MinimumStep);
+                    break;
+                }
+                Err(error) => return Err(error),
+            };
+            let t_next = t + step_h;
+            last_rejected_step = Some(step_h);
             stats.attempts += 1;
-            let has_int = has_interior_sample(requested_times, next_sample, t, t_next, tf, tolf);
+            let has_int = has_interior_sample(requested_times, next_sample, t, t_next);
 
             let step_res: AttemptResult<(f64, f64, f64, f64, f64, u64)> = (|| {
                 if !fresh_state {
@@ -1992,7 +2001,7 @@ impl ComposedJvpDiscreteQuinticWorkspace {
                     self.u[i * n..(i + 1) * n].copy_from_slice(&self.stage_sol);
                 }
 
-                // Outward discrete-stage dual residual transport majorant B_dual + causal fallback.
+                // Frozen-J model diagnostic B_dual + causal fallback; no general nonlinear certificate.
                 let mut b_dual = 0.0_f64;
                 for (&om_i, &rn_i) in self.stage_omega.iter().zip(stage_res_norms.iter()) {
                     let term = mul_up(om_i, rn_i)?;
@@ -2240,14 +2249,14 @@ impl ComposedJvpDiscreteQuinticWorkspace {
                     // Phase A: verify every sample and outward interval width before mutating out_states.
                     let mut count = 0_usize;
                     let mut step_max_width = 0.0_f64;
-                    let upper = t_next + if t_next == tf { tolf } else { 0.0 };
+                    let upper = t_next;
                     while next_sample + count < requested_times.len() {
                         let idx = next_sample + count;
                         let tq = requested_times[idx];
                         if tq > upper {
                             break;
                         }
-                        let is_end = ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next;
+                        let is_end = tq == t_next;
                         let is_start = tq <= t;
                         if !is_end && !is_start {
                             let theta = ((tq - t) / step_h).clamp(0.0, 1.0);
@@ -2308,7 +2317,7 @@ impl ComposedJvpDiscreteQuinticWorkspace {
                     for offset in 0..count {
                         let idx = next_sample + offset;
                         let tq = requested_times[idx];
-                        let is_end = ((tq - t_next).abs() <= tolf && t_next == tf) || tq >= t_next;
+                        let is_end = tq == t_next;
                         let is_start = tq <= t;
                         if is_end {
                             out_states[idx].copy_from_slice(&self.y_new);
@@ -2367,6 +2376,7 @@ impl ComposedJvpDiscreteQuinticWorkspace {
 
                 self.y_cur.copy_from_slice(&self.y_new);
                 t = t_next;
+                last_rejected_step = None;
                 fresh_state = false;
                 last_failure = None;
                 next_sample += staged_count;

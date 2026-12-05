@@ -1,3 +1,11 @@
+# Active release preparation (2026-12-05 Asia/Seoul)
+
+Read RELEASE_SSOT.json and RELEASE_SSOT.md first for the current request. Local W1–W6 completed at f02d91fdcac409914fcef4bf66651e83559d8b45; the finite plan is exhausted and there is no wave07. The explicitly requested VIGILODE-REL-PREP-20261205 unit reviews and repairs this result for the 0.3.0-exp.2 experimental source candidate. Its frozen R1–R10 contract and current evidence are under research/vigilode_release/20261205/. Historical execution pointers below are superseded for this release-preparation unit.
+
+Preserve frozen history and original G0. W6 performance ledger has62 summary-only rows and is excluded from current release learning/promotion; use the new raw-pair admission/replay tool. Mathematical errata narrow the claimed C2 resolvent theorem and C3 nonlinear certificate. No automatic production-default promotion, new wave or official tag/release. Current normal research commit/push/readback and preservation authorization continues.
+
+---
+
 # Active VigilODE evolution research (2026-12-04 KST)
 
 For the explicitly authorized cost/accuracy and fusion/coevolution research line, use EVOLUTION_SSOT.json, EVOLUTION_SSOT.md, docs/plans/2026-12-04-vigilode-evolution.md and research/vigilode_evolution/HANDOFF_PROMPT_KO.txt. P0 computations are complete; wave01 is prepared but unexecuted and the next actual stage is R1. Execute one selected finite wave through R1–R10 then C1–C10, at most3 native implementations, then checkpoint and stop. Do not revive historical RDI/DUAL/FRG graphs, lower G0, expand to wave7, change production defaults or release authority. All prior failures/raw records and source pins remain evidence. Use actual consumers, same-error/full-cost comparisons, independent witness counts, one complementary review, and no holdout learning. Source presence or prepared proposals are not scientific success. Existing host access/approval controls remain authoritative.

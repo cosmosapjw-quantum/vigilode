@@ -1,42 +1,62 @@
-# VigilODE 0.3.0-exp.1 (unpublished experimental preview candidate)
+# VigilODE 0.3.0-exp.2 — experimental source candidate
 
-This is a separate experimental source candidate, not a replacement for RC2 and
-not an approved release or general G0 qualification. Original RC2 remains
-available unchanged. All changes in this candidate relative to R2 N06 are
-versioning, documentation, test/consumer examples and packaged reference data,
-not new solver algorithms or default-route changes.
+This candidate consolidates the completed finite W1–W6 research program and the
+2026-12-05 release-preparation repairs. It remains opt-in. Original G0 is
+unachieved, and general production qualification is HOLD. No automatic route
+selection or protected solver coefficients change. The earlier exp.1 notes are
+preserved under archive/0.3.0-exp.1/.
 
-## Scope
-- Opt-in sparse direct for identity-mass semidiscrete 2D sphere endpoint problems
-  with a declared correct structural pattern and exact deterministic linear JVP.
-- Cartesian periodic and sphere sparsity-pattern construction, within tested
-  geometries. Pattern construction is not a universal solver qualification.
-- Opt-in separable right-preconditioned matrix-free sphere endpoint path,
-  with its true residual check, not a guarantee of speed or global error.
-- Six-colour assembly, registry adapters and FRG/low-depth/affine assets remain
-  experimental/research-only; no automatic activation. No continuum spatial
-  convergence, general 3D speed, opaque-JVP or external-solver superiority claim.
+## Included research paths
 
-The independent audit at 3f274dca11fa2766595ce6e15fe2fd120d7c7fc1 reports four
-matched rows on one 2D sphere model against RC2's supported declared-pattern
-banded path, CPU ratios 6.9–13.2 and instruction ratios 7.7–14.0 in the measurement
-profile on one host. That is separate audit evidence, not N06 qualification or
-a performance promise for this release-profile package. N06 remains 0/4 matched,
-0/70 qualified; original C1/C2/C7 spatial failures and original G0 remain.
-Sparse direct assembles a Jacobian; it is outside the original Jacobian-free G0.
+- W6-C1: checked periodic Fourier 1D/2D/3D shifted structure with the causal
+  affine IMEX chart. Its derivative permission is forbidden; geometry and
+  fixed-operator declarations are checked.
+- W6-C2: two-sweep residual lift with a requested-interior double-resolvent
+  quintic correction. It requires fixed L and a declared nonlinear JVP.
+  The correction degree and special PR observations do not establish a
+  general fifth-order method.
+- W6-C3: full-JVP RODAS5P with stage-budget allocation and requested-interior
+  quintic correction. Explicit Jacobian construction remains absent in this
+  path. Its frozen-J B_dual budget is a model-conditional diagnostic; it is
+  not a general nonlinear stage-error certificate or exact-solution enclosure.
+- Earlier opt-in W1–W5 components remain available with their original domains
+  and failure records. Their historical measurements are not newly requalified.
 
-## Migration from RC2
-The pre-1.0 minor version increases from 0.2.0 to 0.3.0-exp.1 because source
-compatibility was broken in UC-C4/UC-P3. Workspace crates inheriting the version
-and their lock entries change together. No registry publication. In particular:
-- MethodParams has added fields. Prefer MethodParams::default() and set named
-  fields or use struct update syntax. Old two-field literals no longer compile.
-- MethodOutputGrid includes AcceptedStepsWithoutInitial and CommittedWindows;
-  an old exhaustive match must account for actual variants (or a wildcard).
-- Public enums/output structs are not uniformly non-exhaustive; inspect actual
-  declarations. This preview does not promise complete API source compatibility.
-- SparseJvp and solve_sparse document the caller's full-domain sparsity and
-  derivative correctness obligations. Numeric LU can allocate after warmup.
-- Default banded/matrix-free selection is unchanged; request sparse explicitly.
-- A poor preconditioner can cause rejected attempts or failure. Check status.
-See USER_CONTRACT.md for a runnable example and scope/rollback.
+## Release-preparation repair scope
+
+The current contract covers exact requested-time classification, represented
+maximum-step policy, backend preparation on workspace reuse, refusal of
+time-dependent L in fixed-L APIs, and large-epoch cofactor calibration. Actual
+RED/GREEN results are recorded in the release report and native logs. Users
+must inspect completion/partial status and charged work for every run.
+
+The additive mathematical erratum replaces the overbroad split-resolvent
+claim with a coercivity-dependent norm bound and separates solve-residual
+bounds from full dense-solution accuracy. It provides exact-rational witnesses
+for both the slow-mode counterexample and nonlinear stage-transport limitation.
+
+## Evidence limits
+
+The W6 performance ledger contains 62 historical summary-only rows: two
+separate medians were stored as one pair. The original 15 AB/BA observations
+cannot be recovered from that ledger. These rows are quarantined from release
+learning/promotion, with original bytes retained. New bounded comparisons
+preserve every raw pair, source/binary/reference identities and replayable
+bootstrap calculations. Shared-host timing authority remains diagnostic_only.
+
+The external 16-job archive verifies 14 successful jobs, one unsupported case,
+and one timeout; five jobs achieved the 1e-6 target. Different errors below a
+common target are not a same-error speed comparison. Post-freeze FC01–FC06
+confirmation is distinct from a randomly generated blind holdout.
+
+## Distribution and remaining release gates
+
+This is a whole-workspace source archive with Cargo.lock and the pinned Rust
+1.94.1 toolchain declaration. Registry dependencies and toolchain binaries are
+not bundled. Path dependencies have no registry publication contract; no
+crates.io package is claimed.
+
+The external artifact receipt binds archive hash, manifest hash, exact Git
+commit/tree and payload hashes. The release report distinguishes focused local
+tests and archive restoration from the full production CI gate. Official
+tag/release and any general solver promotion remain separate decisions.

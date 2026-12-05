@@ -1,0 +1,142 @@
+{
+  "schema": "vigilode.release.benchmark-harness-handoff.v1",
+  "root": "/home/cosmosapjw/worktrees/vigilode-release-prep-20261205",
+  "candidate_version": "0.3.0-exp.2",
+  "native_executed_by_child": false,
+  "cargo_build_executed_by_child": false,
+  "immutable_historical_scope": "research/vigilode_evolution/wave01..wave06",
+  "frozen_plan": "research/vigilode_release/20261205/RELEASE_REPAIR_PAIR_PLAN.json",
+  "test_receipt": "research/vigilode_release/20261205/benchmark-review/UNIT_TESTS.json",
+  "quarantine_receipt": "research/vigilode_release/20261205/benchmark-review/W6_LEGACY_ADMISSION.json",
+  "sequence": [
+    {
+      "step": "freeze-source AFTER native fixes, C9 closure, and root EXEC commit",
+      "argv": [
+        "python3",
+        "-B",
+        "tools/vigilode_release/paired_benchmark.py",
+        "freeze-source",
+        "--root",
+        "/home/cosmosapjw/worktrees/vigilode-release-prep-20261205",
+        "--out",
+        "research/vigilode_release/20261205/benchmark/SOURCE_BEFORE_BUILD.json"
+      ]
+    },
+    {
+      "step": "root-owned real measurement build with fresh CARGO_TARGET_DIR; capture actual times, argv, env, log and exit code",
+      "environment": {
+        "CARGO_TARGET_DIR": "/home/cosmosapjw/worktrees/vigilode-release-prep-20261205/target/release-prep-measurement-20261205",
+        "CARGO_BUILD_JOBS": "2"
+      },
+      "argv": [
+        "cargo",
+        "build",
+        "--offline",
+        "--locked",
+        "--profile",
+        "measurement",
+        "-p",
+        "vigilode",
+        "--example",
+        "rdi_evo_wave06",
+        "--example",
+        "rdi_evo_wave06_alloc",
+        "-j",
+        "2"
+      ]
+    },
+    {
+      "step": "root writes actual build execution receipt",
+      "example_contract": {
+        "command": [
+          "cargo",
+          "build",
+          "--offline",
+          "--locked",
+          "--profile",
+          "measurement",
+          "-p",
+          "vigilode",
+          "--example",
+          "rdi_evo_wave06",
+          "--example",
+          "rdi_evo_wave06_alloc",
+          "-j",
+          "2"
+        ],
+        "cwd": "/home/cosmosapjw/worktrees/vigilode-release-prep-20261205",
+        "environment": {
+          "CARGO_TARGET_DIR": "/home/cosmosapjw/worktrees/vigilode-release-prep-20261205/target/release-prep-measurement-20261205",
+          "CARGO_BUILD_JOBS": "2"
+        },
+        "started_utc": "REPLACE_WITH_ACTUAL_OFFSET_TIMESTAMP",
+        "finished_utc": "REPLACE_WITH_ACTUAL_OFFSET_TIMESTAMP",
+        "exit_code": 0,
+        "log_path": "/home/cosmosapjw/worktrees/vigilode-release-prep-20261205/research/vigilode_release/20261205/benchmark/BUILD.log"
+      },
+      "file": "research/vigilode_release/20261205/benchmark/BUILD_EXECUTION.json",
+      "warning": "Example is a field contract, not a claim that a build ran. Only write exit_code=0 after actual success."
+    },
+    {
+      "step": "bind pre/post source, build log and fresh binaries",
+      "argv": [
+        "python3",
+        "-B",
+        "tools/vigilode_release/paired_benchmark.py",
+        "build-receipt",
+        "--root",
+        "/home/cosmosapjw/worktrees/vigilode-release-prep-20261205",
+        "--source",
+        "research/vigilode_release/20261205/benchmark/SOURCE_BEFORE_BUILD.json",
+        "--execution",
+        "research/vigilode_release/20261205/benchmark/BUILD_EXECUTION.json",
+        "--binary",
+        "/home/cosmosapjw/worktrees/vigilode-release-prep-20261205/target/release-prep-measurement-20261205/measurement/examples/rdi_evo_wave06",
+        "--alloc-binary",
+        "/home/cosmosapjw/worktrees/vigilode-release-prep-20261205/target/release-prep-measurement-20261205/measurement/examples/rdi_evo_wave06_alloc",
+        "--out",
+        "research/vigilode_release/20261205/benchmark/BUILD_RECEIPT.json"
+      ]
+    },
+    {
+      "step": "execute exactly frozen two-pair protocol; run directory must not exist",
+      "argv": [
+        "python3",
+        "-B",
+        "tools/vigilode_release/paired_benchmark.py",
+        "run",
+        "--root",
+        "/home/cosmosapjw/worktrees/vigilode-release-prep-20261205",
+        "--plan",
+        "research/vigilode_release/20261205/RELEASE_REPAIR_PAIR_PLAN.json",
+        "--build-receipt",
+        "research/vigilode_release/20261205/benchmark/BUILD_RECEIPT.json",
+        "--out",
+        "research/vigilode_release/20261205/benchmark/RUN_001"
+      ]
+    },
+    {
+      "step": "read-only exact raw replay",
+      "argv": [
+        "python3",
+        "-B",
+        "tools/vigilode_release/paired_benchmark.py",
+        "verify",
+        "--run",
+        "research/vigilode_release/20261205/benchmark/RUN_001"
+      ]
+    }
+  ],
+  "provenance_notes": [
+    "source snapshot includes 1412 current workspace build inputs and literal include dependencies in observed draft; final count/hash are computed after EXEC commit.",
+    "Run archive embeds exact harness, original reference, plan, build receipt/log, full native stdout/stderr per invocation, schedule, source/binary/reference/output/permission fingerprints, report and artifact manifest.",
+    "Plain measured timings include fresh setup, integration and requested output. Process launch/error validation remain excluded and process wall is recorded separately.",
+    "All warmup, measured, callback and allocation runs must reproduce exact physical clock/state/work bytes for the same arm within this bounded protocol.",
+    "Fraction-based matching uses an empirical reference disagreement proxy; it is not a certified reference error bound.",
+    "Unmatched fixed-setting pairs are preserved with unmatched_preserved admission; no rtol or plan tuning occurs.",
+    "Source/binary/reference after-checks guard the run; freeze and run only while root has stopped source edits.",
+    "Successful archive replay admits diagnostic bounded evidence only. eligible_learning=false, production_promotion=false and general_solver_qualification=false.",
+    "The build receipt is workspace source provenance, exact command/env/log/toolchain and binary identity; it does not assert hermetic registry/toolchain dependencies.",
+    "A missing/stale/failed record leaves raw evidence and FAILURE.json in the fresh directory; do not overwrite it or relabel it as success."
+  ]
+}

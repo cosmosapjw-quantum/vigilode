@@ -514,7 +514,7 @@ pub use nonlinear::{
 };
 pub use output::{
     MaxStepPolicy, ObservedIntegrationResult, OutputSamplingPlan, OutputSchedule,
-    PRODUCTION_CLOCK_POLICY, RESEARCH_REPLAY_CLOCK_POLICY,
+    PRODUCTION_CLOCK_POLICY, RESEARCH_REPLAY_CLOCK_POLICY, represented_adaptive_end_step,
 };
 pub use outward_certificate::{
     BlockedCertificateWork, BlockedDoublingCertificate, BoxCertificate,

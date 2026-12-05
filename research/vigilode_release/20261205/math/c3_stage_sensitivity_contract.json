@@ -1,0 +1,25 @@
+{
+  "claim_id": "VIGILODE-RELEASE-R6-C3-STAGE-SENSITIVITY-20261205",
+  "mathematics": {
+    "assertion_tested": "For the pinned rounded RODAS5P table, scalar f(t,y)=-K*t*y, t0=0, h=1/10, K=10000 and a stage-0 residual epsilon=10^-12, the exact stage-1 perturbation exceeds the frozen-beta majorant, while T_ij=|a_ij|*(1+s*m_i)+|gamma*C_ij| with m_i=K*|c_i|*h encloses all eight exact stage perturbations and both stated readouts.",
+    "coefficient_domain": "Q, exact fractions representing the binary64 values obtained by parsing each pinned decimal coefficient; no floating-point arithmetic in assertions",
+    "conventions": "Zero-based raw-U stage indices i=0,...,7; s=h*gamma; W=I because J0=0; signed residual enters as +r_i. Time/state units are nondimensionalized consistently; K has inverse-time-squared dimensions before nondimensionalization. The fixed numerical-map perturbation is compared, not error to the exact ODE solution.",
+    "inputs": [
+      "fixtures source: /home/cosmosapjw/worktrees/vigilode-coevolution-20261204/fixtures/rodas5p_coefficients_snapshot.json at f02d91fdcac409914fcef4bf66651e83559d8b45",
+      "source fixture SHA-256 211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6",
+      "all gamma, A, C, c, b_code, H entries in copied rodas5p_coefficients_snapshot.json",
+      "h=1/10; K=10000; epsilon=1/10^12; kappa=1; chi_bound=1; r=[epsilon,0,0,0,0,0,0,0]",
+      "m_i=K*abs(c_i)*h; gamma_i*f_t0 terms cancel between compared maps and are not input to the sensitivity recurrence"
+    ],
+    "bounds": {"stage_count": 8, "case_count": 1, "K": 10000, "h": "1/10", "epsilon": "1/1000000000000", "random_samples": 0},
+    "non_claims": [
+      "No native solver execution or accepted-trajectory failure is demonstrated.",
+      "No claim about native floating-point rounding, GMRES's actual residual production, runtime performance, or adaptive acceptance.",
+      "No general dense-solution envelope or universal method-order result.",
+      "The corrected bound is checked for the declared scalar problem only; its general sufficient formula is derived separately in the accompanying erratum."
+    ]
+  },
+  "execution_artifacts": ["c3_stage_sensitivity_witness.py", "rodas5p_coefficients_snapshot.json"],
+  "software": [{"name": "computation Python", "version": "3.12.16"}, {"name": "arithmetic", "version": "Python 3.12.16 standard-library fractions.Fraction"}],
+  "randomness": {"used": false, "generator": "", "seed": null}
+}

@@ -1,0 +1,50 @@
+{
+  "equation": "y'=-2y+3 exp(-5(t-t0)), y(t0)=1",
+  "reference": "2 exp(-2(t-t0))-exp(-5(t-t0))",
+  "sample_offsets": [
+    0,
+    0.0625,
+    0.125
+  ],
+  "rtol": 1e-07,
+  "atol": 1e-10,
+  "rows": [
+    {
+      "h_max": "3.12500000000000000e-2",
+      "epoch": "0.0e0",
+      "max_abs_error": "3.49232301966040382e-7",
+      "max_clock_ulp": "2.77555756156289135e-17",
+      "accepted": "5",
+      "rejected": "0",
+      "meets_2e7": "false"
+    },
+    {
+      "h_max": "3.12500000000000000e-2",
+      "epoch": "1.0e12",
+      "max_abs_error": "8.51527293210807557e-6",
+      "max_clock_ulp": "1.22070312500000000e-4",
+      "accepted": "21",
+      "rejected": "6",
+      "meets_2e7": "false"
+    },
+    {
+      "h_max": "1.56250000000000000e-2",
+      "epoch": "0.0e0",
+      "max_abs_error": "2.26463736652249281e-9",
+      "max_clock_ulp": "2.77555756156289135e-17",
+      "accepted": "8",
+      "rejected": "0",
+      "meets_2e7": "true"
+    },
+    {
+      "h_max": "1.56250000000000000e-2",
+      "epoch": "1.0e12",
+      "max_abs_error": "1.01800898120174566e-5",
+      "max_clock_ulp": "1.22070312500000000e-4",
+      "accepted": "20",
+      "rejected": "3",
+      "meets_2e7": "false"
+    }
+  ],
+  "interpretation": "Finite adaptive runs at two maximum steps, not a general convergence-order or rtol-global-bound certificate. Ordinary h_max=1/32 failed the tighter2e-7 witness gate; large epoch error did not decrease after halving max_step. Both the failure and raw output are retained."
+}
