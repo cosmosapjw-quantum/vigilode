@@ -1,0 +1,1146 @@
+    Checking rodas5p-core v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-full-release-gate-20261205/crates/rodas5p-core)
+   Compiling rodas5p-integrators v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-full-release-gate-20261205/crates/rodas5p-integrators)
+    Checking rodas5p-krylov v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-full-release-gate-20261205/crates/rodas5p-krylov)
+error: redundant field names in struct initialization
+    --> crates/rodas5p-integrators/src/rodas5p_fast.rs:3201:17
+     |
+3201 |                 y: y,
+     |                 ^^^^ help: replace it with: `y`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#redundant_field_names
+     = note: `-D clippy::redundant-field-names` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::redundant_field_names)]`
+
+error: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1080:19
+     |
+ 833 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1080 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `-D dead-code` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: this `if` statement can be collapsed
+    --> crates/rodas5p-integrators/src/dense_output_v2.rs:2308:5
+     |
+2308 | /     if client_stop {
+2309 | |         if let Some(p) = partial.as_mut() {
+2310 | |             p.reason = crate::DriverStopReason::ClientStop;
+2311 | |         }
+2312 | |     }
+     | |_____^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#collapsible_if
+     = note: `-D clippy::collapsible-if` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+     |
+2308 ~     if client_stop
+2309 ~         && let Some(p) = partial.as_mut() {
+2310 |             p.reason = crate::DriverStopReason::ClientStop;
+2311 ~         }
+     |
+
+error: the loop variable `i` is used to index `y`
+   --> crates/rodas5p-integrators/src/dopri5.rs:424:26
+    |
+424 |                 for i in 0..self.n {
+    |                          ^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+    = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+    |
+424 -                 for i in 0..self.n {
+424 +                 for (i, <item>) in y.iter().enumerate().take(self.n) {
+    |
+
+error: the loop variable `i` is used to index `error`
+   --> crates/rodas5p-integrators/src/dopri5.rs:496:22
+    |
+496 |             for i in 0..self.n {
+    |                      ^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+496 -             for i in 0..self.n {
+496 +             for (i, <item>) in error.iter_mut().enumerate().take(self.n) {
+    |
+
+error: this function has too many arguments (8/7)
+   --> crates/rodas5p-integrators/src/dopri5.rs:808:1
+    |
+808 | / fn integrate_dopri5_impl<F: Fn(f64, &[f64], &mut [f64]) -> CoreResult<()> + ?Sized>(
+809 | |     rhs: &F,
+810 | |     t_span: (f64, f64),
+811 | |     y0: &[f64],
+...   |
+816 | |     kernel: DopriStageKernel,
+817 | | ) -> CoreResult<Dopri5IntegrationResult> {
+    | |________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: the loop variable `j` is used to index `k`
+   --> crates/rodas5p-integrators/src/frg_discrete_goal.rs:507:18
+    |
+507 |         for j in 0..i {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+507 -         for j in 0..i {
+507 +         for (j, <item>) in k.iter().enumerate().take(i) {
+    |
+
+error: this function has too many arguments (8/7)
+   --> crates/rodas5p-integrators/src/frg_discrete_goal.rs:563:1
+    |
+563 | / pub fn native_decay(
+564 | |     o: Options,
+565 | |     a: f64,
+566 | |     h: f64,
+...   |
+571 | |     linear: &LinearSolverConfig,
+572 | | ) -> G<NativeGoal> {
+    | |__________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: this function has too many arguments (11/7)
+   --> crates/rodas5p-integrators/src/frg_guard.rs:225:1
+    |
+225 | / fn evaluate_boxes_impl(
+226 | |     y0: &[f64],
+227 | |     observed_y: &[f64],
+228 | |     observed_e: &[f64],
+...   |
+236 | |     reuse_scale: bool,
+237 | | ) -> G<GuardResult> {
+    | |___________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: the loop variable `j` is used to index `candidates`
+   --> crates/rodas5p-integrators/src/frg_guard.rs:442:14
+    |
+442 |     for j in 0..s {
+    |              ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+442 -     for j in 0..s {
+442 +     for (j, <item>) in candidates.iter().enumerate().take(s) {
+    |
+
+error: manual implementation of an assign operation
+   --> crates/rodas5p-integrators/src/frg_guard.rs:480:17
+    |
+480 |                 stored = ctx.y0()[q] + stored;
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace it with: `stored += ctx.y0()[q]`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#assign_op_pattern
+    = note: `-D clippy::assign-op-pattern` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::assign_op_pattern)]`
+
+error: the loop variable `j` is used to index `y`
+  --> crates/rodas5p-integrators/src/frg_inner_budget.rs:84:22
+   |
+84 |             for j in 0..self.n {
+   |                      ^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+   |
+84 -             for j in 0..self.n {
+84 +             for (j, <item>) in y.iter().enumerate().take(self.n) {
+   |
+
+error: this function has too many arguments (13/7)
+   --> crates/rodas5p-integrators/src/frg_inner_budget.rs:472:5
+    |
+472 | /     fn kernel(
+473 | |         c: &Rodas5pCoefficients,
+474 | |         n: usize,
+475 | |         gm: &mut GmresWorkspace,
+...   |
+485 | |         bw: &mut BudgetWork,
+486 | |     ) -> Result<(), KernelFailure> {
+    | |__________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: the loop variable `i` is used to index `caps`
+   --> crates/rodas5p-integrators/src/frg_inner_budget.rs:495:18
+    |
+495 |         for i in 0..S {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+495 -         for i in 0..S {
+495 +         for (i, <item>) in caps.iter().enumerate().take(S) {
+    |
+
+error: manual implementation of an assign operation
+   --> crates/rodas5p-integrators/src/frg_inner_budget.rs:499:17
+    |
+499 |                 state[q] = y[q] + state[q];
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace it with: `state[q] += y[q]`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#assign_op_pattern
+
+error: the loop variable `q` is used to index `y`
+   --> crates/rodas5p-integrators/src/frg_inner_budget.rs:559:18
+    |
+559 |         for q in 0..n {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+559 -         for q in 0..n {
+559 +         for (q, <item>) in y.iter().enumerate().take(n) {
+    |
+
+error: manual implementation of an assign operation
+   --> crates/rodas5p-integrators/src/frg_inner_budget.rs:560:13
+    |
+560 |             report.y_new[q] = y[q] + report.y_new[q];
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace it with: `report.y_new[q] += y[q]`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#assign_op_pattern
+
+error: this function has too many arguments (9/7)
+   --> crates/rodas5p-integrators/src/frg_inner_budget.rs:576:5
+    |
+576 | /     pub fn raw_attempt(
+577 | |         &mut self,
+578 | |         p: &Pilot,
+579 | |         t: f64,
+...   |
+585 | |         bw: &mut BudgetWork,
+586 | |     ) -> Result<AttemptReceipt, Reason> {
+    | |_______________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: this function has too many arguments (10/7)
+   --> crates/rodas5p-integrators/src/frg_inner_budget.rs:616:5
+    |
+616 | /     pub fn attempt(
+617 | |         &mut self,
+618 | |         p: &Pilot,
+619 | |         t: f64,
+...   |
+626 | |         bw: &mut BudgetWork,
+627 | |     ) -> CoreResult<AttemptReceipt> {
+    | |___________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: unneeded `return` statement
+   --> crates/rodas5p-integrators/src/frg_inner_budget.rs:634:17
+    |
+634 |                 return Ok(receipt(&p.baseline(t, y, h, tol, w)?, Status::Native));
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_return
+    = note: `-D clippy::needless-return` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_return)]`
+help: remove `return`
+    |
+634 -                 return Ok(receipt(&p.baseline(t, y, h, tol, w)?, Status::Native));
+634 +                 Ok(receipt(&p.baseline(t, y, h, tol, w)?, Status::Native))
+    |
+
+error: unneeded `return` statement
+   --> crates/rodas5p-integrators/src/frg_inner_budget.rs:640:17
+    |
+640 | /                 return Ok(receipt(
+641 | |                     &p.baseline(t, y, h, tol, w)?,
+642 | |                     Status::Unavailable(Reason::NoPermission),
+643 | |                 ));
+    | |__________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_return
+help: remove `return`
+    |
+640 ~                 Ok(receipt(
+641 +                     &p.baseline(t, y, h, tol, w)?,
+642 +                     Status::Unavailable(Reason::NoPermission),
+643 ~                 ))
+    |
+
+error: unneeded `return` statement
+   --> crates/rodas5p-integrators/src/frg_inner_budget.rs:651:17
+    |
+651 | /                 return Ok(
+652 | |                     match audit_native(p, &self.c, t, y, h, tol, attempt, &step, bw) {
+653 | |                         Ok(r) => r,
+654 | |                         Err(e) => receipt(&step, Status::Unavailable(e)),
+655 | |                     },
+656 | |                 );
+    | |_________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_return
+help: remove `return`
+    |
+651 ~                 Ok(
+652 +                     match audit_native(p, &self.c, t, y, h, tol, attempt, &step, bw) {
+653 +                         Ok(r) => r,
+654 +                         Err(e) => receipt(&step, Status::Unavailable(e)),
+655 +                     },
+656 ~                 )
+    |
+
+error: this function has too many arguments (9/7)
+   --> crates/rodas5p-integrators/src/frg_inner_budget.rs:692:5
+    |
+692 | /     fn prepared_candidate(
+693 | |         &mut self,
+694 | |         p: &Pilot,
+695 | |         t: f64,
+...   |
+701 | |         bw: &mut BudgetWork,
+702 | |     ) -> Result<AttemptReceipt, Reason> {
+    | |_______________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: the loop variable `i` is used to index `j`
+   --> crates/rodas5p-integrators/src/frg_inner_budget.rs:715:18
+    |
+715 |         for i in 0..n {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+715 -         for i in 0..n {
+715 +         for (i, <item>) in j.iter().enumerate().take(n) {
+    |
+
+error: the loop variable `q` is used to index `y`
+   --> crates/rodas5p-integrators/src/frg_inner_budget.rs:766:26
+    |
+766 |                 for q in 0..n {
+    |                          ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+766 -                 for q in 0..n {
+766 +                 for (q, <item>) in y.iter().enumerate().take(n) {
+    |
+
+error: manual implementation of an assign operation
+   --> crates/rodas5p-integrators/src/frg_inner_budget.rs:767:21
+    |
+767 |                     self.report.y_new[q] = y[q] + self.report.y_new[q];
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace it with: `self.report.y_new[q] += y[q]`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#assign_op_pattern
+
+error: this function has too many arguments (10/7)
+   --> crates/rodas5p-integrators/src/frg_inner_budget.rs:847:5
+    |
+847 | /     fn certified_candidate(
+848 | |         &mut self,
+849 | |         p: &Pilot,
+850 | |         t: f64,
+...   |
+857 | |         bw: &mut BudgetWork,
+858 | |     ) -> Result<AttemptReceipt, Reason> {
+    | |_______________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: the loop variable `i` is used to index `j`
+   --> crates/rodas5p-integrators/src/frg_inner_budget.rs:887:22
+    |
+887 |             for i in 0..n {
+    |                      ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+887 -             for i in 0..n {
+887 +             for (i, <item>) in j.iter().enumerate().take(n) {
+    |
+
+error: this function has too many arguments (8/7)
+    --> crates/rodas5p-integrators/src/frg_inner_budget.rs:1055:1
+     |
+1055 | / fn bind<'a>(
+1056 | |     p: &Pilot,
+1057 | |     c: &'a Rodas5pCoefficients,
+1058 | |     target: &'a LinearTargetId,
+...    |
+1063 | |     attempt: u64,
+1064 | | ) -> Result<AttemptContext<'a>, Reason> {
+     | |_______________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: the loop variable `i` is used to index `out`
+    --> crates/rodas5p-integrators/src/frg_inner_budget.rs:1143:14
+     |
+1143 |     for i in 0..S {
+     |              ^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+     |
+1143 -     for i in 0..S {
+1143 +     for (i, <item>) in out.iter_mut().enumerate().take(S) {
+     |
+
+error: this function has too many arguments (9/7)
+    --> crates/rodas5p-integrators/src/frg_inner_budget.rs:1166:1
+     |
+1166 | / fn audit_native(
+1167 | |     p: &Pilot,
+1168 | |     c: &Rodas5pCoefficients,
+1169 | |     t: f64,
+...    |
+1175 | |     bw: &mut BudgetWork,
+1176 | | ) -> Result<AttemptReceipt, Reason> {
+     | |___________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: the loop variable `i` is used to index `x`
+   --> crates/rodas5p-integrators/src/frg_observation.rs:330:18
+    |
+330 |         for i in 0..self.rank() {
+    |                  ^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+330 -         for i in 0..self.rank() {
+330 +         for (i, <item>) in x.iter_mut().enumerate().take(self.rank()) {
+    |
+
+error: this function has too many arguments (8/7)
+   --> crates/rodas5p-integrators/src/frg_observation.rs:343:5
+    |
+343 | /     pub fn prepare<'p>(
+344 | |         &'p self,
+345 | |         live: &Family,
+346 | |         mode: usize,
+...   |
+351 | |         w: &mut ClosureWork,
+352 | |     ) -> G<Prepared<'p, 'a>> {
+    | |____________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: this function has too many arguments (8/7)
+   --> crates/rodas5p-integrators/src/frg_observation.rs:528:5
+    |
+528 | /     pub fn apply_full(
+529 | |         &self,
+530 | |         live: &Family,
+531 | |         rhs: &[f64],
+...   |
+536 | |         w: &mut ClosureWork,
+537 | |     ) -> G<ActionReport> {
+    | |________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: this function has too many arguments (8/7)
+   --> crates/rodas5p-integrators/src/frg_observation.rs:540:5
+    |
+540 | /     pub fn apply_reduced(
+541 | |         &self,
+542 | |         live: &Family,
+543 | |         rhs: &[f64],
+...   |
+548 | |         w: &mut ClosureWork,
+549 | |     ) -> G<ActionReport> {
+    | |________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: this function has too many arguments (9/7)
+   --> crates/rodas5p-integrators/src/frg_observation.rs:552:5
+    |
+552 | /     fn run(
+553 | |         &self,
+554 | |         live: &Family,
+555 | |         rhs: &[f64],
+...   |
+561 | |         w: &mut ClosureWork,
+562 | |     ) -> G<ActionReport> {
+    | |________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: the loop variable `i` is used to index `outputs`
+   --> crates/rodas5p-integrators/src/frg_observation.rs:654:22
+    |
+654 |             for i in 0..live.rows.nrows() {
+    |                      ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+654 -             for i in 0..live.rows.nrows() {
+654 +             for (i, <item>) in outputs.iter_mut().enumerate().take(live.rows.nrows()) {
+    |
+
+error: the loop variable `i` is used to index `r`
+   --> crates/rodas5p-integrators/src/frg_reconstruction_goal.rs:380:14
+    |
+380 |     for i in 0..2 {
+    |              ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+380 -     for i in 0..2 {
+380 +     for (i, <item>) in r.iter_mut().enumerate() {
+    |
+
+error: the loop variable `k` is used to index `r`
+   --> crates/rodas5p-integrators/src/frg_reconstruction_goal.rs:383:22
+    |
+383 |             for k in 0..5 {
+    |                      ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+383 -             for k in 0..5 {
+383 +             for (k, <item>) in r.iter_mut().enumerate() {
+    |
+
+error: the loop variable `k` is used to index `r`
+   --> crates/rodas5p-integrators/src/frg_reconstruction_goal.rs:388:18
+    |
+388 |         for k in 0..4 {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+388 -         for k in 0..4 {
+388 +         for (k, <item>) in r.iter_mut().enumerate() {
+    |
+
+error: the loop variable `k` is used to index `r`
+   --> crates/rodas5p-integrators/src/frg_reconstruction_goal.rs:412:18
+    |
+412 |         for k in 0..9 {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+412 -         for k in 0..9 {
+412 +         for (k, <item>) in r.iter().enumerate().take(9) {
+    |
+
+error: this function has too many arguments (8/7)
+   --> crates/rodas5p-integrators/src/frg_reconstruction_goal.rs:478:1
+    |
+478 | / fn compose(
+479 | |     model: Model,
+480 | |     slabs: &[Slab],
+481 | |     boundaries: &[Boundary],
+...   |
+486 | |     mut work: Work,
+487 | | ) -> R<ResultNumbers> {
+    | |_____________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: the loop variable `j` is used to index `tube`
+   --> crates/rodas5p-integrators/src/frg_reconstruction_goal.rs:603:22
+    |
+603 |             for j in 0..2 {
+    |                      ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+603 -             for j in 0..2 {
+603 +             for (j, <item>) in tube.iter().enumerate() {
+    |
+
+error: this function has too many arguments (8/7)
+   --> crates/rodas5p-integrators/src/frg_reconstruction_goal.rs:741:1
+    |
+741 | / pub fn native_decay(
+742 | |     a: f64,
+743 | |     h: f64,
+744 | |     n: usize,
+...   |
+749 | |     lin: &LinearSolverConfig,
+750 | | ) -> R<NativeResult> {
+    | |____________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: the loop variable `j` is used to index `w`
+   --> crates/rodas5p-integrators/src/frg_stage_dual.rs:271:18
+    |
+271 |         for j in i + 1..s {
+    |                  ^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+271 -         for j in i + 1..s {
+271 +         for (j, <item>) in w.iter().enumerate().take(s).skip(i + 1) {
+    |
+
+error: the loop variable `q` is used to index `psi`
+   --> crates/rodas5p-integrators/src/frg_stage_dual.rs:418:22
+    |
+418 |             for q in 0..n {
+    |                      ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+418 -             for q in 0..n {
+418 +             for (q, <item>) in psi.iter_mut().enumerate().take(n) {
+    |
+
+error: the loop variable `j` is used to index `psi`
+   --> crates/rodas5p-integrators/src/frg_stage_dual.rs:478:22
+    |
+478 |             for j in i..s {
+    |                      ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+478 -             for j in i..s {
+478 +             for (j, <item>) in psi.iter().enumerate().take(s).skip(i) {
+    |
+
+error: the loop variable `j` is used to index `coeff`
+   --> crates/rodas5p-integrators/src/frg_stage_dual.rs:504:18
+    |
+504 |         for j in 0..s {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+504 -         for j in 0..s {
+504 +         for (j, <item>) in coeff.iter_mut().enumerate().take(s) {
+    |
+
+error: the loop variable `i` is used to index `pn`
+   --> crates/rodas5p-integrators/src/frg_stage_dual.rs:505:22
+    |
+505 |             for i in j + 1..s {
+    |                      ^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+505 -             for i in j + 1..s {
+505 +             for (i, <item>) in pn.iter().enumerate().take(s).skip(j + 1) {
+    |
+
+error: large size difference between variants
+  --> crates/rodas5p-integrators/src/frg_stage_enclosure.rs:88:1
+   |
+88 | /   enum Field {
+89 | | /     Affine {
+90 | | |         jacobian: Matrix,
+91 | | |         offset: StageVector,
+92 | | |     },
+   | | |_____- the largest variant contains at least 576 bytes
+93 | | /     Quadratic {
+94 | | |         a: f64,
+95 | | |         b: f64,
+96 | | |         c: f64,
+97 | | |         domain: Option<Interval>,
+98 | | |     },
+   | | |_____- the second-largest variant contains at least 48 bytes
+99 | |   }
+   | |___^ the entire enum is at least 584 bytes
+   |
+note: boxing a variant would require the type no longer be `Copy`
+  --> crates/rodas5p-integrators/src/frg_stage_enclosure.rs:88:6
+   |
+88 | enum Field {
+   |      ^^^^^
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+  --> crates/rodas5p-integrators/src/frg_stage_enclosure.rs:89:5
+   |
+89 | /     Affine {
+90 | |         jacobian: Matrix,
+91 | |         offset: StageVector,
+92 | |     },
+   | |_____^
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#large_enum_variant
+   = note: `-D clippy::large-enum-variant` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::large_enum_variant)]`
+
+error: this `if` statement can be collapsed
+   --> crates/rodas5p-integrators/src/frg_stage_enclosure.rs:223:9
+    |
+223 | /         if let Some(d) = domain {
+224 | |             if !d.lo.is_finite() || !d.hi.is_finite() || d.lo > d.hi {
+225 | |                 return Err(FailureReason::NonfiniteInput);
+226 | |             }
+227 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+223 ~         if let Some(d) = domain
+224 ~             && (!d.lo.is_finite() || !d.hi.is_finite() || d.lo > d.hi) {
+225 |                 return Err(FailureReason::NonfiniteInput);
+226 ~             }
+    |
+
+error: the loop variable `i` is used to index `jacobian`
+   --> crates/rodas5p-integrators/src/frg_stage_enclosure.rs:252:22
+    |
+252 |             for i in 0..c.dimension() {
+    |                      ^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+252 -             for i in 0..c.dimension() {
+252 +             for (i, <item>) in jacobian.iter().enumerate().take(c.dimension()) {
+    |
+
+error: the loop variable `j` is used to index `jacobian`
+   --> crates/rodas5p-integrators/src/frg_stage_enclosure.rs:253:26
+    |
+253 |                 for j in 0..c.dimension() {
+    |                          ^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+253 -                 for j in 0..c.dimension() {
+253 +                 for (j, <item>) in jacobian.iter().enumerate().take(c.dimension()) {
+    |
+
+error: the loop variable `q` is used to index `lk`
+   --> crates/rodas5p-integrators/src/frg_stage_enclosure.rs:385:22
+    |
+385 |             for q in 0..n {
+    |                      ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+385 -             for q in 0..n {
+385 +             for (q, <item>) in lk.iter_mut().enumerate().take(n) {
+    |
+
+error: the loop variable `k` is used to index `candidates`
+   --> crates/rodas5p-integrators/src/frg_stage_enclosure.rs:386:26
+    |
+386 |                 for k in 0..n {
+    |                          ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+386 -                 for k in 0..n {
+386 +                 for (k, <item>) in candidates.iter().enumerate().take(n) {
+    |
+
+error: the loop variable `j` is used to index `candidates`
+   --> crates/rodas5p-integrators/src/frg_stage_enclosure.rs:412:30
+    |
+412 |                     for j in 0..i {
+    |                              ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+412 -                     for j in 0..i {
+412 +                     for (j, <item>) in candidates.iter().enumerate().take(i) {
+    |
+
+error: the loop variable `j` is used to index `lk`
+   --> crates/rodas5p-integrators/src/frg_stage_enclosure.rs:434:30
+    |
+434 |                     for j in 0..i {
+    |                              ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+434 -                     for j in 0..i {
+434 +                     for (j, <item>) in lk.iter().enumerate().take(i) {
+    |
+
+error: the loop variable `q` is used to index `scales`
+   --> crates/rodas5p-integrators/src/frg_stage_enclosure.rs:498:26
+    |
+498 |                 for q in 0..n {
+    |                          ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+498 -                 for q in 0..n {
+498 +                 for (q, <item>) in scales.iter().enumerate().take(n) {
+    |
+
+error: the loop variable `k` is used to index `previous`
+   --> crates/rodas5p-integrators/src/frg_stage_enclosure.rs:768:18
+    |
+768 |         for k in 0..i {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+768 -         for k in 0..i {
+768 +         for (k, <item>) in previous.iter().enumerate().take(i) {
+    |
+
+error: the loop variable `k` is used to index `candidates`
+   --> crates/rodas5p-integrators/src/frg_stage_enclosure.rs:850:22
+    |
+850 |             for k in 0..i {
+    |                      ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+850 -             for k in 0..i {
+850 +             for (k, <item>) in candidates.iter().enumerate().take(i) {
+    |
+
+error: the loop variable `k` is used to index `candidates`
+   --> crates/rodas5p-integrators/src/frg_stage_enclosure.rs:870:26
+    |
+870 |                 for k in 0..i {
+    |                          ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+870 -                 for k in 0..i {
+870 +                 for (k, <item>) in candidates.iter().enumerate().take(i) {
+    |
+
+error: the loop variable `i` is used to index `coefficients`
+    --> crates/rodas5p-integrators/src/frg_stage_enclosure.rs:1094:18
+     |
+1094 |         for i in 0..self.stages {
+     |                  ^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+     |
+1094 -         for i in 0..self.stages {
+1094 +         for (i, <item>) in coefficients.iter_mut().enumerate().take(self.stages) {
+     |
+
+error: this function has too many arguments (9/7)
+    --> crates/rodas5p-integrators/src/rodas5p_fast.rs:2565:5
+     |
+2565 | /     pub fn solve_into<'a>(
+2566 | |         &mut self,
+2567 | |         problem: &OdeProblem,
+2568 | |         t_span: (f64, f64),
+...    |
+2574 | |         arena: &'a mut FastOutputArena,
+2575 | |     ) -> CoreResult<FastArenaRun<'a>> {
+     | |_____________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: this function has too many arguments (10/7)
+    --> crates/rodas5p-integrators/src/rodas5p_fast.rs:2633:5
+     |
+2633 | /     pub fn solve_flat_dense_into<'a>(
+2634 | |         &mut self,
+2635 | |         problem: &OdeProblem,
+2636 | |         t_span: (f64, f64),
+...    |
+2643 | |         capture: &mut crate::FastDenseCapture,
+2644 | |     ) -> CoreResult<FastFlatArenaRun<'a>> {
+     | |_________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: this function has too many arguments (10/7)
+    --> crates/rodas5p-integrators/src/rodas5p_fast.rs:2681:5
+     |
+2681 | /     pub fn solve_flat_checkpoints_into<'a>(
+2682 | |         &mut self,
+2683 | |         problem: &OdeProblem,
+2684 | |         t_span: (f64, f64),
+...    |
+2691 | |         capture: &mut crate::FastCheckpointCapture,
+2692 | |     ) -> CoreResult<FastFlatArenaRun<'a>> {
+     | |_________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: this function has too many arguments (9/7)
+    --> crates/rodas5p-integrators/src/rodas5p_fast.rs:2729:5
+     |
+2729 | /     pub fn solve_flat_into<'a>(
+2730 | |         &mut self,
+2731 | |         problem: &OdeProblem,
+2732 | |         t_span: (f64, f64),
+...    |
+2738 | |         arena: &'a mut FastFlatOutputArena,
+2739 | |     ) -> CoreResult<FastFlatArenaRun<'a>> {
+     | |_________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: manual `RangeInclusive::contains` implementation
+   --> crates/rodas5p-integrators/src/rodas5p_fast_dense.rs:556:20
+    |
+556 |                 if r >= 3 && r <= 4097 =>
+    |                    ^^^^^^^^^^^^^^^^^^^ help: use: `(3..=4097).contains(&r)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#manual_range_contains
+    = note: `-D clippy::manual-range-contains` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_range_contains)]`
+
+error: manual implementation of `.is_multiple_of()`
+   --> crates/rodas5p-integrators/src/rodas5p_fast_dense.rs:757:20
+    |
+757 |                 if k % s != 0 && k != self.len() {
+    |                    ^^^^^^^^^^ help: replace with: `!k.is_multiple_of(s)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#manual_is_multiple_of
+    = note: `-D clippy::manual-is-multiple-of` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_is_multiple_of)]`
+
+error: manual implementation of `.is_multiple_of()`
+   --> crates/rodas5p-integrators/src/rodas5p_fast_dense.rs:851:20
+    |
+851 |                 if old % s == 0 {
+    |                    ^^^^^^^^^^^^ help: replace with: `old.is_multiple_of(s)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#manual_is_multiple_of
+
+error: this `if` statement can be collapsed
+    --> crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs:3225:9
+     |
+3225 | /         if let Some((rank, eta)) = config {
+3226 | |             if rank == 0 || rank >= self.s || !(eta > 0.0 && eta < 1.0) {
+3227 | |                 return Err(CoreError::InvalidInput(
+3228 | |                     "invalid current-W projection rank or gain".into(),
+...    |
+3231 | |         }
+     | |_________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#collapsible_if
+help: collapse nested if block
+     |
+3225 ~         if let Some((rank, eta)) = config
+3226 ~             && (rank == 0 || rank >= self.s || !(eta > 0.0 && eta < 1.0)) {
+3227 |                 return Err(CoreError::InvalidInput(
+3228 |                     "invalid current-W projection rank or gain".into(),
+3229 |                 ));
+3230 ~             }
+     |
+
+error: this function has too many arguments (8/7)
+   --> crates/rodas5p-integrators/src/sequential.rs:774:1
+    |
+774 | / fn inner_forced_stages_with_error_refinement(
+775 | |     context: &StepContext<'_>,
+776 | |     config: &LinearSolverConfig,
+777 | |     mut recycle: Option<&mut KrylovState>,
+...   |
+782 | |     counters: &mut WorkCounters,
+783 | | ) -> CoreResult<InnerForcedStageSolveData> {
+    | |__________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: derefed type is same as origin
+    --> crates/rodas5p-integrators/src/sequential.rs:1292:13
+     |
+1292 |             frg.as_deref_mut(),
+     |             ^^^^^^^^^^^^^^^^^^ help: try: `frg`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_option_as_deref
+     = note: `-D clippy::needless-option-as-deref` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::needless_option_as_deref)]`
+
+error: manual implementation of `.is_multiple_of()`
+   --> crates/rodas5p-integrators/src/imex_rosenbrock.rs:646:23
+    |
+646 |             } else if age % 16 == 0 {
+    |                       ^^^^^^^^^^^^^ help: replace with: `age.is_multiple_of(16)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#manual_is_multiple_of
+
+error: manual implementation of `.is_multiple_of()`
+   --> crates/rodas5p-integrators/src/imex_rosenbrock.rs:665:76
+    |
+665 |                     let algebraic = mode != ImexShiftReuseMode::Refresh && age % 8 != 0;
+    |                                                                            ^^^^^^^^^^^^ help: replace with: `!age.is_multiple_of(8)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#manual_is_multiple_of
+
+error: manual `RangeInclusive::contains` implementation
+    --> crates/rodas5p-integrators/src/imex_rosenbrock.rs:1649:43
+     |
+1649 |                 if !(theta.is_finite() && theta >= 0.0 && theta <= 1.0) {
+     |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use: `(0.0..=1.0).contains(&theta)`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#manual_range_contains
+
+error: the loop variable `i` is used to index `rhs`
+   --> crates/rodas5p-integrators/src/rdi_bordered_imex.rs:149:18
+    |
+149 |         for i in 0..self.n {
+    |                  ^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+149 -         for i in 0..self.n {
+149 +         for (i, <item>) in rhs.iter().enumerate().take(self.n) {
+    |
+
+error: the loop variable `k` is used to index `o`
+  --> crates/rodas5p-integrators/src/rdi_mixed.rs:66:22
+   |
+66 |             for k in 0..o.len() {
+   |                      ^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+   |
+66 -             for k in 0..o.len() {
+66 +             for (k, <item>) in o.iter_mut().enumerate() {
+   |
+
+error: the loop variable `k` is used to index `o`
+  --> crates/rodas5p-integrators/src/rdi_mixed.rs:70:18
+   |
+70 |         for k in 0..o.len() {
+   |                  ^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+   |
+70 -         for k in 0..o.len() {
+70 +         for (k, <item>) in o.iter_mut().enumerate() {
+   |
+
+error: the loop variable `k` is used to index `y`
+   --> crates/rodas5p-integrators/src/rdi_mixed.rs:157:18
+    |
+157 |         for k in 0..n {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+157 -         for k in 0..n {
+157 +         for (k, <item>) in y.iter().enumerate().take(n) {
+    |
+
+error: the loop variable `k` is used to index `y`
+   --> crates/rodas5p-integrators/src/rdi_mixed.rs:338:18
+    |
+338 |         for k in 0..self.n {
+    |                  ^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+338 -         for k in 0..self.n {
+338 +         for (k, <item>) in y.iter().enumerate().take(self.n) {
+    |
+
+error: the loop variable `k` is used to index `out`
+   --> crates/rodas5p-integrators/src/rdi_mixed.rs:386:22
+    |
+386 |             for k in 0..self.n {
+    |                      ^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+386 -             for k in 0..self.n {
+386 +             for (k, <item>) in out.iter_mut().enumerate().take(self.n) {
+    |
+
+error: called `unwrap` on `fixed` after checking its variant with `is_some`
+   --> crates/rodas5p-integrators/src/rdi_mixed.rs:533:27
+    |
+528 |             if fixed.is_some() {
+    |             ------------------ help: try: `if let Some(<item>) = fixed`
+...
+533 |                 if acc >= fixed.unwrap() {
+    |                           ^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#unnecessary_unwrap
+    = note: `-D clippy::unnecessary-unwrap` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::unnecessary_unwrap)]`
+
+error: the loop variable `axis` is used to index `coords`
+  --> crates/rodas5p-integrators/src/mol/advection.rs:78:25
+   |
+78 |             for axis in 0..grid.dims() {
+   |                         ^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+   |
+78 -             for axis in 0..grid.dims() {
+78 +             for (axis, <item>) in coords.iter().enumerate().take(grid.dims()) {
+   |
+
+error: this function has too many arguments (8/7)
+   --> crates/rodas5p-integrators/src/mol/cartesian.rs:283:5
+    |
+283 | /     pub(crate) fn set_neighbour_slots(
+284 | |         &self,
+285 | |         builder: &mut StructureBuilder,
+286 | |         row: usize,
+...   |
+291 | |         coords: [usize; 3],
+292 | |     ) {
+    | |_____^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: the loop variable `axis` is used to index `coords`
+   --> crates/rodas5p-integrators/src/mol/cartesian.rs:293:21
+    |
+293 |         for axis in 0..self.dims {
+    |                     ^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+293 -         for axis in 0..self.dims {
+293 +         for (axis, <item>) in coords.iter().enumerate().take(self.dims) {
+    |
+
+error: could not compile `rodas5p-integrators` (lib) due to 85 previous errors

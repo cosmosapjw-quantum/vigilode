@@ -1,0 +1,108 @@
+Diff in /home/cosmosapjw/worktrees/vigilode-full-release-gate-20261205/crates/vigilode/examples/imex_frg_unified_suite.rs:5603:
+     })
+ }
+ 
+-
+ // H0 bounded baseline pilot; solver code and historical suites unchanged.
+ fn run_rdi_h0_pilot() -> Value {
+     let mut rows = Vec::new();
+Diff in /home/cosmosapjw/worktrees/vigilode-full-release-gate-20261205/crates/vigilode/examples/imex_frg_unified_suite.rs:5610:
+     let mut cases = Vec::new();
+-    for case in build_imex_pde_cases().iter().filter(|c| c.id == "IMEX-5" || c.id == "IMEX-6") {
++    for case in build_imex_pde_cases()
++        .iter()
++        .filter(|c| c.id == "IMEX-5" || c.id == "IMEX-6")
++    {
+         let times = uniform11_times(case.tf);
+         cases.push(json!({"case_id":case.id,"n":case.n,"times":times,"y0":case.y0}));
+-        for rtol in [1e-4_f64,1e-5,1e-6,1e-7] {
++        for rtol in [1e-4_f64, 1e-5, 1e-6, 1e-7] {
+             for rep in 0..2 {
+                 let mut arms = [ImexArm::RosImexArk43, ImexArm::SparseLuSymReuse];
+-                if rep == 1 { arms.reverse(); }
++                if rep == 1 {
++                    arms.reverse();
++                }
+                 for arm in arms {
+                     let mut cache = None;
+                     let t = Instant::now();
+Diff in /home/cosmosapjw/worktrees/vigilode-full-release-gate-20261205/crates/vigilode/examples/imex_frg_unified_suite.rs:5621:
+-                    let o = execute_imex_arm(case,arm,rtol,0.01*rtol,&times,&mut cache);
++                    let o = execute_imex_arm(case, arm, rtol, 0.01 * rtol, &times, &mut cache);
+                     let elapsed = t.elapsed().as_secs_f64();
+-                    eprintln!("H0 {} {} {} {} {} {:.6}s",case.id,arm.as_str(),rtol,rep,o.status,elapsed);
++                    eprintln!(
++                        "H0 {} {} {} {} {} {:.6}s",
++                        case.id,
++                        arm.as_str(),
++                        rtol,
++                        rep,
++                        o.status,
++                        elapsed
++                    );
+                     rows.push(json!({"case_id":case.id,"arm":arm.as_str(),"rtol":rtol,"rep":rep,"elapsed_s":elapsed,"success":o.success,"status":o.status,"message":o.error_message,"y":o.y_out,"accepted":o.accepted_steps,"rejected":o.rejected_steps,"attempts":o.attempts,"depth":o.critical_depth,"work":o.work}));
+                 }
+             }
+Diff in /home/cosmosapjw/worktrees/vigilode-full-release-gate-20261205/crates/vigilode/examples/imex_frg_unified_suite.rs:5629:
+             for arm in [ImexArm::FrgCurrentWv2, ImexArm::P2Reuse] {
+                 let mut cache = None;
+                 let t = Instant::now();
+-                let o = execute_imex_arm(case,arm,1e-4,1e-6,&times,&mut cache);
+-                let elapsed=t.elapsed().as_secs_f64();
+-                eprintln!("H0 {} {} diagnostic {} {:.6}s",case.id,arm.as_str(),o.status,elapsed);
++                let o = execute_imex_arm(case, arm, 1e-4, 1e-6, &times, &mut cache);
++                let elapsed = t.elapsed().as_secs_f64();
++                eprintln!(
++                    "H0 {} {} diagnostic {} {:.6}s",
++                    case.id,
++                    arm.as_str(),
++                    o.status,
++                    elapsed
++                );
+                 rows.push(json!({"case_id":case.id,"arm":arm.as_str(),"rtol":1e-4,"rep":0,"elapsed_s":elapsed,"success":o.success,"status":o.status,"message":o.error_message,"y":o.y_out,"accepted":o.accepted_steps,"rejected":o.rejected_steps,"attempts":o.attempts,"depth":o.critical_depth,"work":o.work}));
+             }
+         }
+Diff in /home/cosmosapjw/worktrees/vigilode-full-release-gate-20261205/crates/vigilode/tests/prepared_sparse_interior_contracts.rs:1:
+ //! Prepared-sparse interior accuracy and client-ownership contracts.
+ use rodas5p_core::SparseLuPath;
+ use std::sync::{
+-    atomic::{AtomicUsize, Ordering},
+     Arc,
++    atomic::{AtomicUsize, Ordering},
+ };
+ use vigilode::coloring::SparsityPattern;
+ use vigilode::routing_a2::PreparedSparseCache;
+Diff in /home/cosmosapjw/worktrees/vigilode-full-release-gate-20261205/crates/vigilode/tests/prepared_sparse_interior_contracts.rs:85:
+     );
+     assert!(r.is_err(), "unsupported Enforce was silently executed");
+     assert_eq!(n.load(Ordering::SeqCst), 0);
+-    assert!(cache
+-        .solve(&p, (0.0, 1.0), &[1.0], &options(InteriorError::Off, 1.0e-6))
+-        .unwrap()
+-        .is_success());
++    assert!(
++        cache
++            .solve(&p, (0.0, 1.0), &[1.0], &options(InteriorError::Off, 1.0e-6))
++            .unwrap()
++            .is_success()
++    );
+ }
+ #[test]
+ fn malformed_input_does_not_consume_prepared_cache() {
+Diff in /home/cosmosapjw/worktrees/vigilode-full-release-gate-20261205/crates/vigilode/tests/prepared_sparse_interior_contracts.rs:352:
+     assert_eq!(interior(&sol).samples, 1);
+     assert!(sol.at(2.0).is_none());
+     opts.max_steps = 100_000;
+-    assert!(cache
+-        .solve(&p, (0.0, 2.0), &[0.0], &opts)
+-        .unwrap()
+-        .is_success());
++    assert!(
++        cache
++            .solve(&p, (0.0, 2.0), &[0.0], &opts)
++            .unwrap()
++            .is_success()
++    );
+ }
+ #[test]
+ fn policy_wrapper_admits_actual_wfiltered_and_matches_direct() {

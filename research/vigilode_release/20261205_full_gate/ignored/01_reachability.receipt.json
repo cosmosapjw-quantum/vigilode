@@ -1,0 +1,37 @@
+{
+  "schema": "vigilode.full-release-gate.command-receipt.v1",
+  "stage": "stage4_01_reachability",
+  "argv": [
+    "python3",
+    "tools/check_ignored_tests_in_ci.py"
+  ],
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-full-release-gate-20261205",
+  "env": {
+    "CARGO_BUILD_JOBS": "2",
+    "CARGO_HOME": "/home/cosmosapjw/vigilode-preserved/20261205-full-release-gate/cargo_home",
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261205-full-release-gate/target-ignored-coverage",
+    "LLVM_PROFILE_FILE": "/home/cosmosapjw/vigilode-preserved/20261205-full-release-gate/ignored/coverage-unused/%p-%m.profraw",
+    "MKL_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "RAYON_NUM_THREADS": "1",
+    "RUSTDOCFLAGS": "-C instrument-coverage",
+    "RUSTFLAGS": "-C instrument-coverage",
+    "RUSTUP_HOME": "/home/cosmosapjw/vigilode-preserved/20261205-full-release-gate/rustup",
+    "RUST_TEST_THREADS": "1"
+  },
+  "budget_seconds": 300.0,
+  "start_utc": "2026-12-05T10:19:42.576454+00:00",
+  "end_utc": "2026-12-05T10:19:42.891024+00:00",
+  "wall_seconds": 0.314557,
+  "exit_code": 0,
+  "signal": null,
+  "timed_out": false,
+  "stdout_path": "/home/cosmosapjw/vigilode-preserved/20261205-full-release-gate/ignored/01_reachability.stdout.log",
+  "stdout_bytes": 68,
+  "stdout_sha256": "37076667e28172b4199a5bd580646b2c5d6a673213f4ab87b199e1041442087a",
+  "stderr_path": "/home/cosmosapjw/vigilode-preserved/20261205-full-release-gate/ignored/01_reachability.stderr.log",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

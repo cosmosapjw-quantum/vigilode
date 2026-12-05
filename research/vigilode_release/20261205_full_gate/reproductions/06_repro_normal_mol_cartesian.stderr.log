@@ -1,0 +1,19 @@
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1080:19
+     |
+ 833 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1080 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+    Finished `test` profile [unoptimized] target(s) in 0.10s
+     Running tests/mol_cartesian_contracts.rs (/home/cosmosapjw/vigilode-preserved/20261205-full-release-gate/target-normal-coverage/debug/deps/mol_cartesian_contracts-a2d5424078f910b8)
+
+thread 'c1_helmholtz_solution_converges_at_second_order_for_every_boundary' (2782643) panicked at crates/rodas5p-integrators/tests/mol_cartesian_contracts.rs:344:5:
+a Cartesian case converges below order 1.9: min 1.7849483342823311
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+error: test failed, to rerun pass `-p rodas5p-integrators --test mol_cartesian_contracts`

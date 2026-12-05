@@ -1,0 +1,371 @@
+    Checking rodas5p-core v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-full-release-gate-20261205/crates/rodas5p-core)
+   Compiling rodas5p-integrators v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-full-release-gate-20261205/crates/rodas5p-integrators)
+    Checking rodas5p-krylov v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-full-release-gate-20261205/crates/rodas5p-krylov)
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1080:19
+     |
+ 833 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1080 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+    Checking vigilode v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-full-release-gate-20261205/crates/vigilode)
+error: associated functions `new` and `with_pool` are never used
+   --> crates/vigilode/src/spatial/adjoint.rs:963:12
+    |
+962 | impl SpatialBoundaryDual {
+    | ------------------------ associated functions in this implementation
+963 |     pub fn new(g: &DiffusionGrid) -> CoreResult<Self> {
+    |            ^^^
+...
+966 |     pub(super) fn with_pool(g: &DiffusionGrid, slots: usize) -> CoreResult<Self> {
+    |                   ^^^^^^^^^
+    |
+    = note: `-D dead-code` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: this function has too many arguments (8/7)
+   --> crates/vigilode/src/explicit.rs:329:5
+    |
+329 | /     fn solve_impl(
+330 | |         problem: &Problem,
+331 | |         t_span: (f64, f64),
+332 | |         y0: &[f64],
+...   |
+337 | |         kernel: DopriStageKernel,
+338 | |     ) -> Result<ExplicitSolution, ExplicitSolveError> {
+    | |_____________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: the loop variable `i` is used to index `x`
+   --> crates/vigilode/src/low_rank_endpoint.rs:110:18
+    |
+110 |         for i in 0..n {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+    = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+    |
+110 -         for i in 0..n {
+110 +         for (i, <item>) in x.iter().enumerate().take(n) {
+    |
+
+error: the loop variable `k` is used to index `q`
+   --> crates/vigilode/src/low_rank_endpoint.rs:111:22
+    |
+111 |             for k in 0..r {
+    |                      ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+111 -             for k in 0..r {
+111 +             for (k, <item>) in q.iter_mut().enumerate().take(r) {
+    |
+
+error: the loop variable `k` is used to index `q`
+   --> crates/vigilode/src/low_rank_endpoint.rs:123:22
+    |
+123 |             for k in 0..r {
+    |                      ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+123 -             for k in 0..r {
+123 +             for (k, <item>) in q.iter().enumerate().take(r) {
+    |
+
+error: the loop variable `j` is used to index `x`
+   --> crates/vigilode/src/low_rank_endpoint.rs:133:22
+    |
+133 |             for j in 0..n {
+    |                      ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+133 -             for j in 0..n {
+133 +             for (j, <item>) in x.iter().enumerate().take(n) {
+    |
+
+error: large size difference between variants
+  --> crates/vigilode/src/release_endpoint.rs:33:1
+   |
+33 | / pub enum EndpointOutcome {
+34 | |     /// Pure RHS explicit.
+35 | |     Explicit(ExplicitSolution),
+36 | |     /// Original protected or opt-in matrix-free RODAS5P.
+37 | |     Implicit(Solution),
+   | |     ------------------ the largest variant contains at least 3264 bytes
+...  |
+41 | |     Lawson(LawsonSolution),
+   | |     ---------------------- the second-largest variant contains at least 1016 bytes
+42 | | }
+   | |_^ the entire enum is at least 3264 bytes
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#large_enum_variant
+   = note: `-D clippy::large-enum-variant` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::large_enum_variant)]`
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+   |
+37 -     Implicit(Solution),
+37 +     Implicit(Box<Solution>),
+   |
+
+error: large size difference between variants
+  --> crates/vigilode/src/release_mol.rs:43:1
+   |
+43 | /   pub enum MolEndpointOutcome {
+44 | |       /// Existing facade with original typed status.
+45 | | /     Facade {
+46 | | |         /// Executed route.
+47 | | |         route: MolEndpointRoute,
+48 | | |         /// Native result.
+49 | | |         solution: Solution,
+50 | | |     },
+   | | |_____- the largest variant contains at least 3265 bytes
+51 | |       /// Existing native client driver.
+52 | | /     Client {
+53 | | |         /// Executed route.
+54 | | |         route: MolEndpointRoute,
+55 | | |         /// Native result.
+...  | |
+60 | | |         stages: KrylovStats,
+61 | | |     },
+   | | |_____- the second-largest variant contains at least 1121 bytes
+62 | |       /// Native matrix-free result with partial state.
+63 | |       MatrixFree(Rodas5pMfFastResult),
+64 | |   }
+   | |___^ the entire enum is at least 3272 bytes
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#large_enum_variant
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+   |
+49 -         solution: Solution,
+49 +         solution: Box<Solution>,
+   |
+
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> crates/vigilode/src/routing_a1.rs:160:14
+    |
+160 |     pub rhs: &'a dyn Fn(f64, &[f64], &mut [f64]) -> Result<(), CallbackError>,
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+    = note: `-D clippy::type-complexity` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> crates/vigilode/src/routing_a1.rs:162:14
+    |
+162 |     pub jvp: Option<&'a dyn Fn(f64, &[f64], &[f64], &mut [f64]) -> Result<(), CallbackError>>,
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+
+error: using `contains()` instead of `iter().any()` is more efficient
+   --> crates/vigilode/src/routing_a1.rs:352:20
+    |
+352 |                 || shape.iter().any(|&m| m == 0)
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `shape.contains(&0)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#manual_contains
+    = note: `-D clippy::manual-contains` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_contains)]`
+
+error: manual implementation of `.is_multiple_of()`
+   --> crates/vigilode/src/spatial.rs:322:81
+    |
+322 |         if !matches!(&*self.geometry, Geometry::Sphere(_)) || self.width < 4 || self.width % 2 != 0
+    |                                                                                 ^^^^^^^^^^^^^^^^^^^ help: replace with: `!self.width.is_multiple_of(2)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#manual_is_multiple_of
+    = note: `-D clippy::manual-is-multiple-of` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_is_multiple_of)]`
+
+error: this function has too many arguments (9/7)
+   --> crates/vigilode/src/spatial/adjoint.rs:510:5
+    |
+510 | /     pub fn certify_batch_into(
+511 | |         &mut self,
+512 | |         goal: &[f64],
+513 | |         initial: &[f64],
+...   |
+519 | |         out: &mut [SpatialAdjointWork],
+520 | |     ) -> CoreResult<SpatialBatchWork> {
+    | |_____________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: this function has too many arguments (10/7)
+   --> crates/vigilode/src/spatial/adjoint.rs:537:5
+    |
+537 | /     pub fn certify_batch_budgeted_into(
+538 | |         &mut self,
+539 | |         goal: &[f64],
+540 | |         initial: &[f64],
+...   |
+547 | |         out: &mut [SpatialAdjointWork],
+548 | |     ) -> CoreResult<SpatialBatchBudgetWork> {
+    | |___________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: this function has too many arguments (9/7)
+   --> crates/vigilode/src/spatial/adjoint.rs:580:5
+    |
+580 | /     fn compute_batch(
+581 | |         &mut self,
+582 | |         goal: &[f64],
+583 | |         initial: &[f64],
+...   |
+589 | |         k: usize,
+590 | |     ) -> CoreResult<SpatialBatchWork> {
+    | |_____________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: manual `!RangeInclusive::contains` implementation
+    --> crates/vigilode/src/spatial/adjoint.rs:999:12
+     |
+ 999 |           if m < 2
+     |  ____________^
+1000 | |             || m > 9
+     | |____________________^ help: use: `!(2..=9).contains(&m)`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#manual_range_contains
+     = note: `-D clippy::manual-range-contains` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::manual_range_contains)]`
+
+error: this function has too many arguments (8/7)
+   --> crates/vigilode/src/spatial/primal_replay.rs:386:5
+    |
+386 | /     pub fn solve_cached_budgeted_into(
+387 | |         &mut self,
+388 | |         initial: &[f64],
+389 | |         goal: &[f64],
+...   |
+394 | |         receipts: &mut [SpatialAdjointWork],
+395 | |     ) -> CoreResult<SpatialPrimalReplayWork> {
+    | |____________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: the loop variable `i` is used to index `blocks`
+    --> crates/vigilode/src/spatial/primal_replay.rs:1407:18
+     |
+1407 |         for i in 0..self.cells {
+     |                  ^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+     |
+1407 -         for i in 0..self.cells {
+1407 +         for (i, <item>) in blocks.iter_mut().enumerate().take(self.cells) {
+     |
+
+error: the loop variable `i` is used to index `blocks`
+    --> crates/vigilode/src/spatial/primal_replay.rs:1431:26
+     |
+1431 |                 for i in 0..8 {
+     |                          ^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+     |
+1431 -                 for i in 0..8 {
+1431 +                 for (i, <item>) in blocks.iter().enumerate() {
+     |
+
+error: missing documentation for a struct
+   --> crates/vigilode/src/spatial/primal_replay.rs:545:1
+    |
+545 | pub struct SpatialLocalReplayPolicy {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `-D missing-docs` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(missing_docs)]`
+
+error: missing documentation for a struct
+   --> crates/vigilode/src/spatial/primal_replay.rs:556:1
+    |
+556 | pub struct SpatialLocalReplayWork {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1018:5
+     |
+1018 |     pub merges: usize,
+     |     ^^^^^^^^^^^^^^^^^
+
+error: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1021:5
+     |
+1021 |     pub model_refusals: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1024:5
+     |
+1024 |     pub model_cells: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^
+
+error: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1025:5
+     |
+1025 |     pub model_budget: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^
+
+error: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1026:5
+     |
+1026 |     pub model_coeff: [f64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1027:5
+     |
+1027 |     pub model_cost: [f64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1028:5
+     |
+1028 |     pub model_counts: [u64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1029:5
+     |
+1029 |     pub model_error_upper: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1030:5
+     |
+1030 |     pub model_work_upper: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1035:5
+     |
+1035 |     pub boundary_built: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1036:5
+     |
+1036 |     pub boundary_evicted: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: could not compile `vigilode` (lib) due to 32 previous errors

@@ -1,0 +1,21 @@
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1080:19
+     |
+ 833 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1080 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+    Finished `test` profile [unoptimized] target(s) in 0.05s
+     Running tests/ppsw1_6b_contracts.rs (/home/cosmosapjw/vigilode-preserved/20261205-full-release-gate/target-normal-coverage/debug/deps/ppsw1_6b_contracts-0412ac35e158f927)
+
+thread 'g3_protected_sources_are_byte_identical' (2782800) panicked at crates/rodas5p-integrators/tests/ppsw1_6b_contracts.rs:1722:9:
+assertion `left == right` failed: protected file changed: src/sequential.rs
+  left: "3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf"
+ right: "98044965711c2e09e9a6d6b80f09372e48e6a8439f88aa40a52bff2c2100a5e9"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+error: test failed, to rerun pass `-p rodas5p-integrators --test ppsw1_6b_contracts`

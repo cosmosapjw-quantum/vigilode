@@ -1,0 +1,139 @@
+   Compiling num-traits v0.2.19
+    Checking num-complex v0.4.6
+    Checking pulp v0.22.3
+    Checking nano-gemm-c64 v0.2.1
+    Checking gemm-common v0.19.0
+    Checking gemm-c32 v0.19.0
+    Checking gemm-c64 v0.19.0
+    Checking gemm-f32 v0.19.0
+    Checking gemm-f64 v0.19.0
+    Checking qd v0.8.0
+    Checking nano-gemm-c32 v0.2.1
+    Checking gemm v0.19.0
+    Checking faer-traits v0.24.0
+    Checking nano-gemm v0.2.2
+    Checking faer v0.24.4
+    Checking rodas5p-core v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-full-release-gate-20261205/crates/rodas5p-core)
+error: the loop variable `i` is used to index `o`
+   --> crates/rodas5p-core/src/frg_connection.rs:158:18
+    |
+158 |         for i in 0..self.rows {
+    |                  ^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+    = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+    |
+158 -         for i in 0..self.rows {
+158 +         for (i, <item>) in o.iter_mut().enumerate().take(self.rows) {
+    |
+
+error: the loop variable `j` is used to index `b`
+   --> crates/rodas5p-core/src/frg_connection.rs:159:22
+    |
+159 |             for j in 0..self.cols {
+    |                      ^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+159 -             for j in 0..self.cols {
+159 +             for (j, <item>) in b.iter().enumerate().take(self.cols) {
+    |
+
+error: the loop variable `i` is used to index `a`
+   --> crates/rodas5p-core/src/frg_connection.rs:231:14
+    |
+231 |     for i in 0..m.len() {
+    |              ^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+231 -     for i in 0..m.len() {
+231 +     for (i, <item>) in a.iter().enumerate().take(m.len()) {
+    |
+
+error: the loop variable `i` is used to index `matrix`
+   --> crates/rodas5p-core/src/frg_connection.rs:347:26
+    |
+347 |                 for i in 0..n {
+    |                          ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+347 -                 for i in 0..n {
+347 +                 for (i, <item>) in matrix.iter().enumerate().take(n) {
+    |
+
+error: the loop variable `j` is used to index `matrix`
+   --> crates/rodas5p-core/src/frg_connection.rs:348:30
+    |
+348 |                     for j in 0..n {
+    |                              ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+348 -                     for j in 0..n {
+348 +                     for (j, <item>) in matrix.iter().enumerate().take(n) {
+    |
+
+error: the loop variable `i` is used to index `jacobian`
+   --> crates/rodas5p-core/src/frg_connection.rs:367:26
+    |
+367 |                 for i in 0..n {
+    |                          ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+367 -                 for i in 0..n {
+367 +                 for (i, <item>) in jacobian.iter().enumerate().take(n) {
+    |
+
+error: the loop variable `j` is used to index `jacobian`
+   --> crates/rodas5p-core/src/frg_connection.rs:368:30
+    |
+368 |                     for j in 0..n {
+    |                              ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+368 -                     for j in 0..n {
+368 +                     for (j, <item>) in jacobian.iter().enumerate().take(n) {
+    |
+
+error: the loop variable `i` is used to index `transported_enclosure`
+   --> crates/rodas5p-core/src/frg_connection.rs:649:14
+    |
+649 |     for i in 0..m {
+    |              ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+649 -     for i in 0..m {
+649 +     for (i, <item>) in transported_enclosure.iter_mut().enumerate().take(m) {
+    |
+
+error: this function has too many arguments (8/7)
+    --> crates/rodas5p-core/src/residual_gain.rs:1504:1
+     |
+1504 | / fn setup_lognorm_fields<J, I, B>(
+1505 | |     jacobian: &[J],
+1506 | |     h: f64,
+1507 | |     gamma: f64,
+...    |
+1516 | |     I: std::ops::IndexMut<usize, Output = Interval>,
+1517 | |     B: std::ops::IndexMut<usize, Output = Interval>,
+     | |____________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+     = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: could not compile `rodas5p-core` (lib) due to 9 previous errors

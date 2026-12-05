@@ -1,0 +1,9 @@
+{
+  "schema": "vigilode.full-release-gate.semver.v1",
+  "stage": "stage6_semver",
+  "status": "NOT_APPLICABLE",
+  "executed": false,
+  "blocking": false,
+  "workflow_ref": ".github/workflows/production.yml:183-210",
+  "reason": "production.yml semver job runs only on github.event_name == 'pull_request' with --baseline-rev <PR base SHA> and continue-on-error: true. No PR base SHA was supplied for this local full release gate, cargo-semver-checks 0.51.0 is not installed offline, and HANDOFF_PROMPT_KO.txt forbids substituting an arbitrary published or historical commit."
+}

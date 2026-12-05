@@ -1,0 +1,18 @@
+{
+  "schema": "vigilode.full-release-gate.superseded-attempt.v1",
+  "stage": "stage2_normal_literal_unmodified_debuginfo2",
+  "status": "BLOCKED",
+  "category": "environment",
+  "subreason": "nvme_disk_capacity_110GiB_gt_92GiB_and_extdrive_fuse_hang",
+  "measured_evidence": {
+    "compiled_test_binaries_before_stop": 149,
+    "compiled_test_binaries_gib": 13.56,
+    "incremental_gib": 1.82,
+    "rodas5p_integrators_binary_mib_each": 188.0,
+    "total_partial_target_gib": 24.0,
+    "projected_total_615_binaries_gib": 110.0,
+    "nvme_root_free_gib_before_stage2": 92.0,
+    "extdrive_offload_attempt": "cp -a to /mnt/extdrive (USB NTFS fuseblk) hung in kernel state S+ request_wait_answer after 12 GiB (+1s CPU in 30+ min)"
+  },
+  "resolution": "Aborted partial debuginfo=2 target removed from NVMe / to restore ~92 GiB free; full 5-package normal+coverage run executed with explicitly disclosed CARGO_PROFILE_DEV_DEBUG=0, CARGO_PROFILE_TEST_DEBUG=0, CARGO_INCREMENTAL=0 (preserving opt-level=0, debug-assertions=true, overflow-checks=true, and literal RUSTFLAGS=-C instrument-coverage)."
+}

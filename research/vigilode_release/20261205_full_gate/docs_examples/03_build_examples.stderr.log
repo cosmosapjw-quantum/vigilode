@@ -1,0 +1,1127 @@
+   Compiling rodas5p-core v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-full-release-gate-20261205/crates/rodas5p-core)
+   Compiling rodas5p-krylov v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-full-release-gate-20261205/crates/rodas5p-krylov)
+   Compiling rodas5p-integrators v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-full-release-gate-20261205/crates/rodas5p-integrators)
+warning: method `reset_verified_prefix` is never used
+    --> crates/rodas5p-integrators/src/output.rs:1080:19
+     |
+ 833 | impl OutputCollector {
+     | -------------------- method in this implementation
+...
+1080 |     pub(crate) fn reset_verified_prefix(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling vigilode v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-full-release-gate-20261205/crates/vigilode)
+warning: associated functions `new` and `with_pool` are never used
+   --> crates/vigilode/src/spatial/adjoint.rs:963:12
+    |
+962 | impl SpatialBoundaryDual {
+    | ------------------------ associated functions in this implementation
+963 |     pub fn new(g: &DiffusionGrid) -> CoreResult<Self> {
+    |            ^^^
+...
+966 |     pub(super) fn with_pool(g: &DiffusionGrid, slots: usize) -> CoreResult<Self> {
+    |                   ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: missing documentation for a struct
+   --> crates/vigilode/src/spatial/primal_replay.rs:545:1
+    |
+545 | pub struct SpatialLocalReplayPolicy {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: the lint level is defined here
+   --> crates/vigilode/src/lib.rs:187:9
+    |
+187 | #![warn(missing_docs)]
+    |         ^^^^^^^^^^^^
+
+warning: missing documentation for a struct
+   --> crates/vigilode/src/spatial/primal_replay.rs:556:1
+    |
+556 | pub struct SpatialLocalReplayWork {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1018:5
+     |
+1018 |     pub merges: usize,
+     |     ^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1021:5
+     |
+1021 |     pub model_refusals: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1024:5
+     |
+1024 |     pub model_cells: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1025:5
+     |
+1025 |     pub model_budget: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1026:5
+     |
+1026 |     pub model_coeff: [f64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1027:5
+     |
+1027 |     pub model_cost: [f64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1028:5
+     |
+1028 |     pub model_counts: [u64; 8],
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1029:5
+     |
+1029 |     pub model_error_upper: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1030:5
+     |
+1030 |     pub model_work_upper: f64,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1035:5
+     |
+1035 |     pub boundary_built: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+    --> crates/vigilode/src/spatial/primal_replay.rs:1036:5
+     |
+1036 |     pub boundary_evicted: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+warning: `vigilode` (lib) generated 14 warnings
+warning: function `call` is never used
+  --> crates/vigilode/examples/vr5b_math_routes.rs:71:4
+   |
+71 | fn call<T>(f: impl FnOnce() -> T) -> T {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vigilode` (example "vr5b_math_routes") generated 1 warning
+warning: function `measured` is never used
+  --> crates/vigilode/examples/../../vigilode-bench/src/alloc.rs:85:8
+   |
+85 | pub fn measured() -> bool {
+   |        ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `max_wrms_prefix` is never used
+  --> crates/vigilode/examples/../../vigilode-bench/src/metrics.rs:68:8
+   |
+68 | pub fn max_wrms_prefix(
+   |        ^^^^^^^^^^^^^^^
+
+warning: function `median` is never used
+  --> crates/vigilode/examples/../../vigilode-bench/src/metrics.rs:81:8
+   |
+81 | pub fn median(xs: &[f64]) -> f64 {
+   |        ^^^^^^
+
+warning: function `interpolate_log` is never used
+  --> crates/vigilode/examples/../../vigilode-bench/src/metrics.rs:96:8
+   |
+96 | pub fn interpolate_log(points: &[(f64, f64)], level: f64) -> Option<f64> {
+   |        ^^^^^^^^^^^^^^^
+
+warning: methods `band`, `exact`, `jac_dense_row_major`, `jac_dense_col_major`, `jac_band_col_major`, and `jac_band_row_major` are never used
+   --> crates/vigilode/examples/../../vigilode-bench/src/model.rs:313:12
+    |
+162 | impl Model {
+    | ---------- methods in this implementation
+...
+313 |     pub fn band(&self) -> (usize, usize) {
+    |            ^^^^
+...
+346 |     pub fn exact(&self, t: f64) -> Option<Vec<f64>> {
+    |            ^^^^^
+...
+689 |     pub fn jac_dense_row_major(&self, _t: f64, y: &[f64], out: &mut [f64]) {
+    |            ^^^^^^^^^^^^^^^^^^^
+...
+698 |     pub fn jac_dense_col_major(&self, _t: f64, y: &[f64], ld: usize, out: &mut [f64]) {
+    |            ^^^^^^^^^^^^^^^^^^^
+...
+710 |     pub fn jac_band_col_major(
+    |            ^^^^^^^^^^^^^^^^^^
+...
+735 |     pub fn jac_band_row_major(&self, _t: f64, y: &[f64], ml: usize, mu: usize, out: &mut [f64]) {
+    |            ^^^^^^^^^^^^^^^^^^
+
+warning: associated items `with_boundary` and `grid_spec` are never used
+  --> crates/vigilode/examples/../../vigilode-bench/src/pde_models/allen_cahn.rs:41:12
+   |
+25 | impl AllenCahn2D {
+   | ---------------- associated items in this implementation
+...
+41 |     pub fn with_boundary(nx: usize, ny: usize, boundary: BoundaryCondition) -> Self {
+   |            ^^^^^^^^^^^^^
+...
+63 |     pub fn grid_spec(&self) -> SpatialGridSpec {
+   |            ^^^^^^^^^
+
+warning: field `boundary` is never read
+  --> crates/vigilode/examples/../../vigilode-bench/src/pde_models/burgers.rs:22:9
+   |
+10 | pub struct Burgers2D {
+   |            --------- field in this struct
+...
+22 |     pub boundary: BoundaryCondition,
+   |         ^^^^^^^^
+   |
+   = note: `Burgers2D` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: method `grid_spec` is never used
+  --> crates/vigilode/examples/../../vigilode-bench/src/pde_models/burgers.rs:47:12
+   |
+25 | impl Burgers2D {
+   | -------------- method in this implementation
+...
+47 |     pub fn grid_spec(&self) -> SpatialGridSpec {
+   |            ^^^^^^^^^
+
+warning: method `grid_spec` is never used
+  --> crates/vigilode/examples/../../vigilode-bench/src/pde_models/gray_scott.rs:57:12
+   |
+32 | impl GrayScott2D {
+   | ---------------- method in this implementation
+...
+57 |     pub fn grid_spec(&self) -> SpatialGridSpec {
+   |            ^^^^^^^^^
+
+warning: associated items `with_boundary`, `grid_spec`, and `total_energy` are never used
+   --> crates/vigilode/examples/../../vigilode-bench/src/pde_models/sine_gordon.rs:45:12
+    |
+ 29 | impl SineGordon2D {
+    | ----------------- associated items in this implementation
+...
+ 45 |     pub fn with_boundary(nx: usize, ny: usize, l: f64, boundary: BoundaryCondition) -> Self {
+    |            ^^^^^^^^^^^^^
+...
+ 67 |     pub fn grid_spec(&self) -> SpatialGridSpec {
+    |            ^^^^^^^^^
+...
+101 |     pub fn total_energy(&self, y: &[f64]) -> f64 {
+    |            ^^^^^^^^^^^^
+
+warning: methods `grid_spec` and `total_mass` are never used
+  --> crates/vigilode/examples/../../vigilode-bench/src/pde_models/spherical.rs:70:12
+   |
+31 | impl SphericalDiffusion2D {
+   | ------------------------- methods in this implementation
+...
+70 |     pub fn grid_spec(&self) -> SpatialGridSpec {
+   |            ^^^^^^^^^
+...
+96 |     pub fn total_mass(&self, y: &[f64]) -> f64 {
+   |            ^^^^^^^^^^
+
+warning: enum `GridTopology` is never used
+  --> crates/vigilode/examples/../../vigilode-bench/src/spatial_grid.rs:13:10
+   |
+13 | pub enum GridTopology {
+   |          ^^^^^^^^^^^^
+
+warning: struct `SpatialGridSpec` is never constructed
+  --> crates/vigilode/examples/../../vigilode-bench/src/spatial_grid.rs:78:12
+   |
+78 | pub struct SpatialGridSpec {
+   |            ^^^^^^^^^^^^^^^
+
+warning: multiple associated items are never used
+   --> crates/vigilode/examples/../../vigilode-bench/src/spatial_grid.rs:89:12
+    |
+ 87 | impl SpatialGridSpec {
+    | -------------------- associated items in this implementation
+ 88 |     /// Create a 1D grid specification.
+ 89 |     pub fn line_1d(nx: usize, span: (f64, f64), fields: usize, bc: BoundaryCondition) -> Self {
+    |            ^^^^^^^
+...
+ 98 |     pub fn rect_2d(
+    |            ^^^^^^^
+...
+120 |     pub fn box_3d(
+    |            ^^^^^^
+...
+145 |     pub fn total_nodes(&self) -> usize {
+    |            ^^^^^^^^^^^
+...
+156 |     pub fn total_dofs(&self) -> usize {
+    |            ^^^^^^^^^^
+...
+161 |     pub fn step_sizes(&self) -> (f64, f64, f64) {
+    |            ^^^^^^^^^^
+...
+200 |     pub fn bandwidth(&self) -> (usize, usize) {
+    |            ^^^^^^^^^
+...
+223 |     pub fn lu_pitch(&self) -> usize {
+    |            ^^^^^^^^
+...
+229 |     pub fn jac_band_width(&self) -> usize {
+    |            ^^^^^^^^^^^^^^
+
+warning: struct `SpatialWorkspace` is never constructed
+   --> crates/vigilode/examples/../../vigilode-bench/src/spatial_grid.rs:236:12
+    |
+236 | pub struct SpatialWorkspace {
+    |            ^^^^^^^^^^^^^^^^
+
+warning: struct `SpatialStepViews` is never constructed
+   --> crates/vigilode/examples/../../vigilode-bench/src/spatial_grid.rs:273:12
+    |
+273 | pub struct SpatialStepViews<'a> {
+    |            ^^^^^^^^^^^^^^^^
+
+warning: multiple associated items are never used
+   --> crates/vigilode/examples/../../vigilode-bench/src/spatial_grid.rs:290:12
+    |
+288 | impl SpatialWorkspace {
+    | --------------------- associated items in this implementation
+289 |     /// Phase 1: Allocate single contiguous memory block sized exactly to grid specification.
+290 |     pub fn new(spec: &SpatialGridSpec, stages: usize, krylov_m: usize) -> Self {
+    |            ^^^
+...
+340 |     pub fn memory_bytes(&self) -> usize {
+    |            ^^^^^^^^^^^^
+...
+346 |     pub fn y_mut(&mut self) -> &mut [f64] {
+    |            ^^^^^
+...
+352 |     pub fn y(&self) -> &[f64] {
+    |            ^
+...
+358 |     pub fn dy_mut(&mut self) -> &mut [f64] {
+    |            ^^^^^^
+...
+364 |     pub fn stage_mut(&mut self, k: usize) -> &mut [f64] {
+    |            ^^^^^^^^^
+...
+372 |     pub fn jac_band_mut(&mut self) -> &mut [f64] {
+    |            ^^^^^^^^^^^^
+...
+378 |     pub fn lu_band_mut(&mut self) -> &mut [f64] {
+    |            ^^^^^^^^^^^
+...
+384 |     pub fn krylov_basis_mut(&mut self, j: usize) -> &mut [f64] {
+    |            ^^^^^^^^^^^^^^^^
+...
+392 |     pub fn scratch_mut(&mut self, idx: usize) -> &mut [f64] {
+    |            ^^^^^^^^^^^
+...
+400 |     pub fn split_step_views(&mut self, k: usize) -> (&mut [f64], &mut [f64], &mut [f64]) {
+    |            ^^^^^^^^^^^^^^^^
+...
+413 |     pub fn split_all_views(&mut self, k: usize, j: usize) -> SpatialStepViews<'_> {
+    |            ^^^^^^^^^^^^^^^
+
+warning: struct `MovingMesh1D` is never constructed
+   --> crates/vigilode/examples/../../vigilode-bench/src/spatial_grid.rs:453:12
+    |
+453 | pub struct MovingMesh1D {
+    |            ^^^^^^^^^^^^
+
+warning: associated items `new`, `compute_monitors`, and `mesh_velocities` are never used
+   --> crates/vigilode/examples/../../vigilode-bench/src/spatial_grid.rs:464:12
+    |
+462 | impl MovingMesh1D {
+    | ----------------- associated items in this implementation
+463 |     /// Create a new 1D Moving Mesh controller.
+464 |     pub fn new(nx: usize, tau: f64, alpha: f64) -> Self {
+    |            ^^^
+...
+470 |     pub fn compute_monitors(&self, u: &[f64], x: &[f64], out_m: &mut [f64]) {
+    |            ^^^^^^^^^^^^^^^^
+...
+487 |     pub fn mesh_velocities(&self, x: &[f64], m: &[f64], out_xdot: &mut [f64]) {
+    |            ^^^^^^^^^^^^^^^
+
+warning: function `call` is never used
+  --> crates/vigilode/examples/vr5b_bordered.rs:63:4
+   |
+63 | fn call<T>(f: impl FnOnce() -> T) -> T {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vigilode` (example "vr5b_bordered") generated 1 warning
+warning: `vigilode` (example "mid_adversarial_native") generated 19 warnings
+warning: unused import: `CoreError`
+ --> crates/vigilode/examples/vr3a_step_alloc.rs:2:20
+  |
+2 | use rodas5p_core::{CoreError, WorkCounters};
+  |                    ^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `hint::black_box` and `time::Instant`
+  --> crates/vigilode/examples/vr3a_step_alloc.rs:14:5
+   |
+14 |     hint::black_box,
+   |     ^^^^^^^^^^^^^^^
+...
+19 |     time::Instant,
+   |     ^^^^^^^^^^^^^
+
+warning: function `ints` is never used
+  --> crates/vigilode/examples/vr3a_step_alloc.rs:79:4
+   |
+79 | fn ints(c: &Value, k: &str) -> Vec<usize> {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `error` is never used
+   --> crates/vigilode/examples/vr3a_step_alloc.rs:189:4
+    |
+189 | fn error(y: &[f64], r: &[f64]) -> f64 {
+    |    ^^^^^
+
+warning: function `normdiff` is never used
+   --> crates/vigilode/examples/vr3a_step_alloc.rs:195:4
+    |
+195 | fn normdiff(y: &[f64], r: &[f64]) -> f64 {
+    |    ^^^^^^^^
+
+warning: function `state` is never used
+   --> crates/vigilode/examples/vr3a_step_alloc.rs:202:4
+    |
+202 | fn state(r: &Rodas5pMfFastResult) -> &[f64] {
+    |    ^^^^^
+
+warning: function `exact_bits` is never used
+   --> crates/vigilode/examples/vr3a_step_alloc.rs:205:4
+    |
+205 | fn exact_bits(a: &[f64], b: &[f64]) -> bool {
+    |    ^^^^^^^^^^
+
+warning: struct `Run` is never constructed
+   --> crates/vigilode/examples/vr3a_step_alloc.rs:209:8
+    |
+209 | struct Run {
+    |        ^^^
+
+warning: function `row` is never used
+   --> crates/vigilode/examples/vr3a_step_alloc.rs:214:4
+    |
+214 | fn row(
+    |    ^^^
+
+warning: function `same` is never used
+   --> crates/vigilode/examples/vr3a_step_alloc.rs:254:4
+    |
+254 | fn same(a: &Run, b: &Run) -> bool {
+    |    ^^^^
+
+warning: function `peer` is never used
+   --> crates/vigilode/examples/vr3a_step_alloc.rs:274:4
+    |
+274 | fn peer(
+    |    ^^^^
+
+warning: function `run` is never used
+   --> crates/vigilode/examples/vr3a_step_alloc.rs:404:4
+    |
+404 | fn run(p: &OdeProblem, c: &Value, y: &[f64], tol: f64, arm: &str) -> Run {
+    |    ^^^
+
+warning: function `fixed` is never used
+   --> crates/vigilode/examples/vr3a_step_alloc.rs:469:4
+    |
+469 | fn fixed(p: &OdeProblem, c: &Value, y0: &[f64], n: usize, arm: &str) -> Run {
+    |    ^^^^^
+
+warning: `vigilode` (example "vr3a_step_alloc") generated 13 warnings (run `cargo fix --example "vr3a_step_alloc" -p vigilode` to apply 2 suggestions)
+warning: unused import: `CoreError`
+ --> crates/vigilode/examples/vr3a_causal_depth.rs:2:20
+  |
+2 | use rodas5p_core::{CoreError, WorkCounters};
+  |                    ^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `ints` is never used
+  --> crates/vigilode/examples/vr3a_causal_depth.rs:79:4
+   |
+79 | fn ints(c: &Value, k: &str) -> Vec<usize> {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vigilode` (example "vr3a_causal_depth") generated 2 warnings (run `cargo fix --example "vr3a_causal_depth" -p vigilode` to apply 1 suggestion)
+warning: variant `Outside` is never constructed
+  --> crates/vigilode/examples/rdi_profile/instrumentation.rs:13:5
+   |
+12 | pub enum Phase {
+   |          ----- variant in this enum
+13 |     Outside = 0,
+   |     ^^^^^^^
+   |
+   = note: `Phase` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vigilode` (example "rdi_profile_alloc") generated 1 warning
+warning: unused import: `rodas5p_integrators::MfStageSolvePolicy`
+ --> crates/vigilode/examples/vr4b_joint_retry.rs:8:5
+  |
+8 | use rodas5p_integrators::MfStageSolvePolicy;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `SpatialAdjointBatchWorkspace`, `SpatialAdjointRoute`, and `SpatialBatchPlan`
+  --> crates/vigilode/examples/vr4b_joint_retry.rs:18:20
+   |
+18 |     DiffusionGrid, SpatialAdjointBatchWorkspace, SpatialAdjointRoute, SpatialAdjointWork,
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^
+19 |     SpatialBatchPlan, SpatialRows,
+   |     ^^^^^^^^^^^^^^^^
+
+warning: unused imports: `Atol`, `Options`, `Tier`, and `VigilODE`
+  --> crates/vigilode/examples/vr4b_joint_retry.rs:21:16
+   |
+21 | use vigilode::{Atol, Options, Tier, VigilODE};
+   |                ^^^^  ^^^^^^^  ^^^^  ^^^^^^^^
+
+warning: unused variable: `n`
+   --> crates/vigilode/examples/vr4b_joint_retry.rs:336:9
+    |
+336 |     let n = u.len();
+    |         ^
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+help: you might have meant to pattern match on the similarly named constant `K`
+    |
+336 -     let n = u.len();
+336 +     let K = u.len();
+    |
+help: if this is intentional, prefix it with an underscore
+    |
+336 |     let _n = u.len();
+    |         +
+
+warning: fields `basis`, `direction`, and `rhs` are never read
+  --> crates/vigilode/examples/vr4b_joint_retry.rs:85:5
+   |
+84 | struct Input {
+   |        ----- fields in this struct
+85 |     basis: [Vec<f64>; 3],
+   |     ^^^^^
+...
+88 |     direction: Vec<f64>,
+   |     ^^^^^^^^^
+89 |     rhs: Vec<f64>,
+   |     ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `ModalTransport` is never constructed
+   --> crates/vigilode/examples/vr4b_joint_retry.rs:245:8
+    |
+245 | struct ModalTransport {
+    |        ^^^^^^^^^^^^^^
+
+warning: associated items `new` and `project` are never used
+   --> crates/vigilode/examples/vr4b_joint_retry.rs:250:8
+    |
+249 | impl ModalTransport {
+    | ------------------- associated items in this implementation
+250 |     fn new(g: &DiffusionGrid, q: &[Vec<f64>; 3]) -> CoreResult<Self> {
+    |        ^^^
+...
+261 |     fn project(
+    |        ^^^^^^^
+
+warning: function `moments` is never used
+  --> crates/vigilode/examples/vr4b_support/defect.rs:15:8
+   |
+15 | pub fn moments(r: &[Iv; 5], j: usize) -> CoreResult<Iv> {
+   |        ^^^^^^^
+
+warning: constant `Z` is never used
+ --> crates/vigilode/examples/vr4a_support/modal.rs:3:11
+  |
+3 | pub const Z: Iv = Iv { lo: 0., hi: 0. };
+  |           ^
+
+warning: struct `ModeEvidence` is never constructed
+  --> crates/vigilode/examples/vr4a_support/modal.rs:14:12
+   |
+14 | pub struct ModeEvidence {
+   |            ^^^^^^^^^^^^
+
+warning: struct `ModePlan` is never constructed
+  --> crates/vigilode/examples/vr4a_support/modal.rs:19:12
+   |
+19 | pub struct ModePlan {
+   |            ^^^^^^^^
+
+warning: function `invalid` is never used
+  --> crates/vigilode/examples/vr4a_support/modal.rs:27:4
+   |
+27 | fn invalid(s: &str) -> CoreError {
+   |    ^^^^^^^
+
+warning: function `dot` is never used
+  --> crates/vigilode/examples/vr4a_support/modal.rs:30:4
+   |
+30 | fn dot(a: &[f64], b: &[f64]) -> f64 {
+   |    ^^^
+
+warning: function `fit` is never used
+  --> crates/vigilode/examples/vr4a_support/modal.rs:33:4
+   |
+33 | fn fit(mut a: [[f64; 3]; 3], mut b: [f64; 3]) -> CoreResult<[f64; 3]> {
+   |    ^^^
+
+warning: associated items `new` and `solve` are never used
+   --> crates/vigilode/examples/vr4a_support/modal.rs:66:12
+    |
+ 65 | impl ModePlan {
+    | ------------- associated items in this implementation
+ 66 |     pub fn new(g: &DiffusionGrid, basis: &[Vec<f64>; 3], t: f64) -> CoreResult<Self> {
+    |            ^^^
+...
+142 |     pub fn solve(&mut self, c: &[f64], initial: &[f64], out: &mut [Iv]) -> CoreResult<f64> {
+    |            ^^^^^
+
+warning: methods `exact`, `jac_dense_col_major`, and `jac_band_col_major` are never used
+   --> crates/vigilode/examples/../../vigilode-bench/src/model.rs:346:12
+    |
+162 | impl Model {
+    | ---------- methods in this implementation
+...
+346 |     pub fn exact(&self, t: f64) -> Option<Vec<f64>> {
+    |            ^^^^^
+...
+698 |     pub fn jac_dense_col_major(&self, _t: f64, y: &[f64], ld: usize, out: &mut [f64]) {
+    |            ^^^^^^^^^^^^^^^^^^^
+...
+710 |     pub fn jac_band_col_major(
+    |            ^^^^^^^^^^^^^^^^^^
+
+warning: `vigilode` (example "vr4b_joint_retry") generated 15 warnings (run `cargo fix --example "vr4b_joint_retry" -p vigilode` to apply 4 suggestions)
+warning: `vigilode` (example "vr5a_release_switcher") generated 19 warnings (18 duplicates)
+warning: function `ints` is never used
+  --> crates/vigilode/examples/vr3d_native_w5.rs:78:4
+   |
+78 | fn ints(c: &Value, k: &str) -> Vec<usize> {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vigilode` (example "vr3d_native_w5") generated 1 warning
+warning: function `moments` is never used
+  --> crates/vigilode/examples/vr4c_support/screen.rs:15:8
+   |
+15 | pub fn moments(r: &[Iv; 5], j: usize) -> CoreResult<Iv> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vigilode` (example "mid_certificate_stress") generated 1 warning
+warning: function `add` is never used
+  --> crates/vigilode/examples/rdi_profile/instrumentation.rs:49:4
+   |
+49 | fn add(field: usize, value: u64) {
+   |    ^^^
+
+warning: struct `CountingAllocator` is never constructed
+  --> crates/vigilode/examples/rdi_profile/instrumentation.rs:55:12
+   |
+55 | pub struct CountingAllocator;
+   |            ^^^^^^^^^^^^^^^^^
+
+warning: `vigilode` (example "rdi_profile") generated 3 warnings (1 duplicate)
+warning: unused import: `WorkCounters`
+ --> crates/vigilode/examples/rdi_dense_validation.rs:7:32
+  |
+7 | use rodas5p_core::{CoreResult, WorkCounters};
+  |                                ^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `Dopri5Config`, `FrgCompositeConfig`, `FrgCompositeWorkspace`, and `integrate_dopri5_observed`
+  --> crates/vigilode/examples/rdi_dense_validation.rs:10:25
+   |
+10 |     AdaptiveStepConfig, Dopri5Config, FrgCompositeConfig, FrgCompositeWorkspace,
+   |                         ^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^
+...
+13 |     SparseLinearPart, integrate_dopri5_observed,
+   |                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `Atol`, `Options`, and `routing_a2::PreparedSparseCache`
+  --> crates/vigilode/examples/rdi_dense_validation.rs:19:5
+   |
+19 |     Atol, CallbackError, Jacobian, Options, Problem, coloring::SparsityPattern,
+   |     ^^^^                           ^^^^^^^
+20 |     routing_a2::PreparedSparseCache,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: fields `full`, `public`, and `pat` are never read
+   --> crates/vigilode/examples/rdi_dense_validation.rs:250:5
+    |
+244 | struct Model {
+    |        ----- fields in this struct
+...
+250 |     full: OdeProblem,
+    |     ^^^^
+251 |     public: Problem,
+    |     ^^^^^^
+...
+256 |     pat: SparsityPattern,
+    |     ^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `make_krylov` is never used
+   --> crates/vigilode/examples/rdi_dense_validation.rs:557:4
+    |
+557 | fn make_krylov(lp: &SparseLinearPart, transport: bool) -> R<MatrixFreeKrylovImexLinear> {
+    |    ^^^^^^^^^^^
+
+warning: `vigilode` (example "rdi_dense_validation") generated 5 warnings (run `cargo fix --example "rdi_dense_validation" -p vigilode` to apply 3 suggestions)
+warning: unused import: `ModePlan`
+ --> crates/vigilode/examples/vr4a_ring_quotient.rs:4:13
+  |
+4 | use modal::{ModePlan, Z, midpoint_bound};
+  |             ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `rodas5p_integrators::MfStageSolvePolicy`
+ --> crates/vigilode/examples/vr4a_ring_quotient.rs:6:5
+  |
+6 | use rodas5p_integrators::MfStageSolvePolicy;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `Atol`, `Options`, `Tier`, and `VigilODE`
+  --> crates/vigilode/examples/vr4a_ring_quotient.rs:19:16
+   |
+19 | use vigilode::{Atol, Options, Tier, VigilODE};
+   |                ^^^^  ^^^^^^^  ^^^^  ^^^^^^^^
+
+warning: fields `basis`, `direction`, and `rhs` are never read
+  --> crates/vigilode/examples/vr4a_ring_quotient.rs:83:5
+   |
+82 | struct Input {
+   |        ----- fields in this struct
+83 |     basis: [Vec<f64>; 3],
+   |     ^^^^^
+...
+86 |     direction: Vec<f64>,
+   |     ^^^^^^^^^
+87 |     rhs: Vec<f64>,
+   |     ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vigilode` (example "vr4c_suffix_stress") generated 1 warning (1 duplicate)
+warning: unused imports: `CoreResult` and `rodas5p_coefficients`
+ --> crates/vigilode/examples/vr5c_mol.rs:2:20
+  |
+2 | use rodas5p_core::{CoreResult, WorkCounters, rodas5p_coefficients};
+  |                    ^^^^^^^^^^                ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `StageLinearSystem`
+  --> crates/vigilode/examples/vr5c_mol.rs:10:5
+   |
+10 |     StageLinearSystem, integrate_rodas5p_fast_client_observed_with_atol,
+   |     ^^^^^^^^^^^^^^^^^
+
+warning: function `call` is never used
+  --> crates/vigilode/examples/vr5c_mol.rs:70:4
+   |
+70 | fn call<T>(f: impl FnOnce() -> T) -> T {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `exact_bits` is never used
+   --> crates/vigilode/examples/vr5c_mol.rs:162:4
+    |
+162 | fn exact_bits(a: &[f64], b: &[f64]) -> bool {
+    |    ^^^^^^^^^^
+
+warning: field `work` is never read
+   --> crates/vigilode/examples/vr5c_mol.rs:197:5
+    |
+195 | struct Run {
+    |        --- field in this struct
+196 |     state: Vec<f64>,
+197 |     work: WorkCounters,
+    |     ^^^^
+    |
+    = note: `Run` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: function `same` is never used
+   --> crates/vigilode/examples/vr5c_mol.rs:225:4
+    |
+225 | fn same(a: &Run, b: &Run) -> bool {
+    |    ^^^^
+
+warning: function `audit_p1` is never used
+   --> crates/vigilode/examples/vr5c_mol.rs:244:4
+    |
+244 | fn audit_p1(
+    |    ^^^^^^^^
+
+warning: function `select` is never used
+   --> crates/vigilode/examples/vr5c_mol.rs:359:4
+    |
+359 | fn select(c: &Value, o: &dyn MolOperator) -> &'static str {
+    |    ^^^^^^
+
+warning: `vigilode` (example "vr4a_ring_quotient") generated 10 warnings (6 duplicates) (run `cargo fix --example "vr4a_ring_quotient" -p vigilode` to apply 3 suggestions)
+warning: `vigilode` (example "vr5c_mol") generated 8 warnings (run `cargo fix --example "vr5c_mol" -p vigilode` to apply 1 suggestion)
+warning: unused imports: `CoreResult` and `rodas5p_coefficients`
+ --> crates/vigilode/examples/vr5a_mol_switch.rs:2:20
+  |
+2 | use rodas5p_core::{CoreResult, WorkCounters, rodas5p_coefficients};
+  |                    ^^^^^^^^^^                ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `StageLinearSystem`
+  --> crates/vigilode/examples/vr5a_mol_switch.rs:10:5
+   |
+10 |     StageLinearSystem, integrate_rodas5p_fast_client_observed_with_atol,
+   |     ^^^^^^^^^^^^^^^^^
+
+warning: function `call` is never used
+  --> crates/vigilode/examples/vr5a_mol_switch.rs:70:4
+   |
+70 | fn call<T>(f: impl FnOnce() -> T) -> T {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `exact_bits` is never used
+   --> crates/vigilode/examples/vr5a_mol_switch.rs:155:4
+    |
+155 | fn exact_bits(a: &[f64], b: &[f64]) -> bool {
+    |    ^^^^^^^^^^
+
+warning: fields `state` and `work` are never read
+   --> crates/vigilode/examples/vr5a_mol_switch.rs:189:5
+    |
+188 | struct Run {
+    |        --- fields in this struct
+189 |     state: Vec<f64>,
+    |     ^^^^^
+190 |     work: WorkCounters,
+    |     ^^^^
+    |
+    = note: `Run` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: function `same` is never used
+   --> crates/vigilode/examples/vr5a_mol_switch.rs:218:4
+    |
+218 | fn same(a: &Run, b: &Run) -> bool {
+    |    ^^^^
+
+warning: function `audit_p1` is never used
+   --> crates/vigilode/examples/vr5a_mol_switch.rs:237:4
+    |
+237 | fn audit_p1(
+    |    ^^^^^^^^
+
+warning: function `audit_client` is never used
+   --> crates/vigilode/examples/vr5a_mol_switch.rs:267:4
+    |
+267 | fn audit_client(
+    |    ^^^^^^^^^^^^
+
+warning: `vigilode` (example "vr5c_general") generated 19 warnings (19 duplicates)
+warning: `vigilode` (example "vr5a_mol_switch") generated 8 warnings (run `cargo fix --example "vr5a_mol_switch" -p vigilode` to apply 1 suggestion)
+warning: function `ints` is never used
+  --> crates/vigilode/examples/vr3e_peer_common_w.rs:87:4
+   |
+87 | fn ints(c: &Value, k: &str) -> Vec<usize> {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vigilode` (example "vr3e_peer_common_w") generated 1 warning
+warning: unused variable: `law`
+   --> crates/vigilode/examples/structured_routing_s04.rs:200:9
+    |
+200 |     let law = &g.law;
+    |         ^^^ help: if this is intentional, prefix it with an underscore: `_law`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `k` is never read
+  --> crates/vigilode/examples/structured_routing_s04.rs:23:5
+   |
+20 | struct Grid {
+   |        ---- field in this struct
+...
+23 |     k: f64,
+   |     ^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `SpatialAdjointBatchWorkspace`, `SpatialAdjointRoute`, and `SpatialBatchPlan`
+  --> crates/vigilode/examples/vr4b_signed_defect.rs:18:20
+   |
+18 |     DiffusionGrid, SpatialAdjointBatchWorkspace, SpatialAdjointRoute, SpatialAdjointWork,
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^
+19 |     SpatialBatchPlan, SpatialRows,
+   |     ^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `moments` is never used
+  --> crates/vigilode/examples/vr4b_support/defect.rs:15:8
+   |
+15 | pub fn moments(r: &[Iv; 5], j: usize) -> CoreResult<Iv> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vigilode` (example "structured_routing_s04") generated 2 warnings (run `cargo fix --example "structured_routing_s04" -p vigilode` to apply 1 suggestion)
+warning: `vigilode` (example "vr4b_signed_defect") generated 2 warnings (run `cargo fix --example "vr4b_signed_defect" -p vigilode` to apply 1 suggestion)
+warning: value assigned to `work` is never read
+   --> crates/vigilode/examples/rdi_validation.rs:642:20
+    |
+642 |     let mut work = WorkCounters::default();
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `success` is never read
+   --> crates/vigilode/examples/rdi_validation.rs:643:23
+    |
+643 |     let mut success = false;
+    |                       ^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+
+warning: value assigned to `message` is never read
+   --> crates/vigilode/examples/rdi_validation.rs:644:23
+    |
+644 |     let mut message = String::new();
+    |                       ^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+
+warning: value assigned to `attempts` is never read
+   --> crates/vigilode/examples/rdi_validation.rs:645:24
+    |
+645 |     let mut attempts = 0;
+    |                        ^
+    |
+    = help: maybe it is overwritten before being read?
+
+warning: value assigned to `accepted` is never read
+   --> crates/vigilode/examples/rdi_validation.rs:646:24
+    |
+646 |     let mut accepted = 0;
+    |                        ^
+    |
+    = help: maybe it is overwritten before being read?
+
+warning: value assigned to `rejected` is never read
+   --> crates/vigilode/examples/rdi_validation.rs:647:24
+    |
+647 |     let mut rejected = 0;
+    |                        ^
+    |
+    = help: maybe it is overwritten before being read?
+
+warning: `vigilode` (example "rdi_validation") generated 6 warnings
+warning: unused imports: `CoreResult` and `rodas5p_coefficients`
+ --> crates/vigilode/examples/vr2c_cache_parity.rs:2:20
+  |
+2 | use rodas5p_core::{CoreResult, WorkCounters, rodas5p_coefficients};
+  |                    ^^^^^^^^^^                ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `hint::black_box`
+  --> crates/vigilode/examples/vr2c_cache_parity.rs:15:5
+   |
+15 |     hint::black_box,
+   |     ^^^^^^^^^^^^^^^
+
+warning: unused import: `StageLinearSystem`
+  --> crates/vigilode/examples/vr2c_cache_parity.rs:10:5
+   |
+10 |     StageLinearSystem, integrate_rodas5p_fast_client_observed_with_atol,
+   |     ^^^^^^^^^^^^^^^^^
+
+warning: static `CALLBACK_ALLOC` is never used
+  --> crates/vigilode/examples/vr2c_cache_parity.rs:32:8
+   |
+32 | static CALLBACK_ALLOC: AtomicU64 = AtomicU64::new(0);
+   |        ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `measure` is never used
+  --> crates/vigilode/examples/vr2c_cache_parity.rs:58:4
+   |
+58 | fn measure<T>(f: impl FnOnce() -> T) -> (T, Value) {
+   |    ^^^^^^^
+
+warning: function `call` is never used
+  --> crates/vigilode/examples/vr2c_cache_parity.rs:70:4
+   |
+70 | fn call<T>(f: impl FnOnce() -> T) -> T {
+   |    ^^^^
+
+warning: function `work` is never used
+   --> crates/vigilode/examples/vr2c_cache_parity.rs:125:4
+    |
+125 | fn work(p: &OdeProblem, _a: &str, ls: bool) -> Rodas5pMfFastWorkspace {
+    |    ^^^^
+
+warning: function `normdiff` is never used
+   --> crates/vigilode/examples/vr2c_cache_parity.rs:145:4
+    |
+145 | fn normdiff(y: &[f64], r: &[f64]) -> f64 {
+    |    ^^^^^^^^
+
+warning: function `state` is never used
+   --> crates/vigilode/examples/vr2c_cache_parity.rs:152:4
+    |
+152 | fn state(r: &Rodas5pMfFastResult) -> &[f64] {
+    |    ^^^^^
+
+warning: function `from_p1` is never used
+   --> crates/vigilode/examples/vr2c_cache_parity.rs:193:4
+    |
+193 | fn from_p1(r: Rodas5pMfFastResult, w: &Rodas5pMfFastWorkspace, c: &Value) -> Run {
+    |    ^^^^^^^
+
+warning: function `audit_p1` is never used
+   --> crates/vigilode/examples/vr2c_cache_parity.rs:237:4
+    |
+237 | fn audit_p1(
+    |    ^^^^^^^^
+
+warning: function `call` is never used
+  --> crates/vigilode/examples/vr2b_mol_line_stage.rs:70:4
+   |
+70 | fn call<T>(f: impl FnOnce() -> T) -> T {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `solve_client` is never used
+   --> crates/vigilode/examples/vr2b_mol_line_stage.rs:206:4
+    |
+206 | fn solve_client(
+    |    ^^^^^^^^^^^^
+
+warning: `vigilode` (example "vr2c_cache_parity") generated 11 warnings (run `cargo fix --example "vr2c_cache_parity" -p vigilode` to apply 2 suggestions)
+warning: `vigilode` (example "vr2b_mol_line_stage") generated 2 warnings
+warning: field `diff` is never read
+   --> crates/vigilode/examples/dual_b0_baseline.rs:350:5
+    |
+346 | struct SphereModel {
+    |        ----------- field in this struct
+...
+350 |     diff: f64,
+    |     ^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `self`
+  --> crates/vigilode/examples/vr1a_matched_error.rs:15:9
+   |
+15 |         self, AllenCahn, Boundary, CartesianGrid, CartesianLaplacian, MolOperator, SphereGrid,
+   |         ^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vigilode` (example "dual_b0_baseline") generated 1 warning
+warning: `vigilode` (example "vr1a_matched_error") generated 1 warning (run `cargo fix --example "vr1a_matched_error" -p vigilode` to apply 1 suggestion)
+warning: function `call` is never used
+  --> crates/vigilode/examples/vr2c_source_aware_line.rs:70:4
+   |
+70 | fn call<T>(f: impl FnOnce() -> T) -> T {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `solve_client` is never used
+   --> crates/vigilode/examples/vr2c_source_aware_line.rs:221:4
+    |
+221 | fn solve_client(
+    |    ^^^^^^^^^^^^
+
+warning: `vigilode` (example "vr4c_screen_suffix") generated 1 warning (1 duplicate)
+warning: `vigilode` (example "vr2c_source_aware_line") generated 2 warnings
+warning: value assigned to `counters` is never read
+   --> crates/vigilode/examples/rdi_h2.rs:328:24
+    |
+328 |     let mut counters = WorkCounters::default();
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `attempts` is never read
+   --> crates/vigilode/examples/rdi_h2.rs:332:24
+    |
+332 |     let mut attempts = 0;
+    |                        ^
+    |
+    = help: maybe it is overwritten before being read?
+
+warning: value assigned to `accepted` is never read
+   --> crates/vigilode/examples/rdi_h2.rs:333:24
+    |
+333 |     let mut accepted = 0;
+    |                        ^
+    |
+    = help: maybe it is overwritten before being read?
+
+warning: value assigned to `rejected` is never read
+   --> crates/vigilode/examples/rdi_h2.rs:334:24
+    |
+334 |     let mut rejected = 0;
+    |                        ^
+    |
+    = help: maybe it is overwritten before being read?
+
+warning: `vigilode` (example "rdi_h2") generated 4 warnings
+warning: `vigilode` (example "vr5b_general") generated 19 warnings (19 duplicates)
+warning: function `ints` is never used
+  --> crates/vigilode/examples/vr3d_native_w5_ll.rs:78:4
+   |
+78 | fn ints(c: &Value, k: &str) -> Vec<usize> {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vigilode` (example "vr3d_native_w5_ll") generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8m 49s
