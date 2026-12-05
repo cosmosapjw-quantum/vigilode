@@ -1,0 +1,14 @@
+{
+  "claim_id": "B4_DISCRETE_DEFINITION_REPRODUCTION",
+  "mathematics": {
+    "assertion_tested": "Independent closed-form spherical stencils, periodic finite differences and FFT Helmholtz diagonalization reproduce the selected frozen native normalized errors with maximum absolute discrepancy <= 2e-11.",
+    "coefficient_domain": "IEEE-754 binary64 diagnostic; trigonometric closed forms are derived over real numbers",
+    "conventions": "Cell-centred grids, fixed original manufactured fields, original sampled maximum normalizations, natural logarithm ratio converted to base 2; no changes to frozen order >= 1.9 qualification.",
+    "inputs": ["original_observations.json at remote source commit 472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a", "sphere Y10/Y20 rings 16,32,64,128", "reaction four 2D models at n16,32,64,128 and GrayScott3D at n8,16,32", "periodic Cartesian Helmholtz3D at n8,16,32"],
+    "bounds": {"max_grid_cells": 32768, "sphere_modes": 2, "sphere_grids": 4, "reaction_cases": 5, "helmholtz_grids": 3, "absolute_agreement": 2e-11},
+    "non_claims": ["No universal convergence proof", "No native Rust rerun", "No benchmark speed claim", "No passing reclassification of the original frozen tests", "No native behavior or tolerance changes", "No independent anisotropic Cartesian reconstruction"]
+  },
+  "execution_artifacts": ["check_discrete_models.py", "original_observations.json"],
+  "software": [{"name": "CPython", "version": "3.12.16"}, {"name": "NumPy", "version": "2.3.5"}],
+  "randomness": {"used": false, "generator": "", "seed": null}
+}

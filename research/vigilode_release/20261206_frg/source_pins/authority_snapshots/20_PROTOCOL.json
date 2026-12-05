@@ -1,0 +1,23 @@
+{
+ "unit":"S04","base":"e32e39c3c1fcd86808799bea9d9a61d2f7b252f6",
+ "question":"Does a bounded preconditioned Richardson start and residual-controlled early exit reduce native stage and whole-IVP cost, beyond the existing duplicate-residual elimination?",
+ "candidate":"Opt-in low-level native U-form matrix-free workspace only. v=b; x=s P_unscaled^-1 v; r=b-W_raw x; on failure v+=r. DC1 allows initial plus one correction, DC2 initial plus two. Exact native unscaled L2 threshold unchanged. Every action charged. If last residual is finite and strictly smaller than ||b||, use that v as GMRES right-coordinate warm start; else cold start. No reuse across stage or h. Actual callback/preconditioner errors propagate. Default off. No production routing or release changes.",
+ "arms":["p2","pc","pc_reuse","dc1","dc2"],
+ "baseline":"Same OdeProblem, workspace, controller and output for all five arms. p2 without PC; pc native default RecomputeFinal; pc_reuse existing ReuseConfirmed; dc1/dc2 same ReuseConfirmed fallback. Native stage linear rtol=1e-10 and atol=1e-14 mapped to U-form. No tolerance relaxation.",
+ "cases":[
+ {"id":"E2","shape":[28,36],"K":1.0,"D":0.03,"T":0.2,"q_scale":0.0,"family":"exact"},
+ {"id":"E3","shape":[10,12,14],"K":1.0,"D":0.03,"T":0.2,"q_scale":0.0,"family":"exact"},
+ {"id":"W2","shape":[28,36],"K":1.05,"D":0.03,"T":0.2,"q_scale":1.0,"family":"weak"},
+ {"id":"W3","shape":[10,12,14],"K":1.05,"D":0.03,"T":0.2,"q_scale":1.0,"family":"weak"},
+ {"id":"N2","shape":[28,36],"K":1.0,"D":0.03,"T":0.2,"q_scale":1.0,"family":"weak"},
+ {"id":"N3","shape":[10,12,14],"K":1.0,"D":0.03,"T":0.2,"q_scale":1.0,"family":"weak"},
+ {"id":"X2","shape":[28,36],"K":1.5,"D":0.03,"T":0.2,"q_scale":1.0,"family":"contrast_control"},
+ {"id":"R3","shape":[10,12,14],"K":1.0,"D":0.015,"T":0.1,"q_scale":32.0,"family":"reaction_control"}
+ ],
+ "rtols":[0.0001,0.00003,0.00001,0.000003,0.000001,0.0000003],"target":0.000001,
+ "reference":"Independent S03 face CSC DOP853 twice and Radau once; source RHS/JVP scaled checks, original initial state. Empirical difference, not a rigorous error bound. Recompute for all eight.",
+ "stage_tests":"First exact diagonal case at h=.01 must have 8 native stages with 8 PC apps and 8 true JVP actions, zero Arnoldi columns; red scaffold must fail. Green checks independent stage residuals, changed shift, nonexact warm fallback, invalid configuration. Existing UC slot tests unchanged. Separate stage diagnostic on actual grid, h=1e-6,.01,.04, at t=0 and same initial state; explicit records for all eight residual checks; zero-stage rhs handled via current true residual; include callback counts.",
+ "matching":"For each case independently search registered tolerances for all five arms, matching upper error<=1e-6 and max(E+d)/min(E-d)<=1.25, positive lower and proxy<=target/100. Choose largest min lower, then ratio, then lexical tolerance tuple. 6^5 combinations. Retain unmatched. All five arms at matched tolerances, no retune. 5 rotated actual process CPU blocks. Charge setup, all trials and fallback. Strong comparator pc_reuse; also published pc and p2. Report paired case medians and group geometric means, no confidence interval. No allocation requirement.",
+ "limits":{"build_s":300,"native_s":12,"reference_s":40,"campaign_s":360,"memory_mib":2048,"threads":1,"build_jobs":2},
+ "disposition":"Finite exploratory result; practical gain 1.15 is reference target, not hard gate. Separate exact, weak and control families; retain beneficial scoped mechanism even if mixed result. No new optimizer, no default activation; no G0 requalification. No artificial MathHarness reward; actual two variants controlled ablation."
+}

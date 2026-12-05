@@ -383,6 +383,10 @@ impl SpatialPrimalReplayWorkspace {
         )
     }
     /// Opt-in cross-call cache; all original endpoint and budget semantics remain.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "Preserve the public replay policy and caller-owned endpoint and receipt buffers"
+    )]
     pub fn solve_cached_budgeted_into(
         &mut self,
         initial: &[f64],
@@ -541,6 +545,7 @@ pub enum SpatialLocalReplayPlan {
     /// Divide the magnitude score by the observed suffix step cost.
     SuffixWeighted,
 }
+/// Budget and bounded refinement policy for local accepted-prefix replay.
 #[derive(Clone, Copy, Debug, Serialize)]
 pub struct SpatialLocalReplayPolicy {
     /// Unchanged signed absolute terminal budget.
@@ -552,6 +557,7 @@ pub struct SpatialLocalReplayPolicy {
     /// Local refinement proposal.
     pub plan: SpatialLocalReplayPlan,
 }
+/// Actual local replay work and the final signed terminal-budget outcome.
 #[derive(Clone, Copy, Debug, Default, Serialize)]
 pub struct SpatialLocalReplayWork {
     /// Completed and signed budget accepted.
@@ -1013,26 +1019,37 @@ pub struct SpatialCompactWork {
     pub max_signed_error_upper: f64,
     /// Per-cell refinement counts.
     pub selected: [usize; 8],
-    /// Number of pilot boundaries inserted/removed.
+    /// Number of pilot boundaries inserted.
     pub splits: usize,
+    /// Number of pilot boundaries removed.
     pub merges: usize,
     /// Calls to the algebraic allocator, including refusals.
     pub model_calls: usize,
+    /// Algebraic allocator calls that refused to return a proposal.
     pub model_refusals: usize,
     /// Final successful model proposal (not physical error authority).
     pub model_order: u32,
+    /// Active prefix length in the final successful model proposal arrays.
     pub model_cells: usize,
+    /// Model allocation budget, half the signed terminal policy budget.
     pub model_budget: f64,
+    /// Per-cell defect magnitudes used as proposal coefficients; active prefix only.
     pub model_coeff: [f64; 8],
+    /// Per-cell observed step costs, at least one; active prefix only.
     pub model_cost: [f64; 8],
+    /// Proposed per-cell step counts; active prefix only.
     pub model_counts: [u64; 8],
+    /// Algebraic model error upper bound; not physical error authority.
     pub model_error_upper: f64,
+    /// Algebraic model work upper bound for the final successful proposal.
     pub model_work_upper: f64,
     /// Actual global replay attempts.
     pub global_fallbacks: usize,
-    /// Actual cached boundary rows reused, built, and evicted.
+    /// Actual cached boundary rows reused.
     pub boundary_reused: usize,
+    /// Actual cached boundary rows newly built.
     pub boundary_built: usize,
+    /// Actual cached boundary rows evicted.
     pub boundary_evicted: usize,
     /// Physical pilot states retained, including initial and latest.
     pub pilot_retained: usize,
@@ -1404,8 +1421,8 @@ impl SpatialCompactReplayWorkspace {
             error_coefficient: 0.,
             step_cost_upper: 1.,
         }; 8];
-        for i in 0..self.cells {
-            blocks[i] = AllocationBlock {
+        for (i, block) in blocks.iter_mut().enumerate().take(self.cells) {
+            *block = AllocationBlock {
                 error_coefficient: self.defects[i].mag(),
                 step_cost_upper: self.steps[i].max(1) as f64,
             };
@@ -1428,9 +1445,9 @@ impl SpatialCompactReplayWorkspace {
                 w.model_order = order;
                 w.model_cells = self.cells;
                 w.model_budget = budget;
-                for i in 0..8 {
-                    w.model_coeff[i] = blocks[i].error_coefficient;
-                    w.model_cost[i] = blocks[i].step_cost_upper;
+                for (i, block) in blocks.iter().enumerate() {
+                    w.model_coeff[i] = block.error_coefficient;
+                    w.model_cost[i] = block.step_cost_upper;
                 }
                 w.model_counts = counts;
                 w.model_error_upper = r.error_upper;

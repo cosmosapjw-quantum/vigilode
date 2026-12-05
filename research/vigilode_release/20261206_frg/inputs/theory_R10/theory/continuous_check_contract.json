@@ -1,0 +1,14 @@
+{
+  "claim_id": "VIGILODE_C2_CONTINUOUS_POLYNOMIAL_CERTIFICATE",
+  "mathematics": {
+    "assertion_tested": "For exactly two predeclared captured native C2 packets, reconstruct each signed residual coefficient independently, certify a rational Bernstein-Metzler tube on the whole time slab, bind returned samples by exact discrepancies, and check the specified adaptive/min-plus/composition controls.",
+    "coefficient_domain": "Q, exact binary64 input interpretation through hexadecimal bits and fractions.Fraction",
+    "conventions": "D=p'_theta/h-f(p); K=[-1,1]^d; identity mass; positive h; fixed rational model; comparison M has signed diagonal and nonnegative off-diagonal entries",
+    "inputs": ["native_export.json: scalar quadratic h=1/32, initial1/4; triangular3D h=1/128, initial(1/4,1/8,1/16)", "EXACT_RECONSTRUCTION.json: captured degree5 p and signed polynomial defect", "27 exact WRMS grid controls; one two-cell certificate graph; one exact composition triple"],
+    "bounds": {"native_cases": 2, "dimensions": [1,3], "returned_times_each": 17, "native_component_samples": 68, "subdivision_levels": 1, "wrms_grid_cases": 27},
+    "non_claims": ["No new native solver run or source mutation", "No universal theorem established by enumeration", "No generic fifth-order, speedup or G0 qualification claim", "Whole-slab theorem applies to represented polynomial; binary64 readout bound is checked only at the17 captured times"]
+  },
+  "execution_artifacts": ["theory/continuous_exact_checks.py", "fixtures/c2_dense_export/native_export.json", "fixtures/c2_dense_export/EXACT_RECONSTRUCTION.json"],
+  "software": [{"name": "Python", "version": "3.12.16"}, {"name": "fractions", "version": "Python3.12.16 standard library"}],
+  "randomness": {"used": false, "generator": "", "seed": null}
+}

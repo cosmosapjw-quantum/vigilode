@@ -1,0 +1,50 @@
+{
+  "schema": "vigilode.release-frg.primary-source-review.v1",
+  "date": "2026-12-06",
+  "searches": [
+    {
+      "service": "Exa",
+      "purpose": "Official Rust/Cargo MSRV and lint expectation semantics",
+      "sources": [
+        {
+          "url": "https://doc.rust-lang.org/cargo/reference/rust-version.html",
+          "claim": "rust-version states supported toolchain; actual compilation/testing is still required"
+        },
+        {
+          "url": "https://doc.rust-lang.org/reference/attributes/diagnostics.html",
+          "claim": "exact-item expect suppresses the anticipated lint and emits unfulfilled_lint_expectations when no such lint occurs"
+        }
+      ]
+    },
+    {
+      "service": "Parallel",
+      "purpose": "Distinguish asymptotic observed order from finite-grid acceptance",
+      "sources": [
+        {
+          "url": "https://ntrs.nasa.gov/citations/20080010138",
+          "title": "Verification of Software: The Textbook and Real Problems",
+          "author": "Jan-Renee Carlson",
+          "year": 2006,
+          "claim": "grid choice, precision and manufactured solution can change the observed convergence regime; this does not excuse failing the existing local finite-grid contract"
+        }
+      ]
+    },
+    {
+      "service": "SciSpace",
+      "purpose": "Locate primary continuous-extension literature; discovery results not numerical authority",
+      "sources": [
+        {
+          "url": "https://epubs.siam.org/doi/10.1137/0725028",
+          "title": "Stability Properties of Interpolants for Runge–Kutta Methods",
+          "authors": [
+            "Alfredo Bellen",
+            "Marino Zennaro"
+          ],
+          "year": 1988,
+          "claim": "interpolant stability is an additional property; endpoint success alone does not establish continuous-path claims"
+        }
+      ]
+    }
+  ],
+  "application": "Literature guides distinctions; the cache identity is directly derived and checked against source. No novelty priority or generic ODE enclosure claim."
+}

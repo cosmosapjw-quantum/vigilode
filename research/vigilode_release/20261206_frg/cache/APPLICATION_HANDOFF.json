@@ -1,0 +1,50 @@
+{
+  "schema": "frg-vigilode-application-handoff-1",
+  "date_kst": "2026-12-06",
+  "source_head": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+  "phase": "single bounded R2-R6 constructive application",
+  "selected_candidate": "Private final three-dense-row cache in W6-C2/C3, after all stage mutation/replay",
+  "source_identity_sha256": {
+    "theory/IMPLEMENTATION_CONTRACTS.md": "d0e58bc7957c0e0fa06688d9d3cd0743b9a686e34d07c5ec56a4682a8b44e5ea",
+    "theory/algebra_raw_derivation.md": "c213d878a4248033ddd7886e747ab148d1d3962090a2db8c9060473146e58231",
+    "theory/continuous_certificate.md": "43043edc2147eebf019758e672ac4410168face736261b1f03366d407e9feaee",
+    "theory/CONTINUOUS_RESULTS.md": "1ac526b7c072d67403095615b8d5f264782275e8a9b3b59f476d9ae7dc99cd1c",
+    "inventory/snapshots/crates/vigilode/src/evo_wave06.rs": "efb09b1cb424240bf86950968ccc7a64e49133de2867fdff149349a553d735ac",
+    "inventory/snapshots/crates/vigilode/src/evo_wave05.rs": "30fb4119835ccc8c74c211cbcf154e6ab8c13a911f378949c6a2da57f0656f9f",
+    "fixtures/c2_dense_export/native_export.json": "e5324945e272e3425b76189cd8325511e4bc8580559eb5fba371695b192e333e",
+    "inventory/snapshots/fixtures/rodas5p_coefficients_snapshot.json": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6"
+  },
+  "claim_status": {
+    "completed_consumer_factorization": "derived",
+    "finite_exact_discriminators": "numerically checked (exact rational arithmetic)",
+    "Mathbox_run_and_validator": "implementation-verified for checker only",
+    "native_Rust_cache": "not implemented by this agent",
+    "native_bitwise_regressions": "not run",
+    "performance_qualification": "not run",
+    "generic_continuous_provider": "not implemented"
+  },
+  "executed": [
+    "260 package file SHA256 matches",
+    "15 finite observation/physical-derivative comparison points",
+    "one stale-stage exact counterexample",
+    "two captured-denominator representation discriminators",
+    "bounded Mathbox run exit 0",
+    "Mathbox manifest validator exit 0"
+  ],
+  "artifacts": {
+    "report": "CACHE_CONSUMER_DERIVATION.md",
+    "contract": "cache_contract.json",
+    "script": "cache_witness.py",
+    "evidence": "computations/cache-001/evidence.json",
+    "manifest": "computations/cache-001/manifest.json",
+    "preserved_preflight_failure": "runner_preflight_failure.json"
+  },
+  "skill_context_used": [
+    "physmath-research-loop v1.3.0 main",
+    "THEORY_LOOP.md R2-R6",
+    "POLICY_INTEGRATION.md",
+    "Mathbox computation-audit v4.0.0",
+    "Mathbox references/runner.md"
+  ],
+  "stop_condition": "Hand off one minimal native cache implementation with replay/retry, output transaction, m=0/1/many and unchanged G0 same-error comparisons; do not add recursive audits or broaden to a generic certifier."
+}

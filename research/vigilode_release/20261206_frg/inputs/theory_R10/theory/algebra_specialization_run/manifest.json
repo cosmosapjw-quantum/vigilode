@@ -1,0 +1,138 @@
+{
+  "schema_version": 2,
+  "claim_id": "FRG-VIGILODE-ALGEBRA-SPECIALIZATION-20261206-SUPPLEMENT",
+  "repository": {
+    "commit": "unavailable",
+    "dirty": true
+  },
+  "command": [
+    "python3",
+    "theory/algebra_specialization_check.py"
+  ],
+  "environment": {
+    "software": [
+      {
+        "name": "runner-python",
+        "version": "3.12.16"
+      },
+      {
+        "name": "computation Python",
+        "version": "3.12.16"
+      },
+      {
+        "name": "fractions.Fraction",
+        "version": "Python 3.12.16 standard library"
+      }
+    ],
+    "hardware": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "mathematics": {
+    "assertion_tested": "Using the already-proved rank and stored pivot columns, solve one 5-by-5 rational system to produce v with C v=e5 for the current raw-U C=[b,e7,H0,H1,H2]. Verify the product exactly. Verify monomial annihilator dimensions for m=1,2,3 and ell=1,2,3,4 in Q[lambda]/(lambda^ell), without rerunning rank, spark or native solver sweeps.",
+    "coefficient_domain": "Q: exact Fraction values of the previously pinned parsed binary64 tableau; monomial exponents in Z",
+    "conventions": "Raw-U stages zero-based 0 through 7; output coordinates ordered b,e7,H0,H1,H2; lambda dimensionless. A=Q[lambda], C_lambda_m=diag(1,1,1,1,lambda^m)C.",
+    "inputs": [
+      "Pinned raw-U fixture",
+      "Prior exact result supplies rank 5 and pivot columns",
+      "m=1,2,3; ell=1,2,3,4"
+    ],
+    "bounds": {
+      "linear_systems": 1,
+      "system_dimension": 5,
+      "monomial_cases": 12,
+      "maximum_ell": 4,
+      "rank_sweeps": 0,
+      "spark_sweeps": 0
+    },
+    "non_claims": [
+      "Supplement not independently reviewed",
+      "No new Tor theorem",
+      "No numerical solver optimization or G0 success",
+      "No prior frozen artifact mutation"
+    ]
+  },
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  },
+  "run": {
+    "started_at": "2026-12-05T18:46:10.668886+00:00",
+    "runtime_seconds": 0.069526,
+    "exit_status": 0,
+    "status": "completed",
+    "timeout_seconds": 15.0,
+    "max_output_bytes": 262144,
+    "resource_limits": {
+      "memory_bytes": 268435456,
+      "cpu_seconds": 10,
+      "max_cores": 1,
+      "max_threads": 1
+    },
+    "missing_results": [],
+    "invalid_results": []
+  },
+  "execution_artifacts": [
+    "theory/algebra_specialization_check.py",
+    "inventory/snapshots/fixtures/rodas5p_coefficients_snapshot.json",
+    "theory/algebra_exact_run/evidence.json"
+  ],
+  "input_artifacts": [
+    {
+      "path": "theory/algebra_specialization_check.py",
+      "sha256": "c7584110cee1b366002c6004d7bb1a0f46db81436a08bb170ee39cf4c0bf7fc8",
+      "sha256_after": "c7584110cee1b366002c6004d7bb1a0f46db81436a08bb170ee39cf4c0bf7fc8"
+    },
+    {
+      "path": "inventory/snapshots/fixtures/rodas5p_coefficients_snapshot.json",
+      "sha256": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6",
+      "sha256_after": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6"
+    },
+    {
+      "path": "theory/algebra_exact_run/evidence.json",
+      "sha256": "b364e6dd695fc7c3530005e08c31f55325200b1209cfc468476fa102f064c250",
+      "sha256_after": "b364e6dd695fc7c3530005e08c31f55325200b1209cfc468476fa102f064c250"
+    }
+  ],
+  "output_directory": "theory/algebra_specialization_run",
+  "declared_results": [
+    "theory/algebra_specialization_run/evidence.json"
+  ],
+  "outputs": [
+    {
+      "path": "theory/algebra_specialization_run/stdout.txt",
+      "sha256": "bae113f3922a27001aa6667bee3efc9ce810de4da7632aeca2015aff0fcc5a07",
+      "kind": "log"
+    },
+    {
+      "path": "theory/algebra_specialization_run/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "log"
+    },
+    {
+      "path": "theory/algebra_specialization_run/evidence.json",
+      "sha256": "f4f8d79d9de53e6c9c453f830b51809e2de83b62862e84200ac80391a4046132",
+      "kind": "result"
+    }
+  ],
+  "checks": [
+    {
+      "check": "input hashes unchanged",
+      "passed": true
+    },
+    {
+      "check": "process exited successfully within enforced limits",
+      "passed": true
+    },
+    {
+      "check": "declared result files are present and regular",
+      "passed": true
+    }
+  ],
+  "result": "Run completed; mathematical assertion requires interpretation and review.",
+  "residual_risks": [
+    "Command success does not establish the mathematical interpretation.",
+    "Only listed input artifacts are pinned; external dependencies need recorded versions.",
+    "The thread cap uses conventional environment variables; a child program may ignore them.",
+    "The POSIX CPU-time limit is per process, not an aggregate descendant budget."
+  ]
+}

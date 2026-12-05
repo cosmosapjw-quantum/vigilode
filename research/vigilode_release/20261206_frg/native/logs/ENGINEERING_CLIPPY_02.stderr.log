@@ -1,0 +1,46 @@
+   Compiling rodas5p-integrators v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-frg-release-20261206/crates/rodas5p-integrators)
+    Checking rodas5p-krylov v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-frg-release-20261206/crates/rodas5p-krylov)
+    Checking rodas5p-core v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-frg-release-20261206/crates/rodas5p-core)
+error: the loop variable `i` is used to index `beta`
+  --> crates/rodas5p-core/tests/frg_imex_algebra_contracts.rs:89:14
+   |
+89 |     for i in 1..6 {
+   |              ^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+   = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+   |
+89 -     for i in 1..6 {
+89 +     for (i, <item>) in beta.iter_mut().enumerate().skip(1) {
+   |
+
+error: the loop variable `j` is used to index `beta`
+  --> crates/rodas5p-core/tests/frg_imex_algebra_contracts.rs:90:18
+   |
+90 |         for j in 0..i {
+   |                  ^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+   |
+90 -         for j in 0..i {
+90 +         for (j, <item>) in beta.iter_mut().enumerate().take(i) {
+   |
+
+error: the loop variable `i` is used to index `b_err`
+  --> crates/rodas5p-core/tests/frg_imex_algebra_contracts.rs:96:14
+   |
+96 |     for i in 0..6 {
+   |              ^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+   |
+96 -     for i in 0..6 {
+96 +     for (i, <item>) in b_err.iter_mut().enumerate() {
+   |
+
+error: could not compile `rodas5p-core` (test "frg_imex_algebra_contracts") due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...

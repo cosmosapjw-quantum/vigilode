@@ -1,0 +1,874 @@
+diff --git a/crates/rodas5p-core/src/frg_connection.rs b/crates/rodas5p-core/src/frg_connection.rs
+index 444772ebd..524223d07 100644
+--- a/crates/rodas5p-core/src/frg_connection.rs
++++ b/crates/rodas5p-core/src/frg_connection.rs
+@@ -155,10 +155,10 @@ impl MatrixBox {
+     }
+     fn apply(&self, b: &V, w: &mut ConnectionWork) -> R<V> {
+         let mut o = [Z; N];
+-        for i in 0..self.rows {
+-            for j in 0..self.cols {
++        for (i, out) in o.iter_mut().enumerate().take(self.rows) {
++            for (j, &value) in b.iter().enumerate().take(self.cols) {
+                 w.matvec_terms += 1;
+-                o[i] = add(o[i], mul(self.data[i][j], b[j])?)?;
++                *out = add(*out, mul(self.data[i][j], value)?)?;
+             }
+         }
+         Ok(o)
+@@ -228,9 +228,9 @@ fn plus(a: &V, b: &V, n: usize) -> R<V> {
+ }
+ fn norm(a: &V, m: &FrozenMetric, w: &mut ConnectionWork) -> R<f64> {
+     let mut v: f64 = 0.;
+-    for i in 0..m.len() {
++    for (i, value) in a.iter().enumerate().take(m.len()) {
+         w.norm_terms += 1;
+-        v = v.max(div(a[i].mag(), m.scales()[i])?);
++        v = v.max(div(value.mag(), m.scales()[i])?);
+     }
+     Ok(v)
+ }
+@@ -344,10 +344,10 @@ impl<'a> Pencil<'a> {
+         let d = m.difference(&l.scale(z)?)?;
+         match target.operator_kind() {
+             OperatorKind::Represented { matrix } => {
+-                for i in 0..n {
+-                    for j in 0..n {
++                for (i, row) in matrix.iter().enumerate().take(n) {
++                    for (j, &value) in row.iter().enumerate().take(n) {
+                         let a = d.data[i][j];
+-                        if a.lo != matrix[i][j] || a.hi != matrix[i][j] {
++                        if a.lo != value || a.hi != value {
+                             return Err(ConnectionError::TargetMismatch);
+                         }
+                     }
+@@ -364,9 +364,9 @@ impl<'a> Pencil<'a> {
+                 {
+                     return Err(ConnectionError::TargetMismatch);
+                 }
+-                for i in 0..n {
+-                    for j in 0..n {
+-                        if l.data[i][j].lo.to_bits() != jacobian[i][j].to_bits() {
++                for (i, row) in jacobian.iter().enumerate().take(n) {
++                    for (j, value) in row.iter().enumerate().take(n) {
++                        if l.data[i][j].lo.to_bits() != value.to_bits() {
+                             return Err(ConnectionError::TargetMismatch);
+                         }
+                     }
+@@ -646,9 +646,9 @@ pub fn connect<'s, 'a, 'b, 'm>(
+     // of R F and enclose the remaining error using the verified gain.
+     let inverse_remainder_norm = times(b.contraction, transport_bound)?;
+     let mut transported_enclosure = b.approximate_inverse.apply(&forcing, w)?;
+-    for i in 0..m {
++    for (i, value) in transported_enclosure.iter_mut().enumerate().take(m) {
+         let r = times(inverse_remainder_norm, b.chart.state.metric.scales()[i])?;
+-        transported_enclosure[i] = add(transported_enclosure[i], ar(Interval::new(-r, r))?)?;
++        *value = add(*value, ar(Interval::new(-r, r))?)?;
+     }
+     let physical_enclosure = plus(&mismatch, &cb.matrix.apply(&transported_enclosure, w)?, q)?;
+     let signed_physical_bound = norm(&physical_enclosure, &c.to.metric, w)?;
+diff --git a/crates/rodas5p-core/src/residual_gain.rs b/crates/rodas5p-core/src/residual_gain.rs
+index ce9c0fe8c..b38cbf50a 100644
+--- a/crates/rodas5p-core/src/residual_gain.rs
++++ b/crates/rodas5p-core/src/residual_gain.rs
+@@ -1183,8 +1183,7 @@ impl ShiftedWitnessWorkspace {
+                     gamma,
+                     metric.scales(),
+                     AssemblyUncertainty::Exact,
+-                    &mut tmp[..n],
+-                    &mut b[..n],
++                    (&mut tmp[..n], &mut b[..n]),
+                     symmetric_part_upper_fixed,
+                 )?;
+                 log = Some((mu, source, denom, sqrt_n));
+@@ -1485,8 +1484,7 @@ fn setup_lognorm(
+         gamma,
+         scales,
+         uncertainty,
+-        &mut interval_j,
+-        &mut b,
++        (&mut interval_j, &mut b),
+         symmetric_part_upper,
+     )?;
+     Ok((
+@@ -1507,8 +1505,7 @@ fn setup_lognorm_fields<J, I, B>(
+     gamma: f64,
+     scales: &[f64],
+     uncertainty: AssemblyUncertainty,
+-    interval_j: &mut [I],
+-    b: &mut [B],
++    buffers: (&mut [I], &mut [B]),
+     upper: impl FnOnce(&[B]) -> CoreResult<(f64, &'static str)>,
+ ) -> Result<(f64, &'static str, f64, f64, u64), WitnessRejection>
+ where
+@@ -1516,6 +1513,7 @@ where
+     I: std::ops::IndexMut<usize, Output = Interval>,
+     B: std::ops::IndexMut<usize, Output = Interval>,
+ {
++    let (interval_j, b) = buffers;
+     let mut flops = 0u64;
+     let n = jacobian.len();
+     if !(h.is_finite() && gamma.is_finite()) {
+diff --git a/crates/rodas5p-core/tests/frg_shifted_gain_transport.rs b/crates/rodas5p-core/tests/frg_shifted_gain_transport.rs
+index d5440b991..7122fcb26 100644
+--- a/crates/rodas5p-core/tests/frg_shifted_gain_transport.rs
++++ b/crates/rodas5p-core/tests/frg_shifted_gain_transport.rs
+@@ -54,7 +54,7 @@ fn exact_shifted_norm_transport_does_not_relabel_old_correction_receipt() {
+         let (g, ops) = w.shifted_infinity_gain_upper().unwrap();
+         assert!(g >= exact && ops > 0, "{g} {exact}");
+         if s.len() == 4 {
+-            assert!(g >= 1.6 && g < 1.600000000001);
++            assert!((1.6..1.600000000001).contains(&g));
+         } else {
+             assert!(g < exact + 1e-12);
+         }
+diff --git a/crates/rodas5p-core/tests/laguerre_adjoint_holdout.rs b/crates/rodas5p-core/tests/laguerre_adjoint_holdout.rs
+index 466fad888..5acf70125 100644
+--- a/crates/rodas5p-core/tests/laguerre_adjoint_holdout.rs
++++ b/crates/rodas5p-core/tests/laguerre_adjoint_holdout.rs
+@@ -1,5 +1,8 @@
+ //! Contract test suite and stage-1 plan-only generator for Laguerre adjoint bound (PY02).
+ 
++#[path = "support/temp_output.rs"]
++mod temp_output;
++
+ use std::{
+     alloc::{GlobalAlloc, Layout, System},
+     path::Path,
+@@ -821,12 +824,16 @@ fn plan_only() {
+         .parent()
+         .unwrap();
+ 
+-    let output_rel = std::env::var("PY02_PLANS")
+-        .unwrap_or_else(|_| "research/py02_laguerre_adjoint_bound_20261011/PLANS.json".into());
+-    let output_path = if Path::new(&output_rel).is_absolute() {
+-        std::path::PathBuf::from(output_rel)
+-    } else {
+-        repo_root.join(output_rel)
++    let output_override = std::env::var("PY02_PLANS").ok();
++    let temporary_output = output_override
++        .is_none()
++        .then(|| temp_output::TempOutput::new("py02-plans").expect("temporary plan output"));
++    let output_path = match output_override {
++        Some(output_rel) if Path::new(&output_rel).is_absolute() => {
++            std::path::PathBuf::from(output_rel)
++        }
++        Some(output_rel) => repo_root.join(output_rel),
++        None => temporary_output.as_ref().unwrap().path().join("PLANS.json"),
+     };
+ 
+     let commit_out = std::process::Command::new("git")
+diff --git a/crates/rodas5p-core/tests/laguerre_component_export.rs b/crates/rodas5p-core/tests/laguerre_component_export.rs
+index 2f4229ac5..fd853b9df 100644
+--- a/crates/rodas5p-core/tests/laguerre_component_export.rs
++++ b/crates/rodas5p-core/tests/laguerre_component_export.rs
+@@ -1,5 +1,8 @@
+ //! Contract test suite and component exporter for Laguerre action error export (PY01).
+ 
++#[path = "support/temp_output.rs"]
++mod temp_output;
++
+ use std::{
+     alloc::{GlobalAlloc, Layout, System},
+     path::Path,
+@@ -684,18 +687,25 @@ fn export_components() {
+ 
+     assert_eq!(exported_cases.len(), 9);
+ 
+-    let output_rel = std::env::var("PY01_COMPONENTS").unwrap_or_else(|_| {
+-        "research/py01_laguerre_component_export_20261011/COMPONENTS.json".into()
+-    });
++    let output_override = std::env::var("PY01_COMPONENTS").ok();
++    let temporary_output = output_override
++        .is_none()
++        .then(|| temp_output::TempOutput::new("py01-components").expect("temporary export output"));
+     let repo_root = Path::new(env!("CARGO_MANIFEST_DIR"))
+         .parent()
+         .unwrap()
+         .parent()
+         .unwrap();
+-    let output_path = if Path::new(&output_rel).is_absolute() {
+-        std::path::PathBuf::from(output_rel)
+-    } else {
+-        repo_root.join(output_rel)
++    let output_path = match output_override {
++        Some(output_rel) if Path::new(&output_rel).is_absolute() => {
++            std::path::PathBuf::from(output_rel)
++        }
++        Some(output_rel) => repo_root.join(output_rel),
++        None => temporary_output
++            .as_ref()
++            .unwrap()
++            .path()
++            .join("COMPONENTS.json"),
+     };
+ 
+     if let Some(parent) = output_path.parent() {
+diff --git a/crates/rodas5p-integrators/src/output.rs b/crates/rodas5p-integrators/src/output.rs
+index 9390877f7..de9eb1259 100644
+--- a/crates/rodas5p-integrators/src/output.rs
++++ b/crates/rodas5p-integrators/src/output.rs
+@@ -1077,6 +1077,7 @@ impl OutputCollector {
+     }
+ 
+     // Reinitialize a previously allocated verified collector. No row growth.
++    #[cfg(feature = "polynomial-events")]
+     pub(crate) fn reset_verified_prefix(
+         &mut self,
+         center: &[f64],
+diff --git a/crates/rodas5p-integrators/tests/production_audit_packet_local_certificate.rs b/crates/rodas5p-integrators/tests/production_audit_packet_local_certificate.rs
+index 977b26516..b5b234b91 100644
+--- a/crates/rodas5p-integrators/tests/production_audit_packet_local_certificate.rs
++++ b/crates/rodas5p-integrators/tests/production_audit_packet_local_certificate.rs
+@@ -1,4 +1,7 @@
+ //! Fixed unequal-frequency A01 reference; see A01_UNEQUAL_REFERENCE_CONTRACT.md.
++#[path = "support/temp_output.rs"]
++mod temp_output;
++
+ use std::alloc::{GlobalAlloc, Layout, System};
+ use std::cell::Cell;
+ use std::fs;
+@@ -164,9 +167,9 @@ fn frozen_unequal_frequency_fraction_reference() {
+         "horizon": horizon, "times": times, "eta": eta, "arms": arms,
+         "allocation_calibration_clone_allocations": allocation_calibration_calls,
+     });
+-    let evidence = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+-        .join("../../research/production_audit_20261018/evidence/continuation_a01_lcert");
+-    fs::create_dir_all(&evidence).unwrap();
++    let temporary_output =
++        temp_output::TempOutput::new("packet-local-certificate").expect("temporary oracle output");
++    let evidence = temporary_output.path();
+     fs::write(
+         evidence.join("rust_payload.json"),
+         serde_json::to_vec_pretty(&payload).unwrap(),
+@@ -352,9 +355,9 @@ fn frozen_one_mode_exact_fraction_and_typed_refusals() {
+         )
+         .unwrap();
+     let result = child.wait_with_output().unwrap();
+-    let evidence = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+-        .join("../../research/production_audit_20261018/evidence/continuation_a01_lcert");
+-    fs::create_dir_all(&evidence).unwrap();
++    let temporary_output =
++        temp_output::TempOutput::new("packet-local-certificate").expect("temporary oracle output");
++    let evidence = temporary_output.path();
+     fs::write(evidence.join("one_mode_oracle_stdout.log"), &result.stdout).unwrap();
+     fs::write(evidence.join("one_mode_oracle_stderr.log"), &result.stderr).unwrap();
+     assert!(
+diff --git a/crates/rodas5p-integrators/tests/production_audit_packet_unequal_reference.rs b/crates/rodas5p-integrators/tests/production_audit_packet_unequal_reference.rs
+index 49bf39f4f..566f58219 100644
+--- a/crates/rodas5p-integrators/tests/production_audit_packet_unequal_reference.rs
++++ b/crates/rodas5p-integrators/tests/production_audit_packet_unequal_reference.rs
+@@ -1,4 +1,7 @@
+ //! Fixed unequal-frequency A01 reference; see A01_UNEQUAL_REFERENCE_CONTRACT.md.
++#[path = "support/temp_output.rs"]
++mod temp_output;
++
+ use std::alloc::{GlobalAlloc, Layout, System};
+ use std::cell::Cell;
+ use std::fs;
+@@ -145,10 +148,9 @@ fn fixed_unequal_frequency_fraction_reference() {
+         "horizon": horizon, "times": times, "eta": eta, "arms": arms,
+         "allocation_calibration_clone_allocations": allocation_calibration_calls,
+     });
+-    let evidence = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(
+-        "../../research/production_audit_20261018/evidence/continuation_a01_unequal_reference",
+-    );
+-    fs::create_dir_all(&evidence).unwrap();
++    let temporary_output =
++        temp_output::TempOutput::new("packet-unequal-reference").expect("temporary oracle output");
++    let evidence = temporary_output.path();
+     fs::write(
+         evidence.join("rust_payload.json"),
+         serde_json::to_vec_pretty(&payload).unwrap(),
+diff --git a/crates/vigilode-bench/Cargo.lock b/crates/vigilode-bench/Cargo.lock
+index 9116bcbb0..7db429a2a 100644
+--- a/crates/vigilode-bench/Cargo.lock
++++ b/crates/vigilode-bench/Cargo.lock
+@@ -1193,7 +1193,7 @@ checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
+ 
+ [[package]]
+ name = "rodas5p-core"
+-version = "0.2.0"
++version = "0.3.0-exp.2"
+ dependencies = [
+  "faer",
+  "hex",
+@@ -1205,7 +1205,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "rodas5p-integrators"
+-version = "0.2.0"
++version = "0.3.0-exp.2"
+ dependencies = [
+  "faer",
+  "rayon",
+@@ -1217,7 +1217,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "rodas5p-krylov"
+-version = "0.2.0"
++version = "0.3.0-exp.2"
+ dependencies = [
+  "faer",
+  "rodas5p-core",
+@@ -1581,7 +1581,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
+ 
+ [[package]]
+ name = "vigilode"
+-version = "0.2.0"
++version = "0.3.0-exp.2"
+ dependencies = [
+  "rayon",
+  "rodas5p-core",
+diff --git a/crates/vigilode-bench/Cargo.toml b/crates/vigilode-bench/Cargo.toml
+index e46a70cec..928f429e2 100644
+--- a/crates/vigilode-bench/Cargo.toml
++++ b/crates/vigilode-bench/Cargo.toml
+@@ -2,7 +2,8 @@
+ name = "vigilode-bench"
+ version = "0.1.0"
+ edition = "2024"
+-rust-version = "1.99.0"
++# Match the root release toolchain; this crate remains a separate workspace.
++rust-version = "1.94.1"
+ license = "MIT"
+ build = "build.rs"
+ description = "E1-bench: matched-accuracy work-precision harness with external production comparators."
+diff --git a/crates/vigilode/examples/imex_frg_unified_suite.rs b/crates/vigilode/examples/imex_frg_unified_suite.rs
+index 160a58b2a..d08082235 100644
+--- a/crates/vigilode/examples/imex_frg_unified_suite.rs
++++ b/crates/vigilode/examples/imex_frg_unified_suite.rs
+@@ -5603,24 +5603,36 @@ fn run_suite_order_ladders() -> Value {
+     })
+ }
+ 
+-
+ // H0 bounded baseline pilot; solver code and historical suites unchanged.
+ fn run_rdi_h0_pilot() -> Value {
+     let mut rows = Vec::new();
+     let mut cases = Vec::new();
+-    for case in build_imex_pde_cases().iter().filter(|c| c.id == "IMEX-5" || c.id == "IMEX-6") {
++    for case in build_imex_pde_cases()
++        .iter()
++        .filter(|c| c.id == "IMEX-5" || c.id == "IMEX-6")
++    {
+         let times = uniform11_times(case.tf);
+         cases.push(json!({"case_id":case.id,"n":case.n,"times":times,"y0":case.y0}));
+-        for rtol in [1e-4_f64,1e-5,1e-6,1e-7] {
++        for rtol in [1e-4_f64, 1e-5, 1e-6, 1e-7] {
+             for rep in 0..2 {
+                 let mut arms = [ImexArm::RosImexArk43, ImexArm::SparseLuSymReuse];
+-                if rep == 1 { arms.reverse(); }
++                if rep == 1 {
++                    arms.reverse();
++                }
+                 for arm in arms {
+                     let mut cache = None;
+                     let t = Instant::now();
+-                    let o = execute_imex_arm(case,arm,rtol,0.01*rtol,&times,&mut cache);
++                    let o = execute_imex_arm(case, arm, rtol, 0.01 * rtol, &times, &mut cache);
+                     let elapsed = t.elapsed().as_secs_f64();
+-                    eprintln!("H0 {} {} {} {} {} {:.6}s",case.id,arm.as_str(),rtol,rep,o.status,elapsed);
++                    eprintln!(
++                        "H0 {} {} {} {} {} {:.6}s",
++                        case.id,
++                        arm.as_str(),
++                        rtol,
++                        rep,
++                        o.status,
++                        elapsed
++                    );
+                     rows.push(json!({"case_id":case.id,"arm":arm.as_str(),"rtol":rtol,"rep":rep,"elapsed_s":elapsed,"success":o.success,"status":o.status,"message":o.error_message,"y":o.y_out,"accepted":o.accepted_steps,"rejected":o.rejected_steps,"attempts":o.attempts,"depth":o.critical_depth,"work":o.work}));
+                 }
+             }
+@@ -5629,9 +5641,15 @@ fn run_rdi_h0_pilot() -> Value {
+             for arm in [ImexArm::FrgCurrentWv2, ImexArm::P2Reuse] {
+                 let mut cache = None;
+                 let t = Instant::now();
+-                let o = execute_imex_arm(case,arm,1e-4,1e-6,&times,&mut cache);
+-                let elapsed=t.elapsed().as_secs_f64();
+-                eprintln!("H0 {} {} diagnostic {} {:.6}s",case.id,arm.as_str(),o.status,elapsed);
++                let o = execute_imex_arm(case, arm, 1e-4, 1e-6, &times, &mut cache);
++                let elapsed = t.elapsed().as_secs_f64();
++                eprintln!(
++                    "H0 {} {} diagnostic {} {:.6}s",
++                    case.id,
++                    arm.as_str(),
++                    o.status,
++                    elapsed
++                );
+                 rows.push(json!({"case_id":case.id,"arm":arm.as_str(),"rtol":1e-4,"rep":0,"elapsed_s":elapsed,"success":o.success,"status":o.status,"message":o.error_message,"y":o.y_out,"accepted":o.accepted_steps,"rejected":o.rejected_steps,"attempts":o.attempts,"depth":o.critical_depth,"work":o.work}));
+             }
+         }
+diff --git a/crates/vigilode/src/explicit.rs b/crates/vigilode/src/explicit.rs
+index 8ede7777f..9c8639055 100644
+--- a/crates/vigilode/src/explicit.rs
++++ b/crates/vigilode/src/explicit.rs
+@@ -233,8 +233,7 @@ impl Dopri5 {
+             t_span,
+             y0,
+             opts,
+-            times,
+-            false,
++            (times, false),
+             None,
+             DopriStageKernel::Rows,
+         )
+@@ -260,8 +259,7 @@ impl Dopri5 {
+             t_span,
+             y0,
+             opts,
+-            times,
+-            true,
++            (times, true),
+             None,
+             DopriStageKernel::Rows,
+         )
+@@ -285,8 +283,7 @@ impl Dopri5 {
+             t_span,
+             y0,
+             opts,
+-            times,
+-            false,
++            (times, false),
+             Some(norm),
+             DopriStageKernel::Rows,
+         )
+@@ -308,8 +305,7 @@ impl Dopri5 {
+             t_span,
+             y0,
+             opts,
+-            times,
+-            true,
++            (times, true),
+             Some(norm),
+             DopriStageKernel::Rows,
+         )
+@@ -324,18 +320,18 @@ impl Dopri5 {
+         times: &[f64],
+         kernel: DopriStageKernel,
+     ) -> Result<ExplicitSolution, ExplicitSolveError> {
+-        Self::solve_impl(problem, t_span, y0, opts, times, true, None, kernel)
++        Self::solve_impl(problem, t_span, y0, opts, (times, true), None, kernel)
+     }
+     fn solve_impl(
+         problem: &Problem,
+         t_span: (f64, f64),
+         y0: &[f64],
+         opts: &Options,
+-        times: &[f64],
+-        dense: bool,
++        observations: (&[f64], bool),
+         norm: Option<&AffineErrorNorm>,
+         kernel: DopriStageKernel,
+     ) -> Result<ExplicitSolution, ExplicitSolveError> {
++        let (times, dense) = observations;
+         let config = validate(problem, t_span, y0, opts)?;
+         let schedule = OutputSchedule::new(times.to_vec())
+             .map_err(|e| ExplicitSolveError::InvalidInput(e.to_string()))?;
+diff --git a/crates/vigilode/src/imex_spatial.rs b/crates/vigilode/src/imex_spatial.rs
+index 69e8e96a2..382e98725 100644
+--- a/crates/vigilode/src/imex_spatial.rs
++++ b/crates/vigilode/src/imex_spatial.rs
+@@ -1,5 +1,5 @@
+ //! Spatial IMEX (`ARK4(3)6L[2]SA`) zero-allocation adapters for [`DiffusionGrid`]
+-//! and [`SeparableStages`], plus the public [`VigilODE::solve_imex`] facade.
++//! and [`SeparableStages`], plus the public [`crate::VigilODE::solve_imex`] facade.
+ 
+ use rodas5p_core::{CoreError, CoreResult, WorkCounters};
+ use rodas5p_integrators::{
+@@ -17,7 +17,7 @@ use crate::{Atol, Callback, FailureReason, Options, SolveError, Status, Unsuppor
+ ///
+ /// `apply_l` executes [`DiffusionGrid::apply`] plus `linear_rate * y` in-place with zero
+ /// heap allocations. `prepare_shifted` and `solve_shifted_into` solve `(I - shift * L) u = rhs`
+-/// via the exact FFT / spherical FFT+Thomas [`DeclaredKernel`] scaled by `z = 1.0 / shift`:
++/// via the exact FFT / spherical FFT+Thomas `DeclaredKernel` scaled by `z = 1.0 / shift`:
+ /// `(z I - L) u = rhs / shift`.
+ pub struct SeparableImexLinear {
+     grid: DiffusionGrid,
+diff --git a/crates/vigilode/src/low_rank_endpoint.rs b/crates/vigilode/src/low_rank_endpoint.rs
+index af8f62a94..e86e2c7f3 100644
+--- a/crates/vigilode/src/low_rank_endpoint.rs
++++ b/crates/vigilode/src/low_rank_endpoint.rs
+@@ -107,9 +107,9 @@ impl LowRankLinearSource {
+         }
+         let (n, m, r) = (self.n, self.m, self.r);
+         let mut q = [0.; 8];
+-        for i in 0..n {
+-            for k in 0..r {
+-                q[k] += self.v[i * r + k] * x[i];
++        for (i, &value) in x.iter().enumerate().take(n) {
++            for (k, qk) in q.iter_mut().enumerate().take(r) {
++                *qk += self.v[i * r + k] * value;
+             }
+         }
+         for i in 0..n {
+@@ -120,8 +120,8 @@ impl LowRankLinearSource {
+             if i + 1 < n {
+                 z += self.a[3 * i + 2] * x[i + 1];
+             }
+-            for k in 0..r {
+-                z += self.u[i * r + k] * q[k];
++            for (k, &qk) in q.iter().enumerate().take(r) {
++                z += self.u[i * r + k] * qk;
+             }
+             for j in 0..m {
+                 z += self.b[i * m + j] * x[n + j];
+@@ -130,8 +130,8 @@ impl LowRankLinearSource {
+         }
+         for i in 0..m {
+             let mut z = 0.;
+-            for j in 0..n {
+-                z += self.c[i * n + j] * x[j];
++            for (j, &value) in x.iter().enumerate().take(n) {
++                z += self.c[i * n + j] * value;
+             }
+             for j in 0..m {
+                 z += self.d[i * m + j] * x[n + j];
+diff --git a/crates/vigilode/src/release_endpoint.rs b/crates/vigilode/src/release_endpoint.rs
+index c6ff8516f..76f075462 100644
+--- a/crates/vigilode/src/release_endpoint.rs
++++ b/crates/vigilode/src/release_endpoint.rs
+@@ -30,6 +30,10 @@ impl Default for EndpointPolicy {
+ }
+ /// Native result, preserving the partial solution and actual driver record.
+ #[derive(Debug)]
++#[expect(
++    clippy::large_enum_variant,
++    reason = "Preserve the public inline outcome variants without adding boxing allocations"
++)]
+ pub enum EndpointOutcome {
+     /// Pure RHS explicit.
+     Explicit(ExplicitSolution),
+diff --git a/crates/vigilode/src/release_mol.rs b/crates/vigilode/src/release_mol.rs
+index 1d44cf332..dfb16c755 100644
+--- a/crates/vigilode/src/release_mol.rs
++++ b/crates/vigilode/src/release_mol.rs
+@@ -40,6 +40,10 @@ pub enum MolEndpointRoute {
+     MatrixFree,
+ }
+ /// Native outcomes, including all available partial work.
++#[expect(
++    clippy::large_enum_variant,
++    reason = "Preserve the public inline outcome variants without adding boxing allocations"
++)]
+ pub enum MolEndpointOutcome {
+     /// Existing facade with original typed status.
+     Facade {
+diff --git a/crates/vigilode/src/routing_a1.rs b/crates/vigilode/src/routing_a1.rs
+index 1a51f0ae9..147e502ea 100644
+--- a/crates/vigilode/src/routing_a1.rs
++++ b/crates/vigilode/src/routing_a1.rs
+@@ -150,6 +150,11 @@ pub struct A1Declaration<'a> {
+     pub t_span_len: f64,
+ }
+ 
++/// Borrowed right-hand side callback accepted by the optional A1 probe.
++pub type A1ProbeRhs<'a> = dyn Fn(f64, &[f64], &mut [f64]) -> Result<(), CallbackError> + 'a;
++/// Borrowed Jacobian-vector callback accepted by the optional A1 probe.
++pub type A1ProbeJvp<'a> = dyn Fn(f64, &[f64], &[f64], &mut [f64]) -> Result<(), CallbackError> + 'a;
++
+ /// Optional callbacks and initial state used when [`A1ProbeMode::OneReusableStage`] runs.
+ pub struct A1ProbeInput<'a> {
+     /// Initial time `t0`.
+@@ -157,9 +162,9 @@ pub struct A1ProbeInput<'a> {
+     /// Initial state `y0` of length `dimension`.
+     pub y0: &'a [f64],
+     /// Right-hand side callback `f(t, y, out)`.
+-    pub rhs: &'a dyn Fn(f64, &[f64], &mut [f64]) -> Result<(), CallbackError>,
++    pub rhs: &'a A1ProbeRhs<'a>,
+     /// Optional JVP callback `J(t, y) v`.
+-    pub jvp: Option<&'a dyn Fn(f64, &[f64], &[f64], &mut [f64]) -> Result<(), CallbackError>>,
++    pub jvp: Option<&'a A1ProbeJvp<'a>>,
+     /// Optional separable preconditioner matching the problem dimension.
+     pub pc: Option<&'a SeparablePreconditioner>,
+ }
+@@ -349,7 +354,7 @@ pub fn validate_declaration(decl: &A1Declaration<'_>) -> Result<(), SolveError>
+     match &decl.geometry {
+         A1Geometry::CartesianDirichlet { shape } | A1Geometry::CartesianPeriodic { shape } => {
+             if shape.is_empty()
+-                || shape.iter().any(|&m| m == 0)
++                || shape.contains(&0)
+                 || shape.iter().try_fold(1usize, |acc, &m| acc.checked_mul(m))
+                     != Some(decl.dimension)
+             {
+diff --git a/crates/vigilode/src/spatial.rs b/crates/vigilode/src/spatial.rs
+index c6d3415bb..463d63d4a 100644
+--- a/crates/vigilode/src/spatial.rs
++++ b/crates/vigilode/src/spatial.rs
+@@ -319,7 +319,9 @@ impl DiffusionGrid {
+     /// the sparse client independently validates the plan against that pattern.
+     /// Odd/small widths and Cartesian geometries are intentionally unsupported.
+     pub fn sphere_sparse_coloring(&self) -> Option<Vec<usize>> {
+-        if !matches!(&*self.geometry, Geometry::Sphere(_)) || self.width < 4 || self.width % 2 != 0
++        if !matches!(&*self.geometry, Geometry::Sphere(_))
++            || self.width < 4
++            || !self.width.is_multiple_of(2)
+         {
+             return None;
+         }
+diff --git a/crates/vigilode/src/spatial/adjoint.rs b/crates/vigilode/src/spatial/adjoint.rs
+index f3e686398..3d238296d 100644
+--- a/crates/vigilode/src/spatial/adjoint.rs
++++ b/crates/vigilode/src/spatial/adjoint.rs
+@@ -507,6 +507,10 @@ impl SpatialAdjointBatchWorkspace {
+     /// Flat pair-major inputs. Each supplied endpoint belongs to the
+     /// respective initial condition; no claim about its primal accuracy.
+     /// A refusal leaves both caller-owned output slices unchanged.
++    #[expect(
++        clippy::too_many_arguments,
++        reason = "Preserve the public caller-owned batch input and transactional output slices"
++    )]
+     pub fn certify_batch_into(
+         &mut self,
+         goal: &[f64],
+@@ -519,9 +523,7 @@ impl SpatialAdjointBatchWorkspace {
+         out: &mut [SpatialAdjointWork],
+     ) -> CoreResult<SpatialBatchWork> {
+         let work = self.compute_batch(
+-            goal,
+-            initial,
+-            endpoint,
++            (goal, initial, endpoint),
+             duration,
+             route,
+             plan,
+@@ -534,6 +536,10 @@ impl SpatialAdjointBatchWorkspace {
+     }
+     /// Accept only when every signed terminal goal error fits the given
+     /// absolute budget. Caller outputs remain unchanged on rejection/error.
++    #[expect(
++        clippy::too_many_arguments,
++        reason = "Preserve the public caller-owned batch input and transactional output slices"
++    )]
+     pub fn certify_batch_budgeted_into(
+         &mut self,
+         goal: &[f64],
+@@ -550,9 +556,7 @@ impl SpatialAdjointBatchWorkspace {
+             return Err(err("batch signed budget"));
+         }
+         let work = self.compute_batch(
+-            goal,
+-            initial,
+-            endpoint,
++            (goal, initial, endpoint),
+             duration,
+             route,
+             plan,
+@@ -579,15 +583,14 @@ impl SpatialAdjointBatchWorkspace {
+     }
+     fn compute_batch(
+         &mut self,
+-        goal: &[f64],
+-        initial: &[f64],
+-        endpoint: &[f64],
++        states: (&[f64], &[f64], &[f64]),
+         duration: f64,
+         route: SpatialAdjointRoute,
+         plan: SpatialBatchPlan,
+         gradient_len: usize,
+         k: usize,
+     ) -> CoreResult<SpatialBatchWork> {
++        let (goal, initial, endpoint) = states;
+         let n = self.inner.grid.dimension();
+         if k == 0
+             || k > self.receipts.len()
+@@ -960,12 +963,6 @@ pub(super) struct SpatialBoundaryDual {
+     pool: BoundaryPool,
+ }
+ impl SpatialBoundaryDual {
+-    pub fn new(g: &DiffusionGrid) -> CoreResult<Self> {
+-        Self::with_pool(g, 0)
+-    }
+-    pub(super) fn with_pool(g: &DiffusionGrid, slots: usize) -> CoreResult<Self> {
+-        Self::with_pool_policy(g, slots, SpatialBoundaryPoolPolicy::Fifo)
+-    }
+     pub(super) fn with_pool_policy(
+         g: &DiffusionGrid,
+         slots: usize,
+@@ -996,8 +993,7 @@ impl SpatialBoundaryDual {
+     ) -> CoreResult<BoundaryPreparation> {
+         let n = self.key.len();
+         let m = times.len();
+-        if m < 2
+-            || m > 9
++        if !(2..=9).contains(&m)
+             || goal.len() != n
+             || goal.iter().chain(times).any(|x| !x.is_finite())
+             || times[0] < 0.
+diff --git a/crates/vigilode/src/spatial/primal_replay.rs b/crates/vigilode/src/spatial/primal_replay.rs
+index 5b0594278..db1f9b93a 100644
+--- a/crates/vigilode/src/spatial/primal_replay.rs
++++ b/crates/vigilode/src/spatial/primal_replay.rs
+@@ -383,6 +383,10 @@ impl SpatialPrimalReplayWorkspace {
+         )
+     }
+     /// Opt-in cross-call cache; all original endpoint and budget semantics remain.
++    #[expect(
++        clippy::too_many_arguments,
++        reason = "Preserve the public replay policy and caller-owned endpoint and receipt buffers"
++    )]
+     pub fn solve_cached_budgeted_into(
+         &mut self,
+         initial: &[f64],
+@@ -541,6 +545,7 @@ pub enum SpatialLocalReplayPlan {
+     /// Divide the magnitude score by the observed suffix step cost.
+     SuffixWeighted,
+ }
++/// Budget and bounded refinement policy for local accepted-prefix replay.
+ #[derive(Clone, Copy, Debug, Serialize)]
+ pub struct SpatialLocalReplayPolicy {
+     /// Unchanged signed absolute terminal budget.
+@@ -552,6 +557,7 @@ pub struct SpatialLocalReplayPolicy {
+     /// Local refinement proposal.
+     pub plan: SpatialLocalReplayPlan,
+ }
++/// Actual local replay work and the final signed terminal-budget outcome.
+ #[derive(Clone, Copy, Debug, Default, Serialize)]
+ pub struct SpatialLocalReplayWork {
+     /// Completed and signed budget accepted.
+@@ -1013,26 +1019,37 @@ pub struct SpatialCompactWork {
+     pub max_signed_error_upper: f64,
+     /// Per-cell refinement counts.
+     pub selected: [usize; 8],
+-    /// Number of pilot boundaries inserted/removed.
++    /// Number of pilot boundaries inserted.
+     pub splits: usize,
++    /// Number of pilot boundaries removed.
+     pub merges: usize,
+     /// Calls to the algebraic allocator, including refusals.
+     pub model_calls: usize,
++    /// Algebraic allocator calls that refused to return a proposal.
+     pub model_refusals: usize,
+     /// Final successful model proposal (not physical error authority).
+     pub model_order: u32,
++    /// Active prefix length in the final successful model proposal arrays.
+     pub model_cells: usize,
++    /// Model allocation budget, half the signed terminal policy budget.
+     pub model_budget: f64,
++    /// Per-cell defect magnitudes used as proposal coefficients; active prefix only.
+     pub model_coeff: [f64; 8],
++    /// Per-cell observed step costs, at least one; active prefix only.
+     pub model_cost: [f64; 8],
++    /// Proposed per-cell step counts; active prefix only.
+     pub model_counts: [u64; 8],
++    /// Algebraic model error upper bound; not physical error authority.
+     pub model_error_upper: f64,
++    /// Algebraic model work upper bound for the final successful proposal.
+     pub model_work_upper: f64,
+     /// Actual global replay attempts.
+     pub global_fallbacks: usize,
+-    /// Actual cached boundary rows reused, built, and evicted.
++    /// Actual cached boundary rows reused.
+     pub boundary_reused: usize,
++    /// Actual cached boundary rows newly built.
+     pub boundary_built: usize,
++    /// Actual cached boundary rows evicted.
+     pub boundary_evicted: usize,
+     /// Physical pilot states retained, including initial and latest.
+     pub pilot_retained: usize,
+@@ -1404,8 +1421,8 @@ impl SpatialCompactReplayWorkspace {
+             error_coefficient: 0.,
+             step_cost_upper: 1.,
+         }; 8];
+-        for i in 0..self.cells {
+-            blocks[i] = AllocationBlock {
++        for (i, block) in blocks.iter_mut().enumerate().take(self.cells) {
++            *block = AllocationBlock {
+                 error_coefficient: self.defects[i].mag(),
+                 step_cost_upper: self.steps[i].max(1) as f64,
+             };
+@@ -1428,9 +1445,9 @@ impl SpatialCompactReplayWorkspace {
+                 w.model_order = order;
+                 w.model_cells = self.cells;
+                 w.model_budget = budget;
+-                for i in 0..8 {
+-                    w.model_coeff[i] = blocks[i].error_coefficient;
+-                    w.model_cost[i] = blocks[i].step_cost_upper;
++                for (i, block) in blocks.iter().enumerate() {
++                    w.model_coeff[i] = block.error_coefficient;
++                    w.model_cost[i] = block.step_cost_upper;
+                 }
+                 w.model_counts = counts;
+                 w.model_error_upper = r.error_upper;
+diff --git a/crates/vigilode/tests/imex_frg_router_contracts.rs b/crates/vigilode/tests/imex_frg_router_contracts.rs
+index 2f959558c..13717fcb9 100644
+--- a/crates/vigilode/tests/imex_frg_router_contracts.rs
++++ b/crates/vigilode/tests/imex_frg_router_contracts.rs
+@@ -17,7 +17,8 @@
+ //! 3. `d_a2_frg_pencil_selects_s04_dc1_on_mild_periodic_2d_and_supports_dense_output`:
+ //!    - Mild contrast periodic 2D (`K=2.5, q=1.0`, `A-H3` physics) certifies `theta_sep_hi <= 0.48`
+ //!      and selects `S04Dc1`.
+-//!    - Exact separable (`K=1.0, q=0.0`) selects `SeparableVerifiedPaired`.
++//!    - Exact separable (`K=1.0, q=0.0`) selects `SeparableVerifiedPaired` with
++//!      `InteriorError::Off`; enforced dense-interior control is explicitly unsupported.
+ //!    - Strong contrast periodic 3D (`K=4.5, diff=0.25, q=1.0`) has `theta_sep_hi > 0.48`
+ //!      and avoids 3D LU fill via `P2FrgCurrentW` (while 3D Dirichlet selects `P2FrgCurrentW`
+ //!      with 0 probe JVPs).
+@@ -1014,11 +1015,17 @@ fn d_a2_frg_pencil_selects_s04_dc1_on_mild_periodic_2d_and_supports_dense_output
+         .with_declared_contrast(1.0)
+         .with_declared_q_scale(0.0)
+         .with_geometry_hint(exact.geometry());
++    // This arm supports dense interpolation with endpoint-only control. Requests for
++    // enforced interior control remain covered by the explicit refusal contract.
++    let exact_dense_opts = Options {
++        interior_error: vigilode::InteriorError::Off,
++        ..dense_opts.clone()
++    };
+     let exact_routed = VigilODE::solve_routed_causal_with_workspace(
+         &exact_p,
+         (0.0, exact.duration),
+         &exact.y0,
+-        &dense_opts,
++        &exact_dense_opts,
+         CausalRoutePolicy::FrgImexPencilTx,
+         &exact_desc,
+         &mut ws,
+diff --git a/crates/vigilode/tests/prepared_sparse_interior_contracts.rs b/crates/vigilode/tests/prepared_sparse_interior_contracts.rs
+index 69577b821..f38a2bbf8 100644
+--- a/crates/vigilode/tests/prepared_sparse_interior_contracts.rs
++++ b/crates/vigilode/tests/prepared_sparse_interior_contracts.rs
+@@ -1,8 +1,8 @@
+ //! Prepared-sparse interior accuracy and client-ownership contracts.
+ use rodas5p_core::SparseLuPath;
+ use std::sync::{
+-    atomic::{AtomicUsize, Ordering},
+     Arc,
++    atomic::{AtomicUsize, Ordering},
+ };
+ use vigilode::coloring::SparsityPattern;
+ use vigilode::routing_a2::PreparedSparseCache;
+@@ -85,10 +85,12 @@ fn unsupported_enforce_refuses_before_callbacks_and_preserves_cache() {
+     );
+     assert!(r.is_err(), "unsupported Enforce was silently executed");
+     assert_eq!(n.load(Ordering::SeqCst), 0);
+-    assert!(cache
+-        .solve(&p, (0.0, 1.0), &[1.0], &options(InteriorError::Off, 1.0e-6))
+-        .unwrap()
+-        .is_success());
++    assert!(
++        cache
++            .solve(&p, (0.0, 1.0), &[1.0], &options(InteriorError::Off, 1.0e-6))
++            .unwrap()
++            .is_success()
++    );
+ }
+ #[test]
+ fn malformed_input_does_not_consume_prepared_cache() {
+@@ -352,10 +354,12 @@ fn max_steps_partial_retains_only_accepted_dense_prefix() {
+     assert_eq!(interior(&sol).samples, 1);
+     assert!(sol.at(2.0).is_none());
+     opts.max_steps = 100_000;
+-    assert!(cache
+-        .solve(&p, (0.0, 2.0), &[0.0], &opts)
+-        .unwrap()
+-        .is_success());
++    assert!(
++        cache
++            .solve(&p, (0.0, 2.0), &[0.0], &opts)
++            .unwrap()
++            .is_success()
++    );
+ }
+ #[test]
+ fn policy_wrapper_admits_actual_wfiltered_and_matches_direct() {

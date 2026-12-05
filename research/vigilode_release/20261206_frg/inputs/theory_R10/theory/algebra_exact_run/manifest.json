@@ -1,0 +1,144 @@
+{
+  "schema_version": 2,
+  "claim_id": "FRG-VIGILODE-20261206-ALGEBRA-R4-R5-FINITE-CHECKS",
+  "repository": {
+    "commit": "unavailable",
+    "dirty": true
+  },
+  "command": [
+    "python3",
+    "theory/algebra_exact_checks.py"
+  ],
+  "environment": {
+    "software": [
+      {
+        "name": "runner-python",
+        "version": "3.12.16"
+      },
+      {
+        "name": "computation Python",
+        "version": "3.12.16"
+      },
+      {
+        "name": "fractions.Fraction",
+        "version": "Python 3.12.16 standard library"
+      },
+      {
+        "name": "NumPy",
+        "version": "2.3.5"
+      }
+    ],
+    "hardware": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "mathematics": {
+    "assertion_tested": "Exact rational identities for affine RK/Rosenbrock quotient examples, nonlinear Euler/midpoint counterexamples, current RODAS raw-U completed-readout rank 5 and forward-prefix ranks 0,1,2,3,4,5,6,5,5 versus live-replay ranks 0 through 8, exact forward/backward residual transport for scalar f=-y at h=1/10, exact spark of both the completed-record and residual-injection matrices by exhaustive smaller column subsets, and two points of the RK coefficient variety 3tw=1 separating scalar stability from nonlinear order. Additional NumPy singular-value and orthonormal-basis residual checks are explicitly nonrigorous diagnostics.",
+    "coefficient_domain": "Q for exact assertions, using exact fractions of parsed binary64 coefficient literals; binary64 NumPy for separately labeled conditioning diagnostics",
+    "conventions": "Zero-based raw-U indices 0 through 7; source residual contribution r=W U_computed-RHS. Raw-U and native canonical-K increments have state units; ordinary RK K in examples is a derivative. Example time/state units are nondimensionalized.",
+    "inputs": [
+      "Pinned rounded RODAS5P fixture gamma, A, C, b_code and H",
+      "Current evo_wave06.rs snapshot bound by hash for source application provenance",
+      "Fixed rational h=1/10 for scalar raw-U transport; h=1/2 and epsilon=1/4 for nonlinear discriminators",
+      "Three-stage RK mutations t=1 and t=2 only"
+    ],
+    "bounds": {
+      "rodas_stages": 8,
+      "prefix_cuts": 9,
+      "readout_rows": 5,
+      "coefficient_variety_parameter_count": 2,
+      "spark_maximum_column_subsets_per_matrix": 246,
+      "random_samples": 0
+    },
+    "non_claims": [
+      "No native solver run, accepted-step failure or performance improvement",
+      "No exact-floating-point parity of transformed stage representations",
+      "No complete C2 canonical-K rank proof from raw-U coefficients",
+      "Finite conditioning diagnostics are not interval-certified bounds",
+      "No universal nonlinear-order or original G0 success claim"
+    ]
+  },
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  },
+  "run": {
+    "started_at": "2026-12-05T18:19:57.858144+00:00",
+    "runtime_seconds": 0.317995,
+    "exit_status": 0,
+    "status": "completed",
+    "timeout_seconds": 45.0,
+    "max_output_bytes": 1048576,
+    "resource_limits": {
+      "memory_bytes": 1073741824,
+      "cpu_seconds": 30,
+      "max_cores": 1,
+      "max_threads": 1
+    },
+    "missing_results": [],
+    "invalid_results": []
+  },
+  "execution_artifacts": [
+    "theory/algebra_exact_checks.py",
+    "inventory/snapshots/fixtures/rodas5p_coefficients_snapshot.json",
+    "inventory/snapshots/crates/vigilode/src/evo_wave06.rs"
+  ],
+  "input_artifacts": [
+    {
+      "path": "theory/algebra_exact_checks.py",
+      "sha256": "09f96684cccdf608b4495aca059c7740a3e7b46418ab566c7576e5d026102ad1",
+      "sha256_after": "09f96684cccdf608b4495aca059c7740a3e7b46418ab566c7576e5d026102ad1"
+    },
+    {
+      "path": "inventory/snapshots/fixtures/rodas5p_coefficients_snapshot.json",
+      "sha256": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6",
+      "sha256_after": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6"
+    },
+    {
+      "path": "inventory/snapshots/crates/vigilode/src/evo_wave06.rs",
+      "sha256": "efb09b1cb424240bf86950968ccc7a64e49133de2867fdff149349a553d735ac",
+      "sha256_after": "efb09b1cb424240bf86950968ccc7a64e49133de2867fdff149349a553d735ac"
+    }
+  ],
+  "output_directory": "theory/algebra_exact_run",
+  "declared_results": [
+    "theory/algebra_exact_run/evidence.json"
+  ],
+  "outputs": [
+    {
+      "path": "theory/algebra_exact_run/stdout.txt",
+      "sha256": "b3fd7562f717736b4d106dbf2795791b40196da0cd964f1fa5cf2ad40a3ad8b7",
+      "kind": "log"
+    },
+    {
+      "path": "theory/algebra_exact_run/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "log"
+    },
+    {
+      "path": "theory/algebra_exact_run/evidence.json",
+      "sha256": "b364e6dd695fc7c3530005e08c31f55325200b1209cfc468476fa102f064c250",
+      "kind": "result"
+    }
+  ],
+  "checks": [
+    {
+      "check": "input hashes unchanged",
+      "passed": true
+    },
+    {
+      "check": "process exited successfully within enforced limits",
+      "passed": true
+    },
+    {
+      "check": "declared result files are present and regular",
+      "passed": true
+    }
+  ],
+  "result": "Run completed; mathematical assertion requires interpretation and review.",
+  "residual_risks": [
+    "Command success does not establish the mathematical interpretation.",
+    "Only listed input artifacts are pinned; external dependencies need recorded versions.",
+    "The thread cap uses conventional environment variables; a child program may ignore them.",
+    "The POSIX CPU-time limit is per process, not an aggregate descendant budget."
+  ]
+}

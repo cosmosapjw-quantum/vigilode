@@ -1,56 +1,35 @@
 {
-  "schema": "vigilode.release-preparation.v1",
-  "id": "VIGILODE-REL-PREP-20261205",
-  "date": "2026-12-05",
+  "schema": "vigilode.release-preparation.v2",
+  "id": "VIGILODE-REL-FRG-20261206",
+  "date": "2026-12-06",
   "timezone": "Asia/Seoul",
-  "authority": "Explicit user request: review completed local work and execute a release-preparation research loop.",
-  "baseline_commit": "f02d91fdcac409914fcef4bf66651e83559d8b45",
-  "branch": "research/vigilode-release-prep-20261205",
-  "candidate_version": "0.3.0-exp.2",
-  "status": "LOCAL_RESEARCH_AND_PAIRED_EVIDENCE_COMPLETE",
-  "research_root": "research/vigilode_release/20261205",
-  "theory_contract": "research/vigilode_release/20261205/THEORETICAL_CONTRACT.md",
-  "theory_freeze": "research/vigilode_release/20261205/THEORY_FREEZE.json",
-  "finite_evolution": {
-    "waves_completed": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6
-    ],
-    "plan_exhausted": true,
-    "next_wave": null,
-    "no_wave07": true
-  },
-  "publication_state": "EXPERIMENTAL_SOURCE_CANDIDATE_POSTCOMMIT_STATUS_EXTERNAL",
-  "production_default_changed": false,
+  "authority": "Explicit user request to review completed local work, prepare next release and actively apply both attached FRG materials",
+  "baseline_commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+  "baseline_tree": "1015e5da26fd36482c3652116914604f81968de7",
+  "branch": "research/vigilode-frg-release-20261206",
+  "current_package_version": "0.3.0-exp.2",
+  "status": "COMPLETE_RESEARCH_UNIT_RELEASE_HOLD",
+  "research_root": "research/vigilode_release/20261206_frg",
+  "contract": "research/vigilode_release/20261206_frg/UNIT_CONTRACT.md",
+  "previous_unit": "research/vigilode_release/20261205",
+  "completed_local_full_gate": "research/vigilode_release/20261205_full_gate/FULL_RELEASE_GATE_RESULT.json",
+  "completed_local_full_gate_status": "FAIL_NOT_QUALIFIED",
   "original_G0_achieved": false,
+  "production_default_changed": false,
   "official_release_authorized_by_this_unit": false,
-  "performance_authority": "diagnostic_only",
+  "next_wave": null,
+  "no_wave07": true,
   "holdout_learning": false,
-  "quarantine": [
-    {
-      "path": "research/vigilode_evolution/wave06/ledgers/performance.jsonl",
-      "rows": 62,
-      "status": "historical_summary_only",
-      "excluded_from": [
-        "release_performance_promotion",
-        "release_learning"
-      ],
-      "reason": "Two aggregate medians stored as one paired observation; original 15 paired samples not retained.",
-      "preserve_bytes": true
-    }
+  "performance_authority": "diagnostic_only",
+  "full_production_release_gate": "HOLD_FROZEN_FAILURES_AND_INCOMPLETE_COVERAGE",
+  "known_preserved_scientific_blockers": [
+    "mol_cartesian finite-grid order",
+    "mol_reaction finite-grid order",
+    "mol_sphere sampled-band order"
   ],
-  "claims": {
-    "C2_general_split_resolvent_order": "superseded_by_conditional_coercivity_lemma",
-    "C3_general_B_dual_certificate": "not_established; frozen-linear/model-conditional diagnostic",
-    "exact_ODE_dense_enclosure": "unresolved",
-    "external_same_error_superiority": "not_established"
-  },
-  "stop": "Complete this finite preparation unit; no automatic new research wave or official publication.",
-  "result": "research/vigilode_release/20261205/RESULT.json",
-  "postcommit_closeout_authority": "/home/cosmosapjw/vigilode-preserved/20261205-release-prep/PUBLISHED_CLOSEOUT.json",
-  "full_production_release_gate": "NOT_RUN"
+  "postcommit_closeout_authority": "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/PUBLISHED_CLOSEOUT.json",
+  "result": "research/vigilode_release/20261206_frg/RESULT.json",
+  "report": "research/vigilode_release/20261206_frg/REPORT_KO.md",
+  "handoff": "research/vigilode_release/20261206_frg/HANDOFF_PROMPT_KO.txt",
+  "cost_verdict": "MIXED_NO_GENERAL_SPEEDUP"
 }

@@ -1,0 +1,70 @@
+{
+  "schema": "vigilode.frg.completed-cache.paired-plan.v1",
+  "frozen_before_first_native_timing": true,
+  "unit": "VIGILODE-REL-FRG-20261206",
+  "source_baseline": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a plus recorded behavior-preserving engineering repairs and identical probe driver; exact source manifests captured before build",
+  "model": "diagonal Riccati y_i'=-lambda_i*y_i-0.1*y_i^2, lambda_i=4+0.25*(i mod 13)",
+  "reference": "lambda*y0*exp(-lambda*t)/(lambda+0.1*y0*(1-exp(-lambda*t))) evaluated f64; bit parity is primary representation gate",
+  "axes": {
+    "routes": [
+      "C2",
+      "C3"
+    ],
+    "dimension": [
+      32,
+      128
+    ],
+    "interior_queries": [
+      0,
+      1,
+      16
+    ],
+    "quintic_lift": [
+      false,
+      true
+    ],
+    "workspace_reused": [
+      false,
+      true
+    ]
+  },
+  "adaptive": {
+    "h": "1/32",
+    "rtol": 1,
+    "atol": 1,
+    "initial_step": "1/32",
+    "min_step": "1/32",
+    "max_step": "1/32",
+    "max_attempts": 4
+  },
+  "blocks": [
+    "AB",
+    "BA",
+    "AB",
+    "BA",
+    "AB"
+  ],
+  "technical_iterations_per_cell": 3,
+  "independent_blocks": 5,
+  "warmups_per_binary": 1,
+  "allocation_separate_binary": true,
+  "allocation_iterations": 1,
+  "build_profile": "measurement (opt-level3,lto=false,codegen-units16,panic=abort)",
+  "global_run_budget_seconds": 300,
+  "per_process_budget_seconds": 20,
+  "primary_gates": [
+    "all finite cases complete",
+    "exact old/new final-time, final-state and sample bits",
+    "identical counters and stats",
+    "unchanged reference error for matched outputs",
+    "no warmed integration allocations added; added setup allocation/bytes disclosed"
+  ],
+  "time_metrics": [
+    "integration_output_ns",
+    "solver_setup_plus_integration_output_ns"
+  ],
+  "statistics": "For each block b and case c, delta[b,c] = median over technical repetition r=0,1,2 of log(T_baseline[b,c,r]/T_candidate[b,c,r]); case speed ratio = exp(median over five blocks of delta[b,c]). Report exp(min delta), exp(max delta). No pooling into 15 independent samples. This formula is clarified before any native timing.",
+  "preserve_failures": true,
+  "no_posthoc_threshold_ladder_or_case_relaxation": true,
+  "claim_authority": "diagnostic_only"
+}

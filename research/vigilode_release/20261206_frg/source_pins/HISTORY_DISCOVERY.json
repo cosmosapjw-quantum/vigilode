@@ -1,0 +1,211 @@
+{
+  "selected_baseline_commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+  "original_tests": {
+    "crates/rodas5p-integrators/tests/ppsw1_6b_contracts.rs": {
+      "sha256": "d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46",
+      "snapshot": "original_tests/ppsw1_6b_contracts.rs"
+    },
+    "crates/rodas5p-integrators/tests/ptsw2b_contracts.rs": {
+      "sha256": "a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e",
+      "snapshot": "original_tests/ptsw2b_contracts.rs"
+    }
+  },
+  "pins": [
+    {
+      "guard_relative_path": "src/sequential.rs",
+      "path": "crates/rodas5p-integrators/src/sequential.rs",
+      "legacy_sha256": "98044965711c2e09e9a6d6b80f09372e48e6a8439f88aa40a52bff2c2100a5e9",
+      "selected_baseline_sha256": "3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf",
+      "changed": true,
+      "selected_baseline_blob": "2ae186653f40fbd32b2e73434ba7d01cf52e5afc",
+      "diff_path": "diffs/sequential.rs.patch",
+      "diff_lines": 164,
+      "subsequent_history": [
+        "f95b3cdf99d8cfdba134f09c20902377f1e7a4ad 2026-11-30T17:07:37+09:00 feat(frg): bind N02 attempts and target residual evidence"
+      ],
+      "legacy_matches": [
+        {
+          "commit": "1403e1082c3a8d0d52d33a85924791238460b9d6",
+          "blob": "1e5e94d7b02e6846bc425036981cb2169a7c0efb",
+          "ancestor_of_selected_baseline": true,
+          "description": "1403e1082 2026-11-06T20:17:05+09:00 feat(toolchain,bench): upgrade to Rust 1.99.0 and add adversarial multi-solver benchmark"
+        }
+      ],
+      "examined_unique_blobs": 15
+    },
+    {
+      "guard_relative_path": "src/rodas5p_matrix_free_fast.rs",
+      "path": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+      "legacy_sha256": "6136f83b304cbfde02b8ccd1a8b4a93466dc5d742e6abcca6061cdfaa4301071",
+      "selected_baseline_sha256": "b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7",
+      "changed": true,
+      "selected_baseline_blob": "b6646d17d918d3a721945f953909de58859e1826",
+      "diff_path": "diffs/rodas5p_matrix_free_fast.rs.patch",
+      "diff_lines": 2670,
+      "subsequent_history": [
+        "d4501ffb5d165823cbfa082d6d7ee550e464f03b 2026-12-03T02:30:12+09:00 fix(imex-frg): resolve Opus/Pro adversarial audit findings and sync final artifacts",
+        "c2c10147039a6d50a612fc409a8a10158d49ee8a 2026-12-03T00:58:43+09:00 feat(ws5): apply 3 surgical fixes and publish pinned Core-0 unified IMEX-FRG evaluation suite",
+        "bdd15f6a7f41c330417b6d3acf231b9ec30213db 2026-12-02T23:02:59+09:00 feat(ws3): add zero-alloc ROS-IMEX ARK4(3)6L[2]SA, pre-certified FrgCompositeFastlane, and MathHarness 0.2.0",
+        "9f2d27fddba671a74b1e20b4717b7ee5a5152296 2026-12-02T22:47:40+09:00 feat(ws2): add CurrentW v2 conditioning guard, physical PC projection, and FRG transpose stage tolerances",
+        "32681b007e3c9d7d2e5ba8776f96f1db1989598c 2026-12-02T22:23:44+09:00 feat(ws0): unify Track A4 and Track G4 cleanly into VIGILODE-IMEX-FRG baseline",
+        "bba6d1a5a50ffa6f8230b646de7dc47bd6cbffa3 2026-12-02T15:29:47+09:00 research(vigilode_dual/G3): lock JVP-only CurrentW and composite fastlane source, tests, and campaign scripts",
+        "b63fd49e2d8c72603e903fc07e2fcb375acfce52 2026-12-02T09:54:30+09:00 research(G1): add opt-in physical-coordinate column-tested GMRES kernel, contracts, and benchmark driver",
+        "327923c8fd27cb990832d1ad183a30626846fbd2 2026-12-02T07:03:55+09:00 Implement optional true-residual defect correction and improving right-coordinate start",
+        "2daf7eba3930c3a0bd24dbad23d7f10c7158cc23 2026-12-02T07:01:27+09:00 Specify S04 bounded correction contract and native red test",
+        "5636b9086797a507d0a872343460291a0d2512b5 2026-12-01T07:05:07+09:00 test(uc-p2): contracts of the preconditioner slot; refuse an invalid slot before any callback",
+        "9f61412cc0fefbec8cfa60cd884d32d7a83765a3 2026-12-01T06:55:46+09:00 feat(integrators): right-preconditioner slot of the matrix-free stage solves; preregister UC-P2",
+        "790f110abbbb74e9a1547b21cf151cca8f3e76a7 2026-11-29T07:48:36+09:00 research: freeze opt-in same-W paired-image projection and benchmark",
+        "ec0ef80f79c9b88bed5e41de656e58ce1b4ecb21 2026-11-29T07:46:54+09:00 research: record behavior-red current-W projection scaffold"
+      ],
+      "legacy_matches": [
+        {
+          "commit": "1d421b17dec522e4cc39d9d57b81ba9bd7cf4223",
+          "blob": "8c389ca973568402125b48e5574304d31640e9d2",
+          "ancestor_of_selected_baseline": true,
+          "description": "1d421b17d 2026-11-24T00:05:13+09:00 docs(integrators): the policy type states the outcome of node V24 (opt-in; doc comment only)"
+        }
+      ],
+      "examined_unique_blobs": 47
+    },
+    {
+      "guard_relative_path": "src/collective_rodas5p.rs",
+      "path": "crates/rodas5p-integrators/src/collective_rodas5p.rs",
+      "legacy_sha256": "9e84ec5cd53496c2951a91c418b76069384fbfb48d0e3bc5a94fcb5d0aadd7b3",
+      "selected_baseline_sha256": "9e84ec5cd53496c2951a91c418b76069384fbfb48d0e3bc5a94fcb5d0aadd7b3",
+      "changed": false,
+      "selected_baseline_blob": "45300fc235e56faa45938fa94143c1cafc96ded3"
+    },
+    {
+      "guard_relative_path": "src/candidates.rs",
+      "path": "crates/rodas5p-integrators/src/candidates.rs",
+      "legacy_sha256": "d54dea3159cdf8a34d61e920e838152d1ec2074b29fcb5835f829841fbb6562b",
+      "selected_baseline_sha256": "d54dea3159cdf8a34d61e920e838152d1ec2074b29fcb5835f829841fbb6562b",
+      "changed": false,
+      "selected_baseline_blob": "2a6c7a7179a34932938ee4233d48b31457e38cf1"
+    },
+    {
+      "guard_relative_path": "src/problem.rs",
+      "path": "crates/rodas5p-integrators/src/problem.rs",
+      "legacy_sha256": "095b50eaf7471908bbad78f851170d304287806e1d25e6a075fb0f7597d0d660",
+      "selected_baseline_sha256": "339fc0387ea9540d8e34598153c4cd5473e5bff74332d0cd28e60d93adec23a5",
+      "changed": true,
+      "selected_baseline_blob": "58b67f3b0a8ed8a95b4f27b9e76adec49085588a",
+      "diff_path": "diffs/problem.rs.patch",
+      "diff_lines": 15,
+      "subsequent_history": [
+        "e229277da29d267f1bda742c5ea506adbed8039d 2026-11-30T19:15:43+09:00 feat(frg): bind N04 endpoint guards and attempt trace"
+      ],
+      "legacy_matches": [
+        {
+          "commit": "ad10357ad915332740fb69e8a9af6cccdf642f5a",
+          "blob": "eebdd1e077d5887ebc7b6b5b12b5215ef3c4e797",
+          "ancestor_of_selected_baseline": true,
+          "description": "ad10357ad 2026-11-03T02:15:38+09:00 perf(switcher): P1 speed hardening (A2-2 JvpOperator, C2 GMRES, C3 session, A4 contract)"
+        }
+      ],
+      "examined_unique_blobs": 22
+    },
+    {
+      "guard_relative_path": "src/parallel.rs",
+      "path": "crates/rodas5p-integrators/src/parallel.rs",
+      "legacy_sha256": "b1216fcb5a5352a0f51422d089caa9343cda1d13fefbf94146b1b171b8431d92",
+      "selected_baseline_sha256": "b1216fcb5a5352a0f51422d089caa9343cda1d13fefbf94146b1b171b8431d92",
+      "changed": false,
+      "selected_baseline_blob": "ffdfb1cef258ed43586db0323eb0e7f9de27dd53"
+    },
+    {
+      "guard_relative_path": "src/adaptive.rs",
+      "path": "crates/rodas5p-integrators/src/adaptive.rs",
+      "legacy_sha256": "ce14696acdc134a45a250b5e4c83806c20914502e71940d044513f4a430eb9e4",
+      "selected_baseline_sha256": "ce14696acdc134a45a250b5e4c83806c20914502e71940d044513f4a430eb9e4",
+      "changed": false,
+      "selected_baseline_blob": "f94721da75de6cf6d2bae9171cb33a9f4328077d"
+    },
+    {
+      "guard_relative_path": "src/integrate.rs",
+      "path": "crates/rodas5p-integrators/src/integrate.rs",
+      "legacy_sha256": "8016764fa7e0f8c4dd8322b07ab49bb6dba5dc4f9f632a2d99ac6a09fd328253",
+      "selected_baseline_sha256": "522c1bebae62bf979ea39f478d6b8b72716672ecb8c583b0ef64fdd24f347a00",
+      "changed": true,
+      "selected_baseline_blob": "c3db9c56d9e782828fea9323b9674e18241830eb",
+      "diff_path": "diffs/integrate.rs.patch",
+      "diff_lines": 157,
+      "subsequent_history": [
+        "e229277da29d267f1bda742c5ea506adbed8039d 2026-11-30T19:15:43+09:00 feat(frg): bind N04 endpoint guards and attempt trace"
+      ],
+      "legacy_matches": [
+        {
+          "commit": "3e450ad9be7409047284814f98cd34409c02acf6",
+          "blob": "02282136fb16376406a92de360596a36a965d6ce",
+          "ancestor_of_selected_baseline": true,
+          "description": "3e450ad9b 2026-10-21T05:34:37+09:00 fix(integrate): reconcile homotopy outer rejections in the observed driver"
+        }
+      ],
+      "examined_unique_blobs": 17
+    },
+    {
+      "guard_relative_path": "tests/unified_candidate_contracts.rs",
+      "path": "crates/rodas5p-integrators/tests/unified_candidate_contracts.rs",
+      "legacy_sha256": "4229c08c483ce777c61772e8af0319c2e56d7b1c7d48db91720ac3c001f0d277",
+      "selected_baseline_sha256": "4229c08c483ce777c61772e8af0319c2e56d7b1c7d48db91720ac3c001f0d277",
+      "changed": false,
+      "selected_baseline_blob": "e4fbd30633809a1c774f6f134f86bc71b02dd03a"
+    },
+    {
+      "guard_relative_path": "../rodas5p-core/src/coefficients.rs",
+      "path": "crates/rodas5p-core/src/coefficients.rs",
+      "legacy_sha256": "fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73",
+      "selected_baseline_sha256": "fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73",
+      "changed": false,
+      "selected_baseline_blob": "c309a3b9d902f8a3865fbedaaf7fad45e5448ea5"
+    },
+    {
+      "guard_relative_path": "../rodas5p-core/src/norms.rs",
+      "path": "crates/rodas5p-core/src/norms.rs",
+      "legacy_sha256": "d9855786d8ab94e1def28e3525fa40e5a44914a3ecf5f1d318e41421f8cfd604",
+      "selected_baseline_sha256": "0449f885b8f7d157b0cf7c062cf367cb8dbaa1d0a94d59663d513b2fef834209",
+      "changed": true,
+      "selected_baseline_blob": "6b88054cccfa977fd337e0ff1cd5924c1e4bb51c",
+      "diff_path": "diffs/norms.rs.patch",
+      "diff_lines": 54,
+      "subsequent_history": [
+        "3e5034efc018f7917c18a5ce871c6ee998af53af 2026-12-01T18:08:12+09:00 research(r2): complete N02 scoped workspace reuse and negative training trial"
+      ],
+      "legacy_matches": [
+        {
+          "commit": "58acfeba309d551df9dbbb7079eeb6d25910e02b",
+          "blob": "1e8b3c844d7ccbc7bbde221fa7379ee1d79a4aa5",
+          "ancestor_of_selected_baseline": true,
+          "description": "58acfeba3 2026-10-21T05:30:19+09:00 fix(core): keep wrms strict; add step_error_wrms for end-of-step norms"
+        }
+      ],
+      "examined_unique_blobs": 6
+    },
+    {
+      "guard_relative_path": "../rodas5p-core/src/work.rs",
+      "path": "crates/rodas5p-core/src/work.rs",
+      "legacy_sha256": "8e45d23ac8d07bf2d7fa857a94e57453807c6832711363b627c8376ea0f899f0",
+      "selected_baseline_sha256": "8e45d23ac8d07bf2d7fa857a94e57453807c6832711363b627c8376ea0f899f0",
+      "changed": false,
+      "selected_baseline_blob": "76577cf6cb0295f859efcad2606150a01961cae7"
+    },
+    {
+      "guard_relative_path": "src/ptsw2b.rs",
+      "path": "crates/rodas5p-integrators/src/ptsw2b.rs",
+      "legacy_sha256": "49fcccf7ac9670717640a7479aa96fa1a072b5c79cf92c981f852319c9578202",
+      "selected_baseline_sha256": "49fcccf7ac9670717640a7479aa96fa1a072b5c79cf92c981f852319c9578202",
+      "changed": false,
+      "selected_baseline_blob": "f491b0a3f5f351d0fe933b06bf9ea30a0c730922"
+    },
+    {
+      "guard_relative_path": "tests/ptsw2b_contracts.rs",
+      "path": "crates/rodas5p-integrators/tests/ptsw2b_contracts.rs",
+      "legacy_sha256": "a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e",
+      "selected_baseline_sha256": "a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e",
+      "changed": false,
+      "selected_baseline_blob": "d3e76dd93ea6594a1f0500db8b96b1d4871cd463"
+    }
+  ],
+  "source_mutations": false,
+  "purpose": "history review and patch preparation only; no baseline migration applied"
+}

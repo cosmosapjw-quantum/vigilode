@@ -233,8 +233,7 @@ impl Dopri5 {
             t_span,
             y0,
             opts,
-            times,
-            false,
+            (times, false),
             None,
             DopriStageKernel::Rows,
         )
@@ -260,8 +259,7 @@ impl Dopri5 {
             t_span,
             y0,
             opts,
-            times,
-            true,
+            (times, true),
             None,
             DopriStageKernel::Rows,
         )
@@ -285,8 +283,7 @@ impl Dopri5 {
             t_span,
             y0,
             opts,
-            times,
-            false,
+            (times, false),
             Some(norm),
             DopriStageKernel::Rows,
         )
@@ -308,8 +305,7 @@ impl Dopri5 {
             t_span,
             y0,
             opts,
-            times,
-            true,
+            (times, true),
             Some(norm),
             DopriStageKernel::Rows,
         )
@@ -324,18 +320,18 @@ impl Dopri5 {
         times: &[f64],
         kernel: DopriStageKernel,
     ) -> Result<ExplicitSolution, ExplicitSolveError> {
-        Self::solve_impl(problem, t_span, y0, opts, times, true, None, kernel)
+        Self::solve_impl(problem, t_span, y0, opts, (times, true), None, kernel)
     }
     fn solve_impl(
         problem: &Problem,
         t_span: (f64, f64),
         y0: &[f64],
         opts: &Options,
-        times: &[f64],
-        dense: bool,
+        observations: (&[f64], bool),
         norm: Option<&AffineErrorNorm>,
         kernel: DopriStageKernel,
     ) -> Result<ExplicitSolution, ExplicitSolveError> {
+        let (times, dense) = observations;
         let config = validate(problem, t_span, y0, opts)?;
         let schedule = OutputSchedule::new(times.to_vec())
             .map_err(|e| ExplicitSolveError::InvalidInput(e.to_string()))?;

@@ -1,0 +1,66 @@
+{
+  "removed_external_packages": [],
+  "added_external_packages": [],
+  "old_external_records_preserved": true,
+  "new_path_packages": [
+    {
+      "name": "rodas5p-core",
+      "version": "0.3.0-exp.2",
+      "dependencies": [
+        "faer",
+        "hex",
+        "serde",
+        "serde_json",
+        "sha2",
+        "thiserror 2.0.21"
+      ]
+    },
+    {
+      "name": "rodas5p-integrators",
+      "version": "0.3.0-exp.2",
+      "dependencies": [
+        "faer",
+        "rayon",
+        "rodas5p-core",
+        "rodas5p-krylov",
+        "serde",
+        "thiserror 2.0.21"
+      ]
+    },
+    {
+      "name": "rodas5p-krylov",
+      "version": "0.3.0-exp.2",
+      "dependencies": [
+        "faer",
+        "rodas5p-core",
+        "serde",
+        "thiserror 2.0.21"
+      ]
+    },
+    {
+      "name": "vigilode",
+      "version": "0.3.0-exp.2",
+      "dependencies": [
+        "rayon",
+        "rodas5p-core",
+        "rodas5p-integrators",
+        "rodas5p-krylov",
+        "rustfft",
+        "serde",
+        "thiserror 2.0.21"
+      ]
+    },
+    {
+      "name": "vigilode-bench",
+      "version": "0.1.0",
+      "dependencies": [
+        "diffsol",
+        "rodas5p-core",
+        "rodas5p-integrators",
+        "serde",
+        "serde_json",
+        "vigilode"
+      ]
+    }
+  ]
+}

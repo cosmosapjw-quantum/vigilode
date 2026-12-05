@@ -107,9 +107,9 @@ impl LowRankLinearSource {
         }
         let (n, m, r) = (self.n, self.m, self.r);
         let mut q = [0.; 8];
-        for i in 0..n {
-            for k in 0..r {
-                q[k] += self.v[i * r + k] * x[i];
+        for (i, &value) in x.iter().enumerate().take(n) {
+            for (k, qk) in q.iter_mut().enumerate().take(r) {
+                *qk += self.v[i * r + k] * value;
             }
         }
         for i in 0..n {
@@ -120,8 +120,8 @@ impl LowRankLinearSource {
             if i + 1 < n {
                 z += self.a[3 * i + 2] * x[i + 1];
             }
-            for k in 0..r {
-                z += self.u[i * r + k] * q[k];
+            for (k, &qk) in q.iter().enumerate().take(r) {
+                z += self.u[i * r + k] * qk;
             }
             for j in 0..m {
                 z += self.b[i * m + j] * x[n + j];
@@ -130,8 +130,8 @@ impl LowRankLinearSource {
         }
         for i in 0..m {
             let mut z = 0.;
-            for j in 0..n {
-                z += self.c[i * n + j] * x[j];
+            for (j, &value) in x.iter().enumerate().take(n) {
+                z += self.c[i * n + j] * value;
             }
             for j in 0..m {
                 z += self.d[i * m + j] * x[n + j];

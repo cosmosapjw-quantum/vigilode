@@ -507,6 +507,10 @@ impl SpatialAdjointBatchWorkspace {
     /// Flat pair-major inputs. Each supplied endpoint belongs to the
     /// respective initial condition; no claim about its primal accuracy.
     /// A refusal leaves both caller-owned output slices unchanged.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "Preserve the public caller-owned batch input and transactional output slices"
+    )]
     pub fn certify_batch_into(
         &mut self,
         goal: &[f64],
@@ -519,9 +523,7 @@ impl SpatialAdjointBatchWorkspace {
         out: &mut [SpatialAdjointWork],
     ) -> CoreResult<SpatialBatchWork> {
         let work = self.compute_batch(
-            goal,
-            initial,
-            endpoint,
+            (goal, initial, endpoint),
             duration,
             route,
             plan,
@@ -534,6 +536,10 @@ impl SpatialAdjointBatchWorkspace {
     }
     /// Accept only when every signed terminal goal error fits the given
     /// absolute budget. Caller outputs remain unchanged on rejection/error.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "Preserve the public caller-owned batch input and transactional output slices"
+    )]
     pub fn certify_batch_budgeted_into(
         &mut self,
         goal: &[f64],
@@ -550,9 +556,7 @@ impl SpatialAdjointBatchWorkspace {
             return Err(err("batch signed budget"));
         }
         let work = self.compute_batch(
-            goal,
-            initial,
-            endpoint,
+            (goal, initial, endpoint),
             duration,
             route,
             plan,
@@ -579,15 +583,14 @@ impl SpatialAdjointBatchWorkspace {
     }
     fn compute_batch(
         &mut self,
-        goal: &[f64],
-        initial: &[f64],
-        endpoint: &[f64],
+        states: (&[f64], &[f64], &[f64]),
         duration: f64,
         route: SpatialAdjointRoute,
         plan: SpatialBatchPlan,
         gradient_len: usize,
         k: usize,
     ) -> CoreResult<SpatialBatchWork> {
+        let (goal, initial, endpoint) = states;
         let n = self.inner.grid.dimension();
         if k == 0
             || k > self.receipts.len()
@@ -960,12 +963,6 @@ pub(super) struct SpatialBoundaryDual {
     pool: BoundaryPool,
 }
 impl SpatialBoundaryDual {
-    pub fn new(g: &DiffusionGrid) -> CoreResult<Self> {
-        Self::with_pool(g, 0)
-    }
-    pub(super) fn with_pool(g: &DiffusionGrid, slots: usize) -> CoreResult<Self> {
-        Self::with_pool_policy(g, slots, SpatialBoundaryPoolPolicy::Fifo)
-    }
     pub(super) fn with_pool_policy(
         g: &DiffusionGrid,
         slots: usize,
@@ -996,8 +993,7 @@ impl SpatialBoundaryDual {
     ) -> CoreResult<BoundaryPreparation> {
         let n = self.key.len();
         let m = times.len();
-        if m < 2
-            || m > 9
+        if !(2..=9).contains(&m)
             || goal.len() != n
             || goal.iter().chain(times).any(|x| !x.is_finite())
             || times[0] < 0.

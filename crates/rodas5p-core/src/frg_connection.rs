@@ -155,10 +155,10 @@ impl MatrixBox {
     }
     fn apply(&self, b: &V, w: &mut ConnectionWork) -> R<V> {
         let mut o = [Z; N];
-        for i in 0..self.rows {
-            for j in 0..self.cols {
+        for (i, out) in o.iter_mut().enumerate().take(self.rows) {
+            for (j, &value) in b.iter().enumerate().take(self.cols) {
                 w.matvec_terms += 1;
-                o[i] = add(o[i], mul(self.data[i][j], b[j])?)?;
+                *out = add(*out, mul(self.data[i][j], value)?)?;
             }
         }
         Ok(o)
@@ -228,9 +228,9 @@ fn plus(a: &V, b: &V, n: usize) -> R<V> {
 }
 fn norm(a: &V, m: &FrozenMetric, w: &mut ConnectionWork) -> R<f64> {
     let mut v: f64 = 0.;
-    for i in 0..m.len() {
+    for (i, value) in a.iter().enumerate().take(m.len()) {
         w.norm_terms += 1;
-        v = v.max(div(a[i].mag(), m.scales()[i])?);
+        v = v.max(div(value.mag(), m.scales()[i])?);
     }
     Ok(v)
 }
@@ -344,10 +344,10 @@ impl<'a> Pencil<'a> {
         let d = m.difference(&l.scale(z)?)?;
         match target.operator_kind() {
             OperatorKind::Represented { matrix } => {
-                for i in 0..n {
-                    for j in 0..n {
+                for (i, row) in matrix.iter().enumerate().take(n) {
+                    for (j, &value) in row.iter().enumerate().take(n) {
                         let a = d.data[i][j];
-                        if a.lo != matrix[i][j] || a.hi != matrix[i][j] {
+                        if a.lo != value || a.hi != value {
                             return Err(ConnectionError::TargetMismatch);
                         }
                     }
@@ -364,9 +364,9 @@ impl<'a> Pencil<'a> {
                 {
                     return Err(ConnectionError::TargetMismatch);
                 }
-                for i in 0..n {
-                    for j in 0..n {
-                        if l.data[i][j].lo.to_bits() != jacobian[i][j].to_bits() {
+                for (i, row) in jacobian.iter().enumerate().take(n) {
+                    for (j, value) in row.iter().enumerate().take(n) {
+                        if l.data[i][j].lo.to_bits() != value.to_bits() {
                             return Err(ConnectionError::TargetMismatch);
                         }
                     }
@@ -646,9 +646,9 @@ pub fn connect<'s, 'a, 'b, 'm>(
     // of R F and enclose the remaining error using the verified gain.
     let inverse_remainder_norm = times(b.contraction, transport_bound)?;
     let mut transported_enclosure = b.approximate_inverse.apply(&forcing, w)?;
-    for i in 0..m {
+    for (i, value) in transported_enclosure.iter_mut().enumerate().take(m) {
         let r = times(inverse_remainder_norm, b.chart.state.metric.scales()[i])?;
-        transported_enclosure[i] = add(transported_enclosure[i], ar(Interval::new(-r, r))?)?;
+        *value = add(*value, ar(Interval::new(-r, r))?)?;
     }
     let physical_enclosure = plus(&mismatch, &cb.matrix.apply(&transported_enclosure, w)?, q)?;
     let signed_physical_bound = norm(&physical_enclosure, &c.to.metric, w)?;

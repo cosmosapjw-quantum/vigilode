@@ -1,0 +1,51 @@
+{
+  "schema": "vigilode.frg-cache-native-execution.v1",
+  "date_kst": "2026-12-06",
+  "baseline_evo_wave06_sha256": "efb09b1cb424240bf86950968ccc7a64e49133de2867fdff149349a553d735ac",
+  "source_head": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+  "implementation_scope": "Private completed dense-row materialization in W6-C2/C3 only; no coefficient, physical model, tolerance, production routing or G0 change.",
+  "patch_status_at_freeze": "SCRATCH_PREPARED_REMOTE_NOT_APPLIED",
+  "cargo_owner": "root agent only",
+  "driver_examples": ["frg_dense_cache_probe", "frg_dense_cache_probe_alloc"],
+  "finite_cases": {
+    "routes": ["C2", "C3"],
+    "dimensions": [32, 128],
+    "interior_queries_per_single_step": [0, 1, 16],
+    "lifted": [false, true],
+    "fresh_and_reused_workspace": [false, true],
+    "h": "1/32",
+    "rtol": 1.0,
+    "atol": 1.0,
+    "max_attempts": 4,
+    "model": "Independent Riccati equations y_i'=-lambda_i*y_i-0.1*y_i^2; lambda_i=4+0.25*(i mod 13)",
+    "reference": "lambda_i*y0_i*exp(-lambda_i*t)/(lambda_i+0.1*y0_i*(1-exp(-lambda_i*t)))",
+    "accuracy_contract": "Unchanged base/candidate coefficients, options and native sample/final bits; named reference errors retained. This is not a target-tolerance qualification grid."
+  },
+  "paired_schedule": {
+    "warmup_per_binary": 1,
+    "warmup_iterations": 1,
+    "independent_blocks": 5,
+    "arm_orders": ["AB", "BA", "AB", "BA", "AB"],
+    "technical_iterations_per_arm": 3,
+    "raw_records_per_performance_run": 144,
+    "paired_performance_runs": 10,
+    "allocation_runs": 2,
+    "allocation_iterations": 1,
+    "per_process_timeout_seconds": 20,
+    "whole_campaign_timeout_seconds": 300,
+    "timeout_policy": "Preserve the attempted command, output and partial result. Stop at global bound; do not relax the grid or silently repeat failures."
+  },
+  "statistical_unit": "One AB/BA block; three within-arm technical repetitions do not create three independent blocks.",
+  "primary_clock": "solver_setup_plus_integration_output_ns for fresh workspace; integration_output_ns for reused workspace",
+  "clock_scope": "Workspace/backend/sample/final-buffer setup and integration/output materialization are measured. Shared immutable model construction is separately recorded. JSON/reference validation and object teardown are outside the solver phase clock; these observations are diagnostic rather than whole-application or G0 qualification evidence.",
+  "required_semantic_equalities": ["complete", "final_time_bits", "final_state_bits", "requested_times_bits", "sample_bits", "work_counters_debug", "stats"],
+  "allocation_scope": "Separate binary using the existing Rust GlobalAlloc instrumentation. Record setup and integration calls/requested bytes; not peak RSS or foreign malloc.",
+  "native_unit_regressions": [
+    "C2 actual m=0/1/16, lift off/on and workspace reuse with changed initial state; direct-reference consumer parity and row-build count",
+    "C3 actual m=0/1/16 and lift off/on after the real suffix-replay body is entered by a private cfg(test) one-shot branch trigger",
+    "C2 and C3 real adaptive rejection/retry at h=0.5, rtol=1e-9, atol=1e-12; cached/reference output and work parity",
+    "C2 and C3 midpoint fatal callback after cache creation; transactional output preservation and next integration cache rebuild"
+  ],
+  "test_hook_limit": "Forced C3 fallback exercises the existing causal replay body; it is not evidence that this easy model naturally trips the diagnostic threshold. No production API is added.",
+  "promotion": {"diagnostic_only": true, "G0_changed": false, "new_solver_qualification": false}
+}

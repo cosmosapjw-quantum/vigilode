@@ -1,0 +1,70 @@
+{
+  "claim_id": "FRG-VIGILODE-CACHE-APPLICATION-20261206-R5",
+  "mathematics": {
+    "assertion_tested": "One bounded constructive pass: completed 3-row observation factorization, exact stale-generation discriminator, and captured denominator representation discriminator on declared fixtures.",
+    "coefficient_domain": "Q: exact rationals of the supplied binary64 values. Decimal H strings are first parsed as binary64 and then embedded exactly into Q, matching the native coefficient authority rather than interpreting their displayed decimals as new exact coefficients.",
+    "conventions": "Raw C3 stage increments U_j, j=0,...,7; dense rows d_r=sum_j H_rj U_j. Fixed endpoints; quartic p4=(1-theta)y0+theta*(y1+(1-theta)*(d0+theta*(d1+theta*d2))). Physical derivative is theta derivative divided by positive physical h. Native C2 basis denominator is the exact rational of captured s4_half bits, not exact re-evaluation of independently rounded d_inf.",
+    "inputs": [
+      "inputs/rodas5p_coefficients_snapshot.json: supplied native RODAS5P coefficient snapshot",
+      "inputs/native_export.json: two supplied source-captured native C2 accepted records at HEAD 472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a"
+    ],
+    "bounds": {
+      "stage_count": 8,
+      "dense_rows": 3,
+      "stage_vectors": [
+        "all zero",
+        "alternating dyadic (j+1)/2^(j+2)",
+        "single final stage 1/1024"
+      ],
+      "theta_values": [
+        "0",
+        "1/4",
+        "1/2",
+        "3/4",
+        "1"
+      ],
+      "endpoint_pair": [
+        "1/4",
+        "1/8"
+      ],
+      "physical_h": "1/32",
+      "native_packet_cases": [
+        "scalar_quadratic",
+        "triangular_3d"
+      ],
+      "work_count_cases_m": [
+        0,
+        1,
+        4,
+        16
+      ],
+      "wall_seconds": 30,
+      "cpu_seconds": 10,
+      "memory_bytes": 268435456,
+      "cores": 1,
+      "threads": 1
+    },
+    "non_claims": [
+      "No Rust implementation or native bitwise parity is established by this run.",
+      "No performance or same-error qualification result is inferred from operation counts.",
+      "No live stage-prefix compression, universal nonlinear quotient, new solver order, proof-assistant extraction, or all-time floating-point certificate is claimed.",
+      "The finite checks support the explicit algebraic derivation; they are not its universal proof."
+    ]
+  },
+  "execution_artifacts": [
+    "cache_witness.py",
+    "inputs/rodas5p_coefficients_snapshot.json",
+    "inputs/native_export.json"
+  ],
+  "software": [
+    {
+      "name": "CPython",
+      "version": "3.12.16"
+    }
+  ],
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  }
+}

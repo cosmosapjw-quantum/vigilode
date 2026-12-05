@@ -1,0 +1,54 @@
+{
+  "schema": "vigilode.bounded-native-command.v1",
+  "unit": "VIGILODE-REL-FRG-20261206",
+  "label": "CACHE_NATIVE_REGRESSIONS_01",
+  "argv": [
+    "cargo",
+    "test",
+    "--profile",
+    "measurement",
+    "--locked",
+    "-p",
+    "vigilode",
+    "--lib",
+    "dense_cache_regressions",
+    "--",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-frg-release-20261206",
+  "budget_seconds": 1200,
+  "env": {
+    "CARGO_BUILD_JOBS": "2",
+    "RUST_TEST_THREADS": "1",
+    "RAYON_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0"
+  },
+  "base_commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+  "source_manifest": "research/vigilode_release/20261206_frg/native/logs/CACHE_NATIVE_REGRESSIONS_01.source.json",
+  "source_manifest_sha256": "ae6ad94032961c6e0d4c8b9065d59a3f291618bfd8b75ef22f3fdd1ffcffea5b",
+  "source_files": 1292,
+  "start_utc": "2026-12-05T22:37:20.640946+00:00",
+  "pid": 3203136,
+  "timed_out": false,
+  "exit_code": 0,
+  "wall_seconds": 113.15965939697344,
+  "end_utc": "2026-12-05T22:39:13.800621+00:00",
+  "source_changed_during_run": [],
+  "stdout.log": {
+    "path": "research/vigilode_release/20261206_frg/native/logs/CACHE_NATIVE_REGRESSIONS_01.stdout.log",
+    "bytes": 566,
+    "sha256": "cb0ab09cddc0ca669753d013f11ea138c19db7f78009ff1f7f402ad7cd1a1cbe"
+  },
+  "stderr.log": {
+    "path": "research/vigilode_release/20261206_frg/native/logs/CACHE_NATIVE_REGRESSIONS_01.stderr.log",
+    "bytes": 2507,
+    "sha256": "484f82024d0b3cb5a1eeb2f6817d50246c1b11ab237f846452dc0a2f45748dc5"
+  }
+}

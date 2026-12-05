@@ -54,7 +54,7 @@ fn exact_shifted_norm_transport_does_not_relabel_old_correction_receipt() {
         let (g, ops) = w.shifted_infinity_gain_upper().unwrap();
         assert!(g >= exact && ops > 0, "{g} {exact}");
         if s.len() == 4 {
-            assert!(g >= 1.6 && g < 1.600000000001);
+            assert!((1.6..1.600000000001).contains(&g));
         } else {
             assert!(g < exact + 1e-12);
         }

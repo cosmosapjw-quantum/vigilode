@@ -1,13 +1,13 @@
-# VigilODE 0.3.0-exp.2 release preparation
+# VigilODE release preparation with FRG applications — 2026-12-06
 
-Current unit: **VIGILODE-REL-PREP-20261205**. Read [RELEASE_SSOT.json](RELEASE_SSOT.json), [the frozen R1–R10 contract](research/vigilode_release/20261205/THEORETICAL_CONTRACT.md), and the new release report/evidence in `research/vigilode_release/20261205/`.
+Current finite unit: **VIGILODE-REL-FRG-20261206**. Read RELEASE_SSOT.json and research/vigilode_release/20261206_frg/UNIT_CONTRACT.md. Baseline 472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a adds the completed local full gate: FAIL_NOT_QUALIFIED. Previous release-preparation SSOT is preserved under the new inputs directory.
 
-Local W1–W6 completed at `f02d91fdcac409914fcef4bf66651e83559d8b45`; the finite plan is exhausted. Earlier EVOLUTION_SSOT execution pointers are historical P0 planning state. There is no wave07. The current user request authorizes this separate finite review/repair/preparation unit.
+Apply the attached completed R1–R10 work to completed-stage dense contractions; preserve expression, actual consumer, replay and native basis identities. Run a bounded repair/verification and raw paired diagnostic cost experiment. The existing three MOL finite-grid failures remain blockers; source sentinel drift needs an explicit reviewed baseline migration.
 
-The candidate is experimental and opt-in. Original G0 remains unachieved, production defaults remain unchanged, and an official tag/release is not part of this preparation unit. Mathematical errata supersede the identified general claims in frozen W5/W6 records without replacing their bytes.
+The package remains 0.3.0-exp.2 while this unit prepares a later release. No production default change, official tag/release, automatic wave07, G0 weakening or holdout learning. W1–W6 is exhausted and the 62 summary-only W6 rows remain quarantined. Normal research commit/push/readback, verified preservation and cleanup of owned superseded temporary worktrees remain authorized.
 
-W6's 62 performance-ledger rows are historical summary-only evidence. They must not enter release learning or performance promotion. The new raw-pair harness uses source/binary/reference/output/permission identities and preserved AB/BA blocks. All shared-host timings remain diagnostic.
+Result, traceability and next bounded handoff will be recorded under research/vigilode_release/20261206_frg/. Exact postcommit source/archive/remote identity is external at the path specified in RELEASE_SSOT.json.
 
-Normal research commit/push/readback and verified backup are authorized by the existing task. Keep the completed local worktree and unrelated worktrees intact. Do not reinterpret preserved failed measurements as successes or restart completed waves.
+## Completed unit decision
 
-Prepublication evidence is frozen in [RESULT.json](research/vigilode_release/20261205/RESULT.json), [TRACEABILITY.json](research/vigilode_release/20261205/TRACEABILITY.json), and [HANDOFF_PROMPT_KO.txt](research/vigilode_release/20261205/HANDOFF_PROMPT_KO.txt). Exact final-commit archive/restoration/remote status is recorded in the external closeout path declared in RELEASE_SSOT.json. Full production release gates remain separate.
+The completed implementation and diagnostics are in research/vigilode_release/20261206_frg/RESULT.json and REPORT_KO.md. Cache output/work/width parity passed the complete 48-case campaign, but wall-time ratios are mixed (0.794554–1.067268); retain an experimental research candidate and official release HOLD. Three frozen MOL gates, two source pins, all-target Clippy and incomplete coverage remain. HANDOFF_PROMPT_KO.txt specifies the next bounded blocker work. Final commit/archive/restored-source execution/publication identity is the external PUBLISHED_CLOSEOUT.json; no official release is implied.

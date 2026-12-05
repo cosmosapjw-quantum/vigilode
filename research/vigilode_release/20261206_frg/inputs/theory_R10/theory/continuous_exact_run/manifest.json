@@ -1,0 +1,143 @@
+{
+  "schema_version": 2,
+  "claim_id": "VIGILODE_C2_CONTINUOUS_POLYNOMIAL_CERTIFICATE",
+  "repository": {
+    "commit": "unavailable",
+    "dirty": true
+  },
+  "command": [
+    "python",
+    "theory/continuous_exact_checks.py",
+    "--output",
+    "theory/continuous_exact_run/evidence.json"
+  ],
+  "environment": {
+    "software": [
+      {
+        "name": "runner-python",
+        "version": "3.12.16"
+      },
+      {
+        "name": "Python",
+        "version": "3.12.16"
+      },
+      {
+        "name": "fractions",
+        "version": "Python3.12.16 standard library"
+      }
+    ],
+    "hardware": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "mathematics": {
+    "assertion_tested": "For exactly two predeclared captured native C2 packets, reconstruct each signed residual coefficient independently, certify a rational Bernstein-Metzler tube on the whole time slab, bind returned samples by exact discrepancies, and check the specified adaptive/min-plus/composition controls.",
+    "coefficient_domain": "Q, exact binary64 input interpretation through hexadecimal bits and fractions.Fraction",
+    "conventions": "D=p'_theta/h-f(p); K=[-1,1]^d; identity mass; positive h; fixed rational model; comparison M has signed diagonal and nonnegative off-diagonal entries",
+    "inputs": [
+      "native_export.json: scalar quadratic h=1/32, initial1/4; triangular3D h=1/128, initial(1/4,1/8,1/16)",
+      "EXACT_RECONSTRUCTION.json: captured degree5 p and signed polynomial defect",
+      "27 exact WRMS grid controls; one two-cell certificate graph; one exact composition triple"
+    ],
+    "bounds": {
+      "native_cases": 2,
+      "dimensions": [
+        1,
+        3
+      ],
+      "returned_times_each": 17,
+      "native_component_samples": 68,
+      "subdivision_levels": 1,
+      "wrms_grid_cases": 27
+    },
+    "non_claims": [
+      "No new native solver run or source mutation",
+      "No universal theorem established by enumeration",
+      "No generic fifth-order, speedup or G0 qualification claim",
+      "Whole-slab theorem applies to represented polynomial; binary64 readout bound is checked only at the17 captured times"
+    ]
+  },
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  },
+  "run": {
+    "started_at": "2026-12-05T18:37:32.726026+00:00",
+    "runtime_seconds": 0.121478,
+    "exit_status": 0,
+    "status": "completed",
+    "timeout_seconds": 60.0,
+    "max_output_bytes": 1048576,
+    "resource_limits": {
+      "memory_bytes": 1073741824,
+      "cpu_seconds": 30,
+      "max_cores": 1,
+      "max_threads": 1
+    },
+    "missing_results": [],
+    "invalid_results": []
+  },
+  "execution_artifacts": [
+    "theory/continuous_exact_checks.py",
+    "fixtures/c2_dense_export/native_export.json",
+    "fixtures/c2_dense_export/EXACT_RECONSTRUCTION.json"
+  ],
+  "input_artifacts": [
+    {
+      "path": "theory/continuous_exact_checks.py",
+      "sha256": "54826ae87cbb44de3597a219ecbd7c4aa60ad516f0b7cfa9041018c1b06aa85b",
+      "sha256_after": "54826ae87cbb44de3597a219ecbd7c4aa60ad516f0b7cfa9041018c1b06aa85b"
+    },
+    {
+      "path": "fixtures/c2_dense_export/native_export.json",
+      "sha256": "e5324945e272e3425b76189cd8325511e4bc8580559eb5fba371695b192e333e",
+      "sha256_after": "e5324945e272e3425b76189cd8325511e4bc8580559eb5fba371695b192e333e"
+    },
+    {
+      "path": "fixtures/c2_dense_export/EXACT_RECONSTRUCTION.json",
+      "sha256": "378c7d6280126583f458a1d9cbd22c2d08fe47530e8861ca5f6f52d1e229b706",
+      "sha256_after": "378c7d6280126583f458a1d9cbd22c2d08fe47530e8861ca5f6f52d1e229b706"
+    }
+  ],
+  "output_directory": "theory/continuous_exact_run",
+  "declared_results": [
+    "theory/continuous_exact_run/evidence.json"
+  ],
+  "outputs": [
+    {
+      "path": "theory/continuous_exact_run/stdout.txt",
+      "sha256": "5b2a8f643d6182956231fb11abfdf3c7f21a0c77e94802e8879ba5b5a6ce6f21",
+      "kind": "log"
+    },
+    {
+      "path": "theory/continuous_exact_run/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "log"
+    },
+    {
+      "path": "theory/continuous_exact_run/evidence.json",
+      "sha256": "ae7c51a851a2d6b55dc16ac2d3c0b281e33fb828efca71cbeb20307ce65298fb",
+      "kind": "result"
+    }
+  ],
+  "checks": [
+    {
+      "check": "input hashes unchanged",
+      "passed": true
+    },
+    {
+      "check": "process exited successfully within enforced limits",
+      "passed": true
+    },
+    {
+      "check": "declared result files are present and regular",
+      "passed": true
+    }
+  ],
+  "result": "Run completed; mathematical assertion requires interpretation and review.",
+  "residual_risks": [
+    "Command success does not establish the mathematical interpretation.",
+    "Only listed input artifacts are pinned; external dependencies need recorded versions.",
+    "The thread cap uses conventional environment variables; a child program may ignore them.",
+    "The POSIX CPU-time limit is per process, not an aggregate descendant budget."
+  ]
+}

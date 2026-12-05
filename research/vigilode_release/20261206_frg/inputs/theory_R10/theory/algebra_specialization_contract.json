@@ -1,0 +1,18 @@
+{
+  "claim_id": "FRG-VIGILODE-ALGEBRA-SPECIALIZATION-20261206-SUPPLEMENT",
+  "mathematics": {
+    "assertion_tested": "Using the already-proved rank and stored pivot columns, solve one 5-by-5 rational system to produce v with C v=e5 for the current raw-U C=[b,e7,H0,H1,H2]. Verify the product exactly. Verify monomial annihilator dimensions for m=1,2,3 and ell=1,2,3,4 in Q[lambda]/(lambda^ell), without rerunning rank, spark or native solver sweeps.",
+    "coefficient_domain": "Q: exact Fraction values of the previously pinned parsed binary64 tableau; monomial exponents in Z",
+    "conventions": "Raw-U stages zero-based 0 through 7; output coordinates ordered b,e7,H0,H1,H2; lambda dimensionless. A=Q[lambda], C_lambda_m=diag(1,1,1,1,lambda^m)C.",
+    "inputs": ["Pinned raw-U fixture", "Prior exact result supplies rank 5 and pivot columns", "m=1,2,3; ell=1,2,3,4"],
+    "bounds": {"linear_systems": 1, "system_dimension": 5, "monomial_cases": 12, "maximum_ell": 4, "rank_sweeps": 0, "spark_sweeps": 0},
+    "non_claims": ["Supplement not independently reviewed", "No new Tor theorem", "No numerical solver optimization or G0 success", "No prior frozen artifact mutation"]
+  },
+  "execution_artifacts": [
+    "theory/algebra_specialization_check.py",
+    "inventory/snapshots/fixtures/rodas5p_coefficients_snapshot.json",
+    "theory/algebra_exact_run/evidence.json"
+  ],
+  "software": [{"name": "computation Python", "version": "3.12.16"}, {"name": "fractions.Fraction", "version": "Python 3.12.16 standard library"}],
+  "randomness": {"used": false, "generator": "", "seed": null}
+}

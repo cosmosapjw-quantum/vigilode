@@ -1,0 +1,57 @@
+{
+  "schema": "vigilode.bounded-native-command.v1",
+  "unit": "VIGILODE-REL-FRG-20261206",
+  "label": "FOCUSED_BUILD_rodas5p_integrators",
+  "argv": [
+    "cargo",
+    "test",
+    "--profile",
+    "measurement",
+    "--locked",
+    "-p",
+    "rodas5p-integrators",
+    "--no-run",
+    "--message-format=json",
+    "--test",
+    "production_audit_packet_local_certificate",
+    "--test",
+    "production_audit_packet_unequal_reference",
+    "--test",
+    "ppsw1_linear_backend_contracts"
+  ],
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-frg-release-20261206",
+  "budget_seconds": 1200,
+  "env": {
+    "CARGO_BUILD_JOBS": "2",
+    "RUST_TEST_THREADS": "1",
+    "RAYON_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0"
+  },
+  "base_commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+  "source_manifest": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_BUILD_rodas5p_integrators.source.json",
+  "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+  "source_files": 1292,
+  "start_utc": "2026-12-05T22:50:47.296058+00:00",
+  "pid": 3223771,
+  "timed_out": false,
+  "exit_code": 0,
+  "wall_seconds": 50.90047684201272,
+  "end_utc": "2026-12-05T22:51:38.196548+00:00",
+  "source_changed_during_run": [],
+  "stdout.log": {
+    "path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_BUILD_rodas5p_integrators.stdout.log",
+    "bytes": 94963,
+    "sha256": "703768a5b0a7e94d13d01a4c8cd80f3075c9e275706101c3d577fa049cecddec"
+  },
+  "stderr.log": {
+    "path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_BUILD_rodas5p_integrators.stderr.log",
+    "bytes": 321,
+    "sha256": "d1dfa59910baa57b29c3f38d317f7de056fbd5ad44cb46131f47dc0048d962d0"
+  }
+}

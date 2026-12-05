@@ -1,0 +1,182 @@
+{
+  "claim": "fixed discrete definitions reproduce frozen numerical failures",
+  "native_execution_performed": false,
+  "native_source_changed": false,
+  "frozen_gate_reclassified": false,
+  "absolute_agreement_bound": 2e-11,
+  "sphere": [
+    {
+      "mode": "Y10",
+      "sampled_errors": [
+        0.0049814179936999315,
+        0.0013788358979908066,
+        0.00033935049413266917,
+        8.674576391904683e-05
+      ],
+      "sampled_orders": [
+        1.8531057086049232,
+        2.0226027459044693,
+        1.9679109008732782
+      ],
+      "native_error_max_discrepancy": 2.11908805390279e-14,
+      "continuous_band_errors_diagnostic_only": [
+        0.005553949827368925,
+        0.0013904964196476922,
+        0.0003477497731875267,
+        8.694529925408012e-05
+      ],
+      "continuous_band_orders_diagnostic_only": [
+        1.9979141144314085,
+        1.9994785510192596,
+        1.9998696391564443
+      ],
+      "first_sample_colatitude_degrees": [
+        39.375,
+        30.937499999999996,
+        32.34375,
+        30.234375
+      ]
+    },
+    {
+      "mode": "Y20",
+      "sampled_errors": [
+        0.009310981512843045,
+        0.0033160511761440884,
+        0.0007882774452350851,
+        0.00021176663109496858
+      ],
+      "sampled_orders": [
+        1.4894669849241002,
+        2.0726908711069836,
+        1.8962282196128046
+      ],
+      "native_error_max_discrepancy": 3.8307681679561334e-14,
+      "continuous_band_errors_diagnostic_only": [
+        0.013553964404758053,
+        0.0034072752984447194,
+        0.0008529968384810201,
+        0.00021332289814276115
+      ],
+      "continuous_band_orders_diagnostic_only": [
+        1.9920244647474459,
+        1.9980062184136396,
+        1.9995015610954736
+      ],
+      "first_sample_colatitude_degrees": [
+        39.375,
+        30.937499999999996,
+        32.34375,
+        30.234375
+      ]
+    }
+  ],
+  "reaction": [
+    {
+      "model": "GrayScott",
+      "dimensions": 2,
+      "errors": [
+        0.0035305840150737285,
+        0.001026347720279098,
+        0.0002661603563972309,
+        6.717718087004713e-05
+      ],
+      "orders": [
+        1.7823872581296236,
+        1.9471519816827898,
+        1.986252544741061
+      ],
+      "native_error_max_discrepancy": 1.7036610837350974e-15
+    },
+    {
+      "model": "Brusselator",
+      "dimensions": 2,
+      "errors": [
+        0.002150992568806066,
+        0.0005390096823530466,
+        0.00013850288659738027,
+        3.483525952324281e-05
+      ],
+      "orders": [
+        1.9966194468027025,
+        1.9603951442616359,
+        1.9912958278610298
+      ],
+      "native_error_max_discrepancy": 3.3176586478056436e-17
+    },
+    {
+      "model": "AllenCahn",
+      "dimensions": 2,
+      "errors": [
+        0.003099592323071375,
+        0.0008131323633320477,
+        0.00020570978686780027,
+        5.1579818485820774e-05
+      ],
+      "orders": [
+        1.9305163547446456,
+        1.9828797829476617,
+        1.9957318320173874
+      ],
+      "native_error_max_discrepancy": 7.586975752510439e-16
+    },
+    {
+      "model": "SineGordon",
+      "dimensions": 2,
+      "errors": [
+        0.04515956490931592,
+        0.012308570797242105,
+        0.0031439586884384756,
+        0.000790218368863725
+      ],
+      "orders": [
+        1.8753683326791295,
+        1.9690090879796271,
+        1.9922589730354912
+      ],
+      "native_error_max_discrepancy": 2.0350474777552918e-14
+    },
+    {
+      "model": "GrayScott",
+      "dimensions": 3,
+      "errors": [
+        0.007049286277273069,
+        0.002798530523437742,
+        0.000812100971097
+      ],
+      "orders": [
+        1.3328077123911466,
+        1.78493846468603
+      ],
+      "native_error_max_discrepancy": 0.0
+    }
+  ],
+  "cartesian_3d_periodic": {
+    "method": "independent FFT diagonalization; native used conjugate gradients",
+    "grids": [
+      8,
+      16,
+      32
+    ],
+    "errors": [
+      0.08491466995120196,
+      0.024641079879476824,
+      0.006304285603485849
+    ],
+    "orders": [
+      1.784948334282211,
+      1.9666606827000346
+    ],
+    "true_relative_residuals": [
+      6.595462046383421e-16,
+      3.0816354227657563e-15,
+      1.2819092431157622e-14
+    ],
+    "native_error_max_discrepancy": 1.1305192892940852e-14
+  },
+  "limitations": [
+    "not a proof of convergence for all inputs or grids",
+    "does not execute or repair native Rust code",
+    "continuous-band diagnostic is not substituted for the frozen sampled-band gate",
+    "anisotropic Cartesian case not independently recomputed here"
+  ]
+}

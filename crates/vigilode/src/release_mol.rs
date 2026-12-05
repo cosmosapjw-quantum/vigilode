@@ -40,6 +40,10 @@ pub enum MolEndpointRoute {
     MatrixFree,
 }
 /// Native outcomes, including all available partial work.
+#[expect(
+    clippy::large_enum_variant,
+    reason = "Preserve the public inline outcome variants without adding boxing allocations"
+)]
 pub enum MolEndpointOutcome {
     /// Existing facade with original typed status.
     Facade {

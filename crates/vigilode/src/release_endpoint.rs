@@ -30,6 +30,10 @@ impl Default for EndpointPolicy {
 }
 /// Native result, preserving the partial solution and actual driver record.
 #[derive(Debug)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "Preserve the public inline outcome variants without adding boxing allocations"
+)]
 pub enum EndpointOutcome {
     /// Pure RHS explicit.
     Explicit(ExplicitSolution),

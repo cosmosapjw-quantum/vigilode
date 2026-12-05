@@ -1,0 +1,161 @@
+{
+  "schema_version": 2,
+  "claim_id": "FRG-VIGILODE-CACHE-APPLICATION-20261206-R5",
+  "repository": {
+    "commit": "unavailable",
+    "dirty": true
+  },
+  "command": [
+    "python3",
+    "cache_witness.py"
+  ],
+  "environment": {
+    "software": [
+      {
+        "name": "runner-python",
+        "version": "3.12.16"
+      },
+      {
+        "name": "CPython",
+        "version": "3.12.16"
+      }
+    ],
+    "hardware": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "mathematics": {
+    "assertion_tested": "One bounded constructive pass: completed 3-row observation factorization, exact stale-generation discriminator, and captured denominator representation discriminator on declared fixtures.",
+    "coefficient_domain": "Q: exact rationals of the supplied binary64 values. Decimal H strings are first parsed as binary64 and then embedded exactly into Q, matching the native coefficient authority rather than interpreting their displayed decimals as new exact coefficients.",
+    "conventions": "Raw C3 stage increments U_j, j=0,...,7; dense rows d_r=sum_j H_rj U_j. Fixed endpoints; quartic p4=(1-theta)y0+theta*(y1+(1-theta)*(d0+theta*(d1+theta*d2))). Physical derivative is theta derivative divided by positive physical h. Native C2 basis denominator is the exact rational of captured s4_half bits, not exact re-evaluation of independently rounded d_inf.",
+    "inputs": [
+      "inputs/rodas5p_coefficients_snapshot.json: supplied native RODAS5P coefficient snapshot",
+      "inputs/native_export.json: two supplied source-captured native C2 accepted records at HEAD 472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a"
+    ],
+    "bounds": {
+      "stage_count": 8,
+      "dense_rows": 3,
+      "stage_vectors": [
+        "all zero",
+        "alternating dyadic (j+1)/2^(j+2)",
+        "single final stage 1/1024"
+      ],
+      "theta_values": [
+        "0",
+        "1/4",
+        "1/2",
+        "3/4",
+        "1"
+      ],
+      "endpoint_pair": [
+        "1/4",
+        "1/8"
+      ],
+      "physical_h": "1/32",
+      "native_packet_cases": [
+        "scalar_quadratic",
+        "triangular_3d"
+      ],
+      "work_count_cases_m": [
+        0,
+        1,
+        4,
+        16
+      ],
+      "wall_seconds": 30,
+      "cpu_seconds": 10,
+      "memory_bytes": 268435456,
+      "cores": 1,
+      "threads": 1
+    },
+    "non_claims": [
+      "No Rust implementation or native bitwise parity is established by this run.",
+      "No performance or same-error qualification result is inferred from operation counts.",
+      "No live stage-prefix compression, universal nonlinear quotient, new solver order, proof-assistant extraction, or all-time floating-point certificate is claimed.",
+      "The finite checks support the explicit algebraic derivation; they are not its universal proof."
+    ]
+  },
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  },
+  "run": {
+    "started_at": "2026-12-05T22:16:35.593124+00:00",
+    "runtime_seconds": 0.066999,
+    "exit_status": 0,
+    "status": "completed",
+    "timeout_seconds": 30.0,
+    "max_output_bytes": 1048576,
+    "resource_limits": {
+      "memory_bytes": 268435456,
+      "cpu_seconds": 10,
+      "max_cores": 1,
+      "max_threads": 1
+    },
+    "missing_results": [],
+    "invalid_results": []
+  },
+  "execution_artifacts": [
+    "cache_witness.py",
+    "inputs/rodas5p_coefficients_snapshot.json",
+    "inputs/native_export.json"
+  ],
+  "input_artifacts": [
+    {
+      "path": "cache_witness.py",
+      "sha256": "b5f22445e4b5aa2c1a42f06998667ee66cb8c7024ce35e07836c142c63e130d2",
+      "sha256_after": "b5f22445e4b5aa2c1a42f06998667ee66cb8c7024ce35e07836c142c63e130d2"
+    },
+    {
+      "path": "inputs/rodas5p_coefficients_snapshot.json",
+      "sha256": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6",
+      "sha256_after": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6"
+    },
+    {
+      "path": "inputs/native_export.json",
+      "sha256": "e5324945e272e3425b76189cd8325511e4bc8580559eb5fba371695b192e333e",
+      "sha256_after": "e5324945e272e3425b76189cd8325511e4bc8580559eb5fba371695b192e333e"
+    }
+  ],
+  "output_directory": "computations/cache-001",
+  "declared_results": [
+    "computations/cache-001/evidence.json"
+  ],
+  "outputs": [
+    {
+      "path": "computations/cache-001/stdout.txt",
+      "sha256": "7a7526a1536a7726df5fafcac6d7b69aeda0e2fe1c7ea21be70fc5874d2ef407",
+      "kind": "log"
+    },
+    {
+      "path": "computations/cache-001/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "log"
+    },
+    {
+      "path": "computations/cache-001/evidence.json",
+      "sha256": "6fa299e7bc4e78c4935f36343c51a6c094158926b763cb06f5fd6724b443e408",
+      "kind": "result"
+    }
+  ],
+  "checks": [
+    {
+      "check": "input hashes unchanged",
+      "passed": true
+    },
+    {
+      "check": "process exited successfully within enforced limits",
+      "passed": true
+    },
+    {
+      "check": "declared result files are present and regular",
+      "passed": true
+    }
+  ],
+  "result": "Run completed; mathematical assertion requires interpretation and review.",
+  "residual_risks": [
+    "Command success does not establish the mathematical interpretation.",
+    "Only listed input artifacts are pinned; external dependencies need recorded versions.",
+    "The thread cap uses conventional environment variables; a child program may ignore them.",
+    "The POSIX CPU-time limit is per process, not an aggregate descendant budget."
+  ]
+}

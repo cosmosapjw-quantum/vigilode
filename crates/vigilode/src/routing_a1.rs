@@ -150,6 +150,11 @@ pub struct A1Declaration<'a> {
     pub t_span_len: f64,
 }
 
+/// Borrowed right-hand side callback accepted by the optional A1 probe.
+pub type A1ProbeRhs<'a> = dyn Fn(f64, &[f64], &mut [f64]) -> Result<(), CallbackError> + 'a;
+/// Borrowed Jacobian-vector callback accepted by the optional A1 probe.
+pub type A1ProbeJvp<'a> = dyn Fn(f64, &[f64], &[f64], &mut [f64]) -> Result<(), CallbackError> + 'a;
+
 /// Optional callbacks and initial state used when [`A1ProbeMode::OneReusableStage`] runs.
 pub struct A1ProbeInput<'a> {
     /// Initial time `t0`.
@@ -157,9 +162,9 @@ pub struct A1ProbeInput<'a> {
     /// Initial state `y0` of length `dimension`.
     pub y0: &'a [f64],
     /// Right-hand side callback `f(t, y, out)`.
-    pub rhs: &'a dyn Fn(f64, &[f64], &mut [f64]) -> Result<(), CallbackError>,
+    pub rhs: &'a A1ProbeRhs<'a>,
     /// Optional JVP callback `J(t, y) v`.
-    pub jvp: Option<&'a dyn Fn(f64, &[f64], &[f64], &mut [f64]) -> Result<(), CallbackError>>,
+    pub jvp: Option<&'a A1ProbeJvp<'a>>,
     /// Optional separable preconditioner matching the problem dimension.
     pub pc: Option<&'a SeparablePreconditioner>,
 }
@@ -349,7 +354,7 @@ pub fn validate_declaration(decl: &A1Declaration<'_>) -> Result<(), SolveError> 
     match &decl.geometry {
         A1Geometry::CartesianDirichlet { shape } | A1Geometry::CartesianPeriodic { shape } => {
             if shape.is_empty()
-                || shape.iter().any(|&m| m == 0)
+                || shape.contains(&0)
                 || shape.iter().try_fold(1usize, |acc, &m| acc.checked_mul(m))
                     != Some(decl.dimension)
             {

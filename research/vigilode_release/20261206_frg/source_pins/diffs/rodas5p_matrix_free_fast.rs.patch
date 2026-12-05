@@ -1,0 +1,2670 @@
+diff --git a/crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs b/crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs
+index 8c389ca97..b6646d17d 100644
+--- a/crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs
++++ b/crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs
+@@ -35,11 +35,115 @@
+ //! after a rejected attempt from the same state. There is no inner forcing:
+ //! the protected driver's WRMS forcing and refinement passes are not ported.
+ 
++#[path = "current_w_projection.rs"]
++mod current_w_projection;
++pub(crate) use current_w_projection::{CurrentWProjection, G3ProjectionOutcome};
++pub use current_w_projection::{FrgCurrentWConfig, G3CurrentWConfig, G3CurrentWStats};
++
++#[derive(Clone, Copy)]
++enum CurrentWMode {
++    G3(G3CurrentWConfig),
++    Frg(FrgCurrentWConfig),
++}
++
++impl CurrentWMode {
++    #[inline]
++    fn min_projection_cosine(self) -> f64 {
++        match self {
++            Self::G3(c) => c.min_projection_cosine,
++            Self::Frg(c) => c.min_projection_cosine,
++        }
++    }
++
++    #[inline]
++    fn poly_degree(self) -> usize {
++        match self {
++            Self::G3(c) => c.poly_degree,
++            Self::Frg(c) => c.poly_degree,
++        }
++    }
++
++    #[inline]
++    fn contraction_gate(self) -> f64 {
++        match self {
++            Self::G3(c) => c.contraction_gate,
++            Self::Frg(c) => c.contraction_gate,
++        }
++    }
++}
++
++/// FRG outer-coupled transpose-weighted linear relative tolerance factor.
++const FRG_STAGE_LINEAR_RTOL_FACTOR: f64 = 5.0e-4;
++
++#[inline]
++fn frg_stage_threshold(
++    frg_cfg: FrgCurrentWConfig,
++    eta_w: f64,
++    y_scale_l2: f64,
++    linear_atol: f64,
++    rtol: f64,
++    gmres_rtol: f64,
++    right_norm: f64,
++) -> CoreResult<f64> {
++    if !(frg_cfg.stage_safety.is_finite()
++        && frg_cfg.stage_safety > 0.0
++        && eta_w.is_finite()
++        && eta_w > 0.0
++        && y_scale_l2.is_finite()
++        && y_scale_l2 >= 0.0
++        && linear_atol.is_finite()
++        && linear_atol >= 0.0
++        && rtol.is_finite()
++        && rtol >= 0.0
++        && gmres_rtol.is_finite()
++        && gmres_rtol >= 0.0
++        && right_norm.is_finite()
++        && right_norm >= 0.0)
++    {
++        debug_assert!(
++            false,
++            "frg_stage_threshold received non-finite or out-of-range input"
++        );
++        return Err(CoreError::NonFinite(
++            "frg_stage_threshold received non-finite or invalid input".into(),
++        ));
++    }
++    let outer_stage_tol = frg_cfg.stage_safety * eta_w * y_scale_l2;
++    let eff_rtol = (FRG_STAGE_LINEAR_RTOL_FACTOR * rtol * eta_w)
++        .max(16.0 * f64::EPSILON)
++        .min(gmres_rtol);
++    let eff_atol = linear_atol
++        .min(0.1 * outer_stage_tol)
++        .max(f64::MIN_POSITIVE);
++    let floor_roundoff = 16.0 * f64::EPSILON * right_norm;
++    let raw_thresh = eff_atol
++        .max(eff_rtol * right_norm)
++        .min(outer_stage_tol.max(floor_roundoff));
++    Ok(raw_thresh.max(floor_roundoff).max(f64::MIN_POSITIVE))
++}
++
++#[inline]
++fn insert_cw_basis(
++    projection: &mut CurrentWProjection,
++    mode: CurrentWMode,
++    u: &[f64],
++    wu: &[f64],
++    counters: &mut WorkCounters,
++) -> bool {
++    match mode {
++        CurrentWMode::G3(_) => projection.insert_known_image(u, wu, counters),
++        CurrentWMode::Frg(c) => {
++            projection.insert_known_image_guarded(u, wu, c.max_basis_amplification, counters)
++        }
++    }
++}
++
+ use std::sync::{Arc, Mutex};
+ 
+ use faer::c64;
+ use rodas5p_core::LinearSolveReport;
+ use rodas5p_core::Preconditioner;
++use rodas5p_core::frg_imex_algebra::allocate_transpose_stage_tolerances;
+ use rodas5p_core::scaled_error_component;
+ use rodas5p_core::{
+     ApplyCategory, CoreError, CoreResult, IdentityPreconditioner, InitialGuess,
+@@ -51,10 +155,11 @@ pub use rodas5p_krylov::shared_basis::{SharedBasis, SharedBasisConfig};
+ use rodas5p_krylov::{
+     GcrodrConfig, GcrodrSolveOptions, GcrodrState, GcrodrWorkspace, GmresCapacity, GmresConfig,
+     GmresIntoOptions, GmresIntoReport, GmresWorkspace, HeuristicGain, LgmresConfig,
+-    LgmresIntoWorkspace, LgmresState, LgmresWorkspace, ResidualAccounting, StagedAcceptanceReason,
+-    StagedGmresConfig, StagedGmresFailure, StagedGmresOutcome, StagedGmresReport,
+-    StagedGmresWorkspace, StagedGuardAbort, StagedSolveTelemetry, TargetAttainment, VerifiedBound,
+-    copy_system_identity, solve_gcrodr_with_workspace, solve_gcrodr_with_workspace_and_options,
++    LgmresIntoWorkspace, LgmresState, LgmresWorkspace, MAX_SECANT_RANK, PhysicalPreconditioner,
++    ResidualAccounting, SecantPreconditioner, StagedAcceptanceReason, StagedGmresConfig,
++    StagedGmresFailure, StagedGmresOutcome, StagedGmresReport, StagedGmresWorkspace,
++    StagedGuardAbort, StagedSolveTelemetry, TargetAttainment, VerifiedBound, copy_system_identity,
++    solve_gcrodr_with_workspace, solve_gcrodr_with_workspace_and_options,
+     solve_gmres_into_with_accounting, solve_gmres_with_workspace_and_accounting, solve_lgmres_into,
+     solve_lgmres_with_workspace, solve_staged_gmres, solve_staged_gmres_observed,
+ };
+@@ -79,6 +184,10 @@ pub const RODAS5P_MF_FAST_DRIVER_ID: &str = "rodas5p-mf-fast-transformed-v1";
+ /// [`MfStageSolvePolicy::driver_id`]. The shipped policy keeps
+ /// [`RODAS5P_MF_FAST_DRIVER_ID`].
+ pub const RODAS5P_MF_FAST_ADAPTIVE_DRIVER_ID: &str = "rodas5p-mf-fast-transformed-v2";
++/// Identifier of the U-form driver with a caller-supplied right
++/// preconditioner of the stage solves (node UC-P2).
++pub const RODAS5P_MF_FAST_PRECONDITIONED_DRIVER_ID: &str =
++    "rodas5p-mf-fast-right-preconditioned-v1";
+ 
+ /// The policy of the restart cycle of the GMRES-into stage solves (loop L1
+ /// node V24, owner decision OD-L1-11). The stage threshold, the Krylov
+@@ -1066,6 +1175,424 @@ impl LinearOperator for DiagonalScaledOperator<'_> {
+     }
+ }
+ 
++/// A caller-supplied approximate inverse of the stage matrix, used as a right
++/// preconditioner of the GMRES stage solves
++/// ([`Rodas5pMfFastWorkspace::set_stage_preconditioner`]; plan
++/// VIGILODE-UC-20261201, node UC-P2).
++///
++/// With `z = 1 / (h gamma)` the stage matrix is `z I - J`. An implementation
++/// stands for `z I - J_0` with a declared `J_0` near `J`. A poor `J_0` costs
++/// iterations, never accuracy: every stage is accepted on the true residual
++/// of the problem's own JVP.
++pub trait StagePreconditioner: Send {
++    /// Number of unknowns.
++    fn dimension(&self) -> usize;
++    /// Stable identifier for run records.
++    fn id(&self) -> &'static str;
++    /// Prepare `(z I - J_0)^-1` for `shift = z`. The driver calls it once per
++    /// attempt, before the first stage. A `LinearSolve` error rejects the
++    /// attempt and shrinks the step.
++    fn prepare(&mut self, shift: f64) -> CoreResult<()>;
++    /// `x <- (z I - J_0)^-1 x` with the last prepared shift. The map must be
++    /// linear and the same for every call after one `prepare`.
++    fn apply(&mut self, x: &mut [f64]) -> CoreResult<()>;
++    /// A copy with its own buffers, for a clone of the workspace.
++    fn fork(&self) -> Box<dyn StagePreconditioner>;
++}
++
++/// Actual work/disposition of the optional bounded S04 proposal.
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
++pub struct DefectCorrectionStatistics {
++    pub trials: u64,
++    /// Direct admissions after one, two or three preconditioner applications.
++    pub admitted: [u64; 3],
++    pub warm_fallbacks: u64,
++    pub cold_fallbacks: u64,
++    pub applications: u64,
++    pub residual_checks: u64,
++}
++
++#[derive(Clone, Default)]
++struct DefectCorrectionWorkspace {
++    coordinate: Vec<f64>,
++    residual: Vec<f64>,
++    warm_start: bool,
++    statistics: DefectCorrectionStatistics,
++}
++
++impl DefectCorrectionWorkspace {
++    // Solve in right-preconditioned coordinates v, with x = s P_unscaled^-1 v.
++    // Reconstruct the actual physical iterate on every check. No residual,
++    // coordinate or authority crosses a stage. Fallback retains only an
++    // improving coordinate and ordinary GMRES rechecks it independently.
++    #[allow(clippy::too_many_arguments)]
++    fn propose(
++        &mut self,
++        op: &dyn LinearOperator,
++        pc: &mut dyn StagePreconditioner,
++        shift: f64,
++        cap: u8,
++        rhs: &[f64],
++        config: &GmresConfig,
++        output: &mut [f64],
++        work: &mut StagePreconditionerWork,
++        counters: &mut WorkCounters,
++    ) -> CoreResult<Option<GmresIntoReport>> {
++        self.warm_start = false;
++        config.validate()?;
++        if !rhs.iter().all(|x| x.is_finite()) {
++            return Err(CoreError::NonFinite("defect correction RHS".into()));
++        }
++        let right_norm = safe_l2(rhs);
++        let threshold = config.atol.max(config.rtol * right_norm);
++        if !right_norm.is_finite() || !threshold.is_finite() {
++            return Err(CoreError::InvalidInput(
++                "nonfinite defect correction target".into(),
++            ));
++        }
++        let before = *counters;
++        self.statistics.trials += 1;
++        self.coordinate.clear();
++        self.coordinate.extend_from_slice(rhs);
++        self.residual.resize(rhs.len(), 0.0);
++        let mut norm = right_norm;
++        for j in 0..=cap {
++            if j != 0 {
++                for (v, r) in self.coordinate.iter_mut().zip(&self.residual) {
++                    *v += r;
++                }
++            }
++            if !self.coordinate.iter().all(|x| x.is_finite()) {
++                self.statistics.cold_fallbacks += 1;
++                return Ok(None);
++            }
++            output.copy_from_slice(&self.coordinate);
++            self.statistics.applications += 1;
++            work.applications += 1;
++            counters.preconditioner_apps += 1;
++            counters.preconditioner_vectors += 1;
++            pc.apply(output)?;
++            for x in output.iter_mut() {
++                *x *= shift;
++            }
++            if !output.iter().all(|x| x.is_finite()) {
++                return Err(CoreError::NonFinite(
++                    "defect correction inverse action".into(),
++                ));
++            }
++            self.statistics.residual_checks += 1;
++            apply_counted(
++                op,
++                output,
++                &mut self.residual,
++                counters,
++                ApplyCategory::Krylov,
++            )?;
++            for (r, b) in self.residual.iter_mut().zip(rhs) {
++                *r = b - *r;
++            }
++            norm = safe_l2(&self.residual);
++            if norm.is_finite() && norm <= threshold {
++                self.statistics.admitted[j as usize] += 1;
++                counters.linear_solves += 1;
++                return Ok(Some(GmresIntoReport {
++                    residual_norm: norm,
++                    relative_residual: norm / right_norm.max(f64::MIN_POSITIVE),
++                    iterations: 0,
++                    matvecs: counters.linear_matvecs - before.linear_matvecs,
++                    preconditioner_apps: counters.preconditioner_apps - before.preconditioner_apps,
++                    cycles: 0,
++                    least_squares_solves: 0,
++                    workspace_grew: false,
++                    method: "s04-defect-correction",
++                    initial_residual_norm: right_norm,
++                }));
++            }
++        }
++        self.warm_start = norm.is_finite() && norm < right_norm;
++        if self.warm_start {
++            self.statistics.warm_fallbacks += 1;
++        } else {
++            self.statistics.cold_fallbacks += 1;
++        }
++        Ok(None)
++    }
++
++    /// Continue bounded defect correction from an already-computed Attempt-1 Stage-0
++    /// `(u0, r0)` probe receipt, skipping the `j = 0` evaluation.
++    #[allow(clippy::too_many_arguments)]
++    fn propose_from_stage0_receipt(
++        &mut self,
++        op: &dyn LinearOperator,
++        pc: &mut dyn StagePreconditioner,
++        shift: f64,
++        cap: u8,
++        rhs: &[f64],
++        r0: &[f64],
++        r0_norm: f64,
++        config: &GmresConfig,
++        output: &mut [f64],
++        work: &mut StagePreconditionerWork,
++        counters: &mut WorkCounters,
++    ) -> CoreResult<Option<GmresIntoReport>> {
++        self.warm_start = false;
++        config.validate()?;
++        if !rhs.iter().all(|x| x.is_finite()) {
++            return Err(CoreError::NonFinite("defect correction RHS".into()));
++        }
++        let right_norm = safe_l2(rhs);
++        let threshold = config.atol.max(config.rtol * right_norm);
++        if !right_norm.is_finite() || !threshold.is_finite() {
++            return Err(CoreError::InvalidInput(
++                "nonfinite defect correction target".into(),
++            ));
++        }
++        let before = *counters;
++        self.statistics.trials += 1;
++        self.coordinate.clear();
++        self.coordinate.extend_from_slice(rhs);
++        self.residual.clear();
++        self.residual.extend_from_slice(r0);
++        let mut norm = r0_norm;
++        for j in 1..=cap {
++            for (v, r) in self.coordinate.iter_mut().zip(&self.residual) {
++                *v += r;
++            }
++            if !self.coordinate.iter().all(|x| x.is_finite()) {
++                self.statistics.cold_fallbacks += 1;
++                return Ok(None);
++            }
++            output.copy_from_slice(&self.coordinate);
++            self.statistics.applications += 1;
++            work.applications += 1;
++            counters.preconditioner_apps += 1;
++            counters.preconditioner_vectors += 1;
++            pc.apply(output)?;
++            for x in output.iter_mut() {
++                *x *= shift;
++            }
++            if !output.iter().all(|x| x.is_finite()) {
++                return Err(CoreError::NonFinite(
++                    "defect correction inverse action".into(),
++                ));
++            }
++            self.statistics.residual_checks += 1;
++            apply_counted(
++                op,
++                output,
++                &mut self.residual,
++                counters,
++                ApplyCategory::Krylov,
++            )?;
++            for (r, b) in self.residual.iter_mut().zip(rhs) {
++                *r = b - *r;
++            }
++            norm = safe_l2(&self.residual);
++            if norm.is_finite() && norm <= threshold {
++                self.statistics.admitted[j as usize] += 1;
++                counters.linear_solves += 1;
++                return Ok(Some(GmresIntoReport {
++                    residual_norm: norm,
++                    relative_residual: norm / right_norm.max(f64::MIN_POSITIVE),
++                    iterations: 0,
++                    matvecs: counters.linear_matvecs - before.linear_matvecs,
++                    preconditioner_apps: counters.preconditioner_apps - before.preconditioner_apps,
++                    cycles: 0,
++                    least_squares_solves: 0,
++                    workspace_grew: false,
++                    method: "s04-defect-correction",
++                    initial_residual_norm: right_norm,
++                }));
++            }
++        }
++        self.warm_start = norm.is_finite() && norm < right_norm;
++        if self.warm_start {
++            self.statistics.warm_fallbacks += 1;
++        } else {
++            self.statistics.cold_fallbacks += 1;
++        }
++        Ok(None)
++    }
++}
++
++/// Exact-state Attempt-1 Stage-0 reusable probe receipt (Track A2 contracts `C3` & `R9`).
++#[derive(Clone, Debug, PartialEq, Serialize)]
++pub struct Stage0ProbeReceipt {
++    pub t_bits: u64,
++    pub h_bits: u64,
++    pub model_epoch: Option<u64>,
++    pub y_snapshot: Vec<f64>,
++    pub f0: Vec<f64>,
++    pub u0: Vec<f64>,
++    pub r0: Vec<f64>,
++    pub b0_norm: f64,
++    pub r0_norm: f64,
++    pub rel_defect: f64,
++    pub stage0_satisfied: bool,
++    pub charged_work: WorkCounters,
++    pub pc_preparations: u64,
++    pub pc_applications: u64,
++    pub retained_bytes: usize,
++}
++
++/// Telemetry counters for [`Stage0ProbeReceipt`] consumption, exact exits,
++/// warm starts, and invalidations across an integration.
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
++pub struct Stage0ProbeStatistics {
++    pub receipts_offered: u64,
++    pub receipts_consumed: u64,
++    pub stage0_exact_exits: u64,
++    pub stage0_warm_starts: u64,
++    pub receipt_invalidations: u64,
++    pub saved_rhs_evals: u64,
++    pub saved_pc_preparations: u64,
++    pub saved_pc_applications: u64,
++    pub saved_jvps: u64,
++}
++
++/// Work of the stage preconditioner in one integration (node UC-P2).
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
++pub struct StagePreconditionerWork {
++    /// Calls of [`StagePreconditioner::prepare`] (one per attempt).
++    pub preparations: u64,
++    /// Calls of [`StagePreconditioner::apply`], also charged to
++    /// `WorkCounters::preconditioner_apps`.
++    pub applications: u64,
++}
++
++/// Opt-in configuration for physical-coordinate right-preconditioned GMRES
++/// (Dual-Track G1).
++#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
++pub struct PhysicalKrylovConfig {
++    pub exact_exit: bool,
++    pub restart_cap: Option<usize>,
++}
++
++/// Cumulative statistics of physical-coordinate GMRES stage solves in one integration
++/// (Dual-Track G1).
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
++pub struct PhysicalKrylovStatistics {
++    pub trials: u64,
++    pub exact_exits: u64,
++    pub warm_starts: u64,
++    pub cold_fallbacks: u64,
++    pub arnoldi_columns: u64,
++    pub pc_applications: u64,
++    pub residual_checks: u64,
++}
++
++struct StagePhysicalPreconditioner<'a> {
++    preconditioner: &'a mut dyn StagePreconditioner,
++    shift: f64,
++    work: &'a mut StagePreconditionerWork,
++    local_apps: u64,
++}
++
++impl PhysicalPreconditioner for StagePhysicalPreconditioner<'_> {
++    fn apply_physical(
++        &mut self,
++        q: &[f64],
++        z: &mut [f64],
++        counters: &mut WorkCounters,
++    ) -> CoreResult<()> {
++        z.copy_from_slice(q);
++        self.work.applications += 1;
++        counters.preconditioner_apps += 1;
++        counters.preconditioner_vectors += 1;
++        self.local_apps += 1;
++        self.preconditioner.apply(z)?;
++        for value in z.iter_mut() {
++            *value *= self.shift;
++        }
++        if !z.iter().all(|v| v.is_finite()) {
++            return Err(CoreError::NonFinite(
++                "physical preconditioner inverse action produced NaN/Inf".into(),
++            ));
++        }
++        Ok(())
++    }
++}
++
++struct SecantPhysicalPreconditioner<'a>(&'a SecantPreconditioner);
++
++impl PhysicalPreconditioner for SecantPhysicalPreconditioner<'_> {
++    fn apply_physical(
++        &mut self,
++        q: &[f64],
++        z: &mut [f64],
++        counters: &mut WorkCounters,
++    ) -> CoreResult<()> {
++        self.0.apply(q, z)?;
++        counters.preconditioner_apps += 1;
++        counters.preconditioner_vectors += 1;
++        if !z.iter().all(|v| v.is_finite()) {
++            return Err(CoreError::NonFinite(
++                "secant preconditioner inverse action produced NaN/Inf".into(),
++            ));
++        }
++        Ok(())
++    }
++}
++
++/// `v -> W (P^-1 v)` with `W = I - h gamma J` and `P = I - h gamma J_0`, so
++/// `P^-1 v = z (z I - J_0)^-1 v`. One application is one application of `W`
++/// (charged by `W` itself) and one of the preconditioner.
++struct RightPreconditionedOperator<'a> {
++    inner: &'a dyn LinearOperator,
++    shift: f64,
++    state: Mutex<RightPreconditionedState<'a>>,
++}
++
++struct RightPreconditionedState<'a> {
++    preconditioner: &'a mut dyn StagePreconditioner,
++    scratch: &'a mut Vec<f64>,
++    applications: u64,
++}
++
++impl RightPreconditionedState<'_> {
++    /// `x <- P^-1 x`.
++    fn apply_in_place(&mut self, shift: f64, x: &mut [f64]) -> CoreResult<()> {
++        self.applications += 1;
++        self.preconditioner.apply(x)?;
++        for value in x.iter_mut() {
++            *value *= shift;
++        }
++        Ok(())
++    }
++}
++
++impl LinearOperator for RightPreconditionedOperator<'_> {
++    fn dimension(&self) -> usize {
++        self.inner.dimension()
++    }
++
++    fn apply(&self, x: &[f64], y: &mut [f64]) -> CoreResult<()> {
++        let mut state = self.state.lock().map_err(|_| {
++            CoreError::InvalidInput("preconditioned operator state poisoned".into())
++        })?;
++        let mut scratch = std::mem::take(state.scratch);
++        scratch.clear();
++        scratch.extend_from_slice(x);
++        let outcome = state
++            .apply_in_place(self.shift, &mut scratch)
++            .and_then(|()| self.inner.apply(&scratch, y));
++        *state.scratch = scratch;
++        outcome
++    }
++
++    fn application_work(&self) -> OperatorApplicationWork {
++        self.inner.application_work()
++    }
++
++    fn exact_identity(&self) -> Option<rodas5p_core::ExactOperatorIdentity> {
++        None
++    }
++
++    fn token(&self) -> u64 {
++        self.inner.token() ^ 0x9c0d_1710_0000_0000
++    }
++}
++
+ /// Explicit driver option for Krylov workspace reuse and LGMRES-into
+ /// (research node `research/sp02_krylov_workspace_caller_20261011`).
+ #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+@@ -1383,6 +1910,7 @@ pub struct Rodas5pMfFastWorkspace {
+     gmres_into: bool,
+     /// Shared per-step Krylov basis (research task X2).
+     shared_basis: Option<SharedBasis>,
++    current_w_projection: Option<CurrentWProjection>,
+     /// Scratch storage for unscaled stage RHS in shared basis solves.
+     shared_rhs: Vec<f64>,
+     /// Explicit numerical proposal for J^2 approximately a J + b I.
+@@ -1472,6 +2000,36 @@ pub struct Rodas5pMfFastWorkspace {
+     /// Research record (loop L1 node V24): one [`MfStageSolveRecord`] per
+     /// returned iterate of a GMRES-into stage solve, when switched on.
+     stage_solve_records: Option<Vec<MfStageSolveRecord>>,
++    /// Right preconditioner of the GMRES-into stage solves (node UC-P2).
++    /// `None` by default: every stage solve then runs as before.
++    stage_preconditioner: Option<Box<dyn StagePreconditioner>>,
++    preconditioner_work: StagePreconditionerWork,
++    preconditioner_scratch: Vec<f64>,
++    preconditioner_prepared_shift_bits: Option<u64>,
++    defect_corrections: u8,
++    defect: DefectCorrectionWorkspace,
++    /// Opt-in physical-coordinate right-preconditioned GMRES configuration (Dual-Track G1).
++    physical_krylov: Option<PhysicalKrylovConfig>,
++    physical_u0: Vec<f64>,
++    physical_r0: Vec<f64>,
++    physical_stats: PhysicalKrylovStatistics,
++    /// Opt-in Dual-Track G3 current-W projection and polynomial defect correction.
++    g3_current_w: Option<G3CurrentWConfig>,
++    /// Opt-in FRG CurrentW v2 projection with conditioning guard and transpose-weighted tolerances.
++    frg_current_w: Option<FrgCurrentWConfig>,
++    /// Precomputed RODAS5P FRG transpose sensitivity stage weights (`min == 1.0`, capped `<= 2.5`).
++    frg_eta_weights: [f64; 8],
++    g3_current_w_stats: G3CurrentWStats,
++    g3_secant_pc: bool,
++    g3_poly_u: Vec<f64>,
++    g3_poly_wu: Vec<f64>,
++    g3_poly_r: Vec<f64>,
++    g3_poly_d: Vec<f64>,
++    g3_secant_s: Vec<f64>,
++    g3_secant_y: Vec<f64>,
++    g3_secant_count: usize,
++    stage0_probe_receipt: Option<Stage0ProbeReceipt>,
++    stage0_probe_stats: Stage0ProbeStatistics,
+ }
+ 
+ /// One successful Krylov stage solve's report, as recorded by
+@@ -1554,6 +2112,7 @@ impl Clone for Rodas5pMfFastWorkspace {
+             cached_epoch: self.cached_epoch,
+             gmres_into: self.gmres_into,
+             shared_basis: self.shared_basis.clone(),
++            current_w_projection: self.current_w_projection.clone(),
+             shared_rhs: self.shared_rhs.clone(),
+             directional_quadratic: self.directional_quadratic,
+             directional_quadratic_workspace: self.directional_quadratic_workspace.clone(),
+@@ -1604,6 +2163,62 @@ impl Clone for Rodas5pMfFastWorkspace {
+             stage_solve_policy: self.stage_solve_policy,
+             stage_solve_policy_statistics: self.stage_solve_policy_statistics,
+             stage_solve_records: self.stage_solve_records.clone(),
++            stage_preconditioner: self.stage_preconditioner.as_ref().map(|p| p.fork()),
++            preconditioner_work: self.preconditioner_work,
++            preconditioner_scratch: Vec::new(),
++            preconditioner_prepared_shift_bits: None,
++            defect_corrections: self.defect_corrections,
++            defect: DefectCorrectionWorkspace::default(),
++            physical_krylov: self.physical_krylov,
++            physical_u0: if self.g3_current_w.is_some() || self.frg_current_w.is_some() {
++                vec![0.0; self.n]
++            } else {
++                Vec::new()
++            },
++            physical_r0: if self.g3_current_w.is_some() || self.frg_current_w.is_some() {
++                vec![0.0; self.n]
++            } else {
++                Vec::new()
++            },
++            physical_stats: PhysicalKrylovStatistics::default(),
++            g3_current_w: self.g3_current_w,
++            frg_current_w: self.frg_current_w,
++            frg_eta_weights: self.frg_eta_weights,
++            g3_current_w_stats: G3CurrentWStats::default(),
++            g3_secant_pc: self.g3_secant_pc,
++            g3_poly_u: if self.g3_current_w.is_some() || self.frg_current_w.is_some() {
++                vec![0.0; self.n]
++            } else {
++                Vec::new()
++            },
++            g3_poly_wu: if self.g3_current_w.is_some() || self.frg_current_w.is_some() {
++                vec![0.0; self.n]
++            } else {
++                Vec::new()
++            },
++            g3_poly_r: if self.g3_current_w.is_some() || self.frg_current_w.is_some() {
++                vec![0.0; self.n]
++            } else {
++                Vec::new()
++            },
++            g3_poly_d: if self.g3_current_w.is_some() || self.frg_current_w.is_some() {
++                vec![0.0; self.n]
++            } else {
++                Vec::new()
++            },
++            g3_secant_s: if self.g3_secant_pc {
++                vec![0.0; self.n * MAX_SECANT_RANK]
++            } else {
++                Vec::new()
++            },
++            g3_secant_y: if self.g3_secant_pc {
++                vec![0.0; self.n * MAX_SECANT_RANK]
++            } else {
++                Vec::new()
++            },
++            g3_secant_count: 0,
++            stage0_probe_receipt: None,
++            stage0_probe_stats: self.stage0_probe_stats,
+         }
+     }
+ }
+@@ -1629,6 +2244,36 @@ impl Rodas5pMfFastWorkspace {
+                 .map(|j| (j, m[(i, j)]))
+                 .collect::<Vec<_>>()
+         };
++        let mut frg_eta_weights = [1.0_f64; 8];
++        if s == 8 {
++            let mut beta = [[0.0_f64; 8]; 8];
++            for (i, beta_row) in beta.iter_mut().enumerate().skip(1) {
++                for (j, beta_ij) in beta_row.iter_mut().enumerate().take(i) {
++                    *beta_ij =
++                        coeffs.a[(i, j)].abs() + (coeffs.c_matrix[(i, j)] * coeffs.gamma).abs();
++                }
++            }
++            let mut b_main = [0.0_f64; 8];
++            let mut b_err = [0.0_f64; 8];
++            for i in 0..8 {
++                b_main[i] = coeffs.b[i];
++                b_err[i] = coeffs.b[i] - coeffs.btilde[i];
++            }
++            let sens = allocate_transpose_stage_tolerances(
++                &beta, &b_main, &b_err, 1.0, &[1.0; 8], 1.0, 1e-6, 1e6,
++            )?;
++            let min_eta = sens.eta.iter().copied().fold(f64::INFINITY, f64::min);
++            if min_eta.is_finite() && min_eta > 0.0 {
++                for (w, &eta_i) in frg_eta_weights.iter_mut().zip(&sens.eta) {
++                    *w = (eta_i / min_eta).clamp(1.0, 2.5);
++                }
++            }
++        }
++        let cached_y = vec![0.0; n];
++        let mut jvp_operator = None;
++        if problem.supports_matrix_free_jvp() {
++            let _ = problem.linearize_matrix_free_into(0.0, &cached_y, &mut jvp_operator);
++        }
+         Ok(Self {
+             n,
+             s,
+@@ -1650,13 +2295,14 @@ impl Rodas5pMfFastWorkspace {
+             lgmres: LgmresWorkspace::default(),
+             gcrodr: GcrodrWorkspace::default(),
+             jvp: None,
+-            jvp_operator: None,
++            jvp_operator,
+             cached_callbacks: None,
+             cached_t_bits: 0,
+-            cached_y: vec![0.0; n],
++            cached_y,
+             cached_epoch: None,
+             gmres_into: false,
+             shared_basis: None,
++            current_w_projection: None,
+             shared_rhs: Vec::new(),
+             directional_quadratic: None,
+             directional_quadratic_workspace: DirectionalQuadraticWorkspace::default(),
+@@ -1704,6 +2350,30 @@ impl Rodas5pMfFastWorkspace {
+             stage_solve_policy: MfStageSolvePolicy::Shipped,
+             stage_solve_policy_statistics: MfStageSolveStatistics::default(),
+             stage_solve_records: None,
++            stage_preconditioner: None,
++            preconditioner_work: StagePreconditionerWork::default(),
++            preconditioner_scratch: Vec::new(),
++            preconditioner_prepared_shift_bits: None,
++            defect_corrections: 0,
++            defect: DefectCorrectionWorkspace::default(),
++            physical_krylov: None,
++            physical_u0: Vec::new(),
++            physical_r0: Vec::new(),
++            physical_stats: PhysicalKrylovStatistics::default(),
++            g3_current_w: None,
++            frg_current_w: None,
++            frg_eta_weights,
++            g3_current_w_stats: G3CurrentWStats::default(),
++            g3_secant_pc: false,
++            g3_poly_u: Vec::new(),
++            g3_poly_wu: Vec::new(),
++            g3_poly_r: Vec::new(),
++            g3_poly_d: Vec::new(),
++            g3_secant_s: Vec::new(),
++            g3_secant_y: Vec::new(),
++            g3_secant_count: 0,
++            stage0_probe_receipt: None,
++            stage0_probe_stats: Stage0ProbeStatistics::default(),
+         })
+     }
+ 
+@@ -1725,6 +2395,364 @@ impl Rodas5pMfFastWorkspace {
+         self.stage_solve_policy
+     }
+ 
++    /// Set the right preconditioner of the GMRES stage solves (node UC-P2;
++    /// `None` by default, and then nothing changes). It needs GMRES; an
++    /// attempt with it also needs [`Self::set_gmres_into`] on, zero starts,
++    /// the `Legacy` stage target, a column-tested
++    /// [`Self::set_stage_solve_policy`] and no other proposal.
++    pub fn set_stage_preconditioner(
++        &mut self,
++        preconditioner: Option<Box<dyn StagePreconditioner>>,
++    ) -> CoreResult<()> {
++        if let Some(p) = preconditioner.as_ref() {
++            if p.dimension() != self.n {
++                return Err(CoreError::Dimension(
++                    "stage preconditioner dimension differs from the problem's".into(),
++                ));
++            }
++            if self.config.method != LinearMethod::Gmres
++                || self.config.x0_strategy != InitialGuess::Zero
++            {
++                return Err(CoreError::InvalidInput(
++                    "a stage preconditioner needs GMRES with zero starts".into(),
++                ));
++            }
++        }
++        self.stage_preconditioner = preconditioner;
++        self.preconditioner_prepared_shift_bits = None;
++        self.stage0_probe_receipt = None;
++        Ok(())
++    }
++
++    /// Statistics of [`Stage0ProbeReceipt`] consumption, exact exits, warm starts,
++    /// and invalidations from the current or most recent integration.
++    pub fn stage0_probe_statistics(&self) -> Stage0ProbeStatistics {
++        self.stage0_probe_stats
++    }
++
++    /// Arm or clear an Attempt-1 Stage-0 reusable probe receipt for the next
++    /// integration on this workspace. The receipt is consumed or invalidated at
++    /// Attempt 1 only and never persists across attempts.
++    pub fn set_stage0_probe_receipt(&mut self, receipt: Option<Stage0ProbeReceipt>) {
++        if receipt.is_some() && self.defect.residual.len() != self.n {
++            self.defect.residual.resize(self.n, 0.0);
++        }
++        self.stage0_probe_receipt = receipt;
++    }
++
++    /// Execute at most one live Attempt-1 Stage-0 action at `(t0, y0, h0)` and
++    /// return a [`Stage0ProbeReceipt`] capturing `f0`, `u0 = P^-1 b0`,
++    /// `r0 = b0 - W u0`, `rel_defect`, `stage0_satisfied`, and exact charged work.
++    ///
++    /// Always charges the evaluated RHS, preconditioner, and JVP work to
++    /// `counters` and `self.preconditioner_work` even if the caller later
++    /// discards the receipt or routes to another backend.
++    pub fn probe_stage0_reusable(
++        &mut self,
++        problem: &OdeProblem,
++        t0: f64,
++        y0: &[f64],
++        h0: f64,
++        counters: &mut WorkCounters,
++    ) -> CoreResult<Stage0ProbeReceipt> {
++        validate_strict(problem, &self.config)?;
++        if problem.dimension != self.n {
++            return Err(CoreError::Dimension(
++                "matrix-free workspace/problem dimensions differ".into(),
++            ));
++        }
++        if y0.len() != self.n || !y0.iter().all(|v| v.is_finite()) {
++            return Err(CoreError::InvalidInput(
++                "stage-0 probe requires a finite initial state matching workspace dimension".into(),
++            ));
++        }
++        if !t0.is_finite() {
++            return Err(CoreError::InvalidInput(
++                "stage-0 probe requires finite t0".into(),
++            ));
++        }
++        if !(h0.is_finite() && h0 != 0.0) {
++            return Err(CoreError::InvalidInput(
++                "stage-0 probe requires finite nonzero h0".into(),
++            ));
++        }
++        if self.stage_preconditioner.is_none() {
++            return Err(CoreError::InvalidInput(
++                "stage-0 probe requires an attached stage preconditioner".into(),
++            ));
++        }
++        let gamma = self.gamma;
++        let hg = h0 * gamma;
++        let shift = 1.0 / hg;
++        if !(hg.is_finite() && hg != 0.0 && shift.is_finite() && shift != 0.0) {
++            return Err(CoreError::InvalidInput(
++                "stage-0 probe shift 1/(h0 * gamma) is outside finite nonzero binary64 range"
++                    .into(),
++            ));
++        }
++        let linear_atol = if self.config.atol == 0.0 {
++            0.0
++        } else {
++            raw_absolute_residual_budget(self.config.atol, gamma)?
++        };
++        if self.defect.residual.len() != self.n {
++            self.defect.residual.resize(self.n, 0.0);
++        }
++
++        let mut probe_work = WorkCounters::default();
++        let mut pc_preparations = 0u64;
++        let mut pc_applications = 0u64;
++        let mut f0 = vec![0.0; self.n];
++        let outcome: CoreResult<Stage0ProbeReceipt> = (|| {
++            problem.eval_rhs_into(t0, y0, &mut f0, &mut probe_work)?;
++            let mut b0 = vec![0.0; self.n];
++            for (dst, &fv) in b0.iter_mut().zip(&f0) {
++                *dst = hg * fv;
++            }
++            if !problem.autonomous {
++                let mut ft = vec![0.0; self.n];
++                problem.eval_partial_t_into_with_scratch(
++                    t0,
++                    y0,
++                    &mut ft,
++                    &mut self.stage_state,
++                    &mut self.stage_rhs,
++                    &mut probe_work,
++                )?;
++                let g = hg * h0 * self.gamma_rows[0];
++                for (dst, &ftv) in b0.iter_mut().zip(&ft) {
++                    *dst += g * ftv;
++                }
++            }
++            let pc = self
++                .stage_preconditioner
++                .as_mut()
++                .expect("checked Some above");
++            pc_preparations += 1;
++            self.preconditioner_work.preparations += 1;
++            self.preconditioner_prepared_shift_bits = None;
++            pc.prepare(shift)?;
++            self.preconditioner_prepared_shift_bits = Some(shift.to_bits());
++
++            let mut u0 = b0.clone();
++            pc_applications += 1;
++            self.preconditioner_work.applications += 1;
++            probe_work.preconditioner_apps += 1;
++            probe_work.preconditioner_vectors += 1;
++            pc.apply(&mut u0)?;
++            for x in u0.iter_mut() {
++                *x *= shift;
++            }
++            if !u0.iter().all(|v| v.is_finite()) {
++                return Err(CoreError::NonFinite(
++                    "stage-0 probe preconditioner produced NaN/Inf".into(),
++                ));
++            }
++
++            let jvp = problem.linearize_matrix_free(t0, y0)?;
++            let shifted = ShiftedOperator::new_counted_jvp(None, jvp, h0, gamma)?;
++            let mut w_u0 = vec![0.0; self.n];
++            apply_counted(
++                &shifted,
++                &u0,
++                &mut w_u0,
++                &mut probe_work,
++                ApplyCategory::Krylov,
++            )?;
++            let mut r0 = vec![0.0; self.n];
++            for i in 0..self.n {
++                r0[i] = b0[i] - w_u0[i];
++            }
++
++            let b0_norm = safe_l2(&b0);
++            let r0_norm = safe_l2(&r0);
++            let threshold = linear_atol.max(self.config.rtol * b0_norm);
++            let stage0_satisfied = r0_norm.is_finite()
++                && b0_norm.is_finite()
++                && threshold.is_finite()
++                && r0_norm <= threshold
++                && u0.iter().all(|v| v.is_finite());
++            let rel_defect = if b0_norm > 0.0 {
++                r0_norm / b0_norm
++            } else {
++                r0_norm
++            };
++            let y_snapshot = y0.to_vec();
++            let retained_bytes =
++                (y_snapshot.capacity() + f0.capacity() + u0.capacity() + r0.capacity())
++                    * size_of::<f64>();
++            Ok(Stage0ProbeReceipt {
++                t_bits: t0.to_bits(),
++                h_bits: h0.to_bits(),
++                model_epoch: problem.model_epoch(),
++                y_snapshot,
++                f0,
++                u0,
++                r0,
++                b0_norm,
++                r0_norm,
++                rel_defect,
++                stage0_satisfied,
++                charged_work: probe_work,
++                pc_preparations,
++                pc_applications,
++                retained_bytes,
++            })
++        })();
++        counters.accumulate(probe_work);
++        outcome
++    }
++
++    /// Research-only bounded proposal before the right-preconditioned GMRES.
++    /// Zero disables it. One or two corrections follow the initial inverse
++    /// application; the original residual target remains authoritative.
++    pub fn set_defect_corrections(&mut self, cap: u8) -> CoreResult<()> {
++        if cap > 2 {
++            return Err(CoreError::InvalidInput("S04 cap must be 0, 1 or 2".into()));
++        }
++        self.defect_corrections = cap;
++        Ok(())
++    }
++
++    pub fn defect_correction_statistics(&self) -> DefectCorrectionStatistics {
++        self.defect.statistics
++    }
++
++    /// Configure opt-in physical-coordinate right-preconditioned GMRES (Dual-Track G1).
++    pub fn set_physical_krylov(&mut self, cfg: Option<PhysicalKrylovConfig>) -> CoreResult<()> {
++        if cfg.is_some_and(|c| c.restart_cap == Some(0)) {
++            return Err(CoreError::InvalidInput(
++                "physical Krylov restart_cap must be positive".into(),
++            ));
++        }
++        self.physical_krylov = cfg;
++        Ok(())
++    }
++
++    /// Current physical-coordinate GMRES configuration, if enabled.
++    pub fn physical_krylov(&self) -> Option<PhysicalKrylovConfig> {
++        self.physical_krylov
++    }
++
++    /// Cumulative statistics of physical-coordinate GMRES stage solves in the last integration.
++    pub fn physical_krylov_statistics(&self) -> PhysicalKrylovStatistics {
++        self.physical_stats
++    }
++
++    /// Configure opt-in Dual-Track G3 current-W projection and gated polynomial
++    /// defect correction. Pre-allocates all scratch buffers when `Some`.
++    pub fn set_g3_current_w(&mut self, cfg: Option<G3CurrentWConfig>) -> CoreResult<()> {
++        if let Some(c) = cfg {
++            c.validate()?;
++            self.frg_current_w = None;
++            self.g3_current_w = Some(c);
++            self.allocate_current_w_buffers(c.projection_dim);
++        } else {
++            self.g3_current_w = None;
++            if self.frg_current_w.is_none() {
++                self.clear_current_w_buffers();
++            }
++        }
++        Ok(())
++    }
++
++    /// Pre-reserve the internal staged GMRES Arnoldi basis and scratch buffers
++    /// so hot-loop Krylov solves avoid lazy growth allocations.
++    pub fn preallocate_krylov_basis(&mut self) {
++        let cols = self
++            .config
++            .restart
++            .min(self.config.maxiter)
++            .min(self.n.max(1));
++        if self.physical_krylov.is_some() {
++            self.staged.prepare_physical(self.n, cols);
++        } else {
++            self.staged.prepare(self.n, cols);
++        }
++    }
++
++    /// Configure opt-in FRG CurrentW v2 projection with conditioning guard,
++    /// preconditioned physical warm-start guard, and transpose-weighted
++    /// outer-coupled stage tolerances. Mutually exclusive with `set_g3_current_w`.
++    pub fn set_frg_current_w(&mut self, cfg: Option<FrgCurrentWConfig>) -> CoreResult<()> {
++        if let Some(c) = cfg {
++            c.validate()?;
++            self.g3_current_w = None;
++            self.frg_current_w = Some(c);
++            self.allocate_current_w_buffers(c.projection_dim);
++            self.preallocate_krylov_basis();
++        } else {
++            self.frg_current_w = None;
++            if self.g3_current_w.is_none() {
++                self.clear_current_w_buffers();
++            }
++        }
++        Ok(())
++    }
++
++    fn allocate_current_w_buffers(&mut self, projection_dim: usize) {
++        self.current_w_projection = Some(CurrentWProjection::new(self.n, projection_dim, 1.0));
++        self.g3_poly_u.resize(self.n, 0.0);
++        self.g3_poly_wu.resize(self.n, 0.0);
++        self.g3_poly_r.resize(self.n, 0.0);
++        self.g3_poly_d.resize(self.n, 0.0);
++        self.physical_u0.resize(self.n, 0.0);
++        self.physical_r0.resize(self.n, 0.0);
++    }
++
++    fn clear_current_w_buffers(&mut self) {
++        self.current_w_projection = None;
++        self.g3_poly_u.clear();
++        self.g3_poly_wu.clear();
++        self.g3_poly_r.clear();
++        self.g3_poly_d.clear();
++    }
++
++    /// Current FRG CurrentW v2 configuration, if enabled.
++    pub fn frg_current_w(&self) -> Option<FrgCurrentWConfig> {
++        self.frg_current_w
++    }
++
++    /// Precomputed RODAS5P FRG transpose sensitivity stage weights.
++    pub fn frg_eta_weights(&self) -> [f64; 8] {
++        self.frg_eta_weights
++    }
++
++    /// Current Dual-Track G3 current-W configuration, if enabled.
++    pub fn g3_current_w(&self) -> Option<G3CurrentWConfig> {
++        self.g3_current_w
++    }
++
++    /// Cumulative statistics of Dual-Track G3 current-W projection and polynomial
++    /// defect correction in the last integration.
++    pub fn g3_current_w_statistics(&self) -> G3CurrentWStats {
++        self.g3_current_w_stats
++    }
++
++    /// Enable or disable the diagnostic `SecantPreconditioner` ablation on
++    /// unpreconditioned autonomous stages. Off by default.
++    pub fn set_g3_secant_pc(&mut self, on: bool) {
++        self.g3_secant_pc = on;
++        if on {
++            self.g3_secant_s.resize(self.n * MAX_SECANT_RANK, 0.0);
++            self.g3_secant_y.resize(self.n * MAX_SECANT_RANK, 0.0);
++        } else {
++            self.g3_secant_s.clear();
++            self.g3_secant_y.clear();
++        }
++        self.g3_secant_count = 0;
++    }
++
++    /// Whether the diagnostic `SecantPreconditioner` ablation is enabled.
++    pub fn g3_secant_pc(&self) -> bool {
++        self.g3_secant_pc
++    }
++
++    /// Work of the stage preconditioner in the last integration.
++    pub fn stage_preconditioner_work(&self) -> StagePreconditionerWork {
++        self.preconditioner_work
++    }
++
+     /// Counts of the GMRES-into stage solves of the last integration (loop
+     /// L1 node V24).
+     pub fn stage_solve_policy_statistics(&self) -> MfStageSolveStatistics {
+@@ -2192,6 +3220,29 @@ impl Rodas5pMfFastWorkspace {
+         Ok(())
+     }
+ 
++    /// Research opt-in: rank-limited current-W projection; None disables it.
++    pub fn set_current_w_projection(&mut self, config: Option<(usize, f64)>) -> CoreResult<()> {
++        if let Some((rank, eta)) = config {
++            if rank == 0 || rank >= self.s || !(eta > 0.0 && eta < 1.0) {
++                return Err(CoreError::InvalidInput(
++                    "invalid current-W projection rank or gain".into(),
++                ));
++            }
++        }
++        self.g3_current_w = None;
++        self.frg_current_w = None;
++        self.current_w_projection =
++            config.map(|(rank, eta)| CurrentWProjection::new(self.n, rank, eta));
++        Ok(())
++    }
++
++    /// Retained heap bytes of the opt-in projection workspace (not peak memory).
++    pub fn current_w_projection_bytes(&self) -> usize {
++        self.current_w_projection
++            .as_ref()
++            .map_or(0, CurrentWProjection::bytes)
++    }
++
+     /// Accessor for the active shared Krylov basis, if configured.
+     pub fn shared_basis(&self) -> Option<&SharedBasis> {
+         self.shared_basis.as_ref()
+@@ -2328,7 +3379,15 @@ impl Rodas5pMfFastWorkspace {
+             + self.staged_scale.capacity()
+             + self.staged_weight.capacity()
+             + self.staged_rhs.capacity()
+-            + self.staged_z.capacity())
++            + self.staged_z.capacity()
++            + self.physical_u0.capacity()
++            + self.physical_r0.capacity()
++            + self.g3_poly_u.capacity()
++            + self.g3_poly_wu.capacity()
++            + self.g3_poly_r.capacity()
++            + self.g3_poly_d.capacity()
++            + self.g3_secant_s.capacity()
++            + self.g3_secant_y.capacity())
+             * std::mem::size_of::<f64>()
+             + self.c.capacity() * std::mem::size_of::<f64>()
+             + self.gamma_rows.capacity() * std::mem::size_of::<f64>();
+@@ -2427,6 +3486,11 @@ impl Rodas5pMfFastWorkspace {
+         }
+         self.start_telemetry = KrylovStartTelemetry::default();
+         self.stage_solve_policy_statistics = MfStageSolveStatistics::default();
++        self.preconditioner_work = StagePreconditionerWork::default();
++        self.defect.statistics = DefectCorrectionStatistics::default();
++        self.physical_stats = PhysicalKrylovStatistics::default();
++        self.g3_current_w_stats = G3CurrentWStats::default();
++        self.stage0_probe_stats = Stage0ProbeStatistics::default();
+         if let Some(records) = self.stage_solve_records.as_mut() {
+             records.clear();
+         }
+@@ -2610,7 +3674,10 @@ impl Rodas5pMfFastWorkspace {
+             accepted_steps,
+             rejected_steps,
+             state_reuses: reuses,
+-            driver: self.stage_solve_policy.driver_id(),
++            driver: match self.stage_preconditioner {
++                None => self.stage_solve_policy.driver_id(),
++                Some(_) => RODAS5P_MF_FAST_PRECONDITIONED_DRIVER_ID,
++            },
+             gcrodr_policy: self.gcrodr_policy.id(),
+             krylov_workspace: self.krylov_workspace.id(),
+             start_policy: self.start_policy.id(),
+@@ -2932,11 +3999,109 @@ impl Rodas5pMfFastWorkspace {
+         rtol: f64,
+         counters: &mut WorkCounters,
+     ) -> CoreResult<f64> {
++        let probe_receipt = self.stage0_probe_receipt.take();
+         let (n, s, gamma) = (self.n, self.s, self.gamma);
+         validate_strict(problem, &self.config)?;
++        self.g3_secant_count = 0;
++        if let Some(g3_cfg) = self.g3_current_w {
++            g3_cfg.validate()?;
++            if !self.gmres_into
++                || self.config.method != LinearMethod::Gmres
++                || self.config.preconditioner != PreconditionerKind::None
++                || self.config.x0_strategy != InitialGuess::Zero
++                || !self.stage_solve_policy.is_adaptive()
++                || self.stage_target.policy != StageTargetPolicy::Legacy
++                || self.shared_basis.is_some()
++                || self.directional_quadratic.is_some()
++                || self.defect_corrections != 0
++            {
++                return Err(CoreError::InvalidInput(
++                    "G3 current-W projection requires zero-start adaptive GMRES-into, Legacy target, and no conflicting proposal"
++                        .into(),
++                ));
++            }
++            if let Some(projection) = self.current_w_projection.as_mut() {
++                // No pair crosses an attempt (including rejected retries, shifts, or epoch changes).
++                projection.reset();
++            }
++        } else if let Some(frg_cfg) = self.frg_current_w {
++            frg_cfg.validate()?;
++            if !self.gmres_into
++                || self.config.method != LinearMethod::Gmres
++                || self.config.preconditioner != PreconditionerKind::None
++                || self.config.x0_strategy != InitialGuess::Zero
++                || !self.stage_solve_policy.is_adaptive()
++                || self.stage_target.policy != StageTargetPolicy::Legacy
++                || self.shared_basis.is_some()
++                || self.directional_quadratic.is_some()
++                || self.defect_corrections != 0
++            {
++                return Err(CoreError::InvalidInput(
++                    "FRG current-W projection requires zero-start adaptive GMRES-into, Legacy target, and no conflicting proposal"
++                        .into(),
++                ));
++            }
++            if let Some(projection) = self.current_w_projection.as_mut() {
++                // No pair crosses an attempt (including rejected retries, shifts, or epoch changes).
++                projection.reset();
++            }
++        } else if let Some(projection) = self.current_w_projection.as_mut() {
++            if !self.gmres_into
++                || self.config.method != LinearMethod::Gmres
++                || self.config.preconditioner != PreconditionerKind::None
++                || self.config.x0_strategy != InitialGuess::Zero
++                || self.stage_solve_policy != MfStageSolvePolicy::ColumnTested
++                || self.stage_target.policy != StageTargetPolicy::Legacy
++                || self.shared_basis.is_some()
++                || self.directional_quadratic.is_some()
++            {
++                return Err(CoreError::InvalidInput("current-W projection requires zero-start P1, Legacy target, no other proposal or preconditioner".into()));
++            }
++            // No pair crosses an attempt (including rejected retries or changes of h).
++            projection.reset();
++        }
+         if self.directional_quadratic.is_some() {
+             self.validate_directional_quadratic_configuration()?;
+         }
++        if self.defect_corrections != 0
++            && (self.stage_preconditioner.is_none()
++                || self.config.method != LinearMethod::Gmres
++                || self.config.x0_strategy != InitialGuess::Zero)
++        {
++            return Err(CoreError::InvalidInput(
++                "S04 correction requires the right-preconditioned zero-start GMRES slot".into(),
++            ));
++        }
++        if self.stage_preconditioner.is_some()
++            && (!self.gmres_into
++                || !self.stage_solve_policy.is_adaptive()
++                || self.stage_target.policy != StageTargetPolicy::Legacy
++                || self.shared_basis.is_some()
++                || self.directional_quadratic.is_some()
++                || (self.current_w_projection.is_some()
++                    && self.g3_current_w.is_none()
++                    && self.frg_current_w.is_none()))
++        {
++            return Err(CoreError::InvalidInput(
++                "a stage preconditioner needs GMRES into, a column-tested stage-solve policy, \
++                 the Legacy stage target and no other proposal"
++                    .into(),
++            ));
++        }
++        if self.physical_krylov.is_some()
++            && (self.stage_preconditioner.is_none()
++                || !self.gmres_into
++                || !self.stage_solve_policy.is_adaptive()
++                || self.stage_target.policy != StageTargetPolicy::Legacy
++                || self.config.method != LinearMethod::Gmres
++                || self.config.x0_strategy != InitialGuess::Zero
++                || self.defect_corrections != 0)
++        {
++            return Err(CoreError::InvalidInput(
++                "physical-coordinate Krylov requires right-preconditioned adaptive zero-start GMRES without S04 defect_corrections"
++                    .into(),
++            ));
++        }
+         if problem.dimension != n {
+             return Err(CoreError::Dimension(
+                 "matrix-free workspace/problem dimensions differ".into(),
+@@ -2955,7 +4120,37 @@ impl Rodas5pMfFastWorkspace {
+         if y.len() != n || !y.iter().all(|value| value.is_finite()) {
+             return Err(CoreError::InvalidInput("invalid initial state".into()));
+         }
++        let y_scale_l2 = y
++            .iter()
++            .map(|&yi| {
++                let sc = atol + rtol * yi.abs();
++                sc * sc
++            })
++            .sum::<f64>()
++            .sqrt();
+         let epoch = problem.model_epoch();
++        let matched_receipt = if let Some(rcpt) = probe_receipt {
++            self.stage0_probe_stats.receipts_offered += 1;
++            let matches = rcpt.t_bits == t.to_bits()
++                && rcpt.h_bits == h.to_bits()
++                && rcpt.model_epoch == epoch
++                && rcpt.y_snapshot.len() == y.len()
++                && rcpt
++                    .y_snapshot
++                    .iter()
++                    .zip(y)
++                    .all(|(a, b)| a.to_bits() == b.to_bits())
++                && self.stage_preconditioner.is_some();
++            if matches {
++                self.stage0_probe_stats.receipts_consumed += 1;
++                Some(rcpt)
++            } else {
++                self.stage0_probe_stats.receipt_invalidations += 1;
++                None
++            }
++        } else {
++            None
++        };
+         let same_state = self.cached_t_bits == t.to_bits()
+             && self.cached_epoch == epoch
+             && self
+@@ -2973,7 +4168,12 @@ impl Rodas5pMfFastWorkspace {
+             // failed f_t must never be paired with the old state's operator.
+             self.jvp = None;
+             self.cached_callbacks = None;
+-            problem.eval_rhs_into(t, y, &mut self.f0, counters)?;
++            if let Some(rcpt) = matched_receipt.as_ref() {
++                self.f0.copy_from_slice(&rcpt.f0);
++                self.stage0_probe_stats.saved_rhs_evals += 1;
++            } else {
++                problem.eval_rhs_into(t, y, &mut self.f0, counters)?;
++            }
+             if problem.autonomous {
+                 self.ft.fill(0.0);
+             } else {
+@@ -3030,6 +4230,20 @@ impl Rodas5pMfFastWorkspace {
+                     .into(),
+             ));
+         }
++        // Node UC-P2: `None` by default, and then nothing here runs.
++        let preconditioner_shift = 1.0 / hg;
++        if let Some(preconditioner) = self.stage_preconditioner.as_mut() {
++            if matched_receipt.is_some()
++                && self.preconditioner_prepared_shift_bits == Some(preconditioner_shift.to_bits())
++            {
++                self.stage0_probe_stats.saved_pc_preparations += 1;
++            } else {
++                self.preconditioner_work.preparations += 1;
++                self.preconditioner_prepared_shift_bits = None;
++                preconditioner.prepare(preconditioner_shift)?;
++                self.preconditioner_prepared_shift_bits = Some(preconditioner_shift.to_bits());
++            }
++        }
+         if staged {
+             self.attempt_charge = 0.0;
+             self.attempt_fallback_stages = 0;
+@@ -3088,6 +4302,26 @@ impl Rodas5pMfFastWorkspace {
+                     &mut self.stage_rhs,
+                     counters,
+                 )?;
++                if self.g3_secant_pc
++                    && problem.autonomous
++                    && self.stage_preconditioner.is_none()
++                    && self.g3_secant_count < MAX_SECANT_RANK
++                {
++                    let off = self.g3_secant_count * n;
++                    let s_col = &mut self.g3_secant_s[off..off + n];
++                    s_col.fill(0.0);
++                    for &(j, aij) in &self.a_nonzero[i] {
++                        let uj = &self.u[j * n..(j + 1) * n];
++                        for (sk, &uk) in s_col.iter_mut().zip(uj) {
++                            *sk += aij * uk;
++                        }
++                    }
++                    let y_col = &mut self.g3_secant_y[off..off + n];
++                    for ((yk, &rhsk), &f0k) in y_col.iter_mut().zip(&self.stage_rhs).zip(&self.f0) {
++                        *yk = rhsk - f0k;
++                    }
++                    self.g3_secant_count += 1;
++                }
+             }
+             // rhs = h gamma f_i + gamma sum_j C_ij U_j + h^2 gamma gamma_i f_t
+             for x in self.stage_rhs.iter_mut() {
+@@ -3206,6 +4440,48 @@ impl Rodas5pMfFastWorkspace {
+                 }
+             }
+             if self.gmres_into && self.config.method == LinearMethod::Gmres {
++                let b0_norm_rcpt = matched_receipt.as_ref().map_or(0.0, |rcpt| rcpt.b0_norm);
++                let stage0_threshold = match self.frg_current_w {
++                    Some(frg_cfg) if frg_cfg.transpose_adaptive_tol => frg_stage_threshold(
++                        frg_cfg,
++                        self.frg_eta_weights[0],
++                        y_scale_l2,
++                        linear_atol,
++                        rtol,
++                        gmres_config.rtol,
++                        b0_norm_rcpt,
++                    )?,
++                    _ => linear_atol.max(gmres_config.rtol * b0_norm_rcpt),
++                };
++                if i == 0
++                    && let Some(rcpt) = matched_receipt.as_ref()
++                    && rcpt.stage0_satisfied
++                    && rcpt.r0_norm.is_finite()
++                    && rcpt.r0_norm <= stage0_threshold
++                {
++                    self.u[..n].copy_from_slice(&rcpt.u0);
++                    counters.linear_solves += 1;
++                    self.stage0_probe_stats.stage0_exact_exits += 1;
++                    self.stage0_probe_stats.saved_pc_applications += 1;
++                    self.stage0_probe_stats.saved_jvps += 1;
++                    self.stage_solve_policy_statistics.completed_solves += 1;
++                    if let Some(log) = self.solve_log.as_mut() {
++                        log.push(StageSolveLogEntry::new(rcpt.r0_norm, rcpt.rel_defect, 0));
++                    }
++                    if let Some(records) = self.stage_solve_records.as_mut() {
++                        records.push(MfStageSolveRecord {
++                            stage: 0,
++                            right_norm: rcpt.b0_norm,
++                            threshold: stage0_threshold,
++                            residual_norm: rcpt.r0_norm,
++                            projected_residual: f64::NAN,
++                            columns: 0,
++                            cycles: 0,
++                            failed_confirmations: 0,
++                        });
++                    }
++                    continue;
++                }
+                 let (done, rest) = self.u.split_at_mut(i * n);
+                 let stage = &mut rest[..n];
+                 let x0 = match self.start_policy {
+@@ -3220,7 +4496,61 @@ impl Rodas5pMfFastWorkspace {
+                         }
+                     }
+                 };
+-                let proposal_report = if let Some(proposal) = self.directional_quadratic {
++                let x0 = if self.g3_current_w.is_none() && self.frg_current_w.is_none() {
++                    if let Some(projection) = self.current_w_projection.as_mut() {
++                        if projection.propose(&shifted, &self.stage_rhs, counters)? {
++                            Some(projection.candidate())
++                        } else {
++                            x0
++                        }
++                    } else {
++                        x0
++                    }
++                } else {
++                    x0
++                };
++                let mut stage0_warm_started = false;
++                let proposal_report = if self.defect_corrections != 0 {
++                    if i == 0
++                        && let Some(rcpt) = matched_receipt.as_ref()
++                    {
++                        stage0_warm_started = true;
++                        self.stage0_probe_stats.stage0_warm_starts += 1;
++                        self.stage0_probe_stats.saved_pc_applications += 1;
++                        self.stage0_probe_stats.saved_jvps += 1;
++                        self.defect.propose_from_stage0_receipt(
++                            &shifted,
++                            self.stage_preconditioner
++                                .as_mut()
++                                .expect("validated slot")
++                                .as_mut(),
++                            preconditioner_shift,
++                            self.defect_corrections,
++                            &self.stage_rhs,
++                            &rcpt.r0,
++                            rcpt.r0_norm,
++                            &gmres_config,
++                            stage,
++                            &mut self.preconditioner_work,
++                            counters,
++                        )?
++                    } else {
++                        self.defect.propose(
++                            &shifted,
++                            self.stage_preconditioner
++                                .as_mut()
++                                .expect("validated slot")
++                                .as_mut(),
++                            preconditioner_shift,
++                            self.defect_corrections,
++                            &self.stage_rhs,
++                            &gmres_config,
++                            stage,
++                            &mut self.preconditioner_work,
++                            counters,
++                        )?
++                    }
++                } else if let Some(proposal) = self.directional_quadratic {
+                     try_directional_quadratic(
+                         &shifted,
+                         hg,
+@@ -3244,40 +4574,950 @@ impl Rodas5pMfFastWorkspace {
+                     report
+                 } else if let Some(first_cycle) = adaptive_first_cycle {
+                     let bytes_before = self.staged.retained_bytes();
+-                    let solved = self.staged.solve_column_tested_into(
+-                        &shifted,
+-                        &self.stage_rhs,
+-                        x0,
+-                        &gmres_config,
+-                        first_cycle,
+-                        self.residual_accounting,
+-                        stage,
+-                        counters,
+-                        None,
+-                    )?;
+-                    adaptive_detail = Some((
+-                        solved.right_norm,
+-                        solved.threshold,
+-                        solved.projected_residual,
+-                        solved.failed_confirmations,
+-                    ));
+-                    let statistics = &mut self.stage_solve_policy_statistics;
+-                    statistics.projected_exits += solved.projected_exits;
+-                    statistics.failed_confirmations += solved.failed_confirmations;
+-                    statistics.bound_exits += solved.bound_exits;
+-                    statistics.longest_cycle = statistics.longest_cycle.max(solved.longest_cycle);
+-                    GmresIntoReport {
+-                        residual_norm: solved.residual_norm,
+-                        relative_residual: solved.residual_norm
+-                            / solved.right_norm.max(f64::MIN_POSITIVE),
+-                        iterations: solved.columns,
+-                        matvecs: solved.matvecs,
+-                        preconditioner_apps: 0,
+-                        cycles: solved.cycles,
+-                        least_squares_solves: solved.cycles,
+-                        workspace_grew: self.staged.retained_bytes() > bytes_before,
+-                        method: "gmres-column-tested",
+-                        initial_residual_norm: solved.initial_residual_norm,
++                    if let Some(cw_mode) = self
++                        .g3_current_w
++                        .map(CurrentWMode::G3)
++                        .or_else(|| self.frg_current_w.map(CurrentWMode::Frg))
++                    {
++                        let matvecs_before = counters.linear_matvecs;
++                        let right_norm = safe_l2(&self.stage_rhs);
++                        if !right_norm.is_finite() {
++                            return Err(CoreError::NonFinite(
++                                "Krylov input contains NaN/Inf".into(),
++                            ));
++                        }
++                        let (threshold, stage_gmres_config) = match cw_mode {
++                            CurrentWMode::G3(_) => (
++                                gmres_config.atol.max(gmres_config.rtol * right_norm),
++                                gmres_config.clone(),
++                            ),
++                            CurrentWMode::Frg(frg_cfg) => {
++                                let threshold_i = if frg_cfg.transpose_adaptive_tol {
++                                    let eta_w = self.frg_eta_weights.get(i).copied().unwrap_or(1.0);
++                                    frg_stage_threshold(
++                                        frg_cfg,
++                                        eta_w,
++                                        y_scale_l2,
++                                        linear_atol,
++                                        rtol,
++                                        gmres_config.rtol,
++                                        right_norm,
++                                    )?
++                                } else {
++                                    gmres_config.atol.max(gmres_config.rtol * right_norm)
++                                };
++                                (
++                                    threshold_i,
++                                    GmresConfig {
++                                        rtol: 0.0,
++                                        atol: threshold_i,
++                                        ..gmres_config
++                                    },
++                                )
++                            }
++                        };
++                        if !threshold.is_finite() {
++                            return Err(CoreError::InvalidInput(
++                                "GMRES residual threshold is not finite".into(),
++                            ));
++                        }
++                        if let Some(preconditioner) = self.stage_preconditioner.as_mut() {
++                            let phys_cfg = self.physical_krylov.unwrap_or(PhysicalKrylovConfig {
++                                exact_exit: true,
++                                restart_cap: None,
++                            });
++                            let eff_restart = phys_cfg
++                                .restart_cap
++                                .map_or(stage_gmres_config.restart, |r| {
++                                    r.min(stage_gmres_config.restart)
++                                });
++                            let eff_gmres_config = GmresConfig {
++                                restart: eff_restart,
++                                ..stage_gmres_config
++                            };
++                            let eff_first_cycle = self
++                                .stage_solve_policy
++                                .first_cycle_columns(eff_gmres_config.restart)
++                                .expect("validated adaptive");
++                            self.physical_stats.trials += 1;
++                            let mut phys_pc = StagePhysicalPreconditioner {
++                                preconditioner: preconditioner.as_mut(),
++                                shift: preconditioner_shift,
++                                work: &mut self.preconditioner_work,
++                                local_apps: 0,
++                            };
++                            let projection = self
++                                .current_w_projection
++                                .as_mut()
++                                .expect("validated current-W projection");
++                            if right_norm == 0.0 {
++                                self.g3_current_w_stats.projection_checks += 1;
++                                self.g3_current_w_stats.projection_skips += 1;
++                                let res = self.staged.solve_column_tested_physical_into(
++                                    &shifted,
++                                    &mut phys_pc,
++                                    &self.stage_rhs,
++                                    None,
++                                    &eff_gmres_config,
++                                    eff_first_cycle,
++                                    self.residual_accounting,
++                                    stage,
++                                    counters,
++                                );
++                                self.physical_stats.pc_applications += phys_pc.local_apps;
++                                let solved = res?;
++                                self.physical_stats.arnoldi_columns += solved.columns;
++                                self.physical_stats.residual_checks += solved.true_residuals;
++                                adaptive_detail = Some((
++                                    solved.right_norm,
++                                    solved.threshold,
++                                    solved.projected_residual,
++                                    solved.failed_confirmations,
++                                ));
++                                let statistics = &mut self.stage_solve_policy_statistics;
++                                statistics.projected_exits += solved.projected_exits;
++                                statistics.failed_confirmations += solved.failed_confirmations;
++                                statistics.bound_exits += solved.bound_exits;
++                                statistics.longest_cycle =
++                                    statistics.longest_cycle.max(solved.longest_cycle);
++                                GmresIntoReport {
++                                    residual_norm: solved.residual_norm,
++                                    relative_residual: solved.residual_norm
++                                        / solved.right_norm.max(f64::MIN_POSITIVE),
++                                    iterations: solved.columns,
++                                    matvecs: counters.linear_matvecs - matvecs_before,
++                                    preconditioner_apps: phys_pc.local_apps,
++                                    cycles: solved.cycles,
++                                    least_squares_solves: solved.cycles,
++                                    workspace_grew: self.staged.retained_bytes() > bytes_before,
++                                    method: "gmres-column-tested-physical",
++                                    initial_residual_norm: solved.initial_residual_norm,
++                                }
++                            } else {
++                                let exact_exit_thresh = if matches!(cw_mode, CurrentWMode::Frg(_))
++                                    && threshold < 1.0e-9 * right_norm
++                                {
++                                    0.5 * threshold
++                                } else {
++                                    threshold
++                                };
++                                let outcome = match cw_mode {
++                                    CurrentWMode::G3(_) => projection
++                                        .project_exact_only_with_guard(
++                                            &shifted,
++                                            &self.stage_rhs,
++                                            exact_exit_thresh,
++                                            counters,
++                                        )?,
++                                    CurrentWMode::Frg(_) => projection
++                                        .project_physical_with_guard(
++                                            &shifted,
++                                            &self.stage_rhs,
++                                            exact_exit_thresh,
++                                            0.75,
++                                            counters,
++                                        )?,
++                                };
++                                self.g3_current_w_stats.projection_checks += 1;
++                                let mut direct_exit: Option<GmresIntoReport> = None;
++                                let mut best_norm = right_norm;
++                                match outcome {
++                                    G3ProjectionOutcome::ExactExit { residual_norm } => {
++                                        self.g3_current_w_stats.projection_exact_exits += 1;
++                                        self.physical_stats.exact_exits += 1;
++                                        self.physical_stats.residual_checks += 1;
++                                        counters.linear_solves += 1;
++                                        stage.copy_from_slice(projection.candidate());
++                                        adaptive_detail =
++                                            Some((right_norm, threshold, f64::NAN, 0));
++                                        direct_exit = Some(GmresIntoReport {
++                                            residual_norm,
++                                            relative_residual: residual_norm
++                                                / right_norm.max(f64::MIN_POSITIVE),
++                                            iterations: 0,
++                                            matvecs: counters.linear_matvecs - matvecs_before,
++                                            preconditioner_apps: 0,
++                                            cycles: 0,
++                                            least_squares_solves: 0,
++                                            workspace_grew: false,
++                                            method: "g3-current-w-exact-exit",
++                                            initial_residual_norm: right_norm,
++                                        });
++                                    }
++                                    G3ProjectionOutcome::WarmStart { residual_norm } => {
++                                        self.g3_current_w_stats.projection_warm_starts += 1;
++                                        self.physical_stats.residual_checks += 1;
++                                        self.g3_poly_u.copy_from_slice(projection.candidate());
++                                        self.g3_poly_wu
++                                            .copy_from_slice(projection.operator_output());
++                                        self.g3_poly_r.copy_from_slice(projection.residual());
++                                        best_norm = residual_norm;
++                                    }
++                                    G3ProjectionOutcome::Skipped => {
++                                        self.g3_current_w_stats.projection_skips += 1;
++                                        self.g3_poly_u.fill(0.0);
++                                        self.g3_poly_wu.fill(0.0);
++                                        self.g3_poly_r.copy_from_slice(&self.stage_rhs);
++                                    }
++                                    G3ProjectionOutcome::Rejected => {
++                                        self.g3_current_w_stats.projection_rejected += 1;
++                                        self.physical_stats.residual_checks += 1;
++                                        self.g3_poly_u.fill(0.0);
++                                        self.g3_poly_wu.fill(0.0);
++                                        self.g3_poly_r.copy_from_slice(&self.stage_rhs);
++                                    }
++                                }
++                                if direct_exit.is_none() && phys_cfg.exact_exit {
++                                    phys_pc.apply_physical(
++                                        &self.g3_poly_r,
++                                        &mut self.g3_poly_d,
++                                        counters,
++                                    )?;
++                                    for ((u, x), d) in self
++                                        .physical_u0
++                                        .iter_mut()
++                                        .zip(&self.g3_poly_u)
++                                        .zip(&self.g3_poly_d)
++                                    {
++                                        *u = *x + *d;
++                                    }
++                                    apply_counted(
++                                        &shifted,
++                                        &self.physical_u0,
++                                        &mut self.g3_poly_d,
++                                        counters,
++                                        ApplyCategory::Krylov,
++                                    )?;
++                                    for ((r, b), w) in self
++                                        .physical_r0
++                                        .iter_mut()
++                                        .zip(&self.stage_rhs)
++                                        .zip(&self.g3_poly_d)
++                                    {
++                                        *r = *b - *w;
++                                    }
++                                    self.physical_stats.residual_checks += 1;
++                                    let r0_norm = safe_l2(&self.physical_r0);
++                                    if r0_norm.is_finite() && r0_norm <= threshold {
++                                        self.physical_stats.exact_exits += 1;
++                                        self.physical_stats.pc_applications += phys_pc.local_apps;
++                                        counters.linear_solves += 1;
++                                        stage.copy_from_slice(&self.physical_u0);
++                                        if i + 1 < s
++                                            && insert_cw_basis(
++                                                projection,
++                                                cw_mode,
++                                                stage,
++                                                &self.g3_poly_d,
++                                                counters,
++                                            )
++                                        {
++                                            self.g3_current_w_stats.basis_inserts += 1;
++                                        }
++                                        adaptive_detail =
++                                            Some((right_norm, threshold, f64::NAN, 0));
++                                        direct_exit = Some(GmresIntoReport {
++                                            residual_norm: r0_norm,
++                                            relative_residual: r0_norm
++                                                / right_norm.max(f64::MIN_POSITIVE),
++                                            iterations: 0,
++                                            matvecs: counters.linear_matvecs - matvecs_before,
++                                            preconditioner_apps: phys_pc.local_apps,
++                                            cycles: 0,
++                                            least_squares_solves: 0,
++                                            workspace_grew: false,
++                                            method: "g3-physical-exact-exit",
++                                            initial_residual_norm: right_norm,
++                                        });
++                                    } else if r0_norm.is_finite() && r0_norm < best_norm {
++                                        let prev_norm = best_norm;
++                                        self.g3_poly_u.copy_from_slice(&self.physical_u0);
++                                        self.g3_poly_wu.copy_from_slice(&self.g3_poly_d);
++                                        self.g3_poly_r.copy_from_slice(&self.physical_r0);
++                                        best_norm = r0_norm;
++                                        let poly_degree = cw_mode.poly_degree();
++                                        let contraction_gate = cw_mode.contraction_gate();
++                                        if poly_degree >= 2
++                                            && r0_norm <= contraction_gate * prev_norm
++                                        {
++                                            for _ in 1..poly_degree {
++                                                let prev_poly_norm = best_norm;
++                                                phys_pc.apply_physical(
++                                                    &self.g3_poly_r,
++                                                    &mut self.g3_poly_d,
++                                                    counters,
++                                                )?;
++                                                for ((u, x), d) in self
++                                                    .physical_u0
++                                                    .iter_mut()
++                                                    .zip(&self.g3_poly_u)
++                                                    .zip(&self.g3_poly_d)
++                                                {
++                                                    *u = *x + *d;
++                                                }
++                                                apply_counted(
++                                                    &shifted,
++                                                    &self.physical_u0,
++                                                    &mut self.g3_poly_d,
++                                                    counters,
++                                                    ApplyCategory::Krylov,
++                                                )?;
++                                                for ((r, b), w) in self
++                                                    .physical_r0
++                                                    .iter_mut()
++                                                    .zip(&self.stage_rhs)
++                                                    .zip(&self.g3_poly_d)
++                                                {
++                                                    *r = *b - *w;
++                                                }
++                                                self.physical_stats.residual_checks += 1;
++                                                self.g3_current_w_stats.poly_steps += 1;
++                                                let r_next_norm = safe_l2(&self.physical_r0);
++                                                if r_next_norm.is_finite()
++                                                    && r_next_norm <= threshold
++                                                {
++                                                    self.g3_current_w_stats.poly_exits += 1;
++                                                    self.physical_stats.exact_exits += 1;
++                                                    self.physical_stats.pc_applications +=
++                                                        phys_pc.local_apps;
++                                                    counters.linear_solves += 1;
++                                                    stage.copy_from_slice(&self.physical_u0);
++                                                    if i + 1 < s
++                                                        && insert_cw_basis(
++                                                            projection,
++                                                            cw_mode,
++                                                            stage,
++                                                            &self.g3_poly_d,
++                                                            counters,
++                                                        )
++                                                    {
++                                                        self.g3_current_w_stats.basis_inserts += 1;
++                                                    }
++                                                    adaptive_detail =
++                                                        Some((right_norm, threshold, f64::NAN, 0));
++                                                    direct_exit = Some(GmresIntoReport {
++                                                        residual_norm: r_next_norm,
++                                                        relative_residual: r_next_norm
++                                                            / right_norm.max(f64::MIN_POSITIVE),
++                                                        iterations: 0,
++                                                        matvecs: counters.linear_matvecs
++                                                            - matvecs_before,
++                                                        preconditioner_apps: phys_pc.local_apps,
++                                                        cycles: 0,
++                                                        least_squares_solves: 0,
++                                                        workspace_grew: false,
++                                                        method: "g3-poly-exact-exit",
++                                                        initial_residual_norm: right_norm,
++                                                    });
++                                                    break;
++                                                } else if r_next_norm.is_finite()
++                                                    && r_next_norm < best_norm
++                                                {
++                                                    self.g3_poly_u
++                                                        .copy_from_slice(&self.physical_u0);
++                                                    self.g3_poly_wu
++                                                        .copy_from_slice(&self.g3_poly_d);
++                                                    self.g3_poly_r
++                                                        .copy_from_slice(&self.physical_r0);
++                                                    best_norm = r_next_norm;
++                                                    if r_next_norm
++                                                        > contraction_gate * prev_poly_norm
++                                                    {
++                                                        break;
++                                                    }
++                                                } else {
++                                                    break;
++                                                }
++                                            }
++                                        }
++                                    }
++                                }
++                                if let Some(report) = direct_exit {
++                                    report
++                                } else {
++                                    let initial_physical = if best_norm < right_norm {
++                                        self.physical_stats.warm_starts += 1;
++                                        Some((&self.g3_poly_u[..], &self.g3_poly_r[..], best_norm))
++                                    } else {
++                                        self.physical_stats.cold_fallbacks += 1;
++                                        None
++                                    };
++                                    let res = self.staged.solve_column_tested_physical_into(
++                                        &shifted,
++                                        &mut phys_pc,
++                                        &self.stage_rhs,
++                                        initial_physical,
++                                        &eff_gmres_config,
++                                        eff_first_cycle,
++                                        self.residual_accounting,
++                                        stage,
++                                        counters,
++                                    );
++                                    self.physical_stats.pc_applications += phys_pc.local_apps;
++                                    let solved = res?;
++                                    self.physical_stats.arnoldi_columns += solved.columns;
++                                    self.physical_stats.residual_checks += solved.true_residuals;
++                                    if i + 1 < s
++                                        && insert_cw_basis(
++                                            projection,
++                                            cw_mode,
++                                            stage,
++                                            self.staged.last_operator_output(),
++                                            counters,
++                                        )
++                                    {
++                                        self.g3_current_w_stats.basis_inserts += 1;
++                                    }
++                                    adaptive_detail = Some((
++                                        solved.right_norm,
++                                        solved.threshold,
++                                        solved.projected_residual,
++                                        solved.failed_confirmations,
++                                    ));
++                                    let statistics = &mut self.stage_solve_policy_statistics;
++                                    statistics.projected_exits += solved.projected_exits;
++                                    statistics.failed_confirmations += solved.failed_confirmations;
++                                    statistics.bound_exits += solved.bound_exits;
++                                    statistics.longest_cycle =
++                                        statistics.longest_cycle.max(solved.longest_cycle);
++                                    GmresIntoReport {
++                                        residual_norm: solved.residual_norm,
++                                        relative_residual: solved.residual_norm
++                                            / solved.right_norm.max(f64::MIN_POSITIVE),
++                                        iterations: solved.columns,
++                                        matvecs: counters.linear_matvecs - matvecs_before,
++                                        preconditioner_apps: phys_pc.local_apps,
++                                        cycles: solved.cycles,
++                                        least_squares_solves: solved.cycles,
++                                        workspace_grew: self.staged.retained_bytes() > bytes_before,
++                                        method: "gmres-column-tested-physical",
++                                        initial_residual_norm: solved.initial_residual_norm,
++                                    }
++                                }
++                            }
++                        } else {
++                            let projection = self
++                                .current_w_projection
++                                .as_mut()
++                                .expect("validated current-W projection");
++                            let exact_exit_thresh = if matches!(cw_mode, CurrentWMode::Frg(_))
++                                && threshold < 1.0e-9 * right_norm
++                            {
++                                0.5 * threshold
++                            } else {
++                                threshold
++                            };
++                            let outcome = projection.project_with_guard(
++                                &shifted,
++                                &self.stage_rhs,
++                                exact_exit_thresh,
++                                cw_mode.min_projection_cosine(),
++                                counters,
++                            )?;
++                            self.g3_current_w_stats.projection_checks += 1;
++                            match outcome {
++                                G3ProjectionOutcome::ExactExit { residual_norm } => {
++                                    self.g3_current_w_stats.projection_exact_exits += 1;
++                                    counters.linear_solves += 1;
++                                    stage.copy_from_slice(projection.candidate());
++                                    adaptive_detail = Some((right_norm, threshold, f64::NAN, 0));
++                                    GmresIntoReport {
++                                        residual_norm,
++                                        relative_residual: residual_norm
++                                            / right_norm.max(f64::MIN_POSITIVE),
++                                        iterations: 0,
++                                        matvecs: counters.linear_matvecs - matvecs_before,
++                                        preconditioner_apps: 0,
++                                        cycles: 0,
++                                        least_squares_solves: 0,
++                                        workspace_grew: false,
++                                        method: "g3-current-w-exact-exit",
++                                        initial_residual_norm: right_norm,
++                                    }
++                                }
++                                other => {
++                                    let warm_norm = match other {
++                                        G3ProjectionOutcome::WarmStart { residual_norm } => {
++                                            self.g3_current_w_stats.projection_warm_starts += 1;
++                                            Some(residual_norm)
++                                        }
++                                        G3ProjectionOutcome::Skipped => {
++                                            self.g3_current_w_stats.projection_skips += 1;
++                                            None
++                                        }
++                                        G3ProjectionOutcome::Rejected => {
++                                            self.g3_current_w_stats.projection_rejected += 1;
++                                            None
++                                        }
++                                        G3ProjectionOutcome::ExactExit { .. } => unreachable!(),
++                                    };
++                                    let secant_pc = if self.g3_secant_pc
++                                        && problem.autonomous
++                                        && i >= 2
++                                        && self.g3_secant_count >= 1
++                                    {
++                                        SecantPreconditioner::build_regularized(
++                                            &self.g3_secant_s[..self.g3_secant_count * n],
++                                            &self.g3_secant_y[..self.g3_secant_count * n],
++                                            n,
++                                            self.g3_secant_count,
++                                            hg,
++                                        )
++                                    } else {
++                                        None
++                                    };
++                                    let (solved, pc_apps, method_name) =
++                                        if let Some(secant) = secant_pc.as_ref() {
++                                            let initial_phys = warm_norm.map(|rn| {
++                                                (projection.candidate(), projection.residual(), rn)
++                                            });
++                                            let pc_before = counters.preconditioner_apps;
++                                            let mut spc = SecantPhysicalPreconditioner(secant);
++                                            let solved =
++                                                self.staged.solve_column_tested_physical_into(
++                                                    &shifted,
++                                                    &mut spc,
++                                                    &self.stage_rhs,
++                                                    initial_phys,
++                                                    &stage_gmres_config,
++                                                    first_cycle,
++                                                    self.residual_accounting,
++                                                    stage,
++                                                    counters,
++                                                )?;
++                                            (
++                                                solved,
++                                                counters.preconditioner_apps - pc_before,
++                                                "g3-secant-column-tested",
++                                            )
++                                        } else {
++                                            let initial_verified = warm_norm.map(|rn| {
++                                                (
++                                                    projection.candidate(),
++                                                    projection.operator_output(),
++                                                    projection.residual(),
++                                                    rn,
++                                                )
++                                            });
++                                            let solved =
++                                                self.staged.solve_column_tested_preverified_into(
++                                                    &shifted,
++                                                    &self.stage_rhs,
++                                                    None,
++                                                    initial_verified,
++                                                    &stage_gmres_config,
++                                                    first_cycle,
++                                                    self.residual_accounting,
++                                                    stage,
++                                                    counters,
++                                                    None,
++                                                )?;
++                                            (solved, 0, "g3-current-w-column-tested")
++                                        };
++                                    if i + 1 < s
++                                        && insert_cw_basis(
++                                            projection,
++                                            cw_mode,
++                                            stage,
++                                            self.staged.last_operator_output(),
++                                            counters,
++                                        )
++                                    {
++                                        self.g3_current_w_stats.basis_inserts += 1;
++                                    }
++                                    adaptive_detail = Some((
++                                        solved.right_norm,
++                                        solved.threshold,
++                                        solved.projected_residual,
++                                        solved.failed_confirmations,
++                                    ));
++                                    let statistics = &mut self.stage_solve_policy_statistics;
++                                    statistics.projected_exits += solved.projected_exits;
++                                    statistics.failed_confirmations += solved.failed_confirmations;
++                                    statistics.bound_exits += solved.bound_exits;
++                                    statistics.longest_cycle =
++                                        statistics.longest_cycle.max(solved.longest_cycle);
++                                    GmresIntoReport {
++                                        residual_norm: solved.residual_norm,
++                                        relative_residual: solved.residual_norm
++                                            / solved.right_norm.max(f64::MIN_POSITIVE),
++                                        iterations: solved.columns,
++                                        matvecs: counters.linear_matvecs - matvecs_before,
++                                        preconditioner_apps: pc_apps,
++                                        cycles: solved.cycles,
++                                        least_squares_solves: solved.cycles,
++                                        workspace_grew: self.staged.retained_bytes() > bytes_before,
++                                        method: method_name,
++                                        initial_residual_norm: solved.initial_residual_norm,
++                                    }
++                                }
++                            }
++                        }
++                    } else if self.g3_secant_pc
++                        && self.stage_preconditioner.is_none()
++                        && problem.autonomous
++                        && i >= 2
++                        && self.g3_secant_count >= 1
++                    {
++                        let secant_pc = SecantPreconditioner::build_regularized(
++                            &self.g3_secant_s[..self.g3_secant_count * n],
++                            &self.g3_secant_y[..self.g3_secant_count * n],
++                            n,
++                            self.g3_secant_count,
++                            hg,
++                        );
++                        let (solved, pc_apps, method_name) =
++                            if let Some(secant) = secant_pc.as_ref() {
++                                let pc_before = counters.preconditioner_apps;
++                                let mut spc = SecantPhysicalPreconditioner(secant);
++                                let solved = self.staged.solve_column_tested_physical_into(
++                                    &shifted,
++                                    &mut spc,
++                                    &self.stage_rhs,
++                                    None,
++                                    &gmres_config,
++                                    first_cycle,
++                                    self.residual_accounting,
++                                    stage,
++                                    counters,
++                                )?;
++                                (
++                                    solved,
++                                    counters.preconditioner_apps - pc_before,
++                                    "g3-secant-column-tested",
++                                )
++                            } else {
++                                let solved = self.staged.solve_column_tested_into(
++                                    &shifted,
++                                    &self.stage_rhs,
++                                    x0,
++                                    &gmres_config,
++                                    first_cycle,
++                                    self.residual_accounting,
++                                    stage,
++                                    counters,
++                                    None,
++                                )?;
++                                (solved, 0, "gmres-column-tested")
++                            };
++                        adaptive_detail = Some((
++                            solved.right_norm,
++                            solved.threshold,
++                            solved.projected_residual,
++                            solved.failed_confirmations,
++                        ));
++                        let statistics = &mut self.stage_solve_policy_statistics;
++                        statistics.projected_exits += solved.projected_exits;
++                        statistics.failed_confirmations += solved.failed_confirmations;
++                        statistics.bound_exits += solved.bound_exits;
++                        statistics.longest_cycle =
++                            statistics.longest_cycle.max(solved.longest_cycle);
++                        GmresIntoReport {
++                            residual_norm: solved.residual_norm,
++                            relative_residual: solved.residual_norm
++                                / solved.right_norm.max(f64::MIN_POSITIVE),
++                            iterations: solved.columns,
++                            matvecs: solved.matvecs,
++                            preconditioner_apps: pc_apps,
++                            cycles: solved.cycles,
++                            least_squares_solves: solved.cycles,
++                            workspace_grew: self.staged.retained_bytes() > bytes_before,
++                            method: method_name,
++                            initial_residual_norm: solved.initial_residual_norm,
++                        }
++                    } else if let Some(phys_cfg) = self.physical_krylov {
++                        let preconditioner = self
++                            .stage_preconditioner
++                            .as_mut()
++                            .expect("validated physical_krylov preconditioner");
++                        let eff_restart = phys_cfg
++                            .restart_cap
++                            .map_or(gmres_config.restart, |r| r.min(gmres_config.restart));
++                        let eff_gmres_config = GmresConfig {
++                            restart: eff_restart,
++                            ..gmres_config
++                        };
++                        let eff_first_cycle = self
++                            .stage_solve_policy
++                            .first_cycle_columns(eff_gmres_config.restart)
++                            .expect("validated adaptive");
++                        self.physical_stats.trials += 1;
++                        let right_norm = safe_l2(&self.stage_rhs);
++                        if !right_norm.is_finite() {
++                            return Err(CoreError::NonFinite(
++                                "Krylov input contains NaN/Inf".into(),
++                            ));
++                        }
++                        let threshold = eff_gmres_config
++                            .atol
++                            .max(eff_gmres_config.rtol * right_norm);
++                        if !threshold.is_finite() {
++                            return Err(CoreError::InvalidInput(
++                                "GMRES residual threshold is not finite".into(),
++                            ));
++                        }
++                        let mut phys_pc = StagePhysicalPreconditioner {
++                            preconditioner: preconditioner.as_mut(),
++                            shift: preconditioner_shift,
++                            work: &mut self.preconditioner_work,
++                            local_apps: 0,
++                        };
++                        let mut exact_exit_report = None;
++                        let mut initial_physical = None;
++                        if phys_cfg.exact_exit && right_norm > 0.0 {
++                            self.physical_u0.resize(n, 0.0);
++                            self.physical_r0.resize(n, 0.0);
++                            phys_pc.apply_physical(
++                                &self.stage_rhs,
++                                &mut self.physical_u0,
++                                counters,
++                            )?;
++                            apply_counted(
++                                &shifted,
++                                &self.physical_u0,
++                                &mut self.physical_r0,
++                                counters,
++                                ApplyCategory::Krylov,
++                            )?;
++                            for (r, b) in self.physical_r0.iter_mut().zip(&self.stage_rhs) {
++                                *r = *b - *r;
++                            }
++                            self.physical_stats.residual_checks += 1;
++                            let r0_norm = safe_l2(&self.physical_r0);
++                            if r0_norm.is_finite() && r0_norm <= threshold {
++                                self.physical_stats.exact_exits += 1;
++                                self.physical_stats.pc_applications += phys_pc.local_apps;
++                                counters.linear_solves += 1;
++                                stage.copy_from_slice(&self.physical_u0);
++                                adaptive_detail = Some((right_norm, threshold, f64::NAN, 0));
++                                exact_exit_report = Some(GmresIntoReport {
++                                    residual_norm: r0_norm,
++                                    relative_residual: r0_norm / right_norm.max(f64::MIN_POSITIVE),
++                                    iterations: 0,
++                                    matvecs: 1,
++                                    preconditioner_apps: phys_pc.local_apps,
++                                    cycles: 0,
++                                    least_squares_solves: 0,
++                                    workspace_grew: false,
++                                    method: "gmres-physical-exact-exit",
++                                    initial_residual_norm: right_norm,
++                                });
++                            } else if r0_norm.is_finite() && r0_norm < right_norm {
++                                self.physical_stats.warm_starts += 1;
++                                initial_physical =
++                                    Some((&self.physical_u0[..], &self.physical_r0[..], r0_norm));
++                            } else {
++                                self.physical_stats.cold_fallbacks += 1;
++                            }
++                        }
++                        if let Some(report) = exact_exit_report {
++                            report
++                        } else {
++                            let res = self.staged.solve_column_tested_physical_into(
++                                &shifted,
++                                &mut phys_pc,
++                                &self.stage_rhs,
++                                initial_physical,
++                                &eff_gmres_config,
++                                eff_first_cycle,
++                                self.residual_accounting,
++                                stage,
++                                counters,
++                            );
++                            self.physical_stats.pc_applications += phys_pc.local_apps;
++                            let solved = res?;
++                            self.physical_stats.arnoldi_columns += solved.columns;
++                            self.physical_stats.residual_checks += solved.true_residuals;
++                            adaptive_detail = Some((
++                                solved.right_norm,
++                                solved.threshold,
++                                solved.projected_residual,
++                                solved.failed_confirmations,
++                            ));
++                            let statistics = &mut self.stage_solve_policy_statistics;
++                            statistics.projected_exits += solved.projected_exits;
++                            statistics.failed_confirmations += solved.failed_confirmations;
++                            statistics.bound_exits += solved.bound_exits;
++                            statistics.longest_cycle =
++                                statistics.longest_cycle.max(solved.longest_cycle);
++                            GmresIntoReport {
++                                residual_norm: solved.residual_norm,
++                                relative_residual: solved.residual_norm
++                                    / solved.right_norm.max(f64::MIN_POSITIVE),
++                                iterations: solved.columns,
++                                matvecs: solved.matvecs,
++                                preconditioner_apps: phys_pc.local_apps,
++                                cycles: solved.cycles,
++                                least_squares_solves: solved.cycles,
++                                workspace_grew: self.staged.retained_bytes() > bytes_before,
++                                method: "gmres-column-tested-physical",
++                                initial_residual_norm: solved.initial_residual_norm,
++                            }
++                        }
++                    } else {
++                        let solved = match self.stage_preconditioner.as_mut() {
++                            None => self.staged.solve_column_tested_into(
++                                &shifted,
++                                &self.stage_rhs,
++                                x0,
++                                &gmres_config,
++                                first_cycle,
++                                self.residual_accounting,
++                                stage,
++                                counters,
++                                None,
++                            )?,
++                            Some(preconditioner) => {
++                                // Node UC-P2: GMRES on `W P^-1` gives `v`, the stage is
++                                // `P^-1 v`. The kernel's residual `b - W (P^-1 v)` is the
++                                // true residual of the stage returned.
++                                let mut run_precond_gmres =
++                                    |rhs_vec: &[f64],
++                                     init_x0: Option<&[f64]>,
++                                     cfg: &GmresConfig,
++                                     out: &mut [f64],
++                                     ctrs: &mut WorkCounters| {
++                                        let operator = RightPreconditionedOperator {
++                                            inner: &shifted,
++                                            shift: preconditioner_shift,
++                                            state: Mutex::new(RightPreconditionedState {
++                                                preconditioner: preconditioner.as_mut(),
++                                                scratch: &mut self.preconditioner_scratch,
++                                                applications: 0,
++                                            }),
++                                        };
++                                        let outcome = self.staged.solve_column_tested_into(
++                                            &operator,
++                                            rhs_vec,
++                                            init_x0,
++                                            cfg,
++                                            first_cycle,
++                                            self.residual_accounting,
++                                            out,
++                                            ctrs,
++                                            None,
++                                        );
++                                        let mut state = operator
++                                            .state
++                                            .into_inner()
++                                            .unwrap_or_else(std::sync::PoisonError::into_inner);
++                                        let outcome = outcome.and_then(|solved| {
++                                            state.apply_in_place(preconditioner_shift, out)?;
++                                            Ok(solved)
++                                        });
++                                        let applications = state.applications;
++                                        self.preconditioner_work.applications += applications;
++                                        ctrs.preconditioner_apps += applications;
++                                        ctrs.preconditioner_vectors += applications;
++                                        outcome
++                                    };
++                                let warm_rcpt = if i == 0 && !stage0_warm_started {
++                                    matched_receipt.as_ref()
++                                } else {
++                                    None
++                                };
++                                if let Some(rcpt) = warm_rcpt {
++                                    let target_threshold =
++                                        linear_atol.max(gmres_config.rtol * rcpt.b0_norm);
++                                    let corr_config = GmresConfig {
++                                        rtol: 0.0,
++                                        atol: target_threshold,
++                                        ..gmres_config
++                                    };
++                                    let warm_res = run_precond_gmres(
++                                        &rcpt.r0,
++                                        None,
++                                        &corr_config,
++                                        stage,
++                                        counters,
++                                    );
++                                    let verified = if let Ok(mut solved) = warm_res {
++                                        for (s_i, &u0_i) in stage.iter_mut().zip(&rcpt.u0) {
++                                            *s_i += u0_i;
++                                        }
++                                        apply_counted(
++                                            &shifted,
++                                            stage,
++                                            &mut self.defect.residual,
++                                            counters,
++                                            ApplyCategory::Krylov,
++                                        )?;
++                                        for (r, &b) in
++                                            self.defect.residual.iter_mut().zip(&self.stage_rhs)
++                                        {
++                                            *r = b - *r;
++                                        }
++                                        let verified_norm = safe_l2(&self.defect.residual);
++                                        if verified_norm.is_finite()
++                                            && verified_norm <= target_threshold
++                                            && stage.iter().all(|v| v.is_finite())
++                                        {
++                                            self.stage0_probe_stats.stage0_warm_starts += 1;
++                                            self.stage0_probe_stats.saved_pc_applications += 1;
++                                            self.stage0_probe_stats.saved_jvps += 1;
++                                            solved.right_norm = rcpt.b0_norm;
++                                            solved.threshold = target_threshold;
++                                            solved.residual_norm = verified_norm;
++                                            solved.initial_residual_norm = rcpt.r0_norm;
++                                            Some(solved)
++                                        } else {
++                                            None
++                                        }
++                                    } else {
++                                        None
++                                    };
++                                    match verified {
++                                        Some(solved) => solved,
++                                        None => run_precond_gmres(
++                                            &self.stage_rhs,
++                                            None,
++                                            &gmres_config,
++                                            stage,
++                                            counters,
++                                        )?,
++                                    }
++                                } else {
++                                    let warm_x0 =
++                                        if self.defect_corrections != 0 && self.defect.warm_start {
++                                            Some(self.defect.coordinate.as_slice())
++                                        } else {
++                                            None
++                                        };
++                                    run_precond_gmres(
++                                        &self.stage_rhs,
++                                        warm_x0,
++                                        &gmres_config,
++                                        stage,
++                                        counters,
++                                    )?
++                                }
++                            }
++                        };
++                        adaptive_detail = Some((
++                            solved.right_norm,
++                            solved.threshold,
++                            solved.projected_residual,
++                            solved.failed_confirmations,
++                        ));
++                        let statistics = &mut self.stage_solve_policy_statistics;
++                        statistics.projected_exits += solved.projected_exits;
++                        statistics.failed_confirmations += solved.failed_confirmations;
++                        statistics.bound_exits += solved.bound_exits;
++                        statistics.longest_cycle =
++                            statistics.longest_cycle.max(solved.longest_cycle);
++                        GmresIntoReport {
++                            residual_norm: solved.residual_norm,
++                            relative_residual: solved.residual_norm
++                                / solved.right_norm.max(f64::MIN_POSITIVE),
++                            iterations: solved.columns,
++                            matvecs: solved.matvecs,
++                            preconditioner_apps: 0,
++                            cycles: solved.cycles,
++                            least_squares_solves: solved.cycles,
++                            workspace_grew: self.staged.retained_bytes() > bytes_before,
++                            method: "gmres-column-tested",
++                            initial_residual_norm: solved.initial_residual_norm,
++                        }
+                     }
+                 } else {
+                     solve_gmres_into_with_accounting(
+@@ -3346,6 +5586,13 @@ impl Rodas5pMfFastWorkspace {
+                         failed_confirmations,
+                     });
+                 }
++                if i + 1 < s
++                    && self.g3_current_w.is_none()
++                    && self.frg_current_w.is_none()
++                    && let Some(projection) = self.current_w_projection.as_mut()
++                {
++                    projection.insert(&shifted, stage, counters)?;
++                }
+                 continue;
+             }
+             let x0 = match self.start_policy {
+@@ -3662,6 +5909,139 @@ pub fn integrate_rodas5p_mf_fast_observed_with_stage_solve_policy(
+     .map(|(result, ..)| result)
+ }
+ 
++/// [`integrate_rodas5p_mf_fast_observed_with_stage_solve_policy`] with a
++/// caller-supplied right preconditioner of the stage solves (plan
++/// VIGILODE-UC-20261201, node UC-P2). `policy` must be one of the
++/// column-tested policies. The stages, the stage tolerance, the controller
++/// and the output rules are those of the same policy without a
++/// preconditioner.
++pub fn integrate_rodas5p_mf_fast_observed_preconditioned(
++    problem: &OdeProblem,
++    t_span: (f64, f64),
++    y0: &[f64],
++    adaptive: &AdaptiveStepConfig,
++    output: &OutputSchedule,
++    options: MfPreconditionedOptions,
++) -> CoreResult<Rodas5pMfPreconditionedResult> {
++    let MfPreconditionedOptions {
++        linear,
++        policy,
++        preconditioner,
++    } = options;
++    if !policy.is_adaptive() {
++        return Err(CoreError::InvalidInput(
++            "a stage preconditioner needs a column-tested stage-solve policy".into(),
++        ));
++    }
++    let preconditioner_id = preconditioner.id();
++    let mut work = Rodas5pMfFastWorkspace::new(problem, &linear)?;
++    work.set_gmres_into(true);
++    work.set_stage_solve_policy(policy)?;
++    work.set_stage_preconditioner(Some(preconditioner))?;
++    let (result, ..) = work.integrate_observed_with_observer(
++        problem,
++        t_span,
++        y0,
++        adaptive,
++        output,
++        &mut |_, _, _, _, _| {},
++    )?;
++    Ok(Rodas5pMfPreconditionedResult {
++        result,
++        preconditioner: preconditioner_id,
++        work: work.stage_preconditioner_work(),
++        stage_solves: work.stage_solve_policy_statistics(),
++    })
++}
++
++/// The stage linear algebra of [`integrate_rodas5p_mf_fast_observed_preconditioned`].
++pub struct MfPreconditionedOptions {
++    /// GMRES with zero starts and no configured preconditioner kind.
++    pub linear: LinearSolverConfig,
++    /// A column-tested policy.
++    pub policy: MfStageSolvePolicy,
++    /// The right preconditioner.
++    pub preconditioner: Box<dyn StagePreconditioner>,
++}
++
++/// A run of [`integrate_rodas5p_mf_fast_observed_preconditioned`].
++#[derive(Clone, Debug)]
++pub struct Rodas5pMfPreconditionedResult {
++    /// The driver's own result.
++    pub result: Rodas5pMfFastResult,
++    /// [`StagePreconditioner::id`] of the run.
++    pub preconditioner: &'static str,
++    /// Work of the preconditioner.
++    pub work: StagePreconditionerWork,
++    /// Counts of the stage solves.
++    pub stage_solves: MfStageSolveStatistics,
++}
++
++/// A run of [`integrate_rodas5p_mf_fast_observed_preconditioned_with_probe`].
++#[derive(Clone, Debug)]
++pub struct Rodas5pMfPreconditionedProbeResult {
++    /// Preconditioned integration result (`inner.result.observed.counters` counts the
++    /// integration loop only; any prior `probe_stage0_reusable` call charged its work
++    /// into the caller's `counters`).
++    pub inner: Rodas5pMfPreconditionedResult,
++    /// Defect-correction statistics when `defect_corrections > 0`.
++    pub defect_corrections: DefectCorrectionStatistics,
++    /// Attempt-1 Stage-0 probe receipt statistics.
++    pub probe_stats: Stage0ProbeStatistics,
++}
++
++/// Opt-in preconditioned matrix-free RODAS5P integration with defect-correction
++/// cap, residual accounting, and an optional Attempt-1 [`Stage0ProbeReceipt`].
++#[allow(clippy::too_many_arguments)]
++pub fn integrate_rodas5p_mf_fast_observed_preconditioned_with_probe(
++    problem: &OdeProblem,
++    t_span: (f64, f64),
++    y0: &[f64],
++    adaptive: &AdaptiveStepConfig,
++    output: &OutputSchedule,
++    options: MfPreconditionedOptions,
++    defect_corrections: u8,
++    residual_accounting: ResidualAccounting,
++    probe_receipt: Option<Stage0ProbeReceipt>,
++) -> CoreResult<Rodas5pMfPreconditionedProbeResult> {
++    let MfPreconditionedOptions {
++        linear,
++        policy,
++        preconditioner,
++    } = options;
++    if !policy.is_adaptive() {
++        return Err(CoreError::InvalidInput(
++            "a stage preconditioner needs a column-tested stage-solve policy".into(),
++        ));
++    }
++    let preconditioner_id = preconditioner.id();
++    let mut work = Rodas5pMfFastWorkspace::new(problem, &linear)?;
++    work.set_gmres_into(true);
++    work.set_stage_solve_policy(policy)?;
++    work.set_stage_preconditioner(Some(preconditioner))?;
++    work.set_residual_accounting(residual_accounting);
++    work.set_defect_corrections(defect_corrections)?;
++    work.set_stage0_probe_receipt(probe_receipt);
++    let (result, ..) = work.integrate_observed_with_observer(
++        problem,
++        t_span,
++        y0,
++        adaptive,
++        output,
++        &mut |_, _, _, _, _| {},
++    )?;
++    Ok(Rodas5pMfPreconditionedProbeResult {
++        inner: Rodas5pMfPreconditionedResult {
++            result,
++            preconditioner: preconditioner_id,
++            work: work.stage_preconditioner_work(),
++            stage_solves: work.stage_solve_policy_statistics(),
++        },
++        defect_corrections: work.defect_correction_statistics(),
++        probe_stats: work.stage0_probe_statistics(),
++    })
++}
++
+ /// Called after every attempt with the attempt's `t`, `y` and step, its
+ /// embedded error norm (`None` when the attempt failed) and the workspace
+ /// (stages and `y_new`), before the step is accepted or rejected.

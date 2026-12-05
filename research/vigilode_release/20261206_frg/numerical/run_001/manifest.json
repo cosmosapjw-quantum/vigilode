@@ -1,0 +1,135 @@
+{
+  "schema_version": 2,
+  "claim_id": "B4_DISCRETE_DEFINITION_REPRODUCTION",
+  "repository": {
+    "commit": "unavailable",
+    "dirty": true
+  },
+  "command": [
+    "python3",
+    "check_discrete_models.py"
+  ],
+  "environment": {
+    "software": [
+      {
+        "name": "runner-python",
+        "version": "3.12.16"
+      },
+      {
+        "name": "CPython",
+        "version": "3.12.16"
+      },
+      {
+        "name": "NumPy",
+        "version": "2.3.5"
+      }
+    ],
+    "hardware": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "mathematics": {
+    "assertion_tested": "Independent closed-form spherical stencils, periodic finite differences and FFT Helmholtz diagonalization reproduce the selected frozen native normalized errors with maximum absolute discrepancy <= 2e-11.",
+    "coefficient_domain": "IEEE-754 binary64 diagnostic; trigonometric closed forms are derived over real numbers",
+    "conventions": "Cell-centred grids, fixed original manufactured fields, original sampled maximum normalizations, natural logarithm ratio converted to base 2; no changes to frozen order >= 1.9 qualification.",
+    "inputs": [
+      "original_observations.json at remote source commit 472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+      "sphere Y10/Y20 rings 16,32,64,128",
+      "reaction four 2D models at n16,32,64,128 and GrayScott3D at n8,16,32",
+      "periodic Cartesian Helmholtz3D at n8,16,32"
+    ],
+    "bounds": {
+      "max_grid_cells": 32768,
+      "sphere_modes": 2,
+      "sphere_grids": 4,
+      "reaction_cases": 5,
+      "helmholtz_grids": 3,
+      "absolute_agreement": 2e-11
+    },
+    "non_claims": [
+      "No universal convergence proof",
+      "No native Rust rerun",
+      "No benchmark speed claim",
+      "No passing reclassification of the original frozen tests",
+      "No native behavior or tolerance changes",
+      "No independent anisotropic Cartesian reconstruction"
+    ]
+  },
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  },
+  "run": {
+    "started_at": "2026-12-05T22:18:26.518384+00:00",
+    "runtime_seconds": 0.222406,
+    "exit_status": 0,
+    "status": "completed",
+    "timeout_seconds": 30.0,
+    "max_output_bytes": 131072,
+    "resource_limits": {
+      "memory_bytes": 1073741824,
+      "cpu_seconds": 15,
+      "max_cores": 1,
+      "max_threads": 1
+    },
+    "missing_results": [],
+    "invalid_results": []
+  },
+  "execution_artifacts": [
+    "check_discrete_models.py",
+    "original_observations.json"
+  ],
+  "input_artifacts": [
+    {
+      "path": "check_discrete_models.py",
+      "sha256": "5324e9fd84f362e2a19783b39ab27134688b56e2c8f5308b2c2cf232f56b728b",
+      "sha256_after": "5324e9fd84f362e2a19783b39ab27134688b56e2c8f5308b2c2cf232f56b728b"
+    },
+    {
+      "path": "original_observations.json",
+      "sha256": "8259aa0ff551ca736008a862167ff1afa924e516839910ba4051bf7633e54511",
+      "sha256_after": "8259aa0ff551ca736008a862167ff1afa924e516839910ba4051bf7633e54511"
+    }
+  ],
+  "output_directory": "run_001",
+  "declared_results": [
+    "run_001/result.json"
+  ],
+  "outputs": [
+    {
+      "path": "run_001/stdout.txt",
+      "sha256": "0ac7510661886057b5c40bf395224603a04671b68edcde7d3ab6c0a92cd48bc7",
+      "kind": "log"
+    },
+    {
+      "path": "run_001/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "log"
+    },
+    {
+      "path": "run_001/result.json",
+      "sha256": "0ac7510661886057b5c40bf395224603a04671b68edcde7d3ab6c0a92cd48bc7",
+      "kind": "result"
+    }
+  ],
+  "checks": [
+    {
+      "check": "input hashes unchanged",
+      "passed": true
+    },
+    {
+      "check": "process exited successfully within enforced limits",
+      "passed": true
+    },
+    {
+      "check": "declared result files are present and regular",
+      "passed": true
+    }
+  ],
+  "result": "Run completed; mathematical assertion requires interpretation and review.",
+  "residual_risks": [
+    "Command success does not establish the mathematical interpretation.",
+    "Only listed input artifacts are pinned; external dependencies need recorded versions.",
+    "The thread cap uses conventional environment variables; a child program may ignore them.",
+    "The POSIX CPU-time limit is per process, not an aggregate descendant budget."
+  ]
+}

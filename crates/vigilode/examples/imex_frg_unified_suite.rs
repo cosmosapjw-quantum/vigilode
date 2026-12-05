@@ -5603,24 +5603,36 @@ fn run_suite_order_ladders() -> Value {
     })
 }
 
-
 // H0 bounded baseline pilot; solver code and historical suites unchanged.
 fn run_rdi_h0_pilot() -> Value {
     let mut rows = Vec::new();
     let mut cases = Vec::new();
-    for case in build_imex_pde_cases().iter().filter(|c| c.id == "IMEX-5" || c.id == "IMEX-6") {
+    for case in build_imex_pde_cases()
+        .iter()
+        .filter(|c| c.id == "IMEX-5" || c.id == "IMEX-6")
+    {
         let times = uniform11_times(case.tf);
         cases.push(json!({"case_id":case.id,"n":case.n,"times":times,"y0":case.y0}));
-        for rtol in [1e-4_f64,1e-5,1e-6,1e-7] {
+        for rtol in [1e-4_f64, 1e-5, 1e-6, 1e-7] {
             for rep in 0..2 {
                 let mut arms = [ImexArm::RosImexArk43, ImexArm::SparseLuSymReuse];
-                if rep == 1 { arms.reverse(); }
+                if rep == 1 {
+                    arms.reverse();
+                }
                 for arm in arms {
                     let mut cache = None;
                     let t = Instant::now();
-                    let o = execute_imex_arm(case,arm,rtol,0.01*rtol,&times,&mut cache);
+                    let o = execute_imex_arm(case, arm, rtol, 0.01 * rtol, &times, &mut cache);
                     let elapsed = t.elapsed().as_secs_f64();
-                    eprintln!("H0 {} {} {} {} {} {:.6}s",case.id,arm.as_str(),rtol,rep,o.status,elapsed);
+                    eprintln!(
+                        "H0 {} {} {} {} {} {:.6}s",
+                        case.id,
+                        arm.as_str(),
+                        rtol,
+                        rep,
+                        o.status,
+                        elapsed
+                    );
                     rows.push(json!({"case_id":case.id,"arm":arm.as_str(),"rtol":rtol,"rep":rep,"elapsed_s":elapsed,"success":o.success,"status":o.status,"message":o.error_message,"y":o.y_out,"accepted":o.accepted_steps,"rejected":o.rejected_steps,"attempts":o.attempts,"depth":o.critical_depth,"work":o.work}));
                 }
             }
@@ -5629,9 +5641,15 @@ fn run_rdi_h0_pilot() -> Value {
             for arm in [ImexArm::FrgCurrentWv2, ImexArm::P2Reuse] {
                 let mut cache = None;
                 let t = Instant::now();
-                let o = execute_imex_arm(case,arm,1e-4,1e-6,&times,&mut cache);
-                let elapsed=t.elapsed().as_secs_f64();
-                eprintln!("H0 {} {} diagnostic {} {:.6}s",case.id,arm.as_str(),o.status,elapsed);
+                let o = execute_imex_arm(case, arm, 1e-4, 1e-6, &times, &mut cache);
+                let elapsed = t.elapsed().as_secs_f64();
+                eprintln!(
+                    "H0 {} {} diagnostic {} {:.6}s",
+                    case.id,
+                    arm.as_str(),
+                    o.status,
+                    elapsed
+                );
                 rows.push(json!({"case_id":case.id,"arm":arm.as_str(),"rtol":1e-4,"rep":0,"elapsed_s":elapsed,"success":o.success,"status":o.status,"message":o.error_message,"y":o.y_out,"accepted":o.accepted_steps,"rejected":o.rejected_steps,"attempts":o.attempts,"depth":o.critical_depth,"work":o.work}));
             }
         }

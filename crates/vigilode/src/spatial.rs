@@ -319,7 +319,9 @@ impl DiffusionGrid {
     /// the sparse client independently validates the plan against that pattern.
     /// Odd/small widths and Cartesian geometries are intentionally unsupported.
     pub fn sphere_sparse_coloring(&self) -> Option<Vec<usize>> {
-        if !matches!(&*self.geometry, Geometry::Sphere(_)) || self.width < 4 || self.width % 2 != 0
+        if !matches!(&*self.geometry, Geometry::Sphere(_))
+            || self.width < 4
+            || !self.width.is_multiple_of(2)
         {
             return None;
         }

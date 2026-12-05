@@ -1,4 +1,7 @@
 //! Fixed unequal-frequency A01 reference; see A01_UNEQUAL_REFERENCE_CONTRACT.md.
+#[path = "support/temp_output.rs"]
+mod temp_output;
+
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 use std::fs;
@@ -145,10 +148,9 @@ fn fixed_unequal_frequency_fraction_reference() {
         "horizon": horizon, "times": times, "eta": eta, "arms": arms,
         "allocation_calibration_clone_allocations": allocation_calibration_calls,
     });
-    let evidence = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(
-        "../../research/production_audit_20261018/evidence/continuation_a01_unequal_reference",
-    );
-    fs::create_dir_all(&evidence).unwrap();
+    let temporary_output =
+        temp_output::TempOutput::new("packet-unequal-reference").expect("temporary oracle output");
+    let evidence = temporary_output.path();
     fs::write(
         evidence.join("rust_payload.json"),
         serde_json::to_vec_pretty(&payload).unwrap(),

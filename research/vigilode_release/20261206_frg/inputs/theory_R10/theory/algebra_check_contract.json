@@ -1,0 +1,40 @@
+{
+  "claim_id": "FRG-VIGILODE-20261206-ALGEBRA-R4-R5-FINITE-CHECKS",
+  "mathematics": {
+    "assertion_tested": "Exact rational identities for affine RK/Rosenbrock quotient examples, nonlinear Euler/midpoint counterexamples, current RODAS raw-U completed-readout rank 5 and forward-prefix ranks 0,1,2,3,4,5,6,5,5 versus live-replay ranks 0 through 8, exact forward/backward residual transport for scalar f=-y at h=1/10, exact spark of both the completed-record and residual-injection matrices by exhaustive smaller column subsets, and two points of the RK coefficient variety 3tw=1 separating scalar stability from nonlinear order. Additional NumPy singular-value and orthonormal-basis residual checks are explicitly nonrigorous diagnostics.",
+    "coefficient_domain": "Q for exact assertions, using exact fractions of parsed binary64 coefficient literals; binary64 NumPy for separately labeled conditioning diagnostics",
+    "conventions": "Zero-based raw-U indices 0 through 7; source residual contribution r=W U_computed-RHS. Raw-U and native canonical-K increments have state units; ordinary RK K in examples is a derivative. Example time/state units are nondimensionalized.",
+    "inputs": [
+      "Pinned rounded RODAS5P fixture gamma, A, C, b_code and H",
+      "Current evo_wave06.rs snapshot bound by hash for source application provenance",
+      "Fixed rational h=1/10 for scalar raw-U transport; h=1/2 and epsilon=1/4 for nonlinear discriminators",
+      "Three-stage RK mutations t=1 and t=2 only"
+    ],
+    "bounds": {
+      "rodas_stages": 8,
+      "prefix_cuts": 9,
+      "readout_rows": 5,
+      "coefficient_variety_parameter_count": 2,
+      "spark_maximum_column_subsets_per_matrix": 246,
+      "random_samples": 0
+    },
+    "non_claims": [
+      "No native solver run, accepted-step failure or performance improvement",
+      "No exact-floating-point parity of transformed stage representations",
+      "No complete C2 canonical-K rank proof from raw-U coefficients",
+      "Finite conditioning diagnostics are not interval-certified bounds",
+      "No universal nonlinear-order or original G0 success claim"
+    ]
+  },
+  "execution_artifacts": [
+    "theory/algebra_exact_checks.py",
+    "inventory/snapshots/fixtures/rodas5p_coefficients_snapshot.json",
+    "inventory/snapshots/crates/vigilode/src/evo_wave06.rs"
+  ],
+  "software": [
+    {"name": "computation Python", "version": "3.12.16"},
+    {"name": "fractions.Fraction", "version": "Python 3.12.16 standard library"},
+    {"name": "NumPy", "version": "2.3.5"}
+  ],
+  "randomness": {"used": false, "generator": "", "seed": null}
+}

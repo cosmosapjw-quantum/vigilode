@@ -1,0 +1,54 @@
+diff --git a/crates/rodas5p-core/src/norms.rs b/crates/rodas5p-core/src/norms.rs
+index 1e8b3c844..6b88054cc 100644
+--- a/crates/rodas5p-core/src/norms.rs
++++ b/crates/rodas5p-core/src/norms.rs
+@@ -48,6 +48,27 @@ pub fn scaled_error_component(error: f64, scale: f64) -> f64 {
+ /// refused by [`wrms`] (iteration-convergence norms); a scale that overflows
+ /// is a typed error.
+ pub fn error_scale(y0: &[f64], y1: &[f64], atol: &[f64], rtol: f64) -> CoreResult<Vec<f64>> {
++    validate_scale_inputs(y0, y1, atol, rtol)?;
++    let mut out = vec![0.; y0.len()];
++    fill_scale(y0, y1, atol, rtol, &mut out)?;
++    Ok(out)
++}
++/// Same represented scale, caller-provided exact length storage. Output may
++/// be partially written on arithmetic overflow; no result then carries authority.
++pub fn error_scale_into(
++    y0: &[f64],
++    y1: &[f64],
++    atol: &[f64],
++    rtol: f64,
++    out: &mut [f64],
++) -> CoreResult<()> {
++    if out.len() != y0.len() {
++        return Err(CoreError::Dimension("error-scale shape mismatch".into()));
++    }
++    validate_scale_inputs(y0, y1, atol, rtol)?;
++    fill_scale(y0, y1, atol, rtol, out)
++}
++fn validate_scale_inputs(y0: &[f64], y1: &[f64], atol: &[f64], rtol: f64) -> CoreResult<()> {
+     if y0.len() != y1.len() || !(atol.len() == 1 || atol.len() == y0.len()) {
+         return Err(CoreError::Dimension("error-scale shape mismatch".into()));
+     }
+@@ -69,16 +90,18 @@ pub fn error_scale(y0: &[f64], y1: &[f64], atol: &[f64], rtol: f64) -> CoreResul
+             "error-scale state contains NaN/Inf".into(),
+         ));
+     }
+-    let mut out = Vec::with_capacity(y0.len());
++    Ok(())
++}
++fn fill_scale(y0: &[f64], y1: &[f64], atol: &[f64], rtol: f64, out: &mut [f64]) -> CoreResult<()> {
+     for i in 0..y0.len() {
+         let a = if atol.len() == 1 { atol[0] } else { atol[i] };
+         let s = a + rtol * y0[i].abs().max(y1[i].abs());
+         if !(s >= 0.0 && s.is_finite()) {
+             return Err(CoreError::InvalidInput("invalid error scale".into()));
+         }
+-        out.push(s);
++        out[i] = s;
+     }
+-    Ok(out)
++    Ok(())
+ }
+ 
+ /// Weighted RMS norm with a strictly positive scale (the pre-wave contract,

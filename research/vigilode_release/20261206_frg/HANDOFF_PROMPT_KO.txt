@@ -1,0 +1,48 @@
+VigilODE의 다음 릴리즈 준비를 이어서 실제 실행하라.
+
+입력과 authority
+- repo: /home/cosmosapjw/worktrees/vigilode-frg-release-20261206
+- branch: research/vigilode-frg-release-20261206
+- 보존 root: /home/cosmosapjw/vigilode-preserved/20261206-frg-release
+- 먼저 PUBLISHED_CLOSEOUT.json의 source_commit/source_tree/remote verification을 읽고 현재 HEAD와 대조한다. 이후 새 작업은 그 exact commit에서 소유한 새 worktree에 둔다. 원래 /home/cosmosapjw/vigilode와 다른 작업자의 변경은 유지한다.
+- AGENTS.md, RELEASE_SSOT.json/.md, research/vigilode_release/20261206_frg/{REPORT_KO.md,RESULT.json,UNIT_CONTRACT.md,HANDOFF_PROMPT_KO.txt}, review/REVIEW_RESULT.json을 읽는다. baseline full gate는 research/vigilode_release/20261205_full_gate/FULL_RELEASE_GATE_RESULT.json이다.
+- 현재 패키지는 0.3.0-exp.2, 다음 공식 릴리즈는 HOLD다. W1–W6는 완료되었고 자동 wave07이 없다. 이 지시는 새 유한 release-blocker 수리 단위를 시작하도록 승인한다. 기본 solver 변경, 공식 tag/release 또는 frozen threshold/source-pin 계약의 자동 변경을 승인하지 않는다. 정상 연구 commit/push/readback과 검증된 보존은 이미 승인되어 있으므로 반복 확인만 하며 멈추지 않는다.
+
+확정된 결과
+1. 첨부 FRG의 completed observation을 적용한 W6-C2/C3 dense-row cache는 구현되어 있다. C2는 final correction 후 interior가 있을 때, C3는 최종 suffix replay 후 mandatory midpoint 전에 갱신한다. row producer의 j=0..7 산술 순서, captured basis 상수, source stage 좌표와 transactional output을 보존한다. live stage를 압축하지 않는다.
+2. 실제 48조건×5블록 old/new campaign의 의미 필드는 모두 동일했다. setup 추가 비용은 fresh에서 alloc_zeroed 1회와 24n bytes, 모든 관측 integration allocation은 0이었다. 원본 raw 14runs와 build/binary/source hash가 있다.
+3. 성능은 혼재했다. S=T_old/T_new의 범위 .794554–1.067268, 34조건 S>1, 14조건 S<1이다. C3 n32 m1 lifted reuse는 약25.86% 시간 증가, C2 n32 m16 unlifted fresh는 약17.78% 증가를 보였다. 현재 결과를 성공으로 재분류하거나 불리한 case를 빼지 않는다. diagnostic Riccati ablation은 G0/외부 solver 같은오차 qualification이 아니다.
+4. format, library Clippy, rustdoc, polynomial-events compile, 별도 bench locked test58개, cache regression4개와 관련 소비자 tests가 통과했다. 네 역사 JSON은 보존됐다. benchmark 외부 의존성 버전은 변경하지 않았다.
+5. 세 frozen MOL 실패와 두 source-pin gate는 미해결이다. all-target Clippy는 323 unique(file,line,lint) diagnostics, 69개 source files의 기존 backlog가 남았다. library 통과를 all-target 통과라고 하지 않는다.
+6. R2 preview는 measurement profile에서14.733초 PASS였지만 전체 normal coverage는 완료되지 않았다. c5 전체 ignored crossover도 미완료다. c7 n25의 세 작은 arm 성공은 이를 대체하지 않는다. spatial_adjoint_contracts는300초 timeout이며 전체 stdout175,918,504bytes를 LOSSLESS_LOG_BUNDLE로 보존했다.
+
+이번 후속 단위의 목표와 병렬 소유권
+A. Release engineering lane
+- engineering/CLIPPY_ALL_TARGET_INVENTORY.json, CLIPPY_DIAGNOSTICS.csv, CLIPPY_NEXT_MINIMAL_BATCHES.md를 기반으로 가장 작은 batch부터 실제 수리한다.
+- 순서 보존 iterator/type alias/private helper 수리를 우선한다. 지나친 precision 경고를 이유로 수치 coefficient를 자르지 않는다. 정당한 공개 API/메모리 계약에는 해당 item만 명확한 reason을 가진 expect를 검토할 수 있지만 crate/module blanket allow는 금지한다.
+- 정확한 gate: cargo clippy -p vigilode -p rodas5p-core --all-targets --locked --no-deps -- -D warnings. 실제 전체 exit0 전에는 PASS로 기록하지 않는다.
+
+B. Coverage/provenance lane
+- source_owned_primal_replay_portfolio와 c5의 큰 arm에서 runtime이 어디에 드는지 개별 유한 프로세스로 측정한다. 현재 guard 부재는 static fact일 뿐 기존 timeout 원인으로 입증되지 않았다. 필요한 progress/attempt/step-size 계측을 넣더라도 원래 solver 의미와 기준 workload를 보존하고 진단 변형을 별도 identity로 기록한다.
+- source_pins/{RESULT.json 및 검토 자료}에서 old/current blob과 consumer 변경을 확인한다. VR2-A no-repin 보호를 자동 해제하지 않는다. 기준선 epoch 변경이 필요하면 old/new mapping, 의미 검증, 보호 대상, 수용 조건을 갖춘 구체적인 migration 제안을 남긴다. 역사 pin 테스트를 overwrite/ignore/rename해서 green으로 만들지 않는다.
+- archive exporter가 CARGO_MANIFEST_DIR를 compile 시 고정한다는 점을 기억한다. 복원 tree에서 새로 compile한 binary를 실행해야 runtime cases.json 보존을 증명할 수 있다. Git 없는 archive의 exporter source_commit/tree_clean 필드를 provenance authority로 쓰지 않는다.
+
+C. 수치 계약·비용 lane
+- numerical/REVIEW_KO.md의 FFT/stencil/구면 닫힌식을 출발점으로 사용한다. 원래 coarse grid, normalized error, sampled-band maximum, ≥1.9 계약은 유지한다. 연속 band maximum은 다른 관측량이므로 대체하지 않는다.
+- 기존 계약을 충족하는 spatial operator 후보를 연구하려면 conservation, weighted self-adjointness, boundary behavior, Jacobian/JVP 일관성, stencil radius와 비용을 함께 고정한다. coarse point 제외나 threshold 하향으로 성공을 만들지 않는다. 새 qualification 계약은 명시적인 별도 의사결정 대상으로 보고한다.
+- 캐시 성능은 현재 regression cells를 포함한 새 사전선언 probe에서 setup/row formation/consumer load/solve/output을 분해한다. original campaign은 그대로 둔다. 최소 run 수·자원 상한·통계·성공/실패 기준을 실행 전에 고정한다. 이전 shared-host 결과를 iid15samples 또는 외부solver승리로 주장하지 않는다.
+
+실행·검증 규율
+- 시작 전에 source SHA/tree, 작업 경계, 최대 구현 수, 시간/메모리/로그 상한, acceptance와 stop condition을 새 UNIT_CONTRACT로 고정한다. 기본은 이번에 선택한 한 유한 blocker batch이며 계획을 자동으로 늘리지 않는다.
+- 분석/코드 작업은 병렬화하되 Cargo owner는 한 명, native timing은 다른 무거운 작업과 겹치지 않는다. Rust1.94.1, build jobs2, BLAS/Rayon/OpenMP1과 새로운 owned target을 명시한다.
+- 예상하지 못한 실패는 이론/수치/구현/runtime/정책으로 구분하고 원문 stdout/stderr/exit/timeouts와 source/binary identity를 보존한다. stdout 폭주를 버리는 대신 finite capture 정책 또는 lossless bundle을 사전에 정한다.
+- native 의미 검증과 비용 실험을 구분한다. 자연 발생 replay와 test-only forced replay를 혼동하지 않는다. old/new bit equality는 일반적인 ODE 정확성 증명이 아니다. same-error 외부 solver 비교는 별도 원래 qualification 계약을 따른다.
+- 구현 후 primary validation과 최대 한 번의 complementary review로 닫는다. 추가 감사 계획만 반복하지 않는다. 소스/fixture/실행 closure가 완전한 archive를 만들고 실제 복원 소비자를 실행한 뒤 정상 연구 commit/push, remote branch SHA/readback, clean worktree를 확인한다. 본인 소유의 superseded worktree만 보존 확인 후 정리한다.
+- 다음 버전 bump/default 변경/official release는 기존 모든 필요한 gate와 G0가 실제로 충족되고 authority가 있을 때만 한다. 미완료면 HOLD를 유지하면서 구현·원자료·명확한 다음 최소 조치를 남긴다.
+
+완료 시 산출물
+1. 변경 전후 source identity와 최소 patch, 유도→계산형→코드→검증 traceability.
+2. 선택 batch의 실제 test/build/lint 및 실패/timeout 원문, 수정하지 않은 역사 증거.
+3. 새로 측정했다면 원시 paired records·고정 plan·분석 코드·각 비용/오차/할당 관측과 한계.
+4. 해결/미해결 blocker 표와 release decision. 과거 HOLD를 녹색으로 재서술하지 않는다.
+5. exact archive/restoration/publication receipt와 다음 유한 handoff. 요약만 쓰고 실제 작업 없이 멈추지 않는다.

@@ -1,0 +1,4834 @@
+   Compiling rodas5p-integrators v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-frg-release-20261206/crates/rodas5p-integrators)
+    Checking rodas5p-krylov v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-frg-release-20261206/crates/rodas5p-krylov)
+    Checking rodas5p-core v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-frg-release-20261206/crates/rodas5p-core)
+error: the loop variable `j` is used to index `r`
+   --> crates/rodas5p-core/tests/frg_connection.rs:175:30
+    |
+175 |                     for j in 0..3 {
+    |                              ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+    = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+    |
+175 -                     for j in 0..3 {
+175 +                     for (j, <item>) in r.iter().enumerate().take(3) {
+    |
+
+error: useless use of `vec!`
+   --> crates/rodas5p-core/tests/frg_connection.rs:330:9
+    |
+330 |         &vec![vec![-2., 1.], vec![0., -3.]],
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: you can use a slice directly: `&[vec![-2., 1.], vec![0., -3.]]`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#useless_vec
+    = note: `-D clippy::useless-vec` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::useless_vec)]`
+
+error: useless use of `vec!`
+   --> crates/rodas5p-core/tests/frg_connection.rs:340:9
+    |
+340 |         &vec![vec![-2.]],
+    |         ^^^^^^^^^^^^^^^^ help: you can use a slice directly: `&[vec![-2.]]`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#useless_vec
+
+error: useless use of `vec!`
+   --> crates/rodas5p-core/tests/frg_connection.rs:437:9
+    |
+437 |         &vec![vec![-3.]],
+    |         ^^^^^^^^^^^^^^^^ help: you can use a slice directly: `&[vec![-3.]]`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#useless_vec
+
+error: could not compile `rodas5p-core` (test "frg_connection") due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+    Checking vigilode v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-frg-release-20261206/crates/vigilode)
+error: items after a test module
+    --> crates/vigilode/src/solve.rs:2993:1
+     |
+2993 | mod tests {
+     | ^^^^^^^^^
+...
+3050 | impl Rodas5p {
+     | ^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#items_after_test_module
+     = note: `-D clippy::items-after-test-module` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::items_after_test_module)]`
+     = help: move the items to before the test module was defined
+
+error: could not compile `vigilode` (lib test) due to 1 previous error
+error: function `measured` is never used
+  --> crates/vigilode/examples/../../vigilode-bench/src/alloc.rs:85:8
+   |
+85 | pub fn measured() -> bool {
+   |        ^^^^^^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: function `max_wrms_prefix` is never used
+  --> crates/vigilode/examples/../../vigilode-bench/src/metrics.rs:68:8
+   |
+68 | pub fn max_wrms_prefix(
+   |        ^^^^^^^^^^^^^^^
+
+error: function `median` is never used
+  --> crates/vigilode/examples/../../vigilode-bench/src/metrics.rs:81:8
+   |
+81 | pub fn median(xs: &[f64]) -> f64 {
+   |        ^^^^^^
+
+error: function `interpolate_log` is never used
+  --> crates/vigilode/examples/../../vigilode-bench/src/metrics.rs:96:8
+   |
+96 | pub fn interpolate_log(points: &[(f64, f64)], level: f64) -> Option<f64> {
+   |        ^^^^^^^^^^^^^^^
+
+error: methods `exact`, `jac_dense_col_major`, and `jac_band_col_major` are never used
+   --> crates/vigilode/examples/../../vigilode-bench/src/model.rs:346:12
+    |
+162 | impl Model {
+    | ---------- methods in this implementation
+...
+346 |     pub fn exact(&self, t: f64) -> Option<Vec<f64>> {
+    |            ^^^^^
+...
+698 |     pub fn jac_dense_col_major(&self, _t: f64, y: &[f64], ld: usize, out: &mut [f64]) {
+    |            ^^^^^^^^^^^^^^^^^^^
+...
+710 |     pub fn jac_band_col_major(
+    |            ^^^^^^^^^^^^^^^^^^
+
+error: associated items `with_boundary` and `grid_spec` are never used
+  --> crates/vigilode/examples/../../vigilode-bench/src/pde_models/allen_cahn.rs:41:12
+   |
+25 | impl AllenCahn2D {
+   | ---------------- associated items in this implementation
+...
+41 |     pub fn with_boundary(nx: usize, ny: usize, boundary: BoundaryCondition) -> Self {
+   |            ^^^^^^^^^^^^^
+...
+63 |     pub fn grid_spec(&self) -> SpatialGridSpec {
+   |            ^^^^^^^^^
+
+error: field `boundary` is never read
+  --> crates/vigilode/examples/../../vigilode-bench/src/pde_models/burgers.rs:22:9
+   |
+10 | pub struct Burgers2D {
+   |            --------- field in this struct
+...
+22 |     pub boundary: BoundaryCondition,
+   |         ^^^^^^^^
+   |
+   = note: `Burgers2D` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+error: method `grid_spec` is never used
+  --> crates/vigilode/examples/../../vigilode-bench/src/pde_models/burgers.rs:47:12
+   |
+25 | impl Burgers2D {
+   | -------------- method in this implementation
+...
+47 |     pub fn grid_spec(&self) -> SpatialGridSpec {
+   |            ^^^^^^^^^
+
+error: method `grid_spec` is never used
+  --> crates/vigilode/examples/../../vigilode-bench/src/pde_models/gray_scott.rs:57:12
+   |
+32 | impl GrayScott2D {
+   | ---------------- method in this implementation
+...
+57 |     pub fn grid_spec(&self) -> SpatialGridSpec {
+   |            ^^^^^^^^^
+
+error: associated items `with_boundary`, `grid_spec`, and `total_energy` are never used
+   --> crates/vigilode/examples/../../vigilode-bench/src/pde_models/sine_gordon.rs:45:12
+    |
+ 29 | impl SineGordon2D {
+    | ----------------- associated items in this implementation
+...
+ 45 |     pub fn with_boundary(nx: usize, ny: usize, l: f64, boundary: BoundaryCondition) -> Self {
+    |            ^^^^^^^^^^^^^
+...
+ 67 |     pub fn grid_spec(&self) -> SpatialGridSpec {
+    |            ^^^^^^^^^
+...
+101 |     pub fn total_energy(&self, y: &[f64]) -> f64 {
+    |            ^^^^^^^^^^^^
+
+error: methods `grid_spec` and `total_mass` are never used
+  --> crates/vigilode/examples/../../vigilode-bench/src/pde_models/spherical.rs:70:12
+   |
+31 | impl SphericalDiffusion2D {
+   | ------------------------- methods in this implementation
+...
+70 |     pub fn grid_spec(&self) -> SpatialGridSpec {
+   |            ^^^^^^^^^
+...
+96 |     pub fn total_mass(&self, y: &[f64]) -> f64 {
+   |            ^^^^^^^^^^
+
+error: enum `GridTopology` is never used
+  --> crates/vigilode/examples/../../vigilode-bench/src/spatial_grid.rs:13:10
+   |
+13 | pub enum GridTopology {
+   |          ^^^^^^^^^^^^
+
+error: struct `SpatialGridSpec` is never constructed
+  --> crates/vigilode/examples/../../vigilode-bench/src/spatial_grid.rs:78:12
+   |
+78 | pub struct SpatialGridSpec {
+   |            ^^^^^^^^^^^^^^^
+
+error: multiple associated items are never used
+   --> crates/vigilode/examples/../../vigilode-bench/src/spatial_grid.rs:89:12
+    |
+ 87 | impl SpatialGridSpec {
+    | -------------------- associated items in this implementation
+ 88 |     /// Create a 1D grid specification.
+ 89 |     pub fn line_1d(nx: usize, span: (f64, f64), fields: usize, bc: BoundaryCondition) -> Self {
+    |            ^^^^^^^
+...
+ 98 |     pub fn rect_2d(
+    |            ^^^^^^^
+...
+120 |     pub fn box_3d(
+    |            ^^^^^^
+...
+145 |     pub fn total_nodes(&self) -> usize {
+    |            ^^^^^^^^^^^
+...
+156 |     pub fn total_dofs(&self) -> usize {
+    |            ^^^^^^^^^^
+...
+161 |     pub fn step_sizes(&self) -> (f64, f64, f64) {
+    |            ^^^^^^^^^^
+...
+200 |     pub fn bandwidth(&self) -> (usize, usize) {
+    |            ^^^^^^^^^
+...
+223 |     pub fn lu_pitch(&self) -> usize {
+    |            ^^^^^^^^
+...
+229 |     pub fn jac_band_width(&self) -> usize {
+    |            ^^^^^^^^^^^^^^
+
+error: struct `SpatialWorkspace` is never constructed
+   --> crates/vigilode/examples/../../vigilode-bench/src/spatial_grid.rs:236:12
+    |
+236 | pub struct SpatialWorkspace {
+    |            ^^^^^^^^^^^^^^^^
+
+error: struct `SpatialStepViews` is never constructed
+   --> crates/vigilode/examples/../../vigilode-bench/src/spatial_grid.rs:273:12
+    |
+273 | pub struct SpatialStepViews<'a> {
+    |            ^^^^^^^^^^^^^^^^
+
+error: multiple associated items are never used
+   --> crates/vigilode/examples/../../vigilode-bench/src/spatial_grid.rs:290:12
+    |
+288 | impl SpatialWorkspace {
+    | --------------------- associated items in this implementation
+289 |     /// Phase 1: Allocate single contiguous memory block sized exactly to grid specification.
+290 |     pub fn new(spec: &SpatialGridSpec, stages: usize, krylov_m: usize) -> Self {
+    |            ^^^
+...
+340 |     pub fn memory_bytes(&self) -> usize {
+    |            ^^^^^^^^^^^^
+...
+346 |     pub fn y_mut(&mut self) -> &mut [f64] {
+    |            ^^^^^
+...
+352 |     pub fn y(&self) -> &[f64] {
+    |            ^
+...
+358 |     pub fn dy_mut(&mut self) -> &mut [f64] {
+    |            ^^^^^^
+...
+364 |     pub fn stage_mut(&mut self, k: usize) -> &mut [f64] {
+    |            ^^^^^^^^^
+...
+372 |     pub fn jac_band_mut(&mut self) -> &mut [f64] {
+    |            ^^^^^^^^^^^^
+...
+378 |     pub fn lu_band_mut(&mut self) -> &mut [f64] {
+    |            ^^^^^^^^^^^
+...
+384 |     pub fn krylov_basis_mut(&mut self, j: usize) -> &mut [f64] {
+    |            ^^^^^^^^^^^^^^^^
+...
+392 |     pub fn scratch_mut(&mut self, idx: usize) -> &mut [f64] {
+    |            ^^^^^^^^^^^
+...
+400 |     pub fn split_step_views(&mut self, k: usize) -> (&mut [f64], &mut [f64], &mut [f64]) {
+    |            ^^^^^^^^^^^^^^^^
+...
+413 |     pub fn split_all_views(&mut self, k: usize, j: usize) -> SpatialStepViews<'_> {
+    |            ^^^^^^^^^^^^^^^
+
+error: struct `MovingMesh1D` is never constructed
+   --> crates/vigilode/examples/../../vigilode-bench/src/spatial_grid.rs:453:12
+    |
+453 | pub struct MovingMesh1D {
+    |            ^^^^^^^^^^^^
+
+error: associated items `new`, `compute_monitors`, and `mesh_velocities` are never used
+   --> crates/vigilode/examples/../../vigilode-bench/src/spatial_grid.rs:464:12
+    |
+462 | impl MovingMesh1D {
+    | ----------------- associated items in this implementation
+463 |     /// Create a new 1D Moving Mesh controller.
+464 |     pub fn new(nx: usize, tau: f64, alpha: f64) -> Self {
+    |            ^^^
+...
+470 |     pub fn compute_monitors(&self, u: &[f64], x: &[f64], out_m: &mut [f64]) {
+    |            ^^^^^^^^^^^^^^^^
+...
+487 |     pub fn mesh_velocities(&self, x: &[f64], m: &[f64], out_xdot: &mut [f64]) {
+    |            ^^^^^^^^^^^^^^^
+
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> crates/vigilode/examples/vr5c_general.rs:465:27
+    |
+465 |             let mut prev: Vec<Option<(Value, Vec<Vec<f64>>, model::CallbackCounts)>> =
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+    = note: `-D clippy::type-complexity` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: could not compile `vigilode` (example "vr5c_general") due to 20 previous errors
+error: function `ints` is never used
+  --> crates/vigilode/examples/vr3d_native_w5.rs:78:4
+   |
+78 | fn ints(c: &Value, k: &str) -> Vec<usize> {
+   |    ^^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: this function has too many arguments (9/7)
+   --> crates/vigilode/examples/vr3d_support/frozen.rs:291:5
+    |
+291 | /     pub fn attempt(
+292 | |         &mut self,
+293 | |         p: &OdeProblem,
+294 | |         t: f64,
+...   |
+300 | |         audit: bool,
+301 | |     ) -> CoreResult<f64> {
+    | |________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: the loop variable `a` is used to index `y`
+   --> crates/vigilode/examples/vr3d_support/frozen.rs:378:34
+    |
+378 |                         for a in 0..n {
+    |                                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+    = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+    |
+378 -                         for a in 0..n {
+378 +                         for (a, <item>) in y.iter().enumerate().take(n) {
+    |
+
+error: the loop variable `a` is used to index `x`
+   --> crates/vigilode/examples/vr3d_support/frozen.rs:397:34
+    |
+397 |                         for a in 0..n {
+    |                                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+397 -                         for a in 0..n {
+397 +                         for (a, <item>) in x.iter().enumerate().take(n) {
+    |
+
+error: the loop variable `a` is used to index `u`
+   --> crates/vigilode/examples/vr3d_support/frozen.rs:421:22
+    |
+421 |             for a in 0..n {
+    |                      ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+421 -             for a in 0..n {
+421 +             for (a, <item>) in u.iter().enumerate().take(n) {
+    |
+
+error: the loop variable `i` is used to index `y`
+   --> crates/vigilode/examples/vr3d_support/frozen.rs:429:18
+    |
+429 |         for i in 0..n {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+429 -         for i in 0..n {
+429 +         for (i, <item>) in y.iter().enumerate().take(n) {
+    |
+
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> crates/vigilode/examples/vr3d_native_w5.rs:114:17
+    |
+114 |     let action: Arc<dyn Fn(&[f64], &mut [f64]) + Send + Sync> = match id {
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+    = note: `-D clippy::type-complexity` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: this function has too many arguments (10/7)
+   --> crates/vigilode/examples/vr3d_native_w5.rs:216:1
+    |
+216 | / fn row(
+217 | |     c: &Value,
+218 | |     y: Vec<f64>,
+219 | |     t: f64,
+...   |
+226 | |     stop: Option<String>,
+227 | | ) -> Run {
+    | |________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: could not compile `vigilode` (example "vr3d_native_w5") due to 8 previous errors
+error: unused variable: `law`
+   --> crates/vigilode/examples/structured_routing_s04.rs:200:9
+    |
+200 |     let law = &g.law;
+    |         ^^^ help: if this is intentional, prefix it with an underscore: `_law`
+    |
+    = note: `-D unused-variables` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(unused_variables)]`
+
+error: field `k` is never read
+  --> crates/vigilode/examples/structured_routing_s04.rs:23:5
+   |
+20 | struct Grid {
+   |        ---- field in this struct
+...
+23 |     k: f64,
+   |     ^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: manual `RangeInclusive::contains` implementation
+  --> crates/vigilode/examples/structured_routing_s04.rs:44:20
+   |
+44 |                   && q_scale >= 0.
+   |  ____________________^
+45 | |                 && q_scale <= 64.
+   | |_________________________________^ help: use: `(0. ..=64.).contains(&q_scale)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#manual_range_contains
+   = note: `-D clippy::manual-range-contains` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::manual_range_contains)]`
+
+error: manual `RangeInclusive::contains` implementation
+  --> crates/vigilode/examples/structured_routing_s04.rs:38:13
+   |
+38 | /             k >= 1.
+39 | |                 && k <= 7.
+   | |__________________________^ help: use: `(1. ..=7.).contains(&k)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#manual_range_contains
+
+error: could not compile `vigilode` (example "structured_routing_s04") due to 4 previous errors
+error: this function has too many arguments (8/7)
+   --> crates/vigilode/examples/imex_adversarial_bench/cases.rs:226:1
+    |
+226 | / fn push_periodic_2d_block_csc(
+227 | |     nx: usize,
+228 | |     ny: usize,
+229 | |     diff: f64,
+...   |
+234 | |     values: &mut Vec<f64>,
+235 | | ) {
+    | |_^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: very complex type used. Consider factoring parts into `type` definitions
+    --> crates/vigilode/examples/imex_adversarial_bench/cases.rs:1661:25
+     |
+1661 |         let apply_l_fn: Arc<dyn Fn(f64, &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync> =
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+     = note: `-D clippy::type-complexity` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: float has excessive precision
+  --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:48:18
+   |
+48 |     c_imp: [0.0, 0.87173304301691801, 0.59999999999999998, 1.0],
+   |                  ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+   = note: `-D clippy::excessive-precision` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::excessive_precision)]`
+help: consider changing the type or truncating it to
+   |
+48 -     c_imp: [0.0, 0.87173304301691801, 0.59999999999999998, 1.0],
+48 +     c_imp: [0.0, 0.871_733_043_016_918, 0.59999999999999998, 1.0],
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:48:39
+   |
+48 |     c_imp: [0.0, 0.87173304301691801, 0.59999999999999998, 1.0],
+   |                                       ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+48 -     c_imp: [0.0, 0.87173304301691801, 0.59999999999999998, 1.0],
+48 +     c_imp: [0.0, 0.87173304301691801, 0.6, 1.0],
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:49:18
+   |
+49 |     c_exp: [0.0, 0.87173304301691801, 0.59999999999999998, 1.0],
+   |                  ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+49 -     c_exp: [0.0, 0.87173304301691801, 0.59999999999999998, 1.0],
+49 +     c_exp: [0.0, 0.871_733_043_016_918, 0.59999999999999998, 1.0],
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:49:39
+   |
+49 |     c_exp: [0.0, 0.87173304301691801, 0.59999999999999998, 1.0],
+   |                                       ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+49 -     c_exp: [0.0, 0.87173304301691801, 0.59999999999999998, 1.0],
+49 +     c_exp: [0.0, 0.87173304301691801, 0.6, 1.0],
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:54:13
+   |
+54 |             0.25764824606642722,
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+54 -             0.25764824606642722,
+54 +             0.257_648_246_066_427_2,
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:55:14
+   |
+55 |             -0.093514767574886248,
+   |              ^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+55 -             -0.093514767574886248,
+55 +             -0.093_514_767_574_886_25,
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:61:14
+   |
+61 |             -0.59529747357695495,
+   |              ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+61 -             -0.59529747357695495,
+61 +             -0.595_297_473_576_955,
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:62:13
+   |
+62 |             0.97178992772177208,
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+62 -             0.97178992772177208,
+62 +             0.971_789_927_721_772_1,
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:68:10
+   |
+68 |         [0.87173304301691801, 0.0, 0.0, 0.0],
+   |          ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+68 -         [0.87173304301691801, 0.0, 0.0, 0.0],
+68 +         [0.871_733_043_016_918, 0.0, 0.0, 0.0],
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:69:10
+   |
+69 |         [0.52758901197630037, 0.072410988023699593, 0.0, 0.0],
+   |          ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+69 -         [0.52758901197630037, 0.072410988023699593, 0.0, 0.0],
+69 +         [0.527_589_011_976_300_4, 0.072410988023699593, 0.0, 0.0],
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:69:31
+   |
+69 |         [0.52758901197630037, 0.072410988023699593, 0.0, 0.0],
+   |                               ^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+69 -         [0.52758901197630037, 0.072410988023699593, 0.0, 0.0],
+69 +         [0.52758901197630037, 0.072_410_988_023_699_6, 0.0, 0.0],
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:71:13
+   |
+71 |             0.39909600767607012,
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+71 -             0.39909600767607012,
+71 +             0.399_096_007_676_070_1,
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:72:14
+   |
+72 |             -0.43755765461351942,
+   |              ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+72 -             -0.43755765461351942,
+72 +             -0.437_557_654_613_519_4,
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:79:10
+   |
+79 |         -0.59529747357695495,
+   |          ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+79 -         -0.59529747357695495,
+79 +         -0.595_297_473_576_955,
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:80:9
+   |
+80 |         0.97178992772177208,
+   |         ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+80 -         0.97178992772177208,
+80 +         0.971_789_927_721_772_1,
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:86:9
+   |
+86 |         0.86872500252038753,
+   |         ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+86 -         0.86872500252038753,
+86 +         0.868_725_002_520_387_5,
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:87:9
+   |
+87 |         0.40169697514116243,
+   |         ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+87 -         0.40169697514116243,
+87 +         0.401_696_975_141_162_4,
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:99:9
+   |
+99 |         0.40999999999999998,
+   |         ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+99 -         0.40999999999999998,
+99 +         0.41,
+   |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:102:9
+    |
+102 |         0.92000000000000004,
+    |         ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+102 -         0.92000000000000004,
+102 +         0.92,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:103:9
+    |
+103 |         0.23999999999999999,
+    |         ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+103 -         0.23999999999999999,
+103 +         0.24,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:104:9
+    |
+104 |         0.59999999999999998,
+    |         ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+104 -         0.59999999999999998,
+104 +         0.6,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:109:9
+    |
+109 |         0.40999999999999998,
+    |         ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+109 -         0.40999999999999998,
+109 +         0.41,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:112:9
+    |
+112 |         0.92000000000000004,
+    |         ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+112 -         0.92000000000000004,
+112 +         0.92,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:113:9
+    |
+113 |         0.23999999999999999,
+    |         ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+113 -         0.23999999999999999,
+113 +         0.24,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:114:9
+    |
+114 |         0.59999999999999998,
+    |         ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+114 -         0.59999999999999998,
+114 +         0.6,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:131:13
+    |
+131 |             0.073899440792006915,
+    |             ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+131 -             0.073899440792006915,
+131 +             0.073_899_440_792_006_92,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:133:14
+    |
+133 |             -0.080748954099503292,
+    |              ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+133 -             -0.080748954099503292,
+133 +             -0.080_748_954_099_503_29,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:141:13
+    |
+141 |             0.29921811830801498,
+    |             ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+141 -             0.29921811830801498,
+141 +             0.299_218_118_308_015,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:154:14
+    |
+154 |             -0.22170196800245401,
+    |              ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+154 -             -0.22170196800245401,
+154 +             -0.221_701_968_002_454,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:155:14
+    |
+155 |             -0.0075937452251744813,
+    |              ^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+155 -             -0.0075937452251744813,
+155 +             -0.007_593_745_225_174_481,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:165:14
+    |
+165 |             -0.036124916205265319,
+    |              ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+165 -             -0.036124916205265319,
+165 +             -0.036_124_916_205_265_32,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:166:14
+    |
+166 |             -0.54553377422388716,
+    |              ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+166 -             -0.54553377422388716,
+166 +             -0.545_533_774_223_887_2,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:176:14
+    |
+176 |             -2.0705877079565589,
+    |              ^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+176 -             -2.0705877079565589,
+176 +             -2.070_587_707_956_559,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:177:13
+    |
+177 |             0.76287524702518661,
+    |             ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+177 -             0.76287524702518661,
+177 +             0.762_875_247_025_186_6,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:186:13
+    |
+186 |             0.082394376672570227,
+    |             ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+186 -             0.082394376672570227,
+186 +             0.082_394_376_672_570_23,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:197:13
+    |
+197 |             0.075527407662734677,
+    |             ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+197 -             0.075527407662734677,
+197 +             0.075_527_407_662_734_68,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:215:13
+    |
+215 |             0.40294451783476792,
+    |             ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+215 -             0.40294451783476792,
+215 +             0.402_944_517_834_767_9,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:227:13
+    |
+227 |             7.2304686798580153,
+    |             ^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+227 -             7.2304686798580153,
+227 +             7.230_468_679_858_015,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:228:14
+    |
+228 |             -7.8446071229424232,
+    |              ^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+228 -             -7.8446071229424232,
+228 +             -7.844_607_122_942_423,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:237:14
+    |
+237 |             -6.3894386455592986,
+    |              ^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+237 -             -6.3894386455592986,
+237 +             -6.389_438_645_559_299,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:239:13
+    |
+239 |             0.094666234325682705,
+    |             ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+239 -             0.094666234325682705,
+239 +             0.094_666_234_325_682_7,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:240:14
+    |
+240 |             -7.2111573276528604,
+    |              ^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+240 -             -7.2111573276528604,
+240 +             -7.211_157_327_652_86,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:251:10
+    |
+251 |         -2.0705877079565589,
+    |          ^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+251 -         -2.0705877079565589,
+251 +         -2.070_587_707_956_559,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:252:9
+    |
+252 |         0.76287524702518661,
+    |         ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+252 -         0.76287524702518661,
+252 +         0.762_875_247_025_186_6,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:253:9
+    |
+253 |         0.20499999999999999,
+    |         ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+253 -         0.20499999999999999,
+253 +         0.205,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:259:9
+    |
+259 |         2.4071628799997749,
+    |         ^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+259 -         2.4071628799997749,
+259 +         2.407_162_879_999_775,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:262:9
+    |
+262 |         0.77956562242499827,
+    |         ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+262 -         0.77956562242499827,
+262 +         0.779_565_622_424_998_3,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:295:23
+    |
+295 | const SSP3_ETA: f64 = 0.12915286960589581;
+    |                       ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+295 - const SSP3_ETA: f64 = 0.12915286960589581;
+295 + const SSP3_ETA: f64 = 0.129_152_869_605_895_8;
+    |
+
+error: this function has too many arguments (10/7)
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:429:1
+    |
+429 | / fn emit_schedule_interval(
+430 | |     times: &[f64],
+431 | |     idx: &mut usize,
+432 | |     t_old: f64,
+...   |
+439 | |     out_states: &mut [f64],
+440 | | ) {
+    | |_^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: this `if` statement can be collapsed
+   --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:929:21
+    |
+929 | /                     if use_quartic {
+930 | |                         if let Err(e) = self
+931 | |                             .prepare_quartic_correction(problem, linear, t, trial_h, &mut counters)
+932 | |                             .and_then(|()| {
+...   |
+944 | |                     }
+    | |_____________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#collapsible_if
+    = note: `-D clippy::collapsible-if` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+    |
+929 ~                     if use_quartic
+930 ~                         && let Err(e) = self
+931 |                             .prepare_quartic_correction(problem, linear, t, trial_h, &mut counters)
+...
+942 |                             break;
+943 ~                         }
+    |
+
+error: this `if` statement can be collapsed
+    --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:1119:13
+     |
+1119 | /             if use_quartic {
+1120 | |                 if let Err(e) = self
+1121 | |                     .prepare_quartic_correction(problem, linear, t, step_h, &mut counters)
+1122 | |                     .and_then(|()| {
+...    |
+1135 | |             }
+     | |_____________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#collapsible_if
+help: collapse nested if block
+     |
+1119 ~             if use_quartic
+1120 ~                 && let Err(e) = self
+1121 |                     .prepare_quartic_correction(problem, linear, t, step_h, &mut counters)
+ ...
+1133 |                     });
+1134 ~                 }
+     |
+
+error: the loop variable `k` is used to index `l_ref`
+    --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:1339:26
+     |
+1339 |                 for k in 0..n {
+     |                          ^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+     = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+     |
+1339 -                 for k in 0..n {
+1339 +                 for (k, <item>) in l_ref.iter().enumerate().take(n) {
+     |
+
+error: the loop variable `k` is used to index `l_ref`
+    --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:1394:26
+     |
+1394 |                 for k in 0..n {
+     |                          ^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+     |
+1394 -                 for k in 0..n {
+1394 +                 for (k, <item>) in l_ref.iter().enumerate().take(n) {
+     |
+
+error: very complex type used. Consider factoring parts into `type` definitions
+    --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:1508:14
+     |
+1508 |     apply_l: &'a (dyn Fn(f64, &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync),
+     |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+
+error: large size difference between variants
+  --> crates/vigilode/examples/rdi_k2.rs:28:1
+   |
+28 | / enum Backend {
+29 | |     Mf(MatrixFreeKrylovImexLinear),
+30 | |     Direct(SparseDirectImexLinear),
+   | |     ------------------------------ the second-largest variant contains at least 800 bytes
+31 | |     Bordered(BorderedImexLinear),
+   | |     ---------------------------- the largest variant contains at least 1656 bytes
+32 | |     Spectral(SeparableImexLinear),
+33 | | }
+   | |_^ the entire enum is at least 1656 bytes
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#large_enum_variant
+   = note: `-D clippy::large-enum-variant` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::large_enum_variant)]`
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+   |
+31 -     Bordered(BorderedImexLinear),
+31 +     Bordered(Box<BorderedImexLinear>),
+   |
+
+error: the loop variable `i` is used to index `x`
+   --> crates/vigilode/examples/rdi_k2.rs:248:22
+    |
+248 |             for i in 0..n {
+    |                      ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+248 -             for i in 0..n {
+248 +             for (i, <item>) in x.iter_mut().enumerate().take(n) {
+    |
+
+error: the loop variable `k` is used to index `refs`
+   --> crates/vigilode/examples/rdi_k2.rs:328:26
+    |
+328 |                 for k in 0..=10 {
+    |                          ^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+328 -                 for k in 0..=10 {
+328 +                 for (k, <item>) in refs.iter().enumerate().take(10 + 1) {
+    |
+
+error: could not compile `vigilode` (example "rdi_k2") due to 59 previous errors
+error: this OR pattern can be rewritten using a range
+   --> crates/vigilode/tests/scoped_release_qualification.rs:164:9
+    |
+164 |         0 | 1 | 2 | 3 | 4 => {
+    |         ^^^^^^^^^^^^^^^^^ help: try: `0..=4`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#manual_range_patterns
+    = note: `-D clippy::manual-range-patterns` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_range_patterns)]`
+
+error: could not compile `vigilode` (test "scoped_release_qualification") due to 1 previous error
+error: this function has too many arguments (8/7)
+   --> crates/vigilode/examples/rdi_profile/../imex_adversarial_bench/cases.rs:226:1
+    |
+226 | / fn push_periodic_2d_block_csc(
+227 | |     nx: usize,
+228 | |     ny: usize,
+229 | |     diff: f64,
+...   |
+234 | |     values: &mut Vec<f64>,
+235 | | ) {
+    | |_^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: very complex type used. Consider factoring parts into `type` definitions
+    --> crates/vigilode/examples/rdi_profile/../imex_adversarial_bench/cases.rs:1661:25
+     |
+1661 |         let apply_l_fn: Arc<dyn Fn(f64, &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync> =
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+     = note: `-D clippy::type-complexity` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: the loop variable `i` is used to index `rows`
+   --> crates/vigilode/examples/rdi_profile/models.rs:357:14
+    |
+357 |     for i in 0..n {
+    |              ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+    = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+    |
+357 -     for i in 0..n {
+357 +     for (i, <item>) in rows.iter_mut().enumerate().take(n) {
+    |
+
+error: the loop variable `i` is used to index `patrows`
+   --> crates/vigilode/examples/rdi_profile/models.rs:426:14
+    |
+426 |     for i in 0..n {
+    |              ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+426 -     for i in 0..n {
+426 +     for (i, <item>) in patrows.iter_mut().enumerate().take(n) {
+    |
+
+error: the loop variable `k` is used to index `l_ref`
+    --> crates/vigilode/examples/imex_adversarial_bench/peers.rs:1339:26
+     |
+1339 |                 for k in 0..n {
+     |                          ^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+     |
+1339 -                 for k in 0..n {
+1339 +                 for (k, <item>) in l_ref.iter().enumerate().take(n) {
+     |
+
+error: unused imports: `CoreResult` and `rodas5p_coefficients`
+ --> crates/vigilode/examples/vr5a_mol_switch.rs:2:20
+  |
+2 | use rodas5p_core::{CoreResult, WorkCounters, rodas5p_coefficients};
+  |                    ^^^^^^^^^^                ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `-D unused-imports` implied by `-D warnings`
+  = help: to override `-D warnings` add `#[allow(unused_imports)]`
+
+error: could not compile `vigilode` (example "rdi_evo_wave06_alloc") due to 58 previous errors
+error: unused import: `StageLinearSystem`
+  --> crates/vigilode/examples/vr5a_mol_switch.rs:10:5
+   |
+10 |     StageLinearSystem, integrate_rodas5p_fast_client_observed_with_atol,
+   |     ^^^^^^^^^^^^^^^^^
+
+error: function `call` is never used
+  --> crates/vigilode/examples/vr5a_mol_switch.rs:70:4
+   |
+70 | fn call<T>(f: impl FnOnce() -> T) -> T {
+   |    ^^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: function `exact_bits` is never used
+   --> crates/vigilode/examples/vr5a_mol_switch.rs:155:4
+    |
+155 | fn exact_bits(a: &[f64], b: &[f64]) -> bool {
+    |    ^^^^^^^^^^
+
+error: fields `state` and `work` are never read
+   --> crates/vigilode/examples/vr5a_mol_switch.rs:189:5
+    |
+188 | struct Run {
+    |        --- fields in this struct
+189 |     state: Vec<f64>,
+    |     ^^^^^
+190 |     work: WorkCounters,
+    |     ^^^^
+    |
+    = note: `Run` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+error: function `same` is never used
+   --> crates/vigilode/examples/vr5a_mol_switch.rs:218:4
+    |
+218 | fn same(a: &Run, b: &Run) -> bool {
+    |    ^^^^
+
+error: function `audit_p1` is never used
+   --> crates/vigilode/examples/vr5a_mol_switch.rs:237:4
+    |
+237 | fn audit_p1(
+    |    ^^^^^^^^
+
+error: function `audit_client` is never used
+   --> crates/vigilode/examples/vr5a_mol_switch.rs:267:4
+    |
+267 | fn audit_client(
+    |    ^^^^^^^^^^^^
+
+error: stripping a prefix manually
+   --> crates/vigilode/examples/vr5a_mol_switch.rs:166:47
+    |
+166 |         KrylovStageClient::per_stage_line(op, arm[2..].parse().unwrap(), rule, opts).unwrap()
+    |                                               ^^^^^^^^
+    |
+note: the prefix was tested here
+   --> crates/vigilode/examples/vr5a_mol_switch.rs:165:12
+    |
+165 |     } else if arm.starts_with("LP") {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#manual_strip
+    = note: `-D clippy::manual-strip` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_strip)]`
+help: try using the `strip_prefix` method
+    |
+165 ~     } else if let Some(<stripped>) = arm.strip_prefix("LP") {
+166 ~         KrylovStageClient::per_stage_line(op, <stripped>.parse().unwrap(), rule, opts).unwrap()
+    |
+
+error: this function has too many arguments (8/7)
+   --> crates/vigilode/examples/vr5a_mol_switch.rs:221:1
+    |
+221 | / fn solve_client(
+222 | |     p: &OdeProblem,
+223 | |     cl: KrylovStageClient,
+224 | |     span: (f64, f64),
+...   |
+229 | |     c: &Value,
+230 | | ) -> Run {
+    | |________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: this function has too many arguments (8/7)
+   --> crates/vigilode/examples/vr5a_mol_switch.rs:267:1
+    |
+267 | / fn audit_client(
+268 | |     p: &OdeProblem,
+269 | |     cl: KrylovStageClient,
+270 | |     span: (f64, f64),
+...   |
+275 | |     c: &Value,
+276 | | ) -> (Run, Value) {
+    | |_________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: could not compile `vigilode` (example "vr5a_mol_switch") due to 11 previous errors
+error: variant `Outside` is never constructed
+  --> crates/vigilode/examples/rdi_profile/instrumentation.rs:13:5
+   |
+12 | pub enum Phase {
+   |          ----- variant in this enum
+13 |     Outside = 0,
+   |     ^^^^^^^
+   |
+   = note: `Phase` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: this boolean expression can be simplified
+  --> crates/vigilode/examples/rdi_profile/consumer.rs:60:12
+   |
+60 |         if !(self.rtol.is_finite() && self.rtol > 0.0) || ![2, 12].contains(&self.q) {
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `!(self.rtol.is_finite() && self.rtol > 0.0 && [2, 12].contains(&self.q))`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#nonminimal_bool
+   = note: `-D clippy::nonminimal-bool` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::nonminimal_bool)]`
+
+error: large size difference between variants
+   --> crates/vigilode/examples/rdi_profile/consumer.rs:115:1
+    |
+115 | /  enum State {
+116 | |/     Imex {
+117 | ||         workspace: ImexRosenbrockWorkspace,
+118 | ||         linear: Box<dyn ImexStiffLinear>,
+119 | ||     },
+    | ||_____- the second-largest variant contains at least 672 bytes
+120 | |      Prepared(PreparedSparseCache),
+    | |      ----------------------------- the largest variant contains at least 1008 bytes
+121 | |      Functional,
+122 | |  }
+    | |__^ the entire enum is at least 1008 bytes
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#large_enum_variant
+    = note: `-D clippy::large-enum-variant` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::large_enum_variant)]`
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+    |
+120 -     Prepared(PreparedSparseCache),
+120 +     Prepared(Box<PreparedSparseCache>),
+    |
+
+error: using `clone` on type `WorkRecord` which implements the `Copy` trait
+   --> crates/vigilode/examples/rdi_profile/consumer.rs:489:20
+    |
+489 |     let counters = solution.stats.counters.clone();
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try removing the `clone` call: `solution.stats.counters`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#clone_on_copy
+    = note: `-D clippy::clone-on-copy` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::clone_on_copy)]`
+
+error: enclosing `Ok` and `?` operator are unneeded
+   --> crates/vigilode/examples/rdi_profile/consumer.rs:564:9
+    |
+564 |         Ok(models::make_model(&cfg.case, 0)?)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_question_mark
+    = note: `-D clippy::needless-question-mark` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_question_mark)]`
+help: remove the enclosing `Ok` and `?` operator
+    |
+564 -         Ok(models::make_model(&cfg.case, 0)?)
+564 +         models::make_model(&cfg.case, 0)
+    |
+
+error: could not compile `vigilode` (example "rdi_profile_alloc") due to 63 previous errors
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> crates/vigilode/examples/rdi_p1.rs:368:6
+    |
+368 |   ) -> R<(
+    |  ______^
+369 | |     Option<Vec<f64>>,
+370 | |     Option<f64>,
+371 | |     Option<String>,
+372 | |     WorkCounters,
+373 | |     f64,
+374 | | )> {
+    | |__^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+
+error: this `if` statement can be collapsed
+   --> crates/vigilode/examples/rdi_p1.rs:484:9
+    |
+484 | /         if let (Some(y), Some(e)) = (y, e) {
+485 | |             if e <= 1. {
+486 | |                 states.push((1, h0, y));
+487 | |                 break;
+488 | |             }
+489 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+484 ~         if let (Some(y), Some(e)) = (y, e)
+485 ~             && e <= 1. {
+486 |                 states.push((1, h0, y));
+487 |                 break;
+488 ~             }
+    |
+
+error: this `if` statement can be collapsed
+   --> crates/vigilode/examples/rdi_p1.rs:554:9
+    |
+554 | /         if let (Some(y), Some(e)) = (y, e) {
+555 | |             if e <= 1. {
+556 | |                 states.push((1, h0, y));
+557 | |                 break;
+558 | |             }
+559 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+554 ~         if let (Some(y), Some(e)) = (y, e)
+555 ~             && e <= 1. {
+556 |                 states.push((1, h0, y));
+557 |                 break;
+558 ~             }
+    |
+
+error: could not compile `vigilode` (example "rdi_p1") due to 59 previous errors
+error: function `moments` is never used
+  --> crates/vigilode/examples/vr4c_support/screen.rs:15:8
+   |
+15 | pub fn moments(r: &[Iv; 5], j: usize) -> CoreResult<Iv> {
+   |        ^^^^^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: the loop variable `j` is only used to index `a`
+  --> crates/vigilode/examples/vr4a_support/modal.rs:48:22
+   |
+48 |             for j in k..3 {
+   |                      ^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+   = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator
+   |
+48 -             for j in k..3 {
+48 +             for <item> in a.iter_mut().skip(k) {
+   |
+
+error: the loop variable `i` is used to index `c`
+   --> crates/vigilode/examples/vr4a_support/modal.rs:153:18
+    |
+153 |         for i in 0..n {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+153 -         for i in 0..n {
+153 +         for (i, <item>) in c.iter().enumerate().take(n) {
+    |
+
+error: the loop variable `j` is used to index `a`
+   --> crates/vigilode/examples/vr4a_support/modal.rs:156:22
+    |
+156 |             for j in 0..3 {
+    |                      ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+156 -             for j in 0..3 {
+156 +             for (j, <item>) in a.iter().enumerate() {
+    |
+
+error: the loop variable `j` is used to index `a`
+   --> crates/vigilode/examples/vr4a_support/modal.rs:164:18
+    |
+164 |         for j in 0..3 {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+164 -         for j in 0..3 {
+164 +         for (j, <item>) in a.iter().enumerate() {
+    |
+
+error: the loop variable `j` is used to index `moment`
+  --> crates/vigilode/examples/vr4c_support/screen.rs:79:18
+   |
+79 |         for j in 0..3 {
+   |                  ^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+   |
+79 -         for j in 0..3 {
+79 +         for (j, <item>) in moment.iter_mut().enumerate() {
+   |
+
+error: the loop variable `k` is used to index `moment`
+  --> crates/vigilode/examples/vr4c_support/screen.rs:80:22
+   |
+80 |             for k in 0..5 {
+   |                      ^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+   |
+80 -             for k in 0..5 {
+80 +             for (k, <item>) in moment.iter_mut().enumerate() {
+   |
+
+error: the loop variable `m` is used to index `weights`
+  --> crates/vigilode/examples/vr4c_support/screen.rs:84:18
+   |
+84 |         for m in 0..4 {
+   |                  ^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+   |
+84 -         for m in 0..4 {
+84 +         for (m, <item>) in weights.iter_mut().enumerate() {
+   |
+
+error: the loop variable `j` is used to index `weights`
+  --> crates/vigilode/examples/vr4c_support/screen.rs:85:22
+   |
+85 |             for j in 0..5 {
+   |                      ^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+   |
+85 -             for j in 0..5 {
+85 +             for (j, <item>) in weights.iter_mut().enumerate() {
+   |
+
+error: the loop variable `j` is used to index `bmag`
+   --> crates/vigilode/examples/vr4c_support/screen.rs:134:22
+    |
+134 |             for j in 0..5 {
+    |                      ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+134 -             for j in 0..5 {
+134 +             for (j, <item>) in bmag.iter_mut().enumerate() {
+    |
+
+error: the loop variable `m` is used to index `weighted`
+   --> crates/vigilode/examples/vr4c_support/screen.rs:144:18
+    |
+144 |         for m in 0..=max_order {
+    |                  ^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+144 -         for m in 0..=max_order {
+144 +         for (m, <item>) in weighted.iter_mut().enumerate().take(max_order + 1) {
+    |
+
+error: the loop variable `j` is used to index `bmag`
+   --> crates/vigilode/examples/vr4c_support/screen.rs:145:22
+    |
+145 |             for j in 0..5 {
+    |                      ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+145 -             for j in 0..5 {
+145 +             for (j, <item>) in bmag.iter().enumerate() {
+    |
+
+error: the loop variable `j` is used to index `out`
+   --> crates/vigilode/examples/vr4c_screen_suffix.rs:337:18
+    |
+337 |         for j in 0..k {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+337 -         for j in 0..k {
+337 +         for (j, <item>) in out.iter_mut().enumerate().take(k) {
+    |
+
+error: this function has too many arguments (9/7)
+   --> crates/vigilode/examples/vr4c_screen_suffix.rs:572:5
+    |
+572 | /     fn integrate_suffix(
+573 | |         &mut self,
+574 | |         start: usize,
+575 | |         tol: f64,
+...   |
+581 | |         calls: &mut usize,
+582 | |     ) -> CoreResult<bool> {
+    | |_________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: the loop variable `i` is used to index `cells`
+   --> crates/vigilode/examples/vr4c_screen_suffix.rs:800:14
+    |
+800 |     for i in 0..k {
+    |              ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+800 -     for i in 0..k {
+800 +     for (i, <item>) in cells.iter().enumerate().take(k) {
+    |
+
+error: could not compile `vigilode` (example "vr4c_screen_suffix") due to 15 previous errors
+error: the loop variable `j` is used to index `out`
+   --> crates/vigilode/examples/vr4c_suffix_stress.rs:337:18
+    |
+337 |         for j in 0..k {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+337 -         for j in 0..k {
+337 +         for (j, <item>) in out.iter_mut().enumerate().take(k) {
+    |
+
+error: this function has too many arguments (9/7)
+   --> crates/vigilode/examples/vr4c_suffix_stress.rs:572:5
+    |
+572 | /     fn integrate_suffix(
+573 | |         &mut self,
+574 | |         start: usize,
+575 | |         tol: f64,
+...   |
+581 | |         calls: &mut usize,
+582 | |     ) -> CoreResult<bool> {
+    | |_________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: the loop variable `i` is used to index `cells`
+   --> crates/vigilode/examples/vr4c_suffix_stress.rs:800:14
+    |
+800 |     for i in 0..k {
+    |              ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+800 -     for i in 0..k {
+800 +     for (i, <item>) in cells.iter().enumerate().take(k) {
+    |
+
+error: could not compile `vigilode` (example "vr4c_suffix_stress") due to 15 previous errors
+error: unused import: `self`
+  --> crates/vigilode/examples/vr1a_matched_error.rs:15:9
+   |
+15 |         self, AllenCahn, Boundary, CartesianGrid, CartesianLaplacian, MolOperator, SphereGrid,
+   |         ^^^^
+   |
+   = note: `-D unused-imports` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(unused_imports)]`
+
+error: could not compile `vigilode` (example "vr1a_matched_error") due to 1 previous error
+error: could not compile `vigilode` (example "rdi_evo_wave02_alloc") due to 58 previous errors
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> crates/vigilode/examples/vr5b_general.rs:465:27
+    |
+465 |             let mut prev: Vec<Option<(Value, Vec<Vec<f64>>, model::CallbackCounts)>> =
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+    = note: `-D clippy::type-complexity` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: could not compile `vigilode` (example "vr5b_general") due to 20 previous errors
+error: the loop variable `i` is used to index `x`
+   --> crates/vigilode/examples/rdi_k1.rs:197:22
+    |
+197 |             for i in 0..n {
+    |                      ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+197 -             for i in 0..n {
+197 +             for (i, <item>) in x.iter_mut().enumerate().take(n) {
+    |
+
+error: the loop variable `k` is used to index `refs`
+   --> crates/vigilode/examples/rdi_k1.rs:277:26
+    |
+277 |                 for k in 0..=10 {
+    |                          ^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+277 -                 for k in 0..=10 {
+277 +                 for (k, <item>) in refs.iter().enumerate().take(10 + 1) {
+    |
+
+error: could not compile `vigilode` (example "rdi_k1") due to 58 previous errors
+error: this boolean expression can be simplified
+   --> crates/vigilode/examples/vr2a_current_w_projection.rs:122:8
+    |
+122 |     if !c.get("matrix").is_some() {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `c.get("matrix").is_none()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#nonminimal_bool
+    = note: `-D clippy::nonminimal-bool` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::nonminimal_bool)]`
+
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> crates/vigilode/examples/vr2a_current_w_projection.rs:126:17
+    |
+126 |     let action: Arc<dyn Fn(&[f64], &mut [f64]) + Send + Sync> = match id {
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+    = note: `-D clippy::type-complexity` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: could not compile `vigilode` (example "rdi_evo_wave06") due to 58 previous errors
+error: could not compile `vigilode` (example "vr2a_current_w_projection") due to 2 previous errors
+error: function `ints` is never used
+  --> crates/vigilode/examples/vr3e_peer_common_w.rs:87:4
+   |
+87 | fn ints(c: &Value, k: &str) -> Vec<usize> {
+   |    ^^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> crates/vigilode/examples/vr3e_peer_common_w.rs:123:17
+    |
+123 |     let action: Arc<dyn Fn(&[f64], &mut [f64]) + Send + Sync> = match id {
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+    = note: `-D clippy::type-complexity` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: the loop variable `k` is used to index `anchor`
+   --> crates/vigilode/examples/vr3e_peer_common_w.rs:392:26
+    |
+392 |                 for k in 0..anchor.len() {
+    |                          ^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+    = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+    |
+392 -                 for k in 0..anchor.len() {
+392 +                 for (k, <item>) in anchor.iter().enumerate() {
+    |
+
+error: this `if` statement can be collapsed
+   --> crates/vigilode/examples/vr3e_peer_common_w.rs:442:13
+    |
+442 | /             if let Some(e) = l.err.take() {
+443 | |                 if failure.is_none() || matches!(e, CoreError::FatalCallback(_)) {
+444 | |                     failure = Some(e)
+445 | |                 }
+446 | |             }
+    | |_____________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#collapsible_if
+    = note: `-D clippy::collapsible-if` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+    |
+442 ~             if let Some(e) = l.err.take()
+443 ~                 && (failure.is_none() || matches!(e, CoreError::FatalCallback(_))) {
+444 |                     failure = Some(e)
+445 ~                 }
+    |
+
+error: the loop variable `k` is used to index `anchor`
+   --> crates/vigilode/examples/vr3e_peer_common_w.rs:453:22
+    |
+453 |             for k in 0..anchor.len() {
+    |                      ^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+453 -             for k in 0..anchor.len() {
+453 +             for (k, <item>) in anchor.iter().enumerate() {
+    |
+
+error: the loop variable `k` is used to index `anchor`
+   --> crates/vigilode/examples/vr3e_peer_common_w.rs:474:26
+    |
+474 |                 for k in 0..anchor.len() {
+    |                          ^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+474 -                 for k in 0..anchor.len() {
+474 +                 for (k, <item>) in anchor.iter().enumerate() {
+    |
+
+error: the loop variable `k` is used to index `jout`
+   --> crates/vigilode/examples/vr3e_peer_common_w.rs:488:26
+    |
+488 |                 for k in 0..anchor.len() {
+    |                          ^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+488 -                 for k in 0..anchor.len() {
+488 +                 for (k, <item>) in jout.iter_mut().enumerate().take(anchor.len()) {
+    |
+
+error: the loop variable `k` is used to index `anchor`
+   --> crates/vigilode/examples/vr3e_peer_common_w.rs:497:26
+    |
+497 |                 for k in 0..anchor.len() {
+    |                          ^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+497 -                 for k in 0..anchor.len() {
+497 +                 for (k, <item>) in anchor.iter().enumerate() {
+    |
+
+error: the loop variable `k` is used to index `jout`
+   --> crates/vigilode/examples/vr3e_peer_common_w.rs:501:26
+    |
+501 |                 for k in 0..anchor.len() {
+    |                          ^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+501 -                 for k in 0..anchor.len() {
+501 +                 for (k, <item>) in jout.iter_mut().enumerate().take(anchor.len()) {
+    |
+
+error: could not compile `vigilode` (example "vr3e_peer_common_w") due to 9 previous errors
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> crates/vigilode/examples/rdi_evo_wave01_support/mod.rs:112:16
+    |
+112 |     let rhs_n: Arc<dyn Fn(f64, &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync> =
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> crates/vigilode/examples/rdi_evo_wave01_support/mod.rs:128:13
+    |
+128 |     let jn: Arc<dyn Fn(f64, &[f64], &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync> =
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+
+error: large size difference between variants
+   --> crates/vigilode/examples/rdi_evo_wave01_support/mod.rs:320:1
+    |
+320 | /   enum ArmEngine {
+321 | | /     ResidualLift {
+322 | | |         ws: ResidualLiftWorkspace,
+323 | | |         linear: Box<dyn ImexStiffLinear>,
+324 | | |         cfg: ResidualLiftConfig,
+325 | | |     },
+    | | |_____- the largest variant contains at least 984 bytes
+...   |
+331 | | /     ImexGeneric {
+332 | | |         ws: ImexRosenbrockWorkspace,
+333 | | |         linear: Box<dyn ImexStiffLinear>,
+334 | | |         imex_cfg: ImexRosenbrockConfig,
+335 | | |     },
+    | | |_____- the second-largest variant contains at least 688 bytes
+...   |
+338 | |       },
+339 | |   }
+    | |___^ the entire enum is at least 984 bytes
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#large_enum_variant
+    = note: `-D clippy::large-enum-variant` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::large_enum_variant)]`
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+    |
+322 -         ws: ResidualLiftWorkspace,
+322 +         ws: Box<ResidualLiftWorkspace>,
+    |
+
+error: could not compile `vigilode` (example "rdi_evo_wave01") due to 61 previous errors
+error: could not compile `vigilode` (example "rdi_evo_cost") due to 58 previous errors
+error: this boolean expression can be simplified
+   --> crates/vigilode/examples/vr1b_adaptive_baseline.rs:122:8
+    |
+122 |     if !c.get("matrix").is_some() {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `c.get("matrix").is_none()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#nonminimal_bool
+    = note: `-D clippy::nonminimal-bool` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::nonminimal_bool)]`
+
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> crates/vigilode/examples/vr1b_adaptive_baseline.rs:126:17
+    |
+126 |     let action: Arc<dyn Fn(&[f64], &mut [f64]) + Send + Sync> = match id {
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+    = note: `-D clippy::type-complexity` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: could not compile `vigilode` (example "vr1b_adaptive_baseline") due to 2 previous errors
+error: field `diff` is never read
+   --> crates/vigilode/examples/dual_b0_baseline.rs:350:5
+    |
+346 | struct SphereModel {
+    |        ----------- field in this struct
+...
+350 |     diff: f64,
+    |     ^^^^
+    |
+    = note: `-D dead-code` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: manual implementation of `.is_multiple_of()`
+   --> crates/vigilode/examples/dual_b0_baseline.rs:247:36
+    |
+247 |             y0.push(0.1 + amp + if parity % 2 == 0 { 0.03 } else { -0.03 });
+    |                                    ^^^^^^^^^^^^^^^ help: replace with: `parity.is_multiple_of(2)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#manual_is_multiple_of
+    = note: `-D clippy::manual-is-multiple-of` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_is_multiple_of)]`
+
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> crates/vigilode/tests/a2_backend_and_probe_contracts.rs:764:22
+    |
+764 |       let jvp_altered: Arc<
+    |  ______________________^
+765 | |         dyn Fn(f64, &[f64], &[f64], &mut [f64]) -> Result<(), CallbackError> + Send + Sync,
+766 | |     > = Arc::new(move |t, y, v, out| -> Result<(), CallbackError> {
+    | |_____^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+    = note: `-D clippy::type-complexity` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: manual implementation of `.is_multiple_of()`
+   --> crates/vigilode/examples/dual_b0_baseline.rs:369:20
+    |
+369 |                 if parity % 2 == 0 {
+    |                    ^^^^^^^^^^^^^^^ help: replace with: `parity.is_multiple_of(2)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#manual_is_multiple_of
+
+error: the loop variable `j` is used to index `y`
+   --> crates/vigilode/examples/dual_b0_baseline.rs:531:22
+    |
+531 |             for j in 0..self.n {
+    |                      ^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+    = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+    |
+531 -             for j in 0..self.n {
+531 +             for (j, <item>) in y.iter().enumerate().take(self.n) {
+    |
+
+error: the loop variable `j` is used to index `v`
+   --> crates/vigilode/examples/dual_b0_baseline.rs:544:22
+    |
+544 |             for j in 0..self.n {
+    |                      ^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+544 -             for j in 0..self.n {
+544 +             for (j, <item>) in v.iter().enumerate().take(self.n) {
+    |
+
+error: the loop variable `i` is used to index `out`
+   --> crates/vigilode/examples/dual_b0_baseline.rs:579:18
+    |
+579 |         for i in 0..self.n {
+    |                  ^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+579 -         for i in 0..self.n {
+579 +         for (i, <item>) in out.iter_mut().enumerate().take(self.n) {
+    |
+
+error: the loop variable `i` is used to index `out`
+   --> crates/vigilode/examples/dual_b0_baseline.rs:587:18
+    |
+587 |         for i in 0..self.n {
+    |                  ^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+587 -         for i in 0..self.n {
+587 +         for (i, <item>) in out.iter_mut().enumerate().take(self.n) {
+    |
+
+error: the loop variable `i` is used to index `out`
+   --> crates/vigilode/examples/dual_b0_baseline.rs:595:18
+    |
+595 |         for i in 0..self.n {
+    |                  ^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+595 -         for i in 0..self.n {
+595 +         for (i, <item>) in out.iter_mut().enumerate().take(self.n) {
+    |
+
+error: the loop variable `i` is used to index `y`
+   --> crates/vigilode/examples/dual_b0_baseline.rs:611:26
+    |
+611 |                 for i in 0..self.n {
+    |                          ^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+611 -                 for i in 0..self.n {
+611 +                 for (i, <item>) in y.iter_mut().enumerate().take(self.n) {
+    |
+
+error: could not compile `vigilode` (test "a2_backend_and_probe_contracts") due to 1 previous error
+error: could not compile `vigilode` (example "dual_b0_baseline") due to 9 previous errors
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> crates/vigilode/examples/vr5a_release_switcher.rs:426:27
+    |
+426 |             let mut prev: Vec<Option<(Value, Vec<Vec<f64>>, model::CallbackCounts)>> =
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+    = note: `-D clippy::type-complexity` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: could not compile `vigilode` (example "vr5a_release_switcher") due to 20 previous errors
+error: unused import: `rodas5p_integrators::MfStageSolvePolicy`
+ --> crates/vigilode/examples/vr4b_joint_retry.rs:8:5
+  |
+8 | use rodas5p_integrators::MfStageSolvePolicy;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `-D unused-imports` implied by `-D warnings`
+  = help: to override `-D warnings` add `#[allow(unused_imports)]`
+
+error: unused imports: `SpatialAdjointBatchWorkspace`, `SpatialAdjointRoute`, and `SpatialBatchPlan`
+  --> crates/vigilode/examples/vr4b_joint_retry.rs:18:20
+   |
+18 |     DiffusionGrid, SpatialAdjointBatchWorkspace, SpatialAdjointRoute, SpatialAdjointWork,
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^
+19 |     SpatialBatchPlan, SpatialRows,
+   |     ^^^^^^^^^^^^^^^^
+
+error: unused imports: `Atol`, `Options`, `Tier`, and `VigilODE`
+  --> crates/vigilode/examples/vr4b_joint_retry.rs:21:16
+   |
+21 | use vigilode::{Atol, Options, Tier, VigilODE};
+   |                ^^^^  ^^^^^^^  ^^^^  ^^^^^^^^
+
+error: unused variable: `n`
+   --> crates/vigilode/examples/vr4b_joint_retry.rs:336:9
+    |
+336 |     let n = u.len();
+    |         ^
+    |
+    = note: `-D unused-variables` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(unused_variables)]`
+help: you might have meant to pattern match on the similarly named constant `K`
+    |
+336 -     let n = u.len();
+336 +     let K = u.len();
+    |
+help: if this is intentional, prefix it with an underscore
+    |
+336 |     let _n = u.len();
+    |         +
+
+error: fields `basis`, `direction`, and `rhs` are never read
+  --> crates/vigilode/examples/vr4b_joint_retry.rs:85:5
+   |
+84 | struct Input {
+   |        ----- fields in this struct
+85 |     basis: [Vec<f64>; 3],
+   |     ^^^^^
+...
+88 |     direction: Vec<f64>,
+   |     ^^^^^^^^^
+89 |     rhs: Vec<f64>,
+   |     ^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: struct `ModalTransport` is never constructed
+   --> crates/vigilode/examples/vr4b_joint_retry.rs:245:8
+    |
+245 | struct ModalTransport {
+    |        ^^^^^^^^^^^^^^
+
+error: associated items `new` and `project` are never used
+   --> crates/vigilode/examples/vr4b_joint_retry.rs:250:8
+    |
+249 | impl ModalTransport {
+    | ------------------- associated items in this implementation
+250 |     fn new(g: &DiffusionGrid, q: &[Vec<f64>; 3]) -> CoreResult<Self> {
+    |        ^^^
+...
+261 |     fn project(
+    |        ^^^^^^^
+
+error: function `moments` is never used
+  --> crates/vigilode/examples/vr4b_support/defect.rs:15:8
+   |
+15 | pub fn moments(r: &[Iv; 5], j: usize) -> CoreResult<Iv> {
+   |        ^^^^^^^
+
+error: constant `Z` is never used
+ --> crates/vigilode/examples/vr4a_support/modal.rs:3:11
+  |
+3 | pub const Z: Iv = Iv { lo: 0., hi: 0. };
+  |           ^
+
+error: struct `ModeEvidence` is never constructed
+  --> crates/vigilode/examples/vr4a_support/modal.rs:14:12
+   |
+14 | pub struct ModeEvidence {
+   |            ^^^^^^^^^^^^
+
+error: struct `ModePlan` is never constructed
+  --> crates/vigilode/examples/vr4a_support/modal.rs:19:12
+   |
+19 | pub struct ModePlan {
+   |            ^^^^^^^^
+
+error: function `invalid` is never used
+  --> crates/vigilode/examples/vr4a_support/modal.rs:27:4
+   |
+27 | fn invalid(s: &str) -> CoreError {
+   |    ^^^^^^^
+
+error: function `dot` is never used
+  --> crates/vigilode/examples/vr4a_support/modal.rs:30:4
+   |
+30 | fn dot(a: &[f64], b: &[f64]) -> f64 {
+   |    ^^^
+
+error: function `fit` is never used
+  --> crates/vigilode/examples/vr4a_support/modal.rs:33:4
+   |
+33 | fn fit(mut a: [[f64; 3]; 3], mut b: [f64; 3]) -> CoreResult<[f64; 3]> {
+   |    ^^^
+
+error: associated items `new` and `solve` are never used
+   --> crates/vigilode/examples/vr4a_support/modal.rs:66:12
+    |
+ 65 | impl ModePlan {
+    | ------------- associated items in this implementation
+ 66 |     pub fn new(g: &DiffusionGrid, basis: &[Vec<f64>; 3], t: f64) -> CoreResult<Self> {
+    |            ^^^
+...
+142 |     pub fn solve(&mut self, c: &[f64], initial: &[f64], out: &mut [Iv]) -> CoreResult<f64> {
+    |            ^^^^^
+
+error: the loop variable `j` is used to index `moment`
+  --> crates/vigilode/examples/vr4b_support/defect.rs:78:18
+   |
+78 |         for j in 0..3 {
+   |                  ^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+   = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+   |
+78 -         for j in 0..3 {
+78 +         for (j, <item>) in moment.iter_mut().enumerate() {
+   |
+
+error: the loop variable `k` is used to index `moment`
+  --> crates/vigilode/examples/vr4b_support/defect.rs:79:22
+   |
+79 |             for k in 0..5 {
+   |                      ^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+   |
+79 -             for k in 0..5 {
+79 +             for (k, <item>) in moment.iter_mut().enumerate() {
+   |
+
+error: the loop variable `m` is used to index `weights`
+  --> crates/vigilode/examples/vr4b_support/defect.rs:83:18
+   |
+83 |         for m in 0..4 {
+   |                  ^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+   |
+83 -         for m in 0..4 {
+83 +         for (m, <item>) in weights.iter_mut().enumerate() {
+   |
+
+error: the loop variable `j` is used to index `weights`
+  --> crates/vigilode/examples/vr4b_support/defect.rs:84:22
+   |
+84 |             for j in 0..5 {
+   |                      ^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+   |
+84 -             for j in 0..5 {
+84 +             for (j, <item>) in weights.iter_mut().enumerate() {
+   |
+
+error: function `call` is never used
+  --> crates/vigilode/examples/vr2c_source_aware_line.rs:70:4
+   |
+70 | fn call<T>(f: impl FnOnce() -> T) -> T {
+   |    ^^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: function `solve_client` is never used
+   --> crates/vigilode/examples/vr2c_source_aware_line.rs:221:4
+    |
+221 | fn solve_client(
+    |    ^^^^^^^^^^^^
+
+error: the loop variable `j` is used to index `bmag`
+   --> crates/vigilode/examples/vr4b_support/defect.rs:132:22
+    |
+132 |             for j in 0..5 {
+    |                      ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+132 -             for j in 0..5 {
+132 +             for (j, <item>) in bmag.iter_mut().enumerate() {
+    |
+
+error: the loop variable `m` is used to index `weighted`
+   --> crates/vigilode/examples/vr4b_support/defect.rs:142:18
+    |
+142 |         for m in 0..=max_order {
+    |                  ^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+142 -         for m in 0..=max_order {
+142 +         for (m, <item>) in weighted.iter_mut().enumerate().take(max_order + 1) {
+    |
+
+error: the loop variable `j` is used to index `bmag`
+   --> crates/vigilode/examples/vr4b_support/defect.rs:143:22
+    |
+143 |             for j in 0..5 {
+    |                      ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+143 -             for j in 0..5 {
+143 +             for (j, <item>) in bmag.iter().enumerate() {
+    |
+
+error: the loop variable `j` is only used to index `a`
+  --> crates/vigilode/examples/vr4a_support/modal.rs:48:22
+   |
+48 |             for j in k..3 {
+   |                      ^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator
+   |
+48 -             for j in k..3 {
+48 +             for <item> in a.iter_mut().skip(k) {
+   |
+
+error: this function has too many arguments (10/7)
+   --> crates/vigilode/examples/vr4b_joint_retry.rs:324:1
+    |
+324 | / fn joint_check(
+325 | |     ws: &SpatialLocalReplayWorkspace,
+326 | |     u: &[f64],
+327 | |     c: &[f64],
+...   |
+334 | |     out: &mut [f64],
+335 | | ) -> CoreResult<Joint> {
+    | |______________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: stripping a prefix manually
+   --> crates/vigilode/examples/vr2c_source_aware_line.rs:166:47
+    |
+166 |         KrylovStageClient::per_stage_line(op, arm[2..].parse().unwrap(), rule, opts).unwrap()
+    |                                               ^^^^^^^^
+    |
+note: the prefix was tested here
+   --> crates/vigilode/examples/vr2c_source_aware_line.rs:165:12
+    |
+165 |     } else if arm.starts_with("LP") {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#manual_strip
+    = note: `-D clippy::manual-strip` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_strip)]`
+help: try using the `strip_prefix` method
+    |
+165 ~     } else if let Some(<stripped>) = arm.strip_prefix("LP") {
+166 ~         KrylovStageClient::per_stage_line(op, <stripped>.parse().unwrap(), rule, opts).unwrap()
+    |
+
+error: could not compile `vigilode` (example "vr4b_joint_retry") due to 27 previous errors
+error: this function has too many arguments (8/7)
+   --> crates/vigilode/examples/vr2c_source_aware_line.rs:221:1
+    |
+221 | / fn solve_client(
+222 | |     p: &OdeProblem,
+223 | |     cl: KrylovStageClient,
+224 | |     span: (f64, f64),
+...   |
+229 | |     c: &Value,
+230 | | ) -> Run {
+    | |________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: this function has too many arguments (8/7)
+   --> crates/vigilode/examples/vr2c_source_aware_line.rs:267:1
+    |
+267 | / fn audit_client(
+268 | |     p: &OdeProblem,
+269 | |     cl: KrylovStageClient,
+270 | |     span: (f64, f64),
+...   |
+275 | |     c: &Value,
+276 | | ) -> (Run, Value) {
+    | |_________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: could not compile `vigilode` (example "vr2c_source_aware_line") due to 5 previous errors
+error: the loop variable `i` is used to index `out`
+  --> crates/vigilode/examples/vr3c_collocation_table_audit.rs:70:22
+   |
+70 |             for i in 0..13 {
+   |                      ^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+   = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+   |
+70 -             for i in 0..13 {
+70 +             for (i, <item>) in out.iter_mut().enumerate().take(13) {
+   |
+
+error: the loop variable `l` is used to index `k`
+   --> crates/vigilode/examples/vr3c_collocation_table_audit.rs:231:18
+    |
+231 |         for l in 0..i {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+231 -         for l in 0..i {
+231 +         for (l, <item>) in k.iter().enumerate().take(i) {
+    |
+
+error: could not compile `vigilode` (example "vr3c_collocation_table_audit") due to 2 previous errors
+error: methods `band`, `exact`, `jac_dense_row_major`, `jac_dense_col_major`, `jac_band_col_major`, and `jac_band_row_major` are never used
+   --> crates/vigilode/examples/../../vigilode-bench/src/model.rs:313:12
+    |
+162 | impl Model {
+    | ---------- methods in this implementation
+...
+313 |     pub fn band(&self) -> (usize, usize) {
+    |            ^^^^
+...
+346 |     pub fn exact(&self, t: f64) -> Option<Vec<f64>> {
+    |            ^^^^^
+...
+689 |     pub fn jac_dense_row_major(&self, _t: f64, y: &[f64], out: &mut [f64]) {
+    |            ^^^^^^^^^^^^^^^^^^^
+...
+698 |     pub fn jac_dense_col_major(&self, _t: f64, y: &[f64], ld: usize, out: &mut [f64]) {
+    |            ^^^^^^^^^^^^^^^^^^^
+...
+710 |     pub fn jac_band_col_major(
+    |            ^^^^^^^^^^^^^^^^^^
+...
+735 |     pub fn jac_band_row_major(&self, _t: f64, y: &[f64], ml: usize, mu: usize, out: &mut [f64]) {
+    |            ^^^^^^^^^^^^^^^^^^
+
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> crates/vigilode/examples/mid_adversarial_native.rs:287:31
+    |
+287 |                 let mut prev: Vec<Option<(Value, Vec<Vec<f64>>, model::CallbackCounts)>> =
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+    = note: `-D clippy::type-complexity` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: could not compile `vigilode` (example "mid_adversarial_native") due to 20 previous errors
+error: the loop variable `k` is used to index `Y0`
+  --> crates/vigilode/examples/rdi_h1.rs:78:22
+   |
+78 |             for k in 0..2 {
+   |                      ^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+   = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+   |
+78 -             for k in 0..2 {
+78 +             for (k, <item>) in Y0.iter().enumerate() {
+   |
+
+error: could not compile `vigilode` (example "rdi_h1") due to 1 previous error
+error: the loop variable `i` is used to index `beta`
+   --> crates/vigilode/examples/rdi_p2.rs:125:14
+    |
+125 |     for i in 0..5 {
+    |              ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+125 -     for i in 0..5 {
+125 +     for (i, <item>) in beta.iter_mut().enumerate() {
+    |
+
+error: the loop variable `j` is used to index `beta`
+   --> crates/vigilode/examples/rdi_p2.rs:126:18
+    |
+126 |         for j in 0..i {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+126 -         for j in 0..i {
+126 +         for (j, <item>) in beta.iter_mut().enumerate().take(i) {
+    |
+
+error: could not compile `vigilode` (example "rdi_p2") due to 58 previous errors
+error: this function has too many arguments (8/7)
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/cases.rs:226:1
+    |
+226 | / fn push_periodic_2d_block_csc(
+227 | |     nx: usize,
+228 | |     ny: usize,
+229 | |     diff: f64,
+...   |
+234 | |     values: &mut Vec<f64>,
+235 | | ) {
+    | |_^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: very complex type used. Consider factoring parts into `type` definitions
+    --> crates/vigilode/tests/../examples/imex_adversarial_bench/cases.rs:1661:25
+     |
+1661 |         let apply_l_fn: Arc<dyn Fn(f64, &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync> =
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+     = note: `-D clippy::type-complexity` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: float has excessive precision
+  --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:48:18
+   |
+48 |     c_imp: [0.0, 0.87173304301691801, 0.59999999999999998, 1.0],
+   |                  ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+   = note: `-D clippy::excessive-precision` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::excessive_precision)]`
+help: consider changing the type or truncating it to
+   |
+48 -     c_imp: [0.0, 0.87173304301691801, 0.59999999999999998, 1.0],
+48 +     c_imp: [0.0, 0.871_733_043_016_918, 0.59999999999999998, 1.0],
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:48:39
+   |
+48 |     c_imp: [0.0, 0.87173304301691801, 0.59999999999999998, 1.0],
+   |                                       ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+48 -     c_imp: [0.0, 0.87173304301691801, 0.59999999999999998, 1.0],
+48 +     c_imp: [0.0, 0.87173304301691801, 0.6, 1.0],
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:49:18
+   |
+49 |     c_exp: [0.0, 0.87173304301691801, 0.59999999999999998, 1.0],
+   |                  ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+49 -     c_exp: [0.0, 0.87173304301691801, 0.59999999999999998, 1.0],
+49 +     c_exp: [0.0, 0.871_733_043_016_918, 0.59999999999999998, 1.0],
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:49:39
+   |
+49 |     c_exp: [0.0, 0.87173304301691801, 0.59999999999999998, 1.0],
+   |                                       ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+49 -     c_exp: [0.0, 0.87173304301691801, 0.59999999999999998, 1.0],
+49 +     c_exp: [0.0, 0.87173304301691801, 0.6, 1.0],
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:54:13
+   |
+54 |             0.25764824606642722,
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+54 -             0.25764824606642722,
+54 +             0.257_648_246_066_427_2,
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:55:14
+   |
+55 |             -0.093514767574886248,
+   |              ^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+55 -             -0.093514767574886248,
+55 +             -0.093_514_767_574_886_25,
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:61:14
+   |
+61 |             -0.59529747357695495,
+   |              ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+61 -             -0.59529747357695495,
+61 +             -0.595_297_473_576_955,
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:62:13
+   |
+62 |             0.97178992772177208,
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+62 -             0.97178992772177208,
+62 +             0.971_789_927_721_772_1,
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:68:10
+   |
+68 |         [0.87173304301691801, 0.0, 0.0, 0.0],
+   |          ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+68 -         [0.87173304301691801, 0.0, 0.0, 0.0],
+68 +         [0.871_733_043_016_918, 0.0, 0.0, 0.0],
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:69:10
+   |
+69 |         [0.52758901197630037, 0.072410988023699593, 0.0, 0.0],
+   |          ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+69 -         [0.52758901197630037, 0.072410988023699593, 0.0, 0.0],
+69 +         [0.527_589_011_976_300_4, 0.072410988023699593, 0.0, 0.0],
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:69:31
+   |
+69 |         [0.52758901197630037, 0.072410988023699593, 0.0, 0.0],
+   |                               ^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+69 -         [0.52758901197630037, 0.072410988023699593, 0.0, 0.0],
+69 +         [0.52758901197630037, 0.072_410_988_023_699_6, 0.0, 0.0],
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:71:13
+   |
+71 |             0.39909600767607012,
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+71 -             0.39909600767607012,
+71 +             0.399_096_007_676_070_1,
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:72:14
+   |
+72 |             -0.43755765461351942,
+   |              ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+72 -             -0.43755765461351942,
+72 +             -0.437_557_654_613_519_4,
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:79:10
+   |
+79 |         -0.59529747357695495,
+   |          ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+79 -         -0.59529747357695495,
+79 +         -0.595_297_473_576_955,
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:80:9
+   |
+80 |         0.97178992772177208,
+   |         ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+80 -         0.97178992772177208,
+80 +         0.971_789_927_721_772_1,
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:86:9
+   |
+86 |         0.86872500252038753,
+   |         ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+86 -         0.86872500252038753,
+86 +         0.868_725_002_520_387_5,
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:87:9
+   |
+87 |         0.40169697514116243,
+   |         ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+87 -         0.40169697514116243,
+87 +         0.401_696_975_141_162_4,
+   |
+
+error: float has excessive precision
+  --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:99:9
+   |
+99 |         0.40999999999999998,
+   |         ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+   |
+99 -         0.40999999999999998,
+99 +         0.41,
+   |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:102:9
+    |
+102 |         0.92000000000000004,
+    |         ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+102 -         0.92000000000000004,
+102 +         0.92,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:103:9
+    |
+103 |         0.23999999999999999,
+    |         ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+103 -         0.23999999999999999,
+103 +         0.24,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:104:9
+    |
+104 |         0.59999999999999998,
+    |         ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+104 -         0.59999999999999998,
+104 +         0.6,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:109:9
+    |
+109 |         0.40999999999999998,
+    |         ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+109 -         0.40999999999999998,
+109 +         0.41,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:112:9
+    |
+112 |         0.92000000000000004,
+    |         ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+112 -         0.92000000000000004,
+112 +         0.92,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:113:9
+    |
+113 |         0.23999999999999999,
+    |         ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+113 -         0.23999999999999999,
+113 +         0.24,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:114:9
+    |
+114 |         0.59999999999999998,
+    |         ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+114 -         0.59999999999999998,
+114 +         0.6,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:131:13
+    |
+131 |             0.073899440792006915,
+    |             ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+131 -             0.073899440792006915,
+131 +             0.073_899_440_792_006_92,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:133:14
+    |
+133 |             -0.080748954099503292,
+    |              ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+133 -             -0.080748954099503292,
+133 +             -0.080_748_954_099_503_29,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:141:13
+    |
+141 |             0.29921811830801498,
+    |             ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+141 -             0.29921811830801498,
+141 +             0.299_218_118_308_015,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:154:14
+    |
+154 |             -0.22170196800245401,
+    |              ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+154 -             -0.22170196800245401,
+154 +             -0.221_701_968_002_454,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:155:14
+    |
+155 |             -0.0075937452251744813,
+    |              ^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+155 -             -0.0075937452251744813,
+155 +             -0.007_593_745_225_174_481,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:165:14
+    |
+165 |             -0.036124916205265319,
+    |              ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+165 -             -0.036124916205265319,
+165 +             -0.036_124_916_205_265_32,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:166:14
+    |
+166 |             -0.54553377422388716,
+    |              ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+166 -             -0.54553377422388716,
+166 +             -0.545_533_774_223_887_2,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:176:14
+    |
+176 |             -2.0705877079565589,
+    |              ^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+176 -             -2.0705877079565589,
+176 +             -2.070_587_707_956_559,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:177:13
+    |
+177 |             0.76287524702518661,
+    |             ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+177 -             0.76287524702518661,
+177 +             0.762_875_247_025_186_6,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:186:13
+    |
+186 |             0.082394376672570227,
+    |             ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+186 -             0.082394376672570227,
+186 +             0.082_394_376_672_570_23,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:197:13
+    |
+197 |             0.075527407662734677,
+    |             ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+197 -             0.075527407662734677,
+197 +             0.075_527_407_662_734_68,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:215:13
+    |
+215 |             0.40294451783476792,
+    |             ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+215 -             0.40294451783476792,
+215 +             0.402_944_517_834_767_9,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:227:13
+    |
+227 |             7.2304686798580153,
+    |             ^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+227 -             7.2304686798580153,
+227 +             7.230_468_679_858_015,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:228:14
+    |
+228 |             -7.8446071229424232,
+    |              ^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+228 -             -7.8446071229424232,
+228 +             -7.844_607_122_942_423,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:237:14
+    |
+237 |             -6.3894386455592986,
+    |              ^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+237 -             -6.3894386455592986,
+237 +             -6.389_438_645_559_299,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:239:13
+    |
+239 |             0.094666234325682705,
+    |             ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+239 -             0.094666234325682705,
+239 +             0.094_666_234_325_682_7,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:240:14
+    |
+240 |             -7.2111573276528604,
+    |              ^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+240 -             -7.2111573276528604,
+240 +             -7.211_157_327_652_86,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:251:10
+    |
+251 |         -2.0705877079565589,
+    |          ^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+251 -         -2.0705877079565589,
+251 +         -2.070_587_707_956_559,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:252:9
+    |
+252 |         0.76287524702518661,
+    |         ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+252 -         0.76287524702518661,
+252 +         0.762_875_247_025_186_6,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:253:9
+    |
+253 |         0.20499999999999999,
+    |         ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+253 -         0.20499999999999999,
+253 +         0.205,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:259:9
+    |
+259 |         2.4071628799997749,
+    |         ^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+259 -         2.4071628799997749,
+259 +         2.407_162_879_999_775,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:262:9
+    |
+262 |         0.77956562242499827,
+    |         ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+262 -         0.77956562242499827,
+262 +         0.779_565_622_424_998_3,
+    |
+
+error: float has excessive precision
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:295:23
+    |
+295 | const SSP3_ETA: f64 = 0.12915286960589581;
+    |                       ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+295 - const SSP3_ETA: f64 = 0.12915286960589581;
+295 + const SSP3_ETA: f64 = 0.129_152_869_605_895_8;
+    |
+
+error: this function has too many arguments (10/7)
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:429:1
+    |
+429 | / fn emit_schedule_interval(
+430 | |     times: &[f64],
+431 | |     idx: &mut usize,
+432 | |     t_old: f64,
+...   |
+439 | |     out_states: &mut [f64],
+440 | | ) {
+    | |_^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: this `if` statement can be collapsed
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:929:21
+    |
+929 | /                     if use_quartic {
+930 | |                         if let Err(e) = self
+931 | |                             .prepare_quartic_correction(problem, linear, t, trial_h, &mut counters)
+932 | |                             .and_then(|()| {
+...   |
+944 | |                     }
+    | |_____________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#collapsible_if
+    = note: `-D clippy::collapsible-if` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+    |
+929 ~                     if use_quartic
+930 ~                         && let Err(e) = self
+931 |                             .prepare_quartic_correction(problem, linear, t, trial_h, &mut counters)
+...
+942 |                             break;
+943 ~                         }
+    |
+
+error: this `if` statement can be collapsed
+    --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:1119:13
+     |
+1119 | /             if use_quartic {
+1120 | |                 if let Err(e) = self
+1121 | |                     .prepare_quartic_correction(problem, linear, t, step_h, &mut counters)
+1122 | |                     .and_then(|()| {
+...    |
+1135 | |             }
+     | |_____________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#collapsible_if
+help: collapse nested if block
+     |
+1119 ~             if use_quartic
+1120 ~                 && let Err(e) = self
+1121 |                     .prepare_quartic_correction(problem, linear, t, step_h, &mut counters)
+ ...
+1133 |                     });
+1134 ~                 }
+     |
+
+error: the loop variable `k` is used to index `l_ref`
+    --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:1339:26
+     |
+1339 |                 for k in 0..n {
+     |                          ^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+     = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+     |
+1339 -                 for k in 0..n {
+1339 +                 for (k, <item>) in l_ref.iter().enumerate().take(n) {
+     |
+
+error: the loop variable `k` is used to index `l_ref`
+    --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:1394:26
+     |
+1394 |                 for k in 0..n {
+     |                          ^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+     |
+1394 -                 for k in 0..n {
+1394 +                 for (k, <item>) in l_ref.iter().enumerate().take(n) {
+     |
+
+error: very complex type used. Consider factoring parts into `type` definitions
+    --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:1508:14
+     |
+1508 |     apply_l: &'a (dyn Fn(f64, &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync),
+     |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+
+error: the loop variable `i` is used to index `b`
+   --> crates/vigilode/tests/imex_adversarial_peer_contracts.rs:151:14
+    |
+151 |     for i in 0..S {
+    |              ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+151 -     for i in 0..S {
+151 +     for (i, <item>) in b.iter().enumerate().take(S) {
+    |
+
+error: the loop variable `j` is used to index `b`
+   --> crates/vigilode/tests/imex_adversarial_peer_contracts.rs:183:22
+    |
+183 |             for j in 0..S {
+    |                      ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+183 -             for j in 0..S {
+183 +             for (j, <item>) in b.iter().enumerate().take(S) {
+    |
+
+error: the loop variable `j` is used to index `x`
+   --> crates/vigilode/tests/imex_adversarial_peer_contracts.rs:195:26
+    |
+195 |                 for j in 0..i {
+    |                          ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+195 -                 for j in 0..i {
+195 +                 for (j, <item>) in x.iter().enumerate().take(i) {
+    |
+
+error: the loop variable `k` is used to index `c`
+   --> crates/vigilode/tests/imex_adversarial_peer_contracts.rs:254:26
+    |
+254 |                 for k in 0..8 {
+    |                          ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+254 -                 for k in 0..8 {
+254 +                 for (k, <item>) in c.iter().enumerate().take(8) {
+    |
+
+error: the loop variable `i` is used to index `b`
+   --> crates/vigilode/tests/imex_adversarial_peer_contracts.rs:271:18
+    |
+271 |         for i in 0..8 {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+271 -         for i in 0..8 {
+271 +         for (i, <item>) in b.iter().enumerate().take(8) {
+    |
+
+error: the loop variable `l` is used to index `c`
+   --> crates/vigilode/tests/imex_adversarial_peer_contracts.rs:274:30
+    |
+274 |                     for l in 0..8 {
+    |                              ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+274 -                     for l in 0..8 {
+274 +                     for (l, <item>) in c.iter().enumerate().take(8) {
+    |
+
+error: could not compile `vigilode` (test "imex_adversarial_peer_contracts") due to 62 previous errors
+error: function `add` is never used
+  --> crates/vigilode/examples/rdi_profile/instrumentation.rs:49:4
+   |
+49 | fn add(field: usize, value: u64) {
+   |    ^^^
+
+error: struct `CountingAllocator` is never constructed
+  --> crates/vigilode/examples/rdi_profile/instrumentation.rs:55:12
+   |
+55 | pub struct CountingAllocator;
+   |            ^^^^^^^^^^^^^^^^^
+
+error: manual implementation of `.is_multiple_of()`
+   --> crates/vigilode/examples/dual_g1_krylov.rs:223:37
+    |
+223 |             y0.push(0.1 + bump + if parity % 2 == 0 { 0.03 } else { -0.03 });
+    |                                     ^^^^^^^^^^^^^^^ help: replace with: `parity.is_multiple_of(2)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#manual_is_multiple_of
+    = note: `-D clippy::manual-is-multiple-of` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_is_multiple_of)]`
+
+error: the loop variable `j` is used to index `y`
+   --> crates/vigilode/examples/dual_g1_krylov.rs:706:22
+    |
+706 |             for j in 0..self.n {
+    |                      ^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+    = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+    |
+706 -             for j in 0..self.n {
+706 +             for (j, <item>) in y.iter().enumerate().take(self.n) {
+    |
+
+error: the loop variable `j` is used to index `v`
+   --> crates/vigilode/examples/dual_g1_krylov.rs:719:22
+    |
+719 |             for j in 0..self.n {
+    |                      ^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+719 -             for j in 0..self.n {
+719 +             for (j, <item>) in v.iter().enumerate().take(self.n) {
+    |
+
+error: large size difference between variants
+   --> crates/vigilode/examples/dual_g1_krylov.rs:735:1
+    |
+735 | / enum CaseSpec {
+736 | |     S04(Arc<S04Grid>),
+    | |     ----------------- the second-largest variant contains at least 8 bytes
+737 | |     GTrain(Arc<GTrainModel>),
+738 | |     Analytic(AnalyticModel),
+    | |     ----------------------- the largest variant contains at least 664 bytes
+739 | | }
+    | |_^ the entire enum is at least 664 bytes
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#large_enum_variant
+    = note: `-D clippy::large-enum-variant` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::large_enum_variant)]`
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+    |
+738 -     Analytic(AnalyticModel),
+738 +     Analytic(Box<AnalyticModel>),
+    |
+
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> crates/vigilode/examples/dual_g1_krylov.rs:854:31
+    |
+854 |                   let df_dt_cb: Option<
+    |  _______________________________^
+855 | |                     Arc<dyn Fn(f64, &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync>,
+856 | |                 > = if auto {
+    | |_________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+    = note: `-D clippy::type-complexity` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: could not compile `vigilode` (example "dual_g1_krylov") due to 5 previous errors
+error: could not compile `vigilode` (example "rdi_profile") due to 65 previous errors
+error: could not compile `vigilode` (example "rdi_evo_wave02") due to 58 previous errors
+error: could not compile `vigilode` (example "rdi_evo_wave01_alloc") due to 61 previous errors
+error: very complex type used. Consider factoring parts into `type` definitions
+  --> crates/vigilode/tests/event_transaction_portfolio.rs:35:6
+   |
+35 |   ) -> (
+   |  ______^
+36 | |     Problem,
+37 | |     Vec<f64>,
+38 | |     f64,
+...  |
+43 | |     Count,
+44 | | ) {
+   | |_^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+   = note: `-D clippy::type-complexity` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: could not compile `vigilode` (test "event_transaction_portfolio") due to 1 previous error
+error: the loop variable `i` is used to index `out`
+  --> crates/vigilode/examples/vr3b_frozen_table_audit.rs:55:22
+   |
+55 |             for i in 0..table::N {
+   |                      ^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+   = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+   |
+55 -             for i in 0..table::N {
+55 +             for (i, <item>) in out.iter_mut().enumerate().take(table::N) {
+   |
+
+error: the loop variable `l` is used to index `k`
+   --> crates/vigilode/examples/vr3b_frozen_table_audit.rs:229:18
+    |
+229 |         for l in 0..i {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+229 -         for l in 0..i {
+229 +         for (l, <item>) in k.iter().enumerate().take(i) {
+    |
+
+error: could not compile `vigilode` (example "vr3b_frozen_table_audit") due to 2 previous errors
+error: value assigned to `counters` is never read
+   --> crates/vigilode/examples/rdi_h2.rs:328:24
+    |
+328 |     let mut counters = WorkCounters::default();
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `-D unused-assignments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(unused_assignments)]`
+
+error: value assigned to `attempts` is never read
+   --> crates/vigilode/examples/rdi_h2.rs:332:24
+    |
+332 |     let mut attempts = 0;
+    |                        ^
+    |
+    = help: maybe it is overwritten before being read?
+
+error: value assigned to `accepted` is never read
+   --> crates/vigilode/examples/rdi_h2.rs:333:24
+    |
+333 |     let mut accepted = 0;
+    |                        ^
+    |
+    = help: maybe it is overwritten before being read?
+
+error: value assigned to `rejected` is never read
+   --> crates/vigilode/examples/rdi_h2.rs:334:24
+    |
+334 |     let mut rejected = 0;
+    |                        ^
+    |
+    = help: maybe it is overwritten before being read?
+
+error: could not compile `vigilode` (example "rdi_h2") due to 60 previous errors
+error: unused import: `CoreError`
+ --> crates/vigilode/examples/vr3a_step_alloc.rs:2:20
+  |
+2 | use rodas5p_core::{CoreError, WorkCounters};
+  |                    ^^^^^^^^^
+  |
+  = note: `-D unused-imports` implied by `-D warnings`
+  = help: to override `-D warnings` add `#[allow(unused_imports)]`
+
+error: unused imports: `hint::black_box` and `time::Instant`
+  --> crates/vigilode/examples/vr3a_step_alloc.rs:14:5
+   |
+14 |     hint::black_box,
+   |     ^^^^^^^^^^^^^^^
+...
+19 |     time::Instant,
+   |     ^^^^^^^^^^^^^
+
+error: function `ints` is never used
+  --> crates/vigilode/examples/vr3a_step_alloc.rs:79:4
+   |
+79 | fn ints(c: &Value, k: &str) -> Vec<usize> {
+   |    ^^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: function `error` is never used
+   --> crates/vigilode/examples/vr3a_step_alloc.rs:189:4
+    |
+189 | fn error(y: &[f64], r: &[f64]) -> f64 {
+    |    ^^^^^
+
+error: function `normdiff` is never used
+   --> crates/vigilode/examples/vr3a_step_alloc.rs:195:4
+    |
+195 | fn normdiff(y: &[f64], r: &[f64]) -> f64 {
+    |    ^^^^^^^^
+
+error: function `state` is never used
+   --> crates/vigilode/examples/vr3a_step_alloc.rs:202:4
+    |
+202 | fn state(r: &Rodas5pMfFastResult) -> &[f64] {
+    |    ^^^^^
+
+error: function `exact_bits` is never used
+   --> crates/vigilode/examples/vr3a_step_alloc.rs:205:4
+    |
+205 | fn exact_bits(a: &[f64], b: &[f64]) -> bool {
+    |    ^^^^^^^^^^
+
+error: struct `Run` is never constructed
+   --> crates/vigilode/examples/vr3a_step_alloc.rs:209:8
+    |
+209 | struct Run {
+    |        ^^^
+
+error: function `row` is never used
+   --> crates/vigilode/examples/vr3a_step_alloc.rs:214:4
+    |
+214 | fn row(
+    |    ^^^
+
+error: function `same` is never used
+   --> crates/vigilode/examples/vr3a_step_alloc.rs:254:4
+    |
+254 | fn same(a: &Run, b: &Run) -> bool {
+    |    ^^^^
+
+error: function `peer` is never used
+   --> crates/vigilode/examples/vr3a_step_alloc.rs:274:4
+    |
+274 | fn peer(
+    |    ^^^^
+
+error: function `run` is never used
+   --> crates/vigilode/examples/vr3a_step_alloc.rs:404:4
+    |
+404 | fn run(p: &OdeProblem, c: &Value, y: &[f64], tol: f64, arm: &str) -> Run {
+    |    ^^^
+
+error: function `fixed` is never used
+   --> crates/vigilode/examples/vr3a_step_alloc.rs:469:4
+    |
+469 | fn fixed(p: &OdeProblem, c: &Value, y0: &[f64], n: usize, arm: &str) -> Run {
+    |    ^^^^^
+
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> crates/vigilode/examples/vr3a_step_alloc.rs:115:17
+    |
+115 |     let action: Arc<dyn Fn(&[f64], &mut [f64]) + Send + Sync> = match id {
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+    = note: `-D clippy::type-complexity` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: this function has too many arguments (10/7)
+   --> crates/vigilode/examples/vr3a_step_alloc.rs:214:1
+    |
+214 | / fn row(
+215 | |     c: &Value,
+216 | |     y: Vec<f64>,
+217 | |     tf: f64,
+...   |
+224 | |     stop: Option<String>,
+225 | | ) -> Run {
+    | |________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: could not compile `vigilode` (example "vr3a_step_alloc") due to 15 previous errors
+error: could not compile `vigilode` (example "rdi_evo_wave05") due to 58 previous errors
+error: value assigned to `work` is never read
+   --> crates/vigilode/examples/rdi_validation.rs:642:20
+    |
+642 |     let mut work = WorkCounters::default();
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `-D unused-assignments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(unused_assignments)]`
+
+error: value assigned to `success` is never read
+   --> crates/vigilode/examples/rdi_validation.rs:643:23
+    |
+643 |     let mut success = false;
+    |                       ^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+
+error: value assigned to `message` is never read
+   --> crates/vigilode/examples/rdi_validation.rs:644:23
+    |
+644 |     let mut message = String::new();
+    |                       ^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+
+error: value assigned to `attempts` is never read
+   --> crates/vigilode/examples/rdi_validation.rs:645:24
+    |
+645 |     let mut attempts = 0;
+    |                        ^
+    |
+    = help: maybe it is overwritten before being read?
+
+error: value assigned to `accepted` is never read
+   --> crates/vigilode/examples/rdi_validation.rs:646:24
+    |
+646 |     let mut accepted = 0;
+    |                        ^
+    |
+    = help: maybe it is overwritten before being read?
+
+error: value assigned to `rejected` is never read
+   --> crates/vigilode/examples/rdi_validation.rs:647:24
+    |
+647 |     let mut rejected = 0;
+    |                        ^
+    |
+    = help: maybe it is overwritten before being read?
+
+error: the loop variable `i` is used to index `rows`
+   --> crates/vigilode/examples/rdi_validation.rs:358:14
+    |
+358 |     for i in 0..n {
+    |              ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+358 -     for i in 0..n {
+358 +     for (i, <item>) in rows.iter_mut().enumerate().take(n) {
+    |
+
+error: the loop variable `i` is used to index `patrows`
+   --> crates/vigilode/examples/rdi_validation.rs:427:14
+    |
+427 |     for i in 0..n {
+    |              ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+427 -     for i in 0..n {
+427 +     for (i, <item>) in patrows.iter_mut().enumerate().take(n) {
+    |
+
+error: could not compile `vigilode` (example "rdi_validation") due to 64 previous errors
+error: the loop variable `i` is used to index `rows`
+   --> crates/vigilode/tests/r2_sphere_crossover.rs:149:14
+    |
+149 |     for i in 0..n {
+    |              ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+    = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+    |
+149 -     for i in 0..n {
+149 +     for (i, <item>) in rows.iter().enumerate().take(n) {
+    |
+
+error: the loop variable `rep` is used to index `times`
+   --> crates/vigilode/tests/r2_sphere_crossover.rs:215:24
+    |
+215 |             for rep in 0..5 {
+    |                        ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+215 -             for rep in 0..5 {
+215 +             for (rep, <item>) in times.iter_mut().enumerate() {
+    |
+
+error: the loop variable `arm` is used to index `saved`
+   --> crates/vigilode/tests/r2_sphere_crossover.rs:233:24
+    |
+233 |             for arm in 0..3 {
+    |                        ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+233 -             for arm in 0..3 {
+233 +             for (arm, <item>) in saved.iter().enumerate() {
+    |
+
+error: redundant pattern matching, consider using `is_some()`
+   --> crates/vigilode/tests/r2_sphere_crossover.rs:264:21
+    |
+264 |             assert!(matches!(arms[0]["driver_work"].as_object(), Some(_)));
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `arms[0]["driver_work"].as_object().is_some()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#redundant_pattern_matching
+    = note: `-D clippy::redundant-pattern-matching` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::redundant_pattern_matching)]`
+
+error: could not compile `vigilode` (test "r2_sphere_crossover") due to 4 previous errors
+error: unused imports: `SpatialAdjointBatchWorkspace`, `SpatialAdjointRoute`, and `SpatialBatchPlan`
+  --> crates/vigilode/examples/vr4b_signed_defect.rs:18:20
+   |
+18 |     DiffusionGrid, SpatialAdjointBatchWorkspace, SpatialAdjointRoute, SpatialAdjointWork,
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^
+19 |     SpatialBatchPlan, SpatialRows,
+   |     ^^^^^^^^^^^^^^^^
+   |
+   = note: `-D unused-imports` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(unused_imports)]`
+
+error: function `moments` is never used
+  --> crates/vigilode/examples/vr4b_support/defect.rs:15:8
+   |
+15 | pub fn moments(r: &[Iv; 5], j: usize) -> CoreResult<Iv> {
+   |        ^^^^^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: could not compile `vigilode` (example "rdi_evo_wave05_alloc") due to 58 previous errors
+error: could not compile `vigilode` (example "vr4b_signed_defect") due to 13 previous errors
+error: unused imports: `CoreResult` and `rodas5p_coefficients`
+ --> crates/vigilode/examples/vr2c_cache_parity.rs:2:20
+  |
+2 | use rodas5p_core::{CoreResult, WorkCounters, rodas5p_coefficients};
+  |                    ^^^^^^^^^^                ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `-D unused-imports` implied by `-D warnings`
+  = help: to override `-D warnings` add `#[allow(unused_imports)]`
+
+error: unused import: `hint::black_box`
+  --> crates/vigilode/examples/vr2c_cache_parity.rs:15:5
+   |
+15 |     hint::black_box,
+   |     ^^^^^^^^^^^^^^^
+
+error: unused import: `StageLinearSystem`
+  --> crates/vigilode/examples/vr2c_cache_parity.rs:10:5
+   |
+10 |     StageLinearSystem, integrate_rodas5p_fast_client_observed_with_atol,
+   |     ^^^^^^^^^^^^^^^^^
+
+error: could not compile `vigilode` (example "rdi_evo_cost_alloc") due to 58 previous errors
+error: static `CALLBACK_ALLOC` is never used
+  --> crates/vigilode/examples/vr2c_cache_parity.rs:32:8
+   |
+32 | static CALLBACK_ALLOC: AtomicU64 = AtomicU64::new(0);
+   |        ^^^^^^^^^^^^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: function `measure` is never used
+  --> crates/vigilode/examples/vr2c_cache_parity.rs:58:4
+   |
+58 | fn measure<T>(f: impl FnOnce() -> T) -> (T, Value) {
+   |    ^^^^^^^
+
+error: function `call` is never used
+  --> crates/vigilode/examples/vr2c_cache_parity.rs:70:4
+   |
+70 | fn call<T>(f: impl FnOnce() -> T) -> T {
+   |    ^^^^
+
+error: function `work` is never used
+   --> crates/vigilode/examples/vr2c_cache_parity.rs:125:4
+    |
+125 | fn work(p: &OdeProblem, _a: &str, ls: bool) -> Rodas5pMfFastWorkspace {
+    |    ^^^^
+
+error: function `normdiff` is never used
+   --> crates/vigilode/examples/vr2c_cache_parity.rs:145:4
+    |
+145 | fn normdiff(y: &[f64], r: &[f64]) -> f64 {
+    |    ^^^^^^^^
+
+error: function `state` is never used
+   --> crates/vigilode/examples/vr2c_cache_parity.rs:152:4
+    |
+152 | fn state(r: &Rodas5pMfFastResult) -> &[f64] {
+    |    ^^^^^
+
+error: function `from_p1` is never used
+   --> crates/vigilode/examples/vr2c_cache_parity.rs:193:4
+    |
+193 | fn from_p1(r: Rodas5pMfFastResult, w: &Rodas5pMfFastWorkspace, c: &Value) -> Run {
+    |    ^^^^^^^
+
+error: function `audit_p1` is never used
+   --> crates/vigilode/examples/vr2c_cache_parity.rs:237:4
+    |
+237 | fn audit_p1(
+    |    ^^^^^^^^
+
+error: stripping a prefix manually
+   --> crates/vigilode/examples/vr2c_cache_parity.rs:166:47
+    |
+166 |         KrylovStageClient::per_stage_line(op, arm[2..].parse().unwrap(), rule, opts).unwrap()
+    |                                               ^^^^^^^^
+    |
+note: the prefix was tested here
+   --> crates/vigilode/examples/vr2c_cache_parity.rs:165:12
+    |
+165 |     } else if arm.starts_with("LP") {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#manual_strip
+    = note: `-D clippy::manual-strip` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_strip)]`
+help: try using the `strip_prefix` method
+    |
+165 ~     } else if let Some(<stripped>) = arm.strip_prefix("LP") {
+166 ~         KrylovStageClient::per_stage_line(op, <stripped>.parse().unwrap(), rule, opts).unwrap()
+    |
+
+error: this function has too many arguments (8/7)
+   --> crates/vigilode/examples/vr2c_cache_parity.rs:221:1
+    |
+221 | / fn solve_client(
+222 | |     p: &OdeProblem,
+223 | |     cl: KrylovStageClient,
+224 | |     span: (f64, f64),
+...   |
+229 | |     c: &Value,
+230 | | ) -> Run {
+    | |________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: this function has too many arguments (8/7)
+   --> crates/vigilode/examples/vr2c_cache_parity.rs:267:1
+    |
+267 | / fn audit_client(
+268 | |     p: &OdeProblem,
+269 | |     cl: KrylovStageClient,
+270 | |     span: (f64, f64),
+...   |
+275 | |     c: &Value,
+276 | | ) -> (Run, Value) {
+    | |_________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: function `call` is never used
+  --> crates/vigilode/examples/vr5b_math_routes.rs:71:4
+   |
+71 | fn call<T>(f: impl FnOnce() -> T) -> T {
+   |    ^^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: could not compile `vigilode` (example "vr2c_cache_parity") due to 14 previous errors
+error: could not compile `vigilode` (example "vr5b_math_routes") due to 1 previous error
+error: unused import: `ModePlan`
+ --> crates/vigilode/examples/vr4a_ring_quotient.rs:4:13
+  |
+4 | use modal::{ModePlan, Z, midpoint_bound};
+  |             ^^^^^^^^
+  |
+  = note: `-D unused-imports` implied by `-D warnings`
+  = help: to override `-D warnings` add `#[allow(unused_imports)]`
+
+error: unused import: `rodas5p_integrators::MfStageSolvePolicy`
+ --> crates/vigilode/examples/vr4a_ring_quotient.rs:6:5
+  |
+6 | use rodas5p_integrators::MfStageSolvePolicy;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: unused imports: `Atol`, `Options`, `Tier`, and `VigilODE`
+  --> crates/vigilode/examples/vr4a_ring_quotient.rs:19:16
+   |
+19 | use vigilode::{Atol, Options, Tier, VigilODE};
+   |                ^^^^  ^^^^^^^  ^^^^  ^^^^^^^^
+
+error: fields `basis`, `direction`, and `rhs` are never read
+  --> crates/vigilode/examples/vr4a_ring_quotient.rs:83:5
+   |
+82 | struct Input {
+   |        ----- fields in this struct
+83 |     basis: [Vec<f64>; 3],
+   |     ^^^^^
+...
+86 |     direction: Vec<f64>,
+   |     ^^^^^^^^^
+87 |     rhs: Vec<f64>,
+   |     ^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: the loop variable `j` is used to index `out`
+   --> crates/vigilode/examples/vr4a_ring_quotient.rs:338:18
+    |
+338 |         for j in 0..k {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+338 -         for j in 0..k {
+338 +         for (j, <item>) in out.iter_mut().enumerate().take(k) {
+    |
+
+error: could not compile `vigilode` (example "vr4a_ring_quotient") due to 15 previous errors
+error: could not compile `vigilode` (example "rdi_t2") due to 56 previous errors
+error: this function has too many arguments (10/7)
+   --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:429:1
+    |
+429 | / fn emit_schedule_interval(
+430 | |     times: &[f64],
+431 | |     idx: &mut usize,
+432 | |     t_old: f64,
+...   |
+439 | |     out_states: &mut [f64],
+440 | | ) {
+    | |_^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: very complex type used. Consider factoring parts into `type` definitions
+    --> crates/vigilode/tests/../examples/imex_adversarial_bench/peers.rs:1508:14
+     |
+1508 |     apply_l: &'a (dyn Fn(f64, &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync),
+     |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+     = note: `-D clippy::type-complexity` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: could not compile `vigilode` (test "imex_peer_dense_contracts") due to 54 previous errors
+error: for loop over a single element
+   --> crates/vigilode/tests/api_policy_contracts.rs:486:5
+    |
+486 | /     for control in [InteriorError::Enforce] {
+487 | |         let mut opts = options();
+488 | |         opts.interior_error = control;
+489 | |         let mut req = request(OutputRequest::RetainedContinuous);
+...   |
+499 | |         ));
+500 | |     }
+    | |_____^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#single_element_loop
+    = note: `-D clippy::single-element-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::single_element_loop)]`
+help: try
+    |
+486 ~     {
+487 +         let control = InteriorError::Enforce;
+488 +         let mut opts = options();
+489 +         opts.interior_error = control;
+490 +         let mut req = request(OutputRequest::RetainedContinuous);
+491 +         req.interior_error = control;
+492 +         let error = execute_prepared_sparse(&mut cache, &problem, (0.0, 1.0), &[1.0], &opts, &req)
+493 +             .unwrap_err();
+494 +         assert!(matches!(
+495 +             error,
+496 +             ApiPolicyError::Unsupported(ApiRefusal::InteriorControlUnsupported {
+497 +                 family: ApiFamily::PreparedSparse,
+498 +                 ..
+499 +             })
+500 +         ));
+501 +     }
+    |
+
+error: could not compile `vigilode` (test "api_policy_contracts") due to 1 previous error
+error: could not compile `vigilode` (example "vr4a_goal_only") due to 4 previous errors
+error: could not compile `vigilode` (example "rdi_evo_wave03") due to 58 previous errors
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> crates/vigilode/examples/imex_adversarial_bench/main.rs:315:6
+    |
+315 | ) -> Result<(Vec<f64>, usize, usize, usize, u64, WorkRecord), (String, String)> {
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+
+error: this function has too many arguments (10/7)
+   --> crates/vigilode/examples/imex_adversarial_bench/main.rs:304:1
+    |
+304 | / fn run_imex_rosenbrock_dense(
+305 | |     case: &ImexBenchCase,
+306 | |     y0: &[f64],
+307 | |     times: &[f64],
+...   |
+314 | |     cap_s: f64,
+315 | | ) -> Result<(Vec<f64>, usize, usize, usize, u64, WorkRecord), (String, String)> {
+    | |_______________________________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: could not compile `vigilode` (example "imex_adversarial_bench") due to 58 previous errors
+error: function `call` is never used
+  --> crates/vigilode/examples/vr2b_mol_line_stage.rs:70:4
+   |
+70 | fn call<T>(f: impl FnOnce() -> T) -> T {
+   |    ^^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: function `solve_client` is never used
+   --> crates/vigilode/examples/vr2b_mol_line_stage.rs:206:4
+    |
+206 | fn solve_client(
+    |    ^^^^^^^^^^^^
+
+error: this function has too many arguments (8/7)
+   --> crates/vigilode/examples/vr2b_mol_line_stage.rs:206:1
+    |
+206 | / fn solve_client(
+207 | |     p: &OdeProblem,
+208 | |     cl: KrylovStageClient,
+209 | |     span: (f64, f64),
+...   |
+214 | |     c: &Value,
+215 | | ) -> Run {
+    | |________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: this function has too many arguments (8/7)
+   --> crates/vigilode/examples/vr2b_mol_line_stage.rs:252:1
+    |
+252 | / fn audit_client(
+253 | |     p: &OdeProblem,
+254 | |     cl: KrylovStageClient,
+255 | |     span: (f64, f64),
+...   |
+260 | |     c: &Value,
+261 | | ) -> (Run, Value) {
+    | |_________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: could not compile `vigilode` (example "vr2b_mol_line_stage") due to 4 previous errors
+error: unused import: `WorkCounters`
+ --> crates/vigilode/examples/rdi_dense_validation.rs:7:32
+  |
+7 | use rodas5p_core::{CoreResult, WorkCounters};
+  |                                ^^^^^^^^^^^^
+  |
+  = note: `-D unused-imports` implied by `-D warnings`
+  = help: to override `-D warnings` add `#[allow(unused_imports)]`
+
+error: unused imports: `Dopri5Config`, `FrgCompositeConfig`, `FrgCompositeWorkspace`, and `integrate_dopri5_observed`
+  --> crates/vigilode/examples/rdi_dense_validation.rs:10:25
+   |
+10 |     AdaptiveStepConfig, Dopri5Config, FrgCompositeConfig, FrgCompositeWorkspace,
+   |                         ^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^
+...
+13 |     SparseLinearPart, integrate_dopri5_observed,
+   |                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: unused imports: `Atol`, `Options`, and `routing_a2::PreparedSparseCache`
+  --> crates/vigilode/examples/rdi_dense_validation.rs:19:5
+   |
+19 |     Atol, CallbackError, Jacobian, Options, Problem, coloring::SparsityPattern,
+   |     ^^^^                           ^^^^^^^
+20 |     routing_a2::PreparedSparseCache,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: could not compile `vigilode` (example "mid_goal_stress") due to 4 previous errors
+error: fields `full`, `public`, and `pat` are never read
+   --> crates/vigilode/examples/rdi_dense_validation.rs:250:5
+    |
+244 | struct Model {
+    |        ----- fields in this struct
+...
+250 |     full: OdeProblem,
+    |     ^^^^
+251 |     public: Problem,
+    |     ^^^^^^
+...
+256 |     pat: SparsityPattern,
+    |     ^^^
+    |
+    = note: `-D dead-code` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: function `make_krylov` is never used
+   --> crates/vigilode/examples/rdi_dense_validation.rs:557:4
+    |
+557 | fn make_krylov(lp: &SparseLinearPart, transport: bool) -> R<MatrixFreeKrylovImexLinear> {
+    |    ^^^^^^^^^^^
+
+error: the loop variable `i` is used to index `rows`
+   --> crates/vigilode/examples/rdi_dense_validation.rs:358:14
+    |
+358 |     for i in 0..n {
+    |              ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+358 -     for i in 0..n {
+358 +     for (i, <item>) in rows.iter_mut().enumerate().take(n) {
+    |
+
+error: the loop variable `i` is used to index `patrows`
+   --> crates/vigilode/examples/rdi_dense_validation.rs:427:14
+    |
+427 |     for i in 0..n {
+    |              ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+427 -     for i in 0..n {
+427 +     for (i, <item>) in patrows.iter_mut().enumerate().take(n) {
+    |
+
+error: could not compile `vigilode` (example "rdi_dense_validation") due to 63 previous errors
+error: manual `RangeInclusive::contains` implementation
+  --> crates/vigilode/examples/structured_routing_s03.rs:36:20
+   |
+36 |                   && q_scale >= 0.
+   |  ____________________^
+37 | |                 && q_scale <= 64.
+   | |_________________________________^ help: use: `(0. ..=64.).contains(&q_scale)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#manual_range_contains
+   = note: `-D clippy::manual-range-contains` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::manual_range_contains)]`
+
+error: manual `RangeInclusive::contains` implementation
+  --> crates/vigilode/examples/structured_routing_s03.rs:30:13
+   |
+30 | /             k >= 1.
+31 | |                 && k <= 7.
+   | |__________________________^ help: use: `(1. ..=7.).contains(&k)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#manual_range_contains
+
+error: could not compile `vigilode` (example "structured_routing_s03") due to 2 previous errors
+error: function `call` is never used
+  --> crates/vigilode/examples/vr5b_bordered.rs:63:4
+   |
+63 | fn call<T>(f: impl FnOnce() -> T) -> T {
+   |    ^^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: could not compile `vigilode` (example "vr5b_bordered") due to 1 previous error
+error: the loop variable `j` is used to index `out`
+   --> crates/vigilode/examples/mid_certificate_stress.rs:337:18
+    |
+337 |         for j in 0..k {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+337 -         for j in 0..k {
+337 +         for (j, <item>) in out.iter_mut().enumerate().take(k) {
+    |
+
+error: this function has too many arguments (9/7)
+   --> crates/vigilode/examples/mid_certificate_stress.rs:572:5
+    |
+572 | /     fn integrate_suffix(
+573 | |         &mut self,
+574 | |         start: usize,
+575 | |         tol: f64,
+...   |
+581 | |         calls: &mut usize,
+582 | |     ) -> CoreResult<bool> {
+    | |_________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: the loop variable `i` is used to index `cells`
+   --> crates/vigilode/examples/mid_certificate_stress.rs:800:14
+    |
+800 |     for i in 0..k {
+    |              ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+800 -     for i in 0..k {
+800 +     for (i, <item>) in cells.iter().enumerate().take(k) {
+    |
+
+error: could not compile `vigilode` (example "mid_certificate_stress") due to 15 previous errors
+error: could not compile `vigilode` (example "rdi_evo_wave04") due to 58 previous errors
+error: could not compile `vigilode` (example "rdi_evo_wave04_alloc") due to 58 previous errors
+error: value assigned to `receipt` is never read
+    --> crates/vigilode/tests/spatial_adjoint_contracts.rs:4023:27
+     |
+4023 |         let mut receipt = SpatialAdjointWork::default();
+     |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: maybe it is overwritten before being read?
+     = note: `-D unused-assignments` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(unused_assignments)]`
+
+error: value assigned to `rec` is never read
+    --> crates/vigilode/tests/spatial_adjoint_contracts.rs:4603:23
+     |
+4603 |         let mut rec = SpatialAdjointWork::default();
+     |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: maybe it is overwritten before being read?
+
+error: method `add` is never used
+  --> crates/vigilode/tests/spatial_adjoint_contracts.rs:48:8
+   |
+44 | impl Counts {
+   | ----------- method in this implementation
+...
+48 |     fn add(&mut self, o: Self) {
+   |        ^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: struct `LiveHeap` is never constructed
+   --> crates/vigilode/tests/spatial_adjoint_contracts.rs:150:8
+    |
+150 | struct LiveHeap {
+    |        ^^^^^^^^
+
+error: function `measure_live` is never used
+   --> crates/vigilode/tests/spatial_adjoint_contracts.rs:154:4
+    |
+154 | fn measure_live<T>(f: impl FnOnce() -> T) -> (T, Counts, LiveHeap) {
+    |    ^^^^^^^^^^^^
+
+error: the loop variable `k` is only used to index `p`
+   --> crates/vigilode/tests/spatial_adjoint_contracts.rs:682:22
+    |
+682 |             for k in 0..2 {
+    |                      ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+    = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator
+    |
+682 -             for k in 0..2 {
+682 +             for <item> in &p {
+    |
+
+error: this `if` statement can be collapsed
+    --> crates/vigilode/tests/spatial_adjoint_contracts.rs:1413:13
+     |
+1413 | /             if let Ok((v, _)) = &r {
+1414 | |                 if v.observed.success {
+1415 | |                     for _ in 0..3 {
+1416 | |                         let s = std::time::Instant::now();
+...    |
+1427 | |             }
+     | |_____________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#collapsible_if
+     = note: `-D clippy::collapsible-if` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+     |
+1413 ~             if let Ok((v, _)) = &r
+1414 ~                 && v.observed.success {
+1415 |                     for _ in 0..3 {
+ ...
+1425 |                     elapsed = samples[1];
+1426 ~                 }
+     |
+
+error: this `if` statement can be collapsed
+    --> crates/vigilode/tests/spatial_adjoint_contracts.rs:1689:17
+     |
+1689 | /                 if let Ok((r, _)) = &receipts[i].0 {
+1690 | |                     if r.observed.success {
+1691 | |                         let start = std::time::Instant::now();
+1692 | |                         let (v, work) = call(plans[i]).unwrap();
+...    |
+1697 | |                 }
+     | |_________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#collapsible_if
+help: collapse nested if block
+     |
+1689 ~                 if let Ok((r, _)) = &receipts[i].0
+1690 ~                     && r.observed.success {
+1691 |                         let start = std::time::Instant::now();
+ ...
+1695 |                         profiles[i].push(serde_json::to_value(work.residual_profile).unwrap());
+1696 ~                     }
+     |
+
+error: this `if` statement can be collapsed
+    --> crates/vigilode/tests/spatial_adjoint_contracts.rs:2019:17
+     |
+2019 | /                 if let Ok((r, _)) = &receipts[i].0 {
+2020 | |                     if r.observed.success {
+2021 | |                         let start = std::time::Instant::now();
+2022 | |                         let (v, work) = call(plans[i]).unwrap();
+...    |
+2027 | |                 }
+     | |_________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#collapsible_if
+help: collapse nested if block
+     |
+2019 ~                 if let Ok((r, _)) = &receipts[i].0
+2020 ~                     && r.observed.success {
+2021 |                         let start = std::time::Instant::now();
+ ...
+2025 |                         profiles[i].push(serde_json::to_value(work.residual_profile).unwrap());
+2026 ~                     }
+     |
+
+error: this `if` statement can be collapsed
+    --> crates/vigilode/tests/spatial_adjoint_contracts.rs:2258:17
+     |
+2258 | /                 if let Ok((r, _)) = &receipts[i].0 {
+2259 | |                     if r.observed.success {
+2260 | |                         let start = std::time::Instant::now();
+2261 | |                         let (v, work) = call(plans[i]).unwrap();
+...    |
+2266 | |                 }
+     | |_________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#collapsible_if
+help: collapse nested if block
+     |
+2258 ~                 if let Ok((r, _)) = &receipts[i].0
+2259 ~                     && r.observed.success {
+2260 |                         let start = std::time::Instant::now();
+ ...
+2264 |                         profiles[i].push(serde_json::to_value(work.residual_profile).unwrap());
+2265 ~                     }
+     |
+
+error: the loop variable `i` is used to index `full_states`
+    --> crates/vigilode/tests/spatial_adjoint_contracts.rs:5775:26
+     |
+5775 |                 for i in 0..=sparse.len() {
+     |                          ^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+     |
+5775 -                 for i in 0..=sparse.len() {
+5775 +                 for (i, <item>) in full_states.iter().enumerate().take(sparse.len() + 1) {
+     |
+
+error: the loop variable `i` is used to index `full_states`
+    --> crates/vigilode/tests/spatial_adjoint_contracts.rs:6343:26
+     |
+6343 |                 for i in 0..=sparse.len() {
+     |                          ^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+     |
+6343 -                 for i in 0..=sparse.len() {
+6343 +                 for (i, <item>) in full_states.iter().enumerate().take(sparse.len() + 1) {
+     |
+
+error: this boolean expression can be simplified
+    --> crates/vigilode/tests/spatial_adjoint_contracts.rs:6733:16
+     |
+6733 |               if goal == "local" && case.starts_with("sphere")
+     |  ________________^
+6734 | |                 || goal == "local" && case == "holdout_sphere800"
+     | |_________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#nonminimal_bool
+     = note: `-D clippy::nonminimal-bool` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::nonminimal_bool)]`
+help: try
+     |
+6733 -             if goal == "local" && case.starts_with("sphere")
+6734 -                 || goal == "local" && case == "holdout_sphere800"
+6733 +             if !(goal != "local" || !case.starts_with("sphere") && case != "holdout_sphere800")
+     |
+6733 -             if goal == "local" && case.starts_with("sphere")
+6734 -                 || goal == "local" && case == "holdout_sphere800"
+6733 +             if (case == "holdout_sphere800" || case.starts_with("sphere")) && goal == "local"
+     |
+
+error: the loop variable `i` is used to index `full_states`
+    --> crates/vigilode/tests/spatial_adjoint_contracts.rs:6958:26
+     |
+6958 |                 for i in 0..=sparse.len() {
+     |                          ^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+     |
+6958 -                 for i in 0..=sparse.len() {
+6958 +                 for (i, <item>) in full_states.iter().enumerate().take(sparse.len() + 1) {
+     |
+
+error: could not compile `vigilode` (test "spatial_adjoint_contracts") due to 14 previous errors
+error: unused import: `CoreError`
+ --> crates/vigilode/examples/vr3a_causal_depth.rs:2:20
+  |
+2 | use rodas5p_core::{CoreError, WorkCounters};
+  |                    ^^^^^^^^^
+  |
+  = note: `-D unused-imports` implied by `-D warnings`
+  = help: to override `-D warnings` add `#[allow(unused_imports)]`
+
+error: function `ints` is never used
+  --> crates/vigilode/examples/vr3a_causal_depth.rs:79:4
+   |
+79 | fn ints(c: &Value, k: &str) -> Vec<usize> {
+   |    ^^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> crates/vigilode/examples/vr3a_causal_depth.rs:115:17
+    |
+115 |     let action: Arc<dyn Fn(&[f64], &mut [f64]) + Send + Sync> = match id {
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+    = note: `-D clippy::type-complexity` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: this function has too many arguments (10/7)
+   --> crates/vigilode/examples/vr3a_causal_depth.rs:214:1
+    |
+214 | / fn row(
+215 | |     c: &Value,
+216 | |     y: Vec<f64>,
+217 | |     tf: f64,
+...   |
+224 | |     stop: Option<String>,
+225 | | ) -> Run {
+    | |________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: could not compile `vigilode` (example "vr3a_causal_depth") due to 4 previous errors
+error: function `ints` is never used
+  --> crates/vigilode/examples/vr3d_native_w5_ll.rs:78:4
+   |
+78 | fn ints(c: &Value, k: &str) -> Vec<usize> {
+   |    ^^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> crates/vigilode/examples/vr3d_native_w5_ll.rs:114:17
+    |
+114 |     let action: Arc<dyn Fn(&[f64], &mut [f64]) + Send + Sync> = match id {
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#type_complexity
+    = note: `-D clippy::type-complexity` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: this function has too many arguments (10/7)
+   --> crates/vigilode/examples/vr3d_native_w5_ll.rs:216:1
+    |
+216 | / fn row(
+217 | |     c: &Value,
+218 | |     y: Vec<f64>,
+219 | |     t: f64,
+...   |
+226 | |     stop: Option<String>,
+227 | | ) -> Run {
+    | |________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: for loop over a single element
+   --> crates/vigilode/examples/vr3d_native_w5_ll.rs:475:13
+    |
+475 | /             for k in [2] {
+476 | |                 let x = base[k].as_ref().unwrap();
+477 | |                 let z = base[k + 1].as_ref().unwrap();
+478 | |                 println!(
+...   |
+481 | |                 );
+482 | |             }
+    | |_____________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#single_element_loop
+    = note: `-D clippy::single-element-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::single_element_loop)]`
+help: try
+    |
+475 ~             {
+476 +                 let k = 2;
+477 +                 let x = base[k].as_ref().unwrap();
+478 +                 let z = base[k + 1].as_ref().unwrap();
+479 +                 println!(
+480 +                     "VR3DLL_THREAD {}",
+481 +                     json!({"case":id,"rtol":tol,"arms":[arms[k],arms[k+1]],"bits":exact_bits(&x.state,&z.state),"work":x.work==z.work,"both_success":x.row["success"]==true&&z.row["success"]==true})
+482 +                 );
+483 +             }
+    |
+
+error: could not compile `vigilode` (example "vr3d_native_w5_ll") due to 9 previous errors
+error: unused imports: `CoreResult` and `rodas5p_coefficients`
+ --> crates/vigilode/examples/vr5c_mol.rs:2:20
+  |
+2 | use rodas5p_core::{CoreResult, WorkCounters, rodas5p_coefficients};
+  |                    ^^^^^^^^^^                ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `-D unused-imports` implied by `-D warnings`
+  = help: to override `-D warnings` add `#[allow(unused_imports)]`
+
+error: unused import: `StageLinearSystem`
+  --> crates/vigilode/examples/vr5c_mol.rs:10:5
+   |
+10 |     StageLinearSystem, integrate_rodas5p_fast_client_observed_with_atol,
+   |     ^^^^^^^^^^^^^^^^^
+
+error: function `call` is never used
+  --> crates/vigilode/examples/vr5c_mol.rs:70:4
+   |
+70 | fn call<T>(f: impl FnOnce() -> T) -> T {
+   |    ^^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: function `exact_bits` is never used
+   --> crates/vigilode/examples/vr5c_mol.rs:162:4
+    |
+162 | fn exact_bits(a: &[f64], b: &[f64]) -> bool {
+    |    ^^^^^^^^^^
+
+error: field `work` is never read
+   --> crates/vigilode/examples/vr5c_mol.rs:197:5
+    |
+195 | struct Run {
+    |        --- field in this struct
+196 |     state: Vec<f64>,
+197 |     work: WorkCounters,
+    |     ^^^^
+    |
+    = note: `Run` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+error: function `same` is never used
+   --> crates/vigilode/examples/vr5c_mol.rs:225:4
+    |
+225 | fn same(a: &Run, b: &Run) -> bool {
+    |    ^^^^
+
+error: function `audit_p1` is never used
+   --> crates/vigilode/examples/vr5c_mol.rs:244:4
+    |
+244 | fn audit_p1(
+    |    ^^^^^^^^
+
+error: function `select` is never used
+   --> crates/vigilode/examples/vr5c_mol.rs:359:4
+    |
+359 | fn select(c: &Value, o: &dyn MolOperator) -> &'static str {
+    |    ^^^^^^
+
+error: could not compile `vigilode` (example "rdi_evo_wave03_alloc") due to 58 previous errors
+error: stripping a prefix manually
+   --> crates/vigilode/examples/vr5c_mol.rs:173:47
+    |
+173 |         KrylovStageClient::per_stage_line(op, arm[2..].parse().unwrap(), rule, opts).unwrap()
+    |                                               ^^^^^^^^
+    |
+note: the prefix was tested here
+   --> crates/vigilode/examples/vr5c_mol.rs:172:12
+    |
+172 |     } else if arm.starts_with("LP") {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#manual_strip
+    = note: `-D clippy::manual-strip` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_strip)]`
+help: try using the `strip_prefix` method
+    |
+172 ~     } else if let Some(<stripped>) = arm.strip_prefix("LP") {
+173 ~         KrylovStageClient::per_stage_line(op, <stripped>.parse().unwrap(), rule, opts).unwrap()
+    |
+
+error: this function has too many arguments (8/7)
+   --> crates/vigilode/examples/vr5c_mol.rs:228:1
+    |
+228 | / fn solve_client(
+229 | |     p: &OdeProblem,
+230 | |     cl: KrylovStageClient,
+231 | |     span: (f64, f64),
+...   |
+236 | |     c: &Value,
+237 | | ) -> Run {
+    | |________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: this function has too many arguments (8/7)
+   --> crates/vigilode/examples/vr5c_mol.rs:274:1
+    |
+274 | / fn audit_client(
+275 | |     p: &OdeProblem,
+276 | |     cl: KrylovStageClient,
+277 | |     span: (f64, f64),
+...   |
+282 | |     c: &Value,
+283 | | ) -> (Run, Value) {
+    | |_________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#too_many_arguments
+
+error: could not compile `vigilode` (example "vr5c_mol") due to 11 previous errors
+error: the loop variable `i` is used to index `beta`
+  --> crates/rodas5p-core/tests/frg_imex_algebra_contracts.rs:89:14
+   |
+89 |     for i in 1..6 {
+   |              ^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+   = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+   |
+89 -     for i in 1..6 {
+89 +     for (i, <item>) in beta.iter_mut().enumerate().skip(1) {
+   |
+
+error: the loop variable `j` is used to index `beta`
+  --> crates/rodas5p-core/tests/frg_imex_algebra_contracts.rs:90:18
+   |
+90 |         for j in 0..i {
+   |                  ^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+   |
+90 -         for j in 0..i {
+90 +         for (j, <item>) in beta.iter_mut().enumerate().take(i) {
+   |
+
+error: the loop variable `i` is used to index `b_err`
+  --> crates/rodas5p-core/tests/frg_imex_algebra_contracts.rs:96:14
+   |
+96 |     for i in 0..6 {
+   |              ^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.94.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+   |
+96 -     for i in 0..6 {
+96 +     for (i, <item>) in b_err.iter_mut().enumerate() {
+   |
+
+error: could not compile `rodas5p-core` (test "frg_imex_algebra_contracts") due to 3 previous errors

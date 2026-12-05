@@ -1,5 +1,5 @@
 //! Spatial IMEX (`ARK4(3)6L[2]SA`) zero-allocation adapters for [`DiffusionGrid`]
-//! and [`SeparableStages`], plus the public [`VigilODE::solve_imex`] facade.
+//! and [`SeparableStages`], plus the public [`crate::VigilODE::solve_imex`] facade.
 
 use rodas5p_core::{CoreError, CoreResult, WorkCounters};
 use rodas5p_integrators::{
@@ -17,7 +17,7 @@ use crate::{Atol, Callback, FailureReason, Options, SolveError, Status, Unsuppor
 ///
 /// `apply_l` executes [`DiffusionGrid::apply`] plus `linear_rate * y` in-place with zero
 /// heap allocations. `prepare_shifted` and `solve_shifted_into` solve `(I - shift * L) u = rhs`
-/// via the exact FFT / spherical FFT+Thomas [`DeclaredKernel`] scaled by `z = 1.0 / shift`:
+/// via the exact FFT / spherical FFT+Thomas `DeclaredKernel` scaled by `z = 1.0 / shift`:
 /// `(z I - L) u = rhs / shift`.
 pub struct SeparableImexLinear {
     grid: DiffusionGrid,

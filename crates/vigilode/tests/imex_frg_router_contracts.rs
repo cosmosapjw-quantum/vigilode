@@ -17,7 +17,8 @@
 //! 3. `d_a2_frg_pencil_selects_s04_dc1_on_mild_periodic_2d_and_supports_dense_output`:
 //!    - Mild contrast periodic 2D (`K=2.5, q=1.0`, `A-H3` physics) certifies `theta_sep_hi <= 0.48`
 //!      and selects `S04Dc1`.
-//!    - Exact separable (`K=1.0, q=0.0`) selects `SeparableVerifiedPaired`.
+//!    - Exact separable (`K=1.0, q=0.0`) selects `SeparableVerifiedPaired` with
+//!      `InteriorError::Off`; enforced dense-interior control is explicitly unsupported.
 //!    - Strong contrast periodic 3D (`K=4.5, diff=0.25, q=1.0`) has `theta_sep_hi > 0.48`
 //!      and avoids 3D LU fill via `P2FrgCurrentW` (while 3D Dirichlet selects `P2FrgCurrentW`
 //!      with 0 probe JVPs).
@@ -1014,11 +1015,17 @@ fn d_a2_frg_pencil_selects_s04_dc1_on_mild_periodic_2d_and_supports_dense_output
         .with_declared_contrast(1.0)
         .with_declared_q_scale(0.0)
         .with_geometry_hint(exact.geometry());
+    // This arm supports dense interpolation with endpoint-only control. Requests for
+    // enforced interior control remain covered by the explicit refusal contract.
+    let exact_dense_opts = Options {
+        interior_error: vigilode::InteriorError::Off,
+        ..dense_opts.clone()
+    };
     let exact_routed = VigilODE::solve_routed_causal_with_workspace(
         &exact_p,
         (0.0, exact.duration),
         &exact.y0,
-        &dense_opts,
+        &exact_dense_opts,
         CausalRoutePolicy::FrgImexPencilTx,
         &exact_desc,
         &mut ws,

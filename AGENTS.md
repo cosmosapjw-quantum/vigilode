@@ -1,3 +1,9 @@
+# Active release preparation with FRG applications (2026-12-06 Asia/Seoul)
+
+Read RELEASE_SSOT.json and RELEASE_SSOT.md for VIGILODE-REL-FRG-20261206. The local full gate at 4720040 is FAIL_NOT_QUALIFIED. The finite review/repair/cache unit is complete with official release HOLD; read research/vigilode_release/20261206_frg/RESULT.json, REPORT_KO.md and the external PUBLISHED_CLOSEOUT.json named by RELEASE_SSOT. Follow HANDOFF_PROMPT_KO.txt for a newly authorized bounded release-blocker unit; do not rerun this completed unit automatically. Reuse attached completed R1–R10 evidence with exact provenance. Preserve original G0, all historical failure bytes and the three MOL finite-grid blockers. No automatic wave07, solver-default promotion or official tag/release. Normal research commit/push/readback and preservation remain authorized.
+
+---
+
 # Active release preparation (2026-12-05 Asia/Seoul)
 
 Read RELEASE_SSOT.json and RELEASE_SSOT.md first for the current request. Local W1–W6 completed at f02d91fdcac409914fcef4bf66651e83559d8b45; the finite plan is exhausted and there is no wave07. The explicitly requested VIGILODE-REL-PREP-20261205 unit reviews and repairs this result for the 0.3.0-exp.2 experimental source candidate. Its frozen R1–R10 contract and current evidence are under research/vigilode_release/20261205/. Historical execution pointers below are superseded for this release-preparation unit.

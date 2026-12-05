@@ -1,0 +1,61 @@
+{
+  "schema": "vigilode.bounded-native-command.v1",
+  "unit": "VIGILODE-REL-FRG-20261206",
+  "label": "FOCUSED_BUILD_rodas5p_core",
+  "argv": [
+    "cargo",
+    "test",
+    "--profile",
+    "measurement",
+    "--locked",
+    "-p",
+    "rodas5p-core",
+    "--no-run",
+    "--message-format=json",
+    "--test",
+    "frg_connection",
+    "--test",
+    "residual_gain_contract",
+    "--test",
+    "frg_shifted_gain_transport",
+    "--test",
+    "laguerre_component_export",
+    "--test",
+    "laguerre_adjoint_holdout"
+  ],
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-frg-release-20261206",
+  "budget_seconds": 1200,
+  "env": {
+    "CARGO_BUILD_JOBS": "2",
+    "RUST_TEST_THREADS": "1",
+    "RAYON_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0"
+  },
+  "base_commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+  "source_manifest": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_BUILD_rodas5p_core.source.json",
+  "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+  "source_files": 1292,
+  "start_utc": "2026-12-05T22:49:49.854051+00:00",
+  "pid": 3221427,
+  "timed_out": false,
+  "exit_code": 0,
+  "wall_seconds": 51.68410234496696,
+  "end_utc": "2026-12-05T22:50:41.538167+00:00",
+  "source_changed_during_run": [],
+  "stdout.log": {
+    "path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_BUILD_rodas5p_core.stdout.log",
+    "bytes": 83724,
+    "sha256": "fe5db321d56634b5d2a7d605bc6b22c44649a4efdb5a27a2c3eebf89615d67cb"
+  },
+  "stderr.log": {
+    "path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_BUILD_rodas5p_core.stderr.log",
+    "bytes": 634,
+    "sha256": "b941abc82446e4035cfa78fc4c200d63e24c6317d55bdaab180e2cb8f167999d"
+  }
+}

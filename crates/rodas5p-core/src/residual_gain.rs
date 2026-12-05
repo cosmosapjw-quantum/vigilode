@@ -1183,8 +1183,7 @@ impl ShiftedWitnessWorkspace {
                     gamma,
                     metric.scales(),
                     AssemblyUncertainty::Exact,
-                    &mut tmp[..n],
-                    &mut b[..n],
+                    (&mut tmp[..n], &mut b[..n]),
                     symmetric_part_upper_fixed,
                 )?;
                 log = Some((mu, source, denom, sqrt_n));
@@ -1485,8 +1484,7 @@ fn setup_lognorm(
         gamma,
         scales,
         uncertainty,
-        &mut interval_j,
-        &mut b,
+        (&mut interval_j, &mut b),
         symmetric_part_upper,
     )?;
     Ok((
@@ -1507,8 +1505,7 @@ fn setup_lognorm_fields<J, I, B>(
     gamma: f64,
     scales: &[f64],
     uncertainty: AssemblyUncertainty,
-    interval_j: &mut [I],
-    b: &mut [B],
+    buffers: (&mut [I], &mut [B]),
     upper: impl FnOnce(&[B]) -> CoreResult<(f64, &'static str)>,
 ) -> Result<(f64, &'static str, f64, f64, u64), WitnessRejection>
 where
@@ -1516,6 +1513,7 @@ where
     I: std::ops::IndexMut<usize, Output = Interval>,
     B: std::ops::IndexMut<usize, Output = Interval>,
 {
+    let (interval_j, b) = buffers;
     let mut flops = 0u64;
     let n = jacobian.len();
     if !(h.is_finite() && gamma.is_finite()) {

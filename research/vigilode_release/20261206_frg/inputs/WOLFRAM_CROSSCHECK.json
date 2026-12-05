@@ -1,0 +1,17 @@
+{
+  "schema": "vigilode.wolfram-crosscheck.v1",
+  "date": "2026-12-06",
+  "time_constraint_seconds": 15,
+  "input": "p=(1-t)y0+t(y1+(1-t)(d0+t(d1+t d2))); q=y0+(y1-y0+d0)t+(d1-d0)t^2+(d2-d1)t^3-d2 t^4; exact Expand[p-q], CoefficientList[p,t], D[p,t]/h, Series[2 nu (1-Sinc[d]) Cos[theta],{d,0,6}], endpoints",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Out[1]= <|\"polynomial_identity\" -> True, \"coefficients\" -> {y0, d0 - y0 + y1, -d0 + d1, -d1 + d2, -d2}, \"physical_derivative\" -> d0/h - (2*d0*t)/h + (2*d1*t)/h - (3*d1*t^2)/h + (3*d2*t^2)/h - (4*d2*t^3)/h - y0/h + y1/h, \"Y10_error_series\" -> SeriesData[d, 0, {(nu*Cos[theta])/3, 0, -1/60*(nu*Cos[theta]), 0, (nu*Cos[theta])/2520}, 2, 7, 1], \"endpoints\" -> {y0, y1}|>"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "scope": "Exact symbolic identity only; f64 arithmetic and native implementation verified separately."
+}

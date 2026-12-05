@@ -1,0 +1,1765 @@
+{
+  "schema": "vigilode.frg.independent-campaign-observation.v1",
+  "reviewer": "/root/frg_release_review",
+  "receipt_sha256": "f5c59f61ae72c41239f739d1e6a55c24295c68f5ad2dfc705393a8aa946ceb5e",
+  "receipt": {
+    "argv": [
+      "python3",
+      "research/vigilode_release/20261206_frg/cache/run_paired_campaign.py"
+    ],
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_seconds": 7.92407893599011,
+    "source_changed_during_run": [],
+    "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44"
+  },
+  "campaign_sha256": "9cda8d74d072e7632447cdf106c265d374b3f70e88614796d7fb4d9dc13dc7f3",
+  "analysis_sha256": "96b7a964577b8e2476902bd7d7a68d6b4551341ba2c6578ef8c822f12ef35bbc",
+  "campaign": {
+    "status": "COMPLETE",
+    "scope": "diagnostic_only",
+    "total_wall_seconds": 7.87581058498472,
+    "plan_sha256": "5050440f0c0679602119330505c8e2b763c8c2b6c6992737736370043430a546",
+    "binary_identity": {
+      "baseline": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/binaries/baseline",
+        "sha256": "aab63fe4a0cbf655c28f5bfa21351c0a09acc35b54d4e39e21ecc45bef173288",
+        "bytes": 4218888,
+        "build_receipt": "research/vigilode_release/20261206_frg/native/logs/CACHE_BASELINE_BUILD.receipt.json",
+        "source_manifest_sha256": "87c4bfb9ece1db4f148a510b98eafe3d5e0b95571ae94cc78b11a3f2012def48",
+        "build_receipt_sha256": "fcb2807f5df7ac5b133b0e5248f01c2085aaaf38e6a7124283fab308980b6c7d"
+      },
+      "baseline_alloc": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/binaries/baseline_alloc",
+        "sha256": "3fe6b7f42e21b3facb389ad9b031e4b4d20a7fad7d1a9d992c757731f410b30e",
+        "bytes": 4231968,
+        "build_receipt": "research/vigilode_release/20261206_frg/native/logs/CACHE_BASELINE_BUILD.receipt.json",
+        "source_manifest_sha256": "87c4bfb9ece1db4f148a510b98eafe3d5e0b95571ae94cc78b11a3f2012def48",
+        "build_receipt_sha256": "fcb2807f5df7ac5b133b0e5248f01c2085aaaf38e6a7124283fab308980b6c7d"
+      },
+      "candidate": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/binaries/candidate",
+        "sha256": "6bcd8cab2a17ee78f7d0bcb7380e89881b944682479a9945bfa0885c4330d46c",
+        "bytes": 4225744,
+        "build_receipt": "research/vigilode_release/20261206_frg/native/logs/CACHE_CANDIDATE_BUILD.receipt.json",
+        "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+        "build_receipt_sha256": "b45f49a9b6c20f9dc62d39e6b6984935eb435275a9cc9ce134738665a3dbd973"
+      },
+      "candidate_alloc": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/binaries/candidate_alloc",
+        "sha256": "eb58a4916410d1fcb855d27f294c9ccde92855cf5f3229b282fb18d68d98e64d",
+        "bytes": 4238952,
+        "build_receipt": "research/vigilode_release/20261206_frg/native/logs/CACHE_CANDIDATE_BUILD.receipt.json",
+        "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+        "build_receipt_sha256": "b45f49a9b6c20f9dc62d39e6b6984935eb435275a9cc9ce134738665a3dbd973"
+      }
+    }
+  },
+  "campaign_logs_match": true,
+  "all_raw_hashes_match": true,
+  "run_count": 14,
+  "runs": [
+    {
+      "label": "warmup_baseline",
+      "arm": "baseline",
+      "allocator_instrumented": false,
+      "exit_code": 0,
+      "timed_out": false,
+      "output": "research/vigilode_release/20261206_frg/cache/raw/warmup_baseline.json",
+      "output_sha256": "22cb577a02f1ab891080c4973187ecbaf12d0694ba90a4e64e03c79074a85a2e",
+      "output_bytes": 1167308,
+      "records": 48,
+      "all_complete": true
+    },
+    {
+      "label": "warmup_candidate",
+      "arm": "candidate",
+      "allocator_instrumented": false,
+      "exit_code": 0,
+      "timed_out": false,
+      "output": "research/vigilode_release/20261206_frg/cache/raw/warmup_candidate.json",
+      "output_sha256": "ee29e58f050698b9419e829d1006cc394fbce55e60cb4362fa70acad5c5b9939",
+      "output_bytes": 1167314,
+      "records": 48,
+      "all_complete": true
+    },
+    {
+      "label": "block01_baseline",
+      "arm": "baseline",
+      "allocator_instrumented": false,
+      "exit_code": 0,
+      "timed_out": false,
+      "output": "research/vigilode_release/20261206_frg/cache/raw/block01_baseline.json",
+      "output_sha256": "26e44b34ea5de1d3b04940faf524b28c37c99ae70c42bb03f5aaa8f996aed341",
+      "output_bytes": 3500798,
+      "records": 144,
+      "all_complete": true
+    },
+    {
+      "label": "block01_candidate",
+      "arm": "candidate",
+      "allocator_instrumented": false,
+      "exit_code": 0,
+      "timed_out": false,
+      "output": "research/vigilode_release/20261206_frg/cache/raw/block01_candidate.json",
+      "output_sha256": "405791a10019bd2c4ec8777d737d516807593d4943bf89173200a426fcda19c7",
+      "output_bytes": 3500822,
+      "records": 144,
+      "all_complete": true
+    },
+    {
+      "label": "block02_candidate",
+      "arm": "candidate",
+      "allocator_instrumented": false,
+      "exit_code": 0,
+      "timed_out": false,
+      "output": "research/vigilode_release/20261206_frg/cache/raw/block02_candidate.json",
+      "output_sha256": "563de493818f0c7dac0ca1b1f8b44df55a4eebb98ab47f281d6a23930af7157c",
+      "output_bytes": 3500819,
+      "records": 144,
+      "all_complete": true
+    },
+    {
+      "label": "block02_baseline",
+      "arm": "baseline",
+      "allocator_instrumented": false,
+      "exit_code": 0,
+      "timed_out": false,
+      "output": "research/vigilode_release/20261206_frg/cache/raw/block02_baseline.json",
+      "output_sha256": "aad659a46572a063acde8b5b4b7dee8bc26d3e65b9911954d6d2da115e6f4b9f",
+      "output_bytes": 3500812,
+      "records": 144,
+      "all_complete": true
+    },
+    {
+      "label": "block03_baseline",
+      "arm": "baseline",
+      "allocator_instrumented": false,
+      "exit_code": 0,
+      "timed_out": false,
+      "output": "research/vigilode_release/20261206_frg/cache/raw/block03_baseline.json",
+      "output_sha256": "b0e063deb34f62c8ae6eeca432f729854709f151684e826a5ea62bea6331c6d4",
+      "output_bytes": 3500805,
+      "records": 144,
+      "all_complete": true
+    },
+    {
+      "label": "block03_candidate",
+      "arm": "candidate",
+      "allocator_instrumented": false,
+      "exit_code": 0,
+      "timed_out": false,
+      "output": "research/vigilode_release/20261206_frg/cache/raw/block03_candidate.json",
+      "output_sha256": "0ef55df1e0101a43133d4278ed25722c328b490c0d92a0ef2f4a926d718b6bf1",
+      "output_bytes": 3500818,
+      "records": 144,
+      "all_complete": true
+    },
+    {
+      "label": "block04_candidate",
+      "arm": "candidate",
+      "allocator_instrumented": false,
+      "exit_code": 0,
+      "timed_out": false,
+      "output": "research/vigilode_release/20261206_frg/cache/raw/block04_candidate.json",
+      "output_sha256": "4d0353b463fb350b18c06dce64e9dff43a300d852825351cf431bf248698bc6e",
+      "output_bytes": 3500822,
+      "records": 144,
+      "all_complete": true
+    },
+    {
+      "label": "block04_baseline",
+      "arm": "baseline",
+      "allocator_instrumented": false,
+      "exit_code": 0,
+      "timed_out": false,
+      "output": "research/vigilode_release/20261206_frg/cache/raw/block04_baseline.json",
+      "output_sha256": "ebd8fe76d15962c58d7f0abcf58c01ffb15e06505ee977189e7676e402f1e60d",
+      "output_bytes": 3500812,
+      "records": 144,
+      "all_complete": true
+    },
+    {
+      "label": "block05_baseline",
+      "arm": "baseline",
+      "allocator_instrumented": false,
+      "exit_code": 0,
+      "timed_out": false,
+      "output": "research/vigilode_release/20261206_frg/cache/raw/block05_baseline.json",
+      "output_sha256": "d671381b369a12aff362551a1c9d8dfb88e50505c0a6c2801fcd7b04094d7dc0",
+      "output_bytes": 3500818,
+      "records": 144,
+      "all_complete": true
+    },
+    {
+      "label": "block05_candidate",
+      "arm": "candidate",
+      "allocator_instrumented": false,
+      "exit_code": 0,
+      "timed_out": false,
+      "output": "research/vigilode_release/20261206_frg/cache/raw/block05_candidate.json",
+      "output_sha256": "98265b100d56b4d0a3e2e89185df84a59560f1a9bc3ffed9fdd40eb85f57335a",
+      "output_bytes": 3500810,
+      "records": 144,
+      "all_complete": true
+    },
+    {
+      "label": "allocation_baseline",
+      "arm": "baseline",
+      "allocator_instrumented": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "output": "research/vigilode_release/20261206_frg/cache/raw/allocation_baseline.json",
+      "output_sha256": "0b602598058434cdb44bfa82cf8d4407970cdff14dbb96dee41d2699f4bdf6bf",
+      "output_bytes": 1196484,
+      "records": 48,
+      "all_complete": true
+    },
+    {
+      "label": "allocation_candidate",
+      "arm": "candidate",
+      "allocator_instrumented": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "output": "research/vigilode_release/20261206_frg/cache/raw/allocation_candidate.json",
+      "output_sha256": "5b4a491fcdff7142d0681cfe00c9e5dd03bcc54d67ad7aebbe7eff5ba4aae8a5",
+      "output_bytes": 1196488,
+      "records": 48,
+      "all_complete": true
+    }
+  ],
+  "analysis": {
+    "admission": "ADMITTED_EXACT_FROZEN_CAMPAIGN",
+    "all_native_semantics_equal": true,
+    "independent_blocks": 5,
+    "verified_timing_arms": 10,
+    "verified_records_per_timing_arm": 144,
+    "verified_warmup_and_allocation_records_per_arm": 48,
+    "semantic_mismatches": [],
+    "G0_achieved_by_this_analysis": false
+  },
+  "bound_inputs_count": 28,
+  "summary": [
+    {
+      "case": [
+        "C2",
+        32,
+        0,
+        false,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.00679420704452,
+      "min_block_speed_ratio": 0.820533651188962,
+      "max_block_speed_ratio": 1.0231054643579942
+    },
+    {
+      "case": [
+        "C2",
+        32,
+        0,
+        false,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 0.940879336116695,
+      "min_block_speed_ratio": 0.7824253446140059,
+      "max_block_speed_ratio": 1.009525429494812
+    },
+    {
+      "case": [
+        "C2",
+        32,
+        0,
+        true,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 0.9930659152439362,
+      "min_block_speed_ratio": 0.9802373678661224,
+      "max_block_speed_ratio": 1.0312776108853154
+    },
+    {
+      "case": [
+        "C2",
+        32,
+        0,
+        true,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 0.9911022096726533,
+      "min_block_speed_ratio": 0.8706596141879278,
+      "max_block_speed_ratio": 1.2865454292084726
+    },
+    {
+      "case": [
+        "C2",
+        32,
+        1,
+        false,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 0.976934329449872,
+      "min_block_speed_ratio": 0.9236857678272019,
+      "max_block_speed_ratio": 1.3104704412989177
+    },
+    {
+      "case": [
+        "C2",
+        32,
+        1,
+        false,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.014731554929405,
+      "min_block_speed_ratio": 0.9137094285634134,
+      "max_block_speed_ratio": 1.2987258140632374
+    },
+    {
+      "case": [
+        "C2",
+        32,
+        1,
+        true,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 0.9976640024711378,
+      "min_block_speed_ratio": 0.7953454963367332,
+      "max_block_speed_ratio": 1.08890560361038
+    },
+    {
+      "case": [
+        "C2",
+        32,
+        1,
+        true,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 0.9838490598072923,
+      "min_block_speed_ratio": 0.8031908124960234,
+      "max_block_speed_ratio": 1.107424305267524
+    },
+    {
+      "case": [
+        "C2",
+        32,
+        16,
+        false,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 0.8490576150066994,
+      "min_block_speed_ratio": 0.6338238670171148,
+      "max_block_speed_ratio": 1.0318491991879088
+    },
+    {
+      "case": [
+        "C2",
+        32,
+        16,
+        false,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 0.8780542522370074,
+      "min_block_speed_ratio": 0.7863348037858754,
+      "max_block_speed_ratio": 1.0299052125373043
+    },
+    {
+      "case": [
+        "C2",
+        32,
+        16,
+        true,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.021786102062975,
+      "min_block_speed_ratio": 0.9865828306489134,
+      "max_block_speed_ratio": 1.0405851842728306
+    },
+    {
+      "case": [
+        "C2",
+        32,
+        16,
+        true,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0240195212059362,
+      "min_block_speed_ratio": 1.003681008701319,
+      "max_block_speed_ratio": 1.047051197095854
+    },
+    {
+      "case": [
+        "C2",
+        128,
+        0,
+        false,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0072757437763011,
+      "min_block_speed_ratio": 0.6905053373812555,
+      "max_block_speed_ratio": 1.0238091015500301
+    },
+    {
+      "case": [
+        "C2",
+        128,
+        0,
+        false,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 0.996913996952572,
+      "min_block_speed_ratio": 0.9858115724653208,
+      "max_block_speed_ratio": 1.0229105287641496
+    },
+    {
+      "case": [
+        "C2",
+        128,
+        0,
+        true,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0105918948212507,
+      "min_block_speed_ratio": 0.9888714841463835,
+      "max_block_speed_ratio": 1.0287610819817616
+    },
+    {
+      "case": [
+        "C2",
+        128,
+        0,
+        true,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0197350370399405,
+      "min_block_speed_ratio": 0.9907706766917294,
+      "max_block_speed_ratio": 1.3635422592347362
+    },
+    {
+      "case": [
+        "C2",
+        128,
+        1,
+        false,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0336194786951771,
+      "min_block_speed_ratio": 0.98861660548959,
+      "max_block_speed_ratio": 1.089410130609136
+    },
+    {
+      "case": [
+        "C2",
+        128,
+        1,
+        false,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0331744139849026,
+      "min_block_speed_ratio": 1.0020834334984055,
+      "max_block_speed_ratio": 1.0854530208042168
+    },
+    {
+      "case": [
+        "C2",
+        128,
+        1,
+        true,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 0.9734971567831032,
+      "min_block_speed_ratio": 0.766809234546899,
+      "max_block_speed_ratio": 1.0761905268024636
+    },
+    {
+      "case": [
+        "C2",
+        128,
+        1,
+        true,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 0.990630814934111,
+      "min_block_speed_ratio": 0.7062677591636323,
+      "max_block_speed_ratio": 1.5132289432047883
+    },
+    {
+      "case": [
+        "C2",
+        128,
+        16,
+        false,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0536240201064033,
+      "min_block_speed_ratio": 1.031040124227047,
+      "max_block_speed_ratio": 1.093556943612561
+    },
+    {
+      "case": [
+        "C2",
+        128,
+        16,
+        false,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.067267880437865,
+      "min_block_speed_ratio": 0.9862436154728892,
+      "max_block_speed_ratio": 1.2976098295318317
+    },
+    {
+      "case": [
+        "C2",
+        128,
+        16,
+        true,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0114700426484264,
+      "min_block_speed_ratio": 0.9721514250178771,
+      "max_block_speed_ratio": 1.0568154416746087
+    },
+    {
+      "case": [
+        "C2",
+        128,
+        16,
+        true,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0203878972324973,
+      "min_block_speed_ratio": 0.9599900126302671,
+      "max_block_speed_ratio": 1.0585158967125001
+    },
+    {
+      "case": [
+        "C3",
+        32,
+        0,
+        false,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 0.9959212213028784,
+      "min_block_speed_ratio": 0.9525655441794402,
+      "max_block_speed_ratio": 1.0049846153846154
+    },
+    {
+      "case": [
+        "C3",
+        32,
+        0,
+        false,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0068634179821552,
+      "min_block_speed_ratio": 0.9921965317919075,
+      "max_block_speed_ratio": 1.0139456121127601
+    },
+    {
+      "case": [
+        "C3",
+        32,
+        0,
+        true,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.015752993068683,
+      "min_block_speed_ratio": 0.9981296758104738,
+      "max_block_speed_ratio": 1.3034148733983202
+    },
+    {
+      "case": [
+        "C3",
+        32,
+        0,
+        true,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0226377952755905,
+      "min_block_speed_ratio": 1,
+      "max_block_speed_ratio": 1.295004523067645
+    },
+    {
+      "case": [
+        "C3",
+        32,
+        1,
+        false,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0056179775280898,
+      "min_block_speed_ratio": 0.747244774572465,
+      "max_block_speed_ratio": 1.3281473798587444
+    },
+    {
+      "case": [
+        "C3",
+        32,
+        1,
+        false,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0107831244102978,
+      "min_block_speed_ratio": 0.813659095644926,
+      "max_block_speed_ratio": 1.3478349673202614
+    },
+    {
+      "case": [
+        "C3",
+        32,
+        1,
+        true,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 0.7993894461404274,
+      "min_block_speed_ratio": 0.674355974071804,
+      "max_block_speed_ratio": 1.0298873458288822
+    },
+    {
+      "case": [
+        "C3",
+        32,
+        1,
+        true,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 0.7945541994207695,
+      "min_block_speed_ratio": 0.6073035246254352,
+      "max_block_speed_ratio": 0.9891060883730401
+    },
+    {
+      "case": [
+        "C3",
+        32,
+        16,
+        false,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0362814509155973,
+      "min_block_speed_ratio": 0.9930950167028274,
+      "max_block_speed_ratio": 1.0447776709373944
+    },
+    {
+      "case": [
+        "C3",
+        32,
+        16,
+        false,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0522190700581815,
+      "min_block_speed_ratio": 1.0380771416063561,
+      "max_block_speed_ratio": 1.0990077653149266
+    },
+    {
+      "case": [
+        "C3",
+        32,
+        16,
+        true,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0321232086880179,
+      "min_block_speed_ratio": 1.004005732341109,
+      "max_block_speed_ratio": 1.0491356309222857
+    },
+    {
+      "case": [
+        "C3",
+        32,
+        16,
+        true,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0354155932853257,
+      "min_block_speed_ratio": 1.001782314458396,
+      "max_block_speed_ratio": 1.1924122554241836
+    },
+    {
+      "case": [
+        "C3",
+        128,
+        0,
+        false,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0064519445801094,
+      "min_block_speed_ratio": 0.9474788668263615,
+      "max_block_speed_ratio": 1.044514256808924
+    },
+    {
+      "case": [
+        "C3",
+        128,
+        0,
+        false,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0359956488776083,
+      "min_block_speed_ratio": 1.0077546817684535,
+      "max_block_speed_ratio": 1.0524743167931243
+    },
+    {
+      "case": [
+        "C3",
+        128,
+        0,
+        true,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.034555199439791,
+      "min_block_speed_ratio": 1.0138880239148036,
+      "max_block_speed_ratio": 1.3720317311205052
+    },
+    {
+      "case": [
+        "C3",
+        128,
+        0,
+        true,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0522453376422272,
+      "min_block_speed_ratio": 1.0165169047772966,
+      "max_block_speed_ratio": 1.3569113070539418
+    },
+    {
+      "case": [
+        "C3",
+        128,
+        1,
+        false,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0378217173197262,
+      "min_block_speed_ratio": 1.0279559083503762,
+      "max_block_speed_ratio": 1.08324864045645
+    },
+    {
+      "case": [
+        "C3",
+        128,
+        1,
+        false,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.031676945897416,
+      "min_block_speed_ratio": 1.0173132099202138,
+      "max_block_speed_ratio": 1.0791940018744142
+    },
+    {
+      "case": [
+        "C3",
+        128,
+        1,
+        true,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0129282534357056,
+      "min_block_speed_ratio": 0.9798886666356545,
+      "max_block_speed_ratio": 1.5564498526683401
+    },
+    {
+      "case": [
+        "C3",
+        128,
+        1,
+        true,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.00234360410831,
+      "min_block_speed_ratio": 0.9867023016325425,
+      "max_block_speed_ratio": 1.144546623543623
+    },
+    {
+      "case": [
+        "C3",
+        128,
+        16,
+        false,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0282263208132276,
+      "min_block_speed_ratio": 0.8095431670594532,
+      "max_block_speed_ratio": 1.0700380023867084
+    },
+    {
+      "case": [
+        "C3",
+        128,
+        16,
+        false,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0325817500153296,
+      "min_block_speed_ratio": 1.0154573166027847,
+      "max_block_speed_ratio": 1.1504922613602535
+    },
+    {
+      "case": [
+        "C3",
+        128,
+        16,
+        true,
+        false
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0150849281151304,
+      "min_block_speed_ratio": 0.9584699786076345,
+      "max_block_speed_ratio": 1.0220091928961528
+    },
+    {
+      "case": [
+        "C3",
+        128,
+        16,
+        true,
+        true
+      ],
+      "independent_blocks": 5,
+      "speed_ratio_exp_median_block_log": 1.0097989020784046,
+      "min_block_speed_ratio": 0.9587136370506174,
+      "max_block_speed_ratio": 1.0490857067060808
+    }
+  ],
+  "allocation_check": {
+    "rows_per_arm": 48,
+    "semantic_mismatches": [],
+    "all_integration_observed_zero": true,
+    "all_integration_observations_equal": true,
+    "all_fresh_setup_exact_24n_extra_bytes_and_one_zeroed_alloc": true,
+    "delta_rows": [
+      {
+        "case": [
+          "C2",
+          32,
+          0,
+          false,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 768,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          32,
+          0,
+          false,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          32,
+          0,
+          false,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 768,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          32,
+          0,
+          false,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          32,
+          0,
+          true,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 768,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          32,
+          0,
+          true,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          32,
+          0,
+          true,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 768,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          32,
+          0,
+          true,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          32,
+          1,
+          false,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 768,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          32,
+          1,
+          false,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          32,
+          1,
+          false,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 768,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          32,
+          1,
+          false,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          32,
+          1,
+          true,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 768,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          32,
+          1,
+          true,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          32,
+          1,
+          true,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 768,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          32,
+          1,
+          true,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          32,
+          16,
+          false,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 768,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          32,
+          16,
+          false,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          32,
+          16,
+          false,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 768,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          32,
+          16,
+          false,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          32,
+          16,
+          true,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 768,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          32,
+          16,
+          true,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          32,
+          16,
+          true,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 768,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          32,
+          16,
+          true,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          128,
+          0,
+          false,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 3072,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          128,
+          0,
+          false,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          128,
+          0,
+          false,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 3072,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          128,
+          0,
+          false,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          128,
+          0,
+          true,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 3072,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          128,
+          0,
+          true,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          128,
+          0,
+          true,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 3072,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          128,
+          0,
+          true,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          128,
+          1,
+          false,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 3072,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          128,
+          1,
+          false,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          128,
+          1,
+          false,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 3072,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          128,
+          1,
+          false,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          128,
+          1,
+          true,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 3072,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          128,
+          1,
+          true,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          128,
+          1,
+          true,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 3072,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          128,
+          1,
+          true,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          128,
+          16,
+          false,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 3072,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          128,
+          16,
+          false,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          128,
+          16,
+          false,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 3072,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          128,
+          16,
+          false,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          128,
+          16,
+          true,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 3072,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C2",
+          128,
+          16,
+          true,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          128,
+          16,
+          true,
+          0,
+          false
+        ],
+        "setup_delta": {
+          "alloc_calls": 0,
+          "alloc_zeroed_calls": 1,
+          "allocated_requested_bytes": 3072,
+          "dealloc_calls": 0,
+          "realloc_calls": 0,
+          "reallocated_new_bytes": 0,
+          "reallocated_old_bytes": 0,
+          "allocation_failures": 0
+        },
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      },
+      {
+        "case": [
+          "C3",
+          128,
+          16,
+          true,
+          0,
+          true
+        ],
+        "setup_delta": null,
+        "integration_allocations_equal": true,
+        "baseline_integration_all_zero": true,
+        "candidate_integration_all_zero": true
+      }
+    ]
+  }
+}

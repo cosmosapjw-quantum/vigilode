@@ -1,5 +1,8 @@
 //! Contract test suite and component exporter for Laguerre action error export (PY01).
 
+#[path = "support/temp_output.rs"]
+mod temp_output;
+
 use std::{
     alloc::{GlobalAlloc, Layout, System},
     path::Path,
@@ -684,18 +687,25 @@ fn export_components() {
 
     assert_eq!(exported_cases.len(), 9);
 
-    let output_rel = std::env::var("PY01_COMPONENTS").unwrap_or_else(|_| {
-        "research/py01_laguerre_component_export_20261011/COMPONENTS.json".into()
-    });
+    let output_override = std::env::var("PY01_COMPONENTS").ok();
+    let temporary_output = output_override
+        .is_none()
+        .then(|| temp_output::TempOutput::new("py01-components").expect("temporary export output"));
     let repo_root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .unwrap()
         .parent()
         .unwrap();
-    let output_path = if Path::new(&output_rel).is_absolute() {
-        std::path::PathBuf::from(output_rel)
-    } else {
-        repo_root.join(output_rel)
+    let output_path = match output_override {
+        Some(output_rel) if Path::new(&output_rel).is_absolute() => {
+            std::path::PathBuf::from(output_rel)
+        }
+        Some(output_rel) => repo_root.join(output_rel),
+        None => temporary_output
+            .as_ref()
+            .unwrap()
+            .path()
+            .join("COMPONENTS.json"),
     };
 
     if let Some(parent) = output_path.parent() {

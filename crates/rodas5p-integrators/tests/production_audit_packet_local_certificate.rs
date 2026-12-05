@@ -1,4 +1,7 @@
 //! Fixed unequal-frequency A01 reference; see A01_UNEQUAL_REFERENCE_CONTRACT.md.
+#[path = "support/temp_output.rs"]
+mod temp_output;
+
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 use std::fs;
@@ -164,9 +167,9 @@ fn frozen_unequal_frequency_fraction_reference() {
         "horizon": horizon, "times": times, "eta": eta, "arms": arms,
         "allocation_calibration_clone_allocations": allocation_calibration_calls,
     });
-    let evidence = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../research/production_audit_20261018/evidence/continuation_a01_lcert");
-    fs::create_dir_all(&evidence).unwrap();
+    let temporary_output =
+        temp_output::TempOutput::new("packet-local-certificate").expect("temporary oracle output");
+    let evidence = temporary_output.path();
     fs::write(
         evidence.join("rust_payload.json"),
         serde_json::to_vec_pretty(&payload).unwrap(),
@@ -352,9 +355,9 @@ fn frozen_one_mode_exact_fraction_and_typed_refusals() {
         )
         .unwrap();
     let result = child.wait_with_output().unwrap();
-    let evidence = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../research/production_audit_20261018/evidence/continuation_a01_lcert");
-    fs::create_dir_all(&evidence).unwrap();
+    let temporary_output =
+        temp_output::TempOutput::new("packet-local-certificate").expect("temporary oracle output");
+    let evidence = temporary_output.path();
     fs::write(evidence.join("one_mode_oracle_stdout.log"), &result.stdout).unwrap();
     fs::write(evidence.join("one_mode_oracle_stderr.log"), &result.stderr).unwrap();
     assert!(

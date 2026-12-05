@@ -1,0 +1,1132 @@
+{
+  "schema": "vigilode.frg.independent-change-review.v1",
+  "unit": "VIGILODE-REL-FRG-20261206",
+  "reviewer": "/root/frg_release_review",
+  "review_status": "COMPLETE_SINGLE_INDEPENDENT_REVIEW",
+  "base_commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+  "scope": "Experimental completed-dense cache, enumerated engineering repairs, caller correction, output preservation, frozen paired measurement and archival reproducibility.",
+  "production_cache_sha256": "1f9b0e0b3bd552791f6ab7acb257df7c579421d85b48105dceac839e860ba243",
+  "reviewed_source_snapshot": "SOURCE_REVIEW_FINAL.json",
+  "reviewer_performed_native_builds": false,
+  "reviewer_mutated_repository": false,
+  "reviewer_spawned_additional_reviewers": false,
+  "official_release_verdict": "BLOCK_HOLD_EXISTING_FROZEN_GATES",
+  "research_patch_verdict": "CAUTION_ACCEPT_FOR_RESEARCH_PRESERVATION_ONLY",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "P2",
+      "area": "benchmark admission",
+      "status": "CLOSED_FIXED_AND_ACTUAL_CAMPAIGN_ADMITTED",
+      "observed_failure": "Original analyzer accepts two empty record arrays as semantic equality, exit 0, cases 0, independent_blocks 1.",
+      "evidence": "empty_probe_negative_control/receipt.json",
+      "required_closure": "Exact frozen 5-block campaign admission, individual record completeness, unique raw arms, bound plan/binary/source identities; negative controls plus actual campaign.",
+      "repair_analyzer_sha256": "327c3cebd33ccf185a563bbbb731e7d20d89bf48ddadc1c4b7f50e664b37b88b",
+      "repair_execution": {
+        "evidence": "../math_application/computations/admission-001/evidence.json",
+        "manifest": "../math_application/computations/admission-001/manifest.json",
+        "exit_code": 0,
+        "runtime_seconds": 1.774318,
+        "positive_controls": 1,
+        "negative_controls": 3,
+        "synthetic_fixture_only": true,
+        "actual_solver_benchmarks_executed": 0
+      },
+      "actual_campaign_sha256": "9cda8d74d072e7632447cdf106c265d374b3f70e88614796d7fb4d9dc13dc7f3"
+    },
+    {
+      "id": "F2",
+      "severity": "P2",
+      "area": "archive runtime input closure",
+      "status": "ARTIFACT_CHECKPOINT_DEFERRED_TO_EXTERNAL_PUBLISHED_CLOSEOUT",
+      "observed_failure": "Baseline source archive lacks research/rnext04_laguerre_admission_20261003/cases.json read by laguerre_component_export at runtime.",
+      "required_closure": "Final clean-commit archive contains the exact runtime cases JSON; restore manifest binds archive and source identities; exporter binary is compiled from the restored source tree (CARGO_MANIFEST_DIR origin verified); actual exporter execution completes; external PUBLISHED_CLOSEOUT.json records source commit, archive identity, restored build/execution, and remote readback. This is a packaging checkpoint, not another code review."
+    },
+    {
+      "id": "F3",
+      "severity": "INFORMATIONAL_EXISTING",
+      "area": "standalone exporter provenance",
+      "status": "LIMITATION_ACCEPTED_WITH_EXTERNAL_MANIFEST_PROVENANCE",
+      "observed_failure": "Existing exporter does not inspect git command exit status; standalone restored source without .git can emit blank source_commit and tree_clean true.",
+      "required_closure": "Do not treat exported tree_clean as provenance proof; bind restore receipt to source archive and SOURCE_MANIFEST identity."
+    }
+  ],
+  "implementation_review": {
+    "completed_stage_generation": "Cache construction dominates every current consumer after final C2 correction or C3 suffix replay; no live-prefix compression.",
+    "floating_point_order": "Original K/U row producer bodies and native basis remain byte-equal; native derivative and width consumers retained.",
+    "c2_endpoint_only": "No row construction or midpoint lift for m=0; constructor still allocates 3n f64.",
+    "c3_midpoint": "Unconditionally required midpoint uses refreshed rows, including endpoint-only requests; retries and next call rebuild before read.",
+    "output_transactionality": "Finite-value/width validation and commit phases preserved; failure regression checks unchanged outputs and next call.",
+    "engineering_arithmetic": "Inspected iterator refactors preserve dimensions and multiplication/addition order; native h and gamma rounding order retained.",
+    "api": "Public callable signatures retained; routing callback type aliases are additive public symbols, not zero public API diff.",
+    "temporary_output": "Unique owned default paths, normal-exit cleanup, panic preservation, explicit output override preserved.",
+    "cost_scope": "3n f64 (24n bytes) per workspace added; fresh setup and reused integration separate; shared model, JSON/reference work and deallocation excluded from reported solver timing."
+  },
+  "native_evidence_observed": [
+    {
+      "label": "BENCH_LOCKED_METADATA",
+      "argv": [
+        "cargo",
+        "metadata",
+        "--manifest-path",
+        "crates/vigilode-bench/Cargo.toml",
+        "--offline",
+        "--locked",
+        "--format-version",
+        "1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.11393625300843269,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/BENCH_LOCKED_METADATA.receipt.json",
+      "receipt_sha256": "2660a436b74085f2394f17a1ae056bc11ac5af964d22bbb61dff9ff7745ba5db",
+      "log_hashes_match": true,
+      "test_summaries": []
+    },
+    {
+      "label": "BENCH_LOCK_RESOLVE",
+      "argv": [
+        "cargo",
+        "metadata",
+        "--manifest-path",
+        "crates/vigilode-bench/Cargo.toml",
+        "--offline",
+        "--format-version",
+        "1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.26429829199332744,
+      "source_changed_during_run": [
+        "crates/vigilode-bench/Cargo.lock"
+      ],
+      "source_manifest_sha256": "ae6ad94032961c6e0d4c8b9065d59a3f291618bfd8b75ef22f3fdd1ffcffea5b",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/BENCH_LOCK_RESOLVE.receipt.json",
+      "receipt_sha256": "3e8aa13cb3408aa6e1e6ce720456445d199b17144cf21faf0d01dca17aea612e",
+      "log_hashes_match": true,
+      "test_summaries": []
+    },
+    {
+      "label": "BENCH_PINNED_TEST",
+      "argv": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "crates/vigilode-bench/Cargo.toml",
+        "--locked",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 74.81456225295551,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/BENCH_PINNED_TEST.receipt.json",
+      "receipt_sha256": "faf47ba498512090ef2ed6f2485a512f5d29485f26c6c70a7c32177d809d827b",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s",
+        "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "label": "CACHE_BASELINE_BUILD",
+      "argv": [
+        "cargo",
+        "build",
+        "--profile",
+        "measurement",
+        "--locked",
+        "-p",
+        "vigilode",
+        "--example",
+        "frg_dense_cache_probe",
+        "--example",
+        "frg_dense_cache_probe_alloc"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 120.32043746602722,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "87c4bfb9ece1db4f148a510b98eafe3d5e0b95571ae94cc78b11a3f2012def48",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/CACHE_BASELINE_BUILD.receipt.json",
+      "receipt_sha256": "fcb2807f5df7ac5b133b0e5248f01c2085aaaf38e6a7124283fab308980b6c7d",
+      "log_hashes_match": true,
+      "test_summaries": []
+    },
+    {
+      "label": "CACHE_CANDIDATE_BUILD",
+      "argv": [
+        "cargo",
+        "build",
+        "--profile",
+        "measurement",
+        "--locked",
+        "-p",
+        "vigilode",
+        "--example",
+        "frg_dense_cache_probe",
+        "--example",
+        "frg_dense_cache_probe_alloc"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 17.18549659202108,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/CACHE_CANDIDATE_BUILD.receipt.json",
+      "receipt_sha256": "b45f49a9b6c20f9dc62d39e6b6984935eb435275a9cc9ce134738665a3dbd973",
+      "log_hashes_match": true,
+      "test_summaries": []
+    },
+    {
+      "label": "CACHE_NATIVE_REGRESSIONS_01",
+      "argv": [
+        "cargo",
+        "test",
+        "--profile",
+        "measurement",
+        "--locked",
+        "-p",
+        "vigilode",
+        "--lib",
+        "dense_cache_regressions",
+        "--",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 113.15965939697344,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "ae6ad94032961c6e0d4c8b9065d59a3f291618bfd8b75ef22f3fdd1ffcffea5b",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/CACHE_NATIVE_REGRESSIONS_01.receipt.json",
+      "receipt_sha256": "c91ca705b5a271a701c7646e91b0b165d3efb4238b67b371fde7e7b0d89d2cd3",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 64 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "label": "CACHE_PAIRED_CAMPAIGN",
+      "argv": [
+        "python3",
+        "research/vigilode_release/20261206_frg/cache/run_paired_campaign.py"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 7.92407893599011,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/CACHE_PAIRED_CAMPAIGN.receipt.json",
+      "receipt_sha256": "f5c59f61ae72c41239f739d1e6a55c24295c68f5ad2dfc705393a8aa946ceb5e",
+      "log_hashes_match": true,
+      "test_summaries": []
+    },
+    {
+      "label": "ENGINEERING_CLIPPY_01",
+      "argv": [
+        "cargo",
+        "clippy",
+        "-p",
+        "vigilode",
+        "-p",
+        "rodas5p-core",
+        "--all-targets",
+        "--locked",
+        "--no-deps",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 101,
+      "timed_out": false,
+      "wall_seconds": 44.47346881398698,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "6397e6e6590253ddbaadfd70fdff331539e478a999a254f106f6d51fb153f30d",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/ENGINEERING_CLIPPY_01.receipt.json",
+      "receipt_sha256": "a2f07dae793fecde2aa8bc283c44739223a9db55dc8d5ecf87ed7f267ef13073",
+      "log_hashes_match": true,
+      "test_summaries": []
+    },
+    {
+      "label": "ENGINEERING_CLIPPY_02",
+      "argv": [
+        "cargo",
+        "clippy",
+        "-p",
+        "vigilode",
+        "-p",
+        "rodas5p-core",
+        "--all-targets",
+        "--locked",
+        "--no-deps",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 101,
+      "timed_out": false,
+      "wall_seconds": 4.470179616997484,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "87c4bfb9ece1db4f148a510b98eafe3d5e0b95571ae94cc78b11a3f2012def48",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/ENGINEERING_CLIPPY_02.receipt.json",
+      "receipt_sha256": "df9aa05b438c45eaad5dc16c0d0b8bc528f0e825ecb4fdc0cfd08230d0cd6b7e",
+      "log_hashes_match": true,
+      "test_summaries": []
+    },
+    {
+      "label": "ENGINEERING_CLIPPY_INVENTORY",
+      "argv": [
+        "cargo",
+        "clippy",
+        "-p",
+        "vigilode",
+        "-p",
+        "rodas5p-core",
+        "--all-targets",
+        "--locked",
+        "--keep-going",
+        "--no-deps",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 101,
+      "timed_out": false,
+      "wall_seconds": 40.33403065399034,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "87c4bfb9ece1db4f148a510b98eafe3d5e0b95571ae94cc78b11a3f2012def48",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/ENGINEERING_CLIPPY_INVENTORY.receipt.json",
+      "receipt_sha256": "c396823ce6ff8374264435601db1335a1be5627f1a152013559a64d14983c7e1",
+      "log_hashes_match": true,
+      "test_summaries": []
+    },
+    {
+      "label": "ENGINEERING_FMT",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--check",
+        "-p",
+        "vigilode"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 3.167806187993847,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "ae6ad94032961c6e0d4c8b9065d59a3f291618bfd8b75ef22f3fdd1ffcffea5b",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/ENGINEERING_FMT.receipt.json",
+      "receipt_sha256": "fc1eefc101fdca458f05cb6ae796d86c4ce090e6a9e020fc5fe0375ef2b56177",
+      "log_hashes_match": true,
+      "test_summaries": []
+    },
+    {
+      "label": "ENGINEERING_LIBRARY_CLIPPY",
+      "argv": [
+        "cargo",
+        "clippy",
+        "-p",
+        "vigilode",
+        "-p",
+        "rodas5p-core",
+        "--lib",
+        "--locked",
+        "--no-deps",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 18.393248066015076,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "ae6ad94032961c6e0d4c8b9065d59a3f291618bfd8b75ef22f3fdd1ffcffea5b",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/ENGINEERING_LIBRARY_CLIPPY.receipt.json",
+      "receipt_sha256": "e26e130ff20969ed433f2f57dd8314262f087626d650f8f99a1f68921bbe6e5c",
+      "log_hashes_match": true,
+      "test_summaries": []
+    },
+    {
+      "label": "ENGINEERING_RUSTDOC",
+      "argv": [
+        "cargo",
+        "doc",
+        "-p",
+        "vigilode",
+        "-p",
+        "vigilode-coupled",
+        "--no-deps",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 14.180898510967381,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "ae6ad94032961c6e0d4c8b9065d59a3f291618bfd8b75ef22f3fdd1ffcffea5b",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/ENGINEERING_RUSTDOC.receipt.json",
+      "receipt_sha256": "2c2057c7a09f95b3adce336a5e46bcdfaae99abdc63e5b6798fb32c9de08bcc3",
+      "log_hashes_match": true,
+      "test_summaries": []
+    },
+    {
+      "label": "FOCUSED_BUILD_rodas5p_core",
+      "argv": [
+        "cargo",
+        "test",
+        "--profile",
+        "measurement",
+        "--locked",
+        "-p",
+        "rodas5p-core",
+        "--no-run",
+        "--message-format=json",
+        "--test",
+        "frg_connection",
+        "--test",
+        "residual_gain_contract",
+        "--test",
+        "frg_shifted_gain_transport",
+        "--test",
+        "laguerre_component_export",
+        "--test",
+        "laguerre_adjoint_holdout"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 51.68410234496696,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_BUILD_rodas5p_core.receipt.json",
+      "receipt_sha256": "bf404f1690bcc0b8fb90dc465b0220c5c481dc17fc81b5d3099e37813b10e7ac",
+      "log_hashes_match": true,
+      "test_summaries": []
+    },
+    {
+      "label": "FOCUSED_BUILD_rodas5p_integrators",
+      "argv": [
+        "cargo",
+        "test",
+        "--profile",
+        "measurement",
+        "--locked",
+        "-p",
+        "rodas5p-integrators",
+        "--no-run",
+        "--message-format=json",
+        "--test",
+        "production_audit_packet_local_certificate",
+        "--test",
+        "production_audit_packet_unequal_reference",
+        "--test",
+        "ppsw1_linear_backend_contracts"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 50.90047684201272,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_BUILD_rodas5p_integrators.receipt.json",
+      "receipt_sha256": "b08b09bc60314fe025d573c6a9429910e548b62375793eabdafde13e688bb1ce",
+      "log_hashes_match": true,
+      "test_summaries": []
+    },
+    {
+      "label": "FOCUSED_BUILD_vigilode",
+      "argv": [
+        "cargo",
+        "test",
+        "--profile",
+        "measurement",
+        "--locked",
+        "-p",
+        "vigilode",
+        "--no-run",
+        "--message-format=json",
+        "--test",
+        "evo_wave06_contracts",
+        "--test",
+        "evo_wave06_alloc_contracts",
+        "--test",
+        "release_prep_native_contracts",
+        "--test",
+        "prepared_sparse_interior_contracts",
+        "--test",
+        "imex_frg_router_contracts",
+        "--test",
+        "low_rank_endpoint_contracts",
+        "--test",
+        "explicit_contracts",
+        "--test",
+        "spatial_adjoint_contracts",
+        "--test",
+        "r2_preview_sphere_regression"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 31.268826456042007,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_BUILD_vigilode.receipt.json",
+      "receipt_sha256": "5bb8bb40913f9d181a3205bd8e08cd8053cef0b39cc853d34baac00ba9cbcc5f",
+      "log_hashes_match": true,
+      "test_summaries": []
+    },
+    {
+      "label": "FOCUSED_evo_wave06_alloc_contracts",
+      "argv": [
+        "env",
+        "-u",
+        "PY01_COMPONENTS",
+        "-u",
+        "PY02_PLANS",
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/evo_wave06_alloc_contracts-6c80040ff1dc1c25",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.007768721028696746,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_evo_wave06_alloc_contracts.receipt.json",
+      "receipt_sha256": "b4ce1c4cd7ae8f82aded3bb86a958ac37ff8ffa7990715fcff31593ce0d5630b",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "label": "FOCUSED_evo_wave06_contracts",
+      "argv": [
+        "env",
+        "-u",
+        "PY01_COMPONENTS",
+        "-u",
+        "PY02_PLANS",
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/evo_wave06_contracts-7d17da497a928bf2",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.007806872949004173,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_evo_wave06_contracts.receipt.json",
+      "receipt_sha256": "6be590e2a9557ee405de340e0406874560b70909dbd7b478a9c1f6c8acb4357e",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "label": "FOCUSED_explicit_contracts",
+      "argv": [
+        "env",
+        "-u",
+        "PY01_COMPONENTS",
+        "-u",
+        "PY02_PLANS",
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/explicit_contracts-f74e3d080ca07229",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.0036273010191507638,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_explicit_contracts.receipt.json",
+      "receipt_sha256": "9a8f4a8d359d689db143f6a2a43bbcfb9e3d5db46f947e24753603e382eb0026",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "label": "FOCUSED_frg_connection",
+      "argv": [
+        "env",
+        "-u",
+        "PY01_COMPONENTS",
+        "-u",
+        "PY02_PLANS",
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/frg_connection-a258d387ce73994d",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.003621487005148083,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_frg_connection.receipt.json",
+      "receipt_sha256": "59a4ed4513df7d28ecdca6d1f2da1763057009d2d01ca0d83798cf4dab5bdf42",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "label": "FOCUSED_frg_shifted_gain_transport",
+      "argv": [
+        "env",
+        "-u",
+        "PY01_COMPONENTS",
+        "-u",
+        "PY02_PLANS",
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/frg_shifted_gain_transport-2181d285533abbb4",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.0036075609968975186,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_frg_shifted_gain_transport.receipt.json",
+      "receipt_sha256": "406d955d0a387d9103535f81861f741239214bf723ed096c526f4a3de61b25a8",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "label": "FOCUSED_imex_frg_router_contracts",
+      "argv": [
+        "env",
+        "-u",
+        "PY01_COMPONENTS",
+        "-u",
+        "PY02_PLANS",
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/imex_frg_router_contracts-a73e7afe47ebbd58",
+        "--exact",
+        "d_a2_frg_pencil_selects_s04_dc1_on_mild_periodic_2d_and_supports_dense_output",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.3141918019973673,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_imex_frg_router_contracts.receipt.json",
+      "receipt_sha256": "2c3254cfadcaa46ee8da13c6dfea387a5fb6527c5920f713791a22b13606e059",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.30s"
+      ]
+    },
+    {
+      "label": "FOCUSED_laguerre_adjoint_holdout",
+      "argv": [
+        "env",
+        "-u",
+        "PY01_COMPONENTS",
+        "-u",
+        "PY02_PLANS",
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/laguerre_adjoint_holdout-7a7099534999783b",
+        "--ignored",
+        "--exact",
+        "plan_only",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.11388353700749576,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_laguerre_adjoint_holdout.receipt.json",
+      "receipt_sha256": "f986065aabdbea91dc6e7aeb43f5c8747d6604ab781501f6cd2273c68cd686d0",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.10s"
+      ]
+    },
+    {
+      "label": "FOCUSED_laguerre_component_export",
+      "argv": [
+        "env",
+        "-u",
+        "PY01_COMPONENTS",
+        "-u",
+        "PY02_PLANS",
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/laguerre_component_export-2329b57b463d29c0",
+        "--ignored",
+        "--exact",
+        "export_components",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 3.818591864022892,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_laguerre_component_export.receipt.json",
+      "receipt_sha256": "c01e2484f4a8052342def7a3816c0c5e4bd9cbc436f92af16b2b28bf5e7b22fa",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 3.78s"
+      ]
+    },
+    {
+      "label": "FOCUSED_low_rank_endpoint_contracts",
+      "argv": [
+        "env",
+        "-u",
+        "PY01_COMPONENTS",
+        "-u",
+        "PY02_PLANS",
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/low_rank_endpoint_contracts-61442a6e8dda0b0f",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.003633001004345715,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_low_rank_endpoint_contracts.receipt.json",
+      "receipt_sha256": "cd5de0cdac2f95db56ae18e0abdbe7fef7f82a18857c6925a61d1f5e32487a4e",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "label": "FOCUSED_prepared_sparse_interior_contracts",
+      "argv": [
+        "env",
+        "-u",
+        "PY01_COMPONENTS",
+        "-u",
+        "PY02_PLANS",
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/prepared_sparse_interior_contracts-7888bb9644ad3cc0",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.007594892987981439,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_prepared_sparse_interior_contracts.receipt.json",
+      "receipt_sha256": "41eba197f7fa728ae1c98872fd2d74a61d9e146afc0e44c2e7f6ac7d4aa4e90c",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "label": "FOCUSED_production_audit_packet_local_certificate",
+      "argv": [
+        "env",
+        "-u",
+        "PY01_COMPONENTS",
+        "-u",
+        "PY02_PLANS",
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/production_audit_packet_local_certificate-8d9e97e3c6031693",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 61.60662351897918,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_production_audit_packet_local_certificate.receipt.json",
+      "receipt_sha256": "cb3c15bf90274500f3f39a61e85e9fb0cd73fcdff93f4d1959ac07cbce7f8f6b",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 61.57s"
+      ]
+    },
+    {
+      "label": "FOCUSED_production_audit_packet_unequal_reference",
+      "argv": [
+        "env",
+        "-u",
+        "PY01_COMPONENTS",
+        "-u",
+        "PY02_PLANS",
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/production_audit_packet_unequal_reference-8368e6f200235813",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 61.1906531349523,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_production_audit_packet_unequal_reference.receipt.json",
+      "receipt_sha256": "cb1981ae936b2478a67407d23b567f4798ae047c9196f171fc94e3890cab60a3",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 61.18s"
+      ]
+    },
+    {
+      "label": "FOCUSED_r2_preview_sphere_regression",
+      "argv": [
+        "env",
+        "-u",
+        "PY01_COMPONENTS",
+        "-u",
+        "PY02_PLANS",
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/r2_preview_sphere_regression-e4f841dbaf198898",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 14.73304940998787,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_r2_preview_sphere_regression.receipt.json",
+      "receipt_sha256": "c14f405d3cb2312e9026321f7ee33fd72a559859fcf596800be7ea79adad3dcd",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.72s"
+      ]
+    },
+    {
+      "label": "FOCUSED_release_prep_native_contracts",
+      "argv": [
+        "env",
+        "-u",
+        "PY01_COMPONENTS",
+        "-u",
+        "PY02_PLANS",
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/release_prep_native_contracts-296bfb16a3cba4e2",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.007691253966186196,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_release_prep_native_contracts.receipt.json",
+      "receipt_sha256": "f6a8e413385e4f5174071ea75bb8564d79617c96d135fd3dee944ac70f11a37f",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "label": "FOCUSED_residual_gain_contract",
+      "argv": [
+        "env",
+        "-u",
+        "PY01_COMPONENTS",
+        "-u",
+        "PY02_PLANS",
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/residual_gain_contract-48e02eab73c7bc71",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.003579848969820887,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_residual_gain_contract.receipt.json",
+      "receipt_sha256": "bc1d3f758461e0c127742998b44c39b0928dff21565076757b4deed961c25319",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "label": "FOCUSED_spatial_adjoint_contracts",
+      "argv": [
+        "env",
+        "-u",
+        "PY01_COMPONENTS",
+        "-u",
+        "PY02_PLANS",
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": -15,
+      "timed_out": true,
+      "wall_seconds": 300.0016521679936,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_spatial_adjoint_contracts.receipt.json",
+      "receipt_sha256": "1d693be83ea01ccbdfd2842b8e35ea381bafe41dbbc5311959c7d291649e8241",
+      "log_hashes_match": null,
+      "log_verification": "Original stdout independently verified before lossless relocation; current mapping in native/LOSSLESS_LOG_BUNDLE.json.",
+      "test_summaries": []
+    },
+    {
+      "label": "LEGACY_C7_N25_dense",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/ppsw1_linear_backend_contracts-c54e9d5109b10eb6",
+        "--ignored",
+        "--exact",
+        "c7_single_arm_process_metrics",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.015598780009895563,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/LEGACY_C7_N25_dense.receipt.json",
+      "receipt_sha256": "b0d31c3c9ee95ea119f8653d05d8f298d603d9c282397a2b5bfaee4849635281",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s"
+      ]
+    },
+    {
+      "label": "LEGACY_C7_N25_mf_block",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/ppsw1_linear_backend_contracts-c54e9d5109b10eb6",
+        "--ignored",
+        "--exact",
+        "c7_single_arm_process_metrics",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.03165434498805553,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/LEGACY_C7_N25_mf_block.receipt.json",
+      "receipt_sha256": "9e98e77c0d2630291404fdb505d5e10a9df03be42e7c646df48e4b1bf2c89374",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.03s"
+      ]
+    },
+    {
+      "label": "LEGACY_C7_N25_mf_independent_seq",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/ppsw1_linear_backend_contracts-c54e9d5109b10eb6",
+        "--ignored",
+        "--exact",
+        "c7_single_arm_process_metrics",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.31404823303455487,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/LEGACY_C7_N25_mf_independent_seq.receipt.json",
+      "receipt_sha256": "460f77be3702321ab493cf2bd8f34d12e782e8eef9d8cecced504352a616fbf5",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.30s"
+      ]
+    },
+    {
+      "label": "POLYNOMIAL_EVENTS_CONSUMER",
+      "argv": [
+        "cargo",
+        "check",
+        "-p",
+        "rodas5p-integrators",
+        "--features",
+        "polynomial-events",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 32.8581153099658,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "ae6ad94032961c6e0d4c8b9065d59a3f291618bfd8b75ef22f3fdd1ffcffea5b",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/POLYNOMIAL_EVENTS_CONSUMER.receipt.json",
+      "receipt_sha256": "a765c2324f85b92711be57b857893c180f68d64a5b7cae02ba3cc70bc9e9f11e",
+      "log_hashes_match": true,
+      "test_summaries": []
+    },
+    {
+      "label": "SPATIAL_EXACT_reusable_spatial_native_contract",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "reusable_spatial_native_contract",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.007574254006613046,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/SPATIAL_EXACT_reusable_spatial_native_contract.receipt.json",
+      "receipt_sha256": "23ba0c9a77a9f5c35f56c5f0b2b4cd52c4870a2252308a4954cf9157d4aefc73",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "label": "SPATIAL_EXACT_shared_spatial_adjoint_contract",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "shared_spatial_adjoint_contract",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.0036990269436500967,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/SPATIAL_EXACT_shared_spatial_adjoint_contract.receipt.json",
+      "receipt_sha256": "6d24ef6b7510fa24d7d053f18aa4fd4cfa315ca9062fc97d50ba7c37ef6bdde5",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "label": "SPATIAL_EXACT_shifted_adjoint_original_residual",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "shifted_adjoint_original_residual",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.0035494170151650906,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/SPATIAL_EXACT_shifted_adjoint_original_residual.receipt.json",
+      "receipt_sha256": "e2c92d05e9cb020edb60c62b2725586138c79200c5f699f857773aba6a930c31",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "label": "SPATIAL_EXACT_source_owned_primal_replay_contract",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "source_owned_primal_replay_contract",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.2640219080494717,
+      "source_changed_during_run": [],
+      "source_manifest_sha256": "c6a63db84ed0727b6cbdf1a842d0c77d01d7a589b27c6fff7bde38867b526c44",
+      "receipt_path": "research/vigilode_release/20261206_frg/native/logs/SPATIAL_EXACT_source_owned_primal_replay_contract.receipt.json",
+      "receipt_sha256": "39612ec1838240c5c30ffe82752e52a5bb32fa83b18c7ca79bea399853c7e716",
+      "log_hashes_match": true,
+      "test_summaries": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 0.25s"
+      ]
+    }
+  ],
+  "known_official_gate_limits": [
+    "3 frozen finite-grid MOL test failures preserved",
+    "2 historical source-pin failures preserved",
+    "Full normal and ignored coverage incomplete after prior timeout",
+    "All-target Clippy fails: 389 printed diagnostics, 323 unique file/line/lint entries"
+  ],
+  "pending": [
+    "F2: final clean-commit source archive, actual restored-source exporter build/execution and remote readback in external PUBLISHED_CLOSEOUT.json"
+  ],
+  "claim_limits": [
+    "No G0 achievement or official release readiness",
+    "No solver superiority/general speedup claim",
+    "No new nonlinear dual certificate or general ODE enclosure proof",
+    "No relabeling attached historical R1-R10 as fresh execution"
+  ],
+  "performance_verdict": "MIXED_NO_GENERAL_SPEEDUP_OR_PROMOTION_CLAIM",
+  "historical_output_preservation": {
+    "before": {
+      "research/production_audit_20261018/evidence/continuation_a01_lcert/oracle_stdout.json": "d62bd9fb7b2eb449e0181c134ddd0b65da1f1d7445f427e6063f0702d9069467",
+      "research/production_audit_20261018/evidence/continuation_a01_unequal_reference/oracle_stdout.json": "d62bd9fb7b2eb449e0181c134ddd0b65da1f1d7445f427e6063f0702d9069467",
+      "research/py01_laguerre_component_export_20261011/COMPONENTS.json": "5a91b4c24a6ddea13de888d1c4d0209dcf13081055f24a7469e3be9c8fc725a3",
+      "research/py02_laguerre_adjoint_bound_20261011/PLANS.json": "4e66a322e44df31baaa8e168e1e7a5c71b4e93c55ee3836f12ee4d9010496949"
+    },
+    "after": {
+      "research/production_audit_20261018/evidence/continuation_a01_lcert/oracle_stdout.json": "d62bd9fb7b2eb449e0181c134ddd0b65da1f1d7445f427e6063f0702d9069467",
+      "research/production_audit_20261018/evidence/continuation_a01_unequal_reference/oracle_stdout.json": "d62bd9fb7b2eb449e0181c134ddd0b65da1f1d7445f427e6063f0702d9069467",
+      "research/py01_laguerre_component_export_20261011/COMPONENTS.json": "5a91b4c24a6ddea13de888d1c4d0209dcf13081055f24a7469e3be9c8fc725a3",
+      "research/py02_laguerre_adjoint_bound_20261011/PLANS.json": "4e66a322e44df31baaa8e168e1e7a5c71b4e93c55ee3836f12ee4d9010496949"
+    },
+    "all_historical_bytes_preserved": true
+  },
+  "lossless_log_bundle": {
+    "schema": "vigilode.lossless-native-log-bundle.v1",
+    "files": [
+      {
+        "logical_original_path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_spatial_adjoint_contracts.stdout.log",
+        "original_sha256": "c8f352f46beda628c28fd09fa665110eacb95dc9510911dd33eba93978f1dc88",
+        "original_bytes": 175918504,
+        "retained_original_path": "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/raw-native/FOCUSED_spatial_adjoint_contracts.stdout.log",
+        "compressed_path": "research/vigilode_release/20261206_frg/native/logs/FOCUSED_spatial_adjoint_contracts.stdout.log.gz",
+        "compressed_sha256": "4d094a72126d176ab0dd79cdfc781903230cfae70535cee2474bef2fdd7959ef",
+        "compressed_bytes": 32828229,
+        "encoding": "gzip",
+        "lossless_decompression_verified": true,
+        "reason": "Preserve the complete 300s timeout log without a >100MiB single Git blob; original run receipt remains unchanged."
+      }
+    ]
+  },
+  "actual_campaign": {
+    "observation_file": "CAMPAIGN_REVIEW_OBSERVATION.json",
+    "campaign_sha256": "9cda8d74d072e7632447cdf106c265d374b3f70e88614796d7fb4d9dc13dc7f3",
+    "analysis_sha256": "96b7a964577b8e2476902bd7d7a68d6b4551341ba2c6578ef8c822f12ef35bbc",
+    "receipt_sha256": "f5c59f61ae72c41239f739d1e6a55c24295c68f5ad2dfc705393a8aa946ceb5e",
+    "admission": "ADMITTED_EXACT_FROZEN_CAMPAIGN",
+    "all_native_semantics_equal": true,
+    "all_raw_hashes_match": true,
+    "timing_matched_row_pairs": 720,
+    "timing_raw_records_total": 1440,
+    "independent_blocks": 5,
+    "cases": 48,
+    "rows_per_allocation_arm": 48,
+    "allocation_semantic_mismatches": [],
+    "all_integration_allocation_observed_zero": true,
+    "all_fresh_setup_exact_24n_extra_bytes_and_one_zeroed_alloc": true,
+    "median_speed_ratio_below_one_cases": 14,
+    "min_case_median_speed_ratio": 0.7945541994207695,
+    "max_case_median_speed_ratio": 1.067267880437865
+  },
+  "approval_scope": "No new correctness blocker found in the bounded research implementation. Preserve all observed regressions and failures; publication may identify the work as experimental research, while official release and general optimization promotion remain HOLD.",
+  "reviewer_requested_additional_native_runs": false,
+  "archive_restore_mechanism_review": {
+    "path": "research/vigilode_release/20261206_frg/verify_restored_execution.py",
+    "sha256": "2dc2d55d6b5f676bc3ef722abf20f11494cc171bc3b89a10ee7fe91a117ba2da",
+    "bytes": 7654,
+    "source_reviewed": true,
+    "actual_execution_status": "PENDING_EXTERNAL_PUBLISHED_CLOSEOUT",
+    "acceptance_test_counts": {
+      "export_components": 1,
+      "plan_only": 1,
+      "dense_cache_regressions": 4
+    }
+  }
+}

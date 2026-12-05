@@ -1,8 +1,8 @@
 //! Prepared-sparse interior accuracy and client-ownership contracts.
 use rodas5p_core::SparseLuPath;
 use std::sync::{
-    atomic::{AtomicUsize, Ordering},
     Arc,
+    atomic::{AtomicUsize, Ordering},
 };
 use vigilode::coloring::SparsityPattern;
 use vigilode::routing_a2::PreparedSparseCache;
@@ -85,10 +85,12 @@ fn unsupported_enforce_refuses_before_callbacks_and_preserves_cache() {
     );
     assert!(r.is_err(), "unsupported Enforce was silently executed");
     assert_eq!(n.load(Ordering::SeqCst), 0);
-    assert!(cache
-        .solve(&p, (0.0, 1.0), &[1.0], &options(InteriorError::Off, 1.0e-6))
-        .unwrap()
-        .is_success());
+    assert!(
+        cache
+            .solve(&p, (0.0, 1.0), &[1.0], &options(InteriorError::Off, 1.0e-6))
+            .unwrap()
+            .is_success()
+    );
 }
 #[test]
 fn malformed_input_does_not_consume_prepared_cache() {
@@ -352,10 +354,12 @@ fn max_steps_partial_retains_only_accepted_dense_prefix() {
     assert_eq!(interior(&sol).samples, 1);
     assert!(sol.at(2.0).is_none());
     opts.max_steps = 100_000;
-    assert!(cache
-        .solve(&p, (0.0, 2.0), &[0.0], &opts)
-        .unwrap()
-        .is_success());
+    assert!(
+        cache
+            .solve(&p, (0.0, 2.0), &[0.0], &opts)
+            .unwrap()
+            .is_success()
+    );
 }
 #[test]
 fn policy_wrapper_admits_actual_wfiltered_and_matches_direct() {

@@ -1,0 +1,15 @@
+diff --git a/crates/rodas5p-integrators/src/problem.rs b/crates/rodas5p-integrators/src/problem.rs
+index eebdd1e07..58b67f3b0 100644
+--- a/crates/rodas5p-integrators/src/problem.rs
++++ b/crates/rodas5p-integrators/src/problem.rs
+@@ -383,6 +383,10 @@ impl OdeProblem {
+     }
+ 
+     /// The current model epoch, if the client supplied one.
++    pub(crate) fn frg_has_model_epoch(&self) -> bool {
++        self.model_epoch.is_some()
++    }
++
+     pub fn model_epoch(&self) -> Option<u64> {
+         self.model_epoch.as_ref().map(|epoch| epoch())
+     }

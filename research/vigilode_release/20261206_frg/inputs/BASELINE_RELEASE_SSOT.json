@@ -1,0 +1,56 @@
+{
+  "schema": "vigilode.release-preparation.v1",
+  "id": "VIGILODE-REL-PREP-20261205",
+  "date": "2026-12-05",
+  "timezone": "Asia/Seoul",
+  "authority": "Explicit user request: review completed local work and execute a release-preparation research loop.",
+  "baseline_commit": "f02d91fdcac409914fcef4bf66651e83559d8b45",
+  "branch": "research/vigilode-release-prep-20261205",
+  "candidate_version": "0.3.0-exp.2",
+  "status": "LOCAL_RESEARCH_AND_PAIRED_EVIDENCE_COMPLETE",
+  "research_root": "research/vigilode_release/20261205",
+  "theory_contract": "research/vigilode_release/20261205/THEORETICAL_CONTRACT.md",
+  "theory_freeze": "research/vigilode_release/20261205/THEORY_FREEZE.json",
+  "finite_evolution": {
+    "waves_completed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "plan_exhausted": true,
+    "next_wave": null,
+    "no_wave07": true
+  },
+  "publication_state": "EXPERIMENTAL_SOURCE_CANDIDATE_POSTCOMMIT_STATUS_EXTERNAL",
+  "production_default_changed": false,
+  "original_G0_achieved": false,
+  "official_release_authorized_by_this_unit": false,
+  "performance_authority": "diagnostic_only",
+  "holdout_learning": false,
+  "quarantine": [
+    {
+      "path": "research/vigilode_evolution/wave06/ledgers/performance.jsonl",
+      "rows": 62,
+      "status": "historical_summary_only",
+      "excluded_from": [
+        "release_performance_promotion",
+        "release_learning"
+      ],
+      "reason": "Two aggregate medians stored as one paired observation; original 15 paired samples not retained.",
+      "preserve_bytes": true
+    }
+  ],
+  "claims": {
+    "C2_general_split_resolvent_order": "superseded_by_conditional_coercivity_lemma",
+    "C3_general_B_dual_certificate": "not_established; frozen-linear/model-conditional diagnostic",
+    "exact_ODE_dense_enclosure": "unresolved",
+    "external_same_error_superiority": "not_established"
+  },
+  "stop": "Complete this finite preparation unit; no automatic new research wave or official publication.",
+  "result": "research/vigilode_release/20261205/RESULT.json",
+  "postcommit_closeout_authority": "/home/cosmosapjw/vigilode-preserved/20261205-release-prep/PUBLISHED_CLOSEOUT.json",
+  "full_production_release_gate": "NOT_RUN"
+}

@@ -1,0 +1,129 @@
+{
+  "schema_version": 2,
+  "claim_id": "VIGILODE-CACHE-ADMISSION-REPAIR-20261206",
+  "repository": {
+    "commit": "unavailable",
+    "dirty": true
+  },
+  "command": [
+    "python3",
+    "check_analyzer_admission.py"
+  ],
+  "environment": {
+    "software": [
+      {
+        "name": "runner-python",
+        "version": "3.12.16"
+      },
+      {
+        "name": "CPython",
+        "version": "3.12.16"
+      }
+    ],
+    "hardware": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "mathematics": {
+    "assertion_tested": "A finite synthetic complete five-block fixture reaches admission; three isolated invalid fixtures are rejected specifically as EMPTY_RECORDS, MISSING_GRID_ROWS, and DUPLICATE_ARM_PATH.",
+    "coefficient_domain": "Finite JSON case-key sets and exact file SHA-256 identity checks; synthetic integer bit representations. No ODE numerical performance experiment.",
+    "conventions": "Exact 5 blocks AB,BA,AB,BA,AB; 144 timing records per arm, 48 per warmup/allocation arm; 14 total runs. The full synthetic positive control is never evidence of an actual native campaign.",
+    "inputs": [
+      "analyze_cache_pairs_v2.py",
+      "check_analyzer_admission.py"
+    ],
+    "bounds": {
+      "synthetic_full_fixture_runs": 14,
+      "synthetic_timing_records_per_arm": 144,
+      "negative_cases": 3,
+      "positive_controls": 1,
+      "wall_seconds": 45,
+      "cpu_seconds": 30,
+      "memory_bytes": 536870912,
+      "cores": 1,
+      "threads": 1
+    },
+    "non_claims": [
+      "No new solver qualification or G0 attainment.",
+      "No actual five-block native campaign is executed here.",
+      "Hash-bound JSON evidence alone is not an independent attestation of process execution or physical accuracy."
+    ]
+  },
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  },
+  "run": {
+    "started_at": "2026-12-05T22:43:33.885078+00:00",
+    "runtime_seconds": 1.774318,
+    "exit_status": 0,
+    "status": "completed",
+    "timeout_seconds": 45.0,
+    "max_output_bytes": 1048576,
+    "resource_limits": {
+      "memory_bytes": 536870912,
+      "cpu_seconds": 30,
+      "max_cores": 1,
+      "max_threads": 1
+    },
+    "missing_results": [],
+    "invalid_results": []
+  },
+  "execution_artifacts": [
+    "analyze_cache_pairs_v2.py",
+    "check_analyzer_admission.py"
+  ],
+  "input_artifacts": [
+    {
+      "path": "analyze_cache_pairs_v2.py",
+      "sha256": "327c3cebd33ccf185a563bbbb731e7d20d89bf48ddadc1c4b7f50e664b37b88b",
+      "sha256_after": "327c3cebd33ccf185a563bbbb731e7d20d89bf48ddadc1c4b7f50e664b37b88b"
+    },
+    {
+      "path": "check_analyzer_admission.py",
+      "sha256": "fe346e037b9cd400f394cabd425e42e02bfc938b15fbcfc3766d6728291b9d48",
+      "sha256_after": "fe346e037b9cd400f394cabd425e42e02bfc938b15fbcfc3766d6728291b9d48"
+    }
+  ],
+  "output_directory": "computations/admission-001",
+  "declared_results": [
+    "computations/admission-001/evidence.json"
+  ],
+  "outputs": [
+    {
+      "path": "computations/admission-001/stdout.txt",
+      "sha256": "41fff6c779ad7f247f2930038dc1abcc3f35d77760848469dfc910c06868dd36",
+      "kind": "log"
+    },
+    {
+      "path": "computations/admission-001/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "log"
+    },
+    {
+      "path": "computations/admission-001/evidence.json",
+      "sha256": "c996f1158b405b004e3d9d2a1d144cfb62cb55b69943fea6294e4e61c44170d4",
+      "kind": "result"
+    }
+  ],
+  "checks": [
+    {
+      "check": "input hashes unchanged",
+      "passed": true
+    },
+    {
+      "check": "process exited successfully within enforced limits",
+      "passed": true
+    },
+    {
+      "check": "declared result files are present and regular",
+      "passed": true
+    }
+  ],
+  "result": "Run completed; mathematical assertion requires interpretation and review.",
+  "residual_risks": [
+    "Command success does not establish the mathematical interpretation.",
+    "Only listed input artifacts are pinned; external dependencies need recorded versions.",
+    "The thread cap uses conventional environment variables; a child program may ignore them.",
+    "The POSIX CPU-time limit is per process, not an aggregate descendant budget."
+  ]
+}

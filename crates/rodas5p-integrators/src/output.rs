@@ -1077,6 +1077,7 @@ impl OutputCollector {
     }
 
     // Reinitialize a previously allocated verified collector. No row growth.
+    #[cfg(feature = "polynomial-events")]
     pub(crate) fn reset_verified_prefix(
         &mut self,
         center: &[f64],
