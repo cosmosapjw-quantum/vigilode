@@ -1,0 +1,214 @@
+{
+  "schema": "vigilode-evo-wave06-fresh-holdout-specs-v1",
+  "generated_at": "2026-12-05T10:16:44.419719+09:00",
+  "seed": 2026120406,
+  "exec_sha_frozen_before_generation": "2e50e6bfd5f23bf1da3129ba945df7bb1cd406a2",
+  "c8a_calibration_freeze_sha256": "bc2a2ad78447ad9677c2af34d9eb4fb922b4b0a06e267e5a3effeaea70098aca",
+  "clock_fractions": [
+    0.0,
+    0.053,
+    0.141,
+    0.239,
+    0.347,
+    0.463,
+    0.579,
+    0.691,
+    0.793,
+    0.887,
+    0.961,
+    1.0
+  ],
+  "cases": [
+    {
+      "name": "FC01",
+      "split": "holdout",
+      "family": "periodic_box_nd",
+      "description": "1D periodic nonautonomous stiff reaction-diffusion (n=256, unseen holdout)",
+      "cells": [
+        256
+      ],
+      "rates": [
+        640.0
+      ],
+      "tf": 0.25,
+      "amp": 0.35,
+      "omega": 3.0,
+      "alpha_nl": 0.4,
+      "beta_nl": 0.25,
+      "phase_shift": 0.31,
+      "times": [
+        0.0,
+        0.01325,
+        0.03525,
+        0.05975,
+        0.08675,
+        0.11575,
+        0.14475,
+        0.17275,
+        0.19825,
+        0.22175,
+        0.24025,
+        0.25
+      ]
+    },
+    {
+      "name": "FC02",
+      "split": "holdout",
+      "family": "periodic_box_nd",
+      "description": "2D periodic nonautonomous stiff reaction-diffusion (24x20=480, unseen holdout)",
+      "cells": [
+        24,
+        20
+      ],
+      "rates": [
+        320.0,
+        220.0
+      ],
+      "tf": 0.2,
+      "amp": 0.3,
+      "omega": 2.5,
+      "alpha_nl": 0.35,
+      "beta_nl": 0.2,
+      "phase_shift": 0.73,
+      "times": [
+        0.0,
+        0.0106,
+        0.0282,
+        0.0478,
+        0.0694,
+        0.0926,
+        0.1158,
+        0.1382,
+        0.1586,
+        0.1774,
+        0.1922,
+        0.2
+      ]
+    },
+    {
+      "name": "FC03",
+      "split": "holdout",
+      "family": "periodic_box_nd",
+      "description": "3D periodic nonautonomous stiff reaction-diffusion (10x8x6=480, unseen holdout)",
+      "cells": [
+        10,
+        8,
+        6
+      ],
+      "rates": [
+        160.0,
+        110.0,
+        80.0
+      ],
+      "tf": 0.2,
+      "amp": 0.28,
+      "omega": 2.2,
+      "alpha_nl": 0.3,
+      "beta_nl": 0.18,
+      "phase_shift": 1.17,
+      "times": [
+        0.0,
+        0.0106,
+        0.0282,
+        0.0478,
+        0.0694,
+        0.0926,
+        0.1158,
+        0.1382,
+        0.1586,
+        0.1774,
+        0.1922,
+        0.2
+      ]
+    },
+    {
+      "name": "FC04",
+      "split": "holdout",
+      "family": "tridiag_dirichlet_1d",
+      "description": "1D Dirichlet tridiagonal stiff reaction-diffusion (n=160, unseen holdout)",
+      "n": 160,
+      "rate": 480.0,
+      "tf": 0.25,
+      "amp": 0.4,
+      "omega": 2.8,
+      "alpha_nl": 0.35,
+      "beta_nl": 0.22,
+      "phase_shift": 0.52,
+      "times": [
+        0.0,
+        0.01325,
+        0.03525,
+        0.05975,
+        0.08675,
+        0.11575,
+        0.14475,
+        0.17275,
+        0.19825,
+        0.22175,
+        0.24025,
+        0.25
+      ]
+    },
+    {
+      "name": "FC05",
+      "split": "holdout",
+      "family": "varcoeff_periodic_2d",
+      "description": "2D variable-coefficient nonseparable periodic diffusion (18x16=288, unseen holdout)",
+      "nx": 18,
+      "ny": 16,
+      "rate_x": 240.0,
+      "rate_y": 180.0,
+      "var_amp": 0.35,
+      "tf": 0.2,
+      "amp": 0.32,
+      "omega": 2.4,
+      "alpha_nl": 0.3,
+      "beta_nl": 0.2,
+      "phase_shift": 0.89,
+      "times": [
+        0.0,
+        0.0106,
+        0.0282,
+        0.0478,
+        0.0694,
+        0.0926,
+        0.1158,
+        0.1382,
+        0.1586,
+        0.1774,
+        0.1922,
+        0.2
+      ]
+    },
+    {
+      "name": "FC06",
+      "split": "holdout",
+      "family": "time_varying_stiff_1d",
+      "description": "1D time-varying stiff L(t) out-of-scope control for fixed-L (n=40, unseen holdout)",
+      "n": 40,
+      "rate": 300.0,
+      "mod_amp": 0.4,
+      "mod_omega": 3.5,
+      "tf": 0.2,
+      "amp": 0.3,
+      "omega": 2.6,
+      "alpha_nl": 0.3,
+      "beta_nl": 0.2,
+      "phase_shift": 0.44,
+      "times": [
+        0.0,
+        0.0106,
+        0.0282,
+        0.0478,
+        0.0694,
+        0.0926,
+        0.1158,
+        0.1382,
+        0.1586,
+        0.1774,
+        0.1922,
+        0.2
+      ]
+    }
+  ]
+}

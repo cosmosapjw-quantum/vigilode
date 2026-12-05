@@ -288,7 +288,7 @@ fn w6_c2_residual_lift_endpoint_parity_and_stiff_quintic_order_contract() {
     let mut c_w6 = Default::default();
     let df_dt_arc: Arc<dyn Fn(f64, &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync> =
         Arc::new(df_dt);
-    let _ = ws_ref
+    let err_ref = ws_ref
         .step_into(
             &prob,
             &mut lin_ref,
@@ -296,14 +296,14 @@ fn w6_c2_residual_lift_endpoint_parity_and_stiff_quintic_order_contract() {
             0.2,
             &y0,
             0.05,
-            1e-6,
             1e-10,
+            1e-6,
             &ResidualLiftConfig::candidate_02(),
             &mut y_ref,
             &mut c_ref,
         )
         .unwrap();
-    let _ = ws_w6
+    let err_w6 = ws_w6
         .single_step_for_parity(
             &prob,
             &mut lin_w6,
@@ -319,6 +319,7 @@ fn w6_c2_residual_lift_endpoint_parity_and_stiff_quintic_order_contract() {
         .unwrap();
     assert_eq!(y_ref[0].to_bits(), y_w6[0].to_bits());
     assert_eq!(y_ref[1].to_bits(), y_w6[1].to_bits());
+    assert_eq!(err_ref.to_bits(), err_w6.to_bits());
     assert_eq!(c_ref.rhs_calls, c_w6.rhs_calls);
     assert_eq!(c_ref.jvp_calls, c_w6.jvp_calls);
 
@@ -511,7 +512,7 @@ fn w6_c2_band_and_fourier_linear_tier_lazy_quintic_lift_contract() {
 
 #[test]
 fn w6_c3_jvp_only_time_varying_stiff_and_nonlinear_stiff_admission_contract() {
-    // 1. Time-varying L(t) (H06/FC06 class) — strictly JVP-only!
+    // 1. Time-varying L(t) (H06 class) — strictly JVP-only!
     let n = 4;
     let prob_tv = OdeProblem::new(
         "w6_c3_tv_stiff",
@@ -680,4 +681,80 @@ fn w6_tri_gark5_refutation_witness_contract() {
     assert!((w.proposal_09_defect - (-35.0 / 768.0)).abs() < 1e-15);
     assert!(w.proposal_01_defect.abs() > 0.05);
     assert!(w.pure_i_order5_defect.abs() > 1e-6);
+}
+
+#[test]
+fn w6_c2_backend_swap_without_reset_prepares_cleanly_contract() {
+    // C9 MAJOR-1 regression: reusing one ComposedResidualQuinticWorkspace across two distinct
+    // ImexStiffLinear instances at identical fixed h WITHOUT reset_for_reuse() must prepare the
+    // second backend rather than skipping prepare_shifted on matching shift_bits.
+    let n = 16;
+    let lp_a = build_tridiag_dirichlet_csc(n, 200.0);
+    let lp_b = build_tridiag_dirichlet_csc(n, 600.0);
+    let mut band_a = ShiftedStructureBandLinear::from_sparse_tridiagonal(&lp_a).unwrap();
+    let mut band_b = ShiftedStructureBandLinear::from_sparse_tridiagonal(&lp_b).unwrap();
+    let prob = ImexSplitProblem::new(
+        "w6_c2_swap",
+        n,
+        true,
+        Arc::new(
+            move |_t: f64, y: &[f64], out: &mut [f64]| -> CoreResult<()> {
+                for i in 0..n {
+                    out[i] = -0.2 * y[i] * y[i];
+                }
+                Ok(())
+            },
+        ),
+    )
+    .unwrap()
+    .with_nonlinear_jvp(Arc::new(
+        move |_t: f64, y: &[f64], v: &[f64], out: &mut [f64]| -> CoreResult<()> {
+            for i in 0..n {
+                out[i] = -0.4 * y[i] * v[i];
+            }
+            Ok(())
+        },
+    ));
+    let y0: Vec<f64> = (0..n).map(|i| 0.5 + 0.1 * (i as f64).sin()).collect();
+    let fixed = AdaptiveStepConfig {
+        rtol: 1.0,
+        atol: 1.0,
+        initial_step: 0.05,
+        min_step: 0.05,
+        max_step: 0.05,
+        max_attempts: 20,
+        ..AdaptiveStepConfig::default()
+    };
+    let mut ws =
+        ComposedResidualQuinticWorkspace::new(n, ComposedResidualQuinticConfig::candidate_w6_c2())
+            .unwrap();
+    let (ra, _) = ws
+        .integrate_sampled_observed(
+            &prob,
+            &mut band_a,
+            None,
+            (0.0, 0.1),
+            &y0,
+            &[0.0, 0.1],
+            &fixed,
+        )
+        .expect("backend A succeeds");
+    assert!(ra.partial.is_none());
+    // Intentionally omit ws.reset_for_reuse() and swap to a fresh backend B at identical h=0.05!
+    let (rb, _) = ws
+        .integrate_sampled_observed(
+            &prob,
+            &mut band_b,
+            None,
+            (0.0, 0.1),
+            &y0,
+            &[0.0, 0.1],
+            &fixed,
+        )
+        .expect("backend B must prepare cleanly without reset_for_reuse");
+    assert!(rb.partial.is_none());
+    assert!(
+        rel_l2(&ra.final_state, &rb.final_state) > 1.0e-3,
+        "distinct operators A and B must produce distinct states"
+    );
 }

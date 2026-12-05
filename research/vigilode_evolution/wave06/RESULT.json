@@ -1,0 +1,254 @@
+{
+  "schema": "vigilode-evolution-wave06-result-v1",
+  "wave": "W6",
+  "date_kst": "2026-12-05T10:51:14.879011+09:00",
+  "branch": "research/vigilode-coevolution-20261204-wave06",
+  "handoff_base_commit": "4f6b926fb81ac03d1e3b36e4e6606a00f235634a",
+  "p0_commit": "7086b2021b6092ddb77f646b797c701154ba5f00",
+  "lineage_anchor_commit": "a890b8c9f7f68765897f9856f6bcdceb74cb943e",
+  "measured_exec_commit": "2e50e6bfd5f23bf1da3129ba945df7bb1cd406a2",
+  "status": "WAVE06_FINAL_PROGRAM_COMPLETED_STOPPED_NO_WAVE07",
+  "plan_exhausted": true,
+  "no_wave07": true,
+  "next_wave": null,
+  "holdout_learning": false,
+  "actual_budgeted_choice": false,
+  "timing_authority": "diagnostic_only",
+  "unavailable_wins_counted": 0,
+  "original_G0_achieved": false,
+  "production_default_changed": false,
+  "separated_status": {
+    "theory_status": {
+      "state": "VERIFIED_AND_FROZEN",
+      "summary": "R1-R10 completed across 12 active proposals + 2 discarded inactive sweeps=0 aliases; all 18 theory artifacts frozen in R10_THEORY_FREEZE.json and preserved byte-exact. Refuted all 3 TRI_GARK5 proposals (#01/#05/#09) via exact Fraction order-2/3/5 defects and #04 via 3-probe quartic dominance; rejected #07/#08/#10 by prior wave evidence; retained #06 as W3 control and consumed #11 Band backend in composition; selected 3 composed native candidates (W6-C1, W6-C2, W6-C3). Disclosed R8_SELECTION_DECISION.json:14 parent suffix typo in TRACEABILITY.json without mutating frozen R10."
+    },
+    "numerical_status": {
+      "state": "VERIFIED_WITH_FRESH_HOLDOUT_AND_SCOPED_DISPOSITIONS",
+      "summary": "C8A train (242 paired rows, 62 official seed matched eligible) + sealed C8B unseen fresh holdout (FC01..FC06, reference_proxy <= 4.57e-12, 0 learning updates): zero-tuning frozen rtol transfer achieved 100% on supported cases (W6-C1 3/3, W6-C2 5/5, W6-C2+Fourier 3/3, W6-C2+Band 1/1, W6-C3 6/6) with clean fail-closed unsupported on out-of-domain cases. Matched-error fresh holdout @1e-6: W6-C1 1.157x (FC01), 6.156x (FC02, 1.250x vs pure Fourier), 14.858x (FC03, 1.420x vs pure Fourier) vs ss-seed with (0,0) allocs; W6-C2 1.307x-6.922x (+Fourier FC01..FC03), 1.435x (+Band FC04, (0,0)), 2.610x (FC05 varcoeff) vs rl-seed while lifting stiff PR2 interior order 4.118 -> 5.025; W6-C3 6.312x-30.273x fresh / 31.746x reuse vs protected rodas-mf across FC02..FC06 with (0,0) allocs and jacobian_builds==0 (FC01 explicitly UNMATCHED, 0 wins counted)."
+    },
+    "implementation_status": {
+      "state": "VERIFIED_POST_C9_SINGLE_FIX_PASS",
+      "summary": "Additive opt-in crates/vigilode/src/evo_wave06.rs (+2 lines in crates/vigilode/src/lib.rs; 0 edits to frozen 82 source_pins, crates/rodas5p-*, evo_wave04/05, or Cargo.toml/Cargo.lock; #![forbid(unsafe_code)], #![warn(missing_docs)], 0 wave06 clippy diagnostics, rustfmt --edition 2024 clean). Independent offline C9 audit found 0 BLOCKER, 3 MAJOR, 6 MINOR, 7 NOTE; single surgical fix pass resolved all 3 MAJOR + 6 MINOR findings. Post-C9: evo_wave06_contracts 7/7, evo_wave06_alloc_contracts 3/3 ((0,0)), and 6/6 bit-exact numerical & WorkCounters parity vs EXEC_SHA 2e50e6bf."
+    },
+    "environment_status": {
+      "state": "SHARED_LOCAL_HOST_DIAGNOSTIC_ONLY",
+      "summary": "All timings measured on shared local Linux host (Core 0, 1 numerical thread, timeout 120s, prlimit 8GiB, max_attempts=10000) with timing_authority='diagnostic_only'. Offline E4 vendor freeze preserved. Total C8 wall time 461.4s (C8A 68.2s + C8B 174.4s + External 16-job 218.8s << 7200s cap). External 16-job multi-ecosystem comparison verified 14 success / 1 unsupported (fortran_irkc H08) / 1 timeout (diffrax_kencarp4_jit H07), 0 unavailable wins, warm-process only, 16/16 allocs unmeasured."
+    },
+    "permission_status": {
+      "state": "STRICTLY_SEPARATED_NO_DEFAULT_OR_G0_CHANGE",
+      "summary": "W6-C1 operates strictly under derivative_permission='forbidden'; W6-C2 operates under split fixed-L + analytic J_N; W6-C3 operates strictly under full_jvp_only (explicit jacobian_builds == 0). Out-of-domain cases fail closed with status='unsupported'. Original G0 explicitly audited across 7 criteria and confirmed NOT achieved (G0-2 Midpoint-Bubble Obstruction b_4'(1/2)=0, G0-4 max step ratio 1.50 > 1.20, G0-7 STATISTICAL_AUTHORITY_HOLD); production defaults unchanged."
+    }
+  },
+  "denominators": {
+    "proposals": {
+      "active_proposals": 12,
+      "discarded_inactive_aliases": 2,
+      "implementation_budget": 3,
+      "selected_native_implemented": 3,
+      "refuted_theory_gate": 4,
+      "rejected_prior_evidence": 3,
+      "deferred_existing_control_or_consumed": 2
+    },
+    "native_c8a_train_and_diagnostic": {
+      "train_paired_total": 242,
+      "train_official_seed_matched_eligible": 62,
+      "diagnostic_paired_total": 12,
+      "diagnostic_sweep_total": 90
+    },
+    "native_c8b_sealed_fresh_holdout": {
+      "unseen_holdout_cases": 6,
+      "frozen_transfer_rows": 66,
+      "paired_holdout_rows_total": 54,
+      "paired_holdout_matched": 52,
+      "paired_holdout_unmatched": 2,
+      "scipy_external_holdout_rows": 12,
+      "holdout_learning_updates_applied": 0
+    },
+    "external_16job_comparison": {
+      "total_jobs": 16,
+      "success": 14,
+      "unsupported": 1,
+      "timeout": 1,
+      "unavailable_or_timeout_counted_as_win": 0
+    },
+    "coevolution_ledgers": {
+      "performance_jsonl_matched_train_records": 62,
+      "witnesses_jsonl_events": 6,
+      "witnesses_holdout_events": 0,
+      "harness_changes_jsonl_bytes": 0,
+      "holdout_or_diagnostic_or_failure_fed_to_learning": 0
+    }
+  },
+  "wall_time_accounting_seconds": {
+    "wave_wall_cap_seconds": 7200.0,
+    "c8a_train_seconds": 68.22142447897932,
+    "c8b_fresh_holdout_seconds": 174.4251712480036,
+    "c8_external_16_jobs_seconds": 218.78893243600032,
+    "total_c8_wall_seconds": 461.43552816298325,
+    "within_7200s_cap": true
+  },
+  "adoption_and_verdicts": {
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "fresh_holdout_executed": true,
+    "holdout_learning": false,
+    "timing_authority": "diagnostic_only",
+    "original_g0_audit": {
+      "authority_commit": "8985ad6299ef34ca155b693302e801f69112b8ec",
+      "authority_path": "research/generic_vectorized_jf_v1/00_SCOPE_LOCK_KO.md",
+      "authority_sha256": "95e89f702882081e1e7b09a8ae93b42849a4d810bce19b70ece83e830db461dd",
+      "original_G0_achieved": false,
+      "production_default_changed": false,
+      "evaluated_candidate": "W6-C3 (w6-dd12-gc06, strict full_jvp_only)",
+      "baseline": "protected rodas-mf",
+      "criteria": [
+        {
+          "id": "G0-1",
+          "name": "Same external global error (matched ratio <= 1.25)",
+          "status": "PASS_ON_W6_FRESH_SUBSET",
+          "observed": "5/6 matched"
+        },
+        {
+          "id": "G0-2",
+          "name": "Mandatory order >= 4.8 (including nonstiff interior global order)",
+          "status": "FAIL_MIDPOINT_BUBBLE_OBSTRUCTION",
+          "observed": "Endpoint order 5, stiff interior order 4->5, nonstiff global dense order 4 (symmetric quartic bubble derivative b_4'(1/2) = 0 vanishes while B_5(1/2) = 0, B_5'(1/2) = 2)"
+        },
+        {
+          "id": "G0-3",
+          "name": "Wall speedup >= 1.15 vs protected rodas-mf (diagnostic_only)",
+          "status": "DIAGNOSTIC_ONLY_PASS",
+          "observed": {
+            "min": 6.311688702617162,
+            "median": 9.685926449176534,
+            "max": 30.273316186981226
+          }
+        },
+        {
+          "id": "G0-4",
+          "name": "Accepted steps ratio <= 1.2 vs protected rodas-mf",
+          "status": "FAIL_INTERIOR_CONTROL_EXTRA_STEPS",
+          "observed": {
+            "max_ratio": 1.5,
+            "ratios": [
+              1.1538461538461537,
+              1.1176470588235294,
+              1.5,
+              1.3157894736842106,
+              1.1176470588235294
+            ]
+          }
+        },
+        {
+          "id": "G0-5",
+          "name": "Strict matrix-free JVP-only permission (jacobian_builds == 0)",
+          "status": "PASS",
+          "observed": {
+            "max_jacobian_builds": 0
+          }
+        },
+        {
+          "id": "G0-6",
+          "name": "Zero hot-loop heap allocation VG-1 (0,0)",
+          "status": "PASS",
+          "observed": {
+            "all_zero_alloc": true,
+            "checked_cases": [
+              "FC02",
+              "FC03",
+              "FC04",
+              "FC05",
+              "FC06"
+            ]
+          }
+        },
+        {
+          "id": "G0-7",
+          "name": "Broad general-purpose matrix-free corpus & timing authority approval",
+          "status": "FAIL_STATISTICAL_AUTHORITY_HOLD",
+          "observed": "timing_authority = diagnostic_only; bounded 6-case fresh holdout is not full general-purpose G0 approval"
+        }
+      ]
+    },
+    "candidates": {
+      "W6-C1 (w6-ss03-cc02, 5dba194f8c88 + 0924d3512ed0)": {
+        "verdict": "ADOPT_SCOPED_OPT_IN_PERIODIC_AFFINE_IMEX",
+        "scope": "Opt-in TwoSum balance-verified 1D/2D/3D constant-coefficient periodic Fourier shifted solver composed with step-local causal affine chart over ARK4(3)6L[2]SA (2 apply_l/step, stack [usize; 3], derivative_permission='forbidden').",
+        "reason": "100% (3/3) zero-tuning fresh holdout transfer at 1e-6; 1.157x (FC01), 6.156x (FC02, 1.250x vs pure Fourier), 14.858x (FC03, 1.420x vs pure Fourier) vs ss-seed with VG-1 (0,0) allocs; clean fail-closed unsupported on non-periodic/non-fixed-L problems (FC04..FC06); honest 0.85x-0.94x overhead vs pure Fourier on smooth autonomous/1D low-step runs."
+      },
+      "W6-C2 (w6-rl02-dd12, af52aafa7e4e + 2a805cae622a)": {
+        "verdict": "ADOPT_SCOPED_OPT_IN_RESIDUAL_LIFT_QUINTIC",
+        "scope": "Opt-in 2-sweep omega=1 original 8-stage RODAS5P state-unit residual lift over generic ImexStiffLinear (Fourier/Band/SparseDirect) composed with lazy interior-only W_0-double-resolvent quintic dense lift.",
+        "reason": "Lifts stiff nonlinear noncommuting PR2 interior order 4.118 -> 5.025 (15.18x-42.30x) with 0 extra factorizations and 0 extra J_N JVPs; 100% (5/5) frozen transfer on FC01..FC05 (FC06 unsupported); 1.307x-6.922x (+Fourier), 1.435x (+Band, (0,0)), 2.610x (FC05 varcoeff) vs rl-seed; honest 0.60x-0.82x wall overhead vs w6-rl02-only when quartic p_4 already meets target."
+      },
+      "W6-C3 (w6-dd12-gc06, 2a805cae622a + d64002899c49)": {
+        "verdict": "ADOPT_SCOPED_OPT_IN_JVP_DISCRETE_QUINTIC",
+        "scope": "Opt-in strict matrix-free full_jvp_only raw-U RODAS5P (jacobian_builds==0) composing 8x8 discrete-stage adjoint Krylov tolerance allocation + causal multi-stage B_dual fallback with W-filtered midpoint control, lazy quintic lift, and sound outward B_{lift,krylov}.",
+        "reason": "100% (6/6) frozen transfer including time-varying L(t) FC06; 6.312x-30.273x fresh / 31.746x reuse vs protected rodas-mf on FC02..FC06 with strictly (0,0) allocs (vs 35k-64k) and jacobian_builds==0; explicitly preserves FC01 UNMATCHED (0 wins), 0.86x-1.04x trade-off vs dd-seed-jvp, and Midpoint-Bubble Obstruction (original_G0_achieved=false)."
+      },
+      "Refuted theory gate (#01,#04,#05,#09)": {
+        "verdict": "REFUTED_THEORY_GATE",
+        "reason": "TRI_GARK5 #05/-419/1536, #09/-35/768, #01/-0.06118 exact order-2/3 coupling defects and pure-I ARK43 order-5 defect 27463/3000000; #04 dominated 3-probe quartic."
+      },
+      "Prior wave evidence rejected (#07,#08,#10)": {
+        "verdict": "REJECTED_PRIOR_WAVE_EVIDENCE",
+        "reason": "Refuted/dominated by prior W1/W2/W3/W5 recorded evidence."
+      },
+      "Existing controls / consumed in composition (#06,#11)": {
+        "verdict": "DEFERRED_EXISTING_CONTROL_OR_CONSUMED",
+        "reason": "#06 retained as W3 RL-04 1-sweep control; #11 W2 SS-07 Band backend consumed directly by W6-C2+Band."
+      }
+    }
+  },
+  "identities": {
+    "source_commit_exec_sha": "2e50e6bfd5f23bf1da3129ba945df7bb1cd406a2",
+    "measurement_binaries_sha256_at_exec_sha": {
+      "rdi_evo_wave06_sha256": "a626560c6bd8d943b1ef7bcfff6ac18238d6b167a6c18c1c94143702daa8f761",
+      "rdi_evo_wave06_alloc_sha256": "9e2fb1c17c2b16ea3a8d23877605f37bf4a7fa2eab8b2963edf5a111c3321101"
+    },
+    "measurement_binaries_sha256_post_c9": {
+      "rdi_evo_wave06_sha256": "3a3d7a92d1e8d378457dd564cca1050f2767a52eb67247c3d349fcd3b12ab5f2",
+      "rdi_evo_wave06_alloc_sha256": "0c8309d3268ac7f3cb2692b3ce1930f51cdc0c246e94fa0d173e8ad786bcbb0e"
+    },
+    "key_files_sha256": {
+      "crates/vigilode/src/evo_wave06.rs": "9b3ff74dd1564875b6cdf29bebdc395a1e957a219425f0c612a51b930fac37dd",
+      "crates/vigilode/tests/evo_wave06_contracts.rs": "79d9f4beab1080553f0771b35a1fd5248728e2570541ea65c7067986f3f2da99",
+      "crates/vigilode/tests/evo_wave06_alloc_contracts.rs": "2a6161ea2065de7b59bfb9dc93f00ea71f9e2e915c910944b0f02d54fc6f1b73",
+      "crates/vigilode/examples/rdi_evo_wave06.rs": "b027ec502b3ec1e38c4ce317dac49942d410158ccaeefa9348093ee5979ca731",
+      "crates/vigilode/examples/rdi_evo_wave06_alloc.rs": "7b0e6648bcc0d09eabb87cee0e4da7519cf6743f6d710c84c9fe662d6b22ca4a",
+      "crates/vigilode/examples/rdi_evo_wave06_support/mod.rs": "de1e1b90bd729a8aa164a9f1fc6bf0b925009c451b07287017e441256ef3583a",
+      "research/vigilode_evolution/wave06/PREFLIGHT.json": "e7d3edfd6b4246de20621b6ed0859f031decc52a1da430a244d7af9315cf48eb",
+      "research/vigilode_evolution/wave06/PROPOSALS.json": "dc3ad73a90d465ab551880fbde726d563f27009764df11cf3a3547e26f0bb399",
+      "research/vigilode_evolution/wave06/TASKS.json": "3ec134226f72e2a4f8aac811183f358da04febdd98c886c0071559a1bf428da6",
+      "research/vigilode_evolution/wave06/theory/R10_THEORY_FREEZE.json": "db3d5921786fa5907c1cfea0d02b1dc87d0f52eb2dd88a39ed6303564fb87ac7",
+      "research/vigilode_evolution/wave06/coding/C1_CONTRACT.json": "f50b5290bf5ac1efd0dcf137e37b39cabad26ca37c3a93e91c711c1d6e04b266",
+      "research/vigilode_evolution/wave06/coding/C1_RED.json": "102ed69f5e9b9c11b6e85832a82542d17f66d8d0ee26d9cfc2e3806587beb648",
+      "research/vigilode_evolution/wave06/coding/C2_EQUATION_TO_CODE_MAP.json": "0c6fdaecc7a5c2b6758745ac788f94d34300db50880ff07bd5687a62627b7d02",
+      "research/vigilode_evolution/wave06/coding/C6_C7_GREEN.json": "9eed8b8e2a72deb7981e53b60ae88f4f7f3611fab1f8b07db6ce1b60a3c1628e",
+      "research/vigilode_evolution/wave06/campaigns/C8A_CALIBRATION_FREEZE.json": "bc2a2ad78447ad9677c2af34d9eb4fb922b4b0a06e267e5a3effeaea70098aca",
+      "research/vigilode_evolution/wave06/campaigns/C8A_TRAIN_CAMPAIGN_SUMMARY.json": "67332bef9bd89a1974cea518712e38293436f3b9d2af7c0a3f4443fe6f2aba0b",
+      "research/vigilode_evolution/wave06/campaigns/W6_FRESH_HOLDOUT_SPECS.json": "4bb2f94af672932ec17b5c8fde8e73e41e08192f6d4454ef0f87e52e3948527f",
+      "research/vigilode_evolution/wave06/campaigns/W6_FRESH_HOLDOUT_REFERENCES.json": "c6b9b0d99fd48c74bf3493da61ce3a1892608eaa7b0bf6c6726c8d4c16185598",
+      "research/vigilode_evolution/wave06/campaigns/C8B_FRESH_HOLDOUT_CONFIRMATION.json": "c9dc53c1630e5853b881c8deb95af077c13fb053871563384f2edc911adf389e",
+      "research/vigilode_evolution/wave06/campaigns/C8_EXTERNAL_COMPARISON.json": "db9e3fa238471be8ba6e8df105ac1175b940d3f714994fc0932dcff42b5fc358",
+      "research/vigilode_evolution/wave06/review/C9_REVIEW.json": "480bd49a2dcb3441944c6c5f68b8ed99ae7ccde308fa52d6b503c11d51be022d",
+      "research/vigilode_evolution/wave06/ledgers/performance.jsonl": "eec2c9d92cdeb79a9c44c3514efd66c8f6c34708471bdfc77796977b2ef76d2b",
+      "research/vigilode_evolution/wave06/ledgers/witnesses.jsonl": "3dcd29c3dbba246bcc99272860db5c123a9579334e49d649930a2c3969b5d7b9",
+      "research/vigilode_evolution/wave06/ledgers/harness_changes.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "research/vigilode_evolution/wave06/TRACEABILITY.json": "4906e34d41b7d51d18e894e37f77bfe3bb4484b1b1dbc21e9c8c064645c1b3a9",
+      "research/vigilode_evolution/wave06/REPORT_KO.md": "2a177f388ae247c41ef6fdcbecb642fd230ceaf8273823b6c2c2d9ce6cda0d6e",
+      "research/vigilode_evolution/wave06/FINAL_CLOSURE_PACKET.json": "cf8aed753624371e3ff9bcf9d3677ebed4463f9a07a0e7bb4ed9791e0ceecac2",
+      "research/vigilode_evolution/wave06/NEXT_WAVE_PACKET.json": "1bb448cc2d06acd0f23bb3d2be9070f2da655f401db5de4ceb511601efda7042"
+    }
+  },
+  "required_transparent_disclosures": [
+    "NOTE-1: Scope, 82 frozen pins, math constants, and strict chronological zero-leakage barrier (C8A < SPECS < REFS < C8B < EXT) verified.",
+    "NOTE-2: SparseDirectImexLinear internal LU refactorize allocates inside frozen rodas5p-core on 2D fill-in graphs (FC02/FC05); W6-C1, W6-C2+Fourier, W6-C2+Band, and W6-C3 remain strictly (0,0).",
+    "NOTE-3: FC01 W6-C3 pairs are explicitly UNMATCHED on the half-decade rtol grid (0 wins counted).",
+    "NOTE-4: W6-C2 lazy quintic lift adds 0.60x-0.82x wall overhead vs w6-rl02-only when quartic p_4 already meets 1e-6, while lifting stiff interior order 4->5.",
+    "NOTE-5: W6-C1 beats w6-ss03-only on 2D/3D nonautonomous holdouts (FC02 1.25x, FC03 1.42x) while trailing slightly on 1D/smooth cases (0.85x-0.94x); W6-C3 beats rodas-mf 6.31x-31.75x while trading 0.86x-1.04x vs dd-seed-jvp.",
+    "NOTE-6: W6-C3 tol_e1 tightening introduces mild observer coupling on interior-output steps; B_dual/B_{lift,krylov} assume resolvent_kappa >= ||W^{-1}||_2.",
+    "NOTE-7: External 16-job comparison is diagnostic_only, warm-process only, 16/16 allocs unmeasured, 14 success / 1 unsupported (fortran_irkc H08) / 1 timeout (diffrax_kencarp4_jit H07); .mypy_cache cleaned.",
+    "R8_SELECTION_DECISION.json:14 parent_recipe_id suffix typo preserved untouched to maintain 18/18 R10_THEORY_FREEZE.json SHA-256 integrity; disclosed in TRACEABILITY.json."
+  ]
+}

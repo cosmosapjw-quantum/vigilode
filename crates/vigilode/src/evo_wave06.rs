@@ -610,7 +610,7 @@ pub struct ComposedResidualQuinticStats {
     pub lazy_interior_lift_steps: usize,
     /// Number of `W_0` back-solves used for interior quintic lift (`2 * lazy_interior_lift_steps`).
     pub lazy_interior_w0_solves: usize,
-    /// Maximum outward interval half-width across emitted interior samples.
+    /// Maximum outward interval full width across emitted interior samples.
     pub max_outward_dense_width: f64,
     /// Number of sweep-divergence step rejections.
     pub sweep_divergence_rejections: usize,
@@ -664,8 +664,6 @@ pub struct ComposedResidualQuinticWorkspace {
     probe_state: Vec<f64>,
     e_half: Vec<f64>,
     e_half_2: Vec<f64>,
-    prepared: bool,
-    prepared_shift_bits: u64,
 }
 
 impl ComposedResidualQuinticWorkspace {
@@ -713,16 +711,11 @@ impl ComposedResidualQuinticWorkspace {
             probe_state: vec![0.0; dimension],
             e_half: vec![0.0; dimension],
             e_half_2: vec![0.0; dimension],
-            prepared: false,
-            prepared_shift_bits: 0,
         })
     }
 
     /// Reset transient state for reuse benchmarking without heap allocations.
-    pub fn reset_for_reuse(&mut self) {
-        self.prepared = false;
-        self.prepared_shift_bits = 0;
-    }
+    pub fn reset_for_reuse(&mut self) {}
 
     #[inline(always)]
     fn dense_rows_k(&self, q: usize) -> [f64; 3] {
@@ -748,7 +741,6 @@ impl ComposedResidualQuinticWorkspace {
         h: f64,
         rtol: f64,
         atol: f64,
-        force_prepare: bool,
         counters: &mut WorkCounters,
         stats: &mut ComposedResidualQuinticStats,
     ) -> AttemptResult<(f64, f64)> {
@@ -767,12 +759,9 @@ impl ComposedResidualQuinticWorkspace {
         } else {
             self.ft0_buf.fill(0.0);
         }
-        let shift_bits = shift.to_bits();
-        if force_prepare || !self.prepared || self.prepared_shift_bits != shift_bits {
-            linear.prepare_shifted(t, shift, counters)?;
-            self.prepared = true;
-            self.prepared_shift_bits = shift_bits;
-        }
+        // Always delegate to linear.prepare_shifted (all backends cache shift_bits internally
+        // and fail closed on swaps, time-dependent L(t), or failed prepares — C9 MAJOR-1).
+        linear.prepare_shifted(t, shift, counters)?;
         let tol_factor = (self.config.linear_rtol_factor * rtol).clamp(1.0e-13, 1.0e-6);
 
         // Predictor K^(0) using W_0 = I - h * gamma * L only (exact match to evo_wave01).
@@ -1004,7 +993,6 @@ impl ComposedResidualQuinticWorkspace {
                 h,
                 rtol,
                 atol,
-                true,
                 counters,
                 &mut dummy_stats,
             )
@@ -1117,7 +1105,6 @@ impl ComposedResidualQuinticWorkspace {
                 step_h,
                 adaptive.rtol,
                 adaptive.atol,
-                false,
                 &mut counters,
                 &mut stats,
             );
@@ -1623,7 +1610,7 @@ pub struct ComposedJvpDiscreteQuinticStats {
     pub max_krylov_lift_majorant: f64,
     /// Maximum outward dual stage residual transport bound `B_dual`.
     pub max_dual_transport_bound: f64,
-    /// Maximum outward interval half-width across emitted interior samples.
+    /// Maximum outward interval full width across emitted interior samples.
     pub max_outward_dense_width: f64,
     /// Total stage GMRES solves executed.
     pub stage_solves: usize,
@@ -1668,7 +1655,6 @@ pub struct ComposedJvpDiscreteQuinticWorkspace {
     basis: QuinticLiftBasis,
     stage_omega: [f64; RODAS_STAGES],
     stage_eta: [f64; RODAS_STAGES],
-    prepared: bool,
     op_token_seq: u64,
     y_cur: Vec<f64>,
     y_new: Vec<f64>,
@@ -1765,7 +1751,6 @@ impl ComposedJvpDiscreteQuinticWorkspace {
             basis,
             stage_omega: sens.omega,
             stage_eta: sens.eta,
-            prepared: false,
             op_token_seq: 1,
             y_cur: vec![0.0; dimension],
             y_new: vec![0.0; dimension],
@@ -1784,9 +1769,7 @@ impl ComposedJvpDiscreteQuinticWorkspace {
     }
 
     /// Reset transient state for reuse benchmarking without heap allocations.
-    pub fn reset_for_reuse(&mut self) {
-        self.prepared = false;
-    }
+    pub fn reset_for_reuse(&mut self) {}
 
     #[inline(always)]
     fn dense_rows_u(&self, c_idx: usize) -> [f64; 3] {
@@ -1953,7 +1936,6 @@ impl ComposedJvpDiscreteQuinticWorkspace {
                         problem.eval_partial_t_into(t, &self.y_cur, &mut self.ft, &mut counters)?;
                     }
                     fresh_state = true;
-                    self.prepared = true;
                 }
                 let hg = step_h * self.gamma;
                 self.op_token_seq = self.op_token_seq.wrapping_add(1).max(1);
@@ -1998,7 +1980,10 @@ impl ComposedJvpDiscreteQuinticWorkspace {
                         &mut counters,
                     )?;
                     stats.stage_solves += 1;
-                    if !rep.accepted() || !self.stage_sol.iter().all(|v| v.is_finite()) {
+                    if !rep.accepted()
+                        || !rep.residual_norm.is_finite()
+                        || !self.stage_sol.iter().all(|v| v.is_finite())
+                    {
                         return Err(StepAttemptError::Retryable(
                             AdaptiveFailureKind::LinearSolve,
                         ));
@@ -2061,7 +2046,10 @@ impl ComposedJvpDiscreteQuinticWorkspace {
                             &mut counters,
                         )?;
                         stats.stage_solves += 1;
-                        if !rep.accepted() || !self.stage_sol.iter().all(|v| v.is_finite()) {
+                        if !rep.accepted()
+                            || !rep.residual_norm.is_finite()
+                            || !self.stage_sol.iter().all(|v| v.is_finite())
+                        {
                             return Err(StepAttemptError::Retryable(
                                 AdaptiveFailureKind::LinearSolve,
                             ));
@@ -2160,7 +2148,10 @@ impl ComposedJvpDiscreteQuinticWorkspace {
                     &mut counters,
                 )?;
                 stats.midpoint_probe_evals += 1;
-                if !rep_p1.accepted() || !self.e_half.iter().all(|v| v.is_finite()) {
+                if !rep_p1.accepted()
+                    || !rep_p1.residual_norm.is_finite()
+                    || !self.e_half.iter().all(|v| v.is_finite())
+                {
                     return Err(StepAttemptError::Retryable(
                         AdaptiveFailureKind::LinearSolve,
                     ));
@@ -2198,7 +2189,11 @@ impl ComposedJvpDiscreteQuinticWorkspace {
                 Err(StepAttemptError::Fatal(e)) => return Err(e),
             };
 
-            let combined_err = err_end.max(eta_mid);
+            let combined_err = if err_end.is_finite() && eta_mid.is_finite() {
+                err_end.max(eta_mid)
+            } else {
+                f64::NAN
+            };
             if combined_err.is_finite() && combined_err <= 1.0 {
                 let do_lift = self.config.enable_quintic_lift && has_int;
                 let hg = step_h * self.gamma;
@@ -2226,7 +2221,10 @@ impl ComposedJvpDiscreteQuinticWorkspace {
                             &mut self.staged_gmres,
                             &mut counters,
                         )?;
-                        if !rep_p2.accepted() || !self.e_half_2.iter().all(|v| v.is_finite()) {
+                        if !rep_p2.accepted()
+                            || !rep_p2.residual_norm.is_finite()
+                            || !self.e_half_2.iter().all(|v| v.is_finite())
+                        {
                             return Err(StepAttemptError::Retryable(
                                 AdaptiveFailureKind::LinearSolve,
                             ));

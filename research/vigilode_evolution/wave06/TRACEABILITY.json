@@ -1,0 +1,159 @@
+{
+  "schema": "vigilode-evolution-wave06-traceability-v1",
+  "wave": "W6",
+  "source_commit_exec_sha": "2e50e6bfd5f23bf1da3129ba945df7bb1cd406a2",
+  "post_c9_fix_applied": true,
+  "exec_sha_binaries": {
+    "rdi_evo_wave06": "a626560c6bd8d943b1ef7bcfff6ac18238d6b167a6c18c1c94143702daa8f761",
+    "rdi_evo_wave06_alloc": "9e2fb1c17c2b16ea3a8d23877605f37bf4a7fa2eab8b2963edf5a111c3321101"
+  },
+  "post_c9_binaries": {
+    "rdi_evo_wave06": "3a3d7a92d1e8d378457dd564cca1050f2767a52eb67247c3d349fcd3b12ab5f2",
+    "rdi_evo_wave06_alloc": "0c8309d3268ac7f3cb2692b3ce1930f51cdc0c246e94fa0d173e8ad786bcbb0e"
+  },
+  "chronological_holdout_barrier": [
+    "1. R1-R10 theory freeze (research/vigilode_evolution/wave06/theory/R10_THEORY_FREEZE.json, 18/18 SHA-256 untouched)",
+    "2. C1-C7 native implementation & Commit 1 EXEC_SHA (2e50e6bfd5f23bf1da3129ba945df7bb1cd406a2) prior to any holdout spec",
+    "3. C8A train calibration freeze (campaigns/C8A_CALIBRATION_FREEZE.json) & train/diagnostic paired campaign (campaigns/C8A_TRAIN_CAMPAIGN_SUMMARY.json)",
+    "4. C8B unseen fresh holdout generation (campaigns/W6_FRESH_HOLDOUT_SPECS.json, campaigns/W6_FRESH_HOLDOUT_REFERENCES.json, campaigns/fresh_specs/FC01..FC06.json) strictly after C8A freeze",
+    "5. C8B zero-tuning fresh holdout confirmation & 16-job multi-ecosystem external comparison (campaigns/C8B_FRESH_HOLDOUT_CONFIRMATION.json, campaigns/C8_EXTERNAL_COMPARISON.json)",
+    "6. Independent read-only offline C9 audit & single surgical fix pass with 6/6 bit-exact EXEC_SHA parity (review/C9_REVIEW.{json,md})",
+    "7. Separated ledgers (ledgers/performance.jsonl: 62 train rows, 0 holdout/diagnostic; ledgers/witnesses.jsonl: 5 train + 1 diagnostic, 0 holdout; ledgers/harness_changes.jsonl: 0 bytes) & C10 closeout"
+  ],
+  "frozen_theory_disclosure": {
+    "r10_freeze_preserved_untouched": true,
+    "disclosed_typo": "Frozen research/vigilode_evolution/wave06/theory/R8_SELECTION_DECISION.json line 14 recorded parent_recipe_id '7b37f0c629f9d60ef83226c0c2155966a9a23f0860e8c26f14a814611888cc61' (suffix typo) instead of canonical wave06/PROPOSALS.json ss-seed parent '7b37f0c629f9ccc7a87a5af23c6805075a00451ddf41d2a7fa94ff7a5f2c8f48'. R8_SELECTION_DECISION.json is kept untouched so all 18 R10_THEORY_FREEZE.json SHA-256 hashes remain byte-exact; all executable code, C1_CONTRACT.json, and ledgers/performance.jsonl use the canonical 64-hex recipe_ids."
+  },
+  "entries": [
+    {
+      "id": "TR-W6-01",
+      "candidate": "W6-C1 (w6-ss03-cc02: SHIFTED_STRUCTURE #03 checked 1D/2D/3D periodic Fourier + W5 CAUSAL_CHART CC-02 affine chart)",
+      "recipe_ids": [
+        "5dba194f8c88c0bbe1c4e5d5768b0d48fa5cecb018fb738b620e14fef89dc172",
+        "0924d3512ed0ee1e90ddaa79ab0567b78f460a71d703c805db882f4007867300",
+        "7b37f0c629f9ccc7a87a5af23c6805075a00451ddf41d2a7fa94ff7a5f2c8f48"
+      ],
+      "equation": "Composes Shewchuk TwoSum balance-verified constant-coefficient 1D/2D/3D periodic Fourier shifted diagonal solves (I - gamma*h*L)^{-1} (evo_wave04::ShiftedStructureCheckedPeriodicLinear) with step-local causal affine chart c_n(theta) = y_n + theta*dv_n over ARK4(3)6L[2]SA (evo_wave05::CausalAffineChartWorkspace, cancellation-free H_gz[i], 2 apply_l/step vs 6, stack-only periodic_cells: [usize; 3], strict derivative_permission='forbidden').",
+      "rust_file": "crates/vigilode/src/evo_wave06.rs",
+      "rust_symbols_and_lines": [
+        "EVO_W6_C1_DRIVER_ID, EVO_W6_C1_SS03_ONLY_DRIVER_ID (L47-L50)",
+        "ComposedPeriodicAffineImexConfig (L332-L353)",
+        "ComposedPeriodicAffineImexStats, ComposedPeriodicAffineImexResult (L355-L382)",
+        "ComposedPeriodicAffineImexWorkspace::{new,reset_for_reuse,is_prepared,integrate_sampled_into,integrate_sampled_observed} (L384-L513)"
+      ],
+      "tests": [
+        "crates/vigilode/tests/evo_wave06_contracts.rs::w6_c1_periodic_fourier_affine_parity_2d_3d_stiff_gain_and_fail_closed_contract",
+        "crates/vigilode/tests/evo_wave06_contracts.rs::w6_transactional_rejection_short_span_and_large_epoch_contract",
+        "crates/vigilode/tests/evo_wave06_alloc_contracts.rs::vg1_w6_c1_periodic_affine_zero_alloc"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave06/theory/R10_THEORY_FREEZE.json",
+        "research/vigilode_evolution/wave06/coding/C1_RED.json",
+        "research/vigilode_evolution/wave06/coding/C6_C7_GREEN.json",
+        "research/vigilode_evolution/wave06/campaigns/C8A_CALIBRATION_FREEZE.json",
+        "research/vigilode_evolution/wave06/campaigns/C8A_TRAIN_CAMPAIGN_SUMMARY.json",
+        "research/vigilode_evolution/wave06/campaigns/C8B_FRESH_HOLDOUT_CONFIRMATION.json",
+        "research/vigilode_evolution/wave06/campaigns/C8_EXTERNAL_COMPARISON.json",
+        "research/vigilode_evolution/wave06/review/C9_REVIEW.json",
+        "research/vigilode_evolution/wave06/ledgers/performance.jsonl",
+        "research/vigilode_evolution/wave06/ledgers/witnesses.jsonl"
+      ]
+    },
+    {
+      "id": "TR-W6-02",
+      "candidate": "W6-C2 (w6-rl02-dd12: RESIDUAL_LIFT #02 2-sweep omega=1 RODAS5P + DENSE_DEFECT #12 lazy interior-only W_0-quintic lift over generic ImexStiffLinear)",
+      "recipe_ids": [
+        "af52aafa7e4e8926fba4f723c91f9a37b54ffd1c73ec226d526ac6bc17bde06b",
+        "2a805cae622a1b156fc036667eb71ab2cc05d9d28e0ddc9a76ae59a7980a5234",
+        "273824dd5f9dd56f77da8a475a13b87ce121ccb19bb8c327557a33c087221cbe",
+        "e26bcf5ac51fb7c56059105c0c8adf7e85e5cd444b4a260d3d7dd1d0a3dc17e5"
+      ],
+      "equation": "2-sweep full-relaxation (omega=1) original 8-stage RODAS5P state-unit K residual lift over generic &mut dyn ImexStiffLinear (SparseDirect, CheckedPeriodic Fourier, or TridiagonalBand; unconditional linear.prepare_shifted post-C9 MAJOR-1) composed with lazy interior-only W_0-double-resolvent quintic dense lift E_{1/2} = (I - h*gamma*L)^{-1}(0.5*h*d_4(1/2)), p_5(theta) = p_4(theta) + 2*gamma*Q_stiff(theta)*(E_{1/2} - E_{1/2}^{(2)}) - B_5(theta)*E_{1/2}^{(2)} (0 extra factorizations, 0 extra J_N JVPs, bit-exact endpoints, R3-TIME-01 landing_step, FatalCallback->DriverPartial, two-phase output commit).",
+      "rust_file": "crates/vigilode/src/evo_wave06.rs",
+      "rust_symbols_and_lines": [
+        "EVO_W6_C2_DRIVER_ID, EVO_W6_C2_SEED_DRIVER_ID, EVO_W6_C2_RL02_ONLY_DRIVER_ID, EVO_W6_C2_RL06_CTRL_DRIVER_ID (L51-L58)",
+        "ComposedResidualQuinticConfig (L515-L604)",
+        "ComposedResidualQuinticStats, ComposedResidualQuinticResult (L606-L643)",
+        "ComposedResidualQuinticWorkspace::{new,reset_for_reuse,integrate_sampled_into,integrate_sampled_observed} (L645-L1449)"
+      ],
+      "tests": [
+        "crates/vigilode/tests/evo_wave06_contracts.rs::w6_c2_residual_lift_w0_quintic_stiff_order5_lazy_and_parity_contract",
+        "crates/vigilode/tests/evo_wave06_contracts.rs::w6_c2_backend_swap_without_reset_prepares_cleanly_contract",
+        "crates/vigilode/tests/evo_wave06_contracts.rs::w6_transactional_rejection_short_span_and_large_epoch_contract",
+        "crates/vigilode/tests/evo_wave06_alloc_contracts.rs::vg1_w6_c2_residual_quintic_fourier_and_band_zero_alloc"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave06/theory/R10_THEORY_FREEZE.json",
+        "research/vigilode_evolution/wave06/coding/C1_RED.json",
+        "research/vigilode_evolution/wave06/coding/C6_C7_GREEN.json",
+        "research/vigilode_evolution/wave06/campaigns/C8A_CALIBRATION_FREEZE.json",
+        "research/vigilode_evolution/wave06/campaigns/C8A_TRAIN_CAMPAIGN_SUMMARY.json",
+        "research/vigilode_evolution/wave06/campaigns/C8B_FRESH_HOLDOUT_CONFIRMATION.json",
+        "research/vigilode_evolution/wave06/campaigns/C8_EXTERNAL_COMPARISON.json",
+        "research/vigilode_evolution/wave06/review/C9_REVIEW.json",
+        "research/vigilode_evolution/wave06/ledgers/performance.jsonl",
+        "research/vigilode_evolution/wave06/ledgers/witnesses.jsonl"
+      ]
+    },
+    {
+      "id": "TR-W6-03",
+      "candidate": "W6-C3 (w6-dd12-gc06: DENSE_DEFECT #12 W-filtered midpoint quintic lift + W5 GOAL_CONSTRAINT GC-06 discrete-stage adjoint JVP-only budget)",
+      "recipe_ids": [
+        "2a805cae622a1b156fc036667eb71ab2cc05d9d28e0ddc9a76ae59a7980a5234",
+        "d64002899c49e129ec22636dcc58a7fd1a1906382a9e34ca93a342e700ccd8f1",
+        "6534940c62f43621c7f540dedda47367ae36b480924739c8d10c829e4d06b6f1"
+      ],
+      "equation": "Strict matrix-free JVP-only raw-U RODAS5P (jacobian_builds==0, BorrowedShiftedJvp (I - h*gamma*J_0) over zero-alloc StagedGmresWorkspace) composing 8x8 backward discrete-stage adjoint tolerance allocation and causal multi-stage B_dual fallback (k = worst_stage..8) with W-filtered midpoint defect control (eta_mid), lazy interior-only Krylov quintic lift E_{1/2}^{(2)}, and sound outward Krylov lift majorant B_{lift,krylov} using W6_C_Q_UPPER=0.5703 and W6_C_B5_UPPER=0.2863 (honestly bounded by Midpoint-Bubble Obstruction b_4'(1/2)=0 on nonstiff global dense order).",
+      "rust_file": "crates/vigilode/src/evo_wave06.rs",
+      "rust_symbols_and_lines": [
+        "EVO_W6_C3_DRIVER_ID, EVO_W6_C3_SEED_DRIVER_ID, EVO_W6_C3_DD12_UNIFORM_DRIVER_ID, EVO_W6_C3_DDSEED_GC06_DRIVER_ID (L59-L66)",
+        "W6_C_Q_UPPER, W6_C_B5_UPPER (L68-L71)",
+        "BorrowedShiftedJvp (L1451-L1488)",
+        "ComposedJvpDiscreteQuinticConfig (L1490-L1598)",
+        "ComposedJvpDiscreteQuinticStats, ComposedJvpDiscreteQuinticResult (L1600-L1643)",
+        "ComposedJvpDiscreteQuinticWorkspace::{new,reset_for_reuse,integrate_sampled_into,integrate_sampled_observed} (L1645-L2475)"
+      ],
+      "tests": [
+        "crates/vigilode/tests/evo_wave06_contracts.rs::w6_c3_jvp_discrete_adjoint_quintic_sound_bound_stiff_lift_and_obstruction_contract",
+        "crates/vigilode/tests/evo_wave06_contracts.rs::w6_c3_time_varying_stiff_operator_contract",
+        "crates/vigilode/tests/evo_wave06_contracts.rs::w6_transactional_rejection_short_span_and_large_epoch_contract",
+        "crates/vigilode/tests/evo_wave06_alloc_contracts.rs::vg1_w6_c3_jvp_discrete_quintic_zero_alloc_including_retry"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave06/theory/R10_THEORY_FREEZE.json",
+        "research/vigilode_evolution/wave06/coding/C1_RED.json",
+        "research/vigilode_evolution/wave06/coding/C6_C7_GREEN.json",
+        "research/vigilode_evolution/wave06/campaigns/C8A_CALIBRATION_FREEZE.json",
+        "research/vigilode_evolution/wave06/campaigns/C8A_TRAIN_CAMPAIGN_SUMMARY.json",
+        "research/vigilode_evolution/wave06/campaigns/C8B_FRESH_HOLDOUT_CONFIRMATION.json",
+        "research/vigilode_evolution/wave06/campaigns/C8_EXTERNAL_COMPARISON.json",
+        "research/vigilode_evolution/wave06/review/C9_REVIEW.json",
+        "research/vigilode_evolution/wave06/ledgers/performance.jsonl",
+        "research/vigilode_evolution/wave06/ledgers/witnesses.jsonl"
+      ]
+    },
+    {
+      "id": "TR-W6-04",
+      "candidate": "TRI_GARK5 Refutation Witness (#01, #05, #09)",
+      "recipe_ids": [
+        "551645613b441740f36694bfeb7e07e47c0d0d36c0c0ae80cda79b1c479f51a0",
+        "bd2ea04b3caa40e96eacddaeaba5e96038af2b073b68de6787132dba050fecbf",
+        "d4bf931c85c5c4a7af5591938091429dc604bcfad4dff81c22b7bd0ed511c001"
+      ],
+      "equation": "Executable algebraic refutation witness confirming exact order-2 IMEX coupling defects (-419/1536 for #05, -35/768 for #09, -0.06118004 and order-3 -0.19281266 for #01) and pure-I ARK43 order-5 defect (27463/3000000 != 0).",
+      "rust_file": "crates/vigilode/src/evo_wave06.rs",
+      "rust_symbols_and_lines": [
+        "TriGark5RefutationWitness, verify_tri_gark5_refutation_witness (L2477-L2530)"
+      ],
+      "tests": [
+        "crates/vigilode/tests/evo_wave06_contracts.rs::w6_tri_gark5_refutation_witness_contract"
+      ],
+      "evidence_receipts": [
+        "research/vigilode_evolution/wave06/theory/R6_COUNTEREXAMPLES_AND_WITNESSES.json",
+        "research/vigilode_evolution/wave06/theory/R7_DISCRIMINATING_CHECKS.json",
+        "research/vigilode_evolution/wave06/theory/R8_SELECTION_DECISION.json",
+        "research/vigilode_evolution/wave06/ledgers/witnesses.jsonl"
+      ]
+    }
+  ]
+}

@@ -888,6 +888,7 @@ struct Context {
     arm: String,
     derivative_permission: &'static str,
     equations: &'static str,
+    arm_equations: &'static str,
     interior_control: &'static str,
     cache_policy: &'static str,
     arm_recipe_id: &'static str,
@@ -1023,7 +1024,7 @@ fn build_context(case: &CaseSpec, arm: &str, mode: &str) -> R<Context> {
         }
     };
 
-    let (engine, perm, eqs, ictrl, cache, recipe) = match arm {
+    let (engine, perm, eqs, arm_eqs, ictrl, cache, recipe) = match arm {
         "ss-seed" => {
             let lin = wrap_lin(Box::new(SparseDirectImexLinear::new(
                 &case.lp,
@@ -1040,10 +1041,11 @@ fn build_context(case: &CaseSpec, arm: &str, mode: &str) -> R<Context> {
                     final_state: vec![0.0; n],
                 },
                 "forbidden",
+                "fixed_L_split_imex_ark43_requested_dense",
                 "ARK4(3)6L[2]SA identity chart + SparseDirect LU (ss-seed)",
                 "off",
                 "every-change",
-                "7b37f0c629f9d60ef8528cc8c9eb76999686f5c9615a5607ef610715709583c9",
+                "7b37f0c629f9ccc7a87a5af23c6805075a00451ddf41d2a7fa94ff7a5f2c8f48",
             )
         }
         "w6-cc02-sparse" => {
@@ -1062,10 +1064,11 @@ fn build_context(case: &CaseSpec, arm: &str, mode: &str) -> R<Context> {
                     final_state: vec![0.0; n],
                 },
                 "forbidden",
+                "fixed_L_split_imex_ark43_requested_dense",
                 "ARK4(3)6L[2]SA causal affine CC-02 + SparseDirect LU",
                 "off",
                 "every-change",
-                "0924d3512ed0631886f8368f4040a1d95da5e3c1e76d6ec66bb9917e640b913f",
+                "0924d3512ed0ee1e90ddaa79ab0567b78f460a71d703c805db882f4007867300",
             )
         }
         "w6-ss03-only" => {
@@ -1084,10 +1087,11 @@ fn build_context(case: &CaseSpec, arm: &str, mode: &str) -> R<Context> {
                     final_state: vec![0.0; n],
                 },
                 "forbidden",
+                "fixed_L_split_imex_ark43_requested_dense",
                 "ARK4(3)6L[2]SA identity chart + TwoSum checked-periodic Fourier #03",
                 "off",
                 "every-change",
-                "5dba194f8c884880b2a58c341684f846552f8c732e7d06b5c4fb58d6087a4e67",
+                "5dba194f8c88c0bbe1c4e5d5768b0d48fa5cecb018fb738b620e14fef89dc172",
             )
         }
         "w6-ss03-cc02" => {
@@ -1106,10 +1110,11 @@ fn build_context(case: &CaseSpec, arm: &str, mode: &str) -> R<Context> {
                     final_state: vec![0.0; n],
                 },
                 "forbidden",
+                "fixed_L_split_imex_ark43_requested_dense",
                 "W6-C1: TwoSum checked-periodic Fourier #03 + causal affine CC-02",
                 "off",
                 "every-change",
-                "5dba194f8c884880b2a58c341684f846552f8c732e7d06b5c4fb58d6087a4e67",
+                "5dba194f8c88c0bbe1c4e5d5768b0d48fa5cecb018fb738b620e14fef89dc172",
             )
         }
         "rl-seed" => {
@@ -1128,10 +1133,11 @@ fn build_context(case: &CaseSpec, arm: &str, mode: &str) -> R<Context> {
                     final_state: vec![0.0; n],
                 },
                 "split_L_plus_nonlinear_jvp",
+                "fixed_L_split_imex_rodas5p_requested_dense",
                 "RODAS5P W_0 predictor (sweeps=0, quartic dense, rl-seed)",
                 "off",
                 "every-change",
-                "273824dd5f9d75480df2e9735174e2ab46798f327cc0fb182f6845238e53abcf",
+                "273824dd5f9dd56f77da8a475a13b87ce121ccb19bb8c327557a33c087221cbe",
             )
         }
         "w6-rl02-only" => {
@@ -1150,6 +1156,7 @@ fn build_context(case: &CaseSpec, arm: &str, mode: &str) -> R<Context> {
                     final_state: vec![0.0; n],
                 },
                 "split_L_plus_nonlinear_jvp",
+                "fixed_L_split_imex_rodas5p_requested_dense",
                 "RODAS5P 2-sweep omega=1 residual lift #02 (quartic dense)",
                 "off",
                 "every-change",
@@ -1172,10 +1179,11 @@ fn build_context(case: &CaseSpec, arm: &str, mode: &str) -> R<Context> {
                     final_state: vec![0.0; n],
                 },
                 "split_L_plus_nonlinear_jvp",
+                "fixed_L_split_imex_rodas5p_requested_dense",
                 "RODAS5P 1-sweep #06 control + lazy W_0 quintic lift #12",
                 "off",
                 "every-change",
-                "9f8e8c67c5a1872cc65789989166e1d305471c398156f9e40bc7dc2b82a59436",
+                "e26bcf5ac51fb7c56059105c0c8adf7e85e5cd444b4a260d3d7dd1d0a3dc17e5",
             )
         }
         "w6-rl02-dd12" => {
@@ -1194,6 +1202,7 @@ fn build_context(case: &CaseSpec, arm: &str, mode: &str) -> R<Context> {
                     final_state: vec![0.0; n],
                 },
                 "split_L_plus_nonlinear_jvp",
+                "fixed_L_split_imex_rodas5p_requested_dense",
                 "W6-C2: 2-sweep omega=1 residual lift #02 + lazy W_0 quintic lift #12 (SparseDirect)",
                 "off",
                 "every-change",
@@ -1219,6 +1228,7 @@ fn build_context(case: &CaseSpec, arm: &str, mode: &str) -> R<Context> {
                     final_state: vec![0.0; n],
                 },
                 "split_L_plus_nonlinear_jvp",
+                "fixed_L_split_imex_rodas5p_requested_dense",
                 "W6-C2+SS03: 2-sweep #02 + lazy W_0 quintic lift #12 + checked-periodic Fourier #03",
                 "off",
                 "every-change",
@@ -1240,6 +1250,7 @@ fn build_context(case: &CaseSpec, arm: &str, mode: &str) -> R<Context> {
                     final_state: vec![0.0; n],
                 },
                 "split_L_plus_nonlinear_jvp",
+                "fixed_L_split_imex_rodas5p_requested_dense",
                 "W6-C2+SS11: 2-sweep #02 + lazy W_0 quintic lift #12 + tridiagonal band #11",
                 "off",
                 "every-change",
@@ -1256,10 +1267,11 @@ fn build_context(case: &CaseSpec, arm: &str, mode: &str) -> R<Context> {
                 final_state: vec![0.0; n],
             },
             "full_jvp_only",
+            "full_ode_rodas5p_matrix_free_raw_u_requested_dense",
             "JVP-only RODAS5P uniform GMRES + W-filtered midpoint + quartic dense (dd-seed-jvp)",
             "w_filtered_midpoint_1_2",
             "none",
-            "6534940c62f4961a99c0077b3927846c2e489d3fd0468484f2b38c9e05f9473e",
+            "6534940c62f43621c7f540dedda47367ae36b480924739c8d10c829e4d06b6f1",
         ),
         "w6-dd12-jvp-uniform" => (
             ArmEngine::JvpDiscreteQuintic {
@@ -1271,10 +1283,11 @@ fn build_context(case: &CaseSpec, arm: &str, mode: &str) -> R<Context> {
                 final_state: vec![0.0; n],
             },
             "full_jvp_only",
+            "full_ode_rodas5p_matrix_free_raw_u_requested_dense",
             "JVP-only RODAS5P uniform GMRES + W-filtered midpoint + lazy quintic lift #12",
             "w_filtered_midpoint_1_2",
             "none",
-            "2a805cae622a39e2f0f5c41f7cf54bb84e902181092a55f6e8612b171ba300bc",
+            "2a805cae622a1b156fc036667eb71ab2cc05d9d28e0ddc9a76ae59a7980a5234",
         ),
         "w6-ddseed-gc06" => (
             ArmEngine::JvpDiscreteQuintic {
@@ -1286,10 +1299,11 @@ fn build_context(case: &CaseSpec, arm: &str, mode: &str) -> R<Context> {
                 final_state: vec![0.0; n],
             },
             "full_jvp_only",
+            "full_ode_rodas5p_matrix_free_raw_u_requested_dense",
             "JVP-only RODAS5P GC-06 discrete-stage budget + W-filtered midpoint + quartic dense",
             "w_filtered_midpoint_1_2",
             "none",
-            "d64002899c49fc8a22f30f200f6cc10b22be9a7c71bb11820f24d4760825ef3a",
+            "d64002899c49e129ec22636dcc58a7fd1a1906382a9e34ca93a342e700ccd8f1",
         ),
         "w6-dd12-gc06" => (
             ArmEngine::JvpDiscreteQuintic {
@@ -1301,10 +1315,11 @@ fn build_context(case: &CaseSpec, arm: &str, mode: &str) -> R<Context> {
                 final_state: vec![0.0; n],
             },
             "full_jvp_only",
+            "full_ode_rodas5p_matrix_free_raw_u_requested_dense",
             "W6-C3: JVP-only RODAS5P GC-06 discrete-stage budget + W-filtered midpoint + lazy quintic lift #12",
             "w_filtered_midpoint_1_2",
             "none",
-            "2a805cae622a39e2f0f5c41f7cf54bb84e902181092a55f6e8612b171ba300bc",
+            "2a805cae622a1b156fc036667eb71ab2cc05d9d28e0ddc9a76ae59a7980a5234",
         ),
         "rodas-mf" => (
             ArmEngine::RodasMf {
@@ -1317,6 +1332,7 @@ fn build_context(case: &CaseSpec, arm: &str, mode: &str) -> R<Context> {
                 },
             },
             "full_jvp_only",
+            "full_ode_rodas5p_matrix_free_protected_anchor",
             "Protected matrix-free RODAS5P comparator (original_G0 baseline)",
             "off",
             "none",
@@ -1333,6 +1349,7 @@ fn build_context(case: &CaseSpec, arm: &str, mode: &str) -> R<Context> {
         arm: arm.to_string(),
         derivative_permission: perm,
         equations: eqs,
+        arm_equations: arm_eqs,
         interior_control: ictrl,
         cache_policy: cache,
         arm_recipe_id: recipe,
@@ -1675,6 +1692,7 @@ pub fn main(audit: bool) -> R<()> {
         },
         "arm_implementation_metadata": {
             "arm": ctx.arm,
+            "arm_equations": ctx.arm_equations,
             "recipe_id": ctx.arm_recipe_id,
         },
         "phases": {

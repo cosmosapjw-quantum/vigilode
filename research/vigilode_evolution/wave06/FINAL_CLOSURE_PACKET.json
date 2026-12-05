@@ -1,0 +1,58 @@
+{
+  "schema": "vigilode-evolution-final-closure-packet-v1",
+  "program": "VIGILODE-EVO-v1.0",
+  "completed_wave": "W6",
+  "total_waves_planned": 6,
+  "waves_completed": ["P0", "W1", "W2", "W3", "W4", "W5", "W6"],
+  "next_wave": null,
+  "plan_exhausted": true,
+  "no_wave07": true,
+  "production_default_changed": false,
+  "original_G0_achieved": false,
+  "timing_authority": "diagnostic_only",
+  "holdout_learning": false,
+  "unavailable_wins_counted": 0,
+  "lineage": {
+    "lineage_anchor_commit": "a890b8c9f7f68765897f9856f6bcdceb74cb943e",
+    "p0_commit": "7086b2021b6092ddb77f646b797c701154ba5f00",
+    "w5_handoff_base_commit": "4f6b926fb81ac03d1e3b36e4e6606a00f235634a",
+    "w6_exec_sha": "2e50e6bfd5f23bf1da3129ba945df7bb1cd406a2",
+    "w6_branch": "research/vigilode-coevolution-20261204-wave06"
+  },
+  "program_summary_by_permission_tier": {
+    "tier_1_fixed_L_derivative_forbidden": {
+      "best_composed_opt_in": "W6-C1 (evo_wave06::ComposedPeriodicAffineImexWorkspace, w6-ss03-cc02)",
+      "supporting_opt_ins": [
+        "P0 / W4 SS-04 (ShiftedStructureCheckedPeriodicLinear: TwoSum balance-verified 1D/2D/3D periodic Fourier)",
+        "W4 SP-03 (1D Cartesian tridiagonal/periodic line affine phi)",
+        "W5 CC-02 (CausalAffineChartWorkspace: general 1D/2D/3D sparse fixed-L causal affine chart, 2 apply_l/step vs 6)"
+      ],
+      "fresh_holdout_confirmation": "3/3 supported unseen periodic holdouts met 1e-6 under frozen rtol transfer; 1.157x (FC01 1D), 6.156x (FC02 2D, 1.250x vs pure Fourier), 14.858x (FC03 3D, 1.420x vs pure Fourier) vs ss-seed with VG-1 (0,0) allocs; clean fail-closed unsupported on FC04/FC05/FC06.",
+      "honest_boundaries": "Constant-coefficient periodic fixed-L only for W6-C1 (use W5 CC-02 for general sparse fixed-L); slight 0.85x-0.94x overhead vs pure Fourier on smooth autonomous/1D low-step runs (FC01, H07, H08)."
+    },
+    "tier_2_split_fixed_L_plus_J_N_or_sparse_jac": {
+      "best_composed_opt_in": "W6-C2 (evo_wave06::ComposedResidualQuinticWorkspace, w6-rl02-dd12)",
+      "supporting_opt_ins": [
+        "W1 RL-02 (2-sweep omega=1 original-stage RODAS5P residual lift)",
+        "W2 SS-07 (zero-alloc tridiagonal band direct control)",
+        "W3 DD-08 (requested-only W-filtered RODAS5P quartic dense control)",
+        "W5 DD-04 (lazy interior-only W-filtered double-resolvent quintic dense lift)"
+      ],
+      "fresh_holdout_confirmation": "5/5 supported unseen holdouts (FC01..FC05) met 1e-6 under frozen rtol transfer (FC06 cleanly unsupported); 1.307x (FC01 +Fourier), 6.922x (FC02 +Fourier), 4.196x (FC03 +Fourier), 1.435x (FC04 +Band, 1.579x Sparse), 2.610x (FC05 varcoeff) vs rl-seed; (0,0) allocs on Fourier and Band backends; lifts stiff nonlinear noncommuting PR2 interior order 4.118 -> 5.025 (15.2x-42.3x).",
+      "honest_boundaries": "Lazy quintic adds 0.60x-0.82x wall overhead vs w6-rl02-only when quartic p_4 already meets target; SparseDirectImexLinear internal LU refactorize allocates inside frozen rodas5p-core on 2D fill-in graphs (FC02/FC05)."
+    },
+    "tier_3_strict_full_jvp_only": {
+      "best_composed_opt_in": "W6-C3 (evo_wave06::ComposedJvpDiscreteQuinticWorkspace, w6-dd12-gc06)",
+      "supporting_opt_ins": [
+        "W5 GC-06 (8x8 discrete-stage adjoint Krylov tolerance budget + causal multi-stage B_dual fallback, jacobian_builds==0)"
+      ],
+      "fresh_holdout_confirmation": "6/6 unseen holdouts (including time-varying FC06) met 1e-6 under frozen rtol transfer; 5/6 matched vs protected rodas-mf (FC01 UNMATCHED on half-decade grid, 0 wins counted): 6.312x (FC02), 10.934x (FC03), 9.686x (FC04), 7.577x (FC05), 30.273x fresh / 31.746x reuse (FC06) with strictly (0,0) allocs vs 35k-64k allocs for rodas-mf and jacobian_builds==0.",
+      "honest_boundaries": "Does NOT achieve original G0: Midpoint-Bubble Obstruction (b_4'(1/2)=0) bounds nonstiff global dense order at 4; interior control yields accepted step ratio up to 1.50 > 1.20 vs rodas-mf; trades 0.86x-1.04x vs dd-seed-jvp due to tol_e1 interior observer coupling; timing_authority remains diagnostic_only."
+    }
+  },
+  "owner_decisions_required_for_any_future_program": [
+    "Keep production default integrators unchanged; expose W6-C1, W6-C2, W6-C3 (and W4/W5 building blocks) strictly as scoped opt-in APIs with explicit permission and domain contracts.",
+    "Do not claim original G0 achievement without overcoming both the Midpoint-Bubble Obstruction (requires non-midpoint/two-point Hermite or full order-5 continuous stage construction rather than midpoint-only correction) and STATISTICAL_AUTHORITY_HOLD (requires dedicated isolated benchmark host).",
+    "Do not start wave07 under VIGILODE-EVO-v1.0; any subsequent research requires a newly chartered SSOT and fresh unseen holdout corpus."
+  ]
+}

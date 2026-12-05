@@ -1,0 +1,113 @@
+{
+  "schema": "vigilode-evo-wave06-c9-review-v1",
+  "wave": "W6",
+  "auditor_agent": "Wave06 Independent Adversarial Auditor (read-only offline research subagent b44f0fe4-1cad-428b-b5f1-437262d7fec8)",
+  "exec_sha": "2e50e6bfd5f23bf1da3129ba945df7bb1cd406a2",
+  "exec_sha_binaries": {
+    "rdi_evo_wave06_sha256": "a626560c6bd8d943b1ef7bcfff6ac18238d6b167a6c18c1c94143702daa8f761",
+    "rdi_evo_wave06_alloc_sha256": "9e2fb1c17c2b16ea3a8d23877605f37bf4a7fa2eab8b2963edf5a111c3321101"
+  },
+  "post_c9_binaries": {
+    "rdi_evo_wave06_sha256": "3a3d7a92d1e8d378457dd564cca1050f2767a52eb67247c3d349fcd3b12ab5f2",
+    "rdi_evo_wave06_alloc_sha256": "0c8309d3268ac7f3cb2692b3ce1930f51cdc0c246e94fa0d173e8ad786bcbb0e"
+  },
+  "initial_verdict": "FIX_REQUIRED",
+  "post_fix_verdict": "APPROVED_AFTER_SINGLE_SURGICAL_FIX_PASS",
+  "fix_passes_executed": 1,
+  "finding_counts": {
+    "blocker": 0,
+    "major": 3,
+    "minor": 6,
+    "note": 7
+  },
+  "findings_disposition": [
+    {
+      "id": "MAJOR-1",
+      "severity": "MAJOR",
+      "location": "crates/vigilode/src/evo_wave06.rs",
+      "summary": "W6-C2 workspace-level prepared_shift_bits cache skipped linear.prepare_shifted across backend swaps or time-varying L(t).",
+      "resolution": "FIXED: Removed stale workspace-level prepared_shift_bits cache; ComposedResidualQuinticWorkspace::try_step_internal now delegates unconditionally to linear.prepare_shifted(t, shift, counters)? (all backends cache internally). Added regression test w6_c2_backend_swap_without_reset_prepares_cleanly_contract."
+    },
+    {
+      "id": "MAJOR-2",
+      "severity": "MAJOR",
+      "location": "crates/vigilode/examples/rdi_evo_wave06_support/mod.rs; research/vigilode_evolution/wave06/coding/C1_CONTRACT.json",
+      "summary": "Divergent 64-hex recipe_id strings after prefix in runner metadata and C1_CONTRACT.json; R8_SELECTION_DECISION.json line 14 parent_recipe_id typo.",
+      "resolution": "FIXED: Replaced all mismatched recipe_id strings in rdi_evo_wave06_support/mod.rs and C1_CONTRACT.json with exact canonical 64-hex hashes from PROPOSALS.json / wave05/PROPOSALS.json, unified shared family contract_metadata.equations (with arm-specific arm_equations), kept frozen R8_SELECTION_DECISION.json untouched so R10_THEORY_FREEZE.json SHA-256s remain intact, and disclosed R8:14 in TRACEABILITY.json."
+    },
+    {
+      "id": "MAJOR-3",
+      "severity": "MAJOR",
+      "location": "crates/vigilode/tests/evo_wave06_contracts.rs",
+      "summary": "Swapped (atol, rtol) arguments in W6-C2 parity test against ResidualLiftWorkspace::step_into and unchecked WRMS return values.",
+      "resolution": "FIXED: Passed matching (atol=1e-10, rtol=1e-6) to ResidualLiftWorkspace::step_into and added assert_eq!(err_ref.to_bits(), err_w6.to_bits())."
+    },
+    {
+      "id": "MINOR-1",
+      "severity": "MINOR",
+      "location": "crates/vigilode/tests/evo_wave06_contracts.rs:514",
+      "summary": "Holdout case name FC06 appeared in Rust test comment.",
+      "resolution": "FIXED: Removed /FC06 from comment; zero holdout case names exist anywhere in Rust files."
+    },
+    {
+      "id": "MINOR-2",
+      "severity": "MINOR",
+      "location": "campaigns/run_wave06_c8b_fresh_and_external.py; campaigns/C8B_FRESH_HOLDOUT_CONFIRMATION.json",
+      "summary": "G0-2 Midpoint-Bubble Obstruction wording wrote B_5'(1/2) vanishes instead of symmetric quartic bubble b_4'(1/2) = 0.",
+      "resolution": "FIXED: Corrected to b_4'(1/2) = 0 for symmetric quartic bubble b_4(theta)=theta^2(1-theta)^2 while B_5(1/2)=0, B_5'(1/2)=2."
+    },
+    {
+      "id": "MINOR-3",
+      "severity": "MINOR",
+      "location": "crates/vigilode/src/evo_wave06.rs",
+      "summary": "VIG-A04 NaN hygiene on f64::max and residual_norm, doc comment half-width vs full interval width, unused prepared field on W6-C3.",
+      "resolution": "FIXED: Added explicit err_end.is_finite() && eta_mid.is_finite() and rep.residual_norm.is_finite() guards, updated docstrings to full interval width, removed write-only prepared field on W6-C3."
+    },
+    {
+      "id": "MINOR-4",
+      "severity": "MINOR",
+      "location": "campaigns/C8_EXTERNAL_COMPARISON.json",
+      "summary": "external_16job_rows reported wrapper status completed instead of actual solver dispositions (14 success / 1 unsupported / 1 timeout).",
+      "resolution": "FIXED: Populated per-row disposition, dense_error, and warm_wall_seconds directly from archive/MEASUREMENTS.jsonl.gz."
+    },
+    {
+      "id": "MINOR-5",
+      "severity": "MINOR",
+      "location": "campaigns/C8A_TRAIN_CAMPAIGN_SUMMARY.json; campaigns/C8B_FRESH_HOLDOUT_CONFIRMATION.json; run_wave06_c8b_fresh_and_external.py",
+      "summary": "Per-row timing_authority omitted on sweep/transfer/unmatched rows; G0-6 script vs JSON dict alignment.",
+      "resolution": "FIXED: Added per-row timing_authority='diagnostic_only' across all rows and aligned G0-6 observed dict in script and JSON."
+    },
+    {
+      "id": "MINOR-6",
+      "severity": "MINOR",
+      "location": "coding/C2_EQUATION_TO_CODE_MAP.json",
+      "summary": "Listed (1/(h gamma) I - J_0) instead of (I - h gamma J_0) implemented by BorrowedShiftedJvp.",
+      "resolution": "FIXED: Updated equation map to (I - h gamma J_0)."
+    }
+  ],
+  "post_fix_verification": {
+    "evo_wave06_contracts": "7 passed; 0 failed",
+    "evo_wave06_alloc_contracts": "3 passed; 0 failed (0,0)",
+    "exec_sha_bit_exact_parity": {
+      "passed": 6,
+      "total": 6,
+      "cases": [
+        {"case": "PR2", "arm": "w6-rl02-dd12", "err_exact": true, "work_exact": true},
+        {"case": "FC02", "arm": "w6-ss03-cc02", "err_exact": true, "work_exact": true},
+        {"case": "FC03", "arm": "w6-ss03-cc02", "err_exact": true, "work_exact": true},
+        {"case": "FC04", "arm": "w6-rl02-dd12-band", "err_exact": true, "work_exact": true},
+        {"case": "FC05", "arm": "w6-dd12-gc06", "err_exact": true, "work_exact": true},
+        {"case": "FC06", "arm": "w6-dd12-gc06", "err_exact": true, "work_exact": true}
+      ]
+    }
+  },
+  "required_transparent_disclosures": [
+    "NOTE-1: Scope, 82 frozen pins, math constants, and strict chronological zero-leakage barrier (C8A < SPECS < REFS < C8B < EXT) verified.",
+    "NOTE-2: SparseDirectImexLinear internal LU refactorize allocates inside frozen rodas5p-core on 2D fill-in graphs (FC02/FC05); W6-C1, W6-C2+Fourier, W6-C2+Band, and W6-C3 remain strictly (0,0).",
+    "NOTE-3: FC01 W6-C3 pairs are explicitly UNMATCHED on the half-decade rtol grid (0 wins counted).",
+    "NOTE-4: W6-C2 lazy quintic lift adds 0.60x-0.82x wall overhead vs w6-rl02-only when quartic p_4 already meets 1e-6, while lifting stiff interior order 4->5.",
+    "NOTE-5: W6-C1 beats w6-ss03-only on 2D/3D nonautonomous holdouts (FC02 1.25x, FC03 1.42x) while trailing slightly on 1D/smooth cases (0.85x-0.94x); W6-C3 beats rodas-mf 6.31x-31.75x while trading 0.86x-1.04x vs dd-seed-jvp.",
+    "NOTE-6: W6-C3 tol_e1 tightening introduces mild observer coupling on interior-output steps; B_dual/B_{lift,krylov} assume resolvent_kappa >= ||W^{-1}||_2.",
+    "NOTE-7: External 16-job comparison is diagnostic_only, warm-process only, 16/16 allocs unmeasured, 14 success / 1 unsupported (fortran_irkc H08) / 1 timeout (diffrax_kencarp4_jit H07); .mypy_cache cleaned."
+  ]
+}

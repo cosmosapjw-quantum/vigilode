@@ -1,0 +1,518 @@
+{
+  "schema": "vigilode-evo-wave06-c8-external-comparison-v1",
+  "generated_at_kst": "2026-12-05T10:24:28.602171+09:00",
+  "exec_sha": "2e50e6bfd5f23bf1da3129ba945df7bb1cd406a2",
+  "timing_authority": "diagnostic_only",
+  "unavailable_wins_counted": 0,
+  "h07_h08_policy": {
+    "split": "diagnostic",
+    "not_fresh_holdout": true,
+    "eligible_learning": false
+  },
+  "fresh_holdout_policy": {
+    "split": "holdout",
+    "cases": [
+      "FC01",
+      "FC02",
+      "FC03",
+      "FC04",
+      "FC05",
+      "FC06"
+    ],
+    "eligible_learning": false
+  },
+  "external_campaign_source": "research/vigilode_evolution/wave06/campaigns/external/run_001/CAMPAIGN.json",
+  "external_campaign_sha256": "674f9534ab7bf5726e2d5d0f395b6a75a7f924270b381f8c54da2f4cdd793eb0",
+  "external_campaign_runtime_seconds": 218.78893243600032,
+  "external_summary_source": "research/vigilode_evolution/wave06/campaigns/external/run_001/archive/SUMMARY.json",
+  "external_summary_sha256": "fc9ed9936769430d573e112ab7098c4cb36fd57b8ea5a2e19b089f9dff9cf8d6",
+  "external_archive_summary": {
+    "schema": "RDI-selected-measurement-summary-v2",
+    "rows": 16,
+    "dispositions": {
+      "success": 14,
+      "unsupported": 1,
+      "timeout": 1
+    },
+    "ecosystems": {
+      "c": 6,
+      "fortran": 5,
+      "python": 3,
+      "julia": 2
+    },
+    "successful_rows_verified": 14,
+    "timed_samples_verified": 42,
+    "archive_roundtrip": {
+      "status": "verified",
+      "rows": 16,
+      "timed_samples": 42,
+      "artifacts": 31
+    },
+    "timing_scopes": {
+      "solver_setup_integration_requested_output": 16
+    },
+    "timing_authority": "diagnostic_only",
+    "unmeasured_cold_rows": 16,
+    "unmeasured_allocation_rows": 16,
+    "ranking_status": "not_generated_from_bounded_repair_subset",
+    "target_gate": "reference_proxy <= target/100 and max(primary, all valid timed errors) + reference_proxy <= target",
+    "non_claims": [
+      "No global ecosystem ranking",
+      "No measurement of fresh-process cold/JIT latency",
+      "No unobserved allocation zero",
+      "No production solver adoption change"
+    ]
+  },
+  "external_job_count": 16,
+  "external_status_counts": {
+    "success": 14,
+    "unsupported": 1,
+    "timeout": 1
+  },
+  "external_16job_rows": [
+    {
+      "ecosystem": "c",
+      "case": "H07",
+      "arm": "c_ark436_spgmr",
+      "rtol": 1e-06,
+      "disposition": "success",
+      "dense_error": 3.863554111046751e-06,
+      "warm_wall_seconds": 0.02201206798781641,
+      "timing_authority": "diagnostic_only"
+    },
+    {
+      "ecosystem": "c",
+      "case": "H07",
+      "arm": "c_ark436_klu",
+      "rtol": 1e-06,
+      "disposition": "success",
+      "dense_error": 3.863990265969971e-06,
+      "warm_wall_seconds": 0.000905476015759632,
+      "timing_authority": "diagnostic_only"
+    },
+    {
+      "ecosystem": "c",
+      "case": "H08",
+      "arm": "c_ark436_spgmr",
+      "rtol": 1e-06,
+      "disposition": "success",
+      "dense_error": 2.0310195180016034e-06,
+      "warm_wall_seconds": 0.00816772598773241,
+      "timing_authority": "diagnostic_only"
+    },
+    {
+      "ecosystem": "c",
+      "case": "H08",
+      "arm": "c_ark436_klu",
+      "rtol": 1e-06,
+      "disposition": "success",
+      "dense_error": 2.0310123948225816e-06,
+      "warm_wall_seconds": 0.020727755007101223,
+      "timing_authority": "diagnostic_only"
+    },
+    {
+      "ecosystem": "c",
+      "case": "H08",
+      "arm": "c_cvode_bdf_spgmr",
+      "rtol": 1e-06,
+      "disposition": "success",
+      "dense_error": 3.0691988944123845e-06,
+      "warm_wall_seconds": 0.00432499501039274,
+      "timing_authority": "diagnostic_only"
+    },
+    {
+      "ecosystem": "c",
+      "case": "IMEX-6",
+      "arm": "c_ark436_spgmr",
+      "rtol": 1e-06,
+      "disposition": "success",
+      "dense_error": 1.6428452134130287e-07,
+      "warm_wall_seconds": 3.1337083670077845,
+      "timing_authority": "diagnostic_only"
+    },
+    {
+      "ecosystem": "fortran",
+      "case": "H07",
+      "arm": "farkode_ark436_spgmr",
+      "rtol": 1e-06,
+      "disposition": "success",
+      "dense_error": 3.863554111046751e-06,
+      "warm_wall_seconds": 0.022359761991538107,
+      "timing_authority": "diagnostic_only"
+    },
+    {
+      "ecosystem": "fortran",
+      "case": "H08",
+      "arm": "farkode_ark436_spgmr",
+      "rtol": 1e-06,
+      "disposition": "success",
+      "dense_error": 2.0310168819757987e-06,
+      "warm_wall_seconds": 0.01022181598818861,
+      "timing_authority": "diagnostic_only"
+    },
+    {
+      "ecosystem": "fortran",
+      "case": "H07",
+      "arm": "fortran_pirock",
+      "rtol": 1e-06,
+      "disposition": "success",
+      "dense_error": 3.1043595892085634e-07,
+      "warm_wall_seconds": 0.11344628199003637,
+      "timing_authority": "diagnostic_only"
+    },
+    {
+      "ecosystem": "fortran",
+      "case": "H08",
+      "arm": "fortran_irkc",
+      "rtol": 1e-06,
+      "disposition": "unsupported",
+      "dense_error": null,
+      "warm_wall_seconds": null,
+      "timing_authority": "diagnostic_only"
+    },
+    {
+      "ecosystem": "fortran",
+      "case": "IMEX-6",
+      "arm": "fortran_rodas",
+      "rtol": 1e-06,
+      "disposition": "success",
+      "dense_error": 3.3081688899173813e-07,
+      "warm_wall_seconds": 0.00891253599547781,
+      "timing_authority": "diagnostic_only"
+    },
+    {
+      "ecosystem": "python",
+      "case": "H07",
+      "arm": "scipy_radau_sparse",
+      "rtol": 1e-06,
+      "disposition": "success",
+      "dense_error": 9.433566367854887e-08,
+      "warm_wall_seconds": 0.010522935015615076,
+      "timing_authority": "diagnostic_only"
+    },
+    {
+      "ecosystem": "python",
+      "case": "H08",
+      "arm": "scipy_bdf_sparse",
+      "rtol": 1e-06,
+      "disposition": "success",
+      "dense_error": 1.0325298969780995e-06,
+      "warm_wall_seconds": 0.027933047007536516,
+      "timing_authority": "diagnostic_only"
+    },
+    {
+      "ecosystem": "python",
+      "case": "H07",
+      "arm": "diffrax_kencarp4_jit",
+      "rtol": 1e-06,
+      "disposition": "timeout",
+      "dense_error": null,
+      "warm_wall_seconds": null,
+      "timing_authority": "diagnostic_only"
+    },
+    {
+      "ecosystem": "julia",
+      "case": "H07",
+      "arm": "julia_kencarp4_gmres",
+      "rtol": 1e-06,
+      "disposition": "success",
+      "dense_error": 5.896878691995906e-06,
+      "warm_wall_seconds": 0.012076854,
+      "timing_authority": "diagnostic_only"
+    },
+    {
+      "ecosystem": "julia",
+      "case": "H08",
+      "arm": "julia_rodas5p_sparse",
+      "rtol": 1e-06,
+      "disposition": "success",
+      "dense_error": 1.48417039689412e-09,
+      "warm_wall_seconds": 0.006264006,
+      "timing_authority": "diagnostic_only"
+    }
+  ],
+  "native_wave06_diagnostic_at_rtol_1e-6": {
+    "H07": {
+      "w6-ss03-cc02": {
+        "error": 2.879611649169377e-06,
+        "seconds": 0.001181756
+      },
+      "ss-seed": {
+        "error": 3.32643677814847e-06,
+        "seconds": 0.0012597869999999998
+      },
+      "w6-rl02-dd12": {
+        "error": 1.03645209552456e-07,
+        "seconds": 0.005104726999999999
+      },
+      "w6-rl02-dd12-fourier": {
+        "error": 1.0364520928240611e-07,
+        "seconds": 0.00502777
+      },
+      "rl-seed": {
+        "error": 3.639565673657785e-07,
+        "seconds": 0.004940915
+      },
+      "w6-dd12-gc06": {
+        "error": 8.513511098727222e-08,
+        "seconds": 0.017475311000000004
+      },
+      "dd-seed-jvp": {
+        "error": 5.7508961033790956e-08,
+        "seconds": 0.016841003000000004
+      },
+      "rodas-mf": {
+        "error": 1.5549571943684766e-08,
+        "seconds": 0.118614116
+      }
+    },
+    "H08": {
+      "w6-ss03-cc02": {
+        "error": 4.739135641998057e-06,
+        "seconds": 0.004093282
+      },
+      "ss-seed": {
+        "error": 5.242324353815471e-06,
+        "seconds": 0.014412545
+      },
+      "w6-rl02-dd12": {
+        "error": 3.883516743636917e-07,
+        "seconds": 0.054530769
+      },
+      "w6-rl02-dd12-fourier": {
+        "error": 3.8835167441023753e-07,
+        "seconds": 0.024382664
+      },
+      "rl-seed": {
+        "error": 5.299336382865856e-07,
+        "seconds": 0.117890199
+      },
+      "w6-dd12-gc06": {
+        "error": 3.461910431288152e-08,
+        "seconds": 0.021186827
+      },
+      "dd-seed-jvp": {
+        "error": 3.8617865505320754e-08,
+        "seconds": 0.013509618
+      },
+      "rodas-mf": {
+        "error": 2.021074808811156e-10,
+        "seconds": 0.297899738
+      }
+    }
+  },
+  "fresh_holdout_native_vs_scipy_matched_1e-6": {
+    "FC01": {
+      "scipy": {
+        "scipy_radau_sparse": {
+          "rtol": 1e-05,
+          "error": 7.334686159454735e-07,
+          "median_seconds": 0.0038351900002453476,
+          "nfev": 36,
+          "njev": 2,
+          "nlu": 6
+        },
+        "scipy_bdf_sparse": {
+          "rtol": 1e-06,
+          "error": 7.454204419511138e-07,
+          "median_seconds": 0.0054554509988520294,
+          "nfev": 44,
+          "njev": 1,
+          "nlu": 8
+        }
+      },
+      "native_w6": {
+        "w6-ss03-cc02": {
+          "rtol": 3e-08,
+          "error": 1.33142891379778e-07,
+          "median_seconds": 0.001002073
+        },
+        "w6-rl02-dd12-fourier": {
+          "rtol": 0.0001,
+          "error": 5.775974067929602e-07,
+          "median_seconds": 0.003261582
+        },
+        "w6-rl02-dd12": {
+          "rtol": 0.0001,
+          "error": 5.775974067963089e-07,
+          "median_seconds": 0.005376437
+        }
+      }
+    },
+    "FC02": {
+      "scipy": {
+        "scipy_radau_sparse": {
+          "rtol": 1e-05,
+          "error": 6.966070101811344e-07,
+          "median_seconds": 0.022808904002886266,
+          "nfev": 113,
+          "njev": 2,
+          "nlu": 16
+        },
+        "scipy_bdf_sparse": {
+          "rtol": 1e-06,
+          "error": 9.388083036374311e-07,
+          "median_seconds": 0.019739837007364258,
+          "nfev": 102,
+          "njev": 1,
+          "nlu": 13
+        }
+      },
+      "native_w6": {
+        "w6-ss03-cc02": {
+          "rtol": 3e-08,
+          "error": 2.0723479311930378e-07,
+          "median_seconds": 0.0028862289999999997
+        },
+        "w6-rl02-dd12-fourier": {
+          "rtol": 3e-07,
+          "error": 3.3998667478959236e-08,
+          "median_seconds": 0.015217973
+        },
+        "w6-rl02-dd12": {
+          "rtol": 3e-07,
+          "error": 3.3998667626936414e-08,
+          "median_seconds": 0.022433205
+        },
+        "w6-dd12-gc06": {
+          "rtol": 1e-07,
+          "error": 1.2060106258834762e-08,
+          "median_seconds": 0.023129851
+        }
+      }
+    },
+    "FC03": {
+      "scipy": {
+        "scipy_radau_sparse": {
+          "rtol": 1e-05,
+          "error": 4.332296304178207e-07,
+          "median_seconds": 0.07323387201176956,
+          "nfev": 149,
+          "njev": 1,
+          "nlu": 24
+        },
+        "scipy_bdf_sparse": {
+          "rtol": 1e-06,
+          "error": 7.970106395604385e-07,
+          "median_seconds": 0.04820606199791655,
+          "nfev": 146,
+          "njev": 1,
+          "nlu": 16
+        }
+      },
+      "native_w6": {
+        "w6-ss03-cc02": {
+          "rtol": 1e-07,
+          "error": 6.139249909626896e-07,
+          "median_seconds": 0.005500065
+        },
+        "w6-rl02-dd12-fourier": {
+          "rtol": 1e-05,
+          "error": 5.003066475116715e-07,
+          "median_seconds": 0.015952807
+        },
+        "w6-dd12-gc06": {
+          "rtol": 3e-07,
+          "error": 2.419966532526746e-08,
+          "median_seconds": 0.025444505
+        }
+      }
+    },
+    "FC04": {
+      "scipy": {
+        "scipy_radau_sparse": {
+          "rtol": 0.0001,
+          "error": 9.563182473486047e-07,
+          "median_seconds": 0.009712950006360188,
+          "nfev": 135,
+          "njev": 1,
+          "nlu": 34
+        },
+        "scipy_bdf_sparse": {
+          "rtol": 3e-06,
+          "error": 4.442152106587613e-07,
+          "median_seconds": 0.01435664200107567,
+          "nfev": 196,
+          "njev": 1,
+          "nlu": 22
+        }
+      },
+      "native_w6": {
+        "w6-rl02-dd12-band": {
+          "rtol": 3e-06,
+          "error": 3.483448530871701e-08,
+          "median_seconds": 0.007439230000000001
+        },
+        "w6-rl02-dd12": {
+          "rtol": 0.0001,
+          "error": 6.49133078679396e-07,
+          "median_seconds": 0.004277294
+        },
+        "w6-dd12-gc06": {
+          "rtol": 3e-07,
+          "error": 3.3774452489744043e-09,
+          "median_seconds": 0.020973872
+        }
+      }
+    },
+    "FC05": {
+      "scipy": {
+        "scipy_radau_sparse": {
+          "rtol": 1e-05,
+          "error": 6.966294663928019e-07,
+          "median_seconds": 0.01633016299456358,
+          "nfev": 131,
+          "njev": 2,
+          "nlu": 18
+        },
+        "scipy_bdf_sparse": {
+          "rtol": 3e-07,
+          "error": 3.0526898062854084e-07,
+          "median_seconds": 0.019457240006886423,
+          "nfev": 152,
+          "njev": 1,
+          "nlu": 17
+        }
+      },
+      "native_w6": {
+        "w6-rl02-dd12": {
+          "rtol": 1e-05,
+          "error": 5.421026084153931e-07,
+          "median_seconds": 0.011232896
+        },
+        "w6-dd12-gc06": {
+          "rtol": 3e-08,
+          "error": 3.966852538272575e-09,
+          "median_seconds": 0.021942218
+        }
+      }
+    },
+    "FC06": {
+      "scipy": {
+        "scipy_radau_sparse": {
+          "rtol": 1e-05,
+          "error": 2.0799925540159103e-07,
+          "median_seconds": 0.011394276982173324,
+          "nfev": 227,
+          "njev": 3,
+          "nlu": 32
+        },
+        "scipy_bdf_sparse": {
+          "rtol": 3e-06,
+          "error": 3.9479499384861553e-07,
+          "median_seconds": 0.012128427973948419,
+          "nfev": 189,
+          "njev": 1,
+          "nlu": 19
+        }
+      },
+      "native_w6": {
+        "w6-dd12-gc06": {
+          "rtol": 3e-06,
+          "error": 2.085914186206499e-07,
+          "median_seconds": 0.003693231
+        }
+      }
+    }
+  }
+}
