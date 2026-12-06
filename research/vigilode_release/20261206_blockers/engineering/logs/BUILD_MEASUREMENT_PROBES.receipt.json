@@ -1,0 +1,43 @@
+{
+  "schema": "vigilode.release-blockers.command-receipt.v1",
+  "label": "BUILD_MEASUREMENT_PROBES",
+  "argv": [
+    "cargo",
+    "build",
+    "--locked",
+    "--profile",
+    "measurement",
+    "-p",
+    "vigilode",
+    "--example",
+    "frg_spatial_portfolio_probe",
+    "--example",
+    "frg_c5_crossover_arm_probe",
+    "--example",
+    "frg_dense_cache_phase_probe"
+  ],
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206",
+  "env": {
+    "CARGO_BUILD_JOBS": "2",
+    "RUST_TEST_THREADS": "1",
+    "RAYON_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target"
+  },
+  "budget_seconds": 1200.0,
+  "start_utc": "2026-12-06T02:31:57.963057+00:00",
+  "end_utc": "2026-12-06T02:33:49.261811+00:00",
+  "wall_seconds": 111.298744,
+  "exit_code": 0,
+  "signal": null,
+  "timed_out": false,
+  "stdout_path": "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/engineering/logs/BUILD_MEASUREMENT_PROBES.stdout.log",
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_path": "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/engineering/logs/BUILD_MEASUREMENT_PROBES.stderr.log",
+  "stderr_bytes": 2384,
+  "stderr_sha256": "da1e3d99e2c4cb1f106fa22d35bb1bfd6046616abcc6d2e678d5265a68907d1a"
+}

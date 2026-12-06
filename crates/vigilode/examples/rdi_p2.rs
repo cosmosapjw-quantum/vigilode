@@ -122,9 +122,9 @@ fn budget(d: &Decl, n: usize, h: f64, atol: f64, mode: Mode, epoch: u64) -> Opti
     let coupling = (dmax / TAB.gamma + h * d.a * k) * (1. + 1e-12);
     let g = k * (1. / TAB.gamma + h * d.a) * (1. + 1e-12);
     let mut beta = [[0.; 5]; 5];
-    for i in 0..5 {
-        for j in 0..i {
-            beta[i][j] = coupling
+    for (i, row) in beta.iter_mut().enumerate() {
+        for (j, cell) in row.iter_mut().enumerate().take(i) {
+            *cell = coupling
                 * TAB.a_imp[i + 1][j + 1]
                     .abs()
                     .max(TAB.a_exp[i + 1][j + 1].abs());

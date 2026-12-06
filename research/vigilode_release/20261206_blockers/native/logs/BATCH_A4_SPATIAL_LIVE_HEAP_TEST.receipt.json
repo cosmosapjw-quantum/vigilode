@@ -1,0 +1,41 @@
+{
+  "schema": "vigilode.release-blockers.command-receipt.v1",
+  "label": "BATCH_A4_SPATIAL_LIVE_HEAP_TEST",
+  "argv": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "vigilode",
+    "--test",
+    "spatial_adjoint_contracts",
+    "--",
+    "--exact",
+    "live_heap_and_counts_add_contract",
+    "--test-threads=1"
+  ],
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206",
+  "env": {
+    "CARGO_BUILD_JOBS": "2",
+    "RUST_TEST_THREADS": "1",
+    "RAYON_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target"
+  },
+  "budget_seconds": 300.0,
+  "start_utc": "2026-12-06T02:16:58.961994+00:00",
+  "end_utc": "2026-12-06T02:17:11.650921+00:00",
+  "wall_seconds": 12.688917,
+  "exit_code": 0,
+  "signal": null,
+  "timed_out": false,
+  "stdout_path": "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/native/logs/BATCH_A4_SPATIAL_LIVE_HEAP_TEST.stdout.log",
+  "stdout_bytes": 159,
+  "stdout_sha256": "b2bc583baa794071184606b002048a5960265997c65d53a1b9d1ee445c436b86",
+  "stderr_path": "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/native/logs/BATCH_A4_SPATIAL_LIVE_HEAP_TEST.stderr.log",
+  "stderr_bytes": 362,
+  "stderr_sha256": "b1ef7902419f055028dcb3e370af4d7d51d8207f4dca9d76e0c5fd342e3d0da6"
+}

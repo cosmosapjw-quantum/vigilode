@@ -146,8 +146,8 @@ fn source_probe(grid: &DiffusionGrid, op: &Variable, nt: usize, np: usize, y: &[
             }
         }
     }
-    for i in 0..n {
-        assert!(rows[i].iter().all(|(j, _)| pattern.row(i).contains(j)));
+    for (i, row) in rows.iter().enumerate().take(n) {
+        assert!(row.iter().all(|(j, _)| pattern.row(i).contains(j)));
     }
     // Compare each reconstructed entry to independent single-column value for
     // both actual seed plans, at initial nonlinear state, not just endpoint.
@@ -212,13 +212,13 @@ fn actual_small_grid_complete_endpoint_crossover() {
         for tol in [1e-4, 1e-6] {
             let mut saved: [Option<Value>; 3] = std::array::from_fn(|_| None);
             let mut times = [[0u128; 3]; 5];
-            for rep in 0..5 {
+            for (rep, time_row) in times.iter_mut().enumerate() {
                 for i in 0..3 {
                     let arm = (i + rep) % 3;
                     let start = Instant::now();
                     let sol = solve(arm, &grid, &op, &y, tol);
                     let wall = start.elapsed().as_nanos();
-                    times[rep][arm] = wall;
+                    time_row[arm] = wall;
                     assert!(sol.is_success() && sol.t.last() == Some(&SPAN.1));
                     let rec = record(&sol);
                     drop(sol);
@@ -230,7 +230,7 @@ fn actual_small_grid_complete_endpoint_crossover() {
                 }
             }
             let mut allocs = Vec::new();
-            for arm in 0..3 {
+            for (arm, saved_arm) in saved.iter().enumerate() {
                 begin();
                 let sol = solve(arm, &grid, &op, &y, tol);
                 // Separate complete-call allocation accounting includes solution destruction.
@@ -240,10 +240,10 @@ fn actual_small_grid_complete_endpoint_crossover() {
                 assert!(sol.is_success());
                 assert_eq!(
                     sol.stats.accepted_steps as u64,
-                    saved[arm].as_ref().unwrap()["accepted"].as_u64().unwrap()
+                    saved_arm.as_ref().unwrap()["accepted"].as_u64().unwrap()
                 );
                 let endpoint = sol.final_state().unwrap();
-                let expect = saved[arm].as_ref().unwrap()["endpoint"].as_array().unwrap();
+                let expect = saved_arm.as_ref().unwrap()["endpoint"].as_array().unwrap();
                 assert_eq!(endpoint.len(), expect.len());
                 for (a, b) in endpoint.iter().zip(expect) {
                     assert_eq!(a.to_bits(), b.as_f64().unwrap().to_bits());
@@ -261,7 +261,7 @@ fn actual_small_grid_complete_endpoint_crossover() {
             let c0 = arms[0]["counters"]["jvp_calls"].as_u64().unwrap();
             let c1 = arms[1]["counters"]["jvp_calls"].as_u64().unwrap();
             assert_eq!(c1 * 8, c0 * 6);
-            assert!(matches!(arms[0]["driver_work"].as_object(), Some(_)));
+            assert!(arms[0]["driver_work"].as_object().is_some());
             println!(
                 "R5_TRAIN {}",
                 json!({"nt":nt,"np":np,"rtol":tol,"arms":arms,"time_ns":times,"allocations":allocs,"timing_boundary":"route declaration/setup and full solve through returned Solution; result recording and drop outside timer","allocation_boundary":"route declaration/setup/complete solve and drop; separate run"})

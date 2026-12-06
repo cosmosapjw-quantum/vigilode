@@ -9,8 +9,8 @@ use std::time::Instant;
 use rodas5p_core::sparse_direct::SparseLuPath;
 use rodas5p_core::{CoreError, CoreResult};
 use rodas5p_integrators::{
-    ImexSplitProblem, ImexStiffLinear, MatrixFreeKrylovImexLinear, SparseDirectImexLinear,
-    SparseLinearPart,
+    ImexSplitProblem, ImexStiffLinear, LinearJvpFn, MatrixFreeKrylovImexLinear,
+    SparseDirectImexLinear, SparseLinearPart,
 };
 use rodas5p_krylov::GmresConfig;
 use serde::Serialize;
@@ -223,6 +223,10 @@ fn two_species_1d_pattern(ncell: usize) -> SparsityPattern {
     SparsityPattern::from_rows(2 * ncell, &rows).unwrap()
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "preserve flat grid and CSC builder buffers in benchmark fixture helper"
+)]
 fn push_periodic_2d_block_csc(
     nx: usize,
     ny: usize,
@@ -1658,60 +1662,59 @@ impl ImexBenchCase {
         if !self.supports_krylov_track {
             return None;
         }
-        let apply_l_fn: Arc<dyn Fn(f64, &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync> =
-            match &self.linear_kind {
-                ImexLinearKind::Separable(grid, rate) => {
-                    let g = grid.clone();
-                    let r = *rate;
-                    Arc::new(move |_t: f64, x: &[f64], out: &mut [f64]| {
-                        g.apply(x, out, SpatialRows::Serial)
-                            .map_err(|e| CoreError::InvalidInput(e.to_string()))?;
-                        if r != 0.0 {
-                            for (dst, &xi) in out.iter_mut().zip(x.iter()) {
-                                *dst += r * xi;
+        let apply_l_fn: LinearJvpFn = match &self.linear_kind {
+            ImexLinearKind::Separable(grid, rate) => {
+                let g = grid.clone();
+                let r = *rate;
+                Arc::new(move |_t: f64, x: &[f64], out: &mut [f64]| {
+                    g.apply(x, out, SpatialRows::Serial)
+                        .map_err(|e| CoreError::InvalidInput(e.to_string()))?;
+                    if r != 0.0 {
+                        for (dst, &xi) in out.iter_mut().zip(x.iter()) {
+                            *dst += r * xi;
+                        }
+                    }
+                    Ok(())
+                })
+            }
+            ImexLinearKind::SeparableBlock(specs) => {
+                let specs_c = specs.clone();
+                Arc::new(move |_t: f64, x: &[f64], out: &mut [f64]| {
+                    let mut offset = 0usize;
+                    for (g, r) in &specs_c {
+                        let dim = g.dimension();
+                        g.apply(
+                            &x[offset..offset + dim],
+                            &mut out[offset..offset + dim],
+                            SpatialRows::Serial,
+                        )
+                        .map_err(|e| CoreError::InvalidInput(e.to_string()))?;
+                        if *r != 0.0 {
+                            for (dst, &xi) in out[offset..offset + dim]
+                                .iter_mut()
+                                .zip(&x[offset..offset + dim])
+                            {
+                                *dst += *r * xi;
                             }
                         }
-                        Ok(())
-                    })
-                }
-                ImexLinearKind::SeparableBlock(specs) => {
-                    let specs_c = specs.clone();
-                    Arc::new(move |_t: f64, x: &[f64], out: &mut [f64]| {
-                        let mut offset = 0usize;
-                        for (g, r) in &specs_c {
-                            let dim = g.dimension();
-                            g.apply(
-                                &x[offset..offset + dim],
-                                &mut out[offset..offset + dim],
-                                SpatialRows::Serial,
-                            )
-                            .map_err(|e| CoreError::InvalidInput(e.to_string()))?;
-                            if *r != 0.0 {
-                                for (dst, &xi) in out[offset..offset + dim]
-                                    .iter_mut()
-                                    .zip(&x[offset..offset + dim])
-                                {
-                                    *dst += *r * xi;
-                                }
-                            }
-                            offset += dim;
+                        offset += dim;
+                    }
+                    Ok(())
+                })
+            }
+            ImexLinearKind::Sparse(lp) => {
+                let lp_c = lp.clone();
+                Arc::new(move |_t: f64, x: &[f64], out: &mut [f64]| {
+                    out.fill(0.0);
+                    for (col, &xc) in x.iter().enumerate() {
+                        for k in lp_c.col_ptr[col]..lp_c.col_ptr[col + 1] {
+                            out[lp_c.row_idx[k]] += lp_c.values[k] * xc;
                         }
-                        Ok(())
-                    })
-                }
-                ImexLinearKind::Sparse(lp) => {
-                    let lp_c = lp.clone();
-                    Arc::new(move |_t: f64, x: &[f64], out: &mut [f64]| {
-                        out.fill(0.0);
-                        for (col, &xc) in x.iter().enumerate() {
-                            for k in lp_c.col_ptr[col]..lp_c.col_ptr[col + 1] {
-                                out[lp_c.row_idx[k]] += lp_c.values[k] * xc;
-                            }
-                        }
-                        Ok(())
-                    })
-                }
-            };
+                    }
+                    Ok(())
+                })
+            }
+        };
         if recycling {
             Some(Box::new(
                 MatrixFreeKrylovImexLinear::new(self.n, true, apply_l_fn, gmres_cfg).unwrap(),

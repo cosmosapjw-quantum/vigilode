@@ -12,6 +12,7 @@ fn fact(n: usize) -> f64 {
 fn rat(a: f64, b: f64) -> CoreResult<Iv> {
     Iv::point(a)?.div(Iv::point(b)?)
 }
+#[cfg(test)]
 pub fn moments(r: &[Iv; 5], j: usize) -> CoreResult<Iv> {
     let mut out = Z;
     for (k, &v) in r.iter().enumerate() {
@@ -76,14 +77,14 @@ impl Guard {
                 bern[j][l] = rat(C[j][l] as f64, C[4][l] as f64)?;
             }
         }
-        for j in 0..3 {
-            for k in 0..5 {
-                moment[j][k] = rat(fact(k), fact(k + j + 1))?;
+        for (j, row) in moment.iter_mut().enumerate() {
+            for (k, slot) in row.iter_mut().enumerate() {
+                *slot = rat(fact(k), fact(k + j + 1))?;
             }
         }
-        for m in 0..4 {
-            for j in 0..5 {
-                weights[m][j] = rat(fact(4) * fact(4 - j + m), fact(4 - j) * fact(5 + m))?;
+        for (m, row) in weights.iter_mut().enumerate() {
+            for (j, slot) in row.iter_mut().enumerate() {
+                *slot = rat(fact(4) * fact(4 - j + m), fact(4 - j) * fact(5 + m))?;
             }
         }
         Ok(Self {
@@ -131,20 +132,20 @@ impl Guard {
                     self.r[i][l] = self.r[i][l].sub(self.p[i][l + 1].scale((l + 1) as f64)?)?;
                 }
             }
-            for j in 0..5 {
+            for (j, bm) in bmag.iter_mut().enumerate() {
                 let mut v = Z;
                 for l in 0..=j {
                     v = v.add(self.r[i][l].mul(self.bern[j][l])?)?;
                 }
-                bmag[j] = bmag[j].max(v.mag());
+                *bm = bm.max(v.mag());
             }
         }
         // Integral of (1-s)^m times the Bernstein basis, exactly rational.
         let mut weighted = [0_f64; 4];
-        for m in 0..=max_order {
-            for j in 0..5 {
+        for (m, wm) in weighted.iter_mut().enumerate().take(max_order + 1) {
+            for (j, &bm) in bmag.iter().enumerate() {
                 let w = self.weights[m][j];
-                weighted[m] = add_up(weighted[m], mul_up(w.hi, bmag[j])?)?;
+                *wm = add_up(*wm, mul_up(w.hi, bm)?)?;
             }
         }
         if allowance.is_some_and(|a| weighted[0] <= a) {

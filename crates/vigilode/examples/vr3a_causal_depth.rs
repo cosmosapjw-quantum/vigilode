@@ -1,5 +1,5 @@
 //! VR3A source-bound existing-method comparison; no runtime changes.
-use rodas5p_core::{CoreError, WorkCounters};
+use rodas5p_core::WorkCounters;
 use rodas5p_integrators::ppsw1::linear_backend::{LinearBackend, MatrixFreeConfig};
 use rodas5p_integrators::{
     AdaptiveStepConfig, FusedOrthogonalization, FusedPhiKrylovConfig, GcrodrRecyclePolicy,
@@ -76,13 +76,8 @@ fn floats(c: &Value, k: &str) -> Vec<f64> {
         .map(|x| x.as_f64().unwrap())
         .collect()
 }
-fn ints(c: &Value, k: &str) -> Vec<usize> {
-    c[k].as_array()
-        .unwrap()
-        .iter()
-        .map(|x| x.as_u64().unwrap() as usize)
-        .collect()
-}
+type LinearAction = Arc<dyn Fn(&[f64], &mut [f64]) + Send + Sync>;
+
 fn problem(c: &Value) -> OdeProblem {
     let id = c["id"].as_str().unwrap();
     if id == "coupled" || id == "stiff_coupled" {
@@ -112,7 +107,7 @@ fn problem(c: &Value) -> OdeProblem {
         .unwrap();
     }
     let n = c["n"].as_u64().unwrap() as usize;
-    let action: Arc<dyn Fn(&[f64], &mut [f64]) + Send + Sync> = match id {
+    let action: LinearAction = match id {
         "stiff" => {
             let d = floats(c, "rates");
             Arc::new(move |y, o| {
@@ -211,6 +206,10 @@ struct Run {
     work: WorkCounters,
     row: Value,
 }
+#[expect(
+    clippy::too_many_arguments,
+    reason = "preserve flat caller-owned slices in historical zero-alloc benchmark helper"
+)]
 fn row(
     c: &Value,
     y: Vec<f64>,

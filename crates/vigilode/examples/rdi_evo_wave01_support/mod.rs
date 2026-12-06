@@ -26,6 +26,8 @@ use crate::{
 };
 
 type R<T> = Result<T, Box<dyn std::error::Error>>;
+type RhsCallback = Arc<dyn Fn(f64, &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync>;
+type JvpCallback = Arc<dyn Fn(f64, &[f64], &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync>;
 
 const H2_REFS: &str = include_str!("../../../../research/vigilode_rdi/H2/REFERENCES.json");
 
@@ -109,36 +111,34 @@ fn build_synthetic_train(name: &str) -> R<CaseSpec> {
         vec![0, 1, 0, 1],
         vec![l[0][0], l[1][0], l[0][1], l[1][1]],
     )?;
-    let rhs_n: Arc<dyn Fn(f64, &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync> =
-        Arc::new(move |t, y, o| {
-            if nc {
-                o.copy_from_slice(&mat2_mv(a, y));
-                return Ok(());
-            }
-            let gt = g_fn(t);
-            let gd = gp_fn(t);
-            let lg = mat2_mv(l, &gt);
-            let e = [y[0] - gt[0], y[1] - gt[1]];
-            let ae = mat2_mv(a, &e);
-            for i in 0..2 {
-                o[i] = gd[i] - lg[i] + ae[i] + q[i] * e[i] * e[i];
-            }
-            Ok(())
-        });
-    let jn: Arc<dyn Fn(f64, &[f64], &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync> =
-        Arc::new(move |t, y, v, o| {
-            let av = mat2_mv(a, v);
-            let gt = g_fn(t);
-            for i in 0..2 {
-                o[i] = av[i]
-                    + if nc {
-                        0.0
-                    } else {
-                        2.0 * q[i] * (y[i] - gt[i]) * v[i]
-                    };
-            }
-            Ok(())
-        });
+    let rhs_n: RhsCallback = Arc::new(move |t, y, o| {
+        if nc {
+            o.copy_from_slice(&mat2_mv(a, y));
+            return Ok(());
+        }
+        let gt = g_fn(t);
+        let gd = gp_fn(t);
+        let lg = mat2_mv(l, &gt);
+        let e = [y[0] - gt[0], y[1] - gt[1]];
+        let ae = mat2_mv(a, &e);
+        for i in 0..2 {
+            o[i] = gd[i] - lg[i] + ae[i] + q[i] * e[i] * e[i];
+        }
+        Ok(())
+    });
+    let jn: JvpCallback = Arc::new(move |t, y, v, o| {
+        let av = mat2_mv(a, v);
+        let gt = g_fn(t);
+        for i in 0..2 {
+            o[i] = av[i]
+                + if nc {
+                    0.0
+                } else {
+                    2.0 * q[i] * (y[i] - gt[i]) * v[i]
+                };
+        }
+        Ok(())
+    });
     let rn = rhs_n.clone();
     let jnn = jn.clone();
     let rhs_full = Arc::new(move |t: f64, y: &[f64], o: &mut [f64]| {
@@ -317,6 +317,10 @@ impl ImexStiffLinear for TimedKrylovTransport {
     }
 }
 
+#[expect(
+    clippy::large_enum_variant,
+    reason = "preserve inline stack layout in zero-allocation historical benchmark driver"
+)]
 enum ArmEngine {
     ResidualLift {
         ws: ResidualLiftWorkspace,

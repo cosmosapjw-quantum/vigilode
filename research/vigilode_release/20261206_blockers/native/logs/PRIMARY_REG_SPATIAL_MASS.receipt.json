@@ -1,0 +1,41 @@
+{
+  "schema": "vigilode.release-blockers.command-receipt.v1",
+  "label": "PRIMARY_REG_SPATIAL_MASS",
+  "argv": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "vigilode",
+    "--test",
+    "spatial_adjoint_contracts",
+    "--",
+    "--exact",
+    "actual_mass_goal_uses_no_time_integration",
+    "--test-threads=1"
+  ],
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206",
+  "env": {
+    "CARGO_BUILD_JOBS": "2",
+    "RUST_TEST_THREADS": "1",
+    "RAYON_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target"
+  },
+  "budget_seconds": 120.0,
+  "start_utc": "2026-12-06T02:56:16.101247+00:00",
+  "end_utc": "2026-12-06T02:56:16.365529+00:00",
+  "wall_seconds": 0.264266,
+  "exit_code": 0,
+  "signal": null,
+  "timed_out": false,
+  "stdout_path": "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/native/logs/PRIMARY_REG_SPATIAL_MASS.stdout.log",
+  "stdout_bytes": 167,
+  "stdout_sha256": "d29cdc0ac040d2053fd7d1e818f14d9fe3d5946fdd787636ceb7435833c0c058",
+  "stderr_path": "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/native/logs/PRIMARY_REG_SPATIAL_MASS.stderr.log",
+  "stderr_bytes": 246,
+  "stderr_sha256": "cc14d2950de895f8017dd0fce785a607ac263b89046de600e9a78eadb24949a4"
+}

@@ -354,8 +354,8 @@ pub(super) fn make_model(name: &str, steps: usize) -> R<Model> {
         1.
     };
     let mut rows = vec![BTreeMap::new(); n];
-    for i in 0..n {
-        rows[i].insert(
+    for (i, row) in rows.iter_mut().enumerate().take(n) {
+        row.insert(
             i,
             match k {
                 2 => -10f64.powf(4. * i as f64 / (n - 1) as f64),
@@ -367,13 +367,13 @@ pub(super) fn make_model(name: &str, steps: usize) -> R<Model> {
             },
         );
         if k == 5 && i + 1 < n {
-            rows[i].insert(i + 1, 20. * scale);
+            row.insert(i + 1, 20. * scale);
         }
         if k == 7 {
             let a = 0.04 * (n * n) as f64;
-            rows[i].insert(i, -2. * a);
-            rows[i].insert((i + 1) % n, a);
-            rows[i].insert((i + n - 1) % n, a);
+            row.insert(i, -2. * a);
+            row.insert((i + 1) % n, a);
+            row.insert((i + n - 1) % n, a);
         }
         if k == 8 || k == 9 {
             let (nx, nz, coef) = if k == 8 {
@@ -416,22 +416,22 @@ pub(super) fn make_model(name: &str, steps: usize) -> R<Model> {
                     } else {
                         1.
                     };
-                *rows[i].entry(j).or_insert(0.) += a;
-                *rows[i].entry(i).or_insert(0.) -= a;
+                *row.entry(j).or_insert(0.) += a;
+                *row.entry(i).or_insert(0.) -= a;
             }
         }
     }
     let lp = from_rows(&rows)?;
     let mut patrows: Vec<Vec<usize>> = rows.iter().map(|x| x.keys().copied().collect()).collect();
-    for i in 0..n {
+    for (i, patrow) in patrows.iter_mut().enumerate().take(n) {
         if (k == 3 || k == 10) && i + 1 < n {
-            patrows[i].push(i + 1);
+            patrow.push(i + 1);
         }
         if k == 4 {
-            patrows[i].push(if i % 2 == 0 { i + 1 } else { i - 1 });
+            patrow.push(if i % 2 == 0 { i + 1 } else { i - 1 });
         }
-        patrows[i].sort_unstable();
-        patrows[i].dedup();
+        patrow.sort_unstable();
+        patrow.dedup();
     }
     let pat = SparsityPattern::from_rows(n, &patrows)?;
     let d = Arc::new(NewData {

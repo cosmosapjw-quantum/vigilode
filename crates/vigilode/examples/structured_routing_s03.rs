@@ -27,14 +27,12 @@ impl Grid {
         let law = if q_scale == 0. { "linear" } else { "logistic" };
         assert!(matches!(shape.len(), 2 | 3) && shape.iter().all(|m| *m >= 4 && m % 2 == 0));
         assert!(
-            k >= 1.
-                && k <= 7.
+            (1.0..=7.0).contains(&k)
                 && diff > 0.
                 && diff <= 0.06
                 && duration > 0.
                 && duration <= 0.4
-                && q_scale >= 0.
-                && q_scale <= 64.
+                && (0.0..=64.0).contains(&q_scale)
         );
         let n = shape.iter().product::<usize>();
         let d = shape.len();

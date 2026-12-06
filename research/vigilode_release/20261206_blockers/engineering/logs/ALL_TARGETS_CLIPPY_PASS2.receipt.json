@@ -1,0 +1,42 @@
+{
+  "schema": "vigilode.release-blockers.command-receipt.v1",
+  "label": "ALL_TARGETS_CLIPPY_PASS2",
+  "argv": [
+    "cargo",
+    "clippy",
+    "-p",
+    "vigilode",
+    "-p",
+    "rodas5p-core",
+    "--all-targets",
+    "--locked",
+    "--no-deps",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206",
+  "env": {
+    "CARGO_BUILD_JOBS": "2",
+    "RUST_TEST_THREADS": "1",
+    "RAYON_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target"
+  },
+  "budget_seconds": 1200.0,
+  "start_utc": "2026-12-06T02:26:37.494591+00:00",
+  "end_utc": "2026-12-06T02:27:00.346525+00:00",
+  "wall_seconds": 22.851921,
+  "exit_code": 101,
+  "signal": null,
+  "timed_out": false,
+  "stdout_path": "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/engineering/logs/ALL_TARGETS_CLIPPY_PASS2.stdout.log",
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_path": "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/engineering/logs/ALL_TARGETS_CLIPPY_PASS2.stderr.log",
+  "stderr_bytes": 2609,
+  "stderr_sha256": "30286c3a8737bfb9135caf067628b01c9e1dbdb8d496b29986fdd6329aae3105"
+}

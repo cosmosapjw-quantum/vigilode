@@ -1,0 +1,43 @@
+VigilODE 0.3.0-exp.2 다음 소유자 의사결정 및 후속 유한 릴리스 준비 인계문
+
+기준 identity
+- Repository: cosmosapjw-quantum/vigilode
+- Branch: research/vigilode-release-blockers-20261206
+- 최종 커밋·트리·아카이브·복원 실행·원격 readback 권위 영수증:
+  /home/cosmosapjw/vigilode-preserved/20261206-release-blockers/PUBLISHED_CLOSEOUT.json
+  (반드시 이 외부 영수증에서 final_commit, final_tree, archive_sha256, restored_execution status를 대조한 뒤 시작하라.)
+
+먼저 읽을 정본
+- AGENTS.md, RELEASE_SSOT.json, RELEASE_SSOT.md
+- research/vigilode_release/20261206_blockers/ 의
+  RESULT.json, REPORT_KO.md, TRACEABILITY.json, UNIT_CONTRACT.md,
+  engineering/CLIPPY_REPAIR_SUMMARY.json,
+  coverage_and_provenance/COVERAGE_REPORT_KO.md,
+  source_pins/EPOCH_MIGRATION_PROPOSAL_KO.md,
+  numerical_and_cost/spatial_candidates/SPATIAL_OPERATOR_STUDY_KO.md,
+  numerical_and_cost/cache_phase_probe/CACHE_PHASE_FINDINGS_KO.md,
+  review/REVIEW_RESULT.json
+
+완료된 항목 (재실행 금지, 증거 재사용 가능)
+1. 전 타깃 Clippy (`cargo clippy -p vigilode -p rodas5p-core --all-targets --locked --no-deps -- -D warnings`): PASS (진단 0건, 신규 #[allow] 0건, peers.rs 458/458 십진 리터럴 원형 보존, vigilode-bench 0바이트 변경).
+2. 1차 검증 스위트 14/14 PASS (`fmt` 4패키지, `clippy --all-targets`, `rustdoc -D warnings`, `polynomial-events`, `vigilode-bench` 58/58, `dense_cache_regressions` 5/5, 핵심 회귀 및 `merged_hook` negative control, 38/38 불변 파일 SHA-256 일치).
+3. Lane B 런타임 분해 완료: `source_owned_primal_replay_portfolio`는 hang 없음(measurement 2.82s / dev 23.85s), 300s 초과는 58개 테스트 dev 누적(>676.99s) 때문; `c5`는 36셀 전부 `t+hh==t` 정체 0건이며 n=400,800 비전처리 Krylov·LU 비용 및 n=800 GMRES(600) 소진이 원인.
+4. Lane C 공간 후보 연구 및 캐시 위상 분해 완료:
+   - `r=1` Cartesian/Sphere 유일성 장애, `r=2` 균일-W Dirichlet Green +1 장애, `r=2` SBP/FV4 통과 후보 및 6가지 2차 계약 충돌 정량화 완료.
+   - `K=64` 12셀 위상 분해 프로브(4 부정 대조 통과, 비트 100% 일치): `output_commit` 3.30x–5.84x 가속 확인, 종단간 진짜 병목은 Phase A 외측 구간폭 검증(62%–96%)임과 `m=0` 코드 배치 대조군(S=1.0257) 확인.
+
+다음 단위를 시작하기 전 필요한 명시적 소유자 의사결정 (현재 공식 릴리스: HOLD)
+1. [MOL 공간 계약 3건] `SPATIAL_OPERATOR_STUDY_KO.md`의 3가지 선택지 중 결정:
+   - Option A: 새 opt-in 4차(`r=2`) 공간 연산자·5중대각 전처리기·스펙트럼 NSD 인증기·`W`-가중 CG 경로 신설(기존 `r=1` 및 `c1_secondary` 계약은 원형 보존).
+   - Option B: `r=1` 유지하되 v0.3 지원 범위/계약 문서를 스펙트럼 유일성 한계에 맞춰 명시적 소유자 승인으로 개정.
+   - Option C: 현행 `HOLD` 유지.
+2. [Source-Pin 계약 2건] `EPOCH_MIGRATION_PROPOSAL_KO.md`의 선택지 중 결정:
+   - Option A (권고): 비파괴 이중-Epoch(Dual-Epoch) 아키텍처 승인 (`g3`/`h2` 원문·v1 FAIL 불변 보존, 게이트 `G-E2-1`~`G-E2-5` 완결 후 별도 컷오버 커밋에서 `SELECTED_EPOCH_V2_BASELINE.json` + `LIB_RS_SYMBOL_EXPORT_MANIFEST.json` 활성화).
+   - Option B: 현행 `POLICY_HOLD` 유지.
+   - (Option C: `g3`/`h2` 덮어쓰기·무시·삭제는 VR2-A 위반으로 영구 금지.)
+3. [전체 normal/ignored coverage 재구성]
+   - `spatial_adjoint_contracts` 58개 대형 포트폴리오의 `dev` 누적 시간(>677s)과 `c5` `n=400,800` 비전처리 GMRES 비용을 CI 샤딩/프로파일/예산 정책으로 어떻게 분할·수용할지 소유자 승인.
+4. [선택적 성능 후속]
+   - C2/C3 밀집 출력 실질 가속을 원할 경우, `dense_rows`가 아닌 Phase A 외측 방향성 반올림 구간폭 검증(`outward_quartic_width`/`outward_quintic_width`, 전체 시간의 62%–96%)의 비용 구조 개선을 별도 유한 단위로 승인.
+
+주의: 기본 솔버 변경, 공식 태그/릴리스, `wave07` 개설, `G0` 하향, `g3`/`h2` 무단 재고정은 소유자 명시 승인 없이는 금지한다.

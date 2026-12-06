@@ -1,0 +1,41 @@
+    Checking rodas5p-core v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/crates/rodas5p-core)
+   Compiling rodas5p-integrators v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/crates/rodas5p-integrators)
+    Checking rodas5p-krylov v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/crates/rodas5p-krylov)
+    Checking vigilode v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/crates/vigilode)
+error: this lint expectation is unfulfilled
+    --> crates/vigilode/src/evo_wave06.rs:1120:9
+     |
+1120 |         clippy::type_complexity,
+     |         ^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: diagnostic entry point mirrors integrate_sampled_into flat caller-owned buffers
+     = note: `-D unfulfilled-lint-expectations` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(unfulfilled_lint_expectations)]`
+
+error: this lint expectation is unfulfilled
+    --> crates/vigilode/src/evo_wave06.rs:1161:9
+     |
+1161 |         clippy::type_complexity,
+     |         ^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: internal monomorphized core shares flat caller-owned slices with integrate_sampled_into
+
+error: this lint expectation is unfulfilled
+    --> crates/vigilode/src/evo_wave06.rs:2190:9
+     |
+2190 |         clippy::type_complexity,
+     |         ^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: diagnostic entry point mirrors integrate_sampled_into flat caller-owned buffers
+
+error: this lint expectation is unfulfilled
+    --> crates/vigilode/src/evo_wave06.rs:2227:9
+     |
+2227 |         clippy::type_complexity,
+     |         ^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: internal monomorphized core shares flat caller-owned slices with integrate_sampled_into
+
+error: could not compile `vigilode` (lib) due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `vigilode` (lib test) due to 4 previous errors

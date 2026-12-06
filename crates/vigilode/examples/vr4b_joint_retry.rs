@@ -5,7 +5,6 @@ mod defect;
 mod modal;
 use modal::{ModePlan, Z, midpoint_bound};
 use rodas5p_core::{CoreResult, directed::Interval as Iv};
-use rodas5p_integrators::MfStageSolvePolicy;
 use serde_json::{Value, json};
 use std::{
     alloc::{GlobalAlloc, Layout, System},
@@ -14,11 +13,7 @@ use std::{
     sync::atomic::{AtomicBool, AtomicU64, Ordering},
     time::Instant,
 };
-use vigilode::spatial::{
-    DiffusionGrid, SpatialAdjointBatchWorkspace, SpatialAdjointRoute, SpatialAdjointWork,
-    SpatialBatchPlan, SpatialRows,
-};
-use vigilode::{Atol, Options, Tier, VigilODE};
+use vigilode::spatial::{DiffusionGrid, SpatialAdjointWork};
 struct Count;
 static TRACK: AtomicBool = AtomicBool::new(false);
 static ALLOC: AtomicU64 = AtomicU64::new(0);
@@ -82,11 +77,8 @@ fn grid(case: &str) -> (DiffusionGrid, usize, usize, usize) {
     }
 }
 struct Input {
-    basis: [Vec<f64>; 3],
     goals: [Vec<f64>; 4],
     initial: Vec<f64>,
-    direction: Vec<f64>,
-    rhs: Vec<f64>,
 }
 fn input(g: &DiffusionGrid, case: &str, nx: usize, ny: usize, nz: usize) -> Input {
     let n = g.dimension();
@@ -145,18 +137,7 @@ fn input(g: &DiffusionGrid, case: &str, nx: usize, ny: usize, nz: usize) -> Inpu
                         + 0.04 * (0.63 * i as f64 + z).cos());
         }
     }
-    let direction = (0..n)
-        .map(|i| (0.317 * i as f64).cos() - 0.2 * (1.83 * i as f64).sin())
-        .collect::<Vec<_>>();
-    let mut rhs = vec![0.; n];
-    g.apply(&direction, &mut rhs, SpatialRows::Serial).unwrap();
-    Input {
-        basis: q,
-        goals,
-        initial,
-        direction,
-        rhs,
-    }
+    Input { goals, initial }
 }
 use defect::Guard;
 use rodas5p_core::{
@@ -242,64 +223,6 @@ fn guard_run(
     }
     Ok(r)
 }
-struct ModalTransport {
-    plans: [ModePlan; 4],
-    scratch: Vec<f64>,
-}
-impl ModalTransport {
-    fn new(g: &DiffusionGrid, q: &[Vec<f64>; 3]) -> CoreResult<Self> {
-        Ok(Self {
-            plans: [
-                ModePlan::new(g, q, T)?,
-                ModePlan::new(g, q, 0.75 * T)?,
-                ModePlan::new(g, q, 0.5 * T)?,
-                ModePlan::new(g, q, 0.25 * T)?,
-            ],
-            scratch: vec![0.; g.dimension()],
-        })
-    }
-    fn project(
-        &mut self,
-        ws: &SpatialLocalReplayWorkspace,
-        c: &[f64],
-    ) -> CoreResult<([Iv; 5], [Iv; 4])> {
-        let n = c.len();
-        let mut p = [Z; 5];
-        let mut d = [Z; 4];
-        let y0 = &ws.states()[..n];
-        let lo = y0.iter().copied().fold(f64::INFINITY, f64::min);
-        let hi = y0.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-        let anchor = 0.5 * lo + 0.5 * hi;
-        let mut cn = 0.;
-        for &v in c {
-            cn = add_up(cn, v.abs())?;
-        }
-        for (j, u) in ws.states().chunks_exact(n).enumerate() {
-            assert_eq!(ws.times()[j], j as f64 * T / 4.);
-            let mut re = 0_f64;
-            for (k, &x) in u.iter().enumerate() {
-                let v = Iv::point(x)?.sub(Iv::point(anchor)?)?;
-                let (m, e) = midpoint_bound(v)?;
-                self.scratch[k] = m;
-                re = re.max(e);
-            }
-            if j < 4 {
-                let mut out = [Z];
-                self.plans[j].solve(c, &self.scratch, &mut out)?;
-                let rad = mul_up(cn, re)?;
-                p[j] = out[0].add(Iv::new(-rad, rad)?)?;
-            } else {
-                for (&x, &v) in u.iter().zip(c) {
-                    p[j] = p[j].add(Iv::point(x)?.sub(Iv::point(anchor)?)?.scale(v)?)?;
-                }
-            }
-            if j > 0 {
-                d[j - 1] = p[j - 1].sub(p[j])?;
-            }
-        }
-        Ok((p, d))
-    }
-}
 fn cfg(tol: f64) -> AdaptiveStepConfig {
     AdaptiveStepConfig {
         rtol: tol,
@@ -321,9 +244,12 @@ struct Joint {
     ledger_ok: bool,
     joint: bool,
 }
+#[expect(
+    clippy::too_many_arguments,
+    reason = "preserve flat caller-owned slices in historical zero-alloc benchmark helper"
+)]
 fn joint_check(
     ws: &SpatialLocalReplayWorkspace,
-    u: &[f64],
     c: &[f64],
     anchor: f64,
     input_error: f64,
@@ -333,7 +259,6 @@ fn joint_check(
     epoch: u64,
     out: &mut [f64],
 ) -> CoreResult<Joint> {
-    let n = u.len();
     let mut restore = 0_f64;
     let mut term = 0_f64;
     // Actual represented floating restored state, not exact real addition.
@@ -411,6 +336,7 @@ fn joint_check(
     })
 }
 fn main() {
+    let _ = (ModePlan::new, ModePlan::solve, Z);
     let (v, ctl) = measure(|| black_box(vec![7u64; 16]));
     black_box(v);
     assert!(ctl["requests"].as_u64().unwrap() > 0);
@@ -485,7 +411,6 @@ fn main() {
                                 actions += r.operator_actions;
                                 let joint = joint_check(
                                     &ws,
-                                    u,
                                     c,
                                     anchor,
                                     ie,

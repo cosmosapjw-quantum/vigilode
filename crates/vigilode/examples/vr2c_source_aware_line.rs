@@ -67,15 +67,6 @@ fn measure<T>(f: impl FnOnce() -> T) -> (T, Value) {
         json!({"requests":ALLOC.load(Ordering::Relaxed),"requested_bytes":BYTES.load(Ordering::Relaxed),"callback_interval_requests":CALLBACK_ALLOC.load(Ordering::Relaxed)}),
     )
 }
-fn call<T>(f: impl FnOnce() -> T) -> T {
-    if !TRACK.load(Ordering::Relaxed) {
-        return f();
-    }
-    let n = ALLOC.load(Ordering::Relaxed);
-    let r = f();
-    CALLBACK_ALLOC.fetch_add(ALLOC.load(Ordering::Relaxed) - n, Ordering::Relaxed);
-    r
-}
 fn floats(c: &Value, k: &str) -> Vec<f64> {
     c[k].as_array()
         .unwrap()
@@ -162,8 +153,8 @@ fn client(op: Arc<dyn MolOperator>, arm: &str) -> KrylovStageClient {
     if arm == "C0" {
         KrylovStageClient::per_stage(op.dimension(), rule, opts, KrylovPreconditioner::None)
             .unwrap()
-    } else if arm.starts_with("LP") {
-        KrylovStageClient::per_stage_line(op, arm[2..].parse().unwrap(), rule, opts).unwrap()
+    } else if let Some(axis) = arm.strip_prefix("LP") {
+        KrylovStageClient::per_stage_line(op, axis.parse().unwrap(), rule, opts).unwrap()
     } else {
         let pol = if arm == "AQ" {
             LineAxisPolicy::MinBound
@@ -218,22 +209,6 @@ fn from_client(r: rodas5p_integrators::Rodas5pFastResult, s: KrylovStats, c: &Va
 fn same(a: &Run, b: &Run) -> bool {
     exact_bits(&a.state, &b.state) && a.work == b.work && a.row == b.row
 }
-fn solve_client(
-    p: &OdeProblem,
-    cl: KrylovStageClient,
-    span: (f64, f64),
-    y: &[f64],
-    cfg: &AdaptiveStepConfig,
-    out: &OutputSchedule,
-    atol: &[f64],
-    c: &Value,
-) -> Run {
-    let handle = cl.stats_handle();
-    let (r, _, _) =
-        integrate_rodas5p_fast_client_observed_with_atol(p, Box::new(cl), span, y, cfg, out, atol)
-            .unwrap();
-    from_client(r, handle.snapshot(), c)
-}
 fn audit_p1(
     p: &OdeProblem,
     y: &[f64],
@@ -264,6 +239,10 @@ fn audit_p1(
         json!({"checks":s.checks,"failures":s.failures,"max_ratio":s.max_ratio,"jvp_calls":s.jvp_calls,"kernel_records":records.len(),"kernel_failures":bad}),
     )
 }
+#[expect(
+    clippy::too_many_arguments,
+    reason = "preserve flat caller-owned slices in historical zero-alloc benchmark helper"
+)]
 fn audit_client(
     p: &OdeProblem,
     cl: KrylovStageClient,

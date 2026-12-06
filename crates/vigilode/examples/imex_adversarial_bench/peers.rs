@@ -40,6 +40,10 @@ pub struct ArkTableau<const S: usize> {
 }
 
 /// Kennedy-Carpenter `ARK3(2)4L[2]SA` (exact SUNDIALS coefficients).
+#[expect(
+    clippy::excessive_precision,
+    reason = "preserve exact published SUNDIALS/Pareschi-Russo decimal literal tokens without truncation"
+)]
 pub const ARK3_2_4L2SA_TABLEAU: ArkTableau<4> = ArkTableau {
     id: "ark3-2-4l2sa",
     order: 3,
@@ -89,6 +93,10 @@ pub const ARK3_2_4L2SA_TABLEAU: ArkTableau<4> = ArkTableau {
 };
 
 /// Kennedy-Carpenter `ARK5(4)8L[2]SA` (exact SUNDIALS coefficients).
+#[expect(
+    clippy::excessive_precision,
+    reason = "preserve exact published SUNDIALS/Pareschi-Russo decimal literal tokens without truncation"
+)]
 pub const ARK5_4_8L2SA_TABLEAU: ArkTableau<8> = ArkTableau {
     id: "ark5-4-8l2sa",
     order: 5,
@@ -292,6 +300,10 @@ pub const ARS_4_4_3_TABLEAU: ArkTableau<5> = ArkTableau {
 
 const SSP3_ALPHA: f64 = 0.24169426078820838;
 const SSP3_BETA: f64 = 0.060423565197052096;
+#[expect(
+    clippy::excessive_precision,
+    reason = "preserve exact published SUNDIALS/Pareschi-Russo decimal literal tokens without truncation"
+)]
 const SSP3_ETA: f64 = 0.12915286960589581;
 
 /// Pareschi-Russo `IMEX-SSP3(4,3,3)` (fixed-step L-stable SSP order 3, 4 implicit stages, `c_imp != c_exp`).
@@ -426,6 +438,10 @@ fn eval_quartic_hermite_into(
 }
 
 #[inline]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "preserve flat caller-owned slices in zero-allocation peer integrator helper"
+)]
 fn emit_schedule_interval(
     times: &[f64],
     idx: &mut usize,
@@ -926,21 +942,20 @@ impl<const S: usize> ArkPeerWorkspace<S> {
                     }
                     let use_quartic =
                         dense_output == ArkDenseOutputMode::QuarticHermite && has_interior;
-                    if use_quartic {
-                        if let Err(e) = self
+                    if use_quartic
+                        && let Err(e) = self
                             .prepare_quartic_correction(problem, linear, t, trial_h, &mut counters)
                             .and_then(|()| {
                                 self.validate_quartic_schedule_interval(
                                     times, out_idx, t, t_next, trial_h,
                                 )
                             })
-                        {
-                            // Fail closed before committing this interval's outputs.
-                            // The endpoint attempt was valid, but the requested
-                            // dense observation could not be produced.
-                            fatal_msg = Some(format!("quartic dense output failed: {e}"));
-                            break;
-                        }
+                    {
+                        // Fail closed before committing this interval's outputs.
+                        // The endpoint attempt was valid, but the requested
+                        // dense observation could not be produced.
+                        fatal_msg = Some(format!("quartic dense output failed: {e}"));
+                        break;
                     }
                     counters.accepted_steps += 1;
                     accepted_steps += 1;
@@ -1116,22 +1131,21 @@ impl<const S: usize> ArkPeerWorkspace<S> {
                 });
             }
             let use_quartic = dense_output == ArkDenseOutputMode::QuarticHermite && has_interior;
-            if use_quartic {
-                if let Err(e) = self
+            if use_quartic
+                && let Err(e) = self
                     .prepare_quartic_correction(problem, linear, t, step_h, &mut counters)
                     .and_then(|()| {
                         self.validate_quartic_schedule_interval(times, out_idx, t, t_next, step_h)
                     })
-                {
-                    return Ok(PeerSolveStats {
-                        success: false,
-                        message: Cow::Owned(format!("quartic dense output failed: {e}")),
-                        accepted_steps: step,
-                        attempts: step + 1,
-                        counters,
-                        ..PeerSolveStats::default()
-                    });
-                }
+            {
+                return Ok(PeerSolveStats {
+                    success: false,
+                    message: Cow::Owned(format!("quartic dense output failed: {e}")),
+                    accepted_steps: step,
+                    attempts: step + 1,
+                    counters,
+                    ..PeerSolveStats::default()
+                });
             }
             counters.accepted_steps += 1;
             emit_schedule_interval_with_correction(
@@ -1336,9 +1350,9 @@ impl SbdfPeerWorkspace {
                     }
                     &self.l_at_tnext
                 };
-                for k in 0..n {
+                for (k, &l_k) in l_ref.iter().enumerate().take(n) {
                     self.rhs_u[k] = (1.0 / 3.0) * (self.y_cur[k] - self.y_prev1[k])
-                        + shift * l_ref[k]
+                        + shift * l_k
                         + shift * (2.0 * self.n_cur[k] - self.n_prev1[k]);
                 }
                 let tol = 1.0e-13 * safe_l2(&self.rhs_u).max(1.0e-12);
@@ -1391,10 +1405,10 @@ impl SbdfPeerWorkspace {
                     }
                     &self.l_at_tnext
                 };
-                for k in 0..n {
+                for (k, &l_k) in l_ref.iter().enumerate().take(n) {
                     self.rhs_u[k] = (7.0 / 11.0) * (self.y_cur[k] - self.y_prev1[k])
                         - (2.0 / 11.0) * (self.y_prev1[k] - self.y_prev2[k])
-                        + shift * l_ref[k]
+                        + shift * l_k
                         + shift * (3.0 * self.n_cur[k] - 3.0 * self.n_prev1[k] + self.n_prev2[k]);
                 }
                 let tol = 1.0e-13 * safe_l2(&self.rhs_u).max(1.0e-12);
@@ -1501,11 +1515,13 @@ impl SbdfPeerWorkspace {
     }
 }
 
+type ApplyLinearFn = dyn Fn(f64, &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync;
+
 struct ShiftedImexOp<'a> {
     dimension: usize,
     t: f64,
     shift: f64,
-    apply_l: &'a (dyn Fn(f64, &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync),
+    apply_l: &'a ApplyLinearFn,
     token: u64,
 }
 

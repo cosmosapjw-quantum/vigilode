@@ -7,6 +7,8 @@ use std::ffi::c_void;
 use std::sync::atomic::Ordering;
 
 use serde_json::{Value, json};
+#[path = "vr5a_support/bench_surface_bind.rs"]
+mod bench_surface_bind;
 #[path = "../../vigilode-bench/src/alloc.rs"]
 mod counters;
 #[path = "../../vigilode-bench/src/metrics.rs"]
@@ -232,7 +234,10 @@ fn run(
         ),
     }
 }
+type RunParitySnapshot = (Value, Vec<Vec<f64>>, model::CallbackCounts);
+
 fn main() {
+    let _ = bench_surface_bind::_bind_shared_bench_surface as fn();
     assert!(verify_counters());
     let args: Vec<String> = std::env::args().collect();
     let d: Value = serde_json::from_str(&std::fs::read_to_string(&args[1]).unwrap()).unwrap();
@@ -284,8 +289,7 @@ fn main() {
                 for name in arms {
                     let _ = run(m, &times, tol, a, name);
                 }
-                let mut prev: Vec<Option<(Value, Vec<Vec<f64>>, model::CallbackCounts)>> =
-                    vec![None; 3];
+                let mut prev: Vec<Option<RunParitySnapshot>> = vec![None; 3];
                 for rep in 0..3 {
                     for k in 0..3 {
                         let i = (k + rep) % 3;

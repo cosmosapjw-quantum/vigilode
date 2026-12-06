@@ -1,0 +1,367 @@
+{
+  "schema": "vigilode.frg-cache-phase-probe-campaign.v1",
+  "campaign_wall_seconds": 62.970508,
+  "total_invocations": 19,
+  "runs": [
+    {
+      "stage": "smoke",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target/measurement/examples/frg_dense_cache_phase_probe",
+        "--mode",
+        "smoke",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/raw/smoke.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.004646
+    },
+    {
+      "stage": "warmup_recompute_baseline",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target/measurement/examples/frg_dense_cache_phase_probe",
+        "--mode",
+        "timing",
+        "--arm",
+        "recompute_baseline",
+        "--block",
+        "0",
+        "--reps",
+        "1",
+        "--batch-k",
+        "64",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/raw/warmup_recompute_baseline.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 1.445796
+    },
+    {
+      "stage": "warmup_dense_row_cache",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target/measurement/examples/frg_dense_cache_phase_probe",
+        "--mode",
+        "timing",
+        "--arm",
+        "dense_row_cache",
+        "--block",
+        "0",
+        "--reps",
+        "1",
+        "--batch-k",
+        "64",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/raw/warmup_dense_row_cache.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 1.417003
+    },
+    {
+      "stage": "block01_recompute_baseline",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target/measurement/examples/frg_dense_cache_phase_probe",
+        "--mode",
+        "timing",
+        "--arm",
+        "recompute_baseline",
+        "--block",
+        "1",
+        "--reps",
+        "3",
+        "--batch-k",
+        "64",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/raw/block01_recompute_baseline.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 4.370317
+    },
+    {
+      "stage": "block01_dense_row_cache",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target/measurement/examples/frg_dense_cache_phase_probe",
+        "--mode",
+        "timing",
+        "--arm",
+        "dense_row_cache",
+        "--block",
+        "1",
+        "--reps",
+        "3",
+        "--batch-k",
+        "64",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/raw/block01_dense_row_cache.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 4.215373
+    },
+    {
+      "stage": "block02_dense_row_cache",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target/measurement/examples/frg_dense_cache_phase_probe",
+        "--mode",
+        "timing",
+        "--arm",
+        "dense_row_cache",
+        "--block",
+        "2",
+        "--reps",
+        "3",
+        "--batch-k",
+        "64",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/raw/block02_dense_row_cache.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 4.20541
+    },
+    {
+      "stage": "block02_recompute_baseline",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target/measurement/examples/frg_dense_cache_phase_probe",
+        "--mode",
+        "timing",
+        "--arm",
+        "recompute_baseline",
+        "--block",
+        "2",
+        "--reps",
+        "3",
+        "--batch-k",
+        "64",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/raw/block02_recompute_baseline.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 4.420668
+    },
+    {
+      "stage": "block03_recompute_baseline",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target/measurement/examples/frg_dense_cache_phase_probe",
+        "--mode",
+        "timing",
+        "--arm",
+        "recompute_baseline",
+        "--block",
+        "3",
+        "--reps",
+        "3",
+        "--batch-k",
+        "64",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/raw/block03_recompute_baseline.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 4.346737
+    },
+    {
+      "stage": "block03_dense_row_cache",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target/measurement/examples/frg_dense_cache_phase_probe",
+        "--mode",
+        "timing",
+        "--arm",
+        "dense_row_cache",
+        "--block",
+        "3",
+        "--reps",
+        "3",
+        "--batch-k",
+        "64",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/raw/block03_dense_row_cache.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 4.185849
+    },
+    {
+      "stage": "block04_dense_row_cache",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target/measurement/examples/frg_dense_cache_phase_probe",
+        "--mode",
+        "timing",
+        "--arm",
+        "dense_row_cache",
+        "--block",
+        "4",
+        "--reps",
+        "3",
+        "--batch-k",
+        "64",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/raw/block04_dense_row_cache.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 4.210944
+    },
+    {
+      "stage": "block04_recompute_baseline",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target/measurement/examples/frg_dense_cache_phase_probe",
+        "--mode",
+        "timing",
+        "--arm",
+        "recompute_baseline",
+        "--block",
+        "4",
+        "--reps",
+        "3",
+        "--batch-k",
+        "64",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/raw/block04_recompute_baseline.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 4.373262
+    },
+    {
+      "stage": "block05_recompute_baseline",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target/measurement/examples/frg_dense_cache_phase_probe",
+        "--mode",
+        "timing",
+        "--arm",
+        "recompute_baseline",
+        "--block",
+        "5",
+        "--reps",
+        "3",
+        "--batch-k",
+        "64",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/raw/block05_recompute_baseline.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 4.396744
+    },
+    {
+      "stage": "block05_dense_row_cache",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target/measurement/examples/frg_dense_cache_phase_probe",
+        "--mode",
+        "timing",
+        "--arm",
+        "dense_row_cache",
+        "--block",
+        "5",
+        "--reps",
+        "3",
+        "--batch-k",
+        "64",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/raw/block05_dense_row_cache.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 4.208088
+    },
+    {
+      "stage": "block06_dense_row_cache",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target/measurement/examples/frg_dense_cache_phase_probe",
+        "--mode",
+        "timing",
+        "--arm",
+        "dense_row_cache",
+        "--block",
+        "6",
+        "--reps",
+        "3",
+        "--batch-k",
+        "64",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/raw/block06_dense_row_cache.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 4.194798
+    },
+    {
+      "stage": "block06_recompute_baseline",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target/measurement/examples/frg_dense_cache_phase_probe",
+        "--mode",
+        "timing",
+        "--arm",
+        "recompute_baseline",
+        "--block",
+        "6",
+        "--reps",
+        "3",
+        "--batch-k",
+        "64",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/raw/block06_recompute_baseline.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 4.366726
+    },
+    {
+      "stage": "block07_recompute_baseline",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target/measurement/examples/frg_dense_cache_phase_probe",
+        "--mode",
+        "timing",
+        "--arm",
+        "recompute_baseline",
+        "--block",
+        "7",
+        "--reps",
+        "3",
+        "--batch-k",
+        "64",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/raw/block07_recompute_baseline.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 4.363913
+    },
+    {
+      "stage": "block07_dense_row_cache",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target/measurement/examples/frg_dense_cache_phase_probe",
+        "--mode",
+        "timing",
+        "--arm",
+        "dense_row_cache",
+        "--block",
+        "7",
+        "--reps",
+        "3",
+        "--batch-k",
+        "64",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/raw/block07_dense_row_cache.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 4.197341
+    },
+    {
+      "stage": "alloc_recompute_baseline",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target/measurement/examples/frg_dense_cache_phase_probe",
+        "--mode",
+        "alloc",
+        "--arm",
+        "recompute_baseline",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/raw/alloc_recompute_baseline.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.022946
+    },
+    {
+      "stage": "alloc_dense_row_cache",
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/target/measurement/examples/frg_dense_cache_phase_probe",
+        "--mode",
+        "alloc",
+        "--arm",
+        "dense_row_cache",
+        "--out",
+        "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/raw/alloc_dense_row_cache.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.021575
+    }
+  ]
+}

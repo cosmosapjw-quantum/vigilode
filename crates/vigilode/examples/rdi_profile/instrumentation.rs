@@ -19,7 +19,7 @@ pub enum Phase {
 }
 const PHASES: usize = 6;
 const FIELDS: usize = 8;
-static ACTIVE_PHASE: AtomicUsize = AtomicUsize::new(0);
+static ACTIVE_PHASE: AtomicUsize = AtomicUsize::new(Phase::Outside as usize);
 static ALLOCATION: [[AtomicU64; FIELDS]; PHASES] =
     [const { [const { AtomicU64::new(0) }; FIELDS] }; PHASES];
 
@@ -37,6 +37,7 @@ pub fn allocation_snapshot(phase: Phase) -> [u64; FIELDS] {
 }
 pub fn allocation_delta(phase: Phase, before: [u64; FIELDS], enabled: bool) -> Value {
     if !enabled {
+        let _allocator_surface: (CountingAllocator, fn(usize, u64)) = (CountingAllocator, add);
         return Value::Null;
     }
     let after = allocation_snapshot(phase);
@@ -48,7 +49,7 @@ pub fn allocation_delta(phase: Phase, before: [u64; FIELDS], enabled: bool) -> V
 }
 fn add(field: usize, value: u64) {
     let phase = ACTIVE_PHASE.load(Ordering::Relaxed);
-    if phase != 0 {
+    if phase != Phase::Outside as usize {
         ALLOCATION[phase][field].fetch_add(value, Ordering::Relaxed);
     }
 }

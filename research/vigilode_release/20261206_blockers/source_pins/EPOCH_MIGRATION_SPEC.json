@@ -1,0 +1,1560 @@
+{
+  "schema": "vigilode.source-pin.epoch-migration-spec.v2",
+  "unit": "VIGILODE-REL-BLOCKERS-20261206",
+  "generated_utc": "2026-12-06T02:19:05.615468+00:00",
+  "status": "PROPOSED_AWAITING_EXPLICIT_OWNER_APPROVAL",
+  "vr2a_no_repin_preserved": true,
+  "legacy_g3_h2_modified": false,
+  "native_cargo_executed": false,
+  "semantic_equivalence_claimed": false,
+  "ci_pass_claimed": false,
+  "release_posture": "HOLD",
+  "legacy_gate_status": "FAIL_PRESERVED",
+  "no_repin_authority_ref": "docs/vigilode_vr2a_current_w_projection_20261129/PREREGISTRATION.md",
+  "provenance_verify_receipt_ref": "research/vigilode_release/20261206_blockers/source_pins/PROVENANCE_VERIFY.json",
+  "korean_proposal_ref": "research/vigilode_release/20261206_blockers/source_pins/EPOCH_MIGRATION_PROPOSAL_KO.md",
+  "epochs": {
+    "legacy_v1_last_sentinel_commit": {
+      "commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+      "tree": "389efc2453948e75a65616b551bfe8a9384f567f",
+      "committer_date": "2026-11-24T01:50:29+09:00",
+      "subject": "test(integrators): sentinels h2 and g3 follow the merged driver edit of node V24"
+    },
+    "baseline_472004029": {
+      "commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+      "tree": "1015e5da26fd36482c3652116914604f81968de7",
+      "committer_date": "2026-12-06T01:04:16+09:00",
+      "subject": "VIGILODE 0.3.0-exp.2: preserve full release gate evidence and minimal failure reproductions"
+    },
+    "baseline_341a123922": {
+      "commit": "341a1239222d17721e319c39c9abda23196a4f6d",
+      "tree": "fd3f0ae872195f2dd7a41acabc050e6d78746e8b",
+      "committer_date": "2026-12-06T08:11:25+09:00",
+      "subject": "research: apply completed dense cache and preserve release hold evidence"
+    },
+    "ancestry_verified": {
+      "v1_is_ancestor_of_472004029": true,
+      "472004029_is_ancestor_of_341a123922": true
+    }
+  },
+  "lineage_summary": {
+    "total_tracked_files": 16,
+    "breakdown": {
+      "ordinary_pinned_shared_h2_and_g3": 12,
+      "ordinary_pinned_g3_only_ptsw2b_rs": 1,
+      "allowlist_normalized_g3_lib_rs": 1,
+      "legacy_guard_test_files": 2,
+      "note": "crates/rodas5p-integrators/tests/ptsw2b_contracts.rs is both one of the 2 legacy guard test files (hosting h2) and an ordinary pin inside g3; together with ppsw1_6b_contracts.rs (hosting g3), the total matches all 16 files in SELECTED_SOURCE_BASELINE.json."
+    },
+    "changed_from_v1_count": 6,
+    "unchanged_from_v1_count": 10,
+    "changed_472004029_to_341a123922_among_16_count": 0,
+    "changed_472004029_to_341a123922_outside_16_in_crates_count": 28,
+    "changed_472004029_to_341a123922_full_repo_count": 450,
+    "lane_a_clippy_inventory_overlap_with_16_count": 0
+  },
+  "file_lineage_mapping": [
+    {
+      "path": "crates/rodas5p-integrators/src/sequential.rs",
+      "guard_relative_path": "src/sequential.rs",
+      "category": "ordinary_pin_shared_h2_g3",
+      "legacy_guards": [
+        "h2_protected_sources_are_byte_identical",
+        "g3_protected_sources_are_byte_identical"
+      ],
+      "legacy_v1": {
+        "sentinel_epoch_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "observed_matching_commit": "1403e1082c3a8d0d52d33a85924791238460b9d6",
+        "git_blob_sha1": "1e5e94d7b02e6846bc425036981cb2169a7c0efb",
+        "sha256": "98044965711c2e09e9a6d6b80f09372e48e6a8439f88aa40a52bff2c2100a5e9",
+        "bytes": 41716,
+        "ancestor_of_baseline_472004029": true
+      },
+      "baseline_472004029": {
+        "commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+        "git_blob_sha1": "2ae186653f40fbd32b2e73434ba7d01cf52e5afc",
+        "sha256": "3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf",
+        "bytes": 44167
+      },
+      "baseline_341a123922": {
+        "commit": "341a1239222d17721e319c39c9abda23196a4f6d",
+        "git_blob_sha1": "2ae186653f40fbd32b2e73434ba7d01cf52e5afc",
+        "sha256": "3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf",
+        "bytes": 44167,
+        "worktree_matches_341a123922": true
+      },
+      "changed_from_v1": true,
+      "changed_472004029_to_341a123922": false,
+      "v1_to_472004029_delta": {
+        "diff_path": "research/vigilode_release/20261206_frg/source_pins/diffs/sequential.rs.patch",
+        "diff_lines": 164,
+        "insertions": 90,
+        "deletions": 0,
+        "subsequent_commits_count": 1,
+        "subsequent_commits": [
+          "f95b3cdf99d8cfdba134f09c20902377f1e7a4ad 2026-11-30T17:07:37+09:00 feat(frg): bind N02 attempts and target residual evidence"
+        ]
+      }
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+      "guard_relative_path": "src/rodas5p_matrix_free_fast.rs",
+      "category": "ordinary_pin_shared_h2_g3",
+      "legacy_guards": [
+        "h2_protected_sources_are_byte_identical",
+        "g3_protected_sources_are_byte_identical"
+      ],
+      "legacy_v1": {
+        "sentinel_epoch_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "observed_matching_commit": "1d421b17dec522e4cc39d9d57b81ba9bd7cf4223",
+        "git_blob_sha1": "8c389ca973568402125b48e5574304d31640e9d2",
+        "sha256": "6136f83b304cbfde02b8ccd1a8b4a93466dc5d742e6abcca6061cdfaa4301071",
+        "bytes": 164320,
+        "ancestor_of_baseline_472004029": true
+      },
+      "baseline_472004029": {
+        "commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+        "git_blob_sha1": "b6646d17d918d3a721945f953909de58859e1826",
+        "sha256": "b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7",
+        "bytes": 278648
+      },
+      "baseline_341a123922": {
+        "commit": "341a1239222d17721e319c39c9abda23196a4f6d",
+        "git_blob_sha1": "b6646d17d918d3a721945f953909de58859e1826",
+        "sha256": "b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7",
+        "bytes": 278648,
+        "worktree_matches_341a123922": true
+      },
+      "changed_from_v1": true,
+      "changed_472004029_to_341a123922": false,
+      "v1_to_472004029_delta": {
+        "diff_path": "research/vigilode_release/20261206_frg/source_pins/diffs/rodas5p_matrix_free_fast.rs.patch",
+        "diff_lines": 2670,
+        "insertions": 2424,
+        "deletions": 44,
+        "subsequent_commits_count": 13,
+        "subsequent_commits": [
+          "d4501ffb5d165823cbfa082d6d7ee550e464f03b 2026-12-03T02:30:12+09:00 fix(imex-frg): resolve Opus/Pro adversarial audit findings and sync final artifacts",
+          "c2c10147039a6d50a612fc409a8a10158d49ee8a 2026-12-03T00:58:43+09:00 feat(ws5): apply 3 surgical fixes and publish pinned Core-0 unified IMEX-FRG evaluation suite",
+          "bdd15f6a7f41c330417b6d3acf231b9ec30213db 2026-12-02T23:02:59+09:00 feat(ws3): add zero-alloc ROS-IMEX ARK4(3)6L[2]SA, pre-certified FrgCompositeFastlane, and MathHarness 0.2.0",
+          "9f2d27fddba671a74b1e20b4717b7ee5a5152296 2026-12-02T22:47:40+09:00 feat(ws2): add CurrentW v2 conditioning guard, physical PC projection, and FRG transpose stage tolerances",
+          "32681b007e3c9d7d2e5ba8776f96f1db1989598c 2026-12-02T22:23:44+09:00 feat(ws0): unify Track A4 and Track G4 cleanly into VIGILODE-IMEX-FRG baseline",
+          "bba6d1a5a50ffa6f8230b646de7dc47bd6cbffa3 2026-12-02T15:29:47+09:00 research(vigilode_dual/G3): lock JVP-only CurrentW and composite fastlane source, tests, and campaign scripts",
+          "b63fd49e2d8c72603e903fc07e2fcb375acfce52 2026-12-02T09:54:30+09:00 research(G1): add opt-in physical-coordinate column-tested GMRES kernel, contracts, and benchmark driver",
+          "327923c8fd27cb990832d1ad183a30626846fbd2 2026-12-02T07:03:55+09:00 Implement optional true-residual defect correction and improving right-coordinate start",
+          "2daf7eba3930c3a0bd24dbad23d7f10c7158cc23 2026-12-02T07:01:27+09:00 Specify S04 bounded correction contract and native red test",
+          "5636b9086797a507d0a872343460291a0d2512b5 2026-12-01T07:05:07+09:00 test(uc-p2): contracts of the preconditioner slot; refuse an invalid slot before any callback",
+          "9f61412cc0fefbec8cfa60cd884d32d7a83765a3 2026-12-01T06:55:46+09:00 feat(integrators): right-preconditioner slot of the matrix-free stage solves; preregister UC-P2",
+          "790f110abbbb74e9a1547b21cf151cca8f3e76a7 2026-11-29T07:48:36+09:00 research: freeze opt-in same-W paired-image projection and benchmark",
+          "ec0ef80f79c9b88bed5e41de656e58ce1b4ecb21 2026-11-29T07:46:54+09:00 research: record behavior-red current-W projection scaffold"
+        ]
+      }
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/collective_rodas5p.rs",
+      "guard_relative_path": "src/collective_rodas5p.rs",
+      "category": "ordinary_pin_shared_h2_g3",
+      "legacy_guards": [
+        "h2_protected_sources_are_byte_identical",
+        "g3_protected_sources_are_byte_identical"
+      ],
+      "legacy_v1": {
+        "sentinel_epoch_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "observed_matching_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "git_blob_sha1": "45300fc235e56faa45938fa94143c1cafc96ded3",
+        "sha256": "9e84ec5cd53496c2951a91c418b76069384fbfb48d0e3bc5a94fcb5d0aadd7b3",
+        "bytes": 13128,
+        "ancestor_of_baseline_472004029": true
+      },
+      "baseline_472004029": {
+        "commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+        "git_blob_sha1": "45300fc235e56faa45938fa94143c1cafc96ded3",
+        "sha256": "9e84ec5cd53496c2951a91c418b76069384fbfb48d0e3bc5a94fcb5d0aadd7b3",
+        "bytes": 13128
+      },
+      "baseline_341a123922": {
+        "commit": "341a1239222d17721e319c39c9abda23196a4f6d",
+        "git_blob_sha1": "45300fc235e56faa45938fa94143c1cafc96ded3",
+        "sha256": "9e84ec5cd53496c2951a91c418b76069384fbfb48d0e3bc5a94fcb5d0aadd7b3",
+        "bytes": 13128,
+        "worktree_matches_341a123922": true
+      },
+      "changed_from_v1": false,
+      "changed_472004029_to_341a123922": false
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/candidates.rs",
+      "guard_relative_path": "src/candidates.rs",
+      "category": "ordinary_pin_shared_h2_g3",
+      "legacy_guards": [
+        "h2_protected_sources_are_byte_identical",
+        "g3_protected_sources_are_byte_identical"
+      ],
+      "legacy_v1": {
+        "sentinel_epoch_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "observed_matching_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "git_blob_sha1": "2a6c7a7179a34932938ee4233d48b31457e38cf1",
+        "sha256": "d54dea3159cdf8a34d61e920e838152d1ec2074b29fcb5835f829841fbb6562b",
+        "bytes": 11692,
+        "ancestor_of_baseline_472004029": true
+      },
+      "baseline_472004029": {
+        "commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+        "git_blob_sha1": "2a6c7a7179a34932938ee4233d48b31457e38cf1",
+        "sha256": "d54dea3159cdf8a34d61e920e838152d1ec2074b29fcb5835f829841fbb6562b",
+        "bytes": 11692
+      },
+      "baseline_341a123922": {
+        "commit": "341a1239222d17721e319c39c9abda23196a4f6d",
+        "git_blob_sha1": "2a6c7a7179a34932938ee4233d48b31457e38cf1",
+        "sha256": "d54dea3159cdf8a34d61e920e838152d1ec2074b29fcb5835f829841fbb6562b",
+        "bytes": 11692,
+        "worktree_matches_341a123922": true
+      },
+      "changed_from_v1": false,
+      "changed_472004029_to_341a123922": false
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/problem.rs",
+      "guard_relative_path": "src/problem.rs",
+      "category": "ordinary_pin_shared_h2_g3",
+      "legacy_guards": [
+        "h2_protected_sources_are_byte_identical",
+        "g3_protected_sources_are_byte_identical"
+      ],
+      "legacy_v1": {
+        "sentinel_epoch_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "observed_matching_commit": "ad10357ad915332740fb69e8a9af6cccdf642f5a",
+        "git_blob_sha1": "eebdd1e077d5887ebc7b6b5b12b5215ef3c4e797",
+        "sha256": "095b50eaf7471908bbad78f851170d304287806e1d25e6a075fb0f7597d0d660",
+        "bytes": 46330,
+        "ancestor_of_baseline_472004029": true
+      },
+      "baseline_472004029": {
+        "commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+        "git_blob_sha1": "58b67f3b0a8ed8a95b4f27b9e76adec49085588a",
+        "sha256": "339fc0387ea9540d8e34598153c4cd5473e5bff74332d0cd28e60d93adec23a5",
+        "bytes": 46427
+      },
+      "baseline_341a123922": {
+        "commit": "341a1239222d17721e319c39c9abda23196a4f6d",
+        "git_blob_sha1": "58b67f3b0a8ed8a95b4f27b9e76adec49085588a",
+        "sha256": "339fc0387ea9540d8e34598153c4cd5473e5bff74332d0cd28e60d93adec23a5",
+        "bytes": 46427,
+        "worktree_matches_341a123922": true
+      },
+      "changed_from_v1": true,
+      "changed_472004029_to_341a123922": false,
+      "v1_to_472004029_delta": {
+        "diff_path": "research/vigilode_release/20261206_frg/source_pins/diffs/problem.rs.patch",
+        "diff_lines": 15,
+        "insertions": 4,
+        "deletions": 0,
+        "subsequent_commits_count": 1,
+        "subsequent_commits": [
+          "e229277da29d267f1bda742c5ea506adbed8039d 2026-11-30T19:15:43+09:00 feat(frg): bind N04 endpoint guards and attempt trace"
+        ]
+      }
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/parallel.rs",
+      "guard_relative_path": "src/parallel.rs",
+      "category": "ordinary_pin_shared_h2_g3",
+      "legacy_guards": [
+        "h2_protected_sources_are_byte_identical",
+        "g3_protected_sources_are_byte_identical"
+      ],
+      "legacy_v1": {
+        "sentinel_epoch_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "observed_matching_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "git_blob_sha1": "ffdfb1cef258ed43586db0323eb0e7f9de27dd53",
+        "sha256": "b1216fcb5a5352a0f51422d089caa9343cda1d13fefbf94146b1b171b8431d92",
+        "bytes": 4135,
+        "ancestor_of_baseline_472004029": true
+      },
+      "baseline_472004029": {
+        "commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+        "git_blob_sha1": "ffdfb1cef258ed43586db0323eb0e7f9de27dd53",
+        "sha256": "b1216fcb5a5352a0f51422d089caa9343cda1d13fefbf94146b1b171b8431d92",
+        "bytes": 4135
+      },
+      "baseline_341a123922": {
+        "commit": "341a1239222d17721e319c39c9abda23196a4f6d",
+        "git_blob_sha1": "ffdfb1cef258ed43586db0323eb0e7f9de27dd53",
+        "sha256": "b1216fcb5a5352a0f51422d089caa9343cda1d13fefbf94146b1b171b8431d92",
+        "bytes": 4135,
+        "worktree_matches_341a123922": true
+      },
+      "changed_from_v1": false,
+      "changed_472004029_to_341a123922": false
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/adaptive.rs",
+      "guard_relative_path": "src/adaptive.rs",
+      "category": "ordinary_pin_shared_h2_g3",
+      "legacy_guards": [
+        "h2_protected_sources_are_byte_identical",
+        "g3_protected_sources_are_byte_identical"
+      ],
+      "legacy_v1": {
+        "sentinel_epoch_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "observed_matching_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "git_blob_sha1": "f94721da75de6cf6d2bae9171cb33a9f4328077d",
+        "sha256": "ce14696acdc134a45a250b5e4c83806c20914502e71940d044513f4a430eb9e4",
+        "bytes": 53002,
+        "ancestor_of_baseline_472004029": true
+      },
+      "baseline_472004029": {
+        "commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+        "git_blob_sha1": "f94721da75de6cf6d2bae9171cb33a9f4328077d",
+        "sha256": "ce14696acdc134a45a250b5e4c83806c20914502e71940d044513f4a430eb9e4",
+        "bytes": 53002
+      },
+      "baseline_341a123922": {
+        "commit": "341a1239222d17721e319c39c9abda23196a4f6d",
+        "git_blob_sha1": "f94721da75de6cf6d2bae9171cb33a9f4328077d",
+        "sha256": "ce14696acdc134a45a250b5e4c83806c20914502e71940d044513f4a430eb9e4",
+        "bytes": 53002,
+        "worktree_matches_341a123922": true
+      },
+      "changed_from_v1": false,
+      "changed_472004029_to_341a123922": false
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/integrate.rs",
+      "guard_relative_path": "src/integrate.rs",
+      "category": "ordinary_pin_shared_h2_g3",
+      "legacy_guards": [
+        "h2_protected_sources_are_byte_identical",
+        "g3_protected_sources_are_byte_identical"
+      ],
+      "legacy_v1": {
+        "sentinel_epoch_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "observed_matching_commit": "3e450ad9be7409047284814f98cd34409c02acf6",
+        "git_blob_sha1": "02282136fb16376406a92de360596a36a965d6ce",
+        "sha256": "8016764fa7e0f8c4dd8322b07ab49bb6dba5dc4f9f632a2d99ac6a09fd328253",
+        "bytes": 43091,
+        "ancestor_of_baseline_472004029": true
+      },
+      "baseline_472004029": {
+        "commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+        "git_blob_sha1": "c3db9c56d9e782828fea9323b9674e18241830eb",
+        "sha256": "522c1bebae62bf979ea39f478d6b8b72716672ecb8c583b0ef64fdd24f347a00",
+        "bytes": 44826
+      },
+      "baseline_341a123922": {
+        "commit": "341a1239222d17721e319c39c9abda23196a4f6d",
+        "git_blob_sha1": "c3db9c56d9e782828fea9323b9674e18241830eb",
+        "sha256": "522c1bebae62bf979ea39f478d6b8b72716672ecb8c583b0ef64fdd24f347a00",
+        "bytes": 44826,
+        "worktree_matches_341a123922": true
+      },
+      "changed_from_v1": true,
+      "changed_472004029_to_341a123922": false,
+      "v1_to_472004029_delta": {
+        "diff_path": "research/vigilode_release/20261206_frg/source_pins/diffs/integrate.rs.patch",
+        "diff_lines": 157,
+        "insertions": 47,
+        "deletions": 3,
+        "subsequent_commits_count": 1,
+        "subsequent_commits": [
+          "e229277da29d267f1bda742c5ea506adbed8039d 2026-11-30T19:15:43+09:00 feat(frg): bind N04 endpoint guards and attempt trace"
+        ]
+      }
+    },
+    {
+      "path": "crates/rodas5p-integrators/tests/unified_candidate_contracts.rs",
+      "guard_relative_path": "tests/unified_candidate_contracts.rs",
+      "category": "ordinary_pin_shared_h2_g3",
+      "legacy_guards": [
+        "h2_protected_sources_are_byte_identical",
+        "g3_protected_sources_are_byte_identical"
+      ],
+      "legacy_v1": {
+        "sentinel_epoch_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "observed_matching_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "git_blob_sha1": "e4fbd30633809a1c774f6f134f86bc71b02dd03a",
+        "sha256": "4229c08c483ce777c61772e8af0319c2e56d7b1c7d48db91720ac3c001f0d277",
+        "bytes": 19441,
+        "ancestor_of_baseline_472004029": true
+      },
+      "baseline_472004029": {
+        "commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+        "git_blob_sha1": "e4fbd30633809a1c774f6f134f86bc71b02dd03a",
+        "sha256": "4229c08c483ce777c61772e8af0319c2e56d7b1c7d48db91720ac3c001f0d277",
+        "bytes": 19441
+      },
+      "baseline_341a123922": {
+        "commit": "341a1239222d17721e319c39c9abda23196a4f6d",
+        "git_blob_sha1": "e4fbd30633809a1c774f6f134f86bc71b02dd03a",
+        "sha256": "4229c08c483ce777c61772e8af0319c2e56d7b1c7d48db91720ac3c001f0d277",
+        "bytes": 19441,
+        "worktree_matches_341a123922": true
+      },
+      "changed_from_v1": false,
+      "changed_472004029_to_341a123922": false
+    },
+    {
+      "path": "crates/rodas5p-core/src/coefficients.rs",
+      "guard_relative_path": "../rodas5p-core/src/coefficients.rs",
+      "category": "ordinary_pin_shared_h2_g3",
+      "legacy_guards": [
+        "h2_protected_sources_are_byte_identical",
+        "g3_protected_sources_are_byte_identical"
+      ],
+      "legacy_v1": {
+        "sentinel_epoch_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "observed_matching_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "git_blob_sha1": "c309a3b9d902f8a3865fbedaaf7fad45e5448ea5",
+        "sha256": "fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73",
+        "bytes": 9134,
+        "ancestor_of_baseline_472004029": true
+      },
+      "baseline_472004029": {
+        "commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+        "git_blob_sha1": "c309a3b9d902f8a3865fbedaaf7fad45e5448ea5",
+        "sha256": "fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73",
+        "bytes": 9134
+      },
+      "baseline_341a123922": {
+        "commit": "341a1239222d17721e319c39c9abda23196a4f6d",
+        "git_blob_sha1": "c309a3b9d902f8a3865fbedaaf7fad45e5448ea5",
+        "sha256": "fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73",
+        "bytes": 9134,
+        "worktree_matches_341a123922": true
+      },
+      "changed_from_v1": false,
+      "changed_472004029_to_341a123922": false
+    },
+    {
+      "path": "crates/rodas5p-core/src/norms.rs",
+      "guard_relative_path": "../rodas5p-core/src/norms.rs",
+      "category": "ordinary_pin_shared_h2_g3",
+      "legacy_guards": [
+        "h2_protected_sources_are_byte_identical",
+        "g3_protected_sources_are_byte_identical"
+      ],
+      "legacy_v1": {
+        "sentinel_epoch_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "observed_matching_commit": "58acfeba309d551df9dbbb7079eeb6d25910e02b",
+        "git_blob_sha1": "1e8b3c844d7ccbc7bbde221fa7379ee1d79a4aa5",
+        "sha256": "d9855786d8ab94e1def28e3525fa40e5a44914a3ecf5f1d318e41421f8cfd604",
+        "bytes": 6023,
+        "ancestor_of_baseline_472004029": true
+      },
+      "baseline_472004029": {
+        "commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+        "git_blob_sha1": "6b88054cccfa977fd337e0ff1cd5924c1e4bb51c",
+        "sha256": "0449f885b8f7d157b0cf7c062cf367cb8dbaa1d0a94d59663d513b2fef834209",
+        "bytes": 6826
+      },
+      "baseline_341a123922": {
+        "commit": "341a1239222d17721e319c39c9abda23196a4f6d",
+        "git_blob_sha1": "6b88054cccfa977fd337e0ff1cd5924c1e4bb51c",
+        "sha256": "0449f885b8f7d157b0cf7c062cf367cb8dbaa1d0a94d59663d513b2fef834209",
+        "bytes": 6826,
+        "worktree_matches_341a123922": true
+      },
+      "changed_from_v1": true,
+      "changed_472004029_to_341a123922": false,
+      "v1_to_472004029_delta": {
+        "diff_path": "research/vigilode_release/20261206_frg/source_pins/diffs/norms.rs.patch",
+        "diff_lines": 54,
+        "insertions": 26,
+        "deletions": 3,
+        "subsequent_commits_count": 1,
+        "subsequent_commits": [
+          "3e5034efc018f7917c18a5ce871c6ee998af53af 2026-12-01T18:08:12+09:00 research(r2): complete N02 scoped workspace reuse and negative training trial"
+        ]
+      }
+    },
+    {
+      "path": "crates/rodas5p-core/src/work.rs",
+      "guard_relative_path": "../rodas5p-core/src/work.rs",
+      "category": "ordinary_pin_shared_h2_g3",
+      "legacy_guards": [
+        "h2_protected_sources_are_byte_identical",
+        "g3_protected_sources_are_byte_identical"
+      ],
+      "legacy_v1": {
+        "sentinel_epoch_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "observed_matching_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "git_blob_sha1": "76577cf6cb0295f859efcad2606150a01961cae7",
+        "sha256": "8e45d23ac8d07bf2d7fa857a94e57453807c6832711363b627c8376ea0f899f0",
+        "bytes": 17760,
+        "ancestor_of_baseline_472004029": true
+      },
+      "baseline_472004029": {
+        "commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+        "git_blob_sha1": "76577cf6cb0295f859efcad2606150a01961cae7",
+        "sha256": "8e45d23ac8d07bf2d7fa857a94e57453807c6832711363b627c8376ea0f899f0",
+        "bytes": 17760
+      },
+      "baseline_341a123922": {
+        "commit": "341a1239222d17721e319c39c9abda23196a4f6d",
+        "git_blob_sha1": "76577cf6cb0295f859efcad2606150a01961cae7",
+        "sha256": "8e45d23ac8d07bf2d7fa857a94e57453807c6832711363b627c8376ea0f899f0",
+        "bytes": 17760,
+        "worktree_matches_341a123922": true
+      },
+      "changed_from_v1": false,
+      "changed_472004029_to_341a123922": false
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/ptsw2b.rs",
+      "guard_relative_path": "src/ptsw2b.rs",
+      "category": "ordinary_pin_g3_only",
+      "legacy_guards": [
+        "g3_protected_sources_are_byte_identical"
+      ],
+      "legacy_v1": {
+        "sentinel_epoch_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "observed_matching_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "git_blob_sha1": "f491b0a3f5f351d0fe933b06bf9ea30a0c730922",
+        "sha256": "49fcccf7ac9670717640a7479aa96fa1a072b5c79cf92c981f852319c9578202",
+        "bytes": 35402,
+        "ancestor_of_baseline_472004029": true
+      },
+      "baseline_472004029": {
+        "commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+        "git_blob_sha1": "f491b0a3f5f351d0fe933b06bf9ea30a0c730922",
+        "sha256": "49fcccf7ac9670717640a7479aa96fa1a072b5c79cf92c981f852319c9578202",
+        "bytes": 35402
+      },
+      "baseline_341a123922": {
+        "commit": "341a1239222d17721e319c39c9abda23196a4f6d",
+        "git_blob_sha1": "f491b0a3f5f351d0fe933b06bf9ea30a0c730922",
+        "sha256": "49fcccf7ac9670717640a7479aa96fa1a072b5c79cf92c981f852319c9578202",
+        "bytes": 35402,
+        "worktree_matches_341a123922": true
+      },
+      "changed_from_v1": false,
+      "changed_472004029_to_341a123922": false
+    },
+    {
+      "path": "crates/rodas5p-integrators/tests/ptsw2b_contracts.rs",
+      "guard_relative_path": "tests/ptsw2b_contracts.rs",
+      "category": "legacy_guard_test_file_and_g3_ordinary_pin",
+      "legacy_guards": [
+        "g3_protected_sources_are_byte_identical",
+        "hosts_h2_protected_sources_are_byte_identical"
+      ],
+      "legacy_v1": {
+        "sentinel_epoch_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "observed_matching_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "git_blob_sha1": "d3e76dd93ea6594a1f0500db8b96b1d4871cd463",
+        "sha256": "a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e",
+        "bytes": 42085,
+        "ancestor_of_baseline_472004029": true
+      },
+      "baseline_472004029": {
+        "commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+        "git_blob_sha1": "d3e76dd93ea6594a1f0500db8b96b1d4871cd463",
+        "sha256": "a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e",
+        "bytes": 42085
+      },
+      "baseline_341a123922": {
+        "commit": "341a1239222d17721e319c39c9abda23196a4f6d",
+        "git_blob_sha1": "d3e76dd93ea6594a1f0500db8b96b1d4871cd463",
+        "sha256": "a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e",
+        "bytes": 42085,
+        "worktree_matches_341a123922": true
+      },
+      "changed_from_v1": false,
+      "changed_472004029_to_341a123922": false
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/lib.rs",
+      "guard_relative_path": "src/lib.rs",
+      "category": "allowlist_normalized_pin_g3",
+      "legacy_guards": [
+        "g3_protected_sources_are_byte_identical (4-block allowlist strip)"
+      ],
+      "legacy_v1": {
+        "sentinel_epoch_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "observed_matching_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "git_blob_sha1": "73b0ec6316d42715ba19751b9d6b3013a7734f54",
+        "sha256": "2908c18999457347499606995a9813fcdc736b05e1274d63665c96b203ce45ba",
+        "bytes": 33503,
+        "ancestor_of_baseline_472004029": true,
+        "allowlist_stripped_sha256": "1ad6c849a4e8ccd3aed86979e603d7365a8e78215fddf4001b2d00a9897402a9",
+        "expected_allowlist_stripped_sha256": "1ad6c849a4e8ccd3aed86979e603d7365a8e78215fddf4001b2d00a9897402a9"
+      },
+      "baseline_472004029": {
+        "commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+        "git_blob_sha1": "bce4f5ac9b9e27c581fefaa8be8241bf3c9b0e0c",
+        "sha256": "cf722a1d8b3b8c70e50e84063c4d8590d2e194c15d7580476fc54e8a68e2c34f",
+        "bytes": 39899,
+        "legacy_allowlist_stripped_sha256": "6757ba12ff09a4725792de0ce4f7dff1ae06598790c11ed8bbbf149795db9883"
+      },
+      "baseline_341a123922": {
+        "commit": "341a1239222d17721e319c39c9abda23196a4f6d",
+        "git_blob_sha1": "bce4f5ac9b9e27c581fefaa8be8241bf3c9b0e0c",
+        "sha256": "cf722a1d8b3b8c70e50e84063c4d8590d2e194c15d7580476fc54e8a68e2c34f",
+        "bytes": 39899,
+        "worktree_matches_341a123922": true,
+        "legacy_allowlist_stripped_sha256": "6757ba12ff09a4725792de0ce4f7dff1ae06598790c11ed8bbbf149795db9883"
+      },
+      "changed_from_v1": true,
+      "changed_472004029_to_341a123922": false,
+      "v1_to_472004029_delta": {
+        "diff_path": "research/vigilode_release/20261206_frg/source_pins/diffs/lib.rs.patch",
+        "diff_lines": 441,
+        "subsequent_commits_count": 55
+      }
+    },
+    {
+      "path": "crates/rodas5p-integrators/tests/ppsw1_6b_contracts.rs",
+      "guard_relative_path": "tests/ppsw1_6b_contracts.rs",
+      "category": "legacy_guard_test_file",
+      "legacy_guards": [
+        "hosts_g3_protected_sources_are_byte_identical"
+      ],
+      "legacy_v1": {
+        "sentinel_epoch_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "observed_matching_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+        "git_blob_sha1": "77194b8c6feb4de14ffef75e8268bdae5abf5970",
+        "sha256": "d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46",
+        "bytes": 79012,
+        "ancestor_of_baseline_472004029": true
+      },
+      "baseline_472004029": {
+        "commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+        "git_blob_sha1": "77194b8c6feb4de14ffef75e8268bdae5abf5970",
+        "sha256": "d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46",
+        "bytes": 79012
+      },
+      "baseline_341a123922": {
+        "commit": "341a1239222d17721e319c39c9abda23196a4f6d",
+        "git_blob_sha1": "77194b8c6feb4de14ffef75e8268bdae5abf5970",
+        "sha256": "d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46",
+        "bytes": 79012,
+        "worktree_matches_341a123922": true
+      },
+      "changed_from_v1": false,
+      "changed_472004029_to_341a123922": false
+    }
+  ],
+  "non_baseline_crates_delta_472004029_to_341a123922": {
+    "count": 28,
+    "overlap_with_16_baseline_files": 0,
+    "summary_note": "Although 0 of the 16 baseline files changed between 472004029d and 341a123922, 28 other files under crates/** changed (e.g. crates/rodas5p-integrators/src/output.rs, crates/rodas5p-core/src/{frg_connection,residual_gain}.rs, crates/vigilode/src/evo_wave06.rs, dense-cache probe examples, and vigilode-bench Cargo.{toml,lock}). Any Epoch v2 baseline must pin the exact target commit/tree rather than treating 16-file stability as crate-wide identity.",
+    "paths": [
+      {
+        "git_status": "M",
+        "path": "crates/rodas5p-core/src/frg_connection.rs",
+        "insertions": 13,
+        "deletions": 13
+      },
+      {
+        "git_status": "M",
+        "path": "crates/rodas5p-core/src/residual_gain.rs",
+        "insertions": 4,
+        "deletions": 6
+      },
+      {
+        "git_status": "M",
+        "path": "crates/rodas5p-core/tests/frg_shifted_gain_transport.rs",
+        "insertions": 1,
+        "deletions": 1
+      },
+      {
+        "git_status": "M",
+        "path": "crates/rodas5p-core/tests/laguerre_adjoint_holdout.rs",
+        "insertions": 13,
+        "deletions": 6
+      },
+      {
+        "git_status": "M",
+        "path": "crates/rodas5p-core/tests/laguerre_component_export.rs",
+        "insertions": 17,
+        "deletions": 7
+      },
+      {
+        "git_status": "A",
+        "path": "crates/rodas5p-core/tests/support/temp_output.rs",
+        "insertions": 56,
+        "deletions": 0
+      },
+      {
+        "git_status": "M",
+        "path": "crates/rodas5p-integrators/src/output.rs",
+        "insertions": 1,
+        "deletions": 0
+      },
+      {
+        "git_status": "M",
+        "path": "crates/rodas5p-integrators/tests/production_audit_packet_local_certificate.rs",
+        "insertions": 9,
+        "deletions": 6
+      },
+      {
+        "git_status": "M",
+        "path": "crates/rodas5p-integrators/tests/production_audit_packet_unequal_reference.rs",
+        "insertions": 6,
+        "deletions": 4
+      },
+      {
+        "git_status": "A",
+        "path": "crates/rodas5p-integrators/tests/support/temp_output.rs",
+        "insertions": 56,
+        "deletions": 0
+      },
+      {
+        "git_status": "M",
+        "path": "crates/vigilode-bench/Cargo.lock",
+        "insertions": 5,
+        "deletions": 4
+      },
+      {
+        "git_status": "M",
+        "path": "crates/vigilode-bench/Cargo.toml",
+        "insertions": 2,
+        "deletions": 1
+      },
+      {
+        "git_status": "A",
+        "path": "crates/vigilode/examples/frg_dense_cache_probe.rs",
+        "insertions": 10,
+        "deletions": 0
+      },
+      {
+        "git_status": "A",
+        "path": "crates/vigilode/examples/frg_dense_cache_probe_alloc.rs",
+        "insertions": 13,
+        "deletions": 0
+      },
+      {
+        "git_status": "A",
+        "path": "crates/vigilode/examples/frg_dense_cache_probe_support/mod.rs",
+        "insertions": 332,
+        "deletions": 0
+      },
+      {
+        "git_status": "M",
+        "path": "crates/vigilode/examples/imex_frg_unified_suite.rs",
+        "insertions": 27,
+        "deletions": 9
+      },
+      {
+        "git_status": "M",
+        "path": "crates/vigilode/src/evo_wave06.rs",
+        "insertions": 460,
+        "deletions": 1
+      },
+      {
+        "git_status": "M",
+        "path": "crates/vigilode/src/explicit.rs",
+        "insertions": 7,
+        "deletions": 11
+      },
+      {
+        "git_status": "M",
+        "path": "crates/vigilode/src/imex_spatial.rs",
+        "insertions": 2,
+        "deletions": 2
+      },
+      {
+        "git_status": "M",
+        "path": "crates/vigilode/src/low_rank_endpoint.rs",
+        "insertions": 7,
+        "deletions": 7
+      },
+      {
+        "git_status": "M",
+        "path": "crates/vigilode/src/release_endpoint.rs",
+        "insertions": 4,
+        "deletions": 0
+      },
+      {
+        "git_status": "M",
+        "path": "crates/vigilode/src/release_mol.rs",
+        "insertions": 4,
+        "deletions": 0
+      },
+      {
+        "git_status": "M",
+        "path": "crates/vigilode/src/routing_a1.rs",
+        "insertions": 8,
+        "deletions": 3
+      },
+      {
+        "git_status": "M",
+        "path": "crates/vigilode/src/spatial.rs",
+        "insertions": 3,
+        "deletions": 1
+      },
+      {
+        "git_status": "M",
+        "path": "crates/vigilode/src/spatial/adjoint.rs",
+        "insertions": 13,
+        "deletions": 17
+      },
+      {
+        "git_status": "M",
+        "path": "crates/vigilode/src/spatial/primal_replay.rs",
+        "insertions": 24,
+        "deletions": 7
+      },
+      {
+        "git_status": "M",
+        "path": "crates/vigilode/tests/imex_frg_router_contracts.rs",
+        "insertions": 9,
+        "deletions": 2
+      },
+      {
+        "git_status": "M",
+        "path": "crates/vigilode/tests/prepared_sparse_interior_contracts.rs",
+        "insertions": 13,
+        "deletions": 9
+      }
+    ]
+  },
+  "semantic_verification_and_consumer_evidence_matrix": [
+    {
+      "path": "crates/rodas5p-integrators/src/sequential.rs",
+      "drift_class": "additive_observer_hook",
+      "v1_blob": "1e5e94d7b02e6846bc425036981cb2169a7c0efb",
+      "v1_sha256": "98044965711c2e09e9a6d6b80f09372e48e6a8439f88aa40a52bff2c2100a5e9",
+      "current_blob": "2ae186653f40fbd32b2e73434ba7d01cf52e5afc",
+      "current_sha256": "3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf",
+      "subsequent_commits": [
+        "f95b3cdf99d8cfdba134f09c20902377f1e7a4ad 2026-11-30T17:07:37+09:00 feat(frg): bind N02 attempts and target residual evidence"
+      ],
+      "diff_stats": {
+        "patch_path": "research/vigilode_release/20261206_frg/source_pins/diffs/sequential.rs.patch",
+        "diff_lines": 164,
+        "insertions": 90,
+        "deletions": 0
+      },
+      "exact_functional_delta": "Commit f95b3cdf9 (V03-N02) threads an optional `Option<&mut crate::frg_attempt::NativeAttemptObserver<'_, '_>>` through internal helpers `sequential_stages_refined`, `inner_forced_stages_with_error_refinement`, and a newly extracted `sequential_matrix_free_inner_observed_impl`. Adds public entry point `sequential_matrix_free_step_with_inner_forcing_and_frg_observer` which calls `observer.begin(&context)`, `observer.observe(stage, pass, &rhs, &report.x, report.residual_norm, residual_scale)` per stage solve, and `observer.finish(counters.delta(before), result.is_ok(), accepted)` even on callback error. Existing `sequential_stages_impl` and `sequential_matrix_free_step_with_inner_forcing_and_residual_accounting` pass `None` for the observer parameter.",
+      "protected_invariant": "Unobserved (`frg = None`) sequential RODAS5P matrix-free step arithmetic, K-stage RHS/solve/refinement loop, error norm, acceptance disposition, Krylov recycle snapshot/restore on failure, and `WorkCounters` accounting must match v1; when observer is active (`Some`), observer capture must not alter solver state, stage vectors, or `WorkCounters`, and must preserve failed-attempt work accounting.",
+      "required_pre_cutover_native_consumer_tests_and_parity_witnesses": [
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "frg_attempt_contract",
+          "purpose": "Verifies 14 N02 contracts: baseline-vs-observer bit-level state/stage/error/WorkCounters parity, failed-callback work preservation, and zero added heap allocations in observer path."
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "sp01_dupfix_adoption",
+          "purpose": "Verifies accounting entry points reproduce default sequential matrix-free drivers and dup_fix remains unchanged."
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "sequential_estimate_failure_contracts",
+          "purpose": "Verifies sequential step failure handling and counter accounting remain intact."
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "inner_forcing_resolution_contracts",
+          "purpose": "Verifies inner-forcing refinement pass transitions remain unaffected by observer parameter threading."
+        }
+      ],
+      "known_non_equivalence_disclosures": [
+        "Byte identity with v1 is FALSE (first assertion tripped by legacy g3 and h2 guards).",
+        "Adds a new public function (`sequential_matrix_free_step_with_inner_forcing_and_frg_observer`) and internal `Option` branch checks at stage-solve sites even when `frg = None`.",
+        "Observer path copies live stage inputs into caller-owned storage and records work/disposition; it does NOT certify equivalence between native Rust callbacks and external mathematical targets (`NativeTargetUnbound`).",
+        "Historical V03-N02 evidence (14 passed in `frg_attempt_contract`, 3 passed in public facade regression) was recorded at N02 (`f95b3cdf9`) on small fixtures (`n <= 2`) and was NOT re-executed by this read-only provenance lane; it does not prove universal trace identity across arbitrary callbacks."
+      ],
+      "existing_historical_evidence": [
+        "research/vigilode_v03/N02/REPORT_KO.md (verdict: qualified_limited)",
+        "research/vigilode_v03/N02/REVIEW.md",
+        "research/vigilode_v03/N02/implementation_evidence/attempt02/EXECUTION.json"
+      ]
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/problem.rs",
+      "drift_class": "crate_private_presence_accessor",
+      "v1_blob": "eebdd1e077d5887ebc7b6b5b12b5215ef3c4e797",
+      "v1_sha256": "095b50eaf7471908bbad78f851170d304287806e1d25e6a075fb0f7597d0d660",
+      "current_blob": "58b67f3b0a8ed8a95b4f27b9e76adec49085588a",
+      "current_sha256": "339fc0387ea9540d8e34598153c4cd5473e5bff74332d0cd28e60d93adec23a5",
+      "subsequent_commits": [
+        "e229277da29d267f1bda742c5ea506adbed8039d 2026-11-30T19:15:43+09:00 feat(frg): bind N04 endpoint guards and attempt trace"
+      ],
+      "diff_stats": {
+        "patch_path": "research/vigilode_release/20261206_frg/source_pins/diffs/problem.rs.patch",
+        "diff_lines": 15,
+        "insertions": 4,
+        "deletions": 0
+      },
+      "exact_functional_delta": "Commit e229277da (V03-N04) adds a 3-line crate-private accessor `pub(crate) fn frg_has_model_epoch(&self) -> bool { self.model_epoch.is_some() }` to `OdeProblem` (consumed by `frg_guard.rs:661`). No existing method body, struct field, callback invocation, or public API signature in `problem.rs` is altered.",
+      "protected_invariant": "`OdeProblem` callback semantics, `model_epoch()` invocation count (zero extra epoch closure reads from `frg_has_model_epoch()`), linearization, JVP operator creation, and problem validation remain identical to v1.",
+      "required_pre_cutover_native_consumer_tests_and_parity_witnesses": [
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "rnext07_model_epoch",
+          "purpose": "Verifies `OdeProblem::model_epoch` contract and callback invocation behavior."
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "frg_guard_contract",
+          "purpose": "Verifies `frg_has_model_epoch()` detects declared epoch presence without invoking the epoch callback."
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "generic_problem_contracts",
+          "purpose": "Verifies `OdeProblem` construction and callback contract regressions."
+        }
+      ],
+      "known_non_equivalence_disclosures": [
+        "Byte identity with v1 is FALSE (4 inserted lines).",
+        "`frg_has_model_epoch()` reports only whether a `model_epoch` closure was attached (`Option::is_some`); external epoch values remain unobserved unless explicitly queried via `model_epoch()`.",
+        "Doc comment `/// The current model epoch, if the client supplied one.` now attaches to `pub(crate) fn frg_has_model_epoch` rather than `pub fn model_epoch` in the diff (minor rustdoc placement shift)."
+      ],
+      "existing_historical_evidence": [
+        "research/vigilode_v03/N04/REPORT_KO.md (verdict: qualified_limited)",
+        "research/vigilode_v03/N04/REVIEW.md"
+      ]
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/integrate.rs",
+      "drift_class": "additive_trace_and_named_predicate",
+      "v1_blob": "02282136fb16376406a92de360596a36a965d6ce",
+      "v1_sha256": "8016764fa7e0f8c4dd8322b07ab49bb6dba5dc4f9f632a2d99ac6a09fd328253",
+      "current_blob": "c3db9c56d9e782828fea9323b9674e18241830eb",
+      "current_sha256": "522c1bebae62bf979ea39f478d6b8b72716672ecb8c583b0ef64fdd24f347a00",
+      "subsequent_commits": [
+        "e229277da29d267f1bda742c5ea506adbed8039d 2026-11-30T19:15:43+09:00 feat(frg): bind N04 endpoint guards and attempt trace"
+      ],
+      "diff_stats": {
+        "patch_path": "research/vigilode_release/20261206_frg/source_pins/diffs/integrate.rs.patch",
+        "diff_lines": 157,
+        "insertions": 47,
+        "deletions": 3
+      },
+      "exact_functional_delta": "Commit e229277da (V03-N04) widens `sequential_matrix_free_adaptive_inner` from `fn` to `pub(crate) fn`, adds an optional `mut trace: Option<&mut crate::frg_guard::AttemptTrace>` parameter (passed as `None` by existing public wrappers `integrate_sequential_matrix_free_adaptive_observed` and `integrate_sequential_matrix_free_adaptive_observed_with_residual_accounting`), records optional before/after `TraceState` snapshots via local `trace_state!`/`trace_finish!` macros when `trace` is `Some`, and extracts the inline acceptance conjunction `report.accepted && error <= 1.0 && report.y_new.iter().all(|v| v.is_finite())` into `crate::frg_guard::actual_accepts(report.accepted, error, &report.y_new)`.",
+      "protected_invariant": "Exact acceptance predicate (`report_accepted && error <= 1. && y.iter().all(|v| v.is_finite())`), outer rejection reconciliation (`reconcile_outer_rejection`), PI step-size controller updates, Krylov recycle snapshot/restore, output collector cursor/clipping behavior, and `WorkCounters` must remain identical when `trace = None`; when `trace = Some`, tracing must not alter solver state, accepted/rejected decisions, or counters.",
+      "required_pre_cutover_native_consumer_tests_and_parity_witnesses": [
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "frg_guard_contract",
+          "purpose": "Verifies 14 N04 contracts including traced-vs-untraced counter/result/diagnostics parity on the 31-attempt LGMRES protected trace, recoverable/terminal failures, and trace cap."
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "a1_homotopy_counter_reconciliation",
+          "purpose": "Verifies observed and dense driver counters reconcile with the attempt ledger."
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "adaptive_rodas_contracts",
+          "purpose": "Verifies adaptive RODAS integration contract suite regressions."
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "clipped_controller_contracts",
+          "purpose": "Verifies output clipping and controller step transitions remain unchanged."
+        }
+      ],
+      "known_non_equivalence_disclosures": [
+        "Byte identity with v1 is FALSE (47 insertions, 3 deletions).",
+        "Visibility widened from private `fn` to `pub(crate) fn sequential_matrix_free_adaptive_inner`, creating a crate-internal entry point callable by `frg_guard.rs`.",
+        "When `trace = Some`, trace capture allocates cloned `TraceState` vectors (`y`, `controller`, `recycle`) before and after every attempt (e.g., 62 snapshots / 31 reports in the N04 LGMRES fixture) with unmeasured heap/time overhead.",
+        "Although `frg_guard::actual_accepts` was inspected directly (`frg_guard.rs:192-194`) and matches the old inline boolean conjunction, V03-N04 explicitly distinguishes single-step branch equality from future-step/grid equivalence and had no independent cross-model C9 review."
+      ],
+      "existing_historical_evidence": [
+        "research/vigilode_v03/N04/REPORT_KO.md (verdict: qualified_limited)",
+        "research/vigilode_v03/N04/REVIEW.md",
+        "research/vigilode_v03/N04/ATTEMPT_TRACE_RECEIPT.json"
+      ]
+    },
+    {
+      "path": "crates/rodas5p-core/src/norms.rs",
+      "drift_class": "in_place_buffer_api_refactor",
+      "v1_blob": "1e8b3c844d7ccbc7bbde221fa7379ee1d79a4aa5",
+      "v1_sha256": "d9855786d8ab94e1def28e3525fa40e5a44914a3ecf5f1d318e41421f8cfd604",
+      "current_blob": "6b88054cccfa977fd337e0ff1cd5924c1e4bb51c",
+      "current_sha256": "0449f885b8f7d157b0cf7c062cf367cb8dbaa1d0a94d59663d513b2fef834209",
+      "subsequent_commits": [
+        "3e5034efc018f7917c18a5ce871c6ee998af53af 2026-12-01T18:08:12+09:00 research(r2): complete N02 scoped workspace reuse and negative training trial"
+      ],
+      "diff_stats": {
+        "patch_path": "research/vigilode_release/20261206_frg/source_pins/diffs/norms.rs.patch",
+        "diff_lines": 54,
+        "insertions": 26,
+        "deletions": 3
+      },
+      "exact_functional_delta": "Commit 3e5034efc (R2-N02) factors `error_scale` into shared helpers `validate_scale_inputs` and `fill_scale`, adds caller-owned non-allocating `pub fn error_scale_into(y0, y1, atol, rtol, out: &mut [f64]) -> CoreResult<()>` (also re-exported from `rodas5p-core/src/lib.rs`), and updates `error_scale` to allocate `vec![0.; y0.len()]` and fill it via `fill_scale` instead of `Vec::with_capacity(y0.len())` + `out.push(s)`. The scale formula `s = a + rtol * y0[i].abs().max(y1[i].abs())` and non-finite/negative checks remain syntactically unchanged.",
+      "protected_invariant": "Bit-identical IEEE-754 scale vector values `s_i = atol_i + rtol * max(|y0_i|, |y1_i|)` between `error_scale` and `error_scale_into` on all valid inputs; strict rejection of dimension mismatch, negative/NaN/Inf `atol`/`rtol`/state, and overflowed scale; strict zero-scale rules in `wrms` and `step_error_wrms` untouched.",
+      "required_pre_cutover_native_consumer_tests_and_parity_witnesses": [
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "r2_workspace_contracts",
+          "tests": [
+            "scale_into_matches_legacy_bits_and_rejects_bad_inputs"
+          ],
+          "purpose": "Verifies bit-for-bit equality between `error_scale` and `error_scale_into`, shape mismatch rejection, and invalid/overflow input rejection."
+        },
+        {
+          "crate": "rodas5p-core",
+          "test_binary": "core_contracts",
+          "purpose": "Verifies `safe_l2`, `wrms`, `step_error_wrms`, zero-scale rules, and core norm invariants."
+        },
+        {
+          "crate": "rodas5p-core",
+          "test_binary": "allocation_contracts",
+          "purpose": "Verifies core zero-allocation contracts for caller-owned buffers."
+        }
+      ],
+      "known_non_equivalence_disclosures": [
+        "Byte identity with v1 is FALSE (26 insertions, 3 deletions).",
+        "`error_scale` now zero-initializes `vec![0.; y0.len()]` before writing indices `out[i] = s`, rather than `Vec::with_capacity` + `push` (minor cold-buffer initialization difference).",
+        "`error_scale_into` explicitly documents and permits **partially written `out` slice contents** if an arithmetic overflow or invalid scale error occurs mid-loop (`out[0..k]` mutated before returning `Err(CoreError::InvalidInput)`), granting no authority to partial output.",
+        "R2-N02 was recorded as `qualified_limited` with no independent native reviewer and negative standalone speedup vs native (median 0.376x), retained only as zero-alloc research substrate."
+      ],
+      "existing_historical_evidence": [
+        "research/vigilode_r2/R2-N02/REPORT_KO.md (verdict: qualified_limited)",
+        "research/vigilode_r2/R2-N02/REVIEW.md"
+      ]
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+      "drift_class": "substantial_multi_feature_evolution",
+      "v1_blob": "8c389ca973568402125b48e5574304d31640e9d2",
+      "v1_sha256": "6136f83b304cbfde02b8ccd1a8b4a93466dc5d742e6abcca6061cdfaa4301071",
+      "current_blob": "b6646d17d918d3a721945f953909de58859e1826",
+      "current_sha256": "b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7",
+      "subsequent_commits": [
+        "d4501ffb5d165823cbfa082d6d7ee550e464f03b 2026-12-03T02:30:12+09:00 fix(imex-frg): resolve Opus/Pro adversarial audit findings and sync final artifacts",
+        "c2c10147039a6d50a612fc409a8a10158d49ee8a 2026-12-03T00:58:43+09:00 feat(ws5): apply 3 surgical fixes and publish pinned Core-0 unified IMEX-FRG evaluation suite",
+        "bdd15f6a7f41c330417b6d3acf231b9ec30213db 2026-12-02T23:02:59+09:00 feat(ws3): add zero-alloc ROS-IMEX ARK4(3)6L[2]SA, pre-certified FrgCompositeFastlane, and MathHarness 0.2.0",
+        "9f2d27fddba671a74b1e20b4717b7ee5a5152296 2026-12-02T22:47:40+09:00 feat(ws2): add CurrentW v2 conditioning guard, physical PC projection, and FRG transpose stage tolerances",
+        "32681b007e3c9d7d2e5ba8776f96f1db1989598c 2026-12-02T22:23:44+09:00 feat(ws0): unify Track A4 and Track G4 cleanly into VIGILODE-IMEX-FRG baseline",
+        "bba6d1a5a50ffa6f8230b646de7dc47bd6cbffa3 2026-12-02T15:29:47+09:00 research(vigilode_dual/G3): lock JVP-only CurrentW and composite fastlane source, tests, and campaign scripts",
+        "b63fd49e2d8c72603e903fc07e2fcb375acfce52 2026-12-02T09:54:30+09:00 research(G1): add opt-in physical-coordinate column-tested GMRES kernel, contracts, and benchmark driver",
+        "327923c8fd27cb990832d1ad183a30626846fbd2 2026-12-02T07:03:55+09:00 Implement optional true-residual defect correction and improving right-coordinate start",
+        "2daf7eba3930c3a0bd24dbad23d7f10c7158cc23 2026-12-02T07:01:27+09:00 Specify S04 bounded correction contract and native red test",
+        "5636b9086797a507d0a872343460291a0d2512b5 2026-12-01T07:05:07+09:00 test(uc-p2): contracts of the preconditioner slot; refuse an invalid slot before any callback",
+        "9f61412cc0fefbec8cfa60cd884d32d7a83765a3 2026-12-01T06:55:46+09:00 feat(integrators): right-preconditioner slot of the matrix-free stage solves; preregister UC-P2",
+        "790f110abbbb74e9a1547b21cf151cca8f3e76a7 2026-11-29T07:48:36+09:00 research: freeze opt-in same-W paired-image projection and benchmark",
+        "ec0ef80f79c9b88bed5e41de656e58ce1b4ecb21 2026-11-29T07:46:54+09:00 research: record behavior-red current-W projection scaffold"
+      ],
+      "diff_stats": {
+        "patch_path": "research/vigilode_release/20261206_frg/source_pins/diffs/rodas5p_matrix_free_fast.rs.patch",
+        "diff_lines": 2670,
+        "insertions": 2424,
+        "deletions": 44,
+        "hunks": 26,
+        "subsequent_commits_count": 13
+      },
+      "exact_functional_delta": "Substantial evolution across 13 commits (VR2-A, UC-P2, S04, Dual G1/G3, WS0/WS2/WS3/WS5, IMEX-FRG Opus/Pro audit fixes): (1) adds CurrentW same-W paired-image projection & FRG CurrentW v2 conditioning guard + transpose-weighted stage tolerances (`FrgCurrentWConfig`, `G3CurrentWConfig`, `G3CurrentWStats`, `frg_eta_weights`); (2) adds right-preconditioner slot (`StagePreconditioner`, `StagePreconditionerWork`, `MfPreconditionedOptions`, `integrate_rodas5p_mf_fast_observed_preconditioned`); (3) adds bounded true-residual defect correction (`DefectCorrectionStatistics`, `set_defect_corrections`); (4) adds physical-coordinate column-tested GMRES (`PhysicalKrylovConfig`, `PhysicalKrylovStatistics`, `set_physical_krylov`); (5) adds reusable Stage-0 probe receipts with epoch/state/step invalidation (`Stage0ProbeReceipt`, `Stage0ProbeStatistics`, `probe_stage0_reusable`, `integrate_rodas5p_mf_fast_observed_preconditioned_with_probe`); (6) modifies `Rodas5pMfFastWorkspace::new` to compute `frg_eta_weights: [f64; 8]` when `s == 8` via `allocate_transpose_stage_tolerances(...)` and eagerly initialize `jvp_operator` via `problem.linearize_matrix_free_into(0.0, &cached_y, &mut jvp_operator)` when `problem.supports_matrix_free_jvp()` is true.",
+      "protected_invariant": "Under default shipped configuration (`MfStageSolvePolicy::Shipped`, `stage_preconditioner = None`, `defect_corrections = 0`, `physical_krylov = None`, `current_w_projection = None`, `g3_current_w = None`, `frg_current_w = None`, `stage0_probe_receipt = None`), all shipped RODAS5P matrix-free endpoints, stage residuals, step counts, and `WorkCounters` must reproduce the pre-V24 recorded bits (`mf_adaptive_shipped_bits`), every opt-in path must independently verify true stage residual against the live `W` operator and charge all JVP/PC/RHS work, and prewarmed hot loops must remain zero-allocation.",
+      "required_pre_cutover_native_consumer_tests_and_parity_witnesses": [
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "mf_adaptive_shipped_bits",
+          "tests": [
+            "the_shipped_entries_return_the_bits_recorded_before_the_edit",
+            "the_shipped_policy_named_explicitly_returns_the_recorded_bits"
+          ],
+          "purpose": "Bit-exact regression witness against pre-V24 (`892132e5`) recorded state/counter hashes across 5 PDE/ODE families x 2 tolerances."
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "mf_adaptive_contracts",
+          "purpose": "Verifies stage-solve policy refusal rules, residual thresholds, and budget exhaustion handling."
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "current_w_projection_contracts",
+          "purpose": "Verifies VR2-A paired-image projection safety, incompatible policy refusal before callbacks, and shift-retry reset."
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "current_w_v2_contracts",
+          "purpose": "Verifies zero-alloc hot loop (unpreconditioned & preconditioned), tight 1e-8 step parity, order ladder, and conditioning-guard negative controls."
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "uc_mf_preconditioner_slot_contracts",
+          "purpose": "Verifies empty preconditioner slot bit-for-bit parity, live residual threshold, failure shrinkage, and clone isolation."
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "g1_physical_krylov_contracts",
+          "purpose": "Verifies physical-coordinate GMRES live-W residual enforcement, fallback safety, zero-RHS zero-PC apps, and clone/shift isolation."
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "s04_defect_contracts",
+          "purpose": "Verifies bounded defect correction true-residual checks, work accounting, and unsupported-config refusal before callbacks."
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "g3_consumer_and_fastlane_contracts",
+          "purpose": "Verifies `g3_baseline_bit_identity_when_disabled`, zero stale-span leakage, nonnormal safety, and zero heap allocations in prewarmed hot loop."
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "NEW_REQUIRED_WITNESS_OR_EXPLICIT_DISCLOSURE_ACCEPTANCE",
+          "purpose": "Pre-cutover constructor audit witness explicitly quantifying `Rodas5pMfFastWorkspace::new` setup cost/allocation delta (`frg_eta_weights` + eager `Arc<JvpOperator>` pre-allocation) vs v1 so owner approves the non-equivalence explicitly rather than assuming setup identity."
+        }
+      ],
+      "known_non_equivalence_disclosures": [
+        "SUBSTANTIAL EVOLUTION (2,670-line diff, +2,424 / -44 across 13 commits): explicitly NOT a formatting drift and NOT semantically identical to v1.",
+        "UNCONDITIONAL CONSTRUCTOR CHANGE #1 (`frg_eta_weights`): `Rodas5pMfFastWorkspace::new` now computes 8-stage FRG transpose sensitivity weights via `allocate_transpose_stage_tolerances(...)` whenever `s == 8`, adding constructor arithmetic and a fallible `?` return path even when `frg_current_w = None`.",
+        "UNCONDITIONAL CONSTRUCTOR CHANGE #2 (eager `jvp_operator` storage): `Rodas5pMfFastWorkspace::new` now calls `problem.linearize_matrix_free_into(0.0, &cached_y, &mut jvp_operator)` whenever `problem.supports_matrix_free_jvp()` is true (previously `jvp_operator: None` lazily initialized on first step). Direct inspection of `problem.rs:31-40,980-1003` confirms `JvpOperator::new` does NOT invoke the user's `jvp` closure during construction, BUT it DOES eagerly heap-allocate `Arc<JvpOperator>` plus an `n`-element `Vec<f64>` copy of `cached_y` and increments the global operator token counter via `next_operator_token()`, changing cold-setup allocation count, memory footprint, and token sequence even when all opt-in flags are disabled.",
+        "STRUCT LAYOUT & MEMORY ACCOUNTING: `Rodas5pMfFastWorkspace` gains 24+ fields, increasing inline struct size, `Clone` work, and `retained_bytes()` accounting.",
+        "OPT-IN DISPATCH & RECEIPT PATHS: Stage-solve hot path now checks multiple opt-in configuration flags and `Stage0ProbeReceipt` (which skips `eval_rhs_into` when a matching receipt is supplied). Blanket setup, timing, memory, or execution-trace identity with v1 is FALSE and cannot be inferred from opt-in flags being `None`.",
+        "Historical commit records (`VR2-A`, `UC-P2`, `S04`, `Dual G1/G3`, `IMEX-FRG` audits) provide provenance traceability only; they are NOT an independently signed owner approval overriding VR2-A's no-repin rule and do NOT override the 2026-12-05 full-gate FAIL."
+      ],
+      "existing_historical_evidence": [
+        "docs/vigilode_vr2a_current_w_projection_20261129/PREREGISTRATION.md (contains explicit no-repin rule)",
+        "research/unified_combination_referee_20261201/PREREGISTRATION.md",
+        "research/structured_routing/S04/PROTOCOL.json",
+        "docs/ssot/vigilode-dual-20261202/nodes/G1.md",
+        "docs/ssot/vigilode-dual-20261202/nodes/G3.md",
+        "research/imex_frg_20261202/{REPORT.md,adversarial_audit_opus.json,adversarial_audit_pro.json}"
+      ]
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/lib.rs",
+      "drift_class": "crate_root_module_and_cfg_surface_expansion",
+      "v1_blob": "73b0ec6316d42715ba19751b9d6b3013a7734f54",
+      "v1_sha256": "2908c18999457347499606995a9813fcdc736b05e1274d63665c96b203ce45ba",
+      "v1_allowlist_stripped_sha256": "1ad6c849a4e8ccd3aed86979e603d7365a8e78215fddf4001b2d00a9897402a9",
+      "current_blob": "bce4f5ac9b9e27c581fefaa8be8241bf3c9b0e0c",
+      "current_sha256": "cf722a1d8b3b8c70e50e84063c4d8590d2e194c15d7580476fc54e8a68e2c34f",
+      "current_legacy_allowlist_stripped_sha256": "6757ba12ff09a4725792de0ce4f7dff1ae06598790c11ed8bbbf149795db9883",
+      "subsequent_commits_count": 55,
+      "subsequent_commits_latest_5": [
+        "e4b07201f071d790b478948f7060ad81fd3e2e1c 2026-12-05 Prepare 0.3.0-exp.2 native contract repairs and release evidence",
+        "97d832c6e49e1ac3de45419b5bbf353412f5a626 2026-12-04 feat(evo-wave03): R1-R10 freeze, C1-C7 native DD-08/PS-03/RL-04, measurement harness (EXEC_SHA)",
+        "3e283493bf559ff49f73c6630c49e267d85f2a23 2026-12-04 feat(evo-wave02): R1-R10 freeze, C1-C7 native SS-07/KT-05/PS-12, measurement harness (EXEC_SHA)",
+        "c4226f9ab0fa6d4dc59a88ade7e773b2e28a9bf6 2026-12-04 feat(evo-wave01): implement R1-R10, native RL-02/KT-06/KT-03, C8 campaigns, and C9 fixes",
+        "7086b2021b6092ddb77f646b797c701154ba5f00 2026-12-04 fix: enforce prepared dense control and accelerate checked periodic IMEX"
+      ],
+      "subsequent_commits_earliest_3": [
+        "67b71bd21f5eed722de47975bc8be443bcbb3a6a 2026-11-24 build: put the research-gate modules behind a research-gates feature (SL-N6)",
+        "3f9762a1300d1295ac2e2c4b7d1191b35750a27e 2026-11-24 perf(banded): run the (2,2) band on fixed row offsets on the default facade route (SL-N12)",
+        "783ee859b3453dbc24380bf41b83e9938f35fb8f 2026-11-24 Recover scalar affine event certificates on native RODAS5P trajectories"
+      ],
+      "diff_stats": {
+        "patch_path": "research/vigilode_release/20261206_frg/source_pins/diffs/lib.rs.patch",
+        "diff_lines": 441,
+        "insertions": 176,
+        "deletions": 16,
+        "added_public_modules_count": 30,
+        "added_private_modules_count": 1,
+        "added_private_modules": [
+          "w5_frozen"
+        ],
+        "removed_modules_count": 0,
+        "added_public_reexports_count": 95,
+        "removed_public_reexports_count": 0,
+        "existing_modules_gated_by_research_gates_count": 20,
+        "existing_pub_use_symbols_gated_by_research_gates_count": 187
+      },
+      "exact_functional_delta": "Across 55 follow-up commits after `9daf78fdb` (through `e4b07201f`), `lib.rs` adds 30 `pub mod` declarations (24 unconditional: `affine_event_certificate`, 9 `frg_*` modules, `low_depth_row`, `g3_composite_fastlane`, `evo_wave01..03`, `imex_rosenbrock`, `rdi_bordered_imex`, `rdi_mixed`, `imex_exponential_fastlane`, `retro_green`, `retro_causal`, `retro_temporal`, `retro_nonlinear`, `retro_portfolio`; 1 under `#[cfg(feature = \"retro-dictionary\")]`: `retro_foundation`; 5 under `#[cfg(feature = \"polynomial-events\")]`: `retro_event_poly`, `retro_physical_event`, `retro_hybrid_reset`, `retro_dae_init`, `retro_dae_evolution`), adds 1 private `mod w5_frozen`, adds 95 flat `pub use` re-exports (all unconditional), AND moves 20 previously unconditional module declarations (2 `pub mod`: `n01_frozen_source_bundle`, `n01_mass_action_client`; 18 private `mod`s backing re-exports) and 18 existing `pub use` blocks (187 re-exported symbols) behind `#[cfg(feature = \"research-gates\")]` (commit `67b71bd21`, SL-N6).",
+      "protected_invariant": "Zero accidental removal of existing production public modules or re-exports required by `vigilode` facade under `default = []`; complete preservation of research/test APIs under `--features research-gates` and opt-in features (`retro-dictionary`, `polynomial-events`, `audit2-*`); explicit feature-visibility contract replacing brittle literal substring deletion.",
+      "required_pre_cutover_native_consumer_tests_and_parity_witnesses": [
+        {
+          "crate": "rodas5p-integrators",
+          "command_template": "cargo check --locked -p rodas5p-integrators --no-default-features",
+          "purpose": "Verifies clean compilation of production default feature surface (`default = []`) with `research-gates` disabled."
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "command_template": "cargo check --locked -p rodas5p-integrators --features research-gates",
+          "purpose": "Verifies all 20 `research-gates` modules and 187 gated re-exports compile cleanly when enabled."
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "command_template": "cargo check --locked -p rodas5p-integrators --all-features",
+          "purpose": "Verifies full feature union (`retro-dictionary`, `polynomial-events`, `audit2-*`, `research-gates`) compiles without symbol collision."
+        },
+        {
+          "crate": "vigilode",
+          "command_template": "cargo check --locked -p vigilode --all-targets",
+          "purpose": "Verifies primary downstream crate `vigilode` (which depends on `rodas5p-integrators` with default features) builds cleanly against the `lib.rs` public surface."
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "PROPOSED_EPOCH_V2_AST_SYMBOL_GUARD",
+          "purpose": "Verifies structured AST/symbol-export manifest (`LIB_RS_SYMBOL_EXPORT_MANIFEST.json`) matching every `mod`, `pub mod`, `pub use`, and `#[cfg(...)]` predicate."
+        }
+      ],
+      "known_non_equivalence_disclosures": [
+        "Legacy `g3` 4-block substring deletion FAILS on `472004029d`/`341a123922`: stripped SHA-256 is `6757ba12ff09a4725792de0ce4f7dff1ae06598790c11ed8bbbf149795db9883` != legacy expected `1ad6c849a4e8ccd3aed86979e603d7365a8e78215fddf4001b2d00a9897402a9` (in addition to failing earlier on `sequential.rs`).",
+        "VISIBILITY BREAKING CHANGE UNDER DEFAULT FEATURES: Zero symbol names disappeared from the flat text inventory, BUT `20` previously unconditional modules (including `pub mod n01_frozen_source_bundle` and `pub mod n01_mass_action_client`) and `187` previously unconditional `pub use` symbols (across `candidates`, `common_w_gate`, `g1_transactional_gate`, `g2_exponential_gate`, `g3_fused_adaptive_gate`, `g4_prefix_kernel_gate`, `g4_s5b0_regime_atlas`, `g4_s5b0_trace_authority`, `g4_s5b3_attempt_geometry`, `native_gates`, `rhs_telemetry`, `scientific_corpus_v2`, `scientific_validity_v2_gate`, `unified_gates`, `unified_screen`, `v38d_performance_tournament`, `a1_two_arm_receipt`, `policy_redesign_v25`) became conditional on `#[cfg(feature = \"research-gates\")]`.",
+        "Because `crates/rodas5p-integrators/Cargo.toml` sets `default = []` (enabling `research-gates` ONLY in `[dev-dependencies]` for self-tests/examples/benches) and `crates/vigilode/Cargo.toml` depends on `rodas5p-integrators` with default features, external library consumers compiling with default features CANNOT see those 2 `pub mod`s or 187 `pub use` symbols without opting into `research-gates`! Thus flat name non-removal is NOT backward-compatible API visibility.",
+        "Of the 30 added `pub mod`s, 6 are feature-gated (`retro_foundation` behind `retro-dictionary`; `retro_event_poly`, `retro_physical_event`, `retro_hybrid_reset`, `retro_dae_init`, `retro_dae_evolution` behind `polynomial-events`), while 24 added `pub mod`s and all 95 added `pub use` symbols are unconditionally public in default builds.",
+        "The legacy 4-block substring allowlist in `g3` is structurally brittle: inserting symbols into existing `pub use rodas5p_fast::{...}`, `rodas5p_fast_dense::{...}`, or `rodas5p_matrix_free_fast::{...}` blocks breaks exact string matching even when original symbols remain intact."
+      ],
+      "existing_historical_evidence": [
+        "research/vigilode_release/20261206_frg/source_pins/LIB_ALLOWLIST_REVIEW.json",
+        "research/vigilode_release/20261206_frg/source_pins/diffs/lib.rs.patch"
+      ]
+    }
+  ],
+  "dual_epoch_non_destructive_architecture": {
+    "architecture_id": "DUAL_EPOCH_NON_DESTRUCTIVE_SOURCE_PROTECTION_V2",
+    "core_principle": "Separate immutable historical Epoch v1 provenance from active Epoch v2 source-identity protection. Hash pins identify a representation; transitioning active protection to a new representation MUST NOT overwrite, delete, ignore, rename, or retroactively rewrite the historical Epoch v1 FAIL record.",
+    "pillar_a_epoch_v1_immutable_preservation": {
+      "vr2a_no_repin_compliance": "STRICT_PRESERVATION",
+      "forbidden_actions": [
+        "Editing or overwriting embedded SHA-256 digests in `ppsw1_6b_contracts::g3_protected_sources_are_byte_identical` or `ptsw2b_contracts::h2_protected_sources_are_byte_identical` without a separate, explicitly signed owner amendment overriding VR2-A.",
+        "Adding `#[ignore]`, `#[cfg(feature = \"...\")]`, renaming, deleting, or filtering out `g3_protected_sources_are_byte_identical` or `h2_protected_sources_are_byte_identical` to manufacture a green CI.",
+        "Expanding `g3`'s 4-block `lib.rs` literal string allowlist to swallow the 30 added modules, 95 added re-exports, and `research-gates` cfg changes.",
+        "Reclassifying or erasing the frozen 2026-12-05 full-gate FAIL receipts (`09_repro_normal_ppsw1_6b.*`, `10_repro_normal_ptsw2b.*`)."
+      ],
+      "preserved_artifacts": {
+        "legacy_guard_tests_untouched": [
+          {
+            "path": "crates/rodas5p-integrators/tests/ppsw1_6b_contracts.rs",
+            "sha256": "d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46",
+            "snapshot": "research/vigilode_release/20261206_frg/source_pins/original_tests/ppsw1_6b_contracts.rs"
+          },
+          {
+            "path": "crates/rodas5p-integrators/tests/ptsw2b_contracts.rs",
+            "sha256": "a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e",
+            "snapshot": "research/vigilode_release/20261206_frg/source_pins/original_tests/ptsw2b_contracts.rs"
+          }
+        ],
+        "legacy_v1_blob_archive": "research/vigilode_release/20261206_frg/source_pins/legacy_blobs/",
+        "legacy_v1_failure_reproductions": {
+          "09_repro_normal_ppsw1_6b": {
+            "receipt_path": "research/vigilode_release/20261205_full_gate/reproductions/09_repro_normal_ppsw1_6b.receipt.json",
+            "exit_code": 101,
+            "stdout_sha256": "fc37022e8ecdc0a8ebe89ab29bf9b7d1aab68d4fd9570944e103f32c601fbb3d",
+            "stderr_sha256": "0d41988231f18bb572ed1252dc4ed0f057fad6b608df7325ddedfee1702869ce",
+            "first_failing_assertion_file": "crates/rodas5p-integrators/src/sequential.rs"
+          },
+          "10_repro_normal_ptsw2b": {
+            "receipt_path": "research/vigilode_release/20261205_full_gate/reproductions/10_repro_normal_ptsw2b.receipt.json",
+            "exit_code": 101,
+            "stdout_sha256": "f093f81b9841d9df680194775bdc591ec1fec6555979191a29b390909a20af45",
+            "stderr_sha256": "b67fbed7bee7287bddd4a03f923bfbfe1b3734934a27094dc06260056c073959",
+            "first_failing_assertion_file": "crates/rodas5p-integrators/src/sequential.rs"
+          }
+        }
+      },
+      "ci_reporting_semantics_post_owner_approval": "If and only if the owner explicitly approves Option A (Dual-Epoch activation via a signed owner decision ID), release-gate reporting MUST still record Epoch v1 (`g3`/`h2`) explicitly as `HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_<OWNER_DECISION_ID>` (never `PASS`), while evaluating active source integrity against the Epoch v2 manifest and Epoch v2 guard."
+    },
+    "pillar_b_epoch_v2_manifest_and_ast_symbol_guard": {
+      "proposed_manifest_file": "research/vigilode_release/20261206_blockers/source_pins/SELECTED_EPOCH_V2_BASELINE.json (to be instantiated ONLY after owner approval on the final cutover commit)",
+      "manifest_schema": "vigilode.source-baseline.epoch-v2.v1",
+      "required_manifest_fields": [
+        "owner_decision_id (e.g., OD-REL-EPOCH-V2-20261206)",
+        "epoch_id ('epoch-v2')",
+        "supersedes_epoch ('epoch-v1@9daf78fdb5e76db0b5ecb522c0fef86b3027e01f')",
+        "target_commit_sha & target_tree_sha (must pin the exact cutover commit, NOT reuse 472004029d's commit SHA when crate files differ!)",
+        "core_16_legacy_lineage_files (exact git_blob_sha1, sha256, bytes, v1_ancestor_verified, semantic_delta_ref)",
+        "adjacent_crate_files_changed_since_472004029 (explicit inventory of the 28 crates/** files modified in 341a123922 plus any owner-approved Lane A/B/C deltas so crate-wide drift cannot hide outside the 16-file subset)",
+        "lib_rs_symbol_export_manifest_ref ('LIB_RS_SYMBOL_EXPORT_MANIFEST.json')",
+        "explicit_non_equivalence_acknowledgments (referencing constructor changes in `rodas5p_matrix_free_fast.rs` and `research-gates` cfg visibility in `lib.rs`)"
+      ],
+      "lib_rs_ast_symbol_export_manifest_design": {
+        "proposed_file": "LIB_RS_SYMBOL_EXPORT_MANIFEST.json (instantiated upon owner approval)",
+        "replaces": "Fragile 4-block literal substring deletion in `g3_protected_sources_are_byte_identical`",
+        "mechanism": "Dual-layer guard for `crates/rodas5p-integrators/src/lib.rs`: (1) Raw byte SHA-256 + Git blob SHA-1 recorded in `SELECTED_EPOCH_V2_BASELINE.json` for exact provenance; (2) Deterministic Rust item/AST symbol-export manifest checking normalized `(item_kind, visibility, canonical_path, cfg_predicate)` tuples so formatting/rustfmt re-wraps or block-order edits never break provenance while ANY unintended removal, visibility downgrade, or silent `#[cfg(...)]` gating of a public production symbol fails immediately.",
+        "verified_341a123922_lib_rs_surface_preview": {
+          "lib_rs_blob_sha1": "bce4f5ac9b9e27c581fefaa8be8241bf3c9b0e0c",
+          "lib_rs_raw_sha256": "cf722a1d8b3b8c70e50e84063c4d8590d2e194c15d7580476fc54e8a68e2c34f",
+          "total_mod_declarations": 135,
+          "total_pub_mod_declarations": 64,
+          "total_private_mod_declarations": 71,
+          "total_pub_use_symbols": 1065,
+          "added_since_v1_pub_mods_count": 30,
+          "added_since_v1_pub_mods_unconditional": [
+            "affine_event_certificate",
+            "frg_adapters",
+            "frg_attempt",
+            "frg_discrete_goal",
+            "frg_guard",
+            "frg_inner_budget",
+            "frg_observation",
+            "frg_reconstruction_goal",
+            "frg_stage_dual",
+            "frg_stage_enclosure",
+            "low_depth_row",
+            "g3_composite_fastlane",
+            "evo_wave01",
+            "evo_wave02",
+            "evo_wave03",
+            "imex_rosenbrock",
+            "rdi_bordered_imex",
+            "rdi_mixed",
+            "imex_exponential_fastlane",
+            "retro_green",
+            "retro_causal",
+            "retro_temporal",
+            "retro_nonlinear",
+            "retro_portfolio"
+          ],
+          "added_since_v1_pub_mods_cfg_gated": [
+            {
+              "name": "retro_foundation",
+              "attrs": [
+                "#[cfg(feature = \"retro-dictionary\")]"
+              ]
+            },
+            {
+              "name": "retro_event_poly",
+              "attrs": [
+                "#[cfg(feature = \"polynomial-events\")]"
+              ]
+            },
+            {
+              "name": "retro_physical_event",
+              "attrs": [
+                "#[cfg(feature = \"polynomial-events\")]"
+              ]
+            },
+            {
+              "name": "retro_hybrid_reset",
+              "attrs": [
+                "#[cfg(feature = \"polynomial-events\")]"
+              ]
+            },
+            {
+              "name": "retro_dae_init",
+              "attrs": [
+                "#[cfg(feature = \"polynomial-events\")]"
+              ]
+            },
+            {
+              "name": "retro_dae_evolution",
+              "attrs": [
+                "#[cfg(feature = \"polynomial-events\")]"
+              ]
+            }
+          ],
+          "added_since_v1_private_mods": [
+            "w5_frozen"
+          ],
+          "added_since_v1_pub_use_symbols_count": 95,
+          "removed_since_v1_mods_count": 0,
+          "removed_since_v1_pub_use_symbols_count": 0,
+          "existing_v1_mods_moved_behind_research_gates_count": 20,
+          "existing_v1_mods_moved_behind_research_gates": [
+            {
+              "name": "a1_two_arm_receipt",
+              "was_pub": false,
+              "is_pub": false,
+              "new_attrs": [
+                "#[cfg(feature = \"research-gates\")]"
+              ]
+            },
+            {
+              "name": "candidates",
+              "was_pub": false,
+              "is_pub": false,
+              "new_attrs": [
+                "#[cfg(feature = \"research-gates\")]"
+              ]
+            },
+            {
+              "name": "common_w_gate",
+              "was_pub": false,
+              "is_pub": false,
+              "new_attrs": [
+                "#[cfg(feature = \"research-gates\")]"
+              ]
+            },
+            {
+              "name": "g1_transactional_gate",
+              "was_pub": false,
+              "is_pub": false,
+              "new_attrs": [
+                "#[cfg(feature = \"research-gates\")]"
+              ]
+            },
+            {
+              "name": "g2_exponential_gate",
+              "was_pub": false,
+              "is_pub": false,
+              "new_attrs": [
+                "#[cfg(feature = \"research-gates\")]"
+              ]
+            },
+            {
+              "name": "g3_fused_adaptive_gate",
+              "was_pub": false,
+              "is_pub": false,
+              "new_attrs": [
+                "#[cfg(feature = \"research-gates\")]"
+              ]
+            },
+            {
+              "name": "g4_prefix_kernel_gate",
+              "was_pub": false,
+              "is_pub": false,
+              "new_attrs": [
+                "#[cfg(feature = \"research-gates\")]"
+              ]
+            },
+            {
+              "name": "g4_s5b0_regime_atlas",
+              "was_pub": false,
+              "is_pub": false,
+              "new_attrs": [
+                "#[cfg(feature = \"research-gates\")]"
+              ]
+            },
+            {
+              "name": "g4_s5b0_trace_authority",
+              "was_pub": false,
+              "is_pub": false,
+              "new_attrs": [
+                "#[cfg(feature = \"research-gates\")]"
+              ]
+            },
+            {
+              "name": "g4_s5b3_attempt_geometry",
+              "was_pub": false,
+              "is_pub": false,
+              "new_attrs": [
+                "#[cfg(feature = \"research-gates\")]"
+              ]
+            },
+            {
+              "name": "n01_frozen_source_bundle",
+              "was_pub": true,
+              "is_pub": true,
+              "new_attrs": [
+                "#[cfg(feature = \"research-gates\")]"
+              ]
+            },
+            {
+              "name": "n01_mass_action_client",
+              "was_pub": true,
+              "is_pub": true,
+              "new_attrs": [
+                "#[cfg(feature = \"research-gates\")]"
+              ]
+            },
+            {
+              "name": "native_gates",
+              "was_pub": false,
+              "is_pub": false,
+              "new_attrs": [
+                "#[cfg(feature = \"research-gates\")]"
+              ]
+            },
+            {
+              "name": "policy_redesign_v25",
+              "was_pub": false,
+              "is_pub": false,
+              "new_attrs": [
+                "#[cfg(feature = \"research-gates\")]"
+              ]
+            },
+            {
+              "name": "rhs_telemetry",
+              "was_pub": false,
+              "is_pub": false,
+              "new_attrs": [
+                "#[cfg(feature = \"research-gates\")]"
+              ]
+            },
+            {
+              "name": "scientific_corpus_v2",
+              "was_pub": false,
+              "is_pub": false,
+              "new_attrs": [
+                "#[cfg(feature = \"research-gates\")]"
+              ]
+            },
+            {
+              "name": "scientific_validity_v2_gate",
+              "was_pub": false,
+              "is_pub": false,
+              "new_attrs": [
+                "#[cfg(feature = \"research-gates\")]"
+              ]
+            },
+            {
+              "name": "unified_gates",
+              "was_pub": false,
+              "is_pub": false,
+              "new_attrs": [
+                "#[cfg(feature = \"research-gates\")]"
+              ]
+            },
+            {
+              "name": "unified_screen",
+              "was_pub": false,
+              "is_pub": false,
+              "new_attrs": [
+                "#[cfg(feature = \"research-gates\")]"
+              ]
+            },
+            {
+              "name": "v38d_performance_tournament",
+              "was_pub": false,
+              "is_pub": false,
+              "new_attrs": [
+                "#[cfg(feature = \"research-gates\")]"
+              ]
+            }
+          ],
+          "existing_v1_pub_use_symbols_moved_behind_research_gates_count": 187,
+          "cargo_default_features": [],
+          "research_gates_enabled_only_in_dev_dependencies": true,
+          "vigilode_crate_depends_with_default_features_only": true
+        }
+      },
+      "native_guard_execution_policy": "Do NOT replace `g3` or `h2`. Provide a separate read-only manifest verifier (extending `verify_source_baseline.py` to validate `SELECTED_EPOCH_V2_BASELINE.json` + `LIB_RS_SYMBOL_EXPORT_MANIFEST.json`) and, if desired by the owner, a separate opt-in Epoch v2 native test target (similar in isolation to `OPTIONAL_BASELINE_GUARD.patch`, currently NOT_APPLIED) explicitly labeled `epoch_v2_source_baseline_contracts`."
+    },
+    "pillar_c_pre_activation_acceptance_gates": [
+      {
+        "gate_id": "G-E2-1",
+        "name": "Explicit Signed Owner Policy Decision",
+        "requirement": "Owner explicitly records a decision ID (e.g. `OD-REL-EPOCH-V2`) selecting Option A (Dual-Epoch Non-Destructive Cutover) or Option B (Retain `POLICY_HOLD`). Option C (silent in-place overwrite/ignore/rename of `g3`/`h2`) is explicitly prohibited.",
+        "measurable_criterion": "Decision record committed with exact target commit SHA, tree SHA, and explicit sign-off on all disclosed non-equivalences.",
+        "current_status": "PENDING_OWNER_DECISION"
+      },
+      {
+        "gate_id": "G-E2-2",
+        "name": "Read-Only Provenance & Full-Tree Delta Verification",
+        "requirement": "Run `verify_source_baseline.py --scope provenance` (exit 0) and Epoch v2 full-tree verifier confirming: (i) all 16 Epoch v1 lineage files match recorded git blobs/SHA-256 and v1 ancestor chain; (ii) `g3`/`h2` test files and `legacy_blobs/` archive are byte-identical to preserved snapshots; (iii) every `crates/**` change between `472004029d` and the target Epoch v2 commit is enumerated and reviewed (currently 28 files in `341a123922`, 0 overlapping the 16 baseline files, 0 overlapping Lane A Clippy inventory).",
+        "measurable_criterion": "Exit code 0 on provenance verifier + 0 unenumerated `crates/**` diffs from `472004029d` to target Epoch v2 commit.",
+        "current_status": "PROVENANCE_VERIFIED_ON_341a123922_AWAITING_CUTOVER_COMMIT"
+      },
+      {
+        "gate_id": "G-E2-3",
+        "name": "File-by-File Native Consumer & Parity Verification on Target Commit",
+        "requirement": "Root coordinator executes (with pinned Rust `1.94.1`, `--locked`, `CARGO_NET_OFFLINE=true`, `RUST_TEST_THREADS=1`, `RAYON_NUM_THREADS=1`) all required consumer/parity test binaries from the 6-file Semantic Verification Matrix on the exact Epoch v2 target commit: `frg_attempt_contract`, `sp01_dupfix_adoption`, `sequential_estimate_failure_contracts`, `inner_forcing_resolution_contracts`, `rnext07_model_epoch`, `generic_problem_contracts`, `frg_guard_contract`, `a1_homotopy_counter_reconciliation`, `adaptive_rodas_contracts`, `clipped_controller_contracts`, `r2_workspace_contracts`, `core_contracts`, `allocation_contracts`, `mf_adaptive_shipped_bits`, `mf_adaptive_contracts`, `current_w_projection_contracts`, `current_w_v2_contracts`, `uc_mf_preconditioner_slot_contracts`, `g1_physical_krylov_contracts`, `s04_defect_contracts`, `g3_consumer_and_fastlane_contracts`.",
+        "measurable_criterion": "100% pass (0 failed, 0 newly ignored) with raw command receipts + explicit owner acknowledgment of `rodas5p_matrix_free_fast.rs` constructor allocation/weight delta.",
+        "current_status": "NOT_YET_RUN_IN_THIS_PROVENANCE_LANE"
+      },
+      {
+        "gate_id": "G-E2-4",
+        "name": "`lib.rs` Feature-Matrix Compilation & AST Symbol-Export Manifest Check",
+        "requirement": "Verify `crates/rodas5p-integrators/src/lib.rs` across feature combinations (`--no-default-features`, `--features research-gates`, `--features retro-dictionary`, `--features polynomial-events`, `--all-features`) and verify `vigilode --all-targets` builds cleanly; verify AST/symbol-export manifest against `LIB_RS_SYMBOL_EXPORT_MANIFEST.json`.",
+        "measurable_criterion": "Exit 0 across all 5 feature-matrix builds + 0 unexpected symbol removals or undocumented `#[cfg]` visibility regressions.",
+        "current_status": "NOT_YET_RUN_IN_THIS_PROVENANCE_LANE"
+      },
+      {
+        "gate_id": "G-E2-5",
+        "name": "Strict Scope Boundary & Non-Conflation with Release / G0 Qualification",
+        "requirement": "Record explicit non-conflation clause: activating Epoch v2 closes ONLY the source-pin policy blocker (`g3`/`h2` sub-item of B4). It does NOT claim mathematical equivalence between v1 and v2, does NOT close frozen MOL convergence failures, coverage/runtime completeness (`B4`/`B5`), or all-target Clippy gates, and does NOT promote any solver to production default or satisfy original `G0`.",
+        "measurable_criterion": "Non-conflation fields (`semantic_equivalence_claimed: false`, `g0_requalified: false`, `production_default_changed: false`) present and verified in Epoch v2 closeout.",
+        "current_status": "SPECIFIED_ENFORCED"
+      }
+    ],
+    "owner_decision_options": [
+      {
+        "option_id": "OPTION_A_RECOMMENDED",
+        "title": "Approve Dual-Epoch Non-Destructive Architecture (subject to G-E2-1..G-E2-5)",
+        "summary": "Preserve `g3`/`h2` and Epoch v1 FAIL evidence completely untouched; adopt `SELECTED_EPOCH_V2_BASELINE.json` + `LIB_RS_SYMBOL_EXPORT_MANIFEST.json` on the owner-designated target commit after gates G-E2-1..G-E2-5 pass; report historical v1 FAIL explicitly as superseded rather than forged PASS.",
+        "preserves_vr2a_no_repin": true
+      },
+      {
+        "option_id": "OPTION_B_POLICY_HOLD",
+        "title": "Maintain Current POLICY_HOLD (No Epoch Transition)",
+        "summary": "Defer Epoch v2 adoption indefinitely; keep `g3`/`h2` FAIL as an active blocking gate preventing official release.",
+        "preserves_vr2a_no_repin": true
+      },
+      {
+        "option_id": "OPTION_C_FORBIDDEN",
+        "title": "Silent In-Place Repin / Ignore / Rename / Delete of g3 or h2",
+        "summary": "EXPLICITLY REJECTED. Violates VR2-A no-repin contract and falsifies historical source-protection CI evidence.",
+        "preserves_vr2a_no_repin": false
+      }
+    ]
+  }
+}

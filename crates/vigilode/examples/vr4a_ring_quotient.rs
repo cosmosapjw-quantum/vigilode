@@ -3,7 +3,6 @@
 mod modal;
 use modal::{ModePlan, Z, midpoint_bound};
 use rodas5p_core::{CoreResult, directed::Interval as Iv};
-use rodas5p_integrators::MfStageSolvePolicy;
 use serde_json::{Value, json};
 use std::{
     alloc::{GlobalAlloc, Layout, System},
@@ -14,9 +13,8 @@ use std::{
 };
 use vigilode::spatial::{
     DiffusionGrid, SpatialAdjointBatchWorkspace, SpatialAdjointRoute, SpatialAdjointWork,
-    SpatialBatchPlan, SpatialRows,
+    SpatialBatchPlan,
 };
-use vigilode::{Atol, Options, Tier, VigilODE};
 struct Count;
 static TRACK: AtomicBool = AtomicBool::new(false);
 static ALLOC: AtomicU64 = AtomicU64::new(0);
@@ -80,11 +78,8 @@ fn grid(case: &str) -> (DiffusionGrid, usize, usize, usize) {
     }
 }
 struct Input {
-    basis: [Vec<f64>; 3],
     goals: [Vec<f64>; 4],
     initial: Vec<f64>,
-    direction: Vec<f64>,
-    rhs: Vec<f64>,
 }
 fn input(g: &DiffusionGrid, case: &str, nx: usize, ny: usize, nz: usize) -> Input {
     let n = g.dimension();
@@ -143,18 +138,7 @@ fn input(g: &DiffusionGrid, case: &str, nx: usize, ny: usize, nz: usize) -> Inpu
                         + 0.04 * (0.63 * i as f64 + z).cos());
         }
     }
-    let direction = (0..n)
-        .map(|i| (0.317 * i as f64).cos() - 0.2 * (1.83 * i as f64).sin())
-        .collect::<Vec<_>>();
-    let mut rhs = vec![0.; n];
-    g.apply(&direction, &mut rhs, SpatialRows::Serial).unwrap();
-    Input {
-        basis: q,
-        goals,
-        initial,
-        direction,
-        rhs,
-    }
+    Input { goals, initial }
 }
 use rodas5p_core::{
     CoreError,
@@ -335,7 +319,7 @@ impl RingPlan {
             max_bound: 0.,
             accepted: 0,
         };
-        for j in 0..k {
+        for (j, slot) in out.iter_mut().enumerate().take(k) {
             let x = self.receipts[j].exact_goal;
             let p = Iv::new(x[0], x[1])?.add(sumc.scale(self.shifts[j])?)?;
             let rate = mul_up(mul_up(T, self.rate_error)?, self.represented_norm[j])?;
@@ -343,8 +327,8 @@ impl RingPlan {
                 mul_up(goal_err, self.input_norm[j])?,
                 mul_up(goal_norm, add_up(self.input_error[j], rate)?)?,
             )?;
-            out[j] = p.add(Iv::new(-radius, radius)?)?;
-            let (_, e) = midpoint_bound(out[j])?;
+            *slot = p.add(Iv::new(-radius, radius)?)?;
+            let (_, e) = midpoint_bound(*slot)?;
             r.max_bound = r.max_bound.max(e);
             r.accepted += usize::from(e <= budget);
         }
@@ -352,6 +336,7 @@ impl RingPlan {
     }
 }
 fn main() {
+    let _ = (ModePlan::new, ModePlan::solve);
     let (v, ctl) = measure(|| black_box(vec![7u64; 16]));
     black_box(v);
     assert!(ctl["requests"].as_u64().unwrap() > 0);

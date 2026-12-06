@@ -1,0 +1,78 @@
+{
+  "schema": "vigilode.blockers-independent-review.v1",
+  "unit": "VIGILODE-REL-BLOCKERS-20261206",
+  "reviewer_role": "Independent Blocker-Unit Auditor (read-only research subagent, single complementary pass)",
+  "reviewer_conversation_id": "9b761f47-d3b1-487f-ab03-6cea46f28815",
+  "initial_verdict": "CHANGES_REQUIRED",
+  "post_single_fix_pass_status": "ALL_BLOCKING_FINDINGS_CLOSED_READY_FOR_PRESERVATION_WITH_RELEASE_HOLD",
+  "official_release_recommendation": "HOLD",
+  "blocking_findings": [
+    {
+      "id": "BF-01",
+      "severity": "HIGH",
+      "location": "research/vigilode_release/20261206_blockers/**/.mypy_cache",
+      "issue": "Six untracked .mypy_cache directories (834 files, 49,733,961 bytes) remained under research/vigilode_release/20261206_blockers/ and .mypy_cache is not in .gitignore.",
+      "resolution": "CLOSED_IN_SINGLE_FIX_PASS: Deleted all .mypy_cache/__pycache__/.pytest_cache directories across the worktree and added pre-commit cleanliness guard before staging/archiving (0 remaining)."
+    },
+    {
+      "id": "BF-02",
+      "severity": "MEDIUM",
+      "location": "research/vigilode_release/20261206_blockers/engineering/CLIPPY_REPAIR_SUMMARY.json",
+      "issue": "baseline_inventory_summary.files_with_diagnostics was recorded as 0 instead of 69 due to JSON key mismatch in write_clippy_summary.py.",
+      "resolution": "CLOSED_IN_SINGLE_FIX_PASS: Updated write_clippy_summary.py to query file_unique_file_line_lint/file_occurrences (verified 69) and broadened decimal-literal regex with negative lookahead (?!\\.) (verified 458/458 token-identical in peers.rs); regenerated CLIPPY_REPAIR_SUMMARY.json without touching Rust sources."
+    }
+  ],
+  "nonblocking_observations": [
+    {
+      "id": "NBO-01",
+      "location": "research/vigilode_release/20261206_blockers/verify_restored_execution.py",
+      "note": "Hardened manifest_dir containment check from str.startswith to Path.resolve().is_relative_to(root) and added unexpected_created_files_after_execution check inside restored root.",
+      "addressed": true
+    },
+    {
+      "id": "NBO-02",
+      "location": "research/vigilode_release/20261206_blockers/engineering/write_clippy_summary.py",
+      "note": "Updated float literal regex to include trailing-dot literals while excluding range `..` tokens (458/458 identical).",
+      "addressed": true
+    },
+    {
+      "id": "NBO-03",
+      "location": "research/vigilode_release/20261206_blockers/native/COMMAND_INDEX.json",
+      "note": "Noted RUSTDOCFLAGS=-D warnings passed via subprocess env rather than run_bounded.py --env and harmless --skip flag in PRIMARY_REG_IMEX_FRG_POS (all 5 imex_frg_router_contracts tests ran and passed).",
+      "addressed": false,
+      "disposition": "RECORDED_TRANSPARENTLY_NO_RERUN_NEEDED"
+    },
+    {
+      "id": "NBO-04",
+      "location": "crates/vigilode/examples/frg_dense_cache_phase_probe.rs",
+      "note": "Noted minor ~1 us drop-outside-timer difference between uninstrumented total and phase sum on fresh cells; primary uninstrumented S ratios remain symmetric and authoritative 7-block median/sign statistics are unaffected.",
+      "addressed": false,
+      "disposition": "RECORDED_TRANSPARENTLY"
+    },
+    {
+      "id": "NBO-05",
+      "location": "research/vigilode_release/20261206_blockers/coverage_and_provenance/COVERAGE_DECOMPOSITION_RESULT.json",
+      "note": "Clarified legacy_test_files_modified=false scopes ppsw1_linear_backend_contracts.rs, ppsw1_6b_contracts.rs, ptsw2b_contracts.rs, while spatial_adjoint_contracts.rs received mechanical Lane A Clippy edits with zero assertion/threshold changes.",
+      "addressed": false,
+      "disposition": "RECORDED_TRANSPARENTLY"
+    }
+  ],
+  "checks_verified": {
+    "section_1_baseline_and_immutability": true,
+    "section_1_package_version_0_3_0_exp_2_unchanged": true,
+    "section_1_zero_diff_bench_integrators_frg_raw_and_historical_jsons": true,
+    "section_1_all_38_immutable_pins_sha256_match": true,
+    "section_2_lane_a_clippy_code_and_gate_pass": true,
+    "section_2_zero_added_allow_attributes": true,
+    "section_2_peers_rs_all_decimal_literals_token_identical": true,
+    "section_2_no_fp_summation_reordering_or_api_changes": true,
+    "section_2_clippy_summary_json_metadata_exact_after_fix": true,
+    "section_3_lane_b_coverage_and_source_pins": true,
+    "section_3_static_guard_vs_empirical_locus_separated_and_zero_stagnation": true,
+    "section_3_vr2a_no_repin_and_incomplete_coverage_honestly_preserved": true,
+    "section_4_lane_c_spatial_candidates_6_axes_and_frozen_rules": true,
+    "section_4_lane_c_cache_phase_probe_plan_identities_null_control_and_evo_wave06": true,
+    "section_5_step5_primary_gates_14_of_14_and_log_hashes": true,
+    "section_5_step7_archive_scripts_and_worktree_hygiene_after_fix": true
+  }
+}

@@ -761,9 +761,9 @@ fn contract_6_verified_current_sparse_reuses_only_on_exact_match_with_live_jvp_v
 
     // Unbumped epoch with altered JVP -> live residual check catches mismatch -> residual_rejections += 1,
     // re-linearizes via current JVP, refactors, and satisfies ||b - (zI - J_altered) x|| <= tol.
-    let jvp_altered: Arc<
-        dyn Fn(f64, &[f64], &[f64], &mut [f64]) -> Result<(), CallbackError> + Send + Sync,
-    > = Arc::new(move |t, y, v, out| -> Result<(), CallbackError> {
+    type JvpCallback =
+        Arc<dyn Fn(f64, &[f64], &[f64], &mut [f64]) -> Result<(), CallbackError> + Send + Sync>;
+    let jvp_altered: JvpCallback = Arc::new(move |t, y, v, out| -> Result<(), CallbackError> {
         let mut y_mod = y.to_vec();
         y_mod[0] += 2.0;
         jvp(t, &y_mod, v, out)?;

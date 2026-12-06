@@ -1,0 +1,59 @@
+{
+  "schema": "vigilode.release-blockers-traceability.v1",
+  "unit": "VIGILODE-REL-BLOCKERS-20261206",
+  "baseline": {
+    "commit": "341a1239222d17721e319c39c9abda23196a4f6d",
+    "tree": "fd3f0ae872195f2dd7a41acabc050e6d78746e8b",
+    "external_closeout": "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/PUBLISHED_CLOSEOUT.json",
+    "identity_receipt": "research/vigilode_release/20261206_blockers/BASELINE_IDENTITY.json"
+  },
+  "contract": "research/vigilode_release/20261206_blockers/UNIT_CONTRACT.md",
+  "lanes": {
+    "lane_a_release_engineering": {
+      "input_inventory": "research/vigilode_release/20261206_frg/engineering/CLIPPY_ALL_TARGET_INVENTORY.json",
+      "summary": "research/vigilode_release/20261206_blockers/engineering/CLIPPY_REPAIR_SUMMARY.json",
+      "generator": "research/vigilode_release/20261206_blockers/engineering/write_clippy_summary.py",
+      "bench_binder": "crates/vigilode/examples/vr5a_support/bench_surface_bind.rs",
+      "gate_log": "research/vigilode_release/20261206_blockers/native/logs/PRIMARY_CLIPPY_ALL_TARGETS.receipt.json"
+    },
+    "lane_b_coverage_and_provenance": {
+      "spatial_probe_example": "crates/vigilode/examples/frg_spatial_portfolio_probe.rs",
+      "c5_probe_example": "crates/vigilode/examples/frg_c5_crossover_arm_probe.rs",
+      "runner": "research/vigilode_release/20261206_blockers/coverage_and_provenance/run_coverage_probes.py",
+      "coverage_result": "research/vigilode_release/20261206_blockers/coverage_and_provenance/COVERAGE_DECOMPOSITION_RESULT.json",
+      "coverage_report": "research/vigilode_release/20261206_blockers/coverage_and_provenance/COVERAGE_REPORT_KO.md",
+      "provenance_verify": "research/vigilode_release/20261206_blockers/source_pins/PROVENANCE_VERIFY.json",
+      "epoch_spec": "research/vigilode_release/20261206_blockers/source_pins/EPOCH_MIGRATION_SPEC.json",
+      "epoch_proposal": "research/vigilode_release/20261206_blockers/source_pins/EPOCH_MIGRATION_PROPOSAL_KO.md"
+    },
+    "lane_c_numerical_and_cost": {
+      "spatial_contract": "research/vigilode_release/20261206_blockers/numerical_and_cost/spatial_candidates/STUDY_CONTRACT.json",
+      "spatial_script": "research/vigilode_release/20261206_blockers/numerical_and_cost/spatial_candidates/evaluate_spatial_candidates.py",
+      "spatial_result": "research/vigilode_release/20261206_blockers/numerical_and_cost/spatial_candidates/SPATIAL_CANDIDATE_EVALUATION.json",
+      "spatial_report": "research/vigilode_release/20261206_blockers/numerical_and_cost/spatial_candidates/SPATIAL_OPERATOR_STUDY_KO.md",
+      "phase_probe_plan": "research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/PROBE_PLAN.json",
+      "phase_probe_source": "crates/vigilode/src/evo_wave06.rs",
+      "phase_probe_example": "crates/vigilode/examples/frg_dense_cache_phase_probe.rs",
+      "phase_probe_runner": "research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/run_phase_probe.py",
+      "phase_probe_analyzer": "research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/analyze_phase_probe.py",
+      "phase_probe_result": "research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/PHASE_PROBE_RESULT.json",
+      "phase_probe_report": "research/vigilode_release/20261206_blockers/numerical_and_cost/cache_phase_probe/CACHE_PHASE_FINDINGS_KO.md",
+      "prior_frg_raw_preserved": "research/vigilode_release/20261206_frg/cache/raw/CAMPAIGN.json"
+    }
+  },
+  "primary_verification": {
+    "runner": "research/vigilode_release/20261206_blockers/native/run_primary_suite.py",
+    "command_index": "research/vigilode_release/20261206_blockers/native/COMMAND_INDEX.json",
+    "immutable_pin_checker": "research/vigilode_release/20261206_blockers/scripts/verify_immutable_pins.py"
+  },
+  "independent_review": {
+    "result": "research/vigilode_release/20261206_blockers/review/REVIEW_RESULT.json",
+    "report": "research/vigilode_release/20261206_blockers/review/REVIEW_KO.md"
+  },
+  "archive_and_restoration": {
+    "archive_builder": "research/vigilode_release/20261206_blockers/make_source_archive.py",
+    "restore_executor": "research/vigilode_release/20261206_blockers/verify_restored_execution.py",
+    "runtime_fixture_included": "research/rnext04_laguerre_admission_20261003/cases.json",
+    "external_closeout": "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/PUBLISHED_CLOSEOUT.json"
+  }
+}

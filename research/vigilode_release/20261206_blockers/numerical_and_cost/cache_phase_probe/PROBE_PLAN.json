@@ -1,0 +1,105 @@
+{
+  "schema": "vigilode.frg-cache-phase-probe-plan.v1",
+  "unit": "VIGILODE-REL-BLOCKERS-20261206",
+  "frozen_before_timing": true,
+  "date_kst": "2026-12-06",
+  "purpose": "Predeclared phase-decomposed cost probe covering both prior regression cells and 10 matched controls without modifying or overwriting 20261206_frg/cache/raw/**.",
+  "preserved_prior_campaign_dir": "research/vigilode_release/20261206_frg/cache/raw",
+  "probe_binary_example": "frg_dense_cache_phase_probe",
+  "build_profile": "measurement",
+  "sole_owner_execution_env": {
+    "CARGO_BUILD_JOBS": 2,
+    "RUST_TEST_THREADS": 1,
+    "RAYON_NUM_THREADS": 1,
+    "OMP_NUM_THREADS": 1,
+    "OPENBLAS_NUM_THREADS": 1,
+    "MKL_NUM_THREADS": 1,
+    "CARGO_NET_OFFLINE": "true",
+    "locked": true,
+    "overlap_with_other_heavy_jobs": false
+  },
+  "resource_caps": {
+    "build_budget_seconds": 1200,
+    "single_invocation_budget_seconds": 120,
+    "total_campaign_budget_seconds": 600,
+    "max_raw_file_bytes_uncompressed": 10485760
+  },
+  "cells": [
+    {"cell_id": "C3_n32_m1_lift1_reuse", "role": "regression_target_1", "route": "C3", "n": 32, "m": 1, "lifted": true, "workspace_reused": true, "prior_20261206_frg_S": 0.7945541994207695},
+    {"cell_id": "C2_n32_m16_lift0_fresh", "role": "regression_target_2", "route": "C2", "n": 32, "m": 16, "lifted": false, "workspace_reused": false, "prior_20261206_frg_S": 0.849058},
+    {"cell_id": "C3_n32_m1_lift1_fresh", "role": "control_reuse_contrast_c3", "route": "C3", "n": 32, "m": 1, "lifted": true, "workspace_reused": false},
+    {"cell_id": "C3_n32_m1_lift0_reuse", "role": "control_lift_contrast_c3", "route": "C3", "n": 32, "m": 1, "lifted": false, "workspace_reused": true},
+    {"cell_id": "C3_n32_m16_lift1_reuse", "role": "control_m_contrast_c3", "route": "C3", "n": 32, "m": 16, "lifted": true, "workspace_reused": true},
+    {"cell_id": "C3_n512_m1_lift1_reuse", "role": "control_n_contrast_c3_m1", "route": "C3", "n": 512, "m": 1, "lifted": true, "workspace_reused": true},
+    {"cell_id": "C3_n512_m16_lift1_reuse", "role": "control_n_m_contrast_c3", "route": "C3", "n": 512, "m": 16, "lifted": true, "workspace_reused": true},
+    {"cell_id": "C2_n32_m16_lift0_reuse", "role": "control_reuse_contrast_c2", "route": "C2", "n": 32, "m": 16, "lifted": false, "workspace_reused": true},
+    {"cell_id": "C2_n32_m16_lift1_fresh", "role": "control_lift_contrast_c2", "route": "C2", "n": 32, "m": 16, "lifted": true, "workspace_reused": false},
+    {"cell_id": "C2_n32_m0_lift0_fresh", "role": "control_m0_setup_only_c2", "route": "C2", "n": 32, "m": 0, "lifted": false, "workspace_reused": false},
+    {"cell_id": "C2_n512_m16_lift0_fresh", "role": "control_n_contrast_c2_fresh", "route": "C2", "n": 512, "m": 16, "lifted": false, "workspace_reused": false},
+    {"cell_id": "C2_n512_m16_lift0_reuse", "role": "control_n_contrast_c2_reuse", "route": "C2", "n": 512, "m": 16, "lifted": false, "workspace_reused": true}
+  ],
+  "batching_and_schedule": {
+    "batch_k": 64,
+    "warmup_blocks": 1,
+    "independent_blocks": 7,
+    "technical_repetitions_per_block": 3,
+    "arm_names": ["recompute_baseline", "dense_row_cache"],
+    "arm_ordering": "Alternating AB/BA across blocks (odd blocks: recompute_baseline then dense_row_cache; even blocks: dense_row_cache then recompute_baseline)",
+    "timing_modes": [
+      "uninstrumented_batched_total",
+      "phase_decomposed_batched"
+    ],
+    "allocation_runs": {
+      "enabled": true,
+      "runs_per_arm": 1,
+      "total_runs": 2,
+      "separate_from_timing": true
+    },
+    "instant_clock_calibration_iterations": 10000
+  },
+  "phases_measured_ns": [
+    "setup_ns",
+    "stage_and_replay_ns",
+    "row_formation_ns",
+    "midpoint_lift_ns",
+    "consumer_eval_load_ns",
+    "output_commit_ns"
+  ],
+  "statistics": {
+    "within_block_summary": "For each block b in 1..=7 and cell c, delta[b, c] = median_{r in 0..3} log(T_recompute[b, c, r] / T_cache[b, c, r]), where T is total_ns = setup_ns + integration_output_ns for fresh cells and integration_output_ns for reuse cells.",
+    "cross_block_summary": "Case speed ratio S = exp(median_{b in 1..=7} delta[b, c]); report [min_block_S, max_block_S], IQR of block S, and sign-test count (blocks with S > 1 vs S < 1 out of 7). No pooling into 21 independent samples.",
+    "phase_attribution": "For each phase p, report median per-call ns (batched_phase_ns / K) for both arms, median delta_p = T_cache_p - T_recompute_p, and share of total delta; also check sum(phases) vs uninstrumented_batched_total minus calibrated Instant::now() timer overhead.",
+    "clock_overhead_guard": "Measure 10000 Instant::now() pairs and record ns_per_clock_call; warn if total timer overhead exceeds 10% of phase-decomposed total."
+  },
+  "semantic_and_allocation_acceptance": {
+    "bit_identical_required_fields": [
+      "final_time_bits",
+      "final_state_bits",
+      "requested_times_bits",
+      "sample_bits",
+      "work_counters_debug",
+      "stats",
+      "max_absolute_error_named_riccati_reference",
+      "complete"
+    ],
+    "production_parity_required": "Both probe arms must match production integrate_sampled_into bit-for-bit on all 12 cells.",
+    "allocation_expectations": {
+      "reuse_integration_alloc_requests_both_arms": 0,
+      "fresh_integration_alloc_requests_both_arms": 0,
+      "fresh_setup_cache_minus_baseline_alloc_zeroed": 1,
+      "fresh_setup_cache_minus_baseline_requested_bytes": "24 * n"
+    }
+  },
+  "diagnostic_decision_criteria": {
+    "note": "This probe is a diagnostic cost attribution study. It does NOT promote cache defaults or establish G0.",
+    "cache_win_criterion_per_cell": "S > 1.02 and at least 6/7 blocks have S > 1.0 in uninstrumented_batched_total",
+    "cache_regression_criterion_per_cell": "S < 0.98 and at least 6/7 blocks have S < 1.0 in uninstrumented_batched_total",
+    "noise_or_neutral_criterion_per_cell": "Otherwise (0.98 <= S <= 1.02 or mixed block signs < 6/7)"
+  },
+  "admission_negative_controls": [
+    "empty_file_rejected",
+    "missing_block_rejected",
+    "bit_mismatch_rejected",
+    "nonzero_integration_alloc_rejected"
+  ]
+}

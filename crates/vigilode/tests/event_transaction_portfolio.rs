@@ -29,10 +29,7 @@ fn ev(
         p.event(g, direction)
     }
 }
-fn case(
-    name: &str,
-    rtol: f64,
-) -> (
+type PortfolioCase = (
     Problem,
     Vec<f64>,
     f64,
@@ -41,7 +38,9 @@ fn case(
     bool,
     Count,
     Count,
-) {
+);
+
+fn case(name: &str, rtol: f64) -> PortfolioCase {
     let rhs = Arc::new(AtomicU64::new(0));
     let events = Arc::new(AtomicU64::new(0));
     let r = rhs.clone();

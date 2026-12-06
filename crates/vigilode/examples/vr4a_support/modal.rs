@@ -43,12 +43,15 @@ fn fit(mut a: [[f64; 3]; 3], mut b: [f64; 3]) -> CoreResult<[f64; 3]> {
         }
         a.swap(k, p);
         b.swap(k, p);
-        for i in k + 1..3 {
-            let m = a[i][k] / a[k][k];
-            for j in k..3 {
-                a[i][j] -= m * a[k][j];
+        let (head, tail) = a.split_at_mut(k + 1);
+        let pivot = &head[k];
+        let bk = b[k];
+        for (row, bi) in tail.iter_mut().zip(&mut b[k + 1..]) {
+            let m = row[k] / pivot[k];
+            for (aij, &akj) in row[k..].iter_mut().zip(&pivot[k..]) {
+                *aij -= m * akj;
             }
-            b[i] -= m * b[k];
+            *bi -= m * bk;
         }
     }
     for i in (0..3).rev() {
@@ -150,19 +153,19 @@ impl ModePlan {
         }
         let a = fit(self.gram, std::array::from_fn(|j| dot(&self.q[j], c)))?;
         let (mut tail, mut sumc) = (0., Z);
-        for i in 0..n {
-            let mut rem = Iv::point(c[i])?;
+        for (i, &ci) in c.iter().enumerate().take(n) {
+            let mut rem = Iv::point(ci)?;
             let mut ctr = Z;
-            for j in 0..3 {
-                rem = rem.sub(Iv::point(self.q[j][i])?.scale(a[j])?)?;
-                ctr = ctr.add(self.propagated[j][i].scale(a[j])?)?;
+            for (j, &aj) in a.iter().enumerate() {
+                rem = rem.sub(Iv::point(self.q[j][i])?.scale(aj)?)?;
+                ctr = ctr.add(self.propagated[j][i].scale(aj)?)?;
             }
             tail = add_up(tail, rem.mag())?;
-            sumc = sumc.add(Iv::point(c[i])?)?;
+            sumc = sumc.add(Iv::point(ci)?)?;
             self.center[i] = ctr;
         }
-        for j in 0..3 {
-            tail = add_up(tail, mul_up(a[j].abs(), self.evidence[j].integrated_l1)?)?;
+        for (j, &aj) in a.iter().enumerate() {
+            tail = add_up(tail, mul_up(aj.abs(), self.evidence[j].integrated_l1)?)?;
         }
         for (u, o) in initial.chunks_exact(n).zip(out) {
             let lo = u.iter().copied().fold(f64::INFINITY, f64::min);

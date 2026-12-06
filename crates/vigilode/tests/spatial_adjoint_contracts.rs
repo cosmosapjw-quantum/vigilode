@@ -166,6 +166,21 @@ fn measure_live<T>(f: impl FnOnce() -> T) -> (T, Counts, LiveHeap) {
     )
 }
 
+#[test]
+fn live_heap_and_counts_add_contract() {
+    let mut total = Counts::default();
+    let ((), c1, live1) = measure_live(|| {
+        let mut buf = Vec::<u64>::with_capacity(16);
+        buf.push(42);
+        std::hint::black_box(&buf);
+    });
+    assert!(c1.requests() >= 1);
+    assert!(live1.peak_delta >= 128);
+    assert_eq!(live1.end_delta, 0);
+    total.add(c1);
+    assert_eq!(total, c1);
+}
+
 use vigilode::spatial::{BoxTransform, SpatialRows};
 use vigilode::{Atol, Dopri5, Options, Problem, Rodas5p, VigilODE};
 const DURATION: f64 = 0.125;
@@ -679,8 +694,8 @@ fn spherical_transpose_gather_actual_portfolio() {
             .unwrap();
             let mut rows = vec![];
             let mut timing: [Vec<u128>; 2] = std::array::from_fn(|_| vec![]);
-            for k in 0..2 {
-                let (r, a) = measure(|| native(&g, &p[k], &c, &opts, NativeRoute::Dopri, true));
+            for problem in &p {
+                let (r, a) = measure(|| native(&g, problem, &c, &opts, NativeRoute::Dopri, true));
                 let e = max_error(&exact, &r.values);
                 assert!(e <= 1e-6);
                 rows.push((r, a, e));
@@ -1410,20 +1425,20 @@ fn early_native_adjoint_portfolio() {
                 measure(|| solve_spatial_adjoint_shifted(&g, (0., DURATION), &c, &adaptive, k));
             let mut elapsed = start.elapsed().as_nanos();
             let mut samples = vec![elapsed];
-            if let Ok((v, _)) = &r {
-                if v.observed.success {
-                    for _ in 0..3 {
-                        let s = std::time::Instant::now();
-                        let (u, _) =
-                            solve_spatial_adjoint_shifted(&g, (0., DURATION), &c, &adaptive, k)
-                                .unwrap();
-                        samples.push(s.elapsed().as_nanos());
-                        assert_eq!(u.observed.y, v.observed.y);
-                    }
-                    samples.remove(0);
-                    samples.sort_unstable();
-                    elapsed = samples[1];
+            if let Ok((v, _)) = &r
+                && v.observed.success
+            {
+                for _ in 0..3 {
+                    let s = std::time::Instant::now();
+                    let (u, _) =
+                        solve_spatial_adjoint_shifted(&g, (0., DURATION), &c, &adaptive, k)
+                            .unwrap();
+                    samples.push(s.elapsed().as_nanos());
+                    assert_eq!(u.observed.y, v.observed.y);
                 }
+                samples.remove(0);
+                samples.sort_unstable();
+                elapsed = samples[1];
             }
             match r {
                 Ok((r, work)) => {
@@ -1686,14 +1701,14 @@ fn fast_residual_native_actual_portfolio() {
         for rep in 0..3 {
             for j in 0..5 {
                 let i = (rep + j) % 5;
-                if let Ok((r, _)) = &receipts[i].0 {
-                    if r.observed.success {
-                        let start = std::time::Instant::now();
-                        let (v, work) = call(plans[i]).unwrap();
-                        samples[i].push(start.elapsed().as_nanos());
-                        assert_eq!(v.observed.y, r.observed.y);
-                        profiles[i].push(serde_json::to_value(work.residual_profile).unwrap());
-                    }
+                if let Ok((r, _)) = &receipts[i].0
+                    && r.observed.success
+                {
+                    let start = std::time::Instant::now();
+                    let (v, work) = call(plans[i]).unwrap();
+                    samples[i].push(start.elapsed().as_nanos());
+                    assert_eq!(v.observed.y, r.observed.y);
+                    profiles[i].push(serde_json::to_value(work.residual_profile).unwrap());
                 }
             }
         }
@@ -2016,14 +2031,14 @@ fn compact_residual_native_actual_portfolio() {
         for rep in 0..3 {
             for j in 0..3 {
                 let i = (rep + j) % 3;
-                if let Ok((r, _)) = &receipts[i].0 {
-                    if r.observed.success {
-                        let start = std::time::Instant::now();
-                        let (v, work) = call(plans[i]).unwrap();
-                        samples[i].push(start.elapsed().as_nanos());
-                        assert_eq!(v.observed.y, r.observed.y);
-                        profiles[i].push(serde_json::to_value(work.residual_profile).unwrap());
-                    }
+                if let Ok((r, _)) = &receipts[i].0
+                    && r.observed.success
+                {
+                    let start = std::time::Instant::now();
+                    let (v, work) = call(plans[i]).unwrap();
+                    samples[i].push(start.elapsed().as_nanos());
+                    assert_eq!(v.observed.y, r.observed.y);
+                    profiles[i].push(serde_json::to_value(work.residual_profile).unwrap());
                 }
             }
         }
@@ -2255,14 +2270,14 @@ fn ring_local_native_actual_portfolio() {
         for rep in 0..3 {
             for j in 0..4 {
                 let i = (rep + j) % 4;
-                if let Ok((r, _)) = &receipts[i].0 {
-                    if r.observed.success {
-                        let start = std::time::Instant::now();
-                        let (v, work) = call(plans[i]).unwrap();
-                        samples[i].push(start.elapsed().as_nanos());
-                        assert_eq!(v.observed.y, r.observed.y);
-                        profiles[i].push(serde_json::to_value(work.residual_profile).unwrap());
-                    }
+                if let Ok((r, _)) = &receipts[i].0
+                    && r.observed.success
+                {
+                    let start = std::time::Instant::now();
+                    let (v, work) = call(plans[i]).unwrap();
+                    samples[i].push(start.elapsed().as_nanos());
+                    assert_eq!(v.observed.y, r.observed.y);
+                    profiles[i].push(serde_json::to_value(work.residual_profile).unwrap());
                 }
             }
         }
@@ -4020,7 +4035,7 @@ fn cross_call_cache_and_local_actual_portfolio() {
         let (mut local, setup) = measure(|| L::new(&g, DURATION, 128).unwrap());
         let mut global = W::new(&g, DURATION, 1).unwrap();
         let mut output = vec![17.; n];
-        let mut receipt = SpatialAdjointWork::default();
+        let mut receipt;
         println!(
             "LOCAL_SETUP {}",
             serde_json::json!({"case":case,"allocation":setup})
@@ -4600,7 +4615,6 @@ fn compact_adaptive_partition_portfolio() {
             serde_json::json!({"case":case,"allocation":setup,"legacy_allocation":legacy_setup})
         );
         let mut endpoint = vec![17.; n];
-        let mut rec = SpatialAdjointWork::default();
         for goal in ["mass", "local"] {
             let c = if goal == "mass" {
                 (0..n)
@@ -4624,7 +4638,7 @@ fn compact_adaptive_partition_portfolio() {
                 for budget in [1e-10, 1e-11] {
                     for (candidate, partition, dual, refinement, max_replays) in plans {
                         endpoint.fill(17.);
-                        rec = SpatialAdjointWork::default();
+                        let mut rec = SpatialAdjointWork::default();
                         let policy = Policy {
                             budget,
                             max_replays,
@@ -5017,7 +5031,6 @@ fn defect_budget_actual_portfolio() {
             serde_json::json!({"case":case,"allocation":setup})
         );
         let mut endpoint = vec![17.; n];
-        let mut rec = SpatialAdjointWork::default();
         for goal in ["mass", "local"] {
             let c = if goal == "mass" {
                 (0..n)
@@ -5047,7 +5060,7 @@ fn defect_budget_actual_portfolio() {
                         plan: GR::GuidedSelective,
                     };
                     endpoint.fill(17.);
-                    rec = SpatialAdjointWork::default();
+                    let mut rec = SpatialAdjointWork::default();
                     let (r, a) = measure(|| {
                         global.solve_cached_budgeted_into(
                             &u,
@@ -5184,6 +5197,7 @@ fn defect_budget_actual_portfolio() {
             let mut warm: [Vec<u128>; 4] = std::array::from_fn(|_| Vec::with_capacity(4));
             let mut admissions = [false; 4];
             let mut warm_actions = [0; 4];
+            let mut rec = SpatialAdjointWork::default();
             for rep in 0..4 {
                 for j in 0..4 {
                     let i = (rep + j) % 4;
@@ -5772,9 +5786,9 @@ fn sparse_checkpoint_generic_ode_portfolio() {
                 assert_eq!(r.receipt.counters, expected);
                 assert_eq!(sparse.times(), full_times);
                 assert_eq!(sparse.retained_count(), 1 + sparse.len().div_ceil(stride));
-                for i in 0..=sparse.len() {
+                for (i, state) in full_states.iter().enumerate().take(sparse.len() + 1) {
                     if i % stride == 0 || i == sparse.len() {
-                        assert_eq!(sparse.state(i), Some(full_states[i].as_slice()));
+                        assert_eq!(sparse.state(i), Some(state.as_slice()));
                     } else {
                         assert!(sparse.state(i).is_none());
                     }
@@ -6340,9 +6354,9 @@ fn online_checkpoint_generic_ode_portfolio() {
                 assert_eq!(indices[0], 0);
                 assert_eq!(*indices.last().unwrap(), sparse.len());
                 assert!(indices.windows(2).all(|w| w[0] < w[1]));
-                for i in 0..=sparse.len() {
+                for (i, state) in full_states.iter().enumerate().take(sparse.len() + 1) {
                     if indices.contains(&i) {
-                        assert_eq!(sparse.state(i), Some(full_states[i].as_slice()));
+                        assert_eq!(sparse.state(i), Some(state.as_slice()));
                     } else {
                         assert!(sparse.state(i).is_none());
                     }
@@ -6730,9 +6744,7 @@ fn embedded_goal_actual_portfolio() {
             let budget = 1e-11;
             // Response at fixed tolerance scales: no replay, actual endpoint
             // and original directed gate, not a fitted power-law assumption.
-            if goal == "local" && case.starts_with("sphere")
-                || goal == "local" && case == "holdout_sphere800"
-            {
+            if goal == "local" && (case.starts_with("sphere") || case == "holdout_sphere800") {
                 let w = &mut ws[2];
                 for scale in [1., 0.25, 0.0625, 0.015625] {
                     let mut cfg = base.clone();
@@ -6955,9 +6967,9 @@ fn native_embedded_goal_ode_portfolio() {
                 assert_eq!(indices[0], 0);
                 assert_eq!(*indices.last().unwrap(), sparse.len());
                 assert!(indices.windows(2).all(|w| w[0] < w[1]));
-                for i in 0..=sparse.len() {
+                for (i, state) in full_states.iter().enumerate().take(sparse.len() + 1) {
                     if indices.contains(&i) {
-                        assert_eq!(sparse.state(i), Some(full_states[i].as_slice()));
+                        assert_eq!(sparse.state(i), Some(state.as_slice()));
                     } else {
                         assert!(sparse.state(i).is_none());
                     }

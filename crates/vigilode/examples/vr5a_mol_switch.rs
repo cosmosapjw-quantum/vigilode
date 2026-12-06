@@ -1,13 +1,13 @@
 //! VR2-C: prospective source-aware line benchmark, diagnostic only.
-use rodas5p_core::{CoreResult, WorkCounters, rodas5p_coefficients};
+use rodas5p_core::WorkCounters;
 use rodas5p_integrators::stage_clients::krylov::{
     KrylovPreconditioner, KrylovStageClient, KrylovStats, LineAxisPolicy, PerStageGmresOptions,
-    ResidualAuditClient, StageStoppingRule,
+    StageStoppingRule,
 };
 use rodas5p_integrators::{
     AdaptiveStepConfig, GcrodrRecyclePolicy, KrylovWorkspaceOptions, MfStageSolvePolicy,
     OdeProblem, OutputSchedule, Rodas5pMfFastResult, Rodas5pMfFastWorkspace, RoutingOptions,
-    StageLinearSystem, integrate_rodas5p_fast_client_observed_with_atol,
+    integrate_rodas5p_fast_client_observed_with_atol,
 };
 use serde_json::{Value, json};
 use std::{
@@ -23,8 +23,6 @@ use vigilode::spatial::mol::{
     self, AllenCahn, Boundary, CartesianGrid, CartesianLaplacian, MolOperator, SphereGrid,
     SphereLaplacian,
 };
-#[path = "../../rodas5p-integrators/tests/stage_clients_krylov_v17_problems.rs"]
-mod v17;
 struct Count;
 static TRACK: AtomicBool = AtomicBool::new(false);
 static ALLOC: AtomicU64 = AtomicU64::new(0);
@@ -66,15 +64,6 @@ fn measure<T>(f: impl FnOnce() -> T) -> (T, Value) {
         v,
         json!({"requests":ALLOC.load(Ordering::Relaxed),"requested_bytes":BYTES.load(Ordering::Relaxed),"callback_interval_requests":CALLBACK_ALLOC.load(Ordering::Relaxed)}),
     )
-}
-fn call<T>(f: impl FnOnce() -> T) -> T {
-    if !TRACK.load(Ordering::Relaxed) {
-        return f();
-    }
-    let n = ALLOC.load(Ordering::Relaxed);
-    let r = f();
-    CALLBACK_ALLOC.fetch_add(ALLOC.load(Ordering::Relaxed) - n, Ordering::Relaxed);
-    r
 }
 fn floats(c: &Value, k: &str) -> Vec<f64> {
     c[k].as_array()
@@ -152,9 +141,6 @@ fn normdiff(y: &[f64], r: &[f64]) -> f64 {
 fn state(r: &Rodas5pMfFastResult) -> &[f64] {
     r.observed.y.last().unwrap()
 }
-fn exact_bits(a: &[f64], b: &[f64]) -> bool {
-    a.len() == b.len() && a.iter().zip(b).all(|(a, b)| a.to_bits() == b.to_bits())
-}
 fn client(op: Arc<dyn MolOperator>, arm: &str) -> KrylovStageClient {
     let rule = StageStoppingRule::protected_production().unwrap();
     let mut opts = PerStageGmresOptions::baseline();
@@ -162,8 +148,8 @@ fn client(op: Arc<dyn MolOperator>, arm: &str) -> KrylovStageClient {
     if arm == "C0" {
         KrylovStageClient::per_stage(op.dimension(), rule, opts, KrylovPreconditioner::None)
             .unwrap()
-    } else if arm.starts_with("LP") {
-        KrylovStageClient::per_stage_line(op, arm[2..].parse().unwrap(), rule, opts).unwrap()
+    } else if let Some(axis) = arm.strip_prefix("LP") {
+        KrylovStageClient::per_stage_line(op, axis.parse().unwrap(), rule, opts).unwrap()
     } else {
         let pol = if arm == "AQ" {
             LineAxisPolicy::MinBound
@@ -186,8 +172,6 @@ fn stats(s: KrylovStats) -> Value {
 }
 #[derive(Clone)]
 struct Run {
-    state: Vec<f64>,
-    work: WorkCounters,
     row: Value,
 }
 fn from_p1(r: Rodas5pMfFastResult, w: &Rodas5pMfFastWorkspace, c: &Value) -> Run {
@@ -198,8 +182,6 @@ fn from_p1(r: Rodas5pMfFastResult, w: &Rodas5pMfFastWorkspace, c: &Value) -> Run
         .then(|| error(&v, &floats(c, "reference")));
     let ss = w.stage_solve_policy_statistics();
     Run {
-        state: v,
-        work: r.observed.counters,
         row: json!({"success":r.observed.success,"final_time":r.observed.t.last(),"error":e,"attempts":r.attempts,"accepted":r.accepted_steps,"rejected":r.rejected_steps,"driver":r.driver,"work":r.observed.counters,"stage_stats":ss,"linear_failures":r.observed.counters.linear_solve_failures,"completed_solves":ss.completed_solves}),
     }
 }
@@ -210,14 +192,13 @@ fn from_client(r: rodas5p_integrators::Rodas5pFastResult, s: KrylovStats, c: &Va
         .success
         .then(|| error(&v, &floats(c, "reference")));
     Run {
-        state: v,
-        work: r.observed.counters,
         row: json!({"success":r.observed.success,"final_time":r.observed.t.last(),"error":e,"attempts":r.attempts,"accepted":r.accepted_steps,"rejected":r.rejected_steps,"driver":r.driver,"work":r.observed.counters,"client_stats":stats(s),"linear_failures":r.observed.counters.linear_solve_failures,"completed_solves":s.solves-s.failed_solves}),
     }
 }
-fn same(a: &Run, b: &Run) -> bool {
-    exact_bits(&a.state, &b.state) && a.work == b.work && a.row == b.row
-}
+#[expect(
+    clippy::too_many_arguments,
+    reason = "preserve flat caller-owned slices in historical zero-alloc benchmark helper"
+)]
 fn solve_client(
     p: &OdeProblem,
     cl: KrylovStageClient,
@@ -233,65 +214,6 @@ fn solve_client(
         integrate_rodas5p_fast_client_observed_with_atol(p, Box::new(cl), span, y, cfg, out, atol)
             .unwrap();
     from_client(r, handle.snapshot(), c)
-}
-fn audit_p1(
-    p: &OdeProblem,
-    y: &[f64],
-    span: (f64, f64),
-    cfg: &AdaptiveStepConfig,
-    out: &OutputSchedule,
-    c: &Value,
-) -> (Run, Value) {
-    let lin = RoutingOptions::default().matrix_free;
-    let mut w = work(p, "P1", true);
-    w.set_solve_log(true);
-    w.set_stage_solve_records(true);
-    let mut a = v17::ProtectedAudit::new(p.dimension, lin.rtol, lin.atol).unwrap();
-    let mut observer = |t: f64, y: &[f64], h: f64, _e: Option<f64>, w: &Rodas5pMfFastWorkspace| {
-        a.observe(p, t, y, h, w)
-    };
-    let (r, _, _, _) = w
-        .integrate_observed_with_observer(p, span, y, cfg, out, &mut observer)
-        .unwrap();
-    let s = a.summary;
-    let records = w.stage_solve_records().unwrap();
-    let bad = records
-        .iter()
-        .filter(|r| !r.residual_norm.is_finite() || r.residual_norm > r.threshold)
-        .count();
-    (
-        from_p1(r, &w, c),
-        json!({"checks":s.checks,"failures":s.failures,"max_ratio":s.max_ratio,"jvp_calls":s.jvp_calls,"kernel_records":records.len(),"kernel_failures":bad}),
-    )
-}
-fn audit_client(
-    p: &OdeProblem,
-    cl: KrylovStageClient,
-    span: (f64, f64),
-    y: &[f64],
-    cfg: &AdaptiveStepConfig,
-    out: &OutputSchedule,
-    atol: &[f64],
-    c: &Value,
-) -> (Run, Value) {
-    let sh = cl.stats_handle();
-    let audit = ResidualAuditClient::new(cl, StageStoppingRule::protected_production().unwrap());
-    let ah = audit.handle();
-    let (r, _, _) = integrate_rodas5p_fast_client_observed_with_atol(
-        p,
-        Box::new(audit),
-        span,
-        y,
-        cfg,
-        out,
-        atol,
-    )
-    .unwrap();
-    let a = ah.snapshot();
-    (
-        from_client(r, sh.snapshot(), c),
-        json!({"checks":a.checks,"failures":a.failures,"max_ratio":a.max_ratio,"jvp_calls":a.jvp_calls}),
-    )
 }
 use std::sync::Mutex;
 use vigilode::spatial::{DiffusionGrid, SeparableStages, autonomous_mol_problem};

@@ -1,0 +1,43 @@
+   Compiling rodas5p-integrators v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/crates/rodas5p-integrators)
+    Checking rodas5p-krylov v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/crates/rodas5p-krylov)
+    Checking rodas5p-core v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/crates/rodas5p-core)
+    Checking vigilode v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206/crates/vigilode)
+error[E0282]: type annotations needed for `std::vec::Vec<_>`
+   --> crates/vigilode/examples/frg_spatial_portfolio_probe.rs:213:13
+    |
+213 |         let mut old_endpoint = Vec::with_capacity(4 * n);
+    |             ^^^^^^^^^^^^^^^^   ------------------------- type must be known at this point
+    |
+help: consider giving `old_endpoint` an explicit type, where the type for type parameter `T` is specified
+    |
+213 |         let mut old_endpoint: std::vec::Vec<T> = Vec::with_capacity(4 * n);
+    |                             ++++++++++++++++++
+
+error[E0283]: type annotations needed for `std::vec::Vec<_>`
+   --> crates/vigilode/examples/frg_spatial_portfolio_probe.rs:213:13
+    |
+213 |           let mut old_endpoint = Vec::with_capacity(4 * n);
+    |               ^^^^^^^^^^^^^^^^
+...
+313 | /                             assert_eq!(
+314 | |                                 p.endpoint,
+315 | |                                 &old_endpoint[i * n..(i + 1) * n],
+316 | |                                 "{case} baseline parity mismatch"
+317 | |                             );
+    | |_____________________________- type must be known at this point
+    |
+    = note: multiple `impl`s satisfying `f64: std::cmp::PartialEq<_>` found in the following crates: `core`, `serde_json`:
+            - impl std::cmp::PartialEq for f64;
+            - impl std::cmp::PartialEq<serde_json::Value> for f64;
+    = note: required for `[f64]` to implement `std::cmp::PartialEq<[_]>`
+    = note: 1 redundant requirement hidden
+    = note: required for `&[f64]` to implement `std::cmp::PartialEq<&[_]>`
+help: consider giving `old_endpoint` an explicit type, where the placeholders `_` are specified
+    |
+213 |         let mut old_endpoint: std::vec::Vec<T> = Vec::with_capacity(4 * n);
+    |                             ++++++++++++++++++
+
+Some errors have detailed explanations: E0282, E0283.
+For more information about an error, try `rustc --explain E0282`.
+error: could not compile `vigilode` (example "frg_spatial_portfolio_probe") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...

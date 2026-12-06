@@ -324,29 +324,16 @@ fn adaptive(name: &str, arm: &str, rtol: f64) -> R<Value> {
     let cfg = make_cfg(rtol);
     let ts: Vec<f64> = (0..=10).map(|k| m.tf * k as f64 / 10.).collect();
     let schedule = OutputSchedule::new(ts.clone())?;
-    let mut states: Vec<Vec<f64>> = vec![];
-    let mut counters = WorkCounters::default();
-    let mut extra = json!({});
-    let mut status = "incomplete";
-    let message: String;
-    let mut attempts = 0;
-    let mut accepted = 0;
-    let mut rejected = 0;
-    match arm {
+    let (states, counters, extra, status, message, attempts, accepted, rejected) = match arm {
         "rich" | "fine" => {
             let mut l = direct(&m.lp)?;
             let mut ws = MixedWorkspace::new(n, mode(arm)?)?;
             let o = ws.integrate(&m.imex, &mut l, (0., m.tf), &m.y, &cfg, &ts, None)?;
-            states = o.states;
-            counters = o.counters;
-            attempts = o.attempts;
-            accepted = o.accepted;
-            rejected = o.rejected;
-            message = o.message;
-            if o.success {
-                status = "success"
-            }
-            extra = json!({"graph":o.graph,"final_time":o.final_time,"final_state":o.final_state,"depth":10,"shifted_solves_per_graph":15});
+            let status = if o.success { "success" } else { "incomplete" };
+            let extra = json!({"graph":o.graph,"final_time":o.final_time,"final_state":o.final_state,"depth":10,"shifted_solves_per_graph":15});
+            (
+                o.states, o.counters, extra, status, o.message, o.attempts, o.accepted, o.rejected,
+            )
         }
         "ark43" | "k1" => {
             let mut l: Box<dyn ImexStiffLinear> = if arm == "k1" {
@@ -365,19 +352,27 @@ fn adaptive(name: &str, arm: &str, rtol: f64) -> R<Value> {
                 &sched,
                 &ImexRosenbrockConfig::default(),
             )?;
-            counters = o.observed.counters;
-            attempts = o.attempts;
-            accepted = o.accepted_steps;
-            rejected = o.rejected_steps;
-            message = o.observed.message;
-            if o.observed.success {
-                status = "success";
+            let mut states = vec![];
+            let status = if o.observed.success {
                 for t in &ts {
                     let mut y = vec![0.; n];
                     d.evaluate_into(*t, &mut y)?;
                     states.push(y);
                 }
-            }
+                "success"
+            } else {
+                "incomplete"
+            };
+            (
+                states,
+                o.observed.counters,
+                json!({}),
+                status,
+                o.observed.message,
+                o.attempts,
+                o.accepted_steps,
+                o.rejected_steps,
+            )
         }
         "ark548" => {
             let mut l = direct(&m.lp)?;
@@ -393,15 +388,21 @@ fn adaptive(name: &str, arm: &str, rtol: f64) -> R<Value> {
                 &ts,
                 &mut out,
             )?;
-            counters = o.counters;
-            attempts = o.attempts;
-            accepted = o.accepted_steps;
-            rejected = o.rejected_steps;
-            message = o.message.into_owned();
-            if o.success {
-                status = "success";
-                states = out.chunks_exact(n).map(|x| x.to_vec()).collect()
-            }
+            let (status, states) = if o.success {
+                ("success", out.chunks_exact(n).map(|x| x.to_vec()).collect())
+            } else {
+                ("incomplete", vec![])
+            };
+            (
+                states,
+                o.counters,
+                json!({}),
+                status,
+                o.message.into_owned(),
+                o.attempts,
+                o.accepted_steps,
+                o.rejected_steps,
+            )
         }
         "rodas" => {
             let mut cache = PreparedSparseCache::new(&m.pat, SparseLuPath::FlopThreshold)?;
@@ -414,31 +415,54 @@ fn adaptive(name: &str, arm: &str, rtol: f64) -> R<Value> {
                 ..Default::default()
             };
             let o = cache.solve(&m.public, (0., m.tf), &m.y, &opts)?;
-            counters = o.stats.counters.into();
-            accepted = o.stats.accepted_steps;
-            rejected = o.stats.rejected_steps;
-            attempts = accepted + rejected;
-            message = o.stats.driver_message.clone();
-            if o.is_success() {
-                status = "success";
+            let counters: WorkCounters = o.stats.counters.into();
+            let accepted = o.stats.accepted_steps;
+            let rejected = o.stats.rejected_steps;
+            let attempts = accepted + rejected;
+            let message = o.stats.driver_message.clone();
+            let mut states = vec![];
+            let status = if o.is_success() {
                 for t in &ts {
                     states.push(o.at(*t).ok_or("RODAS missing output")?)
                 }
-            }
+                "success"
+            } else {
+                "incomplete"
+            };
+            (
+                states,
+                counters,
+                json!({}),
+                status,
+                message,
+                attempts,
+                accepted,
+                rejected,
+            )
         }
         "composite" => {
             let mut ws = FrgCompositeWorkspace::new(&m.full, &FrgCompositeConfig::default(), None)?;
             let o = ws.integrate_observed(&m.full, (0., m.tf), &m.y, &cfg, &schedule)?;
-            counters = o.observed.counters;
-            accepted = counters.accepted_steps as usize;
-            rejected = counters.rejected_steps as usize;
-            attempts = accepted + rejected;
-            message = o.observed.message;
-            if o.observed.success {
-                status = "success";
-                states = o.observed.y;
-            }
-            extra = json!({"diagnostics":o.diagnostics,"current_w":o.current_w_stats});
+            let counters = o.observed.counters;
+            let accepted = counters.accepted_steps as usize;
+            let rejected = counters.rejected_steps as usize;
+            let attempts = accepted + rejected;
+            let (status, states) = if o.observed.success {
+                ("success", o.observed.y)
+            } else {
+                ("incomplete", vec![])
+            };
+            let extra = json!({"diagnostics":o.diagnostics,"current_w":o.current_w_stats});
+            (
+                states,
+                counters,
+                extra,
+                status,
+                o.observed.message,
+                attempts,
+                accepted,
+                rejected,
+            )
         }
         "dopri5" => {
             let o = integrate_dopri5_observed(
@@ -451,19 +475,25 @@ fn adaptive(name: &str, arm: &str, rtol: f64) -> R<Value> {
                 },
                 &schedule,
             )?;
-            counters = o.observed.counters;
-            attempts = o.attempts;
-            accepted = o.accepted_steps;
-            rejected = o.rejected_steps;
-            message = o.observed.message;
-            if o.observed.success {
-                status = "success";
-                states = o.observed.y;
-            }
-            extra = json!({"fsal_reuses":o.fsal_reuses});
+            let (status, states) = if o.observed.success {
+                ("success", o.observed.y)
+            } else {
+                ("incomplete", vec![])
+            };
+            let extra = json!({"fsal_reuses":o.fsal_reuses});
+            (
+                states,
+                o.observed.counters,
+                extra,
+                status,
+                o.observed.message,
+                o.attempts,
+                o.accepted_steps,
+                o.rejected_steps,
+            )
         }
         _ => return Err("unknown arm".into()),
-    }
+    };
     let seconds = start.elapsed().as_secs_f64();
     let mut r = json!({"mode":"adaptive","case":name,"arm":arm,"rtol":rtol,"n":n,"status":status,"message":message,"attempts":attempts,"accepted":accepted,"rejected":rejected,"work":counters,"extra":extra,"reference_proxy":m.proxy,"wall_seconds":seconds});
     if status == "success" {

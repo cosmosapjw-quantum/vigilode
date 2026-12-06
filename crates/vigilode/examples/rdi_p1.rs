@@ -360,18 +360,14 @@ fn directions(y: &[f64]) -> Vec<Vec<f64>> {
             .collect(),
     ]
 }
-fn attempt(
-    m: &mut Model,
-    y: &[f64],
-    t: f64,
-    h: f64,
-) -> R<(
+type AttemptOutcome = (
     Option<Vec<f64>>,
     Option<f64>,
     Option<String>,
     WorkCounters,
     f64,
-)> {
+);
+fn attempt(m: &mut Model, y: &[f64], t: f64, h: f64) -> R<AttemptOutcome> {
     let mut ws = ImexRosenbrockWorkspace::new(y.len())?;
     let mut w = WorkCounters::default();
     let st = Instant::now();
@@ -481,11 +477,11 @@ fn run(mut m: Model) -> R<Value> {
     for _ in 0..7 {
         let (y, e, err, w, sec) = attempt(&mut m, &y0, 0., h0)?;
         setup.push(json!({"h":h0,"wrms":e,"error":err,"work":w,"seconds":sec}));
-        if let (Some(y), Some(e)) = (y, e) {
-            if e <= 1. {
-                states.push((1, h0, y));
-                break;
-            }
+        if let (Some(y), Some(e)) = (y, e)
+            && e <= 1.
+        {
+            states.push((1, h0, y));
+            break;
         }
         h0 *= 0.5;
     }
@@ -551,11 +547,11 @@ fn stencil_recheck(mut m: Model) -> R<Value> {
     let mut h0 = m.tf / 1024.;
     for _ in 0..7 {
         let (y, e, _, _, _) = attempt(&mut m, &y0, 0., h0)?;
-        if let (Some(y), Some(e)) = (y, e) {
-            if e <= 1. {
-                states.push((1, h0, y));
-                break;
-            }
+        if let (Some(y), Some(e)) = (y, e)
+            && e <= 1.
+        {
+            states.push((1, h0, y));
+            break;
         }
         h0 *= 0.5;
     }

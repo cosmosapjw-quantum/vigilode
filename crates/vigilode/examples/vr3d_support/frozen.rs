@@ -288,6 +288,10 @@ impl Workspace {
     pub fn retained_solver_bytes(&self) -> usize {
         self.lanes.iter().map(|l| l.solver.retained_bytes()).sum()
     }
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "preserve flat caller-owned slices in historical zero-alloc benchmark helper"
+    )]
     pub fn attempt(
         &mut self,
         p: &OdeProblem,
@@ -375,8 +379,8 @@ impl Workspace {
                 for k in 0..width {
                     if self.lanes[k].ok {
                         let i = first + k;
-                        for a in 0..n {
-                            let mut v = y[a];
+                        for (a, &ya) in y.iter().enumerate().take(n) {
+                            let mut v = ya;
                             let mut r = 0.;
                             for j in 0..first {
                                 v += table.a[i * table.stages + j] * self.u[j * n + a];
@@ -394,8 +398,8 @@ impl Workspace {
                         p.jvp_callback().unwrap()(t, y, x, &mut self.audit_out)?;
                         self.audit.jvp_calls += 1;
                         let tau = cfg.atol.max(cfg.rtol * safe_l2(&self.audit_rhs));
-                        for a in 0..n {
-                            self.audit_out[a] = self.audit_rhs[a] - (x[a] - hg * self.audit_out[a]);
+                        for (a, &xa) in x.iter().enumerate().take(n) {
+                            self.audit_out[a] = self.audit_rhs[a] - (xa - hg * self.audit_out[a]);
                         }
                         let r = safe_l2(&self.audit_out);
                         self.audit.checks += 1;
@@ -418,16 +422,16 @@ impl Workspace {
         for (i, u) in self.u.chunks_exact(n).enumerate() {
             let b = table.b[i];
             let e = table.e[i];
-            for a in 0..n {
-                self.y_new[a] += b * u[a];
-                self.error[a] += e * u[a];
+            for (a, &ua) in u.iter().enumerate().take(n) {
+                self.y_new[a] += b * ua;
+                self.error[a] += e * ua;
             }
         }
         if !self.y_new.iter().chain(&self.error).all(|v| v.is_finite()) {
             return Err(CoreError::NonFinite("endpoint".into()));
         }
-        for i in 0..n {
-            self.scale[i] = atol + rtol * y[i].abs().max(self.y_new[i].abs());
+        for (i, &yi) in y.iter().enumerate().take(n) {
+            self.scale[i] = atol + rtol * yi.abs().max(self.y_new[i].abs());
         }
         step_error_wrms(&self.error, &self.scale)
     }

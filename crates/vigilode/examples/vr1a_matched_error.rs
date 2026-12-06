@@ -12,7 +12,7 @@ use std::{
 use vigilode::spatial::{
     BoxTransform, DiffusionGrid, SeparableStages,
     mol::{
-        self, AllenCahn, Boundary, CartesianGrid, CartesianLaplacian, MolOperator, SphereGrid,
+        AllenCahn, Boundary, CartesianGrid, CartesianLaplacian, MolOperator, SphereGrid,
         SphereLaplacian,
     },
 };

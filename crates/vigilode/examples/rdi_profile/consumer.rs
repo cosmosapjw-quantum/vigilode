@@ -57,7 +57,7 @@ impl Config {
         if !arms.contains(&self.arm.as_str()) {
             return Err("unknown explicit API arm".into());
         }
-        if !(self.rtol.is_finite() && self.rtol > 0.0) || ![2, 12].contains(&self.q) {
+        if !(self.rtol.is_finite() && self.rtol > 0.0 && [2, 12].contains(&self.q)) {
             return Err("rtol must be positive finite; Q must be 2 or 12".into());
         }
         if self.arm == "ark43-endpoints" && self.q != 2 {
@@ -112,6 +112,10 @@ fn measured<T>(
     ))
 }
 
+#[expect(
+    clippy::large_enum_variant,
+    reason = "preserve inline stack layout in zero-allocation historical benchmark driver"
+)]
 enum State {
     Imex {
         workspace: ImexRosenbrockWorkspace,
@@ -486,7 +490,7 @@ fn run_once(
     let attempts = solution.stats.attempts;
     let accepted = solution.stats.accepted_steps;
     let rejected = solution.stats.rejected_steps;
-    let counters = solution.stats.counters.clone();
+    let counters = solution.stats.counters;
     let output_clipped = solution.stats.output_clipped_steps;
     let native_entry = solution.stats.route.entry_point;
     let driver = solution.stats.route.driver_id;
@@ -561,7 +565,7 @@ fn profile(cfg: &Config, allocation: bool) -> R<Value> {
         }
     }
     let (m, model_phase) = measured(Phase::Model, allocation, || {
-        Ok(models::make_model(&cfg.case, 0)?)
+        models::make_model(&cfg.case, 0)
     })?;
     if cfg.is_imex() && !m.supported {
         return Ok(

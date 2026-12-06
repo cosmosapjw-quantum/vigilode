@@ -86,15 +86,14 @@ fn negative_control_perturbed_tableau_rejected() {
 #[test]
 fn vg1_vg2_transpose_stage_budget_monotonic_and_zero_alloc() {
     let mut beta = [[0.0; 6]; 6];
-    for i in 1..6 {
-        for j in 0..i {
-            beta[i][j] =
-                ARK4_3_6L2SA_TABLEAU.a_imp[i][j].abs() + ARK4_3_6L2SA_TABLEAU.a_exp[i][j].abs();
+    for (i, row) in beta.iter_mut().enumerate().skip(1) {
+        for (j, slot) in row.iter_mut().enumerate().take(i) {
+            *slot = ARK4_3_6L2SA_TABLEAU.a_imp[i][j].abs() + ARK4_3_6L2SA_TABLEAU.a_exp[i][j].abs();
         }
     }
     let mut b_err = [0.0; 6];
-    for i in 0..6 {
-        b_err[i] = ARK4_3_6L2SA_TABLEAU.b[i] - ARK4_3_6L2SA_TABLEAU.b_hat[i];
+    for (i, slot) in b_err.iter_mut().enumerate() {
+        *slot = ARK4_3_6L2SA_TABLEAU.b[i] - ARK4_3_6L2SA_TABLEAU.b_hat[i];
     }
     let cost = [1.0; 6];
 

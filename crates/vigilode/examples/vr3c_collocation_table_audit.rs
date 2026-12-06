@@ -67,8 +67,8 @@ fn tree(t: &Value, table: &Frozen) -> Vec<I> {
         let mut out = vec![p(1.); 13];
         for c in ch {
             let v = tree(c, table);
-            for i in 0..13 {
-                out[i] = times(out[i], dot(&table.a[i].map(p), &v));
+            for (i, slot) in out.iter_mut().enumerate().take(13) {
+                *slot = times(*slot, dot(&table.a[i].map(p), &v));
             }
         }
         out
@@ -228,10 +228,10 @@ fn audit(table: Frozen) -> Value {
     for i in 0..13 {
         let mut y = [1., 0.25];
         let mut z = [0.; 2];
-        for l in 0..i {
+        for (l, kl) in k.iter().enumerate().take(i) {
             for r in 0..2 {
-                y[r] += table.a[i][l] * k[l][r];
-                z[r] += table.g[i][l] * k[l][r];
+                y[r] += table.a[i][l] * kl[r];
+                z[r] += table.g[i][l] * kl[r];
             }
         }
         let rhs = [

@@ -68,15 +68,6 @@ fn measure<T>(f: impl FnOnce() -> T) -> (T, Value) {
         json!({"requests":ALLOC.load(Ordering::Relaxed),"requested_bytes":BYTES.load(Ordering::Relaxed),"callback_interval_requests":CALLBACK_ALLOC.load(Ordering::Relaxed)}),
     )
 }
-fn call<T>(f: impl FnOnce() -> T) -> T {
-    if !TRACK.load(Ordering::Relaxed) {
-        return f();
-    }
-    let n = ALLOC.load(Ordering::Relaxed);
-    let r = f();
-    CALLBACK_ALLOC.fetch_add(ALLOC.load(Ordering::Relaxed) - n, Ordering::Relaxed);
-    r
-}
 fn floats(c: &Value, k: &str) -> Vec<f64> {
     c[k].as_array()
         .unwrap()

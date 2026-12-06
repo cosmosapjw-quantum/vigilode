@@ -117,13 +117,15 @@ fn op(c: &Value) -> Arc<dyn MolOperator> {
         Arc::new(CartesianLaplacian::new(g, &d).unwrap())
     }
 }
+type LinearAction = Arc<dyn Fn(&[f64], &mut [f64]) + Send + Sync>;
+
 fn problem(c: &Value) -> OdeProblem {
     let id = c["id"].as_str().unwrap();
-    if !c.get("matrix").is_some() {
+    if c.get("matrix").is_none() {
         return mol::ode_problem(op(c)).unwrap();
     }
     let n = c["n"].as_u64().unwrap() as usize;
-    let action: Arc<dyn Fn(&[f64], &mut [f64]) + Send + Sync> = match id {
+    let action: LinearAction = match id {
         "stiff" => {
             let d = floats(c, "rates");
             Arc::new(move |y, o| {

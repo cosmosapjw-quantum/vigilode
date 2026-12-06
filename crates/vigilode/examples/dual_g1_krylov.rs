@@ -220,7 +220,14 @@ impl S04Grid {
             row.sort_by_key(|x| x.0);
             rows.push(row);
             diag.push(-total);
-            y0.push(0.1 + bump + if parity % 2 == 0 { 0.03 } else { -0.03 });
+            y0.push(
+                0.1 + bump
+                    + if parity.is_multiple_of(2) {
+                        0.03
+                    } else {
+                        -0.03
+                    },
+            );
             q.push(if q_scale == 0.0 {
                 0.0
             } else if coord(i, 0) < shape[0] / 2 {
@@ -703,8 +710,8 @@ impl AnalyticModel {
     fn rhs(&self, y: &[f64], out: &mut [f64]) {
         for i in 0..self.n {
             let mut s = 0.0;
-            for j in 0..self.n {
-                s += self.a[i][j] * y[j];
+            for (j, &yj) in y.iter().enumerate().take(self.n) {
+                s += self.a[i][j] * yj;
             }
             out[i] = s + self.b[i];
             if self.quadratic {
@@ -716,12 +723,12 @@ impl AnalyticModel {
     fn jvp(&self, y: &[f64], v: &[f64], out: &mut [f64]) {
         for i in 0..self.n {
             let mut s = 0.0;
-            for j in 0..self.n {
+            for (j, &vj) in v.iter().enumerate().take(self.n) {
                 let mut aij = self.a[i][j];
                 if self.quadratic && i == j {
                     aij += 2.0 * y[i];
                 }
-                s += aij * v[j];
+                s += aij * vj;
             }
             out[i] = s;
         }
@@ -732,6 +739,12 @@ impl AnalyticModel {
 // Unified case builder (non-holdout training cases ONLY)
 // ---------------------------------------------------------------------------
 
+type TimeDerivCallback = Arc<dyn Fn(f64, &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync>;
+
+#[expect(
+    clippy::large_enum_variant,
+    reason = "preserve inline stack layout in zero-allocation historical benchmark driver"
+)]
 enum CaseSpec {
     S04(Arc<S04Grid>),
     GTrain(Arc<GTrainModel>),
@@ -851,9 +864,7 @@ impl CaseSpec {
                 let mj = Arc::clone(m);
                 let mt = Arc::clone(m);
                 let auto = m.is_autonomous();
-                let df_dt_cb: Option<
-                    Arc<dyn Fn(f64, &[f64], &mut [f64]) -> CoreResult<()> + Send + Sync>,
-                > = if auto {
+                let df_dt_cb: Option<TimeDerivCallback> = if auto {
                     None
                 } else {
                     Some(Arc::new(move |t: f64, y: &[f64], out: &mut [f64]| {

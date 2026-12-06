@@ -1,0 +1,169 @@
+{
+  "schema": "vigilode.release-blockers-result.v1",
+  "unit": "VIGILODE-REL-BLOCKERS-20261206",
+  "date": "2026-12-06",
+  "timezone": "Asia/Seoul",
+  "baseline_commit": "341a1239222d17721e319c39c9abda23196a4f6d",
+  "baseline_tree": "fd3f0ae872195f2dd7a41acabc050e6d78746e8b",
+  "baseline_closeout_authority": "/home/cosmosapjw/vigilode-preserved/20261206-frg-release/PUBLISHED_CLOSEOUT.json",
+  "branch": "research/vigilode-release-blockers-20261206",
+  "status": "COMPLETE_FINITE_BLOCKER_UNIT_RELEASE_HOLD",
+  "package_version": "0.3.0-exp.2",
+  "official_release": "HOLD",
+  "original_G0_achieved": false,
+  "production_default_changed": false,
+  "official_tag_or_release_created": false,
+  "new_mutation_wave_opened": false,
+  "no_wave07": true,
+  "immutable_protected_files_verified": {
+    "checked_count": 38,
+    "all_match": true,
+    "vigilode_bench_byte_identical": true,
+    "prior_frg_cache_raw_untouched": true,
+    "frozen_mol_tests_and_operators_untouched": true,
+    "legacy_source_pin_g3_h2_untouched": true
+  },
+  "lane_a_release_engineering": {
+    "status": "PASS",
+    "baseline_unique_diagnostics": 323,
+    "baseline_printed_diagnostics": 389,
+    "baseline_files_with_diagnostics": 69,
+    "authoritative_clippy_gate": "cargo clippy -p vigilode -p rodas5p-core --all-targets --locked --no-deps -- -D warnings",
+    "authoritative_clippy_exit_code": 0,
+    "remaining_all_targets_diagnostics": 0,
+    "added_allow_attributes": 0,
+    "peers_rs_decimal_literals_token_identical": true,
+    "peers_rs_decimal_literal_count": 458,
+    "format_4pkg": "PASS",
+    "rustdoc_d_warnings": "PASS",
+    "polynomial_events_consumer": "PASS",
+    "independent_bench_locked_tests_passed": 58,
+    "summary_artifact": "engineering/CLIPPY_REPAIR_SUMMARY.json"
+  },
+  "lane_b_coverage_and_provenance": {
+    "full_normal_coverage": "INCOMPLETE",
+    "full_ignored_coverage": "INCOMPLETE",
+    "spatial_adjoint_contracts": {
+      "source_owned_primal_replay_portfolio_standalone_measurement_s": 2.817944,
+      "source_owned_primal_replay_portfolio_standalone_dev_s": 23.8492,
+      "per_grid_measurement_sphere512_s": 2.4637,
+      "per_grid_solve_heap_allocations": 0,
+      "dev_58_test_cumulative_lower_bound_s": 676.99,
+      "dev_58_test_per_test_timeouts": 11,
+      "diagnosis": "No hang in source_owned_primal_replay_portfolio; 300s full-binary timeout caused by cumulative unoptimized dev runtime across 58 tests (10 heavy portfolio tests >45s each) plus 175.9 MB stdout."
+    },
+    "c5_measured_crossover_paired_interleaved": {
+      "static_fact": "run() loop while sess.state().t < t_end lacks an attempt guard.",
+      "empirical_cells_probed": 36,
+      "completed_ok_cells": 28,
+      "timed_out_15s_cells": 6,
+      "early_linear_solve_error_cells": 2,
+      "any_stagnation_t_plus_hh_eq_t_observed": false,
+      "n800_par6_early_stop_reason": "LinearSolve(\"GMRES exhausted 600 Arnoldi vectors\") at t=0.4548 (indep) and t=0.4783 (r10)",
+      "diagnosis": "Zero t+hh==t stagnation or infinite loop; timeout driven by unpreconditioned Krylov / dense O(n^3) cost at n=400,800 over 9 repetitions plus GMRES(600) exhaustion at n=800."
+    },
+    "source_pins": {
+      "vr2a_no_repin_preserved": true,
+      "legacy_g3_h2_modified": false,
+      "provenance_verify_exit_code": 0,
+      "worktree_subset_16_files_changed_4720040_to_341a123": 0,
+      "full_repo_files_changed_4720040_to_341a123": 450,
+      "crates_files_changed_4720040_to_341a123": 28,
+      "migration_proposal_status": "PROPOSED_AWAITING_EXPLICIT_OWNER_APPROVAL",
+      "artifacts": [
+        "source_pins/PROVENANCE_VERIFY.json",
+        "source_pins/EPOCH_MIGRATION_SPEC.json",
+        "source_pins/EPOCH_MIGRATION_PROPOSAL_KO.md"
+      ]
+    },
+    "artifacts": [
+      "coverage_and_provenance/COVERAGE_DECOMPOSITION_RESULT.json",
+      "coverage_and_provenance/COVERAGE_REPORT_KO.md"
+    ]
+  },
+  "lane_c_numerical_and_cost": {
+    "frozen_mol_shipped_status": {
+      "mol_cartesian_c1": "FAIL_PRESERVED",
+      "mol_reaction_c7": "FAIL_PRESERVED",
+      "mol_sphere_c2": "FAIL_PRESERVED"
+    },
+    "spatial_candidate_study": {
+      "deterministic_payload_sha256": "13edcc6b8015352adaca3067d88acd65f29b071d30786ccc581fab8cff29cade",
+      "frozen_sampled_band_preserved": true,
+      "continuous_band_substitution": false,
+      "r1_cartesian_spectral_uniqueness_verified": true,
+      "r2_cartesian_uniform_w_dirichlet_green_defect": 1.0,
+      "r2_cartesian_sbp_c1_pass": "11/11 (min_order=2.512710)",
+      "r2_cartesian_sbp_c7_pass": "5/5 (min_order=2.496381)",
+      "r1_sphere_sinc_scaled_y20_band_order": 1.529384,
+      "r2_sphere_fv4_band_pass": "5/5 (min_order=3.494864)",
+      "r2_sphere_fv4_y11_pole_pass": "[0.9805, 0.9952, 0.9988]",
+      "r2_drop_in_compatible": false,
+      "r2_incompatibilities": [
+        "c1_secondary_eigenvectors_are_exact fails (~2.25e-2 >> 1e-10)",
+        "stencil_radius == 1 assertions fail (r=2)",
+        "certify_weighted_self_adjoint Gershgorin dominance rejects -1/12 off-diagonals despite spectral NSD",
+        "Euclidean helmholtz_cg blows up 4.36x-5.19x on Dirichlet SBP vs W-weighted CG 1.08x-1.19x; c4_c5_c6_reaction checks uniform cell_volume",
+        "LineTridiagonalPreconditioner becomes indefinite (lambda_min = s - D/(6h^2) < 0, e.g. -681.67 at n=64, s=1)",
+        "Sphere r=2 transition face drops zonal global L2 order from ~2.0 to ~1.0"
+      ],
+      "artifacts": [
+        "numerical_and_cost/spatial_candidates/STUDY_CONTRACT.json",
+        "numerical_and_cost/spatial_candidates/SPATIAL_CANDIDATE_EVALUATION.json",
+        "numerical_and_cost/spatial_candidates/SPATIAL_OPERATOR_STUDY_KO.md"
+      ]
+    },
+    "cache_phase_probe": {
+      "admission_status": "ADMITTED",
+      "all_negative_controls_passed": true,
+      "all_semantics_bit_identical": true,
+      "baseline_evo_wave06_sha256": "1f9b0e0b3bd552791f6ab7acb257df7c579421d85b48105dceac839e860ba243",
+      "probe_evo_wave06_sha256": "537515771f913b748575eb452c489f984e5b70948b12bd1158fd5f2ae799fae0",
+      "cells": 12,
+      "blocks": 7,
+      "batch_k": 64,
+      "CACHE_WIN": 9,
+      "CACHE_REGRESSION": 0,
+      "NOISE_OR_NEUTRAL": 3,
+      "min_S": 1.0142062517953674,
+      "max_S": 1.048261698273389,
+      "regression_target_1_C3_n32_m1_lift1_reuse_S": 1.019374,
+      "regression_target_2_C2_n32_m16_lift0_fresh_S": 1.030143,
+      "null_control_m0_C2_n32_m0_lift0_fresh_S": 1.025672,
+      "output_commit_speedup_range_m_ge_1": "3.30x-5.84x",
+      "dominant_end_to_end_bottleneck": "Phase A outward directed-rounding interval verification (consumer_eval_load_ns = 62%-96% of total time for m >= 1)",
+      "prior_48cell_campaign_preserved": true,
+      "artifacts": [
+        "numerical_and_cost/cache_phase_probe/PROBE_PLAN.json",
+        "numerical_and_cost/cache_phase_probe/PHASE_PROBE_RESULT.json",
+        "numerical_and_cost/cache_phase_probe/CACHE_PHASE_FINDINGS_KO.md"
+      ]
+    }
+  },
+  "primary_verification_suite": {
+    "all_passed": true,
+    "passed_commands": 14,
+    "total_commands": 14,
+    "vigilode_bench_tests_passed": 58,
+    "dense_cache_regressions_passed": 5,
+    "merged_hook_negative_control_verified": true,
+    "index_artifact": "native/COMMAND_INDEX.json"
+  },
+  "independent_review": {
+    "status": "COMPLETE_SINGLE_COMPLEMENTARY_REVIEW_AND_SINGLE_FIX_PASS",
+    "initial_verdict": "CHANGES_REQUIRED",
+    "blocking_findings_closed": ["BF-01", "BF-02"],
+    "official_release_recommendation": "HOLD",
+    "artifacts": [
+      "review/REVIEW_RESULT.json",
+      "review/REVIEW_KO.md"
+    ]
+  },
+  "remaining_release_blockers": [
+    "Three frozen MOL finite-grid/sampled-band contracts (mol_cartesian::c1, mol_reaction::c7, mol_sphere::c2) awaiting owner architecture decision (Option A/B/C in SPATIAL_OPERATOR_STUDY_KO.md)",
+    "Two legacy source-pin contracts (ppsw1_6b::g3, ptsw2b::h2) awaiting explicit owner approval of Dual-Epoch v2 migration (Option A/B in EPOCH_MIGRATION_PROPOSAL_KO.md)",
+    "Full normal and ignored workspace coverage incomplete due to heavy dev portfolio cumulative time and c5 n=400,800 unpreconditioned GMRES cost",
+    "Original G0 qualification and production default promotion remain unsatisfied"
+  ],
+  "postcommit_closeout_authority": "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/PUBLISHED_CLOSEOUT.json"
+}

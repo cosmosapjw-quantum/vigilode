@@ -84,13 +84,8 @@ fn floats(c: &Value, k: &str) -> Vec<f64> {
         .map(|x| x.as_f64().unwrap())
         .collect()
 }
-fn ints(c: &Value, k: &str) -> Vec<usize> {
-    c[k].as_array()
-        .unwrap()
-        .iter()
-        .map(|x| x.as_u64().unwrap() as usize)
-        .collect()
-}
+type LinearAction = Arc<dyn Fn(&[f64], &mut [f64]) + Send + Sync>;
+
 fn problem(c: &Value) -> OdeProblem {
     let id = c["id"].as_str().unwrap();
     if id == "coupled" || id == "stiff_coupled" {
@@ -120,7 +115,7 @@ fn problem(c: &Value) -> OdeProblem {
         .unwrap();
     }
     let n = c["n"].as_u64().unwrap() as usize;
-    let action: Arc<dyn Fn(&[f64], &mut [f64]) + Send + Sync> = match id {
+    let action: LinearAction = match id {
         "stiff" => {
             let d = floats(c, "rates");
             Arc::new(move |y, o| {
@@ -389,8 +384,8 @@ impl Peer {
             l.rhs.fill(0.);
             l.theta.fill(0.);
             for j in 0..6 {
-                for k in 0..anchor.len() {
-                    let d = self.y[j][k] - anchor[k];
+                for (k, &ak) in anchor.iter().enumerate() {
+                    let d = self.y[j][k] - ak;
                     l.theta[k] += th[6 * i + j] * d;
                     l.rhs[k] += hh[6 * i + j] * d + h * a[6 * i + j] * self.f[j][k];
                 }
@@ -439,10 +434,10 @@ impl Peer {
         let mut failure = None;
         for l in &mut self.lanes {
             w.accumulate(l.work);
-            if let Some(e) = l.err.take() {
-                if failure.is_none() || matches!(e, CoreError::FatalCallback(_)) {
-                    failure = Some(e)
-                }
+            if let Some(e) = l.err.take()
+                && (failure.is_none() || matches!(e, CoreError::FatalCallback(_)))
+            {
+                failure = Some(e)
             }
         }
         if let Some(e) = failure {
@@ -450,8 +445,8 @@ impl Peer {
         }
         for i in 0..6 {
             let l = &self.lanes[i];
-            for k in 0..anchor.len() {
-                self.yn[i][k] = anchor[k] + (l.theta[k] + l.u[k]);
+            for (k, &ak) in anchor.iter().enumerate() {
+                self.yn[i][k] = ak + (l.theta[k] + l.u[k]);
             }
             if !self.yn[i].iter().all(|x| x.is_finite() && x.abs() <= 1e100) {
                 return Err(CoreError::NonFinite("peer stage magnitude".into()));
@@ -471,11 +466,11 @@ impl Peer {
                 self.audit.raw_max = self.audit.raw_max.max(norm / tau);
                 p.jvp_callback().unwrap()(t, anchor, &l.theta, &mut self.scratch)?;
                 let [th, a, hh] = &self.tab.banks[bank_index];
-                for k in 0..anchor.len() {
+                for (k, &ak) in anchor.iter().enumerate() {
                     let mut b = 0.;
                     let mut hf = 0.;
                     for j in 0..6 {
-                        b += (th[6 * i + j] + hh[6 * i + j]) * (self.y[j][k] - anchor[k]);
+                        b += (th[6 * i + j] + hh[6 * i + j]) * (self.y[j][k] - ak);
                         hf += h * a[6 * i + j] * self.f[j][k];
                     }
                     self.aux[k] = b + hf - op.hg * self.scratch[k];
@@ -485,8 +480,8 @@ impl Peer {
                 let tau0 = cfg.atol.max(cfg.rtol * safe_l2(&self.aux));
                 let mut jout = vec![0.; anchor.len()]; // audit-only, outside timing/allocation probe
                 op.apply(&self.scratch, &mut jout)?;
-                for k in 0..anchor.len() {
-                    jout[k] = self.aux[k] - jout[k];
+                for (k, slot) in jout.iter_mut().enumerate().take(anchor.len()) {
+                    *slot = self.aux[k] - *slot;
                 }
                 let e = safe_l2(&jout) / tau0;
                 self.audit.anchor_checks += 1;
@@ -494,12 +489,12 @@ impl Peer {
                 if !e.is_finite() || e > 1. {
                     self.audit.anchor_violations += 1
                 }
-                for k in 0..anchor.len() {
-                    self.scratch[k] = self.yn[i][k] - anchor[k];
+                for (k, &ak) in anchor.iter().enumerate() {
+                    self.scratch[k] = self.yn[i][k] - ak;
                 }
                 op.apply(&self.scratch, &mut jout)?;
-                for k in 0..anchor.len() {
-                    jout[k] = self.aux[k] - jout[k];
+                for (k, slot) in jout.iter_mut().enumerate().take(anchor.len()) {
+                    *slot = self.aux[k] - *slot;
                 }
                 let e = safe_l2(&jout) / tau0;
                 self.audit.rounded_anchor_max = self.audit.rounded_anchor_max.max(e);

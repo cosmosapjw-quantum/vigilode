@@ -1,3 +1,11 @@
+# Active release-blocker repair & diagnostic closeout (2026-12-06 Asia/Seoul)
+
+Read RELEASE_SSOT.json and RELEASE_SSOT.md for VIGILODE-REL-BLOCKERS-20261206. Starting from 341a1239222d17721e319c39c9abda23196a4f6d, this finite three-lane unit resolved all-target Clippy (0 diagnostics across vigilode and rodas5p-core, 14/14 primary suite PASS, 58/58 vigilode-bench PASS, 38/38 immutable pins verified), decomposed spatial_adjoint_contracts and c5 runtime bottlenecks, delivered the VR2-A-preserving Dual-Epoch v2 migration proposal, completed the 6-axis spatial operator candidate study, and executed the predeclared 12-cell K=64 cache phase-decomposition probe while keeping 20261206_frg/cache/raw/** untouched. Read research/vigilode_release/20261206_blockers/RESULT.json, REPORT_KO.md, HANDOFF_PROMPT_KO.txt, and external /home/cosmosapjw/vigilode-preserved/20261206-release-blockers/PUBLISHED_CLOSEOUT.json.
+
+Package remains 0.3.0-exp.2 and official release remains HOLD. Three frozen MOL gates, two legacy source-pin contracts (g3/h2), incomplete full normal/ignored coverage, and original G0 require explicit owner decisions before any cutover. Do not rerun completed units automatically, weaken G0/thresholds, repin g3/h2 without approval, change production defaults, open wave07, or create official tags/releases. Normal research commit/push/readback and verified preservation remain authorized.
+
+---
+
 # Active release preparation with FRG applications (2026-12-06 Asia/Seoul)
 
 Read RELEASE_SSOT.json and RELEASE_SSOT.md for VIGILODE-REL-FRG-20261206. The local full gate at 4720040 is FAIL_NOT_QUALIFIED. The finite review/repair/cache unit is complete with official release HOLD; read research/vigilode_release/20261206_frg/RESULT.json, REPORT_KO.md and the external PUBLISHED_CLOSEOUT.json named by RELEASE_SSOT. Follow HANDOFF_PROMPT_KO.txt for a newly authorized bounded release-blocker unit; do not rerun this completed unit automatically. Reuse attached completed R1–R10 evidence with exact provenance. Preserve original G0, all historical failure bytes and the three MOL finite-grid blockers. No automatic wave07, solver-default promotion or official tag/release. Normal research commit/push/readback and preservation remain authorized.

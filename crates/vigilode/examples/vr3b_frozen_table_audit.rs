@@ -52,8 +52,8 @@ fn tree(t: &Value) -> Vec<I> {
         let mut out = vec![p(1.); table::N];
         for c in ch {
             let v = tree(c);
-            for i in 0..table::N {
-                out[i] = times(out[i], dot(&table::ALPHA[i].map(p), &v));
+            for (i, slot) in out.iter_mut().enumerate().take(table::N) {
+                *slot = times(*slot, dot(&table::ALPHA[i].map(p), &v));
             }
         }
         out
@@ -226,10 +226,10 @@ fn main() {
     for i in 0..table::N {
         let mut y = [1., 0.25];
         let mut z = [0.; 2];
-        for l in 0..i {
+        for (l, kl) in k.iter().enumerate().take(i) {
             for r in 0..2 {
-                y[r] += table::ALPHA[i][l] * k[l][r];
-                z[r] += table::GAMMA[i][l] * k[l][r];
+                y[r] += table::ALPHA[i][l] * kl[r];
+                z[r] += table::GAMMA[i][l] * kl[r];
             }
         }
         let rhs = [

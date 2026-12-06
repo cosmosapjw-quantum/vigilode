@@ -1,0 +1,1043 @@
+{
+  "schema": "vigilode.release-blockers.provenance-verify.v1",
+  "unit": "VIGILODE-REL-BLOCKERS-20261206",
+  "recorded_utc": "2026-12-06T02:16:27.346369+00:00",
+  "repo_path": "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206",
+  "repo_head_commit": "341a1239222d17721e319c39c9abda23196a4f6d",
+  "repo_head_tree": "fd3f0ae872195f2dd7a41acabc050e6d78746e8b",
+  "python_version": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "native_cargo_executed": false,
+  "source_mutations": false,
+  "vr2a_no_repin_preserved": true,
+  "legacy_g3_h2_modified": false,
+  "semantic_equivalence_claimed": false,
+  "ci_or_release_pass_claimed": false,
+  "provenance_verification": {
+    "argv": [
+      "python3",
+      "research/vigilode_release/20261206_frg/source_pins/verify_source_baseline.py",
+      "--repo",
+      "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206",
+      "--scope",
+      "provenance"
+    ],
+    "cwd": "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206",
+    "scope": "provenance",
+    "started_at_utc": "2026-12-06T02:16:26.697304+00:00",
+    "ended_at_utc": "2026-12-06T02:16:26.844478+00:00",
+    "elapsed_seconds": 0.147165,
+    "exit_code": 0,
+    "stdout_bytes": 9231,
+    "stdout_sha256": "d60bcc501138f8621637b580cd2f66e9d48afcea45d42da8e5bb519cc5d8397e",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": "",
+    "stdout": "{\n  \"scope\": \"provenance\",\n  \"selected_source_commit\": \"472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a\",\n  \"provenance_checks_satisfied\": true,\n  \"worktree_identity_checks_satisfied\": true,\n  \"selected_files\": [\n    {\n      \"path\": \"crates/rodas5p-integrators/src/sequential.rs\",\n      \"expected_sha256\": \"3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs\",\n      \"expected_sha256\": \"b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/collective_rodas5p.rs\",\n      \"expected_sha256\": \"9e84ec5cd53496c2951a91c418b76069384fbfb48d0e3bc5a94fcb5d0aadd7b3\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"9e84ec5cd53496c2951a91c418b76069384fbfb48d0e3bc5a94fcb5d0aadd7b3\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/candidates.rs\",\n      \"expected_sha256\": \"d54dea3159cdf8a34d61e920e838152d1ec2074b29fcb5835f829841fbb6562b\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"d54dea3159cdf8a34d61e920e838152d1ec2074b29fcb5835f829841fbb6562b\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/problem.rs\",\n      \"expected_sha256\": \"339fc0387ea9540d8e34598153c4cd5473e5bff74332d0cd28e60d93adec23a5\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"339fc0387ea9540d8e34598153c4cd5473e5bff74332d0cd28e60d93adec23a5\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/parallel.rs\",\n      \"expected_sha256\": \"b1216fcb5a5352a0f51422d089caa9343cda1d13fefbf94146b1b171b8431d92\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"b1216fcb5a5352a0f51422d089caa9343cda1d13fefbf94146b1b171b8431d92\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/adaptive.rs\",\n      \"expected_sha256\": \"ce14696acdc134a45a250b5e4c83806c20914502e71940d044513f4a430eb9e4\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"ce14696acdc134a45a250b5e4c83806c20914502e71940d044513f4a430eb9e4\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/integrate.rs\",\n      \"expected_sha256\": \"522c1bebae62bf979ea39f478d6b8b72716672ecb8c583b0ef64fdd24f347a00\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"522c1bebae62bf979ea39f478d6b8b72716672ecb8c583b0ef64fdd24f347a00\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/tests/unified_candidate_contracts.rs\",\n      \"expected_sha256\": \"4229c08c483ce777c61772e8af0319c2e56d7b1c7d48db91720ac3c001f0d277\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"4229c08c483ce777c61772e8af0319c2e56d7b1c7d48db91720ac3c001f0d277\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-core/src/coefficients.rs\",\n      \"expected_sha256\": \"fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-core/src/norms.rs\",\n      \"expected_sha256\": \"0449f885b8f7d157b0cf7c062cf367cb8dbaa1d0a94d59663d513b2fef834209\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"0449f885b8f7d157b0cf7c062cf367cb8dbaa1d0a94d59663d513b2fef834209\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-core/src/work.rs\",\n      \"expected_sha256\": \"8e45d23ac8d07bf2d7fa857a94e57453807c6832711363b627c8376ea0f899f0\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"8e45d23ac8d07bf2d7fa857a94e57453807c6832711363b627c8376ea0f899f0\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/ptsw2b.rs\",\n      \"expected_sha256\": \"49fcccf7ac9670717640a7479aa96fa1a072b5c79cf92c981f852319c9578202\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"49fcccf7ac9670717640a7479aa96fa1a072b5c79cf92c981f852319c9578202\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/tests/ptsw2b_contracts.rs\",\n      \"expected_sha256\": \"a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/lib.rs\",\n      \"expected_sha256\": \"cf722a1d8b3b8c70e50e84063c4d8590d2e194c15d7580476fc54e8a68e2c34f\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"cf722a1d8b3b8c70e50e84063c4d8590d2e194c15d7580476fc54e8a68e2c34f\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/tests/ppsw1_6b_contracts.rs\",\n      \"expected_sha256\": \"d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    }\n  ],\n  \"legacy_original_tests\": [\n    {\n      \"path\": \"crates/rodas5p-integrators/tests/ppsw1_6b_contracts.rs\",\n      \"preserved_snapshot_matches\": true,\n      \"legacy_native_test_unchanged\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/tests/ptsw2b_contracts.rs\",\n      \"preserved_snapshot_matches\": true,\n      \"legacy_native_test_unchanged\": true\n    }\n  ],\n  \"legacy_blob_matches\": [\n    {\n      \"path\": \"crates/rodas5p-integrators/src/sequential.rs\",\n      \"old_blob\": \"1e5e94d7b02e6846bc425036981cb2169a7c0efb\",\n      \"old_commit\": \"1403e1082c3a8d0d52d33a85924791238460b9d6\",\n      \"old_hash_matches\": true,\n      \"preserved_blob_matches\": true,\n      \"old_commit_is_ancestor\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs\",\n      \"old_blob\": \"8c389ca973568402125b48e5574304d31640e9d2\",\n      \"old_commit\": \"1d421b17dec522e4cc39d9d57b81ba9bd7cf4223\",\n      \"old_hash_matches\": true,\n      \"preserved_blob_matches\": true,\n      \"old_commit_is_ancestor\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/problem.rs\",\n      \"old_blob\": \"eebdd1e077d5887ebc7b6b5b12b5215ef3c4e797\",\n      \"old_commit\": \"ad10357ad915332740fb69e8a9af6cccdf642f5a\",\n      \"old_hash_matches\": true,\n      \"preserved_blob_matches\": true,\n      \"old_commit_is_ancestor\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/integrate.rs\",\n      \"old_blob\": \"02282136fb16376406a92de360596a36a965d6ce\",\n      \"old_commit\": \"3e450ad9be7409047284814f98cd34409c02acf6\",\n      \"old_hash_matches\": true,\n      \"preserved_blob_matches\": true,\n      \"old_commit_is_ancestor\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-core/src/norms.rs\",\n      \"old_blob\": \"1e8b3c844d7ccbc7bbde221fa7379ee1d79a4aa5\",\n      \"old_commit\": \"58acfeba309d551df9dbbb7079eeb6d25910e02b\",\n      \"old_hash_matches\": true,\n      \"preserved_blob_matches\": true,\n      \"old_commit_is_ancestor\": true\n    }\n  ],\n  \"legacy_lib_allowlist_historical_hash_reproduced\": true,\n  \"legacy_lib_allowlist_still_fails_on_selected_baseline\": true,\n  \"legacy_regular_pin_mismatches_on_selected_baseline\": [\n    \"crates/rodas5p-integrators/src/sequential.rs\",\n    \"crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs\",\n    \"crates/rodas5p-integrators/src/problem.rs\",\n    \"crates/rodas5p-integrators/src/integrate.rs\",\n    \"crates/rodas5p-core/src/norms.rs\"\n  ],\n  \"legacy_gate_status\": \"FAIL_PRESERVED\",\n  \"native_tests_executed\": false,\n  \"source_mutations\": false,\n  \"semantic_equivalence_claim\": false,\n  \"policy_transition\": \"UNRESOLVED_NOT_APPLIED\"\n}\n\n",
+    "parsed_output": {
+      "scope": "provenance",
+      "selected_source_commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+      "provenance_checks_satisfied": true,
+      "worktree_identity_checks_satisfied": true,
+      "selected_files": [
+        {
+          "path": "crates/rodas5p-integrators/src/sequential.rs",
+          "expected_sha256": "3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+          "expected_sha256": "b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/collective_rodas5p.rs",
+          "expected_sha256": "9e84ec5cd53496c2951a91c418b76069384fbfb48d0e3bc5a94fcb5d0aadd7b3",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "9e84ec5cd53496c2951a91c418b76069384fbfb48d0e3bc5a94fcb5d0aadd7b3",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/candidates.rs",
+          "expected_sha256": "d54dea3159cdf8a34d61e920e838152d1ec2074b29fcb5835f829841fbb6562b",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "d54dea3159cdf8a34d61e920e838152d1ec2074b29fcb5835f829841fbb6562b",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/problem.rs",
+          "expected_sha256": "339fc0387ea9540d8e34598153c4cd5473e5bff74332d0cd28e60d93adec23a5",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "339fc0387ea9540d8e34598153c4cd5473e5bff74332d0cd28e60d93adec23a5",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/parallel.rs",
+          "expected_sha256": "b1216fcb5a5352a0f51422d089caa9343cda1d13fefbf94146b1b171b8431d92",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "b1216fcb5a5352a0f51422d089caa9343cda1d13fefbf94146b1b171b8431d92",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/adaptive.rs",
+          "expected_sha256": "ce14696acdc134a45a250b5e4c83806c20914502e71940d044513f4a430eb9e4",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "ce14696acdc134a45a250b5e4c83806c20914502e71940d044513f4a430eb9e4",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/integrate.rs",
+          "expected_sha256": "522c1bebae62bf979ea39f478d6b8b72716672ecb8c583b0ef64fdd24f347a00",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "522c1bebae62bf979ea39f478d6b8b72716672ecb8c583b0ef64fdd24f347a00",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/tests/unified_candidate_contracts.rs",
+          "expected_sha256": "4229c08c483ce777c61772e8af0319c2e56d7b1c7d48db91720ac3c001f0d277",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "4229c08c483ce777c61772e8af0319c2e56d7b1c7d48db91720ac3c001f0d277",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-core/src/coefficients.rs",
+          "expected_sha256": "fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-core/src/norms.rs",
+          "expected_sha256": "0449f885b8f7d157b0cf7c062cf367cb8dbaa1d0a94d59663d513b2fef834209",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "0449f885b8f7d157b0cf7c062cf367cb8dbaa1d0a94d59663d513b2fef834209",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-core/src/work.rs",
+          "expected_sha256": "8e45d23ac8d07bf2d7fa857a94e57453807c6832711363b627c8376ea0f899f0",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "8e45d23ac8d07bf2d7fa857a94e57453807c6832711363b627c8376ea0f899f0",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/ptsw2b.rs",
+          "expected_sha256": "49fcccf7ac9670717640a7479aa96fa1a072b5c79cf92c981f852319c9578202",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "49fcccf7ac9670717640a7479aa96fa1a072b5c79cf92c981f852319c9578202",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/tests/ptsw2b_contracts.rs",
+          "expected_sha256": "a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/lib.rs",
+          "expected_sha256": "cf722a1d8b3b8c70e50e84063c4d8590d2e194c15d7580476fc54e8a68e2c34f",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "cf722a1d8b3b8c70e50e84063c4d8590d2e194c15d7580476fc54e8a68e2c34f",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/tests/ppsw1_6b_contracts.rs",
+          "expected_sha256": "d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        }
+      ],
+      "legacy_original_tests": [
+        {
+          "path": "crates/rodas5p-integrators/tests/ppsw1_6b_contracts.rs",
+          "preserved_snapshot_matches": true,
+          "legacy_native_test_unchanged": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/tests/ptsw2b_contracts.rs",
+          "preserved_snapshot_matches": true,
+          "legacy_native_test_unchanged": true
+        }
+      ],
+      "legacy_blob_matches": [
+        {
+          "path": "crates/rodas5p-integrators/src/sequential.rs",
+          "old_blob": "1e5e94d7b02e6846bc425036981cb2169a7c0efb",
+          "old_commit": "1403e1082c3a8d0d52d33a85924791238460b9d6",
+          "old_hash_matches": true,
+          "preserved_blob_matches": true,
+          "old_commit_is_ancestor": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+          "old_blob": "8c389ca973568402125b48e5574304d31640e9d2",
+          "old_commit": "1d421b17dec522e4cc39d9d57b81ba9bd7cf4223",
+          "old_hash_matches": true,
+          "preserved_blob_matches": true,
+          "old_commit_is_ancestor": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/problem.rs",
+          "old_blob": "eebdd1e077d5887ebc7b6b5b12b5215ef3c4e797",
+          "old_commit": "ad10357ad915332740fb69e8a9af6cccdf642f5a",
+          "old_hash_matches": true,
+          "preserved_blob_matches": true,
+          "old_commit_is_ancestor": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/integrate.rs",
+          "old_blob": "02282136fb16376406a92de360596a36a965d6ce",
+          "old_commit": "3e450ad9be7409047284814f98cd34409c02acf6",
+          "old_hash_matches": true,
+          "preserved_blob_matches": true,
+          "old_commit_is_ancestor": true
+        },
+        {
+          "path": "crates/rodas5p-core/src/norms.rs",
+          "old_blob": "1e8b3c844d7ccbc7bbde221fa7379ee1d79a4aa5",
+          "old_commit": "58acfeba309d551df9dbbb7079eeb6d25910e02b",
+          "old_hash_matches": true,
+          "preserved_blob_matches": true,
+          "old_commit_is_ancestor": true
+        }
+      ],
+      "legacy_lib_allowlist_historical_hash_reproduced": true,
+      "legacy_lib_allowlist_still_fails_on_selected_baseline": true,
+      "legacy_regular_pin_mismatches_on_selected_baseline": [
+        "crates/rodas5p-integrators/src/sequential.rs",
+        "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+        "crates/rodas5p-integrators/src/problem.rs",
+        "crates/rodas5p-integrators/src/integrate.rs",
+        "crates/rodas5p-core/src/norms.rs"
+      ],
+      "legacy_gate_status": "FAIL_PRESERVED",
+      "native_tests_executed": false,
+      "source_mutations": false,
+      "semantic_equivalence_claim": false,
+      "policy_transition": "UNRESOLVED_NOT_APPLIED"
+    }
+  },
+  "worktree_verification": {
+    "argv": [
+      "python3",
+      "research/vigilode_release/20261206_frg/source_pins/verify_source_baseline.py",
+      "--repo",
+      "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206",
+      "--scope",
+      "worktree"
+    ],
+    "cwd": "/home/cosmosapjw/worktrees/vigilode-release-blockers-20261206",
+    "scope": "worktree",
+    "started_at_utc": "2026-12-06T02:16:26.844583+00:00",
+    "ended_at_utc": "2026-12-06T02:16:26.988146+00:00",
+    "elapsed_seconds": 0.143557,
+    "exit_code": 0,
+    "stdout_bytes": 9229,
+    "stdout_sha256": "86d6a92b06198c5dad1d99984675cf2f076f7a5baf172a123ec0b4a4d33542d5",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": "",
+    "stdout": "{\n  \"scope\": \"worktree\",\n  \"selected_source_commit\": \"472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a\",\n  \"provenance_checks_satisfied\": true,\n  \"worktree_identity_checks_satisfied\": true,\n  \"selected_files\": [\n    {\n      \"path\": \"crates/rodas5p-integrators/src/sequential.rs\",\n      \"expected_sha256\": \"3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs\",\n      \"expected_sha256\": \"b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/collective_rodas5p.rs\",\n      \"expected_sha256\": \"9e84ec5cd53496c2951a91c418b76069384fbfb48d0e3bc5a94fcb5d0aadd7b3\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"9e84ec5cd53496c2951a91c418b76069384fbfb48d0e3bc5a94fcb5d0aadd7b3\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/candidates.rs\",\n      \"expected_sha256\": \"d54dea3159cdf8a34d61e920e838152d1ec2074b29fcb5835f829841fbb6562b\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"d54dea3159cdf8a34d61e920e838152d1ec2074b29fcb5835f829841fbb6562b\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/problem.rs\",\n      \"expected_sha256\": \"339fc0387ea9540d8e34598153c4cd5473e5bff74332d0cd28e60d93adec23a5\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"339fc0387ea9540d8e34598153c4cd5473e5bff74332d0cd28e60d93adec23a5\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/parallel.rs\",\n      \"expected_sha256\": \"b1216fcb5a5352a0f51422d089caa9343cda1d13fefbf94146b1b171b8431d92\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"b1216fcb5a5352a0f51422d089caa9343cda1d13fefbf94146b1b171b8431d92\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/adaptive.rs\",\n      \"expected_sha256\": \"ce14696acdc134a45a250b5e4c83806c20914502e71940d044513f4a430eb9e4\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"ce14696acdc134a45a250b5e4c83806c20914502e71940d044513f4a430eb9e4\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/integrate.rs\",\n      \"expected_sha256\": \"522c1bebae62bf979ea39f478d6b8b72716672ecb8c583b0ef64fdd24f347a00\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"522c1bebae62bf979ea39f478d6b8b72716672ecb8c583b0ef64fdd24f347a00\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/tests/unified_candidate_contracts.rs\",\n      \"expected_sha256\": \"4229c08c483ce777c61772e8af0319c2e56d7b1c7d48db91720ac3c001f0d277\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"4229c08c483ce777c61772e8af0319c2e56d7b1c7d48db91720ac3c001f0d277\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-core/src/coefficients.rs\",\n      \"expected_sha256\": \"fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-core/src/norms.rs\",\n      \"expected_sha256\": \"0449f885b8f7d157b0cf7c062cf367cb8dbaa1d0a94d59663d513b2fef834209\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"0449f885b8f7d157b0cf7c062cf367cb8dbaa1d0a94d59663d513b2fef834209\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-core/src/work.rs\",\n      \"expected_sha256\": \"8e45d23ac8d07bf2d7fa857a94e57453807c6832711363b627c8376ea0f899f0\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"8e45d23ac8d07bf2d7fa857a94e57453807c6832711363b627c8376ea0f899f0\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/ptsw2b.rs\",\n      \"expected_sha256\": \"49fcccf7ac9670717640a7479aa96fa1a072b5c79cf92c981f852319c9578202\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"49fcccf7ac9670717640a7479aa96fa1a072b5c79cf92c981f852319c9578202\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/tests/ptsw2b_contracts.rs\",\n      \"expected_sha256\": \"a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/lib.rs\",\n      \"expected_sha256\": \"cf722a1d8b3b8c70e50e84063c4d8590d2e194c15d7580476fc54e8a68e2c34f\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"cf722a1d8b3b8c70e50e84063c4d8590d2e194c15d7580476fc54e8a68e2c34f\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/tests/ppsw1_6b_contracts.rs\",\n      \"expected_sha256\": \"d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46\",\n      \"selected_blob_matches\": true,\n      \"selected_tree_matches\": true,\n      \"worktree_sha256\": \"d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46\",\n      \"worktree_matches\": true,\n      \"worktree_read_stable\": true\n    }\n  ],\n  \"legacy_original_tests\": [\n    {\n      \"path\": \"crates/rodas5p-integrators/tests/ppsw1_6b_contracts.rs\",\n      \"preserved_snapshot_matches\": true,\n      \"legacy_native_test_unchanged\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/tests/ptsw2b_contracts.rs\",\n      \"preserved_snapshot_matches\": true,\n      \"legacy_native_test_unchanged\": true\n    }\n  ],\n  \"legacy_blob_matches\": [\n    {\n      \"path\": \"crates/rodas5p-integrators/src/sequential.rs\",\n      \"old_blob\": \"1e5e94d7b02e6846bc425036981cb2169a7c0efb\",\n      \"old_commit\": \"1403e1082c3a8d0d52d33a85924791238460b9d6\",\n      \"old_hash_matches\": true,\n      \"preserved_blob_matches\": true,\n      \"old_commit_is_ancestor\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs\",\n      \"old_blob\": \"8c389ca973568402125b48e5574304d31640e9d2\",\n      \"old_commit\": \"1d421b17dec522e4cc39d9d57b81ba9bd7cf4223\",\n      \"old_hash_matches\": true,\n      \"preserved_blob_matches\": true,\n      \"old_commit_is_ancestor\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/problem.rs\",\n      \"old_blob\": \"eebdd1e077d5887ebc7b6b5b12b5215ef3c4e797\",\n      \"old_commit\": \"ad10357ad915332740fb69e8a9af6cccdf642f5a\",\n      \"old_hash_matches\": true,\n      \"preserved_blob_matches\": true,\n      \"old_commit_is_ancestor\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-integrators/src/integrate.rs\",\n      \"old_blob\": \"02282136fb16376406a92de360596a36a965d6ce\",\n      \"old_commit\": \"3e450ad9be7409047284814f98cd34409c02acf6\",\n      \"old_hash_matches\": true,\n      \"preserved_blob_matches\": true,\n      \"old_commit_is_ancestor\": true\n    },\n    {\n      \"path\": \"crates/rodas5p-core/src/norms.rs\",\n      \"old_blob\": \"1e8b3c844d7ccbc7bbde221fa7379ee1d79a4aa5\",\n      \"old_commit\": \"58acfeba309d551df9dbbb7079eeb6d25910e02b\",\n      \"old_hash_matches\": true,\n      \"preserved_blob_matches\": true,\n      \"old_commit_is_ancestor\": true\n    }\n  ],\n  \"legacy_lib_allowlist_historical_hash_reproduced\": true,\n  \"legacy_lib_allowlist_still_fails_on_selected_baseline\": true,\n  \"legacy_regular_pin_mismatches_on_selected_baseline\": [\n    \"crates/rodas5p-integrators/src/sequential.rs\",\n    \"crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs\",\n    \"crates/rodas5p-integrators/src/problem.rs\",\n    \"crates/rodas5p-integrators/src/integrate.rs\",\n    \"crates/rodas5p-core/src/norms.rs\"\n  ],\n  \"legacy_gate_status\": \"FAIL_PRESERVED\",\n  \"native_tests_executed\": false,\n  \"source_mutations\": false,\n  \"semantic_equivalence_claim\": false,\n  \"policy_transition\": \"UNRESOLVED_NOT_APPLIED\"\n}\n\n",
+    "parsed_output": {
+      "scope": "worktree",
+      "selected_source_commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+      "provenance_checks_satisfied": true,
+      "worktree_identity_checks_satisfied": true,
+      "selected_files": [
+        {
+          "path": "crates/rodas5p-integrators/src/sequential.rs",
+          "expected_sha256": "3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+          "expected_sha256": "b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/collective_rodas5p.rs",
+          "expected_sha256": "9e84ec5cd53496c2951a91c418b76069384fbfb48d0e3bc5a94fcb5d0aadd7b3",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "9e84ec5cd53496c2951a91c418b76069384fbfb48d0e3bc5a94fcb5d0aadd7b3",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/candidates.rs",
+          "expected_sha256": "d54dea3159cdf8a34d61e920e838152d1ec2074b29fcb5835f829841fbb6562b",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "d54dea3159cdf8a34d61e920e838152d1ec2074b29fcb5835f829841fbb6562b",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/problem.rs",
+          "expected_sha256": "339fc0387ea9540d8e34598153c4cd5473e5bff74332d0cd28e60d93adec23a5",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "339fc0387ea9540d8e34598153c4cd5473e5bff74332d0cd28e60d93adec23a5",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/parallel.rs",
+          "expected_sha256": "b1216fcb5a5352a0f51422d089caa9343cda1d13fefbf94146b1b171b8431d92",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "b1216fcb5a5352a0f51422d089caa9343cda1d13fefbf94146b1b171b8431d92",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/adaptive.rs",
+          "expected_sha256": "ce14696acdc134a45a250b5e4c83806c20914502e71940d044513f4a430eb9e4",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "ce14696acdc134a45a250b5e4c83806c20914502e71940d044513f4a430eb9e4",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/integrate.rs",
+          "expected_sha256": "522c1bebae62bf979ea39f478d6b8b72716672ecb8c583b0ef64fdd24f347a00",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "522c1bebae62bf979ea39f478d6b8b72716672ecb8c583b0ef64fdd24f347a00",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/tests/unified_candidate_contracts.rs",
+          "expected_sha256": "4229c08c483ce777c61772e8af0319c2e56d7b1c7d48db91720ac3c001f0d277",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "4229c08c483ce777c61772e8af0319c2e56d7b1c7d48db91720ac3c001f0d277",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-core/src/coefficients.rs",
+          "expected_sha256": "fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-core/src/norms.rs",
+          "expected_sha256": "0449f885b8f7d157b0cf7c062cf367cb8dbaa1d0a94d59663d513b2fef834209",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "0449f885b8f7d157b0cf7c062cf367cb8dbaa1d0a94d59663d513b2fef834209",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-core/src/work.rs",
+          "expected_sha256": "8e45d23ac8d07bf2d7fa857a94e57453807c6832711363b627c8376ea0f899f0",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "8e45d23ac8d07bf2d7fa857a94e57453807c6832711363b627c8376ea0f899f0",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/ptsw2b.rs",
+          "expected_sha256": "49fcccf7ac9670717640a7479aa96fa1a072b5c79cf92c981f852319c9578202",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "49fcccf7ac9670717640a7479aa96fa1a072b5c79cf92c981f852319c9578202",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/tests/ptsw2b_contracts.rs",
+          "expected_sha256": "a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/lib.rs",
+          "expected_sha256": "cf722a1d8b3b8c70e50e84063c4d8590d2e194c15d7580476fc54e8a68e2c34f",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "cf722a1d8b3b8c70e50e84063c4d8590d2e194c15d7580476fc54e8a68e2c34f",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/tests/ppsw1_6b_contracts.rs",
+          "expected_sha256": "d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46",
+          "selected_blob_matches": true,
+          "selected_tree_matches": true,
+          "worktree_sha256": "d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46",
+          "worktree_matches": true,
+          "worktree_read_stable": true
+        }
+      ],
+      "legacy_original_tests": [
+        {
+          "path": "crates/rodas5p-integrators/tests/ppsw1_6b_contracts.rs",
+          "preserved_snapshot_matches": true,
+          "legacy_native_test_unchanged": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/tests/ptsw2b_contracts.rs",
+          "preserved_snapshot_matches": true,
+          "legacy_native_test_unchanged": true
+        }
+      ],
+      "legacy_blob_matches": [
+        {
+          "path": "crates/rodas5p-integrators/src/sequential.rs",
+          "old_blob": "1e5e94d7b02e6846bc425036981cb2169a7c0efb",
+          "old_commit": "1403e1082c3a8d0d52d33a85924791238460b9d6",
+          "old_hash_matches": true,
+          "preserved_blob_matches": true,
+          "old_commit_is_ancestor": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+          "old_blob": "8c389ca973568402125b48e5574304d31640e9d2",
+          "old_commit": "1d421b17dec522e4cc39d9d57b81ba9bd7cf4223",
+          "old_hash_matches": true,
+          "preserved_blob_matches": true,
+          "old_commit_is_ancestor": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/problem.rs",
+          "old_blob": "eebdd1e077d5887ebc7b6b5b12b5215ef3c4e797",
+          "old_commit": "ad10357ad915332740fb69e8a9af6cccdf642f5a",
+          "old_hash_matches": true,
+          "preserved_blob_matches": true,
+          "old_commit_is_ancestor": true
+        },
+        {
+          "path": "crates/rodas5p-integrators/src/integrate.rs",
+          "old_blob": "02282136fb16376406a92de360596a36a965d6ce",
+          "old_commit": "3e450ad9be7409047284814f98cd34409c02acf6",
+          "old_hash_matches": true,
+          "preserved_blob_matches": true,
+          "old_commit_is_ancestor": true
+        },
+        {
+          "path": "crates/rodas5p-core/src/norms.rs",
+          "old_blob": "1e8b3c844d7ccbc7bbde221fa7379ee1d79a4aa5",
+          "old_commit": "58acfeba309d551df9dbbb7079eeb6d25910e02b",
+          "old_hash_matches": true,
+          "preserved_blob_matches": true,
+          "old_commit_is_ancestor": true
+        }
+      ],
+      "legacy_lib_allowlist_historical_hash_reproduced": true,
+      "legacy_lib_allowlist_still_fails_on_selected_baseline": true,
+      "legacy_regular_pin_mismatches_on_selected_baseline": [
+        "crates/rodas5p-integrators/src/sequential.rs",
+        "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+        "crates/rodas5p-integrators/src/problem.rs",
+        "crates/rodas5p-integrators/src/integrate.rs",
+        "crates/rodas5p-core/src/norms.rs"
+      ],
+      "legacy_gate_status": "FAIL_PRESERVED",
+      "native_tests_executed": false,
+      "source_mutations": false,
+      "semantic_equivalence_claim": false,
+      "policy_transition": "UNRESOLVED_NOT_APPLIED"
+    }
+  },
+  "baseline_472004029_vs_341a123922_audit": {
+    "baseline_472004029": {
+      "commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+      "tree": "1015e5da26fd36482c3652116914604f81968de7",
+      "committer_date": "2026-12-06T01:04:16+09:00",
+      "subject": "VIGILODE 0.3.0-exp.2: preserve full release gate evidence and minimal failure reproductions"
+    },
+    "baseline_341a123922": {
+      "commit": "341a1239222d17721e319c39c9abda23196a4f6d",
+      "tree": "fd3f0ae872195f2dd7a41acabc050e6d78746e8b",
+      "committer_date": "2026-12-06T08:11:25+09:00",
+      "subject": "research: apply completed dense cache and preserve release hold evidence"
+    },
+    "is_472004029_ancestor_of_341a123922": true,
+    "selected_16_files_total": 16,
+    "selected_16_files_changed_472004029_to_341a123922": 0,
+    "selected_16_files_worktree_matches_341a123922": 16,
+    "full_repo_changed_files_total": 450,
+    "full_repo_changed_files_by_top_level": {
+      "AGENTS.md": 1,
+      "RELEASE_SSOT.json": 1,
+      "RELEASE_SSOT.md": 1,
+      "crates": 28,
+      "research": 419
+    },
+    "non_crates_non_research_changed_files": [
+      {
+        "git_status": "M",
+        "path": "AGENTS.md"
+      },
+      {
+        "git_status": "M",
+        "path": "RELEASE_SSOT.json"
+      },
+      {
+        "git_status": "M",
+        "path": "RELEASE_SSOT.md"
+      }
+    ],
+    "crates_changed_files_count": 28,
+    "crates_changed_files_overlapping_selected_16": 0,
+    "selected_16_file_checks": [
+      {
+        "path": "crates/rodas5p-integrators/src/sequential.rs",
+        "baseline_472004029_blob": "2ae186653f40fbd32b2e73434ba7d01cf52e5afc",
+        "baseline_472004029_sha256": "3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf",
+        "baseline_341a123922_blob": "2ae186653f40fbd32b2e73434ba7d01cf52e5afc",
+        "baseline_341a123922_sha256": "3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf",
+        "worktree_sha256": "3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf",
+        "changed_472004029_to_341a123922": false,
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+        "baseline_472004029_blob": "b6646d17d918d3a721945f953909de58859e1826",
+        "baseline_472004029_sha256": "b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7",
+        "baseline_341a123922_blob": "b6646d17d918d3a721945f953909de58859e1826",
+        "baseline_341a123922_sha256": "b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7",
+        "worktree_sha256": "b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7",
+        "changed_472004029_to_341a123922": false,
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-integrators/src/collective_rodas5p.rs",
+        "baseline_472004029_blob": "45300fc235e56faa45938fa94143c1cafc96ded3",
+        "baseline_472004029_sha256": "9e84ec5cd53496c2951a91c418b76069384fbfb48d0e3bc5a94fcb5d0aadd7b3",
+        "baseline_341a123922_blob": "45300fc235e56faa45938fa94143c1cafc96ded3",
+        "baseline_341a123922_sha256": "9e84ec5cd53496c2951a91c418b76069384fbfb48d0e3bc5a94fcb5d0aadd7b3",
+        "worktree_sha256": "9e84ec5cd53496c2951a91c418b76069384fbfb48d0e3bc5a94fcb5d0aadd7b3",
+        "changed_472004029_to_341a123922": false,
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-integrators/src/candidates.rs",
+        "baseline_472004029_blob": "2a6c7a7179a34932938ee4233d48b31457e38cf1",
+        "baseline_472004029_sha256": "d54dea3159cdf8a34d61e920e838152d1ec2074b29fcb5835f829841fbb6562b",
+        "baseline_341a123922_blob": "2a6c7a7179a34932938ee4233d48b31457e38cf1",
+        "baseline_341a123922_sha256": "d54dea3159cdf8a34d61e920e838152d1ec2074b29fcb5835f829841fbb6562b",
+        "worktree_sha256": "d54dea3159cdf8a34d61e920e838152d1ec2074b29fcb5835f829841fbb6562b",
+        "changed_472004029_to_341a123922": false,
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-integrators/src/problem.rs",
+        "baseline_472004029_blob": "58b67f3b0a8ed8a95b4f27b9e76adec49085588a",
+        "baseline_472004029_sha256": "339fc0387ea9540d8e34598153c4cd5473e5bff74332d0cd28e60d93adec23a5",
+        "baseline_341a123922_blob": "58b67f3b0a8ed8a95b4f27b9e76adec49085588a",
+        "baseline_341a123922_sha256": "339fc0387ea9540d8e34598153c4cd5473e5bff74332d0cd28e60d93adec23a5",
+        "worktree_sha256": "339fc0387ea9540d8e34598153c4cd5473e5bff74332d0cd28e60d93adec23a5",
+        "changed_472004029_to_341a123922": false,
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-integrators/src/parallel.rs",
+        "baseline_472004029_blob": "ffdfb1cef258ed43586db0323eb0e7f9de27dd53",
+        "baseline_472004029_sha256": "b1216fcb5a5352a0f51422d089caa9343cda1d13fefbf94146b1b171b8431d92",
+        "baseline_341a123922_blob": "ffdfb1cef258ed43586db0323eb0e7f9de27dd53",
+        "baseline_341a123922_sha256": "b1216fcb5a5352a0f51422d089caa9343cda1d13fefbf94146b1b171b8431d92",
+        "worktree_sha256": "b1216fcb5a5352a0f51422d089caa9343cda1d13fefbf94146b1b171b8431d92",
+        "changed_472004029_to_341a123922": false,
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-integrators/src/adaptive.rs",
+        "baseline_472004029_blob": "f94721da75de6cf6d2bae9171cb33a9f4328077d",
+        "baseline_472004029_sha256": "ce14696acdc134a45a250b5e4c83806c20914502e71940d044513f4a430eb9e4",
+        "baseline_341a123922_blob": "f94721da75de6cf6d2bae9171cb33a9f4328077d",
+        "baseline_341a123922_sha256": "ce14696acdc134a45a250b5e4c83806c20914502e71940d044513f4a430eb9e4",
+        "worktree_sha256": "ce14696acdc134a45a250b5e4c83806c20914502e71940d044513f4a430eb9e4",
+        "changed_472004029_to_341a123922": false,
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-integrators/src/integrate.rs",
+        "baseline_472004029_blob": "c3db9c56d9e782828fea9323b9674e18241830eb",
+        "baseline_472004029_sha256": "522c1bebae62bf979ea39f478d6b8b72716672ecb8c583b0ef64fdd24f347a00",
+        "baseline_341a123922_blob": "c3db9c56d9e782828fea9323b9674e18241830eb",
+        "baseline_341a123922_sha256": "522c1bebae62bf979ea39f478d6b8b72716672ecb8c583b0ef64fdd24f347a00",
+        "worktree_sha256": "522c1bebae62bf979ea39f478d6b8b72716672ecb8c583b0ef64fdd24f347a00",
+        "changed_472004029_to_341a123922": false,
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-integrators/tests/unified_candidate_contracts.rs",
+        "baseline_472004029_blob": "e4fbd30633809a1c774f6f134f86bc71b02dd03a",
+        "baseline_472004029_sha256": "4229c08c483ce777c61772e8af0319c2e56d7b1c7d48db91720ac3c001f0d277",
+        "baseline_341a123922_blob": "e4fbd30633809a1c774f6f134f86bc71b02dd03a",
+        "baseline_341a123922_sha256": "4229c08c483ce777c61772e8af0319c2e56d7b1c7d48db91720ac3c001f0d277",
+        "worktree_sha256": "4229c08c483ce777c61772e8af0319c2e56d7b1c7d48db91720ac3c001f0d277",
+        "changed_472004029_to_341a123922": false,
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-core/src/coefficients.rs",
+        "baseline_472004029_blob": "c309a3b9d902f8a3865fbedaaf7fad45e5448ea5",
+        "baseline_472004029_sha256": "fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73",
+        "baseline_341a123922_blob": "c309a3b9d902f8a3865fbedaaf7fad45e5448ea5",
+        "baseline_341a123922_sha256": "fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73",
+        "worktree_sha256": "fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73",
+        "changed_472004029_to_341a123922": false,
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-core/src/norms.rs",
+        "baseline_472004029_blob": "6b88054cccfa977fd337e0ff1cd5924c1e4bb51c",
+        "baseline_472004029_sha256": "0449f885b8f7d157b0cf7c062cf367cb8dbaa1d0a94d59663d513b2fef834209",
+        "baseline_341a123922_blob": "6b88054cccfa977fd337e0ff1cd5924c1e4bb51c",
+        "baseline_341a123922_sha256": "0449f885b8f7d157b0cf7c062cf367cb8dbaa1d0a94d59663d513b2fef834209",
+        "worktree_sha256": "0449f885b8f7d157b0cf7c062cf367cb8dbaa1d0a94d59663d513b2fef834209",
+        "changed_472004029_to_341a123922": false,
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-core/src/work.rs",
+        "baseline_472004029_blob": "76577cf6cb0295f859efcad2606150a01961cae7",
+        "baseline_472004029_sha256": "8e45d23ac8d07bf2d7fa857a94e57453807c6832711363b627c8376ea0f899f0",
+        "baseline_341a123922_blob": "76577cf6cb0295f859efcad2606150a01961cae7",
+        "baseline_341a123922_sha256": "8e45d23ac8d07bf2d7fa857a94e57453807c6832711363b627c8376ea0f899f0",
+        "worktree_sha256": "8e45d23ac8d07bf2d7fa857a94e57453807c6832711363b627c8376ea0f899f0",
+        "changed_472004029_to_341a123922": false,
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-integrators/src/ptsw2b.rs",
+        "baseline_472004029_blob": "f491b0a3f5f351d0fe933b06bf9ea30a0c730922",
+        "baseline_472004029_sha256": "49fcccf7ac9670717640a7479aa96fa1a072b5c79cf92c981f852319c9578202",
+        "baseline_341a123922_blob": "f491b0a3f5f351d0fe933b06bf9ea30a0c730922",
+        "baseline_341a123922_sha256": "49fcccf7ac9670717640a7479aa96fa1a072b5c79cf92c981f852319c9578202",
+        "worktree_sha256": "49fcccf7ac9670717640a7479aa96fa1a072b5c79cf92c981f852319c9578202",
+        "changed_472004029_to_341a123922": false,
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-integrators/tests/ptsw2b_contracts.rs",
+        "baseline_472004029_blob": "d3e76dd93ea6594a1f0500db8b96b1d4871cd463",
+        "baseline_472004029_sha256": "a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e",
+        "baseline_341a123922_blob": "d3e76dd93ea6594a1f0500db8b96b1d4871cd463",
+        "baseline_341a123922_sha256": "a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e",
+        "worktree_sha256": "a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e",
+        "changed_472004029_to_341a123922": false,
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-integrators/src/lib.rs",
+        "baseline_472004029_blob": "bce4f5ac9b9e27c581fefaa8be8241bf3c9b0e0c",
+        "baseline_472004029_sha256": "cf722a1d8b3b8c70e50e84063c4d8590d2e194c15d7580476fc54e8a68e2c34f",
+        "baseline_341a123922_blob": "bce4f5ac9b9e27c581fefaa8be8241bf3c9b0e0c",
+        "baseline_341a123922_sha256": "cf722a1d8b3b8c70e50e84063c4d8590d2e194c15d7580476fc54e8a68e2c34f",
+        "worktree_sha256": "cf722a1d8b3b8c70e50e84063c4d8590d2e194c15d7580476fc54e8a68e2c34f",
+        "changed_472004029_to_341a123922": false,
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-integrators/tests/ppsw1_6b_contracts.rs",
+        "baseline_472004029_blob": "77194b8c6feb4de14ffef75e8268bdae5abf5970",
+        "baseline_472004029_sha256": "d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46",
+        "baseline_341a123922_blob": "77194b8c6feb4de14ffef75e8268bdae5abf5970",
+        "baseline_341a123922_sha256": "d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46",
+        "worktree_sha256": "d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46",
+        "changed_472004029_to_341a123922": false,
+        "worktree_matches_341a123922": true
+      }
+    ],
+    "crates_changed_files": [
+      {
+        "path": "crates/rodas5p-core/src/frg_connection.rs",
+        "git_status": "M",
+        "insertions": 13,
+        "deletions": 13,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "444772ebdc9b8118e4a8d24e5896acb8db4c48eb",
+        "baseline_472004029_sha256": "4bd539d328d7e24fa45a5eb0d44df83fb7296c97d46956d96196f125081607d2",
+        "baseline_341a123922_blob": "524223d0748adca7ce0fb1af9fb82dcd89ae3bd7",
+        "baseline_341a123922_sha256": "d9e61832545d2ea76784ae2b02baec46dc03a9a9df43065ce2a7a9437c269f5d",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-core/src/residual_gain.rs",
+        "git_status": "M",
+        "insertions": 4,
+        "deletions": 6,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "ce9c0fe8c180dcd9f640b8453756452f557a9bbf",
+        "baseline_472004029_sha256": "77999b7c8d36ae0001b6ccace53e068e830fca9bda1b81aede4aea5ea5861269",
+        "baseline_341a123922_blob": "b38cbf50acebd70c8057145bf989434061d906d5",
+        "baseline_341a123922_sha256": "0258dcf61e9bc5a1e2b0c0fa5bad0736e35e47caff387ff0a20c934a9a68a915",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-core/tests/frg_shifted_gain_transport.rs",
+        "git_status": "M",
+        "insertions": 1,
+        "deletions": 1,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "d5440b991095f14409f319fea3a10b66b8c46b37",
+        "baseline_472004029_sha256": "9c6aaeb49d47f5e2436f4d5d242b7f0a0dee588f75bbeaf360e792c215620e1d",
+        "baseline_341a123922_blob": "7122fcb264846347f46932dd15a236727b92d3fd",
+        "baseline_341a123922_sha256": "b8459af884b7b830c353636649a1ace42412951220f5d9657dd01d9ed3e1b2df",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-core/tests/laguerre_adjoint_holdout.rs",
+        "git_status": "M",
+        "insertions": 13,
+        "deletions": 6,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "466fad8881101ee364bd68ff24718b03618640e6",
+        "baseline_472004029_sha256": "dae363c33afed566bcf2a8d384d6cee4fe638af5c49991c70134eb5ebc4b3d3d",
+        "baseline_341a123922_blob": "5acf70125bd130c384044e292dd8636c63d1aa0c",
+        "baseline_341a123922_sha256": "4a8bb8c1a6dcfaebbffe9e7ce5f8faccce542979b80f16da604ea8d5cd2d2655",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-core/tests/laguerre_component_export.rs",
+        "git_status": "M",
+        "insertions": 17,
+        "deletions": 7,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "2f4229ac521e0cf6c2a93f2fa1fb027d3db57814",
+        "baseline_472004029_sha256": "22db9a56f5fded3425473d0643d059e7fead68f3fc8c358d008c3e2acfe43a2f",
+        "baseline_341a123922_blob": "fd853b9df4b602e470187a606ea636e29f9a89a8",
+        "baseline_341a123922_sha256": "e3032305fc125c630b78fdbfe4e38fa0db5046ebf7d9cc8c5ee5008e9d18566b",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-core/tests/support/temp_output.rs",
+        "git_status": "A",
+        "insertions": 56,
+        "deletions": 0,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": null,
+        "baseline_472004029_sha256": null,
+        "baseline_341a123922_blob": "5db84f69e0ad30c0ed31ad20e467965d0532bec0",
+        "baseline_341a123922_sha256": "ab153d8b5d9715fdaf254e02c6a73d15a0b59b1c4a2cb74819f7c61cc40377b1",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-integrators/src/output.rs",
+        "git_status": "M",
+        "insertions": 1,
+        "deletions": 0,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "9390877f71b990f79a5f57f191aea0c0ec656b91",
+        "baseline_472004029_sha256": "0df51429bd5ec27a86192ebe246af8248a1dfb53012c8cb75f4210ededee56b2",
+        "baseline_341a123922_blob": "de9eb12599e2ad8b2c76666c0b92aae7501e6e66",
+        "baseline_341a123922_sha256": "552d5e1bf0a48cf209cd72e35df19e0b64f23fa3c4089f7cb0b103e2a2a9239a",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-integrators/tests/production_audit_packet_local_certificate.rs",
+        "git_status": "M",
+        "insertions": 9,
+        "deletions": 6,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "977b265168040c95541a2165a8eacd935ee6497f",
+        "baseline_472004029_sha256": "0c1aa2b5a20a64b1d4b3354226f25b337a80b6123b337059c92f61e951b6e10c",
+        "baseline_341a123922_blob": "b5b234b91521b93d1e08e6bf31fe7a453a35b16b",
+        "baseline_341a123922_sha256": "d584138ad783d07d6692ae6c21a7b944b88aa749c05ff5e2fc73363f9e9753ff",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-integrators/tests/production_audit_packet_unequal_reference.rs",
+        "git_status": "M",
+        "insertions": 6,
+        "deletions": 4,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "49bf39f4f7b858a5f0cb47279d86515455c4f4be",
+        "baseline_472004029_sha256": "e7dd12272e0e10a020793d1e17888250a2be2aaa8b96381dd0b94401cafd509c",
+        "baseline_341a123922_blob": "566f582193b875479bed7a8e70e07b53fa3ce5f4",
+        "baseline_341a123922_sha256": "466562483c07c8d3d10ffa84ff581bb33c5dd4828d2285ef554ead9aecb8c4ab",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/rodas5p-integrators/tests/support/temp_output.rs",
+        "git_status": "A",
+        "insertions": 56,
+        "deletions": 0,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": null,
+        "baseline_472004029_sha256": null,
+        "baseline_341a123922_blob": "5db84f69e0ad30c0ed31ad20e467965d0532bec0",
+        "baseline_341a123922_sha256": "ab153d8b5d9715fdaf254e02c6a73d15a0b59b1c4a2cb74819f7c61cc40377b1",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/vigilode-bench/Cargo.lock",
+        "git_status": "M",
+        "insertions": 5,
+        "deletions": 4,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "9116bcbb05f9588188120dd718fe60a071749713",
+        "baseline_472004029_sha256": "65f491aef098ead4440d62b91df5c556e3466ae860a3a5d843905d49bc2d662e",
+        "baseline_341a123922_blob": "6b40693ac2dc918297ae551d77eab12f6f1b17af",
+        "baseline_341a123922_sha256": "d39e7574f2312fa8688dba46a984ce859eed10906f82160f92fe713e16186f18",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/vigilode-bench/Cargo.toml",
+        "git_status": "M",
+        "insertions": 2,
+        "deletions": 1,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "e46a70cecb0cb9fb1bc0fd8005035013bb2ef50f",
+        "baseline_472004029_sha256": "ca3a6b92d5ef505c35d138ddbccf5a40621073f2f34e9d6652882c137211b78e",
+        "baseline_341a123922_blob": "928f429e2264d1fa6dbda61e3b5e2efc9213c9a7",
+        "baseline_341a123922_sha256": "4bf46c52c61500f4d3d0bfc6e5e1bcc5031649b85ea65e84914ed0e3cc505eb3",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/vigilode/examples/frg_dense_cache_probe.rs",
+        "git_status": "A",
+        "insertions": 10,
+        "deletions": 0,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": null,
+        "baseline_472004029_sha256": null,
+        "baseline_341a123922_blob": "47cae16f8bd0d9cb90d42aa09ac3bfcafa83d265",
+        "baseline_341a123922_sha256": "e1f3c0e5de23a9805d200cc85ea2606ea21b4924298a0da7d91da12e0cc1001a",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/vigilode/examples/frg_dense_cache_probe_alloc.rs",
+        "git_status": "A",
+        "insertions": 13,
+        "deletions": 0,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": null,
+        "baseline_472004029_sha256": null,
+        "baseline_341a123922_blob": "7d7f18c08c74d864fb3bea7bf825707c136fbafb",
+        "baseline_341a123922_sha256": "c231ae720ca635ab57675bf2eeb093426e2f9c3d17449e5b0d55386f255e7cea",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/vigilode/examples/frg_dense_cache_probe_support/mod.rs",
+        "git_status": "A",
+        "insertions": 332,
+        "deletions": 0,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": null,
+        "baseline_472004029_sha256": null,
+        "baseline_341a123922_blob": "055c2a7c4c272487f851c1bccaa51b86a41c8cf1",
+        "baseline_341a123922_sha256": "7f838958cf39b470bea5743d77ab561ad4b10bdc164855df91a05d476ea7b40f",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/vigilode/examples/imex_frg_unified_suite.rs",
+        "git_status": "M",
+        "insertions": 27,
+        "deletions": 9,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "160a58b2aaf2876dea5c02ea48c56e6589e35018",
+        "baseline_472004029_sha256": "f9191430a1d79b02a634186d961bf63d87077ad2628c027ddb096429e058e2db",
+        "baseline_341a123922_blob": "d080822359c48b8d2a7233be37174b2224efb352",
+        "baseline_341a123922_sha256": "141dcf756c99372837f600e8959a8e35ca9f2142b749751a39320bf64d355458",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/vigilode/src/evo_wave06.rs",
+        "git_status": "M",
+        "insertions": 460,
+        "deletions": 1,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "e22cb432963f7acf9ec08e37af5bec8b93cd5a82",
+        "baseline_472004029_sha256": "efb09b1cb424240bf86950968ccc7a64e49133de2867fdff149349a553d735ac",
+        "baseline_341a123922_blob": "62cd62dc5870eec98ac251b72cd36b043eecdb8c",
+        "baseline_341a123922_sha256": "1f9b0e0b3bd552791f6ab7acb257df7c579421d85b48105dceac839e860ba243",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/vigilode/src/explicit.rs",
+        "git_status": "M",
+        "insertions": 7,
+        "deletions": 11,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "8ede7777f79681f14d4f520a3b7a61fbe6f24d7e",
+        "baseline_472004029_sha256": "5e09cc2bd1f87335deffa74a7c1980a9819e2ad9f2269d2b380aaadd61446ac3",
+        "baseline_341a123922_blob": "9c8639055ecae1b43750cf3e0c2f8a97303eaf35",
+        "baseline_341a123922_sha256": "2c7523c7490d7031ee08455b7ae658992e6b21d5dd47befba32680f2f6ccccab",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/vigilode/src/imex_spatial.rs",
+        "git_status": "M",
+        "insertions": 2,
+        "deletions": 2,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "69e8e96a207cf1b78073c6fbe5ab101a8eb641e8",
+        "baseline_472004029_sha256": "3f830ed3bdc1244c6e68e733b2f0936836e517520d7970127457a79cacaa35e3",
+        "baseline_341a123922_blob": "382e9872574e39a059ea2bb54b578a5e86d896a2",
+        "baseline_341a123922_sha256": "f6af029a751d02b38f19097f7edf28ca1221efce51da8e32b30fccffab65f1da",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/vigilode/src/low_rank_endpoint.rs",
+        "git_status": "M",
+        "insertions": 7,
+        "deletions": 7,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "af8f62a948c8ca8e2faaefd9e3e2218a303f1121",
+        "baseline_472004029_sha256": "78ca28fd8c98373f6600571673a699af7e72ff8c77fe80e055e12547c3880854",
+        "baseline_341a123922_blob": "e86e2c7f30cec24fcaaa0a41b2d25a31e6c8220f",
+        "baseline_341a123922_sha256": "66587a109688579632faf875f1afe6facc6cd3fb7c537ded7a245329845520a9",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/vigilode/src/release_endpoint.rs",
+        "git_status": "M",
+        "insertions": 4,
+        "deletions": 0,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "c6ff8516f23953cc156cff00af4596dba5d04041",
+        "baseline_472004029_sha256": "5e1dfb3953119c19c514df8b238d09ee1bd328afb8ba4c1462849be946f0aa90",
+        "baseline_341a123922_blob": "76f075462e3cdd4c25c85c635163baa7191142fd",
+        "baseline_341a123922_sha256": "67fc8bada57dca4f218ab9eac611b36bb8f4dbdf9d85f7b28503bf7cb8275c87",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/vigilode/src/release_mol.rs",
+        "git_status": "M",
+        "insertions": 4,
+        "deletions": 0,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "1d44cf33222b38e5a50c4185f396b148fe2e62ad",
+        "baseline_472004029_sha256": "f1524996c8ce994c3bea549026db33c1a062162ff1dc399528b2a57e925babb7",
+        "baseline_341a123922_blob": "dfb16c7551cd2b5beea946f0f417a4c16868901f",
+        "baseline_341a123922_sha256": "a807bd394d5939a3e7821fb12e97845a6188d811e0b64adfdec0f9033a693c7c",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/vigilode/src/routing_a1.rs",
+        "git_status": "M",
+        "insertions": 8,
+        "deletions": 3,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "1a51f0ae90caf060b0e150f73bb89b35a07f71a4",
+        "baseline_472004029_sha256": "516bc840323fd92bbeac58519b7debca41da5cc130142c2aa3560c660c364b4e",
+        "baseline_341a123922_blob": "147e502ea522fa5ed514c39af9cad1340e36d7ce",
+        "baseline_341a123922_sha256": "2e08efc0a180dd44e0e962a5a391ad1aa7aed65291460201aa8c09541a4945cf",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/vigilode/src/spatial.rs",
+        "git_status": "M",
+        "insertions": 3,
+        "deletions": 1,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "c6d3415bb9f8ef54b8a6868290295f413e61ac1d",
+        "baseline_472004029_sha256": "f1fcbbbc41a9f9353e30a31ce250b9799bcf12df410781c0951a312bec6e9343",
+        "baseline_341a123922_blob": "463d63d4a94f7d763ad1de3b531affdd5efc2f83",
+        "baseline_341a123922_sha256": "ea273a42ea4a48eb3f9a758913adc8b19a75c5fd7fd8740d4d06bd837e243a2f",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/vigilode/src/spatial/adjoint.rs",
+        "git_status": "M",
+        "insertions": 13,
+        "deletions": 17,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "f3e6863986ba3810374ba59aec29aed7e53bffee",
+        "baseline_472004029_sha256": "cee5ee90ac6cbcb446ae6956a71b7cc45e3a6cb6306f8812d63709023565fdbc",
+        "baseline_341a123922_blob": "3d238296d20cda199073131bf719c5e29b6393fd",
+        "baseline_341a123922_sha256": "f404a52db759c15f0e115b345ab7805c3cf94289c90c834c72e14467ffa14da1",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/vigilode/src/spatial/primal_replay.rs",
+        "git_status": "M",
+        "insertions": 24,
+        "deletions": 7,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "5b0594278e345281d517be1bc9a985c4d0fa182f",
+        "baseline_472004029_sha256": "47b84c250f9fdca0f01252ee56987d76d9a599c69f5234ab914d580da701586f",
+        "baseline_341a123922_blob": "db1f9b93a86bb47d7bf99d459bfa015d2574da43",
+        "baseline_341a123922_sha256": "4b9425fe692e155bdb08cbd9ad6a761a2a068c9a98d7b89026d13227dc86620e",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/vigilode/tests/imex_frg_router_contracts.rs",
+        "git_status": "M",
+        "insertions": 9,
+        "deletions": 2,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "2f959558c952e864d8282a4cdd3f3016bb81c379",
+        "baseline_472004029_sha256": "61961c0decb91953f3f10948efe5ad786a1a589b6f7e9472df7746391aa33c59",
+        "baseline_341a123922_blob": "13717fcb9f704450b1e5449dd70046e781572484",
+        "baseline_341a123922_sha256": "19dcfdf172cbcf233983cb3d3275a8ca52086b3b0a4c8e9f89ac36324b54e31c",
+        "worktree_matches_341a123922": true
+      },
+      {
+        "path": "crates/vigilode/tests/prepared_sparse_interior_contracts.rs",
+        "git_status": "M",
+        "insertions": 13,
+        "deletions": 9,
+        "in_selected_16_baseline": false,
+        "baseline_472004029_blob": "69577b82166ab45742efee9beff5182aa9d58636",
+        "baseline_472004029_sha256": "47f949fee2e3077066ee005889d501dace9b736edb1bb179d334774924d43f73",
+        "baseline_341a123922_blob": "f38a2bbf855bda4d40e6383879f1d7658412f9d4",
+        "baseline_341a123922_sha256": "9a293b4aaa2c1aaceceddd3cf586048bbbbab9e1a4215a93668531dbbda763bf",
+        "worktree_matches_341a123922": true
+      }
+    ],
+    "honest_disclosure": "verify_source_baseline.py --scope worktree exits 0 on HEAD 341a1239222d17721e319c39c9abda23196a4f6d SOLELY because 0 of the 16 files enumerated in SELECTED_SOURCE_BASELINE.json changed between 472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a and 341a1239222d17721e319c39c9abda23196a4f6d. The two commits are NOT the same repository or crate tree: 450 files changed overall, including 28 files under crates/** (such as crates/rodas5p-integrators/src/output.rs, crates/rodas5p-core/src/{frg_connection.rs,residual_gain.rs}, crates/vigilode/src/evo_wave06.rs, crates/vigilode/src/{explicit,imex_spatial,low_rank_endpoint,release_endpoint,release_mol,routing_a1,spatial}.rs, crates/vigilode/examples/frg_dense_cache_probe*, and crates/vigilode-bench/Cargo.{toml,lock}), plus AGENTS.md, RELEASE_SSOT.{json,md}, and 419 files under research/**. Therefore, exit 0 proves historical provenance and 16-file subset stability only; it does NOT establish crate-wide byte identity between 472004029d and 341a123922, semantic equivalence with legacy v1, native compilation, or legacy g3/h2 CI pass."
+  }
+}

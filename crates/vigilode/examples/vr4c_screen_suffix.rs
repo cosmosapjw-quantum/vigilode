@@ -334,7 +334,7 @@ impl RingPlan {
             max_bound: 0.,
             accepted: 0,
         };
-        for j in 0..k {
+        for (j, slot) in out.iter_mut().enumerate().take(k) {
             let x = self.receipts[j].exact_goal;
             let p = Iv::new(x[0], x[1])?.add(sumc.scale(self.shifts[j])?)?;
             let rate = mul_up(mul_up(T, self.rate_error)?, self.represented_norm[j])?;
@@ -342,8 +342,8 @@ impl RingPlan {
                 mul_up(goal_err, self.input_norm[j])?,
                 mul_up(goal_norm, add_up(self.input_error[j], rate)?)?,
             )?;
-            out[j] = p.add(Iv::new(-radius, radius)?)?;
-            let (_, e) = midpoint_bound(out[j])?;
+            *slot = p.add(Iv::new(-radius, radius)?)?;
+            let (_, e) = midpoint_bound(*slot)?;
             r.max_bound = r.max_bound.max(e);
             r.accepted += usize::from(e <= budget);
         }
@@ -569,6 +569,10 @@ impl Engine {
         }
         Ok(c)
     }
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "preserve flat caller-owned slices in historical zero-alloc benchmark helper"
+    )]
     fn integrate_suffix(
         &mut self,
         start: usize,
@@ -797,8 +801,8 @@ fn choose(cells: &[Cell; 4], g: Joint, gb: f64, ie: f64, sb: f64, suffix: bool) 
         }
     }
     let mut prefix = ie;
-    for i in 0..k {
-        prefix += cells[i].end;
+    for (i, cell) in cells.iter().enumerate().take(k) {
+        prefix += cell.end;
         if prefix >= sb {
             return i;
         }

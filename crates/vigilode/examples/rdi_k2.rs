@@ -25,6 +25,10 @@ const SHIFTS: [f64; 20] = [
     0.002, 0.002, 0.002, 0.001, 0.0005, 0.001, 0.002, 0.001,
 ];
 const REF: &str = include_str!("../../../research/vigilode_rdi/H0/REFERENCES.json");
+#[expect(
+    clippy::large_enum_variant,
+    reason = "preserve inline stack layout in zero-allocation historical benchmark driver"
+)]
 enum Backend {
     Mf(MatrixFreeKrylovImexLinear),
     Direct(SparseDirectImexLinear),
@@ -245,9 +249,9 @@ fn sequence(name: &str, arm: &str) -> R<Value> {
             continue;
         }
         for j in 0..5 {
-            for i in 0..n {
+            for (i, slot) in x.iter_mut().enumerate().take(n) {
                 let z = (i + 1) as f64;
-                x[i] = (0.11 * z + 0.02 * k as f64).sin()
+                *slot = (0.11 * z + 0.02 * k as f64).sin()
                     + 0.2 * (0.31 * z + 0.08 * j as f64).cos()
                     + 0.01 * j as f64 * (0.7 * z).sin();
             }
@@ -325,10 +329,10 @@ fn ivp(name: &str, arm: &str, rtol: f64) -> R<Value> {
                 let mut observations = vec![];
                 let mut max = 0.0_f64;
                 let mut ep = 0.;
-                for k in 0..=10 {
+                for (k, reference) in refs.iter().enumerate().take(11) {
                     let mut y = vec![0.; n];
                     segs.evaluate_into(c.tf * k as f64 / 10., &mut y)?;
-                    let e = rel(&y, &refs[k]);
+                    let e = rel(&y, reference);
                     if !e.is_finite() {
                         return Err("nonfinite metric".into());
                     }

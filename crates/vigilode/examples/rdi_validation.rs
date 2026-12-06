@@ -355,8 +355,8 @@ fn make_model(name: &str, steps: usize) -> R<Model> {
         1.
     };
     let mut rows = vec![BTreeMap::new(); n];
-    for i in 0..n {
-        rows[i].insert(
+    for (i, row) in rows.iter_mut().enumerate().take(n) {
+        row.insert(
             i,
             match k {
                 2 => -10f64.powf(4. * i as f64 / (n - 1) as f64),
@@ -368,13 +368,13 @@ fn make_model(name: &str, steps: usize) -> R<Model> {
             },
         );
         if k == 5 && i + 1 < n {
-            rows[i].insert(i + 1, 20. * scale);
+            row.insert(i + 1, 20. * scale);
         }
         if k == 7 {
             let a = 0.04 * (n * n) as f64;
-            rows[i].insert(i, -2. * a);
-            rows[i].insert((i + 1) % n, a);
-            rows[i].insert((i + n - 1) % n, a);
+            row.insert(i, -2. * a);
+            row.insert((i + 1) % n, a);
+            row.insert((i + n - 1) % n, a);
         }
         if k == 8 || k == 9 {
             let (nx, nz, coef) = if k == 8 {
@@ -417,22 +417,22 @@ fn make_model(name: &str, steps: usize) -> R<Model> {
                     } else {
                         1.
                     };
-                *rows[i].entry(j).or_insert(0.) += a;
-                *rows[i].entry(i).or_insert(0.) -= a;
+                *row.entry(j).or_insert(0.) += a;
+                *row.entry(i).or_insert(0.) -= a;
             }
         }
     }
     let lp = from_rows(&rows)?;
     let mut patrows: Vec<Vec<usize>> = rows.iter().map(|x| x.keys().copied().collect()).collect();
-    for i in 0..n {
+    for (i, patrow) in patrows.iter_mut().enumerate().take(n) {
         if (k == 3 || k == 10) && i + 1 < n {
-            patrows[i].push(i + 1);
+            patrow.push(i + 1);
         }
         if k == 4 {
-            patrows[i].push(if i % 2 == 0 { i + 1 } else { i - 1 });
+            patrow.push(if i % 2 == 0 { i + 1 } else { i - 1 });
         }
-        patrows[i].sort_unstable();
-        patrows[i].dedup();
+        patrow.sort_unstable();
+        patrow.dedup();
     }
     let pat = SparsityPattern::from_rows(n, &patrows)?;
     let d = Arc::new(NewData {
@@ -638,15 +638,7 @@ fn solve(name: &str, arm: &str, rtol: f64, steps: usize) -> R<Value> {
     let ts: Vec<f64> = OFF.iter().map(|q| q * m.tf).collect();
     let schedule = OutputSchedule::new(ts.clone())?;
     let n = m.n;
-    let mut states = vec![];
-    let mut work = WorkCounters::default();
-    let mut success = false;
-    let mut message = String::new();
-    let mut attempts = 0;
-    let mut accepted = 0;
-    let mut rejected = 0;
-    let mut extra = json!({});
-    match arm {
+    let (states, work, success, message, attempts, accepted, rejected, extra) = match arm {
         "k1" | "reset" | "ark43" => {
             let mut kr = if arm != "ark43" {
                 Some(make_krylov(&m.lp, arm == "k1")?)
@@ -715,18 +707,21 @@ fn solve(name: &str, arm: &str, rtol: f64, steps: usize) -> R<Value> {
                 }
                 o
             };
-            work = o.observed.counters;
-            attempts = o.attempts;
-            accepted = o.accepted_steps;
-            rejected = o.rejected_steps;
-            success = o.observed.success;
-            message = o.observed.message;
-            states = o.observed.y;
-            extra = json!({"depth":o.critical_depth,"defect_sweeps":o.defect_sweeps_applied,"output_clipped_steps":o.observed.output_clipped_steps,"actual_output_times":o.observed.t,"observation":observation});
+            let mut extra = json!({"depth":o.critical_depth,"defect_sweeps":o.defect_sweeps_applied,"output_clipped_steps":o.observed.output_clipped_steps,"actual_output_times":o.observed.t,"observation":observation});
             if let Some(k) = kr {
                 extra["shift_reuse"] = json!(k.shift_reuse_stats());
                 extra["retained_bytes"] = json!(k.shift_reuse_retained_bytes());
             }
+            (
+                o.observed.y,
+                o.observed.counters,
+                o.observed.success,
+                o.observed.message,
+                o.attempts,
+                o.accepted_steps,
+                o.rejected_steps,
+                extra,
+            )
         }
         "ark548" | "sbdf3" => {
             let mut lin = baseline(&m)?;
@@ -772,16 +767,22 @@ fn solve(name: &str, arm: &str, rtol: f64, steps: usize) -> R<Value> {
                     &mut flat,
                 )?
             };
-            work = o.counters;
-            attempts = o.attempts;
-            accepted = o.accepted_steps;
-            rejected = o.rejected_steps;
-            success = o.success;
-            message = o.message.into_owned();
-            if success {
-                states = flat.chunks_exact(n).map(|x| x.to_vec()).collect();
-            }
-            extra = json!({"dense":"cubic Hermite","depth":if arm=="ark548"{7}else{1},"backend":if m.hist.is_some(){"historical declared native spectral/sparse"}else{"sparse_direct"}});
+            let states = if o.success {
+                flat.chunks_exact(n).map(|x| x.to_vec()).collect()
+            } else {
+                vec![]
+            };
+            let extra = json!({"dense":"cubic Hermite","depth":if arm=="ark548"{7}else{1},"backend":if m.hist.is_some(){"historical declared native spectral/sparse"}else{"sparse_direct"}});
+            (
+                states,
+                o.counters,
+                o.success,
+                o.message.into_owned(),
+                o.attempts,
+                o.accepted_steps,
+                o.rejected_steps,
+                extra,
+            )
         }
         "rodas" => {
             if steps > 0 {
@@ -797,18 +798,22 @@ fn solve(name: &str, arm: &str, rtol: f64, steps: usize) -> R<Value> {
                 ..Default::default()
             };
             let o = cache.solve(&m.public, (0., m.tf), &m.y, &opts)?;
-            work = o.stats.counters.into();
-            accepted = o.stats.accepted_steps;
-            rejected = o.stats.rejected_steps;
-            attempts = accepted + rejected;
-            message = o.stats.driver_message.clone();
-            success = o.is_success();
-            extra = json!({"native_final_t":o.t.last().copied()});
+            let work: WorkCounters = o.stats.counters.into();
+            let accepted = o.stats.accepted_steps;
+            let rejected = o.stats.rejected_steps;
+            let attempts = accepted + rejected;
+            let message = o.stats.driver_message.clone();
+            let success = o.is_success();
+            let extra = json!({"native_final_t":o.t.last().copied()});
+            let mut states = vec![];
             if success {
                 for &t in &ts {
                     states.push(o.at(t).ok_or("missing RODAS output")?);
                 }
             }
+            (
+                states, work, success, message, attempts, accepted, rejected, extra,
+            )
         }
         "composite" => {
             if steps > 0 {
@@ -816,14 +821,21 @@ fn solve(name: &str, arm: &str, rtol: f64, steps: usize) -> R<Value> {
             }
             let mut ws = FrgCompositeWorkspace::new(&m.full, &FrgCompositeConfig::default(), None)?;
             let o = ws.integrate_observed(&m.full, (0., m.tf), &m.y, &cfg, &schedule)?;
-            work = o.observed.counters;
-            accepted = work.accepted_steps as usize;
-            rejected = work.rejected_steps as usize;
-            attempts = accepted + rejected;
-            success = o.observed.success;
-            message = o.observed.message;
-            states = o.observed.y;
-            extra = json!({"diagnostics":o.diagnostics,"current_w":o.current_w_stats,"output_clipped_steps":o.observed.output_clipped_steps,"actual_output_times":o.observed.t});
+            let work = o.observed.counters;
+            let accepted = work.accepted_steps as usize;
+            let rejected = work.rejected_steps as usize;
+            let attempts = accepted + rejected;
+            let extra = json!({"diagnostics":o.diagnostics,"current_w":o.current_w_stats,"output_clipped_steps":o.observed.output_clipped_steps,"actual_output_times":o.observed.t});
+            (
+                o.observed.y,
+                work,
+                o.observed.success,
+                o.observed.message,
+                attempts,
+                accepted,
+                rejected,
+                extra,
+            )
         }
         "dopri5" => {
             if steps > 0 {
@@ -839,17 +851,20 @@ fn solve(name: &str, arm: &str, rtol: f64, steps: usize) -> R<Value> {
                 },
                 &schedule,
             )?;
-            work = o.observed.counters;
-            attempts = o.attempts;
-            accepted = o.accepted_steps;
-            rejected = o.rejected_steps;
-            success = o.observed.success;
-            message = o.observed.message;
-            states = o.observed.y;
-            extra = json!({"observation_policy":"native DOPRI endpoint-clipped observer, same H2 comparator policy","fsal_reuses":o.fsal_reuses,"output_clipped_steps":o.observed.output_clipped_steps,"actual_output_times":o.observed.t});
+            let extra = json!({"observation_policy":"native DOPRI endpoint-clipped observer, same H2 comparator policy","fsal_reuses":o.fsal_reuses,"output_clipped_steps":o.observed.output_clipped_steps,"actual_output_times":o.observed.t});
+            (
+                o.observed.y,
+                o.observed.counters,
+                o.observed.success,
+                o.observed.message,
+                o.attempts,
+                o.accepted_steps,
+                o.rejected_steps,
+                extra,
+            )
         }
         _ => return Err("unknown arm".into()),
-    }
+    };
     let seconds = start.elapsed().as_secs_f64();
     let cpu = (cpu_ns() - cpustart) as f64 * 1e-9;
     let clock_valid = extra

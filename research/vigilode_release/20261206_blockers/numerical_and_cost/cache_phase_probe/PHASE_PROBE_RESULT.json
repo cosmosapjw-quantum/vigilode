@@ -1,0 +1,1152 @@
+{
+  "schema": "vigilode.frg-cache-phase-probe-result.v1",
+  "unit": "VIGILODE-REL-BLOCKERS-20261206",
+  "admission_status": "ADMITTED",
+  "G0_achieved_by_this_probe": false,
+  "production_default_changed": false,
+  "all_semantics_bit_identical": true,
+  "semantic_mismatch_count": 0,
+  "source_identities": {
+    "baseline_20261206_frg_evo_wave06_sha256": "1f9b0e0b3bd552791f6ab7acb257df7c579421d85b48105dceac839e860ba243",
+    "current_phase_probe_evo_wave06_sha256": "537515771f913b748575eb452c489f984e5b70948b12bd1158fd5f2ae799fae0",
+    "distinct_from_prior_campaign": true,
+    "prior_campaign_raw_untouched": true
+  },
+  "clock_calibration_summary": {
+    "samples": 14,
+    "median_ns_per_instant_pair": 45.0616,
+    "min_ns_per_instant_pair": 42.575,
+    "max_ns_per_instant_pair": 53.6496
+  },
+  "summary_counts": {
+    "total_cells": 12,
+    "CACHE_WIN": 9,
+    "CACHE_REGRESSION": 0,
+    "NOISE_OR_NEUTRAL": 3,
+    "min_S": 1.0142062517953674,
+    "max_S": 1.048261698273389
+  },
+  "cells": [
+    {
+      "cell_id": "C3_n32_m1_lift1_reuse",
+      "role": "regression_target_1",
+      "route": "C3",
+      "n": 32,
+      "m": 1,
+      "lifted": true,
+      "workspace_reused": true,
+      "prior_20261206_frg_S": 0.7945541994207695,
+      "S_uninstrumented": 1.0193740855640316,
+      "cache_time_change_pct": -1.9005864322430455,
+      "min_block_S": 1.0099423726138577,
+      "q1_block_S": 1.011435557877447,
+      "q3_block_S": 1.0218561082345448,
+      "max_block_S": 1.0544756395215555,
+      "blocks_S_gt_1": 7,
+      "blocks_S_lt_1": 0,
+      "block_S_values": [
+        1.0193740855640316,
+        1.0544756395215555,
+        1.0099423726138577,
+        1.0204346802821598,
+        1.0173573221374943,
+        1.0218561082345448,
+        1.011435557877447
+      ],
+      "classification": "NOISE_OR_NEUTRAL",
+      "baseline_uninstrumented_median_ns_per_call": 29352.90625,
+      "cache_uninstrumented_median_ns_per_call": 28840.546875,
+      "uninstrumented_delta_cache_minus_baseline_ns": -512.359375,
+      "baseline_phase_sum_median_ns_per_call": 30281.4375,
+      "cache_phase_sum_median_ns_per_call": 29286.890625,
+      "sum_phase_deltas_ns": -930.234375,
+      "refresh_calls_per_call": 1,
+      "dense_row_reads_per_call": 96,
+      "estimated_timer_overhead_ns_per_call": 270.3696,
+      "estimated_timer_overhead_share_pct": 0.9231761864443402,
+      "timer_overhead_warning_gt_10pct": false,
+      "phases": {
+        "setup_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 0.0,
+          "median_delta_cache_minus_baseline_ns": 0.0,
+          "pct_of_baseline_total": 0.0
+        },
+        "stage_and_replay_ns": {
+          "baseline_median_ns_per_call": 9123.375,
+          "cache_median_ns_per_call": 8954.125,
+          "median_delta_cache_minus_baseline_ns": -149.53125,
+          "pct_of_baseline_total": -0.5094257063557378
+        },
+        "row_formation_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 136.53125,
+          "median_delta_cache_minus_baseline_ns": 136.53125,
+          "pct_of_baseline_total": 0.4651370765032849
+        },
+        "midpoint_lift_ns": {
+          "baseline_median_ns_per_call": 2455.65625,
+          "cache_median_ns_per_call": 2244.65625,
+          "median_delta_cache_minus_baseline_ns": -233.078125,
+          "pct_of_baseline_total": -0.7940546772945183
+        },
+        "consumer_eval_load_ns": {
+          "baseline_median_ns_per_call": 18365.9375,
+          "cache_median_ns_per_call": 17857.390625,
+          "median_delta_cache_minus_baseline_ns": -453.1875,
+          "pct_of_baseline_total": -1.5439271877891136
+        },
+        "output_commit_ns": {
+          "baseline_median_ns_per_call": 326.625,
+          "cache_median_ns_per_call": 96.765625,
+          "median_delta_cache_minus_baseline_ns": -230.96875,
+          "pct_of_baseline_total": -0.7868684212487477
+        }
+      },
+      "allocations": {
+        "workspace_reused": true,
+        "setup_zeroed_delta": null,
+        "setup_requested_bytes_delta": null,
+        "integration_alloc_requests_baseline": 0,
+        "integration_alloc_requests_cache": 0
+      },
+      "max_abs_err_named_riccati": 0.00011912758353904707
+    },
+    {
+      "cell_id": "C2_n32_m16_lift0_fresh",
+      "role": "regression_target_2",
+      "route": "C2",
+      "n": 32,
+      "m": 16,
+      "lifted": false,
+      "workspace_reused": false,
+      "prior_20261206_frg_S": 0.849058,
+      "S_uninstrumented": 1.0301434971997805,
+      "cache_time_change_pct": -2.926145462425278,
+      "min_block_S": 0.9931876523449671,
+      "q1_block_S": 1.0130424271429117,
+      "q3_block_S": 1.075714232536889,
+      "max_block_S": 1.0828961884299557,
+      "blocks_S_gt_1": 6,
+      "blocks_S_lt_1": 1,
+      "block_S_values": [
+        1.0828961884299557,
+        1.075714232536889,
+        1.016778813578977,
+        1.0130424271429117,
+        0.9931876523449671,
+        1.0546810870553753,
+        1.0301434971997805
+      ],
+      "classification": "CACHE_WIN",
+      "baseline_uninstrumented_median_ns_per_call": 130747.0,
+      "cache_uninstrumented_median_ns_per_call": 126292.0,
+      "uninstrumented_delta_cache_minus_baseline_ns": -4455.0,
+      "baseline_phase_sum_median_ns_per_call": 130303.765625,
+      "cache_phase_sum_median_ns_per_call": 124457.5,
+      "sum_phase_deltas_ns": -7441.96875,
+      "refresh_calls_per_call": 1,
+      "dense_row_reads_per_call": 1024,
+      "estimated_timer_overhead_ns_per_call": 225.308,
+      "estimated_timer_overhead_share_pct": 0.1810320792238314,
+      "timer_overhead_warning_gt_10pct": false,
+      "phases": {
+        "setup_ns": {
+          "baseline_median_ns_per_call": 4079.78125,
+          "cache_median_ns_per_call": 4143.3125,
+          "median_delta_cache_minus_baseline_ns": 2.40625,
+          "pct_of_baseline_total": 0.0018403863950989315
+        },
+        "stage_and_replay_ns": {
+          "baseline_median_ns_per_call": 28602.5,
+          "cache_median_ns_per_call": 28665.21875,
+          "median_delta_cache_minus_baseline_ns": -255.40625,
+          "pct_of_baseline_total": -0.19534387022264374
+        },
+        "row_formation_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 131.875,
+          "median_delta_cache_minus_baseline_ns": 131.875,
+          "pct_of_baseline_total": 0.10086273490022715
+        },
+        "midpoint_lift_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 0.0,
+          "median_delta_cache_minus_baseline_ns": 0.0,
+          "pct_of_baseline_total": 0.0
+        },
+        "consumer_eval_load_ns": {
+          "baseline_median_ns_per_call": 92911.78125,
+          "cache_median_ns_per_call": 90623.515625,
+          "median_delta_cache_minus_baseline_ns": -4039.5,
+          "pct_of_baseline_total": -3.089554636052835
+        },
+        "output_commit_ns": {
+          "baseline_median_ns_per_call": 4044.5625,
+          "cache_median_ns_per_call": 781.40625,
+          "median_delta_cache_minus_baseline_ns": -3281.34375,
+          "pct_of_baseline_total": -2.509689514864586
+        }
+      },
+      "allocations": {
+        "workspace_reused": false,
+        "setup_zeroed_delta": 1,
+        "setup_requested_bytes_delta": 768,
+        "setup_baseline": {
+          "alloc": 29,
+          "dealloc": 0,
+          "dealloc_bytes": 0,
+          "realloc": 0,
+          "requested_bytes": 19640,
+          "zeroed": 43
+        },
+        "setup_cache": {
+          "alloc": 29,
+          "dealloc": 0,
+          "dealloc_bytes": 0,
+          "realloc": 0,
+          "requested_bytes": 20408,
+          "zeroed": 44
+        },
+        "integration_alloc_requests_baseline": 0,
+        "integration_alloc_requests_cache": 0
+      },
+      "max_abs_err_named_riccati": 8.126417982978751e-08
+    },
+    {
+      "cell_id": "C3_n32_m1_lift1_fresh",
+      "role": "control_reuse_contrast_c3",
+      "route": "C3",
+      "n": 32,
+      "m": 1,
+      "lifted": true,
+      "workspace_reused": false,
+      "prior_20261206_frg_S": null,
+      "S_uninstrumented": 1.0142062517953674,
+      "cache_time_change_pct": -1.4007261116976144,
+      "min_block_S": 0.9744674721278572,
+      "q1_block_S": 0.9955125204721601,
+      "q3_block_S": 1.0193455009863674,
+      "max_block_S": 1.0234500580176065,
+      "blocks_S_gt_1": 5,
+      "blocks_S_lt_1": 2,
+      "block_S_values": [
+        1.0023687798460565,
+        1.0193455009863674,
+        1.0193252066603822,
+        0.9744674721278572,
+        1.0142062517953674,
+        1.0234500580176065,
+        0.9955125204721601
+      ],
+      "classification": "NOISE_OR_NEUTRAL",
+      "baseline_uninstrumented_median_ns_per_call": 34565.6875,
+      "cache_uninstrumented_median_ns_per_call": 34394.28125,
+      "uninstrumented_delta_cache_minus_baseline_ns": -171.40625,
+      "baseline_phase_sum_median_ns_per_call": 34357.109375,
+      "cache_phase_sum_median_ns_per_call": 33628.203125,
+      "sum_phase_deltas_ns": -836.296875,
+      "refresh_calls_per_call": 1,
+      "dense_row_reads_per_call": 96,
+      "estimated_timer_overhead_ns_per_call": 315.4312,
+      "estimated_timer_overhead_share_pct": 0.9379959994517251,
+      "timer_overhead_warning_gt_10pct": false,
+      "phases": {
+        "setup_ns": {
+          "baseline_median_ns_per_call": 5049.78125,
+          "cache_median_ns_per_call": 5026.4375,
+          "median_delta_cache_minus_baseline_ns": -43.15625,
+          "pct_of_baseline_total": -0.12485286167098514
+        },
+        "stage_and_replay_ns": {
+          "baseline_median_ns_per_call": 8790.234375,
+          "cache_median_ns_per_call": 8725.0625,
+          "median_delta_cache_minus_baseline_ns": -97.40625,
+          "pct_of_baseline_total": -0.28180041262017425
+        },
+        "row_formation_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 132.734375,
+          "median_delta_cache_minus_baseline_ns": 132.734375,
+          "pct_of_baseline_total": 0.3840061766455535
+        },
+        "midpoint_lift_ns": {
+          "baseline_median_ns_per_call": 2376.953125,
+          "cache_median_ns_per_call": 2178.34375,
+          "median_delta_cache_minus_baseline_ns": -194.765625,
+          "pct_of_baseline_total": -0.5634652138772012
+        },
+        "consumer_eval_load_ns": {
+          "baseline_median_ns_per_call": 17829.046875,
+          "cache_median_ns_per_call": 17394.5625,
+          "median_delta_cache_minus_baseline_ns": -417.375,
+          "pct_of_baseline_total": -1.2074835774639228
+        },
+        "output_commit_ns": {
+          "baseline_median_ns_per_call": 310.65625,
+          "cache_median_ns_per_call": 94.203125,
+          "median_delta_cache_minus_baseline_ns": -216.328125,
+          "pct_of_baseline_total": -0.625846440924978
+        }
+      },
+      "allocations": {
+        "workspace_reused": false,
+        "setup_zeroed_delta": 1,
+        "setup_requested_bytes_delta": 768,
+        "setup_baseline": {
+          "alloc": 20,
+          "dealloc": 0,
+          "dealloc_bytes": 0,
+          "realloc": 4,
+          "requested_bytes": 29176,
+          "zeroed": 45
+        },
+        "setup_cache": {
+          "alloc": 20,
+          "dealloc": 0,
+          "dealloc_bytes": 0,
+          "realloc": 4,
+          "requested_bytes": 29944,
+          "zeroed": 46
+        },
+        "integration_alloc_requests_baseline": 0,
+        "integration_alloc_requests_cache": 0
+      },
+      "max_abs_err_named_riccati": 0.00011912758353904707
+    },
+    {
+      "cell_id": "C3_n32_m1_lift0_reuse",
+      "role": "control_lift_contrast_c3",
+      "route": "C3",
+      "n": 32,
+      "m": 1,
+      "lifted": false,
+      "workspace_reused": true,
+      "prior_20261206_frg_S": null,
+      "S_uninstrumented": 1.0455668561631672,
+      "cache_time_change_pct": -4.358100669944753,
+      "min_block_S": 0.995567069600243,
+      "q1_block_S": 1.0399968954827088,
+      "q3_block_S": 1.0497833472925842,
+      "max_block_S": 1.0532267323852367,
+      "blocks_S_gt_1": 6,
+      "blocks_S_lt_1": 1,
+      "block_S_values": [
+        1.0399968954827088,
+        1.0455668561631672,
+        1.0532267323852367,
+        0.995567069600243,
+        1.0419316057944699,
+        1.0497833472925842,
+        1.047768486370852
+      ],
+      "classification": "CACHE_WIN",
+      "baseline_uninstrumented_median_ns_per_call": 14903.28125,
+      "cache_uninstrumented_median_ns_per_call": 14282.296875,
+      "uninstrumented_delta_cache_minus_baseline_ns": -620.984375,
+      "baseline_phase_sum_median_ns_per_call": 15020.75,
+      "cache_phase_sum_median_ns_per_call": 14335.609375,
+      "sum_phase_deltas_ns": -706.328125,
+      "refresh_calls_per_call": 1,
+      "dense_row_reads_per_call": 96,
+      "estimated_timer_overhead_ns_per_call": 225.308,
+      "estimated_timer_overhead_share_pct": 1.5716667084478226,
+      "timer_overhead_warning_gt_10pct": false,
+      "phases": {
+        "setup_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 0.0,
+          "median_delta_cache_minus_baseline_ns": 0.0,
+          "pct_of_baseline_total": 0.0
+        },
+        "stage_and_replay_ns": {
+          "baseline_median_ns_per_call": 8736.78125,
+          "cache_median_ns_per_call": 8677.0625,
+          "median_delta_cache_minus_baseline_ns": -52.953125,
+          "pct_of_baseline_total": -0.35531185456222936
+        },
+        "row_formation_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 131.171875,
+          "median_delta_cache_minus_baseline_ns": 131.171875,
+          "pct_of_baseline_total": 0.8801543284301905
+        },
+        "midpoint_lift_ns": {
+          "baseline_median_ns_per_call": 1099.09375,
+          "cache_median_ns_per_call": 906.296875,
+          "median_delta_cache_minus_baseline_ns": -191.4375,
+          "pct_of_baseline_total": -1.2845325588953775
+        },
+        "consumer_eval_load_ns": {
+          "baseline_median_ns_per_call": 4894.796875,
+          "cache_median_ns_per_call": 4519.03125,
+          "median_delta_cache_minus_baseline_ns": -384.5625,
+          "pct_of_baseline_total": -2.5803881276145146
+        },
+        "output_commit_ns": {
+          "baseline_median_ns_per_call": 281.640625,
+          "cache_median_ns_per_call": 73.015625,
+          "median_delta_cache_minus_baseline_ns": -208.546875,
+          "pct_of_baseline_total": -1.3993352973862718
+        }
+      },
+      "allocations": {
+        "workspace_reused": true,
+        "setup_zeroed_delta": null,
+        "setup_requested_bytes_delta": null,
+        "integration_alloc_requests_baseline": 0,
+        "integration_alloc_requests_cache": 0
+      },
+      "max_abs_err_named_riccati": 0.00011912758353904707
+    },
+    {
+      "cell_id": "C3_n32_m16_lift1_reuse",
+      "role": "control_m_contrast_c3",
+      "route": "C3",
+      "n": 32,
+      "m": 16,
+      "lifted": true,
+      "workspace_reused": true,
+      "prior_20261206_frg_S": null,
+      "S_uninstrumented": 1.0341712304483508,
+      "cache_time_change_pct": -3.3042139872268894,
+      "min_block_S": 1.028122811556521,
+      "q1_block_S": 1.0319091490145675,
+      "q3_block_S": 1.050858981507388,
+      "max_block_S": 1.0545089555200748,
+      "blocks_S_gt_1": 7,
+      "blocks_S_lt_1": 0,
+      "block_S_values": [
+        1.0319091490145675,
+        1.0545089555200748,
+        1.0341514347819325,
+        1.0444784993375174,
+        1.0341712304483508,
+        1.050858981507388,
+        1.028122811556521
+      ],
+      "classification": "CACHE_WIN",
+      "baseline_uninstrumented_median_ns_per_call": 336786.609375,
+      "cache_uninstrumented_median_ns_per_call": 322846.671875,
+      "uninstrumented_delta_cache_minus_baseline_ns": -13939.9375,
+      "baseline_phase_sum_median_ns_per_call": 337286.375,
+      "cache_phase_sum_median_ns_per_call": 328631.03125,
+      "sum_phase_deltas_ns": -7413.578125,
+      "refresh_calls_per_call": 1,
+      "dense_row_reads_per_call": 1056,
+      "estimated_timer_overhead_ns_per_call": 270.3696,
+      "estimated_timer_overhead_share_pct": 0.08227147599896655,
+      "timer_overhead_warning_gt_10pct": false,
+      "phases": {
+        "setup_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 0.0,
+          "median_delta_cache_minus_baseline_ns": 0.0,
+          "pct_of_baseline_total": 0.0
+        },
+        "stage_and_replay_ns": {
+          "baseline_median_ns_per_call": 8862.515625,
+          "cache_median_ns_per_call": 8736.203125,
+          "median_delta_cache_minus_baseline_ns": -114.8125,
+          "pct_of_baseline_total": -0.034090577476659806
+        },
+        "row_formation_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 133.65625,
+          "median_delta_cache_minus_baseline_ns": 133.65625,
+          "pct_of_baseline_total": 0.03968573757966086
+        },
+        "midpoint_lift_ns": {
+          "baseline_median_ns_per_call": 2435.296875,
+          "cache_median_ns_per_call": 2246.328125,
+          "median_delta_cache_minus_baseline_ns": -188.9375,
+          "pct_of_baseline_total": -0.056100062989625804
+        },
+        "consumer_eval_load_ns": {
+          "baseline_median_ns_per_call": 321382.59375,
+          "cache_median_ns_per_call": 316335.125,
+          "median_delta_cache_minus_baseline_ns": -3887.765625,
+          "pct_of_baseline_total": -1.1543706064248862
+        },
+        "output_commit_ns": {
+          "baseline_median_ns_per_call": 4534.640625,
+          "cache_median_ns_per_call": 1185.578125,
+          "median_delta_cache_minus_baseline_ns": -3355.71875,
+          "pct_of_baseline_total": -0.9963931630855091
+        }
+      },
+      "allocations": {
+        "workspace_reused": true,
+        "setup_zeroed_delta": null,
+        "setup_requested_bytes_delta": null,
+        "integration_alloc_requests_baseline": 0,
+        "integration_alloc_requests_cache": 0
+      },
+      "max_abs_err_named_riccati": 0.00011912758353904707
+    },
+    {
+      "cell_id": "C3_n512_m1_lift1_reuse",
+      "role": "control_n_contrast_c3_m1",
+      "route": "C3",
+      "n": 512,
+      "m": 1,
+      "lifted": true,
+      "workspace_reused": true,
+      "prior_20261206_frg_S": null,
+      "S_uninstrumented": 1.0175765787481135,
+      "cache_time_change_pct": -1.727297887470769,
+      "min_block_S": 1.0076289821462168,
+      "q1_block_S": 1.0105729420809464,
+      "q3_block_S": 1.0302754964690792,
+      "max_block_S": 1.0318363992331214,
+      "blocks_S_gt_1": 7,
+      "blocks_S_lt_1": 0,
+      "block_S_values": [
+        1.0105729420809464,
+        1.0318363992331214,
+        1.0243361391309311,
+        1.0175765787481135,
+        1.0112343832841928,
+        1.0302754964690792,
+        1.0076289821462168
+      ],
+      "classification": "NOISE_OR_NEUTRAL",
+      "baseline_uninstrumented_median_ns_per_call": 411269.8125,
+      "cache_uninstrumented_median_ns_per_call": 402114.984375,
+      "uninstrumented_delta_cache_minus_baseline_ns": -9154.828125,
+      "baseline_phase_sum_median_ns_per_call": 424211.640625,
+      "cache_phase_sum_median_ns_per_call": 409455.109375,
+      "sum_phase_deltas_ns": -14064.671875,
+      "refresh_calls_per_call": 1,
+      "dense_row_reads_per_call": 1536,
+      "estimated_timer_overhead_ns_per_call": 270.3696,
+      "estimated_timer_overhead_share_pct": 0.06603156092317354,
+      "timer_overhead_warning_gt_10pct": false,
+      "phases": {
+        "setup_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 0.0,
+          "median_delta_cache_minus_baseline_ns": 0.0,
+          "pct_of_baseline_total": 0.0
+        },
+        "stage_and_replay_ns": {
+          "baseline_median_ns_per_call": 98852.625,
+          "cache_median_ns_per_call": 98605.453125,
+          "median_delta_cache_minus_baseline_ns": -270.265625,
+          "pct_of_baseline_total": -0.06571491920526017
+        },
+        "row_formation_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 1405.328125,
+          "median_delta_cache_minus_baseline_ns": 1405.328125,
+          "pct_of_baseline_total": 0.3417046625565303
+        },
+        "midpoint_lift_ns": {
+          "baseline_median_ns_per_call": 27662.796875,
+          "cache_median_ns_per_call": 24278.6875,
+          "median_delta_cache_minus_baseline_ns": -3287.84375,
+          "pct_of_baseline_total": -0.7994371699722065
+        },
+        "consumer_eval_load_ns": {
+          "baseline_median_ns_per_call": 292641.265625,
+          "cache_median_ns_per_call": 284451.84375,
+          "median_delta_cache_minus_baseline_ns": -8163.8125,
+          "pct_of_baseline_total": -1.985025949357759
+        },
+        "output_commit_ns": {
+          "baseline_median_ns_per_call": 4855.125,
+          "cache_median_ns_per_call": 1085.625,
+          "median_delta_cache_minus_baseline_ns": -3748.078125,
+          "pct_of_baseline_total": -0.9113428729953283
+        }
+      },
+      "allocations": {
+        "workspace_reused": true,
+        "setup_zeroed_delta": null,
+        "setup_requested_bytes_delta": null,
+        "integration_alloc_requests_baseline": 0,
+        "integration_alloc_requests_cache": 0
+      },
+      "max_abs_err_named_riccati": 0.000121267595218022
+    },
+    {
+      "cell_id": "C3_n512_m16_lift1_reuse",
+      "role": "control_n_m_contrast_c3",
+      "route": "C3",
+      "n": 512,
+      "m": 16,
+      "lifted": true,
+      "workspace_reused": true,
+      "prior_20261206_frg_S": null,
+      "S_uninstrumented": 1.0421268309160914,
+      "cache_time_change_pct": -4.042390011114039,
+      "min_block_S": 1.038359808741952,
+      "q1_block_S": 1.0397410805044496,
+      "q3_block_S": 1.0491176455589835,
+      "max_block_S": 1.0510812319239882,
+      "blocks_S_gt_1": 7,
+      "blocks_S_lt_1": 0,
+      "block_S_values": [
+        1.0421268309160914,
+        1.0491176455589835,
+        1.040065362212574,
+        1.0438677570603714,
+        1.038359808741952,
+        1.0510812319239882,
+        1.0397410805044496
+      ],
+      "classification": "CACHE_WIN",
+      "baseline_uninstrumented_median_ns_per_call": 5398300.46875,
+      "cache_uninstrumented_median_ns_per_call": 5193808.453125,
+      "uninstrumented_delta_cache_minus_baseline_ns": -204492.015625,
+      "baseline_phase_sum_median_ns_per_call": 5408329.875,
+      "cache_phase_sum_median_ns_per_call": 5263924.9375,
+      "sum_phase_deltas_ns": -150203.25,
+      "refresh_calls_per_call": 1,
+      "dense_row_reads_per_call": 16896,
+      "estimated_timer_overhead_ns_per_call": 270.3696,
+      "estimated_timer_overhead_share_pct": 0.005136273849079749,
+      "timer_overhead_warning_gt_10pct": false,
+      "phases": {
+        "setup_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 0.0,
+          "median_delta_cache_minus_baseline_ns": 0.0,
+          "pct_of_baseline_total": 0.0
+        },
+        "stage_and_replay_ns": {
+          "baseline_median_ns_per_call": 100379.9375,
+          "cache_median_ns_per_call": 99719.078125,
+          "median_delta_cache_minus_baseline_ns": -706.703125,
+          "pct_of_baseline_total": -0.013091215079468154
+        },
+        "row_formation_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 1435.3125,
+          "median_delta_cache_minus_baseline_ns": 1435.3125,
+          "pct_of_baseline_total": 0.026588229171548003
+        },
+        "midpoint_lift_ns": {
+          "baseline_median_ns_per_call": 27892.625,
+          "cache_median_ns_per_call": 24607.640625,
+          "median_delta_cache_minus_baseline_ns": -3286.109375,
+          "pct_of_baseline_total": -0.06087303576417844
+        },
+        "consumer_eval_load_ns": {
+          "baseline_median_ns_per_call": 5202884.859375,
+          "cache_median_ns_per_call": 5120422.3125,
+          "median_delta_cache_minus_baseline_ns": -87760.59375,
+          "pct_of_baseline_total": -1.625707836346526
+        },
+        "output_commit_ns": {
+          "baseline_median_ns_per_call": 76385.78125,
+          "cache_median_ns_per_call": 16431.90625,
+          "median_delta_cache_minus_baseline_ns": -59885.15625,
+          "pct_of_baseline_total": -1.1093335133282545
+        }
+      },
+      "allocations": {
+        "workspace_reused": true,
+        "setup_zeroed_delta": null,
+        "setup_requested_bytes_delta": null,
+        "integration_alloc_requests_baseline": 0,
+        "integration_alloc_requests_cache": 0
+      },
+      "max_abs_err_named_riccati": 0.000121267595218022
+    },
+    {
+      "cell_id": "C2_n32_m16_lift0_reuse",
+      "role": "control_reuse_contrast_c2",
+      "route": "C2",
+      "n": 32,
+      "m": 16,
+      "lifted": false,
+      "workspace_reused": true,
+      "prior_20261206_frg_S": null,
+      "S_uninstrumented": 1.0452758593225546,
+      "cache_time_change_pct": -4.3314746933788335,
+      "min_block_S": 1.0320429155818336,
+      "q1_block_S": 1.033076959129051,
+      "q3_block_S": 1.0555472926342218,
+      "max_block_S": 1.0623427601518225,
+      "blocks_S_gt_1": 7,
+      "blocks_S_lt_1": 0,
+      "block_S_values": [
+        1.0320429155818336,
+        1.0555472926342218,
+        1.0452758593225546,
+        1.0623427601518225,
+        1.033076959129051,
+        1.0447381718123256,
+        1.0458625874835892
+      ],
+      "classification": "CACHE_WIN",
+      "baseline_uninstrumented_median_ns_per_call": 122239.90625,
+      "cache_uninstrumented_median_ns_per_call": 116495.78125,
+      "uninstrumented_delta_cache_minus_baseline_ns": -5744.125,
+      "baseline_phase_sum_median_ns_per_call": 124687.203125,
+      "cache_phase_sum_median_ns_per_call": 117057.796875,
+      "sum_phase_deltas_ns": -7772.984375,
+      "refresh_calls_per_call": 1,
+      "dense_row_reads_per_call": 1024,
+      "estimated_timer_overhead_ns_per_call": 180.2464,
+      "estimated_timer_overhead_share_pct": 0.15398068715787966,
+      "timer_overhead_warning_gt_10pct": false,
+      "phases": {
+        "setup_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 0.0,
+          "median_delta_cache_minus_baseline_ns": 0.0,
+          "pct_of_baseline_total": 0.0
+        },
+        "stage_and_replay_ns": {
+          "baseline_median_ns_per_call": 27782.046875,
+          "cache_median_ns_per_call": 27842.21875,
+          "median_delta_cache_minus_baseline_ns": 22.78125,
+          "pct_of_baseline_total": 0.018636508075692344
+        },
+        "row_formation_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 129.484375,
+          "median_delta_cache_minus_baseline_ns": 129.484375,
+          "pct_of_baseline_total": 0.10592643513255312
+        },
+        "midpoint_lift_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 0.0,
+          "median_delta_cache_minus_baseline_ns": 0.0,
+          "pct_of_baseline_total": 0.0
+        },
+        "consumer_eval_load_ns": {
+          "baseline_median_ns_per_call": 92614.953125,
+          "cache_median_ns_per_call": 88056.21875,
+          "median_delta_cache_minus_baseline_ns": -4690.828125,
+          "pct_of_baseline_total": -3.8373950609930216
+        },
+        "output_commit_ns": {
+          "baseline_median_ns_per_call": 3990.578125,
+          "cache_median_ns_per_call": 762.625,
+          "median_delta_cache_minus_baseline_ns": -3234.421875,
+          "pct_of_baseline_total": -2.645962332779521
+        }
+      },
+      "allocations": {
+        "workspace_reused": true,
+        "setup_zeroed_delta": null,
+        "setup_requested_bytes_delta": null,
+        "integration_alloc_requests_baseline": 0,
+        "integration_alloc_requests_cache": 0
+      },
+      "max_abs_err_named_riccati": 8.126417982978751e-08
+    },
+    {
+      "cell_id": "C2_n32_m16_lift1_fresh",
+      "role": "control_lift_contrast_c2",
+      "route": "C2",
+      "n": 32,
+      "m": 16,
+      "lifted": true,
+      "workspace_reused": false,
+      "prior_20261206_frg_S": null,
+      "S_uninstrumented": 1.029250328667231,
+      "cache_time_change_pct": -2.841906177004294,
+      "min_block_S": 1.0123003359525078,
+      "q1_block_S": 1.022090970029463,
+      "q3_block_S": 1.042258403375731,
+      "max_block_S": 1.049428720081233,
+      "blocks_S_gt_1": 7,
+      "blocks_S_lt_1": 0,
+      "block_S_values": [
+        1.0123003359525078,
+        1.049428720081233,
+        1.029250328667231,
+        1.042258403375731,
+        1.0245766475211875,
+        1.022090970029463,
+        1.0294734265177898
+      ],
+      "classification": "CACHE_WIN",
+      "baseline_uninstrumented_median_ns_per_call": 356053.421875,
+      "cache_uninstrumented_median_ns_per_call": 346816.84375,
+      "uninstrumented_delta_cache_minus_baseline_ns": -9236.578125,
+      "baseline_phase_sum_median_ns_per_call": 357570.984375,
+      "cache_phase_sum_median_ns_per_call": 348600.171875,
+      "sum_phase_deltas_ns": -9607.171875,
+      "refresh_calls_per_call": 1,
+      "dense_row_reads_per_call": 1056,
+      "estimated_timer_overhead_ns_per_call": 270.3696,
+      "estimated_timer_overhead_share_pct": 0.07755865367070108,
+      "timer_overhead_warning_gt_10pct": false,
+      "phases": {
+        "setup_ns": {
+          "baseline_median_ns_per_call": 4022.6875,
+          "cache_median_ns_per_call": 4110.140625,
+          "median_delta_cache_minus_baseline_ns": 66.34375,
+          "pct_of_baseline_total": 0.018633088723211698
+        },
+        "stage_and_replay_ns": {
+          "baseline_median_ns_per_call": 28541.28125,
+          "cache_median_ns_per_call": 28684.859375,
+          "median_delta_cache_minus_baseline_ns": 204.546875,
+          "pct_of_baseline_total": 0.0574483665745559
+        },
+        "row_formation_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 131.140625,
+          "median_delta_cache_minus_baseline_ns": 131.140625,
+          "pct_of_baseline_total": 0.03683172719121898
+        },
+        "midpoint_lift_ns": {
+          "baseline_median_ns_per_call": 1718.765625,
+          "cache_median_ns_per_call": 1459.921875,
+          "median_delta_cache_minus_baseline_ns": -241.671875,
+          "pct_of_baseline_total": -0.06787517269946193
+        },
+        "consumer_eval_load_ns": {
+          "baseline_median_ns_per_call": 318513.3125,
+          "cache_median_ns_per_call": 313146.59375,
+          "median_delta_cache_minus_baseline_ns": -6391.109375,
+          "pct_of_baseline_total": -1.794986084207255
+        },
+        "output_commit_ns": {
+          "baseline_median_ns_per_call": 4571.734375,
+          "cache_median_ns_per_call": 1196.015625,
+          "median_delta_cache_minus_baseline_ns": -3376.421875,
+          "pct_of_baseline_total": -0.9482908090644228
+        }
+      },
+      "allocations": {
+        "workspace_reused": false,
+        "setup_zeroed_delta": 1,
+        "setup_requested_bytes_delta": 768,
+        "setup_baseline": {
+          "alloc": 29,
+          "dealloc": 0,
+          "dealloc_bytes": 0,
+          "realloc": 0,
+          "requested_bytes": 19640,
+          "zeroed": 43
+        },
+        "setup_cache": {
+          "alloc": 29,
+          "dealloc": 0,
+          "dealloc_bytes": 0,
+          "realloc": 0,
+          "requested_bytes": 20408,
+          "zeroed": 44
+        },
+        "integration_alloc_requests_baseline": 0,
+        "integration_alloc_requests_cache": 0
+      },
+      "max_abs_err_named_riccati": 7.190562367753728e-08
+    },
+    {
+      "cell_id": "C2_n32_m0_lift0_fresh",
+      "role": "control_m0_setup_only_c2",
+      "route": "C2",
+      "n": 32,
+      "m": 0,
+      "lifted": false,
+      "workspace_reused": false,
+      "prior_20261206_frg_S": null,
+      "S_uninstrumented": 1.0256721830869178,
+      "cache_time_change_pct": -2.5029618147246024,
+      "min_block_S": 1.0030075445506215,
+      "q1_block_S": 1.0147548432283007,
+      "q3_block_S": 1.0492462406015037,
+      "max_block_S": 1.05881419363913,
+      "blocks_S_gt_1": 7,
+      "blocks_S_lt_1": 0,
+      "block_S_values": [
+        1.0030075445506215,
+        1.05881419363913,
+        1.041550741980906,
+        1.0256721830869178,
+        1.0147548432283007,
+        1.0492462406015037,
+        1.0172837484016615
+      ],
+      "classification": "CACHE_WIN",
+      "baseline_uninstrumented_median_ns_per_call": 33612.171875,
+      "cache_uninstrumented_median_ns_per_call": 32977.765625,
+      "uninstrumented_delta_cache_minus_baseline_ns": -634.40625,
+      "baseline_phase_sum_median_ns_per_call": 32607.25,
+      "cache_phase_sum_median_ns_per_call": 31997.546875,
+      "sum_phase_deltas_ns": -811.703125,
+      "refresh_calls_per_call": 0,
+      "dense_row_reads_per_call": 0,
+      "estimated_timer_overhead_ns_per_call": 180.2464,
+      "estimated_timer_overhead_share_pct": 0.5633131836766784,
+      "timer_overhead_warning_gt_10pct": false,
+      "phases": {
+        "setup_ns": {
+          "baseline_median_ns_per_call": 3665.34375,
+          "cache_median_ns_per_call": 3651.125,
+          "median_delta_cache_minus_baseline_ns": -18.8125,
+          "pct_of_baseline_total": -0.05596930799343058
+        },
+        "stage_and_replay_ns": {
+          "baseline_median_ns_per_call": 28900.03125,
+          "cache_median_ns_per_call": 28284.546875,
+          "median_delta_cache_minus_baseline_ns": -790.375,
+          "pct_of_baseline_total": -2.351454713903399
+        },
+        "row_formation_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 0.0,
+          "median_delta_cache_minus_baseline_ns": 0.0,
+          "pct_of_baseline_total": 0.0
+        },
+        "midpoint_lift_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 0.0,
+          "median_delta_cache_minus_baseline_ns": 0.0,
+          "pct_of_baseline_total": 0.0
+        },
+        "consumer_eval_load_ns": {
+          "baseline_median_ns_per_call": 23.953125,
+          "cache_median_ns_per_call": 22.421875,
+          "median_delta_cache_minus_baseline_ns": -1.75,
+          "pct_of_baseline_total": -0.005206447255202844
+        },
+        "output_commit_ns": {
+          "baseline_median_ns_per_call": 23.8125,
+          "cache_median_ns_per_call": 23.15625,
+          "median_delta_cache_minus_baseline_ns": -0.765625,
+          "pct_of_baseline_total": -0.0022778206741512447
+        }
+      },
+      "allocations": {
+        "workspace_reused": false,
+        "setup_zeroed_delta": 1,
+        "setup_requested_bytes_delta": 768,
+        "setup_baseline": {
+          "alloc": 13,
+          "dealloc": 0,
+          "dealloc_bytes": 0,
+          "realloc": 0,
+          "requested_bytes": 15160,
+          "zeroed": 43
+        },
+        "setup_cache": {
+          "alloc": 13,
+          "dealloc": 0,
+          "dealloc_bytes": 0,
+          "realloc": 0,
+          "requested_bytes": 15928,
+          "zeroed": 44
+        },
+        "integration_alloc_requests_baseline": 0,
+        "integration_alloc_requests_cache": 0
+      },
+      "max_abs_err_named_riccati": 5.496695321127731e-09
+    },
+    {
+      "cell_id": "C2_n512_m16_lift0_fresh",
+      "role": "control_n_contrast_c2_fresh",
+      "route": "C2",
+      "n": 512,
+      "m": 16,
+      "lifted": false,
+      "workspace_reused": false,
+      "prior_20261206_frg_S": null,
+      "S_uninstrumented": 1.039117909642004,
+      "cache_time_change_pct": -3.76453040401169,
+      "min_block_S": 1.0302459070309344,
+      "q1_block_S": 1.0364179500858846,
+      "q3_block_S": 1.0394357345900365,
+      "max_block_S": 1.0399245783724533,
+      "blocks_S_gt_1": 7,
+      "blocks_S_lt_1": 0,
+      "block_S_values": [
+        1.0364179500858846,
+        1.0394357345900365,
+        1.0387545201092139,
+        1.0302459070309344,
+        1.0399245783724533,
+        1.039117909642004,
+        1.0392136706525048
+      ],
+      "classification": "CACHE_WIN",
+      "baseline_uninstrumented_median_ns_per_call": 2247011.78125,
+      "cache_uninstrumented_median_ns_per_call": 2162625.671875,
+      "uninstrumented_delta_cache_minus_baseline_ns": -84386.109375,
+      "baseline_phase_sum_median_ns_per_call": 2257672.296875,
+      "cache_phase_sum_median_ns_per_call": 2141341.640625,
+      "sum_phase_deltas_ns": -121880.75,
+      "refresh_calls_per_call": 1,
+      "dense_row_reads_per_call": 16384,
+      "estimated_timer_overhead_ns_per_call": 225.308,
+      "estimated_timer_overhead_share_pct": 0.01052181472239239,
+      "timer_overhead_warning_gt_10pct": false,
+      "phases": {
+        "setup_ns": {
+          "baseline_median_ns_per_call": 75431.9375,
+          "cache_median_ns_per_call": 77920.34375,
+          "median_delta_cache_minus_baseline_ns": 2764.734375,
+          "pct_of_baseline_total": 0.12304049307040099
+        },
+        "stage_and_replay_ns": {
+          "baseline_median_ns_per_call": 453091.515625,
+          "cache_median_ns_per_call": 450560.21875,
+          "median_delta_cache_minus_baseline_ns": -2810.28125,
+          "pct_of_baseline_total": -0.12506749067584577
+        },
+        "row_formation_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 1383.890625,
+          "median_delta_cache_minus_baseline_ns": 1383.890625,
+          "pct_of_baseline_total": 0.061588044911368885
+        },
+        "midpoint_lift_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 0.0,
+          "median_delta_cache_minus_baseline_ns": 0.0,
+          "pct_of_baseline_total": 0.0
+        },
+        "consumer_eval_load_ns": {
+          "baseline_median_ns_per_call": 1666337.171875,
+          "cache_median_ns_per_call": 1599907.953125,
+          "median_delta_cache_minus_baseline_ns": -70664.15625,
+          "pct_of_baseline_total": -3.144805774480182
+        },
+        "output_commit_ns": {
+          "baseline_median_ns_per_call": 63472.15625,
+          "cache_median_ns_per_call": 10926.859375,
+          "median_delta_cache_minus_baseline_ns": -52554.9375,
+          "pct_of_baseline_total": -2.3388812617067805
+        }
+      },
+      "allocations": {
+        "workspace_reused": false,
+        "setup_zeroed_delta": 1,
+        "setup_requested_bytes_delta": 12288,
+        "setup_baseline": {
+          "alloc": 29,
+          "dealloc": 0,
+          "dealloc_bytes": 0,
+          "realloc": 0,
+          "requested_bytes": 307640,
+          "zeroed": 43
+        },
+        "setup_cache": {
+          "alloc": 29,
+          "dealloc": 0,
+          "dealloc_bytes": 0,
+          "realloc": 0,
+          "requested_bytes": 319928,
+          "zeroed": 44
+        },
+        "integration_alloc_requests_baseline": 0,
+        "integration_alloc_requests_cache": 0
+      },
+      "max_abs_err_named_riccati": 9.246492105319248e-08
+    },
+    {
+      "cell_id": "C2_n512_m16_lift0_reuse",
+      "role": "control_n_contrast_c2_reuse",
+      "route": "C2",
+      "n": 512,
+      "m": 16,
+      "lifted": false,
+      "workspace_reused": true,
+      "prior_20261206_frg_S": null,
+      "S_uninstrumented": 1.048261698273389,
+      "cache_time_change_pct": -4.603974213012052,
+      "min_block_S": 1.028731458315169,
+      "q1_block_S": 1.03811256727169,
+      "q3_block_S": 1.0521572261322494,
+      "max_block_S": 1.060607796236435,
+      "blocks_S_gt_1": 7,
+      "blocks_S_lt_1": 0,
+      "block_S_values": [
+        1.048261698273389,
+        1.0505048814543856,
+        1.0467682608544595,
+        1.03811256727169,
+        1.060607796236435,
+        1.028731458315169,
+        1.0521572261322494
+      ],
+      "classification": "CACHE_WIN",
+      "baseline_uninstrumented_median_ns_per_call": 2134815.84375,
+      "cache_uninstrumented_median_ns_per_call": 2036847.6875,
+      "uninstrumented_delta_cache_minus_baseline_ns": -97968.15625,
+      "baseline_phase_sum_median_ns_per_call": 2168156.640625,
+      "cache_phase_sum_median_ns_per_call": 2044691.28125,
+      "sum_phase_deltas_ns": -120736.59375,
+      "refresh_calls_per_call": 1,
+      "dense_row_reads_per_call": 16384,
+      "estimated_timer_overhead_ns_per_call": 180.2464,
+      "estimated_timer_overhead_share_pct": 0.008815335676973606,
+      "timer_overhead_warning_gt_10pct": false,
+      "phases": {
+        "setup_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 0.0,
+          "median_delta_cache_minus_baseline_ns": 0.0,
+          "pct_of_baseline_total": 0.0
+        },
+        "stage_and_replay_ns": {
+          "baseline_median_ns_per_call": 438325.75,
+          "cache_median_ns_per_call": 435954.828125,
+          "median_delta_cache_minus_baseline_ns": -2927.015625,
+          "pct_of_baseline_total": -0.13710857700299003
+        },
+        "row_formation_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 1355.921875,
+          "median_delta_cache_minus_baseline_ns": 1355.921875,
+          "pct_of_baseline_total": 0.06351469982620134
+        },
+        "midpoint_lift_ns": {
+          "baseline_median_ns_per_call": 0.0,
+          "cache_median_ns_per_call": 0.0,
+          "median_delta_cache_minus_baseline_ns": 0.0,
+          "pct_of_baseline_total": 0.0
+        },
+        "consumer_eval_load_ns": {
+          "baseline_median_ns_per_call": 1665141.171875,
+          "cache_median_ns_per_call": 1597186.828125,
+          "median_delta_cache_minus_baseline_ns": -66369.28125,
+          "pct_of_baseline_total": -3.1088996010736114
+        },
+        "output_commit_ns": {
+          "baseline_median_ns_per_call": 63732.296875,
+          "cache_median_ns_per_call": 10920.703125,
+          "median_delta_cache_minus_baseline_ns": -52796.21875,
+          "pct_of_baseline_total": -2.4731041276730736
+        }
+      },
+      "allocations": {
+        "workspace_reused": true,
+        "setup_zeroed_delta": null,
+        "setup_requested_bytes_delta": null,
+        "integration_alloc_requests_baseline": 0,
+        "integration_alloc_requests_cache": 0
+      },
+      "max_abs_err_named_riccati": 9.246492105319248e-08
+    }
+  ],
+  "negative_controls": {
+    "all_negative_controls_passed": true,
+    "controls": {
+      "empty_file_rejected": {
+        "passed": true,
+        "rejected_reason": "empty file rejected: /tmp/tmp5e4hl2ne/block01_dense_row_cache.json"
+      },
+      "missing_block_rejected": {
+        "passed": true,
+        "rejected_reason": "missing required file: /tmp/tmpojs9n3qf/block07_dense_row_cache.json"
+      },
+      "bit_mismatch_rejected": {
+        "passed": true,
+        "rejected_reason": "semantic bit mismatch detected (1): [{'cell_id': 'C3_n32_m1_lift1_reuse', 'block': 3, 'arm': 'dense_row_cache', 'rep': 0, 'field': 'final_state_bits'}]"
+      },
+      "nonzero_integration_alloc_rejected": {
+        "passed": true,
+        "rejected_reason": "alloc dense_row_cache C3_n32_m1_lift1_reuse: nonzero integration alloc requests=1"
+      }
+    }
+  }
+}

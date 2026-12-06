@@ -75,9 +75,9 @@ fn checks(graphs: &[Graph], p: Problem) -> Result<Value> {
         for model in fixtures() {
             let start = evaluate(g, model, Y0, H, 0.)?;
             let end = evaluate(g, model, Y0, H, 1.)?;
-            for k in 0..2 {
+            for (k, &y0_k) in Y0.iter().enumerate() {
                 endpoint_max = endpoint_max
-                    .max((start.dense[k] - Y0[k]).abs())
+                    .max((start.dense[k] - y0_k).abs())
                     .max((end.dense[k] - end.main[k]).abs());
             }
         }

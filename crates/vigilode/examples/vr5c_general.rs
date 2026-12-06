@@ -9,6 +9,8 @@ use std::ffi::c_void;
 use std::sync::atomic::Ordering;
 
 use serde_json::{Value, json};
+#[path = "vr5a_support/bench_surface_bind.rs"]
+mod bench_surface_bind;
 #[path = "../../vigilode-bench/src/alloc.rs"]
 mod counters;
 #[path = "../../vigilode-bench/src/metrics.rs"]
@@ -432,7 +434,10 @@ fn direct_run(
     let states = final_state.map(|v| vec![y, v]).unwrap_or_default();
     (result, states, ns, a, cb)
 }
+type RunParitySnapshot = (Value, Vec<Vec<f64>>, model::CallbackCounts);
+
 fn main() {
+    let _ = bench_surface_bind::_bind_shared_bench_surface as fn();
     assert!(verify_counters());
     let args: Vec<String> = std::env::args().collect();
     let d: Value = serde_json::from_str(&std::fs::read_to_string(&args[1]).unwrap()).unwrap();
@@ -462,8 +467,7 @@ fn main() {
         let arms = ["DIRECT", "ADAPT", "P1", "RELEASE"];
         for tol in [1e-4, 1e-6, 1e-8, 1e-10] {
             let a = tol * scale[0];
-            let mut prev: Vec<Option<(Value, Vec<Vec<f64>>, model::CallbackCounts)>> =
-                vec![None; arms.len()];
+            let mut prev: Vec<Option<RunParitySnapshot>> = vec![None; arms.len()];
             for rep in 0..3 {
                 for k in 0..arms.len() {
                     let i = (k + rep) % arms.len();

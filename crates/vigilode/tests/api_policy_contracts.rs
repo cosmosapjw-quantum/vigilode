@@ -483,21 +483,20 @@ fn prepared_sparse_refuses_unsupported_control_before_callbacks_and_cache_take()
     ))
     .autonomous();
     let mut cache = PreparedSparseCache::new(&pattern, SparseLuPath::FlopThreshold).unwrap();
-    for control in [InteriorError::Enforce] {
-        let mut opts = options();
-        opts.interior_error = control;
-        let mut req = request(OutputRequest::RetainedContinuous);
-        req.interior_error = control;
-        let error = execute_prepared_sparse(&mut cache, &problem, (0.0, 1.0), &[1.0], &opts, &req)
-            .unwrap_err();
-        assert!(matches!(
-            error,
-            ApiPolicyError::Unsupported(ApiRefusal::InteriorControlUnsupported {
-                family: ApiFamily::PreparedSparse,
-                ..
-            })
-        ));
-    }
+    let control = InteriorError::Enforce;
+    let mut opts = options();
+    opts.interior_error = control;
+    let mut req = request(OutputRequest::RetainedContinuous);
+    req.interior_error = control;
+    let error =
+        execute_prepared_sparse(&mut cache, &problem, (0.0, 1.0), &[1.0], &opts, &req).unwrap_err();
+    assert!(matches!(
+        error,
+        ApiPolicyError::Unsupported(ApiRefusal::InteriorControlUnsupported {
+            family: ApiFamily::PreparedSparse,
+            ..
+        })
+    ));
     let times = [0.0, 0.5, 1.0];
     let error = execute_prepared_sparse(
         &mut cache,

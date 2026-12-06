@@ -14,10 +14,7 @@ use std::{
     sync::atomic::{AtomicBool, AtomicU64, Ordering},
     time::Instant,
 };
-use vigilode::spatial::{
-    DiffusionGrid, SpatialAdjointBatchWorkspace, SpatialAdjointRoute, SpatialAdjointWork,
-    SpatialBatchPlan, SpatialRows,
-};
+use vigilode::spatial::{DiffusionGrid, SpatialAdjointWork, SpatialRows};
 use vigilode::{Atol, Options, Tier, VigilODE};
 struct Count;
 static TRACK: AtomicBool = AtomicBool::new(false);

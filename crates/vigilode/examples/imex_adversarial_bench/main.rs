@@ -301,6 +301,13 @@ fn eval_errors(flat_y: &[f64], y_ref: &[Vec<f64>], n: usize) -> (f64, f64) {
     (dense_max, ep)
 }
 
+type DenseRunOutcome = (Vec<f64>, usize, usize, usize, u64, WorkRecord);
+type DenseRunError = (String, String);
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "preserve flat benchmark driver parameters in imex_adversarial_bench runner"
+)]
 fn run_imex_rosenbrock_dense(
     case: &ImexBenchCase,
     y0: &[f64],
@@ -312,7 +319,7 @@ fn run_imex_rosenbrock_dense(
     enable_dc: bool,
     krylov_recycling: Option<bool>,
     cap_s: f64,
-) -> Result<(Vec<f64>, usize, usize, usize, u64, WorkRecord), (String, String)> {
+) -> Result<DenseRunOutcome, DenseRunError> {
     let guard = WallCapGuard::new(cap_s);
     let prob = case.build_imex_problem(&guard);
     let mut lin = match krylov_recycling {

@@ -172,9 +172,9 @@ fn attached_typed_mass_fixture_three_shifts_and_weighted_spaces() {
             assert!(w.full_residual_products == 2);
             if shift == 0.5 {
                 for (i, r) in [[-1., 3.5, -3.], [-0.5, -2.5, 1.5]].iter().enumerate() {
-                    for j in 0..3 {
-                        assert_eq!(o.shifted_defect.row(i)[j].lo, r[j]);
-                        assert_eq!(o.shifted_defect.row(i)[j].hi, r[j]);
+                    for (j, &expected) in r.iter().enumerate() {
+                        assert_eq!(o.shifted_defect.row(i)[j].lo, expected);
+                        assert_eq!(o.shifted_defect.row(i)[j].hi, expected);
                     }
                 }
             }
@@ -327,7 +327,7 @@ fn existing_invariant_module_candidate_off_image_and_original_residual() {
     };
     let out = space(5, 1, &[1.]);
     let ta = LinearTargetId::shifted(
-        &vec![vec![-2., 1.], vec![0., -3.]],
+        &[vec![-2., 1.], vec![0., -3.]],
         0.5,
         1.,
         a.state.metric,
@@ -337,7 +337,7 @@ fn existing_invariant_module_candidate_off_image_and_original_residual() {
     )
     .unwrap();
     let tb = LinearTargetId::shifted(
-        &vec![vec![-2.]],
+        &[vec![-2.]],
         0.5,
         1.,
         b.state.metric,
@@ -434,7 +434,7 @@ fn non_dyadic_shift_requires_correct_target_semantics() {
         Some(ConnectionError::TargetMismatch)
     );
     let t = LinearTargetId::shifted(
-        &vec![vec![-3.]],
+        &[vec![-3.]],
         h,
         gamma,
         a.state.metric,

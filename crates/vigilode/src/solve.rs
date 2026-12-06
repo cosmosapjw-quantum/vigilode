@@ -2989,64 +2989,6 @@ fn finite(values: &[f64], what: &str) -> CoreResult<()> {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn partial(
-        reason: DriverStopReason,
-        last_failure: Option<AdaptiveFailureKind>,
-    ) -> DriverPartial {
-        DriverPartial {
-            t: 0.25,
-            y: vec![1.0],
-            reason,
-            last_failure,
-            h_next: None,
-        }
-    }
-
-    #[test]
-    fn failure_reason_follows_the_driver_stop_and_last_rejection() {
-        let adaptive = AdaptiveStepConfig::default();
-        let min_step = adaptive.min_step;
-        let budget = FailureReason::MaxStepsReached {
-            max_steps: adaptive.max_attempts,
-        };
-        let reason =
-            |p: Option<DriverPartial>, attempts| failure_reason(p.as_ref(), attempts, &adaptive);
-        use AdaptiveFailureKind as K;
-        use DriverStopReason as R;
-        assert_eq!(
-            reason(Some(partial(R::AttemptBudget, Some(K::LinearSolve))), 0),
-            budget
-        );
-        assert_eq!(
-            reason(Some(partial(R::MinimumStep, Some(K::LinearSolve))), 0),
-            FailureReason::LinearSolveFailed { min_step }
-        );
-        assert_eq!(
-            reason(Some(partial(R::MinimumStep, Some(K::NonFinite))), 0),
-            FailureReason::NonFinite { min_step }
-        );
-        assert_eq!(
-            reason(Some(partial(R::MinimumStep, Some(K::NonlinearSolve))), 0),
-            FailureReason::NonlinearSolveFailed { min_step }
-        );
-        for last in [Some(K::LocalError), None] {
-            assert_eq!(
-                reason(Some(partial(R::MinimumStep, last)), 0),
-                FailureReason::StepSizeTooSmall { min_step }
-            );
-        }
-        assert_eq!(reason(None, adaptive.max_attempts), budget);
-        assert_eq!(
-            reason(None, 1),
-            FailureReason::StepSizeTooSmall { min_step }
-        );
-    }
-}
-
 impl Rodas5p {
     /// Opt-in fast-dense accepted-step event transaction. The full numerical
     /// proposal containing a detected terminal root stays charged; no next
@@ -3113,5 +3055,63 @@ impl Rodas5p {
             solution,
             trace: tx.trace,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn partial(
+        reason: DriverStopReason,
+        last_failure: Option<AdaptiveFailureKind>,
+    ) -> DriverPartial {
+        DriverPartial {
+            t: 0.25,
+            y: vec![1.0],
+            reason,
+            last_failure,
+            h_next: None,
+        }
+    }
+
+    #[test]
+    fn failure_reason_follows_the_driver_stop_and_last_rejection() {
+        let adaptive = AdaptiveStepConfig::default();
+        let min_step = adaptive.min_step;
+        let budget = FailureReason::MaxStepsReached {
+            max_steps: adaptive.max_attempts,
+        };
+        let reason =
+            |p: Option<DriverPartial>, attempts| failure_reason(p.as_ref(), attempts, &adaptive);
+        use AdaptiveFailureKind as K;
+        use DriverStopReason as R;
+        assert_eq!(
+            reason(Some(partial(R::AttemptBudget, Some(K::LinearSolve))), 0),
+            budget
+        );
+        assert_eq!(
+            reason(Some(partial(R::MinimumStep, Some(K::LinearSolve))), 0),
+            FailureReason::LinearSolveFailed { min_step }
+        );
+        assert_eq!(
+            reason(Some(partial(R::MinimumStep, Some(K::NonFinite))), 0),
+            FailureReason::NonFinite { min_step }
+        );
+        assert_eq!(
+            reason(Some(partial(R::MinimumStep, Some(K::NonlinearSolve))), 0),
+            FailureReason::NonlinearSolveFailed { min_step }
+        );
+        for last in [Some(K::LocalError), None] {
+            assert_eq!(
+                reason(Some(partial(R::MinimumStep, last)), 0),
+                FailureReason::StepSizeTooSmall { min_step }
+            );
+        }
+        assert_eq!(reason(None, adaptive.max_attempts), budget);
+        assert_eq!(
+            reason(None, 1),
+            FailureReason::StepSizeTooSmall { min_step }
+        );
     }
 }

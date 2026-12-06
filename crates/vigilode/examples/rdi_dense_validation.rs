@@ -3,22 +3,14 @@
 mod cases;
 #[path = "imex_adversarial_bench/peers.rs"]
 mod peers;
+use rodas5p_core::CoreResult;
 use rodas5p_core::sparse_direct::SparseLuPath;
-use rodas5p_core::{CoreResult, WorkCounters};
-use rodas5p_integrators::imex_rosenbrock::ImexShiftReuseMode;
 use rodas5p_integrators::{
-    AdaptiveStepConfig, Dopri5Config, FrgCompositeConfig, FrgCompositeWorkspace,
-    ImexRosenbrockConfig, ImexRosenbrockWorkspace, ImexSplitProblem, ImexStiffLinear,
-    MatrixFreeKrylovImexLinear, OdeProblem, OutputSchedule, SparseDirectImexLinear,
-    SparseLinearPart, integrate_dopri5_observed,
+    AdaptiveStepConfig, ImexRosenbrockConfig, ImexRosenbrockWorkspace, ImexSplitProblem,
+    ImexStiffLinear, OutputSchedule, SparseDirectImexLinear, SparseLinearPart,
 };
-use rodas5p_krylov::GmresConfig;
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, f64::consts::PI, sync::Arc, time::Instant};
-use vigilode::{
-    Atol, CallbackError, Jacobian, Options, Problem, coloring::SparsityPattern,
-    routing_a2::PreparedSparseCache,
-};
 type R<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 const OFF: [f64; 12] = [
     0., 0.037, 0.119, 0.207, 0.331, 0.419, 0.557, 0.683, 0.771, 0.863, 0.947, 1.,
@@ -247,13 +239,10 @@ struct Model {
     y: Vec<f64>,
     lp: SparseLinearPart,
     imex: ImexSplitProblem,
-    full: OdeProblem,
-    public: Problem,
     rhs: cases::ImexRhsFn,
     stiff: cases::ImexRhsFn,
     jvp: cases::ImexJvpFn,
     ft: cases::ImexRhsFn,
-    pat: SparsityPattern,
     rows: Vec<Vec<usize>>,
     hist: Option<cases::ImexBenchCase>,
     supported: bool,
@@ -296,31 +285,16 @@ fn make_model(name: &str, steps: usize) -> R<Model> {
                 Ok(())
             })
         });
-        let full = OdeProblem::new(
-            name,
-            c.n,
-            rhs.clone(),
-            None,
-            None,
-            Some(jvp.clone()),
-            Some(ft.clone()),
-            c.autonomous,
-            None,
-            None,
-        )?;
         return Ok(Model {
             n: c.n,
             tf: c.tf,
             y: c.y0.clone(),
             lp,
             imex: c.build_imex_problem(&guard),
-            public: c.build_vigilode_problem(&guard),
-            full,
             rhs,
             stiff,
             jvp,
             ft,
-            pat: c.pattern.clone(),
             rows: vec![],
             supported: c.n <= 8192,
             hist: Some(c),
@@ -355,8 +329,8 @@ fn make_model(name: &str, steps: usize) -> R<Model> {
         1.
     };
     let mut rows = vec![BTreeMap::new(); n];
-    for i in 0..n {
-        rows[i].insert(
+    for (i, row) in rows.iter_mut().enumerate().take(n) {
+        row.insert(
             i,
             match k {
                 2 => -10f64.powf(4. * i as f64 / (n - 1) as f64),
@@ -368,13 +342,13 @@ fn make_model(name: &str, steps: usize) -> R<Model> {
             },
         );
         if k == 5 && i + 1 < n {
-            rows[i].insert(i + 1, 20. * scale);
+            row.insert(i + 1, 20. * scale);
         }
         if k == 7 {
             let a = 0.04 * (n * n) as f64;
-            rows[i].insert(i, -2. * a);
-            rows[i].insert((i + 1) % n, a);
-            rows[i].insert((i + n - 1) % n, a);
+            row.insert(i, -2. * a);
+            row.insert((i + 1) % n, a);
+            row.insert((i + n - 1) % n, a);
         }
         if k == 8 || k == 9 {
             let (nx, nz, coef) = if k == 8 {
@@ -417,24 +391,23 @@ fn make_model(name: &str, steps: usize) -> R<Model> {
                     } else {
                         1.
                     };
-                *rows[i].entry(j).or_insert(0.) += a;
-                *rows[i].entry(i).or_insert(0.) -= a;
+                *row.entry(j).or_insert(0.) += a;
+                *row.entry(i).or_insert(0.) -= a;
             }
         }
     }
     let lp = from_rows(&rows)?;
     let mut patrows: Vec<Vec<usize>> = rows.iter().map(|x| x.keys().copied().collect()).collect();
-    for i in 0..n {
+    for (i, patrow) in patrows.iter_mut().enumerate().take(n) {
         if (k == 3 || k == 10) && i + 1 < n {
-            patrows[i].push(i + 1);
+            patrow.push(i + 1);
         }
         if k == 4 {
-            patrows[i].push(if i % 2 == 0 { i + 1 } else { i - 1 });
+            patrow.push(if i % 2 == 0 { i + 1 } else { i - 1 });
         }
-        patrows[i].sort_unstable();
-        patrows[i].dedup();
+        patrow.sort_unstable();
+        patrow.dedup();
     }
-    let pat = SparsityPattern::from_rows(n, &patrows)?;
     let d = Arc::new(NewData {
         k,
         n,
@@ -508,72 +481,19 @@ fn make_model(name: &str, steps: usize) -> R<Model> {
     });
     let autonomous = !matches!(k, 1 | 5 | 6 | 10);
     let imex = ImexSplitProblem::new(name, n, autonomous, nonlinear)?.with_nonlinear_jvp(jn);
-    let full = OdeProblem::new(
-        name,
-        n,
-        rhs.clone(),
-        None,
-        None,
-        Some(jvp.clone()),
-        Some(ft.clone()),
-        autonomous,
-        None,
-        None,
-    )?;
-    let f = rhs.clone();
-    let j = jvp.clone();
-    let tt = ft.clone();
-    let mut public = Problem::new(n, move |t, y, o| {
-        f(t, y, o).map_err(|e| CallbackError::Fatal(e.to_string()))
-    })
-    .jacobian(Jacobian::sparse_jvp(pat.clone(), move |t, y, v, o| {
-        j(t, y, v, o).map_err(|e| CallbackError::Fatal(e.to_string()))
-    }));
-    if autonomous {
-        public = public.autonomous();
-    } else {
-        public = public.time_derivative(move |t, y, o| {
-            tt(t, y, o).map_err(|e| CallbackError::Fatal(e.to_string()))
-        });
-    }
     Ok(Model {
         n,
         tf,
         y,
         lp,
         imex,
-        full,
-        public,
         rhs,
         stiff,
         jvp,
         ft,
-        pat,
         rows: patrows,
         hist: None,
         supported: k != 6 && k != 10,
-    })
-}
-fn make_krylov(lp: &SparseLinearPart, transport: bool) -> R<MatrixFreeKrylovImexLinear> {
-    let l = lp.clone();
-    let k = MatrixFreeKrylovImexLinear::new(
-        lp.nrows,
-        true,
-        Arc::new(move |_, x, o| {
-            lp_apply(&l, x, o);
-            Ok(())
-        }),
-        GmresConfig {
-            restart: 40,
-            max_arnoldi: 400,
-            rtol: 1e-8,
-            atol: 1e-12,
-        },
-    )?;
-    Ok(if transport {
-        k.with_fixed_operator_shift_reuse(ImexShiftReuseMode::Transport)?
-    } else {
-        k
     })
 }
 fn baseline(m: &Model) -> R<Box<dyn ImexStiffLinear>> {

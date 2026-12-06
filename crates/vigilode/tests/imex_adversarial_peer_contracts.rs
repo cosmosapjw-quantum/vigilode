@@ -148,12 +148,12 @@ fn check_tableau_order_3<const S: usize>(tab: &ArkTableau<S>, tol: f64, check_l_
     let mut bac_ee = 0.0;
     let mut bac_ie = 0.0;
     let mut bac_ei = 0.0;
-    for i in 0..S {
+    for (i, &bi) in b.iter().enumerate() {
         for j in 0..S {
-            bac_ii += b[i] * tab.a_imp[i][j] * tab.c_imp[j];
-            bac_ee += b[i] * tab.a_exp[i][j] * tab.c_exp[j];
-            bac_ie += b[i] * tab.a_imp[i][j] * tab.c_exp[j];
-            bac_ei += b[i] * tab.a_exp[i][j] * tab.c_imp[j];
+            bac_ii += bi * tab.a_imp[i][j] * tab.c_imp[j];
+            bac_ee += bi * tab.a_exp[i][j] * tab.c_exp[j];
+            bac_ie += bi * tab.a_imp[i][j] * tab.c_exp[j];
+            bac_ei += bi * tab.a_exp[i][j] * tab.c_imp[j];
         }
     }
     assert!(
@@ -180,9 +180,9 @@ fn check_tableau_order_3<const S: usize>(tab: &ArkTableau<S>, tol: f64, check_l_
     if check_l_stable {
         // Stiffly accurate: last implicit row == b (or for IMEX-SSP3(4,3,3), R_I(inf) = 1 - b^T A_imp^-1 1 == 0)
         if tab.explicit_first_stage {
-            for j in 0..S {
+            for (j, &bj) in b.iter().enumerate() {
                 assert!(
-                    (tab.a_imp[S - 1][j] - b[j]).abs() < tol,
+                    (tab.a_imp[S - 1][j] - bj).abs() < tol,
                     "{} not stiffly accurate at col {j}",
                     tab.id
                 );
@@ -192,8 +192,8 @@ fn check_tableau_order_3<const S: usize>(tab: &ArkTableau<S>, tol: f64, check_l_
             let mut x = [0.0; S];
             for i in 0..S {
                 let mut rhs = 1.0;
-                for j in 0..i {
-                    rhs -= tab.a_imp[i][j] * x[j];
+                for (j, &xj) in x.iter().enumerate().take(i) {
+                    rhs -= tab.a_imp[i][j] * xj;
                 }
                 x[i] = rhs / tab.a_imp[i][i];
             }
@@ -251,9 +251,9 @@ fn peer_tableaus_satisfy_order_and_l_stability_conditions() {
                 bac2_i += b[i] * tab.a_imp[i][j] * c[j].powi(2);
                 bac2_e += b[i] * tab.a_exp[i][j] * c[j].powi(2);
                 coupling4 += b[i] * c[i] * tab.a_imp[i][j] * tab.c_exp[j];
-                for k in 0..8 {
-                    baac_i += b[i] * tab.a_imp[i][j] * tab.a_imp[j][k] * c[k];
-                    baac_e += b[i] * tab.a_exp[i][j] * tab.a_exp[j][k] * c[k];
+                for (k, &ck) in c.iter().enumerate() {
+                    baac_i += b[i] * tab.a_imp[i][j] * tab.a_imp[j][k] * ck;
+                    baac_e += b[i] * tab.a_exp[i][j] * tab.a_exp[j][k] * ck;
                 }
             }
         }
@@ -268,14 +268,12 @@ fn peer_tableaus_satisfy_order_and_l_stability_conditions() {
         // Order 5 tall tree: b^T A^3 c = 1/120
         let mut baaac_i = 0.0;
         let mut baaac_e = 0.0;
-        for i in 0..8 {
+        for (i, &bi) in b.iter().enumerate() {
             for j in 0..8 {
                 for k in 0..8 {
-                    for l in 0..8 {
-                        baaac_i +=
-                            b[i] * tab.a_imp[i][j] * tab.a_imp[j][k] * tab.a_imp[k][l] * c[l];
-                        baaac_e +=
-                            b[i] * tab.a_exp[i][j] * tab.a_exp[j][k] * tab.a_exp[k][l] * c[l];
+                    for (l, &cl) in c.iter().enumerate() {
+                        baaac_i += bi * tab.a_imp[i][j] * tab.a_imp[j][k] * tab.a_imp[k][l] * cl;
+                        baaac_e += bi * tab.a_exp[i][j] * tab.a_exp[j][k] * tab.a_exp[k][l] * cl;
                     }
                 }
             }

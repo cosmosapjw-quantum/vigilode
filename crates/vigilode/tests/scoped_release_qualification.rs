@@ -161,7 +161,7 @@ fn general_zero_span_and_budget_preserve_native_outcome() {
 }
 fn source(k: usize) -> (MolEndpointSource, Arc<dyn MolOperator>, MolEndpointRoute) {
     match k {
-        0 | 1 | 2 | 3 | 4 => {
+        0..=4 => {
             let (cells, b, route) = match k {
                 0 => (
                     vec![17],

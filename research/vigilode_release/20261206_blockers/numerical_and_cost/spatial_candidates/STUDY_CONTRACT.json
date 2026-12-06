@@ -1,0 +1,187 @@
+{
+  "schema": "vigilode.release-blockers.spatial-candidate-study-contract.v1",
+  "unit": "VIGILODE-REL-BLOCKERS-20261206",
+  "lane": "Lane C Part 1 — Spatial Operator Candidate Study & Uniqueness Analysis",
+  "frozen_before_execution": true,
+  "date_kst": "2026-12-06",
+  "baseline_identity": {
+    "repository": "cosmosapjw-quantum/vigilode",
+    "baseline_branch": "research/vigilode-frg-release-20261206",
+    "baseline_commit": "341a1239222d17721e319c39c9abda23196a4f6d",
+    "original_observations_commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+    "original_observations_path": "research/vigilode_release/20261206_frg/numerical/original_observations.json",
+    "read_only_rust_sources": [
+      "crates/rodas5p-integrators/src/mol/mod.rs",
+      "crates/rodas5p-integrators/src/mol/cartesian.rs",
+      "crates/rodas5p-integrators/src/mol/reaction.rs",
+      "crates/rodas5p-integrators/src/mol/sphere.rs",
+      "crates/rodas5p-integrators/src/mol/line.rs",
+      "crates/rodas5p-integrators/tests/mol_cartesian_contracts.rs",
+      "crates/rodas5p-integrators/tests/mol_reaction_contracts.rs",
+      "crates/rodas5p-integrators/tests/mol_sphere_contracts.rs"
+    ]
+  },
+  "immutable_constraints": {
+    "rust_files_modified": false,
+    "cargo_or_rustc_invoked": false,
+    "frozen_mol_thresholds_preserved": true,
+    "frozen_mol_ladders_preserved": true,
+    "frozen_sampled_band_observable_preserved": true,
+    "shipped_mol_gate_classification_preserved": {
+      "mol_cartesian_contracts::c1_helmholtz_solution_converges_at_second_order_for_every_boundary": "FAIL",
+      "mol_reaction_contracts::c7_reaction_diffusion_right_hand_sides_converge_at_second_order": "FAIL",
+      "mol_sphere_contracts::c2_second_order_away_from_the_poles_and_first_order_pole_rings": "FAIL"
+    }
+  },
+  "runtime_and_resource_caps": {
+    "threads": 1,
+    "env": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    },
+    "wall_time_cap_seconds": 60,
+    "deterministic": true,
+    "software": {
+      "python": "3.12.3",
+      "numpy": "2.4.2",
+      "scipy": "1.17.0"
+    },
+    "random_generator": "64-bit LCG matching mol_*_contracts.rs (mul=6364136223846793005, inc=1442695040888963407, shift=11, denom=2^53)"
+  },
+  "evaluation_axes": [
+    "conservation",
+    "weighted_self_adjointness",
+    "boundary_and_pole_behavior",
+    "jacobian_jvp_consistency",
+    "stencil_radius",
+    "operator_and_linear_solve_cost"
+  ],
+  "candidates": [
+    {
+      "id": "Cand-Cart-R1-Baseline",
+      "domain": "cartesian",
+      "stencil_radius": 1,
+      "weights_kind": "uniform_cell_volume",
+      "description": "Shipped cell-centred 3-point per-axis Laplacian (Periodic wrap, NeumannZero ghost=u, DirichletZero ghost=-u), rates D_a/h_a^2."
+    },
+    {
+      "id": "Cand-Cart-R2-UniformW-Poly",
+      "domain": "cartesian",
+      "stencil_radius": 2,
+      "weights_kind": "uniform_cell_volume",
+      "description": "Control/diagnostic radius-2 polynomial operator L_2 = L_1 - (h^2/(12 D)) L_1^2 per axis (5-point central (-1,16,-30,16,-1)/(12 h^2) interior; exact even reflection on NeumannZero; odd reflection on DirichletZero). Uniform W=hI symmetric NSD for all N>=2; tests the proven uniform-W Dirichlet Green obstruction."
+    },
+    {
+      "id": "Cand-Cart-R2-Central4-SBP",
+      "domain": "cartesian",
+      "stencil_radius": 2,
+      "weights_kind": "diagonal_sbp_exact_volume",
+      "description": "Primary radius-2 conservative W-symmetric 4th-order/SBP candidate: 5-point central (-1,16,-30,16,-1)/(12 h^2) on Periodic (wrapped for N<5); exact conservative symmetric even reflection L_1 - (h^2/(12 D)) L_1^2 with uniform W=hI on NeumannZero; exact integer diagonal-norm SBP closure on DirichletZero for N>=4 with weights w_0=w_{N-1}=(25/24)h, w_1=w_{N-2}=(23/24)h, interior w_i=h (exact total volume sum W_i = L) and symmetric stiffness S = (D/(12 h^2)) with boundary 2x2 block S_00=-55, S_01=S_10=20, S_11=-31 (exact on u=x and u=x^2 at all cells; N in {2,3} falls back or requires N>=4 restriction)."
+    },
+    {
+      "id": "Cand-Sphere-R1-Baseline",
+      "domain": "sphere",
+      "stencil_radius": 1,
+      "weights_kind": "exact_ring_areas",
+      "description": "Shipped latitude-longitude finite-volume Laplace-Beltrami operator with meridional conductance C_{i+1/2} = D sin(theta_{i+1/2}) dphi / dtheta, zero polar flux, and azimuthal rate D (dtheta / (sin(theta_i) dphi)) / A_i."
+    },
+    {
+      "id": "Cand-Sphere-R1-SincScaled",
+      "domain": "sphere",
+      "stencil_radius": 1,
+      "weights_kind": "exact_ring_areas",
+      "description": "Unique Y10-exact radius-1 conservative area-weighted self-adjoint zonal flux operator with C_{i+1/2} = D sin(theta_{i+1/2}) dphi / sin(dtheta) = C_base / sinc(dtheta), keeping baseline azimuthal conductance."
+    },
+    {
+      "id": "Cand-Sphere-R2-FV4",
+      "domain": "sphere",
+      "stencil_radius": 2,
+      "weights_kind": "exact_ring_areas",
+      "description": "Radius-2 (9-point) conservative area-weighted self-adjoint 4th-order Laplace-Beltrami operator on exact SphereGrid ring areas W: meridional stiffness S_theta = D dphi (2 sin(dtheta/2)/dtheta^2) [(4/3) D_d[sin] - (1/12) D_{2d}[sin]] in the interior with linear-flux-consistent pole-cap conservative closure (c2[0]=c2[Nt-3]=0; c1[k]=pref*sin((k+1)*dtheta) - 2*(c2[k-1]+c2[k]) on pole/transition faces), paired with 4th-order periodic azimuthal operator D/(R^2 sin^2(theta_i) dphi^2) * (-1,16,-30,16,-1)/12 (wrapped for Np<5)."
+    }
+  ],
+  "frozen_benchmarks_and_contracts": {
+    "cartesian_c1_helmholtz": {
+      "rule": "every consecutive observed order >= 1.9",
+      "observable": "max_i |u_h,i - u_i| / max_i |u_i| for (I - L_h) u_h = u - Delta u",
+      "cases": [
+        {"id": "1D", "cells_rule": "[m]", "ladder": [32, 64, 128, 256], "lengths": [1.0], "diffusivity": [1.0], "boundaries": [["P"], ["N"], ["D"]]},
+        {"id": "2D", "cells_rule": "[m, m]", "ladder": [16, 32, 64, 128], "lengths": [1.0, 1.0], "diffusivity": [1.0, 1.0], "boundaries": [["P", "P"], ["N", "N"], ["D", "D"], ["P", "D"]]},
+        {"id": "3D", "cells_rule": "[m, m, m]", "ladder": [8, 16, 32], "lengths": [1.0, 1.0, 1.0], "diffusivity": [1.0, 1.0, 1.0], "boundaries": [["P", "P", "P"], ["N", "N", "N"], ["D", "D", "D"]]},
+        {"id": "3D-anisotropic-box", "cells_rule": "[m, m, m/2]", "ladder": [8, 16, 32], "lengths": [1.0, 2.0, 0.5], "diffusivity": [1.0, 0.5, 0.1], "boundaries": [["P", "N", "D"]]}
+      ]
+    },
+    "cartesian_c1_secondary": {
+      "eigen_rule": "relative_defect <= 1e-10 against lambda_k = sum_a (D_a/h_a^2) * (-4 sin^2(theta_k/2))",
+      "cases": [
+        {"cells": [48], "lengths": [1.0], "diffusivity": [1.0], "boundaries": ["P"], "modes": [3]},
+        {"cells": [48], "lengths": [1.0], "diffusivity": [1.0], "boundaries": ["N"], "modes": [3]},
+        {"cells": [48], "lengths": [1.0], "diffusivity": [1.0], "boundaries": ["D"], "modes": [3]},
+        {"cells": [24, 20], "lengths": [1.0, 2.0], "diffusivity": [1.0, 0.3], "boundaries": ["P", "N"], "modes": [2, 1]},
+        {"cells": [24, 20], "lengths": [1.0, 2.0], "diffusivity": [1.0, 0.3], "boundaries": ["D", "P"], "modes": [1, 2]},
+        {"cells": [12, 10, 8], "lengths": [1.0, 2.0, 0.5], "diffusivity": [1.0, 0.5, 0.1], "boundaries": ["P", "N", "D"], "modes": [1, 2, 1]}
+      ]
+    },
+    "reaction_c7_truncation": {
+      "rule": "every consecutive observed order >= 1.9",
+      "observable": "max |f_h(y) - f_exact(y)| / max |f_exact(y)| on smooth periodic manufactured states",
+      "cases": [
+        {"model": "GrayScott", "dims": 2, "ladder": [16, 32, 64, 128], "lengths": [1.0, 2.0], "params": {"du": 2e-3, "dv": 1e-3, "feed": 0.04, "kill": 0.06}},
+        {"model": "Brusselator", "dims": 2, "ladder": [16, 32, 64, 128], "lengths": [1.0, 2.0], "params": {"a": 1.0, "b": 3.4, "du": 2e-3, "dv": 4e-3}},
+        {"model": "AllenCahn", "dims": 2, "ladder": [16, 32, 64, 128], "lengths": [1.0, 2.0], "params": {"d": 1e-2}},
+        {"model": "SineGordon", "dims": 2, "ladder": [16, 32, 64, 128], "lengths": [1.0, 2.0], "params": {"c2": 0.5}},
+        {"model": "GrayScott", "dims": 3, "ladder": [8, 16, 32], "lengths": [1.0, 2.0, 0.5], "params": {"du": 2e-3, "dv": 1e-3, "feed": 0.04, "kill": 0.06}}
+      ]
+    },
+    "sphere_c2_convergence": {
+      "radius": 2.0,
+      "diffusivity": 0.5,
+      "ladder_nt": [16, 32, 64, 128],
+      "np_rule": "2 * nt",
+      "harmonics": ["Y10", "Y20", "Y11", "Y21", "Y22"],
+      "band_rule": "every consecutive sampled-band [pi/6, 5*pi/6] order >= 1.9",
+      "pole_rule": "Y11 pole-ring consecutive orders in [0.8, 1.2]"
+    },
+    "secondary_structure_and_certificate_contracts": {
+      "conservation_rule": "defect <= 1e-12 on closed BCs and sphere",
+      "jvp_csc_rule": "relative_defect <= 1e-12",
+      "jvp_fd_rule": "relative_defect <= 1e-6",
+      "symmetry_rule": "relative_defect <= 64 * f64::EPSILON (approx 1.42e-14)",
+      "gershgorin_dissipativity_rule": "(S_ii + sum_{j!=i} |S_ij|) / (|S_ii| + sum_{j!=i} |S_ij|) <= 64 * f64::EPSILON",
+      "stencil_radius_assertion_in_tests": 1,
+      "reaction_uniform_weight_assertion_in_tests": "w[i] == grid.cell_volume()",
+      "cartesian_small_grids_c4_c5_c6": [
+        {"cells": [20], "lengths": [1.0], "diffusivity": [0.7], "boundaries": ["P"]},
+        {"cells": [20], "lengths": [1.0], "diffusivity": [0.7], "boundaries": ["N"]},
+        {"cells": [20], "lengths": [1.0], "diffusivity": [0.7], "boundaries": ["D"]},
+        {"cells": [2], "lengths": [1.0], "diffusivity": [0.7], "boundaries": ["P"]},
+        {"cells": [12, 10], "lengths": [1.0, 2.0], "diffusivity": [1.0, 0.3], "boundaries": ["P", "P"]},
+        {"cells": [12, 10], "lengths": [1.0, 2.0], "diffusivity": [1.0, 0.3], "boundaries": ["N", "D"]},
+        {"cells": [12, 10], "lengths": [1.0, 2.0], "diffusivity": [1.0, 0.3], "boundaries": ["D", "N"]},
+        {"cells": [6, 5, 4], "lengths": [1.0, 2.0, 0.5], "diffusivity": [1.0, 0.5, 0.1], "boundaries": ["P", "N", "D"]},
+        {"cells": [6, 5, 4], "lengths": [1.0, 1.0, 1.0], "diffusivity": [1.0, 1.0, 1.0], "boundaries": ["P", "P", "P"]},
+        {"cells": [6, 5, 4], "lengths": [1.0, 1.0, 1.0], "diffusivity": [1.0, 1.0, 1.0], "boundaries": ["N", "N", "N"]}
+      ],
+      "sphere_small_grids_c4_c5_c6": [[8, 16], [5, 7], [4, 2]]
+    }
+  },
+  "success_and_obstruction_criteria": {
+    "baseline_reproduction_tolerance": 2.0e-11,
+    "uniqueness_obstructions_to_verify": [
+      "Cartesian r=1 spectral uniqueness: Fourier / DCT-II / DST-II complete orthonormal eigenbasis + lambda_k = sum_a (D_a/h_a^2)*(-4 sin^2(theta_k/2)) uniquely determines L_h as the radius-1 3-point stencil (reconstruction max abs diff <= 1e-13); therefore no distinct operator can satisfy both c1_secondary (<=1e-10) and pass c1 (>=1.9).",
+      "Cartesian r=2 uniform-W Dirichlet Green obstruction: for uniform weights W=hI and interior 5-pt stencil (-1,16,-30,16,-1)/(12 h^2), discrete Green's identity across any finite boundary block K>=2 yields invariant defect +1 on (x, x^2), preventing exactness on both x and x^2 and leaving O(h^2) Dirichlet error that breaks 3D-anisotropic-box [P,N,D] under Cand-Cart-R2-UniformW-Poly.",
+      "Sphere r=1 face-conductance uniqueness: requiring exactness on Y10=cos(theta) among conservative area-weighted self-adjoint r=1 zonal flux operators uniquely fixes C_{i+1/2} = D dphi sin(theta_{i+1/2}) / sin(dtheta), forcing residual 3*nu*sin^2(dtheta/2)*(4 cos^2(theta) - 1) on Y20 whose moving sampled-band first ring still yields order ~1.53 < 1.9."
+    ],
+    "candidate_pass_and_incompatibility_audit": [
+      "Verify whether Cand-Cart-R2-Central4-SBP passes all 11 c1 cases and all 5 c7 cases (>= 1.9), while enumerating every exact secondary contract incompatibility (c1_secondary eigenvalue defect, stencil_radius==1, Gershgorin certify_weighted_self_adjoint, Euclidean vs W-weighted CG, uniform-weight check in c4_c5_c6_reaction, N<4 Dirichlet boundary edge case, pentadiagonal line-solve cost).",
+      "Verify whether Cand-Sphere-R2-FV4 passes all 5 harmonics on the original frozen sampled band [pi/6, 5*pi/6] (>= 1.9) AND Y11 pole-ring order in [0.8, 1.2], while enumerating every exact secondary contract incompatibility (stencil_radius==1, Gershgorin certify_weighted_self_adjoint, transition-ring weighted-L2 order, 9-point matvec and pentadiagonal line-solve cost)."
+    ]
+  },
+  "outputs": [
+    "STUDY_CONTRACT.json",
+    "evaluate_spatial_candidates.py",
+    "SPATIAL_CANDIDATE_EVALUATION.json",
+    "SPATIAL_OPERATOR_STUDY_KO.md"
+  ]
+}
