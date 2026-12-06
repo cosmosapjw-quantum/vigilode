@@ -1,0 +1,34 @@
+{
+  "schema": "vigilode.adversarial-bench.no-step-clipping.v1",
+  "timestamp_utc": "2026-12-06T10:11:32.170502+00:00",
+  "passed": true,
+  "checks": {
+    "rust": {
+      "dopri5_clipped_64pts": 0,
+      "dopri5_steps_2pts": 82,
+      "dopri5_steps_64pts": 82,
+      "passed": true,
+      "rodas5p_clipped": 0,
+      "rodas5p_steps": 58,
+      "selftest": "no-step-clipping"
+    },
+    "fortran_dvode": {
+      "arm": "dvode_mf24",
+      "steps_m16": 55,
+      "steps_m128": 55,
+      "passed": true
+    },
+    "fortran_radau5": {
+      "arm": "radau5_band",
+      "steps_m16": 18,
+      "steps_m128": 18,
+      "passed": true
+    },
+    "c_cvode": {
+      "arm": "cvode_bdf_band",
+      "steps_m16": 55,
+      "steps_m128": 55,
+      "passed": true
+    }
+  }
+}

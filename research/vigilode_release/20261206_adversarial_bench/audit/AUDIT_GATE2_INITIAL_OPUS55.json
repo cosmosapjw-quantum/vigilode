@@ -1,0 +1,130 @@
+{
+  "review_id": "20261206T170305Z_c74c5d",
+  "status": "REVIEW_CAPTURED",
+  "role": "physmath-blind-review",
+  "model": "claude-opus-5-5-high",
+  "conversation_id": "74681a42-c225-4ac8-a965-b2fe96297288",
+  "duration_seconds": 375.73321571,
+  "usage": {
+    "input_tokens": 85814,
+    "output_tokens": 40895,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 52154,
+    "total_tokens": 126709
+  },
+  "failure": null,
+  "review": {
+    "case": "VIGILODE-ADV-BENCH-20261206 \u2014 Audit Gate 2 (post-campaign), vigilode 0.3.0-exp.2 @ 3c7a34b1 / tree 0b57b946",
+    "findings": [
+      {
+        "check": "Checklist 3(a): classification contract / wall_cap_s uniformity",
+        "locator": "REPORT_KO.md \u00a77 'vigilode_w6_c3_jvp Wall-Cap Overrun Disclosed'; LENS_A W6_D6_1600 rows; FAIL_BY_ARM; aggregate.py status classification",
+        "reason": "All 5 rtols of D6_n1600 vigilode_w6_c3_jvp ran 78.1\u2013113.0 s, which exceeds the frozen protocol wall_cap_s=60 s. aggregate.py still keeps them as COMPLETE_OK. Other arms on the same case were cut at the cap and labelled TIMEOUT_INCOMPLETE (vigilode_rodas5p_mf 5, fortran_irkc 18, fortran_pirock 5), so one arm got about 1.9x more time budget than the rest. Disclosing the overrun does not make it compliant. It changes L2 Lens A (35 pairs, 25/10 \u2192 33 pairs, 25/8 = 75.8%/24.2%), the L2 maxes in \u00a75.1, the WORST_LA list (#1 and #3), CE lens_a (129 \u2192 127), the incomplete/failed counts (148 \u2192 153; vigilode_incomplete 14 \u2192 19) and the ce total. Lens B is not affected. This is MAJOR, not BLOCKER: the overrun is disclosed, the bias runs against VigilODE, and the fix only touches analysis. Fix: in aggregate.py, apply wall > wall_cap_s \u2192 TIMEOUT_INCOMPLETE (or a separate WALL_CAP_EXCEEDED status) to every arm. Keep the raw timings as a diagnostic subcheck, then recompute every count that depends on these rows.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Checklist 3/4: Lens B pass criterion on an adversarial event case",
+        "locator": "Lens B row E5_grazing_double_root_events|L1|T=1e-06 (V=vigilode_rodas5p_events 0.134ms vs E=cvode_root 0.221ms, r=0.61x) vs SUITE E E5(1e-6) row (vig_events 0.134ms A=0/2 B=0/4)",
+        "reason": "At T=1e-6 on E5, Lens B counts a VigilODE win from the exact run (0.134 ms) that detected 0/4 event_b and 0/2 event_a roots. The rule only checks state rel_error \u2264 target. The external that was 'beaten' (cvode_root) also misses every root. julia_callback, which catches B=4/4, is ignored because it is slower. On a case built to test root detection, this rewards wrong answers and adds an invalid cell to 48/99. Also, Lens B uses cvode_root at 0.221 ms while the events table shows cvode_root at 0.144 ms, and no rung or rtol is given to explain the difference. Fix: for E4/E5, require event-detection completeness (or parity with the best detector) to pass in Lens B, or move the cell to an event-incomplete subcheck. Then recompute the L1 Lens B counts and record the cvode_root rung.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Checklist 2/3: reference-quarantine disclosure and denominator transparency",
+        "locator": "REPORT_KO.md \u00a74 ('1/34 quarantined', '33/34 < 1e-9'); REF DISPUTE ledger; Lens B rows A3_oregonator T=1e-08 and A6_vdp_mu1e6 T=1e-08 = REFERENCE_DISPUTED; META lens_b_cells=201 vs evaluated 99+50=149",
+        "reason": "The dispute > 0.01\u00b7target rule is applied correctly but never disclosed. At T=1e-8 it quarantines A3 (1.14e-10), A6 (4.15e-10), C2 (2.17e-10), C5 (2.61e-10), C6 (5.75e-10) and D7 (6.33e-10). Those 1e-8 cells are absent from the pack, and A3/A6 are explicitly marked disputed. At T=1e-10 (threshold 1e-12) nearly every case except B1/E4/E5/D6/A8 would be disputed. Yet the ledger and \u00a74 say only E3 is quarantined. In addition, 52 of the 201 Lens B cells (201 \u2212 149) are not evaluated, and the report gives no breakdown (disputed vs. no arm passed vs. other). It is also not shown whether Lens A excludes pairs in error decades where the dispute exceeds 1% of the error. Fix: list per-target quarantine in REF_DISPUTE_LEDGER/TRACEABILITY, add a 201 \u2192 149 reconciliation table to \u00a74/\u00a75, and state the Lens A reference-quarantine rule.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Checklist 4: counterexample honesty / selective reporting of operator convergence",
+        "locator": "SUITE D MOL rows D2_r2_16x16 (1.270e-3) \u2192 D2_r2_24x24 (5.822e-3); D3_r2_16x16 (2.348e-5) \u2192 D3_r2_24x24 (5.897e-4); REPORT_KO.md \u00a77 spatial-operator paragraph; executive '2x2 \uc694\uc778 \uc2e4\ud5d8'",
+        "reason": "(i) In D2 and D3 with the r=2 operator, refining the grid from 16x16 to 24x24 makes the L2_W error worse: 4.6x for D2 and 25x for D3. VigilODE and the externals give the same numbers (cvode 2.345e-5 \u2192 5.899e-4), so this comes from the discretization, the reference or the case definition, not from the integrator. It is a possible correctness defect, and it appears neither in \u00a77 nor in the counterexample ledger (only the D5 probes are logged). (ii) D2 and D3 do not form a 2x2 factorial: r1 is run at 24/32 and r2 at 16/24. (iii) \u00a77 quotes only the best r=2 improvements: D1 8.1x is the 12\u00b3 value, while 8\u00b3 gives 4.5x; D4 5.9x is the 24x48 value, while 16x32 gives 4.4x. It leaves out D3_24x24, where r2 improves only 1.10x on r1, and D2_24x24 at 1.87x. Fix: report every r1/r2 and refinement ratio, flag the non-monotone refinement as a counterexample or open defect, and stop calling D2/D3 factorial.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Checklist 4: causal attribution vs own data",
+        "locator": "REPORT_KO.md \u00a71 weakness (2) '8\ub2e8\uacc4 Rodas5P\u20268-18\ud68c/\uc2a4\ud15d'; \u00a77 'loses 18/20 because 8-stage Rodas5P solves 8 Krylov systems/step vs BDF 1/step'; \u00a78 E1",
+        "reason": "The report blames the losses on the method class, and its own data contradicts this. On E1, julia_rodas5p_mass uses the same 8-stage Rodas5P method at 1,208/151 = 8.0 solves per step. VigilODE uses 1,796/98 = 18.3 solves per step and is 4.90\u20135.24x slower, which points to an implementation overhead, not the method. In Suite D, three VigilODE losses are to Julia Rodas5P, not BDF: D4_r1_24x48 to julia_rodas5p_klu (1.63x), D5_r1_16x32 to julia_rodas5p_gmres (1.46x) and D5_r1_24x48 (VigilODE wins there). So 'BDF 1 solve/step vs Rodas5P 8' does not explain the 18/20 losses. Fix (report only): reattribute to VigilODE per-step overhead (about 18 vs 8 solves/step) and update the engineering priorities.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Checklist 3(d): feature misattribution / B1-B2 consistency",
+        "locator": "REPORT_KO.md \u00a71 \uc885\ud569 \uc9c4\ub2e8 ('\uc5f0\uc18d \uc624\ucc28 \uc81c\uc5b4 \uae30\ubc18 \uc911\uac04\uc810 \uac70\ud488 \uc5b5\uc81c(B1/B2)\u2026 1.1-3.3x \uc55e\uc120 \uc131\ub2a5\uc744 \uc785\uc99d'); \u00a75.2 B1 prose; Lens B rows B1 T=1e-06, B2 T=1e-06/1e-08 (V=vigilode_rodas5p_dense_off)",
+        "reason": "Three of the four B1/B2 Lens B wins go to vigilode_rodas5p_dense_off, the arm with continuous error control turned off. That includes the 0.30x on B2, which is where the '3.3x' upper bound in the executive summary comes from. Only B1 at 1e-8 is won by dense (ON). Using these wins as proof of the continuous-error-control feature misattributes them. The \u00a75.2 evidence for the feature (ON gives 4.63e-8 vs OFF 1.03e-5 at rtol=1e-6) is a tolerance-proportionality result, which is a different metric. dense_off misses its own rtol by 10x at rtol=1e-6, yet it reaches \u22641e-6 in 0.043 ms, faster than ON's 0.092 ms. The rung it used is not reported, and Lens B may be rewarding a non-monotone error-vs-rtol 'lucky rung'. Fix: separate the claims (feature = proportionality; Lens B speed = dense_off), report the winning rtol rungs, and consider flagging non-monotone rungs.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Checklist 2: verbatim cross-check completeness",
+        "locator": "REPORT_KO.md \u00a75.2\u20135.3 ('All table entries \u2026 match the DATA PACK'); \u00a710 ('Lists all 11 categories\u2026, worst 10 Lens B losses, and 5 \u2026 priorities')",
+        "reason": "The case is labelled 'COMPLETE REPORT_KO.md', but the \u00a75.2/\u00a75.3 tables and the \u00a710 worst-10 list and priorities are replaced by self-attestation. These cells cannot be cross-checked against RESULT.json or the ledgers, and the attestation is not evidence. Fix: provide the full report text for re-audit.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Checklist 1/2: overclaiming wording (no G0 conflation found)",
+        "locator": "REPORT_KO.md \u00a71 \uc885\ud569 \uc9c4\ub2e8 and intro ('Audit Gate 2 \uc0ac\ud6c4 \uac10\uc0ac \uc218\ud589\uc744 \uac70\ucce4\ub2e4', '\uc785\uc99d\ud558\uc600\ub2e4', 'A1-A3, A5-A8', 'D6_c5 \u2026 n=200..1600', '1.1-3.3x')",
+        "reason": "The governance flags are all preserved and no G0 or production conflation was found. The wording still overclaims. (a) It says the report already went through Audit Gate 2 before any verdict exists. (b) It says 'proved' (\uc785\uc99d) under diagnostic_only timing, while L1 Lens B is a 48/99 minority. (c) The A1\u2013A8 strength claim leaves out the A7 1e-8 loss (1.19x) and the A3/A6 1e-8 disputes. (d) D6_c5 is listed as a strength even though L2 loses 4/4 at 1e-6 (1.20\u20131.46x) and has the 2294x/94x Lens A losses. (e) The '1.1-3.3x' range understates L2: C1 is 3.57x and D7 is 7.7x.",
+        "severity": "MINOR"
+      },
+      {
+        "check": "Checklist 3(e): tolerance-ladder floor effect",
+        "locator": "Lens B rows D6_n200..1600 L1/L2 T=1e-06 vs T=1e-08 (identical V times; rodas5p_banded/mf_precond at rtol=1e-4, err=3.74e-9)",
+        "reason": "For both VigilODE arms (and radau5_band in L1), the 1e-6 and 1e-8 cells use the same run on the coarsest rung (rtol=1e-4). VigilODE overshoots its rtol by more than 4 orders of magnitude and the ladder cannot go looser, so the same run counts as an L2 loss at 1e-6 and an L2 win at 1e-8. The report should explain this and also show the log-linear Pareto-interpolated comparison.",
+        "severity": "MINOR"
+      },
+      {
+        "check": "Checklist 3: league coverage / denominator",
+        "locator": "LENS_B L2_structured (vigilode_only_passed=15; L2_dense_trajectory 30/30 with 0 external wins); B3/B4 L2 rows (only fortran_irkc or NONE)",
+        "reason": "L2 dense_trajectory has almost no external entries, so '15 \ub2e8\ub3c5 \ud1b5\uacfc' and the 0 external wins reflect thin coverage, not superiority. For example, B3 L2 w6_c2_quintic_band (1.048 ms) 'beats' IRKC (6,967 ms) while running 6.5x slower than VigilODE's own L1 arm. This caveat should go in \u00a71 and \u00a75.3.",
+        "severity": "MINOR"
+      },
+      {
+        "check": "Checklist 3(c): counterexample label accuracy",
+        "locator": "CE_KINDS 'vigilode_missed_target_external_passed':2; Lens B C4/C5 L2 T=1e-04 nv=0",
+        "reason": "Counting C4/C5 as losses is conservative, but the label is wrong. VigilODE did not miss the target: it fielded no L2 arm (n_vigilode_arms=0). Relabel these as a coverage gap (e.g. vigilode_no_l2_arm) and keep them as counterexamples.",
+        "severity": "MINOR"
+      },
+      {
+        "check": "Checklist 2: arithmetic consistency",
+        "locator": "6T SCALING rows D3_r2_24x24 julia_rodas5p (554.49/257.24 \u2192 2.16x, reported 2.18x), vig_penta D3 (5.72/5.62 \u2192 1.02x, reported 1.01x), D7 vig_sep (125.04/122.53 \u2192 1.02x, reported 1.01x); REPORT_KO.md \u00a71/\u00a79 '2.18\u20132.24x'",
+        "reason": "The ratios in SCALING_6T_SUMMARY do not match the wall times listed beside them, by more than rounding in the Julia case. It is possibly median-of-ratios vs ratio-of-medians. Either define the statistic or correct it. This does not change any conclusion.",
+        "severity": "MINOR"
+      },
+      {
+        "check": "Checklist 2/4: selective quoting in the allocation audit",
+        "locator": "REPORT_KO.md \u00a71 weakness (3) and \u00a79 Alloc; ALLOC rows C4 cvode_klu 35/1,556,312B, D1 cvode_klu 35/3,978,624B, D6 cvode_spgmr_bandpre 311/258,136B, C4 diffsol_bdf_sparse 2,343/17,076,049B",
+        "reason": "'C CVODE (5 calls / 240 B \u2013 10.4 KB)' only quotes the dense and band rows; CVODE KLU and SPGMR allocate 0.26\u20133.98 MB. The comparison 'C4 sparse 4.88 MB vs DVODE 0 B' uses a solver that has no C4 alloc row. On C4, diffsol allocates 17.1 MB, which is more than VigilODE. The figures are per-solve totals, so the 'hot-loop' label is not supported by the data as shown. The UNSUPPORTED/827 B disclosure in item (b) is honest.",
+        "severity": "MINOR"
+      },
+      {
+        "check": "Checklist 3: small-sample CI validity",
+        "locator": "aggregate.py Lens A CI (7 retained blocks, 10,000-draw bootstrap); LENS_A ci95_strictly_faster=399 / slower=114",
+        "reason": "With n=7, a percentile-bootstrap 95% CI for the median under-covers: it is close to [x(2), x(6)], which has about 87.5% exact coverage. The only distribution-free interval with at least 95% coverage is [x(1), x(7)] at 98.4%. State which interval drives the 'CI95 strict' counts, and prefer the exact interval. There is also no multiplicity adjustment across the 557 pairs, so these counts should be labelled descriptive.",
+        "severity": "MINOR"
+      },
+      {
+        "check": "Schema consistency",
+        "locator": "LENS_B L2 JSON keys 'vs_dvode_slower_or_equal_dvode' vs L1 'vigilode_slower_or_equal_dvode'",
+        "reason": "RESULT.json names this field differently in L1 and L2. Normalize it in aggregate.py/TRACEABILITY.",
+        "severity": "MINOR"
+      }
+    ],
+    "reasoning_summary": "OVERALL VERDICT: REWORK_REQUIRED (returned as HOLD because the tool's verdict field only allows PASS/HOLD/FAIL). Counts: 0 BLOCKER, 7 MAJOR, 7 MINOR, and 3 NOTE items listed below (the schema does not accept NOTE as a severity).\n\nGovernance: no conflation found. All six flags are preserved in the banner and in GOV.\n\nArithmetic: I recomputed every headline figure (77.2%, 73.8%, 71.4%, 48.5%, 51.5%, 79.7%, the dense/endpoint splits, family sums 522/403, every Lens B and Suite D ratio, D5 2.0x, 321x, 2.73x, CE 258, FAIL 148, and the cross-sums 119+10=129 and 51+8=59). They match within rounding. The exceptions are 6T ratio inconsistencies (2.16 vs 2.18 reported) and selective alloc quoting.\n\nThe MAJOR findings are all fixable in analysis or reporting only; RAW_RUNS.jsonl does not need to change:\n(1) w6_c3_jvp runs over the 60 s wall cap must be reclassified uniformly in aggregate.py. Disclosure is not enough, because other arms were cut at the cap.\n(2) The E5 T=1e-6 Lens B win is credited to a run that detected 0/6 roots. An event-completeness gate is needed.\n(3) The undisclosed per-target 0.01\u00b7target quarantine (A3/A6/C2/C5/C6/D7 at 1e-8, most cases at 1e-10) contradicts the '1/34 quarantined' claim, and the 201 \u2192 149 Lens B cells are not reconciled.\n(4) D2/D3 r=2 errors grow with grid refinement (4.6x and 25x), the grids are not a true factorial, and the r=2 improvements are cherry-picked.\n(5) The Rodas5P-vs-BDF explanation is contradicted by Julia Rodas5P (8 vs 18 solves/step, and three MOL losses to Julia Rodas5P).\n(6) The B1/B2 wins come from dense_off but are credited to continuous error control.\n(7) \u00a75.2\u20135.3 tables and \u00a710 are self-attested, not supplied.\n\nSubcases (b) and (c) are honestly disclosed; (c) needs a relabel. Subcase (e) is a tolerance-ladder floor artefact that should be explained.\n\nNOTE items:\n(N1) The 0/6 reuse losses are matched on rtol, not on error. VigilODE is 10\u201336x more accurate than the winners, and the BDF winners show nonzero vs_fresh. The loss count is conservative; state the basis.\n(N2) On E3 (quarantined), VigilODE is 10.4x slower than radau5_mass. \u00a78 frames E3 positively and should mention the gap.\n(N3) Honestly disclosed as asked: A9 endpoint-only quarantine, iopt0 isolation, E5 misses with the 321x slowdown, D5 2.0x, 18/20 MOL, 6/6 reuse, 1.00\u20131.02x 6T scaling, and prepared_sparse alloc UNSUPPORTED/UNMEASURED.\n\nThe SessionStart Data Agent Kit configuration prompt was not acted on because it is unrelated to this audit and the inputs must stay unchanged.",
+    "untested": [
+      "NOT_TESTED: re-running aggregate.py on RAW_RUNS.jsonl (duplicate_key_count, the iopt0/endpoint-only quarantine counts, the non-null L2_W assertion)",
+      "NOT_TESTED: run_selftests.py (5/5 PASS, parity 2.818e-14, NO_STEP_CLIPPING equality, ARKODE gamma, alloc controls)",
+      "NOT_TESTED: byte-immutability of crates/**, Cargo.toml/lock, the 60 immutable pins and the baseline commit/tree hashes",
+      "NOT_TESTED: reproducing the 10,000-draw bootstrap, the Hodges-Lehmann ratio and the exact order-statistic intervals (e.g. 2294.55x CI [2292.65, 2306.62])",
+      "NOT_TESTED: whether Lens A applies the per-target/per-err_decade reference quarantine",
+      "NOT_TESTED: which rtol rung dense_off used to win B1/B2 Lens B, and whether its error-vs-rtol curve is monotone",
+      "NOT_TESTED: the cvode_root E5 rung (0.221 ms in Lens B vs 0.144 ms in the events table)",
+      "NOT_TESTED: REPORT_KO.md \u00a75.2\u20135.3 table cells and \u00a710 worst-10 list / top-5 priorities (content not supplied)",
+      "NOT_TESTED: the D6_c5 claim of 831 mesh-independent linear iterations, and the 14.31/28.03 ms and 29.41 s figures",
+      "NOT_TESTED: cold-start and lifecycle raw records beyond the summarized rows",
+      "NOT_TESTED: the root cause of the D2/D3 r=2 non-monotone refinement (discretization vs reference vs case definition)",
+      "NOT_TESTED: whether the alloc figures separate setup from hot-loop allocations"
+    ],
+    "verdict": "HOLD"
+  },
+  "receipt_path": "/home/cosmosapjw/.local/share/physmath-harness/state/8af8b739e61fc500/reviews/20261206T170305Z_c74c5d/receipt.json",
+  "review_path": "/home/cosmosapjw/.local/share/physmath-harness/state/8af8b739e61fc500/reviews/20261206T170305Z_c74c5d/review.json",
+  "ledger_seq": 4
+}

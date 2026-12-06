@@ -1,0 +1,33 @@
+{
+  "schema": "vigilode.adversarial-bench.alloc-selftest.v1",
+  "timestamp_utc": "2026-12-06T10:11:32.206564+00:00",
+  "passed": true,
+  "rust_counting_alloc": {
+    "alloc_bytes": 1024,
+    "alloc_calls": 1,
+    "negative_control_bytes": 0,
+    "negative_control_calls": 0,
+    "negative_control_passed": true,
+    "passed": true,
+    "selftest": "alloc-positive"
+  },
+  "c_ld_preload_malloc_counter": {
+    "selftest": "alloc-positive",
+    "preload_active": true,
+    "observed_calls": 1,
+    "observed_bytes": 128,
+    "expected_min_calls": 1,
+    "expected_min_bytes": 128,
+    "negative_control_calls": 0,
+    "negative_control_bytes": 0,
+    "negative_control_pass": true,
+    "pass": true
+  },
+  "language_allocation_coverage": {
+    "rust": "GlobalAlloc CountingAlloc (separate rust_bench_alloc binary; positive + negative verified)",
+    "c": "LD_PRELOAD libmalloc_counter.so (positive + negative verified; covers glibc malloc/calloc/realloc)",
+    "fortran": "LD_PRELOAD libmalloc_counter.so (covers gfortran heap allocs; static/stack arrays excluded)",
+    "julia": "GC @allocated (measured only when --mode alloc invoked)",
+    "python": "UNMEASURED (Python/JAX runtime allocation not directly comparable to C/Rust heap counters)"
+  }
+}

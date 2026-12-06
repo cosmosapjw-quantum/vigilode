@@ -1,0 +1,204 @@
+{
+  "review_id": "20261206T094935Z_432bf9",
+  "status": "REVIEW_CAPTURED",
+  "role": "physmath-blind-review",
+  "model": "claude-opus-5-5-high",
+  "conversation_id": "1a9501ae-8f36-4370-b7be-85215bda85f0",
+  "duration_seconds": 167.328812396,
+  "usage": {
+    "input_tokens": 33096,
+    "output_tokens": 15365,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 0,
+    "total_tokens": 48461
+  },
+  "failure": null,
+  "review": {
+    "case": "VIGILODE-ADV-BENCH-20261206 \u2014 Audit Gate 1B (Protocol, Self-Tests, Orchestrator & Statistical Aggregator), vigilode 0.3.0-exp.2 @ 3c7a34b16c233ef834cf6ee23d2c6fa2dec2295b",
+    "findings": [
+      {
+        "check": "Fix: put the real interleaving in the orchestrator. For block b in 0..6, run arm (b+slot)%K in each slot, one timed solve per call, rotating across ecosystems too (keep persistent Julia/Python worker processes and send them one solve at a time). Record block_id and slot on every sample and have paired_ratio_bootstrap pair on block_id rather than list index. Until that's done: change the manifest rotation_rule to 'contiguous-per-arm, fixed ecosystem order', switch to an unpaired bootstrap, and label all timing ratios confounded/diagnostic.",
+        "locator": "orchestrator/run_campaign.py L552-650 (phase_preflight_and_main: rotated_arms \u2192 direct/julia/py buckets, invoke_single/invoke_batch) vs PROTOCOL_MANIFEST.json measurement_contract.rotation_rule=\"(block + slot) % num_arms\" vs orchestrator/aggregate.py L115-135 (paired_ratio_bootstrap)",
+        "reason": "The rotation rule in the manifest is not what the code does. (a) Each arm runs all 2 warmups and 7 repeats back-to-back in one invocation, so no cyclic block interleaving happens across arms. (b) Ecosystems always run in the same order, direct (Rust/C/Fortran) \u2192 Julia \u2192 Python, so the hash shift only reorders arms inside a bucket. VigilODE arms are Rust, so they always run in the first bucket. That ties candidate-vs-peer timing to wall-clock position (thermal/turbo drift, page cache, background load). (c) aggregate.py pairs repeat i of arm A with repeat i of arm B as if they shared a time block. They don't, so the pairing is arbitrary and the paired-ratio bootstrap CIs mean nothing. The manifest misdescribes what was measured and the main timing statistic is invalid. Note: switching to an unpaired ratio-of-medians bootstrap would not fully fix this. Repeats run back-to-back are autocorrelated and still confounded by the fixed ecosystem order.",
+        "severity": "BLOCKER"
+      },
+      {
+        "check": "Fix: compute pde_rel_l2_w_err, pde_rel_linf_err, radius and base_case in the orchestrator for every arm from rec['states'] against the shared high-accuracy reference, and only then clear states (or keep a compressed endpoint copy). Have the aggregator raise an error when an MOL row is missing these fields instead of skipping it. Then re-run Suite D aggregation.",
+        "locator": "orchestrator/run_campaign.py L653-690 (Suite D MOL: rec[\"states\"] = [] before pde_rel_l2_w_err / pde_rel_linf_err) ; orchestrator/aggregate.py L325-347",
+        "reason": "For the C, Fortran and Julia arms (cvode_bdf_{klu,spgmr}, fortran_irkc, julia_{rodas5p,fbdf}_{klu,gmres}), the state trajectories are wiped before the PDE error norms are computed. Only the Rust arms fill diagnostics[pde_rel_l2_w_err] natively. aggregate.py then reads None for every external arm. The {r=1,r=2}\u00d7{VigilODE,External} design ends up with an empty external accuracy column, so none of the 20 exported CSC cases can be accuracy-gated and Suite D comparisons cannot be scored.",
+        "severity": "BLOCKER"
+      },
+      {
+        "check": "Fix: use a stable digest, e.g. int(hashlib.sha256(f'{cid}|{rtol:.1e}'.encode()).hexdigest(),16) % K, or the declared (block+slot)%K rule directly. Write the realized order into each row.",
+        "locator": "orchestrator/run_campaign.py L552-650 (shift = abs(hash((cid, rtol))) % len(arms))",
+        "reason": "hash() on a tuple that contains a str is salted per process by PYTHONHASHSEED, so the within-bucket order changes from run to run unless PYTHONHASHSEED is pinned. A protocol described as deterministic is not reproducible, and nothing records which order was actually used.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Fix: use the full 8-rung RTOLS in phase_preflight_and_main, or a denser ladder with half-decade spacing. Better still, interpolate log(error) against log(time) per arm and compare at matched error. Write the ladder actually used into the manifest.",
+        "locator": "orchestrator/run_campaign.py L45-46 (RTOLS = 8 rungs 1e-3..1e-10) vs L550 (rtol_ladder = [1e-4,1e-6,1e-8,1e-10])",
+        "reason": "There's a real internal inconsistency: an 8-rung RTOLS list is declared, but the main phase uses a 4-rung ladder spaced 100\u00d7 apart. (The provided PROTOCOL_MANIFEST excerpt doesn't list an RTOLS ladder, so I can't confirm the manifest-level part of the claim. The code-level inconsistency stands either way.) With 100\u00d7 spacing, the Lens A matched-error rule (ratio \u2264 1.25) only fires when two arms' errors line up by chance. That makes Lens A sparse and lets it favor whichever method's error-vs-tolerance curve happens to align with a peer's. Lens B Pareto fronts are also under-sampled.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Fix: either check output-grid capability before launching (drop or flag the arm and write it to the failure ledger as OUTPUT_GRID_UNSUPPORTED), or score an endpoint-only sub-metric under its own label. A length mismatch should never turn into None silently.",
+        "locator": "orchestrator/run_campaign.py L331-346 (C3 arm list includes vigilode_rodas5p_sparse) + L543 (compute_error_against_ref requires len(states)==len(ref_states))",
+        "reason": "C3_periodic_burgers_react_n256 has len(t_eval)=12. vigilode_rodas5p_sparse only returns endpoints (len 2), so its rel_error silently becomes None and the arm drops out of both lenses without a failure-ledger entry. That's survivorship bias: an arm that can't produce the required output gets omitted rather than counted as non-compliant.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Fix: put the dense t_eval grid back (\u226512 points) for A9 and the large PDE cases. Score VigilODE arms that can't produce it as non-compliant, or report a separate endpoint-only lens next to the dense-grid lens, labeled as a capability gap.",
+        "locator": "PROTOCOL_MANIFEST.json cases: A9_regime_burst_oscillator len(t_eval)=2; C4/C5/C6, D6, D7 len=2",
+        "reason": "These output grids appear to have been cut to endpoint-only to fit VigilODE's limits (vigilode_auto/vigilode_switching and the sparse arms are endpoint-only). For a burst oscillator, endpoint-only error can't see phase or transient errors. The benchmark design is shaped around the candidate.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Fix: move fortran_irkc to L2_structured, or check from the driver source that it calls RKC (explicit) with no splitting and rename it to match. Then re-run the league summaries.",
+        "locator": "orchestrator/aggregate.py L42-112 (L1_BLACKBOX_ARMS contains fortran_irkc)",
+        "reason": "IRKC (Shampine\u2013Sommeijer\u2013Verwer 2006) is an IMEX Runge\u2013Kutta\u2013Chebyshev solver. It needs F split into diffusion and reaction parts, a spectral-radius estimate for the diffusion part, and a reaction Jacobian (or finite differences of it). It is not a 'standard entrypoint, no IMEX' black-box solver. It is exactly as structure-informed as fortran_pirock, which is correctly in L2. The audit brief calls it an explicit RKC2 peer that needs no Jacobian; I dispute that. Putting it in L1 breaks the league separation.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Fix: filter dvode_*_iopt0 at row ingestion into a separate diagnostic table, so it can never reach passing, best_ext, failure_ledger, Lens A or Lens B. Add an assertion that no iopt0 row appears in any league summary.",
+        "locator": "orchestrator/aggregate.py L200-289 (Lens B: L212 'passing' and failure_ledger include dvode_mf21_iopt0; L240 excludes it only from dvode_best) ; L292 (Lens A excludes iopt0)",
+        "reason": "The manifest defines dvode_mf21_iopt0 (MXSTEP=500, A3/A5 only) as a historical diagnostic. Its STEP_LIMIT_EXCEEDED failures still enter the external failure ledger and best_ext candidacy, which inflates external failure counts in VigilODE's favor. Exclusions are applied inconsistently across lenses.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Fix: clamp errors to a floor (e.g. max(e, 1e-16\u00b7scale)), or treat any pair containing a zero error as matched-incomparable and log it. Add every Lens A pair with median_ratio > 1 and a CI excluding 1 to the counterexample ledger. Report Lens A at one entry per (case, vig_arm, ext_arm) with the nearest-matched rung.",
+        "locator": "orchestrator/aggregate.py L290-323 (Lens A strict matched-error)",
+        "reason": "(1) max(ev,ee)/min(ev,ee) has no guard for zero error (exact solutions or underflow), so it raises ZeroDivisionError or yields inf. (2) Lens A losses for VigilODE (median_ratio > 1) never reach COUNTEREXAMPLE_LEDGER.json; only Lens B losses do. That is asymmetric, selective reporting. (3) Taking every (vr,er) pair with no deduplication counts correlated pairs from the same case/arm several times.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Fix: for each base case and r, compare the best VigilODE arm with the best external arm under an accuracy gate on pde_rel_l2_w_err, and log every VigilODE loss as a counterexample.",
+        "locator": "orchestrator/aggregate.py L325-347 (Suite D counterexamples)",
+        "reason": "Only D5_r2_* VigilODE results are flagged as counterexamples. MOL cases where an external solver beats VigilODE on time at the same spatial operator (same r) are never recorded. Combined with the BLOCKER above (no external errors), Suite D can only ever report results favorable to VigilODE.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Fix: run each MOL arm at rtol 1e-6 and 1e-8 (or against a reference at rtol 1e-12). Require ||u_{1e-6} \u2212 u_{1e-8}|| \u2264 0.1\u00b7||u_{1e-8} \u2212 u_exact/spatial-ref|| before reporting r effects; otherwise mark the case TEMPORAL_DOMINATED.",
+        "locator": "orchestrator/run_campaign.py L653-690 (rtol_mol = 1e-6 fixed)",
+        "reason": "Nothing checks that the time-integration error at rtol=1e-6 is negligible compared with the spatial discretization error for r=1 and r=2. If temporal error dominates, the r=1 vs r=2 factor is confounded with the solver's tolerance response, and 'r=2 is more accurate' claims are not identified.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Fix: compute rel_error against the phase_references states before clearing states, and gate reuse rows with the same err + dispute \u2264 target rule as Lens B. Also run a reuse-vs-fresh agreement check (relative state difference \u2264 1e-10) per arm.",
+        "locator": "orchestrator/run_campaign.py L710-730 (phase_reuse: rec['states'] = [] without rel_error)",
+        "reason": "Reuse timings for C4/C5/C6 (vigilode_rodas5p_prepared_sparse, diffsol_bdf_sparse, cvode/julia *_reuse) have no accuracy check at all. A prepared-sparse path with a stale or wrong symbolic factorization, or one that skips work, would look fast. Timing with no accuracy is not a benchmark result.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Fix: interleave 1T and 6T in alternating blocks. Assert that the 1T and 6T states agree to a relative tolerance like 1e-10 (allowing for reduction-order rounding). Record the environment thread variables and per-run user/sys CPU time, and require CPU time / wall time > 1.5 before reporting a 6T result.",
+        "locator": "orchestrator/run_campaign.py L732-769 (phase_scaling_6t)",
+        "reason": "The 1T run always precedes the 6T run (fixed order, drift-confounded). 1T and 6T final states are never compared, and nothing checks that 6T actually used more than one thread (RAYON_NUM_THREADS / JULIA_NUM_THREADS / BLAS threads, observed CPU utilization). Without that, a 'speedup' or 'no speedup' could be a configuration artifact.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Fix: run one preflight solve with a wall cap for every case. On failure or timeout, skip timed repeats and write one ledger row (TIMEOUT_PREFLIGHT). Handle censoring explicitly, and never mix censored times into medians.",
+        "locator": "orchestrator/run_campaign.py L552-650 (no preflight for n>=800: D6 n800/n1600, C5, C6, D7)",
+        "reason": "For large cases there's no preflight run before the full 2 warmups + 7 repeats. A failing arm (e.g. unpreconditioned GMRES) can use up 9\u00d7 wall_cap in timeouts. It's also unclear whether timed-out repeats end up as censored samples or are dropped, which biases medians either way.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Fix: apply the same done_keys check in every phase. Have aggregate.py refuse input with duplicate keys, or dedupe keeping the latest run_id. Record run_id per row.",
+        "locator": "orchestrator/run_campaign.py phase_cold / phase_reuse (no done_keys check) vs L552-650 done_keys",
+        "reason": "Only the main phase deduplicates on (case_id, arm, rtol, timing_mode). Re-running phase_cold or phase_reuse appends duplicate rows, which aggregate.py would pool, inflating sample counts and shrinking CIs.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Fix: normalize every event payload to [(t_root, event_id, direction)]. Score against analytic or reference roots, reporting missed events, spurious events, and max |t_root \u2212 t_true|. Apply the same gate to every arm and add VigilODE event losses to the counterexample ledger.",
+        "locator": "orchestrator/aggregate.py L350-374 (Suite E events)",
+        "reason": "Only dict event payloads are parsed (vigilode_rodas5p_events). List payloads from C cvode_root and Julia julia_callback are ignored, so external event results are never scored. E4/E5 get no false-positive or false-negative counts and no root-time error against analytic roots. Event-handling claims can't be supported.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Fix: produce a summary for every lens and timing scope with wins, losses, ties and excluded counts, and route every VigilODE loss from every lens and phase into COUNTEREXAMPLE_LEDGER.json.",
+        "locator": "orchestrator/aggregate.py L376-394 (summarize_lens_b)",
+        "reason": "The summary only reports Lens B win/loss counts. Lens A, cold-process, workspace reuse, MOL, 6T scaling and allocation results are left out of the summary and the counterexample checks, which is selective reporting.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Fix: build references from methods not under test (e.g. extrapolation, Taylor, or quad-precision RADAU5 at rtol \u2264 1e-13), or at minimum require the two references to come from different method families. Record which fallback was used per case and quarantine any case whose reference shares a tableau with a scored arm unless a third independent reference agrees.",
+        "locator": "orchestrator/run_campaign.py L468-503 (phase_references fallbacks and sparse/large reference pair)",
+        "reason": "The sparse/large references and the fallbacks (julia_rodas5p_klu, julia_fbdf_klu, julia_rodas5p_dense, julia_radauiia5_dense) are the same solver families as competing arms. julia_rodas5p_klu is itself a competitor in the main and MOL phases, and vigilode_rodas5p shares the Rodas5P tableau. A reference from the same method makes competitors from that family look more accurate because their errors are correlated. Also, if r1 fails and r2 is used, the dispute check may be comparing two references from the same family, which isn't an independent check.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Fix: assert that the DVODE-reported MF used (IWORK(19)/method stats), LENRW/LENIW and Jacobian/LU call counts differ between the two configs. Expect a small nonzero rel_diff (\u22721e-10) and treat exactly 0.0 as suspicious.",
+        "locator": "DVODE_BUDGET_SELFTEST.json (B3_n64 MF=24 vs MF=21: both 108 steps, final_state_rel_diff=0.0)",
+        "reason": "Banded LU (DGBFA/DGBSL) and dense LU (DGEFA/DGESL) do arithmetic in different orders. Bit-identical final states after 108 steps strongly suggest MF=24 never reached DVODE, i.e. both runs went through the same dense path. As written, this self-test can't tell the two configurations apart and passes without showing anything.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Fix: require an exactly equal step count for ITASK=1, or document and justify a tolerance. Check the driver for ISTATE resets and RWORK(1) TCRIT. Log nst, nfe and nje per output interval to find where the runs diverge.",
+        "locator": "NO_STEP_CLIPPING_SELFTEST.json (Fortran DVODE 55 \u2192 54 steps, m16 \u2192 m128)",
+        "reason": "With ITASK=1, DVODE steps past each output point and interpolates, so the step count shouldn't depend on how many output points there are. A 1-step difference marked as 'pass' means the test has no stated tolerance, or the driver is re-initializing (ISTATE=1), using TCRIT, or otherwise perturbing steps. Odder still, the run with more output points takes fewer steps.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Fix: add negative controls (a pre-allocated loop should report 0 B / 0 calls). Report allocation coverage per language, and label any arm without allocation instrumentation as UNMEASURED rather than zero-allocation.",
+        "locator": "ALLOC_AUDIT_SELFTEST.json",
+        "reason": "There are only positive controls (Rust CountingAlloc, C LD_PRELOAD). There's no negative control showing that a known zero-allocation path reports 0, and no coverage for Fortran (static/stack arrays, gfortran runtime), Julia or Python. LD_PRELOAD misses alloca and statically linked allocators.",
+        "severity": "MINOR"
+      },
+      {
+        "check": "Fix: raise retained_repeats to \u2265 15\u201320 for decision-relevant comparisons, or report exact order-statistic or Hodges\u2013Lehmann intervals alongside the bootstrap.",
+        "locator": "PROTOCOL_MANIFEST.json retained_repeats=7, bootstrap_draws=10000 ; aggregate.py L115-135",
+        "reason": "Bootstrapping the median of 7 samples gives only a handful of distinct resampled medians, so the CIs are coarse and under-cover. 10,000 draws doesn't help when the sample size is 7.",
+        "severity": "MINOR"
+      },
+      {
+        "check": "Fix: report n_arms per side, and choose best arms on a held-out set of repeats (e.g. select on blocks 0\u20132, estimate on blocks 3\u20136).",
+        "locator": "orchestrator/aggregate.py L200-289 (best_vig / best_ext selection by warm_single_solve_seconds)",
+        "reason": "Picking the fastest of N noisy arms on each side biases the result toward the side with more arms (a winner's curse). Arm counts per side per case aren't reported.",
+        "severity": "MINOR"
+      },
+      {
+        "check": "Fix: define d explicitly in the manifest as a relative weighted RMS discrepancy (or absolute). Record reference rtol/atol per case, and report quarantine counts per target.",
+        "locator": "orchestrator/run_campaign.py L468-503 (quarantine: d > min(1e-9, t/100))",
+        "reason": "The rule compares an absolute cap (1e-9) against a relative threshold (t/100) without saying whether d is an absolute or relative discrepancy. The reference tolerances needed to reach d \u2264 1e-12 at t = 1e-10 aren't recorded.",
+        "severity": "MINOR"
+      },
+      {
+        "check": "Fix: classify by the actual sparsity pattern (bandwidth computed from the CSC structure), not by n. Log which reference branch and which fallback were used per case.",
+        "locator": "orchestrator/run_campaign.py L468-503 (banded classification by n<=1600) \u2014 C3_periodic_burgers_react_n256",
+        "reason": "With periodic boundary conditions the Jacobian has corner (wrap-around) entries, so it isn't banded. Choosing radau5_band by n instead of by sparsity pattern would give a wrong Newton matrix: slow or failed reference solves, and fallback to the same-family Julia references. Whether C3 was actually sent down this branch isn't shown.",
+        "severity": "MINOR"
+      },
+      {
+        "check": "Fix: stamp every Lens A/B artifact and summary with timing_authority=diagnostic_only and the confound caveat.",
+        "locator": "PROTOCOL_MANIFEST.json timing_authority=\"diagnostic_only\" vs aggregate.py Lens B (ranks by warm_single_solve_seconds)",
+        "reason": "NOTE: Lens B 'wins' are timing-based Pareto claims, even though the governance says timing is diagnostic only. The outputs need labeling so they aren't read as authoritative, especially given the confounded timing in the first BLOCKER. Governance flags (HOLD, G0 not achieved, no production default change, external wins not substituting for G0) are consistent and I raise no issue with them.",
+        "severity": "MINOR"
+      },
+      {
+        "check": "Fix: extend parity to the Jacobian, mass matrix and root functions for each case-language pair, and record which callbacks were covered.",
+        "locator": "PARITY_SELF_VERIFY.json / ARKODE_GAMMA_SELFTEST.json",
+        "reason": "NOTE: Taken as reported, both self-tests are fine: parity max 2.818e-14 \u2264 1e-12 over 136 pairs, and ARKODE gamma residuals of 2.6e-16 with an end-to-end difference of 3.95e-14. Whether parity covers Jacobians, mass matrices and event functions as well as right-hand sides isn't stated.",
+        "severity": "MINOR"
+      }
+    ],
+    "reasoning_summary": "The verdict is FAIL, which corresponds to REWORK_REQUIRED. I based it only on the case text supplied and executed nothing.\n\nThere are two BLOCKERs:\n1. The manifest's rotation rule, (block+slot)%K, isn't implemented. Each arm runs all its repeats back-to-back, and ecosystems always run in the order direct (Rust/C/Fortran) \u2192 Julia \u2192 Python. VigilODE is Rust, so it always runs first. aggregate.py still pairs repeat i of one arm with repeat i of another, so the paired bootstrap CIs are invalid and the timing comparison is confounded with run order.\n2. In Suite D, the external arms' state trajectories are wiped before the PDE error norms are computed, so every external accuracy value is None and the 2\u00d72 MOL design can't be scored.\n\nMAJOR findings:\n- Arm order uses Python's salted hash(), so it changes between runs.\n- The main phase uses a 4-rung tolerance ladder although 8 rungs are declared in the same file. The manifest-level part of that claim isn't supported by the excerpt.\n- vigilode_rodas5p_sparse silently drops out on C3.\n- Output grids are cut to endpoints only, apparently to fit the candidate.\n- fortran_irkc is an IMEX solver and belongs in L2, not L1. I dispute the brief's description of it as explicit.\n- dvode_mf21_iopt0 failures leak into the external failure ledger.\n- Lens A has no guard for zero error and its losses never reach the counterexample ledger.\n- Suite D only ever flags VigilODE losses on D5_r2.\n- Nothing checks that time-integration error is small next to spatial error in the MOL runs.\n- Reuse timings have no accuracy check, and 6T scaling runs have no state-agreement or thread-count check.\n- Large PDE cases get no preflight before timed repeats.\n- Re-running the cold or reuse phases appends duplicate rows.\n- External event payloads aren't scored.\n- The summary reports Lens B only.\n- References share method families with competing arms.\n- Two self-tests don't show what they claim: bit-identical MF=24 vs MF=21 results suggest the banded path was never used, and a 55-vs-54 DVODE step count was marked as a pass.\n\nMINOR items cover allocation controls, the small repeat count (7), best-of-N selection bias, units in the quarantine rule, banded classification of a periodic case, and labeling timing results as diagnostic. The governance flags are consistent and I found no problems there.",
+    "untested": [
+      "NOT_TESTED: Actual contents of PROTOCOL_MANIFEST.json (whether an 8-rung RTOLS ladder is declared there), only the excerpt was available",
+      "NOT_TESTED: Line-number accuracy of all cited run_campaign.py / aggregate.py locations against commit 3c7a34b1",
+      "NOT_TESTED: Whether PYTHONHASHSEED was pinned in the actual campaign environment (realized rotation nondeterminism)",
+      "NOT_TESTED: Whether phase_cold/phase_reuse were ever re-run producing duplicate rows",
+      "NOT_TESTED: Whether timed-out repeats were recorded as censored samples or dropped",
+      "NOT_TESTED: Whether fortran_irkc driver actually calls IRKC (IMEX) or RKC (explicit)",
+      "NOT_TESTED: DVODE IWORK/LENRW evidence that MF=24 was actually engaged in B3_n64 self-test",
+      "NOT_TESTED: Root cause of the DVODE 55->54 step-count difference in NO_STEP_CLIPPING_SELFTEST",
+      "NOT_TESTED: Whether C3 was routed through radau5_band reference branch",
+      "NOT_TESTED: Reference solver tolerances and realized dispute values per case/target",
+      "NOT_TESTED: Thread utilization and 1T/6T state agreement in phase_scaling_6t",
+      "NOT_TESTED: Accuracy of reuse-phase and MOL external-arm solutions",
+      "NOT_TESTED: Event root timing/FP/FN correctness for E4/E5 across arms",
+      "NOT_TESTED: Parity coverage of Jacobian/mass/root callbacks beyond RHS"
+    ],
+    "verdict": "FAIL"
+  },
+  "receipt_path": "/home/cosmosapjw/.local/share/physmath-harness/state/8af8b739e61fc500/reviews/20261206T094935Z_432bf9/receipt.json",
+  "review_path": "/home/cosmosapjw/.local/share/physmath-harness/state/8af8b739e61fc500/reviews/20261206T094935Z_432bf9/review.json",
+  "ledger_seq": 3
+}

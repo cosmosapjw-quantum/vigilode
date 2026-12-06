@@ -1,0 +1,87 @@
+{
+  "review_id": "20261206T172600Z_f0dbd6",
+  "status": "REVIEW_CAPTURED",
+  "role": "physmath-blind-review",
+  "model": "claude-opus-5-5-high",
+  "conversation_id": "a554d532-367e-4408-a067-7ced129b0988",
+  "duration_seconds": 339.175056117,
+  "usage": {
+    "input_tokens": 94497,
+    "output_tokens": 35919,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 0,
+    "total_tokens": 130416
+  },
+  "failure": null,
+  "review": {
+    "case": "VIGILODE-ADV-BENCH-20261206 \u2014 Audit Gate 2 FINAL (post-remediation re-audit of REPORT_KO.md vs updated DATA PACK; prior review 20261206T170305Z_c74c5d)",
+    "findings": [
+      {
+        "check": "Recompute error ratios against each cell's actual winner; fix the 10\u201336x claim (it is 2.8\u201336x and depends on the arm); drop or reverse the 'conservative' framing; remove cvode_bdf_klu_reuse from the winner list.",
+        "locator": "REPORT_KO.md \u00a76.2 NOTE box + \u00a71 summary table row 'Workspace Reuse'; DATA PACK REUSE|C4_n512|1e-06, REUSE|C4_n512|1e-08, REUSE|C5_n2048|1e-06, REUSE|C5_n2048|1e-08",
+        "reason": "The remediated MINOR item on the reuse comparison basis now contains a false number that favours the candidate. The report says that in all cells vigilode_prepared_sparse has 10\u201336x lower actual error than the winning external BDF arm. In 4 of 6 cells the winner is julia_fbdf_klu_reuse, and the error advantage there is only 3.6x (C4 1e-6: 1.08e-7 vs 3.89e-7), 7.7x (C4 1e-8), 3.5x (C5 1e-6) and 2.8x (C5 1e-8). The 10.7\u201336.4x range only holds against diffsol_bdf_sparse. Calling the rtol-matched 0/6 'conservative' (\ubcf4\uc218\uc801) is also misleading. When errors are matched instead, VigilODE still loses at least 5 of 6: julia_rodas5p_klu_reuse reaches lower error than VigilODE at the same rtol and is faster in C4 and C5 (6.06 vs 10.96 ms; 60.90 vs 70.33 ms; 13.26 vs 22.42 ms; 133.88 vs 147.03 ms). For C6 1e-6, diffsol at rtol 1e-8 (err 5.60e-8, 126.10 ms) beats VigilODE (err 1.02e-7, 161.41 ms). The only possible error-matched win is C6 at the ~1.5e-9 level. julia_rodas5p_klu_reuse and cvode_klu_reuse also show vs_fresh=0.0, so bit-identity does not set VigilODE apart. Finally, the \u00a71 table lists cvode_bdf_klu_reuse among the winners, but it wins none of the 6 cells (julia_fbdf wins 4, diffsol 2).",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Either give a quantitative decomposition (solve count \u00d7 per-solve cost \u00d7 overhead) traced to raw rows, or soften E1/E2 to a hypothesis ('consistent with'); remove 'same cause' for E2 unless supported.",
+        "locator": "REPORT_KO.md \u00a71 weakness #2, \u00a78.1 E1/E2 bullets, \u00a710 improvement item 2 (prior MAJOR #5)",
+        "reason": "The causal attribution is still stated as settled without enough support. \u00a78.1 says the E1 loss is not a method-family difference but is caused by the per-step linear-solve multiple (18.3 vs 8.0) plus implementation overhead. By the report's own numbers, VigilODE takes fewer steps (98 vs 151), so it does only 1.49x more solves in total (1,796/1,208). The rtol-matched time ratio is 3.22x (0.917/0.285 ms) and the Lens B ratio is 4.90\u20135.24x. Solve count therefore explains at most about 1.5x, and the larger share is unexplained per-solve or overhead cost that was never broken down. The same sentence puts the rtol-matched pair (0.917 vs 0.285 ms, i.e. 3.22x) next to 'Lens B 4.90\u20135.24x', which reads as if the two were the same comparison. E2 is attributed to the 'same cause' (\ub3d9\uc77c \uc6d0\uc778) with no solve counts, against a different method family (Radau IIA). The E1 step and solve counts and the 0.285 ms Julia time do not appear in the data pack, so the claim cannot be traced. The Suite D wording ('\ubcf5\ud569 \uc791\uc6a9', a combined effect) is appropriately hedged; the E1/E2 wording is not.",
+        "severity": "MAJOR"
+      },
+      {
+        "check": "Scope the claim (the 34 temporal references only) and list the D2/D3 MOL spatial reference as a self-referenced exception.",
+        "locator": "REPORT_KO.md \u00a72 item 2 ('Rodas5P \uc790\uae30-\ucc38\uc870 \uae30\uc900\ud574 \uc804\uba74 \ubc30\uc81c, rodas5p_reference_count = 0') vs \u00a77.1 WARNING ('m_ref=48 (\uc790\uccb4\ub3c4 VigilODE Rodas5P rtol=1e-9\ub85c \uc801\ubd84)')",
+        "reason": "The report contradicts itself. \u00a72 says Rodas5P self-references are excluded entirely, but the new \u00a77.1 disclosure says the D2/D3 spatial reference was integrated with VigilODE's own Rodas5P. The impact is limited: D2/D3 spatial errors are already marked contaminated, and the timing comparison uses matched errors. The bilinear-interpolation diagnosis itself holds up: tx(1-tx) predicts 0.75x between 24\u00b2 and 32\u00b2, and the data show 0.73 for D3 r1 and 0.66 for D2 r1.",
+        "severity": "MINOR"
+      },
+      {
+        "check": "Correct the monotonicity wording, the per-step cost range and the speed range; optionally report 5/6 including T=1e-4.",
+        "locator": "REPORT_KO.md \u00a75.2 B1/B2 bullets and \u00a71 '0.30\u20130.42\u00d7'; DATA PACK B12 rows",
+        "reason": "(a) 'Strictly monotone decrease over all 7 rungs' is false for B2: both arms plateau at 1.42e-11 at 1e-9 and 1e-10. (b) 'About 1.8\u20132.1x per-step cost for ON' does not match the data. At equal step counts in B2 the ratios are 1.85x (40 steps), 1.55x (83), 1.33x (180), 1.25x (376/377) and 1.24x (735). B1 per-step ratios are about 1.1\u20131.6x. (c) '4 cells at 0.30\u20130.42x' includes B1 1e-8, which is 0.80x. (d) The 1e-4 cells (B1 0.56x, B2 0.30x) are also dense_off wins (5 of 6 overall) but are left out.",
+        "severity": "MINOR"
+      },
+      {
+        "check": "Disclose the root-matching window and that there is no timing-accuracy criterion; mark ip values as not event-gated (or recompute them under the gate).",
+        "locator": "REPORT_KO.md \u00a78.2 event gate + \u00a75.2 E5 row; DATA PACK EVT|E5|1e-07|cvode_root and LB|E5...|T=1e-06 ip=0.11ms",
+        "reason": "The event gate only checks root counts; it has no root-timing accuracy criterion. cvode_root at rtol 1e-7 wins the T=1e-6 cell with a maximum root-time error of 4.36e-5, 44x the target. With a timing criterion the result would flip: VigilODE 0.252 ms vs julia_callback 1e-7 at 0.394 ms. The interpolated Pareto time is not gated either: VigilODE ip=0.11 ms at E5 T=1e-6 is lower than the gated 0.252 ms and the external 0.22 ms, so it implicitly crosses rungs that failed the gate. Neither the root-matching tolerance nor these design choices are disclosed.",
+        "severity": "MINOR"
+      },
+      {
+        "check": "Report both, 35.0x (B4) and 41.0x (B3), or say how 34.8x was derived.",
+        "locator": "REPORT_KO.md \u00a71 weakness #4, \u00a75.3 table, \u00a710 item 4 ('34.8\u00d7 \uae09\uc99d')",
+        "reason": "The '34.8x' query-density surge does not match the data. From m=16 to m=1024 the data give 167.344/4.784 = 35.0x (B4) and 43.015/1.048 = 41.0x (B3). The B3 surge is understated.",
+        "severity": "MINOR"
+      },
+      {
+        "check": "Bold the true fastest arm, or add a note; add the missing D6_RAW rows.",
+        "locator": "REPORT_KO.md \u00a77.2 table",
+        "reason": "The table bolds vigilode_rodas5p_banded even though dvode_mf24 is faster at both sizes (2.04 vs 2.45 ms; 3.76 vs 4.74 ms). It also leaves out cvode_bdf_band (5.41/10.74 ms), diffsol_bdf_sparse (4.41/12.47 ms) and fortran_irkc (36,264 ms at n800 / TIMEOUT at n1600), all of which are in D6_RAW.",
+        "severity": "MINOR"
+      },
+      {
+        "check": "Make the schema keys consistent; account for the 7th C3 rtol; add the FINAL audit link only after the verdict is issued.",
+        "locator": "DATA PACK LENS_B L2_* keys; FAIL_BY_ARM 'vigilode_rodas5p_sparse|OUTPUT_GRID_UNSUPPORTED':6; REPORT_KO.md \u00a711 link to AUDIT_GATE2_FINAL_OPUS55.json",
+        "reason": "Housekeeping issues: (1) the L2 Lens B entries use the key 'vs_dvode_slower_or_equal_dvode' while L1 uses 'vigilode_slower_or_equal_dvode'; (2) C3 rodas5p_sparse has 6 grid-unsupported rows where other arms have 7 rtols, and the missing one is not explained; (3) \u00a711 links to the Gate 2 FINAL audit file as an existing artifact before this verdict exists.",
+        "severity": "MINOR"
+      }
+    ],
+    "reasoning_summary": "I compared the verbatim REPORT_KO.md against the verbatim data pack line by line, recomputing ratios and counts instead of relying on the remediation map. Many things check out exactly: Lens A totals (family n adds to 516, wins to 398; exact98/boot95 381/394 and 104/113; L2 25/8 of 33); the Lens B L1 split 47/99 = 33/74 + 14/25 and DVODE 55/69; L2 25+8+15+2 = 50; the full 212\u2192201\u2192149 reconciliation; the 263 counterexamples and the 153-row failure ledger; and nearly all individual Lens B, MOL, 6T, cold-start and allocation cells. The 212\u2192201\u2192149 check covered the per-target quarantine slots (11 at 1e-8 implies E3 has no L2 slot and C6 does; 39 at 1e-10), the per-target no-arm counts recovered from the listed cells, and the rule recorded = evaluated + disputed. Prior-MAJOR status: #1 wall-cap reclassification is done (5 rows, 14\u219219, 148\u2192153). #2 the E4/E5 completeness gate is applied correctly (13 incomplete passes, E5 now an honest 1.14x loss), but the gate checks counts only (MINOR). #3 is fully resolved. #4 the D2/D3 bilinear-interpolation diagnosis is quantitatively consistent and all r1/r2 ratios check, but it reveals a VigilODE Rodas5P self-reference that contradicts \u00a72 (MINOR). #5 is only partly resolved: by the report's own counts the solves-per-step story explains at most 1.49x of a 3.2\u20135.2x gap, and E2 'same cause' is unsupported (MAJOR). #6 the attribution is properly separated, but the monotonicity, per-step cost and range statements are wrong (MINOR). #7 the report and data pack look structurally complete; I could not verify line counts. Among the prior MINOR items, the reuse-basis remediation introduced a new false claim that favours the candidate ('10\u201336x lower error in all cells' is really 2.8\u201336x), and its 'conservative' framing is reversed: error-matched, VigilODE still loses at least 5 of 6 cells (MAJOR). The other MINOR items (CI counts, L2 coverage caveat, C4/C5 relabel, D6 floor/interpolation, 6T median_b, total allocations, E3 10.4x, diagnostic_only wording) are resolved. Verdict: no BLOCKER, but 2 MAJOR reporting-layer defects remain \u2192 HOLD. Both can be fixed in the text without touching RAW_RUNS, REFERENCES or crates. Governance stays HOLD regardless (diagnostic_only, G0 not achieved). I did not act on the unrelated Data Agent Kit setup prompt because it is outside this review's scope.",
+    "untested": [
+      "NOT_TESTED: execution of aggregate.py and regeneration of RESULT.json/TRACEABILITY.json from RAW_RUNS.jsonl",
+      "NOT_TESTED: that wall_cap_s > 60 s was enforced uniformly across every raw row (data pack lists only the 5 overruns; e.g. vigilode_rodas5p_mf D6_n800 tighter rtols not shown)",
+      "NOT_TESTED: byte-level immutability (SHA-256) of RAW_RUNS.jsonl, REFERENCES.json, crates/** and the 60 pins",
+      "NOT_TESTED: the claimed 350-line / 327-line verbatim counts",
+      "NOT_TESTED: Lens A pair-level medians, exact98/boot95 intervals and family extremes (pair lists not in data pack)",
+      "NOT_TESTED: Lens B cells at T=1e-4 and T=1e-10 not listed in the data pack (39 L1 cells implied 18 wins)",
+      "NOT_TESTED: E1 step/solve counts (98/1,796 vs 151/1,208) and julia_rodas5p_mass 0.285 ms at rtol 1e-6",
+      "NOT_TESTED: mol_suite.rs:265-280 code inspection and D1/D4/D5 analytic-reference claims",
+      "NOT_TESTED: D6_c5 rtol=1e-4 error 3.74e-9 floor claim and interpolation method",
+      "NOT_TESTED: Gate 1 self-tests (run_selftests.py 5/5 PASS), DVODE budget, parity, alloc audit",
+      "NOT_TESTED: B1 radau5_dense/julia_radauiia5_dense bubble errors, A9 endpoint-only timings, per-row counterexample membership"
+    ],
+    "verdict": "HOLD"
+  },
+  "receipt_path": "/home/cosmosapjw/.local/share/physmath-harness/state/8af8b739e61fc500/reviews/20261206T172600Z_f0dbd6/receipt.json",
+  "review_path": "/home/cosmosapjw/.local/share/physmath-harness/state/8af8b739e61fc500/reviews/20261206T172600Z_f0dbd6/review.json",
+  "ledger_seq": 5
+}

@@ -1,0 +1,482 @@
+{
+  "schema": "vigilode.adversarial-bench.alloc-audit.v1",
+  "timestamp_utc": "2026-12-06T16:47:48.354802+00:00",
+  "note": "Measured in dedicated --mode alloc pass separated from wall-clock timing runs. Rust uses CountingAlloc GlobalAlloc; C/Fortran use LD_PRELOAD libmalloc_counter.so; Python is UNMEASURED.",
+  "rows": [
+    {
+      "case_id": "A1_robertson_1e11",
+      "arm": "vigilode_rodas5p_dense",
+      "ecosystem": "rust",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 303,
+      "alloc_bytes": 136152,
+      "work": {
+        "accepted_steps": 208,
+        "factorizations": 210,
+        "jac_evals": 208,
+        "jvp_evals": 0,
+        "linear_iters": null,
+        "linear_solves": 3776,
+        "output_clipped_steps": 0,
+        "rejected_steps": 2,
+        "rhs_evals": 1886
+      }
+    },
+    {
+      "case_id": "A1_robertson_1e11",
+      "arm": "dvode_mf21",
+      "ecosystem": "fortran",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 0,
+      "alloc_bytes": 0,
+      "work": {
+        "accepted_steps": 913,
+        "rejected_steps": 59,
+        "rhs_evals": 1312,
+        "jac_evals": 17,
+        "jvp_evals": 0,
+        "factorizations": 166,
+        "linear_solves": 1311,
+        "linear_iters": 0,
+        "output_clipped_steps": 0
+      }
+    },
+    {
+      "case_id": "A1_robertson_1e11",
+      "arm": "radau5_dense",
+      "ecosystem": "fortran",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 1,
+      "alloc_bytes": 24,
+      "work": {
+        "accepted_steps": 208,
+        "rejected_steps": 2,
+        "rhs_evals": 1495,
+        "jac_evals": 201,
+        "jvp_evals": 0,
+        "factorizations": 210,
+        "linear_solves": 429,
+        "linear_iters": 0,
+        "output_clipped_steps": 0
+      }
+    },
+    {
+      "case_id": "A1_robertson_1e11",
+      "arm": "cvode_bdf_dense",
+      "ecosystem": "c",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 5,
+      "alloc_bytes": 240,
+      "work": {
+        "accepted_steps": 911,
+        "rejected_steps": 54,
+        "rhs_evals": 1358,
+        "jac_evals": 16,
+        "jvp_evals": 0,
+        "factorizations": 158,
+        "linear_solves": 1357,
+        "linear_iters": 0,
+        "output_clipped_steps": 0
+      }
+    },
+    {
+      "case_id": "A1_robertson_1e11",
+      "arm": "diffsol_bdf_dense",
+      "ecosystem": "rust",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 2899,
+      "alloc_bytes": 280361,
+      "work": {
+        "accepted_steps": 672,
+        "factorizations": 93,
+        "jac_evals": 93,
+        "jvp_evals": 48,
+        "linear_iters": null,
+        "linear_solves": 1085,
+        "output_clipped_steps": 0,
+        "rejected_steps": 19,
+        "rhs_evals": 1087
+      }
+    },
+    {
+      "case_id": "C1_imex6_noncommuting_band_n256",
+      "arm": "vigilode_rodas5p_banded",
+      "ecosystem": "rust",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 127,
+      "alloc_bytes": 2426172,
+      "work": {
+        "accepted_steps": 38,
+        "factorizations": 41,
+        "jac_evals": 38,
+        "jvp_evals": 0,
+        "linear_iters": null,
+        "linear_solves": 732,
+        "output_clipped_steps": 0,
+        "rejected_steps": 3,
+        "rhs_evals": 363
+      }
+    },
+    {
+      "case_id": "C1_imex6_noncommuting_band_n256",
+      "arm": "vigilode_w6_c2_quintic_band",
+      "ecosystem": "rust",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 69,
+      "alloc_bytes": 138305,
+      "work": {
+        "accepted_steps": 89,
+        "factorizations": 91,
+        "jac_evals": 0,
+        "jvp_evals": 2730,
+        "linear_iters": null,
+        "linear_solves": 2204,
+        "output_clipped_steps": 0,
+        "rejected_steps": 2,
+        "rhs_evals": 2194
+      }
+    },
+    {
+      "case_id": "C1_imex6_noncommuting_band_n256",
+      "arm": "dvode_mf24",
+      "ecosystem": "fortran",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 0,
+      "alloc_bytes": 0,
+      "work": {
+        "accepted_steps": 139,
+        "rejected_steps": 0,
+        "rhs_evals": 160,
+        "jac_evals": 3,
+        "jvp_evals": 0,
+        "factorizations": 18,
+        "linear_solves": 157,
+        "linear_iters": 0,
+        "output_clipped_steps": 0
+      }
+    },
+    {
+      "case_id": "C1_imex6_noncommuting_band_n256",
+      "arm": "radau5_band",
+      "ecosystem": "fortran",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 1,
+      "alloc_bytes": 2048,
+      "work": {
+        "accepted_steps": 42,
+        "rejected_steps": 0,
+        "rhs_evals": 276,
+        "jac_evals": 26,
+        "jvp_evals": 0,
+        "factorizations": 39,
+        "linear_solves": 78,
+        "linear_iters": 0,
+        "output_clipped_steps": 0
+      }
+    },
+    {
+      "case_id": "C1_imex6_noncommuting_band_n256",
+      "arm": "cvode_bdf_band",
+      "ecosystem": "c",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 5,
+      "alloc_bytes": 10416,
+      "work": {
+        "accepted_steps": 139,
+        "rejected_steps": 0,
+        "rhs_evals": 160,
+        "jac_evals": 3,
+        "jvp_evals": 0,
+        "factorizations": 18,
+        "linear_solves": 157,
+        "linear_iters": 0,
+        "output_clipped_steps": 0
+      }
+    },
+    {
+      "case_id": "C3_periodic_burgers_react_n256",
+      "arm": "vigilode_w6_c1_fourier",
+      "ecosystem": "rust",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 75,
+      "alloc_bytes": 127023,
+      "work": {
+        "accepted_steps": 52,
+        "factorizations": 60,
+        "jac_evals": 0,
+        "jvp_evals": 0,
+        "linear_iters": null,
+        "linear_solves": 361,
+        "output_clipped_steps": 0,
+        "rejected_steps": 8,
+        "rhs_evals": 361
+      }
+    },
+    {
+      "case_id": "C3_periodic_burgers_react_n256",
+      "arm": "vigilode_w6_c2_quintic_fourier",
+      "ecosystem": "rust",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 92,
+      "alloc_bytes": 145456,
+      "work": {
+        "accepted_steps": 80,
+        "factorizations": 82,
+        "jac_evals": 0,
+        "jvp_evals": 2460,
+        "linear_iters": null,
+        "linear_solves": 1988,
+        "output_clipped_steps": 0,
+        "rejected_steps": 2,
+        "rhs_evals": 1978
+      }
+    },
+    {
+      "case_id": "C3_periodic_burgers_react_n256",
+      "arm": "arkode_imex_fftw",
+      "ecosystem": "c",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 60,
+      "alloc_bytes": 35936,
+      "work": {
+        "accepted_steps": 63,
+        "rejected_steps": 8,
+        "rhs_evals": 1213,
+        "jac_evals": 0,
+        "jvp_evals": 0,
+        "factorizations": 0,
+        "linear_solves": 355,
+        "linear_iters": 0,
+        "output_clipped_steps": 0
+      }
+    },
+    {
+      "case_id": "C4_brusselator_2d_sparse_n512",
+      "arm": "vigilode_rodas5p_sparse",
+      "ecosystem": "rust",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 6622,
+      "alloc_bytes": 4877686,
+      "work": {
+        "accepted_steps": 25,
+        "factorizations": 27,
+        "jac_evals": 25,
+        "jvp_evals": 200,
+        "linear_iters": null,
+        "linear_solves": 432,
+        "output_clipped_steps": 0,
+        "rejected_steps": 2,
+        "rhs_evals": 214
+      }
+    },
+    {
+      "case_id": "C4_brusselator_2d_sparse_n512",
+      "arm": "vigilode_rodas5p_prepared_sparse",
+      "ecosystem": "rust",
+      "terminal_state": "UNSUPPORTED",
+      "alloc_calls": 6,
+      "alloc_bytes": 827,
+      "work": {
+        "accepted_steps": null,
+        "factorizations": null,
+        "jac_evals": null,
+        "jvp_evals": null,
+        "linear_iters": null,
+        "linear_solves": null,
+        "output_clipped_steps": null,
+        "rejected_steps": null,
+        "rhs_evals": null
+      }
+    },
+    {
+      "case_id": "C4_brusselator_2d_sparse_n512",
+      "arm": "cvode_bdf_klu",
+      "ecosystem": "c",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 35,
+      "alloc_bytes": 1556312,
+      "work": {
+        "accepted_steps": 72,
+        "rejected_steps": 1,
+        "rhs_evals": 88,
+        "jac_evals": 2,
+        "jvp_evals": 0,
+        "factorizations": 12,
+        "linear_solves": 85,
+        "linear_iters": 0,
+        "output_clipped_steps": 0
+      }
+    },
+    {
+      "case_id": "C4_brusselator_2d_sparse_n512",
+      "arm": "diffsol_bdf_sparse",
+      "ecosystem": "rust",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 2343,
+      "alloc_bytes": 17076049,
+      "work": {
+        "accepted_steps": 84,
+        "factorizations": 14,
+        "jac_evals": 14,
+        "jvp_evals": 528,
+        "linear_iters": null,
+        "linear_solves": 106,
+        "output_clipped_steps": 0,
+        "rejected_steps": 1,
+        "rhs_evals": 108
+      }
+    },
+    {
+      "case_id": "D6_c5_fisher_kpp_n400",
+      "arm": "vigilode_rodas5p_banded",
+      "ecosystem": "rust",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 60,
+      "alloc_bytes": 99014,
+      "work": {
+        "accepted_steps": 31,
+        "factorizations": 31,
+        "jac_evals": 31,
+        "jvp_evals": 0,
+        "linear_iters": null,
+        "linear_solves": 496,
+        "output_clipped_steps": 0,
+        "rejected_steps": 0,
+        "rhs_evals": 248
+      }
+    },
+    {
+      "case_id": "D6_c5_fisher_kpp_n400",
+      "arm": "vigilode_mf_precond_line_spd",
+      "ecosystem": "rust",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 140,
+      "alloc_bytes": 319428,
+      "work": {
+        "accepted_steps": 31,
+        "factorizations": 0,
+        "jac_evals": 0,
+        "jvp_evals": 1703,
+        "linear_iters": 1207,
+        "linear_solves": 248,
+        "output_clipped_steps": 0,
+        "rejected_steps": 0,
+        "rhs_evals": 248
+      }
+    },
+    {
+      "case_id": "D6_c5_fisher_kpp_n400",
+      "arm": "vigilode_w6_c3_jvp",
+      "ecosystem": "rust",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 86,
+      "alloc_bytes": 255456,
+      "work": {
+        "accepted_steps": 201,
+        "factorizations": 0,
+        "jac_evals": 0,
+        "jvp_evals": 141496,
+        "linear_iters": 137257,
+        "linear_solves": 1809,
+        "output_clipped_steps": 0,
+        "rejected_steps": 206,
+        "rhs_evals": 1809
+      }
+    },
+    {
+      "case_id": "D6_c5_fisher_kpp_n400",
+      "arm": "dvode_mf24",
+      "ecosystem": "fortran",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 0,
+      "alloc_bytes": 0,
+      "work": {
+        "accepted_steps": 117,
+        "rejected_steps": 0,
+        "rhs_evals": 129,
+        "jac_evals": 3,
+        "jvp_evals": 0,
+        "factorizations": 14,
+        "linear_solves": 126,
+        "linear_iters": 0,
+        "output_clipped_steps": 0
+      }
+    },
+    {
+      "case_id": "D6_c5_fisher_kpp_n400",
+      "arm": "cvode_bdf_spgmr_bandpre",
+      "ecosystem": "c",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 311,
+      "alloc_bytes": 258136,
+      "work": {
+        "accepted_steps": 117,
+        "rejected_steps": 0,
+        "rhs_evals": 138,
+        "jac_evals": 0,
+        "jvp_evals": 116,
+        "factorizations": 3,
+        "linear_solves": 126,
+        "linear_iters": 116,
+        "output_clipped_steps": 0
+      }
+    },
+    {
+      "case_id": "D1_r2_8x8x8",
+      "arm": "vigilode_mol_mf_line_penta",
+      "ecosystem": "rust",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 196,
+      "alloc_bytes": 883093,
+      "work": {
+        "accepted_steps": 10,
+        "factorizations": 0,
+        "jac_evals": 0,
+        "jvp_evals": 888,
+        "linear_iters": 704,
+        "linear_solves": 80,
+        "output_clipped_steps": 0,
+        "rejected_steps": 0,
+        "rhs_evals": 80
+      }
+    },
+    {
+      "case_id": "D1_r2_8x8x8",
+      "arm": "vigilode_mol_mf_line_spd",
+      "ecosystem": "rust",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 200,
+      "alloc_bytes": 705717,
+      "work": {
+        "accepted_steps": 10,
+        "factorizations": 0,
+        "jac_evals": 0,
+        "jvp_evals": 883,
+        "linear_iters": 699,
+        "linear_solves": 80,
+        "output_clipped_steps": 0,
+        "rejected_steps": 0,
+        "rhs_evals": 80
+      }
+    },
+    {
+      "case_id": "D1_r2_8x8x8",
+      "arm": "cvode_bdf_klu",
+      "ecosystem": "c",
+      "terminal_state": "COMPLETE_OK",
+      "alloc_calls": 35,
+      "alloc_bytes": 3978624,
+      "work": {
+        "accepted_steps": 49,
+        "rejected_steps": 1,
+        "rhs_evals": 65,
+        "jac_evals": 1,
+        "jvp_evals": 0,
+        "factorizations": 12,
+        "linear_solves": 62,
+        "linear_iters": 0,
+        "output_clipped_steps": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,310 @@
+{
+  "schema": "vigilode.adversarial-bench.traceability.v2",
+  "unit": "VIGILODE-ADV-BENCH-20261206",
+  "generated_utc": "2026-12-06T17:36:33.696382+00:00",
+  "baseline_commit": "3c7a34b16c233ef834cf6ee23d2c6fa2dec2295b",
+  "baseline_tree": "0b57b946348295f7ddf5f5b3dbe21f95eca34e48",
+  "package_version": "0.3.0-exp.2",
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "per_target_reference_quarantine": {
+    "1e-04": {
+      "quarantined_count": 1,
+      "total_cases": 34,
+      "cases": [
+        "E3_transistor_amplifier_dae"
+      ]
+    },
+    "1e-06": {
+      "quarantined_count": 1,
+      "total_cases": 34,
+      "cases": [
+        "E3_transistor_amplifier_dae"
+      ]
+    },
+    "1e-08": {
+      "quarantined_count": 7,
+      "total_cases": 34,
+      "cases": [
+        "A3_oregonator",
+        "A6_vdp_mu1e6",
+        "C2_imex6_noncommuting_band_n1024",
+        "C5_brusselator_2d_sparse_n2048",
+        "C6_brusselator_2d_sparse_n4096",
+        "D7_adr_2d_mf_n4096",
+        "E3_transistor_amplifier_dae"
+      ]
+    },
+    "1e-10": {
+      "quarantined_count": 26,
+      "total_cases": 34,
+      "cases": [
+        "A1_robertson_1e11",
+        "A2_hires",
+        "A3_oregonator",
+        "A4_vdp_mu10",
+        "A5_vdp_mu1000",
+        "A6_vdp_mu1e6",
+        "A7_pollution20",
+        "A9_regime_burst_oscillator",
+        "A10_kreiss_nonnormal_zerocross",
+        "B2_midpoint_bubble_vdp50",
+        "B3_query_density_n64_m16",
+        "B3_query_density_n64_m128",
+        "B3_query_density_n64_m1024",
+        "B4_query_density_n256_m16",
+        "B4_query_density_n256_m128",
+        "B4_query_density_n256_m1024",
+        "C1_imex6_noncommuting_band_n256",
+        "C2_imex6_noncommuting_band_n1024",
+        "C3_periodic_burgers_react_n256",
+        "C4_brusselator_2d_sparse_n512",
+        "C5_brusselator_2d_sparse_n2048",
+        "C6_brusselator_2d_sparse_n4096",
+        "D7_adr_2d_mf_n4096",
+        "E1_robertson_dae",
+        "E2_akzo_nobel_dae",
+        "E3_transistor_amplifier_dae"
+      ]
+    }
+  },
+  "lens_b_cell_reconciliation": {
+    "total_case_league_x_target_slots": 212,
+    "lens_b_cells_recorded_in_list": 201,
+    "evaluated_total": 149,
+    "reference_disputed_total": 52,
+    "no_arm_passed_total": 11,
+    "by_league": {
+      "L1_blackbox": {
+        "total_slots": 136,
+        "evaluated": 99,
+        "reference_disputed": 35,
+        "no_arm_passed": 2
+      },
+      "L2_structured": {
+        "total_slots": 76,
+        "evaluated": 50,
+        "reference_disputed": 17,
+        "no_arm_passed": 9
+      }
+    },
+    "by_target": {
+      "1e-04": {
+        "total_slots": 53,
+        "evaluated": 51,
+        "reference_disputed": 1,
+        "no_arm_passed": 1
+      },
+      "1e-06": {
+        "total_slots": 53,
+        "evaluated": 49,
+        "reference_disputed": 1,
+        "no_arm_passed": 3
+      },
+      "1e-08": {
+        "total_slots": 53,
+        "evaluated": 39,
+        "reference_disputed": 11,
+        "no_arm_passed": 3
+      },
+      "1e-10": {
+        "total_slots": 53,
+        "evaluated": 10,
+        "reference_disputed": 39,
+        "no_arm_passed": 4
+      }
+    }
+  },
+  "commands": {
+    "selftests": "python3 benchmarks/adversarial_v03_exp2/orchestrator/run_selftests.py",
+    "references": "python3 benchmarks/adversarial_v03_exp2/orchestrator/run_campaign.py --phase references",
+    "main_campaign": "python3 benchmarks/adversarial_v03_exp2/orchestrator/run_campaign.py --phase main",
+    "cold_process": "python3 benchmarks/adversarial_v03_exp2/orchestrator/run_campaign.py --phase cold",
+    "workspace_reuse": "python3 benchmarks/adversarial_v03_exp2/orchestrator/run_campaign.py --phase reuse",
+    "scaling_6t": "python3 benchmarks/adversarial_v03_exp2/orchestrator/run_campaign.py --phase scaling6t",
+    "alloc_audit": "python3 benchmarks/adversarial_v03_exp2/orchestrator/run_campaign.py --phase alloc",
+    "aggregation": "python3 benchmarks/adversarial_v03_exp2/orchestrator/aggregate.py"
+  },
+  "claims": [
+    {
+      "claim_id": "C-01-PARITY-AND-SELFTESTS",
+      "statement": "All 5 deterministic pre-campaign self-tests pass (136/136 cross-language parity <= 2.818e-14, DVODE IOPT=0 vs IOPT=1 + C1 LENRW 4,118 vs 133,398, NO_STEP_CLIPPING exact equality, ARKODE 48 gammas & 3.95e-14 vs KLU, Rust & C alloc pos+neg controls).",
+      "evidence": [
+        "self_tests/PARITY_SELF_VERIFY.json",
+        "self_tests/DVODE_BUDGET_SELFTEST.json",
+        "self_tests/NO_STEP_CLIPPING_SELFTEST.json",
+        "self_tests/ARKODE_GAMMA_SELFTEST.json",
+        "self_tests/ALLOC_AUDIT_SELFTEST.json"
+      ]
+    },
+    {
+      "claim_id": "C-02-GATE1-AND-GATE2-REMEDIATION",
+      "statement": "External auditor claude-opus-5-5-high completed Gate 1A/1B (all 3 BLOCKER & 24 MAJOR remediated pre-campaign), Gate 2 Round 1 (HOLD: 0 BLOCKER, 7 MAJOR, 7 MINOR, 3 NOTE; remediated in analysis/reporting only without mutating RAW_RUNS.jsonl), and Gate 2 Round 2 (HOLD: 0 BLOCKER, 2 prose-only MAJOR, 6 prose-only MINOR with all numerical/statistical tables verified; all 2 MAJOR + 6 MINOR prose fixes applied directly to REPORT_KO.md and documented in AUDIT_GATE2_REMEDIATION_RECEIPT.json per AGENTS.md anti-audit-recursion policy, without claiming an unissued Opus PASS).",
+      "evidence": [
+        "audit/AUDIT_GATE1A_RUNNERS_OPUS55.json",
+        "audit/AUDIT_GATE1B_PROTOCOL_STATS_OPUS55.json",
+        "audit/AUDIT_GATE1_OPUS55.json",
+        "audit/AUDIT_GATE2_INITIAL_OPUS55.json",
+        "audit/AUDIT_GATE2_FINAL_OPUS55.json",
+        "audit/AUDIT_GATE2_REMEDIATION_RECEIPT.json"
+      ]
+    },
+    {
+      "claim_id": "C-03-REF-QUARANTINE-AND-RECONCILIATION",
+      "statement": "34/34 dual references converged (0 Rodas5P references/fallbacks); absolute cap 1e-9 quarantines E3 (2.72e-8) across all targets, while target-ratio cap 0.01*target quarantines 1/34 at 1e-4 & 1e-6, 7/34 at 1e-8, 26/34 at 1e-10; all 212 Lens B slots reconcile as 149 EVALUATED + 52 REFERENCE_DISPUTED + 11 NO_ARM_PASSED; Lens A skips 188 ref-disputed pairs.",
+      "evidence": [
+        "REF_DISPUTE_LEDGER.json",
+        "RESULT.json"
+      ]
+    },
+    {
+      "claim_id": "C-04-UNIFORM-WALLCAP-AND-EVENT-GATED-LEAGUES",
+      "statement": "3,176 immutable raw records (0 duplicates); uniform wall_cap_s reclassifies 5 D6_n1600 w6_c3_jvp runs as WALL_CAP_EXCEEDED; E4/E5 event-completeness gate applied in Lens B & A. Lens A L1: 398/516 (77.1%, exact98: 381/104, vs DVODE 48/65); Lens A L2: 25/33 (75.8%, exact98: 25/8). Lens B L1: 47/99 (47.5%, dense 33/74, endpoint 14/25; vs DVODE 55/69 = 79.7%). Lens B L2: 25 faster + 15 VigilODE-only (thin L2 dense coverage caveat) vs 8 external faster + 2 coverage-gap cells (C4/C5 n_vig=0). 263 counterexamples + 153 incomplete/failed records.",
+      "evidence": [
+        "RESULT.json",
+        "COUNTEREXAMPLE_LEDGER.json",
+        "/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench/raw_runs/RAW_RUNS.jsonl"
+      ]
+    },
+    {
+      "claim_id": "C-05-SUITE-D-MOL-AND-D2-D3-DEFECT-DISCLOSURE",
+      "statement": "20 Suite D MOL CSC cases verify temporal_dominated=false; VigilODE wins 2/20 and loses 18/20 (including 2 losses to Julia Rodas5P). D1/D4/D5 use exact analytical PDE truth (D5_r2 confirms 2.0x polar transition-ring degradation); D2/D3 are partial-overlap non-factorial grids whose m=24 spatial errors are contaminated by mol_suite.rs bilinear interpolation parity bias (tx=ty=0.5 at m=24 vs 0.0 at m=16, causing 4.58x/25.1x non-monotone refinement; logged as 2 counterexamples).",
+      "evidence": [
+        "RESULT.json",
+        "COUNTEREXAMPLE_LEDGER.json",
+        "REPORT_KO.md"
+      ]
+    },
+    {
+      "claim_id": "C-06-LIFECYCLE-6T-ALLOC-HONESTY",
+      "statement": "Cold process (AOT Rust 6-28ms vs Julia 19.6-39.2s & Diffrax 1.85-2.19s), rtol-matched workspace reuse (VigilODE 0/6 vs winners julia_fbdf_klu_reuse 4/6 & diffsol_bdf_sparse 2/6; error ratio 2.8-7.7x vs julia_fbdf on C4/C5 and 11.7-36.4x vs diffsol on C6, error-matched VigilODE still loses >=5/6; julia_rodas5p_klu_reuse & cvode_bdf_klu_reuse also achieve vs_fresh=0.0), 6T paired block ratio medians median_b(t1_b/t6_b) (VigilODE 1.00-1.02x, diff=0.0), total per-solve heap allocations (setup+solve combined; prepared_sparse UNSUPPORTED/UNMEASURED in single-solve --mode alloc; full CVODE KLU/SPGMR & Diffsol figures reported without selective quoting).",
+      "evidence": [
+        "RESULT.json",
+        "SCALING_6T_SUMMARY.json",
+        "ALLOC_AUDIT_SUMMARY.json",
+        "REPORT_KO.md"
+      ]
+    }
+  ],
+  "tracked_artifacts": {
+    "EXT_ENV_MANIFEST.json": {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/research/vigilode_release/20261206_adversarial_bench/EXT_ENV_MANIFEST.json",
+      "bytes": 6440,
+      "sha256": "3040d9416897cdd4a0eaf7b47e9132137df1265f5a7a2af8f586f9ecee44ca6c"
+    },
+    "PROTOCOL_MANIFEST.json": {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/research/vigilode_release/20261206_adversarial_bench/PROTOCOL_MANIFEST.json",
+      "bytes": 24590,
+      "sha256": "9125a9b5ba10dbdb94aa943ee7c9725aa70de93fdc40cfef4125d2abe574aeb5"
+    },
+    "REF_DISPUTE_LEDGER.json": {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/research/vigilode_release/20261206_adversarial_bench/REF_DISPUTE_LEDGER.json",
+      "bytes": 16132,
+      "sha256": "7e9049dcd5f3c8f96c939f18a80bb695eb75924f38e1f3de4a50b244e0dcf209"
+    },
+    "SCALING_6T_SUMMARY.json": {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/research/vigilode_release/20261206_adversarial_bench/SCALING_6T_SUMMARY.json",
+      "bytes": 10838,
+      "sha256": "6d740ac8abe555071d991c2a977899bcbb97344af1c329d37a480f3edc27e586"
+    },
+    "ALLOC_AUDIT_SUMMARY.json": {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/research/vigilode_release/20261206_adversarial_bench/ALLOC_AUDIT_SUMMARY.json",
+      "bytes": 12714,
+      "sha256": "5bbe58dbb91b18cac2bb79281564056a71338b4b683ad87133db070d60f21749"
+    },
+    "RESULT.json": {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/research/vigilode_release/20261206_adversarial_bench/RESULT.json",
+      "bytes": 1288714,
+      "sha256": "3df2e7657faf37b7d253e358f920c2bae6e937eb918e7bf52cbd9ca9ec70b877"
+    },
+    "COUNTEREXAMPLE_LEDGER.json": {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/research/vigilode_release/20261206_adversarial_bench/COUNTEREXAMPLE_LEDGER.json",
+      "bytes": 228616,
+      "sha256": "ef7c48792d2b1be89b5b0149fce67333e5a1331cc826a772c85a2d77b382e5a7"
+    },
+    "REPORT_KO.md": {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/research/vigilode_release/20261206_adversarial_bench/REPORT_KO.md",
+      "bytes": 56064,
+      "sha256": "0004952abbc5e40936cd3c479c208891e0d14b0c954733a4dc8745f5971f2afe"
+    },
+    "self_tests/PARITY_SELF_VERIFY.json": {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/research/vigilode_release/20261206_adversarial_bench/self_tests/PARITY_SELF_VERIFY.json",
+      "bytes": 31838,
+      "sha256": "df7d456624243e591e7ac479dab97208d979fbdacdbd1b5d4acd8f37d991c56c"
+    },
+    "self_tests/DVODE_BUDGET_SELFTEST.json": {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/research/vigilode_release/20261206_adversarial_bench/self_tests/DVODE_BUDGET_SELFTEST.json",
+      "bytes": 2516,
+      "sha256": "a7fa83a681b95c15c08d510ef09f27fb482c0461da8cb382820a130594bf1574"
+    },
+    "self_tests/NO_STEP_CLIPPING_SELFTEST.json": {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/research/vigilode_release/20261206_adversarial_bench/self_tests/NO_STEP_CLIPPING_SELFTEST.json",
+      "bytes": 762,
+      "sha256": "123842a3e64590d5b5bd0bca4e810ba564ca36be07c17fbcb45edcb8e7f32565"
+    },
+    "self_tests/ARKODE_GAMMA_SELFTEST.json": {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/research/vigilode_release/20261206_adversarial_bench/self_tests/ARKODE_GAMMA_SELFTEST.json",
+      "bytes": 967,
+      "sha256": "6a756a9bc9e0e9c14dfdf54e2745fb1452db7b8ff7ac84ed2ed32bdcc308288f"
+    },
+    "self_tests/ALLOC_AUDIT_SELFTEST.json": {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/research/vigilode_release/20261206_adversarial_bench/self_tests/ALLOC_AUDIT_SELFTEST.json",
+      "bytes": 1250,
+      "sha256": "cbcaba270eaf3892f36e302457325d3ed87427c1172f0a81d7591a6b1c336892"
+    },
+    "audit/AUDIT_GATE1A_RUNNERS_OPUS55.json": {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/research/vigilode_release/20261206_adversarial_bench/audit/AUDIT_GATE1A_RUNNERS_OPUS55.json",
+      "bytes": 46760,
+      "sha256": "6cbb72c8dac9647e4b18fb0c780292aaf6e1840ed3237571af30e0bb790e054b"
+    },
+    "audit/AUDIT_GATE1B_PROTOCOL_STATS_OPUS55.json": {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/research/vigilode_release/20261206_adversarial_bench/audit/AUDIT_GATE1B_PROTOCOL_STATS_OPUS55.json",
+      "bytes": 26216,
+      "sha256": "1d5ea8922a93c0d648490df8ae5c04ed8e139bb877c9c7d8fbb65254e61f77bf"
+    },
+    "audit/AUDIT_GATE1_OPUS55.json": {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/research/vigilode_release/20261206_adversarial_bench/audit/AUDIT_GATE1_OPUS55.json",
+      "bytes": 8487,
+      "sha256": "5886fb5f3e0a7d725c899558a7bf109efd392ab53241fcbfd9078c1edd9fe8f6"
+    },
+    "audit/AUDIT_GATE2_INITIAL_OPUS55.json": {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/research/vigilode_release/20261206_adversarial_bench/audit/AUDIT_GATE2_INITIAL_OPUS55.json",
+      "bytes": 18297,
+      "sha256": "ac5b34f9579422423a8b69e742df4fdfeec37a620e50291d74c0c865213f5480"
+    },
+    "audit/AUDIT_GATE2_FINAL_OPUS55.json": {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/research/vigilode_release/20261206_adversarial_bench/audit/AUDIT_GATE2_FINAL_OPUS55.json",
+      "bytes": 12375,
+      "sha256": "1780f47e8d20ca862e154caaec4ab539994187bd627c18b439a8e10962e3bce1"
+    },
+    "audit/AUDIT_GATE2_REMEDIATION_RECEIPT.json": {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/research/vigilode_release/20261206_adversarial_bench/audit/AUDIT_GATE2_REMEDIATION_RECEIPT.json",
+      "bytes": 4222,
+      "sha256": "9a29a1526874a099377b2f1a49f382b31352c687702991c873b7713ead10c90d"
+    }
+  },
+  "preserved_artifacts": {
+    "spec_fixtures.json": {
+      "path": "/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench/spec_fixtures.json",
+      "bytes": 1507812,
+      "sha256": "26c788ed94c721374563574ff4259628f31831cd3ed61bc52ddec10460c72a9a"
+    },
+    "references/REFERENCES.json": {
+      "path": "/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench/references/REFERENCES.json",
+      "bytes": 11960784,
+      "sha256": "5f3b4a54e62a66f64736a25eeee5b37e5c040ff030d346ba6fc043aca8767e1f"
+    },
+    "raw_runs/RAW_RUNS.jsonl": {
+      "path": "/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench/raw_runs/RAW_RUNS.jsonl",
+      "bytes": 76367848,
+      "sha256": "8e903fa17bb5c76959bd0a8921ae64e0f5f0b46dd20145065a63f39607944c6e"
+    }
+  },
+  "pending_gate2_artifacts": []
+}

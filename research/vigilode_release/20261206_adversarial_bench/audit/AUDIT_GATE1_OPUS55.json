@@ -1,0 +1,84 @@
+{
+  "schema": "vigilode.adversarial-bench.gate1-remediation-receipt.v1",
+  "unit": "VIGILODE-ADV-BENCH-20261206",
+  "timestamp_utc": "2026-12-06T10:15:00+00:00",
+  "auditor_model": "claude-opus-5-5-high",
+  "sub_audits": {
+    "gate1a_runners": {
+      "file": "research/vigilode_release/20261206_adversarial_bench/audit/AUDIT_GATE1A_RUNNERS_OPUS55.json",
+      "initial_verdict": "REWORK_REQUIRED",
+      "counts": {"BLOCKER": 1, "MAJOR": 6, "MINOR": 7, "NOTE": 2}
+    },
+    "gate1b_protocol_stats": {
+      "file": "research/vigilode_release/20261206_adversarial_bench/audit/AUDIT_GATE1B_PROTOCOL_STATS_OPUS55.json",
+      "initial_verdict": "FAIL",
+      "counts": {"BLOCKER": 2, "MAJOR": 18, "MINOR": 7}
+    }
+  },
+  "single_pre_campaign_fix_pass_applied": true,
+  "remediations": [
+    {
+      "ids": ["G1A-01"],
+      "severity": "BLOCKER",
+      "summary": "Replaced Diffsol reuse rebuild with persistent OdeBuilder + FaerSparseLU + Arc<AtomicU64> param + BdfState::set_problem + solver.set_state, 1 untimed priming solve, and nominal-b states/work. Verified 2.12x speedup (23.34ms -> 10.99ms) and nominal_b agreement 7.83e-7 at rtol=1e-6 on C4_n512.",
+      "files": ["benchmarks/adversarial_v03_exp2/rust_runner/src/arms_diffsol.rs", "benchmarks/adversarial_v03_exp2/rust_runner/src/models.rs"]
+    },
+    {
+      "ids": ["G1B-BLOCKER-1", "G1B-MAJOR-hash"],
+      "severity": "BLOCKER",
+      "summary": "Implemented persistent stdin/stdout JSON-lines --worker loops in rust_bench, julia_bench.jl, and run_python.py and upgraded run_campaign.py to genuine block-by-block (base_shift_sha256 + block + slot) % M interleaving across all 5 languages mixed together, recording explicit block_schedule and pairing strictly by block ID in aggregate.py (with bootstrap 95% CI, geometric Hodges-Lehmann, and exact order-statistic intervals).",
+      "files": ["benchmarks/adversarial_v03_exp2/rust_runner/src/lib.rs", "benchmarks/adversarial_v03_exp2/julia_runner/julia_bench.jl", "benchmarks/adversarial_v03_exp2/python_runner/run_python.py", "benchmarks/adversarial_v03_exp2/orchestrator/run_campaign.py", "benchmarks/adversarial_v03_exp2/orchestrator/aggregate.py"]
+    },
+    {
+      "ids": ["G1B-BLOCKER-2", "G1B-MAJOR-mol-temporal", "G1B-MAJOR-mol-ce"],
+      "severity": "BLOCKER",
+      "summary": "run_campaign.py computes pde_rel_l2_w_err, pde_rel_linf_err, radius, and base_case directly from final_state vs {mol_id}.exact.f64 & weights.f64 across ALL 4 languages (Rust, C, Fortran, Julia) BEFORE clearing states, adds rtol=1e-8 vs 1e-6 temporal-vs-spatial negligibility verification on every mol_id, and aggregate.py asserts non-null PDE error on every COMPLETE_OK MOL row and logs every VigilODE same-r time/accuracy loss to COUNTEREXAMPLE_LEDGER.json.",
+      "files": ["benchmarks/adversarial_v03_exp2/orchestrator/run_campaign.py", "benchmarks/adversarial_v03_exp2/orchestrator/aggregate.py"]
+    },
+    {
+      "ids": ["G1A-02", "G1A-03", "G1A-12", "G1A-14", "G1B-MAJOR-reuse-acc"],
+      "severity": "MAJOR",
+      "summary": "Standardized reuse across VigilODE prepared_sparse, Diffsol FaerSparseLU, C CVODE KLUReInit, and Julia KLU reinit! to 1 mandatory untimed priming solve + warmups + repeats sweep means, reporting states and work from nominal b (abs(b-b_nom)<=1e-12), removed .unwrap() in arms_vigilode.rs, guarded Julia reinit! stats delta non-negativity, tagged reuse_semantics='symbolic_factor_reuse', and added nominal reference accuracy & reuse-vs-fresh agreement checks in phase_reuse.",
+      "files": ["benchmarks/adversarial_v03_exp2/rust_runner/src/arms_vigilode.rs", "benchmarks/adversarial_v03_exp2/rust_runner/src/arms_diffsol.rs", "benchmarks/adversarial_v03_exp2/julia_runner/julia_bench.jl", "benchmarks/adversarial_v03_exp2/c_runner/src/main.c", "benchmarks/adversarial_v03_exp2/orchestrator/run_campaign.py"]
+    },
+    {
+      "ids": ["G1A-04", "G1A-05"],
+      "severity": "MAJOR",
+      "summary": "Aligned ISA to native_x86_64 across all 5 ecosystems (-O3 -march=native -fno-fast-math -ffp-contract=off for C/Fortran, RUSTFLAGS='-C target-cpu=native' for Rust, --optimize=3 --math-mode=ieee for Julia, XLA float64 for JAX), set default RAYON_NUM_THREADS=1 in Rust startup, hoisted Arc<PhysModel> outside repeat loops, and recorded isa_target & timer_scope in diagnostics.",
+      "files": ["benchmarks/adversarial_v03_exp2/c_runner/build.sh", "benchmarks/adversarial_v03_exp2/fortran_runner/build.sh", "benchmarks/adversarial_v03_exp2/rust_runner/src/lib.rs", "benchmarks/adversarial_v03_exp2/rust_runner/src/arms_diffsol.rs"]
+    },
+    {
+      "ids": ["G1A-06", "G1B-MAJOR-c3-drop", "G1B-MAJOR-endpoint-grid"],
+      "severity": "MAJOR",
+      "summary": "Restored 12-point dense t_eval grid across all 3 bursts on A9_regime_burst_oscillator (quarantining endpoint-only vigilode_auto/vigilode_switching into endpoint_only_subchecks + OUTPUT_GRID_UNSUPPORTED ledger); replaced endpoint-only vigilode_rodas5p_sparse on C3 (12-pt) with vigilode_rodas5p_dense while explicitly logging vigilode_rodas5p_sparse as OUTPUT_GRID_UNSUPPORTED; tagged grid_scope (dense_trajectory vs endpoint_final_time) and split Lens B summaries by grid_scope.",
+      "files": ["benchmarks/adversarial_v03_exp2/spec/protocol_manifest.py", "benchmarks/adversarial_v03_exp2/orchestrator/run_campaign.py", "benchmarks/adversarial_v03_exp2/orchestrator/aggregate.py"]
+    },
+    {
+      "ids": ["G1A-07", "G1A-09", "G1A-10", "G1A-11", "G1A-13"],
+      "severity": "MAJOR",
+      "summary": "Fixed VigilODE E5 event arms to fail closed across both solves, report min(t_a,t_b), sum work counters, and disclose 2-solve API; replaced C IDA stack buffer r0[8] with heap n allocation; added wall_cap guard + atomic RHS/JVP counters + actual t_reached to Diffsol; scaled Julia RFFT abstol by sqrt(n); added .time_derivative to VigilODE banded/sparse/JVP builders and consistent StopReason classification.",
+      "files": ["benchmarks/adversarial_v03_exp2/rust_runner/src/arms_vigilode.rs", "benchmarks/adversarial_v03_exp2/rust_runner/src/arms_diffsol.rs", "benchmarks/adversarial_v03_exp2/c_runner/src/solvers.c", "benchmarks/adversarial_v03_exp2/julia_runner/julia_bench.jl"]
+    },
+    {
+      "ids": ["G1A-08", "G1B-MAJOR-dvode-selftest", "G1B-MAJOR-clipping-selftest", "G1B-MINOR-alloc-neg"],
+      "severity": "MAJOR",
+      "summary": "Upgraded Fortran DVODE driver to ITASK=5 + TCRIT=t1 + DVINDY (global step cap, no overshoot, NETF+NCFN rejected steps, exact 55==55 steps on m16 vs m128); added C1_n256 MF=24 vs MF=21 LENRW (4,118 vs 133,398) and wall-time (1.61ms vs 5.74ms) banded-path engagement proof; added zero-allocation negative controls to Rust & C ALLOC_AUDIT_SELFTEST.",
+      "files": ["benchmarks/adversarial_v03_exp2/fortran_runner/driver_dvode.f90", "benchmarks/adversarial_v03_exp2/fortran_runner/run_fortran.py", "benchmarks/adversarial_v03_exp2/c_runner/src/solvers.c", "benchmarks/adversarial_v03_exp2/rust_runner/src/lib.rs", "benchmarks/adversarial_v03_exp2/orchestrator/run_selftests.py"]
+    },
+    {
+      "ids": ["G1B-MAJOR-irkc-l2", "G1B-MAJOR-iopt0", "G1B-MAJOR-rtol-ladder", "G1B-MAJOR-lens-a", "G1B-MAJOR-events", "G1B-MAJOR-refs", "G1B-MAJOR-6t", "G1B-MAJOR-preflight", "G1B-MAJOR-dedup", "G1B-MAJOR-summaries"],
+      "severity": "MAJOR",
+      "summary": "Moved fortran_irkc (IMEX-RKC) to L2_structured; quarantined dvode_*_iopt0 at ingestion; aligned realized decade rtol ladders (7/6/5/4 rungs) with PROTOCOL_MANIFEST.json; removed all Rodas5P references/fallbacks in phase_references; added universal 1-solve preflight gate, universal done_keys deduplication & duplicate assertion, Lens A zero-err guard + per-decade deduplication + loss routing, Suite E dict/list exact root scoring, alternating 1T/6T blocks with os.wait4 CPU/wall and state parity, log-linear Pareto interpolation, and full multi-phase summaries stamped timing_authority=diagnostic_only.",
+      "files": ["benchmarks/adversarial_v03_exp2/spec/protocol_manifest.py", "benchmarks/adversarial_v03_exp2/orchestrator/run_campaign.py", "benchmarks/adversarial_v03_exp2/orchestrator/aggregate.py"]
+    }
+  ],
+  "post_remediation_selftests": {
+    "command": "python3 benchmarks/adversarial_v03_exp2/orchestrator/run_selftests.py",
+    "exit_code": 0,
+    "parity_max_err": 2.818e-14,
+    "dvode_budget_passed": true,
+    "arkode_gamma_passed": true,
+    "no_step_clipping_exact_equality_passed": true,
+    "alloc_positive_and_negative_controls_passed": true
+  }
+}

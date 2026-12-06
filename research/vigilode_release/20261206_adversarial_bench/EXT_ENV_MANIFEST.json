@@ -1,0 +1,144 @@
+{
+  "schema": "vigilode.adversarial-bench.ext-env-manifest.v1",
+  "unit": "VIGILODE-ADV-BENCH-20261206",
+  "generated_utc": "2026-12-06T08:15:29.444625+00:00",
+  "baseline_commit": "3c7a34b16c233ef834cf6ee23d2c6fa2dec2295b",
+  "baseline_tree": "0b57b946348295f7ddf5f5b3dbe21f95eca34e48",
+  "worktree": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206",
+  "preserved_dir": "/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench",
+  "host": {
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "kernel": "7.0.0-44-generic",
+    "cpu_model": "AMD Ryzen 9 5900X 12-Core Processor",
+    "logical_cpus": 24,
+    "mem_total_kib": 32763440,
+    "timing_authority": "diagnostic_only"
+  },
+  "toolchains": {
+    "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+    "cargo": "cargo 1.94.1 (29ea6fb6a 2026-03-24)",
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "gfortran": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "sundials_pkg": "libsundials-dev=6.4.1+dfsg1-3build4",
+    "suitesparse_pkg": "libsuitesparse-dev=1:7.6.1+dfsg-1build1",
+    "fftw3_pkg": "libfftw3-dev=3.3.10-1ubuntu3",
+    "julia": "julia version 1.12.7",
+    "python": "Python 3.13.7",
+    "agy": "1.5.25"
+  },
+  "compiler_symmetry_policy": {
+    "optimization": "-O3",
+    "isa_target": "native_x86_64",
+    "rust_profile": "measurement (opt-level=3, lto=false, codegen-units=1) with RUSTFLAGS=\"-C target-cpu=native\"",
+    "c_flags": "-O3 -march=native -fno-fast-math -ffp-contract=off -Wall -Wextra",
+    "fortran_flags": "-O3 -march=native -fno-fast-math -ffp-contract=off -std=legacy (third-party F77) / -O3 -march=native -fno-fast-math -ffp-contract=off (F90 harness)",
+    "julia_flags": "--optimize=3 --math-mode=ieee (native JIT)",
+    "python_jax_flags": "JAX_ENABLE_X64=1 (XLA CPU float64)",
+    "pre_gate1_initial_policy": "baseline_x86_64_no_fast_math (-O3 -fno-fast-math without -march=native; upgraded post-Gate-1 per G1A-04 to match native JIT targets symmetrically without FMA contraction or fast-math)",
+    "rationale": "Exact native ISA parity across Rust, C, Fortran, Julia JIT, and XLA JIT while forbidding unsafe -ffast-math reassociation and implicit FMA contraction (-ffp-contract=off)."
+  },
+  "python_packages": {
+    "jax": "0.12.1",
+    "jaxlib": "0.12.1",
+    "diffrax": "0.7.2",
+    "equinox": "0.13.8",
+    "lineax": "0.1.1",
+    "optimistix": "0.1.0",
+    "scipy": "1.18.1",
+    "numpy": "2.5.5"
+  },
+  "julia_direct_packages": {
+    "OrdinaryDiffEqTsit5": "2.1.5",
+    "JSON3": "1.14.3",
+    "Sundials": "6.7.2",
+    "OrdinaryDiffEqBDF": "2.4.13",
+    "Krylov": "0.10.11",
+    "OrdinaryDiffEqVerner": "2.4.2",
+    "LinearSolve": "5.18.2",
+    "OrdinaryDiffEqSDIRK": "2.9.8",
+    "SciMLBase": "3.58.0",
+    "SparseArrays": "1.12.0",
+    "OrdinaryDiffEq": "7.8.1",
+    "OrdinaryDiffEqRosenbrock": "2.7.5",
+    "OrdinaryDiffEqFIRK": "2.8.9",
+    "FFTW": "1.10.0"
+  },
+  "rust_external_comparator": {
+    "diffsol": "0.16.1",
+    "features": [
+      "faer"
+    ],
+    "default_features": false
+  },
+  "fortran_sources": [
+    {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/crates/vigilode-bench/native/netlib/vode.f",
+      "bytes": 163752,
+      "sha256": "76b3858bb1e32f416a29363dcf56e0889ac25aceb5911289f3f25fe275634e95"
+    },
+    {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/crates/vigilode-bench/native/netlib/dgefa.f",
+      "bytes": 2834,
+      "sha256": "764bd0a87dba77464eeac5c232a264b9de0aee192c8db152799b939579d95317"
+    },
+    {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/crates/vigilode-bench/native/netlib/dgesl.f",
+      "bytes": 3139,
+      "sha256": "2ef2289c6cb929825fff0fc9a9fd57c556c3cde97b21351cfdff140be645fbda"
+    },
+    {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/crates/vigilode-bench/native/netlib/dgbfa.f",
+      "bytes": 5218,
+      "sha256": "5aa49203557431ba5dd15719985c9d31915f936f2e34d5e30afd467326071873"
+    },
+    {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/crates/vigilode-bench/native/netlib/dgbsl.f",
+      "bytes": 3772,
+      "sha256": "f46ceaa18dd52ded3257b9e1a94a85786835ec9af21c7ca3f83687f2d4b13ddf"
+    },
+    {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/crates/vigilode-bench/native/hairer/radau_decsol.f",
+      "bytes": 133773,
+      "sha256": "dfb5925c1cb210df7ef2f8027c29b7049ffa60180d8ee96489c89817f828b22c"
+    },
+    {
+      "path": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/crates/vigilode-bench/native/hairer/rodas_decsol.f",
+      "bytes": 128615,
+      "sha256": "ac7606807fb24e9333d4262a25c23a3e21b0895d918263a69de8680261f32a93"
+    },
+    {
+      "path": "/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench/ext_env/fortran_deps/rodas.f",
+      "bytes": 38027,
+      "sha256": "d6caa9f2ac734d71ae3798ad4f73bc8d72ce3486c2b4cfc75d9b0c9986f5e602"
+    },
+    {
+      "path": "/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench/ext_env/fortran_deps/dc_lapack.f",
+      "bytes": 56025,
+      "sha256": "7bc629c0df1d627afa19829c61aa1ee7d7ac08a07b277cd0dd894b6b726ceeb9"
+    },
+    {
+      "path": "/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench/ext_env/fortran_deps/irkc.f90",
+      "bytes": 45347,
+      "sha256": "725a827ab1ab25ae84c99c2fb5a1a4d1f9bad0d08d66805f8565bd7e4c297e7d"
+    },
+    {
+      "path": "/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench/ext_env/fortran_deps/pirock_src/researchdata/pirock.f",
+      "bytes": 45041,
+      "sha256": "77c7e8b5fba20908be4a15c1a6170f2e7602bc374f3ed7f296b9f49ff331c651"
+    },
+    {
+      "path": "/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench/ext_env/fortran_deps/pirock_src/researchdata/decsol.f",
+      "bytes": 31125,
+      "sha256": "da948678a939bf4f98774edb1ca02380decda3ae97f212e38704ae92deeae01f"
+    }
+  ],
+  "fortran_dop853_offline_present": false,
+  "fortran_dop853_note": "Offline Fortran deps contain DVODE, RADAU5, RODAS, IRKC, PIROCK; explicit RK comparators covered by VigilODE Dopri5 dense, Diffsol Tsit45, DVODE MF=10 Adams, CVODE Adams, Julia Tsit5/Vern7, SciPy DOP853, Diffrax Tsit5.",
+  "adversarial_auditor": {
+    "model": "claude-opus-5-5-high",
+    "gates": [
+      "AUDIT_GATE1_PRE_CAMPAIGN_HARNESS",
+      "AUDIT_GATE2_POST_CAMPAIGN_RESULTS"
+    ]
+  }
+}

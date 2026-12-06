@@ -1,0 +1,69 @@
+{
+  "schema": "vigilode.adversarial-bench.dvode-selftest.v1",
+  "timestamp_utc": "2026-12-06T10:11:31.775111+00:00",
+  "passed": true,
+  "oregonator_iopt0": {
+    "terminal_state": "STEP_LIMIT_EXCEEDED",
+    "reached_t_end": false,
+    "accepted_steps": 500,
+    "diagnostics": {
+      "mode": "solve",
+      "native_binary": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/benchmarks/adversarial_v03_exp2/fortran_runner/build/bin_dvode",
+      "wall_cap_s": 15.0,
+      "solver_flag": -1,
+      "dense_interpolant": true,
+      "attempt_wall_seconds": 0.0028044850332662463,
+      "reproducible_repeats": true,
+      "repeat_max_diff": 0.0,
+      "alloc_preload_ok": false,
+      "alloc_pos_ctrl_ok": false,
+      "isa_target": "native_x86_64",
+      "compiler_flags": "-O3 -march=native -fno-fast-math -ffp-contract=off",
+      "lenrw_used": 67,
+      "ncfn": 0,
+      "leniw_used": 33,
+      "itask": 5,
+      "observer_policy": "itask5_tcrit_plus_dvindy"
+    }
+  },
+  "oregonator_iopt1": {
+    "terminal_state": "COMPLETE_OK",
+    "reached_t_end": true,
+    "accepted_steps": 4177,
+    "diagnostics": {
+      "mode": "solve",
+      "native_binary": "/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/benchmarks/adversarial_v03_exp2/fortran_runner/build/bin_dvode",
+      "wall_cap_s": 15.0,
+      "solver_flag": 2,
+      "dense_interpolant": true,
+      "attempt_wall_seconds": 0.020376191998366266,
+      "reproducible_repeats": true,
+      "repeat_max_diff": 0.0,
+      "alloc_preload_ok": false,
+      "alloc_pos_ctrl_ok": false,
+      "isa_target": "native_x86_64",
+      "compiler_flags": "-O3 -march=native -fno-fast-math -ffp-contract=off",
+      "lenrw_used": 67,
+      "ncfn": 0,
+      "leniw_used": 33,
+      "itask": 5,
+      "observer_policy": "itask5_tcrit_plus_dvindy"
+    }
+  },
+  "b3_n64_mf24_vs_mf21": {
+    "mf21_steps": 108,
+    "mf24_steps": 108,
+    "mf21_lenrw_used": 8790,
+    "mf24_lenrw_used": 1046,
+    "final_state_rel_diff": 0.0,
+    "note": "Exact 0.0 diff on strictly tridiagonal diagonally-dominant B3_n64 is mathematically expected because DGBFA/DGEFA perform identical pivot-free eliminations; banded path engagement is independently proven via LENRW and wall-time ratio on C1_n256."
+  },
+  "c1_n256_mf24_vs_mf21_banded_engagement": {
+    "mf21_lenrw_used": 133398,
+    "mf24_lenrw_used": 4118,
+    "mf21_seconds": 0.005488212977070361,
+    "mf24_seconds": 0.0015856579993851483,
+    "final_state_rel_diff": 0.0,
+    "banded_path_proven": true
+  }
+}

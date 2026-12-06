@@ -1,0 +1,75 @@
+{
+  "schema": "vigilode.adversarial-bench.gate2-remediation-receipt.v1",
+  "unit": "VIGILODE-ADV-BENCH-20261206",
+  "timestamp_utc": "2026-12-06T17:35:10.080515+00:00",
+  "auditor_model": "claude-opus-5-5-high",
+  "immutable_raw_evidence_untouched": true,
+  "audit_rounds": {
+    "round1_initial": {
+      "file": "research/vigilode_release/20261206_adversarial_bench/audit/AUDIT_GATE2_INITIAL_OPUS55.json",
+      "review_id": "20261206T170305Z_c74c5d",
+      "verdict": "HOLD",
+      "counts": {
+        "BLOCKER": 0,
+        "MAJOR": 7,
+        "MINOR": 7,
+        "NOTE": 3
+      },
+      "remediation_scope": "aggregate.py, RESULT.json, COUNTEREXAMPLE_LEDGER.json, REPORT_KO.md, TRACEABILITY.json (0 bytes touched in RAW_RUNS.jsonl, REFERENCES.json, or crates/**)"
+    },
+    "round2_final": {
+      "file": "research/vigilode_release/20261206_adversarial_bench/audit/AUDIT_GATE2_FINAL_OPUS55.json",
+      "review_id": "20261206T172600Z_f0dbd6",
+      "verdict": "HOLD",
+      "counts": {
+        "BLOCKER": 0,
+        "MAJOR": 2,
+        "MINOR": 6
+      },
+      "numerical_and_statistical_tables_verified": true,
+      "post_round2_policy": "Per AGENTS.md anti-audit-recursion rule, no 3rd recursive Opus review loop was spawned; all 2 prose-only MAJOR and 6 prose-only MINOR items were fixed directly in REPORT_KO.md and documented below without altering RESULT.json or RAW_RUNS.jsonl."
+    }
+  },
+  "round2_prose_remediations_applied": [
+    {
+      "severity": "MAJOR",
+      "id": "G2R2-M1-REUSE-FRAMING",
+      "summary": "Replaced overstated '10-36x across all cells' with exact per-winner error ratios (2.8-7.7x vs julia_fbdf_klu_reuse on C4/C5, 11.7-36.4x vs diffsol_bdf_sparse on C6), removed cvode_bdf_klu_reuse from cell-winner list (julia_fbdf 4/6, diffsol 2/6), dropped 'conservative' framing, stated honestly that error-matched VigilODE still loses >=5/6 cells, and noted julia_rodas5p_klu_reuse & cvode_bdf_klu_reuse also achieve vs_fresh=0.0."
+    },
+    {
+      "severity": "MAJOR",
+      "id": "G2R2-M2-E1-E2-CAUSAL",
+      "summary": "Separated E1 rtol=1e-6 (0.917 vs 0.285ms = 3.22x) from Lens B (4.90-5.24x), quantified that total solve count (1,796/1,208 = 1.49x) explains at most ~1.5x leaving ~2.2x unexplained per-solve/stage overhead, and hedged E2 attribution to combined VigilODE overhead + Radau IIA method-family advantage (with E2 rtol=1e-6 solve/time ratios disclosed)."
+    },
+    {
+      "severity": "MINOR",
+      "id": "G2R2-m1-SELF-REF-SCOPE",
+      "summary": "Scoped rodas5p_reference_count=0 in \u00a72 explicitly to the 34 temporal references in REF_DISPUTE_LEDGER.json, noting the D2/D3 48x48 MOL spatial ref exception already marked contaminated in \u00a77.1."
+    },
+    {
+      "severity": "MINOR",
+      "id": "G2R2-m2-B1-B2-PRECISION",
+      "summary": "Reported B1/B2 Lens B speed range 0.30-0.80x (5/6 dense_off wins including T=1e-4), noted B2 plateau at 1.42e-11 for 1e-9/1e-10, and corrected B2 equal-step ON/OFF overhead to exact 1.24-1.85x (B1 ~1.1-1.6x)."
+    },
+    {
+      "severity": "MINOR",
+      "id": "G2R2-m3-EVENT-GATE-DISCLOSURE",
+      "summary": "Disclosed match_tol=5e-2 s, count-only event gate (noting cvode_root 1e-7 has 4.36e-5 s root error and a <=1e-5 s timing cap would flip E5 T=1e-6), and explained that interpolated_pareto_seconds=0.11ms crosses the non-monotone 1e-6/1e-7 gap so only discrete rungs are used."
+    },
+    {
+      "severity": "MINOR",
+      "id": "G2R2-m4-QUERY-SURGE-EXACT",
+      "summary": "Replaced '34.8x' with exact B3 41.0x (1.048->43.015ms) and B4 35.0x (4.784->167.344ms) surges."
+    },
+    {
+      "severity": "MINOR",
+      "id": "G2R2-m5-D6-TABLE-COMPLETE",
+      "summary": "Bolded true rtol=1e-5 fastest arm dvode_mf24 (2.04/3.76ms) in \u00a77.2 and added omitted D6_RAW rows (diffsol_bdf_sparse, cvode_bdf_band, fortran_irkc)."
+    },
+    {
+      "severity": "MINOR",
+      "id": "G2R2-m6-HOUSEKEEPING",
+      "summary": "Verified RESULT.json on disk already uses uniform key vigilode_slower_or_equal_dvode across L1 and L2 (typo occurred only in inline prompt text); documented C3 6-rung medium_1d_pde_n_le_256 ladder (1e-4..1e-9) explaining 6 sparse rows; linked finalized Gate 2 receipts."
+    }
+  ]
+}
