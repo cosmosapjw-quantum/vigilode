@@ -8,6 +8,7 @@ with <= 1e-12 parity.
 from __future__ import annotations
 
 import json
+import lzma
 import math
 from dataclasses import dataclass
 from pathlib import Path
@@ -39,7 +40,12 @@ def compute_atol(case: dict[str, Any], rtol: float) -> float:
 
 
 def load_fixtures(fixtures_path: str | Path) -> dict[str, dict[str, Any]]:
-    data = json.loads(Path(fixtures_path).read_text(encoding="utf-8"))
+    p = Path(fixtures_path)
+    if p.suffix == ".xz":
+        with lzma.open(p, "rt", encoding="utf-8") as fh:
+            data = json.load(fh)
+    else:
+        data = json.loads(p.read_text(encoding="utf-8"))
     cases_list = data["cases"] if isinstance(data, dict) and "cases" in data else data
     return {c["id"]: c for c in cases_list}
 

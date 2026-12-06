@@ -12,13 +12,24 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
 from pathlib import Path
 
-JULIA_BIN = "/home/cosmosapjw/.juliaup/bin/julia"
-JULIA_PROJ = "/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench/ext_env/julia_proj"
+PRESERVED_DIR = Path(
+    os.environ.get(
+        "VIGILODE_ADV_PRESERVED_DIR",
+        "/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench",
+    )
+)
+JULIA_BIN = (
+    os.environ.get("JULIA_BIN")
+    or shutil.which("julia")
+    or "/home/cosmosapjw/.juliaup/bin/julia"
+)
+JULIA_PROJ = os.environ.get("JULIA_PROJ") or str(PRESERVED_DIR / "ext_env/julia_proj")
 BENCH_JL = str(Path(__file__).resolve().parent / "julia_bench.jl")
 
 

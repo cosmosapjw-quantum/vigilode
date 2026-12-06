@@ -1,0 +1,47 @@
+VIGILODE 0.3.0-exp.2 5-생태계 적대적 크로스-솔버 벤치마크 외부 감사 인계문 (`VIGILODE-ADV-BENCH-20261206`)
+
+기준 Identity
+- Repository: cosmosapjw-quantum/vigilode (https://github.com/cosmosapjw-quantum/vigilode.git)
+- Branch: research/vigilode-adversarial-bench-20261206
+- Solver Baseline Commit (`VIGILODE-OWNER-DECISIONS-20261206`): 3c7a34b16c233ef834cf6ee23d2c6fa2dec2295b (Tree 0b57b946348295f7ddf5f5b3dbe21f95eca34e48)
+- Benchmark Closeout Commit: 85f3387cf52ed2e49e57496705f3be60e8b70110 (Tree f5511bc4cb3801d497b65dd4ea0c1abb0e75153d)
+- External Audit Package Commit: HEAD on research/vigilode-adversarial-bench-20261206 (adds compressed raw_evidence/*.xz, portable paths, EXTERNAL_AUDIT_MANIFEST.json, verify_external_audit.py, EXTERNAL_AUDIT_GUIDE_KO.md, HANDOFF_PROMPT_KO.txt without mutating any of the 20 frozen benchmark artifacts or crates/**)
+
+거버넌스 상태 (비혼동 엄수)
+- package_version: 0.3.0-exp.2
+- official_release: HOLD
+- original_G0_achieved: false
+- production_default_changed: false
+- no_wave07: true
+- timing_authority: diagnostic_only
+- external_wins_substitute_for_G0: false
+
+외부 감사 1-명령 검증 (클린 git clone 후 외부 의존성 없이 실행)
+  python3 research/vigilode_release/20261206_adversarial_bench/verify_external_audit.py
+
+핵심 정본 파일
+1. 외부 감사 안내 & 매니페스트:
+   - research/vigilode_release/20261206_adversarial_bench/EXTERNAL_AUDIT_GUIDE_KO.md
+   - research/vigilode_release/20261206_adversarial_bench/EXTERNAL_AUDIT_MANIFEST.json
+   - research/vigilode_release/20261206_adversarial_bench/verify_external_audit.py
+2. 벤치마크 보고서 & 동결 집계:
+   - research/vigilode_release/20261206_adversarial_bench/REPORT_KO.md
+   - research/vigilode_release/20261206_adversarial_bench/RESULT.json
+   - research/vigilode_release/20261206_adversarial_bench/COUNTEREXAMPLE_LEDGER.json
+   - research/vigilode_release/20261206_adversarial_bench/REF_DISPUTE_LEDGER.json
+   - research/vigilode_release/20261206_adversarial_bench/TRACEABILITY.json
+3. 원시 증거 (압축 .xz, 비압축 SHA-256이 TRACEABILITY.json과 완전 일치):
+   - research/vigilode_release/20261206_adversarial_bench/raw_evidence/RAW_RUNS.jsonl.xz (3,176행)
+   - research/vigilode_release/20261206_adversarial_bench/raw_evidence/REFERENCES.json.xz (34 이중 기준해, 0 Rodas5P)
+   - research/vigilode_release/20261206_adversarial_bench/raw_evidence/spec_fixtures.json.xz
+   - research/vigilode_release/20261206_adversarial_bench/raw_evidence/mol_operators.tar.xz (185 파일)
+4. 사전 자가 검증 & claude-opus-5-5-high 감사 원문:
+   - research/vigilode_release/20261206_adversarial_bench/self_tests/*.json (5/5 PASS)
+   - research/vigilode_release/20261206_adversarial_bench/audit/AUDIT_GATE1*.json
+   - research/vigilode_release/20261206_adversarial_bench/audit/AUDIT_GATE2_INITIAL_OPUS55.json (HOLD)
+   - research/vigilode_release/20261206_adversarial_bench/audit/AUDIT_GATE2_FINAL_OPUS55.json (HOLD, 전 수치/표 검증 완료, 2 서술 MAJOR + 6 서술 MINOR)
+   - research/vigilode_release/20261206_adversarial_bench/audit/AUDIT_GATE2_REMEDIATION_RECEIPT.json (서술/표 보완 기록, 미발급 PASS 허위 주장 없음)
+5. 솔버 기준선 단위 (`VIGILODE-OWNER-DECISIONS-20261206`):
+   - research/vigilode_release/20261206_owner_decisions/HANDOFF_PROMPT_KO.txt
+   - research/vigilode_release/20261206_owner_decisions/REPORT_KO.md
+   - research/vigilode_release/20261206_owner_decisions/scripts/verify_immutable_pins.py (60/60)

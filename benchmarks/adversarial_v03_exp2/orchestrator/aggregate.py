@@ -24,19 +24,32 @@ Post-Audit-Gate-1 anti-gaming enforcement:
 
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import json
+import lzma
 import math
+import os
 import random
 import statistics
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-WORKTREE = Path("/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206")
-PRESERVED = Path("/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench")
+WORKTREE = Path(__file__).resolve().parents[3]
+PRESERVED = Path(
+    os.environ.get(
+        "VIGILODE_ADV_PRESERVED_DIR",
+        "/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench",
+    )
+)
 RES_DIR = WORKTREE / "research/vigilode_release/20261206_adversarial_bench"
-RAW_FILE = PRESERVED / "raw_runs/RAW_RUNS.jsonl"
+RAW_FILE_XZ = RES_DIR / "raw_evidence/RAW_RUNS.jsonl.xz"
+RAW_FILE = (
+    PRESERVED / "raw_runs/RAW_RUNS.jsonl"
+    if (PRESERVED / "raw_runs/RAW_RUNS.jsonl").exists()
+    else RAW_FILE_XZ
+)
 PROTOCOL_FILE = RES_DIR / "PROTOCOL_MANIFEST.json"
 REF_LEDGER_FILE = RES_DIR / "REF_DISPUTE_LEDGER.json"
 SCALING_FILE = RES_DIR / "SCALING_6T_SUMMARY.json"
@@ -321,10 +334,39 @@ def score_roots(found: list[float], truth: list[float], match_tol: float = 1.0e-
     }
 
 
-def main() -> int:
-    if not RAW_FILE.exists():
-        raise FileNotFoundError(f"Missing {RAW_FILE}")
-    raw_rows = [json.loads(line) for line in RAW_FILE.read_text(encoding="utf-8").splitlines() if line.strip()]
+def resolve_default_raw_file() -> Path:
+    env_dir = os.environ.get("VIGILODE_ADV_PRESERVED_DIR")
+    if env_dir:
+        cand = Path(env_dir) / "raw_runs/RAW_RUNS.jsonl"
+        if cand.exists():
+            return cand
+    else:
+        host_cand = Path("/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench/raw_runs/RAW_RUNS.jsonl")
+        if host_cand.exists():
+            return host_cand
+    return RAW_FILE_XZ
+
+
+def read_raw_rows(raw_file: Path) -> list[dict[str, Any]]:
+    if raw_file.suffix == ".xz":
+        with lzma.open(raw_file, "rt", encoding="utf-8") as fh:
+            return [json.loads(line) for line in fh if line.strip()]
+    return [json.loads(line) for line in raw_file.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Aggregate VIGILODE-ADV-BENCH-20261206 raw runs.")
+    parser.add_argument("--raw-file", type=Path, default=None, help="Path to RAW_RUNS.jsonl or RAW_RUNS.jsonl.xz")
+    parser.add_argument("--output-dir", type=Path, default=RES_DIR, help="Directory to write RESULT.json and COUNTEREXAMPLE_LEDGER.json")
+    args = parser.parse_args(argv)
+
+    raw_file = args.raw_file if args.raw_file is not None else resolve_default_raw_file()
+    out_dir = args.output_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    if not raw_file.exists():
+        raise FileNotFoundError(f"Missing {raw_file}")
+    raw_rows = read_raw_rows(raw_file)
     protocol = json.loads(PROTOCOL_FILE.read_text(encoding="utf-8")) if PROTOCOL_FILE.exists() else {"cases": []}
     wall_cap_by_case = {c["id"]: float(c.get("wall_cap_s", 60.0)) for c in protocol.get("cases", [])}
     ref_ledger = json.loads(REF_LEDGER_FILE.read_text(encoding="utf-8")) if REF_LEDGER_FILE.exists() else {"cases": []}
@@ -355,7 +397,7 @@ def main() -> int:
             dup_keys.append(key)
         seen_keys.add(key)
     if dup_keys:
-        raise ValueError(f"Duplicate keys detected in {RAW_FILE}: {dup_keys[:5]} (total {len(dup_keys)})")
+        raise ValueError(f"Duplicate keys detected in {raw_file}: {dup_keys[:5]} (total {len(dup_keys)})")
 
     by_case_league: dict[tuple[str, str], dict[str, list[dict[str, Any]]]] = defaultdict(lambda: defaultdict(list))
     case_grid_scope: dict[str, str] = {}
@@ -1018,8 +1060,8 @@ def main() -> int:
         "counterexample_count": len(counterexamples),
     }
 
-    (RES_DIR / "RESULT.json").write_text(json.dumps(result_obj, indent=2) + "\n")
-    (RES_DIR / "COUNTEREXAMPLE_LEDGER.json").write_text(
+    (out_dir / "RESULT.json").write_text(json.dumps(result_obj, indent=2) + "\n")
+    (out_dir / "COUNTEREXAMPLE_LEDGER.json").write_text(
         json.dumps(
             {
                 "schema": "vigilode.adversarial-bench.counterexample-ledger.v2",
@@ -1033,7 +1075,7 @@ def main() -> int:
         )
         + "\n"
     )
-    print(f"Aggregated {len(raw_rows)} raw records -> RESULT.json & COUNTEREXAMPLE_LEDGER.json ({len(counterexamples)} counterexamples)")
+    print(f"Aggregated {len(raw_rows)} raw records -> {out_dir / 'RESULT.json'} & {out_dir / 'COUNTEREXAMPLE_LEDGER.json'} ({len(counterexamples)} counterexamples)")
     return 0
 
 

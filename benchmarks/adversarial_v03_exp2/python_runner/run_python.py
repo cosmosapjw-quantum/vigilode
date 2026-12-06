@@ -51,8 +51,23 @@ from problems import (
     resolve_case,
 )
 
+REPO_ROOT = Path(__file__).resolve().parents[3]
+_PRESERVED_FIXTURES = (
+    Path(
+        os.environ.get(
+            "VIGILODE_ADV_PRESERVED_DIR",
+            "/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench",
+        )
+    )
+    / "spec_fixtures.json"
+)
+_REPO_FIXTURES_XZ = (
+    REPO_ROOT
+    / "research/vigilode_release/20261206_adversarial_bench/raw_evidence/spec_fixtures.json.xz"
+)
 DEFAULT_FIXTURES = Path(
-    "/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench/spec_fixtures.json"
+    os.environ.get("VIGILODE_ADV_FIXTURES")
+    or (str(_PRESERVED_FIXTURES) if _PRESERVED_FIXTURES.exists() else str(_REPO_FIXTURES_XZ))
 )
 
 

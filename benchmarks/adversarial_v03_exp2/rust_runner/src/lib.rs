@@ -144,10 +144,12 @@ pub fn cli_main(is_alloc_bin: bool) -> Result<(), String> {
         return Ok(());
     }
 
-    let fixtures_path = PathBuf::from(
-        get_arg("--fixtures")
-            .unwrap_or_else(|| "/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench/spec_fixtures.json".into()),
-    );
+    let fixtures_path = PathBuf::from(get_arg("--fixtures").unwrap_or_else(|| {
+        std::env::var("VIGILODE_ADV_FIXTURES").unwrap_or_else(|_| {
+            "/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench/spec_fixtures.json"
+                .into()
+        })
+    }));
     let fixtures: FixtureFile = serde_json::from_str(
         &fs::read_to_string(&fixtures_path)
             .map_err(|e| format!("read {}: {e}", fixtures_path.display()))?,

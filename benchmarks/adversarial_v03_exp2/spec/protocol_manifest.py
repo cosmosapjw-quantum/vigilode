@@ -15,10 +15,16 @@ from __future__ import annotations
 import datetime as dt
 import json
 import math
+import os
 from pathlib import Path
 
-WORKTREE = Path("/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206")
-PRESERVED = Path("/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench")
+WORKTREE = Path(__file__).resolve().parents[3]
+PRESERVED = Path(
+    os.environ.get(
+        "VIGILODE_ADV_PRESERVED_DIR",
+        "/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench",
+    )
+)
 OUT_MANIFEST = (
     WORKTREE
     / "research/vigilode_release/20261206_adversarial_bench/PROTOCOL_MANIFEST.json"

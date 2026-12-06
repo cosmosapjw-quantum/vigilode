@@ -23,6 +23,7 @@ import hashlib
 import json
 import math
 import os
+import shutil
 import statistics
 import struct
 import subprocess
@@ -31,8 +32,13 @@ import time
 from pathlib import Path
 from typing import Any
 
-WORKTREE = Path("/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206")
-PRESERVED = Path("/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench")
+WORKTREE = Path(__file__).resolve().parents[3]
+PRESERVED = Path(
+    os.environ.get(
+        "VIGILODE_ADV_PRESERVED_DIR",
+        "/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench",
+    )
+)
 BENCH = WORKTREE / "benchmarks/adversarial_v03_exp2"
 RES_DIR = WORKTREE / "research/vigilode_release/20261206_adversarial_bench"
 FIXTURES = PRESERVED / "spec_fixtures.json"
@@ -45,7 +51,11 @@ RUST_BIN = BENCH / "rust_runner/target/measurement/rust_bench"
 RUST_ALLOC_BIN = BENCH / "rust_runner/target/measurement/rust_bench_alloc"
 FORTRAN_WRAPPER = BENCH / "fortran_runner/run_fortran.py"
 C_WRAPPER = BENCH / "c_runner/run_c.py"
-JULIA_BIN = Path("/home/cosmosapjw/.juliaup/bin/julia")
+JULIA_BIN = Path(
+    os.environ.get("JULIA_BIN")
+    or shutil.which("julia")
+    or "/home/cosmosapjw/.juliaup/bin/julia"
+)
 JULIA_PROJ = PRESERVED / "ext_env/julia_proj"
 JULIA_BENCH = BENCH / "julia_runner/julia_bench.jl"
 JULIA_WRAPPER = BENCH / "julia_runner/run_julia.py"

@@ -5,9 +5,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILD_DIR="$SCRIPT_DIR/build"
 mkdir -p "$BUILD_DIR"
 
-NETLIB_DIR="/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/crates/vigilode-bench/native/netlib"
-HAIRER_DIR="/home/cosmosapjw/worktrees/vigilode-adversarial-bench-20261206/crates/vigilode-bench/native/hairer"
-FDEPS_DIR="/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench/ext_env/fortran_deps"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
+NETLIB_DIR="${NETLIB_DIR:-$REPO_ROOT/crates/vigilode-bench/native/netlib}"
+HAIRER_DIR="${HAIRER_DIR:-$REPO_ROOT/crates/vigilode-bench/native/hairer}"
+FDEPS_DIR="${FDEPS_DIR:-${VIGILODE_ADV_PRESERVED_DIR:-/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench}/ext_env/fortran_deps}"
 PIROCK_DIR="$FDEPS_DIR/pirock_src/researchdata"
 
 CFLAGS=(-O3 -march=native -fno-fast-math -ffp-contract=off -Wall -Wextra)
