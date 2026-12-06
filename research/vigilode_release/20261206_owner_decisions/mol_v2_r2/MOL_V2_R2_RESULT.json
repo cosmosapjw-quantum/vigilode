@@ -1,0 +1,105 @@
+{
+  "schema": "vigilode.owner-decisions.mol-v2-r2-result.v1",
+  "unit": "VIGILODE-OWNER-DECISIONS-20261206",
+  "owner_decision": "OPT_IN_R2_SBP_FV4",
+  "date_kst": "2026-12-06",
+  "status": "PASS_OPT_IN_NATIVE_AND_BENCH_WITH_SPHERE_ZONAL_TRADEOFF_DISCLOSED",
+  "production_default_changed": false,
+  "legacy_r1_preserved_untouched": true,
+  "legacy_r1_frozen_failures_preserved": {
+    "mol_cartesian_contracts": {
+      "status": "FAIL_PRESERVED",
+      "exit_code": 101,
+      "log": "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/preserved_mol_cartesian.stdout.log"
+    },
+    "mol_reaction_contracts": {
+      "status": "FAIL_PRESERVED",
+      "exit_code": 101,
+      "log": "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/preserved_mol_reaction.stdout.log"
+    },
+    "mol_sphere_contracts": {
+      "status": "FAIL_PRESERVED",
+      "exit_code": 101,
+      "log": "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/preserved_mol_sphere.stdout.log"
+    },
+    "c1_secondary_eigenvectors_are_exact_and_periodic_truncation_is_second_order": {
+      "status": "PASS",
+      "exit_code": 0
+    }
+  },
+  "native_contract_suite": {
+    "test_binary": "rodas5p-integrators::mol_v2_r2_contracts",
+    "passed": 13,
+    "failed": 0,
+    "ignored": 0,
+    "wall_seconds": 16.93,
+    "log": "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/mol_v2_r2_contracts.stdout.log",
+    "key_metrics": {
+      "c1_cartesian_11_cases_min_order": 2.512710037536944,
+      "c1_3d_aniso_pnd_orders": [3.132293702005186, 2.561076715052247],
+      "c7_reaction_5_cases_min_order": 2.496380854077886,
+      "c2_sphere_5_modes_min_band_order": 3.4948641096359427,
+      "c2_sphere_y11_pole_orders": [0.9804928229970924, 0.9951634332009072, 0.9987933416238113],
+      "c3_conservation_max_defect": 3.012378901286831e-18,
+      "weighted_cg_2d_dd_ratio_r2_over_r1": 1.165289256198347,
+      "weighted_cg_euclidean_blowup_detected": true,
+      "truncated_tridiagonal_indefiniteness_detected": true,
+      "line_low_order_spd_strict_w_spd": true,
+      "line_pentadiagonal_exact_1step_all_sizes_bcs": true,
+      "dirichlet_small_n_default_refused_and_fallback_disclosed": true,
+      "real_ode_consumer_sphere_iters": {
+        "unprec": 965,
+        "low_order_spd": 293,
+        "pentadiagonal": 303
+      },
+      "real_ode_consumer_cart2d_iters": {
+        "unprec": 682,
+        "low_order_spd": 330,
+        "pentadiagonal": 334
+      },
+      "serial_equals_rayon_parallel_bitwise": true,
+      "hot_loop_heap_allocations": 0
+    }
+  },
+  "same_error_bench": {
+    "receipt": "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/SAME_ERROR_BENCH.json",
+    "profile": "measurement",
+    "total_wall_seconds": 17.848978564,
+    "highlights": {
+      "box_3d_pnd_target_5e_3_speedup_r1_over_r2": {
+        "unpreconditioned": 50.469851733229696,
+        "line_low_order_spd": 46.530908293178726,
+        "line_pentadiagonal": 42.95242045964829,
+        "unknown_reduction": 18.962962962962962
+      },
+      "box_3d_pnd_target_5e_4_speedup_r1_over_r2": {
+        "unpreconditioned": 50.4102383013377,
+        "line_low_order_spd": 48.36183179785527,
+        "line_pentadiagonal": 48.4095190309128
+      },
+      "allen_cahn_2d_speedup_range": [7.541432921655772, 11.497249363107564],
+      "gray_scott_2d_speedup_range": [7.888803451305631, 10.584786779548935],
+      "sphere_ivp_r1_32x64_vs_r2_16x32": {
+        "r1_band_err": 0.00030671344525182344,
+        "r2_band_err": 8.746560861570256e-05,
+        "r1_global_l2_w_err": 0.00032344008050240886,
+        "r2_global_l2_w_err": 0.0011274326770595111,
+        "speedup_mf_fast_low_order_spd_lon": 5.1222981590443695,
+        "speedup_mf_fast_pentadiagonal_lon": 4.895555847456387,
+        "speedup_mf_fast_unprec": 43.22627761750748,
+        "speedup_vigilode_solve": 18.925958597199724,
+        "tradeoff_disclosed": "r=2 achieves 3.5x lower band error at 4.9-43.2x lower wall time, while zonal transition rings cause 3.49x larger global L2_W error on the multi-harmonic mixture at 16x32 vs 32x64"
+      }
+    }
+  },
+  "sphere_transition_ring_study": {
+    "receipt": "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/SPHERE_TRANSITION_RING_IMPACT.json",
+    "wall_seconds": 0.7874653920298442,
+    "zonal_static_global_l2_order": "~1.0",
+    "zonal_pde_global_l2_order_t0p5": "~2.06",
+    "non_zonal_y11_y21_pde_global_l2_order_t0p5": "3.65-4.00 (>100x lower error than r=1 at nt=128)",
+    "y10_nt128_parabolic_t0p5_global_l2_r2_vs_r1": [1.9648765814124438e-05, 1.2549551734117506e-05],
+    "y20_nt128_parabolic_t0p5_global_l2_r2_vs_r1": [8.362916316927008e-05, 0.00011579400875774141],
+    "unresolved_limitation_disclosed": true
+  }
+}

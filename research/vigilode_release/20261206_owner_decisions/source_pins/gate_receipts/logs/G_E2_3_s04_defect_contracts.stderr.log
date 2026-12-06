@@ -1,0 +1,40 @@
+   Compiling rodas5p-integrators v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-owner-decisions-20261206/crates/rodas5p-integrators)
+warning: unused imports: `StageTargetOptions`, `StageTargetPolicy`, and `integrate_rodas5p_mf_fast_observed_with_stage_solve_policy`
+  --> crates/rodas5p-integrators/tests/s04_defect_contracts.rs:14:5
+   |
+14 |     StageTargetOptions, StageTargetPolicy, integrate_rodas5p_mf_fast_obs...
+   |     ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^
+15 |     integrate_rodas5p_mf_fast_observed_with_stage_solve_policy,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `SPAN` is never used
+  --> crates/rodas5p-integrators/tests/s04_defect_contracts.rs:19:7
+   |
+19 | const SPAN: (f64, f64) = (0.0, 0.1);
+   |       ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `adaptive` is never used
+  --> crates/rodas5p-integrators/tests/s04_defect_contracts.rs:81:4
+   |
+81 | fn adaptive(rtol: f64) -> AdaptiveStepConfig {
+   |    ^^^^^^^^
+
+warning: function `schedule` is never used
+  --> crates/rodas5p-integrators/tests/s04_defect_contracts.rs:91:4
+   |
+91 | fn schedule(span: (f64, f64)) -> OutputSchedule {
+   |    ^^^^^^^^
+
+warning: function `run` is never used
+  --> crates/rodas5p-integrators/tests/s04_defect_contracts.rs:95:4
+   |
+95 | fn run(
+   |    ^^^
+
+warning: `rodas5p-integrators` (test "s04_defect_contracts") generated 5 warnings (run `cargo fix --test "s04_defect_contracts" -p rodas5p-integrators` to apply 1 suggestion)
+    Finished `test` profile [unoptimized] target(s) in 0.37s
+     Running tests/s04_defect_contracts.rs (/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/debug/deps/s04_defect_contracts-a6b3c6d486becd39)

@@ -1,0 +1,2232 @@
+{
+  "schema": "vigilode.spatial-58-sharded-result.v1",
+  "unit": "VIGILODE-OWNER-DECISIONS-20261206",
+  "date_kst": "2026-12-06",
+  "profile": "measurement",
+  "binary_target": "vigilode::spatial_adjoint_contracts",
+  "suite_started_utc": "2026-12-06T06:20:54.856724+00:00",
+  "suite_finished_utc": "2026-12-06T06:26:26.853167+00:00",
+  "status": "PASS_58_OF_58_MEASUREMENT_SHARDED",
+  "all_58_passed": true,
+  "suite_budget_seconds": 5400.0,
+  "suite_budget_exhausted": false,
+  "total_suite_wall_seconds": 331.996433,
+  "sum_selector_wall_seconds": 331.989829,
+  "portfolio_wall_seconds_sum": 327.937745,
+  "standard_wall_seconds_sum": 4.052084,
+  "counts": {
+    "total": 58,
+    "passed": 58,
+    "failed": 0,
+    "timed_out": 0,
+    "protocol_incomplete": 0
+  },
+  "env_controls": {
+    "RUST_TEST_THREADS": "1",
+    "RAYON_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "CARGO_NET_OFFLINE": "true",
+    "nocapture": false,
+    "gzip_threshold_bytes": 5242880,
+    "sigterm_grace_seconds": 5.0
+  },
+  "binary": {
+    "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+    "bytes": 10446024,
+    "sha256": "05519616438d2c33401f4d65d3f1c964fa47affb912966903f3f79a8d4ec2e93"
+  },
+  "manifest": {
+    "path": "/home/cosmosapjw/worktrees/vigilode-owner-decisions-20261206/research/vigilode_release/20261206_owner_decisions/coverage_sharded/SPATIAL_58_MANIFEST.json",
+    "bytes": 11074,
+    "sha256": "71605d24ac94e73c8e982d8ad9f5d75fb678c0e4254f1aab3be6de7e88316b60"
+  },
+  "log_dir": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58",
+  "bijection_check": {
+    "bijection_ok": true,
+    "list_argv": [
+      "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+      "--list",
+      "--format",
+      "terse"
+    ],
+    "list_exit_code": 0,
+    "list_timed_out": false,
+    "list_sigkill_used": false,
+    "list_wall_seconds": 0.003635,
+    "manifest_selector_count": 58,
+    "binary_selector_count": 58,
+    "manifest_duplicates": [],
+    "binary_duplicates": [],
+    "missing_in_binary": [],
+    "extra_in_binary": [],
+    "unexpected_list_lines": [],
+    "stdout": {
+      "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/00_list_terse.stdout.log",
+      "compressed": false,
+      "uncompressed_bytes": 2394,
+      "uncompressed_sha256": "02188a592be040f5834913d311fb214d842471dfe29f693ec7a9c559c2f09e67"
+    },
+    "stderr": {
+      "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/00_list_terse.stderr.log",
+      "compressed": false,
+      "uncompressed_bytes": 0,
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "host_before": {
+    "recorded_utc": "2026-12-06T06:20:54.826960+00:00",
+    "loadavg_raw": "1.76 1.78 1.37 2/4049 3752605",
+    "load_1m": 1.76,
+    "load_5m": 1.78,
+    "load_15m": 1.37,
+    "runnable_entities": "2/4049",
+    "top_cpu_processes": [
+      "    PID    PPID STAT %CPU %MEM     ELAPSED COMMAND",
+      "3752604 3752601 S+   60.0  0.0       00:00 python3",
+      "3163136    5750 Sl   18.6  3.7    08:14:56 code",
+      "   5787    5753 Sl   13.7  0.2  3-20:38:27 code",
+      "   2028    1546 Sl    8.8  0.1  3-21:24:35 chrome-remote-d",
+      "3145285 3145254 Sl    5.3  0.3    08:32:18 chrome",
+      "3145430 3145257 Sl    4.7  2.9    08:32:17 chrome",
+      "3146129 3145257 Sl    3.4  2.2    08:31:52 chrome",
+      "   1923    1546 Sl    3.3  0.4  3-21:24:36 Xorg",
+      "3146055 3145257 Sl    2.4  1.5    08:31:52 chrome",
+      "2757773       1 Sl    2.3  1.2  3-00:24:57 dropbox",
+      "3145239       1 Sl    1.9  1.2    08:32:18 chrome",
+      "3572748 3145257 Sl    1.9  1.6    02:03:45 chrome",
+      "2560543    5756 Sl    1.4  1.1    17:35:42 code",
+      "3614336 3145257 Sl    1.1  1.8    01:35:23 chrome"
+    ]
+  },
+  "host_after": {
+    "recorded_utc": "2026-12-06T06:26:26.853180+00:00",
+    "loadavg_raw": "1.17 1.34 1.28 1/4037 3757429",
+    "load_1m": 1.17,
+    "load_5m": 1.34,
+    "load_15m": 1.28,
+    "runnable_entities": "1/4037",
+    "top_cpu_processes": [
+      "    PID    PPID STAT %CPU %MEM     ELAPSED COMMAND",
+      "3163136    5750 Rl   18.4  3.7    08:20:28 code",
+      "   5787    5753 Sl   13.7  0.2  3-20:43:59 code",
+      "   2028    1546 Sl    8.8  0.1  3-21:30:07 chrome-remote-d",
+      "3145285 3145254 Sl    5.2  0.3    08:37:50 chrome",
+      "3145430 3145257 Sl    4.7  2.9    08:37:49 chrome",
+      "3146129 3145257 Sl    3.4  2.2    08:37:24 chrome",
+      "   1923    1546 Sl    3.3  0.4  3-21:30:08 Xorg",
+      "3146055 3145257 Sl    2.4  1.5    08:37:24 chrome",
+      "2757773       1 Sl    2.3  1.1  3-00:30:29 dropbox",
+      "3145239       1 Sl    1.9  1.2    08:37:50 chrome",
+      "3572748 3145257 Sl    1.8  1.6    02:09:17 chrome",
+      "2560543    5756 Sl    1.4  1.0    17:41:14 code",
+      "3614336 3145257 Sl    1.1  1.8    01:40:55 chrome",
+      "  14996    2311 Sl    1.0  0.4  3-20:43:37 gnome-system-mo"
+    ]
+  },
+  "top10_slowest": [
+    {
+      "order_index": 17,
+      "name": "embedded_goal_actual_portfolio",
+      "category": "portfolio",
+      "status": "PASS",
+      "wall_seconds": 110.85617
+    },
+    {
+      "order_index": 13,
+      "name": "density_pool_actual_portfolio",
+      "category": "portfolio",
+      "status": "PASS",
+      "wall_seconds": 99.941572
+    },
+    {
+      "order_index": 54,
+      "name": "subset_sparse_actual_portfolio",
+      "category": "portfolio",
+      "status": "PASS",
+      "wall_seconds": 24.24488
+    },
+    {
+      "order_index": 12,
+      "name": "defect_budget_actual_portfolio",
+      "category": "portfolio",
+      "status": "PASS",
+      "wall_seconds": 17.386127
+    },
+    {
+      "order_index": 5,
+      "name": "compact_adaptive_partition_portfolio",
+      "category": "portfolio",
+      "status": "PASS",
+      "wall_seconds": 12.930712
+    },
+    {
+      "order_index": 22,
+      "name": "flat_arena_actual_portfolio",
+      "category": "portfolio",
+      "status": "PASS",
+      "wall_seconds": 11.778801
+    },
+    {
+      "order_index": 38,
+      "name": "shared_spatial_adjoint_actual_portfolio",
+      "category": "portfolio",
+      "status": "PASS",
+      "wall_seconds": 10.677529
+    },
+    {
+      "order_index": 14,
+      "name": "early_native_adjoint_portfolio",
+      "category": "portfolio",
+      "status": "PASS",
+      "wall_seconds": 10.477231
+    },
+    {
+      "order_index": 21,
+      "name": "fast_residual_native_actual_portfolio",
+      "category": "portfolio",
+      "status": "PASS",
+      "wall_seconds": 6.772411
+    },
+    {
+      "order_index": 11,
+      "name": "cross_call_cache_and_local_actual_portfolio",
+      "category": "portfolio",
+      "status": "PASS",
+      "wall_seconds": 4.577742
+    }
+  ],
+  "results": [
+    {
+      "order_index": 0,
+      "name": "actual_mass_goal_uses_no_time_integration",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "actual_mass_goal_uses_no_time_integration",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.0035,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/00_actual_mass_goal_uses_no_time_integration.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 167,
+        "uncompressed_sha256": "d29cdc0ac040d2053fd7d1e818f14d9fe3d5946fdd787636ceb7435833c0c058"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/00_actual_mass_goal_uses_no_time_integration.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 1,
+      "name": "bounded_checkpoint_capture_generic_ode",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "bounded_checkpoint_capture_generic_ode",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.003513,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/01_bounded_checkpoint_capture_generic_ode.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 164,
+        "uncompressed_sha256": "cac12800d0420038a9664f0923e40599c7baef1c6deba8df88d852cb9417c9aa"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/01_bounded_checkpoint_capture_generic_ode.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 2,
+      "name": "bounded_dense_capture_generic_ode",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "bounded_dense_capture_generic_ode",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.007589,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/02_bounded_dense_capture_generic_ode.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 159,
+        "uncompressed_sha256": "6301606e473e986ea59ead6f833fcd2da3b6ab4814b9139b9e36482a8b43768a"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/02_bounded_dense_capture_generic_ode.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 3,
+      "name": "centered_batch_actual_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "centered_batch_actual_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 3.918936,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/03_centered_batch_actual_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 157,
+        "uncompressed_sha256": "623d674ac7f657dc81218dbab5618b0fae0ba015b473b7f73d9323f10c771089"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/03_centered_batch_actual_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 4,
+      "name": "centered_batch_adjoint_contract",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "centered_batch_adjoint_contract",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.003707,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/04_centered_batch_adjoint_contract.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 157,
+        "uncompressed_sha256": "100076b171309ab4de980ae50a9dbbca04b34dab54cd1a18db0568caef150be7"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/04_centered_batch_adjoint_contract.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 5,
+      "name": "compact_adaptive_partition_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "compact_adaptive_partition_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 12.930712,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/05_compact_adaptive_partition_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 163,
+        "uncompressed_sha256": "fccc95403cd08915e43ea4906187b6b6073035febd9ff290bc76227543189610"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/05_compact_adaptive_partition_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 6,
+      "name": "compact_boundary_replay_contract",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "compact_boundary_replay_contract",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.007666,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/06_compact_boundary_replay_contract.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 158,
+        "uncompressed_sha256": "4bba43ad4f1fd80c41875a1dbd3b2ee728ffe627a0568f4f7b8d824cc2737214"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/06_compact_boundary_replay_contract.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 7,
+      "name": "compact_forward_only_setup_contract",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "compact_forward_only_setup_contract",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.003537,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/07_compact_forward_only_setup_contract.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 161,
+        "uncompressed_sha256": "ac1f47a2e9e307284073fbef0e3f713f33a99de18e6e0e9f0367af438911af89"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/07_compact_forward_only_setup_contract.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 8,
+      "name": "compact_model_fallback_partial_contract",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "compact_model_fallback_partial_contract",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.564511,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/08_compact_model_fallback_partial_contract.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 165,
+        "uncompressed_sha256": "f3c0998bbc46e65944de8e0904b101512d0a0c6c6ad08d61fdd3172e3756d505"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/08_compact_model_fallback_partial_contract.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 9,
+      "name": "compact_residual_actual_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "compact_residual_actual_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.814917,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/09_compact_residual_actual_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 159,
+        "uncompressed_sha256": "7a32174b348a1b1ecdc6121d9cf1039827c454818b414305e2b8dd4f0916d3b3"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/09_compact_residual_actual_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 10,
+      "name": "compact_residual_native_actual_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "compact_residual_native_actual_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.965036,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/10_compact_residual_native_actual_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 166,
+        "uncompressed_sha256": "0792d6c2fbbf0a3de57de7eb023ed1fb9d8048b6665341a65fc10d4e17159772"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/10_compact_residual_native_actual_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 11,
+      "name": "cross_call_cache_and_local_actual_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "cross_call_cache_and_local_actual_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 4.577742,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/11_cross_call_cache_and_local_actual_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 169,
+        "uncompressed_sha256": "bd548287276b14d44bdab8d98fcb488773f2dff48219efef0f6d0964b0a3fb30"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/11_cross_call_cache_and_local_actual_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 12,
+      "name": "defect_budget_actual_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "defect_budget_actual_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 17.386127,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/12_defect_budget_actual_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 157,
+        "uncompressed_sha256": "5bb7727d4ed4bb9e4b611c5ad9b94a776a1c3b1ce743aaece34f8eb348321dec"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/12_defect_budget_actual_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 13,
+      "name": "density_pool_actual_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "density_pool_actual_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 99.941572,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/13_density_pool_actual_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 156,
+        "uncompressed_sha256": "28c16e84b5981ad222ace0f62e4082502627304cdc99f0f2dd780c0394765847"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/13_density_pool_actual_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 14,
+      "name": "early_native_adjoint_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "early_native_adjoint_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 10.477231,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/14_early_native_adjoint_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 157,
+        "uncompressed_sha256": "00c1cf510ec360571987ac18445c547295469230ea7b5cd6ef0ad4b781e90971"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/14_early_native_adjoint_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 15,
+      "name": "early_shifted_actual_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "early_shifted_actual_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.264128,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/15_early_shifted_actual_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 156,
+        "uncompressed_sha256": "acbd0822e336b911d2c60e40a2f86fb6325df0d37f5f0aae8e04acce63bdad1d"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/15_early_shifted_actual_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 16,
+      "name": "early_shifted_native_removes_unnecessary_columns",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "early_shifted_native_removes_unnecessary_columns",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.003569,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/16_early_shifted_native_removes_unnecessary_columns.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 174,
+        "uncompressed_sha256": "150dac78b7f3719e941588ee836deba2b3402f0808b1e7d9f3f33f2a94033a35"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/16_early_shifted_native_removes_unnecessary_columns.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 17,
+      "name": "embedded_goal_actual_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "embedded_goal_actual_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 110.85617,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/17_embedded_goal_actual_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 158,
+        "uncompressed_sha256": "854add0925fa85969ea88179a6787223d6102ab96b78b17e300f6cc5798e78e1"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/17_embedded_goal_actual_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 18,
+      "name": "embedded_goal_monitor_contract",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "embedded_goal_monitor_contract",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.031833,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/18_embedded_goal_monitor_contract.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 156,
+        "uncompressed_sha256": "b69a79445622ce15b015ca5fdd610c8efb750551d605a7fe8917d4feddf99efa"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/18_embedded_goal_monitor_contract.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 19,
+      "name": "exact_cache_and_local_replay_contract",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "exact_cache_and_local_replay_contract",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.003564,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/19_exact_cache_and_local_replay_contract.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 163,
+        "uncompressed_sha256": "e3a73e4f9b8f0a7af34af4c7d12961b30bdee3554ede6dadf202231757af80d8"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/19_exact_cache_and_local_replay_contract.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 20,
+      "name": "fast_residual_actual_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "fast_residual_actual_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 1.014961,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/20_fast_residual_actual_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 156,
+        "uncompressed_sha256": "0efdd8d947556b8061deed55b68890c275fc8c262e53278a6fd2fadd1bb059ea"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/20_fast_residual_actual_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 21,
+      "name": "fast_residual_native_actual_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "fast_residual_native_actual_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 6.772411,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/21_fast_residual_native_actual_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 163,
+        "uncompressed_sha256": "ef6fbdc7ff813e9fa45d2df9b6731893fd1bfaec5c6a1928605bd286d6e5bcb3"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/21_fast_residual_native_actual_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 22,
+      "name": "flat_arena_actual_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "flat_arena_actual_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 11.778801,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/22_flat_arena_actual_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 154,
+        "uncompressed_sha256": "eb435a81628e18d78f60ea01247b8b24363a17b9684e3084eb4fab1d4f6794f9"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/22_flat_arena_actual_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 23,
+      "name": "flat_arena_generic_ode",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "flat_arena_generic_ode",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.003655,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/23_flat_arena_generic_ode.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 148,
+        "uncompressed_sha256": "8cfb58c5d16a8b5c8d777c2bc3a543e706adf59dcb6130c112d107a8fb057e5a"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/23_flat_arena_generic_ode.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 24,
+      "name": "flat_arena_native_contract",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "flat_arena_native_contract",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.003524,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/24_flat_arena_native_contract.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 152,
+        "uncompressed_sha256": "6492c5979ed6de0704f314c29f9171cd7340a3b650f19264338871d1bf836f5c"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/24_flat_arena_native_contract.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 25,
+      "name": "fused_residual_fast_and_fallback",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "fused_residual_fast_and_fallback",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.003542,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/25_fused_residual_fast_and_fallback.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 158,
+        "uncompressed_sha256": "bb7f8d72e817742467667f060f64db3647af76630c5a4975600405c9ccfc9c68"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/25_fused_residual_fast_and_fallback.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 26,
+      "name": "live_heap_and_counts_add_contract",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "live_heap_and_counts_add_contract",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.003516,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/26_live_heap_and_counts_add_contract.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 159,
+        "uncompressed_sha256": "b2bc583baa794071184606b002048a5960265997c65d53a1b9d1ee445c436b86"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/26_live_heap_and_counts_add_contract.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 27,
+      "name": "local_capture_capacity_and_cache_edges",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "local_capture_capacity_and_cache_edges",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.003534,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/27_local_capture_capacity_and_cache_edges.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 164,
+        "uncompressed_sha256": "9a6f3235b7e6b51aceb6cc28e17840582c8b4cf3173b43615b49837963886490"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/27_local_capture_capacity_and_cache_edges.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 28,
+      "name": "native_arena_actual_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "native_arena_actual_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.71454,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/28_native_arena_actual_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 155,
+        "uncompressed_sha256": "9a078a4fb307272da0fb9b92362eb29806fe125737b64a9187d0dbe3e2eeddc0"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/28_native_arena_actual_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 29,
+      "name": "native_arena_generic_ode",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "native_arena_generic_ode",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.003524,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/29_native_arena_generic_ode.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 150,
+        "uncompressed_sha256": "e9e1370159b110b62a2a5157758303a08ddd4c153ff6832b2daa8eb9ec725934"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/29_native_arena_generic_ode.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 30,
+      "name": "native_arena_zeroheap_contract",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "native_arena_zeroheap_contract",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.007587,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/30_native_arena_zeroheap_contract.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 156,
+        "uncompressed_sha256": "78b8327bc0ed7ddddb3f223ac6986e1e7bc490632aebea288315bf8fbeebdd0a"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/30_native_arena_zeroheap_contract.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 31,
+      "name": "native_embedded_goal_ode_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "native_embedded_goal_ode_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.007585,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/31_native_embedded_goal_ode_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 160,
+        "uncompressed_sha256": "7c27f21aa973711497ed5049ac339478eddd4281bed5f48cd7b74344ec3b5014"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/31_native_embedded_goal_ode_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 32,
+      "name": "online_checkpoint_generic_ode_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "online_checkpoint_generic_ode_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.003549,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/32_online_checkpoint_generic_ode_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 165,
+        "uncompressed_sha256": "287fff88db892b1a650b8eca6b8b3a08fbed2452aadc20f964ad606233d894c2"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/32_online_checkpoint_generic_ode_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 33,
+      "name": "partial_suffix_accounting_regression",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "partial_suffix_accounting_regression",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.063796,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/33_partial_suffix_accounting_regression.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 162,
+        "uncompressed_sha256": "dbe6f8f73988b6af50a6fbbb5ff9e4dca04464ccd0dbfb0c64187372f71cbf13"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/33_partial_suffix_accounting_regression.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 34,
+      "name": "reusable_spatial_native_contract",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "reusable_spatial_native_contract",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.007692,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/34_reusable_spatial_native_contract.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 158,
+        "uncompressed_sha256": "b9399b37cc70c78039cae9528dcdba24b936b0517d21ee2dec27bf3fe9f236a1"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/34_reusable_spatial_native_contract.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 35,
+      "name": "reusable_spatial_native_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "reusable_spatial_native_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.464295,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/35_reusable_spatial_native_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 159,
+        "uncompressed_sha256": "9dfadddd7a227e6898c079c7c1f526c6b632f5fed9b9b843cb2366578fd3870c"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/35_reusable_spatial_native_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 36,
+      "name": "ring_local_actual_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "ring_local_actual_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 1.015096,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/36_ring_local_actual_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 153,
+        "uncompressed_sha256": "2e4b8f072bf22dbbf8705dbc90d2a9b8661be20072fdb00cb50356480c49c051"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/36_ring_local_actual_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 37,
+      "name": "ring_local_native_actual_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "ring_local_native_actual_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 1.065266,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/37_ring_local_native_actual_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 160,
+        "uncompressed_sha256": "99164e31e122d9329347c3ad5bcdbed1983029c8fc99bc619f3a375d12192cc8"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/37_ring_local_native_actual_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 38,
+      "name": "shared_spatial_adjoint_actual_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "shared_spatial_adjoint_actual_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 10.677529,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/38_shared_spatial_adjoint_actual_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 166,
+        "uncompressed_sha256": "85a5924d69b26bf07aa6e27248c7a3adc43ff5914f3afd78086b79ef204457bb"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/38_shared_spatial_adjoint_actual_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 39,
+      "name": "shared_spatial_adjoint_contract",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "shared_spatial_adjoint_contract",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.003617,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/39_shared_spatial_adjoint_contract.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 157,
+        "uncompressed_sha256": "e309e54cb486cb163db7cd9a93db28351f33f99657024b793d18bd54a80201e8"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/39_shared_spatial_adjoint_contract.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 40,
+      "name": "shifted_adjoint_original_residual",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "shifted_adjoint_original_residual",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.003613,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/40_shifted_adjoint_original_residual.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 159,
+        "uncompressed_sha256": "ff8ecc505f3600aec50987232ce324c1713efb81a2251e59c3f20451983bfbb9"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/40_shifted_adjoint_original_residual.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 41,
+      "name": "shifted_stage_actual_native_adjoint",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "shifted_stage_actual_native_adjoint",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 1.765948,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/41_shifted_stage_actual_native_adjoint.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 161,
+        "uncompressed_sha256": "c32683a7fa894d104798ab0667271987d512856c37a7e83b54a12b2d6802fb04"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/41_shifted_stage_actual_native_adjoint.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 42,
+      "name": "shifted_stage_actual_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "shifted_stage_actual_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.113941,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/42_shifted_stage_actual_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 156,
+        "uncompressed_sha256": "2f7bb948ba8331539b6ee9e60135bccdbb066d3d700f40e0751ce338863e2a3c"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/42_shifted_stage_actual_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 43,
+      "name": "small_work_allocator_contract",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "small_work_allocator_contract",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.003598,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/43_small_work_allocator_contract.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 155,
+        "uncompressed_sha256": "50481ad09f721e6815412be14f2b18d38cab64125db220d9ccc3965d573c1b8e"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/43_small_work_allocator_contract.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 44,
+      "name": "source_owned_primal_replay_contract",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "source_owned_primal_replay_contract",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.264063,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/44_source_owned_primal_replay_contract.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 161,
+        "uncompressed_sha256": "13f6e203aad690e10230421eff2d5845c790d5fbb4374a4390be7ab92a0aef71"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/44_source_owned_primal_replay_contract.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 45,
+      "name": "source_owned_primal_replay_floor_and_partial_contract",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "source_owned_primal_replay_floor_and_partial_contract",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.063838,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/45_source_owned_primal_replay_floor_and_partial_contract.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 179,
+        "uncompressed_sha256": "e5fb18e4aacc38d5d416c8e2a1937a718a5d5f826f25f79153463b6cb29c616d"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/45_source_owned_primal_replay_floor_and_partial_contract.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 46,
+      "name": "source_owned_primal_replay_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "source_owned_primal_replay_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 2.767255,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/46_source_owned_primal_replay_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 162,
+        "uncompressed_sha256": "66c0af55764414437053ba46e049dada9e6ea68ca3eff315f62112a840281258"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/46_source_owned_primal_replay_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 47,
+      "name": "sparse_checkpoint_generic_ode_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "sparse_checkpoint_generic_ode_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.003616,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/47_sparse_checkpoint_generic_ode_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 165,
+        "uncompressed_sha256": "dd2edcd4749ade3ca95d597e78e4fb60208fc941389d8be4a1fdd42c65e2106e"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/47_sparse_checkpoint_generic_ode_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 48,
+      "name": "sparse_checkpoint_local_partial_contract",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "sparse_checkpoint_local_partial_contract",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.015641,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/48_sparse_checkpoint_local_partial_contract.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 166,
+        "uncompressed_sha256": "70b06cc8e0daed033fd9260a9f5ec9752ceaea209d315ebb6aca21a9ea6bed29"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/48_sparse_checkpoint_local_partial_contract.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 49,
+      "name": "spatial_adjoint_transaction_and_degenerate_edges",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "spatial_adjoint_transaction_and_degenerate_edges",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.00351,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/49_spatial_adjoint_transaction_and_degenerate_edges.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 174,
+        "uncompressed_sha256": "75a35b706fb2012881b66a81f0759481d5233b25da593c4a3a75bb14f6878d6a"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/49_spatial_adjoint_transaction_and_degenerate_edges.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 50,
+      "name": "spatial_vector_adjoint_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "spatial_vector_adjoint_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.764655,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/50_spatial_vector_adjoint_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 158,
+        "uncompressed_sha256": "a4030c5e59e9968217e614cf7721d575d47f6b69f0f032b6e0af446747dba2ec"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/50_spatial_vector_adjoint_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 51,
+      "name": "spherical_transpose_gather_actual_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "spherical_transpose_gather_actual_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.414288,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/51_spherical_transpose_gather_actual_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 169,
+        "uncompressed_sha256": "24c5fe7e5e4f92e6d6df1b4c1b288cd5a659c1d5bf4d7240fa27c148ce3ac99a"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/51_spherical_transpose_gather_actual_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 52,
+      "name": "stiff_spatial_adjoint_actual_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "stiff_spatial_adjoint_actual_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 3.868517,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/52_stiff_spatial_adjoint_actual_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 164,
+        "uncompressed_sha256": "2068a2b9c313197c1bac36f23f39f20a3a15d0189eca87c452e38ca4e2614652"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/52_stiff_spatial_adjoint_actual_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 53,
+      "name": "subset_cache_repeated_adaptive_contract",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "subset_cache_repeated_adaptive_contract",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.564542,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/53_subset_cache_repeated_adaptive_contract.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 165,
+        "uncompressed_sha256": "941e41ee14168afc3040a808e7db5fa80f63aa8f61ac36466eece2d8102d4d09"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/53_subset_cache_repeated_adaptive_contract.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 54,
+      "name": "subset_sparse_actual_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "subset_sparse_actual_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 24.24488,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/54_subset_sparse_actual_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 157,
+        "uncompressed_sha256": "50fb162aab37ffc16b6327d76f0bb92ca9451d26d1b92af9783b5685910f9003"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/54_subset_sparse_actual_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 55,
+      "name": "triggered_fixed_actual_portfolio",
+      "category": "portfolio",
+      "selector_timeout_seconds": 300.0,
+      "effective_timeout_seconds": 300.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "triggered_fixed_actual_portfolio",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.113989,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/55_triggered_fixed_actual_portfolio.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 158,
+        "uncompressed_sha256": "5bdd00e4c969b44140a80a72ba9207c5845376881689486d9fdc4926774a237f"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/55_triggered_fixed_actual_portfolio.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 56,
+      "name": "virtual_terminal_small_pool_contract",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "virtual_terminal_small_pool_contract",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.614568,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/56_virtual_terminal_small_pool_contract.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 162,
+        "uncompressed_sha256": "753c0e912dd773d0b49e4c8d74302e5d248243f48ad830ebb523071ae8b75efb"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/56_virtual_terminal_small_pool_contract.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "order_index": 57,
+      "name": "wide_poisson_actual_fewer_cells",
+      "category": "standard",
+      "selector_timeout_seconds": 60.0,
+      "effective_timeout_seconds": 60.0,
+      "started": true,
+      "status": "PASS",
+      "reason": null,
+      "argv": [
+        "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+        "--exact",
+        "wide_poisson_actual_fewer_cells",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_cause": null,
+      "sigkill_used": false,
+      "wall_seconds": 0.015787,
+      "stdout_has_test_ok": true,
+      "stdout_has_1_passed_0_failed": true,
+      "stdout": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/57_wide_poisson_actual_fewer_cells.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 157,
+        "uncompressed_sha256": "c0769788fd6a6baf284be439dbdb0e3f62c729035fb3fe578f29b77bd035044b"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/logs/spatial_58/57_wide_poisson_actual_fewer_cells.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "schema": "vigilode.c5-budget-and-protocol-spec.v1",
+  "unit": "VIGILODE-OWNER-DECISIONS-20261206",
+  "date_kst": "2026-12-06",
+  "owner_decision": "Decision 3: PROFILED_SHARDED_COVERAGE",
+  "source_contract": "crates/rodas5p-integrators/tests/ppsw1_linear_backend_contracts.rs::c5_measured_crossover_paired_interleaved",
+  "source_contract_file": "crates/rodas5p-integrators/tests/ppsw1_linear_backend_contracts.rs",
+  "source_contract_sha256": "8b0ea7f8a89370cd6a0f5209705159c4ac48f0d5de7893d6f70250c61276281c",
+  "runner_example": "crates/vigilode/examples/c5_profiled_sharded_runner.rs",
+  "profile": "measurement",
+  "unmodified_solver_semantics": true,
+  "legacy_test_files_modified": false,
+  "ode_workload": {
+    "name": "u04-fisher",
+    "t0": 0.0,
+    "t_end": 1.0,
+    "tol": 1e-6,
+    "rtol": 1e-6,
+    "atol": 1e-10,
+    "rotation_formula": "a = (k + rep) % 6 for rep in 0..(warmups + retained), k in 0..6"
+  },
+  "arms": [
+    {
+      "index": 0,
+      "name": "dense",
+      "backend": "LinearBackend::Dense",
+      "threads": 1,
+      "execution_pool": "sequential"
+    },
+    {
+      "index": 1,
+      "name": "mf_independent_seq",
+      "backend": "MatrixFreeConfig::independent(GmresConfig { restart: 60, max_arnoldi: 600, rtol: 1e-9, atol: 1e-300 })",
+      "threads": 1,
+      "execution_pool": "sequential"
+    },
+    {
+      "index": 2,
+      "name": "mf_independent_par6",
+      "backend": "MatrixFreeConfig::independent(GmresConfig { restart: 60, max_arnoldi: 600, rtol: 1e-9, atol: 1e-300 })",
+      "threads": 6,
+      "execution_pool": "rayon-local-6"
+    },
+    {
+      "index": 3,
+      "name": "mf_independent_r10_seq",
+      "backend": "MatrixFreeConfig::independent(GmresConfig { restart: 10, max_arnoldi: 600, rtol: 1e-9, atol: 1e-300 })",
+      "threads": 1,
+      "execution_pool": "sequential"
+    },
+    {
+      "index": 4,
+      "name": "mf_independent_r10_par6",
+      "backend": "MatrixFreeConfig::independent(GmresConfig { restart: 10, max_arnoldi: 600, rtol: 1e-9, atol: 1e-300 })",
+      "threads": 6,
+      "execution_pool": "rayon-local-6"
+    },
+    {
+      "index": 5,
+      "name": "mf_block",
+      "backend": "MatrixFreeConfig::block(BlockGmresConfig { max_basis: 600, rtol: 1e-9, atol: 1e-300, rank_tolerance: 1e-12 })",
+      "threads": 1,
+      "execution_pool": "sequential"
+    }
+  ],
+  "terminal_states": [
+    {
+      "state": "COMPLETE_OK",
+      "description": "Integration reached t >= t_end (1.0) with finite state and zero solver errors."
+    },
+    {
+      "state": "GMRES_EXHAUSTED",
+      "description": "try_step returned Err whose lowercased message contains both 'gmres' and 'exhausted' (covers both independent GMRES Arnoldi exhaustion and block GMRES search-direction exhaustion)."
+    },
+    {
+      "state": "SOLVER_ERROR_OTHER",
+      "description": "Startup or try_step returned a non-GMRES-exhaustion Err, or non-finite hh/t prevented reaching t_end."
+    },
+    {
+      "state": "NUMERICAL_STAGNATION",
+      "description": "Outer step-size guard observed hh <= 0.0 or t + hh == t before calling try_step."
+    },
+    {
+      "state": "TIMEOUT_INCOMPLETE",
+      "description": "Integration stopped before t_end because integration_cap_sec or dimension_cap_sec elapsed between outer step attempts."
+    },
+    {
+      "state": "PROTOCOL_INCOMPLETE",
+      "description": "Scheduled slot was never started because dimension_cap_sec was already exhausted before slot start."
+    }
+  ],
+  "dimension_protocol_statuses": [
+    {
+      "status": "PROTOCOL_COMPLETE_ALL_ARMS_OK",
+      "criteria": "outer_exit_zero == true, no watchdog timeout, protocol_budget_exhausted == false, and all 6 arms achieved retained/retained COMPLETE_OK in rotated mode."
+    },
+    {
+      "status": "PROTOCOL_COMPLETE_WITH_SOLVER_FAILURES",
+      "criteria": "outer_exit_zero == true, no watchdog timeout, protocol_budget_exhausted == false, zero TIMEOUT_INCOMPLETE and zero PROTOCOL_INCOMPLETE slots in rotated mode, and at least one arm terminated deterministically with GMRES_EXHAUSTED, SOLVER_ERROR_OTHER, or NUMERICAL_STAGNATION."
+    },
+    {
+      "status": "INCOMPLETE",
+      "criteria": "Any subprocess nonzero exit, OS watchdog kill, budget exhaustion, TIMEOUT_INCOMPLETE, or PROTOCOL_INCOMPLETE occurred."
+    }
+  ],
+  "process_guard": {
+    "watchdog_grace_over_remaining_budget_seconds": 30.0,
+    "sigterm_to_sigkill_grace_seconds": 5.0,
+    "gzip_log_threshold_bytes": 5242880
+  },
+  "unfair_timing_comparison_policy": {
+    "separate_harness_exit_zero_from_solver_complete_ok": true,
+    "median_seconds_complete_only_null_if_fewer_than_retained_complete_ok": true,
+    "comparable_to_dense_for_winner_requires_both_dense_and_arm_retained_complete_ok": true,
+    "valid_speedup_vs_dense_null_unless_comparable": true,
+    "endpoint_wrms_diff_null_unless_both_dense_and_arm_complete_ok": true,
+    "raw_median_seconds_all_finished_diagnostic_banned_from_winner_claims": true
+  },
+  "dimensions": [
+    {
+      "n": 25,
+      "integration_cap_sec": 60.0,
+      "dimension_cap_sec": 2700.0,
+      "preflight": false,
+      "preflight_warmups": 0,
+      "preflight_retained": 0,
+      "warmups": 2,
+      "retained": 7
+    },
+    {
+      "n": 50,
+      "integration_cap_sec": 60.0,
+      "dimension_cap_sec": 2700.0,
+      "preflight": false,
+      "preflight_warmups": 0,
+      "preflight_retained": 0,
+      "warmups": 2,
+      "retained": 7
+    },
+    {
+      "n": 100,
+      "integration_cap_sec": 60.0,
+      "dimension_cap_sec": 2700.0,
+      "preflight": false,
+      "preflight_warmups": 0,
+      "preflight_retained": 0,
+      "warmups": 2,
+      "retained": 7
+    },
+    {
+      "n": 200,
+      "integration_cap_sec": 60.0,
+      "dimension_cap_sec": 2700.0,
+      "preflight": false,
+      "preflight_warmups": 0,
+      "preflight_retained": 0,
+      "warmups": 2,
+      "retained": 7
+    },
+    {
+      "n": 400,
+      "integration_cap_sec": 180.0,
+      "dimension_cap_sec": 5400.0,
+      "preflight": true,
+      "preflight_warmups": 0,
+      "preflight_retained": 1,
+      "warmups": 2,
+      "retained": 7
+    },
+    {
+      "n": 800,
+      "integration_cap_sec": 600.0,
+      "dimension_cap_sec": 10800.0,
+      "preflight": true,
+      "preflight_warmups": 0,
+      "preflight_retained": 1,
+      "warmups": 2,
+      "retained": 7
+    }
+  ]
+}

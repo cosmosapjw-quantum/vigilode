@@ -55,6 +55,7 @@ mod cartesian;
 mod line;
 mod reaction;
 mod sphere;
+pub mod v2_r2;
 
 pub use advection::UpwindAdvection;
 pub use cartesian::{Boundary, CartesianGrid, CartesianLaplacian};
@@ -76,6 +77,9 @@ pub enum SpatialOrder {
     /// Second order (for [`SphereLaplacian`] away from the two pole rings, which are first
     /// order for fields that are not zonal).
     Second,
+    /// Fourth order (opt-in radius-2 central SBP and finite-volume operators in [`v2_r2`];
+    /// for [`v2_r2::SphereLaplacian4Fv`] away from the polar cap and transition rings).
+    Fourth,
 }
 
 /// Compressed-column sparsity pattern of an operator's Jacobian: rows strictly increasing in

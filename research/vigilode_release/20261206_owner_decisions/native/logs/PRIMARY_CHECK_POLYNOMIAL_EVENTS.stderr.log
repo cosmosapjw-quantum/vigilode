@@ -1,0 +1,260 @@
+    Checking num-integer v0.1.47
+    Checking rodas5p-core v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-owner-decisions-20261206/crates/rodas5p-core)
+    Checking num-bigint v0.4.8
+    Checking transpose v0.2.3
+    Checking num-rational v0.4.2
+    Checking primal-check v0.3.4
+    Checking rustfft v6.4.1
+    Checking rodas5p-krylov v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-owner-decisions-20261206/crates/rodas5p-krylov)
+    Checking rodas5p-integrators v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-owner-decisions-20261206/crates/rodas5p-integrators)
+warning: value assigned to `residual_radius` is never read
+    --> crates/rodas5p-integrators/src/retro_dae_evolution.rs:1629:31
+     |
+1629 |     let mut residual_radius = 0.;
+     |                               ^^
+     |
+     = help: maybe it is overwritten before being read?
+     = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rodas5p-integrators` (lib) generated 1 warning
+    Checking vigilode v0.3.0-exp.2 (/home/cosmosapjw/worktrees/vigilode-owner-decisions-20261206/crates/vigilode)
+warning: method `add` is never used
+  --> crates/vigilode/tests/dae_scalar_affine_contracts.rs:27:8
+   |
+23 | impl Counts {
+   | ----------- method in this implementation
+...
+27 |     fn add(&mut self, o: Self) {
+   |        ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `power` is never used
+   --> crates/vigilode/tests/dae_scalar_affine_contracts.rs:310:4
+    |
+310 | fn power(s: &SlabRecord) -> Vec<Vec<Iv>> {
+    |    ^^^^^
+
+warning: `vigilode` (test "dae_scalar_affine_contracts") generated 2 warnings
+warning: method `add` is never used
+  --> crates/vigilode/tests/dae_polynomial_scratch_contracts.rs:24:8
+   |
+20 | impl Counts {
+   | ----------- method in this implementation
+...
+24 |     fn add(&mut self, o: Self) {
+   |        ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vigilode` (test "dae_polynomial_scratch_contracts") generated 1 warning
+warning: unused import: `rodas5p_core::directed::Interval as Iv`
+ --> crates/vigilode/tests/dae_reduced_callback_contracts.rs:2:5
+  |
+2 | use rodas5p_core::directed::Interval as Iv;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `add` is never used
+  --> crates/vigilode/tests/dae_reduced_callback_contracts.rs:24:8
+   |
+20 | impl Counts {
+   | ----------- method in this implementation
+...
+24 |     fn add(&mut self, o: Self) {
+   |        ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `opts` is never used
+   --> crates/vigilode/tests/dae_reduced_callback_contracts.rs:152:4
+    |
+152 | fn opts() -> Options {
+    |    ^^^^
+
+warning: function `mp` is never used
+   --> crates/vigilode/tests/dae_reduced_callback_contracts.rs:176:4
+    |
+176 | fn mp(method: MultiGuardRoute) -> MultiGuardPolicy {
+    |    ^^
+
+warning: function `rp` is never used
+   --> crates/vigilode/tests/dae_reduced_callback_contracts.rs:190:4
+    |
+190 | fn rp(sync: VectorSyncRoute) -> VectorResetPolicy {
+    |    ^^
+
+warning: `vigilode` (test "dae_reduced_callback_contracts") generated 5 warnings (run `cargo fix --test "dae_reduced_callback_contracts" -p vigilode` to apply 1 suggestion)
+warning: unused import: `rodas5p_core::directed::Interval as Iv`
+ --> crates/vigilode/tests/dae_admissible_validation_contracts.rs:2:5
+  |
+2 | use rodas5p_core::directed::Interval as Iv;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `rodas5p_integrators::retro_dae_evolution as de`
+ --> crates/vigilode/tests/dae_admissible_validation_contracts.rs:3:5
+  |
+3 | use rodas5p_integrators::retro_dae_evolution as de;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `hint::black_box`
+ --> crates/vigilode/tests/dae_admissible_validation_contracts.rs:8:5
+  |
+8 |     hint::black_box,
+  |     ^^^^^^^^^^^^^^^
+
+warning: methods `requests` and `add` are never used
+  --> crates/vigilode/tests/dae_admissible_validation_contracts.rs:21:8
+   |
+20 | impl Counts {
+   | ----------- methods in this implementation
+21 |     fn requests(self) -> u64 {
+   |        ^^^^^^^^
+...
+24 |     fn add(&mut self, o: Self) {
+   |        ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `rp` is never used
+   --> crates/vigilode/tests/dae_admissible_validation_contracts.rs:151:4
+    |
+151 | fn rp(sync: VectorSyncRoute) -> VectorResetPolicy {
+    |    ^^
+
+warning: `vigilode` (test "dae_admissible_validation_contracts") generated 5 warnings (run `cargo fix --test "dae_admissible_validation_contracts" -p vigilode` to apply 3 suggestions)
+warning: method `requests` is never used
+  --> crates/vigilode/tests/dae_reduced_callback_portfolio.rs:21:8
+   |
+20 | impl Counts {
+   | ----------- method in this implementation
+21 |     fn requests(self) -> u64 {
+   |        ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vigilode` (test "dae_reduced_callback_portfolio") generated 1 warning
+warning: method `add` is never used
+  --> crates/vigilode/tests/dae_interval_scratch_contracts.rs:24:8
+   |
+20 | impl Counts {
+   | ----------- method in this implementation
+...
+24 |     fn add(&mut self, o: Self) {
+   |        ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vigilode` (test "dae_interval_scratch_contracts") generated 1 warning
+warning: method `requests` is never used
+  --> crates/vigilode/tests/dae_reset_accounting_contracts.rs:21:8
+   |
+20 | impl Counts {
+   | ----------- method in this implementation
+21 |     fn requests(self) -> u64 {
+   |        ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `rodas5p_core::directed::Interval as Iv`
+ --> crates/vigilode/tests/dae_independent_validation_contracts.rs:2:5
+  |
+2 | use rodas5p_core::directed::Interval as Iv;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `rodas5p_integrators::retro_dae_evolution as de`
+ --> crates/vigilode/tests/dae_independent_validation_contracts.rs:3:5
+  |
+3 | use rodas5p_integrators::retro_dae_evolution as de;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `hint::black_box`
+ --> crates/vigilode/tests/dae_independent_validation_contracts.rs:8:5
+  |
+8 |     hint::black_box,
+  |     ^^^^^^^^^^^^^^^
+
+warning: `vigilode` (test "dae_reset_accounting_contracts") generated 1 warning
+warning: methods `requests` and `add` are never used
+  --> crates/vigilode/tests/dae_independent_validation_contracts.rs:21:8
+   |
+20 | impl Counts {
+   | ----------- methods in this implementation
+21 |     fn requests(self) -> u64 {
+   |        ^^^^^^^^
+...
+24 |     fn add(&mut self, o: Self) {
+   |        ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `rp` is never used
+   --> crates/vigilode/tests/dae_independent_validation_contracts.rs:151:4
+    |
+151 | fn rp(sync: VectorSyncRoute) -> VectorResetPolicy {
+    |    ^^
+
+warning: `vigilode` (test "dae_independent_validation_contracts") generated 5 warnings (run `cargo fix --test "dae_independent_validation_contracts" -p vigilode` to apply 3 suggestions)
+warning: method `requests` is never used
+  --> crates/vigilode/tests/dae_failure_accounting_contracts.rs:21:8
+   |
+20 | impl Counts {
+   | ----------- method in this implementation
+21 |     fn requests(self) -> u64 {
+   |        ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `power` is never used
+   --> crates/vigilode/tests/dae_failure_accounting_contracts.rs:308:4
+    |
+308 | fn power(s: &SlabRecord) -> Vec<Vec<Iv>> {
+    |    ^^^^^
+
+warning: `vigilode` (test "dae_failure_accounting_contracts") generated 2 warnings
+warning: function `power` is never used
+   --> crates/vigilode/tests/dae_projection_workspace_contracts.rs:308:4
+    |
+308 | fn power(s: &SlabRecord) -> Vec<Vec<Iv>> {
+    |    ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vigilode` (test "dae_projection_workspace_contracts") generated 1 warning
+warning: unused imports: `AffineFactor as F`, `DeclaredPolynomial as P`, and `EventTerm as T`
+ --> crates/vigilode/tests/dae_conservation_contracts.rs:4:5
+  |
+4 |     AffineFactor as F, DeclaredPolynomial as P, EventTerm as T, retro_dae...
+  |     ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vigilode` (test "dae_conservation_contracts") generated 1 warning (run `cargo fix --test "dae_conservation_contracts" -p vigilode` to apply 1 suggestion)
+warning: function `mixed` is never used
+   --> crates/vigilode/tests/dae_resource_baseline_contracts.rs:271:4
+    |
+271 | fn mixed() -> SimplexReset {
+    |    ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused `Result` that must be used
+    --> crates/vigilode/tests/dae_resource_baseline_contracts.rs:8515:21
+     |
+8515 |                     black_box(r);
+     |                     ^^^^^^^^^^^^
+     |
+     = note: this `Result` may be an `Err` variant, which should be handled
+     = note: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default
+help: use `let _ = ...` to ignore the resulting value
+     |
+8515 |                     let _ = black_box(r);
+     |                     +++++++
+
+warning: `vigilode` (test "dae_resource_baseline_contracts") generated 2 warnings
+    Finished `dev` profile [unoptimized] target(s) in 25.34s

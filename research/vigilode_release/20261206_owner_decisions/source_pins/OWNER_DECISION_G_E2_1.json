@@ -1,0 +1,173 @@
+{
+  "schema": "vigilode.owner-decision.epoch-v2.v1",
+  "owner_decision_id": "OD-REL-EPOCH-V2-20261206",
+  "unit": "VIGILODE-OWNER-DECISIONS-20261206",
+  "decision_date": "2026-12-06",
+  "timezone": "Asia/Seoul",
+  "selected_option": "DUAL_EPOCH_V2_OPTION_A",
+  "selected_option_title": "Approve Non-Destructive Dual-Epoch v2 Source Protection Architecture (Option A)",
+  "vr2a_no_repin_preserved": true,
+  "legacy_g3_h2_modified": false,
+  "semantic_equivalence_claimed": false,
+  "cost_memory_api_equivalence_claimed": false,
+  "g0_requalified": false,
+  "original_G0_achieved": false,
+  "production_default_changed": false,
+  "mol_r1_closed_by_epoch_v2": false,
+  "coverage_closed_by_epoch_v2": false,
+  "official_tag_or_release_created": false,
+  "release_posture": "HOLD",
+  "legacy_epoch_v1_reporting_status_post_cutover": "HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V2_20261206",
+  "authority_refs": {
+    "no_repin_authority_ref": "docs/vigilode_vr2a_current_w_projection_20261129/PREREGISTRATION.md",
+    "epoch_migration_spec_ref": "research/vigilode_release/20261206_blockers/source_pins/EPOCH_MIGRATION_SPEC.json",
+    "epoch_migration_proposal_ref": "research/vigilode_release/20261206_blockers/source_pins/EPOCH_MIGRATION_PROPOSAL_KO.md",
+    "unit_contract_ref": "research/vigilode_release/20261206_owner_decisions/UNIT_CONTRACT.md",
+    "baseline_identity_ref": "research/vigilode_release/20261206_owner_decisions/BASELINE_IDENTITY.json"
+  },
+  "epoch_lineage_anchors": {
+    "legacy_v1_last_sentinel_commit": "9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+    "legacy_v1_last_sentinel_tree": "389efc2453948e75a65616b551bfe8a9384f567f",
+    "full_gate_input_commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+    "full_gate_input_tree": "1015e5da26fd36482c3652116914604f81968de7",
+    "owner_decisions_starting_commit": "3673ed96608060fe81d0ee47099fdce1b22c72a5",
+    "owner_decisions_starting_tree": "e0c51dd68245306657f51ec5d752b83743cc860e"
+  },
+  "forbidden_actions_reaffirmed": [
+    "NEVER edit, overwrite, or repin embedded SHA-256 digests in ppsw1_6b_contracts::g3_protected_sources_are_byte_identical or ptsw2b_contracts::h2_protected_sources_are_byte_identical.",
+    "NEVER add #[ignore], #[cfg(...)], rename, delete, or skip g3_protected_sources_are_byte_identical or h2_protected_sources_are_byte_identical.",
+    "NEVER expand g3's legacy 4-block literal string allowlist on src/lib.rs.",
+    "NEVER mutate or erase frozen 2026-12-05 full-gate FAIL reproductions (09_repro_normal_ppsw1_6b.*, 10_repro_normal_ptsw2b.*) or legacy_blobs/original_tests archives.",
+    "NEVER report Epoch v1 g3/h2 as PASS after cutover; always report HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V2_20261206."
+  ],
+  "acknowledged_non_equivalences": [
+    {
+      "path": "crates/rodas5p-integrators/src/sequential.rs",
+      "drift_class": "additive_observer_hook",
+      "v1_git_blob_sha1": "1e5e94d7b02e6846bc425036981cb2169a7c0efb",
+      "v1_sha256": "98044965711c2e09e9a6d6b80f09372e48e6a8439f88aa40a52bff2c2100a5e9",
+      "current_git_blob_sha1": "2ae186653f40fbd32b2e73434ba7d01cf52e5afc",
+      "current_sha256": "3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf",
+      "diff_summary": "164 diff lines (+90/-0), 1 commit (f95b3cdf9, V03-N02)",
+      "acknowledged": true,
+      "disclosures": [
+        "Not byte-identical to Epoch v1 (first assertion tripped by legacy g3 and h2).",
+        "Adds public sequential_matrix_free_step_with_inner_forcing_and_frg_observer and threads Option<&mut NativeAttemptObserver> branch checks through internal stage-solve helpers even when frg = None.",
+        "Observer capture does not certify equivalence between native Rust callbacks and external mathematical targets (NativeTargetUnbound)."
+      ]
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/problem.rs",
+      "drift_class": "crate_private_presence_accessor",
+      "v1_git_blob_sha1": "eebdd1e077d5887ebc7b6b5b12b5215ef3c4e797",
+      "v1_sha256": "095b50eaf7471908bbad78f851170d304287806e1d25e6a075fb0f7597d0d660",
+      "current_git_blob_sha1": "58b67f3b0a8ed8a95b4f27b9e76adec49085588a",
+      "current_sha256": "339fc0387ea9540d8e34598153c4cd5473e5bff74332d0cd28e60d93adec23a5",
+      "diff_summary": "15 diff lines (+4/-0), 1 commit (e229277da, V03-N04)",
+      "acknowledged": true,
+      "disclosures": [
+        "Not byte-identical to Epoch v1 (adds 3-line pub(crate) fn frg_has_model_epoch(&self) -> bool).",
+        "Only inspects self.model_epoch.is_some(); external epoch values remain unobserved unless model_epoch() is explicitly called.",
+        "Doc comment previously attached to pub fn model_epoch shifted onto pub(crate) fn frg_has_model_epoch."
+      ]
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/integrate.rs",
+      "drift_class": "additive_trace_and_named_predicate",
+      "v1_git_blob_sha1": "02282136fb16376406a92de360596a36a965d6ce",
+      "v1_sha256": "8016764fa7e0f8c4dd8322b07ab49bb6dba5dc4f9f632a2d99ac6a09fd328253",
+      "current_git_blob_sha1": "c3db9c56d9e782828fea9323b9674e18241830eb",
+      "current_sha256": "522c1bebae62bf979ea39f478d6b8b72716672ecb8c583b0ef64fdd24f347a00",
+      "diff_summary": "157 diff lines (+47/-3), 1 commit (e229277da, V03-N04)",
+      "acknowledged": true,
+      "disclosures": [
+        "Not byte-identical to Epoch v1; widens sequential_matrix_free_adaptive_inner from private fn to pub(crate) fn.",
+        "Adds optional Option<&mut AttemptTrace> with TraceState cloning macros when trace = Some (heap/time overhead on traced runs).",
+        "Extracts inline acceptance conjunction into frg_guard::actual_accepts; V03-N04 explicitly distinguishes single-step branch equality from future-grid equivalence."
+      ]
+    },
+    {
+      "path": "crates/rodas5p-core/src/norms.rs",
+      "drift_class": "in_place_buffer_api_refactor",
+      "v1_git_blob_sha1": "1e8b3c844d7ccbc7bbde221fa7379ee1d79a4aa5",
+      "v1_sha256": "d9855786d8ab94e1def28e3525fa40e5a44914a3ecf5f1d318e41421f8cfd604",
+      "current_git_blob_sha1": "6b88054cccfa977fd337e0ff1cd5924c1e4bb51c",
+      "current_sha256": "0449f885b8f7d157b0cf7c062cf367cb8dbaa1d0a94d59663d513b2fef834209",
+      "diff_summary": "54 diff lines (+26/-3), 1 commit (3e5034efc, R2-N02)",
+      "acknowledged": true,
+      "disclosures": [
+        "Not byte-identical to Epoch v1; refactors error_scale into validate_scale_inputs/fill_scale and adds non-allocating pub fn error_scale_into.",
+        "error_scale changes allocation/initialization from Vec::with_capacity + push to vec![0.0; n] + indexed store.",
+        "error_scale_into permits partial writes into caller-owned out slice when returning Err(CoreError::InvalidInput) on mid-loop overflow or invalid scale (no authority granted to partial output)."
+      ]
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+      "drift_class": "substantial_multi_feature_evolution",
+      "v1_git_blob_sha1": "8c389ca973568402125b48e5574304d31640e9d2",
+      "v1_sha256": "6136f83b304cbfde02b8ccd1a8b4a93466dc5d742e6abcca6061cdfaa4301071",
+      "current_git_blob_sha1": "b6646d17d918d3a721945f953909de58859e1826",
+      "current_sha256": "b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7",
+      "diff_summary": "2,670 diff lines (+2,424/-44), 13 commits (VR2-A, UC-P2, S04, Dual G1/G3, WS0/2/3/5, IMEX-FRG audit fixes)",
+      "acknowledged": true,
+      "disclosures": [
+        "SUBSTANTIAL EVOLUTION: Explicitly NOT semantically, setup, cost, or memory equivalent to Epoch v1 even when all opt-in flags are None/0.",
+        "Unconditional constructor change #1: Rodas5pMfFastWorkspace::new computes 8-stage frg_eta_weights via allocate_transpose_stage_tolerances(...) whenever s == 8, adding constructor arithmetic and a fallible ? error path even when frg_current_w is None.",
+        "Unconditional constructor change #2: Rodas5pMfFastWorkspace::new eagerly calls problem.linearize_matrix_free_into(0.0, &cached_y, &mut jvp_operator) whenever problem.supports_matrix_free_jvp() is true (0 user jvp callback invocations during new(), but unconditional heap allocation of Arc<JvpOperator> + n-element Vec<f64> copy and increment of next_operator_token()).",
+        "Struct layout & memory accounting: 24+ added fields change size_of::<Rodas5pMfFastWorkspace>(), Clone work, and krylov_workspace_bytes() retained memory footprint.",
+        "Stage-solve dispatch adds opt-in feature checks and Stage0ProbeReceipt shortcut (skipping eval_rhs_into when a verified matching receipt is supplied); prewarmed hot-loop zero-alloc and non-zero setup allocations are explicitly witnessed by epoch_v2_constructor_delta_contracts."
+      ]
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/lib.rs",
+      "drift_class": "crate_root_module_and_cfg_surface_expansion",
+      "v1_git_blob_sha1": "73b0ec6316d42715ba19751b9d6b3013a7734f54",
+      "v1_sha256": "2908c18999457347499606995a9813fcdc736b05e1274d63665c96b203ce45ba",
+      "current_git_blob_sha1": "bce4f5ac9b9e27c581fefaa8be8241bf3c9b0e0c",
+      "current_sha256": "cf722a1d8b3b8c70e50e84063c4d8590d2e194c15d7580476fc54e8a68e2c34f",
+      "diff_summary": "441 diff lines (+176/-16), 55 commits; 135 mods (64 pub + 71 private), 1,065 pub use symbols",
+      "acknowledged": true,
+      "surface_counts_verified": {
+        "total_mods": 135,
+        "pub_mods": 64,
+        "private_mods": 71,
+        "total_pub_uses": 1065,
+        "research_gates_moved_mods": 20,
+        "research_gates_moved_pub_mods": 2,
+        "research_gates_moved_private_mods": 18,
+        "research_gates_moved_pub_uses": 187,
+        "added_pub_mods_since_v1": 30,
+        "added_private_mods_since_v1": 1,
+        "added_pub_uses_since_v1": 95
+      },
+      "disclosures": [
+        "Legacy g3 4-block substring deletion FAILS (6757ba12... != 1ad6c849...) and is replaced in Epoch v2 by a deterministic AST/symbol-export manifest (LIB_RS_SYMBOL_EXPORT_MANIFEST.json) without touching g3.",
+        "DEFAULT-FEATURE VISIBILITY BREAKING CHANGE: 20 previously unconditional modules (2 pub mod: n01_frozen_source_bundle, n01_mass_action_client; 18 private mod backing re-exports) and 187 previously unconditional pub use symbols were moved behind #[cfg(feature = \"research-gates\")] (SL-N6, commit 67b71bd21).",
+        "Because Cargo.toml sets default = [] (with research-gates enabled only in self [dev-dependencies]) and vigilode depends on rodas5p-integrators with default features, external default-feature library consumers cannot access those 2 pub mods or 187 pub use symbols unless opting into research-gates.",
+        "Adds 30 pub mods (24 unconditional, 1 behind retro-dictionary, 5 behind polynomial-events), 1 private mod (w5_frozen), and 95 unconditional pub use symbols."
+      ]
+    }
+  ],
+  "two_commit_separation_protocol": {
+    "mandatory": true,
+    "commit1_role": "CODE_AND_GATES_BASELINE_COMMIT",
+    "commit1_requirements": [
+      "Contains all code/tests (including epoch_v2_constructor_delta_contracts.rs), OWNER_DECISION_G_E2_1.json, extract_lib_rs_ast_manifest.py, verify_epoch_v2_gates.py, and all raw pre-cutover gate receipts.",
+      "Must NOT yet contain Epoch v2 cutover activation files (SELECTED_EPOCH_V2_BASELINE.json, LIB_RS_SYMBOL_EXPORT_MANIFEST.json, crates/rodas5p-integrators/tests/epoch_v2_source_baseline_contracts.rs).",
+      "All 5 pre-cutover gates G-E2-1..G-E2-5 must PASS against Commit 1 via verify_epoch_v2_gates.py --verify-precutover."
+    ],
+    "commit2_role": "EPOCH_V2_CUTOVER_COMMIT",
+    "commit2_requirements": [
+      "Materialized strictly via verify_epoch_v2_gates.py --materialize-cutover on clean HEAD == Commit 1 only after --verify-precutover passes.",
+      "Pins selected_code_baseline_commit = Commit 1 SHA and selected_code_baseline_tree = Commit 1 tree SHA.",
+      "Adds SELECTED_EPOCH_V2_BASELINE.json, LIB_RS_SYMBOL_EXPORT_MANIFEST.json, and crates/rodas5p-integrators/tests/epoch_v2_source_baseline_contracts.rs without modifying any of the 16 Epoch v1 lineage files or legacy g3/h2."
+    ]
+  },
+  "required_precutover_gates": [
+    "G-E2-1",
+    "G-E2-2",
+    "G-E2-3",
+    "G-E2-4",
+    "G-E2-5"
+  ]
+}
