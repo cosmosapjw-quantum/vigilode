@@ -1,0 +1,57 @@
+{
+  "schema": "vigilode.owner-decisions.independent-review.v1",
+  "unit": "VIGILODE-OWNER-DECISIONS-20261206",
+  "date_kst": "2026-12-06",
+  "reviewer_mode": "single_complementary_read_only_subagent",
+  "reviewer_conversation_id": "912ba788-7fae-4ed0-92e9-e7a4e2d3382c",
+  "audited_commit1_sha": "dc938dd74c22eb995dab5eafa1d4df2baf833a08",
+  "audited_commit1_tree": "52f6602bfc2bf36b6be1248f4a182635fe42528d",
+  "initial_verdict": "CHANGES_REQUIRED",
+  "post_fix_status": "ALL_BLOCKING_FINDINGS_CLOSED_READY_FOR_COMMIT2_WITH_RELEASE_HOLD",
+  "official_release_recommendation": "HOLD",
+  "fix_passes_executed": 1,
+  "commit1_crates_modified_by_fix_pass": false,
+  "blocking_findings": [
+    {
+      "id": "BF-01",
+      "severity": "blocking",
+      "file": "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/MOL_V2_R2_RESULT.json",
+      "description": "Three preserved frozen r=1 failure log paths omitted `_contracts` before `.stdout.log` (`preserved_mol_{cartesian,reaction,sphere}.stdout.log` instead of `preserved_mol_{cartesian,reaction,sphere}_contracts.stdout.log`).",
+      "resolution": "Updated all three log paths in `mol_v2_r2/MOL_V2_R2_RESULT.json` to match the actual files on disk and `TRACEABILITY.json`. Confirmed Commit 1 (`dc938dd74c`) and all Dual-Epoch v2 pinned hashes remain completely untouched.",
+      "status": "CLOSED"
+    }
+  ],
+  "non_blocking_observations": [
+    {
+      "id": "NB-01",
+      "file": "crates/vigilode/examples/mol_v2_r2_same_error_bench.rs",
+      "line": 656,
+      "summary": "Gray-Scott `mf_fast_low_order_spd` r1 timed closure constructs a throwaway `GrayScott4Sbp::new` inside the timed loop (4.866 ms vs 4.497 ms pentadiagonal), mildly inflating the 10.58x upper bound; the other 3 Gray-Scott arms (7.89x-9.49x) and all Helmholtz/Allen-Cahn/Sphere arms are symmetric.",
+      "disposition": "Disclosed transparently in `MOL_V2_R2_RESULT.json` (`gray_scott_2d_symmetric_arms_speedup_range` and `gray_scott_low_order_spd_caveat`) and `REPORT_KO.md` without modifying Commit 1 `crates/**`."
+    },
+    {
+      "id": "NB-02",
+      "file": "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/MOL_V2_R2_RESULT.json",
+      "summary": "`c1_secondary_eigenvectors_are_exact_and_periodic_truncation_is_second_order` PASS (exit 0) was verified in task-209 stdout without a standalone `.stdout.log` file under `mol_v2_r2/`.",
+      "disposition": "Accepted non-blocking; byte identity of all r=1 operators and `mol_cartesian_contracts.rs` is independently verified 60/60 via `verify_immutable_pins.py`."
+    },
+    {
+      "id": "NB-03",
+      "file": "crates/rodas5p-integrators/tests/epoch_v2_source_baseline_contracts.rs",
+      "summary": "Cutover guard asserts both `raw_sha256` and AST `canonical_items_sha256` on `src/lib.rs`, which is strictly stronger at Commit 2 though formatting-only edits require updating the manifest.",
+      "disposition": "Accepted by design as stronger Commit 2 protection."
+    },
+    {
+      "id": "NB-04",
+      "file": "research/vigilode_release/20261206_owner_decisions/native/COMMAND_INDEX.json",
+      "summary": "Post-cutover scoped Clippy check on `epoch_v2_source_baseline_contracts.rs` ran during Step 6A (0 diagnostics) rather than inside Commit 1's `COMMAND_INDEX.json`; duplicate `LIB_RS_AST_SELF_TEST.json` exists in `source_pins/` and `source_pins/gate_receipts/`; gitignored `.mypy_cache`/`__pycache__` are scrubbed prior to Commit 2.",
+      "disposition": "Acknowledged; local Python caches scrubbed before Commit 2."
+    }
+  ],
+  "verified_axes": {
+    "decision_1_opt_in_r2_sbp_fv4": "VERIFIED_AFTER_BF01_FIX",
+    "decision_2_dual_epoch_v2": "VERIFIED",
+    "decision_3_profiled_sharded_coverage": "VERIFIED",
+    "common_contract_and_immutable_pins_60_of_60": "VERIFIED"
+  }
+}

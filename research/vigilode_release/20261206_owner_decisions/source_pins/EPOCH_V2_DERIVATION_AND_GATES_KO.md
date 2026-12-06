@@ -114,20 +114,22 @@ VigilODE의 해시 핀은 특정 **소스 표현(representation)**의 바이트 
 
 ---
 
-## 5. 실행 영수증 및 컷오버 기록 블록 (루트 코디네이터 실행 후 기입)
+## 5. 실행 영수증 및 컷오버 확정 기록
 
-> 아래 표는 루트 코디네이터가 Commit 1 네이티브 게이트 및 Commit 2 컷오버를 실제 실행한 뒤 확정 값으로 채우는 예약 영역이다. (본 문서 작성 시점에는 `cargo`/`rustc` 미실행, `PENDING_ROOT_COORDINATOR_EXECUTION`.)
+> 아래 표는 루트 코디네이터가 Commit 1(`CODE_AND_GATES_BASELINE_COMMIT`)에 대해 5개 게이트(`G-E2-1`~`G-E2-5`)를 모두 통과한 뒤 Commit 2(`EPOCH_V2_CUTOVER_COMMIT`) 컷오버 산출물을 생성·검증한 확정 결과이다. Commit 2 자체의 최종 커밋/트리 SHA와 git-less 복원 아카이브 실행 영수증은 자기-해시 순환을 피하기 위해 외부 권위 파일(`/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/PUBLISHED_CLOSEOUT.json`)에 기록된다.
 
 | 항목 | 상태 / 확정 값 |
 |---|---|
-| Commit 1 (`CODE_AND_GATES_BASELINE_COMMIT`) SHA / Tree | `PENDING_COMMIT_1` |
-| `G-E2-1` (Owner Decision & 2-Commit Separation) | `PENDING_EXECUTION` |
-| `G-E2-2` (`PROVENANCE_VERIFY.json` & `crates/**` Delta Count) | `PENDING_EXECUTION` |
-| `G-E2-3` (22/22 Consumer Binaries + `EPOCH_V2_CONSTRUCTOR_DELTA`) | `PENDING_EXECUTION` |
-| `G-E2-4` (6/6 Feature-Matrix/Downstream Builds + AST Self-Test) | `PENDING_EXECUTION` |
-| `G-E2-5` (Strict Non-Conflation Clause) | `PENDING_EXECUTION` |
-| `G_E2_PRECUTOVER_SUMMARY.json` SHA-256 | `PENDING_EXECUTION` |
-| Commit 2 (`EPOCH_V2_CUTOVER_COMMIT`) SHA / Tree | `PENDING_COMMIT_2` |
-| `epoch_v2_source_baseline_contracts` Native Test (Worktree & Git-less Archive) | `PENDING_EXECUTION` |
+| Commit 1 (`CODE_AND_GATES_BASELINE_COMMIT`) SHA / Tree | `dc938dd74c22eb995dab5eafa1d4df2baf833a08` / `52f6602bfc2bf36b6be1248f4a182635fe42528d` |
+| `G-E2-1` (Owner Decision & 2-Commit Separation) | **`PASS`** (`OD-REL-EPOCH-V2-20261206`, 6/6 변경 파일 비동등성 승인, Commit 1 내 컷오버 파일 0건) |
+| `G-E2-2` (`PROVENANCE_VERIFY.json` & `crates/**` Delta Count) | **`PASS`** (`PROVENANCE_VERIFY.json` exit `0`, 16/16 Epoch v1 계보 파일 바이트 일치, `g3`/`h2` 원문·스냅샷 일치 및 exit `101` `FAIL_PRESERVED`, `472004029d..Commit 1` `crates/**` 델타 **`104`건** 전수 목록화, 겹침 `0`건) |
+| `G-E2-3` (22/22 Consumer Binaries + `EPOCH_V2_CONSTRUCTOR_DELTA`) | **`PASS`** (`22/22` 네이티브 소비자 테스트 바이너리 exit `0`, 총 `113` 통과 / `0` 실패 / `0` 신규 `#[ignore]`, `EPOCH_V2_CONSTRUCTOR_DELTA` 2페이로드 검증) |
+| `G-E2-4` (6/6 Feature-Matrix/Downstream Builds + AST Self-Test) | **`PASS`** (`6/6` 빌드 exit `0`, `extract_lib_rs_ast_manifest.py --self-test` 4/4 대조군 통과, `lib.rs` `135` mods / `1,065` `pub use` / `20`+`187` `research-gates` 일치) |
+| `G-E2-5` (Strict Non-Conflation Clause) | **`PASS`** (`semantic_equivalence_claimed=false`, `cost_memory_api_equivalence_claimed=false`, `mol_r1_closed_by_epoch_v2=false`, `coverage_closed_by_epoch_v2=false`, `original_G0_achieved=false`, `production_default_changed=false`, `vr2a_no_repin_preserved=true`, `legacy_g3_h2_modified=false`) |
+| `G_E2_PRECUTOVER_SUMMARY.json` SHA-256 | `62c8d88b2f0eab5b66376e51335abdc5dc0a16b64a9e57430e254d0c7c2346f2` (`57,786` bytes, `overall_status = PASS`) |
+| `SELECTED_EPOCH_V2_BASELINE.json` SHA-256 | `810168f3eda61902f3250d37918838e24892f5835f090551b1a415efdc0d73b6` (`50,302` bytes) |
+| `LIB_RS_SYMBOL_EXPORT_MANIFEST.json` SHA-256 | `2771df43f1524481963c34e293fa2cc905042da21d5a35a3fcc3a54b1a0f9444` (`211,572` bytes) |
+| Commit 2 (`EPOCH_V2_CUTOVER_COMMIT`) SHA / Tree | 외부 권위 영수증 `PUBLISHED_CLOSEOUT.json`에 기록 (부모 커밋 `HEAD^ == dc938dd74c22eb995dab5eafa1d4df2baf833a08`) |
+| `epoch_v2_source_baseline_contracts` Native Test | **`3/3 PASS`** (`0.12s` in worktree, `epoch_v2_source_baseline_contracts.stdout.log`, scoped Clippy 0건; git-less 아카이브 복원 실행은 `PUBLISHED_CLOSEOUT.json`에서 검증) |
 | Legacy `g3`/`h2` Post-Cutover Reporting Status | `HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V2_20261206` |
-| Measured `Rodas5pMfFastWorkspace` Inline Size / Setup Allocs / Hot-Loop Allocs | `PENDING_EXECUTION` |
+| Measured `Rodas5pMfFastWorkspace` Inline Size / Setup Allocs / Hot-Loop Allocs | inline `5,848` bytes; `new()` `292` allocs / `22,698` bytes (`0` `rhs`/`jvp` calls, token delta `2`, `frg_eta_weights = [1.0, 2.5, ..., 2.5]`); prewarmed 5-step shipped hot loop **`0` allocs / `0` bytes** (`setup_alloc_count = 37`, `warmup_alloc_count = 32`, `setup_memory_equivalence_with_v1_claimed = false`) |

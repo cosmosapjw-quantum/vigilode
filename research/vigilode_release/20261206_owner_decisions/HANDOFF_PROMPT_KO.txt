@@ -1,0 +1,30 @@
+VigilODE 0.3.0-exp.2 소유자 의사결정 유한 릴리스 준비 단위 종료 인계문 (`VIGILODE-OWNER-DECISIONS-20261206`)
+
+기준 identity
+- Repository: cosmosapjw-quantum/vigilode
+- Branch: research/vigilode-owner-decisions-20261206
+- Commit 1 (`CODE_AND_GATES_BASELINE_COMMIT`): dc938dd74c22eb995dab5eafa1d4df2baf833a08 (tree 52f6602bfc2bf36b6be1248f4a182635fe42528d)
+- Commit 2 (`EPOCH_V2_CUTOVER_COMMIT`) 및 최종 아카이브·git-less 복원 실행·원격 readback 권위 영수증:
+  /home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/PUBLISHED_CLOSEOUT.json
+  (후속 작업 시작 전 반드시 이 외부 영수증에서 source_commit, source_tree, commit1_sha, archive_sha256, restore_execution status를 대조하라.)
+
+먼저 읽을 정본
+- AGENTS.md, RELEASE_SSOT.json, RELEASE_SSOT.md
+- research/vigilode_release/20261206_owner_decisions/ 의
+  RESULT.json, REPORT_KO.md, TRACEABILITY.json, UNIT_CONTRACT.md,
+  mol_v2_r2/{DERIVATION_AND_SPEC_KO.md,MOL_V2_R2_RESULT.json,SAME_ERROR_BENCH.json,SPHERE_TRANSITION_RING_IMPACT.json},
+  source_pins/{EPOCH_V2_DERIVATION_AND_GATES_KO.md,G_E2_PRECUTOVER_SUMMARY.json,SELECTED_EPOCH_V2_BASELINE.json,LIB_RS_SYMBOL_EXPORT_MANIFEST.json},
+  coverage_sharded/{COVERAGE_DERIVATION_AND_REPORT_KO.md,SPATIAL_58_SHARDED_RESULT.json,C5_SHARDED_RESULT.json},
+  native/COMMAND_INDEX.json, review/{REVIEW_RESULT.json,REVIEW_KO.md}
+
+이번 단위에서 완료된 항목 (재실행 금지, 증거 재사용 가능)
+1. 결정 1 (`OPT_IN_R2_SBP_FV4`): `mol::v2_r2` opt-in 4차 Cartesian SBP / Reaction-Diffusion / Sphere FV4 / 구조 기반 가중 NSD 인증기 / 비주기·주기 5중대각 및 수학적 W-SPD 저차 전처리기 / 0-alloc W-CG / 실제 ODE 소비자 통합 구현 및 네이티브 검증 13/13 PASS, 동일 오차 벤치마크(`SAME_ERROR_BENCH.json`), 구면 전이 링 정량 분석(`SPHERE_TRANSITION_RING_IMPACT.json`). 기존 `r=1`, `c1_secondary`, 동결 `r=1` MOL 실패 3종은 원형 보존.
+2. 결정 2 (`DUAL_EPOCH_V2`): VR2-A no-repin 보존(`g3`/`h2` 무변경, `HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V2_20261206`), Commit 1 기준 `G-E2-1`~`G-E2-5` 전원 PASS (`22/22` 네이티브 소비자 테스트, `6/6` 피처 매트릭스 빌드 + AST 4/4 대조군), 별도 Commit 2에서 `SELECTED_EPOCH_V2_BASELINE.json` + `LIB_RS_SYMBOL_EXPORT_MANIFEST.json` + `epoch_v2_source_baseline_contracts.rs` (`3/3 PASS`, git-less 동작) 컷오버 완료.
+3. 결정 3 (`PROFILED_SHARDED_COVERAGE`): `--profile measurement` 비경합 실행으로 `spatial_adjoint_contracts` **58/58 PASS** (`332.0s`, 누락/중복/타임아웃 0건) 및 `c5` `n=25..800` 전 6차원 프로토콜 완료 (`2215.0s`, 타임아웃/예산소진 0건; `n=25..400` 6/6 arm `COMPLETE_OK`, `n=800` `dense` `7/7` 완주 vs 비전처리 MF 5개 arm 전원 `0/7` `GMRES_EXHAUSTED`, 불공정 속도 비교 거부).
+4. 영향 1차 게이트 12/12 PASS, 60/60 불변 파일 SHA-256 일치, 단일 보완 독립 리뷰 완료, 완전 소스 아카이브 + git-less 복원 실행 검증 + 원격 readback 완료.
+
+현재 잔여 한계 및 후속 소유자 결정 후보 (공식 릴리스: HOLD 유지)
+1. [c5 n=800 비전처리 GMRES 소진]: `c5` `n=800`에서 비전처리 600-Arnoldi GMRES / BlockGMRES는 강성 Fisher 1D 조건수로 `t≈0.046~0.478`에서 결정론적 소진. 전처리 matrix-free 경로 별도 연구 또는 현행 `n<=400` 지원 범위 명문화 여부 결정 필요.
+2. [Sphere FV4 전이 링 zonal 전역 L2 트레이드오프]: 대역 4차 및 비zonal(`Y11/Y21`) >100x 개선은 검증되었으나 zonal `Y10` 전역 L2(`1.96e-5` vs `r=1` `1.25e-5` at `nt=128`) 한계는 잔존. 별도 극점/전이링 고차 폐합 연구 또는 opt-in 범위 유지 결정 필요.
+3. [Phase A 외측 구간폭 검증 최적화]: 이전 단위에서 확인된 C2/C3 밀집 출력 종단간 지배 병목(`62%–96%`)의 별도 유한 연구 후보 보존.
+4. [원래 G0 및 공식 릴리스 자격]: 모든 필요 자격 검증과 원래 G0 실제 충족 전까지 `0.3.0-exp.2` 공식 릴리스 및 기본 솔버 승격은 계속 `HOLD`. 자동 `wave07` 개설 금지.

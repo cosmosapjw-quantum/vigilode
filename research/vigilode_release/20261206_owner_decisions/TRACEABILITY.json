@@ -1,0 +1,80 @@
+{
+  "schema": "vigilode.owner-decisions-traceability.v1",
+  "unit": "VIGILODE-OWNER-DECISIONS-20261206",
+  "baseline": {
+    "commit": "3673ed96608060fe81d0ee47099fdce1b22c72a5",
+    "tree": "e0c51dd68245306657f51ec5d752b83743cc860e",
+    "external_closeout": "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/PUBLISHED_CLOSEOUT.json",
+    "identity_receipt": "research/vigilode_release/20261206_owner_decisions/BASELINE_IDENTITY.json"
+  },
+  "two_commit_separation": {
+    "commit1_code_and_gates_baseline_sha": "dc938dd74c22eb995dab5eafa1d4df2baf833a08",
+    "commit1_code_and_gates_baseline_tree": "52f6602bfc2bf36b6be1248f4a182635fe42528d",
+    "commit2_epoch_v2_cutover_external_receipt": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/PUBLISHED_CLOSEOUT.json"
+  },
+  "contract": "research/vigilode_release/20261206_owner_decisions/UNIT_CONTRACT.md",
+  "lanes": {
+    "decision_1_opt_in_r2_sbp_fv4": {
+      "mol_mod_opt_in_wire": "crates/rodas5p-integrators/src/mol/mod.rs",
+      "v2_r2_modules": [
+        "crates/rodas5p-integrators/src/mol/v2_r2/mod.rs",
+        "crates/rodas5p-integrators/src/mol/v2_r2/cartesian_sbp4.rs",
+        "crates/rodas5p-integrators/src/mol/v2_r2/reaction_sbp4.rs",
+        "crates/rodas5p-integrators/src/mol/v2_r2/sphere_fv4.rs",
+        "crates/rodas5p-integrators/src/mol/v2_r2/certifier_nsd.rs",
+        "crates/rodas5p-integrators/src/mol/v2_r2/line_penta.rs",
+        "crates/rodas5p-integrators/src/mol/v2_r2/weighted_cg.rs"
+      ],
+      "native_contract_tests": "crates/rodas5p-integrators/tests/mol_v2_r2_contracts.rs",
+      "same_error_bench_example": "crates/vigilode/examples/mol_v2_r2_same_error_bench.rs",
+      "derivation_and_spec": "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/DERIVATION_AND_SPEC_KO.md",
+      "result_json": "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/MOL_V2_R2_RESULT.json",
+      "same_error_bench_json": "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/SAME_ERROR_BENCH.json",
+      "sphere_study_script": "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/sphere_transition_ring_study.py",
+      "sphere_study_json": "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/SPHERE_TRANSITION_RING_IMPACT.json",
+      "native_test_log": "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/mol_v2_r2_contracts.stdout.log",
+      "preserved_r1_failure_logs": [
+        "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/preserved_mol_cartesian_contracts.stdout.log",
+        "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/preserved_mol_reaction_contracts.stdout.log",
+        "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/preserved_mol_sphere_contracts.stdout.log"
+      ]
+    },
+    "decision_2_dual_epoch_v2": {
+      "owner_decision": "research/vigilode_release/20261206_owner_decisions/source_pins/OWNER_DECISION_G_E2_1.json",
+      "constructor_delta_test": "crates/rodas5p-integrators/tests/epoch_v2_constructor_delta_contracts.rs",
+      "ast_extractor": "research/vigilode_release/20261206_owner_decisions/source_pins/extract_lib_rs_ast_manifest.py",
+      "gate_verifier_and_cutover": "research/vigilode_release/20261206_owner_decisions/source_pins/verify_epoch_v2_gates.py",
+      "precutover_runner": "research/vigilode_release/20261206_owner_decisions/source_pins/run_epoch_v2_precutover_gates.py",
+      "precutover_summary": "research/vigilode_release/20261206_owner_decisions/source_pins/G_E2_PRECUTOVER_SUMMARY.json",
+      "selected_epoch_v2_baseline": "research/vigilode_release/20261206_owner_decisions/source_pins/SELECTED_EPOCH_V2_BASELINE.json",
+      "lib_rs_symbol_manifest": "research/vigilode_release/20261206_owner_decisions/source_pins/LIB_RS_SYMBOL_EXPORT_MANIFEST.json",
+      "cutover_guard_test": "crates/rodas5p-integrators/tests/epoch_v2_source_baseline_contracts.rs",
+      "cutover_guard_log": "research/vigilode_release/20261206_owner_decisions/source_pins/epoch_v2_source_baseline_contracts.stdout.log",
+      "derivation_and_gates_report": "research/vigilode_release/20261206_owner_decisions/source_pins/EPOCH_V2_DERIVATION_AND_GATES_KO.md"
+    },
+    "decision_3_profiled_sharded_coverage": {
+      "spatial_58_manifest": "research/vigilode_release/20261206_owner_decisions/coverage_sharded/SPATIAL_58_MANIFEST.json",
+      "spatial_58_runner": "research/vigilode_release/20261206_owner_decisions/coverage_sharded/run_spatial_58_sharded.py",
+      "spatial_58_result": "research/vigilode_release/20261206_owner_decisions/coverage_sharded/SPATIAL_58_SHARDED_RESULT.json",
+      "c5_spec": "research/vigilode_release/20261206_owner_decisions/coverage_sharded/C5_BUDGET_AND_PROTOCOL_SPEC.json",
+      "c5_rust_runner": "crates/vigilode/examples/c5_profiled_sharded_runner.rs",
+      "c5_orchestrator": "research/vigilode_release/20261206_owner_decisions/coverage_sharded/run_c5_sharded.py",
+      "c5_result": "research/vigilode_release/20261206_owner_decisions/coverage_sharded/C5_SHARDED_RESULT.json",
+      "coverage_report": "research/vigilode_release/20261206_owner_decisions/coverage_sharded/COVERAGE_DERIVATION_AND_REPORT_KO.md"
+    }
+  },
+  "primary_verification": {
+    "command_index": "research/vigilode_release/20261206_owner_decisions/native/COMMAND_INDEX.json",
+    "immutable_pin_checker": "research/vigilode_release/20261206_owner_decisions/scripts/verify_immutable_pins.py"
+  },
+  "independent_review": {
+    "result": "research/vigilode_release/20261206_owner_decisions/review/REVIEW_RESULT.json",
+    "report": "research/vigilode_release/20261206_owner_decisions/review/REVIEW_KO.md"
+  },
+  "archive_and_restoration": {
+    "archive_builder": "research/vigilode_release/20261206_owner_decisions/make_source_archive.py",
+    "restore_executor": "research/vigilode_release/20261206_owner_decisions/verify_restored_execution.py",
+    "runtime_fixture_included": "research/rnext04_laguerre_admission_20261003/cases.json",
+    "external_closeout": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/PUBLISHED_CLOSEOUT.json"
+  }
+}

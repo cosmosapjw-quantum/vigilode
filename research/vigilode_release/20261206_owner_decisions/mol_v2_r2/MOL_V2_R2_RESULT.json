@@ -10,17 +10,17 @@
     "mol_cartesian_contracts": {
       "status": "FAIL_PRESERVED",
       "exit_code": 101,
-      "log": "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/preserved_mol_cartesian.stdout.log"
+      "log": "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/preserved_mol_cartesian_contracts.stdout.log"
     },
     "mol_reaction_contracts": {
       "status": "FAIL_PRESERVED",
       "exit_code": 101,
-      "log": "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/preserved_mol_reaction.stdout.log"
+      "log": "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/preserved_mol_reaction_contracts.stdout.log"
     },
     "mol_sphere_contracts": {
       "status": "FAIL_PRESERVED",
       "exit_code": 101,
-      "log": "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/preserved_mol_sphere.stdout.log"
+      "log": "research/vigilode_release/20261206_owner_decisions/mol_v2_r2/preserved_mol_sphere_contracts.stdout.log"
     },
     "c1_secondary_eigenvectors_are_exact_and_periodic_truncation_is_second_order": {
       "status": "PASS",
@@ -79,6 +79,8 @@
       },
       "allen_cahn_2d_speedup_range": [7.541432921655772, 11.497249363107564],
       "gray_scott_2d_speedup_range": [7.888803451305631, 10.584786779548935],
+      "gray_scott_2d_symmetric_arms_speedup_range": [7.888803451305631, 9.485421799588241],
+      "gray_scott_low_order_spd_caveat": "Independent review NB-01: the r1 timed closure for Gray-Scott mf_fast_low_order_spd constructed a throwaway GrayScott4Sbp inside the timed loop (4.866 ms vs 4.497 ms pentadiagonal), mildly inflating the 10.58x upper bound; the other 3 Gray-Scott routes (7.89x-9.49x) and all Helmholtz/Allen-Cahn/Sphere routes are symmetric.",
       "sphere_ivp_r1_32x64_vs_r2_16x32": {
         "r1_band_err": 0.00030671344525182344,
         "r2_band_err": 8.746560861570256e-05,

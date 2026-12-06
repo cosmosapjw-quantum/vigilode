@@ -1,0 +1,147 @@
+{
+  "schema": "vigilode.owner-decisions-result.v1",
+  "unit": "VIGILODE-OWNER-DECISIONS-20261206",
+  "date": "2026-12-06",
+  "timezone": "Asia/Seoul",
+  "baseline_commit": "3673ed96608060fe81d0ee47099fdce1b22c72a5",
+  "baseline_tree": "e0c51dd68245306657f51ec5d752b83743cc860e",
+  "baseline_closeout_authority": "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/PUBLISHED_CLOSEOUT.json",
+  "branch": "research/vigilode-owner-decisions-20261206",
+  "two_commit_separation": {
+    "enforced": true,
+    "commit1_code_and_gates_baseline_sha": "dc938dd74c22eb995dab5eafa1d4df2baf833a08",
+    "commit1_code_and_gates_baseline_tree": "52f6602bfc2bf36b6be1248f4a182635fe42528d",
+    "commit2_epoch_v2_cutover_authority": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/PUBLISHED_CLOSEOUT.json"
+  },
+  "status": "COMPLETE_OWNER_DECISIONS_UNIT_RELEASE_HOLD",
+  "package_version": "0.3.0-exp.2",
+  "official_release": "HOLD",
+  "original_G0_achieved": false,
+  "production_default_changed": false,
+  "official_tag_or_release_created": false,
+  "new_mutation_wave_opened": false,
+  "no_wave07": true,
+  "holdout_learning": false,
+  "performance_authority": "diagnostic_only",
+  "phase_a_outward_interval_optimization_deferred": true,
+  "immutable_protected_files_verified": {
+    "checked_unique_count": 60,
+    "all_match": true,
+    "immutable_protected_38_match": true,
+    "epoch_v1_lineage_16_match": true,
+    "prior_unit_receipts_8_match": true,
+    "vigilode_bench_byte_identical": true,
+    "frozen_mol_r1_tests_and_operators_untouched": true,
+    "legacy_source_pin_g3_h2_untouched": true,
+    "prior_raw_evidence_untouched": true
+  },
+  "decision_1_opt_in_r2_sbp_fv4": {
+    "status": "PASS_OPT_IN_NATIVE_AND_BENCH_WITH_SPHERE_ZONAL_TRADEOFF_DISCLOSED",
+    "production_default_changed": false,
+    "r1_and_c1_secondary_preserved": true,
+    "frozen_r1_mol_failures_preserved": {
+      "mol_cartesian_contracts": "FAIL_PRESERVED (exit 101)",
+      "mol_reaction_contracts": "FAIL_PRESERVED (exit 101)",
+      "mol_sphere_contracts": "FAIL_PRESERVED (exit 101)"
+    },
+    "native_contract_tests_passed": 13,
+    "native_contract_tests_failed": 0,
+    "hot_loop_heap_allocations": 0,
+    "serial_equals_rayon_parallel_bitwise": true,
+    "truncated_tridiagonal_used": false,
+    "dirichlet_small_n_policy": "default RefuseUnsupported; opt-in FallbackUniformWPoly with explicit SpatialOrder::Second disclosure",
+    "sphere_transition_ring_tradeoff_disclosed": true,
+    "same_error_bench_receipt": "mol_v2_r2/SAME_ERROR_BENCH.json",
+    "sphere_impact_receipt": "mol_v2_r2/SPHERE_TRANSITION_RING_IMPACT.json",
+    "detail_receipt": "mol_v2_r2/MOL_V2_R2_RESULT.json"
+  },
+  "decision_2_dual_epoch_v2": {
+    "owner_decision_id": "OD-REL-EPOCH-V2-20261206",
+    "selected_option": "DUAL_EPOCH_V2_OPTION_A",
+    "status": "PASS_EPOCH_V2_CUTOVER_ACTIVATED_SEPARATE_COMMIT",
+    "vr2a_no_repin_preserved": true,
+    "legacy_g3_h2_modified": false,
+    "legacy_epoch_v1_reporting_status": "HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V2_20261206",
+    "semantic_equivalence_claimed": false,
+    "cost_memory_api_equivalence_claimed": false,
+    "mol_r1_closed_by_epoch_v2": false,
+    "coverage_closed_by_epoch_v2": false,
+    "precutover_gates_on_commit1": {
+      "G-E2-1": "PASS",
+      "G-E2-2": "PASS",
+      "G-E2-3": "PASS (22/22 binaries, 113 tests passed, 0 newly ignored)",
+      "G-E2-4": "PASS (6/6 feature-matrix/downstream builds + 4/4 AST controls)",
+      "G-E2-5": "PASS"
+    },
+    "crates_delta_since_472004029_count": 104,
+    "lib_rs_ast_counts": {
+      "total_mods": 135,
+      "pub_mods": 64,
+      "private_mods": 71,
+      "total_pub_uses": 1065,
+      "research_gates_mods": 20,
+      "research_gates_pub_uses": 187
+    },
+    "epoch_v2_source_baseline_contracts_passed": 3,
+    "artifacts": {
+      "owner_decision": "source_pins/OWNER_DECISION_G_E2_1.json",
+      "precutover_summary": "source_pins/G_E2_PRECUTOVER_SUMMARY.json",
+      "selected_baseline": "source_pins/SELECTED_EPOCH_V2_BASELINE.json",
+      "lib_rs_manifest": "source_pins/LIB_RS_SYMBOL_EXPORT_MANIFEST.json",
+      "native_guard_test": "crates/rodas5p-integrators/tests/epoch_v2_source_baseline_contracts.rs"
+    }
+  },
+  "decision_3_profiled_sharded_coverage": {
+    "profile": "measurement",
+    "unmodified_workloads_and_acceptance": true,
+    "prior_raw_evidence_untouched": true,
+    "spatial_adjoint_contracts": {
+      "status": "PASS_58_OF_58_MEASUREMENT_SHARDED",
+      "bijection_ok": true,
+      "passed": 58,
+      "failed": 0,
+      "timed_out": 0,
+      "protocol_incomplete": 0,
+      "total_suite_wall_seconds": 331.996433,
+      "suite_budget_seconds": 5400.0,
+      "receipt": "coverage_sharded/SPATIAL_58_SHARDED_RESULT.json"
+    },
+    "c5_measured_crossover_paired_interleaved": {
+      "overall_protocol_status": "PROTOCOL_COMPLETE_WITH_SOLVER_FAILURES",
+      "all_dimensions_outer_exit_zero": true,
+      "all_dimensions_solver_complete_ok": false,
+      "total_campaign_wall_seconds": 2214.956068,
+      "dimensions_all_arms_ok": [25, 50, 100, 200, 400],
+      "dimensions_with_solver_failures": [800],
+      "n800_summary": {
+        "dense_retained_complete_ok": "7/7 (19.5865s median)",
+        "unpreconditioned_mf_arms_complete_ok": "0/7 on all 5 arms (9/9 GMRES_EXHAUSTED each)",
+        "unfair_speed_comparison_refused": true
+      },
+      "receipt": "coverage_sharded/C5_SHARDED_RESULT.json"
+    }
+  },
+  "primary_verification_suite": {
+    "all_passed": true,
+    "passed_commands": 12,
+    "total_commands": 12,
+    "vigilode_bench_tests_passed": 58,
+    "merged_hook_negative_control_verified": true,
+    "index_artifact": "native/COMMAND_INDEX.json"
+  },
+  "independent_review": {
+    "status": "COMPLETE_SINGLE_COMPLEMENTARY_REVIEW_AND_SINGLE_FIX_PASS",
+    "reviewer_conversation_id": "912ba788-7fae-4ed0-92e9-e7a4e2d3382c",
+    "initial_verdict": "CHANGES_REQUIRED",
+    "blocking_findings_closed": ["BF-01"],
+    "non_blocking_observations_disclosed": ["NB-01", "NB-02", "NB-03", "NB-04"],
+    "commit1_crates_modified_by_fix_pass": false,
+    "post_fix_status": "ALL_BLOCKING_FINDINGS_CLOSED_READY_FOR_COMMIT2_WITH_RELEASE_HOLD",
+    "official_release_recommendation": "HOLD",
+    "artifacts": [
+      "review/REVIEW_RESULT.json",
+      "review/REVIEW_KO.md"
+    ]
+  },
+  "postcommit_closeout_authority": "/home/cosmosapjw/vigilode-preserved/20261206-owner-decisions/PUBLISHED_CLOSEOUT.json"
+}
