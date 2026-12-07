@@ -1,0 +1,288 @@
+{
+ "schema": "vigilode.referee-loop-20261207.idea-solver-matrix.v1",
+ "legend": {
+  "PORTED": "code in tree (file evidence), reachable from a facade entry",
+  "RESEARCH": "code in tree, not behind the unified frontend",
+  "THIS_RUN": "added in this run (opt-in)",
+  "PLAN": "port plan node",
+  "NA": "not meaningful for the family"
+ },
+ "families": [
+  "rosenbrock_direct",
+  "rosenbrock_matrix_free",
+  "rosenbrock_w_lagged",
+  "bdf_radau",
+  "explicit_rk",
+  "imex_exponential",
+  "peer_parallel"
+ ],
+ "ideas": [
+  {
+   "idea": "causality (step, stage and inner work bounded by declared budgets; no acausal reuse)",
+   "evidence": [
+    "crates/vigilode/src/causal_budget.rs",
+    "crates/vigilode-coupled/src/causal.rs",
+    "crates/rodas5p-integrators/src/causal_majorant.rs",
+    "crates/rodas5p-integrators/src/retro_causal.rs"
+   ],
+   "cells": {
+    "rosenbrock_direct": {
+     "status": "PORTED",
+     "how": "work ceilings and typed stops in the guard (Guard::ceiling_hit), causal budget records"
+    },
+    "rosenbrock_matrix_free": {
+     "status": "PORTED",
+     "how": "Krylov budget per stage solve; RecycleScope::CurrentW keeps recycled vectors inside one W"
+    },
+    "rosenbrock_w_lagged": {
+     "status": "RESEARCH",
+     "how": "a lagged W is an acausal reuse unless the W-order covers it; needs RL-N3"
+    },
+    "bdf_radau": {
+     "status": "PLAN",
+     "how": "Newton reuse with an age and a contraction-rate guard as the causal statement (RL-N3)"
+    },
+    "explicit_rk": {
+     "status": "PORTED",
+     "how": "budgeted explicit trial with fallback (unified/fallback.rs)"
+    },
+    "imex_exponential": {
+     "status": "RESEARCH",
+     "how": "fixed linear part: causality is the validity window of the frozen operator"
+    },
+    "peer_parallel": {
+     "status": "RESEARCH",
+     "how": "method-owned history, never shared (selection/peer.rs)"
+    }
+   }
+  },
+  {
+   "idea": "Jacobian-free (no user Jacobian)",
+   "evidence": [
+    "crates/vigilode/src/fd.rs",
+    "crates/vigilode/src/coloring.rs"
+   ],
+   "cells": {
+    "rosenbrock_direct": {
+     "status": "PORTED",
+     "how": "finite-difference dense and banded Jacobians, coloured sparse probes; also on the mass route of this run"
+    },
+    "rosenbrock_matrix_free": {
+     "status": "PORTED",
+     "how": "JVP by Chebyshev-4 differences with accuracy rungs (jvp_chebyshev4)"
+    },
+    "rosenbrock_w_lagged": {
+     "status": "PLAN",
+     "how": "W-methods tolerate an approximate Jacobian by order conditions: the cheapest Jacobian-free family (RL-N3)"
+    },
+    "bdf_radau": {
+     "status": "PLAN",
+     "how": "difference-quotient Newton matrix with reuse"
+    },
+    "explicit_rk": {
+     "status": "NA",
+     "how": "no Jacobian"
+    },
+    "imex_exponential": {
+     "status": "RESEARCH",
+     "how": "only the declared linear part is needed"
+    },
+    "peer_parallel": {
+     "status": "RESEARCH",
+     "how": "common-W matrix-free peer (ppsw1-6b)"
+    }
+   }
+  },
+  {
+   "idea": "derivative-free (right-hand side only)",
+   "evidence": [
+    "crates/vigilode/src/fd.rs",
+    "crates/rodas5p-integrators/src/dopri5.rs"
+   ],
+   "cells": {
+    "rosenbrock_direct": {
+     "status": "PORTED",
+     "how": "FD Jacobian and FD time derivative"
+    },
+    "rosenbrock_matrix_free": {
+     "status": "PORTED",
+     "how": "difference JVP; the inner tolerance must sit above the difference noise (T5)"
+    },
+    "rosenbrock_w_lagged": {
+     "status": "PLAN",
+     "how": "as Jacobian-free"
+    },
+    "bdf_radau": {
+     "status": "PLAN",
+     "how": "as Jacobian-free"
+    },
+    "explicit_rk": {
+     "status": "PORTED",
+     "how": "DOPRI5; DOP853 planned (RL-N7)"
+    },
+    "imex_exponential": {
+     "status": "RESEARCH",
+     "how": "Krylov phi-functions need only products"
+    },
+    "peer_parallel": {
+     "status": "RESEARCH",
+     "how": "explicit peer stages are evaluations only"
+    }
+   }
+  },
+  {
+   "idea": "matrix-free",
+   "evidence": [
+    "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+    "crates/rodas5p-krylov/src",
+    "crates/vigilode/src/mf_coupled.rs"
+   ],
+   "cells": {
+    "rosenbrock_direct": {
+     "status": "NA",
+     "how": "direct routes assemble by definition"
+    },
+    "rosenbrock_matrix_free": {
+     "status": "THIS_RUN",
+     "how": "column-tested policy, tolerance-coupled inner solve, reassociated kernels (VigilODE::solve_matrix_free_coupled); projection starts and transported stop planned (RL-N4, RL-N5)"
+    },
+    "rosenbrock_w_lagged": {
+     "status": "PLAN",
+     "how": "Rosenbrock-Krylov: one Krylov space per step serves all stages"
+    },
+    "bdf_radau": {
+     "status": "PLAN",
+     "how": "Newton-Krylov with the same kernels and the same transported stop"
+    },
+    "explicit_rk": {
+     "status": "NA",
+     "how": "no linear systems"
+    },
+    "imex_exponential": {
+     "status": "RESEARCH",
+     "how": "imex_exponential_fastlane.rs, exponential.rs"
+    },
+    "peer_parallel": {
+     "status": "RESEARCH",
+     "how": "ppsw1-6b matrix-free common W"
+    }
+   }
+  },
+  {
+   "idea": "Newton-Raphson-free (linearly implicit)",
+   "evidence": [
+    "crates/rodas5p-integrators/src/rodas5p_fast.rs",
+    "crates/rodas5p-integrators/src/imex_rosenbrock.rs"
+   ],
+   "cells": {
+    "rosenbrock_direct": {
+     "status": "PORTED",
+     "how": "by construction: eight linear solves, no iteration"
+    },
+    "rosenbrock_matrix_free": {
+     "status": "PORTED",
+     "how": "by construction; the price is that inexact solves are not self-correcting (T5)"
+    },
+    "rosenbrock_w_lagged": {
+     "status": "PLAN",
+     "how": "by construction"
+    },
+    "bdf_radau": {
+     "status": "PLAN",
+     "how": "linearly implicit BDF (one Newton step with a guaranteed contraction test) as the Newton-free variant; full Newton kept as the fallback"
+    },
+    "explicit_rk": {
+     "status": "NA",
+     "how": "no nonlinear systems"
+    },
+    "imex_exponential": {
+     "status": "PORTED",
+     "how": "IMEX Rosenbrock; exponential integrators have no nonlinear solve"
+    },
+    "peer_parallel": {
+     "status": "RESEARCH",
+     "how": "linearly implicit peer"
+    }
+   }
+  },
+  {
+   "idea": "homotopy-based root finding",
+   "evidence": [
+    "crates/rodas5p-integrators/src/homotopy.rs",
+    "crates/rodas5p-integrators/src/nonlinear_homotopy.rs",
+    "crates/vigilode-coupled/src/rhs_homotopy.rs",
+    "crates/rodas5p-integrators/src/retro_dae_init.rs"
+   ],
+   "cells": {
+    "rosenbrock_direct": {
+     "status": "RESEARCH",
+     "how": "used for stage and initialization experiments; the natural production use is consistent initialization of index-1 DAEs before the fast mass route (0 = g(y_d, y_a) by a homotopy in the algebraic block)"
+    },
+    "rosenbrock_matrix_free": {
+     "status": "PLAN",
+     "how": "homotopy in the shift: solve at a small h gamma first and continue (all-shift closure makes the Krylov space reusable across the homotopy parameter)"
+    },
+    "rosenbrock_w_lagged": {
+     "status": "PLAN",
+     "how": "as rosenbrock_direct"
+    },
+    "bdf_radau": {
+     "status": "PLAN",
+     "how": "globalization of Newton: continuation in the step size when the corrector diverges"
+    },
+    "explicit_rk": {
+     "status": "PLAN",
+     "how": "event location: continuation of a root of the extension polynomial across steps"
+    },
+    "imex_exponential": {
+     "status": "RESEARCH",
+     "how": "rhs_homotopy.rs between the split parts"
+    },
+    "peer_parallel": {
+     "status": "NA",
+     "how": "no nonlinear solve"
+    }
+   }
+  },
+  {
+   "idea": "parallelized eight-stage Rosenbrock",
+   "evidence": [
+    "crates/rodas5p-integrators/src/parallel.rs",
+    "crates/rodas5p-integrators/src/collective_rodas5p.rs",
+    "crates/rodas5p-integrators/src/stage_clients/speculative.rs",
+    "crates/vigilode/src/selection/peer.rs",
+    "crates/rodas5p-krylov/src/kernels.rs"
+   ],
+   "cells": {
+    "rosenbrock_direct": {
+     "status": "RESEARCH",
+     "how": "no decoupling exists (T8.1); stage solves are 9-26% of a direct run, so the bound is 1.11-1.35x; width belongs to the factorization"
+    },
+    "rosenbrock_matrix_free": {
+     "status": "THIS_RUN",
+     "how": "width inside a stage (vectorized kernels now; threads RL-N13) and across stages by projection starts (RL-N4); prediction-correction lattice from 2026-11-24"
+    },
+    "rosenbrock_w_lagged": {
+     "status": "PLAN",
+     "how": "one factorization or one Krylov space for several steps: the eight solves become cheap, the parallel part is the right-hand sides"
+    },
+    "bdf_radau": {
+     "status": "PLAN",
+     "how": "Radau stages decouple by the Butcher transformation into independent complex systems: real stage parallelism"
+    },
+    "explicit_rk": {
+     "status": "PORTED",
+     "how": "ensembles (explicit_ensemble.rs); stages are sequential"
+    },
+    "imex_exponential": {
+     "status": "RESEARCH",
+     "how": "phi-function evaluations for several stages share one Krylov space"
+    },
+    "peer_parallel": {
+     "status": "RESEARCH",
+     "how": "stages are independent by design; RL-N15 measures whether that survives matrix-free solves"
+    }
+   }
+  }
+ ]
+}

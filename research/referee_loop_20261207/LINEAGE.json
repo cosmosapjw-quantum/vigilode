@@ -1,0 +1,225 @@
+{
+ "schema": "vigilode.referee-loop-20261207.lineage.v1",
+ "origin": "RODAS5P takes fewer steps than BDF but pays eight sequential stage solves and a Jacobian per step.",
+ "phases": [
+  {
+   "when": "to 2026-11-24",
+   "branches": "stage-lattice referee, kernel spectral foundation",
+   "mathematics": "stage dependency lattice, two-way banded elimination, FFT-separable stage solves",
+   "ported": [
+    "BandedStagePolicy::{Tight,TwoWay}",
+    "spatial::SeparableStages (rustfft)",
+    "research-gates feature"
+   ]
+  },
+  {
+   "when": "2026-11-26..28",
+   "branches": "m1, m2",
+   "mathematics": "DAE guard, adjoint",
+   "ported": [
+    "dae_evolution.rs",
+    "spatial/adjoint.rs",
+    "terminal_adjoint.rs"
+   ]
+  },
+  {
+   "when": "2026-11-29",
+   "branches": "vr0..vr6 -> tag v0.2.0-scoped-rc2",
+   "mathematics": "release scoping, peer method",
+   "ported": [
+    "selection.rs",
+    "selection/peer.rs"
+   ]
+  },
+  {
+   "when": "2026-11-30",
+   "branches": "v0.3-frg-plan",
+   "mathematics": "FRG: connections, defects, protected observables",
+   "ported": [
+    "frg_connection.rs",
+    "frg_guard.rs",
+    "frg_stage_enclosure.rs",
+    "frg_stage_dual.rs",
+    "frg_inner_budget.rs"
+   ]
+  },
+  {
+   "when": "2026-12-01",
+   "branches": "unified-combination-referee, uc-*",
+   "mathematics": "Cayley transport of stale factors (negative on wall time), sparse direct stage client, W-order",
+   "ported": [
+    "stage_clients/sparse_lu.rs",
+    "VigilODE::solve_sparse"
+   ]
+  },
+  {
+   "when": "2026-12-02..03",
+   "branches": "structured-routing s01-s04, imex-frg, rdi",
+   "mathematics": "structured routing, IMEX with a frozen linear part, bordered low-rank",
+   "ported": [
+    "routing_a1..a3",
+    "imex_rosenbrock.rs",
+    "rdi_bordered_imex.rs",
+    "low_rank_endpoint.rs"
+   ]
+  },
+  {
+   "when": "2026-12-04",
+   "branches": "coevolution waves 01-06",
+   "mathematics": "causal charts, checked periodic structure, composed discrete quintic",
+   "ported": [
+    "evo_wave01..06",
+    "chart_transport.rs",
+    "cofactor_chart.rs",
+    "oscillatory_chart.rs"
+   ]
+  },
+  {
+   "when": "2026-12-05..07",
+   "branches": "release-prep, release-blockers, owner-decisions, adversarial-bench",
+   "mathematics": "gates, immutable pins, adversarial benchmark",
+   "ported": [
+    "verify_immutable_pins.py",
+    "benchmarks/adversarial_v03_exp2"
+   ]
+  },
+  {
+   "when": "2026-12-07",
+   "branches": "vigilode-referee-loop-20261207",
+   "mathematics": "mass-form stage operator, transported-residual reading of inner tolerances, DGKS kernels, stage-2 identity, across-pole stencils",
+   "ported": [
+    "stage_clients/mass_dense.rs",
+    "mass_fast.rs",
+    "mf_coupled.rs",
+    "FastKernelScope",
+    "VigilODE::solve_sparse_dense"
+   ]
+  }
+ ],
+ "themes": [
+  {
+   "theme": "causality",
+   "state": "PORTED",
+   "files": [
+    "crates/vigilode/src/causal_budget.rs",
+    "crates/vigilode-coupled/src/causal.rs",
+    "crates/rodas5p-integrators/src/causal_majorant.rs",
+    "crates/rodas5p-integrators/src/retro_causal.rs"
+   ]
+  },
+  {
+   "theme": "Jacobian-free / derivative-free",
+   "state": "PORTED",
+   "files": [
+    "crates/vigilode/src/fd.rs",
+    "crates/vigilode/src/coloring.rs"
+   ]
+  },
+  {
+   "theme": "matrix-free",
+   "state": "PORTED, extended in this run",
+   "files": [
+    "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+    "crates/rodas5p-krylov/src",
+    "crates/vigilode/src/mf_coupled.rs"
+   ]
+  },
+  {
+   "theme": "Newton-free",
+   "state": "PORTED (Rosenbrock, IMEX Rosenbrock)",
+   "files": [
+    "crates/rodas5p-integrators/src/rodas5p_fast.rs",
+    "crates/rodas5p-integrators/src/imex_rosenbrock.rs"
+   ]
+  },
+  {
+   "theme": "loop parallelization / vectorization",
+   "state": "PARTIAL",
+   "files": [
+    "crates/rodas5p-integrators/src/parallel.rs",
+    "crates/rodas5p-integrators/src/collective_rodas5p.rs",
+    "crates/rodas5p-integrators/src/stage_clients/speculative.rs",
+    "crates/rodas5p-krylov/src/kernels.rs"
+   ],
+   "gap": "no threaded hot path in any measured arm (RL-N13)"
+  },
+  {
+   "theme": "algebraic / singular geometry",
+   "state": "PARTIAL",
+   "files": [
+    "crates/vigilode/src/cofactor_chart.rs",
+    "crates/vigilode/src/polynomial_events.rs",
+    "crates/rodas5p-integrators/src/retro_event_poly.rs",
+    "crates/vigilode/src/dae_evolution.rs"
+   ],
+   "gap": "impasse points of singular pencils are detected as failures, not classified; discriminant-based grazing detection (RL-N6)",
+   "port_plan": "classify the stop at a singular pencil by the rank drop of M/(h gamma) - J and report the fold direction; near-tangency events by an enclosure at the critical point"
+  },
+  {
+   "theme": "ODE dynamical systems",
+   "state": "PARTIAL",
+   "files": [
+    "crates/rodas5p-integrators/src/dopri5_stiffness.rs",
+    "crates/vigilode/src/oscillatory_chart.rs",
+    "crates/vigilode/src/hybrid_automaton.rs",
+    "crates/vigilode/src/margin.rs"
+   ],
+   "gap": "stiffness and oscillation diagnostics exist; no invariant-manifold or contraction-rate estimate feeds the controller",
+   "port_plan": "use the logarithmic-norm estimate of the stage operator (already needed for T5) as the contraction input of the step controller"
+  },
+  {
+   "theme": "symbolic dynamics",
+   "state": "NOT_PORTED (no file evidence)",
+   "port_plan": "itinerary of guard signs over accepted steps as an event-order certificate: the symbol sequence of the hybrid automaton, compared between two tolerances as a mesh-independent regression test; home: crates/vigilode-hybrid"
+  },
+  {
+   "theme": "homotopy",
+   "state": "RESEARCH",
+   "files": [
+    "crates/rodas5p-integrators/src/homotopy.rs",
+    "crates/rodas5p-integrators/src/nonlinear_homotopy.rs",
+    "crates/vigilode-coupled/src/rhs_homotopy.rs",
+    "crates/rodas5p-integrators/src/actual_k_homotopy.rs"
+   ],
+   "gap": "not behind the unified frontend",
+   "port_plan": "consistent initialization for the fast mass route (IDEA_SOLVER_MATRIX.json)"
+  },
+  {
+   "theme": "algebraic topology",
+   "state": "NOT_PORTED (no file evidence)",
+   "port_plan": "degree and winding-number certificates for event sets of two guards (a root of (g1, g2) inside a step cell by the Brouwer degree of the extension on the cell boundary); persistent components of the sign pattern as a grazing detector with a scale; both act on the dense-output polynomial and need RL-N6 first"
+  },
+  {
+   "theme": "Fourier / involution / convolution",
+   "state": "PARTIAL",
+   "files": [
+    "crates/vigilode/src/spatial/separable.rs",
+    "crates/rodas5p-integrators/src/fourier_path_candidate.rs",
+    "crates/vigilode/src/evo_wave04.rs"
+   ],
+   "gap": "r = 1 grids only; the pole involution (theta -> -theta with a shift of pi) is not used",
+   "port_plan": "RL-N8 (across-pole operator: the involution makes the sphere operator block-circulant with pentadiagonal blocks), RL-N9 (tensor diagonalization)"
+  },
+  {
+   "theme": "IMEX for large systems",
+   "state": "PORTED",
+   "files": [
+    "crates/rodas5p-integrators/src/imex_rosenbrock.rs",
+    "crates/rodas5p-integrators/src/imex_exponential_fastlane.rs",
+    "crates/vigilode/src/imex_spatial.rs",
+    "crates/vigilode/src/lawson.rs"
+   ]
+  },
+  {
+   "theme": "mass matrices / DAE",
+   "state": "PORTED, fast route in this run",
+   "files": [
+    "crates/rodas5p-integrators/src/sequential.rs",
+    "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs",
+    "crates/vigilode/src/mass_fast.rs"
+   ],
+   "gap": "dense mass client only (RL-N10)"
+  }
+ ],
+ "caveat": "File existence was checked at the head of this branch. The attribution of files to phases follows branch names and dates and was not re-derived commit by commit."
+}

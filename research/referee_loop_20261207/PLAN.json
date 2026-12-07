@@ -1,0 +1,240 @@
+{
+ "schema": "vigilode.referee-loop-20261207.plan.v1",
+ "base_sha": "6cbc2788e7975228a86835b4252b83546630dccd",
+ "branch": "research/vigilode-referee-loop-20261207",
+ "governance": {
+  "official_release": "HOLD",
+  "original_G0_achieved": false,
+  "production_default_changed": false,
+  "no_wave07": true,
+  "timing_authority": "diagnostic_only",
+  "external_wins_substitute_for_G0": false
+ },
+ "constraints": [
+  "Do not edit hash-pinned files (epoch_v2_source_baseline_contracts, verify_immutable_pins.py) or the frozen benchmark tree benchmarks/adversarial_v03_exp2 and research/vigilode_release/20261206_adversarial_bench.",
+  "No default route, threshold or G0 gate changes; no wave07; no tags or releases.",
+  "Every new behaviour is opt-in and leaves default arithmetic bit for bit.",
+  "Timing is diagnostic; quote same-process ratios and the host state.",
+  "research/LEDGER.jsonl is append-only through the DESIGN.md 13.2 script."
+ ],
+ "owner_decisions": [
+  {
+   "id": "OD-R1",
+   "question": "Register the three opt-in routes (mass-fast, sparse-dense, mf-coupled) as RODAS5P route variants of MethodRegistry?",
+   "default": "no change",
+   "unblocks": [
+    "RL-N2"
+   ]
+  },
+  {
+   "id": "OD-R2",
+   "question": "Open a new source epoch to edit the pinned matrix-free driver, or add a parallel driver file for the transported-residual stop?",
+   "default": "parallel driver file",
+   "unblocks": [
+    "RL-N5"
+   ]
+  },
+  {
+   "id": "OD-R3",
+   "question": "Pre-register a gate for promoting the fast mass route to the default mass route?",
+   "default": "no promotion",
+   "unblocks": [
+    "RL-N11"
+   ]
+  },
+  {
+   "id": "OD-R4",
+   "question": "Adopt a second benchmark identity with cost-equivalent models and corrected counters?",
+   "default": "yes, as a new identity; the frozen one is untouched",
+   "unblocks": [
+    "RL-N12"
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "id": "RL-N1",
+   "title": "Quiet-host re-measurement of the follow-up arms",
+   "type": "measurement",
+   "depends": [],
+   "commands": [
+    "cd benchmarks/referee_20261207/runner && cargo build --profile measurement --offline",
+    "taskset -c 2 target/measurement/referee_bench --fixtures <spec_fixtures.json> --references <REFERENCES.json> CASE:ARM:RTOL ..."
+   ],
+   "acceptance": "load average < 0.5 and the SMT sibling idle; frozen arms within 5% of the frozen record before any follow-up arm is quoted",
+   "kill": "none"
+  },
+  {
+   "id": "RL-N2",
+   "title": "Registry route variants with fallback for the opt-in routes",
+   "type": "code",
+   "depends": [
+    "OD-R1"
+   ],
+   "files": [
+    "crates/vigilode/src/selection/frontend.rs",
+    "crates/vigilode/src/selection.rs"
+   ],
+   "acceptance": "MethodChoice::Auto reaches mass-fast for a mass problem with an explicit Jacobian and falls back with a typed reason otherwise; catalog tests updated in the same change; bitwise equality of each adapter with its direct call",
+   "kill": "a pinned catalog test cannot be satisfied without editing a pinned file"
+  },
+  {
+   "id": "RL-N3",
+   "title": "Reuse-capable stiff leg: Rosenbrock-W of W-order >= 3 or variable-order BDF with Newton reuse",
+   "type": "research+code",
+   "depends": [],
+   "files": [
+    "crates/rodas5p-integrators/src/ (new file under an unpinned module)",
+    "crates/vigilode/src/ (new facade module)"
+   ],
+   "acceptance": "C4-C6 reuse lens within 1.25x of the best external arm on at least 4 of 6 cells at equal error; order verified on Prothero-Robinson and on a lagged Jacobian",
+   "kill": "W-order < 3 in the lagged test, or more than 2x the factorizations of FBDF"
+  },
+  {
+   "id": "RL-N4",
+   "title": "Projection start (Fischer) and stage-2 identity start in the Krylov crate",
+   "type": "code",
+   "depends": [],
+   "files": [
+    "crates/rodas5p-krylov/src/ (new module)"
+   ],
+   "acceptance": "D7 Arnoldi columns per step -20% at equal end-point error (theory experiment: -21..-37%); default arithmetic unchanged without the option",
+   "kill": "less than 10% on D7 and C3"
+  },
+  {
+   "id": "RL-N5",
+   "title": "Transported-residual stop for inexact Rosenbrock stages (WRMS, left-preconditioned)",
+   "type": "research+code",
+   "depends": [
+    "OD-R2"
+   ],
+   "files": [
+    "crates/rodas5p-integrators/src/frg_inner_budget.rs (read)",
+    "new driver file"
+   ],
+   "acceptance": "on the 7-case sweep the end-point error stays within 1.25x of the routed run at every tolerance with at least 30% fewer columns",
+   "kill": "no setting meets both bounds"
+  },
+  {
+   "id": "RL-N6",
+   "title": "Events: interval filter, dyadic exact fallback, certified near-tangency",
+   "type": "code",
+   "depends": [],
+   "files": [
+    "crates/vigilode/src/polynomial_events.rs",
+    "crates/rodas5p-integrators/src/retro_event_poly.rs"
+   ],
+   "acceptance": "E4/E5 polynomial path within 3x of the sampled locator with the same roots; the four E5 double crossings found; a touch event reported for E5 event_a with a declared tolerance",
+   "kill": "the filter decides fewer than 90% of steps on E4"
+  },
+  {
+   "id": "RL-N7",
+   "title": "DOP853 as a registry method",
+   "type": "code",
+   "depends": [],
+   "files": [
+    "crates/vigilode/src/ (new module)"
+   ],
+   "acceptance": "order 8 on a smooth test; A10 within 1.25x of the best external arm at the 1e-8 target",
+   "kill": "none"
+  },
+  {
+   "id": "RL-N8",
+   "title": "Across-pole fourth-order sphere operator and its separable stage client",
+   "type": "code",
+   "depends": [],
+   "files": [
+    "new operator module outside the pinned mol tree"
+   ],
+   "acceptance": "truncation order 4 in the maximum norm on Y10, Y22, Y32; diffusion stages solved with zero Krylov iterations; D4/D5 r=2 error not above r=1",
+   "kill": "order below 3.5 in the maximum norm"
+  },
+  {
+   "id": "RL-N9",
+   "title": "Tensor fast-diagonalization stage client for Cartesian SBP4",
+   "type": "code",
+   "depends": [],
+   "acceptance": "stage solve residual at rounding level for the linear part of D1-D3; as a preconditioner at most 3 columns per solve",
+   "kill": "setup cost above 10 steps of the line preconditioner at n = 1728"
+  },
+  {
+   "id": "RL-N10",
+   "title": "Mass hook for banded and sparse clients (method-of-lines DAEs)",
+   "type": "code",
+   "depends": [],
+   "files": [
+    "crates/rodas5p-integrators/src/stage_clients/sparse_lu.rs",
+    "banded clients"
+   ],
+   "acceptance": "the equivalent-ODE and exact-solution tests of mass_fast_client_contracts.rs on a banded and a sparse mass",
+   "kill": "none"
+  },
+  {
+   "id": "RL-N11",
+   "title": "Promotion gate for the fast mass route",
+   "type": "governance",
+   "depends": [
+    "OD-R3",
+    "RL-N1"
+   ],
+   "acceptance": "pre-registered: identical accepted/rejected steps and errors within 2% on the DAE corpus, zero-allocation contract, no slower than the sequential route on any case",
+   "kill": "any corpus case with a different failure status"
+  },
+  {
+   "id": "RL-N12",
+   "title": "Second benchmark identity: cost-equivalent models, corrected counters, MOL builders exported, prepared_sparse in alloc mode",
+   "type": "benchmark",
+   "depends": [
+    "OD-R4"
+   ],
+   "acceptance": "Rust, Julia and Fortran models of every case within 1.2x per right-hand side; linear_solves equals the driver's solve count",
+   "kill": "none"
+  },
+  {
+   "id": "RL-N13",
+   "title": "Width inside a stage: threaded kernels and operator for n above a threshold",
+   "type": "code",
+   "depends": [
+    "RL-N4"
+   ],
+   "acceptance": "6-thread speedup >= 2 on the D1 12^3 and D7 matrix-free runs with state parity",
+   "kill": "below 1.5"
+  },
+  {
+   "id": "RL-N14",
+   "title": "Lint and test-protocol debt",
+   "type": "hygiene",
+   "depends": [],
+   "acceptance": "rodas5p-krylov clippy-clean on the pinned toolchain; the four allocation-contract binaries listed in CLAUDE.md with --test-threads=1",
+   "kill": "none"
+  },
+  {
+   "id": "RL-N15",
+   "title": "Stage-parallel methods (peer) on six threads",
+   "type": "research",
+   "depends": [],
+   "files": [
+    "crates/vigilode/src/selection/peer.rs"
+   ],
+   "acceptance": ">= 1.5x wall-clock at equal error on a matrix-free case",
+   "kill": "below 1.5"
+  }
+ ],
+ "order": [
+  "RL-N1",
+  "RL-N14",
+  "RL-N4",
+  "RL-N10",
+  "RL-N6",
+  "RL-N7",
+  "RL-N8",
+  "RL-N9",
+  "RL-N5",
+  "RL-N3",
+  "RL-N12",
+  "RL-N2",
+  "RL-N13",
+  "RL-N15",
+  "RL-N11"
+ ]
+}

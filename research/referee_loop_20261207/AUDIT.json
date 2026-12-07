@@ -1,0 +1,233 @@
+{
+ "schema": "vigilode.referee-loop-20261207.audit.v1",
+ "base": {
+  "branch": "research/vigilode-adversarial-bench-20261206",
+  "sha": "a14de2aa",
+  "frozen_bench": "VIGILODE-ADV-BENCH-20261206"
+ },
+ "claim_status_legend": {
+  "D": "derived here",
+  "I": "imported (literature, FRG manuscript, earlier ledger)",
+  "A": "assumed",
+  "T": "tested numerically here",
+  "N": "negative result",
+  "P": "planned, not done",
+  "C": "conjecture",
+  "O": "open"
+ },
+ "production_verdict": {
+  "verdict": "NOT_PRODUCTION",
+  "release": "HOLD (unchanged)",
+  "reasons": [
+   {
+    "id": "V1",
+    "text": "G0 is not achieved and no default route is promoted; every improvement of this run is an opt-in entry.",
+    "status": "I"
+   },
+   {
+    "id": "V2",
+    "text": "The default frontend sends whole problem classes to slow or limited drivers: mass matrices to the sequential research driver, sparse problems with an output grid to a dense LU or to a refusal, JVP problems to a fixed 1e-10 inner tolerance with full restart cycles.",
+    "status": "T"
+   },
+   {
+    "id": "V3",
+    "text": "Method coverage: one explicit pair of order 5(4); no reuse-capable stiff method of order >= 3; events by sampling miss sub-step double roots and the certified path is about 320 times slower.",
+    "status": "T"
+   },
+   {
+    "id": "V4",
+    "text": "Nothing in the measured arms uses more than one thread (6-thread speedup 1.00-1.02 with CPU/wall 0.96).",
+    "status": "T"
+   },
+   {
+    "id": "V5",
+    "text": "Against the best external arm at equal error (lens B) the frozen campaign has 47 wins of 99; losses concentrate in reuse (0/6), MOL (2/20), DAE (now closed by an opt-in route), high-order explicit and matrix-free.",
+    "status": "I"
+   },
+   {
+    "id": "V6",
+    "text": "Engineering debt visible to a user: rodas5p-krylov is not clippy-clean on the pinned toolchain (one large_enum_variant, predates this run); two allocation-contract test binaries (evo_wave04_alloc_contracts, evo_wave06_alloc_contracts) fail in a parallel test run and pass only with --test-threads=1, as their headers require.",
+    "status": "T"
+   }
+  ],
+  "what_is_distinctive": [
+   {
+    "id": "S1",
+    "text": "Guarded drivers with typed refusals and a complete run record per solve.",
+    "status": "I"
+   },
+   {
+    "id": "S2",
+    "text": "W-filtered interior error control of the continuous extension, now also in mass form on the fast driver.",
+    "status": "T"
+   },
+   {
+    "id": "S3",
+    "text": "A transported-residual budget for inexact Rosenbrock stage solves (FRG LIV.D); the sweep of this run shows why a relative residual is the wrong scale (T5). Not yet a result: the driver still uses relative residuals.",
+    "status": "C"
+   },
+   {
+    "id": "S4",
+    "text": "Certified polynomial events: the only VigilODE path, and one of two codes in the campaign, that finds the E5 sub-step double crossings; too slow as implemented.",
+    "status": "T"
+   },
+   {
+    "id": "S5",
+    "text": "Structure-exact stage solves on grids (separable clients) and their r = 2 extension by across-pole stencils and tensor diagonalization (T10).",
+    "status": "P"
+   }
+  ]
+ },
+ "bench_findings": [
+  {
+   "id": "RL-A1",
+   "title": "linear_solves is double counted in the frozen record",
+   "evidence": "benchmarks/adversarial_v03_exp2/rust_runner/src/arms_vigilode.rs work_from_stats: direct_solve_calls + linear_solves",
+   "effect": "direct routes report twice their solves (dense: 18 per attempt for 9)",
+   "status": "T"
+  },
+  {
+   "id": "RL-A2",
+   "title": "E1-E3 ran on the sequential research driver",
+   "evidence": "driver_id rodas5p-sequential-dense-v2; data/e_mass_interleaved_owner_host.tsv",
+   "effect": "same accepted steps and grid errors (one rejected step differs on one of 17 rungs) on the fast client driver, 6.1-9.1 times faster",
+   "status": "T"
+  },
+  {
+   "id": "RL-A3",
+   "title": "C1/C2 Rust model recomputes sin/cos per point per call; Julia and Fortran models hoist them",
+   "evidence": "rust_runner/src/models.rs:287-289,565-567; julia_runner/operators.jl:744-746; fortran_runner/fortran_cases.f90:306-307; perf: 31% sin, 12% cos",
+   "effect": "2.0x (container) and 2.2-2.3x (owner host) on the VigilODE banded arm with bitwise identical states",
+   "status": "T"
+  },
+  {
+   "id": "RL-A4",
+   "title": "C3 sparse arm was endpoint-only by arm configuration",
+   "evidence": "VigilODE::solve_sparse scope; Rodas5p::solve_prepared_sparse already returns dense output",
+   "effect": "sparse direct route with the continuous extension is 4.8-6.0x faster than the dense arm with identical errors and steps",
+   "status": "T"
+  },
+  {
+   "id": "RL-A5",
+   "title": "Matrix-free arms ran the shipped stage-solve policy at inner rtol 1e-10",
+   "evidence": "RoutingOptions::default().matrix_free; MfStageSolvePolicy::Shipped; 40 columns per solve",
+   "effect": "D7: column test 5.0x; coupled tolerance and kernels 8.4x (factor 0.01) to 14.4x (factor 0.1) in total",
+   "status": "T"
+  },
+  {
+   "id": "RL-A6",
+   "title": "Krylov per-column cost is the strict-order kernel",
+   "evidence": "perf D7: 54% two_pass_mgs_into, 14% safe_l2, 20% operator",
+   "effect": "reassociated kernels 1.45-1.63x on the owner host",
+   "status": "T"
+  },
+  {
+   "id": "RL-A7",
+   "title": "Polynomial events spend about 77% in big-rational arithmetic",
+   "evidence": "perf E4 frozen:vigilode_poly_events",
+   "effect": "105-128 ms against 0.13-0.33 ms for the sampled locator",
+   "status": "T"
+  },
+  {
+   "id": "RL-A8",
+   "title": "Timing on the owner host during this run is not quiet",
+   "evidence": "load average 6-13 from unrelated jobs; SMT sibling of core 2 busy",
+   "effect": "only same-process ratios are quoted; absolute after-values are estimates",
+   "status": "T"
+  }
+ ],
+ "failure_map": [
+  {
+   "failure": "E1 3.19-5.24x, E2 2.84-3.31x, E3 3.17-7.58x slower (lens B)",
+   "root_cause": "RL-A2",
+   "fix": "RL-C2/C3 VigilODE::solve_mass_fast",
+   "after": "estimated lens-B 0.35-0.62 (E1), 0.44-0.51 (E2), 1.13/1.16/0.47 (E3)",
+   "state": "FIXED_OPT_IN"
+  },
+  {
+   "failure": "C3 rodas5p_sparse OUTPUT_GRID_UNSUPPORTED x6; dense arm 12x",
+   "root_cause": "RL-A4",
+   "fix": "RL-C5 VigilODE::solve_sparse_dense",
+   "after": "4.8-6.0x faster than the dense arm, grid returned",
+   "state": "FIXED_OPT_IN"
+  },
+  {
+   "failure": "C1/C2 2.20-2.89x slower",
+   "root_cause": "RL-A3 (half), banded back-solves 24-26%",
+   "fix": "bench hygiene RL-N12",
+   "after": "estimated 0.97-1.30 with a hoisted model",
+   "state": "CONFOUND_REMOVED_ESTIMATE"
+  },
+  {
+   "failure": "D7/D6 matrix-free arms 1-27 s",
+   "root_cause": "RL-A5, RL-A6; D6 is ill-conditioned for unpreconditioned Krylov and belongs on the banded route",
+   "fix": "RL-C6/C7 VigilODE::solve_matrix_free_coupled",
+   "after": "D7 8.4-14.4x faster than routed; still 3-5x behind FBDF+GMRES",
+   "state": "IMPROVED_STILL_LOSS"
+  },
+  {
+   "failure": "Suite D MOL 18/20 losses",
+   "root_cause": "RL-A5 (unprec arm), inner tolerance and kernel cost (preconditioned arms), 8 solves per step",
+   "fix": "RL-N4, RL-N5, RL-N8, RL-N9",
+   "after": "not re-measured: the MOL builders are private to the frozen runner",
+   "state": "PLAN"
+  },
+  {
+   "failure": "C4-C6 reuse 0/6",
+   "root_cause": "Rosenbrock refactors every step; W-order 2 forbids lagging (T3)",
+   "fix": "RL-N3",
+   "after": "none",
+   "state": "PLAN"
+  },
+  {
+   "failure": "A10 1.91-3.75x",
+   "root_cause": "order 5 against order 7-8 (T7)",
+   "fix": "RL-N7",
+   "after": "none",
+   "state": "PLAN"
+  },
+  {
+   "failure": "E5 poly events 321x, grazing 0/2, sampled locator misses double roots",
+   "root_cause": "RL-A7; tangency is not decidable by root counting (T6)",
+   "fix": "RL-N6",
+   "after": "none",
+   "state": "PLAN"
+  },
+  {
+   "failure": "6T scaling 1.00-1.02",
+   "root_cause": "no threads in the measured arms",
+   "fix": "RL-N13",
+   "after": "none",
+   "state": "PLAN"
+  },
+  {
+   "failure": "D5_r2 polar transition ring 2x",
+   "root_cause": "low-order closure next to the poles",
+   "fix": "RL-N8",
+   "after": "model computation: across-pole stencils keep order 4",
+   "state": "PLAN_WITH_MODEL_EVIDENCE"
+  },
+  {
+   "failure": "D2/D3 m=24 bilinear interpolation parity bias",
+   "root_cause": "benchmark reference projection",
+   "fix": "RL-N12",
+   "after": "not re-derived",
+   "state": "OPEN"
+  },
+  {
+   "failure": "prepared_sparse UNSUPPORTED in alloc mode; heap 99 KB-4.88 MB",
+   "root_cause": "runner arm gap; workspace sizing",
+   "fix": "RL-N12",
+   "after": "none",
+   "state": "PLAN"
+  }
+ ],
+ "governance": {
+  "official_release": "HOLD",
+  "original_G0_achieved": false,
+  "production_default_changed": false,
+  "no_wave07": true,
+  "timing_authority": "diagnostic_only",
+  "external_wins_substitute_for_G0": false
+ }
+}

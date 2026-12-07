@@ -1,0 +1,96 @@
+VigilODE — coding-agent prompt (referee loop 2026-12-07 follow-up)
+
+Repository: https://github.com/cosmosapjw-quantum/vigilode
+Branch to continue: research/vigilode-referee-loop-20261207 (create a new research/<name>-<date> branch from its head; never push to main, never force-push).
+
+READ FIRST, IN THIS ORDER
+1. CLAUDE.md, AGENTS.md.
+2. research/referee_loop_20261207/PLAN.json        (nodes, acceptance and kill criteria, owner decisions)
+3. research/referee_loop_20261207/AUDIT.json       (verdict, root causes, failure map)
+4. research/referee_loop_20261207/THEORY.md        (T1-T10; claim-status tags D/I/A/T/N/P/C/O)
+5. research/referee_loop_20261207/RUN.json         (what was done, validation, data files)
+Run `python3 research/referee_loop_20261207/verify_run.py` before any edit; it must print status PASS.
+
+STANDING RULES (do not trade against any goal)
+- Governance is unchanged and must stay unchanged: official_release = HOLD, original_G0_achieved = false,
+  production_default_changed = false, no_wave07 = true, timing_authority = diagnostic_only,
+  external_wins_substitute_for_G0 = false. No tags, no releases, no default-route or threshold changes.
+- Hash-pinned files stay byte-identical. Before and after every change run
+    python3 research/vigilode_release/20261206_owner_decisions/scripts/verify_immutable_pins.py      (60/60)
+    cargo test --locked -p rodas5p-integrators --release --test epoch_v2_source_baseline_contracts   (3/3)
+    python3 research/vigilode_release/20261206_adversarial_bench/verify_external_audit.py            (PASS)
+  Pinned among others: crates/vigilode/src/solve.rs, crates/rodas5p-integrators/src/{lib,problem,sequential,
+  rodas5p_matrix_free_fast,output}.rs, crates/rodas5p-integrators/src/mol/**, crates/rodas5p-core/src/{coefficients,
+  norms,work}.rs. New public items of rodas5p-integrators go under an already public module (stage_clients).
+- The frozen benchmark tree (benchmarks/adversarial_v03_exp2, research/vigilode_release/20261206_adversarial_bench)
+  is read-only. New arms go into benchmarks/referee_20261207/runner, which reads the frozen runner as a library.
+- Every new behaviour is opt-in. With the option off, results are bit for bit the old ones, and a test says so.
+- Do not edit by hand: Cargo.lock, rust-toolchain.toml, .claude/**, .github/**, tools/agent_gate.py,
+  research/LEDGER.jsonl (append only through the DESIGN.md 13.2 script).
+- Toolchain 1.94.1 (rust-toolchain.toml). If it cannot be installed, prefix cargo with RUSTUP_TOOLCHAIN=stable and say so
+  in the run record; the lint verdict that counts is the pinned toolchain's.
+- Commands:
+    cargo test --locked -p vigilode --release --test <file_stem>
+    cargo test --locked -p vigilode --release --no-fail-fast            (10-20 min; evo_wave04_alloc_contracts and
+                                                                         evo_wave06_alloc_contracts need -- --test-threads=1)
+    cargo clippy --locked -p vigilode --all-targets --release --no-deps -- -D warnings
+    cargo fmt -p vigilode -- --check
+- Timing: quote same-process ratios (referee_bench runs jobs in order; use two passes and the minimum), state the host
+  load, and never present an estimate as a measurement. Report failures and negative results as they are.
+
+WHAT EXISTS AFTER THIS RUN (all opt-in)
+- VigilODE::solve_mass_fast / solve_mass           crates/vigilode/src/mass_fast.rs, stage_clients/mass_dense.rs
+- VigilODE::solve_sparse_dense                     crates/vigilode/src/unified/mod.rs
+- VigilODE::solve_matrix_free_coupled              crates/vigilode/src/mf_coupled.rs
+- rodas5p_krylov::FastKernelScope                  crates/rodas5p-krylov/src/kernels.rs
+- StageLinearSystem::stage_mass (defaulted hook)   crates/rodas5p-integrators/src/client_stage.rs
+- referee_bench arms: frozen:<arm>, mass_protected, mass_fast, mass_fast_off, sparse_endpoint, sparse_dense,
+  sparse_dense_api, mf_shipped, mf_tested, mf_doubling, mf_lin=<rtol>, mfc=<factor>, mfc_strict=<factor>,
+  banded_hoisted, dense, dense_off.
+
+TASKS, IN THE ORDER OF PLAN.json "order". One node per session. For each node: restate its acceptance and kill
+criteria, write the failing test first, implement the smallest change, run the three pin checks, the node's tests,
+clippy and fmt, measure with referee_bench where the node names a case, and append a result block to a new
+research/<branch-name>/RUN.json (do not rewrite this run's files).
+
+  RL-N1   Quiet-host re-measurement of every follow-up arm (load < 0.5, SMT sibling idle; first show that frozen arms
+          reproduce the frozen record within 5%).
+  RL-N14  rodas5p-krylov clippy debt (gmres_into_triggered.rs ProjectionBuffer) and the --test-threads=1 list in CLAUDE.md
+          (CLAUDE.md is protected: propose the text, do not edit it).
+  RL-N4   Projection start (Fischer) and the stage-2 identity start x0 = (1 - a21) u1 in rodas5p-krylov, keyed on
+          "same W". Accept: D7 Arnoldi columns per step -20% at equal end-point error. Kill: < 10% on D7 and C3.
+  RL-N10  stage_mass for the banded and sparse clients; reuse tests/mass_fast_client_contracts.rs patterns.
+  RL-N6   Events: floating-point interval filter, dyadic exact fallback (no GCD), near-tangency with a declared tolerance.
+          Accept: E4/E5 polynomial path within 3x of the sampled locator with the same roots; the four E5 double
+          crossings found.
+  RL-N7   DOP853 with its 7th-order extension as a new facade module and (after OD-R1) a registry method.
+          Accept: order 8 on a smooth test; A10 within 1.25x of the best external arm at the 1e-8 target.
+  RL-N8   Across-pole fourth-order sphere operator (ghost ring -1-k = ring k shifted by pi in longitude; even nlon)
+          outside the pinned mol tree, with a separable client (DFT in longitude, pentadiagonal per mode).
+          Accept: order 4 in the maximum norm on Y10, Y22, Y32; zero Krylov iterations on diffusion stages.
+  RL-N9   Tensor fast-diagonalization client for Cartesian SBP4.
+  RL-N5   Transported-residual stop (WRMS norm of the left-preconditioned residual) in a new driver file; needs OD-R2.
+          Accept on the 7-case sweep (data/inner_tolerance_sweep.jsonl layout): error within 1.25x of the routed run
+          at every tolerance with >= 30% fewer columns.
+  RL-N3   Reuse-capable stiff leg (Rosenbrock-W of W-order >= 3, or variable-order BDF with Newton reuse).
+          Accept: C4-C6 reuse lens within 1.25x of the best external arm on >= 4 of 6 cells.
+  RL-N12  Second benchmark identity (new directory, new id): cost-equivalent models in every language, linear_solves
+          equal to the driver's solve count, MOL problem builders exported, prepared_sparse in alloc mode.
+  RL-N2   Registry route variants with typed fallback for the three opt-in routes; needs OD-R1.
+  RL-N13  Threads inside the kernels and the operator above a size threshold. Kill: 6-thread speedup < 1.5.
+  RL-N15  Peer method on six threads. Kill: < 1.5x at equal error.
+  RL-N11  Promotion gate for the fast mass route; needs OD-R3 and RL-N1. Do not promote without the owner's decision.
+
+OWNER DECISIONS YOU MUST NOT TAKE YOURSELF: OD-R1..OD-R4 in PLAN.json. If a node is blocked by one, stop that node,
+record the block, and take the next unblocked node.
+
+STOP RULES
+- The same failure twice: stop retrying, record the blocker with the command and its output.
+- A pin check fails: revert your change to the pinned file; do not regenerate a pin.
+- A kill criterion is met: record the negative result with its numbers and close the node as N.
+- Anything that would change a default, a gate or the frozen benchmark: stop and ask.
+
+DELIVERABLE PER SESSION
+A commit on the research branch (message ends with the attribution lines your session provides), pushed, with the
+remote SHA read back; a RUN.json block with commands, counts, ratios, host state and the claim status of every
+statement; and a three-line summary: what changed, what the numbers are, what is still open.

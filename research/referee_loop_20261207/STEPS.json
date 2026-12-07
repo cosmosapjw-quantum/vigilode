@@ -1,0 +1,210 @@
+{
+ "schema": "vigilode.referee-loop-20261207.steps.v1",
+ "claim_status_legend": {
+  "D": "derived here",
+  "I": "imported (literature, FRG manuscript, earlier ledger)",
+  "A": "assumed",
+  "T": "tested numerically here",
+  "N": "negative result",
+  "P": "planned, not done",
+  "C": "conjecture",
+  "O": "open"
+ },
+ "theory": [
+  {
+   "id": "T1",
+   "title": "Cost identifiability of the frozen campaign",
+   "status": "DONE",
+   "claims": "T",
+   "doc": "THEORY.md#t1"
+  },
+  {
+   "id": "T2",
+   "title": "Mass-form RODAS5P on the fast driver: invariance, index-1 limit, W-filtered estimate",
+   "status": "DONE",
+   "claims": "D,I,T",
+   "doc": "THEORY.md#t2"
+  },
+  {
+   "id": "T3",
+   "title": "Rosenbrock against BDF under factorization reuse",
+   "status": "DONE",
+   "claims": "D,T,N,P",
+   "doc": "THEORY.md#t3"
+  },
+  {
+   "id": "T4",
+   "title": "All-shift closure, stage-2 identity, projection starts",
+   "status": "DONE",
+   "claims": "I,D,T,P",
+   "doc": "THEORY.md#t4",
+   "mathharness": [
+    "C568a82cc9d",
+    "C01f5bcf92c"
+   ]
+  },
+  {
+   "id": "T5",
+   "title": "Inner tolerance of a Rosenbrock stage solve: transported residual",
+   "status": "DONE",
+   "claims": "D,I,T,P",
+   "doc": "THEORY.md#t5",
+   "mathharness": [
+    "Cb8262783ad"
+   ],
+   "data": "data/inner_tolerance_sweep.jsonl"
+  },
+  {
+   "id": "T6",
+   "title": "Events: dyadic exactness and near-tangency",
+   "status": "DONE",
+   "claims": "T,D,P",
+   "doc": "THEORY.md#t6"
+  },
+  {
+   "id": "T7",
+   "title": "Explicit order gap",
+   "status": "DONE",
+   "claims": "T,I,P",
+   "doc": "THEORY.md#t7"
+  },
+  {
+   "id": "T8",
+   "title": "The eight sequential stages: no decoupling, where width exists",
+   "status": "DONE",
+   "claims": "D,T",
+   "doc": "THEORY.md#t8"
+  },
+  {
+   "id": "T9",
+   "title": "Original ideas across solver families",
+   "status": "DONE",
+   "claims": "D",
+   "doc": "IDEA_SOLVER_MATRIX.json"
+  },
+  {
+   "id": "T10",
+   "title": "Sphere, 2D, 3D: across-pole stencils, separable and tensor stage solves",
+   "status": "DONE",
+   "claims": "T,D,P,O",
+   "doc": "THEORY.md#t10"
+  }
+ ],
+ "coding": [
+  {
+   "id": "C1",
+   "title": "Follow-up runner on the frozen cases (frozen runner read as a library)",
+   "status": "DONE",
+   "files": [
+    "benchmarks/referee_20261207/runner"
+   ]
+  },
+  {
+   "id": "C2",
+   "title": "Mass-form stage operator on the fast client driver; MassDenseLuClient",
+   "status": "DONE",
+   "files": [
+    "crates/rodas5p-integrators/src/client_stage.rs",
+    "crates/rodas5p-integrators/src/rodas5p_fast.rs",
+    "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs",
+    "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs"
+   ],
+   "tests": [
+    "crates/rodas5p-integrators/tests/mass_fast_client_contracts.rs (6)",
+    "mass_dense unit tests (3)"
+   ],
+   "mutation_check": "removing the stage mass term fails 4 tests; removing the interior mass defect fails 2"
+  },
+  {
+   "id": "C3",
+   "title": "Facade mass route with fallback frontend",
+   "status": "DONE",
+   "files": [
+    "crates/vigilode/src/mass_fast.rs",
+    "crates/vigilode/src/unified/mod.rs"
+   ],
+   "api": [
+    "VigilODE::solve_mass_fast",
+    "VigilODE::solve_mass"
+   ],
+   "tests": [
+    "crates/vigilode/tests/mass_fast_contracts.rs (4)"
+   ]
+  },
+  {
+   "id": "C4",
+   "title": "E1-E3 before/after",
+   "status": "DONE",
+   "result": "same accepted steps on all 17 rungs, same rejected steps on 16 (E3 at 1e-8: 155 against 156), grid errors within 1.4%; 8.2-9.1x (E1), 6.4-7.1x (E2), 6.1-6.9x (E3)",
+   "data": "data/e_mass_interleaved_owner_host.tsv"
+  },
+  {
+   "id": "C5",
+   "title": "Sparse direct route with dense output",
+   "status": "DONE",
+   "files": [
+    "crates/vigilode/src/unified/mod.rs"
+   ],
+   "api": [
+    "VigilODE::solve_sparse_dense"
+   ],
+   "tests": [
+    "crates/vigilode/tests/sparse_dense_frontend_contracts.rs (2)"
+   ],
+   "result": "C3: 4.8-6.0x faster than the dense arm, identical errors and steps"
+  },
+  {
+   "id": "C6",
+   "title": "Scoped reassociated Krylov kernels",
+   "status": "DONE",
+   "files": [
+    "crates/rodas5p-krylov/src/kernels.rs",
+    "crates/rodas5p-krylov/src/gmres_staged.rs",
+    "crates/rodas5p-krylov/src/gmres_into.rs",
+    "crates/rodas5p-krylov/src/lib.rs"
+   ],
+   "api": [
+    "rodas5p_krylov::FastKernelScope"
+   ],
+   "tests": [
+    "kernels::fast_kernel_tests (4)"
+   ],
+   "result": "D7: 1.45-1.63x; default kernels bit for bit"
+  },
+  {
+   "id": "C7",
+   "title": "Tolerance-coupled matrix-free entry",
+   "status": "DONE",
+   "files": [
+    "crates/vigilode/src/mf_coupled.rs",
+    "crates/vigilode/src/unified/mod.rs"
+   ],
+   "api": [
+    "VigilODE::solve_matrix_free_coupled",
+    "vigilode::mf_coupled::MfCoupledOptions"
+   ],
+   "tests": [
+    "crates/vigilode/tests/mf_coupled_contracts.rs (3)"
+   ],
+   "result": "D7 rtol 1e-6: 8.4x (factor 0.01) and 14.4x (factor 0.1) against the routed run"
+  },
+  {
+   "id": "C8",
+   "title": "Audit arms: corrected counters, hoisted C1/C2 model",
+   "status": "DONE",
+   "result": "bitwise identical states; 2.2-2.3x on the owner host"
+  },
+  {
+   "id": "C9",
+   "title": "One frontend: opt-in entries on VigilODE with typed fallback; registry registration",
+   "status": "PARTIAL",
+   "done": "four entries on VigilODE; IDEA_SOLVER_MATRIX.json and LINEAGE.json",
+   "not_done": "MethodRegistry route variants (RL-N2): the catalog is covered by pinned tests"
+  },
+  {
+   "id": "C10",
+   "title": "Validation",
+   "status": "SEE validation block"
+  }
+ ]
+}

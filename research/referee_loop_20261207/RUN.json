@@ -1,0 +1,183 @@
+{
+ "schema": "vigilode.referee-loop-20261207.run.v1",
+ "date": "2026-12-07",
+ "request": "Referee-version theory/coding loop on the latest code: audit, production verdict, 10 theory and 10 coding steps, local fixes, machine-readable plan, coding-agent prompt.",
+ "base": {
+  "branch": "research/vigilode-adversarial-bench-20261206",
+  "sha": "a14de2aa",
+  "note": "one commit after the user-stated 85f3387c (packaging of raw evidence)"
+ },
+ "branch": "research/vigilode-referee-loop-20261207",
+ "code_head": "6cbc2788e7975228a86835b4252b83546630dccd",
+ "commits": [
+  "6cbc2788 research(referee-loop): explicit unordered comparison in the DGKS test (clippy)",
+  "04335b13 research(referee-loop): conservative default inner factor 0.01 with the sweep data; MathHarness ledger",
+  "8203354c research(referee-loop): scoped fast Krylov kernels, tolerance-coupled matrix-free entry (RL-C6/C7), audit arms",
+  "41e7676d research(referee-loop): sparse direct route with dense output (RL-C5), runner arms",
+  "327190a3 research(referee-loop): mass-form fast client route (RL-C1..C3), follow-up runner"
+ ],
+ "governance": {
+  "official_release": "HOLD",
+  "original_G0_achieved": false,
+  "production_default_changed": false,
+  "no_wave07": true,
+  "timing_authority": "diagnostic_only",
+  "external_wins_substitute_for_G0": false
+ },
+ "hosts": {
+  "container": "cloud workspace, 2 cores, toolchain stable (the pinned 1.94.1 is not installable there)",
+  "owner_host": "/home/cosmosapjw/claude-science, Ryzen 9 5900X, toolchain 1.94.1 (pinned); shared with unrelated jobs during this run (load 6-13, later higher)"
+ },
+ "headline": {
+  "mass_speedup_range": {
+   "E1": [
+    8.246317856641884,
+    9.058193387814798
+   ],
+   "E2": [
+    6.4486551105797965,
+    7.07774651833347
+   ],
+   "E3": [
+    6.0866092980643325,
+    6.937959427356061
+   ]
+  },
+  "mass_error_max_relative_difference": 0.013925925925925897,
+  "c1_frozen_over_hoisted": [
+   2.267853094536387,
+   2.324886038785444
+  ],
+  "c2_frozen_over_hoisted": [
+   2.2221454213025935,
+   2.277759574427076
+  ],
+  "c3_dense_over_sparse_dense": [
+   4.780589581370306,
+   6.03492954291059
+  ],
+  "d7_strict_over_fast_kernels": [
+   1.4548709172724914,
+   1.632675999848979
+  ],
+  "d7_shipped_over_tested": 5.031483383131665,
+  "d7_shipped_over_coupled_0.01": 8.423388923878381,
+  "d7_shipped_over_coupled_0.1": 14.44100069255038,
+  "paired_arms_same_error_and_steps": true,
+  "inner_tolerance_sweep": {
+   "0.01@0.0001": {
+    "max_error_ratio": 2.680220299044241,
+    "median_column_saving": 0.23534303534303536
+   },
+   "0.01@1e-06": {
+    "max_error_ratio": 1.1778381492087568,
+    "median_column_saving": 0.19475173655775657
+   },
+   "0.01@1e-08": {
+    "max_error_ratio": 1.0,
+    "median_column_saving": 0.0
+   },
+   "0.1@0.0001": {
+    "max_error_ratio": 6.597418195069241,
+    "median_column_saving": 0.3247721623860812
+   },
+   "0.1@1e-06": {
+    "max_error_ratio": 1.783198501268492,
+    "median_column_saving": 0.2868536146128119
+   },
+   "0.1@1e-08": {
+    "max_error_ratio": 1.0144543275301785,
+    "median_column_saving": 0.08075182735816222
+   },
+   "1@0.0001": {
+    "max_error_ratio": 35.308208751311376,
+    "median_column_saving": 0.43496271748135873
+   },
+   "1@1e-06": {
+    "max_error_ratio": 9.269318561353208,
+    "median_column_saving": 0.3904440154440154
+   },
+   "1@1e-08": {
+    "max_error_ratio": 5.890053435704014,
+    "median_column_saving": 0.18642211880646042
+   }
+  },
+  "inner_tolerance_sweep_runs": 84
+ },
+ "headline_notes": {
+  "ratios": "same-process timing ratios on the owner host; minimum of 14 samples for the follow-up arms, median of 7 for the mass arms",
+  "lens_b_after": "estimates only: frozen quiet-host time divided by the measured ratio (AUDIT.json failure_map)",
+  "theory_experiments": "T4 projection start: Arnoldi columns of one D7 step 41->26, 74->53, 175->139 at h = 0.002, 0.01, 0.05; T10 across-pole stencil: order 4.00 (L2 and max) against 3 and 2 for a second-order polar closure; both computed in the analysis kernel from the tableau snapshot and a model operator, not stored as data files"
+ },
+ "profiles_owner_host": {
+  "D7 mf column-tested": "54.3% two_pass_mgs_into, 14.5% safe_l2, 16.1% model JVP, 3.9% shifted operator",
+  "C1 frozen banded": "31.2% sin, 12.2% cos, 12.4% model rhs, 24.4% band solve, 2.2% band factor",
+  "C2 frozen banded": "30.9% sin, 10.9% cos, 13.2% model rhs, 25.7% band solve",
+  "C4 frozen sparse": "about 60% sparse numeric factorization, about 9% solves",
+  "E3 mass_fast": "22.7% stage loop, 21.3% LU solve, 6.0% LU factor, 5.8% model rhs",
+  "E4 frozen poly events": "about 77% num_bigint (GCD, shifts, subtraction)"
+ },
+ "mathharness": {
+  "version": "mathharness-general 3.1.0",
+  "selftest": "PASS (33)",
+  "selftest3": "PASS (16)",
+  "protected_verify": "PASS (53 files)",
+  "backends": [
+   "scipy",
+   "sympy",
+   "z3"
+  ],
+  "ledger_verify": "ok, 6 claims",
+  "claims": {
+   "Cb8262783ad": "PROVED_EXACT_CERTIFICATE",
+   "C568a82cc9d": "PROVED_EXACT_CERTIFICATE",
+   "C01f5bcf92c": "PROVED_EXACT_CERTIFICATE",
+   "C13934ded5f": "TESTED",
+   "Cc8b4aabebb": "TESTED",
+   "Cc50e40dced": "TESTED"
+  },
+  "meaning": {
+   "Cb8262783ad": "guard numerator identity (T5)",
+   "C568a82cc9d": "stage-2 identity, scalar form (T4)",
+   "C01f5bcf92c": "stage shift identity, scalar form (T4)",
+   "C13934ded5f": "conditional guard inequality: no counterexample, proof search open",
+   "Cc8b4aabebb": "stage-2 identity stated with a hypothesis: no counterexample, proof search open",
+   "Cc50e40dced": "Amdahl monotonicity: no counterexample, proof search open"
+  }
+ },
+ "new_public_api": [
+  "rodas5p_integrators::StageLinearSystem::stage_mass (defaulted)",
+  "rodas5p_integrators::stage_clients::{MassDenseLuClient, StageMass, MASS_DENSE_LU_CLIENT_ID}",
+  "rodas5p_krylov::{FastKernelScope, fast_kernels_enabled}",
+  "vigilode::mass_fast::{MassFastRefusal, ENTRY_MASS_FAST_*}",
+  "vigilode::mf_coupled::{MfCoupledOptions, ENTRY_MF_COUPLED, MF_COUPLED_INNER_RTOL_MIN, MF_COUPLED_INNER_RTOL_MAX}",
+  "vigilode::VigilODE::{solve_mass_fast, solve_mass, solve_sparse_dense, solve_matrix_free_coupled}"
+ ],
+ "new_tests": {
+  "crates/rodas5p-integrators/tests/mass_fast_client_contracts.rs": 6,
+  "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs (unit)": 3,
+  "crates/rodas5p-krylov/src/kernels.rs (unit)": 4,
+  "crates/vigilode/tests/mass_fast_contracts.rs": 4,
+  "crates/vigilode/tests/sparse_dense_frontend_contracts.rs": 2,
+  "crates/vigilode/tests/mf_coupled_contracts.rs": 3
+ },
+ "validation": {
+  "state": "pending"
+ },
+ "data_files": {
+  "data/e_mass_interleaved_owner_host.tsv": "13a91fa1c2e9a1e813829acae5f8af977e486b8fc8dffc58def2c0dc8ff50489",
+  "data/followup_abab_owner_host.tsv": "a9f377bf017faba354ef63c3f293f75159ece5ade3ae3437d29cb07a35f0b003",
+  "data/inner_tolerance_sweep.jsonl": "9c902a7a86d45ea754b05bc4fff0767217bc66a6efadfe068d58fba05fb8bfc4",
+  "mathharness/ledger/ledger.json": "f9975b03712fc399fee224e23a824ff53e70bac3da2bf0ec27599d0f5e366ad6"
+ },
+ "not_done": [
+  "DOP853 (RL-N7)",
+  "event filter and dyadic arithmetic (RL-N6)",
+  "projection starts (RL-N4)",
+  "transported-residual stop (RL-N5)",
+  "registry registration (RL-N2)",
+  "MOL (D1-D5) re-measurement: builders are private to the frozen runner (RL-N12)",
+  "quiet-host timing (RL-N1)",
+  "threads (RL-N13)"
+ ]
+}
