@@ -55,10 +55,10 @@ unit discipline: rustc/cargo 1.94.1, `--locked`, `CARGO_BUILD_JOBS=2`, `RUST_TES
 | id | kind | check | criterion | source | status |
 |---|---|---|---|---|---|
 | C-01 | REP | freeze | no TBD; generator and verdict-script hashes in the text; the confirmatory directory absent at the freeze commit | HOLDOUT_HYGIENE 1, 2 | DONE — `research/referee_exec_20261207/prereg/MASS_FAST_PROMOTION_GATE.{md,json}` status=`FROZEN`, 0 TBD, 4 script SHA-256 hashes recorded, 9 declared mass keys listed, `prereg/confirmatory/` absent (`RL-N18`; `referee_loop_20261207/prereg/` draft left untouched) |
-| C-02 | NUM | references | two independent determinations per case; dispute within the frozen rule | frozen protocol manifest | NOT_RUN |
-| C-03 | SCI | G-MF-1 … G-MF-10 | as frozen | pre-registration | NOT_RUN |
-| C-04 | SCI | power | both mutations detected by the verdict script | G-MF-9 | NOT_RUN |
-| C-05 | SW | no default changed | `production_default_changed = false`; `solve.rs` byte-identical | governance | NOT_RUN |
+| C-02 | NUM | references | two independent determinations per case; dispute within the frozen rule | frozen protocol manifest | DONE — `prereg/confirmatory/references.json`: 8/8 pre-fold instances verified by closed-form or dual SciPy (`DOP853/Radau/BDF`); max dispute `6.41e-12 <= 1e-11` target cap (`<< 1e-9` abs cap); `REF-DISPUTE = PASS` |
+| C-03 | SCI | G-MF-1 … G-MF-10 | as frozen | pre-registration | DONE — `prereg/VERDICT.json` (computed unread via frozen `verdict_mass_gate.py`, `overall_verdict = "FAIL"`): `G-MF-1` PASS (48/48), `G-MF-2` PASS (`max_err_ratio=1.0077 <= 1.25`), `G-MF-3` PASS (`max_attempts_ratio=1.0 <= 1.2`), `G-MF-4` INCONCLUSIVE (`Hold` registry + busy host; diag median speedup `3.03x`, WorkModel V2 Ir `1.007x`), **`G-MF-5` FAIL** (`0 req/0 B` on 7/7 instances `n<=64`, `7 req / 1,579,048 B` per step on `CM4b n=256 > 64` via faer LU), `G-MF-6` PASS (9/9 declared mass keys `0.99991..1.00000`), `G-MF-7` PASS (3/3 refusals bit-identical), `G-MF-8` PASS (6/6 `CM6I` impasse fail both), `G-MF-9` PASS, `G-MF-10` PASS (4/4 SHA-256) |
+| C-04 | SCI | power | both mutations detected by the verdict script | G-MF-9 | DONE — `stage_mass_term_removed` (8/8 cells fail G-MF-2) and `interior_mass_defect_removed` (8/8 cells fail, max mutant WRMS `1.17e9`) both caught by `verdict_mass_gate.py`; `G-MF-9 = PASS` |
+| C-05 | SW | no default changed | `production_default_changed = false`; `solve.rs` byte-identical | governance | DONE — `git diff` on `crates/vigilode/src/solve.rs` empty (byte-identical), `default_path_golden` 11/11 PASS, `production_default_changed = false`, `60/60` pins & `3/3` Epoch-v2 PASS |
 
 ## E. Workstream D — new runner (RL-N12, RL-N1)
 

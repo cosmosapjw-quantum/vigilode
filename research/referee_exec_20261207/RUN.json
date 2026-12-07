@@ -433,6 +433,77 @@
         }
       ],
       "data_files": {}
+    },
+    {
+      "node_id": "RL-N11",
+      "order_index": 8,
+      "timestamp_utc": "2026-12-07T14:07:54.130337+00:00",
+      "verdict": "FAIL",
+      "freeze_commit_sha": "19cdeea323d48cd607d62128404ee9d1a8ab10ac",
+      "owner_decision": "OD-R3 (\uc0ac\uc804 \ub4f1\ub85d) + Q4-Q6 verbatim approval",
+      "contract_restated": [
+        "Execute frozen PREREG-RL-N11-MASS-FAST-DEFAULT-20261207 without altering any frozen script/threshold, computing VERDICT.json unread via committed verdict_mass_gate.py (HOLDOUT_HYGIENE G-MF-10).",
+        "No default route changes: crates/vigilode/src/solve.rs stays byte-identical and production_default_changed stays false."
+      ],
+      "acceptance_restated": "C-02..C-05 complete: dual references verified, G-MF-1..G-MF-10 & REF-DISPUTE reported honestly per frozen verdict script, both mutations caught, solve.rs untouched.",
+      "kill_restated": "As frozen in PREREG-RL-N11-MASS-FAST-DEFAULT-20261207; FAIL triggered on G-MF-5 at n=256 > RODAS5P_FAST_SMALL_LU_MAX=64 (faer LuFactorization::new allocates per factorization) and G-MF-4 INCONCLUSIVE under Q5 (0 Admissible timing_authority_registry entries + busy host).",
+      "commands": [
+        "python3 research/referee_exec_20261207/prereg/generate_confirmatory_corpus.py --output research/referee_exec_20261207/prereg/confirmatory/corpus.json",
+        "/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench/ext_env/py_venv/bin/python research/referee_exec_20261207/prereg/generate_references.py --corpus research/referee_exec_20261207/prereg/confirmatory/corpus.json --output research/referee_exec_20261207/prereg/confirmatory/references.json",
+        "CARGO_BUILD_JOBS=2 cargo clippy --manifest-path benchmarks/adversarial_r2/rust_runner/Cargo.toml --locked --offline --bin rl_n11_mass_gate --profile measurement -- -D warnings",
+        "RAYON_NUM_THREADS=1 taskset -c 2 benchmarks/adversarial_r2/rust_runner/target/measurement/rl_n11_mass_gate",
+        "python3 research/referee_exec_20261207/prereg/verdict_mass_gate.py --prereg research/referee_exec_20261207/prereg/MASS_FAST_PROMOTION_GATE.json --runs research/referee_exec_20261207/prereg/confirmatory/CONFIRMATORY_RUNS.jsonl --output research/referee_exec_20261207/prereg/VERDICT.json",
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p vigilode --release --test default_path_golden"
+      ],
+      "counts": {
+        "pre_fold_cells": 48,
+        "impasse_cells": 6,
+        "g_mf_1_mismatches": 0,
+        "g_mf_2_violations": 0,
+        "g_mf_3_violations": 0,
+        "g_mf_5_zero_alloc_instances_le_64": 7,
+        "g_mf_5_allocating_instances_gt_64": 1,
+        "g_mf_5_cm4b_n256_alloc_requests_per_step": 7,
+        "g_mf_5_cm4b_n256_alloc_bytes_per_step": 1579048,
+        "g_mf_6_declared_mass_keys_passed": 9,
+        "default_path_golden_tests_passed": 11,
+        "g_mf_7_refusals_bit_identical": 3,
+        "g_mf_8_impasse_both_failed": 6,
+        "g_mf_9_mut1_failing_cells": 8,
+        "g_mf_9_mut2_failing_cells": 8,
+        "g_mf_10_hashes_verified": 4
+      },
+      "ratios": {
+        "max_reference_dispute": 6.407874231229016e-12,
+        "g_mf_2_max_err_ratio": 1.0076721130019857,
+        "g_mf_3_max_attempts_ratio": 1.0,
+        "g_mf_4_diagnostic_median_wall_speedup": 3.033380602479893,
+        "g_mf_4_diagnostic_lcl95_wall_speedup": 2.753647260595261,
+        "g_mf_4_work_model_v2_median_ir_ratio": 1.0070457114922058
+      },
+      "host_state": {
+        "loadavg": "1.93 5.24 11.45 3/4855 1021312",
+        "compiled_timing_authority_status": "Hold",
+        "host_quiet_admissible": false
+      },
+      "pin_checks": {
+        "verify_immutable_pins": "60/60",
+        "epoch_v2_source_baseline_contracts": "3/3",
+        "solve_rs_byte_identical": true
+      },
+      "claims": [
+        {
+          "id": "RL-N11-C1",
+          "statement": "Under frozen PREREG-RL-N11-MASS-FAST-DEFAULT-20261207 (computed unread by committed verdict_mass_gate.py), overall_verdict is FAIL: G-MF-1/2/3/6/7/8/9/10 and REF-DISPUTE all PASS (48/48 status parity, max err ratio 1.0077 <= 1.25, max attempts ratio 1.00 <= 1.2, 9/9 golden mass keys, 3/3 refusals bit-identical, 6/6 impasse fail both, 8/8+8/8 mutation power, 6.41e-12 max ref dispute), G-MF-4 is INCONCLUSIVE (Hold timing authority + busy host; diagnostic median wall speedup 3.03x), and G-MF-5 FAILS strictly at CM4b n=256 > 64 (7 requests / 1,579,048 B per steady step via faer LU; all 7 cases n<=64 allocate 0 requests / 0 B). solve.rs is byte-identical and production_default_changed remains false.",
+          "status": "N"
+        }
+      ],
+      "data_files": {
+        "research/referee_exec_20261207/prereg/VERDICT.json": "899859f438f23b1fd9689ade435ffffe17c069d3b5dea16fa02919b1bc7dcfcb",
+        "research/referee_exec_20261207/prereg/confirmatory/CONFIRMATORY_RUNS.jsonl": "21ffc7159e53b0a34450cb0d7dbdba182ad6541a9eec395e48f089268c5b1a4a",
+        "research/referee_exec_20261207/prereg/confirmatory/corpus.json": "152930fdcdbddb1d33b1ce54e1475e2cbf796c16ca1889745f2e947d36fce6cd",
+        "research/referee_exec_20261207/prereg/confirmatory/references.json": "32d8133fe191e7faac5296c28c8e236dcdbae231eb189242b55de591fd7b66db"
+      }
     }
   ]
 }
