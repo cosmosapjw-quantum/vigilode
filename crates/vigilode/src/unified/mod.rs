@@ -283,6 +283,43 @@ impl VigilODE {
         crate::Rodas5p::solve_sparse_direct(problem, span, y0, options, path)
     }
 
+    /// [`Self::solve_sparse`] with the continuous extension: the sparse direct stage client
+    /// on the fast client-dense driver (referee loop 2026-12-07, node RL-C5).
+    ///
+    /// [`Self::solve_sparse`] is scoped to endpoint output; the prepared-client route
+    /// ([`crate::Rodas5p::solve_prepared_sparse`]) already returns dense output under
+    /// [`crate::InteriorError::WFilteredEnforce`] or [`crate::InteriorError::Off`]. This entry
+    /// builds the client from the problem's declared pattern and calls that route, so that a
+    /// sparse problem with an output grid does not fall back to a dense `n x n` LU. The
+    /// declaration contract of [`Self::solve_sparse`] applies unchanged (a true structural
+    /// pattern and a correct linear JVP). `Solution::at` evaluates the extension;
+    /// `stats.driver_work` is [`crate::DriverWork::SparseClientDense`] under the interior
+    /// control. Nothing selects this by default.
+    pub fn solve_sparse_dense(
+        problem: &Problem,
+        span: (f64, f64),
+        y0: &[f64],
+        options: &crate::Options,
+        path: SparseLuPath,
+    ) -> Result<crate::Solution, SolveError> {
+        use rodas5p_integrators::stage_clients::{
+            SparseLuStageClient, assembly::SparsityPattern as ClientPattern,
+        };
+        let crate::Jacobian::SparseJvp { pattern, .. } = &problem.jacobian else {
+            return Err(SolveError::Unsupported(
+                crate::Unsupported::SparsePolicyRequiresSparsePattern,
+            ));
+        };
+        let n = problem.dimension;
+        let rows: Vec<Vec<usize>> = (0..n).map(|i| pattern.row(i).to_vec()).collect();
+        let client_pattern = ClientPattern::from_rows(n, &rows)
+            .map_err(|e| SolveError::InvalidInput(e.to_string()))?;
+        let client = SparseLuStageClient::with_path(&client_pattern, path)
+            .map_err(|e| SolveError::Driver(e.to_string()))?;
+        crate::Rodas5p::solve_prepared_sparse(problem, span, y0, options, client)
+            .map(|(solution, _client)| solution)
+    }
+
     /// Explicit compressed-JVP seed plan for the same protected sparse
     /// driver as solve_sparse. The caller declares true structural sparsity
     /// and a deterministic exact linear JVP; the seed plan is checked against

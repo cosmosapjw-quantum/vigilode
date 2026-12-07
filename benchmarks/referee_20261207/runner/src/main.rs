@@ -20,6 +20,10 @@
 //!   mf_shipped | mf_tested | mf_doubling
 //!                       VigilODE::solve_matrix_free with the named stage-solve policy
 //!   dense | dense_off   Rodas5p::solve with a dense Jacobian (regression probes)
+//!   sparse_dense_api    VigilODE::solve_sparse_dense (the frontend entry of RL-C5)
+//!   mf_lin=<rtol>       the matrix-free driver with the column-tested policy and the inner
+//!                       relative tolerance <rtol> instead of the routed 1e-10 (experiment
+//!                       RL-T5: how tight must the stage solves be?)
 //!
 //! One JSON object per job on stdout. `rel_error` is the frozen campaign's metric
 //! (`max |u - u_ref| / max(1, max |u|, max |u_ref|)` over the case grid) when the arm
@@ -29,9 +33,12 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use adv_runner::models::{CaseSpec, FixtureFile, PhysModel};
-use rodas5p_integrators::MfStageSolvePolicy;
 use rodas5p_integrators::stage_clients::SparseLuStageClient;
 use rodas5p_integrators::stage_clients::assembly::SparsityPattern as ClientPattern;
+use rodas5p_integrators::{
+    AdaptiveStepConfig, MfStageSolvePolicy, OdeProblem, OutputSchedule, RoutingOptions,
+    integrate_rodas5p_mf_fast_observed_with_stage_solve_policy,
+};
 use serde_json::{Value, json};
 use vigilode::coloring::SparsityPattern;
 use vigilode::{
@@ -266,11 +273,111 @@ fn solve_once(arm: &str, model: &Arc<PhysModel>, spec: &CaseSpec, rtol: f64) -> 
                 false,
             )
         }
+        "sparse_dense_api" => match problem_sparse(model) {
+            Ok(p) => finish(
+                VigilODE::solve_sparse_dense(
+                    &p,
+                    span,
+                    y0,
+                    &opts(need_dense, filtered),
+                    SparseLuPath::default(),
+                ),
+                grid,
+                need_dense,
+            ),
+            Err(e) => finish(Err(SolveError::InvalidInput(e)), grid, false),
+        },
+        arm if arm.starts_with("mf_lin=") => mf_inner_tolerance(arm, model, spec, rtol),
         other => finish(
             Err(SolveError::InvalidInput(format!("unknown arm {other}"))),
             grid,
             false,
         ),
+    }
+}
+
+/// The matrix-free fast driver, driver level, with an explicit inner tolerance.
+fn mf_inner_tolerance(arm: &str, model: &Arc<PhysModel>, spec: &CaseSpec, rtol: f64) -> Outcome {
+    let fail = |message: String| Outcome {
+        ok: false,
+        term: format!("SOLVER_ERROR: {message}"),
+        states: Vec::new(),
+        work: Value::Null,
+    };
+    let Ok(inner) = arm["mf_lin=".len()..].parse::<f64>() else {
+        return fail(format!("bad inner tolerance in {arm}"));
+    };
+    let (m1, m2) = (Arc::clone(model), Arc::clone(model));
+    let ode = match OdeProblem::new(
+        spec.id.clone(),
+        model.n,
+        Arc::new(move |t, y, dy| {
+            m1.rhs(t, y, dy);
+            Ok(())
+        }),
+        None,
+        None,
+        Some(Arc::new(move |t, y, v, out| {
+            m2.jvp(t, y, v, out);
+            Ok(())
+        })),
+        None,
+        true,
+        None,
+        None,
+    ) {
+        Ok(ode) => ode,
+        Err(e) => return fail(e.to_string()),
+    };
+    if !model.autonomous {
+        return fail("mf_lin needs an autonomous case".into());
+    }
+    let mut linear = RoutingOptions::default().matrix_free;
+    linear.rtol = inner;
+    let adaptive = AdaptiveStepConfig {
+        rtol,
+        atol: spec.atol_for(rtol),
+        initial_step: Options::default().h0,
+        max_attempts: 100_000,
+        ..AdaptiveStepConfig::default()
+    };
+    let schedule = match OutputSchedule::new(vec![spec.t0, spec.t1]) {
+        Ok(schedule) => schedule,
+        Err(e) => return fail(e.to_string()),
+    };
+    match integrate_rodas5p_mf_fast_observed_with_stage_solve_policy(
+        &ode,
+        (spec.t0, spec.t1),
+        &spec.y0,
+        &linear,
+        &adaptive,
+        &schedule,
+        MfStageSolvePolicy::ColumnTested,
+        true,
+    ) {
+        Ok(run) => {
+            let c = run.observed.counters;
+            Outcome {
+                ok: run.observed.success,
+                term: if run.observed.success {
+                    "COMPLETE_OK".into()
+                } else {
+                    format!("FAILED: {}", run.observed.message)
+                },
+                states: run.observed.y.last().cloned().into_iter().collect(),
+                work: json!({
+                    "accepted_steps": run.accepted_steps,
+                    "rejected_steps": run.rejected_steps,
+                    "rhs_evaluations": c.rhs_evaluations,
+                    "jvp_calls": c.jvp_calls,
+                    "stage_and_interior_solves": c.linear_solves,
+                    "linear_iterations": c.linear_iterations,
+                    "driver_id": run.driver,
+                    "inner_rtol": inner,
+                }),
+            }
+        }
+        Err(e) => fail(e.to_string()),
     }
 }
 
