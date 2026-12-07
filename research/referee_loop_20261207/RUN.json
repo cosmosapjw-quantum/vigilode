@@ -332,7 +332,16 @@
    "AUDIT.json V6, V7, S3: relabelled in AUDIT.json revision_2."
   ],
   "validation": {
-   "toolchain": "container, stable (the pinned 1.94.1 is not installable there); no solver source changed in this revision",
+   "container_stable_toolchain": "probe binary built, formatted and lint-clean (clippy -D warnings on the binary); rerun of the formatted binary identical to the stored rows apart from wall time; verify_run.py PASS, 132 checks",
+   "owner_host_pinned_toolchain_1.94.1": {
+    "commit": "31252473c415b849d029e79acc2bb1e73668ef1d",
+    "build": "CARGO_BUILD_JOBS=2 cargo build --locked --profile measurement --offline --bin vr1b_lineage_probe: finished",
+    "probe_rerun": "both probe files identical to the committed ones apart from wall time (232 and 136 rows, 0 rows differ: errors and counters as serialized)",
+    "verify_run.py": "PASS, 132 checks",
+    "host_state": "load average 4.2-5.0 from unrelated jobs; the probe's outputs are counts and errors, not timings"
+   },
+   "solver_source": "unchanged since b49d3ef3 (git diff b49d3ef3 -- crates/ is empty); the suite and lint results of revision 1 stand and were not rerun",
+   "d7_decomposition": "container only; not repeated on the owner host",
    "independent_review": "not performed by a separate agent"
   },
   "data_files": {

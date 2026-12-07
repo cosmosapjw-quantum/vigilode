@@ -94,7 +94,8 @@ registered and does not argue with it.
 
 ## 4. Reference cases (all T, this revision unless marked)
 
-**VR1-B corpus, 32 cells** (`data/vr1b_lineage_probe.jsonl`, container, stable toolchain):
+**VR1-B corpus, 32 cells** (`data/vr1b_lineage_probe.jsonl`; container, stable toolchain;
+identical rows, wall time apart, on the owner host with 1.94.1):
 
 | arm | cells above 1.5× twin | largest ratio to twin | cells above 3× P1 | largest error/rtol | JVP total |
 |---|---:|---:|---:|---:|---:|
@@ -151,8 +152,9 @@ interior mass defect removed → 2 of 6.
 ## 6. Not claimed
 
 No statement here is a production qualification, a G0 result, a release statement or a
-timing authority. The VR1-B probe ran on the container's stable toolchain; the pinned
-toolchain's run is a row of the validation matrix. The transported-error bound of T5 is a
+timing authority. The VR1-B probe gave the same rows on the container's stable toolchain
+and on the owner host's pinned toolchain; the D7 decomposition was timed in the container
+only. The transported-error bound of T5 is a
 derivation with a tested identity, not a tested stopping rule: the repository's tested
 stopping rules of that family have the verdicts listed in `LINEAGE.json`
 (`revision_2_additions`).

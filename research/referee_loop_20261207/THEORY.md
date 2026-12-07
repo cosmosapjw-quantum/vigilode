@@ -278,7 +278,8 @@ reference projection (`mol_suite.rs`) was not re-derived here.
 
 Data: `data/vr1b_lineage_probe.jsonl`, `data/vr1b_lineage_probe_routed_kernels.jsonl`,
 `data/d7_matrix_free_decomposition_container.jsonl`. Numbers are recomputed by
-`verify_run.py` (`RUN.json`, `revision_2.headline`). Container, stable toolchain.
+`verify_run.py` (`RUN.json`, `revision_2.headline`). Container, stable toolchain; the two
+probe files are identical, wall time apart, on the owner host with the pinned 1.94.1.
 
 **A1 [I] T4 was not new, and its precedent is negative.** VR2-A
 (`docs/vigilode_vr2a_current_w_projection_20261129`) built a start vector from completed

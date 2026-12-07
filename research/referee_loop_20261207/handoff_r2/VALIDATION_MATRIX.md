@@ -9,7 +9,7 @@ unit discipline: rustc/cargo 1.94.1, `--locked`, `CARGO_BUILD_JOBS=2`, `RUST_TES
 
 | id | kind | check | command or artefact | criterion | status |
 |---|---|---|---|---|---|
-| R2-01 | REP | run verifier, revision-2 checks included | `python3 research/referee_loop_20261207/verify_run.py` | status PASS | DONE (receipt in the commit message) |
+| R2-01 | REP | run verifier, revision-2 checks included | `python3 research/referee_loop_20261207/verify_run.py` | status PASS | DONE — 132 checks, container and owner host |
 | R2-02 | REP | the probe reproduces the VR1-B record | `data/vr1b_lineage_probe.jsonl`; VR1-B report | S and P1 totals: 790,640 / 124,506 columns, 830,174 / 164,026 JVPs | DONE |
 | R2-03 | NUM | source check of every case | probe `source` rows | `f(y0)` and `J(y0) d` within 1e-12 of the record | DONE (largest 5.6e-16) |
 | R2-04 | SCI | coupled entry, strict kernels, routed tolerance equals P1 | `data/vr1b_lineage_probe_routed_kernels.jsonl` | errors, JVPs, attempts identical on 32 cells | DONE |
@@ -17,7 +17,7 @@ unit discipline: rustc/cargo 1.94.1, `--locked`, `CARGO_BUILD_JOBS=2`, `RUST_TES
 | R2-06 | SCI | the same rules, P1 with reassociated kernels at the routed tolerance | routed-kernels file | no cell beyond P1's two; none above 3× P1 | DONE — holds |
 | R2-07 | NUM | D7 decomposition | `data/d7_matrix_free_decomposition_container.jsonl` | two passes agree within 5% on every minimum | DONE (3.6%) |
 | R2-08 | SW | pins and frozen tree | `verify_immutable_pins.py`; `git diff b49d3ef3 -- crates/` empty | 60/60; no solver source changed | DONE |
-| R2-09 | SW | probe binary on the pinned toolchain | `cargo build --locked --profile measurement --bin vr1b_lineage_probe` (1.94.1) and a rerun | same counts as R2-05/06 | see RUN.json `revision_2.validation` |
+| R2-09 | SW | probe binary on the pinned toolchain | `cargo build --locked --profile measurement --offline --bin vr1b_lineage_probe` (1.94.1, owner host) and a rerun | same rows as the committed data apart from wall time | DONE — 232 and 136 rows, 0 differ |
 | R2-10 | REP | independent review of this revision | a reviewer that did not write it | findings recorded | NOT_RUN |
 
 ## B. Workstream A — registration (RL-N2)
