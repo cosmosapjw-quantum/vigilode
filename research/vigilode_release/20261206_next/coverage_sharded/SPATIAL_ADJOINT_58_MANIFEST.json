@@ -1,0 +1,375 @@
+{
+  "schema": "vigilode.spatial-adjoint-58-manifest.v1",
+  "unit": "VIGILODE-REL-NEXT-20261206",
+  "decision": "PROFILED_SHARDED_COVERAGE",
+  "generated_utc": "2026-12-07T06:28:47.747185+00:00",
+  "profile": "measurement",
+  "binary_path": "/home/cosmosapjw/vigilode-preserved/20261206-release-next/target/measurement/deps/spatial_adjoint_contracts-6916d600e2321dfd",
+  "binary_name": "spatial_adjoint_contracts-6916d600e2321dfd",
+  "binary_size_bytes": 10449088,
+  "binary_sha256": "a0343267a7485ec064912a7e1b180f7bedd305b932295aecfbe6722ee5a54b36",
+  "candidate_binaries_count": 1,
+  "reference_list_path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_blockers/coverage_and_provenance/logs/SPATIAL_TEST_LIST.stdout.log",
+  "reference_list_sha256": "32a048b1fe15f935add9a4298822b8ae47b5c50b5082365c17394357417362d0",
+  "live_list_stdout_sha256": "32a048b1fe15f935add9a4298822b8ae47b5c50b5082365c17394357417362d0",
+  "expected_test_count": 58,
+  "live_test_count": 58,
+  "duplicate_count": 0,
+  "omitted_vs_reference_count": 0,
+  "extra_vs_reference_count": 0,
+  "portfolio_count": 28,
+  "standard_count": 30,
+  "suite_budget_seconds": 5400.0,
+  "standard_selector_budget_seconds": 60.0,
+  "portfolio_selector_budget_seconds": 300.0,
+  "selectors": [
+    {
+      "index": 0,
+      "name": "actual_mass_goal_uses_no_time_integration",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 1,
+      "name": "bounded_checkpoint_capture_generic_ode",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 2,
+      "name": "bounded_dense_capture_generic_ode",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 3,
+      "name": "centered_batch_actual_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 4,
+      "name": "centered_batch_adjoint_contract",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 5,
+      "name": "compact_adaptive_partition_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 6,
+      "name": "compact_boundary_replay_contract",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 7,
+      "name": "compact_forward_only_setup_contract",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 8,
+      "name": "compact_model_fallback_partial_contract",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 9,
+      "name": "compact_residual_actual_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 10,
+      "name": "compact_residual_native_actual_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 11,
+      "name": "cross_call_cache_and_local_actual_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 12,
+      "name": "defect_budget_actual_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 13,
+      "name": "density_pool_actual_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 14,
+      "name": "early_native_adjoint_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 15,
+      "name": "early_shifted_actual_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 16,
+      "name": "early_shifted_native_removes_unnecessary_columns",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 17,
+      "name": "embedded_goal_actual_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 18,
+      "name": "embedded_goal_monitor_contract",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 19,
+      "name": "exact_cache_and_local_replay_contract",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 20,
+      "name": "fast_residual_actual_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 21,
+      "name": "fast_residual_native_actual_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 22,
+      "name": "flat_arena_actual_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 23,
+      "name": "flat_arena_generic_ode",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 24,
+      "name": "flat_arena_native_contract",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 25,
+      "name": "fused_residual_fast_and_fallback",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 26,
+      "name": "live_heap_and_counts_add_contract",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 27,
+      "name": "local_capture_capacity_and_cache_edges",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 28,
+      "name": "native_arena_actual_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 29,
+      "name": "native_arena_generic_ode",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 30,
+      "name": "native_arena_zeroheap_contract",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 31,
+      "name": "native_embedded_goal_ode_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 32,
+      "name": "online_checkpoint_generic_ode_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 33,
+      "name": "partial_suffix_accounting_regression",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 34,
+      "name": "reusable_spatial_native_contract",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 35,
+      "name": "reusable_spatial_native_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 36,
+      "name": "ring_local_actual_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 37,
+      "name": "ring_local_native_actual_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 38,
+      "name": "shared_spatial_adjoint_actual_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 39,
+      "name": "shared_spatial_adjoint_contract",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 40,
+      "name": "shifted_adjoint_original_residual",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 41,
+      "name": "shifted_stage_actual_native_adjoint",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 42,
+      "name": "shifted_stage_actual_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 43,
+      "name": "small_work_allocator_contract",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 44,
+      "name": "source_owned_primal_replay_contract",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 45,
+      "name": "source_owned_primal_replay_floor_and_partial_contract",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 46,
+      "name": "source_owned_primal_replay_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 47,
+      "name": "sparse_checkpoint_generic_ode_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 48,
+      "name": "sparse_checkpoint_local_partial_contract",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 49,
+      "name": "spatial_adjoint_transaction_and_degenerate_edges",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 50,
+      "name": "spatial_vector_adjoint_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 51,
+      "name": "spherical_transpose_gather_actual_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 52,
+      "name": "stiff_spatial_adjoint_actual_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 53,
+      "name": "subset_cache_repeated_adaptive_contract",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 54,
+      "name": "subset_sparse_actual_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 55,
+      "name": "triggered_fixed_actual_portfolio",
+      "category": "portfolio",
+      "budget_seconds": 300.0
+    },
+    {
+      "index": 56,
+      "name": "virtual_terminal_small_pool_contract",
+      "category": "standard",
+      "budget_seconds": 60.0
+    },
+    {
+      "index": 57,
+      "name": "wide_poisson_actual_fewer_cells",
+      "category": "standard",
+      "budget_seconds": 60.0
+    }
+  ]
+}

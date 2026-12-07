@@ -1,0 +1,37 @@
+{
+  "label": "PRIMARY_V2_R2_RUSTDOC_ZERO_WARNINGS",
+  "argv": [
+    "bash",
+    "-c",
+    "set -euo pipefail; out=$(cargo doc -p rodas5p-integrators --no-deps --locked 2>&1 | grep -E \"v2_r2|mol/mod\\.rs\" || true); if [ -n \"$out\" ]; then echo \"$out\"; exit 1; fi; echo \"V2_R2_RUSTDOC_ZERO_WARNINGS_OK\""
+  ],
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206",
+  "env": {
+    "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261206-release-next/target",
+    "CARGO_BUILD_JOBS": "2",
+    "RUST_TEST_THREADS": "1",
+    "RAYON_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "budget_seconds": 300.0,
+  "started_utc": "2026-12-07T07:20:50.549718+00:00",
+  "finished_utc": "2026-12-07T07:20:56.074291+00:00",
+  "wall_seconds": 5.524551,
+  "exit_code": 0,
+  "timed_out": false,
+  "stdout": {
+    "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_V2_R2_RUSTDOC_ZERO_WARNINGS.stdout.log",
+    "compressed": false,
+    "uncompressed_bytes": 31,
+    "uncompressed_sha256": "9de75748012fe51a58370d196995be5db16824a10ab4f25d4882bfbccf28616f"
+  },
+  "stderr": {
+    "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_V2_R2_RUSTDOC_ZERO_WARNINGS.stderr.log",
+    "compressed": false,
+    "uncompressed_bytes": 0,
+    "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

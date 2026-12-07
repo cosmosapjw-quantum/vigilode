@@ -1,0 +1,644 @@
+{
+  "schema": "vigilode.release-next.primary-command-index.v1",
+  "unit": "VIGILODE-REL-NEXT-20261206",
+  "all_primary_gates_passed": true,
+  "total_commands": 14,
+  "passed_commands": 14,
+  "vigilode_bench_tests_passed": 58,
+  "immutable_pins": {
+    "checked_count": 52,
+    "all_match": true,
+    "mismatches": []
+  },
+  "commands": [
+    {
+      "label": "PRIMARY_FMT",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--check",
+        "-p",
+        "vigilode",
+        "-p",
+        "rodas5p-core",
+        "-p",
+        "rodas5p-krylov",
+        "-p",
+        "rodas5p-integrators"
+      ],
+      "cwd": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206",
+      "env": {
+        "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261206-release-next/target",
+        "CARGO_BUILD_JOBS": "2",
+        "RUST_TEST_THREADS": "1",
+        "RAYON_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "CARGO_NET_OFFLINE": "true"
+      },
+      "budget_seconds": 120.0,
+      "started_utc": "2026-12-07T07:20:04.607069+00:00",
+      "finished_utc": "2026-12-07T07:20:12.286236+00:00",
+      "wall_seconds": 7.679153,
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_FMT.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_FMT.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "expected_mode": "EXIT_ZERO",
+      "gate_passed": true
+    },
+    {
+      "label": "PRIMARY_CLIPPY_ALL_TARGETS",
+      "argv": [
+        "cargo",
+        "clippy",
+        "-p",
+        "vigilode",
+        "-p",
+        "rodas5p-core",
+        "--all-targets",
+        "--locked",
+        "--no-deps",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "cwd": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206",
+      "env": {
+        "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261206-release-next/target",
+        "CARGO_BUILD_JOBS": "2",
+        "RUST_TEST_THREADS": "1",
+        "RAYON_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "CARGO_NET_OFFLINE": "true"
+      },
+      "budget_seconds": 600.0,
+      "started_utc": "2026-12-07T07:20:12.324717+00:00",
+      "finished_utc": "2026-12-07T07:20:34.632558+00:00",
+      "wall_seconds": 22.307824,
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_CLIPPY_ALL_TARGETS.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_CLIPPY_ALL_TARGETS.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 440,
+        "uncompressed_sha256": "a51c7f5c8d73d3b6fdbf643b05c88b9c0c350073d7ea52cdf4d0919276bda298"
+      },
+      "expected_mode": "EXIT_ZERO",
+      "gate_passed": true
+    },
+    {
+      "label": "PRIMARY_V2_R2_CLIPPY_ZERO_WARNINGS",
+      "argv": [
+        "bash",
+        "-c",
+        "set -euo pipefail; out=$(cargo clippy -p rodas5p-integrators --lib --test mol_v2_r2_contracts --locked --no-deps 2>&1 | grep -E \"v2_r2|mol_v2_r2_contracts|mol/mod\\.rs\" || true); if [ -n \"$out\" ]; then echo \"$out\"; exit 1; fi; echo \"V2_R2_CLIPPY_ZERO_WARNINGS_OK\""
+      ],
+      "cwd": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206",
+      "env": {
+        "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261206-release-next/target",
+        "CARGO_BUILD_JOBS": "2",
+        "RUST_TEST_THREADS": "1",
+        "RAYON_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "CARGO_NET_OFFLINE": "true"
+      },
+      "budget_seconds": 300.0,
+      "started_utc": "2026-12-07T07:20:34.668838+00:00",
+      "finished_utc": "2026-12-07T07:20:47.005832+00:00",
+      "wall_seconds": 12.336974,
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_V2_R2_CLIPPY_ZERO_WARNINGS.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 30,
+        "uncompressed_sha256": "cf3466bd3815164fee96b7911b9d073e9c49976b39e4654c23f1e9e456c760b0"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_V2_R2_CLIPPY_ZERO_WARNINGS.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "expected_mode": "EXIT_ZERO",
+      "gate_passed": true
+    },
+    {
+      "label": "PRIMARY_RUSTDOC",
+      "argv": [
+        "cargo",
+        "doc",
+        "-p",
+        "vigilode",
+        "-p",
+        "vigilode-coupled",
+        "--no-deps",
+        "--locked"
+      ],
+      "cwd": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206",
+      "env": {
+        "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261206-release-next/target",
+        "CARGO_BUILD_JOBS": "2",
+        "RUST_TEST_THREADS": "1",
+        "RAYON_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "CARGO_NET_OFFLINE": "true",
+        "RUSTDOCFLAGS": "-D warnings"
+      },
+      "budget_seconds": 300.0,
+      "started_utc": "2026-12-07T07:20:47.043807+00:00",
+      "finished_utc": "2026-12-07T07:20:50.512371+00:00",
+      "wall_seconds": 3.468546,
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_RUSTDOC.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_RUSTDOC.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 423,
+        "uncompressed_sha256": "649731bf469729406bf4d5fe35bbd7b7cc02f54bc14c3eda916f6eb0003d3aa3"
+      },
+      "expected_mode": "EXIT_ZERO",
+      "gate_passed": true
+    },
+    {
+      "label": "PRIMARY_V2_R2_RUSTDOC_ZERO_WARNINGS",
+      "argv": [
+        "bash",
+        "-c",
+        "set -euo pipefail; out=$(cargo doc -p rodas5p-integrators --no-deps --locked 2>&1 | grep -E \"v2_r2|mol/mod\\.rs\" || true); if [ -n \"$out\" ]; then echo \"$out\"; exit 1; fi; echo \"V2_R2_RUSTDOC_ZERO_WARNINGS_OK\""
+      ],
+      "cwd": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206",
+      "env": {
+        "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261206-release-next/target",
+        "CARGO_BUILD_JOBS": "2",
+        "RUST_TEST_THREADS": "1",
+        "RAYON_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "CARGO_NET_OFFLINE": "true"
+      },
+      "budget_seconds": 300.0,
+      "started_utc": "2026-12-07T07:20:50.549718+00:00",
+      "finished_utc": "2026-12-07T07:20:56.074291+00:00",
+      "wall_seconds": 5.524551,
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_V2_R2_RUSTDOC_ZERO_WARNINGS.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 31,
+        "uncompressed_sha256": "9de75748012fe51a58370d196995be5db16824a10ab4f25d4882bfbccf28616f"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_V2_R2_RUSTDOC_ZERO_WARNINGS.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "expected_mode": "EXIT_ZERO",
+      "gate_passed": true
+    },
+    {
+      "label": "PRIMARY_POLYNOMIAL_EVENTS",
+      "argv": [
+        "cargo",
+        "check",
+        "--locked",
+        "-p",
+        "vigilode",
+        "--features",
+        "polynomial-events",
+        "--lib",
+        "--tests"
+      ],
+      "cwd": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206",
+      "env": {
+        "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261206-release-next/target",
+        "CARGO_BUILD_JOBS": "2",
+        "RUST_TEST_THREADS": "1",
+        "RAYON_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "CARGO_NET_OFFLINE": "true"
+      },
+      "budget_seconds": 300.0,
+      "started_utc": "2026-12-07T07:20:56.108817+00:00",
+      "finished_utc": "2026-12-07T07:21:28.969004+00:00",
+      "wall_seconds": 32.860175,
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_POLYNOMIAL_EVENTS.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_POLYNOMIAL_EVENTS.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 9992,
+        "uncompressed_sha256": "0ac462e00b573986e96e7cbdedca08322b6c161bb25f2250101b34f0ed6a1b54"
+      },
+      "expected_mode": "EXIT_ZERO",
+      "gate_passed": true
+    },
+    {
+      "label": "PRIMARY_BENCH_TESTS",
+      "argv": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "crates/vigilode-bench/Cargo.toml",
+        "--locked",
+        "--",
+        "--test-threads=1"
+      ],
+      "cwd": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206",
+      "env": {
+        "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261206-release-next/target",
+        "CARGO_BUILD_JOBS": "2",
+        "RUST_TEST_THREADS": "1",
+        "RAYON_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "CARGO_NET_OFFLINE": "true"
+      },
+      "budget_seconds": 300.0,
+      "started_utc": "2026-12-07T07:21:29.005077+00:00",
+      "finished_utc": "2026-12-07T07:22:57.739807+00:00",
+      "wall_seconds": 88.734717,
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_BENCH_TESTS.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 5358,
+        "uncompressed_sha256": "c2b235e17a7c7ed764724ae655f616f232d497e1bf2aae15cb02044bebd59036"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_BENCH_TESTS.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 5311,
+        "uncompressed_sha256": "b7d2845df8248073e2b423b7fe602cf8c0a2dd8fe3fe786dcce3d2094b1b9922"
+      },
+      "expected_mode": "EXIT_ZERO",
+      "gate_passed": true
+    },
+    {
+      "label": "PRIMARY_MOL_V2_R2_CONTRACTS",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rodas5p-integrators",
+        "--test",
+        "mol_v2_r2_contracts",
+        "--",
+        "--test-threads=1"
+      ],
+      "cwd": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206",
+      "env": {
+        "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261206-release-next/target",
+        "CARGO_BUILD_JOBS": "2",
+        "RUST_TEST_THREADS": "1",
+        "RAYON_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "CARGO_NET_OFFLINE": "true"
+      },
+      "budget_seconds": 300.0,
+      "started_utc": "2026-12-07T07:22:57.776300+00:00",
+      "finished_utc": "2026-12-07T07:23:16.775626+00:00",
+      "wall_seconds": 18.99931,
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_MOL_V2_R2_CONTRACTS.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 764,
+        "uncompressed_sha256": "73ba2553ed414ed3d435e6449d04bbc59b4a715eb2487684c691197ded013aa9"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_MOL_V2_R2_CONTRACTS.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 230,
+        "uncompressed_sha256": "21f11e284d100b302c063c41fb8a78e2e4ab65bb892332e028ae503aeca5f03b"
+      },
+      "expected_mode": "EXIT_ZERO",
+      "gate_passed": true
+    },
+    {
+      "label": "PRIMARY_REG_DENSE_CACHE",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "vigilode",
+        "--lib",
+        "dense_cache_regressions",
+        "--",
+        "--test-threads=1"
+      ],
+      "cwd": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206",
+      "env": {
+        "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261206-release-next/target",
+        "CARGO_BUILD_JOBS": "2",
+        "RUST_TEST_THREADS": "1",
+        "RAYON_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "CARGO_NET_OFFLINE": "true"
+      },
+      "budget_seconds": 300.0,
+      "started_utc": "2026-12-07T07:23:16.808837+00:00",
+      "finished_utc": "2026-12-07T07:24:23.900920+00:00",
+      "wall_seconds": 67.092068,
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_REG_DENSE_CACHE.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 669,
+        "uncompressed_sha256": "137ba565615f66145b4954e425408bc1797017d7e9b332aa4560ee87ec7e7508"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_REG_DENSE_CACHE.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 1271,
+        "uncompressed_sha256": "4f00d6f0ef2014762d3f9963d6e3c8c0f7600728541c65a9194b0e5d9ca48e66"
+      },
+      "expected_mode": "EXIT_ZERO",
+      "gate_passed": true
+    },
+    {
+      "label": "PRIMARY_REG_EVO_W06",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "vigilode",
+        "--test",
+        "evo_wave06_contracts",
+        "--test",
+        "evo_wave06_alloc_contracts",
+        "--",
+        "--test-threads=1"
+      ],
+      "cwd": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206",
+      "env": {
+        "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261206-release-next/target",
+        "CARGO_BUILD_JOBS": "2",
+        "RUST_TEST_THREADS": "1",
+        "RAYON_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "CARGO_NET_OFFLINE": "true"
+      },
+      "budget_seconds": 300.0,
+      "started_utc": "2026-12-07T07:24:23.937557+00:00",
+      "finished_utc": "2026-12-07T07:24:36.376317+00:00",
+      "wall_seconds": 12.438743,
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_REG_EVO_W06.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 915,
+        "uncompressed_sha256": "dcd41ebf6f2caf6183a780510a57c051ec3ea2256907438a5a45a6abb4040ded"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_REG_EVO_W06.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 515,
+        "uncompressed_sha256": "39cb2e53a376f3e3dbb8efb137b3e1f87b18726b106d4ce07e8d73e60c9f2d9a"
+      },
+      "expected_mode": "EXIT_ZERO",
+      "gate_passed": true
+    },
+    {
+      "label": "PRIMARY_REG_RELEASE_PREP",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "vigilode",
+        "--test",
+        "release_prep_native_contracts",
+        "--test",
+        "prepared_sparse_interior_contracts",
+        "--",
+        "--test-threads=1"
+      ],
+      "cwd": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206",
+      "env": {
+        "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261206-release-next/target",
+        "CARGO_BUILD_JOBS": "2",
+        "RUST_TEST_THREADS": "1",
+        "RAYON_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "CARGO_NET_OFFLINE": "true"
+      },
+      "budget_seconds": 300.0,
+      "started_utc": "2026-12-07T07:24:36.412553+00:00",
+      "finished_utc": "2026-12-07T07:24:37.681843+00:00",
+      "wall_seconds": 1.269278,
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_REG_RELEASE_PREP.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 2012,
+        "uncompressed_sha256": "f1eea36bdb758a479919f00661d22d5e144947ee6caad94610a4c06c3da51a4b"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_REG_RELEASE_PREP.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 548,
+        "uncompressed_sha256": "77d02449924616bff9678968826690d3e3f1c1ed3654ff9533b6c6744158f21f"
+      },
+      "expected_mode": "EXIT_ZERO",
+      "gate_passed": true
+    },
+    {
+      "label": "PRIMARY_NEG_CTRL_MERGED_HOOK",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rodas5p-integrators",
+        "--test",
+        "stage_clients_krylov_contracts",
+        "--",
+        "--ignored",
+        "--exact",
+        "merged_hook_solution_meets_the_protected_threshold",
+        "--test-threads=1"
+      ],
+      "cwd": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206",
+      "env": {
+        "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261206-release-next/target",
+        "CARGO_BUILD_JOBS": "2",
+        "RUST_TEST_THREADS": "1",
+        "RAYON_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "CARGO_NET_OFFLINE": "true"
+      },
+      "budget_seconds": 180.0,
+      "started_utc": "2026-12-07T07:24:37.716596+00:00",
+      "finished_utc": "2026-12-07T07:24:38.632434+00:00",
+      "wall_seconds": 0.915823,
+      "exit_code": 101,
+      "timed_out": false,
+      "stdout": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_NEG_CTRL_MERGED_HOOK.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 738,
+        "uncompressed_sha256": "7fd2ad15bfc9e71df75b4ed961b17ba67ea49b84bfd9dcfb276bb4669bf7406f"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_NEG_CTRL_MERGED_HOOK.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 482,
+        "uncompressed_sha256": "155a049aca2285c86ccf236dcdcc9f61f3c68b1554342d8a2bb28201d86e5e38"
+      },
+      "expected_mode": "NEGATIVE_CONTROL_NONZERO_WITH_LITERAL",
+      "expected_literal": "the merged hook accepted a stage solution w",
+      "expected_literal_matched": true,
+      "gate_passed": true
+    },
+    {
+      "label": "PRIMARY_NEG_CTRL_PROTHERO_ROBINSON",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rodas5p-integrators",
+        "--test",
+        "dense_wfiltered_contracts",
+        "--",
+        "--ignored",
+        "--exact",
+        "prothero_robinson_wfiltered_enforce_kill_gate",
+        "--test-threads=1"
+      ],
+      "cwd": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206",
+      "env": {
+        "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261206-release-next/target",
+        "CARGO_BUILD_JOBS": "2",
+        "RUST_TEST_THREADS": "1",
+        "RAYON_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "CARGO_NET_OFFLINE": "true"
+      },
+      "budget_seconds": 180.0,
+      "started_utc": "2026-12-07T07:24:38.667420+00:00",
+      "finished_utc": "2026-12-07T07:24:39.433027+00:00",
+      "wall_seconds": 0.765594,
+      "exit_code": 101,
+      "timed_out": false,
+      "stdout": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_NEG_CTRL_PROTHERO_ROBINSON.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 793,
+        "uncompressed_sha256": "85331d04ae7448febdf40da733dfd69f487af1c8acb6febd0c6eafc03f59ddac"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_NEG_CTRL_PROTHERO_ROBINSON.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 467,
+        "uncompressed_sha256": "94cc1c4c91065b2492cef68708188597b61e30c7061d147fca3e193bbd9af28e"
+      },
+      "expected_mode": "NEGATIVE_CONTROL_NONZERO_WITH_LITERAL",
+      "expected_literal": "KILL GATE: 2.143x the Off accepted-step count > 1.3x",
+      "expected_literal_matched": true,
+      "gate_passed": true
+    },
+    {
+      "label": "PRIMARY_IMMUTABLE_PINS",
+      "argv": [
+        "python3",
+        "-B",
+        "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/scripts/verify_immutable_pins.py"
+      ],
+      "cwd": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206",
+      "env": {
+        "CARGO_TARGET_DIR": "/home/cosmosapjw/vigilode-preserved/20261206-release-next/target",
+        "CARGO_BUILD_JOBS": "2",
+        "RUST_TEST_THREADS": "1",
+        "RAYON_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "CARGO_NET_OFFLINE": "true"
+      },
+      "budget_seconds": 60.0,
+      "started_utc": "2026-12-07T07:24:39.469286+00:00",
+      "finished_utc": "2026-12-07T07:24:39.533674+00:00",
+      "wall_seconds": 0.064361,
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_IMMUTABLE_PINS.stdout.log",
+        "compressed": false,
+        "uncompressed_bytes": 67,
+        "uncompressed_sha256": "1411e3f72575be158a8eb3c2b4a7b8e9c475d949a5a565f4359408880e809d56"
+      },
+      "stderr": {
+        "path": "/home/cosmosapjw/worktrees/vigilode-release-next-20261206/research/vigilode_release/20261206_next/native/logs/PRIMARY_IMMUTABLE_PINS.stderr.log",
+        "compressed": false,
+        "uncompressed_bytes": 0,
+        "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "expected_mode": "EXIT_ZERO",
+      "gate_passed": true
+    }
+  ]
+}

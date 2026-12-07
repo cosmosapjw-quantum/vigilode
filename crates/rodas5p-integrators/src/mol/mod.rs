@@ -55,12 +55,22 @@ mod cartesian;
 mod line;
 mod reaction;
 mod sphere;
+pub mod v2_r2;
 
 pub use advection::UpwindAdvection;
 pub use cartesian::{Boundary, CartesianGrid, CartesianLaplacian};
 pub use line::LineTridiagonalPreconditioner;
 pub use reaction::{AllenCahn, Brusselator, Burgers, GrayScott, SineGordon};
 pub use sphere::{SphereGrid, SphereLaplacian};
+pub use v2_r2::{
+    AllenCahn4Sbp, AxisDiscretizationIdentity, Brusselator4Sbp, CartesianLaplacian4Sbp,
+    DirichletSmallGridPolicy, GrayScott4Sbp, LineLowOrderSpdPreconditioner,
+    LineLowOrderSpdStagePreconditioner, LinePentadiagonalPreconditioner,
+    LinePentadiagonalStagePreconditioner, NsdCertificationMethod, SineGordon4Sbp, SpatialExecMode,
+    SphereLaplacian4Fv, SphereTransitionMetadata, StructureNsdCertificate, StructureNsdRefusal,
+    WeightedCgConfig, WeightedCgReport, WeightedCgWorkspace, certify_pair_conductance_nsd,
+    certify_separable_axis_nsd, certify_sphere_fv4_nsd, certify_weighted_self_adjoint_nsd,
+};
 
 use std::sync::Arc;
 
@@ -76,6 +86,9 @@ pub enum SpatialOrder {
     /// Second order (for [`SphereLaplacian`] away from the two pole rings, which are first
     /// order for fields that are not zonal).
     Second,
+    /// Fourth order in the interior (`r = 2` wide stencil, for example [`CartesianLaplacian4Sbp`]
+    /// and [`SphereLaplacian4Fv`] in [`v2_r2`]).
+    Fourth,
 }
 
 /// Compressed-column sparsity pattern of an operator's Jacobian: rows strictly increasing in

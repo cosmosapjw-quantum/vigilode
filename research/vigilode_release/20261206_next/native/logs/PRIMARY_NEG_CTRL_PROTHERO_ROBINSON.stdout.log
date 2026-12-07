@@ -1,0 +1,19 @@
+
+running 1 test
+test prothero_robinson_wfiltered_enforce_kill_gate ... FAILED
+
+failures:
+
+---- prothero_robinson_wfiltered_enforce_kill_gate stdout ----
+PR rtol 1e-6 (Off / Enforce / WFilteredEnforce): interior 311.467 / 1.052 / 0.350; accepted steps [7, 12, 15]; attempts [7, 26, 15]; jacobian builds [7, 50, 15]; LU [7, 50, 15]; WF/Off accepted 2.143
+
+thread 'prothero_robinson_wfiltered_enforce_kill_gate' (143828) panicked at crates/rodas5p-integrators/tests/dense_wfiltered_contracts.rs:316:5:
+KILL GATE: 2.143x the Off accepted-step count > 1.3x
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    prothero_robinson_wfiltered_enforce_kill_gate
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+
