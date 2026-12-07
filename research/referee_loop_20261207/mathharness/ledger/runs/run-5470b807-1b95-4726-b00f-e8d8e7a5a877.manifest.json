@@ -1,0 +1,133 @@
+{
+ "schema": "mhg-run/1.0",
+ "run_id": "run-5470b807-1b95-4726-b00f-e8d8e7a5a877",
+ "project_id": "mathharness-project",
+ "claim_ids": [
+  "C01f5bcf92c"
+ ],
+ "objective": "Decide the stated claim with the mathharness pipeline (falsify, BO, MCTS, GA, kernel).",
+ "assertion_tested": "(0)/(g*h) == 0 |  | ci:real;g:real;h:real;lam:real;ui:real;vi:real;y:real",
+ "domain": {
+  "statement": {
+   "text": "(1/(h*g) - lam)*(ui + vi) - (lam*y + lam*vi + ci) == (1/(h*g) - lam)*ui - (lam*(y + vi) + ci) + vi/(h*g) - 2*lam*vi + lam*vi",
+   "hyps": [],
+   "domain": {
+    "vi": "real",
+    "ci": "real",
+    "g": "real",
+    "h": "real",
+    "ui": "real",
+    "lam": "real",
+    "y": "real"
+   }
+  }
+ },
+ "conventions": {
+  "semantics": "universal over domains/hypotheses where defined; exact rational arithmetic"
+ },
+ "status": "completed",
+ "execution": {
+  "argv": [
+   "mathharness-general",
+   "prove",
+   "(1/(h*g) - lam)*(ui + vi) - (lam*y + lam*vi + ci) == (1/(h*g) - lam)*ui - (lam*(y + vi) + ci) + vi/(h*g) - 2*lam*vi + lam*vi",
+   "--seconds",
+   "30",
+   "--manifest"
+  ],
+  "cwd": ".",
+  "exit_code": 0,
+  "started_at": "2026-12-07T07:37:38Z",
+  "finished_at": "2026-12-07T07:37:39Z",
+  "runtime_seconds": 0.09
+ },
+ "environment": {
+  "os": "Linux",
+  "architecture": "x86_64",
+  "software": {
+   "python": "3.13.18",
+   "backends": []
+  },
+  "hardware": {},
+  "container_digest": null,
+  "environment_lock": null,
+  "redacted_environment_keys": []
+ },
+ "inputs": [
+  {
+   "artifact_id": "ledger-before",
+   "path": "ledger.json",
+   "sha256_before": "3fefcd8e787ddbadef190a0a6ba5a7f115f081a4e56a5908e0ab59985e584a39",
+   "sha256_after": "f9975b03712fc399fee224e23a824ff53e70bac3da2bf0ec27599d0f5e366ad6",
+   "immutable": false,
+   "role": "ledger"
+  }
+ ],
+ "outputs": [
+  {
+   "artifact_id": "report",
+   "path": "runs/run-5470b807-1b95-4726-b00f-e8d8e7a5a877.report.json",
+   "sha256": "03b7bc85ae497ae132da38d7d9784e43d4cb69b201b0bd1b9b6ebd19510ad7c8",
+   "role": "result",
+   "declared_result": true
+  }
+ ],
+ "checks": [
+  {
+   "check_id": "phase-0-T1",
+   "verdict": "PASS",
+   "observed": "pass: {\"phase\": \"T1\", \"result\": \"pass\"}",
+   "expected": "explicit success state"
+  },
+  {
+   "check_id": "phase-1-T2",
+   "verdict": "PASS",
+   "observed": "survived: {\"phase\": \"T2\", \"result\": \"survived\"}",
+   "expected": "explicit success state"
+  },
+  {
+   "check_id": "phase-2-MCTS-1",
+   "verdict": "PASS",
+   "observed": "proved: {\"phase\": \"MCTS-1\", \"status\": \"proved\", \"nodes\": 3}",
+   "expected": "explicit success state"
+  },
+  {
+   "check_id": "phase-3-MCTS",
+   "verdict": "PASS",
+   "observed": "proved: {\"phase\": \"MCTS\", \"status\": \"proved\", \"nodes\": 3, \"applications\": 2}",
+   "expected": "explicit success state"
+  },
+  {
+   "check_id": "mathematical-verdict",
+   "verdict": "PASS",
+   "observed": "PROVED",
+   "expected": "PROVED or REFUTED (decided); recorded separately from process completion"
+  },
+  {
+   "check_id": "independent-ledger-replay",
+   "verdict": "PASS",
+   "observed": "{\"ok\": true, \"unreplayed_external\": [], \"claims\": 6, \"trusted_base\": \"PASS\"}",
+   "expected": "fresh isolated interpreter replays the ledger"
+  }
+ ],
+ "parameters": {
+  "bucket": "eq|rat|v4|d1|R",
+  "mathematical_verdict": "PROVED",
+  "exit_code_source": "self-reported by the CLI verdict path"
+ },
+ "random_seeds": {},
+ "numerical_tolerances": {},
+ "resource_limits": {},
+ "failure_kind": null,
+ "failure_detail": null,
+ "non_claims": [
+  "Valid only for the stated domain/hypotheses and where both sides are defined.",
+  "Exactness is relative to the pinned in-house checker code.",
+  "Machine-checked is not independent human review.",
+  "Process completion is not a proof."
+ ],
+ "lineage": {
+  "parent_runs": [],
+  "checkpoint": null
+ }
+}

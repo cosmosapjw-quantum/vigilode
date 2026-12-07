@@ -19,12 +19,21 @@
 //!   residual);
 //! * the inner relative tolerance `factor * rtol`, clamped to
 //!   `[1e-10, 1e-3]` ([`MfCoupledOptions::inner_rtol_factor`], default
-//!   `0.1`). A Rosenbrock method has no Newton iteration to absorb an
+//!   `0.01`). A Rosenbrock method has no Newton iteration to absorb an
 //!   inexact stage solve: the residual enters the step directly, so the
 //!   factor must keep the algebraic error below the truncation error the
-//!   controller sees. On D7 the end-point error and the step sequence were
-//!   unchanged for inner tolerances from `1e-10` up to `rtol` and degraded
-//!   from `10 rtol` on (`research/referee_loop_20261207/data/`);
+//!   run actually achieves, which on many problems is far below `rtol`. In
+//!   the sweep of seven benchmark cases at three tolerances
+//!   (`research/referee_loop_20261207/data/inner_tolerance_sweep.jsonl`) the
+//!   factor `0.01` kept the end-point error within 1.2 times the routed
+//!   run's at `rtol <= 1e-6` and within 2.7 times at `rtol = 1e-4`, with
+//!   about 20 to 25% fewer Arnoldi columns at those two tolerances (none at
+//!   `1e-8`, where the product clamps to the routed `1e-10`); `0.1` saved
+//!   about 30% and moved the error by up to 6.6 times at `rtol = 1e-4`;
+//!   `1` moved it by up to 35 times.
+//!   A relative residual is the wrong scale for this decision in general;
+//!   the transported (preconditioned, WRMS) residual is the right one
+//!   (`THEORY.md`, T5) and is a driver-level change;
 //! * the reassociated Krylov kernels
 //!   ([`rodas5p_krylov::FastKernelScope`]) for the duration of the call.
 //!
@@ -74,7 +83,7 @@ pub struct MfCoupledOptions {
 impl Default for MfCoupledOptions {
     fn default() -> Self {
         Self {
-            inner_rtol_factor: 0.1,
+            inner_rtol_factor: 0.01,
             policy: MfStageSolvePolicy::ColumnTested,
             fast_kernels: true,
         }

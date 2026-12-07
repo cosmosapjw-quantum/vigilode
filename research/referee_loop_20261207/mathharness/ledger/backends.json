@@ -1,0 +1,198 @@
+{
+ "discovered_at_utc": "2026-12-07T07:35:52Z",
+ "backends": {
+  "lean": {
+   "name": "lean",
+   "available": false,
+   "caps": [
+    "formal_kernel"
+   ],
+   "tier": "KERNEL"
+  },
+  "lake": {
+   "name": "lake",
+   "available": false,
+   "caps": [],
+   "tier": "KERNEL"
+  },
+  "rocq": {
+   "name": "rocq",
+   "available": false,
+   "caps": [
+    "formal_kernel"
+   ],
+   "tier": "KERNEL"
+  },
+  "isabelle": {
+   "name": "isabelle",
+   "available": false,
+   "caps": [],
+   "tier": "KERNEL"
+  },
+  "wolfram": {
+   "name": "wolfram",
+   "available": false,
+   "caps": [
+    "zero_test",
+    "ideal_lift",
+    "real_qe",
+    "sequence_guess",
+    "integer_relation",
+    "numeric_min"
+   ],
+   "tier": "CAS"
+  },
+  "sage": {
+   "name": "sage",
+   "available": false,
+   "caps": [
+    "zero_test",
+    "ideal_lift",
+    "sequence_guess",
+    "integer_relation"
+   ],
+   "tier": "CAS"
+  },
+  "singular": {
+   "name": "singular",
+   "available": false,
+   "caps": [
+    "ideal_lift"
+   ],
+   "tier": "CAS"
+  },
+  "macaulay2": {
+   "name": "macaulay2",
+   "available": false,
+   "caps": [
+    "ideal_lift"
+   ],
+   "tier": "CAS"
+  },
+  "maxima": {
+   "name": "maxima",
+   "available": false,
+   "caps": [
+    "zero_test"
+   ],
+   "tier": "CAS"
+  },
+  "pari": {
+   "name": "pari",
+   "available": false,
+   "caps": [
+    "integer_relation"
+   ],
+   "tier": "CAS"
+  },
+  "octave": {
+   "name": "octave",
+   "available": false,
+   "caps": [
+    "numeric_min"
+   ],
+   "tier": "NUMERIC"
+  },
+  "gap": {
+   "name": "gap",
+   "available": false,
+   "caps": [
+    "finite_group"
+   ],
+   "tier": "CAS"
+  },
+  "cadabra": {
+   "name": "cadabra",
+   "available": false,
+   "caps": [
+    "tensor_canon"
+   ],
+   "tier": "CAS"
+  },
+  "z3": {
+   "name": "z3",
+   "available": true,
+   "caps": [
+    "smt_nra",
+    "smt_lia"
+   ],
+   "tier": "SMT",
+   "kind": "python_module",
+   "module": "z3",
+   "version": "5.5.0"
+  },
+  "cvc5": {
+   "name": "cvc5",
+   "available": false,
+   "caps": [
+    "smt_nra",
+    "smt_lia"
+   ],
+   "tier": "SMT"
+  },
+  "sympy": {
+   "name": "sympy",
+   "available": true,
+   "caps": [
+    "zero_test",
+    "ideal_lift",
+    "integer_relation"
+   ],
+   "tier": "CAS",
+   "kind": "python_module",
+   "module": "sympy",
+   "version": "1.14.0"
+  },
+  "scipy": {
+   "name": "scipy",
+   "available": true,
+   "caps": [
+    "numeric_min"
+   ],
+   "tier": "NUMERIC",
+   "kind": "python_module",
+   "module": "scipy",
+   "version": "1.18.1"
+  },
+  "cvxpy": {
+   "name": "cvxpy",
+   "available": false,
+   "caps": [
+    "sdp"
+   ],
+   "tier": "NUMERIC"
+  },
+  "xact": {
+   "name": "xact",
+   "available": false,
+   "caps": [
+    "tensor_canon"
+   ],
+   "tier": "CAS",
+   "paths": []
+  }
+ },
+ "capabilities": {
+  "smt_nra": [
+   "z3"
+  ],
+  "smt_lia": [
+   "z3"
+  ],
+  "zero_test": [
+   "sympy"
+  ],
+  "ideal_lift": [
+   "sympy"
+  ],
+  "integer_relation": [
+   "sympy"
+  ],
+  "numeric_min": [
+   "scipy"
+  ],
+  "exact_kernel": [
+   "inhouse"
+  ]
+ }
+}

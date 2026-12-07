@@ -1,0 +1,686 @@
+{
+  "schema_version": "3.1.0",
+  "events": [
+    {
+      "kind": "ADD_CLAIM",
+      "claim_id": "C13934ded5f",
+      "payload": {
+        "claim_id": "C13934ded5f",
+        "statement": "e <= (rho + kappa*eps)/(1 - kappa)",
+        "formal_statement": "V1_CLAIM: (-e*kappa - eps*kappa + e - rho)/(kappa - 1) >= 0 | -kappa + 1 > 0 |  | kappa:real;e*kappa + eps*kappa - e + rho >= 0 |  | e:real;eps:real;kappa:real;rho:real;kappa >= 0 |  | kappa:real | e:real;eps:real;kappa:real;rho:real",
+        "domain": {
+          "e": "real",
+          "rho": "real",
+          "eps": "real",
+          "kappa": "real"
+        },
+        "hypotheses": [
+          "e <= rho + kappa*(e + eps)",
+          "kappa < 1",
+          "kappa >= 0"
+        ],
+        "parents": [],
+        "source": {
+          "by": "mathharness-3"
+        },
+        "status": "OPEN",
+        "evidence": []
+      },
+      "timestamp": 1796628983.562382,
+      "seq": 0,
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hash": "86618466d6c4b99dc6670a0f9973f63512b56b477ad4a5a5ff9c9e15c054154f"
+    },
+    {
+      "kind": "STATUS_CHANGE",
+      "claim_id": "C13934ded5f",
+      "status": "TESTED",
+      "evidence": {
+        "T1": "inconclusive",
+        "T2": "survived",
+        "mcts_nodes": 43
+      },
+      "reason": "survived falsification; no proof found",
+      "timestamp": 1796628983.5627475,
+      "seq": 1,
+      "prev_hash": "86618466d6c4b99dc6670a0f9973f63512b56b477ad4a5a5ff9c9e15c054154f",
+      "hash": "8fd9857b5d11450f24ed3a108ca227a2d75045a6fea35d2e2ae8a98cb41c0f50"
+    },
+    {
+      "kind": "ADD_CLAIM",
+      "claim_id": "Cc8b4aabebb",
+      "payload": {
+        "claim_id": "Cc8b4aabebb",
+        "statement": "(lam*(y + a21*u1) + (-a21/g/h)*u1) - (1/(h*g) - lam)*((1 - a21)*u1) == 0",
+        "formal_statement": "V1_CLAIM: (g*h*lam*u1 + g*h*lam*y - u1)/(g*h) == 0 | (-g*h*lam*u1 - g*h*lam*y + u1)/(g*h) == 0 |  | g:real;h:real;lam:real;u1:real;y:real | a21:real;g:real;h:real;lam:real;u1:real;y:real",
+        "domain": {
+          "g": "real",
+          "h": "real",
+          "lam": "real",
+          "a21": "real",
+          "y": "real",
+          "u1": "real"
+        },
+        "hypotheses": [
+          "(1/(h*g) - lam)*u1 == lam*y"
+        ],
+        "parents": [],
+        "source": {
+          "by": "mathharness-3"
+        },
+        "status": "OPEN",
+        "evidence": []
+      },
+      "timestamp": 1796628985.9375117,
+      "seq": 2,
+      "prev_hash": "8fd9857b5d11450f24ed3a108ca227a2d75045a6fea35d2e2ae8a98cb41c0f50",
+      "hash": "8bccab7cc1d8059ef099656222bedd215a84d5998970c712db7717beb8d43fc9"
+    },
+    {
+      "kind": "STATUS_CHANGE",
+      "claim_id": "Cc8b4aabebb",
+      "status": "TESTED",
+      "evidence": {
+        "T1": "inconclusive",
+        "T2": "survived",
+        "mcts_nodes": 25
+      },
+      "reason": "survived falsification; no proof found",
+      "timestamp": 1796628985.9386375,
+      "seq": 3,
+      "prev_hash": "8bccab7cc1d8059ef099656222bedd215a84d5998970c712db7717beb8d43fc9",
+      "hash": "bad4238d07c52500f51e5d14a17757ecd13dd93834214d0eb9af6b44083a61ba"
+    },
+    {
+      "kind": "ADD_CLAIM",
+      "claim_id": "Cc50e40dced",
+      "payload": {
+        "claim_id": "Cc50e40dced",
+        "statement": "1/((1 - p) + p/N) <= 1/(1 - p)",
+        "formal_statement": "V1_CLAIM: (p)/(N*p^2 - 2*N*p - p^2 + N + p) >= 0 | -p + 1 > 0 |  | p:real;N - 1 >= 0 |  | N:real;p >= 0 |  | p:real | N:real;p:real",
+        "domain": {
+          "p": "real",
+          "N": "real"
+        },
+        "hypotheses": [
+          "p >= 0",
+          "p < 1",
+          "N >= 1"
+        ],
+        "parents": [],
+        "source": {
+          "by": "mathharness-3"
+        },
+        "status": "OPEN",
+        "evidence": []
+      },
+      "timestamp": 1796629016.0930698,
+      "seq": 4,
+      "prev_hash": "bad4238d07c52500f51e5d14a17757ecd13dd93834214d0eb9af6b44083a61ba",
+      "hash": "27dfc447080d443a18e3acbc82c3588c30382a4d52b4fa693ebe9d9eddbca0a9"
+    },
+    {
+      "kind": "STATUS_CHANGE",
+      "claim_id": "Cc50e40dced",
+      "status": "TESTED",
+      "evidence": {
+        "T1": "inconclusive",
+        "T2": "survived",
+        "mcts_nodes": 33
+      },
+      "reason": "survived falsification; no proof found",
+      "timestamp": 1796629016.0941978,
+      "seq": 5,
+      "prev_hash": "27dfc447080d443a18e3acbc82c3588c30382a4d52b4fa693ebe9d9eddbca0a9",
+      "hash": "cd68240d1c1f5c29b4163c38e39f58ce293bbc63a32dcf2b3493e81f1062a687"
+    },
+    {
+      "kind": "STATUS_CHANGE",
+      "claim_id": "C13934ded5f",
+      "status": "TESTED",
+      "evidence": {
+        "T1": "inconclusive",
+        "T2": "survived",
+        "mcts_nodes": 46
+      },
+      "reason": "survived falsification; no proof found",
+      "timestamp": 1796629041.8266826,
+      "seq": 6,
+      "prev_hash": "cd68240d1c1f5c29b4163c38e39f58ce293bbc63a32dcf2b3493e81f1062a687",
+      "hash": "807ec42500f6542715e48317f6d1ef0db7fa7f3648e9df970274bbcc597955cf"
+    },
+    {
+      "kind": "ADD_CLAIM",
+      "claim_id": "Cb8262783ad",
+      "payload": {
+        "claim_id": "Cb8262783ad",
+        "statement": "rho + kappa*eps - e*(1 - kappa) == (rho + kappa*(e + eps)) - e",
+        "formal_statement": "V1_CLAIM: 0 == 0 |  | e:real;eps:real;kappa:real;rho:real",
+        "domain": {
+          "eps": "real",
+          "rho": "real",
+          "kappa": "real",
+          "e": "real"
+        },
+        "hypotheses": [],
+        "parents": [],
+        "source": {
+          "by": "mathharness-3 pipeline",
+          "tactic": "identity"
+        },
+        "status": "OPEN",
+        "evidence": []
+      },
+      "timestamp": 1796629058.409212,
+      "seq": 7,
+      "prev_hash": "807ec42500f6542715e48317f6d1ef0db7fa7f3648e9df970274bbcc597955cf",
+      "hash": "6e388705cd007a754ec56f713ab314b2d4f57cd3a9e096bcc7fdb5bea55cb6a7"
+    },
+    {
+      "kind": "STATUS_CHANGE",
+      "claim_id": "Cb8262783ad",
+      "status": "PROVED_EXACT_CERTIFICATE",
+      "evidence": {
+        "trust_base": [
+          "PROVED_EXACT_CERTIFICATE"
+        ],
+        "checker": "mathharness_general.kernel_v1",
+        "checker_result": "CERTIFICATE_ACCEPTED",
+        "artifact_sha256": "763dcb3872c996dabe354d68d64477b15f867d8b72f25cc39ddb95870846fb04",
+        "artifact": {
+          "kind": "kernel_v1",
+          "spec": {
+            "statement": {
+              "text": "rho + kappa*eps - e*(1 - kappa) == (rho + kappa*(e + eps)) - e",
+              "hyps": [],
+              "domain": {
+                "eps": "real",
+                "rho": "real",
+                "kappa": "real",
+                "e": "real"
+              }
+            },
+            "certificate": {
+              "type": "identity"
+            }
+          },
+          "checker_result": {
+            "valid": true,
+            "type": "identity",
+            "status": "PROVED",
+            "cited": [],
+            "unproved_citations": [],
+            "caveats": [],
+            "notes": [],
+            "errors": []
+          },
+          "proposition": "V1_CLAIM: 0 == 0 |  | e:real;eps:real;kappa:real;rho:real",
+          "checker_code_sha256": "58a23cbbaafd24d517d2049dede19e09cf56f803794fcbe5c964712ffeccc7d8"
+        },
+        "checker_code_sha256": "58a23cbbaafd24d517d2049dede19e09cf56f803794fcbe5c964712ffeccc7d8",
+        "accepted_at_utc": "2026-12-07T07:37:38Z"
+      },
+      "reason": "checker kernel_v1 accepted proposition",
+      "timestamp": 1796629058.41205,
+      "seq": 8,
+      "prev_hash": "6e388705cd007a754ec56f713ab314b2d4f57cd3a9e096bcc7fdb5bea55cb6a7",
+      "hash": "283bd741969480e9d607aee22665d11b41634a4ffdaa977a04bd79426a19fe73"
+    },
+    {
+      "kind": "ADD_CLAIM",
+      "claim_id": "C568a82cc9d",
+      "payload": {
+        "claim_id": "C568a82cc9d",
+        "statement": "(lam*(y + a21*u1) - a21/(g*h)*u1) - (1/(h*g) - lam)*(1 - a21)*u1 == lam*y - (1/(h*g) - lam)*u1",
+        "formal_statement": "V1_CLAIM: (0)/(g*h) == 0 |  | a21:real;g:real;h:real;lam:real;u1:real;y:real",
+        "domain": {
+          "lam": "real",
+          "g": "real",
+          "u1": "real",
+          "h": "real",
+          "y": "real",
+          "a21": "real"
+        },
+        "hypotheses": [],
+        "parents": [],
+        "source": {
+          "by": "mathharness-3 pipeline",
+          "tactic": "identity"
+        },
+        "status": "OPEN",
+        "evidence": []
+      },
+      "timestamp": 1796629058.67312,
+      "seq": 9,
+      "prev_hash": "283bd741969480e9d607aee22665d11b41634a4ffdaa977a04bd79426a19fe73",
+      "hash": "a3eea17a4c614a47365c59c9bba8195ec7fc8b3ca5f3bfa11cf2877dc481a097"
+    },
+    {
+      "kind": "STATUS_CHANGE",
+      "claim_id": "C568a82cc9d",
+      "status": "PROVED_EXACT_CERTIFICATE",
+      "evidence": {
+        "trust_base": [
+          "PROVED_EXACT_CERTIFICATE"
+        ],
+        "checker": "mathharness_general.kernel_v1",
+        "checker_result": "CERTIFICATE_ACCEPTED",
+        "artifact_sha256": "3f662f45e420bfe3752ceb9a22112e1fc1afa68137108f7132032f93987776fb",
+        "artifact": {
+          "kind": "kernel_v1",
+          "spec": {
+            "statement": {
+              "text": "(lam*(y + a21*u1) - a21/(g*h)*u1) - (1/(h*g) - lam)*(1 - a21)*u1 == lam*y - (1/(h*g) - lam)*u1",
+              "hyps": [],
+              "domain": {
+                "lam": "real",
+                "g": "real",
+                "u1": "real",
+                "h": "real",
+                "y": "real",
+                "a21": "real"
+              }
+            },
+            "certificate": {
+              "type": "identity"
+            }
+          },
+          "checker_result": {
+            "valid": true,
+            "type": "identity",
+            "status": "PROVED",
+            "cited": [],
+            "unproved_citations": [],
+            "caveats": [
+              "identity: identity of rational functions; valid where denominators are nonzero"
+            ],
+            "notes": [],
+            "errors": []
+          },
+          "proposition": "V1_CLAIM: (0)/(g*h) == 0 |  | a21:real;g:real;h:real;lam:real;u1:real;y:real",
+          "checker_code_sha256": "58a23cbbaafd24d517d2049dede19e09cf56f803794fcbe5c964712ffeccc7d8"
+        },
+        "checker_code_sha256": "58a23cbbaafd24d517d2049dede19e09cf56f803794fcbe5c964712ffeccc7d8",
+        "accepted_at_utc": "2026-12-07T07:37:38Z"
+      },
+      "reason": "checker kernel_v1 accepted proposition",
+      "timestamp": 1796629058.675929,
+      "seq": 10,
+      "prev_hash": "a3eea17a4c614a47365c59c9bba8195ec7fc8b3ca5f3bfa11cf2877dc481a097",
+      "hash": "7ed4759b7f34fdb2b2823ef081a21feef773e49aa6be2fd53e392fb53b5a9b3d"
+    },
+    {
+      "kind": "ADD_CLAIM",
+      "claim_id": "C01f5bcf92c",
+      "payload": {
+        "claim_id": "C01f5bcf92c",
+        "statement": "(1/(h*g) - lam)*(ui + vi) - (lam*y + lam*vi + ci) == (1/(h*g) - lam)*ui - (lam*(y + vi) + ci) + vi/(h*g) - 2*lam*vi + lam*vi",
+        "formal_statement": "V1_CLAIM: (0)/(g*h) == 0 |  | ci:real;g:real;h:real;lam:real;ui:real;vi:real;y:real",
+        "domain": {
+          "vi": "real",
+          "ci": "real",
+          "g": "real",
+          "h": "real",
+          "ui": "real",
+          "lam": "real",
+          "y": "real"
+        },
+        "hypotheses": [],
+        "parents": [],
+        "source": {
+          "by": "mathharness-3 pipeline",
+          "tactic": "identity"
+        },
+        "status": "OPEN",
+        "evidence": []
+      },
+      "timestamp": 1796629058.9648898,
+      "seq": 11,
+      "prev_hash": "7ed4759b7f34fdb2b2823ef081a21feef773e49aa6be2fd53e392fb53b5a9b3d",
+      "hash": "1aabc05acaa6565c1cc4cbeb765442c19a271d0e2a493ec9843b129098d648d8"
+    },
+    {
+      "kind": "STATUS_CHANGE",
+      "claim_id": "C01f5bcf92c",
+      "status": "PROVED_EXACT_CERTIFICATE",
+      "evidence": {
+        "trust_base": [
+          "PROVED_EXACT_CERTIFICATE"
+        ],
+        "checker": "mathharness_general.kernel_v1",
+        "checker_result": "CERTIFICATE_ACCEPTED",
+        "artifact_sha256": "6731e5af96a7861814df7935f00fdcc7088de01614538c769ca5738b31fff2fa",
+        "artifact": {
+          "kind": "kernel_v1",
+          "spec": {
+            "statement": {
+              "text": "(1/(h*g) - lam)*(ui + vi) - (lam*y + lam*vi + ci) == (1/(h*g) - lam)*ui - (lam*(y + vi) + ci) + vi/(h*g) - 2*lam*vi + lam*vi",
+              "hyps": [],
+              "domain": {
+                "vi": "real",
+                "ci": "real",
+                "g": "real",
+                "h": "real",
+                "ui": "real",
+                "lam": "real",
+                "y": "real"
+              }
+            },
+            "certificate": {
+              "type": "identity"
+            }
+          },
+          "checker_result": {
+            "valid": true,
+            "type": "identity",
+            "status": "PROVED",
+            "cited": [],
+            "unproved_citations": [],
+            "caveats": [
+              "identity: identity of rational functions; valid where denominators are nonzero"
+            ],
+            "notes": [],
+            "errors": []
+          },
+          "proposition": "V1_CLAIM: (0)/(g*h) == 0 |  | ci:real;g:real;h:real;lam:real;ui:real;vi:real;y:real",
+          "checker_code_sha256": "58a23cbbaafd24d517d2049dede19e09cf56f803794fcbe5c964712ffeccc7d8"
+        },
+        "checker_code_sha256": "58a23cbbaafd24d517d2049dede19e09cf56f803794fcbe5c964712ffeccc7d8",
+        "accepted_at_utc": "2026-12-07T07:37:38Z"
+      },
+      "reason": "checker kernel_v1 accepted proposition",
+      "timestamp": 1796629058.9701073,
+      "seq": 12,
+      "prev_hash": "1aabc05acaa6565c1cc4cbeb765442c19a271d0e2a493ec9843b129098d648d8",
+      "hash": "2a696e308b7d2914efd12c305368ae9544361060d92cb8976fd0fa017e792aaf"
+    }
+  ],
+  "claims": {
+    "C13934ded5f": {
+      "claim_id": "C13934ded5f",
+      "statement": "e <= (rho + kappa*eps)/(1 - kappa)",
+      "formal_statement": "V1_CLAIM: (-e*kappa - eps*kappa + e - rho)/(kappa - 1) >= 0 | -kappa + 1 > 0 |  | kappa:real;e*kappa + eps*kappa - e + rho >= 0 |  | e:real;eps:real;kappa:real;rho:real;kappa >= 0 |  | kappa:real | e:real;eps:real;kappa:real;rho:real",
+      "domain": {
+        "e": "real",
+        "rho": "real",
+        "eps": "real",
+        "kappa": "real"
+      },
+      "hypotheses": [
+        "e <= rho + kappa*(e + eps)",
+        "kappa < 1",
+        "kappa >= 0"
+      ],
+      "parents": [],
+      "source": {
+        "by": "mathharness-3"
+      },
+      "status": "TESTED",
+      "evidence": [
+        {
+          "T1": "inconclusive",
+          "T2": "survived",
+          "mcts_nodes": 43
+        },
+        {
+          "T1": "inconclusive",
+          "T2": "survived",
+          "mcts_nodes": 46
+        }
+      ]
+    },
+    "Cc8b4aabebb": {
+      "claim_id": "Cc8b4aabebb",
+      "statement": "(lam*(y + a21*u1) + (-a21/g/h)*u1) - (1/(h*g) - lam)*((1 - a21)*u1) == 0",
+      "formal_statement": "V1_CLAIM: (g*h*lam*u1 + g*h*lam*y - u1)/(g*h) == 0 | (-g*h*lam*u1 - g*h*lam*y + u1)/(g*h) == 0 |  | g:real;h:real;lam:real;u1:real;y:real | a21:real;g:real;h:real;lam:real;u1:real;y:real",
+      "domain": {
+        "g": "real",
+        "h": "real",
+        "lam": "real",
+        "a21": "real",
+        "y": "real",
+        "u1": "real"
+      },
+      "hypotheses": [
+        "(1/(h*g) - lam)*u1 == lam*y"
+      ],
+      "parents": [],
+      "source": {
+        "by": "mathharness-3"
+      },
+      "status": "TESTED",
+      "evidence": [
+        {
+          "T1": "inconclusive",
+          "T2": "survived",
+          "mcts_nodes": 25
+        }
+      ]
+    },
+    "Cc50e40dced": {
+      "claim_id": "Cc50e40dced",
+      "statement": "1/((1 - p) + p/N) <= 1/(1 - p)",
+      "formal_statement": "V1_CLAIM: (p)/(N*p^2 - 2*N*p - p^2 + N + p) >= 0 | -p + 1 > 0 |  | p:real;N - 1 >= 0 |  | N:real;p >= 0 |  | p:real | N:real;p:real",
+      "domain": {
+        "p": "real",
+        "N": "real"
+      },
+      "hypotheses": [
+        "p >= 0",
+        "p < 1",
+        "N >= 1"
+      ],
+      "parents": [],
+      "source": {
+        "by": "mathharness-3"
+      },
+      "status": "TESTED",
+      "evidence": [
+        {
+          "T1": "inconclusive",
+          "T2": "survived",
+          "mcts_nodes": 33
+        }
+      ]
+    },
+    "Cb8262783ad": {
+      "claim_id": "Cb8262783ad",
+      "statement": "rho + kappa*eps - e*(1 - kappa) == (rho + kappa*(e + eps)) - e",
+      "formal_statement": "V1_CLAIM: 0 == 0 |  | e:real;eps:real;kappa:real;rho:real",
+      "domain": {
+        "eps": "real",
+        "rho": "real",
+        "kappa": "real",
+        "e": "real"
+      },
+      "hypotheses": [],
+      "parents": [],
+      "source": {
+        "by": "mathharness-3 pipeline",
+        "tactic": "identity"
+      },
+      "status": "PROVED_EXACT_CERTIFICATE",
+      "evidence": [
+        {
+          "trust_base": [
+            "PROVED_EXACT_CERTIFICATE"
+          ],
+          "checker": "mathharness_general.kernel_v1",
+          "checker_result": "CERTIFICATE_ACCEPTED",
+          "artifact_sha256": "763dcb3872c996dabe354d68d64477b15f867d8b72f25cc39ddb95870846fb04",
+          "artifact": {
+            "kind": "kernel_v1",
+            "spec": {
+              "statement": {
+                "text": "rho + kappa*eps - e*(1 - kappa) == (rho + kappa*(e + eps)) - e",
+                "hyps": [],
+                "domain": {
+                  "eps": "real",
+                  "rho": "real",
+                  "kappa": "real",
+                  "e": "real"
+                }
+              },
+              "certificate": {
+                "type": "identity"
+              }
+            },
+            "checker_result": {
+              "valid": true,
+              "type": "identity",
+              "status": "PROVED",
+              "cited": [],
+              "unproved_citations": [],
+              "caveats": [],
+              "notes": [],
+              "errors": []
+            },
+            "proposition": "V1_CLAIM: 0 == 0 |  | e:real;eps:real;kappa:real;rho:real",
+            "checker_code_sha256": "58a23cbbaafd24d517d2049dede19e09cf56f803794fcbe5c964712ffeccc7d8"
+          },
+          "checker_code_sha256": "58a23cbbaafd24d517d2049dede19e09cf56f803794fcbe5c964712ffeccc7d8",
+          "accepted_at_utc": "2026-12-07T07:37:38Z"
+        }
+      ]
+    },
+    "C568a82cc9d": {
+      "claim_id": "C568a82cc9d",
+      "statement": "(lam*(y + a21*u1) - a21/(g*h)*u1) - (1/(h*g) - lam)*(1 - a21)*u1 == lam*y - (1/(h*g) - lam)*u1",
+      "formal_statement": "V1_CLAIM: (0)/(g*h) == 0 |  | a21:real;g:real;h:real;lam:real;u1:real;y:real",
+      "domain": {
+        "lam": "real",
+        "g": "real",
+        "u1": "real",
+        "h": "real",
+        "y": "real",
+        "a21": "real"
+      },
+      "hypotheses": [],
+      "parents": [],
+      "source": {
+        "by": "mathharness-3 pipeline",
+        "tactic": "identity"
+      },
+      "status": "PROVED_EXACT_CERTIFICATE",
+      "evidence": [
+        {
+          "trust_base": [
+            "PROVED_EXACT_CERTIFICATE"
+          ],
+          "checker": "mathharness_general.kernel_v1",
+          "checker_result": "CERTIFICATE_ACCEPTED",
+          "artifact_sha256": "3f662f45e420bfe3752ceb9a22112e1fc1afa68137108f7132032f93987776fb",
+          "artifact": {
+            "kind": "kernel_v1",
+            "spec": {
+              "statement": {
+                "text": "(lam*(y + a21*u1) - a21/(g*h)*u1) - (1/(h*g) - lam)*(1 - a21)*u1 == lam*y - (1/(h*g) - lam)*u1",
+                "hyps": [],
+                "domain": {
+                  "lam": "real",
+                  "g": "real",
+                  "u1": "real",
+                  "h": "real",
+                  "y": "real",
+                  "a21": "real"
+                }
+              },
+              "certificate": {
+                "type": "identity"
+              }
+            },
+            "checker_result": {
+              "valid": true,
+              "type": "identity",
+              "status": "PROVED",
+              "cited": [],
+              "unproved_citations": [],
+              "caveats": [
+                "identity: identity of rational functions; valid where denominators are nonzero"
+              ],
+              "notes": [],
+              "errors": []
+            },
+            "proposition": "V1_CLAIM: (0)/(g*h) == 0 |  | a21:real;g:real;h:real;lam:real;u1:real;y:real",
+            "checker_code_sha256": "58a23cbbaafd24d517d2049dede19e09cf56f803794fcbe5c964712ffeccc7d8"
+          },
+          "checker_code_sha256": "58a23cbbaafd24d517d2049dede19e09cf56f803794fcbe5c964712ffeccc7d8",
+          "accepted_at_utc": "2026-12-07T07:37:38Z"
+        }
+      ]
+    },
+    "C01f5bcf92c": {
+      "claim_id": "C01f5bcf92c",
+      "statement": "(1/(h*g) - lam)*(ui + vi) - (lam*y + lam*vi + ci) == (1/(h*g) - lam)*ui - (lam*(y + vi) + ci) + vi/(h*g) - 2*lam*vi + lam*vi",
+      "formal_statement": "V1_CLAIM: (0)/(g*h) == 0 |  | ci:real;g:real;h:real;lam:real;ui:real;vi:real;y:real",
+      "domain": {
+        "vi": "real",
+        "ci": "real",
+        "g": "real",
+        "h": "real",
+        "ui": "real",
+        "lam": "real",
+        "y": "real"
+      },
+      "hypotheses": [],
+      "parents": [],
+      "source": {
+        "by": "mathharness-3 pipeline",
+        "tactic": "identity"
+      },
+      "status": "PROVED_EXACT_CERTIFICATE",
+      "evidence": [
+        {
+          "trust_base": [
+            "PROVED_EXACT_CERTIFICATE"
+          ],
+          "checker": "mathharness_general.kernel_v1",
+          "checker_result": "CERTIFICATE_ACCEPTED",
+          "artifact_sha256": "6731e5af96a7861814df7935f00fdcc7088de01614538c769ca5738b31fff2fa",
+          "artifact": {
+            "kind": "kernel_v1",
+            "spec": {
+              "statement": {
+                "text": "(1/(h*g) - lam)*(ui + vi) - (lam*y + lam*vi + ci) == (1/(h*g) - lam)*ui - (lam*(y + vi) + ci) + vi/(h*g) - 2*lam*vi + lam*vi",
+                "hyps": [],
+                "domain": {
+                  "vi": "real",
+                  "ci": "real",
+                  "g": "real",
+                  "h": "real",
+                  "ui": "real",
+                  "lam": "real",
+                  "y": "real"
+                }
+              },
+              "certificate": {
+                "type": "identity"
+              }
+            },
+            "checker_result": {
+              "valid": true,
+              "type": "identity",
+              "status": "PROVED",
+              "cited": [],
+              "unproved_citations": [],
+              "caveats": [
+                "identity: identity of rational functions; valid where denominators are nonzero"
+              ],
+              "notes": [],
+              "errors": []
+            },
+            "proposition": "V1_CLAIM: (0)/(g*h) == 0 |  | ci:real;g:real;h:real;lam:real;ui:real;vi:real;y:real",
+            "checker_code_sha256": "58a23cbbaafd24d517d2049dede19e09cf56f803794fcbe5c964712ffeccc7d8"
+          },
+          "checker_code_sha256": "58a23cbbaafd24d517d2049dede19e09cf56f803794fcbe5c964712ffeccc7d8",
+          "accepted_at_utc": "2026-12-07T07:37:38Z"
+        }
+      ]
+    }
+  },
+  "head": "2a696e308b7d2914efd12c305368ae9544361060d92cb8976fd0fa017e792aaf",
+  "trust": [
+    "PROVED_EXACT_CERTIFICATE",
+    "PROVED_FORMAL_KERNEL"
+  ]
+}

@@ -1,0 +1,252 @@
+{
+ "statement": {
+  "text": "rho + kappa*eps - e*(1 - kappa) == (rho + kappa*(e + eps)) - e",
+  "hyps": [],
+  "domain": {
+   "eps": "real",
+   "rho": "real",
+   "kappa": "real",
+   "e": "real"
+  }
+ },
+ "normal_form": "0 == 0 |  | e:real;eps:real;kappa:real;rho:real",
+ "phases": [
+  {
+   "phase": "T1",
+   "result": "pass"
+  },
+  {
+   "phase": "T2",
+   "result": "survived"
+  },
+  {
+   "phase": "MCTS-1",
+   "status": "proved",
+   "nodes": 9
+  },
+  {
+   "phase": "MCTS",
+   "status": "proved",
+   "nodes": 9,
+   "applications": 11
+  }
+ ],
+ "verdict": "PROVED",
+ "features": {
+  "rel": "eq",
+  "polynomial": true,
+  "has_denominator": false,
+  "nvars": 4,
+  "degree": -1,
+  "has_int": false,
+  "has_binder": false,
+  "has_function": false,
+  "has_hyps": false,
+  "eq_hyps": 0,
+  "bounded": false
+ },
+ "bucket": "eq|poly|v4|d0|R",
+ "search_log": [
+  {
+   "goal": "rho + kappa*eps - e*(1 - kappa) == (rho + kappa*(e + eps)) - e",
+   "domain": {
+    "eps": "real",
+    "rho": "real",
+    "kappa": "real",
+    "e": "real"
+   },
+   "depth": 0,
+   "tactic": "split",
+   "outcome": "reduced",
+   "elapsed": 0.001,
+   "info": {
+    "var": "e",
+    "at": "0"
+   }
+  },
+  {
+   "goal": "rho + kappa*eps - e*(1 - kappa) == (rho + kappa*(e + eps)) - e",
+   "domain": {
+    "eps": "real",
+    "rho": "real",
+    "kappa": "real",
+    "e": "real[-inf,0]"
+   },
+   "depth": 1,
+   "tactic": "split",
+   "outcome": "reduced",
+   "elapsed": 0.001,
+   "info": {
+    "var": "eps",
+    "at": "0"
+   }
+  },
+  {
+   "goal": "rho + kappa*eps - e*(1 - kappa) == (rho + kappa*(e + eps)) - e",
+   "domain": {
+    "eps": "real[-inf,0]",
+    "rho": "real",
+    "kappa": "real",
+    "e": "real[-inf,0]"
+   },
+   "depth": 2,
+   "tactic": "split",
+   "outcome": "reduced",
+   "elapsed": 0.001,
+   "info": {
+    "var": "kappa",
+    "at": "0"
+   }
+  },
+  {
+   "goal": "rho + kappa*eps - e*(1 - kappa) == (rho + kappa*(e + eps)) - e",
+   "domain": {
+    "eps": "real[-inf,0]",
+    "rho": "real",
+    "kappa": "real[-inf,0]",
+    "e": "real[-inf,0]"
+   },
+   "depth": 3,
+   "tactic": "split",
+   "outcome": "reduced",
+   "elapsed": 0.001,
+   "info": {
+    "var": "rho",
+    "at": "0"
+   }
+  },
+  {
+   "goal": "rho + kappa*eps - e*(1 - kappa) == (rho + kappa*(e + eps)) - e",
+   "domain": {
+    "eps": "real[-inf,0]",
+    "rho": "real[-inf,0]",
+    "kappa": "real[-inf,0]",
+    "e": "real[-inf,0]"
+   },
+   "depth": 4,
+   "tactic": "lemma_reuse",
+   "outcome": "failed",
+   "elapsed": 0.0,
+   "info": {
+    "why": "no instance"
+   }
+  },
+  {
+   "goal": "rho + kappa*eps - e*(1 - kappa) == (rho + kappa*(e + eps)) - e",
+   "domain": {
+    "eps": "real",
+    "rho": "real",
+    "kappa": "real",
+    "e": "real"
+   },
+   "depth": 0,
+   "tactic": "lemma_reuse",
+   "outcome": "failed",
+   "elapsed": 0.0,
+   "info": {
+    "why": "no instance"
+   }
+  },
+  {
+   "goal": "rho + kappa*eps - e*(1 - kappa) == (rho + kappa*(e + eps)) - e",
+   "domain": {
+    "eps": "real",
+    "rho": "real",
+    "kappa": "real",
+    "e": "real[-inf,0]"
+   },
+   "depth": 1,
+   "tactic": "lemma_reuse",
+   "outcome": "failed",
+   "elapsed": 0.0,
+   "info": {
+    "why": "no instance"
+   }
+  },
+  {
+   "goal": "rho + kappa*eps - e*(1 - kappa) == (rho + kappa*(e + eps)) - e",
+   "domain": {
+    "eps": "real[-inf,0]",
+    "rho": "real",
+    "kappa": "real",
+    "e": "real[-inf,0]"
+   },
+   "depth": 2,
+   "tactic": "lemma_reuse",
+   "outcome": "failed",
+   "elapsed": 0.0,
+   "info": {
+    "why": "no instance"
+   }
+  },
+  {
+   "goal": "rho + kappa*eps - e*(1 - kappa) == (rho + kappa*(e + eps)) - e",
+   "domain": {
+    "eps": "real[-inf,0]",
+    "rho": "real",
+    "kappa": "real[-inf,0]",
+    "e": "real[-inf,0]"
+   },
+   "depth": 3,
+   "tactic": "lemma_reuse",
+   "outcome": "failed",
+   "elapsed": 0.0,
+   "info": {
+    "why": "no instance"
+   }
+  },
+  {
+   "goal": "rho + kappa*eps - e*(1 - kappa) == (rho + kappa*(e + eps)) - e",
+   "domain": {
+    "eps": "real[-inf,0]",
+    "rho": "real[-inf,0]",
+    "kappa": "real[-inf,0]",
+    "e": "real[-inf,0]"
+   },
+   "depth": 4,
+   "tactic": "identity",
+   "outcome": "closed",
+   "elapsed": 0.0,
+   "info": {}
+  },
+  {
+   "goal": "rho + kappa*eps - e*(1 - kappa) == (rho + kappa*(e + eps)) - e",
+   "domain": {
+    "eps": "real",
+    "rho": "real",
+    "kappa": "real",
+    "e": "real"
+   },
+   "depth": 0,
+   "tactic": "identity",
+   "outcome": "closed",
+   "elapsed": 0.0,
+   "info": {}
+  }
+ ],
+ "proof": {
+  "statement": "rho + kappa*eps - e*(1 - kappa) == (rho + kappa*(e + eps)) - e",
+  "domain": {
+   "eps": "real",
+   "rho": "real",
+   "kappa": "real",
+   "e": "real"
+  },
+  "tactic": "identity",
+  "kind": "kernel_v1",
+  "children": []
+ },
+ "claim_id": "Cb8262783ad",
+ "status": "PROVED_EXACT_CERTIFICATE",
+ "trust_base": [
+  "PROVED_EXACT_CERTIFICATE"
+ ],
+ "elapsed": 0.07,
+ "backends_used": [],
+ "independent_replay": {
+  "ok": true,
+  "unreplayed_external": [],
+  "claims": 4,
+  "trusted_base": "PASS"
+ }
+}

@@ -1,0 +1,119 @@
+{
+ "statement": {
+  "text": "(1/(h*g) - lam)*(ui + vi) - (lam*y + lam*vi + ci) == (1/(h*g) - lam)*ui - (lam*(y + vi) + ci) + vi/(h*g) - 2*lam*vi + lam*vi",
+  "hyps": [],
+  "domain": {
+   "vi": "real",
+   "ci": "real",
+   "g": "real",
+   "h": "real",
+   "ui": "real",
+   "lam": "real",
+   "y": "real"
+  }
+ },
+ "normal_form": "(0)/(g*h) == 0 |  | ci:real;g:real;h:real;lam:real;ui:real;vi:real;y:real",
+ "phases": [
+  {
+   "phase": "T1",
+   "result": "pass"
+  },
+  {
+   "phase": "T2",
+   "result": "survived"
+  },
+  {
+   "phase": "MCTS-1",
+   "status": "proved",
+   "nodes": 3
+  },
+  {
+   "phase": "MCTS",
+   "status": "proved",
+   "nodes": 3,
+   "applications": 2
+  }
+ ],
+ "verdict": "PROVED",
+ "features": {
+  "rel": "eq",
+  "polynomial": false,
+  "has_denominator": true,
+  "nvars": 7,
+  "degree": 2,
+  "has_int": false,
+  "has_binder": false,
+  "has_function": false,
+  "has_hyps": false,
+  "eq_hyps": 0,
+  "bounded": false
+ },
+ "bucket": "eq|rat|v4|d1|R",
+ "search_log": [
+  {
+   "goal": "(1/(h*g) - lam)*(ui + vi) - (lam*y + lam*vi + ci) == (1/(h*g) - lam)*ui - (lam*(y + vi) + ci) + vi/(h*g) - 2*lam*vi + lam*vi",
+   "domain": {
+    "vi": "real",
+    "ci": "real",
+    "g": "real",
+    "h": "real",
+    "ui": "real",
+    "lam": "real",
+    "y": "real"
+   },
+   "depth": 0,
+   "tactic": "split",
+   "outcome": "reduced",
+   "elapsed": 0.002,
+   "info": {
+    "var": "ci",
+    "at": "0"
+   }
+  },
+  {
+   "goal": "(1/(h*g) - lam)*(ui + vi) - (lam*y + lam*vi + ci) == (1/(h*g) - lam)*ui - (lam*(y + vi) + ci) + vi/(h*g) - 2*lam*vi + lam*vi",
+   "domain": {
+    "vi": "real",
+    "ci": "real",
+    "g": "real",
+    "h": "real",
+    "ui": "real",
+    "lam": "real",
+    "y": "real"
+   },
+   "depth": 0,
+   "tactic": "identity",
+   "outcome": "closed",
+   "elapsed": 0.001,
+   "info": {}
+  }
+ ],
+ "proof": {
+  "statement": "(1/(h*g) - lam)*(ui + vi) - (lam*y + lam*vi + ci) == (1/(h*g) - lam)*ui - (lam*(y + vi) + ci) + vi/(h*g) - 2*lam*vi + lam*vi",
+  "domain": {
+   "vi": "real",
+   "ci": "real",
+   "g": "real",
+   "h": "real",
+   "ui": "real",
+   "lam": "real",
+   "y": "real"
+  },
+  "tactic": "identity",
+  "kind": "kernel_v1",
+  "children": []
+ },
+ "claim_id": "C01f5bcf92c",
+ "status": "PROVED_EXACT_CERTIFICATE",
+ "trust_base": [
+  "PROVED_EXACT_CERTIFICATE"
+ ],
+ "elapsed": 0.09,
+ "backends_used": [],
+ "independent_replay": {
+  "ok": true,
+  "unreplayed_external": [],
+  "claims": 6,
+  "trusted_base": "PASS"
+ }
+}
