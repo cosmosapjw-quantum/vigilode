@@ -235,6 +235,8 @@ mod session;
 mod solution;
 mod solve;
 pub mod spatial;
+/// Opt-in fourth-order across-pole sphere Laplacian and separable zero-Krylov stage client.
+pub mod sphere_across_pole;
 pub mod split_forcing;
 #[cfg(feature = "structured")]
 pub mod structured;

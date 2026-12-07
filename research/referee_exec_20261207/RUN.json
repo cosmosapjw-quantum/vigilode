@@ -737,6 +737,58 @@
       "data_files": {
         "research/referee_exec_20261207/RL-N7/RL_N7_EVAL.json": "fe736e9eab52f8133373614ec3a7deb8cac5afda519b50fada3f18618a2cb4ae"
       }
+    },
+    {
+      "node_id": "RL-N8",
+      "order_index": 14,
+      "timestamp_utc": "2026-12-07T15:17:10.397354+00:00",
+      "verdict": "NUMBERS_REPORTED_PROVISIONAL_THRESHOLD",
+      "contract_restated": [
+        "Implement opt-in fourth-order across-pole great-circle sphere Laplacian (SphereAcrossPole4) and zero-Krylov separable Fourier-meridional five-diagonal StageLinearSystem (SphereAcrossPoleStageClient) strictly outside the pinned mol/** tree in crates/vigilode/src/sphere_across_pole.rs.",
+        "Preserve all immutable r=1 mol_*_contracts tests and pinned sphere_fv4.rs byte-identical."
+      ],
+      "acceptance_restated": "L_inf truncation order >= 3.9 on Y10, Y22, Y32 (Q9 ANALOGY); diffusion stages solved with 0 Krylov iterations; D4/D5 r=2 error <= r=1.",
+      "kill_restated": "L_inf order < 3.5 (NOT triggered: min observed L_inf order = 3.9059 across all 6 adjacent pairs).",
+      "commands": [
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p vigilode --release --test rl_n8_sphere_across_pole_contracts",
+        "RAYON_NUM_THREADS=1 taskset -c 2 benchmarks/adversarial_r2/rust_runner/target/measurement/rl_n8_eval research/referee_exec_20261207/RL-N8/RL_N8_EVAL.json",
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p rodas5p-integrators --release --test epoch_v2_source_baseline_contracts"
+      ],
+      "counts": {
+        "truncation_modes_verified": 3,
+        "pde_grid_cells_evaluated": 6,
+        "all_diffusion_krylov_iterations": 0,
+        "contract_tests_passed": 2
+      },
+      "ratios": {
+        "min_truncation_order_linf": 3.905883528672774,
+        "y10_order_32_64": 3.9974253706102187,
+        "y22_order_32_64": 3.986702710806639,
+        "y32_order_32_64": 3.976580904876171,
+        "d4_32x64_err_l2w_reduction_vs_r1": 201.4067648279777,
+        "d5_32x64_err_l2w_reduction_vs_r1": 778.6712610461545,
+        "d5_32x64_err_l2w_reduction_vs_pinned_fv4": 1533.5933679436162,
+        "d4_32x64_speedup_vs_pinned_fv4": 13.82521948803015,
+        "d5_32x64_speedup_vs_pinned_fv4": 20.47579694642809
+      },
+      "host_state": {
+        "loadavg": "21.44 16.78 10.21 4/4812 1213523",
+        "note": "diagnostic_only same-process min-of-two-passes timing"
+      },
+      "pin_checks": {
+        "verify_immutable_pins": "60/60",
+        "epoch_v2_source_baseline_contracts": "3/3"
+      },
+      "claims": [
+        {
+          "id": "RL-N8-C1",
+          "statement": "NUMBERS_REPORTED_PROVISIONAL_THRESHOLD (P/M): Opt-in across-pole SphereAcrossPole4 achieves uniform L_inf truncation order 3.906-3.997 (>=3.9 on all 6 pairs; kill <3.5 not triggered) on Y10, Y22, and Y32; separable FFT+5-diagonal StageLinearSystem solves all D4/D5 diffusion stages with 0 Krylov iterations and residual <1e-12; at 32x64 reduces D5 Y10 L2_W error 779x vs r=1 and 1534x vs pinned FV4 (eliminating polar transition-ring regression) at 20.5x diagnostic same-process speedup over pinned FV4 line-GMRES.",
+          "status": "P"
+        }
+      ],
+      "data_files": {
+        "research/referee_exec_20261207/RL-N8/RL_N8_EVAL.json": "53b2f009e8a3ac9c927fe111f76a5e3510ff870b17b3860852cc90d1fb89db77"
+      }
     }
   ]
 }
