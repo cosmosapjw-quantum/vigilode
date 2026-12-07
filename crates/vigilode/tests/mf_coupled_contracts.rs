@@ -78,8 +78,8 @@ fn coupled_route_matches_the_routed_route_with_fewer_columns() {
             .as_ref()
             .expect("linear record");
         assert!(
-            (record.rtol / (0.01 * rtol) - 1.0).abs() < 1.0e-12,
-            "inner tolerance {:e}",
+            (record.rtol / 1.0e-10 - 1.0).abs() < 1.0e-12,
+            "default inner tolerance must equal routed 1e-10, got {:e}",
             record.rtol
         );
         let (a, b) = (

@@ -19,18 +19,20 @@
 //!   residual);
 //! * the inner relative tolerance `factor * rtol`, clamped to
 //!   `[1e-10, 1e-3]` ([`MfCoupledOptions::inner_rtol_factor`], default
-//!   `0.01`). A Rosenbrock method has no Newton iteration to absorb an
-//!   inexact stage solve: the residual enters the step directly, so the
-//!   factor must keep the algebraic error below the truncation error the
-//!   run actually achieves, which on many problems is far below `rtol`. In
-//!   the sweep of seven benchmark cases at three tolerances
-//!   (`research/referee_loop_20261207/data/inner_tolerance_sweep.jsonl`) the
-//!   factor `0.01` kept the end-point error within 1.2 times the routed
-//!   run's at `rtol <= 1e-6` and within 2.7 times at `rtol = 1e-4`, with
-//!   about 20 to 25% fewer Arnoldi columns at those two tolerances (none at
-//!   `1e-8`, where the product clamps to the routed `1e-10`); `0.1` saved
-//!   about 30% and moved the error by up to 6.6 times at `rtol = 1e-4`;
-//!   `1` moved it by up to 35 times.
+//!   [`f64::MIN_POSITIVE`] so [`MfCoupledOptions::default`] uses the routed
+//!   inner tolerance `1e-10` at every integration tolerance, fixing defect
+//!   `D-R2-1`). A Rosenbrock method has no Newton iteration to absorb an
+//!   inexact stage solve: the residual enters the step directly, so loosening
+//!   `inner_rtol_factor` above the routed floor is an explicit research
+//!   parameter only. On the 32-cell VR1-B corpus
+//!   (`research/referee_loop_20261207/data/vr1b_lineage_probe.jsonl`),
+//!   `inner_rtol_factor = 0.01` puts 8 of 32 cells above 1.5 times the dense
+//!   twin (vs 2 for `ColumnTested` `P1`: `stiff@1e-9` at 22.3x and
+//!   `nonnormal@1e-9` at 2.18x) and 2 cells above 3 times `P1` (every error
+//!   stays below `rtol`); `0.1` puts 16 above 1.5x and 8 above 3x `P1`; `1.0`
+//!   puts 20 above 1.5x and 19 above 3x `P1`. At the routed inner tolerance
+//!   `1e-10`, the reassociated kernels (`FastKernelScope`) add zero cells to
+//!   `P1`'s two (max ratio to `P1`: 1.13x, 163,999 JVPs).
 //!   A relative residual is the wrong scale for this decision in general;
 //!   the transported (preconditioned, WRMS) residual is the right one
 //!   (`THEORY.md`, T5) and is a driver-level change;
@@ -73,6 +75,16 @@ pub struct MfCoupledOptions {
     /// product is clamped to
     /// [[`MF_COUPLED_INNER_RTOL_MIN`], [`MF_COUPLED_INNER_RTOL_MAX`]].
     /// Must be positive and finite.
+    ///
+    /// [`MfCoupledOptions::default`] sets [`f64::MIN_POSITIVE`] so that
+    /// [`Self::inner_rtol`] equals the routed floor `1e-10` at every valid
+    /// integration tolerance (`D-R2-1`). Larger values are explicit research
+    /// parameters: on the 32-cell VR1-B corpus (`vr1b_lineage_probe.jsonl`),
+    /// `0.01` puts 8/32 cells above `1.5x` the dense twin (`P1`: 2/32) and
+    /// 2/32 above `3x P1` (all errors `< rtol`); `0.1` puts 16/32 above `1.5x`
+    /// and 8/32 above `3x P1`; `1.0` puts 20/32 above `1.5x` and 19/32 above
+    /// `3x P1`. At the routed floor `1e-10` with reassociated kernels, the
+    /// same 2/32 cells as `P1` exceed `1.5x` and 0/32 exceed `3x P1`.
     pub inner_rtol_factor: f64,
     /// The stage-solve policy of the restart cycle.
     pub policy: MfStageSolvePolicy,
@@ -83,7 +95,7 @@ pub struct MfCoupledOptions {
 impl Default for MfCoupledOptions {
     fn default() -> Self {
         Self {
-            inner_rtol_factor: 0.01,
+            inner_rtol_factor: f64::MIN_POSITIVE,
             policy: MfStageSolvePolicy::ColumnTested,
             fast_kernels: true,
         }

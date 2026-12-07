@@ -53,7 +53,8 @@ pub const ENTRY_MASS_FAST_DENSE_INTERIOR: &str =
 
 /// Why the fast mass route does not take a request. Every reason is decided
 /// before any callback of the problem runs.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum MassFastRefusal {
     /// The problem has no mass matrix: the default route is already the
     /// fast driver.
@@ -66,6 +67,12 @@ pub enum MassFastRefusal {
     /// Dense output under [`InteriorError::Enforce`] is the sequential
     /// driver's control.
     InteriorEnforce,
+}
+
+impl std::fmt::Display for MassFastRefusal {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
 }
 
 impl MassFastRefusal {

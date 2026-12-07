@@ -99,6 +99,68 @@
         "research/referee_exec_20261207/RL-N14/R2_INDEPENDENT_REVIEW.json": "ad3bf5307e68525ec0f155512c68d2c44dfed1d9c3e6953d08ce0c770ab7d820",
         "research/referee_exec_20261207/RL-N14/PROPOSED_CLAUDE_MD_PATCH.md": "948544167b127ed23264f15b4a25900229de3344891cd4b91f90f1e373783e85"
       }
+    },
+    {
+      "node_id": "RL-N2",
+      "order_index": 2,
+      "timestamp_utc": "2026-12-07T12:35:49.139054+00:00",
+      "verdict": "PASS",
+      "owner_decision": "OD-R1 (\ub4f1\ub85d) + Q1 proposal approved",
+      "contract_restated": [
+        "Step 1 (D-R2-1): MfCoupledOptions::default() uses routed inner tolerance 1e-10 at every rtol; inner_rtol_factor stays explicit research parameter documenting VR1-B envelope.",
+        "C1-C7: Register mass-fast, sparse-direct-dense, matrix-free-column-tested-fast-kernels as explicit-only ImplementedUnqualified RODAS5P route variants with untouched defaults, truthful catalog flags, typed refusal/fallback, bit-for-bit adapter parity, and VR1-B/L-0335 envelope."
+      ],
+      "acceptance_restated": "A-01..A-09 pass; 32-cell VR1-B cells > 1.5x twin subset of P1's two and 0 > 3x P1; 0 pinned files edited; vigilode clippy/fmt clean.",
+      "kill_restated": "a pinned file would have to change (not triggered: 0 pinned files edited).",
+      "commands": [
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p vigilode --release --test rl_n2_registered_variants_contracts --test mf_coupled_contracts --test mass_fast_contracts --test sparse_dense_frontend_contracts --test default_path_golden --test unified_frontend_contracts --test registry_contracts --test capabilities_contracts --test uc_sparse_route_contracts --test uc_registry_method_params --test uc_p3_front_door_adapters",
+        "CARGO_BUILD_JOBS=2 cargo clippy --locked -p vigilode --all-targets --release --no-deps -- -D warnings",
+        "cargo fmt -p vigilode -- --check",
+        "taskset -c 2 benchmarks/referee_20261207/runner/target/measurement/vr1b_lineage_probe docs/vigilode_vr1b_adaptive_krylov_20261129/REFERENCES.json dense P1 reg_mf > research/referee_exec_20261207/RL-N2/VR1B_REGISTERED_MF.jsonl"
+      ],
+      "counts": {
+        "vigilode_targeted_test_binaries_passed": 11,
+        "vigilode_targeted_tests_passed": 87,
+        "vr1b_cells": 32,
+        "reg_mf_cells_above_1_5x_twin": 2,
+        "reg_mf_cells_above_3x_p1": 0,
+        "reg_mf_jvp_total": 163999,
+        "p1_jvp_total": 164026,
+        "reg_mf_cols_total": 124479,
+        "p1_cols_total": 124506
+      },
+      "ratios": {
+        "reg_mf_max_error_over_p1": 1.1298840912876602,
+        "reg_mf_jvp_over_p1": 0.9998353919500567
+      },
+      "host_state": {
+        "loadavg": "3.62 7.34 6.20 5/4758 810151"
+      },
+      "pin_checks": {
+        "verify_immutable_pins": "60/60",
+        "epoch_v2_source_baseline_contracts": "3/3"
+      },
+      "claims": [
+        {
+          "id": "RL-N2-C1",
+          "statement": "Defect D-R2-1 fixed: MfCoupledOptions::default() sets inner_rtol_factor=f64::MIN_POSITIVE so inner_rtol(rtol)==1e-10 at every valid rtol while rejecting <=0 as InvalidInput.",
+          "status": "T"
+        },
+        {
+          "id": "RL-N2-C2",
+          "statement": "Three RODAS5P route variants (mass-fast, sparse-direct-dense, matrix-free-column-tested-fast-kernels) are registered as explicit-only ImplementedUnqualified variants with untouched defaults (default_path_golden 11/11), truthful catalog flags, typed refusals/fallbacks, and bit-for-bit adapter parity.",
+          "status": "T"
+        },
+        {
+          "id": "RL-N2-C3",
+          "statement": "On all 32 VR1-B cells via MethodRegistry::solve(MatrixFreeRegistered), cells >1.5x dense twin equal P1's exact 2 cells (nonnormal@1e-9, stiff@1e-9), 0 cells >3x P1 (max 1.130x), 163,999 JVPs vs P1's 164,026.",
+          "status": "T"
+        }
+      ],
+      "data_files": {
+        "research/referee_exec_20261207/RL-N2/VR1B_REGISTERED_MF.jsonl": "b90debf04fc67dc48514b21ab4f511e2f5f212bfb31351eec28388a654737025",
+        "research/referee_exec_20261207/RL-N2/VR1B_REGISTERED_MF_SUMMARY.json": "fc41a8df99280253322f9e39a1f4d876b605c2c245f252fcfcbd79247a1ae3c0"
+      }
     }
   ]
 }

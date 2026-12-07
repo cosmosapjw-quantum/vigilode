@@ -20,7 +20,8 @@ pub use frontend::{
     MethodAvailability, MethodCandidate, MethodChoice, MethodChoiceKind, MethodCostEvidence,
     MethodEntry, MethodFacts, MethodFailure, MethodFallback, MethodOutputGrid, MethodParams,
     MethodRefusalReason, MethodResult, MethodRoute, MethodRoutePlan, MethodRouteRefusal,
-    MethodRouteVariant, MethodSolution, MethodSolveError, MethodWork, SolutionView,
+    MethodRouteVariant, MethodSolution, MethodSolveError, MethodWork, OptInFallbackReason,
+    Rodas5pOptInRoute, SolutionView,
 };
 pub use peer::{
     PEER_STARTER_MAX_HALVINGS, PeerFailure, PeerOde, PeerPhase, PeerSolution, PeerSolveError,

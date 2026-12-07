@@ -3391,14 +3391,17 @@ fn catalog_extends_the_registry_and_states_what_is_unavailable() {
                     "fast-dense",
                     "fast-banded-dense",
                     "sequential-dense",
-                    "sparse-direct"
+                    "sparse-direct",
+                    "mass-fast",
+                    "sparse-direct-dense",
+                    "matrix-free-column-tested-fast-kernels",
                 ]
             );
             assert!(
                 entry
                     .route_variants
                     .iter()
-                    .filter(|v| v.label != "sparse-direct")
+                    .filter(|v| !matches!(v.label, "sparse-direct" | "sparse-direct-dense"))
                     .all(|v| v.dense_matrix != v.label.contains("banded") || v.matrix_free)
             );
             // the sparse direct route stores a sparse matrix: neither dense nor matrix-free,

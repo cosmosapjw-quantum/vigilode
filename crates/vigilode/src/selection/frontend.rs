@@ -42,7 +42,9 @@
 
 use std::fmt;
 
-use rodas5p_integrators::{Dopri5StopReason, LaggedRelaxation, ppsw1};
+use rodas5p_integrators::{
+    Dopri5StopReason, LaggedRelaxation, ppsw1, stage_clients::MASS_DENSE_LU_CLIENT_ID,
+};
 use serde::Serialize;
 
 use super::adapters::{MethodObservedRun, ObservedDriver, run_observed};
@@ -56,14 +58,20 @@ use crate::{
     Atol, BandedStagePolicy, DampedRotationFlow, DerivativeFallback, Dopri5, DriverWork,
     ExplicitCallbackFailure, ExplicitSolution, ExplicitSolveError, ExplicitUnsupported,
     FacadeRoute, FailureReason, InteriorError, Jacobian, LawsonDopri5, LawsonSolution,
-    MfStageSolvePolicy, Options, Problem, Rodas5p, Solution, SolveError, StagePolicy, Status,
-    Unsupported, VigilODE, WorkRecord,
+    MfStageSolvePolicy, Options, Problem, Rodas5p, Solution, SolveError, SparseLuPath, StagePolicy,
+    Status, Unsupported, VigilODE, WorkRecord,
+    mass_fast::{
+        ENTRY_MASS_FAST_DENSE, ENTRY_MASS_FAST_DENSE_INTERIOR, ENTRY_MASS_FAST_ENDPOINT,
+        MassFastRefusal,
+    },
+    mf_coupled::{ENTRY_MF_COUPLED, MfCoupledOptions},
+    records::LuRecord,
     release_endpoint::{
         EndpointBranch, EndpointOutcome, EndpointPolicy, EndpointRefusal, ReleaseEndpoint,
         endpoint_branch,
     },
     selection_evidence::{CostComparison, CostEvidence, compare_qualified_costs},
-    solution::StopRecord,
+    solution::{Stats, StopRecord},
     spatial::{SeparablePreconditioner, SeparableStages},
     switching::{
         DeclaredRefusal, SwitchingConfig, SwitchingDriverStats, SwitchingError, SwitchingMethod,
@@ -230,6 +238,8 @@ pub struct MethodRouteVariant {
     pub supports_events: bool,
     /// Returns the continuous extension.
     pub supports_dense_output: bool,
+    /// Catalog notes and known qualification/accuracy envelope for this variant.
+    pub notes: &'static str,
 }
 
 /// One routable method: its descriptor, and what its adapter lowers.
@@ -667,14 +677,70 @@ impl MethodAutoPolicy<'static> {
     }
 }
 
+/// Explicit-only opt-in RODAS5P route variant requested through
+/// [`MethodParams::opt_in_route`] (`OD-R1`, node RL-N2).
+///
+/// None of these variants is selected by default, by `Rodas5p::capabilities`, by
+/// `MethodChoice::General`, or by `MethodChoice::Auto`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum Rodas5pOptInRoute {
+    /// Default: no opt-in variant requested; routes exactly as before.
+    #[default]
+    None,
+    /// Fast mass client route (`VigilODE::solve_mass_fast`, `MassDenseLuClient`).
+    /// When `fallback_to_shipped` is `true`, an out-of-scope request falls back
+    /// to `Rodas5p::solve` and records the typed [`OptInFallbackReason`].
+    MassFast {
+        /// Fall back to the shipped RODAS5P route on a typed refusal.
+        fallback_to_shipped: bool,
+    },
+    /// Sparse direct stage client with continuous extension
+    /// (`VigilODE::solve_sparse_dense`, `SparseLuStageClient`).
+    SparseDirectDense {
+        /// Numeric sparse LU path passed to `SparseLuStageClient`.
+        path: SparseLuPath,
+        /// Fall back to the shipped RODAS5P route on a typed refusal.
+        fallback_to_shipped: bool,
+    },
+    /// Registered matrix-free configuration: `MfStageSolvePolicy::ColumnTested`,
+    /// `FastKernelScope`, and the routed inner tolerance `1e-10`
+    /// (`VigilODE::solve_matrix_free_coupled` with `MfCoupledOptions::default()`).
+    MatrixFreeRegistered {
+        /// Fall back to the shipped RODAS5P route on a typed refusal.
+        fallback_to_shipped: bool,
+    },
+}
+
+/// Typed refusal recorded on [`MethodSolution`] when a caller requested an
+/// explicit [`Rodas5pOptInRoute`] with `fallback_to_shipped = true` and the
+/// shipped `Rodas5p::solve` route ran instead.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case", tag = "kind", content = "reason")]
+#[non_exhaustive]
+pub enum OptInFallbackReason {
+    /// Refusal from the fast mass route (`MassFastRefusal`).
+    MassFast(MassFastRefusal),
+    /// Refusal from an unsupported RODAS5P opt-in feature combination.
+    Unsupported(Unsupported),
+}
+
+impl fmt::Display for OptInFallbackReason {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::MassFast(reason) => write!(f, "mass-fast refusal: {reason}"),
+            Self::Unsupported(reason) => write!(f, "unsupported opt-in route: {reason}"),
+        }
+    }
+}
+
 /// Method-specific declarations and parameters. The default suits every method except
 /// the Lawson adapter, which needs its declared flow.
 ///
-/// `stages`, `separable` and `lagged_relaxation` make the stage linear algebra that was
-/// reachable only through `VigilODE::solve_stages`, `VigilODE::solve_separable` and the
-/// integrator crate reachable through the registry (research run
-/// `research/unified_combination_referee_20261201`, node UC-C4). Their defaults leave
-/// every adapter the direct call that [`MethodEntry::direct_call`] names, bit for bit.
+/// `stages`, `separable`, `opt_in_route` and `lagged_relaxation` make the stage linear
+/// algebra that was reachable only through `VigilODE::solve_*` and the integrator crate
+/// reachable through the registry. Their defaults leave every adapter the direct call
+/// that [`MethodEntry::direct_call`] names, bit for bit.
 #[derive(Clone, Debug, Default)]
 pub struct MethodParams {
     /// Options of the PPSW1 adapter. `None`: `rtol`, the scalar `atol` and the attempt
@@ -698,6 +764,10 @@ pub struct MethodParams {
     /// `stages`, which must be a column-tested [`StagePolicy::MatrixFree`]; the same rules
     /// as for `stages`, and it cannot be combined with `separable`.
     pub preconditioner: Option<SeparablePreconditioner>,
+    /// Explicit-only registered RODAS5P opt-in route variant (`OD-R1`, node RL-N2).
+    /// Needs [`MethodChoice::Explicit`]; refused under `General` and `Auto` with
+    /// [`MethodRefusalReason::ExplicitChoiceOnly`].
+    pub opt_in_route: Rodas5pOptInRoute,
     /// Relaxation of the Richardson iteration of the lagged-LU RODAS5P adapter
     /// ([`METHOD_ID_RODAS5P_LAGGED`]). Anything but [`LaggedRelaxation::Unit`] runs
     /// `rodas5p_integrators::integrate_rodas5p_lagged_relaxed_observed`.
@@ -718,6 +788,7 @@ impl MethodParams {
         self.separable.is_some()
             || self.preconditioner.is_some()
             || self.stages != StagePolicy::Shipped
+            || self.opt_in_route != Rodas5pOptInRoute::None
     }
 
     /// The stage linear algebra asked for is not the protected drivers': the route is
@@ -725,6 +796,7 @@ impl MethodParams {
     fn candidate_stage_solver(&self) -> bool {
         self.separable.is_some()
             || self.preconditioner.is_some()
+            || self.opt_in_route != Rodas5pOptInRoute::None
             || match self.stages {
                 StagePolicy::Shipped => false,
                 StagePolicy::MatrixFree(policy) => policy != MfStageSolvePolicy::Shipped,
@@ -844,6 +916,8 @@ pub enum MethodRefusalReason {
     /// or the request carries a stage declaration of [`MethodParams`] that only
     /// [`MethodChoice::Explicit`] accepts.
     ExplicitChoiceOnly,
+    /// Typed refusal of the explicit-only fast mass route (`MassFastRefusal`).
+    MassFast(MassFastRefusal),
 }
 
 /// One row of the ranking of [`MethodChoice::Auto`].
@@ -915,12 +989,19 @@ pub struct MethodRoutePlan {
     /// Callback units of the measured evidence that the policy used.
     pub evidence_callback_units: u64,
     params: MethodParams,
+    opt_in_fallback: Option<OptInFallbackReason>,
 }
 
 impl MethodRoutePlan {
     /// The method parameters the plan was routed with.
     pub fn params(&self) -> &MethodParams {
         &self.params
+    }
+
+    /// Typed refusal reason recorded when an explicit opt-in route requested
+    /// fallback to the shipped RODAS5P route.
+    pub fn opt_in_fallback_reason(&self) -> Option<&OptInFallbackReason> {
+        self.opt_in_fallback.as_ref()
     }
 }
 
@@ -947,8 +1028,28 @@ fn union(a: CapabilitySet, b: CapabilitySet) -> CapabilitySet {
 }
 
 /// The facade route that a RODAS5P run record says was executed.
-fn executed_facade_route(driver_work: &DriverWork) -> FacadeRoute {
-    match driver_work {
+fn executed_facade_route(stats: &Stats) -> FacadeRoute {
+    if stats.route.entry_point == ENTRY_MF_COUPLED {
+        return FacadeRoute::MatrixFreeColumnTestedFastKernels;
+    }
+    let is_mass_fast_client = matches!(
+        stats.route.entry_point,
+        ENTRY_MASS_FAST_ENDPOINT | ENTRY_MASS_FAST_DENSE | ENTRY_MASS_FAST_DENSE_INTERIOR
+    ) && matches!(
+        &stats.driver_work,
+        DriverWork::Dense {
+            lu: LuRecord::Client,
+            ..
+        } | DriverWork::FastDense {
+            banded: false,
+            lu: LuRecord::Client,
+            ..
+        }
+    );
+    if is_mass_fast_client {
+        return FacadeRoute::MassFast;
+    }
+    match &stats.driver_work {
         DriverWork::Dense { .. } => FacadeRoute::DenseFast,
         // A banded stage client runs the banded fast route's driver family.
         DriverWork::Banded { .. } | DriverWork::BandedClient { .. } => FacadeRoute::BandedFast,
@@ -956,9 +1057,11 @@ fn executed_facade_route(driver_work: &DriverWork) -> FacadeRoute {
         DriverWork::MatrixFree { .. }
         | DriverWork::PreconditionedMatrixFree { .. }
         | DriverWork::SeparableClient { .. } => FacadeRoute::MatrixFree,
-        DriverWork::SparseClient { .. } | DriverWork::SparseClientDense { .. } => {
-            FacadeRoute::SparseDirect
+        DriverWork::SparseClientDense { .. } => FacadeRoute::SparseDirectDense,
+        DriverWork::SparseClient { .. } if stats.options.dense_output => {
+            FacadeRoute::SparseDirectDense
         }
+        DriverWork::SparseClient { .. } => FacadeRoute::SparseDirect,
         DriverWork::FastDense { banded: false, .. } => FacadeRoute::FastDense,
         DriverWork::FastDense { banded: true, .. } => FacadeRoute::FastBandedDense,
         DriverWork::SequentialDense { .. } => FacadeRoute::SequentialDense,
@@ -966,8 +1069,9 @@ fn executed_facade_route(driver_work: &DriverWork) -> FacadeRoute {
 }
 
 /// The route variants of the RODAS5P facade, in the order of [`FacadeRoute`]: the six driver
-/// families that the capability query answers, and the opt-in sparse direct route.
-const RODAS5P_FACADE_ROUTES: [FacadeRoute; 7] = [
+/// families that the capability query answers, the opt-in sparse direct route, and the three
+/// explicit-only variants registered by OD-R1 (RL-N2).
+const RODAS5P_FACADE_ROUTES: [FacadeRoute; 10] = [
     FacadeRoute::DenseFast,
     FacadeRoute::BandedFast,
     FacadeRoute::MatrixFree,
@@ -975,24 +1079,57 @@ const RODAS5P_FACADE_ROUTES: [FacadeRoute; 7] = [
     FacadeRoute::FastBandedDense,
     FacadeRoute::SequentialDense,
     FacadeRoute::SparseDirect,
+    FacadeRoute::MassFast,
+    FacadeRoute::SparseDirectDense,
+    FacadeRoute::MatrixFreeColumnTestedFastKernels,
 ];
 
-/// The route variant of a RODAS5P facade route: the rows of the catalog entry. What a
-/// route supports restates `Rodas5p::capabilities`: a mass matrix runs the sequential
-/// driver, the continuous extension the two fast dense drivers or the sequential one,
-/// events need the continuous extension, and the matrix-free route has none of the three. The
-/// sparse direct route has none of them either, and it stores a sparse matrix: it is neither
-/// dense nor matrix-free.
+/// The route variant of a RODAS5P facade route: the rows of the catalog entry.
 fn rodas5p_route_variant(route: FacadeRoute) -> MethodRouteVariant {
-    // (label, dense storage, matrix-free, mass, events, dense output)
-    let (label, dense_matrix, matrix_free, mass, events, dense_output) = match route {
-        FacadeRoute::DenseFast => ("dense-fast", true, false, false, false, false),
-        FacadeRoute::BandedFast => ("banded-fast", false, false, false, false, false),
-        FacadeRoute::MatrixFree => ("matrix-free", false, true, false, false, false),
-        FacadeRoute::FastDense => ("fast-dense", true, false, false, true, true),
-        FacadeRoute::FastBandedDense => ("fast-banded-dense", false, false, false, true, true),
-        FacadeRoute::SequentialDense => ("sequential-dense", true, false, true, true, true),
-        FacadeRoute::SparseDirect => ("sparse-direct", false, false, false, false, false),
+    // (label, dense storage, matrix-free, mass, events, dense output, notes)
+    let (label, dense_matrix, matrix_free, mass, events, dense_output, notes) = match route {
+        FacadeRoute::DenseFast => ("dense-fast", true, false, false, false, false, ""),
+        FacadeRoute::BandedFast => ("banded-fast", false, false, false, false, false, ""),
+        FacadeRoute::MatrixFree => ("matrix-free", false, true, false, false, false, ""),
+        FacadeRoute::FastDense => ("fast-dense", true, false, false, true, true, ""),
+        FacadeRoute::FastBandedDense => ("fast-banded-dense", false, false, false, true, true, ""),
+        FacadeRoute::SequentialDense => ("sequential-dense", true, false, true, true, true, ""),
+        FacadeRoute::SparseDirect => (
+            "sparse-direct",
+            false,
+            false,
+            false,
+            false,
+            false,
+            "explicit-only; implemented-unqualified",
+        ),
+        FacadeRoute::MassFast => (
+            "mass-fast",
+            true,
+            false,
+            true,
+            false,
+            true,
+            "explicit-only; implemented-unqualified; MassDenseLuClient on fast client/client-dense driver; events and InteriorError::Enforce unsupported",
+        ),
+        FacadeRoute::SparseDirectDense => (
+            "sparse-direct-dense",
+            false,
+            false,
+            false,
+            false,
+            true,
+            "explicit-only; implemented-unqualified; SparseLuStageClient with continuous extension (WFilteredEnforce or Off)",
+        ),
+        FacadeRoute::MatrixFreeColumnTestedFastKernels => (
+            "matrix-free-column-tested-fast-kernels",
+            false,
+            true,
+            false,
+            false,
+            false,
+            "explicit-only; implemented-unqualified; ColumnTested + FastKernelScope + routed inner tolerance 1e-10; known VR1-B envelope: stiff@1e-9 (22.3x) and nonnormal@1e-9 (2.18x) exceed 1.5x dense twin (same 2 cells as P1); ColumnTestedDoubling not registered per ledger L-0335",
+        ),
     };
     MethodRouteVariant {
         label,
@@ -1002,6 +1139,7 @@ fn rodas5p_route_variant(route: FacadeRoute) -> MethodRouteVariant {
         supports_mass: mass,
         supports_events: events,
         supports_dense_output: dense_output,
+        notes,
     }
 }
 
@@ -1081,6 +1219,96 @@ fn variant_route(descriptor: &MethodDescriptor, label: &'static str) -> MethodRo
     }
 }
 
+/// Admission of an explicit-only RODAS5P opt-in route variant (`OD-R1`, RL-N2).
+/// Pure: reads declared facts only, before any callback.
+fn admit_rodas5p_opt_in(
+    opt_in: Rodas5pOptInRoute,
+    problem: &Problem,
+    options: &Options,
+    facts: &MethodFacts,
+) -> Result<(MethodRoute, Option<OptInFallbackReason>), Vec<MethodRefusalReason>> {
+    use MethodRefusalReason as Reason;
+    let shipped_fallback =
+        |reason: OptInFallbackReason| match Rodas5p::capabilities(problem, options) {
+            Ok(caps) => Ok((rodas5p_route(caps.route, facts), Some(reason))),
+            Err(unsupported) => Err(vec![Reason::Implicit(unsupported)]),
+        };
+    let unqualified = |facade: FacadeRoute| MethodRoute {
+        qualification: MethodQualification::ImplementedUnqualified,
+        ..rodas5p_route_on(facade, facts)
+    };
+    match opt_in {
+        Rodas5pOptInRoute::None => unreachable!("caller checked opt_in_route != None"),
+        Rodas5pOptInRoute::MassFast {
+            fallback_to_shipped,
+        } => match crate::mass_fast::admit(problem, options) {
+            Ok(()) => Ok((unqualified(FacadeRoute::MassFast), None)),
+            Err(refusal) if fallback_to_shipped => {
+                shipped_fallback(OptInFallbackReason::MassFast(refusal))
+            }
+            Err(refusal) => Err(vec![Reason::MassFast(refusal)]),
+        },
+        Rodas5pOptInRoute::SparseDirectDense {
+            fallback_to_shipped,
+            ..
+        } => {
+            let refusal = if !matches!(
+                facts.jacobian,
+                JacobianForm::SparseJvpBanded | JacobianForm::SparseJvpGeneral
+            ) || facts.mass
+                || facts.declared_band
+                || facts.events
+            {
+                Some(Unsupported::SparsePolicyRequiresSparsePattern)
+            } else if facts.dense_output && facts.interior_error == InteriorError::Enforce {
+                Some(Unsupported::PreparedSparseInteriorEnforce)
+            } else {
+                None
+            };
+            match refusal {
+                None => {
+                    let route = if facts.dense_output {
+                        FacadeRoute::SparseDirectDense
+                    } else {
+                        FacadeRoute::SparseDirect
+                    };
+                    Ok((unqualified(route), None))
+                }
+                Some(u) if fallback_to_shipped => {
+                    shipped_fallback(OptInFallbackReason::Unsupported(u))
+                }
+                Some(u) => Err(vec![Reason::Implicit(u)]),
+            }
+        }
+        Rodas5pOptInRoute::MatrixFreeRegistered {
+            fallback_to_shipped,
+        } => {
+            let ok = matches!(
+                facts.jacobian,
+                JacobianForm::Jvp | JacobianForm::SparseJvpGeneral
+            ) && !facts.mass
+                && !facts.events
+                && !facts.dense_output
+                && !facts.vector_atol
+                && !facts.declared_band;
+            if ok {
+                Ok((
+                    unqualified(FacadeRoute::MatrixFreeColumnTestedFastKernels),
+                    None,
+                ))
+            } else if fallback_to_shipped {
+                shipped_fallback(OptInFallbackReason::Unsupported(
+                    Unsupported::MatrixFreePolicyRequiresJvpRoute,
+                ))
+            } else {
+                Err(vec![Reason::Implicit(
+                    Unsupported::MatrixFreePolicyRequiresJvpRoute,
+                )])
+            }
+        }
+    }
+}
+
 /// Admission of one catalog entry for one request. `allowed` is the caller's permission
 /// set ([`MethodChoice::Auto`]); `None` permits what the method needs
 /// ([`MethodChoice::Explicit`]). Pure: reads declared facts only.
@@ -1124,35 +1352,60 @@ fn admit(
             }
             variant_route(descriptor, descriptor.variants[0].label)
         }
-        AdapterKind::Rodas5p => match Rodas5p::capabilities(problem, options) {
-            Ok(capabilities) => {
-                // The sparse client runs whatever the default lowering of the pattern is.
-                let mut route = if params.sparse_direct() {
-                    rodas5p_route_on(FacadeRoute::SparseDirect, facts)
-                } else {
-                    rodas5p_route(capabilities.route, facts)
-                };
-                if params.rodas5p_stage_request() {
-                    // a ranking never selects a stage declaration on the caller's behalf
-                    if allowed.is_some() {
-                        reasons.push(Reason::ExplicitChoiceOnly);
-                    }
-                    if let Some(unsupported) =
-                        rodas5p_stage_refusal(params, capabilities.route, facts)
-                    {
-                        reasons.push(Reason::Implicit(unsupported));
-                    }
-                    if params.candidate_stage_solver() {
-                        route.qualification = MethodQualification::ImplementedUnqualified;
+        AdapterKind::Rodas5p => {
+            if params.opt_in_route != Rodas5pOptInRoute::None {
+                if allowed.is_some() {
+                    reasons.push(Reason::ExplicitChoiceOnly);
+                    return Err(reasons);
+                }
+                if params.separable.is_some()
+                    || params.preconditioner.is_some()
+                    || params.stages != StagePolicy::Shipped
+                {
+                    reasons.push(Reason::Policy(
+                        "opt_in_route cannot be combined with stages, separable, or preconditioner",
+                    ));
+                    return Err(reasons);
+                }
+                match admit_rodas5p_opt_in(params.opt_in_route, problem, options, facts) {
+                    Ok((route, _fallback)) => route,
+                    Err(mut opt_reasons) => {
+                        reasons.append(&mut opt_reasons);
+                        return Err(reasons);
                     }
                 }
-                route
+            } else {
+                match Rodas5p::capabilities(problem, options) {
+                    Ok(capabilities) => {
+                        // The sparse client runs whatever the default lowering of the pattern is.
+                        let mut route = if params.sparse_direct() {
+                            rodas5p_route_on(FacadeRoute::SparseDirect, facts)
+                        } else {
+                            rodas5p_route(capabilities.route, facts)
+                        };
+                        if params.rodas5p_stage_request() {
+                            // a ranking never selects a stage declaration on the caller's behalf
+                            if allowed.is_some() {
+                                reasons.push(Reason::ExplicitChoiceOnly);
+                            }
+                            if let Some(unsupported) =
+                                rodas5p_stage_refusal(params, capabilities.route, facts)
+                            {
+                                reasons.push(Reason::Implicit(unsupported));
+                            }
+                            if params.candidate_stage_solver() {
+                                route.qualification = MethodQualification::ImplementedUnqualified;
+                            }
+                        }
+                        route
+                    }
+                    Err(unsupported) => {
+                        reasons.push(Reason::Implicit(unsupported));
+                        return Err(reasons);
+                    }
+                }
             }
-            Err(unsupported) => {
-                reasons.push(Reason::Implicit(unsupported));
-                return Err(reasons);
-            }
-        },
+        }
         AdapterKind::Peer => {
             if facts.dense_output {
                 reasons.push(Reason::Registry(RegistryRefusal::DenseOutputUnsupported));
@@ -1572,6 +1825,7 @@ impl MethodRegistry {
             facts,
             evidence_callback_units: 0,
             params: params.clone(),
+            opt_in_fallback: None,
         };
         match *choice {
             MethodChoice::General(policy) => {
@@ -1606,13 +1860,25 @@ impl MethodRegistry {
                     Self::entry(method_id).ok_or_else(|| MethodRouteRefusal::UnknownMethod {
                         method_id: method_id.to_owned(),
                     })?;
+                let opt_in_fallback = if entry.kind == AdapterKind::Rodas5p
+                    && params.opt_in_route != Rodas5pOptInRoute::None
+                {
+                    admit_rodas5p_opt_in(params.opt_in_route, problem, options, &facts)
+                        .ok()
+                        .and_then(|(_, fb)| fb)
+                } else {
+                    None
+                };
                 let route = admit(&entry, problem, options, &facts, params, None, true).map_err(
                     |reasons| MethodRouteRefusal::Method {
                         method_id: entry.descriptor.method_id,
                         reasons,
                     },
                 )?;
-                Ok(plan(MethodChoiceKind::Explicit, route))
+                Ok(MethodRoutePlan {
+                    opt_in_fallback,
+                    ..plan(MethodChoiceKind::Explicit, route)
+                })
             }
             MethodChoice::Auto(policy) => {
                 let (ranking, order) = rank(problem, options, &facts, params, &policy);
@@ -1848,9 +2114,15 @@ pub struct MethodSolution {
     attempts: Vec<MethodAttempt>,
     evidence_callback_units: u64,
     fallback_error: Option<String>,
+    opt_in_fallback: Option<OptInFallbackReason>,
 }
 
 impl MethodSolution {
+    /// Typed refusal reason recorded when an explicit opt-in RODAS5P route fell
+    /// back to the shipped route (`fallback_to_shipped = true`).
+    pub fn opt_in_fallback_reason(&self) -> Option<&OptInFallbackReason> {
+        self.opt_in_fallback.as_ref()
+    }
     /// The method-independent view of the reported (last) attempt.
     pub fn view(&self) -> SolutionView<'_> {
         SolutionView {
@@ -2108,7 +2380,7 @@ impl<'a> SolutionView<'a> {
         let planned = self.attempt.route;
         match &self.attempt.result {
             MethodResult::Rodas5p(s) => {
-                let executed = executed_facade_route(&s.stats.driver_work);
+                let executed = executed_facade_route(&s.stats);
                 MethodRoute {
                     variant: rodas5p_variant(executed),
                     facade_route: Some(executed),
@@ -2126,7 +2398,7 @@ impl<'a> SolutionView<'a> {
                     ..planned
                 },
                 EndpointOutcome::Implicit(s) => {
-                    let executed = executed_facade_route(&s.stats.driver_work);
+                    let executed = executed_facade_route(&s.stats);
                     MethodRoute {
                         variant: if planned.variant == ENDPOINT_MATRIX_FREE {
                             ENDPOINT_MATRIX_FREE
@@ -2167,6 +2439,46 @@ impl<'a> SolutionView<'a> {
         }
     }
 
+    /// The facade entry point recorded on the executed run, for RODAS5P routes.
+    pub fn executed_entry_point(&self) -> Option<&'a str> {
+        match self.ran() {
+            Ran::Rodas5p(s) => Some(s.stats.route.entry_point),
+            _ => None,
+        }
+    }
+
+    /// The stage linear-system client identifier recorded on the executed run,
+    /// when a client-owned stage solver ran.
+    pub fn executed_stage_client(&self) -> Option<&'static str> {
+        match self.ran() {
+            Ran::Rodas5p(s) => match &s.stats.driver_work {
+                DriverWork::BandedClient { client, .. }
+                | DriverWork::SeparableClient { client, .. }
+                | DriverWork::SparseClient { client, .. }
+                | DriverWork::SparseClientDense { client, .. } => Some(client),
+                DriverWork::Dense {
+                    lu: LuRecord::Client,
+                    ..
+                }
+                | DriverWork::FastDense {
+                    banded: false,
+                    lu: LuRecord::Client,
+                    ..
+                } if matches!(
+                    s.stats.route.entry_point,
+                    ENTRY_MASS_FAST_ENDPOINT
+                        | ENTRY_MASS_FAST_DENSE
+                        | ENTRY_MASS_FAST_DENSE_INTERIOR
+                ) =>
+                {
+                    Some(MASS_DENSE_LU_CLIENT_ID)
+                }
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
     /// The native result of the attempt.
     pub fn native(&self) -> &'a MethodResult {
         &self.attempt.result
@@ -2203,6 +2515,7 @@ fn execute(
     y0: &[f64],
     options: &Options,
     params: &MethodParams,
+    opt_in_fallback: Option<OptInFallbackReason>,
 ) -> Result<MethodResult, MethodSolveError> {
     let kind = MethodRegistry::entry(route.method_id)
         .filter(|entry| entry.availability == MethodAvailability::Available)
@@ -2211,30 +2524,51 @@ fn execute(
     let observed = |driver| run_observed(driver, problem, span, y0, options);
     Ok(match kind {
         AdapterKind::Dopri5 => MethodResult::Explicit(Dopri5::solve(problem, span, y0, options)?),
-        AdapterKind::Rodas5p => MethodResult::Rodas5p(match &params.separable {
-            Some(stages) => VigilODE::solve_separable(problem, span, y0, options, stages)?,
-            None if params.preconditioner.is_some() => {
-                let (Some(preconditioner), StagePolicy::MatrixFree(policy)) =
-                    (&params.preconditioner, params.stages)
-                else {
-                    return Err(SolveError::Unsupported(
-                        Unsupported::StagePreconditionerRequiresMatrixFreeRoute,
-                    )
-                    .into());
-                };
-                VigilODE::solve_matrix_free_preconditioned(
-                    problem,
-                    span,
-                    y0,
-                    options,
-                    policy,
-                    preconditioner,
-                )?
+        AdapterKind::Rodas5p => MethodResult::Rodas5p(if opt_in_fallback.is_some() {
+            Rodas5p::solve(problem, span, y0, options)?
+        } else {
+            match params.opt_in_route {
+                Rodas5pOptInRoute::MassFast { .. } => {
+                    VigilODE::solve_mass_fast(problem, span, y0, options)?
+                }
+                Rodas5pOptInRoute::SparseDirectDense { path, .. } => {
+                    VigilODE::solve_sparse_dense(problem, span, y0, options, path)?
+                }
+                Rodas5pOptInRoute::MatrixFreeRegistered { .. } => {
+                    VigilODE::solve_matrix_free_coupled(
+                        problem,
+                        span,
+                        y0,
+                        options,
+                        MfCoupledOptions::default(),
+                    )?
+                }
+                Rodas5pOptInRoute::None => match &params.separable {
+                    Some(stages) => VigilODE::solve_separable(problem, span, y0, options, stages)?,
+                    None if params.preconditioner.is_some() => {
+                        let (Some(preconditioner), StagePolicy::MatrixFree(policy)) =
+                            (&params.preconditioner, params.stages)
+                        else {
+                            return Err(SolveError::Unsupported(
+                                Unsupported::StagePreconditionerRequiresMatrixFreeRoute,
+                            )
+                            .into());
+                        };
+                        VigilODE::solve_matrix_free_preconditioned(
+                            problem,
+                            span,
+                            y0,
+                            options,
+                            policy,
+                            preconditioner,
+                        )?
+                    }
+                    None if params.stages == StagePolicy::Shipped => {
+                        Rodas5p::solve(problem, span, y0, options)?
+                    }
+                    None => VigilODE::solve_stages(problem, span, y0, options, params.stages)?,
+                },
             }
-            None if params.stages == StagePolicy::Shipped => {
-                Rodas5p::solve(problem, span, y0, options)?
-            }
-            None => VigilODE::solve_stages(problem, span, y0, options, params.stages)?,
         }),
         AdapterKind::Lawson => {
             let flow = params
@@ -2293,9 +2627,18 @@ impl MethodRegistry {
             attempts: Vec::with_capacity(1 + plan.fallbacks.len()),
             evidence_callback_units: plan.evidence_callback_units,
             fallback_error: None,
+            opt_in_fallback: plan.opt_in_fallback,
         };
         for route in std::iter::once(&plan.route).chain(&plan.fallbacks) {
-            match execute(route, problem, span, y0, options, &plan.params) {
+            match execute(
+                route,
+                problem,
+                span,
+                y0,
+                options,
+                &plan.params,
+                plan.opt_in_fallback,
+            ) {
                 Ok(result) => solution.attempts.push(MethodAttempt {
                     route: *route,
                     result,

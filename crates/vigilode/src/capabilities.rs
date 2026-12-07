@@ -25,6 +25,18 @@ pub enum FacadeRoute {
     /// pattern. Opt-in: no capability query answers it, and only an explicit
     /// [`crate::StagePolicy::SparseDirect`] request runs it.
     SparseDirect,
+    /// The protected fast client / client-dense driver with `MassDenseLuClient`
+    /// (`VigilODE::solve_mass_fast`). Opt-in explicit variant only (`OD-R1`, RL-N2).
+    MassFast,
+    /// The protected fast client-dense driver with `SparseLuStageClient` and
+    /// continuous extension (`VigilODE::solve_sparse_dense`). Opt-in explicit variant
+    /// only (`OD-R1`, RL-N2).
+    SparseDirectDense,
+    /// The protected matrix-free driver with `MfStageSolvePolicy::ColumnTested`,
+    /// reassociated Krylov kernels (`FastKernelScope`), and the routed inner
+    /// tolerance `1e-10` (`VigilODE::solve_matrix_free_coupled` with default options).
+    /// Opt-in explicit variant only (`OD-R1`, RL-N2).
+    MatrixFreeColumnTestedFastKernels,
 }
 
 /// How output accuracy is controlled on the selected route.

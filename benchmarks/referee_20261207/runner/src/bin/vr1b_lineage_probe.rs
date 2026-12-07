@@ -31,8 +31,9 @@ use vigilode::spatial::mol::{
     SphereLaplacian,
 };
 use vigilode::{
-    Atol, CallbackError, Jacobian, MfStageSolvePolicy, Options, Problem, Rodas5p, Solution,
-    SolveError, VigilODE,
+    Atol, CallbackError, Jacobian, MethodChoice, MethodParams, MethodRegistry, MethodResult,
+    MfStageSolvePolicy, Options, Problem, Rodas5p, Rodas5pOptInRoute, Solution, SolveError,
+    VigilODE,
 };
 
 /// The autonomous right-hand side `out = f(y)`.
@@ -248,6 +249,27 @@ fn run(
             &opts,
             MfStageSolvePolicy::ColumnTested,
         ),
+        "reg_mf" => {
+            let params = MethodParams {
+                opt_in_route: Rodas5pOptInRoute::MatrixFreeRegistered {
+                    fallback_to_shipped: false,
+                },
+                ..MethodParams::default()
+            };
+            let plan = MethodRegistry::route_with(
+                matrix_free,
+                &opts,
+                &MethodChoice::Explicit("rodas5p"),
+                &params,
+            )
+            .map_err(|e| SolveError::InvalidInput(e.to_string()))?;
+            let sol = MethodRegistry::solve(matrix_free, span, y0, &opts, &plan)
+                .map_err(|e| SolveError::Driver(e.to_string()))?;
+            match sol.into_result() {
+                MethodResult::Rodas5p(s) => Ok(s),
+                _ => Err(SolveError::Driver("expected Rodas5p result".into())),
+            }
+        }
         other => {
             let (fast_kernels, text) = match other.strip_prefix("mfc=") {
                 Some(text) => (true, text),

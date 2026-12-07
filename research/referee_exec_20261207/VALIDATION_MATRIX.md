@@ -24,15 +24,15 @@ unit discipline: rustc/cargo 1.94.1, `--locked`, `CARGO_BUILD_JOBS=2`, `RUST_TES
 
 | id | kind | check | criterion | source of the criterion | status |
 |---|---|---|---|---|---|
-| A-01 | SW | `MfCoupledOptions::default()` | inner tolerance equals the routed one at every `rtol`; a test says so | D-R2-1; R2-05 | NOT_RUN |
-| A-02 | SW | explicit only (C1) | each variant refused under a ranking with the reason the sparse-direct variant uses; reachable by explicit request | precedent: `FacadeRoute::SparseDirect` | NOT_RUN |
-| A-03 | SW | defaults untouched (C2) | `default_path_golden` and every existing plan test unchanged, apart from the label list | I2 | NOT_RUN |
-| A-04 | SW | truthful catalog (C3) | property test: executed route's flags cover the features used, over the catalog corpus | I3 | NOT_RUN |
-| A-05 | SW | typed fallback (C4) | each `MassFastRefusal` and `Unsupported` path returns its reason or records it on fallback | failure semantics | NOT_RUN |
-| A-06 | NUM | adapter parity (C5) | states and counters bit-identical to the direct entries | I4 | NOT_RUN |
-| A-07 | SCI | registered matrix-free configuration on VR1-B (C6) | cells above 1.5× twin ⊆ P1's two; none above 3× P1 | L-0090 rule; VR2-A rule | NOT_RUN (expected from R2-06) |
-| A-08 | SW | no pinned file edited | 60/60 and 3/3 | I8 | NOT_RUN |
-| A-09 | SW | lint and format of the facade | `cargo clippy --locked -p vigilode --all-targets --release --no-deps -- -D warnings`; `cargo fmt -p vigilode -- --check` | CLAUDE.md | NOT_RUN |
+| A-01 | SW | `MfCoupledOptions::default()` | inner tolerance equals the routed one at every `rtol`; a test says so | D-R2-1; R2-05 | DONE — `f64::MIN_POSITIVE` clamps to `1e-10` at every `rtol` (`0.0` remains `InvalidInput`); `a01_mf_coupled_default_uses_routed_inner_tolerance_at_every_rtol` & `mf_coupled_contracts` PASS |
+| A-02 | SW | explicit only (C1) | each variant refused under a ranking with the reason the sparse-direct variant uses; reachable by explicit request | precedent: `FacadeRoute::SparseDirect` | DONE — `Rodas5pOptInRoute::{MassFast, SparseDirectDense, MatrixFreeRegistered}` refused under `General`/`Auto` with `ExplicitChoiceOnly`, admitted under `Explicit("rodas5p")` (`ImplementedUnqualified`); `a02_c1_c7_explicit_only_and_catalog_envelope` PASS |
+| A-03 | SW | defaults untouched (C2) | `default_path_golden` and every existing plan test unchanged, apart from the label list | I2 | DONE — `default_path_golden` 11/11, `capabilities_contracts` 1/1, `registry_contracts` 5/5, `unified_frontend_contracts` 31/31 (label list updated), `uc_*` 20/20 PASS |
+| A-04 | SW | truthful catalog (C3) | property test: executed route's flags cover the features used, over the catalog corpus | I3 | DONE — `executed_facade_route(&s.stats)` + `SolutionView::{executed_entry_point, executed_stage_client}` verified in `a04_c3_truthful_catalog_and_run_record_identities` PASS |
+| A-05 | SW | typed fallback (C4) | each `MassFastRefusal` and `Unsupported` path returns its reason or records it on fallback | failure semantics | DONE — `MethodRefusalReason::MassFast`, `OptInFallbackReason`, `MethodSolution::opt_in_fallback_reason` verified in `a05_c4_typed_refusals_and_fallback_to_shipped` PASS |
+| A-06 | NUM | adapter parity (C5) | states and counters bit-identical to the direct entries | I4 | DONE — bit-for-bit parity with `solve_mass_fast`, `solve_sparse_dense`, `solve_matrix_free_coupled` verified in `a06_c5_adapter_parity_bit_for_bit` PASS |
+| A-07 | SCI | registered matrix-free configuration on VR1-B (C6) | cells above 1.5× twin ⊆ P1's two; none above 3× P1 | L-0090 rule; VR2-A rule | DONE — `RL-N2/VR1B_REGISTERED_MF_SUMMARY.json`: 32/32 ok, same 2 cells > 1.5× twin (`nonnormal@1e-9` 2.18×, `stiff@1e-9` 24.79×), 0 > 3× P1 (`max=1.130`), 163,999 JVPs (P1: 164,026), 124,479 cols (P1: 124,506) |
+| A-08 | SW | no pinned file edited | 60/60 and 3/3 | I8 | DONE — `verify_immutable_pins.py` 60/60, `epoch_v2_source_baseline_contracts` 3/3, `verify_run.py` 120+1 Epoch-v2 SHA-256 PASS |
+| A-09 | SW | lint and format of the facade | `cargo clippy --locked -p vigilode --all-targets --release --no-deps -- -D warnings`; `cargo fmt -p vigilode -- --check` | CLAUDE.md | DONE — 0 clippy warnings, `cargo fmt --check` PASS |
 
 ## C. Workstream B — stage solve and epoch (RL-N16, RL-N5, RL-N17, RL-N4)
 

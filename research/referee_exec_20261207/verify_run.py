@@ -76,6 +76,30 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001
         check("immutable pins 60/60", False, exc)
 
+    # 3b. Direct SHA-256 check of SELECTED_EPOCH_V2_BASELINE.json (16 lineage + 104 crates delta + lib.rs; closes R2-REV-04)
+    ep2_path = ROOT / "research/vigilode_release/20261206_owner_decisions/source_pins/SELECTED_EPOCH_V2_BASELINE.json"
+    ep2 = json.loads(ep2_path.read_text())
+    ep2_mismatches = []
+    ep2_checked = 0
+    for group in ("epoch_v1_lineage_files", "crates_delta_since_472004029"):
+        entries = ep2[group]
+        items = entries.items() if isinstance(entries, dict) else [(e["path"], e) for e in entries]
+        for rel, spec in items:
+            ep2_checked += 1
+            p = ROOT / rel
+            if not p.is_file():
+                ep2_mismatches.append(f"missing:{rel}")
+                continue
+            expected = spec["sha256"] if isinstance(spec, dict) else spec
+            actual = hashlib.sha256(p.read_bytes()).hexdigest()
+            if actual != expected:
+                ep2_mismatches.append(f"sha:{rel}")
+    lib_rs = ROOT / "crates/rodas5p-integrators/src/lib.rs"
+    ep2_checked += 1
+    if hashlib.sha256(lib_rs.read_bytes()).hexdigest() != ep2["lib_rs_raw_sha256"]:
+        ep2_mismatches.append("sha:crates/rodas5p-integrators/src/lib.rs")
+    check("epoch_v2 baseline 120+1 files sha256", len(ep2_mismatches) == 0, f"checked={ep2_checked}, mismatches={ep2_mismatches[:5]}")
+
     # 4. Core unit files parse and carry unchanged governance
     for name in ("OWNER_OPEN_QUESTIONS_20261207.json", "RUN.json"):
         p = HERE / name
