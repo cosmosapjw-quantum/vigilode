@@ -24,8 +24,8 @@ pub use frontend::{
     Rodas5pOptInRoute, SolutionView,
 };
 pub use peer::{
-    PEER_STARTER_MAX_HALVINGS, PeerFailure, PeerOde, PeerPhase, PeerSolution, PeerSolveError,
-    PeerSolveOptions, PeerStarterRecord,
+    PEER_STARTER_MAX_HALVINGS, PeerFailure, PeerMatrixFreeOptions, PeerOde, PeerPhase,
+    PeerSolution, PeerSolveError, PeerSolveOptions, PeerStarterRecord,
 };
 /// Relaxation of the lagged-LU RODAS5P adapter ([`MethodParams::lagged_relaxation`]).
 pub use rodas5p_integrators::LaggedRelaxation;

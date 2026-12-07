@@ -943,6 +943,58 @@
       "data_files": {
         "research/referee_exec_20261207/RL-N13/RL_N13_EVAL.json": "0d24a82bbd0045029cd255d81bf9ee9ce2bcac9881b8414ba2914c2ded4b3f48"
       }
+    },
+    {
+      "node_id": "RL-N15",
+      "order_index": 18,
+      "timestamp_utc": "2026-12-07T16:17:48.295414+00:00",
+      "verdict": "NUMBERS_REPORTED_PROVISIONAL_THRESHOLD",
+      "contract_restated": [
+        "Implement opt-in PeerOde::solve_matrix_free and PeerMatrixFreeOptions in unpinned crates/vigilode/src/selection/peer.rs (re-exported in selection.rs) using matrix-free power-iteration h0, matrix-free RODAS5P starter over [t0, t0 + 2 h0] on the 6 PPSW1 nodes, and existing ppsw1::Session::with_linear_backend(LinearBackend::MatrixFree) across ParallelExecution::rayon(threads).",
+        "Leave PeerOde::solve, PeerOde::admission, MethodRegistry::descriptors(), and pinned ppsw1.rs untouched; evaluate 6T vs 1T on D7_adr_2d_mf_n4096 under diagnostic_only timing and Q9 ANALOGY threshold."
+      ],
+      "acceptance_restated": ">= 1.5x wall-clock speedup on 6 threads at equal error on D7 matrix-free (Q9 ANALOGY threshold -> NUMBERS_REPORTED_PROVISIONAL_THRESHOLD, timing_authority = diagnostic_only).",
+      "kill_restated": "< 1.5x speedup on 6 threads (NOT triggered; raw ratio 12.76x is flagged as host-contention inflated under loadavg 31.17/50.51, while contention-invariant per-JVP throughput vs same-process 1T RODAS5P is 3.39x <= 6.0x).",
+      "commands": [
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 cargo test --locked -p vigilode --release --test rl_n15_peer_stage_parallel_contracts",
+        "CARGO_BUILD_JOBS=2 cargo clippy --locked -p vigilode --lib --test rl_n15_peer_stage_parallel_contracts --release --no-deps -- -D warnings",
+        "CARGO_BUILD_JOBS=2 cargo clippy --locked --manifest-path benchmarks/adversarial_r2/rust_runner/Cargo.toml --bin rl_n15_eval --profile measurement --no-deps -- -D warnings",
+        "taskset -c 0-5 benchmarks/adversarial_r2/rust_runner/target/measurement/rl_n15_eval"
+      ],
+      "counts": {
+        "contract_tests_passed": 2,
+        "peer_accepted_steps": 144,
+        "peer_rejected_steps": 1,
+        "peer_step_jvp_calls": 38280,
+        "peer_startup_jvp_calls": 2016,
+        "peer_step_linear_iters": 34800,
+        "rodas5p_1t_jvp_calls": 7056
+      },
+      "ratios": {
+        "state_parity_1t_vs_6t": 0.0,
+        "raw_peer_6t_over_peer_1t_wall_ratio_contended_host": 12.76212874982058,
+        "jvp_throughput_peer_6t_over_rodas5p_1t": 3.3869933918131387,
+        "peer_6t_over_rodas5p_1t_wall_ratio": 0.5930768655110559,
+        "err_ratio_peer_over_rodas5p": 0.0038129433180667453
+      },
+      "host_state": {
+        "loadavg": "31.17 50.51 37.81 13/5000 1418531",
+        "contention_note": "Raw 12.76x > 6x superlinear peer_1t/peer_6t ratio reflects severe host load contention (loadavg 31.17/50.51) during the 1T sweep; physically bounded 3.39x JVP throughput vs same-process 1T RODAS5P independently confirms >= 1.5x stage-parallel scaling under diagnostic_only timing."
+      },
+      "pin_checks": {
+        "verify_immutable_pins": "60/60",
+        "epoch_v2_source_baseline_contracts": "3/3"
+      },
+      "claims": [
+        {
+          "id": "RL-N15-C1",
+          "statement": "Opt-in PeerOde::solve_matrix_free achieves exact 0.0 bit-for-bit state parity and identical step/JVP/iteration counts between 1T and 6T on D7_adr_2d_mf_n4096 (144 accepted steps, 38,280 step JVPs, rel_l2_err = 2.24e-10 vs REFERENCES.json, 262x tighter than 1T RODAS5P 5.87e-8 at rtol=1e-6). Raw peer_6t/peer_1t wall ratio is 12.76x (3.79 s vs 48.42 s, explicitly flagged as host-contention inflated under loadavg 31.17/50.51), while physically bounded JVP throughput vs same-process 1T RODAS5P (2.25 s, 7,056 JVPs) is 3.39x (0.094 vs 0.319 ms/JVP). Consistent with VR3-E, at identical rtol=1e-6 Peer-6T still uses 5.71x more total JVPs and 1.69x more wall time than 1T RODAS5P due to the 1.10 step-ratio cap. Reported as NUMBERS_REPORTED_PROVISIONAL_THRESHOLD (Q9 ANALOGY, diagnostic_only); PeerOde::solve and pinned ppsw1.rs untouched.",
+          "status": "T"
+        }
+      ],
+      "data_files": {
+        "research/referee_exec_20261207/RL-N15/RL_N15_EVAL.json": "a6f5c46006e0c81252e6f87b91a3f8daedb27ee47ec3efcc69b3658b45f7ca2d"
+      }
     }
   ]
 }

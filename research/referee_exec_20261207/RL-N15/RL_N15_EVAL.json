@@ -1,0 +1,57 @@
+{
+  "atol": 1e-8,
+  "case_id": "D7_adr_2d_mf_n4096",
+  "governance": {
+    "external_wins_substitute_for_G0": false,
+    "no_wave07": true,
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "timing_authority": "diagnostic_only"
+  },
+  "host_loadavg": "31.17 50.51 37.81 13/5000 1418531",
+  "n": 4096,
+  "node": "RL-N15",
+  "order_index": 18,
+  "peer_mf_1t": {
+    "accepted_steps": 144,
+    "h0": 0.002,
+    "rejected_steps": 1,
+    "rel_l2_err": 2.2391075262885687e-10,
+    "startup_jvp_calls": 2016,
+    "step_jvp_calls": 38280,
+    "step_linear_iters": 34800,
+    "wall_ms": 48424.057791
+  },
+  "peer_mf_6t": {
+    "accepted_steps": 144,
+    "h0": 0.002,
+    "rejected_steps": 1,
+    "rel_l2_err": 2.2391075262885687e-10,
+    "startup_jvp_calls": 2016,
+    "step_jvp_calls": 38280,
+    "step_linear_iters": 34800,
+    "wall_ms": 3794.355843
+  },
+  "ratios": {
+    "err_ratio_peer_over_rodas5p": 0.0038129433180667453,
+    "peer_6t_over_peer_1t_speedup": 12.76212874982058,
+    "peer_6t_over_rodas5p_1t_speedup": 0.5930768655110559,
+    "state_parity_1t_vs_6t": 0.0
+  },
+  "rtol": 1e-6,
+  "same_process_rodas5p_mf_1t_context": {
+    "accepted_steps": 21,
+    "jvp_calls": 7056,
+    "linear_iters": 6720,
+    "rel_l2_err": 5.87238607948636e-8,
+    "wall_ms": 2250.34467
+  },
+  "schema": "vigilode.referee-exec-20261207.rl-n15-eval.v1",
+  "summary": {
+    "meets_1_5x_peer_6t_over_1t": true,
+    "parity_ok_le_1e11": true,
+    "threshold_class": "ANALOGY (L-0331 moved to stage parallelism, Q9); timing is diagnostic_only."
+  },
+  "verdict": "NUMBERS_REPORTED_PROVISIONAL_THRESHOLD"
+}

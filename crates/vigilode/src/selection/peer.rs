@@ -24,11 +24,21 @@ use std::{
     },
 };
 
-use rodas5p_core::{CoreError, CoreResult, DenseMatrix, WorkCounters};
-use rodas5p_integrators::ppsw1;
+use rodas5p_core::{
+    CoreError, CoreResult, DenseMatrix, OperatorApplicationWork, WorkCounters, safe_l2,
+};
+use rodas5p_integrators::ppsw1::{
+    self,
+    linear_backend::{KrylovMethod, LINEAR_BUDGET_RATIO, LinearBackend, MatrixFreeConfig},
+};
+use rodas5p_integrators::{AdaptiveStepConfig, OutputSchedule, integrate_rodas5p_routed_observed};
+use rodas5p_krylov::GmresConfig;
 use serde::Serialize;
 
-use super::{CapabilitySet, MethodAdmission, MethodRegistry, MethodRequest, RegistryRefusal};
+use super::{
+    CapabilitySet, MethodAccess, MethodAdmission, MethodPhase, MethodQualification, MethodRegistry,
+    MethodRequest, RegistryRefusal,
+};
 use crate::{Callback, CallbackError, Jacobian, Problem};
 
 /// Options of [`PeerOde::solve`].
@@ -59,6 +69,35 @@ impl Default for PeerSolveOptions {
             h0: None,
             threads: 1,
             max_attempts: 1_000_000,
+        }
+    }
+}
+
+/// Options for the opt-in matrix-free stage-parallel Peer solver
+/// ([`PeerOde::solve_matrix_free`], RL-N15).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+pub struct PeerMatrixFreeOptions {
+    /// Underlying PPSW1 step tolerances, thread count, and attempt budget.
+    pub peer: PeerSolveOptions,
+    /// Restart dimension of each independent per-stage GMRES solve (default `40`).
+    pub gmres_restart: usize,
+    /// Maximum Arnoldi iterations per stage GMRES solve (default `200`).
+    pub gmres_max_arnoldi: usize,
+    /// Ratio of linear GMRES tolerance to step tolerance
+    /// (must lie in `(0, ppsw1::linear_backend::LINEAR_BUDGET_RATIO]`, default `1e-2`).
+    pub linear_budget_ratio: f64,
+    /// Recompute each stage's true residual `||b_i - W x_i||_2` after GMRES (default `true`).
+    pub verify_true_residual: bool,
+}
+
+impl Default for PeerMatrixFreeOptions {
+    fn default() -> Self {
+        Self {
+            peer: PeerSolveOptions::default(),
+            gmres_restart: 40,
+            gmres_max_arnoldi: 200,
+            linear_budget_ratio: LINEAR_BUDGET_RATIO,
+            verify_true_residual: true,
         }
     }
 }
@@ -741,6 +780,368 @@ impl PeerOde {
                     reason = Some(match &pending_recoverable {
                         // the step size ran out while a recoverable error rejected every
                         // attempt: report that error, not the underflow it caused
+                        Some(event) if !fatal => callback_failure(PeerPhase::Step, event, true),
+                        _ => latch.failure(PeerPhase::Step, t, recoverable, &e),
+                    });
+                    break;
+                }
+            }
+        }
+        out.step_work = session.counters();
+        out.success = landed && reason.is_none();
+        out.failure = reason.as_ref().map(ToString::to_string);
+        out.reason = reason;
+        Ok(out)
+    }
+
+    /// Opt-in matrix-free, stage-parallel PPSW1-6b solver (`RL-N15`).
+    ///
+    /// Uses a matrix-free power-iteration `h0` bound (when `h0` is omitted), a matrix-free
+    /// RODAS5P starter over `[t0, t0 + 2 h0]` evaluated at the six PPSW1 starter nodes
+    /// (avoiding dense `5n x 5n` factorization), and [`ppsw1::linear_backend::LinearBackend::MatrixFree`]
+    /// independent GMRES stage solves dispatched across `options.peer.threads` Rayon workers.
+    /// Never selected automatically; leaves [`PeerOde::solve`] and `ppsw1.rs` untouched.
+    pub fn solve_matrix_free(
+        problem: &Problem,
+        span: (f64, f64),
+        y0: &[f64],
+        mf_options: &PeerMatrixFreeOptions,
+        allowed: CapabilitySet,
+    ) -> Result<PeerSolution, PeerSolveError> {
+        let options = &mf_options.peer;
+        let (t0, t_end) = span;
+
+        if !matches!(problem.jacobian, Jacobian::Jvp(_)) || problem.band.is_some() {
+            return Err(PeerSolveError::UnsupportedJacobian);
+        }
+        let mut refusals = Vec::new();
+        if problem.mass.is_some() {
+            refusals.push(RegistryRefusal::MassUnsupported);
+        }
+        if !problem.events.is_empty() {
+            refusals.push(RegistryRefusal::EventsUnsupported);
+        }
+        if !allowed.provided_jvp {
+            refusals.push(RegistryRefusal::Permission {
+                variant: "jvp-steps-rodas5p-mf-startup",
+                phase: MethodPhase::PerStep,
+            });
+        }
+        if !refusals.is_empty() {
+            return Err(PeerSolveError::Refused(refusals));
+        }
+
+        let invalid = |what: &str| Err(PeerSolveError::InvalidInput(what.into()));
+        if !(t0.is_finite() && t_end.is_finite() && t_end > t0) {
+            return invalid("the span must be finite with t_end > t0");
+        }
+        if y0.len() != problem.dimension || !y0.iter().all(|v| v.is_finite()) {
+            return invalid("y0 must be finite and of the problem dimension");
+        }
+        let finite_nonnegative = |v: f64| v.is_finite() && v >= 0.0;
+        if !(finite_nonnegative(options.rtol)
+            && finite_nonnegative(options.atol)
+            && options.rtol + options.atol > 0.0)
+        {
+            return invalid("rtol and atol must be finite, nonnegative and not both zero");
+        }
+        if options.threads == 0 {
+            return invalid("threads must be positive");
+        }
+        if let Some(h0) = options.h0
+            && !(h0.is_finite() && h0 > 0.0)
+        {
+            return invalid("h0 must be finite and positive");
+        }
+        if options.h0_rule_h_max.is_nan() || options.h0_rule_h_max <= 0.0 {
+            return invalid("h0_rule_h_max must be positive");
+        }
+        if mf_options.gmres_restart == 0 || mf_options.gmres_max_arnoldi == 0 {
+            return invalid("gmres_restart and gmres_max_arnoldi must be positive");
+        }
+        if !(mf_options.linear_budget_ratio.is_finite()
+            && mf_options.linear_budget_ratio > 0.0
+            && mf_options.linear_budget_ratio <= LINEAR_BUDGET_RATIO)
+        {
+            return invalid("linear_budget_ratio must lie in (0, LINEAR_BUDGET_RATIO]");
+        }
+
+        let admission = MethodAdmission::Admitted {
+            method_id: "ppsw1-6b-matrix-free-common-w",
+            variant: "jvp-steps-rodas5p-mf-startup",
+            qualification: MethodQualification::ImplementedUnqualified,
+            access: MethodAccess::ExplicitApiOnly,
+        };
+
+        let latch = Arc::new(Latch::default());
+        let ode = Self::lower(problem, &latch)?;
+        let exec = rodas5p_integrators::ParallelExecution::rayon(options.threads)
+            .map_err(|e| PeerSolveError::InvalidInput(e.to_string()))?;
+        let mut startup = WorkCounters::default();
+        let mut out = PeerSolution {
+            admission,
+            t: Vec::new(),
+            y: Vec::new(),
+            success: false,
+            failure: None,
+            reason: None,
+            h0: f64::NAN,
+            starter: PeerStarterRecord {
+                h0_requested: f64::NAN,
+                halvings: 0,
+                estimate: 0.0,
+                covers_span: false,
+            },
+            startup_work: startup,
+            step_work: WorkCounters::default(),
+        };
+        let fail = |mut out: PeerSolution,
+                    startup: WorkCounters,
+                    reason: PeerFailure|
+         -> Result<PeerSolution, PeerSolveError> {
+            out.failure = Some(reason.to_string());
+            out.reason = Some(reason);
+            out.startup_work = startup;
+            Ok(out)
+        };
+
+        let tol = ppsw1::Tolerances {
+            atol: options.atol,
+            rtol: options.rtol,
+        };
+        let endpoint_cap = 0.5 * (t_end - t0);
+        let h0 = match options.h0 {
+            Some(h) => h.min(endpoint_cap),
+            None => {
+                // Matrix-free 6-iteration power method bound on ||J(t0, y0)||_2 (O(n) memory).
+                let jac = match ode.linearize_matrix_free(t0, y0) {
+                    Ok(j) => j,
+                    Err(e) => {
+                        let reason = latch.failure(PeerPhase::H0Rule, t0, 0, &e);
+                        return fail(out, startup, reason);
+                    }
+                };
+                let n = problem.dimension;
+                let mut v: Vec<f64> = (0..n)
+                    .map(|i| ((i as f64 + 1.0) * 0.73).sin() + 0.5)
+                    .collect();
+                let v0n = safe_l2(&v).max(1.0);
+                for vi in &mut v {
+                    *vi /= v0n;
+                }
+                let mut w = vec![0.0; n];
+                let mut norm_est = 0.0_f64;
+                for _ in 0..6 {
+                    let mut work = OperatorApplicationWork::default();
+                    if let Err(e) = jac.apply_with_work(&v, &mut w, &mut work) {
+                        startup.jvp_calls = startup.jvp_calls.saturating_add(work.jvp_calls);
+                        startup.jvp_vectors = startup.jvp_vectors.saturating_add(work.jvp_vectors);
+                        let reason = latch.failure(PeerPhase::H0Rule, t0, 0, &e);
+                        return fail(out, startup, reason);
+                    }
+                    startup.jvp_calls = startup.jvp_calls.saturating_add(work.jvp_calls);
+                    startup.jvp_vectors = startup.jvp_vectors.saturating_add(work.jvp_vectors);
+                    let wn = safe_l2(&w);
+                    if !wn.is_finite() {
+                        let reason = PeerFailure::Integrator {
+                            phase: PeerPhase::H0Rule,
+                            t: t0,
+                            message: "matrix-free power iteration produced non-finite norm".into(),
+                        };
+                        return fail(out, startup, reason);
+                    }
+                    norm_est = wn;
+                    if wn <= 1.0e-300 {
+                        break;
+                    }
+                    for (vi, &wi) in v.iter_mut().zip(&w) {
+                        *vi = wi / wn;
+                    }
+                }
+                match ppsw1::select_h0(1.25 * norm_est, options.h0_rule_h_max.min(endpoint_cap)) {
+                    Ok(h) => h,
+                    Err(e) => {
+                        let reason = latch.failure(PeerPhase::H0Rule, t0, 0, &e);
+                        return fail(out, startup, reason);
+                    }
+                }
+            }
+        };
+        out.h0 = h0;
+        out.starter.h0_requested = h0;
+
+        // Matrix-free RODAS5P starter over [t0, t0 + 2 h0] at the six exact PPSW1 nodes.
+        let t_start_end = (t0 + 2.0 * h0).min(t_end);
+        let h0_eff = 0.5 * (t_start_end - t0);
+        let tn: Vec<f64> = ppsw1::nodes()
+            .iter()
+            .enumerate()
+            .map(|(k, &ck)| {
+                if k == 0 {
+                    t0
+                } else if k == 5 {
+                    t_start_end
+                } else {
+                    t0 + h0_eff * (1.0 + ck)
+                }
+            })
+            .collect();
+        let sched = match OutputSchedule::new(tn.clone()) {
+            Ok(s) => s,
+            Err(e) => {
+                let reason = latch.failure(PeerPhase::Starter, t0, 0, &e);
+                return fail(out, startup, reason);
+            }
+        };
+        let adaptive_start = AdaptiveStepConfig {
+            rtol: (1.0e-2 * options.rtol).clamp(1.0e-12, 1.0e-6),
+            atol: (1.0e-2 * options.atol).clamp(1.0e-14, 1.0e-9),
+            initial_step: (0.25 * h0_eff).max(1.0e-12),
+            max_attempts: 20_000,
+            ..AdaptiveStepConfig::default()
+        };
+        let recoverable_before = latch.recoverable_counts().0;
+        let routed = match integrate_rodas5p_routed_observed(
+            &ode,
+            (t0, t_start_end),
+            y0,
+            &adaptive_start,
+            &sched,
+        ) {
+            Ok(r) => r,
+            Err(e) => {
+                let core_err = CoreError::LinearSolve(e.to_string());
+                let reason = latch.failure(PeerPhase::Starter, t0, recoverable_before, &core_err);
+                return fail(out, startup, reason);
+            }
+        };
+        startup.accumulate(routed.run.observed().counters);
+        let obs = routed.run.observed();
+        if !obs.success || obs.y.len() != ppsw1::STAGES {
+            let reason = PeerFailure::Integrator {
+                phase: PeerPhase::Starter,
+                t: t0,
+                message: format!(
+                    "matrix-free RODAS5P starter did not produce 6 node states: {}",
+                    obs.message
+                ),
+            };
+            return fail(out, startup, reason);
+        }
+        let yn: [Vec<f64>; 6] = match <[Vec<f64>; 6]>::try_from(obs.y.clone()) {
+            Ok(arr) => arr,
+            Err(_) => {
+                let reason = PeerFailure::Integrator {
+                    phase: PeerPhase::Starter,
+                    t: t0,
+                    message: "expected 6 starter node states".into(),
+                };
+                return fail(out, startup, reason);
+            }
+        };
+        let mut fn_vec = Vec::with_capacity(ppsw1::STAGES);
+        for k in 0..ppsw1::STAGES {
+            match ode.eval_rhs(tn[k], &yn[k], &mut startup) {
+                Ok(fv) => fn_vec.push(fv),
+                Err(e) => {
+                    let reason = latch.failure(PeerPhase::Starter, tn[k], recoverable_before, &e);
+                    return fail(out, startup, reason);
+                }
+            }
+        }
+        let fn_arr: [Vec<f64>; 6] = match <[Vec<f64>; 6]>::try_from(fn_vec) {
+            Ok(arr) => arr,
+            Err(_) => {
+                let reason = PeerFailure::Integrator {
+                    phase: PeerPhase::Starter,
+                    t: t0,
+                    message: "expected 6 starter RHS vectors".into(),
+                };
+                return fail(out, startup, reason);
+            }
+        };
+        let state = ppsw1::State {
+            t: t_start_end,
+            y: yn,
+            f: fn_arr,
+            h_prev: h0_eff,
+        };
+        let covers_span = t_start_end >= t_end;
+        out.startup_work = startup;
+        out.starter.covers_span = covers_span;
+        out.t.push(if covers_span { t_end } else { state.t });
+        out.y.push(state.y[5].clone());
+        if covers_span {
+            out.success = true;
+            return Ok(out);
+        }
+
+        let gmres_cfg = GmresConfig {
+            restart: mf_options.gmres_restart,
+            max_arnoldi: mf_options.gmres_max_arnoldi,
+            rtol: mf_options.linear_budget_ratio * options.rtol,
+            atol: mf_options.linear_budget_ratio * options.atol,
+        };
+        let backend = LinearBackend::MatrixFree(MatrixFreeConfig {
+            method: KrylovMethod::IndependentGmres(gmres_cfg),
+            verify_true_residual: mf_options.verify_true_residual,
+            true_residual_slack: 10.0,
+        });
+        let mut session = match ppsw1::Session::new(&ode, state, ppsw1::Config::default(), exec)
+            .and_then(|s| s.with_linear_backend(backend))
+        {
+            Ok(s) => s,
+            Err(e) => {
+                let reason = latch.failure(PeerPhase::Step, out.t[0], u64::MAX, &e);
+                out.failure = Some(reason.to_string());
+                out.reason = Some(reason);
+                return Ok(out);
+            }
+        };
+
+        let mut h = h0_eff;
+        let mut attempts = 0usize;
+        let mut landed = false;
+        let mut pending_recoverable: Option<CallbackEvent> = None;
+        let mut reason = None;
+        while !landed {
+            if attempts >= options.max_attempts {
+                reason = Some(PeerFailure::AttemptBudget {
+                    max_attempts: options.max_attempts,
+                });
+                break;
+            }
+            attempts += 1;
+            let t = session.state().t;
+            let remaining = t_end - t;
+            let last = h >= remaining;
+            let hh = h.min(remaining);
+            let (recoverable, linearization) = latch.recoverable_counts();
+            match session.try_step(hh, &tol) {
+                Ok(ppsw1::Decision::Accepted { next_ratio, .. }) => {
+                    h = hh * next_ratio;
+                    pending_recoverable = None;
+                    let t_new = session.state().t;
+                    landed = last || t_new >= t_end;
+                    out.t.push(if landed { t_end } else { t_new });
+                    out.y.push(session.state().y[5].clone());
+                }
+                Ok(ppsw1::Decision::Rejected { next_ratio, .. }) => {
+                    h = hh * next_ratio;
+                    let (recoverable_now, linearization_now) = latch.recoverable_counts();
+                    if recoverable_now > recoverable {
+                        pending_recoverable = latch.last_recoverable();
+                    }
+                    if linearization_now > linearization
+                        && let Some(event) = &pending_recoverable
+                    {
+                        reason = Some(callback_failure(PeerPhase::Step, event, true));
+                        break;
+                    }
+                }
+                Err(e) => {
+                    let fatal = latch.lock().fatal.is_some();
+                    reason = Some(match &pending_recoverable {
                         Some(event) if !fatal => callback_failure(PeerPhase::Step, event, true),
                         _ => latch.failure(PeerPhase::Step, t, recoverable, &e),
                     });
