@@ -5,7 +5,7 @@
 use crate::{Direction, EventRecord, FailureReason, Solution, SolveError, Status};
 pub use rodas5p_integrators::retro_event_poly::{
     AffineFactor, DeclaredPolynomial, EventTerm, RepresentedPolynomial, RootInterval, RootKind,
-    RootReport, RootRoute, RootWork,
+    RootReport, RootRoute, RootWork, fast_interval_excludes_band,
 };
 use rodas5p_integrators::{
     AcceptControl, FastDenseSegments,
@@ -27,6 +27,8 @@ pub struct PolynomialEventPolicy {
     pub theta_tolerance: f64,
     pub max_step: Option<f64>,
     pub capture_all: bool,
+    pub interval_filter: bool,
+    pub touch_tolerance: Option<f64>,
 }
 impl Default for PolynomialEventPolicy {
     fn default() -> Self {
@@ -35,6 +37,8 @@ impl Default for PolynomialEventPolicy {
             theta_tolerance: 2f64.powi(-40),
             max_step: None,
             capture_all: false,
+            interval_filter: false,
+            touch_tolerance: None,
         }
     }
 }
@@ -56,6 +60,7 @@ pub struct PolynomialEventTrace {
     pub numerical_end: f64,
     pub committed_end: f64,
     pub inspected_steps: usize,
+    pub filtered_steps: usize,
     pub slabs: Vec<PolynomialSlab>,
     pub failure: Option<String>,
 }
@@ -86,6 +91,9 @@ impl<'a> PolyTransaction<'a> {
         if !policy.theta_tolerance.is_finite()
             || !(2f64.powi(-50)..=1e-3).contains(&policy.theta_tolerance)
             || policy.max_step.is_some_and(|h| !h.is_finite() || h < 1e-14)
+            || policy
+                .touch_tolerance
+                .is_some_and(|t| !t.is_finite() || t <= 0.0 || t > 1.0)
         {
             return Err(SolveError::InvalidInput(
                 "invalid polynomial event policy".into(),
@@ -102,6 +110,7 @@ impl<'a> PolyTransaction<'a> {
                 numerical_end: 0.,
                 committed_end: 0.,
                 inspected_steps: 0,
+                filtered_steps: 0,
                 slabs: vec![],
                 failure: None,
             },
@@ -132,17 +141,45 @@ impl<'a> PolyTransaction<'a> {
         }
     }
     fn scan(&mut self, s: &FastDenseSegments, k: usize) -> Result<bool, String> {
+        if self.policy.interval_filter {
+            let band = self.policy.touch_tolerance.unwrap_or(0.0);
+            if fast_interval_excludes_band(s, k, &self.spec.polynomial, band)
+                .map_err(|e| e.to_string())?
+            {
+                self.trace.filtered_steps += 1;
+                return Ok(false);
+            }
+        }
         let poly = RepresentedPolynomial::from_segment(s, k, &self.spec.polynomial)
             .map_err(|e| e.to_string())?;
-        let (report, attempts) = if let Some(route) = self.policy.route {
+        let (report, attempts) = if self.policy.interval_filter {
+            let route = self.policy.route.unwrap_or(RootRoute::NativeBernstein);
             (
-                poly.isolate(route, self.policy.theta_tolerance)
-                    .map_err(|e| e.to_string())?,
+                poly.isolate_fast_dyadic(
+                    route,
+                    self.policy.theta_tolerance,
+                    self.policy.touch_tolerance,
+                )
+                .map_err(|e| e.to_string())?,
+                vec![],
+            )
+        } else if let Some(route) = self.policy.route {
+            (
+                poly.isolate_with_touch(
+                    route,
+                    self.policy.theta_tolerance,
+                    self.policy.touch_tolerance,
+                )
+                .map_err(|e| e.to_string())?,
                 vec![],
             )
         } else {
             let r = poly
-                .adaptive_isolate(&mut self.portfolio, self.policy.theta_tolerance)
+                .adaptive_isolate_with_touch(
+                    &mut self.portfolio,
+                    self.policy.theta_tolerance,
+                    self.policy.touch_tolerance,
+                )
                 .map_err(|e| e.to_string())?;
             let Some(v) = r.value else {
                 return Err(format!("all root routes refused: {:?}", r.attempts));

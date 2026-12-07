@@ -264,6 +264,200 @@ pub struct RepresentedPolynomial {
     t0: Q,
     h: Q,
 }
+fn component_interval(packet: &RepresentedAffineSegment) -> CoreResult<[Interval; 5]> {
+    let (h, u) = packet.exact_inputs();
+    let mut d = [Interval::point(0.)?; 3];
+    for i in 0..3 {
+        for j in 0..8 {
+            d[i] = d[i].add(Interval::point(h[i][j])?.mul(Interval::point(u[j])?)?)?;
+        }
+    }
+    let [a, b] = packet.states();
+    let a = Interval::point(a)?;
+    let b = Interval::point(b)?;
+    Ok([
+        a,
+        b.sub(a)?.add(d[0])?,
+        d[1].sub(d[0])?,
+        d[2].sub(d[1])?,
+        Interval::new(-d[2].hi, -d[2].lo)?,
+    ])
+}
+fn iv_trim(mut p: Vec<Interval>) -> Vec<Interval> {
+    while p.len() > 1 && p.last().is_some_and(|x| x.lo == 0. && x.hi == 0.) {
+        p.pop();
+    }
+    p
+}
+fn iv_add(a: &[Interval], b: &[Interval]) -> CoreResult<Vec<Interval>> {
+    let n = a.len().max(b.len());
+    let mut v = vec![Interval::point(0.)?; n];
+    for (i, &x) in a.iter().enumerate() {
+        v[i] = v[i].add(x)?;
+    }
+    for (i, &x) in b.iter().enumerate() {
+        v[i] = v[i].add(x)?;
+    }
+    Ok(iv_trim(v))
+}
+fn iv_scale(a: &[Interval], s: Interval) -> CoreResult<Vec<Interval>> {
+    let mut v = Vec::with_capacity(a.len());
+    for &x in a {
+        v.push(x.mul(s)?);
+    }
+    Ok(iv_trim(v))
+}
+fn iv_mul(a: &[Interval], b: &[Interval]) -> CoreResult<Vec<Interval>> {
+    if a.is_empty() || b.is_empty() {
+        return Ok(vec![Interval::point(0.)?]);
+    }
+    if a.len() + b.len() - 2 > MAX_DEG {
+        return Err(bad("interval composed degree cap"));
+    }
+    let mut v = vec![Interval::point(0.)?; a.len() + b.len() - 1];
+    for (i, &x) in a.iter().enumerate() {
+        for (j, &y) in b.iter().enumerate() {
+            v[i + j] = v[i + j].add(x.mul(y)?)?;
+        }
+    }
+    Ok(iv_trim(v))
+}
+fn iv_power_to_bernstein(p: &[Interval]) -> CoreResult<Vec<Interval>> {
+    if p.is_empty() {
+        return Ok(vec![Interval::point(0.)?]);
+    }
+    let n = p.len() - 1;
+    if n == 0 {
+        return Ok(vec![p[0]]);
+    }
+    if n <= 4 {
+        let mut c = [Interval::point(0.)?; 5];
+        for (i, &v) in p.iter().enumerate() {
+            c[i] = v;
+        }
+        return Ok(bernstein(&c)?.to_vec());
+    }
+    let mut out = vec![Interval::point(0.)?; n + 1];
+    for (i, slot) in out.iter_mut().enumerate() {
+        let mut acc = Interval::point(0.)?;
+        for (j, &pj) in p.iter().enumerate().take(i + 1) {
+            let ratio =
+                Interval::point(binom(i, j) as f64)?.div(Interval::point(binom(n, j) as f64)?)?;
+            acc = acc.add(pj.mul(ratio)?)?;
+        }
+        *slot = acc;
+    }
+    Ok(out)
+}
+fn strict_outside_band(b: &[Interval], half_width: f64) -> bool {
+    b.iter().all(|x| x.lo > half_width) || b.iter().all(|x| x.hi < -half_width)
+}
+fn bernstein_excludes_band(b: &[Interval], half_width: f64, depth: usize) -> bool {
+    if strict_outside_band(b, half_width) {
+        return true;
+    }
+    if depth == 0 {
+        return false;
+    }
+    let Ok((l, r)) = half(b) else {
+        return false;
+    };
+    bernstein_excludes_band(&l, half_width, depth - 1)
+        && bernstein_excludes_band(&r, half_width, depth - 1)
+}
+/// Fast outward binary64 interval Bernstein exclusion test directly on the
+/// accepted dense segment without constructing `BigRational` polynomials.
+/// Returns `Ok(true)` only when every exact value of the represented event
+/// polynomial on `theta in [0, 1]` is provably strictly outside
+/// `[-half_width, +half_width]`. Any nonfinite/overflow condition falls back
+/// conservatively to `Ok(false)`.
+pub fn fast_interval_excludes_band(
+    s: &FastDenseSegments,
+    k: usize,
+    spec: &DeclaredPolynomial,
+    half_width: f64,
+) -> CoreResult<bool> {
+    check_binary64_environment()?;
+    spec.validate(s.dimension())?;
+    if k >= s.len() {
+        return Err(bad("segment index"));
+    }
+    if !half_width.is_finite() || half_width < 0.0 {
+        return Err(bad("interval exclusion half-width"));
+    }
+    let Ok(t0) = Interval::point(s.t_old(k)) else {
+        return Ok(false);
+    };
+    let Ok(t1) = Interval::point(s.t_new(k)) else {
+        return Ok(false);
+    };
+    let Ok(h) = t1.sub(t0) else {
+        return Ok(false);
+    };
+    if h.lo <= 0.0 {
+        return Ok(false);
+    }
+    let clock = [t0, h];
+    let mut cache: Vec<(usize, [Interval; 5])> = Vec::new();
+    let mut p = vec![Interval::point(0.)?];
+    for term in &spec.terms {
+        let Ok(c) = Interval::point(term.coefficient) else {
+            return Ok(false);
+        };
+        let mut v = vec![c];
+        for f in &term.factors {
+            let Ok(fc) = Interval::point(f.constant) else {
+                return Ok(false);
+            };
+            let Ok(ft) = Interval::point(f.time) else {
+                return Ok(false);
+            };
+            let Ok(tpart) = iv_scale(&clock, ft) else {
+                return Ok(false);
+            };
+            let Ok(mut a) = iv_add(&[fc], &tpart) else {
+                return Ok(false);
+            };
+            for &(i, w) in &f.state {
+                if w != 0.0 {
+                    let comp = if let Some((_, existing)) = cache.iter().find(|&&(idx, _)| idx == i)
+                    {
+                        *existing
+                    } else {
+                        let pkt = s.represented_component(k, i)?;
+                        let Ok(ci) = component_interval(&pkt) else {
+                            return Ok(false);
+                        };
+                        cache.push((i, ci));
+                        ci
+                    };
+                    let Ok(ws) = Interval::point(w) else {
+                        return Ok(false);
+                    };
+                    let Ok(scaled) = iv_scale(&comp, ws) else {
+                        return Ok(false);
+                    };
+                    let Ok(sum) = iv_add(&a, &scaled) else {
+                        return Ok(false);
+                    };
+                    a = sum;
+                }
+            }
+            let Ok(prod) = iv_mul(&v, &a) else {
+                return Ok(false);
+            };
+            v = prod;
+        }
+        let Ok(sum) = iv_add(&p, &v) else {
+            return Ok(false);
+        };
+        p = sum;
+    }
+    let Ok(b) = iv_power_to_bernstein(&p) else {
+        return Ok(false);
+    };
+    Ok(bernstein_excludes_band(&b, half_width, 2))
+}
 fn component(packet: &RepresentedAffineSegment) -> CoreResult<P> {
     let (h, u) = packet.exact_inputs();
     let mut d = [zero(), zero(), zero()];
@@ -789,16 +983,264 @@ impl RepresentedPolynomial {
             },
         }))
     }
+}
+fn eval_f64(c: &[f64], x: f64) -> f64 {
+    c.iter().rev().fold(0.0, |a, &b| a.mul_add(x, b))
+}
+fn normalized_f64_coeffs(p: &[Q]) -> Option<Vec<f64>> {
+    let max_abs = p.iter().map(Signed::abs).max()?;
+    if max_abs.is_zero() {
+        return None;
+    }
+    p.iter()
+        .map(|v| (v / &max_abs).to_f64().filter(|x| x.is_finite()))
+        .collect()
+}
+/// Fast `f64` secant/bisection bracket snapped to a dyadic lattice `[k/2^shift, (k+1)/2^shift]`,
+/// verified by exact rational sign evaluation on `p`. Returns `None` conservatively if `f64`
+/// rounding fails to bracket the root (caller falls back to exact Sturm bisection).
+fn dyadic_bracket_unique_simple(p: &[Q], a: &Q, b: &Q, tol: f64) -> CoreResult<Option<(Q, Q)>> {
+    let Some(c) = normalized_f64_coeffs(p) else {
+        return Ok(None);
+    };
+    let (Some(mut lo), Some(mut hi)) = (a.to_f64(), b.to_f64()) else {
+        return Ok(None);
+    };
+    if !(lo.is_finite() && hi.is_finite() && lo < hi) {
+        return Ok(None);
+    }
+    let s_a = sign(&eval(p, a));
+    let s_b = sign(&eval(p, b));
+    if s_b == 0 {
+        return Ok(Some((b.clone(), b.clone())));
+    }
+    if s_a == 0 || s_a == s_b {
+        return Ok(None);
+    }
+    let mut flo = eval_f64(&c, lo);
+    let fhi = eval_f64(&c, hi);
+    if !flo.is_finite() || !fhi.is_finite() || flo * fhi > 0.0 {
+        return Ok(None);
+    }
+    let target = (tol * 0.5).max(2f64.powi(-51));
+    for _ in 0..80 {
+        if hi - lo <= target * 0.5 {
+            break;
+        }
+        let mid = 0.5 * (lo + hi);
+        if !(mid > lo && mid < hi) {
+            break;
+        }
+        let fmid = eval_f64(&c, mid);
+        if !fmid.is_finite() {
+            return Ok(None);
+        }
+        if fmid == 0.0 {
+            lo = (mid - 0.25 * target).max(lo);
+            hi = (mid + 0.25 * target).min(hi);
+            break;
+        }
+        if (flo < 0.0 && fmid < 0.0) || (flo > 0.0 && fmid > 0.0) {
+            lo = mid;
+            flo = fmid;
+        } else {
+            hi = mid;
+        }
+    }
+    let shift = ((-target.log2()).ceil().clamp(1.0, 51.0)) as u32;
+    let denom = 1u64 << shift;
+    let scale_f = denom as f64;
+    let x_mid = 0.5 * (lo + hi);
+    let k = (x_mid * scale_f).floor().clamp(0.0, (denom - 1) as f64) as u64;
+    let lo_f = (k as f64) / scale_f;
+    let hi_f = ((k + 1) as f64) / scale_f;
+    let lo_q = q(lo_f)?;
+    let hi_q = q(hi_f)?;
+    if lo_q < *a || hi_q > *b {
+        return Ok(None);
+    }
+    let s_hi = sign(&eval(p, &hi_q));
+    if s_hi == 0 {
+        return Ok(Some((hi_q.clone(), hi_q)));
+    }
+    let s_lo = sign(&eval(p, &lo_q));
+    if s_lo == 0 && lo_q > *a {
+        return Ok(Some((lo_q.clone(), lo_q)));
+    }
+    if s_lo != 0 && s_lo != s_hi {
+        return Ok(Some((lo_q, hi_q)));
+    }
+    // Widen by one dyadic cell on either side if f64 midpoint landed on a cell boundary.
+    if k > 0 {
+        let lo2_q = q(((k - 1) as f64) / scale_f)?;
+        if lo2_q >= *a && sign(&eval(p, &lo2_q)) == s_a && s_lo == s_b {
+            return Ok(Some((lo2_q, lo_q)));
+        }
+    }
+    if k + 2 <= denom {
+        let hi2_q = q(((k + 2) as f64) / scale_f)?;
+        if hi2_q <= *b {
+            let s_hi2 = sign(&eval(p, &hi2_q));
+            if s_hi2 == 0 {
+                return Ok(Some((hi2_q.clone(), hi2_q)));
+            }
+            if s_hi == s_a && s_hi2 == s_b {
+                return Ok(Some((hi_q, hi2_q)));
+            }
+        }
+    }
+    Ok(None)
+}
+/// Check if the derivative polynomial has provably strict constant sign on `[0, 1]`
+/// using outward Bernstein coefficients. Returns `Some(1)` for strictly increasing,
+/// `Some(-1)` for strictly decreasing, or `None` conservatively.
+fn monotone_sign_on_unit(p: &[Q]) -> Option<i8> {
+    if p.len() < 2 {
+        return None;
+    }
+    let dp = checked(derivative(p)).ok()?;
+    let max_abs = dp.iter().map(Signed::abs).max()?;
+    if max_abs.is_zero() {
+        return None;
+    }
+    let scaled = scale(&dp, &max_abs.recip()).ok()?;
+    let mut w = RootWork::default();
+    let b = bernstein_coeffs(&scaled, false, &mut w).ok()?;
+    if b.iter().all(|x| x.lo > 0.0) {
+        Some(1)
+    } else if b.iter().all(|x| x.hi < 0.0) {
+        Some(-1)
+    } else {
+        None
+    }
+}
+impl RepresentedPolynomial {
     /// Complete exact distinct-root isolation in (0,1]. A zero polynomial,
     /// resource cap or unrepresentable output is a refusal, not an empty set.
     pub fn isolate(&self, route: RootRoute, tol: f64) -> CoreResult<RootReport> {
-        self.isolate_impl(route, tol, true)
+        self.isolate_impl(route, tol, true, false)
+    }
+    /// Exact isolation using outward monotone fast-path and dyadic exact-verified
+    /// refinement (with automatic fallback to exact Sturm bisection) plus opt-in
+    /// certified near-tangency detection.
+    pub fn isolate_fast_dyadic(
+        &self,
+        route: RootRoute,
+        tol: f64,
+        touch_tol: Option<f64>,
+    ) -> CoreResult<RootReport> {
+        let mut report = self.isolate_impl(route, tol, true, true)?;
+        if let Some(band) = touch_tol {
+            self.append_certified_touches(&mut report, tol, band, true)?;
+        }
+        Ok(report)
+    }
+    /// Exact isolation with opt-in certified near-tangency detection. When
+    /// `touch_tol` is `None`, delegates identically to [`Self::isolate`].
+    /// When `Some(band)` is supplied, interior stationary points of `P'` that
+    /// do not overlap an exact root and satisfy an outward-rounded grazing
+    /// envelope `|P([theta_lo, theta_hi])| <= band` (approaching zero without
+    /// crossing) are certified as `RootKind::Touch`.
+    pub fn isolate_with_touch(
+        &self,
+        route: RootRoute,
+        tol: f64,
+        touch_tol: Option<f64>,
+    ) -> CoreResult<RootReport> {
+        let mut report = self.isolate(route, tol)?;
+        if let Some(band) = touch_tol {
+            self.append_certified_touches(&mut report, tol, band, false)?;
+        }
+        Ok(report)
+    }
+    /// Existing RETRO portfolio isolation with opt-in certified near-tangency.
+    /// When `touch_tol` is `None`, delegates identically to [`Self::adaptive_isolate`].
+    pub fn adaptive_isolate_with_touch(
+        &self,
+        portfolio: &mut Portfolio,
+        tol: f64,
+        touch_tol: Option<f64>,
+    ) -> CoreResult<Selection<RootReport>> {
+        let mut sel = self.adaptive_isolate(portfolio, tol)?;
+        if let (Some(band), Some(report)) = (touch_tol, sel.value.as_mut()) {
+            self.append_certified_touches(report, tol, band, false)?;
+        }
+        Ok(sel)
+    }
+    fn append_certified_touches(
+        &self,
+        report: &mut RootReport,
+        tol: f64,
+        band: f64,
+        fast_dyadic: bool,
+    ) -> CoreResult<()> {
+        if !band.is_finite() || band <= 0.0 {
+            return Err(bad("touch tolerance"));
+        }
+        if self.p.len() < 3 {
+            return Ok(());
+        }
+        let dp = checked(derivative(&self.p))?;
+        if dp.len() < 2 {
+            return Ok(());
+        }
+        let deriv_poly = Self {
+            p: dp,
+            t0: self.t0.clone(),
+            h: self.h.clone(),
+        };
+        let drep = if fast_dyadic {
+            deriv_poly.isolate_impl(RootRoute::NativeBernstein, tol, true, true)?
+        } else {
+            deriv_poly.isolate(RootRoute::NativeBernstein, tol)?
+        };
+        let mut added = false;
+        for sr in drep.roots {
+            let near_exact = report.roots.iter().any(|er| {
+                (er.time[1] >= sr.time[0] && sr.time[1] >= er.time[0])
+                    || (er.theta[0] - sr.theta[1]).max(sr.theta[0] - er.theta[1]) <= 4.0 * tol
+            });
+            if near_exact {
+                continue;
+            }
+            let theta_mid = q(0.5 * (sr.theta[0] + sr.theta[1]))?;
+            let exact_val = eval(&self.p, &theta_mid);
+            let val_iv = interval_horner(
+                &self.p,
+                Interval::new(sr.theta[0], sr.theta[1])?,
+                &mut report.work,
+            )?;
+            let grazing = match sr.kind {
+                RootKind::Up => !exact_val.is_negative() && val_iv.mag() <= band,
+                RootKind::Down => !exact_val.is_positive() && val_iv.mag() <= band,
+                RootKind::Touch => false,
+            };
+            if grazing {
+                let width = sub_up(sr.theta[1], sr.theta[0])?;
+                report.max_theta_width = report.max_theta_width.max(width);
+                report.roots.push(RootInterval {
+                    exact_theta: sr.exact_theta,
+                    theta: sr.theta,
+                    time: sr.time,
+                    multiplicity: 2,
+                    kind: RootKind::Touch,
+                });
+                added = true;
+            }
+        }
+        if added {
+            report
+                .roots
+                .sort_by(|a, b| a.theta[0].total_cmp(&b.theta[0]));
+        }
+        Ok(())
     }
     fn isolate_impl(
         &self,
         route: RootRoute,
         tol: f64,
         linear_lattice: bool,
+        fast_dyadic: bool,
     ) -> CoreResult<RootReport> {
         check_binary64_environment()?;
         if !tol.is_finite() || !(2f64.powi(-50)..=1e-3).contains(&tol) {
@@ -823,6 +1265,68 @@ impl RepresentedPolynomial {
                 max_theta_width: 0.,
                 work: w,
             });
+        }
+        if fast_dyadic && let Some(mono) = monotone_sign_on_unit(&self.p) {
+            let s0 = sign(&eval(&self.p, &zero()));
+            let s1 = sign(&eval(&self.p, &Q::one()));
+            if s1 == 0 {
+                let time_1 = &self.t0 + &self.h;
+                let t1 = iv(&time_1)?;
+                let width = 0.0;
+                roots.push(RootInterval {
+                    exact_theta: [Q::one().to_string(), Q::one().to_string()],
+                    theta: [1.0, 1.0],
+                    time: [t1.lo, t1.hi],
+                    multiplicity: 1,
+                    kind: if mono > 0 {
+                        RootKind::Up
+                    } else {
+                        RootKind::Down
+                    },
+                });
+                return Ok(RootReport {
+                    route,
+                    roots,
+                    max_theta_width: width,
+                    work: w,
+                });
+            }
+            if s0 == 0 || s0 == s1 {
+                return Ok(RootReport {
+                    route,
+                    roots,
+                    max_theta_width: 0.0,
+                    work: w,
+                });
+            }
+            if let Some((lo_q, hi_q)) =
+                dyadic_bracket_unique_simple(&self.p, &zero(), &Q::one(), tol)?
+            {
+                let time_l = &self.t0 + &self.h * &lo_q;
+                let time_b = &self.t0 + &self.h * &hi_q;
+                let theta = [iv(&lo_q)?.lo, iv(&hi_q)?.hi];
+                let time = [iv(&time_l)?.lo, iv(&time_b)?.hi];
+                let width = sub_up(theta[1], theta[0])?;
+                if width <= tol {
+                    roots.push(RootInterval {
+                        exact_theta: [lo_q.to_string(), hi_q.to_string()],
+                        theta,
+                        time,
+                        multiplicity: 1,
+                        kind: if mono > 0 {
+                            RootKind::Up
+                        } else {
+                            RootKind::Down
+                        },
+                    });
+                    return Ok(RootReport {
+                        route,
+                        roots,
+                        max_theta_width: width,
+                        work: w,
+                    });
+                }
+            }
         }
         let (sf, mut g) = squarefree(&self.p)?;
         let s = sturm(sf.clone())?;
@@ -867,6 +1371,39 @@ impl RepresentedPolynomial {
             w.isolation_nodes += 1;
             if depth > MAX_DEPTH || w.isolation_nodes > MAX_NODES {
                 return Err(bad("isolation resource cap"));
+            }
+            if fast_dyadic
+                && n == 1
+                && &b - &a > target
+                && let Some((lo_q, hi_q)) = dyadic_bracket_unique_simple(&sf, &a, &b, tol)?
+            {
+                let mut multiplicity = 1;
+                for l in &layers {
+                    multiplicity += count(l, &a, &b, &mut w)?;
+                }
+                let kind = if multiplicity % 2 == 0 {
+                    RootKind::Touch
+                } else if positive_after(&self.p, &hi_q)? {
+                    RootKind::Up
+                } else {
+                    RootKind::Down
+                };
+                let time_l = &self.t0 + &self.h * &lo_q;
+                let time_b = &self.t0 + &self.h * &hi_q;
+                let theta = [iv(&lo_q)?.lo, iv(&hi_q)?.hi];
+                let time = [iv(&time_l)?.lo, iv(&time_b)?.hi];
+                let width = sub_up(theta[1], theta[0])?;
+                if width <= tol {
+                    max_width = max_width.max(width);
+                    roots.push(RootInterval {
+                        exact_theta: [lo_q.to_string(), hi_q.to_string()],
+                        theta,
+                        time,
+                        multiplicity,
+                        kind,
+                    });
+                    continue;
+                }
             }
             if n == 1 && (eval(&sf, &b).is_zero() || &b - &a <= target) {
                 let mut multiplicity = 1;
@@ -980,7 +1517,7 @@ mod affine_lattice_tests {
     ];
     fn compare(p: &RepresentedPolynomial, tol: f64) -> usize {
         for route in ROUTES {
-            let old = p.isolate_impl(route, tol, false);
+            let old = p.isolate_impl(route, tol, false, false);
             let new = p.isolate(route, tol);
             match (old, new) {
                 (Ok(a), Ok(b)) => assert_eq!(

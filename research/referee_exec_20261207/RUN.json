@@ -634,6 +634,58 @@
       "data_files": {
         "research/referee_exec_20261207/RL-N4/RL_N4_EVAL.json": "4f563944dd31b2f329dc322a2a544380852b19080d65abeedd2842eabf372491"
       }
+    },
+    {
+      "node_id": "RL-N6",
+      "order_index": 12,
+      "timestamp_utc": "2026-12-07T14:52:50.205533+00:00",
+      "verdict": "NUMBERS_REPORTED_PROVISIONAL_THRESHOLD",
+      "contract_restated": [
+        "Add opt-in outward binary64 Interval Bernstein band-exclusion filter (fast_interval_excludes_band, zero BigRational), monotone-step + dyadic exact-verified root refiner (isolate_fast_dyadic), and certified near-tangency Touch reporting (isolate_with_touch) in unpinned retro_event_poly.rs and polynomial_events.rs.",
+        "Default-off bit-identity preserved (interval_filter=false, touch_tolerance=None); Q9 UNGROUNDED thresholds reported honestly without PASS."
+      ],
+      "acceptance_restated": "E4/E5 polynomial path within 3x of sampled locator (Q9 UNGROUNDED) with same roots; 4 E5 double crossings found; touch event reported for E5 event_a with declared tolerance.",
+      "kill_restated": "Filter decides < 90% of steps on E4 (NOT triggered: actual 92.86%-98.24%).",
+      "commands": [
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p vigilode --release --features polynomial-events --test rl_n6_fast_poly_events_contracts --test polynomial_event_contracts",
+        "RAYON_NUM_THREADS=1 taskset -c 2 benchmarks/adversarial_r2/rust_runner/target/measurement/rl_n6_eval research/referee_exec_20261207/RL-N6/RL_N6_EVAL.json",
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p rodas5p-integrators --release --test epoch_v2_source_baseline_contracts"
+      ],
+      "counts": {
+        "e4_tolerances": 4,
+        "e4_crossings_every_tol": 9,
+        "e5_event_b_crossings_every_tol": 4,
+        "e5_event_a_certified_touches_every_tol": 2,
+        "contract_tests_passed": 10
+      },
+      "ratios": {
+        "min_e4_filter_rate": 0.9285714285714286,
+        "max_e4_filter_rate": 0.9823529411764705,
+        "min_e4_fast_over_sampled_wall_ratio": 15.109566516396127,
+        "max_e4_fast_over_sampled_wall_ratio": 39.30636081945292,
+        "min_e4_speedup_over_default": 23.698938316676774,
+        "max_e4_speedup_over_default": 42.281618190794845,
+        "min_e5_fast_over_sampled_wall_ratio": 1270.8441327257194,
+        "max_e5_fast_over_sampled_wall_ratio": 2717.267393254869
+      },
+      "host_state": {
+        "loadavg": "5.21 5.20 5.17 4/4816 1112625",
+        "note": "diagnostic_only same-process min-of-two-passes timing"
+      },
+      "pin_checks": {
+        "verify_immutable_pins": "60/60",
+        "epoch_v2_source_baseline_contracts": "3/3"
+      },
+      "claims": [
+        {
+          "id": "RL-N6-C1",
+          "statement": "NUMBERS_REPORTED_PROVISIONAL_THRESHOLD (P/M): Opt-in outward-Interval Bernstein pre-filter + monotone/dyadic exact fallback filters 92.86%-98.24% of E4 steps (kill <90% not triggered), speeds E4 polynomial events 23.7x-42.3x over baseline with identical 9 crossings (max diff <= 4.4e-15), finds all 4/4 E5 event_b double crossings across rtol 1e-5..1e-8 (sampled misses 0/4 at 1e-6..1e-7), and certifies 2/2 grazing Direction::Touch events on E5 event_a near pi/2 and 5*pi/2 with declared touch_tolerance=1e-6 (and linear 1e-3). Wall-time ratio vs 2D sampled locator remains 15.1x-39.3x on E4 and 1271x-2717x on E5 (diagnostic_only; provisional Q9 3x target not met).",
+          "status": "P"
+        }
+      ],
+      "data_files": {
+        "research/referee_exec_20261207/RL-N6/RL_N6_EVAL.json": "a7988a55b2e43b6f18be1f66107660fc70c19c2a58b7526b2805598940570278"
+      }
     }
   ]
 }
