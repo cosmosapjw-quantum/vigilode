@@ -109,8 +109,9 @@ fn mgs_dgks_into(
         axpy(-coefficient, vector, w, counters)?;
     }
     let after = dot_reassociated(w, w);
-    // `!(a > b)` also takes the second pass when a norm is not a number.
-    if !(after > 0.5 * before) {
+    // An unordered comparison (a norm that is not a number) also takes the
+    // second pass.
+    if after.partial_cmp(&(0.5 * before)) != Some(std::cmp::Ordering::Greater) {
         for (j, vector) in basis.iter().enumerate() {
             let coefficient = dot_reassociated(vector, w);
             counters.orthogonalization_inner_products += 1;
