@@ -274,6 +274,61 @@
         "research/vigilode_release/20261207_adversarial_r2/audit/GATE2_AUDIT_R2.json": "f80dc3591462b98db1d1ad187d38d68b73cc3f735ba14f9d84e4dd518fd9797b",
         "research/referee_exec_20261207/RL-N12/FROZEN_TREES_PRE_HASH.json": "b98ff73d1e5c1f30565dafddbb156219fdb977cd807cf5a93c7bc49078559f14"
       }
+    },
+    {
+      "node_id": "RL-N1",
+      "order_index": 5,
+      "timestamp_utc": "2026-12-07T13:30:40.943106+00:00",
+      "verdict": "NUMBERS_REPORTED_PROVISIONAL_THRESHOLD",
+      "owner_decision": "Q8 proposal approved verbatim (UNGROUNDED provisional threshold)",
+      "contract_restated": [
+        "Re-measure follow-up arms (C1/C2 hoisted vs unhoisted, C3 reg_sparse_dense vs dense, D7 reg_mf vs shipped, E1-E3 reg_mass_fast vs sequential + external comparators) on the RL-N12 R2 runner with 2 passes x (2 warmup + 7 repeats) cyclic rotation and per-block host_state."
+      ],
+      "acceptance_restated": "Provisional Q8 (UNGROUNDED): report numbers, host state, and quotability honestly without claiming PASS.",
+      "kill_restated": "none",
+      "commands": [
+        "python3 research/referee_exec_20261207/RL-N1/run_rl_n1.py"
+      ],
+      "counts": {
+        "cells_measured": 14,
+        "q8_quotable_cells": 0,
+        "r1_quiet_and_within_5pct_cells": 0
+      },
+      "ratios": {
+        "C1_imex6_noncommuting_band_n256@1e-06": 2.126016581965159,
+        "C2_imex6_noncommuting_band_n1024@1e-06": 1.9721304542548774,
+        "C3_periodic_burgers_react_n256@1e-06": 6.665122320705023,
+        "D7_adr_2d_mf_n4096@1e-04": 4.603347471640803,
+        "D7_adr_2d_mf_n4096@1e-06": 6.392733043884981,
+        "E1_robertson_dae@1e-04": 8.770606911049226,
+        "E1_robertson_dae@1e-06": 10.005564561782718,
+        "E1_robertson_dae@1e-08": 8.46547218339853,
+        "E2_akzo_nobel_dae@1e-04": 5.727278533563263,
+        "E2_akzo_nobel_dae@1e-06": 5.988359934499971,
+        "E2_akzo_nobel_dae@1e-08": 6.219727249646368,
+        "E3_transistor_amplifier_dae@1e-04": 6.202389000514631,
+        "E3_transistor_amplifier_dae@1e-06": 5.942810214439622,
+        "E3_transistor_amplifier_dae@1e-08": 7.420613056157418
+      },
+      "host_state": {
+        "loadavg_end": "17.85 24.09 31.67 20/5025 937644",
+        "quiet_admissible": false,
+        "note": "Host busy (load_1m 17.15-27.73); 0/14 blocks quotable under Q8/R1 quiet criteria; same-process diagnostic ratios reported only."
+      },
+      "pin_checks": {
+        "verify_immutable_pins": "60/60",
+        "epoch_v2_source_baseline_contracts": "3/3"
+      },
+      "claims": [
+        {
+          "id": "RL-N1-C1",
+          "statement": "Across 14 rotated cells on adversarial_r2 (2 passes x 2 warmup + 7 repeats, taskset -c 2), same-process diagnostic speedups are C1 2.13x, C2 1.97x (hoist), C3 6.67x (reg_sparse_dense), D7 4.60x-6.39x (reg_mf at routed 1e-10), E1 8.47x-10.01x, E2 5.73x-6.22x, E3 5.94x-7.42x (reg_mass_fast). Because host load was 17.15-27.73, 0/14 blocks met quiet/Q8 quotability; verdict is NUMBERS_REPORTED_PROVISIONAL_THRESHOLD (timing_authority=diagnostic_only).",
+          "status": "T"
+        }
+      ],
+      "data_files": {
+        "research/referee_exec_20261207/RL-N1/RL_N1_FOLLOWUP_RESULTS.json": "e1af77345428390cc7f070b1f389861da23afedec5f43b56811ba5538995fd32"
+      }
     }
   ]
 }
