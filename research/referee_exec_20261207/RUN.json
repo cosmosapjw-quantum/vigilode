@@ -386,6 +386,53 @@
         "research/referee_exec_20261207/RL-N16/STAGE_EVAL_SUMMARY.json": "87af3586a093650a9710ac621fc268897e307985723f27659cf233c2947132c8",
         "research/referee_exec_20261207/RL-N16/STAGE_EVAL_TABLE.md": "c9f32f3831ab123bbc6bf3de5f3e7cd181e972dccb9ed48031e63cb9b1593b41"
       }
+    },
+    {
+      "node_id": "RL-N10",
+      "order_index": 7,
+      "timestamp_utc": "2026-12-07T13:56:21.085818+00:00",
+      "verdict": "PASS",
+      "contract_restated": [
+        "Add opt-in constant (possibly singular) mass-matrix hook StageMass::{Banded, SparseCsc} and with_mass() to BandedTightStageLu, BandedTwoWayStageLu, and SparseLuStageClient (plus VerifiedCurrentSparseClient forwarding) strictly in unpinned files with lib.rs untouched.",
+        "O(nnz) zero-allocation product_into/add_product_into in MassStore and fast driver stage RHS + WFilteredEnforce dense output; default-off and identity diagonal bit-identical; malformed/out-of-band/out-of-pattern/NaN refused before step 0."
+      ],
+      "acceptance_restated": "Equivalent-ODE and singular index-1 MOL DAE agreement <= 1e-9 relative on BandedTightStageLu, BandedTwoWayStageLu, and SparseLuStageClient (endpoint & WFilteredEnforce dense), default-off/identity-diagonal bit-identity, malformed refusals, zero pinned files touched.",
+      "kill_restated": "none",
+      "commands": [
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p rodas5p-integrators --release --test mass_banded_sparse_client_contracts --test mass_fast_client_contracts --test stage_clients_banded_tight_identity --test stage_clients_banded_tight_alloc --test stage_clients_banded_two_way --test uc_sparse_lu_client_contracts",
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p rodas5p-integrators --release --lib stage_clients::",
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p vigilode --release --test mass_fast_contracts",
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p rodas5p-integrators --release --test epoch_v2_source_baseline_contracts",
+        "python3 research/vigilode_release/20261206_owner_decisions/scripts/verify_immutable_pins.py",
+        "python3 research/referee_loop_20261207/verify_run.py"
+      ],
+      "counts": {
+        "mass_banded_sparse_client_contracts_passed": 3,
+        "mass_fast_client_contracts_passed": 6,
+        "stage_clients_banded_tight_alloc_passed": 1,
+        "stage_clients_banded_tight_identity_passed": 7,
+        "stage_clients_banded_two_way_passed": 2,
+        "uc_sparse_lu_client_contracts_passed": 5,
+        "stage_clients_unit_tests_passed": 6,
+        "vigilode_mass_fast_contracts_passed": 4,
+        "touched_files_clippy_diagnostics": 0
+      },
+      "ratios": {},
+      "host_state": {
+        "loadavg": "11.66 12.76 17.64 10/4639 994463"
+      },
+      "pin_checks": {
+        "verify_immutable_pins": "60/60",
+        "epoch_v2_source_baseline_contracts": "3/3"
+      },
+      "claims": [
+        {
+          "id": "RL-N10-C1",
+          "statement": "Opt-in StageMass::{Diagonal, Banded, SparseCsc} on BandedTightStageLu, BandedTwoWayStageLu, and SparseLuStageClient matches MassDenseLuClient <= 1e-9 relative on 1D P1-FEM consistent tridiagonal mass (endpoint and WFilteredEnforce dense output) and singular index-1 MOL Dirichlet DAE, while preserving bit-for-bit default-off and identity-diagonal arithmetic, zero hot-loop allocations on banded tight, and zero pinned-file edits.",
+          "status": "T"
+        }
+      ],
+      "data_files": {}
     }
   ]
 }

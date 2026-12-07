@@ -33,7 +33,8 @@
 
 use rodas5p_core::{CoreError, CoreResult, WorkCounters};
 
-use super::BandedTightStageLu;
+use super::mass_dense::MassStore;
+use super::{BandedTightStageLu, StageMass};
 use crate::{BandedJacobian, BandedJacobianFn, OdeProblem, StageLinearSystem};
 
 /// Identifier recorded by callers that run [`BandedTwoWayStageLu`].
@@ -294,6 +295,7 @@ struct TwoWay {
     ghosts_top: Vec<f64>,
     ghosts_bottom: Vec<f64>,
     execution: TwoWayExecution,
+    mass: Option<MassStore>,
 }
 
 impl TwoWay {
@@ -306,32 +308,124 @@ impl TwoWay {
     fn factor(&mut self, inv: f64) -> CoreResult<()> {
         let (n, l, u, m) = (self.n, self.lower, self.upper, self.split);
         let jw = l + u + 1;
-        // W = I inv - J on the two fronts. The bottom front stores each band row reversed.
+        // W = M inv - J on the two fronts. The bottom front stores each band row reversed.
         self.top.factors.fill(0.0);
-        for (dst, src) in self
-            .top
-            .factors
-            .chunks_exact_mut(self.top.width)
-            .zip(self.jacobian.chunks_exact(jw))
-        {
-            for (d, s) in dst[..jw].iter_mut().zip(src) {
-                *d = -s;
+        match &self.mass {
+            None => {
+                for (dst, src) in self
+                    .top
+                    .factors
+                    .chunks_exact_mut(self.top.width)
+                    .zip(self.jacobian.chunks_exact(jw))
+                {
+                    for (d, s) in dst[..jw].iter_mut().zip(src) {
+                        *d = -s;
+                    }
+                    dst[l] += inv;
+                }
             }
-            dst[l] += inv;
+            Some(MassStore::Diagonal(diag)) => {
+                for ((dst, src), &mv) in self
+                    .top
+                    .factors
+                    .chunks_exact_mut(self.top.width)
+                    .zip(self.jacobian.chunks_exact(jw))
+                    .zip(diag)
+                {
+                    for (d, s) in dst[..jw].iter_mut().zip(src) {
+                        *d = -s;
+                    }
+                    dst[l] += mv * inv;
+                }
+            }
+            Some(MassStore::Banded {
+                lower: ml,
+                upper: mu,
+                values,
+            }) => {
+                let mw = ml + mu + 1;
+                let shift = l - ml;
+                for ((dst, src), mrow) in self
+                    .top
+                    .factors
+                    .chunks_exact_mut(self.top.width)
+                    .zip(self.jacobian.chunks_exact(jw))
+                    .zip(values.chunks_exact(mw))
+                {
+                    for (d, s) in dst[..jw].iter_mut().zip(src) {
+                        *d = -s;
+                    }
+                    for (d, &mv) in dst[shift..shift + mw].iter_mut().zip(mrow) {
+                        *d += mv * inv;
+                    }
+                }
+            }
+            Some(MassStore::Dense(_) | MassStore::SparseCsc { .. }) => {
+                unreachable!("BandedTwoWayStageLu::with_mass validates mass kind");
+            }
         }
         self.bottom.factors.fill(0.0);
-        for (ip, dst) in self
-            .bottom
-            .factors
-            .chunks_exact_mut(self.bottom.width)
-            .enumerate()
-        {
-            let i = n - 1 - ip;
-            let src = &self.jacobian[i * jw..(i + 1) * jw];
-            for (d, s) in dst[..jw].iter_mut().zip(src.iter().rev()) {
-                *d = -s;
+        match &self.mass {
+            None => {
+                for (ip, dst) in self
+                    .bottom
+                    .factors
+                    .chunks_exact_mut(self.bottom.width)
+                    .enumerate()
+                {
+                    let i = n - 1 - ip;
+                    let src = &self.jacobian[i * jw..(i + 1) * jw];
+                    for (d, s) in dst[..jw].iter_mut().zip(src.iter().rev()) {
+                        *d = -s;
+                    }
+                    dst[u] += inv;
+                }
             }
-            dst[u] += inv;
+            Some(MassStore::Diagonal(diag)) => {
+                for (ip, dst) in self
+                    .bottom
+                    .factors
+                    .chunks_exact_mut(self.bottom.width)
+                    .enumerate()
+                {
+                    let i = n - 1 - ip;
+                    let src = &self.jacobian[i * jw..(i + 1) * jw];
+                    for (d, s) in dst[..jw].iter_mut().zip(src.iter().rev()) {
+                        *d = -s;
+                    }
+                    dst[u] += diag[i] * inv;
+                }
+            }
+            Some(MassStore::Banded {
+                lower: ml,
+                upper: mu,
+                values,
+            }) => {
+                let mw = ml + mu + 1;
+                let rev_shift = u - mu;
+                for (ip, dst) in self
+                    .bottom
+                    .factors
+                    .chunks_exact_mut(self.bottom.width)
+                    .enumerate()
+                {
+                    let i = n - 1 - ip;
+                    let src = &self.jacobian[i * jw..(i + 1) * jw];
+                    for (d, s) in dst[..jw].iter_mut().zip(src.iter().rev()) {
+                        *d = -s;
+                    }
+                    let mrow = &values[i * mw..(i + 1) * mw];
+                    for (d, &mv) in dst[rev_shift..rev_shift + mw]
+                        .iter_mut()
+                        .zip(mrow.iter().rev())
+                    {
+                        *d += mv * inv;
+                    }
+                }
+            }
+            Some(MassStore::Dense(_) | MassStore::SparseCsc { .. }) => {
+                unreachable!("BandedTwoWayStageLu::with_mass validates mass kind");
+            }
         }
         let (top, bottom) = (&mut self.top, &mut self.bottom);
         let (rt, rb) = match self.execution {
@@ -452,8 +546,47 @@ impl BandedTwoWayStageLu {
                 ghosts_top: vec![0.0; upper],
                 ghosts_bottom: vec![0.0; lower],
                 execution,
+                mass: None,
             })),
         })
+    }
+
+    /// Attach a constant, possibly singular mass matrix `M` (`Diagonal` or `Banded` whose
+    /// half-bandwidths lie inside `(lower, upper)`). Opt-in; leaving `mass` unset keeps
+    /// the identity-mass arithmetic bit for bit.
+    pub fn with_mass(self, mass: StageMass<'_>) -> CoreResult<Self> {
+        let n = self.n;
+        match self.inner {
+            Inner::Small(client) => Ok(Self {
+                n,
+                inner: Inner::Small(client.with_mass(mass)?),
+            }),
+            Inner::TwoWay(mut two) => {
+                let store = MassStore::from_report(n, mass)?;
+                match &store {
+                    MassStore::Diagonal(_) => {}
+                    MassStore::Banded { lower, upper, .. } => {
+                        if *lower > two.lower || *upper > two.upper {
+                            return Err(CoreError::InvalidInput(format!(
+                                "the banded stage mass ({lower}, {upper}) exceeds the client band ({}, {})",
+                                two.lower, two.upper
+                            )));
+                        }
+                    }
+                    MassStore::Dense(_) | MassStore::SparseCsc { .. } => {
+                        return Err(CoreError::InvalidInput(
+                            "BandedTwoWayStageLu supports StageMass::Diagonal and StageMass::Banded"
+                                .into(),
+                        ));
+                    }
+                }
+                two.mass = Some(store);
+                Ok(Self {
+                    n,
+                    inner: Inner::TwoWay(two),
+                })
+            }
+        }
     }
 
     /// Smallest order at which two fronts are used; smaller systems run the single-front
@@ -512,6 +645,13 @@ impl StageLinearSystem for BandedTwoWayStageLu {
                 two.solve(b);
                 Ok(())
             }
+        }
+    }
+
+    fn stage_mass(&self) -> Option<StageMass<'_>> {
+        match &self.inner {
+            Inner::Small(client) => client.stage_mass(),
+            Inner::TwoWay(two) => two.mass.as_ref().map(MassStore::report),
         }
     }
 }

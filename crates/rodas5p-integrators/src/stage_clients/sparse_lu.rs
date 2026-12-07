@@ -47,7 +47,9 @@ use rodas5p_core::{CoreError, CoreResult, SparseDirectSolver, WorkCounters, safe
 pub use rodas5p_core::{SparseLuPath, SparseSymbolicReport};
 use serde::Serialize;
 
+use super::StageMass;
 use super::assembly::{SparsityPattern, colour_columns, colouring_is_valid};
+use super::mass_dense::MassStore;
 use crate::problem::JvpFn;
 use crate::{OdeProblem, StageLinearSystem};
 
@@ -79,6 +81,10 @@ pub struct SparseLuStageClient {
     covered: Vec<usize>,
     solver: SparseDirectSolver,
     factored: bool,
+    /// Optional constant mass matrix (`Diagonal` or `SparseCsc` inside the client's CSC pattern).
+    mass: Option<MassStore>,
+    /// Pre-indexed `(w_slot, m_val)` pairs for `StageMass::SparseCsc`.
+    mass_positions: Vec<(usize, f64)>,
 }
 
 impl SparseLuStageClient {
@@ -193,7 +199,55 @@ impl SparseLuStageClient {
             covered: vec![usize::MAX; n],
             solver,
             factored: false,
+            mass: None,
+            mass_positions: Vec::new(),
         })
+    }
+
+    /// Attach a constant, possibly singular mass matrix `M` (`Diagonal` or `SparseCsc`
+    /// whose nonzero entries lie inside the client's stored CSC pattern). Opt-in; leaving
+    /// `mass` unset keeps the identity-mass arithmetic bit for bit.
+    pub fn with_mass(mut self, mass: StageMass<'_>) -> CoreResult<Self> {
+        let store = MassStore::from_report(self.n, mass)?;
+        let mut positions = Vec::new();
+        match &store {
+            MassStore::Diagonal(_) => {}
+            MassStore::SparseCsc {
+                col_ptr,
+                row_idx,
+                values,
+            } => {
+                positions.reserve(values.len());
+                for j in 0..self.n {
+                    let c_start = self.col_ptr[j];
+                    let c_end = self.col_ptr[j + 1];
+                    let col_rows = &self.row_idx[c_start..c_end];
+                    for mpos in col_ptr[j]..col_ptr[j + 1] {
+                        let row = row_idx[mpos];
+                        let val = values[mpos];
+                        match col_rows.binary_search(&row) {
+                            Ok(offset) => positions.push((c_start + offset, val)),
+                            Err(_) if val == 0.0 => {}
+                            Err(_) => {
+                                return Err(CoreError::InvalidInput(format!(
+                                    "sparse stage mass entry ({row}, {j}) lies outside the client's declared sparsity pattern"
+                                )));
+                            }
+                        }
+                    }
+                }
+            }
+            MassStore::Dense(_) | MassStore::Banded { .. } => {
+                return Err(CoreError::InvalidInput(
+                    "SparseLuStageClient supports StageMass::Diagonal and StageMass::SparseCsc"
+                        .into(),
+                ));
+            }
+        }
+        self.mass = Some(store);
+        self.mass_positions = positions;
+        self.factored = false;
+        Ok(self)
     }
 
     /// The numeric path of the LU requested at construction.
@@ -240,6 +294,8 @@ impl SparseLuStageClient {
             + self.seed.capacity() * size_of::<f64>()
             + self.product.capacity() * size_of::<f64>()
             + self.covered.capacity() * size_of::<usize>()
+            + self.mass.as_ref().map_or(0, MassStore::retained_bytes)
+            + self.mass_positions.capacity() * size_of::<(usize, f64)>()
             + rep.numeric_scratch_bytes
             + rep.solve_scratch_bytes
     }
@@ -346,14 +402,31 @@ impl StageLinearSystem for SparseLuStageClient {
         self.linearize_with_jvp(t, y, jvp, counters)
     }
 
-    /// `W = I/(h gamma) - J` on the stored entries and its numeric LU.
+    /// `W = M/(h gamma) - J` on the stored entries and its numeric LU.
     fn factor(&mut self, inv_h_gamma: f64, counters: &mut WorkCounters) -> CoreResult<()> {
         self.factored = false;
         for (w, j) in self.w.iter_mut().zip(&self.jacobian) {
             *w = -j;
         }
-        for &position in &self.diagonal {
-            self.w[position] += inv_h_gamma;
+        match &self.mass {
+            None => {
+                for &position in &self.diagonal {
+                    self.w[position] += inv_h_gamma;
+                }
+            }
+            Some(MassStore::Diagonal(diag)) => {
+                for (&position, &m) in self.diagonal.iter().zip(diag) {
+                    self.w[position] += m * inv_h_gamma;
+                }
+            }
+            Some(MassStore::SparseCsc { .. }) => {
+                for &(position, m) in &self.mass_positions {
+                    self.w[position] += m * inv_h_gamma;
+                }
+            }
+            Some(MassStore::Dense(_) | MassStore::Banded { .. }) => {
+                unreachable!("SparseLuStageClient::with_mass validates mass kind");
+            }
         }
         counters.direct_factorizations += 1;
         // the solver charges after a success; the client has charged the attempt
@@ -381,6 +454,10 @@ impl StageLinearSystem for SparseLuStageClient {
                 CoreError::NonFinite(message) => CoreError::LinearSolve(message),
                 other => other,
             })
+    }
+
+    fn stage_mass(&self) -> Option<StageMass<'_>> {
+        self.mass.as_ref().map(MassStore::report)
     }
 }
 
@@ -419,6 +496,7 @@ pub struct VerifiedCurrentSparseClient {
     residual_rtol: f64,
     residual_atol: f64,
     verify_buf: Vec<f64>,
+    mass_buf: Vec<f64>,
     orig_b: Vec<f64>,
     pending_verify: bool,
     state_clean_for_factor: bool,
@@ -458,6 +536,7 @@ impl VerifiedCurrentSparseClient {
             ));
         }
         let n = inner.dimension();
+        let has_mass = inner.mass.is_some();
         Ok(Self {
             inner,
             last_t_bits: None,
@@ -469,6 +548,7 @@ impl VerifiedCurrentSparseClient {
             residual_rtol,
             residual_atol,
             verify_buf: vec![0.0; n],
+            mass_buf: if has_mass { vec![0.0; n] } else { Vec::new() },
             orig_b: vec![0.0; n],
             pending_verify: false,
             state_clean_for_factor: false,
@@ -633,8 +713,20 @@ impl StageLinearSystem for VerifiedCurrentSparseClient {
             ));
         }
         let inv_h_gamma = self.last_inv_h_gamma;
-        for ((r_i, &b_i), &x_i) in self.verify_buf.iter_mut().zip(&self.orig_b).zip(b.iter()) {
-            *r_i = b_i - (inv_h_gamma * x_i - *r_i);
+        if let Some(mass) = &self.inner.mass {
+            mass.product_into(b, &mut self.mass_buf);
+            for ((r_i, &b_i), &mx_i) in self
+                .verify_buf
+                .iter_mut()
+                .zip(&self.orig_b)
+                .zip(&self.mass_buf)
+            {
+                *r_i = b_i - (inv_h_gamma * mx_i - *r_i);
+            }
+        } else {
+            for ((r_i, &b_i), &x_i) in self.verify_buf.iter_mut().zip(&self.orig_b).zip(b.iter()) {
+                *r_i = b_i - (inv_h_gamma * x_i - *r_i);
+            }
         }
         let r_norm = safe_l2(&self.verify_buf);
         let b_norm = safe_l2(&self.orig_b);
@@ -661,5 +753,9 @@ impl StageLinearSystem for VerifiedCurrentSparseClient {
             b.copy_from_slice(&self.orig_b);
             self.inner.solve_in_place(b, counters)
         }
+    }
+
+    fn stage_mass(&self) -> Option<StageMass<'_>> {
+        self.inner.stage_mass()
     }
 }

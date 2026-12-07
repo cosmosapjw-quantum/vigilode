@@ -1515,9 +1515,13 @@ impl Workspace {
                         }
                     }
                 }
-                // A dense mass: accumulate the combination in the stage-state
-                // buffer (free after the right-hand side above), one product.
-                Some(MassStore::Dense(dense)) => {
+                // A dense, banded or sparse CSC mass: accumulate the combination in the
+                // stage-state buffer (free after the right-hand side above), one O(nnz) product.
+                Some(
+                    store @ (MassStore::Dense(_)
+                    | MassStore::Banded { .. }
+                    | MassStore::SparseCsc { .. }),
+                ) => {
                     if !self.c_nonzero[i].is_empty() {
                         self.stage_state.fill(0.0);
                         for &(j, c) in &self.c_nonzero[i] {
@@ -1529,13 +1533,7 @@ impl Workspace {
                                 }
                             }
                         }
-                        for (x, row) in self.stage_rhs.iter_mut().zip(dense.chunks_exact(n)) {
-                            *x += row
-                                .iter()
-                                .zip(&self.stage_state)
-                                .map(|(a, b)| a * b)
-                                .sum::<f64>();
-                        }
+                        store.add_product_into(&self.stage_state, &mut self.stage_rhs);
                     }
                 }
             }

@@ -24,6 +24,8 @@ use std::cell::Cell;
 
 use rodas5p_core::{CoreError, CoreResult, WorkCounters};
 
+use super::StageMass;
+use super::mass_dense::MassStore;
 use crate::{BandedJacobian, BandedJacobianFn, OdeProblem, StageLinearSystem};
 
 /// The banded pipeline's Jacobian band, LU and solve as a client, with the operation order of
@@ -41,6 +43,8 @@ pub struct BandedTightStageLu {
     /// column `k`.
     factors: Vec<f64>,
     pivots: Vec<usize>,
+    /// Optional constant mass matrix (`Diagonal` or `Banded` inside the client band).
+    mass: Option<MassStore>,
 }
 
 impl BandedTightStageLu {
@@ -60,7 +64,33 @@ impl BandedTightStageLu {
             jacobian: vec![0.0; n * (lower + upper + 1)],
             factors: vec![0.0; n * (2 * lower + upper + 1)],
             pivots: vec![0; n],
+            mass: None,
         })
+    }
+
+    /// Attach a constant, possibly singular mass matrix `M` (`Diagonal` or `Banded` whose
+    /// half-bandwidths lie inside `(lower, upper)`). Opt-in; leaving `mass` unset keeps
+    /// the identity-mass arithmetic bit for bit.
+    pub fn with_mass(mut self, mass: StageMass<'_>) -> CoreResult<Self> {
+        let store = MassStore::from_report(self.n, mass)?;
+        match &store {
+            MassStore::Diagonal(_) => {}
+            MassStore::Banded { lower, upper, .. } => {
+                if *lower > self.lower || *upper > self.upper {
+                    return Err(CoreError::InvalidInput(format!(
+                        "the banded stage mass ({lower}, {upper}) exceeds the client band ({}, {})",
+                        self.lower, self.upper
+                    )));
+                }
+            }
+            MassStore::Dense(_) | MassStore::SparseCsc { .. } => {
+                return Err(CoreError::InvalidInput(
+                    "BandedTightStageLu supports StageMass::Diagonal and StageMass::Banded".into(),
+                ));
+            }
+        }
+        self.mass = Some(store);
+        Ok(self)
     }
 
     /// Whether the fixed-offset loops apply (`lower = upper = 2` and at least six unknowns).
@@ -125,15 +155,56 @@ impl BandedTightStageLu {
         let jw = l + self.upper + 1;
         let width = 2 * l + self.upper + 1;
         self.factors.fill(0.0);
-        for (dst, src) in self
-            .factors
-            .chunks_exact_mut(width)
-            .zip(self.jacobian.chunks_exact(jw))
-        {
-            for (d, s) in dst[..jw].iter_mut().zip(src) {
-                *d = -s;
+        match &self.mass {
+            None => {
+                for (dst, src) in self
+                    .factors
+                    .chunks_exact_mut(width)
+                    .zip(self.jacobian.chunks_exact(jw))
+                {
+                    for (d, s) in dst[..jw].iter_mut().zip(src) {
+                        *d = -s;
+                    }
+                    dst[l] += inv;
+                }
             }
-            dst[l] += inv;
+            Some(MassStore::Diagonal(diag)) => {
+                for ((dst, src), &m) in self
+                    .factors
+                    .chunks_exact_mut(width)
+                    .zip(self.jacobian.chunks_exact(jw))
+                    .zip(diag)
+                {
+                    for (d, s) in dst[..jw].iter_mut().zip(src) {
+                        *d = -s;
+                    }
+                    dst[l] += m * inv;
+                }
+            }
+            Some(MassStore::Banded {
+                lower: ml,
+                upper: mu,
+                values,
+            }) => {
+                let mw = ml + mu + 1;
+                let shift = l - ml;
+                for ((dst, src), mrow) in self
+                    .factors
+                    .chunks_exact_mut(width)
+                    .zip(self.jacobian.chunks_exact(jw))
+                    .zip(values.chunks_exact(mw))
+                {
+                    for (d, s) in dst[..jw].iter_mut().zip(src) {
+                        *d = -s;
+                    }
+                    for (d, &mv) in dst[shift..shift + mw].iter_mut().zip(mrow) {
+                        *d += mv * inv;
+                    }
+                }
+            }
+            Some(MassStore::Dense(_) | MassStore::SparseCsc { .. }) => {
+                unreachable!("BandedTightStageLu::with_mass validates mass kind");
+            }
         }
         for k in 0..n {
             if !self.factor_step(k) {
@@ -340,7 +411,7 @@ impl StageLinearSystem for BandedTightStageLu {
 
     fn factor(&mut self, inv_h_gamma: f64, counters: &mut WorkCounters) -> CoreResult<()> {
         counters.direct_factorizations += 1;
-        if self.uses_fixed_offsets() {
+        if self.uses_fixed_offsets() && self.mass.is_none() {
             self.factor_fixed2(inv_h_gamma)
         } else {
             self.factor_slices(inv_h_gamma)
@@ -360,5 +431,9 @@ impl StageLinearSystem for BandedTightStageLu {
             self.solve_slices(b);
         }
         Ok(())
+    }
+
+    fn stage_mass(&self) -> Option<StageMass<'_>> {
+        self.mass.as_ref().map(MassStore::report)
     }
 }

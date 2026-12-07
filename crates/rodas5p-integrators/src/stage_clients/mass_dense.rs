@@ -52,6 +52,29 @@ pub enum StageMass<'a> {
     Diagonal(&'a [f64]),
     /// Row-major dense `M` with `dimension * dimension` entries.
     Dense(&'a [f64]),
+    /// Row-major banded `M` with `dimension * (lower + upper + 1)` entries:
+    /// row `i`, column `j` (`i - lower <= j <= i + upper`) sits at
+    /// `i * (lower + upper + 1) + (j + lower - i)`. Out-of-matrix padding entries
+    /// must be finite and are ignored in matrix-vector products.
+    Banded {
+        /// Lower half-bandwidth of `M`.
+        lower: usize,
+        /// Upper half-bandwidth of `M`.
+        upper: usize,
+        /// Row-major band storage (`dimension * (lower + upper + 1)` entries).
+        values: &'a [f64],
+    },
+    /// Compressed sparse column (CSC) `M` of order `dimension`, with strictly
+    /// increasing row indices per column (`0 <= row < dimension`) and
+    /// `col_ptr.len() == dimension + 1`.
+    SparseCsc {
+        /// Column pointers (`dimension + 1` entries, `col_ptr[0] == 0`).
+        col_ptr: &'a [usize],
+        /// Row indices (`col_ptr[dimension]` entries).
+        row_idx: &'a [usize],
+        /// Nonzero values aligned with `row_idx`.
+        values: &'a [f64],
+    },
 }
 
 /// Owned storage of a validated mass matrix.
@@ -59,33 +82,150 @@ pub enum StageMass<'a> {
 pub(crate) enum MassStore {
     Diagonal(Vec<f64>),
     Dense(Vec<f64>),
+    Banded {
+        lower: usize,
+        upper: usize,
+        values: Vec<f64>,
+    },
+    SparseCsc {
+        col_ptr: Vec<usize>,
+        row_idx: Vec<usize>,
+        values: Vec<f64>,
+    },
 }
 
 impl MassStore {
     /// Copy and validate a client's mass report for order `n`.
     pub(crate) fn from_report(n: usize, report: StageMass<'_>) -> CoreResult<Self> {
-        let (values, expected, what) = match report {
-            StageMass::Diagonal(d) => (d, Some(n), "diagonal"),
-            StageMass::Dense(m) => (m, n.checked_mul(n), "dense"),
-        };
-        if expected != Some(values.len()) {
-            return Err(CoreError::Dimension(format!(
-                "the {what} stage mass has {} entries for order {n}",
-                values.len()
-            )));
+        match report {
+            StageMass::Diagonal(d) => {
+                if d.len() != n {
+                    return Err(CoreError::Dimension(format!(
+                        "the diagonal stage mass has {} entries for order {n}",
+                        d.len()
+                    )));
+                }
+                if !d.iter().all(|v| v.is_finite()) {
+                    return Err(CoreError::InvalidInput(
+                        "the stage mass matrix has a NaN or infinite entry".into(),
+                    ));
+                }
+                Ok(Self::Diagonal(d.to_vec()))
+            }
+            StageMass::Dense(m) => {
+                if n.checked_mul(n) != Some(m.len()) {
+                    return Err(CoreError::Dimension(format!(
+                        "the dense stage mass has {} entries for order {n}",
+                        m.len()
+                    )));
+                }
+                if !m.iter().all(|v| v.is_finite()) {
+                    return Err(CoreError::InvalidInput(
+                        "the stage mass matrix has a NaN or infinite entry".into(),
+                    ));
+                }
+                Ok(Self::Dense(m.to_vec()))
+            }
+            StageMass::Banded {
+                lower,
+                upper,
+                values,
+            } => {
+                if n == 0 || lower >= n || upper >= n {
+                    return Err(CoreError::InvalidInput(format!(
+                        "the banded stage mass ({lower}, {upper}) does not lie inside order {n}"
+                    )));
+                }
+                let expected = lower
+                    .checked_add(upper)
+                    .and_then(|w| w.checked_add(1))
+                    .and_then(|w| n.checked_mul(w));
+                if expected != Some(values.len()) {
+                    return Err(CoreError::Dimension(format!(
+                        "the banded stage mass has {} entries for order {n} with band ({lower}, {upper})",
+                        values.len()
+                    )));
+                }
+                if !values.iter().all(|v| v.is_finite()) {
+                    return Err(CoreError::InvalidInput(
+                        "the stage mass matrix has a NaN or infinite entry".into(),
+                    ));
+                }
+                let width = lower + upper + 1;
+                let mut owned = values.to_vec();
+                // Zero out-of-matrix padding so callers can accumulate whole band rows safely.
+                for i in 0..n {
+                    let row = &mut owned[i * width..(i + 1) * width];
+                    if i < lower {
+                        row[..lower - i].fill(0.0);
+                    }
+                    if i + upper >= n {
+                        let valid_end = lower + (n - 1 - i) + 1;
+                        row[valid_end..].fill(0.0);
+                    }
+                }
+                Ok(Self::Banded {
+                    lower,
+                    upper,
+                    values: owned,
+                })
+            }
+            StageMass::SparseCsc {
+                col_ptr,
+                row_idx,
+                values,
+            } => {
+                if n == 0 || col_ptr.len() != n + 1 {
+                    return Err(CoreError::Dimension(format!(
+                        "the sparse CSC stage mass has {} col_ptr entries for order {n}",
+                        col_ptr.len()
+                    )));
+                }
+                if col_ptr[0] != 0 || col_ptr[n] != row_idx.len() || row_idx.len() != values.len() {
+                    return Err(CoreError::Dimension(
+                        "the sparse CSC stage mass col_ptr/row_idx/values lengths do not match"
+                            .into(),
+                    ));
+                }
+                for j in 0..n {
+                    let start = col_ptr[j];
+                    let end = col_ptr[j + 1];
+                    if start > end || end > row_idx.len() {
+                        return Err(CoreError::InvalidInput(
+                            "the sparse CSC stage mass has non-monotone col_ptr".into(),
+                        ));
+                    }
+                    let mut prev_row: Option<usize> = None;
+                    for &row in &row_idx[start..end] {
+                        if row >= n {
+                            return Err(CoreError::Dimension(format!(
+                                "the sparse CSC stage mass row index {row} is out of bounds for order {n}"
+                            )));
+                        }
+                        if prev_row.is_some_and(|prev| row <= prev) {
+                            return Err(CoreError::InvalidInput(
+                                "the sparse CSC stage mass rows must be strictly increasing per column"
+                                    .into(),
+                            ));
+                        }
+                        prev_row = Some(row);
+                    }
+                }
+                if !values.iter().all(|v| v.is_finite()) {
+                    return Err(CoreError::InvalidInput(
+                        "the stage mass matrix has a NaN or infinite entry".into(),
+                    ));
+                }
+                Ok(Self::SparseCsc {
+                    col_ptr: col_ptr.to_vec(),
+                    row_idx: row_idx.to_vec(),
+                    values: values.to_vec(),
+                })
+            }
         }
-        if !values.iter().all(|v| v.is_finite()) {
-            return Err(CoreError::InvalidInput(
-                "the stage mass matrix has a NaN or infinite entry".into(),
-            ));
-        }
-        Ok(match report {
-            StageMass::Diagonal(d) => Self::Diagonal(d.to_vec()),
-            StageMass::Dense(m) => Self::Dense(m.to_vec()),
-        })
     }
 
-    /// `out = M x`.
+    /// `out = M x` (zero heap allocations).
     pub(crate) fn product_into(&self, x: &[f64], out: &mut [f64]) {
         match self {
             Self::Diagonal(d) => {
@@ -99,13 +239,122 @@ impl MassStore {
                     *o = row.iter().zip(x).map(|(a, b)| a * b).sum();
                 }
             }
+            Self::Banded {
+                lower,
+                upper,
+                values,
+            } => {
+                let n = x.len();
+                let width = *lower + *upper + 1;
+                for (i, (o, row)) in out.iter_mut().zip(values.chunks_exact(width)).enumerate() {
+                    let j_start = i.saturating_sub(*lower);
+                    let j_end = (i + *upper).min(n - 1);
+                    let mut sum = 0.0;
+                    for j in j_start..=j_end {
+                        sum += row[j + *lower - i] * x[j];
+                    }
+                    *o = sum;
+                }
+            }
+            Self::SparseCsc {
+                col_ptr,
+                row_idx,
+                values,
+            } => {
+                out.fill(0.0);
+                for (j, &xj) in x.iter().enumerate() {
+                    for pos in col_ptr[j]..col_ptr[j + 1] {
+                        out[row_idx[pos]] += values[pos] * xj;
+                    }
+                }
+            }
         }
     }
 
-    fn report(&self) -> StageMass<'_> {
+    /// `out += M x` (zero heap allocations).
+    pub(crate) fn add_product_into(&self, x: &[f64], out: &mut [f64]) {
+        match self {
+            Self::Diagonal(d) => {
+                for ((o, m), v) in out.iter_mut().zip(d).zip(x) {
+                    *o += m * v;
+                }
+            }
+            Self::Dense(m) => {
+                let n = x.len();
+                for (o, row) in out.iter_mut().zip(m.chunks_exact(n)) {
+                    *o += row.iter().zip(x).map(|(a, b)| a * b).sum::<f64>();
+                }
+            }
+            Self::Banded {
+                lower,
+                upper,
+                values,
+            } => {
+                let n = x.len();
+                let width = *lower + *upper + 1;
+                for (i, (o, row)) in out.iter_mut().zip(values.chunks_exact(width)).enumerate() {
+                    let j_start = i.saturating_sub(*lower);
+                    let j_end = (i + *upper).min(n - 1);
+                    let mut sum = 0.0;
+                    for j in j_start..=j_end {
+                        sum += row[j + *lower - i] * x[j];
+                    }
+                    *o += sum;
+                }
+            }
+            Self::SparseCsc {
+                col_ptr,
+                row_idx,
+                values,
+            } => {
+                for (j, &xj) in x.iter().enumerate() {
+                    for pos in col_ptr[j]..col_ptr[j + 1] {
+                        out[row_idx[pos]] += values[pos] * xj;
+                    }
+                }
+            }
+        }
+    }
+
+    pub(crate) fn report(&self) -> StageMass<'_> {
         match self {
             Self::Diagonal(d) => StageMass::Diagonal(d),
             Self::Dense(m) => StageMass::Dense(m),
+            Self::Banded {
+                lower,
+                upper,
+                values,
+            } => StageMass::Banded {
+                lower: *lower,
+                upper: *upper,
+                values,
+            },
+            Self::SparseCsc {
+                col_ptr,
+                row_idx,
+                values,
+            } => StageMass::SparseCsc {
+                col_ptr,
+                row_idx,
+                values,
+            },
+        }
+    }
+
+    pub(crate) fn retained_bytes(&self) -> usize {
+        match self {
+            Self::Diagonal(d) => d.capacity() * std::mem::size_of::<f64>(),
+            Self::Dense(m) => m.capacity() * std::mem::size_of::<f64>(),
+            Self::Banded { values, .. } => values.capacity() * std::mem::size_of::<f64>(),
+            Self::SparseCsc {
+                col_ptr,
+                row_idx,
+                values,
+            } => {
+                col_ptr.capacity() * std::mem::size_of::<usize>()
+                    + row_idx.capacity() * std::mem::size_of::<usize>()
+                    + values.capacity() * std::mem::size_of::<f64>()
+            }
         }
     }
 }
@@ -228,6 +477,9 @@ impl StageLinearSystem for MassDenseLuClient {
                 for ((w, j), mass) in target.iter_mut().zip(self.jacobian.as_slice()).zip(m) {
                     *w = mass * inv_h_gamma - j;
                 }
+            }
+            MassStore::Banded { .. } | MassStore::SparseCsc { .. } => {
+                unreachable!("MassDenseLuClient stores Diagonal or Dense mass only");
             }
         }
         counters.direct_factorizations += 1;
