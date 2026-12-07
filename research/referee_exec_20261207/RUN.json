@@ -540,6 +540,44 @@
       "data_files": {
         "research/referee_exec_20261207/RL-N5/CLOSEOUT_NO_DELTA.json": "1507c12c040e0ae092a28e4d4ef1e4f98bfc90f8a99af0b67c46fa21994a516f"
       }
+    },
+    {
+      "node_id": "RL-N17",
+      "order_index": 10,
+      "timestamp_utc": "2026-12-07T14:08:59.690534+00:00",
+      "verdict": "CLOSED_NEGATIVE_NO_DELTA",
+      "epoch_v3_opened": false,
+      "owner_decision": "OD-R2 + Q2 verbatim approval",
+      "contract_restated": [
+        "Epoch v3 two-commit cutover opens ONLY if RL-N16 returns DELTA_REQUIRED and RL-N5 produces a passing candidate delta; under RL-N16 NO_DELTA and owner-approved Q2, Epoch v3 does not open."
+      ],
+      "acceptance_restated": "B-08..B-10 closed as NOT_APPLICABLE_NO_DELTA; Epoch v2 baseline remains active and byte-identical (60/60, 120+1 SHA-256, 3/3).",
+      "kill_restated": "RL-N16 NO_DELTA / RL-N5 N -> RL-N17 does not run.",
+      "commands": [
+        "python3 research/referee_exec_20261207/verify_run.py"
+      ],
+      "counts": {
+        "epoch_v3_opened": 0,
+        "pinned_files_edited": 0
+      },
+      "ratios": {},
+      "host_state": {
+        "loadavg": "1.20 4.36 10.72 1/4871 1024424"
+      },
+      "pin_checks": {
+        "verify_immutable_pins": "60/60",
+        "epoch_v2_source_baseline_contracts": "3/3"
+      },
+      "claims": [
+        {
+          "id": "RL-N17-C1",
+          "statement": "Closed as CLOSED_NEGATIVE_NO_DELTA (N): Epoch v3 does not open because RL-N16 returned NO_DELTA and RL-N5 closed as N. Epoch v2 stays active and byte-identical (60/60 immutable pins, 120+1 baseline SHA-256, 3/3 epoch_v2_source_baseline_contracts).",
+          "status": "N"
+        }
+      ],
+      "data_files": {
+        "research/referee_exec_20261207/RL-N17/CLOSEOUT_EPOCH_V3_NOT_OPENED.json": "f3004175fea3ac618cf75dc51a24808bf0b38aa7dbfcc12e0f0f04b728902c40"
+      }
     }
   ]
 }
