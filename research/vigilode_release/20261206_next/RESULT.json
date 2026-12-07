@@ -1,0 +1,167 @@
+{
+  "schema": "vigilode.release-next-result.v1",
+  "unit": "VIGILODE-REL-NEXT-20261206",
+  "date_kst": "2026-12-07",
+  "repository": "cosmosapjw-quantum/vigilode",
+  "branch": "research/vigilode-release-next-20261206",
+  "starting_baseline_commit": "3673ed96608060fe81d0ee47099fdce1b22c72a5",
+  "starting_baseline_tree": "e0c51dd68245306657f51ec5d752b83743cc860e",
+  "code_and_gates_baseline_commit_1": "14076722cf34d64c6cac9eed73f57d85969fa6b4",
+  "code_and_gates_baseline_tree_1": "5fced5d52e30324c943f11853e706ec14bc50505",
+  "epoch_v2_cutover_commit_2_authority": "/home/cosmosapjw/vigilode-preserved/20261206-release-next/PUBLISHED_CLOSEOUT.json",
+  "package_version": "0.3.0-exp.2",
+  "official_release": "HOLD",
+  "status": "COMPLETE_THREE_OWNER_DECISIONS_EXECUTED_OFFICIAL_RELEASE_HOLD",
+  "original_G0_achieved": false,
+  "production_default_changed": false,
+  "official_tag_or_release_created": false,
+  "no_wave07": true,
+  "phase_a_outward_interval_optimization": "PRESERVED_AS_POST_UNIT_CANDIDATE",
+  "decision_1_opt_in_r2_sbp_fv4": {
+    "status": "PASS_OPT_IN_NATIVE_VERIFIED",
+    "shipped_r1_and_frozen_mol_preserved": true,
+    "module": "rodas5p_integrators::mol::v2_r2",
+    "contracts_test": "crates/rodas5p-integrators/tests/mol_v2_r2_contracts.rs",
+    "contracts_passed": 9,
+    "contracts_total": 9,
+    "c1_cartesian_sbp_cases_passed": "11/11",
+    "c1_min_order": 2.5127100380444145,
+    "c7_reaction_sbp_cases_passed": "5/5",
+    "c7_min_order": 2.496380854077886,
+    "c2_sphere_fv4_band_order_range": [3.8988413501169394, 3.9999407882782405],
+    "c2_sphere_fv4_global_l2_transition_ring_order_y10_y20_y22": [0.986869439639063, 0.9976915938408438],
+    "c2_sphere_fv4_time_evolution_t02_mass_defect": 1.4134091616746094e-16,
+    "dirichlet_n_lt_4_default_policy": "RefuseUnsupported",
+    "dirichlet_n_lt_4_fallback_discloses_second_order": true,
+    "indefinite_tridiagonal_truncation_excluded": true,
+    "hot_loop_heap_allocations": 0,
+    "serial_vs_rayon_bitwise_identical": true,
+    "rayon_speedup_6_threads": {
+      "cartesian_3d_48x48x48": 3.7353933008105766,
+      "sphere_128x256": 1.745871479258838
+    },
+    "same_error_highlights": {
+      "helmholtz_2d_pd_wall_speedup_r1_128_over_r2_32": 72.66137254955599,
+      "helmholtz_2d_pd_dof_reduction": 16.0,
+      "heat_2d_aniso_wall_speedup_r1_64_unprec_over_r2_24_penta": 7.129819202159133,
+      "heat_2d_aniso_64x64_precond_adverse_wall_ms": {
+        "unpreconditioned": 119.16635600000001,
+        "low_order_spd": 146.45365900000002,
+        "pentadiagonal": 146.00097300000002
+      },
+      "sphere_32x64_precond_speedup_low_order_spd_vs_unprec": 7.619569344156395,
+      "sphere_band_linf_speedup_r1_64x128_over_r2_32x64_spd": 4.505618596855615,
+      "sphere_global_l2_tradeoff_disclosed": "r2 32x64 global_rel_l2_error=9.623e-5 > r1 32x64 7.092e-5 due to transition-ring O(1) local -> O(dtheta) global L2 error"
+    },
+    "report": "research/vigilode_release/20261206_next/mol_v2_r2/MOL_V2_R2_REPORT_KO.md",
+    "benchmark_json": "research/vigilode_release/20261206_next/mol_v2_r2/SAME_ERROR_COST_RESULT.json"
+  },
+  "decision_2_dual_epoch_v2": {
+    "status": "ACTIVATED_IN_SEPARATE_COMMIT_2_AFTER_5_OF_5_GATES_ON_COMMIT_1",
+    "decision_id": "OD-REL-EPOCH-V2-20261206",
+    "vr2a_no_repin_preserved": true,
+    "legacy_v1_g3_h2_and_fail_receipts_untouched": true,
+    "legacy_v1_reporting_status": "HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD-REL-EPOCH-V2-20261206",
+    "non_equivalences_acknowledged": true,
+    "equivalence_with_v1_claimed": false,
+    "gates_on_commit_1": {
+      "G-E2-1": "PASS",
+      "G-E2-2": "PASS",
+      "G-E2-3": "PASS",
+      "G-E2-4": "PASS",
+      "G-E2-5": "PASS",
+      "all_five_gates_passed": true,
+      "failure_count": 0
+    },
+    "consumer_tests_passed": "21/21 (111 individual tests, 0 failed, 0 newly ignored)",
+    "feature_matrix_builds_passed": "6/6",
+    "lib_rs_ast_self_test_passed": "6/6",
+    "lib_rs_ast_counts": {
+      "total_mod_declarations": 135,
+      "total_pub_mod_declarations": 64,
+      "total_private_mod_declarations": 71,
+      "total_pub_use_symbols": 1065,
+      "canonical_tuples_sha256": "08d63a7aeb0db1f81786e5c7024de642ec708072a881dff363b9e1d964c94ee0"
+    },
+    "epoch_v2_contract_test_passed": "3/3",
+    "non_conflation_enforced": {
+      "resolves_frozen_mol_v1_failures": false,
+      "resolves_workspace_coverage_gate": false,
+      "achieves_original_g0": false,
+      "changes_production_defaults": false
+    },
+    "report": "research/vigilode_release/20261206_next/source_pins/EPOCH_V2_ACTIVATION_REPORT_KO.md"
+  },
+  "decision_3_profiled_sharded_coverage": {
+    "status": "COMPLETE_MEASUREMENT_SHARDED_PROTOCOLS_WITH_EXPLICIT_STATE_SEPARATION",
+    "spatial_adjoint_58": {
+      "manifest_selectors": 58,
+      "executed": 58,
+      "omitted": 0,
+      "duplicates": 0,
+      "passed": 58,
+      "failed": 0,
+      "timed_out": 0,
+      "protocol_incomplete": 0,
+      "suite_wall_seconds": 339.118887,
+      "top_bottlenecks": [
+        {"selector": "embedded_goal_actual_portfolio", "wall_seconds": 114.063623},
+        {"selector": "density_pool_actual_portfolio", "wall_seconds": 101.738101},
+        {"selector": "subset_sparse_actual_portfolio", "wall_seconds": 24.557807}
+      ],
+      "result_json": "research/vigilode_release/20261206_next/coverage_sharded/SPATIAL_58_SHARDED_RESULT.json"
+    },
+    "c5_sharded_protocol": {
+      "included_dims": [25, 50, 100, 200, 400, 800],
+      "all_6_dims_present": true,
+      "all_included_dims_protocol_complete": true,
+      "total_wall_seconds": 2560.94887,
+      "terminal_state_counts": {
+        "COMPLETE_OK": 31,
+        "GMRES_EXHAUSTED": 5
+      },
+      "comparable_cells_count": 31,
+      "excluded_cells_count": 5,
+      "fastest_complete_arm_by_dim": {
+        "25": "dense",
+        "50": "dense",
+        "100": "dense",
+        "200": "dense",
+        "400": "dense",
+        "800": "dense"
+      },
+      "n800_excluded_gmres_exhausted_arms": [
+        "mf_independent_seq",
+        "mf_independent_par6",
+        "mf_independent_r10_seq",
+        "mf_independent_r10_par6",
+        "mf_block"
+      ],
+      "anti_conflation_ranking_enforced": true,
+      "result_json": "research/vigilode_release/20261206_next/coverage_sharded/C5_SHARDED_PROTOCOL_RESULT.json"
+    },
+    "report": "research/vigilode_release/20261206_next/coverage_sharded/PROFILED_SHARDED_COVERAGE_REPORT_KO.md"
+  },
+  "primary_gates": {
+    "command_index": "research/vigilode_release/20261206_next/native/COMMAND_INDEX.json",
+    "all_primary_gates_passed": true,
+    "passed_commands": 14,
+    "total_commands": 14,
+    "vigilode_bench_tests_passed": 58,
+    "immutable_pins_verified": 52
+  },
+  "independent_review": {
+    "result_json": "research/vigilode_release/20261206_next/review/REVIEW_RESULT.json",
+    "verdict": "APPROVED_FOR_COMMIT_1_AND_CUTOVER",
+    "blocking_count": 0,
+    "major_count": 0,
+    "minor_count": 3,
+    "minor_resolved_before_commit_1": true
+  },
+  "remaining_release_hold_items": [
+    "Legacy r=1 shipped MOL frozen contracts (mol_cartesian, mol_reaction, mol_sphere) remain intentionally preserved as historical FAIL; explicit owner decision required if release gate migrates to opt-in mol::v2_r2 or resolves Sphere transition-ring global L^2 order.",
+    "Full workspace LLVM coverage run (production.yml normal + ignored-tests.yml) and original G0 qualification remain unfulfilled by this unit.",
+    "Phase A outward-interval optimization for dense-row cache remains a separate post-unit candidate.",
+    "Unpreconditioned Fisher-1D matrix-free GMRES exhausts 600 Arnoldi vectors at n=800; preconditioned matrix-free crossover remains a separate research problem."
+  ]
+}

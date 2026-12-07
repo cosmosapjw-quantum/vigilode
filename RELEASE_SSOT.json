@@ -1,17 +1,19 @@
 {
-  "schema": "vigilode.release-preparation.v3",
-  "id": "VIGILODE-REL-BLOCKERS-20261206",
-  "date": "2026-12-06",
+  "schema": "vigilode.release-preparation.v4",
+  "id": "VIGILODE-REL-NEXT-20261206",
+  "date": "2026-12-07",
   "timezone": "Asia/Seoul",
-  "authority": "Explicit user request to execute the finite three-lane release-blocker repair and diagnostic unit starting from 341a1239222d17721e319c39c9abda23196a4f6d",
-  "baseline_commit": "341a1239222d17721e319c39c9abda23196a4f6d",
-  "baseline_tree": "fd3f0ae872195f2dd7a41acabc050e6d78746e8b",
-  "branch": "research/vigilode-release-blockers-20261206",
+  "authority": "Explicit owner decision record approving OPT_IN_R2_SBP_FV4, DUAL_EPOCH_V2, and PROFILED_SHARDED_COVERAGE starting from 3673ed96608060fe81d0ee47099fdce1b22c72a5",
+  "baseline_commit": "3673ed96608060fe81d0ee47099fdce1b22c72a5",
+  "baseline_tree": "e0c51dd68245306657f51ec5d752b83743cc860e",
+  "code_and_gates_baseline_commit_1": "14076722cf34d64c6cac9eed73f57d85969fa6b4",
+  "code_and_gates_baseline_tree_1": "5fced5d52e30324c943f11853e706ec14bc50505",
+  "branch": "research/vigilode-release-next-20261206",
   "current_package_version": "0.3.0-exp.2",
-  "status": "COMPLETE_FINITE_BLOCKER_UNIT_RELEASE_HOLD",
-  "research_root": "research/vigilode_release/20261206_blockers",
-  "contract": "research/vigilode_release/20261206_blockers/UNIT_CONTRACT.md",
-  "previous_unit": "research/vigilode_release/20261206_frg",
+  "status": "COMPLETE_THREE_OWNER_DECISIONS_OFFICIAL_RELEASE_HOLD",
+  "research_root": "research/vigilode_release/20261206_next",
+  "contract": "research/vigilode_release/20261206_next/UNIT_CONTRACT.md",
+  "previous_unit": "research/vigilode_release/20261206_blockers",
   "completed_local_full_gate": "research/vigilode_release/20261205_full_gate/FULL_RELEASE_GATE_RESULT.json",
   "completed_local_full_gate_status": "FAIL_NOT_QUALIFIED",
   "original_G0_achieved": false,
@@ -22,18 +24,34 @@
   "holdout_learning": false,
   "performance_authority": "diagnostic_only",
   "all_targets_clippy_status": "PASS",
-  "full_production_release_gate": "HOLD_FROZEN_MOL_SOURCE_PINS_AND_INCOMPLETE_COVERAGE",
-  "known_preserved_scientific_blockers": [
-    "mol_cartesian finite-grid order (r=1 spectral uniqueness proved; r=2 SBP candidate + incompatibilities documented)",
-    "mol_reaction finite-grid order (r=2 SBP passes 5/5; secondary contracts incompatible without owner decision)",
-    "mol_sphere sampled-band order (r=1 sinc-scaled uniqueness fails Y20=1.529; r=2 FV4 passes 5/5 band + Y11 pole with L2 trade-off)"
-  ],
-  "source_pin_policy": "VR2A_NO_REPIN_PRESERVED_EPOCH_V2_PROPOSED_AWAITING_OWNER_APPROVAL",
-  "coverage_status": "NORMAL_AND_IGNORED_FULL_INCOMPLETE_RUNTIME_LOCUS_DECOMPOSED",
-  "cache_phase_probe_verdict": "DIAGNOSTIC_NO_REGRESSION_AT_K64_PHASE_A_INTERVAL_DOMINANT_NO_PROMOTION",
-  "postcommit_closeout_authority": "/home/cosmosapjw/vigilode-preserved/20261206-release-blockers/PUBLISHED_CLOSEOUT.json",
-  "result": "research/vigilode_release/20261206_blockers/RESULT.json",
-  "report": "research/vigilode_release/20261206_blockers/REPORT_KO.md",
-  "traceability": "research/vigilode_release/20261206_blockers/TRACEABILITY.json",
-  "handoff": "research/vigilode_release/20261206_blockers/HANDOFF_PROMPT_KO.txt"
+  "full_production_release_gate": "HOLD_LEGACY_MOL_V1_FULL_LLVM_COVERAGE_AND_G0",
+  "owner_decisions_executed": {
+    "decision_1": {
+      "id": "OPT_IN_R2_SBP_FV4",
+      "status": "PASS_OPT_IN_NATIVE_VERIFIED",
+      "module": "rodas5p_integrators::mol::v2_r2",
+      "contracts_passed": "9/9",
+      "legacy_r1_and_frozen_mol_preserved": true
+    },
+    "decision_2": {
+      "id": "DUAL_EPOCH_V2",
+      "decision_record": "OD-REL-EPOCH-V2-20261206",
+      "status": "ACTIVATED_IN_COMMIT_2_AFTER_5_OF_5_GATES_ON_COMMIT_1",
+      "legacy_v1_g3_h2_status": "HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD-REL-EPOCH-V2-20261206",
+      "vr2a_no_repin_preserved": true,
+      "equivalence_with_v1_claimed": false
+    },
+    "decision_3": {
+      "id": "PROFILED_SHARDED_COVERAGE",
+      "status": "COMPLETE_MEASUREMENT_SHARDED_PROTOCOLS",
+      "spatial_adjoint_58": "58/58 PASS (339.12s measurement)",
+      "c5_sharded_protocol": "6/6 dims protocol-complete (31 COMPLETE_OK, 5 n=800 GMRES_EXHAUSTED excluded from ranking)"
+    }
+  },
+  "phase_a_outward_interval_optimization": "PRESERVED_AS_POST_UNIT_CANDIDATE",
+  "postcommit_closeout_authority": "/home/cosmosapjw/vigilode-preserved/20261206-release-next/PUBLISHED_CLOSEOUT.json",
+  "result": "research/vigilode_release/20261206_next/RESULT.json",
+  "report": "research/vigilode_release/20261206_next/REPORT_KO.md",
+  "traceability": "research/vigilode_release/20261206_next/TRACEABILITY.json",
+  "handoff": "research/vigilode_release/20261206_next/HANDOFF_PROMPT_KO.txt"
 }

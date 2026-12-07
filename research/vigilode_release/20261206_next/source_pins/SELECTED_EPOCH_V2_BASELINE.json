@@ -1,0 +1,1083 @@
+{
+  "schema": "vigilode.source-baseline.epoch-v2.v1",
+  "epoch_id": "epoch-v2",
+  "decision_id": "OD-REL-EPOCH-V2-20261206",
+  "generated_utc": "2026-12-07T07:36:39.432129+00:00",
+  "supersedes_epoch": "epoch-v1@9daf78fdb5e76db0b5ecb522c0fef86b3027e01f",
+  "legacy_v1_selected_source_commit": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+  "code_baseline_commit": "14076722cf34d64c6cac9eed73f57d85969fa6b4",
+  "code_baseline_tree": "5fced5d52e30324c943f11853e706ec14bc50505",
+  "two_commit_separation": true,
+  "vr2a_no_repin_preserved": true,
+  "legacy_v1_reporting_status": "HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD-REL-EPOCH-V2-20261206",
+  "owner_decision_ref": "research/vigilode_release/20261206_next/source_pins/OWNER_DECISION_DUAL_EPOCH_V2.json",
+  "owner_decision_sha256": "6069dbc41a2c0dade96bb95350a5d94995eb9d7d8c9a19024d16db22e225f6dc",
+  "gates_verification_result_ref": "research/vigilode_release/20261206_next/source_pins/GATES_E2_VERIFICATION_RESULT.json",
+  "gates_verification_result_sha256": "5a99a86eec99ae955670eddbdf2f8022da638582fbf714363eb110687d0a139c",
+  "lib_rs_symbol_export_manifest_ref": "research/vigilode_release/20261206_next/source_pins/LIB_RS_SYMBOL_EXPORT_MANIFEST.json",
+  "lib_rs_symbol_export_manifest_sha256": "311e9c2c9a5ffceb457d7c3e62eff7e36313cf6368fd8947cb5b72af44064c25",
+  "lib_rs_ast_summary": {
+    "lib_rs_raw_sha256": "cf722a1d8b3b8c70e50e84063c4d8590d2e194c15d7580476fc54e8a68e2c34f",
+    "canonical_tuples_sha256": "08d63a7aeb0db1f81786e5c7024de642ec708072a881dff363b9e1d964c94ee0",
+    "counts": {
+      "total_entries": 1200,
+      "total_mod_declarations": 135,
+      "total_pub_mod_declarations": 64,
+      "total_private_mod_declarations": 71,
+      "total_pub_restricted_mod_declarations": 0,
+      "total_pub_use_symbols": 1065,
+      "total_non_pub_use_symbols": 0,
+      "total_other_items": 0,
+      "unconditional_pub_mod_count": 53,
+      "cfg_gated_pub_mod_count": 11,
+      "unconditional_pub_use_count": 792,
+      "cfg_gated_pub_use_count": 273
+    }
+  },
+  "non_conflation_clause": {
+    "semantic_equivalence_claimed": false,
+    "cost_memory_api_equivalence_claimed": false,
+    "mol_gate_resolved_by_epoch_v2": false,
+    "coverage_gate_resolved_by_epoch_v2": false,
+    "g0_achieved_by_epoch_v2": false,
+    "g0_requalified": false,
+    "production_default_changed": false,
+    "official_tag_or_release_authorized": false,
+    "scope_closed": "ONLY source-pin policy blocker (g3/h2 sub-item of B4) via non-destructive Dual-Epoch v2 activation"
+  },
+  "explicit_non_equivalence_acknowledgments": [
+    {
+      "id": "NEQ-1-RODAS5P-MATRIX-FREE-FAST",
+      "path": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+      "equivalence_with_v1_claimed": false,
+      "setup_cost_memory_equivalence_with_v1": false,
+      "acknowledged_by_owner": true,
+      "summary": "Unconditional frg_eta_weights: [f64; 8] computation and eager jvp_operator allocation/token bump in Rodas5pMfFastWorkspace::new, plus 24+ new struct fields and Stage0ProbeReceipt dispatch -> setup/cost/memory equivalence with v1 is FALSE.",
+      "details": [
+        "Rodas5pMfFastWorkspace::new unconditionally computes frg_eta_weights: [f64; 8] via allocate_transpose_stage_tolerances(...) whenever s == 8, adding constructor arithmetic and a fallible return path even when frg_current_w = None.",
+        "Rodas5pMfFastWorkspace::new eagerly calls problem.linearize_matrix_free_into(0.0, &cached_y, &mut jvp_operator) whenever problem.supports_matrix_free_jvp() is true, heap-allocating Arc<JvpOperator> plus an n-element Vec<f64> copy of cached_y and incrementing the global operator token counter via next_operator_token().",
+        "Rodas5pMfFastWorkspace adds 24+ new struct fields, increasing inline struct size, Clone work, and retained_bytes() accounting.",
+        "Stage-solve dispatch inspects opt-in configuration flags and Stage0ProbeReceipt (which skips eval_rhs_into when a matching receipt is provided), so blanket setup/cost/memory/trace equivalence with Epoch v1 is FALSE."
+      ]
+    },
+    {
+      "id": "NEQ-2-INTEGRATORS-LIB-RS",
+      "path": "crates/rodas5p-integrators/src/lib.rs",
+      "equivalence_with_v1_claimed": false,
+      "default_visibility_equivalence_with_v1": false,
+      "acknowledged_by_owner": true,
+      "summary": "30 added pub mods, 1 private mod w5_frozen, 95 added pub use re-exports, and 20 existing modules (2 pub mod, 18 private) + 187 existing pub use symbols moved behind #[cfg(feature = \"research-gates\")] (default = []) -> default visibility equivalence with v1 is FALSE.",
+      "details": [
+        "Adds 30 pub mod declarations (24 unconditional, 1 behind #[cfg(feature = \"retro-dictionary\")], 5 behind #[cfg(feature = \"polynomial-events\")]), 1 private mod w5_frozen, and 95 flat pub use re-exports.",
+        "Moves 20 previously unconditional existing modules (2 pub mod: n01_frozen_source_bundle, n01_mass_action_client; 18 private backing modules) and 187 previously unconditional pub use symbols behind #[cfg(feature = \"research-gates\")].",
+        "Because crates/rodas5p-integrators/Cargo.toml sets default = [] (enabling research-gates only in [dev-dependencies]), external consumers building with default features do not see those 2 pub mods or 187 pub use symbols unless opting into research-gates; default API visibility equivalence with Epoch v1 is FALSE."
+      ]
+    },
+    {
+      "id": "NEQ-3-OTHER-CHANGED-LINEAGE-FILES",
+      "paths": [
+        "crates/rodas5p-integrators/src/sequential.rs",
+        "crates/rodas5p-integrators/src/problem.rs",
+        "crates/rodas5p-integrators/src/integrate.rs",
+        "crates/rodas5p-core/src/norms.rs"
+      ],
+      "equivalence_with_v1_claimed": false,
+      "byte_identity_with_v1": false,
+      "acknowledged_by_owner": true,
+      "summary": "Byte identity with Epoch v1 is FALSE across the remaining 4 changed core lineage files (sequential.rs additive observer hook, problem.rs pub(crate) frg_has_model_epoch accessor, integrate.rs pub(crate) adaptive inner + optional AttemptTrace + frg_guard::actual_accepts, norms.rs error_scale_into refactor); verified by targeted G-E2-3 native consumer tests rather than claiming blanket v1 equivalence."
+    }
+  ],
+  "legacy_v1_guard_snapshots": [
+    {
+      "path": "crates/rodas5p-integrators/tests/ppsw1_6b_contracts.rs",
+      "snapshot_path": "research/vigilode_release/20261206_frg/source_pins/original_tests/ppsw1_6b_contracts.rs",
+      "expected_sha256": "d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46",
+      "snapshot_sha256": "d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46",
+      "commit_sha256": "d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46",
+      "worktree_sha256": "d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46",
+      "exact_match": true
+    },
+    {
+      "path": "crates/rodas5p-integrators/tests/ptsw2b_contracts.rs",
+      "snapshot_path": "research/vigilode_release/20261206_frg/source_pins/original_tests/ptsw2b_contracts.rs",
+      "expected_sha256": "a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e",
+      "snapshot_sha256": "a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e",
+      "commit_sha256": "a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e",
+      "worktree_sha256": "a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e",
+      "exact_match": true
+    }
+  ],
+  "core_16_legacy_lineage_files": [
+    {
+      "path": "crates/rodas5p-integrators/src/sequential.rs",
+      "git_blob_sha1": "2ae186653f40fbd32b2e73434ba7d01cf52e5afc",
+      "sha256": "3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf",
+      "bytes": 44167,
+      "v1_ancestor_verified": true,
+      "changed_from_v1": true,
+      "changed_from_472004029": false
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs",
+      "git_blob_sha1": "b6646d17d918d3a721945f953909de58859e1826",
+      "sha256": "b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7",
+      "bytes": 278648,
+      "v1_ancestor_verified": true,
+      "changed_from_v1": true,
+      "changed_from_472004029": false
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/collective_rodas5p.rs",
+      "git_blob_sha1": "45300fc235e56faa45938fa94143c1cafc96ded3",
+      "sha256": "9e84ec5cd53496c2951a91c418b76069384fbfb48d0e3bc5a94fcb5d0aadd7b3",
+      "bytes": 13128,
+      "v1_ancestor_verified": true,
+      "changed_from_v1": false,
+      "changed_from_472004029": false
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/candidates.rs",
+      "git_blob_sha1": "2a6c7a7179a34932938ee4233d48b31457e38cf1",
+      "sha256": "d54dea3159cdf8a34d61e920e838152d1ec2074b29fcb5835f829841fbb6562b",
+      "bytes": 11692,
+      "v1_ancestor_verified": true,
+      "changed_from_v1": false,
+      "changed_from_472004029": false
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/problem.rs",
+      "git_blob_sha1": "58b67f3b0a8ed8a95b4f27b9e76adec49085588a",
+      "sha256": "339fc0387ea9540d8e34598153c4cd5473e5bff74332d0cd28e60d93adec23a5",
+      "bytes": 46427,
+      "v1_ancestor_verified": true,
+      "changed_from_v1": true,
+      "changed_from_472004029": false
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/parallel.rs",
+      "git_blob_sha1": "ffdfb1cef258ed43586db0323eb0e7f9de27dd53",
+      "sha256": "b1216fcb5a5352a0f51422d089caa9343cda1d13fefbf94146b1b171b8431d92",
+      "bytes": 4135,
+      "v1_ancestor_verified": true,
+      "changed_from_v1": false,
+      "changed_from_472004029": false
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/adaptive.rs",
+      "git_blob_sha1": "f94721da75de6cf6d2bae9171cb33a9f4328077d",
+      "sha256": "ce14696acdc134a45a250b5e4c83806c20914502e71940d044513f4a430eb9e4",
+      "bytes": 53002,
+      "v1_ancestor_verified": true,
+      "changed_from_v1": false,
+      "changed_from_472004029": false
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/integrate.rs",
+      "git_blob_sha1": "c3db9c56d9e782828fea9323b9674e18241830eb",
+      "sha256": "522c1bebae62bf979ea39f478d6b8b72716672ecb8c583b0ef64fdd24f347a00",
+      "bytes": 44826,
+      "v1_ancestor_verified": true,
+      "changed_from_v1": true,
+      "changed_from_472004029": false
+    },
+    {
+      "path": "crates/rodas5p-integrators/tests/unified_candidate_contracts.rs",
+      "git_blob_sha1": "e4fbd30633809a1c774f6f134f86bc71b02dd03a",
+      "sha256": "4229c08c483ce777c61772e8af0319c2e56d7b1c7d48db91720ac3c001f0d277",
+      "bytes": 19441,
+      "v1_ancestor_verified": true,
+      "changed_from_v1": false,
+      "changed_from_472004029": false
+    },
+    {
+      "path": "crates/rodas5p-core/src/coefficients.rs",
+      "git_blob_sha1": "c309a3b9d902f8a3865fbedaaf7fad45e5448ea5",
+      "sha256": "fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73",
+      "bytes": 9134,
+      "v1_ancestor_verified": true,
+      "changed_from_v1": false,
+      "changed_from_472004029": false
+    },
+    {
+      "path": "crates/rodas5p-core/src/norms.rs",
+      "git_blob_sha1": "6b88054cccfa977fd337e0ff1cd5924c1e4bb51c",
+      "sha256": "0449f885b8f7d157b0cf7c062cf367cb8dbaa1d0a94d59663d513b2fef834209",
+      "bytes": 6826,
+      "v1_ancestor_verified": true,
+      "changed_from_v1": true,
+      "changed_from_472004029": false
+    },
+    {
+      "path": "crates/rodas5p-core/src/work.rs",
+      "git_blob_sha1": "76577cf6cb0295f859efcad2606150a01961cae7",
+      "sha256": "8e45d23ac8d07bf2d7fa857a94e57453807c6832711363b627c8376ea0f899f0",
+      "bytes": 17760,
+      "v1_ancestor_verified": true,
+      "changed_from_v1": false,
+      "changed_from_472004029": false
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/ptsw2b.rs",
+      "git_blob_sha1": "f491b0a3f5f351d0fe933b06bf9ea30a0c730922",
+      "sha256": "49fcccf7ac9670717640a7479aa96fa1a072b5c79cf92c981f852319c9578202",
+      "bytes": 35402,
+      "v1_ancestor_verified": true,
+      "changed_from_v1": false,
+      "changed_from_472004029": false
+    },
+    {
+      "path": "crates/rodas5p-integrators/tests/ptsw2b_contracts.rs",
+      "git_blob_sha1": "d3e76dd93ea6594a1f0500db8b96b1d4871cd463",
+      "sha256": "a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e",
+      "bytes": 42085,
+      "v1_ancestor_verified": true,
+      "changed_from_v1": false,
+      "changed_from_472004029": false
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/lib.rs",
+      "git_blob_sha1": "bce4f5ac9b9e27c581fefaa8be8241bf3c9b0e0c",
+      "sha256": "cf722a1d8b3b8c70e50e84063c4d8590d2e194c15d7580476fc54e8a68e2c34f",
+      "bytes": 39899,
+      "v1_ancestor_verified": true,
+      "changed_from_v1": true,
+      "changed_from_472004029": false
+    },
+    {
+      "path": "crates/rodas5p-integrators/tests/ppsw1_6b_contracts.rs",
+      "git_blob_sha1": "77194b8c6feb4de14ffef75e8268bdae5abf5970",
+      "sha256": "d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46",
+      "bytes": 79012,
+      "v1_ancestor_verified": true,
+      "changed_from_v1": false,
+      "changed_from_472004029": false
+    }
+  ],
+  "adjacent_crate_files_changed_since_472004029_count": 103,
+  "adjacent_crate_files_changed_since_472004029": [
+    {
+      "path": "crates/rodas5p-core/src/frg_connection.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "524223d0748adca7ce0fb1af9fb82dcd89ae3bd7",
+      "sha256": "d9e61832545d2ea76784ae2b02baec46dc03a9a9df43065ce2a7a9437c269f5d",
+      "bytes": 30586
+    },
+    {
+      "path": "crates/rodas5p-core/src/residual_gain.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "b38cbf50acebd70c8057145bf989434061d906d5",
+      "sha256": "0258dcf61e9bc5a1e2b0c0fa5bad0736e35e47caff387ff0a20c934a9a68a915",
+      "bytes": 81947
+    },
+    {
+      "path": "crates/rodas5p-core/tests/frg_connection.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "bf1b4307cbac7b1d33a83f27cf62ef7e4ac80440",
+      "sha256": "537bfa08f03d515af2841d085cf241ad6528e718ef004e35434ab006fde493cc",
+      "bytes": 14381
+    },
+    {
+      "path": "crates/rodas5p-core/tests/frg_imex_algebra_contracts.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "985f474e67185809be919af000c30d344fc7f8c9",
+      "sha256": "7a49687dd1dea6d3e510ba936b818576673d1ce2504bfd8cab571d31d376edda",
+      "bytes": 7424
+    },
+    {
+      "path": "crates/rodas5p-core/tests/frg_shifted_gain_transport.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "7122fcb264846347f46932dd15a236727b92d3fd",
+      "sha256": "b8459af884b7b830c353636649a1ace42412951220f5d9657dd01d9ed3e1b2df",
+      "bytes": 2288
+    },
+    {
+      "path": "crates/rodas5p-core/tests/laguerre_adjoint_holdout.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "5acf70125bd130c384044e292dd8636c63d1aa0c",
+      "sha256": "4a8bb8c1a6dcfaebbffe9e7ce5f8faccce542979b80f16da604ea8d5cd2d2655",
+      "bytes": 33090
+    },
+    {
+      "path": "crates/rodas5p-core/tests/laguerre_component_export.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "fd853b9df4b602e470187a606ea636e29f9a89a8",
+      "sha256": "e3032305fc125c630b78fdbfe4e38fa0db5046ebf7d9cc8c5ee5008e9d18566b",
+      "bytes": 24853
+    },
+    {
+      "path": "crates/rodas5p-core/tests/support/temp_output.rs",
+      "git_status": "A",
+      "deleted": false,
+      "git_blob_sha1": "5db84f69e0ad30c0ed31ad20e467965d0532bec0",
+      "sha256": "ab153d8b5d9715fdaf254e02c6a73d15a0b59b1c4a2cb74819f7c61cc40377b1",
+      "bytes": 1677
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/mol/mod.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "d4e806d5aa290f6b6e55b5ca85364f777443982e",
+      "sha256": "a1755efcc4854979a2f07adc54f5ab0a0118d756092c1a7069513e200c032a32",
+      "bytes": 20363
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/mol/v2_r2/cartesian_sbp.rs",
+      "git_status": "A",
+      "deleted": false,
+      "git_blob_sha1": "a5866342a73b2dfc574103a4f492bc758b966aa7",
+      "sha256": "79638e3b97aeb7a18f63f9acba8ffc33c0885f1df9e5ad192422974b571ed2af",
+      "bytes": 35502
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/mol/v2_r2/certify_nsd.rs",
+      "git_status": "A",
+      "deleted": false,
+      "git_blob_sha1": "35e7345f585d2629db5d1f1c1eea4473466092fa",
+      "sha256": "959ea350edc3a0b180dbf79a4fe8faf15d0bfeb7809e8079d40fc53525b573d8",
+      "bytes": 20072
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/mol/v2_r2/mod.rs",
+      "git_status": "A",
+      "deleted": false,
+      "git_blob_sha1": "45abe9cca169afc290162afa7d5ede378c909d63",
+      "sha256": "fae157dfd8577bcdc1b89f468b38ff1c24f1ca720cf4c0d7baafeefbb2cfa6bb",
+      "bytes": 3457
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/mol/v2_r2/preconditioners.rs",
+      "git_status": "A",
+      "deleted": false,
+      "git_blob_sha1": "e21fecd156f00f7e5e1980e02e31fbd53cdd853e",
+      "sha256": "8b684fd70fec1b6880f9dd4b9400b77b489946b162d5b20fa4597f966380ba87",
+      "bytes": 47986
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/mol/v2_r2/reaction_sbp.rs",
+      "git_status": "A",
+      "deleted": false,
+      "git_blob_sha1": "ab157e9d47c41df094bbcb27a8e2dc0c54234b98",
+      "sha256": "718f7aa4e88fc081b825e2e5971d570e8d16d15d1874df91ecdb6e6641a9ccfd",
+      "bytes": 27822
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/mol/v2_r2/sphere_fv4.rs",
+      "git_status": "A",
+      "deleted": false,
+      "git_blob_sha1": "713dc2ccfbf31ca790cfeaa1ae119aa5a41221ed",
+      "sha256": "34f43ba967efbb5edc2fd749635ed04439ed517be04dea34cf233c9d3f35d0ad",
+      "bytes": 19514
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/mol/v2_r2/weighted_cg.rs",
+      "git_status": "A",
+      "deleted": false,
+      "git_blob_sha1": "00d588d6c153c49a2d4efac89d6bb5c8faab4431",
+      "sha256": "9473f2944e98e87353ef3e785321b7f881395a9cede5ffe99d4795b43ab19f69",
+      "bytes": 10589
+    },
+    {
+      "path": "crates/rodas5p-integrators/src/output.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "de9eb12599e2ad8b2c76666c0b92aae7501e6e66",
+      "sha256": "552d5e1bf0a48cf209cd72e35df19e0b64f23fa3c4089f7cb0b103e2a2a9239a",
+      "bytes": 69833
+    },
+    {
+      "path": "crates/rodas5p-integrators/tests/mol_v2_r2_contracts.rs",
+      "git_status": "A",
+      "deleted": false,
+      "git_blob_sha1": "b6da44b7a17eaffa8ae0014d7a9ca4a2099f4e9c",
+      "sha256": "6d3151766e5873daa0452ff463bea12a8340d3ea61f61a26ab841c928c2a61e4",
+      "bytes": 62597
+    },
+    {
+      "path": "crates/rodas5p-integrators/tests/production_audit_packet_local_certificate.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "b5b234b91521b93d1e08e6bf31fe7a453a35b16b",
+      "sha256": "d584138ad783d07d6692ae6c21a7b944b88aa749c05ff5e2fc73363f9e9753ff",
+      "bytes": 16277
+    },
+    {
+      "path": "crates/rodas5p-integrators/tests/production_audit_packet_unequal_reference.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "566f582193b875479bed7a8e70e07b53fa3ce5f4",
+      "sha256": "466562483c07c8d3d10ffa84ff581bb33c5dd4828d2285ef554ead9aecb8c4ab",
+      "bytes": 7176
+    },
+    {
+      "path": "crates/rodas5p-integrators/tests/support/temp_output.rs",
+      "git_status": "A",
+      "deleted": false,
+      "git_blob_sha1": "5db84f69e0ad30c0ed31ad20e467965d0532bec0",
+      "sha256": "ab153d8b5d9715fdaf254e02c6a73d15a0b59b1c4a2cb74819f7c61cc40377b1",
+      "bytes": 1677
+    },
+    {
+      "path": "crates/vigilode-bench/Cargo.lock",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "6b40693ac2dc918297ae551d77eab12f6f1b17af",
+      "sha256": "d39e7574f2312fa8688dba46a984ce859eed10906f82160f92fe713e16186f18",
+      "bytes": 43489
+    },
+    {
+      "path": "crates/vigilode-bench/Cargo.toml",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "928f429e2264d1fa6dbda61e3b5e2efc9213c9a7",
+      "sha256": "4bf46c52c61500f4d3d0bfc6e5e1bcc5031649b85ea65e84914ed0e3cc505eb3",
+      "bytes": 787
+    },
+    {
+      "path": "crates/vigilode/examples/c5_profiled_sharded_runner.rs",
+      "git_status": "A",
+      "deleted": false,
+      "git_blob_sha1": "8c580aaa867894a725dccd31767c248126ce32aa",
+      "sha256": "c17e6da1851db710cb56dea21b9de18dc7ccdb5dcee07f19f26dd544321f4604",
+      "bytes": 16955
+    },
+    {
+      "path": "crates/vigilode/examples/dual_b0_baseline.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "cd8895f759305c4493f69a8c34c4c7942c47e343",
+      "sha256": "b7f309f046cb5338cb3cf7901192b97c9b92240c6f8103b27ef5f9c083f94d90",
+      "bytes": 79683
+    },
+    {
+      "path": "crates/vigilode/examples/dual_g1_krylov.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "81b1eb28fe4d9edd41e769e032dd774a01eb29a3",
+      "sha256": "2f87a26e820662698d3da0d6f84360d76b1599e963ac8797153e191c078ca49b",
+      "bytes": 52219
+    },
+    {
+      "path": "crates/vigilode/examples/frg_c5_crossover_arm_probe.rs",
+      "git_status": "A",
+      "deleted": false,
+      "git_blob_sha1": "973f49a11931f11bb4f08005a8aabdd28cde8e06",
+      "sha256": "516f401b4195aac679079f1023ce2bfb096fb5251badcd7f2881bd1fe0d3b66f",
+      "bytes": 13069
+    },
+    {
+      "path": "crates/vigilode/examples/frg_dense_cache_phase_probe.rs",
+      "git_status": "A",
+      "deleted": false,
+      "git_blob_sha1": "5e8a0ef0773f679e686624a167ff82915cbb17ac",
+      "sha256": "0cef40c10d3f85215ef8d0717e13a88890aa8f5139fa181d226d4df9d67f7a93",
+      "bytes": 37036
+    },
+    {
+      "path": "crates/vigilode/examples/frg_dense_cache_probe.rs",
+      "git_status": "A",
+      "deleted": false,
+      "git_blob_sha1": "47cae16f8bd0d9cb90d42aa09ac3bfcafa83d265",
+      "sha256": "e1f3c0e5de23a9805d200cc85ea2606ea21b4924298a0da7d91da12e0cc1001a",
+      "bytes": 305
+    },
+    {
+      "path": "crates/vigilode/examples/frg_dense_cache_probe_alloc.rs",
+      "git_status": "A",
+      "deleted": false,
+      "git_blob_sha1": "7d7f18c08c74d864fb3bea7bf825707c136fbafb",
+      "sha256": "c231ae720ca635ab57675bf2eeb093426e2f9c3d17449e5b0d55386f255e7cea",
+      "bytes": 417
+    },
+    {
+      "path": "crates/vigilode/examples/frg_dense_cache_probe_support/mod.rs",
+      "git_status": "A",
+      "deleted": false,
+      "git_blob_sha1": "055c2a7c4c272487f851c1bccaa51b86a41c8cf1",
+      "sha256": "7f838958cf39b470bea5743d77ab561ad4b10bdc164855df91a05d476ea7b40f",
+      "bytes": 11937
+    },
+    {
+      "path": "crates/vigilode/examples/frg_spatial_portfolio_probe.rs",
+      "git_status": "A",
+      "deleted": false,
+      "git_blob_sha1": "8f64fd82df2162ba26dfef20512aa387509ad6e7",
+      "sha256": "4e785de5b8846c80a90ff698cfd863074312fc2fc23195c61613d9bdc5275b01",
+      "bytes": 14126
+    },
+    {
+      "path": "crates/vigilode/examples/imex_adversarial_bench/cases.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "012dd7a0fddf90d8ddccc720df50a1ebd7d3a9bb",
+      "sha256": "86c1b07a338f13de5bd89f7c498284c14b3c965f82a256db4f2e974aa4ae5a02",
+      "bytes": 63628
+    },
+    {
+      "path": "crates/vigilode/examples/imex_adversarial_bench/main.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "a884a12f5a372a7143951e0980a10fab3c2c0eb2",
+      "sha256": "fdbfb8d9613a24134163201735abad97b897b3137e589c5fc37b98b2e14ca358",
+      "bytes": 65567
+    },
+    {
+      "path": "crates/vigilode/examples/imex_adversarial_bench/peers.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "a1dd5119357c0e0c4842639b256ffe30ab596e30",
+      "sha256": "443de368919052417925701c3e356a7d0b281fcb0267073ec3a89ad34970dc2e",
+      "bytes": 57402
+    },
+    {
+      "path": "crates/vigilode/examples/imex_frg_unified_suite.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "d080822359c48b8d2a7233be37174b2224efb352",
+      "sha256": "141dcf756c99372837f600e8959a8e35ca9f2142b749751a39320bf64d355458",
+      "bytes": 206165
+    },
+    {
+      "path": "crates/vigilode/examples/mid_adversarial_native.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "c83b64594b809690578b03bf19d0adde0ae10ee2",
+      "sha256": "030458a1c2199573c156c620856d335aebcd67badd14c7eb26030d7ab217505a",
+      "bytes": 10939
+    },
+    {
+      "path": "crates/vigilode/examples/mid_certificate_stress.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "a9d1b8405329f2f538fa813b02ea06e851718d20",
+      "sha256": "df66a3a799fcc45f1b0a0517a8ff35074de2d1a9049f4a621d4aff4b6c86fcf2",
+      "bytes": 35609
+    },
+    {
+      "path": "crates/vigilode/examples/mol_v2_r2_same_error_bench.rs",
+      "git_status": "A",
+      "deleted": false,
+      "git_blob_sha1": "a9ee3ffab017a3b729953582cb11f3fca93e14c8",
+      "sha256": "5754923884b71fbc2fb4f481d59199df664d627bd9b9d713d17ed6dcecd9fd6b",
+      "bytes": 28361
+    },
+    {
+      "path": "crates/vigilode/examples/rdi_dense_validation.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "3e093732adc8d899c2991cfeb97b00bd0a50a11d",
+      "sha256": "8b2345ff78498401bc4535ef82c344aee6c1cc0e2f59a3a7cf6292866e385acd",
+      "bytes": 25504
+    },
+    {
+      "path": "crates/vigilode/examples/rdi_evo_wave01_support/mod.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "28b053a51da2189533fae0ffd4f0083d4b43d359",
+      "sha256": "28262355e273c371f15c533d9ca961574af1e5dd605938299c78a3a8508f69ff",
+      "bytes": 27845
+    },
+    {
+      "path": "crates/vigilode/examples/rdi_h1.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "a9394d2c90c7acf7b0d09274679d7d9ad51be9ba",
+      "sha256": "6caa1f6a9f3b74df86843bea5b356bee0784a10cdb9b8859ed452c08a302b11c",
+      "bytes": 8149
+    },
+    {
+      "path": "crates/vigilode/examples/rdi_h2.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "694c263bc27fbb2c5a35cd5c8ea85b4fb9390df3",
+      "sha256": "da64dac8e06e31fbb15a551b2f693fcc6b061801ce6672478a2f06622362719b",
+      "bytes": 27437
+    },
+    {
+      "path": "crates/vigilode/examples/rdi_k1.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "1ff811d2d2c383160580eb82aa7eabfd0d1a114b",
+      "sha256": "81463569c3d63484b36c919737575d229eaadeed4058d558c5be21eea5ef564e",
+      "bytes": 15979
+    },
+    {
+      "path": "crates/vigilode/examples/rdi_k2.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "312c3c321e5e825f04e499eb25b193dd83089523",
+      "sha256": "2fa9d114d0eef46f253c34cd337f4c7952fc5ac947b882196ec9fe8111333167",
+      "bytes": 15510
+    },
+    {
+      "path": "crates/vigilode/examples/rdi_p1.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "ef54dbf56c07c5f975620acf1f4629683ba6d3a8",
+      "sha256": "9f961f33fedf552bb66d12291bffd326e0751b943649b1f804cf766c7f84d53b",
+      "bytes": 21350
+    },
+    {
+      "path": "crates/vigilode/examples/rdi_p2.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "7bcd8312c4fb574e46b551a5c1161b680bc96b60",
+      "sha256": "ae889f95470470ad4abd5b93254e661e28e933e91d9a2063e90a6c68b2af6967",
+      "bytes": 24251
+    },
+    {
+      "path": "crates/vigilode/examples/rdi_profile/consumer.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "d1c6d259ef1140d95adc2e634c8066fa708a6c87",
+      "sha256": "6a357d5eac5ad2af59c34d14691b6a356ad0c1c326888b8e9838306eb8e60cae",
+      "bytes": 31709
+    },
+    {
+      "path": "crates/vigilode/examples/rdi_profile/instrumentation.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "8af05ff125ec5e2103ecb496df20fec59afd14ed",
+      "sha256": "4ade90232a6ff984d7887f8e4145eb54929e3ac8599639e6dbbc28a434f7f6bd",
+      "bytes": 7296
+    },
+    {
+      "path": "crates/vigilode/examples/rdi_profile/models.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "c1420d9a7e3fd09a9bda2eac8498dd1fb9a03a85",
+      "sha256": "f9ea811d7ba7e59b3cf4be09129a454913c097ff6811aaa840fc2f92b46a1132",
+      "bytes": 20236
+    },
+    {
+      "path": "crates/vigilode/examples/rdi_validation.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "1baea21918e8cd212211a63b20e5ebb92f0ef483",
+      "sha256": "10dd8c6347e559803769d3b4f0d3877d5a0ee5ce9a1a2d1035dc5c05b5a39977",
+      "bytes": 33747
+    },
+    {
+      "path": "crates/vigilode/examples/structured_routing_s03.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "0ac70aad97858b318a66f3929a21493488e1ce8f",
+      "sha256": "50acbfe7dfd6b068cb86b5dfc5ada9e1203e21393ae1672c0b1fb25a76cc2d40",
+      "bytes": 13300
+    },
+    {
+      "path": "crates/vigilode/examples/structured_routing_s04.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "11edd397935f2ec04370235b0b0e7f570b8c04a6",
+      "sha256": "e775bc5bde0bcc2578c37219a06e1457a3c338e9f07bbe1c52c9c94c75d26fdb",
+      "bytes": 11181
+    },
+    {
+      "path": "crates/vigilode/examples/vr1a_matched_error.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "4c8d4f9abb466af4f8d3bc66d19db335df9cf3dc",
+      "sha256": "e5e79e9d8c6799abfb72e64001f246cb89136a4c6c8171ee18c1b5b7be6ddb58",
+      "bytes": 10410
+    },
+    {
+      "path": "crates/vigilode/examples/vr1b_adaptive_baseline.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "55148c1c7fd2ea9d94fb0db517202c383e34ccac",
+      "sha256": "60c5dc145399b5ae850084a0805943b8190dbf2164c50215c9f1d22ff4ac3c7b",
+      "bytes": 14303
+    },
+    {
+      "path": "crates/vigilode/examples/vr2a_current_w_projection.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "3615d2c37af4b87b93ffa81a02d38fd45a5f547d",
+      "sha256": "bad06b27c59273925f823f49d2c0c32e7f90057659dbee6ec6c920d4b377b25b",
+      "bytes": 14595
+    },
+    {
+      "path": "crates/vigilode/examples/vr2b_mol_line_stage.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "931315c65a0f28a15da0484fc2a3429344b20422",
+      "sha256": "7ad810e190e9e4c9a872ce0f90bb6a6b7c95b85501440c661567f0f320102e41",
+      "bytes": 16592
+    },
+    {
+      "path": "crates/vigilode/examples/vr2c_cache_parity.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "a8d9ad4b2ded8b6eddd89ee5e81741f9d8b6fb2c",
+      "sha256": "e72b0242657a7b162c15a6b81889eced39b6abfb3ecfbf98d796d512014293f5",
+      "bytes": 10224
+    },
+    {
+      "path": "crates/vigilode/examples/vr2c_source_aware_line.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "d3f5b610bd91f5b8ab07e4425c24576dac43c59e",
+      "sha256": "7bd9d9276dc26fdb8aed5997d23aaa424726284cfcd05c6452580f3e5d0a2bed",
+      "bytes": 21096
+    },
+    {
+      "path": "crates/vigilode/examples/vr3a_causal_depth.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "3022ec65555390cfe7fc03568f5748fd809aa8f3",
+      "sha256": "17797329dd39257565c35c38b771c6347776c4049c50ff401eceb4eac1c79d7e",
+      "bytes": 21764
+    },
+    {
+      "path": "crates/vigilode/examples/vr3a_step_alloc.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "c5e552e7658f5af943d191d7bc63b80ac8354c2c",
+      "sha256": "1a7c4097d27e9e9ebae4d0b052c723602fc4ef5b85d9b4b7d17c7097d5f55bc9",
+      "bytes": 8567
+    },
+    {
+      "path": "crates/vigilode/examples/vr3b_frozen_table_audit.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "bd6646d7eaaaa915f8f852c018fe7da0c41e92a0",
+      "sha256": "1d3142ae660ea9f3abf843fc29026820eeeaed257e9289f97953d1d833112739",
+      "bytes": 8708
+    },
+    {
+      "path": "crates/vigilode/examples/vr3c_collocation_table_audit.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "e4044e93ffff4bbdabe7118276ef0be9c93efbae",
+      "sha256": "f9ca4a77f097adad25262580cc39affb777f0dfaa47e106264c916be6277269d",
+      "bytes": 10185
+    },
+    {
+      "path": "crates/vigilode/examples/vr3d_native_w5.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "853c3e93d9e5bee16765aec401b974b503f6759d",
+      "sha256": "c8460b47467bffd3dc2cd4f6618cb1d7ade320c635f5ca719daeb3b78f3a5b0a",
+      "bytes": 16601
+    },
+    {
+      "path": "crates/vigilode/examples/vr3d_native_w5_ll.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "9667805323c636cc7be9c5a560ecaf5715e3703a",
+      "sha256": "0f534b4b6b6484454fcbb021082945a783c537d8a4cf8d996db6d154d3e3654e",
+      "bytes": 16546
+    },
+    {
+      "path": "crates/vigilode/examples/vr3d_support/frozen.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "4c5c3b0c6767652ca44e63b1e59020ef88b5106b",
+      "sha256": "3ec4d34ddde656e91314277cad1621c00575f98cfb803fc9d3d1cef24c1e7811",
+      "bytes": 16679
+    },
+    {
+      "path": "crates/vigilode/examples/vr3e_peer_common_w.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "9ba09be8902416dcf1149b5fcb7654770ec1a849",
+      "sha256": "6b710e161f6ede26bfbbae0595384ca4dee8bad681d0db2f551134540f9fb0a7",
+      "bytes": 32644
+    },
+    {
+      "path": "crates/vigilode/examples/vr4a_ring_quotient.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "b3e43a3414555eb6ce1bf5219d47f41a726c6828",
+      "sha256": "93696adf4d748ad25ed90d8d5da720c6e071303b1395524b2d3a40644bbe1542",
+      "bytes": 14723
+    },
+    {
+      "path": "crates/vigilode/examples/vr4a_support/modal.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "a5f817716f5f29962fad10e92620342d448da1f8",
+      "sha256": "54bffe6f189b901595cd966c2267fe7110e361ab183872551b82ed62640fff86",
+      "bytes": 7762
+    },
+    {
+      "path": "crates/vigilode/examples/vr4b_joint_retry.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "51864f89ce43690a71771cd53cca892a50dc2979",
+      "sha256": "4689343ee3e3b9812564fa13760ea2477a639a81d26d52778a21746079481106",
+      "bytes": 16726
+    },
+    {
+      "path": "crates/vigilode/examples/vr4b_signed_defect.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "4b141a60e0cb16c39e2bbb7d21f0c15261f05fb5",
+      "sha256": "d371ea6cdb031a93dc715385fb54aa0c7c1a2cd7bf142f7f2dbf8a1d03496c46",
+      "bytes": 21680
+    },
+    {
+      "path": "crates/vigilode/examples/vr4b_support/defect.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "13d2a63ec7d99a5709f0d21e3d4c77abcf68fce1",
+      "sha256": "b9a02315fa433bcbebb43a2b5440098099f702efe456c2476844b45cf06c7df7",
+      "bytes": 6920
+    },
+    {
+      "path": "crates/vigilode/examples/vr4c_screen_suffix.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "8340832260c220a9968563c1d8f7a6d400644632",
+      "sha256": "08b153bbae399511110c5cf6e5e59a6521266ed9578a8ab85d8bd68e9324af3c",
+      "bytes": 34679
+    },
+    {
+      "path": "crates/vigilode/examples/vr4c_suffix_stress.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "51aa066707128c8f169cd14ce1b3a88149bde37e",
+      "sha256": "4b5b4ee2619afd229e9e97bc9a100836dfd6075d34e3e71560d27c2e5c432e08",
+      "bytes": 35619
+    },
+    {
+      "path": "crates/vigilode/examples/vr4c_support/screen.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "a124373bb252cf8f6ad8bee26bed9ed18de3ade3",
+      "sha256": "84338ae8bc335cc914ca46d0c99bec6cf24796bcc5483b00bb03c7d308a406c2",
+      "bytes": 7668
+    },
+    {
+      "path": "crates/vigilode/examples/vr5a_mol_switch.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "88047dc9f7244af234ded1e4659834a4ef9b7c3d",
+      "sha256": "a96270da4954c5f7ccb0da79b8485f753b2fef6ccaf3b77d25c7170fe84440e6",
+      "bytes": 17811
+    },
+    {
+      "path": "crates/vigilode/examples/vr5a_release_switcher.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "a1c94f2e419fd1680a2da37d819b19c135279864",
+      "sha256": "34ee4881e8116cfbd66cc0c63479580e6b46fbe585a94760948cf78aa400bcf9",
+      "bytes": 16386
+    },
+    {
+      "path": "crates/vigilode/examples/vr5a_support/bench_surface_bind.rs",
+      "git_status": "A",
+      "deleted": false,
+      "git_blob_sha1": "fef1be8811a1675ef88d3194223da9f672cfa6dc",
+      "sha256": "f1e28714935bfe80b19bb17a866375700fdf2c0b598f517dfe94fc9e5b482362",
+      "bytes": 4190
+    },
+    {
+      "path": "crates/vigilode/examples/vr5b_bordered.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "4658a444f4fd1113eecaa32f10666f929dd65060",
+      "sha256": "8c6097b00329266cc6b909e5a90703bccd6f30068c3ba52aaa77e60b8f5d167e",
+      "bytes": 11721
+    },
+    {
+      "path": "crates/vigilode/examples/vr5b_general.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "edac9d6630f7dbb4c3e41021601b6c01e4152a13",
+      "sha256": "755d31a6beaefef94367840a0be2ccf374a937fec626fd28148e7747528684fb",
+      "bytes": 18551
+    },
+    {
+      "path": "crates/vigilode/examples/vr5b_math_routes.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "893dabafe7050deef041961547013e84e90406bf",
+      "sha256": "25ee0a0b36872c072efb7ad10c01c5340069410cc75408aab2a0a02ab74186a0",
+      "bytes": 17062
+    },
+    {
+      "path": "crates/vigilode/examples/vr5c_general.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "77576e427e96785c987645ea722d0dba6382380c",
+      "sha256": "ed806c5716abc14ae002004f4533746c977866a97a7b6665aa5ede1a2a3b4697",
+      "bytes": 18557
+    },
+    {
+      "path": "crates/vigilode/examples/vr5c_mol.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "eb4da8a0356494fe549a8329c430d8cf5d9545a7",
+      "sha256": "0ddf96ecb793a905c87a820cc47d90322c67c48526d3fa93d58f71bdf5570051",
+      "bytes": 19869
+    },
+    {
+      "path": "crates/vigilode/src/evo_wave06.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "a84d4f642998acae801979de4351c517f0e91502",
+      "sha256": "537515771f913b748575eb452c489f984e5b70948b12bd1158fd5f2ae799fae0",
+      "bytes": 145731
+    },
+    {
+      "path": "crates/vigilode/src/explicit.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "9c8639055ecae1b43750cf3e0c2f8a97303eaf35",
+      "sha256": "2c7523c7490d7031ee08455b7ae658992e6b21d5dd47befba32680f2f6ccccab",
+      "bytes": 21016
+    },
+    {
+      "path": "crates/vigilode/src/imex_spatial.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "382e9872574e39a059ea2bb54b578a5e86d896a2",
+      "sha256": "f6af029a751d02b38f19097f7edf28ca1221efce51da8e32b30fccffab65f1da",
+      "bytes": 33135
+    },
+    {
+      "path": "crates/vigilode/src/low_rank_endpoint.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "e86e2c7f30cec24fcaaa0a41b2d25a31e6c8220f",
+      "sha256": "66587a109688579632faf875f1afe6facc6cd3fb7c537ded7a245329845520a9",
+      "bytes": 15876
+    },
+    {
+      "path": "crates/vigilode/src/release_endpoint.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "76f075462e3cdd4c25c85c635163baa7191142fd",
+      "sha256": "67fc8bada57dca4f218ab9eac611b36bb8f4dbdf9d85f7b28503bf7cb8275c87",
+      "bytes": 10559
+    },
+    {
+      "path": "crates/vigilode/src/release_mol.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "dfb16c7551cd2b5beea946f0f417a4c16868901f",
+      "sha256": "a807bd394d5939a3e7821fb12e97845a6188d811e0b64adfdec0f9033a693c7c",
+      "bytes": 9827
+    },
+    {
+      "path": "crates/vigilode/src/routing_a1.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "147e502ea522fa5ed514c39af9cad1340e36d7ce",
+      "sha256": "2e08efc0a180dd44e0e962a5a391ad1aa7aed65291460201aa8c09541a4945cf",
+      "bytes": 38038
+    },
+    {
+      "path": "crates/vigilode/src/solve.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "51160a24c7c9442101e903f2ff8fa5a4251dbf61",
+      "sha256": "24b28db33de7c1da508307838d20160526d117ca3c9b674684afeacab73b3a8f",
+      "bytes": 127741
+    },
+    {
+      "path": "crates/vigilode/src/spatial.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "463d63d4a94f7d763ad1de3b531affdd5efc2f83",
+      "sha256": "ea273a42ea4a48eb3f9a758913adc8b19a75c5fd7fd8740d4d06bd837e243a2f",
+      "bytes": 16359
+    },
+    {
+      "path": "crates/vigilode/src/spatial/adjoint.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "3d238296d20cda199073131bf719c5e29b6393fd",
+      "sha256": "f404a52db759c15f0e115b345ab7805c3cf94289c90c834c72e14467ffa14da1",
+      "bytes": 50840
+    },
+    {
+      "path": "crates/vigilode/src/spatial/primal_replay.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "db1f9b93a86bb47d7bf99d459bfa015d2574da43",
+      "sha256": "4b9425fe692e155bdb08cbd9ad6a761a2a068c9a98d7b89026d13227dc86620e",
+      "bytes": 64418
+    },
+    {
+      "path": "crates/vigilode/tests/a2_backend_and_probe_contracts.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "f1e68f7e3a4835d466aeadbd16fb788458416a7e",
+      "sha256": "ac4daba9c3ba753223a8f2879f6188fa1a04cfc0bd3275a3b464d5d997acd186",
+      "bytes": 30537
+    },
+    {
+      "path": "crates/vigilode/tests/api_policy_contracts.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "70e4d0b8bb3f99209103abf7305b38c54488ecd6",
+      "sha256": "240772f3cc749ea1e64321c91c4c1296fb3daaa242dc053c1a8e9c64b46fdc82",
+      "bytes": 21744
+    },
+    {
+      "path": "crates/vigilode/tests/event_transaction_portfolio.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "6ac039ac75b2953c2b478e6f24173b85f05d98ae",
+      "sha256": "defaa7c1a782261db9190b4774d1d1ad2e446b6a6ca4cfc625c5e0cfcb93717b",
+      "bytes": 9931
+    },
+    {
+      "path": "crates/vigilode/tests/imex_adversarial_peer_contracts.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "2b79db93da431d744a6161963ff54b36d1662a82",
+      "sha256": "4d661613df019c68074875ede393e5d5349878cd81f17fd0c6f930c8d7bdff86",
+      "bytes": 34084
+    },
+    {
+      "path": "crates/vigilode/tests/imex_frg_router_contracts.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "13717fcb9f704450b1e5449dd70046e781572484",
+      "sha256": "19dcfdf172cbcf233983cb3d3275a8ca52086b3b0a4c8e9f89ac36324b54e31c",
+      "bytes": 50609
+    },
+    {
+      "path": "crates/vigilode/tests/prepared_sparse_interior_contracts.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "f38a2bbf855bda4d40e6383879f1d7658412f9d4",
+      "sha256": "9a293b4aaa2c1aaceceddd3cf586048bbbbab9e1a4215a93668531dbbda763bf",
+      "bytes": 19250
+    },
+    {
+      "path": "crates/vigilode/tests/r2_sphere_crossover.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "d88c3d6ed757ae8a49155ff08b2fe8718bf722b9",
+      "sha256": "432aaaace786195493e975c8cea870b27f210c61fd31e314819b4df6ad2481b3",
+      "bytes": 11088
+    },
+    {
+      "path": "crates/vigilode/tests/scoped_release_qualification.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "57b4c85dc3c7fb3c8ab7ae75a0c7a0bbc97fd83a",
+      "sha256": "e7ba48a97c34ee323427920b3ff9756506f43e21ea7b66ec42b39215b914b8f6",
+      "bytes": 16985
+    },
+    {
+      "path": "crates/vigilode/tests/spatial_adjoint_contracts.rs",
+      "git_status": "M",
+      "deleted": false,
+      "git_blob_sha1": "98ca09b6f06a5da87e8553b7188092d84e86cfec",
+      "sha256": "b647735bfdd097f788533c151e02ecb91806b45b473e12a861f9eb0d87317a8d",
+      "bytes": 280955
+    }
+  ]
+}

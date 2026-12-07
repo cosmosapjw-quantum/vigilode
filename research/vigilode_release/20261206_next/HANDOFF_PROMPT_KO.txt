@@ -1,0 +1,32 @@
+VIGILODE-REL-NEXT-20261206 인계 안내 (0.3.0-exp.2 / 공식 릴리즈 HOLD)
+
+기준 저장소: cosmosapjw-quantum/vigilode
+브랜치: research/vigilode-release-next-20261206
+Commit 1 (CODE_AND_GATES_BASELINE_COMMIT): 14076722cf34d64c6cac9eed73f57d85969fa6b4
+Commit 1 tree: 5fced5d52e30324c943f11853e706ec14bc50505
+최종 Commit 2 (EPOCH_V2_CUTOVER_COMMIT) 및 아카이브/복원/원격 readback 정본:
+  /home/cosmosapjw/vigilode-preserved/20261206-release-next/PUBLISHED_CLOSEOUT.json
+
+먼저 읽을 정본:
+- AGENTS.md, RELEASE_SSOT.json, RELEASE_SSOT.md
+- research/vigilode_release/20261206_next/RESULT.json
+- research/vigilode_release/20261206_next/REPORT_KO.md
+- research/vigilode_release/20261206_next/mol_v2_r2/MOL_V2_R2_REPORT_KO.md
+- research/vigilode_release/20261206_next/source_pins/EPOCH_V2_ACTIVATION_REPORT_KO.md
+- research/vigilode_release/20261206_next/coverage_sharded/PROFILED_SHARDED_COVERAGE_REPORT_KO.md
+- research/vigilode_release/20261206_next/review/REVIEW_RESULT.json
+- /home/cosmosapjw/vigilode-preserved/20261206-release-next/PUBLISHED_CLOSEOUT.json
+
+완료된 세 소유자 결정:
+1. OPT_IN_R2_SBP_FV4: rodas5p_integrators::mol::v2_r2 구현 및 9/9 계약 통과(c1 11/11, c7 5/5, c2 band 5/5, NSD 인증기, 주기/비주기 5중대각 및 보존적 r=1 SPD 전처리기, 0-할당 W-CG, Serial==RayonParallel 비트 동일, 실소비자 검증, 동일 오차 벤치마크). 기존 r=1 및 frozen MOL 실패 무변경.
+2. DUAL_EPOCH_V2: Commit 1에서 G-E2-1..G-E2-5 5/5 PASS(21/21 소비자, 6/6 feature matrix, AST 6/6) 확인 후 Commit 2에서 epoch_v2_source_baseline_contracts(3/3 PASS) 활성화. g3/h2 원본 및 historical v1 FAIL 영수증 무변경 보존, 비동등성 및 비혼동 명시.
+3. PROFILED_SHARDED_COVERAGE: --profile measurement 기준 spatial_adjoint_contracts 58/58 PASS(339.12s), c5 n=25..800 6/6 차원 완주(2560.95s, 31 COMPLETE_OK / n=800 matrix-free 5개 arm GMRES_EXHAUSTED 순위 배제).
+
+후속 작업 시 남은 소유자 결정 후보 (자동 실행 금지):
+- SphereLaplacian4Fv 전이 링 O(1) 국소 오차 -> 전역 L^2 1차 저하 보정 여부 및 r=1 shipped MOL 계약 대비 릴리즈 MOL 게이트 전환 정책.
+- Phase A outward-interval 최적화 후보(dense-row cache 62%-96% 병목).
+- 전체 워크스페이스 LLVM coverage(production.yml normal + ignored-tests.yml) 및 원 G0 자격 검증.
+- Fisher-1D n=800 matrix-free GMRES 소진(600 Arnoldi vectors) 대응 전처리 crossover 연구.
+
+불변 제약:
+- 공식 릴리즈/태그 생성, 기본 해법 변경, G0/threshold 하향, g3/h2 훼손, wave07 개시는 명시적 소유자 승인 없이 금지한다.
