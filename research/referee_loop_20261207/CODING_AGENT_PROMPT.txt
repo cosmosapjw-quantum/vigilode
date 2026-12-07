@@ -1,105 +1,150 @@
-VigilODE — coding-agent prompt (referee loop 2026-12-07 follow-up)
+VigilODE — coding-agent prompt, revision 2 (referee loop 2026-12-07, after the owner's decisions)
+This text supersedes revision 1 (commit b49d3ef3). If the two disagree, this one holds.
 
 Repository: https://github.com/cosmosapjw-quantum/vigilode
-Branch to continue: research/vigilode-referee-loop-20261207 (create a new research/<name>-<date> branch from its head; never push to main, never force-push).
+Continue from: research/vigilode-referee-loop-20261207. Create research/<name>-<date> from its head for your
+work; never push to main, never force-push, never amend.
 
 READ FIRST, IN THIS ORDER
 1. CLAUDE.md, AGENTS.md.
-2. research/referee_loop_20261207/PLAN.json        (nodes, acceptance and kill criteria, owner decisions)
-3. research/referee_loop_20261207/AUDIT.json       (verdict, root causes, failure map)
-4. research/referee_loop_20261207/THEORY.md        (T1-T10; claim-status tags D/I/A/T/N/P/C/O)
-5. research/referee_loop_20261207/RUN.json         (what was done, validation, data files)
-Run `python3 research/referee_loop_20261207/verify_run.py` before any edit; it must print status PASS.
+2. research/referee_loop_20261207/handoff_r2/CODE_TASK.md            outcome, scope, approval boundaries
+3. research/referee_loop_20261207/handoff_r2/SCIENTIFIC_CONTRACT.md  conventions, invariants, rules with sources
+4. research/referee_loop_20261207/handoff_r2/VALIDATION_MATRIX.md    one row per check; you fill the NOT_RUN rows
+5. research/referee_loop_20261207/PLAN.json (revision 2)             nodes: contract, acceptance, kill, prior results
+6. research/referee_loop_20261207/OWNER_DECISIONS_20261207.json      what was decided, and what was not
+7. research/referee_loop_20261207/handoff_r2/OPEN_QUESTIONS.md       Q1-Q9: the owner answers, not you
+Then run `python3 research/referee_loop_20261207/verify_run.py`; it must print status PASS before any edit.
 
-STANDING RULES (do not trade against any goal)
-- Governance is unchanged and must stay unchanged: official_release = HOLD, original_G0_achieved = false,
-  production_default_changed = false, no_wave07 = true, timing_authority = diagnostic_only,
-  external_wins_substitute_for_G0 = false. No tags, no releases, no default-route or threshold changes.
-- Hash-pinned files stay byte-identical. Before and after every change run
+THE FOUR OWNER DECISIONS (2026-12-07), AND THEIR LIMITS
+  OD-R1 "등록"                    Register the three opt-in routes as RODAS5P route variants. Explicit request only.
+                                  Registration is not promotion: no default, capability answer or ranking changes.
+  OD-R2 "새 epoch 개시"            Changes to the pinned matrix-free driver go through Epoch v3, not a parallel file.
+                                  The cutover needs the owner's acknowledgement of the actual diff. You never write it.
+  OD-R3 "사전 등록"                Pre-register the promotion gate of the fast mass route. Promotion is not decided.
+                                  No gate run before the owner froze the text. You fill no TBD.
+  OD-R4 "새 벤치마크 실행기 작성"   Write a new benchmark runner under a new identity. The frozen one is read-only.
+
+STANDING RULES
+- Governance stays: official_release = HOLD, original_G0_achieved = false, production_default_changed = false,
+  no_wave07 = true, timing_authority = diagnostic_only, external_wins_substitute_for_G0 = false.
+  No tags, releases, default-route, gate or threshold changes; no wave07; no re-run of completed units.
+- Pinned files stay byte-identical: the 16 lineage and 104 delta files of
+  research/vigilode_release/20261206_owner_decisions/source_pins/SELECTED_EPOCH_V2_BASELINE.json and the 38
+  immutable files of .../20261206_owner_decisions/BASELINE_IDENTITY.json. Among them: crates/vigilode/src/solve.rs,
+  crates/rodas5p-integrators/src/{lib,problem,sequential,rodas5p_matrix_free_fast,output,integrate,adaptive}.rs,
+  crates/rodas5p-integrators/src/mol/**, crates/rodas5p-core/src/{coefficients,norms,work}.rs, crates/vigilode-bench/**.
+  Check before and after every change:
     python3 research/vigilode_release/20261206_owner_decisions/scripts/verify_immutable_pins.py      (60/60)
     cargo test --locked -p rodas5p-integrators --release --test epoch_v2_source_baseline_contracts   (3/3)
-    python3 research/referee_loop_20261207/verify_run.py                                             (PASS; includes
-                                                             "frozen benchmark tree identical to a14de2aa")
-  verify_external_audit.py is the scope gate of the benchmark branch: it passes at a14de2aa and fails by design on
-  any branch that changes solver code. Do not report it as passing on a follow-up branch.
-  Pinned among others: crates/vigilode/src/solve.rs, crates/rodas5p-integrators/src/{lib,problem,sequential,
-  rodas5p_matrix_free_fast,output}.rs, crates/rodas5p-integrators/src/mol/**, crates/rodas5p-core/src/{coefficients,
-  norms,work}.rs. New public items of rodas5p-integrators go under an already public module (stage_clients).
-- The frozen benchmark tree (benchmarks/adversarial_v03_exp2, research/vigilode_release/20261206_adversarial_bench)
-  is read-only. New arms go into benchmarks/referee_20261207/runner, which reads the frozen runner as a library.
-- Every new behaviour is opt-in. With the option off, results are bit for bit the old ones, and a test says so.
-- Do not edit by hand: Cargo.lock, rust-toolchain.toml, .claude/**, .github/**, tools/agent_gate.py,
-  research/LEDGER.jsonl (append only through the DESIGN.md 13.2 script).
-- Toolchain 1.94.1 (rust-toolchain.toml). If it cannot be installed, prefix cargo with RUSTUP_TOOLCHAIN=stable and say so
-  in the run record; the lint verdict that counts is the pinned toolchain's.
-- Commands:
-    cargo test --locked -p vigilode --release --test <file_stem>
-    cargo test --locked -p vigilode --release --no-fail-fast            (10-20 min; evo_wave04_alloc_contracts and
-                                                                         evo_wave06_alloc_contracts need -- --test-threads=1)
-    cargo clippy --locked -p vigilode --all-targets --release --no-deps -- -D warnings
-    cargo fmt -p vigilode -- --check
-- Timing: quote same-process ratios (referee_bench runs jobs in order; use two passes and the minimum), state the host
-  load, and never present an estimate as a measurement. Report failures and negative results as they are.
+  Sole exception: the Epoch-v3 scope on the candidate branch of RL-N5 (see B below).
+- Never edit, re-pin, #[ignore], #[cfg], rename or delete the g3/h2 sentinels or any Epoch-v1/v2 artefact.
+  Report g3/h2 as HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V2_20261206, never as PASS.
+- Read-only: benchmarks/adversarial_v03_exp2, research/vigilode_release/20261206_adversarial_bench,
+  crates/vigilode-bench. verify_external_audit.py is the scope gate of the benchmark branch and fails by design on
+  any branch that changes solver code; do not report it as passing.
+- Every new behaviour is opt-in; with the option off the result is bit for bit the old one, and a test says so.
+- Do not edit by hand: Cargo.lock, rust-toolchain.toml, CLAUDE.md, .claude/**, .github/**, tools/agent_gate.py,
+  research/LEDGER.jsonl (rows only through the DESIGN.md 13.2 script, and only when the owner asks).
+- Toolchain 1.94.1. Suite runs use the unit discipline: --locked, CARGO_BUILD_JOBS=2, RUST_TEST_THREADS=1,
+  RAYON_NUM_THREADS=1. If 1.94.1 cannot be installed, prefix RUSTUP_TOOLCHAIN=stable and say so; the verdict that
+  counts is the pinned toolchain's.
+- BEFORE A NODE'S FIRST MEASURED RUN: (1) lineage scan - search research/LEDGER.jsonl and docs/ for the node's
+  keywords and read every hit's verdict; (2) write research/<your-unit>/<node>/PREREGISTRATION.md with the prior
+  verdicts, the arms, the corpus and every threshold with its source. A number without a source stays TBD and
+  goes to the owner. Revision 1 skipped step (1) for two nodes and proposed work the repository had already
+  rejected; do not repeat that.
+- Thresholds of class UNGROUNDED or ANALOGY in PLAN.json are provisional: report numbers, not a PASS.
+- Timing is diagnostic: same-process ratios, two passes, the minimum, host state stated. Never present an
+  estimate as a measurement. Report failures and negative results as they are.
 
-WHAT EXISTS AFTER THIS RUN (all opt-in)
-- VigilODE::solve_mass_fast / solve_mass           crates/vigilode/src/mass_fast.rs, stage_clients/mass_dense.rs
-- VigilODE::solve_sparse_dense                     crates/vigilode/src/unified/mod.rs
-- VigilODE::solve_matrix_free_coupled              crates/vigilode/src/mf_coupled.rs
-- rodas5p_krylov::FastKernelScope                  crates/rodas5p-krylov/src/kernels.rs
-- StageLinearSystem::stage_mass (defaulted hook)   crates/rodas5p-integrators/src/client_stage.rs
-- referee_bench arms: frozen:<arm>, mass_protected, mass_fast, mass_fast_off, sparse_endpoint, sparse_dense,
-  sparse_dense_api, mf_shipped, mf_tested, mf_doubling, mf_lin=<rtol>, mfc=<factor>, mfc_strict=<factor>,
-  banded_hoisted, dense, dense_off.
+WHAT EXISTS (all opt-in, unchanged by this revision)
+  VigilODE::solve_mass_fast / solve_mass     crates/vigilode/src/mass_fast.rs, stage_clients/mass_dense.rs
+  VigilODE::solve_sparse_dense               crates/vigilode/src/unified/mod.rs
+  VigilODE::solve_matrix_free_coupled        crates/vigilode/src/mf_coupled.rs      (default has defect D-R2-1)
+  rodas5p_krylov::FastKernelScope            crates/rodas5p-krylov/src/kernels.rs
+  referee_bench, vr1b_lineage_probe          benchmarks/referee_20261207/runner
+KNOWN DEFECT D-R2-1: MfCoupledOptions::default() loosens the inner tolerance to 0.01 rtol. On the VR1-B corpus
+(32 cells) that puts 8 cells above 1.5 times the dense twin's error (the column-tested policy: 2) and 2 cells
+above 3 times P1; every error stays below rtol. At the routed inner tolerance the reassociated kernels add no
+cell. Data: research/referee_loop_20261207/data/vr1b_lineage_probe*.jsonl.
 
-TASKS, IN THE ORDER OF PLAN.json "order". One node per session. For each node: restate its acceptance and kill
-criteria, write the failing test first, implement the smallest change, run the three checks above, the node's tests,
-clippy and fmt, measure with referee_bench where the node names a case, and append a result block to a new
-research/<branch-name>/RUN.json (do not rewrite this run's files).
+TASKS. One node per session, in the order of PLAN.json. For each node: restate contract, acceptance and kill;
+write the failing test first; make the smallest change; run the node's checks, the two pin checks, clippy and fmt
+for the crates you touched; fill the node's rows of VALIDATION_MATRIX.md in your own unit's copy; append a result
+block to research/<your-unit>/RUN.json. Do not rewrite the files of research/referee_loop_20261207.
 
-  RL-N1   Quiet-host re-measurement of every follow-up arm (load < 0.5, SMT sibling idle; first show that frozen arms
-          reproduce the frozen record within 5%).
-  RL-N14  rodas5p-krylov clippy debt (gmres_into_triggered.rs ProjectionBuffer) and the --test-threads=1 list in CLAUDE.md
-          (CLAUDE.md is protected: propose the text, do not edit it).
-  RL-N4   Projection start (Fischer) and the stage-2 identity start x0 = (1 - a21) u1 in rodas5p-krylov, keyed on
-          "same W". Accept: D7 Arnoldi columns per step -20% at equal end-point error. Kill: < 10% on D7 and C3.
-  RL-N10  stage_mass for the banded and sparse clients; reuse tests/mass_fast_client_contracts.rs patterns.
-  RL-N6   Events: floating-point interval filter, dyadic exact fallback (no GCD), near-tangency with a declared tolerance.
-          Accept: E4/E5 polynomial path within 3x of the sampled locator with the same roots; the four E5 double
-          crossings found.
-  RL-N7   DOP853 with its 7th-order extension as a new facade module and (after OD-R1) a registry method.
-          Accept: order 8 on a smooth test; A10 within 1.25x of the best external arm at the 1e-8 target.
-  RL-N8   Across-pole fourth-order sphere operator (ghost ring -1-k = ring k shifted by pi in longitude; even nlon)
-          outside the pinned mol tree, with a separable client (DFT in longitude, pentadiagonal per mode).
-          Accept: order 4 in the maximum norm on Y10, Y22, Y32; zero Krylov iterations on diffusion stages.
-  RL-N9   Tensor fast-diagonalization client for Cartesian SBP4.
-  RL-N5   Transported-residual stop (WRMS norm of the left-preconditioned residual) in a new driver file; needs OD-R2.
-          Accept on the 7-case sweep (data/inner_tolerance_sweep.jsonl layout): error within 1.25x of the routed run
-          at every tolerance with >= 30% fewer columns.
-  RL-N3   Reuse-capable stiff leg (Rosenbrock-W of W-order >= 3, or variable-order BDF with Newton reuse).
-          Accept: C4-C6 reuse lens within 1.25x of the best external arm on >= 4 of 6 cells.
-  RL-N12  Second benchmark identity (new directory, new id): cost-equivalent models in every language, linear_solves
-          equal to the driver's solve count, MOL problem builders exported, prepared_sparse in alloc mode.
-  RL-N2   Registry route variants with typed fallback for the three opt-in routes; needs OD-R1.
-  RL-N13  Threads inside the kernels and the operator above a size threshold. Kill: 6-thread speedup < 1.5.
-  RL-N15  Peer method on six threads. Kill: < 1.5x at equal error.
-  RL-N11  Promotion gate for the fast mass route; needs OD-R3 and RL-N1. Do not promote without the owner's decision.
+A. REGISTRATION (RL-N2; OD-R1)
+   Step 1: fix D-R2-1 - the default of the tolerance-coupled entry uses the routed inner tolerance at every rtol;
+           inner_rtol_factor remains an explicit research parameter with the VR1-B envelope in its documentation.
+   Then the contract C1-C7 of PLAN.json: explicit only (as FacadeRoute::SparseDirect today); defaults bit-identical
+   (default_path_golden, plan tests); truthful catalog (executed route's flags cover the features used); typed
+   fallback; adapter parity bit for bit; matrix-free configuration = ColumnTested + reassociated kernels + routed
+   inner tolerance; label implemented-unqualified.
+   Kill: a pinned file would have to change (for example an exhaustive in-crate match in solve.rs). Stop and report.
 
-OWNER DECISIONS YOU MUST NOT TAKE YOURSELF: OD-R1..OD-R4 in PLAN.json. If a node is blocked by one, stop that node,
-record the block, and take the next unblocked node.
+B. STAGE SOLVE AND EPOCH (RL-N16 -> RL-N5 -> RL-N17; RL-N4; OD-R2)
+   RL-N16 first, with no solver edit. The driver already has, as opt-ins: StageTargetPolicy::{ProjL2, L2Coupled,
+   Coupled, CoupledGuarded, CoupledGuarded2}, set_frg_current_w, set_g3_current_w, MfStageSolvePolicy::{ColumnTested,
+   ColumnTestedDoubling}; outside it, KrylovStageClient with a tolerance tied to the step tolerance. Their verdicts:
+   ledger L-0090, L-0093, L-0094 (FAIL), L-0096/L-0097 (PASS, not robust), L-0106, L-0209, L-0315, L-0335 (FAIL),
+   L-0318/L-0325 (PASS, client path), research/vigilode_v03/N11 (baseline retained), VR2-A (scoped negative).
+   Measure them on one corpus - VR1-B (docs/vigilode_vr1b_adaptive_krylov_20261129/REFERENCES.json; extend
+   vr1b_lineage_probe), the cusp1d replay, the frozen benchmark's matrix-free cases - under the registered rules:
+     error <= 1.5 x dense twin on every cell (ALG01);  same-tolerance error <= 3 x P1 (VR2-A);
+     attempts ratio <= 1.2;  budget-exhausted solves on cusp1d <= the shipped policy's (11).
+   A runner reproduces VR1-B when S and P1 total 790640 / 124506 columns and 830174 / 164026 JVPs.
+   Verdict: DELTA_REQUIRED (itemize what no configuration can express) or NO_DELTA.
+   NO_DELTA: close RL-N5, RL-N17 and the driver part of RL-N4 as negative results. The epoch is not opened.
+   DELTA_REQUIRED: RL-N5 implements exactly the list on a candidate branch. There, and only there, the two pin
+   checks fail on crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs (and lib.rs if an export is
+   unavoidable) and on nothing else: report EXPECTED_RED_PENDING_EPOCH_V3_CUTOVER. Then RL-N17 by
+   research/referee_loop_20261207/epoch_v3/EPOCH_V3_OPENING_SPEC.md: disclosures from the actual diff -> STOP and
+   ask the owner -> Commit 1 (no cutover file) -> gates G-E3-1..6 -> Commit 2 by script.
+   RL-N4 (projection start): only with images from W u = b - r (no added operator application) and under the stop
+   RL-N16 found admissible. Kill: any VR1-B cell above 3 x P1 - that is VR2-A's failure reproduced.
 
-KNOWN RED AT THE BASE (do not "fix" by editing pinned files; do not count as your regression)
-- cargo test -p rodas5p-integrators: mol_cartesian_contracts c1, mol_reaction_contracts c7, mol_sphere_contracts c2
-  (spatial order below 1.9), ppsw1_6b_contracts g3 and ptsw2b_contracts h2 sentinels (stale hash of sequential.rs).
-- Allocation contracts need -- --test-threads=1: vigilode evo_wave04/06, integrators evo_wave01/02/03.
-- clippy -D warnings: 84 errors in rodas5p-integrators, 1 in rodas5p-krylov (pinned toolchain); vigilode is clean.
+C. PROMOTION GATE (RL-N18 -> RL-N11; OD-R3)
+   The draft is research/referee_loop_20261207/prereg/MASS_FAST_PROMOTION_GATE_PREREGISTRATION.md, status
+   DRAFT_NOT_FROZEN. RL-N18: when the owner has answered Q4-Q6, record the words, commit the corpus and reference
+   generators and the verdict script, enter their hashes, set FROZEN in one commit. Until then you may write the
+   generators and the verdict script, and you may not run the fast route on any confirmatory case.
+   RL-N11: run, let the script give the verdict, report every item and cell. A PASS changes nothing: solve.rs is
+   pinned and production_default_changed stays false. E1-E3 and the contract-test problems are calibration data.
+
+D. NEW RUNNER (RL-N12 -> RL-N1; OD-R4)
+   New directory and unit identity (names: Q7). Contract B1-B10 of PLAN.json: model cost per right-hand side and
+   per Jacobian measured and published for every case and ecosystem; f(y0), J(y0) parity to 1e-12; one definition
+   per counter (linear solves = the driver's solve count); registered explicit variants as L2_structured arms;
+   builders of every suite exported as a library; allocation mode covers the prepared sparse arm; the frozen
+   measurement contract (2 warm-ups, 7 repeats, rotation, one thread on a pinned core); host state with every
+   block; audit gates before and after by a reviewer that did not write the runner. The frozen arms rerun in the
+   new runner must reproduce their frozen states to 1e-12.
+
+E. HYGIENE AND BACKLOG
+   RL-N14: rodas5p-krylov clippy; one suite command under the unit discipline whose expected-red list is exactly
+   g3, h2 (historical label) and mol_cartesian c1, mol_reaction c7, mol_sphere c2 (MOL_R1_OPEN: immutable tests,
+   frozen thresholds, mol_r1_closed_by_epoch_v2 = false). CLAUDE.md: propose text, do not edit.
+   RL-N10, N6, N7, N8, N9, N3, N13, N15: as in PLAN.json, each with its prior results. RL-N8 adds an operator
+   outside the pinned mol tree and edits no existing mol file or test.
+
+STOP AND ASK THE OWNER
+- the Epoch-v3 acknowledgement; the freeze of the pre-registration; any Q1-Q9 you need answered;
+- any pinned path outside the Epoch-v3 scope; any default, gate or threshold; anything after a PASS of the gate;
+- a new dependency; removal or rename of a public item; a ledger row.
 
 STOP RULES
-- The same failure twice: stop retrying, record the blocker with the command and its output.
-- A pin check fails: revert your change to the pinned file; do not regenerate a pin.
-- A kill criterion is met: record the negative result with its numbers and close the node as N.
-- Anything that would change a default, a gate or the frozen benchmark: stop and ask.
+- The same failure twice: stop retrying; record the command and its output as a blocker.
+- A pin check fails outside the declared scope: revert your change. Never regenerate a pin.
+- A kill criterion is met: record the numbers, close the node as N. Nothing is tuned afterwards to rescue it.
+
+EXPECTED RED, WITH LABELS (not yours to fix, not your regression)
+- ppsw1_6b_contracts g3, ptsw2b_contracts h2: HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V2_20261206.
+- mol_cartesian_contracts c1, mol_reaction_contracts c7, mol_sphere_contracts c2: MOL_R1_OPEN.
+- Under RUST_TEST_THREADS=1 the allocation contracts (vigilode evo_wave04/06, integrators evo_wave01/02/03) pass.
+- clippy -D warnings: rodas5p-integrators 84 findings and rodas5p-krylov 1 on 1.94.1 (vigilode is clean).
 
 DELIVERABLE PER SESSION
-A commit on the research branch (message ends with the attribution lines your session provides), pushed, with the
-remote SHA read back; a RUN.json block with commands, counts, ratios, host state and the claim status of every
-statement; and a three-line summary: what changed, what the numbers are, what is still open.
+A commit on your research branch (the message ends with the attribution lines your session provides), pushed,
+the remote SHA read back; the RUN.json block (commands, counts, ratios, host state, claim status D/I/A/T/N/P/C/O
+of every statement); the filled validation rows; and three lines: what changed, what the numbers are, what is
+still open or waits for the owner.

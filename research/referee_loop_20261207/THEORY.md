@@ -271,3 +271,70 @@ with the 1D eigen-decompositions solves `(I/(hγ) − A) u = b` exactly in
 (tensor fast-diagonalization client for SBP4). **[O]** Whether the
 D2/D3 "bilinear interpolation parity bias" is entirely in the benchmark's
 reference projection (`mol_suite.rs`) was not re-derived here.
+
+---
+
+## Addendum, revision 2 (2026-12-07): prior results on T4 and T5, a probe, a correction
+
+Data: `data/vr1b_lineage_probe.jsonl`, `data/vr1b_lineage_probe_routed_kernels.jsonl`,
+`data/d7_matrix_free_decomposition_container.jsonl`. Numbers are recomputed by
+`verify_run.py` (`RUN.json`, `revision_2.headline`). Container, stable toolchain.
+
+**A1 [I] T4 was not new, and its precedent is negative.** VR2-A
+(`docs/vigilode_vr2a_current_w_projection_20261129`) built a start vector from completed
+stage solutions and their images under the current `W`, with every extra image and guard
+charged. Against P1 on the eight VR1-B problems it cut Arnoldi columns by 39.3% at about
+equal JVP totals, and it was rejected: same-tolerance errors reached 438–702 times P1's,
+on the nonnormal block and on the damped oscillators at `rtol = 1e-9`, with every local
+residual test passed. Its closing note asks that later work take the images from
+`W u = b − r`. The ledger rows on shared bases and current-W recycling (L-0106, L-0209,
+L-0315) are FAIL under their frozen rules; revision 1 cited L-0315's range without its
+verdict. T4's own evidence is a column count on one step; no global error was measured.
+Status of the projection start: **N** in the form VR2-A tested; **C** in the form of
+RL-N4 (images from the residual identity, under an admissible stop).
+
+**A2 [I] T5 restates a budget the repository already carries.** The matrix-free driver
+holds coupled WRMS stage targets with stage transfer constants and a nonnormality guard
+(`StageTargetPolicy`, ALG01–ALG06), and FRG transpose-weighted stage tolerances
+(`set_frg_current_w`, `frg_inner_budget.rs`, V03-N05/N11). Verdicts: `CoupledGuarded`
+within 1.5 times the dense twin on 29 of 31 cells, 37.1 and 4.4 times on vig1b-k20
+(L-0090, L-0093, FAIL); `CoupledGuarded2` 30 of 31, 4.18 times on one (L-0094, FAIL);
+V03-N11, 108 runs: baseline retained, no frozen performance candidate. The derivation of
+T5 stands [D]; what it does not have is a stopping rule that passes those cells.
+
+**A3 [T] The relative-factor control of revision 1 fails the registered rule.** On the
+VR1-B corpus (8 cases, 4 tolerances; end-state metric; dense twin with the Jacobian
+assembled from the JVP):
+
+| arm | cells above 1.5× twin | cells above 3× P1 | largest error/rtol | JVP total |
+|---|---:|---:|---:|---:|
+| S | 0 | 0 | 0.582 | 830,174 |
+| P1 | 2 | 0 | 0.582 | 164,026 |
+| factor 0.01 | 8 | 2 | 0.583 | 150,073 |
+| factor 0.1 | 16 | 8 | 0.629 | 145,880 |
+| factor 1 | 20 | 19 | 1.70 | 144,798 |
+
+S and P1 reproduce the VR1-B record (790,640 / 124,506 columns). P1's two cells are the
+known ones (stiff 22.3 and nonnormal 2.18 at 1e-9). Factor 0.01 adds six — the stiff
+diagonal case at 1e-3, 1e-5, 1e-7 (56.1, 5.67, 2.56), box2 at 1e-3 and 1e-5, allen at
+1e-3 — for 8.5% fewer JVPs in total. All of its errors are below `rtol`: the rule it
+breaks compares with the twin, and the stiff diagonal case is where the twin is far more
+accurate than asked (T5's remark on the missing `κ(W)`, now with the case that shows it).
+At the routed inner tolerance the coupled entry with strict kernels is P1 bit for bit on
+the 32 cells, and with reassociated kernels it exceeds 1.5 on the same two cells only
+(largest error ratio to P1: 1.13).
+
+**A4 [T] Where the D7 factor comes from** (`rtol = 1e-6`, container, minimum of 14
+samples): column test 4.65; reassociated kernels 1.55; loosened tolerance (0.01) 1.35.
+Column test and kernels at the routed tolerance: 7.24 over the shipped policy; with the
+loosening 9.80. The part that passes the registered rules no worse than P1 is the first
+two factors.
+
+**A5 [correction] The sweep's reference arm.** In T5, "routed = 1e-10" is wrong for the
+`rtol = 1e-4` rows: the reference arm `mfc=0.0001` ran `1e-8` there (clamp
+`[1e-10, 1e-3]`). The ratios quoted at 1e-4 (2.68, 6.60, 35.3) are against `1e-8`. The
+numbers in `RUN.json` are unchanged; their description was wrong.
+
+**Consequence.** The registered matrix-free variant is P1 with reassociated kernels at the
+routed tolerance (RL-N2). Whether any coupling of the inner tolerance can be admitted is
+the question of RL-N16, asked on the corpus where the earlier attempts failed.

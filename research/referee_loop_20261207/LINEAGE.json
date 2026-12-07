@@ -221,5 +221,116 @@
    "gap": "dense mass client only (RL-N10)"
   }
  ],
- "caveat": "File existence was checked at the head of this branch. The attribution of files to phases follows branch names and dates and was not re-derived commit by commit."
+ "caveat": "File existence was checked at the head of this branch. The attribution of files to phases follows branch names and dates and was not re-derived commit by commit.",
+ "revision_2_additions": {
+  "note": "Prior results that revision 1 did not cite. Found by keyword scan of research/LEDGER.jsonl (262 rows) and of docs/vigilode_vr*; the scan is not exhaustive.",
+  "units": [
+   {
+    "when": "2026-10-08..10",
+    "unit": "ALG01, ALG03, ALG04, ALG06 (research/alg0*_2026100*)",
+    "mathematics": "coupled WRMS stage target with stage transfer constants, nonnormality guard, production fallback",
+    "ported": "StageTargetPolicy::{ProjL2, L2Coupled, Coupled, CoupledGuarded, DupFix, CoupledGuarded2}, StageTargetOptions",
+    "verdict": "L-0090/L-0093 FAIL, L-0092 FAIL, L-0094 FAIL, L-0096/L-0097 PASS by the registered rule and not robust",
+    "bears_on": [
+     "RL-N5",
+     "RL-N16"
+    ]
+   },
+   {
+    "when": "2026-10-17",
+    "unit": "current-W recycling (ledger L-0106)",
+    "mathematics": "projection on images under the current W",
+    "ported": "current_w_projection.rs, set_g3_current_w",
+    "verdict": "FAIL on gate items 4-6",
+    "bears_on": [
+     "RL-N4",
+     "RL-N16"
+    ]
+   },
+   {
+    "when": "2026-11-04..17",
+    "unit": "shared Krylov basis (ledger L-0209, L-0315)",
+    "mathematics": "one basis for the eight solves of a step",
+    "ported": "rodas5p-krylov shared_basis, KrylovStageClient::shared_basis",
+    "verdict": "FAIL (both)",
+    "bears_on": [
+     "RL-N4"
+    ]
+   },
+   {
+    "when": "2026-11-23..24",
+    "unit": "production loop: mf_stage_solve, mf_adaptive (ledger L-0318, L-0325, L-0335)",
+    "mathematics": "residual test after every Arnoldi column; tolerance tied to the step tolerance in the stage client",
+    "ported": "MfStageSolvePolicy::{ColumnTested, ColumnTestedDoubling}, stage_clients/krylov.rs",
+    "verdict": "client PASS (0.10-0.15 of the instructions at matched achieved error); in-driver doubling policy FAIL by the budget rule",
+    "bears_on": [
+     "RL-N2",
+     "RL-N5",
+     "RL-N16"
+    ]
+   },
+   {
+    "when": "2026-11-29",
+    "unit": "VR1-B",
+    "mathematics": "P1 as strong comparator on eight visible problems, including a nonnormal block and damped oscillators",
+    "ported": "crates/vigilode/examples/vr1b_adaptive_baseline.rs, REFERENCES.json",
+    "verdict": "diagnostic; P1 not promoted; stiff 1e-9 above the 3x discriminator",
+    "bears_on": [
+     "RL-N2",
+     "RL-N16"
+    ]
+   },
+   {
+    "when": "2026-11-29",
+    "unit": "VR2-A",
+    "mathematics": "paired-image projection start from completed stage solutions",
+    "ported": "research opt-in; docs/vigilode_vr2a_current_w_projection_20261129",
+    "verdict": "scoped negative result",
+    "bears_on": [
+     "RL-N4"
+    ]
+   },
+   {
+    "when": "2026-11-29",
+    "unit": "VR3-B, VR3-C, VR3-D",
+    "mathematics": "exact W5(4) tables with a common shift",
+    "ported": "examples and offline tables",
+    "verdict": "negative payoff evidence",
+    "bears_on": [
+     "RL-N3"
+    ]
+   },
+   {
+    "when": "2026-11-29",
+    "unit": "VR3-E",
+    "mathematics": "peer-W modal mutations",
+    "ported": "examples",
+    "verdict": "negative payoff recorded",
+    "bears_on": [
+     "RL-N15"
+    ]
+   },
+   {
+    "when": "2026-11-30..12-05",
+    "unit": "V03-N05, N11, N13 (research/vigilode_v03)",
+    "mathematics": "transpose-weighted stage budget, inner forcing, native control",
+    "ported": "frg_inner_budget.rs, set_frg_current_w, frg_eta_weights",
+    "verdict": "qualified_limited; baseline retained; no frozen performance candidate",
+    "bears_on": [
+     "RL-N5",
+     "RL-N16"
+    ]
+   },
+   {
+    "when": "2026-11-23",
+    "unit": "thread-parallel Jacobian assembly (ledger L-0331)",
+    "mathematics": "coloured finite differences on worker threads",
+    "ported": "crates/rodas5p-integrators/src/parallel.rs",
+    "verdict": "FAIL by the strict rule (every qualifying problem at least 1.5)",
+    "bears_on": [
+     "RL-N13"
+    ]
+   }
+  ]
+ }
 }

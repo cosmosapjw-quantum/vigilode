@@ -234,5 +234,61 @@
   "no_wave07": true,
   "timing_authority": "diagnostic_only",
   "external_wins_substitute_for_G0": false
+ },
+ "revision_2": {
+  "date": "2026-12-07",
+  "verdict": "NOT_PRODUCTION (unchanged); release HOLD (unchanged)",
+  "relabels": [
+   {
+    "of": "V6",
+    "text": "The five allocation-contract binaries are single-thread tests by the project's own unit discipline (RUST_TEST_THREADS=1, 2026-12-06 owner-decisions unit). They pass under it. What remains of V6 is the lint debt, and that the commands of CLAUDE.md do not set the variable."
+   },
+   {
+    "of": "V7",
+    "text": "The two sentinel failures are not stale hashes to repair: g3 and h2 are preserved on purpose and carry the label HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V2_20261206 (owner decision OD-REL-EPOCH-V2-20261206; never PASS, never edited). The three method-of-lines r = 1 failures are the known open item MOL_R1_OPEN (mol_r1_closed_by_epoch_v2 = false; immutable tests with frozen thresholds)."
+   },
+   {
+    "of": "S3",
+    "text": "The transported budget is not a new proposal of this loop. It exists in the repository (frg_inner_budget.rs, the coupled stage targets of ALG01-ALG06, V03-N05/N11) with registered verdicts that are negative on nonnormal cells or retain the baseline. What this loop adds is the measurement on the benchmark's matrix-free case and on the VR1-B corpus."
+   }
+  ],
+  "bench_findings": [
+   {
+    "id": "RL-A9",
+    "title": "The tolerance-coupled matrix-free default fails the repository's registered accuracy rules",
+    "evidence": "data/vr1b_lineage_probe.jsonl (8 cases x 4 tolerances x 7 arms; S and P1 totals equal the VR1-B record: columns 790640 / 124506, JVP 830174 / 164026)",
+    "effect": "factor 0.01: 8 of 32 cells above 1.5 times the dense twin (P1: 2), worst 56.1 on the stiff diagonal case at rtol 1e-3; 2 cells above 3 times P1; every error below rtol (largest error/rtol 0.583). Factor 0.1: 16 cells. Factor 1: 20 cells, 2 errors above rtol.",
+    "status": "T"
+   },
+   {
+    "id": "RL-A10",
+    "title": "Where the D7 gain comes from",
+    "evidence": "data/d7_matrix_free_decomposition_container.jsonl (container, core 1, minimum of 14 samples, spread between passes at most 3.6%)",
+    "effect": "rtol 1e-6: shipped over column-tested 4.65; strict over reassociated kernels 1.55; routed over loosened (0.01) 1.35. The configuration that adds no failing cell on VR1-B (column test and kernels at the routed tolerance) is 7.24 times faster than shipped; with the loosened tolerance 9.80.",
+    "status": "T"
+   },
+   {
+    "id": "RL-A11",
+    "title": "Reference arm of the revision-1 sweep",
+    "evidence": "data/inner_tolerance_sweep.jsonl arm mfc=0.0001; clamp [1e-10, 1e-3]",
+    "effect": "inner tolerance 1e-10 at rtol 1e-6 and 1e-8, 1e-8 at rtol 1e-4; the ratios at 1e-4 are against 1e-8, not against the routed run",
+    "status": "T"
+   },
+   {
+    "id": "RL-A12",
+    "title": "Lineage omitted in revision 1",
+    "evidence": "ledger L-0090, L-0093, L-0094, L-0096, L-0097, L-0106, L-0209, L-0315, L-0318, L-0325, L-0335; docs/vigilode_vr1b, vr2a; research/vigilode_v03/N11, N13",
+    "effect": "RL-N4 and RL-N5 repeated constructions that already have registered verdicts; LINEAGE.json revision_2_additions lists them",
+    "status": "I"
+   }
+  ],
+  "failure_map_updates": [
+   {
+    "failure": "D7/D6 matrix-free arms",
+    "revision_1_after": "D7 8.4-14.4x faster than routed (coupled tolerance and kernels)",
+    "revision_2_after": "D7 7.24x (container) with the configuration that passes the registered rules no worse than P1; the 8.4x (owner host) and 9.80x (container) figures need the loosened tolerance, which fails them",
+    "state": "IMPROVED_STILL_LOSS"
+   }
+  ]
  }
 }

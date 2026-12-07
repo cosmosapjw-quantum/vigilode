@@ -11,6 +11,11 @@ description = "Follow-up arms for the frozen VIGILODE-ADV-BENCH-20261206 cases (
 name = "referee_bench"
 path = "src/main.rs"
 
+# Handoff revision 2: the tolerance-coupled matrix-free route on the VR1-B corpus.
+[[bin]]
+name = "vr1b_lineage_probe"
+path = "src/bin/vr1b_lineage_probe.rs"
+
 [dependencies]
 adv_runner = { package = "vigilode-adv-v03-exp2-runner", path = "../../adversarial_v03_exp2/rust_runner" }
 vigilode = { path = "../../../crates/vigilode", features = ["polynomial-events", "structured"] }

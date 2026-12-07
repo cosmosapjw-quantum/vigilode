@@ -216,5 +216,129 @@
   "MOL (D1-D5) re-measurement: builders are private to the frozen runner (RL-N12)",
   "quiet-host timing (RL-N1)",
   "threads (RL-N13)"
- ]
+ ],
+ "revision_2": {
+  "date": "2026-12-07",
+  "request": "Owner decisions on OD-R1..OD-R4 (register; new epoch; pre-register; new benchmark runner) and the instruction to revise the handoff accordingly.",
+  "handoff_base": "b49d3ef3a79255e15aefcd6f172e5eeeeafbad09",
+  "solver_source_changed": false,
+  "what_changed": [
+   "OWNER_DECISIONS_20261207.json (new)",
+   "PLAN.json revision 2",
+   "handoff_r2/{CODE_TASK,SCIENTIFIC_CONTRACT,VALIDATION_MATRIX,OPEN_QUESTIONS}.md (new)",
+   "prereg/MASS_FAST_PROMOTION_GATE_PREREGISTRATION.md and .json (new, draft)",
+   "epoch_v3/EPOCH_V3_OPENING_SPEC.md (new)",
+   "CODING_AGENT_PROMPT.txt revision 2",
+   "AUDIT.json revision_2, LINEAGE.json revision_2_additions, THEORY.md addendum, REPORT_KO.md section 7",
+   "benchmarks/referee_20261207/runner: new binary vr1b_lineage_probe",
+   "data: three new files",
+   "verify_run.py: revision-2 checks"
+  ],
+  "headline": {
+   "vr1b_cells": 32,
+   "vr1b_all_runs_ok": true,
+   "vr1b_probe": {
+    "S": {
+     "cells_above_1.5x_dense_twin": 0,
+     "max_error_over_dense_twin": 1.0143304413616656,
+     "cells_above_3x_p1": 0,
+     "max_error_over_rtol": 0.5817045321367695,
+     "max_attempts_over_p1": 1.005952380952381,
+     "jvp_total": 830174
+    },
+    "P1": {
+     "cells_above_1.5x_dense_twin": 2,
+     "max_error_over_dense_twin": 22.27909846460704,
+     "cells_above_3x_p1": 0,
+     "max_error_over_rtol": 0.5817045238581914,
+     "max_attempts_over_p1": 1.0,
+     "jvp_total": 164026
+    },
+    "mfc=0.01": {
+     "cells_above_1.5x_dense_twin": 8,
+     "max_error_over_dense_twin": 56.14898130043424,
+     "cells_above_3x_p1": 2,
+     "max_error_over_rtol": 0.5833320865203917,
+     "max_attempts_over_p1": 1.0,
+     "jvp_total": 150073
+    },
+    "mfc=0.1": {
+     "cells_above_1.5x_dense_twin": 16,
+     "max_error_over_dense_twin": 485.34839263065106,
+     "cells_above_3x_p1": 8,
+     "max_error_over_rtol": 0.6294133776415289,
+     "max_attempts_over_p1": 1.3076923076923077,
+     "jvp_total": 145880
+    },
+    "mfc=1": {
+     "cells_above_1.5x_dense_twin": 20,
+     "max_error_over_dense_twin": 4400.89963366587,
+     "cells_above_3x_p1": 19,
+     "max_error_over_rtol": 1.6969790809955476,
+     "max_attempts_over_p1": 3.642857142857143,
+     "jvp_total": 144798
+    },
+    "mfcs=0.01": {
+     "cells_above_1.5x_dense_twin": 8,
+     "max_error_over_dense_twin": 50.986438613018116,
+     "cells_above_3x_p1": 2,
+     "max_error_over_rtol": 0.5833320865171207,
+     "max_attempts_over_p1": 1.0,
+     "jvp_total": 150090
+    }
+   },
+   "vr1b_mfc_0.01_median_jvp_over_p1_by_rtol": {
+    "1e-09": 1.0,
+    "1e-07": 0.9432242652850278,
+    "1e-05": 0.7543238814898992,
+    "0.001": 0.5800615726055915
+   },
+   "vr1b_routed_kernels": {
+    "strict_coupled_entry_identical_to_p1": true,
+    "p1_cells_above_1.5x_dense_twin": 2,
+    "fast_kernel_cells_above_1.5x_dense_twin": 2,
+    "fast_kernels_fail_the_same_cells_as_p1": true,
+    "fast_kernel_max_error_over_p1": 1.1298840912876602,
+    "fast_kernel_cells_above_3x_p1": 0,
+    "p1_jvp_total": 164026,
+    "fast_kernel_jvp_total": 163999
+   },
+   "d7_decomposition_container": {
+    "shipped_over_p1_strict@1e-06": 4.646580004791353,
+    "p1_strict_over_p1_fast_kernels@1e-06": 1.5542651016368676,
+    "p1_fast_routed_over_coupled_0.01@1e-06": 1.3542056442913317,
+    "shipped_over_p1_fast_routed@1e-06": 7.237530391551832,
+    "shipped_over_coupled_0.01@1e-06": 9.801104506969542,
+    "p1_strict_over_p1_fast_kernels@0.0001": 1.6301185126059419,
+    "p1_fast_routed_over_coupled_0.01@0.0001": 2.2173227412308836,
+    "p1_strict_over_p1_fast_kernels@1e-08": 1.4733029963263595
+   }
+  },
+  "headline_notes": {
+   "vr1b_probe": "8 VR1-B cases x 4 tolerances; end-state metric max |y - ref| / (1 + |ref|); dense twin = Rodas5p::solve with the Jacobian assembled from the JVP; S and P1 counters equal the VR1-B record (columns 790640 / 124506, JVP 830174 / 164026)",
+   "d7_decomposition_container": "container (2 cores, stable toolchain), core 1, two passes of 7 repeats, minimum of 14 samples; diagnostic timing; the owner-host figures of revision 1 (5.03 and 8.42) are not replaced",
+   "inner_tolerance_at_factor_0.01": "1e-5, 1e-7, 1e-9 and 1e-10 at rtol 1e-3, 1e-5, 1e-7 and 1e-9 (clamp [1e-10, 1e-3])"
+  },
+  "commands": [
+   "cd benchmarks/referee_20261207/runner && RUSTUP_TOOLCHAIN=stable cargo build --profile measurement --offline --bin vr1b_lineage_probe",
+   "taskset -c 1 target/measurement/vr1b_lineage_probe docs/vigilode_vr1b_adaptive_krylov_20261129/REFERENCES.json > data/vr1b_lineage_probe.jsonl",
+   "taskset -c 1 target/measurement/vr1b_lineage_probe <REFERENCES.json> dense P1 mfcs=1e-8 mfc=1e-8 > data/vr1b_lineage_probe_routed_kernels.jsonl",
+   "taskset -c 1 target/measurement/referee_bench --fixtures <spec_fixtures.json> --references <REFERENCES.json> --warmups 2 --repeats 7 D7_adr_2d_mf_n4096:{mf_shipped,mf_tested,mfc_strict=1e-6,mfc=1e-6,mfc=0.01}:1e-6 ... (two passes)"
+  ],
+  "corrections_to_revision_1": [
+   "THEORY.md T5 and RUN.json headline_notes: the sweep's reference arm is the routed inner tolerance only at rtol 1e-6 and 1e-8.",
+   "THEORY.md T4: the ledger row cited for shared bases (L-0315) is a FAIL under its frozen rule; VR2-A is the direct precedent and was not cited.",
+   "not_done: 'projection starts' and 'transported-residual stop' exist in the repository as opt-ins with registered verdicts; what is not done is their evaluation on the benchmark's cases (RL-N16).",
+   "AUDIT.json V6, V7, S3: relabelled in AUDIT.json revision_2."
+  ],
+  "validation": {
+   "toolchain": "container, stable (the pinned 1.94.1 is not installable there); no solver source changed in this revision",
+   "independent_review": "not performed by a separate agent"
+  },
+  "data_files": {
+   "data/vr1b_lineage_probe.jsonl": "3256a605c58395648be324248a216d72b89e6228cf061dd83e4ed1e842d8222e",
+   "data/vr1b_lineage_probe_routed_kernels.jsonl": "8562dabd6ab8d72066516b4228798fa9297037b39e9bc918f6a42f026f380c02",
+   "data/d7_matrix_free_decomposition_container.jsonl": "a3f6b60e30f22de55619f70f7f584589d3b7b4b07812106eb7ccbc89057a4755"
+  }
+ }
 }

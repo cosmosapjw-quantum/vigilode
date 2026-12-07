@@ -1,0 +1,171 @@
+{
+ "schema": "vigilode.referee-loop-20261207.owner-decisions.v1",
+ "unit": "VIGILODE-REFEREE-LOOP-20261207",
+ "decision_date": "2026-12-07",
+ "timezone": "Asia/Seoul",
+ "message_time_as_recorded_in_the_session": "17:25",
+ "utterance_verbatim": "1. 등록\n2. 새 epoch 개시\n3. 사전 등록\n4. 새 벤치마크 실행기 작성\n\n\n이를 반영해서 handoff을 수정해줘.",
+ "questions_source": "PLAN.json revision 1 (commit b49d3ef3), owner_decisions OD-R1..OD-R4",
+ "governance": {
+  "official_release": "HOLD",
+  "original_G0_achieved": false,
+  "production_default_changed": false,
+  "no_wave07": true,
+  "timing_authority": "diagnostic_only",
+  "external_wins_substitute_for_G0": false
+ },
+ "invariants_reaffirmed": {
+  "vr2a_no_repin_preserved": true,
+  "legacy_g3_h2_modified": false,
+  "epoch_v2_artifacts_modified": false,
+  "frozen_benchmark_modified": false,
+  "official_tag_or_release_created": false,
+  "release_posture": "HOLD"
+ },
+ "decisions": [
+  {
+   "id": "OD-R1",
+   "question": "Register the three opt-in routes (mass-fast, sparse-dense, mf-coupled) as RODAS5P route variants of MethodRegistry?",
+   "default_before": "no change",
+   "answer_verbatim": "등록",
+   "reading": "Register the three routes as route variants of the RODAS5P registry entry.",
+   "authorizes": [
+    "new route variants of the RODAS5P catalog entry, reachable through the single front door by an explicit request",
+    "updating unpinned catalog tests in the same change"
+   ],
+   "does_not_authorize": [
+    "any change of Rodas5p::solve, Rodas5p::capabilities, MethodChoice::General or MethodChoice::Auto results",
+    "a qualification label above implemented-unqualified",
+    "editing a pinned file"
+   ],
+   "conditions_added_by_the_handoff": [
+    {
+     "condition": "The matrix-free variant is registered as the column-tested policy with the reassociated kernels at the routed inner tolerance. The loosened inner tolerance (inner_rtol_factor) is not part of the registered configuration, and MfCoupledOptions::default() must stop loosening before registration.",
+     "evidence": "data/vr1b_lineage_probe.jsonl, data/vr1b_lineage_probe_routed_kernels.jsonl; RUN.json revision_2.headline",
+     "owner_question": "Q1"
+    }
+   ],
+   "plan_nodes": [
+    "RL-N2"
+   ]
+  },
+  {
+   "id": "OD-R2",
+   "question": "Open a new source epoch to edit the pinned matrix-free driver, or add a parallel driver file for the transported-residual stop?",
+   "default_before": "parallel driver file",
+   "answer_verbatim": "새 epoch 개시",
+   "reading": "Changes to crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs go through a new source epoch (Epoch v3) and not through a parallel driver file.",
+   "formal_epoch_decision_id": "OD-REL-EPOCH-V3-20261207",
+   "precedent": "research/vigilode_release/20261206_owner_decisions/source_pins/EPOCH_V2_DERIVATION_AND_GATES_KO.md (OD-REL-EPOCH-V2-20261206, DUAL_EPOCH_V2_OPTION_A)",
+   "authorizes": [
+    "a candidate branch on which the matrix-free driver differs from its Epoch-v2 pin",
+    "preparing the Epoch-v3 opening package of epoch_v3/EPOCH_V3_OPENING_SPEC.md"
+   ],
+   "does_not_authorize": [
+    "the cutover itself: it needs the owner's acknowledgement of the per-file non-equivalence disclosures of the actual diff, which does not exist yet",
+    "editing, re-pinning, ignoring, renaming or deleting any Epoch-v1 or Epoch-v2 artefact or sentinel",
+    "any pinned file other than the declared scope"
+   ],
+   "conditions_added_by_the_handoff": [
+    {
+     "condition": "The epoch is opened only for a concrete driver delta. Node RL-N16 first evaluates the stage targets and projections that already exist inside the driver as opt-ins; if it finds no delta that passes the registered accuracy rules, no epoch is opened and the outcome is recorded as a negative result.",
+     "evidence": "the driver already holds StageTargetPolicy::{L2Coupled, Coupled, CoupledGuarded, CoupledGuarded2}, set_frg_current_w (transpose-weighted stage tolerances) and set_g3_current_w (current-W projection); ledger L-0090, L-0093, L-0094 (FAIL), L-0096/L-0097 (PASS, not robust), L-0106 (FAIL); research/vigilode_v03/N11 (baseline retained); docs/vigilode_vr2a_current_w_projection_20261129 (scoped negative)",
+     "owner_question": "Q2"
+    }
+   ],
+   "plan_nodes": [
+    "RL-N16",
+    "RL-N5",
+    "RL-N4",
+    "RL-N17"
+   ]
+  },
+  {
+   "id": "OD-R3",
+   "question": "Pre-register a gate for promoting the fast mass route to the default mass route?",
+   "default_before": "no promotion",
+   "answer_verbatim": "사전 등록",
+   "reading": "Pre-register the promotion gate. The promotion itself is not decided.",
+   "authorizes": [
+    "writing and freezing the pre-registration of prereg/MASS_FAST_PROMOTION_GATE_PREREGISTRATION.md",
+    "running the gate once the pre-registration is frozen"
+   ],
+   "does_not_authorize": [
+    "changing the default mass route (crates/vigilode/src/solve.rs is pinned; production_default_changed stays false)",
+    "any gate run before the freeze",
+    "filling a TBD of the pre-registration without the owner"
+   ],
+   "conditions_added_by_the_handoff": [
+    {
+     "condition": "The data already seen (E1-E3 at six tolerances, the ten contract-test problems) is calibration data and is excluded from the verdict; the confirmatory corpus is declared before any run on it.",
+     "evidence": "docs/HOLDOUT_HYGIENE.md rules 1, 2 and 4",
+     "owner_question": "Q4"
+    }
+   ],
+   "plan_nodes": [
+    "RL-N18",
+    "RL-N11"
+   ]
+  },
+  {
+   "id": "OD-R4",
+   "question": "Adopt a second benchmark identity with cost-equivalent models and corrected counters?",
+   "default_before": "yes, as a new identity; the frozen one is untouched",
+   "answer_verbatim": "새 벤치마크 실행기 작성",
+   "reading": "Write a new benchmark runner under a new identity. The frozen runner and its evidence stay byte-identical.",
+   "authorizes": [
+    "a new runner directory and a new unit identity with its own protocol manifest",
+    "reading the frozen fixtures and references"
+   ],
+   "does_not_authorize": [
+    "any edit under benchmarks/adversarial_v03_exp2, research/vigilode_release/20261206_adversarial_bench or crates/vigilode-bench",
+    "replacing or re-labelling the frozen campaign's results",
+    "a timing authority other than diagnostic_only"
+   ],
+   "conditions_added_by_the_handoff": [],
+   "plan_nodes": [
+    "RL-N12",
+    "RL-N1"
+   ]
+  }
+ ],
+ "facts_found_while_writing_the_handoff": [
+  {
+   "id": "F1",
+   "fact": "The pinned matrix-free driver already contains, as opt-ins, coupled WRMS stage targets with stage transfer constants and a nonnormality guard (ALG01, ALG03, ALG04, ALG06), FRG transpose-weighted stage tolerances and two current-W projections. Their registered verdicts are FAIL or not robust on nonnormal cells; V03-N11 retained the baseline.",
+   "bears_on": [
+    "OD-R2",
+    "RL-N4",
+    "RL-N5"
+   ],
+   "missing_from_revision_1": true
+  },
+  {
+   "id": "F2",
+   "fact": "VR2-A measured a projection start from completed stage solutions: 39.3% fewer Arnoldi columns, and same-tolerance errors up to 438-702 times those of P1 on the nonnormal and oscillator cases. Revision 1 proposed the same idea (RL-N4) from a one-step column count without citing it.",
+   "bears_on": [
+    "RL-N4"
+   ],
+   "missing_from_revision_1": true
+  },
+  {
+   "id": "F3",
+   "fact": "On the VR1-B corpus (32 cells) the tolerance-coupled route at its shipped default factor 0.01 exceeds 1.5 times the dense twin's error on 8 cells (P1: 2) and 3 times P1's error on 2 cells, with every error below rtol; at the routed inner tolerance the reassociated kernels add no cell to P1's two.",
+   "bears_on": [
+    "OD-R1",
+    "RL-N2"
+   ],
+   "missing_from_revision_1": true
+  },
+  {
+   "id": "F4",
+   "fact": "The reference arm of the inner-tolerance sweep of revision 1 (mfc=0.0001) ran the routed inner tolerance 1e-10 at rtol 1e-6 and 1e-8 only; at rtol 1e-4 its inner tolerance was 1e-8. The words 'routed = 1e-10' in THEORY.md T5 are wrong for the 1e-4 rows.",
+   "bears_on": [
+    "THEORY.md T5",
+    "RUN.json headline.inner_tolerance_sweep"
+   ],
+   "missing_from_revision_1": true
+  }
+ ],
+ "open_questions": "handoff_r2/OPEN_QUESTIONS.md"
+}

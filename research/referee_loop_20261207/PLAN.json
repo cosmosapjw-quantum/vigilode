@@ -1,5 +1,10 @@
 {
- "schema": "vigilode.referee-loop-20261207.plan.v1",
+ "schema": "vigilode.referee-loop-20261207.plan.v2",
+ "revision": 2,
+ "supersedes": {
+  "revision": 1,
+  "commit": "b49d3ef3a79255e15aefcd6f172e5eeeeafbad09"
+ },
  "base_sha": "6cbc2788e7975228a86835b4252b83546630dccd",
  "branch": "research/vigilode-referee-loop-20261207",
  "governance": {
@@ -10,18 +15,36 @@
   "timing_authority": "diagnostic_only",
   "external_wins_substitute_for_G0": false
  },
+ "changelog": [
+  "Owner decisions of 2026-12-07 recorded (OWNER_DECISIONS_20261207.json): OD-R1 register, OD-R2 new epoch, OD-R3 pre-register, OD-R4 new benchmark runner.",
+  "RL-N2 rewritten: explicit-only variants; the matrix-free variant is the column-tested policy with reassociated kernels at the routed inner tolerance (VR1-B probe).",
+  "RL-N4 and RL-N5 rewritten against the repository's prior results (VR2-A, ALG01-ALG06, V03-N11); both now follow RL-N16.",
+  "RL-N11 acceptance withdrawn and replaced by a pre-registration draft; RL-N18 added for its freeze.",
+  "RL-N12 rewritten as a new runner under a new identity.",
+  "RL-N14 rewritten: the red list carries the official labels; the allocation contracts are a protocol matter.",
+  "RL-N16 (evaluation of existing in-driver opt-ins) and RL-N17 (Epoch-v3 cutover) added.",
+  "Every node states where each of its thresholds comes from and which prior results bear on it. A threshold of class UNGROUNDED or ANALOGY is provisional: its node cannot report a PASS before the owner confirms or replaces the number.",
+  "RL-N13: single threshold 1.5 (ledger L-0331 rule) instead of 2 with a kill at 1.5."
+ ],
  "constraints": [
-  "Do not edit hash-pinned files (epoch_v2_source_baseline_contracts, verify_immutable_pins.py) or the frozen benchmark tree benchmarks/adversarial_v03_exp2 and research/vigilode_release/20261206_adversarial_bench.",
-  "No default route, threshold or G0 gate changes; no wave07; no tags or releases.",
-  "Every new behaviour is opt-in and leaves default arithmetic bit for bit.",
-  "Timing is diagnostic; quote same-process ratios and the host state.",
-  "research/LEDGER.jsonl is append-only through the DESIGN.md 13.2 script."
+  "Pinned sets (Epoch v2): the 16 lineage files and the 104 crates/** delta files of research/vigilode_release/20261206_owner_decisions/source_pins/SELECTED_EPOCH_V2_BASELINE.json, and the 38 immutable files of research/vigilode_release/20261206_owner_decisions/BASELINE_IDENTITY.json. They stay byte-identical. The only exception is the Epoch-v3 scope on the candidate branch of RL-N5 and after the cutover of RL-N17.",
+  "The g3 and h2 sentinels and every Epoch-v1 and Epoch-v2 artefact are never edited, re-pinned, ignored, renamed or deleted, and g3/h2 are reported as HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V2_20261206, never as PASS.",
+  "Frozen and read-only: benchmarks/adversarial_v03_exp2, research/vigilode_release/20261206_adversarial_bench, crates/vigilode-bench.",
+  "No default route, threshold or G0 gate changes; no wave07; no tags or releases. Registration is not promotion.",
+  "Every new behaviour is opt-in and leaves default arithmetic bit for bit, and a test says so.",
+  "Before a node's first measured run: a lineage scan (research/LEDGER.jsonl and docs/ by the node's keywords) and a PREREGISTRATION.md that cites the prior verdicts and fixes every threshold with its source. Numbers without a source stay TBD and go to the owner.",
+  "Timing is diagnostic; quote same-process ratios with the host state. Cost claims that are to count use instruction units (WorkModel V2) or the paired design of docs/TIMING_DESIGN_CONTRACT.md.",
+  "research/LEDGER.jsonl is append-only through the DESIGN.md 13.2 script.",
+  "Unit discipline for suite runs: rustc/cargo 1.94.1, --locked, CARGO_BUILD_JOBS=2, RUST_TEST_THREADS=1, RAYON_NUM_THREADS=1."
  ],
  "owner_decisions": [
   {
    "id": "OD-R1",
    "question": "Register the three opt-in routes (mass-fast, sparse-dense, mf-coupled) as RODAS5P route variants of MethodRegistry?",
    "default": "no change",
+   "decision": "등록",
+   "decided": "2026-12-07",
+   "record": "OWNER_DECISIONS_20261207.json",
    "unblocks": [
     "RL-N2"
    ]
@@ -30,15 +53,25 @@
    "id": "OD-R2",
    "question": "Open a new source epoch to edit the pinned matrix-free driver, or add a parallel driver file for the transported-residual stop?",
    "default": "parallel driver file",
+   "decision": "새 epoch 개시",
+   "decided": "2026-12-07",
+   "record": "OWNER_DECISIONS_20261207.json",
    "unblocks": [
-    "RL-N5"
+    "RL-N16",
+    "RL-N5",
+    "RL-N4",
+    "RL-N17"
    ]
   },
   {
    "id": "OD-R3",
    "question": "Pre-register a gate for promoting the fast mass route to the default mass route?",
    "default": "no promotion",
+   "decision": "사전 등록",
+   "decided": "2026-12-07",
+   "record": "OWNER_DECISIONS_20261207.json",
    "unblocks": [
+    "RL-N18",
     "RL-N11"
    ]
   },
@@ -46,9 +79,35 @@
    "id": "OD-R4",
    "question": "Adopt a second benchmark identity with cost-equivalent models and corrected counters?",
    "default": "yes, as a new identity; the frozen one is untouched",
+   "decision": "새 벤치마크 실행기 작성",
+   "decided": "2026-12-07",
+   "record": "OWNER_DECISIONS_20261207.json",
    "unblocks": [
-    "RL-N12"
+    "RL-N12",
+    "RL-N1"
    ]
+  }
+ ],
+ "known_defects_of_revision_1": [
+  {
+   "id": "D-R2-1",
+   "defect": "MfCoupledOptions::default() loosens the inner tolerance to 0.01 rtol. On the VR1-B corpus that puts 8 of 32 cells above 1.5 times the dense twin (the column-tested policy: 2) and 2 above 3 times P1.",
+   "fix": "first step of RL-N2 (contract C6)"
+  },
+  {
+   "id": "D-R2-2",
+   "defect": "RL-N4 and RL-N5 were proposed without the repository's prior results on the same constructions.",
+   "fix": "rewritten here; RL-N16 added"
+  },
+  {
+   "id": "D-R2-3",
+   "defect": "THEORY.md T5 calls the sweep's reference arm 'routed = 1e-10'; at rtol 1e-4 it ran 1e-8.",
+   "fix": "THEORY.md addendum; the numbers of RUN.json are unchanged because the verifier always used that arm"
+  },
+  {
+   "id": "D-R2-4",
+   "defect": "RL-N11 acceptance used a threshold chosen after seeing the data and a step-count condition the data already contradicts.",
+   "fix": "withdrawn; pre-registration draft"
   }
  ],
  "nodes": [
@@ -56,27 +115,100 @@
    "id": "RL-N1",
    "title": "Quiet-host re-measurement of the follow-up arms",
    "type": "measurement",
-   "depends": [],
+   "depends": [
+    "RL-N12"
+   ],
    "commands": [
     "cd benchmarks/referee_20261207/runner && cargo build --profile measurement --offline",
     "taskset -c 2 target/measurement/referee_bench --fixtures <spec_fixtures.json> --references <REFERENCES.json> CASE:ARM:RTOL ..."
    ],
    "acceptance": "load average < 0.5 and the SMT sibling idle; frozen arms within 5% of the frozen record before any follow-up arm is quoted",
-   "kill": "none"
+   "kill": "none",
+   "note": "Runs on the new runner of RL-N12 so that the corrected counters and the model-cost table are in the record.",
+   "prior_results": [],
+   "threshold_basis": [
+    {
+     "what": "host load before a quoted run",
+     "value": "< 0.5",
+     "class": "UNGROUNDED",
+     "ref": "revision 1 proposal",
+     "question": "Q8"
+    },
+    {
+     "what": "frozen arms reproduce the frozen record",
+     "value": "within 5%",
+     "class": "UNGROUNDED",
+     "ref": "revision 1 proposal",
+     "question": "Q8"
+    }
+   ],
+   "changed_in_revision_2": true,
+   "status": "READY"
   },
   {
    "id": "RL-N2",
-   "title": "Registry route variants with fallback for the opt-in routes",
+   "title": "Register the three opt-in routes as explicit-only RODAS5P route variants",
    "type": "code",
    "depends": [
     "OD-R1"
    ],
+   "status": "READY",
    "files": [
     "crates/vigilode/src/selection/frontend.rs",
-    "crates/vigilode/src/selection.rs"
+    "crates/vigilode/src/selection.rs",
+    "crates/vigilode/src/capabilities.rs",
+    "crates/vigilode/src/unified/mod.rs",
+    "crates/vigilode/src/mf_coupled.rs",
+    "crates/vigilode/tests/unified_frontend_contracts.rs (label list)"
    ],
-   "acceptance": "MethodChoice::Auto reaches mass-fast for a mass problem with an explicit Jacobian and falls back with a typed reason otherwise; catalog tests updated in the same change; bitwise equality of each adapter with its direct call",
-   "kill": "a pinned catalog test cannot be satisfied without editing a pinned file"
+   "contract": [
+    "C1 explicit only: each variant runs on an explicit request through the single front door; under a ranking it is refused with the reason the sparse-direct variant uses today (ExplicitChoiceOnly).",
+    "C2 defaults untouched: Rodas5p::solve, Rodas5p::capabilities, MethodChoice::General and MethodChoice::Auto return bit-identical plans and solutions on the existing catalog and golden corpus.",
+    "C3 truthful catalog: the executed route of every solution maps to a variant whose support flags cover what the problem used (mass, dense output, events); the run record names the driver, the stage client and the entry point.",
+    "C4 typed fallback: a refusal is returned as its typed reason (MassFastRefusal, Unsupported); where the caller asked for a fallback the shipped route runs and the reason is in the solution.",
+    "C5 adapter parity: each registered variant returns the states and counters of its direct VigilODE::solve_* entry bit for bit.",
+    "C6 matrix-free configuration: column-tested policy, reassociated kernels, routed inner tolerance. MfCoupledOptions::default() no longer loosens the inner tolerance; inner_rtol_factor stays an explicit research parameter whose documentation carries the VR1-B envelope.",
+    "C7 label: implemented-unqualified; the catalog notes carry the known envelope (the two VR1-B cells of the column-tested policy at rtol 1e-9; ledger L-0335)."
+   ],
+   "acceptance": "tests for C1-C7; the label-list test updated in the same change; on the VR1-B corpus the registered matrix-free configuration has no cell above 1.5 times the dense twin beyond the column-tested policy's two and none above 3 times P1; no pinned file edited",
+   "kill": "a pinned file would have to change (for example an exhaustive in-crate match on DriverWork in solve.rs): stop and report; the epoch scope of OD-R2 does not cover it",
+   "prior_results": [
+    {
+     "ref": "crates/vigilode/src/capabilities.rs FacadeRoute::SparseDirect",
+     "verdict": "precedent",
+     "relevance": "an opt-in variant that no capability query answers"
+    },
+    {
+     "ref": "docs/vigilode_vr1b_adaptive_krylov_20261129/REPORT_KO.md",
+     "verdict": "P1 strong comparator, not promoted",
+     "relevance": "the column-tested policy's envelope"
+    },
+    {
+     "ref": "ledger L-0335",
+     "verdict": "FAIL",
+     "relevance": "the doubling variant fails the budget rule; it is not registered"
+    },
+    {
+     "ref": "data/vr1b_lineage_probe.jsonl",
+     "verdict": "T",
+     "relevance": "factor 0.01: 8 cells above 1.5 times the dense twin; routed tolerance with reassociated kernels: the same 2 cells as P1"
+    }
+   ],
+   "threshold_basis": [
+    {
+     "what": "error against the dense twin, every cell",
+     "value": "<= 1.5",
+     "class": "REPO_PRECEDENT",
+     "ref": "ledger L-0090/L-0093/L-0094 (ALG01, ALG04 registered rule)"
+    },
+    {
+     "what": "same-tolerance error against P1, every cell",
+     "value": "<= 3",
+     "class": "REPO_PRECEDENT",
+     "ref": "docs/vigilode_vr2a_current_w_projection_20261129/PREREGISTRATION.md"
+    }
+   ],
+   "changed_in_revision_2": true
   },
   {
    "id": "RL-N3",
@@ -88,32 +220,209 @@
     "crates/vigilode/src/ (new facade module)"
    ],
    "acceptance": "C4-C6 reuse lens within 1.25x of the best external arm on at least 4 of 6 cells at equal error; order verified on Prothero-Robinson and on a lagged Jacobian",
-   "kill": "W-order < 3 in the lagged test, or more than 2x the factorizations of FBDF"
+   "kill": "W-order < 3 in the lagged test, or more than 2x the factorizations of FBDF",
+   "prior_results": [
+    {
+     "ref": "ledger L-0141",
+     "verdict": "FAIL",
+     "relevance": "lagging the factorization inside RODAS5P (B1 family closed)"
+    },
+    {
+     "ref": "docs/vigilode_vr3b_offline_w5_tableau_20261129, vr3c, vr3d",
+     "verdict": "W5(4) tables constructed; negative payoff evidence in VR3-D",
+     "relevance": "order-5 W-methods with 10-13 stages did not pay; RL-N3 is about low-stage W-methods or BDF reuse and must say why its cost model differs"
+    }
+   ],
+   "threshold_basis": [
+    {
+     "what": "matched-error ratio",
+     "value": "<= 1.25",
+     "class": "REPO_PRECEDENT",
+     "ref": "research/vigilode_release/20261206_adversarial_bench/PROTOCOL_MANIFEST.json measurement_contract.lens_a_max_err_ratio"
+    },
+    {
+     "what": "cells that must meet the lens",
+     "value": "4 of 6",
+     "class": "UNGROUNDED",
+     "ref": "revision 1 proposal",
+     "question": "Q9"
+    },
+    {
+     "what": "kill: factorizations against FBDF",
+     "value": "2x",
+     "class": "UNGROUNDED",
+     "ref": "revision 1 proposal",
+     "question": "Q9"
+    }
+   ],
+   "changed_in_revision_2": false,
+   "status": "READY"
   },
   {
    "id": "RL-N4",
-   "title": "Projection start (Fischer) and stage-2 identity start in the Krylov crate",
-   "type": "code",
-   "depends": [],
-   "files": [
-    "crates/rodas5p-krylov/src/ (new module)"
+   "title": "Projection start from residual-derived images, and the stage-2 identity start",
+   "type": "research+code",
+   "depends": [
+    "RL-N16"
    ],
-   "acceptance": "D7 Arnoldi columns per step -20% at equal end-point error (theory experiment: -21..-37%); default arithmetic unchanged without the option",
-   "kill": "less than 10% on D7 and C3"
+   "status": "CONDITIONAL",
+   "files": [
+    "crates/rodas5p-integrators/src/current_w_projection.rs (unpinned)",
+    "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs (only inside the Epoch-v3 scope, RL-N17)"
+   ],
+   "contract": [
+    "Images of earlier stage solutions come from the identity W u = b - r with the true residual the solve already computed; no operator application is added per stage solve.",
+    "The start vector changes the direction of the remaining algebraic error; the stop must therefore be the one RL-N16 found admissible, not the bare relative residual.",
+    "With the option off the shipped policy is bit-identical."
+   ],
+   "acceptance": "the admission rules VR2-A declared for itself, on the VR1-B corpus: all 32 cells succeed; same-tolerance error <= 3 times P1 on every cell; attempts ratio <= 1.2; no more budget-exhausted solves than P1 on the cusp1d replay; and a JVP total at least 1.15 times smaller than P1's",
+   "kill": "any VR1-B cell above 3 times P1 (the VR2-A failure reproduced): close as N",
+   "prior_results": [
+    {
+     "ref": "docs/vigilode_vr2a_current_w_projection_20261129/REPORT_KO.md",
+     "verdict": "scoped negative result",
+     "relevance": "the same construction with charged images: columns -39.3%, JVP about equal, errors up to 438-702 times P1 on nonnormal and oscillator at rtol 1e-9; its closing note asks for W u = b - r"
+    },
+    {
+     "ref": "ledger L-0106",
+     "verdict": "FAIL",
+     "relevance": "current-W recycling against the staged solver on nonnormal families"
+    },
+    {
+     "ref": "ledger L-0209",
+     "verdict": "FAIL",
+     "relevance": "shared per-step Krylov basis: fewer JVP vectors, more instructions"
+    },
+    {
+     "ref": "ledger L-0315",
+     "verdict": "FAIL",
+     "relevance": "shared basis, stage a: 1.12-1.78 JVP ratio, frozen rule not met"
+    },
+    {
+     "ref": "THEORY.md T4",
+     "verdict": "T (columns of one step only)",
+     "relevance": "revision 1 evidence; no global error was measured"
+    }
+   ],
+   "threshold_basis": [
+    {
+     "what": "same-tolerance error against P1, every cell",
+     "value": "<= 3",
+     "class": "REPO_PRECEDENT",
+     "ref": "docs/vigilode_vr2a_current_w_projection_20261129/PREREGISTRATION.md"
+    },
+    {
+     "what": "attempts ratio",
+     "value": "<= 1.2",
+     "class": "REPO_PRECEDENT",
+     "ref": "docs/vigilode_vr2a_current_w_projection_20261129/PREREGISTRATION.md; original G0 gate (accepted-step ratio <= 1.2)"
+    },
+    {
+     "what": "stage solves that exhaust the Krylov budget on the cusp1d replay",
+     "value": "<= the shipped policy's",
+     "class": "REPO_PRECEDENT",
+     "ref": "ledger L-0335; docs/vigilode_vr1b_adaptive_krylov_20261129/REPORT_KO.md (S/P1/P2 = 11/11/13)"
+    },
+    {
+     "what": "same-error work gain",
+     "value": ">= 1.15",
+     "class": "REPO_PRECEDENT",
+     "ref": "docs/TIMING_DESIGN_CONTRACT.md PAIRED_TIMING_REQUIRED_SPEEDUP; original G0 gate"
+    }
+   ],
+   "changed_in_revision_2": true
   },
   {
    "id": "RL-N5",
-   "title": "Transported-residual stop for inexact Rosenbrock stages (WRMS, left-preconditioned)",
+   "title": "Driver delta for a transported-error stop that passes the registered accuracy rules",
    "type": "research+code",
    "depends": [
-    "OD-R2"
+    "OD-R2",
+    "RL-N16"
    ],
+   "status": "CONDITIONAL",
    "files": [
-    "crates/rodas5p-integrators/src/frg_inner_budget.rs (read)",
-    "new driver file"
+    "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs (Epoch-v3 scope S1)",
+    "crates/rodas5p-integrators/src/lib.rs (scope S2: only for an unavoidable new export)",
+    "crates/rodas5p-integrators/src/frg_inner_budget.rs, current_w_projection.rs (unpinned)"
    ],
-   "acceptance": "on the 7-case sweep the end-point error stays within 1.25x of the routed run at every tolerance with at least 30% fewer columns",
-   "kill": "no setting meets both bounds"
+   "contract": [
+    "The delta is the one RL-N16 itemized. Nothing else in the driver changes.",
+    "On the candidate branch the two pin checks fail on the scope files and on nothing else; that state is reported as EXPECTED_RED_PENDING_EPOCH_V3_CUTOVER and is not merged anywhere before RL-N17.",
+    "With every new option off the shipped policy is bit-identical on the VR1-B corpus and on mf_adaptive_shipped_bits."
+   ],
+   "acceptance": "VR1-B corpus: cells above 1.5 times the dense twin are a subset of the column-tested policy's two; no cell above 3 times P1; attempts ratio <= 1.2; cusp1d replay: no more budget-exhausted solves than the shipped policy; work: JVP total at least 1.15 times smaller than the registered configuration of RL-N2 on the declared matrix-free corpus",
+   "kill": "no configuration meets every rule: record N with the table; RL-N17 does not run",
+   "prior_results": [
+    {
+     "ref": "ledger L-0090, L-0093",
+     "verdict": "FAIL",
+     "relevance": "ALG01 CoupledGuarded: 29 of 31 cells within 1.5 times the dense twin; vig1b-k20 37.1 and 4.4 times"
+    },
+    {
+     "ref": "ledger L-0094",
+     "verdict": "FAIL",
+     "relevance": "ALG04 CoupledGuarded2: 30 of 31; vig1b-k20 4.18 times at 1e-8"
+    },
+    {
+     "ref": "ledger L-0092, L-0096, L-0097",
+     "verdict": "FAIL / PASS not robust",
+     "relevance": "ALG03 and ALG06 guards and fallback"
+    },
+    {
+     "ref": "research/vigilode_v03/N11/REPORT_KO.md",
+     "verdict": "baseline retained",
+     "relevance": "FRG transpose-weighted inner forcing: 108 runs, no frozen performance candidate"
+    },
+    {
+     "ref": "ledger L-0318, L-0325",
+     "verdict": "PASS",
+     "relevance": "the unpinned Krylov stage client with a tolerance tied to the step tolerance: 0.10-0.15 of the protected driver's instructions at matched achieved error"
+    },
+    {
+     "ref": "ledger L-0335",
+     "verdict": "FAIL",
+     "relevance": "adaptive cycle policy P2 fails the budget rule on cusp1d"
+    },
+    {
+     "ref": "THEORY.md T5 and its addendum",
+     "verdict": "D, T",
+     "relevance": "why a relative residual is the wrong scale; the sweep's reference arm is corrected in the addendum"
+    }
+   ],
+   "threshold_basis": [
+    {
+     "what": "error against the dense twin, every cell",
+     "value": "<= 1.5",
+     "class": "REPO_PRECEDENT",
+     "ref": "ledger L-0090/L-0093/L-0094 (ALG01, ALG04 registered rule)"
+    },
+    {
+     "what": "same-tolerance error against P1, every cell",
+     "value": "<= 3",
+     "class": "REPO_PRECEDENT",
+     "ref": "docs/vigilode_vr2a_current_w_projection_20261129/PREREGISTRATION.md"
+    },
+    {
+     "what": "attempts ratio",
+     "value": "<= 1.2",
+     "class": "REPO_PRECEDENT",
+     "ref": "docs/vigilode_vr2a_current_w_projection_20261129/PREREGISTRATION.md; original G0 gate (accepted-step ratio <= 1.2)"
+    },
+    {
+     "what": "stage solves that exhaust the Krylov budget on the cusp1d replay",
+     "value": "<= the shipped policy's",
+     "class": "REPO_PRECEDENT",
+     "ref": "ledger L-0335; docs/vigilode_vr1b_adaptive_krylov_20261129/REPORT_KO.md (S/P1/P2 = 11/11/13)"
+    },
+    {
+     "what": "same-error work gain",
+     "value": ">= 1.15",
+     "class": "REPO_PRECEDENT",
+     "ref": "docs/TIMING_DESIGN_CONTRACT.md PAIRED_TIMING_REQUIRED_SPEEDUP; original G0 gate"
+    }
+   ],
+   "changed_in_revision_2": true
   },
   {
    "id": "RL-N6",
@@ -125,7 +434,37 @@
     "crates/rodas5p-integrators/src/retro_event_poly.rs"
    ],
    "acceptance": "E4/E5 polynomial path within 3x of the sampled locator with the same roots; the four E5 double crossings found; a touch event reported for E5 event_a with a declared tolerance",
-   "kill": "the filter decides fewer than 90% of steps on E4"
+   "kill": "the filter decides fewer than 90% of steps on E4",
+   "prior_results": [
+    {
+     "ref": "ledger L-0175",
+     "verdict": "PASS",
+     "relevance": "exact-rational cubic identities and a dyadic grid fixture"
+    },
+    {
+     "ref": "ledger L-0195",
+     "verdict": "PASS",
+     "relevance": "Bernstein degree elevation bounds"
+    }
+   ],
+   "threshold_basis": [
+    {
+     "what": "polynomial path against the sampled locator",
+     "value": "within 3x",
+     "class": "UNGROUNDED",
+     "ref": "revision 1 proposal",
+     "question": "Q9"
+    },
+    {
+     "what": "kill: steps decided by the filter on E4",
+     "value": "< 90%",
+     "class": "UNGROUNDED",
+     "ref": "revision 1 proposal",
+     "question": "Q9"
+    }
+   ],
+   "changed_in_revision_2": false,
+   "status": "READY"
   },
   {
    "id": "RL-N7",
@@ -136,7 +475,24 @@
     "crates/vigilode/src/ (new module)"
    ],
    "acceptance": "order 8 on a smooth test; A10 within 1.25x of the best external arm at the 1e-8 target",
-   "kill": "none"
+   "kill": "none",
+   "prior_results": [],
+   "threshold_basis": [
+    {
+     "what": "matched-error ratio",
+     "value": "<= 1.25",
+     "class": "REPO_PRECEDENT",
+     "ref": "research/vigilode_release/20261206_adversarial_bench/PROTOCOL_MANIFEST.json measurement_contract.lens_a_max_err_ratio"
+    },
+    {
+     "what": "observed order on a smooth test",
+     "value": "8",
+     "class": "DESIGN_RULE",
+     "ref": "DOP853"
+    }
+   ],
+   "changed_in_revision_2": false,
+   "status": "READY"
   },
   {
    "id": "RL-N8",
@@ -147,7 +503,37 @@
     "new operator module outside the pinned mol tree"
    ],
    "acceptance": "truncation order 4 in the maximum norm on Y10, Y22, Y32; diffusion stages solved with zero Krylov iterations; D4/D5 r=2 error not above r=1",
-   "kill": "order below 3.5 in the maximum norm"
+   "kill": "order below 3.5 in the maximum norm",
+   "prior_results": [
+    {
+     "ref": "crates/rodas5p-integrators/tests/mol_{cartesian,reaction,sphere}_contracts.rs",
+     "verdict": "three r = 1 contracts fail their 1.9 rule at the base",
+     "relevance": "immutable tests with frozen thresholds; mol_r1_closed_by_epoch_v2 = false. RL-N8 adds an operator and edits none of them"
+    },
+    {
+     "ref": "crates/rodas5p-integrators/src/mol/v2_r2/sphere_fv4.rs",
+     "verdict": "pinned (Epoch-v2 delta)",
+     "relevance": "the existing fourth-order sphere operator; the new operator is a new module"
+    }
+   ],
+   "threshold_basis": [
+    {
+     "what": "observed order in the maximum norm, every adjacent pair",
+     "value": ">= 3.9",
+     "class": "ANALOGY",
+     "ref": "the 1.9 rule of the r = 1 contracts, moved to order 4",
+     "question": "Q9"
+    },
+    {
+     "what": "kill: order",
+     "value": "< 3.5",
+     "class": "UNGROUNDED",
+     "ref": "revision 1 proposal",
+     "question": "Q9"
+    }
+   ],
+   "changed_in_revision_2": false,
+   "status": "READY"
   },
   {
    "id": "RL-N9",
@@ -155,7 +541,32 @@
    "type": "code",
    "depends": [],
    "acceptance": "stage solve residual at rounding level for the linear part of D1-D3; as a preconditioner at most 3 columns per solve",
-   "kill": "setup cost above 10 steps of the line preconditioner at n = 1728"
+   "kill": "setup cost above 10 steps of the line preconditioner at n = 1728",
+   "prior_results": [
+    {
+     "ref": "docs/vigilode_vr2b_mol_line_stage_20261129, vr2c",
+     "verdict": "diagnostic",
+     "relevance": "line preconditioners and exact line solves; the comparison arm of this node"
+    }
+   ],
+   "threshold_basis": [
+    {
+     "what": "columns per solve as a preconditioner",
+     "value": "<= 3",
+     "class": "UNGROUNDED",
+     "ref": "revision 1 proposal",
+     "question": "Q9"
+    },
+    {
+     "what": "kill: setup cost",
+     "value": "> 10 steps of the line preconditioner",
+     "class": "UNGROUNDED",
+     "ref": "revision 1 proposal",
+     "question": "Q9"
+    }
+   ],
+   "changed_in_revision_2": false,
+   "status": "READY"
   },
   {
    "id": "RL-N10",
@@ -167,46 +578,188 @@
     "banded clients"
    ],
    "acceptance": "the equivalent-ODE and exact-solution tests of mass_fast_client_contracts.rs on a banded and a sparse mass",
-   "kill": "none"
+   "kill": "none",
+   "prior_results": [],
+   "threshold_basis": [
+    {
+     "what": "equivalent-ODE agreement",
+     "value": "<= 1e-9 relative",
+     "class": "EXPLORATORY_DATA",
+     "ref": "crates/rodas5p-integrators/tests/mass_fast_client_contracts.rs"
+    }
+   ],
+   "changed_in_revision_2": false,
+   "status": "READY"
   },
   {
    "id": "RL-N11",
-   "title": "Promotion gate for the fast mass route",
+   "title": "Promotion gate run for the fast mass route (pre-registered)",
    "type": "governance",
    "depends": [
     "OD-R3",
-    "RL-N1"
+    "RL-N18",
+    "RL-N12"
    ],
-   "acceptance": "pre-registered: identical accepted/rejected steps and errors within 2% on the DAE corpus, zero-allocation contract, no slower than the sequential route on any case",
-   "kill": "any corpus case with a different failure status"
+   "status": "BLOCKED_ON:RL-N18",
+   "contract": [
+    "The gate is the frozen text of prereg/MASS_FAST_PROMOTION_GATE_PREREGISTRATION.md; nothing in it is changed after the first confirmatory run.",
+    "The verdict is computed by the committed verdict script named in the frozen text; nobody reads confirmatory rows before it runs.",
+    "A PASS is evidence for an owner decision. It changes no default: crates/vigilode/src/solve.rs is pinned and production_default_changed stays false."
+   ],
+   "acceptance": "the verdict of the frozen pre-registration, reported with every item and every cell",
+   "kill": "as frozen; in any case a corpus cell on which the sequential route succeeds and the fast route does not",
+   "prior_results": [
+    {
+     "ref": "data/e_mass_interleaved_owner_host.tsv",
+     "verdict": "T (calibration)",
+     "relevance": "E1-E3: 6.1-9.1 times faster in same-process runs; equal accepted steps on 17 of 17 rungs, rejected steps equal on 16; largest relative error difference 1.4%"
+    },
+    {
+     "ref": "revision 1 acceptance text",
+     "verdict": "withdrawn",
+     "relevance": "'identical accepted/rejected steps' is contradicted by the calibration data, and 'errors within 2%' was chosen after seeing it"
+    }
+   ],
+   "threshold_basis": [
+    {
+     "what": "matched-error ratio",
+     "value": "<= 1.25",
+     "class": "REPO_PRECEDENT",
+     "ref": "research/vigilode_release/20261206_adversarial_bench/PROTOCOL_MANIFEST.json measurement_contract.lens_a_max_err_ratio"
+    },
+    {
+     "what": "attempts ratio",
+     "value": "<= 1.2",
+     "class": "REPO_PRECEDENT",
+     "ref": "docs/vigilode_vr2a_current_w_projection_20261129/PREREGISTRATION.md; original G0 gate (accepted-step ratio <= 1.2)"
+    },
+    {
+     "what": "same-error work gain",
+     "value": ">= 1.15",
+     "class": "REPO_PRECEDENT",
+     "ref": "docs/TIMING_DESIGN_CONTRACT.md PAIRED_TIMING_REQUIRED_SPEEDUP; original G0 gate"
+    },
+    {
+     "what": "prewarmed hot loop allocations",
+     "value": "0",
+     "class": "REPO_PRECEDENT",
+     "ref": "crates/rodas5p-integrators/tests/epoch_v2_constructor_delta_contracts.rs; AGENTS.md VG1"
+    }
+   ],
+   "changed_in_revision_2": true
   },
   {
    "id": "RL-N12",
-   "title": "Second benchmark identity: cost-equivalent models, corrected counters, MOL builders exported, prepared_sparse in alloc mode",
+   "title": "New benchmark runner under a second benchmark identity",
    "type": "benchmark",
    "depends": [
     "OD-R4"
    ],
-   "acceptance": "Rust, Julia and Fortran models of every case within 1.2x per right-hand side; linear_solves equals the driver's solve count",
-   "kill": "none"
+   "status": "READY",
+   "files": [
+    "a new directory under benchmarks/ and a new unit directory under research/ (names: Q7)"
+   ],
+   "contract": [
+    "B1 identity: its own unit id and protocol manifest; the frozen campaign is cited, never overwritten, and its results are not re-labelled.",
+    "B2 frozen inputs read-only: benchmarks/adversarial_v03_exp2, research/vigilode_release/20261206_adversarial_bench and crates/vigilode-bench are byte-identical before and after.",
+    "B3 model cost: for every case and ecosystem the cost of one right-hand side and one Jacobian (or JVP) is measured in isolation and published; cells whose model costs differ across ecosystems beyond the declared bound are flagged and kept out of league summaries.",
+    "B4 model values: f(y0) and J(y0) agree across ecosystems to the frozen parity tolerance 1e-12.",
+    "B5 counters: one definition per counter; linear solves are the driver's solve count; the mapping from each ecosystem's native counters is a table in the manifest.",
+    "B6 arms: the registered explicit variants of RL-N2 run in the L2_structured league; they are not L1_blackbox arms until a default changes.",
+    "B7 builders: the problem builders of every suite, MOL included, are a library other runners can call.",
+    "B8 allocation mode covers the prepared sparse arm.",
+    "B9 protocol: warm-ups 2, repeats 7, rotation across ecosystems, one thread on a pinned core, as frozen; the host state is recorded with every block; timing_authority stays diagnostic_only.",
+    "B10 audit gates before and after the campaign by a reviewer that did not write the runner, as in the frozen unit."
+   ],
+   "acceptance": "B1-B10 with a self-test per item; the frozen arms rerun in the new runner reproduce their frozen states to the frozen parity tolerance",
+   "kill": "none",
+   "prior_results": [
+    {
+     "ref": "AUDIT.json RL-A1",
+     "verdict": "T",
+     "relevance": "linear_solves double counted in the frozen record"
+    },
+    {
+     "ref": "AUDIT.json RL-A3",
+     "verdict": "T",
+     "relevance": "C1/C2 Rust model recomputes trigonometric coefficients that the Julia and Fortran models hoist"
+    },
+    {
+     "ref": "research/vigilode_release/20261206_adversarial_bench/PROTOCOL_MANIFEST.json",
+     "verdict": "frozen protocol",
+     "relevance": "the measurement contract to keep"
+    }
+   ],
+   "threshold_basis": [
+    {
+     "what": "model value parity",
+     "value": "1e-12",
+     "class": "REPO_PRECEDENT",
+     "ref": "research/vigilode_release/20261206_adversarial_bench/PROTOCOL_MANIFEST.json parity_tolerance"
+    },
+    {
+     "what": "model cost bound across ecosystems",
+     "value": "TBD (revision 1 said 1.2x)",
+     "class": "UNGROUNDED",
+     "ref": "revision 1 proposal",
+     "question": "Q7"
+    }
+   ],
+   "changed_in_revision_2": true
   },
   {
    "id": "RL-N13",
    "title": "Width inside a stage: threaded kernels and operator for n above a threshold",
    "type": "code",
-   "depends": [
-    "RL-N4"
+   "depends": [],
+   "acceptance": "6-thread speed-up >= 1.5 on every qualifying run (D1 12^3 and D7 matrix-free) with state parity",
+   "kill": "below 1.5",
+   "note": "No longer depends on RL-N4, which is conditional in revision 2.",
+   "prior_results": [
+    {
+     "ref": "ledger L-0331",
+     "verdict": "FAIL",
+     "relevance": "thread-parallel finite-difference Jacobian: 1.82-4.16 on a dense problem, below 1 on a narrow band; strict rule: every qualifying problem at least 1.5"
+    }
    ],
-   "acceptance": "6-thread speedup >= 2 on the D1 12^3 and D7 matrix-free runs with state parity",
-   "kill": "below 1.5"
+   "threshold_basis": [
+    {
+     "what": "six-thread speed-up on every qualifying problem",
+     "value": ">= 1.5",
+     "class": "REPO_PRECEDENT",
+     "ref": "ledger L-0331 pre-declared rule"
+    }
+   ],
+   "changed_in_revision_2": true,
+   "status": "READY"
   },
   {
    "id": "RL-N14",
-   "title": "Lint and test-protocol debt",
+   "title": "Lint debt, and the test protocol with the official labels",
    "type": "hygiene",
    "depends": [],
-   "acceptance": "rodas5p-krylov clippy-clean on the pinned toolchain; the four allocation-contract binaries listed in CLAUDE.md with --test-threads=1",
-   "kill": "none"
+   "status": "READY",
+   "contract": [
+    "rodas5p-krylov is clippy-clean on the pinned toolchain.",
+    "One documented command runs the suites under the unit discipline of the 2026-12-06 owner-decisions unit (RUST_TEST_THREADS=1, RAYON_NUM_THREADS=1, CARGO_BUILD_JOBS=2) and prints the expected-red list with the official labels.",
+    "CLAUDE.md is protected: the text is proposed, not edited."
+   ],
+   "acceptance": "the command's expected-red list is exactly: g3 and h2 as HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V2_20261206; mol_cartesian c1, mol_reaction c7, mol_sphere c2 as MOL_R1_OPEN (mol_r1_closed_by_epoch_v2 = false); nothing else",
+   "kill": "none",
+   "prior_results": [
+    {
+     "ref": "research/vigilode_release/20261206_owner_decisions/source_pins/OWNER_DECISION_G_E2_1.json",
+     "verdict": "owner decision",
+     "relevance": "the label of g3/h2 and the ban on reporting them as PASS"
+    },
+    {
+     "ref": "RUN.json validation",
+     "verdict": "T",
+     "relevance": "the five allocation-contract binaries pass single-threaded; revision 1 listed them as failures of a parallel run"
+    }
+   ],
+   "threshold_basis": [],
+   "changed_in_revision_2": true
   },
   {
    "id": "RL-N15",
@@ -217,24 +770,178 @@
     "crates/vigilode/src/selection/peer.rs"
    ],
    "acceptance": ">= 1.5x wall-clock at equal error on a matrix-free case",
-   "kill": "below 1.5"
+   "kill": "below 1.5",
+   "prior_results": [
+    {
+     "ref": "docs/vigilode_vr3e_peer_modal_mutations_20261129/REPORT_KO.md",
+     "verdict": "negative payoff recorded",
+     "relevance": "peer-W mutations and common-W discrimination"
+    }
+   ],
+   "threshold_basis": [
+    {
+     "what": "wall-clock gain at equal error on six threads",
+     "value": ">= 1.5",
+     "class": "ANALOGY",
+     "ref": "ledger L-0331 rule, moved to stage parallelism",
+     "question": "Q9"
+    }
+   ],
+   "changed_in_revision_2": false,
+   "status": "READY"
+  },
+  {
+   "id": "RL-N16",
+   "title": "Evaluate the stage targets and projections that already exist inside the matrix-free driver",
+   "type": "research",
+   "depends": [],
+   "status": "READY",
+   "files": [
+    "a new measurement binary (benchmarks/referee_20261207/runner/src/bin/ or the runner of RL-N12); no solver source is edited"
+   ],
+   "contract": [
+    "Arms, all through the public workspace API: MfStageSolvePolicy::{Shipped, ColumnTested}; StageTargetPolicy::{ProjL2, L2Coupled, Coupled, CoupledGuarded, CoupledGuarded2} with the ALG03/ALG06 switches as registered; set_frg_current_w; set_g3_current_w; and, outside the driver, KrylovStageClient per-stage with its tolerance tied to the step tolerance.",
+    "Corpora: the VR1-B corpus (8 cases, 4 tolerances, references of docs/vigilode_vr1b_adaptive_krylov_20261129/REFERENCES.json), the cusp1d replay, the matrix-free cases of the frozen benchmark, and the ALG01 31-cell corpus where its runner still builds.",
+    "Per arm: cells above 1.5 times the dense twin, cells above 3 times P1, attempts ratio, budget-exhausted solves, JVP and column totals against the registered configuration of RL-N2.",
+    "Output: a table and one of two verdicts, DELTA_REQUIRED with the itemized driver changes that no configuration can express, or NO_DELTA."
+   ],
+   "acceptance": "the table is complete for every arm and corpus that builds, every refusal is recorded with its reason, and the verdict is stated with the evidence row it rests on",
+   "kill": "none (a NO_DELTA verdict closes RL-N5, RL-N17 and the driver part of RL-N4 as N)",
+   "prior_results": [
+    {
+     "ref": "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs set_stage_target, set_frg_current_w, set_g3_current_w",
+     "verdict": "existing opt-ins",
+     "relevance": "what can be configured without an edit; an adaptive cycle policy needs the Legacy stage target, so P1 with a coupled target is a candidate delta"
+    },
+    {
+     "ref": "ledger L-0090, L-0093, L-0094, L-0096, L-0097, L-0106",
+     "verdict": "FAIL / not robust",
+     "relevance": "the registered verdicts of these opt-ins on their own corpora"
+    },
+    {
+     "ref": "research/vigilode_v03/N11, N13",
+     "verdict": "baseline retained",
+     "relevance": "FRG inner forcing"
+    },
+    {
+     "ref": "data/vr1b_lineage_probe.jsonl",
+     "verdict": "T",
+     "relevance": "the probe binary and three of the arms already exist (benchmarks/referee_20261207/runner/src/bin/vr1b_lineage_probe.rs)"
+    }
+   ],
+   "threshold_basis": [
+    {
+     "what": "error against the dense twin, every cell",
+     "value": "<= 1.5",
+     "class": "REPO_PRECEDENT",
+     "ref": "ledger L-0090/L-0093/L-0094 (ALG01, ALG04 registered rule)"
+    },
+    {
+     "what": "same-tolerance error against P1, every cell",
+     "value": "<= 3",
+     "class": "REPO_PRECEDENT",
+     "ref": "docs/vigilode_vr2a_current_w_projection_20261129/PREREGISTRATION.md"
+    },
+    {
+     "what": "attempts ratio",
+     "value": "<= 1.2",
+     "class": "REPO_PRECEDENT",
+     "ref": "docs/vigilode_vr2a_current_w_projection_20261129/PREREGISTRATION.md; original G0 gate (accepted-step ratio <= 1.2)"
+    },
+    {
+     "what": "stage solves that exhaust the Krylov budget on the cusp1d replay",
+     "value": "<= the shipped policy's",
+     "class": "REPO_PRECEDENT",
+     "ref": "ledger L-0335; docs/vigilode_vr1b_adaptive_krylov_20261129/REPORT_KO.md (S/P1/P2 = 11/11/13)"
+    }
+   ],
+   "changed_in_revision_2": true
+  },
+  {
+   "id": "RL-N17",
+   "title": "Epoch v3: two-commit cutover for the driver delta",
+   "type": "governance",
+   "depends": [
+    "OD-R2",
+    "RL-N5"
+   ],
+   "status": "CONDITIONAL",
+   "files": [
+    "epoch_v3/EPOCH_V3_OPENING_SPEC.md (the protocol)",
+    "a new unit directory under research/vigilode_release/"
+   ],
+   "contract": [
+    "Scope S1 (the matrix-free driver) and S2 (lib.rs, only for an unavoidable export). Any other pinned path needs a new owner decision.",
+    "The owner acknowledges the per-file non-equivalence disclosures of the actual diff in the conversation; the agent records the words and never writes the acknowledgement itself.",
+    "Commit 1 holds code, gates and receipts and no cutover file; Commit 2 is materialized by script on a clean HEAD equal to Commit 1 after every gate passed.",
+    "No Epoch-v1 or Epoch-v2 artefact is edited, re-pinned, ignored, renamed or deleted. After the cutover the Epoch-v2 checks that cover S1 or S2 are reported as HISTORICAL_EPOCH_V2_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V3_20261207 and never as PASS."
+   ],
+   "acceptance": "gates G-E3-1 to G-E3-6 of the spec pass on Commit 1 under the pinned environment; the cutover test passes from a git-less restored archive",
+   "kill": "any gate red other than the declared historical ones: no cutover",
+   "prior_results": [
+    {
+     "ref": "research/vigilode_release/20261206_owner_decisions/source_pins/EPOCH_V2_DERIVATION_AND_GATES_KO.md",
+     "verdict": "precedent",
+     "relevance": "the architecture, the two-commit rule and the five gates"
+    }
+   ],
+   "threshold_basis": [],
+   "changed_in_revision_2": true
+  },
+  {
+   "id": "RL-N18",
+   "title": "Freeze the pre-registration of the mass promotion gate",
+   "type": "governance",
+   "depends": [
+    "OD-R3"
+   ],
+   "status": "BLOCKED_ON:owner answers Q4-Q6",
+   "files": [
+    "prereg/MASS_FAST_PROMOTION_GATE_PREREGISTRATION.md",
+    "prereg/MASS_FAST_PROMOTION_GATE.json"
+   ],
+   "contract": [
+    "Every TBD of the draft is resolved by the owner's words, recorded verbatim.",
+    "The corpus generator, the reference generator and the verdict script are committed and their hashes are in the frozen text before any fast-route run on the confirmatory corpus.",
+    "status changes from DRAFT_NOT_FROZEN to FROZEN in one commit whose SHA is recorded in the run record of RL-N11."
+   ],
+   "acceptance": "no TBD left; hashes present; the confirmatory directory does not exist at the freeze commit",
+   "kill": "none",
+   "prior_results": [
+    {
+     "ref": "docs/HOLDOUT_HYGIENE.md",
+     "verdict": "rule",
+     "relevance": "declared before the run; read by a script only; consumed by the first verdict"
+    },
+    {
+     "ref": "docs/vigilode_vr2a_current_w_projection_20261129/PREREGISTRATION.md",
+     "verdict": "precedent",
+     "relevance": "form of a pre-registration in this repository"
+    }
+   ],
+   "threshold_basis": [],
+   "changed_in_revision_2": true
   }
  ],
  "order": [
-  "RL-N1",
   "RL-N14",
-  "RL-N4",
+  "RL-N2",
+  "RL-N18",
+  "RL-N12",
+  "RL-N1",
+  "RL-N16",
   "RL-N10",
+  "RL-N11",
+  "RL-N5",
+  "RL-N17",
+  "RL-N4",
   "RL-N6",
   "RL-N7",
   "RL-N8",
   "RL-N9",
-  "RL-N5",
   "RL-N3",
-  "RL-N12",
-  "RL-N2",
   "RL-N13",
-  "RL-N15",
-  "RL-N11"
- ]
+  "RL-N15"
+ ],
+ "open_questions": "handoff_r2/OPEN_QUESTIONS.md"
 }

@@ -5,6 +5,12 @@ Checks: the machine-readable files parse and carry the unchanged governance flag
 headline numbers of RUN.json are recomputed from the data files; the MathHarness ledger holds
 the cited claims with their statuses; the data files match their recorded SHA-256; the frozen
 benchmark tree is byte-identical to the base commit; the immutable-pin verifier passes.
+
+Revision 2 (owner decisions of 2026-12-07): the decision record and the plan agree; the
+revision-2 headline numbers (VR1-B lineage probe, D7 decomposition) are recomputed from their
+data files; the promotion-gate pre-registration is still a draft and no confirmatory row
+exists; no Epoch-v3 cutover artefact and no owner acknowledgement has been written by an
+agent; every threshold marked UNGROUNDED or ANALOGY in the plan is on the question list.
 Prints one JSON receipt; exit code 0 on PASS.
 """
 import csv
@@ -108,6 +114,117 @@ def recompute():
     return out
 
 
+def jsonl(name):
+    return [json.loads(l) for l in (HERE / "data" / name).read_text().splitlines() if l.strip()]
+
+
+def recompute_r2():
+    """Headline numbers of revision 2, from the three data files added with it."""
+    out = {}
+    # VR1-B lineage probe: 8 cases x 4 tolerances, the dense twin and six matrix-free arms.
+    runs = [r for r in jsonl("vr1b_lineage_probe.jsonl") if r["record"] == "run"]
+    err = {(r["case"], r["rtol"], r["arm"]): r["error"] for r in runs}
+    jvp = {(r["case"], r["rtol"], r["arm"]): r["jvp"] for r in runs}
+    att = {(r["case"], r["rtol"], r["arm"]): r["accepted"] + r["rejected"] for r in runs}
+    cells = sorted({(c, t) for (c, t, _) in err})
+    out["vr1b_cells"] = len(cells)
+    out["vr1b_all_runs_ok"] = all(r["ok"] for r in runs)
+    probe = {}
+    for arm in ("S", "P1", "mfc=0.01", "mfc=0.1", "mfc=1", "mfcs=0.01"):
+        twin = [err[(c, t, arm)] / err[(c, t, "dense")] for c, t in cells]
+        p1 = [err[(c, t, arm)] / err[(c, t, "P1")] for c, t in cells]
+        probe[arm] = {
+            "cells_above_1.5x_dense_twin": sum(x > 1.5 for x in twin),
+            "max_error_over_dense_twin": max(twin),
+            "cells_above_3x_p1": sum(x > 3.0 for x in p1),
+            "max_error_over_rtol": max(err[(c, t, arm)] / t for c, t in cells),
+            "max_attempts_over_p1": max(att[(c, t, arm)] / att[(c, t, "P1")] for c, t in cells),
+            "jvp_total": sum(jvp[(c, t, arm)] for c, t in cells),
+        }
+    out["vr1b_probe"] = probe
+    out["vr1b_mfc_0.01_median_jvp_over_p1_by_rtol"] = {
+        f"{t:g}": statistics.median(jvp[(c, tt, "mfc=0.01")] / jvp[(c, tt, "P1")] for c, tt in cells if tt == t)
+        for t in sorted({t for _, t in cells})
+    }
+    # The column-tested policy at the routed inner tolerance, strict and reassociated kernels.
+    runs = [r for r in jsonl("vr1b_lineage_probe_routed_kernels.jsonl") if r["record"] == "run"]
+    rec = {(r["case"], r["rtol"], r["arm"]): (r["error"], r["jvp"], r["accepted"] + r["rejected"]) for r in runs}
+    cells = sorted({(c, t) for (c, t, _) in rec})
+    twin_fast = [rec[(c, t, "mfc=1e-8")][0] / rec[(c, t, "dense")][0] for c, t in cells]
+    twin_p1 = [rec[(c, t, "P1")][0] / rec[(c, t, "dense")][0] for c, t in cells]
+    over_p1 = [rec[(c, t, "mfc=1e-8")][0] / rec[(c, t, "P1")][0] for c, t in cells]
+    out["vr1b_routed_kernels"] = {
+        "strict_coupled_entry_identical_to_p1": all(rec[(c, t, "mfcs=1e-8")] == rec[(c, t, "P1")] for c, t in cells),
+        "p1_cells_above_1.5x_dense_twin": sum(x > 1.5 for x in twin_p1),
+        "fast_kernel_cells_above_1.5x_dense_twin": sum(x > 1.5 for x in twin_fast),
+        "fast_kernels_fail_the_same_cells_as_p1": [x > 1.5 for x in twin_fast] == [x > 1.5 for x in twin_p1],
+        "fast_kernel_max_error_over_p1": max(over_p1),
+        "fast_kernel_cells_above_3x_p1": sum(x > 3.0 for x in over_p1),
+        "p1_jvp_total": sum(rec[(c, t, "P1")][1] for c, t in cells),
+        "fast_kernel_jvp_total": sum(rec[(c, t, "mfc=1e-8")][1] for c, t in cells),
+    }
+    # D7: minimum of the 14 samples of two passes, per arm and tolerance (container, diagnostic).
+    tmin = {}
+    for r in jsonl("d7_matrix_free_decomposition_container.jsonl"):
+        row = r["row"]
+        key = (row["arm"], row["rtol"])
+        tmin[key] = min(tmin.get(key, float("inf")), min(row["samples"]))
+    q = lambda a, b, rtol: tmin[(a, rtol)] / tmin[(b, rtol)]
+    out["d7_decomposition_container"] = {
+        "shipped_over_p1_strict@1e-06": q("mf_shipped", "mf_tested", 1e-6),
+        "p1_strict_over_p1_fast_kernels@1e-06": q("mfc_strict=1e-6", "mfc=1e-6", 1e-6),
+        "p1_fast_routed_over_coupled_0.01@1e-06": q("mfc=1e-6", "mfc=0.01", 1e-6),
+        "shipped_over_p1_fast_routed@1e-06": q("mf_shipped", "mfc=1e-6", 1e-6),
+        "shipped_over_coupled_0.01@1e-06": q("mf_shipped", "mfc=0.01", 1e-6),
+        "p1_strict_over_p1_fast_kernels@0.0001": q("mf_tested", "mfc=1e-6", 1e-4),
+        "p1_fast_routed_over_coupled_0.01@0.0001": q("mfc=1e-6", "mfc=0.01", 1e-4),
+        "p1_strict_over_p1_fast_kernels@1e-08": q("mf_tested", "mfc=1e-6", 1e-8),
+    }
+    return out
+
+
+def revision_2(run, plan):
+    """Checks added with handoff revision 2."""
+    r2 = run.get("revision_2", {})
+    check("RUN.json carries revision_2", bool(r2), "")
+    compare(r2.get("headline", {}), recompute_r2(), "r2.")
+    for name, digest in r2.get("data_files", {}).items():
+        actual = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
+        check(f"sha256 {name}", actual == digest, actual)
+    decisions = json.loads((HERE / "OWNER_DECISIONS_20261207.json").read_text())
+    check("OWNER_DECISIONS governance unchanged", decisions.get("governance") == GOVERNANCE, decisions.get("governance"))
+    decided = {d["id"]: d for d in decisions["decisions"]}
+    check("four owner decisions recorded", sorted(decided) == ["OD-R1", "OD-R2", "OD-R3", "OD-R4"], sorted(decided))
+    check("plan revision 2", plan.get("revision") == 2, plan.get("revision"))
+    check(
+        "plan carries the owner's words",
+        all(d.get("decision") == decided.get(d["id"], {}).get("answer_verbatim") for d in plan["owner_decisions"]),
+        [(d["id"], d.get("decision")) for d in plan["owner_decisions"]],
+    )
+    gate = json.loads((HERE / "prereg" / "MASS_FAST_PROMOTION_GATE.json").read_text())
+    check("promotion-gate pre-registration is a draft", gate.get("status") == "DRAFT_NOT_FROZEN", gate.get("status"))
+    check("no confirmatory rows before the freeze", not (HERE / "prereg" / "confirmatory").exists(), "")
+    tracked = subprocess.run(
+        ["git", "ls-files", "*SELECTED_EPOCH_V3_BASELINE.json", "*epoch_v3_source_baseline_contracts.rs"],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    check("no Epoch-v3 cutover artefact", tracked.stdout.strip() == "", tracked.stdout[:200])
+    spec = (HERE / "epoch_v3" / "EPOCH_V3_OPENING_SPEC.md").read_text()
+    check("epoch spec holds no owner acknowledgement", '"acknowledged": true' not in spec, "")
+    questions = (HERE / "handoff_r2" / "OPEN_QUESTIONS.md").read_text()
+    for name in ("CODE_TASK.md", "SCIENTIFIC_CONTRACT.md", "VALIDATION_MATRIX.md", "OPEN_QUESTIONS.md"):
+        check(f"handoff_r2/{name} present", (HERE / "handoff_r2" / name).is_file(), "")
+    open_thresholds = [
+        (n["id"], t.get("what"), t.get("question"))
+        for n in plan["nodes"]
+        for t in n.get("threshold_basis", [])
+        if t.get("class") in ("UNGROUNDED", "ANALOGY")
+    ]
+    missing = [x for x in open_thresholds if not x[2] or f"**{x[2]}**" not in questions]
+    check("every ungrounded threshold is on the question list", not missing, missing[:4])
+    check("every node states its threshold basis and prior results", all("threshold_basis" in n and "prior_results" in n for n in plan["nodes"]), "")
+
+
 def compare(recorded, computed, path=""):
     if isinstance(computed, dict):
         for key, value in computed.items():
@@ -125,7 +242,7 @@ def compare(recorded, computed, path=""):
 
 def main():
     run = json.loads((HERE / "RUN.json").read_text())
-    for name in ("AUDIT.json", "PLAN.json", "STEPS.json", "IDEA_SOLVER_MATRIX.json", "LINEAGE.json"):
+    for name in ("AUDIT.json", "PLAN.json", "STEPS.json", "IDEA_SOLVER_MATRIX.json", "LINEAGE.json", "OWNER_DECISIONS_20261207.json", "prereg/MASS_FAST_PROMOTION_GATE.json"):
         try:
             json.loads((HERE / name).read_text())
             check(f"{name} parses", True)
@@ -146,6 +263,7 @@ def main():
     decisions = {d["id"] for d in plan["owner_decisions"]}
     check("plan order covers every node once", sorted(plan["order"]) == sorted(ids), "")
     check("plan dependencies resolve", all(d in ids | decisions for n in plan["nodes"] for d in n["depends"]), "")
+    revision_2(run, plan)
     base = run["base"]["sha"]
     diff = subprocess.run(["git", "diff", "--quiet", base, "HEAD", "--", *FROZEN], cwd=ROOT)
     check("frozen benchmark tree identical to base", diff.returncode == 0, f"git diff exit {diff.returncode}")
@@ -161,7 +279,7 @@ def main():
     except Exception as error:  # noqa: BLE001
         check("immutable pins", False, error)
     status = "PASS" if all(c["ok"] for c in checks) else "FAIL"
-    print(json.dumps({"schema": "vigilode.referee-loop-20261207.verify.v1", "status": status, "checks": len(checks), "failed": [c for c in checks if not c["ok"]]}, indent=1))
+    print(json.dumps({"schema": "vigilode.referee-loop-20261207.verify.v2", "status": status, "checks": len(checks), "failed": [c for c in checks if not c["ok"]]}, indent=1))
     return 0 if status == "PASS" else 1
 
 

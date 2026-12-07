@@ -1,0 +1,103 @@
+{
+ "schema": "vigilode.referee-loop-20261207.promotion-gate.v1",
+ "id": "PREREG-RL-N11-MASS-FAST-DEFAULT-20261207",
+ "status": "DRAFT_NOT_FROZEN",
+ "owner_decision": "OD-R3 (2026-12-07): 사전 등록",
+ "text": "prereg/MASS_FAST_PROMOTION_GATE_PREREGISTRATION.md",
+ "governance": {
+  "official_release": "HOLD",
+  "original_G0_achieved": false,
+  "production_default_changed": false,
+  "no_wave07": true,
+  "timing_authority": "diagnostic_only",
+  "external_wins_substitute_for_G0": false
+ },
+ "candidate_change": "For a problem with a constant mass matrix that the fast mass route admits (explicit or finite-difference Jacobian, no events, no shift-h/2 interior control), Rodas5p::solve runs the fast client driver with MassDenseLuClient instead of the sequential driver. Every other request is unchanged.",
+ "decision_this_gate_informs": "an owner decision on the default mass route; a PASS changes nothing by itself",
+ "calibration_data_excluded_from_the_verdict": [
+  "E1_robertson_dae, E2_akzo_nobel_dae, E3_transistor_amplifier_dae at rtol 1e-4 ... 1e-9 (data/e_mass_interleaved_owner_host.tsv)",
+  "the problems of crates/rodas5p-integrators/tests/mass_fast_client_contracts.rs and crates/vigilode/tests/mass_fast_contracts.rs"
+ ],
+ "items": [
+  {
+   "id": "G-MF-1",
+   "what": "status parity on every confirmatory cell, both directions",
+   "threshold": "no cell changes between success and failure; no refusal of the base becomes an acceptance",
+   "class": "DESIGN_RULE"
+  },
+  {
+   "id": "G-MF-2",
+   "what": "error of the fast route against the sequential route, campaign metric over the case grid",
+   "threshold": "<= 1.25 on every cell",
+   "class": "REPO_PRECEDENT",
+   "ref": "research/vigilode_release/20261206_adversarial_bench/PROTOCOL_MANIFEST.json lens_a_max_err_ratio"
+  },
+  {
+   "id": "G-MF-3",
+   "what": "attempts ratio",
+   "threshold": "<= 1.2 on every cell",
+   "class": "REPO_PRECEDENT",
+   "ref": "original G0 gate; docs/vigilode_vr2a_current_w_projection_20261129/PREREGISTRATION.md"
+  },
+  {
+   "id": "G-MF-4",
+   "what": "cost",
+   "threshold": "lower confidence limit of the corpus speed-up >= 1.15 under a design the timing authority registry admits; otherwise INCONCLUSIVE",
+   "class": "REPO_PRECEDENT",
+   "ref": "docs/TIMING_DESIGN_CONTRACT.md",
+   "open": "Q5"
+  },
+  {
+   "id": "G-MF-5",
+   "what": "allocations of the prewarmed hot loop",
+   "threshold": "0 requests, 0 bytes",
+   "class": "REPO_PRECEDENT",
+   "ref": "epoch_v2_constructor_delta_contracts.rs; AGENTS.md VG1",
+   "open": "Q6"
+  },
+  {
+   "id": "G-MF-6",
+   "what": "default-path golden oracle",
+   "threshold": "every key outside the declared mass set bit-identical; no key added or removed; the declared set obeys G-MF-2 against references",
+   "class": "REPO_PRECEDENT",
+   "ref": "crates/vigilode/tests/default_path_golden.rs; ledger L-0313"
+  },
+  {
+   "id": "G-MF-7",
+   "what": "requests the fast route refuses (events, shift-h/2 interior control, JVP-only Jacobian)",
+   "threshold": "bit-identical to the base on the sequential route, with the typed reason recorded",
+   "class": "DESIGN_RULE"
+  },
+  {
+   "id": "G-MF-8",
+   "what": "impasse points",
+   "threshold": "both routes report a failure; neither integrates through",
+   "class": "DESIGN_RULE",
+   "ref": "THEORY.md T2.4"
+  },
+  {
+   "id": "G-MF-9",
+   "what": "power of the gate",
+   "threshold": "each of the two mutations (stage mass term removed; interior mass defect removed) makes at least one confirmatory cell fail G-MF-2",
+   "class": "DESIGN_RULE",
+   "ref": "RUN.json validation mutation check"
+  },
+  {
+   "id": "G-MF-10",
+   "what": "verdict",
+   "threshold": "computed by the committed script whose hash is in the frozen text, from confirmatory rows nobody read before",
+   "class": "REPO_PRECEDENT",
+   "ref": "docs/HOLDOUT_HYGIENE.md rules 1, 2, 4"
+  }
+ ],
+ "to_be_decided_by_the_owner": {
+  "confirmatory_corpus": "TBD (Q4): membership and size; a proposal is in the text",
+  "tolerance_ladder": "TBD (Q4): proposed 1e-4 ... 1e-9, the ladder of the calibration runs",
+  "reference_generation": "TBD (Q4): proposed closed forms where they exist, else two independent external solvers with the frozen dispute rule (absolute cap 1e-9, target ratio 0.01)",
+  "cost_authority": "TBD (Q5)",
+  "allocation_item_kept_strict": "TBD (Q6)",
+  "verdict_script_sha256": "TBD at the freeze",
+  "corpus_generator_sha256": "TBD at the freeze"
+ },
+ "after_a_pass": "An owner decision on promotion, and an epoch whose scope includes crates/vigilode/src/solve.rs. Neither is authorized by OD-R3."
+}
