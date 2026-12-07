@@ -1,0 +1,135 @@
+{
+  "schema": "vigilode.adversarial-bench-r2.protocol-manifest.v1",
+  "unit": "VIGILODE-ADV-BENCH-R2-20261207",
+  "owner_authority": "OD-R4 (2026-12-07: 새 벤치마크 실행기 작성) + Q7 proposal approved verbatim",
+  "supersedes_for_new_measurements": "VIGILODE-ADV-BENCH-20261206 (preserved read-only; never overwritten or re-labelled)",
+  "frozen_read_only_paths": [
+    "benchmarks/adversarial_v03_exp2",
+    "research/vigilode_release/20261206_adversarial_bench",
+    "crates/vigilode-bench"
+  ],
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "measurement_contract": {
+    "warmups": 2,
+    "retained_repeats": 7,
+    "rotation_rule": "(base_shift_sha256 + pass + slot) % num_active_arms across all 5 ecosystems",
+    "primary_threads": 1,
+    "primary_pinned_core": 2,
+    "primary_smt_sibling": 14,
+    "host_state_recorded_per_block": true,
+    "parity_tolerance": 1e-12,
+    "model_cost_bound": 1.25,
+    "model_cost_bound_class": "ANALOGY_PROVISIONAL_Q7C",
+    "model_cost_exclusion_rule": "Cells whose cross-ecosystem model cost exceeds 1.25x are flagged in MODEL_COST_TABLE.json and excluded from league summaries.",
+    "c1_c2_rust_hoisting": "Hoisted spatial trig coefficients enabled by default (fixing AUDIT RL-A3); `--legacy-unhoisted-c1c2` retained for bit-identical parity checks."
+  },
+  "registered_l2_structured_arms_b6": [
+    {
+      "arm": "vigilode_reg_mass_fast",
+      "league": "L2_structured",
+      "api": "MethodRegistry::solve(Explicit(\"rodas5p\"), Rodas5pOptInRoute::MassFast)"
+    },
+    {
+      "arm": "vigilode_reg_sparse_dense",
+      "league": "L2_structured",
+      "api": "MethodRegistry::solve(Explicit(\"rodas5p\"), Rodas5pOptInRoute::SparseDirectDense)"
+    },
+    {
+      "arm": "vigilode_reg_mf_column_tested_fast",
+      "league": "L2_structured",
+      "api": "MethodRegistry::solve(Explicit(\"rodas5p\"), Rodas5pOptInRoute::MatrixFreeRegistered)"
+    }
+  ],
+  "counter_mapping_table_b5": {
+    "canonical_fields": [
+      "accepted_steps",
+      "rejected_steps",
+      "rhs_evals",
+      "jac_evals",
+      "jvp_evals",
+      "factorizations",
+      "linear_solves",
+      "linear_iters",
+      "output_clipped_steps"
+    ],
+    "ecosystems": {
+      "rust_vigilode": {
+        "accepted_steps": "stats.accepted_steps",
+        "rejected_steps": "stats.rejected_steps",
+        "rhs_evals": "stats.counters.rhs_evaluations",
+        "jac_evals": "stats.counters.jacobian_builds",
+        "jvp_evals": "stats.counters.jvp_calls",
+        "factorizations": "stats.counters.direct_factorizations",
+        "linear_solves": "stats.counters.linear_solves (SINGLE driver solve count; AUDIT RL-A1 double-count of direct_solve_calls + linear_solves removed; IMEX routes that only charge direct_solve_calls report direct_solve_calls)",
+        "linear_iters": "stats.counters.linear_iterations",
+        "output_clipped_steps": "stats.output_clipped_steps"
+      },
+      "rust_diffsol": {
+        "accepted_steps": "stats.number_of_steps",
+        "rejected_steps": "stats.number_of_error_test_failures + stats.number_of_nonlinear_solver_fails",
+        "rhs_evals": "callback RHS counter",
+        "jac_evals": "stats.number_of_linear_solver_setups",
+        "jvp_evals": "callback JVP counter",
+        "factorizations": "stats.number_of_linear_solver_setups",
+        "linear_solves": "stats.number_of_nonlinear_solver_iterations",
+        "linear_iters": "null (direct solver)",
+        "output_clipped_steps": "0"
+      },
+      "c_sundials": {
+        "accepted_steps": "CVodeGetNumSteps / ARKStepGetNumSteps / IDAGetNumSteps",
+        "rejected_steps": "GetNumErrTestFails + GetNumNonlinSolvConvFails",
+        "rhs_evals": "GetNumRhsEvals / GetNumResEvals",
+        "jac_evals": "GetNumJacEvals",
+        "jvp_evals": "GetNumJtimesEvals",
+        "factorizations": "GetNumLinSolvSetups",
+        "linear_solves": "GetNumNonlinSolvIters (direct) / GetNumLinIters context",
+        "linear_iters": "GetNumLinIters (SPGMR/SPBCGS)",
+        "output_clipped_steps": "0 (ITASK=ONE_STEP + GetDky)"
+      },
+      "fortran_netlib_hairer": {
+        "accepted_steps": "DVODE IWORK(11) / RADAU5-RODAS IWORK(17)",
+        "rejected_steps": "RADAU5-RODAS IWORK(18) / DVODE NCFN+NETF",
+        "rhs_evals": "IWORK(12) / IWORK(14)",
+        "jac_evals": "IWORK(13) / IWORK(15)",
+        "jvp_evals": "0",
+        "factorizations": "DVODE IWORK(19) / RADAU5-RODAS IWORK(19)",
+        "linear_solves": "RADAU5-RODAS IWORK(20) / DVODE nonlinear iterations IWORK(20)",
+        "linear_iters": "0 (direct)",
+        "output_clipped_steps": "0 (ITASK=5 + DVINDY / SOLOUT CONT)"
+      },
+      "julia_sciml": {
+        "accepted_steps": "sol.stats.naccept",
+        "rejected_steps": "sol.stats.nreject",
+        "rhs_evals": "sol.stats.nf",
+        "jac_evals": "sol.stats.njacs",
+        "jvp_evals": "callback JVP counter",
+        "factorizations": "sol.stats.nw",
+        "linear_solves": "sol.stats.nsolve",
+        "linear_iters": "Krylov iteration counter (where iterative)",
+        "output_clipped_steps": "0 (continuous dense interpolation)"
+      },
+      "python_scipy_diffrax": {
+        "accepted_steps": "len(sol.t) - 1 (SciPy) / stats['num_accepted_steps'] (Diffrax)",
+        "rejected_steps": "stats['num_rejected_steps'] (Diffrax) / null (SciPy)",
+        "rhs_evals": "sol.nfev",
+        "jac_evals": "sol.njev",
+        "jvp_evals": "0",
+        "factorizations": "sol.nlu",
+        "linear_solves": "callback/solver linear solves where exposed, else null",
+        "linear_iters": "null",
+        "output_clipped_steps": "0 (dense_output=True)"
+      }
+    }
+  },
+  "audit_gates_b10": {
+    "gate1": "research/vigilode_release/20261207_adversarial_r2/audit/GATE1_AUDIT_R2.json",
+    "gate2": "research/vigilode_release/20261207_adversarial_r2/audit/GATE2_AUDIT_R2.json"
+  }
+}

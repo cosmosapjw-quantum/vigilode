@@ -1,0 +1,78 @@
+{
+  "schema": "vigilode.adv-bench-r2.audit-gate.v1",
+  "unit": "VIGILODE-ADV-BENCH-R2-20261207",
+  "auditor_role": "independent_read_only_research_subagent",
+  "auditor_conversation_id": "bce4e4ba-5cd6-4cb2-b074-980c0c79b122",
+  "timestamp_utc": "2026-12-07T13:24:41Z",
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "initial_cycle_verdict": "FAIL (G2-01..G2-08 identified on pre-fix receipts; all remediated and regenerated prior to re-verification)",
+  "gate": "GATE2_POST_RUN_AUDIT_R2",
+  "verdict": "PASS_WITH_NOTES",
+  "gate2_clearance": true,
+  "checks": {
+    "governance": {
+      "status": "PASS",
+      "detail": "All 5 R2 JSON artifacts and PREREGISTRATION.md preserve official_release=HOLD, original_G0_achieved=false, production_default_changed=false, no_wave07=true, timing_authority=diagnostic_only, external_wins_substitute_for_G0=false."
+    },
+    "D-01": {
+      "status": "PASS",
+      "detail": "Independent SHA-256 tree hashing re-verified all 3 frozen read-only trees byte-identical to FROZEN_TREES_PRE_HASH.json and SELFTEST_RECEIPT_R2.json."
+    },
+    "D-02": {
+      "status": "PASS_WITH_NOTES",
+      "detail": "Regenerated SELFTEST_RECEIPT_R2.json (post-AVX2 Rust rebuild) reproduces all 8 representative frozen VigilODE arms across Suites A-E at rtol=1e-6 with 0.0 <= 1e-12 difference."
+    },
+    "D-03": {
+      "status": "PASS",
+      "detail": "G2-06 closed: fail-closed f_y0 check added; regenerated MODEL_PARITY_R2.json verifies f(y0), f(probe), and J(probe)*v across 34 cases x 5 ecosystems (136/136 ok=true; max_f_y0_rel_err=2.5967e-14, max_f_probe_rel_err=2.8177e-14, max_jv_probe_rel_err=5.3078e-16, all <= 1e-12)."
+    },
+    "D-04": {
+      "status": "PASS_WITH_NOTES",
+      "detail": "G2-01..G2-04 and G2-08 closed: regenerated MODEL_COST_TABLE.json covers 34 cases x 5 ecosystems with 0 recomputation mismatches, valid C/Julia/Fortran Jac kinds, Rust C1/C2 hoisting (12.42x/8.74x), both RHS and matched-jac_kind Jacobian ratios evaluated (34/34 conservatively flagged under ANALOGY_PROVISIONAL_Q7C without claiming speed PASS), and summarize_league_r2.py verified."
+    },
+    "D-05": {
+      "status": "PASS",
+      "detail": "RL-A1 double-count resolved: exact 0.5x vs frozen linear_solves on 7/7 direct arms and 1.0x on 1/1 MF arm; 5-ecosystem counter mapping table committed in PROTOCOL_MANIFEST_R2.json."
+    },
+    "D-06": {
+      "status": "PASS",
+      "detail": "alloc-positive control passed (1 call/1024 B; neg 0/0); vigilode_rodas5p_prepared_sparse COMPLETE_OK on C4_brusselator_2d_sparse_n512 with separate setup (12737 calls, 143292802 B) and prewarmed hot-loop (3560 calls, 3401690 B) counts."
+    },
+    "D-07": {
+      "status": "PASS",
+      "detail": "Host state (loadavg, core 2 busy-%, SMT sibling 14 busy-%, quiet flag) honestly recorded across all 3 regenerated receipts."
+    },
+    "D-08": {
+      "status": "PASS",
+      "detail": "audit/GATE1_AUDIT_R2.json persisted on disk (verdict=PASS_WITH_NOTES, gate1_clearance=true); all post-run receipts postdate every runner rebuild; all prior BLOCKER/MAJOR findings resolved."
+    },
+    "B6": {
+      "status": "PASS_WITH_NOTES",
+      "detail": "All 3 RL-N2 registered arms execute in L2_structured via MethodRegistry with COMPLETE_OK, route metadata, and single-count linear_solves (898, 424, 168)."
+    }
+  },
+  "findings": [
+    {
+      "id": "N2-01",
+      "severity": "LOW",
+      "summary": "Julia --mode model_cost exhibits sub-1ns LICM on 9 tiny polynomial ODEs due to loop-invariant probe_y; fails closed (flags rather than admits) and does not affect solver solves."
+    },
+    {
+      "id": "N2-02",
+      "severity": "LOW",
+      "summary": "Regenerated receipts collected on busy host (load_1m 28.0-32.8, SMT sibling cpu14 78.8-98.0% busy); transparently disclosed with timing_authority=diagnostic_only and 34/34 Q7(c) fail-closed flagging."
+    },
+    {
+      "id": "N2-03",
+      "severity": "INFO",
+      "summary": "D-02 uses scalar reference-error + exact step/RHS parity on 4 large PDEs whose full states were omitted from frozen RAW_RUNS.jsonl; B6 state parity is covered by RL-N2 a06_c5."
+    }
+  ]
+}

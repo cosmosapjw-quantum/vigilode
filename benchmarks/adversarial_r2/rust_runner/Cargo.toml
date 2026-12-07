@@ -1,0 +1,39 @@
+[package]
+name = "vigilode-adv-r2-runner"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94.1"
+license = "MIT"
+publish = false
+
+[lib]
+name = "adv_r2_runner"
+path = "src/lib.rs"
+
+[[bin]]
+name = "rust_bench"
+path = "src/bin/rust_bench.rs"
+
+[[bin]]
+name = "rust_bench_alloc"
+path = "src/bin/rust_bench_alloc.rs"
+
+[dependencies]
+vigilode = { path = "../../../crates/vigilode", features = ["polynomial-events", "structured"] }
+rodas5p-core = { path = "../../../crates/rodas5p-core", features = ["retro-dictionary"] }
+rodas5p-integrators = { path = "../../../crates/rodas5p-integrators", features = ["polynomial-events"] }
+rodas5p-krylov = { path = "../../../crates/rodas5p-krylov" }
+diffsol = { version = "=0.16.1", default-features = false, features = ["faer"] }
+faer = { version = "=0.24.4", default-features = false, features = ["std", "linalg", "sparse-linalg"] }
+rayon = "=1.12.0"
+rustfft = "=6.4.1"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.151", features = ["float_roundtrip"] }
+
+[profile.measurement]
+inherits = "release"
+opt-level = 3
+lto = false
+codegen-units = 1
+
+[workspace]

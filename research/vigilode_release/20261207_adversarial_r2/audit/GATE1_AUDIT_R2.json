@@ -1,0 +1,81 @@
+{
+  "schema": "vigilode.adv-bench-r2.audit-gate.v1",
+  "unit": "VIGILODE-ADV-BENCH-R2-20261207",
+  "auditor_role": "independent_read_only_research_subagent",
+  "auditor_conversation_id": "bbc90484-d98a-431d-abc6-8692c69c6e0a",
+  "timestamp_utc": "2026-12-07T13:22:20Z",
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "initial_cycle_verdict": "FAIL (8 findings F-01..F-08 identified and remediated prior to re-verification)",
+  "gate": "Gate1_PreCampaign_Harness_And_Fairness",
+  "verdict": "PASS_WITH_NOTES",
+  "gate1_clearance": true,
+  "checks": {
+    "B1": {
+      "status": "PASS",
+      "note": "Distinct unit VIGILODE-ADV-BENCH-R2-20261207 and all governance invariants verified across PROTOCOL_MANIFEST_R2.json, PREREGISTRATION.md, and all R2 orchestrator scripts. Stale legacy 20261206 orchestrator scripts removed (F-06 resolved)."
+    },
+    "B2": {
+      "status": "PASS",
+      "note": "Re-verified via git status and independent SHA-256 tree hashing: benchmarks/adversarial_v03_exp2, research/vigilode_release/20261206_adversarial_bench, and crates/vigilode-bench remain 100% byte-identical to FROZEN_TREES_PRE_HASH.json, with no stale orchestrator scripts pointing into them."
+    },
+    "B3": {
+      "status": "PASS_WITH_NOTES",
+      "note": "F-01, F-02, F-04, F-05, F-06 verified resolved: C checks c->has_band && !c->is_mol; Julia fixes ml/mu band test and wraps timing loops in @noinline typed function barriers; Fortran uses (ctx%ml > 0 .or. ctx%mu > 0) and emits unavailable (null) for large non-banded cases; run_model_parity_and_cost.py flags >1.25x on both rhs_ns_min and matched-jac_kind jac_ns_min; summarize_league_r2.py enforces Q7(c) >1.25x exclusion; Rust has .cargo/config.toml -C target-cpu=native (verified AVX2 ymm instructions) and hoists model.c1c2_ai in build_imex_split_and_csc (C1 RHS dropped 1049.6->500.5 ns, 12.4x faster than unhoisted). Non-blocking notes: N-01, N-02."
+    },
+    "B4": {
+      "status": "PASS",
+      "note": "F-07 resolved: rust_runner emits f_y0 and run_model_parity_and_cost.py fail-closed verifies f_y0, f_probe, and jv_probe across all 5 ecosystems over all 34 concrete cases (max_f_y0_rel_err=2.60e-14, max_f_probe_rel_err=2.82e-14, max_jv_probe_rel_err=5.31e-16, all <= 1e-12, all_pass=true)."
+    },
+    "B5": {
+      "status": "PASS",
+      "note": "AUDIT RL-A1 fixed: single c.linear_solves in work_from_stats, exact 0.5x vs frozen verified on all 7 direct arms and 1.0x on MF arm in SELFTEST_RECEIPT_R2.json, and complete 5-ecosystem counter mapping table committed in PROTOCOL_MANIFEST_R2.json."
+    },
+    "B6": {
+      "status": "PASS",
+      "note": "All 3 RL-N2 registered arms (vigilode_reg_mass_fast, vigilode_reg_sparse_dense, vigilode_reg_mf_column_tested_fast) route via MethodRegistry::route_with(..., Explicit(\"rodas5p\"), Rodas5pOptInRoute::* { fallback_to_shipped: false }) + MethodRegistry::solve, run in L2_structured, and pass selftests."
+    },
+    "B7": {
+      "status": "PASS_WITH_NOTES",
+      "note": "adv_r2_runner::builders exports problem builders for Suites A-E plus MOL re-exports (export_all_mol_operators, run_vigilode_mol_case), covered by tests/builders_contracts.rs. Minor note: IMEX split builder and mol_to_ode remain crate-private."
+    },
+    "B8": {
+      "status": "PASS_WITH_NOTES",
+      "note": "vigilode_rodas5p_prepared_sparse executes in alloc_mode, separating setup+priming from hot-loop allocations and passing SELFTEST_RECEIPT_R2.json. F-08 fixed on 3 of 4 early error returns; one remaining early return noted in N-03."
+    },
+    "B9": {
+      "status": "PASS",
+      "note": "F-03 resolved: run_block_rotated.py routes C SUNDIALS arms via arm.startswith((\"cvode_\", \"arkode_\", \"ida_\")), covering all 12 C arms alongside Rust, Fortran, Julia, and Python with 2 warmups, 7 repeats, 1T taskset -c 2, cyclic rotation, host_state.py recording /proc/loadavg + /proc/stat on core 2 / SMT sibling 14, and timing_authority=diagnostic_only."
+    },
+    "B10": {
+      "status": "PASS",
+      "note": "Independent read-only Gate 1 audit completed through initial finding cycle and remediation re-verification; all prior BLOCKER/HIGH findings (F-01..F-06) and F-07 are closed. Gate 1 clearance granted with non-blocking notes."
+    }
+  },
+  "findings": [
+    {
+      "id": "N-01",
+      "severity": "MEDIUM",
+      "summary": "Non-blocking microbenchmark LICM artifact in Julia --mode model_cost on tiny polynomial ODEs; fails closed (flags rather than admits) and does not affect ODE solver solves.",
+      "file": "benchmarks/adversarial_r2/julia_runner/julia_bench.jl:351-401"
+    },
+    {
+      "id": "N-02",
+      "severity": "LOW",
+      "summary": "MODEL_COST_TABLE.json captured on busy host (load_1m=28.0-30.3, smt_sibling_busy_pct=78.8%) and Rust PDE stencils remain ~2-4x slower than C/Fortran in isolated RHS evaluation; transparently recorded and all 34/34 cases fail-closed flagged under Q7(c).",
+      "file": "research/vigilode_release/20261207_adversarial_r2/MODEL_COST_TABLE.json"
+    },
+    {
+      "id": "N-03",
+      "severity": "LOW",
+      "summary": "Minor F-08/F-05 residuals: build_problem_sparse Err branch inside prepared_sparse setup omits stop_and_read(); --legacy-unhoisted-c1c2 not threaded to arms_diffsol. Neither affects normal campaign execution.",
+      "file": "benchmarks/adversarial_r2/rust_runner/src/arms_vigilode.rs:1858-1881"
+    }
+  ]
+}

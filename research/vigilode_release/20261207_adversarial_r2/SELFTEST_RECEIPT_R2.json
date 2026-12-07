@@ -1,0 +1,309 @@
+{
+  "schema": "vigilode.adv-bench-r2.selftest-receipt.v1",
+  "unit": "VIGILODE-ADV-BENCH-R2-20261207",
+  "timestamp_utc": "2026-12-07T13:18:25.024181+00:00",
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "checks": {
+    "D-01_frozen_trees_unchanged": {
+      "ok": true,
+      "trees": {
+        "benchmarks/adversarial_v03_exp2": {
+          "expected": {
+            "file_count": 44,
+            "tree_sha256": "90506053cf3c7624733769285c262f28afe02e37fe2ea6f82cd5d03429e0d0f5"
+          },
+          "actual": {
+            "file_count": 44,
+            "tree_sha256": "90506053cf3c7624733769285c262f28afe02e37fe2ea6f82cd5d03429e0d0f5"
+          },
+          "ok": true
+        },
+        "research/vigilode_release/20261206_adversarial_bench": {
+          "expected": {
+            "file_count": 28,
+            "tree_sha256": "d458a50d0b9da74fa299b7908151aea3048ad153c5884c390671e95355b56b9a"
+          },
+          "actual": {
+            "file_count": 28,
+            "tree_sha256": "d458a50d0b9da74fa299b7908151aea3048ad153c5884c390671e95355b56b9a"
+          },
+          "ok": true
+        },
+        "crates/vigilode-bench": {
+          "expected": {
+            "file_count": 46,
+            "tree_sha256": "bb2f7ace757a19c46f32d4e6e3976d4d781dabfeee3d9db183a98bb27c3c961c"
+          },
+          "actual": {
+            "file_count": 46,
+            "tree_sha256": "bb2f7ace757a19c46f32d4e6e3976d4d781dabfeee3d9db183a98bb27c3c961c"
+          },
+          "ok": true
+        }
+      }
+    },
+    "D-02_frozen_arms_state_parity": {
+      "ok": true,
+      "tolerance": 1e-12,
+      "rows": [
+        {
+          "case_id": "A1_robertson_1e11",
+          "arm": "vigilode_rodas5p_dense",
+          "rtol": 1e-06,
+          "mode": "direct_full_states",
+          "terminal_state": "COMPLETE_OK",
+          "max_rel_state_diff": 0.0,
+          "ok": true
+        },
+        {
+          "case_id": "A2_hires",
+          "arm": "vigilode_rodas5p_dense",
+          "rtol": 1e-06,
+          "mode": "direct_full_states",
+          "terminal_state": "COMPLETE_OK",
+          "max_rel_state_diff": 0.0,
+          "ok": true
+        },
+        {
+          "case_id": "B1_midpoint_bubble_prothero",
+          "arm": "vigilode_rodas5p_dense",
+          "rtol": 1e-06,
+          "mode": "direct_full_states",
+          "terminal_state": "COMPLETE_OK",
+          "max_rel_state_diff": 0.0,
+          "ok": true
+        },
+        {
+          "case_id": "C1_imex6_noncommuting_band_n256",
+          "arm": "vigilode_rodas5p_banded",
+          "rtol": 1e-06,
+          "mode": "reference_error_and_work_parity_large_pde",
+          "terminal_state": "COMPLETE_OK",
+          "frozen_rel_error": 5.402113638641737e-07,
+          "r2_rel_error": 5.402113638641737e-07,
+          "rel_error_abs_diff": 0.0,
+          "end_error_abs_diff": 0.0,
+          "steps_and_rhs_exact_match": true,
+          "ok": true
+        },
+        {
+          "case_id": "C3_periodic_burgers_react_n256",
+          "arm": "vigilode_rodas5p_dense",
+          "rtol": 1e-06,
+          "mode": "reference_error_and_work_parity_large_pde",
+          "terminal_state": "COMPLETE_OK",
+          "frozen_rel_error": 1.6223242588364688e-06,
+          "r2_rel_error": 1.6223242588364688e-06,
+          "rel_error_abs_diff": 0.0,
+          "end_error_abs_diff": 0.0,
+          "steps_and_rhs_exact_match": true,
+          "ok": true
+        },
+        {
+          "case_id": "C4_brusselator_2d_sparse_n512",
+          "arm": "vigilode_rodas5p_sparse",
+          "rtol": 1e-06,
+          "mode": "reference_error_and_work_parity_large_pde",
+          "terminal_state": "COMPLETE_OK",
+          "frozen_rel_error": 1.0757468582460472e-07,
+          "r2_rel_error": 1.0757468582460472e-07,
+          "rel_error_abs_diff": 0.0,
+          "end_error_abs_diff": 0.0,
+          "steps_and_rhs_exact_match": true,
+          "ok": true
+        },
+        {
+          "case_id": "D7_adr_2d_mf_n4096",
+          "arm": "vigilode_rodas5p_mf",
+          "rtol": 1e-06,
+          "mode": "reference_error_and_work_parity_large_pde",
+          "terminal_state": "COMPLETE_OK",
+          "frozen_rel_error": 2.1713775982320276e-07,
+          "r2_rel_error": 2.1713775982320276e-07,
+          "rel_error_abs_diff": 0.0,
+          "end_error_abs_diff": 0.0,
+          "steps_and_rhs_exact_match": true,
+          "ok": true
+        },
+        {
+          "case_id": "E1_robertson_dae",
+          "arm": "vigilode_rodas5p_mass",
+          "rtol": 1e-06,
+          "mode": "direct_full_states",
+          "terminal_state": "COMPLETE_OK",
+          "max_rel_state_diff": 0.0,
+          "ok": true
+        }
+      ]
+    },
+    "D-05_linear_solves_single_count": {
+      "ok": true,
+      "rows": [
+        {
+          "case_id": "A1_robertson_1e11",
+          "arm": "vigilode_rodas5p_dense",
+          "is_direct": true,
+          "frozen_linear_solves": 3776,
+          "r2_linear_solves": 1888,
+          "ratio_r2_over_frozen": 0.5,
+          "ok": true
+        },
+        {
+          "case_id": "A2_hires",
+          "arm": "vigilode_rodas5p_dense",
+          "is_direct": true,
+          "frozen_linear_solves": 2190,
+          "r2_linear_solves": 1095,
+          "ratio_r2_over_frozen": 0.5,
+          "ok": true
+        },
+        {
+          "case_id": "B1_midpoint_bubble_prothero",
+          "arm": "vigilode_rodas5p_dense",
+          "is_direct": true,
+          "frozen_linear_solves": 990,
+          "r2_linear_solves": 495,
+          "ratio_r2_over_frozen": 0.5,
+          "ok": true
+        },
+        {
+          "case_id": "C1_imex6_noncommuting_band_n256",
+          "arm": "vigilode_rodas5p_banded",
+          "is_direct": true,
+          "frozen_linear_solves": 732,
+          "r2_linear_solves": 366,
+          "ratio_r2_over_frozen": 0.5,
+          "ok": true
+        },
+        {
+          "case_id": "C3_periodic_burgers_react_n256",
+          "arm": "vigilode_rodas5p_dense",
+          "is_direct": true,
+          "frozen_linear_solves": 848,
+          "r2_linear_solves": 424,
+          "ratio_r2_over_frozen": 0.5,
+          "ok": true
+        },
+        {
+          "case_id": "C4_brusselator_2d_sparse_n512",
+          "arm": "vigilode_rodas5p_sparse",
+          "is_direct": true,
+          "frozen_linear_solves": 432,
+          "r2_linear_solves": 216,
+          "ratio_r2_over_frozen": 0.5,
+          "ok": true
+        },
+        {
+          "case_id": "D7_adr_2d_mf_n4096",
+          "arm": "vigilode_rodas5p_mf",
+          "is_direct": false,
+          "frozen_linear_solves": 168,
+          "r2_linear_solves": 168,
+          "ratio_r2_over_frozen": 1.0,
+          "ok": true
+        },
+        {
+          "case_id": "E1_robertson_dae",
+          "arm": "vigilode_rodas5p_mass",
+          "is_direct": true,
+          "frozen_linear_solves": 1796,
+          "r2_linear_solves": 898,
+          "ratio_r2_over_frozen": 0.5,
+          "ok": true
+        }
+      ]
+    },
+    "D-06_prepared_sparse_alloc_mode": {
+      "ok": true,
+      "alloc_positive_control": {
+        "alloc_bytes": 1024,
+        "alloc_calls": 1,
+        "negative_control_bytes": 0,
+        "negative_control_calls": 0,
+        "negative_control_passed": true,
+        "passed": true,
+        "selftest": "alloc-positive"
+      },
+      "prepared_sparse_record": {
+        "case_id": "C4_brusselator_2d_sparse_n512",
+        "arm": "vigilode_rodas5p_prepared_sparse",
+        "terminal_state": "COMPLETE_OK",
+        "hotloop_alloc_calls": 3560,
+        "hotloop_alloc_bytes": 3401690,
+        "setup_alloc_calls": 12737,
+        "setup_alloc_bytes": 143292802
+      }
+    },
+    "B6_registered_l2_structured_arms": {
+      "ok": true,
+      "rows": [
+        {
+          "case_id": "E1_robertson_dae",
+          "arm": "vigilode_reg_mass_fast",
+          "league": "L2_structured",
+          "terminal_state": "COMPLETE_OK",
+          "registered_route": "rodas5p/mass-fast",
+          "executed_entry_point": "integrate_rodas5p_fast_client_dense_observed_with_interior",
+          "executed_stage_client": "mass-dense-lu-v1",
+          "linear_solves": 898,
+          "ok": true
+        },
+        {
+          "case_id": "C3_periodic_burgers_react_n256",
+          "arm": "vigilode_reg_sparse_dense",
+          "league": "L2_structured",
+          "terminal_state": "COMPLETE_OK",
+          "registered_route": "rodas5p/sparse-direct-dense",
+          "executed_entry_point": "integrate_rodas5p_fast_client_dense_observed_with_interior",
+          "executed_stage_client": "rodas5p-fast-client-sparse-lu-coloured-jvp-v1",
+          "linear_solves": 424,
+          "ok": true
+        },
+        {
+          "case_id": "D7_adr_2d_mf_n4096",
+          "arm": "vigilode_reg_mf_column_tested_fast",
+          "league": "L2_structured",
+          "terminal_state": "COMPLETE_OK",
+          "registered_route": "rodas5p/matrix-free-column-tested-fast-kernels",
+          "executed_entry_point": "integrate_rodas5p_mf_fast_observed_with_stage_solve_policy",
+          "executed_stage_client": null,
+          "linear_solves": 168,
+          "ok": true
+        }
+      ]
+    },
+    "D-07_host_state_recorded": {
+      "ok": true,
+      "host_state": {
+        "pinned_core": 2,
+        "smt_sibling": 14,
+        "elapsed_s": 4.104244768001081,
+        "load_start": {
+          "raw": "32.72 44.75 39.99 37/5019 913271",
+          "load_1m": 32.72,
+          "load_5m": 44.75,
+          "load_15m": 39.99,
+          "runnable_total": "37/5019"
+        },
+        "load_end": {
+          "raw": "32.72 44.75 39.99 32/5026 913400",
+          "load_1m": 32.72,
+          "load_5m": 44.75,
+          "load_15m": 39.99,
+          "runnable_total": "32/5026"
+        },
+        "pinned_core_busy_pct": 99.7566909975669,
+        "smt_sibling_busy_pct": 98.04878048780488,
+        "quiet_load_lt_0_5_and_sibling_idle": false
+      }
+    }
+  },
+  "all_pass": true
+}

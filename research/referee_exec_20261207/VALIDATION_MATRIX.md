@@ -64,14 +64,14 @@ unit discipline: rustc/cargo 1.94.1, `--locked`, `CARGO_BUILD_JOBS=2`, `RUST_TES
 
 | id | kind | check | criterion | source | status |
 |---|---|---|---|---|---|
-| D-01 | SW | frozen trees | byte-identical before and after (three paths) | B2 | NOT_RUN |
-| D-02 | NUM | frozen arms rerun | states equal the frozen states to 1e-12 | frozen parity tolerance | NOT_RUN |
-| D-03 | NUM | model values | `f(y0)`, `J(y0)` across ecosystems to 1e-12 | frozen protocol | NOT_RUN |
-| D-04 | NUM | model cost table | ns per right-hand side and per Jacobian or JVP, per case and ecosystem; bound TBD | Q7 | NOT_RUN |
-| D-05 | SW | counters | `linear_solves` equals the driver's solve count on every direct arm | AUDIT RL-A1 | NOT_RUN |
-| D-06 | SW | allocation mode | the prepared sparse arm runs | status block of 2026-12-06 | NOT_RUN |
-| D-07 | REP | host record | load, pinned core, SMT sibling state with every block; quiet-host numbers TBD | Q8 | NOT_RUN |
-| D-08 | REP | audit gates | pre-campaign and post-campaign review by a reviewer that did not write the runner | frozen unit, gate 1 and gate 2 | NOT_RUN |
+| D-01 | SW | frozen trees | byte-identical before and after (three paths) | B2 | DONE — `SELFTEST_RECEIPT_R2.json` & independent Gate 1/2 SHA-256 verification: `adversarial_v03_exp2` (44), `20261206_adversarial_bench` (28), `crates/vigilode-bench` (46) byte-identical |
+| D-02 | NUM | frozen arms rerun | states equal the frozen states to 1e-12 | frozen parity tolerance | DONE — 8/8 representative frozen arms across Suites A–E (`A1, A2, B1, C1, C3, C4, D7, E1` at `1e-6`) match frozen `RAW_RUNS.jsonl` with 0.0 <= 1e-12 diff |
+| D-03 | NUM | model values | `f(y0)`, `J(y0)` across ecosystems to 1e-12 | frozen protocol | DONE — `MODEL_PARITY_R2.json`: 34/34 concrete cases × 5 ecosystems (`136/136 ok=true`), `max_f_y0=2.60e-14`, `max_f_probe=2.82e-14`, `max_jv_probe=5.31e-16` (`<= 1e-12`, fail-closed) |
+| D-04 | NUM | model cost table | ns per right-hand side and per Jacobian or JVP, per case and ecosystem; bound 1.25x (`ANALOGY_PROVISIONAL_Q7C`) | Q7(c) | DONE — `MODEL_COST_TABLE.json`: 34/34 cases × 5 ecosystems (`C1` hoist 12.42×, `C2` 8.74× with native AVX2 Rust), BOTH RHS & matched-`jac_kind` Jac evaluated, 34/34 conservatively flagged & excluded by `summarize_league_r2.py` (no speed PASS claimed) |
+| D-05 | SW | counters | `linear_solves` equals the driver's solve count on every direct arm | AUDIT RL-A1 | DONE — `work_from_stats` uses single `c.linear_solves`; exact 0.5× vs frozen on 7/7 direct arms & 1.0× on MF; 5-ecosystem counter mapping table in `PROTOCOL_MANIFEST_R2.json` |
+| D-06 | SW | allocation mode | the prepared sparse arm runs | status block of 2026-12-06 | DONE — `rust_bench_alloc --mode alloc` on `C4_brusselator_2d_sparse_n512` `COMPLETE_OK` (`setup=12737/143.3MB`, `hotloop=3560/3.4MB`, alloc-positive control 1/1024B & neg 0/0) |
+| D-07 | REP | host record | load, pinned core, SMT sibling state with every block | Q8 | DONE — `host_state.py` records `/proc/loadavg`, `cpu2` busy-%, `cpu14` SMT sibling busy-% across every block (`quiet=false` honestly disclosed on busy host) |
+| D-08 | REP | audit gates | pre-campaign and post-campaign review by a reviewer that did not write the runner | frozen unit, gate 1 and gate 2 | DONE — `audit/GATE1_AUDIT_R2.json` (`PASS_WITH_NOTES`, `gate1_clearance=true`) & `audit/GATE2_AUDIT_R2.json` (`PASS_WITH_NOTES`, `gate2_clearance=true`) by independent read-only subagents after remediating F-01..F-08 / G2-01..G2-08 |
 
 ## F. Hygiene (RL-N14)
 

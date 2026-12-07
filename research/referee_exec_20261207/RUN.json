@@ -212,6 +212,68 @@
         "research/referee_exec_20261207/prereg/verdict_mass_gate.py": "c01ccd1b08cd476b8cbc0d43d3ebf76625d4448adb4fd974d38b2331b39a10b5",
         "research/referee_exec_20261207/prereg/list_declared_mass_golden_keys.py": "3c224988e4bcd14a229858f0b341b6540bb45f0343793e9e5cef9d367b00b120"
       }
+    },
+    {
+      "node_id": "RL-N12",
+      "order_index": 4,
+      "timestamp_utc": "2026-12-07T13:25:28.799691+00:00",
+      "verdict": "PASS",
+      "owner_decision": "OD-R4 (\uc0c8 \ubca4\uce58\ub9c8\ud06c \uc2e4\ud589\uae30 \uc791\uc131) + Q7 proposal approved verbatim",
+      "contract_restated": [
+        "B1-B10: Build new benchmark runner benchmarks/adversarial_r2/ (VIGILODE-ADV-BENCH-R2-20261207) with frozen 20261206 trees untouched, 5-ecosystem model value parity <= 1e-12 and isolated model-cost table (1.25x Q7(c) analogy bound), single-count linear_solves (RL-A1), hoisted C1/C2 trig + native AVX2 Rust (RL-A3), L2_structured RL-N2 registered arms, exported builders library, prepared_sparse alloc mode, per-block host_state recording, and independent Gate 1 & Gate 2 audits."
+      ],
+      "acceptance_restated": "B1-B10 self-tests pass, frozen arms reproduce frozen states <= 1e-12, 34/34 5-ecosystem model parity <= 1e-12, Gate 1 and Gate 2 cleared.",
+      "kill_restated": "none",
+      "commands": [
+        "benchmarks/adversarial_r2/c_runner/build.sh && benchmarks/adversarial_r2/fortran_runner/build.sh",
+        "CARGO_BUILD_JOBS=2 cargo clippy --manifest-path benchmarks/adversarial_r2/rust_runner/Cargo.toml --locked --offline --all-targets --profile measurement -- -D warnings",
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --manifest-path benchmarks/adversarial_r2/rust_runner/Cargo.toml --locked --offline --profile measurement --test builders_contracts",
+        "python3 benchmarks/adversarial_r2/orchestrator/run_r2_selftests.py",
+        "python3 benchmarks/adversarial_r2/orchestrator/run_model_parity_and_cost.py"
+      ],
+      "counts": {
+        "frozen_trees_verified_byte_identical": 3,
+        "frozen_arms_state_parity_passed": 8,
+        "parity_cases_checked": 34,
+        "parity_ecosystem_pairs_passed": 136,
+        "model_cost_cases_measured": 34,
+        "model_cost_flagged_native_gt_1_25x": 34,
+        "registered_l2_arms_passed": 3,
+        "builders_contracts_passed": 1,
+        "rust_runner_clippy_warnings": 0
+      },
+      "ratios": {
+        "max_f_y0_rel_err": 2.5966856509904647e-14,
+        "max_f_probe_rel_err": 2.8177145586644467e-14,
+        "max_jv_probe_rel_err": 5.307799954742289e-16,
+        "c1_rust_hoist_rhs_speedup": 12.420214422399082,
+        "c2_rust_hoist_rhs_speedup": 8.738044557635833,
+        "direct_arm_linear_solves_r2_over_frozen": 0.5
+      },
+      "host_state": {
+        "loadavg": "29.89 34.38 36.77 28/5083 927008",
+        "quiet_admissible": false
+      },
+      "pin_checks": {
+        "verify_immutable_pins": "60/60",
+        "epoch_v2_source_baseline_contracts": "3/3"
+      },
+      "claims": [
+        {
+          "id": "RL-N12-C1",
+          "statement": "benchmarks/adversarial_r2/ (VIGILODE-ADV-BENCH-R2-20261207) satisfies B1-B10 and D-01..D-08 with 0 bytes changed in all 3 frozen read-only trees, 34/34 5-ecosystem model parity <= 2.82e-14, single-count linear_solves (0.5x frozen direct), native AVX2 Rust + C1/C2 hoisting (12.42x/8.74x RHS), prepared_sparse alloc support, and independent Gate 1 & Gate 2 PASS_WITH_NOTES clearance.",
+          "status": "T"
+        }
+      ],
+      "data_files": {
+        "research/vigilode_release/20261207_adversarial_r2/PROTOCOL_MANIFEST_R2.json": "8f22fdac67a858d2316eb191521a8431ecab82a06e40d74c2b76defa19718b65",
+        "research/vigilode_release/20261207_adversarial_r2/SELFTEST_RECEIPT_R2.json": "c28ad3301d9be6eec0208992acd0a0be8f0f4826f943fa80c2b5ed43b843b66f",
+        "research/vigilode_release/20261207_adversarial_r2/MODEL_PARITY_R2.json": "572a3c110d0e168d42e1b8424145cdb52fc011962fc352d4a6d245fd294c3601",
+        "research/vigilode_release/20261207_adversarial_r2/MODEL_COST_TABLE.json": "e08df9fee1bf79429b39225c1e58aa544e109fd95781ddfc6964540879411240",
+        "research/vigilode_release/20261207_adversarial_r2/audit/GATE1_AUDIT_R2.json": "1e23e7d734d1e90f129fe2ad968e1ad80cf1d171b0a035a71f1c51e14b0d3a48",
+        "research/vigilode_release/20261207_adversarial_r2/audit/GATE2_AUDIT_R2.json": "f80dc3591462b98db1d1ad187d38d68b73cc3f735ba14f9d84e4dd518fd9797b",
+        "research/referee_exec_20261207/RL-N12/FROZEN_TREES_PRE_HASH.json": "b98ff73d1e5c1f30565dafddbb156219fdb977cd807cf5a93c7bc49078559f14"
+      }
     }
   ]
 }
