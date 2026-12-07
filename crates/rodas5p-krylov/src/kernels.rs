@@ -1,12 +1,129 @@
 use std::cell::Cell;
+use std::sync::atomic::{AtomicU64, Ordering as AtomicOrdering};
 
 use rodas5p_core::{CoreError, CoreResult, WorkCounters, safe_l2};
+
+const MAX_PAR_CHUNKS: usize = 32;
+const STACK_DOT_CAP: usize = 8 * 64;
+
+/// Safe parallel chunk runner over a shared slice: invokes
+/// `body(chunk_idx, row_offset, sub_slice)` once per disjoint chunk (`chunk_idx < chunks`).
+pub type ParallelChunkRefFn = fn(&[f64], usize, &(dyn Fn(usize, usize, &[f64]) + Sync));
+
+/// Safe parallel chunk runner over a mutable slice: invokes
+/// `body(chunk_idx, row_offset, sub_slice)` once per disjoint chunk (`chunk_idx < chunks`).
+pub type ParallelChunkMutFn = fn(&mut [f64], usize, &(dyn Fn(usize, usize, &mut [f64]) + Sync));
+
+#[derive(Clone, Copy)]
+struct ParallelKernelConfig {
+    threads: usize,
+    min_dim: usize,
+    run_ref: ParallelChunkRefFn,
+    run_mut: ParallelChunkMutFn,
+}
+
+fn std_chunk_ref(slice: &[f64], chunks: usize, body: &(dyn Fn(usize, usize, &[f64]) + Sync)) {
+    let n = slice.len();
+    let t = chunks.clamp(1, MAX_PAR_CHUNKS).min(n.max(1));
+    if t <= 1 || n == 0 {
+        body(0, 0, slice);
+        return;
+    }
+    let chunk_len = n.div_ceil(t);
+    std::thread::scope(|s| {
+        for (idx, part) in slice.chunks(chunk_len).enumerate() {
+            let offset = idx * chunk_len;
+            s.spawn(move || body(idx, offset, part));
+        }
+    });
+}
+
+fn std_chunk_mut(
+    slice: &mut [f64],
+    chunks: usize,
+    body: &(dyn Fn(usize, usize, &mut [f64]) + Sync),
+) {
+    let n = slice.len();
+    let t = chunks.clamp(1, MAX_PAR_CHUNKS).min(n.max(1));
+    if t <= 1 || n == 0 {
+        body(0, 0, slice);
+        return;
+    }
+    let chunk_len = n.div_ceil(t);
+    std::thread::scope(|s| {
+        for (idx, part) in slice.chunks_mut(chunk_len).enumerate() {
+            let offset = idx * chunk_len;
+            s.spawn(move || body(idx, offset, part));
+        }
+    });
+}
 
 thread_local! {
     /// Whether the reassociated kernels are active on this thread
     /// ([`FastKernelScope`]). Off by default: every solver then runs the
     /// strict-order kernels below, bit for bit as before the switch existed.
     static FAST_KERNELS: Cell<bool> = const { Cell::new(false) };
+
+    /// Optional thread-local parallel Krylov kernel configuration
+    /// ([`ParallelKernelScope`], RL-N13). Off by default (`None`).
+    static PARALLEL_KERNELS: Cell<Option<ParallelKernelConfig>> = const { Cell::new(None) };
+}
+
+/// Scoped opt-in to width-parallel Krylov vector kernels on the current thread
+/// (RL-N13). Off by default: when inactive, every kernel executes bit-for-bit
+/// identically to the serial path.
+#[must_use = "parallel Krylov kernels are active only while the scope lives"]
+pub struct ParallelKernelScope {
+    previous: Option<ParallelKernelConfig>,
+}
+
+impl ParallelKernelScope {
+    /// Activate parallel Krylov kernels using `std::thread::scope` for vectors of
+    /// length `>= min_dim` across `threads` chunks.
+    pub fn enter(threads: usize, min_dim: usize) -> Self {
+        Self::enter_with_runners(threads, min_dim, std_chunk_ref, std_chunk_mut)
+    }
+
+    /// Activate parallel Krylov kernels using caller-supplied chunk runners
+    /// (for example, zero-spawn recursive `rayon::join` on a warm thread pool).
+    pub fn enter_with_runners(
+        threads: usize,
+        min_dim: usize,
+        run_ref: ParallelChunkRefFn,
+        run_mut: ParallelChunkMutFn,
+    ) -> Self {
+        let cfg = if threads >= 2 {
+            Some(ParallelKernelConfig {
+                threads: threads.min(MAX_PAR_CHUNKS),
+                min_dim: min_dim.max(1),
+                run_ref,
+                run_mut,
+            })
+        } else {
+            None
+        };
+        Self {
+            previous: PARALLEL_KERNELS.with(|slot| slot.replace(cfg)),
+        }
+    }
+}
+
+impl Drop for ParallelKernelScope {
+    fn drop(&mut self) {
+        PARALLEL_KERNELS.with(|slot| slot.set(self.previous));
+    }
+}
+
+/// Whether a [`ParallelKernelScope`] is active on this thread.
+pub fn parallel_kernels_enabled() -> bool {
+    PARALLEL_KERNELS.with(|slot| slot.get().is_some())
+}
+
+fn active_parallel_config(n: usize) -> Option<ParallelKernelConfig> {
+    PARALLEL_KERNELS.with(|slot| {
+        slot.get()
+            .filter(|cfg| cfg.threads >= 2 && n >= cfg.min_dim)
+    })
 }
 
 /// Scoped opt-in to the reassociated Krylov kernels on the current thread
@@ -82,6 +199,21 @@ fn dot_reassociated(x: &[f64], y: &[f64]) -> f64 {
 /// the root of the reassociated sum of squares when that sum is in the
 /// range where it neither overflowed nor lost its low bits to underflow.
 pub(crate) fn column_norm(w: &[f64]) -> f64 {
+    if let Some(cfg) = active_parallel_config(w.len()) {
+        let partials = [const { AtomicU64::new(0) }; MAX_PAR_CHUNKS];
+        (cfg.run_ref)(w, cfg.threads, &|cid, _off, part| {
+            let s = dot_reassociated(part, part);
+            partials[cid].store(s.to_bits(), AtomicOrdering::Relaxed);
+        });
+        let mut squares = 0.0_f64;
+        for slot in &partials[..cfg.threads] {
+            squares += f64::from_bits(slot.load(AtomicOrdering::Relaxed));
+        }
+        if (1.0e-280..=1.0e280).contains(&squares) {
+            return squares.sqrt();
+        }
+        return safe_l2(w);
+    }
     if fast_kernels_enabled() {
         let squares = dot_reassociated(w, w);
         if (1.0e-280..=1.0e280).contains(&squares) {
@@ -89,6 +221,127 @@ pub(crate) fn column_norm(w: &[f64]) -> f64 {
         }
     }
     safe_l2(w)
+}
+
+/// Parallel CGS-DGKS orthogonalization with 2 barriers per pass (RL-N13).
+fn cgs_dgks_parallel_into(
+    w: &mut [f64],
+    basis: &[Vec<f64>],
+    coefficients: &mut [f64],
+    counters: &mut WorkCounters,
+    cfg: ParallelKernelConfig,
+) -> CoreResult<()> {
+    let k = basis.len();
+    let t = cfg.threads;
+    coefficients[..k].fill(0.0);
+
+    let stack_dots = [const { AtomicU64::new(0) }; STACK_DOT_CAP];
+    let heap_dots: Vec<AtomicU64> = if t * k > STACK_DOT_CAP {
+        (0..(t * k)).map(|_| AtomicU64::new(0)).collect()
+    } else {
+        Vec::new()
+    };
+    let dots: &[AtomicU64] = if heap_dots.is_empty() {
+        &stack_dots[..(t * k)]
+    } else {
+        &heap_dots
+    };
+    let norms = [const { AtomicU64::new(0) }; MAX_PAR_CHUNKS];
+    let mut h_stack = [0.0_f64; 64];
+    let mut h_heap = if k > 64 { vec![0.0_f64; k] } else { Vec::new() };
+    let h_pass: &mut [f64] = if h_heap.is_empty() {
+        &mut h_stack[..k]
+    } else {
+        &mut h_heap
+    };
+
+    // Pass 1 Barrier 1: ||w||^2 and all k projections V_j^T w in one pass over w.
+    (cfg.run_ref)(w, t, &|cid, off, w_part| {
+        let end = off + w_part.len();
+        norms[cid].store(
+            dot_reassociated(w_part, w_part).to_bits(),
+            AtomicOrdering::Relaxed,
+        );
+        let base = cid * k;
+        for (j, col) in basis.iter().enumerate() {
+            let d = dot_reassociated(&col[off..end], w_part);
+            dots[base + j].store(d.to_bits(), AtomicOrdering::Relaxed);
+        }
+    });
+    let mut before = 0.0_f64;
+    for slot in &norms[..t] {
+        before += f64::from_bits(slot.load(AtomicOrdering::Relaxed));
+    }
+    for j in 0..k {
+        let mut s = 0.0_f64;
+        for cid in 0..t {
+            s += f64::from_bits(dots[cid * k + j].load(AtomicOrdering::Relaxed));
+        }
+        h_pass[j] = s;
+        coefficients[j] = s;
+    }
+    counters.orthogonalization_inner_products += k as u64;
+
+    // Pass 1 Barrier 2: fused w -= sum_j h_j V_j and post-norm squared.
+    for slot in &norms[..t] {
+        slot.store(0, AtomicOrdering::Relaxed);
+    }
+    (cfg.run_mut)(w, t, &|cid, off, w_part| {
+        let end = off + w_part.len();
+        for (j, col) in basis.iter().enumerate() {
+            let neg_h = -h_pass[j];
+            for (wi, &vi) in w_part.iter_mut().zip(&col[off..end]) {
+                *wi += neg_h * vi;
+            }
+        }
+        norms[cid].store(
+            dot_reassociated(w_part, w_part).to_bits(),
+            AtomicOrdering::Relaxed,
+        );
+    });
+    counters.orthogonalization_vector_updates += k as u64;
+
+    let mut after = 0.0_f64;
+    for slot in &norms[..t] {
+        after += f64::from_bits(slot.load(AtomicOrdering::Relaxed));
+    }
+
+    // DGKS criterion: run re-orthogonalization pass iff after <= 0.5 * before (or NaN).
+    if after.partial_cmp(&(0.5 * before)) != Some(std::cmp::Ordering::Greater) {
+        for slot in dots {
+            slot.store(0, AtomicOrdering::Relaxed);
+        }
+        (cfg.run_ref)(w, t, &|cid, off, w_part| {
+            let end = off + w_part.len();
+            let base = cid * k;
+            for (j, col) in basis.iter().enumerate() {
+                let d = dot_reassociated(&col[off..end], w_part);
+                dots[base + j].store(d.to_bits(), AtomicOrdering::Relaxed);
+            }
+        });
+        for j in 0..k {
+            let mut s = 0.0_f64;
+            for cid in 0..t {
+                s += f64::from_bits(dots[cid * k + j].load(AtomicOrdering::Relaxed));
+            }
+            h_pass[j] = s;
+            coefficients[j] += s;
+        }
+        counters.orthogonalization_inner_products += k as u64;
+
+        (cfg.run_mut)(w, t, &|_cid, off, w_part| {
+            let end = off + w_part.len();
+            for (j, col) in basis.iter().enumerate() {
+                let neg_h = -h_pass[j];
+                for (wi, &vi) in w_part.iter_mut().zip(&col[off..end]) {
+                    *wi += neg_h * vi;
+                }
+            }
+        });
+        counters.orthogonalization_vector_updates += k as u64;
+    }
+
+    Ok(())
 }
 
 /// Modified Gram-Schmidt with a DGKS-triggered second pass (see
@@ -161,6 +414,20 @@ pub fn linear_combination_into(
     if out.len() != n || columns.iter().any(|column| column.len() != n) {
         return Err(CoreError::Dimension("ragged columns".into()));
     }
+    if let Some(cfg) = active_parallel_config(n)
+        && columns.len() >= 2
+    {
+        (cfg.run_mut)(out, cfg.threads, &|_cid, off, out_part| {
+            let end = off + out_part.len();
+            out_part.fill(0.0);
+            for (column, &coefficient) in columns.iter().zip(coeff) {
+                for (oi, &ci) in out_part.iter_mut().zip(&column[off..end]) {
+                    *oi += coefficient * ci;
+                }
+            }
+        });
+        return Ok(());
+    }
     out.fill(0.0);
     for (column, &coefficient) in columns.iter().zip(coeff) {
         for i in 0..n {
@@ -187,6 +454,9 @@ pub fn two_pass_mgs_into(
     let n = w.len();
     if basis.iter().any(|vector| vector.len() != n) {
         return Err(CoreError::Dimension("MGS basis shape mismatch".into()));
+    }
+    if let Some(cfg) = active_parallel_config(n) {
+        return cgs_dgks_parallel_into(w, basis, coefficients, counters, cfg);
     }
     if fast_kernels_enabled() {
         return mgs_dgks_into(w, basis, coefficients, counters);

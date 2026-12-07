@@ -894,6 +894,55 @@
       "data_files": {
         "research/referee_exec_20261207/RL-N3/RL_N3_EVAL.json": "386514cd041959e31748fc368d47ca349c5c53d28c1a96f65322f5e860a9269f"
       }
+    },
+    {
+      "node_id": "RL-N13",
+      "order_index": 17,
+      "timestamp_utc": "2026-12-07T16:06:40.107980+00:00",
+      "verdict": "KILLED_NEGATIVE",
+      "contract_restated": [
+        "Implement opt-in #![forbid(unsafe_code)]-clean ParallelKernelScope in crates/rodas5p-krylov/src/{kernels,lib}.rs (0 Cargo.toml/Cargo.lock edits, 2-barrier parallel CGS-DGKS, parallel column_norm, parallel linear_combination_into, bit-identical default OFF).",
+        "Evaluate 6-thread parallel kernels + operator vs 1-thread fast baseline on both qualifying runs (D1 12^3 n=1728 and D7 n=4096) under strict L-0331 REPO_PRECEDENT rule (>= 1.5x on EVERY qualifying run)."
+      ],
+      "acceptance_restated": "6-thread speed-up >= 1.5x over fast 1T on BOTH D1 12^3 and D7 with state parity <= 1e-11 (L-0331 REPO_PRECEDENT).",
+      "kill_restated": "TRIGGERED on D7 n=4096 (1.229x < 1.5x vs fast 1T; D1 12^3 reached 1.790x >= 1.5x); closed immediately as KILLED_NEGATIVE (N) without tuning or lowering L-0331.",
+      "commands": [
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 cargo test --locked -p rodas5p-krylov --release --lib --test rl_n13_parallel_kernels_contracts --test krylov_contracts --test gmres_staged_column_test_bits",
+        "CARGO_BUILD_JOBS=2 cargo clippy --locked -p rodas5p-krylov --all-targets --release --no-deps -- -D warnings",
+        "CARGO_BUILD_JOBS=2 cargo clippy --locked --manifest-path benchmarks/adversarial_r2/rust_runner/Cargo.toml --bin rl_n13_eval --profile measurement --no-deps -- -D warnings",
+        "taskset -c 0-5 benchmarks/adversarial_r2/rust_runner/target/measurement/rl_n13_eval"
+      ],
+      "counts": {
+        "rodas5p_krylov_tests_passed": 41,
+        "qualifying_cases_evaluated": 2,
+        "cases_meeting_1_5x_vs_fast_1t": 1,
+        "d1_jvps": 5712,
+        "d7_jvps": 7056
+      },
+      "ratios": {
+        "d1_speedup_6t_over_fast_1t": 1.7900340703554367,
+        "d1_speedup_6t_over_strict_1t": 2.391517132636618,
+        "d1_state_parity": 3.406945484112475e-15,
+        "d7_speedup_6t_over_fast_1t": 1.2293272514680258,
+        "d7_speedup_6t_over_strict_1t": 1.8555832367156204,
+        "d7_state_parity": 9.306338535489383e-16
+      },
+      "host_state": {
+        "loadavg": "16.86 33.14 24.40 13/4913 1376943"
+      },
+      "pin_checks": {
+        "verify_immutable_pins": "60/60"
+      },
+      "claims": [
+        {
+          "id": "RL-N13-C1",
+          "statement": "KILLED_NEGATIVE (N) under strict L-0331 REPO_PRECEDENT (>= 1.5x on every qualifying run): opt-in #![forbid(unsafe_code)] ParallelKernelScope + 6T operator achieves exact JVP/iteration parity and machine-rounding state parity (3.41e-15 on D1 12^3, 9.31e-16 on D7 n=4096) with 1.790x speedup over fast 1T on D1 12^3 (2.392x vs strict 1T), but only 1.229x over fast 1T on D7 n=4096 (1.856x vs strict 1T) due to fine-grained per-Arnoldi-iteration barrier overhead on L1-resident 32 KB vectors. Closed immediately as N without tuning; default-off bit-identity preserved.",
+          "status": "N"
+        }
+      ],
+      "data_files": {
+        "research/referee_exec_20261207/RL-N13/RL_N13_EVAL.json": "0d24a82bbd0045029cd255d81bf9ee9ce2bcac9881b8414ba2914c2ded4b3f48"
+      }
     }
   ]
 }

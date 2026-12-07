@@ -55,8 +55,11 @@ pub use gmres_staged::{
     TargetAttainment, VerifiedBound, solve_staged_gmres, solve_staged_gmres_observed,
     staged_guard_test,
 };
-pub use kernels::two_pass_cgs_into;
-pub use kernels::{FastKernelScope, fast_kernels_enabled};
+pub use kernels::{
+    FastKernelScope, ParallelChunkMutFn, ParallelChunkRefFn, ParallelKernelScope,
+    fast_kernels_enabled, linear_combination_into, parallel_kernels_enabled, two_pass_cgs_into,
+    two_pass_mgs_into,
+};
 pub use lgmres::{
     LgmresConfig, LgmresState, solve_lgmres, solve_lgmres_with_residual_scale,
     solve_lgmres_with_workspace, solve_lgmres_with_workspace_and_residual_scale,
