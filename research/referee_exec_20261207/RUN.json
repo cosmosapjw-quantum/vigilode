@@ -840,6 +840,60 @@
       "data_files": {
         "research/referee_exec_20261207/RL-N9/RL_N9_EVAL.json": "12e73eb5ecbb4018a72b7a4104036e623b81dc453118f963a1089b1e8a8d2bb1"
       }
+    },
+    {
+      "node_id": "RL-N3",
+      "order_index": 16,
+      "timestamp_utc": "2026-12-07T15:49:45.021639+00:00",
+      "verdict": "NUMBERS_REPORTED_PROVISIONAL_THRESHOLD",
+      "contract_restated": [
+        "Implement opt-in variable-step variable-order sparse BDF (orders 1..=5) with CPR-coloured sparse Jacobian reuse and sparse LU reuse (PreparedSparseBdf) strictly in unpinned stage_clients/sparse_bdf_reuse.rs and vigilode/src/sparse_bdf_reuse.rs.",
+        "Default Rodas5p::solve and all pinned files untouched; verify order >= 3 on stiff Prothero-Robinson and 10-step lagged Jacobian, and evaluate all 6 cells of the C4-C6 reuse lens (b_reuse_seq = [2.8, 2.9, 3.0, 3.1, 3.2])."
+      ],
+      "acceptance_restated": "Prothero-Robinson and lagged-Jacobian order >= 3; C4-C6 reuse lens numbers reported against frozen external best and same-process vigilode_rodas5p_prepared_sparse under Q9 UNGROUNDED provisional thresholds and diagnostic_only timing.",
+      "kill_restated": "Lagged-Jacobian order < 3 (NOT triggered: 4.042) OR factorizations > 2x julia_fbdf_klu_reuse on any cell (NOT triggered: 0.441x-0.724x across all 6 cells).",
+      "commands": [
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p vigilode --release --test rl_n3_sparse_bdf_reuse_contracts",
+        "CARGO_BUILD_JOBS=2 cargo clippy --locked -p vigilode --release --no-deps --test rl_n3_sparse_bdf_reuse_contracts -- -D warnings",
+        "CARGO_BUILD_JOBS=2 cargo clippy --locked --manifest-path benchmarks/adversarial_r2/rust_runner/Cargo.toml --bin rl_n3_eval --release --no-deps -- -D warnings",
+        "RAYON_NUM_THREADS=1 taskset -c 2 benchmarks/adversarial_r2/rust_runner/target/measurement/rl_n3_eval"
+      ],
+      "counts": {
+        "contract_tests_passed": 2,
+        "c4_c6_cells_evaluated": 6,
+        "total_newton_failures": 0,
+        "cells_within_125x_frozen_best_wall_diagnostic": 2,
+        "c6_1e6_factorizations": 17,
+        "c6_1e8_factorizations": 15
+      },
+      "ratios": {
+        "prothero_robinson_order": 4.043734544569682,
+        "lagged_jacobian_10step_order": 4.041890916233366,
+        "min_fac_ratio_vs_julia_fbdf": 0.4411764705882353,
+        "max_fac_ratio_vs_julia_fbdf": 0.7241379310344828,
+        "min_same_process_speedup_over_rodas5p": 1.8121035703800117,
+        "max_same_process_speedup_over_rodas5p": 2.5287969806033503,
+        "c5_1e6_wall_ratio_vs_frozen_best": 0.9312465222011889,
+        "c6_1e6_wall_ratio_vs_frozen_best": 1.0519144369737075,
+        "c6_1e8_wall_ratio_vs_frozen_best": 1.2502751555496074
+      },
+      "host_state": {
+        "loadavg": "5.04 5.33 5.84 17/4832 1300367"
+      },
+      "pin_checks": {
+        "verify_immutable_pins": "60/60",
+        "epoch_v2_source_baseline_contracts": "3/3"
+      },
+      "claims": [
+        {
+          "id": "RL-N3-C1",
+          "statement": "Opt-in variable-order sparse BDF (PreparedSparseBdf, orders 1..=5) achieves order 4.044 on stiff Prothero-Robinson (lambda=-1e4) and order 4.042 with 10-step lagged Jacobian (avoiding Kill #1 < 3), reduces numeric sparse LU factorizations to 0.441x-0.724x of frozen julia_fbdf_klu_reuse across all 6 C4-C6 cells (10-21 vs 22-34, 0 Newton failures, avoiding Kill #2 > 2x), and runs 1.81x-2.53x faster than same-process vigilode_rodas5p_prepared_sparse (2/6 cells <= 1.25x frozen external best wall diagnostic, C5 1e-8 1.251x and C6 1e-8 1.2503x; reported as NUMBERS_REPORTED_PROVISIONAL_THRESHOLD under Q9 UNGROUNDED and diagnostic_only timing).",
+          "status": "T"
+        }
+      ],
+      "data_files": {
+        "research/referee_exec_20261207/RL-N3/RL_N3_EVAL.json": "386514cd041959e31748fc368d47ca349c5c53d28c1a96f65322f5e860a9269f"
+      }
     }
   ]
 }

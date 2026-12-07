@@ -234,6 +234,8 @@ pub mod selection_evidence;
 mod session;
 mod solution;
 mod solve;
+/// Opt-in variable-order sparse BDF solver with Jacobian and sparse LU reuse.
+pub mod sparse_bdf_reuse;
 pub mod spatial;
 /// Opt-in fourth-order across-pole sphere Laplacian and separable zero-Krylov stage client.
 pub mod sphere_across_pole;
