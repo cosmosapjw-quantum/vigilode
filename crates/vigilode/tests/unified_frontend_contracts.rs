@@ -3332,7 +3332,7 @@ fn auto_fallback_is_opt_in_bounded_by_permissions_and_never_silent() {
 fn catalog_extends_the_registry_and_states_what_is_unavailable() {
     let catalog = MethodRegistry::catalog();
     let descriptors = MethodRegistry::descriptors();
-    assert_eq!(catalog.len(), descriptors.len() + 5);
+    assert_eq!(catalog.len(), descriptors.len() + 6);
     for (entry, descriptor) in catalog.iter().zip(&descriptors) {
         assert_eq!(
             &entry.descriptor, descriptor,
@@ -3349,7 +3349,8 @@ fn catalog_extends_the_registry_and_states_what_is_unavailable() {
             METHOD_ID_RODAS5P_LAGGED,
             METHOD_ID_LAWSON,
             vigilode::METHOD_ID_RELEASE_ENDPOINT,
-            vigilode::METHOD_ID_SWITCHING
+            vigilode::METHOD_ID_SWITCHING,
+            vigilode::METHOD_ID_DOP853,
         ]
     );
     for id in &ids {

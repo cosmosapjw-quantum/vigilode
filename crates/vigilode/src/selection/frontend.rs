@@ -55,11 +55,11 @@ use super::{
     RegistryRefusal, SelectionRefusal, caps, variant,
 };
 use crate::{
-    Atol, BandedStagePolicy, DampedRotationFlow, DerivativeFallback, Dopri5, DriverWork,
-    ExplicitCallbackFailure, ExplicitSolution, ExplicitSolveError, ExplicitUnsupported,
-    FacadeRoute, FailureReason, InteriorError, Jacobian, LawsonDopri5, LawsonSolution,
-    MfStageSolvePolicy, Options, Problem, Rodas5p, Solution, SolveError, SparseLuPath, StagePolicy,
-    Status, Unsupported, VigilODE, WorkRecord,
+    Atol, BandedStagePolicy, DampedRotationFlow, DerivativeFallback, Dop853, Dop853Solution,
+    Dopri5, DriverWork, ExplicitCallbackFailure, ExplicitSolution, ExplicitSolveError,
+    ExplicitUnsupported, FacadeRoute, FailureReason, InteriorError, Jacobian, LawsonDopri5,
+    LawsonSolution, MfStageSolvePolicy, Options, Problem, Rodas5p, Solution, SolveError,
+    SparseLuPath, StagePolicy, Status, Unsupported, VigilODE, WorkRecord,
     mass_fast::{
         ENTRY_MASS_FAST_DENSE, ENTRY_MASS_FAST_DENSE_INTERIOR, ENTRY_MASS_FAST_ENDPOINT,
         MassFastRefusal,
@@ -96,6 +96,8 @@ pub const METHOD_ID_PEXPRB: &str = "pexprb54s4-fused";
 pub const METHOD_ID_RODAS5P_LAGGED: &str = rodas5p_integrators::RODAS5P_LAGGED_DRIVER_ID;
 /// Method id of the declared-split Lawson adapter.
 pub const METHOD_ID_LAWSON: &str = "lawson-dopri5-declared-damped-rotation";
+/// Method id of the opt-in explicit-only DOP853 eighth-order Runge–Kutta adapter.
+pub const METHOD_ID_DOP853: &str = "dop853";
 
 // ------------------------------------------------------------------------ declared facts
 
@@ -204,6 +206,7 @@ pub enum MethodAvailability {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum AdapterKind {
     Dopri5,
+    Dop853,
     Rodas5p,
     Peer,
     PeerMatrixFree,
@@ -298,7 +301,12 @@ fn entry(
     use AdapterKind as Kind;
     let facade_frontend = matches!(
         kind,
-        Kind::Dopri5 | Kind::Rodas5p | Kind::Lawson | Kind::ReleaseEndpoint | Kind::Switching
+        Kind::Dopri5
+            | Kind::Dop853
+            | Kind::Rodas5p
+            | Kind::Lawson
+            | Kind::ReleaseEndpoint
+            | Kind::Switching
     );
     MethodEntry {
         descriptor,
@@ -306,9 +314,12 @@ fn entry(
         jacobian_forms: jacobian_forms.to_vec(),
         declared_band: facade_frontend,
         vector_atol: facade_frontend,
-        stiff_capable: !matches!(kind, Kind::Dopri5 | Kind::Lawson),
+        stiff_capable: !matches!(kind, Kind::Dopri5 | Kind::Dop853 | Kind::Lawson),
         // a portfolio of its own is reached by an explicit choice only
-        auto_rankable: !matches!(kind, Kind::Lawson | Kind::ReleaseEndpoint | Kind::Switching),
+        auto_rankable: !matches!(
+            kind,
+            Kind::Dop853 | Kind::Lawson | Kind::ReleaseEndpoint | Kind::Switching
+        ),
         direct_call,
         failure_prefix: match kind {
             Kind::Bdf | Kind::Radau | Kind::Pexprb | Kind::Lagged => PREFIX_OUTPUT_SAMPLES,
@@ -523,6 +534,26 @@ impl MethodRegistry {
             AdapterKind::Switching,
             &all_forms,
             "vigilode::SwitchingSolver::solve(problem, span, y0, options, params.switching)",
+        ));
+        catalog.push(entry(
+            MethodDescriptor {
+                method_id: METHOD_ID_DOP853,
+                version: v,
+                tableau_identity: "DOP853 12-stage 8(5,3) explicit Runge-Kutta with optional \
+                                   16-stage 7th-order dense output (Hairer-Norsett-Wanner Table 5.2)",
+                stages: 12,
+                order: 8,
+                history_steps: 1,
+                startup: "none",
+                variants: vec![variant("rhs-only-853", none, none, (false, true, false))],
+                qualification: MethodQualification::ImplementedUnqualified,
+                access: MethodAccess::ExplicitApiOnly,
+                route: "vigilode::Dop853::solve",
+                evidence: "RL-N7 opt-in explicit-only registration; order-8 and A10 contracts; no production promotion",
+            },
+            AdapterKind::Dop853,
+            &[],
+            "vigilode::Dop853::solve(problem, span, y0, options)",
         ));
         catalog
     }
@@ -1352,6 +1383,15 @@ fn admit(
             }
             variant_route(descriptor, descriptor.variants[0].label)
         }
+        AdapterKind::Dop853 => {
+            if facts.mass {
+                reasons.push(Reason::Explicit(ExplicitUnsupported::MassMatrix));
+            }
+            if facts.events {
+                reasons.push(Reason::Explicit(ExplicitUnsupported::Events));
+            }
+            variant_route(descriptor, descriptor.variants[0].label)
+        }
         AdapterKind::Rodas5p => {
             if params.opt_in_route != Rodas5pOptInRoute::None {
                 if allowed.is_some() {
@@ -1956,6 +1996,8 @@ pub enum MethodResult {
     Rodas5p(Solution),
     /// Result of `Dopri5::solve`.
     Explicit(ExplicitSolution),
+    /// Result of `Dop853::solve`.
+    Dop853(Dop853Solution),
     /// Result of `LawsonDopri5::solve`.
     Lawson(LawsonSolution),
     /// Result of `PeerOde::solve`.
@@ -2193,6 +2235,7 @@ fn explicit_failure(solution: &ExplicitSolution) -> Option<MethodFailure> {
 enum Ran<'a> {
     Rodas5p(&'a Solution),
     Explicit(&'a ExplicitSolution),
+    Dop853(&'a Dop853Solution),
     Lawson(&'a LawsonSolution),
     Peer(&'a PeerSolution),
     Observed(&'a MethodObservedRun),
@@ -2219,6 +2262,7 @@ impl<'a> SolutionView<'a> {
         match &self.attempt.result {
             MethodResult::Rodas5p(s) => Ran::Rodas5p(s),
             MethodResult::Explicit(s) => Ran::Explicit(s),
+            MethodResult::Dop853(s) => Ran::Dop853(s),
             MethodResult::Lawson(s) => Ran::Lawson(s),
             MethodResult::Peer(s) => Ran::Peer(s),
             MethodResult::Observed(s) => Ran::Observed(s),
@@ -2238,6 +2282,7 @@ impl<'a> SolutionView<'a> {
         match self.ran() {
             Ran::Rodas5p(s) => &s.t,
             Ran::Explicit(s) => &s.t,
+            Ran::Dop853(s) => &s.t,
             Ran::Lawson(s) => &s.integration.t,
             Ran::Peer(s) => &s.t,
             Ran::Observed(s) => &s.t,
@@ -2250,6 +2295,7 @@ impl<'a> SolutionView<'a> {
         match self.ran() {
             Ran::Rodas5p(s) => &s.y,
             Ran::Explicit(s) => &s.y,
+            Ran::Dop853(s) => &s.y,
             Ran::Lawson(s) => &s.integration.y,
             Ran::Peer(s) => &s.y,
             Ran::Observed(s) => &s.y,
@@ -2261,6 +2307,7 @@ impl<'a> SolutionView<'a> {
     pub fn output_grid(&self) -> MethodOutputGrid {
         match self.ran() {
             Ran::Rodas5p(s) if s.stats.options.dense_output => MethodOutputGrid::AcceptedSteps,
+            Ran::Dop853(s) if s.stats.options.dense_output => MethodOutputGrid::AcceptedSteps,
             Ran::Peer(_) => MethodOutputGrid::AcceptedStepsWithoutInitial,
             Ran::Switching(_) => MethodOutputGrid::CommittedWindows,
             _ => MethodOutputGrid::Endpoints,
@@ -2282,6 +2329,7 @@ impl<'a> SolutionView<'a> {
     pub fn at(&self, t: f64) -> Option<Vec<f64>> {
         match self.ran() {
             Ran::Rodas5p(s) => s.at(t),
+            Ran::Dop853(s) => s.at(t),
             _ => None,
         }
     }
@@ -2291,6 +2339,7 @@ impl<'a> SolutionView<'a> {
         match self.ran() {
             Ran::Rodas5p(s) => s.is_success(),
             Ran::Explicit(s) => s.success,
+            Ran::Dop853(s) => s.success,
             Ran::Lawson(s) => s.integration.success,
             Ran::Peer(s) => s.success,
             Ran::Observed(s) => s.success,
@@ -2306,6 +2355,11 @@ impl<'a> SolutionView<'a> {
                 Status::Failed(reason) => Some(MethodFailure::Driver(reason.clone())),
             },
             Ran::Explicit(s) => explicit_failure(s),
+            Ran::Dop853(s) => (!s.success).then(|| MethodFailure::Explicit {
+                stop: s.stop_reason,
+                callback: s.callback_failure.clone(),
+                message: s.message.clone(),
+            }),
             Ran::Lawson(s) => explicit_failure(&s.integration),
             Ran::Peer(s) => s.reason.clone().map(MethodFailure::Peer),
             Ran::Observed(s) if s.success => None,
@@ -2324,6 +2378,7 @@ impl<'a> SolutionView<'a> {
         match self.ran() {
             Ran::Rodas5p(s) => s.stats.counters,
             Ran::Explicit(s) => (&s.stats.counters).into(),
+            Ran::Dop853(s) => (&s.stats.counters).into(),
             Ran::Lawson(s) => (&s.integration.stats.counters).into(),
             Ran::Peer(s) => {
                 let mut counters = s.startup_work;
@@ -2340,6 +2395,7 @@ impl<'a> SolutionView<'a> {
         match self.ran() {
             Ran::Rodas5p(s) => (s.stats.accepted_steps as u64, s.stats.rejected_steps as u64),
             Ran::Explicit(s) => (s.stats.accepted_steps as u64, s.stats.rejected_steps as u64),
+            Ran::Dop853(s) => (s.stats.accepted_steps as u64, s.stats.rejected_steps as u64),
             Ran::Lawson(s) => (
                 s.integration.stats.accepted_steps as u64,
                 s.integration.stats.rejected_steps as u64,
@@ -2432,6 +2488,7 @@ impl<'a> SolutionView<'a> {
         match self.ran() {
             Ran::Rodas5p(s) => s.stats.route.driver_id,
             Ran::Explicit(s) => s.stats.method,
+            Ran::Dop853(s) => s.stats.method,
             Ran::Lawson(s) => s.integration.stats.method,
             Ran::Peer(_) => ppsw1::METHOD_ID,
             Ran::Observed(s) => s.driver,
@@ -2524,6 +2581,7 @@ fn execute(
     let observed = |driver| run_observed(driver, problem, span, y0, options);
     Ok(match kind {
         AdapterKind::Dopri5 => MethodResult::Explicit(Dopri5::solve(problem, span, y0, options)?),
+        AdapterKind::Dop853 => MethodResult::Dop853(Dop853::solve(problem, span, y0, options)?),
         AdapterKind::Rodas5p => MethodResult::Rodas5p(if opt_in_fallback.is_some() {
             Rodas5p::solve(problem, span, y0, options)?
         } else {

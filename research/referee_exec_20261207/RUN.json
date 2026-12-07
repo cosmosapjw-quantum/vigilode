@@ -686,6 +686,57 @@
       "data_files": {
         "research/referee_exec_20261207/RL-N6/RL_N6_EVAL.json": "a7988a55b2e43b6f18be1f66107660fc70c19c2a58b7526b2805598940570278"
       }
+    },
+    {
+      "node_id": "RL-N7",
+      "order_index": 13,
+      "timestamp_utc": "2026-12-07T15:07:59.829663+00:00",
+      "verdict": "NUMBERS_REPORTED_PROVISIONAL_THRESHOLD",
+      "contract_restated": [
+        "Implement Hairer-Norsett-Wanner Table 5.2 DOP853 12-stage 8(5,3) explicit RK with combined (err_5, err_3) estimator and optional 16-stage 7th-order dense extension in unpinned crates/vigilode/src/dop853.rs.",
+        "Register explicit-only METHOD_ID_DOP853 (\"dop853\", ImplementedUnqualified, auto_rankable=false) in MethodRegistry without altering GeneralOde/Auto decisions (default_path_golden 11/11)."
+      ],
+      "acceptance_restated": "Order 8 (DESIGN_RULE) on smooth test; A10 within 1.25x of best external arm at 1e-8 target (diagnostic_only under busy host).",
+      "kill_restated": "none",
+      "commands": [
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p vigilode --release --test rl_n7_dop853_contracts --test default_path_golden --test unified_frontend_contracts",
+        "RAYON_NUM_THREADS=1 taskset -c 2 benchmarks/adversarial_r2/rust_runner/target/measurement/rl_n7_eval research/referee_exec_20261207/RL-N7/RL_N7_EVAL.json",
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p rodas5p-integrators --release --test epoch_v2_source_baseline_contracts"
+      ],
+      "counts": {
+        "default_path_golden_passed": 11,
+        "rl_n7_contracts_passed": 2,
+        "unified_frontend_contracts_passed": 31,
+        "dop853_a10_1e8_rhs_evals": 9391,
+        "dopri5_a10_1e8_rhs_evals": 15589,
+        "dop853_a10_1e9_rhs_evals": 11935
+      },
+      "ratios": {
+        "observed_order_01": 8.053083139210024,
+        "observed_order_12": 8.080200067705519,
+        "same_process_speedup_over_dopri5_at_1e8": 2.567421280118659,
+        "same_process_speedup_over_dopri5_at_1e9": 3.3135803027668866,
+        "diagnostic_raw_ratio_vs_frozen_julia_vern7_rtol_1e8": 1.2723300911231699,
+        "diagnostic_raw_ratio_vs_frozen_julia_vern7_target_1e8": 2.171902021336328
+      },
+      "host_state": {
+        "loadavg": "8.05 6.80 5.40 9/4851 1169865",
+        "note": "diagnostic_only same-process min-of-two-passes timing; frozen external comparison is cross-run diagnostic"
+      },
+      "pin_checks": {
+        "verify_immutable_pins": "60/60",
+        "epoch_v2_source_baseline_contracts": "3/3"
+      },
+      "claims": [
+        {
+          "id": "RL-N7-C1",
+          "statement": "NUMBERS_REPORTED_PROVISIONAL_THRESHOLD (M/P): Native opt-in explicit-only DOP853 verifies DESIGN_RULE classical order 8 (observed 8.053 and 8.080) and 7th-order dense output, passes all 44 facade/golden/registry tests (default_path_golden 11/11, unified_frontend_contracts 31/31, rl_n7_dop853_contracts 2/2) with zero Clippy warnings, and cuts A10 RHS calls to 9,391 vs Dopri5 15,589 (2.57x same-process speedup at rtol=1e-8; 3.31x at rtol=1e-9 achieving rel_error=9.81e-10). Cross-run raw wall-time comparison vs frozen quiet julia_vern7 is diagnostic_only under busy host (loadavg 8.05, where same-process Dopri5 itself runs 1.83x slower than in frozen quiet run).",
+          "status": "P"
+        }
+      ],
+      "data_files": {
+        "research/referee_exec_20261207/RL-N7/RL_N7_EVAL.json": "fe736e9eab52f8133373614ec3a7deb8cac5afda519b50fada3f18618a2cb4ae"
+      }
     }
   ]
 }

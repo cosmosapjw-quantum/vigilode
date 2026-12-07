@@ -193,6 +193,8 @@ mod capabilities;
 pub mod causal_budget;
 mod cofactor_chart;
 pub mod coloring;
+/// Opt-in Hairer–Nørsett–Wanner DOP853 eighth-order explicit solver.
+pub mod dop853;
 mod error;
 mod events;
 /// Opt-in VIGILODE-EVO-v1.0 wave04 native consumers (`SOURCE_SPATIAL`, `CAUSAL_CHART`, `SHIFTED_STRUCTURE`).
@@ -244,6 +246,7 @@ pub use automatic::*;
 pub use capabilities::{Capabilities, FacadeRoute, OutputAccuracy};
 pub use causal_budget::*;
 pub use cofactor_chart::*;
+pub use dop853::{DOP853_STATS_SCHEMA, Dop853, Dop853DenseSegment, Dop853Solution, Dop853Stats};
 pub use error::{CallbackError, SolveError, Unsupported};
 pub use events::{
     Direction, EventRecord, EventRootMethod, EventTransactionPolicy, EventTransactionRecord,
