@@ -79,6 +79,7 @@ use rodas5p_krylov::shared_basis::{SharedBasis, SharedBasisConfig};
 
 use crate::mol::{LineTridiagonalPreconditioner, MolOperator};
 use crate::problem::JvpOperator;
+use crate::rodas5p_matrix_free_fast::CurrentWProjection;
 use crate::{OdeProblem, StageLinearSystem};
 
 /// Slots of the per-stage tallies of [`KrylovStats`]: the stages of RODAS5P.
@@ -456,28 +457,119 @@ fn givens(a: f64, b: f64) -> (f64, f64, f64) {
     }
 }
 
-/// Restarted GMRES for `W x = b` from the zero start; on success `b` holds
-/// `x`. The loop is the protected kernel's (`gmres_into.rs`): a true
-/// residual at the top of every pass decides, the pass starts from that
-/// residual, the budget is `max_arnoldi` columns. With
-/// `options.in_cycle_exit` a pass also ends when the projected residual
-/// meets `tau`.
+/// Opt-in configuration for zero-extra-JVP residual-derived projection start
+/// (`W u = b - r`, referee loop RL-N4) on [`KrylovStageClient`].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ResidualProjectionConfig {
+    /// Maximum number of `(u, W u = b - r)` pairs retained within one attempt.
+    pub projection_dim: usize,
+    /// Accept the zero-JVP projection start `x0 = V_k (C_k^T b)` when the predicted
+    /// residual satisfies `||b - C_k (C_k^T b)||_2 <= reduction_gate * ||b||_2`.
+    pub reduction_gate: f64,
+    /// Conditioning amplification guard passed to `insert_known_image_guarded`.
+    pub max_basis_amplification: f64,
+}
+
+impl Default for ResidualProjectionConfig {
+    fn default() -> Self {
+        Self {
+            projection_dim: 8,
+            reduction_gate: 0.90,
+            max_basis_amplification: 500.0,
+        }
+    }
+}
+
+impl ResidualProjectionConfig {
+    fn validate(self) -> CoreResult<()> {
+        if self.projection_dim == 0 || self.projection_dim > 16 {
+            return Err(CoreError::InvalidInput(
+                "residual projection_dim must lie in 1..=16".into(),
+            ));
+        }
+        if !(self.reduction_gate.is_finite()
+            && self.reduction_gate > 0.0
+            && self.reduction_gate < 1.0)
+        {
+            return Err(CoreError::InvalidInput(
+                "residual reduction_gate must lie in (0, 1)".into(),
+            ));
+        }
+        if !(self.max_basis_amplification.is_finite() && self.max_basis_amplification >= 1.0) {
+            return Err(CoreError::InvalidInput(
+                "residual max_basis_amplification must be finite and >= 1.0".into(),
+            ));
+        }
+        Ok(())
+    }
+}
+
+/// Statistics of [`ResidualProjectionConfig`] on a [`KrylovStageClient`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub struct ResidualProjectionStats {
+    /// Number of converged `(u, b - r)` pairs inserted into the attempt's basis (0 extra JVPs).
+    pub basis_inserts: u64,
+    /// Number of solves that started GMRES from a zero-JVP projection warm start.
+    pub projection_hits: u64,
+    /// Number of solves accepted immediately by confirming the projection candidate (0 Arnoldi cols).
+    pub exact_exits: u64,
+    /// Number of solves that skipped projection and started from zero.
+    pub projection_skips: u64,
+}
+
+struct ResidualProjectionState {
+    config: ResidualProjectionConfig,
+    basis: CurrentWProjection,
+    wu_scratch: Vec<f64>,
+    stats: ResidualProjectionStats,
+}
+
+/// Restarted GMRES for `W x = b`; when `start` is `None` this runs from the zero
+/// start identically to the baseline loop, bit for bit. When `start` is
+/// `Some((x0, r0_pred, r0_norm))`, pass 1 starts from `(x0, r0_pred)` (or skips
+/// directly to the confirming live true residual when `r0_norm <= 0.5 * tau`),
+/// spending zero extra operator applications while keeping the live true residual
+/// as sole termination authority. On `Ok(exact_exit)`, `work.x` holds `u` and
+/// `work.res` holds the true residual `b - W u` (before copying `work.x` into `b`).
 #[allow(clippy::too_many_arguments)]
-fn gmres_solve(
+fn gmres_solve_core(
     work: &mut GmresWork,
     op: &StageOperator<'_>,
     tau: f64,
     b_norm: f64,
-    b: &mut [f64],
+    b: &[f64],
     options: PerStageGmresOptions,
+    start: Option<(&[f64], &[f64], f64)>,
     counters: &mut WorkCounters,
     tally: &mut SolveTally,
-) -> CoreResult<()> {
+) -> CoreResult<bool> {
     let (n, m) = (work.n, work.m);
-    work.x.fill(0.0);
+    let mut use_predicted_start = false;
+    let mut predicted_norm = 0.0;
+    let mut exact_candidate_check = false;
+    match start {
+        None => {
+            work.x.fill(0.0);
+        }
+        Some((x0, r0_pred, r0_norm)) => {
+            work.x.copy_from_slice(x0);
+            if r0_norm <= 0.5 * tau {
+                // Skip straight to the confirming live true residual (1 JVP, 0 Arnoldi cols).
+                exact_candidate_check = true;
+            } else {
+                work.res.copy_from_slice(r0_pred);
+                use_predicted_start = true;
+                predicted_norm = r0_norm;
+            }
+        }
+    }
     let mut total = 0usize;
+    let mut exact_exit = false;
     loop {
-        let residual_norm = if work.x.iter().all(|value| *value == 0.0) {
+        let residual_norm = if use_predicted_start {
+            use_predicted_start = false;
+            predicted_norm
+        } else if !exact_candidate_check && work.x.iter().all(|value| *value == 0.0) {
             work.res.copy_from_slice(b);
             b_norm
         } else {
@@ -498,8 +590,12 @@ fn gmres_solve(
             ));
         }
         if residual_norm <= tau {
+            if exact_candidate_check && total == 0 {
+                exact_exit = true;
+            }
             break;
         }
+        exact_candidate_check = false;
         if total >= options.max_arnoldi {
             return Err(CoreError::LinearSolve(format!(
                 "per-stage GMRES exhausted {} Arnoldi vectors",
@@ -653,6 +749,21 @@ fn gmres_solve(
             )));
         }
     }
+    Ok(exact_exit)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn gmres_solve(
+    work: &mut GmresWork,
+    op: &StageOperator<'_>,
+    tau: f64,
+    b_norm: f64,
+    b: &mut [f64],
+    options: PerStageGmresOptions,
+    counters: &mut WorkCounters,
+    tally: &mut SolveTally,
+) -> CoreResult<()> {
+    let _ = gmres_solve_core(work, op, tau, b_norm, b, options, None, counters, tally)?;
     b.copy_from_slice(&work.x);
     Ok(())
 }
@@ -937,6 +1048,8 @@ pub struct KrylovStageClient {
     policy: Option<StepTiedTolerance>,
     /// `min_i (atol + rtol |y_i|)` at the last linearization (policy only).
     weight_floor: f64,
+    /// Opt-in zero-JVP residual-derived projection start (`W u = b - r`, RL-N4).
+    residual_proj: Option<ResidualProjectionState>,
 }
 
 impl KrylovStageClient {
@@ -1105,7 +1218,31 @@ impl KrylovStageClient {
             published: Arc::new(Mutex::new(stats)),
             policy: None,
             weight_floor: 0.0,
+            residual_proj: None,
         })
+    }
+
+    /// Opt in to the zero-extra-JVP residual-derived projection start (`W u = b - r`,
+    /// referee loop RL-N4). Leaving this unset preserves existing arithmetic bit for bit.
+    pub fn with_residual_projection(
+        mut self,
+        config: ResidualProjectionConfig,
+    ) -> CoreResult<Self> {
+        config.validate()?;
+        self.residual_proj = Some(ResidualProjectionState {
+            basis: CurrentWProjection::new(self.n, config.projection_dim, config.reduction_gate),
+            wu_scratch: vec![0.0; self.n],
+            stats: ResidualProjectionStats::default(),
+            config,
+        });
+        Ok(self)
+    }
+
+    /// Statistics of [`Self::with_residual_projection`], or zeroes when disabled.
+    pub fn residual_projection_stats(&self) -> ResidualProjectionStats {
+        self.residual_proj
+            .as_ref()
+            .map_or_else(ResidualProjectionStats::default, |p| p.stats)
     }
 
     /// The same client accepting every solve at the larger of its stopping
@@ -1275,6 +1412,72 @@ impl KrylovStageClient {
             return outcome;
         }
         let before_passes = tally.passes;
+        if let Some(proj) = self.residual_proj.as_mut() {
+            if b_norm <= tau {
+                b.fill(0.0);
+                tally.zero_accept = true;
+                return Ok(());
+            }
+            let pred_norm = proj.basis.project_residual_derived(
+                b,
+                b_norm,
+                proj.config.reduction_gate,
+                counters,
+            );
+            let exact_exit = if let Some(r0_norm) = pred_norm {
+                proj.stats.projection_hits += 1;
+                let start = Some((proj.basis.candidate(), proj.basis.residual(), r0_norm));
+                gmres_solve_core(
+                    &mut self.gmres,
+                    &op,
+                    tau,
+                    b_norm,
+                    b,
+                    self.gmres_options,
+                    start,
+                    counters,
+                    tally,
+                )?
+            } else {
+                if proj.basis.rank() > 0 {
+                    proj.stats.projection_skips += 1;
+                }
+                gmres_solve_core(
+                    &mut self.gmres,
+                    &op,
+                    tau,
+                    b_norm,
+                    b,
+                    self.gmres_options,
+                    None,
+                    counters,
+                    tally,
+                )?
+            };
+            if exact_exit {
+                proj.stats.exact_exits += 1;
+            }
+            // Zero-JVP image insertion: W u = b - r where r = self.gmres.res was already computed.
+            for ((wu, &bi), &ri) in proj
+                .wu_scratch
+                .iter_mut()
+                .zip(b.iter())
+                .zip(&self.gmres.res)
+            {
+                *wu = bi - ri;
+            }
+            if proj.basis.insert_known_image_guarded(
+                &self.gmres.x,
+                &proj.wu_scratch,
+                proj.config.max_basis_amplification,
+                counters,
+            ) {
+                proj.stats.basis_inserts += 1;
+            }
+            b.copy_from_slice(&self.gmres.x);
+            tally.zero_accept = !exact_exit && tally.passes == before_passes;
+            return Ok(());
+        }
         gmres_solve(
             &mut self.gmres,
             &op,
@@ -1412,6 +1615,9 @@ impl StageLinearSystem for KrylovStageClient {
             }
             shared.stale = false;
             shared.last_dim = shared.basis.dim() as u64;
+        }
+        if let Some(proj) = self.residual_proj.as_mut() {
+            proj.basis.reset();
         }
         self.inv = inv_h_gamma;
         self.stage = 0;

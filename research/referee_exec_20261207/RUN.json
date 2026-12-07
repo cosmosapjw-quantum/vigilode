@@ -578,6 +578,62 @@
       "data_files": {
         "research/referee_exec_20261207/RL-N17/CLOSEOUT_EPOCH_V3_NOT_OPENED.json": "f3004175fea3ac618cf75dc51a24808bf0b38aa7dbfcc12e0f0f04b728902c40"
       }
+    },
+    {
+      "node_id": "RL-N4",
+      "order_index": 11,
+      "timestamp_utc": "2026-12-07T14:21:10.646877+00:00",
+      "verdict": "KILLED_NEGATIVE",
+      "contract_restated": [
+        "Implement opt-in zero-extra-JVP residual-derived projection start (W u = b - r from already-computed true residual) strictly in unpinned current_w_projection.rs and stage_clients/krylov.rs (pinned rodas5p_matrix_free_fast.rs untouched per RL-N16 NO_DELTA).",
+        "Default-off bit-identity preserved; live true residual retains sole termination authority; kill immediately as N if any VR1-B cell exceeds 3x P1 error."
+      ],
+      "acceptance_restated": "VR2-A admission rules on 32 VR1-B cells + cusp1d(400): 32/32 ok, <= 3x P1 on every cell, attempts <= 1.2x, cusp1d exhausted <= 11, VR1-B JVP gain >= 1.15x.",
+      "kill_restated": "TRIGGERED: 10/32 VR1-B cells > 3x P1 (max 437.03x P1) and cusp1d exhausted 12 > 11; closed immediately as KILLED_NEGATIVE (N) without tuning.",
+      "commands": [
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p rodas5p-integrators --release --test rl_n4_residual_projection_contracts --test stage_clients_krylov_contracts --test stage_clients_krylov_alloc --test current_w_projection_contracts",
+        "RAYON_NUM_THREADS=1 taskset -c 2 benchmarks/adversarial_r2/rust_runner/target/measurement/rl_n4_eval",
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p rodas5p-integrators --release --test epoch_v2_source_baseline_contracts"
+      ],
+      "counts": {
+        "vr1b_cells": 32,
+        "proj_all_ok": true,
+        "proj_cells_gt_3x_p1": 10,
+        "p1_jvps": 158470,
+        "base_jvps": 138996,
+        "proj_jvps": 91796,
+        "p1_cols": 119478,
+        "proj_cols": 72085,
+        "proj_inserts_total": 17147,
+        "proj_hits_total": 17115,
+        "cusp1d_p1_exhausted": 11,
+        "cusp1d_proj_exhausted": 12
+      },
+      "ratios": {
+        "max_err_over_p1": 437.0339467470319,
+        "max_att_over_p1": 1.0093582887700534,
+        "jvp_gain_vs_p1": 1.7263279445727482,
+        "jvp_gain_vs_base": 1.5141836245588043,
+        "cols_gain_vs_p1": 1.6574599431227024,
+        "ir_gain_vs_p1": 1.052821376095042
+      },
+      "host_state": {
+        "loadavg": "3.42 3.12 6.25 3/4889 1050724"
+      },
+      "pin_checks": {
+        "verify_immutable_pins": "60/60",
+        "epoch_v2_source_baseline_contracts": "3/3"
+      },
+      "claims": [
+        {
+          "id": "RL-N4-C1",
+          "statement": "KILLED_NEGATIVE (N): Zero-extra-JVP residual-derived projection start (W u = b - r) in unpinned KrylovStageClient cuts VR1-B JVPs 1.726x (91,796 vs P1 158,470) and columns 1.657x (72,085 vs 119,478) with 0 added operator apps per stage, but reproduces the VR2-A nonnormal/oscillator algebraic-error failure (10/32 VR1-B cells > 3x P1, max 437.03x P1; cusp1d exhausted 12 > 11; WorkModel V2 Ir gain only 1.053x). Closed immediately as N without tuning; default-off bit-identity preserved.",
+          "status": "N"
+        }
+      ],
+      "data_files": {
+        "research/referee_exec_20261207/RL-N4/RL_N4_EVAL.json": "4f563944dd31b2f329dc322a2a544380852b19080d65abeedd2842eabf372491"
+      }
     }
   ]
 }

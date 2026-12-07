@@ -411,6 +411,58 @@ impl CurrentWProjection {
         }
         Ok(G3ProjectionOutcome::Rejected)
     }
+
+    /// Zero-JVP residual-derived projection start (referee loop RL-N4): projects `b`
+    /// onto `C_k` (where columns satisfy `C_k = W V_k` from earlier true residuals
+    /// `W u = b - r`), forming `x0 = V_k (C_k^T b)` in `self.candidate()` and predicted
+    /// residual `r0 = b - C_k (C_k^T b)` in `self.residual()` with zero operator applications.
+    /// Returns `Some(r0_norm)` when `r0_norm <= reduction_gate * bnorm` and finite.
+    pub(crate) fn project_residual_derived(
+        &mut self,
+        b: &[f64],
+        bnorm: f64,
+        reduction_gate: f64,
+        ctr: &mut WorkCounters,
+    ) -> Option<f64> {
+        if self.k == 0 || !bnorm.is_finite() || bnorm == 0.0 {
+            return None;
+        }
+        ctr.recycle_projection_calls += 1;
+        for (j, c) in self.c[..self.k * self.n].chunks_exact(self.n).enumerate() {
+            let a = c.iter().zip(b).map(|(ci, bi)| ci * bi).sum::<f64>();
+            ctr.orthogonalization_inner_products += 1;
+            self.alpha[j] = a;
+        }
+        self.image.copy_from_slice(b);
+        for (c, &a) in self.c[..self.k * self.n]
+            .chunks_exact(self.n)
+            .zip(&self.alpha[..self.k])
+        {
+            for (ri, &ci) in self.image.iter_mut().zip(c) {
+                *ri -= a * ci;
+            }
+            ctr.orthogonalization_vector_updates += 1;
+        }
+        let r_pred = safe_l2(&self.image);
+        if !(r_pred.is_finite() && r_pred <= reduction_gate * bnorm) {
+            return None;
+        }
+        self.x.fill(0.0);
+        for (v, &a) in self.v[..self.k * self.n]
+            .chunks_exact(self.n)
+            .zip(&self.alpha[..self.k])
+        {
+            for (xi, &vi) in self.x.iter_mut().zip(v) {
+                *xi += a * vi;
+            }
+            ctr.orthogonalization_vector_updates += 1;
+        }
+        if !self.x.iter().all(|v| v.is_finite()) {
+            return None;
+        }
+        ctr.recycle_same_operator_uses += 1;
+        Some(r_pred)
+    }
     /// Exact-exit-only projection for the preconditioned path: forms the exact-arithmetic
     /// orthogonal complement `r_pred = b - C_k (C_k^T b)` (0 JVPs, avoiding subtractive
     /// cancellation in `||b||^2 - ||alpha||^2`) and spends 1 live `W_h` JVP ONLY when

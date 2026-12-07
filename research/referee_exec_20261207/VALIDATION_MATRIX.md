@@ -48,7 +48,7 @@ unit discipline: rustc/cargo 1.94.1, `--locked`, `CARGO_BUILD_JOBS=2`, `RUST_TES
 | B-08 | REP | owner acknowledgement | the owner's words recorded verbatim with date; no agent-written acknowledgement | approval boundary 1 | DONE (`NOT_APPLICABLE_NO_DELTA`) — `RL-N17` closed as `N`: Epoch v3 not opened per owner-approved `Q2` (`RL-N17/CLOSEOUT_EPOCH_V3_NOT_OPENED.json`); no agent-written acknowledgement |
 | B-09 | SW | gates G-E3-1 … G-E3-6 on Commit 1 | all pass under the pinned environment | `epoch_v3/EPOCH_V3_OPENING_SPEC.md` | DONE (`NOT_APPLICABLE_NO_DELTA`) — Epoch v3 not opened per `RL-N16 = NO_DELTA` and `Q2`; Epoch v2 gates remain `60/60` and `3/3` PASS |
 | B-10 | REP | cutover from a git-less archive | `epoch_v3_source_baseline_contracts` passes on a restored source archive | Epoch-v2 precedent | DONE (`NOT_APPLICABLE_NO_DELTA`) — Epoch v3 not opened; Epoch v2 remains active and byte-identical |
-| B-11 | SCI | RL-N4 projection start | VR2-A admission rules on VR1-B; zero added operator applications | VR2-A pre-registration | NOT_RUN |
+| B-11 | SCI | RL-N4 projection start | VR2-A admission rules on VR1-B; zero added operator applications | VR2-A pre-registration | DONE (`KILLED_NEGATIVE` / `N`) — `RL-N4/RL_N4_EVAL.json`: opt-in `W u = b - r` in unpinned `KrylovStageClient` adds 0 JVPs/stage (`17,147` inserts, `17,115` hits) and cuts VR1-B JVPs `1.726×` (`91,796` vs `158,470`), cols `1.657×` (`72,085` vs `119,478`), but reproduces VR2-A failure: **10/32 cells `> 3× P1` (max `437.0× P1`)** and `cusp1d` `12 > 11` exhausted (Ir gain `1.053×`). Closed immediately as `N` without tuning. |
 
 ## D. Workstream C — promotion gate (RL-N18, RL-N11)
 
