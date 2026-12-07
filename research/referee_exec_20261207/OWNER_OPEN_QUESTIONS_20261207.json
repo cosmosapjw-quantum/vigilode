@@ -1,0 +1,57 @@
+{
+  "schema": "vigilode.referee-exec-20261207.owner-open-questions.v1",
+  "unit": "VIGILODE-REFEREE-EXEC-20261207",
+  "base_unit": "VIGILODE-REFEREE-LOOP-20261207",
+  "base_commit": "1767df2f130884644b079cd5b91c7aa3756bd510",
+  "decision_date": "2026-12-07",
+  "timezone": "Asia/Seoul",
+  "open_questions_utterance_verbatim": "(open question은 전부 proposal 승인)",
+  "execution_scope_utterance_verbatim": "백로그 포함 PLAN.json 전체 18개 노드(RL-N14 ~ RL-N15)를 노드별 사전등록·검증·개별 커밋으로 연속 실행 (Epoch-v3 실제 diff 승인 또는 블로커 도달 시 정지)",
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "questions_source": "research/referee_loop_20261207/handoff_r2/OPEN_QUESTIONS.md",
+  "approved_proposals": {
+    "Q1": {
+      "nodes": ["RL-N2"],
+      "proposal_approved": "Register MF variant as MfStageSolvePolicy::ColumnTested + FastKernelScope + routed inner tolerance (1e-10); inner_rtol_factor remains an unregistered research parameter and MfCoupledOptions::default() stops loosening."
+    },
+    "Q2": {
+      "nodes": ["RL-N16", "RL-N5", "RL-N17"],
+      "proposal_approved": "Open Epoch v3 only if RL-N16 finds a concrete driver change no existing configuration can express and that passes the registered rules; otherwise close RL-N5 and RL-N17 as negative results."
+    },
+    "Q3": {
+      "nodes": ["RL-N17"],
+      "proposal_approved": "(a) Scope S1=rodas5p_matrix_free_fast.rs (+ S2=lib.rs only if unavoidable; solve.rs excluded unless promotion decided before Commit 1), (b) minimal Epoch-v2 replacement, (c) post-cutover historical label HISTORICAL_EPOCH_V2_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V3_20261207. Does NOT constitute acknowledgement of any actual Epoch-v3 diff; actual diff disclosures still require explicit owner acknowledgement at RL-N17."
+    },
+    "Q4": {
+      "nodes": ["RL-N18", "RL-N11"],
+      "proposal_approved": "Confirmatory corpus CM1..CM6 (8 pre-fold instances x 6 tolerances 1e-4..1e-9, plus impasse cell(s)); closed-form references where available, else index-reduced ODE by two independent external solvers under frozen dispute rule (abs_cap 1e-9, target_ratio 0.01)."
+    },
+    "Q5": {
+      "nodes": ["RL-N18", "RL-N11"],
+      "proposal_approved": "Cost evidence G-MF-4 uses docs/TIMING_DESIGN_CONTRACT.md paired design with required speedup >= 1.15 and instruction counts recorded alongside; if no admissible quiet-host design is available, G-MF-4 is INCONCLUSIVE and overall verdict cannot be PASS."
+    },
+    "Q6": {
+      "nodes": ["RL-N18", "RL-N11"],
+      "proposal_approved": "Keep G-MF-5 (0 allocations, 0 bytes in prewarmed hot loop) strict."
+    },
+    "Q7": {
+      "nodes": ["RL-N12"],
+      "proposal_approved": "(a) Unit VIGILODE-ADV-BENCH-R2-20261207, runner directory benchmarks/adversarial_r2/, research directory research/vigilode_release/20261207_adversarial_r2/; (b) explicit-only variants run in L2_structured; (c) cross-ecosystem model-cost bound 1.25x, cells outside flagged and excluded from league summaries."
+    },
+    "Q8": {
+      "nodes": ["RL-N1"],
+      "proposal_approved": "Record host state with every block; call a block quotable when frozen arms rerun in it fall inside the frozen record's own range of seven repeats."
+    },
+    "Q9": {
+      "nodes": ["RL-N3", "RL-N6", "RL-N8", "RL-N9", "RL-N15"],
+      "proposal_approved": "Each node's PREREGISTRATION.md restates its provisional UNGROUNDED/ANALOGY thresholds with a source or keeps them provisional; until confirmed with a source, the node reports measured numbers (NUMBERS_REPORTED_PROVISIONAL_THRESHOLD, or N if killed), not PASS."
+    }
+  }
+}

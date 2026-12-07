@@ -1,0 +1,104 @@
+{
+  "schema": "vigilode.referee-exec-20261207.run.v1",
+  "unit": "VIGILODE-REFEREE-EXEC-20261207",
+  "branch": "research/vigilode-referee-exec-20261207",
+  "base": {
+    "branch": "research/vigilode-referee-loop-20261207",
+    "sha": "1767df2f130884644b079cd5b91c7aa3756bd510",
+    "verify_run_status": "PASS",
+    "verify_run_checks": 132,
+    "immutable_pins": "60/60",
+    "epoch_v2_source_baseline_contracts": "3/3"
+  },
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "owner_open_questions_record": "research/referee_exec_20261207/OWNER_OPEN_QUESTIONS_20261207.json",
+  "claim_status_legend": {
+    "D": "derived here",
+    "I": "imported (literature, FRG manuscript, earlier ledger)",
+    "A": "assumed",
+    "T": "tested numerically here",
+    "N": "negative result",
+    "P": "planned, not done",
+    "C": "conjecture",
+    "O": "open"
+  },
+  "nodes": [
+    {
+      "node_id": "RL-N14",
+      "order_index": 1,
+      "timestamp_utc": "2026-12-07T12:12:17.164109+00:00",
+      "verdict": "PASS",
+      "contract_restated": [
+        "rodas5p-krylov is clippy-clean on pinned toolchain 1.94.1 without adding heap allocations.",
+        "One documented command runs the suites under unit discipline (CARGO_BUILD_JOBS=2, RUST_TEST_THREADS=1, RAYON_NUM_THREADS=1, --locked --release --no-fail-fast) and prints the expected-red list with official labels.",
+        "CLAUDE.md is protected: text is proposed in RL-N14/PROPOSED_CLAUDE_MD_PATCH.md, not edited."
+      ],
+      "acceptance_restated": "F-01 clean clippy/fmt on rodas5p-krylov; F-02 exact 5-test expected-red list (g3/h2 HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V2_20261206; mol_cartesian c1, mol_reaction c7, mol_sphere c2 MOL_R1_OPEN with mol_r1_closed_by_epoch_v2=false) and 0 unexpected reds.",
+      "kill_restated": "none",
+      "commands": [
+        "CARGO_BUILD_JOBS=2 cargo clippy --locked -p rodas5p-krylov --all-targets --release --no-deps -- -D warnings  # pre-change exit 101 (large_enum_variant on ProjectionBuffer), post-change exit 0",
+        "cargo fmt -p rodas5p-krylov -- --check  # exit 0",
+        "python3 research/referee_exec_20261207/scripts/run_labeled_suite.py  # exit 0, exact 5 expected reds",
+        "python3 research/vigilode_release/20261206_owner_decisions/scripts/verify_immutable_pins.py  # 60/60",
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p rodas5p-integrators --release --test epoch_v2_source_baseline_contracts  # 3/3"
+      ],
+      "counts": {
+        "rodas5p_krylov_clippy_pre": 1,
+        "rodas5p_krylov_clippy_post": 0,
+        "rodas5p_krylov_tests_passed": 188,
+        "rodas5p_krylov_tests_failed": 0,
+        "vigilode_tests_passed": 861,
+        "vigilode_tests_failed": 0,
+        "rodas5p_integrators_tests_passed": 1818,
+        "rodas5p_integrators_tests_failed": 5,
+        "expected_reds_exact_match": 5,
+        "unexpected_reds": 0,
+        "r2_independent_review_findings": {
+          "BLOCKER": 1,
+          "MAJOR": 5,
+          "MINOR": 7,
+          "NOTE": 1
+        }
+      },
+      "ratios": {},
+      "host_state": {
+        "rustc_version": "rustc 1.94.1 (e408947bf 2026-03-25)",
+        "loadavg_at_suite_start": "20.90 27.22 19.35 18/4934 411429",
+        "loadavg_at_commit": "3.83 4.61 5.98 4/4741 734713"
+      },
+      "pin_checks": {
+        "verify_immutable_pins": "60/60",
+        "epoch_v2_source_baseline_contracts": "3/3"
+      },
+      "claims": [
+        {
+          "id": "RL-N14-C1",
+          "statement": "rodas5p-krylov passes clippy --all-targets --release --no-deps -- -D warnings and cargo fmt --check on pinned 1.94.1 after allowing large_enum_variant on stack ProjectionBuffer (zero-alloc preserved).",
+          "status": "T"
+        },
+        {
+          "id": "RL-N14-C2",
+          "statement": "Under unit discipline (RUST_TEST_THREADS=1, RAYON_NUM_THREADS=1, CARGO_BUILD_JOBS=2, --locked --release --no-fail-fast), all allocation contracts pass and the red set across krylov+vigilode+integrators is exactly g3, h2 (HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V2_20261206) and mol_cartesian c1, mol_reaction c7, mol_sphere c2 (MOL_R1_OPEN, mol_r1_closed_by_epoch_v2=false).",
+          "status": "T"
+        },
+        {
+          "id": "RL-N14-C3",
+          "statement": "Independent read-only review of handoff revision 2 (R2-10) verified governance/pin/VR1-B controls and recorded 1 BLOCKER (RL-N17 vs RL-N4 ordering) and 5 MAJOR findings (including timing_authority_registry having 0 Admissible entries) in RL-N14/R2_INDEPENDENT_REVIEW.json.",
+          "status": "T"
+        }
+      ],
+      "data_files": {
+        "research/referee_exec_20261207/RL-N14/SUITE_RECEIPT.json": "03536a835733fe1de9b5cf294a78a112fae76e89e71962ec163e996e6d1ce143",
+        "research/referee_exec_20261207/RL-N14/R2_INDEPENDENT_REVIEW.json": "ad3bf5307e68525ec0f155512c68d2c44dfed1d9c3e6953d08ce0c770ab7d820",
+        "research/referee_exec_20261207/RL-N14/PROPOSED_CLAUDE_MD_PATCH.md": "948544167b127ed23264f15b4a25900229de3344891cd4b91f90f1e373783e85"
+      }
+    }
+  ]
+}

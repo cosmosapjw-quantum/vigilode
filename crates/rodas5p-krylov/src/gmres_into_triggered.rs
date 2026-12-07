@@ -18,6 +18,9 @@ use rodas5p_core::{
     PreconditionerSide, WorkCounters, safe_l2,
 };
 
+// Stack-allocated inline storage for restart lengths <= 32 avoids heap allocations
+// inside the triggered GMRES loop; boxing `Inline` would break zero-alloc behavior.
+#[allow(clippy::large_enum_variant)]
 enum ProjectionBuffer {
     Inline([f64; 33], usize),
     Heap(Vec<f64>),

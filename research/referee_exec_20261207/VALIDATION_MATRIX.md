@@ -1,0 +1,81 @@
+# VALIDATION_MATRIX — handoff revision 2
+
+Status: DONE = executed in this revision, evidence named; NOT_RUN = for the coding session.
+Kinds: SW software, SCI scientific, NUM numerical, REP reproducibility. Suite runs use the
+unit discipline: rustc/cargo 1.94.1, `--locked`, `CARGO_BUILD_JOBS=2`, `RUST_TEST_THREADS=1`,
+`RAYON_NUM_THREADS=1`.
+
+## A. This revision (evidence for the handoff itself)
+
+| id | kind | check | command or artefact | criterion | status |
+|---|---|---|---|---|---|
+| R2-01 | REP | run verifier, revision-2 checks included | `python3 research/referee_loop_20261207/verify_run.py` | status PASS | DONE — 132 checks, container and owner host |
+| R2-02 | REP | the probe reproduces the VR1-B record | `data/vr1b_lineage_probe.jsonl`; VR1-B report | S and P1 totals: 790,640 / 124,506 columns, 830,174 / 164,026 JVPs | DONE |
+| R2-03 | NUM | source check of every case | probe `source` rows | `f(y0)` and `J(y0) d` within 1e-12 of the record | DONE (largest 5.6e-16) |
+| R2-04 | SCI | coupled entry, strict kernels, routed tolerance equals P1 | `data/vr1b_lineage_probe_routed_kernels.jsonl` | errors, JVPs, attempts identical on 32 cells | DONE |
+| R2-05 | SCI | 1.5× dense-twin rule and 3× P1 rule, factor 0.01 | `data/vr1b_lineage_probe.jsonl` | no cell beyond P1's two | DONE — **fails**: 8 cells, 2 above 3× P1 (defect D-R2-1) |
+| R2-06 | SCI | the same rules, P1 with reassociated kernels at the routed tolerance | routed-kernels file | no cell beyond P1's two; none above 3× P1 | DONE — holds |
+| R2-07 | NUM | D7 decomposition | `data/d7_matrix_free_decomposition_container.jsonl` | two passes agree within 5% on every minimum | DONE (3.6%) |
+| R2-08 | SW | pins and frozen tree | `verify_immutable_pins.py`; `git diff b49d3ef3 -- crates/` empty | 60/60; no solver source changed | DONE |
+| R2-09 | SW | probe binary on the pinned toolchain | `cargo build --locked --profile measurement --offline --bin vr1b_lineage_probe` (1.94.1, owner host) and a rerun | same rows as the committed data apart from wall time | DONE — 232 and 136 rows, 0 differ |
+| R2-10 | REP | independent review of this revision | a reviewer that did not write it | findings recorded | DONE — `RL-N14/R2_INDEPENDENT_REVIEW.json` (`NEEDS_REVISION`: 1 BLOCKER, 5 MAJOR, 7 MINOR, 1 NOTE recorded; governance & numeric controls verified) |
+
+## B. Workstream A — registration (RL-N2)
+
+| id | kind | check | criterion | source of the criterion | status |
+|---|---|---|---|---|---|
+| A-01 | SW | `MfCoupledOptions::default()` | inner tolerance equals the routed one at every `rtol`; a test says so | D-R2-1; R2-05 | NOT_RUN |
+| A-02 | SW | explicit only (C1) | each variant refused under a ranking with the reason the sparse-direct variant uses; reachable by explicit request | precedent: `FacadeRoute::SparseDirect` | NOT_RUN |
+| A-03 | SW | defaults untouched (C2) | `default_path_golden` and every existing plan test unchanged, apart from the label list | I2 | NOT_RUN |
+| A-04 | SW | truthful catalog (C3) | property test: executed route's flags cover the features used, over the catalog corpus | I3 | NOT_RUN |
+| A-05 | SW | typed fallback (C4) | each `MassFastRefusal` and `Unsupported` path returns its reason or records it on fallback | failure semantics | NOT_RUN |
+| A-06 | NUM | adapter parity (C5) | states and counters bit-identical to the direct entries | I4 | NOT_RUN |
+| A-07 | SCI | registered matrix-free configuration on VR1-B (C6) | cells above 1.5× twin ⊆ P1's two; none above 3× P1 | L-0090 rule; VR2-A rule | NOT_RUN (expected from R2-06) |
+| A-08 | SW | no pinned file edited | 60/60 and 3/3 | I8 | NOT_RUN |
+| A-09 | SW | lint and format of the facade | `cargo clippy --locked -p vigilode --all-targets --release --no-deps -- -D warnings`; `cargo fmt -p vigilode -- --check` | CLAUDE.md | NOT_RUN |
+
+## C. Workstream B — stage solve and epoch (RL-N16, RL-N5, RL-N17, RL-N4)
+
+| id | kind | check | criterion | source | status |
+|---|---|---|---|---|---|
+| B-01 | REP | lineage scan and PREREGISTRATION.md of RL-N16 | prior verdicts cited; arms, corpora and rules fixed before the first run | PLAN constraints | NOT_RUN |
+| B-02 | NUM | corpus reproduction | S and P1 totals as R2-02; cusp1d S/P1/P2 = 11/11/13 budget-exhausted solves | VR1-B report | NOT_RUN |
+| B-03 | SCI | table of existing opt-ins | per arm and corpus: cells above 1.5× twin, above 3× P1, attempts ratio, budget-exhausted solves, JVP and column totals against the registered configuration | registered rules | NOT_RUN |
+| B-04 | SCI | verdict | `DELTA_REQUIRED` with itemized changes, or `NO_DELTA`, each with the row it rests on | RL-N16 contract | NOT_RUN |
+| B-05 | NUM | default-off bit identity of the delta | shipped policy identical on the 32 cells and on `mf_adaptive_shipped_bits` | I1; L-0335 practice | NOT_RUN (only if B-04 = DELTA_REQUIRED) |
+| B-06 | SCI | the delta under the registered rules | RL-N5 acceptance, every cell listed | PLAN RL-N5 | NOT_RUN |
+| B-07 | SW | pin state of the candidate branch | mismatches exactly on the scope files; reported as `EXPECTED_RED_PENDING_EPOCH_V3_CUTOVER` | epoch spec | NOT_RUN |
+| B-08 | REP | owner acknowledgement | the owner's words recorded verbatim with date; no agent-written acknowledgement | approval boundary 1 | NOT_RUN |
+| B-09 | SW | gates G-E3-1 … G-E3-6 on Commit 1 | all pass under the pinned environment | `epoch_v3/EPOCH_V3_OPENING_SPEC.md` | NOT_RUN |
+| B-10 | REP | cutover from a git-less archive | `epoch_v3_source_baseline_contracts` passes on a restored source archive | Epoch-v2 precedent | NOT_RUN |
+| B-11 | SCI | RL-N4 projection start | VR2-A admission rules on VR1-B; zero added operator applications | VR2-A pre-registration | NOT_RUN |
+
+## D. Workstream C — promotion gate (RL-N18, RL-N11)
+
+| id | kind | check | criterion | source | status |
+|---|---|---|---|---|---|
+| C-01 | REP | freeze | no TBD; generator and verdict-script hashes in the text; the confirmatory directory absent at the freeze commit | HOLDOUT_HYGIENE 1, 2 | NOT_RUN (blocked: Q4–Q6) |
+| C-02 | NUM | references | two independent determinations per case; dispute within the frozen rule | frozen protocol manifest | NOT_RUN |
+| C-03 | SCI | G-MF-1 … G-MF-10 | as frozen | pre-registration | NOT_RUN |
+| C-04 | SCI | power | both mutations detected by the verdict script | G-MF-9 | NOT_RUN |
+| C-05 | SW | no default changed | `production_default_changed = false`; `solve.rs` byte-identical | governance | NOT_RUN |
+
+## E. Workstream D — new runner (RL-N12, RL-N1)
+
+| id | kind | check | criterion | source | status |
+|---|---|---|---|---|---|
+| D-01 | SW | frozen trees | byte-identical before and after (three paths) | B2 | NOT_RUN |
+| D-02 | NUM | frozen arms rerun | states equal the frozen states to 1e-12 | frozen parity tolerance | NOT_RUN |
+| D-03 | NUM | model values | `f(y0)`, `J(y0)` across ecosystems to 1e-12 | frozen protocol | NOT_RUN |
+| D-04 | NUM | model cost table | ns per right-hand side and per Jacobian or JVP, per case and ecosystem; bound TBD | Q7 | NOT_RUN |
+| D-05 | SW | counters | `linear_solves` equals the driver's solve count on every direct arm | AUDIT RL-A1 | NOT_RUN |
+| D-06 | SW | allocation mode | the prepared sparse arm runs | status block of 2026-12-06 | NOT_RUN |
+| D-07 | REP | host record | load, pinned core, SMT sibling state with every block; quiet-host numbers TBD | Q8 | NOT_RUN |
+| D-08 | REP | audit gates | pre-campaign and post-campaign review by a reviewer that did not write the runner | frozen unit, gate 1 and gate 2 | NOT_RUN |
+
+## F. Hygiene (RL-N14)
+
+| id | kind | check | criterion | status |
+|---|---|---|---|---|
+| F-01 | SW | `cargo clippy --locked -p rodas5p-krylov --all-targets --release --no-deps -- -D warnings` | clean on 1.94.1 | DONE — exit 0, 0 warnings (`#[allow(clippy::large_enum_variant)]` on `ProjectionBuffer`, preserving zero-alloc stack buffer); `cargo fmt -p rodas5p-krylov -- --check` PASS |
+| F-02 | SW | suite command under the unit discipline | expected-red list exactly: g3, h2 (historical label); mol_cartesian c1, mol_reaction c7, mol_sphere c2 (`MOL_R1_OPEN`) | DONE — `run_labeled_suite.py` PASS (`RL-N14/SUITE_RECEIPT.json`: krylov 40/0 [188 passed], vigilode 145/0 [861 passed], integrators 337/5 [1818 passed, exact 5 official-label expected reds, 0 unexpected]) |

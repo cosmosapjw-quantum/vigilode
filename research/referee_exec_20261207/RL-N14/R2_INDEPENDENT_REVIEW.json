@@ -1,0 +1,109 @@
+{
+  "schema": "vigilode.referee-exec-20261207.r2-independent-review.v1",
+  "validation_matrix_row": "R2-10",
+  "reviewer_role": "Independent R2 Handoff Reviewer (read-only research subagent, conversation b3c11dea-f6e2-4a69-b571-902b851bd38f)",
+  "review_target": "research/referee_loop_20261207 (handoff revision 2; VALIDATION_MATRIX row R2-10)",
+  "reviewed_commit": "1767df2f130884644b079cd5b91c7aa3756bd510",
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "verdict": "NEEDS_REVISION",
+  "summary": "Core governance invariants (HOLD, original_G0_achieved=false, production_default_changed=false, no_wave07=true, timing_authority=diagnostic_only), verbatim owner-decision recording (OD-R1..OD-R4), non-cutover/draft-preregistration state, solver-source immutability since b49d3ef3, VR1-B/D7 numerical claims, and all 17 cited LEDGER.jsonl verdicts are accurate and independently verified (verify_run.py 132/132 PASS; verify_immutable_pins.py 60/60). However, 1 BLOCKER and 5 MAJOR findings were identified in the frozen handoff revision 2 documents: (1) PLAN.json order/EPOCH_V3_OPENING_SPEC.md schedule RL-N17 cutover before RL-N4 even though RL-N4 mentions rodas5p_matrix_free_fast.rs inside Epoch v3; (2) RL-N3 and RL-N7 misclassify a 1.25x wall-clock/cost threshold as REPO_PRECEDENT citing lens_a_max_err_ratio (an error-matching cap); (3) G-MF-4/Q5 fail to disclose that timing_authority_registry() currently has 0 Admissible designs (all 3 Hold; L-0025 only covers 1 or 5 cases), so running RL-N11 as drafted guarantees INCONCLUSIVE and consumes the fresh confirmatory corpus; (4) verify_run.py omits crates/vigilode-bench from FROZEN and does not verify the 104 Epoch-v2 crates delta pins (including solve.rs); (5) RL-N4/RL-N5 conflate same-tolerance JVP totals with wall-time/same-error speedup (1.15x REPO_PRECEDENT); and (6) RL-N1 is marked READY despite depending on unexecuted RL-N12 and still specifies the old referee_bench command without --locked.",
+  "counts": {
+    "BLOCKER": 1,
+    "MAJOR": 5,
+    "MINOR": 7,
+    "NOTE": 1
+  },
+  "findings": [
+    {
+      "id": "R2-REV-01",
+      "severity": "BLOCKER",
+      "location": "PLAN.json (order:935-937, constraints:30, owner_decisions[OD-R2]:59-64, RL-N4:265-272, RL-N17:864-867); handoff_r2/CODE_TASK.md (§4:67, §5.4:86, §8:115); epoch_v3/EPOCH_V3_OPENING_SPEC.md (§1:22, §2 S1:33, §6:111-142)",
+      "description": "Execution-order and Epoch-v3 scope contradiction around RL-N4 vs RL-N17. PLAN.json order and CODE_TASK.md §8 sequence RL-N5 -> RL-N17 -> RL-N4, placing Epoch-v3 cutover (RL-N17) BEFORE RL-N4. Yet RL-N4.files explicitly targets crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs '(only inside the Epoch-v3 scope, RL-N17)'. Once RL-N17 executes Commit 2, rodas5p_matrix_free_fast.rs is re-pinned in SELECTED_EPOCH_V3_BASELINE.json, making subsequent edits in RL-N4 an unauthorized pin violation (requiring Epoch v4). Simultaneously, EPOCH_V3_OPENING_SPEC.md (§1, §2 S1) and PLAN.json constraints (line 30) scope Epoch v3 solely to RL-N5's delta and omit RL-N4; RL-N17.depends omits RL-N4; and RL-N4.depends is only ['RL-N16'] (omitting OD-R2 despite OD-R2.unblocks/plan_nodes listing RL-N4, and omitting RL-N5). Fix: either order RL-N4 before RL-N17 and include RL-N4 in EPOCH_V3_OPENING_SPEC.md S1 and RL-N17.depends, or restrict RL-N4 to unpinned current_w_projection.rs only (or a separate owner-approved epoch)."
+    },
+    {
+      "id": "R2-REV-02",
+      "severity": "MAJOR",
+      "location": "PLAN.json (RL-N3:222,238-242; RL-N7:477,482-486); handoff_r2/SCIENTIFIC_CONTRACT.md (§3:76); handoff_r2/OPEN_QUESTIONS.md (Q9:66-71)",
+      "description": "Threshold misclassification of 1.25x as REPO_PRECEDENT in RL-N3 and RL-N7. In PROTOCOL_MANIFEST.json (line 77) and benchmarks/adversarial_v03_exp2/orchestrator/aggregate.py (lines 13, 59, 679-681), lens_a_max_err_ratio = 1.25 is an error-matching filter (max(err_v, err_e)/min(err_v, err_e) <= 1.25) for Lens A pairs, NOT a runtime/cost ratio. Yet RL-N3 ('within 1.25x of the best external arm on at least 4 of 6 cells at equal error') and RL-N7 ('A10 within 1.25x of the best external arm at the 1e-8 target') use 1.25x as a Lens-B speed/cost ratio against external arms while labeling it 'matched-error ratio' and class REPO_PRECEDENT (whereas OPEN_QUESTIONS.md Q7(c) accurately classifies applying 1.25 to a cost ratio as ANALOGY). Because RL-N7 has no other UNGROUNDED/ANALOGY threshold, it is omitted from Q9 and bypasses verify_run.py's provisional-threshold gate, permitting RL-N7 to report PASS on an ungrounded wall-clock threshold."
+    },
+    {
+      "id": "R2-REV-03",
+      "severity": "MAJOR",
+      "location": "prereg/MASS_FAST_PROMOTION_GATE.json (G-MF-4:43-49); prereg/MASS_FAST_PROMOTION_GATE_PREREGISTRATION.md (§4:63, §5:79-80); handoff_r2/OPEN_QUESTIONS.md (Q4-Q5:33-47); cross-ref crates/rodas5p-fair-ab/src/timing_authority.rs:87-126",
+      "description": "Undisclosed structural INCONCLUSIVE trap in G-MF-4 / Q5 that risks burning the fresh confirmatory corpus. In crates/rodas5p-fair-ab/src/timing_authority.rs, all 3 compiled entries in timing_authority_registry() currently have TimingAuthorityStatus::Hold (L-0007 FAIL, L-0010 FAIL, L-0025 Hold pending R4 independent domain review — and L-0025 only covers case_counts=[1, 5], not the 7 or 8 instances proposed in Q4). Under G-MF-4 ('otherwise INCONCLUSIVE') and HOLDOUT_HYGIENE.md rule 4 ('Consumed by the first verdict'), approving Q4+Q5 as written and running RL-N11 cannot possibly return PASS and will irreversibly consume CM1-CM6 on a pre-ordained INCONCLUSIVE. Q5 should disclose this registry state so the owner can decide whether to require an admissible timing-authority prerequisite first or gate G-MF-4 on WorkModel V2 instruction counts (permitted by PLAN.json constraint 7 and SCIENTIFIC_CONTRACT.md §1)."
+    },
+    {
+      "id": "R2-REV-04",
+      "severity": "MAJOR",
+      "location": "verify_run.py (line 34, lines 267-280); PLAN.json (lines 30, 32); OWNER_DECISIONS_20261207.json (line 121); handoff_r2/VALIDATION_MATRIX.md (D-01:67)",
+      "description": "Pin and frozen-tree verification gaps in verify_run.py. (1) FROZEN on line 34 checks only benchmarks/adversarial_v03_exp2 and research/vigilode_release/20261206_adversarial_bench, omitting crates/vigilode-bench even though PLAN.json, OWNER_DECISIONS_20261207.json, CODE_TASK.md, and VALIDATION_MATRIX.md D-01 ('three paths') all freeze crates/vigilode-bench. verify_immutable_pins.py covers only 21 of 46 files in crates/vigilode-bench (leaving 25 files including build.rs, native/**, tests/**, protocols/** unchecked). (2) verify_run.py checks BASELINE_IDENTITY.json (60 files) via verify_immutable_pins.py but does NOT verify the 104 crates_delta_since_472004029 files in SELECTED_EPOCH_V2_BASELINE.json (99 of which are absent from BASELINE_IDENTITY.json, including crates/vigilode/src/solve.rs, release_endpoint.rs, and mol/v2_r2/**); a modification to solve.rs would still pass verify_run.py."
+    },
+    {
+      "id": "R2-REV-05",
+      "severity": "MAJOR",
+      "location": "PLAN.json (RL-N4:278,327-331; RL-N5:354,419-423); handoff_r2/SCIENTIFIC_CONTRACT.md (§3:75)",
+      "description": "Metric/unit conflation in RL-N4 and RL-N5 work threshold. Both nodes apply '>= 1.15' to a same-tolerance JVP total ('JVP total at least 1.15 times smaller than P1 / RL-N2') while classifying it as REPO_PRECEDENT for 'same-error work gain' citing docs/TIMING_DESIGN_CONTRACT.md PAIRED_TIMING_REQUIRED_SPEEDUP and original G0. PAIRED_TIMING_REQUIRED_SPEEDUP=1.15 is a paired wall-time speedup lower confidence limit (and TIMING_DESIGN_CONTRACT.md ME01 line 109 mandates strict unit separation between operation counts and wall-time speedup), while G0 requires same-error speedup >= 1.15. Ledger L-0209 (cited in RL-N4 itself) proves JVP count can drop 6.2x while instructions (Ir) increase 2.2-2.9x. Using 1.15 on same-tolerance JVP totals should be classified ANALOGY or paired with a matched-error Ir (WorkModel V2) check."
+    },
+    {
+      "id": "R2-REV-06",
+      "severity": "MAJOR",
+      "location": "PLAN.json (RL-N1:115-146, constraints:38)",
+      "description": "RL-N1 status and commands contradict its dependency and OD-R4. RL-N1 declares depends=['RL-N12'] and note='Runs on the new runner of RL-N12 so that the corrected counters and the model-cost table are in the record', yet sets status='READY' (inconsistent with RL-N11's BLOCKED_ON convention; its acceptance thresholds are also UNGROUNDED/Q8). Moreover, RL-N1.commands (lines 121-124) still build and invoke the old revision-1 runner (benchmarks/referee_20261207/runner, target/measurement/referee_bench) instead of the new RL-N12 runner, and omit --locked (violating PLAN.json constraint 9 unit discipline)."
+    },
+    {
+      "id": "R2-REV-07",
+      "severity": "MINOR",
+      "location": "handoff_r2/OPEN_QUESTIONS.md (Q4:34-41); prereg/MASS_FAST_PROMOTION_GATE_PREREGISTRATION.md (§3:40-48, §6:90)",
+      "description": "Off-by-one confirmatory corpus instance count. Section 3 lists 7 non-impasse instances — CM1 (n=5), CM2 (n=24), CM3 (n=24), CM4 (n=64, 256 -> 2 instances), CM5 (n=63), CM6 (n=2) — plus 1 impasse case CM6-I (n=2). Both OPEN_QUESTIONS.md Q4 and MASS_FAST_PROMOTION_GATE_PREREGISTRATION.md §6 state '8 instances x 6 tolerances, plus the impasse cells' (7 non-impasse instances, and 1 impasse case, not 8 plus plural cells)."
+    },
+    {
+      "id": "R2-REV-08",
+      "severity": "MINOR",
+      "location": "PLAN.json (RL-N10:572-593, changelog:26); handoff_r2/SCIENTIFIC_CONTRACT.md (§3:69-88); verify_run.py (line 221)",
+      "description": "Unrecognized threshold class EXPLORATORY_DATA on RL-N10 bypasses provisional gating. RL-N10 classifies '<= 1e-9 relative' (from mass_fast_client_contracts.rs, written in revision 1 commit 327190a3) as EXPLORATORY_DATA. Neither PLAN.json's provisional rule (UNGROUNDED/ANALOGY), SCIENTIFIC_CONTRACT.md §3, CODE_TASK.md §7.6, nor verify_run.py line 221 handles EXPLORATORY_DATA, so RL-N10 escapes OPEN_QUESTIONS.md. Also, mass_fast_client_contracts.rs actually checks (a-b).abs() <= 1e-9 * a.abs().max(1e-6), accepted-step diff <= 2, and 2e-4/2e-3/2e-8/2e-7 DAE bounds, and RL-N10.files says 'banded clients' instead of naming banded_tight.rs and banded_two_way.rs."
+    },
+    {
+      "id": "R2-REV-09",
+      "severity": "MINOR",
+      "location": "PLAN.json (RL-N11:646); handoff_r2/SCIENTIFIC_CONTRACT.md (§3:80); prereg/MASS_FAST_PROMOTION_GATE.json (G-MF-5:55); prereg/MASS_FAST_PROMOTION_GATE_PREREGISTRATION.md (§4:64)",
+      "description": "Non-existent 'AGENTS.md VG1' citation in four files. While epoch_v2_constructor_delta_contracts.rs (and evo_wave04/05/06 VG-1) genuinely supports REPO_PRECEDENT for 0 prewarmed hot-loop allocations, 'VG1' does not appear anywhere in AGENTS.md (or CLAUDE.md)."
+    },
+    {
+      "id": "R2-REV-10",
+      "severity": "MINOR",
+      "location": "verify_run.py (lines 195, 207-213, 221-224, 251-253, 264-265); handoff_r2/SCIENTIFIC_CONTRACT.md (I10:65); handoff_r2/VALIDATION_MATRIX.md (R2-02, R2-03, R2-07)",
+      "description": "Secondary verification gaps in verify_run.py. (1) Does not verify the governance block of prereg/MASS_FAST_PROMOTION_GATE.json (contradicting I10 'every machine-readable file'). (2) Lines 207-211 use git ls-files (misses untracked Epoch-v3 cutover files on disk and ignores OWNER_DECISION_G_E3_1.json), and line 213 uses exact whitespace-sensitive substring '\"acknowledged\": true'. (3) Does not check topological consistency of plan['order'] vs depends, nor alignment of owner_decisions[*].unblocks with node.depends. (4) Does not recompute/verify R2-02 column totals (790,640 / 124,506), R2-03 source checks (<= 1e-12), or R2-07 two-pass agreement (<= 5%), though all are in the committed JSONL files."
+    },
+    {
+      "id": "R2-REV-11",
+      "severity": "MINOR",
+      "location": "prereg/MASS_FAST_PROMOTION_GATE.json (G-MF-2:29-34, G-MF-6:59-64); prereg/MASS_FAST_PROMOTION_GATE_PREREGISTRATION.md (§4:61,65,71-72); handoff_r2/VALIDATION_MATRIX.md (C-05:61)",
+      "description": "Execution ambiguity in G-MF-6 vs C-05 and missing zero-error guard in G-MF-2. G-MF-6 evaluates default_path_golden.rs 'under the candidate', yet C-05 and RL-N11 require pinned crates/vigilode/src/solve.rs to stay byte-identical; because default_path_golden.rs calls Rodas5p::solve directly, the spec should state how G-MF-6 is run without editing solve.rs (e.g., shadow harness calling VigilODE::solve_mass). Also G-MF-6 requires 'obeys G-MF-2 against references', but default_path_golden stores sequential-route outputs rather than external references (and its mass-dae case is robertson_dae, overlapping calibration E1). Separately, G-MF-2 (err_fast / err_seq <= 1.25) lacks a zero-error/rounding-floor guard (unlike aggregate.py line 676)."
+    },
+    {
+      "id": "R2-REV-12",
+      "severity": "MINOR",
+      "location": "PLAN.json (OD-R2:59-64, RL-N2:156-173,198-203, RL-N5:354,394-399, RL-N11:603, RL-N13:725-732, RL-N15:781-789, RL-N16:797); handoff_r2/VALIDATION_MATRIX.md (A-01:27); handoff_r2/SCIENTIFIC_CONTRACT.md (§3:71)",
+      "description": "Cross-document alignment and specification precision issues. (1) OD-R2.unblocks lists RL-N16 (whose depends=[]) and RL-N4 (whose depends omits OD-R2); RL-N11.status is BLOCKED_ON:RL-N18 though it also depends on unexecuted RL-N12. (2) RL-N2.files omits mass_fast.rs, solution.rs, and error.rs (all unpinned), yet C3 ('names the driver, the stage client and the entry point') and C4 (typed MassFastRefusal refusal / fallback reason in solution) require modifying them because mass_fast.rs currently emits LuRecord::Client on DriverWork::Dense/FastDense and converts MassFastRefusal to SolveError::InvalidInput(String). Also A-01 ('inner tolerance equals the routed one at every rtol') should specify the valid rtol domain (0 < rtol < 1 with inner_rtol_factor=1e-10, or f64::MIN_POSITIVE) to avoid breaking pub inner_rtol_factor: f64 (Approval Boundary 5). (3) RL-N2/RL-N5 threshold_basis and SCIENTIFIC_CONTRACT.md §3 state 'every cell <= 1.5' whereas RL-N2/RL-N5 acceptance relaxes this to 'subset of P1's two cells' because P1 itself exceeds 1.5x on 2/32 VR1-B cells. (4) RL-N13 classifies L-0331's 1.5x FD-Jacobian speedup rule as REPO_PRECEDENT for 6-thread Krylov/operator kernels, whereas RL-N15 classifies the same L-0331 rule as ANALOGY for 6-thread peer stage parallelism."
+    },
+    {
+      "id": "R2-REV-13",
+      "severity": "MINOR",
+      "location": "PLAN.json (line 30, RL-N3:219, RL-N8:503); epoch_v3/EPOCH_V3_OPENING_SPEC.md (lines 36-37, 61, 71-107, 133)",
+      "description": "Pin-set wording and EPOCH_V3_OPENING_SPEC.md completeness gaps. (1) PLAN.json line 30 and EPOCH_V3_OPENING_SPEC.md line 37 mention 'the 38 immutable files of BASELINE_IDENTITY.json', omitting the 8 prior_unit_receipt_files also enforced by verify_immutable_pins.py (38 + 16 + 8 = 60 unique files). (2) EPOCH_V3_OPENING_SPEC.md line 61 says verify_immutable_pins.py mismatches 'on S1', omitting 'and on S2 if changed' (both rodas5p_matrix_free_fast.rs and lib.rs are in BASELINE_IDENTITY.json). (3) The OWNER_DECISION_G_E3_1.json skeleton (lines 81-107) omits all 12 governance/non-conflation declaration fields required by §5 lines 71-76 and G-E3-5 (as well as legacy_epoch_v2_reporting_status_post_cutover). (4) G-E3-3 (line 133) redundantly lists 4 binaries already in G-E2-3 and adds alg01_coupled_stage_target (4 pre-existing #[ignore]) and alg04_alg06 (2 pre-existing #[ignore]) without recording their baseline ignore counts for 'no new #[ignore]'. (5) RL-N8 ('new operator module outside the pinned mol tree') should note that rodas5p-integrators/src/lib.rs, mol/mod.rs, mol/v2_r2/mod.rs, and vigilode/src/spatial.rs are all pinned, constraining where the new module can be declared."
+    },
+    {
+      "id": "R2-REV-14",
+      "severity": "NOTE",
+      "location": "All reviewed files and cross-referenced repo sources",
+      "description": "Verified passing controls: (1) All governance flags match across all 5 JSON files and markdown docs. (2) Owner utterances match verbatim across OWNER_DECISIONS_20261207.json, PLAN.json, and CODE_TASK.md. (3) verify_run.py PASS (132/132), verify_immutable_pins.py PASS (60/60), git diff b49d3ef3 -- crates/ is empty, dc938dd7 is an ancestor of HEAD, no Epoch-v3 cutover artifact or agent-written acknowledgement exists, MASS_FAST_PROMOTION_GATE.json is DRAFT_NOT_FROZEN, and prereg/confirmatory/ is absent. (4) Independent recomputation confirms all VR1-B probe counts (S/P1 columns 790,640/124,506, JVPs 830,174/164,026, max source diff 5.64e-16, P1 2 cells vs mfc=0.01 8 cells / 2 >3x P1, mfc=1e-8 same 2 cells & 163,999 JVPs), D7 decomposition ratios and 3.60% max pass spread, and all 17 cited research/LEDGER.jsonl verdicts. (5) No pinned file in crates/vigilode/ (solve.rs, release_endpoint.rs, pinned tests/examples) exhaustively matches DriverWork, FacadeRoute, or StagePolicy, so RL-N2 is not obstructed by a pinned exhaustive match."
+    }
+  ]
+}
