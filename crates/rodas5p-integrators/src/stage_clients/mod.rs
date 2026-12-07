@@ -14,6 +14,7 @@ pub mod krylov;
 pub mod mass_dense;
 pub mod sparse_lu;
 pub mod speculative;
+pub mod tensor_sbp4;
 pub mod timed;
 
 pub use banded_tight::BandedTightStageLu;
@@ -24,4 +25,5 @@ pub use sparse_lu::{
     SPARSE_LU_CLIENT_ID, SparseLuPath, SparseLuStageClient, SparseSymbolicReport,
     VerifiedCurrentSparseClient, VerifiedCurrentSparseStats,
 };
+pub use tensor_sbp4::{TENSOR_SBP4_PRECONDITIONER_ID, TensorSbp4Species, TensorSbp4StageClient};
 pub use timed::{PhaseTimes, PhaseTimesHandle, TimedStageClient};

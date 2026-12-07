@@ -789,6 +789,57 @@
       "data_files": {
         "research/referee_exec_20261207/RL-N8/RL_N8_EVAL.json": "53b2f009e8a3ac9c927fe111f76a5e3510ff870b17b3860852cc90d1fb89db77"
       }
+    },
+    {
+      "node_id": "RL-N9",
+      "order_index": 15,
+      "timestamp_utc": "2026-12-07T15:32:41.867167+00:00",
+      "verdict": "NUMBERS_REPORTED_PROVISIONAL_THRESHOLD",
+      "contract_restated": [
+        "Implement opt-in tensor fast-diagonalization StageLinearSystem and StagePreconditioner (TensorSbp4StageClient) for 1D/2D/3D Cartesian SBP4 (Periodic, NeumannZero, DirichletZero N>=4, scalar and interleaved multi-species) strictly in unpinned stage_clients/tensor_sbp4.rs.",
+        "Zero hot-loop allocations; zero edits to pinned lib.rs or mol/**."
+      ],
+      "acceptance_restated": "Linear stage solve residual at rounding level on D1-D3; as preconditioner <= 3 columns per solve (Q9 UNGROUNDED).",
+      "kill_restated": "Setup cost > 10 steps of line preconditioner at n = 1728 (NOT triggered: setup = 0.0099 line steps, 36.1 us vs 3.66 ms/step).",
+      "commands": [
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p rodas5p-integrators --release --test rl_n9_tensor_sbp4_contracts --test epoch_v2_source_baseline_contracts",
+        "RAYON_NUM_THREADS=1 taskset -c 2 benchmarks/adversarial_r2/rust_runner/target/measurement/rl_n9_eval research/referee_exec_20261207/RL-N9/RL_N9_EVAL.json"
+      ],
+      "counts": {
+        "contract_tests_passed": 2,
+        "d1_direct_krylov_iters": 0,
+        "d1_precond_linear_iters": 96,
+        "d1_line_penta_linear_iters": 1061
+      },
+      "ratios": {
+        "max_linear_stage_rel_residual": 4.99600407056146e-15,
+        "setup_equivalent_line_steps_n1728": 0.009858391886651201,
+        "d1_cols_per_solve": 1.0,
+        "d2_cols_per_solve": 4.071428571428571,
+        "d3_cols_per_solve": 3.3958333333333335,
+        "d1_direct_speedup_vs_line_penta": 10.586170373574715,
+        "d1_precond_speedup_vs_line_penta": 2.7520047308903934,
+        "d2_precond_speedup_vs_line_penta": 0.6431800109286226,
+        "d3_precond_speedup_vs_line_penta": 0.48878502075927144
+      },
+      "host_state": {
+        "loadavg": "5.54 6.81 8.15 8/4849 1252170",
+        "note": "diagnostic_only same-process min-of-two-passes timing"
+      },
+      "pin_checks": {
+        "verify_immutable_pins": "60/60",
+        "epoch_v2_source_baseline_contracts": "3/3"
+      },
+      "claims": [
+        {
+          "id": "RL-N9-C1",
+          "statement": "NUMBERS_REPORTED_PROVISIONAL_THRESHOLD (P/M): Opt-in TensorSbp4StageClient achieves rounding-level linear stage residual (2.78e-15 on D1 12^3 PND, 3.89e-15 on D2 24^2, 5.00e-15 on D3 24^2x2) with one-time eigendecomposition setup at n=1728 costing only 0.0099 steps of line_penta (36.1 us vs 3.66 ms/step; kill >10 steps not triggered). On 3D D1 it reaches 1.00 col/solve as preconditioner (2.75x speedup) and 0 Krylov iters as direct StageLinearSystem (10.59x speedup). On reaction-dominated 2D semilinear D2/D3, spatially varying reaction yields 4.07/3.40 cols/solve (above provisional Q9 <=3 target; diagnostic wall ratios 0.64x/0.49x vs 1D line_penta).",
+          "status": "P"
+        }
+      ],
+      "data_files": {
+        "research/referee_exec_20261207/RL-N9/RL_N9_EVAL.json": "12e73eb5ecbb4018a72b7a4104036e623b81dc453118f963a1089b1e8a8d2bb1"
+      }
     }
   ]
 }
