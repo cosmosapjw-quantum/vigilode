@@ -207,6 +207,27 @@ impl VigilODE {
         }
     }
 
+    /// The matrix-free RODAS5P route with a tolerance-coupled inner solve, the column-tested
+    /// stage-solve policy and the reassociated Krylov kernels
+    /// ([`crate::mf_coupled`]; referee loop 2026-12-07, nodes RL-C6/RL-C7).
+    ///
+    /// [`Self::solve_matrix_free`] keeps the routed inner tolerance of `1e-10`; this entry
+    /// sets `inner_rtol_factor * rtol` (clamped), which is what lets a Krylov stage solve stop
+    /// where the algebraic error is already below the truncation error. The scope is the
+    /// matrix-free route's: a JVP, identity mass, a scalar tolerance, no events and endpoint
+    /// output; anything else is [`crate::Unsupported::MatrixFreePolicyRequiresJvpRoute`]
+    /// before any callback. `stats.matrix_free_linear` records the inner tolerance that ran.
+    /// Nothing selects this by default.
+    pub fn solve_matrix_free_coupled(
+        problem: &Problem,
+        span: (f64, f64),
+        y0: &[f64],
+        options: &crate::Options,
+        coupled: crate::mf_coupled::MfCoupledOptions,
+    ) -> Result<crate::Solution, SolveError> {
+        crate::mf_coupled::solve_matrix_free_coupled(problem, span, y0, options, coupled)
+    }
+
     /// Solve a mass-matrix problem `M y' = f(t, y)` on the protected fast client driver
     /// with the dense mass stage client
     /// ([`rodas5p_integrators::stage_clients::MassDenseLuClient`]; referee loop 2026-12-07,

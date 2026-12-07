@@ -92,7 +92,7 @@ use crate::{
     accounting::{LoopExit, ResidualAccounting, reuse_final_residual},
     common::{residual_threshold, true_residual_into, validate_tolerances},
     gmres::{GmresConfig, arnoldi_happy_breakdown},
-    kernels::{axpy, normalize, two_pass_mgs_into},
+    kernels::{axpy, column_norm, normalize, two_pass_mgs_into},
     workspace::{ensure_len, ensure_pool},
 };
 use faer::Mat;
@@ -649,7 +649,7 @@ fn iterate(
         for j in 0..steps {
             apply_counted(op, &ws.basis[j], &mut ws.w, counters, ApplyCategory::Krylov)?;
             two_pass_mgs_into(&mut ws.w, &ws.basis[..=j], &mut ws.h_column, counters)?;
-            let h_next = safe_l2(&ws.w);
+            let h_next = column_norm(&ws.w);
             let breakdown = arnoldi_happy_breakdown(&ws.h_column[..=j], h_next)?;
             for i in 0..=j {
                 ws.r[r_index(columns, i, j)] = ws.h_column[i];
@@ -1260,7 +1260,7 @@ impl StagedGmresWorkspace {
                 let w = &mut rest[0];
                 apply_counted(op, &previous[j], w, counters, ApplyCategory::Krylov)?;
                 two_pass_mgs_into(w, previous, &mut self.h_column, counters)?;
-                let h_next = safe_l2(w);
+                let h_next = column_norm(w);
                 let breakdown = arnoldi_happy_breakdown(&self.h_column[..=j], h_next)?;
                 if breakdown {
                     w.fill(0.0);

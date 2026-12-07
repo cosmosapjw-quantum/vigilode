@@ -21,7 +21,7 @@ use crate::{
     },
     gmres::{GmresConfig, arnoldi_happy_breakdown},
     gmres_givens::RealGivens,
-    kernels::{axpy, linear_combination_into, normalize, two_pass_mgs_into},
+    kernels::{axpy, column_norm, linear_combination_into, normalize, two_pass_mgs_into},
     small::least_squares,
     workspace::{ArnoldiWorkspace, GmresWorkspace},
 };
@@ -540,7 +540,7 @@ pub(crate) fn arnoldi_column(
     for i in 0..previous_basis.len() {
         arnoldi.hessenberg[(i, j)] = arnoldi.h_column[i];
     }
-    let h_next = safe_l2(w);
+    let h_next = column_norm(w);
     arnoldi.hessenberg[(j + 1, j)] = h_next;
     let happy_breakdown =
         arnoldi_happy_breakdown(&arnoldi.h_column[..previous_basis.len()], h_next)?;

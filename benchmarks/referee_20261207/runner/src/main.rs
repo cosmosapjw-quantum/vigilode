@@ -21,6 +21,12 @@
 //!                       VigilODE::solve_matrix_free with the named stage-solve policy
 //!   dense | dense_off   Rodas5p::solve with a dense Jacobian (regression probes)
 //!   sparse_dense_api    VigilODE::solve_sparse_dense (the frontend entry of RL-C5)
+//!   banded_hoisted      cases C1/C2 only: the frozen banded arm's route on a model that
+//!                       computes the grid coefficients once, as the Julia and Fortran
+//!                       runners do, instead of in every right-hand side (audit RL-A3)
+//!   mfc=<factor>        VigilODE::solve_matrix_free_coupled: column-tested policy, inner
+//!                       tolerance factor * rtol, reassociated Krylov kernels (RL-C6/C7)
+//!   mfc_strict=<factor> the same with the strict-order kernels
 //!   mf_lin=<rtol>       the matrix-free driver with the column-tested policy and the inner
 //!                       relative tolerance <rtol> instead of the routed 1e-10 (experiment
 //!                       RL-T5: how tight must the stage solves be?)
@@ -97,6 +103,65 @@ fn problem_sparse(model: &Arc<PhysModel>) -> Result<Problem, String> {
         Ok(())
     }));
     Ok(with_time(model, p))
+}
+
+/// Cases C1/C2 with the grid coefficients computed once. The expressions are the frozen
+/// model's (`models.rs`, `rhs` and `jac_entries`), term for term, so the values and the step
+/// sequence are the frozen arm's; only where `sin` and `cos` are evaluated differs.
+fn problem_c12_hoisted(model: &Arc<PhysModel>) -> Result<Problem, String> {
+    use std::f64::consts::PI;
+    if !model.id.starts_with("C1_imex6") && !model.id.starts_with("C2_imex6") {
+        return Err(format!(
+            "banded_hoisted is defined for C1/C2, not {}",
+            model.id
+        ));
+    }
+    let n = model.n;
+    let dx = 1.0 / (n as f64 + 1.0);
+    let inv_dx2 = 1.0 / (dx * dx);
+    let inv_2dx = 0.5 / dx;
+    let coefficients: Arc<Vec<(f64, f64, f64)>> = Arc::new(
+        (0..n)
+            .map(|i| {
+                let xi = (i as f64 + 1.0) * dx;
+                (
+                    0.02 + 0.08 * (PI * (xi + 0.5 * dx)).sin().powi(2),
+                    0.02 + 0.08 * (PI * (xi - 0.5 * dx)).sin().powi(2),
+                    0.5 * (2.0 * PI * xi).cos(),
+                )
+            })
+            .collect(),
+    );
+    let (c1, c2) = (Arc::clone(&coefficients), coefficients);
+    Ok(Problem::new(n, move |_, y, dy| {
+        for i in 0..n {
+            let (dp, dm, ai) = c1[i];
+            let ul = if i > 0 { y[i - 1] } else { 0.0 };
+            let ur = if i + 1 < n { y[i + 1] } else { 0.0 };
+            let u = y[i];
+            let diff = (dp * (ur - u) - dm * (u - ul)) * inv_dx2;
+            let adv = -ai * (ur - ul) * inv_2dx;
+            let reac = 25.0 * u * (1.0 - u) * (u - 0.25);
+            dy[i] = diff + adv + reac;
+        }
+        Ok::<(), CallbackError>(())
+    })
+    .jacobian(Jacobian::banded(1, 1, move |_, y, out| {
+        out.fill(0.0);
+        for (i, &u) in y.iter().enumerate().take(n) {
+            let (dp, dm, ai) = c2[i];
+            if i > 0 {
+                out[i * 3] += dm * inv_dx2 + ai * inv_2dx;
+            }
+            let dr = 25.0 * (-3.0 * u * u + 2.5 * u - 0.25);
+            out[i * 3 + 1] += -(dp + dm) * inv_dx2 + dr;
+            if i + 1 < n {
+                out[i * 3 + 2] += dp * inv_dx2 - ai * inv_2dx;
+            }
+        }
+        Ok(())
+    }))
+    .autonomous())
 }
 
 struct Outcome {
@@ -287,7 +352,39 @@ fn solve_once(arm: &str, model: &Arc<PhysModel>, spec: &CaseSpec, rtol: f64) -> 
             ),
             Err(e) => finish(Err(SolveError::InvalidInput(e)), grid, false),
         },
+        "banded_hoisted" => match problem_c12_hoisted(model) {
+            Ok(p) => finish(
+                Rodas5p::solve(&p, span, y0, &opts(need_dense, filtered)),
+                grid,
+                need_dense,
+            ),
+            Err(e) => finish(Err(SolveError::InvalidInput(e)), grid, false),
+        },
         arm if arm.starts_with("mf_lin=") => mf_inner_tolerance(arm, model, spec, rtol),
+        arm if arm.starts_with("mfc=") || arm.starts_with("mfc_strict=") => {
+            let (fast_kernels, text) = match arm.strip_prefix("mfc=") {
+                Some(text) => (true, text),
+                None => (false, &arm["mfc_strict=".len()..]),
+            };
+            match text.parse::<f64>() {
+                Ok(inner_rtol_factor) => finish(
+                    VigilODE::solve_matrix_free_coupled(
+                        &problem_jvp(model),
+                        span,
+                        y0,
+                        &opts(false, filtered),
+                        vigilode::mf_coupled::MfCoupledOptions {
+                            inner_rtol_factor,
+                            policy: MfStageSolvePolicy::ColumnTested,
+                            fast_kernels,
+                        },
+                    ),
+                    grid,
+                    false,
+                ),
+                Err(e) => finish(Err(SolveError::InvalidInput(e.to_string())), grid, false),
+            }
+        }
         other => finish(
             Err(SolveError::InvalidInput(format!("unknown arm {other}"))),
             grid,
