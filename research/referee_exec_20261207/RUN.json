@@ -504,6 +504,42 @@
         "research/referee_exec_20261207/prereg/confirmatory/corpus.json": "152930fdcdbddb1d33b1ce54e1475e2cbf796c16ca1889745f2e947d36fce6cd",
         "research/referee_exec_20261207/prereg/confirmatory/references.json": "32d8133fe191e7faac5296c28c8e236dcdbae231eb189242b55de591fd7b66db"
       }
+    },
+    {
+      "node_id": "RL-N5",
+      "order_index": 9,
+      "timestamp_utc": "2026-12-07T14:08:58.654780+00:00",
+      "verdict": "CLOSED_NEGATIVE_NO_DELTA",
+      "owner_decision": "OD-R2 + Q2 verbatim approval",
+      "contract_restated": [
+        "Conditional on RL-N16 returning DELTA_REQUIRED; closed immediately as N when RL-N16 returned NO_DELTA with zero edits to pinned rodas5p_matrix_free_fast.rs."
+      ],
+      "acceptance_restated": "B-05..B-07 closed as NOT_APPLICABLE_NO_DELTA; 0 pinned files touched.",
+      "kill_restated": "RL-N16 NO_DELTA closes RL-N5 and RL-N17 as N.",
+      "commands": [
+        "python3 research/referee_exec_20261207/verify_run.py"
+      ],
+      "counts": {
+        "pinned_files_edited": 0
+      },
+      "ratios": {},
+      "host_state": {
+        "loadavg": "1.20 4.36 10.72 1/4871 1023934"
+      },
+      "pin_checks": {
+        "verify_immutable_pins": "60/60",
+        "epoch_v2_source_baseline_contracts": "3/3"
+      },
+      "claims": [
+        {
+          "id": "RL-N5-C1",
+          "statement": "Closed as CLOSED_NEGATIVE_NO_DELTA (N) because RL-N16 returned NO_DELTA (existing StageTargetPolicy::L2Coupled satisfies all registered rules with zero driver edits while all WRMS/FRG/G3/StepTied coupled variants fail VR1-B by 28.1x-439.2x P1). Zero pinned files edited.",
+          "status": "N"
+        }
+      ],
+      "data_files": {
+        "research/referee_exec_20261207/RL-N5/CLOSEOUT_NO_DELTA.json": "1507c12c040e0ae092a28e4d4ef1e4f98bfc90f8a99af0b67c46fa21994a516f"
+      }
     }
   ]
 }
