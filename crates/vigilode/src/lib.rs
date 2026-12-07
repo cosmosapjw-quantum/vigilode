@@ -213,6 +213,7 @@ pub mod imex_spatial;
 mod lawson;
 pub mod low_rank_endpoint;
 pub mod margin;
+pub mod mass_fast;
 mod options;
 mod oscillatory_chart;
 pub mod prelude;

@@ -1,0 +1,339 @@
+//! Dense mass-matrix stage client (referee loop 2026-12-07, node RL-C2).
+//!
+//! [`MassDenseLuClient`] runs the protected fast RODAS5P client driver on
+//! `M y' = f(t, y)` with a constant, possibly singular mass matrix `M`. The
+//! client owns `J`, the stage matrix `W = M/(h gamma) - J` and its LU, and it
+//! reports `M` to the driver through [`StageLinearSystem::stage_mass`]. With
+//! that report the driver forms the mass-form stage right-hand side
+//!
+//! ```text
+//! W u_i = f(t + c_i h, y + sum_j a_ij u_j) + M sum_j (c_ij / h) u_j + h gamma_i f_t
+//! ```
+//!
+//! (Hairer and Wanner, *Solving ODEs II*, IV.7, eq. (7.25) in the
+//! transformed variables of the fast driver) and the W-filtered interior
+//! estimate with the defect `(h/2) (M P'(t_m) - f(P(t_m)))`. The stage
+//! equations, the embedded estimate and the interior estimate are those of
+//! the sequential mass route (`sequential.rs`, `dense_output_v2.rs`); only
+//! the driver, its storage and its order of floating-point operations
+//! differ, so the two routes agree to rounding per step, not bit for bit.
+//!
+//! The problem passed to the driver keeps `mass_matrix = None`: the driver's
+//! own run validation refuses a problem-level mass, and this client is the
+//! single owner of `M`. A client that returns `None` from `stage_mass`
+//! (every other client) keeps the identity-mass arithmetic bit for bit.
+//!
+//! A diagonal `M` is stored as its diagonal and applied entry by entry in the
+//! driver's own summation order; with the identity diagonal the run is bit
+//! for bit the run of [`crate::stage_clients::DenseLuStageClient`] in
+//! [`crate::stage_clients::DenseLuMode::InPlace`].
+//!
+//! Scope: a dense Jacobian provider ([`OdeProblem::dense_jacobian_into`]),
+//! index at most one (the pencil `M/(h gamma) - J` must be nonsingular for the
+//! steps taken), consistent initial values. Allocation: every buffer is
+//! allocated in [`MassDenseLuClient::new`]; orders above
+//! [`RODAS5P_FAST_SMALL_LU_MAX`] factor through faer and allocate per
+//! factorization as the protected dense driver does.
+
+use rodas5p_core::{
+    CoreError, CoreResult, DenseMatrix, LuFactorization, LuSolveWorkspace, WorkCounters,
+};
+
+use crate::{OdeProblem, RODAS5P_FAST_SMALL_LU_MAX, StageLinearSystem, lu_research};
+
+/// Identifier of the mass-form dense stage client in run records.
+pub const MASS_DENSE_LU_CLIENT_ID: &str = "mass-dense-lu-v1";
+
+/// The constant mass matrix of a client's stage operator `M/(h gamma) - J`,
+/// as the fast driver reads it once when the client workspace is built.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum StageMass<'a> {
+    /// `M = diag(d)`: `d` has one entry per component.
+    Diagonal(&'a [f64]),
+    /// Row-major dense `M` with `dimension * dimension` entries.
+    Dense(&'a [f64]),
+}
+
+/// Owned storage of a validated mass matrix.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum MassStore {
+    Diagonal(Vec<f64>),
+    Dense(Vec<f64>),
+}
+
+impl MassStore {
+    /// Copy and validate a client's mass report for order `n`.
+    pub(crate) fn from_report(n: usize, report: StageMass<'_>) -> CoreResult<Self> {
+        let (values, expected, what) = match report {
+            StageMass::Diagonal(d) => (d, Some(n), "diagonal"),
+            StageMass::Dense(m) => (m, n.checked_mul(n), "dense"),
+        };
+        if expected != Some(values.len()) {
+            return Err(CoreError::Dimension(format!(
+                "the {what} stage mass has {} entries for order {n}",
+                values.len()
+            )));
+        }
+        if !values.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::InvalidInput(
+                "the stage mass matrix has a NaN or infinite entry".into(),
+            ));
+        }
+        Ok(match report {
+            StageMass::Diagonal(d) => Self::Diagonal(d.to_vec()),
+            StageMass::Dense(m) => Self::Dense(m.to_vec()),
+        })
+    }
+
+    /// `out = M x`.
+    pub(crate) fn product_into(&self, x: &[f64], out: &mut [f64]) {
+        match self {
+            Self::Diagonal(d) => {
+                for ((o, m), v) in out.iter_mut().zip(d).zip(x) {
+                    *o = m * v;
+                }
+            }
+            Self::Dense(m) => {
+                let n = x.len();
+                for (o, row) in out.iter_mut().zip(m.chunks_exact(n)) {
+                    *o = row.iter().zip(x).map(|(a, b)| a * b).sum();
+                }
+            }
+        }
+    }
+
+    fn report(&self) -> StageMass<'_> {
+        match self {
+            Self::Diagonal(d) => StageMass::Diagonal(d),
+            Self::Dense(m) => StageMass::Dense(m),
+        }
+    }
+}
+
+/// The dense Jacobian, `W = M/(h gamma) - J` and its LU for a constant mass
+/// matrix. See the module documentation.
+pub struct MassDenseLuClient {
+    n: usize,
+    mass: MassStore,
+    /// The Jacobian at the last linearized state.
+    jacobian: DenseMatrix,
+    /// Row-major `W`; for small orders its in-place factors.
+    w: DenseMatrix,
+    pivots: Vec<usize>,
+    row_end: Vec<usize>,
+    l_start: Vec<usize>,
+    in_place: bool,
+    in_place_factored: bool,
+    faer_lu: Option<LuFactorization>,
+    faer_solve_workspace: Option<LuSolveWorkspace>,
+}
+
+impl MassDenseLuClient {
+    /// A client of order `n` for the row-major mass matrix `mass`
+    /// (`n * n` finite entries; it may be singular). A matrix whose
+    /// off-diagonal entries are all exactly zero is stored as its diagonal.
+    pub fn new(n: usize, mass: &[f64]) -> CoreResult<Self> {
+        let addressable = n
+            .checked_mul(n)
+            .filter(|len| *len <= isize::MAX as usize / std::mem::size_of::<f64>());
+        let Some(entries) = addressable.filter(|_| n > 0) else {
+            return Err(CoreError::InvalidInput(format!(
+                "the mass stage client needs a positive addressable order, got {n}"
+            )));
+        };
+        if mass.len() != entries {
+            return Err(CoreError::Dimension(format!(
+                "the mass matrix has {} entries for order {n}",
+                mass.len()
+            )));
+        }
+        let diagonal = mass
+            .iter()
+            .enumerate()
+            .all(|(k, v)| k / n == k % n || *v == 0.0);
+        let store = if diagonal {
+            MassStore::from_report(
+                n,
+                StageMass::Diagonal(&(0..n).map(|i| mass[i * n + i]).collect::<Vec<_>>()),
+            )?
+        } else {
+            MassStore::from_report(n, StageMass::Dense(mass))?
+        };
+        let in_place = n <= RODAS5P_FAST_SMALL_LU_MAX;
+        let extents = if in_place { n } else { 0 };
+        Ok(Self {
+            n,
+            mass: store,
+            jacobian: DenseMatrix::zeros(n, n),
+            w: DenseMatrix::zeros(n, n),
+            pivots: vec![0; extents],
+            row_end: vec![0; extents],
+            l_start: vec![n; extents],
+            in_place,
+            in_place_factored: false,
+            faer_lu: None,
+            faer_solve_workspace: (!in_place).then(|| LuSolveWorkspace::new(n)),
+        })
+    }
+
+    /// Whether the mass matrix is stored as a diagonal.
+    pub fn mass_is_diagonal(&self) -> bool {
+        matches!(self.mass, MassStore::Diagonal(_))
+    }
+
+    /// The Jacobian at the last linearized state (zero before the first).
+    pub fn jacobian(&self) -> &DenseMatrix {
+        &self.jacobian
+    }
+}
+
+impl StageLinearSystem for MassDenseLuClient {
+    fn dimension(&self) -> usize {
+        self.n
+    }
+
+    /// The dense Jacobian at `(t, y)`; the driver has charged the build, so
+    /// the count is put back to the driver's, as in the dense reference
+    /// client.
+    fn linearize(
+        &mut self,
+        problem: &OdeProblem,
+        t: f64,
+        y: &[f64],
+        counters: &mut WorkCounters,
+    ) -> CoreResult<()> {
+        let charged_by_driver = counters.jacobian_builds;
+        let built = problem.dense_jacobian_into(t, y, &mut self.jacobian, counters);
+        counters.jacobian_builds = charged_by_driver;
+        built
+    }
+
+    /// `W = M/(h gamma) - J` and its LU. With a diagonal mass the assembly is
+    /// "negate `J`, add `m_i / (h gamma)` to the diagonal", the dense
+    /// reference client's order of operations.
+    fn factor(&mut self, inv_h_gamma: f64, counters: &mut WorkCounters) -> CoreResult<()> {
+        let n = self.n;
+        self.in_place_factored = false;
+        let target = self.w.as_mut_slice();
+        match &self.mass {
+            MassStore::Diagonal(d) => {
+                for (w, j) in target.iter_mut().zip(self.jacobian.as_slice()) {
+                    *w = -j;
+                }
+                for (i, m) in d.iter().enumerate() {
+                    target[i * n + i] += m * inv_h_gamma;
+                }
+            }
+            MassStore::Dense(m) => {
+                for ((w, j), mass) in target.iter_mut().zip(self.jacobian.as_slice()).zip(m) {
+                    *w = mass * inv_h_gamma - j;
+                }
+            }
+        }
+        counters.direct_factorizations += 1;
+        if self.in_place {
+            for (i, row) in target.chunks_exact(n).enumerate() {
+                let last = row.iter().rposition(|v| *v != 0.0).unwrap_or(0);
+                self.row_end[i] = last.max(i);
+                self.l_start[i] = n;
+            }
+            lu_research::zero_skipping(
+                target,
+                n,
+                &mut self.pivots,
+                &mut self.row_end,
+                &mut self.l_start,
+            )?;
+            self.in_place_factored = true;
+        } else {
+            self.faer_lu = Some(LuFactorization::new(&self.w)?);
+        }
+        Ok(())
+    }
+
+    fn solve_in_place(&mut self, b: &mut [f64], counters: &mut WorkCounters) -> CoreResult<()> {
+        if b.len() != self.n {
+            return Err(CoreError::Dimension(
+                "mass stage solve shape mismatch".into(),
+            ));
+        }
+        counters.direct_solve_calls += 1;
+        if self.in_place {
+            if !self.in_place_factored {
+                return Err(not_factored());
+            }
+            lu_research::solve(
+                self.w.as_slice(),
+                self.n,
+                &self.pivots,
+                &self.row_end,
+                &self.l_start,
+                b,
+            );
+            Ok(())
+        } else {
+            let (Some(lu), Some(workspace)) =
+                (self.faer_lu.as_ref(), self.faer_solve_workspace.as_mut())
+            else {
+                return Err(not_factored());
+            };
+            lu.solve_in_place_with_workspace(b, workspace)
+        }
+    }
+
+    fn stage_mass(&self) -> Option<StageMass<'_>> {
+        Some(self.mass.report())
+    }
+}
+
+fn not_factored() -> CoreError {
+    CoreError::LinearSolve("the mass stage client has no factors of W".into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn diagonal_detection_and_products() {
+        let diag = MassDenseLuClient::new(3, &[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0])
+            .expect("diagonal mass");
+        assert!(diag.mass_is_diagonal());
+        assert_eq!(
+            diag.stage_mass(),
+            Some(StageMass::Diagonal(&[1.0, 1.0, 0.0]))
+        );
+        let dense = MassDenseLuClient::new(2, &[2.0, 1.0, 0.0, 3.0]).expect("dense mass");
+        assert!(!dense.mass_is_diagonal());
+        let mut out = [0.0; 2];
+        dense.mass.product_into(&[1.0, -1.0], &mut out);
+        assert_eq!(out, [1.0, -3.0]);
+    }
+
+    #[test]
+    fn refuses_bad_shapes_and_values() {
+        assert!(MassDenseLuClient::new(0, &[]).is_err());
+        assert!(MassDenseLuClient::new(2, &[1.0, 0.0, 0.0]).is_err());
+        assert!(MassDenseLuClient::new(1, &[f64::NAN]).is_err());
+        assert!(MassStore::from_report(2, StageMass::Diagonal(&[1.0])).is_err());
+        assert!(MassStore::from_report(2, StageMass::Dense(&[1.0, 2.0])).is_err());
+    }
+
+    #[test]
+    fn factor_and_solve_the_pencil() {
+        // M = [[2, 1], [0, 0]] (singular), J = [[-1, 0], [1, -1]], 1/(h gamma) = 4:
+        // W = [[9, 4], [-1, 1]], W x = [13, 0] has x = [1, 1].
+        let mut client = MassDenseLuClient::new(2, &[2.0, 1.0, 0.0, 0.0]).expect("mass");
+        client
+            .jacobian
+            .as_mut_slice()
+            .copy_from_slice(&[-1.0, 0.0, 1.0, -1.0]);
+        let mut counters = WorkCounters::default();
+        client.factor(4.0, &mut counters).expect("factor");
+        let mut b = [13.0, 0.0];
+        client.solve_in_place(&mut b, &mut counters).expect("solve");
+        assert!((b[0] - 1.0).abs() < 1e-14 && (b[1] - 1.0).abs() < 1e-14);
+        assert_eq!(counters.direct_factorizations, 1);
+        assert_eq!(counters.direct_solve_calls, 1);
+    }
+}

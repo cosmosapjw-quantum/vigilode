@@ -11,6 +11,7 @@ pub mod banded_two_way;
 pub mod dense_lu;
 pub mod dense_lu_reuse;
 pub mod krylov;
+pub mod mass_dense;
 pub mod sparse_lu;
 pub mod speculative;
 pub mod timed;
@@ -18,6 +19,7 @@ pub mod timed;
 pub use banded_tight::BandedTightStageLu;
 pub use banded_two_way::{BANDED_TWO_WAY_CLIENT_ID, BandedTwoWayStageLu, TwoWayExecution};
 pub use dense_lu::{DenseLuMode, DenseLuStageClient};
+pub use mass_dense::{MASS_DENSE_LU_CLIENT_ID, MassDenseLuClient, StageMass};
 pub use sparse_lu::{
     SPARSE_LU_CLIENT_ID, SparseLuPath, SparseLuStageClient, SparseSymbolicReport,
     VerifiedCurrentSparseClient, VerifiedCurrentSparseStats,

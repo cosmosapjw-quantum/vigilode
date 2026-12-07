@@ -207,6 +207,44 @@ impl VigilODE {
         }
     }
 
+    /// Solve a mass-matrix problem `M y' = f(t, y)` on the protected fast client driver
+    /// with the dense mass stage client
+    /// ([`rodas5p_integrators::stage_clients::MassDenseLuClient`]; referee loop 2026-12-07,
+    /// nodes RL-C2/RL-C3). The stage equations, the embedded estimate and the W-filtered
+    /// interior estimate are those of the sequential mass route of
+    /// [`crate::Rodas5p::solve`]; the driver is the fast one, so a small system costs
+    /// roughly a tenth per attempt. The states agree with the protected route to the
+    /// tolerance, not bit for bit.
+    ///
+    /// Scope ([`crate::mass_fast::MassFastRefusal`] names what is outside it): a mass
+    /// matrix, a Jacobian declaration that lowers to an explicit matrix, no events, and
+    /// with dense output [`crate::InteriorError::WFilteredEnforce`] or
+    /// [`crate::InteriorError::Off`]. A request outside the scope is
+    /// [`SolveError::InvalidInput`] before any callback. `stats.route.entry_point` names
+    /// the client driver entry and `stats.tier_executed` is the performance tier. Nothing
+    /// selects this by default.
+    pub fn solve_mass_fast(
+        problem: &Problem,
+        span: (f64, f64),
+        y0: &[f64],
+        options: &crate::Options,
+    ) -> Result<crate::Solution, SolveError> {
+        crate::mass_fast::solve_mass_fast(problem, span, y0, options)
+    }
+
+    /// The mass frontend with its fallback: [`Self::solve_mass_fast`] when the request is
+    /// in its scope, [`crate::Rodas5p::solve`] (the protected sequential mass route, or the
+    /// default route of a problem without a mass matrix) otherwise. The second value is the
+    /// reason the request went to the protected route, `None` when the fast route ran.
+    pub fn solve_mass(
+        problem: &Problem,
+        span: (f64, f64),
+        y0: &[f64],
+        options: &crate::Options,
+    ) -> Result<(crate::Solution, Option<crate::mass_fast::MassFastRefusal>), SolveError> {
+        crate::mass_fast::solve_mass(problem, span, y0, options)
+    }
+
     /// Solve on the protected client driver with a sparse LU of the stage matrix on the
     /// declared pattern ([`rodas5p_integrators::stage_clients::SparseLuStageClient`]; plan
     /// VIGILODE-UC-20261201, node UC-P1): the direct route for a Jacobian that is neither

@@ -44,6 +44,7 @@ use rodas5p_core::{
 };
 use serde::Serialize;
 
+use crate::stage_clients::mass_dense::MassStore;
 use crate::{
     AdaptiveControllerState, AdaptiveFailureKind, AdaptiveStepConfig, ControllerDecision,
     ControllerTelemetry, ObservedIntegrationResult, OdeProblem, OutputSchedule, StageLinearSystem,
@@ -979,6 +980,10 @@ pub(crate) struct Workspace {
     /// `&Workspace` with its preconditioner) for a `Send` client: every
     /// access is exclusive ([`client_of`]), so it is never locked.
     client: Option<Mutex<Box<dyn StageLinearSystem>>>,
+    /// The constant mass matrix of a mass-form client
+    /// ([`StageLinearSystem::stage_mass`]); `None` is the identity mass and
+    /// the only value outside the client path.
+    mass: Option<MassStore>,
 }
 
 /// The client behind its never-locked mutex (see [`Workspace`]).
@@ -1059,6 +1064,13 @@ impl Workspace {
     /// The client workspace: no `n x n` storage; `client` owns `J` and `W`.
     fn new_client(n: usize, client: Box<dyn StageLinearSystem>) -> CoreResult<Self> {
         let mut work = Self::with_dense_size(n, 0)?;
+        // A mass-form client (`W = M/(h gamma) - J`) reports its constant
+        // `M` once; every other client reports none and keeps the
+        // identity-mass arithmetic below bit for bit.
+        work.mass = client
+            .stage_mass()
+            .map(|report| MassStore::from_report(n, report))
+            .transpose()?;
         work.client = Some(Mutex::new(client));
         work.lu_kind = Rodas5pFastLu::Client;
         work.lu_chosen = true;
@@ -1109,7 +1121,20 @@ impl Workspace {
             atol_vector: Vec::new(),
             band: None,
             client: None,
+            mass: None,
         })
+    }
+
+    /// `out = M x` for a mass-form client workspace; `false` (and `out`
+    /// untouched) for the identity mass.
+    pub(crate) fn mass_product_into(&self, x: &[f64], out: &mut [f64]) -> bool {
+        match &self.mass {
+            Some(mass) => {
+                mass.product_into(x, out);
+                true
+            }
+            None => false,
+        }
     }
 
     pub(crate) fn choose_lu(&mut self) {
@@ -1464,12 +1489,53 @@ impl Workspace {
                     counters,
                 )?;
             }
-            for &(j, c) in &self.c_nonzero[i] {
-                let cij = c / h;
-                if cij != 0.0 {
-                    let uj = &self.u[j * n..(j + 1) * n];
-                    for (x, v) in self.stage_rhs.iter_mut().zip(uj) {
-                        *x += cij * v;
+            match &self.mass {
+                None => {
+                    for &(j, c) in &self.c_nonzero[i] {
+                        let cij = c / h;
+                        if cij != 0.0 {
+                            let uj = &self.u[j * n..(j + 1) * n];
+                            for (x, v) in self.stage_rhs.iter_mut().zip(uj) {
+                                *x += cij * v;
+                            }
+                        }
+                    }
+                }
+                // Mass form: `+ M sum_j (c_ij / h) u_j`. A diagonal mass keeps
+                // the summation order above (so the identity diagonal is the
+                // `None` arithmetic bit for bit).
+                Some(MassStore::Diagonal(diagonal)) => {
+                    for &(j, c) in &self.c_nonzero[i] {
+                        let cij = c / h;
+                        if cij != 0.0 {
+                            let uj = &self.u[j * n..(j + 1) * n];
+                            for ((x, v), m) in self.stage_rhs.iter_mut().zip(uj).zip(diagonal) {
+                                *x += m * (cij * v);
+                            }
+                        }
+                    }
+                }
+                // A dense mass: accumulate the combination in the stage-state
+                // buffer (free after the right-hand side above), one product.
+                Some(MassStore::Dense(dense)) => {
+                    if !self.c_nonzero[i].is_empty() {
+                        self.stage_state.fill(0.0);
+                        for &(j, c) in &self.c_nonzero[i] {
+                            let cij = c / h;
+                            if cij != 0.0 {
+                                let uj = &self.u[j * n..(j + 1) * n];
+                                for (x, v) in self.stage_state.iter_mut().zip(uj) {
+                                    *x += cij * v;
+                                }
+                            }
+                        }
+                        for (x, row) in self.stage_rhs.iter_mut().zip(dense.chunks_exact(n)) {
+                            *x += row
+                                .iter()
+                                .zip(&self.stage_state)
+                                .map(|(a, b)| a * b)
+                                .sum::<f64>();
+                        }
                     }
                 }
             }

@@ -71,4 +71,17 @@ pub trait StageLinearSystem: Send {
     /// `direct_solve_calls`, `linear_iterations` or `preconditioner_apps`
     /// as appropriate.
     fn solve_in_place(&mut self, b: &mut [f64], counters: &mut WorkCounters) -> CoreResult<()>;
+
+    /// The constant mass matrix `M` of a client whose stage operator is
+    /// `W = M/(h gamma) - J` (referee loop 2026-12-07, node RL-C2). The
+    /// driver reads it once, when the client workspace is built, and then
+    /// forms the mass-form stage right-hand side
+    /// `f(Y_i) + M sum_j (c_ij / h) u_j + h gamma_i f_t` and the mass-form
+    /// interior defect `(h/2) (M P'(t_m) - f(P(t_m)))`. The default `None`
+    /// is the identity mass: the driver's arithmetic is unchanged bit for
+    /// bit. A client that returns a mass must factor `M/(h gamma) - J` in
+    /// [`Self::factor`]; the problem it runs on keeps no mass of its own.
+    fn stage_mass(&self) -> Option<crate::stage_clients::StageMass<'_>> {
+        None
+    }
 }

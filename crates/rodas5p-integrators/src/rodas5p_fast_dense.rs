@@ -947,7 +947,7 @@ impl DenseSink<'_> {
         let n = work.n;
         let dense_h = &self.segments.dense_h;
         let (midpoint, defect) = self.scratch.split_at_mut(n);
-        // The midpoint state and u'(t_m) (M = I).
+        // The midpoint state and u'(t_m).
         for c in 0..n {
             let d = dense_rows(dense_h, &work.u, n, c);
             midpoint[c] = polynomial_component(y[c], work.y_new[c], d, 0.5);
@@ -957,6 +957,12 @@ impl DenseSink<'_> {
         // The flow at the midpoint, into the workspace's stage buffer (free
         // between attempts).
         problem.eval_rhs_into(t + 0.5 * h, midpoint, &mut work.stage_rhs, counters)?;
+        // Mass form (a mass-form client): the defect is
+        // (h/2) (M u'(t_m) - f), with M u' formed in the midpoint buffer
+        // (free after the right-hand side above).
+        if work.mass_product_into(defect, midpoint) {
+            defect.copy_from_slice(midpoint);
+        }
         for (d, f) in defect.iter_mut().zip(&work.stage_rhs) {
             *d = 0.5 * h * (*d - f);
         }
