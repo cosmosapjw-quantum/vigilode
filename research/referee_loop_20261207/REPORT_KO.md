@@ -21,8 +21,12 @@
    인증 경로는 약 320배 느리다. [T]
 4. 측정된 어떤 arm도 스레드를 쓰지 않는다(6T 1.00–1.02×, CPU/wall 0.96). [T]
 5. 같은 오차 기준 최선 외부 arm 대비 47/99. 손실은 재사용(0/6), MOL(2/20), DAE, 고차 양함수, matrix-free에 몰려 있다. [I]
-6. 사용자가 바로 부딪히는 부채: `rodas5p-krylov`는 고정 툴체인에서 clippy 오류 1건(이번 작업 이전부터),
-   할당 계약 테스트 바이너리 2개는 병렬 실행에서 실패하고 `--test-threads=1`에서만 통과한다. [T]
+6. 사용자가 바로 부딪히는 부채(고정 툴체인 1.94.1): `-D warnings` clippy가 `rodas5p-integrators`에서 84건,
+   `rodas5p-krylov`에서 1건(린트 게이트는 `vigilode`만 덮는다). 할당 계약 테스트 바이너리 5개는 병렬 실행에서 실패하고
+   `--test-threads=1`에서만 통과한다. [T]
+7. `rodas5p-integrators` 테스트 스위트는 **기준 커밋에서 이미 빨갛다**: MOL 계약 3건이 자기 2차 수렴 요건을 못 맞추고
+   (`mol_cartesian` c1, `mol_reaction` c7, `mol_sphere` c2; Cartesian 한 사례 1.78차), 레거시 소스 센티널 2건(g3, h2)은
+   `sequential.rs`에 대해 낡은 해시를 들고 있다. [T]
 
 차별점으로 남는 것: 타입이 있는 거부와 완전한 실행 기록(S1), 연속 확장의 W-filtered 내부 오차 제어(S2, 이제 질량형도 고속
 드라이버에서), 부정확한 Rosenbrock 스테이지 풀이의 수송 잔차 예산(S3, 아직 결과가 아니라 추측), 인증된 다항식 이벤트(S4,
@@ -91,7 +95,23 @@ dense 경로의 "18회/시도"는 실제 9회). 보고서의 "E1 선형 풀이 1
 통합 계보(이미 포팅된 것과 아닌 것)는 `LINEAGE.json`. 파일 근거가 없는 주제는 symbolic dynamics, algebraic topology 둘이고
 각각 포팅 계획을 적었다.
 
-## 5. 한계
+## 5. 검증 (`RUN.json` validation)
+
+- 핀: `verify_immutable_pins.py` 60/60, `epoch_v2_source_baseline_contracts` 3/3, 동결 벤치 트리는 기준 커밋과 바이트
+  동일(`verify_run.py`, 54개 검사 PASS).
+- **정정**: `verify_external_audit.py`는 벤치 브랜치의 범위 게이트(3c7a34b1 이후 벤치 밖 경로 변경 금지)라서 기준 커밋에서는
+  PASS이고 이 브랜치에서는 설계상 FAIL이다(솔버 코드를 바꿨으므로). 커밋 `327190a3` 메시지의 "external-audit verifier PASS"는
+  커밋 전 트리에서 본 결과라 커밋된 상태에는 맞지 않는다.
+- 소유자 호스트, 고정 툴체인 1.94.1: `cargo fmt --check` PASS, `clippy -p vigilode -D warnings` PASS,
+  `rodas5p-krylov` 테스트 PASS.
+- `cargo test -p vigilode --release --no-fail-fast`: 통과 143, 실패 바이너리 2(`evo_wave04_alloc_contracts`,
+  `evo_wave06_alloc_contracts`). 둘 다 헤더가 `--test-threads=1`을 요구하고, 같은 호스트·툴체인에서 단일 스레드로 3/3, 3/3 통과.
+- `cargo test -p rodas5p-integrators --release --no-fail-fast`: 통과 334, 실패 바이너리 8 — 할당 계약 3(단일 스레드에서 통과),
+  MOL 계약 3과 g3/h2 센티널 2(기준 커밋에서도 동일하게 실패; 이번 변경과 무관함을 기준 worktree 실행과 해시로 확인).
+- 새 테스트 22개 전부 통과. 변이 검사: 스테이지 질량항 제거 시 4개, 내부 추정의 질량 결손 제거 시 2개가 실패.
+- 독립 리뷰는 별도 에이전트로 수행하지 않았다(자체 점검만).
+
+## 6. 한계
 
 - 타이밍은 진단용이다. 소유자 호스트가 조용하지 않았다. 조용한 호스트 재측정은 RL-N1.
 - E1–E3·C1/C2의 "이후" 렌즈 B 값은 추정이다.

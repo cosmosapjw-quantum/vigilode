@@ -46,7 +46,12 @@
    },
    {
     "id": "V6",
-    "text": "Engineering debt visible to a user: rodas5p-krylov is not clippy-clean on the pinned toolchain (one large_enum_variant, predates this run); two allocation-contract test binaries (evo_wave04_alloc_contracts, evo_wave06_alloc_contracts) fail in a parallel test run and pass only with --test-threads=1, as their headers require.",
+    "text": "Engineering debt visible to a user on the pinned toolchain: clippy with -D warnings reports 84 errors in rodas5p-integrators and 1 in rodas5p-krylov (the lint gate covers vigilode only); five allocation-contract test binaries fail in a parallel test run and pass only with --test-threads=1, as their headers require.",
+    "status": "T"
+   },
+   {
+    "id": "V7",
+    "text": "The rodas5p-integrators test suite is red at the base commit: three method-of-lines contracts fail their own second-order requirement (mol_cartesian c1, mol_reaction c7, mol_sphere c2; 1.78 reported for a Cartesian case) and two legacy source sentinels (g3, h2) hold a stale hash for sequential.rs.",
     "status": "T"
    }
   ],

@@ -18,7 +18,10 @@ STANDING RULES (do not trade against any goal)
 - Hash-pinned files stay byte-identical. Before and after every change run
     python3 research/vigilode_release/20261206_owner_decisions/scripts/verify_immutable_pins.py      (60/60)
     cargo test --locked -p rodas5p-integrators --release --test epoch_v2_source_baseline_contracts   (3/3)
-    python3 research/vigilode_release/20261206_adversarial_bench/verify_external_audit.py            (PASS)
+    python3 research/referee_loop_20261207/verify_run.py                                             (PASS; includes
+                                                             "frozen benchmark tree identical to a14de2aa")
+  verify_external_audit.py is the scope gate of the benchmark branch: it passes at a14de2aa and fails by design on
+  any branch that changes solver code. Do not report it as passing on a follow-up branch.
   Pinned among others: crates/vigilode/src/solve.rs, crates/rodas5p-integrators/src/{lib,problem,sequential,
   rodas5p_matrix_free_fast,output}.rs, crates/rodas5p-integrators/src/mol/**, crates/rodas5p-core/src/{coefficients,
   norms,work}.rs. New public items of rodas5p-integrators go under an already public module (stage_clients).
@@ -49,7 +52,7 @@ WHAT EXISTS AFTER THIS RUN (all opt-in)
   banded_hoisted, dense, dense_off.
 
 TASKS, IN THE ORDER OF PLAN.json "order". One node per session. For each node: restate its acceptance and kill
-criteria, write the failing test first, implement the smallest change, run the three pin checks, the node's tests,
+criteria, write the failing test first, implement the smallest change, run the three checks above, the node's tests,
 clippy and fmt, measure with referee_bench where the node names a case, and append a result block to a new
 research/<branch-name>/RUN.json (do not rewrite this run's files).
 
@@ -83,6 +86,12 @@ research/<branch-name>/RUN.json (do not rewrite this run's files).
 
 OWNER DECISIONS YOU MUST NOT TAKE YOURSELF: OD-R1..OD-R4 in PLAN.json. If a node is blocked by one, stop that node,
 record the block, and take the next unblocked node.
+
+KNOWN RED AT THE BASE (do not "fix" by editing pinned files; do not count as your regression)
+- cargo test -p rodas5p-integrators: mol_cartesian_contracts c1, mol_reaction_contracts c7, mol_sphere_contracts c2
+  (spatial order below 1.9), ppsw1_6b_contracts g3 and ptsw2b_contracts h2 sentinels (stale hash of sequential.rs).
+- Allocation contracts need -- --test-threads=1: vigilode evo_wave04/06, integrators evo_wave01/02/03.
+- clippy -D warnings: 84 errors in rodas5p-integrators, 1 in rodas5p-krylov (pinned toolchain); vigilode is clean.
 
 STOP RULES
 - The same failure twice: stop retrying, record the blocker with the command and its output.

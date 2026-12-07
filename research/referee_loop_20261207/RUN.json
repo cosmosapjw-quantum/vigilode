@@ -10,6 +10,7 @@
  "branch": "research/vigilode-referee-loop-20261207",
  "code_head": "6cbc2788e7975228a86835b4252b83546630dccd",
  "commits": [
+  "8ac3fe3b research(referee-loop): audit, theory T1-T10, plan, matrices, report, prompt, verifier (validation block pending)",
   "6cbc2788 research(referee-loop): explicit unordered comparison in the DGKS test (clippy)",
   "04335b13 research(referee-loop): conservative default inner factor 0.01 with the sweep data; MathHarness ledger",
   "8203354c research(referee-loop): scoped fast Krylov kernels, tolerance-coupled matrix-free entry (RL-C6/C7), audit arms",
@@ -162,7 +163,43 @@
   "crates/vigilode/tests/mf_coupled_contracts.rs": 3
  },
  "validation": {
-  "state": "pending"
+  "code_head": "6cbc2788",
+  "pins": {
+   "verify_immutable_pins.py": "60/60 match",
+   "epoch_v2_source_baseline_contracts": "3/3 (container, stable toolchain)",
+   "verify_external_audit.py": "PASS at the base a14de2aa (worktree run). On this branch it FAILS by design: it is the scope gate of the benchmark branch (no path outside the benchmark changed since 3c7a34b1) and this branch changes solver code. The words 'external-audit verifier PASS' in the message of commit 327190a3 were written from an uncommitted tree and do not hold for the committed state.",
+   "frozen benchmark tree": "byte-identical to a14de2aa (verify_run.py)"
+  },
+  "owner_host_pinned_toolchain_1.94.1": {
+   "note": "The working tree advanced from 8203354c to 6cbc2788 while the vigilode suite was compiling (default inner factor, its test, one lint-equivalent expression); the integrators suite, the single-thread reruns, fmt and clippy ran at 6cbc2788.",
+   "cargo fmt -p vigilode -p rodas5p-integrators -p rodas5p-krylov -- --check": "PASS",
+   "cargo clippy -p vigilode --all-targets --release --no-deps -- -D warnings": "PASS",
+   "cargo clippy -p rodas5p-krylov ...": "1 error, predates this run (gmres_into_triggered.rs large_enum_variant); the one error this run introduced was fixed in 6cbc2788",
+   "cargo clippy -p rodas5p-integrators ...": "84 errors in the library, none in code added by this run (no finding in mass_dense.rs, client_stage.rs, stage_clients/mod.rs or the edited regions of rodas5p_fast.rs and rodas5p_fast_dense.rs); the repository's lint gate covers vigilode only",
+   "cargo test -p rodas5p-krylov --release --no-fail-fast": "PASS (40 result groups, 0 failed)",
+   "cargo test -p vigilode --release --no-fail-fast": {
+    "passed_result_groups": 143,
+    "failed_binaries": [
+     "evo_wave04_alloc_contracts",
+     "evo_wave06_alloc_contracts"
+    ],
+    "classification": "protocol: both headers require -- --test-threads=1; both pass single-threaded on the same host and toolchain (3/3 and 3/3)"
+   },
+   "cargo test -p rodas5p-integrators --release --no-fail-fast": {
+    "passed_result_groups": 334,
+    "failed_binaries": {
+     "evo_wave01_alloc_contracts, evo_wave02_alloc_contracts, evo_wave03_alloc_contracts": "protocol: single-thread requirement; pass with -- --test-threads=1 at the head (container: 2/2, 3/3, 3/3)",
+     "mol_cartesian_contracts (c1_helmholtz...), mol_reaction_contracts (c7_...), mol_sphere_contracts (c2_...)": "predate this run: the same three tests fail at the base a14de2aa (container worktree run); spatial order below the 1.9 the tests require (1.78 reported for a Cartesian case)",
+     "ppsw1_6b_contracts (g3_protected_sources_are_byte_identical), ptsw2b_contracts (h2_protected_sources_are_byte_identical)": "predate this run: the legacy sentinel for src/sequential.rs is stale (file hash at the base equals the current hash 3fb7a08a..., the pin is 98044965...); this run changed none of the g3/h2 files"
+    }
+   }
+  },
+  "container_stable_toolchain": {
+   "new tests": "22 of 22 pass (6 + 3 + 4 + 4 + 2 + 3)",
+   "mutation check": "stage mass term removed: 4 of 6 driver tests fail; interior mass defect removed: 2 of 6 fail",
+   "regression subset": "client_stage_system_contracts 4/4, prepared_client_interior_contracts 2/2, stage_clients_alloc 1/1"
+  },
+  "independent_review": "not performed by a separate agent in this run; self-review only"
  },
  "data_files": {
   "data/e_mass_interleaved_owner_host.tsv": "13a91fa1c2e9a1e813829acae5f8af977e486b8fc8dffc58def2c0dc8ff50489",
