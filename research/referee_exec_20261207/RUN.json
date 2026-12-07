@@ -161,6 +161,57 @@
         "research/referee_exec_20261207/RL-N2/VR1B_REGISTERED_MF.jsonl": "b90debf04fc67dc48514b21ab4f511e2f5f212bfb31351eec28388a654737025",
         "research/referee_exec_20261207/RL-N2/VR1B_REGISTERED_MF_SUMMARY.json": "fc41a8df99280253322f9e39a1f4d876b605c2c245f252fcfcbd79247a1ae3c0"
       }
+    },
+    {
+      "node_id": "RL-N18",
+      "order_index": 3,
+      "timestamp_utc": "2026-12-07T12:42:35.115385+00:00",
+      "verdict": "PASS",
+      "owner_decision": "OD-R3 (\uc0ac\uc804 \ub4f1\ub85d) + Q4-Q6 proposal approved verbatim",
+      "contract_restated": [
+        "Freeze the fast-mass promotion gate (PREREG-RL-N11-MASS-FAST-DEFAULT-20261207) under research/referee_exec_20261207/prereg/ without touching read-only research/referee_loop_20261207/prereg/.",
+        "Commit corpus generator, reference generator, deterministic verdict script, and declared-mass-key lister; embed their SHA-256 hashes; leave zero TBD and keep prereg/confirmatory/ absent at freeze."
+      ],
+      "acceptance_restated": "C-01: status=FROZEN, 0 TBD, all 4 script SHA-256 verified, 9 declared mass keys listed, prereg/confirmatory absent, zero confirmatory solver runs executed.",
+      "kill_restated": "none (holdout hygiene violation if confirmatory runs precede freeze).",
+      "commands": [
+        "python3 -m py_compile research/referee_exec_20261207/prereg/{generate_confirmatory_corpus,generate_references,verdict_mass_gate,list_declared_mass_golden_keys}.py",
+        "python3 research/referee_exec_20261207/prereg/list_declared_mass_golden_keys.py  # 9 keys",
+        "verdict_mass_gate.py synthetic /tmp mock unit tests (6/6 PASS: PASS, INCONCLUSIVE-Hold, INCONCLUSIVE-noisy, FAIL-err, INCONCLUSIVE-mut, INCONCLUSIVE-ref)"
+      ],
+      "counts": {
+        "pre_fold_instances": 8,
+        "impasse_instances": 1,
+        "pre_fold_cells": 48,
+        "impasse_cells": 6,
+        "declared_mass_golden_keys": 9,
+        "frozen_scripts_hashed": 4,
+        "tbd_count": 0,
+        "mock_verdict_tests_passed": 6
+      },
+      "ratios": {},
+      "host_state": {
+        "loadavg": "26.14 15.83 9.73 27/4952 825905"
+      },
+      "pin_checks": {
+        "verify_immutable_pins": "60/60",
+        "epoch_v2_source_baseline_contracts": "3/3"
+      },
+      "claims": [
+        {
+          "id": "RL-N18-C1",
+          "statement": "PREREG-RL-N11-MASS-FAST-DEFAULT-20261207 is frozen with zero TBD, verbatim Q4-Q6 approval, exact 4 script SHA-256 hashes, 9 declared mass golden keys, and pre-run disclosures (R2-REV-03 timing authority Hold status, G-MF-6 shadow harness, G-MF-2 1e-15 floor); prereg/confirmatory/ is absent.",
+          "status": "T"
+        }
+      ],
+      "data_files": {
+        "research/referee_exec_20261207/prereg/MASS_FAST_PROMOTION_GATE_PREREGISTRATION.md": "fe42eb28b8b55b8c464fe8def5554592f5fe18bc1c72f698aab0ea23e8d99def",
+        "research/referee_exec_20261207/prereg/MASS_FAST_PROMOTION_GATE.json": "20c19ffccf541ad26e69af30067bafb39822198fa1445930350eef8e6cbdfb51",
+        "research/referee_exec_20261207/prereg/generate_confirmatory_corpus.py": "fda4697ba176c2571625d5c80a3542d26bfb442435312a3e619cd81b307f7844",
+        "research/referee_exec_20261207/prereg/generate_references.py": "21ce5dfa2b201c6ce58857e9af82ae04e91537dd28109ac607ed564dc8714472",
+        "research/referee_exec_20261207/prereg/verdict_mass_gate.py": "c01ccd1b08cd476b8cbc0d43d3ebf76625d4448adb4fd974d38b2331b39a10b5",
+        "research/referee_exec_20261207/prereg/list_declared_mass_golden_keys.py": "3c224988e4bcd14a229858f0b341b6540bb45f0343793e9e5cef9d367b00b120"
+      }
     }
   ]
 }

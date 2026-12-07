@@ -1,0 +1,160 @@
+{
+  "schema": "vigilode.referee-exec-20261207.promotion-gate.v1",
+  "id": "PREREG-RL-N11-MASS-FAST-DEFAULT-20261207",
+  "status": "FROZEN",
+  "frozen_by_node": "RL-N18",
+  "owner_decision": "OD-R3 (2026-12-07): 사전 등록",
+  "owner_open_questions_approval": {
+    "timestamp_kst": "2026-12-07T18:19:43+09:00",
+    "verbatim": "(open question은 전부 proposal 승인)",
+    "record": "research/referee_exec_20261207/OWNER_OPEN_QUESTIONS_20261207.json",
+    "resolved_questions": ["Q4", "Q5", "Q6"]
+  },
+  "text": "research/referee_exec_20261207/prereg/MASS_FAST_PROMOTION_GATE_PREREGISTRATION.md",
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "candidate_change": "For a problem with a constant mass matrix that the fast mass route admits (explicit or finite-difference Jacobian, no events, no shift-h/2 interior control), Rodas5p::solve runs the fast client driver with MassDenseLuClient instead of the sequential driver. Every other request is unchanged.",
+  "decision_this_gate_informs": "an owner decision on the default mass route; a PASS changes nothing by itself",
+  "calibration_data_excluded_from_the_verdict": [
+    "E1_robertson_dae, E2_akzo_nobel_dae, E3_transistor_amplifier_dae at rtol 1e-4 ... 1e-9 (research/referee_loop_20261207/data/e_mass_interleaved_owner_host.tsv)",
+    "the problems of crates/rodas5p-integrators/tests/mass_fast_client_contracts.rs and crates/vigilode/tests/mass_fast_contracts.rs"
+  ],
+  "corpus_summary": {
+    "seed": 20261207,
+    "pre_fold_instances": [
+      "CM1_pendulum_idx1",
+      "CM2_linear_semiexplicit_s1",
+      "CM3_left_transformed_s1",
+      "CM4a_rd_dirichlet_alg_n64",
+      "CM4b_rd_dirichlet_alg_n256",
+      "CM5a_p1fem_heat_mode1_n63",
+      "CM5b_p1fem_heat_multimode_n63",
+      "CM6_vdp_reduced_prefold"
+    ],
+    "impasse_instances": [
+      "CM6I_vdp_reduced_impasse"
+    ],
+    "tolerance_ladder": [1e-4, 1e-5, 1e-6, 1e-7, 1e-8, 1e-9],
+    "atol_rule": "max(1e-12, 1e-2 * rtol)",
+    "total_pre_fold_cells": 48,
+    "total_impasse_cells": 6,
+    "reference_dispute_rule": {
+      "abs_cap": 1e-9,
+      "target_ratio": 0.01
+    }
+  },
+  "declared_mass_golden_set": [
+    "rodas5p_brusselator.json::brusselator-n64/fd-banded/mass-identity/rtol=1e-4",
+    "rodas5p_brusselator.json::brusselator-n64/fd-banded/mass-identity/rtol=1e-6",
+    "rodas5p_brusselator.json::brusselator-n64/fd-banded/mass-identity/rtol=1e-8",
+    "rodas5p_robertson.json::robertson/mass-dae/dense-output/rtol=1e-4",
+    "rodas5p_robertson.json::robertson/mass-dae/dense-output/rtol=1e-6",
+    "rodas5p_robertson.json::robertson/mass-dae/dense-output/rtol=1e-8",
+    "rodas5p_robertson.json::robertson/mass-dae/rtol=1e-4",
+    "rodas5p_robertson.json::robertson/mass-dae/rtol=1e-6",
+    "rodas5p_robertson.json::robertson/mass-dae/rtol=1e-8"
+  ],
+  "pre_run_disclosures": {
+    "r2_rev_03_timing_authority": "crates/rodas5p-fair-ab/src/timing_authority.rs compiles 0 Admissible entries (all 3 Hold: L-0007, L-0010, L-0025); under Q5 G-MF-4 returns INCONCLUSIVE unless an admitted design and quiet host exist.",
+    "g_mf_6_shadow_harness": "G-MF-6 evaluates the candidate routing via an opt-in shadow harness calling VigilODE::solve_mass without editing pinned crates/vigilode/src/solve.rs.",
+    "g_mf_2_rounding_floor": "max(fast_err, 1e-15) / max(seq_err, 1e-15) <= 1.25 to avoid 0/0 noise amplification on exact linear cells."
+  },
+  "items": [
+    {
+      "id": "G-MF-1",
+      "what": "status parity on every confirmatory cell, both directions",
+      "threshold": "no cell changes between success and failure; no refusal of the base becomes an acceptance",
+      "class": "DESIGN_RULE"
+    },
+    {
+      "id": "G-MF-2",
+      "what": "error of the fast route against the sequential route, campaign metric over the case grid",
+      "threshold": "max(fast_err, 1e-15) / max(seq_err, 1e-15) <= 1.25 on every cell",
+      "class": "REPO_PRECEDENT",
+      "ref": "research/vigilode_release/20261206_adversarial_bench/PROTOCOL_MANIFEST.json lens_a_max_err_ratio"
+    },
+    {
+      "id": "G-MF-3",
+      "what": "attempts ratio",
+      "threshold": "<= 1.2 on every cell",
+      "class": "REPO_PRECEDENT",
+      "ref": "original G0 gate; docs/vigilode_vr2a_current_w_projection_20261129/PREREGISTRATION.md"
+    },
+    {
+      "id": "G-MF-4",
+      "what": "cost",
+      "threshold": "lower 95% confidence limit of corpus speed-up >= 1.15 under an Admissible design in timing_authority_registry and quiet host; otherwise INCONCLUSIVE (WorkModel V2 Ir and diagnostic wall ratios recorded alongside)",
+      "class": "REPO_PRECEDENT",
+      "ref": "docs/TIMING_DESIGN_CONTRACT.md",
+      "owner_resolution": "Q5 approved"
+    },
+    {
+      "id": "G-MF-5",
+      "what": "allocations of the prewarmed hot loop",
+      "threshold": "0 requests, 0 bytes (kept strict)",
+      "class": "REPO_PRECEDENT",
+      "ref": "epoch_v2_constructor_delta_contracts.rs; AGENTS.md VG1",
+      "owner_resolution": "Q6 approved"
+    },
+    {
+      "id": "G-MF-6",
+      "what": "default-path golden oracle (shadow harness without editing solve.rs)",
+      "threshold": "every key outside the 9-key declared mass set bit-identical; no key added or removed; the 9 declared keys obey G-MF-2 against references",
+      "class": "REPO_PRECEDENT",
+      "ref": "crates/vigilode/tests/default_path_golden.rs; ledger L-0313"
+    },
+    {
+      "id": "G-MF-7",
+      "what": "requests the fast route refuses (events, shift-h/2 interior control, JVP-only Jacobian)",
+      "threshold": "bit-identical to the base on the sequential route, with the typed reason recorded",
+      "class": "DESIGN_RULE"
+    },
+    {
+      "id": "G-MF-8",
+      "what": "impasse points",
+      "threshold": "both routes report a failure; neither integrates through",
+      "class": "DESIGN_RULE",
+      "ref": "THEORY.md T2.4"
+    },
+    {
+      "id": "G-MF-9",
+      "what": "power of the gate",
+      "threshold": "each of the two isolated test-only mutations (stage_mass_term_removed; interior_mass_defect_removed) makes >= 1 confirmatory cell fail G-MF-2; else INCONCLUSIVE",
+      "class": "DESIGN_RULE",
+      "ref": "RUN.json validation mutation check"
+    },
+    {
+      "id": "G-MF-10",
+      "what": "verdict integrity and holdout hygiene",
+      "threshold": "computed solely by committed verdict_mass_gate.py matching frozen SHA-256 from unread confirmatory rows",
+      "class": "REPO_PRECEDENT",
+      "ref": "docs/HOLDOUT_HYGIENE.md rules 1, 2, 4"
+    }
+  ],
+  "frozen_script_hashes": {
+    "corpus_generator": {
+      "path": "research/referee_exec_20261207/prereg/generate_confirmatory_corpus.py",
+      "sha256": "fda4697ba176c2571625d5c80a3542d26bfb442435312a3e619cd81b307f7844"
+    },
+    "reference_generator": {
+      "path": "research/referee_exec_20261207/prereg/generate_references.py",
+      "sha256": "21ce5dfa2b201c6ce58857e9af82ae04e91537dd28109ac607ed564dc8714472"
+    },
+    "verdict_script": {
+      "path": "research/referee_exec_20261207/prereg/verdict_mass_gate.py",
+      "sha256": "c01ccd1b08cd476b8cbc0d43d3ebf76625d4448adb4fd974d38b2331b39a10b5"
+    },
+    "declared_mass_keys_script": {
+      "path": "research/referee_exec_20261207/prereg/list_declared_mass_golden_keys.py",
+      "sha256": "3c224988e4bcd14a229858f0b341b6540bb45f0343793e9e5cef9d367b00b120"
+    }
+  },
+  "confirmatory_dir_absent_at_freeze": true,
+  "after_a_pass": "An owner decision on promotion, and an epoch whose scope includes crates/vigilode/src/solve.rs. Neither is authorized by OD-R3."
+}

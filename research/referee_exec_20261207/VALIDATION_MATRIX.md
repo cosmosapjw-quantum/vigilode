@@ -54,7 +54,7 @@ unit discipline: rustc/cargo 1.94.1, `--locked`, `CARGO_BUILD_JOBS=2`, `RUST_TES
 
 | id | kind | check | criterion | source | status |
 |---|---|---|---|---|---|
-| C-01 | REP | freeze | no TBD; generator and verdict-script hashes in the text; the confirmatory directory absent at the freeze commit | HOLDOUT_HYGIENE 1, 2 | NOT_RUN (blocked: Q4–Q6) |
+| C-01 | REP | freeze | no TBD; generator and verdict-script hashes in the text; the confirmatory directory absent at the freeze commit | HOLDOUT_HYGIENE 1, 2 | DONE — `research/referee_exec_20261207/prereg/MASS_FAST_PROMOTION_GATE.{md,json}` status=`FROZEN`, 0 TBD, 4 script SHA-256 hashes recorded, 9 declared mass keys listed, `prereg/confirmatory/` absent (`RL-N18`; `referee_loop_20261207/prereg/` draft left untouched) |
 | C-02 | NUM | references | two independent determinations per case; dispute within the frozen rule | frozen protocol manifest | NOT_RUN |
 | C-03 | SCI | G-MF-1 … G-MF-10 | as frozen | pre-registration | NOT_RUN |
 | C-04 | SCI | power | both mutations detected by the verdict script | G-MF-9 | NOT_RUN |
