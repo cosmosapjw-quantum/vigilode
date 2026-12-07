@@ -38,10 +38,10 @@ unit discipline: rustc/cargo 1.94.1, `--locked`, `CARGO_BUILD_JOBS=2`, `RUST_TES
 
 | id | kind | check | criterion | source | status |
 |---|---|---|---|---|---|
-| B-01 | REP | lineage scan and PREREGISTRATION.md of RL-N16 | prior verdicts cited; arms, corpora and rules fixed before the first run | PLAN constraints | NOT_RUN |
-| B-02 | NUM | corpus reproduction | S and P1 totals as R2-02; cusp1d S/P1/P2 = 11/11/13 budget-exhausted solves | VR1-B report | NOT_RUN |
-| B-03 | SCI | table of existing opt-ins | per arm and corpus: cells above 1.5× twin, above 3× P1, attempts ratio, budget-exhausted solves, JVP and column totals against the registered configuration | registered rules | NOT_RUN |
-| B-04 | SCI | verdict | `DELTA_REQUIRED` with itemized changes, or `NO_DELTA`, each with the row it rests on | RL-N16 contract | NOT_RUN |
+| B-01 | REP | lineage scan and PREREGISTRATION.md of RL-N16 | prior verdicts cited; arms, corpora and rules fixed before the first run | PLAN constraints | DONE — `RL-N16/PREREGISTRATION.md` cites `L-0090..0097, L-0106, L-0209, L-0315, L-0318, L-0325, L-0335, VR1-B, VR2-A, V03-N11/N13` prior to measurement |
+| B-02 | NUM | corpus reproduction | S and P1 totals as R2-02; cusp1d S/P1/P2 = 11/11/13 budget-exhausted solves | VR1-B report | DONE — `RL-N16/STAGE_EVAL_SUMMARY.json`: `b02_ok=true` (VR1-B S `790,640/830,174`, P1 `124,506/164,026`; `cusp1d` `11/11/13` exact) |
+| B-03 | SCI | table of existing opt-ins | per arm and corpus: cells above 1.5× twin, above 3× P1, attempts ratio, budget-exhausted solves, JVP and column totals against the registered configuration | registered rules | DONE — `RL-N16/STAGE_EVAL_TABLE.md` & `STAGE_EVAL_SUMMARY.json` (15 arms × VR1-B 32 cells + `cusp1d` + `D7/D6` + `alg01_coupled_stage_target` 10/10 PASS + WorkModel V2 Ir) |
+| B-04 | SCI | verdict | `DELTA_REQUIRED` with itemized changes, or `NO_DELTA`, each with the row it rests on | RL-N16 contract | DONE — **`NO_DELTA`**: every coupled WRMS/FRG/G3/StepTied policy fails VR1-B (`41×–439×` P1, 5–17 cells `>1.5×` twin), while existing in-driver `StageTargetPolicy::L2Coupled` (zero driver edits) passes ALL rules (`0/32 >1.5×` twin, `cusp1d` 8 exh / 1.52× fewer JVPs, `D7` 1.21× fewer JVPs, `D6` 4.09× fewer JVPs). Epoch v3 does not open (Q2). |
 | B-05 | NUM | default-off bit identity of the delta | shipped policy identical on the 32 cells and on `mf_adaptive_shipped_bits` | I1; L-0335 practice | NOT_RUN (only if B-04 = DELTA_REQUIRED) |
 | B-06 | SCI | the delta under the registered rules | RL-N5 acceptance, every cell listed | PLAN RL-N5 | NOT_RUN |
 | B-07 | SW | pin state of the candidate branch | mismatches exactly on the scope files; reported as `EXPECTED_RED_PENDING_EPOCH_V3_CUTOVER` | epoch spec | NOT_RUN |

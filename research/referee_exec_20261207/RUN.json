@@ -329,6 +329,63 @@
       "data_files": {
         "research/referee_exec_20261207/RL-N1/RL_N1_FOLLOWUP_RESULTS.json": "e1af77345428390cc7f070b1f389861da23afedec5f43b56811ba5538995fd32"
       }
+    },
+    {
+      "node_id": "RL-N16",
+      "order_index": 6,
+      "timestamp_utc": "2026-12-07T13:42:29.448049+00:00",
+      "verdict": "PASS_NO_DELTA",
+      "rl_n16_decision": "NO_DELTA",
+      "owner_decision": "OD-R2 + Q2 proposal approved verbatim (open Epoch v3 only if RL-N16 finds an unexpressed driver delta)",
+      "contract_restated": [
+        "Evaluate all existing public matrix-free stage-target policies, current-W projections, and external step-tied KrylovStageClient across VR1-B 32 cells, cusp1d(400), D7/D6, and ALG01 with zero solver edits, and emit NO_DELTA or DELTA_REQUIRED."
+      ],
+      "acceptance_restated": "B-01..B-04 complete, B-02 exact reproduction (VR1-B S/P1, cusp1d 11/11/13), every refusal recorded, verdict grounded in table rows.",
+      "kill_restated": "none (NO_DELTA closes RL-N5, RL-N17 and driver part of RL-N4 as N).",
+      "commands": [
+        "CARGO_BUILD_JOBS=2 cargo clippy --manifest-path benchmarks/adversarial_r2/rust_runner/Cargo.toml --locked --offline --bin rl_n16_stage_eval --profile measurement -- -D warnings",
+        "RAYON_NUM_THREADS=1 taskset -c 2 benchmarks/adversarial_r2/rust_runner/target/measurement/rl_n16_stage_eval",
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p rodas5p-integrators --release --test alg01_coupled_stage_target"
+      ],
+      "counts": {
+        "arms_evaluated": 15,
+        "vr1b_cells": 32,
+        "b02_vr1b_S_cols": 790640,
+        "b02_vr1b_S_jvps": 830174,
+        "b02_vr1b_P1_cols": 124506,
+        "b02_vr1b_P1_jvps": 164026,
+        "b02_cusp1d_S_exh": 11,
+        "b02_cusp1d_P1_exh": 11,
+        "b02_cusp1d_P2_exh": 13,
+        "l2coupled_vr1b_gt_1_5x_twin": 0,
+        "l2coupled_vr1b_gt_3x_p1": 0,
+        "l2coupled_cusp1d_exh": 8,
+        "alg01_tests_passed": 10
+      },
+      "ratios": {
+        "l2coupled_vr1b_jvp_over_reg": 0.9206458575966927,
+        "l2coupled_cusp1d_jvp_over_p1": 0.6569657256815845,
+        "l2coupled_d7_jvp_over_reg": 0.8283218203982121,
+        "l2coupled_d6_jvp_over_reg": 0.24422538801675506
+      },
+      "host_state": {
+        "loadavg": "20.01 19.55 24.42 27/4783 963107"
+      },
+      "pin_checks": {
+        "verify_immutable_pins": "60/60",
+        "epoch_v2_source_baseline_contracts": "3/3"
+      },
+      "claims": [
+        {
+          "id": "RL-N16-C1",
+          "statement": "Verdict NO_DELTA: every coupled WRMS/FRG/G3/StepTied opt-in violates registered VR1-B accuracy rules (5-17 cells >1.5x dense twin; worst 28.1x-439.2x P1), whereas existing in-driver StageTargetPolicy::L2Coupled passes every registered rule (0/32 >1.5x twin, cusp1d 8<=11 exhausted, 1.52x fewer cusp1d JVPs, 1.21x fewer D7 JVPs, 4.09x fewer D6 JVPs) with zero driver edits. Under Q2, Epoch v3 does not open.",
+          "status": "T"
+        }
+      ],
+      "data_files": {
+        "research/referee_exec_20261207/RL-N16/STAGE_EVAL_SUMMARY.json": "87af3586a093650a9710ac621fc268897e307985723f27659cf233c2947132c8",
+        "research/referee_exec_20261207/RL-N16/STAGE_EVAL_TABLE.md": "c9f32f3831ab123bbc6bf3de5f3e7cd181e972dccb9ed48031e63cb9b1593b41"
+      }
     }
   ]
 }
