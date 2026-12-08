@@ -1,0 +1,360 @@
+{
+  "schema": "vigilode.prereg-af5-r3.verdict.v3",
+  "prereg_id": "PREREG-AF5-MASS-FAST-DEFAULT-R3-20261208",
+  "overall_verdict": "PASS",
+  "verdict_scope": "CORRECTNESS_ALLOCATION_AND_WORK_NONREGRESSION_QUALIFIED",
+  "wall_timing_qualification": "DIAGNOSTIC_ONLY_PENDING_QUIET_HOST_PAIRED_STUDY",
+  "promotion_decision_status": "DEFERRED_UNTIL_POST_ADVERSARIAL_BENCHMARKING_PER_OQ7",
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "items": {
+    "G-MF-1": {
+      "status": "PASS",
+      "cells_checked": 48,
+      "mismatches": []
+    },
+    "G-MF-2": {
+      "status": "PASS",
+      "max_err_ratio": 1.0177106001198237,
+      "cap": 1.25,
+      "violations": []
+    },
+    "G-MF-3": {
+      "status": "PASS",
+      "max_attempts_ratio": 1.0,
+      "cap": 1.2,
+      "violations": []
+    },
+    "G-MF-4": {
+      "status": "PASS",
+      "rule": "deterministic_work_nonregression_fast_over_seq_ir_le_1.05_plus_diagnostic_wall",
+      "cap_fast_over_seq_work_ir": 1.05,
+      "work_model_v2_max_fast_over_seq_ir_ratio": 1.0,
+      "work_model_v2_median_fast_over_seq_ir_ratio": 0.9977494038871221,
+      "work_model_v2_median_seq_over_fast_ir_ratio": 1.0022565960674603,
+      "violations": [],
+      "compiled_timing_authority_status": "Hold",
+      "host_quiet_admissible": false,
+      "load_1m": 39.02,
+      "diagnostic_median_wall_speedup": 3.080722349238899,
+      "diagnostic_lcl95_wall_speedup": 2.494779694296286,
+      "diagnostic_median_wall_speedup_n_le_64": 4.999597893813583,
+      "diagnostic_median_wall_speedup_n_gt_64": 2.5465986555237263
+    },
+    "G-MF-5": {
+      "status": "PASS",
+      "records": [
+        {
+          "accepted_steps": 117,
+          "alloc_bytes": 0,
+          "alloc_requests": 0,
+          "case": "CM1R3_pendulum_idx1",
+          "n": 5,
+          "record": "hotloop_alloc",
+          "steady_intervals": 114
+        },
+        {
+          "accepted_steps": 59,
+          "alloc_bytes": 0,
+          "alloc_requests": 0,
+          "case": "CM2R3_linear_semiexplicit_s3",
+          "n": 36,
+          "record": "hotloop_alloc",
+          "steady_intervals": 56
+        },
+        {
+          "accepted_steps": 59,
+          "alloc_bytes": 0,
+          "alloc_requests": 0,
+          "case": "CM3R3_left_transformed_s3",
+          "n": 36,
+          "record": "hotloop_alloc",
+          "steady_intervals": 56
+        },
+        {
+          "accepted_steps": 10,
+          "alloc_bytes": 0,
+          "alloc_requests": 0,
+          "case": "CM4R3a_rd_dirichlet_alg_n52",
+          "n": 52,
+          "record": "hotloop_alloc",
+          "steady_intervals": 7
+        },
+        {
+          "accepted_steps": 11,
+          "alloc_bytes": 0,
+          "alloc_requests": 0,
+          "case": "CM4R3b_rd_dirichlet_alg_n112",
+          "n": 112,
+          "record": "hotloop_alloc",
+          "steady_intervals": 8
+        },
+        {
+          "accepted_steps": 12,
+          "alloc_bytes": 0,
+          "alloc_requests": 0,
+          "case": "CM4R3c_rd_dirichlet_alg_n224",
+          "n": 224,
+          "record": "hotloop_alloc",
+          "steady_intervals": 9
+        },
+        {
+          "accepted_steps": 11,
+          "alloc_bytes": 0,
+          "alloc_requests": 0,
+          "case": "CM5R3_p1fem_heat_multimode_n175",
+          "n": 175,
+          "record": "hotloop_alloc",
+          "steady_intervals": 8
+        },
+        {
+          "accepted_steps": 17,
+          "alloc_bytes": 0,
+          "alloc_requests": 0,
+          "case": "CM6R3_vdp_reduced_prefold",
+          "n": 2,
+          "record": "hotloop_alloc",
+          "steady_intervals": 14
+        }
+      ]
+    },
+    "G-MF-6": {
+      "status": "PASS",
+      "records": [
+        {
+          "err_ratio": 0.999999994605258,
+          "fast_err": 4.157104256663491e-06,
+          "fast_ok": true,
+          "key": "rodas5p_robertson.json::robertson/mass-dae/rtol=1e-4",
+          "ok": true,
+          "record": "default_path_golden_shadow",
+          "seq_err": 4.157104279089996e-06,
+          "seq_ok": true
+        },
+        {
+          "err_ratio": 1.0000000095566672,
+          "fast_err": 4.1357451373014165e-06,
+          "fast_ok": true,
+          "key": "rodas5p_robertson.json::robertson/mass-dae/dense-output/rtol=1e-4",
+          "ok": true,
+          "record": "default_path_golden_shadow",
+          "seq_err": 4.135745097777477e-06,
+          "seq_ok": true
+        },
+        {
+          "err_ratio": 0.9999981384908696,
+          "fast_err": 2.5979579759694005e-07,
+          "fast_ok": true,
+          "key": "rodas5p_robertson.json::robertson/mass-dae/rtol=1e-6",
+          "ok": true,
+          "record": "default_path_golden_shadow",
+          "seq_err": 2.597962812100896e-07,
+          "seq_ok": true
+        },
+        {
+          "err_ratio": 0.9999977199274506,
+          "fast_err": 2.0265748534864514e-07,
+          "fast_ok": true,
+          "key": "rodas5p_robertson.json::robertson/mass-dae/dense-output/rtol=1e-6",
+          "ok": true,
+          "record": "default_path_golden_shadow",
+          "seq_err": 2.02657947423468e-07,
+          "seq_ok": true
+        },
+        {
+          "err_ratio": 0.9999997110270628,
+          "fast_err": 1.7288823705996492e-09,
+          "fast_ok": true,
+          "key": "rodas5p_robertson.json::robertson/mass-dae/rtol=1e-8",
+          "ok": true,
+          "record": "default_path_golden_shadow",
+          "seq_err": 1.7288828702000103e-09,
+          "seq_ok": true
+        },
+        {
+          "err_ratio": 0.9999126175302713,
+          "fast_err": 9.801304767798058e-10,
+          "fast_ok": true,
+          "key": "rodas5p_robertson.json::robertson/mass-dae/dense-output/rtol=1e-8",
+          "ok": true,
+          "record": "default_path_golden_shadow",
+          "seq_err": 9.802161304861556e-10,
+          "seq_ok": true
+        },
+        {
+          "err_ratio": 0.9999995065402634,
+          "fast_err": 2.4053982415781434e-05,
+          "fast_ok": true,
+          "key": "rodas5p_brusselator.json::brusselator-n64/fd-banded/mass-identity/rtol=1e-4",
+          "ok": true,
+          "record": "default_path_golden_shadow",
+          "seq_err": 2.405399428545912e-05,
+          "seq_ok": true
+        },
+        {
+          "err_ratio": 0.999999720305194,
+          "fast_err": 1.0737302438116821e-06,
+          "fast_ok": true,
+          "key": "rodas5p_brusselator.json::brusselator-n64/fd-banded/mass-identity/rtol=1e-6",
+          "ok": true,
+          "record": "default_path_golden_shadow",
+          "seq_err": 1.0737305441285383e-06,
+          "seq_ok": true
+        },
+        {
+          "err_ratio": 0.9999948725405051,
+          "fast_err": 1.0657627741827004e-08,
+          "fast_ok": true,
+          "key": "rodas5p_brusselator.json::brusselator-n64/fd-banded/mass-identity/rtol=1e-8",
+          "ok": true,
+          "record": "default_path_golden_shadow",
+          "seq_err": 1.065768238866176e-08,
+          "seq_ok": true
+        }
+      ]
+    },
+    "G-MF-7": {
+      "status": "PASS",
+      "records": [
+        {
+          "bit_identical_to_base": true,
+          "case": "events",
+          "expected_refusal": "events",
+          "record": "refusal_parity",
+          "typed_reason_recorded": true
+        },
+        {
+          "bit_identical_to_base": true,
+          "case": "interior_enforce",
+          "expected_refusal": "interior-enforce",
+          "record": "refusal_parity",
+          "typed_reason_recorded": true
+        },
+        {
+          "bit_identical_to_base": true,
+          "case": "jvp_only",
+          "expected_refusal": "needs-explicit-jacobian",
+          "record": "refusal_parity",
+          "typed_reason_recorded": true
+        }
+      ]
+    },
+    "G-MF-8": {
+      "status": "PASS",
+      "records": [
+        {
+          "case": "CM6R3I_vdp_reduced_impasse",
+          "fast_ok": false,
+          "record": "impasse_cell",
+          "rtol": 0.0001,
+          "seq_ok": false
+        },
+        {
+          "case": "CM6R3I_vdp_reduced_impasse",
+          "fast_ok": false,
+          "record": "impasse_cell",
+          "rtol": 1e-05,
+          "seq_ok": false
+        },
+        {
+          "case": "CM6R3I_vdp_reduced_impasse",
+          "fast_ok": false,
+          "record": "impasse_cell",
+          "rtol": 1e-06,
+          "seq_ok": false
+        },
+        {
+          "case": "CM6R3I_vdp_reduced_impasse",
+          "fast_ok": false,
+          "record": "impasse_cell",
+          "rtol": 1e-07,
+          "seq_ok": false
+        },
+        {
+          "case": "CM6R3I_vdp_reduced_impasse",
+          "fast_ok": false,
+          "record": "impasse_cell",
+          "rtol": 1e-08,
+          "seq_ok": false
+        },
+        {
+          "case": "CM6R3I_vdp_reduced_impasse",
+          "fast_ok": false,
+          "record": "impasse_cell",
+          "rtol": 1e-09,
+          "seq_ok": false
+        }
+      ]
+    },
+    "G-MF-9": {
+      "status": "PASS",
+      "records": [
+        {
+          "cells_checked": 8,
+          "cells_failing_g_mf_2": 8,
+          "mutation": "stage_mass_term_removed",
+          "record": "mutation_power"
+        },
+        {
+          "cells_checked": 8,
+          "cells_failing_g_mf_2": 8,
+          "max_finite_mutant_defect_wrms": 3698927756.830998,
+          "mutation": "interior_mass_defect_removed",
+          "record": "mutation_power"
+        }
+      ]
+    },
+    "G-MF-10": {
+      "status": "PASS",
+      "hash_checks": {
+        "generate_confirmatory_corpus_r3": {
+          "path": "research/referee_exec_fix_20261208/AF-5/prereg_r3/generate_confirmatory_corpus_r3.py",
+          "expected": "94914579c9d99268813b636a0a3cb7db0312444c8a8b099b4137be120520021f",
+          "actual": "94914579c9d99268813b636a0a3cb7db0312444c8a8b099b4137be120520021f",
+          "ok": true
+        },
+        "generate_references_r3": {
+          "path": "research/referee_exec_fix_20261208/AF-5/prereg_r3/generate_references_r3.py",
+          "expected": "a4abde8af01a188fd36372683b275bc0344cf86756d842a5114005c26791e863",
+          "actual": "a4abde8af01a188fd36372683b275bc0344cf86756d842a5114005c26791e863",
+          "ok": true
+        },
+        "verdict_mass_gate_r3": {
+          "path": "research/referee_exec_fix_20261208/AF-5/prereg_r3/verdict_mass_gate_r3.py",
+          "expected": "0b4185f19a308ace455b9980a9b45f6cf605ac7220f7f9ce3bab50a05aecc437",
+          "actual": "0b4185f19a308ace455b9980a9b45f6cf605ac7220f7f9ce3bab50a05aecc437",
+          "ok": true
+        },
+        "list_declared_mass_golden_keys_r3": {
+          "path": "research/referee_exec_fix_20261208/AF-5/prereg_r3/list_declared_mass_golden_keys_r3.py",
+          "expected": "46a2e35c7e21e01e76a029a87937f797c5a7decb7b707e5bc4c3612de523c45a",
+          "actual": "46a2e35c7e21e01e76a029a87937f797c5a7decb7b707e5bc4c3612de523c45a",
+          "ok": true
+        },
+        "run_af5_quiet_paired_timing_r3": {
+          "path": "research/referee_exec_fix_20261208/AF-5/prereg_r3/run_af5_quiet_paired_timing_r3.py",
+          "expected": "ad085fb6fcb57596ae0a5478ded7f8b09390deaf822899f06a65dcdffc7171f3",
+          "actual": "ad085fb6fcb57596ae0a5478ded7f8b09390deaf822899f06a65dcdffc7171f3",
+          "ok": true
+        }
+      }
+    },
+    "REF-DISPUTE": {
+      "status": "PASS",
+      "summary": {
+        "abs_cap": 1e-09,
+        "all_within_frozen_dispute_rule": true,
+        "max_dispute": 1.0862422072932532e-12,
+        "record": "reference_dispute_summary",
+        "target_ratio_cap": 1.0000000000000001e-11
+      }
+    }
+  },
+  "cell_count": 48
+}

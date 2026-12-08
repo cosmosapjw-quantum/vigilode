@@ -108,7 +108,7 @@ def main():
         agents_text.startswith(oq6_header) and (oq6_rule in agents_text) and agents_suffix_ok,
     )
 
-    # 3c. Owner follow-up decision record
+    # 3c. Owner follow-up decision records
     od_path = HERE / "OWNER_DECISIONS_20261208_FOLLOWUP.json"
     od_ok = False
     if od_path.is_file():
@@ -117,6 +117,18 @@ def main():
             k in od.get("decisions", {}) for k in ("OQ-1", "OQ-2", "OQ-5", "OQ-6")
         )
     check("OWNER_DECISIONS_20261208_FOLLOWUP.json valid and governance unchanged", od_ok)
+
+    oq7_path = HERE / "OWNER_DECISIONS_20261208_OQ7.json"
+    oq7_ok = False
+    if oq7_path.is_file():
+        oq7 = json.loads(oq7_path.read_text())
+        oq7_ok = (
+            oq7.get("governance") == GOVERNANCE
+            and oq7.get("decisions", {}).get("OQ-7_fix", {}).get("selected_option") == "a_recommended"
+            and oq7.get("decisions", {}).get("default_mass_route_promotion_timing", {}).get("deferred_until")
+            == "post_adversarial_benchmarking"
+        )
+    check("OWNER_DECISIONS_20261208_OQ7.json valid and governance unchanged", oq7_ok)
 
     # 4. CORRECTIONS.json structural & verbatim checks
     seen_ids = set()
@@ -266,7 +278,8 @@ def main():
                 pr2.get("status"),
             )
             freeze_sha = items["AF-5"].get("confirmatory_gate_freeze_commit", "")
-            if freeze_sha:
+            exec_sha = items["AF-5"].get("confirmatory_gate_execution_commit", "")
+            if freeze_sha and exec_sha:
                 has_prereg = run_cmd([
                     "git", "cat-file", "-e",
                     f"{freeze_sha}:research/referee_exec_fix_20261208/AF-5/prereg_r2/MASS_FAST_PROMOTION_GATE_R2.json",
@@ -275,9 +288,9 @@ def main():
                     "git", "cat-file", "-e",
                     f"{freeze_sha}:research/referee_exec_fix_20261208/AF-5/prereg_r2/confirmatory",
                 ])
-                crates_unchanged = run_cmd(["git", "diff", "--quiet", freeze_sha, "--", "crates/"])
+                crates_unchanged = run_cmd(["git", "diff", "--quiet", freeze_sha, exec_sha, "--", "crates/"])
                 check(
-                    "AF-5 freeze commit had gate JSON, lacked confirmatory/, and crates/ stayed unchanged",
+                    "AF-5 Attempt 2 freeze commit had gate JSON, lacked confirmatory/, and crates/ stayed unchanged through exec commit",
                     has_prereg.returncode == 0 and has_conf.returncode != 0 and crates_unchanged.returncode == 0,
                     f"prereg={has_prereg.returncode} conf={has_conf.returncode} crates_diff={crates_unchanged.returncode}",
                 )
@@ -316,6 +329,92 @@ def main():
                 and qt.get("precondition", {}).get("processes_stopped_or_reniced") == 0
                 and len(qt.get("attempts", [])) >= 1,
                 qt.get("overall_status"),
+            )
+
+        # OQ-7(a) faer/rayon feature-unified zero-alloc receipt & Attempt 3 gate checks
+        fr_path = HERE / "AF-5/FAER_RAYON_UNIFIED_ZERO_ALLOC_RECEIPT.json"
+        if fr_path.is_file():
+            fr = json.loads(fr_path.read_text())
+            fr_ok = (
+                fr.get("governance") == GOVERNANCE
+                and fr.get("all_zero_alloc") is True
+                and str(fr.get("runner_faer_global_parallelism", "")).startswith("Rayon(")
+                and len(fr.get("pencils", [])) == 6
+                and len(fr.get("integrations", [])) == 6
+                and all(r.get("alloc_requests") == 0 and r.get("alloc_bytes") == 0 for r in fr.get("pencils", []))
+                and all(r.get("alloc_requests") == 0 and r.get("alloc_bytes") == 0 for r in fr.get("integrations", []))
+            )
+            check("AF-5 OQ-7(a) faer/rayon feature-unified 0/0 alloc receipt at n=65,128,256", fr_ok, fr.get("runner_faer_global_parallelism"))
+
+        prereg_r3_path = HERE / "AF-5/prereg_r3/MASS_FAST_PROMOTION_GATE_R3.json"
+        verdict_r3_path = HERE / "AF-5/prereg_r3/VERDICT_R3.json"
+        runs_r3_path = HERE / "AF-5/prereg_r3/confirmatory/CONFIRMATORY_RUNS.jsonl"
+        verdict_r3_script = HERE / "AF-5/prereg_r3/verdict_mass_gate_r3.py"
+        if prereg_r3_path.is_file():
+            pr3 = json.loads(prereg_r3_path.read_text())
+            hashes3_ok = all(
+                (ROOT / entry["path"]).is_file() and sha256_file(ROOT / entry["path"]) == entry["sha256"]
+                for entry in pr3.get("frozen_script_hashes", {}).values()
+            )
+            check(
+                "AF-5 Attempt 3 gate FROZEN, governance preserved, and 5 frozen script hashes match",
+                pr3.get("status") == "FROZEN"
+                and pr3.get("governance") == GOVERNANCE
+                and pr3.get("confirmatory_dir_absent_at_freeze") is True
+                and hashes3_ok,
+                pr3.get("status"),
+            )
+            freeze3_sha = items["AF-5"].get("attempt3_gate_freeze_commit", "")
+            if freeze3_sha:
+                has_prereg3 = run_cmd([
+                    "git", "cat-file", "-e",
+                    f"{freeze3_sha}:research/referee_exec_fix_20261208/AF-5/prereg_r3/MASS_FAST_PROMOTION_GATE_R3.json",
+                ])
+                has_conf3 = run_cmd([
+                    "git", "cat-file", "-e",
+                    f"{freeze3_sha}:research/referee_exec_fix_20261208/AF-5/prereg_r3/confirmatory",
+                ])
+                crates3_unchanged = run_cmd(["git", "diff", "--quiet", freeze3_sha, "--", "crates/"])
+                check(
+                    "AF-5 Attempt 3 freeze commit had gate JSON, lacked confirmatory/, and crates/ stayed unchanged",
+                    has_prereg3.returncode == 0 and has_conf3.returncode != 0 and crates3_unchanged.returncode == 0,
+                    f"prereg={has_prereg3.returncode} conf={has_conf3.returncode} crates_diff={crates3_unchanged.returncode}",
+                )
+        if verdict_r3_path.is_file() and runs_r3_path.is_file() and verdict_r3_script.is_file():
+            committed_v3 = json.loads(verdict_r3_path.read_text())
+            with tempfile.TemporaryDirectory() as td:
+                tmp_out3 = Path(td) / "VERDICT_R3_RECOMPUTED.json"
+                re_res3 = run_cmd([
+                    sys.executable,
+                    str(verdict_r3_script),
+                    "--prereg", str(prereg_r3_path),
+                    "--runs", str(runs_r3_path),
+                    "--output", str(tmp_out3),
+                    "--root", str(ROOT),
+                ])
+                recomputed_v3 = json.loads(tmp_out3.read_text()) if re_res3.returncode == 0 and tmp_out3.is_file() else None
+            all_11_pass = all(
+                v.get("status") == "PASS" for v in committed_v3.get("items", {}).values()
+            ) and len(committed_v3.get("items", {})) == 11
+            check(
+                "AF-5 VERDICT_R3 recomputed identically by frozen script with 11/11 PASS and promotion deferred",
+                recomputed_v3 == committed_v3
+                and committed_v3.get("governance") == GOVERNANCE
+                and committed_v3.get("overall_verdict") == "PASS"
+                and all_11_pass
+                and committed_v3.get("promotion_decision_status") == "DEFERRED_UNTIL_POST_ADVERSARIAL_BENCHMARKING_PER_OQ7"
+                and committed_v3.get("overall_verdict") == items["AF-5"].get("attempt3_overall_verdict"),
+                committed_v3.get("overall_verdict"),
+            )
+        qt3_path = HERE / "AF-5/prereg_r3/QUIET_PAIRED_TIMING_ATTEMPTS_R3.json"
+        if qt3_path.is_file():
+            qt3 = json.loads(qt3_path.read_text())
+            check(
+                "AF-5 Attempt 3 quiet paired timing receipt governance unchanged and 0 processes touched",
+                qt3.get("governance") == GOVERNANCE
+                and qt3.get("precondition", {}).get("processes_stopped_or_reniced") == 0
+                and len(qt3.get("attempts", [])) >= 1,
+                qt3.get("overall_status"),
             )
 
     if "AF-3" in items:
