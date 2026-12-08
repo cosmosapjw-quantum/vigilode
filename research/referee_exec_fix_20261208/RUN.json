@@ -295,6 +295,51 @@
         "research/referee_exec_fix_20261208/AF-5/prereg_draft/MASS_FAST_PROMOTION_GATE_R2_DRAFT.md": "c4c43e8123a8014bcdf5d7c41b8a533957ffbe69773012ac79b6393ac2d02291",
         "research/referee_exec_fix_20261208/AF-5/prereg_draft/draft_generate_confirmatory_corpus_r2.py": "a5632d801b1a71494eb37ed8a7517c32b4c815ccc35801dfe27e81d1c95be9a2"
       }
+    },
+    "AF-3": {
+      "status": "OPEN_AWAITING_QUIET_HOST",
+      "commands": [
+        "CARGO_BUILD_JOBS=2 cargo build --locked --manifest-path benchmarks/adversarial_r2/rust_runner/Cargo.toml --profile measurement --bin rl_n13_eval --bin rl_n15_eval_r2",
+        "python3 research/referee_exec_fix_20261208/AF-3/run_af3_quiet_blocks.py --max-attempts 3 --wait-seconds 15"
+      ],
+      "counts": {
+        "quiet_check_attempts": 3,
+        "blocks_executed": 0,
+        "blocks_skipped": 3,
+        "processes_stopped_or_reniced": 0
+      },
+      "ratios": {},
+      "host_state": {
+        "attempt_load_1m_values": [
+          3.79,
+          3.45,
+          2.84
+        ],
+        "attempt_max_smt_6t_busy_pct": [
+          25.25,
+          46.46,
+          15.31
+        ],
+        "attempt_cpu14_1t_busy_pct": [
+          3.03,
+          22.0,
+          5.05
+        ],
+        "precondition_load_1m_limit": 0.5,
+        "precondition_smt_busy_limit_pct": 5.0
+      },
+      "claims": [
+        {
+          "id": "AF-3-C1",
+          "statement": "Prepared non-destructive AF-3 quiet-host measurement harness (rl_n15_eval_r2.rs leaving rl_n13_eval.rs and rl_n15_eval.rs untouched, plus AF-3/run_af3_quiet_blocks.py enforcing Revision-1 quiet precondition load_1m < 0.5 and SMT siblings < 5% busy at block start and end). Across 3 spaced attempts and per-block pre-checks on RL-N13, RL-N15, and RL-N1, the host never met the quiet precondition (load_1m = 3.79, 3.45, 2.84; 6T SMT siblings max busy = 25.25%, 46.46%, 15.31%; 1T CPU 14 busy = 3.03%, 22.0%, 5.05%). Per OQ-5 default and FIX_PLAN stop rule, 0 blocks were measured under load, 0 processes were stopped/paused/re-niced, all attempts with 24-CPU busy % are recorded in QUIET_PRECONDITION_ATTEMPTS.json, and AF-3 remains open (O).",
+          "status": "O"
+        }
+      ],
+      "data_files": {
+        "research/referee_exec_fix_20261208/AF-3/PREREGISTRATION.md": "46d81f7ff8f04d44ea82d5be960d7a0e576a959e75fce74f75f7098d769b5e18",
+        "research/referee_exec_fix_20261208/AF-3/run_af3_quiet_blocks.py": "77c5c912654c94392fdedb4a1aeb1263b04e238c41036faab765a911f07db784",
+        "research/referee_exec_fix_20261208/AF-3/QUIET_PRECONDITION_ATTEMPTS.json": "06f81725e4bad094b9ccaa48c4a2bee7b2d398378835f3b9ad109c720cc8a31c"
+      }
     }
   }
 }
