@@ -1,0 +1,134 @@
+{
+  "schema": "vigilode.referee-exec-fix-20261208.facade-callback-scan.v1",
+  "unit": "VIGILODE-REFEREE-EXEC-FIX-20261208",
+  "item": "AF-1",
+  "contract": "crates/vigilode/src/fd.rs:100-135 turns Ok(()) with any non-finite output into a fatal NonFiniteCallback error; retryable non-finite trial states must return Err(CallbackError::Recoverable(...)) (crates/vigilode/src/error.rs:5-30).",
+  "crates_scanned": [
+    "benchmarks/adversarial_r2/rust_runner",
+    "benchmarks/referee_20261207/runner"
+  ],
+  "committed_records_with_failure_signature_outside_rl_n16": [],
+  "rerun_other_binaries_required": false,
+  "entries": [
+    {
+      "file_line": "benchmarks/adversarial_r2/rust_runner/src/bin/rl_n16_stage_eval.rs:235-236",
+      "function": "to_facade_mf (rhs + jvp)",
+      "checks_finiteness": false,
+      "can_problem_produce_nonfinite": true,
+      "committed_record_has_failure_signature": true,
+      "note": "cusp1d(400) has rational v = u/(u+0.1) and cubic y^3*1e4; trial state overflows on attempt 2, producing RL-N16 RL_N2_REG fatal callback stop at t=2e-4. Fixed in rl_n16_stage_eval_r2.rs (AF-1)."
+    },
+    {
+      "file_line": "benchmarks/adversarial_r2/rust_runner/src/bin/rl_n16_stage_eval.rs:243-256",
+      "function": "to_facade_dense_twin (rhs + dense jac)",
+      "checks_finiteness": false,
+      "can_problem_produce_nonfinite": true,
+      "committed_record_has_failure_signature": false,
+      "note": "Used only on VR1-B 32 cells (all 32 succeeded in RL-N16); nevertheless fixed in rl_n16_stage_eval_r2.rs per AF-1 (a)."
+    },
+    {
+      "file_line": "benchmarks/adversarial_r2/rust_runner/src/builders.rs:29-36",
+      "function": "build_vigilode_dense (rhs + dense jac + optional df_dt)",
+      "checks_finiteness": false,
+      "can_problem_produce_nonfinite": true,
+      "committed_record_has_failure_signature": false,
+      "note": "Nonlinear stiff models (Robertson, HIRES, Van der Pol, Brusselator, Oregonator) can overflow on wild trial steps, but no committed RL-N1/RL-N12/RL-N7/RL-N3 record exhibits a NonFiniteCallback fatal stop."
+    },
+    {
+      "file_line": "benchmarks/adversarial_r2/rust_runner/src/builders.rs:55-69",
+      "function": "build_vigilode_fd (rhs + optional df_dt)",
+      "checks_finiteness": false,
+      "can_problem_produce_nonfinite": true,
+      "committed_record_has_failure_signature": false,
+      "note": "Used by RL-N7 (A10 3-body / smooth) and RL-N12; no committed record carries the failure signature."
+    },
+    {
+      "file_line": "benchmarks/adversarial_r2/rust_runner/src/builders.rs:81-96",
+      "function": "build_vigilode_banded (rhs + banded jac + optional df_dt)",
+      "checks_finiteness": false,
+      "can_problem_produce_nonfinite": true,
+      "committed_record_has_failure_signature": false,
+      "note": "Used on banded PDE cases (C1/C2/Brusselator); no committed record carries the failure signature."
+    },
+    {
+      "file_line": "benchmarks/adversarial_r2/rust_runner/src/builders.rs:107-125",
+      "function": "build_vigilode_sparse (rhs + sparse_jvp + optional df_dt)",
+      "checks_finiteness": false,
+      "can_problem_produce_nonfinite": true,
+      "committed_record_has_failure_signature": false,
+      "note": "Used by RL-N3 (C4-C6 Brusselator) and RL-N12; all 6 RL-N3 cells succeeded with 0 Newton/callback failures."
+    },
+    {
+      "file_line": "benchmarks/adversarial_r2/rust_runner/src/builders.rs:134-149",
+      "function": "build_vigilode_jvp (rhs + jvp + optional df_dt)",
+      "checks_finiteness": false,
+      "can_problem_produce_nonfinite": true,
+      "committed_record_has_failure_signature": false,
+      "note": "Used on D6/D7/etc.; no committed record carries the failure signature."
+    },
+    {
+      "file_line": "benchmarks/adversarial_r2/rust_runner/src/lib.rs:529-538",
+      "function": "unit test harmonic oscillator (rhs + dense jac)",
+      "checks_finiteness": false,
+      "can_problem_produce_nonfinite": false,
+      "committed_record_has_failure_signature": false,
+      "note": "Linear 2D harmonic oscillator with bounded constant Jacobian; test-only."
+    },
+    {
+      "file_line": "benchmarks/adversarial_r2/rust_runner/src/bin/rl_n3_eval.rs:123-168",
+      "function": "verify_orders (Prothero-Robinson + 2D nonlinear stiff ODE)",
+      "checks_finiteness": false,
+      "can_problem_produce_nonfinite": true,
+      "committed_record_has_failure_signature": false,
+      "note": "Fixed-step order verification on smooth problems; all runs succeeded cleanly."
+    },
+    {
+      "file_line": "benchmarks/adversarial_r2/rust_runner/src/bin/rl_n6_eval.rs:14-44",
+      "function": "e4_problem and e5_problem (linear oscillators)",
+      "checks_finiteness": false,
+      "can_problem_produce_nonfinite": false,
+      "committed_record_has_failure_signature": false,
+      "note": "Linear 2D damped/undamped oscillators with constant Jacobians; all RL-N6 runs succeeded."
+    },
+    {
+      "file_line": "benchmarks/adversarial_r2/rust_runner/src/bin/rl_n7_eval.rs:74-78",
+      "function": "harmonic oscillator order-8 verification",
+      "checks_finiteness": false,
+      "can_problem_produce_nonfinite": false,
+      "committed_record_has_failure_signature": false,
+      "note": "Linear 2D harmonic oscillator; fixed-step DOP853 verification succeeded."
+    },
+    {
+      "file_line": "benchmarks/adversarial_r2/rust_runner/src/bin/rl_n11_mass_gate.rs:177-179,286-289,386-389,507-510,589-592,776-785,898,916,964-985,1047-1060",
+      "function": "CM1-CM6, Robertson, Brusselator, refusal parity closures",
+      "checks_finiteness": false,
+      "can_problem_produce_nonfinite": true,
+      "committed_record_has_failure_signature": false,
+      "note": "CM1/CM3/CM6/Robertson/Brusselator are polynomial nonlinear DAEs (CM2/CM4 are linear); CM6 is an intentional impasse test; no committed RL-N11/RL-N18 record shows an unintended NonFiniteCallback failure."
+    },
+    {
+      "file_line": "benchmarks/referee_20261207/runner/src/bin/cusp1d_audit.rs:78-87",
+      "function": "cusp1d_400 audit probe (rhs conditionally checks finiteness; jvp unchecked)",
+      "checks_finiteness": true,
+      "can_problem_produce_nonfinite": true,
+      "committed_record_has_failure_signature": false,
+      "note": "Intentional AF-1 audit reproducer demonstrating fatal stop without 'recoverable' arg and full recovery with 'recoverable' arg on RHS; JVP closure itself does not check finiteness."
+    },
+    {
+      "file_line": "benchmarks/referee_20261207/runner/src/bin/vr1b_lineage_probe.rs:178-200",
+      "function": "matrix_free_problem + dense_twin_problem",
+      "checks_finiteness": false,
+      "can_problem_produce_nonfinite": true,
+      "committed_record_has_failure_signature": false,
+      "note": "Used only on VR1-B 32 cells (all succeeded without NonFiniteCallback)."
+    },
+    {
+      "file_line": "benchmarks/referee_20261207/runner/src/main.rs:70-163",
+      "function": "base, problem_dense, problem_jvp, problem_sparse, problem_c12_hoisted",
+      "checks_finiteness": false,
+      "can_problem_produce_nonfinite": true,
+      "committed_record_has_failure_signature": false,
+      "note": "RL-N1 benchmark runner on C1-C3, D7, E1-E3; all 14 cells succeeded without NonFiniteCallback."
+    }
+  ]
+}

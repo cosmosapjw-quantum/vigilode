@@ -41,6 +41,39 @@
         "research/referee_exec_audit_20261208/AUDIT.json"
       ],
       "claim_status": "I"
+    },
+    {
+      "id": "CORR-AF1-RL-N16-RL-N2-REG",
+      "item": "AF-1",
+      "target": {
+        "file": "research/referee_exec_20261207/RL-N16/STAGE_EVAL_SUMMARY.json",
+        "claim_id": "RL-N16.arms.RL_N2_REG"
+      },
+      "original": "\"cusp1d_refused\": \"fatal callback; accepted prefix retained\"",
+      "correction": "The RL-N16 failure of RL_N2_REG on cusp1d(400) was a harness callback-contract bug (AF-1): to_facade_mf returned Ok(()) when cusp1d produced non-finite output on a trial step, which crates/vigilode/src/fd.rs:100-135 classifies as terminal NonFiniteCallback. With CallbackError::Recoverable returned on non-finite outputs in rl_n16_stage_eval_r2.rs (all 14 driver-level arms and RL_N2_REG VR1-B/D6/D7 fields unchanged), RL_N2_REG succeeds on cusp1d(400): cusp1d_ok=true, cusp1d_attempts=853 (547 accepted, 306 rejected), cusp1d_jvps=161454 (0.99995x of P1 161462), cusp1d_cols=146654, underlying driver budget_exhausted_solves=11 (<= 11, L-0335 pass; vigilode::Solution does not expose this counter directly so r2 records 0 placeholder), and passes_all_registered_accuracy_and_budget=true.",
+      "evidence": [
+        "research/referee_exec_fix_20261208/AF-1/STAGE_EVAL_SUMMARY_R2.json",
+        "research/referee_exec_fix_20261208/AF-1/CUSP1D_REG_PROBE.json",
+        "research/referee_exec_fix_20261208/AF-1/data/rl_n16_r2_vs_r1.diff",
+        "research/referee_exec_audit_20261208/data/cusp1d_recoverable_callback.jsonl"
+      ],
+      "claim_status": "D"
+    },
+    {
+      "id": "CORR-AF1-RL-N16-TABLE-NOTE",
+      "item": "AF-1",
+      "target": {
+        "file": "research/referee_exec_20261207/RL-N16/STAGE_EVAL_TABLE.md",
+        "claim_id": "RL-N16.table_note.RL_N2_REG"
+      },
+      "original": "returned `\"fatal callback; accepted prefix retained\"` at attempt 2 via the facade `fd::Guard` when non-finite/large trial state was probed under `FastKernels`",
+      "correction": "The attempt-2 stop was caused by rl_n16_stage_eval.rs returning Ok(()) on non-finite cusp1d output rather than CallbackError::Recoverable (AF-1), not by FastKernels. Under the facade callback contract in rl_n16_stage_eval_r2.rs, RL_N2_REG completes cusp1d(400) with 853 attempts, 161,454 JVPs (vs P1 161,462), 11 budget-exhausted solves (<= 11, L-0335), and passes all registered accuracy and budget rules.",
+      "evidence": [
+        "research/referee_exec_fix_20261208/AF-1/STAGE_EVAL_SUMMARY_R2.json",
+        "research/referee_exec_fix_20261208/AF-1/CUSP1D_REG_PROBE.json",
+        "research/referee_exec_fix_20261208/AF-1/FACADE_CALLBACK_SCAN.json"
+      ],
+      "claim_status": "D"
     }
   ]
 }

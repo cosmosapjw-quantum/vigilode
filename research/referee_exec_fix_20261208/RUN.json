@@ -113,6 +113,62 @@
         "research/referee_exec_fix_20261208/AF-7/rl_n3_deterministic_parity.json": "dfd41f511caf3b50ad5afd5c066beeb69ea4fe4898e7346bca670c9675b5f77f",
         "research/referee_exec_fix_20261208/AF-7/uc_p3_grep_after.txt": "8b0442028fcae43a7a334c62a127d0f8f19887fd26e703ea1c73774e4685eb69"
       }
+    },
+    "AF-1": {
+      "status": "DONE",
+      "commands": [
+        "diff -u benchmarks/adversarial_r2/rust_runner/src/bin/rl_n16_stage_eval.rs benchmarks/adversarial_r2/rust_runner/src/bin/rl_n16_stage_eval_r2.rs > research/referee_exec_fix_20261208/AF-1/data/rl_n16_r2_vs_r1.diff",
+        "CARGO_BUILD_JOBS=2 RAYON_NUM_THREADS=1 cargo run --locked --manifest-path benchmarks/adversarial_r2/rust_runner/Cargo.toml --profile measurement --bin rl_n16_stage_eval_r2 -- docs/vigilode_vr1b_adaptive_krylov_20261129/REFERENCES.json /home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench/spec_fixtures.json research/referee_exec_fix_20261208/AF-1/STAGE_EVAL_SUMMARY_R2.json",
+        "AF1_PROBE_OUT=/home/cosmosapjw/worktrees/vigilode-referee-exec-fix-20261208/research/referee_exec_fix_20261208/AF-1/CUSP1D_REG_PROBE.json CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p rodas5p-integrators --release --test af1_cusp1d_reg_exhausted_probe"
+      ],
+      "counts": {
+        "driver_level_arms_checked": 14,
+        "driver_level_field_diffs": 0,
+        "rl_n2_reg_vr1b_ok_cells": 32,
+        "rl_n2_reg_cusp1d_attempts": 853,
+        "rl_n2_reg_cusp1d_accepted": 547,
+        "rl_n2_reg_cusp1d_rejected": 306,
+        "rl_n2_reg_cusp1d_jvps": 161454,
+        "p1_cusp1d_jvps": 161462,
+        "rl_n2_reg_cusp1d_budget_exhausted_driver_probe": 11,
+        "rl_n2_reg_cusp1d_budget_exhausted_solution_placeholder": 0,
+        "facade_scan_entries": 15,
+        "other_committed_records_with_signature": 0
+      },
+      "ratios": {
+        "rl_n2_reg_cusp1d_jvps_over_p1": 0.9999504527381056,
+        "rl_n2_reg_vr1b_max_err_over_p1": 1.1298840912876602,
+        "rl_n2_reg_vr1b_max_attempts_over_p1": 1.0
+      },
+      "host_state": {
+        "loadavg_at_record": "2.18 2.28 2.10 4/4648 2728510",
+        "spec_fixtures_sha256": "26c788ed94c721374563574ff4259628f31831cd3ed61bc52ddec10460c72a9a"
+      },
+      "claims": [
+        {
+          "id": "AF-1-C1",
+          "statement": "With rl_n16_stage_eval_r2.rs honouring the facade CallbackError::Recoverable contract on non-finite outputs (strict diff saved in AF-1/data/rl_n16_r2_vs_r1.diff), all 14 driver-level arms and b02_corpus_reproduction match research/referee_exec_20261207/RL-N16/STAGE_EVAL_SUMMARY.json field for field, and RL_N2_REG matches RL-N16 on all VR1-B, D6, and D7 fields.",
+          "status": "D"
+        },
+        {
+          "id": "AF-1-C2",
+          "statement": "Under the facade callback contract, RL_N2_REG completes cusp1d(400) with cusp1d_ok=true, 853 attempts (547 accepted, 306 rejected), 161,454 JVPs (0.99995x of P1 161,462), 11 underlying budget-exhausted solves (<= 11, L-0335 pass via af1_cusp1d_reg_exhausted_probe), and passes_all_registered_accuracy_and_budget=true.",
+          "status": "D"
+        },
+        {
+          "id": "AF-1-C3",
+          "statement": "Full scan of all facade Problem::new/.jacobian closures in benchmarks/adversarial_r2/rust_runner and benchmarks/referee_20261207/runner confirms zero committed records outside RL-N16 carry the NonFiniteCallback failure signature; no other binary rerun is needed.",
+          "status": "D"
+        }
+      ],
+      "data_files": {
+        "research/referee_exec_fix_20261208/AF-1/PREREGISTRATION.md": "414e64ace0cd6a3e90c5a1c406f07d3e7a0fd13e25e617da957d1bf562ea4117",
+        "research/referee_exec_fix_20261208/AF-1/STAGE_EVAL_SUMMARY_R2.json": "64f626bca5db32901d007a9552b2e00d5a0ef77638534b6380d2d02dff8b11e8",
+        "research/referee_exec_fix_20261208/AF-1/CUSP1D_REG_PROBE.json": "580e6eb2d2dfb9e9dbe025a877f20476ae0bf3014717adcf11d7f808b37ee886",
+        "research/referee_exec_fix_20261208/AF-1/data/rl_n16_r2_vs_r1.diff": "e97b2963e78e282e685ff602545a2bae24eb065fee88f8ad7c9e4bf5ee1b206c",
+        "research/referee_exec_fix_20261208/AF-1/FACADE_CALLBACK_SCAN.json": "2b2b3c3e7359cb73346e2d0ef5e4fd365609d40c85157dcc6fc70b1195a339dc",
+        "research/referee_exec_fix_20261208/AF-1/FACADE_CALLBACK_SCAN.md": "b236e40a808542d21eb2eb6629f1658033d46e1c882f79c98ce76e186a31663b"
+      }
     }
   }
 }

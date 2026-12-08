@@ -1,0 +1,98 @@
+--- benchmarks/adversarial_r2/rust_runner/src/bin/rl_n16_stage_eval.rs	2026-12-08 10:59:30.556630332 +0900
++++ benchmarks/adversarial_r2/rust_runner/src/bin/rl_n16_stage_eval_r2.rs	2026-12-08 11:15:37.043349501 +0900
+@@ -232,29 +232,58 @@
+ fn to_facade_mf(n: usize, rhs: &RhsFn, jvp: &JvpFn) -> Problem {
+     let f = Arc::clone(rhs);
+     let j = Arc::clone(jvp);
+-    Problem::new(n, move |_, y, out| f(y, out))
+-        .jacobian(Jacobian::jvp(move |_, y, v, out| j(y, v, out)))
+-        .autonomous()
++    Problem::new(n, move |_, y, out| {
++        f(y, out)?;
++        if out.iter().any(|v| !v.is_finite()) {
++            return Err(CallbackError::Recoverable(
++                "non-finite callback output".into(),
++            ));
++        }
++        Ok(())
++    })
++    .jacobian(Jacobian::jvp(move |_, y, v, out| {
++        j(y, v, out)?;
++        if out.iter().any(|val| !val.is_finite()) {
++            return Err(CallbackError::Recoverable(
++                "non-finite callback output".into(),
++            ));
++        }
++        Ok(())
++    }))
++    .autonomous()
+ }
+ 
+ fn to_facade_dense_twin(n: usize, rhs: &RhsFn, jvp: &JvpFn) -> Problem {
+     let f = Arc::clone(rhs);
+     let j = Arc::clone(jvp);
+-    Problem::new(n, move |_, y, out| f(y, out))
+-        .jacobian(Jacobian::dense(move |_, y, jac| {
+-            let mut unit = vec![0.0; n];
+-            let mut col = vec![0.0; n];
+-            for c_idx in 0..n {
+-                unit[c_idx] = 1.0;
+-                j(y, &unit, &mut col)?;
+-                unit[c_idx] = 0.0;
+-                for r_idx in 0..n {
+-                    jac[r_idx * n + c_idx] = col[r_idx];
+-                }
++    Problem::new(n, move |_, y, out| {
++        f(y, out)?;
++        if out.iter().any(|v| !v.is_finite()) {
++            return Err(CallbackError::Recoverable(
++                "non-finite callback output".into(),
++            ));
++        }
++        Ok(())
++    })
++    .jacobian(Jacobian::dense(move |_, y, jac| {
++        let mut unit = vec![0.0; n];
++        let mut col = vec![0.0; n];
++        for c_idx in 0..n {
++            unit[c_idx] = 1.0;
++            j(y, &unit, &mut col)?;
++            if col.iter().any(|v| !v.is_finite()) {
++                return Err(CallbackError::Recoverable(
++                    "non-finite callback output".into(),
++                ));
++            }
++            unit[c_idx] = 0.0;
++            for r_idx in 0..n {
++                jac[r_idx * n + c_idx] = col[r_idx];
+             }
+-            Ok(())
+-        }))
+-        .autonomous()
++        }
++        Ok(())
++    }))
++    .autonomous()
+ }
+ 
+ fn vr1b_err(y: &[f64], reference: &[f64]) -> f64 {
+@@ -605,7 +634,7 @@
+     let out_path = args
+         .get(3)
+         .map(String::as_str)
+-        .unwrap_or("research/referee_exec_20261207/RL-N16/STAGE_EVAL_SUMMARY.json");
++        .unwrap_or("research/referee_exec_fix_20261208/AF-1/STAGE_EVAL_SUMMARY_R2.json");
+ 
+     let refs: Value = serde_json::from_str(&fs::read_to_string(refs_path).unwrap()).unwrap();
+     let vr1b_cases = refs["cases"].as_array().unwrap();
+@@ -872,8 +901,8 @@
+     }
+ 
+     let doc = json!({
+-        "schema": "vigilode.referee-exec-20261207.rl-n16-stage-eval.v1",
+-        "node_id": "RL-N16",
++        "schema": "vigilode.referee-exec-fix-20261208.rl-n16-stage-eval-r2.v1",
++        "node_id": "AF-1",
+         "governance": {
+             "official_release": "HOLD",
+             "original_G0_achieved": false,
