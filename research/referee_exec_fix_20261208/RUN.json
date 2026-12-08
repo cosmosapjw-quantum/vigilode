@@ -169,6 +169,62 @@
         "research/referee_exec_fix_20261208/AF-1/FACADE_CALLBACK_SCAN.json": "2b2b3c3e7359cb73346e2d0ef5e4fd365609d40c85157dcc6fc70b1195a339dc",
         "research/referee_exec_fix_20261208/AF-1/FACADE_CALLBACK_SCAN.md": "b236e40a808542d21eb2eb6629f1658033d46e1c882f79c98ce76e186a31663b"
       }
+    },
+    "AF-2": {
+      "status": "DONE",
+      "decision": "N_FOR_REGISTRATION_LINEAGE_CONSISTENT",
+      "lineage_failure_reproduced": true,
+      "draft_preregistration_created": false,
+      "commands": [
+        "rl_n16_stage_eval_r2 --d6-d7-errors /home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench/spec_fixtures.json <tmp>/REFERENCES.json research/referee_exec_fix_20261208/AF-2/D6_D7_ERRORS_R2.json",
+        "AF2_ALG04_RUNS=/home/cosmosapjw/worktrees/vigilode-referee-exec-fix-20261208/research/referee_exec_fix_20261208/AF-2/ALG04_LINEAGE_RUNS.json CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p rodas5p-integrators --release --test af2_l2coupled_lineage -- --ignored --nocapture",
+        "python3 tools/alg04_coupled_target_v2_check.py --base research/alg01_coupled_stage_target_20261008/BASE.json --runs research/referee_exec_fix_20261208/AF-2/ALG04_LINEAGE_RUNS.json --output research/referee_exec_fix_20261208/AF-2/ALG04_LINEAGE_RESULTS.json"
+      ],
+      "counts": {
+        "alg04_cells": 65,
+        "alg04_rungs": 18,
+        "alg04_item2_accuracy_failures": 8,
+        "alg04_item4_robustness_failures": 3,
+        "d6_d7_arms_measured": 15
+      },
+      "ratios": {
+        "d6_1e4_l2coupled_vr1b_over_twin": 0.5659782198051169,
+        "d6_1e4_l2coupled_vr1b_over_p1": 619.2995027358006,
+        "d6_1e6_l2coupled_vr1b_over_twin": 0.8378696167739983,
+        "d6_1e6_l2coupled_vr1b_over_p1": 11.300795860754985,
+        "d7_1e4_l2coupled_vr1b_over_p1": 1.0,
+        "d7_1e6_l2coupled_vr1b_over_p1": 1.0,
+        "alg04_vigb_k10_1e6_over_twin": 392.7621006085726,
+        "alg04_vigb_k10_1e8_over_twin": 163.27626076316906
+      },
+      "host_state": {
+        "loadavg_at_record": "2.82 4.02 3.19 3/4676 2747340"
+      },
+      "claims": [
+        {
+          "id": "AF-2-C1",
+          "statement": "Measured D6_c5_fisher_kpp_n200 and D7_adr_2d_mf_n4096 errors at rtol 1e-4 and 1e-6 for all 15 r2 arms against frozen REFERENCES.json.xz: L2Coupled matches P1 on D7 (1.000x P1; no dense twin), and on D6 is 0.566x (1e-4) and 0.838x (1e-6) of the dense twin but violates <=3x P1 (619.30x at 1e-4, 11.30x at 1e-6).",
+          "status": "D"
+        },
+        {
+          "id": "AF-2-C2",
+          "statement": "Reproduced ALG04 under current code via af2_l2coupled_lineage + tools/alg04_coupled_target_v2_check.py (1_identity PASS; exact match with historical ALG04 RESULTS.json): StageTargetPolicy::L2Coupled reproduces failures on 2_accuracy (8 VIG C3 cells, up to 392.76x twin plus 3 outright failures on vigb-k20), 3_ladders (semilin64 slopes failing two_consecutive_ge_4_5 at both 1e-4 and 1e-6 plus budget-20,000 ladder inflation), and 4_robustness (vigb-k20 fails at 1e-4/1e-6/1e-8).",
+          "status": "N"
+        },
+        {
+          "id": "AF-2-C3",
+          "statement": "Per the pre-registered AF-2 decision table, StageTargetPolicy::L2Coupled is closed as N for registration (lineage-consistent), CORR-AF2-RL-N16-C1 is appended to CORRECTIONS.json, and no confirmation pre-registration draft is created.",
+          "status": "N"
+        }
+      ],
+      "data_files": {
+        "research/referee_exec_fix_20261208/AF-2/PREREGISTRATION.md": "ca9d08767e1eb7f6345877d5de37fc3531a67073289daab3796885591de1d393",
+        "research/referee_exec_fix_20261208/AF-2/data/rl_n16_r2_af2_vs_r1.diff": "c13ba581a9d38688180a712485984c20cd9ddeb7f0ab47c10d56fc86c164b8b8",
+        "research/referee_exec_fix_20261208/AF-2/D6_D7_ERRORS_R2.json": "bb3a8473b2f06bc7fa96d42b9462e6f9930110f1be42b4350414717cd5899f90",
+        "research/referee_exec_fix_20261208/AF-2/ALG04_LINEAGE_RUNS.json": "85dcb5aec2ed6e3dbeec1fd6cc0e939ac8690a4d12c433dcc146ce78d24d9a3e",
+        "research/referee_exec_fix_20261208/AF-2/ALG04_LINEAGE_RESULTS.json": "8cf25dc5a2f209b2a470fb03602c41fc040a9a8f7c45db7eb6c74ee31f791dde",
+        "research/referee_exec_fix_20261208/AF-2/LINEAGE_DECISION_SUMMARY.json": "3a87feb68571e0a41240c343ebce4b5996c78f6267085cb32bec3ec08591a2a4"
+      }
     }
   }
 }

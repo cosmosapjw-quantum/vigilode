@@ -74,6 +74,23 @@
         "research/referee_exec_fix_20261208/AF-1/FACADE_CALLBACK_SCAN.json"
       ],
       "claim_status": "D"
+    },
+    {
+      "id": "CORR-AF2-RL-N16-C1",
+      "item": "AF-2",
+      "target": {
+        "file": "research/referee_exec_20261207/RUN.json",
+        "claim_id": "RL-N16-C1"
+      },
+      "original": "whereas existing in-driver StageTargetPolicy::L2Coupled passes every registered rule (0/32 >1.5x twin, cusp1d 8<=11 exhausted, 1.52x fewer cusp1d JVPs, 1.21x fewer D7 JVPs, 4.09x fewer D6 JVPs) with zero driver edits.",
+      "correction": "StageTargetPolicy::L2Coupled is closed as N for registration (lineage-consistent) after completing D6/D7 error measurements and reproducing its ALG01/ALG04 lineage: (1) On ALG04 under current code (exact match with historical ALG04 RESULTS.json; 1_identity PASS across 65 cells and 18 rungs), L2Coupled fails item 2_accuracy (8 VIG C3 cells: vig1b-k20 3.10x/2.63x twin, vigb-k10 3.25x/392.76x/163.28x twin, vigb-k20 failed outright at 1e-4/1e-6/1e-8), item 3_ladders (semilin64 slopes [2.79,-1.04,-0.64,-0.45,-0.42] at 1e-4 and [5.18,4.06,-0.71,-1.24,-0.80] at 1e-6, failing two_consecutive_ge_4_5, plus diagpr128/semilin128 budget-20,000 ladder inflation), and item 4_robustness (vigb-k20 fails at 1e-4/1e-6/1e-8 where legacy succeeds). (2) On D7_adr_2d_mf_n4096 (no dense twin), L2Coupled matches P1 (1.000x P1 at 1e-4 and 1e-6); on D6_c5_fisher_kpp_n200, L2Coupled is 0.566x (1e-4) and 0.838x (1e-6) of the dense twin (<=1.5x), but breaks the <=3x P1 rule (619.30x P1 at 1e-4; 11.30x P1 at 1e-6) because P1 over-resolves D6 past the dense twin. Per the AF-2 decision table, no confirmation pre-registration draft is written.",
+      "evidence": [
+        "research/referee_exec_fix_20261208/AF-2/D6_D7_ERRORS_R2.json",
+        "research/referee_exec_fix_20261208/AF-2/ALG04_LINEAGE_RUNS.json",
+        "research/referee_exec_fix_20261208/AF-2/ALG04_LINEAGE_RESULTS.json",
+        "research/referee_exec_fix_20261208/AF-2/LINEAGE_DECISION_SUMMARY.json"
+      ],
+      "claim_status": "N"
     }
   ]
 }

@@ -69,6 +69,7 @@ struct RunMetrics {
     ok: bool,
     refused: Option<String>,
     err: Option<f64>,
+    rel_l2: Option<f64>,
     attempts: usize,
     accepted: usize,
     rejected: usize,
@@ -86,6 +87,7 @@ impl RunMetrics {
             ok: false,
             refused: Some(msg),
             err: None,
+            rel_l2: None,
             attempts: 0,
             accepted: 0,
             rejected: 0,
@@ -293,6 +295,17 @@ fn vr1b_err(y: &[f64], reference: &[f64]) -> f64 {
         .fold(0.0, f64::max)
 }
 
+fn rel_l2_err(y: &[f64], reference: &[f64]) -> f64 {
+    let mut num = 0.0_f64;
+    let mut den = 0.0_f64;
+    for (&a, &b) in y.iter().zip(reference) {
+        let d = a - b;
+        num += d * d;
+        den += b * b;
+    }
+    num.sqrt() / den.sqrt().max(1.0)
+}
+
 fn work_ir(c: &WorkCounters, n: usize) -> u128 {
     integer_work_v2_from_counters(c, n, RhsCost::Moderate).unwrap_or(0)
 }
@@ -348,6 +361,11 @@ fn run_arm_on_problem(
                     } else {
                         None
                     };
+                    let rel_l2 = if ok {
+                        reference.map(|r| rel_l2_err(sol.final_state().unwrap(), r))
+                    } else {
+                        None
+                    };
                     let wc = WorkCounters::from(&sol.stats.counters);
                     RunMetrics {
                         ok,
@@ -357,6 +375,7 @@ fn run_arm_on_problem(
                             Some(sol.stats.driver_message.clone())
                         },
                         err,
+                        rel_l2,
                         attempts: sol.stats.accepted_steps + sol.stats.rejected_steps,
                         accepted: sol.stats.accepted_steps,
                         rejected: sol.stats.rejected_steps,
@@ -422,12 +441,18 @@ fn run_arm_on_problem(
                 } else {
                     None
                 };
+                let rel_l2 = if ok {
+                    reference.map(|r| rel_l2_err(res.observed.y.last().unwrap(), r))
+                } else {
+                    None
+                };
                 let c = &res.observed.counters;
                 let st = handle.snapshot();
                 RunMetrics {
                     ok,
                     refused: None,
                     err,
+                    rel_l2,
                     attempts: res.attempts,
                     accepted: res.accepted_steps,
                     rejected: res.rejected_steps,
@@ -548,6 +573,11 @@ fn run_arm_on_problem(
             } else {
                 None
             };
+            let rel_l2 = if ok {
+                reference.map(|r| rel_l2_err(res.observed.y.last().unwrap(), r))
+            } else {
+                None
+            };
             let c = &res.observed.counters;
             let p_stats = w.stage_solve_policy_statistics();
             let exhausted = if w.stage_target().policy.is_staged() {
@@ -559,6 +589,7 @@ fn run_arm_on_problem(
                 ok,
                 refused: None,
                 err,
+                rel_l2,
                 attempts: res.attempts,
                 accepted: res.accepted_steps,
                 rejected: res.rejected_steps,
@@ -623,8 +654,248 @@ fn cusp1d_400() -> (OdeProblem, Problem, Vec<f64>, (f64, f64)) {
     )
 }
 
+fn run_d6_d7_errors_mode(fixtures_path: &str, adv_refs_path: &str, d6_d7_out_path: &str) {
+    let ff = load_fixtures(Path::new(fixtures_path)).unwrap();
+    let adv_refs: Value = serde_json::from_str(&fs::read_to_string(adv_refs_path).unwrap()).unwrap();
+    let mf_bench_ids = ["D6_c5_fisher_kpp_n200", "D7_adr_2d_mf_n4096"];
+    let mf_tols = [1.0e-4, 1.0e-6];
+
+    let mut problems_out = serde_json::Map::new();
+    for cid in mf_bench_ids {
+        let spec = ff.cases.iter().find(|c| c.id == cid).unwrap();
+        let ref_entry = adv_refs
+            .get(cid)
+            .or_else(|| adv_refs.get("cases").and_then(|c| c.get(cid)));
+        let y_ref: Option<Vec<f64>> = ref_entry.and_then(|e| {
+            e.get("states")
+                .and_then(Value::as_array)
+                .and_then(|arr| arr.last())
+                .and_then(Value::as_array)
+                .map(|v| v.iter().map(|x| x.as_f64().unwrap()).collect())
+        });
+        let ref_meta = ref_entry.map(|e| {
+            json!({
+                "source": e.get("source"),
+                "ref1_family": e.get("ref1_family"),
+                "ref2_family": e.get("ref2_family"),
+                "rtol_ref": e.get("rtol_ref"),
+                "atol_ref": e.get("atol_ref"),
+                "ref1_ok": e.get("ref1_ok"),
+                "ref2_ok": e.get("ref2_ok"),
+                "dispute": e.get("dispute"),
+                "quarantined_targets": e.get("quarantined_targets"),
+            })
+        });
+
+        let model = PhysModel::from_spec(spec);
+        let m1 = Arc::new(model.clone());
+        let m2 = Arc::clone(&m1);
+        let rhs: RhsFn = Arc::new(move |y, dy| {
+            m1.rhs(0.0, y, dy);
+            Ok(())
+        });
+        let jvp: JvpFn = Arc::new(move |y, v, out| {
+            m2.jvp(0.0, y, v, out);
+            Ok(())
+        });
+        let ode_p = to_ode_problem(cid, model.n, &rhs, &jvp);
+        let fac_p = to_facade_mf(model.n, &rhs, &jvp);
+        let has_dense_twin = model.n <= 512;
+        let dense_p = has_dense_twin.then(|| to_facade_dense_twin(model.n, &rhs, &jvp));
+
+        let mut tol_entries = serde_json::Map::new();
+        for rtol in mf_tols {
+            let atol = spec.atol_for(rtol);
+            let tk = format!("{rtol:.0e}");
+            let twin_metrics = dense_p.as_ref().map(|dp| {
+                let opts = Options {
+                    rtol,
+                    atol: Atol::Scalar(atol),
+                    h0: 1.0e-3,
+                    max_steps: 100_000,
+                    ..Options::default()
+                };
+                match Rodas5p::solve(dp, (spec.t0, spec.t1), &spec.y0, &opts) {
+                    Ok(sol) => {
+                        let ok = sol.is_success()
+                            && sol
+                                .final_state()
+                                .is_some_and(|s| s.iter().all(|v| v.is_finite()));
+                        let ve = if ok {
+                            y_ref
+                                .as_deref()
+                                .map(|r| vr1b_err(sol.final_state().unwrap(), r))
+                        } else {
+                            None
+                        };
+                        let rl2 = if ok {
+                            y_ref
+                                .as_deref()
+                                .map(|r| rel_l2_err(sol.final_state().unwrap(), r))
+                        } else {
+                            None
+                        };
+                        json!({
+                            "ok": ok,
+                            "attempts": sol.stats.accepted_steps + sol.stats.rejected_steps,
+                            "accepted": sol.stats.accepted_steps,
+                            "rejected": sol.stats.rejected_steps,
+                            "vr1b_err": ve,
+                            "rel_l2_err": rl2,
+                        })
+                    }
+                    Err(e) => json!({ "ok": false, "error": e.to_string() }),
+                }
+            });
+
+            let mut arm_metrics: BTreeMap<String, RunMetrics> = BTreeMap::new();
+            for &arm in &ARMS {
+                let m = run_arm_on_problem(
+                    arm,
+                    &ode_p,
+                    &fac_p,
+                    (spec.t0, spec.t1),
+                    &spec.y0,
+                    rtol,
+                    atol,
+                    1.0e-3,
+                    100_000,
+                    false,
+                    y_ref.as_deref(),
+                );
+                arm_metrics.insert(arm.to_string(), m);
+            }
+
+            let p1_vr1b = arm_metrics["P1"].err;
+            let p1_rel_l2 = arm_metrics["P1"].rel_l2;
+            let p1_att = arm_metrics["P1"].attempts.max(1);
+            let twin_vr1b = twin_metrics
+                .as_ref()
+                .and_then(|v| v.get("vr1b_err").and_then(Value::as_f64));
+            let twin_rel_l2 = twin_metrics
+                .as_ref()
+                .and_then(|v| v.get("rel_l2_err").and_then(Value::as_f64));
+
+            let mut arms_json = Vec::new();
+            for &arm in &ARMS {
+                let m = &arm_metrics[arm];
+                let vr1b_over_p1 = match (m.err, p1_vr1b) {
+                    (Some(e), Some(pe)) => Some(e / pe.max(1.0e-30)),
+                    _ => None,
+                };
+                let rel_l2_over_p1 = match (m.rel_l2, p1_rel_l2) {
+                    (Some(e), Some(pe)) => Some(e / pe.max(1.0e-30)),
+                    _ => None,
+                };
+                let vr1b_over_twin = match (m.err, twin_vr1b) {
+                    (Some(e), Some(te)) => Some(e / te.max(1.0e-30)),
+                    _ => None,
+                };
+                let rel_l2_over_twin = match (m.rel_l2, twin_rel_l2) {
+                    (Some(e), Some(te)) => Some(e / te.max(1.0e-30)),
+                    _ => None,
+                };
+                let att_over_p1 = (m.attempts as f64) / (p1_att as f64);
+                let passes_vr1b_rules = m.ok
+                    && y_ref.is_some()
+                    && vr1b_over_p1.is_some_and(|r| r <= 3.0)
+                    && vr1b_over_twin.is_none_or(|r| r <= 1.5)
+                    && att_over_p1 <= 1.2;
+                let passes_rel_l2_rules = m.ok
+                    && y_ref.is_some()
+                    && rel_l2_over_p1.is_some_and(|r| r <= 3.0)
+                    && rel_l2_over_twin.is_none_or(|r| r <= 1.5)
+                    && att_over_p1 <= 1.2;
+                arms_json.push(json!({
+                    "arm": arm,
+                    "ok": m.ok,
+                    "refused": m.refused,
+                    "vr1b_err": m.err,
+                    "rel_l2_err": m.rel_l2,
+                    "vr1b_err_over_dense_twin": vr1b_over_twin,
+                    "rel_l2_err_over_dense_twin": rel_l2_over_twin,
+                    "vr1b_err_over_p1": vr1b_over_p1,
+                    "rel_l2_err_over_p1": rel_l2_over_p1,
+                    "attempts": m.attempts,
+                    "accepted": m.accepted,
+                    "rejected": m.rejected,
+                    "attempts_over_p1": att_over_p1,
+                    "jvps": m.jvps,
+                    "cols": m.cols,
+                    "budget_exhausted": m.budget_exhausted,
+                    "work_v2_ir": m.work_v2_ir.to_string(),
+                    "passes_vr1b_rules": passes_vr1b_rules,
+                    "passes_rel_l2_rules": passes_rel_l2_rules,
+                }));
+            }
+            eprintln!("[AF-2] {cid} rtol={tk} done (ref_present={})", y_ref.is_some());
+            tol_entries.insert(
+                tk,
+                json!({
+                    "rtol": rtol,
+                    "atol": atol,
+                    "reference_status": if y_ref.is_some() { "PRESENT" } else { "O" },
+                    "dense_twin_available": has_dense_twin,
+                    "dense_twin": twin_metrics,
+                    "arms": arms_json,
+                }),
+            );
+        }
+        problems_out.insert(
+            cid.to_string(),
+            json!({
+                "dimension": model.n,
+                "span": [spec.t0, spec.t1],
+                "reference_present": y_ref.is_some(),
+                "reference_meta": ref_meta,
+                "tolerances": tol_entries,
+            }),
+        );
+    }
+
+    let doc = json!({
+        "schema": "vigilode.referee-exec-fix-20261208.af2-d6-d7-errors.v1",
+        "unit": "VIGILODE-REFEREE-EXEC-FIX-20261208",
+        "item": "AF-2",
+        "governance": {
+            "official_release": "HOLD",
+            "original_G0_achieved": false,
+            "production_default_changed": false,
+            "no_wave07": true,
+            "timing_authority": "diagnostic_only",
+            "external_wins_substitute_for_G0": false
+        },
+        "rules": {
+            "dense_twin_max_ratio_where_twin_exists": 1.5,
+            "p1_max_ratio": 3.0,
+            "attempts_over_p1_max": 1.2
+        },
+        "problems": problems_out,
+    });
+    if let Some(parent) = Path::new(d6_d7_out_path).parent() {
+        fs::create_dir_all(parent).unwrap();
+    }
+    fs::write(d6_d7_out_path, serde_json::to_string_pretty(&doc).unwrap() + "\n").unwrap();
+    println!("AF-2 D6/D7 error measurement complete: wrote {d6_d7_out_path}");
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    if args.get(1).map(String::as_str) == Some("--d6-d7-errors") {
+        let fixtures_path = args.get(2).map(String::as_str).unwrap_or(
+            "/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench/spec_fixtures.json",
+        );
+        let adv_refs_path = args
+            .get(3)
+            .map(String::as_str)
+            .expect("missing decompressed REFERENCES.json path");
+        let d6_d7_out_path = args
+            .get(4)
+            .map(String::as_str)
+            .unwrap_or("research/referee_exec_fix_20261208/AF-2/D6_D7_ERRORS_R2.json");
+        run_d6_d7_errors_mode(fixtures_path, adv_refs_path, d6_d7_out_path);
+        return;
+    }
     let refs_path = args.get(1).map(String::as_str).unwrap_or(
         "docs/vigilode_vr1b_adaptive_krylov_20261129/REFERENCES.json",
     );
