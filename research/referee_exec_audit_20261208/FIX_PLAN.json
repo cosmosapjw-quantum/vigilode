@@ -1,0 +1,170 @@
+{
+ "schema": "vigilode.referee-exec-audit-20261208.fix-plan.v1",
+ "unit": "VIGILODE-REFEREE-EXEC-AUDIT-20261208",
+ "owner_selection_verbatim": "이 점검 결과와 cusp1d 실험을 별도 감사 단위로 커밋하고, 다음 코딩 세션용 수정 목록(1, 2, 3, 5, 7)을 프롬프트로 정리해.",
+ "selected": ["AF-1", "AF-2", "AF-3", "AF-5", "AF-7"],
+ "not_selected": {
+  "AF-4": "RL-N12 cost equivalence: recorded in AUDIT.json, no work planned",
+  "AF-6": "RL-N8 single-grid ratio: recorded in AUDIT.json, no work planned"
+ },
+ "governance": {
+  "official_release": "HOLD",
+  "original_G0_achieved": false,
+  "production_default_changed": false,
+  "no_wave07": true,
+  "timing_authority": "diagnostic_only",
+  "external_wins_substitute_for_G0": false
+ },
+ "successor_unit": {
+  "identity": "VIGILODE-REFEREE-EXEC-FIX-<YYYYMMDD>",
+  "directory": "research/referee_exec_fix_<YYYYMMDD>/",
+  "branch": "research/vigilode-referee-exec-fix-<YYYYMMDD>, created from the head of research/vigilode-referee-exec-audit-20261208",
+  "date_rule": "<YYYYMMDD> is the session's start date in Asia/Seoul"
+ },
+ "authorizes": [
+  "the re-measurements and reruns named in the items below, under a new unit identity (AGENTS.md: completed units are not rerun automatically; the owner's selection above is the explicit request)",
+  "edits to the unpinned files named in each item's allowed_edits",
+  "new files: binaries, tests, a pre-registration draft, records of the successor unit",
+  "appended corrections in the successor unit's CORRECTIONS.json"
+ ],
+ "does_not_authorize": [
+  "editing any file of research/referee_exec_20261207, research/referee_loop_20261207 or research/referee_exec_audit_20261208 (corrections are appended in the successor unit)",
+  "editing pinned files (60 immutable pins; the 16 lineage and 104 delta files of SELECTED_EPOCH_V2_BASELINE.json), including crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs and crates/vigilode/src/solve.rs",
+  "changing the facade callback contract (crates/vigilode/src/fd.rs, error.rs)",
+  "generating, reading or running any confirmatory corpus, or freezing any pre-registration",
+  "registering L2Coupled or any other variant; changing a default, gate, threshold or ranking",
+  "ledger rows; tags; releases; wave07"
+ ],
+ "order": ["AF-7", "AF-1", "AF-2", "AF-5", "AF-3"],
+ "order_note": "AF-3 needs a quiet host and may be run whenever one is available; the others do not depend on it.",
+ "standing_rule_proposed": "A BLOCKER or MAJOR finding of an independent review that bears on an owner approval goes back to the owner before any holdout corpus is generated or read. (Origin: AF-5. Apply it in the successor unit; adopting it in AGENTS.md is the owner's call, OWNER_QUESTIONS.md OQ-6.)",
+ "items": [
+  {
+   "id": "AF-7",
+   "title": "Hygiene and appended corrections",
+   "parts": [
+    {
+     "id": "AF-7a",
+     "task": "cargo fmt -p vigilode; only crates/vigilode/tests/rl_n15_peer_stage_parallel_contracts.rs may change (lines 39, 58).",
+     "acceptance": "cargo fmt -p vigilode -- --check exits 0; the rl_n15 test binary passes."
+    },
+    {
+     "id": "AF-7b",
+     "task": "Fix the ten clippy errors in crates/rodas5p-integrators/src/stage_clients/sparse_bdf_reuse.rs (lines 417, 421, 436, 442, 461, 617, 702, 709, 723, 766; data/host_lint_summary.json) in code. Do not add #[allow]; do not touch the 84 errors that predate the unit.",
+     "acceptance": "clippy -D warnings on rodas5p-integrators reports exactly the 84 baseline errors (same (file, message) multiset); rl_n3_sparse_bdf_reuse_contracts passes; the deterministic outputs of rl_n3_eval (accepted steps, factorizations, errors; not wall time) are identical before and after.",
+     "stop": "an identical-output fix is not possible for a lint: leave that lint, record why."
+    },
+    {
+     "id": "AF-7c",
+     "task": "Append a correction of RL-N3-C1 to CORRECTIONS.json: the cells within 1.25 x are C5 rtol 1e-6 (0.931) and C6 rtol 1e-6 (1.052); the 1e-8 cells are 1.2513 and 1.2503; the speed-up over same-process RODAS5P compares runs whose nominal errors differ by 12.8-33.6 x; no error ratio against the frozen external arms was recorded.",
+     "source": "research/referee_exec_20261207/RL-N3/RL_N3_EVAL.json; data/derived_numbers.json"
+    },
+    {
+     "id": "AF-7d",
+     "task": "Bump METHOD_CATALOG_VERSION in crates/vigilode/src/selection/frontend.rs to the owner's value (OQ-4; proposed rl-exec-2026-12-07); append to its doc comment what changed (RL-N2: route variants mass-fast, sparse-direct-dense, matrix-free-column-tested-fast-kernels; RL-N7: dop853); update the literal in uc_p3_front_door_adapters.rs:634 and uc_sparse_route_contracts.rs:638.",
+     "check_first": "git grep for the old literal outside these files; if a pinned or frozen file or a committed golden output asserts it, stop and report.",
+     "acceptance": "unified_frontend_contracts, uc_p3_front_door_adapters, uc_sparse_route_contracts and default_path_golden pass."
+    },
+    {
+     "id": "AF-7e",
+     "task": "Append a note to CORRECTIONS.json: the frozen gate's G-MF-5 reference 'AGENTS.md VG1' does not exist (R2-REV-09); the operative sources are epoch_v2_constructor_delta_contracts.rs and Q6. The frozen file stays as it is."
+    }
+   ]
+  },
+  {
+   "id": "AF-1",
+   "title": "RL-N16 harness: honour the facade callback contract, rerun, correct",
+   "contract": "The facade treats an Ok callback with a non-finite output as terminal (crates/vigilode/src/fd.rs:100-135); a retryable state is returned as CallbackError::Recoverable (error.rs:5-30). Harnesses must follow it; the facade is not changed.",
+   "allowed_edits": [
+    "new: benchmarks/adversarial_r2/rust_runner/src/bin/rl_n16_stage_eval_r2.rs (a copy of rl_n16_stage_eval.rs)",
+    "benchmarks/adversarial_r2/rust_runner/Cargo.toml: one [[bin]] entry; Cargo.lock unchanged"
+   ],
+   "forbidden": "editing rl_n16_stage_eval.rs (it reproduces the committed record byte for byte, AC-07)",
+   "steps": [
+    "Write PREREGISTRATION.md for AF-1 in the successor unit: the contract above, the corpus and rules of RL-N16 unchanged, the expected outcome below.",
+    "Copy rl_n16_stage_eval.rs to rl_n16_stage_eval_r2.rs. Change only: (a) in to_facade_mf, and in any other facade closure of the file, return CallbackError::Recoverable when the RHS or JVP output holds a non-finite value; (b) schema/node identifiers and the default output path (successor unit). Commit `diff -u` of the two files as data/rl_n16_r2_vs_r1.diff.",
+    "Run it on the same inputs as RL-N16 (REFERENCES.json of VR1-B; the frozen spec fixtures, sha256 26c788ed94c721374563574ff4259628f31831cd3ed61bc52ddec10460c72a9a).",
+    "Scan every facade-built problem in benchmarks/adversarial_r2/rust_runner and benchmarks/referee_20261207/runner for closures that return Ok without checking finiteness; list them (file:line, can the problem produce non-finite output, does any committed record carry the failure signature). The audit's scan (AC-12) found the signature only in RL-N16; rerun nothing else unless a record carries it."
+   ],
+   "acceptance": [
+    "every driver-level arm (S, P1, P2 and the stage-target, FRG, G3, StepTied arms) is field-for-field equal to RL-N16's committed record",
+    "RL_N2_REG: VR1-B, D6 and D7 fields equal the committed record; cusp1d_ok = true",
+    "report RL_N2_REG's cusp1d budget-exhausted count (rule: <= 11, L-0335), JVPs against P1, and whether it now passes every registered rule"
+   ],
+   "stop": "any driver-level field differs from the committed record: the copy changed more than the callback; stop and report.",
+   "correction": "Append to CORRECTIONS.json: RL-N16 table row RL_N2_REG cusp1d and passes_all_registered_accuracy_and_budget, replaced by the r2 values, with the reason (AF-1).",
+   "prior_results": "audit: cusp1d_audit with Recoverable gives the registered route 161,454 JVPs against P1's 161,462 (data/cusp1d_recoverable_callback.jsonl)",
+   "threshold_basis": "rules of RL-N16 unchanged: error <= 1.5 x dense twin (ALG01, ledger L-0090/L-0093/L-0094), same-tolerance error <= 3 x P1 (VR2-A), attempts <= 1.2, cusp1d budget-exhausted <= shipped 11 (L-0335)"
+  },
+  {
+   "id": "AF-2",
+   "title": "L2Coupled: complete the measurement, reproduce the lineage, then decide",
+   "contract": "StageTargetPolicy::L2Coupled lives in the pinned rodas5p_matrix_free_fast.rs; this item measures, it edits no solver file.",
+   "allowed_edits": [
+    "rl_n16_stage_eval_r2.rs (AF-1) extended with errors on D6_c5_fisher_kpp_n200 and D7_adr_2d_mf_n4096 at rtol 1e-4 and 1e-6, against the frozen references (research/vigilode_release/20261206_adversarial_bench/raw_evidence/REFERENCES.json.xz, read-only; decompress to a temporary directory)",
+    "new test file under crates/rodas5p-integrators/tests/ (ignored, release build) that runs StageTargetPolicy::L2Coupled on the ALG01/ALG04 cells where its failures were recorded, reusing tests/alg01_common; alg01_coupled_stage_target.rs and alg04_alg06.rs stay unchanged"
+   ],
+   "steps": [
+    "Pre-register (successor unit): arms L2Coupled, P1, S, RL_N2_REG and the dense twin; the cells; the rules below; the decision table below.",
+    "D6/D7: errors for every arm of the r2 table; where a reference is missing, mark the cell O and say so; never create a reference silently.",
+    "Lineage: run L2Coupled on the VIG cells (item 2), the diagpr128/semilin128 ladders at budget 20,000 and the semilin64 slope item (item 3), and the robustness cells (item 4) of research/alg04_coupled_target_v2_20261010/PREREGISTRATION.md; evaluate with the item definitions there (tools/alg04_coupled_target_v2_check.py). Estimate the run time first from the timed labels of the recorded exports; above 3 hours, stop and report the estimate."
+   ],
+   "decision_table": [
+    "any recorded L2Coupled failure reproduces: L2Coupled is N for registration (lineage-consistent); append a correction of RL-N16-C1; nothing more",
+    "none reproduces and D6/D7 errors meet the rules: draft (DRAFT_NOT_FROZEN) a confirmation pre-registration on a fresh corpus; stop for the owner (OQ-3)",
+    "D6/D7 error rule broken: L2Coupled is N on that cell; append the correction"
+   ],
+   "rules": "error <= 1.5 x dense twin where a twin exists (ALG01); same-tolerance error <= 3 x P1 (VR2-A); attempts <= 1.2; cusp1d budget-exhausted <= 11 (L-0335); ALG04 items 2-4 as defined in its PREREGISTRATION.md",
+   "prior_results": "RL-N16: VR1-B 0/32 > 1.5 x twin, max 1.0037 x P1; cusp1d 8 exhausted; JVPs vs P1: VR1-B 0.920, cusp1d 0.657, D7 0.828, D6 0.244; Ir vs P1: VR1-B 1.035, cusp1d 0.575, D7 0.774. ALG01: fails semilin64 slope item and item 2 on VIG cells; 33-987 x LU on diagpr128 at budget 20,000. ALG04: fails items 2, 3 and 4.",
+   "owner_dependency": "registration of L2Coupled needs a new owner decision (OD-R1 named three variants only)"
+  },
+  {
+   "id": "AF-5",
+   "title": "Mass-fast route: allocation-free LU above n = 64; prepare, do not run, a second gate",
+   "contract": "After MassDenseLuClient::new, factor() and solve_in_place() allocate nothing for any n; results are bit-identical to the current faer path; the n <= 64 in-place path is untouched.",
+   "allowed_edits": [
+    "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs (unpinned)",
+    "crates/rodas5p-core/src/matrix.rs (unpinned): a new reusable in-place LU type if needed; LuFactorization's existing behaviour unchanged",
+    "new test file(s), e.g. crates/rodas5p-integrators/tests/mass_dense_alloc_contracts.rs (a counting global allocator lives in its own test binary)"
+   ],
+   "steps": [
+    "Record the current behaviour first: final states and counters of the mass-fast route on synthetic problems built in the tests at n in {65, 128, 256} (not CM instances; list them so that a future confirmatory corpus excludes them), and factor/solve outputs of MassDenseLuClient on fixed random pencils.",
+    "Preallocate the LU storage, the permutations and the faer scratch in new(); factor in place into them each time, with the same faer algorithm, parallelism setting and parameters that LuFactorization::new uses today.",
+    "Tests: zero allocation requests and bytes over >= 10 prewarmed factor+solve cycles with varying h*gamma at n in {65, 128, 256}; bit-identity of factors, solutions, final states and counters against the recorded behaviour; the existing mass_fast_client_contracts, mass_fast_contracts, mass_banded_sparse_client_contracts and default_path_golden pass.",
+    "Report (no change) the hot-loop allocations of the banded and sparse mass clients of RL-N10.",
+    "Draft the second gate as a new pre-registration (new id, DRAFT_NOT_FROZEN): items G-MF-1..10 as frozen, G-MF-4 as the owner answers OQ-1, a fresh corpus generator (new seed, new instances; the CM1..CM6 instances are spent and serve as diagnostics only)."
+   ],
+   "acceptance": "allocation test 0/0 at n = 65, 128, 256; bit-identity tests pass; contract tests pass; clippy and fmt clean for the touched crates (integrators: the 84 baseline only).",
+   "stop": [
+    "zero allocation and bit-identity cannot both be met (e.g. the in-place LU allocates under the current parallelism setting and another setting changes bits): stop and report the measured trade-off; do not choose",
+    "before generating any corpus, before freezing, before any confirmatory run: stop for the owner (OQ-1, OQ-2)"
+   ],
+   "prior_results": "VERDICT.json: G-MF-5 FAIL at CM4b n=256 (7 requests, 1,579,048 B per steady interval); n <= 64 cases 0/0; G-MF-4 INCONCLUSIVE (diagnostic median wall speed-up 3.03, LCL 2.75; Ir ratio 1.007)",
+   "threshold_basis": "G-MF-5: 0 requests, 0 bytes (REPO_PRECEDENT, epoch_v2_constructor_delta_contracts.rs; Q6 'keep strict')"
+  },
+  {
+   "id": "AF-3",
+   "title": "Quiet-host re-measurement of RL-N13, RL-N15 and RL-N1",
+   "contract": "timing_authority stays diagnostic_only; these are diagnostics, never a PASS by timing authority.",
+   "allowed_edits": [
+    "new orchestration scripts or binaries in the successor unit or benchmarks/adversarial_r2 (new files only)",
+    "rl_n13_eval.rs and rl_n15_eval.rs stay unchanged; wrap them or copy them as *_r2 like AF-1"
+   ],
+   "precondition_per_block": "Revision-1 quiet rule (research/referee_exec_20261207/RL-N1/PREREGISTRATION.md section 3): 1-minute load < 0.5 at block start and end, the SMT siblings of the pinned CPUs idle; record /proc/loadavg and per-CPU busy % with every block. A block that fails the precondition is skipped and recorded, never run; other users' processes are never stopped, re-niced or paused.",
+   "protocol": "the frozen measurement contract: 2 warm-ups, 7 retained repeats, cyclic rotation, 2 passes, pinned CPUs (1T taskset -c 2; 6T taskset -c 0-5 as in RL-N13/RL-N15)",
+   "measurements": [
+    "RL-N13: D1 12^3 and D7 n=4096, ParallelKernelScope 6T against fast 1T and strict 1T; state parity <= 1e-11.",
+    "RL-N15: Peer 1T against Peer 6T on D7 (same method; states bit-identical, so the error is equal by construction); and Peer 6T against RODAS5P 1T at matched error from work-precision curves over rtol 1e-4..1e-8 (interpolate log wall against log error; report the wall ratio only at errors both methods reach).",
+    "RL-N1: the 14 cells, quotability by Q8 (rerun frozen arm median inside the frozen record's 7-repeat [min, max])."
+   ],
+   "rules": "RL-N13: >= 1.5 x over fast 1T on every qualifying run (L-0331, REPO_PRECEDENT). RL-N15: >= 1.5 x at equal error (Q9 ANALOGY, provisional: numbers only). RL-N1: Q8 (UNGROUNDED, provisional: numbers only).",
+   "corrections": [
+    "RL-N13: if both cells reach 1.5 x on the quiet host, append 'kill measurement inadmissible; quiet re-measurement meets L-0331 (diagnostic)'; otherwise append 'kill confirmed on a quiet host' with the numbers.",
+    "RL-N15: replace the 'kill not triggered' statement by the quiet 6T/1T ratio and the matched-error comparison.",
+    "RL-N1: append the quotable blocks and their numbers."
+   ],
+   "stop": "no quiet window within the session: record the attempts and leave AF-3 open; do not measure under load.",
+   "prior_results": "RL-N13 at load 16.86/33.14: D1 1.790 x, D7 1.229 x. RL-N15 at load 31.17/50.51: raw 6T/1T 12.76 x; Peer 6T 3.79 s and 40,296 JVPs against RODAS5P 1T 2.25 s and 7,056 JVPs at rtol 1e-6, errors 2.24e-10 and 5.87e-8. RL-N1 at load 17.15-27.73: 0/14 quotable."
+  }
+ ]
+}

@@ -1,0 +1,183 @@
+VigilODE — coding-agent prompt: fixes from the audit of 2026-12-08 (audit items 1, 2, 3, 5, 7)
+
+Repository: https://github.com/cosmosapjw-quantum/vigilode
+Continue from the head of research/vigilode-referee-exec-audit-20261208. Create
+research/vigilode-referee-exec-fix-<YYYYMMDD> from it (<YYYYMMDD> = today in Asia/Seoul); your unit is
+VIGILODE-REFEREE-EXEC-FIX-<YYYYMMDD> in research/referee_exec_fix_<YYYYMMDD>/. Never push to main, never
+force-push, never amend, never rebase.
+
+READ FIRST, IN THIS ORDER
+1. CLAUDE.md, AGENTS.md.
+2. research/referee_exec_audit_20261208/REPORT_KO.md or AUDIT.json   findings AF-1..AF-7 with evidence
+3. research/referee_exec_audit_20261208/FIX_PLAN.json                the five items: allowed edits, steps,
+                                                                    acceptance, stops, prior results
+4. research/referee_exec_audit_20261208/OWNER_QUESTIONS.md           OQ-1..OQ-6: the owner answers, not you
+5. research/referee_exec_20261207/RUN.json and the node folders each item names
+Then run, and require PASS / 60 of 60 before any edit:
+   python3 research/referee_exec_audit_20261208/verify_audit.py
+   python3 research/referee_exec_20261207/verify_run.py
+   python3 research/vigilode_release/20261206_owner_decisions/scripts/verify_immutable_pins.py
+
+THE OWNER'S REQUEST (2026-12-08, verbatim) AND WHAT IT COVERS
+  "이 점검 결과와 cusp1d 실험을 별도 감사 단위로 커밋하고, 다음 코딩 세션용 수정 목록(1, 2, 3, 5, 7)을
+  프롬프트로 정리해."
+  It selects AF-1, AF-2, AF-3, AF-5 and AF-7. It is the explicit request AGENTS.md requires for the reruns and
+  re-measurements below, each under your new unit identity. It does not cover AF-4 or AF-6, nor anything listed
+  under does_not_authorize in FIX_PLAN.json.
+
+STANDING RULES
+- Governance stays: official_release = HOLD, original_G0_achieved = false, production_default_changed = false,
+  no_wave07 = true, timing_authority = diagnostic_only, external_wins_substitute_for_G0 = false.
+  No tags, releases, default-route, gate or threshold changes; no wave07; no ledger row unless the owner asks.
+- Pinned files stay byte-identical: the 16 lineage and 104 delta files of
+  research/vigilode_release/20261206_owner_decisions/source_pins/SELECTED_EPOCH_V2_BASELINE.json and the 38
+  immutable files of .../20261206_owner_decisions/BASELINE_IDENTITY.json. Among them:
+  crates/vigilode/src/solve.rs and crates/rodas5p-integrators/src/{lib,sequential,rodas5p_matrix_free_fast}.rs.
+  Check after every change: verify_immutable_pins.py (60/60) and
+    cargo test --locked -p rodas5p-integrators --release --test epoch_v2_source_baseline_contracts   (3/3)
+- Never edit, re-pin, #[ignore], #[cfg], rename or delete the g3/h2 sentinels or any Epoch-v1/v2 artefact.
+  Report g3/h2 as HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V2_20261206, never as PASS.
+- Read-only: benchmarks/adversarial_v03_exp2, research/vigilode_release/20261206_adversarial_bench,
+  crates/vigilode-bench, and every file of research/referee_exec_20261207, research/referee_loop_20261207 and
+  research/referee_exec_audit_20261208. Do not edit a committed measurement binary that produced a committed
+  record (for example rl_n16_stage_eval.rs, rl_n13_eval.rs, rl_n15_eval.rs): copy it as *_r2 and change the copy.
+- Corrections are appended, never written over: research/referee_exec_fix_<YYYYMMDD>/CORRECTIONS.json, one entry
+  per corrected statement: target (file and claim id), original (verbatim), correction, evidence (paths),
+  claim status (D/I/A/T/N/P/C/O).
+- Every new behaviour is opt-in or test-only; with it off the result is bit for bit the old one, and a test says so.
+- Do not edit by hand: Cargo.lock, rust-toolchain.toml, CLAUDE.md, .claude/**, .github/**, tools/agent_gate.py,
+  research/LEDGER.jsonl. Adding a [[bin]] must leave every Cargo.lock unchanged.
+- Toolchain 1.94.1; suite runs use the unit discipline: --locked, CARGO_BUILD_JOBS=2, RUST_TEST_THREADS=1,
+  RAYON_NUM_THREADS=1. If 1.94.1 cannot be installed, prefix RUSTUP_TOOLCHAIN=stable and say so; the verdict that
+  counts is the pinned toolchain's.
+- Before an item's first measured run: lineage scan (research/LEDGER.jsonl, docs/, research/) for its keywords,
+  then research/referee_exec_fix_<YYYYMMDD>/<item>/PREREGISTRATION.md with the prior verdicts, arms, corpus,
+  every threshold with its source, and the decision rule. A number without a source goes to the owner.
+- Provisional thresholds (UNGROUNDED, ANALOGY) give numbers, not a PASS. Timing is diagnostic.
+- New rule (from AF-5): a BLOCKER or MAJOR finding of an independent review that bears on an owner approval goes
+  back to the owner before any holdout corpus is generated or read.
+
+ITEMS, in this order: AF-7, AF-1, AF-2, AF-5, then AF-3 (AF-3 whenever the host is quiet). Commit after each item
+(or after each part of AF-7), push, read the remote SHA back, then continue.
+
+AF-7  HYGIENE AND CORRECTIONS (audit item 7)
+  a. cargo fmt -p vigilode. Only crates/vigilode/tests/rl_n15_peer_stage_parallel_contracts.rs changes (39, 58).
+  b. Fix the ten clippy errors of crates/rodas5p-integrators/src/stage_clients/sparse_bdf_reuse.rs (lines 417,
+     421, 436, 442, 461, 617, 702, 709, 723, 766; needless_range_loop x5, int_plus_one x4,
+     manual_range_contains x1) in code, without #[allow]. Afterwards clippy -D warnings on rodas5p-integrators
+     reports exactly the 84 errors that predate the exec unit (data/host_lint_summary.json). Behaviour identical:
+     rl_n3_sparse_bdf_reuse_contracts passes and rl_n3_eval's deterministic outputs (steps, factorizations,
+     errors; not wall time) equal those before the change.
+  c. Correction of RL-N3-C1: the cells within 1.25x of the frozen best external wall time are C5 rtol 1e-6
+     (0.931) and C6 rtol 1e-6 (1.052), not the 1e-8 cells (1.2513, 1.2503); the speed-up over same-process
+     RODAS5P compares runs whose nominal errors differ by 12.8-33.6x; no error ratio against the external arms
+     was recorded.
+  d. METHOD_CATALOG_VERSION (crates/vigilode/src/selection/frontend.rs): set the value the owner gives in OQ-4,
+     else rl-exec-2026-12-07. Append to its doc comment what changed (RL-N2: route variants mass-fast,
+     sparse-direct-dense, matrix-free-column-tested-fast-kernels; RL-N7: dop853). Update the literal in
+     crates/vigilode/tests/uc_p3_front_door_adapters.rs:634 and uc_sparse_route_contracts.rs:638. First git grep
+     the old literal: if a pinned or frozen file or a committed golden output asserts it, stop and report.
+     Run unified_frontend_contracts, uc_p3_front_door_adapters, uc_sparse_route_contracts, default_path_golden.
+  e. Note in CORRECTIONS.json: the frozen gate's G-MF-5 source "AGENTS.md VG1" does not exist (R2-REV-09); the
+     operative sources are epoch_v2_constructor_delta_contracts.rs and Q6. The frozen file stays.
+
+AF-1  RL-N16 HARNESS: HONOUR THE FACADE CALLBACK CONTRACT (audit item 1)
+  Contract, unchanged: the facade turns an Ok callback with a non-finite output component into a fatal error
+  (crates/vigilode/src/fd.rs:100-135); a retryable state is returned as CallbackError::Recoverable
+  (crates/vigilode/src/error.rs:5-30). Do not change the facade.
+  Evidence: research/referee_exec_audit_20261208/data/cusp1d_*.jsonl and the binary cusp1d_audit
+  (benchmarks/referee_20261207/runner): as committed every facade arm, S and P1 included, stops at t = 2e-4;
+  with Recoverable all five succeed (547 accepted, 306 rejected; registered route 161,454 JVPs, P1 161,462).
+  Do: copy benchmarks/adversarial_r2/rust_runner/src/bin/rl_n16_stage_eval.rs to rl_n16_stage_eval_r2.rs (one
+  [[bin]] entry). Change only (a) every facade closure: a non-finite RHS or JVP output returns
+  CallbackError::Recoverable; (b) schema/node ids and the default output path. Commit diff -u of the two files.
+  Run on RL-N16's inputs (VR1-B REFERENCES.json; the frozen spec fixtures, sha256
+  26c788ed94c721374563574ff4259628f31831cd3ed61bc52ddec10460c72a9a; if absent, stop and ask, do not regenerate).
+  Accept: every driver-level arm equals RL-N16's committed record field for field; RL_N2_REG equals it on VR1-B,
+  D6, D7 and now has cusp1d_ok = true. Report its cusp1d budget-exhausted count (rule <= 11, L-0335), JVPs
+  against P1, and whether it passes every registered rule. Any driver-level difference: stop and report.
+  Scan the facade-built problems of benchmarks/adversarial_r2/rust_runner and benchmarks/referee_20261207/runner
+  for closures that return Ok unchecked; table them (file:line, can the problem go non-finite, does a committed
+  record carry the failure signature). The audit found the signature only in RL-N16; rerun nothing else unless
+  a record carries it. Append the corrections of RL-N16's RL_N2_REG row.
+
+AF-2  L2COUPLED: COMPLETE THE MEASUREMENT, REPRODUCE THE LINEAGE, THEN DECIDE (audit item 2)
+  StageTargetPolicy::L2Coupled lives in the pinned rodas5p_matrix_free_fast.rs: measure only.
+  a. Errors on D6_c5_fisher_kpp_n200 and D7_adr_2d_mf_n4096 at rtol 1e-4 and 1e-6 for every arm of the r2 table,
+     against research/vigilode_release/20261206_adversarial_bench/raw_evidence/REFERENCES.json.xz (read-only;
+     decompress to a temporary directory). A cell without a reference is O; never create a reference silently.
+  b. Lineage: run L2Coupled on the cells where ALG01/ALG04 recorded its failures - VIG cells (item 2), the
+     diagpr128/semilin128 ladders at budget 20,000 and the semilin64 slope item (item 3), the robustness cells
+     (item 4) - with the item definitions of research/alg04_coupled_target_v2_20261010/PREREGISTRATION.md and
+     tools/alg04_coupled_target_v2_check.py. Use a new ignored test file under crates/rodas5p-integrators/tests/
+     that reuses tests/alg01_common; leave alg01_coupled_stage_target.rs and alg04_alg06.rs as they are.
+     Estimate the run time first; above 3 hours, stop and report the estimate.
+  Decide by the table you pre-registered: a recorded failure reproduces -> L2Coupled is N for registration,
+  append the correction of RL-N16-C1, stop. None reproduces and D6/D7 meet the rules -> draft (DRAFT_NOT_FROZEN)
+  a confirmation pre-registration on a fresh corpus and stop for the owner (OQ-3). Registration of L2Coupled
+  needs a new owner decision in every case.
+  Rules: error <= 1.5x dense twin (ALG01); same-tolerance error <= 3x P1 (VR2-A); attempts <= 1.2; cusp1d
+  budget-exhausted <= 11 (L-0335); ALG04 items 2-4 as defined there.
+
+AF-5  MASS-FAST ROUTE: ALLOCATION-FREE LU ABOVE n = 64; PREPARE, DO NOT RUN, A SECOND GATE (audit item 5)
+  Cause of G-MF-5: MassDenseLuClient::factor (crates/rodas5p-integrators/src/stage_clients/mass_dense.rs) builds
+  a new faer LuFactorization per factorization when n > RODAS5P_FAST_SMALL_LU_MAX (64); CM4b n=256: 7 requests,
+  1,579,048 B per steady interval.
+  a. Record the current behaviour first: final states and counters of the mass-fast route on synthetic problems
+     built in the tests at n in {65, 128, 256} (not CM instances; list them so that a future confirmatory corpus
+     excludes them) and MassDenseLuClient factor/solve outputs on fixed random pencils.
+  b. Preallocate the LU storage, permutations and faer scratch in new(); factor in place each time with the same
+     faer algorithm, parallelism setting and parameters LuFactorization::new uses today. Edits: mass_dense.rs;
+     if needed a new reusable type in crates/rodas5p-core/src/matrix.rs, with LuFactorization unchanged.
+  c. Tests (own test binary for the counting allocator): 0 requests and 0 bytes over >= 10 prewarmed factor+solve
+     cycles with varying h*gamma at n = 65, 128, 256; bit-identity against (a); mass_fast_client_contracts,
+     mass_fast_contracts, mass_banded_sparse_client_contracts and default_path_golden pass.
+  d. Report, without changing them, the hot-loop allocations of the banded and sparse mass clients (RL-N10).
+  e. Draft the second gate as a new pre-registration (new id, DRAFT_NOT_FROZEN): G-MF-1..10 as frozen, G-MF-4 per
+     the owner's answer to OQ-1, a fresh corpus generator (new seed, new instances; CM1..CM6 are spent and serve
+     as diagnostics only). Then stop: no corpus is generated, nothing is frozen, nothing confirmatory runs before
+     the owner answers OQ-1 and OQ-2 and approves the draft.
+  If zero allocation and bit-identity cannot both hold, stop and report the measured trade-off; do not choose.
+
+AF-3  QUIET-HOST RE-MEASUREMENT OF RL-N13, RL-N15, RL-N1 (audit item 3)
+  The original runs were at load 16.9-50.5. Diagnostic only; never a PASS by timing authority.
+  Precondition for every block (Revision-1 quiet rule, research/referee_exec_20261207/RL-N1/PREREGISTRATION.md
+  section 3): 1-minute load < 0.5 at block start and end, the SMT siblings of the pinned CPUs idle; record
+  /proc/loadavg and per-CPU busy % with every block. A failing block is skipped and recorded. Never stop, pause
+  or re-nice anyone else's process; with no quiet window, leave AF-3 open.
+  Protocol: 2 warm-ups, 7 retained repeats, cyclic rotation, 2 passes; 1T on taskset -c 2, 6T on taskset -c 0-5.
+  - RL-N13: D1 12^3 and D7 n=4096, ParallelKernelScope 6T against fast 1T and strict 1T, state parity <= 1e-11.
+    Rule: >= 1.5x over fast 1T on every qualifying run (L-0331). Append "kill confirmed on a quiet host" or "kill
+    measurement inadmissible; quiet re-measurement meets L-0331 (diagnostic)", with the numbers.
+  - RL-N15: Peer 1T against Peer 6T on D7 (bit-identical states, so equal error by construction); and Peer 6T
+    against RODAS5P 1T at matched error from work-precision curves over rtol 1e-4..1e-8 (interpolate log wall
+    against log error; report the ratio only where both reach the error). Rule >= 1.5x (Q9 ANALOGY: numbers
+    only). Append the correction of "kill not triggered".
+  - RL-N1: the 14 cells; quotability by Q8 (rerun frozen arm median inside the frozen 7-repeat [min, max]).
+    Append the quotable blocks and their numbers.
+
+STOP AND ASK THE OWNER
+- OQ-1..OQ-6 as they fall due; generating or reading any confirmatory corpus; freezing any pre-registration;
+  registering any variant; any pinned path; any default, gate, threshold or ranking; a new dependency; removal or
+  rename of a public item; a ledger row; an estimated run above 3 hours.
+
+STOP RULES
+- The same failure twice: stop retrying; record the command and its output as a blocker.
+- A pin check fails: revert your change. Never regenerate a pin.
+- A kill criterion is met: record the numbers, close as N. Nothing is tuned afterwards to rescue it.
+
+EXPECTED STATE AT THE START (not yours to fix unless an item says so)
+- Red, labelled: ppsw1_6b_contracts g3 and ptsw2b_contracts h2 (HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD_REL_
+  EPOCH_V2_20261206); mol_cartesian_contracts c1, mol_reaction_contracts c7, mol_sphere_contracts c2
+  (MOL_R1_OPEN, mol_r1_closed_by_epoch_v2 = false). Audit receipt at the exec head: krylov 190, vigilode 874
+  (7 ignored), integrators 1,825 passed and these 5 failed (80 ignored).
+- clippy -D warnings on 1.94.1: vigilode 0, rodas5p-krylov 0, rodas5p-integrators 94 (84 + the 10 of AF-7b).
+- cargo fmt: vigilode fails on the rl_n15 test until AF-7a.
+- On the owner's machine a full suite run took about 2 h (vigilode 62 min, integrators 50 min, krylov 3 min).
+
+DELIVERABLE PER ITEM
+A commit on your branch (the message ends with the attribution lines your session provides), pushed, remote SHA
+read back; research/referee_exec_fix_<YYYYMMDD>/RUN.json block (commands, counts, ratios, host state, claim status
+of every statement); CORRECTIONS.json entries; a verify_run.py for your unit (stdlib; governance, pins, hashes of
+your records, recomputation of your headline numbers); and three lines: what changed, what the numbers are, what
+is still open or waits for the owner.

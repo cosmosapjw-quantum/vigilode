@@ -1,0 +1,230 @@
+{
+ "schema": "vigilode.referee-exec-audit-20261208.audit.v1",
+ "unit": "VIGILODE-REFEREE-EXEC-AUDIT-20261208",
+ "kind": "independent audit of a completed execution unit; adds evidence and one diagnostic binary, changes no audited file",
+ "audited": {
+  "unit": "VIGILODE-REFEREE-EXEC-20261207",
+  "branch": "research/vigilode-referee-exec-20261207",
+  "head": "0aa5022f4c2ddb1e35111a8a971923691c25c816",
+  "base": "1767df2f130884644b079cd5b91c7aa3756bd510",
+  "nodes": 18,
+  "executed": "locally on the owner's machine by a separate coding session; this audit wrote none of the audited commits"
+ },
+ "audit_branch": {
+  "name": "research/vigilode-referee-exec-audit-20261208",
+  "base": "0aa5022f4c2ddb1e35111a8a971923691c25c816"
+ },
+ "owner_utterances_verbatim": [
+  {"at": "2026-12-08T03:53+09:00", "text": "local에서 실행된 결과를 확인하고 점검해줘."},
+  {"at": "2026-12-08T08:53+09:00", "text": "이 점검 결과와 cusp1d 실험을 별도 감사 단위로 커밋하고, 다음 코딩 세션용 수정 목록(1, 2, 3, 5, 7)을 프롬프트로 정리해."}
+ ],
+ "governance": {
+  "official_release": "HOLD",
+  "original_G0_achieved": false,
+  "production_default_changed": false,
+  "no_wave07": true,
+  "timing_authority": "diagnostic_only",
+  "external_wins_substitute_for_G0": false
+ },
+ "claim_status_legend": {
+  "D": "derived here",
+  "I": "imported (literature, FRG manuscript, earlier ledger)",
+  "A": "assumed",
+  "T": "tested numerically here",
+  "N": "negative result",
+  "P": "planned, not done",
+  "C": "conjecture",
+  "O": "open"
+ },
+ "changes_in_this_unit": [
+  "research/referee_exec_audit_20261208/** (new)",
+  "benchmarks/referee_20261207/runner/src/bin/cusp1d_audit.rs (new diagnostic binary, finding AF-1)",
+  "benchmarks/referee_20261207/runner/Cargo.toml (one [[bin]] entry; no dependency; Cargo.lock unchanged)"
+ ],
+ "not_changed": "No solver, test, pinned, frozen or audited-unit file; no ledger row. No verdict of the audited unit is rewritten: corrections are planned in FIX_PLAN.json and are appended by a later unit.",
+ "production_verdict": {
+  "verdict": "NOT_PRODUCTION",
+  "release": "HOLD (unchanged)",
+  "reason": "The audited unit promotes nothing and its one promotion gate (RL-N11) failed; G0 is not achieved; every new route is explicit-only.",
+  "status": "I"
+ },
+ "summary": [
+  {"id": "S1", "text": "Integrity holds: pins 60/60, both unit verifiers PASS (116 and 132 checks), the full suite at the audited head on the pinned toolchain shows exactly the five labelled reds, no test was ignored or removed, and the RL-N16 rerun and the RL-N11 verdict recompute are byte-identical to the committed files.", "status": "T"},
+  {"id": "S2", "text": "Five classes of claims need an appended correction or a new measurement (findings AF-1, AF-2, AF-3, AF-5, AF-7, selected by the owner); two are recorded only (AF-4, AF-6).", "status": "T"},
+  {"id": "S3", "text": "No finding reverses a closure: RL-N16 NO_DELTA, RL-N5 and RL-N17 (epoch not opened), RL-N4 KILLED and RL-N11 FAIL stand. RL-N13's kill and RL-N15's 'kill not triggered' rest on measurements taken at load averages of 17 to 50 and are open until re-measured.", "status": "T"}
+ ],
+ "checks": [
+  {"id": "AC-01", "what": "exec unit verifier at the audited head", "where": "owner host, 1.94.1", "command": "python3 -B research/referee_exec_20261207/verify_run.py", "result": "PASS, 116 checks, 0 failed (also PASS on the audit branch in the container)", "evidence": "data/host_audit_progress.log"},
+  {"id": "AC-02", "what": "referee-loop verifier at the audited head", "where": "owner host", "command": "python3 -B research/referee_loop_20261207/verify_run.py", "result": "PASS, 132 checks, 0 failed", "evidence": "data/host_audit_progress.log"},
+  {"id": "AC-03", "what": "full labelled suite at the audited head, pinned toolchain, unit discipline", "where": "owner host, rustc 1.94.1, 2026-12-08 04:01-05:57 +09:00", "result": "PASS with exact expected-red match: krylov 190 passed; vigilode 874 passed, 7 ignored; integrators 1,825 passed, 5 failed (mol_cartesian c1, mol_reaction c7, mol_sphere c2: MOL_R1_OPEN; g3, h2: HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V2_20261206), 80 ignored", "note": "the audited unit's only full-suite receipt (RL-N14) precedes 17 later commits; this run covers the head", "evidence": "data/host_suite_receipt_0aa5022f.json"},
+  {"id": "AC-04", "what": "clippy -D warnings, pinned toolchain", "where": "owner host", "result": "vigilode 0, rodas5p-krylov 0, rodas5p-integrators lib 94 = 84 present before the unit + 10 new, all in stage_clients/sparse_bdf_reuse.rs (added by RL-N3, 3a49057f)", "evidence": "data/host_lint_summary.json"},
+  {"id": "AC-05", "what": "cargo fmt --check", "where": "owner host", "result": "fails only crates/vigilode/tests/rl_n15_peer_stage_parallel_contracts.rs (lines 39, 58); krylov and integrators clean", "evidence": "data/host_lint_summary.json"},
+  {"id": "AC-06", "what": "23 targeted test binaries of the audited unit", "where": "container, rustc 1.97.0 stable (1.94.1 not installable there), RUST_TEST_THREADS=1", "result": "151 passed, 0 failed, 5 ignored; the 5 ignores exist at the base (alg01_coupled_stage_target 4, stage_clients_krylov_contracts 1); the unit adds or removes no #[ignore]", "evidence": "data/container_test_subset.txt"},
+  {"id": "AC-07", "what": "RL-N16 rerun from the committed binary", "where": "container", "result": "STAGE_EVAL_SUMMARY.json reproduced byte for byte (sha256 87af3586...)", "evidence": "data/reproductions.json REP-RL-N16"},
+  {"id": "AC-08", "what": "RL-N11 verdict recomputed by the committed verdict script", "where": "container; repeated by verify_audit.py", "result": "VERDICT.json reproduced byte for byte (sha256 899859f4...)", "evidence": "data/reproductions.json REP-RL-N11"},
+  {"id": "AC-09", "what": "RL-N2 VR1-B summary recomputed from the committed rows", "where": "verify_audit.py", "result": "matches VR1B_REGISTERED_MF_SUMMARY.json", "evidence": "data/reproductions.json REP-RL-N2"},
+  {"id": "AC-10", "what": "cusp1d(400) contract experiment through the facade, five arms, with and without the Recoverable callback", "where": "container, binary cusp1d_audit (committed here); first run 04:08, rerun after rustfmt and a type-alias change for clippy (clippy -D warnings and rustfmt clean), identical output", "result": "see AF-1", "evidence": "data/cusp1d_as_committed_harness.jsonl, data/cusp1d_recoverable_callback.jsonl"},
+  {"id": "AC-11", "what": "immutable pins on the audit branch", "command": "python3 -B research/vigilode_release/20261206_owner_decisions/scripts/verify_immutable_pins.py", "result": "60/60 match, 0 mismatches"},
+  {"id": "AC-12", "what": "scan of the audited unit's records for the facade failure signature ('unwritten or nonfinite', 'fatal callback')", "where": "git grep over research/referee_exec_20261207, research/vigilode_release/20261207_adversarial_r2, benchmarks/adversarial_r2", "result": "only RL-N16/STAGE_EVAL_SUMMARY.json and RL-N16/STAGE_EVAL_TABLE.md"},
+  {"id": "AC-13", "what": "lineage scan for StageTargetPolicy::L2Coupled", "where": "research/alg01_coupled_stage_target_20261008/PREREGISTRATION.md, research/alg04_coupled_target_v2_20261010/PREREGISTRATION.md, research/referee_loop_20261207/LINEAGE.json", "result": "see AF-2"}
+ ],
+ "findings": [
+  {
+   "id": "AF-1",
+   "item": 1,
+   "title": "RL-N16: the registered route's cusp1d failure is a harness contract violation, not a property of the route",
+   "severity": "MAJOR",
+   "status": "T",
+   "nodes": ["RL-N16"],
+   "evidence": [
+    "Committed record: RL_N2_REG cusp1d_ok = false, refused 'fatal callback; accepted prefix retained', 2 attempts, 383 JVPs (RL-N16/STAGE_EVAL_SUMMARY.json).",
+    "RL-N16's facade arm builds its problem with to_facade_mf (rl_n16_stage_eval.rs:232-238), whose RHS closure returns the raw function's Ok even when the output holds a non-finite value. The facade's vector_call (crates/vigilode/src/fd.rs:100-135) turns an Ok with a non-finite component into CallbackError::Fatal; a retryable state must be returned as CallbackError::Recoverable (crates/vigilode/src/error.rs:5-30). The driver-level arms call the integrator directly, where a non-finite stage is a rejected step.",
+    "cusp1d_audit, as committed: all five facade arms fail at t = 2e-4, including the shipped policy (facade_S) and P1 (facade_P1); the failure is not specific to the registered variant.",
+    "cusp1d_audit, Recoverable: all five succeed with 547 accepted and 306 rejected steps. facade_S and facade_P1 reproduce the driver-level S and P1 counts of RL-N16 exactly (336,478 and 161,462 JVPs; 853 attempts). The registered route takes 161,454 JVPs (0.99995 x P1); the shipped policy 2.084 x P1."
+   ],
+   "consequence": "RL-N16's row RL_N2_REG 'cusp1d N (fatal cb)' and its passes_all_registered_accuracy_and_budget = false are artefacts of the harness. The budget-exhausted count of the registered route on cusp1d is not yet measured (cusp1d_audit does not record it). NO_DELTA is unaffected.",
+   "selected_for_fix": true
+  },
+  {
+   "id": "AF-2",
+   "item": 2,
+   "title": "RL-N16: 'L2Coupled passes every registered rule' is half-measured and contradicts recorded lineage",
+   "severity": "MAJOR",
+   "status": "T (measured parts); I (lineage); the general clause is unsupported",
+   "nodes": ["RL-N16"],
+   "evidence": [
+    "Measured: VR1-B 32/32 ok, 0 cells above 1.5 x the dense twin, 0 above 3 x P1 (max 1.0037), attempts 1.006 x P1; cusp1d budget-exhausted 8 <= 11.",
+    "Not measured: error on D6 and D7 and on cusp1d. The record has no error field for D6/D7 (only ok cells and JVPs), so the JVP reductions there (D6 0.244 x, D7 0.828 x, cusp1d 0.657 x P1) carry no accuracy statement.",
+    "Work: on VR1-B the WorkModel V2 instruction count is 1.035 x P1 although JVPs are 0.920 x P1; the claim 'reducing JVPs and WorkModel V2 Ir' holds on cusp1d (0.575 x) and D7 (0.774 x), not on VR1-B.",
+    "Lineage: ALG01 (2026-10-08, reported arms) records 'L2Coupled fails the semilin64 slope item (slopes 5.18, 4.06, then -0.71, -1.24, -0.80) and item 2 on VIG cells', and 33-987 x LU on diagpr128 at the ladder budget 20,000; ALG04 (2026-10-10) records 'L2Coupled fails items 2, 3 and 4' (accuracy <= 1.5 x twin, ladders at budget 20,000, robustness). RL-N16 lists L-0090/L-0093 in its lineage table but ran none of those cells."
+   ],
+   "consequence": "The L2Coupled clause of RL-N16-C1 holds only for VR1-B and the cusp1d budget rule. NO_DELTA, and with it the closure of RL-N5 and RL-N17, is unaffected: no candidate passes the registered rules either way.",
+   "selected_for_fix": true
+  },
+  {
+   "id": "AF-3",
+   "item": 3,
+   "title": "Timing verdicts measured under heavy host load are not admissible, even as diagnostics",
+   "severity": "MAJOR",
+   "status": "T",
+   "nodes": ["RL-N13", "RL-N15", "RL-N1"],
+   "evidence": [
+    "RL-N13 (KILLED_NEGATIVE): load 16.86 (1 min) / 33.14 (5 min); D1 12^3 1.790 x over fast 1T, D7 n=4096 1.229 x; the kill rests on the D7 figure.",
+    "RL-N15 ('kill not triggered'): load 31.17 / 50.51; raw Peer 6T/1T 12.76 x (3.79 s against 48.42 s), above the 6 x ideal of six threads, which the unit itself flags as contention. The kill was then judged with a cross-method per-JVP throughput (Peer 6T against RODAS5P 1T, 3.39 x), which is not the registered 6-thread speed-up. At equal rtol Peer 6T used 5.71 x more JVPs and 1.69 x more wall time than RODAS5P 1T, and the errors differ (2.24e-10 against 5.87e-8), so equal error was not established.",
+    "RL-N1 (numbers only): load 17.15-27.73; 0/14 blocks quotable under Q8.",
+    "The host was quiet later (load 0.70 at 03:59 and 1.51 at 09:00 on 2026-12-08), so the measurements can be repeated."
+   ],
+   "consequence": "RL-N13's kill and RL-N15's 'kill not triggered' are open (O) until re-measured on a quiet host; RL-N1's numbers stay unquotable. A real barrier cost per Arnoldi iteration on L1-resident vectors (RL-N13's explanation) is plausible but untested here (C).",
+   "selected_for_fix": true
+  },
+  {
+   "id": "AF-4",
+   "item": 4,
+   "title": "RL-N12: cross-ecosystem cost equivalence is not reached",
+   "severity": "MINOR",
+   "status": "I",
+   "nodes": ["RL-N12"],
+   "evidence": [
+    "RL-N12's PASS concerns the runner contract (B1-B10, D-01..D-08). Its model-cost table flags 34/34 cases outside the provisional 1.25 x bound of Q7(c), e.g. the A10 right-hand side costs 8.59 ns in Julia, 24.3 in Fortran, 28.2 in C and 41.9 in Rust."
+   ],
+   "consequence": "Under Q7(c) flagged cells are excluded from league summaries, so the new runner as delivered supports no cross-ecosystem league statement yet.",
+   "selected_for_fix": false
+  },
+  {
+   "id": "AF-5",
+   "item": 5,
+   "title": "RL-N11: the FAIL is genuine; the confirmatory corpus is spent; a MAJOR review finding bearing on an owner approval was not returned to the owner",
+   "severity": "MAJOR (process); the FAIL itself is a correct negative result",
+   "status": "T (verdict, cause); I (review record)",
+   "nodes": ["RL-N11", "RL-N18"],
+   "evidence": [
+    "The verdict reproduces byte for byte. G-MF-5 fails at CM4b (n = 256): 7 allocation requests and 1,579,048 bytes in one steady interval (the maximum over 9); all seven cases with n <= 64 allocate nothing.",
+    "Cause: MassDenseLuClient::factor builds a new faer LuFactorization per factorization when n > RODAS5P_FAST_SMALL_LU_MAX = 64 (crates/rodas5p-integrators/src/stage_clients/mass_dense.rs, factor(); the module documentation states it).",
+    "G-MF-4 could not resolve before the run: under the approved Q5 it is INCONCLUSIVE without an admissible quiet-host timing design, the timing authority registry holds none, and then the overall verdict cannot be PASS. The independent review recorded this as R2-REV-03 (MAJOR) in RL-N14, before RL-N18 froze the gate; the gate was frozen and its 48-cell corpus generated and read anyway.",
+    "Diagnostic only: median wall speed-up 3.03 (lower 95% limit 2.75) against a WorkModel V2 instruction ratio of 1.007; the counted-work model does not register this route's gain."
+   ],
+   "consequence": "A second attempt needs the allocation fix, a fresh corpus, and an owner decision that makes G-MF-4 decidable; otherwise it cannot pass either.",
+   "selected_for_fix": true
+  },
+  {
+   "id": "AF-6",
+   "item": 6,
+   "title": "RL-N8: the 1,534 x error reduction is a single-grid ratio against an operator of lower order",
+   "severity": "MINOR",
+   "status": "I",
+   "nodes": ["RL-N8"],
+   "evidence": [
+    "The pinned FV4 operator runs at order 2.0 (Y10) and 2.8 (Y22) on this test; the new across-pole operator at 3.91-4.00. The 1,534 x figure is the ratio at one grid (32 x 64)."
+   ],
+   "consequence": "Such a ratio grows without bound under refinement and adds nothing to the order difference; orders, and errors at matched cost, are the statement to keep.",
+   "selected_for_fix": false
+  },
+  {
+   "id": "AF-7",
+   "item": 7,
+   "title": "Minor items",
+   "severity": "MINOR",
+   "status": "T",
+   "nodes": ["RL-N15", "RL-N3", "RL-N2", "RL-N7", "RL-N18"],
+   "parts": [
+    {"id": "AF-7a", "text": "cargo fmt fails on crates/vigilode/tests/rl_n15_peer_stage_parallel_contracts.rs at lines 39 and 58."},
+    {"id": "AF-7b", "text": "Ten new clippy errors in crates/rodas5p-integrators/src/stage_clients/sparse_bdf_reuse.rs (needless_range_loop x5, int_plus_one x4, manual_range_contains x1); integrators had 84 before the unit."},
+    {"id": "AF-7c", "text": "RL-N3-C1 names the wrong cells: within 1.25 x of the frozen best external wall time are C5 rtol 1e-6 (0.931) and C6 rtol 1e-6 (1.052); the named C5 1e-8 (1.2513) and C6 1e-8 (1.2503) are above 1.25. Found while writing this unit: its '1.81x-2.53x faster than same-process RODAS5P' compares runs whose nominal error differs by 12.8-33.6 x (BDF larger), and no error ratio against the frozen external arms is recorded (null)."},
+    {"id": "AF-7d", "text": "METHOD_CATALOG_VERSION still reads uc-p3-2026-12-01 although RL-N2 added three RODAS5P route variants (MassFast, SparseDirectDense, MatrixFreeColumnTestedFastKernels) and RL-N7 the dop853 entry; by precedent (UC-P3, OD-4) the version moves when entries or route variants are added. Two unpinned tests assert the literal (uc_p3_front_door_adapters.rs:634, uc_sparse_route_contracts.rs:638)."},
+    {"id": "AF-7e", "text": "The frozen gate cites 'AGENTS.md VG1' for G-MF-5; no such section exists (R2-REV-09). The frozen file stays; a note is appended elsewhere."}
+   ],
+   "selected_for_fix": true
+  }
+ ],
+ "node_table": [
+  {"node": "RL-N14", "exec_verdict": "PASS", "audit": "UPHELD", "findings": [], "note": "suite reproduced at the head (AC-03); the review findings R2-REV-01..06 on handoff revision 2 are valid"},
+  {"node": "RL-N2", "exec_verdict": "PASS", "audit": "UPHELD", "findings": ["AF-1", "AF-7d"], "note": "VR1-B summary recomputed (AC-09); the cusp1d failure seen in RL-N16 belongs to RL-N16's harness"},
+  {"node": "RL-N18", "exec_verdict": "PASS", "audit": "UPHELD_WITH_PROCESS_NOTE", "findings": ["AF-5", "AF-7e"], "note": "freeze correct; the frozen gate could not PASS (R2-REV-03)"},
+  {"node": "RL-N12", "exec_verdict": "PASS", "audit": "UPHELD_SCOPE_NOTE", "findings": ["AF-4"], "note": "runner contract met; no cross-ecosystem league statement yet"},
+  {"node": "RL-N1", "exec_verdict": "NUMBERS_REPORTED_PROVISIONAL_THRESHOLD", "audit": "MEASUREMENT_INADMISSIBLE", "findings": ["AF-3"], "note": "0/14 quotable at load 17-28"},
+  {"node": "RL-N16", "exec_verdict": "PASS_NO_DELTA", "audit": "UPHELD_CORRECTION_NEEDED", "findings": ["AF-1", "AF-2"], "note": "NO_DELTA stands; two clauses of RL-N16-C1 need appended corrections"},
+  {"node": "RL-N10", "exec_verdict": "PASS", "audit": "NOT_CONTESTED", "findings": [], "note": "contract tests pass (mass_banded_sparse_client_contracts 3/3)"},
+  {"node": "RL-N11", "exec_verdict": "FAIL", "audit": "UPHELD", "findings": ["AF-5"], "note": "verdict byte-identical on recompute; corpus spent"},
+  {"node": "RL-N5", "exec_verdict": "CLOSED_NEGATIVE_NO_DELTA", "audit": "UPHELD", "findings": [], "note": "follows from NO_DELTA"},
+  {"node": "RL-N17", "exec_verdict": "CLOSED_NEGATIVE_NO_DELTA", "audit": "UPHELD", "findings": [], "note": "Epoch v3 not opened; pins 60/60"},
+  {"node": "RL-N4", "exec_verdict": "KILLED_NEGATIVE", "audit": "UPHELD", "findings": [], "note": "kill on accuracy (10/32 VR1-B cells above 3 x P1, max 437.03 x), not on timing"},
+  {"node": "RL-N6", "exec_verdict": "NUMBERS_REPORTED_PROVISIONAL_THRESHOLD", "audit": "NOT_CONTESTED", "findings": [], "note": "numbers match the records; not rerun"},
+  {"node": "RL-N7", "exec_verdict": "NUMBERS_REPORTED_PROVISIONAL_THRESHOLD", "audit": "NOT_CONTESTED", "findings": ["AF-7d"], "note": "numbers match the records; not rerun"},
+  {"node": "RL-N8", "exec_verdict": "NUMBERS_REPORTED_PROVISIONAL_THRESHOLD", "audit": "UPHELD_PRESENTATION_NOTE", "findings": ["AF-6"], "note": "keep orders, drop the single-grid ratio"},
+  {"node": "RL-N9", "exec_verdict": "NUMBERS_REPORTED_PROVISIONAL_THRESHOLD", "audit": "NOT_CONTESTED", "findings": [], "note": "numbers match the records; not rerun"},
+  {"node": "RL-N3", "exec_verdict": "NUMBERS_REPORTED_PROVISIONAL_THRESHOLD", "audit": "UPHELD_CORRECTION_NEEDED", "findings": ["AF-7b", "AF-7c"], "note": "wrong cells named; speed compared at unequal error"},
+  {"node": "RL-N13", "exec_verdict": "KILLED_NEGATIVE", "audit": "MEASUREMENT_INADMISSIBLE", "findings": ["AF-3"], "note": "kill open until a quiet-host re-measurement"},
+  {"node": "RL-N15", "exec_verdict": "NUMBERS_REPORTED_PROVISIONAL_THRESHOLD", "audit": "MEASUREMENT_INADMISSIBLE", "findings": ["AF-3", "AF-7a"], "note": "'kill not triggered' unsupported"}
+ ],
+ "owner_selection": {
+  "verbatim": "다음 코딩 세션용 수정 목록(1, 2, 3, 5, 7)",
+  "selected_findings": ["AF-1", "AF-2", "AF-3", "AF-5", "AF-7"],
+  "recorded_only": ["AF-4", "AF-6"],
+  "plan": "FIX_PLAN.json",
+  "prompt": "CODING_AGENT_PROMPT.txt",
+  "owner_questions": "OWNER_QUESTIONS.md"
+ },
+ "limits": [
+  "RL-N6, RL-N7, RL-N9 and RL-N10 were checked against their records and contract tests, not rerun.",
+  "No timing was measured by this audit.",
+  "The container ran rustc 1.97.0 stable; the verdicts that count for suite, clippy and fmt are the owner host's on 1.94.1.",
+  "The cusp1d experiment records counts, not errors (cusp1d has no reference) and not the budget-exhausted count."
+ ],
+ "evidence_sha256": {
+  "data/cusp1d_as_committed_harness.jsonl": "db242006504b7f1ce1a380a2819127ede03182a76ab866fb36966bdc7cc7f314",
+  "data/cusp1d_recoverable_callback.jsonl": "f08fa5cf521af8cef46515852dac2757c7ed2f886c9784ca25edaa1369b2e3b3",
+  "data/container_test_subset.txt": "7f95415da449c547d270760fc697ef7b73d626958bc14beb1305030a172a4834",
+  "data/host_suite_receipt_0aa5022f.json": "0f1b8186447a8862f9dd45ababf2bf821397c73fc1ad4affdd864d67959657e0",
+  "data/host_audit_progress.log": "a2221c6675b92469b4d74f33614a75990ee684b04e1c9e23c71c5ad9d26b80c5",
+  "data/host_audit_exec.sh": "5d3cf0cd2e2d43e41a9255a5ef0dfb397b6b1937a35d9a4e94aa10df74b56f26",
+  "data/host_lint_summary.json": "8c2848b5dc0ddb2f0a1ac645eed418e62510b73902fd87cc676bfdebad7d0f20",
+  "data/reproductions.json": "0e311df8979f3ff546bba05d81063dbb917fe1c2e8e3b54aee38610335703d08",
+  "data/derived_numbers.json": "56f94c9e7cfcb1eacc1d822e3a13b5dd4a117588facca1660b1f271e10e5a6c5",
+  "benchmarks/referee_20261207/runner/src/bin/cusp1d_audit.rs": "26f1526a46ed4160b1d88418567e471a624d0aedf34d883953bf1086db476532"
+ },
+ "host_side_sha256": {
+  "/home/cosmosapjw/claude-science/.work/audit_suite_receipt.json": "0f1b8186447a8862f9dd45ababf2bf821397c73fc1ad4affdd864d67959657e0",
+  "/home/cosmosapjw/claude-science/.work/audit_progress.log": "a2221c6675b92469b4d74f33614a75990ee684b04e1c9e23c71c5ad9d26b80c5",
+  "/home/cosmosapjw/claude-science/.work/audit_exec.sh": "5d3cf0cd2e2d43e41a9255a5ef0dfb397b6b1937a35d9a4e94aa10df74b56f26"
+ }
+}

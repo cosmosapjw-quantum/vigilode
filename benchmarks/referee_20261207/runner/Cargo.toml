@@ -16,6 +16,12 @@ path = "src/main.rs"
 name = "vr1b_lineage_probe"
 path = "src/bin/vr1b_lineage_probe.rs"
 
+# Audit 2026-12-08 (research/referee_exec_audit_20261208, AF-1): the cusp1d(400) replay of
+# RL-N16 through the facade, with and without the Recoverable callback contract.
+[[bin]]
+name = "cusp1d_audit"
+path = "src/bin/cusp1d_audit.rs"
+
 [dependencies]
 adv_runner = { package = "vigilode-adv-v03-exp2-runner", path = "../../adversarial_v03_exp2/rust_runner" }
 vigilode = { path = "../../../crates/vigilode", features = ["polynomial-events", "structured"] }

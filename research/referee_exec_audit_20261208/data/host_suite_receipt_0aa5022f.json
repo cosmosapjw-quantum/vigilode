@@ -1,0 +1,127 @@
+{
+  "schema": "vigilode.referee-exec-20261207.labeled-suite.v1",
+  "node_id": "RL-N14",
+  "timestamp_utc": "2026-12-07T20:57:20.189464+00:00",
+  "rustc_version": "rustc 1.94.1 (e408947bf 2026-03-25)",
+  "unit_discipline": {
+    "CARGO_BUILD_JOBS": "2",
+    "RUST_TEST_THREADS": "1",
+    "RAYON_NUM_THREADS": "1",
+    "flags": "--locked --release --no-fail-fast"
+  },
+  "host_loadavg": "2.03 1.29 0.89 1/4679 1757206",
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "crates": [
+    {
+      "crate": "rodas5p-krylov",
+      "command": "cargo test --locked -p rodas5p-krylov --release --no-fail-fast",
+      "exit_code": 0,
+      "elapsed_s": 205.09,
+      "passed_groups": 41,
+      "failed_groups": 0,
+      "total_passed": 190,
+      "total_failed": 0,
+      "total_ignored": 0,
+      "failed_tests": [],
+      "compile_errors": []
+    },
+    {
+      "crate": "vigilode",
+      "command": "cargo test --locked -p vigilode --release --no-fail-fast",
+      "exit_code": 0,
+      "elapsed_s": 3739.91,
+      "passed_groups": 151,
+      "failed_groups": 0,
+      "total_passed": 874,
+      "total_failed": 0,
+      "total_ignored": 7,
+      "failed_tests": [],
+      "compile_errors": []
+    },
+    {
+      "crate": "rodas5p-integrators",
+      "command": "cargo test --locked -p rodas5p-integrators --release --no-fail-fast",
+      "exit_code": 101,
+      "elapsed_s": 3018.17,
+      "passed_groups": 340,
+      "failed_groups": 5,
+      "total_passed": 1825,
+      "total_failed": 5,
+      "total_ignored": 80,
+      "failed_tests": [
+        {
+          "crate": "rodas5p-integrators",
+          "binary": "mol_cartesian_contracts",
+          "test": "c1_helmholtz_solution_converges_at_second_order_for_every_boundary"
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "binary": "mol_reaction_contracts",
+          "test": "c7_reaction_diffusion_right_hand_sides_converge_at_second_order"
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "binary": "mol_sphere_contracts",
+          "test": "c2_second_order_away_from_the_poles_and_first_order_pole_rings"
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "binary": "ppsw1_6b_contracts",
+          "test": "g3_protected_sources_are_byte_identical"
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "binary": "ptsw2b_contracts",
+          "test": "h2_protected_sources_are_byte_identical"
+        }
+      ],
+      "compile_errors": []
+    }
+  ],
+  "expected_reds_official_labels": [
+    {
+      "crate": "rodas5p-integrators",
+      "binary": "mol_cartesian_contracts",
+      "test": "c1_helmholtz_solution_converges_at_second_order_for_every_boundary",
+      "label": "MOL_R1_OPEN",
+      "mol_r1_closed_by_epoch_v2": false
+    },
+    {
+      "crate": "rodas5p-integrators",
+      "binary": "mol_reaction_contracts",
+      "test": "c7_reaction_diffusion_right_hand_sides_converge_at_second_order",
+      "label": "MOL_R1_OPEN",
+      "mol_r1_closed_by_epoch_v2": false
+    },
+    {
+      "crate": "rodas5p-integrators",
+      "binary": "mol_sphere_contracts",
+      "test": "c2_second_order_away_from_the_poles_and_first_order_pole_rings",
+      "label": "MOL_R1_OPEN",
+      "mol_r1_closed_by_epoch_v2": false
+    },
+    {
+      "crate": "rodas5p-integrators",
+      "binary": "ppsw1_6b_contracts",
+      "test": "g3_protected_sources_are_byte_identical",
+      "label": "HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V2_20261206"
+    },
+    {
+      "crate": "rodas5p-integrators",
+      "binary": "ptsw2b_contracts",
+      "test": "h2_protected_sources_are_byte_identical",
+      "label": "HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V2_20261206"
+    }
+  ],
+  "unexpected_reds": [],
+  "missing_expected_reds": [],
+  "exact_expected_red_match": true,
+  "status": "PASS"
+}

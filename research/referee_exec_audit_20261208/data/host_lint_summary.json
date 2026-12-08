@@ -1,0 +1,65 @@
+{
+ "schema": "vigilode.referee-exec-audit-20261208.lint-summary.v1",
+ "head": "0aa5022f4c2ddb1e35111a8a971923691c25c816",
+ "host": "cosmosapjw, clone /home/cosmosapjw/claude-science",
+ "toolchain": "rustc 1.94.1 (e408947bf 2026-03-25)",
+ "commands": {
+  "clippy": "nice -n 10 cargo clippy --locked -p <crate> --all-targets --release --no-deps -- -D warnings",
+  "fmt": "cargo fmt -p <crate> -- --check",
+  "script": "data/host_audit_exec.sh"
+ },
+ "raw_logs_sha256_not_committed": {
+  "audit_clippy_vigilode.log": "d442bf281ab6a0bbd59cf525f9d762f3306b0050c2207f5d7a2c128777dd22db",
+  "audit_clippy_rodas5p-krylov.log": "8c84b93993545d96e4cc053f4e95ccced044f9ca8d71224e278643eff490cd95",
+  "audit_clippy_rodas5p-integrators.log": "e007132744f9a5a7fbf703950d8afce4f24820c5373ea2a15ccedaa18f91bfc1",
+  "audit_fmt_vigilode.log": "6f2c5285b8a8b75991ee8fa29ee4e43ef0b79ec8d3719511a73a53e7b1591e3c",
+  "clippy_int_pinned.log (baseline, see below)": "a6989dfddfd0f619479d1143ac7a33e6a704c14aa53d5e22e37c5e48270ccfeb"
+ },
+ "clippy": {
+  "vigilode": {"exit": 0, "errors": 0},
+  "rodas5p-krylov": {"exit": 0, "errors": 0},
+  "rodas5p-integrators": {
+   "exit": 101,
+   "errors_lib": 94,
+   "note_on_progress_log": "the progress log's errors=96 is grep -c '^error' and also counts the two 'could not compile ... due to 94 previous errors' lines",
+   "baseline": {
+    "errors_lib": 84,
+    "log_written": "2026-12-07T17:15:25+09:00, same clone, same toolchain",
+    "clone_head_at_that_time": "6cbc2788e7975228a86835b4252b83546630dccd (reflog: HEAD moved there 16:47:46 and away 17:18:32)",
+    "same_sources_as_exec_base": "git diff 6cbc2788 1767df2f -- crates/rodas5p-integrators crates/rodas5p-core crates/rodas5p-krylov is empty",
+    "comparison": "the multiset of (file, message) of the 84 baseline errors is contained in the 94 at head; nothing in the baseline is missing at head"
+   },
+   "new_at_head": {
+    "count": 10,
+    "file": "crates/rodas5p-integrators/src/stage_clients/sparse_bdf_reuse.rs",
+    "file_added_by": "3a49057f referee-exec(RL-N3): opt-in variable-order sparse BDF with Jacobian and LU reuse (absent at 1767df2f)",
+    "items": [
+     {"line": 417, "col": 22, "lint": "clippy::needless_range_loop", "message": "the loop variable `m` is used to index `tau`"},
+     {"line": 421, "col": 22, "lint": "clippy::needless_range_loop", "message": "the loop variable `m` is only used to index `tau`"},
+     {"line": 436, "col": 26, "lint": "clippy::needless_range_loop", "message": "the loop variable `i` is used to index `hj`"},
+     {"line": 442, "col": 34, "lint": "clippy::int_plus_one", "message": "unnecessary `>= y + 1` or `x - 1 >=`"},
+     {"line": 461, "col": 30, "lint": "clippy::needless_range_loop", "message": "the loop variable `i` is used to index `hj`"},
+     {"line": 617, "col": 23, "lint": "clippy::int_plus_one", "message": "unnecessary `>= y + 1` or `x - 1 >=`"},
+     {"line": 702, "col": 16, "lint": "clippy::int_plus_one", "message": "unnecessary `>= y + 1` or `x - 1 >=`"},
+     {"line": 709, "col": 26, "lint": "clippy::needless_range_loop", "message": "the loop variable `r` is used to index `dd_norms`"},
+     {"line": 723, "col": 29, "lint": "clippy::int_plus_one", "message": "unnecessary `>= y + 1` or `x - 1 >=`"},
+     {"line": 766, "col": 16, "lint": "clippy::manual_range_contains", "message": "manual `!Range::contains` implementation"}
+    ]
+   },
+   "files_changed_by_exec_with_preexisting_lints": {
+    "crates/rodas5p-integrators/src/rodas5p_fast.rs": "5 errors at head, the same 5 (file, message) pairs as in the baseline"
+   }
+  }
+ },
+ "fmt": {
+  "vigilode": {
+   "exit": 1,
+   "diffs": [
+    {"file": "crates/vigilode/tests/rl_n15_peer_stage_parallel_contracts.rs", "line": 39, "change": "join `let err = PeerOde::solve_matrix_free(&p_jvp, (0.0, 0.2), &y0, &mf, CapabilitySet::NONE).unwrap_err();` as rustfmt lays it out"},
+    {"file": "crates/vigilode/tests/rl_n15_peer_stage_parallel_contracts.rs", "line": 58, "change": "join `let err_fd = PeerOde::solve_matrix_free(&p_fd, (0.0, 0.2), &[1.0, 1.0], &mf, all_caps).unwrap_err();` as rustfmt lays it out"}
+   ]
+  },
+  "rodas5p-krylov": {"exit": 0},
+  "rodas5p-integrators": {"exit": 0}
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "schema": "vigilode.referee-exec-audit-20261208.reproductions.v1",
+ "head": "0aa5022f4c2ddb1e35111a8a971923691c25c816",
+ "items": [
+  {
+   "id": "REP-RL-N16",
+   "what": "RL-N16 stage-target evaluation rerun from the committed binary",
+   "where": "container, rustc 1.97.0 (2d8144b78 2026-07-07) via RUSTUP_TOOLCHAIN=stable, profile measurement",
+   "command": "rl_n16_stage_eval docs/vigilode_vr1b_adaptive_krylov_20261129/REFERENCES.json <copy of spec_fixtures.json, sha256 26c788ed94c721374563574ff4259628f31831cd3ed61bc52ddec10460c72a9a> <scratch output>",
+   "finished": "2026-12-08T04:18:51+09:00",
+   "stdout": "RL-N16 complete: b02_ok=true, wrote /tmp/rl2/rl_n16_rerun_summary.json",
+   "output_sha256": "87af3586a093650a9710ac621fc268897e307985723f27659cf233c2947132c8",
+   "committed_file": "research/referee_exec_20261207/RL-N16/STAGE_EVAL_SUMMARY.json",
+   "committed_sha256": "87af3586a093650a9710ac621fc268897e307985723f27659cf233c2947132c8",
+   "result": "byte-identical; the cusp1d failure of RL_N2_REG is therefore a property of the committed harness, not of the run (see AUDIT.json AF-1)"
+  },
+  {
+   "id": "REP-RL-N11",
+   "what": "mass-gate verdict recomputed by the committed, hash-frozen verdict script over the committed confirmatory rows",
+   "where": "container, python3, scratch output",
+   "command": "python3 -B research/referee_exec_20261207/prereg/verdict_mass_gate.py --prereg research/referee_exec_20261207/prereg/MASS_FAST_PROMOTION_GATE.json --runs research/referee_exec_20261207/prereg/confirmatory/CONFIRMATORY_RUNS.jsonl --output <scratch>",
+   "output_sha256": "899859f438f23b1fd9689ade435ffffe17c069d3b5dea16fa02919b1bc7dcfcb",
+   "committed_file": "research/referee_exec_20261207/prereg/VERDICT.json",
+   "committed_sha256": "899859f438f23b1fd9689ade435ffffe17c069d3b5dea16fa02919b1bc7dcfcb",
+   "result": "byte-identical: overall FAIL; G-MF-5 FAIL (CM4b n=256: 7 requests, 1,579,048 B, the maximum over 9 steady intervals); G-MF-4 INCONCLUSIVE; all other items PASS",
+   "rerun_by": "verify_audit.py (into a temporary directory)"
+  },
+  {
+   "id": "REP-RL-N2",
+   "what": "VR1-B summary of the registered matrix-free route recomputed from the committed rows",
+   "command": "verify_audit.py, check rl_n2_summary_recomputed",
+   "committed_file": "research/referee_exec_20261207/RL-N2/VR1B_REGISTERED_MF.jsonl",
+   "result": "2 cells above 1.5x the dense twin (nonnormal@1e-9 2.18x, stiff@1e-9 24.79x), the same cells as P1 (2.18x, 22.28x); 0 cells above 3x P1; max error/P1 1.1299; JVPs 163,999 against P1 164,026"
+  },
+  {
+   "id": "REP-SUITE",
+   "what": "full labelled suite at head on the pinned toolchain under the unit discipline",
+   "where": "owner host cosmosapjw, rustc 1.94.1, clone /home/cosmosapjw/claude-science, 2026-12-08 04:01-05:57 +09:00",
+   "command": "data/host_audit_exec.sh (last step: research/referee_exec_20261207/scripts/run_labeled_suite.py --output ...)",
+   "receipt": "data/host_suite_receipt_0aa5022f.json",
+   "receipt_note": "node_id RL-N14 inside the receipt is a constant of run_labeled_suite.py; this receipt is the audit's run at 0aa5022f, not RL-N14's run",
+   "result": "PASS, exact expected-red match: krylov 190 passed; vigilode 874 passed, 7 ignored; integrators 1,825 passed, 5 failed (the five labelled reds), 80 ignored"
+  },
+  {
+   "id": "REP-SUBSET",
+   "what": "23 targeted test binaries of the exec run (new contracts and their neighbours)",
+   "where": "container, rustc 1.97.0 stable, RUST_TEST_THREADS=1",
+   "receipt": "data/container_test_subset.txt",
+   "result": "151 passed, 0 failed, 5 ignored; the 5 ignores predate the exec run (alg01_coupled_stage_target 4, stage_clients_krylov_contracts 1)"
+  }
+ ]
+}
