@@ -91,6 +91,69 @@
         "research/referee_exec_fix_20261208/AF-2/LINEAGE_DECISION_SUMMARY.json"
       ],
       "claim_status": "N"
+    },
+    {
+      "id": "CORR-AUDIT-ADVR2-GATE-CITATION",
+      "item": "ADV_R2_POST_OQ7",
+      "target": {
+        "file": "research/referee_exec_fix_20261208/ADV_R2_POST_OQ7/MASS_DAE_CROSS_SOLVER_DETERMINISTIC.json",
+        "claim_id": "work_savings_note"
+      },
+      "original": "1-ULP rounding shifts produce +0.22% attempts (1.00219x <= 1.05x G-MF-3) and +0.14% RHS evals (1.00141x <= 1.02x G-MF-4)",
+      "correction": "Misattributed gate bounds and unverified mechanism. The frozen PREREG-AF5-MASS-FAST-DEFAULT-R3 sets G-MF-3 = attempts ratio <= 1.2 and G-MF-4 = WorkModel V2 fast/seq IR <= 1.05; neither defines a 1.05 attempts cap or a 1.02 raw-counter cap. The 1.05/1.02 bounds applied in run_post_oq7_r2_deterministic.py are ad hoc and stricter than the gate, so the PASS on E3@1e-10 (attempts 1.00219x, RHS 1.00141x, linear solves 1.00219x) still holds under the frozen caps. The \"1-ULP rounding\" mechanism is not demonstrated: on E3@1e-10 the fast route takes 311 rejected steps vs 221 (+41%) and on E3@1e-8 155 vs 156, i.e. a trajectory-level behavioural difference on a REFERENCE_DISPUTED case.",
+      "evidence": [
+        "research/referee_exec_fix_20261208/AUDIT_PUB_PROD_20261208/ADVERSARIAL_READINESS_AUDIT_KO.md",
+        "research/referee_exec_fix_20261208/AF-5/prereg_r3/MASS_FAST_PROMOTION_GATE_R3.json",
+        "research/referee_exec_fix_20261208/ADV_R2_POST_OQ7/MASS_DAE_CROSS_SOLVER_DETERMINISTIC.json"
+      ],
+      "claim_status": "T"
+    },
+    {
+      "id": "CORR-AUDIT-ADVR2-POSTHOC-CRITERIA",
+      "item": "ADV_R2_POST_OQ7",
+      "target": {
+        "file": "research/referee_exec_fix_20261208/RUN.json",
+        "claim_id": "post_oq7_adversarial_r2.summary"
+      },
+      "original": "\"all_12_cells_within_g_mf_3_4_work_bounds\": true",
+      "correction": "Post-hoc acceptance criteria. The ADV_R2_POST_OQ7 pass criteria were changed twice after observing results: (1) the planned per-cell vigilode_reg_mass_fast hot-loop 0/0 allocation assertion failed because rust_bench_alloc measures end-to-end dense-output allocations, and was replaced by strict end-to-end reduction vs default; (2) the planned strict fast<=default counter assertion failed on E3@1e-10 and was replaced by ratio bounds. Only the final criteria were committed. These summary flags are descriptive post-hoc diagnostics, not pre-registered tests; the pre-registered evidence remains AF-5/prereg_r3/VERDICT_R3.json.",
+      "evidence": [
+        "research/referee_exec_fix_20261208/AUDIT_PUB_PROD_20261208/ADVERSARIAL_READINESS_AUDIT_KO.md",
+        "research/referee_exec_fix_20261208/ADV_R2_POST_OQ7/run_post_oq7_r2_deterministic.py"
+      ],
+      "claim_status": "N"
+    },
+    {
+      "id": "CORR-AUDIT-CONCISE-BUSY-RATIOS",
+      "item": "CONCISE_CROSS_SOLVER_BENCH_20261208",
+      "target": {
+        "file": "research/referee_exec_fix_20261208/CONCISE_CROSS_SOLVER_BENCH_20261208/CONCISE_CROSS_SOLVER_REPORT_KO.md",
+        "claim_id": "section2_provisional_ratios"
+      },
+      "original": "C3@1e-6 vs vigilode_rodas5p_dense: 6.67x (awaiting OQ-5 quiet window)",
+      "correction": "Inadmissible timing evidence. The section-2 provisional same-process ratios come from RL-N1 (0/14 cells Q8-quotable, 0/14 R1-quiet, pass load_1m 17.1-27.7) and AF-5 Attempt 3 (load_1m 39.02, timing registry Hold). They carry no evidential weight for speed and must not be combined with 2026-12-06 quiet-host baselines; the chat-only extrapolation \"C3 ~2-3 ms\" is withdrawn.",
+      "evidence": [
+        "research/referee_exec_fix_20261208/AUDIT_PUB_PROD_20261208/ADVERSARIAL_READINESS_AUDIT_KO.md",
+        "research/referee_exec_20261207/RL-N1/RL_N1_FOLLOWUP_RESULTS.json",
+        "research/referee_exec_fix_20261208/AF-5/prereg_r3/VERDICT_R3.json"
+      ],
+      "claim_status": "N"
+    },
+    {
+      "id": "CORR-AUDIT-CONCISE-SAME-RTOL",
+      "item": "CONCISE_CROSS_SOLVER_BENCH_20261208",
+      "target": {
+        "file": "research/referee_exec_fix_20261208/CONCISE_CROSS_SOLVER_BENCH_20261208/CONCISE_CROSS_SOLVER_REPORT_KO.md",
+        "claim_id": "section3_strength_1"
+      },
+      "original": "로 전 12개 arm 중 최속",
+      "correction": "Same-rtol, not matched-error. The A1 \"fastest of 12 arms\" statement compares 2026-12-06 quiet-host medians at a common rtol=1e-6 where errors differ (julia_rodas5p_dense 2.98e-8 vs vigilode_rodas5p_dense 4.31e-7). The admissible statement is the 2026-12-06 Lens B matched-target result (A1 1e-6: 0.220 ms vs julia_rodas5p_dense 0.292 ms, 0.75x), timing_authority diagnostic_only, with the R2 model-cost confound (A1 native RHS ratio 11.47x) disclosed.",
+      "evidence": [
+        "research/referee_exec_fix_20261208/AUDIT_PUB_PROD_20261208/ADVERSARIAL_READINESS_AUDIT_KO.md",
+        "research/vigilode_release/20261206_adversarial_bench/REPORT_KO.md",
+        "research/vigilode_release/20261207_adversarial_r2/MODEL_COST_TABLE.json"
+      ],
+      "claim_status": "N"
     }
   ]
 }
