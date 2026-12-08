@@ -475,6 +475,31 @@ def main():
                 qt_adv.get("overall_status"),
             )
 
+    concise = run_doc.get("concise_cross_solver_bench_20261208")
+    if isinstance(concise, dict):
+        check("concise_cross_solver_bench_20261208 governance unchanged", concise.get("governance") == GOVERNANCE)
+        for rel_path, expected_sha in concise.get("data_files", {}).items():
+            fpath = ROOT / rel_path
+            actual_sha = sha256_file(fpath) if fpath.is_file() else None
+            check(f"concise_cross_solver_bench sha256 {rel_path}", actual_sha == expected_sha, actual_sha or "missing")
+
+        cs_path = HERE / "CONCISE_CROSS_SOLVER_BENCH_20261208/CONCISE_CROSS_SOLVER_SUMMARY.json"
+        if cs_path.is_file():
+            cs = json.loads(cs_path.read_text())
+            css = cs.get("summary", {})
+            non_conflation_ok = (cs.get("live_quiet_timing_admitted") is True) or (
+                cs.get("busy_host_wall_clock_ranking_claimed") is False
+            )
+            check(
+                "concise_cross_solver_bench valid, 10 cases, all VigilODE arms COMPLETE_OK, E4 9/9 events, no busy-host wall claims",
+                cs.get("governance") == GOVERNANCE
+                and non_conflation_ok
+                and css.get("total_cases") == 10
+                and css.get("all_vigilode_arms_complete_ok") is True
+                and css.get("e4_vigilode_9_of_9_events_ok") is True,
+                css,
+            )
+
     failed = [c for c in checks if not c["ok"]]
     out = {
         "schema": "vigilode.referee-exec-fix-20261208.verify.v1",
