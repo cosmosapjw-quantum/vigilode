@@ -1,0 +1,40 @@
+{
+  "schema": "vigilode.referee-exec-fix-20261208.af5-synthetic-exclusions.v1",
+  "unit": "VIGILODE-REFEREE-EXEC-FIX-20261208",
+  "item": "AF-5a",
+  "purpose": "Every synthetic problem and seeded random pencil used to test MassDenseLuClient zero-allocation and bit-identity at n in {65, 128, 256}. Any future confirmatory mass-promotion corpus MUST exclude all problems, formulas, and seeds listed here.",
+  "dimensions": [65, 128, 256],
+  "prng_seed_hex": "0xAF50202612080001",
+  "prng_algorithm": "SplitMix64",
+  "synthetic_integrations": [
+    {
+      "id": "syn_diag_dae_n",
+      "dimensions": [65, 128, 256],
+      "mass": "Singular diagonal M = diag(1.0, ..., 1.0, 0.0)",
+      "rhs": "1D coupled nonlinear RC/diffusion chain with dx = 1/(n-1), diff = 0.04/dx^2, reaction -0.5*y_i*(1 + 0.2*y_i), algebraic tail row f_{n-1} = y_{n-1} - 0.5*(y_0 + y_{n-2})",
+      "span": [0.0, 0.25],
+      "rtol": 1e-6,
+      "atol": 1e-8,
+      "h0": 1e-3,
+      "not_a_cm_instance": true
+    },
+    {
+      "id": "syn_dense_dae_n",
+      "dimensions": [65, 128, 256],
+      "mass": "Singular dense tridiagonal-overlap mass M_{ii}=2.0, M_{i,i+-1}=0.25 for 0 <= i < n-1, row/col n-1 = 0.0",
+      "rhs": "1D coupled diffusion-reaction chain with algebraic tail row f_{n-1} = y_{n-1} - 0.35*y_0 - 0.65*y_{n-2}",
+      "span": [0.0, 0.25],
+      "rtol": 1e-6,
+      "atol": 1e-8,
+      "h0": 1e-3,
+      "not_a_cm_instance": true
+    }
+  ],
+  "random_pencils": {
+    "seed_hex": "0xAF50202612080001",
+    "dimensions": [65, 128, 256],
+    "mass_modes": ["diagonal", "dense"],
+    "cycles": 12,
+    "inv_h_gamma_formula": "4.0 * (1.0 + 0.37 * k) for k in 0..12"
+  }
+}

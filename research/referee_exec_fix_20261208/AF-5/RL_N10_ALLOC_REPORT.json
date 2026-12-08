@@ -1,0 +1,108 @@
+{
+  "item": "AF-5d",
+  "note": "Diagnostic hot-loop allocation report for unmodified RL-N10 banded and sparse mass clients over 12 prewarmed linearize+factor+solve_in_place cycles (no RL-N10 code edited).",
+  "rows": [
+    {
+      "client": "BandedTightStageLu",
+      "cycles": 12,
+      "n": 128,
+      "per_cycle_bytes": 0.0,
+      "per_cycle_requests": 0.0,
+      "total_alloc_bytes": 0,
+      "total_alloc_requests": 0,
+      "variant": "StageMass::Banded"
+    },
+    {
+      "client": "BandedTwoWayStageLu",
+      "cycles": 12,
+      "n": 128,
+      "per_cycle_bytes": 0.0,
+      "per_cycle_requests": 0.0,
+      "total_alloc_bytes": 0,
+      "total_alloc_requests": 0,
+      "variant": "Serial+StageMass::Banded"
+    },
+    {
+      "client": "BandedTwoWayStageLu",
+      "cycles": 12,
+      "n": 128,
+      "per_cycle_bytes": 0.0,
+      "per_cycle_requests": 0.0,
+      "total_alloc_bytes": 0,
+      "total_alloc_requests": 0,
+      "variant": "Join+StageMass::Banded"
+    },
+    {
+      "client": "SparseLuStageClient",
+      "cycles": 12,
+      "n": 128,
+      "per_cycle_bytes": 0.0,
+      "per_cycle_requests": 0.0,
+      "total_alloc_bytes": 0,
+      "total_alloc_requests": 0,
+      "variant": "Simplicial+StageMass::SparseCsc"
+    },
+    {
+      "client": "SparseLuStageClient",
+      "cycles": 12,
+      "n": 128,
+      "per_cycle_bytes": 991.0,
+      "per_cycle_requests": 22.0,
+      "total_alloc_bytes": 11892,
+      "total_alloc_requests": 264,
+      "variant": "Supernodal+StageMass::SparseCsc"
+    },
+    {
+      "client": "BandedTightStageLu",
+      "cycles": 12,
+      "n": 256,
+      "per_cycle_bytes": 0.0,
+      "per_cycle_requests": 0.0,
+      "total_alloc_bytes": 0,
+      "total_alloc_requests": 0,
+      "variant": "StageMass::Banded"
+    },
+    {
+      "client": "BandedTwoWayStageLu",
+      "cycles": 12,
+      "n": 256,
+      "per_cycle_bytes": 0.0,
+      "per_cycle_requests": 0.0,
+      "total_alloc_bytes": 0,
+      "total_alloc_requests": 0,
+      "variant": "Serial+StageMass::Banded"
+    },
+    {
+      "client": "BandedTwoWayStageLu",
+      "cycles": 12,
+      "n": 256,
+      "per_cycle_bytes": 126.66666666666667,
+      "per_cycle_requests": 0.08333333333333333,
+      "total_alloc_bytes": 1520,
+      "total_alloc_requests": 1,
+      "variant": "Join+StageMass::Banded"
+    },
+    {
+      "client": "SparseLuStageClient",
+      "cycles": 12,
+      "n": 256,
+      "per_cycle_bytes": 0.0,
+      "per_cycle_requests": 0.0,
+      "total_alloc_bytes": 0,
+      "total_alloc_requests": 0,
+      "variant": "Simplicial+StageMass::SparseCsc"
+    },
+    {
+      "client": "SparseLuStageClient",
+      "cycles": 12,
+      "n": 256,
+      "per_cycle_bytes": 2023.0,
+      "per_cycle_requests": 46.0,
+      "total_alloc_bytes": 24276,
+      "total_alloc_requests": 552,
+      "variant": "Supernodal+StageMass::SparseCsc"
+    }
+  ],
+  "schema": "vigilode.referee-exec-fix-20261208.af5-rln10-alloc-report.v1",
+  "unit": "VIGILODE-REFEREE-EXEC-FIX-20261208"
+}

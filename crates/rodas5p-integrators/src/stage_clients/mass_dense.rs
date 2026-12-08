@@ -30,14 +30,18 @@
 //!
 //! Scope: a dense Jacobian provider ([`OdeProblem::dense_jacobian_into`]),
 //! index at most one (the pencil `M/(h gamma) - J` must be nonsingular for the
-//! steps taken), consistent initial values. Allocation: every buffer is
-//! allocated in [`MassDenseLuClient::new`]; orders above
-//! [`RODAS5P_FAST_SMALL_LU_MAX`] factor through faer and allocate per
-//! factorization as the protected dense driver does.
+//! steps taken), consistent initial values. Allocation: every buffer —
+//! including the `faer` LU matrix, permutation vectors, aligned RHS buffer,
+//! and factorization/solve scratch for orders above
+//! [`RODAS5P_FAST_SMALL_LU_MAX`] — is allocated in [`MassDenseLuClient::new`],
+//! so [`StageLinearSystem::factor`] and [`StageLinearSystem::solve_in_place`]
+//! perform zero heap allocations for every order `n`.
 
-use rodas5p_core::{
-    CoreError, CoreResult, DenseMatrix, LuFactorization, LuSolveWorkspace, WorkCounters,
-};
+use faer::dyn_stack::{MemBuffer, MemStack};
+use faer::linalg::lu::partial_pivoting::{factor as faer_lu_factor, solve as faer_lu_solve};
+use faer::perm::PermRef;
+use faer::{Conj, Mat, Par};
+use rodas5p_core::{CoreError, CoreResult, DenseMatrix, WorkCounters};
 
 use crate::{OdeProblem, RODAS5P_FAST_SMALL_LU_MAX, StageLinearSystem, lu_research};
 
@@ -359,6 +363,121 @@ impl MassStore {
     }
 }
 
+/// Preallocated in-place partial-pivoting LU storage for `n > RODAS5P_FAST_SMALL_LU_MAX`.
+/// Uses the same faer algorithm, parallelism setting (`faer::get_global_parallelism()`),
+/// and parameters as `LuFactorization::new` / `LuFactorization::solve_in_place_with_workspace`.
+struct FaerInPlaceLu {
+    par: Par,
+    lu: Mat<f64>,
+    perm_forward: Vec<usize>,
+    perm_inverse: Vec<usize>,
+    factor_scratch: MemBuffer,
+    rhs: Mat<f64>,
+    solve_scratch: MemBuffer,
+    factored: bool,
+}
+
+impl FaerInPlaceLu {
+    fn new(n: usize) -> Self {
+        let par = faer::get_global_parallelism();
+        let factor_req =
+            faer_lu_factor::lu_in_place_scratch::<usize, f64>(n, n, par, Default::default());
+        let solve_req = faer_lu_solve::solve_in_place_scratch::<usize, f64>(n, 1, par);
+        Self {
+            par,
+            lu: Mat::zeros(n, n),
+            perm_forward: vec![0; n],
+            perm_inverse: vec![0; n],
+            factor_scratch: MemBuffer::new(factor_req),
+            rhs: Mat::zeros(n, 1),
+            solve_scratch: MemBuffer::new(solve_req),
+            factored: false,
+        }
+    }
+
+    fn assemble_and_factor(
+        &mut self,
+        n: usize,
+        mass: &MassStore,
+        jacobian: &DenseMatrix,
+        inv_h_gamma: f64,
+    ) {
+        self.factored = false;
+        let jac = jacobian.as_slice();
+        match mass {
+            MassStore::Diagonal(d) => {
+                for (j, &diag_m) in d.iter().enumerate() {
+                    let col = self.lu.col_as_slice_mut(j);
+                    for (i, w_ij) in col.iter_mut().enumerate() {
+                        *w_ij = -jac[i * n + j];
+                    }
+                    col[j] += diag_m * inv_h_gamma;
+                }
+            }
+            MassStore::Dense(m) => {
+                for j in 0..n {
+                    let col = self.lu.col_as_slice_mut(j);
+                    for (i, w_ij) in col.iter_mut().enumerate() {
+                        let idx = i * n + j;
+                        *w_ij = m[idx] * inv_h_gamma - jac[idx];
+                    }
+                }
+            }
+            MassStore::Banded { .. } | MassStore::SparseCsc { .. } => {
+                unreachable!("MassDenseLuClient stores Diagonal or Dense mass only");
+            }
+        }
+        faer_lu_factor::lu_in_place(
+            self.lu.as_mut(),
+            &mut self.perm_forward,
+            &mut self.perm_inverse,
+            self.par,
+            MemStack::new(&mut self.factor_scratch),
+            Default::default(),
+        );
+        self.factored = true;
+    }
+
+    fn solve_in_place(&mut self, n: usize, b: &mut [f64]) -> CoreResult<()> {
+        if !self.factored {
+            return Err(not_factored());
+        }
+        if !b.iter().all(|x| x.is_finite()) {
+            return Err(CoreError::NonFinite("LU RHS contains NaN/Inf".into()));
+        }
+        self.rhs.col_as_slice_mut(0).copy_from_slice(b);
+        let perm = PermRef::new_checked(&self.perm_forward, &self.perm_inverse, n);
+        faer_lu_solve::solve_in_place_with_conj(
+            self.lu.as_ref(),
+            self.lu.as_ref(),
+            perm,
+            Conj::No,
+            self.rhs.as_mut(),
+            self.par,
+            MemStack::new(&mut self.solve_scratch),
+        );
+        b.copy_from_slice(self.rhs.col_as_slice(0));
+        if b.iter().all(|v| v.is_finite()) {
+            Ok(())
+        } else {
+            Err(CoreError::LinearSolve("LU produced NaN/Inf".into()))
+        }
+    }
+
+    fn factor_bits(&self, n: usize) -> Option<(Vec<u64>, Vec<usize>, Vec<usize>)> {
+        if !self.factored {
+            return None;
+        }
+        let mut bits = Vec::with_capacity(n * n);
+        for i in 0..n {
+            for j in 0..n {
+                bits.push(self.lu[(i, j)].to_bits());
+            }
+        }
+        Some((bits, self.perm_forward.clone(), self.perm_inverse.clone()))
+    }
+}
+
 /// The dense Jacobian, `W = M/(h gamma) - J` and its LU for a constant mass
 /// matrix. See the module documentation.
 pub struct MassDenseLuClient {
@@ -366,15 +485,14 @@ pub struct MassDenseLuClient {
     mass: MassStore,
     /// The Jacobian at the last linearized state.
     jacobian: DenseMatrix,
-    /// Row-major `W`; for small orders its in-place factors.
+    /// Row-major `W` and in-place factors for small orders (`n <= RODAS5P_FAST_SMALL_LU_MAX`).
     w: DenseMatrix,
     pivots: Vec<usize>,
     row_end: Vec<usize>,
     l_start: Vec<usize>,
     in_place: bool,
     in_place_factored: bool,
-    faer_lu: Option<LuFactorization>,
-    faer_solve_workspace: Option<LuSolveWorkspace>,
+    faer_in_place: Option<FaerInPlaceLu>,
 }
 
 impl MassDenseLuClient {
@@ -414,14 +532,13 @@ impl MassDenseLuClient {
             n,
             mass: store,
             jacobian: DenseMatrix::zeros(n, n),
-            w: DenseMatrix::zeros(n, n),
+            w: DenseMatrix::zeros(extents, extents),
             pivots: vec![0; extents],
             row_end: vec![0; extents],
             l_start: vec![n; extents],
             in_place,
             in_place_factored: false,
-            faer_lu: None,
-            faer_solve_workspace: (!in_place).then(|| LuSolveWorkspace::new(n)),
+            faer_in_place: (!in_place).then(|| FaerInPlaceLu::new(n)),
         })
     }
 
@@ -433,6 +550,18 @@ impl MassDenseLuClient {
     /// The Jacobian at the last linearized state (zero before the first).
     pub fn jacobian(&self) -> &DenseMatrix {
         &self.jacobian
+    }
+
+    /// Read-only snapshot of the faer `L\U` factor bits (row-major `u64` IEEE-754
+    /// representation) and row permutations for `n > RODAS5P_FAST_SMALL_LU_MAX`.
+    /// Returns `None` for small in-place orders or before the first factorization.
+    pub fn faer_factor_bits(&self) -> Option<(Vec<u64>, Vec<usize>, Vec<usize>)> {
+        if self.in_place {
+            return None;
+        }
+        self.faer_in_place
+            .as_ref()
+            .and_then(|lu| lu.factor_bits(self.n))
     }
 }
 
@@ -463,27 +592,27 @@ impl StageLinearSystem for MassDenseLuClient {
     fn factor(&mut self, inv_h_gamma: f64, counters: &mut WorkCounters) -> CoreResult<()> {
         let n = self.n;
         self.in_place_factored = false;
-        let target = self.w.as_mut_slice();
-        match &self.mass {
-            MassStore::Diagonal(d) => {
-                for (w, j) in target.iter_mut().zip(self.jacobian.as_slice()) {
-                    *w = -j;
-                }
-                for (i, m) in d.iter().enumerate() {
-                    target[i * n + i] += m * inv_h_gamma;
-                }
-            }
-            MassStore::Dense(m) => {
-                for ((w, j), mass) in target.iter_mut().zip(self.jacobian.as_slice()).zip(m) {
-                    *w = mass * inv_h_gamma - j;
-                }
-            }
-            MassStore::Banded { .. } | MassStore::SparseCsc { .. } => {
-                unreachable!("MassDenseLuClient stores Diagonal or Dense mass only");
-            }
-        }
         counters.direct_factorizations += 1;
         if self.in_place {
+            let target = self.w.as_mut_slice();
+            match &self.mass {
+                MassStore::Diagonal(d) => {
+                    for (w, j) in target.iter_mut().zip(self.jacobian.as_slice()) {
+                        *w = -j;
+                    }
+                    for (i, m) in d.iter().enumerate() {
+                        target[i * n + i] += m * inv_h_gamma;
+                    }
+                }
+                MassStore::Dense(m) => {
+                    for ((w, j), mass) in target.iter_mut().zip(self.jacobian.as_slice()).zip(m) {
+                        *w = mass * inv_h_gamma - j;
+                    }
+                }
+                MassStore::Banded { .. } | MassStore::SparseCsc { .. } => {
+                    unreachable!("MassDenseLuClient stores Diagonal or Dense mass only");
+                }
+            }
             for (i, row) in target.chunks_exact(n).enumerate() {
                 let last = row.iter().rposition(|v| *v != 0.0).unwrap_or(0);
                 self.row_end[i] = last.max(i);
@@ -497,8 +626,8 @@ impl StageLinearSystem for MassDenseLuClient {
                 &mut self.l_start,
             )?;
             self.in_place_factored = true;
-        } else {
-            self.faer_lu = Some(LuFactorization::new(&self.w)?);
+        } else if let Some(faer) = self.faer_in_place.as_mut() {
+            faer.assemble_and_factor(n, &self.mass, &self.jacobian, inv_h_gamma);
         }
         Ok(())
     }
@@ -524,12 +653,10 @@ impl StageLinearSystem for MassDenseLuClient {
             );
             Ok(())
         } else {
-            let (Some(lu), Some(workspace)) =
-                (self.faer_lu.as_ref(), self.faer_solve_workspace.as_mut())
-            else {
+            let Some(faer) = self.faer_in_place.as_mut() else {
                 return Err(not_factored());
             };
-            lu.solve_in_place_with_workspace(b, workspace)
+            faer.solve_in_place(self.n, b)
         }
     }
 

@@ -298,6 +298,24 @@ impl LuFactorization {
         self.n
     }
 
+    /// Read-only snapshot of the packed `L\U` factor entries (row-major IEEE-754 `u64`
+    /// bits: `L[(i, j)]` for `i > j`, `U[(i, j)]` for `i <= j`) and the forward/inverse
+    /// row permutation arrays. Does not alter factorization or solve behaviour.
+    pub fn combined_lu_and_perm(&self) -> (Vec<u64>, Vec<usize>, Vec<usize>) {
+        let n = self.n;
+        let l = self.lu.L();
+        let u = self.lu.U();
+        let mut bits = Vec::with_capacity(n * n);
+        for i in 0..n {
+            for j in 0..n {
+                let v = if i > j { l[(i, j)] } else { u[(i, j)] };
+                bits.push(v.to_bits());
+            }
+        }
+        let (fwd, inv) = self.lu.P().arrays();
+        (bits, fwd.to_vec(), inv.to_vec())
+    }
+
     /// Solve in the caller's RHS buffer using reusable permutation scratch.
     /// This calls the same faer permutation and triangular kernels as `solve`;
     /// The retained faer RHS has the same layout as the old fresh `Mat`, so
