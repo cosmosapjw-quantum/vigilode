@@ -1,0 +1,162 @@
+{
+  "schema": "vigilode.referee-exec-fix-20261208.promotion-gate.v2",
+  "id": "PREREG-AF5-MASS-FAST-DEFAULT-R2-20261208",
+  "status": "FROZEN",
+  "frozen_at_kst": "2026-12-08T12:05:00+09:00",
+  "unit": "VIGILODE-REFEREE-EXEC-FIX-20261208",
+  "owner_decisions_ref": "research/referee_exec_fix_20261208/OWNER_DECISIONS_20261208_FOLLOWUP.json",
+  "supersedes_attempt": "research/referee_exec_20261207/RL-N18/ (FAIL on G-MF-5 at CM4b n=256; INCONCLUSIVE on G-MF-4 under Q5)",
+  "text": "research/referee_exec_fix_20261208/AF-5/prereg_r2/MASS_FAST_PROMOTION_GATE_R2.md",
+  "confirmatory_dir_absent_at_freeze": true,
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "standing_rule_applied": "A BLOCKER or MAJOR finding of an independent review that bears on an owner approval goes back to the owner before any holdout or confirmatory corpus is generated or read.",
+  "candidate_change": "For a problem with a constant mass matrix that the fast mass route admits (explicit or finite-difference Jacobian, no events, no shift-h/2 interior control), Rodas5p::solve runs the fast client driver with MassDenseLuClient (preallocated FaerInPlaceLu above n=64 per AF-5) instead of the sequential driver. Every other request is unchanged.",
+  "decision_this_gate_informs": "an owner decision on the default mass route; a PASS qualifies correctness, zero hot-loop allocation, and counted-work non-regression (CORRECTNESS_ALLOCATION_AND_WORK_NONREGRESSION_QUALIFIED) and changes no default by itself",
+  "corpus_summary": {
+    "seeds": {
+      "cm2": 2026120802,
+      "cm3": 2026120803
+    },
+    "tolerance_ladder": [
+      1e-4,
+      1e-5,
+      1e-6,
+      1e-7,
+      1e-8,
+      1e-9
+    ],
+    "atol_rule": "max(1e-12, 1e-2 * rtol)",
+    "pre_fold_instances": 8,
+    "impasse_instances": 1,
+    "tolerance_count": 6,
+    "total_pre_fold_cells": 48,
+    "total_impasse_cells": 6,
+    "n_gt_64_instances": [
+      "CM5R2_p1fem_heat_multimode_n79",
+      "CM4R2b_rd_dirichlet_alg_n96",
+      "CM4R2c_rd_dirichlet_alg_n192"
+    ],
+    "instance_ids": [
+      "CM1R2_pendulum_idx1",
+      "CM2R2_linear_semiexplicit_s2",
+      "CM3R2_left_transformed_s2",
+      "CM4R2a_rd_dirichlet_alg_n48",
+      "CM4R2b_rd_dirichlet_alg_n96",
+      "CM4R2c_rd_dirichlet_alg_n192",
+      "CM5R2_p1fem_heat_multimode_n79",
+      "CM6R2_vdp_reduced_prefold",
+      "CM6R2I_vdp_reduced_impasse"
+    ]
+  },
+  "excluded_spent_and_calibration_data": [
+    "All 48 cells of CM1..CM6 and 6 impasse cells of CM6I from RL-N18 (research/referee_exec_20261207/prereg/confirmatory/) — SPENT, diagnostic-only (seeds 2026120702, 2026120703)",
+    "E1_robertson_dae, E2_akzo_nobel_dae, E3_transistor_amplifier_dae at rtol 1e-4 .. 1e-9 (calibration data)",
+    "All synthetic problems and seeded random pencils (PRNG seed 0xAF50202612080001; syn_diag_dae_{65,128,256}, syn_dense_dae_{65,128,256}) listed in research/referee_exec_fix_20261208/AF-5/SYNTHETIC_TEST_EXCLUSIONS.json",
+    "All problems of crates/rodas5p-integrators/tests/mass_fast_client_contracts.rs, crates/rodas5p-integrators/tests/mass_dense_alloc_contracts.rs, and crates/vigilode/tests/mass_fast_contracts.rs"
+  ],
+  "g_mf_4_rule": {
+    "max_fast_over_seq_work_ir_ratio": 1.05,
+    "wall_timing_role": "diagnostic_only_recorded_alongside",
+    "companion_quiet_protocol": "research/referee_exec_fix_20261208/AF-5/prereg_r2/QUIET_PAIRED_TIMING_PROTOCOL.json"
+  },
+  "items": [
+    {
+      "id": "G-MF-1",
+      "what": "status parity on every confirmatory cell, both directions",
+      "threshold": "all 48 pre-fold cells present; no cell changes between success and failure; no refusal of the base becomes an acceptance",
+      "class": "DESIGN_RULE"
+    },
+    {
+      "id": "G-MF-2",
+      "what": "error of the fast route against the sequential route, campaign metric over the 11-point case grid",
+      "threshold": "<= 1.25 on every cell (with 1e-15 rounding floor)",
+      "class": "REPO_PRECEDENT",
+      "ref": "research/vigilode_release/20261206_adversarial_bench/PROTOCOL_MANIFEST.json lens_a_max_err_ratio"
+    },
+    {
+      "id": "G-MF-3",
+      "what": "attempts ratio",
+      "threshold": "<= 1.2 on every cell",
+      "class": "REPO_PRECEDENT",
+      "ref": "original G0 gate; docs/vigilode_vr2a_current_w_projection_20261129/PREREGISTRATION.md"
+    },
+    {
+      "id": "G-MF-4",
+      "what": "cost: deterministic counted-work non-regression guard plus diagnostic-only same-process wall speedup and decoupled quiet-host paired timing protocol",
+      "threshold": "fast_work_ir / seq_work_ir <= 1.05 on every confirmatory pre-fold cell where both routes succeed; wall-time speedup (median, 95% bootstrap LCL, n<=64, n>64) recorded strictly as diagnostic_only; quiet-host paired wall timing evaluated separately under QUIET_PAIRED_TIMING_PROTOCOL.json",
+      "class": "OWNER_DECISION",
+      "ref": "OWNER_DECISIONS_20261208_FOLLOWUP.json OQ-1; docs/TIMING_DESIGN_CONTRACT.md"
+    },
+    {
+      "id": "G-MF-5",
+      "what": "allocations of the prewarmed hot loop across all 8 pre-fold cases (including n = 79, 96, 192 > 64)",
+      "threshold": "0 requests, 0 bytes",
+      "class": "REPO_PRECEDENT",
+      "ref": "crates/rodas5p-integrators/tests/epoch_v2_constructor_delta_contracts.rs; owner decision Q6 ('keep strict')"
+    },
+    {
+      "id": "G-MF-6",
+      "what": "default-path golden oracle",
+      "threshold": "every key outside the 9 declared mass keys bit-identical; no key added or removed; all 9 declared mass keys obey G-MF-2 against references",
+      "class": "REPO_PRECEDENT",
+      "ref": "crates/vigilode/tests/default_path_golden.rs; ledger L-0313"
+    },
+    {
+      "id": "G-MF-7",
+      "what": "requests the fast route refuses (events, shift-h/2 interior control, JVP-only Jacobian)",
+      "threshold": "bit-identical to the base on the sequential route, with the typed reason recorded",
+      "class": "DESIGN_RULE"
+    },
+    {
+      "id": "G-MF-8",
+      "what": "impasse points (CM6R2I_vdp_reduced_impasse across 6 tolerances)",
+      "threshold": "both routes report a failure; neither integrates through",
+      "class": "DESIGN_RULE",
+      "ref": "THEORY.md T2.4"
+    },
+    {
+      "id": "G-MF-9",
+      "what": "power of the gate",
+      "threshold": "each of the two mutations (stage_mass_term_removed; interior_mass_defect_removed) makes at least one confirmatory cell fail G-MF-2",
+      "class": "DESIGN_RULE",
+      "ref": "RUN.json validation mutation check"
+    },
+    {
+      "id": "G-MF-10",
+      "what": "verdict integrity and holdout hygiene",
+      "threshold": "computed by the committed frozen script whose SHA-256 is recorded below, from confirmatory rows generated AFTER this freeze commit and unread before verdict computation",
+      "class": "REPO_PRECEDENT",
+      "ref": "docs/HOLDOUT_HYGIENE.md rules 1, 2, 4"
+    }
+  ],
+  "frozen_script_hashes": {
+    "generate_confirmatory_corpus_r2": {
+      "path": "research/referee_exec_fix_20261208/AF-5/prereg_r2/generate_confirmatory_corpus_r2.py",
+      "sha256": "f3d1959f2f78225b9be8c70fdfffb4aa5702868ae2c737eeeca3530e8a071445"
+    },
+    "generate_references_r2": {
+      "path": "research/referee_exec_fix_20261208/AF-5/prereg_r2/generate_references_r2.py",
+      "sha256": "fe2e5b3dcdb51c13b409b31805430832ea9d1d28b6b682bfa143b54247f2754a"
+    },
+    "verdict_mass_gate_r2": {
+      "path": "research/referee_exec_fix_20261208/AF-5/prereg_r2/verdict_mass_gate_r2.py",
+      "sha256": "7e465baf27bdb1fa3f9b2cce26479664b0bc12879a2642dec4242a88a7c2fe1a"
+    },
+    "list_declared_mass_golden_keys_r2": {
+      "path": "research/referee_exec_fix_20261208/AF-5/prereg_r2/list_declared_mass_golden_keys_r2.py",
+      "sha256": "3887e618ee62c9fa10aace9d979d999d496bcc0546cc4a3b7f803ec368bee6a8"
+    },
+    "run_af5_quiet_paired_timing": {
+      "path": "research/referee_exec_fix_20261208/AF-5/prereg_r2/run_af5_quiet_paired_timing.py",
+      "sha256": "575ae07b61f2c9f335624ef6a139f6c0aa533ddde17757ee3b657133f0550a99"
+    }
+  },
+  "after_a_pass": "An owner decision on default mass route promotion, and a new Epoch whose scope includes crates/vigilode/src/solve.rs. Neither is authorized or executed by this gate."
+}

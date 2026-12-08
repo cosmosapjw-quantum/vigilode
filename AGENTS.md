@@ -1,3 +1,9 @@
+# Standing holdout and independent-review rule (2026-12-08 Asia/Seoul, OQ-6)
+
+A `BLOCKER` or `MAJOR` finding of an independent review that bears on an owner approval goes back to the owner before any holdout or confirmatory corpus is generated or read. Approved by owner decision on 2026-12-08 (`VIGILODE-REFEREE-EXEC-FIX-20261208`, `OQ-6`).
+
+---
+
 # Active owner-decisions release-prep closeout (2026-12-06 Asia/Seoul)
 
 Read RELEASE_SSOT.json and RELEASE_SSOT.md for VIGILODE-OWNER-DECISIONS-20261206. Starting from 3673ed96608060fe81d0ee47099fdce1b22c72a5, this finite unit executed all three owner decisions across two strictly separated commits (Commit 1 `dc938dd74c22eb995dab5eafa1d4df2baf833a08` for code + pre-cutover gates, Commit 2 for Epoch v2 cutover activation + closeout):

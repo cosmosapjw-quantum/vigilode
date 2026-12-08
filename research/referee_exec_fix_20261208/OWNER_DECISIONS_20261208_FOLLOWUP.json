@@ -1,0 +1,48 @@
+{
+  "schema": "vigilode.referee-exec-fix-20261208.owner-decisions-followup.v1",
+  "unit": "VIGILODE-REFEREE-EXEC-FIX-20261208",
+  "decided_at_kst": "2026-12-08T11:53:05+09:00",
+  "base_unit_commit": "2980b18f58254e45b09aed0d94046694d2f1322b",
+  "branch": "research/vigilode-referee-exec-fix-20261208",
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "decisions": {
+    "OQ-1": {
+      "owner_reply_verbatim": "1. 비용 게이트 처리 및 유휴 타이밍을 지금까지의 결과에 기반해 적절하게 설정해줘.",
+      "empirical_basis": [
+        "RL-N18 Attempt 1 measured WorkModel V2 median Ir ratio = 1.007 while diagnostic wall speed-up was 3.03x (LCL 2.75x) and RL-N1 E1-E3 was 5.73x-10.01x; Ir does not register allocation/dispatch gains but is an exact load-immune non-regression guard.",
+        "crates/rodas5p-fair-ab/src/timing_authority.rs holds 0 Admissible entries (L-0007 and L-0010 failed; L-0025 SESSION_CELL_MEDIAN_ESTIMAND is Hold pending independent review on S=8, C in {1,5}); governance.timing_authority remains diagnostic_only.",
+        "Keeping Q5 inside G-MF-4 would immediately burn a fresh confirmatory holdout corpus on a guaranteed INCONCLUSIVE under persistent host load."
+      ],
+      "operational_resolution": {
+        "confirmatory_g_mf_4": "Deterministic counted-work non-regression gate: fast_work_ir / seq_work_ir <= 1.05 on every confirmatory pre-fold cell where both routes succeed (alongside G-MF-3 attempts <= 1.20 and G-MF-5 0 requests / 0 bytes hot-loop allocation); same-process wall speed-ups (overall, n<=64, n>64, 95% bootstrap LCL) are recorded strictly as diagnostic_only.",
+        "pass_scope": "CORRECTNESS_ALLOCATION_AND_WORK_NONREGRESSION_QUALIFIED (does not claim authoritative wall-time promotion and changes no default by itself).",
+        "companion_quiet_paired_timing": "Turnkey quiet-host paired timing protocol aligned with docs/TIMING_DESIGN_CONTRACT.md and L-0025 (S=8 independent OS process sessions x C=5 representative mass cells at rtol=1e-6 x P=21 seeded AB/BA pairs after 2 warmups on taskset -c 2; exact distribution-free binomial order-statistic interval [m_(1), m_(8)] with >=96.09% simultaneous coverage), gated on strict Revision-1 quiet precondition (load_1m < 0.5, CPU 2 and SMT sibling CPU 14 < 5.0% busy at start and end of every session)."
+      }
+    },
+    "OQ-2": {
+      "owner_reply_verbatim": "2. 승인",
+      "operational_resolution": "Approved freezing PREREG-AF5-MASS-FAST-DEFAULT-R2-20261208 before corpus generation, generating a fresh disjoint confirmatory corpus (48 pre-fold cells + 6 impasse cells across n in {2,5,30,48,79,96,192}, disjoint from RL-N18 CM1..CM6, E1..E3, and AF-5a {65,128,256}) and dual independent references, running unmodified rl_n11_mass_gate, and evaluating VERDICT_R2.json via the frozen verdict script prior to reading confirmatory rows."
+    },
+    "OQ-5": {
+      "owner_reply_verbatim": "3. 유휴 호스트 재측정 승인(조건 만족시)",
+      "operational_resolution": "Approved running AF-3 and AF-5 quiet-host timing blocks strictly when the Revision-1 quiet precondition holds (load_1m < 0.5 and pinned/SMT sibling CPUs < 5.0% busy at block/session start and end); never run under load and never stop, pause, or re-nice any other process."
+    },
+    "OQ-6": {
+      "owner_reply_verbatim": "4. 반영 승인",
+      "operational_resolution": "Approved prepending the standing independent-review / holdout rule to AGENTS.md while preserving every existing section of AGENTS.md byte-for-byte."
+    }
+  },
+  "standing_limits": {
+    "default_route_unchanged": true,
+    "solve_rs_untouched": true,
+    "immutable_pins_60_of_60_preserved": true,
+    "promotion_still_requires_separate_owner_decision_and_epoch_cutover": true
+  }
+}
