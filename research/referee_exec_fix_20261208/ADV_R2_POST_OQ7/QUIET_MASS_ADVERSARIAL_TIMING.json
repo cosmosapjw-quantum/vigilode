@@ -1,0 +1,581 @@
+{
+  "schema": "vigilode.referee-exec-fix-20261208.quiet-mass-adversarial-timing.v1",
+  "unit": "VIGILODE-REFEREE-EXEC-FIX-20261208",
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "protocol": {
+    "cases": [
+      "E1_robertson_dae",
+      "E2_akzo_nobel_dae",
+      "E3_transistor_amplifier_dae"
+    ],
+    "rtols": [
+      0.0001,
+      1e-06,
+      1e-08
+    ],
+    "arms": [
+      "vigilode_reg_mass_fast",
+      "vigilode_rodas5p_mass",
+      "diffsol_bdf_mass",
+      "ida_dense",
+      "radau5_mass",
+      "rodas_mass",
+      "julia_rodas5p_mass",
+      "julia_radauiia5_mass",
+      "julia_fbdf_mass"
+    ],
+    "passes": 2,
+    "warmups": 2,
+    "repeats": 7,
+    "pinned_cpu": 2,
+    "smt_sibling_cpu": 14
+  },
+  "precondition": {
+    "load_1m_lt": 0.5,
+    "pinned_cpu_busy_lt_pct": 5.0,
+    "smt_sibling_busy_lt_pct": 5.0,
+    "processes_stopped_or_reniced": 0
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "timestamp_kst": "2026-12-08T15:17:32+09:00",
+      "timestamp_utc": "2026-12-08T06:17:32+00:00",
+      "loadavg_window_start": "4.62 5.66 5.00 3/6238 3580484",
+      "loadavg": "4.41 5.60 4.99 6/6231 3580531",
+      "load_1m": 4.41,
+      "pinned_cpus": [
+        2
+      ],
+      "smt_siblings": [
+        14
+      ],
+      "pinned_cpu_busy_pct": 7.07,
+      "smt_sibling_busy_pct": 9.0,
+      "all_24_cpu_busy_pct": {
+        "0": 12.12,
+        "1": 11.0,
+        "2": 7.07,
+        "3": 10.89,
+        "4": 5.94,
+        "5": 2.97,
+        "6": 0.99,
+        "7": 3.0,
+        "8": 0.0,
+        "9": 1.0,
+        "10": 0.99,
+        "11": 2.0,
+        "12": 4.0,
+        "13": 87.13,
+        "14": 9.0,
+        "15": 12.87,
+        "16": 5.05,
+        "17": 100.0,
+        "18": 0.0,
+        "19": 3.0,
+        "20": 1.0,
+        "21": 0.99,
+        "22": 1.0,
+        "23": 3.0
+      },
+      "quiet_ok": false,
+      "fail_reasons": [
+        "load_1m=4.41 >= 0.5",
+        "cpu2_busy_pct=7.07 >= 5.0",
+        "cpu14_busy_pct=9.00 >= 5.0"
+      ]
+    }
+  ],
+  "cells_required": 9,
+  "cells_valid_count": 0,
+  "cells_executed_count": 0,
+  "cells_skipped_count": 9,
+  "cells_executed": [],
+  "cells_skipped": [
+    {
+      "case_id": "E1_robertson_dae",
+      "rtol": 0.0001,
+      "status": "SKIPPED_PRECONDITION_FAILED",
+      "host": {
+        "attempt": 1,
+        "timestamp_kst": "2026-12-08T15:17:32+09:00",
+        "timestamp_utc": "2026-12-08T06:17:32+00:00",
+        "loadavg_window_start": "4.62 5.66 5.00 3/6238 3580484",
+        "loadavg": "4.41 5.60 4.99 6/6231 3580531",
+        "load_1m": 4.41,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "pinned_cpu_busy_pct": 7.07,
+        "smt_sibling_busy_pct": 9.0,
+        "all_24_cpu_busy_pct": {
+          "0": 12.12,
+          "1": 11.0,
+          "2": 7.07,
+          "3": 10.89,
+          "4": 5.94,
+          "5": 2.97,
+          "6": 0.99,
+          "7": 3.0,
+          "8": 0.0,
+          "9": 1.0,
+          "10": 0.99,
+          "11": 2.0,
+          "12": 4.0,
+          "13": 87.13,
+          "14": 9.0,
+          "15": 12.87,
+          "16": 5.05,
+          "17": 100.0,
+          "18": 0.0,
+          "19": 3.0,
+          "20": 1.0,
+          "21": 0.99,
+          "22": 1.0,
+          "23": 3.0
+        },
+        "quiet_ok": false,
+        "fail_reasons": [
+          "load_1m=4.41 >= 0.5",
+          "cpu2_busy_pct=7.07 >= 5.0",
+          "cpu14_busy_pct=9.00 >= 5.0"
+        ]
+      }
+    },
+    {
+      "case_id": "E1_robertson_dae",
+      "rtol": 1e-06,
+      "status": "SKIPPED_PRECONDITION_FAILED",
+      "host": {
+        "attempt": 1,
+        "timestamp_kst": "2026-12-08T15:17:32+09:00",
+        "timestamp_utc": "2026-12-08T06:17:32+00:00",
+        "loadavg_window_start": "4.62 5.66 5.00 3/6238 3580484",
+        "loadavg": "4.41 5.60 4.99 6/6231 3580531",
+        "load_1m": 4.41,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "pinned_cpu_busy_pct": 7.07,
+        "smt_sibling_busy_pct": 9.0,
+        "all_24_cpu_busy_pct": {
+          "0": 12.12,
+          "1": 11.0,
+          "2": 7.07,
+          "3": 10.89,
+          "4": 5.94,
+          "5": 2.97,
+          "6": 0.99,
+          "7": 3.0,
+          "8": 0.0,
+          "9": 1.0,
+          "10": 0.99,
+          "11": 2.0,
+          "12": 4.0,
+          "13": 87.13,
+          "14": 9.0,
+          "15": 12.87,
+          "16": 5.05,
+          "17": 100.0,
+          "18": 0.0,
+          "19": 3.0,
+          "20": 1.0,
+          "21": 0.99,
+          "22": 1.0,
+          "23": 3.0
+        },
+        "quiet_ok": false,
+        "fail_reasons": [
+          "load_1m=4.41 >= 0.5",
+          "cpu2_busy_pct=7.07 >= 5.0",
+          "cpu14_busy_pct=9.00 >= 5.0"
+        ]
+      }
+    },
+    {
+      "case_id": "E1_robertson_dae",
+      "rtol": 1e-08,
+      "status": "SKIPPED_PRECONDITION_FAILED",
+      "host": {
+        "attempt": 1,
+        "timestamp_kst": "2026-12-08T15:17:32+09:00",
+        "timestamp_utc": "2026-12-08T06:17:32+00:00",
+        "loadavg_window_start": "4.62 5.66 5.00 3/6238 3580484",
+        "loadavg": "4.41 5.60 4.99 6/6231 3580531",
+        "load_1m": 4.41,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "pinned_cpu_busy_pct": 7.07,
+        "smt_sibling_busy_pct": 9.0,
+        "all_24_cpu_busy_pct": {
+          "0": 12.12,
+          "1": 11.0,
+          "2": 7.07,
+          "3": 10.89,
+          "4": 5.94,
+          "5": 2.97,
+          "6": 0.99,
+          "7": 3.0,
+          "8": 0.0,
+          "9": 1.0,
+          "10": 0.99,
+          "11": 2.0,
+          "12": 4.0,
+          "13": 87.13,
+          "14": 9.0,
+          "15": 12.87,
+          "16": 5.05,
+          "17": 100.0,
+          "18": 0.0,
+          "19": 3.0,
+          "20": 1.0,
+          "21": 0.99,
+          "22": 1.0,
+          "23": 3.0
+        },
+        "quiet_ok": false,
+        "fail_reasons": [
+          "load_1m=4.41 >= 0.5",
+          "cpu2_busy_pct=7.07 >= 5.0",
+          "cpu14_busy_pct=9.00 >= 5.0"
+        ]
+      }
+    },
+    {
+      "case_id": "E2_akzo_nobel_dae",
+      "rtol": 0.0001,
+      "status": "SKIPPED_PRECONDITION_FAILED",
+      "host": {
+        "attempt": 1,
+        "timestamp_kst": "2026-12-08T15:17:32+09:00",
+        "timestamp_utc": "2026-12-08T06:17:32+00:00",
+        "loadavg_window_start": "4.62 5.66 5.00 3/6238 3580484",
+        "loadavg": "4.41 5.60 4.99 6/6231 3580531",
+        "load_1m": 4.41,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "pinned_cpu_busy_pct": 7.07,
+        "smt_sibling_busy_pct": 9.0,
+        "all_24_cpu_busy_pct": {
+          "0": 12.12,
+          "1": 11.0,
+          "2": 7.07,
+          "3": 10.89,
+          "4": 5.94,
+          "5": 2.97,
+          "6": 0.99,
+          "7": 3.0,
+          "8": 0.0,
+          "9": 1.0,
+          "10": 0.99,
+          "11": 2.0,
+          "12": 4.0,
+          "13": 87.13,
+          "14": 9.0,
+          "15": 12.87,
+          "16": 5.05,
+          "17": 100.0,
+          "18": 0.0,
+          "19": 3.0,
+          "20": 1.0,
+          "21": 0.99,
+          "22": 1.0,
+          "23": 3.0
+        },
+        "quiet_ok": false,
+        "fail_reasons": [
+          "load_1m=4.41 >= 0.5",
+          "cpu2_busy_pct=7.07 >= 5.0",
+          "cpu14_busy_pct=9.00 >= 5.0"
+        ]
+      }
+    },
+    {
+      "case_id": "E2_akzo_nobel_dae",
+      "rtol": 1e-06,
+      "status": "SKIPPED_PRECONDITION_FAILED",
+      "host": {
+        "attempt": 1,
+        "timestamp_kst": "2026-12-08T15:17:32+09:00",
+        "timestamp_utc": "2026-12-08T06:17:32+00:00",
+        "loadavg_window_start": "4.62 5.66 5.00 3/6238 3580484",
+        "loadavg": "4.41 5.60 4.99 6/6231 3580531",
+        "load_1m": 4.41,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "pinned_cpu_busy_pct": 7.07,
+        "smt_sibling_busy_pct": 9.0,
+        "all_24_cpu_busy_pct": {
+          "0": 12.12,
+          "1": 11.0,
+          "2": 7.07,
+          "3": 10.89,
+          "4": 5.94,
+          "5": 2.97,
+          "6": 0.99,
+          "7": 3.0,
+          "8": 0.0,
+          "9": 1.0,
+          "10": 0.99,
+          "11": 2.0,
+          "12": 4.0,
+          "13": 87.13,
+          "14": 9.0,
+          "15": 12.87,
+          "16": 5.05,
+          "17": 100.0,
+          "18": 0.0,
+          "19": 3.0,
+          "20": 1.0,
+          "21": 0.99,
+          "22": 1.0,
+          "23": 3.0
+        },
+        "quiet_ok": false,
+        "fail_reasons": [
+          "load_1m=4.41 >= 0.5",
+          "cpu2_busy_pct=7.07 >= 5.0",
+          "cpu14_busy_pct=9.00 >= 5.0"
+        ]
+      }
+    },
+    {
+      "case_id": "E2_akzo_nobel_dae",
+      "rtol": 1e-08,
+      "status": "SKIPPED_PRECONDITION_FAILED",
+      "host": {
+        "attempt": 1,
+        "timestamp_kst": "2026-12-08T15:17:32+09:00",
+        "timestamp_utc": "2026-12-08T06:17:32+00:00",
+        "loadavg_window_start": "4.62 5.66 5.00 3/6238 3580484",
+        "loadavg": "4.41 5.60 4.99 6/6231 3580531",
+        "load_1m": 4.41,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "pinned_cpu_busy_pct": 7.07,
+        "smt_sibling_busy_pct": 9.0,
+        "all_24_cpu_busy_pct": {
+          "0": 12.12,
+          "1": 11.0,
+          "2": 7.07,
+          "3": 10.89,
+          "4": 5.94,
+          "5": 2.97,
+          "6": 0.99,
+          "7": 3.0,
+          "8": 0.0,
+          "9": 1.0,
+          "10": 0.99,
+          "11": 2.0,
+          "12": 4.0,
+          "13": 87.13,
+          "14": 9.0,
+          "15": 12.87,
+          "16": 5.05,
+          "17": 100.0,
+          "18": 0.0,
+          "19": 3.0,
+          "20": 1.0,
+          "21": 0.99,
+          "22": 1.0,
+          "23": 3.0
+        },
+        "quiet_ok": false,
+        "fail_reasons": [
+          "load_1m=4.41 >= 0.5",
+          "cpu2_busy_pct=7.07 >= 5.0",
+          "cpu14_busy_pct=9.00 >= 5.0"
+        ]
+      }
+    },
+    {
+      "case_id": "E3_transistor_amplifier_dae",
+      "rtol": 0.0001,
+      "status": "SKIPPED_PRECONDITION_FAILED",
+      "host": {
+        "attempt": 1,
+        "timestamp_kst": "2026-12-08T15:17:32+09:00",
+        "timestamp_utc": "2026-12-08T06:17:32+00:00",
+        "loadavg_window_start": "4.62 5.66 5.00 3/6238 3580484",
+        "loadavg": "4.41 5.60 4.99 6/6231 3580531",
+        "load_1m": 4.41,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "pinned_cpu_busy_pct": 7.07,
+        "smt_sibling_busy_pct": 9.0,
+        "all_24_cpu_busy_pct": {
+          "0": 12.12,
+          "1": 11.0,
+          "2": 7.07,
+          "3": 10.89,
+          "4": 5.94,
+          "5": 2.97,
+          "6": 0.99,
+          "7": 3.0,
+          "8": 0.0,
+          "9": 1.0,
+          "10": 0.99,
+          "11": 2.0,
+          "12": 4.0,
+          "13": 87.13,
+          "14": 9.0,
+          "15": 12.87,
+          "16": 5.05,
+          "17": 100.0,
+          "18": 0.0,
+          "19": 3.0,
+          "20": 1.0,
+          "21": 0.99,
+          "22": 1.0,
+          "23": 3.0
+        },
+        "quiet_ok": false,
+        "fail_reasons": [
+          "load_1m=4.41 >= 0.5",
+          "cpu2_busy_pct=7.07 >= 5.0",
+          "cpu14_busy_pct=9.00 >= 5.0"
+        ]
+      }
+    },
+    {
+      "case_id": "E3_transistor_amplifier_dae",
+      "rtol": 1e-06,
+      "status": "SKIPPED_PRECONDITION_FAILED",
+      "host": {
+        "attempt": 1,
+        "timestamp_kst": "2026-12-08T15:17:32+09:00",
+        "timestamp_utc": "2026-12-08T06:17:32+00:00",
+        "loadavg_window_start": "4.62 5.66 5.00 3/6238 3580484",
+        "loadavg": "4.41 5.60 4.99 6/6231 3580531",
+        "load_1m": 4.41,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "pinned_cpu_busy_pct": 7.07,
+        "smt_sibling_busy_pct": 9.0,
+        "all_24_cpu_busy_pct": {
+          "0": 12.12,
+          "1": 11.0,
+          "2": 7.07,
+          "3": 10.89,
+          "4": 5.94,
+          "5": 2.97,
+          "6": 0.99,
+          "7": 3.0,
+          "8": 0.0,
+          "9": 1.0,
+          "10": 0.99,
+          "11": 2.0,
+          "12": 4.0,
+          "13": 87.13,
+          "14": 9.0,
+          "15": 12.87,
+          "16": 5.05,
+          "17": 100.0,
+          "18": 0.0,
+          "19": 3.0,
+          "20": 1.0,
+          "21": 0.99,
+          "22": 1.0,
+          "23": 3.0
+        },
+        "quiet_ok": false,
+        "fail_reasons": [
+          "load_1m=4.41 >= 0.5",
+          "cpu2_busy_pct=7.07 >= 5.0",
+          "cpu14_busy_pct=9.00 >= 5.0"
+        ]
+      }
+    },
+    {
+      "case_id": "E3_transistor_amplifier_dae",
+      "rtol": 1e-08,
+      "status": "SKIPPED_PRECONDITION_FAILED",
+      "host": {
+        "attempt": 1,
+        "timestamp_kst": "2026-12-08T15:17:32+09:00",
+        "timestamp_utc": "2026-12-08T06:17:32+00:00",
+        "loadavg_window_start": "4.62 5.66 5.00 3/6238 3580484",
+        "loadavg": "4.41 5.60 4.99 6/6231 3580531",
+        "load_1m": 4.41,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "pinned_cpu_busy_pct": 7.07,
+        "smt_sibling_busy_pct": 9.0,
+        "all_24_cpu_busy_pct": {
+          "0": 12.12,
+          "1": 11.0,
+          "2": 7.07,
+          "3": 10.89,
+          "4": 5.94,
+          "5": 2.97,
+          "6": 0.99,
+          "7": 3.0,
+          "8": 0.0,
+          "9": 1.0,
+          "10": 0.99,
+          "11": 2.0,
+          "12": 4.0,
+          "13": 87.13,
+          "14": 9.0,
+          "15": 12.87,
+          "16": 5.05,
+          "17": 100.0,
+          "18": 0.0,
+          "19": 3.0,
+          "20": 1.0,
+          "21": 0.99,
+          "22": 1.0,
+          "23": 3.0
+        },
+        "quiet_ok": false,
+        "fail_reasons": [
+          "load_1m=4.41 >= 0.5",
+          "cpu2_busy_pct=7.07 >= 5.0",
+          "cpu14_busy_pct=9.00 >= 5.0"
+        ]
+      }
+    }
+  ],
+  "overall_status": "OPEN_AWAITING_QUIET_HOST"
+}

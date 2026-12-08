@@ -25,6 +25,7 @@ READONLY_PATHS = [
     "research/referee_exec_audit_20261208",
     "benchmarks/adversarial_v03_exp2",
     "research/vigilode_release/20261206_adversarial_bench",
+    "research/vigilode_release/20261207_adversarial_r2",
     "crates/vigilode-bench",
     "crates/vigilode/src/fd.rs",
     "crates/vigilode/src/error.rs",
@@ -422,6 +423,57 @@ def main():
         if att_path.is_file():
             att = json.loads(att_path.read_text())
             check("AF-3 quiet precondition attempts recorded", len(att.get("attempts", [])) >= 1)
+        sc_path = ROOT / "research/referee_exec_fix_20261208/AF-3/DETERMINISTIC_PARITY_SELFCHECK.json"
+        if sc_path.is_file():
+            sc = json.loads(sc_path.read_text())
+            check(
+                "AF-3 deterministic parity selfcheck PASS and governance unchanged",
+                sc.get("governance") == GOVERNANCE and sc.get("all_deterministic_checks_pass") is True,
+                sc.get("rl_n15_single_arm_r2", {}).get("peer_1t_vs_6t_bit_identical"),
+            )
+
+    post_oq7 = run_doc.get("post_oq7_adversarial_r2")
+    if isinstance(post_oq7, dict):
+        check("post_oq7_adversarial_r2 governance unchanged", post_oq7.get("governance") == GOVERNANCE)
+        for rel_path, expected_sha in post_oq7.get("data_files", {}).items():
+            fpath = ROOT / rel_path
+            actual_sha = sha256_file(fpath) if fpath.is_file() else None
+            check(f"post_oq7_adversarial_r2 sha256 {rel_path}", actual_sha == expected_sha, actual_sha or "missing")
+
+        sel_path = HERE / "ADV_R2_POST_OQ7/POST_OQ7_R2_SELFTEST_AND_PARITY.json"
+        if sel_path.is_file():
+            sel = json.loads(sel_path.read_text())
+            check(
+                "post_oq7 R2 selftest and 5-ecosystem parity all_pass",
+                sel.get("governance") == GOVERNANCE and sel.get("all_pass") is True,
+                {k: v.get("ok") for k, v in sel.get("checks", {}).items()},
+            )
+
+        mass_path = HERE / "ADV_R2_POST_OQ7/MASS_DAE_CROSS_SOLVER_DETERMINISTIC.json"
+        if mass_path.is_file():
+            mass = json.loads(mass_path.read_text())
+            ms = mass.get("summary", {})
+            check(
+                "post_oq7 9-arm Mass-DAE deterministic audit valid, no wall claims, 12/12 complete, alloc reduced, G-MF-3/4 work PASS",
+                mass.get("governance") == GOVERNANCE
+                and mass.get("wall_clock_claims_included") is False
+                and ms.get("all_12_vigilode_reg_mass_fast_complete_ok") is True
+                and ms.get("all_12_cells_end_to_end_alloc_strictly_reduced_vs_default") is True
+                and ms.get("all_8_e1_e2_cells_strict_work_le_default") is True
+                and ms.get("all_12_cells_within_g_mf_3_4_work_bounds") is True,
+                ms,
+            )
+
+        qt_adv_path = HERE / "ADV_R2_POST_OQ7/QUIET_MASS_ADVERSARIAL_TIMING.json"
+        if qt_adv_path.is_file():
+            qt_adv = json.loads(qt_adv_path.read_text())
+            check(
+                "post_oq7 quiet mass adversarial timing receipt governance unchanged and 0 processes touched",
+                qt_adv.get("governance") == GOVERNANCE
+                and qt_adv.get("precondition", {}).get("processes_stopped_or_reniced") == 0
+                and len(qt_adv.get("attempts", [])) >= 1,
+                qt_adv.get("overall_status"),
+            )
 
     failed = [c for c in checks if not c["ok"]]
     out = {

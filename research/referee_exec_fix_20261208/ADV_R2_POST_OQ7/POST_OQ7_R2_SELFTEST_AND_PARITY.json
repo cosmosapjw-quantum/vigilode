@@ -1,0 +1,1360 @@
+{
+  "schema": "vigilode.referee-exec-fix-20261208.post-oq7-r2-selftest-and-parity.v1",
+  "unit": "VIGILODE-REFEREE-EXEC-FIX-20261208",
+  "scope": "LOAD_INDEPENDENT_POST_OQ7_SELFTEST_ALLOC_AND_5ECO_PARITY",
+  "timestamp_kst": "2026-12-08T15:16:06+09:00",
+  "timestamp_utc": "2026-12-08T06:16:06+00:00",
+  "host_loadavg": "5.93 6.03 5.05 5/6228 3575621",
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "checks": {
+    "D-01_frozen_trees_unchanged": {
+      "ok": true,
+      "trees": {
+        "benchmarks/adversarial_v03_exp2": {
+          "expected": {
+            "file_count": 44,
+            "tree_sha256": "90506053cf3c7624733769285c262f28afe02e37fe2ea6f82cd5d03429e0d0f5"
+          },
+          "actual": {
+            "file_count": 44,
+            "tree_sha256": "90506053cf3c7624733769285c262f28afe02e37fe2ea6f82cd5d03429e0d0f5"
+          },
+          "ok": true
+        },
+        "research/vigilode_release/20261206_adversarial_bench": {
+          "expected": {
+            "file_count": 28,
+            "tree_sha256": "d458a50d0b9da74fa299b7908151aea3048ad153c5884c390671e95355b56b9a"
+          },
+          "actual": {
+            "file_count": 28,
+            "tree_sha256": "d458a50d0b9da74fa299b7908151aea3048ad153c5884c390671e95355b56b9a"
+          },
+          "ok": true
+        },
+        "crates/vigilode-bench": {
+          "expected": {
+            "file_count": 46,
+            "tree_sha256": "bb2f7ace757a19c46f32d4e6e3976d4d781dabfeee3d9db183a98bb27c3c961c"
+          },
+          "actual": {
+            "file_count": 46,
+            "tree_sha256": "bb2f7ace757a19c46f32d4e6e3976d4d781dabfeee3d9db183a98bb27c3c961c"
+          },
+          "ok": true
+        }
+      }
+    },
+    "D-02_frozen_arms_state_parity": {
+      "ok": true,
+      "tolerance": 1e-12,
+      "rows": [
+        {
+          "case_id": "A1_robertson_1e11",
+          "arm": "vigilode_rodas5p_dense",
+          "rtol": 1e-06,
+          "mode": "direct_full_states",
+          "terminal_state": "COMPLETE_OK",
+          "max_rel_state_diff": 0.0,
+          "ok": true
+        },
+        {
+          "case_id": "A2_hires",
+          "arm": "vigilode_rodas5p_dense",
+          "rtol": 1e-06,
+          "mode": "direct_full_states",
+          "terminal_state": "COMPLETE_OK",
+          "max_rel_state_diff": 0.0,
+          "ok": true
+        },
+        {
+          "case_id": "B1_midpoint_bubble_prothero",
+          "arm": "vigilode_rodas5p_dense",
+          "rtol": 1e-06,
+          "mode": "direct_full_states",
+          "terminal_state": "COMPLETE_OK",
+          "max_rel_state_diff": 0.0,
+          "ok": true
+        },
+        {
+          "case_id": "C1_imex6_noncommuting_band_n256",
+          "arm": "vigilode_rodas5p_banded",
+          "rtol": 1e-06,
+          "mode": "reference_error_and_work_parity_large_pde",
+          "terminal_state": "COMPLETE_OK",
+          "frozen_rel_error": 5.402113638641737e-07,
+          "r2_rel_error": 5.402113638641737e-07,
+          "rel_error_abs_diff": 0.0,
+          "end_error_abs_diff": 0.0,
+          "steps_and_rhs_exact_match": true,
+          "ok": true
+        },
+        {
+          "case_id": "C3_periodic_burgers_react_n256",
+          "arm": "vigilode_rodas5p_dense",
+          "rtol": 1e-06,
+          "mode": "reference_error_and_work_parity_large_pde",
+          "terminal_state": "COMPLETE_OK",
+          "frozen_rel_error": 1.6223242588364688e-06,
+          "r2_rel_error": 1.6223242588364688e-06,
+          "rel_error_abs_diff": 0.0,
+          "end_error_abs_diff": 0.0,
+          "steps_and_rhs_exact_match": true,
+          "ok": true
+        },
+        {
+          "case_id": "C4_brusselator_2d_sparse_n512",
+          "arm": "vigilode_rodas5p_sparse",
+          "rtol": 1e-06,
+          "mode": "reference_error_and_work_parity_large_pde",
+          "terminal_state": "COMPLETE_OK",
+          "frozen_rel_error": 1.0757468582460472e-07,
+          "r2_rel_error": 1.0757468582460472e-07,
+          "rel_error_abs_diff": 0.0,
+          "end_error_abs_diff": 0.0,
+          "steps_and_rhs_exact_match": true,
+          "ok": true
+        },
+        {
+          "case_id": "D7_adr_2d_mf_n4096",
+          "arm": "vigilode_rodas5p_mf",
+          "rtol": 1e-06,
+          "mode": "reference_error_and_work_parity_large_pde",
+          "terminal_state": "COMPLETE_OK",
+          "frozen_rel_error": 2.1713775982320276e-07,
+          "r2_rel_error": 2.1713775982320276e-07,
+          "rel_error_abs_diff": 0.0,
+          "end_error_abs_diff": 0.0,
+          "steps_and_rhs_exact_match": true,
+          "ok": true
+        },
+        {
+          "case_id": "E1_robertson_dae",
+          "arm": "vigilode_rodas5p_mass",
+          "rtol": 1e-06,
+          "mode": "direct_full_states",
+          "terminal_state": "COMPLETE_OK",
+          "max_rel_state_diff": 0.0,
+          "ok": true
+        }
+      ]
+    },
+    "D-05_linear_solves_single_count": {
+      "ok": true,
+      "rows": [
+        {
+          "case_id": "A1_robertson_1e11",
+          "arm": "vigilode_rodas5p_dense",
+          "is_direct": true,
+          "frozen_linear_solves": 3776,
+          "r2_linear_solves": 1888,
+          "ratio_r2_over_frozen": 0.5,
+          "ok": true
+        },
+        {
+          "case_id": "A2_hires",
+          "arm": "vigilode_rodas5p_dense",
+          "is_direct": true,
+          "frozen_linear_solves": 2190,
+          "r2_linear_solves": 1095,
+          "ratio_r2_over_frozen": 0.5,
+          "ok": true
+        },
+        {
+          "case_id": "B1_midpoint_bubble_prothero",
+          "arm": "vigilode_rodas5p_dense",
+          "is_direct": true,
+          "frozen_linear_solves": 990,
+          "r2_linear_solves": 495,
+          "ratio_r2_over_frozen": 0.5,
+          "ok": true
+        },
+        {
+          "case_id": "C1_imex6_noncommuting_band_n256",
+          "arm": "vigilode_rodas5p_banded",
+          "is_direct": true,
+          "frozen_linear_solves": 732,
+          "r2_linear_solves": 366,
+          "ratio_r2_over_frozen": 0.5,
+          "ok": true
+        },
+        {
+          "case_id": "C3_periodic_burgers_react_n256",
+          "arm": "vigilode_rodas5p_dense",
+          "is_direct": true,
+          "frozen_linear_solves": 848,
+          "r2_linear_solves": 424,
+          "ratio_r2_over_frozen": 0.5,
+          "ok": true
+        },
+        {
+          "case_id": "C4_brusselator_2d_sparse_n512",
+          "arm": "vigilode_rodas5p_sparse",
+          "is_direct": true,
+          "frozen_linear_solves": 432,
+          "r2_linear_solves": 216,
+          "ratio_r2_over_frozen": 0.5,
+          "ok": true
+        },
+        {
+          "case_id": "D7_adr_2d_mf_n4096",
+          "arm": "vigilode_rodas5p_mf",
+          "is_direct": false,
+          "frozen_linear_solves": 168,
+          "r2_linear_solves": 168,
+          "ratio_r2_over_frozen": 1.0,
+          "ok": true
+        },
+        {
+          "case_id": "E1_robertson_dae",
+          "arm": "vigilode_rodas5p_mass",
+          "is_direct": true,
+          "frozen_linear_solves": 1796,
+          "r2_linear_solves": 898,
+          "ratio_r2_over_frozen": 0.5,
+          "ok": true
+        }
+      ]
+    },
+    "D-06_and_suite_e_alloc_audit": {
+      "ok": true,
+      "alloc_scope_note": "In benchmarks/adversarial_r2/rust_runner/src/arms_vigilode.rs (lines 1488-1525), vigilode_reg_mass_fast and vigilode_rodas5p_mass run end-to-end build_problem_dense + MethodRegistry::route_with + MethodRegistry::solve(dense_output=true) + extract_states_from_solution inside a single alloc_hook window (without a two-phase setup/hot-loop split), so rust_bench_alloc measures full end-to-end process allocations including per-accepted-step Solution/DenseSegment trajectory storage. Steady-step stage-client hot-loop 0/0 zero-allocation is verified independently by research/referee_exec_fix_20261208/AF-5/prereg_r3/VERDICT_R3.json (G-MF-5 8/8 PASS) and research/referee_exec_fix_20261208/AF-5/FAER_RAYON_UNIFIED_ZERO_ALLOC_RECEIPT.json (0/0 allocs at n in {65, 128, 256} under faer/rayon feature unification).",
+      "alloc_positive_control": {
+        "alloc_bytes": 1024,
+        "alloc_calls": 1,
+        "negative_control_bytes": 0,
+        "negative_control_calls": 0,
+        "negative_control_passed": true,
+        "passed": true,
+        "selftest": "alloc-positive"
+      },
+      "prepared_sparse_record": {
+        "case_id": "C4_brusselator_2d_sparse_n512",
+        "arm": "vigilode_rodas5p_prepared_sparse",
+        "terminal_state": "COMPLETE_OK",
+        "hotloop_alloc_calls": 3560,
+        "hotloop_alloc_bytes": 3401882,
+        "setup_alloc_calls": 12737,
+        "setup_alloc_bytes": 143292994
+      },
+      "suite_e_1e6_end_to_end_strict_reduction_all_ok": true,
+      "suite_e_1e6_pairs": [
+        {
+          "case_id": "E1_robertson_dae",
+          "rtol": 1e-06,
+          "fast_terminal_state": "COMPLETE_OK",
+          "default_terminal_state": "COMPLETE_OK",
+          "fast_end_to_end_dense_output_alloc_calls": 259,
+          "fast_end_to_end_dense_output_alloc_bytes": 94082,
+          "default_end_to_end_dense_output_alloc_calls": 24675,
+          "default_end_to_end_dense_output_alloc_bytes": 1398939,
+          "call_reduction_factor_default_over_fast": 95.27027027027027,
+          "byte_reduction_factor_default_over_fast": 14.869358644586637,
+          "strict_reduction_ok": true
+        },
+        {
+          "case_id": "E2_akzo_nobel_dae",
+          "rtol": 1e-06,
+          "fast_terminal_state": "COMPLETE_OK",
+          "default_terminal_state": "COMPLETE_OK",
+          "fast_end_to_end_dense_output_alloc_calls": 214,
+          "fast_end_to_end_dense_output_alloc_bytes": 87147,
+          "default_end_to_end_dense_output_alloc_calls": 13885,
+          "default_end_to_end_dense_output_alloc_bytes": 1132800,
+          "call_reduction_factor_default_over_fast": 64.88317757009345,
+          "byte_reduction_factor_default_over_fast": 12.99872629006162,
+          "strict_reduction_ok": true
+        },
+        {
+          "case_id": "E3_transistor_amplifier_dae",
+          "rtol": 1e-06,
+          "fast_terminal_state": "COMPLETE_OK",
+          "default_terminal_state": "COMPLETE_OK",
+          "fast_end_to_end_dense_output_alloc_calls": 4618,
+          "fast_end_to_end_dense_output_alloc_bytes": 9757717,
+          "default_end_to_end_dense_output_alloc_calls": 1166111,
+          "default_end_to_end_dense_output_alloc_bytes": 118353196,
+          "call_reduction_factor_default_over_fast": 252.51429190125594,
+          "byte_reduction_factor_default_over_fast": 12.129189235555817,
+          "strict_reduction_ok": true
+        }
+      ]
+    },
+    "B6_registered_l2_structured_arms": {
+      "ok": true,
+      "rows": [
+        {
+          "case_id": "E1_robertson_dae",
+          "arm": "vigilode_reg_mass_fast",
+          "league": "L2_structured",
+          "terminal_state": "COMPLETE_OK",
+          "registered_route": "rodas5p/mass-fast",
+          "executed_entry_point": "integrate_rodas5p_fast_client_dense_observed_with_interior",
+          "executed_stage_client": "mass-dense-lu-v1",
+          "linear_solves": 898,
+          "ok": true
+        },
+        {
+          "case_id": "C3_periodic_burgers_react_n256",
+          "arm": "vigilode_reg_sparse_dense",
+          "league": "L2_structured",
+          "terminal_state": "COMPLETE_OK",
+          "registered_route": "rodas5p/sparse-direct-dense",
+          "executed_entry_point": "integrate_rodas5p_fast_client_dense_observed_with_interior",
+          "executed_stage_client": "rodas5p-fast-client-sparse-lu-coloured-jvp-v1",
+          "linear_solves": 424,
+          "ok": true
+        },
+        {
+          "case_id": "D7_adr_2d_mf_n4096",
+          "arm": "vigilode_reg_mf_column_tested_fast",
+          "league": "L2_structured",
+          "terminal_state": "COMPLETE_OK",
+          "registered_route": "rodas5p/matrix-free-column-tested-fast-kernels",
+          "executed_entry_point": "integrate_rodas5p_mf_fast_observed_with_stage_solve_policy",
+          "executed_stage_client": null,
+          "linear_solves": 168,
+          "ok": true
+        }
+      ]
+    },
+    "B4_five_ecosystem_model_parity": {
+      "ok": true,
+      "tolerance": 1e-12,
+      "cases_checked": 34,
+      "max_f_y0_rel_err": 2.5966856509904647e-14,
+      "max_f_probe_rel_err": 2.8177145586644467e-14,
+      "max_jv_probe_rel_err": 5.307799954742289e-16,
+      "cases": {
+        "A10_kreiss_nonnormal_zerocross": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 4.329053305829393e-17,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 8.658106611658786e-17,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 8.658106611658786e-17,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 8.644072211193432e-17,
+            "f_probe_rel_err": 1.5381573098927152e-16,
+            "jv_probe_rel_err": 8.116974948430111e-18,
+            "ok": true
+          }
+        },
+        "A1_robertson_1e11": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 1.2561205323240426e-16,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          }
+        },
+        "A2_hires": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 8.251868879819966e-17,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 8.251868879819966e-17,
+            "ok": true
+          }
+        },
+        "A3_oregonator": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 8.72237487345881e-20,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 6.541781155094107e-20,
+            "ok": true
+          }
+        },
+        "A4_vdp_mu10": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 1.3370056139222147e-16,
+            "ok": true
+          }
+        },
+        "A5_vdp_mu1000": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          }
+        },
+        "A6_vdp_mu1e6": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 1.8676967770051245e-16,
+            "ok": true
+          }
+        },
+        "A7_pollution20": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 1.6207604979831377e-16,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 6.182710639889289e-22,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 1.811341007780065e-24,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 1.6207604979831374e-16,
+            "ok": true
+          }
+        },
+        "A8_e5_ultrascale": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 2.17374419109187e-16,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 2.17374419109187e-16,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 2.17374419109187e-16,
+            "ok": true
+          }
+        },
+        "A9_regime_burst_oscillator": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 1.8616537858760457e-16,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 1.8616537858760457e-16,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 1.8616537858760457e-16,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          }
+        },
+        "B1_midpoint_bubble_prothero": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 5.307799954742289e-16,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 1.3269499886855722e-16,
+            "ok": true
+          }
+        },
+        "B2_midpoint_bubble_vdp50": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          }
+        },
+        "B3_query_density_n64_m1024": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 2.178484321418915e-16,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 2.178484321418915e-16,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          }
+        },
+        "B3_query_density_n64_m128": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 2.197232767903248e-16,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 2.197232767903248e-16,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          }
+        },
+        "B3_query_density_n64_m16": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 2.8875583905019524e-16,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 2.8875583905019524e-16,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          }
+        },
+        "B4_query_density_n256_m1024": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 2.959831524133664e-16,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 2.959831524133664e-16,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          }
+        },
+        "B4_query_density_n256_m128": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 2.0734923297248723e-16,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 2.0734923297248723e-16,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          }
+        },
+        "B4_query_density_n256_m16": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 2.7400292819951544e-16,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 2.7400292819951544e-16,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          }
+        },
+        "C1_imex6_noncommuting_band_n256": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 4.883053724304084e-15,
+            "f_probe_rel_err": 1.944403765306339e-17,
+            "jv_probe_rel_err": 4.606542192158353e-16,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 6.54429880576836e-15,
+            "f_probe_rel_err": 2.5858565538610072e-17,
+            "jv_probe_rel_err": 4.606542192158353e-16,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 4.883053724304084e-15,
+            "f_probe_rel_err": 1.944403765306339e-17,
+            "jv_probe_rel_err": 3.685233753726683e-16,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 2.0136304017748799e-16,
+            "f_probe_rel_err": 8.018159856933356e-19,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          }
+        },
+        "C2_imex6_noncommuting_band_n1024": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 2.5815886413916828e-14,
+            "f_probe_rel_err": 2.1381522249901537e-16,
+            "jv_probe_rel_err": 5.027879676530784e-16,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 2.5966856509904647e-14,
+            "f_probe_rel_err": 6.720876439635798e-18,
+            "jv_probe_rel_err": 5.027879676530784e-16,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 2.5815886413916828e-14,
+            "f_probe_rel_err": 2.1381522249901537e-16,
+            "jv_probe_rel_err": 3.351919784353856e-16,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 2.0129346131709028e-16,
+            "f_probe_rel_err": 2.1381522249901537e-16,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          }
+        },
+        "C3_periodic_burgers_react_n256": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 1.7623022620070242e-16,
+            "f_probe_rel_err": 1.9819247628623748e-16,
+            "jv_probe_rel_err": 3.6995946727970867e-16,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 1.7623022620070242e-16,
+            "f_probe_rel_err": 1.9819247628623748e-16,
+            "jv_probe_rel_err": 4.62449334099636e-17,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 3.6995946727970867e-16,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 4.62449334099636e-17,
+            "ok": true
+          }
+        },
+        "C4_brusselator_2d_sparse_n512": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 3.230417739213145e-16,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 2.1536118261420965e-16,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 3.13646504267742e-16,
+            "f_probe_rel_err": 4.59336847769615e-16,
+            "jv_probe_rel_err": 3.230417739213145e-16,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 2.1536118261420965e-16,
+            "ok": true
+          }
+        },
+        "C5_brusselator_2d_sparse_n2048": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 3.7185916723572005e-16,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 1.8592958361786003e-16,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 3.1270518713643263e-16,
+            "f_probe_rel_err": 4.0096406939349047e-16,
+            "jv_probe_rel_err": 3.7185916723572005e-16,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 1.8592958361786003e-16,
+            "ok": true
+          }
+        },
+        "C6_brusselator_2d_sparse_n4096": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 3.8547958351719293e-16,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 1.9273979175859646e-16,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 2.319806560185928e-16,
+            "f_probe_rel_err": 2.5349472772703514e-16,
+            "jv_probe_rel_err": 3.8547958351719293e-16,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 1.9273979175859646e-16,
+            "ok": true
+          }
+        },
+        "D6_c5_fisher_kpp_n1600": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 4.933549965937297e-16,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 4.933549965937297e-16,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          }
+        },
+        "D6_c5_fisher_kpp_n200": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 2.1068498952012984e-16,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 2.1068498952012984e-16,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          }
+        },
+        "D6_c5_fisher_kpp_n400": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 4.419913599743317e-16,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 4.419913599743317e-16,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          }
+        },
+        "D6_c5_fisher_kpp_n800": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 4.0375628800090504e-16,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 4.0375628800090504e-16,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          }
+        },
+        "D7_adr_2d_mf_n4096": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 3.1278164252828503e-16,
+            "f_probe_rel_err": 3.7014312757497133e-16,
+            "jv_probe_rel_err": 4.0659785481723156e-16,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 3.1278164252828503e-16,
+            "f_probe_rel_err": 3.7014312757497133e-16,
+            "jv_probe_rel_err": 2.7106523654482104e-16,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 2.197291038761193e-14,
+            "f_probe_rel_err": 2.8177145586644467e-14,
+            "jv_probe_rel_err": 2.7106523654482104e-16,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 2.7106523654482104e-16,
+            "ok": true
+          }
+        },
+        "E1_robertson_dae": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 1.1181123071508361e-16,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          }
+        },
+        "E2_akzo_nobel_dae": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 1.9580227535993355e-17,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 4.895056883998339e-18,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 4.895056883998339e-18,
+            "ok": true
+          }
+        },
+        "E3_transistor_amplifier_dae": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 1.3552527156068805e-20,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 5.421010862427522e-20,
+            "f_probe_rel_err": 5.421010862427522e-20,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          }
+        },
+        "E4_high_freq_oscillator_events": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          }
+        },
+        "E5_grazing_double_root_events": {
+          "c": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "fortran": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "julia": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          },
+          "python": {
+            "present": true,
+            "f_y0_rel_err": 0.0,
+            "f_probe_rel_err": 0.0,
+            "jv_probe_rel_err": 0.0,
+            "ok": true
+          }
+        }
+      }
+    }
+  },
+  "all_pass": true
+}

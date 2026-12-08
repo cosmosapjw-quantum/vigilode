@@ -482,27 +482,37 @@
       "commands": [
         "CARGO_BUILD_JOBS=2 cargo build --locked --manifest-path benchmarks/adversarial_r2/rust_runner/Cargo.toml --profile measurement --bin rl_n13_eval --bin rl_n15_eval_r2",
         "python3 research/referee_exec_fix_20261208/AF-3/run_af3_quiet_blocks.py --max-attempts 3 --wait-seconds 15",
-        "python3 research/referee_exec_fix_20261208/AF-3/run_af3_quiet_blocks.py --append-existing --max-attempts 2 --wait-seconds 5"
+        "python3 research/referee_exec_fix_20261208/AF-3/run_af3_quiet_blocks.py --append-existing --max-attempts 2 --wait-seconds 5",
+        "CARGO_BUILD_JOBS=2 cargo clippy --locked --manifest-path benchmarks/adversarial_r2/rust_runner/Cargo.toml --bin rl_n13_eval_r2 --profile measurement --no-deps -- -D warnings",
+        "CARGO_BUILD_JOBS=2 cargo build --locked --manifest-path benchmarks/adversarial_r2/rust_runner/Cargo.toml --profile measurement --bin rust_bench --bin rust_bench_alloc --bin rl_n13_eval_r2 --bin rl_n15_eval_r2 --bin af5_mass_quiet_session",
+        "python3 -B research/referee_exec_fix_20261208/AF-3/run_af3_quiet_blocks.py --verify-deterministic-parity",
+        "python3 -B research/referee_exec_fix_20261208/AF-3/run_af3_quiet_blocks.py --append-existing --max-attempts 1"
       ],
       "counts": {
-        "quiet_check_attempts": 5,
+        "quiet_check_attempts": 6,
         "blocks_executed": 0,
         "blocks_skipped": 3,
-        "processes_stopped_or_reniced": 0
+        "processes_stopped_or_reniced": 0,
+        "deterministic_selfcheck_passed": true
       },
-      "ratios": {},
+      "ratios": {
+        "rl_n13_d1_state_parity_6t_vs_fast_1t": 3.406945484112475e-15,
+        "rl_n13_d7_state_parity_6t_vs_fast_1t": 9.306338535489375e-16
+      },
       "host_state": {
         "attempt_load_1m_values": [
           3.79,
           3.45,
           2.84,
           7.16,
-          6.83
+          6.83,
+          4.41
         ],
         "attempt_max_smt_6t_busy_pct": [
           25.25,
           46.46,
           15.31,
+          100.0,
           100.0,
           100.0
         ],
@@ -511,7 +521,8 @@
           22.0,
           5.05,
           5.94,
-          15.31
+          15.31,
+          5.05
         ],
         "precondition_load_1m_limit": 0.5,
         "precondition_smt_busy_limit_pct": 5.0
@@ -519,15 +530,70 @@
       "claims": [
         {
           "id": "AF-3-C1",
-          "statement": "Prepared non-destructive AF-3 quiet-host measurement harness (rl_n15_eval_r2.rs leaving rl_n13_eval.rs and rl_n15_eval.rs untouched, plus AF-3/run_af3_quiet_blocks.py enforcing Revision-1 quiet precondition load_1m < 0.5 and SMT siblings < 5% busy at block start and end). Across 5 spaced attempts (3 initial + 2 post-OQ-5 approval) and per-block pre-checks on RL-N13, RL-N15, and RL-N1, the host never met the quiet precondition (load_1m = 3.79, 3.45, 2.84, 7.16, 6.83; 6T SMT siblings max busy = 25.25%, 46.46%, 15.31%, 100.0%, 100.0%; 1T CPU 14 busy = 3.03%, 22.0%, 5.05%, 5.94%, 15.31%). Per OQ-5 and FIX_PLAN stop rule, 0 blocks were measured under load, 0 processes were stopped/paused/re-niced, all 5 attempts with 24-CPU busy % are preserved in QUIET_PRECONDITION_ATTEMPTS.json, and AF-3 remains open (O).",
+          "statement": "Prepared and self-checked non-destructive AF-3 quiet-host measurement harness (rl_n13_eval_r2.rs and rl_n15_eval_r2.rs leaving committed rl_n13_eval.rs and rl_n15_eval.rs untouched, plus repaired AF-3/run_af3_quiet_blocks.py enforcing Revision-1 quiet precondition load_1m < 0.5 and SMT siblings < 5% busy at block start and end across RL-N13 2-pass rotated 1T/6T pinning, RL-N15 2-pass rotated 1T/6T + WPD, and all 14 RL-N1 cells via run_rotated_cell). Deterministic parity self-check PASSES (D1 6T vs fast_1t rel_l2 = 3.41e-15 <= 1e-11, D7 = 9.31e-16 <= 1e-11, Peer 1T == Peer 6T bit-identical FNV-1a, RL-N1 E1 4-arm smoke COMPLETE_OK). Across 6 spaced quiet-host attempts (load_1m = 3.79, 3.45, 2.84, 7.16, 6.83, 4.41; 6T SMT max busy = 25.25%..100.0%; 1T CPU 14 busy = 3.03%..22.0%), the host never met the quiet precondition; per OQ-5 and FIX_PLAN stop rule, 0 blocks were measured under load, 0 processes were stopped/paused/re-niced, and AF-3 remains open (O).",
           "status": "O"
         }
       ],
       "data_files": {
         "research/referee_exec_fix_20261208/AF-3/PREREGISTRATION.md": "46d81f7ff8f04d44ea82d5be960d7a0e576a959e75fce74f75f7098d769b5e18",
-        "research/referee_exec_fix_20261208/AF-3/run_af3_quiet_blocks.py": "854bc5900602437c6792d24250b36ff9adaebef78d3419a5a75d5fbbf893c9f7",
-        "research/referee_exec_fix_20261208/AF-3/QUIET_PRECONDITION_ATTEMPTS.json": "27ff93d5f427122fbc554096ee8c2bf73720dfd5fe6f20169f84fcbe620d3d54"
+        "research/referee_exec_fix_20261208/AF-3/run_af3_quiet_blocks.py": "ad90414135f3a6dea77300d6f3c10d491d6c241e14d3d00b1458f6c22d73c6d2",
+        "research/referee_exec_fix_20261208/AF-3/DETERMINISTIC_PARITY_SELFCHECK.json": "63f2556f66b408815f13a380c415f0a2f8deaba23f923225e1f563ce40dcb593",
+        "research/referee_exec_fix_20261208/AF-3/QUIET_PRECONDITION_ATTEMPTS.json": "d6e1a844900548709cb13e907d94846c2ffdd8fd04227101a5599b468f80e2cd"
       }
+    }
+  },
+  "post_oq7_adversarial_r2": {
+    "governance": {
+      "official_release": "HOLD",
+      "original_G0_achieved": false,
+      "production_default_changed": false,
+      "no_wave07": true,
+      "timing_authority": "diagnostic_only",
+      "external_wins_substitute_for_G0": false
+    },
+    "scope": "LOAD_INDEPENDENT_DETERMINISTIC_ACCURACY_WORK_ALLOC_PLUS_QUIET_GATED_TIMING",
+    "promotion_decision_status": "DEFERRED_AWAITING_OWNER_REVIEW_PER_OQ7",
+    "summary": {
+      "selftest_all_pass": true,
+      "five_ecosystem_parity_cases": 34,
+      "five_ecosystem_max_f_y0_rel_err": 2.5966856509904647e-14,
+      "five_ecosystem_max_f_probe_rel_err": 2.8177145586644467e-14,
+      "five_ecosystem_max_jv_probe_rel_err": 5.307799954742289e-16,
+      "mass_dae_total_runs": 108,
+      "vigilode_reg_mass_fast_complete_ok": 12,
+      "arm_complete_ok_counts_out_of_12": {
+        "vigilode_reg_mass_fast": 12,
+        "vigilode_rodas5p_mass": 12,
+        "diffsol_bdf_mass": 8,
+        "ida_dense": 10,
+        "radau5_mass": 12,
+        "rodas_mass": 12,
+        "julia_rodas5p_mass": 12,
+        "julia_radauiia5_mass": 11,
+        "julia_fbdf_mass": 9
+      },
+      "all_12_cells_end_to_end_alloc_strictly_reduced_vs_default": true,
+      "min_end_to_end_alloc_call_reduction_factor_vs_default": 33.374301675977655,
+      "max_end_to_end_alloc_call_reduction_factor_vs_default": 261.8685034439574,
+      "min_end_to_end_alloc_byte_reduction_factor_vs_default": 8.881601719771911,
+      "max_end_to_end_alloc_byte_reduction_factor_vs_default": 20.526879200838625,
+      "strict_work_le_default_cells_count": 11,
+      "all_8_e1_e2_cells_strict_work_le_default": true,
+      "all_12_cells_jac_evals_fast_le_default": true,
+      "max_attempts_ratio_fast_over_default": 1.0021918543535149,
+      "max_rhs_ratio_fast_over_default": 1.0014140756443488,
+      "max_jac_ratio_fast_over_default": 1.0,
+      "max_linear_solves_ratio_fast_over_default": 1.0021869711195552,
+      "all_12_cells_within_g_mf_3_4_work_bounds": true,
+      "quiet_mass_adversarial_timing_status": "OPEN_AWAITING_QUIET_HOST"
+    },
+    "data_files": {
+      "research/referee_exec_fix_20261208/ADV_R2_POST_OQ7/run_post_oq7_r2_deterministic.py": "6b3a33ad3c18358b83d964d5117c84042c35ddcbae7bd0f32d870d295d65d72f",
+      "research/referee_exec_fix_20261208/ADV_R2_POST_OQ7/run_quiet_mass_adversarial_timing.py": "2aae157244ea0fe9dc4d9df8d384df32cc63b20ff6e2c9d2d61869e0e60152b6",
+      "research/referee_exec_fix_20261208/ADV_R2_POST_OQ7/POST_OQ7_R2_SELFTEST_AND_PARITY.json": "8758d51fa25eaad7cae3a3b23fe532f32d982609b9af41f7b6ecc2192317dae5",
+      "research/referee_exec_fix_20261208/ADV_R2_POST_OQ7/MASS_DAE_CROSS_SOLVER_DETERMINISTIC.json": "d6c17f34d9223111f74dce4dbf6a43cc0494c623754a090b99fd7a095e944c48",
+      "research/referee_exec_fix_20261208/ADV_R2_POST_OQ7/MASS_DAE_CROSS_SOLVER_DETERMINISTIC.md": "76b1118f320b78af914c4c0f9049ccf42ed5f628f3cb497c848c5fcff9820bca",
+      "research/referee_exec_fix_20261208/ADV_R2_POST_OQ7/QUIET_MASS_ADVERSARIAL_TIMING.json": "3ae3b6a5b6c01300c98b43abaa42a1924b1bd4d141c83642e54a2017c718cd1f"
     }
   }
 }

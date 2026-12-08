@@ -1,0 +1,2956 @@
+{
+  "schema": "vigilode.referee-exec-fix-20261208.mass-dae-cross-solver-deterministic.v1",
+  "unit": "VIGILODE-REFEREE-EXEC-FIX-20261208",
+  "scope": "LOAD_INDEPENDENT_DETERMINISTIC_ACCURACY_WORK_ALLOC_ONLY",
+  "wall_clock_claims_included": false,
+  "alloc_scope_note": "In benchmarks/adversarial_r2/rust_runner/src/arms_vigilode.rs (lines 1488-1525), vigilode_reg_mass_fast and vigilode_rodas5p_mass run end-to-end build_problem_dense + MethodRegistry::route_with + MethodRegistry::solve(dense_output=true) + extract_states_from_solution inside a single alloc_hook window (without a two-phase setup/hot-loop split), so rust_bench_alloc measures full end-to-end process allocations including per-accepted-step Solution/DenseSegment trajectory storage. Steady-step stage-client hot-loop 0/0 zero-allocation is verified independently by research/referee_exec_fix_20261208/AF-5/prereg_r3/VERDICT_R3.json (G-MF-5 8/8 PASS) and research/referee_exec_fix_20261208/AF-5/FAER_RAYON_UNIFIED_ZERO_ALLOC_RECEIPT.json (0/0 allocs at n in {65, 128, 256} under faer/rayon feature unification).",
+  "python_ecosystem_note": "Python SciPy/Diffrax return UNSUPPORTED on singular mass-matrix DAEs M y' = f(t,y) in R2; all 9 active arms span Rust (VigilODE x2, Diffsol), C (SUNDIALS IDA), Fortran (Hairer RADAU5, RODAS), and Julia (SciML Rodas5P, RadauIIA5, FBDF).",
+  "work_savings_note": "On 11/12 cells (all 8 E1/E2 cells + E3 at 1e-4, 1e-6, 1e-8), vigilode_reg_mass_fast satisfies strict counter-by-counter fast[k] <= default[k], saving 1 rhs_eval and 1 jac_eval per rejected step by reusing (f(t_n,y_n), J(t_n,y_n)) across same-point rejections. On exponentially stiff E3_transistor_amplifier_dae @ rtol=1e-10 (~44,500 steps), 1-ULP rounding shifts produce +0.22% attempts (1.00219x <= 1.05x G-MF-3) and +0.14% RHS evals (1.00141x <= 1.02x G-MF-4) while still saving 213 jac_evals (0.99524x) and reducing end-to-end allocations 247.1x.",
+  "timestamp_kst": "2026-12-08T15:17:21+09:00",
+  "timestamp_utc": "2026-12-08T06:17:21+00:00",
+  "host_loadavg": "5.02 5.77 5.03 4/6228 3579898",
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "cases": [
+    "E1_robertson_dae",
+    "E2_akzo_nobel_dae",
+    "E3_transistor_amplifier_dae"
+  ],
+  "rtols": [
+    0.0001,
+    1e-06,
+    1e-08,
+    1e-10
+  ],
+  "arms": [
+    "vigilode_reg_mass_fast",
+    "vigilode_rodas5p_mass",
+    "diffsol_bdf_mass",
+    "ida_dense",
+    "radau5_mass",
+    "rodas_mass",
+    "julia_rodas5p_mass",
+    "julia_radauiia5_mass",
+    "julia_fbdf_mass"
+  ],
+  "total_cells": 12,
+  "total_runs": 108,
+  "summary": {
+    "arm_complete_ok_counts_out_of_12": {
+      "vigilode_reg_mass_fast": 12,
+      "vigilode_rodas5p_mass": 12,
+      "diffsol_bdf_mass": 8,
+      "ida_dense": 10,
+      "radau5_mass": 12,
+      "rodas_mass": 12,
+      "julia_rodas5p_mass": 12,
+      "julia_radauiia5_mass": 11,
+      "julia_fbdf_mass": 9
+    },
+    "all_12_vigilode_reg_mass_fast_complete_ok": true,
+    "all_12_cells_end_to_end_alloc_strictly_reduced_vs_default": true,
+    "min_end_to_end_alloc_call_reduction_factor_vs_default": 33.374301675977655,
+    "max_end_to_end_alloc_call_reduction_factor_vs_default": 261.8685034439574,
+    "min_end_to_end_alloc_byte_reduction_factor_vs_default": 8.881601719771911,
+    "max_end_to_end_alloc_byte_reduction_factor_vs_default": 20.526879200838625,
+    "steady_step_hotloop_zero_alloc_ref": "research/referee_exec_fix_20261208/AF-5/prereg_r3/VERDICT_R3.json#G-MF-5",
+    "max_rel_state_diff_fast_vs_default_across_12_cells": 1.0690609878831008e-09,
+    "strict_work_le_default_cells_count": 11,
+    "all_8_e1_e2_cells_strict_work_le_default": true,
+    "all_12_cells_jac_evals_fast_le_default": true,
+    "max_attempts_ratio_fast_over_default": 1.0021918543535149,
+    "max_rhs_ratio_fast_over_default": 1.0014140756443488,
+    "max_jac_ratio_fast_over_default": 1.0,
+    "max_linear_solves_ratio_fast_over_default": 1.0021869711195552,
+    "all_12_cells_within_g_mf_3_4_work_bounds": true,
+    "all_12_cells_work_counters_identical_fast_vs_default": false
+  },
+  "cells": [
+    {
+      "case_id": "E1_robertson_dae",
+      "rtol": 0.0001,
+      "ref_status": "NON_DISPUTED",
+      "ref_dispute": 1.885075429086669e-12,
+      "ref_pair": [
+        "radau5_mass",
+        "ida_dense"
+      ],
+      "vigilode_fast_vs_default": {
+        "max_rel_state_diff": 5.981881656680343e-13,
+        "work_counters_identical": false,
+        "strict_work_le_default": true,
+        "within_g_mf_3_4_work_bounds": true,
+        "attempts_ratio_fast_over_default": 1.0,
+        "rhs_ratio_fast_over_default": 0.9957081545064378,
+        "jac_ratio_fast_over_default": 0.9615384615384616,
+        "linear_solves_ratio_fast_over_default": 1.0,
+        "rhs_delta_fast_minus_default": -2,
+        "jac_delta_fast_minus_default": -2,
+        "fast_end_to_end_dense_output_alloc_calls": 204,
+        "fast_end_to_end_dense_output_alloc_bytes": 54650,
+        "default_end_to_end_dense_output_alloc_calls": 12827,
+        "default_end_to_end_dense_output_alloc_bytes": 732211,
+        "call_reduction_factor_default_over_fast": 62.877450980392155,
+        "byte_reduction_factor_default_over_fast": 13.398188472095152,
+        "strict_alloc_reduction_ok": true
+      },
+      "arms": {
+        "vigilode_reg_mass_fast": {
+          "arm": "vigilode_reg_mass_fast",
+          "language": "rust_vigilode",
+          "league": "L2_structured",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 50,
+            "factorizations": 52,
+            "jac_evals": 50,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 466,
+            "output_clipped_steps": 0,
+            "rejected_steps": 2,
+            "rhs_evals": 464
+          },
+          "max_rel_err": 7.19312986297016e-06,
+          "end_rel_err": 2.275159838305285e-07,
+          "physical_invariants": {
+            "max_mass_sum_drift": 3.3306690738754696e-16,
+            "min_component": 0.0
+          },
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 204,
+            "end_to_end_dense_output_alloc_bytes": 54650
+          }
+        },
+        "vigilode_rodas5p_mass": {
+          "arm": "vigilode_rodas5p_mass",
+          "language": "rust_vigilode",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 50,
+            "factorizations": 52,
+            "jac_evals": 52,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 466,
+            "output_clipped_steps": 0,
+            "rejected_steps": 2,
+            "rhs_evals": 466
+          },
+          "max_rel_err": 7.193130119431679e-06,
+          "end_rel_err": 2.275159787235026e-07,
+          "physical_invariants": {
+            "max_mass_sum_drift": 6.661338147750939e-16,
+            "min_component": 0.0
+          },
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 12827,
+            "end_to_end_dense_output_alloc_bytes": 732211
+          }
+        },
+        "diffsol_bdf_mass": {
+          "arm": "diffsol_bdf_mass",
+          "language": "rust_diffsol",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 180,
+            "factorizations": 41,
+            "jac_evals": 41,
+            "jvp_evals": 27,
+            "linear_iters": null,
+            "linear_solves": 311,
+            "output_clipped_steps": 0,
+            "rejected_steps": 7,
+            "rhs_evals": 314
+          },
+          "max_rel_err": 2.4840488874633415e-05,
+          "end_rel_err": 1.4834075572345284e-06,
+          "physical_invariants": {
+            "max_mass_sum_drift": 2.220446049250313e-16,
+            "min_component": 0.0
+          }
+        },
+        "ida_dense": {
+          "arm": "ida_dense",
+          "language": "c",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 254,
+            "rejected_steps": 6,
+            "rhs_evals": 382,
+            "jac_evals": 37,
+            "jvp_evals": 0,
+            "factorizations": 37,
+            "linear_solves": 382,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": 6.396690331322841e-05,
+          "end_rel_err": 2.474875736790949e-06,
+          "physical_invariants": {
+            "max_mass_sum_drift": 4.440892098500626e-16,
+            "min_component": 0
+          }
+        },
+        "radau5_mass": {
+          "arm": "radau5_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 59,
+            "rejected_steps": 1,
+            "rhs_evals": 404,
+            "jac_evals": 55,
+            "jvp_evals": 0,
+            "factorizations": 59,
+            "linear_solves": 115,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": 1.2929329913258236e-05,
+          "end_rel_err": 4.397380060083833e-08,
+          "physical_invariants": {
+            "max_mass_sum_drift": 2.220446049250313e-16,
+            "min_component": 0.0
+          }
+        },
+        "rodas_mass": {
+          "arm": "rodas_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 68,
+            "rejected_steps": 0,
+            "rhs_evals": 408,
+            "jac_evals": 68,
+            "jvp_evals": 0,
+            "factorizations": 68,
+            "linear_solves": 408,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": 1.3093319173984597e-05,
+          "end_rel_err": 3.876993137641449e-08,
+          "physical_invariants": {
+            "max_mass_sum_drift": 2.220446049250313e-16,
+            "min_component": 0.0
+          }
+        },
+        "julia_rodas5p_mass": {
+          "arm": "julia_rodas5p_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 674,
+            "linear_iters": 0,
+            "rejected_steps": 0,
+            "factorizations": 84,
+            "jac_evals": 84,
+            "output_clipped_steps": 0,
+            "accepted_steps": 84,
+            "jvp_evals": 0,
+            "linear_solves": 672
+          },
+          "max_rel_err": 9.77502781829287e-07,
+          "end_rel_err": 2.731178250225952e-08,
+          "physical_invariants": {
+            "max_mass_sum_drift": 4.440892098500626e-16,
+            "min_component": 0.0
+          }
+        },
+        "julia_radauiia5_mass": {
+          "arm": "julia_radauiia5_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 681,
+            "linear_iters": 0,
+            "rejected_steps": 1,
+            "factorizations": 67,
+            "jac_evals": 13,
+            "output_clipped_steps": 0,
+            "accepted_steps": 59,
+            "jvp_evals": 0,
+            "linear_solves": 472
+          },
+          "max_rel_err": 1.9852599927316916e-06,
+          "end_rel_err": 5.4240899105550966e-08,
+          "physical_invariants": {
+            "max_mass_sum_drift": 2.220446049250313e-16,
+            "min_component": 0.0
+          }
+        },
+        "julia_fbdf_mass": {
+          "arm": "julia_fbdf_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 564,
+            "linear_iters": 0,
+            "rejected_steps": 7,
+            "factorizations": 81,
+            "jac_evals": 5,
+            "output_clipped_steps": 0,
+            "accepted_steps": 195,
+            "jvp_evals": 0,
+            "linear_solves": 561
+          },
+          "max_rel_err": 4.1213460098110666e-05,
+          "end_rel_err": 2.6511487576375004e-06,
+          "physical_invariants": {
+            "max_mass_sum_drift": 2.220446049250313e-16,
+            "min_component": 0.0
+          }
+        }
+      }
+    },
+    {
+      "case_id": "E1_robertson_dae",
+      "rtol": 1e-06,
+      "ref_status": "NON_DISPUTED",
+      "ref_dispute": 1.885075429086669e-12,
+      "ref_pair": [
+        "radau5_mass",
+        "ida_dense"
+      ],
+      "vigilode_fast_vs_default": {
+        "max_rel_state_diff": 3.199662756969701e-13,
+        "work_counters_identical": false,
+        "strict_work_le_default": true,
+        "within_g_mf_3_4_work_bounds": true,
+        "attempts_ratio_fast_over_default": 1.0,
+        "rhs_ratio_fast_over_default": 0.9977728285077951,
+        "jac_ratio_fast_over_default": 0.98,
+        "linear_solves_ratio_fast_over_default": 1.0,
+        "rhs_delta_fast_minus_default": -2,
+        "jac_delta_fast_minus_default": -2,
+        "fast_end_to_end_dense_output_alloc_calls": 255,
+        "fast_end_to_end_dense_output_alloc_bytes": 87546,
+        "default_end_to_end_dense_output_alloc_calls": 24675,
+        "default_end_to_end_dense_output_alloc_bytes": 1398939,
+        "call_reduction_factor_default_over_fast": 96.76470588235294,
+        "byte_reduction_factor_default_over_fast": 15.979473648139264,
+        "strict_alloc_reduction_ok": true
+      },
+      "arms": {
+        "vigilode_reg_mass_fast": {
+          "arm": "vigilode_reg_mass_fast",
+          "language": "rust_vigilode",
+          "league": "L2_structured",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 98,
+            "factorizations": 100,
+            "jac_evals": 98,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 898,
+            "output_clipped_steps": 0,
+            "rejected_steps": 2,
+            "rhs_evals": 896
+          },
+          "max_rel_err": 4.3083773659802205e-07,
+          "end_rel_err": 6.446033151696895e-09,
+          "physical_invariants": {
+            "max_mass_sum_drift": 1.1102230246251565e-15,
+            "min_component": 0.0
+          },
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 255,
+            "end_to_end_dense_output_alloc_bytes": 87546
+          }
+        },
+        "vigilode_rodas5p_mass": {
+          "arm": "vigilode_rodas5p_mass",
+          "language": "rust_vigilode",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 98,
+            "factorizations": 100,
+            "jac_evals": 100,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 898,
+            "output_clipped_steps": 0,
+            "rejected_steps": 2,
+            "rhs_evals": 898
+          },
+          "max_rel_err": 4.308377969941546e-07,
+          "end_rel_err": 6.446032152496173e-09,
+          "physical_invariants": {
+            "max_mass_sum_drift": 4.440892098500626e-16,
+            "min_component": 0.0
+          },
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 24675,
+            "end_to_end_dense_output_alloc_bytes": 1398939
+          }
+        },
+        "diffsol_bdf_mass": {
+          "arm": "diffsol_bdf_mass",
+          "language": "rust_diffsol",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 362,
+            "factorizations": 53,
+            "jac_evals": 53,
+            "jvp_evals": 30,
+            "linear_iters": null,
+            "linear_solves": 604,
+            "output_clipped_steps": 0,
+            "rejected_steps": 7,
+            "rhs_evals": 607
+          },
+          "max_rel_err": 7.391400930201186e-07,
+          "end_rel_err": 2.401336773871776e-08,
+          "physical_invariants": {
+            "max_mass_sum_drift": 1.5543122344752192e-15,
+            "min_component": 0.0
+          }
+        },
+        "ida_dense": {
+          "arm": "ida_dense",
+          "language": "c",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 556,
+            "rejected_steps": 4,
+            "rhs_evals": 728,
+            "jac_evals": 46,
+            "jvp_evals": 0,
+            "factorizations": 46,
+            "linear_solves": 728,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": 5.542735028729595e-07,
+          "end_rel_err": 3.232400747066322e-08,
+          "physical_invariants": {
+            "max_mass_sum_drift": 4.440892098500626e-16,
+            "min_component": 0
+          }
+        },
+        "radau5_mass": {
+          "arm": "radau5_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 107,
+            "rejected_steps": 2,
+            "rhs_evals": 758,
+            "jac_evals": 100,
+            "jvp_evals": 0,
+            "factorizations": 109,
+            "linear_solves": 217,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": 7.394986158149042e-08,
+          "end_rel_err": 1.058518717123036e-09,
+          "physical_invariants": {
+            "max_mass_sum_drift": 0.0,
+            "min_component": 0.0
+          }
+        },
+        "rodas_mass": {
+          "arm": "rodas_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 182,
+            "rejected_steps": 1,
+            "rhs_evals": 1097,
+            "jac_evals": 182,
+            "jvp_evals": 0,
+            "factorizations": 183,
+            "linear_solves": 1098,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": 2.3494484385766512e-07,
+          "end_rel_err": 6.034817090494471e-11,
+          "physical_invariants": {
+            "max_mass_sum_drift": 7.771561172376096e-16,
+            "min_component": 0.0
+          }
+        },
+        "julia_rodas5p_mass": {
+          "arm": "julia_rodas5p_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 1210,
+            "linear_iters": 0,
+            "rejected_steps": 0,
+            "factorizations": 151,
+            "jac_evals": 151,
+            "output_clipped_steps": 0,
+            "accepted_steps": 151,
+            "jvp_evals": 0,
+            "linear_solves": 1208
+          },
+          "max_rel_err": 2.8546135510953974e-08,
+          "end_rel_err": 1.1128145072092366e-09,
+          "physical_invariants": {
+            "max_mass_sum_drift": 2.220446049250313e-16,
+            "min_component": 0.0
+          }
+        },
+        "julia_radauiia5_mass": {
+          "arm": "julia_radauiia5_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 1207,
+            "linear_iters": 0,
+            "rejected_steps": 2,
+            "factorizations": 110,
+            "jac_evals": 11,
+            "output_clipped_steps": 0,
+            "accepted_steps": 107,
+            "jvp_evals": 0,
+            "linear_solves": 839
+          },
+          "max_rel_err": 2.859454084624957e-07,
+          "end_rel_err": 1.665478910339857e-08,
+          "physical_invariants": {
+            "max_mass_sum_drift": 1.1102230246251565e-16,
+            "min_component": 0.0
+          }
+        },
+        "julia_fbdf_mass": {
+          "arm": "julia_fbdf_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 1018,
+            "linear_iters": 0,
+            "rejected_steps": 15,
+            "factorizations": 118,
+            "jac_evals": 4,
+            "output_clipped_steps": 0,
+            "accepted_steps": 404,
+            "jvp_evals": 0,
+            "linear_solves": 1015
+          },
+          "max_rel_err": 6.036887553184656e-07,
+          "end_rel_err": 4.7398298730350064e-08,
+          "physical_invariants": {
+            "max_mass_sum_drift": 9.992007221626409e-16,
+            "min_component": 0.0
+          }
+        }
+      }
+    },
+    {
+      "case_id": "E1_robertson_dae",
+      "rtol": 1e-08,
+      "ref_status": "NON_DISPUTED",
+      "ref_dispute": 1.885075429086669e-12,
+      "ref_pair": [
+        "radau5_mass",
+        "ida_dense"
+      ],
+      "vigilode_fast_vs_default": {
+        "max_rel_state_diff": 8.366585202423948e-12,
+        "work_counters_identical": false,
+        "strict_work_le_default": true,
+        "within_g_mf_3_4_work_bounds": true,
+        "attempts_ratio_fast_over_default": 1.0,
+        "rhs_ratio_fast_over_default": 0.9981369352585002,
+        "jac_ratio_fast_over_default": 0.9832635983263598,
+        "linear_solves_ratio_fast_over_default": 1.0,
+        "rhs_delta_fast_minus_default": -4,
+        "jac_delta_fast_minus_default": -4,
+        "fast_end_to_end_dense_output_alloc_calls": 399,
+        "fast_end_to_end_dense_output_alloc_bytes": 162170,
+        "default_end_to_end_dense_output_alloc_calls": 58964,
+        "default_end_to_end_dense_output_alloc_bytes": 3328844,
+        "call_reduction_factor_default_over_fast": 147.77944862155388,
+        "byte_reduction_factor_default_over_fast": 20.526879200838625,
+        "strict_alloc_reduction_ok": true
+      },
+      "arms": {
+        "vigilode_reg_mass_fast": {
+          "arm": "vigilode_reg_mass_fast",
+          "language": "rust_vigilode",
+          "league": "L2_structured",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 235,
+            "factorizations": 239,
+            "jac_evals": 235,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 2147,
+            "output_clipped_steps": 0,
+            "rejected_steps": 4,
+            "rhs_evals": 2143
+          },
+          "max_rel_err": 2.7721032136440726e-09,
+          "end_rel_err": 1.0535383676568699e-10,
+          "physical_invariants": {
+            "max_mass_sum_drift": 7.771561172376096e-16,
+            "min_component": 0.0
+          },
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 399,
+            "end_to_end_dense_output_alloc_bytes": 162170
+          }
+        },
+        "vigilode_rodas5p_mass": {
+          "arm": "vigilode_rodas5p_mass",
+          "language": "rust_vigilode",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 235,
+            "factorizations": 239,
+            "jac_evals": 239,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 2147,
+            "output_clipped_steps": 0,
+            "rejected_steps": 4,
+            "rhs_evals": 2147
+          },
+          "max_rel_err": 2.771176288440813e-09,
+          "end_rel_err": 1.0535594618943378e-10,
+          "physical_invariants": {
+            "max_mass_sum_drift": 8.881784197001252e-16,
+            "min_component": 0.0
+          },
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 58964,
+            "end_to_end_dense_output_alloc_bytes": 3328844
+          }
+        },
+        "diffsol_bdf_mass": {
+          "arm": "diffsol_bdf_mass",
+          "language": "rust_diffsol",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 735,
+            "factorizations": 54,
+            "jac_evals": 54,
+            "jvp_evals": 45,
+            "linear_iters": null,
+            "linear_solves": 1326,
+            "output_clipped_steps": 0,
+            "rejected_steps": 6,
+            "rhs_evals": 1329
+          },
+          "max_rel_err": 9.204495499126608e-09,
+          "end_rel_err": 8.478370228104382e-10,
+          "physical_invariants": {
+            "max_mass_sum_drift": 2.220446049250313e-16,
+            "min_component": 0.0
+          }
+        },
+        "ida_dense": {
+          "arm": "ida_dense",
+          "language": "c",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 1176,
+            "rejected_steps": 17,
+            "rhs_evals": 1630,
+            "jac_evals": 67,
+            "jvp_evals": 0,
+            "factorizations": 67,
+            "linear_solves": 1630,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": 1.6235879307657797e-08,
+          "end_rel_err": 9.923035726444596e-10,
+          "physical_invariants": {
+            "max_mass_sum_drift": 2.4424906541753444e-15,
+            "min_component": 0
+          }
+        },
+        "radau5_mass": {
+          "arm": "radau5_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 212,
+            "rejected_steps": 2,
+            "rhs_evals": 1493,
+            "jac_evals": 190,
+            "jvp_evals": 0,
+            "factorizations": 204,
+            "linear_solves": 427,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": 1.6996454577089537e-08,
+          "end_rel_err": 1.358524751027268e-11,
+          "physical_invariants": {
+            "max_mass_sum_drift": 2.220446049250313e-16,
+            "min_component": 0.0
+          }
+        },
+        "rodas_mass": {
+          "arm": "rodas_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 549,
+            "rejected_steps": 1,
+            "rhs_evals": 3299,
+            "jac_evals": 549,
+            "jvp_evals": 0,
+            "factorizations": 550,
+            "linear_solves": 3300,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": 2.61266797085824e-09,
+          "end_rel_err": 3.845368468091692e-12,
+          "physical_invariants": {
+            "max_mass_sum_drift": 8.881784197001252e-16,
+            "min_component": 0.0
+          }
+        },
+        "julia_rodas5p_mass": {
+          "arm": "julia_rodas5p_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 2778,
+            "linear_iters": 0,
+            "rejected_steps": 0,
+            "factorizations": 347,
+            "jac_evals": 347,
+            "output_clipped_steps": 0,
+            "accepted_steps": 347,
+            "jvp_evals": 0,
+            "linear_solves": 2776
+          },
+          "max_rel_err": 8.135258022790026e-10,
+          "end_rel_err": 2.5085045152195562e-11,
+          "physical_invariants": {
+            "max_mass_sum_drift": 6.661338147750939e-16,
+            "min_component": 0.0
+          }
+        },
+        "julia_radauiia5_mass": {
+          "arm": "julia_radauiia5_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 2223,
+            "linear_iters": 0,
+            "rejected_steps": 3,
+            "factorizations": 201,
+            "jac_evals": 12,
+            "output_clipped_steps": 0,
+            "accepted_steps": 213,
+            "jvp_evals": 0,
+            "linear_solves": 1552
+          },
+          "max_rel_err": 1.887397849120731e-08,
+          "end_rel_err": 6.973436272872391e-10,
+          "physical_invariants": {
+            "max_mass_sum_drift": 2.220446049250313e-16,
+            "min_component": 0.0
+          }
+        },
+        "julia_fbdf_mass": {
+          "arm": "julia_fbdf_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 1859,
+            "linear_iters": 0,
+            "rejected_steps": 21,
+            "factorizations": 134,
+            "jac_evals": 5,
+            "output_clipped_steps": 0,
+            "accepted_steps": 849,
+            "jvp_evals": 0,
+            "linear_solves": 1856
+          },
+          "max_rel_err": 6.3627672020061254e-09,
+          "end_rel_err": 1.877931143923206e-10,
+          "physical_invariants": {
+            "max_mass_sum_drift": 1.4654943925052066e-14,
+            "min_component": 0.0
+          }
+        }
+      }
+    },
+    {
+      "case_id": "E1_robertson_dae",
+      "rtol": 1e-10,
+      "ref_status": "REFERENCE_QUARANTINED_TARGET",
+      "ref_dispute": 1.885075429086669e-12,
+      "ref_pair": [
+        "radau5_mass",
+        "ida_dense"
+      ],
+      "vigilode_fast_vs_default": {
+        "max_rel_state_diff": 2.4424906541753444e-15,
+        "work_counters_identical": false,
+        "strict_work_le_default": true,
+        "within_g_mf_3_4_work_bounds": true,
+        "attempts_ratio_fast_over_default": 1.0,
+        "rhs_ratio_fast_over_default": 0.999439932791935,
+        "jac_ratio_fast_over_default": 0.9949622166246851,
+        "linear_solves_ratio_fast_over_default": 1.0,
+        "rhs_delta_fast_minus_default": -4,
+        "jac_delta_fast_minus_default": -4,
+        "fast_end_to_end_dense_output_alloc_calls": 956,
+        "fast_end_to_end_dense_output_alloc_bytes": 549210,
+        "default_end_to_end_dense_output_alloc_calls": 196052,
+        "default_end_to_end_dense_output_alloc_bytes": 11128669,
+        "call_reduction_factor_default_over_fast": 205.0753138075314,
+        "byte_reduction_factor_default_over_fast": 20.26304874273957,
+        "strict_alloc_reduction_ok": true
+      },
+      "arms": {
+        "vigilode_reg_mass_fast": {
+          "arm": "vigilode_reg_mass_fast",
+          "language": "rust_vigilode",
+          "league": "L2_structured",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 790,
+            "factorizations": 794,
+            "jac_evals": 790,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 7142,
+            "output_clipped_steps": 0,
+            "rejected_steps": 4,
+            "rhs_evals": 7138
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 3.528899394922291e-11,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 1.3496981310368028e-12,
+          "physical_invariants": {
+            "max_mass_sum_drift": 2.220446049250313e-16,
+            "min_component": 0.0
+          },
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 956,
+            "end_to_end_dense_output_alloc_bytes": 549210
+          }
+        },
+        "vigilode_rodas5p_mass": {
+          "arm": "vigilode_rodas5p_mass",
+          "language": "rust_vigilode",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 790,
+            "factorizations": 794,
+            "jac_evals": 794,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 7142,
+            "output_clipped_steps": 0,
+            "rejected_steps": 4,
+            "rhs_evals": 7142
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 3.528810577080321e-11,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 1.3496981310368028e-12,
+          "physical_invariants": {
+            "max_mass_sum_drift": 1.1102230246251565e-16,
+            "min_component": 0.0
+          },
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 196052,
+            "end_to_end_dense_output_alloc_bytes": 11128669
+          }
+        },
+        "diffsol_bdf_mass": {
+          "arm": "diffsol_bdf_mass",
+          "language": "rust_diffsol",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 1450,
+            "factorizations": 63,
+            "jac_evals": 63,
+            "jvp_evals": 75,
+            "linear_iters": null,
+            "linear_solves": 2124,
+            "output_clipped_steps": 0,
+            "rejected_steps": 5,
+            "rhs_evals": 2127
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 1.987208175791011e-10,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 6.205713720675021e-11,
+          "physical_invariants": {
+            "max_mass_sum_drift": 2.220446049250313e-16,
+            "min_component": 0.0
+          }
+        },
+        "ida_dense": {
+          "arm": "ida_dense",
+          "language": "c",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 1956,
+            "rejected_steps": 20,
+            "rhs_evals": 2275,
+            "jac_evals": 94,
+            "jvp_evals": 0,
+            "factorizations": 94,
+            "linear_solves": 2275,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 2.906885843145801e-10,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 4.7883141895965764e-11,
+          "physical_invariants": {
+            "max_mass_sum_drift": 4.802380715318577e-12,
+            "min_component": 0
+          }
+        },
+        "radau5_mass": {
+          "arm": "radau5_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 442,
+            "rejected_steps": 3,
+            "rhs_evals": 3109,
+            "jac_evals": 240,
+            "jvp_evals": 0,
+            "factorizations": 265,
+            "linear_solves": 889,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 4.585055113359715e-10,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 9.585665594613602e-13,
+          "physical_invariants": {
+            "max_mass_sum_drift": 2.220446049250313e-16,
+            "min_component": 0.0
+          }
+        },
+        "rodas_mass": {
+          "arm": "rodas_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 3724,
+            "rejected_steps": 3,
+            "rhs_evals": 22359,
+            "jac_evals": 3724,
+            "jvp_evals": 0,
+            "factorizations": 3727,
+            "linear_solves": 22362,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 2.0814100443189432e-11,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 1.1179945857975326e-13,
+          "physical_invariants": {
+            "max_mass_sum_drift": 2.220446049250313e-16,
+            "min_component": 0.0
+          }
+        },
+        "julia_rodas5p_mass": {
+          "arm": "julia_rodas5p_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 9482,
+            "linear_iters": 0,
+            "rejected_steps": 1,
+            "factorizations": 1185,
+            "jac_evals": 1184,
+            "output_clipped_steps": 0,
+            "accepted_steps": 1184,
+            "jvp_evals": 0,
+            "linear_solves": 9480
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 1.3912732077514534e-11,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 4.162226119319712e-13,
+          "physical_invariants": {
+            "max_mass_sum_drift": 2.220446049250313e-16,
+            "min_component": 0.0
+          }
+        },
+        "julia_radauiia5_mass": {
+          "arm": "julia_radauiia5_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 4350,
+            "linear_iters": 0,
+            "rejected_steps": 4,
+            "factorizations": 403,
+            "jac_evals": 10,
+            "output_clipped_steps": 0,
+            "accepted_steps": 437,
+            "jvp_evals": 0,
+            "linear_solves": 3045
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 6.7415629745326555e-09,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 1.2481071731684779e-10,
+          "physical_invariants": {
+            "max_mass_sum_drift": 0.0,
+            "min_component": 0.0
+          }
+        },
+        "julia_fbdf_mass": {
+          "arm": "julia_fbdf_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 4472,
+            "linear_iters": 0,
+            "rejected_steps": 35,
+            "factorizations": 186,
+            "jac_evals": 4,
+            "output_clipped_steps": 0,
+            "accepted_steps": 2035,
+            "jvp_evals": 0,
+            "linear_solves": 4469
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 6.046019240812939e-11,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 2.4154012123744906e-12,
+          "physical_invariants": {
+            "max_mass_sum_drift": 6.661338147750939e-16,
+            "min_component": 0.0
+          }
+        }
+      }
+    },
+    {
+      "case_id": "E2_akzo_nobel_dae",
+      "rtol": 0.0001,
+      "ref_status": "NON_DISPUTED",
+      "ref_dispute": 5.568379091158704e-12,
+      "ref_pair": [
+        "radau5_mass",
+        "ida_dense"
+      ],
+      "vigilode_fast_vs_default": {
+        "max_rel_state_diff": 4.996003610813204e-16,
+        "work_counters_identical": true,
+        "strict_work_le_default": true,
+        "within_g_mf_3_4_work_bounds": true,
+        "attempts_ratio_fast_over_default": 1.0,
+        "rhs_ratio_fast_over_default": 1.0,
+        "jac_ratio_fast_over_default": 1.0,
+        "linear_solves_ratio_fast_over_default": 1.0,
+        "rhs_delta_fast_minus_default": 0,
+        "jac_delta_fast_minus_default": 0,
+        "fast_end_to_end_dense_output_alloc_calls": 179,
+        "fast_end_to_end_dense_output_alloc_bytes": 54891,
+        "default_end_to_end_dense_output_alloc_calls": 5974,
+        "default_end_to_end_dense_output_alloc_bytes": 487520,
+        "call_reduction_factor_default_over_fast": 33.374301675977655,
+        "byte_reduction_factor_default_over_fast": 8.881601719771911,
+        "strict_alloc_reduction_ok": true
+      },
+      "arms": {
+        "vigilode_reg_mass_fast": {
+          "arm": "vigilode_reg_mass_fast",
+          "language": "rust_vigilode",
+          "league": "L2_structured",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 24,
+            "factorizations": 24,
+            "jac_evals": 24,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 216,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 216
+          },
+          "max_rel_err": 2.898114888343073e-06,
+          "end_rel_err": 5.632266021279864e-07,
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 179,
+            "end_to_end_dense_output_alloc_bytes": 54891
+          }
+        },
+        "vigilode_rodas5p_mass": {
+          "arm": "vigilode_rodas5p_mass",
+          "language": "rust_vigilode",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 24,
+            "factorizations": 24,
+            "jac_evals": 24,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 216,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 216
+          },
+          "max_rel_err": 2.8981148880585783e-06,
+          "end_rel_err": 5.632266021730892e-07,
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 5974,
+            "end_to_end_dense_output_alloc_bytes": 487520
+          }
+        },
+        "diffsol_bdf_mass": {
+          "arm": "diffsol_bdf_mass",
+          "language": "rust_diffsol",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 88,
+            "factorizations": 20,
+            "jac_evals": 20,
+            "jvp_evals": 18,
+            "linear_iters": null,
+            "linear_solves": 171,
+            "output_clipped_steps": 0,
+            "rejected_steps": 1,
+            "rhs_evals": 174
+          },
+          "max_rel_err": 9.96696405359404e-06,
+          "end_rel_err": 7.662979309673579e-07
+        },
+        "ida_dense": {
+          "arm": "ida_dense",
+          "language": "c",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 101,
+            "rejected_steps": 6,
+            "rhs_evals": 158,
+            "jac_evals": 21,
+            "jvp_evals": 0,
+            "factorizations": 21,
+            "linear_solves": 158,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": 2.0636410333563227e-05,
+          "end_rel_err": 7.0327654742297074e-06
+        },
+        "radau5_mass": {
+          "arm": "radau5_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 27,
+            "rejected_steps": 0,
+            "rhs_evals": 231,
+            "jac_evals": 22,
+            "jvp_evals": 0,
+            "factorizations": 29,
+            "linear_solves": 68,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": 3.1196124850897677e-06,
+          "end_rel_err": 9.721173674370753e-08
+        },
+        "rodas_mass": {
+          "arm": "rodas_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 29,
+            "rejected_steps": 0,
+            "rhs_evals": 174,
+            "jac_evals": 29,
+            "jvp_evals": 0,
+            "factorizations": 29,
+            "linear_solves": 174,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": 3.131193121688747e-05,
+          "end_rel_err": 7.767647435437397e-07
+        },
+        "julia_rodas5p_mass": {
+          "arm": "julia_rodas5p_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 362,
+            "linear_iters": 0,
+            "rejected_steps": 0,
+            "factorizations": 45,
+            "jac_evals": 45,
+            "output_clipped_steps": 0,
+            "accepted_steps": 45,
+            "jvp_evals": 0,
+            "linear_solves": 360
+          },
+          "max_rel_err": 3.3983369812640163e-07,
+          "end_rel_err": 4.2668018798708296e-08
+        },
+        "julia_radauiia5_mass": {
+          "arm": "julia_radauiia5_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 311,
+            "linear_iters": 0,
+            "rejected_steps": 1,
+            "factorizations": 29,
+            "jac_evals": 9,
+            "output_clipped_steps": 0,
+            "accepted_steps": 25,
+            "jvp_evals": 0,
+            "linear_solves": 214
+          },
+          "max_rel_err": 5.212145778199506e-06,
+          "end_rel_err": 3.1483006551757953e-07
+        },
+        "julia_fbdf_mass": {
+          "arm": "julia_fbdf_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 252,
+            "linear_iters": 0,
+            "rejected_steps": 0,
+            "factorizations": 25,
+            "jac_evals": 3,
+            "output_clipped_steps": 0,
+            "accepted_steps": 77,
+            "jvp_evals": 0,
+            "linear_solves": 249
+          },
+          "max_rel_err": 6.295251855359396e-06,
+          "end_rel_err": 2.689249092538426e-06
+        }
+      }
+    },
+    {
+      "case_id": "E2_akzo_nobel_dae",
+      "rtol": 1e-06,
+      "ref_status": "NON_DISPUTED",
+      "ref_dispute": 5.568379091158704e-12,
+      "ref_pair": [
+        "radau5_mass",
+        "ida_dense"
+      ],
+      "vigilode_fast_vs_default": {
+        "max_rel_state_diff": 8.881784197001252e-16,
+        "work_counters_identical": true,
+        "strict_work_le_default": true,
+        "within_g_mf_3_4_work_bounds": true,
+        "attempts_ratio_fast_over_default": 1.0,
+        "rhs_ratio_fast_over_default": 1.0,
+        "jac_ratio_fast_over_default": 1.0,
+        "linear_solves_ratio_fast_over_default": 1.0,
+        "rhs_delta_fast_minus_default": 0,
+        "jac_delta_fast_minus_default": 0,
+        "fast_end_to_end_dense_output_alloc_calls": 214,
+        "fast_end_to_end_dense_output_alloc_bytes": 87147,
+        "default_end_to_end_dense_output_alloc_calls": 13885,
+        "default_end_to_end_dense_output_alloc_bytes": 1132800,
+        "call_reduction_factor_default_over_fast": 64.88317757009345,
+        "byte_reduction_factor_default_over_fast": 12.99872629006162,
+        "strict_alloc_reduction_ok": true
+      },
+      "arms": {
+        "vigilode_reg_mass_fast": {
+          "arm": "vigilode_reg_mass_fast",
+          "language": "rust_vigilode",
+          "league": "L2_structured",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 56,
+            "factorizations": 56,
+            "jac_evals": 56,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 504,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 504
+          },
+          "max_rel_err": 8.359569821786428e-08,
+          "end_rel_err": 7.201712837190399e-09,
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 214,
+            "end_to_end_dense_output_alloc_bytes": 87147
+          }
+        },
+        "vigilode_rodas5p_mass": {
+          "arm": "vigilode_rodas5p_mass",
+          "language": "rust_vigilode",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 56,
+            "factorizations": 56,
+            "jac_evals": 56,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 504,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 504
+          },
+          "max_rel_err": 8.359569732968586e-08,
+          "end_rel_err": 7.20171251800128e-09,
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 13885,
+            "end_to_end_dense_output_alloc_bytes": 1132800
+          }
+        },
+        "diffsol_bdf_mass": {
+          "arm": "diffsol_bdf_mass",
+          "language": "rust_diffsol",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 157,
+            "factorizations": 27,
+            "jac_evals": 27,
+            "jvp_evals": 30,
+            "linear_iters": null,
+            "linear_solves": 312,
+            "output_clipped_steps": 0,
+            "rejected_steps": 6,
+            "rhs_evals": 315
+          },
+          "max_rel_err": 3.158012795434484e-07,
+          "end_rel_err": 9.589202265569696e-09
+        },
+        "ida_dense": {
+          "arm": "ida_dense",
+          "language": "c",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 220,
+            "rejected_steps": 1,
+            "rhs_evals": 321,
+            "jac_evals": 25,
+            "jvp_evals": 0,
+            "factorizations": 25,
+            "linear_solves": 321,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": 4.38228384191941e-07,
+          "end_rel_err": 2.4023265737804778e-08
+        },
+        "radau5_mass": {
+          "arm": "radau5_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 46,
+            "rejected_steps": 0,
+            "rhs_evals": 403,
+            "jac_evals": 39,
+            "jvp_evals": 0,
+            "factorizations": 46,
+            "linear_solves": 119,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": 1.821329915566161e-07,
+          "end_rel_err": 1.0306557282971363e-09
+        },
+        "rodas_mass": {
+          "arm": "rodas_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 80,
+            "rejected_steps": 0,
+            "rhs_evals": 480,
+            "jac_evals": 80,
+            "jvp_evals": 0,
+            "factorizations": 80,
+            "linear_solves": 480,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": 8.624849537758328e-07,
+          "end_rel_err": 6.7850119481183135e-09
+        },
+        "julia_rodas5p_mass": {
+          "arm": "julia_rodas5p_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 738,
+            "linear_iters": 0,
+            "rejected_steps": 0,
+            "factorizations": 92,
+            "jac_evals": 92,
+            "output_clipped_steps": 0,
+            "accepted_steps": 92,
+            "jvp_evals": 0,
+            "linear_solves": 736
+          },
+          "max_rel_err": 1.1392783716424049e-08,
+          "end_rel_err": 1.1350394929499075e-09
+        },
+        "julia_radauiia5_mass": {
+          "arm": "julia_radauiia5_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 522,
+            "linear_iters": 0,
+            "rejected_steps": 1,
+            "factorizations": 44,
+            "jac_evals": 8,
+            "output_clipped_steps": 0,
+            "accepted_steps": 44,
+            "jvp_evals": 0,
+            "linear_solves": 361
+          },
+          "max_rel_err": 2.696727444961855e-07,
+          "end_rel_err": 8.071540491538798e-09
+        },
+        "julia_fbdf_mass": {
+          "arm": "julia_fbdf_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 460,
+            "linear_iters": 0,
+            "rejected_steps": 3,
+            "factorizations": 34,
+            "jac_evals": 2,
+            "output_clipped_steps": 0,
+            "accepted_steps": 156,
+            "jvp_evals": 0,
+            "linear_solves": 457
+          },
+          "max_rel_err": 8.243317531353433e-08,
+          "end_rel_err": 4.191586921997725e-08
+        }
+      }
+    },
+    {
+      "case_id": "E2_akzo_nobel_dae",
+      "rtol": 1e-08,
+      "ref_status": "NON_DISPUTED",
+      "ref_dispute": 5.568379091158704e-12,
+      "ref_pair": [
+        "radau5_mass",
+        "ida_dense"
+      ],
+      "vigilode_fast_vs_default": {
+        "max_rel_state_diff": 4.3021142204224816e-16,
+        "work_counters_identical": true,
+        "strict_work_le_default": true,
+        "within_g_mf_3_4_work_bounds": true,
+        "attempts_ratio_fast_over_default": 1.0,
+        "rhs_ratio_fast_over_default": 1.0,
+        "jac_ratio_fast_over_default": 1.0,
+        "linear_solves_ratio_fast_over_default": 1.0,
+        "rhs_delta_fast_minus_default": 0,
+        "jac_delta_fast_minus_default": 0,
+        "fast_end_to_end_dense_output_alloc_calls": 325,
+        "fast_end_to_end_dense_output_alloc_bytes": 255371,
+        "default_end_to_end_dense_output_alloc_calls": 40081,
+        "default_end_to_end_dense_output_alloc_bytes": 3299358,
+        "call_reduction_factor_default_over_fast": 123.32615384615384,
+        "byte_reduction_factor_default_over_fast": 12.9198616914215,
+        "strict_alloc_reduction_ok": true
+      },
+      "arms": {
+        "vigilode_reg_mass_fast": {
+          "arm": "vigilode_reg_mass_fast",
+          "language": "rust_vigilode",
+          "league": "L2_structured",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 162,
+            "factorizations": 162,
+            "jac_evals": 162,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 1458,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 1458
+          },
+          "max_rel_err": 2.814305177789578e-10,
+          "end_rel_err": 6.004674535375898e-11,
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 325,
+            "end_to_end_dense_output_alloc_bytes": 255371
+          }
+        },
+        "vigilode_rodas5p_mass": {
+          "arm": "vigilode_rodas5p_mass",
+          "language": "rust_vigilode",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 162,
+            "factorizations": 162,
+            "jac_evals": 162,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 1458,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 1458
+          },
+          "max_rel_err": 2.814303425718867e-10,
+          "end_rel_err": 6.004670372039556e-11,
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 40081,
+            "end_to_end_dense_output_alloc_bytes": 3299358
+          }
+        },
+        "diffsol_bdf_mass": {
+          "arm": "diffsol_bdf_mass",
+          "language": "rust_diffsol",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 321,
+            "factorizations": 44,
+            "jac_evals": 44,
+            "jvp_evals": 48,
+            "linear_iters": null,
+            "linear_solves": 530,
+            "output_clipped_steps": 0,
+            "rejected_steps": 11,
+            "rhs_evals": 533
+          },
+          "max_rel_err": 6.5626176784516765e-09,
+          "end_rel_err": 1.6417962406256592e-09
+        },
+        "ida_dense": {
+          "arm": "ida_dense",
+          "language": "c",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 422,
+            "rejected_steps": 4,
+            "rhs_evals": 536,
+            "jac_evals": 38,
+            "jvp_evals": 0,
+            "factorizations": 38,
+            "linear_solves": 536,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": 2.5696196559454876e-09,
+          "end_rel_err": 1.579924469030658e-09
+        },
+        "radau5_mass": {
+          "arm": "radau5_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 87,
+            "rejected_steps": 0,
+            "rhs_evals": 771,
+            "jac_evals": 80,
+            "jvp_evals": 0,
+            "factorizations": 86,
+            "linear_solves": 228,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": 1.04010179566294e-08,
+          "end_rel_err": 5.180871356924577e-11
+        },
+        "rodas_mass": {
+          "arm": "rodas_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 305,
+            "rejected_steps": 0,
+            "rhs_evals": 1830,
+            "jac_evals": 305,
+            "jvp_evals": 0,
+            "factorizations": 305,
+            "linear_solves": 1830,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": 6.3731020148727335e-09,
+          "end_rel_err": 1.8200850548932834e-11
+        },
+        "julia_rodas5p_mass": {
+          "arm": "julia_rodas5p_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 1882,
+            "linear_iters": 0,
+            "rejected_steps": 0,
+            "factorizations": 235,
+            "jac_evals": 235,
+            "output_clipped_steps": 0,
+            "accepted_steps": 235,
+            "jvp_evals": 0,
+            "linear_solves": 1880
+          },
+          "max_rel_err": 5.54193808899317e-11,
+          "end_rel_err": 1.2512199609737706e-11
+        },
+        "julia_radauiia5_mass": {
+          "arm": "julia_radauiia5_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 901,
+            "linear_iters": 0,
+            "rejected_steps": 1,
+            "factorizations": 81,
+            "jac_evals": 7,
+            "output_clipped_steps": 0,
+            "accepted_steps": 87,
+            "jvp_evals": 0,
+            "linear_solves": 628
+          },
+          "max_rel_err": 1.1271913430421776e-08,
+          "end_rel_err": 1.0077738643587963e-10
+        },
+        "julia_fbdf_mass": {
+          "arm": "julia_fbdf_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 942,
+            "linear_iters": 0,
+            "rejected_steps": 5,
+            "factorizations": 51,
+            "jac_evals": 2,
+            "output_clipped_steps": 0,
+            "accepted_steps": 348,
+            "jvp_evals": 0,
+            "linear_solves": 939
+          },
+          "max_rel_err": 1.2570686991342228e-09,
+          "end_rel_err": 1.0013963824828664e-09
+        }
+      }
+    },
+    {
+      "case_id": "E2_akzo_nobel_dae",
+      "rtol": 1e-10,
+      "ref_status": "REFERENCE_QUARANTINED_TARGET",
+      "ref_dispute": 5.568379091158704e-12,
+      "ref_pair": [
+        "radau5_mass",
+        "ida_dense"
+      ],
+      "vigilode_fast_vs_default": {
+        "max_rel_state_diff": 9.992007221626409e-16,
+        "work_counters_identical": true,
+        "strict_work_le_default": true,
+        "within_g_mf_3_4_work_bounds": true,
+        "attempts_ratio_fast_over_default": 1.0,
+        "rhs_ratio_fast_over_default": 1.0,
+        "jac_ratio_fast_over_default": 1.0,
+        "linear_solves_ratio_fast_over_default": 1.0,
+        "rhs_delta_fast_minus_default": 0,
+        "jac_delta_fast_minus_default": 0,
+        "fast_end_to_end_dense_output_alloc_calls": 642,
+        "fast_end_to_end_dense_output_alloc_bytes": 536411,
+        "default_end_to_end_dense_output_alloc_calls": 117399,
+        "default_end_to_end_dense_output_alloc_bytes": 9591737,
+        "call_reduction_factor_default_over_fast": 182.8644859813084,
+        "byte_reduction_factor_default_over_fast": 17.88132048000507,
+        "strict_alloc_reduction_ok": true
+      },
+      "arms": {
+        "vigilode_reg_mass_fast": {
+          "arm": "vigilode_reg_mass_fast",
+          "language": "rust_vigilode",
+          "league": "L2_structured",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 475,
+            "factorizations": 475,
+            "jac_evals": 475,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 4275,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 4275
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 6.3908600633766355e-12,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 3.285843819256229e-13,
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 642,
+            "end_to_end_dense_output_alloc_bytes": 536411
+          }
+        },
+        "vigilode_rodas5p_mass": {
+          "arm": "vigilode_rodas5p_mass",
+          "language": "rust_vigilode",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 475,
+            "factorizations": 475,
+            "jac_evals": 475,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 4275,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 4275
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 6.390304951864323e-12,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 3.283900928963135e-13,
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 117399,
+            "end_to_end_dense_output_alloc_bytes": 9591737
+          }
+        },
+        "diffsol_bdf_mass": {
+          "arm": "diffsol_bdf_mass",
+          "language": "rust_diffsol",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 622,
+            "factorizations": 42,
+            "jac_evals": 42,
+            "jvp_evals": 48,
+            "linear_iters": null,
+            "linear_solves": 866,
+            "output_clipped_steps": 0,
+            "rejected_steps": 10,
+            "rhs_evals": 869
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 1.68847685833029e-10,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 7.636506704766788e-11
+        },
+        "ida_dense": {
+          "arm": "ida_dense",
+          "language": "c",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 821,
+            "rejected_steps": 4,
+            "rhs_evals": 1002,
+            "jac_evals": 45,
+            "jvp_evals": 0,
+            "factorizations": 45,
+            "linear_solves": 1002,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 6.599281537900126e-11,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 4.719644119965949e-11
+        },
+        "radau5_mass": {
+          "arm": "radau5_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 179,
+            "rejected_steps": 0,
+            "rhs_evals": 1568,
+            "jac_evals": 124,
+            "jvp_evals": 0,
+            "factorizations": 146,
+            "linear_solves": 463,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 4.340437453898005e-10,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 1.3835182999244466e-12
+        },
+        "rodas_mass": {
+          "arm": "rodas_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 1148,
+            "rejected_steps": 0,
+            "rhs_evals": 6888,
+            "jac_evals": 1148,
+            "jvp_evals": 0,
+            "factorizations": 1148,
+            "linear_solves": 6888,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 1.4210482790488754e-10,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 9.545142454214783e-14
+        },
+        "julia_rodas5p_mass": {
+          "arm": "julia_rodas5p_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 5162,
+            "linear_iters": 0,
+            "rejected_steps": 0,
+            "factorizations": 645,
+            "jac_evals": 645,
+            "output_clipped_steps": 0,
+            "accepted_steps": 645,
+            "jvp_evals": 0,
+            "linear_solves": 5160
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 5.6348259391825195e-12,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 7.700784454556242e-14
+        },
+        "julia_radauiia5_mass": {
+          "arm": "julia_radauiia5_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 1773,
+            "linear_iters": 0,
+            "rejected_steps": 1,
+            "factorizations": 155,
+            "jac_evals": 7,
+            "output_clipped_steps": 0,
+            "accepted_steps": 176,
+            "jvp_evals": 0,
+            "linear_solves": 1239
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 7.053469891493691e-10,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 1.6565950000657637e-11
+        },
+        "julia_fbdf_mass": {
+          "arm": "julia_fbdf_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 1272,
+            "linear_iters": 0,
+            "rejected_steps": 14,
+            "factorizations": 69,
+            "jac_evals": 2,
+            "output_clipped_steps": 0,
+            "accepted_steps": 816,
+            "jvp_evals": 0,
+            "linear_solves": 1269
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 6.516329142947086e-12,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 1.5333984082488428e-12
+        }
+      }
+    },
+    {
+      "case_id": "E3_transistor_amplifier_dae",
+      "rtol": 0.0001,
+      "ref_status": "REFERENCE_DISPUTED",
+      "ref_dispute": 2.7202545993532112e-08,
+      "ref_pair": [
+        "radau5_mass",
+        "julia_radauiia5_mass"
+      ],
+      "vigilode_fast_vs_default": {
+        "max_rel_state_diff": 1.9363851263184037e-10,
+        "work_counters_identical": false,
+        "strict_work_le_default": true,
+        "within_g_mf_3_4_work_bounds": true,
+        "attempts_ratio_fast_over_default": 1.0,
+        "rhs_ratio_fast_over_default": 0.9812692383260201,
+        "jac_ratio_fast_over_default": 0.8327485380116959,
+        "linear_solves_ratio_fast_over_default": 1.0,
+        "rhs_delta_fast_minus_default": -286,
+        "jac_delta_fast_minus_default": -286,
+        "fast_end_to_end_dense_output_alloc_calls": 1597,
+        "fast_end_to_end_dense_output_alloc_bytes": 2488693,
+        "default_end_to_end_dense_output_alloc_calls": 418204,
+        "default_end_to_end_dense_output_alloc_bytes": 42183324,
+        "call_reduction_factor_default_over_fast": 261.8685034439574,
+        "byte_reduction_factor_default_over_fast": 16.949991019382463,
+        "strict_alloc_reduction_ok": true
+      },
+      "arms": {
+        "vigilode_reg_mass_fast": {
+          "arm": "vigilode_reg_mass_fast",
+          "language": "rust_vigilode",
+          "league": "L2_structured",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 1424,
+            "factorizations": 1710,
+            "jac_evals": 1424,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 15269,
+            "output_clipped_steps": 0,
+            "rejected_steps": 286,
+            "rhs_evals": 14983
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 1.2415669166765397e-05,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 3.9178447643239107e-07,
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 1597,
+            "end_to_end_dense_output_alloc_bytes": 2488693
+          }
+        },
+        "vigilode_rodas5p_mass": {
+          "arm": "vigilode_rodas5p_mass",
+          "language": "rust_vigilode",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 1424,
+            "factorizations": 1710,
+            "jac_evals": 1710,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 15269,
+            "output_clipped_steps": 0,
+            "rejected_steps": 286,
+            "rhs_evals": 15269
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 1.2415862788624684e-05,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 3.917873591931225e-07,
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 418204,
+            "end_to_end_dense_output_alloc_bytes": 42183324
+          }
+        },
+        "diffsol_bdf_mass": {
+          "arm": "diffsol_bdf_mass",
+          "language": "rust_diffsol",
+          "league": "L1_blackbox",
+          "terminal_state": "STAGNATION",
+          "reached_t_end": false,
+          "work": {
+            "accepted_steps": 748,
+            "factorizations": 369,
+            "jac_evals": 369,
+            "jvp_evals": 320,
+            "linear_iters": null,
+            "linear_solves": 2113,
+            "output_clipped_steps": 0,
+            "rejected_steps": 260,
+            "rhs_evals": 2115
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": null,
+          "end_rel_err_diagnostic_quarantined_or_disputed": null
+        },
+        "ida_dense": {
+          "arm": "ida_dense",
+          "language": "c",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 3420,
+            "rejected_steps": 714,
+            "rhs_evals": 6892,
+            "jac_evals": 1318,
+            "jvp_evals": 0,
+            "factorizations": 1318,
+            "linear_solves": 6892,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 0.0001239542730771722,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 3.896285468343486e-06
+        },
+        "radau5_mass": {
+          "arm": "radau5_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 625,
+            "rejected_steps": 29,
+            "rhs_evals": 7591,
+            "jac_evals": 615,
+            "jvp_evals": 0,
+            "factorizations": 818,
+            "linear_solves": 2319,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 8.23082986971535e-05,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 2.197938497654927e-05
+        },
+        "rodas_mass": {
+          "arm": "rodas_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 1996,
+            "rejected_steps": 88,
+            "rhs_evals": 12416,
+            "jac_evals": 1996,
+            "jvp_evals": 0,
+            "factorizations": 2084,
+            "linear_solves": 12504,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 0.00017414421996838256,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 2.034519792166663e-06
+        },
+        "julia_rodas5p_mass": {
+          "arm": "julia_rodas5p_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 14322,
+            "linear_iters": 0,
+            "rejected_steps": 209,
+            "factorizations": 1790,
+            "jac_evals": 1581,
+            "output_clipped_steps": 0,
+            "accepted_steps": 1581,
+            "jvp_evals": 0,
+            "linear_solves": 14320
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 1.6391940791763798e-05,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 1.2918334136661266e-07
+        },
+        "julia_radauiia5_mass": {
+          "arm": "julia_radauiia5_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 10143,
+            "linear_iters": 0,
+            "rejected_steps": 10,
+            "factorizations": 891,
+            "jac_evals": 379,
+            "output_clipped_steps": 0,
+            "accepted_steps": 656,
+            "jvp_evals": 0,
+            "linear_solves": 6982
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 0.0010401465317092888,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 5.057792265753634e-06
+        },
+        "julia_fbdf_mass": {
+          "arm": "julia_fbdf_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 10737,
+            "linear_iters": 0,
+            "rejected_steps": 505,
+            "factorizations": 1880,
+            "jac_evals": 120,
+            "output_clipped_steps": 0,
+            "accepted_steps": 3437,
+            "jvp_evals": 0,
+            "linear_solves": 10734
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 4.482061038409609e-05,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 6.998499614363752e-07
+        }
+      }
+    },
+    {
+      "case_id": "E3_transistor_amplifier_dae",
+      "rtol": 1e-06,
+      "ref_status": "REFERENCE_DISPUTED",
+      "ref_dispute": 2.7202545993532112e-08,
+      "ref_pair": [
+        "radau5_mass",
+        "julia_radauiia5_mass"
+      ],
+      "vigilode_fast_vs_default": {
+        "max_rel_state_diff": 7.487506910782334e-11,
+        "work_counters_identical": false,
+        "strict_work_le_default": true,
+        "within_g_mf_3_4_work_bounds": true,
+        "attempts_ratio_fast_over_default": 1.0,
+        "rhs_ratio_fast_over_default": 0.9930725154987788,
+        "jac_ratio_fast_over_default": 0.9376848331220955,
+        "linear_solves_ratio_fast_over_default": 1.0,
+        "rhs_delta_fast_minus_default": -295,
+        "jac_delta_fast_minus_default": -295,
+        "fast_end_to_end_dense_output_alloc_calls": 4618,
+        "fast_end_to_end_dense_output_alloc_bytes": 9757717,
+        "default_end_to_end_dense_output_alloc_calls": 1166111,
+        "default_end_to_end_dense_output_alloc_bytes": 118353196,
+        "call_reduction_factor_default_over_fast": 252.51429190125594,
+        "byte_reduction_factor_default_over_fast": 12.129189235555817,
+        "strict_alloc_reduction_ok": true
+      },
+      "arms": {
+        "vigilode_reg_mass_fast": {
+          "arm": "vigilode_reg_mass_fast",
+          "language": "rust_vigilode",
+          "league": "L2_structured",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 4439,
+            "factorizations": 4734,
+            "jac_evals": 4439,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 42584,
+            "output_clipped_steps": 0,
+            "rejected_steps": 295,
+            "rhs_evals": 42289
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 1.9755683888789122e-07,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 2.886928866517465e-09,
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 4618,
+            "end_to_end_dense_output_alloc_bytes": 9757717
+          }
+        },
+        "vigilode_rodas5p_mass": {
+          "arm": "vigilode_rodas5p_mass",
+          "language": "rust_vigilode",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 4439,
+            "factorizations": 4734,
+            "jac_evals": 4734,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 42584,
+            "output_clipped_steps": 0,
+            "rejected_steps": 295,
+            "rhs_evals": 42584
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 1.9762786392559425e-07,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 2.8869261671289857e-09,
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 1166111,
+            "end_to_end_dense_output_alloc_bytes": 118353196
+          }
+        },
+        "diffsol_bdf_mass": {
+          "arm": "diffsol_bdf_mass",
+          "language": "rust_diffsol",
+          "league": "L1_blackbox",
+          "terminal_state": "STAGNATION",
+          "reached_t_end": false,
+          "work": {
+            "accepted_steps": 1143,
+            "factorizations": 391,
+            "jac_evals": 391,
+            "jvp_evals": 376,
+            "linear_iters": null,
+            "linear_solves": 2673,
+            "output_clipped_steps": 0,
+            "rejected_steps": 274,
+            "rhs_evals": 2675
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": null,
+          "end_rel_err_diagnostic_quarantined_or_disputed": null
+        },
+        "ida_dense": {
+          "arm": "ida_dense",
+          "language": "c",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 26270,
+            "rejected_steps": 15011,
+            "rhs_evals": 75236,
+            "jac_evals": 29817,
+            "jvp_evals": 0,
+            "factorizations": 29817,
+            "linear_solves": 75236,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 1.2218837472692071e-05,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 6.450277293244977e-08
+        },
+        "radau5_mass": {
+          "arm": "radau5_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 1301,
+            "rejected_steps": 88,
+            "rhs_evals": 14658,
+            "jac_evals": 1294,
+            "jvp_evals": 0,
+            "factorizations": 1518,
+            "linear_solves": 4451,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 1.4516236638432526e-05,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 4.7495420447903785e-07
+        },
+        "rodas_mass": {
+          "arm": "rodas_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 6555,
+            "rejected_steps": 68,
+            "rhs_evals": 39670,
+            "jac_evals": 6555,
+            "jvp_evals": 0,
+            "factorizations": 6623,
+            "linear_solves": 39738,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 4.3320069490112205e-06,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 2.035707212574916e-08
+        },
+        "julia_rodas5p_mass": {
+          "arm": "julia_rodas5p_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 39970,
+            "linear_iters": 0,
+            "rejected_steps": 522,
+            "factorizations": 4996,
+            "jac_evals": 4474,
+            "output_clipped_steps": 0,
+            "accepted_steps": 4474,
+            "jvp_evals": 0,
+            "linear_solves": 39968
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 4.125686595320606e-07,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 6.451256426223793e-10
+        },
+        "julia_radauiia5_mass": {
+          "arm": "julia_radauiia5_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 18573,
+            "linear_iters": 0,
+            "rejected_steps": 61,
+            "factorizations": 1594,
+            "jac_evals": 404,
+            "output_clipped_steps": 0,
+            "accepted_steps": 1325,
+            "jvp_evals": 0,
+            "linear_solves": 12842
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 2.3913346170449195e-05,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 2.7659406317874697e-07
+        },
+        "julia_fbdf_mass": {
+          "arm": "julia_fbdf_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "STEP_LIMIT_EXCEEDED",
+          "reached_t_end": false,
+          "work": {
+            "rhs_evals": 168981,
+            "linear_iters": 0,
+            "rejected_steps": 60285,
+            "factorizations": 99968,
+            "jac_evals": 33,
+            "output_clipped_steps": 0,
+            "accepted_steps": 39680,
+            "jvp_evals": 0,
+            "linear_solves": 168978
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": null,
+          "end_rel_err_diagnostic_quarantined_or_disputed": null
+        }
+      }
+    },
+    {
+      "case_id": "E3_transistor_amplifier_dae",
+      "rtol": 1e-08,
+      "ref_status": "REFERENCE_DISPUTED",
+      "ref_dispute": 2.7202545993532112e-08,
+      "ref_pair": [
+        "radau5_mass",
+        "julia_radauiia5_mass"
+      ],
+      "vigilode_fast_vs_default": {
+        "max_rel_state_diff": 1.0690609878831008e-09,
+        "work_counters_identical": false,
+        "strict_work_le_default": true,
+        "within_g_mf_3_4_work_bounds": true,
+        "attempts_ratio_fast_over_default": 0.9999296715662143,
+        "rhs_ratio_fast_over_default": 0.9987181691704053,
+        "jac_ratio_fast_over_default": 0.9890287643294183,
+        "linear_solves_ratio_fast_over_default": 0.9999296556252052,
+        "rhs_delta_fast_minus_default": -164,
+        "jac_delta_fast_minus_default": -156,
+        "fast_end_to_end_dense_output_alloc_calls": 14246,
+        "fast_end_to_end_dense_output_alloc_bytes": 21560597,
+        "default_end_to_end_dense_output_alloc_calls": 3510219,
+        "default_end_to_end_dense_output_alloc_bytes": 353280963,
+        "call_reduction_factor_default_over_fast": 246.40032289765549,
+        "byte_reduction_factor_default_over_fast": 16.385490763544258,
+        "strict_alloc_reduction_ok": true
+      },
+      "arms": {
+        "vigilode_reg_mass_fast": {
+          "arm": "vigilode_reg_mass_fast",
+          "language": "rust_vigilode",
+          "league": "L2_structured",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 14063,
+            "factorizations": 14218,
+            "jac_evals": 14063,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 127933,
+            "output_clipped_steps": 0,
+            "rejected_steps": 155,
+            "rhs_evals": 127778
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 3.4216798283637218e-09,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 1.8316747069302246e-11,
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 14246,
+            "end_to_end_dense_output_alloc_bytes": 21560597
+          }
+        },
+        "vigilode_rodas5p_mass": {
+          "arm": "vigilode_rodas5p_mass",
+          "language": "rust_vigilode",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 14063,
+            "factorizations": 14219,
+            "jac_evals": 14219,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 127942,
+            "output_clipped_steps": 0,
+            "rejected_steps": 156,
+            "rhs_evals": 127942
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 3.3746194357438717e-09,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 1.837566820404596e-11,
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 3510219,
+            "end_to_end_dense_output_alloc_bytes": 353280963
+          }
+        },
+        "diffsol_bdf_mass": {
+          "arm": "diffsol_bdf_mass",
+          "language": "rust_diffsol",
+          "league": "L1_blackbox",
+          "terminal_state": "STAGNATION",
+          "reached_t_end": false,
+          "work": {
+            "accepted_steps": 2339,
+            "factorizations": 536,
+            "jac_evals": 536,
+            "jvp_evals": 504,
+            "linear_iters": null,
+            "linear_solves": 4942,
+            "output_clipped_steps": 0,
+            "rejected_steps": 377,
+            "rhs_evals": 4944
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": null,
+          "end_rel_err_diagnostic_quarantined_or_disputed": null
+        },
+        "ida_dense": {
+          "arm": "ida_dense",
+          "language": "c",
+          "league": "L1_blackbox",
+          "terminal_state": "STEP_LIMIT_EXCEEDED",
+          "reached_t_end": false,
+          "work": {
+            "accepted_steps": 100000,
+            "rejected_steps": 76687,
+            "rhs_evals": 337386,
+            "jac_evals": 153217,
+            "jvp_evals": 0,
+            "factorizations": 153217,
+            "linear_solves": 337386,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": null,
+          "end_rel_err_diagnostic_quarantined_or_disputed": null
+        },
+        "radau5_mass": {
+          "arm": "radau5_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 2708,
+            "rejected_steps": 95,
+            "rhs_evals": 27730,
+            "jac_evals": 2675,
+            "jvp_evals": 0,
+            "factorizations": 2878,
+            "linear_solves": 8340,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 7.943227201915685e-08,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 8.054461965448157e-09
+        },
+        "rodas_mass": {
+          "arm": "rodas_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 20994,
+            "rejected_steps": 59,
+            "rhs_evals": 126259,
+            "jac_evals": 20994,
+            "jvp_evals": 0,
+            "factorizations": 21053,
+            "linear_solves": 126318,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 8.27180882308672e-08,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 2.275234498598696e-10
+        },
+        "julia_rodas5p_mass": {
+          "arm": "julia_rodas5p_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 109042,
+            "linear_iters": 0,
+            "rejected_steps": 829,
+            "factorizations": 13630,
+            "jac_evals": 12801,
+            "output_clipped_steps": 0,
+            "accepted_steps": 12801,
+            "jvp_evals": 0,
+            "linear_solves": 109040
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 3.078134354813263e-08,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 2.306431982822958e-11
+        },
+        "julia_radauiia5_mass": {
+          "arm": "julia_radauiia5_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "STAGNATION",
+          "reached_t_end": false,
+          "work": {
+            "rhs_evals": 12053,
+            "linear_iters": 0,
+            "rejected_steps": 107,
+            "factorizations": 1083,
+            "jac_evals": 154,
+            "output_clipped_steps": 0,
+            "accepted_steps": 903,
+            "jvp_evals": 0,
+            "linear_solves": 8370
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": null,
+          "end_rel_err_diagnostic_quarantined_or_disputed": null
+        },
+        "julia_fbdf_mass": {
+          "arm": "julia_fbdf_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "STEP_LIMIT_EXCEEDED",
+          "reached_t_end": false,
+          "work": {
+            "rhs_evals": 172892,
+            "linear_iters": 0,
+            "rejected_steps": 52395,
+            "factorizations": 100688,
+            "jac_evals": 692,
+            "output_clipped_steps": 0,
+            "accepted_steps": 47605,
+            "jvp_evals": 0,
+            "linear_solves": 172889
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": null,
+          "end_rel_err_diagnostic_quarantined_or_disputed": null
+        }
+      }
+    },
+    {
+      "case_id": "E3_transistor_amplifier_dae",
+      "rtol": 1e-10,
+      "ref_status": "REFERENCE_DISPUTED",
+      "ref_dispute": 2.7202545993532112e-08,
+      "ref_pair": [
+        "radau5_mass",
+        "julia_radauiia5_mass"
+      ],
+      "vigilode_fast_vs_default": {
+        "max_rel_state_diff": 3.627964595409594e-11,
+        "work_counters_identical": false,
+        "strict_work_le_default": false,
+        "within_g_mf_3_4_work_bounds": true,
+        "attempts_ratio_fast_over_default": 1.0021918543535149,
+        "rhs_ratio_fast_over_default": 1.0014140756443488,
+        "jac_ratio_fast_over_default": 0.9952360716602179,
+        "linear_solves_ratio_fast_over_default": 1.0021869711195552,
+        "rhs_delta_fast_minus_default": 569,
+        "jac_delta_fast_minus_default": -213,
+        "fast_end_to_end_dense_output_alloc_calls": 44686,
+        "fast_end_to_end_dense_output_alloc_bytes": 78746165,
+        "default_end_to_end_dense_output_alloc_calls": 11041243,
+        "default_end_to_end_dense_output_alloc_bytes": 1115908887,
+        "call_reduction_factor_default_over_fast": 247.08506019782482,
+        "byte_reduction_factor_default_over_fast": 14.170961684292816,
+        "strict_alloc_reduction_ok": true
+      },
+      "arms": {
+        "vigilode_reg_mass_fast": {
+          "arm": "vigilode_reg_mass_fast",
+          "language": "rust_vigilode",
+          "league": "L2_structured",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 44498,
+            "factorizations": 44809,
+            "jac_evals": 44498,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 403263,
+            "output_clipped_steps": 0,
+            "rejected_steps": 311,
+            "rhs_evals": 402952
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 4.293880824975578e-09,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 1.9365692199518563e-11,
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 44686,
+            "end_to_end_dense_output_alloc_bytes": 78746165
+          }
+        },
+        "vigilode_rodas5p_mass": {
+          "arm": "vigilode_rodas5p_mass",
+          "language": "rust_vigilode",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 44490,
+            "factorizations": 44711,
+            "jac_evals": 44711,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 402383,
+            "output_clipped_steps": 0,
+            "rejected_steps": 221,
+            "rhs_evals": 402383
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 4.293032485058745e-09,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 1.941716674535312e-11,
+          "alloc": {
+            "end_to_end_dense_output_alloc_calls": 11041243,
+            "end_to_end_dense_output_alloc_bytes": 1115908887
+          }
+        },
+        "diffsol_bdf_mass": {
+          "arm": "diffsol_bdf_mass",
+          "language": "rust_diffsol",
+          "league": "L1_blackbox",
+          "terminal_state": "STAGNATION",
+          "reached_t_end": false,
+          "work": {
+            "accepted_steps": 0,
+            "factorizations": 31,
+            "jac_evals": 31,
+            "jvp_evals": 8,
+            "linear_iters": null,
+            "linear_solves": 76,
+            "output_clipped_steps": 0,
+            "rejected_steps": 30,
+            "rhs_evals": 78
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": null,
+          "end_rel_err_diagnostic_quarantined_or_disputed": null
+        },
+        "ida_dense": {
+          "arm": "ida_dense",
+          "language": "c",
+          "league": "L1_blackbox",
+          "terminal_state": "STEP_LIMIT_EXCEEDED",
+          "reached_t_end": false,
+          "work": {
+            "accepted_steps": 100000,
+            "rejected_steps": 75987,
+            "rhs_evals": 333889,
+            "jac_evals": 152002,
+            "jvp_evals": 0,
+            "factorizations": 152002,
+            "linear_solves": 333889,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": null,
+          "end_rel_err_diagnostic_quarantined_or_disputed": null
+        },
+        "radau5_mass": {
+          "arm": "radau5_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 5740,
+            "rejected_steps": 83,
+            "rhs_evals": 55592,
+            "jac_evals": 5586,
+            "jvp_evals": 0,
+            "factorizations": 5774,
+            "linear_solves": 16617,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 2.3235642058564803e-08,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 8.085487621082706e-11
+        },
+        "rodas_mass": {
+          "arm": "rodas_mass",
+          "language": "fortran",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "accepted_steps": 66642,
+            "rejected_steps": 48,
+            "rhs_evals": 400092,
+            "jac_evals": 66642,
+            "jvp_evals": 0,
+            "factorizations": 66690,
+            "linear_solves": 400140,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 5.191252798001737e-09,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 2.0749268418840183e-11
+        },
+        "julia_rodas5p_mass": {
+          "arm": "julia_rodas5p_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 312074,
+            "linear_iters": 0,
+            "rejected_steps": 1072,
+            "factorizations": 39009,
+            "jac_evals": 37937,
+            "output_clipped_steps": 0,
+            "accepted_steps": 37937,
+            "jvp_evals": 0,
+            "linear_solves": 312072
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 4.316058029492827e-09,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 1.8970929904971805e-11
+        },
+        "julia_radauiia5_mass": {
+          "arm": "julia_radauiia5_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "COMPLETE_OK",
+          "reached_t_end": true,
+          "work": {
+            "rhs_evals": 68829,
+            "linear_iters": 0,
+            "rejected_steps": 183,
+            "factorizations": 6055,
+            "jac_evals": 447,
+            "output_clipped_steps": 0,
+            "accepted_steps": 5724,
+            "jvp_evals": 0,
+            "linear_solves": 47853
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": 1.0051103016550655e-07,
+          "end_rel_err_diagnostic_quarantined_or_disputed": 9.689622495666615e-11
+        },
+        "julia_fbdf_mass": {
+          "arm": "julia_fbdf_mass",
+          "language": "julia",
+          "league": "L1_blackbox",
+          "terminal_state": "STAGNATION",
+          "reached_t_end": false,
+          "work": {
+            "rhs_evals": 80701,
+            "linear_iters": 0,
+            "rejected_steps": 9439,
+            "factorizations": 22889,
+            "jac_evals": 264,
+            "output_clipped_steps": 0,
+            "accepted_steps": 49512,
+            "jvp_evals": 0,
+            "linear_solves": 80698
+          },
+          "max_rel_err": null,
+          "end_rel_err": null,
+          "ref_rel_err_diagnostic_quarantined_or_disputed": null,
+          "end_rel_err_diagnostic_quarantined_or_disputed": null
+        }
+      }
+    }
+  ]
+}
