@@ -1,0 +1,46 @@
+{
+  "schema": "vigilode.referee-exec-fix-20261208.corrections.v1",
+  "unit": "VIGILODE-REFEREE-EXEC-FIX-20261208",
+  "base_commit": "af020d3eff7fa82bec8a1bbcf1e7403a71171d83",
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "entries": [
+    {
+      "id": "CORR-AF7C-RL-N3-C1",
+      "item": "AF-7c",
+      "target": {
+        "file": "research/referee_exec_20261207/RUN.json",
+        "claim_id": "RL-N3-C1"
+      },
+      "original": "2/6 cells <= 1.25x frozen external best wall diagnostic, C5 1e-8 1.251x and C6 1e-8 1.2503x",
+      "correction": "The two cells within 1.25x of frozen external best wall time are C5 rtol=1e-6 (0.9310x) and C6 rtol=1e-6 (1.0522x), whereas the 1e-8 cells exceed 1.25x (C5 rtol=1e-8: 1.2513x; C6 rtol=1e-8: 1.2503x). Furthermore, the reported speed-up over same-process RODAS5P compares runs whose nominal errors differ by 12.8x-33.6x, and no error ratio against the frozen external arms was recorded.",
+      "evidence": [
+        "research/referee_exec_20261207/RL-N3/RL_N3_EVAL.json",
+        "research/referee_exec_audit_20261208/data/derived_numbers.json"
+      ],
+      "claim_status": "T"
+    },
+    {
+      "id": "CORR-AF7E-G-MF-5-SOURCE",
+      "item": "AF-7e",
+      "target": {
+        "file": "research/referee_loop_20261207/prereg/MASS_FAST_PROMOTION_GATE.json",
+        "claim_id": "G-MF-5.ref"
+      },
+      "original": "\"ref\": \"epoch_v2_constructor_delta_contracts.rs; AGENTS.md VG1\"",
+      "correction": "The cited source 'AGENTS.md VG1' does not exist in AGENTS.md (audit finding R2-REV-09 / AF-7e). The operative sources for G-MF-5 (0 allocation requests, 0 bytes in the prewarmed hot loop) are crates/rodas5p-integrators/tests/epoch_v2_constructor_delta_contracts.rs (REPO_PRECEDENT) and owner decision Q6 ('keep strict'). The frozen pre-registration file remains read-only and unmodified.",
+      "evidence": [
+        "crates/rodas5p-integrators/tests/epoch_v2_constructor_delta_contracts.rs",
+        "research/referee_loop_20261207/prereg/MASS_FAST_PROMOTION_GATE.json",
+        "research/referee_exec_audit_20261208/AUDIT.json"
+      ],
+      "claim_status": "I"
+    }
+  ]
+}

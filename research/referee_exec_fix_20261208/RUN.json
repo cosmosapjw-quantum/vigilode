@@ -1,0 +1,118 @@
+{
+  "schema": "vigilode.referee-exec-fix-20261208.run.v1",
+  "unit": "VIGILODE-REFEREE-EXEC-FIX-20261208",
+  "date_kst": "2026-12-08",
+  "branch": "research/vigilode-referee-exec-fix-20261208",
+  "base_commit": "af020d3eff7fa82bec8a1bbcf1e7403a71171d83",
+  "base_branch": "research/vigilode-referee-exec-audit-20261208",
+  "selected_items": [
+    "AF-7",
+    "AF-1",
+    "AF-2",
+    "AF-5",
+    "AF-3"
+  ],
+  "not_selected_items": [
+    "AF-4",
+    "AF-6"
+  ],
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "owner_question_defaults": {
+    "OQ-1": "(a) keep Q5; do not generate/read/run a fresh confirmatory corpus until an admissible quiet-host timing design exists; draft only",
+    "OQ-2": "no default; blocks confirmatory corpus generation and any confirmatory gate run",
+    "OQ-3": "drafting DRAFT_NOT_FROZEN allowed only if zero recorded L2Coupled failures reproduce and D6/D7 meet rules; freezing/running/registering forbidden",
+    "OQ-4": "rl-exec-2026-12-07",
+    "OQ-5": "measure only inside verified quiet windows (1-min load < 0.5 at block start and end, SMT siblings idle); never stop/pause/re-nice processes; leave AF-3 open if no quiet window exists",
+    "OQ-6": "apply review-blocker standing rule in prompts/unit only; leave AGENTS.md unchanged"
+  },
+  "standing_rule_applied": "A BLOCKER or MAJOR finding of an independent review that bears on an owner approval goes back to the owner before any holdout corpus is generated or read.",
+  "pre_edit_checks": {
+    "verify_audit_py": "PASS (55/55)",
+    "verify_exec_run_py": "PASS (116/116)",
+    "verify_immutable_pins_py": "60/60"
+  },
+  "items": {
+    "AF-7": {
+      "status": "DONE",
+      "parts": [
+        "AF-7a",
+        "AF-7b",
+        "AF-7c",
+        "AF-7d",
+        "AF-7e"
+      ],
+      "commands": [
+        "cargo fmt -p vigilode && cargo fmt -p vigilode -p rodas5p-integrators -- --check",
+        "CARGO_BUILD_JOBS=2 cargo clippy --locked -p rodas5p-integrators --lib --release --no-deps --message-format=json -- -D warnings",
+        "CARGO_BUILD_JOBS=2 cargo clippy --locked -p vigilode --all-targets --release --no-deps -- -D warnings",
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p rodas5p-integrators --release --test epoch_v2_source_baseline_contracts",
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p vigilode --release --test rl_n3_sparse_bdf_reuse_contracts --test rl_n15_peer_stage_parallel_contracts --test unified_frontend_contracts --test uc_p3_front_door_adapters --test uc_sparse_route_contracts --test default_path_golden",
+        "CARGO_BUILD_JOBS=2 RAYON_NUM_THREADS=1 cargo run --locked --manifest-path benchmarks/adversarial_r2/rust_runner/Cargo.toml --profile measurement --bin rl_n3_eval"
+      ],
+      "counts": {
+        "af7a_formatted_files": 1,
+        "clippy_before_total": 94,
+        "clippy_before_sparse_bdf_reuse": 10,
+        "clippy_after_total": 84,
+        "clippy_after_sparse_bdf_reuse": 0,
+        "clippy_vigilode_all_targets_errors": 0,
+        "contract_tests_passed": 61,
+        "contract_tests_failed": 0,
+        "rl_n3_parity_cells_checked": 6,
+        "rl_n3_parity_mismatches": 0,
+        "corrections_appended": 2
+      },
+      "ratios": {
+        "rl_n3_c5_1e6_wall_vs_frozen_best_ref": 0.931,
+        "rl_n3_c6_1e6_wall_vs_frozen_best_ref": 1.0522,
+        "rl_n3_c5_1e8_wall_vs_frozen_best_ref": 1.2513,
+        "rl_n3_c6_1e8_wall_vs_frozen_best_ref": 1.2503
+      },
+      "host_state": {
+        "loadavg_at_record": "1.67 2.45 2.04 10/4657 2709092",
+        "toolchain": "1.94.1"
+      },
+      "claims": [
+        {
+          "id": "AF-7a-C1",
+          "statement": "cargo fmt -p vigilode modified only crates/vigilode/tests/rl_n15_peer_stage_parallel_contracts.rs (lines 39 and 58); cargo fmt --check exits 0 and rl_n15_peer_stage_parallel_contracts passes 2/2.",
+          "status": "D"
+        },
+        {
+          "id": "AF-7b-C1",
+          "statement": "All 10 clippy -D warnings lints in crates/rodas5p-integrators/src/stage_clients/sparse_bdf_reuse.rs were fixed in code without #[allow]; rodas5p-integrators lib clippy now reports exactly the 84 pre-existing baseline errors (exact (file, message) multiset match), rl_n3_sparse_bdf_reuse_contracts passes 2/2, and all deterministic outputs of unmodified rl_n3_eval match research/referee_exec_20261207/RL-N3/RL_N3_EVAL.json identically across order_verification and all 6 C4-C6 cells.",
+          "status": "D"
+        },
+        {
+          "id": "AF-7c-C1",
+          "statement": "Appended CORR-AF7C-RL-N3-C1 to CORRECTIONS.json clarifying that only C5 1e-6 (0.9310x) and C6 1e-6 (1.0522x) are within 1.25x of frozen best external wall time, that 1e-8 cells exceed 1.25x (1.2513x and 1.2503x), that same-process RODAS5P speed-ups compare 12.8x-33.6x tighter RODAS5P nominal errors, and that no error ratio against frozen external arms was recorded.",
+          "status": "T"
+        },
+        {
+          "id": "AF-7d-C1",
+          "statement": "Bumped METHOD_CATALOG_VERSION to rl-exec-2026-12-07 (OQ-4 default) with updated doc comment noting RL-N2 route variants and RL-N7 dop853, updated the two unpinned contract tests (uc_p3_front_door_adapters.rs:634, uc_sparse_route_contracts.rs:638), confirmed zero pinned/frozen/golden assertions on uc-p3-2026-12-01, and verified all 54 vigilode frontend/golden contract tests pass with 0 clippy warnings.",
+          "status": "D"
+        },
+        {
+          "id": "AF-7e-C1",
+          "statement": "Appended CORR-AF7E-G-MF-5-SOURCE to CORRECTIONS.json recording that AGENTS.md VG1 does not exist and that the operative sources for G-MF-5 are epoch_v2_constructor_delta_contracts.rs and Q6; the frozen pre-registration file stays untouched.",
+          "status": "I"
+        }
+      ],
+      "data_files": {
+        "research/referee_exec_fix_20261208/AF-7/clippy_before_raw.json": "b57e3146b8eecce59231d5718d56f71d13eb674c2a6a3f1c4e5b55ecfc992b56",
+        "research/referee_exec_fix_20261208/AF-7/clippy_multiset_check.json": "f892a85404e46dcb951f02a04356ddd51dfa6bc7c581a4fdea415b309d466164",
+        "research/referee_exec_fix_20261208/AF-7/RL_N3_EVAL_AFTER_AF7B.json": "a3652f822ef3e100d522913c4763dd2ea509c19180a31814152895c4e01e3b7d",
+        "research/referee_exec_fix_20261208/AF-7/rl_n3_deterministic_parity.json": "dfd41f511caf3b50ad5afd5c066beeb69ea4fe4898e7346bca670c9675b5f77f",
+        "research/referee_exec_fix_20261208/AF-7/uc_p3_grep_after.txt": "8b0442028fcae43a7a334c62a127d0f8f19887fd26e703ea1c73774e4685eb69"
+      }
+    }
+  }
+}

@@ -39,8 +39,8 @@ fn rl_n15_peer_matrix_free_refusals_and_default_peer_untouched() {
     // Refused before callback when provided_jvp is disallowed.
     let mut mf = PeerMatrixFreeOptions::default();
     mf.peer.threads = 2;
-    let err = PeerOde::solve_matrix_free(&p_jvp, (0.0, 0.2), &y0, &mf, CapabilitySet::NONE)
-        .unwrap_err();
+    let err =
+        PeerOde::solve_matrix_free(&p_jvp, (0.0, 0.2), &y0, &mf, CapabilitySet::NONE).unwrap_err();
     assert!(matches!(err, PeerSolveError::Refused(_)));
 
     // Refused when problem has FiniteDifference instead of Jvp.
@@ -58,8 +58,8 @@ fn rl_n15_peer_matrix_free_refusals_and_default_peer_untouched() {
         dense_matrix: true,
         newton: true,
     };
-    let err_fd = PeerOde::solve_matrix_free(&p_fd, (0.0, 0.2), &[1.0, 1.0], &mf, all_caps)
-        .unwrap_err();
+    let err_fd =
+        PeerOde::solve_matrix_free(&p_fd, (0.0, 0.2), &[1.0, 1.0], &mf, all_caps).unwrap_err();
     assert!(matches!(err_fd, PeerSolveError::UnsupportedJacobian));
 
     // Existing PeerOde::solve remains untouched on small dense problem.

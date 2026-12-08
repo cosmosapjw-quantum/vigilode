@@ -414,12 +414,12 @@ impl PreparedSparseBdf {
 
             // Compute exact variable-step BDF-k weights: y_new - psi - gamma * f(t_new, y_new) = 0.
             let mut tau = [0.0_f64; HISTORY_CAP];
-            for m in 0..hist_len {
-                tau[m] = t_new - self.hist_t[m];
+            for (tau_m, &ht) in tau[..hist_len].iter_mut().zip(&self.hist_t[..hist_len]) {
+                *tau_m = t_new - ht;
             }
             let mut alpha0 = 0.0_f64;
-            for m in 0..k {
-                alpha0 += 1.0 / tau[m];
+            for &tau_m in &tau[..k] {
+                alpha0 += 1.0 / tau_m;
             }
             let gamma = 1.0 / alpha0;
 
@@ -433,13 +433,13 @@ impl PreparedSparseBdf {
                 }
                 let wj = (gamma / tau[j]) * prod;
                 let hj = &self.hist_y[j];
-                for i in 0..n {
-                    self.psi[i] += wj * hj[i];
+                for (psi_i, &h_i) in self.psi.iter_mut().zip(&hj[..n]) {
+                    *psi_i += wj * h_i;
                 }
             }
 
             // Build predictor y_pred.
-            let pred_points = if hist_len >= k + 1 {
+            let pred_points = if hist_len > k {
                 k + 1
             } else if hist_len >= 2 {
                 hist_len
@@ -458,8 +458,8 @@ impl PreparedSparseBdf {
                         }
                     }
                     let hj = &self.hist_y[j];
-                    for i in 0..n {
-                        self.y_pred[i] += wj * hj[i];
+                    for (yp_i, &h_i) in self.y_pred.iter_mut().zip(&hj[..n]) {
+                        *yp_i += wj * h_i;
                     }
                 }
             }
@@ -614,7 +614,7 @@ impl PreparedSparseBdf {
             fill_scale(&mut self.scale, &self.hist_y[0], &self.y_cur, rtol, atol);
             let err_norm = if fixed_step.is_some() {
                 0.0
-            } else if hist_len >= k + 1 {
+            } else if hist_len > k {
                 let lte_coeff = gamma / tau[k];
                 let mut sum_sq = 0.0_f64;
                 for i in 0..n {
@@ -699,14 +699,14 @@ impl PreparedSparseBdf {
             let mut best_order = k;
             let mut best_fac = fac_k.clamp(0.2, MAX_GROW_BY_ORDER[k]);
 
-            if steps_since_order_change >= k + 1 && hist_len >= 3 {
+            if steps_since_order_change > k && hist_len >= 3 {
                 // Compute divided differences D_1 .. D_{m-1} in dd_buf.
                 let m = hist_len.min(HISTORY_CAP);
                 for j in 0..m {
                     self.dd_buf[j].copy_from_slice(&self.hist_y[j]);
                 }
                 let mut dd_norms = [0.0_f64; HISTORY_CAP];
-                for r in 1..m {
+                for (r, dd_slot) in dd_norms.iter_mut().enumerate().take(m).skip(1) {
                     for j in 0..(m - r) {
                         let inv_dt = 1.0 / (self.hist_t[j] - self.hist_t[j + r]);
                         let (left, right) = self.dd_buf.split_at_mut(j + 1);
@@ -716,11 +716,11 @@ impl PreparedSparseBdf {
                             dst[i] = (dst[i] - src[i]) * inv_dt;
                         }
                     }
-                    dd_norms[r] = wrms_norm(&self.dd_buf[0], &self.scale);
+                    *dd_slot = wrms_norm(&self.dd_buf[0], &self.scale);
                 }
 
                 // Candidate order k - 1 (needs D_k, i.e. m >= k + 1).
-                if k > 1 && m >= k + 1 {
+                if k > 1 && m > k {
                     let q = k - 1;
                     let err_qm = (FACTORIAL[q] / HARMONIC[q])
                         * h_step.powi((q + 1) as i32)
@@ -763,7 +763,7 @@ impl PreparedSparseBdf {
 
             // Hold h constant when fac is in [0.85, 1.45) to preserve gamma == gamma_lu
             // (eliminating unnecessary sparse LU refactorizations and preserving BDF zero-stability).
-            if best_fac >= 1.45 || best_fac < 0.85 {
+            if !(0.85..1.45).contains(&best_fac) {
                 let capped = best_fac.clamp(0.2, MAX_GROW_BY_ORDER[order]);
                 h = (h_step * capped).clamp(h_min, h_max);
             } else {

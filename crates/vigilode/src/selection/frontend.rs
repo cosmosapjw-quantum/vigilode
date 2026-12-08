@@ -82,8 +82,10 @@ use crate::{
 /// Version of the catalog: the entries that node V03 added to the registry; since
 /// `uc-2026-12-01` (before: `v03-2026-11-17`) the RODAS5P route variant `sparse-direct`;
 /// since `uc-p3-2026-12-01` the adapters of `ReleaseEndpoint::solve` and
-/// `SwitchingSolver::solve` (node UC-P3).
-pub const METHOD_CATALOG_VERSION: &str = "uc-p3-2026-12-01";
+/// `SwitchingSolver::solve` (node UC-P3); since `rl-exec-2026-12-07` the RODAS5P route
+/// variants `mass-fast`, `sparse-direct-dense`, and `matrix-free-column-tested-fast-kernels`
+/// (node RL-N2) and the `dop853` entry (node RL-N7).
+pub const METHOD_CATALOG_VERSION: &str = "rl-exec-2026-12-07";
 
 /// Method id of the adapter of `ReleaseEndpoint::solve` (node UC-P3).
 pub const METHOD_ID_RELEASE_ENDPOINT: &str = "release-endpoint";

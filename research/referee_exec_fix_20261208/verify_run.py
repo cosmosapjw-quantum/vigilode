@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""Verifier for unit VIGILODE-REFEREE-EXEC-FIX-20261208 (Python stdlib only)."""
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+BASE_COMMIT = "af020d3eff7fa82bec8a1bbcf1e7403a71171d83"
+GOVERNANCE = {
+    "official_release": "HOLD",
+    "original_G0_achieved": False,
+    "production_default_changed": False,
+    "no_wave07": True,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": False,
+}
+VALID_CLAIM_STATUSES = {"D", "I", "A", "T", "N", "P", "C", "O"}
+READONLY_PATHS = [
+    "research/referee_exec_20261207",
+    "research/referee_loop_20261207",
+    "research/referee_exec_audit_20261208",
+    "benchmarks/adversarial_v03_exp2",
+    "research/vigilode_release/20261206_adversarial_bench",
+    "crates/vigilode-bench",
+    "crates/vigilode/src/fd.rs",
+    "crates/vigilode/src/error.rs",
+    "Cargo.lock",
+    "benchmarks/adversarial_r2/rust_runner/Cargo.lock",
+    "benchmarks/referee_20261207/runner/Cargo.lock",
+    "rust-toolchain.toml",
+    "CLAUDE.md",
+    "AGENTS.md",
+    ".claude",
+    ".github",
+    "tools/agent_gate.py",
+    "research/LEDGER.jsonl",
+    "benchmarks/adversarial_r2/rust_runner/src/bin/rl_n16_stage_eval.rs",
+    "benchmarks/adversarial_r2/rust_runner/src/bin/rl_n3_eval.rs",
+    "benchmarks/adversarial_r2/rust_runner/src/bin/rl_n13_eval.rs",
+    "benchmarks/adversarial_r2/rust_runner/src/bin/rl_n15_eval.rs",
+    "benchmarks/referee_20261207/runner/src/bin/cusp1d_audit.rs",
+    "crates/rodas5p-integrators/tests/alg01_coupled_stage_target.rs",
+    "crates/rodas5p-integrators/tests/alg04_alg06.rs",
+]
+
+checks = []
+
+
+def check(name, ok, detail=""):
+    checks.append({"name": name, "ok": bool(ok), "detail": str(detail)[:400]})
+
+
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def run_cmd(cmd):
+    return subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True)
+
+
+def main():
+    run_doc = json.loads((HERE / "RUN.json").read_text())
+    corr_doc = json.loads((HERE / "CORRECTIONS.json").read_text())
+
+    # 1. Governance checks
+    check("RUN.json governance unchanged", run_doc.get("governance") == GOVERNANCE, run_doc.get("governance"))
+    check("CORRECTIONS.json governance unchanged", corr_doc.get("governance") == GOVERNANCE, corr_doc.get("governance"))
+    check("RUN.json unit identity", run_doc.get("unit") == "VIGILODE-REFEREE-EXEC-FIX-20261208")
+    check("RUN.json base_commit", run_doc.get("base_commit") == BASE_COMMIT)
+
+    # 2. Immutable pins check (60/60)
+    pin_res = run_cmd([
+        sys.executable,
+        "research/vigilode_release/20261206_owner_decisions/scripts/verify_immutable_pins.py",
+    ])
+    pin_ok = False
+    pin_detail = pin_res.stderr or pin_res.stdout
+    if pin_res.returncode == 0:
+        try:
+            pin_json = json.loads(pin_res.stdout)
+            pin_ok = pin_json.get("all_match") is True and pin_json.get("total_checked_unique_files") == 60
+            pin_detail = f"{pin_json.get('total_checked_unique_files')}/60 mismatch={pin_json.get('mismatch_count')}"
+        except Exception as exc:
+            pin_detail = str(exc)
+    check("immutable_pins 60/60", pin_ok, pin_detail)
+
+    # 3. Read-only paths untouched relative to BASE_COMMIT
+    existing_ro = [p for p in READONLY_PATHS if (ROOT / p).exists()]
+    diff_res = run_cmd(["git", "diff", BASE_COMMIT, "--name-only", "--", *existing_ro])
+    changed_ro = [line for line in diff_res.stdout.splitlines() if line.strip()]
+    check("readonly paths untouched vs base", diff_res.returncode == 0 and not changed_ro, changed_ro)
+
+    # 4. CORRECTIONS.json structural & verbatim checks
+    seen_ids = set()
+    for entry in corr_doc.get("entries", []):
+        eid = entry.get("id", "<missing>")
+        check(f"correction {eid} unique id", eid not in seen_ids, eid)
+        seen_ids.add(eid)
+        status = entry.get("claim_status")
+        check(f"correction {eid} valid claim_status", status in VALID_CLAIM_STATUSES, status)
+        target = entry.get("target", {})
+        tpath = ROOT / target.get("file", "")
+        orig = entry.get("original", "")
+        t_exists = tpath.is_file()
+        verbatim_ok = t_exists and bool(orig) and (orig in tpath.read_text())
+        check(f"correction {eid} verbatim original in target", verbatim_ok, target)
+        ev = entry.get("evidence", [])
+        ev_ok = isinstance(ev, list) and len(ev) > 0 and all((ROOT / p).exists() for p in ev)
+        check(f"correction {eid} evidence paths exist", ev_ok, ev)
+
+    # 5. Per-item data file SHA-256 & claim status checks
+    items = run_doc.get("items", {})
+    for item_id, block in items.items():
+        for claim in block.get("claims", []):
+            cid = claim.get("id", "<missing>")
+            st = claim.get("status")
+            check(f"{item_id} claim {cid} valid status", st in VALID_CLAIM_STATUSES, st)
+        for rel_path, expected_sha in block.get("data_files", {}).items():
+            fpath = ROOT / rel_path
+            actual_sha = sha256_file(fpath) if fpath.is_file() else None
+            check(f"{item_id} sha256 {rel_path}", actual_sha == expected_sha, actual_sha or "missing")
+
+    # 6. Headline number recomputations per completed item
+    if "AF-7" in items:
+        af7 = items["AF-7"]
+        cm_path = ROOT / "research/referee_exec_fix_20261208/AF-7/clippy_multiset_check.json"
+        if cm_path.is_file():
+            cm = json.loads(cm_path.read_text())
+            check(
+                "AF-7b clippy 84 baseline multiset match",
+                cm.get("after_total") == 84
+                and cm.get("after_sparse_bdf_reuse") == 0
+                and cm.get("baseline_multiset_equal") is True,
+                cm,
+            )
+        p_path = ROOT / "research/referee_exec_fix_20261208/AF-7/rl_n3_deterministic_parity.json"
+        if p_path.is_file():
+            parity = json.loads(p_path.read_text())
+            check("AF-7b rl_n3 deterministic parity exact", parity.get("exact_match") is True, parity.get("mismatches"))
+        fe_text = (ROOT / "crates/vigilode/src/selection/frontend.rs").read_text()
+        check(
+            "AF-7d METHOD_CATALOG_VERSION updated",
+            'pub const METHOD_CATALOG_VERSION: &str = "rl-exec-2026-12-07";' in fe_text,
+        )
+        check("AF-7 counts match", af7.get("counts", {}).get("clippy_after_total") == 84, af7.get("counts"))
+
+    if "AF-1" in items:
+        r2_path = ROOT / "research/referee_exec_fix_20261208/AF-1/STAGE_EVAL_SUMMARY_R2.json"
+        r1_path = ROOT / "research/referee_exec_20261207/RL-N16/STAGE_EVAL_SUMMARY.json"
+        if r2_path.is_file() and r1_path.is_file():
+            r2 = json.loads(r2_path.read_text())
+            r1 = json.loads(r1_path.read_text())
+            r1_arms = {a["arm"]: a for a in r1["arms"]}
+            r2_arms = {a["arm"]: a for a in r2["arms"]}
+            driver_diff = []
+            for arm, a1 in r1_arms.items():
+                if arm == "RL_N2_REG":
+                    continue
+                if r2_arms.get(arm) != a1:
+                    driver_diff.append(arm)
+            check("AF-1 driver-level arms field-for-field equal to RL-N16", not driver_diff, driver_diff)
+            reg2 = r2_arms.get("RL_N2_REG", {})
+            reg1 = r1_arms.get("RL_N2_REG", {})
+            unchanged_keys = [
+                k for k in reg1.keys()
+                if k.startswith(("vr1b_", "d7_", "d6_"))
+            ]
+            reg_vr_eq = all(reg2.get(k) == reg1.get(k) for k in unchanged_keys)
+            check("AF-1 RL_N2_REG VR1-B/D6/D7 equal committed RL-N16", reg_vr_eq)
+            check(
+                "AF-1 RL_N2_REG cusp1d_ok and JVPs recomputed",
+                reg2.get("cusp1d_ok") is True
+                and reg2.get("cusp1d_jvps") == 161454
+                and reg2.get("passes_all_registered_accuracy_and_budget") is True,
+                {k: reg2.get(k) for k in ("cusp1d_ok", "cusp1d_jvps", "cusp1d_attempts", "passes_all_registered_accuracy_and_budget")},
+            )
+            probe_path = ROOT / "research/referee_exec_fix_20261208/AF-1/CUSP1D_REG_PROBE.json"
+            if probe_path.is_file():
+                probe = json.loads(probe_path.read_text())
+                check(
+                    "AF-1 cusp1d probe matches RL_N2_REG counters and budget_exhausted <= 11",
+                    probe.get("accepted_steps") == 547
+                    and probe.get("rejected_steps") == 306
+                    and probe.get("jvp_evaluations") == 161454
+                    and isinstance(probe.get("budget_exhausted_solves"), int)
+                    and probe["budget_exhausted_solves"] <= 11,
+                    probe,
+                )
+
+    if "AF-2" in items:
+        d67_path = ROOT / "research/referee_exec_fix_20261208/AF-2/D6_D7_ERRORS_R2.json"
+        alg04_path = ROOT / "research/referee_exec_fix_20261208/AF-2/ALG04_LINEAGE_RESULTS.json"
+        if d67_path.is_file():
+            d67 = json.loads(d67_path.read_text())
+            check("AF-2 D6_D7_ERRORS_R2 has D6 and D7", "D6_c5_fisher_kpp_n200" in d67.get("problems", {}) and "D7_adr_2d_mf_n4096" in d67.get("problems", {}))
+        if alg04_path.is_file():
+            alg04 = json.loads(alg04_path.read_text())
+            l2_wp = alg04.get("reported", {}).get("arms", {}).get("l2_coupled", {}).get("would_pass", {})
+            repro_fail = any(l2_wp.get(k) is False for k in ("2_accuracy", "3_ladders", "4_robustness"))
+            check("AF-2 ALG04 L2Coupled lineage verdict consistent with RUN.json", items["AF-2"].get("lineage_failure_reproduced") == repro_fail, l2_wp)
+
+    if "AF-5" in items:
+        alloc_path = ROOT / "research/referee_exec_fix_20261208/AF-5/POST_EDIT_ALLOC_PARITY_RECEIPT.json"
+        if alloc_path.is_file():
+            ap = json.loads(alloc_path.read_text())
+            zero_ok = all(
+                row.get("alloc_requests") == 0 and row.get("alloc_bytes") == 0
+                for row in ap.get("mass_dense_steady_cycles", [])
+            )
+            check("AF-5 mass_dense 0/0 allocs at n=65,128,256", zero_ok, ap.get("mass_dense_steady_cycles"))
+            check("AF-5 bit-identity all pass", ap.get("all_bit_identical") is True, ap.get("bit_identity_summary"))
+        draft_path = ROOT / "research/referee_exec_fix_20261208/AF-5/prereg_draft/MASS_FAST_PROMOTION_GATE_R2_DRAFT.json"
+        if draft_path.is_file():
+            draft = json.loads(draft_path.read_text())
+            check(
+                "AF-5 draft gate DRAFT_NOT_FROZEN and governance preserved",
+                draft.get("status") == "DRAFT_NOT_FROZEN" and draft.get("governance") == GOVERNANCE,
+                draft.get("status"),
+            )
+
+    if "AF-3" in items:
+        att_path = ROOT / "research/referee_exec_fix_20261208/AF-3/QUIET_PRECONDITION_ATTEMPTS.json"
+        if att_path.is_file():
+            att = json.loads(att_path.read_text())
+            check("AF-3 quiet precondition attempts recorded", len(att.get("attempts", [])) >= 1)
+
+    failed = [c for c in checks if not c["ok"]]
+    out = {
+        "schema": "vigilode.referee-exec-fix-20261208.verify.v1",
+        "status": "PASS" if not failed else "FAIL",
+        "checks": len(checks),
+        "failed": failed,
+    }
+    print(json.dumps(out, indent=2))
+    sys.exit(0 if not failed else 1)
+
+
+if __name__ == "__main__":
+    main()

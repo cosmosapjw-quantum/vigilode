@@ -631,7 +631,7 @@ fn a_switching_stop_is_typed_and_keeps_its_prefix() {
 
 #[test]
 fn both_entries_are_explicit_only_and_listed_in_the_catalog() {
-    assert_eq!(METHOD_CATALOG_VERSION, "uc-p3-2026-12-01");
+    assert_eq!(METHOD_CATALOG_VERSION, "rl-exec-2026-12-07");
     let catalog = MethodRegistry::catalog();
     for id in [METHOD_ID_RELEASE_ENDPOINT, METHOD_ID_SWITCHING] {
         let entry = MethodRegistry::entry(id).expect("a catalog entry");
