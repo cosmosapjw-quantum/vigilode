@@ -1,0 +1,37 @@
+{
+  "schema": "vigilode.referee-exec-fix-20261208.owner-decisions-oq7.v1",
+  "unit": "VIGILODE-REFEREE-EXEC-FIX-20261208",
+  "decided_at_kst": "2026-12-08T12:30:04+09:00",
+  "base_unit_commit": "58658fa538c411ef716abdf9703f7ea9c29eb343",
+  "branch": "research/vigilode-referee-exec-fix-20261208",
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "owner_reply_verbatim": "OQ-7에서는 권장안 선택, 코퍼스 사전등록 및 실행 승인. 적대적 벤치마킹 이후 해당 결과를 기반으로 기본 질량 경로 승격을 결정하자.",
+  "decisions": {
+    "OQ-7_fix": {
+      "selected_option": "a_recommended",
+      "resolution": "Use Par::Seq explicitly in FaerInPlaceLu (crates/rodas5p-integrators/src/stage_clients/mass_dense.rs), matching DenseLuReuseStageClient (dense_lu_reuse.rs:255,306,337) and SparseLuStageClient (sparse_direct.rs:157,264,300). Guarantees 0 heap allocation requests and 0 bytes for all orders n even when downstream crates enable faer/rayon via Cargo feature unification, while remaining bit-identical to LuFactorization::new in the vigilode workspace and under single-threaded execution."
+    },
+    "attempt3_prereg_and_execution": {
+      "approved": true,
+      "prereg_id": "PREREG-AF5-MASS-FAST-DEFAULT-R3-20261208",
+      "resolution": "Freeze Attempt 3 pre-registration and script hashes before creating confirmatory/, generate a fresh disjoint corpus (48 pre-fold + 6 impasse cells excluding RL-N18 CM1..CM6, Attempt 2 CM1R2..CM6R2, calibration E1..E3, and AF-5a {65,128,256}), run unmodified rl_n11_mass_gate, and compute VERDICT_R3.json via frozen verdict_mass_gate_r3.py."
+    },
+    "default_mass_route_promotion_timing": {
+      "deferred_until": "post_adversarial_benchmarking",
+      "resolution": "Do not promote the default mass route or edit crates/vigilode/src/solve.rs upon Attempt 3 PASS; decide default mass route promotion after adversarial benchmarking based on combined gate + benchmark results."
+    }
+  },
+  "standing_limits": {
+    "default_route_unchanged": true,
+    "solve_rs_untouched": true,
+    "immutable_pins_60_of_60_preserved": true,
+    "prior_attempt2_artifacts_preserved_verbatim": true
+  }
+}

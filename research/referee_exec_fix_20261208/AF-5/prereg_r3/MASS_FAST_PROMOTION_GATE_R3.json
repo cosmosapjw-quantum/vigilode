@@ -1,0 +1,171 @@
+{
+  "schema": "vigilode.referee-exec-fix-20261208.promotion-gate.v3",
+  "id": "PREREG-AF5-MASS-FAST-DEFAULT-R3-20261208",
+  "status": "FROZEN",
+  "frozen_at_kst": "2026-12-08T12:43:00+09:00",
+  "unit": "VIGILODE-REFEREE-EXEC-FIX-20261208",
+  "owner_decisions_ref": "research/referee_exec_fix_20261208/OWNER_DECISIONS_20261208_OQ7.json",
+  "prior_followup_decisions_ref": "research/referee_exec_fix_20261208/OWNER_DECISIONS_20261208_FOLLOWUP.json",
+  "supersedes_attempts": [
+    "RL-N18 Attempt 1 (FAIL on G-MF-5 at CM4b n=256; INCONCLUSIVE on G-MF-4 under Q5)",
+    "AF-5 Attempt 2 (PREREG-AF5-MASS-FAST-DEFAULT-R2-20261208: 10/11 PASS; FAIL on G-MF-5 at CM4R2c n=192 with 1 req / 40 B due to diffsol/faer/rayon spindle::with_lock; resolved via OQ-7(a) Par::Seq in FaerInPlaceLu)"
+  ],
+  "text": "research/referee_exec_fix_20261208/AF-5/prereg_r3/MASS_FAST_PROMOTION_GATE_R3.md",
+  "confirmatory_dir_absent_at_freeze": true,
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "standing_rule_applied": "A BLOCKER or MAJOR finding of an independent review that bears on an owner approval goes back to the owner before any holdout or confirmatory corpus is generated or read.",
+  "candidate_change": "For a problem with a constant mass matrix that the fast mass route admits (explicit or finite-difference Jacobian, no events, no shift-h/2 interior control), Rodas5p::solve runs the fast client driver with MassDenseLuClient (preallocated FaerInPlaceLu with explicit Par::Seq above n=64 per AF-5 + OQ-7(a)) instead of the sequential driver. Every other request is unchanged.",
+  "decision_this_gate_informs": "an owner decision on the default mass route AFTER adversarial benchmarking (per OQ-7); a PASS qualifies correctness, zero hot-loop allocation, and counted-work non-regression (CORRECTNESS_ALLOCATION_AND_WORK_NONREGRESSION_QUALIFIED) and changes no default by itself",
+  "corpus_summary": {
+    "seeds": {
+      "cm2": 2026120832,
+      "cm3": 2026120833
+    },
+    "tolerance_ladder": [
+      1e-4,
+      1e-5,
+      1e-6,
+      1e-7,
+      1e-8,
+      1e-9
+    ],
+    "atol_rule": "max(1e-12, 1e-2 * rtol)",
+    "pre_fold_instances": 8,
+    "impasse_instances": 1,
+    "tolerance_count": 6,
+    "total_pre_fold_cells": 48,
+    "total_impasse_cells": 6,
+    "n_gt_64_instances": [
+      "CM4R3b_rd_dirichlet_alg_n112",
+      "CM5R3_p1fem_heat_multimode_n175",
+      "CM4R3c_rd_dirichlet_alg_n224"
+    ],
+    "n_ge_165_spindle_regime_instances": [
+      "CM5R3_p1fem_heat_multimode_n175",
+      "CM4R3c_rd_dirichlet_alg_n224"
+    ],
+    "instance_ids": [
+      "CM1R3_pendulum_idx1",
+      "CM2R3_linear_semiexplicit_s3",
+      "CM3R3_left_transformed_s3",
+      "CM4R3a_rd_dirichlet_alg_n52",
+      "CM4R3b_rd_dirichlet_alg_n112",
+      "CM4R3c_rd_dirichlet_alg_n224",
+      "CM5R3_p1fem_heat_multimode_n175",
+      "CM6R3_vdp_reduced_prefold",
+      "CM6R3I_vdp_reduced_impasse"
+    ]
+  },
+  "excluded_spent_and_calibration_data": [
+    "All 48 cells of CM1..CM6 and 6 impasse cells of CM6I from RL-N18 Attempt 1 (research/referee_exec_20261207/prereg/confirmatory/) — SPENT, diagnostic-only (seeds 2026120702, 2026120703)",
+    "All 48 cells of CM1R2..CM6R2 and 6 impasse cells of CM6R2I from AF-5 Attempt 2 (research/referee_exec_fix_20261208/AF-5/prereg_r2/confirmatory/) — SPENT, diagnostic-only (seeds 2026120802, 2026120803)",
+    "E1_robertson_dae, E2_akzo_nobel_dae, E3_transistor_amplifier_dae at rtol 1e-4 .. 1e-9 (calibration data)",
+    "All synthetic problems and seeded random pencils (PRNG seed 0xAF50202612080001; syn_diag_dae_{65,128,256}, syn_dense_dae_{65,128,256}) listed in research/referee_exec_fix_20261208/AF-5/SYNTHETIC_TEST_EXCLUSIONS.json",
+    "All problems of crates/rodas5p-integrators/tests/mass_fast_client_contracts.rs, crates/rodas5p-integrators/tests/mass_dense_alloc_contracts.rs, and crates/vigilode/tests/mass_fast_contracts.rs"
+  ],
+  "g_mf_4_rule": {
+    "max_fast_over_seq_work_ir_ratio": 1.05,
+    "wall_timing_role": "diagnostic_only_recorded_alongside",
+    "companion_quiet_protocol": "research/referee_exec_fix_20261208/AF-5/prereg_r3/QUIET_PAIRED_TIMING_PROTOCOL_R3.json"
+  },
+  "items": [
+    {
+      "id": "G-MF-1",
+      "what": "status parity on every confirmatory cell, both directions",
+      "threshold": "all 48 pre-fold cells present; no cell changes between success and failure; no refusal of the base becomes an acceptance",
+      "class": "DESIGN_RULE"
+    },
+    {
+      "id": "G-MF-2",
+      "what": "error of the fast route against the sequential route, campaign metric over the 11-point case grid",
+      "threshold": "<= 1.25 on every cell (with 1e-15 rounding floor)",
+      "class": "REPO_PRECEDENT",
+      "ref": "research/vigilode_release/20261206_adversarial_bench/PROTOCOL_MANIFEST.json lens_a_max_err_ratio"
+    },
+    {
+      "id": "G-MF-3",
+      "what": "attempts ratio",
+      "threshold": "<= 1.2 on every cell",
+      "class": "REPO_PRECEDENT",
+      "ref": "original G0 gate; docs/vigilode_vr2a_current_w_projection_20261129/PREREGISTRATION.md"
+    },
+    {
+      "id": "G-MF-4",
+      "what": "cost: deterministic counted-work non-regression guard plus diagnostic-only same-process wall speedup and decoupled quiet-host paired timing protocol",
+      "threshold": "fast_work_ir / seq_work_ir <= 1.05 on every confirmatory pre-fold cell where both routes succeed; wall-time speedup (median, 95% bootstrap LCL, n<=64, n>64) recorded strictly as diagnostic_only; quiet-host paired wall timing evaluated separately under QUIET_PAIRED_TIMING_PROTOCOL_R3.json",
+      "class": "OWNER_DECISION",
+      "ref": "OWNER_DECISIONS_20261208_FOLLOWUP.json OQ-1; docs/TIMING_DESIGN_CONTRACT.md"
+    },
+    {
+      "id": "G-MF-5",
+      "what": "allocations of the prewarmed hot loop across all 8 pre-fold cases (including n = 112 and two n >= 165 instances: n = 175 dense consistent mass and n = 224 diagonal singular mass)",
+      "threshold": "0 requests, 0 bytes",
+      "class": "REPO_PRECEDENT",
+      "ref": "crates/rodas5p-integrators/tests/epoch_v2_constructor_delta_contracts.rs; owner decision Q6 ('keep strict'); OQ-7(a)"
+    },
+    {
+      "id": "G-MF-6",
+      "what": "default-path golden oracle",
+      "threshold": "every key outside the 9 declared mass keys bit-identical; no key added or removed; all 9 declared mass keys obey G-MF-2 against references",
+      "class": "REPO_PRECEDENT",
+      "ref": "crates/vigilode/tests/default_path_golden.rs; ledger L-0313"
+    },
+    {
+      "id": "G-MF-7",
+      "what": "requests the fast route refuses (events, shift-h/2 interior control, JVP-only Jacobian)",
+      "threshold": "bit-identical to the base on the sequential route, with the typed reason recorded",
+      "class": "DESIGN_RULE"
+    },
+    {
+      "id": "G-MF-8",
+      "what": "impasse points (CM6R3I_vdp_reduced_impasse across 6 tolerances)",
+      "threshold": "both routes report a failure; neither integrates through",
+      "class": "DESIGN_RULE",
+      "ref": "THEORY.md T2.4"
+    },
+    {
+      "id": "G-MF-9",
+      "what": "power of the gate",
+      "threshold": "each of the two mutations (stage_mass_term_removed; interior_mass_defect_removed) makes at least one confirmatory cell fail G-MF-2",
+      "class": "DESIGN_RULE",
+      "ref": "RUN.json validation mutation check"
+    },
+    {
+      "id": "G-MF-10",
+      "what": "verdict integrity and holdout hygiene",
+      "threshold": "computed by the committed frozen script whose SHA-256 is recorded below, from confirmatory rows generated AFTER this freeze commit and unread before verdict computation",
+      "class": "REPO_PRECEDENT",
+      "ref": "docs/HOLDOUT_HYGIENE.md rules 1, 2, 4"
+    }
+  ],
+  "frozen_script_hashes": {
+    "generate_confirmatory_corpus_r3": {
+      "path": "research/referee_exec_fix_20261208/AF-5/prereg_r3/generate_confirmatory_corpus_r3.py",
+      "sha256": "94914579c9d99268813b636a0a3cb7db0312444c8a8b099b4137be120520021f"
+    },
+    "generate_references_r3": {
+      "path": "research/referee_exec_fix_20261208/AF-5/prereg_r3/generate_references_r3.py",
+      "sha256": "a4abde8af01a188fd36372683b275bc0344cf86756d842a5114005c26791e863"
+    },
+    "verdict_mass_gate_r3": {
+      "path": "research/referee_exec_fix_20261208/AF-5/prereg_r3/verdict_mass_gate_r3.py",
+      "sha256": "0b4185f19a308ace455b9980a9b45f6cf605ac7220f7f9ce3bab50a05aecc437"
+    },
+    "list_declared_mass_golden_keys_r3": {
+      "path": "research/referee_exec_fix_20261208/AF-5/prereg_r3/list_declared_mass_golden_keys_r3.py",
+      "sha256": "46a2e35c7e21e01e76a029a87937f797c5a7decb7b707e5bc4c3612de523c45a"
+    },
+    "run_af5_quiet_paired_timing_r3": {
+      "path": "research/referee_exec_fix_20261208/AF-5/prereg_r3/run_af5_quiet_paired_timing_r3.py",
+      "sha256": "ad085fb6fcb57596ae0a5478ded7f8b09390deaf822899f06a65dcdffc7171f3"
+    }
+  },
+  "after_a_pass": "Per owner decision OQ-7 (2026-12-08), default mass route promotion (crates/vigilode/src/solve.rs Epoch cutover) is deferred until after adversarial benchmarking and changes nothing by itself."
+}

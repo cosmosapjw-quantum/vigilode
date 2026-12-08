@@ -1,0 +1,52 @@
+{
+  "schema": "vigilode.af5.quiet-paired-timing-protocol.v2",
+  "id": "QUIET-TIMING-AF5-MASS-FAST-R3-20261208",
+  "unit": "VIGILODE-REFEREE-EXEC-FIX-20261208",
+  "owner_decision_ref": "research/referee_exec_fix_20261208/OWNER_DECISIONS_20261208_OQ7.json",
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "design_alignment": {
+    "contract": "docs/TIMING_DESIGN_CONTRACT.md",
+    "estimand": "SESSION_CELL_MEDIAN_ESTIMAND (L-0025 domain)",
+    "compiled_registry_status": "Hold (pending independent domain review of L-0025 in crates/rodas5p-fair-ab/src/timing_authority.rs)",
+    "sessions_S": 8,
+    "cells_C": 5,
+    "warmups_per_session_cell": 2,
+    "pairs_P_per_session_cell": 21,
+    "pair_order": "seeded_randomized_AB_BA",
+    "pinned_cpu": 2,
+    "smt_sibling_cpu": 14,
+    "rtol": 1e-6,
+    "target_cases": [
+      "CM2R3_linear_semiexplicit_s3",
+      "CM4R3a_rd_dirichlet_alg_n52",
+      "CM4R3b_rd_dirichlet_alg_n112",
+      "CM5R3_p1fem_heat_multimode_n175",
+      "CM4R3c_rd_dirichlet_alg_n224"
+    ]
+  },
+  "inference_rule": {
+    "per_cell_interval": "exact distribution-free binomial order-statistic interval [exp(m_(1),c), exp(m_(8),c)] across S=8 independent OS process session medians",
+    "per_cell_two_sided_miscoverage": 0.0078125,
+    "bonferroni_simultaneous_coverage_min": 0.9609375,
+    "diagnostic_speedup_lcl_target": 1.15,
+    "diagnostic_cell_pass_quorum": "at least 4 of 5 cells with exp(m_(1),c) >= 1.15 and corpus geometric-mean LCL >= 1.15"
+  },
+  "quiet_precondition": {
+    "source": "research/referee_exec_20261207/RL-N1/PREREGISTRATION.md section 3; OWNER_QUESTIONS.md OQ-5",
+    "load_1m_lt": 0.5,
+    "pinned_cpu_busy_lt_pct": 5.0,
+    "smt_sibling_busy_lt_pct": 5.0,
+    "checked_at": "start AND end of every independent OS process session",
+    "processes_stopped_or_reniced": 0,
+    "on_precondition_failure": "skip without executing timed sessions under load; record all 24 CPU busy % and /proc/loadavg"
+  },
+  "runner_binary": "benchmarks/adversarial_r2/rust_runner/target/measurement/af5_mass_quiet_session",
+  "orchestrator_script": "research/referee_exec_fix_20261208/AF-5/prereg_r3/run_af5_quiet_paired_timing_r3.py"
+}

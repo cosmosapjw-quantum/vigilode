@@ -364,8 +364,12 @@ impl MassStore {
 }
 
 /// Preallocated in-place partial-pivoting LU storage for `n > RODAS5P_FAST_SMALL_LU_MAX`.
-/// Uses the same faer algorithm, parallelism setting (`faer::get_global_parallelism()`),
-/// and parameters as `LuFactorization::new` / `LuFactorization::solve_in_place_with_workspace`.
+/// Uses the same faer algorithm and parameters as `LuFactorization::new` /
+/// `LuFactorization::solve_in_place_with_workspace` with explicit `Par::Seq`
+/// (matching `DenseLuReuseStageClient` and `SparseLuStageClient`, per owner decision
+/// `OQ-7(a)`), preventing `spindle::with_lock` heap allocations when downstream crates
+/// enable `faer/rayon` via Cargo feature unification while staying bit-identical in the
+/// `vigilode` workspace and under single-threaded execution.
 struct FaerInPlaceLu {
     par: Par,
     lu: Mat<f64>,
@@ -379,7 +383,7 @@ struct FaerInPlaceLu {
 
 impl FaerInPlaceLu {
     fn new(n: usize) -> Self {
-        let par = faer::get_global_parallelism();
+        let par = Par::Seq;
         let factor_req =
             faer_lu_factor::lu_in_place_scratch::<usize, f64>(n, n, par, Default::default());
         let solve_req = faer_lu_solve::solve_in_place_scratch::<usize, f64>(n, 1, par);
