@@ -24,6 +24,9 @@ READONLY_PATHS = [
     "research/referee_loop_20261207",
     "research/referee_exec_audit_20261208",
     "benchmarks/adversarial_v03_exp2",
+    "research/vigilode_release/20261205_full_gate",
+    "research/vigilode_release/20261206_blockers",
+    "research/vigilode_release/20261206_owner_decisions",
     "research/vigilode_release/20261206_adversarial_bench",
     "research/vigilode_release/20261207_adversarial_r2",
     "crates/vigilode-bench",
@@ -498,6 +501,78 @@ def main():
                 and css.get("all_vigilode_arms_complete_ok") is True
                 and css.get("e4_vigilode_9_of_9_events_ok") is True,
                 css,
+            )
+
+    head_qual = run_doc.get("full_suite_and_primary_gates_head_20261208")
+    if isinstance(head_qual, dict):
+        check(
+            "full_suite_and_primary_gates_head_20261208 governance unchanged",
+            head_qual.get("governance") == GOVERNANCE,
+        )
+        for rel_path, expected_sha in head_qual.get("data_files", {}).items():
+            fpath = ROOT / rel_path
+            actual_sha = sha256_file(fpath) if fpath.is_file() else None
+            check(
+                f"full_suite_head_20261208 sha256 {rel_path}",
+                actual_sha == expected_sha,
+                actual_sha or "missing",
+            )
+
+        pg_path = HERE / "FULL_SUITE_HEAD_20261208/PRIMARY_GATES_HEAD_RECEIPT.json"
+        if pg_path.is_file():
+            pg = json.loads(pg_path.read_text())
+            check(
+                "head primary gates 14/14 PASS and governance unchanged",
+                pg.get("governance") == GOVERNANCE
+                and pg.get("all_passed") is True
+                and pg.get("passed_count") == 14
+                and pg.get("total_checks") == 14,
+                {"passed": pg.get("passed_count"), "total": pg.get("total_checks"), "status": pg.get("status")},
+            )
+
+        fs_path = HERE / "FULL_SUITE_HEAD_20261208/FULL_LABELED_SUITE_HEAD_RECEIPT.json"
+        if fs_path.is_file():
+            fs = json.loads(fs_path.read_text())
+            check(
+                "head full labeled suite 6/6 entries PASS, exact 5/5 expected-red match, 0 unexpected, 0 compile errors",
+                fs.get("governance") == GOVERNANCE
+                and fs.get("status") == "PASS"
+                and fs.get("exact_expected_red_match") is True
+                and fs.get("unexpected_reds") == []
+                and fs.get("missing_expected_reds") == []
+                and len(fs.get("crates", [])) == 6
+                and fs.get("totals", {}).get("any_compile_error") is False
+                and fs.get("totals", {}).get("expected_reds_count") == 5,
+                fs.get("totals"),
+            )
+
+        sp_path = HERE / "FULL_SUITE_HEAD_20261208/SPATIAL_58_HEAD_RECEIPT.json"
+        if sp_path.is_file():
+            sp = json.loads(sp_path.read_text())
+            check(
+                "head OD-3 sharded spatial_adjoint_contracts 58/58 PASS and bijection_ok",
+                sp.get("status") == "PASS_58_OF_58_MEASUREMENT_SHARDED"
+                and sp.get("all_58_passed") is True
+                and sp.get("bijection_check", {}).get("bijection_ok") is True
+                and sp.get("counts", {}).get("passed") == 58,
+                {"status": sp.get("status"), "counts": sp.get("counts")},
+            )
+
+        hs_path = HERE / "FULL_SUITE_HEAD_20261208/HEAD_QUALIFICATION_SUMMARY.json"
+        if hs_path.is_file():
+            hs = json.loads(hs_path.read_text())
+            live_crates_tree = run_cmd(["git", "rev-parse", "HEAD:crates"]).stdout.strip()
+            check(
+                "head qualification summary valid, B-P1 closed, primary gates & OD-3 reverified, worktree clean, crates tree matches HEAD:crates",
+                hs.get("governance") == GOVERNANCE
+                and hs.get("b_p1_closed") is True
+                and hs.get("primary_gates_head_reverified") is True
+                and hs.get("od3_spatial_58_head_reverified") is True
+                and hs.get("worktree_tracked_files_clean") is True
+                and hs.get("official_release_qualified") is False
+                and hs.get("crates_tree_sha") == head_qual.get("tested_crates_tree_sha")
+                and live_crates_tree == head_qual.get("tested_crates_tree_sha"),
+                {"crates_tree_sha": hs.get("crates_tree_sha"), "live_crates_tree": live_crates_tree},
             )
 
     failed = [c for c in checks if not c["ok"]]
