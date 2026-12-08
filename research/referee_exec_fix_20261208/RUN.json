@@ -32,6 +32,23 @@
     "OQ-5": "measure only inside verified quiet windows (1-min load < 0.5 at block start and end, SMT siblings idle); never stop/pause/re-nice processes; leave AF-3 open if no quiet window exists",
     "OQ-6": "apply review-blocker standing rule in prompts/unit only; leave AGENTS.md unchanged"
   },
+  "owner_followup_decisions_20261208": {
+    "file": "research/referee_exec_fix_20261208/OWNER_DECISIONS_20261208_FOLLOWUP.json",
+    "sha256": "cd38d1117f98e083c820728661cba9f39062ac033ca5ef61f6a8a0e9a7a80a24",
+    "decided_at_kst": "2026-12-08T11:53:05+09:00",
+    "freeze_commit": "4b71c660157a1e0bbcded20d17370e0a0ec3cf6e",
+    "agents_md_oq6_updated": true,
+    "resolved_questions": [
+      "OQ-1",
+      "OQ-2",
+      "OQ-5",
+      "OQ-6"
+    ],
+    "new_open_question": "OQ-7 (AF-5 G-MF-5 n=192 faer/rayon spindle 40-byte allocation trade-off per CODING_AGENT_PROMPT.txt lines 130, 140, 165)"
+  },
+  "verifier_notes": {
+    "referee_exec_20261207_verify_run_py": "Read-only verifier of prior unit 0aa5022f checks git diff --quiet 1767df2f130884644b079cd5b91c7aa3756bd510 -- AGENTS.md on the live working tree; after the owner-approved OQ-6 edit prepended the standing rule to AGENTS.md (with suffix byte-identical to af020d3e), that historical verifier reports 115/116 (AGENTS.md diff exit=1) by design. verify_run.py (this unit), verify_audit.py, referee_loop_20261207/verify_run.py, verify_immutable_pins.py (60/60), and epoch_v2_source_baseline_contracts (3/3) all PASS."
+  },
   "standing_rule_applied": "A BLOCKER or MAJOR finding of an independent review that bears on an owner approval goes back to the owner before any holdout corpus is generated or read.",
   "pre_edit_checks": {
     "verify_audit_py": "PASS (55/55)",
@@ -227,13 +244,30 @@
       }
     },
     "AF-5": {
-      "status": "DONE",
-      "confirmatory_corpus_generated": false,
-      "confirmatory_gate_frozen": false,
-      "confirmatory_gate_executed": false,
+      "status": "BLOCKED_ON_OWNER_DECISION_AFTER_ATTEMPT2_FAIL",
+      "confirmatory_corpus_generated": true,
+      "confirmatory_gate_frozen": true,
+      "confirmatory_gate_freeze_commit": "4b71c660157a1e0bbcded20d17370e0a0ec3cf6e",
+      "confirmatory_gate_executed": true,
+      "confirmatory_overall_verdict": "FAIL",
+      "verdict_scope": "NOT_QUALIFIED_FAIL",
+      "failed_gate_items": [
+        "G-MF-5"
+      ],
+      "passed_gate_items": [
+        "G-MF-1",
+        "G-MF-2",
+        "G-MF-3",
+        "G-MF-4",
+        "G-MF-6",
+        "G-MF-7",
+        "G-MF-8",
+        "G-MF-9",
+        "G-MF-10",
+        "REF-DISPUTE"
+      ],
       "owner_blocks": [
-        "OQ-1 (default (a): keep Q5, do not run attempt 2 without admissible timing design)",
-        "OQ-2 (no default: blocks generating fresh confirmatory corpus)"
+        "OQ-7 (CODING_AGENT_PROMPT.txt lines 130, 140, 165: choose Par::Seq vs Par::Rayon(1)->Par::Seq vs standalone runner without diffsol for faer/rayon spindle 40-byte allocation at n>=165, and decide whether to authorize an Attempt 3 fresh corpus)"
       ],
       "commands": [
         "AF5_RECORD_BASELINE=.../AF-5/PRE_EDIT_MASS_BASELINE_BITS.json CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p rodas5p-integrators --release --test mass_dense_alloc_contracts af5a_record_pre_edit_baseline -- --ignored --nocapture",
@@ -241,7 +275,14 @@
         "cargo fmt -p rodas5p-core -p rodas5p-integrators -- --check",
         "CARGO_BUILD_JOBS=2 cargo clippy --locked -p rodas5p-core --all-targets --release --no-deps -- -D warnings",
         "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p rodas5p-integrators --release --test mass_dense_alloc_contracts --test mass_fast_client_contracts --test mass_banded_sparse_client_contracts --test epoch_v2_source_baseline_contracts",
-        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p vigilode --release --test mass_fast_contracts --test default_path_golden"
+        "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 RAYON_NUM_THREADS=1 cargo test --locked -p vigilode --release --test mass_fast_contracts --test default_path_golden",
+        "CARGO_BUILD_JOBS=2 cargo clippy --locked --manifest-path benchmarks/adversarial_r2/rust_runner/Cargo.toml --bin af5_mass_quiet_session --profile measurement --no-deps -- -D warnings",
+        "CARGO_BUILD_JOBS=2 cargo build --locked --manifest-path benchmarks/adversarial_r2/rust_runner/Cargo.toml --profile measurement --bin rl_n11_mass_gate --bin af5_mass_quiet_session",
+        "python3 research/referee_exec_fix_20261208/AF-5/prereg_r2/generate_confirmatory_corpus_r2.py --output research/referee_exec_fix_20261208/AF-5/prereg_r2/confirmatory/corpus.json",
+        "python3 research/referee_exec_fix_20261208/AF-5/prereg_r2/generate_references_r2.py --corpus research/referee_exec_fix_20261208/AF-5/prereg_r2/confirmatory/corpus.json --output research/referee_exec_fix_20261208/AF-5/prereg_r2/confirmatory/references.json",
+        "CARGO_BUILD_JOBS=2 RAYON_NUM_THREADS=1 cargo run --locked --manifest-path benchmarks/adversarial_r2/rust_runner/Cargo.toml --profile measurement --bin rl_n11_mass_gate -- research/referee_exec_fix_20261208/AF-5/prereg_r2/confirmatory/corpus.json research/referee_exec_fix_20261208/AF-5/prereg_r2/confirmatory/references.json research/referee_exec_fix_20261208/AF-5/prereg_r2/confirmatory/CONFIRMATORY_RUNS.jsonl",
+        "python3 research/referee_exec_fix_20261208/AF-5/prereg_r2/verdict_mass_gate_r2.py --prereg research/referee_exec_fix_20261208/AF-5/prereg_r2/MASS_FAST_PROMOTION_GATE_R2.json --runs research/referee_exec_fix_20261208/AF-5/prereg_r2/confirmatory/CONFIRMATORY_RUNS.jsonl --output research/referee_exec_fix_20261208/AF-5/prereg_r2/VERDICT_R2.json",
+        "python3 research/referee_exec_fix_20261208/AF-5/prereg_r2/run_af5_quiet_paired_timing.py --max-attempts 2 --wait-seconds 5"
       ],
       "counts": {
         "dimensions_verified": 3,
@@ -255,13 +296,44 @@
         "bit_identity_mismatches": 0,
         "contract_tests_passed": 29,
         "contract_tests_failed": 0,
-        "integrators_lib_clippy_errors": 84
+        "integrators_lib_clippy_errors": 84,
+        "attempt2_cells_checked": 48,
+        "attempt2_impasse_cells_checked": 6,
+        "attempt2_passed_items": 10,
+        "attempt2_failed_items": 1,
+        "attempt2_cm4r2c_n192_alloc_requests": 1,
+        "attempt2_cm4r2c_n192_alloc_bytes": 40,
+        "attempt2_other_7_cases_alloc_requests": 0,
+        "attempt2_quiet_timing_attempts": 2,
+        "attempt2_quiet_timing_sessions_valid": 0
       },
       "ratios": {
-        "post_over_pre_alloc_bytes_n256": 0.0
+        "post_over_pre_alloc_bytes_n256": 0.0,
+        "attempt2_max_err_ratio": 1.0925806571917678,
+        "attempt2_max_attempts_ratio": 1.0,
+        "attempt2_max_fast_over_seq_work_ir_ratio": 1.0,
+        "attempt2_median_fast_over_seq_work_ir_ratio": 0.9973222483394302,
+        "attempt2_diagnostic_median_wall_speedup": 3.4024700248334403,
+        "attempt2_diagnostic_lcl95_wall_speedup": 2.902674543736271,
+        "attempt2_diagnostic_median_wall_speedup_n_le_64": 5.170562597968441,
+        "attempt2_diagnostic_median_wall_speedup_n_gt_64": 3.2339247034819287,
+        "attempt2_max_ref_dispute": 9.117706589734098e-13
       },
       "host_state": {
-        "loadavg_at_record": "6.38 5.84 4.37 4/5716 2787716"
+        "loadavg_at_record": "6.38 5.84 4.37 4/5716 2787716",
+        "attempt2_gate_load_1m": 4.97,
+        "attempt2_quiet_timing_load_1m_values": [
+          7.61,
+          7.16
+        ],
+        "attempt2_quiet_timing_cpu2_busy_pct": [
+          11.0,
+          11.11
+        ],
+        "attempt2_quiet_timing_cpu14_busy_pct": [
+          8.08,
+          7.0
+        ]
       },
       "claims": [
         {
@@ -281,11 +353,17 @@
         },
         {
           "id": "AF-5-C4",
-          "statement": "Drafted Attempt 2 promotion gate PREREG-AF5-MASS-FAST-DEFAULT-R2-20261208-DRAFT (status DRAFT_NOT_FROZEN) excluding spent CM1..CM6 and AF-5a synthetic test problems and stopped prior to any corpus generation, freeze, or confirmatory run pending owner answers to OQ-1 and OQ-2.",
+          "statement": "Following owner approval of OQ-1 and OQ-2, PREREG-AF5-MASS-FAST-DEFAULT-R2-20261208 was frozen at commit 4b71c6601 prior to confirmatory corpus generation and executed on a fresh disjoint 48+6 corpus via unmodified rl_n11_mass_gate and frozen verdict_mass_gate_r2.py: 10/11 items PASS (G-MF-1..4, G-MF-6..10, REF-DISPUTE; max_err_ratio=1.0926, max_attempts_ratio=1.0, max_fast_over_seq_ir=1.0, diagnostic median wall speedup 3.40x, 0/0 allocs on 7/8 pre-fold cases including n=79 dense mass and n=96 diag DAE), while G-MF-5 FAILS strictly on CM4R2c (n=192) with 1 request / 40 bytes due to diffsol Cargo feature unification activating faer/rayon + spindle::with_lock above n*(n-64)>16384 (n>=165). CM1R2..CM6R2 are marked SPENT; stopped without altering solver code per CODING_AGENT_PROMPT.txt lines 130, 140, 160, 165 pending owner choice OQ-7.",
+          "status": "N"
+        },
+        {
+          "id": "AF-5-C5",
+          "statement": "Prepared decoupled quiet-host paired timing protocol QUIET-TIMING-AF5-MASS-FAST-R2-20261208 (L-0025 S=8 independent sessions x C=5 cells x P=21 AB/BA pairs on taskset -c 2 via af5_mass_quiet_session); across 2 spaced precondition checks (load_1m = 7.61, 7.16; CPU 2 = 11.0%, 11.11%; CPU 14 = 8.08%, 7.0%), 0 sessions ran under load and 0 processes were stopped/paused/re-niced (OPEN_AWAITING_QUIET_HOST).",
           "status": "O"
         }
       ],
       "data_files": {
+        "research/referee_exec_fix_20261208/OWNER_DECISIONS_20261208_FOLLOWUP.json": "cd38d1117f98e083c820728661cba9f39062ac033ca5ef61f6a8a0e9a7a80a24",
         "research/referee_exec_fix_20261208/AF-5/PREREGISTRATION.md": "ce257b5b8aa42922e8d518d733818c7954b48083bcb6453f1442e3894a76ed64",
         "research/referee_exec_fix_20261208/AF-5/SYNTHETIC_TEST_EXCLUSIONS.json": "3997ba7aa09beb588a44b17fc9b81f37f3cbd1cb93047823395272ced134e6c2",
         "research/referee_exec_fix_20261208/AF-5/PRE_EDIT_MASS_BASELINE_BITS.json": "04dee82df6059e1d58985a661105ebafc87131b3c0bfff6b85344586f3a02361",
@@ -293,17 +371,34 @@
         "research/referee_exec_fix_20261208/AF-5/RL_N10_ALLOC_REPORT.json": "e7bd08ba0e57c5550a85554f3b9ff52e2e42bb9147cb122f7ce422a80bd03c8c",
         "research/referee_exec_fix_20261208/AF-5/prereg_draft/MASS_FAST_PROMOTION_GATE_R2_DRAFT.json": "54fe2fabbb7e3043560d01ccb51d18a76b0b64b48ac3cf2ec79271937e8c2edb",
         "research/referee_exec_fix_20261208/AF-5/prereg_draft/MASS_FAST_PROMOTION_GATE_R2_DRAFT.md": "c4c43e8123a8014bcdf5d7c41b8a533957ffbe69773012ac79b6393ac2d02291",
-        "research/referee_exec_fix_20261208/AF-5/prereg_draft/draft_generate_confirmatory_corpus_r2.py": "a5632d801b1a71494eb37ed8a7517c32b4c815ccc35801dfe27e81d1c95be9a2"
+        "research/referee_exec_fix_20261208/AF-5/prereg_draft/draft_generate_confirmatory_corpus_r2.py": "a5632d801b1a71494eb37ed8a7517c32b4c815ccc35801dfe27e81d1c95be9a2",
+        "research/referee_exec_fix_20261208/AF-5/prereg_r2/MASS_FAST_PROMOTION_GATE_R2.json": "a5e7340c62fa8302d55aff662e53485b2d63b6b6a4069646300fd733bb2f422b",
+        "research/referee_exec_fix_20261208/AF-5/prereg_r2/MASS_FAST_PROMOTION_GATE_R2.md": "aa7381dcdb10432ba8e36eeb9f4c7cd67befef7243d01670afe1b825c50bc2a9",
+        "research/referee_exec_fix_20261208/AF-5/prereg_r2/QUIET_PAIRED_TIMING_PROTOCOL.json": "1ac2c7c6667380d6ed0dc9f392eede3bf7b7efaf771e494e1c996dd7a87409b6",
+        "research/referee_exec_fix_20261208/AF-5/prereg_r2/generate_confirmatory_corpus_r2.py": "f3d1959f2f78225b9be8c70fdfffb4aa5702868ae2c737eeeca3530e8a071445",
+        "research/referee_exec_fix_20261208/AF-5/prereg_r2/generate_references_r2.py": "fe2e5b3dcdb51c13b409b31805430832ea9d1d28b6b682bfa143b54247f2754a",
+        "research/referee_exec_fix_20261208/AF-5/prereg_r2/verdict_mass_gate_r2.py": "7e465baf27bdb1fa3f9b2cce26479664b0bc12879a2642dec4242a88a7c2fe1a",
+        "research/referee_exec_fix_20261208/AF-5/prereg_r2/list_declared_mass_golden_keys_r2.py": "3887e618ee62c9fa10aace9d979d999d496bcc0546cc4a3b7f803ec368bee6a8",
+        "research/referee_exec_fix_20261208/AF-5/prereg_r2/run_af5_quiet_paired_timing.py": "575ae07b61f2c9f335624ef6a139f6c0aa533ddde17757ee3b657133f0550a99",
+        "research/referee_exec_fix_20261208/AF-5/prereg_r2/confirmatory/corpus.json": "d2c8e7892fcb4143f4e1a8185d9d143af18f5cbcf3e796da22515d4f9f5675bc",
+        "research/referee_exec_fix_20261208/AF-5/prereg_r2/confirmatory/references.json": "9e355c015ff3fb6a499d8f92bcd7c0fc3ab9dbcb5beed02e2338fa8f800e063c",
+        "research/referee_exec_fix_20261208/AF-5/prereg_r2/confirmatory/CONFIRMATORY_RUNS.jsonl": "b9f54376c773c607ddce0589c7deb70f7bd4de4e48a255163a0998b56d26be25",
+        "research/referee_exec_fix_20261208/AF-5/prereg_r2/VERDICT_R2.json": "58c5768bbe5221e08c82e1b8dbac3dc44f35db61c2aa9a881dfa1714732a8077",
+        "research/referee_exec_fix_20261208/AF-5/prereg_r2/DECLARED_MASS_GOLDEN_KEYS_R2.json": "a4be00522e5fb549c42934c01005a760365334d410f4479f9ba936d84d724444",
+        "research/referee_exec_fix_20261208/AF-5/prereg_r2/G_MF_5_N192_ROOT_CAUSE.json": "418f58d8b3e90689f28eb34f954e2d46ef3045c5952fddcaf581fc06462fd82b",
+        "research/referee_exec_fix_20261208/AF-5/prereg_r2/G_MF_5_N192_ROOT_CAUSE.md": "3ed1983c1277e84f497e66cb12836547781b8623c03cce46815db523a72ea1f7",
+        "research/referee_exec_fix_20261208/AF-5/prereg_r2/QUIET_PAIRED_TIMING_ATTEMPTS.json": "af9a55d0acf19978f43efd85b2754dec342761a1029923302dadb64a0b80227e"
       }
     },
     "AF-3": {
       "status": "OPEN_AWAITING_QUIET_HOST",
       "commands": [
         "CARGO_BUILD_JOBS=2 cargo build --locked --manifest-path benchmarks/adversarial_r2/rust_runner/Cargo.toml --profile measurement --bin rl_n13_eval --bin rl_n15_eval_r2",
-        "python3 research/referee_exec_fix_20261208/AF-3/run_af3_quiet_blocks.py --max-attempts 3 --wait-seconds 15"
+        "python3 research/referee_exec_fix_20261208/AF-3/run_af3_quiet_blocks.py --max-attempts 3 --wait-seconds 15",
+        "python3 research/referee_exec_fix_20261208/AF-3/run_af3_quiet_blocks.py --append-existing --max-attempts 2 --wait-seconds 5"
       ],
       "counts": {
-        "quiet_check_attempts": 3,
+        "quiet_check_attempts": 5,
         "blocks_executed": 0,
         "blocks_skipped": 3,
         "processes_stopped_or_reniced": 0
@@ -313,17 +408,23 @@
         "attempt_load_1m_values": [
           3.79,
           3.45,
-          2.84
+          2.84,
+          7.16,
+          6.83
         ],
         "attempt_max_smt_6t_busy_pct": [
           25.25,
           46.46,
-          15.31
+          15.31,
+          100.0,
+          100.0
         ],
         "attempt_cpu14_1t_busy_pct": [
           3.03,
           22.0,
-          5.05
+          5.05,
+          5.94,
+          15.31
         ],
         "precondition_load_1m_limit": 0.5,
         "precondition_smt_busy_limit_pct": 5.0
@@ -331,14 +432,14 @@
       "claims": [
         {
           "id": "AF-3-C1",
-          "statement": "Prepared non-destructive AF-3 quiet-host measurement harness (rl_n15_eval_r2.rs leaving rl_n13_eval.rs and rl_n15_eval.rs untouched, plus AF-3/run_af3_quiet_blocks.py enforcing Revision-1 quiet precondition load_1m < 0.5 and SMT siblings < 5% busy at block start and end). Across 3 spaced attempts and per-block pre-checks on RL-N13, RL-N15, and RL-N1, the host never met the quiet precondition (load_1m = 3.79, 3.45, 2.84; 6T SMT siblings max busy = 25.25%, 46.46%, 15.31%; 1T CPU 14 busy = 3.03%, 22.0%, 5.05%). Per OQ-5 default and FIX_PLAN stop rule, 0 blocks were measured under load, 0 processes were stopped/paused/re-niced, all attempts with 24-CPU busy % are recorded in QUIET_PRECONDITION_ATTEMPTS.json, and AF-3 remains open (O).",
+          "statement": "Prepared non-destructive AF-3 quiet-host measurement harness (rl_n15_eval_r2.rs leaving rl_n13_eval.rs and rl_n15_eval.rs untouched, plus AF-3/run_af3_quiet_blocks.py enforcing Revision-1 quiet precondition load_1m < 0.5 and SMT siblings < 5% busy at block start and end). Across 5 spaced attempts (3 initial + 2 post-OQ-5 approval) and per-block pre-checks on RL-N13, RL-N15, and RL-N1, the host never met the quiet precondition (load_1m = 3.79, 3.45, 2.84, 7.16, 6.83; 6T SMT siblings max busy = 25.25%, 46.46%, 15.31%, 100.0%, 100.0%; 1T CPU 14 busy = 3.03%, 22.0%, 5.05%, 5.94%, 15.31%). Per OQ-5 and FIX_PLAN stop rule, 0 blocks were measured under load, 0 processes were stopped/paused/re-niced, all 5 attempts with 24-CPU busy % are preserved in QUIET_PRECONDITION_ATTEMPTS.json, and AF-3 remains open (O).",
           "status": "O"
         }
       ],
       "data_files": {
         "research/referee_exec_fix_20261208/AF-3/PREREGISTRATION.md": "46d81f7ff8f04d44ea82d5be960d7a0e576a959e75fce74f75f7098d769b5e18",
-        "research/referee_exec_fix_20261208/AF-3/run_af3_quiet_blocks.py": "77c5c912654c94392fdedb4a1aeb1263b04e238c41036faab765a911f07db784",
-        "research/referee_exec_fix_20261208/AF-3/QUIET_PRECONDITION_ATTEMPTS.json": "06f81725e4bad094b9ccaa48c4a2bee7b2d398378835f3b9ad109c720cc8a31c"
+        "research/referee_exec_fix_20261208/AF-3/run_af3_quiet_blocks.py": "854bc5900602437c6792d24250b36ff9adaebef78d3419a5a75d5fbbf893c9f7",
+        "research/referee_exec_fix_20261208/AF-3/QUIET_PRECONDITION_ATTEMPTS.json": "27ff93d5f427122fbc554096ee8c2bf73720dfd5fe6f20169f84fcbe620d3d54"
       }
     }
   }

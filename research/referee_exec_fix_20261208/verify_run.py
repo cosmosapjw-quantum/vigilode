@@ -4,6 +4,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -32,7 +33,6 @@ READONLY_PATHS = [
     "benchmarks/referee_20261207/runner/Cargo.lock",
     "rust-toolchain.toml",
     "CLAUDE.md",
-    "AGENTS.md",
     ".claude",
     ".github",
     "tools/agent_gate.py",
@@ -92,6 +92,31 @@ def main():
     diff_res = run_cmd(["git", "diff", BASE_COMMIT, "--name-only", "--", *existing_ro])
     changed_ro = [line for line in diff_res.stdout.splitlines() if line.strip()]
     check("readonly paths untouched vs base", diff_res.returncode == 0 and not changed_ro, changed_ro)
+
+    # 3b. Owner-approved OQ-6 edit to AGENTS.md preserves entire prior AGENTS.md byte-for-byte
+    agents_text = (ROOT / "AGENTS.md").read_text()
+    base_agents = run_cmd(["git", "show", f"{BASE_COMMIT}:AGENTS.md"])
+    oq6_header = "# Standing holdout and independent-review rule (2026-12-08 Asia/Seoul, OQ-6)"
+    oq6_rule = "A `BLOCKER` or `MAJOR` finding of an independent review that bears on an owner approval goes back to the owner before any holdout"
+    agents_suffix_ok = (
+        base_agents.returncode == 0
+        and "\n---\n\n" in agents_text
+        and agents_text.split("\n---\n\n", 1)[1] == base_agents.stdout
+    )
+    check(
+        "AGENTS.md OQ-6 standing rule prepended with byte-identical prior content",
+        agents_text.startswith(oq6_header) and (oq6_rule in agents_text) and agents_suffix_ok,
+    )
+
+    # 3c. Owner follow-up decision record
+    od_path = HERE / "OWNER_DECISIONS_20261208_FOLLOWUP.json"
+    od_ok = False
+    if od_path.is_file():
+        od = json.loads(od_path.read_text())
+        od_ok = od.get("governance") == GOVERNANCE and all(
+            k in od.get("decisions", {}) for k in ("OQ-1", "OQ-2", "OQ-5", "OQ-6")
+        )
+    check("OWNER_DECISIONS_20261208_FOLLOWUP.json valid and governance unchanged", od_ok)
 
     # 4. CORRECTIONS.json structural & verbatim checks
     seen_ids = set()
@@ -219,6 +244,78 @@ def main():
                 "AF-5 draft gate DRAFT_NOT_FROZEN and governance preserved",
                 draft.get("status") == "DRAFT_NOT_FROZEN" and draft.get("governance") == GOVERNANCE,
                 draft.get("status"),
+            )
+
+        # Frozen Attempt 2 gate & holdout hygiene verification
+        prereg_r2_path = HERE / "AF-5/prereg_r2/MASS_FAST_PROMOTION_GATE_R2.json"
+        verdict_r2_path = HERE / "AF-5/prereg_r2/VERDICT_R2.json"
+        runs_r2_path = HERE / "AF-5/prereg_r2/confirmatory/CONFIRMATORY_RUNS.jsonl"
+        verdict_script = HERE / "AF-5/prereg_r2/verdict_mass_gate_r2.py"
+        if prereg_r2_path.is_file():
+            pr2 = json.loads(prereg_r2_path.read_text())
+            hashes_ok = all(
+                (ROOT / entry["path"]).is_file() and sha256_file(ROOT / entry["path"]) == entry["sha256"]
+                for entry in pr2.get("frozen_script_hashes", {}).values()
+            )
+            check(
+                "AF-5 Attempt 2 gate FROZEN, governance preserved, and 5 frozen script hashes match",
+                pr2.get("status") == "FROZEN"
+                and pr2.get("governance") == GOVERNANCE
+                and pr2.get("confirmatory_dir_absent_at_freeze") is True
+                and hashes_ok,
+                pr2.get("status"),
+            )
+            freeze_sha = items["AF-5"].get("confirmatory_gate_freeze_commit", "")
+            if freeze_sha:
+                has_prereg = run_cmd([
+                    "git", "cat-file", "-e",
+                    f"{freeze_sha}:research/referee_exec_fix_20261208/AF-5/prereg_r2/MASS_FAST_PROMOTION_GATE_R2.json",
+                ])
+                has_conf = run_cmd([
+                    "git", "cat-file", "-e",
+                    f"{freeze_sha}:research/referee_exec_fix_20261208/AF-5/prereg_r2/confirmatory",
+                ])
+                crates_unchanged = run_cmd(["git", "diff", "--quiet", freeze_sha, "--", "crates/"])
+                check(
+                    "AF-5 freeze commit had gate JSON, lacked confirmatory/, and crates/ stayed unchanged",
+                    has_prereg.returncode == 0 and has_conf.returncode != 0 and crates_unchanged.returncode == 0,
+                    f"prereg={has_prereg.returncode} conf={has_conf.returncode} crates_diff={crates_unchanged.returncode}",
+                )
+        if verdict_r2_path.is_file() and runs_r2_path.is_file() and verdict_script.is_file():
+            committed_v = json.loads(verdict_r2_path.read_text())
+            with tempfile.TemporaryDirectory() as td:
+                tmp_out = Path(td) / "VERDICT_RECOMPUTED.json"
+                re_res = run_cmd([
+                    sys.executable,
+                    str(verdict_script),
+                    "--prereg", str(prereg_r2_path),
+                    "--runs", str(runs_r2_path),
+                    "--output", str(tmp_out),
+                    "--root", str(ROOT),
+                ])
+                recomputed_v = json.loads(tmp_out.read_text()) if re_res.returncode == 0 and tmp_out.is_file() else None
+            check(
+                "AF-5 VERDICT_R2 recomputed identically by frozen script with G-MF-10/REF-DISPUTE PASS",
+                recomputed_v == committed_v
+                and committed_v.get("governance") == GOVERNANCE
+                and committed_v.get("items", {}).get("G-MF-10", {}).get("status") == "PASS"
+                and committed_v.get("items", {}).get("REF-DISPUTE", {}).get("status") == "PASS"
+                and committed_v.get("overall_verdict") == items["AF-5"].get("confirmatory_overall_verdict"),
+                committed_v.get("overall_verdict"),
+            )
+        rc_path = HERE / "AF-5/prereg_r2/G_MF_5_N192_ROOT_CAUSE.json"
+        if rc_path.is_file():
+            rc = json.loads(rc_path.read_text())
+            check("AF-5 G-MF-5 root cause receipt valid and governance unchanged", rc.get("governance") == GOVERNANCE)
+        qt_path = HERE / "AF-5/prereg_r2/QUIET_PAIRED_TIMING_ATTEMPTS.json"
+        if qt_path.is_file():
+            qt = json.loads(qt_path.read_text())
+            check(
+                "AF-5 quiet paired timing receipt governance unchanged and 0 processes touched",
+                qt.get("governance") == GOVERNANCE
+                and qt.get("precondition", {}).get("processes_stopped_or_reniced") == 0
+                and len(qt.get("attempts", [])) >= 1,
+                qt.get("overall_status"),
             )
 
     if "AF-3" in items:

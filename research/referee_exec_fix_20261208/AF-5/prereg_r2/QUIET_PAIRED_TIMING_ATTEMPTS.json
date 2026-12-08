@@ -1,0 +1,177 @@
+{
+  "schema": "vigilode.af5.quiet-paired-timing-attempts.v1",
+  "unit": "VIGILODE-REFEREE-EXEC-FIX-20261208",
+  "protocol_id": "QUIET-TIMING-AF5-MASS-FAST-R2-20261208",
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "precondition": {
+    "load_1m_lt": 0.5,
+    "pinned_cpu": 2,
+    "smt_sibling_cpu": 14,
+    "cpu_busy_lt_pct": 5.0,
+    "processes_stopped_or_reniced": 0
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "timestamp_kst": "2026-12-08T12:14:26+09:00",
+      "timestamp_utc": "2026-12-08T03:14:26+00:00",
+      "loadavg_window_start": "7.61 6.73 5.05 3/5975 2898771",
+      "loadavg": "7.61 6.73 5.05 7/5975 2898804",
+      "load_1m": 7.61,
+      "pinned_cpus": [
+        2
+      ],
+      "smt_siblings": [
+        14
+      ],
+      "pinned_cpu_busy_pct": 11.0,
+      "smt_sibling_busy_pct": 8.08,
+      "all_24_cpu_busy_pct": {
+        "0": 10.31,
+        "1": 4.04,
+        "2": 11.0,
+        "3": 14.43,
+        "4": 9.0,
+        "5": 72.0,
+        "6": 0.0,
+        "7": 0.99,
+        "8": 0.0,
+        "9": 0.0,
+        "10": 0.0,
+        "11": 0.0,
+        "12": 10.1,
+        "13": 100.0,
+        "14": 8.08,
+        "15": 10.0,
+        "16": 9.0,
+        "17": 31.31,
+        "18": 1.01,
+        "19": 0.0,
+        "20": 0.0,
+        "21": 0.0,
+        "22": 0.0,
+        "23": 1.01
+      },
+      "quiet_ok": false,
+      "fail_reasons": [
+        "load_1m=7.61 >= 0.5",
+        "cpu2_busy_pct=11.00 >= 5.0",
+        "cpu14_busy_pct=8.08 >= 5.0"
+      ]
+    },
+    {
+      "attempt": 2,
+      "timestamp_kst": "2026-12-08T12:14:32+09:00",
+      "timestamp_utc": "2026-12-08T03:14:32+00:00",
+      "loadavg_window_start": "7.16 6.65 5.04 5/5990 2899157",
+      "loadavg": "7.16 6.65 5.04 6/5985 2899188",
+      "load_1m": 7.16,
+      "pinned_cpus": [
+        2
+      ],
+      "smt_siblings": [
+        14
+      ],
+      "pinned_cpu_busy_pct": 11.11,
+      "smt_sibling_busy_pct": 7.0,
+      "all_24_cpu_busy_pct": {
+        "0": 15.46,
+        "1": 3.06,
+        "2": 11.11,
+        "3": 23.76,
+        "4": 9.09,
+        "5": 76.0,
+        "6": 1.0,
+        "7": 0.0,
+        "8": 0.0,
+        "9": 1.0,
+        "10": 1.0,
+        "11": 3.03,
+        "12": 9.0,
+        "13": 100.0,
+        "14": 7.0,
+        "15": 7.92,
+        "16": 7.07,
+        "17": 9.09,
+        "18": 0.0,
+        "19": 4.0,
+        "20": 2.0,
+        "21": 2.0,
+        "22": 1.0,
+        "23": 0.99
+      },
+      "quiet_ok": false,
+      "fail_reasons": [
+        "load_1m=7.16 >= 0.5",
+        "cpu2_busy_pct=11.11 >= 5.0",
+        "cpu14_busy_pct=7.00 >= 5.0"
+      ]
+    }
+  ],
+  "sessions_required": 8,
+  "sessions_valid_count": 0,
+  "sessions_executed": [],
+  "sessions_skipped": [
+    {
+      "session_index": 0,
+      "status": "SKIPPED_PRECONDITION_FAILED",
+      "host": {
+        "attempt": 2,
+        "timestamp_kst": "2026-12-08T12:14:32+09:00",
+        "timestamp_utc": "2026-12-08T03:14:32+00:00",
+        "loadavg_window_start": "7.16 6.65 5.04 5/5990 2899157",
+        "loadavg": "7.16 6.65 5.04 6/5985 2899188",
+        "load_1m": 7.16,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "pinned_cpu_busy_pct": 11.11,
+        "smt_sibling_busy_pct": 7.0,
+        "all_24_cpu_busy_pct": {
+          "0": 15.46,
+          "1": 3.06,
+          "2": 11.11,
+          "3": 23.76,
+          "4": 9.09,
+          "5": 76.0,
+          "6": 1.0,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 1.0,
+          "10": 1.0,
+          "11": 3.03,
+          "12": 9.0,
+          "13": 100.0,
+          "14": 7.0,
+          "15": 7.92,
+          "16": 7.07,
+          "17": 9.09,
+          "18": 0.0,
+          "19": 4.0,
+          "20": 2.0,
+          "21": 2.0,
+          "22": 1.0,
+          "23": 0.99
+        },
+        "quiet_ok": false,
+        "fail_reasons": [
+          "load_1m=7.16 >= 0.5",
+          "cpu2_busy_pct=11.11 >= 5.0",
+          "cpu14_busy_pct=7.00 >= 5.0"
+        ]
+      }
+    }
+  ],
+  "summary": null,
+  "overall_status": "OPEN_AWAITING_QUIET_HOST"
+}

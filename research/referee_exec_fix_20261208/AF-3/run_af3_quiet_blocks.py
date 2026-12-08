@@ -137,13 +137,24 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="AF-3 strict quiet-host re-measurement orchestrator")
     parser.add_argument("--max-attempts", type=int, default=3, help="Precondition check attempts before leaving AF-3 open")
     parser.add_argument("--wait-seconds", type=float, default=10.0, help="Seconds between quiet-check attempts")
+    parser.add_argument(
+        "--append-existing",
+        action="store_true",
+        help="Preserve prior attempts from QUIET_PRECONDITION_ATTEMPTS.json and number new attempts sequentially",
+    )
     args = parser.parse_args()
 
+    out_file = HERE / "QUIET_PRECONDITION_ATTEMPTS.json"
     attempts: list[dict[str, Any]] = []
+    if args.append_existing and out_file.is_file():
+        prior = json.loads(out_file.read_text())
+        attempts.extend(prior.get("attempts", []))
+    start_idx = len(attempts) + 1
     quiet_6t_ok = False
     quiet_1t_ok = False
 
-    for idx in range(1, args.max_attempts + 1):
+    for offset in range(args.max_attempts):
+        idx = start_idx + offset
         snap_6t = sample_host_quiet([0, 1, 2, 3, 4, 5], [12, 13, 14, 15, 16, 17], window_s=1.0)
         snap_1t = {
             **snap_6t,
@@ -194,7 +205,7 @@ def main() -> int:
             quiet_1t_ok = True
         if quiet_6t_ok and quiet_1t_ok:
             break
-        if idx < args.max_attempts:
+        if offset + 1 < args.max_attempts:
             time.sleep(args.wait_seconds)
 
     blocks_executed: dict[str, Any] = {}

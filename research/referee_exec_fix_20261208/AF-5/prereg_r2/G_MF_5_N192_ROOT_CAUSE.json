@@ -1,0 +1,79 @@
+{
+  "schema": "vigilode.referee-exec-fix-20261208.af5-gmf5-root-cause.v1",
+  "unit": "VIGILODE-REFEREE-EXEC-FIX-20261208",
+  "prereg_id": "PREREG-AF5-MASS-FAST-DEFAULT-R2-20261208",
+  "freeze_commit": "4b71c660157a1e0bbcded20d17370e0a0ec3cf6e",
+  "verdict_file": "research/referee_exec_fix_20261208/AF-5/prereg_r2/VERDICT_R2.json",
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "attempt2_summary": {
+    "overall_verdict": "FAIL",
+    "passed_items": [
+      "G-MF-1",
+      "G-MF-2",
+      "G-MF-3",
+      "G-MF-4",
+      "G-MF-6",
+      "G-MF-7",
+      "G-MF-8",
+      "G-MF-9",
+      "G-MF-10",
+      "REF-DISPUTE"
+    ],
+    "failed_items": [
+      "G-MF-5"
+    ],
+    "g_mf_5_zero_alloc_cases": [
+      {"case": "CM1R2_pendulum_idx1", "n": 5, "alloc_requests": 0, "alloc_bytes": 0},
+      {"case": "CM2R2_linear_semiexplicit_s2", "n": 30, "alloc_requests": 0, "alloc_bytes": 0},
+      {"case": "CM3R2_left_transformed_s2", "n": 30, "alloc_requests": 0, "alloc_bytes": 0},
+      {"case": "CM4R2a_rd_dirichlet_alg_n48", "n": 48, "alloc_requests": 0, "alloc_bytes": 0},
+      {"case": "CM5R2_p1fem_heat_multimode_n79", "n": 79, "alloc_requests": 0, "alloc_bytes": 0},
+      {"case": "CM4R2b_rd_dirichlet_alg_n96", "n": 96, "alloc_requests": 0, "alloc_bytes": 0},
+      {"case": "CM6R2_vdp_reduced_prefold", "n": 2, "alloc_requests": 0, "alloc_bytes": 0}
+    ],
+    "g_mf_5_failing_case": {
+      "case": "CM4R2c_rd_dirichlet_alg_n192",
+      "n": 192,
+      "accepted_steps": 12,
+      "steady_intervals": 9,
+      "alloc_requests": 1,
+      "alloc_bytes": 40
+    }
+  },
+  "root_cause": {
+    "summary": "Cargo feature unification in benchmarks/adversarial_r2/rust_runner via diffsol activates faer's rayon + spindle-0.2.6 features even in rl_n11_mass_gate (which does not use diffsol). Because FaerInPlaceLu follows CODING_AGENT_PROMPT.txt line 130 by calling faer::get_global_parallelism(), faer receives Par::Rayon(1) under RAYON_NUM_THREADS=1 instead of Par::Seq. Once n * (n - 64) > 128 * 128 (i.e. n >= 165, satisfied at n=192 where 192 * 128 = 24,576 > 16,384, and not satisfied at n=79, 96, or 128), faer dispatches to spindle::with_lock(1, ...), which heap-allocates Worker::new(1) + children (1 request, 40 bytes) per factorization.",
+    "exact_citations": [
+      "Cargo.lock:317-335 (main vigilode workspace builds faer 0.24.4 WITHOUT rayon or spindle -> faer::get_global_parallelism() == Par::Seq -> 0 reqs / 0 B at all orders including n=192, 256)",
+      "benchmarks/adversarial_r2/rust_runner/Cargo.toml:74 & Cargo.lock:330-353 (diffsol features=[\"faer\"] activates faer/rayon + spindle-0.2.6 across all binaries in vigilode-adv-r2-runner)",
+      "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs:382 (FaerInPlaceLu::new uses faer::get_global_parallelism() per CODING_AGENT_PROMPT.txt line 130)",
+      "crates/rodas5p-integrators/src/stage_clients/dense_lu_reuse.rs:25-27,255,306,337 and crates/rodas5p-core/src/sparse_direct.rs:157,264,300 (other reused faer stage clients pass Par::Seq explicitly)",
+      "faer-0.24.4/src/linalg/lu/partial_pivoting/factor.rs:144,218 (par_threshold = 128 * 128 = 16,384; block_size = 64 -> triggers for m * (ncols - 64) > 16,384, i.e. n >= 165)",
+      "spindle-0.2.6/src/lib.rs:205-229 (spindle::with_lock heap-allocates Worker::new(n_threads) and children Box<[AtomicArc]> = 1 request / 40 bytes at n_threads = 1)"
+    ]
+  },
+  "spent_corpora": [
+    "RL-N18 Attempt 1: CM1..CM6, CM6I (48 + 6 cells; research/referee_exec_20261207/prereg/confirmatory/)",
+    "AF-5 Attempt 2: CM1R2..CM6R2, CM6R2I (48 + 6 cells; research/referee_exec_fix_20261208/AF-5/prereg_r2/confirmatory/)"
+  ],
+  "why_stopped_for_owner": [
+    "CODING_AGENT_PROMPT.txt line 130 mandated matching LuFactorization::new's parallelism setting (faer::get_global_parallelism()).",
+    "CODING_AGENT_PROMPT.txt line 140 mandated stopping and reporting the trade-off without choosing when zero allocation and bit-identity/parallelism parity conflict.",
+    "CODING_AGENT_PROMPT.txt line 165 ('The same failure twice: stop retrying') and AGENTS.md OQ-6 / docs/HOLDOUT_HYGIENE.md forbid editing solver code to rescue a spent gate or generating an Attempt 3 confirmatory corpus without explicit owner approval."
+  ],
+  "owner_question_OQ_7": {
+    "question": "Choose how to resolve the faer/rayon feature-unification 40-byte spindle allocation at n >= 165 and whether to authorize a fresh Attempt 3 confirmatory corpus after the fix:",
+    "options": {
+      "a_recommended": "Use Par::Seq explicitly in FaerInPlaceLu (matching DenseLuReuseStageClient and SparseLuStageClient). Guarantees 0 requests / 0 bytes for all n even when a downstream crate enables faer/rayon, and stays 100% bit-identical to LuFactorization::new in the vigilode workspace and under single-threaded faer; departs from LuFactorization::new only if a downstream crate enables faer/rayon AND runs multi-threaded global faer (Par::Rayon(k >= 2)).",
+      "b": "Keep faer::get_global_parallelism() in FaerInPlaceLu but normalize Par::Rayon(1) to Par::Seq (0/0 allocs and bit-identical under RAYON_NUM_THREADS=1; still allocates in spindle if a downstream binary runs Par::Rayon(k >= 2)).",
+      "c": "Keep MassDenseLuClient unchanged and move the promotion-gate runner into a standalone crate without diffsol (matches vigilode's workspace Cargo.lock where faer/rayon is off; downstream apps that link faer/rayon would still see 1 req / 40 B for n >= 165)."
+    },
+    "attempt3_corpus_approval_required": true
+  }
+}
