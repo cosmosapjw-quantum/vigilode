@@ -1,0 +1,4801 @@
+{
+  "schema": "vigilode.quiet-campaign-20261209.adv-r2-mass-9arm.v1",
+  "unit": "VIGILODE-REFEREE-EXEC-FIX-20261208",
+  "timestamp_kst": "2026-12-09T18:37:02+09:00",
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "protocol": {
+    "cases": [
+      "E1_robertson_dae",
+      "E2_akzo_nobel_dae",
+      "E3_transistor_amplifier_dae"
+    ],
+    "rtols": [
+      0.0001,
+      1e-06,
+      1e-08
+    ],
+    "arms": [
+      "vigilode_reg_mass_fast",
+      "vigilode_rodas5p_mass",
+      "diffsol_bdf_mass",
+      "ida_dense",
+      "radau5_mass",
+      "rodas_mass",
+      "julia_rodas5p_mass",
+      "julia_radauiia5_mass",
+      "julia_fbdf_mass"
+    ],
+    "passes": 2,
+    "warmups": 2,
+    "repeats": 7,
+    "pinned_cpu": 2,
+    "smt_sibling_cpu": 14,
+    "e3_reference_dispute_quarantined": true
+  },
+  "cells_count": 9,
+  "strict_r1_quiet_cells_count": 0,
+  "ccd0_core_idle_cells_count": 3,
+  "matched_error_vs_mass_fast_e1_e2": {
+    "E1_robertson_dae": {
+      "vigilode_rodas5p_mass": [
+        {
+          "matched_rel_err": 2.7721032136440726e-09,
+          "cand_wall_s": 0.000225809,
+          "ref_wall_s": 0.0020624168411904602,
+          "ref_over_cand_speedup": 9.133457219111994
+        },
+        {
+          "matched_rel_err": 1.4120941331688455e-07,
+          "cand_wall_s": 0.0001192590988980574,
+          "ref_wall_s": 0.0010884256388291828,
+          "ref_over_cand_speedup": 9.126562659672352
+        },
+        {
+          "matched_rel_err": 7.19312986297016e-06,
+          "cand_wall_s": 5.5315e-05,
+          "ref_wall_s": 0.0004516410039937891,
+          "ref_over_cand_speedup": 8.16489205448412
+        }
+      ],
+      "diffsol_bdf_mass": [
+        {
+          "matched_rel_err": 9.204495499126608e-09,
+          "cand_wall_s": 0.00018582003302733448,
+          "ref_wall_s": 0.00040555,
+          "ref_over_cand_speedup": 2.1824880417513586
+        },
+        {
+          "matched_rel_err": 2.5731135118440076e-07,
+          "cand_wall_s": 0.00010818502911523704,
+          "ref_wall_s": 0.00024844673064261665,
+          "ref_over_cand_speedup": 2.2964982555763327
+        },
+        {
+          "matched_rel_err": 7.19312986297016e-06,
+          "cand_wall_s": 5.5315e-05,
+          "ref_wall_s": 0.0001446876929913325,
+          "ref_over_cand_speedup": 2.6157044742173463
+        }
+      ],
+      "ida_dense": [
+        {
+          "matched_rel_err": 1.6235879307657797e-08,
+          "cand_wall_s": 0.00016945772724408594,
+          "ref_wall_s": 0.0011357600160408765,
+          "ref_over_cand_speedup": 6.702320599431469
+        },
+        {
+          "matched_rel_err": 3.4174082035878097e-07,
+          "cand_wall_s": 0.00010331219493618628,
+          "ref_wall_s": 0.0005792344104040656,
+          "ref_over_cand_speedup": 5.606641217543062
+        },
+        {
+          "matched_rel_err": 7.19312986297016e-06,
+          "cand_wall_s": 5.5315e-05,
+          "ref_wall_s": 0.00035238548237198706,
+          "ref_over_cand_speedup": 6.370523047491405
+        }
+      ],
+      "radau5_mass": [
+        {
+          "matched_rel_err": 1.6996454577089537e-08,
+          "cand_wall_s": 0.0001682023947440813,
+          "ref_wall_s": 0.00043706002179533243,
+          "ref_over_cand_speedup": 2.5984173558308488
+        },
+        {
+          "matched_rel_err": 3.4965369293499336e-07,
+          "cand_wall_s": 0.00010292881839181923,
+          "ref_wall_s": 0.00018778658345204932,
+          "ref_over_cand_speedup": 1.824431547802307
+        },
+        {
+          "matched_rel_err": 7.19312986297016e-06,
+          "cand_wall_s": 5.5315e-05,
+          "ref_wall_s": 0.00013178766740493835,
+          "ref_over_cand_speedup": 2.3824942132321856
+        }
+      ],
+      "rodas_mass": [
+        {
+          "matched_rel_err": 2.7721032136440726e-09,
+          "cand_wall_s": 0.000225809,
+          "ref_wall_s": 0.00096176204562824,
+          "ref_over_cand_speedup": 4.259183848421631
+        },
+        {
+          "matched_rel_err": 1.4120941331688455e-07,
+          "cand_wall_s": 0.0001192590988980574,
+          "ref_wall_s": 0.0003712217837967365,
+          "ref_over_cand_speedup": 3.1127334285332524
+        },
+        {
+          "matched_rel_err": 7.19312986297016e-06,
+          "cand_wall_s": 5.5315e-05,
+          "ref_wall_s": 0.00014504472187646525,
+          "ref_over_cand_speedup": 2.6221589419952136
+        }
+      ],
+      "julia_rodas5p_mass": [
+        {
+          "matched_rel_err": 2.7721032136440726e-09,
+          "cand_wall_s": 0.000225809,
+          "ref_wall_s": 0.00038555200832269664,
+          "ref_over_cand_speedup": 1.7074253387716904
+        },
+        {
+          "matched_rel_err": 5.2055149628590896e-08,
+          "cand_wall_s": 0.00014024319506731258,
+          "ref_wall_s": 0.00021997259896755218,
+          "ref_over_cand_speedup": 1.5685081822470732
+        },
+        {
+          "matched_rel_err": 9.77502781829287e-07,
+          "cand_wall_s": 8.387046524506988e-05,
+          "ref_wall_s": 0.00013267,
+          "ref_over_cand_speedup": 1.58184409270102
+        }
+      ],
+      "julia_radauiia5_mass": [
+        {
+          "matched_rel_err": 1.887397849120731e-08,
+          "cand_wall_s": 0.00016536420250087998,
+          "ref_wall_s": 0.000343583,
+          "ref_over_cand_speedup": 2.0777350527129452
+        },
+        {
+          "matched_rel_err": 1.9357105775986328e-07,
+          "cand_wall_s": 0.00011330382215991123,
+          "ref_wall_s": 0.00021613266400673817,
+          "ref_over_cand_speedup": 1.9075496297176944
+        },
+        {
+          "matched_rel_err": 1.9852599927316916e-06,
+          "cand_wall_s": 7.235026292233866e-05,
+          "ref_wall_s": 0.000118654,
+          "ref_over_cand_speedup": 1.6399940402063797
+        }
+      ],
+      "julia_fbdf_mass": [
+        {
+          "matched_rel_err": 6.3627672020061254e-09,
+          "cand_wall_s": 0.00019730417743936505,
+          "ref_wall_s": 0.001440507,
+          "ref_over_cand_speedup": 7.300945264793962
+        },
+        {
+          "matched_rel_err": 2.139350620442506e-07,
+          "cand_wall_s": 0.00011147796702388456,
+          "ref_wall_s": 0.0008142989273157427,
+          "ref_over_cand_speedup": 7.304572814296804
+        },
+        {
+          "matched_rel_err": 7.19312986297016e-06,
+          "cand_wall_s": 5.5315e-05,
+          "ref_wall_s": 0.0004522667524350247,
+          "ref_over_cand_speedup": 8.176204509355955
+        }
+      ]
+    },
+    "E2_akzo_nobel_dae": {
+      "vigilode_rodas5p_mass": [
+        {
+          "matched_rel_err": 2.814305177789578e-10,
+          "cand_wall_s": 0.000250955,
+          "ref_wall_s": 0.0016706728136456298,
+          "ref_over_cand_speedup": 6.657260519398417
+        },
+        {
+          "matched_rel_err": 2.8559026130616427e-08,
+          "cand_wall_s": 0.0001112841742978243,
+          "ref_wall_s": 0.0007301427972986906,
+          "ref_over_cand_speedup": 6.561065864986748
+        },
+        {
+          "matched_rel_err": 2.8981148880585783e-06,
+          "cand_wall_s": 4.349200000090361e-05,
+          "ref_wall_s": 0.000257589,
+          "ref_over_cand_speedup": 5.922675434439626
+        }
+      ],
+      "diffsol_bdf_mass": [
+        {
+          "matched_rel_err": 6.5626176784516765e-09,
+          "cand_wall_s": 0.00014416230111023457,
+          "ref_wall_s": 0.000275401,
+          "ref_over_cand_speedup": 1.9103538017849269
+        },
+        {
+          "matched_rel_err": 1.3791018816760515e-07,
+          "cand_wall_s": 8.285444307992239e-05,
+          "ref_wall_s": 0.000178513816608508,
+          "ref_over_cand_speedup": 2.1545472997303405
+        },
+        {
+          "matched_rel_err": 2.898114888343073e-06,
+          "cand_wall_s": 4.3492e-05,
+          "ref_wall_s": 0.00011588235308579423,
+          "ref_over_cand_speedup": 2.664452154092574
+        }
+      ],
+      "ida_dense": [
+        {
+          "matched_rel_err": 2.5696196559454876e-09,
+          "cand_wall_s": 0.00017003121879042283,
+          "ref_wall_s": 0.0005323369987308979,
+          "ref_over_cand_speedup": 3.1308191667263534
+        },
+        {
+          "matched_rel_err": 8.629630920424478e-08,
+          "cand_wall_s": 9.14972162746947e-05,
+          "ref_wall_s": 0.0003560231317362401,
+          "ref_over_cand_speedup": 3.8910815676334964
+        },
+        {
+          "matched_rel_err": 2.898114888343073e-06,
+          "cand_wall_s": 4.3492e-05,
+          "ref_wall_s": 0.0002074807952435136,
+          "ref_over_cand_speedup": 4.770550796549103
+        }
+      ],
+      "radau5_mass": [
+        {
+          "matched_rel_err": 1.04010179566294e-08,
+          "cand_wall_s": 0.00013293760386828818,
+          "ref_wall_s": 0.00025993198505602777,
+          "ref_over_cand_speedup": 1.955293141236117
+        },
+        {
+          "matched_rel_err": 1.7361838898581945e-07,
+          "cand_wall_s": 7.891349834489806e-05,
+          "ref_wall_s": 0.0001408840018514237,
+          "ref_over_cand_speedup": 1.7852966197959994
+        },
+        {
+          "matched_rel_err": 2.898114888343073e-06,
+          "cand_wall_s": 4.3492e-05,
+          "ref_wall_s": 8.419079617677626e-05,
+          "ref_over_cand_speedup": 1.9357766066581499
+        }
+      ],
+      "rodas_mass": [
+        {
+          "matched_rel_err": 6.3731020148727335e-09,
+          "cand_wall_s": 0.00014490780656113906,
+          "ref_wall_s": 0.0006426770123653114,
+          "ref_over_cand_speedup": 4.435075153070895
+        },
+        {
+          "matched_rel_err": 1.3590431131583687e-07,
+          "cand_wall_s": 8.311177033925976e-05,
+          "ref_wall_s": 0.00028424207472537127,
+          "ref_over_cand_speedup": 3.4199978362282937
+        },
+        {
+          "matched_rel_err": 2.898114888343073e-06,
+          "cand_wall_s": 4.3492e-05,
+          "ref_wall_s": 0.0001255067109063171,
+          "ref_over_cand_speedup": 2.8857424562291247
+        }
+      ],
+      "julia_rodas5p_mass": [
+        {
+          "matched_rel_err": 2.814305177789578e-10,
+          "cand_wall_s": 0.000250955,
+          "ref_wall_s": 0.00036304775947286553,
+          "ref_over_cand_speedup": 1.4466647784378295
+        },
+        {
+          "matched_rel_err": 9.779548743293386e-09,
+          "cand_wall_s": 0.0001343871147547487,
+          "ref_wall_s": 0.00019097891842096595,
+          "ref_over_cand_speedup": 1.421110340596977
+        },
+        {
+          "matched_rel_err": 3.3983369812640163e-07,
+          "cand_wall_s": 6.845737500136558e-05,
+          "ref_wall_s": 0.000102735,
+          "ref_over_cand_speedup": 1.500714860859778
+        }
+      ],
+      "julia_radauiia5_mass": [
+        {
+          "matched_rel_err": 1.1271913430421776e-08,
+          "cand_wall_s": 0.00013106927510116373,
+          "ref_wall_s": 0.000222851,
+          "ref_over_cand_speedup": 1.7002535478127578
+        },
+        {
+          "matched_rel_err": 1.807409752458462e-07,
+          "cand_wall_s": 7.824484965555971e-05,
+          "ref_wall_s": 0.0001421383067780548,
+          "ref_over_cand_speedup": 1.8165835502753134
+        },
+        {
+          "matched_rel_err": 2.898114888343073e-06,
+          "cand_wall_s": 4.3492e-05,
+          "ref_wall_s": 9.700553858824609e-05,
+          "ref_over_cand_speedup": 2.230422573996277
+        }
+      ],
+      "julia_fbdf_mass": [
+        {
+          "matched_rel_err": 1.2570686991342228e-09,
+          "cand_wall_s": 0.00019283449907140412,
+          "ref_wall_s": 0.000698622,
+          "ref_over_cand_speedup": 3.622909818337585
+        },
+        {
+          "matched_rel_err": 6.035834252720125e-08,
+          "cand_wall_s": 9.755012906187855e-05,
+          "ref_wall_s": 0.00034365393768022716,
+          "ref_over_cand_speedup": 3.5228445209153816
+        },
+        {
+          "matched_rel_err": 2.898114888343073e-06,
+          "cand_wall_s": 4.3492e-05,
+          "ref_wall_s": 0.00018297977724472377,
+          "ref_over_cand_speedup": 4.207205399722334
+        }
+      ]
+    }
+  },
+  "cells": [
+    {
+      "case_id": "E1_robertson_dae",
+      "rtol": 0.0001,
+      "reference_status": "REFERENCE_AGREED",
+      "wall_s": 132.73,
+      "strict_r1_quiet_pass": false,
+      "ccd0_core_idle_pass": true,
+      "fast_over_default_min_speedup": 8.164891982283287,
+      "arm_rel_errors": {
+        "radau5_mass": 1.2929329913258236e-05,
+        "rodas_mass": 1.3093319173984597e-05,
+        "julia_rodas5p_mass": 9.77502781829287e-07,
+        "julia_radauiia5_mass": 1.9852599927316916e-06,
+        "julia_fbdf_mass": 4.1213460098110666e-05,
+        "vigilode_reg_mass_fast": 7.19312986297016e-06,
+        "vigilode_rodas5p_mass": 7.193130119431679e-06,
+        "diffsol_bdf_mass": 2.4840488874633415e-05,
+        "ida_dense": 6.396690331322841e-05
+      },
+      "summary": {
+        "vigilode_reg_mass_fast": {
+          "min_of_passes_seconds": 5.5315e-05,
+          "pass_mins_seconds": [
+            5.5315e-05,
+            5.6276e-05
+          ],
+          "pass_medians_seconds": [
+            5.7568e-05,
+            5.9882e-05
+          ],
+          "pass_min_spread_pct": 1.7373226068878238,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 50,
+            "factorizations": 52,
+            "jac_evals": 50,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 466,
+            "output_clipped_steps": 0,
+            "rejected_steps": 2,
+            "rhs_evals": 464
+          },
+          "league": "L2_structured"
+        },
+        "vigilode_rodas5p_mass": {
+          "min_of_passes_seconds": 0.000451641,
+          "pass_mins_seconds": [
+            0.00046694,
+            0.000451641
+          ],
+          "pass_medians_seconds": [
+            0.000477189,
+            0.000468092
+          ],
+          "pass_min_spread_pct": 3.3874249680609103,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 50,
+            "factorizations": 52,
+            "jac_evals": 52,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 466,
+            "output_clipped_steps": 0,
+            "rejected_steps": 2,
+            "rhs_evals": 466
+          },
+          "league": "L1_blackbox"
+        },
+        "diffsol_bdf_mass": {
+          "min_of_passes_seconds": 0.000117291,
+          "pass_mins_seconds": [
+            0.000117301,
+            0.000117291
+          ],
+          "pass_medians_seconds": [
+            0.000119896,
+            0.000120317
+          ],
+          "pass_min_spread_pct": 0.008525803343815657,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 180,
+            "factorizations": 41,
+            "jac_evals": 41,
+            "jvp_evals": 27,
+            "linear_iters": null,
+            "linear_solves": 311,
+            "output_clipped_steps": 0,
+            "rejected_steps": 7,
+            "rhs_evals": 314
+          },
+          "league": "L1_blackbox"
+        },
+        "ida_dense": {
+          "min_of_passes_seconds": 0.0002526860043872148,
+          "pass_mins_seconds": [
+            0.0002596589911263436,
+            0.0002526860043872148
+          ],
+          "pass_medians_seconds": [
+            0.00026452899328432977,
+            0.00025457897572778165
+          ],
+          "pass_min_spread_pct": 2.7595460840971064,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 254,
+            "rejected_steps": 6,
+            "rhs_evals": 382,
+            "jac_evals": 37,
+            "jvp_evals": 0,
+            "factorizations": 37,
+            "linear_solves": 382,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "radau5_mass": {
+          "min_of_passes_seconds": 0.00012304200208745897,
+          "pass_mins_seconds": [
+            0.00012304200208745897,
+            0.00012571600382216275
+          ],
+          "pass_medians_seconds": [
+            0.00012312200851738453,
+            0.00012669901479966938
+          ],
+          "pass_min_spread_pct": 2.1732430302971526,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 59,
+            "rejected_steps": 1,
+            "rhs_evals": 404,
+            "jac_evals": 55,
+            "jvp_evals": 0,
+            "factorizations": 59,
+            "linear_solves": 115,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "rodas_mass": {
+          "min_of_passes_seconds": 0.00012572697596624494,
+          "pass_mins_seconds": [
+            0.00012572697596624494,
+            0.00012604700168594718
+          ],
+          "pass_medians_seconds": [
+            0.00012587799574248493,
+            0.00012606801465153694
+          ],
+          "pass_min_spread_pct": 0.2545402187897719,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 68,
+            "rejected_steps": 0,
+            "rhs_evals": 408,
+            "jac_evals": 68,
+            "jvp_evals": 0,
+            "factorizations": 68,
+            "linear_solves": 408,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_rodas5p_mass": {
+          "min_of_passes_seconds": 0.00013267,
+          "pass_mins_seconds": [
+            0.000147858,
+            0.00013267
+          ],
+          "pass_medians_seconds": [
+            0.000152107,
+            0.000142198
+          ],
+          "pass_min_spread_pct": 11.447953569005819,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 674,
+            "linear_iters": 0,
+            "rejected_steps": 0,
+            "factorizations": 84,
+            "jac_evals": 84,
+            "output_clipped_steps": 0,
+            "accepted_steps": 84,
+            "jvp_evals": 0,
+            "linear_solves": 672
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_radauiia5_mass": {
+          "min_of_passes_seconds": 0.000118654,
+          "pass_mins_seconds": [
+            0.000118654,
+            0.00012212
+          ],
+          "pass_medians_seconds": [
+            0.000122331,
+            0.000133251
+          ],
+          "pass_min_spread_pct": 2.9210983194835376,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 681,
+            "linear_iters": 0,
+            "rejected_steps": 1,
+            "factorizations": 67,
+            "jac_evals": 13,
+            "output_clipped_steps": 0,
+            "accepted_steps": 59,
+            "jvp_evals": 0,
+            "linear_solves": 472
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_fbdf_mass": {
+          "min_of_passes_seconds": 0.000336494,
+          "pass_mins_seconds": [
+            0.000340201,
+            0.000336494
+          ],
+          "pass_medians_seconds": [
+            0.00036594,
+            0.000348838
+          ],
+          "pass_min_spread_pct": 1.1016541156751631,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 564,
+            "linear_iters": 0,
+            "rejected_steps": 7,
+            "factorizations": 81,
+            "jac_evals": 5,
+            "output_clipped_steps": 0,
+            "accepted_steps": 195,
+            "jvp_evals": 0,
+            "linear_solves": 561
+          },
+          "league": "L1_blackbox"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:09:48+09:00",
+        "timestamp_utc": "2026-12-09T09:09:48+00:00",
+        "loadavg_start": "0.51 0.82 0.93 1/2427 276909",
+        "loadavg_end": "0.51 0.82 0.93 1/2427 276916",
+        "load_1m": 0.51,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 2.97,
+        "max_smt_sibling_busy_pct": 0.99,
+        "pinned_cpu_mhz": {
+          "2": 3876.0
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 3.96,
+          "1": 6.19,
+          "2": 2.97,
+          "3": 4.0,
+          "4": 1.0,
+          "5": 3.0,
+          "6": 1.0,
+          "7": 2.0,
+          "8": 1.0,
+          "9": 1.0,
+          "10": 0.0,
+          "11": 2.97,
+          "12": 0.0,
+          "13": 4.0,
+          "14": 0.99,
+          "15": 1.01,
+          "16": 0.0,
+          "17": 2.0,
+          "18": 1.01,
+          "19": 1.0,
+          "20": 0.0,
+          "21": 0.99,
+          "22": 0.99,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 3,
+            "stat": "Sl",
+            "pcpu": 8.7,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 4,
+            "stat": "Sl",
+            "pcpu": 6.3,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 2,
+            "stat": "Sl",
+            "pcpu": 4.1,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 3,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 232560,
+            "ppid": 230855,
+            "psr": 13,
+            "stat": "Sl",
+            "pcpu": 1.5,
+            "comm": "code"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.51 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:12:02+09:00",
+        "timestamp_utc": "2026-12-09T09:12:02+00:00",
+        "loadavg_start": "1.36 1.06 1.01 2/2429 278918",
+        "loadavg_end": "1.36 1.06 1.01 1/2429 278926",
+        "load_1m": 1.36,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 5.05,
+        "max_smt_sibling_busy_pct": 3.03,
+        "pinned_cpu_mhz": {
+          "2": 3842.3
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 9.18,
+          "1": 4.08,
+          "2": 5.05,
+          "3": 9.0,
+          "4": 3.03,
+          "5": 7.92,
+          "6": 1.0,
+          "7": 0.99,
+          "8": 0.0,
+          "9": 1.0,
+          "10": 0.0,
+          "11": 0.99,
+          "12": 2.02,
+          "13": 15.84,
+          "14": 3.03,
+          "15": 4.04,
+          "16": 4.0,
+          "17": 5.05,
+          "18": 0.0,
+          "19": 0.99,
+          "20": 0.99,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 1.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 13,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 8.7,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 13,
+            "stat": "Sl",
+            "pcpu": 6.3,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 3,
+            "stat": "Sl",
+            "pcpu": 4.1,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 21,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 232560,
+            "ppid": 230855,
+            "psr": 15,
+            "stat": "Sl",
+            "pcpu": 1.5,
+            "comm": "code"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=1.36 >= 0.5",
+          "max_pinned_busy=5.05 >= 5.0"
+        ],
+        "ccd0_core_idle_ok": false,
+        "ccd0_fail_reasons": [
+          "max_pinned_busy=5.05 >= 5.0"
+        ]
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 66.18116640902008,
+          "load_start": {
+            "raw": "0.51 0.82 0.93 1/2427 276917",
+            "load_1m": 0.51,
+            "load_5m": 0.82,
+            "load_15m": 0.93,
+            "runnable_total": "1/2427"
+          },
+          "load_end": {
+            "raw": "1.15 0.95 0.97 1/2439 277913",
+            "load_1m": 1.15,
+            "load_5m": 0.95,
+            "load_15m": 0.97,
+            "runnable_total": "1/2439"
+          },
+          "pinned_core_busy_pct": 99.96977938954367,
+          "smt_sibling_busy_pct": 2.7706283118849355,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 66.55079059800482,
+          "load_start": {
+            "raw": "1.15 0.95 0.97 1/2439 277913",
+            "load_1m": 1.15,
+            "load_5m": 0.95,
+            "load_15m": 0.97,
+            "runnable_total": "1/2439"
+          },
+          "load_end": {
+            "raw": "1.36 1.06 1.01 2/2429 278918",
+            "load_1m": 1.36,
+            "load_5m": 1.06,
+            "load_15m": 1.01,
+            "runnable_total": "2/2429"
+          },
+          "pinned_core_busy_pct": 99.96994740796394,
+          "smt_sibling_busy_pct": 2.9677613739078037,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    },
+    {
+      "case_id": "E1_robertson_dae",
+      "rtol": 1e-06,
+      "reference_status": "REFERENCE_AGREED",
+      "wall_s": 131.13,
+      "strict_r1_quiet_pass": false,
+      "ccd0_core_idle_pass": true,
+      "fast_over_default_min_speedup": 9.12460677206348,
+      "arm_rel_errors": {
+        "julia_radauiia5_mass": 2.859454084624957e-07,
+        "julia_fbdf_mass": 6.036887553184656e-07,
+        "vigilode_reg_mass_fast": 4.3083773659802205e-07,
+        "vigilode_rodas5p_mass": 4.308377969941546e-07,
+        "diffsol_bdf_mass": 7.391400930201186e-07,
+        "ida_dense": 5.542735028729595e-07,
+        "radau5_mass": 7.394986158149042e-08,
+        "rodas_mass": 2.3494484385766512e-07,
+        "julia_rodas5p_mass": 2.8546135510953974e-08
+      },
+      "summary": {
+        "vigilode_reg_mass_fast": {
+          "min_of_passes_seconds": 9.9497e-05,
+          "pass_mins_seconds": [
+            0.000100499,
+            9.9497e-05
+          ],
+          "pass_medians_seconds": [
+            0.000101442,
+            0.000101431
+          ],
+          "pass_min_spread_pct": 1.007065539664514,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 98,
+            "factorizations": 100,
+            "jac_evals": 98,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 898,
+            "output_clipped_steps": 0,
+            "rejected_steps": 2,
+            "rhs_evals": 896
+          },
+          "league": "L2_structured"
+        },
+        "vigilode_rodas5p_mass": {
+          "min_of_passes_seconds": 0.000907871,
+          "pass_mins_seconds": [
+            0.000907871,
+            0.000925505
+          ],
+          "pass_medians_seconds": [
+            0.000921877,
+            0.000934592
+          ],
+          "pass_min_spread_pct": 1.9423464346806967,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 98,
+            "factorizations": 100,
+            "jac_evals": 100,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 898,
+            "output_clipped_steps": 0,
+            "rejected_steps": 2,
+            "rhs_evals": 898
+          },
+          "league": "L1_blackbox"
+        },
+        "diffsol_bdf_mass": {
+          "min_of_passes_seconds": 0.000212721,
+          "pass_mins_seconds": [
+            0.000214905,
+            0.000212721
+          ],
+          "pass_medians_seconds": [
+            0.000215686,
+            0.000213823
+          ],
+          "pass_min_spread_pct": 1.0266969410636426,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 362,
+            "factorizations": 53,
+            "jac_evals": 53,
+            "jvp_evals": 30,
+            "linear_iters": null,
+            "linear_solves": 604,
+            "output_clipped_steps": 0,
+            "rejected_steps": 7,
+            "rhs_evals": 607
+          },
+          "league": "L1_blackbox"
+        },
+        "ida_dense": {
+          "min_of_passes_seconds": 0.0005205210181884468,
+          "pass_mins_seconds": [
+            0.0005205210181884468,
+            0.0005221239989623427
+          ],
+          "pass_medians_seconds": [
+            0.0005266020016279072,
+            0.0005249799869488925
+          ],
+          "pass_min_spread_pct": 0.307956973471462,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 556,
+            "rejected_steps": 4,
+            "rhs_evals": 728,
+            "jac_evals": 46,
+            "jvp_evals": 0,
+            "factorizations": 46,
+            "linear_solves": 728,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "radau5_mass": {
+          "min_of_passes_seconds": 0.00022525500389747322,
+          "pass_mins_seconds": [
+            0.0002253949933219701,
+            0.00022525500389747322
+          ],
+          "pass_medians_seconds": [
+            0.000225684983888641,
+            0.000225534982746467
+          ],
+          "pass_min_spread_pct": 0.062147087556202095,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 107,
+            "rejected_steps": 2,
+            "rhs_evals": 758,
+            "jac_evals": 100,
+            "jvp_evals": 0,
+            "factorizations": 109,
+            "linear_solves": 217,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "rodas_mass": {
+          "min_of_passes_seconds": 0.0003281590179540217,
+          "pass_mins_seconds": [
+            0.0003281590179540217,
+            0.0003285289858467877
+          ],
+          "pass_medians_seconds": [
+            0.00032859001657925546,
+            0.0003290200256742537
+          ],
+          "pass_min_spread_pct": 0.11274043147515604,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 182,
+            "rejected_steps": 1,
+            "rhs_evals": 1097,
+            "jac_evals": 182,
+            "jvp_evals": 0,
+            "factorizations": 183,
+            "linear_solves": 1098,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_rodas5p_mass": {
+          "min_of_passes_seconds": 0.00024398,
+          "pass_mins_seconds": [
+            0.00024398,
+            0.000247216
+          ],
+          "pass_medians_seconds": [
+            0.000250222,
+            0.000254349
+          ],
+          "pass_min_spread_pct": 1.3263382244446353,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 1210,
+            "linear_iters": 0,
+            "rejected_steps": 0,
+            "factorizations": 151,
+            "jac_evals": 151,
+            "output_clipped_steps": 0,
+            "accepted_steps": 151,
+            "jvp_evals": 0,
+            "linear_solves": 1208
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_radauiia5_mass": {
+          "min_of_passes_seconds": 0.000199977,
+          "pass_mins_seconds": [
+            0.000210848,
+            0.000199977
+          ],
+          "pass_medians_seconds": [
+            0.000216858,
+            0.000209134
+          ],
+          "pass_min_spread_pct": 5.436125154392753,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 1207,
+            "linear_iters": 0,
+            "rejected_steps": 2,
+            "factorizations": 110,
+            "jac_evals": 11,
+            "output_clipped_steps": 0,
+            "accepted_steps": 107,
+            "jvp_evals": 0,
+            "linear_solves": 839
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_fbdf_mass": {
+          "min_of_passes_seconds": 0.000688137,
+          "pass_mins_seconds": [
+            0.000688137,
+            0.000688418
+          ],
+          "pass_medians_seconds": [
+            0.000698907,
+            0.000708896
+          ],
+          "pass_min_spread_pct": 0.040834891889257395,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 1018,
+            "linear_iters": 0,
+            "rejected_steps": 15,
+            "factorizations": 118,
+            "jac_evals": 4,
+            "output_clipped_steps": 0,
+            "accepted_steps": 404,
+            "jvp_evals": 0,
+            "linear_solves": 1015
+          },
+          "league": "L1_blackbox"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:13:04+09:00",
+        "timestamp_utc": "2026-12-09T09:13:04+00:00",
+        "loadavg_start": "0.87 1.00 0.99 1/2426 279811",
+        "loadavg_end": "0.87 1.00 0.99 1/2419 279818",
+        "load_1m": 0.87,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 2.0,
+        "max_smt_sibling_busy_pct": 2.97,
+        "pinned_cpu_mhz": {
+          "2": 3871.3
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 6.0,
+          "1": 2.02,
+          "2": 2.0,
+          "3": 4.08,
+          "4": 1.01,
+          "5": 9.09,
+          "6": 1.0,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 1.0,
+          "12": 2.97,
+          "13": 3.96,
+          "14": 2.97,
+          "15": 4.0,
+          "16": 1.98,
+          "17": 3.0,
+          "18": 0.0,
+          "19": 0.99,
+          "20": 0.99,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 0,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 4,
+            "stat": "Sl",
+            "pcpu": 8.7,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 13,
+            "stat": "Sl",
+            "pcpu": 6.3,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 12,
+            "stat": "Sl",
+            "pcpu": 4.1,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 232560,
+            "ppid": 230855,
+            "psr": 3,
+            "stat": "Sl",
+            "pcpu": 1.5,
+            "comm": "code"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.87 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:15:16+09:00",
+        "timestamp_utc": "2026-12-09T09:15:16+00:00",
+        "loadavg_start": "1.39 1.16 1.05 1/2413 281781",
+        "loadavg_end": "1.39 1.16 1.05 1/2413 281788",
+        "load_1m": 1.39,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 6.86,
+        "max_smt_sibling_busy_pct": 0.0,
+        "pinned_cpu_mhz": {
+          "2": 3869.3
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 2.0,
+          "1": 3.0,
+          "2": 6.86,
+          "3": 6.0,
+          "4": 3.0,
+          "5": 3.0,
+          "6": 0.99,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 1.0,
+          "12": 4.0,
+          "13": 2.02,
+          "14": 0.0,
+          "15": 3.06,
+          "16": 2.0,
+          "17": 3.0,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 0,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 3,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 2,
+            "stat": "Sl",
+            "pcpu": 6.3,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 12,
+            "stat": "Sl",
+            "pcpu": 4.0,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 10,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 232560,
+            "ppid": 230855,
+            "psr": 15,
+            "stat": "Sl",
+            "pcpu": 1.4,
+            "comm": "code"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=1.39 >= 0.5",
+          "max_pinned_busy=6.86 >= 5.0"
+        ],
+        "ccd0_core_idle_ok": false,
+        "ccd0_fail_reasons": [
+          "max_pinned_busy=6.86 >= 5.0"
+        ]
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 65.76405255400459,
+          "load_start": {
+            "raw": "0.87 1.00 0.99 1/2419 279819",
+            "load_1m": 0.87,
+            "load_5m": 1.0,
+            "load_15m": 0.99,
+            "runnable_total": "1/2419"
+          },
+          "load_end": {
+            "raw": "1.25 1.09 1.02 2/2418 280802",
+            "load_1m": 1.25,
+            "load_5m": 1.09,
+            "load_15m": 1.02,
+            "runnable_total": "2/2418"
+          },
+          "pinned_core_busy_pct": 99.96958637469587,
+          "smt_sibling_busy_pct": 3.8233054074638235,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 65.36607180099236,
+          "load_start": {
+            "raw": "1.25 1.09 1.02 1/2418 280802",
+            "load_1m": 1.25,
+            "load_5m": 1.09,
+            "load_15m": 1.02,
+            "runnable_total": "1/2418"
+          },
+          "load_end": {
+            "raw": "1.39 1.16 1.05 1/2413 281781",
+            "load_1m": 1.39,
+            "load_5m": 1.16,
+            "load_15m": 1.05,
+            "runnable_total": "1/2413"
+          },
+          "pinned_core_busy_pct": 99.98470012239902,
+          "smt_sibling_busy_pct": 3.906848475563046,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    },
+    {
+      "case_id": "E1_robertson_dae",
+      "rtol": 1e-08,
+      "reference_status": "REFERENCE_AGREED",
+      "wall_s": 132.89,
+      "strict_r1_quiet_pass": false,
+      "ccd0_core_idle_pass": false,
+      "fast_over_default_min_speedup": 9.133953916805796,
+      "arm_rel_errors": {
+        "rodas_mass": 2.61266797085824e-09,
+        "julia_rodas5p_mass": 8.135258022790026e-10,
+        "julia_radauiia5_mass": 1.887397849120731e-08,
+        "julia_fbdf_mass": 6.3627672020061254e-09,
+        "vigilode_reg_mass_fast": 2.7721032136440726e-09,
+        "vigilode_rodas5p_mass": 2.771176288440813e-09,
+        "diffsol_bdf_mass": 9.204495499126608e-09,
+        "ida_dense": 1.6235879307657797e-08,
+        "radau5_mass": 1.6996454577089537e-08
+      },
+      "summary": {
+        "vigilode_reg_mass_fast": {
+          "min_of_passes_seconds": 0.000225809,
+          "pass_mins_seconds": [
+            0.000226851,
+            0.000225809
+          ],
+          "pass_medians_seconds": [
+            0.00023114,
+            0.000230378
+          ],
+          "pass_min_spread_pct": 0.4614519350424509,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 235,
+            "factorizations": 239,
+            "jac_evals": 235,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 2147,
+            "output_clipped_steps": 0,
+            "rejected_steps": 4,
+            "rhs_evals": 2143
+          },
+          "league": "L2_structured"
+        },
+        "vigilode_rodas5p_mass": {
+          "min_of_passes_seconds": 0.002062529,
+          "pass_mins_seconds": [
+            0.002080646,
+            0.002062529
+          ],
+          "pass_medians_seconds": [
+            0.002122395,
+            0.002128334
+          ],
+          "pass_min_spread_pct": 0.8783876493372837,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 235,
+            "factorizations": 239,
+            "jac_evals": 239,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 2147,
+            "output_clipped_steps": 0,
+            "rejected_steps": 4,
+            "rhs_evals": 2147
+          },
+          "league": "L1_blackbox"
+        },
+        "diffsol_bdf_mass": {
+          "min_of_passes_seconds": 0.00040555,
+          "pass_mins_seconds": [
+            0.000409478,
+            0.00040555
+          ],
+          "pass_medians_seconds": [
+            0.0004154,
+            0.000409187
+          ],
+          "pass_min_spread_pct": 0.968561213167302,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 735,
+            "factorizations": 54,
+            "jac_evals": 54,
+            "jvp_evals": 45,
+            "linear_iters": null,
+            "linear_solves": 1326,
+            "output_clipped_steps": 0,
+            "rejected_steps": 6,
+            "rhs_evals": 1329
+          },
+          "league": "L1_blackbox"
+        },
+        "ida_dense": {
+          "min_of_passes_seconds": 0.0011357600160408765,
+          "pass_mins_seconds": [
+            0.0011357600160408765,
+            0.001145065005403012
+          ],
+          "pass_medians_seconds": [
+            0.0011414500186219811,
+            0.0011704039934556931
+          ],
+          "pass_min_spread_pct": 0.8192742507850918,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 1176,
+            "rejected_steps": 17,
+            "rhs_evals": 1630,
+            "jac_evals": 67,
+            "jvp_evals": 0,
+            "factorizations": 67,
+            "linear_solves": 1630,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "radau5_mass": {
+          "min_of_passes_seconds": 0.00043706002179533243,
+          "pass_mins_seconds": [
+            0.00043769198236986995,
+            0.00043706002179533243
+          ],
+          "pass_medians_seconds": [
+            0.00043979601468890905,
+            0.0004375919816084206
+          ],
+          "pass_min_spread_pct": 0.1445935439122482,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 212,
+            "rejected_steps": 2,
+            "rhs_evals": 1493,
+            "jac_evals": 190,
+            "jvp_evals": 0,
+            "factorizations": 204,
+            "linear_solves": 427,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "rodas_mass": {
+          "min_of_passes_seconds": 0.0009756590006873012,
+          "pass_mins_seconds": [
+            0.0009756590006873012,
+            0.0009774980135262012
+          ],
+          "pass_medians_seconds": [
+            0.0009767209994606674,
+            0.000982005993137136
+          ],
+          "pass_min_spread_pct": 0.18848930185696028,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 549,
+            "rejected_steps": 1,
+            "rhs_evals": 3299,
+            "jac_evals": 549,
+            "jvp_evals": 0,
+            "factorizations": 550,
+            "linear_solves": 3300,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_rodas5p_mass": {
+          "min_of_passes_seconds": 0.000490414,
+          "pass_mins_seconds": [
+            0.000490414,
+            0.000507995
+          ],
+          "pass_medians_seconds": [
+            0.000505873,
+            0.000516272
+          ],
+          "pass_min_spread_pct": 3.584930283393219,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 2778,
+            "linear_iters": 0,
+            "rejected_steps": 0,
+            "factorizations": 347,
+            "jac_evals": 347,
+            "output_clipped_steps": 0,
+            "accepted_steps": 347,
+            "jvp_evals": 0,
+            "linear_solves": 2776
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_radauiia5_mass": {
+          "min_of_passes_seconds": 0.000343583,
+          "pass_mins_seconds": [
+            0.000353062,
+            0.000343583
+          ],
+          "pass_medians_seconds": [
+            0.000363401,
+            0.000352199
+          ],
+          "pass_min_spread_pct": 2.7588675807592367,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 2223,
+            "linear_iters": 0,
+            "rejected_steps": 3,
+            "factorizations": 201,
+            "jac_evals": 12,
+            "output_clipped_steps": 0,
+            "accepted_steps": 213,
+            "jvp_evals": 0,
+            "linear_solves": 1552
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_fbdf_mass": {
+          "min_of_passes_seconds": 0.001440507,
+          "pass_mins_seconds": [
+            0.001442954,
+            0.001440507
+          ],
+          "pass_medians_seconds": [
+            0.001458363,
+            0.001492466
+          ],
+          "pass_min_spread_pct": 0.16987074689675508,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 1859,
+            "linear_iters": 0,
+            "rejected_steps": 21,
+            "factorizations": 134,
+            "jac_evals": 5,
+            "output_clipped_steps": 0,
+            "accepted_steps": 849,
+            "jvp_evals": 0,
+            "linear_solves": 1856
+          },
+          "league": "L1_blackbox"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:15:59+09:00",
+        "timestamp_utc": "2026-12-09T09:15:59+00:00",
+        "loadavg_start": "0.81 1.04 1.01 1/2422 282414",
+        "loadavg_end": "0.81 1.04 1.01 1/2422 282435",
+        "load_1m": 0.81,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 2.0,
+        "max_smt_sibling_busy_pct": 0.99,
+        "pinned_cpu_mhz": {
+          "2": 3972.8
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 0.0,
+          "1": 5.05,
+          "2": 2.0,
+          "3": 3.96,
+          "4": 1.0,
+          "5": 7.07,
+          "6": 1.0,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 3.0,
+          "12": 1.01,
+          "13": 2.0,
+          "14": 0.99,
+          "15": 1.0,
+          "16": 1.98,
+          "17": 1.0,
+          "18": 0.0,
+          "19": 0.99,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 12,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 6.3,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 12,
+            "stat": "Sl",
+            "pcpu": 4.0,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 11,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 232560,
+            "ppid": 230855,
+            "psr": 16,
+            "stat": "Sl",
+            "pcpu": 1.4,
+            "comm": "code"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.81 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:18:13+09:00",
+        "timestamp_utc": "2026-12-09T09:18:13+00:00",
+        "loadavg_start": "1.36 1.17 1.06 1/2413 284407",
+        "loadavg_end": "1.36 1.17 1.06 1/2413 284428",
+        "load_1m": 1.36,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 3.0,
+        "max_smt_sibling_busy_pct": 9.09,
+        "pinned_cpu_mhz": {
+          "2": 3889.7
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 3.03,
+          "1": 12.12,
+          "2": 3.0,
+          "3": 4.08,
+          "4": 2.02,
+          "5": 2.04,
+          "6": 0.0,
+          "7": 0.0,
+          "8": 1.0,
+          "9": 0.99,
+          "10": 1.0,
+          "11": 0.0,
+          "12": 3.96,
+          "13": 3.0,
+          "14": 9.09,
+          "15": 4.0,
+          "16": 1.0,
+          "17": 1.01,
+          "18": 1.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 12,
+            "stat": "Sl",
+            "pcpu": 14.8,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 4,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 15,
+            "stat": "Sl",
+            "pcpu": 6.3,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 4,
+            "stat": "Sl",
+            "pcpu": 4.0,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 20,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 232560,
+            "ppid": 230855,
+            "psr": 13,
+            "stat": "Sl",
+            "pcpu": 1.4,
+            "comm": "code"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=1.36 >= 0.5",
+          "max_smt_sibling_busy=9.09 >= 5.0"
+        ],
+        "ccd0_core_idle_ok": false,
+        "ccd0_fail_reasons": [
+          "max_smt_sibling_busy=9.09 >= 5.0"
+        ]
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 65.51766895901528,
+          "load_start": {
+            "raw": "0.81 1.04 1.01 2/2422 282436",
+            "load_1m": 0.81,
+            "load_5m": 1.04,
+            "load_15m": 1.01,
+            "runnable_total": "2/2422"
+          },
+          "load_end": {
+            "raw": "1.18 1.11 1.03 1/2414 283405",
+            "load_1m": 1.18,
+            "load_5m": 1.11,
+            "load_15m": 1.03,
+            "runnable_total": "1/2414"
+          },
+          "pinned_core_busy_pct": 99.95421944147719,
+          "smt_sibling_busy_pct": 2.0336391437308867,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 67.37146088798181,
+          "load_start": {
+            "raw": "1.18 1.11 1.03 1/2414 283405",
+            "load_1m": 1.18,
+            "load_5m": 1.11,
+            "load_15m": 1.03,
+            "runnable_total": "1/2414"
+          },
+          "load_end": {
+            "raw": "1.36 1.17 1.06 1/2413 284407",
+            "load_1m": 1.36,
+            "load_5m": 1.17,
+            "load_15m": 1.06,
+            "runnable_total": "1/2413"
+          },
+          "pinned_core_busy_pct": 99.97031319578447,
+          "smt_sibling_busy_pct": 9.718708141092424,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    },
+    {
+      "case_id": "E2_akzo_nobel_dae",
+      "rtol": 0.0001,
+      "reference_status": "REFERENCE_AGREED",
+      "wall_s": 132.52,
+      "strict_r1_quiet_pass": false,
+      "ccd0_core_idle_pass": false,
+      "fast_over_default_min_speedup": 5.922675434562678,
+      "arm_rel_errors": {
+        "diffsol_bdf_mass": 9.96696405359404e-06,
+        "ida_dense": 2.0636410333563227e-05,
+        "radau5_mass": 3.1196124850897677e-06,
+        "rodas_mass": 3.131193121688747e-05,
+        "julia_rodas5p_mass": 3.3983369812640163e-07,
+        "julia_radauiia5_mass": 5.212145778199506e-06,
+        "julia_fbdf_mass": 6.295251855359396e-06,
+        "vigilode_reg_mass_fast": 2.898114888343073e-06,
+        "vigilode_rodas5p_mass": 2.8981148880585783e-06
+      },
+      "summary": {
+        "vigilode_reg_mass_fast": {
+          "min_of_passes_seconds": 4.3492e-05,
+          "pass_mins_seconds": [
+            4.3663e-05,
+            4.3492e-05
+          ],
+          "pass_medians_seconds": [
+            4.7761e-05,
+            4.5045e-05
+          ],
+          "pass_min_spread_pct": 0.39317575646094793,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 24,
+            "factorizations": 24,
+            "jac_evals": 24,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 216,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 216
+          },
+          "league": "L2_structured"
+        },
+        "vigilode_rodas5p_mass": {
+          "min_of_passes_seconds": 0.000257589,
+          "pass_mins_seconds": [
+            0.000283999,
+            0.000257589
+          ],
+          "pass_medians_seconds": [
+            0.000304016,
+            0.000264732
+          ],
+          "pass_min_spread_pct": 10.252767004802216,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 24,
+            "factorizations": 24,
+            "jac_evals": 24,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 216,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 216
+          },
+          "league": "L1_blackbox"
+        },
+        "diffsol_bdf_mass": {
+          "min_of_passes_seconds": 9.7274e-05,
+          "pass_mins_seconds": [
+            9.7274e-05,
+            9.9378e-05
+          ],
+          "pass_medians_seconds": [
+            0.000118586,
+            0.000118916
+          ],
+          "pass_min_spread_pct": 2.162962353763587,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 88,
+            "factorizations": 20,
+            "jac_evals": 20,
+            "jvp_evals": 18,
+            "linear_iters": null,
+            "linear_solves": 171,
+            "output_clipped_steps": 0,
+            "rejected_steps": 1,
+            "rhs_evals": 174
+          },
+          "league": "L1_blackbox"
+        },
+        "ida_dense": {
+          "min_of_passes_seconds": 0.000143632001709193,
+          "pass_mins_seconds": [
+            0.0001440129999537021,
+            0.000143632001709193
+          ],
+          "pass_medians_seconds": [
+            0.00014804198872298002,
+            0.00014467400615103543
+          ],
+          "pass_min_spread_pct": 0.26525999775488446,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 101,
+            "rejected_steps": 6,
+            "rhs_evals": 158,
+            "jac_evals": 21,
+            "jvp_evals": 0,
+            "factorizations": 21,
+            "linear_solves": 158,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "radau5_mass": {
+          "min_of_passes_seconds": 8.306800737045705e-05,
+          "pass_mins_seconds": [
+            8.306800737045705e-05,
+            8.360901847481728e-05
+          ],
+          "pass_medians_seconds": [
+            8.321800851263106e-05,
+            8.370899013243616e-05
+          ],
+          "pass_min_spread_pct": 0.6512869653264756,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 27,
+            "rejected_steps": 0,
+            "rhs_evals": 231,
+            "jac_evals": 22,
+            "jvp_evals": 0,
+            "factorizations": 29,
+            "linear_solves": 68,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "rodas_mass": {
+          "min_of_passes_seconds": 6.632599979639053e-05,
+          "pass_mins_seconds": [
+            6.632599979639053e-05,
+            6.663700332865119e-05
+          ],
+          "pass_medians_seconds": [
+            6.673700409010053e-05,
+            6.669698632322252e-05
+          ],
+          "pass_min_spread_pct": 0.46890138590505076,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 29,
+            "rejected_steps": 0,
+            "rhs_evals": 174,
+            "jac_evals": 29,
+            "jvp_evals": 0,
+            "factorizations": 29,
+            "linear_solves": 174,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_rodas5p_mass": {
+          "min_of_passes_seconds": 0.000102735,
+          "pass_mins_seconds": [
+            0.000104949,
+            0.000102735
+          ],
+          "pass_medians_seconds": [
+            0.000108506,
+            0.000106191
+          ],
+          "pass_min_spread_pct": 2.155059132720108,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 362,
+            "linear_iters": 0,
+            "rejected_steps": 0,
+            "factorizations": 45,
+            "jac_evals": 45,
+            "output_clipped_steps": 0,
+            "accepted_steps": 45,
+            "jvp_evals": 0,
+            "linear_solves": 360
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_radauiia5_mass": {
+          "min_of_passes_seconds": 8.9691e-05,
+          "pass_mins_seconds": [
+            9.0441e-05,
+            8.9691e-05
+          ],
+          "pass_medians_seconds": [
+            9.8617e-05,
+            9.5962e-05
+          ],
+          "pass_min_spread_pct": 0.8362043014349166,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 311,
+            "linear_iters": 0,
+            "rejected_steps": 1,
+            "factorizations": 29,
+            "jac_evals": 9,
+            "output_clipped_steps": 0,
+            "accepted_steps": 25,
+            "jvp_evals": 0,
+            "linear_solves": 214
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_fbdf_mass": {
+          "min_of_passes_seconds": 0.000161496,
+          "pass_mins_seconds": [
+            0.000161497,
+            0.000161496
+          ],
+          "pass_medians_seconds": [
+            0.00016881,
+            0.000167127
+          ],
+          "pass_min_spread_pct": 0.0006192103829294504,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 252,
+            "linear_iters": 0,
+            "rejected_steps": 0,
+            "factorizations": 25,
+            "jac_evals": 3,
+            "output_clipped_steps": 0,
+            "accepted_steps": 77,
+            "jvp_evals": 0,
+            "linear_solves": 249
+          },
+          "league": "L1_blackbox"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:18:56+09:00",
+        "timestamp_utc": "2026-12-09T09:18:56+00:00",
+        "loadavg_start": "0.89 1.07 1.03 1/2427 285034",
+        "loadavg_end": "0.82 1.06 1.03 2/2427 285055",
+        "load_1m": 0.82,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 2.0,
+        "max_smt_sibling_busy_pct": 1.01,
+        "pinned_cpu_mhz": {
+          "2": 3914.3
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 0.0,
+          "1": 8.0,
+          "2": 2.0,
+          "3": 2.02,
+          "4": 0.0,
+          "5": 6.93,
+          "6": 0.0,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 3.0,
+          "12": 1.01,
+          "13": 4.0,
+          "14": 1.01,
+          "15": 0.0,
+          "16": 0.0,
+          "17": 12.87,
+          "18": 0.99,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 12,
+            "stat": "Sl",
+            "pcpu": 14.8,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 12,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 13,
+            "stat": "Sl",
+            "pcpu": 6.3,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 15,
+            "stat": "Sl",
+            "pcpu": 4.0,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 18,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 232560,
+            "ppid": 230855,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 1.4,
+            "comm": "code"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.82 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:21:10+09:00",
+        "timestamp_utc": "2026-12-09T09:21:10+00:00",
+        "loadavg_start": "1.23 1.15 1.06 1/2415 287039",
+        "loadavg_end": "1.23 1.15 1.06 1/2415 287059",
+        "load_1m": 1.23,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 5.0,
+        "max_smt_sibling_busy_pct": 1.0,
+        "pinned_cpu_mhz": {
+          "2": 3912.6
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 2.0,
+          "1": 5.1,
+          "2": 5.0,
+          "3": 8.08,
+          "4": 2.97,
+          "5": 9.09,
+          "6": 0.0,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 2.0,
+          "10": 0.0,
+          "11": 2.02,
+          "12": 3.96,
+          "13": 2.04,
+          "14": 1.0,
+          "15": 3.03,
+          "16": 1.0,
+          "17": 4.04,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 14.8,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 12,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 3,
+            "stat": "Sl",
+            "pcpu": 6.3,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 3.9,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 20,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 232560,
+            "ppid": 230855,
+            "psr": 3,
+            "stat": "Sl",
+            "pcpu": 1.3,
+            "comm": "code"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=1.23 >= 0.5",
+          "max_pinned_busy=5.00 >= 5.0"
+        ],
+        "ccd0_core_idle_ok": false,
+        "ccd0_fail_reasons": [
+          "max_pinned_busy=5.00 >= 5.0"
+        ]
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 66.68986069600214,
+          "load_start": {
+            "raw": "0.82 1.06 1.03 1/2427 285056",
+            "load_1m": 0.82,
+            "load_5m": 1.06,
+            "load_15m": 1.03,
+            "runnable_total": "1/2427"
+          },
+          "load_end": {
+            "raw": "1.07 1.09 1.04 1/2423 286058",
+            "load_1m": 1.07,
+            "load_5m": 1.09,
+            "load_15m": 1.04,
+            "runnable_total": "1/2423"
+          },
+          "pinned_core_busy_pct": 99.97000599880025,
+          "smt_sibling_busy_pct": 6.169859707346507,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 65.82844034099253,
+          "load_start": {
+            "raw": "1.07 1.09 1.04 1/2423 286058",
+            "load_1m": 1.07,
+            "load_5m": 1.09,
+            "load_15m": 1.04,
+            "runnable_total": "1/2423"
+          },
+          "load_end": {
+            "raw": "1.23 1.15 1.06 2/2415 287039",
+            "load_1m": 1.23,
+            "load_5m": 1.15,
+            "load_15m": 1.06,
+            "runnable_total": "2/2415"
+          },
+          "pinned_core_busy_pct": 99.96962332928311,
+          "smt_sibling_busy_pct": 4.847560975609756,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    },
+    {
+      "case_id": "E2_akzo_nobel_dae",
+      "rtol": 1e-06,
+      "reference_status": "REFERENCE_AGREED",
+      "wall_s": 132.22,
+      "strict_r1_quiet_pass": false,
+      "ccd0_core_idle_pass": false,
+      "fast_over_default_min_speedup": 6.5389024588829185,
+      "arm_rel_errors": {
+        "julia_radauiia5_mass": 2.696727444961855e-07,
+        "julia_fbdf_mass": 8.243317531353433e-08,
+        "vigilode_reg_mass_fast": 8.359569821786428e-08,
+        "vigilode_rodas5p_mass": 8.359569732968586e-08,
+        "diffsol_bdf_mass": 3.158012795434484e-07,
+        "ida_dense": 4.38228384191941e-07,
+        "radau5_mass": 1.821329915566161e-07,
+        "rodas_mass": 8.624849537758328e-07,
+        "julia_rodas5p_mass": 1.1392783716424049e-08
+      },
+      "summary": {
+        "vigilode_reg_mass_fast": {
+          "min_of_passes_seconds": 9.2115e-05,
+          "pass_mins_seconds": [
+            9.2846e-05,
+            9.2115e-05
+          ],
+          "pass_medians_seconds": [
+            9.3577e-05,
+            9.4539e-05
+          ],
+          "pass_min_spread_pct": 0.7935732508277736,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 56,
+            "factorizations": 56,
+            "jac_evals": 56,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 504,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 504
+          },
+          "league": "L2_structured"
+        },
+        "vigilode_rodas5p_mass": {
+          "min_of_passes_seconds": 0.000602331,
+          "pass_mins_seconds": [
+            0.000602331,
+            0.000603413
+          ],
+          "pass_medians_seconds": [
+            0.000619454,
+            0.000618753
+          ],
+          "pass_min_spread_pct": 0.1796354496115947,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 56,
+            "factorizations": 56,
+            "jac_evals": 56,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 504,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 504
+          },
+          "league": "L1_blackbox"
+        },
+        "diffsol_bdf_mass": {
+          "min_of_passes_seconds": 0.000158651,
+          "pass_mins_seconds": [
+            0.000158651,
+            0.000161136
+          ],
+          "pass_medians_seconds": [
+            0.000160885,
+            0.000162497
+          ],
+          "pass_min_spread_pct": 1.566331129334208,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 157,
+            "factorizations": 27,
+            "jac_evals": 27,
+            "jvp_evals": 30,
+            "linear_iters": null,
+            "linear_solves": 312,
+            "output_clipped_steps": 0,
+            "rejected_steps": 6,
+            "rhs_evals": 315
+          },
+          "league": "L1_blackbox"
+        },
+        "ida_dense": {
+          "min_of_passes_seconds": 0.0002955899981316179,
+          "pass_mins_seconds": [
+            0.0002955899981316179,
+            0.00029610100318677723
+          ],
+          "pass_medians_seconds": [
+            0.00030025900923646986,
+            0.0003100280009675771
+          ],
+          "pass_min_spread_pct": 0.17287630108911675,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 220,
+            "rejected_steps": 1,
+            "rhs_evals": 321,
+            "jac_evals": 25,
+            "jvp_evals": 0,
+            "factorizations": 25,
+            "linear_solves": 321,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "radau5_mass": {
+          "min_of_passes_seconds": 0.0001394239952787757,
+          "pass_mins_seconds": [
+            0.00013970400323159993,
+            0.0001394239952787757
+          ],
+          "pass_medians_seconds": [
+            0.000140196003485471,
+            0.00013986500562168658
+          ],
+          "pass_min_spread_pct": 0.20083196745607831,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 46,
+            "rejected_steps": 0,
+            "rhs_evals": 403,
+            "jac_evals": 39,
+            "jvp_evals": 0,
+            "factorizations": 46,
+            "linear_solves": 119,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "rodas_mass": {
+          "min_of_passes_seconds": 0.00017366898828186095,
+          "pass_mins_seconds": [
+            0.00017366898828186095,
+            0.0001743899774737656
+          ],
+          "pass_medians_seconds": [
+            0.00017385900719091296,
+            0.00017527199815958738
+          ],
+          "pass_min_spread_pct": 0.4151513744840354,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 80,
+            "rejected_steps": 0,
+            "rhs_evals": 480,
+            "jac_evals": 80,
+            "jvp_evals": 0,
+            "factorizations": 80,
+            "linear_solves": 480,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_rodas5p_mass": {
+          "min_of_passes_seconds": 0.000185772,
+          "pass_mins_seconds": [
+            0.000185772,
+            0.000194569
+          ],
+          "pass_medians_seconds": [
+            0.000192975,
+            0.000204287
+          ],
+          "pass_min_spread_pct": 4.735374545141344,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 738,
+            "linear_iters": 0,
+            "rejected_steps": 0,
+            "factorizations": 92,
+            "jac_evals": 92,
+            "output_clipped_steps": 0,
+            "accepted_steps": 92,
+            "jvp_evals": 0,
+            "linear_solves": 736
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_radauiia5_mass": {
+          "min_of_passes_seconds": 0.000133213,
+          "pass_mins_seconds": [
+            0.000133213,
+            0.000136569
+          ],
+          "pass_medians_seconds": [
+            0.000143673,
+            0.000144244
+          ],
+          "pass_min_spread_pct": 2.519273644464139,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 522,
+            "linear_iters": 0,
+            "rejected_steps": 1,
+            "factorizations": 44,
+            "jac_evals": 8,
+            "output_clipped_steps": 0,
+            "accepted_steps": 44,
+            "jvp_evals": 0,
+            "linear_solves": 361
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_fbdf_mass": {
+          "min_of_passes_seconds": 0.000324575,
+          "pass_mins_seconds": [
+            0.000328032,
+            0.000324575
+          ],
+          "pass_medians_seconds": [
+            0.000336207,
+            0.000331287
+          ],
+          "pass_min_spread_pct": 1.0650851112993929,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 460,
+            "linear_iters": 0,
+            "rejected_steps": 3,
+            "factorizations": 34,
+            "jac_evals": 2,
+            "output_clipped_steps": 0,
+            "accepted_steps": 156,
+            "jvp_evals": 0,
+            "linear_solves": 457
+          },
+          "league": "L1_blackbox"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:21:41+09:00",
+        "timestamp_utc": "2026-12-09T09:21:41+00:00",
+        "loadavg_start": "0.89 1.07 1.04 4/2416 287488",
+        "loadavg_end": "0.82 1.06 1.03 1/2415 287508",
+        "load_1m": 0.82,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 3.0,
+        "max_smt_sibling_busy_pct": 1.01,
+        "pinned_cpu_mhz": {
+          "2": 3907.7
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 4.04,
+          "1": 6.0,
+          "2": 3.0,
+          "3": 3.03,
+          "4": 1.01,
+          "5": 9.0,
+          "6": 1.0,
+          "7": 0.0,
+          "8": 0.99,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 0.0,
+          "12": 4.95,
+          "13": 8.08,
+          "14": 1.01,
+          "15": 6.06,
+          "16": 1.01,
+          "17": 4.0,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 1.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 14.8,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 14,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 14,
+            "stat": "Sl",
+            "pcpu": 6.3,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 9,
+            "stat": "Sl",
+            "pcpu": 3.9,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 232560,
+            "ppid": 230855,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 1.3,
+            "comm": "code"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.82 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:23:54+09:00",
+        "timestamp_utc": "2026-12-09T09:23:54+00:00",
+        "loadavg_start": "1.16 1.13 1.06 3/2425 289477",
+        "loadavg_end": "1.16 1.13 1.06 2/2432 289504",
+        "load_1m": 1.16,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 2.0,
+        "max_smt_sibling_busy_pct": 2.0,
+        "pinned_cpu_mhz": {
+          "2": 3933.8
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 3.03,
+          "1": 9.0,
+          "2": 2.0,
+          "3": 3.03,
+          "4": 1.0,
+          "5": 2.02,
+          "6": 0.0,
+          "7": 1.01,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.99,
+          "11": 1.0,
+          "12": 2.0,
+          "13": 2.0,
+          "14": 2.0,
+          "15": 2.0,
+          "16": 1.01,
+          "17": 1.0,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 14.8,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 12,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 12,
+            "stat": "Sl",
+            "pcpu": 6.3,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 14,
+            "stat": "Sl",
+            "pcpu": 3.9,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 0,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 232560,
+            "ppid": 230855,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 1.3,
+            "comm": "code"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=1.16 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 66.6066048030043,
+          "load_start": {
+            "raw": "0.82 1.06 1.03 3/2415 287509",
+            "load_1m": 0.82,
+            "load_5m": 1.06,
+            "load_15m": 1.03,
+            "runnable_total": "3/2415"
+          },
+          "load_end": {
+            "raw": "1.23 1.12 1.06 1/2424 288509",
+            "load_1m": 1.23,
+            "load_5m": 1.12,
+            "load_15m": 1.06,
+            "runnable_total": "1/2424"
+          },
+          "pinned_core_busy_pct": 99.98498723915328,
+          "smt_sibling_busy_pct": 7.006177489829742,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 65.61072476400295,
+          "load_start": {
+            "raw": "1.23 1.12 1.06 1/2424 288509",
+            "load_1m": 1.23,
+            "load_5m": 1.12,
+            "load_15m": 1.06,
+            "runnable_total": "1/2424"
+          },
+          "load_end": {
+            "raw": "1.16 1.13 1.06 1/2425 289477",
+            "load_1m": 1.16,
+            "load_5m": 1.13,
+            "load_15m": 1.06,
+            "runnable_total": "1/2425"
+          },
+          "pinned_core_busy_pct": 99.96952148735141,
+          "smt_sibling_busy_pct": 3.149847094801223,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    },
+    {
+      "case_id": "E2_akzo_nobel_dae",
+      "rtol": 1e-08,
+      "reference_status": "REFERENCE_AGREED",
+      "wall_s": 132.6,
+      "strict_r1_quiet_pass": false,
+      "ccd0_core_idle_pass": false,
+      "fast_over_default_min_speedup": 6.657261261979238,
+      "arm_rel_errors": {
+        "vigilode_reg_mass_fast": 2.814305177789578e-10,
+        "vigilode_rodas5p_mass": 2.814303425718867e-10,
+        "diffsol_bdf_mass": 6.5626176784516765e-09,
+        "ida_dense": 2.5696196559454876e-09,
+        "radau5_mass": 1.04010179566294e-08,
+        "rodas_mass": 6.3731020148727335e-09,
+        "julia_rodas5p_mass": 5.54193808899317e-11,
+        "julia_radauiia5_mass": 1.1271913430421776e-08,
+        "julia_fbdf_mass": 1.2570686991342228e-09
+      },
+      "summary": {
+        "vigilode_reg_mass_fast": {
+          "min_of_passes_seconds": 0.000250955,
+          "pass_mins_seconds": [
+            0.000250955,
+            0.000252889
+          ],
+          "pass_medians_seconds": [
+            0.000259822,
+            0.000254772
+          ],
+          "pass_min_spread_pct": 0.7706560937219761,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 162,
+            "factorizations": 162,
+            "jac_evals": 162,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 1458,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 1458
+          },
+          "league": "L2_structured"
+        },
+        "vigilode_rodas5p_mass": {
+          "min_of_passes_seconds": 0.001670673,
+          "pass_mins_seconds": [
+            0.001670673,
+            0.00183365
+          ],
+          "pass_medians_seconds": [
+            0.001696471,
+            0.001890397
+          ],
+          "pass_min_spread_pct": 9.755170521101384,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 162,
+            "factorizations": 162,
+            "jac_evals": 162,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 1458,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 1458
+          },
+          "league": "L1_blackbox"
+        },
+        "diffsol_bdf_mass": {
+          "min_of_passes_seconds": 0.000275401,
+          "pass_mins_seconds": [
+            0.000275401,
+            0.000282425
+          ],
+          "pass_medians_seconds": [
+            0.00034885,
+            0.000351665
+          ],
+          "pass_min_spread_pct": 2.550462779728471,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 321,
+            "factorizations": 44,
+            "jac_evals": 44,
+            "jvp_evals": 48,
+            "linear_iters": null,
+            "linear_solves": 530,
+            "output_clipped_steps": 0,
+            "rejected_steps": 11,
+            "rhs_evals": 533
+          },
+          "league": "L1_blackbox"
+        },
+        "ida_dense": {
+          "min_of_passes_seconds": 0.0005323369987308979,
+          "pass_mins_seconds": [
+            0.0005323369987308979,
+            0.0005331590073183179
+          ],
+          "pass_medians_seconds": [
+            0.0005343009834177792,
+            0.0005375680048018694
+          ],
+          "pass_min_spread_pct": 0.1544150771747355,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 422,
+            "rejected_steps": 4,
+            "rhs_evals": 536,
+            "jac_evals": 38,
+            "jvp_evals": 0,
+            "factorizations": 38,
+            "linear_solves": 536,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "radau5_mass": {
+          "min_of_passes_seconds": 0.00025993198505602777,
+          "pass_mins_seconds": [
+            0.00025993198505602777,
+            0.0002615349949337542
+          ],
+          "pass_medians_seconds": [
+            0.00026057299692183733,
+            0.00026187498588114977
+          ],
+          "pass_min_spread_pct": 0.6167035878177556,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 87,
+            "rejected_steps": 0,
+            "rhs_evals": 771,
+            "jac_evals": 80,
+            "jvp_evals": 0,
+            "factorizations": 86,
+            "linear_solves": 228,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "rodas_mass": {
+          "min_of_passes_seconds": 0.0006426770123653114,
+          "pass_mins_seconds": [
+            0.0006426770123653114,
+            0.0006471049855463207
+          ],
+          "pass_medians_seconds": [
+            0.000646643980871886,
+            0.0006519830203615129
+          ],
+          "pass_min_spread_pct": 0.6889888849007623,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 305,
+            "rejected_steps": 0,
+            "rhs_evals": 1830,
+            "jac_evals": 305,
+            "jvp_evals": 0,
+            "factorizations": 305,
+            "linear_solves": 1830,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_rodas5p_mass": {
+          "min_of_passes_seconds": 0.000487223,
+          "pass_mins_seconds": [
+            0.000487223,
+            0.00049135
+          ],
+          "pass_medians_seconds": [
+            0.000516759,
+            0.000504745
+          ],
+          "pass_min_spread_pct": 0.8470453981031237,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 1882,
+            "linear_iters": 0,
+            "rejected_steps": 0,
+            "factorizations": 235,
+            "jac_evals": 235,
+            "output_clipped_steps": 0,
+            "accepted_steps": 235,
+            "jvp_evals": 0,
+            "linear_solves": 1880
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_radauiia5_mass": {
+          "min_of_passes_seconds": 0.000222851,
+          "pass_mins_seconds": [
+            0.000224926,
+            0.000222851
+          ],
+          "pass_medians_seconds": [
+            0.000238762,
+            0.000228372
+          ],
+          "pass_min_spread_pct": 0.931115408950367,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 901,
+            "linear_iters": 0,
+            "rejected_steps": 1,
+            "factorizations": 81,
+            "jac_evals": 7,
+            "output_clipped_steps": 0,
+            "accepted_steps": 87,
+            "jvp_evals": 0,
+            "linear_solves": 628
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_fbdf_mass": {
+          "min_of_passes_seconds": 0.000698622,
+          "pass_mins_seconds": [
+            0.000698622,
+            0.000699152
+          ],
+          "pass_medians_seconds": [
+            0.000702369,
+            0.000707037
+          ],
+          "pass_min_spread_pct": 0.07586362868618461,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 942,
+            "linear_iters": 0,
+            "rejected_steps": 5,
+            "factorizations": 51,
+            "jac_evals": 2,
+            "output_clipped_steps": 0,
+            "accepted_steps": 348,
+            "jvp_evals": 0,
+            "linear_solves": 939
+          },
+          "league": "L1_blackbox"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:24:38+09:00",
+        "timestamp_utc": "2026-12-09T09:24:38+00:00",
+        "loadavg_start": "0.77 1.03 1.03 1/2416 290105",
+        "loadavg_end": "0.77 1.03 1.03 1/2416 290126",
+        "load_1m": 0.77,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 3.03,
+        "max_smt_sibling_busy_pct": 1.98,
+        "pinned_cpu_mhz": {
+          "2": 3890.2
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 0.0,
+          "1": 7.0,
+          "2": 3.03,
+          "3": 1.01,
+          "4": 1.0,
+          "5": 8.16,
+          "6": 0.0,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 2.97,
+          "12": 3.0,
+          "13": 2.02,
+          "14": 1.98,
+          "15": 1.02,
+          "16": 1.0,
+          "17": 1.0,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 22,
+            "stat": "Sl",
+            "pcpu": 14.8,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 6.3,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 3.9,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 232560,
+            "ppid": 230855,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 1.3,
+            "comm": "code"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.77 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:26:51+09:00",
+        "timestamp_utc": "2026-12-09T09:26:51+00:00",
+        "loadavg_start": "1.62 1.22 1.10 1/2422 292113",
+        "loadavg_end": "1.49 1.20 1.09 2/2422 292134",
+        "load_1m": 1.49,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 4.0,
+        "max_smt_sibling_busy_pct": 0.0,
+        "pinned_cpu_mhz": {
+          "2": 3865.9
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 4.08,
+          "1": 9.0,
+          "2": 4.0,
+          "3": 2.02,
+          "4": 2.02,
+          "5": 8.16,
+          "6": 0.99,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 0.0,
+          "12": 0.99,
+          "13": 2.02,
+          "14": 0.0,
+          "15": 1.01,
+          "16": 2.0,
+          "17": 2.0,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.99,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 14.8,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 16,
+            "stat": "Sl",
+            "pcpu": 8.9,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 13,
+            "stat": "Sl",
+            "pcpu": 6.3,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 14,
+            "stat": "Sl",
+            "pcpu": 3.9,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 13,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 232560,
+            "ppid": 230855,
+            "psr": 15,
+            "stat": "Sl",
+            "pcpu": 1.3,
+            "comm": "code"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=1.49 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 66.38638310399256,
+          "load_start": {
+            "raw": "0.77 1.03 1.03 1/2416 290127",
+            "load_1m": 0.77,
+            "load_5m": 1.03,
+            "load_15m": 1.03,
+            "runnable_total": "1/2416"
+          },
+          "load_end": {
+            "raw": "1.23 1.11 1.06 1/2416 291133",
+            "load_1m": 1.23,
+            "load_5m": 1.11,
+            "load_15m": 1.06,
+            "runnable_total": "1/2416"
+          },
+          "pinned_core_busy_pct": 99.9698704429045,
+          "smt_sibling_busy_pct": 6.95074040495618,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 66.2116063949943,
+          "load_start": {
+            "raw": "1.23 1.11 1.06 1/2416 291133",
+            "load_1m": 1.23,
+            "load_5m": 1.11,
+            "load_15m": 1.06,
+            "runnable_total": "1/2416"
+          },
+          "load_end": {
+            "raw": "1.62 1.22 1.10 1/2422 292113",
+            "load_1m": 1.62,
+            "load_5m": 1.22,
+            "load_15m": 1.1,
+            "runnable_total": "1/2422"
+          },
+          "pinned_core_busy_pct": 99.96979308261592,
+          "smt_sibling_busy_pct": 4.768392370572207,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    },
+    {
+      "case_id": "E3_transistor_amplifier_dae",
+      "rtol": 0.0001,
+      "reference_status": "REFERENCE_DISPUTED_QUARANTINED",
+      "wall_s": 146.2,
+      "strict_r1_quiet_pass": false,
+      "ccd0_core_idle_pass": false,
+      "fast_over_default_min_speedup": 5.9364081729471385,
+      "arm_rel_errors": {
+        "rodas_mass": 0.00017414421996838256,
+        "julia_rodas5p_mass": 1.6391940791763798e-05,
+        "julia_radauiia5_mass": 0.0010401465317092888,
+        "julia_fbdf_mass": 4.482061038409609e-05,
+        "vigilode_reg_mass_fast": 1.2415669166765397e-05,
+        "vigilode_rodas5p_mass": 1.2415862788624684e-05,
+        "diffsol_bdf_mass": null,
+        "ida_dense": 0.0001239542730771722,
+        "radau5_mass": 8.23082986971535e-05
+      },
+      "summary": {
+        "vigilode_reg_mass_fast": {
+          "min_of_passes_seconds": 0.003633989,
+          "pass_mins_seconds": [
+            0.003634152,
+            0.003633989
+          ],
+          "pass_medians_seconds": [
+            0.003822147,
+            0.00364962
+          ],
+          "pass_min_spread_pct": 0.004485429097338292,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 1424,
+            "factorizations": 1710,
+            "jac_evals": 1424,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 15269,
+            "output_clipped_steps": 0,
+            "rejected_steps": 286,
+            "rhs_evals": 14983
+          },
+          "league": "L2_structured"
+        },
+        "vigilode_rodas5p_mass": {
+          "min_of_passes_seconds": 0.021572842,
+          "pass_mins_seconds": [
+            0.024960859,
+            0.021572842
+          ],
+          "pass_medians_seconds": [
+            0.025300822,
+            0.022223492
+          ],
+          "pass_min_spread_pct": 15.705010030667262,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 1424,
+            "factorizations": 1710,
+            "jac_evals": 1710,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 15269,
+            "output_clipped_steps": 0,
+            "rejected_steps": 286,
+            "rhs_evals": 15269
+          },
+          "league": "L1_blackbox"
+        },
+        "diffsol_bdf_mass": {
+          "min_of_passes_seconds": null,
+          "pass_mins_seconds": [],
+          "pass_medians_seconds": [],
+          "pass_min_spread_pct": 0.0,
+          "terminal_state": "STAGNATION",
+          "work": {
+            "accepted_steps": 748,
+            "factorizations": 369,
+            "jac_evals": 369,
+            "jvp_evals": 320,
+            "linear_iters": null,
+            "linear_solves": 2113,
+            "output_clipped_steps": 0,
+            "rejected_steps": 260,
+            "rhs_evals": 2115
+          },
+          "league": "L1_blackbox"
+        },
+        "ida_dense": {
+          "min_of_passes_seconds": 0.007147746015107259,
+          "pass_mins_seconds": [
+            0.007147746015107259,
+            0.007172048004576936
+          ],
+          "pass_medians_seconds": [
+            0.0071655889914836735,
+            0.00721323600737378
+          ],
+          "pass_min_spread_pct": 0.3399951455789456,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 3420,
+            "rejected_steps": 714,
+            "rhs_evals": 6892,
+            "jac_evals": 1318,
+            "jvp_evals": 0,
+            "factorizations": 1318,
+            "linear_solves": 6892,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "radau5_mass": {
+          "min_of_passes_seconds": 0.0029197289841249585,
+          "pass_mins_seconds": [
+            0.002920441998867318,
+            0.0029197289841249585
+          ],
+          "pass_medians_seconds": [
+            0.002929829992353916,
+            0.002930529008153826
+          ],
+          "pass_min_spread_pct": 0.024420579657779752,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 625,
+            "rejected_steps": 29,
+            "rhs_evals": 7591,
+            "jac_evals": 615,
+            "jvp_evals": 0,
+            "factorizations": 818,
+            "linear_solves": 2319,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "rodas_mass": {
+          "min_of_passes_seconds": 0.005521895014680922,
+          "pass_mins_seconds": [
+            0.005521895014680922,
+            0.005551213980652392
+          ],
+          "pass_medians_seconds": [
+            0.0055257719941437244,
+            0.0055580269836355
+          ],
+          "pass_min_spread_pct": 0.5309584099936759,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 1996,
+            "rejected_steps": 88,
+            "rhs_evals": 12416,
+            "jac_evals": 1996,
+            "jvp_evals": 0,
+            "factorizations": 2084,
+            "linear_solves": 12504,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_rodas5p_mass": {
+          "min_of_passes_seconds": 0.004405101,
+          "pass_mins_seconds": [
+            0.004405101,
+            0.004687623
+          ],
+          "pass_medians_seconds": [
+            0.00443626,
+            0.004708373
+          ],
+          "pass_min_spread_pct": 6.413519235994824,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 14322,
+            "linear_iters": 0,
+            "rejected_steps": 209,
+            "factorizations": 1790,
+            "jac_evals": 1581,
+            "output_clipped_steps": 0,
+            "accepted_steps": 1581,
+            "jvp_evals": 0,
+            "linear_solves": 14320
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_radauiia5_mass": {
+          "min_of_passes_seconds": 0.003564329,
+          "pass_mins_seconds": [
+            0.003573918,
+            0.003564329
+          ],
+          "pass_medians_seconds": [
+            0.003661094,
+            0.003615275
+          ],
+          "pass_min_spread_pct": 0.26902679298123017,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 10143,
+            "linear_iters": 0,
+            "rejected_steps": 10,
+            "factorizations": 891,
+            "jac_evals": 379,
+            "output_clipped_steps": 0,
+            "accepted_steps": 656,
+            "jvp_evals": 0,
+            "linear_solves": 6982
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_fbdf_mass": {
+          "min_of_passes_seconds": 0.007511534,
+          "pass_mins_seconds": [
+            0.007511534,
+            0.007542709
+          ],
+          "pass_medians_seconds": [
+            0.008501065,
+            0.007570632
+          ],
+          "pass_min_spread_pct": 0.41502840831179894,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 10737,
+            "linear_iters": 0,
+            "rejected_steps": 505,
+            "factorizations": 1880,
+            "jac_evals": 120,
+            "output_clipped_steps": 0,
+            "accepted_steps": 3437,
+            "jvp_evals": 0,
+            "linear_solves": 10734
+          },
+          "league": "L1_blackbox"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:27:41+09:00",
+        "timestamp_utc": "2026-12-09T09:27:41+00:00",
+        "loadavg_start": "0.85 1.07 1.06 1/2414 292843",
+        "loadavg_end": "0.85 1.07 1.06 1/2413 292864",
+        "load_1m": 0.85,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 2.0,
+        "max_smt_sibling_busy_pct": 2.0,
+        "pinned_cpu_mhz": {
+          "2": 3676.0
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 2.0,
+          "1": 3.03,
+          "2": 2.0,
+          "3": 2.02,
+          "4": 1.0,
+          "5": 11.0,
+          "6": 1.01,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 2.02,
+          "12": 2.0,
+          "13": 2.02,
+          "14": 2.0,
+          "15": 1.0,
+          "16": 0.0,
+          "17": 0.0,
+          "18": 1.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 0,
+            "stat": "Sl",
+            "pcpu": 14.8,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 8.9,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 12,
+            "stat": "Sl",
+            "pcpu": 6.3,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 3.9,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 22,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 232560,
+            "ppid": 230855,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 1.3,
+            "comm": "code"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.85 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:30:08+09:00",
+        "timestamp_utc": "2026-12-09T09:30:08+00:00",
+        "loadavg_start": "1.47 1.25 1.12 1/2420 295073",
+        "loadavg_end": "1.47 1.25 1.12 1/2420 295080",
+        "load_1m": 1.47,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 4.04,
+        "max_smt_sibling_busy_pct": 1.01,
+        "pinned_cpu_mhz": {
+          "2": 3899.5
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 3.03,
+          "1": 1.0,
+          "2": 4.04,
+          "3": 1.01,
+          "4": 2.0,
+          "5": 0.0,
+          "6": 1.0,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.99,
+          "11": 0.0,
+          "12": 2.0,
+          "13": 2.0,
+          "14": 1.01,
+          "15": 16.0,
+          "16": 3.92,
+          "17": 5.88,
+          "18": 1.98,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 0,
+            "stat": "Sl",
+            "pcpu": 14.9,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 13,
+            "stat": "Sl",
+            "pcpu": 8.9,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 6.3,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 3.8,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 15,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 13,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=1.47 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 73.02825459701126,
+          "load_start": {
+            "raw": "0.85 1.07 1.06 1/2413 292865",
+            "load_1m": 0.85,
+            "load_5m": 1.07,
+            "load_15m": 1.06,
+            "runnable_total": "1/2413"
+          },
+          "load_end": {
+            "raw": "1.22 1.15 1.09 1/2431 293966",
+            "load_1m": 1.22,
+            "load_5m": 1.15,
+            "load_15m": 1.09,
+            "runnable_total": "1/2431"
+          },
+          "pinned_core_busy_pct": 99.95891536565324,
+          "smt_sibling_busy_pct": 6.8624759813340654,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 73.17612123000436,
+          "load_start": {
+            "raw": "1.22 1.15 1.09 1/2431 293966",
+            "load_1m": 1.22,
+            "load_5m": 1.15,
+            "load_15m": 1.09,
+            "runnable_total": "1/2431"
+          },
+          "load_end": {
+            "raw": "1.47 1.25 1.12 1/2420 295073",
+            "load_1m": 1.47,
+            "load_5m": 1.25,
+            "load_15m": 1.12,
+            "runnable_total": "1/2420"
+          },
+          "pinned_core_busy_pct": 99.95900519267559,
+          "smt_sibling_busy_pct": 8.49780701754386,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    },
+    {
+      "case_id": "E3_transistor_amplifier_dae",
+      "rtol": 1e-06,
+      "reference_status": "REFERENCE_DISPUTED_QUARANTINED",
+      "wall_s": 149.01,
+      "strict_r1_quiet_pass": false,
+      "ccd0_core_idle_pass": false,
+      "fast_over_default_min_speedup": 6.28277334385044,
+      "arm_rel_errors": {
+        "vigilode_reg_mass_fast": 1.9755683888789122e-07,
+        "vigilode_rodas5p_mass": 1.9762786392559425e-07,
+        "diffsol_bdf_mass": null,
+        "ida_dense": 1.2218837472692071e-05,
+        "radau5_mass": 1.4516236638432526e-05,
+        "rodas_mass": 4.3320069490112205e-06,
+        "julia_rodas5p_mass": 4.125686595320606e-07,
+        "julia_radauiia5_mass": 2.3913346170449195e-05,
+        "julia_fbdf_mass": null
+      },
+      "summary": {
+        "vigilode_reg_mass_fast": {
+          "min_of_passes_seconds": 0.010263913,
+          "pass_mins_seconds": [
+            0.010265883,
+            0.010263913
+          ],
+          "pass_medians_seconds": [
+            0.010323793,
+            0.010435687
+          ],
+          "pass_min_spread_pct": 0.019193459648385987,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 4439,
+            "factorizations": 4734,
+            "jac_evals": 4439,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 42584,
+            "output_clipped_steps": 0,
+            "rejected_steps": 295,
+            "rhs_evals": 42289
+          },
+          "league": "L2_structured"
+        },
+        "vigilode_rodas5p_mass": {
+          "min_of_passes_seconds": 0.064485839,
+          "pass_mins_seconds": [
+            0.068339457,
+            0.064485839
+          ],
+          "pass_medians_seconds": [
+            0.068764671,
+            0.066679705
+          ],
+          "pass_min_spread_pct": 5.975913564526939,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 4439,
+            "factorizations": 4734,
+            "jac_evals": 4734,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 42584,
+            "output_clipped_steps": 0,
+            "rejected_steps": 295,
+            "rhs_evals": 42584
+          },
+          "league": "L1_blackbox"
+        },
+        "diffsol_bdf_mass": {
+          "min_of_passes_seconds": null,
+          "pass_mins_seconds": [],
+          "pass_medians_seconds": [],
+          "pass_min_spread_pct": 0.0,
+          "terminal_state": "STAGNATION",
+          "work": {
+            "accepted_steps": 1143,
+            "factorizations": 391,
+            "jac_evals": 391,
+            "jvp_evals": 376,
+            "linear_iters": null,
+            "linear_solves": 2673,
+            "output_clipped_steps": 0,
+            "rejected_steps": 274,
+            "rhs_evals": 2675
+          },
+          "league": "L1_blackbox"
+        },
+        "ida_dense": {
+          "min_of_passes_seconds": 0.07155522500397637,
+          "pass_mins_seconds": [
+            0.07155522500397637,
+            0.07401166998897679
+          ],
+          "pass_medians_seconds": [
+            0.07181790098547935,
+            0.07442164598614909
+          ],
+          "pass_min_spread_pct": 3.4329358685741123,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 26270,
+            "rejected_steps": 15011,
+            "rhs_evals": 75236,
+            "jac_evals": 29817,
+            "jvp_evals": 0,
+            "factorizations": 29817,
+            "linear_solves": 75236,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "radau5_mass": {
+          "min_of_passes_seconds": 0.00564477700390853,
+          "pass_mins_seconds": [
+            0.005646662990329787,
+            0.00564477700390853
+          ],
+          "pass_medians_seconds": [
+            0.005653997010085732,
+            0.00565607802127488
+          ],
+          "pass_min_spread_pct": 0.03341117673827277,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 1301,
+            "rejected_steps": 88,
+            "rhs_evals": 14658,
+            "jac_evals": 1294,
+            "jvp_evals": 0,
+            "factorizations": 1518,
+            "linear_solves": 4451,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "rodas_mass": {
+          "min_of_passes_seconds": 0.017735905974404886,
+          "pass_mins_seconds": [
+            0.01777263099211268,
+            0.017735905974404886
+          ],
+          "pass_medians_seconds": [
+            0.017789984995033592,
+            0.018044108001049608
+          ],
+          "pass_min_spread_pct": 0.20706592468855925,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 6555,
+            "rejected_steps": 68,
+            "rhs_evals": 39670,
+            "jac_evals": 6555,
+            "jvp_evals": 0,
+            "factorizations": 6623,
+            "linear_solves": 39738,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_rodas5p_mass": {
+          "min_of_passes_seconds": 0.012251425,
+          "pass_mins_seconds": [
+            0.012251425,
+            0.012650314
+          ],
+          "pass_medians_seconds": [
+            0.012356143,
+            0.012723964
+          ],
+          "pass_min_spread_pct": 3.2558579920294943,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 39970,
+            "linear_iters": 0,
+            "rejected_steps": 522,
+            "factorizations": 4996,
+            "jac_evals": 4474,
+            "output_clipped_steps": 0,
+            "accepted_steps": 4474,
+            "jvp_evals": 0,
+            "linear_solves": 39968
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_radauiia5_mass": {
+          "min_of_passes_seconds": 0.006343806,
+          "pass_mins_seconds": [
+            0.006442986,
+            0.006343806
+          ],
+          "pass_medians_seconds": [
+            0.007300586,
+            0.006403289
+          ],
+          "pass_min_spread_pct": 1.5634147702499226,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 18573,
+            "linear_iters": 0,
+            "rejected_steps": 61,
+            "factorizations": 1594,
+            "jac_evals": 404,
+            "output_clipped_steps": 0,
+            "accepted_steps": 1325,
+            "jvp_evals": 0,
+            "linear_solves": 12842
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_fbdf_mass": {
+          "min_of_passes_seconds": null,
+          "pass_mins_seconds": [],
+          "pass_medians_seconds": [],
+          "pass_min_spread_pct": 0.0,
+          "terminal_state": "STEP_LIMIT_EXCEEDED",
+          "work": {
+            "rhs_evals": 168981,
+            "linear_iters": 0,
+            "rejected_steps": 60285,
+            "factorizations": 99968,
+            "jac_evals": 33,
+            "output_clipped_steps": 0,
+            "accepted_steps": 39680,
+            "jvp_evals": 0,
+            "linear_solves": 168978
+          },
+          "league": "L1_blackbox"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:31:09+09:00",
+        "timestamp_utc": "2026-12-09T09:31:09+00:00",
+        "loadavg_start": "0.82 1.12 1.09 1/2421 295962",
+        "loadavg_end": "0.82 1.12 1.09 1/2421 295982",
+        "load_1m": 0.82,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 1.0,
+        "max_smt_sibling_busy_pct": 0.0,
+        "pinned_cpu_mhz": {
+          "2": 3897.1
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 1.0,
+          "1": 6.06,
+          "2": 1.0,
+          "3": 1.0,
+          "4": 1.0,
+          "5": 7.07,
+          "6": 0.0,
+          "7": 0.0,
+          "8": 0.99,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 1.98,
+          "12": 2.0,
+          "13": 6.0,
+          "14": 0.0,
+          "15": 2.0,
+          "16": 0.0,
+          "17": 2.0,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 1.01
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 14.9,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 14,
+            "stat": "Sl",
+            "pcpu": 8.9,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 14,
+            "stat": "Sl",
+            "pcpu": 6.3,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 4,
+            "stat": "Sl",
+            "pcpu": 3.8,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 11,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 1,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.82 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:33:39+09:00",
+        "timestamp_utc": "2026-12-09T09:33:39+00:00",
+        "loadavg_start": "1.75 1.39 1.19 2/2418 298201",
+        "loadavg_end": "1.75 1.39 1.19 2/2418 298208",
+        "load_1m": 1.75,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 1.0,
+        "max_smt_sibling_busy_pct": 1.0,
+        "pinned_cpu_mhz": {
+          "2": 3666.0
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 2.0,
+          "1": 2.0,
+          "2": 1.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 1.98,
+          "6": 0.0,
+          "7": 0.99,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 0.0,
+          "12": 2.02,
+          "13": 8.91,
+          "14": 1.0,
+          "15": 3.0,
+          "16": 1.0,
+          "17": 7.92,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 0,
+            "stat": "Sl",
+            "pcpu": 14.9,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 4,
+            "stat": "Sl",
+            "pcpu": 8.9,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 14,
+            "stat": "Sl",
+            "pcpu": 6.3,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 3.8,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 12,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=1.75 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 74.68491619001725,
+          "load_start": {
+            "raw": "0.82 1.12 1.09 1/2421 295983",
+            "load_1m": 0.82,
+            "load_5m": 1.12,
+            "load_15m": 1.09,
+            "runnable_total": "1/2421"
+          },
+          "load_end": {
+            "raw": "1.51 1.26 1.13 2/2437 297093",
+            "load_1m": 1.51,
+            "load_5m": 1.26,
+            "load_15m": 1.13,
+            "runnable_total": "2/2437"
+          },
+          "pinned_core_busy_pct": 99.95982860203534,
+          "smt_sibling_busy_pct": 5.071294054344902,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 74.31999426099355,
+          "load_start": {
+            "raw": "1.51 1.26 1.13 2/2437 297093",
+            "load_1m": 1.51,
+            "load_5m": 1.26,
+            "load_15m": 1.13,
+            "runnable_total": "2/2437"
+          },
+          "load_end": {
+            "raw": "1.75 1.39 1.19 1/2418 298201",
+            "load_1m": 1.75,
+            "load_5m": 1.39,
+            "load_15m": 1.19,
+            "runnable_total": "1/2418"
+          },
+          "pinned_core_busy_pct": 99.94617868675995,
+          "smt_sibling_busy_pct": 5.106038092665136,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    },
+    {
+      "case_id": "E3_transistor_amplifier_dae",
+      "rtol": 1e-08,
+      "reference_status": "REFERENCE_DISPUTED_QUARANTINED",
+      "wall_s": 152.39,
+      "strict_r1_quiet_pass": false,
+      "ccd0_core_idle_pass": true,
+      "fast_over_default_min_speedup": 6.656236737365114,
+      "arm_rel_errors": {
+        "julia_fbdf_mass": null,
+        "vigilode_reg_mass_fast": 3.4216798283637218e-09,
+        "vigilode_rodas5p_mass": 3.3746194357438717e-09,
+        "diffsol_bdf_mass": null,
+        "ida_dense": null,
+        "radau5_mass": 7.943227201915685e-08,
+        "rodas_mass": 8.27180882308672e-08,
+        "julia_rodas5p_mass": 3.078134354813263e-08,
+        "julia_radauiia5_mass": null
+      },
+      "summary": {
+        "vigilode_reg_mass_fast": {
+          "min_of_passes_seconds": 0.030706568,
+          "pass_mins_seconds": [
+            0.030706568,
+            0.030978517
+          ],
+          "pass_medians_seconds": [
+            0.030997308,
+            0.031132027
+          ],
+          "pass_min_spread_pct": 0.8856378869823567,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 14063,
+            "factorizations": 14218,
+            "jac_evals": 14063,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 127933,
+            "output_clipped_steps": 0,
+            "rejected_steps": 155,
+            "rhs_evals": 127778
+          },
+          "league": "L2_structured"
+        },
+        "vigilode_rodas5p_mass": {
+          "min_of_passes_seconds": 0.204390186,
+          "pass_mins_seconds": [
+            0.204390186,
+            0.205164944
+          ],
+          "pass_medians_seconds": [
+            0.215094949,
+            0.208973309
+          ],
+          "pass_min_spread_pct": 0.37905831740863843,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 14063,
+            "factorizations": 14219,
+            "jac_evals": 14219,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 127942,
+            "output_clipped_steps": 0,
+            "rejected_steps": 156,
+            "rhs_evals": 127942
+          },
+          "league": "L1_blackbox"
+        },
+        "diffsol_bdf_mass": {
+          "min_of_passes_seconds": null,
+          "pass_mins_seconds": [],
+          "pass_medians_seconds": [],
+          "pass_min_spread_pct": 0.0,
+          "terminal_state": "STAGNATION",
+          "work": {
+            "accepted_steps": 2339,
+            "factorizations": 536,
+            "jac_evals": 536,
+            "jvp_evals": 504,
+            "linear_iters": null,
+            "linear_solves": 4942,
+            "output_clipped_steps": 0,
+            "rejected_steps": 377,
+            "rhs_evals": 4944
+          },
+          "league": "L1_blackbox"
+        },
+        "ida_dense": {
+          "min_of_passes_seconds": 0.32311219899565913,
+          "pass_mins_seconds": [
+            0.3305149889783934,
+            0.32311219899565913
+          ],
+          "pass_medians_seconds": [],
+          "pass_min_spread_pct": 2.291089598518594,
+          "terminal_state": "STEP_LIMIT_EXCEEDED",
+          "work": {
+            "accepted_steps": 100000,
+            "rejected_steps": 76687,
+            "rhs_evals": 337386,
+            "jac_evals": 153217,
+            "jvp_evals": 0,
+            "factorizations": 153217,
+            "linear_solves": 337386,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "radau5_mass": {
+          "min_of_passes_seconds": 0.010762820020318031,
+          "pass_mins_seconds": [
+            0.010767872008727863,
+            0.010762820020318031
+          ],
+          "pass_medians_seconds": [
+            0.010814089007908478,
+            0.01078009299817495
+          ],
+          "pass_min_spread_pct": 0.046939263132663986,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 2708,
+            "rejected_steps": 95,
+            "rhs_evals": 27730,
+            "jac_evals": 2675,
+            "jvp_evals": 0,
+            "factorizations": 2878,
+            "linear_solves": 8340,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "rodas_mass": {
+          "min_of_passes_seconds": 0.05629278300330043,
+          "pass_mins_seconds": [
+            0.056330874998820946,
+            0.05629278300330043
+          ],
+          "pass_medians_seconds": [
+            0.05701357498764992,
+            0.05631609700503759
+          ],
+          "pass_min_spread_pct": 0.06766763604187753,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 20994,
+            "rejected_steps": 59,
+            "rhs_evals": 126259,
+            "jac_evals": 20994,
+            "jvp_evals": 0,
+            "factorizations": 21053,
+            "linear_solves": 126318,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_rodas5p_mass": {
+          "min_of_passes_seconds": 0.035710939,
+          "pass_mins_seconds": [
+            0.035710939,
+            0.036015869
+          ],
+          "pass_medians_seconds": [
+            0.036156531,
+            0.03649286
+          ],
+          "pass_min_spread_pct": 0.8538840157633545,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 109042,
+            "linear_iters": 0,
+            "rejected_steps": 829,
+            "factorizations": 13630,
+            "jac_evals": 12801,
+            "output_clipped_steps": 0,
+            "accepted_steps": 12801,
+            "jvp_evals": 0,
+            "linear_solves": 109040
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_radauiia5_mass": {
+          "min_of_passes_seconds": null,
+          "pass_mins_seconds": [],
+          "pass_medians_seconds": [],
+          "pass_min_spread_pct": 0.0,
+          "terminal_state": "STAGNATION",
+          "work": {
+            "rhs_evals": 12053,
+            "linear_iters": 0,
+            "rejected_steps": 107,
+            "factorizations": 1083,
+            "jac_evals": 154,
+            "output_clipped_steps": 0,
+            "accepted_steps": 903,
+            "jvp_evals": 0,
+            "linear_solves": 8370
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_fbdf_mass": {
+          "min_of_passes_seconds": null,
+          "pass_mins_seconds": [],
+          "pass_medians_seconds": [],
+          "pass_min_spread_pct": 0.0,
+          "terminal_state": "STEP_LIMIT_EXCEEDED",
+          "work": {
+            "rhs_evals": 172892,
+            "linear_iters": 0,
+            "rejected_steps": 52395,
+            "factorizations": 100688,
+            "jac_evals": 692,
+            "output_clipped_steps": 0,
+            "accepted_steps": 47605,
+            "jvp_evals": 0,
+            "linear_solves": 172889
+          },
+          "league": "L1_blackbox"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:34:29+09:00",
+        "timestamp_utc": "2026-12-09T09:34:29+00:00",
+        "loadavg_start": "0.82 1.19 1.13 1/2424 298919",
+        "loadavg_end": "0.82 1.19 1.13 2/2424 298939",
+        "load_1m": 0.82,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 1.98,
+        "max_smt_sibling_busy_pct": 0.0,
+        "pinned_cpu_mhz": {
+          "2": 3852.8
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 4.0,
+          "1": 5.0,
+          "2": 1.98,
+          "3": 2.0,
+          "4": 0.0,
+          "5": 10.0,
+          "6": 0.0,
+          "7": 0.99,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 0.0,
+          "12": 1.0,
+          "13": 4.0,
+          "14": 0.0,
+          "15": 1.0,
+          "16": 0.99,
+          "17": 2.0,
+          "18": 0.99,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 4,
+            "stat": "Sl",
+            "pcpu": 14.9,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 8.9,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 3,
+            "stat": "Sl",
+            "pcpu": 6.3,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 3.8,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 7,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 1,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.82 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:37:02+09:00",
+        "timestamp_utc": "2026-12-09T09:37:02+00:00",
+        "loadavg_start": "1.39 1.28 1.17 1/2420 301206",
+        "loadavg_end": "1.36 1.27 1.17 2/2420 301213",
+        "load_1m": 1.36,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 1.01,
+        "max_smt_sibling_busy_pct": 0.0,
+        "pinned_cpu_mhz": {
+          "2": 3910.1
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 6.06,
+          "1": 11.11,
+          "2": 1.01,
+          "3": 4.95,
+          "4": 2.02,
+          "5": 2.0,
+          "6": 0.99,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 0.0,
+          "12": 1.01,
+          "13": 5.05,
+          "14": 0.0,
+          "15": 4.08,
+          "16": 2.97,
+          "17": 3.96,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 15,
+            "stat": "Sl",
+            "pcpu": 14.9,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 9.0,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 6.3,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 3,
+            "stat": "Rl",
+            "pcpu": 3.9,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 8,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 13,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=1.36 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 75.96124819701072,
+          "load_start": {
+            "raw": "0.82 1.19 1.13 1/2424 298940",
+            "load_1m": 0.82,
+            "load_5m": 1.19,
+            "load_15m": 1.13,
+            "runnable_total": "1/2424"
+          },
+          "load_end": {
+            "raw": "1.12 1.20 1.14 2/2412 300063",
+            "load_1m": 1.12,
+            "load_5m": 1.2,
+            "load_15m": 1.14,
+            "runnable_total": "2/2412"
+          },
+          "pinned_core_busy_pct": 99.94734070563455,
+          "smt_sibling_busy_pct": 2.4152039065593245,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 76.43167445200379,
+          "load_start": {
+            "raw": "1.12 1.20 1.14 2/2412 300063",
+            "load_1m": 1.12,
+            "load_5m": 1.2,
+            "load_15m": 1.14,
+            "runnable_total": "2/2412"
+          },
+          "load_end": {
+            "raw": "1.39 1.28 1.17 1/2420 301206",
+            "load_1m": 1.39,
+            "load_5m": 1.28,
+            "load_15m": 1.17,
+            "runnable_total": "1/2420"
+          },
+          "pinned_core_busy_pct": 99.94767137624281,
+          "smt_sibling_busy_pct": 4.091803278688524,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    }
+  ]
+}

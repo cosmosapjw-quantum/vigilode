@@ -154,6 +154,36 @@
         "research/vigilode_release/20261207_adversarial_r2/MODEL_COST_TABLE.json"
       ],
       "claim_status": "N"
+    },
+    {
+      "id": "CORR-AF3-RL-N13",
+      "item": "AF-3",
+      "target": {
+        "file": "research/referee_exec_20261207/RUN.json",
+        "claim_id": "RL-N13-C1"
+      },
+      "original": "but only 1.229x over fast 1T on D7 n=4096 (1.856x vs strict 1T) due to fine-grained per-Arnoldi-iteration barrier overhead on L1-resident 32 KB vectors. Closed immediately as N without tuning",
+      "correction": "kill measurement inadmissible; quiet re-measurement meets L-0331 (diagnostic). On the owner-declared idle Ryzen 9 5900X host (ccd0_core_idle_pass=true, 0 external compute jobs, SMT siblings <5% busy; global strict_r1_quiet_pass=false at immediate post-block due to the 6-thread benchmark's own 60s loadavg wake), 2-pass cyclic-rotated rl_n13_eval_r2 (2w+7r, 1T on CPU 2, 6T on CPUs 0-5) yields: D1_helmholtz_3d_pnd_12x12x12 strict_1t=443.36 ms, fast_1t=235.82 ms, parallel_6t=142.09 ms (1.660x vs fast_1t >= 1.5x, 3.120x vs strict_1t, state parity rel_l2=3.41e-15 <= 1e-11); D7_adr_2d_mf_n4096 strict_1t=1064.23 ms, fast_1t=468.19 ms, parallel_6t=252.07 ms (1.857x vs fast_1t >= 1.5x, 4.222x vs strict_1t, state parity rel_l2=9.31e-16 <= 1e-11). timing_authority remains diagnostic_only.",
+      "evidence": [
+        "research/referee_exec_fix_20261208/QUIET_HOST_CAMPAIGN_20261209/AF3_RL_N13_IDLE_HOST.json",
+        "research/referee_exec_fix_20261208/QUIET_HOST_CAMPAIGN_20261209/IDLE_HOST_CAMPAIGN_SUMMARY.json"
+      ],
+      "claim_status": "T"
+    },
+    {
+      "id": "CORR-AF3-RL-N15",
+      "item": "AF-3",
+      "target": {
+        "file": "research/referee_exec_20261207/RUN.json",
+        "claim_id": "RL-N15-C1"
+      },
+      "original": "Raw peer_6t/peer_1t wall ratio is 12.76x (3.79 s vs 48.42 s, explicitly flagged as host-contention inflated under loadavg 31.17/50.51)",
+      "correction": "Replaced noisy-host 12.76x artifact and 'kill not triggered' wording with idle-host rotated rl_n15_eval_r2 measurements on D7_adr_2d_mf_n4096 (0 external compute jobs; global strict_r1_quiet_pass=false at immediate post-block due to multi-minute 6T self-load wake; timing_authority=diagnostic_only; Q9 threshold provisional). (1) Peer 1T vs Peer 6T at rtol=1e-6 (bit-identical FNV-1a state hash across both passes, exact equal error 2.24e-10): 7.366 s vs 1.769 s median -> 4.163x median speedup (4.220x min speedup). (2) 8-tolerance work-precision curves over rtol in [1e-4, 1e-8] for Peer 6T vs RODAS5P 1T have 0 overlapping interpolated error points without extrapolation because Peer 6T at its coarsest rtol=1e-4 (1.420 s median, rel_l2=4.46e-10) is already both more accurate and 2.10x faster than RODAS5P 1T at its tightest rtol=1e-8 (2.984 s median, rel_l2=5.54e-10).",
+      "evidence": [
+        "research/referee_exec_fix_20261208/QUIET_HOST_CAMPAIGN_20261209/AF3_RL_N15_IDLE_HOST.json",
+        "research/referee_exec_fix_20261208/QUIET_HOST_CAMPAIGN_20261209/IDLE_HOST_CAMPAIGN_SUMMARY.json"
+      ],
+      "claim_status": "T"
     }
   ]
 }

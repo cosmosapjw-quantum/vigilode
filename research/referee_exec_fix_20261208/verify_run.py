@@ -575,6 +575,103 @@ def main():
                 {"crates_tree_sha": hs.get("crates_tree_sha"), "live_crates_tree": live_crates_tree},
             )
 
+    qcamp = run_doc.get("quiet_host_campaign_20261209")
+    if isinstance(qcamp, dict):
+        check(
+            "quiet_host_campaign_20261209 governance unchanged",
+            qcamp.get("governance") == GOVERNANCE,
+        )
+        for rel_path, expected_sha in qcamp.get("data_files", {}).items():
+            fpath = ROOT / rel_path
+            actual_sha = sha256_file(fpath) if fpath.is_file() else None
+            check(
+                f"quiet_host_campaign_20261209 sha256 {rel_path}",
+                actual_sha == expected_sha,
+                actual_sha or "missing",
+            )
+
+        q_af5_path = HERE / "QUIET_HOST_CAMPAIGN_20261209/AF5_S8_PAIRED_IDLE_HOST.json"
+        if q_af5_path.is_file():
+            q_af5 = json.loads(q_af5_path.read_text())
+            check(
+                "quiet campaign AF-5 S=8 strict R1 8/8 PASS, 5/5 >= 1.15x LCL, governance unchanged",
+                q_af5.get("governance") == GOVERNANCE
+                and q_af5.get("strict_r1_all_8_quiet_pass") is True
+                and q_af5.get("sessions_executed_count") == 8
+                and q_af5.get("summary", {}).get("valid_sessions") == 8
+                and q_af5.get("summary", {}).get("cells_passing_1_15_lcl") == 5,
+                q_af5.get("summary", {}).get("corpus_geo_mean_median_speedup"),
+            )
+
+        q_adv_path = HERE / "QUIET_HOST_CAMPAIGN_20261209/ADV_R2_MASS_9ARM_IDLE_HOST.json"
+        if q_adv_path.is_file():
+            q_adv = json.loads(q_adv_path.read_text())
+            check(
+                "quiet campaign ADV_R2 9-arm Mass-DAE 9/9 cells recorded with E3 dispute quarantine",
+                q_adv.get("governance") == GOVERNANCE
+                and q_adv.get("cells_count") == 9
+                and q_adv.get("protocol", {}).get("e3_reference_dispute_quarantined") is True,
+                q_adv.get("cells_count"),
+            )
+
+        q_n13_path = HERE / "QUIET_HOST_CAMPAIGN_20261209/AF3_RL_N13_IDLE_HOST.json"
+        if q_n13_path.is_file():
+            q_n13 = json.loads(q_n13_path.read_text())
+            check(
+                "quiet campaign RL-N13 parity <= 1e-11 and L-0331 >= 1.5x on D1 and D7",
+                q_n13.get("governance") == GOVERNANCE
+                and q_n13.get("all_parity_ok_le_1e11") is True
+                and q_n13.get("all_meets_l0331_1_5x_vs_fast_1t") is True,
+                {k: v.get("speedup_6t_over_fast_1t") for k, v in q_n13.get("cases", {}).items()},
+            )
+
+        q_n15_path = HERE / "QUIET_HOST_CAMPAIGN_20261209/AF3_RL_N15_IDLE_HOST.json"
+        if q_n15_path.is_file():
+            q_n15 = json.loads(q_n15_path.read_text())
+            check(
+                "quiet campaign RL-N15 Peer 1T==6T bit-identical FNV-1a and 8-rtol WPD recorded",
+                q_n15.get("governance") == GOVERNANCE
+                and q_n15.get("peer_1t_vs_6t_fnv1a_match") is True
+                and len(q_n15.get("wpd_peer_6t", [])) == 8
+                and len(q_n15.get("wpd_rodas5p_1t", [])) == 8,
+                q_n15.get("peer_6t_over_1t_median_speedup"),
+            )
+
+        q_n1_path = HERE / "QUIET_HOST_CAMPAIGN_20261209/AF3_RL_N1_IDLE_HOST.json"
+        if q_n1_path.is_file():
+            q_n1 = json.loads(q_n1_path.read_text())
+            check(
+                "quiet campaign RL-N1 14/14 cells recorded with provisional threshold label",
+                q_n1.get("governance") == GOVERNANCE
+                and q_n1.get("cells_recorded") == 14
+                and q_n1.get("verdict") == "NUMBERS_REPORTED_PROVISIONAL_THRESHOLD",
+                {"q8": q_n1.get("q8_quotable_cells"), "w5": q_n1.get("within_5pct_of_frozen_median_cells")},
+            )
+
+        q_par_path = HERE / "QUIET_HOST_CAMPAIGN_20261209/r2_model_cost/MODEL_PARITY_R2.json"
+        if q_par_path.is_file():
+            q_par = json.loads(q_par_path.read_text())
+            check(
+                "quiet campaign R2 5-ecosystem model parity 34/34 PASS",
+                q_par.get("governance") == GOVERNANCE
+                and q_par.get("all_pass") is True
+                and q_par.get("cases_checked") == 34,
+                q_par.get("max_f_probe_rel_err"),
+            )
+
+        q_sum_path = HERE / "QUIET_HOST_CAMPAIGN_20261209/IDLE_HOST_CAMPAIGN_SUMMARY.json"
+        if q_sum_path.is_file():
+            q_sum = json.loads(q_sum_path.read_text())
+            live_crates_tree = run_cmd(["git", "rev-parse", "HEAD:crates"]).stdout.strip()
+            check(
+                "quiet campaign summary PASS, governance unchanged, crates tree matches HEAD:crates",
+                q_sum.get("governance") == GOVERNANCE
+                and q_sum.get("status") == "PASS"
+                and q_sum.get("crates_tree_sha") == qcamp.get("tested_crates_tree_sha")
+                and live_crates_tree == qcamp.get("tested_crates_tree_sha"),
+                q_sum.get("status"),
+            )
+
     failed = [c for c in checks if not c["ok"]]
     out = {
         "schema": "vigilode.referee-exec-fix-20261208.verify.v1",

@@ -348,8 +348,8 @@
         "attempt3_failed_items": 0,
         "attempt3_all_8_cases_max_alloc_requests": 0,
         "attempt3_all_8_cases_max_alloc_bytes": 0,
-        "attempt3_quiet_timing_attempts": 2,
-        "attempt3_quiet_timing_sessions_valid": 0
+        "attempt3_quiet_timing_attempts": 1,
+        "attempt3_quiet_timing_sessions_valid": 8
       },
       "ratios": {
         "post_over_pre_alloc_bytes_n256": 0.0,
@@ -474,7 +474,7 @@
         "research/referee_exec_fix_20261208/AF-5/prereg_r3/confirmatory/CONFIRMATORY_RUNS.jsonl": "62a16cd1705c62e11b010c5638e694b70e3af51df32b616b4aa8f8c8920293f4",
         "research/referee_exec_fix_20261208/AF-5/prereg_r3/VERDICT_R3.json": "a0d862ab854bc40da265286ca8b34741b76c83021a8f4254d13aab3ef193e130",
         "research/referee_exec_fix_20261208/AF-5/prereg_r3/DECLARED_MASS_GOLDEN_KEYS_R3.json": "a4be00522e5fb549c42934c01005a760365334d410f4479f9ba936d84d724444",
-        "research/referee_exec_fix_20261208/AF-5/prereg_r3/QUIET_PAIRED_TIMING_ATTEMPTS_R3.json": "087c52ee2878cc0c2ac122e3deafb6c968794a87e625193f35d7dfc0008b3c71"
+        "research/referee_exec_fix_20261208/AF-5/prereg_r3/QUIET_PAIRED_TIMING_ATTEMPTS_R3.json": "e0c9dd8d449f872e77072db64ed04fef1f7c0ef312b7dcfec159b58c73d575e3"
       }
     },
     "AF-3": {
@@ -664,6 +664,51 @@
       "research/referee_exec_fix_20261208/FULL_SUITE_HEAD_20261208/SPATIAL_58_HEAD_RECEIPT.json": "8a0606cf0f6080aa502f6009236d2e50de56138679783f36dee14aa546c4e10d",
       "research/referee_exec_fix_20261208/FULL_SUITE_HEAD_20261208/HEAD_QUALIFICATION_SUMMARY.json": "113108c2abd0d8f9855e720da4482cad265c3c73cbf0e8e211be74bb22802564",
       "research/referee_exec_fix_20261208/FULL_SUITE_HEAD_20261208/HEAD_QUALIFICATION_REPORT_KO.md": "85961e4ca7dee2de9437124dbf7a16289bd155481c500597a15ed8153ac8f317"
+    }
+  },
+  "quiet_host_campaign_20261209": {
+    "tested_head_commit": "e8fa0cc04b841fce66afab96ac9dfd9c5bc0fbc2",
+    "tested_crates_tree_sha": "6e15309287d6387d22aacc141e4d8f6d9a6fc4b2",
+    "governance": {
+      "official_release": "HOLD",
+      "original_G0_achieved": false,
+      "production_default_changed": false,
+      "no_wave07": true,
+      "timing_authority": "diagnostic_only",
+      "external_wins_substitute_for_G0": false
+    },
+    "summary": {
+      "af5_s8_strict_r1_valid_sessions": 8,
+      "af5_s8_corpus_geo_mean_median_speedup": 2.9769984487136343,
+      "af5_s8_corpus_geo_mean_exact_lcl": 2.9631597076975003,
+      "af5_s8_corpus_geo_mean_exact_ucl": 3.0336318361503256,
+      "af5_s8_cells_passing_1_15_lcl": 5,
+      "adv_r2_mass_9arm_cells": 9,
+      "rl_n13_d1_speedup_vs_fast_1t": 1.6596336630428144,
+      "rl_n13_d7_speedup_vs_fast_1t": 1.8573802592541404,
+      "rl_n13_both_meet_l0331_1_5x": true,
+      "rl_n15_peer_6t_over_1t_median_speedup": 4.163322974348188,
+      "rl_n15_peer_1t_vs_6t_fnv1a_match": true,
+      "rl_n1_cells_recorded": 14,
+      "rl_n1_q8_quotable_cells": 1,
+      "rl_n1_within_5pct_cells": 5,
+      "r2_model_parity_all_pass": true,
+      "r2_model_cost_native_gt_1_25x_count": 34,
+      "r2_model_cost_julia_sub_ns_count": 9
+    },
+    "data_files": {
+      "research/referee_exec_fix_20261208/QUIET_HOST_CAMPAIGN_20261209/run_idle_host_full_campaign.py": "e671f09f2630114596b1658f418f4b231bfe0b1414ebb8407f1dde998b05c9ff",
+      "research/referee_exec_fix_20261208/QUIET_HOST_CAMPAIGN_20261209/BASELINE_HOST_SNAPSHOT.json": "60a89ff00deeca1a8f6a255b83a82cb0109ea1aac45288fd37d89b3972e998cd",
+      "research/referee_exec_fix_20261208/QUIET_HOST_CAMPAIGN_20261209/AF5_S8_PAIRED_IDLE_HOST.json": "913ae3d74811120e77ce3e32e88cdaa4cebf33765a3e6e4537176ff2b9e3bf4b",
+      "research/referee_exec_fix_20261208/QUIET_HOST_CAMPAIGN_20261209/ADV_R2_MASS_9ARM_IDLE_HOST.json": "78564d031ae967f7327bfd7409765a24f9130a00e13fdc0c1c698d741cd2ab45",
+      "research/referee_exec_fix_20261208/QUIET_HOST_CAMPAIGN_20261209/AF3_RL_N13_IDLE_HOST.json": "dcc5498997fc0f6e6d9515d9e9407c8731c4bd2c86dbac1139c8bc577312c7bf",
+      "research/referee_exec_fix_20261208/QUIET_HOST_CAMPAIGN_20261209/AF3_RL_N15_IDLE_HOST.json": "8dc97fc8b734894bc7623fe2cd9949f3855540e5a78f15240d4eddc4fe40a3a6",
+      "research/referee_exec_fix_20261208/QUIET_HOST_CAMPAIGN_20261209/AF3_RL_N1_IDLE_HOST.json": "9e4f1f84033e193a87598885c1d5f2a6f27c43375ba26fecab5bf8ad0a784ae4",
+      "research/referee_exec_fix_20261208/QUIET_HOST_CAMPAIGN_20261209/R2_MODEL_COST_IDLE_HOST_META.json": "d6a6a58078787cdaf6e4d3162028557028dbc9a19401ade223f6fd79c1c3c06b",
+      "research/referee_exec_fix_20261208/QUIET_HOST_CAMPAIGN_20261209/IDLE_HOST_CAMPAIGN_SUMMARY.json": "318e13d32f12fbc5ddab7c526d9597ff705f144958ae262159c76e67c67f2826",
+      "research/referee_exec_fix_20261208/QUIET_HOST_CAMPAIGN_20261209/IDLE_HOST_CAMPAIGN_REPORT_KO.md": "c4d76d125eb17a9915266a140dfa0428158d58fe289c30a5c683314fe017495d",
+      "research/referee_exec_fix_20261208/QUIET_HOST_CAMPAIGN_20261209/r2_model_cost/MODEL_PARITY_R2.json": "e16012bcf83ca352d9a20c66bd486de17768109987750704fc4664e640f7ff47",
+      "research/referee_exec_fix_20261208/QUIET_HOST_CAMPAIGN_20261209/r2_model_cost/MODEL_COST_TABLE.json": "7e34d9d2f761ed108799aa7bffc681ac14c01906917356d68c0689d2b1ebdb70"
     }
   }
 }

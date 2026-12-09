@@ -1,0 +1,5260 @@
+{
+  "schema": "vigilode.quiet-campaign-20261209.af3-rl-n1.v1",
+  "unit": "VIGILODE-REFEREE-EXEC-FIX-20261208",
+  "timestamp_kst": "2026-12-09T18:55:12+09:00",
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "verdict": "NUMBERS_REPORTED_PROVISIONAL_THRESHOLD",
+  "cells_configured": 14,
+  "cells_recorded": 14,
+  "q8_quotable_cells": 1,
+  "within_5pct_of_frozen_median_cells": 5,
+  "strict_r1_quiet_cells": 0,
+  "ccd0_sibling_idle_cells": 12,
+  "cells": [
+    {
+      "case_id": "C1_imex6_noncommuting_band_n256",
+      "rtol": 1e-06,
+      "reference_status": "REFERENCE_AGREED",
+      "wall_s": 0.37,
+      "anchor_arm": "vigilode_rodas5p_banded_unhoisted",
+      "candidate_arm": "vigilode_rodas5p_banded",
+      "same_process_min_speedup_anchor_over_cand": 2.139088137611687,
+      "arm_rel_errors": {
+        "rodas_band": 3.980321117147412e-07,
+        "vigilode_rodas5p_banded": 5.402113638641737e-07,
+        "vigilode_rodas5p_banded_unhoisted": 5.402113638641737e-07,
+        "cvode_bdf_band": 3.835201376034547e-06
+      },
+      "frozen_anchor_range": {
+        "min": 0.00414974,
+        "max": 0.004374822,
+        "median": 0.004179145
+      },
+      "anchor_best_pass_median": 0.003972499,
+      "anchor_drift_vs_frozen_median_pct": -4.94,
+      "quotable_q8_inside_frozen_7rep_range": false,
+      "within_5pct_of_frozen_median": true,
+      "strict_r1_quiet_both_passes": false,
+      "ccd0_sibling_idle_both_passes": true,
+      "summary": {
+        "vigilode_rodas5p_banded": {
+          "min_of_passes_seconds": 0.001849029,
+          "pass_mins_seconds": [
+            0.001856403,
+            0.001849029
+          ],
+          "pass_medians_seconds": [
+            0.001890807,
+            0.001854389
+          ],
+          "pass_min_spread_pct": 0.39880391275636445,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 38,
+            "factorizations": 41,
+            "jac_evals": 38,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 366,
+            "output_clipped_steps": 0,
+            "rejected_steps": 3,
+            "rhs_evals": 363
+          },
+          "league": "L1_blackbox"
+        },
+        "vigilode_rodas5p_banded_unhoisted": {
+          "min_of_passes_seconds": 0.003955236,
+          "pass_mins_seconds": [
+            0.003955236,
+            0.003968231
+          ],
+          "pass_medians_seconds": [
+            0.003982357,
+            0.003972499
+          ],
+          "pass_min_spread_pct": 0.32855182345629996,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 38,
+            "factorizations": 41,
+            "jac_evals": 38,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 366,
+            "output_clipped_steps": 0,
+            "rejected_steps": 3,
+            "rhs_evals": 363
+          },
+          "league": "L2_structured"
+        },
+        "cvode_bdf_band": {
+          "min_of_passes_seconds": 0.0030285230022855103,
+          "pass_mins_seconds": [
+            0.0030285230022855103,
+            0.003038902999833226
+          ],
+          "pass_medians_seconds": [
+            0.0030342240061145276,
+            0.0030427300080191344
+          ],
+          "pass_min_spread_pct": 0.34274124845287673,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 139,
+            "rejected_steps": 0,
+            "rhs_evals": 160,
+            "jac_evals": 3,
+            "jvp_evals": 0,
+            "factorizations": 18,
+            "linear_solves": 157,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "rodas_band": {
+          "min_of_passes_seconds": 0.00166224199347198,
+          "pass_mins_seconds": [
+            0.00166224199347198,
+            0.001668063021497801
+          ],
+          "pass_medians_seconds": [
+            0.001672140002483502,
+            0.0016741139988880605
+          ],
+          "pass_min_spread_pct": 0.3501913709725427,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 71,
+            "rejected_steps": 0,
+            "rhs_evals": 426,
+            "jac_evals": 71,
+            "jvp_evals": 0,
+            "factorizations": 71,
+            "linear_solves": 426,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L2_structured"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:50:55+09:00",
+        "timestamp_utc": "2026-12-09T09:50:55+00:00",
+        "loadavg_start": "0.84 2.03 1.66 1/2425 314058",
+        "loadavg_end": "0.84 2.03 1.66 2/2425 314065",
+        "load_1m": 0.84,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 0.0,
+        "max_smt_sibling_busy_pct": 1.0,
+        "pinned_cpu_mhz": {
+          "2": 1731.1
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 0.0,
+          "1": 2.0,
+          "2": 0.0,
+          "3": 1.98,
+          "4": 0.0,
+          "5": 1.0,
+          "6": 0.0,
+          "7": 0.0,
+          "8": 1.0,
+          "9": 0.99,
+          "10": 0.0,
+          "11": 0.0,
+          "12": 0.0,
+          "13": 7.92,
+          "14": 1.0,
+          "15": 0.0,
+          "16": 0.0,
+          "17": 0.0,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 16,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 2,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 12,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 7,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 1,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.84 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:50:56+09:00",
+        "timestamp_utc": "2026-12-09T09:50:56+00:00",
+        "loadavg_start": "0.84 2.03 1.66 2/2425 314080",
+        "loadavg_end": "0.77 2.00 1.65 1/2425 314100",
+        "load_1m": 0.77,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 0.0,
+        "max_smt_sibling_busy_pct": 1.0,
+        "pinned_cpu_mhz": {
+          "2": 1731.1
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 2.0,
+          "1": 2.02,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 1.0,
+          "5": 3.96,
+          "6": 1.0,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 0.0,
+          "12": 0.0,
+          "13": 5.88,
+          "14": 1.0,
+          "15": 0.99,
+          "16": 1.0,
+          "17": 1.98,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 2,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 2,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 11,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 1,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.77 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 0.1877389760047663,
+          "load_start": {
+            "raw": "0.84 2.03 1.66 1/2425 314066",
+            "load_1m": 0.84,
+            "load_5m": 2.03,
+            "load_15m": 1.66,
+            "runnable_total": "1/2425"
+          },
+          "load_end": {
+            "raw": "0.84 2.03 1.66 1/2425 314073",
+            "load_1m": 0.84,
+            "load_5m": 2.03,
+            "load_15m": 1.66,
+            "runnable_total": "1/2425"
+          },
+          "pinned_core_busy_pct": 94.44444444444444,
+          "smt_sibling_busy_pct": 0.0,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 0.1850396340014413,
+          "load_start": {
+            "raw": "0.84 2.03 1.66 1/2425 314073",
+            "load_1m": 0.84,
+            "load_5m": 2.03,
+            "load_15m": 1.66,
+            "runnable_total": "1/2425"
+          },
+          "load_end": {
+            "raw": "0.84 2.03 1.66 2/2425 314080",
+            "load_1m": 0.84,
+            "load_5m": 2.03,
+            "load_15m": 1.66,
+            "runnable_total": "2/2425"
+          },
+          "pinned_core_busy_pct": 94.73684210526316,
+          "smt_sibling_busy_pct": 0.0,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    },
+    {
+      "case_id": "C2_imex6_noncommuting_band_n1024",
+      "rtol": 1e-06,
+      "reference_status": "REFERENCE_AGREED",
+      "wall_s": 1.07,
+      "anchor_arm": "vigilode_rodas5p_banded_unhoisted",
+      "candidate_arm": "vigilode_rodas5p_banded",
+      "same_process_min_speedup_anchor_over_cand": 2.146792276761083,
+      "arm_rel_errors": {
+        "cvode_bdf_band": 3.1532288170543765e-06,
+        "rodas_band": 3.6823777416206127e-07,
+        "vigilode_rodas5p_banded": 6.588837010435e-07,
+        "vigilode_rodas5p_banded_unhoisted": 6.588837010435e-07
+      },
+      "frozen_anchor_range": {
+        "min": 0.018232917,
+        "max": 0.01850685,
+        "median": 0.018331334
+      },
+      "anchor_best_pass_median": 0.018041844,
+      "anchor_drift_vs_frozen_median_pct": -1.58,
+      "quotable_q8_inside_frozen_7rep_range": false,
+      "within_5pct_of_frozen_median": true,
+      "strict_r1_quiet_both_passes": false,
+      "ccd0_sibling_idle_both_passes": true,
+      "summary": {
+        "vigilode_rodas5p_banded": {
+          "min_of_passes_seconds": 0.008384358,
+          "pass_mins_seconds": [
+            0.008384358,
+            0.008399887
+          ],
+          "pass_medians_seconds": [
+            0.009108585,
+            0.009093687
+          ],
+          "pass_min_spread_pct": 0.18521394243900652,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 41,
+            "factorizations": 48,
+            "jac_evals": 41,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 425,
+            "output_clipped_steps": 0,
+            "rejected_steps": 7,
+            "rhs_evals": 418
+          },
+          "league": "L1_blackbox"
+        },
+        "vigilode_rodas5p_banded_unhoisted": {
+          "min_of_passes_seconds": 0.017999475,
+          "pass_mins_seconds": [
+            0.017999475,
+            0.018001679
+          ],
+          "pass_medians_seconds": [
+            0.018062893,
+            0.018041844
+          ],
+          "pass_min_spread_pct": 0.012244801584483475,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 41,
+            "factorizations": 48,
+            "jac_evals": 41,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 425,
+            "output_clipped_steps": 0,
+            "rejected_steps": 7,
+            "rhs_evals": 418
+          },
+          "league": "L2_structured"
+        },
+        "cvode_bdf_band": {
+          "min_of_passes_seconds": 0.012668156996369362,
+          "pass_mins_seconds": [
+            0.012668156996369362,
+            0.012695158016867936
+          ],
+          "pass_medians_seconds": [
+            0.012697330996161327,
+            0.012705386994639412
+          ],
+          "pass_min_spread_pct": 0.21314087365914516,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 150,
+            "rejected_steps": 0,
+            "rhs_evals": 172,
+            "jac_evals": 3,
+            "jvp_evals": 0,
+            "factorizations": 22,
+            "linear_solves": 169,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "rodas_band": {
+          "min_of_passes_seconds": 0.006682031002128497,
+          "pass_mins_seconds": [
+            0.006763562007108703,
+            0.006682031002128497
+          ],
+          "pass_medians_seconds": [
+            0.006768170977011323,
+            0.006686339009320363
+          ],
+          "pass_min_spread_pct": 1.2201530485901004,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 74,
+            "rejected_steps": 0,
+            "rhs_evals": 444,
+            "jac_evals": 74,
+            "jvp_evals": 0,
+            "factorizations": 74,
+            "linear_solves": 444,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L2_structured"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:51:00+09:00",
+        "timestamp_utc": "2026-12-09T09:51:00+00:00",
+        "loadavg_start": "0.77 2.00 1.65 1/2418 314136",
+        "loadavg_end": "0.77 2.00 1.65 1/2418 314157",
+        "load_1m": 0.77,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 0.0,
+        "max_smt_sibling_busy_pct": 0.0,
+        "pinned_cpu_mhz": {
+          "2": 1731.1
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 1.0,
+          "1": 4.95,
+          "2": 0.0,
+          "3": 0.99,
+          "4": 0.0,
+          "5": 2.97,
+          "6": 2.0,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 0.0,
+          "12": 0.0,
+          "13": 7.0,
+          "14": 0.0,
+          "15": 0.0,
+          "16": 0.0,
+          "17": 0.0,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 2,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 6,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 4,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 1,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.77 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:51:03+09:00",
+        "timestamp_utc": "2026-12-09T09:51:03+00:00",
+        "loadavg_start": "0.87 2.00 1.65 1/2418 314179",
+        "loadavg_end": "0.87 2.00 1.65 1/2417 314200",
+        "load_1m": 0.87,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 0.99,
+        "max_smt_sibling_busy_pct": 1.0,
+        "pinned_cpu_mhz": {
+          "2": 1731.1
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 7.0,
+          "1": 3.0,
+          "2": 0.99,
+          "3": 0.0,
+          "4": 0.99,
+          "5": 0.99,
+          "6": 0.0,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 1.98,
+          "12": 0.0,
+          "13": 0.0,
+          "14": 1.0,
+          "15": 0.0,
+          "16": 0.0,
+          "17": 1.0,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 2,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 13,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 15,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 4,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 1,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.87 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 0.5342333739972673,
+          "load_start": {
+            "raw": "0.77 2.00 1.65 1/2418 314158",
+            "load_1m": 0.77,
+            "load_5m": 2.0,
+            "load_15m": 1.65,
+            "runnable_total": "1/2418"
+          },
+          "load_end": {
+            "raw": "0.77 2.00 1.65 2/2418 314172",
+            "load_1m": 0.77,
+            "load_5m": 2.0,
+            "load_15m": 1.65,
+            "runnable_total": "2/2418"
+          },
+          "pinned_core_busy_pct": 94.54545454545455,
+          "smt_sibling_busy_pct": 0.0,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 0.5384739059954882,
+          "load_start": {
+            "raw": "0.77 2.00 1.65 2/2418 314172",
+            "load_1m": 0.77,
+            "load_5m": 2.0,
+            "load_15m": 1.65,
+            "runnable_total": "2/2418"
+          },
+          "load_end": {
+            "raw": "0.87 2.00 1.65 1/2418 314179",
+            "load_1m": 0.87,
+            "load_5m": 2.0,
+            "load_15m": 1.65,
+            "runnable_total": "1/2418"
+          },
+          "pinned_core_busy_pct": 98.07692307692308,
+          "smt_sibling_busy_pct": 0.0,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    },
+    {
+      "case_id": "C3_periodic_burgers_react_n256",
+      "rtol": 1e-06,
+      "reference_status": "REFERENCE_AGREED",
+      "wall_s": 0.48,
+      "anchor_arm": "vigilode_rodas5p_dense",
+      "candidate_arm": "vigilode_reg_sparse_dense",
+      "same_process_min_speedup_anchor_over_cand": 6.032264384598439,
+      "arm_rel_errors": {
+        "vigilode_reg_sparse_dense": 1.6223256101814449e-06,
+        "vigilode_rodas5p_dense": 1.6223256023945984e-06,
+        "cvode_bdf_klu": 7.555156217698122e-05
+      },
+      "frozen_anchor_range": {
+        "min": 0.017217054,
+        "max": 0.017401831,
+        "median": 0.017267127
+      },
+      "anchor_best_pass_median": 0.017137411,
+      "anchor_drift_vs_frozen_median_pct": -0.75,
+      "quotable_q8_inside_frozen_7rep_range": false,
+      "within_5pct_of_frozen_median": true,
+      "strict_r1_quiet_both_passes": false,
+      "ccd0_sibling_idle_both_passes": true,
+      "summary": {
+        "vigilode_reg_sparse_dense": {
+          "min_of_passes_seconds": 0.002832752,
+          "pass_mins_seconds": [
+            0.002832752,
+            0.002868298
+          ],
+          "pass_medians_seconds": [
+            0.002853881,
+            0.002871674
+          ],
+          "pass_min_spread_pct": 1.2548221658655616,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 40,
+            "factorizations": 48,
+            "jac_evals": 40,
+            "jvp_evals": 160,
+            "linear_iters": null,
+            "linear_solves": 424,
+            "output_clipped_steps": 0,
+            "rejected_steps": 8,
+            "rhs_evals": 416
+          },
+          "league": "L2_structured"
+        },
+        "vigilode_rodas5p_dense": {
+          "min_of_passes_seconds": 0.017087909,
+          "pass_mins_seconds": [
+            0.017218422,
+            0.017087909
+          ],
+          "pass_medians_seconds": [
+            0.017246414,
+            0.017137411
+          ],
+          "pass_min_spread_pct": 0.7637739643861765,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 40,
+            "factorizations": 48,
+            "jac_evals": 40,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 424,
+            "output_clipped_steps": 0,
+            "rejected_steps": 8,
+            "rhs_evals": 416
+          },
+          "league": "L1_blackbox"
+        },
+        "cvode_bdf_klu": {
+          "min_of_passes_seconds": 0.0020062040130142123,
+          "pass_mins_seconds": [
+            0.0022566000116057694,
+            0.0020062040130142123
+          ],
+          "pass_medians_seconds": [
+            0.0022651760082226247,
+            0.002007385017350316
+          ],
+          "pass_min_spread_pct": 12.48108352726056,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 81,
+            "rejected_steps": 6,
+            "rhs_evals": 113,
+            "jac_evals": 2,
+            "jvp_evals": 0,
+            "factorizations": 17,
+            "linear_solves": 110,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:51:13+09:00",
+        "timestamp_utc": "2026-12-09T09:51:13+00:00",
+        "loadavg_start": "0.74 1.93 1.63 1/2409 314319",
+        "loadavg_end": "0.74 1.93 1.63 3/2410 314340",
+        "load_1m": 0.74,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 1.0,
+        "max_smt_sibling_busy_pct": 1.0,
+        "pinned_cpu_mhz": {
+          "2": 3906.9
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 2.0,
+          "1": 2.02,
+          "2": 1.0,
+          "3": 2.97,
+          "4": 0.0,
+          "5": 12.12,
+          "6": 0.0,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 3.0,
+          "12": 0.99,
+          "13": 0.0,
+          "14": 1.0,
+          "15": 0.99,
+          "16": 0.0,
+          "17": 0.0,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 16,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 2,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 11,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 3,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.74 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:51:14+09:00",
+        "timestamp_utc": "2026-12-09T09:51:14+00:00",
+        "loadavg_start": "0.74 1.93 1.63 1/2410 314358",
+        "loadavg_end": "0.74 1.93 1.63 1/2410 314379",
+        "load_1m": 0.74,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 0.0,
+        "max_smt_sibling_busy_pct": 0.0,
+        "pinned_cpu_mhz": {
+          "2": 3847.6
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 3.0,
+          "1": 3.0,
+          "2": 0.0,
+          "3": 1.0,
+          "4": 0.0,
+          "5": 1.0,
+          "6": 0.0,
+          "7": 0.0,
+          "8": 0.99,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 0.0,
+          "12": 0.0,
+          "13": 0.99,
+          "14": 0.0,
+          "15": 0.0,
+          "16": 1.98,
+          "17": 10.0,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 16,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 2,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 2,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 4,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 1,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.74 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 0.24401893498725258,
+          "load_start": {
+            "raw": "0.74 1.93 1.63 1/2410 314341",
+            "load_1m": 0.74,
+            "load_5m": 1.93,
+            "load_15m": 1.63,
+            "runnable_total": "1/2410"
+          },
+          "load_end": {
+            "raw": "0.74 1.93 1.63 1/2410 314346",
+            "load_1m": 0.74,
+            "load_5m": 1.93,
+            "load_15m": 1.63,
+            "runnable_total": "1/2410"
+          },
+          "pinned_core_busy_pct": 92.0,
+          "smt_sibling_busy_pct": 4.0,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 0.23451554900384508,
+          "load_start": {
+            "raw": "0.74 1.93 1.63 1/2410 314346",
+            "load_1m": 0.74,
+            "load_5m": 1.93,
+            "load_15m": 1.63,
+            "runnable_total": "1/2410"
+          },
+          "load_end": {
+            "raw": "0.74 1.93 1.63 1/2410 314358",
+            "load_1m": 0.74,
+            "load_5m": 1.93,
+            "load_15m": 1.63,
+            "runnable_total": "1/2410"
+          },
+          "pinned_core_busy_pct": 95.65217391304348,
+          "smt_sibling_busy_pct": 0.0,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    },
+    {
+      "case_id": "D7_adr_2d_mf_n4096",
+      "rtol": 0.0001,
+      "reference_status": "REFERENCE_AGREED",
+      "wall_s": 55.24,
+      "anchor_arm": "vigilode_rodas5p_mf",
+      "candidate_arm": "vigilode_reg_mf_column_tested_fast",
+      "same_process_min_speedup_anchor_over_cand": 4.218048254213373,
+      "arm_rel_errors": {
+        "cvode_bdf_spgmr": 6.352268177804532e-05,
+        "julia_fbdf_gmres": 4.767516278498912e-05,
+        "vigilode_reg_mf_column_tested_fast": 1.7516459588584694e-05,
+        "vigilode_rodas5p_mf": 1.751646554132395e-05
+      },
+      "frozen_anchor_range": {
+        "min": 0.546659674,
+        "max": 0.54910831,
+        "median": 0.548541996
+      },
+      "anchor_best_pass_median": 0.682706554,
+      "anchor_drift_vs_frozen_median_pct": 24.46,
+      "quotable_q8_inside_frozen_7rep_range": false,
+      "within_5pct_of_frozen_median": false,
+      "strict_r1_quiet_both_passes": false,
+      "ccd0_sibling_idle_both_passes": false,
+      "summary": {
+        "vigilode_reg_mf_column_tested_fast": {
+          "min_of_passes_seconds": 0.161678607,
+          "pass_mins_seconds": [
+            0.161678607,
+            0.163016869
+          ],
+          "pass_medians_seconds": [
+            0.161793271,
+            0.163360183
+          ],
+          "pass_min_spread_pct": 0.8277297935898265,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 11,
+            "factorizations": 0,
+            "jac_evals": 0,
+            "jvp_evals": 2072,
+            "linear_iters": 1893,
+            "linear_solves": 88,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 88
+          },
+          "league": "L2_structured"
+        },
+        "vigilode_rodas5p_mf": {
+          "min_of_passes_seconds": 0.681968166,
+          "pass_mins_seconds": [
+            0.681968166,
+            0.684859162
+          ],
+          "pass_medians_seconds": [
+            0.682706554,
+            0.686709377
+          ],
+          "pass_min_spread_pct": 0.423919494212869,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 11,
+            "factorizations": 0,
+            "jac_evals": 0,
+            "jvp_evals": 3819,
+            "linear_iters": 3640,
+            "linear_solves": 88,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 88
+          },
+          "league": "L1_blackbox"
+        },
+        "cvode_bdf_spgmr": {
+          "min_of_passes_seconds": 0.026845212996704504,
+          "pass_mins_seconds": [
+            0.026845212996704504,
+            0.027518750983290374
+          ],
+          "pass_medians_seconds": [
+            0.026913177978713065,
+            0.027983287000097334
+          ],
+          "pass_min_spread_pct": 2.5089686815617864,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 42,
+            "rejected_steps": 0,
+            "rhs_evals": 59,
+            "jac_evals": 0,
+            "jvp_evals": 120,
+            "factorizations": 0,
+            "linear_solves": 56,
+            "linear_iters": 120,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_fbdf_gmres": {
+          "min_of_passes_seconds": 0.011486387,
+          "pass_mins_seconds": [
+            0.011486387,
+            0.01197927
+          ],
+          "pass_medians_seconds": [
+            0.012451254,
+            0.015831758
+          ],
+          "pass_min_spread_pct": 4.291018577033836,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 557,
+            "linear_iters": 489,
+            "rejected_steps": 1,
+            "factorizations": 21,
+            "jac_evals": 0,
+            "output_clipped_steps": 0,
+            "accepted_steps": 49,
+            "jvp_evals": 489,
+            "linear_solves": 65
+          },
+          "league": "L2_structured"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:51:18+09:00",
+        "timestamp_utc": "2026-12-09T09:51:18+00:00",
+        "loadavg_start": "0.68 1.90 1.62 1/2410 314415",
+        "loadavg_end": "0.68 1.90 1.62 2/2417 314443",
+        "load_1m": 0.68,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 1.0,
+        "max_smt_sibling_busy_pct": 0.0,
+        "pinned_cpu_mhz": {
+          "2": 3897.7
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 2.0,
+          "1": 3.03,
+          "2": 1.0,
+          "3": 1.0,
+          "4": 1.0,
+          "5": 2.0,
+          "6": 0.0,
+          "7": 1.0,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.99,
+          "11": 0.0,
+          "12": 0.0,
+          "13": 0.0,
+          "14": 0.0,
+          "15": 1.0,
+          "16": 0.0,
+          "17": 15.0,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 16,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 2,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 15,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 12,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 13,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 1,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.68 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:52:15+09:00",
+        "timestamp_utc": "2026-12-09T09:52:15+00:00",
+        "loadavg_start": "1.32 1.88 1.63 1/2411 315264",
+        "loadavg_end": "1.32 1.88 1.63 1/2410 315271",
+        "load_1m": 1.32,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 1.0,
+        "max_smt_sibling_busy_pct": 1.0,
+        "pinned_cpu_mhz": {
+          "2": 4077.6
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 1.0,
+          "1": 8.0,
+          "2": 1.0,
+          "3": 4.0,
+          "4": 0.99,
+          "5": 2.02,
+          "6": 0.0,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 0.0,
+          "12": 0.0,
+          "13": 1.0,
+          "14": 1.0,
+          "15": 2.0,
+          "16": 1.0,
+          "17": 1.0,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 7,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 13,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 5,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=1.32 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 26.979255818005186,
+          "load_start": {
+            "raw": "0.68 1.90 1.62 1/2417 314444",
+            "load_1m": 0.68,
+            "load_5m": 1.9,
+            "load_15m": 1.62,
+            "runnable_total": "1/2417"
+          },
+          "load_end": {
+            "raw": "1.30 1.94 1.64 1/2410 314838",
+            "load_1m": 1.3,
+            "load_5m": 1.94,
+            "load_15m": 1.64,
+            "runnable_total": "1/2410"
+          },
+          "pinned_core_busy_pct": 99.77761304670126,
+          "smt_sibling_busy_pct": 0.1111934766493699,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 28.25874651200138,
+          "load_start": {
+            "raw": "1.30 1.94 1.64 2/2410 314838",
+            "load_1m": 1.3,
+            "load_5m": 1.94,
+            "load_15m": 1.64,
+            "runnable_total": "2/2410"
+          },
+          "load_end": {
+            "raw": "1.32 1.88 1.63 3/2411 315264",
+            "load_1m": 1.32,
+            "load_5m": 1.88,
+            "load_15m": 1.63,
+            "runnable_total": "3/2411"
+          },
+          "pinned_core_busy_pct": 99.92917847025495,
+          "smt_sibling_busy_pct": 6.7092651757188495,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    },
+    {
+      "case_id": "D7_adr_2d_mf_n4096",
+      "rtol": 1e-06,
+      "reference_status": "REFERENCE_AGREED",
+      "wall_s": 65.85,
+      "anchor_arm": "vigilode_rodas5p_mf",
+      "candidate_arm": "vigilode_reg_mf_column_tested_fast",
+      "same_process_min_speedup_anchor_over_cand": 6.686676081893773,
+      "arm_rel_errors": {
+        "julia_fbdf_gmres": 1.655046010673232e-07,
+        "vigilode_reg_mf_column_tested_fast": 2.1712963566224534e-07,
+        "vigilode_rodas5p_mf": 2.1713775982320276e-07,
+        "cvode_bdf_spgmr": 1.0832051723655328e-06
+      },
+      "frozen_anchor_range": {
+        "min": 1.010290357,
+        "max": 1.012507515,
+        "median": 1.011876815
+      },
+      "anchor_best_pass_median": 1.261299726,
+      "anchor_drift_vs_frozen_median_pct": 24.65,
+      "quotable_q8_inside_frozen_7rep_range": false,
+      "within_5pct_of_frozen_median": false,
+      "strict_r1_quiet_both_passes": false,
+      "ccd0_sibling_idle_both_passes": true,
+      "summary": {
+        "vigilode_reg_mf_column_tested_fast": {
+          "min_of_passes_seconds": 0.188324011,
+          "pass_mins_seconds": [
+            0.188324011,
+            0.190205449
+          ],
+          "pass_medians_seconds": [
+            0.188483998,
+            0.190785415
+          ],
+          "pass_min_spread_pct": 0.9990430800669305,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 21,
+            "factorizations": 0,
+            "jac_evals": 0,
+            "jvp_evals": 2850,
+            "linear_iters": 2514,
+            "linear_solves": 168,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 168
+          },
+          "league": "L2_structured"
+        },
+        "vigilode_rodas5p_mf": {
+          "min_of_passes_seconds": 1.25926166,
+          "pass_mins_seconds": [
+            1.26321049,
+            1.25926166
+          ],
+          "pass_medians_seconds": [
+            1.264389373,
+            1.261299726
+          ],
+          "pass_min_spread_pct": 0.3135829609868473,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 21,
+            "factorizations": 0,
+            "jac_evals": 0,
+            "jvp_evals": 7056,
+            "linear_iters": 6720,
+            "linear_solves": 168,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 168
+          },
+          "league": "L1_blackbox"
+        },
+        "cvode_bdf_spgmr": {
+          "min_of_passes_seconds": 0.048066682007629424,
+          "pass_mins_seconds": [
+            0.04834011901402846,
+            0.048066682007629424
+          ],
+          "pass_medians_seconds": [
+            0.048880507005378604,
+            0.048170305002713576
+          ],
+          "pass_min_spread_pct": 0.5688701507535593,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 84,
+            "rejected_steps": 3,
+            "rhs_evals": 127,
+            "jac_evals": 0,
+            "jvp_evals": 181,
+            "factorizations": 0,
+            "linear_solves": 124,
+            "linear_iters": 181,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "julia_fbdf_gmres": {
+          "min_of_passes_seconds": 0.02099293,
+          "pass_mins_seconds": [
+            0.02099293,
+            0.021185923
+          ],
+          "pass_medians_seconds": [
+            0.023322307,
+            0.022557686
+          ],
+          "pass_min_spread_pct": 0.9193237913907155,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "rhs_evals": 969,
+            "linear_iters": 866,
+            "rejected_steps": 0,
+            "factorizations": 22,
+            "jac_evals": 0,
+            "output_clipped_steps": 0,
+            "accepted_steps": 91,
+            "jvp_evals": 866,
+            "linear_solves": 100
+          },
+          "league": "L2_structured"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:52:56+09:00",
+        "timestamp_utc": "2026-12-09T09:52:56+00:00",
+        "loadavg_start": "0.81 1.68 1.57 7/2424 315871",
+        "loadavg_end": "0.81 1.68 1.57 1/2424 315892",
+        "load_1m": 0.81,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 0.0,
+        "max_smt_sibling_busy_pct": 0.0,
+        "pinned_cpu_mhz": {
+          "2": 1731.1
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 1.0,
+          "1": 9.0,
+          "2": 0.0,
+          "3": 1.01,
+          "4": 1.0,
+          "5": 10.1,
+          "6": 1.01,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 0.0,
+          "12": 0.0,
+          "13": 2.0,
+          "14": 0.0,
+          "15": 2.0,
+          "16": 1.0,
+          "17": 3.0,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 0,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 0,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 1,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.81 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:54:03+09:00",
+        "timestamp_utc": "2026-12-09T09:54:03+00:00",
+        "loadavg_start": "1.05 1.56 1.54 2/2417 316851",
+        "loadavg_end": "1.05 1.56 1.54 1/2417 316873",
+        "load_1m": 1.05,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 2.97,
+        "max_smt_sibling_busy_pct": 1.0,
+        "pinned_cpu_mhz": {
+          "2": 3850.5
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 3.03,
+          "1": 1.01,
+          "2": 2.97,
+          "3": 2.0,
+          "4": 0.0,
+          "5": 7.0,
+          "6": 1.0,
+          "7": 0.0,
+          "8": 1.0,
+          "9": 0.0,
+          "10": 2.0,
+          "11": 3.0,
+          "12": 0.0,
+          "13": 2.0,
+          "14": 1.0,
+          "15": 1.0,
+          "16": 0.0,
+          "17": 1.0,
+          "18": 0.0,
+          "19": 1.0,
+          "20": 1.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 12,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 13,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 5,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=1.05 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 32.93973853101488,
+          "load_start": {
+            "raw": "0.81 1.68 1.57 1/2424 315893",
+            "load_1m": 0.81,
+            "load_5m": 1.68,
+            "load_15m": 1.57,
+            "runnable_total": "1/2424"
+          },
+          "load_end": {
+            "raw": "0.96 1.62 1.56 1/2418 316375",
+            "load_1m": 0.96,
+            "load_5m": 1.62,
+            "load_15m": 1.56,
+            "runnable_total": "1/2418"
+          },
+          "pinned_core_busy_pct": 99.90895295902884,
+          "smt_sibling_busy_pct": 0.9720534629404617,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 32.90634713502368,
+          "load_start": {
+            "raw": "0.96 1.62 1.56 1/2418 316375",
+            "load_1m": 0.96,
+            "load_5m": 1.62,
+            "load_15m": 1.56,
+            "runnable_total": "1/2418"
+          },
+          "load_end": {
+            "raw": "1.05 1.56 1.54 2/2417 316851",
+            "load_1m": 1.05,
+            "load_5m": 1.56,
+            "load_15m": 1.54,
+            "runnable_total": "2/2417"
+          },
+          "pinned_core_busy_pct": 99.90881458966565,
+          "smt_sibling_busy_pct": 0.5168744299179082,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    },
+    {
+      "case_id": "E1_robertson_dae",
+      "rtol": 0.0001,
+      "reference_status": "REFERENCE_AGREED",
+      "wall_s": 0.28,
+      "anchor_arm": "vigilode_rodas5p_mass",
+      "candidate_arm": "vigilode_reg_mass_fast",
+      "same_process_min_speedup_anchor_over_cand": 8.064493046126747,
+      "arm_rel_errors": {
+        "vigilode_reg_mass_fast": 7.19312986297016e-06,
+        "vigilode_rodas5p_mass": 7.193130119431679e-06,
+        "radau5_mass": 1.2929329913258236e-05,
+        "rodas_mass": 1.3093319173984597e-05
+      },
+      "frozen_anchor_range": {
+        "min": 0.000501796,
+        "max": 0.000512296,
+        "median": 0.000505874
+      },
+      "anchor_best_pass_median": 0.00044999,
+      "anchor_drift_vs_frozen_median_pct": -11.05,
+      "quotable_q8_inside_frozen_7rep_range": false,
+      "within_5pct_of_frozen_median": false,
+      "strict_r1_quiet_both_passes": false,
+      "ccd0_sibling_idle_both_passes": true,
+      "summary": {
+        "vigilode_reg_mass_fast": {
+          "min_of_passes_seconds": 5.4502e-05,
+          "pass_mins_seconds": [
+            5.4502e-05,
+            5.5363e-05
+          ],
+          "pass_medians_seconds": [
+            5.6406e-05,
+            5.8749e-05
+          ],
+          "pass_min_spread_pct": 1.5797585409709687,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 50,
+            "factorizations": 52,
+            "jac_evals": 50,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 466,
+            "output_clipped_steps": 0,
+            "rejected_steps": 2,
+            "rhs_evals": 464
+          },
+          "league": "L2_structured"
+        },
+        "vigilode_rodas5p_mass": {
+          "min_of_passes_seconds": 0.000439531,
+          "pass_mins_seconds": [
+            0.000439531,
+            0.000441034
+          ],
+          "pass_medians_seconds": [
+            0.00044999,
+            0.000450872
+          ],
+          "pass_min_spread_pct": 0.3419554024630743,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 50,
+            "factorizations": 52,
+            "jac_evals": 52,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 466,
+            "output_clipped_steps": 0,
+            "rejected_steps": 2,
+            "rhs_evals": 466
+          },
+          "league": "L1_blackbox"
+        },
+        "radau5_mass": {
+          "min_of_passes_seconds": 0.000122969999210909,
+          "pass_mins_seconds": [
+            0.00012319997767917812,
+            0.000122969999210909
+          ],
+          "pass_medians_seconds": [
+            0.00012330999015830457,
+            0.00012312000035308301
+          ],
+          "pass_min_spread_pct": 0.1870199802755693,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 59,
+            "rejected_steps": 1,
+            "rhs_evals": 404,
+            "jac_evals": 55,
+            "jvp_evals": 0,
+            "factorizations": 59,
+            "linear_solves": 115,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "rodas_mass": {
+          "min_of_passes_seconds": 0.00012487301137298346,
+          "pass_mins_seconds": [
+            0.00012487301137298346,
+            0.00012544399942271411
+          ],
+          "pass_medians_seconds": [
+            0.00012497298303060234,
+            0.0001255650131497532
+          ],
+          "pass_min_spread_pct": 0.45725496923043935,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 68,
+            "rejected_steps": 0,
+            "rhs_evals": 408,
+            "jac_evals": 68,
+            "jvp_evals": 0,
+            "factorizations": 68,
+            "linear_solves": 408,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:54:20+09:00",
+        "timestamp_utc": "2026-12-09T09:54:20+00:00",
+        "loadavg_start": "0.81 1.49 1.51 1/2418 317094",
+        "loadavg_end": "0.81 1.49 1.51 2/2418 317115",
+        "load_1m": 0.81,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 1.01,
+        "max_smt_sibling_busy_pct": 0.0,
+        "pinned_cpu_mhz": {
+          "2": 1731.1
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 1.98,
+          "1": 5.0,
+          "2": 1.01,
+          "3": 0.0,
+          "4": 0.99,
+          "5": 8.08,
+          "6": 1.0,
+          "7": 0.99,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 1.01,
+          "12": 1.0,
+          "13": 1.01,
+          "14": 0.0,
+          "15": 1.01,
+          "16": 0.0,
+          "17": 1.98,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 1.0,
+          "21": 0.99,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 13,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 12,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 5,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.81 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:54:21+09:00",
+        "timestamp_utc": "2026-12-09T09:54:21+00:00",
+        "loadavg_start": "0.81 1.49 1.51 1/2418 317139",
+        "loadavg_end": "0.81 1.49 1.51 1/2418 317159",
+        "load_1m": 0.81,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 2.0,
+        "max_smt_sibling_busy_pct": 0.99,
+        "pinned_cpu_mhz": {
+          "2": 4863.9
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 0.0,
+          "1": 17.82,
+          "2": 2.0,
+          "3": 4.95,
+          "4": 0.0,
+          "5": 3.0,
+          "6": 0.0,
+          "7": 0.0,
+          "8": 1.0,
+          "9": 0.0,
+          "10": 1.0,
+          "11": 2.0,
+          "12": 0.0,
+          "13": 3.0,
+          "14": 0.99,
+          "15": 1.98,
+          "16": 1.0,
+          "17": 0.99,
+          "18": 0.99,
+          "19": 1.98,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.99,
+          "23": 1.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 14,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 12,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 20,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 5,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.81 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 0.1423691840027459,
+          "load_start": {
+            "raw": "0.81 1.49 1.51 1/2418 317116",
+            "load_1m": 0.81,
+            "load_5m": 1.49,
+            "load_15m": 1.51,
+            "runnable_total": "1/2418"
+          },
+          "load_end": {
+            "raw": "0.81 1.49 1.51 1/2418 317131",
+            "load_1m": 0.81,
+            "load_5m": 1.49,
+            "load_15m": 1.51,
+            "runnable_total": "1/2418"
+          },
+          "pinned_core_busy_pct": 92.3076923076923,
+          "smt_sibling_busy_pct": 0.0,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 0.1336355690145865,
+          "load_start": {
+            "raw": "0.81 1.49 1.51 1/2418 317131",
+            "load_1m": 0.81,
+            "load_5m": 1.49,
+            "load_15m": 1.51,
+            "runnable_total": "1/2418"
+          },
+          "load_end": {
+            "raw": "0.81 1.49 1.51 1/2418 317139",
+            "load_1m": 0.81,
+            "load_5m": 1.49,
+            "load_15m": 1.51,
+            "runnable_total": "1/2418"
+          },
+          "pinned_core_busy_pct": 92.85714285714286,
+          "smt_sibling_busy_pct": 0.0,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    },
+    {
+      "case_id": "E1_robertson_dae",
+      "rtol": 1e-06,
+      "reference_status": "REFERENCE_AGREED",
+      "wall_s": 0.29,
+      "anchor_arm": "vigilode_rodas5p_mass",
+      "candidate_arm": "vigilode_reg_mass_fast",
+      "same_process_min_speedup_anchor_over_cand": 8.434892937299068,
+      "arm_rel_errors": {
+        "vigilode_rodas5p_mass": 4.308377969941546e-07,
+        "radau5_mass": 7.394986158149042e-08,
+        "rodas_mass": 2.3494484385766512e-07,
+        "vigilode_reg_mass_fast": 4.3083773659802205e-07
+      },
+      "frozen_anchor_range": {
+        "min": 0.000909275,
+        "max": 0.000954781,
+        "median": 0.000916808
+      },
+      "anchor_best_pass_median": 0.000843797,
+      "anchor_drift_vs_frozen_median_pct": -7.96,
+      "quotable_q8_inside_frozen_7rep_range": false,
+      "within_5pct_of_frozen_median": false,
+      "strict_r1_quiet_both_passes": false,
+      "ccd0_sibling_idle_both_passes": true,
+      "summary": {
+        "vigilode_reg_mass_fast": {
+          "min_of_passes_seconds": 9.8914e-05,
+          "pass_mins_seconds": [
+            9.8914e-05,
+            9.9335e-05
+          ],
+          "pass_medians_seconds": [
+            0.000102,
+            0.000102361
+          ],
+          "pass_min_spread_pct": 0.42562225771882806,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 98,
+            "factorizations": 100,
+            "jac_evals": 98,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 898,
+            "output_clipped_steps": 0,
+            "rejected_steps": 2,
+            "rhs_evals": 896
+          },
+          "league": "L2_structured"
+        },
+        "vigilode_rodas5p_mass": {
+          "min_of_passes_seconds": 0.000834329,
+          "pass_mins_seconds": [
+            0.000834329,
+            0.000838988
+          ],
+          "pass_medians_seconds": [
+            0.000843797,
+            0.000851681
+          ],
+          "pass_min_spread_pct": 0.5584128083765595,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 98,
+            "factorizations": 100,
+            "jac_evals": 100,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 898,
+            "output_clipped_steps": 0,
+            "rejected_steps": 2,
+            "rhs_evals": 898
+          },
+          "league": "L1_blackbox"
+        },
+        "radau5_mass": {
+          "min_of_passes_seconds": 0.0002239079913124442,
+          "pass_mins_seconds": [
+            0.00022493000142276287,
+            0.0002239079913124442
+          ],
+          "pass_medians_seconds": [
+            0.000225349998800084,
+            0.00022433901904150844
+          ],
+          "pass_min_spread_pct": 0.4564419984870188,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 107,
+            "rejected_steps": 2,
+            "rhs_evals": 758,
+            "jac_evals": 100,
+            "jvp_evals": 0,
+            "factorizations": 109,
+            "linear_solves": 217,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "rodas_mass": {
+          "min_of_passes_seconds": 0.0003272010071668774,
+          "pass_mins_seconds": [
+            0.0003272420144639909,
+            0.0003272010071668774
+          ],
+          "pass_medians_seconds": [
+            0.00032800299231894314,
+            0.00032739201560616493
+          ],
+          "pass_min_spread_pct": 0.012532753938811519,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 182,
+            "rejected_steps": 1,
+            "rhs_evals": 1097,
+            "jac_evals": 182,
+            "jvp_evals": 0,
+            "factorizations": 183,
+            "linear_solves": 1098,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:54:25+09:00",
+        "timestamp_utc": "2026-12-09T09:54:25+00:00",
+        "loadavg_start": "0.75 1.46 1.51 1/2425 317203",
+        "loadavg_end": "0.75 1.46 1.51 1/2425 317223",
+        "load_1m": 0.75,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 2.0,
+        "max_smt_sibling_busy_pct": 0.99,
+        "pinned_cpu_mhz": {
+          "2": 3891.7
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 3.06,
+          "1": 10.1,
+          "2": 2.0,
+          "3": 1.01,
+          "4": 1.0,
+          "5": 5.94,
+          "6": 0.0,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 0.99,
+          "10": 0.0,
+          "11": 1.0,
+          "12": 1.0,
+          "13": 2.0,
+          "14": 0.99,
+          "15": 1.0,
+          "16": 0.0,
+          "17": 0.0,
+          "18": 1.0,
+          "19": 1.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 1.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 13,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 12,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 5,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.75 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:54:26+09:00",
+        "timestamp_utc": "2026-12-09T09:54:26+00:00",
+        "loadavg_start": "0.75 1.46 1.51 1/2425 317240",
+        "loadavg_end": "0.77 1.45 1.50 1/2425 317247",
+        "load_1m": 0.77,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 1.98,
+        "max_smt_sibling_busy_pct": 0.0,
+        "pinned_cpu_mhz": {
+          "2": 3752.6
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 2.0,
+          "1": 9.09,
+          "2": 1.98,
+          "3": 2.0,
+          "4": 0.0,
+          "5": 9.18,
+          "6": 0.99,
+          "7": 0.99,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 0.0,
+          "12": 3.03,
+          "13": 2.0,
+          "14": 0.0,
+          "15": 1.0,
+          "16": 0.99,
+          "17": 0.0,
+          "18": 0.99,
+          "19": 0.99,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 1.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 14,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 4,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 11,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 5,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.77 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 0.14796303797629662,
+          "load_start": {
+            "raw": "0.75 1.46 1.51 1/2425 317224",
+            "load_1m": 0.75,
+            "load_5m": 1.46,
+            "load_15m": 1.51,
+            "runnable_total": "1/2425"
+          },
+          "load_end": {
+            "raw": "0.75 1.46 1.51 1/2425 317232",
+            "load_1m": 0.75,
+            "load_5m": 1.46,
+            "load_15m": 1.51,
+            "runnable_total": "1/2425"
+          },
+          "pinned_core_busy_pct": 93.33333333333333,
+          "smt_sibling_busy_pct": 0.0,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 0.13836535802693106,
+          "load_start": {
+            "raw": "0.75 1.46 1.51 1/2425 317232",
+            "load_1m": 0.75,
+            "load_5m": 1.46,
+            "load_15m": 1.51,
+            "runnable_total": "1/2425"
+          },
+          "load_end": {
+            "raw": "0.75 1.46 1.51 1/2425 317240",
+            "load_1m": 0.75,
+            "load_5m": 1.46,
+            "load_15m": 1.51,
+            "runnable_total": "1/2425"
+          },
+          "pinned_core_busy_pct": 92.3076923076923,
+          "smt_sibling_busy_pct": 0.0,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    },
+    {
+      "case_id": "E1_robertson_dae",
+      "rtol": 1e-08,
+      "reference_status": "REFERENCE_AGREED",
+      "wall_s": 0.33,
+      "anchor_arm": "vigilode_rodas5p_mass",
+      "candidate_arm": "vigilode_reg_mass_fast",
+      "same_process_min_speedup_anchor_over_cand": 8.908360014545325,
+      "arm_rel_errors": {
+        "vigilode_rodas5p_mass": 2.771176288440813e-09,
+        "radau5_mass": 1.6996454577089537e-08,
+        "rodas_mass": 2.61266797085824e-09,
+        "vigilode_reg_mass_fast": 2.7721032136440726e-09
+      },
+      "frozen_anchor_range": {
+        "min": 0.002043192,
+        "max": 0.002071686,
+        "median": 0.002059463
+      },
+      "anchor_best_pass_median": 0.002055952,
+      "anchor_drift_vs_frozen_median_pct": -0.17,
+      "quotable_q8_inside_frozen_7rep_range": true,
+      "within_5pct_of_frozen_median": true,
+      "strict_r1_quiet_both_passes": false,
+      "ccd0_sibling_idle_both_passes": true,
+      "summary": {
+        "vigilode_reg_mass_fast": {
+          "min_of_passes_seconds": 0.000225502,
+          "pass_mins_seconds": [
+            0.000230561,
+            0.000225502
+          ],
+          "pass_medians_seconds": [
+            0.00023527,
+            0.000231302
+          ],
+          "pass_min_spread_pct": 2.243439082580196,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 235,
+            "factorizations": 239,
+            "jac_evals": 235,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 2147,
+            "output_clipped_steps": 0,
+            "rejected_steps": 4,
+            "rhs_evals": 2143
+          },
+          "league": "L2_structured"
+        },
+        "vigilode_rodas5p_mass": {
+          "min_of_passes_seconds": 0.002008853,
+          "pass_mins_seconds": [
+            0.002008853,
+            0.002055181
+          ],
+          "pass_medians_seconds": [
+            0.002055952,
+            0.002097839
+          ],
+          "pass_min_spread_pct": 2.306191642693616,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 235,
+            "factorizations": 239,
+            "jac_evals": 239,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 2147,
+            "output_clipped_steps": 0,
+            "rejected_steps": 4,
+            "rhs_evals": 2147
+          },
+          "league": "L1_blackbox"
+        },
+        "radau5_mass": {
+          "min_of_passes_seconds": 0.0004336400015745312,
+          "pass_mins_seconds": [
+            0.00043389099300839007,
+            0.0004336400015745312
+          ],
+          "pass_medians_seconds": [
+            0.00043458197615109384,
+            0.00043394099338911474
+          ],
+          "pass_min_spread_pct": 0.05788013858212587,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 212,
+            "rejected_steps": 2,
+            "rhs_evals": 1493,
+            "jac_evals": 190,
+            "jvp_evals": 0,
+            "factorizations": 204,
+            "linear_solves": 427,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "rodas_mass": {
+          "min_of_passes_seconds": 0.0009746509895194322,
+          "pass_mins_seconds": [
+            0.0009753619960974902,
+            0.0009746509895194322
+          ],
+          "pass_medians_seconds": [
+            0.0009765940194483846,
+            0.0009764040005393326
+          ],
+          "pass_min_spread_pct": 0.07294986469039322,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 549,
+            "rejected_steps": 1,
+            "rhs_evals": 3299,
+            "jac_evals": 549,
+            "jvp_evals": 0,
+            "factorizations": 550,
+            "linear_solves": 3300,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:54:30+09:00",
+        "timestamp_utc": "2026-12-09T09:54:30+00:00",
+        "loadavg_start": "0.77 1.45 1.50 2/2419 317298",
+        "loadavg_end": "0.77 1.45 1.50 1/2419 317305",
+        "load_1m": 0.77,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 2.0,
+        "max_smt_sibling_busy_pct": 0.0,
+        "pinned_cpu_mhz": {
+          "2": 3914.4
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 2.0,
+          "1": 4.04,
+          "2": 2.0,
+          "3": 4.0,
+          "4": 1.0,
+          "5": 4.0,
+          "6": 0.99,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 1.0,
+          "10": 0.0,
+          "11": 0.0,
+          "12": 1.0,
+          "13": 12.87,
+          "14": 0.0,
+          "15": 0.0,
+          "16": 0.0,
+          "17": 3.96,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.99
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 0,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 2,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 4,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 7,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.77 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:54:32+09:00",
+        "timestamp_utc": "2026-12-09T09:54:32+00:00",
+        "loadavg_start": "0.77 1.45 1.50 2/2420 317324",
+        "loadavg_end": "0.71 1.43 1.50 1/2419 317345",
+        "load_1m": 0.71,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 4.95,
+        "max_smt_sibling_busy_pct": 1.0,
+        "pinned_cpu_mhz": {
+          "2": 3912.4
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 1.01,
+          "1": 2.04,
+          "2": 4.95,
+          "3": 6.93,
+          "4": 1.98,
+          "5": 7.07,
+          "6": 0.99,
+          "7": 1.98,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 0.0,
+          "12": 2.0,
+          "13": 0.0,
+          "14": 1.0,
+          "15": 1.01,
+          "16": 0.0,
+          "17": 2.97,
+          "18": 1.0,
+          "19": 0.0,
+          "20": 1.01,
+          "21": 0.99,
+          "22": 1.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 2,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 2,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 3,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 12,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.71 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 0.16693639499135315,
+          "load_start": {
+            "raw": "0.77 1.45 1.50 1/2420 317308",
+            "load_1m": 0.77,
+            "load_5m": 1.45,
+            "load_15m": 1.5,
+            "runnable_total": "1/2420"
+          },
+          "load_end": {
+            "raw": "0.77 1.45 1.50 1/2420 317316",
+            "load_1m": 0.77,
+            "load_5m": 1.45,
+            "load_15m": 1.5,
+            "runnable_total": "1/2420"
+          },
+          "pinned_core_busy_pct": 88.23529411764706,
+          "smt_sibling_busy_pct": 0.0,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 0.16057423799065873,
+          "load_start": {
+            "raw": "0.77 1.45 1.50 1/2420 317316",
+            "load_1m": 0.77,
+            "load_5m": 1.45,
+            "load_15m": 1.5,
+            "runnable_total": "1/2420"
+          },
+          "load_end": {
+            "raw": "0.77 1.45 1.50 2/2420 317324",
+            "load_1m": 0.77,
+            "load_5m": 1.45,
+            "load_15m": 1.5,
+            "runnable_total": "2/2420"
+          },
+          "pinned_core_busy_pct": 93.75,
+          "smt_sibling_busy_pct": 0.0,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    },
+    {
+      "case_id": "E2_akzo_nobel_dae",
+      "rtol": 0.0001,
+      "reference_status": "REFERENCE_AGREED",
+      "wall_s": 0.27,
+      "anchor_arm": "vigilode_rodas5p_mass",
+      "candidate_arm": "vigilode_reg_mass_fast",
+      "same_process_min_speedup_anchor_over_cand": 5.834826235366887,
+      "arm_rel_errors": {
+        "radau5_mass": 3.1196124850897677e-06,
+        "rodas_mass": 3.131193121688747e-05,
+        "vigilode_reg_mass_fast": 2.898114888343073e-06,
+        "vigilode_rodas5p_mass": 2.8981148880585783e-06
+      },
+      "frozen_anchor_range": {
+        "min": 0.000331455,
+        "max": 0.00034486,
+        "median": 0.000342366
+      },
+      "anchor_best_pass_median": 0.000261439,
+      "anchor_drift_vs_frozen_median_pct": -23.64,
+      "quotable_q8_inside_frozen_7rep_range": false,
+      "within_5pct_of_frozen_median": false,
+      "strict_r1_quiet_both_passes": false,
+      "ccd0_sibling_idle_both_passes": true,
+      "summary": {
+        "vigilode_reg_mass_fast": {
+          "min_of_passes_seconds": 4.3651e-05,
+          "pass_mins_seconds": [
+            4.4172e-05,
+            4.3651e-05
+          ],
+          "pass_medians_seconds": [
+            4.6457e-05,
+            4.6988e-05
+          ],
+          "pass_min_spread_pct": 1.1935579940894916,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 24,
+            "factorizations": 24,
+            "jac_evals": 24,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 216,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 216
+          },
+          "league": "L2_structured"
+        },
+        "vigilode_rodas5p_mass": {
+          "min_of_passes_seconds": 0.000254696,
+          "pass_mins_seconds": [
+            0.000254696,
+            0.000264625
+          ],
+          "pass_medians_seconds": [
+            0.000261439,
+            0.000271878
+          ],
+          "pass_min_spread_pct": 3.8983729622765932,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 24,
+            "factorizations": 24,
+            "jac_evals": 24,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 216,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 216
+          },
+          "league": "L1_blackbox"
+        },
+        "radau5_mass": {
+          "min_of_passes_seconds": 8.308599353767931e-05,
+          "pass_mins_seconds": [
+            8.308599353767931e-05,
+            8.396600605919957e-05
+          ],
+          "pass_medians_seconds": [
+            8.317601168528199e-05,
+            8.419802179560065e-05
+          ],
+          "pass_min_spread_pct": 1.059158690954539,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 27,
+            "rejected_steps": 0,
+            "rhs_evals": 231,
+            "jac_evals": 22,
+            "jvp_evals": 0,
+            "factorizations": 29,
+            "linear_solves": 68,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "rodas_mass": {
+          "min_of_passes_seconds": 6.625399691984057e-05,
+          "pass_mins_seconds": [
+            6.632399163208902e-05,
+            6.625399691984057e-05
+          ],
+          "pass_medians_seconds": [
+            6.640399806201458e-05,
+            6.642402149736881e-05
+          ],
+          "pass_min_spread_pct": 0.10564602213075507,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 29,
+            "rejected_steps": 0,
+            "rhs_evals": 174,
+            "jac_evals": 29,
+            "jvp_evals": 0,
+            "factorizations": 29,
+            "linear_solves": 174,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:54:36+09:00",
+        "timestamp_utc": "2026-12-09T09:54:36+00:00",
+        "loadavg_start": "0.71 1.43 1.50 1/2411 317380",
+        "loadavg_end": "0.71 1.43 1.50 1/2411 317401",
+        "load_1m": 0.71,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 2.02,
+        "max_smt_sibling_busy_pct": 1.0,
+        "pinned_cpu_mhz": {
+          "2": 3908.3
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 1.01,
+          "1": 10.0,
+          "2": 2.02,
+          "3": 2.97,
+          "4": 1.98,
+          "5": 9.09,
+          "6": 0.0,
+          "7": 0.99,
+          "8": 0.99,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 1.0,
+          "12": 1.0,
+          "13": 0.99,
+          "14": 1.0,
+          "15": 1.0,
+          "16": 0.0,
+          "17": 2.02,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 2.0,
+          "23": 1.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 2,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 1,
+            "stat": "Rl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 5,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.71 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:54:37+09:00",
+        "timestamp_utc": "2026-12-09T09:54:37+00:00",
+        "loadavg_start": "0.71 1.43 1.50 3/2411 317425",
+        "loadavg_end": "0.65 1.41 1.49 2/2410 317445",
+        "load_1m": 0.65,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 2.97,
+        "max_smt_sibling_busy_pct": 0.99,
+        "pinned_cpu_mhz": {
+          "2": 3912.5
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 4.0,
+          "1": 4.0,
+          "2": 2.97,
+          "3": 2.0,
+          "4": 1.98,
+          "5": 4.0,
+          "6": 0.0,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 0.99,
+          "10": 0.99,
+          "11": 0.0,
+          "12": 2.0,
+          "13": 1.01,
+          "14": 0.99,
+          "15": 0.0,
+          "16": 0.99,
+          "17": 0.0,
+          "18": 0.99,
+          "19": 0.0,
+          "20": 1.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 3,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 4,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 4,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 5,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.65 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 0.13857194100273773,
+          "load_start": {
+            "raw": "0.71 1.43 1.50 1/2411 317409",
+            "load_1m": 0.71,
+            "load_5m": 1.43,
+            "load_15m": 1.5,
+            "runnable_total": "1/2411"
+          },
+          "load_end": {
+            "raw": "0.71 1.43 1.50 2/2411 317417",
+            "load_1m": 0.71,
+            "load_5m": 1.43,
+            "load_15m": 1.5,
+            "runnable_total": "2/2411"
+          },
+          "pinned_core_busy_pct": 92.85714285714286,
+          "smt_sibling_busy_pct": 0.0,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 0.13284135298454203,
+          "load_start": {
+            "raw": "0.71 1.43 1.50 2/2411 317417",
+            "load_1m": 0.71,
+            "load_5m": 1.43,
+            "load_15m": 1.5,
+            "runnable_total": "2/2411"
+          },
+          "load_end": {
+            "raw": "0.71 1.43 1.50 2/2411 317425",
+            "load_1m": 0.71,
+            "load_5m": 1.43,
+            "load_15m": 1.5,
+            "runnable_total": "2/2411"
+          },
+          "pinned_core_busy_pct": 92.3076923076923,
+          "smt_sibling_busy_pct": 0.0,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    },
+    {
+      "case_id": "E2_akzo_nobel_dae",
+      "rtol": 1e-06,
+      "reference_status": "REFERENCE_AGREED",
+      "wall_s": 0.28,
+      "anchor_arm": "vigilode_rodas5p_mass",
+      "candidate_arm": "vigilode_reg_mass_fast",
+      "same_process_min_speedup_anchor_over_cand": 6.352319213869829,
+      "arm_rel_errors": {
+        "vigilode_reg_mass_fast": 8.359569821786428e-08,
+        "vigilode_rodas5p_mass": 8.359569732968586e-08,
+        "radau5_mass": 1.821329915566161e-07,
+        "rodas_mass": 8.624849537758328e-07
+      },
+      "frozen_anchor_range": {
+        "min": 0.00068448,
+        "max": 0.000740466,
+        "median": 0.000696844
+      },
+      "anchor_best_pass_median": 0.000600692,
+      "anchor_drift_vs_frozen_median_pct": -13.8,
+      "quotable_q8_inside_frozen_7rep_range": false,
+      "within_5pct_of_frozen_median": false,
+      "strict_r1_quiet_both_passes": false,
+      "ccd0_sibling_idle_both_passes": true,
+      "summary": {
+        "vigilode_reg_mass_fast": {
+          "min_of_passes_seconds": 9.2402e-05,
+          "pass_mins_seconds": [
+            9.2402e-05,
+            9.3124e-05
+          ],
+          "pass_medians_seconds": [
+            9.3444e-05,
+            9.4066e-05
+          ],
+          "pass_min_spread_pct": 0.7813683686500265,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 56,
+            "factorizations": 56,
+            "jac_evals": 56,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 504,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 504
+          },
+          "league": "L2_structured"
+        },
+        "vigilode_rodas5p_mass": {
+          "min_of_passes_seconds": 0.000586967,
+          "pass_mins_seconds": [
+            0.000586967,
+            0.000622813
+          ],
+          "pass_medians_seconds": [
+            0.000600692,
+            0.000641429
+          ],
+          "pass_min_spread_pct": 6.106987275264192,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 56,
+            "factorizations": 56,
+            "jac_evals": 56,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 504,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 504
+          },
+          "league": "L1_blackbox"
+        },
+        "radau5_mass": {
+          "min_of_passes_seconds": 0.00013883999781683087,
+          "pass_mins_seconds": [
+            0.00013883999781683087,
+            0.00013883999781683087
+          ],
+          "pass_medians_seconds": [
+            0.00013902998762205243,
+            0.00013913001748733222
+          ],
+          "pass_min_spread_pct": 0.0,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 46,
+            "rejected_steps": 0,
+            "rhs_evals": 403,
+            "jac_evals": 39,
+            "jvp_evals": 0,
+            "factorizations": 46,
+            "linear_solves": 119,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "rodas_mass": {
+          "min_of_passes_seconds": 0.00017274299170821905,
+          "pass_mins_seconds": [
+            0.0001888230035547167,
+            0.00017274299170821905
+          ],
+          "pass_medians_seconds": [
+            0.00019044597866013646,
+            0.00017280300380662084
+          ],
+          "pass_min_spread_pct": 9.308633414001811,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 80,
+            "rejected_steps": 0,
+            "rhs_evals": 480,
+            "jac_evals": 80,
+            "jvp_evals": 0,
+            "factorizations": 80,
+            "linear_solves": 480,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:54:41+09:00",
+        "timestamp_utc": "2026-12-09T09:54:41+00:00",
+        "loadavg_start": "0.65 1.41 1.49 1/2410 317480",
+        "loadavg_end": "0.65 1.41 1.49 1/2409 317501",
+        "load_1m": 0.65,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 2.97,
+        "max_smt_sibling_busy_pct": 1.0,
+        "pinned_cpu_mhz": {
+          "2": 3776.3
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 1.01,
+          "1": 5.05,
+          "2": 2.97,
+          "3": 1.02,
+          "4": 1.0,
+          "5": 5.0,
+          "6": 0.0,
+          "7": 1.0,
+          "8": 0.99,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 0.0,
+          "12": 1.98,
+          "13": 7.92,
+          "14": 1.0,
+          "15": 1.0,
+          "16": 0.0,
+          "17": 0.0,
+          "18": 0.99,
+          "19": 0.99,
+          "20": 1.98,
+          "21": 0.0,
+          "22": 0.99,
+          "23": 1.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 21,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 4,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 11,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 5,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.65 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:54:43+09:00",
+        "timestamp_utc": "2026-12-09T09:54:43+00:00",
+        "loadavg_start": "0.68 1.40 1.48 1/2409 317518",
+        "loadavg_end": "0.68 1.40 1.48 2/2410 317526",
+        "load_1m": 0.68,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 0.0,
+        "max_smt_sibling_busy_pct": 1.0,
+        "pinned_cpu_mhz": {
+          "2": 1731.1
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 2.0,
+          "1": 3.0,
+          "2": 0.0,
+          "3": 1.0,
+          "4": 1.0,
+          "5": 3.0,
+          "6": 0.99,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 1.0,
+          "11": 0.0,
+          "12": 1.98,
+          "13": 8.82,
+          "14": 1.0,
+          "15": 2.97,
+          "16": 0.99,
+          "17": 0.99,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 13,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 4,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 13,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.68 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 0.14336510800058022,
+          "load_start": {
+            "raw": "0.65 1.41 1.49 2/2409 317502",
+            "load_1m": 0.65,
+            "load_5m": 1.41,
+            "load_15m": 1.49,
+            "runnable_total": "2/2409"
+          },
+          "load_end": {
+            "raw": "0.68 1.40 1.48 1/2409 317510",
+            "load_1m": 0.68,
+            "load_5m": 1.4,
+            "load_15m": 1.48,
+            "runnable_total": "1/2409"
+          },
+          "pinned_core_busy_pct": 91.66666666666667,
+          "smt_sibling_busy_pct": 0.0,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 0.1379784849996213,
+          "load_start": {
+            "raw": "0.68 1.40 1.48 1/2409 317510",
+            "load_1m": 0.68,
+            "load_5m": 1.4,
+            "load_15m": 1.48,
+            "runnable_total": "1/2409"
+          },
+          "load_end": {
+            "raw": "0.68 1.40 1.48 1/2409 317518",
+            "load_1m": 0.68,
+            "load_5m": 1.4,
+            "load_15m": 1.48,
+            "runnable_total": "1/2409"
+          },
+          "pinned_core_busy_pct": 93.33333333333333,
+          "smt_sibling_busy_pct": 0.0,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    },
+    {
+      "case_id": "E2_akzo_nobel_dae",
+      "rtol": 1e-08,
+      "reference_status": "REFERENCE_AGREED",
+      "wall_s": 0.32,
+      "anchor_arm": "vigilode_rodas5p_mass",
+      "candidate_arm": "vigilode_reg_mass_fast",
+      "same_process_min_speedup_anchor_over_cand": 6.766706498759077,
+      "arm_rel_errors": {
+        "rodas_mass": 6.3731020148727335e-09,
+        "vigilode_reg_mass_fast": 2.814305177789578e-10,
+        "vigilode_rodas5p_mass": 2.814303425718867e-10,
+        "radau5_mass": 1.04010179566294e-08
+      },
+      "frozen_anchor_range": {
+        "min": 0.001799293,
+        "max": 0.001857813,
+        "median": 0.001847755
+      },
+      "anchor_best_pass_median": 0.00177121,
+      "anchor_drift_vs_frozen_median_pct": -4.14,
+      "quotable_q8_inside_frozen_7rep_range": false,
+      "within_5pct_of_frozen_median": true,
+      "strict_r1_quiet_both_passes": false,
+      "ccd0_sibling_idle_both_passes": false,
+      "summary": {
+        "vigilode_reg_mass_fast": {
+          "min_of_passes_seconds": 0.000250217,
+          "pass_mins_seconds": [
+            0.000250217,
+            0.000253053
+          ],
+          "pass_medians_seconds": [
+            0.000253033,
+            0.000259004
+          ],
+          "pass_min_spread_pct": 1.1334161947429569,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 162,
+            "factorizations": 162,
+            "jac_evals": 162,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 1458,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 1458
+          },
+          "league": "L2_structured"
+        },
+        "vigilode_rodas5p_mass": {
+          "min_of_passes_seconds": 0.001693145,
+          "pass_mins_seconds": [
+            0.001749469,
+            0.001693145
+          ],
+          "pass_medians_seconds": [
+            0.001798601,
+            0.00177121
+          ],
+          "pass_min_spread_pct": 3.326590457403232,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 162,
+            "factorizations": 162,
+            "jac_evals": 162,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 1458,
+            "output_clipped_steps": 0,
+            "rejected_steps": 0,
+            "rhs_evals": 1458
+          },
+          "league": "L1_blackbox"
+        },
+        "radau5_mass": {
+          "min_of_passes_seconds": 0.00026082698605023324,
+          "pass_mins_seconds": [
+            0.00026082698605023324,
+            0.0002615580160636455
+          ],
+          "pass_medians_seconds": [
+            0.0002626710047479719,
+            0.0002667079970706254
+          ],
+          "pass_min_spread_pct": 0.2802739181564006,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 87,
+            "rejected_steps": 0,
+            "rhs_evals": 771,
+            "jac_evals": 80,
+            "jvp_evals": 0,
+            "factorizations": 86,
+            "linear_solves": 228,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "rodas_mass": {
+          "min_of_passes_seconds": 0.0006432519876398146,
+          "pass_mins_seconds": [
+            0.0006434420065488666,
+            0.0006432519876398146
+          ],
+          "pass_medians_seconds": [
+            0.0006476209964603186,
+            0.0006466890044976026
+          ],
+          "pass_min_spread_pct": 0.029540353190235985,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 305,
+            "rejected_steps": 0,
+            "rhs_evals": 1830,
+            "jac_evals": 305,
+            "jvp_evals": 0,
+            "factorizations": 305,
+            "linear_solves": 1830,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:54:47+09:00",
+        "timestamp_utc": "2026-12-09T09:54:47+00:00",
+        "loadavg_start": "0.68 1.40 1.48 1/2410 317575",
+        "loadavg_end": "0.62 1.38 1.48 1/2410 317582",
+        "load_1m": 0.62,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 0.0,
+        "max_smt_sibling_busy_pct": 1.01,
+        "pinned_cpu_mhz": {
+          "2": 3842.9
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 1.01,
+          "1": 7.0,
+          "2": 0.0,
+          "3": 2.97,
+          "4": 1.0,
+          "5": 5.0,
+          "6": 1.0,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.99,
+          "11": 0.0,
+          "12": 2.0,
+          "13": 1.01,
+          "14": 1.01,
+          "15": 0.0,
+          "16": 0.0,
+          "17": 1.98,
+          "18": 0.99,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 1.0,
+          "22": 0.0,
+          "23": 0.99
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 14,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 16,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 13,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 13,
+            "stat": "Rsl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.62 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:54:48+09:00",
+        "timestamp_utc": "2026-12-09T09:54:48+00:00",
+        "loadavg_start": "0.62 1.38 1.48 2/2410 317606",
+        "loadavg_end": "0.62 1.38 1.48 1/2417 317634",
+        "load_1m": 0.62,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 2.97,
+        "max_smt_sibling_busy_pct": 2.0,
+        "pinned_cpu_mhz": {
+          "2": 3892.7
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 2.02,
+          "1": 7.0,
+          "2": 2.97,
+          "3": 0.99,
+          "4": 1.0,
+          "5": 4.04,
+          "6": 0.0,
+          "7": 0.99,
+          "8": 0.99,
+          "9": 1.0,
+          "10": 0.0,
+          "11": 1.0,
+          "12": 1.98,
+          "13": 3.03,
+          "14": 2.0,
+          "15": 1.0,
+          "16": 1.0,
+          "17": 6.0,
+          "18": 1.0,
+          "19": 0.99,
+          "20": 1.98,
+          "21": 1.0,
+          "22": 1.0,
+          "23": 0.99
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 13,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 16,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 13,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.62 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 0.16152508300729096,
+          "load_start": {
+            "raw": "0.62 1.38 1.48 1/2410 317583",
+            "load_1m": 0.62,
+            "load_5m": 1.38,
+            "load_15m": 1.48,
+            "runnable_total": "1/2410"
+          },
+          "load_end": {
+            "raw": "0.62 1.38 1.48 2/2410 317591",
+            "load_1m": 0.62,
+            "load_5m": 1.38,
+            "load_15m": 1.48,
+            "runnable_total": "2/2410"
+          },
+          "pinned_core_busy_pct": 94.11764705882354,
+          "smt_sibling_busy_pct": 6.25,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 0.15777599698049016,
+          "load_start": {
+            "raw": "0.62 1.38 1.48 2/2410 317591",
+            "load_1m": 0.62,
+            "load_5m": 1.38,
+            "load_15m": 1.48,
+            "runnable_total": "2/2410"
+          },
+          "load_end": {
+            "raw": "0.62 1.38 1.48 2/2410 317606",
+            "load_1m": 0.62,
+            "load_5m": 1.38,
+            "load_15m": 1.48,
+            "runnable_total": "2/2410"
+          },
+          "pinned_core_busy_pct": 100.0,
+          "smt_sibling_busy_pct": 6.25,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    },
+    {
+      "case_id": "E3_transistor_amplifier_dae",
+      "rtol": 0.0001,
+      "reference_status": "REFERENCE_DISPUTED_QUARANTINED",
+      "wall_s": 0.91,
+      "anchor_arm": "vigilode_rodas5p_mass",
+      "candidate_arm": "vigilode_reg_mass_fast",
+      "same_process_min_speedup_anchor_over_cand": 6.065345400249532,
+      "arm_rel_errors": {
+        "rodas_mass": 0.00017414421996838256,
+        "vigilode_reg_mass_fast": 1.2415669166765397e-05,
+        "vigilode_rodas5p_mass": 1.2415862788624684e-05,
+        "radau5_mass": 8.23082986971535e-05
+      },
+      "frozen_anchor_range": {
+        "min": 0.020305163,
+        "max": 0.020866341,
+        "median": 0.02046265
+      },
+      "anchor_best_pass_median": 0.022011801,
+      "anchor_drift_vs_frozen_median_pct": 7.57,
+      "quotable_q8_inside_frozen_7rep_range": false,
+      "within_5pct_of_frozen_median": false,
+      "strict_r1_quiet_both_passes": false,
+      "ccd0_sibling_idle_both_passes": true,
+      "summary": {
+        "vigilode_reg_mass_fast": {
+          "min_of_passes_seconds": 0.003601141,
+          "pass_mins_seconds": [
+            0.003601141,
+            0.003619685
+          ],
+          "pass_medians_seconds": [
+            0.0036332,
+            0.003629864
+          ],
+          "pass_min_spread_pct": 0.5149479012346396,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 1424,
+            "factorizations": 1710,
+            "jac_evals": 1424,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 15269,
+            "output_clipped_steps": 0,
+            "rejected_steps": 286,
+            "rhs_evals": 14983
+          },
+          "league": "L2_structured"
+        },
+        "vigilode_rodas5p_mass": {
+          "min_of_passes_seconds": 0.021842164,
+          "pass_mins_seconds": [
+            0.021842164,
+            0.022020428
+          ],
+          "pass_medians_seconds": [
+            0.022011801,
+            0.022278881
+          ],
+          "pass_min_spread_pct": 0.816146238989877,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 1424,
+            "factorizations": 1710,
+            "jac_evals": 1710,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 15269,
+            "output_clipped_steps": 0,
+            "rejected_steps": 286,
+            "rhs_evals": 15269
+          },
+          "league": "L1_blackbox"
+        },
+        "radau5_mass": {
+          "min_of_passes_seconds": 0.002905241010012105,
+          "pass_mins_seconds": [
+            0.002905241010012105,
+            0.002912664000177756
+          ],
+          "pass_medians_seconds": [
+            0.002916521014412865,
+            0.0029216209950391203
+          ],
+          "pass_min_spread_pct": 0.25550342088899247,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 625,
+            "rejected_steps": 29,
+            "rhs_evals": 7591,
+            "jac_evals": 615,
+            "jvp_evals": 0,
+            "factorizations": 818,
+            "linear_solves": 2319,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "rodas_mass": {
+          "min_of_passes_seconds": 0.005519205995369703,
+          "pass_mins_seconds": [
+            0.0055233830062206835,
+            0.005519205995369703
+          ],
+          "pass_medians_seconds": [
+            0.005531829025130719,
+            0.005530397000256926
+          ],
+          "pass_min_spread_pct": 0.07568137254679659,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 1996,
+            "rejected_steps": 88,
+            "rhs_evals": 12416,
+            "jac_evals": 1996,
+            "jvp_evals": 0,
+            "factorizations": 2084,
+            "linear_solves": 12504,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:54:52+09:00",
+        "timestamp_utc": "2026-12-09T09:54:52+00:00",
+        "loadavg_start": "0.62 1.38 1.48 1/2417 317668",
+        "loadavg_end": "0.57 1.35 1.47 1/2417 317689",
+        "load_1m": 0.57,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 0.0,
+        "max_smt_sibling_busy_pct": 1.0,
+        "pinned_cpu_mhz": {
+          "2": 3759.0
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 0.0,
+          "1": 3.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 10.0,
+          "6": 1.0,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 1.0,
+          "12": 1.01,
+          "13": 4.0,
+          "14": 1.0,
+          "15": 1.98,
+          "16": 0.0,
+          "17": 1.0,
+          "18": 0.99,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 1.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 12,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 12,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 8,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 13,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.57 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:54:54+09:00",
+        "timestamp_utc": "2026-12-09T09:54:54+00:00",
+        "loadavg_start": "0.57 1.35 1.47 3/2417 317713",
+        "loadavg_end": "0.57 1.35 1.47 9/2424 317741",
+        "load_1m": 0.57,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 0.0,
+        "max_smt_sibling_busy_pct": 2.0,
+        "pinned_cpu_mhz": {
+          "2": 4007.0
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 2.97,
+          "1": 1.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 8.08,
+          "6": 1.0,
+          "7": 0.0,
+          "8": 1.0,
+          "9": 0.99,
+          "10": 0.99,
+          "11": 1.01,
+          "12": 2.0,
+          "13": 2.02,
+          "14": 2.0,
+          "15": 0.0,
+          "16": 1.0,
+          "17": 2.02,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 1.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 14,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 0,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 13,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.57 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 0.45313017300213687,
+          "load_start": {
+            "raw": "0.57 1.35 1.47 1/2417 317690",
+            "load_1m": 0.57,
+            "load_5m": 1.35,
+            "load_15m": 1.47,
+            "runnable_total": "1/2417"
+          },
+          "load_end": {
+            "raw": "0.57 1.35 1.47 2/2417 317698",
+            "load_1m": 0.57,
+            "load_5m": 1.35,
+            "load_15m": 1.47,
+            "runnable_total": "2/2417"
+          },
+          "pinned_core_busy_pct": 95.65217391304348,
+          "smt_sibling_busy_pct": 0.0,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 0.45696229801978916,
+          "load_start": {
+            "raw": "0.57 1.35 1.47 2/2417 317698",
+            "load_1m": 0.57,
+            "load_5m": 1.35,
+            "load_15m": 1.47,
+            "runnable_total": "2/2417"
+          },
+          "load_end": {
+            "raw": "0.57 1.35 1.47 3/2417 317713",
+            "load_1m": 0.57,
+            "load_5m": 1.35,
+            "load_15m": 1.47,
+            "runnable_total": "3/2417"
+          },
+          "pinned_core_busy_pct": 97.82608695652173,
+          "smt_sibling_busy_pct": 2.1739130434782608,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    },
+    {
+      "case_id": "E3_transistor_amplifier_dae",
+      "rtol": 1e-06,
+      "reference_status": "REFERENCE_DISPUTED_QUARANTINED",
+      "wall_s": 2.12,
+      "anchor_arm": "vigilode_rodas5p_mass",
+      "candidate_arm": "vigilode_reg_mass_fast",
+      "same_process_min_speedup_anchor_over_cand": 6.465950954507835,
+      "arm_rel_errors": {
+        "rodas_mass": 4.3320069490112205e-06,
+        "vigilode_reg_mass_fast": 1.9755683888789122e-07,
+        "vigilode_rodas5p_mass": 1.9762786392559425e-07,
+        "radau5_mass": 1.4516236638432526e-05
+      },
+      "frozen_anchor_range": {
+        "min": 0.05824334,
+        "max": 0.061482137,
+        "median": 0.059089926
+      },
+      "anchor_best_pass_median": 0.066472266,
+      "anchor_drift_vs_frozen_median_pct": 12.49,
+      "quotable_q8_inside_frozen_7rep_range": false,
+      "within_5pct_of_frozen_median": false,
+      "strict_r1_quiet_both_passes": false,
+      "ccd0_sibling_idle_both_passes": true,
+      "summary": {
+        "vigilode_reg_mass_fast": {
+          "min_of_passes_seconds": 0.010224222,
+          "pass_mins_seconds": [
+            0.010264957,
+            0.010224222
+          ],
+          "pass_medians_seconds": [
+            0.010333125,
+            0.010261081
+          ],
+          "pass_min_spread_pct": 0.39841662280024903,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 4439,
+            "factorizations": 4734,
+            "jac_evals": 4439,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 42584,
+            "output_clipped_steps": 0,
+            "rejected_steps": 295,
+            "rhs_evals": 42289
+          },
+          "league": "L2_structured"
+        },
+        "vigilode_rodas5p_mass": {
+          "min_of_passes_seconds": 0.066109318,
+          "pass_mins_seconds": [
+            0.066399888,
+            0.066109318
+          ],
+          "pass_medians_seconds": [
+            0.067022913,
+            0.066472266
+          ],
+          "pass_min_spread_pct": 0.4395295682826495,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 4439,
+            "factorizations": 4734,
+            "jac_evals": 4734,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 42584,
+            "output_clipped_steps": 0,
+            "rejected_steps": 295,
+            "rhs_evals": 42584
+          },
+          "league": "L1_blackbox"
+        },
+        "radau5_mass": {
+          "min_of_passes_seconds": 0.005641335999825969,
+          "pass_mins_seconds": [
+            0.005650322011206299,
+            0.005641335999825969
+          ],
+          "pass_medians_seconds": [
+            0.005662143987137824,
+            0.005644761986332014
+          ],
+          "pass_min_spread_pct": 0.1592887106991489,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 1301,
+            "rejected_steps": 88,
+            "rhs_evals": 14658,
+            "jac_evals": 1294,
+            "jvp_evals": 0,
+            "factorizations": 1518,
+            "linear_solves": 4451,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "rodas_mass": {
+          "min_of_passes_seconds": 0.01767260499764234,
+          "pass_mins_seconds": [
+            0.017700205993605778,
+            0.01767260499764234
+          ],
+          "pass_medians_seconds": [
+            0.017737544985720888,
+            0.017714703979436308
+          ],
+          "pass_min_spread_pct": 0.15617955568588518,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 6555,
+            "rejected_steps": 68,
+            "rhs_evals": 39670,
+            "jac_evals": 6555,
+            "jvp_evals": 0,
+            "factorizations": 6623,
+            "linear_solves": 39738,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:54:58+09:00",
+        "timestamp_utc": "2026-12-09T09:54:58+00:00",
+        "loadavg_start": "0.69 1.36 1.47 1/2424 317777",
+        "loadavg_end": "0.69 1.36 1.47 1/2415 317800",
+        "load_1m": 0.69,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 0.0,
+        "max_smt_sibling_busy_pct": 1.01,
+        "pinned_cpu_mhz": {
+          "2": 3900.9
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 1.98,
+          "1": 4.0,
+          "2": 0.0,
+          "3": 0.99,
+          "4": 0.0,
+          "5": 9.09,
+          "6": 0.0,
+          "7": 0.0,
+          "8": 0.99,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 0.0,
+          "12": 0.0,
+          "13": 4.0,
+          "14": 1.01,
+          "15": 1.01,
+          "16": 0.0,
+          "17": 0.99,
+          "18": 0.99,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.99
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 2,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 3,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 5,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.69 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:55:01+09:00",
+        "timestamp_utc": "2026-12-09T09:55:01+00:00",
+        "loadavg_start": "0.69 1.36 1.47 1/2414 317845",
+        "loadavg_end": "0.69 1.36 1.47 1/2414 317855",
+        "load_1m": 0.69,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 2.0,
+        "max_smt_sibling_busy_pct": 2.0,
+        "pinned_cpu_mhz": {
+          "2": 3916.7
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 1.0,
+          "1": 4.04,
+          "2": 2.0,
+          "3": 1.01,
+          "4": 0.99,
+          "5": 11.11,
+          "6": 0.99,
+          "7": 0.0,
+          "8": 0.99,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 0.0,
+          "12": 1.98,
+          "13": 2.02,
+          "14": 2.0,
+          "15": 1.0,
+          "16": 0.0,
+          "17": 1.0,
+          "18": 0.99,
+          "19": 0.0,
+          "20": 0.0,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 4,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 5,
+            "stat": "Rl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 13,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.69 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 1.0593066129949875,
+          "load_start": {
+            "raw": "0.69 1.36 1.47 1/2415 317801",
+            "load_1m": 0.69,
+            "load_5m": 1.36,
+            "load_15m": 1.47,
+            "runnable_total": "1/2415"
+          },
+          "load_end": {
+            "raw": "0.69 1.36 1.47 1/2414 317816",
+            "load_1m": 0.69,
+            "load_5m": 1.36,
+            "load_15m": 1.47,
+            "runnable_total": "1/2414"
+          },
+          "pinned_core_busy_pct": 98.11320754716981,
+          "smt_sibling_busy_pct": 1.8691588785046729,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 1.0621696380258072,
+          "load_start": {
+            "raw": "0.69 1.36 1.47 1/2414 317816",
+            "load_1m": 0.69,
+            "load_5m": 1.36,
+            "load_15m": 1.47,
+            "runnable_total": "1/2414"
+          },
+          "load_end": {
+            "raw": "0.69 1.36 1.47 1/2414 317845",
+            "load_1m": 0.69,
+            "load_5m": 1.36,
+            "load_15m": 1.47,
+            "runnable_total": "1/2414"
+          },
+          "pinned_core_busy_pct": 97.16981132075472,
+          "smt_sibling_busy_pct": 0.0,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    },
+    {
+      "case_id": "E3_transistor_amplifier_dae",
+      "rtol": 1e-08,
+      "reference_status": "REFERENCE_DISPUTED_QUARANTINED",
+      "wall_s": 5.76,
+      "anchor_arm": "vigilode_rodas5p_mass",
+      "candidate_arm": "vigilode_reg_mass_fast",
+      "same_process_min_speedup_anchor_over_cand": 6.360827163343648,
+      "arm_rel_errors": {
+        "radau5_mass": 7.943227201915685e-08,
+        "rodas_mass": 8.27180882308672e-08,
+        "vigilode_reg_mass_fast": 3.4216798283637218e-09,
+        "vigilode_rodas5p_mass": 3.3746194357438717e-09
+      },
+      "frozen_anchor_range": {
+        "min": 0.181821634,
+        "max": 0.187617313,
+        "median": 0.183879786
+      },
+      "anchor_best_pass_median": 0.196495584,
+      "anchor_drift_vs_frozen_median_pct": 6.86,
+      "quotable_q8_inside_frozen_7rep_range": false,
+      "within_5pct_of_frozen_median": false,
+      "strict_r1_quiet_both_passes": false,
+      "ccd0_sibling_idle_both_passes": true,
+      "summary": {
+        "vigilode_reg_mass_fast": {
+          "min_of_passes_seconds": 0.030432925,
+          "pass_mins_seconds": [
+            0.030506981,
+            0.030432925
+          ],
+          "pass_medians_seconds": [
+            0.030716002,
+            0.030615747
+          ],
+          "pass_min_spread_pct": 0.24334170967792096,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 14063,
+            "factorizations": 14218,
+            "jac_evals": 14063,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 127933,
+            "output_clipped_steps": 0,
+            "rejected_steps": 155,
+            "rhs_evals": 127778
+          },
+          "league": "L2_structured"
+        },
+        "vigilode_rodas5p_mass": {
+          "min_of_passes_seconds": 0.193578576,
+          "pass_mins_seconds": [
+            0.203744377,
+            0.193578576
+          ],
+          "pass_medians_seconds": [
+            0.208760916,
+            0.196495584
+          ],
+          "pass_min_spread_pct": 5.251511406923461,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 14063,
+            "factorizations": 14219,
+            "jac_evals": 14219,
+            "jvp_evals": 0,
+            "linear_iters": null,
+            "linear_solves": 127942,
+            "output_clipped_steps": 0,
+            "rejected_steps": 156,
+            "rhs_evals": 127942
+          },
+          "league": "L1_blackbox"
+        },
+        "radau5_mass": {
+          "min_of_passes_seconds": 0.010748733999207616,
+          "pass_mins_seconds": [
+            0.010748733999207616,
+            0.0107602080097422
+          ],
+          "pass_medians_seconds": [
+            0.0107604660151992,
+            0.01077421399531886
+          ],
+          "pass_min_spread_pct": 0.10674755311118847,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 2708,
+            "rejected_steps": 95,
+            "rhs_evals": 27730,
+            "jac_evals": 2675,
+            "jvp_evals": 0,
+            "factorizations": 2878,
+            "linear_solves": 8340,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        },
+        "rodas_mass": {
+          "min_of_passes_seconds": 0.05607217500801198,
+          "pass_mins_seconds": [
+            0.05607217500801198,
+            0.05626141402171925
+          ],
+          "pass_medians_seconds": [
+            0.05623531999299303,
+            0.05636798299383372
+          ],
+          "pass_min_spread_pct": 0.3374918374046048,
+          "terminal_state": "COMPLETE_OK",
+          "work": {
+            "accepted_steps": 20994,
+            "rejected_steps": 59,
+            "rhs_evals": 126259,
+            "jac_evals": 20994,
+            "jvp_evals": 0,
+            "factorizations": 21053,
+            "linear_solves": 126318,
+            "linear_iters": 0,
+            "output_clipped_steps": 0
+          },
+          "league": "L1_blackbox"
+        }
+      },
+      "pre_host": {
+        "timestamp_kst": "2026-12-09T18:55:05+09:00",
+        "timestamp_utc": "2026-12-09T09:55:05+00:00",
+        "loadavg_start": "0.63 1.34 1.46 2/2406 317905",
+        "loadavg_end": "0.63 1.34 1.46 1/2405 317912",
+        "load_1m": 0.63,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 0.0,
+        "max_smt_sibling_busy_pct": 0.0,
+        "pinned_cpu_mhz": {
+          "2": 1731.1
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 0.0,
+          "1": 9.09,
+          "2": 0.0,
+          "3": 1.98,
+          "4": 1.0,
+          "5": 3.03,
+          "6": 0.99,
+          "7": 1.0,
+          "8": 0.99,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 0.0,
+          "12": 1.0,
+          "13": 1.01,
+          "14": 0.0,
+          "15": 0.0,
+          "16": 1.0,
+          "17": 1.0,
+          "18": 0.0,
+          "19": 0.0,
+          "20": 0.99,
+          "21": 0.0,
+          "22": 0.0,
+          "23": 0.0
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 17,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 18,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 12,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 5,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.63 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "post_host": {
+        "timestamp_kst": "2026-12-09T18:55:12+09:00",
+        "timestamp_utc": "2026-12-09T09:55:12+00:00",
+        "loadavg_start": "0.74 1.35 1.46 2/2405 318006",
+        "loadavg_end": "0.68 1.33 1.46 2/2405 318028",
+        "load_1m": 0.68,
+        "pinned_cpus": [
+          2
+        ],
+        "smt_siblings": [
+          14
+        ],
+        "max_pinned_cpu_busy_pct": 1.01,
+        "max_smt_sibling_busy_pct": 1.0,
+        "pinned_cpu_mhz": {
+          "2": 3704.6
+        },
+        "all_24_cpu_busy_pct": {
+          "0": 3.0,
+          "1": 9.9,
+          "2": 1.01,
+          "3": 2.02,
+          "4": 1.0,
+          "5": 10.0,
+          "6": 1.0,
+          "7": 0.0,
+          "8": 1.98,
+          "9": 1.0,
+          "10": 1.0,
+          "11": 1.01,
+          "12": 1.0,
+          "13": 1.98,
+          "14": 1.0,
+          "15": 1.0,
+          "16": 1.98,
+          "17": 0.0,
+          "18": 1.98,
+          "19": 1.98,
+          "20": 1.0,
+          "21": 1.0,
+          "22": 0.0,
+          "23": 1.01
+        },
+        "external_compute_procs": [],
+        "top_procs": [
+          {
+            "pid": 230884,
+            "ppid": 230855,
+            "psr": 14,
+            "stat": "Sl",
+            "pcpu": 14.7,
+            "comm": "code"
+          },
+          {
+            "pid": 2353168,
+            "ppid": 1692,
+            "psr": 5,
+            "stat": "Sl",
+            "pcpu": 8.8,
+            "comm": "chrome-remote-d"
+          },
+          {
+            "pid": 2164,
+            "ppid": 1692,
+            "psr": 0,
+            "stat": "Sl",
+            "pcpu": 6.2,
+            "comm": "Xorg"
+          },
+          {
+            "pid": 233716,
+            "ppid": 230858,
+            "psr": 16,
+            "stat": "Sl",
+            "pcpu": 3.7,
+            "comm": "code"
+          },
+          {
+            "pid": 6079,
+            "ppid": 2729,
+            "psr": 1,
+            "stat": "Sl",
+            "pcpu": 2.5,
+            "comm": "gnome-system-mo"
+          },
+          {
+            "pid": 7094,
+            "ppid": 5132,
+            "psr": 13,
+            "stat": "Ssl+",
+            "pcpu": 1.3,
+            "comm": "nvtop"
+          }
+        ],
+        "strict_r1_quiet_ok": false,
+        "strict_r1_fail_reasons": [
+          "load_1m=0.68 >= 0.5"
+        ],
+        "ccd0_core_idle_ok": true,
+        "ccd0_fail_reasons": []
+      },
+      "pass_host_states": [
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 2.9343208319914993,
+          "load_start": {
+            "raw": "0.63 1.34 1.46 1/2405 317913",
+            "load_1m": 0.63,
+            "load_5m": 1.34,
+            "load_15m": 1.46,
+            "runnable_total": "1/2405"
+          },
+          "load_end": {
+            "raw": "0.74 1.35 1.46 1/2405 317970",
+            "load_1m": 0.74,
+            "load_5m": 1.35,
+            "load_15m": 1.46,
+            "runnable_total": "1/2405"
+          },
+          "pinned_core_busy_pct": 98.98305084745763,
+          "smt_sibling_busy_pct": 1.36986301369863,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        },
+        {
+          "pinned_core": 2,
+          "smt_sibling": 14,
+          "elapsed_s": 2.8299800349923316,
+          "load_start": {
+            "raw": "0.74 1.35 1.46 1/2405 317970",
+            "load_1m": 0.74,
+            "load_5m": 1.35,
+            "load_15m": 1.46,
+            "runnable_total": "1/2405"
+          },
+          "load_end": {
+            "raw": "0.74 1.35 1.46 2/2405 318006",
+            "load_1m": 0.74,
+            "load_5m": 1.35,
+            "load_15m": 1.46,
+            "runnable_total": "2/2405"
+          },
+          "pinned_core_busy_pct": 99.29078014184397,
+          "smt_sibling_busy_pct": 0.704225352112676,
+          "quiet_load_lt_0_5_and_sibling_idle": false
+        }
+      ]
+    }
+  ]
+}
