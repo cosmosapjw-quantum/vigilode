@@ -1195,16 +1195,29 @@ fn rodas5p_needs(route: FacadeRoute, facts: &MethodFacts) -> CapabilitySet {
 }
 
 /// The driver family that `Rodas5p::solve` runs for a request whose capability query
-/// answered `queried`. It is `queried`, except for a general sparse-JVP provider: the query
-/// answers matrix-free for every such request that is not sequential, while `solve` leaves
-/// the router when dense output is requested (the fast dense driver) or the absolute
-/// tolerance is a vector (the dense fast driver); both assemble the Jacobian from `n` JVP
-/// columns. The contract test `view_reports_the_executed_route_...` runs both cases.
-/// (`Jacobian::Jvp` is refused by the query in both, so nothing changes for it.)
+/// answered `queried`. It is `queried`, except:
+/// - for a general sparse-JVP provider, the query answers matrix-free for every such
+///   request that is not sequential, while `solve` leaves the router when dense output is
+///   requested (the fast dense driver) or the absolute tolerance is a vector (the dense
+///   fast driver); both assemble the Jacobian from `n` JVP columns;
+/// - for an admitted constant-mass request (`mass_fast::admit`), the query retains
+///   `SequentialDense` while `solve` executes `MassDenseLuClient` on the fast client /
+///   client-dense driver (`FacadeRoute::MassFast`).
 fn rodas5p_executed_route(queried: FacadeRoute, facts: &MethodFacts) -> FacadeRoute {
     match queried {
         FacadeRoute::MatrixFree if facts.dense_output => FacadeRoute::FastDense,
         FacadeRoute::MatrixFree if facts.vector_atol => FacadeRoute::DenseFast,
+        FacadeRoute::SequentialDense
+            if facts.mass
+                && !facts.events
+                && (!facts.dense_output || facts.interior_error != InteriorError::Enforce)
+                && !matches!(
+                    facts.jacobian,
+                    JacobianForm::Jvp | JacobianForm::SparseJvpGeneral
+                ) =>
+        {
+            FacadeRoute::MassFast
+        }
         other => other,
     }
 }

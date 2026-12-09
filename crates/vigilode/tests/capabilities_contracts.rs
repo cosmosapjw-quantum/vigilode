@@ -120,7 +120,21 @@ fn query_matches_solve_for_all_384_well_formed_combinations_without_callbacks() 
                                                 "rodas5p-fast-banded-dense-v1"
                                             }
                                             FacadeRoute::SequentialDense => {
-                                                "rodas5p-sequential-dense-v2"
+                                                if mass
+                                                    && !events
+                                                    && (!dense
+                                                        || interior != InteriorError::Enforce)
+                                                {
+                                                    if !dense {
+                                                        "rodas5p-fast-client-v1"
+                                                    } else if interior == InteriorError::Off {
+                                                        "rodas5p-fast-client-dense-v1"
+                                                    } else {
+                                                        "rodas5p-fast-client-dense-wfiltered-v1"
+                                                    }
+                                                } else {
+                                                    "rodas5p-sequential-dense-v2"
+                                                }
                                             }
                                             _ => panic!("new route needs contract"),
                                         };

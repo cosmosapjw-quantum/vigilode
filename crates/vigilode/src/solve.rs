@@ -20,13 +20,15 @@ use rodas5p_integrators::{
     integrate_rodas5p_fast_banded_observed, integrate_rodas5p_fast_banded_observed_with_atol,
     integrate_rodas5p_fast_banded_observed_with_atol_and_kernel,
     integrate_rodas5p_fast_banded_observed_with_kernel,
+    integrate_rodas5p_fast_client_dense_observed,
+    integrate_rodas5p_fast_client_dense_observed_with_interior,
     integrate_rodas5p_fast_client_observed_with_atol, integrate_rodas5p_fast_dense_observed,
     integrate_rodas5p_fast_dense_observed_with_atol, integrate_rodas5p_fast_observed_with_atol,
     integrate_rodas5p_mf_fast_observed_preconditioned,
     integrate_rodas5p_routed_observed_with_options,
     stage_clients::{
-        BANDED_TWO_WAY_CLIENT_ID, BandedTightStageLu, BandedTwoWayStageLu, SPARSE_LU_CLIENT_ID,
-        SparseLuPath, SparseLuStageClient, TwoWayExecution,
+        BANDED_TWO_WAY_CLIENT_ID, BandedTightStageLu, BandedTwoWayStageLu, MassDenseLuClient,
+        SPARSE_LU_CLIENT_ID, SparseLuPath, SparseLuStageClient, TwoWayExecution,
         assembly::SparsityPattern as ClientPattern,
     },
 };
@@ -34,6 +36,7 @@ use rodas5p_integrators::{
 use crate::{
     error::{SolveError, Unsupported},
     fd::{Guard, band_groups, banded_fd_fill, dense_fd_fill, dense_fd_jacobian, dense_from_band},
+    mass_fast::{ENTRY_MASS_FAST_DENSE, ENTRY_MASS_FAST_DENSE_INTERIOR, ENTRY_MASS_FAST_ENDPOINT},
     options::{Atol, InteriorError, Options, Tier},
     problem::{Jacobian, Problem},
     records::LuRecord,
@@ -301,8 +304,11 @@ enum Plan {
     /// (`None`) or banded: dense output without a mass matrix, under
     /// `WFilteredEnforce` or `Off`.
     FastDense { band: Option<BandedJacobian> },
-    /// The sequential adaptive dense driver: a mass matrix, or dense output
-    /// under `InteriorError::Enforce`.
+    /// The fast client / client-dense driver with `MassDenseLuClient`: an
+    /// admitted constant mass matrix.
+    MassFast,
+    /// The sequential adaptive dense driver: a mass matrix outside the fast
+    /// mass route, or dense output under `InteriorError::Enforce`.
     SequentialDense,
 }
 
@@ -1664,15 +1670,39 @@ impl Rodas5p {
             OutputSchedule::new(times).map_err(|e| SolveError::InvalidInput(e.to_string()))?;
 
         let guard = Arc::new(Guard::default());
-        let sequential = sequential_route(problem, opts);
+        #[cfg(feature = "polynomial-events")]
+        let controlled_dense = poly.is_some() || dense_accept.is_some();
+        #[cfg(not(feature = "polynomial-events"))]
+        let controlled_dense = false;
+        let mass_fast = crate::mass_fast::admit(problem, opts).is_ok()
+            && !stage_policy.is_adaptive()
+            && !banded_policy.is_candidate()
+            && separable.is_none()
+            && sparse.is_none()
+            && preconditioner.is_none()
+            && event_policy.is_none()
+            && !controlled_dense
+            && native_dense_client.is_none()
+            && (!opts.dense_output || interior.is_empty());
+        let sequential = !mass_fast && sequential_route(problem, opts);
         // The sparse client reads the Jacobian through the JVP, so the problem is lowered
-        // as a JVP problem; the default lowering may assemble a band.
-        let lowered = sparse.map(|(_, _, jvp, _)| Problem {
-            jacobian: Jacobian::Jvp(jvp.clone()),
-            ..problem.clone()
-        });
+        // as a JVP problem; the mass client owns M, so the fast driver receives mass: None.
+        let lowered = if let Some((_, _, jvp, _)) = sparse {
+            Some(Problem {
+                jacobian: Jacobian::Jvp(jvp.clone()),
+                ..problem.clone()
+            })
+        } else if mass_fast {
+            Some(Problem {
+                mass: None,
+                ..problem.clone()
+            })
+        } else {
+            None
+        };
         let (ode, plan, jacobian_record) =
             build(lowered.as_ref().unwrap_or(problem), &guard, sequential)?;
+        let plan = if mass_fast { Plan::MassFast } else { plan };
         // Dense output without a mass matrix (and not `Enforce`) runs the
         // fast drivers with a continuous extension, the banded twin for a
         // band Jacobian or a finite-difference band. `validate` refused a
@@ -2287,6 +2317,103 @@ impl Rodas5p {
                     },
                     partial: result.partial,
                     segments: None,
+                }
+            }
+            Plan::MassFast => {
+                let n = problem.dimension;
+                let mass = problem
+                    .mass
+                    .as_deref()
+                    .expect("the mass-fast plan carries a mass matrix");
+                let client = MassDenseLuClient::new(n, mass)
+                    .map_err(|e| SolveError::InvalidInput(e.to_string()))?;
+                let component_atol = match &atol {
+                    AtolSpec::Scalar(value) => vec![*value; n],
+                    AtolSpec::Vector(values) => values.to_vec(),
+                };
+                if opts.dense_output {
+                    let (entry_point, result) = match opts.interior_error {
+                        InteriorError::Off => (
+                            ENTRY_MASS_FAST_DENSE,
+                            integrate_rodas5p_fast_client_dense_observed(
+                                &ode,
+                                Box::new(client),
+                                t_span,
+                                y0,
+                                &adaptive,
+                                &component_atol,
+                            ),
+                        ),
+                        InteriorError::WFilteredEnforce => (
+                            ENTRY_MASS_FAST_DENSE_INTERIOR,
+                            integrate_rodas5p_fast_client_dense_observed_with_interior(
+                                &ode,
+                                Box::new(client),
+                                t_span,
+                                y0,
+                                &adaptive,
+                                &component_atol,
+                                FastInteriorControl::WFilteredEnforce,
+                            ),
+                        ),
+                        InteriorError::Enforce => {
+                            unreachable!("Enforce routes to the sequential driver")
+                        }
+                    };
+                    let result = result.map_err(|e| driver_error(e, &guard))?;
+                    let fast = result.fast;
+                    Run {
+                        route: RouteRecord {
+                            entry_point,
+                            driver_id: fast.driver,
+                            routing: None,
+                        },
+                        attempts: fast.attempts,
+                        accepted_steps: fast.accepted_steps,
+                        rejected_steps: fast.rejected_steps,
+                        matrix_free: false,
+                        driver_work: DriverWork::FastDense {
+                            banded: false,
+                            jacobian_reuses: fast.jacobian_reuses,
+                            lu: LuRecord::Client,
+                            band_work: None,
+                            interior: (&result.interior).into(),
+                            segments: result.segments.len(),
+                        },
+                        observed: fast.observed,
+                        partial: result.partial,
+                        segments: Some(Extension::Fast(result.segments)),
+                    }
+                } else {
+                    let (fast, partial, _client) =
+                        integrate_rodas5p_fast_client_observed_with_atol(
+                            &ode,
+                            Box::new(client),
+                            t_span,
+                            y0,
+                            &adaptive,
+                            &schedule,
+                            &component_atol,
+                        )
+                        .map_err(|e| driver_error(e, &guard))?;
+                    Run {
+                        route: RouteRecord {
+                            entry_point: ENTRY_MASS_FAST_ENDPOINT,
+                            driver_id: fast.driver,
+                            routing: None,
+                        },
+                        observed: fast.observed,
+                        attempts: fast.attempts,
+                        accepted_steps: fast.accepted_steps,
+                        rejected_steps: fast.rejected_steps,
+                        matrix_free: false,
+                        driver_work: DriverWork::Dense {
+                            jacobian_reuses: fast.jacobian_reuses,
+                            lu: LuRecord::Client,
+                        },
+                        partial,
+                        segments: None,
+                    }
                 }
             }
             Plan::SequentialDense => {

@@ -1,0 +1,194 @@
+{
+  "schema": "vigilode.epoch-v3.g-mf-6-golden-diff-audit.v1",
+  "base_commit": "e818ff23a0effd4c05c83560e1254417885a0a0f",
+  "declared_mass_keys_ref": "research/referee_exec_fix_20261208/AF-5/prereg_r3/DECLARED_MASS_GOLDEN_KEYS_R3.json",
+  "declared_mass_key_count": 9,
+  "files_checked": [
+    {
+      "file": "decision_grid.json",
+      "byte_identical_to_base": true,
+      "base_sha256": "7c40621f7531093111558c81ad90080ffa80133afd0391436c6361451cb5800d",
+      "candidate_sha256": "7c40621f7531093111558c81ad90080ffa80133afd0391436c6361451cb5800d"
+    },
+    {
+      "file": "dopri5.json",
+      "byte_identical_to_base": true,
+      "base_sha256": "942c7f4bc8d25561205a916a2b6f7882739ea791fd40574161c67125ea5113d2",
+      "candidate_sha256": "942c7f4bc8d25561205a916a2b6f7882739ea791fd40574161c67125ea5113d2"
+    },
+    {
+      "file": "general_ode.json",
+      "byte_identical_to_base": true,
+      "base_sha256": "a254e20fafe787abadd8a79c264114c6ea75f5381ea42947985fac38e99c153b",
+      "candidate_sha256": "a254e20fafe787abadd8a79c264114c6ea75f5381ea42947985fac38e99c153b"
+    },
+    {
+      "file": "production_automatic.json",
+      "byte_identical_to_base": true,
+      "base_sha256": "c1fc6152afb7c4132eb786da0185698a17b321b168278498853d196b42125a3c",
+      "candidate_sha256": "c1fc6152afb7c4132eb786da0185698a17b321b168278498853d196b42125a3c"
+    },
+    {
+      "file": "rodas5p_brusselator.json",
+      "byte_identical_to_base": false,
+      "base_sha256": "854237d47dc5b5dd354ec2f074c0545d85f6096269ab9b82cc770a401243d110",
+      "candidate_sha256": "16f41f407750c585476600f6b2e7803b71ceada99e6b93e8f6388d113649d294"
+    },
+    {
+      "file": "rodas5p_contracts.json",
+      "byte_identical_to_base": true,
+      "base_sha256": "751fb3a42be92d0989e97987a7ee33b0ed3452ced20062368d24876cf4332e08",
+      "candidate_sha256": "751fb3a42be92d0989e97987a7ee33b0ed3452ced20062368d24876cf4332e08"
+    },
+    {
+      "file": "rodas5p_hires.json",
+      "byte_identical_to_base": true,
+      "base_sha256": "2a3729c6aa677704e50550d9ff01ad461139e7fb66a8c489da83b89706ee8772",
+      "candidate_sha256": "2a3729c6aa677704e50550d9ff01ad461139e7fb66a8c489da83b89706ee8772"
+    },
+    {
+      "file": "rodas5p_robertson.json",
+      "byte_identical_to_base": false,
+      "base_sha256": "c0369f5263dd3bf94fff55b7ddcfcbc09f5bf5baa791bcaeb4c8af7e8b96f43d",
+      "candidate_sha256": "2959ebde83c289ee652e3d9d5b4b7eb02c9ef11e3fbad4cfea3637dfe2f78b16"
+    },
+    {
+      "file": "rodas5p_vanderpol.json",
+      "byte_identical_to_base": true,
+      "base_sha256": "37f2125f969934906599c6bef5af8f511bef2e153e175091cef69060548b0fb4",
+      "candidate_sha256": "37f2125f969934906599c6bef5af8f511bef2e153e175091cef69060548b0fb4"
+    }
+  ],
+  "changed_files": [
+    "rodas5p_brusselator.json",
+    "rodas5p_robertson.json"
+  ],
+  "added_key_count": 0,
+  "removed_key_count": 0,
+  "changed_key_count": 9,
+  "non_declared_changed_key_count": 0,
+  "exact_match_declared_9_keys": true,
+  "all_9_capabilities_unchanged": true,
+  "all_9_af5_r3_shadow_g_mf_2_pass": true,
+  "max_af5_r3_shadow_err_ratio": 1.0000000095566672,
+  "changed_keys": [
+    {
+      "file": "rodas5p_brusselator.json",
+      "key": "brusselator-n64/fd-banded/mass-identity/rtol=1e-4",
+      "in_declared_mass_set": true,
+      "capabilities_unchanged": true,
+      "old_driver_id": "rodas5p-sequential-dense-v2",
+      "new_driver_id": "rodas5p-fast-client-v1",
+      "old_entry_point": "integrate_adaptive_dense_observed_with_partial",
+      "new_entry_point": "integrate_rodas5p_fast_client_observed_with_atol",
+      "new_tier_executed": "protected",
+      "af5_r3_shadow_err_ratio": 0.9999995065402634,
+      "af5_r3_shadow_ok": true
+    },
+    {
+      "file": "rodas5p_brusselator.json",
+      "key": "brusselator-n64/fd-banded/mass-identity/rtol=1e-6",
+      "in_declared_mass_set": true,
+      "capabilities_unchanged": true,
+      "old_driver_id": "rodas5p-sequential-dense-v2",
+      "new_driver_id": "rodas5p-fast-client-v1",
+      "old_entry_point": "integrate_adaptive_dense_observed_with_partial",
+      "new_entry_point": "integrate_rodas5p_fast_client_observed_with_atol",
+      "new_tier_executed": "protected",
+      "af5_r3_shadow_err_ratio": 0.999999720305194,
+      "af5_r3_shadow_ok": true
+    },
+    {
+      "file": "rodas5p_brusselator.json",
+      "key": "brusselator-n64/fd-banded/mass-identity/rtol=1e-8",
+      "in_declared_mass_set": true,
+      "capabilities_unchanged": true,
+      "old_driver_id": "rodas5p-sequential-dense-v2",
+      "new_driver_id": "rodas5p-fast-client-v1",
+      "old_entry_point": "integrate_adaptive_dense_observed_with_partial",
+      "new_entry_point": "integrate_rodas5p_fast_client_observed_with_atol",
+      "new_tier_executed": "protected",
+      "af5_r3_shadow_err_ratio": 0.9999948725405051,
+      "af5_r3_shadow_ok": true
+    },
+    {
+      "file": "rodas5p_robertson.json",
+      "key": "robertson/mass-dae/dense-output/rtol=1e-4",
+      "in_declared_mass_set": true,
+      "capabilities_unchanged": true,
+      "old_driver_id": "rodas5p-sequential-dense-v2",
+      "new_driver_id": "rodas5p-fast-client-dense-wfiltered-v1",
+      "old_entry_point": "integrate_adaptive_dense_observed_with_segments",
+      "new_entry_point": "integrate_rodas5p_fast_client_dense_observed_with_interior",
+      "new_tier_executed": "protected",
+      "af5_r3_shadow_err_ratio": 1.0000000095566672,
+      "af5_r3_shadow_ok": true
+    },
+    {
+      "file": "rodas5p_robertson.json",
+      "key": "robertson/mass-dae/dense-output/rtol=1e-6",
+      "in_declared_mass_set": true,
+      "capabilities_unchanged": true,
+      "old_driver_id": "rodas5p-sequential-dense-v2",
+      "new_driver_id": "rodas5p-fast-client-dense-wfiltered-v1",
+      "old_entry_point": "integrate_adaptive_dense_observed_with_segments",
+      "new_entry_point": "integrate_rodas5p_fast_client_dense_observed_with_interior",
+      "new_tier_executed": "protected",
+      "af5_r3_shadow_err_ratio": 0.9999977199274506,
+      "af5_r3_shadow_ok": true
+    },
+    {
+      "file": "rodas5p_robertson.json",
+      "key": "robertson/mass-dae/dense-output/rtol=1e-8",
+      "in_declared_mass_set": true,
+      "capabilities_unchanged": true,
+      "old_driver_id": "rodas5p-sequential-dense-v2",
+      "new_driver_id": "rodas5p-fast-client-dense-wfiltered-v1",
+      "old_entry_point": "integrate_adaptive_dense_observed_with_segments",
+      "new_entry_point": "integrate_rodas5p_fast_client_dense_observed_with_interior",
+      "new_tier_executed": "protected",
+      "af5_r3_shadow_err_ratio": 0.9999126175302713,
+      "af5_r3_shadow_ok": true
+    },
+    {
+      "file": "rodas5p_robertson.json",
+      "key": "robertson/mass-dae/rtol=1e-4",
+      "in_declared_mass_set": true,
+      "capabilities_unchanged": true,
+      "old_driver_id": "rodas5p-sequential-dense-v2",
+      "new_driver_id": "rodas5p-fast-client-v1",
+      "old_entry_point": "integrate_adaptive_dense_observed_with_partial",
+      "new_entry_point": "integrate_rodas5p_fast_client_observed_with_atol",
+      "new_tier_executed": "protected",
+      "af5_r3_shadow_err_ratio": 0.999999994605258,
+      "af5_r3_shadow_ok": true
+    },
+    {
+      "file": "rodas5p_robertson.json",
+      "key": "robertson/mass-dae/rtol=1e-6",
+      "in_declared_mass_set": true,
+      "capabilities_unchanged": true,
+      "old_driver_id": "rodas5p-sequential-dense-v2",
+      "new_driver_id": "rodas5p-fast-client-v1",
+      "old_entry_point": "integrate_adaptive_dense_observed_with_partial",
+      "new_entry_point": "integrate_rodas5p_fast_client_observed_with_atol",
+      "new_tier_executed": "protected",
+      "af5_r3_shadow_err_ratio": 0.9999981384908696,
+      "af5_r3_shadow_ok": true
+    },
+    {
+      "file": "rodas5p_robertson.json",
+      "key": "robertson/mass-dae/rtol=1e-8",
+      "in_declared_mass_set": true,
+      "capabilities_unchanged": true,
+      "old_driver_id": "rodas5p-sequential-dense-v2",
+      "new_driver_id": "rodas5p-fast-client-v1",
+      "old_entry_point": "integrate_adaptive_dense_observed_with_partial",
+      "new_entry_point": "integrate_rodas5p_fast_client_observed_with_atol",
+      "new_tier_executed": "protected",
+      "af5_r3_shadow_err_ratio": 0.9999997110270628,
+      "af5_r3_shadow_ok": true
+    }
+  ],
+  "pass": true
+}

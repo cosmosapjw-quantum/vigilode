@@ -1,20 +1,19 @@
 //! Mass-matrix problems on the protected fast client driver (referee loop
 //! 2026-12-07, nodes RL-C2/RL-C3).
 //!
-//! [`crate::Rodas5p::solve`] sends every problem with a mass matrix to the
-//! sequential research driver (`rodas5p-sequential-dense-v2`), whose step
-//! costs about ten times the fast dense driver's on small systems (the
-//! adversarial benchmark of 2026-12-06 measured 11.7 against 1.25
-//! microseconds per attempt; suite E, cases E1 to E3). This module runs the
-//! same stage equations, embedded estimate and W-filtered interior estimate
-//! on the fast client driver with
-//! [`rodas5p_integrators::stage_clients::MassDenseLuClient`], which owns
-//! `W = M/(h gamma) - J`.
+//! [`crate::Rodas5p::solve`] routes admitted constant-mass requests (explicit,
+//! banded, banded sparse-JVP, or finite-difference Jacobian, scalar `atol`,
+//! no events, no declared band on a dense Jacobian, and interior control
+//! other than [`InteriorError::Enforce`]) to the fast client / client-dense
+//! driver with [`rodas5p_integrators::stage_clients::MassDenseLuClient`],
+//! which owns `W = M/(h gamma) - J`. Requests outside that scope (events,
+//! `InteriorError::Enforce`, or general non-banded `SparseJvp` with mass)
+//! stay on the sequential research driver (`rodas5p-sequential-dense-v2`).
 //!
-//! Nothing here is selected by default: `Rodas5p::solve` and its routing are
-//! unchanged. [`crate::VigilODE::solve_mass_fast`] is the strict opt-in entry
-//! and [`crate::VigilODE::solve_mass`] adds the fallback to the protected
-//! route for requests outside the scope below.
+//! [`crate::VigilODE::solve_mass_fast`] remains the strict explicit entry
+//! (also supporting [`Atol::Vector`] and reporting [`Tier::Performance`]) and
+//! [`crate::VigilODE::solve_mass`] remains the typed-fallback entry returning
+//! any [`MassFastRefusal`] alongside the protected solution.
 //!
 //! Scope of the fast route: a mass matrix, a dense or finite-difference
 //! Jacobian (any declaration that lowers to an explicit matrix), no events,

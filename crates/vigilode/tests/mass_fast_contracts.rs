@@ -87,26 +87,50 @@ fn fast_route_agrees_with_the_protected_route_on_the_robertson_dae() {
     let y0 = [1.0, 0.0, 0.0];
     let span = (0.0, 4.0e4);
     let opts = options(1.0e-7, true);
-    let protected = Rodas5p::solve(&problem, span, &y0, &opts).expect("protected");
+    let default_run = Rodas5p::solve(&problem, span, &y0, &opts).expect("default");
     let fast = VigilODE::solve_mass_fast(&problem, span, &y0, &opts).expect("fast");
-    assert!(protected.is_success() && fast.is_success());
-    // The default route is unchanged: a mass problem runs the sequential driver.
+    let enforce_opts = Options {
+        interior_error: InteriorError::Enforce,
+        ..opts.clone()
+    };
+    let sequential = Rodas5p::solve(&problem, span, &y0, &enforce_opts).expect("sequential");
+    assert!(default_run.is_success() && fast.is_success() && sequential.is_success());
+    // Admitted mass requests run on the fast client-dense driver by default, bit-for-bit
+    // identical to the explicit entry (Protected vs Performance tier_executed).
     assert_eq!(
-        protected.stats.route.driver_id,
-        "rodas5p-sequential-dense-v2"
+        default_run.stats.route.driver_id,
+        "rodas5p-fast-client-dense-wfiltered-v1"
     );
+    assert_eq!(
+        default_run.stats.route.entry_point,
+        ENTRY_MASS_FAST_DENSE_INTERIOR
+    );
+    assert_eq!(default_run.stats.tier_executed, Tier::Protected);
     assert_eq!(fast.stats.route.entry_point, ENTRY_MASS_FAST_DENSE_INTERIOR);
     assert_eq!(fast.stats.tier_executed, Tier::Performance);
     assert!(matches!(
         fast.stats.driver_work,
         DriverWork::FastDense { banded: false, .. }
     ));
+    assert_eq!(default_run.t, fast.t);
+    assert_eq!(default_run.y, fast.y);
+    assert_eq!(default_run.stats.counters, fast.stats.counters);
+    assert_eq!(
+        sequential.stats.route.driver_id,
+        "rodas5p-sequential-dense-v2"
+    );
     // Agreement on the continuous extension over six decades of time.
     for k in 0..=46 {
         let t = 10f64.powf(-6.0 + k as f64 * 0.23).min(span.1);
-        let (a, b) = (
-            protected.at(t).expect("protected at"),
+        let (d, a, b) = (
+            default_run.at(t).expect("default at"),
+            sequential.at(t).expect("sequential at"),
             fast.at(t).expect("fast at"),
+        );
+        assert_eq!(
+            d.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+            b.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+            "default and explicit fast route must match bit-for-bit at t = {t:e}"
         );
         for (x, y) in a.iter().zip(&b) {
             assert!(
@@ -121,7 +145,7 @@ fn fast_route_agrees_with_the_protected_route_on_the_robertson_dae() {
         );
     }
     // Work of the same order: the same method on the same local errors.
-    let (ps, fs) = (protected.stats.accepted_steps, fast.stats.accepted_steps);
+    let (ps, fs) = (sequential.stats.accepted_steps, fast.stats.accepted_steps);
     assert!(
         fs <= ps + ps / 4 + 4 && ps <= fs + fs / 4 + 4,
         "{fs} against {ps}"

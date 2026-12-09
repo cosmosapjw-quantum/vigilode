@@ -1,0 +1,89 @@
+{
+  "schema": "vigilode.owner-decision.epoch-v3.v1",
+  "owner_decision_id": "OD-REL-EPOCH-V3-20261207",
+  "promotion_opening_decision_id": "OD-EPOCH-V3-MASS-DEFAULT-OPEN-20261209",
+  "unit": "VIGILODE-EPOCH-V3-MASS-FAST-20261209",
+  "decision_date": "2026-12-09",
+  "timezone": "Asia/Seoul",
+  "prior_epoch_v3_opening_utterance_verbatim": "새 epoch 개시",
+  "prior_epoch_v3_opening_date": "2026-12-07",
+  "opening_utterance_verbatim": "개시를 승인할게.",
+  "opening_decision_date": "2026-12-09",
+  "selected_option": "NONDESTRUCTIVE_SUCCESSOR_EPOCH_V3",
+  "pin_policy": "MINIMAL_SCOPE_REPLACEMENT_Q3B",
+  "supersedes_epoch": "OD-REL-EPOCH-V2-20261206",
+  "epoch_v2_baseline_commit": "dc938dd74c22eb995dab5eafa1d4df2baf833a08",
+  "candidate_base_commit": "e818ff23a0effd4c05c83560e1254417885a0a0f",
+  "scope": [
+    "crates/vigilode/src/solve.rs"
+  ],
+  "unused_rl_n5_scope": {
+    "rodas5p_matrix_free_fast_changed": false,
+    "rodas5p_integrators_lib_rs_changed": false,
+    "reason": "RL-N16 returned NO_DELTA and AF-2 closed L2Coupled as N; both files remain byte-identical to Epoch v2."
+  },
+  "semantic_equivalence_claimed": false,
+  "cost_memory_api_equivalence_claimed": false,
+  "original_G0_achieved": false,
+  "g0_requalified": false,
+  "production_default_changed": true,
+  "production_default_change_scope": "Rodas5p::solve default route for constant-mass requests admitted by mass_fast::admit (explicit/FD/banded/banded-SparseJvp Jacobian, scalar atol, no events, no declared band on Dense Jacobian, and InteriorError != Enforce); all non-mass defaults, GeneralOde::select default RHS-only policy, AutomaticOde/ProductionSolver defaults, and Rodas5p::capabilities query outputs remain unchanged.",
+  "non_mass_defaults_changed": false,
+  "official_tag_or_release_created": false,
+  "release_posture": "HOLD",
+  "timing_authority": "diagnostic_only",
+  "external_wins_substitute_for_G0": false,
+  "vr2a_no_repin_preserved": true,
+  "legacy_g3_h2_modified": false,
+  "epoch_v2_artifacts_modified": false,
+  "mol_r1_closed_by_epoch_v3": false,
+  "coverage_closed_by_epoch_v3": false,
+  "authority_refs": {
+    "epoch_v3_opening_spec_ref": "research/referee_loop_20261207/epoch_v3/EPOCH_V3_OPENING_SPEC.md",
+    "owner_decisions_20261207_ref": "research/referee_loop_20261207/OWNER_DECISIONS_20261207.json",
+    "open_questions_q3_ref": "research/referee_loop_20261207/handoff_r2/OPEN_QUESTIONS.md",
+    "owner_decisions_20261208_oq7_ref": "research/referee_exec_fix_20261208/OWNER_DECISIONS_20261208_OQ7.json",
+    "promotion_gate_r3_prereg_ref": "research/referee_exec_fix_20261208/AF-5/prereg_r3/MASS_FAST_PROMOTION_GATE_R3.json",
+    "promotion_gate_r3_verdict_ref": "research/referee_exec_fix_20261208/AF-5/prereg_r3/VERDICT_R3.json",
+    "idle_host_campaign_receipt_ref": "research/referee_exec_fix_20261208/QUIET_HOST_CAMPAIGN_20261209/IDLE_HOST_CAMPAIGN_SUMMARY.json",
+    "epoch_v2_baseline_ref": "research/vigilode_release/20261206_owner_decisions/source_pins/SELECTED_EPOCH_V2_BASELINE.json"
+  },
+  "acknowledged_non_equivalences": [
+    {
+      "path": "crates/vigilode/src/solve.rs",
+      "drift_class": "default_mass_route_promotion_to_fast_client",
+      "v2_git_blob_sha1": "51160a24c7c9442101e903f2ff8fa5a4251dbf61",
+      "v2_sha256": "24b28db33de7c1da508307838d20160526d117ca3c9b674684afeacab73b3a8f",
+      "v2_bytes": 127741,
+      "current_git_blob_sha1": "5243bf87305934c6236517e72228850c1fccc089",
+      "current_sha256": "8ceb273b2247e94266c2bc2db060c108c351422933cfe835b32edf7ba91ffa1b",
+      "current_bytes": 133604,
+      "diff_summary": "194 unified diff lines (+137/-10 across 5 hunks; 127741 -> 133604 bytes)",
+      "disclosures": [
+        "Source pin non-identity: crates/vigilode/src/solve.rs is not byte-identical to its Epoch-v2 pin (1 of 120 Epoch-v2 pinned files changed; 16/16 lineage and 103/104 delta files remain byte-identical; epoch_v2_source_baseline_contracts fails solely on crates/vigilode/src/solve.rs and is reported as EXPECTED_RED_PENDING_EPOCH_V3_CUTOVER; verify_immutable_pins.py remains 60/60 PASS).",
+        "Default behavioral and floating-point non-bit-identity on admitted constant-mass requests: for requests with problem.mass.is_some() admitted by mass_fast::admit (explicit, banded, banded-SparseJvp, or finite-difference Jacobian; scalar atol; no events; no declared band on Jacobian::Dense; and not dense_output + InteriorError::Enforce), Rodas5p::solve (and GeneralOde::solve under explicit stiff derivative-permitting policies) now runs the fast client / fast client-dense driver with MassDenseLuClient (FaerInPlaceLu with Par::Seq) instead of rodas5p-sequential-dense-v2; states agree within the pre-registered PREREG-AF5-MASS-FAST-DEFAULT-R3-20261208 G-MF-2 <= 1.25x accuracy gate (11/11 PASS; max golden shadow err ratio 1.0000000096) rather than bit-for-bit, updating exactly the 9 declared mass keys in rodas5p_robertson.json and rodas5p_brusselator.json while all other golden keys across all 9 golden files stay 100% bit-for-bit identical.",
+        "Observable Stats, Solution, and registry record differences on admitted mass requests: stats.route.driver_id changes from rodas5p-sequential-dense-v2 to rodas5p-fast-client-v1 (endpoint), rodas5p-fast-client-dense-v1 (dense InteriorError::Off), or rodas5p-fast-client-dense-wfiltered-v1 (dense InteriorError::WFilteredEnforce); stats.route.entry_point changes to the matching integrate_rodas5p_fast_client_* symbol; stats.driver_work changes from DriverWork::SequentialDense to DriverWork::Dense { lu: LuRecord::Client, .. } or DriverWork::FastDense { banded: false, lu: LuRecord::Client, .. }; Solution::extension uses Extension::Fast(FastDenseSegments) instead of Extension::Sequential; stats.tier_executed stays Tier::Protected on Rodas5p::solve (while explicit VigilODE::solve_mass_fast keeps Tier::Performance); and MethodRegistry (rodas5p_executed_route / SolutionView::route) truthfully reports FacadeRoute::MassFast while Rodas5p::capabilities retains FacadeRoute::SequentialDense so decision_grid.json stays bit-for-bit identical.",
+        "Setup memory/allocation and hot-loop allocation profile: on admitted mass requests, Rodas5p::solve constructs one MassDenseLuClient (3 n^2 f64 matrices for M, J, W plus preallocated FaerInPlaceLu Par::Seq scratch) and Workspace::new_client upfront per solve call rather than per-attempt sequential allocations, achieving 0 req / 0 B steady-state allocations in the prewarmed hot loop (witnessed at n = 3 and n = 180 >= 165), while banded / banded-FD / banded-SparseJvp providers still lower through the existing band_as_dense adapter on Jacobian rebuilds (identical to VigilODE::solve_mass_fast).",
+        "Bit-identical preservation outside admitted mass scope: every non-mass request (no extra work beyond problem.mass.is_some() in mass_fast::admit), every mass fallback request outside mass_fast::admit (events, dense_output + InteriorError::Enforce, non-banded SparseJvp, and internal solve_dense_controlled), every Rodas5p::solve validation/capability refusal (Atol::Vector on mass -> VectorAtolOnSequentialRoute, Jvp on mass -> JvpWithMassOrDenseOutput, declared band on Dense + mass -> DeclaredBandOnDenseWithMassOrDenseOutput, events without dense_output), all 32 VR1-B cells, and mf_adaptive_shipped_bits remain bit-for-bit identical.",
+        "Governance and G-E3-5 adaptation disclosure: EPOCH_V3_OPENING_SPEC.md section 5 drafted production_default_changed = false for the RL-N5 opt-in matrix-free delta (which closed as NO_DELTA); because this Epoch-v3 opening executes the Q3(a) crates/vigilode/src/solve.rs default-mass-route promotion instead, production_default_changed is truthfully declared true (non_mass_defaults_changed = false), while official_release = HOLD, original_G0_achieved = false, g0_requalified = false, and official_tag_or_release_created = false remain strictly unchanged."
+      ],
+      "acknowledged": false,
+      "owner_acknowledgement_verbatim": null,
+      "owner_acknowledgement_date": null
+    }
+  ],
+  "two_commit_separation_protocol": {
+    "mandatory": true,
+    "current_phase": "CANDIDATE_PRE_ACKNOWLEDGEMENT_STOP",
+    "commit1_role": "CODE_AND_GATES_BASELINE_COMMIT",
+    "commit2_role": "EPOCH_V3_CUTOVER_COMMIT"
+  },
+  "required_precutover_gates": [
+    "G-E3-1",
+    "G-E3-2",
+    "G-E3-3",
+    "G-E3-4",
+    "G-E3-5",
+    "G-E3-6"
+  ]
+}

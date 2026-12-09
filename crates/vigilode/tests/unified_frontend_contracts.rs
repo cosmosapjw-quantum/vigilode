@@ -1378,6 +1378,16 @@ fn d3_route_is_pure_for_every_choice_over_the_extension_grid() {
                                         {
                                             FacadeRoute::DenseFast
                                         }
+                                        FacadeRoute::SequentialDense
+                                            if feature.mass
+                                                && !feature.events
+                                                && (!grid_option.dense_output
+                                                    || grid_option.interior_error
+                                                        != InteriorError::Enforce)
+                                                && !sparse_general =>
+                                        {
+                                            FacadeRoute::MassFast
+                                        }
                                         queried => queried,
                                     };
                                     rodas_query_defects +=
@@ -1434,10 +1444,15 @@ fn d3_route_is_pure_for_every_choice_over_the_extension_grid() {
         192 * 4 * 12 * (2 * (ids.len() + 1) + auto_policies.len())
     );
     assert_eq!(rodas_equal, rodas_checked);
-    // general sparse-JVP requests whose capability query names a driver that does not run:
-    // dense output on a fast route (16 feature rows * 4 dimensions * 4 option rows) and a
-    // vector atol without dense output (8 * 4 * 3), each with 2 parameter sets
-    assert_eq!(rodas_query_defects, (16 * 4 * 4 + 8 * 4 * 3) * 2);
+    // Requests whose capability query names a driver that does not run:
+    // - general sparse-JVP: dense output on a fast route (16 feature rows * 4 dimensions * 4
+    //   option rows) and vector atol without dense output (8 * 4 * 3), each * 2 parameter sets;
+    // - admitted constant-mass requests promoted to MassFast (28 feature rows * 4 dimensions *
+    //   5 option rows * 2 parameter sets).
+    assert_eq!(
+        rodas_query_defects,
+        ((16 * 4 * 4 + 8 * 4 * 3) + 28 * 4 * 5) * 2
+    );
     assert!(plans > 0 && refusals > 0);
     assert_eq!(callbacks, 0, "a routing query entered a callback");
 }
@@ -1968,11 +1983,23 @@ fn d2_rodas5p_adapter_is_bitwise_the_direct_call_on_every_facade_route() {
             FacadeRoute::FastBandedDense,
         ),
         rodas5p_case(
-            "robertson_dae/mass/sequential-dense",
+            "robertson_dae/mass/mass-fast",
             &dae,
             (0.0, 40.0),
             &[1.0, 0.0, 0.0],
             &options,
+            FacadeRoute::MassFast,
+        ),
+        rodas5p_case(
+            "robertson_dae/mass-enforce/sequential-dense",
+            &dae,
+            (0.0, 40.0),
+            &[1.0, 0.0, 0.0],
+            &Options {
+                dense_output: true,
+                interior_error: InteriorError::Enforce,
+                ..options.clone()
+            },
             FacadeRoute::SequentialDense,
         ),
     ];
@@ -1980,7 +2007,7 @@ fn d2_rodas5p_adapter_is_bitwise_the_direct_call_on_every_facade_route() {
         .iter()
         .map(|row| row["route"].as_str().unwrap().to_owned())
         .collect();
-    assert_eq!(routes.len(), 6, "every facade route is covered: {routes:?}");
+    assert_eq!(routes.len(), 7, "every facade route is covered: {routes:?}");
     println!(
         "QUAL {}",
         json!({"test": "d2_adapter_rodas5p", "data": {"method": "rodas5p", "cases": rows}})

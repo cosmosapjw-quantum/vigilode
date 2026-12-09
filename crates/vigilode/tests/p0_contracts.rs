@@ -19,14 +19,14 @@ use rodas5p_integrators::{
     IntegrationMethod, InteriorSampling, OdeProblem, OutputSamplingPlan, OutputSchedule,
     RODAS5P_FAST_BANDED_DENSE_DRIVER_ID, RODAS5P_FAST_DENSE_DRIVER_ID,
     RODAS5P_SEQUENTIAL_DENSE_DRIVER_ID, RoutingOptions,
-    integrate_adaptive_dense_observed_with_dense_error_control,
     integrate_adaptive_dense_observed_with_segments, integrate_rodas5p_fast_banded_observed,
-    integrate_rodas5p_fast_dense_observed, integrate_rodas5p_fast_observed_with_partial,
-    integrate_rodas5p_mf_fast_observed_gmres_into, robertson_problem,
+    integrate_rodas5p_fast_client_observed_with_atol, integrate_rodas5p_fast_dense_observed,
+    integrate_rodas5p_fast_observed_with_partial, integrate_rodas5p_mf_fast_observed_gmres_into,
+    robertson_problem, stage_clients::MassDenseLuClient,
 };
 use vigilode::{
-    Atol, Callback, CallbackError, DriverWork, FailureReason, InteriorError, Jacobian, Options,
-    Problem, Rodas5p, STATS_SCHEMA, Solution, SolveError, Status, Unsupported,
+    Atol, Callback, CallbackError, DriverWork, FailureReason, InteriorError, Jacobian, LuRecord,
+    Options, Problem, Rodas5p, STATS_SCHEMA, Solution, SolveError, Status, Unsupported,
 };
 
 type JacobianFn = Arc<dyn Fn(f64, &[f64]) -> CoreResult<DenseMatrix> + Send + Sync>;
@@ -414,39 +414,81 @@ fn mass_matrix_route_is_bit_identical_to_the_direct_dense_driver() {
     let y0 = [1.0, 1.0];
     let sol = Rodas5p::solve(&mass_problem(), span, &y0, &o).unwrap();
     assert!(sol.is_success(), "{:?}", sol.status);
-    let (named, _) = integrate_adaptive_dense_observed_with_dense_error_control(
+    let mass_no_m = OdeProblem::new(
+        "mass-linear-client",
+        2,
+        Arc::new(|_t, y, out| {
+            out[0] = -y[0];
+            out[1] = -50.0 * y[1];
+            Ok(())
+        }),
+        None,
+        Some(
+            Arc::new(|_t: f64, _y: &[f64]| DenseMatrix::new(2, 2, vec![-1.0, 0.0, 0.0, -50.0]))
+                as JacobianFn,
+        ),
+        None,
+        None,
+        true,
+        None,
+        None,
+    )
+    .unwrap();
+    let client = Box::new(MassDenseLuClient::new(2, &MASS).unwrap());
+    let (direct, _, _) = integrate_rodas5p_fast_client_observed_with_atol(
+        &mass_no_m,
+        client,
+        span,
+        &y0,
+        &adaptive_for(&o),
+        &OutputSchedule::new(vec![span.0, span.1]).unwrap(),
+        &[1.0e-12; 2],
+    )
+    .unwrap();
+    assert!(direct.observed.success);
+    assert_eq!(bits(&sol.t), bits(&direct.observed.t));
+    for (a, b) in sol.y.iter().zip(&direct.observed.y) {
+        assert_eq!(bits(a), bits(b));
+    }
+    assert_eq!(sol.stats.counters, direct.observed.counters);
+    assert_eq!(sol.stats.route.driver_id, "rodas5p-fast-client-v1");
+    assert!(matches!(
+        &sol.stats.driver_work,
+        DriverWork::Dense {
+            lu: LuRecord::Client,
+            ..
+        }
+    ));
+
+    // Under InteriorError::Enforce, the mass route stays bit-identical to the
+    // direct sequential dense driver.
+    let enf = dense_opts(1.0e-8, 1.0e-12, InteriorError::Enforce);
+    let sol_enf = Rodas5p::solve(&mass_problem(), span, &y0, &enf).unwrap();
+    assert!(sol_enf.is_success(), "{:?}", sol_enf.status);
+    let named = integrate_adaptive_dense_observed_with_segments(
         &mass_problem_direct(),
         span,
         &y0,
         IntegrationMethod::Sequential,
         None,
         None,
-        &adaptive_for(&o),
+        &adaptive_for(&enf),
         &span_plan(span.0, span.1),
-        DenseErrorControl::Off,
+        DenseErrorControl::Enforce,
+        InteriorSampling::EveryStep,
     )
     .unwrap();
-    assert!(named.observed.success);
-    assert_eq!(bits(&sol.t), bits(&named.observed.t));
-    for (a, b) in sol.y.iter().zip(&named.observed.y) {
-        assert_eq!(bits(a), bits(b));
-    }
-    assert_eq!(sol.stats.counters, named.observed.counters);
+    assert!(named.result.observed.success);
     assert_eq!(
-        sol.stats.route.driver_id,
+        bits(sol_enf.final_state().unwrap()),
+        bits(named.result.observed.y.last().unwrap())
+    );
+    assert_eq!(sol_enf.stats.counters, named.result.observed.counters);
+    assert_eq!(
+        sol_enf.stats.route.driver_id,
         RODAS5P_SEQUENTIAL_DENSE_DRIVER_ID
     );
-    // Without dense output the mass route controls the endpoint only.
-    let (control, sampling, samples, _) = sequential_work(&sol);
-    assert_eq!(
-        (control, sampling, samples),
-        (
-            vigilode::InteriorControlRecord::Off,
-            vigilode::InteriorSamplingRecord::OutputTimes,
-            0
-        )
-    );
-    match &sol.stats.driver_work {
+    match &sol_enf.stats.driver_work {
         DriverWork::SequentialDense { linear_solver, .. } => {
             assert_eq!(*linear_solver, LinearSolverConfig::default())
         }
@@ -1082,8 +1124,8 @@ fn options_without_interior_error_deserialize_to_the_default() {
         .stats,
     )
     .unwrap();
-    assert_eq!(record["driver_work"]["driver"], "sequential-dense");
-    assert_eq!(record["driver_work"]["control"], "off");
+    assert_eq!(record["driver_work"]["driver"], "dense");
+    assert_eq!(record["driver_work"]["lu"], "client");
     assert_eq!(record["options"]["interior_error"], "w-filtered-enforce");
 }
 
@@ -1160,10 +1202,22 @@ fn mass_route_without_dense_output_is_the_same_run_without_segments() {
     assert_eq!(a.stats.counters, b.stats.counters);
     assert_eq!(a.stats.accepted_steps, b.stats.accepted_steps);
     assert_eq!(a.stats.rejected_steps, b.stats.rejected_steps);
-    let (_, _, _, segments_off) = sequential_work(&a);
-    let (_, _, _, segments_on) = sequential_work(&b);
-    assert_eq!(segments_off, 0);
-    assert_eq!(segments_on, b.stats.accepted_steps);
+    assert!(matches!(
+        &a.stats.driver_work,
+        DriverWork::Dense {
+            lu: LuRecord::Client,
+            ..
+        }
+    ));
+    match &b.stats.driver_work {
+        DriverWork::FastDense {
+            banded: false,
+            lu: LuRecord::Client,
+            segments,
+            ..
+        } => assert_eq!(*segments, b.stats.accepted_steps),
+        other => panic!("expected fast client-dense driver work, got {other:?}"),
+    }
 }
 
 fn tridiagonal_rhs(_t: f64, y: &[f64], dy: &mut [f64]) -> Result<(), CallbackError> {
@@ -1292,14 +1346,26 @@ fn enforce_and_mass_stay_sequential() {
         "integrate_adaptive_dense_observed_with_segments"
     );
     assert_eq!(sequential_work(&sol).0, DenseErrorControl::Enforce);
-    for interior_error in [InteriorError::WFilteredEnforce, InteriorError::Off] {
+    // Mass under Enforce also stays sequential.
+    let sol_mass_enf = Rodas5p::solve(&mass_problem(), (0.0, 1.0), &[1.0, 1.0], &o).unwrap();
+    assert!(sol_mass_enf.is_success());
+    assert_eq!(
+        sol_mass_enf.stats.route.driver_id,
+        RODAS5P_SEQUENTIAL_DENSE_DRIVER_ID
+    );
+    assert_eq!(sequential_work(&sol_mass_enf).0, DenseErrorControl::Enforce);
+    // Admitted mass requests under WFilteredEnforce and Off run the fast client-dense driver.
+    for (interior_error, expected_driver) in [
+        (
+            InteriorError::WFilteredEnforce,
+            "rodas5p-fast-client-dense-wfiltered-v1",
+        ),
+        (InteriorError::Off, "rodas5p-fast-client-dense-v1"),
+    ] {
         let o = dense_opts(1.0e-6, 1.0e-10, interior_error);
         let sol = Rodas5p::solve(&mass_problem(), (0.0, 1.0), &[1.0, 1.0], &o).unwrap();
         assert!(sol.is_success());
-        assert_eq!(
-            sol.stats.route.driver_id,
-            RODAS5P_SEQUENTIAL_DENSE_DRIVER_ID
-        );
+        assert_eq!(sol.stats.route.driver_id, expected_driver);
         assert!(sol.at(0.5).is_some());
     }
     // JVP-only with dense output: still refused.
@@ -1485,7 +1551,10 @@ fn terminal_event_on_every_dense_store() {
     ));
     cases.push((
         "sequential mass",
-        Box::new(|| decay_problem(true)),
+        // A non-triggering event keeps the untruncated baseline on the same
+        // sequential dense store as the terminal-event run (admitted mass
+        // problems without events take the fast client-dense driver).
+        Box::new(|| decay_problem(true).event(|_t, _y| 1.0, Direction::Up)),
         Box::new(|| decay_problem(true).terminal_event(|_t, y| y[0] - 0.4, Direction::Down)),
         (0.0, 3.0),
         vec![1.0],
@@ -1570,6 +1639,7 @@ fn a_recoverable_midpoint_failure_rejects_on_every_facade_dense_route() {
         (false, InteriorError::WFilteredEnforce),
         (true, InteriorError::WFilteredEnforce),
         (false, InteriorError::Enforce),
+        (true, InteriorError::Enforce),
     ] {
         let opts = Options {
             dense_output: true,
@@ -1628,7 +1698,9 @@ fn a_recoverable_midpoint_failure_rejects_on_every_facade_dense_route() {
                 assert_eq!(*estimate_failures, 1);
                 assert_eq!(*unavailable, 0);
             }
-            DriverWork::FastDense { .. } => assert!(!mass),
+            DriverWork::FastDense { .. } => {
+                assert_eq!(interior_error, InteriorError::WFilteredEnforce)
+            }
             other => panic!("unexpected dense route: {other:?}"),
         }
         for (&t, y) in sol.t.iter().zip(&sol.y) {
