@@ -1,0 +1,42 @@
+{
+  "schema": "vigilode.epoch-v3.command-receipt.v1",
+  "label": "G_E3_3_rnext07_model_epoch",
+  "argv": [
+    "cargo",
+    "test",
+    "--locked",
+    "--release",
+    "-p",
+    "rodas5p-integrators",
+    "--test",
+    "rnext07_model_epoch",
+    "--",
+    "--test-threads=1"
+  ],
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-referee-exec-fix-20261208",
+  "env": {
+    "CARGO_BUILD_JOBS": "2",
+    "RUST_TEST_THREADS": "1",
+    "RAYON_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "CARGO_NET_OFFLINE": "true",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "start_utc": "2026-12-10T02:55:43.876752+00:00",
+  "end_utc": "2026-12-10T02:55:43.969222+00:00",
+  "wall_seconds": 0.092458,
+  "exit_code": 0,
+  "expected_exit_code": 0,
+  "passed": true,
+  "timed_out": false,
+  "stdout_path": "research/epoch_v3_mass_fast_20261209/gate_receipts/logs/G_E3_3_rnext07_model_epoch.stdout.log",
+  "stderr_path": "research/epoch_v3_mass_fast_20261209/gate_receipts/logs/G_E3_3_rnext07_model_epoch.stderr.log",
+  "stdout_bytes": 145,
+  "stderr_bytes": 163,
+  "stdout_sha256": "229a9bf3a9159c45e42c1355415c7ec0bb76d1062c2367573e137dfe23a48289",
+  "stderr_sha256": "656a329a5cf0cf5fa26181547810dea5d84f9564b3e275d75b15f356ce6f0a10",
+  "crate": "rodas5p-integrators",
+  "test_binary": "rnext07_model_epoch"
+}

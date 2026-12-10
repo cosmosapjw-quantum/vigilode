@@ -1,0 +1,42 @@
+{
+  "schema": "vigilode.epoch-v3.command-receipt.v1",
+  "label": "G_E3_3_uc_mf_preconditioner_slot_contracts",
+  "argv": [
+    "cargo",
+    "test",
+    "--locked",
+    "--release",
+    "-p",
+    "rodas5p-integrators",
+    "--test",
+    "uc_mf_preconditioner_slot_contracts",
+    "--",
+    "--test-threads=1"
+  ],
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-referee-exec-fix-20261208",
+  "env": {
+    "CARGO_BUILD_JOBS": "2",
+    "RUST_TEST_THREADS": "1",
+    "RAYON_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "CARGO_NET_OFFLINE": "true",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "start_utc": "2026-12-10T02:55:58.266796+00:00",
+  "end_utc": "2026-12-10T02:55:58.392126+00:00",
+  "wall_seconds": 0.125315,
+  "exit_code": 0,
+  "expected_exit_code": 0,
+  "passed": true,
+  "timed_out": false,
+  "stdout_path": "research/epoch_v3_mass_fast_20261209/gate_receipts/logs/G_E3_3_uc_mf_preconditioner_slot_contracts.stdout.log",
+  "stderr_path": "research/epoch_v3_mass_fast_20261209/gate_receipts/logs/G_E3_3_uc_mf_preconditioner_slot_contracts.stderr.log",
+  "stdout_bytes": 578,
+  "stderr_bytes": 195,
+  "stdout_sha256": "8e376ceaebc5605024dbdc81c53d779c878367aa1ce039c1e483a50102d37b46",
+  "stderr_sha256": "3ab38551899e6e46f0ad1e841c765fb3b9f43bcefe8ae0a1fb1d02e450435054",
+  "crate": "rodas5p-integrators",
+  "test_binary": "uc_mf_preconditioner_slot_contracts"
+}

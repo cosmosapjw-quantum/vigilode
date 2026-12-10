@@ -1,0 +1,42 @@
+{
+  "schema": "vigilode.epoch-v3.command-receipt.v1",
+  "label": "G_E3_3_sequential_estimate_failure_contracts",
+  "argv": [
+    "cargo",
+    "test",
+    "--locked",
+    "--release",
+    "-p",
+    "rodas5p-integrators",
+    "--test",
+    "sequential_estimate_failure_contracts",
+    "--",
+    "--test-threads=1"
+  ],
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-referee-exec-fix-20261208",
+  "env": {
+    "CARGO_BUILD_JOBS": "2",
+    "RUST_TEST_THREADS": "1",
+    "RAYON_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "CARGO_NET_OFFLINE": "true",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "start_utc": "2026-12-10T02:55:43.655693+00:00",
+  "end_utc": "2026-12-10T02:55:43.746371+00:00",
+  "wall_seconds": 0.09067,
+  "exit_code": 0,
+  "expected_exit_code": 0,
+  "passed": true,
+  "timed_out": false,
+  "stdout_path": "research/epoch_v3_mass_fast_20261209/gate_receipts/logs/G_E3_3_sequential_estimate_failure_contracts.stdout.log",
+  "stderr_path": "research/epoch_v3_mass_fast_20261209/gate_receipts/logs/G_E3_3_sequential_estimate_failure_contracts.stderr.log",
+  "stdout_bytes": 355,
+  "stderr_bytes": 199,
+  "stdout_sha256": "09184ad607d0e7e265ad98a92ea636ca644b651eae40c702013dd84391bfd169",
+  "stderr_sha256": "47f7e841ea7cb80b2e7289c90cd929b5e18dfb5fe6787e4398df7e09eba2fb64",
+  "crate": "rodas5p-integrators",
+  "test_binary": "sequential_estimate_failure_contracts"
+}

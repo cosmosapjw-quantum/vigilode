@@ -1,0 +1,22 @@
+
+running 3 tests
+test epoch_v2_baseline_files_and_legacy_g3_h2_pins_match_filesystem ... FAILED
+test epoch_v2_lib_rs_ast_symbol_export_manifest_matches_independently ... ok
+test epoch_v2_rust_ast_parser_positive_and_negative_controls ... ok
+
+failures:
+
+---- epoch_v2_baseline_files_and_legacy_g3_h2_pins_match_filesystem stdout ----
+
+thread 'epoch_v2_baseline_files_and_legacy_g3_h2_pins_match_filesystem' (2990975) panicked at crates/rodas5p-integrators/tests/epoch_v2_source_baseline_contracts.rs:641:9:
+assertion `left == right` failed: byte length mismatch on crates/vigilode/src/solve.rs
+  left: 133604
+ right: 127741
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    epoch_v2_baseline_files_and_legacy_g3_h2_pins_match_filesystem
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

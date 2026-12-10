@@ -1,0 +1,42 @@
+{
+  "schema": "vigilode.epoch-v3.command-receipt.v1",
+  "label": "G_E3_3_adaptive_rodas_contracts",
+  "argv": [
+    "cargo",
+    "test",
+    "--locked",
+    "--release",
+    "-p",
+    "rodas5p-integrators",
+    "--test",
+    "adaptive_rodas_contracts",
+    "--",
+    "--test-threads=1"
+  ],
+  "cwd": "/home/cosmosapjw/worktrees/vigilode-referee-exec-fix-20261208",
+  "env": {
+    "CARGO_BUILD_JOBS": "2",
+    "RUST_TEST_THREADS": "1",
+    "RAYON_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "CARGO_NET_OFFLINE": "true",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "start_utc": "2026-12-10T02:55:44.232680+00:00",
+  "end_utc": "2026-12-10T02:55:44.319089+00:00",
+  "wall_seconds": 0.086398,
+  "exit_code": 0,
+  "expected_exit_code": 0,
+  "passed": true,
+  "timed_out": false,
+  "stdout_path": "research/epoch_v3_mass_fast_20261209/gate_receipts/logs/G_E3_3_adaptive_rodas_contracts.stdout.log",
+  "stderr_path": "research/epoch_v3_mass_fast_20261209/gate_receipts/logs/G_E3_3_adaptive_rodas_contracts.stderr.log",
+  "stdout_bytes": 266,
+  "stderr_bytes": 173,
+  "stdout_sha256": "3f41194f94d9e1b9c8d3821ed8b137e631e104119d4e91c39e2e02dcd4f649af",
+  "stderr_sha256": "cfef4c72f50d573b8e1e38d28bbc27226f67257669f777a228d48b43d5a7222d",
+  "crate": "rodas5p-integrators",
+  "test_binary": "adaptive_rodas_contracts"
+}

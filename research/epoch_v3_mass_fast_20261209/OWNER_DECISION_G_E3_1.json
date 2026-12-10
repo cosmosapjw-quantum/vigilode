@@ -14,6 +14,9 @@
   "supersedes_epoch": "OD-REL-EPOCH-V2-20261206",
   "epoch_v2_baseline_commit": "dc938dd74c22eb995dab5eafa1d4df2baf833a08",
   "candidate_base_commit": "e818ff23a0effd4c05c83560e1254417885a0a0f",
+  "candidate_acknowledged_commit": "5fb90bcf1d51c43e340258182b4043c66a91d45c",
+  "legacy_epoch_v1_reporting_status_post_cutover": "HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V2_20261206",
+  "legacy_epoch_v2_reporting_status_post_cutover": "HISTORICAL_EPOCH_V2_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V3_20261207",
   "scope": [
     "crates/vigilode/src/solve.rs"
   ],
@@ -67,14 +70,15 @@
         "Bit-identical preservation outside admitted mass scope: every non-mass request (no extra work beyond problem.mass.is_some() in mass_fast::admit), every mass fallback request outside mass_fast::admit (events, dense_output + InteriorError::Enforce, non-banded SparseJvp, and internal solve_dense_controlled), every Rodas5p::solve validation/capability refusal (Atol::Vector on mass -> VectorAtolOnSequentialRoute, Jvp on mass -> JvpWithMassOrDenseOutput, declared band on Dense + mass -> DeclaredBandOnDenseWithMassOrDenseOutput, events without dense_output), all 32 VR1-B cells, and mf_adaptive_shipped_bits remain bit-for-bit identical.",
         "Governance and G-E3-5 adaptation disclosure: EPOCH_V3_OPENING_SPEC.md section 5 drafted production_default_changed = false for the RL-N5 opt-in matrix-free delta (which closed as NO_DELTA); because this Epoch-v3 opening executes the Q3(a) crates/vigilode/src/solve.rs default-mass-route promotion instead, production_default_changed is truthfully declared true (non_mass_defaults_changed = false), while official_release = HOLD, original_G0_achieved = false, g0_requalified = false, and official_tag_or_release_created = false remain strictly unchanged."
       ],
-      "acknowledged": false,
-      "owner_acknowledgement_verbatim": null,
-      "owner_acknowledgement_date": null
+      "acknowledged": true,
+      "owner_acknowledgement_verbatim": "전부 승인",
+      "owner_acknowledgement_date": "2026-12-10",
+      "owner_acknowledgement_timestamp_kst": "2026-12-10T11:50:43+09:00"
     }
   ],
   "two_commit_separation_protocol": {
     "mandatory": true,
-    "current_phase": "CANDIDATE_PRE_ACKNOWLEDGEMENT_STOP",
+    "current_phase": "COMMIT_1_CODE_AND_GATES_BASELINE",
     "commit1_role": "CODE_AND_GATES_BASELINE_COMMIT",
     "commit2_role": "EPOCH_V3_CUTOVER_COMMIT"
   },

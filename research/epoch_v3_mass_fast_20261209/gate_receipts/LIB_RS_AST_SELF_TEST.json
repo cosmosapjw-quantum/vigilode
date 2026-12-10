@@ -1,0 +1,120 @@
+{
+  "schema": "vigilode.lib-rs-ast-self-test.v1",
+  "lib_rs_path": "crates/rodas5p-integrators/src/lib.rs",
+  "baseline_raw_sha256": "cf722a1d8b3b8c70e50e84063c4d8590d2e194c15d7580476fc54e8a68e2c34f",
+  "baseline_bytes": 39899,
+  "baseline_canonical_items_sha256": "ea191d53aba338ef38445e5d1e7eaa6c79dc2a82467fd160d23be64e1e041710",
+  "baseline_summary": {
+    "total_items": 1200,
+    "total_mods": 135,
+    "pub_mods": 64,
+    "private_mods": 71,
+    "total_pub_uses": 1065,
+    "non_pub_uses": 0,
+    "research_gates_mods": 20,
+    "research_gates_pub_mods": 2,
+    "research_gates_private_mods": 18,
+    "research_gates_pub_uses": 187,
+    "unconditional_mods": 103,
+    "unconditional_pub_mods": 53,
+    "unconditional_pub_uses": 792,
+    "cfg_predicate_counts": {
+      "#[cfg(feature = \"audit2-bateman-authority\")]": 25,
+      "#[cfg(feature = \"audit2-research\")]": 45,
+      "#[cfg(feature = \"audit2-stage-certificate\")]": 22,
+      "#[cfg(feature = \"polynomial-events\")]": 5,
+      "#[cfg(feature = \"research-gates\")]": 207,
+      "#[cfg(feature = \"retro-dictionary\")]": 1,
+      "UNCONDITIONAL": 895
+    }
+  },
+  "all_controls_passed": true,
+  "controls": {
+    "positive_whitespace_and_formatting_rewrap": {
+      "expected_outcome": "PASS_ZERO_DIFF",
+      "passed": true,
+      "raw_sha256_changed": true,
+      "canonical_items_sha256_matches": true,
+      "diff": {
+        "exact_match": true,
+        "added": [],
+        "removed": [],
+        "changed": []
+      }
+    },
+    "negative_delete_public_pub_use_symbol": {
+      "expected_outcome": "FAIL_DETECTED",
+      "passed": true,
+      "mutation": "removed integrate::integrate_adaptive from pub use integrate::{...}",
+      "diff": {
+        "exact_match": false,
+        "added": [],
+        "removed": [
+          {
+            "item_kind": "pub_use",
+            "visibility": "pub",
+            "canonical_path": "integrate::integrate_adaptive",
+            "cfg_predicate": null
+          }
+        ],
+        "changed": []
+      }
+    },
+    "negative_downgrade_pub_mod_to_private_mod": {
+      "expected_outcome": "FAIL_DETECTED",
+      "passed": true,
+      "mutation": "downgraded `pub mod mol;` to `mod mol;`",
+      "diff": {
+        "exact_match": false,
+        "added": [],
+        "removed": [],
+        "changed": [
+          {
+            "item_kind": "mod",
+            "canonical_path": "mol",
+            "expected": {
+              "item_kind": "mod",
+              "visibility": "pub",
+              "canonical_path": "mol",
+              "cfg_predicate": null
+            },
+            "actual": {
+              "item_kind": "mod",
+              "visibility": "private",
+              "canonical_path": "mol",
+              "cfg_predicate": null
+            }
+          }
+        ]
+      }
+    },
+    "negative_add_undocumented_research_gates_cfg": {
+      "expected_outcome": "FAIL_DETECTED",
+      "passed": true,
+      "mutation": "inserted `#[cfg(feature = \"research-gates\")]` above `pub mod mol;`",
+      "diff": {
+        "exact_match": false,
+        "added": [],
+        "removed": [],
+        "changed": [
+          {
+            "item_kind": "mod",
+            "canonical_path": "mol",
+            "expected": {
+              "item_kind": "mod",
+              "visibility": "pub",
+              "canonical_path": "mol",
+              "cfg_predicate": null
+            },
+            "actual": {
+              "item_kind": "mod",
+              "visibility": "pub",
+              "canonical_path": "mol",
+              "cfg_predicate": "#[cfg(feature = \"research-gates\")]"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

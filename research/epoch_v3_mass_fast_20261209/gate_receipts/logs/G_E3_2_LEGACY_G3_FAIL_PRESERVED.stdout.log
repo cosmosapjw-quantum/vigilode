@@ -1,0 +1,20 @@
+
+running 1 test
+test g3_protected_sources_are_byte_identical ... FAILED
+
+failures:
+
+---- g3_protected_sources_are_byte_identical stdout ----
+
+thread 'g3_protected_sources_are_byte_identical' (2979328) panicked at crates/rodas5p-integrators/tests/ppsw1_6b_contracts.rs:1722:9:
+assertion `left == right` failed: protected file changed: src/sequential.rs
+  left: "3fb7a08a5cd02ce404aebbf8a598252c5f3e034e69a4f265e48a91e25c08ffcf"
+ right: "98044965711c2e09e9a6d6b80f09372e48e6a8439f88aa40a52bff2c2100a5e9"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    g3_protected_sources_are_byte_identical
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.00s
+
