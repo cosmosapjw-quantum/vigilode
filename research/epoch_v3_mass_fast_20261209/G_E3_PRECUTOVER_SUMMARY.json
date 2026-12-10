@@ -1,0 +1,579 @@
+{
+  "schema": "vigilode.epoch-v3.precutover-summary.v1",
+  "owner_decision_id": "OD-REL-EPOCH-V3-20261207",
+  "promotion_opening_decision_id": "OD-EPOCH-V3-MASS-DEFAULT-OPEN-20261209",
+  "generated_utc": "2026-12-10T03:07:33.839838+00:00",
+  "repo": "/home/cosmosapjw/worktrees/vigilode-referee-exec-fix-20261208",
+  "gate_dir": "/home/cosmosapjw/worktrees/vigilode-referee-exec-fix-20261208/research/epoch_v3_mass_fast_20261209/gate_receipts",
+  "commit1_sha": "fee280a7973f8f8ea3caad246bc9ad737cca5b6a",
+  "commit1_tree": "2f9cdf844ee3a64fc1ca532e935a579fb78cdbe2",
+  "overall_status": "PASS",
+  "scope": [
+    "crates/vigilode/src/solve.rs"
+  ],
+  "pin_policy": "MINIMAL_SCOPE_REPLACEMENT_Q3B",
+  "semantic_equivalence_claimed": false,
+  "cost_memory_api_equivalence_claimed": false,
+  "original_G0_achieved": false,
+  "g0_requalified": false,
+  "production_default_changed": true,
+  "non_mass_defaults_changed": false,
+  "official_tag_or_release_created": false,
+  "release_posture": "HOLD",
+  "vr2a_no_repin_preserved": true,
+  "legacy_g3_h2_modified": false,
+  "epoch_v2_artifacts_modified": false,
+  "mol_r1_closed_by_epoch_v3": false,
+  "coverage_closed_by_epoch_v3": false,
+  "gates": {
+    "G-E3-1": {
+      "gate_id": "G-E3-1",
+      "status": "PASS",
+      "owner_decision_id": "OD-REL-EPOCH-V3-20261207",
+      "scope": [
+        "crates/vigilode/src/solve.rs"
+      ],
+      "acknowledged_count": 1,
+      "owner_acknowledgement_verbatim": "전부 승인",
+      "owner_acknowledgement_date": "2026-12-10",
+      "premature_cutover_files_in_commit1": [],
+      "errors": []
+    },
+    "G-E3-2": {
+      "gate_id": "G-E3-2",
+      "status": "PASS",
+      "ancestry_v1_to_472004029": true,
+      "ancestry_472004029_to_epoch_v2": true,
+      "ancestry_epoch_v2_to_commit1": true,
+      "epoch_v2_artifacts_intact": true,
+      "epoch_v1_lineage_verified_count": 16,
+      "epoch_v2_delta_unchanged_count": 103,
+      "epoch_v2_delta_replaced_paths": [
+        "crates/vigilode/src/solve.rs"
+      ],
+      "legacy_g3_h2_checks": {
+        "crates/rodas5p-integrators/tests/ppsw1_6b_contracts.rs": {
+          "epoch_v1_sha256": "d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46",
+          "commit1_sha256": "d4205e029680c4cb8a9b68a2b3339f36299463e750363a0d7183b4af8a7f1c46",
+          "byte_identical_to_v1": true,
+          "preserved_snapshot_matches": true
+        },
+        "crates/rodas5p-integrators/tests/ptsw2b_contracts.rs": {
+          "epoch_v1_sha256": "a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e",
+          "commit1_sha256": "a1d6dc6d8e604dfab0444c85bea557a74232548a51b46ac9dd0211a6a8f0188e",
+          "byte_identical_to_v1": true,
+          "preserved_snapshot_matches": true
+        }
+      },
+      "errors": []
+    },
+    "G-E3-3": {
+      "gate_id": "G-E3-3",
+      "status": "PASS",
+      "required_binary_count": 32,
+      "passed_binary_count": 32,
+      "epoch_v2_expected_red_verified": true,
+      "epoch_v2_expected_red_detail": "EXPECTED_RED_PENDING_EPOCH_V3_CUTOVER (2 passed, 1 failed solely on crates/vigilode/src/solve.rs)",
+      "binaries": [
+        {
+          "crate": "rodas5p-core",
+          "test_binary": "core_contracts",
+          "passed": 14,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-core",
+          "test_binary": "allocation_contracts",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "frg_attempt_contract",
+          "passed": 14,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "sp01_dupfix_adoption",
+          "passed": 6,
+          "failed": 0,
+          "ignored": 1,
+          "baseline_ignored": 1,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 1,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "sequential_estimate_failure_contracts",
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "inner_forcing_resolution_contracts",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "rnext07_model_epoch",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "generic_problem_contracts",
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "frg_guard_contract",
+          "passed": 14,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "a1_homotopy_counter_reconciliation",
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "adaptive_rodas_contracts",
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "clipped_controller_contracts",
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "r2_workspace_contracts",
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "mf_adaptive_shipped_bits",
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "mf_adaptive_contracts",
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "current_w_projection_contracts",
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "current_w_v2_contracts",
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "uc_mf_preconditioner_slot_contracts",
+          "passed": 7,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "g1_physical_krylov_contracts",
+          "passed": 7,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "s04_defect_contracts",
+          "passed": 3,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "g3_consumer_and_fastlane_contracts",
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "epoch_v2_constructor_delta_contracts",
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "alg01_coupled_stage_target",
+          "passed": 10,
+          "failed": 0,
+          "ignored": 4,
+          "baseline_ignored": 4,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 4,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "rodas5p-integrators",
+          "test_binary": "alg04_alg06",
+          "passed": 12,
+          "failed": 0,
+          "ignored": 2,
+          "baseline_ignored": 2,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 2,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "vigilode",
+          "test_binary": "epoch_v3_mass_default_witness",
+          "passed": 3,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "vigilode",
+          "test_binary": "default_path_golden",
+          "passed": 11,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "vigilode",
+          "test_binary": "p0_contracts",
+          "passed": 24,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "vigilode",
+          "test_binary": "mass_fast_contracts",
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "vigilode",
+          "test_binary": "capabilities_contracts",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "vigilode",
+          "test_binary": "rl_n2_registered_variants_contracts",
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "vigilode",
+          "test_binary": "unified_frontend_contracts",
+          "passed": 31,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "crate": "vigilode",
+          "test_binary": "api_policy_contracts",
+          "passed": 11,
+          "failed": 0,
+          "ignored": 0,
+          "baseline_ignored": 0,
+          "newly_ignored": 0,
+          "source_ignore_attr_count": 0,
+          "status": "PASS",
+          "errors": []
+        }
+      ],
+      "errors": []
+    },
+    "G-E3-4": {
+      "gate_id": "G-E3-4",
+      "status": "PASS",
+      "required_build_count": 7,
+      "passed_build_count": 7,
+      "lib_rs_unchanged_from_epoch_v2": true,
+      "live_lib_rs_raw_sha256": "cf722a1d8b3b8c70e50e84063c4d8590d2e194c15d7580476fc54e8a68e2c34f",
+      "live_lib_rs_canonical_items_sha256": "ea191d53aba338ef38445e5d1e7eaa6c79dc2a82467fd160d23be64e1e041710",
+      "live_lib_rs_summary": {
+        "total_items": 1200,
+        "total_mods": 135,
+        "pub_mods": 64,
+        "private_mods": 71,
+        "total_pub_uses": 1065,
+        "non_pub_uses": 0,
+        "research_gates_mods": 20,
+        "research_gates_pub_mods": 2,
+        "research_gates_private_mods": 18,
+        "research_gates_pub_uses": 187,
+        "unconditional_mods": 103,
+        "unconditional_pub_mods": 53,
+        "unconditional_pub_uses": 792,
+        "cfg_predicate_counts": {
+          "#[cfg(feature = \"audit2-bateman-authority\")]": 25,
+          "#[cfg(feature = \"audit2-research\")]": 45,
+          "#[cfg(feature = \"audit2-stage-certificate\")]": 22,
+          "#[cfg(feature = \"polynomial-events\")]": 5,
+          "#[cfg(feature = \"research-gates\")]": 207,
+          "#[cfg(feature = \"retro-dictionary\")]": 1,
+          "UNCONDITIONAL": 895
+        }
+      },
+      "builds": [
+        {
+          "id": "rodas5p_integrators_no_default_features",
+          "crate": "rodas5p-integrators",
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "id": "rodas5p_integrators_research_gates",
+          "crate": "rodas5p-integrators",
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "id": "rodas5p_integrators_retro_dictionary",
+          "crate": "rodas5p-integrators",
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "id": "rodas5p_integrators_polynomial_events",
+          "crate": "rodas5p-integrators",
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "id": "rodas5p_integrators_all_features",
+          "crate": "rodas5p-integrators",
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "id": "vigilode_all_targets",
+          "crate": "vigilode",
+          "status": "PASS",
+          "errors": []
+        },
+        {
+          "id": "vigilode_polynomial_events_structured",
+          "crate": "vigilode",
+          "status": "PASS",
+          "errors": []
+        }
+      ],
+      "errors": []
+    },
+    "G-E3-5": {
+      "gate_id": "G-E3-5",
+      "status": "PASS",
+      "declarations": {
+        "semantic_equivalence_claimed": false,
+        "cost_memory_api_equivalence_claimed": false,
+        "original_G0_achieved": false,
+        "g0_requalified": false,
+        "production_default_changed": true,
+        "non_mass_defaults_changed": false,
+        "official_tag_or_release_created": false,
+        "release_posture": "HOLD",
+        "timing_authority": "diagnostic_only",
+        "external_wins_substitute_for_G0": false,
+        "vr2a_no_repin_preserved": true,
+        "legacy_g3_h2_modified": false,
+        "epoch_v2_artifacts_modified": false,
+        "mol_r1_closed_by_epoch_v3": false,
+        "coverage_closed_by_epoch_v3": false,
+        "legacy_epoch_v1_reporting_status_post_cutover": "HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V2_20261206",
+        "legacy_epoch_v2_reporting_status_post_cutover": "HISTORICAL_EPOCH_V2_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V3_20261207"
+      },
+      "errors": []
+    },
+    "G-E3-6": {
+      "gate_id": "G-E3-6",
+      "status": "PASS",
+      "mf_adaptive_shipped_bits_pass": true,
+      "g_mf_6_non_mass_golden_bit_identical": true,
+      "vr1b_s_bit_identical_cells": 32,
+      "vr1b_s_total_cells": 32,
+      "vr1b_s_total_columns": 790640,
+      "vr1b_s_total_jvps": 830174,
+      "errors": []
+    }
+  }
+}
