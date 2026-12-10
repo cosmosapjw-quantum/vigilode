@@ -1456,7 +1456,10 @@ fn epoch_v3_baseline_files_and_legacy_g3_h2_pins_match_filesystem() {
         .as_array()
         .expect("acknowledged_non_equivalences array");
     assert_eq!(acks.len(), 1);
-    assert_eq!(acks[0]["path"].as_str(), Some("crates/vigilode/src/solve.rs"));
+    assert_eq!(
+        acks[0]["path"].as_str(),
+        Some("crates/vigilode/src/solve.rs")
+    );
     assert_eq!(acks[0]["acknowledged"].as_bool(), Some(true));
     assert!(
         acks[0]["owner_acknowledgement_verbatim"]
@@ -1511,7 +1514,10 @@ fn epoch_v3_baseline_files_and_legacy_g3_h2_pins_match_filesystem() {
         assert_eq!(data.len(), exp_bytes, "byte length mismatch on {rel}");
         assert_eq!(sha256_hex(&data), exp_sha, "SHA-256 mismatch on {rel}");
     }
-    assert_eq!(replaced_count, 1, "exactly one scope entry replaced in Epoch v3");
+    assert_eq!(
+        replaced_count, 1,
+        "exactly one scope entry replaced in Epoch v3"
+    );
 
     // 3. Verify legacy g3/h2 original test files remain byte-identical to Epoch v1 and snapshots.
     let legacy_tests = baseline["legacy_original_tests"]
@@ -1541,8 +1547,8 @@ fn epoch_v3_lib_rs_ast_symbol_export_manifest_remains_identical_to_epoch_v2() {
     let root = workspace_root();
     let manifest_bytes = std::fs::read(root.join(LIB_MANIFEST_REL))
         .unwrap_or_else(|e| panic!("failed to read {LIB_MANIFEST_REL}: {e}"));
-    let manifest: Value = serde_json::from_slice(&manifest_bytes)
-        .expect("valid LIB_RS_SYMBOL_EXPORT_MANIFEST.json");
+    let manifest: Value =
+        serde_json::from_slice(&manifest_bytes).expect("valid LIB_RS_SYMBOL_EXPORT_MANIFEST.json");
     assert_eq!(
         manifest["schema"].as_str(),
         Some("vigilode.lib-rs-symbol-export-manifest.v1")
@@ -1573,7 +1579,10 @@ fn epoch_v3_lib_rs_ast_symbol_export_manifest_remains_identical_to_epoch_v2() {
             .expect("canonical_items_sha256")
     );
 
-    let total_mods = actual_items.iter().filter(|it| it.item_kind == "mod").count();
+    let total_mods = actual_items
+        .iter()
+        .filter(|it| it.item_kind == "mod")
+        .count();
     let pub_mods = actual_items
         .iter()
         .filter(|it| it.item_kind == "mod" && it.visibility == "pub")
