@@ -75,6 +75,7 @@ class Controls(unittest.TestCase):
         controls = (
             ("equal maximum, different state", row(lambda x: x["y_bits"][1].__setitem__(1, bits(0.5))),
              "y_bits mismatch"),
+            ("missing required counter", row(lambda x: x["counters"].clear()), "counter fields"),
             ("missing state field", row(lambda x: x.pop("y_bits")), "y_bits"),
             ("duplicate cell", lambda p, r, b, l: l["rows"].append(l["rows"][0]), "duplicate"),
             ("missing cell", lambda p, r, b, l: l["rows"].clear(), "cells missing"),
@@ -102,11 +103,28 @@ class Controls(unittest.TestCase):
         self.check(lambda p, r, b, l: b.update(fresh=True), error="did not compile")
         self.check(lambda p, r, b, l: b.update(argv=["cargo", "build"]), error="build argv")
 
+    def test_payload_byte_binding(self):
+        for key in ("test_binary", "log", "source_manifest", "build_receipt"):
+            with self.subTest(payload=key), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                plan = self.fixture(root)
+                path = root / plan["arms"]["after"][key]
+                path.write_bytes(path.read_bytes() + b" ")
+                with self.assertRaisesRegex(ValueError, "incorrect digest"):
+                    validate(plan, root)
+
     def test_same_actual_driver(self):
         def mutation(plan, run, build, log):
             log["rows"][0]["driver_id"] = "before"
             plan["cells"]["c"]["routes"]["after"]["driver_id"] = "before"
         self.check(mutation, mode="comparison", error="identical actual drivers")
+
+    def test_zero_omitted_counter_fields(self):
+        def apply(plan, run, build, log):
+            plan["cells"]["c"]["zero_omitted_counter_fields"] = ["matvecs"]
+            log["rows"][0]["counters"]["matvecs"] = 8
+        self.check(apply, mode="comparison")
+        self.check(apply, error="counters mismatch")
 
     def test_duplicate_json_keys(self):
         with self.assertRaisesRegex(ValueError, "duplicate"):

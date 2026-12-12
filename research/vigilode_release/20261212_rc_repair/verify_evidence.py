@@ -65,8 +65,11 @@ def trajectory(row, cell):
         for value in state:
             number(value)
     counters = row["counters"]
-    require(set(counters) == set(cell["counter_fields"]), "counter fields mismatch")
+    required = set(cell["counter_fields"])
+    optional = set(cell.get("zero_omitted_counter_fields", ()))
+    require(required <= set(counters) <= required | optional, "counter fields mismatch")
     require(all(type(v) is int and v >= 0 for v in counters.values()), "bad counters")
+    require(all(counters[k] > 0 for k in optional & set(counters)), "zero counter should be omitted")
 
 
 def provenance(root, expected):

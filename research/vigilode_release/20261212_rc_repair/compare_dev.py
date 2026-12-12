@@ -95,12 +95,12 @@ def make_cells(config, source):
     # fields through the end of the struct are captured with serde.
     records = (Path(source) / "crates/vigilode/src/records.rs").read_text()
     work = records.split("pub struct WorkRecord {", 1)[1].split("\n}", 1)[0]
-    # The optional counters omit zero by schema. This fixture expects them
-    # all to stay zero, so an emitted optional counter is a route change.
     lines = work.splitlines()
-    fields = [line.strip().split()[1].rstrip(":") for previous, line in zip(lines, lines[1:])
-              if line.startswith("    pub ") and line.endswith("u64,")
-              and "skip_serializing_if" not in previous]
+    fields, optional = [], []
+    for previous, line in zip(lines, lines[1:]):
+        if line.startswith("    pub ") and line.endswith("u64,"):
+            group = optional if "skip_serializing_if" in previous else fields
+            group.append(line.strip().split()[1].rstrip(":"))
     cells = {}
     for dense in (False, True):
         time = [i / 128 for i in range(129)] if dense else [0.0, 1.0]
@@ -115,6 +115,7 @@ def make_cells(config, source):
                 key = f"{str(dense).lower()}/{str(setup).lower()}/{rep}"
                 cells[key] = {"start": grid[0], "end": grid[-1], "grid": grid,
                               "dimension": config["dimension"], "counter_fields": fields,
+                              "zero_omitted_counter_fields": optional,
                               "reference_bits": [[bits(math.exp(-t))] * config["dimension"] for t in time],
                               "error_band": config["error_band"][output],
                               "agreement": config["reference_agreement"][output],
@@ -141,10 +142,14 @@ def main():
     plan = {"mode": "comparison", "campaign": campaign, "arms": arms, "cells": cells}
     (root / "BOUND_PLAN.json").write_text(json.dumps(plan, separators=(",", ":")) + "\n")
     validate(plan, root)
+    summarize(plan, root)
+
+
+def summarize(plan, root):
     summary = {}
-    for name, arm in arms.items():
+    for name, arm in plan["arms"].items():
         log = load((root / arm["log"]).read_bytes())
-        rows = exact_keys(log["rows"], "cell", cells)
+        rows = exact_keys(log["rows"], "cell", plan["cells"])
         summary[name] = {}
         for dense in ("false", "true"):
             for setup in ("false", "true"):

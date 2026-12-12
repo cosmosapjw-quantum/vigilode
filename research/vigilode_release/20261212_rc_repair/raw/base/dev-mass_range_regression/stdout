@@ -1,0 +1,39 @@
+
+running 4 tests
+test assembly_cannot_silently_lose_all_motion ... FAILED
+test elimination_cannot_silently_change_coordinate ... FAILED
+test no_stale_solve_or_false_success_after_bad_refactor ... FAILED
+test zero_pivot_does_not_publish_valid_factors ... FAILED
+
+failures:
+
+---- assembly_cannot_silently_lose_all_motion stdout ----
+
+thread 'assembly_cannot_silently_lose_all_motion' (2562597) panicked at crates/vigilode/tests/mass_range_regression.rs:64:17:
+n=65, block=false, component=0, t=1.52587890625e-5, y=0e0, expected=1.52587890625e-5
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- elimination_cannot_silently_change_coordinate stdout ----
+
+thread 'elimination_cannot_silently_change_coordinate' (2562598) panicked at crates/vigilode/tests/mass_range_regression.rs:64:17:
+n=65, block=true, component=0, t=1.52587890625e-5, y=1.525878906250009e-5, expected=0e0
+
+---- no_stale_solve_or_false_success_after_bad_refactor stdout ----
+
+thread 'no_stale_solve_or_false_success_after_bad_refactor' (2562599) panicked at crates/vigilode/tests/mass_range_regression.rs:94:9:
+assertion failed: rhs.iter().all(|x| (x * inv - 1.).abs() < 1e-12)
+
+---- zero_pivot_does_not_publish_valid_factors stdout ----
+
+thread 'zero_pivot_does_not_publish_valid_factors' (2562600) panicked at crates/vigilode/tests/mass_range_regression.rs:106:5:
+assertion failed: c.factor(1., &mut wc).is_err()
+
+
+failures:
+    assembly_cannot_silently_lose_all_motion
+    elimination_cannot_silently_change_coordinate
+    no_stale_solve_or_false_success_after_bad_refactor
+    zero_pivot_does_not_publish_valid_factors
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+

@@ -1,0 +1,29 @@
+	Command being timed: "timeout --kill-after=5 150 bash -e -o pipefail -c 
+      R=research/vigilode_release/20261212_rc_audit
+      sha256sum -c --quiet "$R/SOURCES.sha256"
+      python3 -B "$R/verify.py" | cmp - "$R/RESULT.json"
+      python3 -B "$R/adversarial_controls.py" | cmp - "$R/controls.json"
+      git apply --check "$R/guard.patch"
+    "
+	User time (seconds): 0.20
+	System time (seconds): 0.16
+	Percent of CPU this job got: 95%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.39
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 27340
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 6
+	Minor (reclaiming a frame) page faults: 21846
+	Voluntary context switches: 447
+	Involuntary context switches: 38
+	Swaps: 0
+	File system inputs: 3552
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

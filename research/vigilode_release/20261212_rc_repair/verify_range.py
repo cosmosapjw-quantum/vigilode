@@ -65,11 +65,12 @@ def inspect(root, arm, profile):
                      for exp in (0, 1004, extreme) for mode in ("end", "off", "wf", "seq")},
             "range cells differ from development contract")
     require(counts["controls"] == 54, counts)
-    test_path, test = load(root, arm, profile, "mass_range_regression")
-    expected_code = 101 if arm == "base" else 0
-    require(test["exit_code"] == expected_code, test)
-    expected_result = "0 passed; 4 failed" if arm == "base" else "4 passed; 0 failed"
-    require(expected_result in (test_path / "stdout").read_text(), test_path)
+    if arm != "scaling":
+        test_path, test = load(root, arm, profile, "mass_range_regression")
+        expected_code = 101 if arm == "base" else 0
+        require(test["exit_code"] == expected_code, test)
+        expected_result = "0 passed; 4 failed" if arm == "base" else "4 passed; 0 failed"
+        require(expected_result in (test_path / "stdout").read_text(), test_path)
     path, receipt = load(root, arm, profile, "rc_repair_path")
     require(receipt["exit_code"] == 0, receipt)
     rows = list(csv.DictReader((path / "stdout").open()))
@@ -129,21 +130,45 @@ def details(root, arm, profile):
                                         default=None)}
 
 
+def scaled_dae(root, arm, profile):
+    path, receipt = load(root, arm, profile, "rc_repair_scaled_dae")
+    require(receipt["exit_code"] == 0, receipt)
+    rows = [json.loads(line) for line in (path / "stdout").read_text().splitlines()]
+    require(len(rows) == 9 and {(r["exponent"], r["mode"]) for r in rows} ==
+            {(e, m) for e in (0, 1008, 1023) for m in ("end", "off", "wf")}, "DAE scale cells")
+    counts = Counter()
+    for row in rows:
+        require(row["success"] == (row["actual_t"] == row["target"]), row)
+        require(math.isfinite(row["error"]) and math.isfinite(row["constraint"]), row)
+        if row["success"]:
+            counts["accurate" if row["error"] <= 1e-12 and row["constraint"] <= 1e-12
+                   else "false_success"] += 1
+        else:
+            require(row["error"] <= 1e-12 and row["stop"]["last_failure"] == "linear-solve", row)
+            counts["rejected"] += 1
+    expected = {"base": {"accurate": 3, "false_success": 6},
+                "guard": {"accurate": 3, "rejected": 6},
+                "scaling": {"accurate": 6, "rejected": 3}}
+    require(dict(counts) == expected[arm], (arm, profile, counts))
+    return dict(counts)
+
+
 def main():
     root = Path(sys.argv[1])
     result = {}
     for profile in ("dev", "measurement"):
-        for arm, expected in (("base", (12, 6)), ("guard", (0, 18))):
+        for arm, expected in (("base", (12, 6, 0)), ("guard", (0, 18, 0)), ("scaling", (0, 0, 18))):
             counts, alloc = inspect(root, arm, profile)
-            require((counts.get("false_success", 0), counts.get("extreme_rejected", 0)) == expected,
-                    (arm, profile, counts))
+            measured = tuple(counts.get(k, 0) for k in ("false_success", "extreme_rejected",
+                                                       "extreme_recovered"))
+            require(measured == expected, (arm, profile, counts))
             result[f"{arm}:{profile}"] = {"range": counts, "callback_alloc": alloc,
-                                           "details": details(root, arm, profile)}
-        result[f"scaling:{profile}"] = details(root, "scaling", profile)
+                "details": details(root, arm, profile), "scaled_dae": scaled_dae(root, arm, profile)}
         base, _ = load(root, "base", profile, "rc_repair_path")
-        guard, _ = load(root, "guard", profile, "rc_repair_path")
-        require((base / "stdout").read_bytes() == (guard / "stdout").read_bytes(),
-                f"guard changed DAE observations ({profile})")
+        for arm in ("guard", "scaling"):
+            candidate, _ = load(root, arm, profile, "rc_repair_path")
+            require((base / "stdout").read_bytes() == (candidate / "stdout").read_bytes(),
+                    f"{arm} changed DAE observations ({profile})")
     print(json.dumps(result, indent=2))
 
 

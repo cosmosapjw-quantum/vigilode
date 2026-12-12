@@ -1,0 +1,70 @@
+{
+  "before": {
+    "false/false": {
+      "driver": "rodas5p-sequential-dense-v2",
+      "entry_point": "integrate_adaptive_dense_observed_with_partial",
+      "achieved_error_max": 2.454717540345541e-10,
+      "median_seconds": 0.000776243,
+      "setup_included": false,
+      "output": "endpoint"
+    },
+    "false/true": {
+      "driver": "rodas5p-sequential-dense-v2",
+      "entry_point": "integrate_adaptive_dense_observed_with_partial",
+      "achieved_error_max": 2.454717540345541e-10,
+      "median_seconds": 0.000712493,
+      "setup_included": true,
+      "output": "endpoint"
+    },
+    "true/false": {
+      "driver": "rodas5p-sequential-dense-v2",
+      "entry_point": "integrate_adaptive_dense_observed_with_segments",
+      "achieved_error_max": 1.721226361439676e-08,
+      "median_seconds": 0.000805719,
+      "setup_included": false,
+      "output": "retained_dense"
+    },
+    "true/true": {
+      "driver": "rodas5p-sequential-dense-v2",
+      "entry_point": "integrate_adaptive_dense_observed_with_segments",
+      "achieved_error_max": 1.721226361439676e-08,
+      "median_seconds": 0.000837469,
+      "setup_included": true,
+      "output": "retained_dense"
+    }
+  },
+  "after": {
+    "false/false": {
+      "driver": "rodas5p-fast-client-v1",
+      "entry_point": "integrate_rodas5p_fast_client_observed_with_atol",
+      "achieved_error_max": 2.454692005215975e-10,
+      "median_seconds": 0.000299294,
+      "setup_included": false,
+      "output": "endpoint"
+    },
+    "false/true": {
+      "driver": "rodas5p-fast-client-v1",
+      "entry_point": "integrate_rodas5p_fast_client_observed_with_atol",
+      "achieved_error_max": 2.454692005215975e-10,
+      "median_seconds": 0.000319021,
+      "setup_included": true,
+      "output": "endpoint"
+    },
+    "true/false": {
+      "driver": "rodas5p-fast-client-dense-v1",
+      "entry_point": "integrate_rodas5p_fast_client_dense_observed",
+      "achieved_error_max": 1.7212121727894214e-08,
+      "median_seconds": 0.000356632,
+      "setup_included": false,
+      "output": "retained_dense"
+    },
+    "true/true": {
+      "driver": "rodas5p-fast-client-dense-v1",
+      "entry_point": "integrate_rodas5p_fast_client_dense_observed",
+      "achieved_error_max": 1.7212121727894214e-08,
+      "median_seconds": 0.000367753,
+      "setup_included": true,
+      "output": "retained_dense"
+    }
+  }
+}
