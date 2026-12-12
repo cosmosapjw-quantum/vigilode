@@ -1,0 +1,234 @@
+--- a/crates/rodas5p-integrators/src/stage_clients/mass_dense.rs
++++ b/crates/rodas5p-integrators/src/stage_clients/mass_dense.rs
+@@ -405,6 +405,7 @@
+         mass: &MassStore,
+         jacobian: &DenseMatrix,
+         inv_h_gamma: f64,
++        dt: Option<f64>,
+     ) -> CoreResult<()> {
+         self.factored = false;
+         let jac = jacobian.as_slice();
+@@ -413,9 +414,16 @@
+                 for (j, &diag_m) in d.iter().enumerate() {
+                     let col = self.lu.col_as_slice_mut(j);
+                     for (i, w_ij) in col.iter_mut().enumerate() {
+-                        *w_ij = -jac[i * n + j];
++                        let j_ij = jac[i * n + j];
++                        *w_ij = if let Some(dt) = dt {
++                            scaled_pencil(if i == j { diag_m } else { 0.0 }, j_ij, dt)?
++                        } else {
++                            -j_ij
++                        };
++                    }
++                    if dt.is_none() {
++                        col[j] += diag_m * inv_h_gamma;
+                     }
+-                    col[j] += diag_m * inv_h_gamma;
+                 }
+             }
+             MassStore::Dense(m) => {
+@@ -423,7 +431,11 @@
+                     let col = self.lu.col_as_slice_mut(j);
+                     for (i, w_ij) in col.iter_mut().enumerate() {
+                         let idx = i * n + j;
+-                        *w_ij = m[idx] * inv_h_gamma - jac[idx];
++                        *w_ij = if let Some(dt) = dt {
++                            scaled_pencil(m[idx], jac[idx], dt)?
++                        } else {
++                            m[idx] * inv_h_gamma - jac[idx]
++                        };
+                     }
+                 }
+             }
+@@ -517,6 +529,7 @@
+     in_place: bool,
+     in_place_factored: bool,
+     faer_in_place: Option<FaerInPlaceLu>,
++    scaled_dt: Option<f64>,
+ }
+
+ impl MassDenseLuClient {
+@@ -563,6 +576,7 @@
+             in_place,
+             in_place_factored: false,
+             faer_in_place: (!in_place).then(|| FaerInPlaceLu::new(n)),
++            scaled_dt: None,
+         })
+     }
+
+@@ -614,23 +628,115 @@
+     /// "negate `J`, add `m_i / (h gamma)` to the diagonal", the dense
+     /// reference client's order of operations.
+     fn factor(&mut self, inv_h_gamma: f64, counters: &mut WorkCounters) -> CoreResult<()> {
++        counters.direct_factorizations += 1;
++        self.scaled_dt = None;
++        match self.factor_pencil(inv_h_gamma, None) {
++            Ok(()) => Ok(()),
++            Err(error) => {
++                let dt = inv_h_gamma.recip();
++                if !inv_h_gamma.is_finite() || !dt.is_normal() {
++                    return Err(error);
++                }
++                counters.direct_factorizations += 1;
++                self.factor_pencil(inv_h_gamma, Some(dt))?;
++                self.scaled_dt = Some(dt);
++                Ok(())
++            }
++        }
++    }
++
++    fn solve_in_place(&mut self, b: &mut [f64], counters: &mut WorkCounters) -> CoreResult<()> {
++        if b.len() != self.n {
++            return Err(CoreError::Dimension(
++                "mass stage solve shape mismatch".into(),
++            ));
++        }
++        counters.direct_solve_calls += 1;
++        if let Some(dt) = self.scaled_dt {
++            let result = b
++                .iter()
++                .try_for_each(|value| normal_product(dt, *value).map(|_| ()));
++            if let Err(error) = result {
++                self.clear_scaled_factor();
++                return Err(error);
++            }
++            for value in b.iter_mut() {
++                *value *= dt;
++            }
++        }
++        let result = self.solve_factored(b);
++        if self.scaled_dt.is_some() && result.is_err() {
++            self.clear_scaled_factor();
++        }
++        result
++    }
++
++    fn stage_mass(&self) -> Option<StageMass<'_>> {
++        Some(self.mass.report())
++    }
++}
++
++// Experimental transform. Refuse loss of exponent range including subnormals.
++fn normal_product(dt: f64, value: f64) -> CoreResult<f64> {
++    let product = dt * value;
++    if value == 0.0 || product.is_normal() {
++        Ok(product)
++    } else {
++        Err(CoreError::LinearSolve(
++            "scaled mass pencil/RHS lost range".into(),
++        ))
++    }
++}
++
++fn scaled_pencil(mass: f64, jacobian: f64, dt: f64) -> CoreResult<f64> {
++    let entry = mass - normal_product(dt, jacobian)?;
++    if entry.is_finite() && (entry == 0.0 || entry.is_normal()) {
++        Ok(entry)
++    } else {
++        Err(CoreError::LinearSolve(
++            "scaled mass pencil entry lost range".into(),
++        ))
++    }
++}
++
++impl MassDenseLuClient {
++    fn clear_scaled_factor(&mut self) {
++        self.scaled_dt = None;
++        self.in_place_factored = false;
++        if let Some(lu) = &mut self.faer_in_place {
++            lu.factored = false;
++        }
++    }
++
++    fn factor_pencil(&mut self, inv_h_gamma: f64, dt: Option<f64>) -> CoreResult<()> {
+         let n = self.n;
+         self.in_place_factored = false;
+-        counters.direct_factorizations += 1;
+         if self.in_place {
+             let target = self.w.as_mut_slice();
+             match &self.mass {
+                 MassStore::Diagonal(d) => {
+-                    for (w, j) in target.iter_mut().zip(self.jacobian.as_slice()) {
+-                        *w = -j;
++                    for (idx, (w, j)) in target.iter_mut().zip(self.jacobian.as_slice()).enumerate()
++                    {
++                        *w = if let Some(dt) = dt {
++                            let i = idx / n;
++                            scaled_pencil(if i == idx % n { d[i] } else { 0.0 }, *j, dt)?
++                        } else {
++                            -j
++                        };
+                     }
+-                    for (i, m) in d.iter().enumerate() {
+-                        target[i * n + i] += m * inv_h_gamma;
++                    if dt.is_none() {
++                        for (i, m) in d.iter().enumerate() {
++                            target[i * n + i] += m * inv_h_gamma;
++                        }
+                     }
+                 }
+                 MassStore::Dense(m) => {
+                     for ((w, j), mass) in target.iter_mut().zip(self.jacobian.as_slice()).zip(m) {
+-                        *w = mass * inv_h_gamma - j;
++                        *w = if let Some(dt) = dt {
++                            scaled_pencil(*mass, *j, dt)?
++                        } else {
++                            mass * inv_h_gamma - j
++                        };
+                     }
+                 }
+                 MassStore::Banded { .. } | MassStore::SparseCsc { .. } => {
+@@ -649,20 +755,19 @@
+                 &mut self.row_end,
+                 &mut self.l_start,
+             )?;
++            if dt.is_some() && !target.iter().all(|v| v.is_finite()) {
++                return Err(CoreError::LinearSolve(
++                    "scaled small LU is non-finite".into(),
++                ));
++            }
+             self.in_place_factored = true;
+         } else if let Some(faer) = self.faer_in_place.as_mut() {
+-            faer.assemble_and_factor(n, &self.mass, &self.jacobian, inv_h_gamma)?;
++            faer.assemble_and_factor(n, &self.mass, &self.jacobian, inv_h_gamma, dt)?;
+         }
+         Ok(())
+     }
+
+-    fn solve_in_place(&mut self, b: &mut [f64], counters: &mut WorkCounters) -> CoreResult<()> {
+-        if b.len() != self.n {
+-            return Err(CoreError::Dimension(
+-                "mass stage solve shape mismatch".into(),
+-            ));
+-        }
+-        counters.direct_solve_calls += 1;
++    fn solve_factored(&mut self, b: &mut [f64]) -> CoreResult<()> {
+         if self.in_place {
+             if !self.in_place_factored {
+                 return Err(not_factored());
+@@ -675,7 +780,13 @@
+                 &self.l_start,
+                 b,
+             );
+-            Ok(())
++            if self.scaled_dt.is_some() && !b.iter().all(|v| v.is_finite()) {
++                Err(CoreError::LinearSolve(
++                    "scaled LU solve is non-finite".into(),
++                ))
++            } else {
++                Ok(())
++            }
+         } else {
+             let Some(faer) = self.faer_in_place.as_mut() else {
+                 return Err(not_factored());
+@@ -683,10 +794,6 @@
+             faer.solve_in_place(self.n, b)
+         }
+     }
+-
+-    fn stage_mass(&self) -> Option<StageMass<'_>> {
+-        Some(self.mass.report())
+-    }
+ }
+
+ fn not_factored() -> CoreError {
