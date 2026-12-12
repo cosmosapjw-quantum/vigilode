@@ -1,0 +1,18 @@
+VIGILODE-RC-SAFE-MASS — 개발용 유한 단위 1회만 실제 수행해 줘.
+
+cosmosapjw-quantum/vigilode의 research/vigilode-rc-rows-20261212를 기준으로 한다.
+호스트의 /home/cosmosapjw/vigilode-preserved/20261212-rc-rows/PUBLISHED_CLOSEOUT.json에서 commit과 tree를 얻고 원격 ref, 로컬 git show, crates tree 27d5ff57f72a1338cf9c6d24a042a92ef72f7066, 부모 330cfca17d32457ebbe360cd00d9904e9c2ac6f7을 대조해라. 불일치하면 원천을 확인하고 다른 HEAD에서 덮어쓰지 마라.
+AGENTS.md, research/vigilode_release/20261212_rc_rows/{CONTRACT.md,REPORT_KO.md,RESULT.json,DERIVATION.json,adapter.rs,rows.rs,stage.rs}, 직전 20261212_rc_repair/REPORT_KO.md를 읽고 저장소 루트에서 bash research/vigilode_release/20261212_rc_rows/check.sh를 실행해라. 원본은 고정하고 별도 연구 브랜치와 깨끗한 worktree를 써라. 사용자 작업을 변경하지 마라.
+
+범위는 상수 dense 질량, 명시적 dense Jacobian을 쓰는 MassFast 개발 경로다. 기존 guard가 남긴 거짓 성공 34개를 제거하고 정상 입력 경로를 보존하는 게 목표다. 이 요청은 개발 연구 허가에 한정한다. 공식 0.3.0-exp.2 및 guard 단독 승격은 HOLD다. OQ-6에 따라 소유자가 새 BLOCKER를 검토하고 별도 승인하기 전에는 holdout 및 확인 자료를 생성·열람하지 마라. G-E3-6 재실행, G0 개정, r=1 MOL 3건 및 g3/h2 재고정, Epoch·기본 경로·wave07·공식 태그·배포도 범위 밖이다.
+
+한 번의 R1–R10/C1–C10 연구 루프를 아래 순서로 진행한다. 확인에서 멈추지 말고 새 개발 증거를 만들어라.
+
+1. 새 캠페인에 사전등록하고 원본 red를 먼저 보존해라. Tiny에서 M=F=2^-1073, n=1,64와 Split(-200)에서 a=2^900, b=2^-200, λ=0.5894751544057045, n=2,64,65,180을 최소 회귀로 써라. p=-174,-175 경계, 원래 A/B, DAE 1003,1004,1008,1023, 이질 행과 시간미분을 유지해라. 양 API와 end, dense Off, WFilteredEnforce 세 모드에 대해 정확 도달, 오답 성공, 부분 진행, 명시 실패, 설정 거부를 나눠라.
+2. 독립 연구 후보는 최대 둘이다. 먼저 원시 solver 경로가 위험한 입력을 성공으로 내보내지 않게 만드는 최소 방어를 구현해라. 비영 정규수 입력에서도 소거 승수가 사라진다. tiny RHS의 중간 누적 오차는 첫 LU 잔차 하나로 잡히지 않는다. 전체 방정식의 표현 범위 검사, RHS 생성과 각 solve의 성분별 잔차를 함께 시험하고 거부 이유를 구분해라. 정상 규모에서는 추가 비용과 불필요한 거부를 계측해라.
+3. 그다음 명시적 opt-in 후보를 연구 분기로 구현해라. 조립 전에 고정 D로 M,F,J,F_t와 보조 W-filter RHS를 일관되게 변환한다. 차분은 변환한 F를 사용해라. 질량 0행에는 생산자 힌트가 필요하다. 행 내부 손실, 부호 있는 0, NaN/Inf, 이미 0으로 소실된 콜백, 비가역 변환, 특이·근특이, 캐시 무효화, 실패 후 재시도 및 복구를 포함해라. 생산자 소실과 solver 산술 오류를 나눠라. 20비트를 일반 규칙으로 쓰지 마라.
+4. 새 판정기를 만들어라. 기존 verify.py는 기존 실패를 보존하는 재현 전용이다. 주 행렬 85×3=255조건에서 guard의 오답 성공 34건을 0으로 줄일 것. 안전 거부는 복구로 채점하지 말 것. opt-in 복구 주장은 255/255가 목표 시각·모든 성분·129점 dense·대수 잔차 1e-12 이내일 때만 가능하다. end는 종점 한 점이다. 단위 대조와 비트 차이가 발생하는 3μ 12건을 별도 분류해라. raw API 두 개가 일치해도 독립 해석해·고정밀 계산으로 검증해라. 새 독립 개발 사례로 여러 스텝, 비대각 J, 역방향, 정상 오차와 예산을 확인해라. 새 사례 기준은 실행 전에 동결해라.
+5. 비교 데이터는 외부 고정 셀 목록, 정확한 타입과 중복 없는 키, 실제 경로, ordered t/y bits, 상태·카운터, 소스·계수 스냅샷·빌드·바이너리·실행 SHA로 묶어라. 기존 evidence_controls.py의 5개 음성 대조를 상속하고 사전등록 오차 범위의 의미를 명시해라. band scratch, G-E3-6, 전 시스템 비용 평가는 별도 후속으로 남겨라.
+6. Rust 1.94.1, --locked --offline, 단일 Cargo 소유자, 최대 4 jobs, solver 1 thread, 빌드당 600초와 probe당 150초로 시작해라. dev와 measurement 분리, 관련 회귀 11개와 새 테스트, fmt와 관련 Clippy를 실행하고 경고·필터·시간초과를 보고해라. 빌드·실패·자원·원시 결과를 별도 보존해라. 새 연구 브랜치에만 정상 커밋·push하고 원격 commit/tree와 주요 blob을 readback해라. 범위가 명시된 백업을 복원 검증하고 외부 PUBLISHED_CLOSEOUT.json에 실제 SHA와 판정을 적어라. 본인 소유로 확인되고 대체 완료된 임시 worktree만 정리해라.
+
+마지막에 수정된 범위, 남은 거짓 성공, 정확 복구와 명시 거부 수, 정상 경로 비용, 미해결 근거와 소유자 결정을 한국어로 보고하고 종료해라. 안전성이 입증되지 않으면 후보를 보존한 채 HOLD를 유지해라.
