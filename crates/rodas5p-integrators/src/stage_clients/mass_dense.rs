@@ -405,7 +405,7 @@ impl FaerInPlaceLu {
         mass: &MassStore,
         jacobian: &DenseMatrix,
         inv_h_gamma: f64,
-    ) {
+    ) -> CoreResult<()> {
         self.factored = false;
         let jac = jacobian.as_slice();
         match mass {
@@ -431,6 +431,15 @@ impl FaerInPlaceLu {
                 unreachable!("MassDenseLuClient stores Diagonal or Dense mass only");
             }
         }
+        // A finite right hand side divided by an infinite pivot can yield
+        // a finite zero. Reject before calling LU on unrepresentable W.
+        for j in 0..n {
+            if !self.lu.col_as_slice(j).iter().all(|x| x.is_finite()) {
+                return Err(CoreError::LinearSolve(
+                    "mass W overflow during assembly".into(),
+                ));
+            }
+        }
         faer_lu_factor::lu_in_place(
             self.lu.as_mut(),
             &mut self.perm_forward,
@@ -439,7 +448,18 @@ impl FaerInPlaceLu {
             MemStack::new(&mut self.factor_scratch),
             Default::default(),
         );
+        // Elimination growth can overflow even when every input was finite.
+        // Keep the factor invalid on every error, including a failed refactor.
+        for j in 0..n {
+            let col = self.lu.col_as_slice(j);
+            if col[j] == 0.0 || !col.iter().all(|x| x.is_finite()) {
+                return Err(CoreError::LinearSolve(
+                    "invalid mass LU factor or zero pivot".into(),
+                ));
+            }
+        }
         self.factored = true;
+        Ok(())
     }
 
     fn solve_in_place(&mut self, n: usize, b: &mut [f64]) -> CoreResult<()> {
@@ -631,7 +651,7 @@ impl StageLinearSystem for MassDenseLuClient {
             )?;
             self.in_place_factored = true;
         } else if let Some(faer) = self.faer_in_place.as_mut() {
-            faer.assemble_and_factor(n, &self.mass, &self.jacobian, inv_h_gamma);
+            faer.assemble_and_factor(n, &self.mass, &self.jacobian, inv_h_gamma)?;
         }
         Ok(())
     }
