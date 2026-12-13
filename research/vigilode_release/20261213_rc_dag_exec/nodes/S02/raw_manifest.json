@@ -1,0 +1,16 @@
+{
+  "artifact_sha256": "7db1e26ee76a42fb68ee15667ae9a13ea13799c99393cd94938c037a0baa3036",
+  "commands": [
+    "cargo fmt --check -p vigilode -p rodas5p-core -p rodas5p-krylov -p rodas5p-integrators",
+    "cargo test --locked --offline -p vigilode --test rc_dag_s02_numerical_contracts -- --test-threads=1",
+    "isolated private_checks.rs cargo test --locked --offline -p rodas5p-integrators --lib rc_production_checks -- --test-threads=1",
+    "python3 -B research/vigilode_release/20261213_rc_dag_exec/harness/hardened_verify.py"
+  ],
+  "log_digests": {
+    "s02_cargo_test.log": "48c6fd0e22e1446ce4cc896587df63df37df85dfd3e373509ba3b03e3927388d",
+    "s02_hardened_verify.json": "d1f01d838d300fed359210e4ba518d99c3199096a9f6cec25ec8be8f535ed081",
+    "s02_private_checks.log": "472e5786384381870ed706bcac09c8012968a025374e82fbfa05a072db16acf1"
+  },
+  "node": "S02",
+  "schema": "vigilode.rc.dag_exec.raw_manifest.v1"
+}

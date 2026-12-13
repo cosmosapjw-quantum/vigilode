@@ -1,0 +1,117 @@
+{
+  "c8_parent_reverified": {
+    "per_dim": {
+      "180": {
+        "accepted_steps": 19,
+        "attempts": 21,
+        "final_median_ns": 7507284.5,
+        "final_over_guard": {
+          "below_120": 2,
+          "below_one": 1,
+          "max": 1.595928120421348,
+          "median": 1.321345441935406,
+          "min": 0.8167668672507327
+        },
+        "final_over_rc_extent": {
+          "below_120": 11,
+          "below_one": 9,
+          "max": 1.5749328420591315,
+          "median": 0.9621837215060325,
+          "min": 0.932305169529016
+        },
+        "witness_sha256": "8948641faa674dd8dcb0873f5acb4b788137b761f5600a0a6d6a4699c7e23030"
+      },
+      "64": {
+        "accepted_steps": 14,
+        "attempts": 14,
+        "final_median_ns": 579629.5,
+        "final_over_guard": {
+          "below_120": 0,
+          "below_one": 0,
+          "max": 2.495994806625487,
+          "median": 2.2177954854288178,
+          "min": 1.7787925329595002
+        },
+        "final_over_rc_extent": {
+          "below_120": 12,
+          "below_one": 12,
+          "max": 0.910122119237558,
+          "median": 0.8403817794433244,
+          "min": 0.6941231978274884
+        },
+        "witness_sha256": "be075066b9e507eceded9d0a079131bdea8bfe3b490a1b167e3e6ddb6b37e0c3"
+      },
+      "65": {
+        "accepted_steps": 14,
+        "attempts": 14,
+        "final_median_ns": 822939.5,
+        "final_over_guard": {
+          "below_120": 0,
+          "below_one": 0,
+          "max": 1.4502785652506547,
+          "median": 1.369601420352931,
+          "min": 1.2869260997630938
+        },
+        "final_over_rc_extent": {
+          "below_120": 12,
+          "below_one": 10,
+          "max": 1.0902439593411242,
+          "median": 0.8803416452580294,
+          "min": 0.521343844312491
+        },
+        "witness_sha256": "2aa393c98f879a50082041ea0333d3bdb169e4792d40b89f06e92fd5dda70235"
+      }
+    },
+    "speed_target": false
+  },
+  "cargo_s02_contracts_passed": 4,
+  "compile_provenance": {
+    "Cargo.lock": "537cd0bacd3b8e7fe69c4c9c81990e64825cd0c463a1f190c9bf64856fa219fc",
+    "Cargo.toml": "cbb6ec9c51eb9449e397c1e97fe7552fd79e45a46a5428ab40884d936ace8dfd",
+    "fixtures/rodas5p_coefficients_snapshot.json": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6"
+  },
+  "exact_identities": {
+    "all_identities_proved_exact": true,
+    "fast_floor_required": "2^-1021",
+    "overflow_cancel_2p600_x_2p500_exact_dot": 0,
+    "real_vs_binary64_1_pm_eps_gap": "2^-104",
+    "ties_to_even_2_neg_1022_gap": "2^-1075"
+  },
+  "hardened_verifier": "research/vigilode_release/20261213_rc_dag_exec/harness/hardened_verify.py",
+  "hardened_verifier_sha256": "a1f82042a80ae594add1b5a4fd2f23faebb342ca5e039b981f29499d9df6f256",
+  "invalidation_semantics_verified": {
+    "caller_rhs_solve_nonfinite_preserves_valid_factor": true,
+    "clean_post_refactor_recovery": true,
+    "componentwise_residual_exceeded_invalidates": true,
+    "factor_failure_invalidates": true
+  },
+  "isolated_private_checks_passed": 5,
+  "negative_controls": {
+    "all_rejected": true,
+    "new_8_audit_parent_rejected": 8,
+    "new_8_names": [
+      "NC11_negative_position",
+      "NC12_cpu",
+      "NC13_truncated_state",
+      "NC14_NaN",
+      "NC15_finite_rewrite",
+      "NC16_reorder",
+      "NC17_duplicated_oracle",
+      "NC18_false_error"
+    ],
+    "original_10_rejected": 10,
+    "s02_extra_2_rejected": 2,
+    "total": 20
+  },
+  "node": "S02",
+  "numerical_contract_test": "crates/vigilode/tests/rc_dag_s02_numerical_contracts.rs",
+  "numerical_contract_test_sha256": "f82be1384534919c13bfd91e0103d268ab6700d05f2dbe4a5e8e982cd3784547",
+  "parent_predicate_finding": {
+    "detail": "Parent 20261213_rc_mass_cost/verify.py individual predicates accepted 8 synthetic mutations; preserved untouched and fully mitigated in 20261213_rc_dag_exec/harness/hardened_verify.py.",
+    "id": "MAJOR-S02-PREDICATE",
+    "parent_files_modified": false,
+    "severity": "MAJOR",
+    "status": "MITIGATED_IN_NEW_HARNESS_QUEUED_FOR_OWNER_REVIEW_BEFORE_OQ6"
+  },
+  "schema": "vigilode.rc.dag_exec.s02_evidence.v1"
+}
