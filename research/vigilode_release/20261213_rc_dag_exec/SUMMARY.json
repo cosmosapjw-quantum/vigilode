@@ -1,0 +1,373 @@
+{
+  "base_branch": "research/vigilode-rc-production-dag-20261213",
+  "base_commit": "168888608966eb1bddd6c5ad11644bfd26196a7c",
+  "branch": "research/vigilode-rc-dag-exec-20261213",
+  "campaign": "VIGILODE-RC-PRODUCTION-DAG",
+  "canonical_dag_digest": "81805a1e38386ffaf54327467d7fbdf2ceb0eef5b371df565876ebe7d80460af",
+  "completed_dev_nodes_count": 19,
+  "date_kst": "2026-12-13",
+  "epoch_changed": false,
+  "frozen_608_inputs_untouched": true,
+  "key_counts": {
+    "g2_186_resolved": 186,
+    "grammars_2823_reconciled": 2823,
+    "m30_evaluator_negative_controls_rejected": 6,
+    "m40_cpu8_timed_solves": 6336,
+    "masks_7315_reconciled": 7315,
+    "masks_pending": 0,
+    "p20_measurement_tests_passed": 107,
+    "p20_spatial_adjoint_passed": 58,
+    "q20_fair_ab_self_contained_passed": 59,
+    "s02_negative_controls_rejected": 20,
+    "serial_27_x_7_x_4_cells": 756,
+    "sources_398_mapped": 398
+  },
+  "ledger_final": {
+    "closed": false,
+    "complete": [
+      "S00",
+      "S01",
+      "S02",
+      "H40",
+      "M00",
+      "P10",
+      "P11",
+      "P12",
+      "Q10",
+      "Q30",
+      "P20",
+      "M10",
+      "M20",
+      "M21",
+      "M22",
+      "M23",
+      "Q20",
+      "M30",
+      "M40"
+    ],
+    "findings": {},
+    "frozen": null,
+    "head": "f601bb7d075f895c1f5dc7696977a03c712fa9d2e24c117c293eebacc7bc44f7",
+    "plan": "81805a1e38386ffaf54327467d7fbdf2ceb0eef5b371df565876ebe7d80460af",
+    "ready_development": [],
+    "records": 19,
+    "release_authority": "NONE_FROM_THIS_TOOL",
+    "requires_action": [
+      "H00"
+    ],
+    "stopped": null
+  },
+  "nodes": {
+    "H40": {
+      "artifact_key": "mass_safety",
+      "commit": "dcd8c3f6a90f190a50655659a5c74b616c07248a",
+      "event_digest": "d43d0e8ee6adb0fe09b504aba90190c7f28447dd89cf2503e4e0e960940cd488",
+      "evidence": {
+        "mass_safety": "7def6ae11c935c72fe6b64dc29c623ce01e0afad1aded52823127b830e237955",
+        "raw_manifest": "5e3dd552c6a030ba50371ece87fe8bd1a73684499ae237b94bab42ac986e0cb6",
+        "review": "04ff28d1e07ee6127b12be09980d61764eebe2caf5fb03d90371c167d871cbf5",
+        "validation": "5191f6d1fa689e69df147591e807ac8bb98d848f3d1517ec891b1d188f66362c"
+      },
+      "ledger_index": 3,
+      "summary": "H40 PASS: re-verified 255/ADV/48/108/18/2 (24/24 NC), 377 native rows (0 false successes, 0 req / 0 B steady alloc at n=64,65,180,256), B opt-in verified, rc_dag_h40_mass_safety_contracts 7/7 PASS."
+    },
+    "M00": {
+      "artifact_key": "bindings",
+      "commit": "dcd8c3f6a90f190a50655659a5c74b616c07248a",
+      "event_digest": "bae6c126c03bf16002d8cc6fe8d794a2efc819be85c6738f55d0a6bff9f415f0",
+      "evidence": {
+        "bindings": "ccfb40fa7e3cde7a58c257e3c8026ca4f9451d940806586b18d6b889e6adeecc",
+        "raw_manifest": "cc9d04320704c27f54f91cebd9f19942377f93ef4dc2e1ebc1f3bfbad2dbc03c",
+        "review": "c70615e862ee0b8b26a01d3fde23d31a85fdcbd2b8158a8bccabd833d03a836a",
+        "validation": "48e92cb0a6462139d794360a0e8723b46cb0ac4255fa4cc87a2f1ea462ebf3c7"
+      },
+      "ledger_index": 4,
+      "summary": "M00 PASS: 398/398 Rust sources cryptographically verified against raw/sources.jsonl.gz and mapped across M01..M26 (282 active, 54 export/test-only, 62 unbound), 10/10 live native consumer smoke probes PASS."
+    },
+    "M10": {
+      "artifact_key": "universe",
+      "commit": "0ce510a016396b48d8585e88eab93b0c7a7f35af",
+      "event_digest": "6db3234104481fcdf5d3bf32430edbb2277716556409fa15c36d7eff76d79458",
+      "evidence": {
+        "raw_manifest": "a7365448055f97180a97f3b42b6cc08d78a1e8a7c55afcf8c9aba695e6bc76ad",
+        "review": "413fbcc74630364eef2adc43035ba17bbf2a47be49bd59bb642267a773931623",
+        "universe": "810eae8cd2446b3b1c4724641e205bc3551f07b7f65f9f86a1acca6c741b8593",
+        "validation": "f84942a86ea7705f6965add6046d51a582a17b2cdd5a1c04e2f3713c1078f695"
+      },
+      "ledger_index": 11,
+      "summary": "M10 PASS: 2823/2823 grammar recipes across 7 families (16 shards, 1440 FrgCurrentW projected keys), 186 G2, 4 RDI, 27 serial, and 7315/7315 module masks (325/325 pairs, exact stream_sha256) enumerated with reserved controls and disjoint M20..M23 queues."
+    },
+    "M20": {
+      "artifact_key": "order",
+      "commit": "974b9c434c1409d07ce59e150c69e05c837e2180",
+      "event_digest": "590cefc447b769022d9a12b8962b509222ac694b6b48d2adfcd70d895cb17a6e",
+      "evidence": {
+        "order": "77d71687f6ab2e242e7d64e20332691369b112220c82af1bfa4cee259243c88a",
+        "raw_manifest": "e2a9425a8da165d4c17b79e63c75ace98cdefc7483c6887d08c5e74953401572",
+        "review": "a565241e221a2c4b49b91f38f8280e1b5bf8a164b62944a68fdeaacded24c43c",
+        "validation": "257f16db39ffe0ff32163e40eeae03d08003e7dc0ba152ba756d9b7ddbc959d2"
+      },
+      "ledger_index": 12,
+      "summary": "M20 PASS: all 27 {D,R,A}^3 serial paths across N=1..64 (discovering RRD passes stiff@64 with 33% fewer solves than RRR), 186/186 G2 (3 A[7][6] ties falsified), 4 RDI blind-spot regressions + H2 + PTSW2B + raw-U<->K locked in rc_dag_m20_order_contracts (6/6 PASS), 580/580 masks (0 PENDING)."
+    },
+    "M21": {
+      "artifact_key": "krylov",
+      "commit": "974b9c434c1409d07ce59e150c69e05c837e2180",
+      "event_digest": "400532cc18e287aa1f85d9505925451772382f303e2e1bb39ce1dd0ac53a5693",
+      "evidence": {
+        "krylov": "881f8437ae58d6fe6992cec4d71188c371c101f24318f303eb8e66bd599dfa71",
+        "raw_manifest": "009c5e3fa3d15a1e8b44139e8c1b6ae5136a2599964e0144d9f30b1ce1a88cd8",
+        "review": "544cc11017c3e748620e91385981119ecc7a27614f0339729efd6247459b8ba2",
+        "validation": "7303b0559af1ec241c79e808bebd7cf23c892921d3ddc32e9015d2f8e13a4649"
+      },
+      "ledger_index": 13,
+      "summary": "M21 PASS: 24 G1, 96 G3, 81 FrgImexPencilTx, 2592 FrgCurrentW reconciled; Candidate 002a8c19 falsified as general default across 7/12 axes with exact alpha* crossover + isolated serial CPU 8 Williams timing; CurrentWProjection wins 12/12; 560/560 masks (0 PENDING)."
+    },
+    "M22": {
+      "artifact_key": "structure",
+      "commit": "974b9c434c1409d07ce59e150c69e05c837e2180",
+      "event_digest": "70ccfb0824dd06b791c65e1ec9a4e31a519ecc06da53d3e1d59a24992f9e2481",
+      "evidence": {
+        "raw_manifest": "75fda032e9b0b5ecf5a2cea10ff8392f87ff9f89ef9378f2ccc670e30c4daf61",
+        "review": "f588899ca4e4249e97e33234f32f64a55cbbc4c7049c8591c56e091d7852660f",
+        "structure": "5b3b665114be664d8f81f086ec380d2639505a4e0c7caa3a95f83c789a65eb5e",
+        "validation": "8bdcd1dae34e2db957f302b93d5a415043bc5aaf41d254a1a9ff41c3b5275159"
+      },
+      "ledger_index": 14,
+      "summary": "M22 PASS: 14/14 structured domains (M05..M16, M18..M21) native-tested with independent Python oracles, ablations & fault injections; 18 non-M24 missing_bridge pairs resolved (4 promoted NATIVE_TESTED); 5140/5140 masks (0 PENDING)."
+    },
+    "M23": {
+      "artifact_key": "output",
+      "commit": "974b9c434c1409d07ce59e150c69e05c837e2180",
+      "event_digest": "8342ebf6722d72a63aae577d13bd325338e6788e980331572256965514fe7c73",
+      "evidence": {
+        "output": "12a2913d9451a7087a4c592a2f765e76961d2e618b60febf0b795292d4d53dcb",
+        "raw_manifest": "22f54715835f2ed774772185cbc83a577a20e7ffa95239df3d11db2c3168a69c",
+        "review": "a8a0e2625f54cdf8104f1349816d3aacd754e7e3b06eb1612b906effa8186cdf",
+        "validation": "3d8683ff043d64579660bf52ae16772087fefdfc811fcfa02fce0ca091ccde4f"
+      },
+      "ledger_index": 15,
+      "summary": "M23 PASS: 12/12 A1 and 16/16 A2 native-tested, endpoint/dense/WFilteredEnforce/streaming/M17 events+grazing+reset+dense-corruption NC, M23 transactional rollback & abstention, M24 vigilode-hybrid [M14,M24] live bridge verified (Cargo MSRV 1.99.0 caveat disclosed), 1035/1035 masks (0 PENDING)."
+    },
+    "M30": {
+      "artifact_key": "frontier",
+      "commit": "68f803b8e5404aa6fe7d4afb85be84fac3bd2df4",
+      "event_digest": "d286db7833e801a0b4e9a11c0dd0874e87369a9e9c4ef794545421884fc797d0",
+      "evidence": {
+        "frontier": "b534c269735f4a652759010d70eb0a373438a68e244d56fed4e088dc81c0bb3c",
+        "raw_manifest": "1d1db820e36b645ac525e2080b67bf8449cabe7b5bea3d7718d49e1a9ab1f3ba",
+        "review": "b9183656a9efdcc093a5399b94aa0827d396f3da85ba8191c12238951d0150f9",
+        "validation": "26b1bf32b3950ef2bd556f883848532595693051232a64fde252692471f893c6"
+      },
+      "ledger_index": 17,
+      "summary": "M30 PASS: 7315/7315 masks (0 PENDING: 103 NATIVE_TESTED, 518 TYPE_REJECTED, 6694 UNBOUND) and 2823/2823 grammars reconciled; evaluator upgraded in separate commit afba3cf4ccca6774e256c7cbe238d0431ec40f39; 4-cell x 12-metric paired evaluation achieves 0 FP/0 FN, exact I(A,B) interactions, 260-witness regression index, and 7-candidate M40 shortlist."
+    },
+    "M40": {
+      "artifact_key": "generic",
+      "commit": "dcbeafa376484ed71c346f9248d986feb9cc9d36",
+      "event_digest": "f601bb7d075f895c1f5dc7696977a03c712fa9d2e24c117c293eebacc7bc44f7",
+      "evidence": {
+        "generic": "4e6c6a8d308885f25a27afcf5784649425575f4e5b7b265154e55a35fb8eb5ef",
+        "raw_manifest": "3af069ea4f94c5b59d5036f8785d59b13e86a7f7e61bd16bb0c1fec3cee37377",
+        "review": "a2742afd7682ff7d8ea0c1780e8379f7006cc1707234c1675d3bd8272e370e96",
+        "validation": "08ead50e47b019ebacfb8b59b88b83a289f8f959dcbbf54b3842c3e21edd93c5"
+      },
+      "ledger_index": 18,
+      "summary": "M40 PASS: 6336 timed solves on pinned CPU 8 (8-arm Williams, dual-family ref <=6.89e-14, 0 unmatched core curves); 5 RODAS5P-Krylov arms + composite_portfolio_abstention pass 7 dev G0 gates (depth=8, no arm meets both G1..G7 and P95<=6); low_depth_row depth=5 misses G7 (3.10x); original_G0_achieved=false, diagnostic_only, bdf.rs/radau.rs unchanged."
+    },
+    "P10": {
+      "artifact_key": "cartesian",
+      "commit": "dcd8c3f6a90f190a50655659a5c74b616c07248a",
+      "event_digest": "fda557b543b62025e465881e9f67d843944f617bf49745bfa18689c227b87f6e",
+      "evidence": {
+        "cartesian": "4ce13ab95e0ba0992a543a5fc1254109103a2886e1a6f33900f48fb1260515b6",
+        "raw_manifest": "245624a3a2642278ea823894326f328b5a764ccd601266e57a64d1b38bab0e41",
+        "review": "24dcaf6b16f8d1e0b7f2cd60ae546d157ea1e53310226e49e3b76da1dafb6586",
+        "validation": "be3b02c8aca1806af8d2019c6db02199540f74e0f238f1e7d47e91de8ef626f1"
+      },
+      "ledger_index": 5,
+      "summary": "P10 PASS: frozen r=1 c1 FAIL_PRESERVED (min order 1.7849 < 1.9, exit 101) and c1_secondary PASS (max eigen defect 4.54e-14); exact algebraic boundary/dispersive proofs and space-time separation verified (no r=2 substitution)."
+    },
+    "P11": {
+      "artifact_key": "reaction",
+      "commit": "dcd8c3f6a90f190a50655659a5c74b616c07248a",
+      "event_digest": "8bece77df8d5988eb7810ab7cfe036dd6dc3057f321ade8f926ce61712266844",
+      "evidence": {
+        "raw_manifest": "a26977bd2d9fb48aef4ef3bfd57abce0007ac851f3e9fb275d5bb7ee184879c6",
+        "reaction": "847c5fe99dd11998dfb505bff51058ec2af7d049277fb81f1cec7126197bff41",
+        "review": "5dd2c4abe6510e48e23e866dad091adb8b3f9e601af514f80513790860ff11d7",
+        "validation": "5d7092a90c83f6fa83b72f06c5798c4df11eb429f100768dd4bbbb01998c64b8"
+      },
+      "ledger_index": 6,
+      "summary": "P11 PASS: frozen r=1 c7 FAIL_PRESERVED (exit 101) reproduced verbatim; exact operator-split, tau_2+tau_4 truncation, boundary kinetics, zero-alloc hot loop, and space-time ablation verified (no r=2 substitution)."
+    },
+    "P12": {
+      "artifact_key": "sphere",
+      "commit": "dcd8c3f6a90f190a50655659a5c74b616c07248a",
+      "event_digest": "788a8c05966ac8bcaa4a909bdcfc8e4018f7e5006fcd1eb0ff703d2c0cf54934",
+      "evidence": {
+        "raw_manifest": "082af09faa922debdce8510a5ff1dbe0049afbdfeedb94dd72e26939ac25d2e1",
+        "review": "34306621ef6b5ca7abfc11e0fc54cff216452c7be7ff4584ca76e75d02465e38",
+        "sphere": "2b23093290157dee78cd47c8f5bd92a2ab75364b9a0571c78b91018fb08b6648",
+        "validation": "f7ee099a4b33f85711c6d87e62b15c19fd7082a8ff3f97f98ec4d4f7df82623d"
+      },
+      "ledger_index": 7,
+      "summary": "P12 PASS: frozen r=1 c2 FAIL_PRESERVED (exit 101) reproduced; exact polar-cap law C(m)=(3^m-1)-2m^2, moving boundary mod-6 parity proof, nested factor-3 2nd-order interior, and space-time separation verified (no r=2 substitution)."
+    },
+    "P20": {
+      "artifact_key": "spatial",
+      "commit": "0ce510a016396b48d8585e88eab93b0c7a7f35af",
+      "event_digest": "f9e5197a202b4e50dc0d8dde3bae017b1c864c04ae08b12b3acdd10d133c2134",
+      "evidence": {
+        "raw_manifest": "c5d73bcf370f511702e1bd7ad9fd0e6dfcdb0f1caba6f61ae7b6e7fcecf2fa59",
+        "review": "34cbe1291f42ad92136eb5f96b4f4e50f01756ab52c4d73ac245045ed7dabd7e",
+        "spatial": "c515d70a5c980dd2ac4153af937d931297bbc416c2e515af74cc68ecf793c1ad",
+        "validation": "e854dc9711797650a64b6d400de20fd189e026d096f0110c8a1e132d5f08fade"
+      },
+      "ledger_index": 10,
+      "summary": "P20 PASS: 107/107 active spatial/MOL tests PASS in --profile measurement (incl. 58/58 spatial_adjoint_contracts, 13/13 mol_v2_r2_contracts); frozen r=1 c1/c7/c2 preserved untouched; c5 n=400 6/6 COMPLETE_OK, n=800 dense COMPLETE_OK vs 5/5 MF GMRES_EXHAUSTED with unfair comparison refused."
+    },
+    "Q10": {
+      "artifact_key": "reference",
+      "commit": "dcd8c3f6a90f190a50655659a5c74b616c07248a",
+      "event_digest": "cca95fda45f5be7d725c0c66b2e0ed63a43da3d64e9839f2327d973c14ff8a57",
+      "evidence": {
+        "raw_manifest": "35d94305b2bd0f7212a8c4f2f83785f181c848b1c0cc20022024e9f997bb75a5",
+        "reference": "4cfe6ab7417c56879d65c9658e92dfe7451b08c7a05b094a73aa5ac09eb217d9",
+        "review": "6a7c071e225fbcf15130c77d88270c333675858698b89df2145886e62f5b5e74",
+        "validation": "7461a8e9e13821596b0320b1e435abdbf968132b016247ed5965bfc673e0b802"
+      },
+      "ledger_index": 8,
+      "summary": "Q10 PASS (with MAJOR-Q10-SAFE-MASS-COUPLED-DAE escalated to owner queue): E3 2.720e-8 dispute decomposed to radau5/julia_radauiia5 degree-3 dense algebraic drift (858x smaller at endpoint); 2-family exact-manifold consensus 4.48e-11; quarantine policy frozen; live SafeDefault coupled-mass E3 failure escalated before J00."
+    },
+    "Q20": {
+      "artifact_key": "timing",
+      "commit": "68f803b8e5404aa6fe7d4afb85be84fac3bd2df4",
+      "event_digest": "5f732491db2c10037e8c9380908ff4e5bb1f9939cfe96f58f434725cc1061b0a",
+      "evidence": {
+        "raw_manifest": "4a56da91b851e8e2d4430edee06248d540e3f5461783c33eac827db613074b5d",
+        "review": "8c7e94c5661c45ec79b662e380a5a5df3edfc0809b5f3502bb0c30b55bea22d2",
+        "timing": "fc88b172905790a703a60fe5c439a90578c41d4d7ee11445ba24b291c0e62615",
+        "validation": "7824c22c10fc4679226c9369937396c611254769f037129bb24be28405abd13a"
+      },
+      "ledger_index": 16,
+      "summary": "Q20 PASS: 59/59 self-contained rodas5p-fair-ab contracts PASS (incl. r2_timing_authority 5/5 & r4_statistics 5/5), L-0007/L-0010/L-0025 all Hold (0 Admissible), CPU-8 pinning + load disclosure captured, 10 external-adapter fairness criteria audited, timing_authority=diagnostic_only."
+    },
+    "Q30": {
+      "artifact_key": "coverage_plan",
+      "commit": "dcd8c3f6a90f190a50655659a5c74b616c07248a",
+      "event_digest": "2214f3d6aafd7c4dc97470e8a1085f7d2346b20ce24ae985c53cb854c758fc46",
+      "evidence": {
+        "coverage_plan": "b8493748e08c37aa9071983040fe5b3eecd80021c72235bf205016b933b2c943",
+        "raw_manifest": "f0a07fe170370365f9dd302c628c4cb687d58321a8bab7e20058177dfc62bbd4",
+        "review": "e9a12a4bb7c656103e6ea70467dbac5cea4d96b1365145dbe8ea1e6272455e83",
+        "validation": "5aa713110fb0882e63e75ede35cbfe4f73e1c25b86d59f015c38f03525cba78f"
+      },
+      "ledger_index": 9,
+      "summary": "Q30 PASS: 4146 source tests / 4250 compiled instances across 5 normal + 7 ignored crates mapped, 173/173 ignored verified, 0 collisions under --exact, both CI negative gates verified, 69 OQ-6 quarantined shards, 4263-shard resumable plan."
+    },
+    "S00": {
+      "artifact_key": "snapshot",
+      "commit": "f0b0befa1901f09aa04dea9a36cbeb94749ce849",
+      "event_digest": "7009c1e89d34391ba55233882c3eb2aee048b8ba6819be626e9b1e0db77b739a",
+      "evidence": {
+        "raw_manifest": "a5b67354c30a0fa3e03d0589f66e27f85c06bb9f9259849e17a7d04584d7a75f",
+        "review": "bd4f2115215ca01e2c99e758c73a43e4708e52a650817d5c6b84864d118a77c3",
+        "snapshot": "cac9d7a1b175292f62fd2c2840152b52e99d12925ec636f9c6a545d19b40c43a",
+        "validation": "9af45db20f1c25bb25f4f112a2de83c0c36a140ceeeb4721035d4a44f41d55cf"
+      },
+      "ledger_index": 0,
+      "summary": "S00 PASS: verified external receipt df890396, remote ref/trees, OQ-6 sparse worktree (0 protected), check.sh, track.py, space.py, and full rerun.sh replay (RESEARCH/REFINED byte-identical, 5/5 private_checks)."
+    },
+    "S01": {
+      "artifact_key": "authority",
+      "commit": "ea1335821e00b5c27c21f4d1df8b2c70bfb751a2",
+      "event_digest": "50ef459dd07ee52b26f8d4ba67eb33f80319f81315464797fe281338e552b611",
+      "evidence": {
+        "authority": "a1747cad796f0e0bb37f316ee0eaa36fec1c7a7d0f675b6ba035b65285e931f9",
+        "raw_manifest": "84bd50dccbee83c05dcff53e1a0ef6323d544e12b9b0300acc3882dfde4804f5",
+        "review": "a716a68e22e6ec30f3991ad846049da924d82afaf976308faf39e2fb53619f8d",
+        "validation": "cadbf133bad24821ae6d2532142a5ef6c6818c52d2cebf471e5085b57554fbb7"
+      },
+      "ledger_index": 1,
+      "summary": "S01 PASS: locked 17 authority files, OQ-6 metadata-only (0 on disk), G0 8 thresholds, timing_authority L-0007/L-0010/L-0025 Hold, exact historical failure IDs, and 5-item OWNER_REVIEW_QUEUE."
+    },
+    "S02": {
+      "artifact_key": "evidence",
+      "commit": "0bee127533f8b11deb99b822b79c7adf3ac9cf56",
+      "event_digest": "31a60c9fefa11948e024b24740b0bea14d3b1fcc9957ed5c3a2a3ae6c85e7524",
+      "evidence": {
+        "evidence": "7db1e26ee76a42fb68ee15667ae9a13ea13799c99393cd94938c037a0baa3036",
+        "raw_manifest": "0fcaab7fb52cd2b5218bff1f9e589d59146dd9bf81081ff8b7d88d8af72b6c2a",
+        "review": "5c2da4d459c7eaad6e804e33fe52544c111d4de656608a3677d7bad50286722d",
+        "validation": "be652ff8a181b743682e0e16bd56c3014bbca654e57fd585e1723e00b570b7ce"
+      },
+      "ledger_index": 2,
+      "summary": "S02 PASS: hardened_verify.py rejects 20/20 negative controls (10 orig + 8 audit_parent + 2 provenance/clock), rc_dag_s02_numerical_contracts 4/4 PASS, isolated private_checks 5/5 PASS; MAJOR-S02-PREDICATE preserved for owner review before OQ6."
+    }
+  },
+  "oq6_locked": true,
+  "original_G0_achieved": false,
+  "owner_review_queue": [
+    {
+      "blocking_status": "CURRENT_ACTIVE_GATE",
+      "id": "H00",
+      "mode": "owner",
+      "summary": "Approve MassDenseLuClient H0+nonfinite assembly fusion scope and C8 strict <1.20 vs re-registered cost target before H10..H30."
+    },
+    {
+      "blocking_status": "MUST_RESOLVE_BEFORE_H10_OR_J00",
+      "id": "MAJOR-Q10-SAFE-MASS-COUPLED-DAE",
+      "severity": "MAJOR",
+      "summary": "Q10 discovered MassSafetyMode::SafeDefault (and Candidate B on top of it) falsely triggers ComponentwiseResidualExceeded on coupled capacitor-block [-C,C;C,-C] singular-mass DAE E3_transistor_amplifier_dae (LinearSolveFailed at rtol=1e-6, 1e-10..1e-12; 59,183 rejections at 1e-8), whereas LegacyGuard and sequential Enforce pass cleanly."
+    },
+    {
+      "blocking_status": "MITIGATED_IN_NEW_HARNESS_REVIEW_BEFORE_OQ6",
+      "id": "MAJOR-S02-PREDICATE",
+      "severity": "MAJOR",
+      "summary": "Parent 20261213_rc_mass_cost/verify.py individual predicates admitted 8 synthetic mutations; fully mitigated in 20261213_rc_dag_exec/harness/hardened_verify.py (20/20 NC) while preserving immutable parent files."
+    },
+    {
+      "blocking_status": "DOWNSTREAM",
+      "id": "J20",
+      "mode": "owner",
+      "summary": "Final RC scope, routing, version, r=1 MOL / c5 n=800 support disclosure, and L-0025 timing authority decision."
+    },
+    {
+      "blocking_status": "LOCKED",
+      "id": "OQ6",
+      "mode": "owner",
+      "summary": "Explicit owner opening approval required before any holdout/confirmatory access (V10..V15)."
+    },
+    {
+      "blocking_status": "DOWNSTREAM",
+      "id": "R00",
+      "mode": "owner",
+      "summary": "Explicit production release approval for exact commit, version, tag, and artifact digests."
+    }
+  ],
+  "permanent_cargo_integration_tests": {
+    "crates/vigilode/tests/rc_dag_h40_mass_safety_contracts.rs": {
+      "failed": 0,
+      "passed": 7,
+      "sha256": "20d08cc5dee71729be83f63bbdf04b72c5e0f80a53af893d340520ad948e8af3"
+    },
+    "crates/vigilode/tests/rc_dag_m20_order_contracts.rs": {
+      "failed": 0,
+      "passed": 6,
+      "sha256": "fc85f761e9589b0cedb48aadbf7db8473eb65173b6a0077a66decebba0d98385"
+    },
+    "crates/vigilode/tests/rc_dag_s02_numerical_contracts.rs": {
+      "failed": 0,
+      "passed": 4,
+      "sha256": "f82be1384534919c13bfd91e0103d268ab6700d05f2dbe4a5e8e982cd3784547"
+    }
+  },
+  "production_default_changed": false,
+  "protected_files_on_disk": 0,
+  "reachable_dev_nodes_total": 19,
+  "release_posture": "0.3.0-exp.2 HOLD",
+  "remaining_nodes_blocked_on_owner_gates": 21,
+  "schema": "vigilode.rc.dag_exec.summary.v1",
+  "timing_authority": "diagnostic_only"
+}

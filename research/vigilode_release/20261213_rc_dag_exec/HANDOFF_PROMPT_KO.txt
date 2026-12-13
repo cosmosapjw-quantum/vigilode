@@ -1,0 +1,68 @@
+# VIGILODE-RC-PRODUCTION-DAG 인계문 (Pre-H00 Checkpoint)
+
+작성 시각: 2026-12-13 KST
+릴리스 상태: `0.3.0-exp.2 HOLD`
+OQ-6 상태: `LOCKED` (보호 자료 열람·체크아웃·생성 0건)
+다음 필수 관문: `H00` (`mode: owner`)
+
+============================================================
+1. 정본 기준 및 완료 상태
+============================================================
+
+Repository: cosmosapjw-quantum/vigilode
+Branch: research/vigilode-rc-dag-exec-20261213
+Base commit: 168888608966eb1bddd6c5ad11644bfd26196a7c (research/vigilode-rc-production-dag-20261213)
+Canonical DAG digest: 81805a1e38386ffaf54327467d7fbdf2ceb0eef5b371df565876ebe7d80460af
+Research packet: research/vigilode_release/20261213_rc_dag_exec/
+External ledger: /home/cosmosapjw/vigilode-preserved/20261213-production-ledger
+External ledger head: f601bb7d075f895c1f5dc7696977a03c712fa9d2e24c117c293eebacc7bc44f7
+External preservation: /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/PUBLISHED_CLOSEOUT.json
+(정확한 최종 commit/tree/receipt SHA-256은 위 PUBLISHED_CLOSEOUT.json 참조)
+
+완료된 dev 노드 (19/19):
+  S00, S01, S02, H40, M00, P10, P11, P12, Q10, Q30, P20, M10, M20, M21, M22, M23, Q20, M30, M40
+
+`track.py` 현재 상태:
+  records = 19
+  ready_development = []
+  requires_action = ["H00"]
+
+============================================================
+2. 재개 전 필수 검증
+============================================================
+
+```bash
+bash research/vigilode_release/20261213_rc_dag_exec/check.sh
+python3 -B research/vigilode_release/20261213_rc_production_dag/track.py \
+  --ledger /home/cosmosapjw/vigilode-preserved/20261213-production-ledger \
+  --head f601bb7d075f895c1f5dc7696977a03c712fa9d2e24c117c293eebacc7bc44f7
+```
+
+============================================================
+3. 소유자 결정 필요 사항 (H10..H30 및 J00 진행 전)
+============================================================
+
+1) H00 (owner gate, --trust 핀 필요):
+   - MassDenseLuClient의 H0+nonfinite 조립 융합 변경 허용 범위 승인 여부
+   - 원 guard 대비 C8 비용 목표 strict <1.20 유지 vs 역사 목표 병기 재등록 여부
+2) MAJOR-Q10-SAFE-MASS-COUPLED-DAE (Q10 신규 발견):
+   - 비대각 결합 커패시터 블록([-C,C;C,-C]) 특이질량 DAE(E3)에서 SafeDefault의
+     ComponentwiseResidualExceeded 오탐(LinearSolveFailed / 59,183회 거절) 수정 범위 승인 여부
+3) MAJOR-S02-PREDICATE (S02 부모 검증기 8종 맹점):
+   - 기존 RC-MASS-COST 검증기 8종 맹점(신규 hardened_verify.py 20/20 NC로 완화)의
+     OQ6 이전 소유자 확인
+
+============================================================
+4. 소유자 H00 승인 후 다음 실행 순서
+============================================================
+
+1. 소유자의 독립 H00 영수증 SHA-256을 `--trust`로 핀하여 외부 원장에 H00 기록.
+2. H10 (n=64 주소 mod 4096 / 패딩 / 순서 무작위화 + 63/65/66) -> H20 (H0+nonfinite 융합 절제)
+   -> H30 (C8 <1.20 수렴 및 할당 0/0 검증) 순차 수행 (단일 CPU 8, 비계측).
+   (승인 시 MAJOR-Q10-SAFE-MASS-COUPLED-DAE 수정 및 E3 회귀 포함)
+3. J00 (통합 후보 단일 소스 트리 조립; M40 1~3위 범용 후보 및 MassSafety/MassCost 통합)
+   -> J10 (독립 반증 심사, 다른 actor) -> J20 (owner 범위 결정) -> J30 (RC 동결)
+   -> J40 (확인 사전 등록) -> OQ6 (owner 승인) -> V10..V15 -> V20 -> R00 -> R10..R30.
+
+주의: OQ6 명시 승인 전까지 *holdout*, *confirmatory* 자료를 열거나 생성하거나 빌드하지 마라.
+공식 0.3.0-exp.2 릴리스는 여전히 HOLD이며, 어떤 연구 후보도 자동으로 production default로 승격하지 마라.
