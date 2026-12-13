@@ -1,0 +1,11 @@
+{
+  "decision": "PASS",
+  "node": "H10",
+  "notes": [
+    "H10 cleanly isolated 4K aliasing at fixed n=64 (proving the exact +102.4 us penalty occurs at delta_4k=8/16 B matching glibc's 16-byte chunk header on 32 KiB allocations, NOT at delta=0 or >=32 B).",
+    "H10 also proved naive scalar loop fusion regresses +35% by killing AVX2 vectorization, exposed non-vectorized .enumerate().find(!is_finite) in linearize (+26..282 us), and proved check_post_solve_safety alone (78.9 us at n=64 vs 47.3 us total <1.20 budget) requires L1D working-set packing (u_diag + w_packed) in H20."
+  ],
+  "open_major_or_blocker": 0,
+  "schema": "vigilode-post-h00-review-v1",
+  "severity": "NONE"
+}
