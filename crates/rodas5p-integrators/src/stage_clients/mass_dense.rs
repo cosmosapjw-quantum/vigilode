@@ -201,17 +201,11 @@ fn cancellation_exceeds(
     }
 }
 
-/// Exact overflow/underflow-safe row-wise backward error `eta_i` (Skeel 1979 / Higham Thm 9.4)
-/// using row `i`'s own norm `w_row_inf = ||W_{i,:}||_inf` together with `x_inf = ||x||_inf`,
-/// while returning the pure additive componentwise denominator `(den_mant, den_exp)` of
-/// `|b_i| + sum_j |W_{ij} x_j|` for within-row cancellation checks.
-fn row_componentwise_residual(
-    w_row: &[f64],
-    x: &[f64],
-    bi: f64,
-    w_row_inf: f64,
-    x_inf: f64,
-) -> (f64, f64, i32) {
+/// Componentwise backward-error estimate with a row-local exponent fallback.
+/// An unrelated large solution component must not mask a residual in this row.
+/// The fallback truncates terms >100 binary orders below the largest term,
+/// and is an estimate, not an exact accumulator or a forward-error certificate.
+fn row_componentwise_residual(w_row: &[f64], x: &[f64], bi: f64) -> (f64, f64, i32) {
     let mut sum = 0.0_f64;
     let mut abs_sum = 0.0_f64;
     let mut any_nonzero_pair = false;
@@ -224,15 +218,12 @@ fn row_componentwise_residual(
         }
     }
     let den_comp = bi.abs() + abs_sum;
-    let row_prod = w_row_inf * x_inf;
-    let den_eta = bi.abs() + abs_sum.max(row_prod);
     let comp_safe = den_comp >= MIN_SAFE_SCALE || (bi == 0.0 && !any_nonzero_pair);
-    let eta_safe = den_eta >= MIN_SAFE_SCALE || (bi == 0.0 && !any_nonzero_pair && row_prod == 0.0);
-    if sum.is_finite() && den_comp.is_finite() && den_eta.is_finite() && comp_safe && eta_safe {
-        let eta = if den_eta == 0.0 {
+    if sum.is_finite() && den_comp.is_finite() && comp_safe {
+        let eta = if den_comp == 0.0 {
             0.0
         } else {
-            (bi - sum).abs() / den_eta
+            (bi - sum).abs() / den_comp
         };
         let (dm, de) = if den_comp == 0.0 {
             (0.0, 0)
@@ -242,7 +233,7 @@ fn row_componentwise_residual(
         return (eta, dm, de);
     }
 
-    // Exact exponent-split rescaling for extreme overflow or subnormal underflow rows.
+    // Exponent-split rescaling for extreme overflow or subnormal underflow rows.
     let mut e_max = i32::MIN;
     if bi != 0.0 {
         let (_, eb) = frexp_pos(bi.abs());
@@ -254,11 +245,6 @@ fn row_componentwise_residual(
             let (_, ex) = frexp_pos(x_j.abs());
             e_max = e_max.max(ew + ex);
         }
-    }
-    if w_row_inf > 0.0 && w_row_inf.is_finite() && x_inf > 0.0 && x_inf.is_finite() {
-        let (_, ew) = frexp_pos(w_row_inf);
-        let (_, ex) = frexp_pos(x_inf);
-        e_max = e_max.max(ew + ex);
     }
     if e_max == i32::MIN {
         return (0.0, 0.0, 0);
@@ -294,24 +280,10 @@ fn row_componentwise_residual(
     } else {
         0.0
     };
-    let scaled_row_prod =
-        if w_row_inf > 0.0 && w_row_inf.is_finite() && x_inf > 0.0 && x_inf.is_finite() {
-            let (mw, ew) = frexp_pos(w_row_inf);
-            let (mx, ex) = frexp_pos(x_inf);
-            let de = (ew + ex) - e_max;
-            if de >= -100 {
-                (mw * mx) * normal_pow2(de)
-            } else {
-                0.0
-            }
-        } else {
-            0.0
-        };
     let scaled_den_comp = scaled_b.abs() + scaled_abs_sum;
-    let scaled_den_eta = scaled_b.abs() + scaled_abs_sum.max(scaled_row_prod);
     let scaled_r = (scaled_b - scaled_sum).abs();
-    let eta = if scaled_den_eta > 0.0 {
-        scaled_r / scaled_den_eta
+    let eta = if scaled_den_comp > 0.0 {
+        scaled_r / scaled_den_comp
     } else {
         0.0
     };
@@ -1023,6 +995,7 @@ impl FaerInPlaceLu {
         safety_mode: MassSafetyMode,
         w_assembled: &mut [f64],
         w_row_norm: &mut [f64],
+        span: &mut [(usize, usize)],
     ) -> Result<(), MassArithmeticDefect> {
         self.factored = false;
         let jac = jacobian.as_slice();
@@ -1067,7 +1040,7 @@ impl FaerInPlaceLu {
                     w_assembled[i * n + j] = w_ij;
                 }
             }
-            validate_assembled_rows(n, mass, jac, inv_h_gamma, w_assembled, w_row_norm)?;
+            validate_assembled_rows(n, mass, jac, inv_h_gamma, w_assembled, w_row_norm, span)?;
         } else {
             for j in 0..n {
                 for (i, &x) in self.lu.col_as_slice(j).iter().enumerate() {
@@ -1258,6 +1231,16 @@ impl FaerInPlaceLu {
     }
 }
 
+/// Computed for every factor before pivoting. Only exact signed zeros
+/// may be skipped. Interior zeros preserve the previous accumulation order.
+fn residual_extent(row: &[f64]) -> (usize, usize) {
+    let Some(lo) = row.iter().position(|v| *v != 0.0) else {
+        return (0, 0);
+    };
+    let hi = row.iter().rposition(|v| *v != 0.0).expect("nonzero entry") + 1;
+    (lo, hi)
+}
+
 /// Validate mass entry range, shifted mass range, and row cancellation on assembled `W`,
 /// recording `w_row_norm[i] = max_j |W_ij|`.
 fn validate_assembled_rows(
@@ -1267,6 +1250,7 @@ fn validate_assembled_rows(
     inv_h_gamma: f64,
     w_assembled: &[f64],
     w_row_norm: &mut [f64],
+    span: &mut [(usize, usize)],
 ) -> Result<(), MassArithmeticDefect> {
     match mass {
         MassStore::Diagonal(d) => {
@@ -1307,9 +1291,17 @@ fn validate_assembled_rows(
                 let j_row = &jac[i * n..(i + 1) * n];
                 let w_row = &w_assembled[i * n..(i + 1) * n];
                 let mut row_max_w = 0.0_f64;
-                for j in 0..n {
-                    row_max_op = row_max_op.max(j_row[j].abs());
-                    row_max_w = row_max_w.max(w_row[j].abs());
+                // Only the diagonal can cancel J for diagonal M. Elsewhere
+                // W = -J, so zeros outside this interval cannot change either max.
+                let (lo, hi) = residual_extent(w_row);
+                span[i] = (lo, hi);
+                row_max_op = row_max_op.max(j_row[i].abs());
+                for &v in &w_row[lo..hi] {
+                    row_max_w = row_max_w.max(v.abs());
+                }
+                // Off-diagonal magnitudes are identical in J and W.
+                for &v in &j_row[lo..hi] {
+                    row_max_op = row_max_op.max(v.abs());
                 }
                 if row_max_w == 0.0 {
                     return Err(MassArithmeticDefect {
@@ -1411,6 +1403,7 @@ fn validate_assembled_rows(
                         threshold: 4.0 * U_MACH,
                     });
                 }
+                span[i] = residual_extent(w_row);
                 w_row_norm[i] = row_max_w;
             }
         }
@@ -1440,6 +1433,9 @@ pub struct MassDenseLuClient {
     /// Preallocated Candidate A buffers (zero hot-loop heap allocations).
     w_assembled: Vec<f64>,
     w_row_norm: Vec<f64>,
+    // Half-open bounds in original (not LU-permuted) row order. Rebuilt on
+    // every successful factor, independent of the Jacobian's advertised band.
+    residual_span: Vec<(usize, usize)>,
     perm_small: Vec<usize>,
     rhs_saved: Vec<f64>,
     rhs_abs_bound_quarter: Vec<f64>,
@@ -1508,6 +1504,7 @@ impl MassDenseLuClient {
             faer_in_place: (!in_place).then(|| FaerInPlaceLu::new(n)),
             w_assembled: if safe { vec![0.0; n * n] } else { Vec::new() },
             w_row_norm: if safe { vec![0.0; n] } else { Vec::new() },
+            residual_span: if safe { vec![(0, 0); n] } else { Vec::new() },
             perm_small: if safe && in_place {
                 (0..n).collect()
             } else {
@@ -1703,11 +1700,12 @@ impl StageLinearSystem for MassDenseLuClient {
                     inv_h_gamma,
                     &self.w_assembled,
                     &mut self.w_row_norm,
+                    &mut self.residual_span,
                 ) {
                     return Err(self.record_defect(defect, false));
                 }
-                for (i, row) in target.chunks_exact(n).enumerate() {
-                    let last = row.iter().rposition(|v| *v != 0.0).unwrap_or(0);
+                for (i, &(_, end)) in self.residual_span.iter().enumerate() {
+                    let last = end - 1; // zero rows were rejected above
                     self.row_end[i] = last.max(i);
                     self.l_start[i] = n;
                 }
@@ -1768,6 +1766,7 @@ impl StageLinearSystem for MassDenseLuClient {
                 self.safety_mode,
                 &mut self.w_assembled,
                 &mut self.w_row_norm,
+                &mut self.residual_span,
             ) {
                 return Err(self.record_defect(defect, false));
             }
@@ -1889,7 +1888,6 @@ impl StageLinearSystem for MassDenseLuClient {
 
         let eta_tol = RESIDUAL_TOL_FACTOR * ((n + 1) as f64) * U_MACH;
         let check_cancel = self.step_scale_configured;
-        let x_inf_norm = b.iter().fold(0.0_f64, |acc, v| acc.max(v.abs()));
         for k in 0..n {
             let (orig_row, u_kk) = if self.in_place {
                 (self.perm_small[k], self.w.as_slice()[k * n + k].abs())
@@ -1897,15 +1895,23 @@ impl StageLinearSystem for MassDenseLuClient {
                 let faer = self.faer_in_place.as_ref().expect("faer");
                 (faer.perm_forward[k], faer.lu[(k, k)].abs())
             };
-            let w_row = &self.w_assembled[orig_row * n..(orig_row + 1) * n];
-            let (eta, den_mant, den_exp) = row_componentwise_residual(
-                w_row,
-                b,
-                self.rhs_saved[orig_row],
-                self.w_row_norm[orig_row],
-                x_inf_norm,
-            );
-            if !eta.is_finite() || eta > eta_tol {
+            let (start, end) = self.residual_span[orig_row];
+            let w_row = &self.w_assembled[orig_row * n + start..orig_row * n + end];
+            let (eta, den_mant, den_exp) =
+                row_componentwise_residual(w_row, &b[start..end], self.rhs_saved[orig_row]);
+            // A singleton algebraic equation has a direct solution. Near a
+            // zero boundary a tiny absolute LU error can have unit relative
+            // residual. Require BOTH the old normwise gate and a local
+            // forward check. Never use this exception on coupled equations.
+            let fails = !eta.is_finite() || eta > eta_tol;
+            let checked_boundary = fails
+                && eta.is_finite()
+                && check_cancel
+                && start == orig_row
+                && end == start + 1
+                && matches!(&self.mass, MassStore::Diagonal(d) if d[orig_row]==0.0)
+                && self.singleton_accurate(orig_row, w_row[0], b, eta_tol);
+            if fails && !checked_boundary {
                 self.invalidate_factors();
                 return Err(self.record_defect(
                     MassArithmeticDefect {
@@ -2019,6 +2025,23 @@ impl StageLinearSystem for MassDenseLuClient {
 }
 
 impl MassDenseLuClient {
+    fn singleton_accurate(&self, i: usize, w: f64, x: &[f64], tol: f64) -> bool {
+        let rhs = self.rhs_saved[i];
+        let direct = rhs / w;
+        let scale = self.step_base_scale[i] * self.aux_rhs_scale;
+        let bound = tol * scale;
+        if !(bound.is_normal()
+            && bound > 0.0
+            && (rhs == 0.0 || direct.is_normal())
+            && (direct - x[i]).abs() <= bound)
+        {
+            return false;
+        }
+        let x_max = x.iter().fold(0.0_f64, |a, v| a.max(v.abs()));
+        let denom = rhs.abs() + w.abs() * x_max;
+        denom.is_finite() && denom >= MIN_SAFE_SCALE && (rhs - w * x[i]).abs() / denom <= tol
+    }
+
     /// Overflow/underflow-safe normalized `(mant, exp)` of
     /// `max(aux_rhs_scale * step_base_scale[k], step_rtol * x_abs)`.
     fn effective_scale_frexp(&self, k: usize, x_abs: f64) -> (f64, i32) {

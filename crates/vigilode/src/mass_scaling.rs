@@ -749,7 +749,7 @@ impl StageLinearSystem for SharedMassClient {
 struct CacheKey {
     dimension: usize,
     mass_bits: Vec<u64>,
-    hint_bits: Vec<Option<u64>>,
+    hint_bits: Option<Vec<Option<u64>>>,
 }
 
 struct CachedEntry {
@@ -860,10 +860,9 @@ impl RowScaledMassWorkspace {
         let key = CacheKey {
             dimension: n,
             mass_bits: raw_mass.iter().map(|v| v.to_bits()).collect(),
-            hint_bits: match algebraic_row_hints {
-                Some(h) => h.iter().map(|opt| opt.map(f64::to_bits)).collect(),
-                None => Vec::new(),
-            },
+            // An explicitly empty hint array must be validated even after a
+            // no-hints solve. None and Some([]) are different cache keys.
+            hint_bits: algebraic_row_hints.map(|h| h.iter().map(|v| v.map(f64::to_bits)).collect()),
         };
 
         let hit = self.entry.as_ref().is_some_and(|e| e.key == key);
