@@ -1,0 +1,66 @@
+{
+  "artifact": "generic",
+  "base_commit": "033b0dd8c36e747c05ae2dcc43429e09ceedf8ac",
+  "commands": [
+    "bash research/vigilode_release/20261213_rc_dag_exec/harness/rustc_link.sh research/vigilode_release/20261213_rc_dag_exec/nodes/M40/m40_generic_g0.rs /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M40/m40_generic_g0",
+    "RAYON_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M40/m40_generic_g0 --check --out /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M40/m40_check.json",
+    "RAYON_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 taskset -c 8 /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M40/m40_generic_g0 --timing-cpu8 --blocks 8 --out /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M40/m40_cpu8_timing.json",
+    "python3 -B research/vigilode_release/20261213_rc_dag_exec/nodes/M40/analyze_m40.py --out-dir /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M40/verify_run1",
+    "python3 -B research/vigilode_release/20261213_rc_dag_exec/nodes/M40/analyze_m40.py --out-dir research/vigilode_release/20261213_rc_dag_exec/nodes/M40"
+  ],
+  "crates_tree": "019aabc42ebae2f70e3399bbd61b7d4870211968",
+  "external_run_digests": {
+    "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M40/m40_check.json": {
+      "bytes": 374778,
+      "sha256": "7089cd6afbf249720bd452b58dd958d5266d22fc122cff59012bae9c552802a3"
+    },
+    "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M40/m40_cpu8_timing.json": {
+      "bytes": 456196,
+      "sha256": "fc6bffc12819f2521c0e97eb2a4c147211ae6dc953168fa9b021931cbce8f2d0"
+    },
+    "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M40/m40_generic_g0": {
+      "bytes": 9268328,
+      "sha256": "ad0face0f7ae03091fed3d8d79ceea711eef77c7287f9a353deedaceb9283e3c"
+    },
+    "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M40/verify_run1/generic.json": {
+      "bytes": 326825,
+      "sha256": "4e6c6a8d308885f25a27afcf5784649425575f4e5b7b265154e55a35fb8eb5ef"
+    }
+  },
+  "frozen_inputs_check": {
+    "all_608_untouched": true,
+    "bdf_rs_matches_s01": true,
+    "bdf_rs_sha256": "9c8d121fac92c7a99591ebd2620b34f11e34d8ea0ec7c275cf57676401a94522",
+    "inputs_sha256_digest": "41a511ea593a54c1c85378a304acdf60dbebec11cbe9aa3dc29e85739acf5d89",
+    "inputs_sha256_path": "research/vigilode_release/20261213_rc_production_dag/INPUTS.sha256",
+    "mismatches": 0,
+    "missing": 0,
+    "radau_rs_matches_s01": true,
+    "radau_rs_sha256": "6894cdacb1738ae18e93e4272819efc071a07f01113b252c72b6bbd391fc1337",
+    "total_verified": 608
+  },
+  "input_digests": {
+    "crates/rodas5p-integrators/src/bdf.rs": "9c8d121fac92c7a99591ebd2620b34f11e34d8ea0ec7c275cf57676401a94522",
+    "crates/rodas5p-integrators/src/current_w_projection.rs": "3139ef9bf73bc86fa3f6460443340bfbf6bec6d45d7874a475a2c9aeaea9a5fb",
+    "crates/rodas5p-integrators/src/low_depth_row.rs": "4fd35f60832c40e233825aff0227e97091a9e3e5a30fd907393a9811c8ec740d",
+    "crates/rodas5p-integrators/src/radau.rs": "6894cdacb1738ae18e93e4272819efc071a07f01113b252c72b6bbd391fc1337",
+    "crates/rodas5p-integrators/src/rodas5p_matrix_free_fast.rs": "b101324fa97571a2fedcadb57368177dd5486bbfea1cb164c92e03c759ed91b7",
+    "research/vigilode_release/20261205/ORIGINAL_G0_SCOPE_LOCK_KO.md": "95e89f702882081e1e7b09a8ae93b42849a4d810bce19b70ece83e830db461dd",
+    "research/vigilode_release/20261213_rc_dag_exec/harness/rustc_link.sh": "9e3bb2e357686dfba8edbeb53650ae6a00446bf63bd6c4b0dd78b55ed38d4fd1",
+    "research/vigilode_release/20261213_rc_dag_exec/nodes/M30/frontier.json": "b534c269735f4a652759010d70eb0a373438a68e244d56fed4e088dc81c0bb3c",
+    "research/vigilode_release/20261213_rc_dag_exec/nodes/S01/authority.json": "a1747cad796f0e0bb37f316ee0eaa36fec1c7a7d0f675b6ba035b65285e931f9"
+  },
+  "node": "M40",
+  "oq6_lock_verified": true,
+  "original_g0_achieved": false,
+  "output_digests": {
+    "CONTRACT_AND_CLAIMS.md": "3bf549107f0194ae5969699bb67b7f63bd3f7c671ff9d91b9db8f8cbe2777f93",
+    "analyze_m40.py": "53a519fe443999e5e8b1f85842429987b0906de019d9b89e3f64ac50a72f20cb",
+    "generic.json": "4e6c6a8d308885f25a27afcf5784649425575f4e5b7b265154e55a35fb8eb5ef",
+    "m40_generic_g0.rs": "500e2091ac60b603d2a51c0082198b262f98ff1c71b78c91d7ac0a2abd0eee2d",
+    "review.json": "a2742afd7682ff7d8ea0c1780e8379f7006cc1707234c1675d3bd8272e370e96",
+    "validation.json": "08ead50e47b019ebacfb8b59b88b83a289f8f959dcbbf54b3842c3e21edd93c5"
+  },
+  "schema": "vigilode.rc.dag_exec.raw_manifest.v1",
+  "timing_authority": "diagnostic_only"
+}

@@ -1,0 +1,40 @@
+{
+  "decision": "PASS_WITH_DISCLOSED_BOUNDARIES",
+  "findings": [
+    {
+      "detail": "ALL 5 candidates that clear the 7 mandatory G0 gates on this development rehearsal (frg_current_w_projection_only_poly1, composite_portfolio_abstention, g3_composite_proj8_poly1, frg_default, frg_current_w_002a8c19, plus the poly1_no_pc ablation) achieve critical_path_depth = 8 (passing mandatory <= 8, missing preferred < 8, and missing separate preferred goal P95 <= 6). Their 9.19x-16.45x wall-clock gains come from Krylov/subspace/preconditioner work reduction inside the 8 sequential RODAS5P stages, NOT from reducing sequential stage DAG depth. Meanwhile, low_depth_row_row54s6d5 is the ONLY candidate achieving depth = 5 (< 8 and P95 <= 6), yet it fails Gate 7 decisively (same-error accepted-step ratio 2.43x-3.10x > 1.20x) due to PR_q2 = -6.74e-3 != 0 stiff order reduction. Thus NO single candidate simultaneously achieves both all 7 mandatory G0 gates and preferred depth < 8 / P95 <= 6.",
+      "id": "INFO-M40-DEPTH8-VS-LOW-DEPTH-TRADEOFF",
+      "severity": "MINOR_DOCUMENTED_LIMIT"
+    },
+    {
+      "detail": "On osc_stiff_coupled_{24,64,128} at rtol=1e-8 (~950-966 adaptive steps), frg_current_w_projection_only_poly1 (exact_exit=true, poly=1) and composite_portfolio_abstention accumulate stage linear-residual drift from fixed linear.rtol=1e-10, hitting a ~1.22e-9..1.32e-9 global error floor vs protected_jf_rodas5p's 3.58e-11..5.95e-11 (which over-solves via full 40-column Shipped GMRES cycles). On exact equal-error overlap interpolation this raises poly1's accepted-step ratio to 1.16x-1.17x (still <= 1.20x, but close to the Gate 7 ceiling). In contrast, g3_composite_proj8_poly1 (exact_exit=false) preserves 4.29e-11..5.95e-11 accuracy and exact 1.00x accepted-step ratio, highlighting that coupling linear.rtol to adaptive rtol (e.g. min(1e-10, 0.01*rtol)) or disabling exact_exit at tight tolerances should be evaluated in J00.",
+      "id": "INFO-M40-OSC-1E8-LINEAR-RESIDUAL-FLOOR",
+      "severity": "MINOR_DOCUMENTED_LIMIT"
+    },
+    {
+      "detail": "Native composite_portfolio_abstention strictly beat frg_current_w_projection_only_poly1 on all 9/9 nonnormal_convdiff cells via live skew-ratio PC abstention, and verified 0 witness mismatches across all 7 non-composite arms. However, its static cost-only threshold (alpha_hat >= 0.85) over-abstained on ultra-stiff (1.25e5) stiff_expensive_pc_64/128 (achieving 3.23x/4.22x vs protected baseline, slower than poly1 with PC at 7.65x/9.76x because the 1e5 stiffness gave PC a 4.6x JVP reduction + >15x Arnoldi MGS savings, pushing true crossover alpha* > 10). Additionally, 1 of 792 timed reps (osc_stiff_coupled_24@1e-6) experienced a probe timing flip (lowering worst-block speedup from 8.68x to 7.73x). Future J00 portfolio routing must pair alpha_hat with measured Krylov contraction ratio rather than a static alpha cutoff.",
+      "id": "INFO-M40-COMPOSITE-OVERABSTENTION-AND-PROBE-JITTER",
+      "severity": "MINOR_DOCUMENTED_LIMIT"
+    },
+    {
+      "detail": "frg_current_w_002a8c19 recorded the fastest cheap-PC wall clock on this dev panel (16.45x median, 23.66x oscillatory stiff) because poly_degree=4 avoids Arnoldi MGS orthogonalization cost and tightens residuals past the 1e-10 floor on osc_stiff@1e-8. Nevertheless, per Section 11 and M21/M30 evidence, it remains strictly disqualified as a general default (7 strict-domination stress losses in M21, 1.565x/1.698x mild-stiffness expensive-PC regressions, and strictly higher JVP+PC counts than poly1 on all 11 cases here, losing on stiff_expensive_pc_64/128). Retained strictly as a diagnostic corner.",
+      "id": "INFO-M40-002A8C19-DIAGNOSTIC-CORNER-ONLY",
+      "severity": "NONE"
+    },
+    {
+      "detail": "frg_default failed coarse fixed-step stiff slow-manifold order probes at N in {8, 16, 32} on stiff_nl_coupled_{24,64} under lin_rtol=1e-13 (maxiter=240) due to transpose_adaptive_tol=true + projection_dim=8 interaction, though all 33/33 adaptive panel cells and all classical asymptotic order probes passed cleanly.",
+      "id": "INFO-M40-FRG-DEFAULT-FIXED-STEP-STIFF-CAVEAT",
+      "severity": "MINOR_DOCUMENTED_LIMIT"
+    },
+    {
+      "detail": "original_G0_achieved remains strictly FALSE and timing_authority remains strictly diagnostic_only (L-0007/L-0010/L-0025 HOLD). This node is a development-only rehearsal under OQ-6 lock (0 holdout/confirmatory paths accessed; 608/608 INPUTS.sha256 and frozen bdf.rs/radau.rs hashes verified unchanged vs S01). Final G0 adjudication requires J00-J40, explicit owner OQ-6 approval, and post-OQ6 confirmation V12.",
+      "id": "INFO-M40-DEV-REHEARSAL-GOVERNANCE-LOCK",
+      "severity": "NONE"
+    }
+  ],
+  "node": "M40",
+  "open_major_or_blocker_count": 0,
+  "release_authority": "HOLD (0.3.0-exp.2 unchanged; original_G0_achieved=false; timing_authority=diagnostic_only; OQ-6 locked)",
+  "reviewer_scope": "M40 independent adversarial self-audit of G0 development rehearsal, equal-error Pareto methodology, fairness decomposition, and Section 11 candidate hierarchy",
+  "schema": "vigilode.rc.dag_exec.review.v1"
+}
