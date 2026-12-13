@@ -1,0 +1,10 @@
+
+thread 'split_multiplier_loss_cannot_produce_false_success' (2394530) panicked at crates/vigilode/tests/mass_safe_regression.rs:138:17:
+Split(-175) n=2 mode=end (Rodas5p::solve): FALSE SUCCESS at k=128 t=1.52587890625e-5 comp=0: got=-6.467034570314896e-6 exact=-6.264112023838737e-6 err=2.029225464761592e-7 > tol=1e-12
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'tiny_subnormal_cannot_produce_false_success' (2394531) panicked at crates/vigilode/tests/mass_safe_regression.rs:138:17:
+Tiny(2) n=1 mode=end (Rodas5p::solve): FALSE SUCCESS at k=128 t=1.52587890625e-5 comp=0: got=-1.3804804505036015e-5 exact=1.52587890625e-5 err=2.9063593567536013e-5 > tol=1e-12
+
+thread 'within_row_extreme_cancellation_cannot_produce_false_success' (2394532) panicked at crates/vigilode/tests/mass_safe_regression.rs:138:17:
+ADV-07 WithinRow2^150 n=3 mode=end (Rodas5p::solve): FALSE SUCCESS at k=128 t=1.52587890625e-5 comp=0: got=0e0 exact=1.52587890625e-5 err=1.52587890625e-5 > tol=1e-12

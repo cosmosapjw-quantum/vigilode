@@ -960,14 +960,48 @@ impl DenseSink<'_> {
         // Mass form (a mass-form client): the defect is
         // (h/2) (M u'(t_m) - f), with M u' formed in the midpoint buffer
         // (free after the right-hand side above).
-        if work.mass_product_into(defect, midpoint) {
+        if work.has_mass() {
+            if !midpoint.iter().all(|v| v.is_finite())
+                || !defect.iter().all(|v| v.is_finite())
+                || !work.stage_rhs.iter().all(|v| v.is_finite())
+            {
+                return Err(CoreError::NonFinite(
+                    "RODAS5P mass interior midpoint or RHS produced NaN/Inf".into(),
+                ));
+            }
+            work.mass_product_with_bound_quarter_into(defect, midpoint);
             defect.copy_from_slice(midpoint);
+            let half_h_abs = (0.5 * h).abs();
+            for ((d, bq), f) in defect
+                .iter_mut()
+                .zip(work.rhs_abs_bound_quarter.iter_mut())
+                .zip(&work.stage_rhs)
+            {
+                *d = 0.5 * h * (*d - f);
+                *bq = half_h_abs * (*bq + 0.25 * f.abs());
+            }
+            if !defect.iter().all(|v| v.is_finite()) {
+                return Err(CoreError::NonFinite(
+                    "RODAS5P mass interior defect assembly produced NaN/Inf".into(),
+                ));
+            }
+            self.interior.back_solves += 1;
+            let shift_abs = (h * work.gamma).abs();
+            work.set_client_auxiliary_rhs_scale(shift_abs);
+            work.observe_client_rhs_assembly();
+            let solved = work.solve_auxiliary_into(defect, counters);
+            work.set_client_auxiliary_rhs_scale(1.0);
+            solved?;
+        } else {
+            if work.mass_product_into(defect, midpoint) {
+                defect.copy_from_slice(midpoint);
+            }
+            for (d, f) in defect.iter_mut().zip(&work.stage_rhs) {
+                *d = 0.5 * h * (*d - f);
+            }
+            self.interior.back_solves += 1;
+            work.solve_auxiliary_into(defect, counters)?;
         }
-        for (d, f) in defect.iter_mut().zip(&work.stage_rhs) {
-            *d = 0.5 * h * (*d - f);
-        }
-        self.interior.back_solves += 1;
-        work.solve_auxiliary_into(defect, counters)?;
         // The step's scale atol_i + rtol max(|y|, |y_new|), as the
         // embedded norm forms it (p0-atol: a per-component atol when set).
         let shift = h * work.gamma;

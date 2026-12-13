@@ -84,4 +84,19 @@ pub trait StageLinearSystem: Send {
     fn stage_mass(&self) -> Option<crate::stage_clients::StageMass<'_>> {
         None
     }
+
+    /// Optional per-attempt WRMS scale context `(atol, atol_vector, rtol, y)`
+    /// provided by a mass-form driver before factorization and stage solves.
+    /// Default clients ignore this.
+    fn configure_step_scales(&mut self, _atol: f64, _atol_vector: &[f64], _rtol: f64, _y: &[f64]) {}
+
+    /// Optional multiplier applied to the component WRMS error scale during an
+    /// auxiliary solve (e.g. `|h * gamma|` during W-filtered interior error
+    /// estimation; `1.0` for standard stage solves). Default clients ignore this.
+    fn set_auxiliary_rhs_scale(&mut self, _scale: f64) {}
+
+    /// Optional per-row additive magnitude bound (scaled by `0.25` to prevent
+    /// intermediate overflow) observed during stage or auxiliary RHS assembly
+    /// immediately before [`Self::solve_in_place`]. Default clients ignore this.
+    fn observe_stage_rhs_assembly(&mut self, _rhs_abs_bound_quarter: &[f64]) {}
 }

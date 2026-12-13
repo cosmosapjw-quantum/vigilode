@@ -1,0 +1,68 @@
+{
+  "schema": "vigilode.rc.safe_mass.exact_equivalence_receipt.v1",
+  "tool": "mathharness (exact symbolic polynomial/rational kernel verifier)",
+  "claims": [
+    {
+      "id": "R4-STAGE-RESIDUAL-EQUIVALENCE",
+      "description": "Left diagonal equation transform D preserves stage linear system residual row-by-row: (D*W)*K - D*b == D*(W*K - b)",
+      "method": "mathharness.check(kind='identity')",
+      "lhs": "(d0*m00*s - d0*j00)*k0 + (d0*m01*s - d0*j01)*k1 - (d0*f0 + d0*m00*c0 + d0*m01*c1)",
+      "rhs": "d0*((m00*s - j00)*k0 + (m01*s - j01)*k1 - (f0 + m00*c0 + m01*c1))",
+      "status": "CERTIFIED_IDENTITY",
+      "residual": "0",
+      "exact_over": "Q[variables]"
+    },
+    {
+      "id": "R4-DET-SCALING",
+      "description": "Pencil determinant scales by det(D) = prod_i d_i (invertibility preserved iff all d_i != 0)",
+      "method": "mathharness.check(kind='identity')",
+      "lhs": "((d0*m00*s - d0*j00)*(d1*m11*s - d1*j11) - (d0*m01*s - d0*j01)*(d1*m10*s - d1*j10))",
+      "rhs": "d0*d1*((m00*s - j00)*(m11*s - j11) - (m01*s - j01)*(m10*s - j10))",
+      "status": "CERTIFIED_IDENTITY",
+      "residual": "0",
+      "exact_over": "Q[variables]"
+    },
+    {
+      "id": "R4-SOLUTION-INVARIANCE",
+      "description": "Exact stage increment K = (D*W)^{-1} (D*b) == W^{-1} b is invariant for all d_i > 0 and nonsingular W",
+      "method": "mathharness.prove(mode='fast')",
+      "statement": "((d1*w11)*(d0*b0) - (d0*w01)*(d1*b1))/((d0*w00)*(d1*w11) - (d0*w01)*(d1*w10)) == (w11*b0 - w01*b1)/(w00*w11 - w01*w10)",
+      "hyps": ["w00*w11 - w01*w10 != 0"],
+      "domains": {"d0": "pos", "d1": "pos"},
+      "verdict": "PROVED",
+      "ledger_status": "PROVED_EXACT_CERTIFICATE",
+      "claim_id": "C1083fe5222"
+    },
+    {
+      "id": "R4-FINITE-DIFF-FT-LINEARITY",
+      "description": "Central/forward finite-difference time derivative commutes with fixed step-constant left diagonal row scaling D",
+      "method": "mathharness.check(kind='identity')",
+      "lhs": "(d0*f0_p - d0*f0_m) - d0*(f0_p - f0_m)",
+      "rhs": "0",
+      "status": "CERTIFIED_IDENTITY",
+      "residual": "0",
+      "exact_over": "Q[variables]"
+    },
+    {
+      "id": "R6-COMPONENTWISE-RESIDUAL-INVARIANCE",
+      "description": "Oettli-Prager componentwise backward error eta_i = |r_i| / (|b_i| + sum_j |W_ij K_j|) is strictly invariant under positive row scaling d_i > 0",
+      "method": "mathharness.prove(mode='fast')",
+      "statement": "(d*r)/(d*a + d*b) == r/(a + b)",
+      "domains": {"a": "pos", "b": "pos", "d": "pos"},
+      "verdict": "PROVED",
+      "ledger_status": "PROVED_EXACT_CERTIFICATE",
+      "claim_id": "C0763b14073"
+    },
+    {
+      "id": "R6-UNIFORM-ROW-SCALE-MULTIPLIER-INVARIANCE",
+      "description": "Uniform row scaling d*W preserves elimination multipliers, whereas heterogeneous row scaling D*W changes row norms and restores well-scaled pivoting",
+      "method": "mathharness.prove(mode='fast')",
+      "statement": "(d*w10)/(d*w00) == w10/w00",
+      "hyps": ["w00 != 0"],
+      "domains": {"d": "pos", "w00": "pos"},
+      "verdict": "PROVED",
+      "ledger_status": "PROVED_EXACT_CERTIFICATE",
+      "claim_id": "C1e23aecd92"
+    }
+  ]
+}

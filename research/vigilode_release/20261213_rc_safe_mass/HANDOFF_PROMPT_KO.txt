@@ -1,0 +1,35 @@
+# VIGILODE-RC-SAFE-MASS 인계문 (2026-12-13 KST)
+
+## 1. 현재 정본 상태
+- 작업 브랜치: `research/vigilode-rc-safe-mass-20261213`
+- 기준 부모 연구: `research/vigilode-rc-rows-20261212` @ `928f9952aba9da27ef0e41bc6ecc7fecc5fb10a8` (원본 디렉터리 `research/vigilode_release/20261212_rc_rows/` 100% 불변)
+- 본 연구 디렉터리: `research/vigilode_release/20261213_rc_safe_mass/`
+- 외부 보존 영수증: `/home/cosmosapjw/vigilode-preserved/20261213-rc-safe-mass/PUBLISHED_CLOSEOUT.json`
+- 공식 `0.3.0-exp.2` 릴리스 상태: **HOLD** (자동 production default 변경·공식 tag/publish·Epoch 변경 없음, OQ-6 유지).
+
+## 2. 본 단위에서 완료 및 입증된 사실
+1. **Candidate A (`MassSafetyMode::SafeDefault`, 기본 MassFast 경로 안전 방어)**:
+   - 주 행렬 255조건(양 공개 API `Rodas5p::solve`, `VigilODE::solve_mass_fast`): 기존 거짓 성공 `34 → 0`, 기존 정확 `51/51` 비트 동일 보존, 안전 거부 `204`.
+   - 신규 적대 사례 `ADV-01..ADV-12`: 거짓 성공 `0` (행 내 `2^150` 상쇄 `ADV-07`, 정상-`W` subnormal-RHS `ADV-08`, 비-2거듭제곱 `Split(-174)` `ADV-09`, Higham 잔차 실패 후 factor 무효화 `ADV-12` 모두 차단).
+   - 정상 계약 전수 통과(`default_path_golden` 11/11, `mass_dense_alloc_contracts` 0 req/0 B & `faer_factor_bits` 비트 동일, `epoch_v3_mass_default_witness`, `epoch_v3_source_baseline_contracts` 120개 파일 불변).
+   - 판정: **`RESEARCH_ACCEPT_WITH_LIMITS`** (한계: 매-solve 밀집 `O(n^2)` 잔차 스캔으로 `n=64` `4.10x`, `n=65` `2.04x`, `n=180` `1.92x` 실행시간 오버헤드; 정상 루프 할당은 `0 req / 0 B`).
+2. **Candidate B (`crates/vigilode/src/mass_scaling.rs`, 명시적 opt-in 조립 전 행별 정규화)**:
+   - 주 행렬 255조건: `255/255` 정확 복구 (`max end/peak = 5.551e-17`, `max constraint = 8.327e-17`, 거짓 성공 `0`, `243/255` 단위 대조 비트 동일, `12/255` `Tiny(3)` 의미 정확 `max_diff = 1.033e-19`).
+   - `Problem`의 `band`, `autonomous`, `events`, `invariants`, 전 `Jacobian` 변형, `time_derivative`를 무손실 보존하며, 실패-안전 `RowScaledMassWorkspace` 및 생산자 측 정규화 빌더 `build_prescaled_problem` 제공.
+   - 판정: **`RESEARCH_ACCEPT_WITH_LIMITS`** (한계: 대수 0행은 명시 힌트 필요, 행 내 극단 비율 상쇄 `ADV-07`은 행 변환으로 해소 불가하여 내부 Candidate A가 안전 거부, opt-in 유지).
+
+## 3. 즉시 재현 검증 명령
+저장소 루트에서:
+```bash
+bash research/vigilode_release/20261213_rc_safe_mass/check.sh
+```
+전체 오프라인 재실행(새 외부 출력 디렉터리 지정):
+```bash
+bash research/vigilode_release/20261213_rc_safe_mass/rerun.sh /abs/path/to/new_dir
+```
+
+## 4. 소유자 검토 후 선택 가능한 다음 독립 연구 단위 (자동 개시 금지)
+1. **Candidate A 잔차 스캔 경량화 단위** (row-extent / 희소-인지 잔차 검증으로 `n=64, 65, 180` 오버헤드를 `1.9x–4.1x`에서 `<1.2x` 수준으로 절감하되 0 거짓 성공·0 할당 불변성 유지).
+2. **`band_as_dense` band scratch 최적화 단위** (본 안전성 후보와 인과 분리 유지).
+3. **기존 `r=1` MOL 실패 해결 및 소유자 승인 후 `OQ-6` / `G-E3-6` 확인 캠페인 개방 판단**.
+4. **Epoch v3 / `0.3.0-exp.2` 릴리스 승격 판단** (소유자 명시 승인 필수).

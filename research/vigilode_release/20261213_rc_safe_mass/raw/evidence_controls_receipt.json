@@ -1,0 +1,61 @@
+{
+  "all_new_controls_rejected": true,
+  "controls": [
+    {
+      "control": "nc_01_bool_as_int_attempts",
+      "reason": "('Alg', 64, 'end', 'candidate_a'): attempts must be non-negative strict int",
+      "rejected": true
+    },
+    {
+      "control": "nc_02_duplicate_cell_row",
+      "reason": "duplicate cell key: ('Alg', 64, 'end', 'candidate_a')",
+      "rejected": true
+    },
+    {
+      "control": "nc_03_missing_expected_cell",
+      "reason": "row count mismatch: 1019 != 1020",
+      "rejected": true
+    },
+    {
+      "control": "nc_04_unordered_t_bits",
+      "reason": "('Alg', 64, 'end', 'candidate_a'): t_bits not strictly increasing",
+      "rejected": true
+    },
+    {
+      "control": "nc_05_wrong_state_dimension",
+      "reason": "('Alg', 64, 'end', 'candidate_a'): state vector must be list of len 64",
+      "rejected": true
+    },
+    {
+      "control": "nc_06_driver_id_mismatch",
+      "reason": "('Alg', 64, 'wf', 'candidate_a'): driver_id rodas5p-fast-client-v1 != rodas5p-fast-client-dense-wfiltered-v1",
+      "rejected": true
+    },
+    {
+      "control": "nc_07_success_without_target_reached",
+      "reason": "('Alg', 64, 'end', 'candidate_a'): success without reaching target",
+      "rejected": true
+    },
+    {
+      "control": "nc_08_same_max_error_different_trajectory",
+      "reason": "('Alg', 64, 'end', 'candidate_b'): unit_bit_equal=True but bits differ!",
+      "rejected": true
+    },
+    {
+      "control": "nc_09_snapshot_fixture_sha_tamper",
+      "reason": "snapshot fixture SHA mismatch",
+      "rejected": true
+    }
+  ],
+  "legacy_5_controls": "2 positive controls, 5 legacy acceptances rejected. Wide band admits 2:1 by design.",
+  "new_controls_count": 9,
+  "same_max_error_different_trajectory_demo": {
+    "bits_equal": false,
+    "err_a": 5.000444502911705e-13,
+    "err_b": 5.000444502911705e-13,
+    "max_errors_equal": true,
+    "y_a_hex": "3ff00000000008cc",
+    "y_b_hex": "3fefffffffffee68"
+  },
+  "schema": "vigilode.rc.safe_mass.evidence_controls.v1"
+}

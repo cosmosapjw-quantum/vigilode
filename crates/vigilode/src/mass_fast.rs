@@ -33,6 +33,14 @@ use rodas5p_integrators::{
     integrate_rodas5p_fast_client_observed_with_atol, stage_clients::MassDenseLuClient,
 };
 
+/// Re-exported Candidate A arithmetic safety types for [`MassDenseLuClient`].
+pub use rodas5p_integrators::stage_clients::{
+    MassArithmeticDefect, MassArithmeticDefectKind, MassSafetyMode,
+};
+
+/// Re-exported Candidate B opt-in pre-assembly row-scaling types.
+pub use crate::mass_scaling::{MassScaleError, RowScalePlan, RowScaledMassWorkspace};
+
 use crate::{
     error::SolveError,
     fd::Guard,

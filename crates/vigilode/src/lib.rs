@@ -216,6 +216,7 @@ mod lawson;
 pub mod low_rank_endpoint;
 pub mod margin;
 pub mod mass_fast;
+pub mod mass_scaling;
 pub mod mf_coupled;
 mod options;
 mod oscillatory_chart;

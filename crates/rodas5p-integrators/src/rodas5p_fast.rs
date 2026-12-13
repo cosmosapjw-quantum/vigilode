@@ -984,6 +984,9 @@ pub(crate) struct Workspace {
     /// ([`StageLinearSystem::stage_mass`]); `None` is the identity mass and
     /// the only value outside the client path.
     mass: Option<MassStore>,
+    /// Preallocated per-row additive magnitude bound (scaled by `0.25`) for
+    /// mass-form stage and auxiliary RHS assembly; empty for non-mass workspaces.
+    pub(crate) rhs_abs_bound_quarter: Vec<f64>,
 }
 
 /// The client behind its never-locked mutex (see [`Workspace`]).
@@ -1071,6 +1074,9 @@ impl Workspace {
             .stage_mass()
             .map(|report| MassStore::from_report(n, report))
             .transpose()?;
+        if work.mass.is_some() {
+            work.rhs_abs_bound_quarter = vec![0.0; n];
+        }
         work.client = Some(Mutex::new(client));
         work.lu_kind = Rodas5pFastLu::Client;
         work.lu_chosen = true;
@@ -1122,7 +1128,13 @@ impl Workspace {
             band: None,
             client: None,
             mass: None,
+            rhs_abs_bound_quarter: Vec::new(),
         })
+    }
+
+    /// Whether this workspace owns a constant stage mass matrix.
+    pub(crate) fn has_mass(&self) -> bool {
+        self.mass.is_some()
     }
 
     /// `out = M x` for a mass-form client workspace; `false` (and `out`
@@ -1134,6 +1146,35 @@ impl Workspace {
                 true
             }
             None => false,
+        }
+    }
+
+    /// `out = M x` while filling `self.rhs_abs_bound_quarter` with `0.25 * sum_j |M_ij x_j|`.
+    pub(crate) fn mass_product_with_bound_quarter_into(
+        &mut self,
+        x: &[f64],
+        out: &mut [f64],
+    ) -> bool {
+        match &self.mass {
+            Some(mass) => {
+                mass.product_with_abs_bound_quarter_into(x, out, &mut self.rhs_abs_bound_quarter);
+                true
+            }
+            None => false,
+        }
+    }
+
+    /// Forward auxiliary RHS WRMS scale multiplier to a client stage solver.
+    pub(crate) fn set_client_auxiliary_rhs_scale(&mut self, scale: f64) {
+        if let Some(client) = self.client.as_mut() {
+            client_of(client).set_auxiliary_rhs_scale(scale);
+        }
+    }
+
+    /// Forward the assembled `0.25`-scaled RHS additive bound to a client stage solver.
+    pub(crate) fn observe_client_rhs_assembly(&mut self) {
+        if let Some(client) = self.client.as_mut() {
+            client_of(client).observe_stage_rhs_assembly(&self.rhs_abs_bound_quarter);
         }
     }
 
@@ -1468,9 +1509,15 @@ impl Workspace {
             }
         }
         if let Some(client) = self.client.as_mut() {
-            client_of(client).begin_attempt(t, y, h)?;
+            let c = client_of(client);
+            if self.mass.is_some() {
+                c.configure_step_scales(atol, &self.atol_vector, rtol, y);
+                c.set_auxiliary_rhs_scale(1.0);
+            }
+            c.begin_attempt(t, y, h)?;
         }
         self.factor(h, counters)?;
+        let has_mass = self.mass.is_some();
         for i in 0..s {
             if i == 0 {
                 self.stage_rhs.copy_from_slice(&self.f0);
@@ -1488,6 +1535,20 @@ impl Workspace {
                     &mut self.stage_rhs,
                     counters,
                 )?;
+            }
+            if has_mass {
+                for (bq, &rhs_v) in self
+                    .rhs_abs_bound_quarter
+                    .iter_mut()
+                    .zip(self.stage_rhs.iter())
+                {
+                    if !rhs_v.is_finite() {
+                        return Err(CoreError::NonFinite(
+                            "RODAS5P mass stage RHS callback produced NaN/Inf".into(),
+                        ));
+                    }
+                    *bq = 0.25 * rhs_v.abs();
+                }
             }
             match &self.mass {
                 None => {
@@ -1507,10 +1568,23 @@ impl Workspace {
                 Some(MassStore::Diagonal(diagonal)) => {
                     for &(j, c) in &self.c_nonzero[i] {
                         let cij = c / h;
+                        if !cij.is_finite() {
+                            return Err(CoreError::NonFinite(
+                                "RODAS5P mass stage coefficient c_ij / h overflowed".into(),
+                            ));
+                        }
                         if cij != 0.0 {
                             let uj = &self.u[j * n..(j + 1) * n];
-                            for ((x, v), m) in self.stage_rhs.iter_mut().zip(uj).zip(diagonal) {
-                                *x += m * (cij * v);
+                            for (((x, bq), v), m) in self
+                                .stage_rhs
+                                .iter_mut()
+                                .zip(self.rhs_abs_bound_quarter.iter_mut())
+                                .zip(uj)
+                                .zip(diagonal)
+                            {
+                                let term = m * (cij * v);
+                                *x += term;
+                                *bq += (0.25 * m.abs()) * (cij * v).abs();
                             }
                         }
                     }
@@ -1526,6 +1600,11 @@ impl Workspace {
                         self.stage_state.fill(0.0);
                         for &(j, c) in &self.c_nonzero[i] {
                             let cij = c / h;
+                            if !cij.is_finite() {
+                                return Err(CoreError::NonFinite(
+                                    "RODAS5P mass stage coefficient c_ij / h overflowed".into(),
+                                ));
+                            }
                             if cij != 0.0 {
                                 let uj = &self.u[j * n..(j + 1) * n];
                                 for (x, v) in self.stage_state.iter_mut().zip(uj) {
@@ -1533,15 +1612,50 @@ impl Workspace {
                                 }
                             }
                         }
-                        store.add_product_into(&self.stage_state, &mut self.stage_rhs);
+                        if !self.stage_state.iter().all(|v| v.is_finite()) {
+                            return Err(CoreError::NonFinite(
+                                "RODAS5P mass stage history combination overflowed".into(),
+                            ));
+                        }
+                        store.add_product_with_abs_bound_quarter_into(
+                            &self.stage_state,
+                            &mut self.stage_rhs,
+                            &mut self.rhs_abs_bound_quarter,
+                        );
                     }
                 }
             }
             if !problem.autonomous {
                 let g = self.gamma_rows[i] * h;
-                for (x, v) in self.stage_rhs.iter_mut().zip(&self.ft) {
-                    *x += g * v;
+                if has_mass {
+                    if !g.is_finite() {
+                        return Err(CoreError::NonFinite(
+                            "RODAS5P mass non-autonomous stage scale overflowed".into(),
+                        ));
+                    }
+                    for ((x, bq), v) in self
+                        .stage_rhs
+                        .iter_mut()
+                        .zip(self.rhs_abs_bound_quarter.iter_mut())
+                        .zip(&self.ft)
+                    {
+                        let term = g * v;
+                        *x += term;
+                        *bq += (0.25 * g.abs()) * v.abs();
+                    }
+                } else {
+                    for (x, v) in self.stage_rhs.iter_mut().zip(&self.ft) {
+                        *x += g * v;
+                    }
                 }
+            }
+            if has_mass {
+                if !self.stage_rhs.iter().all(|v| v.is_finite()) {
+                    return Err(CoreError::NonFinite(
+                        "RODAS5P mass stage RHS assembly produced NaN/Inf".into(),
+                    ));
+                }
+                self.observe_client_rhs_assembly();
             }
             self.solve(counters)?;
             self.u[i * n..(i + 1) * n].copy_from_slice(&self.stage_rhs);

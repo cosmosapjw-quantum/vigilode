@@ -21,7 +21,10 @@ pub mod timed;
 pub use banded_tight::BandedTightStageLu;
 pub use banded_two_way::{BANDED_TWO_WAY_CLIENT_ID, BandedTwoWayStageLu, TwoWayExecution};
 pub use dense_lu::{DenseLuMode, DenseLuStageClient};
-pub use mass_dense::{MASS_DENSE_LU_CLIENT_ID, MassDenseLuClient, StageMass};
+pub use mass_dense::{
+    MASS_DENSE_LU_CLIENT_ID, MassArithmeticDefect, MassArithmeticDefectKind, MassDenseLuClient,
+    MassSafetyMode, StageMass,
+};
 pub use sparse_bdf_reuse::{
     PreparedSparseBdf, SPARSE_BDF_REUSE_ID, SparseBdfConfig, SparseBdfSolution, SparseBdfStats,
 };
