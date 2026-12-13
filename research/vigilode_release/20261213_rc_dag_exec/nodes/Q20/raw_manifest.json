@@ -1,0 +1,13 @@
+{
+  "artifact_sha256": "fc88b172905790a703a60fe5c439a90578c41d4d7ee11445ba24b291c0e62615",
+  "commands": [
+    "cargo test --locked --offline --profile measurement -p rodas5p-fair-ab --lib --test adaptive_global_error_contracts --test fair_ab_contracts --test paired_timing_contracts --test output_accuracy_assessment_contracts --test r2_timing_authority_contracts --test r3_timing_design_contracts --test r3_raw_protocol_admission_contracts --test r4_statistics_contracts -- --test-threads=1",
+    "taskset -c 8 grep Cpus_allowed_list /proc/self/status"
+  ],
+  "log_digests": {
+    "host_env_snapshot.json": "cc47ff0bd87d17d9608323a1196bee707cd74947f26ced85ecb714fb87e3b3ff",
+    "q20_full_timing_suite.log": "e2b63700fe3f750d13301907300acc66e0b9b6364bf23a4b57b2b72b86c03c9b"
+  },
+  "node": "Q20",
+  "schema": "vigilode.rc.dag_exec.raw_manifest.v1"
+}

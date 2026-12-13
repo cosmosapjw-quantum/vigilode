@@ -1,0 +1,40 @@
+{
+  "decision": "PASS_WITH_DISCLOSED_BOUNDARIES",
+  "findings": [
+    {
+      "detail": "Per Section 9, coevolution_evaluator.py is isolated as a standalone module so the orchestrator commits the evaluator upgrade BEFORE committing M30 evaluation artifacts (frontier.json, masks_7315_reconciled.jsonl.gz, raw_manifest.json, validation.json, review.json). Evaluator score gains (Cell 3 - Cell 1: -4 missed serial controls, -15 serial endpoint-only FPs, -21 falsely credited inactive stage_safety checks) are explicitly isolated from genuine solver deltas (Cell 4 - Cell 3).",
+      "id": "INFO-M30-SEPARATE-COMMIT-DISCIPLINE",
+      "severity": "NONE"
+    },
+    {
+      "detail": "NewEvaluator selects [DDD, RRR, AAA, RDD, RRD, ADA] using ONLY dev problems (noncommuting, nonlinear, nonnormal) at N<=16 (0 access to stiff or holdout). Because RRD and RDD tie as the #1/#2 most frequent mixed Pareto paths across all 3 dev problems (9/9 Pareto levels each), RRD is captured automatically without peeking at stiff@64, eliminating selection regret on all 4 serial cases while labeling the remaining 21 paths UNSELECTED_NOT_FAILED.",
+      "id": "INFO-M30-ZERO-LEAKAGE-RRD-CAPTURE",
+      "severity": "NONE"
+    },
+    {
+      "detail": "The M30 composite_portfolio_abstention metrics on the 7 CPU-8 timing cases (median 0.809x vs frg_default, max 1.000x vs pc_off, 0 expensive-PC regressions) are deterministic replays over the already-measured M21 native arms under a declared non-leaky PC-cost abstention rule. They are NOT claimed as an integrated unified-binary G0 timing result; actual unified native compilation, dispatch overhead, and G0 rehearsal belong to M40 and J00.",
+      "id": "INFO-M30-COMPOSITE-PORTFOLIO-REPLAY-SCOPE",
+      "severity": "MINOR_DOCUMENTED_LIMIT"
+    },
+    {
+      "detail": "Upgrading prediction calibration from raw JVP (4/7 sign agreement vs pc_off, failing catastrophically on n64/n128_expensive_pc) to C(alpha)=JVP+alpha*PC achieves 6/7 (85.7%) sign agreement and cuts MAE by >2x. The single remaining sign residual on n64_nonnormal_convdiff reflects unmodeled Arnoldi Gram-Schmidt orthogonalization savings from 1,046 poly_steps and is preserved transparently without post-hoc fudge-factor tuning.",
+      "id": "INFO-M30-CONVDIFF-ARNOLDI-CALIBRATION-RESIDUAL",
+      "severity": "MINOR_DOCUMENTED_LIMIT"
+    },
+    {
+      "detail": "All 2,823 grammar recipes reconcile with 0 PENDING and 0 double-counting via a 3-tier disjoint partition (2,628 router-direct + 95 primitive-only/router-unbound [14 A2 composed + 81 FrgImexPencilTx M21-tested/M23-routing_a3-hardcoded] + 100 unbound_no_consumer). Exposing parameterized FrgImexPencilTx and the 14 unexposed A2 policies on public router enums remains an explicit architectural/M40-J00 decision.",
+      "id": "INFO-M30-DUAL-LEVEL-FRG-IMEX-PENCIL-TX",
+      "severity": "NONE"
+    },
+    {
+      "detail": "Equal-error curve matching (exact Fraction match_curves, ratio_limit=1.25) explicitly preserves 2/21 UNMATCHED M21 curves vs protected_jf_rodas5p (axis09_smooth_common_w_48 and axis10_dense_events_24) and 1 UNMATCHED serial curve (RRD vs RRR at stiff@64: 9.246e-8 vs 6.322e-9, ratio 14.6x). No unmatched curve is imputed or pooled as equal-error speedup.",
+      "id": "INFO-M30-UNMATCHED-CURVES-PRESERVED",
+      "severity": "NONE"
+    }
+  ],
+  "node": "M30",
+  "open_major_or_blocker_count": 0,
+  "release_authority": "HOLD (0.3.0-exp.2 unchanged; OQ-6 locked; M40 generic G0 rehearsal next)",
+  "reviewer_scope": "M30 internal self-audit and adversarial boundary disclosures prior to M40 rehearsal",
+  "schema": "vigilode.rc.dag_exec.review.v1"
+}

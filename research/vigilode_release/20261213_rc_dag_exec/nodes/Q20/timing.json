@@ -1,0 +1,129 @@
+{
+  "admissible_registry_count": 0,
+  "compiled_registry_studies": [
+    {
+      "admissible": false,
+      "ledger_row": "L-0007",
+      "status": "Hold",
+      "study_id": "r3_timing_coverage_study_20261001"
+    },
+    {
+      "admissible": false,
+      "ledger_row": "L-0010",
+      "status": "Hold",
+      "study_id": "r3_timing_coverage_study_v2_20261001"
+    },
+    {
+      "admissible": false,
+      "ledger_row": "L-0025",
+      "note": "Awaiting independent domain review (R4 authority gate)",
+      "status": "Hold",
+      "study_id": "r4_session_median_coverage_20261001"
+    }
+  ],
+  "cross_references": {
+    "m23_output_common_clock_verified": true,
+    "q10_major_safe_mass_coupled_dae_tracked": true,
+    "q10_node_ref": "Q10",
+    "q10_reference_quarantine_enforced": true
+  },
+  "external_adapter_10_criteria_audit": {
+    "10_actual_api_route": {
+      "evidence": "driver_id, entry_point, and MethodRegistry route recorded truthfully (M23/H40); vigilode-bench Cargo.toml MSRV verified aligned at 1.94.1.",
+      "status": "VERIFIED"
+    },
+    "1_same_equation": {
+      "evidence": "B4 5-ecosystem model parity <= 2.82e-14 (Q10 verified E3 0.1 vs 0.4 amplitude identity across Rust/C/Fortran/Julia).",
+      "status": "VERIFIED"
+    },
+    "2_same_initial_state": {
+      "evidence": "Exact consistent IC vector checked across all 5 ecosystems; inconsistent DAE ICs explicitly refused in H40/Q10.",
+      "status": "VERIFIED"
+    },
+    "3_same_observation_clock": {
+      "evidence": "M23 common t_grid clock + Q10 decomposition proving interior CONTR5 dense interpolation drift caused E3 2.72e-8 dispute vs 3.17e-11 at exact endpoint.",
+      "status": "VERIFIED"
+    },
+    "4_same_physical_norm": {
+      "evidence": "Case-tolerance WRMS (output_admissibility.rs) and weighted spatial L2_W (P10-P12/P20/M22).",
+      "status": "VERIFIED"
+    },
+    "5_same_requested_output": {
+      "evidence": "M23 verified endpoint, dense Off, WFilteredEnforce, Enforce, streaming, and event outputs never silently substituted.",
+      "status": "VERIFIED"
+    },
+    "6_comparable_achieved_error": {
+      "evidence": "TwoArmAdmissibility E+U<=B enforced; Q10 quarantined E3 (under historical refs) and E1/E2 @ 1e-10 (dispute > 0.01*tol).",
+      "status": "VERIFIED_WITH_QUARANTINE"
+    },
+    "7_setup_and_transfer_costs": {
+      "evidence": "vigilode-bench/src/alloc.rs + M23 storage bytes + M21 PC setup/apply costs explicitly separated from hot-loop 0 req / 0 B.",
+      "status": "VERIFIED"
+    },
+    "8_failure_inclusion": {
+      "evidence": "rodas5p-fair-ab adapters::tests (10/10 PASS) & P20 c5_n800 refuse winner comparisons when any arm fails; failed attempts remain charged.",
+      "status": "VERIFIED"
+    },
+    "9_raw_timing_preservation": {
+      "evidence": "r3_raw_protocol_admission_contracts (3/3 PASS) + S02 hardened_verify.py (20/20 NC) preserve every raw cell & reject summary-only or reordered panels.",
+      "status": "VERIFIED"
+    }
+  },
+  "fair_ab_measurement_suites": {
+    "r2_timing_authority_contracts_passed": 5,
+    "r4_statistics_contracts_passed": 5,
+    "self_contained_binaries_run": 9,
+    "self_contained_failed": 0,
+    "self_contained_passed": 59,
+    "sparse_checkout_omitted_fixture_notes": [
+      "external_comparator_contracts: 9/10 passed; 1 test requires 7 non-holdout calibration/SciPy/SUNDIALS fixture files omitted from minimal sparse checkout.",
+      "two_arm_admissibility_contracts: 8/9 passed; 1 test (audit_records_classify_as_predeclared_under_the_new_protocol) reads an older audit JSON fixture omitted from minimal sparse checkout."
+    ]
+  },
+  "host_isolation_snapshot": {
+    "cargo_version": "cargo 1.94.1 (29ea6fb6a 2026-03-24)",
+    "cpu_count": 24,
+    "env_threads": {
+      "CARGO_BUILD_JOBS": "4",
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1",
+      "RUST_TEST_THREADS": "1"
+    },
+    "loadavg_1_5_15": [
+      12.12353515625,
+      12.31982421875,
+      9.51318359375
+    ],
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "python_version": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+    "rustc_version": "rustc 1.94.1 (e408947bf 2026-03-25)",
+    "scaling_governors_sample": {
+      "cpu0": "performance",
+      "cpu1": "performance",
+      "cpu10": "performance",
+      "cpu11": "performance",
+      "cpu12": "performance",
+      "cpu13": "performance",
+      "cpu14": "performance",
+      "cpu15": "performance",
+      "cpu16": "performance",
+      "cpu17": "performance",
+      "cpu18": "performance",
+      "cpu19": "performance",
+      "cpu2": "performance",
+      "cpu20": "performance",
+      "cpu21": "performance",
+      "cpu22": "performance"
+    },
+    "taskset_cpu8_check": "Cpus_allowed_list:\t8",
+    "thermal_zones_c": {},
+    "timing_authority": "diagnostic_only"
+  },
+  "node": "Q20",
+  "release_posture": "0.3.0-exp.2 HOLD",
+  "schema": "vigilode.rc.dag_exec.q20_timing.v1",
+  "shared_host_disclosure": "Observed host loadavg=[12.12353515625, 12.31982421875, 9.51318359375] with CPU governor=['performance']; single-core pinning (taskset -c 8) and single-thread numerical envs verified, while wall-clock ratios remain strictly diagnostic_only until L-0025 review and dedicated quiet-host qualification.",
+  "timing_authority": "diagnostic_only"
+}
