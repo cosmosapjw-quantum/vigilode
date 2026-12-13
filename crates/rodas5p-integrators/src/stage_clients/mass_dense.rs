@@ -60,6 +60,10 @@ const MIN_SAFE_SCALE: f64 = f64::from_bits(0x0360_0000_0000_0000);
 const RESIDUAL_TOL_FACTOR: f64 = 1024.0;
 /// Maximum allowed ratio of pivot-normalized row rounding uncertainty to the local WRMS scale.
 const CANCELLATION_TOL: f64 = 0.25;
+/// Strict normal floor `2 * f64::MIN_POSITIVE = 2^-1021` for the exponent-free
+/// cancellation fast path so that no product can undergo subnormal-to-normal
+/// round-up at `2^-1022` and disagree with `frexp_pos`-normalized products.
+const NORMAL_FAST_FLOOR: f64 = 2.0 * f64::MIN_POSITIVE;
 
 /// Arithmetic safety policy for [`MassDenseLuClient`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
@@ -201,39 +205,92 @@ fn cancellation_exceeds(
     }
 }
 
-/// Componentwise backward-error estimate with a row-local exponent fallback.
+/// Row denominator returned by [`row_componentwise_residual_fast`]: stays a raw
+/// finite `f64` on the normal fast path (zero `frexp_pos` calls) and switches to
+/// `(mant, exp)` only on the cold overflow/underflow exponent-split path.
+#[derive(Clone, Copy)]
+enum RowDenom {
+    Normal(f64),
+    Scaled { mant: f64, exp: i32 },
+}
+
+/// Exact IEEE-754 normal-range fast check equivalent to
+/// `cancellation_exceeds(bound, u_kk, eff, CANCELLATION_TOL).is_none()`.
+///
+/// With `CANCELLATION_TOL = 0.25 = 2^-2` and `U_MACH = 2^-53`, `scale_pow2` is
+/// `4 * U_MACH = 2^-51` for `den_comp` and `16 * U_MACH = 2^-49` for
+/// `rhs_abs_bound_quarter`. Whenever `rhs_prod = u_kk * eff` and
+/// `lhs = scale_pow2 * bound` are finite and `>= 2 * f64::MIN_POSITIVE`, every
+/// multiplication occurs strictly inside IEEE-754 normal range, so `lhs <= rhs_prod`
+/// holds if and only if `cancellation_exceeds` returns `None`. Every boundary,
+/// subnormal, non-finite, or exceeding case returns `false` and falls through to
+/// the exact unchanged `effective_scale_frexp` + `cancellation_exceeds` path.
+#[inline]
+fn normal_cancellation_passes(
+    bound: f64,
+    scale_pow2: f64,
+    rhs_prod: f64,
+    rhs_prod_ok: bool,
+) -> bool {
+    if bound == 0.0 {
+        return true;
+    }
+    if !(rhs_prod_ok && bound.is_finite()) {
+        return false;
+    }
+    let lhs = scale_pow2 * bound;
+    lhs >= NORMAL_FAST_FLOOR && lhs <= rhs_prod
+}
+
+/// Componentwise backward-error fast check with a cold row-local exponent fallback.
 /// An unrelated large solution component must not mask a residual in this row.
-/// The fallback truncates terms >100 binary orders below the largest term,
-/// and is an estimate, not an exact accumulator or a forward-error certificate.
-fn row_componentwise_residual(w_row: &[f64], x: &[f64], bi: f64) -> (f64, f64, i32) {
+/// Returns `(None, denom)` ONLY when the normal fast path proves
+/// `eta <= 0.5 * eta_tol < eta_tol` without performing an `f64` division (zero
+/// threshold weakening); every row above `0.5 * eta_tol` or outside normal range
+/// returns `Some(eta)` for the exact unchanged `eta > eta_tol` gate.
+/// Caller guarantees all entries of `w_row`, `x`, and `bi` are finite.
+#[inline]
+fn row_componentwise_residual_fast(
+    w_row: &[f64],
+    x: &[f64],
+    bi: f64,
+    fast_eta_tol: f64,
+) -> (Option<f64>, RowDenom) {
     let mut sum = 0.0_f64;
     let mut abs_sum = 0.0_f64;
-    let mut any_nonzero_pair = false;
     for (&w_ij, &x_j) in w_row.iter().zip(x.iter()) {
-        if w_ij != 0.0 && x_j != 0.0 {
-            any_nonzero_pair = true;
-            let p = w_ij * x_j;
-            sum += p;
-            abs_sum += p.abs();
-        }
+        let p = w_ij * x_j;
+        sum += p;
+        abs_sum += p.abs();
     }
     let den_comp = bi.abs() + abs_sum;
-    let comp_safe = den_comp >= MIN_SAFE_SCALE || (bi == 0.0 && !any_nonzero_pair);
-    if sum.is_finite() && den_comp.is_finite() && comp_safe {
-        let eta = if den_comp == 0.0 {
-            0.0
-        } else {
-            (bi - sum).abs() / den_comp
-        };
-        let (dm, de) = if den_comp == 0.0 {
-            (0.0, 0)
-        } else {
-            frexp_pos(den_comp)
-        };
-        return (eta, dm, de);
+    if sum.is_finite() && den_comp.is_finite() {
+        if den_comp >= MIN_SAFE_SCALE {
+            let res = (bi - sum).abs();
+            if res <= fast_eta_tol * den_comp {
+                return (None, RowDenom::Normal(den_comp));
+            }
+            return (Some(res / den_comp), RowDenom::Normal(den_comp));
+        }
+        if bi == 0.0
+            && !w_row
+                .iter()
+                .zip(x.iter())
+                .any(|(&w_ij, &x_j)| w_ij != 0.0 && x_j != 0.0)
+        {
+            return (None, RowDenom::Normal(0.0));
+        }
     }
+    let (eta, dm, de) = row_componentwise_residual_scaled(w_row, x, bi);
+    (Some(eta), RowDenom::Scaled { mant: dm, exp: de })
+}
 
-    // Exponent-split rescaling for extreme overflow or subnormal underflow rows.
+/// Cold exponent-split rescaling for extreme overflow or subnormal underflow rows.
+/// Truncates terms >100 binary orders below the largest term, and is an estimate,
+/// not an exact accumulator or a forward-error certificate.
+#[cold]
+#[inline(never)]
+fn row_componentwise_residual_scaled(w_row: &[f64], x: &[f64], bi: f64) -> (f64, f64, i32) {
     let mut e_max = i32::MIN;
     if bi != 0.0 {
         let (_, eb) = frexp_pos(bi.abs());
@@ -1886,91 +1943,11 @@ impl StageLinearSystem for MassDenseLuClient {
             return Ok(());
         }
 
-        let eta_tol = RESIDUAL_TOL_FACTOR * ((n + 1) as f64) * U_MACH;
-        let check_cancel = self.step_scale_configured;
-        for k in 0..n {
-            let (orig_row, u_kk) = if self.in_place {
-                (self.perm_small[k], self.w.as_slice()[k * n + k].abs())
-            } else {
-                let faer = self.faer_in_place.as_ref().expect("faer");
-                (faer.perm_forward[k], faer.lu[(k, k)].abs())
-            };
-            let (start, end) = self.residual_span[orig_row];
-            let w_row = &self.w_assembled[orig_row * n + start..orig_row * n + end];
-            let (eta, den_mant, den_exp) =
-                row_componentwise_residual(w_row, &b[start..end], self.rhs_saved[orig_row]);
-            // A singleton algebraic equation has a direct solution. Near a
-            // zero boundary a tiny absolute LU error can have unit relative
-            // residual. Require BOTH the old normwise gate and a local
-            // forward check. Never use this exception on coupled equations.
-            let fails = !eta.is_finite() || eta > eta_tol;
-            let checked_boundary = fails
-                && eta.is_finite()
-                && check_cancel
-                && start == orig_row
-                && end == start + 1
-                && matches!(&self.mass, MassStore::Diagonal(d) if d[orig_row]==0.0)
-                && self.singleton_accurate(orig_row, w_row[0], b, eta_tol);
-            if fails && !checked_boundary {
+        if let Err((defect, invalidate)) = self.check_post_solve_safety(b, rhs_bound_valid) {
+            if invalidate {
                 self.invalidate_factors();
-                return Err(self.record_defect(
-                    MassArithmeticDefect {
-                        kind: MassArithmeticDefectKind::ComponentwiseResidualExceeded,
-                        row: Some(orig_row),
-                        col: Some(k),
-                        metric: eta,
-                        threshold: eta_tol,
-                    },
-                    false,
-                ));
             }
-            if check_cancel {
-                let (eff_mant, eff_exp) = self.effective_scale_frexp(k, b[k].abs());
-                if let Some(ratio) = cancellation_exceeds(
-                    den_mant,
-                    den_exp,
-                    u_kk,
-                    eff_mant,
-                    eff_exp,
-                    CANCELLATION_TOL,
-                ) {
-                    return Err(self.record_defect(
-                        MassArithmeticDefect {
-                            kind: MassArithmeticDefectKind::WithinRowCancellationLoss,
-                            row: Some(orig_row),
-                            col: Some(k),
-                            metric: ratio,
-                            threshold: CANCELLATION_TOL,
-                        },
-                        false,
-                    ));
-                }
-                if rhs_bound_valid {
-                    let bq = self.rhs_abs_bound_quarter[orig_row];
-                    if bq != 0.0 {
-                        let (bm, be) = if bq.is_finite() {
-                            let (m, e) = frexp_pos(bq);
-                            (m, e + 2)
-                        } else {
-                            (f64::INFINITY, 0)
-                        };
-                        if let Some(ratio) =
-                            cancellation_exceeds(bm, be, u_kk, eff_mant, eff_exp, CANCELLATION_TOL)
-                        {
-                            return Err(self.record_defect(
-                                MassArithmeticDefect {
-                                    kind: MassArithmeticDefectKind::StageRhsCancellationLoss,
-                                    row: Some(orig_row),
-                                    col: Some(k),
-                                    metric: ratio,
-                                    threshold: CANCELLATION_TOL,
-                                },
-                                false,
-                            ));
-                        }
-                    }
-                }
-            }
+            return Err(self.record_defect(defect, false));
         }
         Ok(())
     }
@@ -2025,7 +2002,185 @@ impl StageLinearSystem for MassDenseLuClient {
 }
 
 impl MassDenseLuClient {
-    fn singleton_accurate(&self, i: usize, w: f64, x: &[f64], tol: f64) -> bool {
+    fn check_post_solve_safety(
+        &self,
+        b: &[f64],
+        rhs_bound_valid: bool,
+    ) -> Result<(), (MassArithmeticDefect, bool)> {
+        let n = self.n;
+        let eta_tol = RESIDUAL_TOL_FACTOR * ((n + 1) as f64) * U_MACH;
+        let fast_eta_tol = 0.5 * eta_tol;
+        let check_cancel = self.step_scale_configured;
+        let w_assembled = self.w_assembled.as_slice();
+        let residual_span = self.residual_span.as_slice();
+        let rhs_saved = self.rhs_saved.as_slice();
+        let step_base = self.step_base_scale.as_slice();
+        let rhs_bq = self.rhs_abs_bound_quarter.as_slice();
+        let aux = self.aux_rhs_scale;
+        let rtol = self.step_rtol;
+        let mut cached_x_max: Option<f64> = None;
+
+        let (perm, w_small, faer) = if self.in_place {
+            (self.perm_small.as_slice(), Some(self.w.as_slice()), None)
+        } else {
+            let f = self.faer_in_place.as_ref().expect("faer");
+            (f.perm_forward.as_slice(), None, Some(f))
+        };
+
+        for k in 0..n {
+            let orig_row = perm[k];
+            let u_kk = if let Some(w_s) = w_small {
+                w_s[k * n + k].abs()
+            } else {
+                faer.expect("faer").lu[(k, k)].abs()
+            };
+            let (start, end) = residual_span[orig_row];
+            let w_row = &w_assembled[orig_row * n + start..orig_row * n + end];
+            let (eta_opt, den) = row_componentwise_residual_fast(
+                w_row,
+                &b[start..end],
+                rhs_saved[orig_row],
+                fast_eta_tol,
+            );
+            if let Some(eta) = eta_opt {
+                // A singleton algebraic equation has a direct solution. Near a
+                // zero boundary a tiny absolute LU error can have unit relative
+                // residual. Require BOTH the old normwise gate and a local
+                // forward check. Never use this exception on coupled equations.
+                let fails = !eta.is_finite() || eta > eta_tol;
+                let checked_boundary = fails
+                    && eta.is_finite()
+                    && check_cancel
+                    && start == orig_row
+                    && end == start + 1
+                    && matches!(&self.mass, MassStore::Diagonal(d) if d[orig_row] == 0.0)
+                    && self.singleton_accurate(orig_row, w_row[0], b, eta_tol, &mut cached_x_max);
+                if fails && !checked_boundary {
+                    return Err((
+                        MassArithmeticDefect {
+                            kind: MassArithmeticDefectKind::ComponentwiseResidualExceeded,
+                            row: Some(orig_row),
+                            col: Some(k),
+                            metric: eta,
+                            threshold: eta_tol,
+                        },
+                        true,
+                    ));
+                }
+            }
+            if check_cancel {
+                let s1 = step_base[k] * aux;
+                let s2 = rtol * b[k].abs();
+                let eff = s1.max(s2);
+                let rhs_prod = u_kk * eff;
+                let rhs_prod_ok = s1.is_finite()
+                    && s2.is_finite()
+                    && eff >= NORMAL_FAST_FLOOR
+                    && rhs_prod >= NORMAL_FAST_FLOOR
+                    && rhs_prod.is_finite();
+                let within_ok = matches!(
+                    den,
+                    RowDenom::Normal(d)
+                        if normal_cancellation_passes(d, 4.0 * U_MACH, rhs_prod, rhs_prod_ok)
+                );
+                let rhs_ok = !rhs_bound_valid
+                    || normal_cancellation_passes(
+                        rhs_bq[orig_row],
+                        16.0 * U_MACH,
+                        rhs_prod,
+                        rhs_prod_ok,
+                    );
+                if !(within_ok && rhs_ok) {
+                    self.check_cancellation_slow(
+                        orig_row,
+                        k,
+                        u_kk,
+                        b[k].abs(),
+                        den,
+                        within_ok,
+                        rhs_bound_valid && !rhs_ok,
+                        rhs_bq[orig_row],
+                    )?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    #[cold]
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    fn check_cancellation_slow(
+        &self,
+        orig_row: usize,
+        k: usize,
+        u_kk: f64,
+        x_abs: f64,
+        den: RowDenom,
+        within_ok: bool,
+        check_rhs: bool,
+        bq: f64,
+    ) -> Result<(), (MassArithmeticDefect, bool)> {
+        let (eff_mant, eff_exp) = self.effective_scale_frexp(k, x_abs);
+        if !within_ok {
+            let (den_mant, den_exp) = match den {
+                RowDenom::Normal(d) => {
+                    if d == 0.0 {
+                        (0.0, 0)
+                    } else {
+                        frexp_pos(d)
+                    }
+                }
+                RowDenom::Scaled { mant, exp } => (mant, exp),
+            };
+            if let Some(ratio) =
+                cancellation_exceeds(den_mant, den_exp, u_kk, eff_mant, eff_exp, CANCELLATION_TOL)
+            {
+                return Err((
+                    MassArithmeticDefect {
+                        kind: MassArithmeticDefectKind::WithinRowCancellationLoss,
+                        row: Some(orig_row),
+                        col: Some(k),
+                        metric: ratio,
+                        threshold: CANCELLATION_TOL,
+                    },
+                    false,
+                ));
+            }
+        }
+        if check_rhs && bq != 0.0 {
+            let (bm, be) = if bq.is_finite() {
+                let (m, e) = frexp_pos(bq);
+                (m, e + 2)
+            } else {
+                (f64::INFINITY, 0)
+            };
+            if let Some(ratio) =
+                cancellation_exceeds(bm, be, u_kk, eff_mant, eff_exp, CANCELLATION_TOL)
+            {
+                return Err((
+                    MassArithmeticDefect {
+                        kind: MassArithmeticDefectKind::StageRhsCancellationLoss,
+                        row: Some(orig_row),
+                        col: Some(k),
+                        metric: ratio,
+                        threshold: CANCELLATION_TOL,
+                    },
+                    false,
+                ));
+            }
+        }
+        Ok(())
+    }
+
+    fn singleton_accurate(
+        &self,
+        i: usize,
+        w: f64,
+        x: &[f64],
+        tol: f64,
+        cached_x_max: &mut Option<f64>,
+    ) -> bool {
         let rhs = self.rhs_saved[i];
         let direct = rhs / w;
         let scale = self.step_base_scale[i] * self.aux_rhs_scale;
@@ -2037,7 +2192,8 @@ impl MassDenseLuClient {
         {
             return false;
         }
-        let x_max = x.iter().fold(0.0_f64, |a, v| a.max(v.abs()));
+        let x_max =
+            *cached_x_max.get_or_insert_with(|| x.iter().fold(0.0_f64, |a, v| a.max(v.abs())));
         let denom = rhs.abs() + w.abs() * x_max;
         denom.is_finite() && denom >= MIN_SAFE_SCALE && (rhs - w * x[i]).abs() / denom <= tol
     }
@@ -2134,5 +2290,131 @@ mod tests {
         assert!((b[0] - 1.0).abs() < 1e-14 && (b[1] - 1.0).abs() < 1e-14);
         assert_eq!(counters.direct_factorizations, 1);
         assert_eq!(counters.direct_solve_calls, 1);
+    }
+
+    #[test]
+    fn normal_cancellation_fast_path_never_disagrees_with_frexp() {
+        let mut client = MassDenseLuClient::new(1, &[1.0]).expect("mass");
+        let scales = [
+            0.0,
+            -0.0,
+            f64::from_bits(1),
+            f64::MIN_POSITIVE,
+            NORMAL_FAST_FLOOR,
+            (2.0 - f64::EPSILON) * f64::from_bits(((1023 - 512) as u64) << 52),
+            1e-8,
+            1.0,
+            1.375,
+            1e200,
+            1e300,
+            f64::MAX,
+        ];
+        let u_vals = [
+            0.0,
+            f64::from_bits(1),
+            f64::MIN_POSITIVE,
+            NORMAL_FAST_FLOOR,
+            f64::from_bits(((1023 - 511) as u64) << 52),
+            1.0,
+            1.75,
+            1e150,
+            1e300,
+        ];
+        for &base in &scales {
+            for &aux in &[f64::from_bits(((1023 - 511) as u64) << 52), 1.0, 1.25, 1e20] {
+                client.step_base_scale[0] = base;
+                client.aux_rhs_scale = aux;
+                client.step_rtol = 1e-6;
+                client.step_scale_configured = true;
+                for &x_abs in &[0.0, 1e-12, 1.0, 1e200] {
+                    let (eff_m, eff_e) = client.effective_scale_frexp(0, x_abs);
+                    let s1 = base * aux;
+                    let s2 = client.step_rtol * x_abs;
+                    let eff = s1.max(s2);
+                    for &u_kk in &u_vals {
+                        let rhs_prod = u_kk * eff;
+                        let rhs_prod_ok = s1.is_finite()
+                            && s2.is_finite()
+                            && eff >= NORMAL_FAST_FLOOR
+                            && rhs_prod >= NORMAL_FAST_FLOOR
+                            && rhs_prod.is_finite();
+                        let mut bounds = vec![
+                            0.0,
+                            -0.0,
+                            f64::from_bits(1),
+                            f64::MIN_POSITIVE,
+                            1e-300,
+                            1.0,
+                            1e15,
+                            1e300,
+                            f64::MAX,
+                            f64::INFINITY,
+                            f64::NAN,
+                        ];
+                        if rhs_prod_ok && (rhs_prod * (1.0 / (4.0 * U_MACH))).is_finite() {
+                            let crit = rhs_prod / (4.0 * U_MACH);
+                            bounds.push(f64::from_bits(crit.to_bits().saturating_sub(1)));
+                            bounds.push(crit);
+                            bounds.push(f64::from_bits(crit.to_bits().saturating_add(1)));
+                        }
+                        for &b in &bounds {
+                            let fast_ok =
+                                normal_cancellation_passes(b, 4.0 * U_MACH, rhs_prod, rhs_prod_ok);
+                            let slow_res = if b == 0.0 {
+                                None
+                            } else if b.is_finite() && b > 0.0 {
+                                let (bm, be) = frexp_pos(b);
+                                cancellation_exceeds(bm, be, u_kk, eff_m, eff_e, CANCELLATION_TOL)
+                            } else {
+                                cancellation_exceeds(
+                                    f64::INFINITY,
+                                    0,
+                                    u_kk,
+                                    eff_m,
+                                    eff_e,
+                                    CANCELLATION_TOL,
+                                )
+                            };
+                            if fast_ok {
+                                assert!(
+                                    slow_res.is_none(),
+                                    "within-row fast path accepted a case rejected by frexp: base={base:e} aux={aux:e} x={x_abs:e} u={u_kk:e} b={b:e} slow={slow_res:?}"
+                                );
+                            }
+                            let fast_rhs_ok =
+                                normal_cancellation_passes(b, 16.0 * U_MACH, rhs_prod, rhs_prod_ok);
+                            let slow_rhs_res = if b == 0.0 {
+                                None
+                            } else if b.is_finite() && b > 0.0 {
+                                let (bm, be) = frexp_pos(b);
+                                cancellation_exceeds(
+                                    bm,
+                                    be + 2,
+                                    u_kk,
+                                    eff_m,
+                                    eff_e,
+                                    CANCELLATION_TOL,
+                                )
+                            } else {
+                                cancellation_exceeds(
+                                    f64::INFINITY,
+                                    0,
+                                    u_kk,
+                                    eff_m,
+                                    eff_e,
+                                    CANCELLATION_TOL,
+                                )
+                            };
+                            if fast_rhs_ok {
+                                assert!(
+                                    slow_rhs_res.is_none(),
+                                    "stage-rhs fast path accepted a case rejected by frexp: base={base:e} aux={aux:e} x={x_abs:e} u={u_kk:e} b={b:e} slow={slow_rhs_res:?}"
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

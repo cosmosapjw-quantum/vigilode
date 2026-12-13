@@ -1,0 +1,1255 @@
+{
+  "after_h1_final": {
+    "build_label": "final",
+    "cpu": 8,
+    "per_dim": {
+      "180": {
+        "excess_safe_over_legacy": {
+          "H0_share": 0.4320836504908115,
+          "H0_w_copy_plus_span_norm_ns": 874183,
+          "H1_residual_ns": 402065,
+          "H1_share": 0.19872922824464456,
+          "by_stage": {
+            "assembly": {
+              "ns": 8683,
+              "share_of_total_excess": 0.004291758518767485
+            },
+            "dense_wf": {
+              "ns": 3306,
+              "share_of_total_excess": 0.0016340612303403553
+            },
+            "nonfinite_check": {
+              "ns": 312270,
+              "share_of_total_excess": 0.1543461283721666
+            },
+            "pivot_lu": {
+              "ns": 462657,
+              "share_of_total_excess": 0.2286781205824494
+            },
+            "residual": {
+              "ns": 402065,
+              "share_of_total_excess": 0.19872922824464456
+            },
+            "residual_cancel": {
+              "ns": 0,
+              "share_of_total_excess": 0.0
+            },
+            "residual_eta": {
+              "ns": 402065,
+              "share_of_total_excess": 0.19872922824464456
+            },
+            "row_span_and_norm": {
+              "ns": 391321,
+              "share_of_total_excess": 0.19341877638173569
+            },
+            "stage_rhs_check": {
+              "ns": 11644,
+              "share_of_total_excess": 0.005755296117992467
+            },
+            "triangular_solve": {
+              "ns": 144439,
+              "share_of_total_excess": 0.07139206595557489
+            },
+            "w_copy": {
+              "ns": 482862,
+              "share_of_total_excess": 0.2386648741090758
+            }
+          },
+          "total_excess_ns": 2023180
+        },
+        "legacy_guard": {
+          "direct_factorizations": 21,
+          "direct_solve_calls": 187,
+          "interior_back_solves": 19,
+          "jacobian_builds": 19,
+          "rhs_calls": 185,
+          "solves_ne_8x_factors": true,
+          "stages": {
+            "assembly": {
+              "bytes": 10916640,
+              "calls": 21,
+              "ns_median": 295319
+            },
+            "dense_wf": {
+              "bytes": 300960,
+              "calls": 19,
+              "ns_median": 48170
+            },
+            "nonfinite_check": {
+              "bytes": 5712480,
+              "calls": 208,
+              "ns_median": 20862
+            },
+            "pivot_lu": {
+              "bytes": 10886400,
+              "calls": 21,
+              "ns_median": 3075476
+            },
+            "residual": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            },
+            "residual_cancel": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            },
+            "residual_eta": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            },
+            "row_span_and_norm": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            },
+            "setup_client": {
+              "bytes": 518400,
+              "calls": 1,
+              "ns_median": 102614
+            },
+            "stage_rhs_check": {
+              "bytes": 725760,
+              "calls": 168,
+              "ns_median": 80735
+            },
+            "triangular_solve": {
+              "bytes": 538560,
+              "calls": 187,
+              "ns_median": 1405906
+            },
+            "w_copy": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            }
+          },
+          "total_ns_median": 5802717
+        },
+        "safe_default": {
+          "direct_factorizations": 21,
+          "direct_solve_calls": 187,
+          "interior_back_solves": 19,
+          "jacobian_builds": 19,
+          "rhs_calls": 185,
+          "solves_ne_8x_factors": true,
+          "stages": {
+            "assembly": {
+              "bytes": 10916640,
+              "calls": 21,
+              "ns_median": 304002
+            },
+            "dense_wf": {
+              "bytes": 300960,
+              "calls": 19,
+              "ns_median": 51476
+            },
+            "nonfinite_check": {
+              "bytes": 5194080,
+              "calls": 206,
+              "ns_median": 333132
+            },
+            "pivot_lu": {
+              "bytes": 10886400,
+              "calls": 21,
+              "ns_median": 3538133
+            },
+            "residual": {
+              "bytes": 3219392,
+              "calls": 187,
+              "ns_median": 402065
+            },
+            "residual_cancel": {
+              "bytes": 807840,
+              "calls": 187,
+              "ns_median": 0
+            },
+            "residual_eta": {
+              "bytes": 2411552,
+              "calls": 187,
+              "ns_median": 402065
+            },
+            "row_span_and_norm": {
+              "bytes": 10886400,
+              "calls": 21,
+              "ns_median": 391321
+            },
+            "setup_client": {
+              "bytes": 777600,
+              "calls": 1,
+              "ns_median": 165263
+            },
+            "stage_rhs_check": {
+              "bytes": 725760,
+              "calls": 168,
+              "ns_median": 92379
+            },
+            "triangular_solve": {
+              "bytes": 538560,
+              "calls": 187,
+              "ns_median": 1550345
+            },
+            "w_copy": {
+              "bytes": 10886400,
+              "calls": 21,
+              "ns_median": 482862
+            }
+          },
+          "total_ns_median": 7825897
+        }
+      },
+      "64": {
+        "excess_safe_over_legacy": {
+          "H0_share": 0.44804804408004706,
+          "H0_w_copy_plus_span_norm_ns": 135634,
+          "H1_residual_ns": 85204,
+          "H1_share": 0.2814595569532442,
+          "by_stage": {
+            "assembly": {
+              "ns": -231,
+              "share_of_total_excess": -0.00076307635388244
+            },
+            "dense_wf": {
+              "ns": 353,
+              "share_of_total_excess": 0.0011660863762792265
+            },
+            "nonfinite_check": {
+              "ns": 54834,
+              "share_of_total_excess": 0.18113648826315895
+            },
+            "pivot_lu": {
+              "ns": 10599,
+              "share_of_total_excess": 0.03501232153593065
+            },
+            "residual": {
+              "ns": 85204,
+              "share_of_total_excess": 0.2814595569532442
+            },
+            "residual_cancel": {
+              "ns": 0,
+              "share_of_total_excess": 0.0
+            },
+            "residual_eta": {
+              "ns": 85204,
+              "share_of_total_excess": 0.2814595569532442
+            },
+            "row_span_and_norm": {
+              "ns": 25635,
+              "share_of_total_excess": 0.08468165511591493
+            },
+            "stage_rhs_check": {
+              "ns": 1822,
+              "share_of_total_excess": 0.006018723449237254
+            },
+            "triangular_solve": {
+              "ns": 1526,
+              "share_of_total_excess": 0.005040928640799149
+            },
+            "w_copy": {
+              "ns": 109999,
+              "share_of_total_excess": 0.3633663889641321
+            }
+          },
+          "total_excess_ns": 302722
+        },
+        "legacy_guard": {
+          "direct_factorizations": 14,
+          "direct_solve_calls": 126,
+          "interior_back_solves": 14,
+          "jacobian_builds": 14,
+          "rhs_calls": 126,
+          "solves_ne_8x_factors": true,
+          "stages": {
+            "assembly": {
+              "bytes": 924672,
+              "calls": 14,
+              "ns_median": 10611
+            },
+            "dense_wf": {
+              "bytes": 78848,
+              "calls": 14,
+              "ns_median": 12553
+            },
+            "nonfinite_check": {
+              "bytes": 64512,
+              "calls": 126,
+              "ns_median": 6603
+            },
+            "pivot_lu": {
+              "bytes": 458752,
+              "calls": 14,
+              "ns_median": 41129
+            },
+            "residual": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            },
+            "residual_cancel": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            },
+            "residual_eta": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            },
+            "row_span_and_norm": {
+              "bytes": 458752,
+              "calls": 14,
+              "ns_median": 16682
+            },
+            "setup_client": {
+              "bytes": 65536,
+              "calls": 1,
+              "ns_median": 1282
+            },
+            "stage_rhs_check": {
+              "bytes": 172032,
+              "calls": 112,
+              "ns_median": 21740
+            },
+            "triangular_solve": {
+              "bytes": 129024,
+              "calls": 126,
+              "ns_median": 92851
+            },
+            "w_copy": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            }
+          },
+          "total_ns_median": 263317
+        },
+        "safe_default": {
+          "direct_factorizations": 14,
+          "direct_solve_calls": 126,
+          "interior_back_solves": 14,
+          "jacobian_builds": 14,
+          "rhs_calls": 126,
+          "solves_ne_8x_factors": true,
+          "stages": {
+            "assembly": {
+              "bytes": 924672,
+              "calls": 14,
+              "ns_median": 10380
+            },
+            "dense_wf": {
+              "bytes": 78848,
+              "calls": 14,
+              "ns_median": 12906
+            },
+            "nonfinite_check": {
+              "bytes": 982016,
+              "calls": 154,
+              "ns_median": 61437
+            },
+            "pivot_lu": {
+              "bytes": 458752,
+              "calls": 14,
+              "ns_median": 51728
+            },
+            "residual": {
+              "bytes": 766080,
+              "calls": 126,
+              "ns_median": 85204
+            },
+            "residual_cancel": {
+              "bytes": 193536,
+              "calls": 126,
+              "ns_median": 0
+            },
+            "residual_eta": {
+              "bytes": 572544,
+              "calls": 126,
+              "ns_median": 85204
+            },
+            "row_span_and_norm": {
+              "bytes": 917504,
+              "calls": 14,
+              "ns_median": 42317
+            },
+            "setup_client": {
+              "bytes": 98304,
+              "calls": 1,
+              "ns_median": 2064
+            },
+            "stage_rhs_check": {
+              "bytes": 172032,
+              "calls": 112,
+              "ns_median": 23562
+            },
+            "triangular_solve": {
+              "bytes": 129024,
+              "calls": 126,
+              "ns_median": 94377
+            },
+            "w_copy": {
+              "bytes": 917504,
+              "calls": 14,
+              "ns_median": 109999
+            }
+          },
+          "total_ns_median": 566039
+        }
+      },
+      "65": {
+        "excess_safe_over_legacy": {
+          "H0_share": 0.3658994183922347,
+          "H0_w_copy_plus_span_norm_ns": 74110,
+          "H1_residual_ns": 90532,
+          "H1_share": 0.44697889820382936,
+          "by_stage": {
+            "assembly": {
+              "ns": -240,
+              "share_of_total_excess": -0.001184939419972154
+            },
+            "dense_wf": {
+              "ns": 148,
+              "share_of_total_excess": 0.0007307126423161616
+            },
+            "nonfinite_check": {
+              "ns": 38709,
+              "share_of_total_excess": 0.19111591669875877
+            },
+            "pivot_lu": {
+              "ns": 18826,
+              "share_of_total_excess": 0.09294862300164904
+            },
+            "residual": {
+              "ns": 90532,
+              "share_of_total_excess": 0.44697889820382936
+            },
+            "residual_cancel": {
+              "ns": 0,
+              "share_of_total_excess": 0.0
+            },
+            "residual_eta": {
+              "ns": 90532,
+              "share_of_total_excess": 0.44697889820382936
+            },
+            "row_span_and_norm": {
+              "ns": 42039,
+              "share_of_total_excess": 0.20755695115087242
+            },
+            "stage_rhs_check": {
+              "ns": 833,
+              "share_of_total_excess": 0.004112727236820018
+            },
+            "triangular_solve": {
+              "ns": 1430,
+              "share_of_total_excess": 0.00706026404400075
+            },
+            "w_copy": {
+              "ns": 32071,
+              "share_of_total_excess": 0.15834246724136228
+            }
+          },
+          "total_excess_ns": 202542
+        },
+        "legacy_guard": {
+          "direct_factorizations": 14,
+          "direct_solve_calls": 126,
+          "interior_back_solves": 14,
+          "jacobian_builds": 14,
+          "rhs_calls": 126,
+          "solves_ne_8x_factors": true,
+          "stages": {
+            "assembly": {
+              "bytes": 953680,
+              "calls": 14,
+              "ns_median": 20379
+            },
+            "dense_wf": {
+              "bytes": 80080,
+              "calls": 14,
+              "ns_median": 13386
+            },
+            "nonfinite_check": {
+              "bytes": 538720,
+              "calls": 140,
+              "ns_median": 6763
+            },
+            "pivot_lu": {
+              "bytes": 946400,
+              "calls": 14,
+              "ns_median": 213311
+            },
+            "residual": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            },
+            "residual_cancel": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            },
+            "residual_eta": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            },
+            "row_span_and_norm": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            },
+            "setup_client": {
+              "bytes": 67600,
+              "calls": 1,
+              "ns_median": 1523
+            },
+            "stage_rhs_check": {
+              "bytes": 174720,
+              "calls": 112,
+              "ns_median": 23363
+            },
+            "triangular_solve": {
+              "bytes": 131040,
+              "calls": 126,
+              "ns_median": 257029
+            },
+            "w_copy": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            }
+          },
+          "total_ns_median": 634308
+        },
+        "safe_default": {
+          "direct_factorizations": 14,
+          "direct_solve_calls": 126,
+          "interior_back_solves": 14,
+          "jacobian_builds": 14,
+          "rhs_calls": 126,
+          "solves_ne_8x_factors": true,
+          "stages": {
+            "assembly": {
+              "bytes": 953680,
+              "calls": 14,
+              "ns_median": 20139
+            },
+            "dense_wf": {
+              "bytes": 80080,
+              "calls": 14,
+              "ns_median": 13534
+            },
+            "nonfinite_check": {
+              "bytes": 538720,
+              "calls": 140,
+              "ns_median": 45472
+            },
+            "pivot_lu": {
+              "bytes": 946400,
+              "calls": 14,
+              "ns_median": 232137
+            },
+            "residual": {
+              "bytes": 778176,
+              "calls": 126,
+              "ns_median": 90532
+            },
+            "residual_cancel": {
+              "bytes": 196560,
+              "calls": 126,
+              "ns_median": 0
+            },
+            "residual_eta": {
+              "bytes": 581616,
+              "calls": 126,
+              "ns_median": 90532
+            },
+            "row_span_and_norm": {
+              "bytes": 946400,
+              "calls": 14,
+              "ns_median": 42039
+            },
+            "setup_client": {
+              "bytes": 101400,
+              "calls": 1,
+              "ns_median": 2265
+            },
+            "stage_rhs_check": {
+              "bytes": 174720,
+              "calls": 112,
+              "ns_median": 24196
+            },
+            "triangular_solve": {
+              "bytes": 131040,
+              "calls": 126,
+              "ns_median": 258459
+            },
+            "w_copy": {
+              "bytes": 946400,
+              "calls": 14,
+              "ns_median": 32071
+            }
+          },
+          "total_ns_median": 836850
+        }
+      }
+    },
+    "reps_per_cell": 21,
+    "selection_rule": {
+      "H0_median_excess_share": 0.4320836504908115,
+      "H1_median_excess_share": 0.2814595569532442,
+      "selected_dominant_site": "H0_fused_w_factor"
+    }
+  },
+  "baseline_rc_extent": {
+    "build_label": "rc_extent",
+    "cpu": 8,
+    "per_dim": {
+      "180": {
+        "excess_safe_over_legacy": {
+          "H0_share": 0.44062244724237765,
+          "H0_w_copy_plus_span_norm_ns": 872202,
+          "H1_residual_ns": 776039,
+          "H1_share": 0.3920424435343275,
+          "by_stage": {
+            "assembly": {
+              "ns": 2999,
+              "share_of_total_excess": 0.001515046651211406
+            },
+            "dense_wf": {
+              "ns": 1159,
+              "share_of_total_excess": 0.0005855081923154449
+            },
+            "nonfinite_check": {
+              "ns": 292695,
+              "share_of_total_excess": 0.14786481479703983
+            },
+            "pivot_lu": {
+              "ns": 293525,
+              "share_of_total_excess": 0.1482841174714331
+            },
+            "residual": {
+              "ns": 776039,
+              "share_of_total_excess": 0.3920424435343275
+            },
+            "residual_cancel": {
+              "ns": 492877,
+              "share_of_total_excess": 0.24899354728546985
+            },
+            "residual_eta": {
+              "ns": 295375,
+              "share_of_total_excess": 0.1492187077697796
+            },
+            "row_span_and_norm": {
+              "ns": 406936,
+              "share_of_total_excess": 0.2055775338637428
+            },
+            "stage_rhs_check": {
+              "ns": 5660,
+              "share_of_total_excess": 0.002859341128995184
+            },
+            "triangular_solve": {
+              "ns": 41278,
+              "share_of_total_excess": 0.020852982883862756
+            },
+            "w_copy": {
+              "ns": 465266,
+              "share_of_total_excess": 0.23504491337863487
+            }
+          },
+          "total_excess_ns": 1979477
+        },
+        "legacy_guard": {
+          "direct_factorizations": 21,
+          "direct_solve_calls": 187,
+          "interior_back_solves": 19,
+          "jacobian_builds": 19,
+          "rhs_calls": 185,
+          "solves_ne_8x_factors": true,
+          "stages": {
+            "assembly": {
+              "bytes": 10916640,
+              "calls": 21,
+              "ns_median": 367550
+            },
+            "dense_wf": {
+              "bytes": 300960,
+              "calls": 19,
+              "ns_median": 46424
+            },
+            "nonfinite_check": {
+              "bytes": 5712480,
+              "calls": 208,
+              "ns_median": 20104
+            },
+            "pivot_lu": {
+              "bytes": 10886400,
+              "calls": 21,
+              "ns_median": 3047686
+            },
+            "residual": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            },
+            "residual_cancel": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            },
+            "residual_eta": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            },
+            "row_span_and_norm": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            },
+            "setup_client": {
+              "bytes": 518400,
+              "calls": 1,
+              "ns_median": 103955
+            },
+            "stage_rhs_check": {
+              "bytes": 725760,
+              "calls": 168,
+              "ns_median": 85395
+            },
+            "triangular_solve": {
+              "bytes": 538560,
+              "calls": 187,
+              "ns_median": 1396324
+            },
+            "w_copy": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            }
+          },
+          "total_ns_median": 5786173
+        },
+        "safe_default": {
+          "direct_factorizations": 21,
+          "direct_solve_calls": 187,
+          "interior_back_solves": 19,
+          "jacobian_builds": 19,
+          "rhs_calls": 185,
+          "solves_ne_8x_factors": true,
+          "stages": {
+            "assembly": {
+              "bytes": 10916640,
+              "calls": 21,
+              "ns_median": 370549
+            },
+            "dense_wf": {
+              "bytes": 300960,
+              "calls": 19,
+              "ns_median": 47583
+            },
+            "nonfinite_check": {
+              "bytes": 5194080,
+              "calls": 206,
+              "ns_median": 312799
+            },
+            "pivot_lu": {
+              "bytes": 10886400,
+              "calls": 21,
+              "ns_median": 3341211
+            },
+            "residual": {
+              "bytes": 3219392,
+              "calls": 187,
+              "ns_median": 776039
+            },
+            "residual_cancel": {
+              "bytes": 807840,
+              "calls": 187,
+              "ns_median": 492877
+            },
+            "residual_eta": {
+              "bytes": 2411552,
+              "calls": 187,
+              "ns_median": 295375
+            },
+            "row_span_and_norm": {
+              "bytes": 10886400,
+              "calls": 21,
+              "ns_median": 406936
+            },
+            "setup_client": {
+              "bytes": 777600,
+              "calls": 1,
+              "ns_median": 153689
+            },
+            "stage_rhs_check": {
+              "bytes": 725760,
+              "calls": 168,
+              "ns_median": 91055
+            },
+            "triangular_solve": {
+              "bytes": 538560,
+              "calls": 187,
+              "ns_median": 1437602
+            },
+            "w_copy": {
+              "bytes": 10886400,
+              "calls": 21,
+              "ns_median": 465266
+            }
+          },
+          "total_ns_median": 7765650
+        }
+      },
+      "64": {
+        "excess_safe_over_legacy": {
+          "H0_share": 0.33754288164665525,
+          "H0_w_copy_plus_span_norm_ns": 141687,
+          "H1_residual_ns": 185786,
+          "H1_share": 0.4426005336382695,
+          "by_stage": {
+            "assembly": {
+              "ns": -133,
+              "share_of_total_excess": -0.0003168477225080999
+            },
+            "dense_wf": {
+              "ns": 500,
+              "share_of_total_excess": 0.00119115685153421
+            },
+            "nonfinite_check": {
+              "ns": 55541,
+              "share_of_total_excess": 0.1323160853821231
+            },
+            "pivot_lu": {
+              "ns": 8284,
+              "share_of_total_excess": 0.01973508671621879
+            },
+            "residual": {
+              "ns": 185786,
+              "share_of_total_excess": 0.4426005336382695
+            },
+            "residual_cancel": {
+              "ns": 118366,
+              "share_of_total_excess": 0.28198494377739663
+            },
+            "residual_eta": {
+              "ns": 67069,
+              "share_of_total_excess": 0.15977939775109587
+            },
+            "row_span_and_norm": {
+              "ns": 26121,
+              "share_of_total_excess": 0.0622284162378502
+            },
+            "stage_rhs_check": {
+              "ns": 2016,
+              "share_of_total_excess": 0.004802744425385935
+            },
+            "triangular_solve": {
+              "ns": 1613,
+              "share_of_total_excess": 0.0038426720030493616
+            },
+            "w_copy": {
+              "ns": 115566,
+              "share_of_total_excess": 0.27531446540880505
+            }
+          },
+          "total_excess_ns": 419760
+        },
+        "legacy_guard": {
+          "direct_factorizations": 14,
+          "direct_solve_calls": 126,
+          "interior_back_solves": 14,
+          "jacobian_builds": 14,
+          "rhs_calls": 126,
+          "solves_ne_8x_factors": true,
+          "stages": {
+            "assembly": {
+              "bytes": 924672,
+              "calls": 14,
+              "ns_median": 12926
+            },
+            "dense_wf": {
+              "bytes": 78848,
+              "calls": 14,
+              "ns_median": 12294
+            },
+            "nonfinite_check": {
+              "bytes": 64512,
+              "calls": 126,
+              "ns_median": 6443
+            },
+            "pivot_lu": {
+              "bytes": 458752,
+              "calls": 14,
+              "ns_median": 44324
+            },
+            "residual": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            },
+            "residual_cancel": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            },
+            "residual_eta": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            },
+            "row_span_and_norm": {
+              "bytes": 458752,
+              "calls": 14,
+              "ns_median": 17362
+            },
+            "setup_client": {
+              "bytes": 65536,
+              "calls": 1,
+              "ns_median": 1112
+            },
+            "stage_rhs_check": {
+              "bytes": 172032,
+              "calls": 112,
+              "ns_median": 22951
+            },
+            "triangular_solve": {
+              "bytes": 129024,
+              "calls": 126,
+              "ns_median": 92767
+            },
+            "w_copy": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            }
+          },
+          "total_ns_median": 270479
+        },
+        "safe_default": {
+          "direct_factorizations": 14,
+          "direct_solve_calls": 126,
+          "interior_back_solves": 14,
+          "jacobian_builds": 14,
+          "rhs_calls": 126,
+          "solves_ne_8x_factors": true,
+          "stages": {
+            "assembly": {
+              "bytes": 924672,
+              "calls": 14,
+              "ns_median": 12793
+            },
+            "dense_wf": {
+              "bytes": 78848,
+              "calls": 14,
+              "ns_median": 12794
+            },
+            "nonfinite_check": {
+              "bytes": 982016,
+              "calls": 154,
+              "ns_median": 61984
+            },
+            "pivot_lu": {
+              "bytes": 458752,
+              "calls": 14,
+              "ns_median": 52608
+            },
+            "residual": {
+              "bytes": 766080,
+              "calls": 126,
+              "ns_median": 185786
+            },
+            "residual_cancel": {
+              "bytes": 193536,
+              "calls": 126,
+              "ns_median": 118366
+            },
+            "residual_eta": {
+              "bytes": 572544,
+              "calls": 126,
+              "ns_median": 67069
+            },
+            "row_span_and_norm": {
+              "bytes": 917504,
+              "calls": 14,
+              "ns_median": 43483
+            },
+            "setup_client": {
+              "bytes": 98304,
+              "calls": 1,
+              "ns_median": 1854
+            },
+            "stage_rhs_check": {
+              "bytes": 172032,
+              "calls": 112,
+              "ns_median": 24967
+            },
+            "triangular_solve": {
+              "bytes": 129024,
+              "calls": 126,
+              "ns_median": 94380
+            },
+            "w_copy": {
+              "bytes": 917504,
+              "calls": 14,
+              "ns_median": 115566
+            }
+          },
+          "total_ns_median": 690239
+        }
+      },
+      "65": {
+        "excess_safe_over_legacy": {
+          "H0_share": 0.2539520366090352,
+          "H0_w_copy_plus_span_norm_ns": 76805,
+          "H1_residual_ns": 193202,
+          "H1_share": 0.6388131160333158,
+          "by_stage": {
+            "assembly": {
+              "ns": 43,
+              "share_of_total_excess": 0.00014217743082076055
+            },
+            "dense_wf": {
+              "ns": 106,
+              "share_of_total_excess": 0.00035048389923257253
+            },
+            "nonfinite_check": {
+              "ns": 27143,
+              "share_of_total_excess": 0.08974702336669543
+            },
+            "pivot_lu": {
+              "ns": 21800,
+              "share_of_total_excess": 0.07208065097424604
+            },
+            "residual": {
+              "ns": 193202,
+              "share_of_total_excess": 0.6388131160333158
+            },
+            "residual_cancel": {
+              "ns": 119904,
+              "share_of_total_excess": 0.3964568061658715
+            },
+            "residual_eta": {
+              "ns": 70202,
+              "share_of_total_excess": 0.23211953484834957
+            },
+            "row_span_and_norm": {
+              "ns": 44824,
+              "share_of_total_excess": 0.14820839904906444
+            },
+            "stage_rhs_check": {
+              "ns": 1598,
+              "share_of_total_excess": 0.0052837101035250085
+            },
+            "triangular_solve": {
+              "ns": 3883,
+              "share_of_total_excess": 0.012838952648302633
+            },
+            "w_copy": {
+              "ns": 31981,
+              "share_of_total_excess": 0.10574363755997077
+            }
+          },
+          "total_excess_ns": 302439
+        },
+        "legacy_guard": {
+          "direct_factorizations": 14,
+          "direct_solve_calls": 126,
+          "interior_back_solves": 14,
+          "jacobian_builds": 14,
+          "rhs_calls": 126,
+          "solves_ne_8x_factors": true,
+          "stages": {
+            "assembly": {
+              "bytes": 953680,
+              "calls": 14,
+              "ns_median": 31588
+            },
+            "dense_wf": {
+              "bytes": 80080,
+              "calls": 14,
+              "ns_median": 13157
+            },
+            "nonfinite_check": {
+              "bytes": 538720,
+              "calls": 140,
+              "ns_median": 6737
+            },
+            "pivot_lu": {
+              "bytes": 946400,
+              "calls": 14,
+              "ns_median": 214855
+            },
+            "residual": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            },
+            "residual_cancel": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            },
+            "residual_eta": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            },
+            "row_span_and_norm": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            },
+            "setup_client": {
+              "bytes": 67600,
+              "calls": 1,
+              "ns_median": 1533
+            },
+            "stage_rhs_check": {
+              "bytes": 174720,
+              "calls": 112,
+              "ns_median": 23764
+            },
+            "triangular_solve": {
+              "bytes": 131040,
+              "calls": 126,
+              "ns_median": 256748
+            },
+            "w_copy": {
+              "bytes": 0,
+              "calls": 0,
+              "ns_median": 0
+            }
+          },
+          "total_ns_median": 647760
+        },
+        "safe_default": {
+          "direct_factorizations": 14,
+          "direct_solve_calls": 126,
+          "interior_back_solves": 14,
+          "jacobian_builds": 14,
+          "rhs_calls": 126,
+          "solves_ne_8x_factors": true,
+          "stages": {
+            "assembly": {
+              "bytes": 953680,
+              "calls": 14,
+              "ns_median": 31631
+            },
+            "dense_wf": {
+              "bytes": 80080,
+              "calls": 14,
+              "ns_median": 13263
+            },
+            "nonfinite_check": {
+              "bytes": 538720,
+              "calls": 140,
+              "ns_median": 33880
+            },
+            "pivot_lu": {
+              "bytes": 946400,
+              "calls": 14,
+              "ns_median": 236655
+            },
+            "residual": {
+              "bytes": 778176,
+              "calls": 126,
+              "ns_median": 193202
+            },
+            "residual_cancel": {
+              "bytes": 196560,
+              "calls": 126,
+              "ns_median": 119904
+            },
+            "residual_eta": {
+              "bytes": 581616,
+              "calls": 126,
+              "ns_median": 70202
+            },
+            "row_span_and_norm": {
+              "bytes": 946400,
+              "calls": 14,
+              "ns_median": 44824
+            },
+            "setup_client": {
+              "bytes": 101400,
+              "calls": 1,
+              "ns_median": 2305
+            },
+            "stage_rhs_check": {
+              "bytes": 174720,
+              "calls": 112,
+              "ns_median": 25362
+            },
+            "triangular_solve": {
+              "bytes": 131040,
+              "calls": 126,
+              "ns_median": 260631
+            },
+            "w_copy": {
+              "bytes": 946400,
+              "calls": 14,
+              "ns_median": 31981
+            }
+          },
+          "total_ns_median": 950199
+        }
+      }
+    },
+    "reps_per_cell": 21,
+    "selection_rule": {
+      "H0_median_excess_share": 0.33754288164665525,
+      "H1_median_excess_share": 0.4426005336382695,
+      "selected_dominant_site": "H1_residual_solve_in_place"
+    }
+  },
+  "before_after_comparison": {
+    "180": {
+      "baseline_h0_ns": 872202,
+      "baseline_residual_ns": 776039,
+      "baseline_total_excess_ns": 1979477,
+      "direct_factorizations": 21,
+      "direct_solve_calls": 187,
+      "final_h0_ns": 874183,
+      "final_residual_ns": 402065,
+      "final_total_excess_ns": 2023180,
+      "residual_saved_ns": 373974,
+      "residual_speedup_x": 1.9301331874199446,
+      "solves_ne_8x_factors": true
+    },
+    "64": {
+      "baseline_h0_ns": 141687,
+      "baseline_residual_ns": 185786,
+      "baseline_total_excess_ns": 419760,
+      "direct_factorizations": 14,
+      "direct_solve_calls": 126,
+      "final_h0_ns": 135634,
+      "final_residual_ns": 85204,
+      "final_total_excess_ns": 302722,
+      "residual_saved_ns": 100582,
+      "residual_speedup_x": 2.180484484296512,
+      "solves_ne_8x_factors": true
+    },
+    "65": {
+      "baseline_h0_ns": 76805,
+      "baseline_residual_ns": 193202,
+      "baseline_total_excess_ns": 302439,
+      "direct_factorizations": 14,
+      "direct_solve_calls": 126,
+      "final_h0_ns": 74110,
+      "final_residual_ns": 90532,
+      "final_total_excess_ns": 202542,
+      "residual_saved_ns": 102670,
+      "residual_speedup_x": 2.1340741395307736,
+      "solves_ne_8x_factors": true
+    }
+  },
+  "instrumented_only_not_for_c8": true,
+  "selection_rule": {
+    "H0_median_excess_share": 0.33754288164665525,
+    "H1_median_excess_share": 0.4426005336382695,
+    "selected_dominant_site": "H1_residual_solve_in_place"
+  }
+}

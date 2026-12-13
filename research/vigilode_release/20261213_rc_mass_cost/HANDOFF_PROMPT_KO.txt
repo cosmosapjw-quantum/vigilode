@@ -1,0 +1,34 @@
+# VIGILODE-RC-MASS-COST 인계문 (2026-12-13 KST)
+
+## 현재 상태 요약
+- 브랜치: `research/vigilode-rc-mass-cost-20261213`
+- 기준(`rc_extent`): `bcc65791b599f34635eb5f2356292f3ae06c9e79`
+- 상위(`safe_mass`): `da25e5cd1074b33acbf15836cc41cfa9618d7412`
+- 원 guard(`rc_rows`): `928f9952aba9da27ef0e41bc6ecc7fecc5fb10a8`
+- 공식 `0.3.0-exp.2` 릴리스: **HOLD 유지** (`OQ-6` 엄수, 확인/holdout 자료 미열람).
+- 이번 단위 판정: **`RESEARCH_ONLY_COST_TARGET_MISSED`** (`speed_target = false`).
+
+## 확정된 사실 (반복 불필요)
+1. **정확성·안전성·할당 무회귀 입증**:
+   - 수정 범위: `crates/rodas5p-integrators/src/stage_clients/mass_dense.rs` (`solve_in_place` 후처리 `H1` 단일 위치) + `crates/vigilode/tests/mass_cost_contracts.rs`.
+   - `matrix`(765+255), `adv`(201+48), `mask`(108: A 48 중단/0 오답 성공, B 48/48 정확), `producer`(108), `boundary`(2: 양 모드 9회 시도 `t=0.5`), `oracle`(18: `ORC-1..ORC-8`) 전 6종 `dev == measurement` 바이트 동일, 상위 5종 동결 `RC-EXTENT`와 바이트 동일.
+   - C7 Cargo 테스트 55/55 통과, `fmt`/`clippy`(수정 파일 경고 0), `pins.py`(119 바이트 + 1 holdout `git ls-tree` 메타데이터) 통과.
+   - 직접·정상 구간 할당 `0 req / 0 B`, 전체 설정 할당 `rc_extent`와 0 B 차이.
+2. **C8 4-빌드 Williams 12블록(432회, 단일 CPU) 정식 결과**:
+   - `final / rc_extent`: `n=64: 0.8404x`, `n=65: 0.8803x`, `n=180: 0.9622x` (전 차원 개선).
+   - `final / guard`: `n=64: 2.2178x`, `n=65: 1.3696x`, `n=180: 1.3213x` (기준 `rc_extent/guard = 2.6405x / 1.5577x / 1.3674x`).
+   - `final / safe_mass`: `0.5970x / 0.6751x / 0.6932x`.
+3. **최적화 후 9단계 프로파일 및 구조적 병목**:
+   - `H1` (`residual`)은 `185.8 -> 85.2 µs` (`n=64`), `193.2 -> 90.5 µs` (`n=65`), `776.0 -> 402.1 µs` (`n=180`)로 약 2배 단축됨.
+   - 이제 새로운 #1 지배 위치는 **`H0` (`w_copy + row_span_and_norm`)**이며 중앙 초과 점유율 **43.2%** (`n=64: 135.6 µs [44.8%]`, `n=65: 74.1 µs [36.6%]`, `n=180: 874.2 µs [43.2%]`)를 차지함. 비선택 절제 `fused_w.patch.gz`가 패킷에 보존되어 있음.
+   - `n=64`는 `guard` 총시간이 `261 µs`여서 `< 1.20x` 예산이 `52 µs`뿐이므로, 단일 위치 최적화만으로는 도달 불가하며 `H0 + nonfinite 융합 + n=64 4K 에일리어싱 회피` 등 다중 위치 조합 또는 차원별 예산 정책 결정이 필요함.
+
+## 다음 작업 시작 전 소유자 확인 필요
+- 자동으로 새 연구 wave를 열지 말 것.
+- 소유자가 (a) `H1` 위에 `H0 + nonfinite` 복합 최적화 후속 단위를 승인할지, (b) `n=64`와 `n>=65`의 비용 목표 정책을 재정의할지 결정한 뒤에만 다음 단위를 개시하고, 별도 승인 전까지 `OQ-6` 및 `0.3.0-exp.2 HOLD`를 유지하라.
+
+## 필수 선행 검증 명령 (외부 영수증 및 패킷 확인)
+```bash
+(cd /home/cosmosapjw/vigilode-preserved/20261213-rc-mass-cost && sha256sum -c PUBLISHED_CLOSEOUT.sha256 && sha256sum -c ARCHIVES.sha256)
+bash research/vigilode_release/20261213_rc_mass_cost/check.sh
+```
