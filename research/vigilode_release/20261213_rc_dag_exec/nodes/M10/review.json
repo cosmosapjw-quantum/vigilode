@@ -1,0 +1,27 @@
+{
+  "findings": [
+    {
+      "detail": "FrgCurrentW (2,592 raw keys) collapses to 1,728 unique keys when only transpose_adaptive_tol=false renders stage_safety unread (rodas5p_matrix_free_fast.rs L4445/L4595), 2,160 when only poly_degree=1 renders contraction_gate unread (L4840), and 1,440 unique conditional_keys under both combined (0 conflicts across 52,096 dev rows). This is recorded as an implementation-specific dead-axis projection rather than a universal PROVED_EQUIVALENT theorem, and native FrgCurrentWConfig::default() (stage_safety=5e-4) is reserved separately from the grammar seed (stage_safety=5e-3).",
+      "id": "INFO-M10-FRG-CONDITIONAL-PROJECTION",
+      "severity": "NONE"
+    },
+    {
+      "detail": "Independent exact-rational recomputation of all 186 G2 single-entry RODAS5P mutations matches raw/g2.jsonl.gz byte-for-byte and reveals 3 entries on A[7][6] (0, 999/1000, 1001/1000) that tie the binary64 baseline scalar-main exact-J defect (6.010e-15) while altering W-method defects; these 3 are explicitly tagged PENDING (not admitted) for full embedded/dense/nonautonomous/FSAL falsification in M20 alongside the 4 locked RDI blind-spot counterexamples.",
+      "id": "INFO-M10-G2-A76-BLIND-SPOT",
+      "severity": "NONE"
+    },
+    {
+      "detail": "All 7,315 module masks (325/325 unordered pairs, stream_sha256=7a290260f34d3a377a1ab79b80de18ff49c96c835af87220a4a5d750bc9c7ff3) partition cleanly across M20 (580), M21 (560), M22 (5,140), M23 (1,035) with 7 NATIVE_TESTED, 142 PENDING, 6,648 UNBOUND (driven by 0-active modules M07/M15/M16 and unwired cross-module consumers), and 518 TYPE_REJECTED (singular-mass M18 vs identity-mass M03/M07/M08/M16/M24 and M24 generated-model vs spatial PDE M19-M21). Among the 19 missing_bridge pairs, 6 are TYPE_REJECTED, 12 are UNBOUND, and 1 ([M14, M24]) is PENDING because vigilode-hybrid/src/native.rs already wires vigilode_coupled::coupled_step behind #[cfg(feature=\"native\")] (subject to Cargo rust-version=1.99.0 vs host 1.94.1 check in M23).",
+      "id": "INFO-M10-MASK-CLASSIFICATION-AND-BRIDGES",
+      "severity": "NONE"
+    },
+    {
+      "detail": "Selection bias is explicitly preserved for non-exhaustive budgets: initial diversity-only budget-6 serial selection missed all 3 homogeneous controls (DDD/RRR/AAA) and mixed optima (RDD/ADA); 21/27 {D,R,A}^3 paths remain unrun and strictly unjudged at N=32,64; and reserved diagnostic candidate 002a8c19885fa278c9704eef67e836e16d5e2f89a4609cd4f12e1861c5f94fed was post-hoc tie-broken among 1,458 ties on 24D dev systems and carries zero G0, timing, or promotion authority.",
+      "id": "INFO-M10-SELECTION-BIAS-AND-HOLD",
+      "severity": "NONE"
+    }
+  ],
+  "node": "M10",
+  "schema": "vigilode.rc.dag_exec.review.v1",
+  "verdict": "PASS_DEVELOPMENT_NODE"
+}

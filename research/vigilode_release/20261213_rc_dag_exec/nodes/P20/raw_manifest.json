@@ -1,0 +1,14 @@
+{
+  "artifact_sha256": "c515d70a5c980dd2ac4153af937d931297bbc416c2e515af74cc68ecf793c1ad",
+  "c5_output_digests": {
+    "c5_n400.json": "70b3152ce991ee8def9f95c0c57bdb1c7b7387df08e9c8e2fdcb3470456fa4df",
+    "c5_n800.json": "68f53c96e8a2a9284878abf3d744f30dfecd63085528f000c5d129f303770697"
+  },
+  "commands": [
+    "cargo test --locked --offline --profile measurement -p <pkg> --test <suite> -- --test-threads=1 (10 spatial/MOL suites)",
+    "c5_profiled_sharded_runner --n 400 --mode preflight --integration-cap-sec 45 --dimension-cap-sec 240",
+    "c5_profiled_sharded_runner --n 800 --mode preflight --integration-cap-sec 60 --dimension-cap-sec 300"
+  ],
+  "node": "P20",
+  "schema": "vigilode.rc.dag_exec.raw_manifest.v1"
+}
