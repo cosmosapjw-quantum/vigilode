@@ -1,0 +1,21 @@
+{
+  "artifact_sha256": "cac9d7a1b175292f62fd2c2840152b52e99d12925ec636f9c6a545d19b40c43a",
+  "commands": [
+    "sha256sum -c PUBLISHED_CLOSEOUT.sha256 && sha256sum -c ARCHIVES.sha256",
+    "git ls-remote origin refs/heads/research/vigilode-rc-production-dag-20261213",
+    "bash research/vigilode_release/20261213_rc_production_dag/check.sh",
+    "python3 -B research/vigilode_release/20261213_rc_production_dag/track.py --list",
+    "python3 -B research/vigilode_release/20261213_rc_production_dag/track.py",
+    "python3 -B research/vigilode_release/20261213_rc_production_dag/space.py",
+    "bash research/vigilode_release/20261213_rc_production_dag/rerun.sh /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/s00_rerun"
+  ],
+  "log_digests": {
+    "s00_check.log": "12274870477bf4c9f3ee7db80a33fbd0ef7433f26729797e282f7d8bed07573c",
+    "s00_rerun.log": "57701c85ac3d18eb4cbf5b97324e4a36633d3e978c90e60d076765e14111f676",
+    "s00_space.log": "5988f1578f1466bd415545224dc46b5d94429b725f16d8735e0f8e133f28d7cb",
+    "s00_track.log": "a0f73214522b24335d896273a2cd446e5935d39d388623ec79f7dbca86dbc706",
+    "s00_track_list.log": "8885771b582345af9c731a2955c7c2becdec840510d3274f7eaf107e98cf7b7b"
+  },
+  "node": "S00",
+  "schema": "vigilode.rc.dag_exec.raw_manifest.v1"
+}
