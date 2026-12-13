@@ -1,0 +1,64 @@
+{
+  "schema": "vigilode-post-h00-cost-scope-v1",
+  "node": "H00",
+  "artifact": "cost_scope",
+  "mode": "owner",
+  "actor": "owner-cosmosapjw-approved-20261214",
+  "authorized_at_kst": "2026-12-14T07:54:27+09:00",
+  "verbatim_owner_instruction": "ctxc는 직접 수정을 허가할게. 그리고 나머지 사항들은 권장하는 안들을 승인할게. 이어서 진행해줘.",
+  "bound_pre_h00_checkpoint": {
+    "branch": "research/vigilode-rc-dag-exec-20261213",
+    "commit": "eeef8f42141296a608c1843a7a0bb7646af6f7e2",
+    "closeout_receipt": "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/PUBLISHED_CLOSEOUT.json",
+    "closeout_receipt_sha256": "f1285c044274991b8a670fd47f5895bef5be38595367ca3d2d258bc3c79fcdfb",
+    "ledger_head_before_h00": "f601bb7d075f895c1f5dc7696977a03c712fa9d2e24c117c293eebacc7bc44f7",
+    "ledger_records_before_h00": 19
+  },
+  "approved_items": {
+    "H00_mass_cost_scope": {
+      "approved": true,
+      "allowed_target_file": "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs",
+      "allowed_operations": [
+        "H10 fixed-n=64 mod4096/padding/stride/boundary cost attribution",
+        "H20 H0 + nonfinite single-pass assembly fusion atop frozen H1",
+        "H20 support-only w_assembled population and cache-friendly faer tiled transpose",
+        "H20 construction-time 4 KiB buffer de-aliasing with 0 req / 0 B hot-loop allocations"
+      ],
+      "cost_target": {
+        "denominator": "frozen_guard_928f9952",
+        "dimensions": [64, 65, 180],
+        "strict_ratio_bound": 1.20,
+        "historical_target_relaxed": false,
+        "honesty_rule": "If any dimension >= 1.20 after zero-compromise optimization, report speed_target=false honestly; never weaken safety checks or forge PASS."
+      },
+      "invariants": [
+        "false_successes == 0",
+        "direct_and_steady_alloc_req == 0",
+        "direct_and_steady_alloc_bytes == 0",
+        "full_matrix_assembly_nonfinite_priority_preserved",
+        "factor_invalidation_on_failure_preserved",
+        "faer_factor_bits_preserved",
+        "candidate_b_opt_in_preserved"
+      ]
+    },
+    "MAJOR_Q10_SAFE_MASS_COUPLED_DAE": {
+      "approved": true,
+      "scope": "Minimal mathematically sound cold-path repair in MassDenseLuClient::check_post_solve_safety for coupled non-diagonal singular-mass DAE blocks (Higham Thm 9.4 LU-factor componentwise backward error + local WRMS forward-uncertainty bound) preserving 0 false successes across all safety suites."
+    },
+    "MAJOR_S02_PREDICATE": {
+      "approved": true,
+      "scope": "Preserve parent 20261213_rc_mass_cost/verify.py immutable and enforce hardened_verify.py (20/20 negative controls) as authoritative verifier."
+    }
+  },
+  "still_locked_governance": {
+    "official_release": "0.3.0-exp.2 HOLD",
+    "J20_owner_scope_gate": "LOCKED_UNTIL_AFTER_J10",
+    "OQ6_holdout_confirmatory": "STRICTLY_LOCKED",
+    "R00_release_gate": "LOCKED",
+    "production_default_changed": false,
+    "epoch_v3_120_pins_preserved": true,
+    "original_G0_achieved": false,
+    "timing_authority": "diagnostic_only",
+    "no_wave07": true
+  }
+}
