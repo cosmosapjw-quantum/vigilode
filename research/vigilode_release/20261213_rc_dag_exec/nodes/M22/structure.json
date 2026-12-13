@@ -1,0 +1,1655 @@
+{
+  "base_commit": "033b0dd8c36e747c05ae2dcc43429e09ceedf8ac",
+  "crates_tree": "019aabc42ebae2f70e3399bbd61b7d4870211968",
+  "feature_gate_inventory": {
+    "compiled_in_prebuilt_measurement_rlibs": [
+      "default",
+      "research-gates (n01_source_owner, n01_affine_owner, n01_mass_action_owner, n01_frozen_source_bundle, n01_mass_action_client)",
+      "rodas5p_integrators::source_owned_graph_schur::GraphSchurStageClient"
+    ],
+    "feature_gated_off_in_prebuilt_measurement_rlibs_not_executed": [
+      {
+        "feature": "retro-dictionary",
+        "gated_items": [
+          "rodas5p_core::retro_dictionary",
+          "rodas5p_core::retro_foundation"
+        ],
+        "honest_status": "NOT_COMPILED_IN_PREBUILT_RLIB; D11 tested retro_green & retro_temporal natively",
+        "modules": [
+          "M15"
+        ]
+      },
+      {
+        "feature": "polynomial-events",
+        "gated_items": [
+          "rodas5p_integrators::retro_dae_init",
+          "rodas5p_integrators::retro_dae_evolution",
+          "vigilode::dae_evolution",
+          "vigilode::polynomial_events"
+        ],
+        "honest_status": "NOT_COMPILED_IN_PREBUILT_RLIB; D13 tested solve_mass_fast, solve_row_scaled_with_hints, and Rodas5p::solve on semi-explicit index-1 DAE natively; 8 dae_mol+M11 masks honestly marked UNBOUND",
+        "modules": [
+          "M17",
+          "M18"
+        ]
+      },
+      {
+        "feature": "structured",
+        "gated_items": [
+          "vigilode::graph_schur",
+          "vigilode::structured"
+        ],
+        "honest_status": "NOT_COMPILED_IN_PREBUILT_RLIB; D01 tested rodas5p_integrators::source_owned_graph_schur::GraphSchurStageClient, SparseDirectSolver, and BorderedBandedPreconditioner natively",
+        "modules": [
+          "M05"
+        ]
+      }
+    ]
+  },
+  "governance": {
+    "cargo_invoked": false,
+    "frozen_inputs_untouched": {
+      "all_608_untouched": true,
+      "expected_files": 608,
+      "inputs_sha256_path": "research/vigilode_release/20261213_rc_production_dag/INPUTS.sha256",
+      "mismatched_files": 0,
+      "missing_files": 0,
+      "verified_files": 608
+    },
+    "g0_or_speedup_claimed": false,
+    "holdout_or_confirmatory_paths_accessed": 0,
+    "oq6_locked": true,
+    "production_default_changed": false,
+    "release_posture": "0.3.0-exp.2 HOLD"
+  },
+  "independent_python_oracles": {
+    "all_passed": true,
+    "checks": [
+      {
+        "bordered_linf_diff_vs_numpy": 5.551115123125783e-17,
+        "bordered_residual_linf": 3.3306690738754696e-16,
+        "graph_schur_linf_diff_vs_scipy_radau": 4.9210691077661295e-11,
+        "id": "O01_D01_M05_sparse_bordered_graph_schur",
+        "ok": true,
+        "sparse_linf_diff_vs_numpy": 8.326672684688674e-17,
+        "sparse_residual_linf": 4.440892098500626e-16
+      },
+      {
+        "cayley_vs_expm_linf": 8.56989479380843e-12,
+        "cold_vs_expm_linf": 8.650172592106209e-12,
+        "id": "O02_D02_M06_expm_oracle",
+        "ok": true,
+        "transport_vs_expm_linf": 8.238026580342783e-12
+      },
+      {
+        "all_traces_enclosed_by_rust_intervals": true,
+        "companion_exact_traces": [
+          4.0,
+          0.0,
+          2.0,
+          -3.0,
+          4.0,
+          -5.0,
+          8.0
+        ],
+        "cubic_eval_vs_exact_linf": 2.7755575615628914e-17,
+        "id": "O03_D03_M07_poly_cubic_companion_traces",
+        "ok": true,
+        "poly_vs_direct_linf": 8.881784197001252e-16
+      },
+      {
+        "dense_phi_comb_vs_scipy_expm_linf": 8.326672684688674e-17,
+        "dense_weighted_fused_vs_scipy_expm_linf": 1.1102230246251565e-16,
+        "id": "O04_D04_M08_scipy_expm_phi_and_nonnormal",
+        "nonnormal_transient_growth_ratio_py": 3.3359186284194835,
+        "nonnormal_vs_scipy_expm_linf": 4.440892098500626e-16,
+        "ok": true,
+        "router_selected_vs_scipy_expm_linf": 1.7231771565207055e-12
+      },
+      {
+        "id": "O05_D05_M09_n01_mass_and_point_oracle",
+        "ok": true,
+        "point_commit_vs_numpy_linf": 0.0,
+        "robertson_all_positive": true,
+        "robertson_mass_defect": 0.0
+      },
+      {
+        "budget": 1e-06,
+        "id": "O06_D06_M10_causal_dual_propagation",
+        "influence_vector_linf_diff_vs_py": 1.5543122344752192e-15,
+        "ok": true,
+        "weighted_allowance_dot_influence": 9.999999999999995e-07
+      },
+      {
+        "all_strictly_enclosed": true,
+        "id": "O07_D07_M11_verified_sin_enclosure",
+        "max_true_err_to_radius_ratio": 0.0004238975623968653,
+        "ok": true,
+        "outputs_checked": 5
+      },
+      {
+        "id": "O08_D08_M12_lawson_and_modal_oracle",
+        "lawson_vs_scipy_dop853_linf": 2.0241553655431233e-08,
+        "modal_vs_exact_exp_linf": 6.964706589229763e-12,
+        "ok": true,
+        "rodas_ref_vs_scipy_dop853_linf": 1.3676143550966913e-12
+      },
+      {
+        "collective_vs_full_linf": 7.264189250122399e-13,
+        "id": "O09_D09_M13_collective_packet_oracle",
+        "ok": true,
+        "packet_t01_vs_full_linf": 1.7504625526854056e-10
+      },
+      {
+        "coupled_vs_scipy_radau_linf": 1.3700681214534605e-12,
+        "id": "O10_D10_M14_coupled_vs_scipy_radau",
+        "mean_field_vs_direct_linf": 6.661338147750939e-16,
+        "ok": true,
+        "seq_vs_scipy_radau_linf": 1.3700611825595566e-12
+      },
+      {
+        "continuous_green_vs_analytical_linf": 1.1102230246251565e-16,
+        "discrete_crt_vs_python_recurrence_linf": 2.220446049250313e-16,
+        "epistemic_separation_verified": true,
+        "id": "O11_D11_M15_continuous_green_and_discrete_recurrence",
+        "ok": true
+      },
+      {
+        "fft_vs_direct_linf": 8.673617379884035e-19,
+        "id": "O12_D12_M16_fourier_leaf_and_fft_parity",
+        "invariant_leaf_defect_from_9_16": 5.47950573803746e-12,
+        "invariant_leaf_val": 0.5624999999945205,
+        "ok": true
+      },
+      {
+        "algebraic_manifold_defect": 2.7755575615628914e-17,
+        "dae_fast_vs_reduced_expm_linf": 2.2712942637781453e-12,
+        "dae_seq_vs_reduced_expm_linf": 2.2712942637781453e-12,
+        "id": "O13_D13_M18_dae_expm_and_singular_mass_proof",
+        "ok": true,
+        "singular_mass_det": 0.0,
+        "singular_mass_rank": 1
+      },
+      {
+        "id": "O14_D14_M19_M20_M21_spatial_eigenvalue_and_sphere_measure",
+        "imex_2d_vs_exact_sample_linf": 2.40936567363903e-08,
+        "lam_2d_exact_diff": 0.0,
+        "ok": true,
+        "sphere_unweighted_euclidean_asymmetry_defect": 14.715688645355861,
+        "sphere_weighted_symmetry_defect": 1.4432899320127035e-15
+      }
+    ],
+    "failed_oracles": 0,
+    "passed_oracles": 14,
+    "total_oracles": 14
+  },
+  "input_digests": {
+    "m00_bindings_sha256": "ccfb40fa7e3cde7a58c257e3c8026ca4f9451d940806586b18d6b889e6adeecc",
+    "m10_masks_7315_shards_gz_sha256": "cafe26eb9f683189f5fe45123617de12a599cba58411b6f0d4028e860eabb7e1",
+    "m10_universe_sha256": "810eae8cd2446b3b1c4724641e205bc3551f07b7f65f9f86a1acca6c741b8593",
+    "m22_probe_run1_json_sha256": "70f6ae4f2e905c2e1053b05b97f488dc6add0611acb01719710a87f5d6f72d49",
+    "m22_probe_run2_json_sha256": "70f6ae4f2e905c2e1053b05b97f488dc6add0611acb01719710a87f5d6f72d49",
+    "m22_structure_probe_rs_sha256": "3db65bffc0eefa89b67352c11306115394d9c99cbbe69206445e6b413e338a30",
+    "probe_runs_bitwise_identical": true
+  },
+  "masks_5140_classification": {
+    "by_family_final_7_state_counts": {
+      "chart_packet": {
+        "BENCHED": 0,
+        "CROSS_CHECKED": 0,
+        "NATIVE_TESTED": 4,
+        "PENDING": 0,
+        "PROMOTED_OR_HELD": 0,
+        "TYPE_REJECTED": 0,
+        "UNBOUND": 508
+      },
+      "coupled_trace": {
+        "BENCHED": 0,
+        "CROSS_CHECKED": 0,
+        "NATIVE_TESTED": 4,
+        "PENDING": 0,
+        "PROMOTED_OR_HELD": 0,
+        "TYPE_REJECTED": 0,
+        "UNBOUND": 1020
+      },
+      "dae_mol": {
+        "BENCHED": 0,
+        "CROSS_CHECKED": 0,
+        "NATIVE_TESTED": 8,
+        "PENDING": 0,
+        "PROMOTED_OR_HELD": 0,
+        "TYPE_REJECTED": 0,
+        "UNBOUND": 504
+      },
+      "generic_jvp": {
+        "BENCHED": 0,
+        "CROSS_CHECKED": 0,
+        "NATIVE_TESTED": 6,
+        "PENDING": 0,
+        "PROMOTED_OR_HELD": 0,
+        "TYPE_REJECTED": 0,
+        "UNBOUND": 6
+      },
+      "missing_bridge": {
+        "BENCHED": 0,
+        "CROSS_CHECKED": 0,
+        "NATIVE_TESTED": 4,
+        "PENDING": 0,
+        "PROMOTED_OR_HELD": 0,
+        "TYPE_REJECTED": 0,
+        "UNBOUND": 4
+      },
+      "mol_separable": {
+        "BENCHED": 0,
+        "CROSS_CHECKED": 0,
+        "NATIVE_TESTED": 16,
+        "PENDING": 0,
+        "PROMOTED_OR_HELD": 0,
+        "TYPE_REJECTED": 0,
+        "UNBOUND": 496
+      },
+      "packet_spatial": {
+        "BENCHED": 0,
+        "CROSS_CHECKED": 0,
+        "NATIVE_TESTED": 0,
+        "PENDING": 0,
+        "PROMOTED_OR_HELD": 0,
+        "TYPE_REJECTED": 0,
+        "UNBOUND": 1024
+      },
+      "retro_fourier": {
+        "BENCHED": 0,
+        "CROSS_CHECKED": 0,
+        "NATIVE_TESTED": 0,
+        "PENDING": 0,
+        "PROMOTED_OR_HELD": 0,
+        "TYPE_REJECTED": 0,
+        "UNBOUND": 1024
+      },
+      "spatial_adjoint": {
+        "BENCHED": 0,
+        "CROSS_CHECKED": 0,
+        "NATIVE_TESTED": 24,
+        "PENDING": 0,
+        "PROMOTED_OR_HELD": 0,
+        "TYPE_REJECTED": 0,
+        "UNBOUND": 488
+      }
+    },
+    "final_7_state_counts": {
+      "BENCHED": 0,
+      "CROSS_CHECKED": 0,
+      "NATIVE_TESTED": 66,
+      "PENDING": 0,
+      "PROMOTED_OR_HELD": 0,
+      "TYPE_REJECTED": 0,
+      "UNBOUND": 5074
+    },
+    "initial_7_state_counts": {
+      "BENCHED": 0,
+      "CROSS_CHECKED": 0,
+      "NATIVE_TESTED": 1,
+      "PENDING": 69,
+      "PROMOTED_OR_HELD": 0,
+      "TYPE_REJECTED": 0,
+      "UNBOUND": 5070
+    },
+    "output_file": "m22_masks_5140_classified.jsonl.gz",
+    "output_jsonl_gz_sha256": "f00ed1893566ce5e8c41f64b158cda9ebf409e1b0b66866ea93fc507c03687d3",
+    "output_jsonl_raw_sha256": "0f009c4c6b327a0fb3ab9a201272574a8280f2c734008ba3e029cdccca81c0b7",
+    "pending_remaining": 0,
+    "total_m22_masks": 5140,
+    "transitions": {
+      "NATIVE_TESTED->NATIVE_TESTED": 1,
+      "PENDING->NATIVE_TESTED": 61,
+      "PENDING->UNBOUND": 8,
+      "UNBOUND->NATIVE_TESTED": 4,
+      "UNBOUND->UNBOUND": 5066
+    },
+    "unique_ids": 5140
+  },
+  "missing_bridge_resolution": {
+    "all_18_status_counts": {
+      "NATIVE_TESTED": 4,
+      "TYPE_REJECTED": 6,
+      "UNBOUND": 8
+    },
+    "excluded_m14_m24_pair": {
+      "downstream_owner": "M23",
+      "id": "d9b0446ba21cb937544350502ea9652a7f50450f57bdd406c3d5b66c180ff634",
+      "note": "Excluded from M22's 18 non-[M14,M24] missing_bridge set: owned by M23 (crates/vigilode-hybrid feature='native' with rust-version 1.99.0 vs host 1.94.1).",
+      "pair": [
+        "M14",
+        "M24"
+      ],
+      "status_in_m10": "PENDING"
+    },
+    "m22_owned_count": 8,
+    "m22_owned_status_counts": {
+      "NATIVE_TESTED": 4,
+      "UNBOUND": 4
+    },
+    "pairs_18": [
+      {
+        "downstream_owner": "M23",
+        "id": "72ae4683372fff8cbaf1b75027e5a9ac8c873929140ec4c06b9d72eee41dc78e",
+        "initial_status_m10": "UNBOUND",
+        "metrics": {
+          "unbound_rules": [
+            "U2_UNWIRED_M24_KERNEL"
+          ]
+        },
+        "native_probe_executed": false,
+        "native_probe_id": null,
+        "native_probe_ok": true,
+        "owned_by_m22": false,
+        "pair": [
+          "M06",
+          "M24"
+        ],
+        "rationale": "Architectural boundary confirmed (cross-node M23-owned): U2_UNWIRED_M24_KERNEL: crates/vigilode-hybrid (M24) does not bind ['M06']. crates/vigilode-hybrid is a separate companion crate (rust-version=1.99.0 vs host 1.94.1) with zero adapter binding M06.",
+        "resolved_status_m22": "UNBOUND"
+      },
+      {
+        "downstream_owner": "M20",
+        "id": "4b84aefda83da8c56d3dcf4ddc725bc81acce068f8731c4d45e30966eaccfa38",
+        "initial_status_m10": "TYPE_REJECTED",
+        "metrics": {
+          "det_m": 0.0,
+          "m_invert_fails": true,
+          "rule": "R_TYPE_M18_M07"
+        },
+        "native_probe_executed": true,
+        "native_probe_id": "B09_reject_M07_M18",
+        "native_probe_ok": true,
+        "owned_by_m22": false,
+        "pair": [
+          "M07",
+          "M18"
+        ],
+        "python_impossibility_witness": {
+          "incompatibility_rules": [
+            "R_TYPE_M18_M07"
+          ],
+          "singular_mass_det": 0.0,
+          "singular_mass_rank": 1
+        },
+        "rationale": "R_TYPE_M18_M07: Singular mass M=diag(1,0) has det(M)=0 (direct_solve(M, b) fails), so full-space ODE generator A=M^{-1}J does not exist and full-space polynomial relation P(A)=0 for (I-sA)^{-1} is mathematically undefined.",
+        "resolved_status_m22": "TYPE_REJECTED"
+      },
+      {
+        "downstream_owner": "M23",
+        "id": "3bd43209c078dabf2fe2e9e4266a8c5826d8ec4b5d4d2889bf205f5507b8b406",
+        "initial_status_m10": "UNBOUND",
+        "metrics": {
+          "unbound_rules": [
+            "U1_ZERO_ACTIVE_MODULE"
+          ]
+        },
+        "native_probe_executed": false,
+        "native_probe_id": null,
+        "native_probe_ok": true,
+        "owned_by_m22": false,
+        "pair": [
+          "M07",
+          "M24"
+        ],
+        "rationale": "Architectural boundary confirmed (cross-node M23-owned): U1_ZERO_ACTIVE_MODULE: modules ['M07'] have 0 ACTIVE_RUNTIME_CONSUMER in M00/bindings.json (M07: 0/5, M15: 0/8 [retro-dictionary gated], M16: 0/4). crates/vigilode-hybrid is a separate companion crate (rust-version=1.99.0 vs host 1.94.1) with zero adapter binding M07.",
+        "resolved_status_m22": "UNBOUND"
+      },
+      {
+        "downstream_owner": "M20",
+        "id": "30f14bb857210e937751118cc44f43954e9710216d29e966814247cc726d73ca",
+        "initial_status_m10": "TYPE_REJECTED",
+        "metrics": {
+          "det_m": 0.0,
+          "m_invert_fails": true,
+          "rule": "R_TYPE_M18_M08"
+        },
+        "native_probe_executed": true,
+        "native_probe_id": "B10_reject_M08_M18",
+        "native_probe_ok": true,
+        "owned_by_m22": false,
+        "pair": [
+          "M08",
+          "M18"
+        ],
+        "python_impossibility_witness": {
+          "incompatibility_rules": [
+            "R_TYPE_M18_M08"
+          ],
+          "singular_mass_det": 0.0,
+          "singular_mass_rank": 1
+        },
+        "rationale": "R_TYPE_M18_M08: Singular mass M=diag(1,0) has det(M)=0 and infinite pencil eigenvalue (algebraic row y1=0.5*y0), so matrix exponential semigroup exp(h M^{-1}J) and phi_k(h M^{-1}J) do not exist on full state space.",
+        "resolved_status_m22": "TYPE_REJECTED"
+      },
+      {
+        "downstream_owner": "M23",
+        "id": "aec0b350c32e257c4711fe01251667fe9b730540f6e58520924084c4313016b5",
+        "initial_status_m10": "UNBOUND",
+        "metrics": {
+          "unbound_rules": [
+            "U2_UNWIRED_M24_KERNEL"
+          ]
+        },
+        "native_probe_executed": false,
+        "native_probe_id": null,
+        "native_probe_ok": true,
+        "owned_by_m22": false,
+        "pair": [
+          "M08",
+          "M24"
+        ],
+        "rationale": "Architectural boundary confirmed (cross-node M23-owned): U2_UNWIRED_M24_KERNEL: crates/vigilode-hybrid (M24) does not bind ['M08']. crates/vigilode-hybrid is a separate companion crate (rust-version=1.99.0 vs host 1.94.1) with zero adapter binding M08.",
+        "resolved_status_m22": "UNBOUND"
+      },
+      {
+        "downstream_owner": "M22",
+        "id": "bba1ccc9f1ddc08c3750d7d4657ee852989f0a37351840af0125f81375cbdfe6",
+        "initial_status_m10": "UNBOUND",
+        "metrics": {
+          "m13_accepted_steps": 3,
+          "m13_residual_witness_calls": 0,
+          "m13_vs_m14_linf_diff": 1.2828627049543684e-13,
+          "m14_attempts": 3,
+          "m14_jvp_calls": 1132,
+          "m14_rhs_calls": 219
+        },
+        "native_probe_executed": true,
+        "native_probe_id": "B01_bridge_M13_M14",
+        "native_probe_ok": true,
+        "owned_by_m22": true,
+        "pair": [
+          "M13",
+          "M14"
+        ],
+        "rationale": "Native bridge executed: CollectiveModel::to_ode_problem (M13) solved directly by vigilode_coupled::integrate_coupled_observed (M14) and cross-checked against CollectiveRodas5pWorkspace (M13).",
+        "resolved_status_m22": "NATIVE_TESTED"
+      },
+      {
+        "downstream_owner": "M22",
+        "id": "0041837e0a84fc155528547d76536100bd5fb0635dc162f2f0c44b4c8d60ebf0",
+        "initial_status_m10": "UNBOUND",
+        "metrics": {
+          "architectural_adapter_present": false,
+          "m13_modes": 8,
+          "m16_sealed_amplitudes": 2,
+          "m16_sealed_leaf": 0.5625
+        },
+        "native_probe_executed": true,
+        "native_probe_id": "B05_boundary_M13_M16",
+        "native_probe_ok": true,
+        "owned_by_m22": true,
+        "pair": [
+          "M13",
+          "M16"
+        ],
+        "rationale": "Both M13 (CollectiveModel) and M16 (FourierModel/trace_certificate) are explicit M=I complex oscillatory models with no algebraic contradiction, but frozen M16 APIs are hard-sealed to the 2-mode invariant leaf |a|^2+2|b|^2=9/16 (or 2D F6 trace) with zero N-mode CollectiveModel adapter.",
+        "resolved_status_m22": "UNBOUND"
+      },
+      {
+        "downstream_owner": "M22",
+        "id": "3b4bb499c08896b68d5e96c28878b11dfb0d442cea4066e62fd91c7fa3d49b14",
+        "initial_status_m10": "UNBOUND",
+        "metrics": {
+          "m15_crt_error_upper": 7.78414883127483e-15,
+          "m15_crt_vs_m19_seq_err": 2.220446049250313e-16,
+          "m15_green_continuous_err": 0.0,
+          "m15_green_error_upper": 5.448147668315736e-16,
+          "m19_discrete_eigenvalue": -0.47482060177589175
+        },
+        "native_probe_executed": true,
+        "native_probe_id": "B02_bridge_M15_M19",
+        "native_probe_ok": true,
+        "owned_by_m22": true,
+        "pair": [
+          "M15",
+          "M19"
+        ],
+        "rationale": "Native bridge executed: M19 CartesianLaplacian exact propagator T=(I-dt L)^-1 certified by M15 retro_temporal CRT and exact discrete eigenmode certified by M15 retro_green.",
+        "resolved_status_m22": "NATIVE_TESTED"
+      },
+      {
+        "downstream_owner": "M22",
+        "id": "983a09230f57aa5718df35d9d23b2b406f77803a69a9df2d0308e862b35c563c",
+        "initial_status_m10": "UNBOUND",
+        "metrics": {
+          "m15_crt_error_upper": 7.512535463792874e-15,
+          "m15_crt_on_m20_sep_err": 3.885780586188048e-16,
+          "m20_spatial_portfolio_m15_stage_err": 1.0408340855860843e-17,
+          "portfolio_selected_route": "Some(SpatialPaired)"
+        },
+        "native_probe_executed": true,
+        "native_probe_id": "B03_bridge_M15_M20",
+        "native_probe_ok": true,
+        "owned_by_m22": true,
+        "pair": [
+          "M15",
+          "M20"
+        ],
+        "rationale": "Native bridge executed: M20 SeparableStages shifted FFT propagator verified inside M15 retro_temporal CRT and via native M20 spatial::portfolio::adaptive_stage (which directly consumes M15 retro_portfolio).",
+        "resolved_status_m22": "NATIVE_TESTED"
+      },
+      {
+        "downstream_owner": "M22",
+        "id": "fd7308ab18c9310ea14a4147db74b0cce5befdbb24e43ed033e3e67abccdb6ff",
+        "initial_status_m10": "UNBOUND",
+        "metrics": {
+          "m15_amplitude_err": 1.1102230246251565e-16,
+          "m15_green_error_upper": 5.302579728845249e-16,
+          "m21_certified_goal_interval": [
+            -0.18785231888482687,
+            0.17185347180711155
+          ],
+          "m21_goal_enclosed": true,
+          "m21_true_goal_err": 9.75781955236954e-19
+        },
+        "native_probe_executed": true,
+        "native_probe_id": "B04_bridge_M15_M21",
+        "native_probe_ok": true,
+        "owned_by_m22": true,
+        "pair": [
+          "M15",
+          "M21"
+        ],
+        "rationale": "Native bridge executed: M15 retro_green physical heat endpoint certified directly by M21 SpatialAdjointWorkspace::certify_into with exact directed terminal goal enclosure.",
+        "resolved_status_m22": "NATIVE_TESTED"
+      },
+      {
+        "downstream_owner": "M20",
+        "id": "3f2dbdecaef390445c52ab0e99cc90864c943e13ab1a5a4db87eef7af86cd565",
+        "initial_status_m10": "TYPE_REJECTED",
+        "metrics": {
+          "det_m": 0.0,
+          "m_invert_fails": true,
+          "rule": "R_TYPE_M18_M16"
+        },
+        "native_probe_executed": true,
+        "native_probe_id": "B11_reject_M16_M18",
+        "native_probe_ok": true,
+        "owned_by_m22": false,
+        "pair": [
+          "M16",
+          "M18"
+        ],
+        "python_impossibility_witness": {
+          "incompatibility_rules": [
+            "R_TYPE_M18_M16"
+          ],
+          "singular_mass_det": 0.0,
+          "singular_mass_rank": 1
+        },
+        "rationale": "R_TYPE_M18_M16: Noncyclic Fourier-Volterra integral form y(t)=y0+int_0^t f ds requires M=I; singular algebraic row M_11=0 yields 0=y1-0.5*y0, which has no Volterra integral evolution equation.",
+        "resolved_status_m22": "TYPE_REJECTED"
+      },
+      {
+        "downstream_owner": "M22",
+        "id": "a6ff3cc4c80490869301d670525d27417b4476cf6984b996fb03df39014f6710",
+        "initial_status_m10": "UNBOUND",
+        "metrics": {
+          "architectural_adapter_present": false,
+          "m16_sealed_amplitudes": 2,
+          "parabolic_l2_sq_decay_ratio": 0.7788007830714049
+        },
+        "native_probe_executed": true,
+        "native_probe_id": "B06_boundary_M16_M19",
+        "native_probe_ok": true,
+        "owned_by_m22": true,
+        "pair": [
+          "M16",
+          "M19"
+        ],
+        "rationale": "Explicit M=I spatial MOL semidiscrete ODEs are not algebraically contradictory with general Volterra integrals, but frozen M16 kernels (FourierModel/trace_certificate) are hard-sealed to 2-mode invariant leaves (constant |a|^2+2|b|^2=9/16) and expose no MolOperator interface; dissipative diffusion also strictly shrinks ||u||^2 (ratio < 1).",
+        "resolved_status_m22": "UNBOUND"
+      },
+      {
+        "downstream_owner": "M22",
+        "id": "9d9ff7bd9940d4657998b13dc1c172aba22e17c204a9c66b020142df0599db08",
+        "initial_status_m10": "UNBOUND",
+        "metrics": {
+          "architectural_adapter_present": false,
+          "m16_sealed_amplitudes": 2,
+          "parabolic_l2_sq_decay_ratio": 0.7788007830714049
+        },
+        "native_probe_executed": true,
+        "native_probe_id": "B07_boundary_M16_M20",
+        "native_probe_ok": true,
+        "owned_by_m22": true,
+        "pair": [
+          "M16",
+          "M20"
+        ],
+        "rationale": "Frozen M16 kernels are sealed to 2-mode complex harmonic leaves and do not bind M20 SeparableStages/SeparableImexLinear spatial Fourier solvers.",
+        "resolved_status_m22": "UNBOUND"
+      },
+      {
+        "downstream_owner": "M22",
+        "id": "d79c1f1d5ce5cbf66b0e8968b4ca14489b1794dee50ccb8b5ad3c139d03db0e2",
+        "initial_status_m10": "UNBOUND",
+        "metrics": {
+          "architectural_adapter_present": false,
+          "m16_sealed_amplitudes": 2,
+          "parabolic_l2_sq_decay_ratio": 0.7788007830714049
+        },
+        "native_probe_executed": true,
+        "native_probe_id": "B08_boundary_M16_M21",
+        "native_probe_ok": true,
+        "owned_by_m22": true,
+        "pair": [
+          "M16",
+          "M21"
+        ],
+        "rationale": "Frozen M16 kernels are sealed to 2-mode complex harmonic leaves and do not bind M21 SpatialAdjointWorkspace/ShiftedAdjointWorkspace.",
+        "resolved_status_m22": "UNBOUND"
+      },
+      {
+        "downstream_owner": "M23",
+        "id": "0624773e18d48c45527ffd1f25504e0f84ea4c7d59dc9b36f09f301eb8bdfc4c",
+        "initial_status_m10": "UNBOUND",
+        "metrics": {
+          "unbound_rules": [
+            "U1_ZERO_ACTIVE_MODULE"
+          ]
+        },
+        "native_probe_executed": false,
+        "native_probe_id": null,
+        "native_probe_ok": true,
+        "owned_by_m22": false,
+        "pair": [
+          "M16",
+          "M24"
+        ],
+        "rationale": "Architectural boundary confirmed (cross-node M23-owned): U1_ZERO_ACTIVE_MODULE: modules ['M16'] have 0 ACTIVE_RUNTIME_CONSUMER in M00/bindings.json (M07: 0/5, M15: 0/8 [retro-dictionary gated], M16: 0/4). crates/vigilode-hybrid is a separate companion crate (rust-version=1.99.0 vs host 1.94.1) with zero adapter binding M16.",
+        "resolved_status_m22": "UNBOUND"
+      },
+      {
+        "downstream_owner": "M23",
+        "id": "cd44ac91587c9f9bfed18613296840f3876b5c0170ea47ffb2c1847322bbc2f5",
+        "initial_status_m10": "TYPE_REJECTED",
+        "metrics": {
+          "incompatibility_rules": [
+            "R_TYPE_M24_SPATIAL"
+          ]
+        },
+        "native_probe_executed": false,
+        "native_probe_id": null,
+        "native_probe_ok": true,
+        "owned_by_m22": false,
+        "pair": [
+          "M19",
+          "M24"
+        ],
+        "rationale": "Mathematical/domain incompatibility confirmed (cross-node M23-owned): R_TYPE_M24_SPATIAL: M24 (vigilode-hybrid) generated-model certificates do not extend to arbitrary meshes or spatial PDE operators ['M19'] (M00/bindings.json#M24). M24 generated-model certificates strictly bind a sealed 1D reflecting-path ODE and cannot represent multi-dimensional spatial PDE operator M19.",
+        "resolved_status_m22": "TYPE_REJECTED"
+      },
+      {
+        "downstream_owner": "M23",
+        "id": "de8ed5a2bd8dc98f5a69ddf9c1a6e84d49aae0bb0dea8aa4f65716e837d4e2a2",
+        "initial_status_m10": "TYPE_REJECTED",
+        "metrics": {
+          "incompatibility_rules": [
+            "R_TYPE_M24_SPATIAL"
+          ]
+        },
+        "native_probe_executed": false,
+        "native_probe_id": null,
+        "native_probe_ok": true,
+        "owned_by_m22": false,
+        "pair": [
+          "M20",
+          "M24"
+        ],
+        "rationale": "Mathematical/domain incompatibility confirmed (cross-node M23-owned): R_TYPE_M24_SPATIAL: M24 (vigilode-hybrid) generated-model certificates do not extend to arbitrary meshes or spatial PDE operators ['M20'] (M00/bindings.json#M24). M24 generated-model certificates strictly bind a sealed 1D reflecting-path ODE and cannot represent multi-dimensional spatial PDE operator M20.",
+        "resolved_status_m22": "TYPE_REJECTED"
+      },
+      {
+        "downstream_owner": "M23",
+        "id": "8fa528ea584a163d78b1ccce88c4a05ceb773ff0294d22fc066281c2d6550597",
+        "initial_status_m10": "TYPE_REJECTED",
+        "metrics": {
+          "incompatibility_rules": [
+            "R_TYPE_M24_SPATIAL"
+          ]
+        },
+        "native_probe_executed": false,
+        "native_probe_id": null,
+        "native_probe_ok": true,
+        "owned_by_m22": false,
+        "pair": [
+          "M21",
+          "M24"
+        ],
+        "rationale": "Mathematical/domain incompatibility confirmed (cross-node M23-owned): R_TYPE_M24_SPATIAL: M24 (vigilode-hybrid) generated-model certificates do not extend to arbitrary meshes or spatial PDE operators ['M21'] (M00/bindings.json#M24). M24 generated-model certificates strictly bind a sealed 1D reflecting-path ODE and cannot represent multi-dimensional spatial PDE operator M21.",
+        "resolved_status_m22": "TYPE_REJECTED"
+      }
+    ],
+    "resolved_non_m14_m24_count": 18,
+    "total_missing_bridge_in_m10": 19
+  },
+  "node": "M22",
+  "pending_families_resolution": {
+    "families": [
+      {
+        "family": "chart_packet",
+        "metrics": {
+          "verified_collective_radius_l2": 4.986241887822266e-06,
+          "verified_collective_segments": 242,
+          "verified_vs_woodbury_linf_diff": 8.384959393481495e-14
+        },
+        "notes": "All 4 PENDING chart_packet masks ([], [M05], [M11], [M05,M11]) natively verified via CollectiveRodas5pWorkspace (M13+M05), Lawson/Modal chart (M12), and VerifiedContinuousProblem::from_collective (M13+M11).",
+        "ok": true,
+        "tested_masks_count": 4,
+        "unbound_masks_count": 0
+      },
+      {
+        "family": "coupled_trace",
+        "metrics": {
+          "coupled_or_sequential_selection": "coupled-operational-candidate",
+          "coupled_or_sequential_y_new": [
+            0.9446440873467951,
+            0.461664609517493
+          ],
+          "mean_field_full_residual_linf": 2.5977484052752686e-16
+        },
+        "notes": "All 3 PENDING coupled_trace masks ([], [M05], [M04,M05]) natively verified via MeanFieldPlan (M14), coupled_or_sequential with direct LU fallback (M14+M05), and JVP Krylov coupled_step (M14+M04+M05).",
+        "ok": true,
+        "tested_masks_count": 3,
+        "unbound_masks_count": 0
+      },
+      {
+        "family": "dae_mol",
+        "metrics": {
+          "capabilities_route": "SequentialDense",
+          "dae_mol_alg_residual": 1.3877787807814457e-17,
+          "dae_mol_fast_vs_seq_diff": 0.0,
+          "dae_mol_mass_fast_event_refused": true,
+          "dae_mol_seq_event_t": 0.3476892472579298,
+          "dae_mol_seq_events_found": 1,
+          "m11_singular_mass_mol_consumer_present": false
+        },
+        "notes": "8 non-M11 dae_mol masks natively verified (Rodas5p sequential dense, solve_mass_fast, M22 capabilities/routing, M17 dense event location + solve_mass_fast typed refusal); 8 M11-containing dae_mol masks honestly resolved to UNBOUND because VerifiedContinuousProblem only binds identity-mass models and dae_evolution is feature-gated (polynomial-events) without MolOperator wiring.",
+        "ok": true,
+        "tested_masks_count": 8,
+        "unbound_masks_count": 8
+      },
+      {
+        "family": "generic_jvp",
+        "metrics": {
+          "m06_accepted_steps": 26,
+          "m06_m08_m22_two_leg_bridge_diff": 5.227526744810973e-12,
+          "m06_vs_m08_linf_diff": 9.475115136936552e-12,
+          "m08_internal_steps": 4,
+          "m08_m22_internal_steps": 26,
+          "m08_m22_vs_m08_linf_diff": 8.167966303318508e-12
+        },
+        "notes": "All 6 PENDING generic_jvp masks ([M06], [M08], [M06,M22], [M08,M22], [M06,M08], [M06,M08,M22]) natively verified via rodas5p_lagged Cayley, pexprb54s4/exprb43_fused_step, FrgCompositeFastlane, and two-leg M08->M06 composite trajectory.",
+        "ok": true,
+        "tested_masks_count": 6,
+        "unbound_masks_count": 0
+      },
+      {
+        "family": "mol_separable",
+        "metrics": {
+          "axes_exercised": [
+            "M04 (SeparablePreconditioner GMRES)",
+            "M05 (direct LU oracle)",
+            "M21 (SpatialAdjointWorkspace)",
+            "M22 (SpatialPrimalReplay & spatial::portfolio)"
+          ],
+          "verified_in": "D14_M19_M20_M21_spatial_sbp_sphere_separable_adjoint + B03_bridge_M15_M20"
+        },
+        "notes": "All 16 PENDING mol_separable masks (M19+M20 x powerset{M04,M05,M21,M22}) natively verified across D14 and B03.",
+        "ok": true,
+        "tested_masks_count": 16,
+        "unbound_masks_count": 0
+      },
+      {
+        "family": "spatial_adjoint",
+        "metrics": {
+          "m10_causal_budget_admitted": true,
+          "m10_stage_allowances_first_last": [
+            5.204442674713424e-05,
+            7.23754892943652e-05
+          ],
+          "shifted_adjoint_psi_l2": 0.0010159435532884268,
+          "shifted_adjoint_residual_l1": 1.209563048679141e-16
+        },
+        "notes": "All 24 PENDING spatial_adjoint masks (16 over {M04,M05,M20,M22} + 8 with M10) natively verified via D14 + ShiftedAdjointWorkspace covector-to-M10 causal_budget bridge.",
+        "ok": true,
+        "tested_masks_count": 24,
+        "unbound_masks_count": 0
+      }
+    ],
+    "honestly_resolved_to_unbound": 8,
+    "passed_families": 6,
+    "promoted_to_native_tested": 61,
+    "remaining_pending": 0,
+    "total_families": 6,
+    "total_pending_resolved": 69
+  },
+  "schema": "vigilode.rc.dag_exec.m22_structure.v1",
+  "structured_domains_14": {
+    "domains": [
+      {
+        "ablation": {
+          "dense_baseline_direct_solves": 1024,
+          "dense_baseline_factorizations": 128,
+          "graph_schur_certified_stages": 416,
+          "graph_schur_factorization_attempts": 52,
+          "sparse_simplicial_vs_supernodal_diff": 2.7755575615628914e-17
+        },
+        "ablation_ok": true,
+        "fault_injection_ok": true,
+        "faults": {
+          "bad_csc_pattern_rejected": true,
+          "non_diagonally_dominant_band_rejected": true,
+          "singular_schur_border_rejected_and_invalidated": true
+        },
+        "id": "D01_M05_sparse_bordered_graph_schur",
+        "independent_python_oracle": {
+          "bordered_linf_diff_vs_numpy": 5.551115123125783e-17,
+          "bordered_residual_linf": 3.3306690738754696e-16,
+          "graph_schur_linf_diff_vs_scipy_radau": 4.9210691077661295e-11,
+          "id": "O01_D01_M05_sparse_bordered_graph_schur",
+          "ok": true,
+          "sparse_linf_diff_vs_numpy": 8.326672684688674e-17,
+          "sparse_residual_linf": 4.440892098500626e-16
+        },
+        "metrics": {
+          "bordered_schur_linf_err": 5.551115123125783e-17,
+          "graph_schur_accepted_steps": 52,
+          "graph_schur_certified_stage_solves": 416,
+          "graph_schur_fallback_stage_solves": 0,
+          "graph_schur_original_residual_checks": 416,
+          "graph_schur_vs_dense_linf_err": 4.8637371907744864e-11,
+          "sparse_simplicial_linf_err": 8.326672684688674e-17,
+          "sparse_simplicial_ops": 116,
+          "sparse_supernodal_linf_err": 8.326672684688674e-17,
+          "sparse_supernodal_ops": 116
+        },
+        "modules": [
+          "M05"
+        ],
+        "native_consumer_ok": true,
+        "notes": "SparseDirectSolver (Simplicial/Supernodal), BorderedBandedPreconditioner, and GraphSchurStageClient verified against dense direct LU with full fault injections.",
+        "oracle_ok": true,
+        "status": "PASS"
+      },
+      {
+        "ablation": {
+          "cayley_direct_solves": 825,
+          "cayley_factorizations": 3,
+          "cold_direct_solves": 216,
+          "cold_factorizations": 27,
+          "transport_direct_solves": 4288,
+          "transport_factorizations": 1
+        },
+        "ablation_ok": true,
+        "fault_injection_ok": true,
+        "faults": {
+          "drifted_contraction_q": 1.4444444444444444,
+          "drifted_shift_detected": true,
+          "leaking_subspace_rejected": true,
+          "nondissipative_divergence_detected": true,
+          "nondissipative_true_residual": 25.430327268534896,
+          "wrong_epoch_rejected": true
+        },
+        "id": "D02_M06_resolvent_transport_invariant",
+        "independent_python_oracle": {
+          "cayley_vs_expm_linf": 8.56989479380843e-12,
+          "cold_vs_expm_linf": 8.650172592106209e-12,
+          "id": "O02_D02_M06_expm_oracle",
+          "ok": true,
+          "transport_vs_expm_linf": 8.238026580342783e-12
+        },
+        "metrics": {
+          "cayley_contraction": 0.1111111111111111,
+          "cayley_standalone_linf_err": 4.3403475258330104e-13,
+          "cayley_standalone_stored_solves": 11,
+          "cayley_standalone_terms": 11,
+          "invariant_module_error_l2_upper": 2.498001805406602e-16,
+          "invariant_module_vs_full_linf_err": 0.0,
+          "lagged_cayley_vs_cold_linf_err": 9.331424521974441e-14,
+          "lagged_transport_vs_cold_linf_err": 4.121460117634257e-13
+        },
+        "modules": [
+          "M06"
+        ],
+        "native_consumer_ok": true,
+        "notes": "CayleyTransport in rodas5p_lagged and InvariantModulePlan verified against exact full-space current factors; drifted/non-dissipative/leaking/stale-epoch faults all detected.",
+        "oracle_ok": true,
+        "status": "PASS"
+      },
+      {
+        "ablation": {
+          "direct_full_solves_attempted": 4,
+          "poly_operator_actions_attempted": 8,
+          "poly_steps_completed": 4
+        },
+        "ablation_ok": true,
+        "fault_injection_ok": true,
+        "faults": {
+          "provider_epoch_mismatch_rejected": true,
+          "trace_nan_parameter_rejected": true,
+          "violated_polynomial_relation_rejected": true
+        },
+        "id": "D03_M07_polynomial_quotient_cubic_trace",
+        "independent_python_oracle": {
+          "all_traces_enclosed_by_rust_intervals": true,
+          "companion_exact_traces": [
+            4.0,
+            0.0,
+            2.0,
+            -3.0,
+            4.0,
+            -5.0,
+            8.0
+          ],
+          "cubic_eval_vs_exact_linf": 2.7755575615628914e-17,
+          "id": "O03_D03_M07_poly_cubic_companion_traces",
+          "ok": true,
+          "poly_vs_direct_linf": 8.881784197001252e-16
+        },
+        "metrics": {
+          "cubic_error_upper": 3.5184049843800696e-16,
+          "cubic_eval_at_root_linf_err": 2.7755575615628914e-17,
+          "poly_completed_steps": 4,
+          "poly_operator_actions": 8,
+          "poly_relation_defect_ratio": 3.083952846180991e-18,
+          "poly_vs_direct_linf_err": 8.881784197001252e-16,
+          "trace_inv_one": [
+            4.0,
+            4.0
+          ],
+          "trace_inv_q1sq": [
+            3.0,
+            3.0
+          ],
+          "trace_requests_completed": 3,
+          "trace_root_enumerations": 0
+        },
+        "modules": [
+          "M07"
+        ],
+        "native_consumer_ok": true,
+        "notes": "DeclaredPolynomialResolvent/ExchangeCollisionProvider, CubicPacket, and trace_quotient verified against full-space direct solves and exact integer companion moments; violated polynomial relation defect rejected.",
+        "oracle_ok": true,
+        "status": "PASS"
+      },
+      {
+        "ablation": {
+          "compare_all_attempts": 3,
+          "compare_all_backends": {
+            "Chebyshev": {
+              "admitted": true,
+              "degree": 9,
+              "fused": [
+                0.5822685527262137,
+                0.12368081344287103,
+                0.1639534340316618,
+                0.5038073160178967
+              ],
+              "linear_matvecs": 0,
+              "linf_err_vs_dense": 6.716849298982197e-13,
+              "phi_actions": 0,
+              "polynomial_cost": {
+                "block_products": 9,
+                "certification_operations": 225,
+                "coefficient_cache_hits": 0,
+                "coefficient_series_terms": 2779,
+                "coefficient_setups": 1,
+                "executed_backends": 1,
+                "failed_executions": 0,
+                "plan_tail_evaluations": 10,
+                "vector_products": 45
+              }
+            },
+            "EnclosedLeja": {
+              "admitted": true,
+              "degree": 9,
+              "fused": [
+                0.5822685527260123,
+                0.1236808134428142,
+                0.16395343403116544,
+                0.5038073160168453
+              ],
+              "linear_matvecs": 0,
+              "linf_err_vs_dense": 1.7231771565207055e-12,
+              "phi_actions": 0,
+              "polynomial_cost": {
+                "block_products": 9,
+                "certification_operations": 0,
+                "coefficient_cache_hits": 0,
+                "coefficient_series_terms": 0,
+                "coefficient_setups": 0,
+                "executed_backends": 0,
+                "failed_executions": 0,
+                "plan_tail_evaluations": 0,
+                "vector_products": 45
+              }
+            },
+            "Laguerre": {
+              "admitted": true,
+              "degree": 12,
+              "fused": [
+                0.5822685527254128,
+                0.12368081344324812,
+                0.16395343403172605,
+                0.5038073160185691
+              ],
+              "linear_matvecs": 0,
+              "linf_err_vs_dense": 2.1471713296250527e-13,
+              "phi_actions": 0,
+              "polynomial_cost": {
+                "block_products": 12,
+                "certification_operations": 57330,
+                "coefficient_cache_hits": 0,
+                "coefficient_series_terms": 1624,
+                "coefficient_setups": 1,
+                "executed_backends": 1,
+                "failed_executions": 0,
+                "plan_tail_evaluations": 119,
+                "vector_products": 60
+              }
+            }
+          },
+          "first_admitted_attempts": 1,
+          "nonnormal_euclid_vs_osborne_upper": [
+            1.6327590409608307e-14,
+            1.6327590409608307e-14
+          ]
+        },
+        "ablation_ok": true,
+        "fault_injection_ok": true,
+        "faults": {
+          "corrupted_candidate_detected": true,
+          "corrupted_candidate_error_lower": 0.047136325869548606,
+          "nonsymmetric_matrix_rejected": true,
+          "unverified_declared_enclosure_abstained": true
+        },
+        "id": "D04_M08_exponential_phi_polynomial_router",
+        "independent_python_oracle": {
+          "dense_phi_comb_vs_scipy_expm_linf": 8.326672684688674e-17,
+          "dense_weighted_fused_vs_scipy_expm_linf": 1.1102230246251565e-16,
+          "id": "O04_D04_M08_scipy_expm_phi_and_nonnormal",
+          "nonnormal_transient_growth_ratio_py": 3.3359186284194835,
+          "nonnormal_vs_scipy_expm_linf": 4.440892098500626e-16,
+          "ok": true,
+          "router_selected_vs_scipy_expm_linf": 1.7231771565207055e-12
+        },
+        "metrics": {
+          "admitted_backends_count": 3,
+          "max_backend_linf_err_vs_dense": 1.7231771565207055e-12,
+          "nonnormal_auto_metric": "Identity",
+          "nonnormal_euclid_error_upper": 1.6327590409608307e-14,
+          "nonnormal_osborne_error_upper": 1.6327590409608307e-14,
+          "nonnormal_steps": [
+            8,
+            8
+          ],
+          "nonnormal_transient_growth_ratio": 3.335918628419484,
+          "router_selected_bound": 1.5613947206751334e-11,
+          "taylor_total_stepped_error": 1.5002034771696349e-15
+        },
+        "modules": [
+          "M08"
+        ],
+        "native_consumer_ok": true,
+        "notes": "polynomial_router CompareAll (EnclosedLeja/Chebyshev/Laguerre) and nonnormal_certificate (Euclidean vs Osborne) verified; exact inputs/outputs exported for independent Python scipy.linalg.expm oracle.",
+        "oracle_ok": true,
+        "status": "PASS"
+      },
+      {
+        "ablation": {
+          "projected_nu_estimate_is_estimated": true,
+          "verified_evidence_is_verified": true,
+          "verified_inf_upper": 1.0000000081333845e-07
+        },
+        "ablation_ok": true,
+        "fault_injection_ok": true,
+        "faults": {
+          "corrupted_candidate_rejected": true,
+          "mismatched_target_id_unavailable": true,
+          "stale_epoch_rejected": true,
+          "swapped_jacobian_rejected": true,
+          "swapped_rhs_rejected": true,
+          "unverified_jvp_refused": true
+        },
+        "id": "D05_M09_residual_gain_n01_source_owner",
+        "independent_python_oracle": {
+          "id": "O05_D05_M09_n01_mass_and_point_oracle",
+          "ok": true,
+          "point_commit_vs_numpy_linf": 0.0,
+          "robertson_all_positive": true,
+          "robertson_mass_defect": 0.0
+        },
+        "metrics": {
+          "n01_point_accepted": true,
+          "n01_point_resolvent_upper": 0.816326530612245,
+          "n01_robertson_direct_factorizations": 1,
+          "n01_robertson_mass_err": 0.0,
+          "n01_robertson_rhs_calls": 8,
+          "residual_gain_verified_inf_upper": 1.0000000081333845e-07
+        },
+        "modules": [
+          "M09"
+        ],
+        "native_consumer_ok": true,
+        "notes": "N01FrozenSourceProblem, N01PointOwner, and ResidualGainWitness verified; stale-clock, swapped-RHS, swapped-Jacobian, unverified-JVP, and target-mismatch faults all rejected.",
+        "oracle_ok": true,
+        "status": "PASS"
+      },
+      {
+        "ablation": {
+          "frg_cert_candidate_attempts": 1,
+          "frg_cert_dual_solves": 0,
+          "frg_off_native_attempts": 1,
+          "weighted_vs_uniform_stage0_ratio": 1.5110624997231659,
+          "weighted_vs_uniform_stage7_ratio": 0.6666666666666666
+        },
+        "ablation_ok": true,
+        "fault_injection_ok": true,
+        "faults": {
+          "causal_budget_violation_rejected": true,
+          "frg_no_permission_unavailable": true,
+          "non_original_lambda_rejected": true,
+          "pilot_fatal_fault_rejected": true,
+          "stale_target_key_rejected": true
+        },
+        "id": "D06_M10_stage_dual_inner_budget",
+        "independent_python_oracle": {
+          "budget": 1e-06,
+          "id": "O06_D06_M10_causal_dual_propagation",
+          "influence_vector_linf_diff_vs_py": 1.5543122344752192e-15,
+          "ok": true,
+          "weighted_allowance_dot_influence": 9.999999999999995e-07
+        },
+        "metrics": {
+          "causal_budget_admitted": true,
+          "causal_influences_weighted": [
+            1.760363903515626,
+            1.6177077421875006,
+            1.4936589062500005,
+            1.4727468750000003,
+            1.4545625000000004,
+            1.4387500000000002,
+            1.425,
+            1.5
+          ],
+          "causal_output_error_upper": 5.000000000000001e-07,
+          "causal_uniform_allowances": [
+            4.699212999038652e-08,
+            5.40409494889445e-08,
+            6.214709191228619e-08,
+            7.146915569912912e-08,
+            8.218952905399849e-08,
+            9.451795841209828e-08,
+            1.0869565217391302e-07,
+            1.25e-07
+          ],
+          "causal_weighted_allowances": [
+            7.10080454105894e-08,
+            7.726982862242607e-08,
+            8.368711188140444e-08,
+            8.487541350240513e-08,
+            8.593649293172342e-08,
+            8.688097306689832e-08,
+            8.771929824561403e-08,
+            8.333333333333333e-08
+          ],
+          "frg_cert_linear_matvecs": 24,
+          "frg_cert_status": "CertifiedForward",
+          "frg_off_linear_matvecs": 36,
+          "frg_off_status": "Native"
+        },
+        "modules": [
+          "M10"
+        ],
+        "native_consumer_ok": true,
+        "notes": "frg_inner_budget (Off vs Certified vs NoPermission) and vigilode::causal_budget uniform vs sensitivity-weighted stage tolerance allocation verified with fault injections.",
+        "oracle_ok": true,
+        "status": "PASS"
+      },
+      {
+        "ablation": {
+          "local_only_accepted_steps": 4,
+          "local_only_endpoint_err": 6.279873323578045e-07,
+          "local_only_rhs_calls": 48,
+          "verified_max_radius": 1.652641559383627e-10,
+          "verified_max_true_err": 7.005507285384738e-14,
+          "verified_segments": 51
+        },
+        "ablation_ok": true,
+        "fault_injection_ok": true,
+        "faults": {
+          "corrupted_ic_jump_separated_from_sin": true,
+          "excessive_initial_radius_rejected": true,
+          "impossible_global_budget_refused": true,
+          "jump_diff_from_sin": 0.1442818432762349
+        },
+        "id": "D07_M11_continuous_residual_global_budget",
+        "independent_python_oracle": {
+          "all_strictly_enclosed": true,
+          "id": "O07_D07_M11_verified_sin_enclosure",
+          "max_true_err_to_radius_ratio": 0.0004238975623968653,
+          "ok": true,
+          "outputs_checked": 5
+        },
+        "metrics": {
+          "all_outputs_enclosed": true,
+          "global_budget_cert_bound": 0.0001,
+          "global_budget_work": {
+            "curve_work": {
+              "center_operations": 0,
+              "construction_items": 0,
+              "gain_operations": 0,
+              "identity_comparison_items": 1166,
+              "interval_derivative_operations": 0,
+              "interval_rhs_requests": 0,
+              "interval_value_operations": 30,
+              "normalization_operations": 6,
+              "one_sided_log_norm_requests": 0,
+              "provider_component_items": 0,
+              "provider_operations": 0,
+              "provider_unavailable_requests": 0,
+              "residual_operations": 0,
+              "validation_operations": 106,
+              "workspace_items": 0
+            },
+            "exponential_enclosures": 0,
+            "query_checks": 4,
+            "refusals": 0,
+            "scalar_bound_operations": 632,
+            "segment_attempts": 51,
+            "segment_commits": 51,
+            "workspace_items": 4
+          },
+          "max_radius_l2": 1.652641559383627e-10,
+          "max_true_err": 7.005507285384738e-14,
+          "replay_steps": 51,
+          "verified_segments": 51
+        },
+        "modules": [
+          "M11"
+        ],
+        "native_consumer_ok": true,
+        "notes": "integrate_verified_residual + VerifiedGlobalBudget rigorously enclose exact PR101 analytical solution y(t)=sin(t) at every output; bad radius, tight budget, and IC jump all caught.",
+        "oracle_ok": true,
+        "status": "PASS"
+      },
+      {
+        "ablation": {
+          "dopri_phys_rhs_calls": 1993,
+          "dopri_phys_steps": 309,
+          "lawson_rhs_calls": 475,
+          "lawson_steps": 65,
+          "modal_phys_steps": 107,
+          "modal_steps": 107,
+          "rodas_phys_rhs_calls": 2459,
+          "rodas_phys_steps": 207
+        },
+        "ablation_ok": true,
+        "fault_injection_ok": true,
+        "faults": {
+          "nan_state_transactional_preserved": true,
+          "omitted_nonautonomous_chart_dt_err": 0.2386512185411911,
+          "phase_overflow_rejected": true,
+          "positive_growth_rate_rejected": true,
+          "zero_step_rejected": true
+        },
+        "id": "D08_M12_coordinate_chart_modal_lawson",
+        "independent_python_oracle": {
+          "id": "O08_D08_M12_lawson_and_modal_oracle",
+          "lawson_vs_scipy_dop853_linf": 2.0241553655431233e-08,
+          "modal_vs_exact_exp_linf": 6.964706589229763e-12,
+          "ok": true,
+          "rodas_ref_vs_scipy_dop853_linf": 1.3676143550966913e-12
+        },
+        "metrics": {
+          "lawson_linf_err": 2.024176581905124e-08,
+          "lawson_phase_err": 2.143103555729553e-09,
+          "lawson_quotient_work": {
+            "applied_block_actions": 2528,
+            "coefficient_pairs": 2212,
+            "coefficient_refreshes": 79,
+            "distinct_blocks": 1,
+            "workspace_bytes": 824
+          },
+          "modal_linf_err": 6.964706589229763e-12,
+          "modal_phys_linf_err": 6.964179233293066e-12,
+          "rodas_phys_linf_err": 9.950102963784957e-10
+        },
+        "modules": [
+          "M12"
+        ],
+        "native_consumer_ok": true,
+        "notes": "LawsonDopri5 (with quotient transform cost) and Rodas5p::solve_modal/ModalRodas5pStep verified against physical Rodas5p and Dopri5; singular-limit and chart-derivative faults caught.",
+        "oracle_ok": true,
+        "status": "PASS"
+      },
+      {
+        "ablation": {
+          "collective_residual_witness_calls": 0,
+          "collective_schur_cert_ops": 1760,
+          "full_rodas5p_direct_solves": 56,
+          "full_rodas5p_factorizations": 7
+        },
+        "ablation_ok": true,
+        "fault_injection_ok": true,
+        "faults": {
+          "invalid_weights_rejected": true,
+          "mean_only_corruption_detected_by_full_mode": true,
+          "mean_only_corruption_mean_diff": 0.0,
+          "mean_only_corruption_mode_linf_diff": 0.10000000000000003
+        },
+        "id": "D09_M13_collective_packet_low_rank",
+        "independent_python_oracle": {
+          "collective_vs_full_linf": 7.264189250122399e-13,
+          "id": "O09_D09_M13_collective_packet_oracle",
+          "ok": true,
+          "packet_t01_vs_full_linf": 1.7504625526854056e-10
+        },
+        "metrics": {
+          "collective_accepted_steps": 4,
+          "collective_linear_work": {
+            "identity_check_ops": 0,
+            "inverse_certificate_ops": 160,
+            "reconstruction_ops": 1536,
+            "residual_witness_calls": 0,
+            "rhs_ops": 4672,
+            "schur_certificate_ops": 1760,
+            "setup_allocations": 3,
+            "setup_bytes": 744,
+            "setup_ops": 1295
+          },
+          "collective_vs_full_linf_err": 7.264189250122399e-13,
+          "packet_cert_max_mode_bound": 3.252350016680667e-10,
+          "packet_cert_mean_bound": 2.9931307912564904e-10,
+          "packet_vs_full_t01_linf_err": 1.7504625526854056e-10,
+          "packet_work": {
+            "bernstein_allocation_requests": 0,
+            "bernstein_budget_exhaustions": 0,
+            "bernstein_cheap_accepts": 0,
+            "bernstein_copy_items": 0,
+            "bernstein_queries": 0,
+            "bernstein_refinement_terms": 0,
+            "bernstein_reserved_items": 0,
+            "bernstein_residual_attempts": 0,
+            "bernstein_residual_false_rejections_saved": 0,
+            "bernstein_transform_terms": 0,
+            "certificate_items": 23,
+            "curve_frozen_allocation_requests": 0,
+            "curve_frozen_query_attempts": 0,
+            "curve_frozen_query_refusals": 0,
+            "curve_frozen_radius_items": 0,
+            "curve_model_constructor_arithmetic_ops": 0,
+            "curve_model_constructor_payload_items": 0,
+            "curve_model_revalidation_items": 0,
+            "curve_output_allocation_requests": 0,
+            "curve_output_certificate_ops": 0,
+            "curve_setup_allocation_requests": 0,
+            "curve_setup_interval_ops": 0,
+            "curve_setup_reserved_items": 0,
+            "curve_time_normalization_ops": 0,
+            "identity_comparison_items": 365,
+            "identity_snapshot_items": 183,
+            "model_bounds_comparison_items": 48,
+            "model_bounds_snapshot_items": 16,
+            "model_copy_items": 37,
+            "moment_terms": 80,
+            "nonlinear_evaluations": 10,
+            "output_copy_items": 0,
+            "output_horner_terms": 80,
+            "output_restriction_multiplies": 0,
+            "output_value_items": 16,
+            "outward_spectral_power_terms": 0,
+            "poly_multiply_terms": 1400,
+            "reconstruction_terms": 95,
+            "volterra_terms": 855
+          }
+        },
+        "modules": [
+          "M13"
+        ],
+        "native_consumer_ok": true,
+        "notes": "CollectiveRodas5pWorkspace O(N) Woodbury and packet_window outward certificate verified against full-mode Rodas5p; low-rank mean-only corruption caught by full-mode norm.",
+        "oracle_ok": true,
+        "status": "PASS"
+      },
+      {
+        "ablation": {
+          "causal_forward_jvp": 12,
+          "causal_forward_newton": 0,
+          "causal_picard_updates": 3,
+          "eager_jvp": 96,
+          "eager_rhs": 33,
+          "residual_first_jvp": 76,
+          "residual_first_unused_avoided": 28
+        },
+        "ablation_ok": true,
+        "fault_injection_ok": true,
+        "faults": {
+          "budget_exhaustion_returned_budget_failure": true,
+          "invalid_mean_field_rejected": true,
+          "noncontractive_homotopy_refused": true
+        },
+        "id": "D10_M14_coupled_mean_field_homotopy",
+        "independent_python_oracle": {
+          "coupled_vs_scipy_radau_linf": 1.3700681214534605e-12,
+          "id": "O10_D10_M14_coupled_vs_scipy_radau",
+          "mean_field_vs_direct_linf": 6.661338147750939e-16,
+          "ok": true,
+          "seq_vs_scipy_radau_linf": 1.3700611825595566e-12
+        },
+        "metrics": {
+          "causal_full_residual_wrms": 9.970047709502868e-08,
+          "contraction_certified_ok": true,
+          "coupled_vs_seq_linf_err": 1.1102230246251565e-15,
+          "eager_full_residual_wrms": 1.47183351277035e-07,
+          "mean_field_full_residual_linf": 6.002143226879753e-16,
+          "mean_field_vs_direct_linf_err": 6.661338147750939e-16
+        },
+        "modules": [
+          "M14"
+        ],
+        "native_consumer_ok": true,
+        "notes": "vigilode_coupled (eager/residual-first/causal/Picard), MeanFieldPlan, and rhs_homotopy verified against sequential direct solves; non-contractive and invalid-domain faults caught.",
+        "oracle_ok": true,
+        "status": "PASS"
+      },
+      {
+        "ablation": {
+          "crt_accepted": true,
+          "crt_residual_rows": 24,
+          "ordered_scan_accepted": true,
+          "prepared_matrix_products": 3,
+          "sequential_accepted": true
+        },
+        "ablation_ok": true,
+        "fault_injection_ok": true,
+        "faults": {
+          "corrupted_recurrence_error_upper": 0.0599999999999999,
+          "corrupted_recurrence_rejected": true,
+          "nan_green_model_rejected": true,
+          "non_power_of_two_cycles_rejected": true
+        },
+        "id": "D11_M15_retro_green_temporal_crt",
+        "independent_python_oracle": {
+          "continuous_green_vs_analytical_linf": 1.1102230246251565e-16,
+          "discrete_crt_vs_python_recurrence_linf": 2.220446049250313e-16,
+          "epistemic_separation_verified": true,
+          "id": "O11_D11_M15_continuous_green_and_discrete_recurrence",
+          "ok": true
+        },
+        "metrics": {
+          "epistemic_separation": "retro_temporal certifies discrete recurrence only; continuous IVP certification belongs strictly to retro_green",
+          "retro_dictionary_feature_compiled_in_default_rlib": false,
+          "retro_green_continuous_error_upper": 8.538450626080531e-16,
+          "retro_green_continuous_linf_err": 1.1102230246251565e-16,
+          "retro_green_segments": 4,
+          "retro_temporal_crt_error_upper": 3.4822936142794424e-15,
+          "retro_temporal_discrete_crt_vs_seq_err": 2.220446049250313e-16
+        },
+        "modules": [
+          "M15"
+        ],
+        "native_consumer_ok": true,
+        "notes": "retro_green (continuous IVP) and retro_temporal (discrete CRT vs ordered scan) verified independently; discrete recurrence certification kept strictly distinct from continuous IVP certification; retro-dictionary feature gate honestly noted off in default rlibs.",
+        "oracle_ok": true,
+        "status": "PASS"
+      },
+      {
+        "ablation": {
+          "direct_candidate_builds": 8,
+          "direct_rhs_calls": 24,
+          "direct_steps": 4,
+          "fft_candidate_builds": 8,
+          "fft_rhs_calls": 24,
+          "fft_steps": 4
+        },
+        "ablation_ok": true,
+        "fault_injection_ok": true,
+        "faults": {
+          "conjugation_fault_detected": true,
+          "conjugation_grid_axis_reversal_rel_diff": 0.7071067811865476,
+          "corrupted_path_rejected_by_noncyclic_cert": true,
+          "corrupted_path_start_mismatch": 0.04999999999999999,
+          "invalid_trace_slabs_rejected": true
+        },
+        "id": "D12_M16_fourier_volterra_noncyclic_cert",
+        "independent_python_oracle": {
+          "fft_vs_direct_linf": 8.673617379884035e-19,
+          "id": "O12_D12_M16_fourier_leaf_and_fft_parity",
+          "invariant_leaf_defect_from_9_16": 5.47950573803746e-12,
+          "invariant_leaf_val": 0.5624999999945205,
+          "ok": true
+        },
+        "metrics": {
+          "fft_forward_2d": 120,
+          "fft_inverse_2d": 48,
+          "fft_rhs_calls": 24,
+          "fft_vs_direct_linf_err": 8.673617379884035e-19,
+          "invariant_leaf_defect": 5.47950573803746e-12,
+          "invariant_leaf_exact": 0.5625,
+          "invariant_leaf_value": 0.5624999999945205,
+          "physical_error_bound": 9.910720376048948e-10
+        },
+        "modules": [
+          "M16"
+        ],
+        "native_consumer_ok": true,
+        "notes": "Fourier-Volterra FFT predictor vs direct noncyclic convolution verified by independent directed-interval certificate and exact invariant leaf |a|^2+2|b|^2=9/16; conjugation-order and corrupted-path faults caught.",
+        "oracle_ok": true,
+        "status": "PASS"
+      },
+      {
+        "ablation": {
+          "mass_fast_factorizations": 13,
+          "mass_fast_steps": 13,
+          "row_scaled_steps": 13,
+          "seq_dense_factorizations": 13,
+          "seq_dense_steps": 13
+        },
+        "ablation_ok": true,
+        "fault_injection_ok": true,
+        "faults": {
+          "inconsistent_ic_detected": true,
+          "inconsistent_ic_initial_defect": 4.4,
+          "mass_fast_events_typed_unsupported": true,
+          "zero_algebraic_pencil_row_refused": true
+        },
+        "id": "D13_M18_dae_mass_constrained",
+        "independent_python_oracle": {
+          "algebraic_manifold_defect": 2.7755575615628914e-17,
+          "dae_fast_vs_reduced_expm_linf": 2.2712942637781453e-12,
+          "dae_seq_vs_reduced_expm_linf": 2.2712942637781453e-12,
+          "id": "O13_D13_M18_dae_expm_and_singular_mass_proof",
+          "ok": true,
+          "singular_mass_det": 0.0,
+          "singular_mass_rank": 1
+        },
+        "metrics": {
+          "algebraic_constraint_residual": 2.7755575615628914e-17,
+          "dae_vs_reduced_ode_linf_err": 5.710987238671805e-13,
+          "fast_vs_seq_dae_linf_err": 0.0,
+          "identity_mass_limit_linf_err": 0.0,
+          "polynomial_events_feature_compiled_in_default_rlib": false,
+          "row_scaled_2p20_vs_unscaled_err": 0.0
+        },
+        "modules": [
+          "M18"
+        ],
+        "native_consumer_ok": true,
+        "notes": "Semi-explicit index-1 DAE verified via solve_mass_fast, sequential dense, Candidate B row scaling, and identity-mass limit; inconsistent IC, zero pencil row, and events refusal caught; polynomial-events feature gate honestly noted off in default rlibs.",
+        "oracle_ok": true,
+        "status": "PASS"
+      },
+      {
+        "ablation": {
+          "primal_replay_guided_accepted": true,
+          "primal_replay_guided_solves": 1,
+          "sep_pc_gmres_jvp_calls": 72,
+          "shifted_adj_fourier_transpose_iters": 0,
+          "shifted_adj_identity_iters": 2,
+          "unpc_gmres_jvp_calls": 423
+        },
+        "ablation_ok": true,
+        "fault_injection_ok": true,
+        "faults": {
+          "corrupted_endpoint_goal_interval": [
+            -0.3119194717063159,
+            -0.0005805282936841571
+          ],
+          "corrupted_primal_endpoint_flagged": true,
+          "impossible_goal_budget_rejected": true,
+          "separable_dim_mismatch_rejected": true,
+          "sphere_euclid_fault_detected": true,
+          "sphere_unweighted_euclid_defect": 14.715688645355861
+        },
+        "id": "D14_M19_M20_M21_spatial_sbp_sphere_separable_adjoint",
+        "independent_python_oracle": {
+          "id": "O14_D14_M19_M20_M21_spatial_eigenvalue_and_sphere_measure",
+          "imex_2d_vs_exact_sample_linf": 2.40936567363903e-08,
+          "lam_2d_exact_diff": 0.0,
+          "ok": true,
+          "sphere_unweighted_euclidean_asymmetry_defect": 14.715688645355861,
+          "sphere_weighted_symmetry_defect": 1.4432899320127035e-15
+        },
+        "metrics": {
+          "adjoint_certified_goal_interval": [
+            -0.155669471706315,
+            0.15566947170631498
+          ],
+          "adjoint_goal_enclosed": true,
+          "adjoint_true_goal_diff": -8.782037597132586e-18,
+          "cartesian_r1_cont_err": 0.006269752895763758,
+          "cartesian_sbp4_cont_err": 0.000127809478479457,
+          "conservative_remap_mass_err": 0.0,
+          "conservative_remap_max_rel_defect": 0.0,
+          "imex_separable_2d_linf_err": 2.4093656958434906e-08,
+          "mf_separable_pc_linf_err": 3.397637726720859e-11,
+          "primal_replay_guided_accepted": true,
+          "primal_replay_guided_replays": 0,
+          "shifted_adjoint_id_vs_ft_diff": 2.168404344971009e-19,
+          "sphere_fv4_mass_flux_sum": 4.579669976578771e-16,
+          "sphere_r1_mass_flux_sum": 1.8041124150158794e-16,
+          "sphere_weighted_adjoint_defect": 1.4432899320127035e-15
+        },
+        "modules": [
+          "M19",
+          "M20",
+          "M21"
+        ],
+        "native_consumer_ok": true,
+        "notes": "Cartesian r1/SBP4, Sphere FV r1/FV4, ConservativeRemap, SeparableImexLinear, SeparablePreconditioner GMRES ablation, SpatialAdjointWorkspace, ShiftedAdjointWorkspace, and SpatialPrimalReplayWorkspace verified with sphere measure-transpose check and fault injections.",
+        "oracle_ok": true,
+        "status": "PASS"
+      }
+    ],
+    "failed": 0,
+    "passed": 14,
+    "total": 14
+  },
+  "title": "Structure: Mathematical & Structural Transforms and missing_bridge Resolution"
+}

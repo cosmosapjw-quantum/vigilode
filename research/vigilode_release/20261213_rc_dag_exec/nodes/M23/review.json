@@ -1,0 +1,32 @@
+{
+  "findings": [
+    {
+      "detail": "In crates/vigilode/src/routing_a1.rs (L433-L440, L686-L688), A1FillFeature::ActualSymbolic feeds live Instant::now() wall-clock symbolic_setup_ns directly into A1CostModel::evaluate. On a knife-edge 32x16 5-point Dirichlet stencil at margin=0.05, warm vs cold symbolic setup jitter flipped abstention (abstained=true on probe=none vs false on probe=one_reusable_stage), whereas A1FillFeature::Separator is strictly host-timing-independent and cleanly differentiates all three margins {0.05, 0.15, 0.25}.",
+      "id": "INFO-M23-A1-ACTUAL-SYMBOLIC-WALLCLOCK-SENSITIVITY",
+      "severity": "LOW"
+    },
+    {
+      "detail": "All 16 A2 factorial combinations execute natively with live error < 2.6e-11 (nonseparable) and < 1.4e-15 (separable) via SparseLuStageClient, PreparedSparseCache, VerifiedCurrentSparseClient, SeparableStages, and Rodas5pMfFastWorkspace::probe_stage0_reusable. However, A2CandidatePolicy in routing_a2.rs only exposes 2/16 combinations directly (cand1_symreuse_sep, cand2_symreuse_sep_stage0probe); the remaining 14/16 are recorded as composed_native_primitives_router_unbound so API-surface gaps remain visible.",
+      "id": "INFO-M23-A2-ROUTER-SURFACE-VS-NATIVE-PRIMITIVES",
+      "severity": "NONE"
+    },
+    {
+      "detail": "crates/vigilode-hybrid/Cargo.toml declares rust-version = \"1.99.0\" while the host toolchain is rustc 1.94.1, which blocks `cargo` MSRV checks unless --ignore-rust-version or rustc >= 1.99.0 is used. Direct `rustc 1.94.1 --edition=2024 --cfg feature=\"native\"` compiles vigilode-hybrid cleanly with zero warnings against the workspace measurement rlibs, and all 16 live solve_trajectory runs (including 32 vigilode_coupled root_receipts proving the [M14, M24] bridge) agree with baseline Rodas5p within certified radii (max L_inf <= 8.66e-9). Companion-crate certificates remain strictly non-extensible to arbitrary meshes, PDEs, or DAE mass matrices.",
+      "id": "INFO-M23-HYBRID-MSRV-METADATA-MISMATCH",
+      "severity": "LOW"
+    },
+    {
+      "detail": "Default workspace rlibs do not enable #[cfg(feature = \"polynomial-events\")] (Direction::Touch, solve_polynomial_event, retro_hybrid_reset). Live probes confirm the documented limitation that opaque sign-change event detection misses strict even-multiplicity tangent touches (0 detections at t=pi) and coarse 2-subdivision scanning misses tight near-grazing double roots (eps=1e-4), whereas derivative-zero monitoring locates the tangent touch to 4.60e-13 and EventTransactionPolicy(subdivisions=64, max_step=0.05) resolves both double-root crossings to 1.42e-12. Endpoint-preserving dense interior corruption is cleanly rejected by certify_affine_scalar_segment (UniqueCrossing -> Unresolved) and midpoint ODE defect (482.5 vs 2.05e-7).",
+      "id": "INFO-M23-OPAQUE-GRAZING-AND-FEATURE-GATED-POLY-EVENTS",
+      "severity": "NONE"
+    },
+    {
+      "detail": "All 1,035 M23-owned masks reconcile to 0 PENDING (4 NATIVE_TESTED, 515 TYPE_REJECTED, 516 UNBOUND) and all 81 parameterized FrgImexPencilTx recipes remain honestly UNBOUND (routing_a3.rs L1874/L1904 hardcodes ChamberMarginCertificate 0.35/0.50, 0.05) alongside a live hardcoded anchor run. No G0 claim, timing speedup claim, or production default change is made; 0.3.0-exp.2 remains HOLD with OQ-6 LOCKED.",
+      "id": "INFO-M23-FRG-IMEX-81-AND-1035-MASK-CLOSURE",
+      "severity": "NONE"
+    }
+  ],
+  "node": "M23",
+  "schema": "vigilode.rc.dag_exec.review.v1",
+  "verdict": "PASS_DEVELOPMENT_NODE"
+}

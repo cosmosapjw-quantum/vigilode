@@ -1,0 +1,34 @@
+{
+  "artifact_sha256": "5b3b665114be664d8f81f086ec380d2639505a4e0c7caa3a95f83c789a65eb5e",
+  "commands": [
+    "bash research/vigilode_release/20261213_rc_dag_exec/harness/rustc_link.sh research/vigilode_release/20261213_rc_dag_exec/nodes/M22/m22_structure_probe.rs /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M22/m22_structure_probe",
+    "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M22/m22_structure_probe > /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M22/m22_probe_run1.json",
+    "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M22/m22_structure_probe > /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M22/m22_probe_run2.json",
+    "python3 research/vigilode_release/20261213_rc_dag_exec/nodes/M22/analyze_m22.py --wt /home/cosmosapjw/worktrees/vigilode-rc-dag-exec-20261213 --probe-run1 /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M22/m22_probe_run1.json --probe-run2 /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M22/m22_probe_run2.json --out-dir /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M22/run1",
+    "python3 research/vigilode_release/20261213_rc_dag_exec/nodes/M22/analyze_m22.py --wt /home/cosmosapjw/worktrees/vigilode-rc-dag-exec-20261213 --probe-run1 /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M22/m22_probe_run1.json --probe-run2 /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M22/m22_probe_run2.json --out-dir /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M22/run2",
+    "python3 research/vigilode_release/20261213_rc_dag_exec/nodes/M22/analyze_m22.py --wt /home/cosmosapjw/worktrees/vigilode-rc-dag-exec-20261213 --probe-run1 /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M22/m22_probe_run1.json --probe-run2 /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M22/m22_probe_run2.json --out-dir research/vigilode_release/20261213_rc_dag_exec/nodes/M22"
+  ],
+  "external_run_dir": "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M22",
+  "input_digests": {
+    "research/vigilode_evolution/20261204/design/MODULE_CONSUMER_ABLATION_MAP.md": "9baeb664de46cece61d03e352f13e0c52236e3ea14a88e975970a2250fc6e8db",
+    "research/vigilode_release/20261213_rc_dag_exec/harness/rustc_link.sh": "9e3bb2e357686dfba8edbeb53650ae6a00446bf63bd6c4b0dd78b55ed38d4fd1",
+    "research/vigilode_release/20261213_rc_dag_exec/nodes/M00/bindings.json": "ccfb40fa7e3cde7a58c257e3c8026ca4f9451d940806586b18d6b889e6adeecc",
+    "research/vigilode_release/20261213_rc_dag_exec/nodes/M10/masks_7315_shards.jsonl.gz": "cafe26eb9f683189f5fe45123617de12a599cba58411b6f0d4028e860eabb7e1",
+    "research/vigilode_release/20261213_rc_dag_exec/nodes/M10/universe.json": "810eae8cd2446b3b1c4724641e205bc3551f07b7f65f9f86a1acca6c741b8593",
+    "research/vigilode_release/20261213_rc_production_dag/INPUTS.sha256": "41a511ea593a54c1c85378a304acdf60dbebec11cbe9aa3dc29e85739acf5d89",
+    "research/vigilode_release/20261213_rc_production_dag/MATHHARNESS_KO.md": "27950e1edb9f60315f448b2b3191435f82b1e80795c50188753654c9f9077a19"
+  },
+  "log_digests": {
+    "analyze_m22.py": "9473beef14b61e92b04932d0063acc183c5ded8977f2342af64ec71f9a1eed79",
+    "m22_masks_5140_classified.jsonl.gz": "f00ed1893566ce5e8c41f64b158cda9ebf409e1b0b66866ea93fc507c03687d3",
+    "m22_probe_run1.json": "70f6ae4f2e905c2e1053b05b97f488dc6add0611acb01719710a87f5d6f72d49",
+    "m22_probe_run2.json": "70f6ae4f2e905c2e1053b05b97f488dc6add0611acb01719710a87f5d6f72d49",
+    "m22_structure_probe.rs": "3db65bffc0eefa89b67352c11306115394d9c99cbbe69206445e6b413e338a30",
+    "run1_masks_5140.jsonl.gz": "f00ed1893566ce5e8c41f64b158cda9ebf409e1b0b66866ea93fc507c03687d3",
+    "run1_structure.json": "5b3b665114be664d8f81f086ec380d2639505a4e0c7caa3a95f83c789a65eb5e",
+    "run2_masks_5140.jsonl.gz": "f00ed1893566ce5e8c41f64b158cda9ebf409e1b0b66866ea93fc507c03687d3",
+    "run2_structure.json": "5b3b665114be664d8f81f086ec380d2639505a4e0c7caa3a95f83c789a65eb5e"
+  },
+  "node": "M22",
+  "schema": "vigilode.rc.dag_exec.raw_manifest.v1"
+}

@@ -1,0 +1,42 @@
+{
+  "artifact_sha256": "12a2913d9451a7087a4c592a2f765e76961d2e618b60febf0b795292d4d53dcb",
+  "commands": [
+    "rustc --edition=2024 --crate-name vigilode_hybrid --crate-type=lib --cfg 'feature=\"native\"' -C opt-level=3 -C panic=abort -L dependency=$EXEC_ROOT/target_shared/measurement/deps <rlib_flags> crates/vigilode-hybrid/src/lib.rs -o $RUN/libvigilode_hybrid.rlib",
+    "rustc --edition=2024 -C opt-level=3 -C panic=abort -L dependency=$EXEC_ROOT/target_shared/measurement/deps -L dependency=$RUN <rlib_flags> --extern vigilode_hybrid=$RUN/libvigilode_hybrid.rlib research/vigilode_release/20261213_rc_dag_exec/nodes/M23/m23_output_probe.rs -o $RUN/m23_output_probe",
+    "$RUN/m23_output_probe > $RUN/m23_probe_run1.json",
+    "$RUN/m23_output_probe > $RUN/m23_probe_run2.json",
+    "PYTHONDONTWRITEBYTECODE=1 python3 -B research/vigilode_release/20261213_rc_dag_exec/nodes/M23/analyze_m23.py --wt $WT --run-dir $RUN --out-dir $OUT"
+  ],
+  "external_run_dir": "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M23",
+  "input_digests": {
+    "crates/vigilode-hybrid/Cargo.toml": "93df84e8d08da5db74af36a819664b0a5249fc98bb0cd6497ce188f058e2c31a",
+    "crates/vigilode-hybrid/src/kernel.rs": "437fb61cde672d0f8325a6a6ff1f1cde5fe944509350153aa30dfe16521ef626",
+    "crates/vigilode-hybrid/src/lib.rs": "c1617b222623a13f6b7e9a7503db3f213cb449d848f96e90d1f4bff7307e37b7",
+    "crates/vigilode-hybrid/src/model.rs": "c77c3d8415632a5216a815265bdb60835139d17207c1afda2d4dc4ed62f44a67",
+    "crates/vigilode-hybrid/src/native.rs": "46673ce59e6cd7da2ef379c59158d4db97c39b2684e82355dbc56f25a898bcbe",
+    "crates/vigilode/src/routing_a1.rs": "2e08efc0a180dd44e0e962a5a391ad1aa7aed65291460201aa8c09541a4945cf",
+    "crates/vigilode/src/routing_a2.rs": "b8a5910d6a5401565fdf7882d874c836822d12a4f376ab4ef3a141d5437b6c24",
+    "crates/vigilode/src/routing_a3.rs": "18fa91fd4086bc74b112c0d931aa3d7c941dbbcd444a81bb1187305243e25195",
+    "research/vigilode_release/20261213_rc_dag_exec/nodes/M00/bindings.json": "ccfb40fa7e3cde7a58c257e3c8026ca4f9451d940806586b18d6b889e6adeecc",
+    "research/vigilode_release/20261213_rc_dag_exec/nodes/M10/grammar_2823_shards.jsonl.gz": "45a056ddb1ff0b094442a2768d246c80fa946a000f719b615661043afc62ff5c",
+    "research/vigilode_release/20261213_rc_dag_exec/nodes/M10/masks_7315_shards.jsonl.gz": "cafe26eb9f683189f5fe45123617de12a599cba58411b6f0d4028e860eabb7e1",
+    "research/vigilode_release/20261213_rc_dag_exec/nodes/M10/universe.json": "810eae8cd2446b3b1c4724641e205bc3551f07b7f65f9f86a1acca6c741b8593",
+    "research/vigilode_release/20261213_rc_production_dag/INPUTS.sha256": "41a511ea593a54c1c85378a304acdf60dbebec11cbe9aa3dc29e85739acf5d89",
+    "tools/mathharness_vigilode/MUTATION_GRAMMARS.json": "9c78d7912a938e9f89e33b525e087ef37925123b8c88f09eaa3a2061cba19e39"
+  },
+  "log_digests": {
+    "analyze_m23.py": "e34966c56f6a1dc1549b67e73b48d757ebece557f680e9865a61d0981d3a45c4",
+    "libvigilode_hybrid.rlib": "7da068bc134a3dcf860c263f8ae3e45fe28d37831f00a9a2e3d231668f6c0d84",
+    "m23_masks_1035_classified.jsonl.gz": "32fa8a0e836d5cd005b77b065a83e752c330e7b1328f9d3e67bde85351d7ffe6",
+    "m23_masks_1035_classified_raw_jsonl": "72bfe8f5d37b433665d19d47eeda71128bef87e3605770db0df4e3ccb42b9198",
+    "m23_output_probe.rs": "c8f66ea9a74ce165923e1deaf70ae3b6d2f22575b7f864cd2577fb2d1c9cf203",
+    "m23_output_probe_bin": "9a1c539b9ed55f2b7a8de88d2572ab4dfdd92937433b0bd22c5f2b9b9d130919",
+    "m23_probe_run1.json": "e357ca237783810811157301f9a90fb6a46e1cd7f6855abb9fc8e20f81de8b9c",
+    "m23_probe_run2.json": "102450e419a4013f478ac75bf05223decf3a232ce7598548c85c42e73a87dd8c",
+    "output.json": "12a2913d9451a7087a4c592a2f765e76961d2e618b60febf0b795292d4d53dcb",
+    "review.json": "a8a0e2625f54cdf8104f1349816d3aacd754e7e3b06eb1612b906effa8186cdf",
+    "validation.json": "3d8683ff043d64579660bf52ae16772087fefdfc811fcfa02fce0ca091ccde4f"
+  },
+  "node": "M23",
+  "schema": "vigilode.rc.dag_exec.raw_manifest.v1"
+}

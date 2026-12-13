@@ -1,0 +1,51 @@
+{
+  "artifact_sha256": "881f8437ae58d6fe6992cec4d71188c371c101f24318f303eb8e66bd599dfa71",
+  "commands": [
+    "bash research/vigilode_release/20261213_rc_dag_exec/harness/rustc_link.sh research/vigilode_release/20261213_rc_dag_exec/nodes/M21/m21_krylov_grammar.rs /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M21/m21_krylov_grammar",
+    "bash research/vigilode_release/20261213_rc_dag_exec/harness/rustc_link.sh research/vigilode_release/20261213_rc_dag_exec/nodes/M21/m21_candidate_falsify.rs /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M21/m21_candidate_falsify",
+    "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M21/m21_candidate_falsify > /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M21/m21_falsify_run1.json",
+    "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M21/m21_candidate_falsify > /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M21/m21_falsify_run2.json",
+    "bash research/vigilode_release/20261213_rc_dag_exec/harness/rustc_link.sh research/vigilode_release/20261213_rc_dag_exec/nodes/M21/m21_timing_bench.rs /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M21/m21_timing_bench",
+    "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M21/m21_timing_bench --check --out /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M21/m21_timing_bench_check1.json",
+    "bash research/vigilode_release/20261213_rc_dag_exec/harness/rustc_link.sh research/vigilode_release/20261213_rc_dag_exec/nodes/M21/m21_mask_verifier.rs /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M21/m21_mask_verifier",
+    "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M21/m21_mask_verifier > /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M21/m21_mask_verify1.json",
+    "taskset -c 8 /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M21/m21_timing_bench --timing-cpu8 --blocks 6 --out /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M21/m21_cpu8_timing.json",
+    "python3 -B /home/cosmosapjw/worktrees/vigilode-rc-dag-exec-20261213/research/vigilode_release/20261213_rc_dag_exec/nodes/M21/finalize_m21_with_timing.py --timing-json /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M21/m21_cpu8_timing.json"
+  ],
+  "external_run_dir": "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M21",
+  "input_digests": {
+    "research/vigilode_release/20261213_rc_dag_exec/nodes/M10/grammar_2823_shards.jsonl.gz": "45a056ddb1ff0b094442a2768d246c80fa946a000f719b615661043afc62ff5c",
+    "research/vigilode_release/20261213_rc_dag_exec/nodes/M10/masks_7315_shards.jsonl.gz": "cafe26eb9f683189f5fe45123617de12a599cba58411b6f0d4028e860eabb7e1",
+    "research/vigilode_release/20261213_rc_dag_exec/nodes/M10/universe.json": "810eae8cd2446b3b1c4724641e205bc3551f07b7f65f9f86a1acca6c741b8593",
+    "research/vigilode_release/20261213_rc_production_dag/DIAGNOSTIC.json": "e9e6430e8f8d82a7d5001054cc450760443c263af3927891436cc75265c1e5e7",
+    "research/vigilode_release/20261213_rc_production_dag/native.rs": "3e0cf7ac83d9e0b5d98c22a929f831f0cb79a972f01d3f51d1a79df436987227",
+    "research/vigilode_release/20261213_rc_production_dag/raw/interaction.jsonl.gz": "fd4cb327931cf8bde33e15660ec8dce82205b771c00dfc246c01f7565a1ae93f",
+    "research/vigilode_release/20261213_rc_production_dag/raw/native.jsonl.gz": "f1672e1081d08c5867f92adc85e6c1b9dba519e3c5c32df71ee9c95aad31b555",
+    "research/vigilode_release/20261213_rc_production_dag/raw/physical.jsonl.gz": "6b83412d843ea155fa4cdccd04ae328db2a8a7c49574c973e6117858c7234efa",
+    "tools/mathharness_vigilode/MUTATION_GRAMMARS.json": "9c78d7912a938e9f89e33b525e087ef37925123b8c88f09eaa3a2061cba19e39"
+  },
+  "log_digests": {
+    "finalize_m21_with_timing.py": "fee914cda6d8c6e5f7baa16482654c700f2ab635122385040f1664f45ecca346",
+    "m21_candidate_falsify.rs": "cecbfe364e611cac836d5fc1439a28f89736411b6b96c5f26707defc212a54f4",
+    "m21_candidate_falsify_bin": "895a3aff1cb0642779ca093b30229b409a4347d997c9ee811937637a8d9562e2",
+    "m21_cpu8_timing.json": "0317c1329da93215a20e32cc58e5c314feb199975359383dbf5dfc9fc02f7f02",
+    "m21_falsify_run1.json": "4fef85df121752c065929a33a0a4e5c090e08dd44b8b74e996ef822075f3242a",
+    "m21_falsify_run2.json": "4fef85df121752c065929a33a0a4e5c090e08dd44b8b74e996ef822075f3242a",
+    "m21_grammar_results.jsonl.gz": "48570b8d4246010cb0a76bab430cd57a1468cba33cf138665bd6c9b4bec61a6e",
+    "m21_grammar_summary.json": "cfd7cf1e091f826a54e429a236f738f8138cd0acae9e70a007bffa3b9d7b9750",
+    "m21_krylov_grammar.rs": "dbce7f0dacb07c61f15807a6ba5d557e9c7e87d4c86328ec49d34a69d352c9ac",
+    "m21_krylov_grammar_bin": "eabaadb07622f220d2221382abc6c542ad825fd233843e37147946b6e79ad3af",
+    "m21_mask_verifier.rs": "5cbecd7ac4a8a42cb9933e13d9e57c304ffe299d3a3f051a913279d5a9ad9923",
+    "m21_mask_verifier_bin": "0bd85d88afcf362be6ee5b290cd129a0abf1eecd72dcfb76c7826325c6103f2e",
+    "m21_mask_verify1.json": "fe6a6db5de5c17cae5dfc25ab3334924d33c91b7a4bc5df02712645811fc28d2",
+    "m21_mask_verify2.json": "fe6a6db5de5c17cae5dfc25ab3334924d33c91b7a4bc5df02712645811fc28d2",
+    "m21_masks_560_classified.jsonl.gz": "f71b184e088dc05a2d72d665cbf9018fb6e5c80a5c37baa300324087bcde24e9",
+    "m21_masks_560_summary.json": "7659bb13df82a9bed49693bd022f5ad906145da04116dd27f648e5d9f2cae2b9",
+    "m21_timing_bench.rs": "e367c9e3799ce9fa82fdeb721d85b1fa1056503173f47658bfaa7c4d32575361",
+    "m21_timing_bench_bin": "a863438cdd3eed11058af0c4c4986bed8edcee97d16f67b065580e04d942c0e5",
+    "m21_timing_bench_check1.json": "a91df290019168f8badc9cf4f1b25f24eb633e0dde2ced450f9145a73384cda2",
+    "m21_timing_bench_check2.json": "a91df290019168f8badc9cf4f1b25f24eb633e0dde2ced450f9145a73384cda2"
+  },
+  "node": "M21",
+  "schema": "vigilode.rc.dag_exec.raw_manifest.v1"
+}

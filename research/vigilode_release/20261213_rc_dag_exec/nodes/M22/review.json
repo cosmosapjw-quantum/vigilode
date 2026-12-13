@@ -1,0 +1,32 @@
+{
+  "findings": [
+    {
+      "detail": "All 14 structured mathematical domains (M05..M16, M18..M21) passed native consumer execution, live ablation, negative-control fault injection, and independent Python numerical/algebraic oracle cross-checks (scipy.linalg.expm, scipy.integrate.solve_ivp Radau/DOP853, numpy.linalg.solve, exact companion-matrix power-sum traces, and exact backward causal propagation) with bitwise-identical output across repeated runs.",
+      "id": "INFO-M22-14-DOMAINS-VERIFIED",
+      "severity": "NONE"
+    },
+    {
+      "detail": "Prebuilt measurement rlibs enable `research-gates` (N01 source ownership) and include `rodas5p_integrators::source_owned_graph_schur::GraphSchurStageClient`, but keep `retro-dictionary` (M15), `polynomial-events` (M17/M18 `dae_evolution`/`retro_dae_init`), and `structured` (vigilode facade `graph_schur`) feature-gated OFF. M22 never fabricates execution credit for disabled features; in particular, all 8 `dae_mol` PENDING masks requiring M11 were honestly resolved to UNBOUND because `VerifiedContinuousProblem` binds only identity-mass models (`Pr101Model`, `BoundCollectiveProblem`) and `dae_evolution` is uncompiled without `MolOperator` wiring.",
+      "id": "INFO-M22-FEATURE-GATE-AND-DAE-M11-HONESTY",
+      "severity": "NONE"
+    },
+    {
+      "detail": "Among the 18 non-[M14,M24] `missing_bridge` pairs (excluding M23-owned [M14,M24]), 4 M22-owned compatible pairs ([M13,M14], [M15,M19], [M15,M20], [M15,M21]) were genuinely implemented and verified natively (promoted UNBOUND -> NATIVE_TESTED); 4 M22-owned M16 pairs ([M13,M16], [M16,M19..M21]) honestly remain UNBOUND because `FourierModel` is hard-sealed to the 2-mode resonant invariant leaf |a|^2 + 2|b|^2 = 9/16 (violated by dissipative diffusion); 3 M20-owned singular-mass pairs ([M07,M18], [M08,M18], [M16,M18]) are confirmed TYPE_REJECTED with concrete det(diag(1,0))=0 native+Python counterexamples; and 7 M23-owned hybrid pairs remain 3 TYPE_REJECTED ([M19..M21,M24]) and 4 UNBOUND ([M06..M08,M16,M24]).",
+      "id": "INFO-M22-MISSING-BRIDGE-18-RESOLUTION",
+      "severity": "NONE"
+    },
+    {
+      "detail": "Two subtle mathematical/API conventions were explicitly verified and preserved in both Rust and Python oracles: (1) `guarded_polynomial_action` evaluates sum_{k=0}^4 phi_k(hA) w_k (`dense_phi_combination`, error 8.33e-17 vs augmented `scipy.linalg.expm`) whereas `dense_fused_phi_action` evaluates sum_{k=0}^4 h^k phi_k(hA) w_k (error 1.11e-16 vs augmented `expm`); (2) `retro_temporal` CRT certifies discrete matrix recurrences only (error 2.22e-16) and is strictly separated from continuous IVP certification in `retro_green` (error 1.11e-16); (3) on the sphere FV Laplacian, area-weighted adjoint symmetry holds to 1.44e-15 while unweighted Euclidean inner products break symmetry by 14.72 on asymmetric polar-vs-equatorial fields.",
+      "id": "INFO-M22-MATHEMATICAL-CONVENTIONS-VERIFIED",
+      "severity": "NONE"
+    },
+    {
+      "detail": "All 5,140 M22-owned masks are classified in `m22_masks_5140_classified.jsonl.gz` with 0 PENDING (66 NATIVE_TESTED, 5,074 UNBOUND, 0 TYPE_REJECTED). All 608 frozen files in INPUTS.sha256 remain untouched, OQ-6 holdout/confirmatory paths were never accessed, no production default was altered, and `0.3.0-exp.2` remains on HOLD with zero G0 or wall-clock speedup claim.",
+      "id": "INFO-M22-5140-MASKS-AND-GOVERNANCE-HOLD",
+      "severity": "NONE"
+    }
+  ],
+  "node": "M22",
+  "schema": "vigilode.rc.dag_exec.review.v1",
+  "verdict": "PASS_DEVELOPMENT_NODE"
+}

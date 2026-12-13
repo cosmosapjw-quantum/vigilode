@@ -1,0 +1,32 @@
+{
+  "findings": [
+    {
+      "detail": "Candidate 002a8c19885fa278c9704eef67e836e16d5e2f89a4609cd4f12e1861c5f94fed (restart=16, poly_degree=4, exact_exit=true, three_quarters_diagonal) is STRICTLY DOMINATED on BOTH JVP and PC calls (for ALL alpha = c_PC/c_JVP >= 0) across 7 stress regimes: convection-diffusion 64 (Axis 2b), oscillatory stiff 32 (Axis 3), abrupt time-varying A(t) (Axis 4b), Brusselator 32 (Axis 5a), van der Pol 24 (Axis 5b), Robertson 24 (Axis 5c), and hard restart stress 64 (Axis 8b, 36 restarts). Root causes: (i) stationary Neumann polynomial degree 4 stalls vs Krylov on nonnormal/oscillatory/stale-PC spectra; (ii) StagePreconditioner::prepare(shift) receives only shift (not (t, y)), so static diagonal PC goes stale under A(t) and nonlinear Jacobian drift; (iii) restart=16 truncates Krylov progress on large coupled spectra. Candidate MUST remain diagnostic-only HOLD.",
+      "id": "FALSIFY-M21-CAND-002A8C19-NONNORMAL-OSC-NONLINEAR-RESTART",
+      "severity": "MAJOR_FOR_CANDIDATE_PROMOTION_NONE_FOR_NODE"
+    },
+    {
+      "detail": "Raw JVP minimization is NOT a valid wall-time proxy. Even on the 24D dev systems where 002a8c19 was chosen (Axis 6), its JVP saving over frg_default (12 / 17 JVPs) incurs +23 PC calls, yielding crossover alpha* = Delta_JVP/Delta_PC = 0.5217 (s=0) and 0.7391 (s=16) (and alpha* = 0.2643 / 0.2676 vs pc_off). As dimension grows n=24->256 (Axis 1), alpha* vs frg_default collapses 0.896 -> 0.151 and vs poly_degree_1 collapses 0.469 -> 0.101. Any non-trivial preconditioner (alpha >= 0.5) makes 002a8c19 slower than pc_off / poly_degree_1 / frg_default.",
+      "id": "FALSIFY-M21-PC-JVP-CROSSOVER-ALPHA-STAR",
+      "severity": "INFO"
+    },
+    {
+      "detail": "Ablation isolates two genuinely robust wins: (1) CurrentWProjection (within-attempt common-W reuse) strictly dominates projection_off on BOTH JVP and PC across 100% of 12 axes and preserves exact bitwise cross-operator invalidation; (2) G1 physical-coordinate GMRES with retained physical basis cuts PC applications by 31.2-31.4% at identical JVP vs right-coordinate GMRES without retained basis.",
+      "id": "POSITIVE-M21-PROJECTION-AND-PHYSICAL-BASIS",
+      "severity": "NONE"
+    },
+    {
+      "detail": "Exact activation inequality derived from frg_stage_threshold (rodas5p_matrix_free_fast.rs L111-122): stage_safety is 100% unread when transpose_adaptive_tol=false, and activates under transpose_adaptive_tol=true iff outer_stage_tol < eff_rtol*||rhs||_2 (||rhs||_2/||y||_2 > 2000*stage_safety for rtol<=8e-8), verified live on 32D stiff dynamics (4 distinct trajectories, 8.3x tighter peak error). All 7 arms enforce true physical residual ||W_phys u - b||_2 <= threshold (Axis 12), blocking 6.49x left-preconditioned residual masking.",
+      "id": "INFO-M21-STAGE-SAFETY-EXACT-ACTIVATION-AND-RESIDUAL-AUTHORITY",
+      "severity": "NONE"
+    },
+    {
+      "detail": "All 24 G1 (9 native, 15 unbound), 96 G3 (12 native, 84 unbound + 4 recycle=none ablations), 81 FrgImexPencilTx (81/81 native IMEX/pencil consumer verified; routing_a3.rs hardcoded thresholds explicitly flagged UNBOUND_HARDCODED_A3), 2,592 FrgCurrentW (1,440 projected, 0 conflicts), and 560 M21 masks (16 native, 544 unbound, 0 pending) are fully reconciled with zero fabricated passes. Serial CPU-8 Williams timing binary ($RUN/m21_timing_bench) passed zero-growth deterministic --check and awaits serial orchestrator execution + finalize_m21_with_timing.py merge.",
+      "id": "INFO-M21-GRAMMARS-MASKS-AND-DEFERRED-CPU8-TIMING",
+      "severity": "NONE"
+    }
+  ],
+  "node": "M21",
+  "schema": "vigilode.rc.dag_exec.review.v1",
+  "verdict": "PASS_DEVELOPMENT_NODE_CANDIDATE_002A8C19_FALSIFIED_FOR_DEFAULT"
+}

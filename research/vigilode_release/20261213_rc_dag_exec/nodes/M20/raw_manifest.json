@@ -1,0 +1,46 @@
+{
+  "artifact_sha256": "77d71687f6ab2e242e7d64e20332691369b112220c82af1bfa4cee259243c88a",
+  "commands": [
+    "PYTHONDONTWRITEBYTECODE=1 python3 -B research/vigilode_release/20261213_rc_dag_exec/nodes/M20/verify_order_trees.py --wt /home/cosmosapjw/worktrees/vigilode-rc-dag-exec-20261213 --out /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M20/order_trees_report.json",
+    "bash research/vigilode_release/20261213_rc_dag_exec/harness/rustc_link.sh research/vigilode_release/20261213_rc_dag_exec/nodes/M20/m20_order_probe.rs /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M20/m20_order_probe",
+    "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M20/m20_order_probe --dra3-out /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M20/dra3_756_traces.jsonl --report-out /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M20/m20_native_probe.json",
+    "PYTHONDONTWRITEBYTECODE=1 python3 -B research/vigilode_release/20261213_rc_dag_exec/nodes/M20/verify_order_trees.py --wt /home/cosmosapjw/worktrees/vigilode-rc-dag-exec-20261213 --out /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M20/order_trees_report.json --score-dra3 /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M20/dra3_756_traces.jsonl --dra3-out /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M20/dra3_756_scored.json",
+    "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/target_shared/measurement/examples/rdi_h1 --coefficients > /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M20/prebuilt_rdi_h1_coefficients.json",
+    "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/target_shared/measurement/examples/rdi_h1 --mutation-screen < rdi_5_cases.json > /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M20/prebuilt_rdi_h1_mutation_screen.json",
+    "rustfmt --edition 2024 --check crates/vigilode/tests/rc_dag_m20_order_contracts.rs",
+    "rustc --test --edition=2024 -D warnings -L dependency=/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/target_shared/debug/deps ... crates/vigilode/tests/rc_dag_m20_order_contracts.rs -o /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M20/rc_dag_m20_order_contracts_bin",
+    "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M20/rc_dag_m20_order_contracts_bin --nocapture",
+    "PYTHONDONTWRITEBYTECODE=1 python3 -B research/vigilode_release/20261213_rc_dag_exec/nodes/M20/build_m20_artifacts.py"
+  ],
+  "external_run_dir": "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M20",
+  "input_digests": {
+    "research/vigilode_release/20261213_rc_dag_exec/nodes/M10/grammar_2823_shards.jsonl.gz": "45a056ddb1ff0b094442a2768d246c80fa946a000f719b615661043afc62ff5c",
+    "research/vigilode_release/20261213_rc_dag_exec/nodes/M10/masks_7315_shards.jsonl.gz": "cafe26eb9f683189f5fe45123617de12a599cba58411b6f0d4028e860eabb7e1",
+    "research/vigilode_release/20261213_rc_dag_exec/nodes/M10/universe.json": "810eae8cd2446b3b1c4724641e205bc3551f07b7f65f9f86a1acca6c741b8593",
+    "research/vigilode_release/20261213_rc_production_dag/INPUTS.sha256": "41a511ea593a54c1c85378a304acdf60dbebec11cbe9aa3dc29e85739acf5d89",
+    "research/vigilode_release/20261213_rc_production_dag/REFINED.json": "7674a49cc5a53c148ef262e5930e8e69eddbaf681dfd1298a31a37b7caf45b95",
+    "research/vigilode_release/20261213_rc_production_dag/raw/coefficients.json": "d592deedc7fa81baa13d6f709eec69f388236b9bf27d547cb9708f20b8617ecf",
+    "research/vigilode_release/20261213_rc_production_dag/raw/g2.jsonl.gz": "6ad0b6d39a0fc763277c7a499a9272722167877e48c406a8e5206b4ccea4265e",
+    "research/vigilode_release/20261213_rc_production_dag/raw/native.jsonl.gz": "f1672e1081d08c5867f92adc85e6c1b9dba519e3c5c32df71ee9c95aad31b555",
+    "research/vigilode_release/20261213_rc_production_dag/raw/rdi.json": "00578cfa29d2f4bf1e6946fb34ad769cd096ebb551b5fe50de0049b45a61b01f",
+    "research/vigilode_release/20261213_rc_production_dag/raw/selection.json": "4e09911ac6ce31ae185f864a957d5ab4944cfc6d2faa864be98cb6231b0ed0ff"
+  },
+  "node": "M20",
+  "output_and_log_digests": {
+    "build_m20_artifacts.py": "b99926d26d526e010c79318676adfc028da2d3bc5a8d713ae4e54f1a4d681480",
+    "crates/vigilode/tests/rc_dag_m20_order_contracts.rs": "fc85f761e9589b0cedb48aadbf7db8473eb65173b6a0077a66decebba0d98385",
+    "dra3_756_scored.json": "4fbea98069a9e0b1fcad8e47d3b84b8683eda73fa6b979f34b8e6a8660f4f142",
+    "dra3_756_traces.jsonl": "ae80e0444b9e8b8340afe06a5cff3087bc4366b87db738544b3890dbf9669e89",
+    "m20_masks_580_classified.jsonl.gz": "3571721c68e3e3b4af6da69a9828465fce0ca776f98328118a0a4256f6eef8c4",
+    "m20_native_probe.json": "049a650518f05653eead1e63819f773a4130c3e924d48164137d78b3b0ef9c7d",
+    "m20_order_probe.rs": "b9bded04526e2a6eb5242824db7397c8e74b74ff7bfe931dc21fc5d32d2593a8",
+    "order_trees_report.json": "eb64d52b65ffb6cd2416964823cefb028f3367651038cb74ee2aa2a1f56e914d",
+    "prebuilt_rdi_h1_coefficients.json": "d592deedc7fa81baa13d6f709eec69f388236b9bf27d547cb9708f20b8617ecf",
+    "prebuilt_rdi_h1_mutation_screen.json": "4fa351110e6e16da60e8299ca17a3fc470e520e0021c9cc99783a9dfd7234d56",
+    "rc_dag_m20_order_contracts.log": "6049616345b59b0ad55d12c36ef74bce3170d4375f82eb94c075fde50332f451",
+    "verify_order_trees.py": "3c6aed602fb654667e48cf0cb1034bab22208d12becefbfe2cc35bd1a35a80e0"
+  },
+  "prebuilt_rdi_h1_binary": "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/target_shared/measurement/examples/rdi_h1",
+  "prebuilt_rdi_h1_sha256": "1b36bb81205f315951b4f02f567691e20d22fa9e5d215ec655d5c982cc48ed43",
+  "schema": "vigilode.rc.dag_exec.raw_manifest.v1"
+}
