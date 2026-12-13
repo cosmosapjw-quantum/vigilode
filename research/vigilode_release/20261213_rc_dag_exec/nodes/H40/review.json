@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "detail": "For linear-in-z multi-algebraic DAEs with inconsistent ICs, default InteriorError::WFilteredEnforce (and InteriorError::Enforce) cleanly refuses with 0 accepted steps, whereas explicitly disabling interior error control (InteriorError::Off) accepts step 1 via RODAS5P's stiffly accurate linear stage-1 projection (R(inf)=R_hat(inf)=0) and yields a step-1 midpoint dense violation (~0.177). Nonlinear-in-z inconsistent ICs refuse cleanly across all modes (end, off, wf). Documented as a scope boundary; no code change required.",
+      "id": "MINOR-H40-LINEAR-ALG-OFF",
+      "severity": "MINOR"
+    },
+    {
+      "detail": "Per worker isolation constraints (no Cargo lock acquisition), crates/vigilode/tests/rc_dag_h40_mass_safety_contracts.rs was formatted with rustfmt --edition 2024 and all 7 tests were compiled (-D warnings) and executed (7 passed, 0 failed) via a verbatim rustc standalone runner against the coherent workspace rlib map; orchestrator should run `cargo test --locked --offline -p vigilode --test rc_dag_h40_mass_safety_contracts` before committing and recording H40 in the ledger.",
+      "id": "INFO-H40-CARGO-ORCHESTRATOR-RUN",
+      "severity": "INFO"
+    }
+  ],
+  "node": "H40",
+  "schema": "vigilode.rc.dag_exec.review.v1",
+  "verdict": "PASS_DEVELOPMENT_NODE"
+}

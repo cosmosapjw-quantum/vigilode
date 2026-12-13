@@ -1,0 +1,320 @@
+{
+  "candidate_b_strictly_opt_in": true,
+  "discovered_scope_boundaries": [
+    {
+      "id": "MINOR-H40-LINEAR-ALG-OFF",
+      "severity": "MINOR_DOCUMENTED_LIMIT",
+      "summary": "Linear-in-z inconsistent algebraic ICs are refused with 0 steps under default InteriorError::WFilteredEnforce and InteriorError::Enforce, whereas explicitly disabling interior control (InteriorError::Off) allows RODAS5P R(inf)=R_hat(inf)=0 linear stage-1 projection and produces a step-1 midpoint interpolant jump (~0.177). Nonlinear-in-z inconsistent ICs are refused across all modes (end, off, wf)."
+    },
+    {
+      "id": "PRODUCER-PRIOR-UNDERFLOW-LIMIT",
+      "severity": "DOCUMENTED_EXACT_BOUNDARY",
+      "summary": "When user formulas underflow to exact binary64 0.0 before entering the solver (M=2^-1074, F=2^-1076=0.0 or F=2^-1075=0.0), Candidate A refuses via MassEntryUnderflow, post-callback Candidate B solves the represented 1*y'=0 -> y=0.0 strictly without hallucinating 0.25*h or 0.5*h, and only producer-side RowScalePlan::build_prescaled_problem recovers the mathematical solution."
+    },
+    {
+      "id": "IRREDUCIBLE-KAPPA-1E16-SAFE-REFUSAL",
+      "severity": "DOCUMENTED_EXACT_BOUNDARY",
+      "summary": "Irreducible SPD near-singular mass matrices with kappa_2(M) ~ 1e16 (actual 9.007e15) are safely refused 12/12 across all modes (end, off, wf) and both Candidate A and Candidate B with 0 false successes."
+    }
+  ],
+  "h40_negative_controls": {
+    "all_rejected": true,
+    "controls": {
+      "H40_NC1_producer_vanished_hallucination": true,
+      "H40_NC2_nonzero_steady_alloc_n256": true,
+      "H40_NC3_corrupted_state_caught_by_python_oracle": true,
+      "H40_NC4_default_route_silent_rescale": true
+    },
+    "total": 4
+  },
+  "h40_probe": {
+    "by_suite_classification": {
+      "algebraic_zero_hint": {
+        "accurate_recovery": 4,
+        "safe_refusal": 4,
+        "setup_refusal": 4
+      },
+      "dense_events_routing": {
+        "accurate_recovery": 1,
+        "accurate_unscaled": 3,
+        "capability_refusal": 3
+      },
+      "extreme_kappa": {
+        "accurate_recovery": 45,
+        "accurate_unscaled": 44,
+        "safe_refusal": 17
+      },
+      "large_mixed_optin_alloc": {
+        "accurate_recovery": 12,
+        "accurate_unscaled": 16,
+        "safe_refusal": 4
+      },
+      "multi_algebraic": {
+        "accurate_recovery": 18,
+        "accurate_unscaled": 9,
+        "safe_refusal": 30
+      },
+      "nonautonomous_ft": {
+        "accurate_recovery": 6,
+        "accurate_unscaled": 72,
+        "safe_refusal": 6
+      },
+      "producer_scaling_and_vanished": {
+        "accurate_recovery": 27,
+        "accurate_unscaled": 1,
+        "producer_prior_loss": 24,
+        "safe_refusal": 27
+      }
+    },
+    "false_successes": 0,
+    "max_python_independent_err_by_suite": {
+      "algebraic_zero_hint": 1.5543122344752192e-15,
+      "dense_events_routing": 5.921929613350585e-13,
+      "extreme_kappa": 9.556467691629322e-06,
+      "large_mixed_optin_alloc": 3.2751579226442118e-15,
+      "multi_algebraic": 2.8754776337791554e-13,
+      "nonautonomous_ft": 3.175903984242723e-12,
+      "producer_scaling_and_vanished": 1.0935696792557792e-14
+    },
+    "max_rust_end_err_by_suite": {
+      "algebraic_zero_hint": 1.942890293094024e-15,
+      "dense_events_routing": 1.5543122344752192e-15,
+      "extreme_kappa": 9.556467691629322e-06,
+      "large_mixed_optin_alloc": 3.2751579226442118e-15,
+      "multi_algebraic": 6.328271240363392e-15,
+      "nonautonomous_ft": 3.175903984242723e-12,
+      "producer_scaling_and_vanished": 1.0935696792557792e-14
+    },
+    "overall_classification": {
+      "accurate_recovery": 113,
+      "accurate_unscaled": 145,
+      "capability_refusal": 3,
+      "producer_prior_loss": 24,
+      "safe_refusal": 88,
+      "setup_refusal": 4
+    },
+    "steady_alloc_zero_verified": {
+      "steady_alloc_mixed_dense_diag_n180": {
+        "direct_alloc_bytes": 0,
+        "direct_alloc_requests": 0,
+        "mass_is_diagonal": false,
+        "n": 180,
+        "sampled_intervals": 10,
+        "steady_max_alloc_bytes": 0,
+        "steady_max_alloc_requests": 0
+      },
+      "steady_alloc_mixed_dense_diag_n256": {
+        "direct_alloc_bytes": 0,
+        "direct_alloc_requests": 0,
+        "mass_is_diagonal": false,
+        "n": 256,
+        "sampled_intervals": 10,
+        "steady_max_alloc_bytes": 0,
+        "steady_max_alloc_requests": 0
+      },
+      "steady_alloc_mixed_dense_diag_n64": {
+        "direct_alloc_bytes": 0,
+        "direct_alloc_requests": 0,
+        "mass_is_diagonal": false,
+        "n": 64,
+        "sampled_intervals": 11,
+        "steady_max_alloc_bytes": 0,
+        "steady_max_alloc_requests": 0
+      },
+      "steady_alloc_mixed_dense_diag_n65": {
+        "direct_alloc_bytes": 0,
+        "direct_alloc_requests": 0,
+        "mass_is_diagonal": false,
+        "n": 65,
+        "sampled_intervals": 11,
+        "steady_max_alloc_bytes": 0,
+        "steady_max_alloc_requests": 0
+      },
+      "steady_alloc_pure_diagonal_n180": {
+        "direct_alloc_bytes": 0,
+        "direct_alloc_requests": 0,
+        "mass_is_diagonal": true,
+        "n": 180,
+        "sampled_intervals": 10,
+        "steady_max_alloc_bytes": 0,
+        "steady_max_alloc_requests": 0
+      },
+      "steady_alloc_pure_diagonal_n256": {
+        "direct_alloc_bytes": 0,
+        "direct_alloc_requests": 0,
+        "mass_is_diagonal": true,
+        "n": 256,
+        "sampled_intervals": 10,
+        "steady_max_alloc_bytes": 0,
+        "steady_max_alloc_requests": 0
+      },
+      "steady_alloc_pure_diagonal_n64": {
+        "direct_alloc_bytes": 0,
+        "direct_alloc_requests": 0,
+        "mass_is_diagonal": true,
+        "n": 64,
+        "sampled_intervals": 11,
+        "steady_max_alloc_bytes": 0,
+        "steady_max_alloc_requests": 0
+      },
+      "steady_alloc_pure_diagonal_n65": {
+        "direct_alloc_bytes": 0,
+        "direct_alloc_requests": 0,
+        "mass_is_diagonal": true,
+        "n": 65,
+        "sampled_intervals": 11,
+        "steady_max_alloc_bytes": 0,
+        "steady_max_alloc_requests": 0
+      }
+    },
+    "total_rows": 377
+  },
+  "integration_contract_test": "crates/vigilode/tests/rc_dag_h40_mass_safety_contracts.rs",
+  "integration_contract_test_sha256": "20d08cc5dee71729be83f63bbdf04b72c5e0f80a53af893d340520ad948e8af3",
+  "integration_contract_tests_failed": 0,
+  "integration_contract_tests_passed": 7,
+  "node": "H40",
+  "oq6_holdout_accessed": false,
+  "probe_source": "research/vigilode_release/20261213_rc_dag_exec/nodes/H40/h40_probe.rs",
+  "probe_source_sha256": "0c1b65007e55376f5a99f6e9f03f20c5ea8f6cf64e760a99f1cd888f0f11a435",
+  "production_default_changed": false,
+  "raw_jsonl_gz": "research/vigilode_release/20261213_rc_dag_exec/nodes/H40/h40_raw.jsonl.gz",
+  "raw_jsonl_gz_sha256": "cf6ecd46d001cf52364fd9581c822ce5a8c92ab81c37def8be61ff10521994f5",
+  "release": "HOLD",
+  "safety_mode_default": "MassSafetyMode::SafeDefault",
+  "schema": "vigilode.rc.dag_exec.h40_mass_safety.v1",
+  "upstream_reverified": {
+    "adv_01_12": {
+      "candidate_false_successes": 0,
+      "counts_by_arm": {
+        "candidate_a": {
+          "accurate_unscaled": 5,
+          "safe_refusal": 91
+        },
+        "candidate_a_and_b": {
+          "accurate_recovery": 2,
+          "producer_prior_loss": 1,
+          "safe_refusal": 4,
+          "setup_refusal": 1
+        },
+        "candidate_b": {
+          "accurate_recovery": 60,
+          "safe_refusal": 31,
+          "setup_refusal": 1
+        },
+        "candidate_b_prescaled": {
+          "accurate_recovery": 1
+        },
+        "guard": {
+          "safe_refusal": 12,
+          "wrong_endpoint": 36
+        },
+        "naive_rows_legacy_guard": {
+          "wrong_endpoint": 4
+        }
+      },
+      "families": [
+        "ADV-01",
+        "ADV-02",
+        "ADV-03",
+        "ADV-04",
+        "ADV-05",
+        "ADV-06",
+        "ADV-07",
+        "ADV-08",
+        "ADV-09",
+        "ADV-10",
+        "ADV-11",
+        "ADV-12"
+      ],
+      "total_rows": 249
+    },
+    "boundary_2": {
+      "all_reach_0_5_in_9_attempts": true,
+      "bit_identical_to_rc_extent": true,
+      "total_rows": 2
+    },
+    "hardened_verify_receipt": {
+      "negative_controls_rejected": 20,
+      "path": "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/H40/h40_hardened_verify.json",
+      "sha256": "d1f01d838d300fed359210e4ba518d99c3199096a9f6cec25ec8be8f535ed081"
+    },
+    "mask_48": {
+      "cache_rows": 4,
+      "direct_lu_rows": 8,
+      "split_counts": {
+        "A_stopped": 48,
+        "B_accurate": 48
+      },
+      "total_rows": 108
+    },
+    "matrix_255": {
+      "candidate_false_successes": 0,
+      "cells_per_arm": 255,
+      "counts_by_arm": {
+        "candidate_a": {
+          "accurate_unscaled": 51,
+          "safe_refusal": 204
+        },
+        "candidate_b": {
+          "accurate_recovery": 255
+        },
+        "guard": {
+          "accurate_unscaled": 51,
+          "safe_refusal": 170,
+          "wrong_endpoint": 34
+        },
+        "unit": {
+          "accurate_unscaled": 255
+        }
+      },
+      "total_rows": 1020
+    },
+    "oracle_18": {
+      "all_passed": true,
+      "families": [
+        "ORC-1",
+        "ORC-2",
+        "ORC-3",
+        "ORC-4",
+        "ORC-5",
+        "ORC-6",
+        "ORC-7",
+        "ORC-8"
+      ],
+      "total_rows": 18
+    },
+    "producer_108": {
+      "candidate_false_successes": 0,
+      "counts_by_family": {
+        "ADV-03-0": {
+          "candidate_a": {
+            "safe_refusal": 18
+          },
+          "candidate_b": {
+            "accurate_recovery": 18
+          }
+        },
+        "ADV-03-1022": {
+          "candidate_a": {
+            "safe_refusal": 18
+          },
+          "candidate_b": {
+            "accurate_recovery": 18
+          }
+        },
+        "ADV-03-1023": {
+          "candidate_a": {
+            "safe_refusal": 18
+          },
+          "candidate_b": {
+            "safe_refusal": 18
+          }
+        }
+      },
+      "total_rows": 108
+    }
+  },
+  "verifier_script": "research/vigilode_release/20261213_rc_dag_exec/nodes/H40/verify_h40.py",
+  "verifier_script_sha256": "f18856c745e4afa4f4bff2a2b1341727d5125450918427fe2993e0202ae01bfb"
+}

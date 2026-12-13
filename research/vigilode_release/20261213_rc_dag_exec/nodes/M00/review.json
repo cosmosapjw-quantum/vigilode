@@ -1,0 +1,22 @@
+{
+  "findings": [
+    {
+      "detail": "62/398 sources (including 5/5 in M07, 4/4 in M16, 12/14 in M11, 9/15 in M08, 6/8 in M10, 5/8 in M15, 4/5 in M06) remain BUILDING_BLOCK_UNBOUND with zero live IVP trajectory solver invocation; syntactic re-exports and diagnostic verify_*_witness calls in evo_wave05 are strictly excluded from active runtime credit.",
+      "id": "INFO-M00-UNBOUND-62",
+      "severity": "NONE"
+    },
+    {
+      "detail": "Live native smoke probe caught and resolved a row-major vs column-major Jacobian transposition in Probes 1-2 (reducing Rodas5p::solve from 2484 to 55 steps and solve_mass_fast from 4904 to 7 steps with exact 0.0 algebraic residual), confirming work-counter inspection catches silent inexact-J degradation.",
+      "id": "INFO-M00-SMOKE-AUDIT",
+      "severity": "NONE"
+    },
+    {
+      "detail": "13 modules (M06, M07, M08, M09, M10, M11, M13, M15, M16, M17, M20, M21, M24) were not live-smoked in M00 and are explicitly handed off to M10 and M20-M23 for consumer binding, ablation, or incompatibility proof. Timing authority remains 3/3 Hold (0 Admissible).",
+      "id": "INFO-M00-DOWNSTREAM-SCOPE",
+      "severity": "NONE"
+    }
+  ],
+  "node": "M00",
+  "schema": "vigilode.rc.dag_exec.review.v1",
+  "verdict": "PASS_DEVELOPMENT_NODE"
+}

@@ -1,0 +1,51 @@
+{
+  "checks": {
+    "anisotropic_3d_pnd_axis_ablation_completed": true,
+    "c3_static_and_dynamic_conservation_pass_le_1e_12": true,
+    "c4_c5_c6_jvp_structure_nsd_certificate_all_pass": true,
+    "exact_python_dft_1d_periodic_coarse_order_below_1p9_verified": true,
+    "exact_rational_1d_greens_supraconvergence_proved": true,
+    "exact_rational_dirichlet_flux_o_h_proved": true,
+    "exact_rational_dirichlet_tau0_minus_quarter_upp_proved": true,
+    "exact_rational_neumann_asym_tau0_1_24_h_u3_proved": true,
+    "frozen_c1_failure_exact_reproduced": true,
+    "frozen_c1_min_order_1p7849_below_1p9": true,
+    "frozen_c1_secondary_pass_max_defect_4p54e_14": true,
+    "frozen_r1_files_untouched": true,
+    "oq6_zero_holdout_confirmatory_access": true,
+    "r2_not_substituted_for_r1": true,
+    "rodas5p_temporal_order_ge_4p8_all_5_fixed_grids": true,
+    "temporal_refinement_cannot_eliminate_r1_spatial_or_boundary_defect": true
+  },
+  "decision": "PASS_CHARACTERIZATION_WITH_FROZEN_R1_FAIL_PRESERVED",
+  "frozen_r1_c1_disposition": "FAIL_PRESERVED",
+  "key_metrics": {
+    "c3_dynamic_max_mass_drift": 7.0152622806417495e-16,
+    "c3_static_max_defect": 1.2536487379935408e-18,
+    "dirichlet_1d_exact_data_flux_order_n256": 0.9967384545388254,
+    "dirichlet_1d_helmholtz_state_order_n256": 2.000045561758066,
+    "dirichlet_1d_trunc_l1w_order_n256": 1.0109608316348322,
+    "dirichlet_1d_trunc_l2w_order_n256": 0.5003688426801892,
+    "dirichlet_1d_trunc_linf_order_n256": 0.0003661572775084793,
+    "frozen_c1_failing_cases": [
+      "3D [P,P,P] 8->16 (1.7849)",
+      "3D-anisotropic-box [P,N,D] [8,8,4]->[16,16,8] (1.8652)"
+    ],
+    "frozen_c1_min_order": 1.7849483342823311,
+    "frozen_c1_secondary_max_eigen_defect": 4.5439537304958115e-14,
+    "rodas5p_1d_d_n32_temporal_orders": [
+      5.019245605158638,
+      5.049206895770249,
+      5.09059768763599,
+      5.082267778428989
+    ],
+    "rodas5p_2d_dd_16x16_temporal_orders": [
+      4.92531441717804,
+      5.130151338610777,
+      5.1558426459967714,
+      5.095728851473081
+    ]
+  },
+  "node": "P10",
+  "schema": "vigilode.rc.dag_exec.validation.v1"
+}

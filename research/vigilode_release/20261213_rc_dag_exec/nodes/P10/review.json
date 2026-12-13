@@ -1,0 +1,25 @@
+{
+  "downstream_handoff_to_p20": "Carry frozen r=1 Cartesian c1 as FAIL_PRESERVED without relaxing the frozen 1.9 threshold or substituting opt-in r=2 results; report both the coarse-3D dispersive c1 failure and the exact Dirichlet r=1 ghost-cell truncation law in P20 spatial integration and J20 scope selection.",
+  "findings": [
+    {
+      "detail": "Frozen mol_cartesian_contracts::c1_helmholtz_solution_converges_at_second_order_for_every_boundary fails (exit 101, min_order = 1.7849483342823311 < 1.9) on 2 of 11 cases: 3D [P,P,P] m=8->16 (1.7849) and 3D-anisotropic-box [P,N,D] [8,8,4]->[16,16,8] (1.8652). Fine transitions recover to 1.9667/1.9925 and 1.9961/1.9978. Axis ablation and exact Python DFT confirm pre-asymptotic r=1 dispersion at N=8 on exp(sin(2 pi x/L)) (1D-P 8->16 is already 1.7921 < 1.9) compounded by coarse N_z=4 Dirichlet resolution.",
+      "id": "P10-F1-FROZEN-C1-COARSE-3D-DISPERSION",
+      "severity": "PRESERVED_SCIENTIFIC_BLOCKER_B2"
+    },
+    {
+      "detail": "Cell-centered DirichletZero ghost reflection u_{-1} = -u_0 produces exact O(1) pointwise boundary operator truncation tau_0 = -1/4 u''(0) + (5/64) h^2 u^(4)(0) + O(h^3) (O(h^0.5) in L2_W, O(h) in L1_W) and O(h) exact-data boundary normal flux error +1/4 h u''(0) whenever u''|_{partial Omega} != 0. Elliptic/parabolic state u_h supraconverges at O(h^2) via discrete Green's-function damping v_i = (h^2/2)(1 - x_i/L), whereas boundary RHS / initial time-derivative defects remain O(1) and cannot be removed by RODAS5P temporal refinement (order ~5.0 >= 4.8).",
+      "id": "P10-F2-DIRICHLET-R1-GHOST-CLOSURE-DEFECT",
+      "severity": "EXACT_ALGEBRAIC_LIMITATION_DISCLOSED"
+    },
+    {
+      "detail": "All auxiliary r=1 contracts pass independently: c1_secondary eigenvectors (max defect 4.54e-14 <= 1e-10), c3 static (1.25e-18) and dynamic RODAS5P conservation (7.02e-16 <= 1e-12), and c4/c5/c6 (JVP bitwise, CSC <= 1e-12, FD <= 1e-6, stencil_radius=1, weighted self-adjoint NSD certificate).",
+      "id": "P10-F3-AUXILIARY-CONTRACTS-INTACT",
+      "severity": "NONE"
+    }
+  ],
+  "frozen_r1_c1_status": "FAIL_PRESERVED",
+  "node": "P10",
+  "r2_substitution_prohibited_enforced": true,
+  "schema": "vigilode.rc.dag_exec.review.v1",
+  "verdict": "FAIL_PRESERVED_DIAGNOSED_AND_CONTRACT_BOUNDED"
+}

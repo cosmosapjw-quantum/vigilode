@@ -1,0 +1,662 @@
+{
+  "artifact": "reference",
+  "e1_e2_1e10_reconciliation": {
+    "E1_robertson_dae": {
+      "budget_1e10": 1e-12,
+      "hist_ida_1e13_vs_scipy_radau_1e13": 1.1124434706744069e-12,
+      "hist_radau5_1e13_vs_scipy_radau_1e13": 2.902594831155625e-12,
+      "historical_dispute": 1.885075429086669e-12,
+      "scipy_radau_1e13_vs_bdf_1e13": 5.544120718070644e-12,
+      "status_under_binary64_reduced_ode_consensus": "QUARANTINED_NEEDS_EXTENDED_PRECISION",
+      "status_under_historical_ref": "REFERENCE_QUARANTINED_TARGET",
+      "vigilode_pw_1e12_vs_scipy_radau_1e13": 4.2799097599299785e-13
+    },
+    "E2_akzo_nobel_dae": {
+      "budget_1e10": 1e-12,
+      "hist_ida_1e13_vs_scipy_radau_1e13": 6.57973675544099e-13,
+      "hist_radau5_1e13_vs_scipy_radau_1e13": 5.283079529405654e-12,
+      "historical_dispute": 5.568379091158704e-12,
+      "scipy_radau_1e13_vs_bdf_1e13": 8.051337374581635e-13,
+      "status_under_binary64_reduced_ode_consensus": "ADMISSIBLE_UPON_FORMAL_REREGISTRATION",
+      "status_under_historical_ref": "REFERENCE_QUARANTINED_TARGET",
+      "vigilode_pw_1e12_vs_scipy_radau_1e13": 1.5015766408055242e-14
+    }
+  },
+  "e3_dispute_decomposition": {
+    "axis_a_solver_family_tolerance_and_dense_interpolant": {
+      "independent_2family_endpoint_dispute": 7.343015084870785e-13,
+      "independent_2family_reduced_ode_consensus_dispute": 4.476419235288631e-11,
+      "k11_endpoint_contrast": {
+        "julia_radauiia5_1e11_g3_volt": 3.715570331876833e-10,
+        "julia_radauiia5_1e11_y6_err": -1.8882939656350572e-10,
+        "radau5_1e11_g3_volt": 1.4880674817363548e-14,
+        "radau5_1e11_y6_err": 1.3891110484109959e-12,
+        "t": 0.2
+      },
+      "k5_smoking_gun": {
+        "anchor_g3_volt": 8.538092108323347e-16,
+        "dy6_dt_v_per_s": -577.2918836299823,
+        "julia_radauiia5_1e11_cap5_q5_err": 1.9347190516327828e-11,
+        "julia_radauiia5_1e11_g3_volt": 3.8692012106474136e-07,
+        "julia_radauiia5_1e11_y6_err": -1.8884996855206282e-07,
+        "radau5_1e11_cap5_q5_err": 1.1155432133591603e-10,
+        "radau5_1e11_g3_volt": 5.088099704747811e-08,
+        "radau5_1e11_y6_err": -2.5634692590870145e-08,
+        "t": 0.09090909090909091,
+        "transistor2_gain": 6.393368106309707
+      },
+      "mechanism": "Primary ref2 (ida_dense@1e-11) failed STEP_LIMIT_EXCEEDED at 100000 steps; fallback selected julia_radauiia5_mass (same Radau IIA 5th-order mathematical family as ref1 radau5_mass) at loosened rtol_ref=1e-11 (radau5_mass@1e-12 hit STAGNATION at t=0.03109 due to O(h^-1) singular-mass pencil ill-conditioning). At interior t_eval[5]=0.090909..., both Radau IIA-5 adapters evaluate a degree-3 collocation dense interpolant (CONTR5 / SciML RadauIIA5) that does not commute with exp((y4-y5)/Uf), producing off-manifold algebraic constraint violations |g3|*Rk = 5.09e-8 V (radau5@1e-11) and 3.87e-7 V (julia_radauiia5@1e-11) that account for >98% of their true errors against independent consensus.",
+      "primary_cause": true,
+      "true_end_err_julia_radauiia5_1e11_vs_consensus": 3.147156609391762e-11,
+      "true_end_err_radau5_1e11_vs_consensus": 1.4997410720714772e-11,
+      "true_err_julia_radauiia5_1e11_vs_consensus": 3.147821921641499e-08,
+      "true_err_julia_radauiia5_1e12_vs_consensus": 1.8600487076507004e-09,
+      "true_err_radau5_1e11_vs_consensus": 4.291041152034343e-09,
+      "true_err_rodas_1e11_first10_vs_consensus": 4.797945744409541e-10,
+      "true_err_vigilode_legacy_guard_1e10_vs_consensus": 1.9111453160765752e-11,
+      "true_err_vigilode_legacy_guard_interior_off_1e11_vs_consensus": 2.709051501644429e-11,
+      "true_err_vigilode_seq_enforce_1e10_vs_consensus": 3.4988493583891035e-11
+    },
+    "axis_b_high_freq_forcing_aliasing": {
+      "conclusion": "Adaptive step sizes at rtol <= 1e-10 are already <= 5.61e-5 < 1e-4 (and identical at 1e-13); forcing aliasing delta is 4.16e-11 at 1e-10 and 2.64e-9 at 1e-8, ruling out aliasing as driver of 2.720e-8.",
+      "forcing_period_s": 0.01,
+      "hmax_cap_tested_s": 0.0001,
+      "primary_cause": false,
+      "rust_legacy_guard_hmax_comparison": {
+        "1e-06": {
+          "diff_unconstrained_vs_hmax_1e4": 1.6893527573132636e-07,
+          "err_hmax_1e4_vs_consensus": 1.3374233083969975e-07,
+          "err_unconstrained_vs_consensus": 1.9790825230477557e-07,
+          "hmax_1e4_accepted_steps": 4710,
+          "hmax_1e4_max_step_h": 0.00010000000000000286,
+          "unconstrained_accepted_steps": 4439,
+          "unconstrained_max_step_h": 0.00035656999821362997
+        },
+        "1e-08": {
+          "diff_unconstrained_vs_hmax_1e4": 2.6377981280726695e-09,
+          "err_hmax_1e4_vs_consensus": 1.8793213651946417e-09,
+          "err_unconstrained_vs_consensus": 2.199474454419222e-09,
+          "hmax_1e4_accepted_steps": 14070,
+          "hmax_1e4_max_step_h": 0.00010000000000000286,
+          "unconstrained_accepted_steps": 14063,
+          "unconstrained_max_step_h": 0.00016132805710988504
+        },
+        "1e-10": {
+          "diff_unconstrained_vs_hmax_1e4": 4.16132313792635e-11,
+          "err_hmax_1e4_vs_consensus": 3.034824243760189e-11,
+          "err_unconstrained_vs_consensus": 1.9111453160765752e-11,
+          "hmax_1e4_accepted_steps": 44494,
+          "hmax_1e4_max_step_h": 5.609646822505015e-05,
+          "unconstrained_accepted_steps": 44497,
+          "unconstrained_max_step_h": 5.6085946390741805e-05
+        }
+      },
+      "scipy_bdf_1e13_hmax_vs_unconstrained_diff": 0.0,
+      "scipy_radau_1e13_hmax_vs_unconstrained_diff": 0.0
+    },
+    "axis_c_observation_clock_interior_vs_endpoint": {
+      "endpoint_dispute": 3.170308460198612e-11,
+      "endpoint_k": 11,
+      "endpoint_t": 0.2,
+      "interior_peak_dispute": 2.7202545993532112e-08,
+      "interior_peak_k": 5,
+      "interior_peak_t": 0.09090909090909091,
+      "per_t_dispute_rel": [
+        0.0,
+        6.186654892085622e-10,
+        1.5514256546111937e-11,
+        2.3168740999797896e-10,
+        5.115784832791329e-10,
+        2.7202545993532112e-08,
+        2.834144030572361e-10,
+        2.5408908310708966e-10,
+        5.870193220403053e-12,
+        9.30312123633333e-11,
+        1.1781412142160737e-09,
+        3.170308460198612e-11
+      ],
+      "per_t_worst_component": [
+        0,
+        4,
+        6,
+        7,
+        6,
+        6,
+        3,
+        7,
+        6,
+        7,
+        7,
+        6
+      ],
+      "t_eval_len": 12
+    },
+    "axis_d_physical_norm_and_amplification": {
+      "binary64_consensus_floor_explanation": "At k=4 (t=0.072727...), transistor-2 differential gain reaches 341.1, amplifying binary64 ODE roundoff (~1e-13) to 4.476e-11 between independent SciPy Radau@1e-13 and BDF@1e-13; thus E3@1e-10 (budget 1e-12) cannot be admitted by binary64 dual-family consensus alone and requires extended precision.",
+      "canonical_global_denom_volt": 6.0,
+      "k4_peak_transistor2_gain": 341.1072066856653,
+      "k5_abs_diff_cap5_q5_volt": 9.22071308195882e-11,
+      "k5_abs_diff_y6_volt": 1.6321527596119267e-07,
+      "k5_common_mode_vs_diff_mode_ratio": 1770.0938583647992
+    },
+    "axis_e_internal_parity_vs_external_adapter_admissibility": {
+      "current_tree_e1_e2_def_fast_candb_bit_identical": true,
+      "current_tree_e3_safe_default_regression_detected": true,
+      "external_adapter_failures_r2": {
+        "diffsol_bdf_mass": "STAGNATION on 4/4 E3 targets",
+        "ida_dense": "STEP_LIMIT_EXCEEDED on E3 at 1e-8, 1e-10, 1e-11",
+        "julia_fbdf_mass": "STEP_LIMIT_EXCEEDED/STAGNATION on E3 at 1e-6, 1e-8, 1e-10, 1e-11",
+        "julia_radauiia5_mass": "STAGNATION on E3 at 1e-8; 358 nonlinear failures at 1e-11",
+        "radau5_mass": "STAGNATION on E3 at 1e-12 (t=0.03109); order-3 CONTR5 off-manifold error at 1e-11"
+      },
+      "historical_r2_e3_1e10_parity": 3.627964595409594e-11,
+      "historical_r2_internal_parity_max_rel_diff_e3": 1.0690609878831008e-09,
+      "regression_id": "MAJOR-Q10-SAFE-MASS-COUPLED-DAE",
+      "regression_root_cause": "MassSafetyMode::SafeDefault checks componentwise backward error eta_i <= 1024*(n+1)*u_mach = 1.023e-12 at mass_dense.rs:2050-2069 and only exempts diagonal-zero singleton rows (mass_dense.rs:2056), not coupled non-diagonal singular mass blocks [-C1,C1;C1,-C1]. On E3 row 1, Schur-complement cancellation produces eta_1 = 1.08e-12..8.32e-12, tripping ComponentwiseResidualExceeded -> step shrink -> worse O(h^-1) conditioning -> LinearSolveFailed on Rodas5p::solve, VigilODE::solve_mass_fast, and Rodas5p::solve_row_scaled at rtol in {1e-6, 1e-10, 1e-11, 1e-12} (and 59,183 false rejections at rtol=1e-8).",
+      "safe_default_inspected_runs": [
+        {
+          "accepted_steps": 2936,
+          "linear_solve_failures": 2781,
+          "reached_t_end": false,
+          "rejected_steps": 2804,
+          "rtol": 1e-06,
+          "safe_defects": {
+            "counts_by_kind": {
+              "ComponentwiseResidualExceeded": 2781
+            },
+            "first_defect": {
+              "col": 7,
+              "kind": "componentwise_residual_exceeded",
+              "metric": 1.459712832816885e-12,
+              "row": 1,
+              "threshold": 1.0231815394945443e-12
+            },
+            "last_defect": {
+              "col": 7,
+              "kind": "componentwise_residual_exceeded",
+              "metric": 3.0072447835065606e-12,
+              "row": 1,
+              "threshold": 1.0231815394945443e-12
+            }
+          },
+          "status": "Partial(Some((MinimumStep, Some(LinearSolve))))"
+        },
+        {
+          "accepted_steps": 70709,
+          "linear_solve_failures": 59183,
+          "reached_t_end": true,
+          "rejected_steps": 59285,
+          "rtol": 1e-08,
+          "safe_defects": {
+            "counts_by_kind": {
+              "ComponentwiseResidualExceeded": 59183
+            },
+            "first_defect": {
+              "col": 7,
+              "kind": "componentwise_residual_exceeded",
+              "metric": 1.1518909486291317e-12,
+              "row": 1,
+              "threshold": 1.0231815394945443e-12
+            },
+            "last_defect": {
+              "col": 7,
+              "kind": "componentwise_residual_exceeded",
+              "metric": 1.1054883054476443e-12,
+              "row": 1,
+              "threshold": 1.0231815394945443e-12
+            }
+          },
+          "status": "Success"
+        },
+        {
+          "accepted_steps": 106816,
+          "linear_solve_failures": 51019,
+          "reached_t_end": false,
+          "rejected_steps": 51388,
+          "rtol": 1e-10,
+          "safe_defects": {
+            "counts_by_kind": {
+              "ComponentwiseResidualExceeded": 51019
+            },
+            "first_defect": {
+              "col": 4,
+              "kind": "componentwise_residual_exceeded",
+              "metric": 1.0481705297101638e-12,
+              "row": 1,
+              "threshold": 1.0231815394945443e-12
+            },
+            "last_defect": {
+              "col": 7,
+              "kind": "componentwise_residual_exceeded",
+              "metric": 5.0101726728095306e-12,
+              "row": 1,
+              "threshold": 1.0231815394945443e-12
+            }
+          },
+          "status": "Partial(Some((MinimumStep, Some(LinearSolve))))"
+        },
+        {
+          "accepted_steps": 13010,
+          "linear_solve_failures": 3013,
+          "reached_t_end": false,
+          "rejected_steps": 3247,
+          "rtol": 1e-11,
+          "safe_defects": {
+            "counts_by_kind": {
+              "ComponentwiseResidualExceeded": 3013
+            },
+            "first_defect": {
+              "col": 4,
+              "kind": "componentwise_residual_exceeded",
+              "metric": 8.319567557988829e-12,
+              "row": 1,
+              "threshold": 1.0231815394945443e-12
+            },
+            "last_defect": {
+              "col": 7,
+              "kind": "componentwise_residual_exceeded",
+              "metric": 3.268095111534937e-12,
+              "row": 1,
+              "threshold": 1.0231815394945443e-12
+            }
+          },
+          "status": "Partial(Some((MinimumStep, Some(LinearSolve))))"
+        },
+        {
+          "accepted_steps": 8213,
+          "linear_solve_failures": 581,
+          "reached_t_end": false,
+          "rejected_steps": 790,
+          "rtol": 1e-12,
+          "safe_defects": {
+            "counts_by_kind": {
+              "ComponentwiseResidualExceeded": 581
+            },
+            "first_defect": {
+              "col": 4,
+              "kind": "componentwise_residual_exceeded",
+              "metric": 1.2912779845411265e-12,
+              "row": 1,
+              "threshold": 1.0231815394945443e-12
+            },
+            "last_defect": {
+              "col": 7,
+              "kind": "componentwise_residual_exceeded",
+              "metric": 3.849494348695593e-12,
+              "row": 1,
+              "threshold": 1.0231815394945443e-12
+            }
+          },
+          "status": "Partial(Some((MinimumStep, Some(LinearSolve))))"
+        }
+      ]
+    },
+    "historical_dispute_reproduced": {
+      "atol_ref": 1e-13,
+      "distinct_mathematical_families": false,
+      "endpoint_t_0p2_dispute": 3.170308460198612e-11,
+      "fallback_used": true,
+      "interior_over_endpoint_ratio": 858.0409867066355,
+      "recomputed_dispute": 2.7202545993532112e-08,
+      "ref_families": [
+        "radau_iia_fortran",
+        "radau_iia_julia"
+      ],
+      "ref_pair": [
+        "radau5_mass",
+        "julia_radauiia5_mass"
+      ],
+      "reproduction_abs_diff": 0.0,
+      "rtol_ref": 1e-11,
+      "stored_dispute": 2.7202545993532112e-08,
+      "worst_component": 6,
+      "worst_k": 5,
+      "worst_t": 0.09090909090909091
+    }
+  },
+  "equation_identity_audit": {
+    "actual_benchmark_forcing": "Ue(t) = 0.1 * sin(200 * pi * t) (2-transistor 8-state amplifier, confirmed across Rust models.rs, C problems.c, Fortran, Julia, and EQUATIONS.md)",
+    "benchmark_case_id": "E3_transistor_amplifier_dae",
+    "exact_left_kernel_invariants": [
+      "g1(t, y) = f0(t, y) + f1(y) = (y0 - Ue(t))/R0 + y1/R1 + (y1 - Ub)/R2 + (1 - alpha)*beta*(exp((y1 - y2)/Uf) - 1) = 0",
+      "g2(y)    = f3(y) + f4(y)    = (y3 - Ub)/R4 + alpha*g_tr1 + y4/R5 + (y4 - Ub)/R6 + (1 - alpha)*beta*(exp((y4 - y5)/Uf) - 1) = 0",
+      "g3(y)    = f6(y) + f7(y)    = (y6 - Ub)/R8 + alpha*g_tr2 + y7/R9 = 0"
+    ],
+    "prompt_note_distinction": "Prompt cited 0.4*sin(200*pi*t) (classical Hairer-Wanner 1-transistor 5-state amplitude); exact benchmark uses 0.1*sin(200*pi*t) on the 2-transistor 8-state circuit. Both were probed independently; all dispute reconciliation uses exact benchmark Ue(t) = 0.1*sin(200*pi*t)."
+  },
+  "governance": {
+    "no_wave07": true,
+    "official_release": "HOLD",
+    "oq6_holdout_confirmatory_accessed": false,
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "retroactive_unquarantine_permitted": false
+  },
+  "node": "Q10",
+  "oracle_consensus_policy": {
+    "abs_cap": 1e-09,
+    "admission_rule": "dispute <= min(abs_cap, target_ratio_cap * target_tol)",
+    "algebraic_constraint_budget": "max_k |g(t_k, y_k)|_scaled <= min(1e-9, 0.01 * target_tol)",
+    "cell_admissibility_matrix_suite_e": {
+      "frozen_historical_references_20261206": {
+        "E1_robertson_dae": {
+          "1e-10": "QUARANTINED",
+          "1e-4": "ADMITTED",
+          "1e-6": "ADMITTED",
+          "1e-8": "ADMITTED"
+        },
+        "E2_akzo_nobel_dae": {
+          "1e-10": "QUARANTINED",
+          "1e-4": "ADMITTED",
+          "1e-6": "ADMITTED",
+          "1e-8": "ADMITTED"
+        },
+        "E3_transistor_amplifier_dae": {
+          "1e-10": "QUARANTINED",
+          "1e-4": "QUARANTINED",
+          "1e-6": "QUARANTINED",
+          "1e-8": "QUARANTINED"
+        }
+      },
+      "proposed_binary64_exact_manifold_2family_consensus_upon_formal_reregistration": {
+        "E1_robertson_dae": {
+          "1e-10": "QUARANTINED_EXTENDED_PRECISION_REQUIRED",
+          "1e-4": "ADMITTED",
+          "1e-6": "ADMITTED",
+          "1e-8": "ADMITTED"
+        },
+        "E2_akzo_nobel_dae": {
+          "1e-10": "ADMITTED",
+          "1e-4": "ADMITTED",
+          "1e-6": "ADMITTED",
+          "1e-8": "ADMITTED"
+        },
+        "E3_transistor_amplifier_dae": {
+          "1e-10": "QUARANTINED_EXTENDED_PRECISION_REQUIRED",
+          "1e-4": "ADMITTED",
+          "1e-6": "ADMITTED",
+          "1e-8": "ADMITTED"
+        }
+      }
+    },
+    "min_independent_mathematical_families": 2,
+    "observation_clock_policy": "Reference trajectories MUST be evaluated either at exact forced step endpoints (piecewise segments or tstops) or using dense interpolants whose continuous order matches the step order AND whose algebraic constraint residual satisfies max_k |g(t_k, y_k)|_scaled <= min(abs_cap, 0.01 * target_tol). Low-order collocation dense output (e.g. Radau5 order-3 CONTR5) is inadmissible as an interior-point oracle on nonlinear DAEs.",
+    "policy_id": "VIGILODE-Q10-ORACLE-CONSENSUS-BUDGET-v1",
+    "quarantine_enforcement": "Any cell whose active frozen reference fails dispute <= min(1e-9, 0.01 * target_tol), lacks >=2 distinct mathematical solver families, or violates the algebraic constraint budget MUST remain QUARANTINED and MUST NOT be cited in accuracy win/loss tables or G0 promotion. Replacing a frozen reference requires a new versioned oracle artifact and manifest digest, never retroactive relabeling of historical disputed runs.",
+    "same_family_cross_language_fallback_forbidden": true,
+    "self_family_or_rodas5p_reference_forbidden": true,
+    "target_ratio_cap": 0.01
+  },
+  "raw_9arm_reconciliation_e3": [
+    {
+      "arm": "diffsol_bdf_mass",
+      "err_vs_disputed_radau5_ref": null,
+      "err_vs_independent_consensus": null,
+      "rtol": 0.0001,
+      "terminal_state": "STAGNATION"
+    },
+    {
+      "arm": "julia_rodas5p_mass",
+      "end_err_vs_disputed_radau5_ref": 1.0272072881178929e-07,
+      "end_err_vs_independent_consensus": 1.0272070638528419e-07,
+      "err_vs_disputed_radau5_ref": 1.6391940791763798e-05,
+      "err_vs_independent_consensus": 1.6391936161541665e-05,
+      "rtol": 0.0001,
+      "terminal_state": "COMPLETE_OK",
+      "worst_comp_vs_consensus": 6,
+      "worst_k_vs_consensus": 8
+    },
+    {
+      "arm": "julia_radauiia5_mass",
+      "end_err_vs_disputed_radau5_ref": 4.021727110596156e-06,
+      "end_err_vs_independent_consensus": 4.021742108006876e-06,
+      "err_vs_disputed_radau5_ref": 0.0010401465317092888,
+      "err_vs_independent_consensus": 0.0010401508041580538,
+      "rtol": 0.0001,
+      "terminal_state": "COMPLETE_OK",
+      "worst_comp_vs_consensus": 6,
+      "worst_k_vs_consensus": 5
+    },
+    {
+      "arm": "julia_fbdf_mass",
+      "end_err_vs_disputed_radau5_ref": 5.564889198339529e-07,
+      "end_err_vs_independent_consensus": 5.56488942260458e-07,
+      "err_vs_disputed_radau5_ref": 4.482061038409609e-05,
+      "err_vs_independent_consensus": 4.482098992553141e-05,
+      "rtol": 0.0001,
+      "terminal_state": "COMPLETE_OK",
+      "worst_comp_vs_consensus": 6,
+      "worst_k_vs_consensus": 3
+    },
+    {
+      "arm": "vigilode_rodas5p_mass",
+      "end_err_vs_disputed_radau5_ref": 3.1153152294886394e-07,
+      "end_err_vs_independent_consensus": 3.1154652035958463e-07,
+      "err_vs_disputed_radau5_ref": 1.2415862788624684e-05,
+      "err_vs_independent_consensus": 1.2416242330060001e-05,
+      "rtol": 0.0001,
+      "terminal_state": "COMPLETE_OK",
+      "worst_comp_vs_consensus": 6,
+      "worst_k_vs_consensus": 3
+    },
+    {
+      "arm": "radau5_mass",
+      "end_err_vs_disputed_radau5_ref": 1.7477021782896784e-05,
+      "end_err_vs_independent_consensus": 1.7477036780307504e-05,
+      "err_vs_disputed_radau5_ref": 8.23082986971535e-05,
+      "err_vs_independent_consensus": 8.230402624838835e-05,
+      "rtol": 0.0001,
+      "terminal_state": "COMPLETE_OK",
+      "worst_comp_vs_consensus": 6,
+      "worst_k_vs_consensus": 5
+    },
+    {
+      "arm": "ida_dense",
+      "end_err_vs_disputed_radau5_ref": 3.0981493335987174e-06,
+      "end_err_vs_independent_consensus": 3.0981493111722123e-06,
+      "err_vs_disputed_radau5_ref": 0.0001239542730771722,
+      "err_vs_independent_consensus": 0.00012395389353573685,
+      "rtol": 0.0001,
+      "terminal_state": "COMPLETE_OK",
+      "worst_comp_vs_consensus": 6,
+      "worst_k_vs_consensus": 3
+    },
+    {
+      "arm": "julia_fbdf_mass",
+      "err_vs_disputed_radau5_ref": null,
+      "err_vs_independent_consensus": null,
+      "rtol": 1e-06,
+      "terminal_state": "STEP_LIMIT_EXCEEDED"
+    },
+    {
+      "arm": "diffsol_bdf_mass",
+      "err_vs_disputed_radau5_ref": null,
+      "err_vs_independent_consensus": null,
+      "rtol": 1e-06,
+      "terminal_state": "STAGNATION"
+    },
+    {
+      "arm": "julia_radauiia5_mass",
+      "end_err_vs_disputed_radau5_ref": 2.1993504328854385e-07,
+      "end_err_vs_independent_consensus": 2.1995004069926458e-07,
+      "err_vs_disputed_radau5_ref": 2.3913346170449195e-05,
+      "err_vs_independent_consensus": 2.3917637211601228e-05,
+      "rtol": 1e-06,
+      "terminal_state": "COMPLETE_OK",
+      "worst_comp_vs_consensus": 7,
+      "worst_k_vs_consensus": 5
+    },
+    {
+      "arm": "vigilode_rodas5p_mass",
+      "end_err_vs_disputed_radau5_ref": 2.295552636866205e-09,
+      "end_err_vs_independent_consensus": 2.2955302103611075e-09,
+      "err_vs_disputed_radau5_ref": 1.9762786392559425e-07,
+      "err_vs_independent_consensus": 1.9793170746851274e-07,
+      "rtol": 1e-06,
+      "terminal_state": "COMPLETE_OK",
+      "worst_comp_vs_consensus": 7,
+      "worst_k_vs_consensus": 10
+    },
+    {
+      "arm": "radau5_mass",
+      "end_err_vs_disputed_radau5_ref": 3.77662026170474e-07,
+      "end_err_vs_independent_consensus": 3.7767702358119476e-07,
+      "err_vs_disputed_radau5_ref": 1.4516236638432526e-05,
+      "err_vs_independent_consensus": 1.4511945597280492e-05,
+      "rtol": 1e-06,
+      "terminal_state": "COMPLETE_OK",
+      "worst_comp_vs_consensus": 7,
+      "worst_k_vs_consensus": 5
+    },
+    {
+      "arm": "ida_dense",
+      "end_err_vs_disputed_radau5_ref": 5.128967983658583e-08,
+      "end_err_vs_independent_consensus": 5.1274682425865116e-08,
+      "err_vs_disputed_radau5_ref": 1.2218837472692071e-05,
+      "err_vs_independent_consensus": 1.2218800758962792e-05,
+      "rtol": 1e-06,
+      "terminal_state": "COMPLETE_OK",
+      "worst_comp_vs_consensus": 7,
+      "worst_k_vs_consensus": 2
+    },
+    {
+      "arm": "julia_rodas5p_mass",
+      "end_err_vs_disputed_radau5_ref": 5.129746257400333e-10,
+      "end_err_vs_independent_consensus": 5.129521992349358e-10,
+      "err_vs_disputed_radau5_ref": 4.125686595320606e-07,
+      "err_vs_independent_consensus": 4.0829621076691563e-07,
+      "rtol": 1e-06,
+      "terminal_state": "COMPLETE_OK",
+      "worst_comp_vs_consensus": 6,
+      "worst_k_vs_consensus": 5
+    },
+    {
+      "arm": "julia_radauiia5_mass",
+      "err_vs_disputed_radau5_ref": null,
+      "err_vs_independent_consensus": null,
+      "rtol": 1e-08,
+      "terminal_state": "STAGNATION"
+    },
+    {
+      "arm": "julia_fbdf_mass",
+      "err_vs_disputed_radau5_ref": null,
+      "err_vs_independent_consensus": null,
+      "rtol": 1e-08,
+      "terminal_state": "STEP_LIMIT_EXCEEDED"
+    },
+    {
+      "arm": "ida_dense",
+      "err_vs_disputed_radau5_ref": null,
+      "err_vs_independent_consensus": null,
+      "rtol": 1e-08,
+      "terminal_state": "STEP_LIMIT_EXCEEDED"
+    },
+    {
+      "arm": "diffsol_bdf_mass",
+      "err_vs_disputed_radau5_ref": null,
+      "err_vs_independent_consensus": null,
+      "rtol": 1e-08,
+      "terminal_state": "STAGNATION"
+    },
+    {
+      "arm": "vigilode_rodas5p_mass",
+      "end_err_vs_disputed_radau5_ref": 1.4611497197355067e-11,
+      "end_err_vs_independent_consensus": 1.458907069225764e-11,
+      "err_vs_disputed_radau5_ref": 3.3746194357438717e-09,
+      "err_vs_independent_consensus": 2.2041999336863682e-09,
+      "rtol": 1e-08,
+      "terminal_state": "COMPLETE_OK",
+      "worst_comp_vs_consensus": 4,
+      "worst_k_vs_consensus": 6
+    },
+    {
+      "arm": "radau5_mass",
+      "end_err_vs_disputed_radau5_ref": 6.404542525946984e-09,
+      "end_err_vs_independent_consensus": 6.419539936667699e-09,
+      "err_vs_disputed_radau5_ref": 7.943227201915685e-08,
+      "err_vs_independent_consensus": 7.912842847623835e-08,
+      "rtol": 1e-08,
+      "terminal_state": "COMPLETE_OK",
+      "worst_comp_vs_consensus": 7,
+      "worst_k_vs_consensus": 10
+    },
+    {
+      "arm": "julia_rodas5p_mass",
+      "end_err_vs_disputed_radau5_ref": 1.8339700128914654e-11,
+      "end_err_vs_independent_consensus": 3.3337110849629426e-11,
+      "err_vs_disputed_radau5_ref": 3.078134354813263e-08,
+      "err_vs_independent_consensus": 3.0401802112815325e-08,
+      "rtol": 1e-08,
+      "terminal_state": "COMPLETE_OK",
+      "worst_comp_vs_consensus": 6,
+      "worst_k_vs_consensus": 3
+    },
+    {
+      "arm": "diffsol_bdf_mass",
+      "err_vs_disputed_radau5_ref": null,
+      "err_vs_independent_consensus": null,
+      "rtol": 1e-10,
+      "terminal_state": "STAGNATION"
+    },
+    {
+      "arm": "julia_fbdf_mass",
+      "err_vs_disputed_radau5_ref": null,
+      "err_vs_independent_consensus": null,
+      "rtol": 1e-10,
+      "terminal_state": "STAGNATION"
+    },
+    {
+      "arm": "ida_dense",
+      "err_vs_disputed_radau5_ref": null,
+      "err_vs_independent_consensus": null,
+      "rtol": 1e-10,
+      "terminal_state": "STEP_LIMIT_EXCEEDED"
+    },
+    {
+      "arm": "julia_rodas5p_mass",
+      "end_err_vs_disputed_radau5_ref": 1.5084822280186927e-11,
+      "end_err_vs_independent_consensus": 9.562720985438015e-14,
+      "err_vs_disputed_radau5_ref": 4.316058029492827e-09,
+      "err_vs_independent_consensus": 1.9927709482558953e-10,
+      "rtol": 1e-10,
+      "terminal_state": "COMPLETE_OK",
+      "worst_comp_vs_consensus": 6,
+      "worst_k_vs_consensus": 4
+    },
+    {
+      "arm": "julia_radauiia5_mass",
+      "end_err_vs_disputed_radau5_ref": 7.704747950754154e-11,
+      "end_err_vs_independent_consensus": 9.204489022825631e-11,
+      "err_vs_disputed_radau5_ref": 1.0051103016550655e-07,
+      "err_vs_independent_consensus": 1.0478453540037809e-07,
+      "rtol": 1e-10,
+      "terminal_state": "COMPLETE_OK",
+      "worst_comp_vs_consensus": 7,
+      "worst_k_vs_consensus": 5
+    },
+    {
+      "arm": "vigilode_rodas5p_mass",
+      "end_err_vs_disputed_radau5_ref": 1.5439649558857127e-11,
+      "end_err_vs_independent_consensus": 4.4223883814235404e-13,
+      "err_vs_disputed_radau5_ref": 4.293032485058745e-09,
+      "err_vs_independent_consensus": 1.9409437020575144e-11,
+      "rtol": 1e-10,
+      "terminal_state": "COMPLETE_OK",
+      "worst_comp_vs_consensus": 4,
+      "worst_k_vs_consensus": 1
+    },
+    {
+      "arm": "radau5_mass",
+      "end_err_vs_disputed_radau5_ref": 6.429212717762312e-11,
+      "end_err_vs_independent_consensus": 7.928953789833788e-11,
+      "err_vs_disputed_radau5_ref": 2.3235642058564803e-08,
+      "err_vs_independent_consensus": 1.8944600906530457e-08,
+      "rtol": 1e-10,
+      "terminal_state": "COMPLETE_OK",
+      "worst_comp_vs_consensus": 7,
+      "worst_k_vs_consensus": 5
+    }
+  ],
+  "release_posture": "HOLD",
+  "schema": "vigilode.rc.dag_exec.q10_reference.v1"
+}

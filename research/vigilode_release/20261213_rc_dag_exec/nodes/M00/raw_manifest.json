@@ -1,0 +1,24 @@
+{
+  "artifact_sha256": "ccfb40fa7e3cde7a58c257e3c8026ca4f9451d940806586b18d6b889e6adeecc",
+  "commands": [
+    "python3 -B research/vigilode_release/20261213_rc_dag_exec/nodes/M00/map_398_sources.py",
+    "bash research/vigilode_release/20261213_rc_dag_exec/harness/rustc_link.sh research/vigilode_release/20261213_rc_dag_exec/nodes/M00/m00_consumer_smoke.rs /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M00/m00_consumer_smoke",
+    "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M00/m00_consumer_smoke > /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M00/m00_smoke_output.json",
+    "python3 -B research/vigilode_release/20261213_rc_dag_exec/nodes/M00/map_398_sources.py --smoke-json /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M00/m00_smoke_output.json"
+  ],
+  "external_run_dir": "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/M00",
+  "input_digests": {
+    "raw/sources.jsonl.gz": "1a690a7eaf8e5e1b20f929b98e8d70d41bcc3791cb2bc0742cded26581c24ed3"
+  },
+  "log_digests": {
+    "m00_consumer_smoke_binary": "47b5a726176323e7b5c161c58f74778f3aa8037027883e93fc3e98d46c17a1e8",
+    "m00_consumer_smoke.rs": "b7d8b78127182fd9ddb4ea4ac6e009d5b0df0d6d9da128b69687177f95853180",
+    "m00_map_run1.json": "5bc332832f7ae3bad25fba2adf746886a90d7a1d9301aacacac5bb92860f6e64",
+    "m00_map_run2.json": "5bc332832f7ae3bad25fba2adf746886a90d7a1d9301aacacac5bb92860f6e64",
+    "m00_smoke_output.json": "db3424ff4bb27172695d2545a9437b26c7418c8cc82cb10490654d60dd8836e7",
+    "map_398_sources.py": "a20efeb5debcadf894641c588e438e76239c39bb021cfe814bb1b6067e317e21",
+    "sources_398_map.jsonl.gz": "3bd064ecef180425d0bad52d6e889fb6a4fd6f259ce1ea3de2b316f0b732702e"
+  },
+  "node": "M00",
+  "schema": "vigilode.rc.dag_exec.raw_manifest.v1"
+}

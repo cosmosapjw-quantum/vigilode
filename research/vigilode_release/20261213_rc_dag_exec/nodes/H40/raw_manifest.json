@@ -1,0 +1,24 @@
+{
+  "artifact_sha256": "7def6ae11c935c72fe6b64dc29c623ce01e0afad1aded52823127b830e237955",
+  "commands": [
+    "unset PYTHONOPTIMIZE && python3 -B research/vigilode_release/20261213_rc_dag_exec/harness/hardened_verify.py $WT > $RUN/h40_hardened_verify.json",
+    "rustfmt --edition 2024 $OUT/h40_probe.rs && bash research/vigilode_release/20261213_rc_dag_exec/harness/rustc_link.sh $OUT/h40_probe.rs $RUN/h40_probe",
+    "RAYON_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 $RUN/h40_probe > $RUN/h40_raw.jsonl && gzip -n -c $RUN/h40_raw.jsonl > $OUT/h40_raw.jsonl.gz",
+    "unset PYTHONOPTIMIZE && python3 -B $OUT/verify_h40.py $WT $RUN > $RUN/h40_verify_summary.json",
+    "rustfmt --edition 2024 --check crates/vigilode/tests/rc_dag_h40_mass_safety_contracts.rs",
+    "rustc --edition=2024 -D warnings -C opt-level=3 -C panic=abort verbatim 7-test runner on crates/vigilode/tests/rc_dag_h40_mass_safety_contracts.rs (RAYON/OPENBLAS/OMP=1)",
+    "sha256sum -c --quiet research/vigilode_release/20261213_rc_production_dag/INPUTS.sha256"
+  ],
+  "log_digests": {
+    "h40_hardened_verify.json": "d1f01d838d300fed359210e4ba518d99c3199096a9f6cec25ec8be8f535ed081",
+    "h40_integration_tests.log": "eafdf47448a08f6139c9ac79fe2a1187b2025af0b4197b6745cfbd4f0f6d52bd",
+    "h40_probe.rs": "0c1b65007e55376f5a99f6e9f03f20c5ea8f6cf64e760a99f1cd888f0f11a435",
+    "h40_raw.jsonl": "a8fb87edc0a686683746da542ada4c5437df92afe13e93e6bc96b8fc4b535df0",
+    "h40_raw.jsonl.gz": "cf6ecd46d001cf52364fd9581c822ce5a8c92ab81c37def8be61ff10521994f5",
+    "h40_verify_summary.json": "dc495961e7616b9ef3e4457f52787ab63b3a2ff83e596d89f4e0482b5b6b9033",
+    "rc_dag_h40_mass_safety_contracts.rs": "20d08cc5dee71729be83f63bbdf04b72c5e0f80a53af893d340520ad948e8af3",
+    "verify_h40.py": "f18856c745e4afa4f4bff2a2b1341727d5125450918427fe2993e0202ae01bfb"
+  },
+  "node": "H40",
+  "schema": "vigilode.rc.dag_exec.raw_manifest.v1"
+}

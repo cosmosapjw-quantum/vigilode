@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "detail": "Frozen r=1 contract mol_sphere_contracts::c2_second_order_away_from_the_poles_and_first_order_pole_rings remains FAIL_PRESERVED (exit 101; Y10 band order 1.8531 < 1.9 on 16->32; Y20 band orders 1.4895 < 1.9 on 16->32 and 1.8962 < 1.9 on 64->128). Root cause is proved analytically (<4e-14 band residual on frozen [16..128], <=1.3e-12 through nt=256): Y10 and Y20 band errors peak on the moving band boundary theta_min(N_t) >= pi/6, which oscillates in offset modulo 6 on power-of-2 ladders (5/6*d vs 1/6*d). At exact fixed physical interior points (nested factor-3 ladder [18,54,162]), all 9 spherical harmonics converge at [1.999, 2.030] -> [1.9994, 2.0033]. Per DAG P12 gate, r=2 opt-in SphereLaplacian4Fv is NOT substituted to claim r=1 c2 passes.",
+      "id": "P12-B2-C2-FAIL-PRESERVED",
+      "severity": "MAJOR_DEFERRED_TO_OWNER_SCOPE_B2"
+    },
+    {
+      "detail": "General polar-cap cancellation law C(m) = (3^m - 1) - 2*m^2 derived and verified across l<=3: m=0 (Y10,Y20,Y30) and m=2 (Y22,Y32, where 3^2-1=2*2^2=8 cancels) are 2nd-order on pole/transition rings and global weighted L2; |m|=1 (Y11,Y21,Y31) are 1st-order on pole and fixed transition rings (with exact Y11 aspect-ratio pole coeff (5/24 - 1/(3*r^2))*d worsening as np/nt increases) and O(d^2 sqrt(ln N_t)) in global L2; m=3 (Y33, C(3)=+8!=0) is also 1st-order on pole/transition rings.",
+      "id": "P12-OBS-POLAR-CAP-LAW",
+      "severity": "INFO"
+    },
+    {
+      "detail": "Native 5th-order RODAS5P + periodic longitude line-tridiagonal preconditioner sweeps (rtol 1e-2..1e-12) confirm temporal error drops to <=2.4e-15 (matching Y10 exact semi-discrete eigenvector decay to 2.4e-15) while total PDE error stays locked at the r=1 spatial truncation floor (<1e-6 relative variation) and time-evolved Y10/Y20 sampled-band orders still fail <1.9 at rtol=1e-11, with 0.0 ULP mass drift.",
+      "id": "P12-OBS-SPATIAL-TEMPORAL-FLOOR",
+      "severity": "INFO"
+    }
+  ],
+  "node": "P12",
+  "reviewer_note": "Independent analytical and runtime audit of P12 (Sphere r=1). Zero edits to frozen worktree files; zero r=2 substitution; zero holdout/confirmatory access (OQ-6 locked).",
+  "schema": "vigilode.rc.dag_exec.review.v1",
+  "verdict": "PASS_DEVELOPMENT_NODE_WITH_FROZEN_C2_FAIL_PRESERVED"
+}

@@ -1,0 +1,22 @@
+{
+  "findings": [
+    {
+      "detail": "Q10's standalone native Rust probe on the current RC tree (033b0dd8c36e747c05ae2dcc43429e09ceedf8ac) uncovered a live regression in MassSafetyMode::SafeDefault (Candidate A) on coupled non-diagonal singular-mass DAEs (E3_transistor_amplifier_dae, both 0.1 benchmark and 0.4 diagnostic amplitudes). check_post_solve_safety (mass_dense.rs:2050-2069) enforces componentwise backward error eta_i <= 1024*(n+1)*u_mach = 1.023e-12 and exempts only diagonal-zero singleton rows, not coupled capacitor blocks [-C1,C1;C1,-C1]. On E3 row 1, Schur-complement rounding yields eta_1 = 1.08e-12..8.32e-12, tripping ComponentwiseResidualExceeded -> step shrink -> worse O(h^-1) pencil conditioning -> LinearSolveFailed { min_step: 1e-14 } on Rodas5p::solve, VigilODE::solve_mass_fast, and Rodas5p::solve_row_scaled at rtol in {1e-6, 1e-10, 1e-11, 1e-12}, plus 59,183 false rejections (5.0x step inflation) at rtol=1e-8. MassSafetyMode::LegacyGuard and sequential InteriorError::Enforce succeed with 0 linear failures through rtol=1e-10 (true error 1.911e-11 / 3.499e-11 vs independent 2-family consensus). Must be adjudicated in H40/J00 before RC freeze.",
+      "id": "MAJOR-Q10-SAFE-MASS-COUPLED-DAE",
+      "severity": "MAJOR_ESCALATED_TO_H40_AND_OWNER_BEFORE_J00"
+    },
+    {
+      "detail": "The 2.7202545993532112e-8 historical E3 dispute is reproduced to <1e-15 and proved to be >98% Radau IIA-5 order-3 dense-output interpolation (CONTR5 / Julia RadauIIA5) drifting off algebraic manifold g3=0 at interior t_eval[5]=0.090909... (5.09e-8 V and 3.87e-7 V vs 1.49e-14 V at exact endpoint t=0.2), compounded by same-family fallback and loosened rtol_ref=1e-11. Frozen historical E3 cells (all 4) and E1/E2 @ 1e-10 remain quarantined; formal re-registration of a 2-family exact-manifold binary64 consensus (SciPy Radau@1e-13 vs BDF@1e-13: E3=4.476e-11, E2=8.051e-13, E1=5.544e-12) would admit E3@{1e-4,1e-6,1e-8} and E2@1e-10 while keeping E3@1e-10 and E1@1e-10 quarantined pending extended precision.",
+      "id": "INFO-Q10-E3-DISPUTE-ROOT-CAUSE",
+      "severity": "RESOLVED_DIAGNOSTICALLY_QUARANTINE_PRESERVED"
+    },
+    {
+      "detail": "Benchmark E3_transistor_amplifier_dae uses Ue(t) = 0.1*sin(200*pi*t) across all 5 ecosystems (2-transistor 8-state circuit), distinct from the classical 1-transistor 0.4*sin(200*pi*t) amplitude; both were probed independently and cleanly separated.",
+      "id": "NOTE-Q10-E3-FORCING-AMPLITUDE-PROVENANCE",
+      "severity": "NOTE"
+    }
+  ],
+  "node": "Q10",
+  "schema": "vigilode.rc.dag_exec.review.v1",
+  "verdict": "PASS_DEVELOPMENT_NODE_WITH_OWNER_QUEUE_FLAG"
+}

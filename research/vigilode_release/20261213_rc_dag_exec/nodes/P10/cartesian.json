@@ -1,0 +1,1371 @@
+{
+  "exact_algebraic_root_cause_analysis": {
+    "anisotropic_3d_pnd_axis_ablation": {
+      "box_configs": [
+        {
+          "cells": [
+            8,
+            8,
+            4
+          ],
+          "cg_iterations": 66,
+          "cg_true_relative_residual": 8.026152971172633e-14,
+          "helmholtz_rel_linf": 0.07138517379846869,
+          "label": "coarse_8_8_4",
+          "trunc_abs_linf": 48.38949590759353
+        },
+        {
+          "cells": [
+            16,
+            8,
+            4
+          ],
+          "cg_iterations": 122,
+          "cg_true_relative_residual": 4.2418555447509917e-14,
+          "helmholtz_rel_linf": 0.05411271434323299,
+          "label": "refine_P_only_16_8_4",
+          "trunc_abs_linf": 27.49014642472622
+        },
+        {
+          "cells": [
+            8,
+            16,
+            4
+          ],
+          "cg_iterations": 74,
+          "cg_true_relative_residual": 5.430799531262635e-14,
+          "helmholtz_rel_linf": 0.06960269483958681,
+          "label": "refine_N_only_8_16_4",
+          "trunc_abs_linf": 48.64171517742267
+        },
+        {
+          "cells": [
+            8,
+            8,
+            8
+          ],
+          "cg_iterations": 73,
+          "cg_true_relative_residual": 9.384185151477061e-14,
+          "helmholtz_rel_linf": 0.04852392267472562,
+          "label": "refine_D_only_8_8_8",
+          "trunc_abs_linf": 46.57971943700761
+        },
+        {
+          "cells": [
+            16,
+            8,
+            8
+          ],
+          "cg_iterations": 130,
+          "cg_true_relative_residual": 9.853737556551447e-14,
+          "helmholtz_rel_linf": 0.021495947364337978,
+          "label": "refine_PD_16_8_8",
+          "trunc_abs_linf": 21.96720449383139
+        },
+        {
+          "cells": [
+            16,
+            16,
+            8
+          ],
+          "cg_iterations": 132,
+          "cg_true_relative_residual": 7.904872561178744e-14,
+          "helmholtz_rel_linf": 0.019594121708386994,
+          "label": "refine_all_16_16_8",
+          "trunc_abs_linf": 21.811174583997683
+        },
+        {
+          "cells": [
+            32,
+            8,
+            4
+          ],
+          "cg_iterations": 227,
+          "cg_true_relative_residual": 1.0103754765171587e-13,
+          "helmholtz_rel_linf": 0.049109513041897,
+          "label": "refine_P32_32_8_4",
+          "trunc_abs_linf": 19.788733437845963
+        },
+        {
+          "cells": [
+            32,
+            32,
+            16
+          ],
+          "cg_iterations": 260,
+          "cg_true_relative_residual": 1.0204004900544331e-13,
+          "helmholtz_rel_linf": 0.004911796369436344,
+          "label": "refine_all_32_32_16",
+          "trunc_abs_linf": 13.744637020887978
+        }
+      ],
+      "isolated_1d_axes": [
+        {
+          "axis": "axis0_P_L1p0_D1p0",
+          "boundary": "P",
+          "diffusivity": 1.0,
+          "helmholtz_rel_linf": [
+            0.04260876991790406,
+            0.012302966096468635,
+            0.003147867662091029,
+            0.0007911688744454453
+          ],
+          "ladder": [
+            8,
+            16,
+            32,
+            64
+          ],
+          "length": 1.0,
+          "orders": [
+            1.792144228791305,
+            1.9665593782187414,
+            1.9923173155767546
+          ]
+        },
+        {
+          "axis": "axis1_N_L2p0_D0p5",
+          "boundary": "N",
+          "diffusivity": 0.5,
+          "helmholtz_rel_linf": [
+            0.008992207573014754,
+            0.0023285576819715324,
+            0.0005869081030827484,
+            0.00014702118280148315
+          ],
+          "ladder": [
+            8,
+            16,
+            32,
+            64
+          ],
+          "length": 2.0,
+          "orders": [
+            1.9492387182313091,
+            1.9882300886089088,
+            1.997110593228884
+          ]
+        },
+        {
+          "axis": "axis2_D_L0p5_D0p1",
+          "boundary": "D",
+          "diffusivity": 0.1,
+          "helmholtz_rel_linf": [
+            0.08371871874190331,
+            0.020356366292495206,
+            0.005043904207998284,
+            0.0012591538069548238
+          ],
+          "ladder": [
+            4,
+            8,
+            16,
+            32
+          ],
+          "length": 0.5,
+          "orders": [
+            2.0400701757766804,
+            2.0128672746214225,
+            2.0020863562551523
+          ]
+        }
+      ]
+    },
+    "dirichlet_1d_n256_h2_residual_verification": {
+      "leading_minus_quarter_upp0": -1.5707963267948966,
+      "measured_h2_residual": -0.00013283640998817958,
+      "measured_tau_0": -1.5709291632048847,
+      "predicted_5_over_64_h2_u4_0": -0.00013286916745524417,
+      "relative_agreement": 0.00024653926634729735
+    },
+    "exact_rational_proofs": {
+      "all_exact_proofs_verified": true,
+      "dirichlet_1d_greens_function_verified_exact_for_N": [
+        4,
+        8,
+        16,
+        32
+      ],
+      "dirichlet_r1_boundary_truncation_exact_coeffs": {
+        "h^-1*u^(1)(0)": "0",
+        "h^0*u^(2)(0)": "-1/4",
+        "h^1*u^(3)(0)": "0",
+        "h^2*u^(4)(0)": "5/64",
+        "h^3*u^(5)(0)": "1/24"
+      },
+      "dirichlet_r1_exact_data_flux_error_coeffs": {
+        "h^0*u^(1)(0)": "0",
+        "h^1*u^(2)(0)": "1/4",
+        "h^2*u^(3)(0)": "1/24",
+        "h^3*u^(4)(0)": "1/192"
+      },
+      "dirichlet_solved_flux_o_h_cancellation_sum": "0",
+      "dirichlet_supraconvergence_boundary_shift_coeff": "-1/8",
+      "interior_r1_truncation_exact_coeffs": {
+        "h^-1*u^(1)(x)": "0",
+        "h^-2*u^(0)(x)": "0",
+        "h^0*u^(2)(x)": "0",
+        "h^1*u^(3)(x)": "0",
+        "h^2*u^(4)(x)": "1/12",
+        "h^3*u^(5)(x)": "0"
+      },
+      "neumann_r1_boundary_truncation_exact_coeffs": {
+        "h^-2*u^(0)(0)": "0",
+        "h^0*u^(2)(0)": "0",
+        "h^1*u^(3)(0)": "1/24",
+        "h^2*u^(4)(0)": "1/12",
+        "h^3*u^(5)(0)": "27/640"
+      },
+      "periodic_r1_dispersion_series": {
+        "theta^0": "-1",
+        "theta^2": "1/12",
+        "theta^4": "-1/360",
+        "theta^6": "1/20160"
+      },
+      "python_dft_1d_periodic_helmholtz_verification": {
+        "errors": [
+          0.04260876991790318,
+          0.012302966096464306,
+          0.003147867662086925,
+          0.0007911688744464267
+        ],
+        "ladder": [
+          8,
+          16,
+          32,
+          64
+        ],
+        "orders": [
+          1.792144228791783,
+          1.9665593782201147,
+          1.9923173155730842
+        ]
+      }
+    },
+    "summary": "Two distinct, exact algebraic mechanisms are proved for frozen CartesianLaplacian (r=1): (A) Frozen c1 Helmholtz failure (exit 101, min_order=1.7849483342823311 < 1.9) occurs exclusively on the coarse 3D transitions 3D-PPP (8->16: 1.7849, 16->32: 1.9667, 32->64: 1.9925) and 3D-anisotropic-box [P,N,D] ([8,8,4]->[16,16,8]: 1.8652, [16,16,8]->[32,32,16]: 1.9961, [32,32,16]->[64,64,32]: 1.9978) due to pre-asymptotic r=1 3-point dispersive compression on multi-harmonic exp(sin(2 pi x/L)) at N=8 (already 1.7921 < 1.9 in isolated 1D-P at 8->16) combined with coarse N_z=4 Dirichlet discretization; (B) Cell-centered DirichletZero ghost-cell reflection u_{-1} = -u_0 creates an exact O(1) zeroth-order boundary local truncation defect tau_0 = (L_h u)_0 - u''(h/2) = -1/4 u''(0) + (5/64) h^2 u^(4)(0) + O(h^3) whenever u''|_{partial Omega} != 0 (O(1) in L_inf, O(h^0.5) in L2_W, O(h) in L1_W, and O(h) in exact-data boundary normal flux 2 u(h/2)/h - u'(0) = +1/4 h u''(0)), while discrete Green's-function damping v_i = (h^2/2)(1 - x_i/L) causes the solved state u_h to supraconverge at O(h^2)."
+  },
+  "frozen_r1_source_hashes": {
+    "crates/rodas5p-integrators/src/mol/cartesian.rs": "587f43b4dd92d58c800adb81fc7b42a5a9aa29429acdcd975a28013a17a27530",
+    "crates/rodas5p-integrators/tests/mol_cartesian_contracts.rs": "568cb502053520c42e3404e5123ea2f93ffdcfee3a1bff01967ee7149d19a1c4"
+  },
+  "frozen_r1_status": "FAIL_PRESERVED",
+  "frozen_test_suite_extraction": {
+    "c1_helmholtz": {
+      "failing_cases": [
+        {
+          "boundaries": [
+            "P",
+            "P",
+            "P"
+          ],
+          "case": "3D",
+          "cells_ladder": [
+            [
+              8,
+              8,
+              8
+            ],
+            [
+              16,
+              16,
+              16
+            ],
+            [
+              32,
+              32,
+              32
+            ]
+          ],
+          "diffusivity": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "errors": [
+            0.08491466995120063,
+            0.02464107987947439,
+            0.0063042856034745435
+          ],
+          "failing_transition_order": 1.7849483342823311,
+          "fine_transition_order": 1.966660682702479,
+          "lengths": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "orders": [
+            1.7849483342823311,
+            1.966660682702479
+          ]
+        },
+        {
+          "boundaries": [
+            "P",
+            "N",
+            "D"
+          ],
+          "case": "3D-anisotropic-box",
+          "cells_ladder": [
+            [
+              8,
+              8,
+              4
+            ],
+            [
+              16,
+              16,
+              8
+            ],
+            [
+              32,
+              32,
+              16
+            ]
+          ],
+          "diffusivity": [
+            1.0,
+            0.5,
+            0.1
+          ],
+          "errors": [
+            0.07138517379846869,
+            0.019594121708386994,
+            0.004911796369436344
+          ],
+          "failing_transition_order": 1.8652035610118043,
+          "fine_transition_order": 1.9960982500810764,
+          "lengths": [
+            1.0,
+            2.0,
+            0.5
+          ],
+          "orders": [
+            1.8652035610118043,
+            1.9960982500810764
+          ]
+        }
+      ],
+      "failing_cases_count": 2,
+      "min_order": 1.7849483342823311,
+      "passing_cases_count": 9,
+      "rule": "every consecutive order >= 1.9",
+      "status": "FAIL_PRESERVED",
+      "test_id": "mol_cartesian_contracts::c1_helmholtz_solution_converges_at_second_order_for_every_boundary"
+    },
+    "c1_secondary": {
+      "eigen_pass": true,
+      "eigen_rule": "relative defect <= 1e-10",
+      "eigenvector_cases_count": 6,
+      "exit_code": 0,
+      "log": "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/logs/p10_c1_secondary.log",
+      "log_sha256": "2aeeda79694b43d7733030d73f41fd0dcd3504ae0cd81a3bca420b1881db245c",
+      "max_eigenvector_relative_defect": 4.5439537304958115e-14,
+      "periodic_truncation": [
+        {
+          "case": "2D-PP",
+          "errors": [
+            0.04592954102591284,
+            0.012495575445103308,
+            0.0031903227107251157,
+            0.0008017844870516143
+          ],
+          "ladder": [
+            16,
+            32,
+            64,
+            128
+          ],
+          "orders": [
+            1.8780050249583564,
+            1.9696430723942846,
+            1.992415954740418
+          ]
+        },
+        {
+          "case": "3D-PPP",
+          "errors": [
+            0.12847483776620638,
+            0.04592954102591367,
+            0.012495575445105524
+          ],
+          "ladder": [
+            8,
+            16,
+            32
+          ],
+          "orders": [
+            1.4839915584701973,
+            1.8780050249581266
+          ]
+        }
+      ],
+      "status": "PASS",
+      "test_id": "mol_cartesian_contracts::c1_secondary_eigenvectors_are_exact_and_periodic_truncation_is_second_order"
+    },
+    "c3_conservation": {
+      "max_defect": 1.2536487379935408e-18,
+      "rows_count": 44,
+      "rule": "defect <= 1e-12",
+      "status": "PASS"
+    },
+    "c4_c5_c6_jvp_structure_certificate": {
+      "all_pass": true,
+      "rows_count": 10,
+      "status": "PASS"
+    },
+    "exit_code": 101,
+    "failed_count": 1,
+    "log": "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/logs/p10_mol_cartesian_frozen.log",
+    "log_sha256": "0efc5e56a924b432cc5c580341fdaa6b7a8ae1e9a1fcb69f5acedf465e6448e9",
+    "passed_count": 4
+  },
+  "independent_manufactured_solution_study": {
+    "independent_auxiliary_contracts": {
+      "c1_secondary_max_eigen_defect": 4.5439537304958115e-14,
+      "c1_secondary_periodic_truncation": [
+        {
+          "case": "1D-P",
+          "errors": [
+            0.0459295410259126,
+            0.012495575445106873,
+            0.003190322710724229,
+            0.000801784487062935
+          ],
+          "ladder": [
+            16,
+            32,
+            64,
+            128
+          ],
+          "orders": [
+            1.8780050249579372,
+            1.9696430723950973,
+            1.9924159547196472
+          ]
+        },
+        {
+          "case": "2D-PP",
+          "errors": [
+            0.04592954102591284,
+            0.012495575445103308,
+            0.0031903227107251157,
+            0.0008017844870516143
+          ],
+          "ladder": [
+            16,
+            32,
+            64,
+            128
+          ],
+          "orders": [
+            1.8780050249583564,
+            1.9696430723942846,
+            1.992415954740418
+          ]
+        },
+        {
+          "case": "3D-PPP-extended",
+          "errors": [
+            0.12847483776620638,
+            0.04592954102591367,
+            0.012495575445105524,
+            0.0031903227107256513
+          ],
+          "ladder": [
+            8,
+            16,
+            32,
+            64
+          ],
+          "orders": [
+            1.4839915584701973,
+            1.8780050249581266,
+            1.9696430723942981
+          ]
+        }
+      ],
+      "c3_dynamic_rodas5p_max_mass_drift": 7.0152622806417495e-16,
+      "c3_dynamic_rodas5p_pass": true,
+      "c3_static_max_defect": 1.2536487379935408e-18,
+      "c3_static_pass": true,
+      "c4_c5_c6_all_pass": true,
+      "c4_c5_c6_configs_tested": 7
+    },
+    "native_runtime_seconds": {
+      "anisotropic_ablation": 0.045941507,
+      "contracts": 0.250832286,
+      "parabolic_spatial": 99.992132159,
+      "steady_helmholtz": 1.764211846,
+      "temporal_separation": 0.659813767,
+      "total": 102.713123947
+    },
+    "parabolic_pde_spatial_summary": {
+      "multi_d_matrix_free": {
+        "2D-DD": {
+          "exact_rhs_trunc_linf_orders": [
+            0.08745078788547628,
+            0.02561139729504886
+          ],
+          "ladder": [
+            8,
+            16,
+            32
+          ],
+          "state_l2w_orders": [
+            1.9979800807365113,
+            1.9993933973972369
+          ],
+          "state_linf_orders": [
+            2.0194641159443165,
+            1.9985091596290279
+          ]
+        },
+        "2D-NN": {
+          "exact_rhs_trunc_linf_orders": [
+            1.7723249382660744,
+            1.943486449798343
+          ],
+          "ladder": [
+            8,
+            16,
+            32
+          ],
+          "state_l2w_orders": [
+            2.024890919771567,
+            2.0061060762638587
+          ],
+          "state_linf_orders": [
+            1.9554831892679247,
+            1.989838584684362
+          ]
+        },
+        "2D-PD": {
+          "exact_rhs_trunc_linf_orders": [
+            0.44566976654677276,
+            0.12001320132775471
+          ],
+          "ladder": [
+            8,
+            16,
+            32
+          ],
+          "state_l2w_orders": [
+            2.069979904438716,
+            2.0201187181823657
+          ],
+          "state_linf_orders": [
+            1.813042994874203,
+            1.9645199314222528
+          ]
+        },
+        "2D-PP": {
+          "exact_rhs_trunc_linf_orders": [
+            1.0416774241843898,
+            1.772324938264715
+          ],
+          "ladder": [
+            8,
+            16,
+            32
+          ],
+          "state_l2w_orders": [
+            2.085184205820936,
+            2.024337253038928
+          ],
+          "state_linf_orders": [
+            1.7915935935194318,
+            1.9666407791966278
+          ]
+        },
+        "3D-DDD": {
+          "exact_rhs_trunc_linf_orders": [
+            0.08809958064282736
+          ],
+          "ladder": [
+            8,
+            16
+          ],
+          "state_l2w_orders": [
+            1.9876728259682037
+          ],
+          "state_linf_orders": [
+            2.0293680157114693
+          ]
+        },
+        "3D-NNN": {
+          "exact_rhs_trunc_linf_orders": [
+            1.7515509285418154
+          ],
+          "ladder": [
+            8,
+            16
+          ],
+          "state_l2w_orders": [
+            2.024134382941708
+          ],
+          "state_linf_orders": [
+            1.9569890228115365
+          ]
+        },
+        "3D-PPP": {
+          "exact_rhs_trunc_linf_orders": [
+            0.9595797839025728
+          ],
+          "ladder": [
+            8,
+            16
+          ],
+          "state_l2w_orders": [
+            2.0825574525221153
+          ],
+          "state_linf_orders": [
+            1.785053468758942
+          ]
+        }
+      },
+      "one_d_direct": {
+        "1D-D": {
+          "exact_rhs_trunc_linf_orders": [
+            0.023008895615256673,
+            0.005836647880917588,
+            0.00146382548937271
+          ],
+          "finest_exact_rhs_trunc_linf_at_T": 4.816182232733571,
+          "finest_init_dt_defect_linf_at_0": 4.271312280825153,
+          "finest_state_rel_linf": 7.651800298305795e-05,
+          "ladder": [
+            16,
+            32,
+            64,
+            128
+          ],
+          "state_l2w_orders": [
+            2.002080009913277,
+            2.0005261321210175,
+            2.0001319107102287
+          ],
+          "state_linf_orders": [
+            1.9985647389385943,
+            2.0009537163835125,
+            2.0002157321689347
+          ]
+        },
+        "1D-N": {
+          "exact_rhs_trunc_linf_orders": [
+            1.94869563139112,
+            1.9871959650919968,
+            1.9968003031882722
+          ],
+          "finest_exact_rhs_trunc_linf_at_T": 0.0060697853531976875,
+          "finest_init_dt_defect_linf_at_0": 0.0053830913075323394,
+          "finest_state_rel_linf": 4.08696135148502e-05,
+          "ladder": [
+            16,
+            32,
+            64,
+            128
+          ],
+          "state_l2w_orders": [
+            2.006312219122158,
+            2.0015705199655573,
+            2.000392160676629
+          ],
+          "state_linf_orders": [
+            1.989183323235162,
+            1.997348722282433,
+            1.999340416759946
+          ]
+        },
+        "1D-P": {
+          "exact_rhs_trunc_linf_orders": [
+            1.7930989479880455,
+            1.9486956313924193,
+            1.9871959650919968
+          ],
+          "finest_exact_rhs_trunc_linf_at_T": 0.09690141330204938,
+          "finest_init_dt_defect_linf_at_0": 0.08593864946411145,
+          "finest_state_rel_linf": 0.00019654113381727088,
+          "ladder": [
+            16,
+            32,
+            64,
+            128
+          ],
+          "state_l2w_orders": [
+            2.0245773481167566,
+            2.0059976481548145,
+            2.0014906304406574
+          ],
+          "state_linf_orders": [
+            1.9657892153294878,
+            1.9921371618621977,
+            1.998073967622741
+          ]
+        }
+      }
+    },
+    "steady_helmholtz_summary": {
+      "1D-D": {
+        "boundaries": [
+          "D"
+        ],
+        "exact_data_flux_err_0_orders": [
+          0.9718489838256367,
+          0.9865210861381384,
+          0.9934054638917407,
+          0.9967384545388254
+        ],
+        "helmholtz_l2w_orders": [
+          2.0030531173691313,
+          2.000764874908938,
+          2.000191317856886,
+          2.0000478356516753
+        ],
+        "helmholtz_linf_orders": [
+          1.9998999853498578,
+          2.0017336780747415,
+          2.00016966239802,
+          2.000045561758066
+        ],
+        "ladder": [
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "solved_flux_err_0_orders": [
+          2.0033775700757674,
+          2.000844616809175,
+          2.0002111681925046,
+          2.0000527928975362
+        ],
+        "trunc_interior_linf_orders": [
+          1.956195161402767,
+          1.9904609335802088,
+          1.998442718279715,
+          1.999939251203476
+        ],
+        "trunc_l1w_orders": [
+          1.0799416243132713,
+          1.042063208205334,
+          1.0216280681690286,
+          1.0109608316348322
+        ],
+        "trunc_l2w_orders": [
+          0.5240164974079619,
+          0.5059897254690052,
+          0.5014845533648365,
+          0.5003688426801892
+        ],
+        "trunc_linf_orders": [
+          0.023008895615260143,
+          0.005836647880894298,
+          0.0014638254893896711,
+          0.0003661572775084793
+        ]
+      },
+      "1D-D-eigenfunction": {
+        "boundaries": [
+          "D"
+        ],
+        "exact_data_flux_err_0_orders": [
+          1.9994785510193493,
+          1.9998696391571207,
+          1.9999674098751965
+        ],
+        "helmholtz_l2w_orders": [
+          2.001766713960922,
+          2.0004415351958924,
+          2.0001103748503812
+        ],
+        "helmholtz_linf_orders": [
+          2.0017667139608224,
+          2.0004415351961793,
+          2.000110374848844
+        ],
+        "ladder": [
+          16,
+          32,
+          64,
+          128
+        ],
+        "solved_flux_err_0_orders": [
+          2.0007005952977193,
+          2.0001752087788343,
+          2.0000438059426666
+        ],
+        "trunc_interior_linf_orders": [
+          1.993384655369897,
+          1.9983481188383405,
+          1.9995871475794706
+        ],
+        "trunc_l1w_orders": [
+          2.000348405991054,
+          2.000086955544801,
+          2.00002172985648
+        ],
+        "trunc_l2w_orders": [
+          1.9986095691702261,
+          1.9996523773183894,
+          1.9999130933957223
+        ],
+        "trunc_linf_orders": [
+          1.993384655369897,
+          1.9983481188383405,
+          1.9995871475794706
+        ]
+      },
+      "1D-N": {
+        "boundaries": [
+          "N"
+        ],
+        "helmholtz_l2w_orders": [
+          2.0060160617034066,
+          2.001495430253259,
+          2.0003733265065504,
+          2.00009329925896
+        ],
+        "helmholtz_linf_orders": [
+          1.9918072613282318,
+          1.9979925317255698,
+          1.9995006280266494,
+          1.9998753121947186
+        ],
+        "ladder": [
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "trunc_interior_linf_orders": [
+          1.585266576281845,
+          1.9041912874049514,
+          1.9764623945818245,
+          1.9941405419608584
+        ],
+        "trunc_l1w_orders": [
+          1.9993951087949455,
+          2.000494626259753,
+          1.9981447089455964,
+          2.000029714522499
+        ],
+        "trunc_l2w_orders": [
+          1.991037229344529,
+          1.9977530711615648,
+          1.9994378765427365,
+          1.9998594446599505
+        ],
+        "trunc_linf_orders": [
+          1.94869563139396,
+          1.9871959651314013,
+          1.9968003036224764,
+          1.9992001442972551
+        ]
+      },
+      "1D-N-asymmetric": {
+        "boundaries": [
+          "N"
+        ],
+        "helmholtz_l2w_orders": [
+          2.000245288843837,
+          2.0000605605487354,
+          2.000015116559572
+        ],
+        "helmholtz_linf_orders": [
+          1.9994979462965217,
+          2.001255743478324,
+          1.9999896436633393
+        ],
+        "ladder": [
+          16,
+          32,
+          64,
+          128
+        ],
+        "trunc_interior_linf_orders": [
+          1.8722444528016273,
+          1.9401285440226015,
+          1.970970951388468
+        ],
+        "trunc_l1w_orders": [
+          1.6942144431419022,
+          1.8632265126903103,
+          1.93448960126099
+        ],
+        "trunc_l2w_orders": [
+          1.469069559415058,
+          1.4769902821129164,
+          1.4866910175827717
+        ],
+        "trunc_linf_orders": [
+          0.4765544231662897,
+          0.7875175436691451,
+          0.9025450427295599
+        ]
+      },
+      "1D-P": {
+        "boundaries": [
+          "P"
+        ],
+        "helmholtz_l2w_orders": [
+          2.024745692859947,
+          2.0060423893078183,
+          2.001501972468621,
+          2.00037496020864
+        ],
+        "helmholtz_linf_orders": [
+          1.9665593782187414,
+          1.9923173155767546,
+          1.9981182971331364,
+          1.9995319625900816
+        ],
+        "ladder": [
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "trunc_interior_linf_orders": [
+          1.7930989479881128,
+          1.9486956313954253,
+          1.9871959651314013,
+          1.9968003036224764
+        ],
+        "trunc_l1w_orders": [
+          1.903751790927331,
+          1.9993951087966393,
+          2.0004946262650822,
+          1.9981447088284798
+        ],
+        "trunc_l2w_orders": [
+          1.9645420045762054,
+          1.9910372293445573,
+          1.997753071161464,
+          1.9994378765422929
+        ],
+        "trunc_linf_orders": [
+          1.7930989479881128,
+          1.9486956313954253,
+          1.9871959651314013,
+          1.9968003036224764
+        ]
+      },
+      "2D-DD": {
+        "boundaries": [
+          "D",
+          "D"
+        ],
+        "helmholtz_l2w_orders": [
+          2.000206726085495,
+          2.000042737512393,
+          2.000010102831419
+        ],
+        "helmholtz_linf_orders": [
+          1.9957440231044774,
+          2.0020709139689936,
+          2.0000261520412033
+        ],
+        "ladder": [
+          16,
+          32,
+          64,
+          128
+        ],
+        "trunc_interior_linf_orders": [
+          1.9897747757954958,
+          1.9996095673730745,
+          1.9996677707687105
+        ],
+        "trunc_l1w_orders": [
+          1.0622963213143313,
+          1.0342064937305278,
+          1.017933806870068
+        ],
+        "trunc_l2w_orders": [
+          0.5268502977751734,
+          0.5063685844503284,
+          0.5015330249311742
+        ],
+        "trunc_linf_orders": [
+          0.025611397295045083,
+          0.005174886444696431,
+          0.0014010193383980608
+        ]
+      },
+      "2D-NN": {
+        "boundaries": [
+          "N",
+          "N"
+        ],
+        "helmholtz_l2w_orders": [
+          2.0059434529187525,
+          2.001477820577295,
+          2.000368957509935
+        ],
+        "helmholtz_linf_orders": [
+          1.9920688872489385,
+          1.99806253667222,
+          1.9995184121069731
+        ],
+        "ladder": [
+          16,
+          32,
+          64,
+          128
+        ],
+        "trunc_interior_linf_orders": [
+          1.5387596075750862,
+          1.8924853367388847,
+          1.973530943969853
+        ],
+        "trunc_l1w_orders": [
+          1.9930389842197669,
+          1.9989204234889635,
+          1.9993287568735165
+        ],
+        "trunc_l2w_orders": [
+          1.9912430634941234,
+          1.9978045228304622,
+          1.9994507390134069
+        ],
+        "trunc_linf_orders": [
+          1.9434864498023374,
+          1.985892688566236,
+          1.9964744233705252
+        ]
+      },
+      "2D-PD": {
+        "boundaries": [
+          "P",
+          "D"
+        ],
+        "helmholtz_l2w_orders": [
+          2.0194289132381154,
+          2.004727957400898,
+          2.001174161069397
+        ],
+        "helmholtz_linf_orders": [
+          1.9659805794589282,
+          1.993364944133757,
+          1.9983551715466752
+        ],
+        "ladder": [
+          16,
+          32,
+          64,
+          128
+        ],
+        "trunc_interior_linf_orders": [
+          1.794906014098501,
+          1.9490833354552775,
+          1.987320273166161
+        ],
+        "trunc_l1w_orders": [
+          1.6315220625844913,
+          1.5531260913780598,
+          1.3862313631315812
+        ],
+        "trunc_l2w_orders": [
+          1.148451000928644,
+          0.6566659874082756,
+          0.5232409445290404
+        ],
+        "trunc_linf_orders": [
+          0.12001320132774262,
+          0.019124304720782408,
+          0.002605756613111221
+        ]
+      },
+      "2D-PP": {
+        "boundaries": [
+          "P",
+          "P"
+        ],
+        "helmholtz_l2w_orders": [
+          2.024476810747961,
+          2.005983666101978,
+          2.0014877922760994
+        ],
+        "helmholtz_linf_orders": [
+          1.967194932609067,
+          1.9925563367393937,
+          1.9981827556723812
+        ],
+        "ladder": [
+          16,
+          32,
+          64,
+          128
+        ],
+        "trunc_interior_linf_orders": [
+          1.7723249382647466,
+          1.9434864498033975,
+          1.985892688566236
+        ],
+        "trunc_l1w_orders": [
+          1.9642558584318697,
+          1.9930389842195053,
+          1.998920423488742
+        ],
+        "trunc_l2w_orders": [
+          1.965365713451607,
+          1.9912430634941645,
+          1.9978045228304016
+        ],
+        "trunc_linf_orders": [
+          1.7723249382647466,
+          1.9434864498033975,
+          1.985892688566236
+        ]
+      },
+      "3D-DDD": {
+        "boundaries": [
+          "D",
+          "D",
+          "D"
+        ],
+        "helmholtz_l2w_orders": [
+          1.9895017278698095,
+          1.9968782727839829
+        ],
+        "helmholtz_linf_orders": [
+          2.0369520049005434,
+          1.9902474472409326
+        ],
+        "ladder": [
+          8,
+          16,
+          32
+        ],
+        "trunc_interior_linf_orders": [
+          1.9770338202983837,
+          2.0017278064599795
+        ],
+        "trunc_l1w_orders": [
+          1.0752901386104363,
+          1.0509282871960748
+        ],
+        "trunc_l2w_orders": [
+          0.6273788300659379,
+          0.5296696823126975
+        ],
+        "trunc_linf_orders": [
+          0.08809958064282887,
+          0.028211107585865713
+        ]
+      },
+      "3D-NNN": {
+        "boundaries": [
+          "N",
+          "N",
+          "N"
+        ],
+        "helmholtz_l2w_orders": [
+          2.0239437825880473,
+          2.0058608273314533
+        ],
+        "helmholtz_linf_orders": [
+          1.9647682672834093,
+          1.992048643492187
+        ],
+        "ladder": [
+          8,
+          16,
+          32
+        ],
+        "trunc_interior_linf_orders": [
+          0.3118146821898958,
+          1.4922526388763147
+        ],
+        "trunc_l1w_orders": [
+          1.9625918020050563,
+          1.9924238498504723
+        ],
+        "trunc_l2w_orders": [
+          1.966122815998728,
+          1.9914325129017447
+        ],
+        "trunc_linf_orders": [
+          1.751550928541891,
+          1.9382772682109688
+        ]
+      },
+      "3D-PPP-extended": {
+        "boundaries": [
+          "P",
+          "P",
+          "P"
+        ],
+        "helmholtz_l2w_orders": [
+          2.0832210633053796,
+          2.024158046072657,
+          2.005912431749946
+        ],
+        "helmholtz_linf_orders": [
+          1.7849483342823311,
+          1.966660682702479,
+          1.992495761809463
+        ],
+        "ladder": [
+          8,
+          16,
+          32,
+          64
+        ],
+        "trunc_interior_linf_orders": [
+          0.9595797839025697,
+          1.7515509285407318,
+          1.9382772682121958
+        ],
+        "trunc_l1w_orders": [
+          1.8337314171262273,
+          1.9625918020050783,
+          1.9924238498505442
+        ],
+        "trunc_l2w_orders": [
+          1.806071814533631,
+          1.96612281599872,
+          1.9914325129017876
+        ],
+        "trunc_linf_orders": [
+          0.9595797839025697,
+          1.7515509285407318,
+          1.9382772682121958
+        ]
+      },
+      "3D-anisotropic-PND-extended": {
+        "boundaries": [
+          "P",
+          "N",
+          "D"
+        ],
+        "helmholtz_l2w_orders": [
+          2.036047565255694,
+          2.005726176450752,
+          2.0005272401271106
+        ],
+        "helmholtz_linf_orders": [
+          1.8652035610118043,
+          1.9960982500810764,
+          1.997762822870171
+        ],
+        "ladder": [
+          8,
+          16,
+          32,
+          64
+        ],
+        "trunc_interior_linf_orders": [
+          0.9754926301042154,
+          1.734581509776432,
+          1.936217845148262
+        ],
+        "trunc_l1w_orders": [
+          1.8127400926356714,
+          1.6301266887171093,
+          1.5989080175154113
+        ],
+        "trunc_l2w_orders": [
+          1.7140271663188675,
+          1.5181332678556436,
+          0.8896476398080915
+        ],
+        "trunc_linf_orders": [
+          1.1496264455169816,
+          0.6661986571182367,
+          0.1036407217004436
+        ]
+      }
+    },
+    "temporal_refinement_space_time_separation": {
+      "1D-D-N32": {
+        "exact_rhs_trunc_linf_at_T": 5.076436963063323,
+        "finest_adaptive_rtol_1e_11_pure_temporal_err": 1.149080830487037e-12,
+        "finest_adaptive_total_over_spatial_floor": 1.0000000004140963,
+        "finest_fixed_pure_temporal_err": 7.167599846980011e-13,
+        "fixed_step_temporal_orders": [
+          5.019245605158638,
+          5.049206895770249,
+          5.09059768763599,
+          5.082267778428989
+        ],
+        "spatial_floor_abs_linf": 0.002743275667504541,
+        "spatial_floor_rel_linf": 0.0013396168125159981,
+        "spatial_floor_uneliminated_by_time_refinement": true,
+        "time_order_ge_4p8_verified": true
+      },
+      "1D-D-N64": {
+        "exact_rhs_trunc_linf_at_T": 5.055940933189174,
+        "finest_adaptive_rtol_1e_11_pure_temporal_err": 1.1723955140041653e-12,
+        "finest_adaptive_total_over_spatial_floor": 1.0000000016918287,
+        "finest_fixed_pure_temporal_err": 7.238654120556021e-13,
+        "fixed_step_temporal_orders": [
+          4.967977648220092,
+          5.051721026014062,
+          5.080068157340897,
+          5.07944879084991
+        ],
+        "spatial_floor_abs_linf": 0.0006852318776595645,
+        "spatial_floor_rel_linf": 0.00033440627175379924,
+        "spatial_floor_uneliminated_by_time_refinement": true,
+        "time_order_ge_4p8_verified": true
+      },
+      "1D-N-N32": {
+        "exact_rhs_trunc_linf_at_T": 0.10072427212416102,
+        "finest_adaptive_rtol_1e_11_pure_temporal_err": 3.75699471533153e-12,
+        "finest_adaptive_total_over_spatial_floor": 1.0000000015195936,
+        "finest_fixed_pure_temporal_err": 8.668621376273222e-13,
+        "fixed_step_temporal_orders": [
+          4.880038550283542,
+          5.0090468295525294,
+          5.063479909441211,
+          5.068117491530912
+        ],
+        "spatial_floor_abs_linf": 0.0024723680616696164,
+        "spatial_floor_rel_linf": 0.0007700904854758026,
+        "spatial_floor_uneliminated_by_time_refinement": true,
+        "time_order_ge_4p8_verified": true
+      },
+      "1D-P-N32": {
+        "exact_rhs_trunc_linf_at_T": 1.5552849392118162,
+        "finest_adaptive_rtol_1e_11_pure_temporal_err": 2.615685446016869e-12,
+        "finest_adaptive_total_over_spatial_floor": 1.0000000002556328,
+        "finest_fixed_pure_temporal_err": 3.47455397786689e-12,
+        "fixed_step_temporal_orders": [
+          4.236557598569293,
+          4.6748124452675555,
+          4.87921729569646,
+          5.015132822498455
+        ],
+        "spatial_floor_abs_linf": 0.01023045486928309,
+        "spatial_floor_rel_linf": 0.0031980974769728644,
+        "spatial_floor_uneliminated_by_time_refinement": true,
+        "time_order_ge_4p8_verified": true
+      },
+      "2D-DD-16x16": {
+        "exact_rhs_trunc_linf_at_T": 8.950413843194376,
+        "finest_adaptive_rtol_1e_11_pure_temporal_err": 2.014832745089734e-12,
+        "finest_adaptive_total_over_spatial_floor": 1.0000000001082243,
+        "finest_fixed_pure_temporal_err": 2.0117241206207837e-12,
+        "fixed_step_temporal_orders": [
+          4.92531441717804,
+          5.130151338610777,
+          5.1558426459967714,
+          5.095728851473081
+        ],
+        "spatial_floor_abs_linf": 0.018551549964282543,
+        "spatial_floor_rel_linf": 0.00522499368243797,
+        "spatial_floor_uneliminated_by_time_refinement": true,
+        "time_order_ge_4p8_verified": true
+      }
+    }
+  },
+  "node": "P10",
+  "r2_opt_in_substituted_for_r1": false,
+  "release_posture": "0.3.0-exp.2 HOLD",
+  "schema": "vigilode.rc.dag_exec.p10_cartesian.v1",
+  "title": "Cartesian r=1"
+}

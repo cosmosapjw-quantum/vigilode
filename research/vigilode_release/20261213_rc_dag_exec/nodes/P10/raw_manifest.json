@@ -1,0 +1,57 @@
+{
+  "artifact": "cartesian.json",
+  "artifact_sha256": "4ce13ab95e0ba0992a543a5fc1254109103a2886e1a6f33900f48fb1260515b6",
+  "commands": [
+    "bash research/vigilode_release/20261213_rc_dag_exec/harness/rustc_link.sh research/vigilode_release/20261213_rc_dag_exec/nodes/P10/p10_cartesian.rs /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/P10/p10_cartesian",
+    "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/P10/p10_cartesian > /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/P10/p10_cartesian_raw.json",
+    "python3 -B research/vigilode_release/20261213_rc_dag_exec/nodes/P10/analyze_p10.py"
+  ],
+  "frozen_r1_files_modified": false,
+  "frozen_read_only_inputs": {
+    "crates/rodas5p-integrators/src/mol/cartesian.rs": {
+      "bytes": 15687,
+      "sha256": "587f43b4dd92d58c800adb81fc7b42a5a9aa29429acdcd975a28013a17a27530"
+    },
+    "crates/rodas5p-integrators/tests/mol_cartesian_contracts.rs": {
+      "bytes": 22051,
+      "sha256": "568cb502053520c42e3404e5123ea2f93ffdcfee3a1bff01967ee7149d19a1c4"
+    },
+    "p10_c1_secondary.log": {
+      "bytes": 1700,
+      "exit_code": 0,
+      "path": "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/logs/p10_c1_secondary.log",
+      "sha256": "2aeeda79694b43d7733030d73f41fd0dcd3504ae0cd81a3bca420b1881db245c"
+    },
+    "p10_mol_cartesian_frozen.log": {
+      "bytes": 23327,
+      "exit_code": 101,
+      "path": "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/logs/p10_mol_cartesian_frozen.log",
+      "sha256": "0efc5e56a924b432cc5c580341fdaa6b7a8ae1e9a1fcb69f5acedf465e6448e9"
+    }
+  },
+  "generated_run_outputs": {
+    "analyze_p10.py": {
+      "bytes": 34042,
+      "path": "research/vigilode_release/20261213_rc_dag_exec/nodes/P10/analyze_p10.py",
+      "sha256": "a213ecc7a1159e79a4fc465d3b130a6ba1241a3b29afd04553addf68af8b0f8c"
+    },
+    "p10_cartesian.rs": {
+      "bytes": 52174,
+      "path": "research/vigilode_release/20261213_rc_dag_exec/nodes/P10/p10_cartesian.rs",
+      "sha256": "8789cd7dc03d80443fae30f22db4be98a2d3560bb2c96d8903e91889b69f417c"
+    },
+    "p10_cartesian_bin": {
+      "bytes": 9369488,
+      "path": "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/P10/p10_cartesian",
+      "sha256": "ede21d8b9eb8f86276ca2c778e088edc3724985756330251186098365b725f42"
+    },
+    "p10_cartesian_raw.json": {
+      "bytes": 115309,
+      "path": "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/P10/p10_cartesian_raw.json",
+      "sha256": "b51c68bcb865b7fdb9360f81017546cf3479edf55f9a78068840b4395be1201e"
+    }
+  },
+  "node": "P10",
+  "oq6_holdout_confirmatory_accessed": false,
+  "schema": "vigilode.rc.dag_exec.raw_manifest.v1"
+}

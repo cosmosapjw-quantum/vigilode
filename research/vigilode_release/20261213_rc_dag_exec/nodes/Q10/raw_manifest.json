@@ -1,0 +1,29 @@
+{
+  "artifact_sha256": "4cfe6ab7417c56879d65c9658e92dfe7451b08c7a05b094a73aa5ac09eb217d9",
+  "commands": [
+    "bash research/vigilode_release/20261213_rc_dag_exec/harness/rustc_link.sh research/vigilode_release/20261213_rc_dag_exec/nodes/Q10/q10_e3_dae_probe.rs /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/Q10/q10_e3_dae_probe",
+    "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/Q10/q10_e3_dae_probe /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/Q10/q10_e3_dae_probe_results.json",
+    "python3 -B research/vigilode_release/20261213_rc_dag_exec/nodes/Q10/q10_e3_reconcile.py /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/Q10/q10_e3_dae_probe_results.json /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/Q10/q10_reconcile_summary.json"
+  ],
+  "historical_input_digests": {
+    "E3_julia_radauiia5_mass_1e11.json": "409157ef6f9164ba393dd361752550754162401386ba93e87a73143240698677",
+    "E3_radau5_mass_1e11.json": "d757fe93c7cff89cafe7a42cfa0cbef144380f85ce80d6241c30c6bb14d7fe26",
+    "MASS_DAE_CROSS_SOLVER_DETERMINISTIC.json": "d6c17f34d9223111f74dce4dbf6a43cc0494c623754a090b99fd7a095e944c48",
+    "REFERENCES.json": "5f3b4a54e62a66f64736a25eeee5b37e5c040ff030d346ba6fc043aca8767e1f",
+    "q10_e3_dae_probe_results.json": "df107f6b22fbb2b5e4cc2bda0b861d2b31aec3e2ff0659a725e5121529c824af",
+    "spec_fixtures.json": "26c788ed94c721374563574ff4259628f31831cd3ed61bc52ddec10460c72a9a"
+  },
+  "log_digests": {
+    "q10_e3_dae_probe": "485701f128dadf85d438daa72a6105b3d2cc19450efc0427557a62799669f512",
+    "q10_e3_dae_probe_results.json": "df107f6b22fbb2b5e4cc2bda0b861d2b31aec3e2ff0659a725e5121529c824af",
+    "q10_reconcile_summary.json": "f279cfb0b76d4d516eee82847535d52e03b6b62b32a5119a564f979fad990da0"
+  },
+  "node": "Q10",
+  "probe_run_count": 98,
+  "schema": "vigilode.rc.dag_exec.raw_manifest.v1",
+  "source_digests": {
+    "CONTRACT_AND_CLAIMS.md": "6c73d8b6693bd59b4d4d590b5d35dee7e3ff9115a69ebc29742403b5bcc0a21b",
+    "q10_e3_dae_probe.rs": "fe0c58f5f80b8aeb14f04f1aae23fdcf070f3e0fd788ae4a41235ea57457cf64",
+    "q10_e3_reconcile.py": "0594f2baae8e8cbb616664b63055746e4c784e4f1b87c45d3d9479373b0a4832"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "detail": "All 7 substring collisions (2 prefix collisions: alg01_coupled_stage_target::export_base/_alg03 and export_runs/_alg03; 5 non-prefix substring collisions including physical_event_contracts::holdout vs precision_holdout) are completely eliminated by mandatory --exact in shard_plan.jsonl.gz.",
+      "id": "Q30-OBS-01",
+      "severity": "NONE"
+    },
+    {
+      "detail": "Audit of tools/ci/select_tests.py identified 5 concrete runner defects (non-resumable monolithic outcome/map write, no OQ-6 guard, 4 required-features audit* targets unconditionally lost in coverage, bin-only rodas5p-cli --doc unit appended in full mode, and substring --skip / 3-line regex in check_ignored_tests_in_ci.py). Existing repo files remain untouched in Q30 per contract; shard_plan.jsonl.gz provides the hardened resumable --exact replacement plan for J00/V14.",
+      "id": "Q30-OBS-02",
+      "severity": "MINOR_DOCUMENTED_FOR_J00_V14"
+    },
+    {
+      "detail": "Reconciled 4,146 unique source #[test] defs (4,139 raw tokens - 1 sample_test! macro def + 8 expansions) with 4,250 compiled target instances (+90 from rodas5p-cli/src/stiff_benchmark.rs included via #[path] in 7 targets, +14 from vigilode/src/fd.rs included in 2 targets) and 173 unique #[ignore] defs matching q30_check_ignored.log 173/173 (delta vs 176 in 20261205_full_gate = 3 ignored tests inside OQ-6 sparse-excluded holdout files, never opened).",
+      "id": "Q30-OBS-03",
+      "severity": "NONE"
+    }
+  ],
+  "node": "Q30",
+  "reviewer_note": "Self-audit of Q30 coverage plan, static Rust module-tree test parser, collision proof, pre-captured negative control logs, select_tests.py full-mode audit, and historical B1..B7 mapping.",
+  "schema": "vigilode.rc.dag_exec.review.v1",
+  "verdict": "PASS_DEVELOPMENT_NODE"
+}

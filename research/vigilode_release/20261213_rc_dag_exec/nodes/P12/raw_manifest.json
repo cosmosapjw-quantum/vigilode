@@ -1,0 +1,33 @@
+{
+  "artifact_file": "research/vigilode_release/20261213_rc_dag_exec/nodes/P12/sphere.json",
+  "artifact_key": "sphere",
+  "artifact_sha256": "2b23093290157dee78cd47c8f5bd92a2ab75364b9a0571c78b91018fb08b6648",
+  "commands": [
+    "bash research/vigilode_release/20261213_rc_dag_exec/harness/rustc_link.sh research/vigilode_release/20261213_rc_dag_exec/nodes/P12/p12_sphere.rs /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/P12/p12_sphere",
+    "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/P12/p12_sphere /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/P12/p12_sphere_raw.json",
+    "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/P12/p12_sphere /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/runs/P12/p12_sphere_raw_run2.json",
+    "python3 -B research/vigilode_release/20261213_rc_dag_exec/nodes/P12/analyze_p12.py"
+  ],
+  "frozen_input_digests": {
+    "crates/rodas5p-integrators/src/mol/sphere.rs": "9bd218be23463fa82ac4443ad3051f59e837fc24c953da721b723969252fe669",
+    "crates/rodas5p-integrators/tests/mol_sphere_contracts.rs": "f81d0451b2b95c14ad22346e85a2f410f9be445595cddaa57af29588028da7be",
+    "p12_mol_sphere_frozen.log": "0c997efbc64dfc8ed6fb1fce9da7c6220d7e8e1d432c110ea219ba1af0fc2f43"
+  },
+  "generated_source_and_run_digests": {
+    "analyze_p12.py": "b9752dab20ce9e124a65b106f60fea6f94064fb85dc258be77d5f66b1eb25d27",
+    "deterministic_numeric_payload_sha256": "acf53e0d4fd7158a3fb7383300414af8277e8966391d14d2169b8bbbcd082369",
+    "p12_sphere.rs": "240ec9e16d553a96d6b9999892318f43b4c8143bd1e5039a71d3da3ef92d5cca",
+    "runs/P12/p12_sphere": "e6e7809a63d7e53c861e2965e04a321cdfb52275c1d52b6dcd159606c7e02328",
+    "runs/P12/p12_sphere_raw.json": "1f5fcaa355721b5e4a169f5add560638b88982b367f5bd4eff710f1d49088785",
+    "runs/P12/p12_sphere_raw_run2.json": "7a77f508f62dcb7e874c2303e13a96648b5393ab0a7dac9bb42a3685cb582eb0"
+  },
+  "log_digests": {
+    "p12_mol_sphere_frozen.log": "0c997efbc64dfc8ed6fb1fce9da7c6220d7e8e1d432c110ea219ba1af0fc2f43",
+    "p12_sphere_raw.json": "1f5fcaa355721b5e4a169f5add560638b88982b367f5bd4eff710f1d49088785",
+    "p12_sphere_raw_run2.json": "7a77f508f62dcb7e874c2303e13a96648b5393ab0a7dac9bb42a3685cb582eb0"
+  },
+  "node": "P12",
+  "oq6_protected_paths_accessed": 0,
+  "r2_substitution_used": false,
+  "schema": "vigilode.rc.dag_exec.raw_manifest.v1"
+}

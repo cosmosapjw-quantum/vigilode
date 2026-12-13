@@ -1,0 +1,36 @@
+{
+  "artifact_sha256": "847c5fe99dd11998dfb505bff51058ec2af7d049277fb81f1cec7126197bff41",
+  "commands": [
+    "read-only parse /home/cosmosapjw/vigilode-preserved/20261213-dag-exec/logs/p11_mol_reaction_frozen.log (pre-captured exit 101)",
+    "bash $WT/research/vigilode_release/20261213_rc_dag_exec/harness/rustc_link.sh $OUT/p11_reaction.rs $RUN/p11_reaction",
+    "$RUN/p11_reaction $RUN/p11_raw.json > $RUN/p11_driver.stdout.log",
+    "python3 -B $OUT/analyze_p11.py"
+  ],
+  "compile_inputs": {
+    "Cargo.lock": "537cd0bacd3b8e7fe69c4c9c81990e64825cd0c463a1f190c9bf64856fa219fc",
+    "Cargo.toml": "cbb6ec9c51eb9449e397c1e97fe7552fd79e45a46a5428ab40884d936ace8dfd",
+    "fixtures/rodas5p_coefficients_snapshot.json": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6"
+  },
+  "evidence_digests_preview": {
+    "reaction.json": "847c5fe99dd11998dfb505bff51058ec2af7d049277fb81f1cec7126197bff41",
+    "review.json": "5dd2c4abe6510e48e23e866dad091adb8b3f9e601af514f80513790860ff11d7",
+    "validation.json": "5d7092a90c83f6fa83b72f06c5798c4df11eb429f100768dd4bbbb01998c64b8"
+  },
+  "frozen_r1_files_sha256": {
+    "crates/rodas5p-integrators/src/mol/cartesian.rs": "587f43b4dd92d58c800adb81fc7b42a5a9aa29429acdcd975a28013a17a27530",
+    "crates/rodas5p-integrators/src/mol/reaction.rs": "b774d810696e501afb5d1bc3ddeb7ec38c5e3eccd857910cb6b9b5d2eaf8a9d5",
+    "crates/rodas5p-integrators/tests/mol_reaction_contracts.rs": "28638c710ba44ad1f7da0f11f559c45eb1a7e9ea08cc0284aaefef4643e745d0"
+  },
+  "log_digests": {
+    "p11_analysis.json": "8ed21add6c89d92d47684d519a127174a0d410e6b41ec41cdcba641b58129abc",
+    "p11_driver.stdout.log": "cb361e24db0ee5a77777a2d5b6dc8fac54f75be6f97106c274d1606d0ef674eb",
+    "p11_mol_reaction_frozen.log": "d4110a67d97f012f03a8b6b6c4d552b4dbbe016099cf26beffe46ee464939215",
+    "p11_raw.json": "5d738a0f0cf945c1971b672b68edb997c261f49354691f4899419012fa353013"
+  },
+  "node": "P11",
+  "schema": "vigilode.rc.dag_exec.raw_manifest.v1",
+  "script_digests": {
+    "analyze_p11.py": "09d6d0bc2b5a446b7cfbef14eb4d460a7c1b3285d90114db182ea1281657e1f3",
+    "p11_reaction.rs": "216c5b41c5c97108ad867f86460875fb6dfe0f9fc6f41b4d32dc7ab3e063069d"
+  }
+}

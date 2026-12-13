@@ -1,0 +1,1504 @@
+{
+  "artifact_key": "reaction",
+  "boundary_consistency_ablation": {
+    "dirichlet_nonzero_kinetics_incompatibility": [
+      {
+        "boundary_reaction_r_at_zero": 0.04,
+        "diffusivity": 0.002,
+        "ladder": [
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "observed_cell0_defects": [
+          0.010000000000000002,
+          0.010000000000000002,
+          0.010000000000000002,
+          0.010000000000000002,
+          0.010000000000000002
+        ],
+        "ratio_to_quarter_r0": [
+          1.0000000000000002,
+          1.0000000000000002,
+          1.0000000000000002,
+          1.0000000000000002,
+          1.0000000000000002
+        ],
+        "species": "GrayScott_u",
+        "theoretical_r1_ghost_defect_quarter_r0": 0.01
+      },
+      {
+        "boundary_reaction_r_at_zero": 1.0,
+        "diffusivity": 0.002,
+        "ladder": [
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "observed_cell0_defects": [
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "ratio_to_quarter_r0": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "species": "Brusselator_u",
+        "theoretical_r1_ghost_defect_quarter_r0": 0.25
+      }
+    ],
+    "failing_boundary_cases_1d_gray_scott": {
+      "dirichlet_asym_sin_exp": {
+        "boundary_abs_orders": [
+          0.023008895615245956,
+          0.00583664788092365,
+          0.001463825489318627,
+          0.00036615727754883226
+        ],
+        "boundary_corrected_abs_orders": [
+          1.9561951614054198,
+          1.9904609335584968,
+          1.9984427183054008,
+          1.9999392512039087
+        ],
+        "global_abs_orders": [
+          0.023008895615245956,
+          0.00583664788092365,
+          0.001463825489318627,
+          0.00036615727754883226
+        ],
+        "interior_abs_orders": [
+          1.9561951614054198,
+          1.9904609335584968,
+          1.9984427183054008,
+          1.9999392512039087
+        ],
+        "l2_orders": [
+          0.5240164974079489,
+          0.5059897254690291,
+          0.5014845533647733,
+          0.5003688426802361
+        ],
+        "ratio_left_to_minus_quarter_d_u2": [
+          1.0214167835247285,
+          1.0053941390600696,
+          1.00135159337541,
+          1.0003381623649783,
+          1.0000845662851234
+        ],
+        "ratio_right_to_minus_quarter_d_u2": [
+          1.0215767367748898,
+          1.0054133022472735,
+          1.0013539627482093,
+          1.0003384577203174,
+          1.000084603150494
+        ]
+      },
+      "neumann_asym_nonzero_u3": {
+        "boundary_abs_orders": [
+          0.6816718945990579,
+          0.8608806640251427,
+          0.9344689522728968,
+          0.9681470835839858
+        ],
+        "global_abs_orders": [
+          0.6816718945990579,
+          0.8608806640251427,
+          0.9344689522728968,
+          0.9681470835839858
+        ],
+        "interior_abs_orders": [
+          1.9343120968707348,
+          1.968244608831938,
+          1.984380608733492,
+          1.992253442289421
+        ],
+        "l2_orders": [
+          1.4964336550473696,
+          1.4972579684411405,
+          1.4983785128439766,
+          1.4991253979914916
+        ]
+      }
+    },
+    "mixed_2d_boundary_summary_gray_scott": {
+      "2d_dirichlet_dirichlet_asym_failing": {
+        "boundaries": [
+          "DirichletZero",
+          "DirichletZero"
+        ],
+        "global_abs_orders": [
+          0.02430347138294068,
+          0.004987852356889434,
+          0.0013783049577729852,
+          0.0003836300121285343
+        ],
+        "l2_orders": [
+          0.52535533822897,
+          0.5061682608259525,
+          0.5015073775714353,
+          0.5003717209346459
+        ],
+        "non_dirichlet_cells_abs_orders": [
+          1.9848264159199096,
+          1.9992007834474512,
+          1.9995868794161873,
+          1.9999506321635223
+        ]
+      },
+      "2d_mixed_neumann_dirichlet_asym_failing": {
+        "boundaries": [
+          "NeumannZero",
+          "DirichletZero"
+        ],
+        "global_abs_orders": [
+          0.05321209835080408,
+          0.009354498414828756,
+          0.0017551768737180116,
+          0.0003624446986048388
+        ],
+        "l2_orders": [
+          0.6059110796229585,
+          0.5174892602001107,
+          0.5029539353166574,
+          0.5005533432289583
+        ],
+        "non_dirichlet_cells_abs_orders": [
+          1.9462574654042784,
+          1.986897215836857,
+          1.9968743891041607,
+          1.999241185704616
+        ]
+      },
+      "2d_neumann_neumann_passing": {
+        "boundaries": [
+          "NeumannZero",
+          "NeumannZero"
+        ],
+        "global_abs_orders": [
+          1.9434864498038056,
+          1.9858926885067312,
+          1.996474423914918,
+          1.9991186870009514
+        ],
+        "l2_orders": [
+          1.991136265773393,
+          1.9977778246728086,
+          1.9994440645641012,
+          1.9998609916387418
+        ],
+        "non_dirichlet_cells_abs_orders": [
+          1.9434864498038056,
+          1.9858926885067312,
+          1.996474423914918,
+          1.9991186870009514
+        ]
+      }
+    },
+    "passing_normal_cases_1d_gray_scott": {
+      "dirichlet_sym_sin": {
+        "global_abs_orders": [
+          1.9933846553985626,
+          1.9983481185927863,
+          1.999587140732686,
+          1.9998966822000077
+        ],
+        "l2_orders": [
+          1.998609569170423,
+          1.9996523773185864,
+          1.999913093395244,
+          1.9999782732971048
+        ]
+      },
+      "neumann_even_exp_cos": {
+        "global_abs_orders": [
+          1.9486956313965413,
+          1.9871959652094666,
+          1.9968003028993917,
+          1.9992001293423147
+        ],
+        "l2_orders": [
+          1.9910372293444623,
+          1.9977530711616953,
+          1.9994378765422414,
+          1.9998594446602915
+        ]
+      },
+      "periodic_harmonic_single_mode": {
+        "global_abs_orders": [
+          1.9734122212809861,
+          1.9933846552258438,
+          1.998348118761426,
+          1.9995871584014295
+        ],
+        "l2_orders": [
+          1.9944392382861966,
+          1.9986095691701071,
+          1.999652377319112,
+          1.9999130933961942
+        ]
+      }
+    }
+  },
+  "frozen_contract_status": {
+    "c4_c5_c6_reaction_jvp_structure_and_certificate_refusal": {
+      "all_certificate_refusals": "Err(Nonlinear)",
+      "max_csc_relative_defect": 3.2936923975889547e-16,
+      "max_fd_relative_defect": 1.6835201878310637e-10,
+      "rows_passed": 16,
+      "status": "PASS"
+    },
+    "c7_reaction_diffusion_right_hand_sides_converge_at_second_order": {
+      "failing_cases": [
+        "GrayScott_2D",
+        "SineGordon_2D",
+        "GrayScott_3D"
+      ],
+      "min_observed_order": 1.3328077123911466,
+      "native_replay_exact_match": {
+        "c456_max_csc_diff": 0.0,
+        "c456_max_fd_diff": 0.0,
+        "c456_rows_matched": 16,
+        "c7_max_error_diff": 1.2636376320318554e-16,
+        "c7_max_order_diff": 8.86402062860725e-13,
+        "c7_rows_matched": 5,
+        "exact_replay_verified": true
+      },
+      "passing_cases": [
+        "Brusselator_2D",
+        "AllenCahn_2D"
+      ],
+      "rows": [
+        {
+          "dims": 2,
+          "errors": [
+            0.0035305840150737285,
+            0.001026347720279098,
+            0.0002661603563955272,
+            6.717718087004709e-05
+          ],
+          "ladder": [
+            16,
+            32,
+            64,
+            128
+          ],
+          "model": "GrayScott",
+          "orders": [
+            1.7823872581296236,
+            1.9471519816920244,
+            1.9862525447318273
+          ],
+          "pass": false
+        },
+        {
+          "dims": 2,
+          "errors": [
+            0.002150992568806066,
+            0.0005390096823530134,
+            0.00013850288659738027,
+            3.483525952324281e-05
+          ],
+          "ladder": [
+            16,
+            32,
+            64,
+            128
+          ],
+          "model": "Brusselator",
+          "orders": [
+            1.9966194468027914,
+            1.960395144261547,
+            1.9912958278610298
+          ],
+          "pass": true
+        },
+        {
+          "dims": 2,
+          "errors": [
+            0.003099592323071375,
+            0.0008131323633320477,
+            0.00020570978686716793,
+            5.1579818485946325e-05
+          ],
+          "ladder": [
+            16,
+            32,
+            64,
+            128
+          ],
+          "model": "AllenCahn",
+          "orders": [
+            1.9305163547446456,
+            1.982879782952096,
+            1.995731832009441
+          ],
+          "pass": true
+        },
+        {
+          "dims": 2,
+          "errors": [
+            0.04515956490931592,
+            0.012308570797242105,
+            0.003143958688418125,
+            0.000790218368863725
+          ],
+          "ladder": [
+            16,
+            32,
+            64,
+            128
+          ],
+          "model": "SineGordon",
+          "orders": [
+            1.8753683326791295,
+            1.9690090879889655,
+            1.9922589730261528
+          ],
+          "pass": false
+        },
+        {
+          "dims": 3,
+          "errors": [
+            0.007049286277273069,
+            0.002798530523437742,
+            0.000812100971097
+          ],
+          "ladder": [
+            8,
+            16,
+            32
+          ],
+          "model": "GrayScott",
+          "orders": [
+            1.3328077123911466,
+            1.78493846468603
+          ],
+          "pass": false
+        }
+      ],
+      "rule": "every consecutive order >= 1.9",
+      "status": "FAIL_PRESERVED"
+    },
+    "exit_code": 101,
+    "log_path": "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/logs/p11_mol_reaction_frozen.log",
+    "log_sha256": "d4110a67d97f012f03a8b6b6c4d552b4dbbe016099cf26beffe46ee464939215",
+    "reaction_constructors_refuse_invalid_parameters": {
+      "refusal_checks_passed": 5,
+      "status": "PASS"
+    },
+    "summary": "2 passed; 1 failed; 0 ignored",
+    "test_binary": "rodas5p-integrators::mol_reaction_contracts"
+  },
+  "frozen_r1_files_sha256": {
+    "crates/rodas5p-integrators/src/mol/cartesian.rs": "587f43b4dd92d58c800adb81fc7b42a5a9aa29429acdcd975a28013a17a27530",
+    "crates/rodas5p-integrators/src/mol/reaction.rs": "b774d810696e501afb5d1bc3ddeb7ec38c5e3eccd857910cb6b9b5d2eaf8a9d5",
+    "crates/rodas5p-integrators/tests/mol_reaction_contracts.rs": "28638c710ba44ad1f7da0f11f559c45eb1a7e9ea08cc0284aaefef4643e745d0"
+  },
+  "frozen_r1_operators_and_tests_untouched": true,
+  "mass_balance_and_conservation": {
+    "dirichlet_continuous_flux_order_asym": [
+      1.0513560079829003,
+      1.0267639597412683,
+      1.0136672936157158,
+      1.0069068120946196
+    ],
+    "dirichlet_continuous_flux_order_sym": [
+      1.999478551016843,
+      1.9998696391717634,
+      1.9999674100547027,
+      1.9999918583759457
+    ],
+    "dynamic_rodas5p_conservative_gray_scott_F0_k0": {
+      "boundaries": {
+        "DirichletZero": {
+          "rel_mass_drifts_n16_to_256": [
+            0.0164806644869533,
+            0.016523622359084805,
+            0.01653397545896257,
+            0.016536544985251363,
+            0.016537186286030837
+          ],
+          "u_mass_transferred": [
+            0.05307988102116484,
+            0.05309312049825532,
+            0.053096046181198675,
+            0.05309675741487713,
+            0.05309693402592314
+          ]
+        },
+        "NeumannZero": {
+          "rel_mass_drifts_n16_to_256": [
+            0.0,
+            1.1102230246251565e-16,
+            1.1102230246251568e-16,
+            1.1102230246251568e-16,
+            0.0
+          ],
+          "u_mass_transferred": [
+            0.09834965640538484,
+            0.09832727572030475,
+            0.09832097809088824,
+            0.09831935093287025,
+            0.0983189407749463
+          ]
+        },
+        "Periodic": {
+          "rel_mass_drifts_n16_to_256": [
+            0.0,
+            1.1102230246251565e-16,
+            1.1102230246251568e-16,
+            1.1102230246251568e-16,
+            0.0
+          ],
+          "u_mass_transferred": [
+            0.09831568857737627,
+            0.09830428808746505,
+            0.0983014260303341,
+            0.09830070976736027,
+            0.09830053065477962
+          ]
+        }
+      },
+      "max_closed_bc_rel_mass_drift": 1.1102230246251568e-16
+    },
+    "static_max_discrete_balance_rel_defect": 1.4243129136414245e-15
+  },
+  "node": "P11",
+  "oq6_locked": true,
+  "phase_clocks_ns": {
+    "disjoint_phases_ns": {
+      "ablation_1_diffusion_reaction_boundary_ns": 679300893,
+      "ablation_2_mass_balance_ns": 82590962,
+      "ablation_3_spatial_vs_temporal_ns": 544599594,
+      "frozen_replay_ns": 736449365,
+      "zero_alloc_audit_ns": 2766253
+    },
+    "total_ns": 2045707729
+  },
+  "protected_holdout_confirmatory_opened": 0,
+  "r2_substituted_for_r1": false,
+  "release_posture": "0.3.0-exp.2 HOLD",
+  "root_cause_truncation_decomposition": {
+    "diagnosis_c7_periodic_failure": "Frozen r=1 periodic stencil is genuinely O(h^2) asymptotically (finest 128->256 orders 1.9968-1.9996; subtracting exact tau2=(h^2/12)D*u^(4) yields order 3.995-3.999; subtracting tau2+tau4 yields order ~5.98). Coarse-grid c7 failure (<1.9 on GrayScott 2D 16->32=1.7824, SineGordon 2D 16->32=1.8754, GrayScott 3D 8->16=1.3328 & 16->32=1.7849) is caused by two compounding pre-asymptotic effects on exp(sin(2 pi x/L + phase)): (1) opposite-sign O(h^4) term tau4 = (-31/360)(kh)^4 e opposing tau2 = (+4/12)(kh)^2 e at theta=pi/2, and (2) discrete cell-centre L_inf undersampling of the sharp peak at phase=0 (offset pi/(2N), depressing peak by ~13% at N=16, whereas Brusselator is v-dominated with phase=1.0 landing 0.018 rad from a cell centre at N=16). Preserved strictly as FAIL_PRESERVED without altering frozen thresholds, r=1 operators, or substituting r=2.",
+    "exact_rational_stencils": {
+      "all_exact_identities_proved": true,
+      "dirichlet_zero_boundary_cell": {
+        "assumption": "u(0) = 0, ghost u_{-1} = -u_0",
+        "h0_u2_defect": "-1/4",
+        "h1_u3_defect": "0",
+        "h2_u4_defect": "5/64"
+      },
+      "dirichlet_zero_boundary_flux": {
+        "assumption": "u(0) = 0",
+        "exact_flux_coeff_u1": "-1",
+        "h1_u2_flux_defect": "-1/4",
+        "h2_u3_flux_defect": "-1/24"
+      },
+      "exp_sin_peak_cancellation": {
+        "P4_at_pi_over_2": 4,
+        "P6_at_pi_over_2": -31,
+        "attenuation_at_N16_kh_pi_over_8": -0.039838246931480484,
+        "attenuation_at_N8_kh_pi_over_4": -0.15935298772592194,
+        "tau2_coeff_over_kh2_e": "1/3",
+        "tau4_coeff_over_kh4_e": "-31/360",
+        "tau4_over_tau2_per_kh2": "-31/120"
+      },
+      "neumann_zero_boundary_cell": {
+        "assumption": "u'(0) = 0",
+        "h0_u2_defect": "0",
+        "h1_u3_defect": "1/24",
+        "h2_u4_defect": "1/12"
+      },
+      "periodic_interior_stencil": {
+        "h2_u4_coeff": "1/12",
+        "h4_u6_coeff": "1/360"
+      }
+    },
+    "extended_periodic_c7_ladder_n16_to_256": [
+      {
+        "abs_orders": [
+          1.793098947988271,
+          1.9486956313978099,
+          1.9871959652094666,
+          1.9968003028931929
+        ],
+        "dims": 1,
+        "l2_orders": [
+          1.964542010580813,
+          1.991037229344599,
+          1.9977530711614304,
+          1.9994378765424368
+        ],
+        "ladder": [
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "model": "GrayScott",
+        "rel_orders": [
+          1.8272992539951078,
+          1.952560687516474,
+          1.9863423236048434,
+          1.9974952147969594
+        ],
+        "rem_after_tau2_orders": [
+          3.691549877123195,
+          3.9261853286618584,
+          3.9817272389287948,
+          3.995464916239728
+        ],
+        "rem_after_tau4_orders": [
+          5.562015865011767,
+          5.899356445270847,
+          5.975339372685589,
+          5.834674955966742
+        ]
+      },
+      {
+        "abs_orders": [
+          1.9915185855951125,
+          1.9588666075483405,
+          1.9922175653821645,
+          1.9993053809913048
+        ],
+        "dims": 1,
+        "l2_orders": [
+          1.9645420430055867,
+          1.9910372293444965,
+          1.9977530711610227,
+          1.999437876543408
+        ],
+        "ladder": [
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "model": "Brusselator",
+        "rel_orders": [
+          1.9973188864732565,
+          1.9577631461796827,
+          1.9932172523625633,
+          1.9994690605051666
+        ],
+        "rem_after_tau2_orders": [
+          4.017972032067585,
+          3.9425942553668873,
+          3.989683427153728,
+          3.999388204822599
+        ],
+        "rem_after_tau4_orders": [
+          6.0450516295673316,
+          5.923125988640005,
+          5.987181787685059,
+          5.828681712071831
+        ]
+      },
+      {
+        "abs_orders": [
+          1.7930989479881188,
+          1.9486956313953772,
+          1.987195965131428,
+          1.9968003036227293
+        ],
+        "dims": 1,
+        "l2_orders": [
+          1.9645420045762048,
+          1.991037229344537,
+          1.9977530711614933,
+          1.999437876542245
+        ],
+        "ladder": [
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "model": "AllenCahn",
+        "rel_orders": [
+          1.7524137309543906,
+          1.9790948159415063,
+          1.9949218821301187,
+          1.9987365070480883
+        ],
+        "rem_after_tau2_orders": [
+          3.6915498771154054,
+          3.926185329719525,
+          3.981727368837768,
+          3.9954606141158844
+        ],
+        "rem_after_tau4_orders": [
+          5.562015862926121,
+          5.899355945428242,
+          5.97509295432946,
+          5.863619694921519
+        ]
+      },
+      {
+        "abs_orders": [
+          1.793098947988255,
+          1.9486956313978117,
+          1.9871959652105227,
+          1.9968003028908103
+        ],
+        "dims": 1,
+        "l2_orders": [
+          1.9645420045762079,
+          1.9910372293446132,
+          1.9977530711614757,
+          1.9994378765420984
+        ],
+        "ladder": [
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "model": "SineGordon",
+        "rel_orders": [
+          1.8749115048728136,
+          1.9689031538959127,
+          1.9922329715886944,
+          1.9980586320476632
+        ],
+        "rem_after_tau2_orders": [
+          3.6915498771245776,
+          3.926185328665789,
+          3.9817272384940168,
+          3.995464925275381
+        ],
+        "rem_after_tau4_orders": [
+          5.562015864834453,
+          5.899356443038402,
+          5.975342571341217,
+          5.834613136908798
+        ]
+      },
+      {
+        "abs_orders": [
+          1.772324938264613,
+          1.9434864498035007,
+          1.9858926885062875,
+          1.996474423909449
+        ],
+        "dims": 2,
+        "l2_orders": [
+          1.9649384820406262,
+          1.991136265772956,
+          1.9977778246731999,
+          1.999444064562314
+        ],
+        "ladder": [
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "model": "GrayScott",
+        "rel_orders": [
+          1.7823872581296236,
+          1.9471519816920244,
+          1.9862525447318273,
+          1.9968405213223872
+        ],
+        "rem_after_tau2_orders": [
+          3.670775867344008,
+          3.9209761482504137,
+          3.9804241559058076,
+          3.995129930864574
+        ],
+        "rem_after_tau4_orders": [
+          5.541241856300519,
+          5.89414668063118,
+          5.973668457626866,
+          5.8368143754249875
+        ]
+      },
+      {
+        "abs_orders": [
+          1.995883506694781,
+          1.954947183724016,
+          1.9915603123456662,
+          1.9993026263345528
+        ],
+        "dims": 2,
+        "l2_orders": [
+          1.9649385138078832,
+          1.9911362657729332,
+          1.9977778246734743,
+          1.9994440645636173
+        ],
+        "ladder": [
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "model": "Brusselator",
+        "rel_orders": [
+          1.9966194468027914,
+          1.960395144261547,
+          1.9912958278610298,
+          1.9996173454045507
+        ],
+        "rem_after_tau2_orders": [
+          4.02233695326105,
+          3.938674830490796,
+          3.989026534520626,
+          3.999399928559694
+        ],
+        "rem_after_tau4_orders": [
+          6.049416539365755,
+          5.919207030781815,
+          5.985841079450068,
+          5.833035884808778
+        ]
+      },
+      {
+        "abs_orders": [
+          1.7723249382647195,
+          1.9434864498029543,
+          1.9858926885635189,
+          1.996474423369482
+        ],
+        "dims": 2,
+        "l2_orders": [
+          1.9649384761578172,
+          1.9911362657729044,
+          1.997777824673156,
+          1.9994440645621576
+        ],
+        "ladder": [
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "model": "AllenCahn",
+        "rel_orders": [
+          1.9305163547446456,
+          1.982879782952096,
+          1.995731832009441,
+          1.998933641941838
+        ],
+        "rem_after_tau2_orders": [
+          3.6707758674050215,
+          3.92097614843863,
+          3.980424064221792,
+          3.9951331278442885
+        ],
+        "rem_after_tau4_orders": [
+          5.541241858232458,
+          5.894146603818655,
+          5.973842571078539,
+          5.858950199358177
+        ]
+      },
+      {
+        "abs_orders": [
+          1.7723249382646415,
+          1.9434864498035502,
+          1.9858926885063926,
+          1.9964744239090835
+        ],
+        "dims": 2,
+        "l2_orders": [
+          1.9649384761577955,
+          1.9911362657729401,
+          1.9977778246731568,
+          1.9994440645620428
+        ],
+        "ladder": [
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "model": "SineGordon",
+        "rel_orders": [
+          1.8753683326791295,
+          1.9690090879889655,
+          1.9922589730261528,
+          1.9980651043574449
+        ],
+        "rem_after_tau2_orders": [
+          3.670775867349905,
+          3.9209761483029575,
+          3.9804241555405,
+          3.995129932296749
+        ],
+        "rem_after_tau4_orders": [
+          5.541241856737429,
+          5.894146696561021,
+          5.973669024365904,
+          5.836958462782831
+        ]
+      },
+      {
+        "abs_orders": [
+          0.9595797839025588,
+          1.7515509285408088,
+          1.9382772682149847
+        ],
+        "dims": 3,
+        "l2_orders": null,
+        "ladder": [
+          8,
+          16,
+          32,
+          64
+        ],
+        "model": "GrayScott",
+        "rel_orders": [
+          1.3328077123911466,
+          1.78493846468603,
+          1.9348590431297585
+        ],
+        "rem_after_tau2_orders": [
+          2.3665863851969533,
+          3.6500018576642352,
+          3.915766965499408
+        ],
+        "rem_after_tau4_orders": null
+      }
+    ],
+    "operator_split_verification": {
+      "identity": "F_h(u) == D * L_h(u) + R(u) (pointwise exact R(u), 0% spatial truncation from reaction kinetics)",
+      "max_reaction_isolation_err_d0": 0.0,
+      "max_rhs_vs_pure_diffusion_err_gap": 2.0816681711721685e-16,
+      "max_split_identity_defect": 0.0
+    },
+    "peak_sampling_phase_analysis": {
+      "continuous_peak_4e": 10.87312731383618,
+      "phase_0_GrayScott_AllenCahn_SineGordon": {
+        "closest_cell_offset_to_pi_over_2_rad": {
+          "128": 0.024543692606170175,
+          "16": 0.1963495408493623,
+          "256": 0.012271846303085088,
+          "32": 0.09817477042468115,
+          "64": 0.04908738521234035,
+          "8": 0.39269908169872414
+        },
+        "discrete_over_continuous_peak_ratio": {
+          "128": 0.9976671598300912,
+          "16": 0.8563461288909091,
+          "256": 0.9994165214599846,
+          "32": 0.9630163611575082,
+          "64": 0.9906858007994893,
+          "8": 0.5155868199620782
+        }
+      },
+      "phase_1_Brusselator_v": {
+        "closest_cell_offset_to_pi_over_2_rad": {
+          "128": 0.006291396852980746,
+          "16": 0.01825229575318943,
+          "256": 0.005980449450104786,
+          "32": 0.07992247467149127,
+          "64": 0.03083508945915092,
+          "8": 0.17809724509617242
+        },
+        "discrete_over_continuous_peak_ratio": {
+          "128": 0.9998466271969437,
+          "16": 0.9987094961676127,
+          "256": 0.9998614126694864,
+          "32": 0.9754085314416793,
+          "64": 0.9963192064377565,
+          "8": 0.8809904914955393
+        }
+      }
+    }
+  },
+  "schema": "vigilode.rc.dag_exec.p11_reaction.v1",
+  "spatial_vs_temporal_rodas5p": {
+    "parabolic_dirichlet_supraconvergence_note": "Although asymmetric DirichletZero has O(1) pointwise RHS truncation -(1/4)D*u'' at boundary cells, time-integrated Rodas5p solutions supraconverge toward O(h^2) once mesh spacing h resolves the diffusive boundary layer sqrt(D*T): AllenCahn (D=1e-2, sqrt(D*T)=0.0447) reaches L_inf order 1.976 and L2_w order 1.999 by N=256; GrayScott (D_u=2e-3, D_v=1e-3, sqrt(D*T)=0.014-0.020) transitions from coarse 0.583 (h > sqrt(D*T)) to 1.921 L_inf / 1.987 L2_w at N=128->256.",
+    "spatial_refinement": [
+      {
+        "boundary": "NeumannZero",
+        "case": "GrayScott_1D_NeumannEven",
+        "dims": 1,
+        "ladder": [
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "rhs_t0_orders": [
+          1.9486956313969472,
+          1.9871959652094666,
+          1.9968003028745964,
+          1.9992001294166735
+        ],
+        "rodas5p_accepted_steps": [
+          11,
+          11,
+          11,
+          11,
+          11
+        ],
+        "solution_l2_orders": [
+          1.9914663337992367,
+          1.9978622984922718,
+          1.99946518081794,
+          1.9998657639356967
+        ],
+        "solution_linf_orders": [
+          1.9503077887770777,
+          1.9876093838233777,
+          1.9969039059213736,
+          1.9992243901551239
+        ]
+      },
+      {
+        "boundary": "DirichletZero",
+        "case": "GrayScott_1D_DirichletAsym",
+        "dims": 1,
+        "ladder": [
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "rhs_t0_orders": [
+          0.02300889561524028,
+          0.005836647880926522,
+          0.001463825489318947,
+          0.0003661572775481917
+        ],
+        "rodas5p_accepted_steps": [
+          8,
+          16,
+          33,
+          45,
+          49
+        ],
+        "solution_l2_orders": [
+          1.0272139773649582,
+          1.6211654270223752,
+          1.9336306082847121,
+          1.986994998644725
+        ],
+        "solution_linf_orders": [
+          0.582745397278697,
+          1.3535347431277545,
+          1.810162245347297,
+          1.920973858489656
+        ]
+      },
+      {
+        "boundary": "NeumannZero",
+        "case": "Brusselator_1D_NeumannEven",
+        "dims": 1,
+        "ladder": [
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "rhs_t0_orders": [
+          1.948695631394953,
+          1.9871959649813553,
+          1.9968003046905949,
+          1.9992001665387722
+        ],
+        "rodas5p_accepted_steps": [
+          20,
+          20,
+          20,
+          20,
+          20
+        ],
+        "solution_l2_orders": [
+          1.9918125859125606,
+          1.997950435024722,
+          1.9994874352668282,
+          1.999871824114773
+        ],
+        "solution_linf_orders": [
+          1.951396770168301,
+          1.987889575814037,
+          1.9969748415967403,
+          1.9992436868083596
+        ]
+      },
+      {
+        "boundary": "DirichletZero",
+        "case": "Brusselator_1D_DirichletAsym",
+        "dims": 1,
+        "ladder": [
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "rhs_t0_orders": [
+          0.023008895615242803,
+          0.005836647880915993,
+          0.0014638254893266276,
+          0.00036615727769070803
+        ],
+        "rodas5p_accepted_steps": [
+          18,
+          24,
+          44,
+          54,
+          57
+        ],
+        "solution_l2_orders": [
+          1.2969654547658651,
+          1.7891416076904387,
+          1.9506970094831066,
+          1.9874463446668225
+        ],
+        "solution_linf_orders": [
+          0.969424245894891,
+          1.7307763463286296,
+          1.6911275149051879,
+          1.8477004554892555
+        ]
+      },
+      {
+        "boundary": "Periodic",
+        "case": "AllenCahn_1D_PeriodicExpSin",
+        "dims": 1,
+        "ladder": [
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "rhs_t0_orders": [
+          1.7930989479881396,
+          1.9486956313952588,
+          1.9871959651315219,
+          1.9968003036227293
+        ],
+        "rodas5p_accepted_steps": [
+          27,
+          28,
+          29,
+          29,
+          29
+        ],
+        "solution_l2_orders": [
+          1.9856079483546138,
+          1.9965166740119016,
+          1.9991364043470854,
+          1.999784555836345
+        ],
+        "solution_linf_orders": [
+          1.843038454048149,
+          1.9618845093243271,
+          1.9905412381713952,
+          1.9976397014651976
+        ]
+      },
+      {
+        "boundary": "NeumannZero",
+        "case": "AllenCahn_1D_NeumannEven",
+        "dims": 1,
+        "ladder": [
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "rhs_t0_orders": [
+          1.9486956313937975,
+          1.9871959651318944,
+          1.9968003036164057,
+          1.9992001442982097
+        ],
+        "rodas5p_accepted_steps": [
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "solution_l2_orders": [
+          1.9931459233286828,
+          1.99828688038321,
+          1.9995717650695932,
+          1.999893013248311
+        ],
+        "solution_linf_orders": [
+          1.9556861100537115,
+          1.9889605430664112,
+          1.9972425708269395,
+          1.9993109660487334
+        ]
+      },
+      {
+        "boundary": "DirichletZero",
+        "case": "AllenCahn_1D_DirichletAsym",
+        "dims": 1,
+        "ladder": [
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "rhs_t0_orders": [
+          0.023008895615260774,
+          0.005836647880893341,
+          0.0014638254893896711,
+          0.0003661572775104009
+        ],
+        "rodas5p_accepted_steps": [
+          25,
+          51,
+          66,
+          72,
+          73
+        ],
+        "solution_l2_orders": [
+          1.8012629155251894,
+          1.978551430497822,
+          1.9958020643498267,
+          1.9990070286317654
+        ],
+        "solution_linf_orders": [
+          1.5338568336877474,
+          1.8801589128149565,
+          1.9503026330480855,
+          1.9764746075385935
+        ]
+      },
+      {
+        "boundary": "Mixed[NeumannZero, DirichletZero]",
+        "case": "AllenCahn_2D_Mixed_Neumann_DirichletAsym",
+        "dims": 2,
+        "ladder": [
+          16,
+          32,
+          64
+        ],
+        "rhs_t0_orders": [
+          0.05321209835081303,
+          0.00935449841484626
+        ],
+        "rodas5p_accepted_steps": [
+          24,
+          24,
+          29
+        ],
+        "solution_l2_orders": [
+          1.187851196647842,
+          1.7921693330154516
+        ],
+        "solution_linf_orders": [
+          0.7100627102075049,
+          1.5133348610380282
+        ]
+      }
+    ],
+    "temporal_refinement_fixed_n32": [
+      {
+        "adaptive_rtol_sweep": [
+          {
+            "accepted_steps": 2,
+            "rejected_steps": 0,
+            "rtol": 0.01,
+            "temporal_err_vs_semidiscrete": 4.448181822880315e-09,
+            "total_pde_err": 9.006799184363423e-06
+          },
+          {
+            "accepted_steps": 2,
+            "rejected_steps": 0,
+            "rtol": 0.0001,
+            "temporal_err_vs_semidiscrete": 4.448181822880315e-09,
+            "total_pde_err": 9.006799184363423e-06
+          },
+          {
+            "accepted_steps": 2,
+            "rejected_steps": 0,
+            "rtol": 1e-06,
+            "temporal_err_vs_semidiscrete": 4.448181822880315e-09,
+            "total_pde_err": 9.006799184363423e-06
+          },
+          {
+            "accepted_steps": 3,
+            "rejected_steps": 0,
+            "rtol": 1e-08,
+            "temporal_err_vs_semidiscrete": 1.1678747968701941e-09,
+            "total_pde_err": 9.003521092454392e-06
+          },
+          {
+            "accepted_steps": 5,
+            "rejected_steps": 0,
+            "rtol": 1e-10,
+            "temporal_err_vs_semidiscrete": 2.2465140858685118e-11,
+            "total_pde_err": 9.002376306632698e-06
+          },
+          {
+            "accepted_steps": 10,
+            "rejected_steps": 1,
+            "rtol": 1e-12,
+            "temporal_err_vs_semidiscrete": 2.504663143554353e-13,
+            "total_pde_err": 9.00235410383754e-06
+          }
+        ],
+        "case": "GrayScott_1D_NeumannEven_N32",
+        "fixed_step_dts": [
+          0.1,
+          0.05,
+          0.025,
+          0.0125,
+          0.00625
+        ],
+        "fixed_step_temporal_errors": [
+          8.167402310021998e-10,
+          2.5069613052153272e-11,
+          7.739364704661966e-13,
+          2.098321516541546e-14,
+          3.219646771412954e-15
+        ],
+        "fixed_step_temporal_orders": [
+          5.025865660195631,
+          5.017580772393752,
+          5.20490748806378,
+          2.7042614290935005
+        ],
+        "fixed_step_total_pde_errors": [
+          9.003170260646343e-06,
+          9.002378908884445e-06,
+          9.002354627862807e-06,
+          9.002353875464664e-06,
+          9.00235385214998e-06
+        ],
+        "spatial_error_floor_linf": 9.002353854481449e-06
+      },
+      {
+        "adaptive_rtol_sweep": [
+          {
+            "accepted_steps": 2,
+            "rejected_steps": 0,
+            "rtol": 0.01,
+            "temporal_err_vs_semidiscrete": 4.2976977532305227e-10,
+            "total_pde_err": 0.00028519602172100145
+          },
+          {
+            "accepted_steps": 2,
+            "rejected_steps": 0,
+            "rtol": 0.0001,
+            "temporal_err_vs_semidiscrete": 4.2976977532305227e-10,
+            "total_pde_err": 0.00028519602172100145
+          },
+          {
+            "accepted_steps": 2,
+            "rejected_steps": 0,
+            "rtol": 1e-06,
+            "temporal_err_vs_semidiscrete": 4.2976977532305227e-10,
+            "total_pde_err": 0.00028519602172100145
+          },
+          {
+            "accepted_steps": 3,
+            "rejected_steps": 0,
+            "rtol": 1e-08,
+            "temporal_err_vs_semidiscrete": 1.3979151169962734e-11,
+            "total_pde_err": 0.0002851962487253959
+          },
+          {
+            "accepted_steps": 7,
+            "rejected_steps": 1,
+            "rtol": 1e-10,
+            "temporal_err_vs_semidiscrete": 2.57072141351955e-13,
+            "total_pde_err": 0.0002851962592172047
+          },
+          {
+            "accepted_steps": 16,
+            "rejected_steps": 1,
+            "rtol": 1e-12,
+            "temporal_err_vs_semidiscrete": 3.2751579226442118e-15,
+            "total_pde_err": 0.0002851962593479543
+          }
+        ],
+        "case": "GrayScott_1D_DirichletAsym_N32",
+        "fixed_step_dts": [
+          0.1,
+          0.05,
+          0.025,
+          0.0125,
+          0.00625
+        ],
+        "fixed_step_temporal_errors": [
+          7.905837096089385e-11,
+          2.4559243527733088e-12,
+          7.632783294297951e-14,
+          2.3314683517128287e-15,
+          5.551115123125783e-16
+        ],
+        "fixed_step_temporal_orders": [
+          5.00858019927386,
+          5.007913081643265,
+          5.0328984805206245,
+          2.070389327891398
+        ],
+        "fixed_step_total_pde_errors": [
+          0.0002851962018020973,
+          0.00028519625778852115,
+          0.0002851962593171317,
+          0.0002851962593482388,
+          0.0002851962593488286
+        ],
+        "spatial_error_floor_linf": 0.00028519625934880777
+      },
+      {
+        "adaptive_rtol_sweep": [
+          {
+            "accepted_steps": 2,
+            "rejected_steps": 0,
+            "rtol": 0.01,
+            "temporal_err_vs_semidiscrete": 1.7344615066416935e-07,
+            "total_pde_err": 0.0007023846565263892
+          },
+          {
+            "accepted_steps": 2,
+            "rejected_steps": 0,
+            "rtol": 0.0001,
+            "temporal_err_vs_semidiscrete": 1.7344615066416935e-07,
+            "total_pde_err": 0.0007023846565263892
+          },
+          {
+            "accepted_steps": 3,
+            "rejected_steps": 0,
+            "rtol": 1e-06,
+            "temporal_err_vs_semidiscrete": 3.016673555400473e-08,
+            "total_pde_err": 0.0007023678223425645
+          },
+          {
+            "accepted_steps": 5,
+            "rejected_steps": 1,
+            "rtol": 1e-08,
+            "temporal_err_vs_semidiscrete": 6.563707355411452e-10,
+            "total_pde_err": 0.0007023816058229215
+          },
+          {
+            "accepted_steps": 12,
+            "rejected_steps": 1,
+            "rtol": 1e-10,
+            "temporal_err_vs_semidiscrete": 9.124923039394162e-12,
+            "total_pde_err": 0.0007023821689453591
+          },
+          {
+            "accepted_steps": 28,
+            "rejected_steps": 2,
+            "rtol": 1e-12,
+            "temporal_err_vs_semidiscrete": 9.947598300641403e-14,
+            "total_pde_err": 0.000702382177148575
+          }
+        ],
+        "case": "AllenCahn_1D_PeriodicExpSin_N32",
+        "fixed_step_dts": [
+          0.1,
+          0.05,
+          0.025,
+          0.0125,
+          0.00625
+        ],
+        "fixed_step_temporal_errors": [
+          3.500365308717335e-08,
+          1.353832157491297e-09,
+          4.7650106083096944e-11,
+          1.566968776955946e-12,
+          4.973799150320701e-14
+        ],
+        "fixed_step_temporal_orders": [
+          4.692384698185053,
+          4.828425654411927,
+          4.926431087586508,
+          4.977484372595545
+        ],
+        "fixed_step_total_pde_errors": [
+          0.000702363099072123,
+          0.0007023810473090197,
+          0.0007023821344647185,
+          0.0007023821757958792,
+          0.0007023821771940941
+        ],
+        "spatial_error_floor_linf": 0.0007023821772407235
+      }
+    ]
+  },
+  "title": "Reaction r=1",
+  "zero_alloc_hot_loop_audit": {
+    "all_zero_alloc": true,
+    "rows": [
+      {
+        "apply_allocs": 0,
+        "apply_bytes": 0,
+        "jacobian_values_allocs": 0,
+        "jacobian_values_bytes": 0,
+        "jvp_allocs": 0,
+        "jvp_bytes": 0,
+        "model": "GrayScott",
+        "n": 2048,
+        "nnz": 12032,
+        "zero_alloc_pass": true
+      },
+      {
+        "apply_allocs": 0,
+        "apply_bytes": 0,
+        "jacobian_values_allocs": 0,
+        "jacobian_values_bytes": 0,
+        "jvp_allocs": 0,
+        "jvp_bytes": 0,
+        "model": "Brusselator",
+        "n": 2048,
+        "nnz": 12032,
+        "zero_alloc_pass": true
+      },
+      {
+        "apply_allocs": 0,
+        "apply_bytes": 0,
+        "jacobian_values_allocs": 0,
+        "jacobian_values_bytes": 0,
+        "jvp_allocs": 0,
+        "jvp_bytes": 0,
+        "model": "AllenCahn",
+        "n": 1024,
+        "nnz": 4992,
+        "zero_alloc_pass": true
+      },
+      {
+        "apply_allocs": 0,
+        "apply_bytes": 0,
+        "jacobian_values_allocs": 0,
+        "jacobian_values_bytes": 0,
+        "jvp_allocs": 0,
+        "jvp_bytes": 0,
+        "model": "SineGordon",
+        "n": 2048,
+        "nnz": 8064,
+        "zero_alloc_pass": true
+      }
+    ]
+  }
+}

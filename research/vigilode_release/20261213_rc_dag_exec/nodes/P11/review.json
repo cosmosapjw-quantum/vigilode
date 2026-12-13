@@ -1,0 +1,22 @@
+{
+  "findings": [
+    {
+      "detail": "Frozen r=1 test `mol_reaction_contracts::c7_reaction_diffusion_right_hand_sides_converge_at_second_order` remains FAIL_PRESERVED (exit 101; GrayScott 2D 16->32=1.7824, SineGordon 2D 16->32=1.8754, GrayScott 3D 8->16=1.3328 & 16->32=1.7849 < 1.9). Root cause is proved by exact rational Taylor decomposition and N=16..256 refinement to be coarse-grid pre-asymptotic O(h^4) cancellation (-31/120*(kh)^2) plus cell-centre L_inf peak undersampling on exp(sin(2 pi x/L)); the stencil is genuinely O(h^2) asymptotically (128->256 orders >= 1.9968; tau2-subtracted remainder O(h^4)). No frozen operator or test was modified and r=2 opt-in was NOT substituted.",
+      "id": "P11-PRESERVED-C7-R1",
+      "severity": "DISCLOSED_FROZEN_HISTORICAL_FAILURE"
+    },
+    {
+      "detail": "Frozen r=1 cell-centred reflection ghost (u_{-1} = -u_0) on DirichletZero produces an exact O(1) pointwise RHS defect -(1/4)*D*u''|_{\\partial\\Omega} (and O(h) boundary flux defect) whenever u''|_{\\partial\\Omega} != 0, which is physically unavoidable for non-vanishing boundary kinetics (GrayScott F=0.04 => defect 0.01; Brusselator A=1.0 => defect 0.25). Interior cells remain O(h^2), diagnostic boundary-source correction restores global O(h^2), and Rodas5p time-integrated solutions supraconverge toward O(h^2) once h < sqrt(D*T).",
+      "id": "P11-DIRICHLET-R1-GHOST-DEFECT",
+      "severity": "DOCUMENTED_OPERATOR_REGIME_BOUNDARY"
+    },
+    {
+      "detail": "All passing r=1 contracts (c4/c5/c6 16/16 rows, constructor refusals 5/5), normal Periodic/NeumannZero cases, zero-alloc hot loops (0 allocs/0 B), exact discrete mass balance (<=1.42e-15), dynamic Rodas5p conservation (<=1.11e-16 drift on conservative GrayScott F=k=0), and 5th-order Rodas5p temporal convergence cleanly separated from the spatial error floor are independently verified.",
+      "id": "P11-NORMAL-CASES-AND-CONSERVATION",
+      "severity": "INFO"
+    }
+  ],
+  "node": "P11",
+  "schema": "vigilode.rc.dag_exec.review.v1",
+  "verdict": "PASS_DEVELOPMENT_NODE_WITH_FROZEN_R1_C7_FAIL_PRESERVED"
+}
