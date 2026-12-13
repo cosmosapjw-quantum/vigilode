@@ -1,0 +1,268 @@
+{
+  "base_commit": "168888608966eb1bddd6c5ad11644bfd26196a7c",
+  "governance_locks": {
+    "active_epoch_inherited": "OD-REL-EPOCH-V3-20261207 / OD-EPOCH-V3-MASS-DEFAULT-OPEN-20261209",
+    "epoch_changed_in_this_campaign": false,
+    "frozen_comparators_untouched": [
+      "crates/rodas5p-integrators/src/bdf.rs",
+      "crates/rodas5p-integrators/src/radau.rs"
+    ],
+    "no_wave07": true,
+    "official_tag_or_release_authorized": false,
+    "original_g0_achieved": false,
+    "original_g0_relaxed": false,
+    "production_default_changed_in_this_campaign": false
+  },
+  "historical_failures_exact_ids": {
+    "c5_spatial_gmres_exhaustion": {
+      "assigned_node": "P20",
+      "id": "c5_measured_crossover_paired_interleaved (n=800)",
+      "note": "0/7 COMPLETE_OK across 5 unpreconditioned matrix-free arms due to GMRES(600) exhaustion vs dense 7/7",
+      "status": "PROTOCOL_COMPLETE_WITH_SOLVER_FAILURES"
+    },
+    "external_reference_dispute": {
+      "assigned_node": "Q10",
+      "id": "E3_transistor_amplifier_dae (2.720e-8 > 1e-9 dual-reference conflict)",
+      "source": "research/referee_exec_fix_20261208/ADV_R2_POST_OQ7/MASS_DAE_CROSS_SOLVER_DETERMINISTIC.md",
+      "status": "DISPUTED_QUARANTINED"
+    },
+    "full_release_gate_blockers_20261205": [
+      {
+        "id": "B1",
+        "summary": "fmt/clippy hygiene (remediated in 20261206_blockers; re-verified continuously)"
+      },
+      {
+        "id": "B2",
+        "summary": "frozen r=1 MOL failures (c1, c7, c2) remain FAIL_PRESERVED"
+      },
+      {
+        "id": "B3",
+        "summary": "legacy g3/h2 pins superseded by Dual-Epoch v2/v3 without repinning"
+      },
+      {
+        "id": "B4",
+        "summary": "spatial_adjoint_contracts 58-test dev-profile cumulative timeout (passes in --profile measurement)"
+      },
+      {
+        "id": "B5",
+        "summary": "c5_measured_crossover_paired_interleaved n=400/800 timeout & GMRES(600) exhaustion"
+      },
+      {
+        "id": "B6",
+        "summary": "vigilode-bench independent Cargo.lock / MSRV 1.99.0 vs host 1.94.1 compatibility"
+      },
+      {
+        "id": "B7",
+        "summary": "4 tracked-file mutator tests identified in full release gate"
+      }
+    ],
+    "legacy_source_pins_preserved": [
+      {
+        "id": "ppsw1_6b_contracts::g3_source_pin_unchanged",
+        "status": "HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V2_20261206",
+        "vr2a_no_repin_preserved": true
+      },
+      {
+        "id": "ptsw2b_contracts::h2_source_pin_unchanged",
+        "status": "HISTORICAL_EPOCH_V1_FAIL_SUPERSEDED_BY_OD_REL_EPOCH_V2_20261206",
+        "vr2a_no_repin_preserved": true
+      }
+    ],
+    "mol_r1_frozen_preserved": [
+      {
+        "assigned_node": "P10",
+        "file": "crates/rodas5p-integrators/tests/mol_cartesian_contracts.rs",
+        "id": "mol_cartesian_contracts::c1_helmholtz_solution_converges_at_second_order_for_every_boundary",
+        "note": "min order 1.7849 < 1.9 on frozen r=1; c1_secondary passes; r=2 opt-in does NOT close r=1",
+        "status": "FAIL_PRESERVED"
+      },
+      {
+        "assigned_node": "P11",
+        "file": "crates/rodas5p-integrators/tests/mol_reaction_contracts.rs",
+        "id": "mol_reaction_contracts::c7_reaction_diffusion_right_hand_sides_converge_at_second_order",
+        "note": "frozen r=1 reaction-diffusion RHS convergence failure",
+        "status": "FAIL_PRESERVED"
+      },
+      {
+        "assigned_node": "P12",
+        "file": "crates/rodas5p-integrators/tests/mol_sphere_contracts.rs",
+        "id": "mol_sphere_contracts::c2_second_order_away_from_the_poles_and_first_order_pole_rings",
+        "note": "frozen r=1 sphere sampled-band failure; r=2 zonal transition-ring trade-off disclosed separately",
+        "status": "FAIL_PRESERVED"
+      }
+    ],
+    "rc_mass_cost_target_miss": {
+      "assigned_node": "H00 -> H10..H30",
+      "id": "VIGILODE-RC-MASS-COST C8 strict <1.20 final/guard target missed",
+      "ratios": {
+        "n180": 1.3213454419,
+        "n64": 2.2177954854,
+        "n65": 1.3696014204
+      },
+      "status": "RESEARCH_ONLY_COST_TARGET_MISSED"
+    }
+  },
+  "node": "S01",
+  "oq6_status": {
+    "locked": true,
+    "policy": "Zero opening, checkout, generation, or build-input use of holdout/confirmatory files prior to explicit owner OQ6 --trust.",
+    "protected_files_opened": 0,
+    "protected_paths_in_git_tree_count": 171,
+    "protected_paths_on_disk_count": 0
+  },
+  "original_g0_mandatory_gates": {
+    "accepted_steps_ratio_le": 1.2,
+    "explicit_jacobian_builds_fast_path": 0,
+    "median_critical_path_depth_le": 8,
+    "newton_iterations_fast_path": 0,
+    "observed_global_order_ge": 4.8,
+    "p95_critical_depth_preferred_goal_le": 6,
+    "protected_fallback_fraction_le": 0.1,
+    "same_error_median_wall_speedup_ge": 1.15
+  },
+  "owner_review_queue": [
+    {
+      "id": "H00",
+      "mode": "owner",
+      "status": "WAITING_OWNER_APPROVAL",
+      "summary": "Approve scope for H0+nonfinite assembly fusion and strict <1.20 vs re-registered MassFast cost target before H10..H30."
+    },
+    {
+      "id": "MAJOR-S02-PREDICATE",
+      "severity": "MAJOR",
+      "status": "OPEN_FOR_OWNER_REVIEW_BEFORE_OQ6",
+      "summary": "Parent RC-MASS-COST individual validator predicates admitted 8 synthetic mutations (negative_position, cpu, truncated_state, NaN, finite_rewrite, reorder, duplicated_oracle, false_error); fixed in S02 hardened_verify.py while keeping parent artifacts immutable."
+    },
+    {
+      "id": "J20",
+      "mode": "owner",
+      "status": "DOWNSTREAM_BLOCKED_ON_J10",
+      "summary": "Select final RC scope, routing, version, timing authority, and Epoch policy after J10 independent audit."
+    },
+    {
+      "id": "OQ6",
+      "mode": "owner",
+      "status": "LOCKED",
+      "summary": "Explicit owner approval required before any holdout/confirmatory access (V10..V15)."
+    },
+    {
+      "id": "R00",
+      "mode": "owner",
+      "status": "DOWNSTREAM_BLOCKED_ON_V20",
+      "summary": "Explicit production release approval for exact commit, version, tag, and artifact digests."
+    }
+  ],
+  "pinned_authority_files": [
+    {
+      "bytes": 11055,
+      "path": "AGENTS.md",
+      "sha256": "4459eae2e6653cd85c389f5ca36216251a7d4a657e252e8490bb4e01f9680d17"
+    },
+    {
+      "bytes": 2920,
+      "path": "RELEASE_SSOT.json",
+      "sha256": "fbf5bc2cf734a8f74bb1a7c7b27b5bcfbb26755a1c244cdfa6cd4528a427335d"
+    },
+    {
+      "bytes": 4191,
+      "path": "RELEASE_SSOT.md",
+      "sha256": "2c99d2d176efa86717aad0909791a32b39da4b2fc59fd1dd93a7d26db7c2aee8"
+    },
+    {
+      "bytes": 9200,
+      "path": "EVOLUTION_SSOT.md",
+      "sha256": "a6e04936b9622b76cc65e55f13a33246f06a28effcfab309a56c771fb010fbd4"
+    },
+    {
+      "bytes": 3232,
+      "path": "research/vigilode_release/20261205/ORIGINAL_G0_SCOPE_LOCK_KO.md",
+      "sha256": "95e89f702882081e1e7b09a8ae93b42849a4d810bce19b70ece83e830db461dd"
+    },
+    {
+      "bytes": 38270,
+      "path": "crates/rodas5p-integrators/src/bdf.rs",
+      "sha256": "9c8d121fac92c7a99591ebd2620b34f11e34d8ea0ec7c275cf57676401a94522"
+    },
+    {
+      "bytes": 34081,
+      "path": "crates/rodas5p-integrators/src/radau.rs",
+      "sha256": "6894cdacb1738ae18e93e4272819efc071a07f01113b252c72b6bbd391fc1337"
+    },
+    {
+      "bytes": 12205,
+      "path": "crates/rodas5p-fair-ab/src/timing_authority.rs",
+      "sha256": "ee5d2eb5f9b882b56c9cff5e484339c0ad45fe8fecaa8053004340b4c2a1f415"
+    },
+    {
+      "bytes": 8798,
+      "path": "research/epoch_v3_mass_fast_20261209/OWNER_DECISION_G_E3_1.json",
+      "sha256": "2b31ea3a34ec4f45f1d05be288abc03d7af1a01e265ae6cfebc75bc053096d1c"
+    },
+    {
+      "bytes": 48098,
+      "path": "research/epoch_v3_mass_fast_20261209/SELECTED_EPOCH_V3_BASELINE.json",
+      "sha256": "6e0324bba80ade7e71e447c4ce6cd2e7e51a40e67483e3996f1b5cdf6911c184"
+    },
+    {
+      "bytes": 90462,
+      "path": "research/vigilode_release/20261205_full_gate/FULL_RELEASE_GATE_RESULT.json",
+      "sha256": "568a6181f70b6d62fbdc564ca9664bf3361f75cfc60511d594a7ca6305febaa6"
+    },
+    {
+      "bytes": 8345,
+      "path": "research/vigilode_release/20261206_blockers/RESULT.json",
+      "sha256": "192899e66b3a49677cc9e685cfef476ecb12d7ea7794ea403e7053979a9e3490"
+    },
+    {
+      "bytes": 6465,
+      "path": "research/vigilode_release/20261206_owner_decisions/RESULT.json",
+      "sha256": "c30340deac674ddd872081ee1e411920ac0e1d006f6f240ee1502b3fcb643ef5"
+    },
+    {
+      "bytes": 17611,
+      "path": "research/vigilode_release/20261213_rc_mass_cost/RESULT.json",
+      "sha256": "08aade07a2fd41ead9d16cd2ffbc427ef569af173987176ce6d82ae9e547f16c"
+    },
+    {
+      "bytes": 16119,
+      "path": "research/vigilode_release/20261213_rc_production_dag/DAG.json",
+      "sha256": "600a9bc029e8a039cb3fe8b917619c50b6810e9ee7c4282bebb10baf2c07ba99"
+    },
+    {
+      "bytes": 1041,
+      "path": "research/vigilode_release/20261213_rc_production_dag/AUDIT.json",
+      "sha256": "e3dfc00e6864f07b4c3300f62686e20c145c8811e61dd6a34b4aec208aaf3648"
+    },
+    {
+      "bytes": 2348,
+      "path": "research/vigilode_release/20261213_rc_production_dag/VALIDATION.json",
+      "sha256": "bddcba000098cb847576c493c9204fbb34f540682e8bb3dbe11e994a3e26aea0"
+    }
+  ],
+  "release_posture": "0.3.0-exp.2 HOLD",
+  "schema": "vigilode.rc.dag_exec.s01_authority.v1",
+  "timing_authority_registry": {
+    "entries": [
+      {
+        "ledger_row": "L-0007",
+        "reason": "FAIL: session-clustered bootstrap undercovers",
+        "status": "Hold",
+        "study_id": "r3_timing_coverage_study_20261001"
+      },
+      {
+        "ledger_row": "L-0010",
+        "reason": "FAIL: v2 separate streams same undercoverage",
+        "status": "Hold",
+        "study_id": "r3_timing_coverage_study_v2_20261001"
+      },
+      {
+        "ledger_row": "L-0025",
+        "reason": "PASS within simulated domain; held awaiting independent domain review",
+        "status": "Hold",
+        "study_id": "r4_session_median_coverage_20261001"
+      }
+    ],
+    "overall_status": "diagnostic_only (zero Admissible entries)",
+    "source": "crates/rodas5p-fair-ab/src/timing_authority.rs"
+  }
+}
