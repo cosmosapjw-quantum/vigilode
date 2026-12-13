@@ -1,0 +1,501 @@
+{
+  "schema": "vigilode-production-plan-v1",
+  "base": "033b0dd8c36e747c05ae2dcc43429e09ceedf8ac",
+  "release": "HOLD",
+  "nodes": [
+    {
+      "id": "S00",
+      "deps": [],
+      "mode": "dev",
+      "title": "초기 재결합",
+      "work": "외부 영수증과 commit/tree/부모·원격·복원 해시 확인, 연구 check.sh 실행",
+      "gate": "오염 0, 독립 worktree, 원시 입력 고정",
+      "artifact": "snapshot",
+      "attempt_cap": 3
+    },
+    {
+      "id": "S01",
+      "deps": [
+        "S00"
+      ],
+      "mode": "dev",
+      "title": "주장·권위 동결",
+      "work": "AGENTS, G0, owner 결정, timing authority 및 과거 실패 전체 ID 매핑",
+      "gate": "OQ-6 잠금, 미해결 목록과 지원 범위 고정",
+      "artifact": "authority",
+      "attempt_cap": 3
+    },
+    {
+      "id": "S02",
+      "deps": [
+        "S01"
+      ],
+      "mode": "dev",
+      "title": "증거 계측 교정",
+      "work": "기존 C8·ORC 검증 보완을 새 실행기에 이식, 단계별 시계 분리 및 컴파일 출처 확인",
+      "gate": "변조 8종과 기존 10종 거부, 길이·시각·경로·카운터·복수 결함 순서 보존",
+      "artifact": "evidence",
+      "attempt_cap": 3
+    },
+    {
+      "id": "H00",
+      "deps": [
+        "S02"
+      ],
+      "mode": "owner",
+      "title": "비용 연구 승인",
+      "work": "H0+nonfinite 허용 범위와 원 guard 공통 목표를 소유자에게 확인",
+      "gate": "명시 승인, 목표 변경은 별도 재등록하고 역사 목표 병기",
+      "artifact": "cost_scope",
+      "attempt_cap": 1
+    },
+    {
+      "id": "H10",
+      "deps": [
+        "H00"
+      ],
+      "mode": "dev",
+      "title": "비용 원인 분리",
+      "work": "같은 n=64에서 주소 차 mod4096·패딩·순서 무작위화, 63/65/66 별도, 계측/비계측 분리",
+      "gate": "같은 커널·상태비트·카운터, 계측 중첩 및 관측 비용 명시",
+      "artifact": "alias_panel",
+      "attempt_cap": 3
+    },
+    {
+      "id": "H20",
+      "deps": [
+        "H10"
+      ],
+      "mode": "dev",
+      "title": "조립 융합 절제",
+      "work": "H1 위 H0 및 finite 융합, 주소 배치 대조 포함 요인설계, 전행 오류 우선순위 유지",
+      "gate": "원본 W와 대각 상쇄·NaN·피벗·실패 재사용 회귀 0",
+      "artifact": "assembly",
+      "attempt_cap": 3
+    },
+    {
+      "id": "H30",
+      "deps": [
+        "H20"
+      ],
+      "mode": "dev",
+      "title": "Mass 비용 수렴",
+      "work": "동결 guard·H1·절제·후보의 C8, 신규 파형과 정확도 회귀 및 배정별 원자료",
+      "gate": "전 n 대응비 <1.20, 직접·정상 0 B와 0 요청, 설정비 별도",
+      "artifact": "mass_cost",
+      "attempt_cap": 3
+    },
+    {
+      "id": "H40",
+      "deps": [
+        "S02"
+      ],
+      "mode": "dev",
+      "title": "질량·생산자 유효범위",
+      "work": "다중 대수행·행스케일·조건수·API·사건·비자율·대수 0행과 B opt-in 검증",
+      "gate": "255·ADV·48·108·18·경계, 오답 성공 0, 거절과 복구 구별",
+      "artifact": "mass_safety",
+      "attempt_cap": 3
+    },
+    {
+      "id": "M00",
+      "deps": [
+        "S02"
+      ],
+      "mode": "dev",
+      "title": "모듈 소비자 정리",
+      "work": "398개 src 변동과 M01~26 매핑 갱신, 선언·정의역·실제 호출점·비활성 축 기록",
+      "gate": "모든 소스에 역할 또는 보류 이유, 구문상 참조와 실제 소비 분리",
+      "artifact": "bindings",
+      "attempt_cap": 3
+    },
+    {
+      "id": "M10",
+      "deps": [
+        "M00"
+      ],
+      "mode": "dev",
+      "title": "조합 생성기 검정",
+      "work": "7개 제품군, G2, RDI, 단계 및 모듈 결합을 완전 열거하고 호환성·예산·대조 예약",
+      "gate": "원시 키 수와 shard 합 동일, 미구현 소비자 명시, 전수·표본 구분",
+      "artifact": "universe",
+      "attempt_cap": 3
+    },
+    {
+      "id": "M20",
+      "deps": [
+        "M10"
+      ],
+      "mode": "dev",
+      "title": "내부 알고리즘 변형",
+      "work": "raw-U와 K, 색트리, 비가환·비자율·질량, embedded/dense 별도 유도 및 변형",
+      "gate": "오차차수·안정성·연산 DAG·차원 증거, 반례는 회귀로 고정",
+      "artifact": "order",
+      "attempt_cap": 3
+    },
+    {
+      "id": "M21",
+      "deps": [
+        "M10"
+      ],
+      "mode": "dev",
+      "title": "행렬 없는 선형계",
+      "work": "G1×G3 또는 FRG, 물리 우전처리, projection·다항·transpose·restart 절제",
+      "gate": "활성 카운터·true residual·실패 비용, 미측정 보상 0",
+      "artifact": "krylov",
+      "attempt_cap": 3
+    },
+    {
+      "id": "M22",
+      "deps": [
+        "M10"
+      ],
+      "mode": "dev",
+      "title": "구조·수학 변형",
+      "work": "SBP·구면·분리·희소·Schur·resolvent·phi·좌표·보존량·RETRO·adjoint 소비자 결합",
+      "gate": "각 영역 독립 기준·고장 주입·제거 대조 모두 존재",
+      "artifact": "structure",
+      "attempt_cap": 3
+    },
+    {
+      "id": "M23",
+      "deps": [
+        "M10"
+      ],
+      "mode": "dev",
+      "title": "출력·API 경로",
+      "work": "endpoint·dense·stream·event·hybrid·재시작·오차예산, A1/A2 및 비용 기반 유보 비교",
+      "gate": "전 성분·공통 시계·실제 driver·거절 이력 일치, 저장·재구성 비용 포함",
+      "artifact": "output",
+      "attempt_cap": 3
+    },
+    {
+      "id": "M30",
+      "deps": [
+        "M20",
+        "M21",
+        "M22",
+        "M23"
+      ],
+      "mode": "dev",
+      "title": "네이티브 후보 수렴",
+      "work": "6개 선택 예산의 대조 예약과 효과 기반 중복 제거, 기준/부모/제거/결합 paired 비교",
+      "gate": "대상별 Pareto와 미매칭 보존, train 전용, 전수 실험 의무 결산",
+      "artifact": "frontier",
+      "attempt_cap": 3
+    },
+    {
+      "id": "M40",
+      "deps": [
+        "M30"
+      ],
+      "mode": "dev",
+      "title": "범용 G0 개발 판별",
+      "work": "regular stiff·oscillatory·nonnormal, 보호 sequential/adaptive JF RODAS5P 기준과 공통 외부오차 곡선",
+      "gate": "Fast J/뉴턴 0, 차수 ≥4.8, 중위 깊이 ≤8, fallback ≤0.10, 속도 ≥1.15, 단계비 ≤1.2 개발 리허설",
+      "artifact": "generic",
+      "attempt_cap": 3
+    },
+    {
+      "id": "P10",
+      "deps": [
+        "S02"
+      ],
+      "mode": "dev",
+      "title": "Cartesian r=1",
+      "work": "c1 경계별 제조해, 공간/시간 오차 분리, c1_secondary 독립 회귀",
+      "gate": "동결 원 기준의 모든 경계 수렴 및 보조 계약 유지",
+      "artifact": "cartesian",
+      "attempt_cap": 3
+    },
+    {
+      "id": "P11",
+      "deps": [
+        "S02"
+      ],
+      "mode": "dev",
+      "title": "Reaction r=1",
+      "work": "c7 원 RHS와 경계 source의 일관성, 질량·비선형 항 절제, 독립 격자 세분화",
+      "gate": "원 2차 기준과 기존 정상 케이스 유지",
+      "artifact": "reaction",
+      "attempt_cap": 3
+    },
+    {
+      "id": "P12",
+      "deps": [
+        "S02"
+      ],
+      "mode": "dev",
+      "title": "Sphere r=1",
+      "work": "c2 극점·내부·전이 고리의 가중 오차와 보존, 축대칭·비축대칭 대조",
+      "gate": "원 내부 2차·극고리 1차, r2 결과 대체 금지",
+      "artifact": "sphere",
+      "attempt_cap": 3
+    },
+    {
+      "id": "P20",
+      "deps": [
+        "P10",
+        "P11",
+        "P12"
+      ],
+      "mode": "dev",
+      "title": "공간 통합 회귀",
+      "work": "r1 원 계약과 r2 opt-in, line solver·W-CG·스펙트럼 NSD·adjoint·병렬 검증",
+      "gate": "1~3D·구면과 58개 adjoint, c5 n400/800 실패 분류, 무단 범위 축소 0",
+      "artifact": "spatial",
+      "attempt_cap": 3
+    },
+    {
+      "id": "Q10",
+      "deps": [
+        "S02"
+      ],
+      "mode": "dev",
+      "title": "외부 기준해 조정",
+      "work": "E3 2.72e-8 충돌을 독립 소스·정밀도·시계·규범으로 분해, 내부와 외부 adapter 분리",
+      "gate": "오라클 합의 예산 및 미해결 셀 명시, 불일치 셀은 채택 금지",
+      "artifact": "reference",
+      "attempt_cap": 3
+    },
+    {
+      "id": "Q20",
+      "deps": [
+        "Q10",
+        "M23"
+      ],
+      "mode": "dev",
+      "title": "공정한 실측 조건",
+      "work": "L-0007·L-0010·L-0025 및 부하·열·스레드·시계 권한 확인, 외부 설치/실행 격리",
+      "gate": "권위 미개방 시 진단으로 보존, 빌드/argv/경로/출력 정책 정합",
+      "artifact": "timing",
+      "attempt_cap": 3
+    },
+    {
+      "id": "Q30",
+      "deps": [
+        "S02"
+      ],
+      "mode": "dev",
+      "title": "회귀 실행기 보수",
+      "work": "5 crate normal·7 crate ignored 명세의 전체 키, full selector, negative gate 2종 계획, 과거 실패 정확명 대조",
+      "gate": "정규식 접두 오인 0, 보호 자료 미접근, 재개 가능 shard 목록",
+      "artifact": "coverage_plan",
+      "attempt_cap": 3
+    },
+    {
+      "id": "J00",
+      "deps": [
+        "H30",
+        "H40",
+        "M40",
+        "P20",
+        "Q20",
+        "Q30"
+      ],
+      "mode": "dev",
+      "title": "통합 후보 조립",
+      "work": "경쟁 후보를 한 트리에 조립, 기능 조합·API 충돌·cold/warm·병렬 재검증",
+      "gate": "누락된 개발 증거 0, 서로 다른 구현 시간비 합산 금지",
+      "artifact": "integrated",
+      "attempt_cap": 3
+    },
+    {
+      "id": "J10",
+      "deps": [
+        "J00"
+      ],
+      "mode": "review",
+      "title": "독립 반증 심사",
+      "work": "수식/런타임/증거/사용자 API를 다른 검토자가 반증, 모든 MAJOR·BLOCKER 소유자 환류",
+      "gate": "수정·기각·잔여위험 분리, 열린 중대 문제 0",
+      "artifact": "adversarial_audit",
+      "attempt_cap": 1
+    },
+    {
+      "id": "J20",
+      "deps": [
+        "J10"
+      ],
+      "mode": "owner",
+      "title": "후보 범위 결정",
+      "work": "채택 후보·기본 라우팅·버전·소스/레지스트리·플랫폼·timing 권한·변경 허용 범위를 명시",
+      "gate": "명시된 한 범위, Epoch 변경 별도 승인과 migration 계획",
+      "artifact": "scope",
+      "attempt_cap": 1
+    },
+    {
+      "id": "J30",
+      "deps": [
+        "J20"
+      ],
+      "mode": "dev",
+      "title": "RC 소스 동결",
+      "work": "선택 변경과 문서·버전·lock 반영, tag 전 source·crates·배포 입력·기준 commit 동결",
+      "gate": "새 SHA에서 개발 필수 게이트 재현, 변경 시 영향 노드 재개",
+      "artifact": "frozen",
+      "attempt_cap": 3
+    },
+    {
+      "id": "J40",
+      "deps": [
+        "J30"
+      ],
+      "mode": "review",
+      "title": "확인 사전 등록",
+      "work": "예상 키·독립 기준·명령·실패/무효화·비용·격리·재시험 방침 고정",
+      "gate": "동결 소스와 계획 digest, 데이터 열기 전 독립 검토",
+      "artifact": "prereg",
+      "attempt_cap": 1
+    },
+    {
+      "id": "OQ6",
+      "deps": [
+        "J40"
+      ],
+      "mode": "owner",
+      "title": "확인 접근 승인",
+      "work": "기존·신규 독립 지적, 사용 대상 corpus 및 목적·단회 사용·보존 범위 확인",
+      "gate": "별도 명시 승인 전 열기·생성·전체 test 빌드 금지",
+      "artifact": "opening",
+      "attempt_cap": 1
+    },
+    {
+      "id": "V10",
+      "deps": [
+        "OQ6"
+      ],
+      "mode": "confirm",
+      "title": "G-E3-6 역사 검증",
+      "work": "e818ff23a와 f12b5338f 원본 32셀 전체 t/y bit·상태·실행 경로·카운터 대조",
+      "gate": "동일 계측 SHA, 기대 키 완전일치, 역사 결과와 새 RC 분리",
+      "artifact": "epoch_history",
+      "attempt_cap": 1
+    },
+    {
+      "id": "V11",
+      "deps": [
+        "OQ6"
+      ],
+      "mode": "confirm",
+      "title": "현재 Epoch·Mass 확인",
+      "work": "새 RC와 승인 대조의 동일 API·경로·ORC·행렬·적대·정상·할당·성능, 120개 pin 확인",
+      "gate": "임계 약화 없음, 신규 scope 증거와 G-E3-1~6 적용 사유, 반례 0",
+      "artifact": "epoch_rc",
+      "attempt_cap": 1
+    },
+    {
+      "id": "V12",
+      "deps": [
+        "OQ6"
+      ],
+      "mode": "confirm",
+      "title": "G0 독립 판정",
+      "work": "동결 generic 자료의 전체 같은 오차 패널과 주장별 독립 판정",
+      "gate": "원 G0 전 필수 조건 충족, P95 ≤6은 별도 목표, 확인 결과 학습 0",
+      "artifact": "g0",
+      "attempt_cap": 1
+    },
+    {
+      "id": "V13",
+      "deps": [
+        "OQ6"
+      ],
+      "mode": "confirm",
+      "title": "외부 솔버 및 시간",
+      "work": "동결 외부 adapter, 공통 관측량, 포함 비용·실패·같은오차 곡선·전체 원시 시간",
+      "gate": "실제 비교 경로·권한·동일 오차 확인, 과장된 성능 주장은 기각",
+      "artifact": "external",
+      "attempt_cap": 1
+    },
+    {
+      "id": "V14",
+      "deps": [
+        "OQ6"
+      ],
+      "mode": "confirm",
+      "title": "전수 회귀 및 CI",
+      "work": "normal/ignored full·음성 2종·5종 기능행렬·fmt·Clippy·문서·예제·벤치·semver·downstream",
+      "gate": "누락·중복·미분류 실패 0, 역사 실패 정확 ID·서명 대조",
+      "artifact": "coverage",
+      "attempt_cap": 1
+    },
+    {
+      "id": "V15",
+      "deps": [
+        "OQ6"
+      ],
+      "mode": "confirm",
+      "title": "배포 리허설",
+      "work": "깨끗한 clone·gitless·오프라인 복원, 라이선스·changelog·설치·제거·rollback·패키지 점검",
+      "gate": "배포 종류별 필수 dry-run, 아티팩트 목록·digest 일치",
+      "artifact": "rehearsal",
+      "attempt_cap": 1
+    },
+    {
+      "id": "V20",
+      "deps": [
+        "V10",
+        "V11",
+        "V12",
+        "V13",
+        "V14",
+        "V15"
+      ],
+      "mode": "review",
+      "title": "최종 독립 감사",
+      "work": "후보 SHA·모든 증거·승인 범위 재대조 및 claim matrix 승인 요청",
+      "gate": "중대 문제·누락 0, 완전한 보존과 복구·중단 계획",
+      "artifact": "final_review",
+      "attempt_cap": 1
+    },
+    {
+      "id": "R00",
+      "deps": [
+        "V20"
+      ],
+      "mode": "owner",
+      "title": "출시 승인",
+      "work": "버전·정확 SHA·대상 저장소·태그·게시 채널·파일 digest를 소유자에게 제시",
+      "gate": "명시적으로 지정된 불변 release만 허용, 연구 push와 구분",
+      "artifact": "release_authority",
+      "attempt_cap": 1
+    },
+    {
+      "id": "R10",
+      "deps": [
+        "R00"
+      ],
+      "mode": "manual",
+      "title": "production 게시",
+      "work": "승인된 대상만 보호된 절차로 태그·릴리스·필요한 패키지 게시",
+      "gate": "중복/기존 버전 덮어쓰기 금지, 게시별 실제 URL 및 digest",
+      "artifact": "published",
+      "attempt_cap": 1
+    },
+    {
+      "id": "R20",
+      "deps": [
+        "R10"
+      ],
+      "mode": "review",
+      "title": "배포 후 검증",
+      "work": "원격 태그 역참조·릴리스 파일 재다운로드·클린 설치·공개 예제와 회귀 smoke",
+      "gate": "동일 SHA와 파일 확인, 실패 시 배포 중지·공식 정정 및 rollback 절차",
+      "artifact": "readback",
+      "attempt_cap": 1
+    },
+    {
+      "id": "R30",
+      "deps": [
+        "R20"
+      ],
+      "mode": "manual",
+      "title": "종료 및 추적",
+      "work": "권위 영수증과 SSOT 갱신, 모니터·회귀·정정 책임 및 지원 범위 기록",
+      "gate": "독립 재설치와 복구 증거, 기존 실패와 승인 이력 불변",
+      "artifact": "closeout",
+      "attempt_cap": 1
+    }
+  ]
+}

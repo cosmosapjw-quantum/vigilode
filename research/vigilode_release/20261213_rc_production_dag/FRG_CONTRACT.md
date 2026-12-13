@@ -1,0 +1,3 @@
+# Added development panel before generation
+
+Enumerate all 2592 raw FrgCurrentW axis choices plus P2-like reuse and native Frg default in two regular 24D systems. The native stage_safety default differs from the grammar seed. Use separate pairs y'=(-d I + s E12)y, d=1..12, s=0 or 16, y0=(1,1), t=0..1/4 sampled at k/16. Exact flow exp(-dt)(1+st,1). Use rtol=1e-6, atol=1e-8, h0=0.001. Report max absolute sampled error, accepted steps, JVP and projection events. Diagnostic screen <=1e-6, JVP Pareto only. No timing, full solution accuracy, held-out assessment or G0 claims. Include each trial even if duplicate under the conditional projection of inactive axes. Per-shard 150s, single thread. A failed build can be repaired without using trial results for selection.

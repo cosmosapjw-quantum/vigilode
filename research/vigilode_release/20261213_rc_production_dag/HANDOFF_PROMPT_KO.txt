@@ -1,0 +1,15 @@
+VIGILODE production 준비 작업을 이어간다. 현재 공식 0.3.0-exp.2 HOLD, OQ-6 잠금, Epoch·기본 solver·tag·publish·wave07 변경 없음. 연구 브랜치 push는 배포 권한이 아니다.
+
+연구 브랜치 research/vigilode-rc-production-dag-20261213
+외부 정본 /home/cosmosapjw/vigilode-preserved/20261213-rc-production-dag/PUBLISHED_CLOSEOUT.json
+연구 폴더 D=research/vigilode_release/20261213_rc_production_dag
+기준 부모 033b0dd8c36e747c05ae2dcc43429e09ceedf8ac
+crates 019aabc42ebae2f70e3399bbd61b7d4870211968
+
+1. 외부 PUBLISHED_CLOSEOUT.sha256와 ARCHIVES.sha256, 원격 ref와 commit/tree/crates/packet 및 변경 blob을 대조한다. 채팅에서 전달받은 독립 영수증 해시가 있으면 반드시 먼저 대조한다. 다르면 덮어쓰지 말고 차이를 보존한다. 기존 연구 디렉터리와 보존본은 읽기 전용이다. 별도 sparse worktree를 no-checkout에서 만들고 SOURCE.files와 두 manifest의 개발 경로만 허용한다. 보호 이름이나 경로를 열거나 빌드·생성하지 않는다.
+2. AGENTS.md, RELEASE_SSOT.md/json, 부모 연구 계약, 새 README.md, REPORT_KO.md, PLAN_KO.md, MATHHARNESS_KO.md와 DAG.json을 읽는다. 루트에서 bash "$D/check.sh", python3 -B "$D/track.py"를 실행한다. 독립 replay는 bash "$D/rerun.sh" <존재하지 않는 외부 절대경로>로 실행한다. target은 별도이며 측정 CPU 8과 thread 수, 부하를 확인한다.
+3. 기존 외부 원장이 있으면 보존한 head와 승인 핀으로 재개하고 없으면 새 원장을 만든다. S00부터 실제 증거로만 기록한다. S01에서 MAJOR 검증기 이슈와 수치 반례를 소유자 검토 목록에 넣고 S02에서 신규 타이밍/오라클 생산 경로로 강화 검증을 이식한다. 확인만 하고 멈추지 말고 ready_development를 모두 처리한다. H40 M00 P10 P11 P12 Q10 Q30은 독립 실행하고 비용 실측은 직렬화한다.
+4. H00은 H1 위 H0+nonfinite 융합에 대한 명시적 소유자 결정, 별도 비용 변경 승인이 없으면 공통 strict <1.20 유지다. H00 미결이면 H10–H30은 보류하고 다른 dev를 계속한다. 이전 43.2%를 절감 예측으로 쓰지 않는다. 최초 오류 순서·실수와 binary64의 차이·오답 성공 0·정상 할당 0을 지킨다.
+5. M00–M40은 MATHHARNESS_KO.md에 따라 398개 소스, 26개 모듈, 7315개 질문, 2823개 문법 조합, G2와 RDI를 소비자로 연결한다. 미연결·불가·실패와 미측정을 구별한다. 전수 가능 공간은 모두 샤딩하고 각 하위조합·제거·동종·보호 기준을 비교한다. DDD/RRR/AAA 대조를 고정하고 실제 stage·dense·사건·물리 제약·단계 깊이·실패비를 측정한다. 002a8c19 후보는 1458 동률 중 하나다. 더 큰 비정규·진동·경직·시간변화 계수 및 비싼 PC에서 반증하라. 개발 후보를 G0로 자동 채택하지 않는다.
+6. 각 노드는 동결, 독립 유도, 실패 재현, 수정, 부정 대조, 회귀, 비용, 반증, 복원, 다음 노드의 R/C 연구 과정을 증거로 남긴다. dev 최초 포함 3회, REPAIR/REOPEN은 실패와 후손 무효화 보존, MAJOR/BLOCKER·독립 심사 실패는 소유자에게 보고한다. trade-off를 감추거나 기준을 낮추지 않는다. J00 통합 후 J10 독립 심사, J20 범위 승인, J30 소스 동결, J40 사전등록, OQ6 별도 확인 접근 승인, V10–15 전 게이트, V20 독립 감사, R00 명시 출시 승인, R10–30 실제 배포·클린 설치·복구·사후 기록 순서다. 확인 결과의 탐색 재사용은 금지한다.
+7. 승인 없는 외부 게시·기본값 변경·unpin·보호자료 접근은 금지한다. 각 pause 전에는 가능한 독립 작업을 마치고 정확한 commit·원장 head·실제 결과·열린 반례·다음 노드·필요한 결정을 한국어로 남긴다. 승인 자료나 --trust를 스스로 만들어내지 않는다.
