@@ -1,0 +1,131 @@
+{
+  "schema": "vigilode-post-h00-j10-adversarial-audit-v1",
+  "node": "J10",
+  "mode": "review",
+  "artifact": "adversarial_audit",
+  "reviewer_actor": "antigravity-independent-reviewer-j10-v1",
+  "reviewer_subagent_conversation_id": "19560eaa-08d0-46b2-919a-a666f37317c9",
+  "audited_target": {
+    "branch": "research/vigilode-rc-post-h00-20261214",
+    "base_commit": "168888608966eb1bddd6c5ad11644bfd26196a7c",
+    "pre_h00_parent_commit": "eeef8f42141296a608c1843a7a0bb7646af6f7e2",
+    "audited_j00_commit": "b734598e758a33c9037c804bf977a60eb69b6dae",
+    "audited_j00_root_tree": "c71b5231b579dbeb9b18768f5c341a675e450f58",
+    "audited_crates_tree": "6d084f84df811423396573dea694608b158b1e1b",
+    "crates_untouched_during_j10_halt": true
+  },
+  "verdict": {
+    "auditor_recommendation": "REOPEN",
+    "ledger_decision": "HALT",
+    "severity": "MAJOR",
+    "governance_rule": "PLAN_KO.md lines 35 & 57 + track.py:67-82 (all MAJOR/BLOCKER escalate to HALT -> OWNER_REVIEW_OR_NEW_REVISION without ledger overwrite or severity downgrade)",
+    "counts": {
+      "blocker": 0,
+      "major": 2,
+      "minor": 4,
+      "note": 1,
+      "evidence_or_provenance_defects": 0
+    }
+  },
+  "findings": [
+    {
+      "id": "MAJOR-J10-01",
+      "severity": "MAJOR",
+      "introduced_in": "307bf62322aa13bc2ac9d84ecd0b00c88b3f93c0",
+      "claim_status": "implementation_verified",
+      "title": "Dropped midpoint finiteness check in Workspace::assemble_mass_interior_defect_into",
+      "locations": [
+        "crates/rodas5p-integrators/src/rodas5p_fast.rs:1171-1274",
+        "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs:951-971"
+      ],
+      "live_reproduction": {
+        "reproduced_against": "compiled HEAD measurement rlibs",
+        "driver": "integrate_rodas5p_fast_client_dense_observed_with_interior",
+        "problem": "2D autonomous ODE y0'=y1, y1'=-2*A/h, h=100.0, y0=[1.797259981109602e308, 1.0e303], A*h=1.0e305, rtol=1e-6, atol=1e-8, WFilteredEnforce",
+        "diagonal_mass_result": "success=true, accepted=1, rejected=0, int_rej=0; segments.evaluate_into(50.0) -> Err(NonFinite)",
+        "dense_mass_result": "success=true, accepted=1, rejected=0, int_rej=0; segments.evaluate_into(50.0) -> Err(NonFinite)",
+        "facade_note": "Masked on vigilode facade (Rodas5p::solve / solve_mass_fast) by Guard::vector_call input y finiteness check (solve.rs:2872); broken on public rodas5p-integrators driver."
+      },
+      "rev2_fix_spec": "Fold midpoint[k]*0.0 into in0..in3 in diagonal branch (rodas5p_fast.rs:1179-1250), prepend !slice_all_finite_simd(midpoint) || in non-diagonal branch (rodas5p_fast.rs:1251), and add diagonal+dense regression tests."
+    },
+    {
+      "id": "MAJOR-J10-02",
+      "severity": "MAJOR",
+      "introduced_in": "307bf62322aa13bc2ac9d84ecd0b00c88b3f93c0",
+      "claim_status": "implementation_verified",
+      "title": "Stale-buffer read (false rejection) and silent StageRhsCancellationLoss bypass in MassDenseLuClient copy-elision state machine",
+      "locations": [
+        "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs:2917-2920",
+        "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs:2973-2975",
+        "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs:2991-3015",
+        "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs:3017-3029",
+        "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs:3032-3075"
+      ],
+      "live_reproduction": {
+        "reproduced_against": "compiled HEAD measurement rlibs",
+        "interface": "public StageLinearSystem trait on MassDenseLuClient (n=4, W=I_4, factor(1.0))",
+        "repro_2a_i_stale_false_rejection": "Solve 1 writes bq=1e30 (Err); Solve 2 observe(&[1.0;4]) elides copy -> set_auxiliary_rhs_scale(0.99) -> solve(&mut [1.0;4]) -> Err(StageRhsCancellationLoss) instead of Ok(())",
+        "repro_2a_ii_aux_silent_bypass": "Fresh client configure(1.0) -> observe(&[1e10;4]) elides copy (slab=0.0) -> set_auxiliary_rhs_scale(1e-20) -> solve(&mut [0.0;4]) -> Ok(()) instead of Err(StageRhsCancellationLoss)",
+        "repro_2b_configure_silent_bypass": "Fresh client configure(1.0) -> observe(&[1e10;4]) elides copy -> configure_step_scales(1e-20) -> solve(&mut [0.0;4]) -> Ok(()) instead of Err(StageRhsCancellationLoss)",
+        "builtin_driver_note": "Built-in drivers call configure/set_aux before observe so not currently triggered on default solver loop, but violates public StageLinearSystem state safety."
+      },
+      "rev2_fix_spec": "Always copy rhs_abs_bound_quarter into f64_slab[5*n..6*n] inside observe_stage_rhs_assembly (retaining rhs_bq_all_safe_base fast-path skip for normal call order), clear rhs_bq_all_safe_base=false in configure_step_scales and on b.len()!=n early error, and add Repro 2A-i/2A-ii/2B regression tests."
+    },
+    {
+      "id": "MINOR-J10-01",
+      "severity": "MINOR",
+      "introduced_in": "b734598e758a33c9037c804bf977a60eb69b6dae",
+      "locations": ["crates/vigilode/src/composite_portfolio.rs:246-250", "crates/vigilode/src/composite_portfolio.rs:635-647"],
+      "summary": "Guard !alpha_hat.is_finite() || alpha_hat < 0.0 in run_live_probe and verify (1.0 / shift).is_finite() in DiagonalShiftPreconditioner::prepare."
+    },
+    {
+      "id": "MINOR-J10-02",
+      "severity": "MINOR",
+      "introduced_in": "b734598e758a33c9037c804bf977a60eb69b6dae",
+      "locations": ["crates/vigilode/src/composite_portfolio.rs:759", "crates/vigilode/src/composite_portfolio.rs:762-765", "crates/vigilode/src/composite_portfolio.rs:811-816"],
+      "summary": "Validate t_span.1 >= t_span.0 and adaptive.validate() before run_live_probe; harmonize counter accounting on Err(_) transactional fallback."
+    },
+    {
+      "id": "MINOR-J10-03",
+      "severity": "MINOR",
+      "introduced_in": "307bf62322aa13bc2ac9d84ecd0b00c88b3f93c0",
+      "locations": ["crates/rodas5p-integrators/src/stage_clients/mass_dense.rs:385-386"],
+      "summary": "Doc comment cites stale RESIDUAL_TOL_FACTOR = 64.0 / 0.515625 instead of actual 1024.0 (true margin 0.5 + 2/1024 = 0.50195 < 1.0)."
+    },
+    {
+      "id": "MINOR-J10-04",
+      "severity": "MINOR",
+      "introduced_in": "307bf62322aa13bc2ac9d84ecd0b00c88b3f93c0",
+      "locations": ["crates/rodas5p-integrators/src/stage_clients/mass_dense.rs:2910-2914"],
+      "summary": "Clear rhs_bq_all_safe_base = false alongside rhs_bound_valid = false on b.len() != n early error."
+    },
+    {
+      "id": "NOTE-J10-01",
+      "severity": "NOTE",
+      "introduced_in": "307bf62322aa13bc2ac9d84ecd0b00c88b3f93c0",
+      "locations": ["crates/rodas5p-integrators/src/stage_clients/mass_dense.rs:3167"],
+      "summary": "4-way abs_sum in dot_and_abs_sum_fast4 differs by O(n*u) (~1e-13 at n=180) from sequential order at knife-edge max_safe_den; strictly more accurate relative to exact sum."
+    }
+  ],
+  "verified_clean_checks": {
+    "manifest_sha256_verified": "39/39",
+    "j00_source_sha256_verified": "7/7",
+    "compile_provenance_sha256_verified": "3/3",
+    "h30_replay_gunzip_sha256_verified": "6/6",
+    "ledger_chain_records_verified": "24/24",
+    "epoch_v3_pins_verified": "119 byte_verified + 1 metadata_only (120/120)",
+    "solve_rs_diff_lines": 0,
+    "protected_files_on_disk": 0,
+    "band_active_lu_fuzz_bit_identical": "1025/1025",
+    "coupled_schur_higham_thm94_verified": true,
+    "slab_slicing_41_sites_verified": true
+  },
+  "carry_forward_governance_for_j20": [
+    "Official 0.3.0-exp.2 remains strictly HOLD; release_authority = NONE_FROM_THIS_TOOL.",
+    "OQ-6 holdout/confirmatory files remain strictly LOCKED (protected_on_disk == 0).",
+    "original_G0_achieved = false; J00 composite portfolio rehearsal is development_rehearsal_only and opt-in.",
+    "timing_authority = diagnostic_only.",
+    "Historical r=1 MOL and W6 summary-only exclusions remain preserved.",
+    "rodas5p-fair-ab external_comparator_contracts has 1 expected sparse-checkout NotFound test (0 code regressions)."
+  ]
+}

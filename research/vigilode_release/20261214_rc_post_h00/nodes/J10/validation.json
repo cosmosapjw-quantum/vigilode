@@ -1,0 +1,34 @@
+{
+  "schema": "vigilode-post-h00-validation-v1",
+  "node": "J10",
+  "all_passed": false,
+  "checks": {
+    "independent_reviewer_distinct_actor": true,
+    "zero_evidence_provenance_defects": true,
+    "manifest_39_of_39_sha256_match": true,
+    "ledger_24_of_24_chain_valid": true,
+    "epoch_v3_120_pins_intact": true,
+    "solve_rs_zero_diff_lines": true,
+    "oq6_protected_files_zero": true,
+    "band_active_lu_1025_fuzz_bit_identical": true,
+    "coupled_schur_higham_thm94_valid": true,
+    "zero_open_blocker_defects": true,
+    "zero_open_major_or_blocker_code_defects": false
+  },
+  "blocking_defects": [
+    "MAJOR-J10-01",
+    "MAJOR-J10-02"
+  ],
+  "non_blocking_findings": [
+    "MINOR-J10-01",
+    "MINOR-J10-02",
+    "MINOR-J10-03",
+    "MINOR-J10-04",
+    "NOTE-J10-01"
+  ],
+  "expected_ledger_outcome": {
+    "decision": "HALT",
+    "severity": "MAJOR",
+    "stopped": "OWNER_REVIEW_OR_NEW_REVISION"
+  }
+}
