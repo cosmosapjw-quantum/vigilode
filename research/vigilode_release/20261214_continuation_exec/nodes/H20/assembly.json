@@ -1,0 +1,62 @@
+{
+  "artifact": "assembly",
+  "cargo_tests_passed": {
+    "default_path_golden": "11/11",
+    "epoch_v3_mass_default_witness": "3/3",
+    "mass_banded_sparse_client_contracts": "3/3",
+    "mass_cost_contracts": "8/8",
+    "mass_dense_alloc_contracts": "2/2 (1 ignored)",
+    "mass_fast_contracts": "4/4",
+    "mass_range_regression": "4/4",
+    "mass_residual_extent": "4/4",
+    "mass_safe_regression": "6/6",
+    "rc_dag_h20_assembly_and_coupled_dae": "6/6",
+    "rc_dag_h40_mass_safety_contracts": "7/7",
+    "rc_dag_s02_numerical_contracts": "4/4",
+    "rodas5p_integrators_lib_unit": "16/16"
+  },
+  "h00_authorization_digest": "0133b030b84636b93a9a81749b4340c413004ebda7f4fec226430ea156074c9e",
+  "h23_summary": {
+    "e3_api_bit_mismatches": 0,
+    "e3_false_successes": 0,
+    "e3_legacy_regressions": 0,
+    "e3_public_accurate": 18,
+    "e3_public_api_cells": 30,
+    "e3_public_safe_refusals": 12,
+    "h40_rows_verified": 377,
+    "upstream_6_probes_all_bit_identical": true
+  },
+  "h24_6block_ablation_final_arm_ratios_over_guard": {
+    "180": 1.051024,
+    "64": 1.140277,
+    "65": 1.117228
+  },
+  "lint_and_fmt": {
+    "cargo_fmt_diffs": 0,
+    "incremental_clippy_warnings": 0
+  },
+  "modified_source_sha256": {
+    "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs": "ec3161a7383ab220971962efd6659927fc014e69c83f81435a891118b49d0a6b",
+    "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs": "ae07901fe8406ef7fbd8e2148c664f5348041b3077ab8a1335baaf8af5b4e236",
+    "crates/vigilode/tests/rc_dag_h20_assembly_and_coupled_dae.rs": "e49076f75e375835656464ef7dbd6084f82e5ec2d9a069ab3d7931733615ab31"
+  },
+  "node": "H20",
+  "resolved_j10_findings": {
+    "H22_coupled_schur_whole_vector_certification": "RESOLVED (H22: TwoProd+TwoSum 106-bit residual + Higham Thm 9.4 + Ogita-Rump-Oishi envelope + monotone |U|^-1|L|^-1 P r_bar + signed LU correction delta_x; diagonal-aware 10n/12n f64_slab; 0 hot-loop allocs)",
+    "MAJOR_J10_01_dense_midpoint_precallback": "RESOLVED (H21: GP-register mid_nonfinite |= !m.is_finite() before eval_rhs_into + redundant post-callback midpoint scan removed; 0 user RHS calls on Section 4.1 counterexample & live 2D reproducer)",
+    "MAJOR_J10_02_copy_elision_state_machine": "RESOLVED (H22: always copy rhs_abs_bound_quarter into f64_slab[5n..6n]; clear rhs_bq_all_safe_base on configure_step_scales & dim mismatch)",
+    "MINOR_J10_03_stale_flag_reset": "RESOLVED",
+    "MINOR_J10_04_residual_tol_factor_doc_1024": "RESOLVED"
+  },
+  "revision": 2,
+  "schema": "vigilode.continuation.h20_assembly_rev2.v1",
+  "scope_compliance": {
+    "epoch_v3_120_pins_preserved": true,
+    "mass_dense_rs_in_h00_scope": true,
+    "protected_files_on_disk": 0,
+    "rodas5p_fast_dense_rs_h21_precallback_guard_only": true,
+    "rodas5p_fast_rs_diff_lines_vs_eeef8f42": 0,
+    "solve_rs_diff_lines_vs_eeef8f42": 0
+  },
+  "supersedes_invalidated_v1": "307bf62322aa13bc2ac9d84ecd0b00c88b3f93c0"
+}

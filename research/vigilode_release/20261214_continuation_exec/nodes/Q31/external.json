@@ -1,0 +1,61 @@
+{
+  "schema": "vigilode.continuation.q31_external.v1",
+  "node": "Q31",
+  "artifact": "external",
+  "timing_authority": "diagnostic_only",
+  "public_superiority_claims_permitted": false,
+  "admissible_registry_count": 0,
+  "oq6_locked": true,
+  "q10_reference_reconciliation": {
+    "e3_dual_family_oracle_file": "/home/cosmosapjw/vigilode-preserved/20261214-continuation-exec/runs/e3_independent_oracles.json",
+    "e3_amp_0_1_radau_vs_bdf_max_rel_diff": 4.476419235288631e-11,
+    "e3_amp_0_1_radau_vs_bdf_end_rel_diff": 7.343015084870785e-13,
+    "e3_amp_0_4_radau_vs_bdf_max_rel_diff": 1.031e-10,
+    "e3_amp_0_4_radau_vs_bdf_end_rel_diff": 2.623e-12,
+    "historical_e3_dispute_root_cause": "Degree-3 CONTR5/RadauIIA5 off-manifold dense interpolation error (5.09e-8 V / 3.87e-7 V at t_eval[5])",
+    "e1_e2_1e10_quarantine_preserved": true
+  },
+  "q20_fair_ab_verification": {
+    "command": "cargo test --locked --offline -p rodas5p-fair-ab --no-fail-fast",
+    "log_path": "/home/cosmosapjw/vigilode-preserved/20261214-continuation-exec/runs/Q31/fair_ab_tests.log",
+    "targets_passed_100pct": 17,
+    "targets_total": 21,
+    "unit_tests_passed": "10/10",
+    "adaptive_global_error_contracts_passed": "4/4",
+    "r2_timing_authority_contracts_passed": "5/5",
+    "r3_raw_protocol_admission_contracts_passed": "3/3",
+    "r4_statistics_contracts_passed": "5/5",
+    "two_arm_v3_campaign_contracts_passed": "2/2",
+    "sparse_checkout_boundary_failures": [
+      {
+        "target": "external_comparator_contracts",
+        "result": "9/10 passed, 1 NotFound (sparse-omitted historical external fixture)"
+      },
+      {
+        "target": "numerical_reference_contracts",
+        "result": "3/6 passed, 3 NotFound (sparse-omitted historical reference JSON)"
+      },
+      {
+        "target": "numerical_reference_v2_contracts",
+        "result": "3/7 passed, 4 NotFound (sparse-omitted historical reference v2 JSON)"
+      },
+      {
+        "target": "two_arm_admissibility_contracts",
+        "result": "8/9 passed, 1 NotFound (sparse-omitted historical audit JSON)"
+      }
+    ]
+  },
+  "q30_coverage_keys": {
+    "exact_shard_keys_total": 4263,
+    "post_oq6_only_keys_untouched": 69,
+    "exact_selector_collisions": 0,
+    "source_plan": "research/vigilode_release/20261213_rc_dag_exec/nodes/Q30/coverage_plan.json"
+  },
+  "lint_and_format_hygiene": {
+    "cargo_fmt_all_check_diffs": 0,
+    "incremental_clippy_warnings_mass_dense_rs": 0,
+    "incremental_clippy_warnings_rodas5p_fast_dense_rs_h21_lines": 0,
+    "incremental_clippy_warnings_rc_dag_h20_test": 0,
+    "preexisting_sparse_test_compile_blocker": "rodas5p-core test r4_transform_bound_contracts reads fixtures/r4_transform_oracle_fixtures.json omitted from minimal sparse cone; all 5 crate --lib targets and all rc_dag_* tests checked cleanly."
+  }
+}

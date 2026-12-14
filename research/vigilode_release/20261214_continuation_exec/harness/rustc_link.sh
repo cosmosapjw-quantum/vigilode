@@ -5,7 +5,7 @@ set -euo pipefail
 SRC=${1:?source .rs file}
 OUT=${2:?output binary path}
 shift 2 || true
-EXEC_ROOT=${EXEC_ROOT:-/home/cosmosapjw/vigilode-preserved/20261214-post-h00-exec}
+EXEC_ROOT=${EXEC_ROOT:-/home/cosmosapjw/vigilode-preserved/20261214-continuation-exec}
 DEP="$EXEC_ROOT/target_shared/measurement/deps"
 MAP="$EXEC_ROOT/rlib_flags.json"
 mkdir -p "$(dirname "$OUT")"

@@ -1,0 +1,65 @@
+{
+  "schema": "vigilode.continuation.h21_midpoint.v1",
+  "node": "H21",
+  "artifact": "midpoint",
+  "target_file": "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs",
+  "target_function": "DenseSink::estimate",
+  "rodas5p_fast_rs_diff_lines_vs_eeef8f42": 0,
+  "mechanism": {
+    "accumulator": "let mut mid_nonfinite = false; mid_nonfinite |= !m.is_finite();",
+    "predicate": "if mid_nonfinite { return Err(CoreError::NonFinite(\"RODAS5P interior midpoint produced NaN/Inf\".into())); }",
+    "redundant_post_callback_midpoint_scan_removed": true,
+    "signed_zero_safe": true,
+    "pre_callback_enforcement": true,
+    "charges_interior_rhs_on_rejection": false,
+    "protects_mass_and_non_mass_paths": true
+  },
+  "semantic_delta_vs_eeef8f42": {
+    "mass_path": "Rejects non-finite midpoint strictly BEFORE user RHS callback and BEFORE interior.rhs_calls increment (previously checked midpoint.is_finite() only AFTER eval_rhs_into).",
+    "non_mass_identity_path": "Adds pre-callback midpoint finiteness protection (previously relied solely on RHS output finiteness, allowing constant-RHS false acceptance on Section 4.1 counterexample).",
+    "normal_finite_trajectories": "Zero behavioral or bit-level change (default_path_golden 11/11, epoch_v3_mass_default_witness 3/3, 6 upstream probes 1,202/1,202 bit-identical)."
+  },
+  "synthetic_counterexample_section_4_1": {
+    "inputs": {
+      "y0": "f64::MAX",
+      "y1": "f64::MAX",
+      "d0": "f64::MAX",
+      "d1": 0.0,
+      "d2": 0.0,
+      "theta": 0.5,
+      "h": 1.0,
+      "rhs": "constant 0.0"
+    },
+    "midpoint_value": "+Inf",
+    "defect_value": 0.0,
+    "test_name": "rodas5p_fast_dense::tests::h21_dense_midpoint_overflow_rejected_before_user_callback",
+    "result": "PASS",
+    "user_rhs_invocations": 0,
+    "interior_rhs_calls": 0,
+    "work_counters_rhs_calls": 0,
+    "error_kind": "CoreError::NonFinite"
+  },
+  "live_integration_reachability_test": {
+    "test_name": "rc_dag_h20_assembly_and_coupled_dae::h21_full_integration_midpoint_overflow_rejected_prec_callback_diag_dense_identity",
+    "inputs": {
+      "h": 100.0,
+      "a_const": 1.0e303,
+      "y0": [1.797259981109602e308, 1.0e303],
+      "exact_y0_at_t50": 1.797509981109602e308,
+      "overflow_mechanism": "y_new + 0.5 * d0 = 1.79776e308 > f64::MAX at theta=0.5"
+    },
+    "paths_tested": [
+      "diagonal (MassDenseLuClient)",
+      "dense (MassDenseLuClient)",
+      "identity_client (DenseLuStageClient::InPlace)",
+      "identity_fast_dense (integrate_rodas5p_fast_dense_observed)",
+      "public Rodas5p::solve (diagonal & dense)",
+      "public VigilODE::solve_mass_fast (diagonal & dense)"
+    ],
+    "nonfinite_y_seen_by_user_callback": 0,
+    "first_step_rejected_as_nonfinite": true,
+    "step_shrink_and_finite_recovery_verified": true,
+    "result": "PASS"
+  },
+  "false_successes": 0
+}

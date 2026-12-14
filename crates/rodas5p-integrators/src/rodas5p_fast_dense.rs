@@ -947,11 +947,21 @@ impl DenseSink<'_> {
         let n = work.n;
         let dense_h = &self.segments.dense_h;
         let (midpoint, defect) = self.scratch.split_at_mut(n);
-        // The midpoint state and u'(t_m).
+        // The midpoint state and u'(t_m). Accumulate finiteness in a GP boolean
+        // during generation so non-finite midpoints are rejected before invoking
+        // the user RHS callback without spilling an XMM accumulator across `dense_rows`.
+        let mut mid_nonfinite = false;
         for c in 0..n {
             let d = dense_rows(dense_h, &work.u, n, c);
-            midpoint[c] = polynomial_component(y[c], work.y_new[c], d, 0.5);
+            let m = polynomial_component(y[c], work.y_new[c], d, 0.5);
+            midpoint[c] = m;
+            mid_nonfinite |= !m.is_finite();
             defect[c] = (work.y_new[c] - y[c] + 0.25 * (d[1] + d[2])) / h;
+        }
+        if mid_nonfinite {
+            return Err(CoreError::NonFinite(
+                "RODAS5P interior midpoint produced NaN/Inf".into(),
+            ));
         }
         self.interior.rhs_calls += 1;
         // The flow at the midpoint, into the workspace's stage buffer (free
@@ -961,8 +971,7 @@ impl DenseSink<'_> {
         // (h/2) (M u'(t_m) - f), with M u' formed in the midpoint buffer
         // (free after the right-hand side above).
         if work.has_mass() {
-            if !midpoint.iter().all(|v| v.is_finite())
-                || !defect.iter().all(|v| v.is_finite())
+            if !defect.iter().all(|v| v.is_finite())
                 || !work.stage_rhs.iter().all(|v| v.is_finite())
             {
                 return Err(CoreError::NonFinite(
@@ -1488,5 +1497,73 @@ mod tests {
                 assert!((a - b).abs() <= 1.0e-12 * scale, "θ {theta} c {c}: {a} {b}");
             }
         }
+    }
+
+    #[test]
+    fn h21_dense_midpoint_overflow_rejected_before_user_callback() {
+        use std::sync::{
+            Arc,
+            atomic::{AtomicUsize, Ordering},
+        };
+        let calls = Arc::new(AtomicUsize::new(0));
+        let calls_cb = Arc::clone(&calls);
+        let problem = OdeProblem::new(
+            "h21_midpoint_overflow",
+            1,
+            Arc::new(move |_t: f64, _y: &[f64], out: &mut [f64]| {
+                calls_cb.fetch_add(1, Ordering::Relaxed);
+                out[0] = 0.0;
+                Ok(())
+            }),
+            None,
+            Some(Arc::new(|_t: f64, _y: &[f64]| {
+                Ok(rodas5p_core::DenseMatrix::zeros(1, 1))
+            })),
+            None,
+            None,
+            true,
+            None,
+            None,
+        )
+        .unwrap();
+        let y = [f64::MAX];
+        let h = 1.0;
+        let mut work = Workspace::new(1, FastLuPolicy::Legacy).unwrap();
+        work.y_new[0] = f64::MAX;
+        let mut sink = DenseSink::new(FastInteriorControl::WFilteredEnforce, 0.0, &y).unwrap();
+        // Set dense_h to identity on first 3 stages for the exact Section 4.1 synthetic state
+        // counterexample: y0=y1=d0=f64::MAX, d1=d2=0, theta=0.5, h=1 -> midpoint=+Inf, defect=0.
+        sink.segments.dense_h = [[0.0; STAGES]; 3];
+        sink.segments.dense_h[0][0] = 1.0;
+        sink.segments.dense_h[1][1] = 1.0;
+        sink.segments.dense_h[2][2] = 1.0;
+        work.u.fill(0.0);
+        work.u[0] = f64::MAX;
+        let d = dense_rows(&sink.segments.dense_h, &work.u, 1, 0);
+        assert_eq!(d, [f64::MAX, 0.0, 0.0]);
+        assert!(polynomial_component(y[0], work.y_new[0], d, 0.5).is_infinite());
+        assert_eq!((work.y_new[0] - y[0] + 0.25 * (d[1] + d[2])) / h, 0.0);
+
+        let mut counters = WorkCounters::default();
+        let err = sink
+            .estimate(
+                &problem,
+                &mut work,
+                0.0,
+                &y,
+                h,
+                1.0e-8,
+                1.0e-6,
+                &mut counters,
+            )
+            .expect_err("non-finite midpoint must be rejected pre-callback");
+        assert!(matches!(err, CoreError::NonFinite(_)), "got {err:?}");
+        assert_eq!(
+            calls.load(Ordering::Relaxed),
+            0,
+            "user RHS callback must not be invoked with non-finite midpoint"
+        );
+        assert_eq!(sink.interior.rhs_calls, 0);
+        assert_eq!(counters.rhs_calls, 0);
     }
 }

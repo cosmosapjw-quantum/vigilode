@@ -1,0 +1,72 @@
+{
+  "schema": "vigilode.continuation.h22_coupling.v1",
+  "node": "H22",
+  "artifact": "coupling",
+  "target_file": "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs",
+  "target_function": "MassDenseLuClient::coupled_schur_forward_error_certified",
+  "f64_slab_capacity_n_multiples_diagonal": 10,
+  "f64_slab_capacity_n_multiples_dense_coupled": 12,
+  "single_pass_subnormal_col_gate_enabled": true,
+  "hot_loop_alloc_requests": 0,
+  "hot_loop_alloc_bytes": 0,
+  "local_pivot_only_acceptances": 0,
+  "section_4_2_alternatives_comparison": {
+    "A_lu_iterative_refinement": {
+      "role": "Forward-error estimate delta_x = U^-1 L^-1 P r",
+      "limitation": "Alone lacks a certified rounding-error envelope or LU backward-stability guarantee",
+      "used_in_final": "Combined with Option B envelope and Option E refusal"
+    },
+    "B_compensated_residual_and_monotone_bound": {
+      "role": "106-bit TwoProd+TwoSum original-coordinate residual + Higham Thm 9.4 (L,U) check + Ogita-Rump-Oishi Thm 4.4 envelope r_bar + monotone triangular bound delta_bar = |U|^-1 |L|^-1 P r_bar",
+      "limitation": "Monotone upper bound can be conservative (never under-reports due to triangle inequality); mathematically valid conditional on verified backward-stable LU (Higham Thm 9.4)",
+      "used_in_final": "SELECTED primary certification kernel (zero alloc via f64_slab[10n..12n])"
+    },
+    "C_inverse_norm_estimation": {
+      "role": "Normwise ||W^-1||_1 estimation",
+      "limitation": "Normwise rather than componentwise; misses mixed-scale DAE amplification across components",
+      "used_in_final": false
+    },
+    "D_special_block_proof": {
+      "role": "Analytic 2x2/block-diagonal inverse proof",
+      "limitation": "Cannot cover arbitrary coupled singular-mass topologies or non-trivial pivot permutations",
+      "used_in_final": false
+    },
+    "E_safe_refusal_fallback": {
+      "role": "Typed LinearSolve / cancellation refusal whenever certification fails, overflows, or lacks finite backward-stable LU evidence",
+      "limitation": "May safely refuse ultra-tight tolerances near binary64 conditioning floor (e.g., E3 rtol <= 1e-11 where LegacyGuard and SequentialEnforce also fail)",
+      "used_in_final": "SELECTED mandatory fallback"
+    }
+  },
+  "error_distinction": {
+    "backward_error": "Compensated original-coordinate residual r = b - W x plus Higham Thm 9.4 LU residual check across all n rows",
+    "forward_error_estimate": "Signed LU correction delta_x = U^-1 L^-1 P r",
+    "forward_error_upper_bound": "Monotone Skeel/LAPACK triangular bound delta_bar = |U|^-1 |L|^-1 P r_bar (conditioned on backward-stable non-singular LU)",
+    "acceptance_rule": "max(delta_bar[j], |delta_x[j]|) / effective_scale(j, |x[j]|) <= 0.25 componentwise AND global WRMS <= 0.25"
+  },
+  "section_4_2_exact_3x3_counterexample": {
+    "eps": 5.960464477539063e-08,
+    "delta": 2.842170943040401e-14,
+    "componentwise_scale": 1.0e-07,
+    "synthetic_x_hat": [0.0, 1.0, 0.0],
+    "local_residual_over_pivot": 5.684341886080802e-14,
+    "exact_correction_wrms": 4.129530487142016,
+    "synthetic_vs_real_separation": {
+      "synthetic_x_hat_tested_directly": {
+        "unit_test": "stage_clients::mass_dense::tests::h22_coupled_schur_3x3_counterexample_refused_unpermuted_and_permuted_and_64_65",
+        "cases": ["n=3 unpermuted", "n=3 row0<->row1 permuted", "n=64 in-place", "n=65 faer unpermuted", "n=65 faer permuted"],
+        "certified_returned": false,
+        "verdict": "REFUSED_ALL_5_CASES"
+      },
+      "actual_rust_solver_return": {
+        "integration_test": "rc_dag_h20_assembly_and_coupled_dae::h22_coupled_schur_3x3_exact_counterexample_refused_in_place_and_faer",
+        "dims": [3, 64, 65],
+        "behavior": "Actual LU computes true x_true (not synthetic x_hat=[0,1,0]) with original residual < 1e-13 across both in-place (n=3,64) and faer (n=65) paths; synthetic x_hat is strictly a counterexample to local-pivot-only justification, not a claim that LU returns [0,1,0]."
+      }
+    }
+  },
+  "j10_additional_repairs_verified": {
+    "MAJOR_J10_02_copy_elision_state_machine": "Always copy rhs_abs_bound_quarter into f64_slab[5n..6n]; clear rhs_bq_all_safe_base on configure_step_scales & dim mismatch; verified by h22_observe_rhs_copy_elision_state_machine_safe_across_all_call_orders",
+    "MINOR_J10_03_stale_flag_reset": true,
+    "MINOR_J10_04_residual_tol_factor_doc_1024": true
+  }
+}
