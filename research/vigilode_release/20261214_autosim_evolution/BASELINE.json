@@ -1,0 +1,146 @@
+{
+  "authoritative_branch": "research/vigilode-continuation-exec-20261214",
+  "authoritative_commit": "7f5ba96497eb9dc27a6551a2329e066c8f669d9b",
+  "authoritative_crates_tree": "cef5ae9fac44b10b5835c0b3e8a5319049d4a29d",
+  "authoritative_root_tree": "f98a045b29317cfd4371ab3926ee73c2425f24cd",
+  "historical_reference_values_do_not_mix_with_new_runs": {
+    "composite_portfolio_v2_deterministic": {
+      "reported_route_flips": 0
+    },
+    "frg_default": {
+      "reported_speedup": 14.35,
+      "stiff_convergence": "2/4"
+    },
+    "g3_composite_proj8_poly1": {
+      "g7_pointwise_failures": "0/81",
+      "reported_speedup": 11.11,
+      "stiff_convergence": "4/4"
+    },
+    "mass_fast_h30_williams12_cpu8": {
+      "n180": 1.080657,
+      "n64": 1.131642,
+      "n65": 1.119477
+    },
+    "timing_authority": "diagnostic_only"
+  },
+  "schema": "vigilode.autosim.baseline.v1",
+  "tracked_baseline_families": [
+    {
+      "exists": true,
+      "family": "DOPRI",
+      "features": [
+        "default"
+      ],
+      "source": "crates/vigilode/src/explicit.rs",
+      "symbol": "vigilode::Dopri5"
+    },
+    {
+      "exists": true,
+      "family": "DOP853",
+      "features": [
+        "default"
+      ],
+      "source": "crates/vigilode/src/dop853.rs",
+      "symbol": "vigilode::Dop853"
+    },
+    {
+      "exists": true,
+      "family": "Rodas5P_Protected",
+      "features": [
+        "default"
+      ],
+      "source": "crates/vigilode/src/solve.rs",
+      "symbol": "vigilode::Rodas5p::solve"
+    },
+    {
+      "exists": true,
+      "family": "IMEX_ARK436L2SA",
+      "features": [
+        "default"
+      ],
+      "source": "crates/rodas5p-integrators/src/imex_rosenbrock.rs",
+      "symbol": "vigilode::ImexRosenbrockWorkspace"
+    },
+    {
+      "exists": true,
+      "family": "RDI_Fusion",
+      "features": [
+        "default"
+      ],
+      "source": "crates/vigilode/src/autosim_evolution.rs",
+      "symbol": "vigilode::autosim_evolution::UnifiedRdiWorkspace"
+    },
+    {
+      "exists": true,
+      "family": "protected_jf_rodas5p",
+      "features": [
+        "default"
+      ],
+      "source": "crates/vigilode/src/composite_portfolio.rs",
+      "symbol": "CompositePortfolioCandidate::ProtectedJfRodas5p"
+    },
+    {
+      "exists": true,
+      "family": "G1_G2_G3",
+      "features": [
+        "default"
+      ],
+      "source": "crates/rodas5p-integrators/src/current_w_projection.rs",
+      "symbol": "rodas5p_integrators::G3CurrentWConfig"
+    },
+    {
+      "exists": true,
+      "family": "FrgCurrentW",
+      "features": [
+        "default"
+      ],
+      "source": "crates/rodas5p-integrators/src/current_w_projection.rs",
+      "symbol": "rodas5p_integrators::FrgCurrentWConfig"
+    },
+    {
+      "exists": true,
+      "family": "FrgImexPencilTx",
+      "features": [
+        "default"
+      ],
+      "source": "crates/vigilode/src/evo_wave06.rs",
+      "symbol": "vigilode::evo_wave06::ComposedPeriodicAffineImexWorkspace"
+    },
+    {
+      "exists": true,
+      "family": "g3_composite_proj8_poly1",
+      "features": [
+        "default"
+      ],
+      "source": "crates/vigilode/src/composite_portfolio.rs",
+      "symbol": "CompositePortfolioCandidate::G3CompositeProj8Poly1"
+    },
+    {
+      "exists": true,
+      "family": "frg_default",
+      "features": [
+        "default"
+      ],
+      "source": "crates/rodas5p-integrators/src/current_w_projection.rs",
+      "symbol": "FrgCurrentWConfig::default"
+    },
+    {
+      "exists": true,
+      "family": "composite_portfolio_v2_deterministic",
+      "features": [
+        "default"
+      ],
+      "source": "crates/vigilode/src/composite_portfolio.rs",
+      "symbol": "CompositePortfolioCandidate::CompositePortfolioV2Deterministic"
+    },
+    {
+      "exists": true,
+      "family": "MassFast_H30_and_RowScaled_B",
+      "features": [
+        "default"
+      ],
+      "source": "crates/vigilode/src/mass_scaling.rs",
+      "symbol": "vigilode::mass_scaling::RowScaledMassWorkspace"
+    }
+  ]
+}

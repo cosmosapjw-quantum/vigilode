@@ -1,0 +1,87 @@
+{
+  "axes_count": 24,
+  "modes": [
+    "Numerical",
+    "Closure",
+    "Discovery"
+  ],
+  "operators": [
+    {
+      "description": "Activate or deactivate one compatible M01..M26 module",
+      "id": "M01_toggle_single_module",
+      "kind": "module"
+    },
+    {
+      "description": "Substitute one compatible module within a capability slot",
+      "id": "M02_substitute_compatible_module",
+      "kind": "module"
+    },
+    {
+      "description": "Activate a compatible module pair",
+      "id": "M03_pair_combine",
+      "kind": "module"
+    },
+    {
+      "description": "Activate a typed >=3-way compatible module hyperedge",
+      "id": "M04_typed_hyperedge_combine",
+      "kind": "module"
+    },
+    {
+      "description": "Toggle stiffly-accurate projection stage or explicit-limit stage mode",
+      "id": "M05_stage_add_remove",
+      "kind": "discovery"
+    },
+    {
+      "description": "Rewire stage dependency / critical-depth DAG edge",
+      "id": "M06_stage_dependency_rewire",
+      "kind": "discovery"
+    },
+    {
+      "description": "Exact-rational order-preserving or diagnostic tableau perturbation",
+      "id": "M07_constraint_preserving_tableau_perturb",
+      "kind": "discovery"
+    },
+    {
+      "description": "Shift explicit/implicit partition or Jacobian splitting policy",
+      "id": "M08_imex_partition_shift",
+      "kind": "discovery"
+    },
+    {
+      "description": "Adjust Current-W projection_dim, poly_degree, min_projection_cosine, or contraction_gate",
+      "id": "M09_projection_degree_tune",
+      "kind": "closure"
+    },
+    {
+      "description": "Cross preconditioner family, theta weight, exact_exit, and restart_cap",
+      "id": "M10_pc_jacobian_cross",
+      "kind": "closure"
+    },
+    {
+      "description": "Swap embedded estimator / stage_safety / transpose_adaptive_tol / tight_g3_rtol_guard",
+      "id": "M11_estimator_swap",
+      "kind": "closure"
+    },
+    {
+      "description": "Mutate dense output interpolation mode (Hermite cubic vs W-filtered quintic)",
+      "id": "M12_dense_formula_mutate",
+      "kind": "closure"
+    },
+    {
+      "description": "Mathematically admissible parameter crossover between two elite parents",
+      "id": "M13_algebraic_convex_crossover",
+      "kind": "crossover"
+    },
+    {
+      "description": "Targeted repair from counterexample diagnosis (e.g. tightening cosine/amplification/exact_exit)",
+      "id": "M14_counterexample_repair",
+      "kind": "repair"
+    },
+    {
+      "description": "Compose an opt-in multi-module bridge (e.g. F07 r=2 SBP4 + LinePenta + F01 hybrid)",
+      "id": "M15_bridge_synthesis",
+      "kind": "bridge"
+    }
+  ],
+  "operators_count": 15,
+  "schema": "vigilode.autosim.mutation_grammar.v1"
+}

@@ -1,0 +1,178 @@
+{
+  "ablation_I_AB": {
+    "jvp_calls": 0.1421908136140752,
+    "wall_seconds": 0.27797157837911324
+  },
+  "alloc_audit": {
+    "f03_unified_rdi_fixed_40steps_output_vec_only": {
+      "bytes": 215,
+      "reqs": 8
+    },
+    "f03_unified_rdi_step_in_place_40steps_dae": {
+      "bytes": 0,
+      "reqs": 0,
+      "zero_alloc_passed": true
+    },
+    "f03_unified_rdi_step_in_place_40steps_ode": {
+      "bytes": 0,
+      "reqs": 0,
+      "zero_alloc_passed": true
+    },
+    "f06_support_aware_mass_20calls": {
+      "bytes": 0,
+      "reqs": 0,
+      "zero_alloc_passed": true
+    },
+    "f06_zero_alloc_band_dense_50calls": {
+      "bytes": 0,
+      "reqs": 0,
+      "zero_alloc_passed": true
+    },
+    "positive_control": {
+      "bytes": 1024,
+      "passed": true,
+      "reqs": 1
+    },
+    "ref_alloc_band_as_dense_50calls": {
+      "bytes": 1766400,
+      "reqs": 100
+    },
+    "schema": "vigilode.autosim.alloc_audit.v1"
+  },
+  "as40_clean_rebuild": {
+    "binary_hash_identical": true,
+    "rollout_trajectories_bitwise_identical": true
+  },
+  "as43_audit_verdict": "PASS_WITH_MINOR_NOTES (0 BLOCKER, 0 MAJOR)",
+  "campaign_id": "VIGILODE-AUTOSIM-EVOLUTION-v1.0",
+  "coevolution_2x2": {
+    "v1_false_positives_caught_by_v2": [
+      "f02_kutta38_no_dae_proj"
+    ]
+  },
+  "exact_screening_4096": {
+    "proved_exact_order3_and_l_stable": 1024,
+    "rejected_exact_algebra": 2560,
+    "rejected_stability": 512,
+    "total": 4096,
+    "unique_canonical_tableaux": 4096
+  },
+  "governance": {
+    "epoch_v3_pins_verified": "120/120",
+    "no_wave07": true,
+    "official_release": "0.3.0-exp.2 HOLD",
+    "oq6_locked": true,
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "shared_autosim_mcp_route": "BLOCKED_SHARED_REC_ONLY_SCOPE",
+    "shared_ctxc_or_rec_modified": false,
+    "solve_rs_zero_diff": true,
+    "timing_authority": "diagnostic_only"
+  },
+  "native_sakana_autosim_0_1_2": {
+    "Closure": {
+      "admitted_count": 3,
+      "all_bwrap_verified": true,
+      "execution_route": "sakana_autosim_0.1.2_native_kb",
+      "feedback_matches_parent_simulation": true,
+      "feedback_parsed_val_rmse": 3.22386500266957e-09,
+      "iterations": 3,
+      "kb_sha256": "cf34cdf7fa823972a496ca6ce1a2dc99bb4050927154de5562c33312aff9af00",
+      "val_rmses": [
+        4.160967352456457e-09,
+        3.22386500266957e-09,
+        2.5913811502231255e-09
+      ]
+    },
+    "Discovery": {
+      "admitted_count": 2,
+      "all_bwrap_verified": true,
+      "execution_route": "sakana_autosim_0.1.2_native_kb",
+      "feedback_matches_parent_simulation": null,
+      "feedback_parsed_val_rmse": null,
+      "iterations": 2,
+      "kb_sha256": "43021f30a7e07de0134acedeefb78f82b63815636b26bc6cb054905c6d9b85ea",
+      "val_rmses": [
+        0.004698336520119656,
+        1.1843358886320085e-05
+      ]
+    },
+    "Numerical": {
+      "admitted_count": 2,
+      "all_bwrap_verified": true,
+      "execution_route": "sakana_autosim_0.1.2_native_kb",
+      "feedback_matches_parent_simulation": null,
+      "feedback_parsed_val_rmse": null,
+      "iterations": 2,
+      "kb_sha256": "405ac1be61ae243628dcb72f670ab203b07339bb874c97a0d6a6a6ab19bca058",
+      "val_rmses": [
+        2.5914167696450523e-09,
+        2.5914167696450523e-09
+      ]
+    }
+  },
+  "negative_controls": {
+    "all_caught": true,
+    "total": 10
+  },
+  "offline_evolution_summary": {
+    "archive_counts": {
+      "candidate_index_rows": 1040,
+      "lineage_edges": 1164,
+      "rejection_rows": 167
+    },
+    "dispositions": {
+      "ADMITTED": 873,
+      "BUDGET_CAPPED": 158,
+      "EXACT_ALGEBRA_REJECTED": 3,
+      "NUMERICAL_FAILURE": 6
+    },
+    "identical_kernel_reuses": 772,
+    "native_distinct_kernels_executed": 110,
+    "stratified_pareto_distinct_kernels_total": 7,
+    "suite_pareto_summary": {
+      "discovery_explicit_rk": {
+        "admitted": 31,
+        "distinct_front": 1,
+        "distinct_kernels": 2,
+        "variants_on_front": 24
+      },
+      "discovery_rdi_ode_dae": {
+        "admitted": 118,
+        "distinct_front": 1,
+        "distinct_kernels": 12,
+        "variants_on_front": 11
+      },
+      "matrix_free_stiff_18cell": {
+        "admitted": 557,
+        "distinct_front": 3,
+        "distinct_kernels": 71,
+        "variants_on_front": 16
+      },
+      "numerical_f06_band": {
+        "admitted": 91,
+        "distinct_front": 1,
+        "distinct_kernels": 11,
+        "variants_on_front": 29
+      },
+      "spatial_f07_r2": {
+        "admitted": 76,
+        "distinct_front": 1,
+        "distinct_kernels": 8,
+        "variants_on_front": 3
+      }
+    },
+    "total_unique_candidates": 1040
+  },
+  "schema": "vigilode.autosim.result.v1",
+  "status": "DEVELOPMENT_RESEARCH_VERIFIED_AND_SEALED_HOLD_OFFICIAL_RELEASE",
+  "verdicts_by_family": {
+    "F01_G3FrgHybrid": "RESEARCH_ACCEPT_OPT_IN",
+    "F02_Kutta38RosW43L": "RESEARCH_ACCEPT_WITH_LIMITS",
+    "F03_RosImex43LStableSA": "RESEARCH_ACCEPT_QUARANTINED",
+    "F04_UnifiedRdiStageEngine": "RESEARCH_ACCEPT_OPT_IN",
+    "F05_AdaptiveStructuredPortfolio": "RESEARCH_ACCEPT_OPT_IN",
+    "F06_PreallocatedBandDenseWorkspace": "RESEARCH_ACCEPT_OPT_IN",
+    "F07_R2SpatiotemporalCodesign": "RESEARCH_ACCEPT_OPT_IN"
+  }
+}

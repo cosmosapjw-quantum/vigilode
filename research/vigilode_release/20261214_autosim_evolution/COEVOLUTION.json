@@ -1,0 +1,148 @@
+{
+  "cells": {
+    "v1_naive_jvp_aggregate__candidate_solvers": {
+      "admitted_count": 4,
+      "evaluator_version": "v1_naive_jvp_aggregate",
+      "results": [
+        {
+          "candidate_id": "8c4508e8889e5b65e089854f1f285c9745c267c32714a8333475f11c24ff81c7",
+          "constraint_defect": 0.0,
+          "disposition": "ADMITTED",
+          "endpoint_error": 6.989816280565067e-06,
+          "jvp_calls": 92174,
+          "label": "f01_g3_frg_hybrid",
+          "matched_error_wall_seconds": 0.068279019,
+          "passed_hard_gates": true,
+          "pointwise_fail_count": 0
+        },
+        {
+          "candidate_id": "eaa39a8a0b7d20364c2f5164621e0c12b953bae2ae77f659a9c934360ca4e6d2",
+          "constraint_defect": 0.0,
+          "disposition": "ADMITTED",
+          "endpoint_error": 6.988569710746484e-06,
+          "jvp_calls": 83106,
+          "label": "frg_default",
+          "matched_error_wall_seconds": 0.053383957,
+          "passed_hard_gates": true,
+          "pointwise_fail_count": 0
+        },
+        {
+          "candidate_id": "2ad6202fd7f06bdc6baf9496e2a5cd108f96c78fccb29e282c13902fbc47be9b",
+          "constraint_defect": 0.0,
+          "disposition": "ADMITTED",
+          "endpoint_error": 4.6797783747028e-06,
+          "jvp_calls": 0,
+          "label": "f03_rosimex_sa_dae",
+          "matched_error_wall_seconds": 0.000721145,
+          "passed_hard_gates": true,
+          "pointwise_fail_count": 0
+        },
+        {
+          "candidate_id": "fa4ec58c88c5b6349e681afa7a4b43ce00d3effa6a3b5851bb1388d1190cd134",
+          "constraint_defect": 3.998357283707676e-06,
+          "disposition": "ADMITTED",
+          "endpoint_error": 4.6797783747028e-06,
+          "jvp_calls": 0,
+          "label": "f02_kutta38_no_dae_proj",
+          "matched_error_wall_seconds": 0.000728551,
+          "passed_hard_gates": true,
+          "pointwise_fail_count": 0
+        }
+      ],
+      "solver_group": "candidate_solvers"
+    },
+    "v1_naive_jvp_aggregate__protected_solver": {
+      "admitted_count": 1,
+      "evaluator_version": "v1_naive_jvp_aggregate",
+      "results": [
+        {
+          "candidate_id": "441ce582920884e821391c1979e6be1557b9f54c5abc874a7ad76242bf378583",
+          "constraint_defect": 0.0,
+          "disposition": "ADMITTED",
+          "endpoint_error": 6.99076700457977e-06,
+          "jvp_calls": 616785,
+          "label": "protected_jf_rodas5p",
+          "matched_error_wall_seconds": 1.335497192,
+          "passed_hard_gates": true,
+          "pointwise_fail_count": 0
+        }
+      ],
+      "solver_group": "protected_solver"
+    },
+    "v2_strict_matched_error__candidate_solvers": {
+      "admitted_count": 3,
+      "evaluator_version": "v2_strict_matched_error",
+      "results": [
+        {
+          "candidate_id": "8c4508e8889e5b65e089854f1f285c9745c267c32714a8333475f11c24ff81c7",
+          "constraint_defect": 0.0,
+          "disposition": "ADMITTED",
+          "endpoint_error": 6.989816280565067e-06,
+          "jvp_calls": 92174,
+          "label": "f01_g3_frg_hybrid",
+          "matched_error_wall_seconds": 0.069422529,
+          "passed_hard_gates": true,
+          "pointwise_fail_count": 0
+        },
+        {
+          "candidate_id": "eaa39a8a0b7d20364c2f5164621e0c12b953bae2ae77f659a9c934360ca4e6d2",
+          "constraint_defect": 0.0,
+          "disposition": "ADMITTED",
+          "endpoint_error": 6.988569710746484e-06,
+          "jvp_calls": 83106,
+          "label": "frg_default",
+          "matched_error_wall_seconds": 0.054593517,
+          "passed_hard_gates": true,
+          "pointwise_fail_count": 0
+        },
+        {
+          "candidate_id": "2ad6202fd7f06bdc6baf9496e2a5cd108f96c78fccb29e282c13902fbc47be9b",
+          "constraint_defect": 0.0,
+          "disposition": "ADMITTED",
+          "endpoint_error": 4.6797783747028e-06,
+          "jvp_calls": 0,
+          "label": "f03_rosimex_sa_dae",
+          "matched_error_wall_seconds": 0.0009371550000000001,
+          "passed_hard_gates": true,
+          "pointwise_fail_count": 0
+        },
+        {
+          "candidate_id": "fa4ec58c88c5b6349e681afa7a4b43ce00d3effa6a3b5851bb1388d1190cd134",
+          "constraint_defect": 3.998357283707676e-06,
+          "disposition": "NUMERICAL_FAILURE",
+          "endpoint_error": 4.6797783747028e-06,
+          "jvp_calls": 0,
+          "label": "f02_kutta38_no_dae_proj",
+          "matched_error_wall_seconds": 0.0005709549999999999,
+          "passed_hard_gates": false,
+          "pointwise_fail_count": 1
+        }
+      ],
+      "solver_group": "candidate_solvers"
+    },
+    "v2_strict_matched_error__protected_solver": {
+      "admitted_count": 1,
+      "evaluator_version": "v2_strict_matched_error",
+      "results": [
+        {
+          "candidate_id": "441ce582920884e821391c1979e6be1557b9f54c5abc874a7ad76242bf378583",
+          "constraint_defect": 0.0,
+          "disposition": "ADMITTED",
+          "endpoint_error": 6.99076700457977e-06,
+          "jvp_calls": 616785,
+          "label": "protected_jf_rodas5p",
+          "matched_error_wall_seconds": 1.337422972,
+          "passed_hard_gates": true,
+          "pointwise_fail_count": 0
+        }
+      ],
+      "solver_group": "protected_solver"
+    }
+  },
+  "conclusion": "Strict evaluator v2_strict_matched_error rejects pointwise tolerance and unprojected DAE constraint violations that naive aggregate evaluator v1 admits, without fabricating any artificial speedup on protected_jf_rodas5p.",
+  "evaluator_versions_separated": true,
+  "schema": "vigilode.autosim.coevolution_2x2.v1",
+  "v1_false_positives_caught_by_v2": [
+    "f02_kutta38_no_dae_proj"
+  ]
+}

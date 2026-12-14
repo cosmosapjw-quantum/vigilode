@@ -1,0 +1,31 @@
+# VIGILODE-AUTOSIM-EVOLUTION-v1.0 다음 연구 단계 인계문 (HANDOFF_PROMPT_KO.txt)
+
+기준 브랜치: research/vigilode-autosim-evolution-20261214
+정본 패킷: research/vigilode_release/20261214_autosim_evolution/
+외부 보존: /home/cosmosapjw/vigilode-preserved/20261214-autosim-evolution/
+
+1. 현재 거버넌스 상태 (변경 금지)
+- official_release = "0.3.0-exp.2 HOLD"
+- oq6_locked = true (holdout/confirmatory 0건)
+- original_G0_achieved = false
+- production_default_changed = false
+- no_wave07 = true
+- timing_authority = "diagnostic_only"
+- 120/120 Epoch v3 pin 및 crates/vigilode/src/solve.rs, 동결 r=1 MOL 6개 파일 무변경 유지.
+- 공식 20261213/20261214 원장의 P21 HALT/MAJOR 상태는 미변경이며 소유자 검토 대기 중.
+
+2. 이번 단위에서 확보한 검증 자산
+- 프로젝트 로컬 double-bwrap SakanaAI/AutoSim 0.1.2 어댑터 (Numerical 2/2, Closure 3/3 + 정확 부모 val(selection) AutoSim-feedback, Discovery 2/2; 전 회차 bwrap=True, 공유 CTXC/REC 무변경).
+- tools/autosim_vigilode (11개 CLI 서브커맨드, 15개 변이/교차 연산자, SQLite WAL 원장, 5스위트 계층 13-목적 Pareto, 10종 음성 대조, 9/9 unittest 0경고).
+- Opt-in Rust 솔버군 F01..F07 (crates/vigilode/src/autosim_evolution.rs, 5/5 계약 테스트 + 28/28 전체 회귀 PASS):
+  * F01 G3-FRG Hybrid: Williams 12-블록 CPU 8 기준 regular_stiff 24.28x/22.74x, osc_stiff@1e-8 20.65x (G3 정밀도 1.14e-10 보존), nonnormal 32.39x (CPU 9 <2% 일치).
+  * F02/F03 Kutta38-RosW43L: 정확 이진유리수 4-단계 W-방법/IMEX (정확 3차 + W=0 비자율 4차 + A/L-안정 + J_aa index-1 DAE 블록 사영으로 제약 0.00e+00, y/z 3차, 스텝당 0 req/0 B).
+  * F05 AdaptiveStructuredPortfolio: 문제 라벨 없는 실시간 2-JVP 비대각 결합 휴리스틱(+2 JVP 계상)·0 경로 뒤집힘·비정규 안전 폴백.
+  * F06 PreallocatedBandDenseWorkspace: 비트 동일 + 정상 구간 0 req / 0 B + n=180 2.16x~2.22x 가속.
+  * F07 opt-in r=2 SBP4 + LinePenta/LineSpd + F01 Hybrid: NSD 인증 + 질량 드리프트 0.00e+00 + 18.97x-19.08x (CPU 9: 18.74x-18.84x).
+
+3. 다음 개발/소유자 검토 우선 과제
+- 소유자 검토 항목 A..G 확정 (P21 r=1 MOL HALT 해소 방향, F01/F06 opt-in 프로모션 후보 여부, OQ-6 해제 시점, 조용한 전용 벤치마크 호스트에서의 공식 timing authority 확보).
+- F03 Kutta38-RosW43L의 대수 블록 사영을 비선형 index-1 DAE(2회 수정 뉴턴 + 잔차 수축 검사) 및 5차(order 5) 고차 Rosenbrock-IMEX 족으로 확장.
+- F01 + F06을 대규모 고차원(n=400..2000) 희소/밴드 편미분방정식 및 비용 높은 전처리기(ILU/AMG/LinePenta) 영역에서 전용 유휴 호스트로 재측정.
+- OQ-6 해제 승인 전까지 holdout/confirmatory 자료는 절대 접근하지 말 것.

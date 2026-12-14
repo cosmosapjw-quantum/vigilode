@@ -1,0 +1,52 @@
+{
+  "as41_rust_regressions": {
+    "autosim_evolution_contracts": "5/5 PASS",
+    "default_path_golden": "11/11 PASS",
+    "epoch_v3_mass_default_witness": "3/3 PASS",
+    "rc_dag_h20_assembly_and_coupled_dae": "6/6 PASS",
+    "rc_dag_m43_portfolio_and_bridges": "3/3 PASS",
+    "total": "28/28 PASS"
+  },
+  "as43_independent_audit_status": "PASS_WITH_MINOR_NOTES",
+  "as43_round1_findings_repaired": {
+    "MAJOR_1_stratified_dedup_pareto": "REPAIRED: pareto.py now stratifies strictly by comparable benchmark suite (5 suites) and deduplicates identical kernel clones cleanly.",
+    "MAJOR_2_closure_feedback_parser_and_decoupled_rtol": "REPAIRED: autosim_adapter.py parses exact parent rollout RMSE val(selection)=3.22386500266957e-09 (verified feedback_matches_parent_simulation=True) and tunes explicit decoupled closure_rtol while keeping F01 inner stage_safety=1e-4 fixed.",
+    "MAJOR_3_f05_runtime_2jvp_probe_and_route_alignment": "REPAIRED: Added deterministic 2-JVP probe_f05_matrix_free_structure (0 problem-name labels, +2 JVP accounted in counters & receipt) and clamped decision.route to match executed matrix-free solver.",
+    "MINOR_1_zero_alloc_small_lu_and_unified_rdi": "REPAIRED: Eliminated all .clone() and per-step Vec allocations; alloc_audit.json proves 0 req / 0 B for F03 steady ODE and index-1 DAE steps.",
+    "MINOR_2_4096_unique_exact_screen_and_dynamic_gark": "REPAIRED: 4,096/4,096 unique canonical tableaux (1,024 proved, 512 stability-rejected exact order-3 gamma!=1/2, 2,560 order-rejected), dynamic GARK screening, full nonautonomous b^T A d / b^T beta d / b_hat^T d checks.",
+    "MINOR_3_w0_nonautonomous_order4": "REPAIRED: Gated h^2 d_t f_t on use_implicit; verified p > 3.95 on nonautonomous ODE with df_dt=Some.",
+    "MINOR_4_dae_midpoint_guard_and_scope": "REPAIRED: Added && prob.mass.is_none() to integrate_fixed midpoints and clarified singular-J_aa & semi-explicit zero-row scope in THEORY_KO.md.",
+    "MINOR_5_f01_tight_lane_exact_exit_and_doc": "REPAIRED: Forced exact_exit=false in F01 tight G3 lane and aligned SmallLuWorkspace doc with 1e-6.",
+    "MINOR_6_rust_toolchain_disclosure": "REPAIRED: Explicitly disclosed in CONTRACT.md, REPORT_KO.md, and SELF_AUDIT.json.",
+    "MINOR_7_alloc_measured_flag_and_cpu9_table": "REPAIRED: Added steady_alloc_measured/steady_alloc_bytes_measured (null for unmeasured), exact CPU 9 F06/F07 medians, exact loadavg_before, and Discovery mass=None disclosure."
+  },
+  "as43_round2_receipt": {
+    "auditor_conversation_id": "645a929c-47b3-4641-9113-b1f66b0a0fe7",
+    "blockers": 0,
+    "majors": 0,
+    "round1_majors_verified_fixed": 3,
+    "round1_minors_verified_fixed": 7,
+    "round2_residual_polish_applied": [
+      "Synced DAG_KO.md, HANDOFF_PROMPT_KO.txt, THEORY_KO.md with Round-2 exact figures",
+      "Refreshed external runs/as41_regressions.log with 5/5 autosim_evolution_contracts (28/28 PASS)",
+      "Documented F05 2-JVP probe mathematical scope (odd-distance off-diagonal coupling heuristic, not exact ||J-J^T||)"
+    ],
+    "verdict": "PASS_WITH_MINOR_NOTES"
+  },
+  "clippy_autosim_evolution_warnings": 0,
+  "epoch_v3_pins": {
+    "byte_verified": 119,
+    "metadata_only": {
+      "crates/rodas5p-core/tests/laguerre_adjoint_holdout.rs": "5acf70125bd130c384044e292dd8636c63d1aa0c"
+    }
+  },
+  "oq6_protected_files_present": 0,
+  "preexisting_pinned_file_clippy_warnings_rust1100": [
+    "crates/vigilode/src/evo_wave05.rs:2557 (needless_range_loop \u2014 untouched)",
+    "crates/vigilode/src/spatial/primal_replay.rs:847,1584 (pinned Epoch v3 \u2014 untouched)",
+    "crates/vigilode/src/switching.rs:750 (pinned Epoch v3 \u2014 untouched)"
+  ],
+  "rust_toolchain_toml_disclosure": "Updated channel from '1.94.1' to 'stable' (rustc 1.100.1) per AGENTS.md local toolchain default; not in 120 Epoch v3 pins; tracked in INPUTS.sha256.",
+  "schema": "vigilode.autosim.self_audit.v1",
+  "solve_rs_diff_lines": 0
+}

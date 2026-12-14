@@ -1,0 +1,978 @@
+{
+  "added_opt_in_sources_since_m00": [
+    {
+      "bytes": 80758,
+      "role": "opt_in_research_consumer",
+      "sha256": "38037ff6c95f0dc23c4aff3abc83af7dbd03495f243bc878448d3314338cfb5a",
+      "source_path": "crates/vigilode/src/autosim_evolution.rs"
+    },
+    {
+      "bytes": 39034,
+      "role": "opt_in_research_consumer",
+      "sha256": "3a66f315885395fd5607c7501982433dc46506a33c19a601ef39145516c0b8fc",
+      "source_path": "crates/vigilode/src/composite_portfolio.rs"
+    },
+    {
+      "bytes": 28889,
+      "role": "opt_in_research_consumer",
+      "sha256": "a7a09c1b044cfeba1534a799956fd09cccc076a1f62155d4c8c134d62416625c",
+      "source_path": "crates/vigilode/src/module_bridges.rs"
+    }
+  ],
+  "binding_summary": {
+    "ACTIVE_RUNTIME_CONSUMER": 20,
+    "FEATURE_GATED_OPT_IN": 1,
+    "OPT_IN_BRIDGE_BOUND": 5,
+    "UNBOUND_GROUP_COUNT": 0
+  },
+  "current_crates_src_rs_count": 401,
+  "historical_m00_source_count": 398,
+  "historical_m00_verified_present": 398,
+  "module_group_count": 26,
+  "modules": [
+    {
+      "activation_witness": "WorkCounters::accepted_steps > 0 & exact_screen certificate",
+      "approximation_order": "3..5 (RODAS5P: 5(4); F02/F03: 3(2)/4 explicit limit; DOPRI5: 5(4))",
+      "assumptions": "Smooth ODE/DAE RHS locally Lipschitz; exact rational or certified binary64 tableau.",
+      "binding_status": "ACTIVE_RUNTIME_CONSUMER",
+      "compatible_modules": [
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M09",
+        "M11",
+        "M18",
+        "M24"
+      ],
+      "complexity": "O(s * n) stage combinations + s linear solves / RHS calls",
+      "error_model": "Local truncation error O(h^{p+1}) + exact rational rooted-tree defects",
+      "existing_tests": [
+        "rodas5p_core::coefficients",
+        "autosim_evolution_contracts::f02_f03_f04"
+      ],
+      "historical_failure": "Rounding defects on unverified decimal coefficients; GARK (1,1/4) cross-coupling failure",
+      "incompatible_modules": [],
+      "input_space": "R^n state, step h, tableau (A, Gamma, b, b_hat, c, d)",
+      "invariants": "Consistency sum b_i=1, exact order conditions, K-stage units",
+      "mathematical_definition": "Butcher/Rosenbrock/W-method/IMEX/Unified-RDI stage coefficients, raw-U vs K scaling, and B-series trees.",
+      "memory_cost": "O(s * n) reusable stage vectors",
+      "module_id": "M01",
+      "name": "stage_algebra_and_coefficients",
+      "output_space": "Stage increments K_i / raw U_i, next state y_{n+1}, embedded estimate",
+      "required_traits": [
+        "OdeProblem",
+        "Tableau"
+      ],
+      "solver_consumer": "rodas5p_integrators::integrate, vigilode::autosim_evolution::UnifiedRdiWorkspace",
+      "source_file_count": 3,
+      "source_path": "crates/rodas5p-core/src/coefficients.rs",
+      "source_sha256": "fe6417d0e696a836e91d2058dc015d0bcb4e0b6af3f58f648694be1de0d90f73"
+    },
+    {
+      "activation_witness": "Stats::accepted_steps + rejected_steps",
+      "approximation_order": "Embedded p-1 error control + O(h^4..h^5) dense extension",
+      "assumptions": "rtol > 0, atol > 0, monotonic t_span",
+      "binding_status": "ACTIVE_RUNTIME_CONSUMER",
+      "compatible_modules": [
+        "M01",
+        "M03",
+        "M04",
+        "M05",
+        "M09",
+        "M11",
+        "M17",
+        "M18",
+        "M22"
+      ],
+      "complexity": "O(steps * stage_cost)",
+      "error_model": "WRMS norm ||(y - y_hat) / (atol + rtol * max(|y0|, |y1|))|| <= 1",
+      "existing_tests": [
+        "default_path_golden",
+        "rc_dag_h20_assembly_and_coupled_dae"
+      ],
+      "historical_failure": "H21 DenseSink::estimate missing midpoint.is_finite check (fixed in Wave 2)",
+      "incompatible_modules": [],
+      "input_space": "Initial state y0, t_span, AdaptiveStepConfig, OutputSchedule",
+      "invariants": "No output step clipping, finite state/midpoint rejection prior to callback",
+      "mathematical_definition": "Adaptive WRMS step-size PI/Gustafsson controller, represented output clock, dense interpolation.",
+      "memory_cost": "O(n) step workspace + O(accepted_steps * s * n) if dense retained",
+      "module_id": "M02",
+      "name": "ivp_driver_adaptive_dense_controller",
+      "output_space": "Solution(t, y, dense segments, stats)",
+      "required_traits": [
+        "AdaptiveStepConfig"
+      ],
+      "solver_consumer": "vigilode::Rodas5p::solve, vigilode::Dopri5::solve",
+      "source_file_count": 27,
+      "source_path": "crates/rodas5p-integrators/src/adaptive.rs",
+      "source_sha256": "ce14696acdc134a45a250b5e4c83806c20914502e71940d044513f4a430eb9e4"
+    },
+    {
+      "activation_witness": "BridgeExecutionReceipt::active_calls > 0 & theoretical_critical_depth",
+      "approximation_order": "Row54S6D5: 5(4); F02/F03: 3(2)",
+      "assumptions": "Exact Jacobian J or W-method arbitrary operator; M = I for Row54S6D5",
+      "binding_status": "ACTIVE_RUNTIME_CONSUMER",
+      "compatible_modules": [
+        "M01",
+        "M02",
+        "M04",
+        "M09",
+        "M11",
+        "M24"
+      ],
+      "complexity": "O(s * linear_solve)",
+      "error_model": "W-method / ROW rooted-tree error + stiff order reduction tracking",
+      "existing_tests": [
+        "rc_dag_m43_portfolio_and_bridges",
+        "autosim_evolution_contracts"
+      ],
+      "historical_failure": "Naive explicit/Rosenbrock concatenation violates order conditions",
+      "incompatible_modules": [],
+      "input_space": "OdeProblem with JVP/Jacobian",
+      "invariants": "Critical depth <= 5 (Row54S6D5) or 4 (F02/F03)",
+      "mathematical_definition": "Reduced critical-path depth ROW methods (`Row54S6D5`, depth 5), Peer, and mixed explicit/implicit stages.",
+      "memory_cost": "O(s * n)",
+      "module_id": "M03",
+      "name": "low_depth_row_peer_mixed_stages",
+      "output_space": "Low-depth stage increments",
+      "required_traits": [
+        "JvpOrJacobian"
+      ],
+      "solver_consumer": "vigilode::module_bridges::run_priority1_low_depth_row_bridge, vigilode::autosim_evolution::UnifiedRdiWorkspace",
+      "source_file_count": 7,
+      "source_path": "crates/rodas5p-integrators/src/block.rs",
+      "source_sha256": "458470ae275582741eae1346d8bfbe25e9335aa503db8759bf8d05b4a926a8db"
+    },
+    {
+      "activation_witness": "WorkCounters::jvp_calls > 0 & linear_solves > 0",
+      "approximation_order": "Exact within linear_rtol / linear_atol",
+      "assumptions": "Linear shifted operator W = (1/(h gamma)) I - J via JVP",
+      "binding_status": "ACTIVE_RUNTIME_CONSUMER",
+      "compatible_modules": [
+        "M01",
+        "M02",
+        "M06",
+        "M07",
+        "M09",
+        "M10",
+        "M19",
+        "M20",
+        "M22"
+      ],
+      "complexity": "O(m * jvp + m^2 * n) per restart cycle",
+      "error_model": "||b - W u||_2 <= tol",
+      "existing_tests": [
+        "rc_dag_m43_portfolio_and_bridges",
+        "autosim_evolution_contracts::f01"
+      ],
+      "historical_failure": "Unpreconditioned GMRES(600) exhaustion on c5 n=800; FRG exact_exit=true residual floor",
+      "incompatible_modules": [],
+      "input_space": "ShiftedOperator, RHS b, optional StagePreconditioner",
+      "invariants": "True physical residual check, restart cap respected, zero explicit Jacobian builds",
+      "mathematical_definition": "Matrix-free GMRES, LGMRES, GCRO-DR, right-preconditioned physical Krylov (`PhysicalKrylovConfig`).",
+      "memory_cost": "O(restart * n)",
+      "module_id": "M04",
+      "name": "krylov_gmres_recycling_predictor",
+      "output_space": "Approximate stage solution u + residual telemetry",
+      "required_traits": [
+        "LinearOperator"
+      ],
+      "solver_consumer": "rodas5p_integrators::Rodas5pMfFastWorkspace, vigilode::autosim_evolution::solve_f01_g3_frg_hybrid",
+      "source_file_count": 23,
+      "source_path": "crates/rodas5p-integrators/src/evo_wave01.rs",
+      "source_sha256": "7fde9ef96fcdd96df70cbd81fadf6075e9d80c142ffdd31aba7a93056cd61c55"
+    },
+    {
+      "activation_witness": "autosim_evolution_alloc::f06_zero_alloc_band_dense == (0, 0)",
+      "approximation_order": "Exact direct solve to machine precision",
+      "assumptions": "Declared band (ml, mu) or CSC sparsity pattern",
+      "binding_status": "ACTIVE_RUNTIME_CONSUMER",
+      "compatible_modules": [
+        "M01",
+        "M02",
+        "M09",
+        "M18",
+        "M22"
+      ],
+      "complexity": "O(n * bw^2) banded / O(nnz) sparse / O(n * bw) band-to-dense clear",
+      "error_model": "Componentwise backward error <= O(n * eps)",
+      "existing_tests": [
+        "autosim_evolution_contracts::f05_deterministic_portfolio_zero_flips_and_f06_bitwise_band_identity"
+      ],
+      "historical_failure": "Per-call heap allocation in solve.rs::band_as_dense; coupled Schur local-pivot optimism (H22)",
+      "incompatible_modules": [],
+      "input_space": "Banded/Sparse Jacobian + RHS",
+      "invariants": "Bitwise parity between F06 preallocated and reference band_as_dense; 0 steady heap allocs",
+      "mathematical_definition": "Banded LU (Indexed/Slices), Sparse LU (faer/CSC), bordered Schur complement, F06 zero-alloc band-to-dense.",
+      "memory_cost": "O(n * bw) or O(n^2) preallocated once",
+      "module_id": "M05",
+      "name": "sparse_banded_bordered_schur",
+      "output_space": "Direct LU factorization + exact triangular solve",
+      "required_traits": [
+        "Jacobian::Banded",
+        "SparsityPattern"
+      ],
+      "solver_consumer": "vigilode::autosim_evolution::PreallocatedBandDenseWorkspace, rodas5p_integrators::stage_clients",
+      "source_file_count": 25,
+      "source_path": "crates/rodas5p-core/src/bordered.rs",
+      "source_sha256": "78d13743118e2405743d5caa48de2de20c77f827b90d2e54014bd4c3866de16c"
+    },
+    {
+      "activation_witness": "G3CurrentWStats::exact_exits + warm_starts > 0",
+      "approximation_order": "Exact within Krylov tolerance",
+      "assumptions": "Repeated stages sharing identical shift gamma*h and frozen J_n within a step",
+      "binding_status": "ACTIVE_RUNTIME_CONSUMER",
+      "compatible_modules": [
+        "M01",
+        "M02",
+        "M04",
+        "M07",
+        "M09",
+        "M10",
+        "M20",
+        "M22"
+      ],
+      "complexity": "O(proj_dim * n) per stage",
+      "error_model": "Basis amplification bound kappa <= max_basis_amplification",
+      "existing_tests": [
+        "autosim_evolution_contracts::f01_g3_frg_hybrid_matches_g3_and_beats_unpreconditioned_work"
+      ],
+      "historical_failure": "FRG proj=16 cos=0.1 residual floor 2.47e-9 on osc_stiff@1e-8 (M44)",
+      "incompatible_modules": [],
+      "input_space": "Stage RHS b_i, stored orthonormal image basis (W U_k)",
+      "invariants": "No termination authority without true residual verification; amplification guard <= max_basis_amplification",
+      "mathematical_definition": "Rank-limited Current-W image projection (`G3CurrentWConfig`, `FrgCurrentWConfig`, `F01G3FrgHybridConfig`).",
+      "memory_cost": "O(proj_dim * n)",
+      "module_id": "M06",
+      "name": "current_w_projection_and_shared_shift",
+      "output_space": "Projected warm-start u0 + reduced residual r0",
+      "required_traits": [
+        "Rodas5pMfFastWorkspace"
+      ],
+      "solver_consumer": "vigilode::composite_portfolio, vigilode::autosim_evolution::solve_f01_g3_frg_hybrid",
+      "source_file_count": 5,
+      "source_path": "crates/rodas5p-core/src/complex_shift_jet.rs",
+      "source_sha256": "f6581a7239b6ecaf43884afb59f29367b914cffe68ff1ec2b4c4cb454d750b0e"
+    },
+    {
+      "activation_witness": "G3CurrentWStats::polynomial_accepted",
+      "approximation_order": "Degree d polynomial filter",
+      "assumptions": "Contraction gate < 1.0 verified on residual norm",
+      "binding_status": "ACTIVE_RUNTIME_CONSUMER",
+      "compatible_modules": [
+        "M04",
+        "M06",
+        "M09",
+        "M10"
+      ],
+      "complexity": "O(poly_degree * jvp)",
+      "error_model": "Contraction ratio ||r_new|| / ||r_old|| <= contraction_gate",
+      "existing_tests": [
+        "rc_dag_m43_portfolio_and_bridges"
+      ],
+      "historical_failure": "poly_degree=4 adds PC/JVP overhead without matching poly_degree=1 on cheap diagonal PC",
+      "incompatible_modules": [],
+      "input_space": "Residual r, linear operator W",
+      "invariants": "E_EQ_01: poly_degree == 1 renders contraction_gate algebraically inactive",
+      "mathematical_definition": "Gated polynomial defect correction (`poly_degree in 1..4`) and Chebyshev-stabilized JVP/acceleration.",
+      "memory_cost": "O(n)",
+      "module_id": "M07",
+      "name": "polynomial_quotient_and_chebyshev_defect",
+      "output_space": "Defect correction delta_u",
+      "required_traits": [
+        "LinearOperator"
+      ],
+      "solver_consumer": "rodas5p_integrators::current_w_projection, vigilode::autosim_evolution::solve_f01_g3_frg_hybrid",
+      "source_file_count": 5,
+      "source_path": "crates/rodas5p-core/src/warp_cubic.rs",
+      "source_sha256": "c7520bc93d53981a15e07a36a8136a6b6c2265787f3dcc0192babe1962b2b218"
+    },
+    {
+      "activation_witness": "BridgeExecutionReceipt::active_calls > 0",
+      "approximation_order": "Krylov subspace order",
+      "assumptions": "Semilinear ODE y' = L y + N(t, y)",
+      "binding_status": "OPT_IN_BRIDGE_BOUND",
+      "compatible_modules": [
+        "M01",
+        "M04",
+        "M12",
+        "M16"
+      ],
+      "complexity": "O(m * matvec + m^3)",
+      "error_model": "Arnoldi posterior error estimate",
+      "existing_tests": [
+        "rc_dag_m43_portfolio_and_bridges"
+      ],
+      "historical_failure": "Limited to semilinear/constant-L structures",
+      "incompatible_modules": [
+        "M18"
+      ],
+      "input_space": "Linear operator L, step h, vector v",
+      "invariants": "Consistent phi_0 = exp, phi_1(0) = I",
+      "mathematical_definition": "Krylov/polynomial matrix exponential and phi-function actions for exponential/Lawson integrators.",
+      "memory_cost": "O(m * n)",
+      "module_id": "M08",
+      "name": "exponential_phi_action",
+      "output_space": "phi_k(h L) v",
+      "required_traits": [
+        "SemilinearSplit"
+      ],
+      "solver_consumer": "vigilode::module_bridges (Priority 5 bridge) / vigilode::lawson",
+      "source_file_count": 15,
+      "source_path": "crates/rodas5p-core/src/laguerre_adjoint.rs",
+      "source_sha256": "8e69efe8e96829e8963bf68ec98c76e3a87b4a24e55496e83a73d323fbd89f5b"
+    },
+    {
+      "activation_witness": "WorkCounters & backward-error gate assertions",
+      "approximation_order": "Exact residual evaluation",
+      "assumptions": "Finite W, b, x",
+      "binding_status": "ACTIVE_RUNTIME_CONSUMER",
+      "compatible_modules": [
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M18",
+        "M22",
+        "M23"
+      ],
+      "complexity": "O(nnz(W)) or 1 JVP",
+      "error_model": "eta_i = |b_i - (W x)_i| / (|b_i| + sum_j |W_ij x_j|)",
+      "existing_tests": [
+        "rc_dag_h20_assembly_and_coupled_dae",
+        "autosim_evolution_contracts"
+      ],
+      "historical_failure": "Global mixed denominator missed Tiny/Split row cancellation (fixed in RC-EXTENT/H20)",
+      "incompatible_modules": [],
+      "input_space": "Operator W, RHS b, candidate solution x",
+      "invariants": "Never accept finite wrong state as Success; zero-denominator safe",
+      "mathematical_definition": "True physical residual accounting (`ReuseConfirmed` / `Strict`) and componentwise backward-error guard.",
+      "memory_cost": "O(n)",
+      "module_id": "M09",
+      "name": "current_target_residual_and_accounting",
+      "output_space": "Normwise or componentwise backward error eta",
+      "required_traits": [
+        "ResidualAccounting"
+      ],
+      "solver_consumer": "rodas5p_integrators::stage_clients::MassDenseLuClient, vigilode::autosim_evolution::SmallLuWorkspace",
+      "source_file_count": 7,
+      "source_path": "crates/rodas5p-core/src/n01_affine_owner.rs",
+      "source_sha256": "0453b1c89c81f1d6e33fbffecc2626092a7eb89de24bf04ca9726c64b01fc122"
+    },
+    {
+      "activation_witness": "F01 ablation transpose_adaptive_tol=true vs false",
+      "approximation_order": "Heuristic tolerance allocator",
+      "assumptions": "Available stage sensitivity weights eta_w",
+      "binding_status": "ACTIVE_RUNTIME_CONSUMER",
+      "compatible_modules": [
+        "M04",
+        "M06",
+        "M07",
+        "M09",
+        "M22"
+      ],
+      "complexity": "O(1) per stage",
+      "error_model": "Linear solve error propagation into y_{n+1}",
+      "existing_tests": [
+        "autosim_evolution_contracts::f01"
+      ],
+      "historical_failure": "Excessive relaxation caused 2/4 coarse stiff convergence failures in frg_default (M41/M46)",
+      "incompatible_modules": [],
+      "input_space": "Outer rtol, y_scale_l2, stage_safety",
+      "invariants": "Bounded above by outer_stage_tol and below by 16*eps*||rhs||",
+      "mathematical_definition": "Transpose-weighted outer-coupled stage tolerance allocation (`transpose_adaptive_tol`, `stage_safety`).",
+      "memory_cost": "O(1)",
+      "module_id": "M10",
+      "name": "stage_dual_and_inner_allocation",
+      "output_space": "Per-stage linear solver tolerance threshold",
+      "required_traits": [
+        "FrgCurrentWConfig"
+      ],
+      "solver_consumer": "rodas5p_integrators::rodas5p_matrix_free_fast::frg_stage_threshold",
+      "source_file_count": 8,
+      "source_path": "crates/rodas5p-core/src/frg_connection.rs",
+      "source_sha256": "d9e61832545d2ea76784ae2b02baec46dc03a9a9df43065ce2a7a9437c269f5d"
+    },
+    {
+      "activation_witness": "dense_midpoints.len() > 0",
+      "approximation_order": "O(h^4) Hermite / O(h^5) RODAS5P continuous extension",
+      "assumptions": "Accepted step endpoints and stage derivatives",
+      "binding_status": "ACTIVE_RUNTIME_CONSUMER",
+      "compatible_modules": [
+        "M01",
+        "M02",
+        "M03",
+        "M17",
+        "M18"
+      ],
+      "complexity": "O(n) per query",
+      "error_model": "Defect ||y'(t_mid) - f(t_mid, y(t_mid))||",
+      "existing_tests": [
+        "rc_dag_h20_assembly_and_coupled_dae",
+        "autosim_evolution_contracts"
+      ],
+      "historical_failure": "H21 midpoint overflow to +Inf with finite constant RHS=0",
+      "incompatible_modules": [],
+      "input_space": "Step endpoints (y0, y1), stage increments K_i, theta in [0, 1]",
+      "invariants": "H21 midpoint finiteness checked BEFORE user RHS evaluation",
+      "mathematical_definition": "RODAS5P W-filtered dense quintic, C1 cubic Hermite dense output (F02/F03), interval stage certificates.",
+      "memory_cost": "O(n)",
+      "module_id": "M11",
+      "name": "continuous_reconstruction_and_error_enclosure",
+      "output_space": "Interpolated state y(t0 + theta*h) + midpoint defect check",
+      "required_traits": [
+        "DenseOutput"
+      ],
+      "solver_consumer": "rodas5p_integrators::rodas5p_fast_dense, vigilode::autosim_evolution::UnifiedRdiWorkspace",
+      "source_file_count": 14,
+      "source_path": "crates/rodas5p-integrators/src/affine_transport.rs",
+      "source_sha256": "4d8687c8c536850d7f5616192a864c839c63ab8e0ddc778678ffd6eba1a9e178"
+    },
+    {
+      "activation_witness": "BridgeExecutionReceipt::active_calls > 0",
+      "approximation_order": "Exact linear flow + base integrator order",
+      "assumptions": "Known oscillatory/damped linear block structure",
+      "binding_status": "OPT_IN_BRIDGE_BOUND",
+      "compatible_modules": [
+        "M01",
+        "M02",
+        "M08",
+        "M13"
+      ],
+      "complexity": "O(n) for 2x2 block rotations",
+      "error_model": "Chart condition number amplification",
+      "existing_tests": [
+        "rc_dag_m43_portfolio_and_bridges"
+      ],
+      "historical_failure": "Requires explicit structural declaration; unbound for black-box problems",
+      "incompatible_modules": [
+        "M18"
+      ],
+      "input_space": "Oscillatory/modal block decomposition",
+      "invariants": "Invertible chart with exact error mapping back to physical coordinates",
+      "mathematical_definition": "Modal / cofactor / oscillatory chart transformations (`DampedRotationFlow`, `modal_rodas5p`, `lawson`).",
+      "memory_cost": "O(n)",
+      "module_id": "M12",
+      "name": "coordinate_transform_modal_lawson",
+      "output_space": "Chart-transformed state & exact inverse transform",
+      "required_traits": [
+        "ModalDecomposition"
+      ],
+      "solver_consumer": "vigilode::module_bridges (Priority 5/6), vigilode::modal_rodas5p",
+      "source_file_count": 10,
+      "source_path": "crates/rodas5p-integrators/src/affine_error.rs",
+      "source_sha256": "569cc7094b19d65a432b7e55251642927d1df8346b2b10a558fefdec29d5ea8b"
+    },
+    {
+      "activation_witness": "Packet trajectory counter > 0",
+      "approximation_order": "Base integrator order",
+      "assumptions": "Multi-trajectory batch sharing operator structure",
+      "binding_status": "OPT_IN_BRIDGE_BOUND",
+      "compatible_modules": [
+        "M01",
+        "M02",
+        "M12",
+        "M23"
+      ],
+      "complexity": "O(batch * stage_cost) amortized",
+      "error_model": "Low-rank projection residual",
+      "existing_tests": [
+        "rc_dag_m43_portfolio_and_bridges"
+      ],
+      "historical_failure": "Single-IVP API does not populate ensemble batch",
+      "incompatible_modules": [],
+      "input_space": "Ensemble of initial conditions",
+      "invariants": "Bitwise parity with independent single-trajectory solves",
+      "mathematical_definition": "Collective trajectory packets (`collective_rodas5p`, `low_rank_endpoint`, `explicit_ensemble`).",
+      "memory_cost": "O(batch * n)",
+      "module_id": "M13",
+      "name": "collective_packet_and_low_rank",
+      "output_space": "Batched endpoint/trajectory states",
+      "required_traits": [
+        "EnsembleBatch"
+      ],
+      "solver_consumer": "vigilode::Dopri5Ensemble, vigilode::low_rank_endpoint",
+      "source_file_count": 13,
+      "source_path": "crates/rodas5p-core/src/damped_moments.rs",
+      "source_sha256": "1fb0a91c9aef538f2459cf86154091610132fddba1bcd0235b68019fe409911c"
+    },
+    {
+      "activation_witness": "BridgeExecutionReceipt::uses_newton_or_homotopy == true",
+      "approximation_order": "Implicit collocation / IRK order",
+      "assumptions": "Contractive fixed-point patch with certified bounds",
+      "binding_status": "OPT_IN_BRIDGE_BOUND",
+      "compatible_modules": [
+        "M01",
+        "M02",
+        "M15",
+        "M18"
+      ],
+      "complexity": "O(iters * stage_cost)",
+      "error_model": "Banach contraction factor q < 1",
+      "existing_tests": [
+        "rc_dag_m43_portfolio_and_bridges"
+      ],
+      "historical_failure": "Cannot enter G0 fast path (explicitly requires Newton iterations = 0)",
+      "incompatible_modules": [
+        "G0_ZERO_NEWTON_PATH"
+      ],
+      "input_space": "DeclaredFixedPointPatch, FixedPointBounds",
+      "invariants": "Separated from G0 zero-Newton fast path (`uses_newton_or_homotopy = true`)",
+      "mathematical_definition": "Fixed-point / nonlinear continuation patches (`fixed_point_continuation`, `vigilode-coupled`).",
+      "memory_cost": "O(s * n)",
+      "module_id": "M14",
+      "name": "nonlinear_coupled_stages_and_homotopy",
+      "output_space": "Converged coupled stage state",
+      "required_traits": [
+        "DeclaredFixedPointPatch"
+      ],
+      "solver_consumer": "vigilode::module_bridges (Priority 6 bridge)",
+      "source_file_count": 24,
+      "source_path": "crates/rodas5p-integrators/src/directional_quadratic.rs",
+      "source_sha256": "25749aa521873a072a7c48be99b85d52f664446287d89d1070d7aa88d4fe3986"
+    },
+    {
+      "activation_witness": "Feature-gated unit & bridge tests",
+      "approximation_order": "Jet/quadrature order",
+      "assumptions": "Feature `retro-dictionary` enabled; declared temporal Green/jet structure",
+      "binding_status": "FEATURE_GATED_OPT_IN",
+      "compatible_modules": [
+        "M06",
+        "M14",
+        "M16"
+      ],
+      "complexity": "O(jets * linear_solve)",
+      "error_model": "Certified tail upper bound",
+      "existing_tests": [
+        "retro_dae_evolution"
+      ],
+      "historical_failure": "Unbound under default features without retro-dictionary flag",
+      "incompatible_modules": [],
+      "input_space": "Shifted complex/real jet parameters",
+      "invariants": "Feature-gated strictly opt-in",
+      "mathematical_definition": "Retro-dictionary temporal Green kernels, complex shift jets, and CRT temporal decompositions.",
+      "memory_cost": "O(jets * n)",
+      "module_id": "M15",
+      "name": "retro_temporal_crt_green_jets",
+      "output_space": "Retro temporal approximation + tail certificate",
+      "required_traits": [
+        "feature(retro-dictionary)"
+      ],
+      "solver_consumer": "vigilode::retro_research (cfg feature = retro-dictionary)",
+      "source_file_count": 8,
+      "source_path": "crates/rodas5p-core/src/retro_dictionary.rs",
+      "source_sha256": "9301142ed83b2cfae590e5be91b133c56b9282264c5cb67840964b7feb958541"
+    },
+    {
+      "activation_witness": "Periodic FFT work counters",
+      "approximation_order": "Spectral spatial + quintic/ARK temporal",
+      "assumptions": "Periodic spatial domain with diagonalizable Fourier linear part",
+      "binding_status": "OPT_IN_BRIDGE_BOUND",
+      "compatible_modules": [
+        "M01",
+        "M02",
+        "M08",
+        "M19"
+      ],
+      "complexity": "O(n log n) per step",
+      "error_model": "Aliasing & temporal splitting residual",
+      "existing_tests": [
+        "imex_frg_router_contracts"
+      ],
+      "historical_failure": "Non-periodic boundary conditions are type-rejected",
+      "incompatible_modules": [
+        "M18"
+      ],
+      "input_space": "CheckedPeriodicDeclaration",
+      "invariants": "Periodic declaration verified before FFT dispatch",
+      "mathematical_definition": "Periodic FFT/Fourier-Volterra affine IMEX (`evo_wave04`, `evo_wave06`, `fourier_path_candidate`).",
+      "memory_cost": "O(n)",
+      "module_id": "M16",
+      "name": "fourier_volterra_and_periodic_imex",
+      "output_space": "Spectral IMEX step",
+      "required_traits": [
+        "CheckedPeriodicDeclaration"
+      ],
+      "solver_consumer": "vigilode::evo_wave06::ComposedPeriodicAffineImexWorkspace",
+      "source_file_count": 4,
+      "source_path": "crates/rodas5p-integrators/src/fourier_path_candidate.rs",
+      "source_sha256": "91c6191800223b474d62e4155c924fb4efc3e68e9305e88255f1ed163b2ef172"
+    },
+    {
+      "activation_witness": "Solution::events.len()",
+      "approximation_order": "Root bracket to machine precision on dense polynomial",
+      "assumptions": "Options::dense_output = true",
+      "binding_status": "ACTIVE_RUNTIME_CONSUMER",
+      "compatible_modules": [
+        "M02",
+        "M11",
+        "M23"
+      ],
+      "complexity": "O(roots * n)",
+      "error_model": "|g(t_root, y(t_root))| <= tol",
+      "existing_tests": [
+        "event_transaction_portfolio"
+      ],
+      "historical_failure": "Opaque sign sampling can miss grazing double roots (E5); polynomial events required for certification",
+      "incompatible_modules": [],
+      "input_space": "Event function g(t, y) or DeclaredPolynomial",
+      "invariants": "No missed certified polynomial roots; post-event work transparently accounted",
+      "mathematical_definition": "Illinois root finding, affine/polynomial event certificates, accepted-step event transactions.",
+      "memory_cost": "O(n)",
+      "module_id": "M17",
+      "name": "event_detection_and_reset",
+      "output_space": "EventRecord(t_root, y_root, index, direction)",
+      "required_traits": [
+        "DenseOutput",
+        "EventSpec"
+      ],
+      "solver_consumer": "vigilode::Rodas5p::solve_event_transaction, vigilode::polynomial_events",
+      "source_file_count": 8,
+      "source_path": "crates/rodas5p-integrators/src/affine_event_certificate.rs",
+      "source_sha256": "b739551458d8e1fe47a8b6b962b87319edfe243a71e62d01190e6e659d5e45fb"
+    },
+    {
+      "activation_witness": "H30 12-block <1.20 ratios & 0 false successes; F03 linear DAE defect <1e-13",
+      "approximation_order": "RODAS5P: 5(4) index-1 DAE; F03 SA: 3(2) + exact linear constraint",
+      "assumptions": "Constant mass matrix M; pencil M - h gamma J nonsingular",
+      "binding_status": "ACTIVE_RUNTIME_CONSUMER",
+      "compatible_modules": [
+        "M01",
+        "M02",
+        "M05",
+        "M09",
+        "M11",
+        "M14",
+        "M22",
+        "M23"
+      ],
+      "complexity": "O(n^3 / 3) dense LU + O(n^2) single-pass W/span/norm assembly",
+      "error_model": "Componentwise backward error + LU iterative refinement forward-error check",
+      "existing_tests": [
+        "rc_dag_h20_assembly_and_coupled_dae",
+        "epoch_v3_mass_default_witness",
+        "autosim_evolution_contracts"
+      ],
+      "historical_failure": "LegacyGuard had 34/255 false successes (eliminated by H20/H22/H30)",
+      "incompatible_modules": [
+        "M08",
+        "M12",
+        "M16"
+      ],
+      "input_space": "DenseMatrix M, Jacobian J, optional RowScaledMassWorkspace",
+      "invariants": "Tiny/Split/Schur WRMS=4.129530 false successes = 0; factor invalidated on failure",
+      "mathematical_definition": "Constant singular/nonsingular mass matrices, index-1 DAE, H30 safe MassDenseLuClient, row-scaled opt-in B, F03 SA projection.",
+      "memory_cost": "O(n^2) preallocated, 0 req / 0 B steady loop",
+      "module_id": "M18",
+      "name": "mass_and_constrained_dae",
+      "output_space": "Verified stage solution K_i with zero false successes",
+      "required_traits": [
+        "Problem::mass"
+      ],
+      "solver_consumer": "vigilode::mass_fast, vigilode::mass_scaling, vigilode::autosim_evolution::SupportAwareMassWorkspace",
+      "source_file_count": 21,
+      "source_path": "crates/rodas5p-integrators/src/retro_dae_evolution.rs",
+      "source_sha256": "c4edabfc572c52264b4b6004cb5616eb02a2591674484a503141db2dc5b8c684"
+    },
+    {
+      "activation_witness": "F07SpatiotemporalReport::nsd_certified == true & conservation_drift < 1e-12",
+      "approximation_order": "r=2 Cartesian/Reaction SBP4: 4th order; r=1 frozen: <1.9 on coarse grids (P21 theorem)",
+      "assumptions": "Structured Cartesian or spherical grid",
+      "binding_status": "ACTIVE_RUNTIME_CONSUMER",
+      "compatible_modules": [
+        "M02",
+        "M04",
+        "M06",
+        "M16",
+        "M20",
+        "M21"
+      ],
+      "complexity": "O(N) stencil apply",
+      "error_model": "Weighted L2_W spatial discretization error + mass conservation drift",
+      "existing_tests": [
+        "mol_v2_r2_contracts",
+        "autosim_evolution_contracts::preserved_mass_safety_and_f07_r2_codesign_contracts"
+      ],
+      "historical_failure": "P21 HALT/MAJOR: Lean 4 C43e52db9ef proved frozen r=1 3-point stencil cannot simultaneously meet c1/c7/c2 >=1.9",
+      "incompatible_modules": [],
+      "input_space": "CartesianGrid / SphereGrid, diffusivity, Boundary",
+      "invariants": "Frozen r=1 untouched; r=2 weighted conservation & NSD certified",
+      "mathematical_definition": "Method-of-Lines operators: frozen r=1 (P21 impossibility proved) and opt-in r=2 SBP4/FV4 (`mol::v2_r2`).",
+      "memory_cost": "O(N)",
+      "module_id": "M19",
+      "name": "mol_and_physical_discretization",
+      "output_space": "MolOperator RHS, JVP, quadrature weights",
+      "required_traits": [
+        "MolOperator"
+      ],
+      "solver_consumer": "vigilode::autosim_evolution::run_f07_r2_cartesian_codesign, rodas5p_integrators::mol::v2_r2",
+      "source_file_count": 19,
+      "source_path": "crates/rodas5p-integrators/src/conservative_remap.rs",
+      "source_sha256": "4ba4f712a57ebb03888db1aa4127448a2a66a964c15bd596292c1b6c92c97e08"
+    },
+    {
+      "activation_witness": "F07SpatiotemporalReport::pc_apps > 0 & wcg_direct_probe error < 1e-9",
+      "approximation_order": "Exact 1D line solve / W-CG tolerance",
+      "assumptions": "Separable tensor-product or r=2 SBP4/FV4 operator",
+      "binding_status": "ACTIVE_RUNTIME_CONSUMER",
+      "compatible_modules": [
+        "M04",
+        "M06",
+        "M19",
+        "M21"
+      ],
+      "complexity": "O(N) pentadiagonal Thomas/Schur sweep",
+      "error_model": "Preconditioned Krylov residual",
+      "existing_tests": [
+        "spatial_adjoint_contracts",
+        "autosim_evolution_contracts"
+      ],
+      "historical_failure": "Unpreconditioned GMRES fails on c5 n=800 without M20",
+      "incompatible_modules": [],
+      "input_space": "MolOperator + shift > 0",
+      "invariants": "Zero heap allocations in apply/solve; W-SPD guarantee for LineLowOrderSpd",
+      "mathematical_definition": "Line pentadiagonal direct preconditioner, low-order W-SPD line preconditioner, Weighted CG (`WeightedCgWorkspace`).",
+      "memory_cost": "O(N)",
+      "module_id": "M20",
+      "name": "separable_spatial_linear_algebra",
+      "output_space": "Right preconditioner apply / W-CG linear solve",
+      "required_traits": [
+        "StagePreconditioner",
+        "MolOperator"
+      ],
+      "solver_consumer": "vigilode::autosim_evolution::run_f07_r2_cartesian_codesign, vigilode::spatial",
+      "source_file_count": 5,
+      "source_path": "crates/vigilode/src/imex_spatial.rs",
+      "source_sha256": "f6af029a751d02b38f19097f7edf28ca1221efce51da8e32b30fccffab65f1da"
+    },
+    {
+      "activation_witness": "spatial_adjoint_contracts 58/58 PASS",
+      "approximation_order": "Exact discrete adjoint to machine precision",
+      "assumptions": "Differentiable primal trajectory with checkpointed states",
+      "binding_status": "ACTIVE_RUNTIME_CONSUMER",
+      "compatible_modules": [
+        "M02",
+        "M19",
+        "M20"
+      ],
+      "complexity": "O(steps * primal_cost)",
+      "error_model": "Finite-difference vs adjoint gradient discrepancy",
+      "existing_tests": [
+        "spatial_adjoint_contracts"
+      ],
+      "historical_failure": "None on r=2; r=1 adjoint inherits r=1 coarse-grid spatial error",
+      "incompatible_modules": [],
+      "input_space": "Primal checkpoints, terminal objective gradient",
+      "invariants": "Weighted inner-product adjoint consistency",
+      "mathematical_definition": "Discrete/continuous adjoint sensitivity replay (`spatial::adjoint`, `dae_evolution::adjoint`).",
+      "memory_cost": "O(checkpoints * n)",
+      "module_id": "M21",
+      "name": "adjoint_checkpoint_replay",
+      "output_space": "Parameter/IC sensitivities",
+      "required_traits": [
+        "PrimalReplay"
+      ],
+      "solver_consumer": "vigilode::spatial::adjoint, vigilode::spatial::primal_replay",
+      "source_file_count": 4,
+      "source_path": "crates/vigilode/src/spatial/adjoint.rs",
+      "source_sha256": "f404a52db759c15f0e115b345ab7805c3cf94289c90c834c72e14467ffa14da1"
+    },
+    {
+      "activation_witness": "F05PortfolioDecision::wall_clock_used == false & 0 route flips",
+      "approximation_order": "Selected lane order",
+      "assumptions": "Zero wall-clock timer dependency for deterministic routes",
+      "binding_status": "ACTIVE_RUNTIME_CONSUMER",
+      "compatible_modules": [
+        "M02",
+        "M04",
+        "M05",
+        "M06",
+        "M09",
+        "M10",
+        "M18",
+        "M23",
+        "M24"
+      ],
+      "complexity": "O(1) structural check or 4-step Arnoldi probe",
+      "error_model": "Zero uncharged fallback work (100% failed fast-lane work counted)",
+      "existing_tests": [
+        "rc_dag_m43_portfolio_and_bridges",
+        "autosim_evolution_contracts::f05"
+      ],
+      "historical_failure": "Legacy wall-clock probe caused 4 route flips in M46 (fixed by deterministic v2/v3)",
+      "incompatible_modules": [],
+      "input_space": "ProblemStructureProfile / algebraic probe",
+      "invariants": "0 route flips across repeated identical runs; transactional fallback to protected_jf_rodas5p",
+      "mathematical_definition": "Deterministic structural + spectral portfolio routers (`composite_portfolio`, `F05 StructuredDeterministicPortfolioV3`, `switching`).",
+      "memory_cost": "O(n)",
+      "module_id": "M22",
+      "name": "routing_and_budget_policy",
+      "output_space": "Route decision + confidence + fallback receipt",
+      "required_traits": [
+        "ProblemStructureProfile"
+      ],
+      "solver_consumer": "vigilode::composite_portfolio, vigilode::autosim_evolution::run_f05_matrix_free_portfolio",
+      "source_file_count": 42,
+      "source_path": "crates/rodas5p-integrators/src/candidates.rs",
+      "source_sha256": "d54dea3159cdf8a34d61e920e838152d1ec2074b29fcb5835f829841fbb6562b"
+    },
+    {
+      "activation_witness": "PortfolioProbeReceipt::fallback_triggered + failed_fast_*_calls",
+      "approximation_order": "Exact rollback invariance",
+      "assumptions": "Deterministic rollback semantics",
+      "binding_status": "ACTIVE_RUNTIME_CONSUMER",
+      "compatible_modules": [
+        "M01",
+        "M02",
+        "M04",
+        "M06",
+        "M09",
+        "M17",
+        "M18",
+        "M22",
+        "M24"
+      ],
+      "complexity": "O(n) state snapshot",
+      "error_model": "Zero silent state corruption on rollback",
+      "existing_tests": [
+        "event_transaction_portfolio",
+        "autosim_evolution_contracts"
+      ],
+      "historical_failure": "None in current transactional rollback contract",
+      "incompatible_modules": [],
+      "input_space": "Tentative fast-lane run",
+      "invariants": "Failed speculative work is NEVER erased from WorkCounters",
+      "mathematical_definition": "Transactional step/lane rollback (`transaction.rs`, `transactional_q1_q2.rs`) and parallel stage execution.",
+      "memory_cost": "O(n)",
+      "module_id": "M23",
+      "name": "transaction_and_parallel_prefix",
+      "output_space": "Committed solution or rolled-back fallback with full work charging",
+      "required_traits": [
+        "WorkCounters"
+      ],
+      "solver_consumer": "vigilode::composite_portfolio, vigilode::autosim_evolution::run_f05_matrix_free_portfolio",
+      "source_file_count": 10,
+      "source_path": "crates/rodas5p-integrators/src/adaptive_output.rs",
+      "source_sha256": "b13a2120511999c9693e7256847cf7d2f319b83eb47cb0c01a75e1899dbadabe"
+    },
+    {
+      "activation_witness": "UnifiedRdiRun::accepted_steps > 0 & noncommuting order > 2.95",
+      "approximation_order": "F02/F03: 3(2) stiff & IMEX / 4(3) explicit; ARK4(3)6L[2]SA: 4(3)",
+      "assumptions": "Declared split or adaptive stiffness indicator",
+      "binding_status": "ACTIVE_RUNTIME_CONSUMER",
+      "compatible_modules": [
+        "M01",
+        "M02",
+        "M03",
+        "M09",
+        "M11",
+        "M18",
+        "M22",
+        "M23"
+      ],
+      "complexity": "O(s * (rhs + linear_solve))",
+      "error_model": "Partitioned B-series cross-coupling defects",
+      "existing_tests": [
+        "autosim_evolution_contracts::f02_f03_f04"
+      ],
+      "historical_failure": "Naive scalar split fails noncommuting (E_H0, L_H0) (reproduced as negative control)",
+      "incompatible_modules": [],
+      "input_space": "UnifiedRdiProblem / ImexSplitProblem",
+      "invariants": "Exact recovery of DOPRI5/ROW/IMEX; 2-colored noncommuting order verified",
+      "mathematical_definition": "Native hybrid explicit/implicit/IMEX companions (`F01..F04`, `imex_rosenbrock`, `hybrid_automaton`, `switching`).",
+      "memory_cost": "O(s * n + n^2)",
+      "module_id": "M24",
+      "name": "native_hybrid_companion",
+      "output_space": "Hybrid integration trajectory + work receipt",
+      "required_traits": [
+        "UnifiedRdiProblem"
+      ],
+      "solver_consumer": "vigilode::autosim_evolution::{UnifiedRdiWorkspace, solve_f01_g3_frg_hybrid}",
+      "source_file_count": 5,
+      "source_path": "crates/vigilode-hybrid/src/bounds.rs",
+      "source_sha256": "1637ed8748581a3f279c56da03092568a6093a8720ef1b60eca205af92db3257"
+    },
+    {
+      "activation_witness": "BENCHMARK_RAW.jsonl & native AutoSim kb.sqlite",
+      "approximation_order": "N/A (evaluation harness)",
+      "assumptions": "Identical equations, clocks, norms; timing_authority = diagnostic_only",
+      "binding_status": "ACTIVE_RUNTIME_CONSUMER",
+      "compatible_modules": [
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M06",
+        "M09",
+        "M18",
+        "M19",
+        "M22",
+        "M24",
+        "M26"
+      ],
+      "complexity": "O(blocks * arms * solve_cost)",
+      "error_model": "Bootstrap CI & exact order-statistic intervals",
+      "existing_tests": [
+        "tools/autosim_vigilode/tests/test_autosim_vigilode.py"
+      ],
+      "historical_failure": "Shared host load requires diagnostic_only authority tag",
+      "incompatible_modules": [],
+      "input_space": "Candidate binaries & independent reference oracles",
+      "invariants": "Zero holdout/confirmatory access prior to OQ-6; no extrapolation across unmatched error ranges",
+      "mathematical_definition": "Fair matched-error comparison harness, AutoSim 0.1.2 project-local bwrap adapter, external runners.",
+      "memory_cost": "O(raw_rows)",
+      "module_id": "M25",
+      "name": "external_adapter_and_fair_cost",
+      "output_space": "Paired-block ratios, Pareto fronts, allocation audits",
+      "required_traits": [
+        "WorkSummary"
+      ],
+      "solver_consumer": "tools/autosim_vigilode, crates/vigilode/examples/autosim_evolution_bench.rs",
+      "source_file_count": 46,
+      "source_path": "crates/rodas5p-cli/src/bin/allocation_audit.rs",
+      "source_sha256": "b7d5fd3fae3facbff0eb4329c4e7be8e26c4b02acdfe7076b8914f735d6bf54e"
+    },
+    {
+      "activation_witness": "pins.py 120/120 & verify.py PASS",
+      "approximation_order": "Exact cryptographic hash equality",
+      "assumptions": "Deterministic offline verification",
+      "binding_status": "ACTIVE_RUNTIME_CONSUMER",
+      "compatible_modules": [
+        "M01",
+        "M02",
+        "M09",
+        "M22",
+        "M23",
+        "M25"
+      ],
+      "complexity": "O(files)",
+      "error_model": "Zero-tolerance tampering detection",
+      "existing_tests": [
+        "tools/autosim_vigilode/tests/test_autosim_vigilode.py"
+      ],
+      "historical_failure": "S02 audit identified 8 synthetic tampering vectors (all guarded in verify.py)",
+      "incompatible_modules": [],
+      "input_space": "Git tree, artifacts, SQLite provenance",
+      "invariants": "120/120 Epoch v3 pins intact, 0 OQ-6 protected files, non-NaN JSON",
+      "mathematical_definition": "SHA-256 manifests, Epoch v3 120-pin verifier, SQLite provenance, OQ-6 boundary guards.",
+      "memory_cost": "O(manifest_size)",
+      "module_id": "M26",
+      "name": "infrastructure_provenance_and_historical_gates",
+      "output_space": "Cryptographic verification receipts & negative-control checks",
+      "required_traits": [
+        "SHA256"
+      ],
+      "solver_consumer": "tools/autosim_vigilode/autosim_vigilode/provenance.py, pins.py",
+      "source_file_count": 40,
+      "source_path": "crates/rodas5p-core/src/binary_scaling.rs",
+      "source_sha256": "a5d6e4a71cf79ca6fc9ce4362e4307f0c7c9ca82d066ed888086f566e2f75eb6"
+    }
+  ],
+  "schema": "vigilode.autosim.module_registry.v1"
+}

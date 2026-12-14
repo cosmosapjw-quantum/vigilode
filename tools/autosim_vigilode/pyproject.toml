@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autosim-vigilode"
+version = "1.0.0"
+description = "AutoSim x MathHarness x VigilODE typed evolutionary discovery, exact verification, and provenance harness"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+autosim-vigilode = "autosim_vigilode.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["autosim_vigilode*"]

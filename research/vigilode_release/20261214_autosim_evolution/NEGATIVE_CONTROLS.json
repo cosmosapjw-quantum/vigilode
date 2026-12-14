@@ -1,0 +1,69 @@
+{
+  "all_controls_caught": true,
+  "controls": [
+    {
+      "caught": true,
+      "expected": true,
+      "id": "NC01_tampered_candidate_id"
+    },
+    {
+      "caught": true,
+      "expected": true,
+      "id": "NC02_nan_payload_rejection"
+    },
+    {
+      "caught": true,
+      "detail": [
+        "missing required axis: projection"
+      ],
+      "expected": true,
+      "id": "NC03_missing_axis_schema"
+    },
+    {
+      "caught": true,
+      "detail": [
+        "Numerical mode forbids floating-point semantic changes (FMA/fast-math)"
+      ],
+      "expected": true,
+      "id": "NC04_numerical_fp_semantics_guard"
+    },
+    {
+      "caught": true,
+      "detail": [
+        "Discovery candidates MUST remain quarantined and never inherit approval"
+      ],
+      "expected": true,
+      "id": "NC05_discovery_quarantine_guard"
+    },
+    {
+      "caught": true,
+      "expected": true,
+      "id": "NC06_broken_noncommuting_imex_split"
+    },
+    {
+      "caught": true,
+      "expected": true,
+      "id": "NC07_perturbed_gamma_not_l_stable"
+    },
+    {
+      "caught": true,
+      "expected": true,
+      "id": "NC08_false_success_excluded_from_pareto"
+    },
+    {
+      "caught": true,
+      "detail": [
+        "skipping mass residual guard is unconditionally forbidden"
+      ],
+      "expected": true,
+      "id": "NC09_mass_residual_guard_bypass"
+    },
+    {
+      "caught": true,
+      "expected": true,
+      "id": "NC10_sha256_manifest_tamper"
+    }
+  ],
+  "schema": "vigilode.autosim.negative_controls.v1",
+  "total_controls": 10
+}

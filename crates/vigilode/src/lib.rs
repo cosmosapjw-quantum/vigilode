@@ -302,6 +302,8 @@ pub use explicit::ExplicitErrorControl;
 /// Sparse affine physical-space embedded-error controller for explicit solves.
 pub use rodas5p_integrators::AffineErrorNorm;
 pub mod adaptive_modal;
+/// Opt-in AutoSim × MathHarness × VigilODE evolutionary solver research module (`F01–F07`).
+pub mod autosim_evolution;
 pub mod modal_rodas5p;
 
 /// Explicit research entry points, not an automatic production route.
