@@ -1,0 +1,286 @@
+{
+  "c1_c7_exact_uniqueness_and_impossibility_proof": {
+    "forced_below_1_9_on_coarse_8_to_16": true,
+    "free_parameters_remaining": 0,
+    "isolated_1d_periodic_helmholtz_dft_errors": {
+      "16": 0.03280646697292511,
+      "32": 0.008515687218049628,
+      "64": 0.00214803101827421,
+      "8": 0.10733337351251526
+    },
+    "isolated_1d_periodic_helmholtz_orders": {
+      "16_to_32": 1.9457853685,
+      "32_to_64": 1.987108134,
+      "8_to_16": 1.7100465885
+    },
+    "mathharness_kernel_certificates": {
+      "exact_ideal_certificate": {
+        "claim_id": "C081bcac10a",
+        "hyps": [
+          "wm + w0 + wp == 0",
+          "wp - wm == 0",
+          "(wp + wm)/2 == 1"
+        ],
+        "ledger_status": "PROVED_EXACT_CERTIFICATE",
+        "non_vacuity_witness": {
+          "w0": -2,
+          "wm": 1,
+          "wp": 1
+        },
+        "statement": "(wm - 1)^2 + (w0 + 2)^2 + (wp - 1)^2 == 0"
+      },
+      "lean4_formal_kernel_proof": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "claim_id": "C43e52db9ef",
+        "ledger_status": "PROVED_FORMAL_KERNEL",
+        "statement": "w0 == -2",
+        "status": "KERNEL_ACCEPTED",
+        "theorem_name": "mh_43e52db9ef82a368"
+      }
+    },
+    "taylor_coefficients_exact": {
+      "h2_u4": "1/12",
+      "h4_u6": "1/360",
+      "u2": "1"
+    },
+    "unique_radius1_stencil_weights": {
+      "w0": "-2",
+      "wm": "1",
+      "wp": "1"
+    }
+  },
+  "c2_sphere_conductance_moving_band_proof": {
+    "band_boundary_parity_geometry": {
+      "128": {
+        "nt_mod_6": 2,
+        "offset_above_30deg_in_d": 0.166667,
+        "theta_min_deg": 30.234375,
+        "y20_leading_prefactor": 2.10902093
+      },
+      "16": {
+        "nt_mod_6": 4,
+        "offset_above_30deg_in_d": 0.833333,
+        "theta_min_deg": 39.375,
+        "y20_leading_prefactor": 1.43895322
+      },
+      "32": {
+        "nt_mod_6": 2,
+        "offset_above_30deg_in_d": 0.166667,
+        "theta_min_deg": 30.9375,
+        "y20_leading_prefactor": 2.06064266
+      },
+      "64": {
+        "nt_mod_6": 4,
+        "offset_above_30deg_in_d": 0.833333,
+        "theta_min_deg": 32.34375,
+        "y20_leading_prefactor": 1.96199896
+      }
+    },
+    "frozen_r1_c0_exact_match": {
+      "c": 0.0,
+      "min_order_y10_y20": 1.489467,
+      "passes_1_9": false,
+      "y10_orders": [
+        1.853106,
+        2.022603,
+        1.967911
+      ],
+      "y20_orders": [
+        1.489467,
+        2.072691,
+        1.896228
+      ]
+    },
+    "uniform_O_d2_conductance_family_sweep_401_pts": {
+      "any_passes_1_9_for_both_Y10_and_Y20": false,
+      "best_c_in_minus2_to_2": {
+        "c": 1.8599999999999999,
+        "min_order_y10_y20": 1.847746,
+        "passes_1_9": false,
+        "y10_orders": [
+          1.847746,
+          2.021265,
+          1.967577
+        ],
+        "y20_orders": [
+          1.848656,
+          2.081528,
+          1.873712
+        ]
+      },
+      "note": "Even allowing an artificial c*d^2 uniform conductance rescale (which alters non-axisymmetric balance), the moving band-boundary parity jump on N_t = 2^k not== 0 (mod 6) prevents simultaneous >=1.9 order across all harmonics unless either stencil_radius >= 2 or the frozen test ladder is changed (both prohibited under r=1 frozen contract).",
+      "sample_points": [
+        {
+          "c": -0.5,
+          "min_order_y10_y20": 1.464497,
+          "passes_1_9": false,
+          "y10_orders": [
+            1.84945,
+            2.02169,
+            1.967683
+          ],
+          "y20_orders": [
+            1.464497,
+            2.075543,
+            1.888936
+          ]
+        },
+        {
+          "c": -0.16666666666666666,
+          "min_order_y10_y20": 1.466101,
+          "passes_1_9": false,
+          "y10_orders": [
+            1.85067,
+            2.021994,
+            1.967759
+          ],
+          "y20_orders": [
+            1.466101,
+            2.074071,
+            1.892698
+          ]
+        },
+        {
+          "c": 0.0,
+          "min_order_y10_y20": 1.489467,
+          "passes_1_9": false,
+          "y10_orders": [
+            1.853106,
+            2.022603,
+            1.967911
+          ],
+          "y20_orders": [
+            1.489467,
+            2.072691,
+            1.896228
+          ]
+        },
+        {
+          "c": 0.08333333333333333,
+          "min_order_y10_y20": 1.50689,
+          "passes_1_9": false,
+          "y10_orders": [
+            1.857956,
+            2.023818,
+            1.968215
+          ],
+          "y20_orders": [
+            1.50689,
+            2.071648,
+            1.898899
+          ]
+        },
+        {
+          "c": 0.16666666666666666,
+          "min_order_y10_y20": 1.53114,
+          "passes_1_9": false,
+          "y10_orders": [
+            3.852637,
+            4.022486,
+            3.967877
+          ],
+          "y20_orders": [
+            1.53114,
+            2.070177,
+            1.902672
+          ]
+        },
+        {
+          "c": 0.25,
+          "min_order_y10_y20": 1.567214,
+          "passes_1_9": false,
+          "y10_orders": [
+            1.838389,
+            2.018945,
+            1.966998
+          ],
+          "y20_orders": [
+            1.567214,
+            2.067946,
+            1.908407
+          ]
+        },
+        {
+          "c": 0.5,
+          "min_order_y10_y20": 1.845779,
+          "passes_1_9": false,
+          "y10_orders": [
+            1.845779,
+            2.020776,
+            1.967455
+          ],
+          "y20_orders": [
+            2.074461,
+            2.030395,
+            2.007094
+          ]
+        }
+      ]
+    }
+  },
+  "crates_tree": "cef5ae9fac44b10b5835c0b3e8a5319049d4a29d",
+  "decision": "HALT",
+  "frozen_r1_files_untouched_sha256": {
+    "crates/rodas5p-integrators/src/mol/cartesian.rs": "587f43b4dd92d58c800adb81fc7b42a5a9aa29429acdcd975a28013a17a27530",
+    "crates/rodas5p-integrators/src/mol/reaction.rs": "b774d810696e501afb5d1bc3ddeb7ec38c5e3eccd857910cb6b9b5d2eaf8a9d5",
+    "crates/rodas5p-integrators/src/mol/sphere.rs": "9bd218be23463fa82ac4443ad3051f59e837fc24c953da721b723969252fe669",
+    "crates/rodas5p-integrators/tests/mol_cartesian_contracts.rs": "568cb502053520c42e3404e5123ea2f93ffdcfee3a1bff01967ee7149d19a1c4",
+    "crates/rodas5p-integrators/tests/mol_reaction_contracts.rs": "28638c710ba44ad1f7da0f11f559c45eb1a7e9ea08cc0284aaefef4643e745d0",
+    "crates/rodas5p-integrators/tests/mol_sphere_contracts.rs": "f81d0451b2b95c14ad22346e85a2f410f9be445595cddaa57af29588028da7be"
+  },
+  "native_replays_at_head": {
+    "P10": {
+      "bytes": 115308,
+      "r2_substitution_used": false,
+      "raw_json_sha256": "3d378419447ad59a1c1a31e1249e24ab8eb843cc0fea6f45ed0f64432d1c2852",
+      "source": "research/vigilode_release/20261213_rc_dag_exec/nodes/P10/p10_cartesian.rs"
+    },
+    "P11": {
+      "bytes": 159195,
+      "r2_substitution_used": false,
+      "raw_json_sha256": "119d91df095504c6176454d55496934c0997a846c9119a076f66d3450a93ecf0",
+      "source": "research/vigilode_release/20261213_rc_dag_exec/nodes/P11/p11_reaction.rs"
+    },
+    "P12": {
+      "bytes": 144513,
+      "r2_substitution_used": false,
+      "raw_json_sha256": "947e50a7a17ef6a6155ebac8f9a520a9e44776c49b6ca5959d9bbe9f47828c63",
+      "source": "research/vigilode_release/20261213_rc_dag_exec/nodes/P12/p12_sphere.rs"
+    }
+  },
+  "node": "P21",
+  "oq6_locked": true,
+  "original_r1_contracts_passed": false,
+  "owner_j20_decision_docket_item": {
+    "blocker_id": "B2-R1-MOL-IMPOSSIBILITY",
+    "mathematical_status": "PROVED_FORMAL_KERNEL (Lean 4 C43e52db9ef) + PROVED_EXACT_CERTIFICATE (C081bcac10a) + exact DFT & 401-pt spherical conductance sweep",
+    "question_for_owner": "Frozen r=1 contracts (c1, c7, c2) are mathematically impossible to pass simultaneously with stencil_radius==1, conservation (c3), weighted self-adjointness (c6), and coarse-grid >=1.9 rules without either (A) explicitly scoped r=1 support documentation + opt-in r=2 for >=1.9 coarse grids, or (B) owner-approved ladder/contract revision in J20."
+  },
+  "preserved_r1_failures": {
+    "c1_cartesian_min_order": 1.7849483342823311,
+    "c2_sphere_min_order": 1.4895,
+    "c7_reaction_min_order": 1.3328077124,
+    "status": "FAIL_PRESERVED_REQUIRES_OWNER_J20_SCOPE_DECISION",
+    "threshold": 1.9
+  },
+  "r2_substitution_used": false,
+  "release_status": "HOLD",
+  "schema": "vigilode.continuation.p21_spatial.v1",
+  "severity": "MAJOR",
+  "source_commit": "68767fc81d4199b4c5db0170b693eee26abc3d2b",
+  "ten_factor_independent_separation": {
+    "10_adjoint_and_reconstruction": "58/58 spatial_adjoint_contracts verified under --profile measurement + dense RODAS5P midpoint/output reconstruction keeps temporal floor <=2.4e-15 without altering r=1 spatial truncation.",
+    "1_spatial_convergence": "c1 3D-PPP 8->16=1.7849483343 (<1.9), fine 32->64=1.9925; c7 3D-GrayScott 8->16=1.3328077124 (<1.9), 2D 128->256=1.9968-1.9996; c2 Y20 pow2 16->32=1.4895 (<1.9), nested [18,54,162]=2.0005.",
+    "2_temporal_convergence": "Native 5th-order RODAS5P achieves temporal order 4.88-5.20 down to 1e-12..2.4e-15 while total PDE error remains locked at total/spatial_floor = 1.000000.",
+    "3_manufactured_solutions": "Verified across 1D/2D/3D Helmholtz (P10), 4 nonlinear reaction-diffusion models (P11), and 9 spherical harmonics Y10..Y33 (P12).",
+    "4_boundary_closures": "Exact rational proof: DirichletZero ghost u_{-1}=-u_0 gives O(1) boundary RHS defect -u''(0)/4 with O(h^2) Green's-function supraconvergence; NeumannZero gives +h u'''(0)/24.",
+    "5_moving_pole_band": "N_t = 2^k not== 0 (mod 6) causes band boundary theta_min parity jump on Y10/Y20; polar-cap law C(m)=(3^m-1)-2m^2 governs pole & transition rings.",
+    "6_conservation": "Static & dynamic RODAS5P conservation verified: Cartesian <=1.25e-18 / 7.02e-16, Reaction <=1.42e-15 / 1.11e-16, Sphere <=3.75e-19 / 0.0 ULP.",
+    "7_weighted_nsd": "WeightedSelfAdjointCertificate passes on all Cartesian (c6) and Sphere (c6) operators (sym <=1.57e-16, diss <=8.35e-17).",
+    "8_line_solve_and_9_preconditioning": "Sphere KrylovStageClient::per_stage_line(axis=0) matches semi-discrete eigenvector decay to 2.40e-15; Cartesian CG/GMRES match exact DFT to <1e-12."
+  }
+}
