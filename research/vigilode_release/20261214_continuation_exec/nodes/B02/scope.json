@@ -1,0 +1,64 @@
+{
+  "continuation_section_4_1_mandated_safety_fix": {
+    "file": "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs",
+    "function": "DenseSink::estimate",
+    "scope": "Pre-callback midpoint finiteness accumulation & non-finite rejection only (zero cost-optimization refactor)."
+  },
+  "epoch_v3_120_pins_preserved": true,
+  "final_candidate_allowed_crate_files": [
+    "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs",
+    "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs (H21 pre-callback midpoint finiteness guard only)"
+  ],
+  "h00_authorization_digest": "0133b030b84636b93a9a81749b4340c413004ebda7f4fec226430ea156074c9e",
+  "h00_written_allowed_target_file": "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs",
+  "mandatory_h24_6_arm_ablation_matrix": [
+    "Frozen LegacyGuard (928f9952)",
+    "Frozen H1 (033b0dd8)",
+    "Mass client only (mass_dense.rs only; rodas5p_fast.rs & rodas5p_fast_dense.rs at eeef8f42)",
+    "Mass client + stage RHS (diagnostic ablation only; NOT selected for final)",
+    "Mass client + dense [H21 pre-callback midpoint guard] (AUTHORIZED FINAL CANDIDATE)",
+    "Mass client + stage RHS + dense [v1 H20 diagnostic ablation only; NOT selected for final]"
+  ],
+  "node": "B02",
+  "rodas5p_fast_rs_diff_lines_enforced": 0,
+  "schema": "vigilode.continuation.b02_scope.v1",
+  "solve_rs_diff_lines_enforced": 0,
+  "v1_h20_scope_audit": {
+    "files_modified_in_v1": [
+      {
+        "disposition": "KEEP_AND_REPAIR_H22_AND_J10_02",
+        "in_h00_scope": true,
+        "path": "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs"
+      },
+      {
+        "disposition": "EXCLUDE_FROM_FINAL_CANDIDATE_0_DIFF_VS_EEEF8F42",
+        "in_h00_scope": false,
+        "path": "crates/rodas5p-integrators/src/rodas5p_fast.rs"
+      },
+      {
+        "disposition": "REVERT_V1_COST_REFACTOR_APPLY_ONLY_H21_PRECALLBACK_MIDPOINT_GUARD",
+        "in_h00_scope": false,
+        "path": "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs"
+      }
+    ],
+    "finding": "v1 h20_client_only (mass_dense.rs only) already measured 1.1063x (n=64), 1.1103x (n=65), 1.0687x (n=180) vs guard (<1.20x all dims), proving the unapproved 395-line rodas5p_fast.rs cost expansion is unnecessary and must be excluded from the final candidate.",
+    "prior_8block_client_only_vs_final_medians_over_guard": {
+      "180": {
+        "final": 1.076041,
+        "h1_baseline": 1.315856,
+        "h20_client_only": 1.068729
+      },
+      "64": {
+        "final": 1.102685,
+        "h1_baseline": 2.283289,
+        "h20_client_only": 1.106316
+      },
+      "65": {
+        "final": 1.109934,
+        "h1_baseline": 1.379058,
+        "h20_client_only": 1.11026
+      }
+    },
+    "v1_commit": "307bf62322aa13bc2ac9d84ecd0b00c88b3f93c0"
+  }
+}

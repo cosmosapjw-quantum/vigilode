@@ -1,0 +1,109 @@
+{
+  "five_tier_epistemic_matrix": {
+    "M30_masks_7315_reconciliation": {
+      "diagnosis_verified": true,
+      "implementation_verified": true,
+      "note": "103 NATIVE_TESTED, 518 TYPE_REJECTED, 6694 UNBOUND, 0 PENDING; UNBOUND remains explicit debt.",
+      "original_contract_passed": false,
+      "release_qualified": false,
+      "research_completed": true
+    },
+    "M40_generic_g0_dev_rehearsal": {
+      "diagnosis_verified": true,
+      "implementation_verified": true,
+      "note": "Development rehearsal only (original_G0_achieved=false, timing_authority=diagnostic_only, 6/81 pointwise >1.20 on poly1).",
+      "original_contract_passed": false,
+      "release_qualified": false,
+      "research_completed": true
+    },
+    "P10_cartesian_r1_c1": {
+      "diagnosis_verified": true,
+      "implementation_verified": false,
+      "note": "Frozen r=1 c1 min_order=1.7849483343 < 1.9 preserved; diagnosis does not pass c1.",
+      "original_contract_passed": false,
+      "release_qualified": false,
+      "research_completed": true
+    },
+    "P11_reaction_r1_c7": {
+      "diagnosis_verified": true,
+      "implementation_verified": false,
+      "note": "Frozen r=1 c7 min_order=1.3328 < 1.9 preserved; diagnosis does not pass c7.",
+      "original_contract_passed": false,
+      "release_qualified": false,
+      "research_completed": true
+    },
+    "P12_sphere_r1_c2": {
+      "diagnosis_verified": true,
+      "implementation_verified": false,
+      "note": "Frozen r=1 c2 Y20 min_order=1.4895 < 1.9 preserved; diagnosis/r=2 does not pass c2.",
+      "original_contract_passed": false,
+      "release_qualified": false,
+      "research_completed": true
+    },
+    "Q10_e3_coupled_dae_dispute": {
+      "diagnosis_verified": true,
+      "implementation_verified": true,
+      "note": "Historical E3 reference cells remain quarantined; coupled-DAE Candidate A regression escalated to H22/H23.",
+      "original_contract_passed": false,
+      "release_qualified": false,
+      "research_completed": true
+    }
+  },
+  "historical_counts": {
+    "NATIVE_TESTED": 103,
+    "TYPE_REJECTED": 518,
+    "UNBOUND": 6694
+  },
+  "historical_total": 7315,
+  "negative_controls": {
+    "all_rejected": true,
+    "controls": {
+      "NC01_ambiguous_status_key": {
+        "reason": "ambiguous 'status' key present in row 0041837e0a84fc155528547d76536100bd5fb0635dc162f2f0c44b4c8d60ebf0",
+        "rejected": true
+      },
+      "NC02_missing_final_status": {
+        "reason": "missing required 'final_status' in row 0041837e0a84fc155528547d76536100bd5fb0635dc162f2f0c44b4c8d60ebf0",
+        "rejected": true
+      },
+      "NC03_synthetic_PASS_status": {
+        "reason": "disallowed final_status: 'PASS'",
+        "rejected": true
+      },
+      "NC04_pending_mask_leakage": {
+        "reason": "unexpected PENDING mask 0041837e0a84fc155528547d76536100bd5fb0635dc162f2f0c44b4c8d60ebf0",
+        "rejected": true
+      },
+      "NC05_duplicate_mask_id": {
+        "reason": "duplicate mask id: 0041837e0a84fc155528547d76536100bd5fb0635dc162f2f0c44b4c8d60ebf0",
+        "rejected": true
+      },
+      "NC06_omitted_mask_id": {
+        "reason": "missing 1 expected mask IDs (sample=['ffc7f5e76bfc34c8bd8dbfb7264e7d7672cbdf42848beb6c4434baacf6c7c37f'])",
+        "rejected": true
+      },
+      "NC07_empty_evidence_summary": {
+        "reason": "empty evidence_summary on 18ac5fe04e407a23179f12747eba21bbdaa366b975ca8331198eec70987e1310",
+        "rejected": true
+      },
+      "NC08_zero_active_calls_native": {
+        "reason": "inactive",
+        "rejected": true
+      },
+      "NC09_build_source_mismatch": {
+        "reason": "wrong build",
+        "rejected": true
+      },
+      "NC10_diagnosis_conflated_with_contract_pass": {
+        "reason": "original_contract_passed=true requires implementation_verified=true (diagnosis alone insufficient)",
+        "rejected": true
+      }
+    },
+    "total": 10
+  },
+  "node": "B01",
+  "pending_count": 0,
+  "positive_native_interface_verified": true,
+  "release_authority": "NONE",
+  "schema": "vigilode.continuation.b01_schema.v1"
+}

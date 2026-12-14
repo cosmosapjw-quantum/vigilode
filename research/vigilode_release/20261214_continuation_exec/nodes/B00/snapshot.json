@@ -1,0 +1,92 @@
+{
+  "active_single_writer": "antigravity-continuation-dev-v1",
+  "external_receipts": {
+    "continuation_plan": {
+      "path": "/home/cosmosapjw/vigilode-preserved/20261214-production-continuation/PUBLISHED_CLOSEOUT.json",
+      "sha256": "2cc107bc790e9ce37aed14a375c57f0fd2a008c0e2982a27cb677929b6b5c5c1"
+    },
+    "pre_h00_dag_exec": {
+      "path": "/home/cosmosapjw/vigilode-preserved/20261213-dag-exec/PUBLISHED_CLOSEOUT.json",
+      "sha256": "f1285c044274991b8a670fd47f5895bef5be38595367ca3d2d258bc3c79fcdfb"
+    },
+    "v1_post_h00_j10_halt": {
+      "path": "/home/cosmosapjw/vigilode-preserved/20261214-post-h00-exec/PUBLISHED_CLOSEOUT.json",
+      "sha256": "1a00fc5dc90131b5ed8366c0d09b3924359218d8b74a58c4d9f69503c2fe0cd7"
+    }
+  },
+  "ledgers": {
+    "original_v1_untouched": {
+      "advisor_reconcile_invalid": [
+        "H20",
+        "J00"
+      ],
+      "advisor_reconcile_stopped": "RECONCILE_EVIDENCE_BEFORE_PROMOTION",
+      "head": "c7d260adac163a242ca4fcbbb3a328f85d332b8bea8a632a5d21bc520a9bdbb5",
+      "path": "/home/cosmosapjw/vigilode-preserved/20261213-production-ledger",
+      "records": 25,
+      "track_stopped": "OWNER_REVIEW_OR_NEW_REVISION"
+    },
+    "owner_h00_trust_pin": "0133b030b84636b93a9a81749b4340c413004ebda7f4fec226430ea156074c9e",
+    "rev2_base_ledger": {
+      "common_21_prefix_byte_identical": true,
+      "head": "817f24403d49e83790625c58a5aa7bba035af19aef5afd936459447382fedb41",
+      "path": "/home/cosmosapjw/vigilode-preserved/20261214-rev2-base-ledger",
+      "ready_development": [
+        "H20"
+      ],
+      "records": 21
+    },
+    "rev2_side_ledger": {
+      "invalid": [],
+      "path": "/home/cosmosapjw/vigilode-preserved/20261214-continuation-ledger",
+      "ready_research": [
+        "B00"
+      ],
+      "side_count": 0,
+      "side_head": "5198c6bc08c77dbe7787300f45c1ba71f16709ec7bdd31b465169fe0e1288cfc"
+    },
+    "self_issued_trust_pins": 0
+  },
+  "node": "B00",
+  "oq6_locked": true,
+  "release_posture": "0.3.0-exp.2 HOLD",
+  "schema": "vigilode.continuation.b00_snapshot.v1",
+  "v1_post_h00_diff_vs_eeef8f42": [
+    "M\tcrates/rodas5p-integrators/src/rodas5p_fast.rs",
+    "M\tcrates/rodas5p-integrators/src/rodas5p_fast_dense.rs",
+    "M\tcrates/rodas5p-integrators/src/stage_clients/mass_dense.rs",
+    "A\tcrates/vigilode/src/composite_portfolio.rs",
+    "M\tcrates/vigilode/src/lib.rs",
+    "A\tcrates/vigilode/tests/rc_dag_h20_assembly_and_coupled_dae.rs",
+    "A\tcrates/vigilode/tests/rc_dag_j00_integrated_contracts.rs"
+  ],
+  "worktrees": {
+    "continuation_plan_readonly": {
+      "branch": "research/vigilode-production-continuation-20261214",
+      "commit": "5953cedef65d799304094c15755011b53d5ffd57",
+      "crates_tree": "0334cab5b1a93b434cbf1064b5c95bac3ed552d2",
+      "packet_tree": "fb35a6af53ccb389b60fa24bf330fa0922e7a576",
+      "parent": "eeef8f42141296a608c1843a7a0bb7646af6f7e2",
+      "path": "/home/cosmosapjw/worktrees/vigilode-production-continuation-20261214",
+      "root_tree": "daf740f31aebd731c448ed61212f454e530b9b88"
+    },
+    "main_repo_untouched": {
+      "head": "472004029d72fbf2b9d6fd2f0ff73c1b5ec2ea7a",
+      "path": "/home/cosmosapjw/vigilode"
+    },
+    "rev2_continuation_exec": {
+      "base_commit": "5953cedef65d799304094c15755011b53d5ffd57",
+      "branch": "research/vigilode-continuation-exec-20261214",
+      "crates_tree": "0334cab5b1a93b434cbf1064b5c95bac3ed552d2",
+      "path": "/home/cosmosapjw/worktrees/vigilode-continuation-exec-20261214",
+      "protected_files_on_disk": 0
+    },
+    "v1_post_h00_readonly": {
+      "branch": "research/vigilode-rc-post-h00-20261214",
+      "commit": "3e49075465fd5251be5dd1395b45af8fc3b76c18",
+      "crates_tree": "6d084f84df811423396573dea694608b158b1e1b",
+      "path": "/home/cosmosapjw/worktrees/vigilode-rc-dag-exec-20261213",
+      "status_clean": true
+    }
+  }
+}
