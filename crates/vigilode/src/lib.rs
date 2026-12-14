@@ -193,6 +193,8 @@ mod capabilities;
 pub mod causal_budget;
 mod cofactor_chart;
 pub mod coloring;
+/// Opt-in single-tree generic matrix-free composite portfolio (`J00` integration).
+pub mod composite_portfolio;
 /// Opt-in Hairer–Nørsett–Wanner DOP853 eighth-order explicit solver.
 pub mod dop853;
 mod error;

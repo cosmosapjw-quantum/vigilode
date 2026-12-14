@@ -1,0 +1,152 @@
+{
+  "clippy_new_files_warnings": {
+    "composite_portfolio.rs": 0,
+    "mass_dense.rs": 0,
+    "rc_dag_j00_integrated_contracts.rs": 0
+  },
+  "cross_track_tests": {
+    "rc_dag_h20_assembly_and_coupled_dae": {
+      "failed": 0,
+      "passed": 4
+    },
+    "rc_dag_j00_integrated_contracts_rayon4": {
+      "failed": 0,
+      "passed": 4
+    },
+    "rc_dag_j00_integrated_contracts_serial": {
+      "failed": 0,
+      "passed": 4
+    },
+    "rodas5p_fair_ab_adaptive_global_error_contracts": {
+      "failed": 0,
+      "passed": 4
+    },
+    "rodas5p_fair_ab_external_comparator_contracts": {
+      "failed": 1,
+      "passed": 9,
+      "sparse_checkout_boundary_note": "python_generated_scipy_and_sundials_fixtures_cross_the_strict_rust_loader expects 4 non-checked-out sparse files (fixtures/scientific_corpus_v2_1_{calibration,semilinear}_oracle.json, tools/reference_v2/generate_references.py, tools/scientific_validity_v2/external_evidence.py); zero code regressions."
+    },
+    "rodas5p_fair_ab_unit": {
+      "failed": 0,
+      "passed": 10
+    },
+    "spatial_adjoint_contracts": {
+      "failed": 0,
+      "passed": 58
+    }
+  },
+  "feature_matrix_checks": {
+    "all_features": "pass",
+    "default_features": "pass",
+    "no_default_features": "pass"
+  },
+  "node": "J00",
+  "oq6_locked": true,
+  "production_defaults_invariance": {
+    "default_path_golden": {
+      "failed": 0,
+      "passed": 11
+    },
+    "epoch_v3_mass_default_witness": {
+      "failed": 0,
+      "passed": 3
+    },
+    "epoch_v3_pins": {
+      "byte_verified": 119,
+      "metadata_only": 1,
+      "total": 120
+    },
+    "solve_rs_diff_lines_vs_base_16888860": 0
+  },
+  "protected_files_on_disk": 0,
+  "release_status": "HOLD",
+  "schema": "vigilode-post-h00-j00-integrated-v1",
+  "single_tree_generic_portfolio_rehearsal": {
+    "development_rehearsal_only": true,
+    "order_checks": {
+      "composite_portfolio_abstention": {
+        "err_16": 1.807980828871272e-12,
+        "err_8": 6.671818807677865e-11,
+        "observed_order": 5.205628823637248
+      },
+      "frg_current_w_projection_only_poly1": {
+        "err_16": 1.8081507727197894e-12,
+        "err_8": 6.67163569597781e-11,
+        "observed_order": 5.205453625648584
+      },
+      "g3_composite_proj8_poly1": {
+        "err_16": 1.8079595410194423e-12,
+        "err_8": 6.67160056036782e-11,
+        "observed_order": 5.205598616628903
+      },
+      "protected_jf_rodas5p": {
+        "err_16": 1.8080322089363078e-12,
+        "err_8": 6.67179188703419e-11,
+        "observed_order": 5.205582003766393
+      }
+    },
+    "original_G0_achieved": false,
+    "summary": {
+      "composite_portfolio_abstention": {
+        "dev_g0_7_of_7_pass": true,
+        "max_step_ratio": 1.0,
+        "median_wall_speedup": 19.12549162369769,
+        "observed_order": 5.205628823637248
+      },
+      "frg_current_w_projection_only_poly1": {
+        "dev_g0_7_of_7_pass": true,
+        "max_step_ratio": 1.0,
+        "median_wall_speedup": 18.967830699406054,
+        "observed_order": 5.205453625648584
+      },
+      "g3_composite_proj8_poly1": {
+        "dev_g0_7_of_7_pass": true,
+        "max_step_ratio": 1.0,
+        "median_wall_speedup": 13.879517484049796,
+        "observed_order": 5.205598616628903
+      },
+      "protected_jf_rodas5p": {
+        "dev_g0_7_of_7_pass": false,
+        "max_step_ratio": 1.0,
+        "median_wall_speedup": 1.0,
+        "observed_order": 5.205582003766393
+      }
+    },
+    "timing_authority": "diagnostic_only"
+  },
+  "single_tree_mass_c8_confirmation": {
+    "180": {
+      "direct_alloc_max_requests": 0,
+      "guard_median_us": 5752.305,
+      "j00_median_us": 6381.696,
+      "j00_over_guard_median": 1.103788,
+      "steady_alloc_max_requests": 0,
+      "witness_matches_h30_and_guard": true
+    },
+    "64": {
+      "direct_alloc_max_requests": 0,
+      "guard_median_us": 395.436,
+      "j00_median_us": 417.953,
+      "j00_over_guard_median": 1.085062,
+      "steady_alloc_max_requests": 0,
+      "witness_matches_h30_and_guard": true
+    },
+    "65": {
+      "direct_alloc_max_requests": 0,
+      "guard_median_us": 607.901,
+      "j00_median_us": 667.478,
+      "j00_over_guard_median": 1.113788,
+      "steady_alloc_max_requests": 0,
+      "witness_matches_h30_and_guard": true
+    }
+  },
+  "single_tree_sources": {
+    "crates/rodas5p-integrators/src/rodas5p_fast.rs": "c40d4212c0c8edcc5961d85d433e5da999243b5a9003a8d85bc5555b918bbe8a",
+    "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs": "8de2acb37bea29aae9f7b906eb26fad5a14383086f9e806012346aeef6bdff49",
+    "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs": "18d7805bd14c4293c21ea8b62bcc22eeca2921912e7921532f6c48e70eaa10c3",
+    "crates/vigilode/src/composite_portfolio.rs": "f3bd84e47f49348eec450a6f5f7a7edf490a7d67a972218c2b95945dbf445174",
+    "crates/vigilode/src/lib.rs": "beae708597580649dbe8f804dfb4eaeb3235c38aeea3d6ce7364d9cf3c1bbf20",
+    "crates/vigilode/tests/rc_dag_h20_assembly_and_coupled_dae.rs": "67f965fbe6eeeae5ff50c22a86c918304f31b10309cf3724008cef8bf00be044",
+    "crates/vigilode/tests/rc_dag_j00_integrated_contracts.rs": "5f0cf161902eef831bb50f6342fa80ffde3468e3f0cb7ca93f8384e631c473cd"
+  }
+}
