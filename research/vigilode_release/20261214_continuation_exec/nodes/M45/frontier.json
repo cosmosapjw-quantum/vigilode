@@ -10,16 +10,20 @@
         "accepted_steps": 69,
         "jvp_calls": 3027,
         "linear_iterations": 1978,
+        "preconditioner_apps": 1978,
+        "rejected_steps": 1,
         "rhs_calls": 559
       },
       "counters_b": {
         "accepted_steps": 69,
         "jvp_calls": 3027,
         "linear_iterations": 1978,
+        "preconditioner_apps": 1978,
+        "rejected_steps": 1,
         "rhs_calls": 559
       },
       "identical_counters": true,
-      "rule": "E_EQ_01_POLY1_INERT_EXACT_EXIT_FALSE",
+      "rule": "E_EQ_01_POLY1_INERT_CONTRACTION_GATE",
       "side_a_contraction_gate": 0.5,
       "side_b_contraction_gate": 0.9
     },
@@ -33,114 +37,217 @@
       "compression_ratio": 3.756,
       "cursor": 0,
       "gzip_bytes": 34364,
-      "projected_full_cpu_hours_single_worker": 1439.93,
+      "projected_full_cpu_hours_single_worker": 1397.36,
       "projected_full_gzip_gb": 370.06,
       "projected_full_raw_gb": 1390.13,
       "raw_bytes": 129088,
       "rows_measured": 256,
-      "rows_per_second": 571.04,
+      "rows_per_second": 588.44,
       "sample_sha256": "7fa6171dc702c36acbe2e8d4985478c7dbb5a71bbb7310d3eeabcb8864d8a2ff",
       "shard": 0,
       "shards": 4096,
       "stream": "powerset",
-      "wall_seconds": 0.448304
+      "wall_seconds": 0.435052
     },
     "powerset_schema_32": {
       "compression_ratio": 3.526,
       "cursor": 0,
       "gzip_bytes": 4487,
-      "projected_full_cpu_hours_single_worker": 12396.28,
+      "projected_full_cpu_hours_single_worker": 10928.67,
       "projected_full_gzip_gb": 386.56,
       "projected_full_raw_gb": 1363.17,
       "raw_bytes": 15823,
       "rows_measured": 32,
-      "rows_per_second": 66.33,
+      "rows_per_second": 75.24,
       "sample_sha256": "b482df36960e5abcd4452b4a799d07b169fae05d0329d7e9b972228d32f11bd9",
       "shard": 0,
       "shards": 4096,
       "stream": "powerset",
-      "wall_seconds": 0.482428
+      "wall_seconds": 0.425313
     },
     "typed_pilot_256": {
       "compression_ratio": 5.281,
       "cursor": 0,
       "gzip_bytes": 24742,
-      "projected_full_cpu_hours_single_worker": 10.13,
+      "projected_full_cpu_hours_single_worker": 9.54,
       "projected_full_gzip_gb": 1.86,
       "projected_full_raw_gb": 9.82,
       "raw_bytes": 130672,
       "rows_measured": 256,
-      "rows_per_second": 566.35,
+      "rows_per_second": 601.42,
       "sample_sha256": "4ade1ad32ede8259174bb24395b0b674263489ad21e2b94293c8871e8fff37b0",
       "shard": 0,
       "shards": 256,
       "stream": "typed",
-      "wall_seconds": 0.452018
+      "wall_seconds": 0.42566
     },
     "typed_schema_32": {
       "compression_ratio": 5.026,
       "cursor": 0,
       "gzip_bytes": 3281,
-      "projected_full_cpu_hours_single_worker": 79.18,
+      "projected_full_cpu_hours_single_worker": 72.25,
       "projected_full_gzip_gb": 1.97,
       "projected_full_raw_gb": 9.91,
       "raw_bytes": 16489,
       "rows_measured": 32,
-      "rows_per_second": 72.44,
+      "rows_per_second": 79.4,
       "sample_sha256": "4258bf8be891508827b41f3e1a928d60dd913a24ca00f4f3f1b0a8764a5077b7",
       "shard": 0,
       "shards": 256,
       "stream": "typed",
-      "wall_seconds": 0.44172
+      "wall_seconds": 0.403038
     }
   },
   "coevolution_4cell_crossplay_fresh_dev_panel": {
     "cell_1_old_eval_x_protected": {
       "determinism_checked": false,
       "evaluator": "old_v1_geomean_only_raw_jvp",
-      "jvp_calls": 38640,
-      "max_err": 4.349499059530526e-12,
       "pc_apps": 0,
       "pointwise_g7_checked": false,
+      "raw_tol_1e8_jvp_calls": 38640,
+      "raw_tol_1e8_max_err": 4.349499059530526e-12,
       "solver": "protected_jf_rodas5p"
     },
     "cell_2_old_eval_x_mutated": {
       "evaluator": "old_v1_geomean_only_raw_jvp",
-      "false_positive_risk": "Misses osc_stiff 6/81 pointwise G7 exceedance & live-timer 1/792 probe flip",
-      "jvp_calls": 4602,
-      "max_err": 4.4093062534500405e-11,
+      "false_positive_risk": "Misses osc_stiff 6/81 pointwise G7 exceedance & live-timer route flips",
       "pc_apps": 2918,
+      "raw_tol_1e8_jvp_calls": 4602,
+      "raw_tol_1e8_max_err": 4.4093062534500405e-11,
       "solver": "frg_current_w_projection_only_poly1"
     },
     "cell_3_new_eval_x_protected": {
       "evaluator": "new_v2_m41_frozen_pointwise_and_deterministic",
       "evaluator_only_delta_vs_cell1_solver_unchanged": true,
-      "jvp_calls": 38640,
-      "max_err": 4.349499059530526e-12,
       "pc_apps": 0,
+      "raw_tol_1e8_jvp_calls": 38640,
+      "raw_tol_1e8_max_err": 4.349499059530526e-12,
       "solver": "protected_jf_rodas5p"
     },
     "cell_4_new_eval_x_mutated": {
       "evaluator": "new_v2_m41_frozen_pointwise_and_deterministic",
-      "jvp_calls": 4583,
-      "max_err": 1.3654091746140296e-10,
       "pc_apps": 2854,
-      "pure_solver_jvp_speedup_over_cell3": 8.431,
+      "raw_tol_1e8_error_ratio_vs_cell3": 31.39,
+      "raw_tol_1e8_jvp_calls": 4583,
+      "raw_tol_1e8_jvp_ratio_over_cell3": 8.431,
+      "raw_tol_1e8_max_err": 1.3654091746140296e-10,
       "route_flips": 0,
-      "solver": "composite_portfolio_v2_deterministic (with frg_current_w_exact_exit_false_proj16_poly1 evaluated separately as an ablation arm; M44 falsified exact_exit=false alone on osc_stiff)"
+      "same_error_matched_median_jvp_ratio_over_cell3": 3.991,
+      "same_error_overlap_band": [
+        1.3654091746140296e-10,
+        4.609414091735764e-10
+      ],
+      "solver": "composite_portfolio_v2_deterministic (frg_current_w_exact_exit_false_proj16_poly1 evaluated separately as ablation; M44 falsified exact_exit=false alone on osc_stiff)"
     },
     "fresh_independent_dev_panel": "nonautonomous_coupled_damped_wave_48D (unseen in M40/M44)",
-    "interaction_I_AB_exact_exit_x_pc": 1.984187
+    "true_2x2_factorial_interaction_frg_x_pc": {
+      "base_family": "Rodas5pMfFastWorkspace (zero-start adaptive GMRES, restart=16)",
+      "factors": {
+        "A": "FrgCurrentW projection (off -> on, projection_dim=16, poly_degree=1)",
+        "B": "DiagonalShiftPreconditioner (off -> on, 0.75 * diag)"
+      },
+      "formula": "I_AB = log((C_11 * C_00) / (C_10 * C_01))",
+      "matched_same_error_median_I_AB": -0.14071,
+      "matched_same_error_overlap_band": [
+        1.9224311031962316e-10,
+        4.132687499505683e-10
+      ],
+      "matched_same_error_samples": [
+        {
+          "C00_jvp": 4180.55,
+          "C01_jvp": 3202.16,
+          "C10_jvp": 10167.0,
+          "C11_jvp": 3973.68,
+          "I_AB": -0.67284,
+          "matched_err": 1.9224311031962316e-10
+        },
+        {
+          "C00_jvp": 4089.11,
+          "C01_jvp": 3118.51,
+          "C10_jvp": 6331.51,
+          "C11_jvp": 3535.09,
+          "I_AB": -0.311826,
+          "matched_err": 2.3278030340048396e-10
+        },
+        {
+          "C00_jvp": 3999.67,
+          "C01_jvp": 3037.04,
+          "C10_jvp": 4767.53,
+          "C11_jvp": 3144.91,
+          "I_AB": -0.14071,
+          "matched_err": 2.8186533999127955e-10
+        },
+        {
+          "C00_jvp": 3912.19,
+          "C01_jvp": 2957.69,
+          "C10_jvp": 4035.91,
+          "C11_jvp": 2797.8,
+          "I_AB": -0.086709,
+          "matched_err": 3.413006544274245e-10
+        },
+        {
+          "C00_jvp": 3826.63,
+          "C01_jvp": 2880.42,
+          "C10_jvp": 3416.57,
+          "C11_jvp": 2489.0,
+          "I_AB": -0.032709,
+          "matched_err": 4.132687499505683e-10
+        }
+      ],
+      "raw_tol_1e8_I_AB": 0.042429,
+      "raw_tol_1e8_corners": {
+        "C00_frg_off_pc_off": {
+          "accepted_steps": 114,
+          "jvp_calls": 6481,
+          "max_err": 4.329484687426444e-12,
+          "pc_apps": 0,
+          "rejected_steps": 1,
+          "rtol": 1e-08
+        },
+        "C01_frg_off_pc_on": {
+          "accepted_steps": 114,
+          "jvp_calls": 5409,
+          "max_err": 4.348073984195011e-12,
+          "pc_apps": 6329,
+          "rejected_steps": 1,
+          "rtol": 1e-08
+        },
+        "C10_frg_on_pc_off": {
+          "accepted_steps": 114,
+          "jvp_calls": 5285,
+          "max_err": 2.5040580720059324e-10,
+          "pc_apps": 0,
+          "rejected_steps": 1,
+          "rtol": 1e-08
+        },
+        "C11_frg_on_pc_on": {
+          "accepted_steps": 114,
+          "jvp_calls": 4602,
+          "max_err": 4.4093062534500405e-11,
+          "pc_apps": 2918,
+          "rejected_steps": 1,
+          "rtol": 1e-08
+        }
+      }
+    }
   },
   "crates_tree": "cef5ae9fac44b10b5835c0b3e8a5319049d4a29d",
-  "native_jobs_jsonl_sha256": "32eb492193fac8b0806bb97be62988d9f899fafda76456b5b1c158b49395729d",
+  "head_commit": "75ace802a78482f811f494260f57ba2ee12f5508",
+  "native_jobs_jsonl_sha256": "f448cf6d9af3f95e6fd9e05ee7ebd5d3d74281717d3dc5dbd3dff938685d939f",
   "node": "M45",
   "oq6_locked": true,
-  "peak_child_rss_kb": 72332,
+  "peak_child_rss_kb": 71724,
   "release_status": "HOLD",
   "resumable_partition_manifest": {
-    "base_commit": "68767fc81d4199b4c5db0170b693eee26abc3d2b",
     "catalog_digest": "4ecdf6a1d12757a40d96746b22b8795f34fb6bc2ed5a283d0ca8147dc4d8c6cb",
+    "execution_jobs_separate": {
+      "M43_native_jobs": 11,
+      "M44_osc_stiff_arm_jobs": 5,
+      "M45_fresh_panel_smoke_jobs": 6,
+      "many_to_many_relation_note": "Execution job IDs are tracked separately from mutually exclusive typed catalog question IDs per SEARCH_KO.md \u00a71.4-1.5; multiple jobs test the same (mask_id, recipe_id) pair across distinct panels (or test non-catalog baselines/bridges/portfolios) and are NEVER double-subtracted from typed pending.",
+      "total_execution_jobs_at_head_separate_from_question_ids": 22
+    },
+    "head_commit": "75ace802a78482f811f494260f57ba2ee12f5508",
     "overlap_never_summed": {
       "distinct_optional_bitsets_in_typed": 6995,
       "overlap_mask_recipe_pairs": 19746885,
@@ -155,15 +262,50 @@
       "shards": 4096,
       "total_questions": 2960130048
     },
-    "schema": "vigilode.continuation.m45_resumable_cursor.v1",
+    "schema": "vigilode.continuation.m45_resumable_cursor.v2",
+    "solver_code_commit": "a5aecab283b90dfe3716e65d79c729c12e7dff30",
     "typed": {
       "conservation_exact": true,
+      "distinct_catalog_bound_question_ids": [
+        {
+          "arm_label": "frg_current_w_projection_only_poly1 (direct M04+M09)",
+          "executed_in_nodes": [
+            "M44",
+            "M45"
+          ],
+          "mask_id": "0faa99227e90b115e43111dc689e30ef10ec5c5040fa9988963e900a89a8421f",
+          "recipe_id": "f7b86f50cdf7ece2ea120f0c6b29b038e0af4b976a75838c99480ede1831d0f5",
+          "typed_stream_index": 1247685
+        },
+        {
+          "arm_label": "frg_current_w_projection_only_poly1 (CompositePortfolioWorkspace M22)",
+          "executed_in_nodes": [
+            "M43",
+            "M44",
+            "M45"
+          ],
+          "mask_id": "4665c41527945e35baee56aff7787b5b901d42f8d3fd4fe5919c7e69c7eb9dfb",
+          "recipe_id": "f7b86f50cdf7ece2ea120f0c6b29b038e0af4b976a75838c99480ede1831d0f5",
+          "typed_stream_index": 5518884
+        },
+        {
+          "arm_label": "g3_composite_proj8_poly1 (CompositePortfolioWorkspace M22)",
+          "executed_in_nodes": [
+            "M43",
+            "M44",
+            "M45"
+          ],
+          "mask_id": "4665c41527945e35baee56aff7787b5b901d42f8d3fd4fe5919c7e69c7eb9dfb",
+          "recipe_id": "0110798c02b055a2f4475d884b05fb38553d6e93d0f378f4b9e378f7333a0283",
+          "typed_stream_index": 5516154
+        }
+      ],
       "execution_failure": 0,
-      "native_tested_at_head": 22,
+      "native_tested_at_head": 3,
       "next_cursor": 256,
       "next_shard": 0,
       "numerical_failure": 0,
-      "pending": 246251,
+      "pending": 246270,
       "proved_equivalent": 44496,
       "shards": 256,
       "total_questions": 20650245,
@@ -171,6 +313,7 @@
       "unbound": 18897162
     }
   },
-  "schema": "vigilode.continuation.m45_frontier.v1",
-  "solver_commit": "68767fc81d4199b4c5db0170b693eee26abc3d2b"
+  "schema": "vigilode.continuation.m45_frontier.v2",
+  "solver_code_commit": "a5aecab283b90dfe3716e65d79c729c12e7dff30",
+  "solver_commit": "75ace802a78482f811f494260f57ba2ee12f5508"
 }
